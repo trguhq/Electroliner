@@ -12028,6 +12028,26 @@ our northbound track, which the ground buried in places. They are taken out of t
 - *Cars:* 17, the same on every run (the owner's wish): automobile and box cars, six on the west siding, seven and four
   on the east tracks. ASSUMED.
 
+**The spurs and team tracks, by rule** (`data/freight_spurs_1950.json`; 13 of the 67 the bulletin's maps name).
+Nothing here is traced: these are stubs laid by one rule from what `data/cera107_track.json` holds of each spur (its
+name, dates, side and place along the line, and for some its two ends), so that the dealers' cars have somewhere to
+stand. The rule: a stub on the mapped side, off the main track of that side by a switch that trails for trains running
+with the current (east of the line at the stub's north end, west at its south end: ASSUMED); 7.5 m from its main track,
+or, east of the line where the power company's towers stand, 15.5 m from our northbound track, beyond them; the
+map's ends where they were read (no more than 300 m), otherwise 120 m about the mapped place (ASSUMED); rails at the
+height of ours abreast, the ground graded to them. A spur is NOT laid where a street crosses within it, a station of
+the model stands within 90 m, a bridge or cut of our line lies within it, a track, a building or a tower of the scene
+is within 6 to 9.5 m, the ground beside the line is more than 1.6 m off the rails, our line curves too sharply for the
+turnout, or the place is one of those laid on its own or lies in Milwaukee; it may be moved 20 or 40 m along the line
+to clear a tower. Laid: the Dempster Street team track, Public Service Co. and Kutten Oil (21.85, 22.36, 24.00 mi,
+all beyond the towers); the 16th Street team track, North Shore Lumber & Supply, the 9th Street team track, Grand
+Avenue Lumber & Supply and the Grand Avenue team track at North Chicago and Waukegan (43.5 to 46.5 mi); Snap-On Tool,
+Gordon Lumber, Washington Road Fuel & Lumber, the team track of Lockwood Oil and McNeil Fuel, and the Berryville team
+track in Wisconsin (59.3 to 65.9 mi): 2,111 m. The file lists the 54 not laid, each with its reason (15 not certainly
+there in June 1950, 11 at the places laid on their own, 6 a street, 5 a station, 5 the ground, 4 a tower, 4 a track
+already there, and the rest singly). At most one car stands on each, suited to the dealer; none on about half of them
+in any run.
+
 **A strip tower and a track still in our own bed** (`tools/build_scene.py`, `tools/freight_tracks.py`
 `in_bed_points`). The scene builder lets no tower of the power company's strip (5.6 m east of our northbound track)
 stand within 5.5 m of a side track, our own passing tracks and crossovers excepted. The West Line leaves our northbound
@@ -12079,8 +12099,9 @@ its first point the cars stand coupled, by their lengths on their truck centres,
 cut with no track under it is passed over, so the list stands in the code before the tracks are generated. Cars and
 numbers are drawn for each run from the cut's own list, as on the stub sidings; a cut is drawn far off as one mesh for
 each twelve cars. At Pettibone: mixed cars on class tracks 4, 6, 7, 8 and 10, coal on 5 and 9, a car or two on the rip
-track, two or three North Shore cabooses on the caboose track: 25 to 64 cars. Class tracks 1 to 3 are left clear, for
-trains. ASSUMED, all of it. What a full yard costs: the main line passes 95 to 160 m from the standing cars, so from a
+track, two or three North Shore cabooses on the caboose track: 25 to 64 cars; class tracks 1 to 3 are left clear, for
+trains. With the other places the list is 33 cuts and 53 to 128 cars (Oakton 5 to 13, Racine 4 to 13, Northfield 2 to 8,
+Nash 17 always, the spurs 0 to 13), beside the 27 at most on the stub sidings: under 160 in all. ASSUMED, all of it. What a full yard costs: the main line passes 95 to 160 m from the standing cars, so from a
 train the 64 cars are 64 draws, nearly all in the mid form (70 to 220 triangles a car) and the nearest handful in the near
 form (1,300 to 2,300): some 8,000 to 25,000 triangles; from beyond 380 m the yard is 9 draws (one far mesh a cut) of 18
 to 36 triangles a car, about 2,000 triangles.

@@ -1,0 +1,4403 @@
+{
+ "what": "Spurs and team tracks of CERA Bulletin 107's maps that stood in June 1950, laid by one general rule where it can lay them safely: 13 of the 67 the maps name (data/cera107_track.json, kind 'spur'). The others are listed under 'not_laid' with the reason. Laid by tools/freight_tracks.py from tools/build_branches.py; points drawn from each track's 'design' by tools/freight_design.py.",
+ "rule": [
+  "a stub on the mapped side, from a switch in the main track of that side: the northbound main east of the line, the southbound west of it",
+  "the switch trails for trains running with the current (east: at the stub's north end; west: at its south end): ASSUMED, the maps as read do not say",
+  "the stub lies 7.5 m from its main track; east of the line where the power company's towers stand, 15.5 m from our northbound track, beyond them",
+  "its ends are the map's where the map's were read (no more than 300 m of it), otherwise a stub of 120 m (160 m beyond the towers) about the mapped place: ASSUMED",
+  "rails at the height of our own abreast, the ground graded to them",
+  "not laid where a street, a station within 90 m, a bridge or cut of our line, a track, a building or a tower of the scene is in the way, where the ground beside the line is more than 1.6 m off the rails, or where the place is one of those laid on its own; a stub may be moved 20 or 40 m along the line to clear a tower"
+ ],
+ "sources": [
+  "CERA Bulletin 107 (1963), the track maps, as read into data/cera107_track.json: each spur's name, dates, side and place along the line (to the 'unc' given there, 20 to 40 m as a rule), and for some its two ends.",
+  "Nothing here is traced on a photograph: these are stubs by rule, to give the dealers' cars somewhere to stand. Their real lengths, angles and distances from the main are not known."
+ ],
+ "assumed": [
+  "everything but each spur's name, dates, side and place: see 'rule'",
+  "which cars stand on them (one at most on each, drawn afresh for every run): hoppers at coal and fuel dealers, tank cars at oil dealers, flat and box cars at lumber yards, gondolas at stone and block works, box cars on team tracks"
+ ],
+ "not_laid": [
+  {
+   "name": "Kostner Av. Team Track",
+   "why": "at the Oakton Street interchange and the curve east of it: laid or left out with that place"
+  },
+  {
+   "name": "Apex Motor Fuel (Skokie Oil & Fuel Co.)",
+   "why": "at the Oakton Street interchange and the curve east of it: laid or left out with that place"
+  },
+  {
+   "name": "Spool Cotton",
+   "why": "not certainly there in June 1950 (i. 1952)"
+  },
+  {
+   "name": "Santucci Construction Co.",
+   "why": "not certainly there in June 1950 (i. b. 1947, 1954)"
+  },
+  {
+   "name": "Church St. Team Track",
+   "why": "a street crosses the line within it"
+  },
+  {
+   "name": "Harrison St. Team Track",
+   "why": "a street crosses the line within it"
+  },
+  {
+   "name": "Alliance (American) Petroleum (Avondale Mfg. Co.; Doetsch Bros.)",
+   "why": "a tower of the scene stands within 9.5 m"
+  },
+  {
+   "name": "Wilmette Av. (Glenayre) Team Track",
+   "why": "a station of the model stands within 90 m"
+  },
+  {
+   "name": "Lake Av. Team Track #4",
+   "why": "not certainly there in June 1950 (i. c. 1950)"
+  },
+  {
+   "name": "Lake Av. Team Track",
+   "why": "a track the model already has lies within 6 m"
+  },
+  {
+   "name": "(Edinger Coal #2)",
+   "why": "a tower of the scene stands within 9.5 m"
+  },
+  {
+   "name": "Tail Track (Edinger Coal #1)",
+   "why": "a tower of the scene stands within 9.5 m"
+  },
+  {
+   "name": "Mystic Tape",
+   "why": "not certainly there in June 1950 (i. b. 1947, 1954)"
+  },
+  {
+   "name": "unnamed stub",
+   "why": "a tower of the scene stands within 9.5 m"
+  },
+  {
+   "name": "Pure Oil (Track #10)",
+   "why": "at Northfield: laid or left out with that place"
+  },
+  {
+   "name": "Randolph Laboratories",
+   "why": "not certainly there in June 1950 (i. b. 1947, 1954)"
+  },
+  {
+   "name": "(Public Service Co. #2)",
+   "why": "not certainly there in June 1950 (i. b. 1931, 1936; r. b. 1947, 1954)"
+  },
+  {
+   "name": "Public Service Co. #1",
+   "why": "a track the model already has lies within 6 m"
+  },
+  {
+   "name": "Brookshore Co. (Prairie Roads Co.)",
+   "why": "a track the model already has lies within 6 m"
+  },
+  {
+   "name": "Northbrook (Dundee Rd.) Team Track",
+   "why": "a track the model already has lies within 6 m"
+  },
+  {
+   "name": "Northbrook Lumber Co.",
+   "why": "not certainly there in June 1950 (i. 1952)"
+  },
+  {
+   "name": "Cities Service",
+   "why": "a street crosses the line within it"
+  },
+  {
+   "name": "West Park Tail Track",
+   "why": "a street crosses the line within it"
+  },
+  {
+   "name": "Dealers' Readymix (Menoni & Mocogni)",
+   "why": "our line curves too sharply there for the rule's turnout"
+  },
+  {
+   "name": "Hill-Behan Lumberyard; Future Industrial Track",
+   "why": "not certainly there in June 1950 (i. 1956)"
+  },
+  {
+   "name": "Deerpath Team Track #1",
+   "why": "our line curves too sharply there for the rule's turnout"
+  },
+  {
+   "name": "Deerpath Team Track #2",
+   "why": "not certainly there in June 1950 (i. b. 1947, 1954)"
+  },
+  {
+   "name": "Natural Sawmill",
+   "why": "not certainly there in June 1950 (i. 1955)"
+  },
+  {
+   "name": "Richards & Son (Blanchards) (Price Bros.)",
+   "why": "its side of the line was not read"
+  },
+  {
+   "name": "Camp Dewey",
+   "why": "not certainly there in June 1950 (i. p. 1954)"
+  },
+  {
+   "name": "Downey's Baggage Track",
+   "why": "at Pettibone Yard and Downey's: laid or left out with that place"
+  },
+  {
+   "name": "Central Fuel & Coal Co. (A. Grozbowski)",
+   "why": "a street crosses the line within it"
+  },
+  {
+   "name": "Dugdale Road Switching Lead; Shore Line Lumber Co. #1, #2; Dugdale Road Team Track",
+   "why": "a street of the scene crosses it"
+  },
+  {
+   "name": "Sackman Lumber, Acme Coal, Sandstrom & Bairstow (Dugdale Road Stub Track)",
+   "why": "the ground beside the line is more than 1.6 m above or below the rails there (a bank or a cut)"
+  },
+  {
+   "name": "Edison Court M. D. Track; Edison Court Team Track",
+   "why": "a street crosses the line within it"
+  },
+  {
+   "name": "Glen Flora Ave. Team Track",
+   "why": "a station of the model stands within 90 m"
+  },
+  {
+   "name": "Beach Team Track",
+   "why": "a station of the model stands within 90 m"
+  },
+  {
+   "name": "South Kenosha Team Track",
+   "why": "the ground beside the line is more than 1.6 m above or below the rails there (a bank or a cut)"
+  },
+  {
+   "name": "Kenosha M. D. Track",
+   "why": "at Kenosha and the Nash plant: laid or left out with that place"
+  },
+  {
+   "name": "64th St. Team Track",
+   "why": "at Kenosha and the Nash plant: laid or left out with that place"
+  },
+  {
+   "name": "Wisconsin Fuel & Supply Co.",
+   "why": "at Kenosha and the Nash plant: laid or left out with that place"
+  },
+  {
+   "name": "Nash Co.",
+   "why": "at Kenosha and the Nash plant: laid or left out with that place"
+  },
+  {
+   "name": "Nash Co. Connection",
+   "why": "not certainly there in June 1950 (i. b. 1947, 1954)"
+  },
+  {
+   "name": "Burlington Rd. Team Track",
+   "why": "the ground beside the line is more than 1.6 m above or below the rails there (a bank or a cut)"
+  },
+  {
+   "name": "Piper Rd. Team Track",
+   "why": "a station of the model stands within 90 m"
+  },
+  {
+   "name": "Klinkert Rd. Team Track (Beebe Gravel Pit)",
+   "why": "a station of the model stands within 90 m"
+  },
+  {
+   "name": "W. H. Pugh Oil",
+   "why": "not certainly there in June 1950 (i. b. 1947, 1954)"
+  },
+  {
+   "name": "(West Racine Fuel Co.)",
+   "why": "not certainly there in June 1950 (i. b. 1931, 1936; r. b. 1942, 1947)"
+  },
+  {
+   "name": "Waylite Block Co.",
+   "why": "at Racine: laid or left out with that place"
+  },
+  {
+   "name": "Luedke Coal Co. (Sorenson's)",
+   "why": "at Racine: laid or left out with that place"
+  },
+  {
+   "name": "Racine M. D. Track",
+   "why": "at Racine: laid or left out with that place"
+  },
+  {
+   "name": "Quarry Tail Track; Quarry Scale Track",
+   "why": "the ground beside the line is more than 1.6 m above or below the rails there (a bank or a cut)"
+  },
+  {
+   "name": "(Atlas Coal Co.)",
+   "why": "in Milwaukee, among the city's streets and the Harrison Street yard (not a place for a stub by rule)"
+  },
+  {
+   "name": "Austin Av. Team Track",
+   "why": "in Milwaukee, among the city's streets and the Harrison Street yard (not a place for a stub by rule)"
+  }
+ ],
+ "tracks": [
+  {
+   "name": "spur_35162_dempster_st_team_track",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     35279.5,
+     0.0
+    ],
+    [
+     "sl",
+     35257.5,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     35164.5,
+     15.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     35124.5,
+     15.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Dempster St. Team Track",
+    "map": 1,
+    "mi": 21.849,
+    "s": 35162.0,
+    "dates": "i. b. 1926, 1931",
+    "side": "east"
+   },
+   "note": "Dempster St. Team Track (CERA map 1, i. b. 1926, 1931, east of the line at 21.85 mi): a stub of 156 m off the northbound main by a switch at its north end, 7.5 m beyond the power company's tower strip (15.5 m from our northbound track), moved 40 m north along the line to clear what stands there, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.0433654,
+     -87.7534576
+    ],
+    [
+     42.0433434,
+     -87.7534506
+    ],
+    [
+     42.0433214,
+     -87.7534433
+    ],
+    [
+     42.0432994,
+     -87.7534357
+    ],
+    [
+     42.0432775,
+     -87.7534278
+    ],
+    [
+     42.0432557,
+     -87.7534197
+    ],
+    [
+     42.0432339,
+     -87.7534112
+    ],
+    [
+     42.0432122,
+     -87.7534024
+    ],
+    [
+     42.0431906,
+     -87.7533934
+    ],
+    [
+     42.043169,
+     -87.753384
+    ],
+    [
+     42.0431475,
+     -87.7533744
+    ],
+    [
+     42.0431261,
+     -87.7533645
+    ],
+    [
+     42.0431047,
+     -87.7533543
+    ],
+    [
+     42.0430835,
+     -87.7533438
+    ],
+    [
+     42.0430623,
+     -87.753333
+    ],
+    [
+     42.0430412,
+     -87.7533219
+    ],
+    [
+     42.0430201,
+     -87.7533106
+    ],
+    [
+     42.0429992,
+     -87.7532989
+    ],
+    [
+     42.0429783,
+     -87.7532872
+    ],
+    [
+     42.0429574,
+     -87.7532754
+    ],
+    [
+     42.0429365,
+     -87.7532636
+    ],
+    [
+     42.0429156,
+     -87.7532519
+    ],
+    [
+     42.0428947,
+     -87.7532401
+    ],
+    [
+     42.0428738,
+     -87.7532284
+    ],
+    [
+     42.0428529,
+     -87.7532166
+    ],
+    [
+     42.042832,
+     -87.7532048
+    ],
+    [
+     42.0428111,
+     -87.7531931
+    ],
+    [
+     42.0427902,
+     -87.7531813
+    ],
+    [
+     42.0427693,
+     -87.7531696
+    ],
+    [
+     42.0427484,
+     -87.7531578
+    ],
+    [
+     42.0427275,
+     -87.753146
+    ],
+    [
+     42.0427066,
+     -87.7531343
+    ],
+    [
+     42.0426857,
+     -87.7531225
+    ],
+    [
+     42.0426648,
+     -87.7531107
+    ],
+    [
+     42.0426439,
+     -87.753099
+    ],
+    [
+     42.042623,
+     -87.7530872
+    ],
+    [
+     42.0426021,
+     -87.7530755
+    ],
+    [
+     42.0425812,
+     -87.7530637
+    ],
+    [
+     42.0425603,
+     -87.753052
+    ],
+    [
+     42.0425393,
+     -87.7530404
+    ],
+    [
+     42.0425183,
+     -87.753029
+    ],
+    [
+     42.0424972,
+     -87.753018
+    ],
+    [
+     42.042476,
+     -87.7530073
+    ],
+    [
+     42.0424547,
+     -87.7529968
+    ],
+    [
+     42.0424333,
+     -87.7529866
+    ],
+    [
+     42.0424119,
+     -87.7529768
+    ],
+    [
+     42.0423904,
+     -87.7529672
+    ],
+    [
+     42.0423688,
+     -87.7529579
+    ],
+    [
+     42.0423472,
+     -87.7529489
+    ],
+    [
+     42.0423254,
+     -87.7529401
+    ],
+    [
+     42.0423037,
+     -87.7529317
+    ],
+    [
+     42.0422818,
+     -87.7529236
+    ],
+    [
+     42.0422599,
+     -87.7529158
+    ],
+    [
+     42.042238,
+     -87.7529082
+    ],
+    [
+     42.0422159,
+     -87.752901
+    ],
+    [
+     42.0421939,
+     -87.7528939
+    ],
+    [
+     42.0421718,
+     -87.7528869
+    ],
+    [
+     42.0421498,
+     -87.75288
+    ],
+    [
+     42.0421277,
+     -87.752873
+    ],
+    [
+     42.0421057,
+     -87.752866
+    ],
+    [
+     42.0420836,
+     -87.752859
+    ],
+    [
+     42.0420615,
+     -87.752852
+    ],
+    [
+     42.0420395,
+     -87.752845
+    ]
+   ]
+  },
+  {
+   "name": "spur_35991_public_service_co",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     36048.5,
+     0.0
+    ],
+    [
+     "sl",
+     36026.5,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     35933.5,
+     15.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     35893.5,
+     15.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Public Service Co.",
+    "map": 1,
+    "mi": 22.364,
+    "s": 35991.0,
+    "dates": "i. b. 1926, 1931",
+    "side": "east"
+   },
+   "note": "Public Service Co. (CERA map 1, i. b. 1926, 1931, east of the line at 22.36 mi): a stub of 156 m off the northbound main by a switch at its north end, 7.5 m beyond the power company's tower strip (15.5 m from our northbound track), moved 20 m south along the line to clear what stands there, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.0501031,
+     -87.7555936
+    ],
+    [
+     42.050081,
+     -87.7555866
+    ],
+    [
+     42.050059,
+     -87.7555793
+    ],
+    [
+     42.0500371,
+     -87.7555717
+    ],
+    [
+     42.0500152,
+     -87.7555638
+    ],
+    [
+     42.0499933,
+     -87.7555557
+    ],
+    [
+     42.0499716,
+     -87.7555472
+    ],
+    [
+     42.0499499,
+     -87.7555384
+    ],
+    [
+     42.0499282,
+     -87.7555294
+    ],
+    [
+     42.0499066,
+     -87.75552
+    ],
+    [
+     42.0498851,
+     -87.7555104
+    ],
+    [
+     42.0498637,
+     -87.7555005
+    ],
+    [
+     42.0498424,
+     -87.7554903
+    ],
+    [
+     42.0498211,
+     -87.7554798
+    ],
+    [
+     42.0497999,
+     -87.755469
+    ],
+    [
+     42.0497788,
+     -87.7554579
+    ],
+    [
+     42.0497578,
+     -87.7554465
+    ],
+    [
+     42.0497368,
+     -87.7554349
+    ],
+    [
+     42.0497159,
+     -87.7554232
+    ],
+    [
+     42.049695,
+     -87.7554114
+    ],
+    [
+     42.0496741,
+     -87.7553996
+    ],
+    [
+     42.0496532,
+     -87.7553879
+    ],
+    [
+     42.0496323,
+     -87.7553761
+    ],
+    [
+     42.0496114,
+     -87.7553643
+    ],
+    [
+     42.0495905,
+     -87.7553526
+    ],
+    [
+     42.0495696,
+     -87.7553408
+    ],
+    [
+     42.0495487,
+     -87.7553291
+    ],
+    [
+     42.0495278,
+     -87.7553173
+    ],
+    [
+     42.0495069,
+     -87.7553055
+    ],
+    [
+     42.049486,
+     -87.7552938
+    ],
+    [
+     42.0494651,
+     -87.755282
+    ],
+    [
+     42.0494442,
+     -87.7552703
+    ],
+    [
+     42.0494233,
+     -87.7552585
+    ],
+    [
+     42.0494024,
+     -87.7552467
+    ],
+    [
+     42.0493815,
+     -87.755235
+    ],
+    [
+     42.0493606,
+     -87.7552232
+    ],
+    [
+     42.0493397,
+     -87.7552114
+    ],
+    [
+     42.0493188,
+     -87.7551997
+    ],
+    [
+     42.0492979,
+     -87.7551879
+    ],
+    [
+     42.049277,
+     -87.7551763
+    ],
+    [
+     42.0492559,
+     -87.755165
+    ],
+    [
+     42.0492348,
+     -87.755154
+    ],
+    [
+     42.0492136,
+     -87.7551433
+    ],
+    [
+     42.0491923,
+     -87.7551328
+    ],
+    [
+     42.049171,
+     -87.7551226
+    ],
+    [
+     42.0491495,
+     -87.7551127
+    ],
+    [
+     42.049128,
+     -87.7551032
+    ],
+    [
+     42.0491064,
+     -87.7550939
+    ],
+    [
+     42.0490848,
+     -87.7550848
+    ],
+    [
+     42.0490631,
+     -87.7550761
+    ],
+    [
+     42.0490413,
+     -87.7550677
+    ],
+    [
+     42.0490194,
+     -87.7550596
+    ],
+    [
+     42.0489975,
+     -87.7550517
+    ],
+    [
+     42.0489756,
+     -87.7550442
+    ],
+    [
+     42.0489536,
+     -87.755037
+    ],
+    [
+     42.0489315,
+     -87.7550299
+    ],
+    [
+     42.0489095,
+     -87.7550229
+    ],
+    [
+     42.0488874,
+     -87.7550159
+    ],
+    [
+     42.0488654,
+     -87.7550089
+    ],
+    [
+     42.0488433,
+     -87.755002
+    ],
+    [
+     42.0488212,
+     -87.754995
+    ],
+    [
+     42.0487992,
+     -87.754988
+    ],
+    [
+     42.0487771,
+     -87.754981
+    ]
+   ]
+  },
+  {
+   "name": "spur_38632_kutten_oil_co_kutten_bros_co",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     38669.5,
+     0.0
+    ],
+    [
+     "sl",
+     38647.5,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     38554.5,
+     15.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     38514.5,
+     15.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Kutten Oil Co. (Kutten Bros. Coal)",
+    "map": 1,
+    "mi": 24.005,
+    "s": 38632.0,
+    "dates": "i. b. 1926, 1931",
+    "side": "east"
+   },
+   "note": "Kutten Oil Co. (Kutten Bros. Coal) (CERA map 1, i. b. 1926, 1931, east of the line at 24.00 mi): a stub of 156 m off the northbound main by a switch at its north end, 7.5 m beyond the power company's tower strip (15.5 m from our northbound track), moved 40 m south along the line to clear what stands there, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.0730671,
+     -87.7628738
+    ],
+    [
+     42.073045,
+     -87.7628667
+    ],
+    [
+     42.073023,
+     -87.7628594
+    ],
+    [
+     42.0730011,
+     -87.7628518
+    ],
+    [
+     42.0729792,
+     -87.7628439
+    ],
+    [
+     42.0729573,
+     -87.7628358
+    ],
+    [
+     42.0729356,
+     -87.7628273
+    ],
+    [
+     42.0729139,
+     -87.7628186
+    ],
+    [
+     42.0728922,
+     -87.7628095
+    ],
+    [
+     42.0728707,
+     -87.7628002
+    ],
+    [
+     42.0728492,
+     -87.7627905
+    ],
+    [
+     42.0728277,
+     -87.7627806
+    ],
+    [
+     42.0728064,
+     -87.7627704
+    ],
+    [
+     42.0727851,
+     -87.7627599
+    ],
+    [
+     42.0727639,
+     -87.7627491
+    ],
+    [
+     42.0727428,
+     -87.762738
+    ],
+    [
+     42.0727218,
+     -87.7627267
+    ],
+    [
+     42.0727009,
+     -87.762715
+    ],
+    [
+     42.07268,
+     -87.7627033
+    ],
+    [
+     42.0726591,
+     -87.7626915
+    ],
+    [
+     42.0726382,
+     -87.7626798
+    ],
+    [
+     42.0726173,
+     -87.762668
+    ],
+    [
+     42.0725963,
+     -87.7626562
+    ],
+    [
+     42.0725754,
+     -87.7626445
+    ],
+    [
+     42.0725545,
+     -87.7626327
+    ],
+    [
+     42.0725336,
+     -87.7626209
+    ],
+    [
+     42.0725127,
+     -87.7626092
+    ],
+    [
+     42.0724918,
+     -87.7625974
+    ],
+    [
+     42.0724709,
+     -87.7625857
+    ],
+    [
+     42.07245,
+     -87.7625739
+    ],
+    [
+     42.0724291,
+     -87.7625621
+    ],
+    [
+     42.0724082,
+     -87.7625504
+    ],
+    [
+     42.0723873,
+     -87.7625386
+    ],
+    [
+     42.0723664,
+     -87.7625269
+    ],
+    [
+     42.0723455,
+     -87.7625151
+    ],
+    [
+     42.0723246,
+     -87.7625033
+    ],
+    [
+     42.0723037,
+     -87.7624916
+    ],
+    [
+     42.0722828,
+     -87.7624798
+    ],
+    [
+     42.0722619,
+     -87.7624681
+    ],
+    [
+     42.072241,
+     -87.7624565
+    ],
+    [
+     42.0722199,
+     -87.7624452
+    ],
+    [
+     42.0721988,
+     -87.7624341
+    ],
+    [
+     42.0721776,
+     -87.7624234
+    ],
+    [
+     42.0721563,
+     -87.7624129
+    ],
+    [
+     42.072135,
+     -87.7624028
+    ],
+    [
+     42.0721135,
+     -87.7623929
+    ],
+    [
+     42.072092,
+     -87.7623833
+    ],
+    [
+     42.0720704,
+     -87.762374
+    ],
+    [
+     42.0720488,
+     -87.762365
+    ],
+    [
+     42.0720271,
+     -87.7623563
+    ],
+    [
+     42.0720053,
+     -87.7623478
+    ],
+    [
+     42.0719835,
+     -87.7623397
+    ],
+    [
+     42.0719616,
+     -87.7623319
+    ],
+    [
+     42.0719396,
+     -87.7623243
+    ],
+    [
+     42.0719176,
+     -87.7623171
+    ],
+    [
+     42.0718955,
+     -87.7623101
+    ],
+    [
+     42.0718735,
+     -87.7623031
+    ],
+    [
+     42.0718514,
+     -87.7622961
+    ],
+    [
+     42.0718294,
+     -87.7622891
+    ],
+    [
+     42.0718073,
+     -87.7622821
+    ],
+    [
+     42.0717853,
+     -87.7622751
+    ],
+    [
+     42.0717632,
+     -87.7622681
+    ],
+    [
+     42.0717411,
+     -87.7622611
+    ]
+   ]
+  },
+  {
+   "name": "spur_70070_16th_st_team_track",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "southbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     69970.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     69988.0,
+     "sb",
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     70048.0,
+     "sb",
+     -7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     70090.0,
+     "sb",
+     -7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "16th St. Team Track",
+    "map": 6,
+    "mi": 43.539,
+    "s": 70070.0,
+    "dates": "i. p. 1931",
+    "side": "west"
+   },
+   "note": "16th St. Team Track (CERA map 6, i. p. 1931, west of the line at 43.54 mi): a stub of 120 m off the southbound main by a switch at its south end, 7.5 m from that track, moved 40 m south along the line to clear what stands there, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.3274454,
+     -87.8467279
+    ],
+    [
+     42.327468,
+     -87.8467275
+    ],
+    [
+     42.3274905,
+     -87.8467273
+    ],
+    [
+     42.3275131,
+     -87.8467275
+    ],
+    [
+     42.3275357,
+     -87.8467279
+    ],
+    [
+     42.3275583,
+     -87.8467286
+    ],
+    [
+     42.3275808,
+     -87.8467296
+    ],
+    [
+     42.3276034,
+     -87.8467309
+    ],
+    [
+     42.3276259,
+     -87.8467326
+    ],
+    [
+     42.3276485,
+     -87.8467345
+    ],
+    [
+     42.327671,
+     -87.8467367
+    ],
+    [
+     42.3276935,
+     -87.8467393
+    ],
+    [
+     42.327716,
+     -87.8467421
+    ],
+    [
+     42.3277384,
+     -87.8467453
+    ],
+    [
+     42.3277609,
+     -87.8467486
+    ],
+    [
+     42.3277833,
+     -87.846752
+    ],
+    [
+     42.3278057,
+     -87.8467554
+    ],
+    [
+     42.3278282,
+     -87.8467588
+    ],
+    [
+     42.3278506,
+     -87.8467622
+    ],
+    [
+     42.3278731,
+     -87.8467656
+    ],
+    [
+     42.3278955,
+     -87.846769
+    ],
+    [
+     42.3279179,
+     -87.8467724
+    ],
+    [
+     42.3279404,
+     -87.8467758
+    ],
+    [
+     42.3279628,
+     -87.8467792
+    ],
+    [
+     42.3279852,
+     -87.8467826
+    ],
+    [
+     42.3280077,
+     -87.846786
+    ],
+    [
+     42.3280301,
+     -87.8467893
+    ],
+    [
+     42.3280526,
+     -87.8467923
+    ],
+    [
+     42.3280751,
+     -87.8467949
+    ],
+    [
+     42.3280976,
+     -87.8467973
+    ],
+    [
+     42.3281201,
+     -87.8467994
+    ],
+    [
+     42.3281427,
+     -87.8468011
+    ],
+    [
+     42.3281652,
+     -87.8468026
+    ],
+    [
+     42.3281878,
+     -87.8468037
+    ],
+    [
+     42.3282104,
+     -87.8468046
+    ],
+    [
+     42.3282329,
+     -87.8468051
+    ],
+    [
+     42.3282555,
+     -87.8468053
+    ],
+    [
+     42.3282781,
+     -87.8468053
+    ],
+    [
+     42.3283007,
+     -87.846805
+    ],
+    [
+     42.3283233,
+     -87.8468046
+    ],
+    [
+     42.3283458,
+     -87.8468043
+    ],
+    [
+     42.3283684,
+     -87.8468039
+    ],
+    [
+     42.328391,
+     -87.8468036
+    ],
+    [
+     42.3284136,
+     -87.8468032
+    ],
+    [
+     42.3284361,
+     -87.8468029
+    ],
+    [
+     42.3284587,
+     -87.8468025
+    ],
+    [
+     42.3284813,
+     -87.8468022
+    ],
+    [
+     42.3285039,
+     -87.8468018
+    ],
+    [
+     42.3285265,
+     -87.8468014
+    ]
+   ]
+  },
+  {
+   "name": "spur_70165_north_shore_lumber_supply_co",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "southbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     70125.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     70143.0,
+     "sb",
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     70203.0,
+     "sb",
+     -7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     70245.0,
+     "sb",
+     -7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "(North Shore Lumber & Supply Co.)",
+    "map": 6,
+    "mi": 43.599,
+    "s": 70165.0,
+    "dates": "i. p. 1931, r. a. 1958",
+    "side": "west"
+   },
+   "note": "(North Shore Lumber & Supply Co.) (CERA map 6, i. p. 1931, r. a. 1958, west of the line at 43.60 mi): a stub of 120 m off the southbound main by a switch at its south end, 7.5 m from that track, moved 20 m north along the line to clear what stands there, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.3288408,
+     -87.8467059
+    ],
+    [
+     42.3288633,
+     -87.8467056
+    ],
+    [
+     42.3288859,
+     -87.8467054
+    ],
+    [
+     42.3289085,
+     -87.8467055
+    ],
+    [
+     42.3289311,
+     -87.8467059
+    ],
+    [
+     42.3289536,
+     -87.8467067
+    ],
+    [
+     42.3289762,
+     -87.8467077
+    ],
+    [
+     42.3289988,
+     -87.846709
+    ],
+    [
+     42.3290213,
+     -87.8467106
+    ],
+    [
+     42.3290439,
+     -87.8467126
+    ],
+    [
+     42.3290664,
+     -87.8467148
+    ],
+    [
+     42.3290889,
+     -87.8467173
+    ],
+    [
+     42.3291114,
+     -87.8467202
+    ],
+    [
+     42.3291338,
+     -87.8467233
+    ],
+    [
+     42.3291562,
+     -87.8467267
+    ],
+    [
+     42.3291787,
+     -87.8467301
+    ],
+    [
+     42.3292011,
+     -87.8467335
+    ],
+    [
+     42.3292236,
+     -87.8467369
+    ],
+    [
+     42.329246,
+     -87.8467403
+    ],
+    [
+     42.3292684,
+     -87.8467437
+    ],
+    [
+     42.3292909,
+     -87.8467471
+    ],
+    [
+     42.3293133,
+     -87.8467505
+    ],
+    [
+     42.3293357,
+     -87.8467539
+    ],
+    [
+     42.3293582,
+     -87.8467573
+    ],
+    [
+     42.3293806,
+     -87.8467607
+    ],
+    [
+     42.3294031,
+     -87.8467641
+    ],
+    [
+     42.3294255,
+     -87.8467674
+    ],
+    [
+     42.329448,
+     -87.8467704
+    ],
+    [
+     42.3294705,
+     -87.846773
+    ],
+    [
+     42.329493,
+     -87.8467754
+    ],
+    [
+     42.3295155,
+     -87.8467774
+    ],
+    [
+     42.329538,
+     -87.8467792
+    ],
+    [
+     42.3295606,
+     -87.8467806
+    ],
+    [
+     42.3295832,
+     -87.8467818
+    ],
+    [
+     42.3296057,
+     -87.8467826
+    ],
+    [
+     42.3296283,
+     -87.8467832
+    ],
+    [
+     42.3296509,
+     -87.8467834
+    ],
+    [
+     42.3296735,
+     -87.8467833
+    ],
+    [
+     42.3296961,
+     -87.8467831
+    ],
+    [
+     42.3297186,
+     -87.8467827
+    ],
+    [
+     42.3297412,
+     -87.8467823
+    ],
+    [
+     42.3297638,
+     -87.846782
+    ],
+    [
+     42.3297864,
+     -87.8467816
+    ],
+    [
+     42.3298089,
+     -87.8467813
+    ],
+    [
+     42.3298315,
+     -87.8467809
+    ],
+    [
+     42.3298541,
+     -87.8467806
+    ],
+    [
+     42.3298767,
+     -87.8467802
+    ],
+    [
+     42.3298993,
+     -87.8467799
+    ],
+    [
+     42.3299218,
+     -87.8467795
+    ]
+   ]
+  },
+  {
+   "name": "spur_71818_9th_st_team_track",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "southbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     71712.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     71730.0,
+     "sb",
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     71790.0,
+     "sb",
+     -7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     71954.0,
+     "sb",
+     -7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "9th St. Team Track",
+    "map": 25,
+    "mi": 44.625,
+    "s": 71818.0,
+    "dates": "i. p. 1931",
+    "side": "west"
+   },
+   "note": "9th St. Team Track (CERA map 25, i. p. 1931, west of the line at 44.62 mi): a stub of 242 m off the southbound main by a switch at its south end, 7.5 m from that track, moved 20 m north along the line to clear what stands there, its ends as the map has them. Laid by rule, not traced.",
+   "points": [
+    [
+     42.3431276,
+     -87.8464814
+    ],
+    [
+     42.3431501,
+     -87.846481
+    ],
+    [
+     42.3431726,
+     -87.8464809
+    ],
+    [
+     42.3431951,
+     -87.846481
+    ],
+    [
+     42.3432176,
+     -87.8464814
+    ],
+    [
+     42.3432401,
+     -87.8464821
+    ],
+    [
+     42.3432625,
+     -87.8464831
+    ],
+    [
+     42.343285,
+     -87.8464844
+    ],
+    [
+     42.3433075,
+     -87.846486
+    ],
+    [
+     42.3433299,
+     -87.846488
+    ],
+    [
+     42.3433524,
+     -87.8464902
+    ],
+    [
+     42.3433748,
+     -87.8464927
+    ],
+    [
+     42.3433972,
+     -87.8464955
+    ],
+    [
+     42.3434196,
+     -87.8464986
+    ],
+    [
+     42.3434419,
+     -87.846502
+    ],
+    [
+     42.3434643,
+     -87.8465053
+    ],
+    [
+     42.3434866,
+     -87.8465087
+    ],
+    [
+     42.343509,
+     -87.8465121
+    ],
+    [
+     42.3435313,
+     -87.8465155
+    ],
+    [
+     42.3435537,
+     -87.8465189
+    ],
+    [
+     42.3435761,
+     -87.8465223
+    ],
+    [
+     42.3435984,
+     -87.8465257
+    ],
+    [
+     42.3436208,
+     -87.8465291
+    ],
+    [
+     42.3436431,
+     -87.8465325
+    ],
+    [
+     42.3436655,
+     -87.8465359
+    ],
+    [
+     42.3436878,
+     -87.8465393
+    ],
+    [
+     42.3437102,
+     -87.8465425
+    ],
+    [
+     42.3437326,
+     -87.8465455
+    ],
+    [
+     42.343755,
+     -87.8465482
+    ],
+    [
+     42.3437774,
+     -87.8465506
+    ],
+    [
+     42.3437999,
+     -87.8465527
+    ],
+    [
+     42.3438223,
+     -87.8465545
+    ],
+    [
+     42.3438448,
+     -87.8465559
+    ],
+    [
+     42.3438673,
+     -87.8465571
+    ],
+    [
+     42.3438897,
+     -87.846558
+    ],
+    [
+     42.3439122,
+     -87.8465586
+    ],
+    [
+     42.3439347,
+     -87.8465589
+    ],
+    [
+     42.3439572,
+     -87.8465588
+    ],
+    [
+     42.3439797,
+     -87.8465586
+    ],
+    [
+     42.3440022,
+     -87.8465582
+    ],
+    [
+     42.3440247,
+     -87.8465579
+    ],
+    [
+     42.3440472,
+     -87.8465575
+    ],
+    [
+     42.3440697,
+     -87.8465571
+    ],
+    [
+     42.3440922,
+     -87.8465568
+    ],
+    [
+     42.3441147,
+     -87.8465564
+    ],
+    [
+     42.3441372,
+     -87.8465561
+    ],
+    [
+     42.3441597,
+     -87.8465557
+    ],
+    [
+     42.3441822,
+     -87.8465554
+    ],
+    [
+     42.3442047,
+     -87.846555
+    ],
+    [
+     42.3442272,
+     -87.8465547
+    ],
+    [
+     42.3442497,
+     -87.8465543
+    ],
+    [
+     42.3442722,
+     -87.846554
+    ],
+    [
+     42.3442947,
+     -87.8465536
+    ],
+    [
+     42.3443172,
+     -87.8465533
+    ],
+    [
+     42.3443397,
+     -87.8465529
+    ],
+    [
+     42.3443622,
+     -87.8465526
+    ],
+    [
+     42.3443847,
+     -87.8465522
+    ],
+    [
+     42.3444071,
+     -87.8465518
+    ],
+    [
+     42.3444296,
+     -87.8465515
+    ],
+    [
+     42.3444521,
+     -87.8465511
+    ],
+    [
+     42.3444746,
+     -87.8465508
+    ],
+    [
+     42.3444971,
+     -87.8465504
+    ],
+    [
+     42.3445196,
+     -87.8465501
+    ],
+    [
+     42.3445421,
+     -87.8465497
+    ],
+    [
+     42.3445646,
+     -87.8465494
+    ],
+    [
+     42.3445871,
+     -87.846549
+    ],
+    [
+     42.3446096,
+     -87.8465487
+    ],
+    [
+     42.3446321,
+     -87.8465483
+    ],
+    [
+     42.3446546,
+     -87.846548
+    ],
+    [
+     42.3446771,
+     -87.8465476
+    ],
+    [
+     42.3446996,
+     -87.8465472
+    ],
+    [
+     42.3447221,
+     -87.8465469
+    ],
+    [
+     42.3447446,
+     -87.8465465
+    ],
+    [
+     42.3447671,
+     -87.8465462
+    ],
+    [
+     42.3447896,
+     -87.8465458
+    ],
+    [
+     42.3448121,
+     -87.8465455
+    ],
+    [
+     42.3448346,
+     -87.8465451
+    ],
+    [
+     42.3448571,
+     -87.8465448
+    ],
+    [
+     42.3448796,
+     -87.8465444
+    ],
+    [
+     42.344902,
+     -87.8465441
+    ],
+    [
+     42.3449245,
+     -87.8465437
+    ],
+    [
+     42.344947,
+     -87.8465434
+    ],
+    [
+     42.3449695,
+     -87.846543
+    ],
+    [
+     42.344992,
+     -87.8465427
+    ],
+    [
+     42.3450145,
+     -87.8465423
+    ],
+    [
+     42.345037,
+     -87.8465419
+    ],
+    [
+     42.3450595,
+     -87.8465416
+    ],
+    [
+     42.345082,
+     -87.8465412
+    ],
+    [
+     42.3451045,
+     -87.8465409
+    ],
+    [
+     42.345127,
+     -87.8465405
+    ],
+    [
+     42.3451495,
+     -87.8465402
+    ],
+    [
+     42.345172,
+     -87.8465398
+    ],
+    [
+     42.3451945,
+     -87.8465395
+    ],
+    [
+     42.345217,
+     -87.8465391
+    ],
+    [
+     42.3452395,
+     -87.8465388
+    ],
+    [
+     42.345262,
+     -87.8465384
+    ],
+    [
+     42.3452845,
+     -87.8465381
+    ],
+    [
+     42.345307,
+     -87.8465377
+    ]
+   ]
+  },
+  {
+   "name": "spur_74484_grand_ave_lumber_supply_co",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "southbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     74337.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     74355.0,
+     "sb",
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     74415.0,
+     "sb",
+     -7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     74535.0,
+     "sb",
+     -7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Grand Ave. Lumber & Supply Co.",
+    "map": 25,
+    "mi": 46.282,
+    "s": 74484.0,
+    "dates": "i. p. 1931",
+    "side": "west"
+   },
+   "note": "Grand Ave. Lumber & Supply Co. (CERA map 25, i. p. 1931, west of the line at 46.28 mi): a stub of 198 m off the southbound main by a switch at its south end, 7.5 m from that track, moved 40 m south along the line to clear what stands there, its ends as the map has them. Laid by rule, not traced.",
+   "points": [
+    [
+     42.3667589,
+     -87.84611
+    ],
+    [
+     42.3667815,
+     -87.8461096
+    ],
+    [
+     42.3668041,
+     -87.8461094
+    ],
+    [
+     42.3668268,
+     -87.8461096
+    ],
+    [
+     42.3668494,
+     -87.84611
+    ],
+    [
+     42.366872,
+     -87.8461107
+    ],
+    [
+     42.3668946,
+     -87.8461117
+    ],
+    [
+     42.3669171,
+     -87.8461131
+    ],
+    [
+     42.3669397,
+     -87.8461147
+    ],
+    [
+     42.3669623,
+     -87.8461166
+    ],
+    [
+     42.3669848,
+     -87.8461189
+    ],
+    [
+     42.3670074,
+     -87.8461214
+    ],
+    [
+     42.3670299,
+     -87.8461243
+    ],
+    [
+     42.3670524,
+     -87.8461274
+    ],
+    [
+     42.3670748,
+     -87.8461308
+    ],
+    [
+     42.3670973,
+     -87.8461342
+    ],
+    [
+     42.3671198,
+     -87.8461376
+    ],
+    [
+     42.3671422,
+     -87.846141
+    ],
+    [
+     42.3671647,
+     -87.8461444
+    ],
+    [
+     42.3671871,
+     -87.8461478
+    ],
+    [
+     42.3672096,
+     -87.8461512
+    ],
+    [
+     42.3672321,
+     -87.8461546
+    ],
+    [
+     42.3672545,
+     -87.846158
+    ],
+    [
+     42.367277,
+     -87.8461614
+    ],
+    [
+     42.3672995,
+     -87.8461649
+    ],
+    [
+     42.3673219,
+     -87.8461683
+    ],
+    [
+     42.3673444,
+     -87.8461715
+    ],
+    [
+     42.3673669,
+     -87.8461745
+    ],
+    [
+     42.3673894,
+     -87.8461771
+    ],
+    [
+     42.367412,
+     -87.8461795
+    ],
+    [
+     42.3674345,
+     -87.8461815
+    ],
+    [
+     42.3674571,
+     -87.8461833
+    ],
+    [
+     42.3674797,
+     -87.8461847
+    ],
+    [
+     42.3675023,
+     -87.8461859
+    ],
+    [
+     42.3675249,
+     -87.8461867
+    ],
+    [
+     42.3675475,
+     -87.8461872
+    ],
+    [
+     42.3675701,
+     -87.8461875
+    ],
+    [
+     42.3675927,
+     -87.8461874
+    ],
+    [
+     42.3676153,
+     -87.8461871
+    ],
+    [
+     42.3676379,
+     -87.8461867
+    ],
+    [
+     42.3676605,
+     -87.8461864
+    ],
+    [
+     42.3676831,
+     -87.846186
+    ],
+    [
+     42.3677057,
+     -87.8461857
+    ],
+    [
+     42.3677283,
+     -87.8461853
+    ],
+    [
+     42.367751,
+     -87.846185
+    ],
+    [
+     42.3677736,
+     -87.8461846
+    ],
+    [
+     42.3677962,
+     -87.8461842
+    ],
+    [
+     42.3678188,
+     -87.8461839
+    ],
+    [
+     42.3678414,
+     -87.8461835
+    ],
+    [
+     42.367864,
+     -87.8461832
+    ],
+    [
+     42.3678866,
+     -87.8461828
+    ],
+    [
+     42.3679092,
+     -87.8461825
+    ],
+    [
+     42.3679318,
+     -87.8461821
+    ],
+    [
+     42.3679544,
+     -87.8461818
+    ],
+    [
+     42.367977,
+     -87.8461814
+    ],
+    [
+     42.3679996,
+     -87.846181
+    ],
+    [
+     42.3680222,
+     -87.8461807
+    ],
+    [
+     42.3680448,
+     -87.8461803
+    ],
+    [
+     42.3680675,
+     -87.84618
+    ],
+    [
+     42.3680901,
+     -87.8461796
+    ],
+    [
+     42.3681127,
+     -87.8461793
+    ],
+    [
+     42.3681353,
+     -87.8461789
+    ],
+    [
+     42.3681579,
+     -87.8461786
+    ],
+    [
+     42.3681805,
+     -87.8461782
+    ],
+    [
+     42.3682031,
+     -87.8461778
+    ],
+    [
+     42.3682257,
+     -87.8461775
+    ],
+    [
+     42.3682483,
+     -87.8461771
+    ],
+    [
+     42.3682709,
+     -87.8461768
+    ],
+    [
+     42.3682935,
+     -87.8461764
+    ],
+    [
+     42.3683161,
+     -87.8461761
+    ],
+    [
+     42.3683387,
+     -87.8461757
+    ],
+    [
+     42.3683613,
+     -87.8461754
+    ],
+    [
+     42.368384,
+     -87.846175
+    ],
+    [
+     42.3684066,
+     -87.8461746
+    ],
+    [
+     42.3684292,
+     -87.8461743
+    ],
+    [
+     42.3684518,
+     -87.8461739
+    ],
+    [
+     42.3684744,
+     -87.8461736
+    ],
+    [
+     42.368497,
+     -87.8461732
+    ],
+    [
+     42.3685196,
+     -87.8461729
+    ],
+    [
+     42.3685422,
+     -87.8461725
+    ]
+   ]
+  },
+  {
+   "name": "spur_74762_grand_ave_team_track_1",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     74845.0,
+     0.0
+    ],
+    [
+     "sl",
+     74823.0,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     74730.0,
+     15.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     74678.0,
+     15.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Grand Ave. Team Track #1",
+    "map": 25,
+    "mi": 46.455,
+    "s": 74762.0,
+    "dates": "i. p. 1916",
+    "side": "east"
+   },
+   "note": "Grand Ave. Team Track #1 (CERA map 25, i. p. 1916, east of the line at 46.45 mi): a stub of 168 m off the northbound main by a switch at its north end, 7.5 m beyond the power company's tower strip (15.5 m from our northbound track), its ends as the map has them. Laid by rule, not traced.",
+   "points": [
+    [
+     42.3713317,
+     -87.8459903
+    ],
+    [
+     42.3713092,
+     -87.8459906
+    ],
+    [
+     42.3712866,
+     -87.8459906
+    ],
+    [
+     42.371264,
+     -87.8459904
+    ],
+    [
+     42.3712414,
+     -87.8459898
+    ],
+    [
+     42.3712188,
+     -87.845989
+    ],
+    [
+     42.3711962,
+     -87.8459878
+    ],
+    [
+     42.3711737,
+     -87.8459864
+    ],
+    [
+     42.3711511,
+     -87.8459846
+    ],
+    [
+     42.3711286,
+     -87.8459825
+    ],
+    [
+     42.3711061,
+     -87.8459802
+    ],
+    [
+     42.3710836,
+     -87.8459775
+    ],
+    [
+     42.3710611,
+     -87.8459745
+    ],
+    [
+     42.3710387,
+     -87.8459713
+    ],
+    [
+     42.3710162,
+     -87.8459677
+    ],
+    [
+     42.3709938,
+     -87.8459638
+    ],
+    [
+     42.3709715,
+     -87.8459596
+    ],
+    [
+     42.3709491,
+     -87.8459551
+    ],
+    [
+     42.3709268,
+     -87.8459505
+    ],
+    [
+     42.3709045,
+     -87.8459459
+    ],
+    [
+     42.3708821,
+     -87.8459412
+    ],
+    [
+     42.3708598,
+     -87.8459366
+    ],
+    [
+     42.3708375,
+     -87.845932
+    ],
+    [
+     42.3708152,
+     -87.8459274
+    ],
+    [
+     42.3707929,
+     -87.8459227
+    ],
+    [
+     42.3707705,
+     -87.8459181
+    ],
+    [
+     42.3707482,
+     -87.8459135
+    ],
+    [
+     42.3707259,
+     -87.8459088
+    ],
+    [
+     42.3707036,
+     -87.8459042
+    ],
+    [
+     42.3706812,
+     -87.8458996
+    ],
+    [
+     42.3706589,
+     -87.845895
+    ],
+    [
+     42.3706366,
+     -87.8458903
+    ],
+    [
+     42.3706143,
+     -87.8458857
+    ],
+    [
+     42.370592,
+     -87.8458811
+    ],
+    [
+     42.3705696,
+     -87.8458764
+    ],
+    [
+     42.3705473,
+     -87.8458718
+    ],
+    [
+     42.370525,
+     -87.8458672
+    ],
+    [
+     42.3705027,
+     -87.8458625
+    ],
+    [
+     42.3704803,
+     -87.8458579
+    ],
+    [
+     42.370458,
+     -87.8458534
+    ],
+    [
+     42.3704356,
+     -87.8458492
+    ],
+    [
+     42.3704132,
+     -87.8458453
+    ],
+    [
+     42.3703908,
+     -87.8458417
+    ],
+    [
+     42.3703684,
+     -87.8458385
+    ],
+    [
+     42.3703459,
+     -87.8458355
+    ],
+    [
+     42.3703234,
+     -87.8458328
+    ],
+    [
+     42.3703009,
+     -87.8458304
+    ],
+    [
+     42.3702783,
+     -87.8458283
+    ],
+    [
+     42.3702558,
+     -87.8458265
+    ],
+    [
+     42.3702332,
+     -87.8458251
+    ],
+    [
+     42.3702107,
+     -87.8458239
+    ],
+    [
+     42.3701881,
+     -87.845823
+    ],
+    [
+     42.3701655,
+     -87.8458225
+    ],
+    [
+     42.3701429,
+     -87.8458222
+    ],
+    [
+     42.3701203,
+     -87.8458223
+    ],
+    [
+     42.3700977,
+     -87.8458225
+    ],
+    [
+     42.3700751,
+     -87.8458229
+    ],
+    [
+     42.3700526,
+     -87.8458233
+    ],
+    [
+     42.37003,
+     -87.8458236
+    ],
+    [
+     42.3700074,
+     -87.845824
+    ],
+    [
+     42.3699848,
+     -87.8458243
+    ],
+    [
+     42.3699622,
+     -87.8458247
+    ],
+    [
+     42.3699396,
+     -87.845825
+    ],
+    [
+     42.369917,
+     -87.8458254
+    ],
+    [
+     42.3698945,
+     -87.8458257
+    ],
+    [
+     42.3698719,
+     -87.8458261
+    ],
+    [
+     42.3698493,
+     -87.8458264
+    ],
+    [
+     42.3698267,
+     -87.8458268
+    ]
+   ]
+  },
+  {
+   "name": "spur_95445_snap_on_tool_co",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     95560.0,
+     0.0
+    ],
+    [
+     "sl",
+     95542.0,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     95482.0,
+     7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     95334.0,
+     7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Snap-On Tool Co.",
+    "map": 8,
+    "mi": 59.306,
+    "s": 95445.0,
+    "dates": "i. p. 1936",
+    "side": "east"
+   },
+   "note": "Snap-On Tool Co. (CERA map 8, i. p. 1936, east of the line at 59.31 mi): a stub of 226 m off the northbound main by a switch at its north end, 7.5 m from that track, its ends as the map has them. Laid by rule, not traced.",
+   "points": [
+    [
+     42.5578185,
+     -87.8443837
+    ],
+    [
+     42.5577961,
+     -87.8443839
+    ],
+    [
+     42.5577737,
+     -87.844384
+    ],
+    [
+     42.5577513,
+     -87.8443837
+    ],
+    [
+     42.5577289,
+     -87.8443831
+    ],
+    [
+     42.5577065,
+     -87.8443823
+    ],
+    [
+     42.5576841,
+     -87.8443811
+    ],
+    [
+     42.5576618,
+     -87.8443797
+    ],
+    [
+     42.5576394,
+     -87.844378
+    ],
+    [
+     42.5576171,
+     -87.8443759
+    ],
+    [
+     42.5575947,
+     -87.8443736
+    ],
+    [
+     42.5575724,
+     -87.8443709
+    ],
+    [
+     42.5575501,
+     -87.844368
+    ],
+    [
+     42.5575279,
+     -87.8443648
+    ],
+    [
+     42.5575056,
+     -87.8443613
+    ],
+    [
+     42.5574834,
+     -87.8443578
+    ],
+    [
+     42.5574611,
+     -87.8443543
+    ],
+    [
+     42.5574389,
+     -87.8443508
+    ],
+    [
+     42.5574167,
+     -87.8443472
+    ],
+    [
+     42.5573944,
+     -87.8443437
+    ],
+    [
+     42.5573722,
+     -87.8443402
+    ],
+    [
+     42.5573499,
+     -87.8443367
+    ],
+    [
+     42.5573277,
+     -87.8443331
+    ],
+    [
+     42.5573054,
+     -87.8443296
+    ],
+    [
+     42.5572832,
+     -87.8443261
+    ],
+    [
+     42.557261,
+     -87.8443226
+    ],
+    [
+     42.5572387,
+     -87.8443192
+    ],
+    [
+     42.5572164,
+     -87.844316
+    ],
+    [
+     42.5571941,
+     -87.8443131
+    ],
+    [
+     42.5571718,
+     -87.8443106
+    ],
+    [
+     42.5571495,
+     -87.8443083
+    ],
+    [
+     42.5571271,
+     -87.8443063
+    ],
+    [
+     42.5571048,
+     -87.8443047
+    ],
+    [
+     42.5570824,
+     -87.8443033
+    ],
+    [
+     42.55706,
+     -87.8443022
+    ],
+    [
+     42.5570376,
+     -87.8443015
+    ],
+    [
+     42.5570152,
+     -87.844301
+    ],
+    [
+     42.5569928,
+     -87.8443008
+    ],
+    [
+     42.5569704,
+     -87.8443009
+    ],
+    [
+     42.556948,
+     -87.8443011
+    ],
+    [
+     42.5569256,
+     -87.8443013
+    ],
+    [
+     42.5569032,
+     -87.8443016
+    ],
+    [
+     42.5568808,
+     -87.8443018
+    ],
+    [
+     42.5568585,
+     -87.844302
+    ],
+    [
+     42.5568361,
+     -87.8443022
+    ],
+    [
+     42.5568137,
+     -87.8443024
+    ],
+    [
+     42.5567913,
+     -87.8443026
+    ],
+    [
+     42.5567689,
+     -87.8443028
+    ],
+    [
+     42.5567465,
+     -87.844303
+    ],
+    [
+     42.5567241,
+     -87.8443032
+    ],
+    [
+     42.5567017,
+     -87.8443034
+    ],
+    [
+     42.5566793,
+     -87.8443036
+    ],
+    [
+     42.5566569,
+     -87.8443038
+    ],
+    [
+     42.5566345,
+     -87.844304
+    ],
+    [
+     42.5566121,
+     -87.8443042
+    ],
+    [
+     42.5565897,
+     -87.8443044
+    ],
+    [
+     42.5565673,
+     -87.8443046
+    ],
+    [
+     42.5565449,
+     -87.8443048
+    ],
+    [
+     42.5565225,
+     -87.844305
+    ],
+    [
+     42.5565001,
+     -87.8443053
+    ],
+    [
+     42.5564777,
+     -87.8443055
+    ],
+    [
+     42.5564553,
+     -87.8443057
+    ],
+    [
+     42.5564329,
+     -87.8443059
+    ],
+    [
+     42.5564105,
+     -87.8443061
+    ],
+    [
+     42.5563881,
+     -87.8443063
+    ],
+    [
+     42.5563657,
+     -87.8443065
+    ],
+    [
+     42.5563433,
+     -87.8443067
+    ],
+    [
+     42.5563209,
+     -87.8443069
+    ],
+    [
+     42.5562985,
+     -87.8443071
+    ],
+    [
+     42.5562761,
+     -87.8443073
+    ],
+    [
+     42.5562537,
+     -87.8443075
+    ],
+    [
+     42.5562313,
+     -87.8443077
+    ],
+    [
+     42.5562089,
+     -87.8443079
+    ],
+    [
+     42.5561865,
+     -87.8443081
+    ],
+    [
+     42.5561641,
+     -87.8443083
+    ],
+    [
+     42.5561418,
+     -87.8443085
+    ],
+    [
+     42.5561194,
+     -87.8443088
+    ],
+    [
+     42.556097,
+     -87.844309
+    ],
+    [
+     42.5560746,
+     -87.8443092
+    ],
+    [
+     42.5560522,
+     -87.8443094
+    ],
+    [
+     42.5560298,
+     -87.8443096
+    ],
+    [
+     42.5560074,
+     -87.8443098
+    ],
+    [
+     42.555985,
+     -87.84431
+    ],
+    [
+     42.5559626,
+     -87.8443102
+    ],
+    [
+     42.5559402,
+     -87.8443104
+    ],
+    [
+     42.5559178,
+     -87.8443106
+    ],
+    [
+     42.5558954,
+     -87.8443108
+    ],
+    [
+     42.555873,
+     -87.844311
+    ],
+    [
+     42.5558506,
+     -87.8443112
+    ],
+    [
+     42.5558282,
+     -87.8443114
+    ],
+    [
+     42.5558058,
+     -87.8443116
+    ],
+    [
+     42.5557834,
+     -87.8443118
+    ]
+   ]
+  },
+  {
+   "name": "spur_96310_gordon_lumber_co",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "southbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     96230.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     96248.0,
+     "sb",
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     96308.0,
+     "sb",
+     -7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     96390.0,
+     "sb",
+     -7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Gordon Lumber Co.",
+    "map": 9,
+    "mi": 59.844,
+    "s": 96310.0,
+    "dates": "i. b. 1931, 1936",
+    "side": "west"
+   },
+   "note": "Gordon Lumber Co. (CERA map 9, i. b. 1931, 1936, west of the line at 59.84 mi): a stub of 161 m off the southbound main by a switch at its south end, 7.5 m from that track, its ends as the map has them. Laid by rule, not traced.",
+   "points": [
+    [
+     42.5638512,
+     -87.8443727
+    ],
+    [
+     42.5638739,
+     -87.8443718
+    ],
+    [
+     42.5638965,
+     -87.8443709
+    ],
+    [
+     42.5639192,
+     -87.8443703
+    ],
+    [
+     42.5639419,
+     -87.8443699
+    ],
+    [
+     42.5639645,
+     -87.8443698
+    ],
+    [
+     42.5639872,
+     -87.84437
+    ],
+    [
+     42.5640098,
+     -87.8443706
+    ],
+    [
+     42.5640325,
+     -87.8443714
+    ],
+    [
+     42.5640551,
+     -87.8443726
+    ],
+    [
+     42.5640778,
+     -87.844374
+    ],
+    [
+     42.5641004,
+     -87.8443758
+    ],
+    [
+     42.564123,
+     -87.8443778
+    ],
+    [
+     42.5641456,
+     -87.8443801
+    ],
+    [
+     42.5641682,
+     -87.8443824
+    ],
+    [
+     42.5641908,
+     -87.8443847
+    ],
+    [
+     42.5642134,
+     -87.8443871
+    ],
+    [
+     42.564236,
+     -87.8443894
+    ],
+    [
+     42.5642586,
+     -87.8443917
+    ],
+    [
+     42.5642812,
+     -87.8443941
+    ],
+    [
+     42.5643038,
+     -87.8443964
+    ],
+    [
+     42.5643264,
+     -87.8443987
+    ],
+    [
+     42.564349,
+     -87.8444011
+    ],
+    [
+     42.5643716,
+     -87.8444034
+    ],
+    [
+     42.5643942,
+     -87.8444056
+    ],
+    [
+     42.5644168,
+     -87.8444076
+    ],
+    [
+     42.5644395,
+     -87.8444092
+    ],
+    [
+     42.5644621,
+     -87.8444105
+    ],
+    [
+     42.5644848,
+     -87.8444116
+    ],
+    [
+     42.5645074,
+     -87.8444123
+    ],
+    [
+     42.5645301,
+     -87.8444127
+    ],
+    [
+     42.5645527,
+     -87.8444128
+    ],
+    [
+     42.5645754,
+     -87.8444126
+    ],
+    [
+     42.5645981,
+     -87.8444121
+    ],
+    [
+     42.5646207,
+     -87.8444113
+    ],
+    [
+     42.5646434,
+     -87.8444102
+    ],
+    [
+     42.564666,
+     -87.8444087
+    ],
+    [
+     42.5646886,
+     -87.844407
+    ],
+    [
+     42.5647112,
+     -87.844405
+    ],
+    [
+     42.5647338,
+     -87.8444026
+    ],
+    [
+     42.5647564,
+     -87.8444001
+    ],
+    [
+     42.564779,
+     -87.8443975
+    ],
+    [
+     42.5648016,
+     -87.844395
+    ],
+    [
+     42.5648242,
+     -87.8443924
+    ],
+    [
+     42.5648468,
+     -87.8443898
+    ],
+    [
+     42.5648693,
+     -87.8443873
+    ],
+    [
+     42.5648919,
+     -87.8443847
+    ],
+    [
+     42.5649145,
+     -87.8443821
+    ],
+    [
+     42.5649371,
+     -87.8443796
+    ],
+    [
+     42.5649597,
+     -87.844377
+    ],
+    [
+     42.5649823,
+     -87.8443744
+    ],
+    [
+     42.5650048,
+     -87.8443719
+    ],
+    [
+     42.5650274,
+     -87.8443693
+    ],
+    [
+     42.56505,
+     -87.8443667
+    ],
+    [
+     42.5650726,
+     -87.8443642
+    ],
+    [
+     42.5650952,
+     -87.8443616
+    ],
+    [
+     42.5651178,
+     -87.844359
+    ],
+    [
+     42.5651403,
+     -87.8443565
+    ],
+    [
+     42.5651629,
+     -87.8443539
+    ],
+    [
+     42.5651855,
+     -87.8443513
+    ],
+    [
+     42.5652081,
+     -87.8443487
+    ],
+    [
+     42.5652307,
+     -87.8443462
+    ],
+    [
+     42.5652533,
+     -87.8443436
+    ],
+    [
+     42.5652758,
+     -87.844341
+    ],
+    [
+     42.5652984,
+     -87.8443385
+    ]
+   ]
+  },
+  {
+   "name": "spur_100617_washington_rd_fuel_lbr_kenos",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     100717.0,
+     0.0
+    ],
+    [
+     "sl",
+     100699.0,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     100639.0,
+     7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     100597.0,
+     7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Washington Rd. Fuel & Lbr. (Kenosha Brick Co.)",
+    "map": 9,
+    "mi": 62.52,
+    "s": 100617.0,
+    "dates": "i. p. 1931",
+    "side": "east"
+   },
+   "note": "Washington Rd. Fuel & Lbr. (Kenosha Brick Co.) (CERA map 9, i. p. 1931, east of the line at 62.52 mi): a stub of 120 m off the northbound main by a switch at its north end, 7.5 m from that track, moved 40 m north along the line to clear what stands there, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.604105,
+     -87.8421919
+    ],
+    [
+     42.6040824,
+     -87.8421921
+    ],
+    [
+     42.6040598,
+     -87.8421921
+    ],
+    [
+     42.6040372,
+     -87.8421918
+    ],
+    [
+     42.6040147,
+     -87.8421913
+    ],
+    [
+     42.6039921,
+     -87.8421904
+    ],
+    [
+     42.6039695,
+     -87.8421892
+    ],
+    [
+     42.603947,
+     -87.8421877
+    ],
+    [
+     42.6039244,
+     -87.8421859
+    ],
+    [
+     42.6039019,
+     -87.8421839
+    ],
+    [
+     42.6038794,
+     -87.8421815
+    ],
+    [
+     42.6038569,
+     -87.8421788
+    ],
+    [
+     42.6038345,
+     -87.8421758
+    ],
+    [
+     42.603812,
+     -87.8421725
+    ],
+    [
+     42.6037896,
+     -87.842169
+    ],
+    [
+     42.6037672,
+     -87.8421654
+    ],
+    [
+     42.6037448,
+     -87.8421619
+    ],
+    [
+     42.6037223,
+     -87.8421583
+    ],
+    [
+     42.6036999,
+     -87.8421547
+    ],
+    [
+     42.6036775,
+     -87.8421511
+    ],
+    [
+     42.6036551,
+     -87.8421476
+    ],
+    [
+     42.6036327,
+     -87.842144
+    ],
+    [
+     42.6036102,
+     -87.8421404
+    ],
+    [
+     42.6035878,
+     -87.8421369
+    ],
+    [
+     42.6035654,
+     -87.8421333
+    ],
+    [
+     42.603543,
+     -87.8421297
+    ],
+    [
+     42.6035206,
+     -87.8421263
+    ],
+    [
+     42.6034981,
+     -87.8421231
+    ],
+    [
+     42.6034756,
+     -87.8421202
+    ],
+    [
+     42.6034531,
+     -87.8421177
+    ],
+    [
+     42.6034306,
+     -87.8421154
+    ],
+    [
+     42.6034081,
+     -87.8421135
+    ],
+    [
+     42.6033855,
+     -87.8421118
+    ],
+    [
+     42.603363,
+     -87.8421105
+    ],
+    [
+     42.6033404,
+     -87.8421095
+    ],
+    [
+     42.6033179,
+     -87.8421087
+    ],
+    [
+     42.6032953,
+     -87.8421083
+    ],
+    [
+     42.6032727,
+     -87.8421081
+    ],
+    [
+     42.6032501,
+     -87.8421082
+    ],
+    [
+     42.6032276,
+     -87.8421084
+    ],
+    [
+     42.603205,
+     -87.8421085
+    ],
+    [
+     42.6031824,
+     -87.8421086
+    ],
+    [
+     42.6031598,
+     -87.8421088
+    ],
+    [
+     42.6031373,
+     -87.8421089
+    ],
+    [
+     42.6031147,
+     -87.842109
+    ],
+    [
+     42.6030921,
+     -87.8421091
+    ],
+    [
+     42.6030695,
+     -87.8421093
+    ],
+    [
+     42.6030469,
+     -87.8421094
+    ],
+    [
+     42.6030244,
+     -87.8421095
+    ]
+   ]
+  },
+  {
+   "name": "spur_103627_team_track_lockwood_oil_mcne",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "northbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     103687.0,
+     0.0
+    ],
+    [
+     "sl",
+     103669.0,
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     103609.0,
+     7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     103567.0,
+     7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Team Track; Lockwood Oil; McNeil Fuel; Wisconsin Fuel & Lumber",
+    "map": 9,
+    "mi": 64.391,
+    "s": 103627.0,
+    "dates": "i. p. 1931; Wisconsin Fuel & Lumber i. b. 1954, 1956",
+    "side": "east"
+   },
+   "note": "Team Track; Lockwood Oil; McNeil Fuel; Wisconsin Fuel & Lumber (CERA map 9, i. p. 1931; Wisconsin Fuel & Lumber i. b. 1954, 1956, east of the line at 64.39 mi): a stub of 120 m off the northbound main by a switch at its north end, 7.5 m from that track, its length ASSUMED (the map gives only its place). Laid by rule, not traced.",
+   "points": [
+    [
+     42.6303265,
+     -87.8367482
+    ],
+    [
+     42.6303048,
+     -87.8367565
+    ],
+    [
+     42.630283,
+     -87.8367647
+    ],
+    [
+     42.6302612,
+     -87.8367725
+    ],
+    [
+     42.6302394,
+     -87.8367801
+    ],
+    [
+     42.6302175,
+     -87.8367874
+    ],
+    [
+     42.6301955,
+     -87.8367944
+    ],
+    [
+     42.6301735,
+     -87.8368011
+    ],
+    [
+     42.6301514,
+     -87.8368075
+    ],
+    [
+     42.6301293,
+     -87.8368136
+    ],
+    [
+     42.6301071,
+     -87.8368194
+    ],
+    [
+     42.6300849,
+     -87.8368249
+    ],
+    [
+     42.6300627,
+     -87.8368301
+    ],
+    [
+     42.6300404,
+     -87.836835
+    ],
+    [
+     42.6300181,
+     -87.8368397
+    ],
+    [
+     42.6299958,
+     -87.8368443
+    ],
+    [
+     42.6299734,
+     -87.836849
+    ],
+    [
+     42.6299511,
+     -87.8368536
+    ],
+    [
+     42.6299288,
+     -87.8368582
+    ],
+    [
+     42.6299065,
+     -87.8368629
+    ],
+    [
+     42.6298842,
+     -87.8368675
+    ],
+    [
+     42.6298619,
+     -87.8368722
+    ],
+    [
+     42.6298396,
+     -87.8368768
+    ],
+    [
+     42.6298173,
+     -87.8368815
+    ],
+    [
+     42.6297949,
+     -87.8368861
+    ],
+    [
+     42.6297726,
+     -87.8368907
+    ],
+    [
+     42.6297503,
+     -87.8368955
+    ],
+    [
+     42.6297281,
+     -87.8369006
+    ],
+    [
+     42.6297058,
+     -87.8369059
+    ],
+    [
+     42.6296837,
+     -87.8369116
+    ],
+    [
+     42.6296615,
+     -87.8369176
+    ],
+    [
+     42.6296394,
+     -87.8369238
+    ],
+    [
+     42.6296174,
+     -87.8369304
+    ],
+    [
+     42.6295954,
+     -87.8369372
+    ],
+    [
+     42.6295734,
+     -87.8369444
+    ],
+    [
+     42.6295516,
+     -87.8369518
+    ],
+    [
+     42.6295297,
+     -87.8369595
+    ],
+    [
+     42.629508,
+     -87.8369676
+    ],
+    [
+     42.6294862,
+     -87.8369758
+    ],
+    [
+     42.6294645,
+     -87.8369841
+    ],
+    [
+     42.6294428,
+     -87.8369924
+    ],
+    [
+     42.6294211,
+     -87.8370007
+    ],
+    [
+     42.6293994,
+     -87.8370089
+    ],
+    [
+     42.6293776,
+     -87.8370172
+    ],
+    [
+     42.6293559,
+     -87.8370255
+    ],
+    [
+     42.6293342,
+     -87.8370338
+    ],
+    [
+     42.6293125,
+     -87.8370421
+    ],
+    [
+     42.6292908,
+     -87.8370504
+    ],
+    [
+     42.629269,
+     -87.8370587
+    ]
+   ]
+  },
+  {
+   "name": "spur_106120_berryville_team_track_peacoc",
+   "owner": "North Shore",
+   "kind": "yard",
+   "graded": true,
+   "from": "southbound main",
+   "to": "bumper",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     106040.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     106058.0,
+     "sb",
+     0.0,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     106118.0,
+     "sb",
+     -7.5,
+     {
+      "r": 250.0
+     }
+    ],
+    [
+     "sl",
+     106205.0,
+     "sb",
+     -7.5
+    ]
+   ],
+   "bulletin": {
+    "name": "Berryville Team Track (Peacock Co., Peerbolte Co.)",
+    "map": 9,
+    "mi": 65.94,
+    "s": 106120.0,
+    "dates": "i. p. 1931",
+    "side": "west"
+   },
+   "note": "Berryville Team Track (Peacock Co., Peerbolte Co.) (CERA map 9, i. p. 1931, west of the line at 65.94 mi): a stub of 165 m off the southbound main by a switch at its south end, 7.5 m from that track, its ends as the map has them. Laid by rule, not traced.",
+   "points": [
+    [
+     42.6506793,
+     -87.8288806
+    ],
+    [
+     42.650701,
+     -87.8288723
+    ],
+    [
+     42.6507227,
+     -87.8288642
+    ],
+    [
+     42.6507445,
+     -87.8288563
+    ],
+    [
+     42.6507664,
+     -87.8288487
+    ],
+    [
+     42.6507883,
+     -87.8288415
+    ],
+    [
+     42.6508102,
+     -87.8288345
+    ],
+    [
+     42.6508322,
+     -87.8288278
+    ],
+    [
+     42.6508543,
+     -87.8288214
+    ],
+    [
+     42.6508764,
+     -87.8288153
+    ],
+    [
+     42.6508985,
+     -87.8288095
+    ],
+    [
+     42.6509207,
+     -87.828804
+    ],
+    [
+     42.6509429,
+     -87.8287988
+    ],
+    [
+     42.6509652,
+     -87.8287939
+    ],
+    [
+     42.6509875,
+     -87.8287892
+    ],
+    [
+     42.6510098,
+     -87.8287846
+    ],
+    [
+     42.6510321,
+     -87.82878
+    ],
+    [
+     42.6510544,
+     -87.8287753
+    ],
+    [
+     42.6510767,
+     -87.8287707
+    ],
+    [
+     42.651099,
+     -87.8287661
+    ],
+    [
+     42.6511212,
+     -87.8287614
+    ],
+    [
+     42.6511435,
+     -87.8287568
+    ],
+    [
+     42.6511658,
+     -87.8287522
+    ],
+    [
+     42.6511881,
+     -87.8287475
+    ],
+    [
+     42.6512104,
+     -87.8287429
+    ],
+    [
+     42.6512327,
+     -87.8287383
+    ],
+    [
+     42.651255,
+     -87.8287335
+    ],
+    [
+     42.6512772,
+     -87.8287284
+    ],
+    [
+     42.6512994,
+     -87.8287231
+    ],
+    [
+     42.6513216,
+     -87.8287174
+    ],
+    [
+     42.6513437,
+     -87.8287115
+    ],
+    [
+     42.6513658,
+     -87.8287052
+    ],
+    [
+     42.6513878,
+     -87.8286986
+    ],
+    [
+     42.6514098,
+     -87.8286918
+    ],
+    [
+     42.6514317,
+     -87.8286847
+    ],
+    [
+     42.6514536,
+     -87.8286772
+    ],
+    [
+     42.6514754,
+     -87.8286695
+    ],
+    [
+     42.6514972,
+     -87.8286615
+    ],
+    [
+     42.6515189,
+     -87.8286532
+    ],
+    [
+     42.6515406,
+     -87.8286449
+    ],
+    [
+     42.6515622,
+     -87.8286366
+    ],
+    [
+     42.6515839,
+     -87.8286283
+    ],
+    [
+     42.6516056,
+     -87.82862
+    ],
+    [
+     42.6516273,
+     -87.8286117
+    ],
+    [
+     42.651649,
+     -87.8286034
+    ],
+    [
+     42.6516707,
+     -87.8285951
+    ],
+    [
+     42.6516924,
+     -87.8285868
+    ],
+    [
+     42.6517141,
+     -87.8285785
+    ],
+    [
+     42.6517358,
+     -87.8285702
+    ],
+    [
+     42.6517575,
+     -87.8285619
+    ],
+    [
+     42.6517792,
+     -87.8285535
+    ],
+    [
+     42.6518009,
+     -87.8285452
+    ],
+    [
+     42.6518226,
+     -87.8285369
+    ],
+    [
+     42.6518443,
+     -87.8285286
+    ],
+    [
+     42.6518659,
+     -87.8285203
+    ],
+    [
+     42.6518876,
+     -87.828512
+    ],
+    [
+     42.6519093,
+     -87.8285037
+    ],
+    [
+     42.651931,
+     -87.8284954
+    ],
+    [
+     42.6519527,
+     -87.8284871
+    ],
+    [
+     42.6519744,
+     -87.8284788
+    ],
+    [
+     42.6519961,
+     -87.8284705
+    ],
+    [
+     42.6520178,
+     -87.8284622
+    ],
+    [
+     42.6520395,
+     -87.8284538
+    ],
+    [
+     42.6520612,
+     -87.8284455
+    ],
+    [
+     42.6520829,
+     -87.8284372
+    ],
+    [
+     42.6521046,
+     -87.8284289
+    ],
+    [
+     42.6521263,
+     -87.8284206
+    ]
+   ]
+  }
+ ],
+ "cars": {
+  "note": "ASSUMED: at most one car on each spur, of a kind suited to the dealer; none at all on about half of them in any one run.",
+  "cuts": [
+   {
+    "track": "spur_35162_dempster_st_team_track",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_35991_public_service_co",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_38632_kutten_oil_co_kutten_bros_co",
+    "end": "far",
+    "cars": "t0t1t2t3",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_70070_16th_st_team_track",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_70165_north_shore_lumber_supply_co",
+    "end": "far",
+    "cars": "f0f1b3f2b5",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_71818_9th_st_team_track",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_74484_grand_ave_lumber_supply_co",
+    "end": "far",
+    "cars": "f0f1b3f2b5",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_74762_grand_ave_team_track_1",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_95445_snap_on_tool_co",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_96310_gordon_lumber_co",
+    "end": "far",
+    "cars": "f0f1b3f2b5",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_100617_washington_rd_fuel_lbr_kenos",
+    "end": "far",
+    "cars": "h0h1h2h3h4",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_103627_team_track_lockwood_oil_mcne",
+    "end": "far",
+    "cars": "t0t1t2t3",
+    "nmin": 0,
+    "nmax": 1
+   },
+   {
+    "track": "spur_106120_berryville_team_track_peacoc",
+    "end": "far",
+    "cars": "b0b1b3b5b7r0",
+    "nmin": 0,
+    "nmax": 1
+   }
+  ]
+ }
+}

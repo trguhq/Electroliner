@@ -22,6 +22,19 @@ static const SideCut SIDE_CUTS[] = {
     {-13984.61f, -62912.89f, -13984.67f, -62872.89f, "a0b0a2a1b5a3", 0, 0},      // nash_sidings_1950, nash_west
     {-13957.18f, -62865.01f, -13957.25f, -62825.01f, "a1a0b1a3a2b8a0", 0, 0},      // nash_sidings_1950, nash_east_1
     {-13952.38f, -62739.84f, -13952.31f, -62779.84f, "b0a2a1b3", 0, 0},      // nash_sidings_1950, nash_east_2
+    {-6572.81f, -2489.07f, -6583.10f, -2527.70f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_35162_dempster_st_team_track
+    {-6749.72f, -3237.44f, -6760.01f, -3276.08f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_35991_public_service_co
+    {-7352.70f, -5788.14f, -7362.99f, -5826.77f, "t0t1t2t3", 0, 1},      // freight_spurs_1950, spur_38632_kutten_oil_co_kutten_bros_co
+    {-14354.12f, -34304.31f, -14354.04f, -34264.32f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_70070_16th_st_team_track
+    {-14352.31f, -34459.29f, -14352.22f, -34419.30f, "f0f1b3f2b5", 0, 1},      // freight_spurs_1950, spur_70165_north_shore_lumber_supply_co
+    {-14332.28f, -36168.18f, -14332.74f, -36128.19f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_71818_9th_st_team_track
+    {-14302.03f, -38749.00f, -14302.50f, -38709.01f, "f0f1b3f2b5", 0, 1},      // freight_spurs_1950, spur_74484_grand_ave_lumber_supply_co
+    {-14273.32f, -38897.68f, -14273.13f, -38937.67f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_74762_grand_ave_team_track_1
+    {-14147.86f, -59552.57f, -14147.58f, -59592.57f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_95445_snap_on_tool_co
+    {-14150.34f, -60603.44f, -14153.72f, -60563.59f, "f0f1b3f2b5", 0, 1},      // freight_spurs_1950, spur_96310_gordon_lumber_co
+    {-13965.46f, -64799.80f, -13965.83f, -64839.79f, "h0h1h2h3h4", 0, 1},      // freight_spurs_1950, spur_100617_washington_rd_fuel_lbr_kenos
+    {-13546.32f, -67714.77f, -13535.89f, -67753.38f, "t0t1t2t3", 0, 1},      // freight_spurs_1950, spur_103627_team_track_lockwood_oil_mcne
+    {-12832.51f, -70247.84f, -12843.50f, -70209.38f, "b0b1b3b5b7r0", 0, 1},      // freight_spurs_1950, spur_106120_berryville_team_track_peacoc
     {0, 0, 0, 0, "", 0, 0}
 };
-static const int NSIDE_CUTS = 20;
+static const int NSIDE_CUTS = 33;

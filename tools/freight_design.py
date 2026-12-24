@@ -30,7 +30,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACES = ['data/nash_sidings_1950.json', 'data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json',
-          'data/racine_interchange_1950.json', 'data/northfield_team_yard_1950.json']
+          'data/racine_interchange_1950.json', 'data/northfield_team_yard_1950.json', 'data/freight_spurs_1950.json']
 
 
 class Line:
