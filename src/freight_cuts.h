@@ -13,6 +13,9 @@ static const SideCut SIDE_CUTS[] = {
     {-14367.29f, -32373.11f, -14368.60f, -32333.13f, "c0c0c0c0", 2, 3},      // pettibone_yard_1950, caboose_track
     {-6010.75f, -120.09f, -6001.49f, -81.17f, "b0b0a0r0h2g2f1b0b1b3h2b0t0g2b5", 4, 9},      // oakton_interchange_1950, interchange_lead
     {-5983.83f, -25.55f, -5993.09f, -64.46f, "b0b2b4h0g0t1b7f1", 1, 4},      // oakton_interchange_1950, interchange_2
+    {-11840.98f, -76741.22f, -11841.20f, -76701.22f, "b1b1a2r1g3f0b1b3b5h3b1t1b7", 3, 8},      // racine_interchange_1950, interchange_north
+    {-11846.94f, -76314.73f, -11846.94f, -76274.73f, "h0h1h3h4h2", 1, 3},      // racine_interchange_1950, luedke_coal
+    {-11846.88f, -76099.72f, -11846.61f, -76059.73f, "h1g0h3g1", 0, 2},      // racine_interchange_1950, waylite_block
     {0, 0, 0, 0, "", 0, 0}
 };
-static const int NSIDE_CUTS = 11;
+static const int NSIDE_CUTS = 14;

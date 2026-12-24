@@ -11937,6 +11937,38 @@ overhead is drawn over any of this track (as over the passing tracks).
 - *Cars:* a cut of 4 to 9 cars the C&NW has set out on the first interchange track (mostly C&NW cars) and 1 to 4 on
   the second. ASSUMED.
 
+**The Milwaukee Road interchange at Racine** (`data/racine_interchange_1950.json`; 69.6 to 70.2 mi).
+- *Sources.* CERA Bulletin 107, track map 10 (printed page 180; 3.5 m to the pixel): "CMStP&P Interchange: i. p. 1916",
+  a curve from the southbound main north of the 17th Street stop round to the west, north of the Milwaukee Road's
+  crossing; "CMStP&P Interchange: i. b. 1931, 1936", a curve from the west round to the south and a long track down
+  the west side to a switch in the southbound main just north of the 21st Street crossover; off that track "Luedke
+  Coal Co. (Sorenson's): i. p. 1931" and "Waylite Block Co.: i. b. 1942, 1947"; Racine Tower. The map does not draw
+  the Milwaukee Road's own track. The Sanborn fire-insurance map of Racine of 1933, as the city serves it
+  (`tools/air_photos.py`, `racine1933`): the Milwaukee Road's line across the electric line's right of way, the tower,
+  the streets and lots. No air photograph of Racine is on disk.
+- *The model had the tower and no railroad for it to guard*: no Milwaukee Road track at all.
+- *Laid* (5 tracks, 2,057 m). `milw_main`, the Milwaukee Road's track (NOT the North Shore's), straight, across our two
+  tracks on the level at s = 112,648.5 m (69.99 mi) at 82 degrees, 330 m west of us and 320 m east, to open ends (its
+  yard beyond West Boulevard is left out). `interchange_north`, 465 m: off the southbound main at s = 113,019 m
+  (70.22 mi) by a switch facing southbound trains, south beside the main 8 m from it, across 17th Street, then west on
+  a curve of 160 m onto the Milwaukee Road's track 150 m west of the crossing. That curve is the Sanborn map's: the
+  back line of Republic Avenue's lots is an arc of 145 m about the same centre, and the land between it and the two
+  railroads is blank. `interchange_south`, 678 m: from the Milwaukee Road's track round to the south on 130 m and down
+  the west side, across 21st Street, to a switch in the southbound main at s = 112,046 m (69.62 mi) that trails for
+  southbound trains; with the north track and the Milwaukee Road it makes a wye. `luedke_coal`, a stub of 168 m off
+  its west side north to the dealer's row of silos, which the Sanborn map draws 230 to 260 m south of the tower.
+  `waylite_block`, a stub of 91 m off its west side just inside its switch, north across 21st Street to a concrete
+  building the Sanborn map has 400 to 453 m south of the tower, taken for the block works' site.
+- ESTIMATED: the two switches in our southbound track (to about 40 m, from CERA's map), the south track's curve (no
+  source draws it; the Sanborn map of 1933 has unbuilt house lots there), both tracks' 8 m from the main, the stubs'
+  switches. ASSUMED: where the interchange tracks meet the Milwaukee Road's; one Milwaukee Road track; rails at the
+  height of ours abreast (the ground is within a metre of that everywhere); the cars.
+- *Left out:* W. H. Pugh Oil (69.15 mi, "i. b. 1947, 1954": not certainly there in 1950); the Milwaukee Road's yard and
+  its line beyond the ends laid; derails, the interlocking's signals, crossing protection for the new tracks; the
+  diamonds' frogs; the 17th Street stop, which the model does not have.
+- *Cars:* 3 to 8 cars the Milwaukee Road has set out on the north track beside our main south of 17th Street, 1 to 3
+  hoppers at Luedke's, up to 2 cars at the block works. The south track is left clear, for trains. ASSUMED.
+
 **Cars standing on side tracks** (`src/sim.cpp`, `freight_stand_side`; the list is `src/freight_cuts.h`, written by
 `python3 tools/freight_tracks.py --cuts` from each place's `cars`). A cut is given by where it lies in the world: from
 its first point the cars stand coupled, by their lengths on their truck centres, along whatever side track lies within
