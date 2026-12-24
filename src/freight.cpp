@@ -1099,8 +1099,9 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
             box(mb, sd * (FW - 0.03), sd * FW, FT, FT + 0.95, e * (FE - 0.04), e * FE, iron, AROUND); box(mb, sd * (FW - 0.03), sd * FW, FT, FT + 0.95, e * (HE + 0.15), e * (HE + 0.19), iron, AROUND);
             box(mb, sd * (FW - 0.03), sd * FW, FT + 0.92, FT + 0.95, e * (HE + 0.15), e * FE, iron, NX | PX | PY | NY);
             box(mb, sd * 0.42, sd * FW, FT + 0.92, FT + 0.95, e * (FE - 0.04), e * FE, iron, NZ | PZ | PY | NY);
-            if (!boxcab) {                                              // the hand rail along the hood
-                box(mb, sd * (HW + 0.045), sd * (HW + 0.075), 2.64, 2.67, e * 1.75, e * 6.5, iron, NX | PX | PY | NY);
+            box(mb, sd * 0.42, sd * 0.45, FT, FT + 0.92, e * (FE - 0.04), e * FE, iron, AROUND);     // (a post under the bar's inner end, by the opening: it hung in the air)
+            if (!boxcab) {                                              // the hand rail along the hood (on its stand-offs in the close form; against the hood where they are not drawn)
+                box(mb, sd * (HW + (close ? 0.045 : 0.0)), sd * (HW + (close ? 0.075 : 0.03)), 2.64, 2.67, e * 1.75, e * 6.5, iron, NX | PX | PY | NY);
                 if (close) for (int k = 0; k < 4; k++) box(mb, sd * HW, sd * (HW + 0.06), 2.645, 2.665, e * (1.9 + k * 1.5) - 0.012, e * (1.9 + k * 1.5) + 0.012, iron, AROUND);
             }
             if (close) step_s(mb, sd, FW + 0.01, -sd * e * (FE - 0.32), 1.14, iron);
@@ -1305,6 +1306,8 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
         return;
     }
     auto roof = [&](double x) { const double k = x / (T.CW + 0.08); return T.eave + (T.crown - T.eave) * (1 - k * k); };
+    // the height of a hood's flat top at z from the middle (it runs from the cab's end to 22 cm short of the hood's end, then slopes away)
+    auto hood_top = [&](double z) { return T.h0 + (T.h1 - T.h0) * m_clamp((z - T.CL) / (T.HE - 0.22 - T.CL), 0.0, 1.0); };
     // ---- the deck and what hangs from it; the footboards
     box(mb, -T.FW, T.FW, T.deck - 0.31, T.deck, -T.FE, T.FE, black, ALLF);
     if (near) {
@@ -1318,10 +1321,16 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
             for (int sd = -1; sd <= 1; sd += 2) {                              // the rail at the end, and the rail along the hood on its posts
                 box(mb, sd * (T.FW - 0.03), sd * T.FW, T.deck, T.deck + 0.98, e * (T.FE - 0.04), e * T.FE, iron, AROUND);
                 box(mb, sd * 0.35, sd * T.FW, T.deck + 0.95, T.deck + 0.98, e * (T.FE - 0.04), e * T.FE, iron, NZ | PZ | PY | NY);
-                const double xr = sd * (T.HW + (bat ? 0.02 : 0.30)), ya = T.h0 + (bat ? 0.62 : -0.25), yb = T.h1 + (bat ? 0.62 : 0.05);
-                const V3 a = {xr, ya, e * (T.CL + 0.15)}, b = {xr, yb, e * (T.HE - 0.25)}, u = {0, 0.016, 0}, w = {0.016, 0, 0};
+                box(mb, sd * 0.35, sd * 0.38, T.deck, T.deck + 0.95, e * (T.FE - 0.04), e * T.FE, iron, AROUND);     // (a post under the bar's inner end, by the opening: it hung in the air)
+                // The rail along the hood: from the cab's own end wall (it began 15 cm short of it, in the air) to a post at its
+                // outer end (it ran 55 cm on past its last post). The owner, 24 December 2026: no gaps between a railing and the body.
+                // (Its posts stand ON something: on the battery hood's flat top, 3 cm in from the top's edge, and on the deck
+                // beside the pup's narrow hood. They stood 2 cm outside the battery hood's side, level with a top that is
+                // chamfered away there, so that from the cab their feet were seen in the air.)
+                const double xr = sd * (bat ? T.HW - 0.13 : T.HW + 0.30), ya = T.h0 + (bat ? 0.62 : -0.25), yb = T.h1 + (bat ? 0.62 : 0.05);
+                const V3 a = {xr, ya, e * (T.CL - 0.02)}, b = {xr, yb, e * (T.HE - 0.25)}, u = {0, 0.016, 0}, w = {0.016, 0, 0};
                 qf(mb, a - u, a + u, b + u, b - u, iron, V3{(double)sd, 0, 0}); qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0});
-                for (int k = 0; k < 3; k++) { const double t = (k + 0.5) / 3; const V3 q = mix(a, b, t); const double yf = bat ? T.h0 + (T.h1 - T.h0) * t : T.deck; box(mb, q.x - 0.014, q.x + 0.014, yf, q.y, q.z - 0.014, q.z + 0.014, iron, AROUND); }
+                for (int k = 0; k < 3; k++) { const double t = (k + 1) / 3.0; const V3 q = mix(a, b, t); const double yf = (bat ? hood_top(m_abs(q.z)) : T.deck) - 0.012; box(mb, q.x - 0.014, q.x + 0.014, yf, q.y + 0.016, q.z - 0.014, q.z + 0.014, iron, AROUND); }
                 if (close) step_s(mb, sd, T.FW + 0.01, -sd * e * (T.FE - 0.30), T.deck - 0.31, iron);
             }
         }
@@ -1370,8 +1379,11 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
         else eq(mb, e, T.CL, -T.CW, T.CW, T.deck, T.eave, body);
         for (int k = 0; k < 6; k++) { const double xa = -T.CW + 2 * T.CW * k / 6, xb = -T.CW + 2 * T.CW * (k + 1) / 6; qf(mb, EP(e, T.CL, e * xa, T.eave), EP(e, T.CL, e * xb, T.eave), EP(e, T.CL, e * xb, roof(xb)), EP(e, T.CL, e * xa, roof(xa)), body, V3{0, 0, (double)e}); }
         // a pole for each way of running, down along the hood and hooked
-        const double by = T.crown + 0.06; const V3 a = {e * 0.22, by + 0.14, e * 0.45}, b = {e * 0.10, T.h1 + 0.55, e * (0.45 + 4.55)}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
+        const double hookZ = m_min(5.00, T.HE - 0.30);      // (on the hood's flat top, short of the slope at its end)
+        const double by = T.crown + 0.06; const V3 a = {e * 0.22, by + 0.14, e * 0.45}, b = {e * 0.10, T.h1 + 0.55, e * hookZ}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
         if (near) box(mb, a.x - 0.14, a.x + 0.14, by, by + 0.14, a.z - 0.20, a.z + 0.20, iron, AROUND | PY);
+        // the pole's hook: a post on the hood with a fork at its top, which the lowered pole lies in (the pole's end hung in the air)
+        if (near) { const double yh = hood_top(hookZ) - 0.012; box(mb, b.x - 0.02, b.x + 0.02, yh, b.y - 0.02, b.z - 0.02, b.z + 0.02, iron, AROUND); box(mb, b.x - 0.07, b.x + 0.07, b.y - 0.06, b.y - 0.02, b.z - 0.03, b.z + 0.03, iron, ALLF); }
         if (near && !(WORKING && e > 0)) { qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0}); if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF); }
     }
     arch(mb, roof, T.CW + 0.08, -(T.CL + 0.14), T.CL + 0.14, near ? 8 : 4, roofc, 0.05);
@@ -1439,8 +1451,8 @@ bool freight_pole(int kind, V3& base, V3& rest, double& behindMid) {
     switch (kind) {
     case FR_LOCO_459: base = V3{-0.20, 4.36, 2.14}; rest = V3{-0.08, 4.54, 6.76}; break;
     case FR_LOCO_458: base = V3{-0.20, 4.29, 2.14}; rest = V3{-0.08, 4.47, 6.76}; break;
-    case FR_LOCO_455: base = V3{0.22, ST_455.crown + 0.20, 0.45}; rest = V3{0.10, ST_455.h1 + 0.55, 5.00}; break;
-    case FR_LOCO_PUP: base = V3{0.22, ST_PUP.crown + 0.20, 0.45}; rest = V3{0.10, ST_PUP.h1 + 0.55, 5.00}; break;
+    case FR_LOCO_455: base = V3{0.22, ST_455.crown + 0.20, 0.45}; rest = V3{0.10, ST_455.h1 + 0.55, ST_455.HE - 0.30}; break;
+    case FR_LOCO_PUP: base = V3{0.22, ST_PUP.crown + 0.20, 0.45}; rest = V3{0.10, ST_PUP.h1 + 0.55, ST_PUP.HE - 0.30}; break;
     default: return false;
     }
     behindMid = base.z;

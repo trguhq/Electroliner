@@ -11899,12 +11899,24 @@ heading; a free run gives the train of the first of them.
 
 **The dispatcher's order, seen.** An order to take a passing track (given to any inferior train, a local of coaches as
 much as a freight) was shown only in the small HUD's signal line, and that line is hidden while the High-vis HUD is up,
-which it is by default: the train was simply switched into the passing track with no word of it. The High-vis HUD now
-has a row for it under the time, with a yellow order form: the distance to the passing track's switch and "ORDER: take
-the passing track ahead and wait in it. No. 421 is to pass you."; then "WAIT" with "In the clear. Wait on the passing
-track: No. 421 is to pass."; then "GO" with "No. 421 has gone by. Proceed when the signal clears." The row flashes five
-times when an order comes and at each change. The switch itself is set by the dispatcher: the driver has only to slow
-for it and stop wholly inside. A free run has no other trains, so no order comes on one.
+which it is by default: the train was simply switched into the passing track with no word of it. It was first given a
+row of the High-vis HUD, with its sentence under the figure; the owner (24 December 2026): "you can't pack the high vis
+HUD with text. Put a text field (as update notice?)". The order is now a notice of its own (`#order`, `orderNotice` in
+`web/electroliner.js`), made as the update notice is: a dark bar at the top of the view (top centre; top left on a
+phone, where the High-vis HUD is at the right) with a yellow edge, a yellow order form and the word ORDER, and one
+sentence: "Take the passing track in 1.52 mi and wait there. No. 421 is to pass you." (the distance counts down), then
+"In the clear. Wait here for No. 421 to pass.", then "No. 421 has gone by. Proceed when the signal clears." It flashes
+four times when an order comes and at each change, takes no clicks, stands while the order does, and the last sentence
+goes after twenty seconds. The High-vis HUD is as it was. The switch itself is set by the dispatcher: the driver has
+only to slow for it and stop wholly inside. A free run has no other trains, so no order comes on one.
+
+**Railings joined to the body.** The owner (24 December 2026), of a cab view of 455: "there are gaps between the railing
+and body of loco... don't leave gaps like that". On the two steeple cabs (455 and the pups) the rail along each hood
+began 15 cm short of the cab's end wall and ran 55 cm on past its last post: it now starts at the wall and ends on a
+post. On all four locomotives the end railing's bar stopped in the air at the opening in the middle: it has a post
+there now. The lowered trolley pole's end hung over the hood: it lies in a hook on a post (ASSUMED: its form; the
+pup's is 18 cm further in, its hood being shorter). On 459 the hood's hand rail stood off the hood with nothing
+holding it in the form drawn beyond the nearest: it lies against the hood there.
 
 **Red on the maps.** Both bitmaps had the whole of the model's track painted red, and the model's track runs on some
 4.8 miles south of Roosevelt Road (for the 'L' trains), where no North Shore train went; on the map of a run the thin
@@ -11920,7 +11932,8 @@ south of the old figure).
 - **Checked.** The tool's driver over jobs 951, 954, 955 and 957 (stops made within 2 m of their marks; 954 ordered
   into the Northbrook passing track at 3:29 for No. 421, in the clear at 3:33, "proceed" at 3:41). In a browser, phone
   emulation and desktop: the cards in their order, each one's two jobs, a job chosen and begun, the cab view; the maps
-  for the Electroliner, a locomotive, the CTA train and the camera.
+  for the Electroliner, a locomotive, the CTA train and the camera; and job 954 driven by a script in the page, with
+  the clock run fast, through its order at Northbrook (the notice at each of its three stages).
 - **Known limits.** The runs begin and end on the main line beside the yards, not in them (the yards' tracks are traced
   but not yet generated, and a train cannot yet leave the main except by a passing track). Cars are not set out or
   picked up. The locomotives make a passenger train's sound. Nobody has driven one by hand yet.

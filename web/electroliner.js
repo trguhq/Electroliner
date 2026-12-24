@@ -1440,21 +1440,6 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         $('hvhands').setAttribute('d', 'M20 20L' + hand(hr / 12 * 2 * Math.PI, 9) + 'M20 20L' + hand(m / 60 * 2 * Math.PI, 13.5));
       }
     }
-    {   // a dispatcher's order (into the passing track and wait: a better train is to go by), in large letters under the time.
-        // The small HUD's own line for it is not shown while this panel is up, so without this row the order went unseen.
-      const st = h[24] > 0 ? 0 : h[21] | 0, or = $('hvor');
-      or.classList.toggle('hidden', !st);
-      if (st) {
-        const no = 'No. ' + (h[23] | 0), [n, u] = st === 1 ? dist(h[22]) : [st === 2 ? 'WAIT' : 'GO', ''];
-        $('hvord').textContent = n; $('hvoru').textContent = u;
-        $('hvort').textContent = st === 1 ? 'ORDER: take the passing track ahead and wait in it. ' + no + ' is to pass you.'
-          : st === 2 ? 'In the clear. Wait on the passing track: ' + no + ' is to pass.' : no + ' has gone by. Proceed when the signal clears.';
-      }
-      if (st !== hvEl.ord) {      // (a new order, or its next stage: the row flashes a few times to be seen)
-        hvEl.ord = st; or.classList.remove('new');
-        if (st) { void or.offsetWidth; or.classList.add('new'); }
-      }
-    }
     const ns = h[25] | 0, stOk = h[8] >= 0 && ns > 0 && !!STATIONS[ns - 1];
     $('hvst').classList.toggle('hidden', !stOk);
     if (stOk) { const [n, u] = dist(h[8]); $('hvstn').textContent = STATIONS[ns - 1]; $('hvstd').textContent = n; $('hvstu').textContent = u; }
@@ -1521,8 +1506,27 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     for (let i = a; d > 0 ? i <= b : i >= b; i += d) if (STATIONS[i] && ST[i]) stops.push({ i, name: STATIONS[i], s: ST[i].s, stopped: false });
     return { dir: d, stops, tick: 0, html: '', what: menu.kind ? menu.kind.name : '' };
   }
+  // A dispatcher's order (into the passing track and wait: a better train is to go by), as a notice of its own at the top of
+  // the view, made as the update notice is. The small HUD's line for it is hidden while the High-vis HUD is up (the default),
+  // so an order went unseen and the train was simply switched aside. It was first tried as a row of the High-vis HUD; the
+  // owner (24 December 2026): "you can't pack the high vis HUD with text. Put a text field (as update notice?)". It stands
+  // while the order does, flashes a few times when it comes and at each change, takes no clicks, and "proceed" goes after
+  // twenty seconds.
+  const ordEl = { st: 0, t: 0, txt: '' };
+  const orderNotice = (h) => {
+    const st = run && !run.cam && !menu.open && !dlg.open && !(h[24] > 0) ? h[21] | 0 : 0, o = $('order');
+    if (st !== ordEl.st) { ordEl.st = st; ordEl.t = performance.now(); o.classList.remove('new'); if (st) { void o.offsetWidth; o.classList.add('new'); } }
+    const show = st === 1 || st === 2 || (st === 3 && performance.now() - ordEl.t < 20000);
+    o.classList.toggle('on', show);
+    if (!show) return;
+    const no = 'No. ' + (h[23] | 0), d = h[22], far = d < 304.8 ? Math.max(0, Math.round(d / 0.3048 / 10) * 10) + ' ft' : (d / 1609.344).toFixed(2) + ' mi';
+    const txt = st === 1 ? (d > 1 ? 'Take the passing track in ' + far + ' and wait there. ' : 'Take the passing track here and wait in it. ') + no + ' is to pass you.'
+      : st === 2 ? 'In the clear. Wait here for ' + no + ' to pass.' : no + ' has gone by. Proceed when the signal clears.';
+    if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
+  };
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 26);       // HUD_COUNT (src/sim.h)
+    orderNotice(h);
     if (run && run.cam) {
       let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
       $('clock').classList.toggle('hidden', !(view.clock || view.hv));
