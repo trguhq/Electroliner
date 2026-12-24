@@ -6966,6 +6966,147 @@
      -87.74562
     ]
    ]
+  },
+  {
+   "name": "oakton_crossover",
+   "owner": "North Shore",
+   "kind": "main",
+   "from": "southbound main",
+   "to": "northbound main",
+   "level": "beside",
+   "design": [
+    [
+     "sl",
+     33530.0,
+     "sb",
+     0.0
+    ],
+    [
+     "sl",
+     33544.0,
+     "sb",
+     0.0,
+     {
+      "r": 200.0
+     }
+    ],
+    [
+     "sl",
+     33576.0,
+     0.0,
+     {
+      "r": 200.0
+     }
+    ],
+    [
+     "sl",
+     33590.0,
+     0.0
+    ]
+   ],
+   "note": "'Oakton Crossover: i. b. 1925, 1947' (CERA map 1, in place in 1963): between the two main tracks just north of the interchange lead's switch, from the southbound track at its south end to the northbound at its north end (trailing for trains running with the current on either track, as the model's other crossovers are), so that a train out of the interchange can cross to the northbound track. CERA's map draws it between about 20.82 and 20.89 mi, far longer than a crossover is; it is laid 60 m long about the middle of that, a No. 8 turnout's angle each end. Its place (to about 40 m) and length ESTIMATED; the 1938 photograph does not show it (the two main tracks are one band there).",
+   "points": [
+    [
+     42.0281876,
+     -87.7478935
+    ],
+    [
+     42.0282095,
+     -87.7479004
+    ],
+    [
+     42.0282316,
+     -87.7479071
+    ],
+    [
+     42.0282536,
+     -87.7479134
+    ],
+    [
+     42.0282758,
+     -87.7479194
+    ],
+    [
+     42.028298,
+     -87.747925
+    ],
+    [
+     42.0283202,
+     -87.7479302
+    ],
+    [
+     42.0283425,
+     -87.747935
+    ],
+    [
+     42.0283648,
+     -87.7479395
+    ],
+    [
+     42.0283872,
+     -87.7479436
+    ],
+    [
+     42.0284096,
+     -87.7479473
+    ],
+    [
+     42.028432,
+     -87.7479508
+    ],
+    [
+     42.0284545,
+     -87.7479541
+    ],
+    [
+     42.0284769,
+     -87.7479574
+    ],
+    [
+     42.0284993,
+     -87.7479609
+    ],
+    [
+     42.0285217,
+     -87.7479646
+    ],
+    [
+     42.0285441,
+     -87.7479687
+    ],
+    [
+     42.0285664,
+     -87.7479731
+    ],
+    [
+     42.0285887,
+     -87.747978
+    ],
+    [
+     42.0286109,
+     -87.7479832
+    ],
+    [
+     42.0286331,
+     -87.7479888
+    ],
+    [
+     42.0286553,
+     -87.7479947
+    ],
+    [
+     42.0286773,
+     -87.7480011
+    ],
+    [
+     42.0286994,
+     -87.7480078
+    ],
+    [
+     42.0287213,
+     -87.7480147
+    ]
+   ]
   }
  ],
  "cars": {

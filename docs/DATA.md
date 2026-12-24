@@ -11902,14 +11902,17 @@ overhead is drawn over any of this track (as over the passing tracks).
   south-south-east beside the C&NW (28 to 33 m east of its roadbed) over the underpass to an end 1,075 m from the
   switch, widest (11 to 18 m: two tracks) 390 to 590 m south of the tracing's origin. A second band runs from the
   C&NW's line just south of Oakton Street into the first where it turns: the two make a V.
-- *Laid* (4 tracks, 4,138 m). `cnw_main`, the C&NW's own line (NOT the North Shore's): ONE track on the middle of its
+- *Laid* (5 tracks, 4,199 m). `cnw_main`, the C&NW's own line (NOT the North Shore's): ONE track on the middle of its
   roadbed, from an open end 70 m south of the Tail Track's end, over the underpass on a girder span, 78 m west of our
   northbound track from Oakton Street to 21.22 mi, then closing to 19 m at 21.69 mi (34,900 m), where it ends exactly
   on the first point of the builder's own C&NW track. `interchange_lead`, the North Shore's lead, first interchange
   track and Tail Track as one length of 1,082 m: off the southbound main at s = 33,432 m (20.77 mi) by a switch facing
   southbound trains, over the underpass on its own span, to a bumping post. `cnw_connection`, 183 m, from a switch on
   the C&NW's track just south of Oakton Street onto the lead. `interchange_2`, the second interchange track, a loop of
-  213 m 4.3 m east of the first.
+  213 m 4.3 m east of the first. `oakton_crossover`, 61 m, between our two main tracks from the southbound at 33,530 m to the
+  northbound at 33,590 m (20.83 to 20.87 mi; "Oakton Crossover: i. b. 1925, 1947", which CERA's map draws just north
+  of the lead's switch and far longer than a crossover is: its place to about 40 m and its length ESTIMATED), so that a
+  train out of the interchange can reach the northbound track.
 - *The builder's C&NW track now starts where this one ends.* `data/oakton_interchange_1950.json` gives the place
   (`hand_over`: s = 34,900 m, 19 m left of our northbound track) and `tools/build_branches.py` begins its track there,
   at its full distance, instead of 245 m south of Dempster Street with a taper in from 10.5 m. So between 21.44 and
@@ -11968,6 +11971,38 @@ overhead is drawn over any of this track (as over the passing tracks).
   diamonds' frogs; the 17th Street stop, which the model does not have.
 - *Cars:* 3 to 8 cars the Milwaukee Road has set out on the north track beside our main south of 17th Street, 1 to 3
   hoppers at Luedke's, up to 2 cars at the block works. The south track is left clear, for trains. ASSUMED.
+
+**The freight trains' moves between yard and main line** (`data/freight_moves_1950.json`, `tools/build_freight_moves.py`,
+which writes `src/gen/freight_moves.cpp`; the tables are declared in `src/freight_moves.h`). So that a freight can start
+and finish on a yard track and not on the main, each movement between a standing place and the main line is given as
+legs, and each leg as a chain of pieces of track in the order the train's leading end runs over them: a length of our
+northbound or southbound track, a length of a freight track of the files above, or a crossover the model already has.
+The tool turns each leg into one unbroken line of points no more than 5 m apart (3,239 points for the eight moves):
+a freight track's laid points with one more between each pair on the curve the world draws through them, the route's own
+stations and the points midway for the main tracks (the northbound track the route's line, the southbound its offset),
+and the piece's own end points at every switch, so that one piece ends exactly where the next begins. Each point carries
+the top of rail, the place along our line abreast of it, and whether it is on our northbound track, our southbound or
+neither. A leg is run one way (locomotive leading, or backing); where a train reverses the next leg starts at the point
+where the last ended. Every leg starts with a 300 m train standing wholly on it and ends with its leading end on the
+last point: on the main line it runs from 400 m short of the first switch until a 300 m train is 20 m clear of the last.
+- *The moves:* at Pettibone, out to the north (class track 1, north lead, West Line, northbound main at 42.90 mi), in
+  from the north (southbound main, the West Line's southbound track, the Commonwealth Avenue crossover, its northbound
+  track, north lead, track 1), out to the south (track 1, ladder, West Line, the northbound main against the current
+  from 42.15 mi to Downey's crossover at 42.04 mi, southbound main) and in from the south (northbound main, West Line,
+  ladder, class track 2 to its bumping post); at Oakton Street, in (southbound main, the lead at 20.77 mi, to stand
+  with its head 680 m along the lead) and out to the north (the lead, the southbound main against the current for 98 m,
+  the Oakton crossover, northbound main); at Racine, in from the south in three legs (north past the 21st Street
+  crossover, back through it to the southbound main, forward into the south interchange track) and out to the south
+  (the south track's switch at 69.62 mi onto the southbound main).
+- *Once the tracks are generated the tool takes them as generated.* `tools/build_branches.py` redraws the first 24 m of
+  every track at a switch as a cubic of its own, which would move these tracks' points by up to 0.2 m there (0.16 m on
+  the tracks the moves use). So when every laid point of a track has a generated point within 0.6 m in
+  `src/gen/branches.cpp`, the tool uses the generated points; until then the laid ones. It is to be run again after
+  `tools/build_branches.py` (it says how many tracks it found generated).
+- ASSUMED: all of it. Which tracks a train used and where it stood are in no source on disk; these are the plain
+  moves the track allows. At Oakton the second track lies south of where the train stands, so the locomotive's running
+  round between the move in and the move out is not a movement the track as laid provides for. Class tracks 1 and 2 at
+  Pettibone, the lead's first 700 m at Oakton and the south track at Racine carry no standing cars.
 
 **Cars standing on side tracks** (`src/sim.cpp`, `freight_stand_side`; the list is `src/freight_cuts.h`, written by
 `python3 tools/freight_tracks.py --cuts` from each place's `cars`). A cut is given by where it lies in the world: from
