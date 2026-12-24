@@ -11766,6 +11766,27 @@ them, a lamp that burns after dark. ASSUMED throughout: no drawing or photograph
 (General Electric, 1917 to 1923), 455 and 456 (the trolley-battery pair, 1927), 457 (1929, from the Arkansas Valley
 Interurban in 1942), 458 and 459. Numbers 450 and 451 had gone in February 1948.
 
+**The other locomotives** (kinds `FR_LOCO_458`, `FR_LOCO_455`, `FR_LOCO_PUP`; the owner asked for all of them, the
+cost being small: each is a few hundred lines and its meshes are made only when one is in sight).
+- **458** (the Oregon Electric's No. 50, built January 1941, in service here from 27 January 1948): the same running
+  gear as 459 under one long body with a cab at each end, from the bulletin's two photographs (p. 164); its caption
+  gives the paint: green sides, "salmon-red advertising slogans", "Travel the ELECTROLINER Route" on the left, a
+  "freight blurb" on the right and the herald between. ESTIMATED from the photographs: the body's height and windows.
+  ASSUMED: the freight slogan's words ("Fast Electric Freight Service": the caption does not give them), the band
+  along the sill, block letters for the script.
+- **455 and 456**, the trolley-battery pair (General Electric, December 1927), from the scale drawing on p. 161 (side
+  and end, measured by its scale bar): 40 ft over the couplers, truck centres 21 ft 5 in, wheelbase 7 ft 7 in, a cab
+  11 ft 6 in long with a door, a ladder of rungs and one four-paned window in its side, hoods nearly the deck's width
+  for the batteries, sloping from 9 ft at the cab to 6 ft 6 in at the ends, a pole each way.
+- **452 to 454 and 457**, the crews' "pups" (General Electric, 1917 to 1929), from the company's diagram card of 457
+  on p. 162: 38 ft overall, 32 ft 7 in over the apparatus compartments, a cab 10 ft by 9 ft 6 in, floor 4 ft 4 in and
+  trolley boards 13 ft above the rail, truck centres 18 ft 8 in, wheelbase 7 ft 2 in, 50 tons. ASSUMED: that 452 to
+  454 looked as 457 did (the bulletin calls them "not identical"; no drawing of them was found).
+- ASSUMED for the older four: black with gold lettering (457 was in "a neat black paint job" in 1942 and 456's green
+  was "of later years": whether any had been repainted by June 1950 is not known). Every cab's inside is ASSUMED.
+  Triangles, close / near / mid / far: 458 4,400 / 3,600 / 200 / 34; 455 2,300 / 1,800 / 140 / 36; a pup 2,200 /
+  1,700 / 140 / 36. All are standing models: none runs yet.
+
 **Not done.** None of the freight trackage proper is laid: Pettibone Yard's eleven tracks, the interchange tracks at
 Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks read from the bulletin's maps
 (`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie

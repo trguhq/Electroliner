@@ -3,8 +3,9 @@
 #pragma once
 #include "gfx.h"
 
-// (the last is not a car: the North Shore's freight locomotive 459, kept with the cars so that it stands and is drawn as they are)
-enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_LOCO_459, FR_KINDS };
+// (the last four are not cars: the North Shore's freight locomotives, kept with the cars so that they stand and are drawn as
+// they are: 459 and 458 from the Oregon Electric, the trolley-battery pair 455 and 456, and the steeple cabs 452-454 and 457)
+enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_LOCO_459, FR_LOCO_458, FR_LOCO_455, FR_LOCO_PUP, FR_KINDS };
 // close: everything, with the small stencilling; near: the car in full with its reporting marks and herald; mid: its
 // main shapes; far: a block of its colour on two trucks
 enum { FR_CLOSE, FR_NEAR, FR_MID, FR_FAR, FR_LODS };

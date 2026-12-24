@@ -2480,7 +2480,7 @@ static const StubCut STUB_CUTS[] = {
 static unsigned FREIGHT_SEED = 0;
 void sim_freight_seed(unsigned seed) { if (seed != FREIGHT_SEED) { FREIGHT_SEED = seed; FSTAND_LINE = -1; } }
 extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
-static int freight_kind_of(char c) { const char* k = "barhgtfcL"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
+static int freight_kind_of(char c) { const char* k = "barhgtfcLKEP"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
 static void freight_stand_line() {
     for (int i = 0; i < NFGROUP; i++) if (FGROUP[i].far.id) mesh_free(FGROUP[i].far);
     const int tools = NFCARS - NFIXED; StandCar keep[64]; const int nk = tools < 64 ? (tools > 0 ? tools : 0) : 64;
