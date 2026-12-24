@@ -13,6 +13,7 @@ EXPORT(el_hide_sources) void el_hide_sources(int mask) { sim_hide_sources(mask);
 EXPORT(el_quality) void el_quality(int level) { sim_quality(level); }      // the render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra; before el_init it sets the level to start at, after it everything is built again to the new level
 EXPORT(el_placards) void el_placards(int mask) { sim_placards(mask); }
 EXPORT(el_beam) void el_beam(int mask) { sim_beam(mask); }      // the dynamic lights (Settings): 1 the driven train's own headlight, 2 the other trains'; at any time, before el_init or after
+EXPORT(el_freight_seed) void el_freight_seed(int seed) { sim_freight_seed((unsigned)seed); }      // the cars standing on the sidings: the page gives a new seed as each run is begun
 EXPORT(el_traffic) void el_traffic(int level) { sim_traffic(level); }      // the 'L' trains' traffic (Settings): 0 Low, 1 Medium, 2 Realistic; at any time, before el_init or after
 EXPORT(el_traffic_refill) int el_traffic_refill() { return sim_traffic_refill() ? 1 : 0; }      // the 'L' trains set out afresh at the level now set (Settings, on closing, when the level was changed with a map loaded)
 EXPORT(el_stop_areas) void el_stop_areas(int on) { sim_stop_areas(on); }

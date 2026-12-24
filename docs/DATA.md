@@ -11702,3 +11702,56 @@ close into a solid ceiling, begins half as far again and is about a third smalle
 measured about 18,600 to 20,600 more triangles in a cab frame at Ultra under catenary (0.9 to 2.1 per cent). This is
 the fourth such step (330, 495, 740, 1,110 and 1,665 m before it); the note of 0.2.37 says the bars are thinner than a
 pixel beyond about 1.5 km.
+
+## Freight cars, and cars standing on the stub sidings (not yet published)
+
+**Why.** The line carried freight until its last day (CERA Bulletin 107, pp. 152-153: Pettibone Yard at North Chicago
+the centre of it; interchange with the Elgin, Joliet & Eastern at Rondout, the Soo Line at Mundelein, the Chicago &
+North Western at Oakton Street and North Chicago, the Milwaukee Road at Racine; a morning run to Racine and sometimes
+Six Mile Road, a Skokie Valley local with a trolley-battery locomotive, a way freight to Zion, coal trains of up to
+3,000 tons from Oakton Street to Great Lakes). The model had seven plain box cars, drawn into the Nash plant's model.
+The owner asked for freight as a service of its own, beginning with the cars (24 December 2026).
+
+**The cars** (`src/freight.cpp`, `src/freight.h`). The North Shore's own freight cars stayed on its own rails and its
+gondolas had been cut down to flats by the war (the bulletin, p. 171), so its trains and yards held other roads' cars
+behind one of its own cabooses. Eight kinds: the 40 ft steel box car of the AAR's 1937 design, the 50 ft automobile
+car with double doors, a 40 ft steel ice refrigerator car, the AAR 50-ton offset-side twin hopper, a 41 ft 6 in steel
+gondola, an 8,000 gallon tank car, a 53 ft 6 in flat car, and the North Shore's steel cabooses 1002-1006 (American Car
+& Foundry, 1927-29). 34 paints among them: the roads that handed cars over (C&NW, Milwaukee Road, EJ&E, Soo Line) and
+roads whose cars went everywhere (Pennsylvania, New York Central, Santa Fe, Burlington, Illinois Central, Union
+Pacific, Grand Trunk Western), coal roads for the hoppers (Chicago & Illinois Midland, Illinois Central, Chicago &
+Eastern Illinois), private tank lines (Union Tank Car, General American, Sinclair, Cities Service) and refrigerator
+lines (North Western Refrigerator Line, Union Refrigerator Transit, Pacific Fruit Express).
+- **Stencilling.** Reporting marks, numbers, the road's name or slogan and its herald are strokes and outlines on the
+  side (the alphabet of `src/lettering.h`), wrapped round a tank car's tank; the close form adds the capacity, load
+  limit and light weight lines and the dimensions. No textures.
+- **Four forms** by distance from the eye (`freight_form` in `src/sim.cpp`): close, within 28 m, 2,400 to 5,000
+  triangles; near, to 95 m, 1,300 to 2,300; mid, to 380 m, 70 to 220 (the lettering a pale patch); far, 18 to 36. The
+  distances are 0.85 of these at Medium and 0.7 at Low. One mesh for each kind, paint and form is made the first time
+  it is wanted and shared by every such car.
+- **The caboose** has glass in its windows and cupola, an inside (stove, desk, long seats, lockers, the cupola's
+  seats) drawn as a coach's is, lit after dark, and marker lamps at its corners (unlit: a standing car's).
+- **ESTIMATED.** Every dimension except the box car's inside size and truck centres (40 ft 6 in by 9 ft 2 in by 10 ft;
+  30 ft 8 1/2 in): the usual figures for these designs, not read from the builders' drawings (the Car Builders'
+  Cyclopedia of 1940-46 has them; not seen). The caboose is scaled from the bulletin's photograph of 1003 (p. 169) by
+  its 33 in wheels. **ASSUMED:** the car numbers; each road's scheme in outline as of about 1950; the caboose's paint
+  (red, dark roof, white lettering), its lettering's wording and place, and everything inside it.
+- `FREIGHTPIC=hour,s[,kind] ./build/shot <dir> none` pictures each kind (side, quarter, above, truck, the four forms,
+  the paints) and prints the triangles of each form.
+
+**Standing cars** (`STUB_CUTS` in `src/sim.cpp`). Up to 27 cars stand on the seven passing tracks of the bulletin's maps that
+are joined to the main at one end only (Winthrop Harbor, 51st Street in Kenosha beside the Nash plant, Racine, Four
+Mile Road, Six Mile Road, Oakwood Road, Oak Creek), from the dead end back. ASSUMED, all of it: which cars stood where
+nobody recorded; they are what each place took (automobile cars by Nash, hoppers at Six Mile Road for the cinder block
+plant the bulletin names, house cars and a tank car at the team tracks). Each siding's cars are drawn afresh for every
+run from the cars its place took, a few of them or (at two of the sidings) sometimes none: the page gives the
+simulator a new seed as a run is begun (`el_freight_seed`; the tools' and the tests' seed is 0, so theirs never
+change). The four cars by the Nash plant are always the same. A group far off is drawn as one mesh of its cars' far
+forms. A computer-run train is no longer backed into a siding with cars on it (`nsl_siding_block`). The
+Nash model's own seven box cars are gone.
+
+**Not done.** None of the freight trackage proper is laid: Pettibone Yard's eleven tracks, the interchange tracks at
+Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks read from the bulletin's maps
+(`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie
+under the ground in places. No freight locomotives and no freight trains yet.
+

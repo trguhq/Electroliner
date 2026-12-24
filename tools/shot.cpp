@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "../src/sim.h"
 #include "../src/limits.h"
+#include "../src/freight.h"
 #include "../src/line.h"
 #include "../src/gfx_soft.h"
 #include "png.h"
@@ -234,6 +235,7 @@ int main(int argc, char** argv) {
     if (getenv("BEAM")) sim_beam(atoi(getenv("BEAM")));      // the dynamic lights (Settings, off unless switched on), after dark: BEAM=1 the driven train's headlight as a spotlight worked out for each pixel in place of the patch on the track (with SPOTS, add SPOTS_TRAIN=1 or SPOTS_BACK: the train otherwise stands 400 m back), 2 the other trains' (SPOTS_AI: they run), 3 both
     if (getenv("TRAFFIC_RAV")) CTA_REAL_RAVENSWOOD = atof(getenv("TRAFFIC_RAV"));      // (the Ravenswood's share at Realistic, to try)
     if (getenv("TRAFFIC")) sim_traffic(atoi(getenv("TRAFFIC")));      // how much 'L' traffic (src/cta.cpp): 0 Low, 1 Medium (the default), 2 Realistic
+    if (getenv("FREIGHT_SEED")) sim_freight_seed((unsigned)atoi(getenv("FREIGHT_SEED")));      // the cars standing on the sidings (src/sim.cpp): another draw of them
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     { extern bool TRAFFIC_OLD_RAILS; if (getenv("OLD_RAILS")) TRAFFIC_OLD_RAILS = true; }      // the streets' ungated crossings of our tracks as they were found up to 0.2.79 (src/traffic.cpp): for comparing, with RAILAUDIT, STOPS and the pictures
@@ -1219,6 +1221,55 @@ int main(int argc, char** argv) {
             if (!png_write(path, soft_pixels(), W, H)) return 1;
         }
         printf("%d frames from clock %.0f\n", f, w0);
+        return 0;
+    }
+    if (getenv("FREIGHTPIC")) {   /* the freight cars (src/freight.h) standing on our own track at s, pictured kind by kind:
+                                     FREIGHTPIC=hour,s[,kind]. For each kind: its side, a view from the B end's quarter and one from above
+                                     in the close form; its four forms in a row; its paints two to a picture in the close form. Prints
+                                     the triangles of each form. */
+        double hour = 16.2, at = 47970, only = -1; sscanf(getenv("FREIGHTPIC"), "%lf,%lf,%lf", &hour, &at, &only);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route;
+        s.train.s = at - 600; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
+        for (int k = 0; k < 10; k++) { sim_step(0.05); s.train.s = at - 600; s.train.v = 0; }
+        auto track = [&](double sc) { Frame f = route_frame(rd, sc); return f.p + f.r * route_player_northbound(rd, sc); };
+        auto place = [&](int kind, double sc) {
+            const double tc = freight_truck_centres(kind); const V3 a = track(sc + tc / 2), b = track(sc - tc / 2), fwd = normalize(a - b);
+            Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0; return p;
+        };
+        auto shoot = [&](V3 E, V3 L, double fov, const char* kindName, const char* view) {
+            double es, el, ls, ll; route_locate(rd, E.x, E.z, es, el); route_locate(rd, L.x, L.z, ls, ll);
+            s.camCustom = true; s.fovTool = fov; s.camS = s.train.s - es; s.camR = el; s.camH = E.y - route_frame(rd, es).p.y; s.lookS = s.train.s - ls; s.lookR = ll; s.lookH = L.y - route_frame(rd, ls).p.y;
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/fr_%s_%s.png", dir, kindName, view);
+            if (png_write(path, soft_pixels(), W, H)) printf("%s\n", path);
+        };
+        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose"};
+        const V3 up = {0, 1, 0};
+        for (int kind = 0; kind < FR_KINDS; kind++) {
+            if (only >= 0 && kind != (int)only) continue;
+            const double len = freight_length(kind); const int nl = freight_liveries(kind);
+            printf("%s: %.2f m over the couplers, %d paints; triangles", freight_kind_name(kind), len, nl);
+            for (int l = 0; l < FR_LODS; l++) printf(" %ld", sim_freight_triangles(kind, 0, l));
+            printf("\n");
+            sim_freight_clear(); Placement p = place(kind, at); sim_freight_stand(kind, 0, p, FR_CLOSE);
+            shoot(p.o - p.x * 30.0 + up * 2.4, p.o + up * 2.35, 2 * 57.3 * atan((len * 0.5 + 0.7) / 30.0 * H / W), tag[kind], "side");
+            shoot(p.o - p.x * 7.5 + p.z * (len * 0.5 + 6.0) + up * 3.3, p.o + up * 2.1, 36, tag[kind], "quarter");
+            shoot(p.o - p.x * 6.0 - p.z * (len * 0.5 + 4.0) + up * 9.0, p.o + up * 2.4, 40, tag[kind], "above");
+            shoot(p.o - p.x * 5.2 + p.z * (len * 0.5 - 0.4) + up * 1.25, p.o + p.z * (len * 0.5 - 2.4) + up * 0.9, 40, tag[kind], "truck");
+            sim_freight_clear();
+            for (int l = 0; l < FR_LODS; l++) sim_freight_stand(kind, 0, place(kind, at + (1.5 - l) * (len + 0.8)), l);
+            { Placement m = place(kind, at); shoot(m.o - m.x * 42.0 + up * 4.0, m.o + up * 2.2, 2 * 57.3 * atan((len * 2.0 + 2.4) / 42.0 * H / W), tag[kind], "forms"); }
+            for (int a = 0; a < nl; a += 2) {
+                sim_freight_clear();
+                const int n = a + 1 < nl ? 2 : 1;
+                for (int k = 0; k < n; k++) sim_freight_stand(kind, a + k, place(kind, at + (n == 2 ? (0.5 - k) : 0) * (len + 0.6)), FR_CLOSE);
+                Placement m = place(kind, at); char view[32]; snprintf(view, sizeof view, "paint%d", a / 2);
+                shoot(m.o - m.x * 36.0 + up * 2.6, m.o + up * 2.4, 2 * 57.3 * atan((len * n * 0.5 + 1.0) / 36.0 * H / W), tag[kind], view);
+            }
+        }
+        sim_freight_clear(); s.camCustom = false; s.fovTool = 0;
         return 0;
     }
     if (getenv("BUSPIC")) {       /* the bus nearest s along the line, in the paint of the company there: BUSPIC=hour,s. Renders bus_side and

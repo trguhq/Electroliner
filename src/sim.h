@@ -127,6 +127,12 @@ int sim_line_in_use();
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
 void sim_other_trains(bool on);
+// Freight cars standing where they are put (src/freight.h: kind and livery), drawn in the form their distance from the eye
+// calls for, or in form `lod` if it is not -1 (the tools' pictures of the cars).
+void sim_freight_seed(unsigned seed);      // the cars standing on the sidings are drawn afresh for this seed (a new run's: the page gives one)
+void sim_freight_clear();
+void sim_freight_stand(int kind, int livery, const Placement& p, int lod = -1);
+long sim_freight_triangles(int kind, int livery, int lod);      // (tools) the triangles of that form
 void sim_placards(int mask);                // name boards over the stations (1), the landmarks (2), the parks and cemeteries (4), the waters (8) and the switch towers (16); 0 none
 void sim_beam(int mask);                    // the dynamic lights (Settings, both off unless switched on): after dark trains' headlights light what their beams fall on, worked out for each pixel (gfx.h, ENV_BEAM). 1: the driven train's own, in place of the patch of light laid on the track; 2: the other trains', the nearest few
 void sim_traffic(int level);              // how much 'L' traffic (Settings): 0 Low, 1 Medium, 2 Realistic; the CTA's trains are sent out at the new intervals from then on, and a run begun afterwards starts at them

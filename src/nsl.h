@@ -54,6 +54,7 @@ int nsl_siding_ends(int k);                          // the ends joined to the m
 double nsl_siding_turn(int k);                       // the length over which it draws out from the main at a joined end
 double nsl_siding_lat(const RouteData& rd, double s, int side);      // where a passing track of that side lies at s, metres right of our track; TRACK_ABSENT if none
 bool nsl_siding_held(int k);
+void nsl_siding_block(double s);                      // the passing track about s has cars standing on it: no computer-run train is put into it (s < 0: none has)
 bool nsl_siding_waiting(const Nsl& c, int k);       // a computer-run train stands in passing track k, waiting for the player's to go by
 int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself
 bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);

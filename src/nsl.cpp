@@ -379,6 +379,8 @@ double nsl_siding_lat(const RouteData& rd, double s, int side) {
     for (int q = 0; q < NSIDING; q++) if (SIDING_SIDE[q] == side && s > SIDING[q][0] && s < SIDING[q][1]) return route_passing_lat(rd, s, PASSING_TRACKS[q]);
     return TRACK_ABSENT;
 }
+static double SIDING_BLOCKED[16]; static int NBLOCKED = 0;
+void nsl_siding_block(double s) { if (s < 0) { NBLOCKED = 0; return; } for (int i = 0; i < NBLOCKED; i++) if (SIDING_BLOCKED[i] == s) return; if (NBLOCKED < 16) SIDING_BLOCKED[NBLOCKED++] = s; }
 bool nsl_siding_held(int k) { return (ORD_STAGE == 1 || ORD_STAGE == 2) && k == ORD_SID; }
 // ... or while one of the computer's own trains stands in it, put there to let the player's train by
 bool nsl_siding_waiting(const Nsl& c, int k) {
@@ -403,6 +405,7 @@ static int siding_ahead(int dir, double front, double end, double room, double l
         const int q = dir > 0 ? n : NSIDING - 1 - n;
         if (SIDING_SIDE[q] != dir) continue;
         const double a = SIDING[q][0], b = SIDING[q][1]; const bool loop = SIDING_ENDS[q] == 3;
+        { bool blocked = false; for (int i = 0; i < NBLOCKED; i++) if (SIDING_BLOCKED[i] > a && SIDING_BLOCKED[i] < b) blocked = true; if (blocked) continue; }      // freight cars stand on it
         if (loop ? false : (loops || SIDING_ENDS[q] != (dir > 0 ? 2 : 1))) continue;       // (joined at its near end only: a switch facing the traffic, never taken so)
         if (b - a < len + SIDING_TURN[q] * (loop ? 2 : 1) + 25) continue;
         const double near = dir > 0 ? a : b, far = dir > 0 ? b : a;

@@ -6,6 +6,7 @@
 #include "placards.h"
 #include "branch.h"
 #include "limits.h"
+#include "freight.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -2432,6 +2433,109 @@ static void stop_areas_draw(const View& v) {
     for (int i = 0; i < MAX_STOPS; i++)
         if (saMesh[i].id && length(saAt[i] - v.eye) < 420) draw(v, saMesh[i], Placement{saAt[i], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
 }
+// ---- Freight cars standing in the yards and on the sidings (src/freight.h). A car's meshes are made the first time a form
+// of it is wanted and kept: one for each kind, paint and form, shared by every car of that kind and paint. The cars the
+// line itself has standing (NFIXED of them, in groups: the cars of one siding) come first; the tools' follow.
+struct StandCar { Placement p; unsigned char kind, livery; signed char lod; };
+static StandCar FCARS[1024]; static int NFCARS = 0, NFIXED = 0;
+struct StandGroup { int first, n; V3 mid; double rad; Mesh far; };      // far: its cars' far forms in one mesh, about mid
+static StandGroup FGROUP[64]; static int NFGROUP = 0, FSTAND_LINE = -1;
+static Mesh FMESH[FR_KINDS][FR_MAX_LIVERIES][FR_LODS], FINSIDE[FR_KINDS];
+static const Mesh& freight_inside(int kind) { Mesh& m = FINSIDE[kind]; if (!m.id) { MeshBuilder mb; freight_build_inside(mb, kind, 0); m = mb.finish(); } return m; }
+static const Mesh& freight_mesh(int kind, int livery, int lod) {
+    Mesh& m = FMESH[kind][livery][lod];
+    if (!m.id) { MeshBuilder mb; freight_build(mb, kind, livery, lod); m = mb.finish(); }
+    return m;
+}
+void sim_freight_clear() { NFCARS = NFIXED; }
+void sim_freight_stand(int kind, int livery, const Placement& p, int lod) {
+    if (NFCARS < (int)(sizeof FCARS / sizeof FCARS[0])) FCARS[NFCARS++] = StandCar{p, (unsigned char)kind, (unsigned char)livery, (signed char)lod};
+}
+long sim_freight_triangles(int kind, int livery, int lod) { const Mesh& m = freight_mesh(kind, livery, lod); return (m.nOpaque + m.nBlend) / 3; }
+// the form a car is drawn in at that distance from the eye: the close form is for a car one stands beside
+static double freight_reach() { return quality().trains >= 3000 ? 1.0 : quality().trains >= 2000 ? 0.85 : 0.7; }
+static int freight_form(double away) {
+    const double k = freight_reach();
+    return away < 28 * k ? FR_CLOSE : away < 95 * k ? FR_NEAR : away < 380 * k ? FR_MID : FR_FAR;
+}
+// Cars standing on the main line's stub sidings (src/gen/passing.cpp: the passing tracks of CERA Bulletin 107's maps that
+// are joined to the main at one end only), from the dead end back: two letters a car, its kind (b box, a automobile,
+// r refrigerator, h hopper, g gondola, t tank, f flat, c caboose) and its paint. A siding's cars are drawn afresh for each
+// run from the cars its place took (FREIGHT_SEED: the page gives a new one when a run is begun; the tools' is always 0),
+// between nmin and nmax of them: a team track's cars changed from day to day. The cars by the Nash plant are always the
+// same four. ASSUMED, all of it: which cars stood where on a given day nobody recorded. They are what each place took:
+// automobile cars by the Nash plant, coal and cinders in hoppers at Six Mile Road (the bulletin's cinder block plant,
+// served from the team track there), house cars and a tank car at the team tracks. A siding with cars on it is not one a
+// computer-run train backs into (nsl_siding_block).
+struct StubCut { double mile; const char* cars; int nmin, nmax; };       // nmax 0: those cars, always
+static const StubCut STUB_CUTS[] = {
+    {54.06, "h2h4h0b3b0b1g2t1", 0, 3},            // Winthrop Harbor
+    {61.55, "a0a1b1a3", 0, 0},                    // 51st Street, Kenosha: beside the Nash plant
+    {70.61, "b1b0b4b5r1r0b7b2t0b1", 2, 4},        // Racine
+    {75.76, "g2g3h4h2f1f0b0b8g2", 1, 4},          // Four Mile Road
+    {77.78, "h0h1h4h3h0g0g2f0f2b1", 2, 5},        // Six Mile Road
+    {80.96, "t1t0t3b7b6h2t2", 0, 3},              // Oakwood Road
+    {82.28, "b3b0b9h3h1t2g1r2b5", 1, 4},          // Oak Creek
+};
+static unsigned FREIGHT_SEED = 0;
+void sim_freight_seed(unsigned seed) { if (seed != FREIGHT_SEED) { FREIGHT_SEED = seed; FSTAND_LINE = -1; } }
+extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
+static int freight_kind_of(char c) { const char* k = "barhgtfc"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
+static void freight_stand_line() {
+    for (int i = 0; i < NFGROUP; i++) if (FGROUP[i].far.id) mesh_free(FGROUP[i].far);
+    const int tools = NFCARS - NFIXED; StandCar keep[64]; const int nk = tools < 64 ? (tools > 0 ? tools : 0) : 64;
+    for (int i = 0; i < nk; i++) keep[i] = FCARS[NFIXED + i];
+    NFCARS = NFIXED = NFGROUP = 0; FSTAND_LINE = LINE;
+    nsl_siding_block(-1);
+    if (LINE == LINE_MAIN) {
+        const RouteData& rd = line_route();
+        for (const StubCut& cut : STUB_CUTS) {
+            const double sc = cut.mile * 1609.344; const float* row = nullptr;
+            for (int q = 0; q < PASSING_NTRACKS; q++) if (sc > PASSING_TRACKS[q][PASS_A] && sc < PASSING_TRACKS[q][PASS_B] && (int)PASSING_TRACKS[q][PASS_ENDS] != 3) row = PASSING_TRACKS[q];
+            if (!row || NFGROUP >= (int)(sizeof FGROUP / sizeof FGROUP[0])) continue;
+            const int ends = (int)row[PASS_ENDS], in = ends == 2 ? 1 : -1;                  // joined at the north end: the dead end is the south one, and the cars stand north from it
+            const double dead = ends == 2 ? row[PASS_A] : row[PASS_B], limit = (ends == 2 ? row[PASS_B] : row[PASS_A]) - in * (row[PASS_TURN] + 14.0);
+            auto at = [&](double s) { const Frame f = route_frame(rd, s); return f.p + f.r * route_passing_lat(rd, s, row); };
+            StandGroup& gr = FGROUP[NFGROUP]; gr.first = NFCARS; gr.n = 0; gr.far = Mesh{};
+            double pos = dead + in * 7.0; const int ci = (int)(&cut - STUB_CUTS), seed = (int)(FREIGHT_SEED % 100003u);
+            int pool = 0; while (cut.cars[pool * 2] && cut.cars[pool * 2 + 1]) pool++;
+            const int want = cut.nmax ? cut.nmin + (int)(hash2(seed + ci * 131, 977) * (cut.nmax - cut.nmin + 0.999)) : pool;
+            for (int k = 0; k < want; k++) {
+                const char* c = cut.cars + 2 * (cut.nmax ? (int)(hash2(seed + ci * 131 + k * 17 + 5, 613) * pool * 0.9999) : k);
+                const int kind = freight_kind_of(c[0]), liv = (c[1] - '0') % freight_liveries(kind); const double len = freight_length(kind), tc = freight_truck_centres(kind);
+                if ((limit - (pos + in * len)) * in < 0 || NFCARS >= 1000) break;
+                const double mid = pos + in * len / 2; V3 a = at(mid + tc / 2), b = at(mid - tc / 2);
+                if (hash2(k * 7 + (int)(cut.mile * 10) + seed, 19) < 0.5) { const V3 t = a; a = b; b = t; }      // which way round a car stands is chance
+                const V3 fwd = normalize(a - b); Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
+                FCARS[NFCARS++] = StandCar{p, (unsigned char)kind, (unsigned char)liv, -1}; gr.n++;
+                pos += in * len;
+            }
+            if (!gr.n) continue;
+            gr.mid = V3{0, 0, 0}; for (int i = 0; i < gr.n; i++) gr.mid = gr.mid + FCARS[gr.first + i].p.o * (1.0 / gr.n);
+            gr.rad = 0; for (int i = 0; i < gr.n; i++) gr.rad = m_max(gr.rad, length(FCARS[gr.first + i].p.o - gr.mid) + 10.0);
+            NFGROUP++; nsl_siding_block(sc);
+        }
+    }
+    NFIXED = NFCARS;
+    for (int i = 0; i < nk; i++) FCARS[NFCARS++] = keep[i];
+}
+// a group's cars in their far forms as one mesh about its middle: a siding far off is one draw
+static const Mesh& freight_group_far(StandGroup& gr) {
+    if (gr.far.id) return gr.far;
+    MeshBuilder all;
+    for (int i = 0; i < gr.n; i++) {
+        const StandCar& c = FCARS[gr.first + i]; MeshBuilder one; freight_build(one, c.kind, c.livery, FR_FAR);
+        const u32 base = (u32)all.v.n; const V3 o = c.p.o - gr.mid;
+        for (int k = 0; k < one.v.n; k++) {
+            const Vertex& q = one.v[k];
+            all.vert(o + c.p.x * q.p[0] + c.p.y * q.p[1] + c.p.z * q.p[2], c.p.x * q.n[0] + c.p.y * q.n[1] + c.p.z * q.n[2], Col{q.c[0], q.c[1], q.c[2], q.c[3]});
+        }
+        for (int k = 0; k + 2 < one.io.n; k += 3) all.tri(base + one.io[k], base + one.io[k + 1], base + one.io[k + 2]);
+        one.v.release(); one.io.release(); one.ib.release();
+    }
+    gr.far = all.finish();
+    return gr.far;
+}
 // a car standing in the Harrison Street yard in Milwaukee (HARRISON_CARS, tools/harrison_yard.py), if within `reach` of the eye
 static bool yard_car(int i, V3 eye, double reach, Placement& p) {
     const YardCar& c = HARRISON_CARS[i]; const V3 a = {c.ax, c.ay, c.az}, b = {c.bx, c.by, c.bz};
@@ -2855,6 +2959,22 @@ void sim_draw(int w, int h) {
         if (!cars || length(branch_train_point(g->branches, k) - eye) > Q.trains) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = branch_car_placement(g->branches, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false); }
     }
+    if (FSTAND_LINE != LINE) freight_stand_line();
+    {                                                                // freight cars standing in the yards and on the sidings
+        auto one = [&](const StandCar& c) {
+            const double away = length(c.p.o - eye); if (away > Q.trains) return;
+            const int form = c.lod >= 0 ? c.lod : freight_form(away);
+            if (c.kind == FR_CABOOSE && form <= FR_NEAR) draw(v, freight_inside(c.kind), c.p, false, DRAW_INDOOR | DRAW_SHADE);      // a caboose is seen into, and shows a light after dark
+            draw(v, freight_mesh(c.kind, c.livery, form), c.p, false);
+        };
+        for (int k = 0; k < NFGROUP; k++) {
+            StandGroup& gr = FGROUP[k]; const double away = length(gr.mid - eye) - gr.rad;
+            if (away > Q.trains) continue;
+            if (away > 380 * freight_reach()) draw(v, freight_group_far(gr), Placement{gr.mid, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+            else for (int i = 0; i < gr.n; i++) one(FCARS[gr.first + i]);
+        }
+        for (int i = NFIXED; i < NFCARS; i++) one(FCARS[i]);
+    }
     for (int i = 0; i < NHARRISON_CARS; i++) {                       // cars standing in the Harrison Street yard: their lamps out
         Placement p; if (!yard_car(i, eye, Q.trains, p)) continue;
         draw(v, g->nsl.inside[HARRISON_CARS[i].type], p, false, DRAW_SHADE); draw(v, g->nsl.car[HARRISON_CARS[i].type], p, false);
@@ -2905,6 +3025,12 @@ void sim_draw(int w, int h) {
         }
     }
     for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, Q.trainGlass, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }
+    for (int i = 0; i < NFCARS; i++) {                               // a caboose's window glass
+        const StandCar& c = FCARS[i]; const double away = length(c.p.o - eye);
+        if (c.kind != FR_CABOOSE || away > Q.trainGlass) continue;
+        const int form = c.lod >= 0 ? c.lod : freight_form(away);
+        if (form <= FR_NEAR) draw(v, freight_mesh(c.kind, c.livery, form), c.p, true);
+    }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
         Train o = {}; if (g->alone || !nsl_electroliner(g->nsl, k, &o.s, &o.dir)) continue;
         const double far = away(o.s); if (far > Q.trainGlow) continue;

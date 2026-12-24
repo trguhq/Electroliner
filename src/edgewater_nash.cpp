@@ -904,13 +904,6 @@ void nash_script(MeshBuilder& mb, V3 o, V3 r, V3 u, V3 n, double len, double ht,
         }
     }
 }
-// a box car on a siding, along v, its middle at (u, v)
-void boxcar(MeshBuilder& mb, double u, double v, Col c) {
-    box(mb, u - 1.5, u + 1.5, v - 6.4, v + 6.4, 1.15, 4.1, c, scale(c, 0.8));
-    box(mb, u - 1.1, u + 1.1, v - 5.8, v + 5.8, 0.25, 1.15, K(0.12, 0.11, 0.10), K(0.12, 0.11, 0.10));
-    if (CLOSE) { rect(mb, Wall{P(u - 1.52, v - 1.0, 0), S * -1.0, E * -1.0, 2.0}, -1.0, 1.0, 1.4, 3.8, 0, scale(c, 0.85)); rect(mb, Wall{P(u + 1.52, v - 1.0, 0), S, E, 2.0}, -1.0, 1.0, 1.4, 3.8, 0, scale(c, 0.85)); }
-}
-
 void nash(MeshBuilder& mb) {
     const double share = 0.5;
     // ---- east of the tracks ----
@@ -1062,7 +1055,7 @@ void nash(MeshBuilder& mb) {
         const double rr[4] = {6.0, 6.0, 6.0, 0.0}, yy[4] = {FY, 8.5, 8.6, 10.2};
         lathe(mb, tu, tv, rr, yy, 4, CLOSE ? 16 : 8, K(0.80, 0.80, 0.78));
     }
-    // ---- the Nash sidings beside the North Shore's tracks, a few box cars on them ----
+    // ---- the Nash sidings beside the North Shore's tracks (freight cars stand on the 51st Street siding: src/sim.cpp) ----
     {
         const double sid[3] = {-12.0, 18.5, 24.0}; const double v0s[3] = {-330.0, -380.0, -300.0}, v1s[3] = {280.0, 380.0, 180.0};
         for (int k = 0; k < 3; k++) {
@@ -1071,8 +1064,6 @@ void nash(MeshBuilder& mb) {
             if (!CLOSE) continue;
             for (int r = -1; r <= 1; r += 2) { const double ur = u + r * 0.72; box(mb, ur - 0.04, ur + 0.04, v0, v1, 0.06, 0.24, NRAIL, scale(NRAIL, 1.4)); }
         }
-        const double cars[7][2] = {{18.5, -300.0}, {18.5, -286.0}, {18.5, -150.0}, {24.0, -40.0}, {24.0, -26.0}, {-12.0, 120.0}, {18.5, 240.0}};
-        if (CLOSE) for (int i = 0; i < 7; i++) boxcar(mb, cars[i][0], cars[i][1], scale(NCAR, 0.85 + 0.3 * hash2(i, 5)));
     }
 }
 }   // namespace
