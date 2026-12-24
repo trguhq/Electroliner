@@ -11760,7 +11760,9 @@ sand boxes at the corners, the resistors behind grilles in one side of each hood
 230 mid, 44 far. ASSUMED: the paint (the coaches' green, lettering in salmon: the bulletin says 458 came so, and gives
 no colour for 459; the slogan "Travel the Electroliner Route" is in block letters where the drawing has script). Its
 two frames are one rigid piece (they do not bend at the joint on a curve), its poles are down, and nothing runs yet:
-it is a model to stand in the yard. The roster also settled which locomotives there were in June 1950: 452 to 454
+it is a model to stand in the yard. Its cab has clear glass and an inside (`loco459_inside`): a driving position in the
+right-hand corner for each way of running (controller, brake stand, seat, two gauges), a heater and locker between
+them, a lamp that burns after dark. ASSUMED throughout: no drawing or photograph of the inside of the cab was found. The roster also settled which locomotives there were in June 1950: 452 to 454
 (General Electric, 1917 to 1923), 455 and 456 (the trolley-battery pair, 1927), 457 (1929, from the Arkansas Valley
 Interurban in 1942), 458 and 459. Numbers 450 and 451 had gone in February 1948.
 

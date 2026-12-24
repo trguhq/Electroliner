@@ -1033,7 +1033,10 @@ void caboose_inside(MB& mb) {
 // The bulletin says 458 came in green with its slogans in salmon red; 459 is given the coaches' green, the slogan the
 // drawing letters on it ("Travel the Electroliner Route", here in block letters, not the drawing's script) and its
 // number in that salmon, black frames and trucks. The two frames are drawn as one: they do not bend at the middle on a
-// curve. Its poles are drawn down, hooked, as a locomotive standing in the yard has them.
+// curve. Its poles are drawn down, hooked, as a locomotive standing in the yard has them. The cab is seen into through
+// clear glass (loco459_inside): ASSUMED throughout, for no drawing or photograph of the inside was found: a driving
+// position in the right-hand corner for each way of running (a controller, a brake stand, a seat, two gauges under the
+// end light), a locker and a heater between them, the lining a pale grey-green, a lamp overhead that burns after dark.
 void motor_truck(MB& mb, double zc, int lod, Col fr, Col tread, Col face) {
     const double R = 0.457, wb = 2.02;
     if (lod == FR_FAR) { box(mb, -1.05, 1.05, 0.10, 0.95, zc - 1.55, zc + 1.55, fr, NX | PX); return; }
@@ -1068,7 +1071,7 @@ void motor_truck(MB& mb, double zc, int lod, Col fr, Col tread, Col face) {
 }
 void loco459(MB& mb, int lod) {
     const bool close = lod == FR_CLOSE, near = lod <= FR_NEAR;
-    const Col green = rgb(0.17, 0.33, 0.23), salmon = rgb(0.92, 0.50, 0.38), black = rgb(0.105, 0.10, 0.10), roofc = rgb(0.20, 0.21, 0.21), glass = rgb(0.11, 0.13, 0.14), iron = rgb(0.13, 0.13, 0.135);
+    const Col green = rgb(0.17, 0.33, 0.23), salmon = rgb(0.92, 0.50, 0.38), black = rgb(0.105, 0.10, 0.10), roofc = rgb(0.20, 0.21, 0.21), glass = rgb(0.11, 0.13, 0.14), iron = rgb(0.13, 0.13, 0.135), clear = rgb(0.55, 0.62, 0.62, 0.30);
     const Col tread = rgb(0.46, 0.45, 0.44), wface = rgb(0.19, 0.16, 0.14), rust = rgb(0.21, 0.165, 0.14), brass = rgb(0.62, 0.50, 0.22);
     const double FE = 8.35, FW = 1.41, FT = 1.36, HB = 1.40, HT = 3.22, HW = 0.83, HE = 6.75, CL = 1.52, CE = 3.71, CR = 4.05, PULL = 8.54;
     const double TZ[4] = {-6.38, -2.16, 2.16, 6.38};
@@ -1141,7 +1144,8 @@ void loco459(MB& mb, int lod) {
         if (near) {
             const Win w2[2] = {{-0.97, -0.05, 2.83, 3.61}, {0.03, 0.92, 2.83, 3.61}};
             pierced(mb, 0, sd, FW, 0, -CL, CL, HB, CE, w2, 2, green, false);
-            for (int k = 0; k < 2; k++) { sq(mb, sd, FW - 0.03, w2[k].u0, w2[k].u1, w2[k].y0, w2[k].y1, glass); if (close) { sq(mb, sd, FW - 0.02, (w2[k].u0 + w2[k].u1) / 2 - 0.012, (w2[k].u0 + w2[k].u1) / 2 + 0.012, w2[k].y0, w2[k].y1, scale(green, 0.7)); sq(mb, sd, FW - 0.02, w2[k].u0, w2[k].u1, 3.21, 3.235, scale(green, 0.7)); } }
+            panes(mb, 0, sd, FW, 0, w2, 2, clear, scale(green, 0.7), close);
+            if (close) for (int k = 0; k < 2; k++) sq(mb, sd, FW - 0.015, (w2[k].u0 + w2[k].u1) / 2 - 0.012, (w2[k].u0 + w2[k].u1) / 2 + 0.012, w2[k].y0, w2[k].y1, scale(green, 0.7));
             const Sheet S = side_sheet(sd, FW + 0.010, 0, 0);
             text(mb, S, "459", 0, 2.40, 0.24, salmon, 0, 0, 0.16);
             { const double hb[6][2] = {{-0.62, 1.86}, {0.62, 1.86}, {0.74, 2.02}, {0.62, 2.18}, {-0.62, 2.18}, {-0.74, 2.02}}; for (int k = 0; k < 6; k++) stroke(mb, S, hb[k][0], hb[k][1], hb[(k + 1) % 6][0], hb[(k + 1) % 6][1], 0.018, salmon); }
@@ -1156,7 +1160,7 @@ void loco459(MB& mb, int lod) {
         if (near) {
             const Win lights[2] = {{-1.30, -0.92, 2.50, 3.62}, {0.92, 1.30, 2.50, 3.62}};
             pierced(mb, 1, e, CL, 0, -FW, FW, HB, CE, lights, 2, green, false);
-            for (int k = 0; k < 2; k++) eq(mb, e, CL - 0.03, lights[k].u0, lights[k].u1, lights[k].y0, lights[k].y1, glass);
+            panes(mb, 1, e, CL, 0, lights, 2, clear, scale(green, 0.7), false);
             if (close) { eq(mb, e, CL + 0.012, 0.88, 0.91, HB, 3.66, scale(green, 0.7)); eq(mb, e, CL + 0.012, 1.31, 1.34, HB, 3.66, scale(green, 0.7)); box(mb, e * 0.96, e * 1.00, 2.28, 2.38, e * CL, e * (CL + 0.05), iron, ALLF); }      // the door onto the walk, and its handle
         } else eq(mb, e, CL, -FW, FW, HB, CE, green);
         for (int k = 0; k < 6; k++) { const double xa = -FW + 2 * FW * k / 6, xb = -FW + 2 * FW * (k + 1) / 6; qf(mb, EP(e, CL, e * xa, CE), EP(e, CL, e * xb, CE), EP(e, CL, e * xb, roof(xb)), EP(e, CL, e * xa, roof(xa)), green, V3{0, 0, (double)e}); }
@@ -1177,6 +1181,35 @@ void loco459(MB& mb, int lod) {
     }
     for (double z : TZ) motor_truck(mb, z, lod, black, tread, wface);
     for (int e = -1; e <= 1; e += 2) coupler(mb, e, FE, PULL, lod, rust);
+}
+
+void loco459_inside(MB& mb) {
+    const Col lining = rgb(0.56, 0.61, 0.53), floorc = rgb(0.30, 0.25, 0.20), ceil = rgb(0.68, 0.71, 0.64), iron = rgb(0.11, 0.11, 0.12), grey = rgb(0.27, 0.28, 0.29), seat = rgb(0.22, 0.13, 0.09), brass = rgb(0.66, 0.53, 0.24), dial = rgb(0.86, 0.85, 0.78);
+    const Col lamp = rgb(1.0, 0.88, 0.62, 0);
+    const double W = 1.41 - 0.04, L = 1.52 - 0.04, F = 1.78, top = 3.71 + 0.05;
+    const Win w2[2] = {{-0.97, -0.05, 2.83, 3.61}, {0.03, 0.92, 2.83, 3.61}}, lights[2] = {{-1.30, -0.92, 2.50, 3.62}, {0.92, 1.30, 2.50, 3.62}};
+    qf(mb, V3{-W, F, -L}, V3{W, F, -L}, V3{W, F, L}, V3{-W, F, L}, floorc, V3{0, 1, 0});
+    qf(mb, V3{-W, top, -L}, V3{W, top, -L}, V3{W, top, L}, V3{-W, top, L}, ceil, V3{0, -1, 0});
+    for (int sd = -1; sd <= 1; sd += 2) pierced(mb, 0, sd, W, 0, -L, L, F, top, w2, 2, lining, true);
+    for (int e = -1; e <= 1; e += 2) {
+        pierced(mb, 1, e, L, 0, -W, W, F, top, lights, 2, lining, true);
+        // the driving position for running this way, in the right-hand corner: controller, brake stand, seat, gauges
+        const double cx = -e * 1.02, bz = e * 1.16;
+        box(mb, cx - 0.17, cx + 0.17, F, F + 0.98, bz - 0.17, bz + 0.17, iron, ALLF);                                    // the controller's case
+        box(mb, cx - 0.20, cx + 0.20, F + 0.98, F + 1.02, bz - 0.20, bz + 0.20, grey, ALLF);
+        box(mb, cx - 0.02, cx + 0.02, F + 1.02, F + 1.10, bz - 0.02, bz + 0.02, brass, ALLF); box(mb, cx - 0.02, cx + 0.24, F + 1.08, F + 1.11, bz - 0.02, bz + 0.02, brass, ALLF);      // its handle
+        box(mb, cx + e * 0.36 - 0.05, cx + e * 0.36 + 0.05, F, F + 0.92, bz - 0.05, bz + 0.05, grey, ALLF);              // the brake stand, two handles on it
+        box(mb, cx + e * 0.36 - 0.09, cx + e * 0.36 + 0.09, F + 0.92, F + 1.00, bz - 0.09, bz + 0.09, iron, ALLF);
+        box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.20, F + 1.00, F + 1.025, bz - 0.015, bz + 0.015, brass, ALLF); box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.015, F + 1.00, F + 1.025, bz - e * 0.18, bz + e * 0.02, brass, ALLF);
+        box(mb, cx - 0.03, cx + 0.03, F, F + 0.58, e * 0.52 - 0.03, e * 0.52 + 0.03, grey, ALLF); box(mb, cx - 0.19, cx + 0.19, F + 0.58, F + 0.66, e * 0.52 - 0.19, e * 0.52 + 0.19, seat, ALLF);      // the seat
+        for (int k = 0; k < 2; k++) {                                                                                   // two gauges on the end wall
+            const double gx = -e * (0.42 + k * 0.26), gy = 3.36, r = 0.085;
+            for (int j = 0; j < 8; j++) { const double a0 = TAU * j / 8, a1 = TAU * (j + 1) / 8; tf(mb, V3{gx, gy, e * (L - 0.02)}, V3{gx + r * m_cos(a0), gy + r * m_sin(a0), e * (L - 0.02)}, V3{gx + r * m_cos(a1), gy + r * m_sin(a1), e * (L - 0.02)}, dial, V3{0, 0, -(double)e}); }
+            box(mb, gx - 0.11, gx + 0.11, gy - 0.11, gy + 0.11, e * (L - 0.015), e * L, iron, e > 0 ? NZ : PZ);
+        }
+    }
+    box(mb, -0.34, 0.34, F, F + 0.80, -0.28, 0.28, grey, ALLF);                                                          // the heater and locker in the middle
+    box(mb, -0.07, 0.07, top - 0.20, top - 0.06, -0.07, 0.07, lamp, ALLF);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1216,4 +1249,5 @@ void freight_build(MeshBuilder& mb, int kind, int livery, int lod) {
     default: caboose(mb, lod); break;
     }
 }
-void freight_build_inside(MeshBuilder& mb, int kind, int) { if (kind == FR_CABOOSE) caboose_inside(mb); }
+void freight_build_inside(MeshBuilder& mb, int kind, int) { if (kind == FR_CABOOSE) caboose_inside(mb); else if (kind == FR_LOCO_459) loco459_inside(mb); }
+bool freight_seen_into(int kind) { return kind == FR_CABOOSE || kind == FR_LOCO_459; }

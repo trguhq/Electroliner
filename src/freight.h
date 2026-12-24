@@ -18,5 +18,7 @@ const char* freight_livery_name(int kind, int livery);
 // The car about its middle: x to its right, y up from the top of the rail, -z the way its A end faces (the hand brake is
 // on the B end, at +z).
 void freight_build(MeshBuilder& mb, int kind, int livery, int lod);
-// What is seen through a caboose's windows (drawn as a coach's inside is); nothing for the other kinds.
+// What is seen through the windows of a caboose or a locomotive's cab (drawn as a coach's inside is); nothing for the
+// other kinds, which freight_seen_into() says are not seen into.
 void freight_build_inside(MeshBuilder& mb, int kind, int livery);
+bool freight_seen_into(int kind);

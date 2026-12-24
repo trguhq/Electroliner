@@ -2964,7 +2964,7 @@ void sim_draw(int w, int h) {
         auto one = [&](const StandCar& c) {
             const double away = length(c.p.o - eye); if (away > Q.trains) return;
             const int form = c.lod >= 0 ? c.lod : freight_form(away);
-            if (c.kind == FR_CABOOSE && form <= FR_NEAR) draw(v, freight_inside(c.kind), c.p, false, DRAW_INDOOR | DRAW_SHADE);      // a caboose is seen into, and shows a light after dark
+            if (freight_seen_into(c.kind) && form <= FR_NEAR) draw(v, freight_inside(c.kind), c.p, false, DRAW_INDOOR | DRAW_SHADE);      // a caboose and a locomotive's cab are seen into, and show a light after dark
             draw(v, freight_mesh(c.kind, c.livery, form), c.p, false);
         };
         for (int k = 0; k < NFGROUP; k++) {
@@ -3025,9 +3025,9 @@ void sim_draw(int w, int h) {
         }
     }
     for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, Q.trainGlass, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }
-    for (int i = 0; i < NFCARS; i++) {                               // a caboose's window glass
+    for (int i = 0; i < NFCARS; i++) {                               // the window glass of a caboose and of a locomotive's cab
         const StandCar& c = FCARS[i]; const double away = length(c.p.o - eye);
-        if (c.kind != FR_CABOOSE || away > Q.trainGlass) continue;
+        if (!freight_seen_into(c.kind) || away > Q.trainGlass) continue;
         const int form = c.lod >= 0 ? c.lod : freight_form(away);
         if (form <= FR_NEAR) draw(v, freight_mesh(c.kind, c.livery, form), c.p, true);
     }
