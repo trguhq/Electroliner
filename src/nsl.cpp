@@ -30,6 +30,7 @@
 #include "nsl.h"
 #include "lettering.h"
 #include "limits.h"
+#include "freight_run.h"
 
 const double CAR_L = 16.85, CAR_W = 2.64, CAR_GAP = 0.60, TRUCK_C = 9.96;
 const double SILL = 1.035, FLOOR = 1.19, BELT = 2.10, HEAD = 2.86, EAVE = 3.18, RISE = 0.52;
@@ -321,9 +322,9 @@ void nsl_init(Nsl& c, const RouteData&, const SceneData&) {
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
     c.pole = train_pole_mesh(NSL_POLE_LEN, rgb(0.16, 0.16, 0.16));
     c.on = false; c.playerNo = 0; c.room = nullptr; c.free = nullptr; c.reach = 0;
-    for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
+    for (int i = 0; i < NSL_MAX_TRAINS; i++) { c.trains[i].live = false; c.trains[i].freight = 0; }
 }
-static double len_of(const NslTrain& t) { return t.electro ? TRAIN_LENGTH : t.cars * (CAR_L + CAR_GAP); }
+static double len_of(const NslTrain& t) { return t.electro ? TRAIN_LENGTH : t.freight ? freight_run_length(t.freight - 1) : t.cars * (CAR_L + CAR_GAP); }
 static double run_profile(double u) {                      // distance run, 0..1, against time, 0..1
     const double a = 1.0 / 6;
     if (u <= 0) return 0;
@@ -346,6 +347,9 @@ static double run_profile(double u) {                      // distance run, 0..1
 // (no train is within 18 minutes ahead of an Electroliner north of Howard): it comes of the
 // player's train gaining on its time.
 static const int TT_MAX = 512;
+// (the trains run, the public timetable's and the freights': made by run_tables, below)
+static TtTrain* RUN_TRAINS = nullptr; static TtStop* RUN_STOPS = nullptr; static float* RUN_STAND = nullptr;
+static int RUN_N = 0, RUN_PUBLIC = 0, RUN_PUBLIC_STOPS = 0, RUN_FOR_N = -1; static const TtStop* RUN_FOR = nullptr;
 static float TT_DELAY[TT_MAX]; static double NSL_LAST_CLOCK = -1, PL_FRONT = 0, PL_LEN = 0, PL_V = 0; static int PL_DIR = 0;
 static unsigned char TT_MODE[TT_MAX];     // 0 to its timetable; 1 making for a passing track or the end of its run; 2 standing in the passing track; 3 its run over early; 4 backing into a passing track joined at one end
 static bool TT_ASIDE[TT_MAX];             // takes the passing track where it comes to one
@@ -365,7 +369,7 @@ extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;  
 // leaves forwards.
 static double SIDING[16][2], SIDING_TURN[16]; static int SIDING_SIDE[16], SIDING_ENDS[16]; static int NSIDING = -1;
 static int ORD_STAGE = 0, ORD_SID = -1, ORD_NO = 0, ORD_TT = -1, PL_RANK = 3; static bool ORD_SEEN = false;
-static int rank_of(int kind) { return kind == 3 ? 3 : kind == 0 ? 2 : kind == 1 ? 1 : 0; }      // Electroliner, limited, express, local
+static int rank_of(int kind) { return kind == 3 ? 3 : kind == 0 ? 2 : kind == 1 ? 1 : kind == 4 ? -1 : 0; }      // Electroliner, limited, express, local; a freight is below them all
 int nsl_order(double* dist, int* no) {
     if (dist) *dist = ORD_STAGE == 1 && ORD_SID >= 0 ? m_max(0.0, PL_DIR < 0 ? PL_FRONT - SIDING[ORD_SID][1] : SIDING[ORD_SID][0] - PL_FRONT) : 0;
     if (no) *no = ORD_NO;
@@ -380,6 +384,9 @@ double nsl_siding_lat(const RouteData& rd, double s, int side) {
     return TRACK_ABSENT;
 }
 static double SIDING_BLOCKED[16]; static int NBLOCKED = 0;
+// a freight stands on it or is coming to it by its job: which, counted from 1 in the table of trains (as the trains were a
+// step ago; FREIGHT_NOW: as they are found this step)
+static int SIDING_FREIGHT[16], SIDING_FREIGHT_NOW[16];
 void nsl_siding_block(double s) { if (s < 0) { NBLOCKED = 0; return; } for (int i = 0; i < NBLOCKED; i++) if (SIDING_BLOCKED[i] == s) return; if (NBLOCKED < 16) SIDING_BLOCKED[NBLOCKED++] = s; }
 bool nsl_siding_held(int k) { return (ORD_STAGE == 1 || ORD_STAGE == 2) && k == ORD_SID; }
 // ... or while one of the computer's own trains stands in it, put there to let the player's train by
@@ -400,12 +407,13 @@ static void find_sidings(const RouteData&) {
 // A passing track a train going dir can make for from where its front is: beside its own main, far enough ahead to stop for, long
 // enough for it, and short of where its run ends; -1 none. One joined at both ends is run into; one joined at its far end only is
 // run past and backed into (not with loops == true: the player's train is only ever ordered into one it can run through).
-static int siding_ahead(int dir, double front, double end, double room, double len, bool loops) {
+static int siding_ahead(int dir, double front, double end, double room, double len, bool loops, int self = -1) {
     for (int n = 0; n < NSIDING; n++) {
         const int q = dir > 0 ? n : NSIDING - 1 - n;
         if (SIDING_SIDE[q] != dir) continue;
         const double a = SIDING[q][0], b = SIDING[q][1]; const bool loop = SIDING_ENDS[q] == 3;
         { bool blocked = false; for (int i = 0; i < NBLOCKED; i++) if (SIDING_BLOCKED[i] > a && SIDING_BLOCKED[i] < b) blocked = true; if (blocked) continue; }      // freight cars stand on it
+        if (SIDING_FREIGHT[q] && SIDING_FREIGHT[q] != self + 1) continue;                                                                                           // a freight train has it, or is about to (another than the one asking)
         if (loop ? false : (loops || SIDING_ENDS[q] != (dir > 0 ? 2 : 1))) continue;       // (joined at its near end only: a switch facing the traffic, never taken so)
         if (b - a < len + SIDING_TURN[q] * (loop ? 2 : 1) + 25) continue;
         const double near = dir > 0 ? a : b, far = dir > 0 ? b : a;
@@ -417,7 +425,7 @@ static int siding_ahead(int dir, double front, double end, double room, double l
 }
 // where the front of a train of the timetable is at a time by its own clock (and whether it is on the move)
 static double tt_front(const TtTrain& T, double t, double len, bool* moving) {
-    const TtStop* st = TT_STOPS + T.first;
+    const TtStop* st = RUN_STOPS + T.first;
     double mid = st[0].s; if (moving) *moving = false;
     if (t >= st[T.n - 1].t) mid = st[T.n - 1].s;
     else if (t > st[0].t) {
@@ -449,7 +457,35 @@ struct Prof { int tt, seg, cars; double used; RunProfile rp; };
 const int NPROF = 48;
 static Prof PROF[NPROF]; static double PROF_USED = 0;
 static float* SCRATCH[3]; static int NSCRATCH = 0;
-static Perf perf_of(const TtTrain& T, int cars, double& top) {
+// The trains the computer runs: the public timetable's (TT_TRAINS, TT_NTRAINS of them) and after them, on the main line,
+// the freights (src/freight_run.cpp: kind 4), which no folder lists. One table of each, made when the line in use
+// changes. RUN_STAND: beside the freights' stops, how long before its leaving time a freight is to be standing at each
+// (a passenger train comes to a stand half a minute before its time at most: seg_dwell).
+static void run_tables() {
+    if (RUN_TRAINS && RUN_FOR == TT_STOPS && RUN_FOR_N == TT_NTRAINS) return;
+    int most = 0; for (int q = 0; q < TT_NTRAINS; q++) if (TT_TRAINS[q].first + TT_TRAINS[q].n > most) most = TT_TRAINS[q].first + TT_TRAINS[q].n;
+    const bool main = TT_STOPS == TT_STOPS_MAIN && TT_NTRAINS > 0;
+    const int nf = main ? freight_run_count() : 0, sf = main ? freight_run_stops() : 0;
+    if (RUN_TRAINS) el_free(RUN_TRAINS); if (RUN_STOPS) el_free(RUN_STOPS); if (RUN_STAND) el_free(RUN_STAND);
+    RUN_TRAINS = (TtTrain*)el_alloc(sizeof(TtTrain) * (usize)(TT_NTRAINS + nf + 1)); RUN_STOPS = (TtStop*)el_alloc(sizeof(TtStop) * (usize)(most + sf + 1)); RUN_STAND = (float*)el_alloc(sizeof(float) * (usize)(sf + 1));
+    for (int q = 0; q < TT_NTRAINS; q++) RUN_TRAINS[q] = TT_TRAINS[q];
+    for (int q = 0; q < most; q++) RUN_STOPS[q] = TT_STOPS[q];
+    if (nf) freight_run_fill(RUN_TRAINS + TT_NTRAINS, RUN_STOPS + most, RUN_STAND, most);
+    RUN_N = TT_NTRAINS + nf; RUN_PUBLIC = TT_NTRAINS; RUN_PUBLIC_STOPS = most; RUN_FOR = TT_STOPS; RUN_FOR_N = TT_NTRAINS;
+    TT_SLIP_FOR = nullptr;                                 // (the times worked out for the last table are not this one's)
+    for (int i = 0; i < TT_MAX; i++) TT_FITTED[i] = 0;
+    for (Prof& q : PROF) { run_free(q.rp); q.used = 0; }
+}
+static int tt_cars(int i, bool rush) {
+    const TtTrain& T = RUN_TRAINS[i];
+    if (T.kind == 4) { int n = 0; freight_run_cars(i - RUN_PUBLIC, &n); return n; }
+    return T.kind == 0 ? (rush ? 5 : 3) : T.kind == 1 ? 3 : 2;
+}
+static double tt_len(int i, int cars) { const TtTrain& T = RUN_TRAINS[i]; return T.kind == 3 ? TRAIN_LENGTH : T.kind == 4 ? freight_run_length(i - RUN_PUBLIC) : cars * (CAR_L + CAR_GAP); }
+static Perf perf_of(int i, int cars, double& top) {
+    const TtTrain& T = RUN_TRAINS[i];
+    // (a freight: ASSUMED, src/freight_run.cpp; it brakes at half the rate the cars do)
+    if (T.kind == 4) { double a; freight_run_perf(i - RUN_PUBLIC, &a, &top); return Perf{a, 5.4, top + 4.5, 0.5}; }
     const double balance = T.kind == 3 ? BALANCE_SPEED : COACH_BALANCE[cars < 1 ? 0 : cars > 6 ? 5 : cars - 1];
     top = balance - 0.5;                                  // (the level speed it can hold: just under where its effort meets the resistance)
     return Perf{T.kind == 3 ? ACCEL_MAX : COACH_ACCEL, T.kind == 3 ? BASE_SPEED : COACH_BASE, balance, 0.9};
@@ -464,11 +500,15 @@ static int seg_grid(const TtStop* st, int j, double& ds) {
 // The most the train may make with its middle at each place of a run: the lowest figure anywhere under it, and a place
 // further at either end (so that between two places it is never over a figure that begins or ends there).
 static void seg_caps(const RouteData& rd, const TtTrain& T, int j, double len, float* cap, int n, double ds) {
-    const TtStop* st = TT_STOPS + T.first;
+    const TtStop* st = RUN_STOPS + T.first;
     for (int k = 0; k < n; k++) { const double mid = st[j].s + T.dir * k * ds; cap[k] = (float)limit_line_over(rd, mid - len / 2 - ds, mid + len / 2 + ds, T.dir, LIM_NSL); }
     run_settle(cap, n, (int)(120 / ds), SCRATCH[1]);      // (a higher figure for under 120 m between two lower ones is not run up to)
 }
-static double seg_dwell(const TtStop* st, int j) { return m_min(30.0, ((double)st[j + 1].t - st[j].t) * 0.25); }      // how long before its time a train on time is at stop j + 1
+static double seg_dwell(const TtStop* st, int j) {
+    const int q = (int)(st + j + 1 - RUN_STOPS) - RUN_PUBLIC_STOPS;
+    if (q >= 0 && RUN_STAND) return RUN_STAND[q];          // a freight: as long as its job has it standing there
+    return m_min(30.0, ((double)st[j + 1].t - st[j].t) * 0.25);
+}      // how long before its time a train on time is at stop j + 1
 // Keeping time through the Loop (the owner's choice, 22 December 2026; limit_time_kept, src/limits.cpp). On a run from
 // stop to stop between Roosevelt Road and Chicago Avenue that cannot be made in its time at the restrictions, they are
 // raised for that run by the smallest common factor that makes it fit, no figure being taken above the 'L''s general 35
@@ -495,14 +535,14 @@ static double fit_lift(const float* cap, int n, double ds, const Perf& pf, doubl
     return hi;
 }
 static void tt_fit(const RouteData& rd, int i, int cars, double len) {
-    const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
-    if (!TT_SLIP || TT_SLIP_FOR != TT_STOPS) {
-        int most = 0; for (int q = 0; q < TT_NTRAINS; q++) if (TT_TRAINS[q].first + TT_TRAINS[q].n > most) most = TT_TRAINS[q].first + TT_TRAINS[q].n;
+    const TtTrain& T = RUN_TRAINS[i]; const TtStop* st = RUN_STOPS + T.first;
+    if (!TT_SLIP || TT_SLIP_FOR != RUN_STOPS) {
+        int most = 0; for (int q = 0; q < RUN_N; q++) if (RUN_TRAINS[q].first + RUN_TRAINS[q].n > most) most = RUN_TRAINS[q].first + RUN_TRAINS[q].n;
         if (TT_SLIP) el_free(TT_SLIP); if (TT_LIFT) el_free(TT_LIFT);
-        TT_SLIP = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_LIFT = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_SLIP_FOR = TT_STOPS;
+        TT_SLIP = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_LIFT = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_SLIP_FOR = RUN_STOPS;
         for (int q = 0; q <= most; q++) { TT_SLIP[q] = 0; TT_LIFT[q] = 1; }
     }
-    double top; const Perf pf = perf_of(T, cars, top);
+    double top; const Perf pf = perf_of(i, cars, top);
     float* slip = TT_SLIP + T.first; slip[0] = 0;
     for (int j = 0; j + 1 < T.n; j++) {
         double ds; const int n = seg_grid(st, j, ds);
@@ -520,8 +560,8 @@ static const RunProfile& tt_run(const RouteData& rd, int i, int j, int cars, dou
     for (Prof& q : PROF) { if (q.rp.n && q.tt == i && q.seg == j && q.cars == cars) { p = &q; break; } if (q.used < old->used) old = &q; }
     if (!p) {
         p = old; p->tt = i; p->seg = j; p->cars = cars;
-        const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
-        double ds, top; const int n = seg_grid(st, j, ds); const Perf pf = perf_of(T, cars, top);
+        const TtTrain& T = RUN_TRAINS[i]; const TtStop* st = RUN_STOPS + T.first;
+        double ds, top; const int n = seg_grid(st, j, ds); const Perf pf = perf_of(i, cars, top);
         seg_caps(rd, T, j, len, SCRATCH[0], n, ds);
         if (TT_LIFT[T.first + j] > 1) lift_caps(SCRATCH[0], SCRATCH[0], n, TT_LIFT[T.first + j], limit_time_kept(st[j].s, st[j + 1].s));      // (a run kept to time: its figures raised by its factor)
         run_make(p->rp, SCRATCH[0], n, ds, pf, top, 0, 0, st[j + 1].t - seg_dwell(st, j) - (st[j].t + TT_SLIP[T.first + j]));
@@ -532,9 +572,9 @@ static const RunProfile& tt_run(const RouteData& rd, int i, int j, int cars, dou
 // Where the front of a train of the timetable is at a time by its own clock; whether it is on the move, the speed it is
 // making, and how far it has still to run to its next stand.
 static double tt_where(const RouteData& rd, int i, double t, int cars, double len, bool* moving, double* speed, double* toStop, double* lift = nullptr, double* liftMost = nullptr) {
-    const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
+    const TtTrain& T = RUN_TRAINS[i]; const TtStop* st = RUN_STOPS + T.first;
     if (moving) *moving = false; if (speed) *speed = 0; if (toStop) *toStop = 0; if (lift) *lift = 1; if (liftMost) *liftMost = 0;
-    if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, len);
+    if (TT_FITTED[i] != cars || TT_SLIP_FOR != RUN_STOPS) tt_fit(rd, i, cars, len);
     const float* slip = TT_SLIP + T.first;
     double mid = st[0].s;
     if (t > st[0].t && T.n > 1) {
@@ -554,8 +594,8 @@ static double tt_where(const RouteData& rd, int i, double t, int cars, double le
 }
 // when, by its own clock, the front of a train of the timetable is at a place on its way
 static double tt_when(const RouteData& rd, int i, double front, int cars, double len) {
-    const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
-    if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, len);
+    const TtTrain& T = RUN_TRAINS[i]; const TtStop* st = RUN_STOPS + T.first;
+    if (TT_FITTED[i] != cars || TT_SLIP_FOR != RUN_STOPS) tt_fit(rd, i, cars, len);
     const double mid = front - T.dir * len / 2;
     if ((mid - st[0].s) * T.dir <= 0 || T.n < 2) return st[0].t;
     int j = 0;
@@ -567,7 +607,8 @@ static double tt_when(const RouteData& rd, int i, double front, int cars, double
 // (tools) where the front of train i of the timetable is at a time by its own clock, and the speed it is making: as it runs
 // now, or (old) placed by the clock alone as up to 0.2.64
 double nsl_timetable_front(const RouteData& rd, int i, double t, int cars, bool old, double* speed) {
-    const TtTrain& T = TT_TRAINS[i]; const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (CAR_L + CAR_GAP);
+    run_tables();
+    const TtTrain& T = RUN_TRAINS[i]; const double len = tt_len(i, cars);
     if (!old && i < TT_MAX) return tt_where(rd, i, t, cars, len, nullptr, speed, nullptr);
     if (speed) *speed = (tt_front(T, t + 0.5, len, nullptr) - tt_front(T, t - 0.5, len, nullptr)) * T.dir;
     return tt_front(T, t, len, nullptr);
@@ -575,9 +616,10 @@ double nsl_timetable_front(const RouteData& rd, int i, double t, int cars, bool 
 // (tools: nsl.h)
 double nsl_run_lift(const RouteData& rd, int i, int j, int cars, double* top) {
     if (top) *top = 0;
-    if (i < 0 || i >= TT_NTRAINS || i >= TT_MAX || j < 0 || j + 1 >= TT_TRAINS[i].n) return 1;
-    const TtTrain& T = TT_TRAINS[i]; const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (CAR_L + CAR_GAP);
-    if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, len);
+    run_tables();
+    if (i < 0 || i >= RUN_N || i >= TT_MAX || j < 0 || j + 1 >= RUN_TRAINS[i].n) return 1;
+    const TtTrain& T = RUN_TRAINS[i]; const double len = tt_len(i, cars);
+    if (TT_FITTED[i] != cars || TT_SLIP_FOR != RUN_STOPS) tt_fit(rd, i, cars, len);
     const RunProfile& rp = tt_run(rd, i, j, cars, len);
     if (top) for (int k = 0; k < rp.n; k++) if (rp.v[k] > *top) *top = rp.v[k];
     return TT_LIFT[T.first + j];
@@ -585,9 +627,10 @@ double nsl_run_lift(const RouteData& rd, int i, int j, int cars, double* top) {
 void nsl_refit() { for (int i = 0; i < TT_MAX; i++) TT_FITTED[i] = 0; for (Prof& q : PROF) { run_free(q.rp); q.used = 0; } }
 // (tools) how late train i of the timetable leaves its stop j for the restrictions alone, by a train of that many cars
 double nsl_slip(const RouteData& rd, int i, int j, int cars) {
-    if (i < 0 || i >= TT_NTRAINS || i >= TT_MAX || j < 0 || j >= TT_TRAINS[i].n) return 0;
-    const TtTrain& T = TT_TRAINS[i];
-    if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, T.kind == 3 ? TRAIN_LENGTH : cars * (CAR_L + CAR_GAP));
+    run_tables();
+    if (i < 0 || i >= RUN_N || i >= TT_MAX || j < 0 || j >= RUN_TRAINS[i].n) return 0;
+    const TtTrain& T = RUN_TRAINS[i];
+    if (TT_FITTED[i] != cars || TT_SLIP_FOR != RUN_STOPS) tt_fit(rd, i, cars, tt_len(i, cars));
     return TT_SLIP[T.first + j];
 }
 // The turnouts of a passing track, by a train that takes it (after 0.2.64): the figure of the table (15 mph) from the
@@ -608,6 +651,8 @@ static double siding_cap(int q, double front, double len, int dir, double v, dou
 }
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) {
     int k = 0;
+    run_tables();
+    for (int q = 0; q < 16; q++) { SIDING_FREIGHT[q] = SIDING_FREIGHT_NOW[q]; SIDING_FREIGHT_NOW[q] = 0; }
     double dt = NSL_LAST_CLOCK < 0 ? 0 : clock - NSL_LAST_CLOCK;
     if (dt < 0 || dt > 5) dt = 0;                          // a new run, or midnight
     NSL_LAST_CLOCK = clock;
@@ -615,10 +660,10 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
     // the player's train in the clear on the passing track it was ordered into: wholly on it, off the main
     bool plClear = ORD_STAGE >= 1 && ORD_SID >= 0 && m_min(PL_FRONT, PL_FRONT - PL_DIR * PL_LEN) > SIDING[ORD_SID][0] + SIDING_TURN[ORD_SID] - 5 && m_max(PL_FRONT, PL_FRONT - PL_DIR * PL_LEN) < SIDING[ORD_SID][1] - SIDING_TURN[ORD_SID] + 5;
     ORD_SEEN = false;
-    if (c.on) for (int i = 0; i < TT_NTRAINS && k < NSL_MAX_TRAINS; i++) {
-        const TtTrain& T = TT_TRAINS[i];
+    if (c.on) for (int i = 0; i < RUN_N && k < NSL_MAX_TRAINS; i++) {
+        const TtTrain& T = RUN_TRAINS[i];
         if (T.no == c.playerNo || (T.season == 1 && !dst) || (T.season == 2 && dst)) continue;
-        const TtStop* st = TT_STOPS + T.first;
+        const TtStop* st = RUN_STOPS + T.first;
         int mode = i < TT_MAX ? TT_MODE[i] : 0;
         const bool wasOut = i < TT_MAX && TT_OUT[i];
         if (i < TT_MAX) TT_OUT[i] = false;
@@ -632,19 +677,19 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
             // after it, not 100 s and 45 s: every train behind it on that track waits as long.
             const bool mid0 = c.room && st[0].s > ROUTE_SOUTH0 + 1500 && st[0].s < c.reach, mid1 = c.room && st[T.n - 1].s > ROUTE_SOUTH0 + 1500 && st[T.n - 1].s < c.reach;
             double h = clock / 3600; bool rush = (h >= 6.5 && h < 9) || (h >= 16 && h < 18.5);
-            const int cars = T.kind == 0 ? (rush ? 5 : 3) : T.kind == 1 ? 3 : 2;
+            const int cars = tt_cars(i, rush);
             const bool timed = !LIMITS_OLD && i < TT_MAX;      // run by the restrictions (after 0.2.64)
             // (a train the restrictions have made late is out until it has reached its last stop: how late is worked out
             // when it is first wanted, and for one whose time is up, for half an hour after)
             double endLate = 0;
             if (timed && mode == 0 && t >= st[0].t - 100 && t <= st[T.n - 1].t + 1800) {
-                if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, T.kind == 3 ? TRAIN_LENGTH : cars * (CAR_L + CAR_GAP));
+                if (TT_FITTED[i] != cars || TT_SLIP_FOR != RUN_STOPS) tt_fit(rd, i, cars, tt_len(i, cars));
                 endLate = TT_SLIP[T.first + T.n - 1];
             }
             if (mode == 0 && (t < st[0].t - (mid0 ? 20 : 100) || t > st[T.n - 1].t + endLate + (mid1 ? 20 : 45))) continue;
             if (mode != 0 && (clock + wrap * 86400.0 < st[0].t - 100 || clock + wrap * 86400.0 > st[T.n - 1].t + 4 * 3600)) continue;
             NslTrain& n = c.trains[k++];
-            n.live = true; n.no = T.no; n.dir = T.dir; n.kind = T.kind; n.electro = T.kind == 3; n.aside = n.clear = false; n.wait = false; n.tt = i;
+            n.live = true; n.no = T.no; n.dir = T.dir; n.kind = T.kind; n.electro = T.kind == 3; n.freight = T.kind == 4 ? i - RUN_PUBLIC + 1 : 0; n.aside = n.clear = false; n.wait = false; n.tt = i;
             n.cars = cars;
             n.lead = T.kind == 0 && T.no % 6 == 1 ? 2 : T.kind == 2 && T.no % 7 == 0 ? 1 : 0;       // a dining car in a few limiteds, car 420 in a few locals
             double len = len_of(n); bool moving = false; double making = 0, toStop = 0, lift = 1, liftMost = 0;
@@ -663,9 +708,56 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 if (t >= st[0].t) TT_DELAY[i] += (float)dt;
                 k--; n.live = false; break;
             }
+            const int fr = T.kind == 4 ? i - RUN_PUBLIC : -1;
+            // A freight and the player's train. It is not started in front of that train (as its dispatcher would not start it):
+            // neither sent out at the beginning of its run nor let out of a passing track it stands in. Where a passing track it
+            // can take lies ahead (long enough for it, no cars standing on it) it has only to be sure of getting into that: it
+            // waits if the player's train, at a limited's pace (22 m/s, or what it is making if that is more), would be at that
+            // track's first switch before the freight was inside. Where none lies ahead before the end of its run it waits if
+            // the player's train is near enough to come up with it anywhere on the way. Waiting, it is late by as long; a
+            // freight not yet sent out half an hour after its time is annulled for the day.
+            auto threatened = [&](double rear, double front) {
+                if (PL_DIR != T.dir || PL_LEN <= 0) return false;
+                const double gap = (rear - PL_FRONT) * T.dir;                                           // from the player's front to its rear
+                if (gap < -(PL_LEN + len + 60)) return false;                                           // (that train has gone by)
+                const double end = st[T.n - 1].s + T.dir * len / 2, vp = m_max(PL_V, 22.0);
+                double a = 0.2, top = 15.0; freight_run_perf(fr, &a, &top);
+                const int q = siding_ahead(T.dir, front, end, 450, len, false, i);
+                if (q >= 0) { const double near = T.dir > 0 ? SIDING[q][0] : SIDING[q][1], far = T.dir > 0 ? SIDING[q][1] : SIDING[q][0]; return gap + (near - front) * T.dir < vp * ((far - front) * T.dir / (0.8 * top) + 60); }
+                const double D = m_abs(end - front), vf = m_clamp(D / m_max((double)st[T.n - 1].t - t, 60.0), 1.0, 21.0);
+                return gap < m_min(D * (vp - vf) / vf, 60000.0);
+            };
+            if (fr >= 0 && mode == 0 && !wasOut && !NSL_PLACING && threatened(n.s - T.dir * len, n.s)) {
+                if (t >= st[0].t) TT_DELAY[i] += (float)dt;
+                if (TT_DELAY[i] > 1800) TT_MODE[i] = 3;
+                k--; n.live = false; break;
+            }
             TT_OUT[i] = true;
             bool frozen = false;
             if (mode == 0) {
+                if (fr >= 0) {
+                    // A freight takes the passing tracks its job names (src/freight_run.cpp), to stand there in the clear
+                    // while a better train goes by on the main: it is on one from when its front comes to the first switch
+                    // until its last car is off the other. It keeps to the main if the player's train has been ordered into
+                    // that track or another train stands there.
+                    int on = -1;
+                    const double lo = m_min(n.s, n.s - T.dir * len), hi = m_max(n.s, n.s - T.dir * len);
+                    for (int q = 0; q < NSIDING; q++) if (SIDING_SIDE[q] == T.dir && SIDING_ENDS[q] == 3 && freight_run_takes(fr, SIDING[q][0], SIDING[q][1]) && lo < SIDING[q][1] + 5 && hi > SIDING[q][0] - 5) on = q;
+                    if (on >= 0 && !TT_ASIDE[i]) {
+                        const double near = T.dir > 0 ? SIDING[on][0] : SIDING[on][1]; bool busy = nsl_siding_held(on);
+                        for (int o = 0; o + 1 < k && !busy; o++) { const NslTrain& ot = c.trains[o]; if (ot.live && ot.aside && ot.dir == T.dir && ot.s > SIDING[on][0] - 120 && ot.s < SIDING[on][1] + 120) busy = true; }
+                        if (busy || (!NSL_PLACING && (n.s - near) * T.dir > SIDING_TURN[on] * 0.5)) on = -1;      // (and it is taken at its first switch or not at all)
+                    }
+                    if (on >= 0) TT_ASIDE[i] = true;                                                    // (off one, of its job or taken to let the player's train by, as any train is: below)
+                    for (int q = 0; q < NSIDING; q++) if (SIDING_SIDE[q] == T.dir && SIDING_ENDS[q] == 3 && freight_run_takes(fr, SIDING[q][0], SIDING[q][1]) && (q == on || (lo < SIDING[q][1] && hi > SIDING[q][0] - 4000 && T.dir > 0) || (hi > SIDING[q][0] && lo < SIDING[q][1] + 4000 && T.dir < 0))) SIDING_FREIGHT_NOW[q] = i + 1;
+                    if (on >= 0 && lo > SIDING[on][0] + SIDING_TURN[on] - 5 && hi < SIDING[on][1] - SIDING_TURN[on] + 5) n.clear = true;      // wholly on it, off the main
+                    // (standing there, it is not let out in front of the player's train: above)
+                    if (n.clear && !moving) {
+                        bool soon = false;
+                        tt_where(rd, i, t + dt + 1.0, cars, len, &soon, nullptr, nullptr);
+                        if (soon && threatened(n.s - T.dir * len, n.s)) { TT_DELAY[i] += (float)dt; frozen = true; }
+                    }
+                }
                 if (TT_ASIDE[i]) {                                                                      // coming out of a passing track: on it until it is off its end
                     bool on = false;
                     for (int q = 0; q < NSIDING; q++) if (SIDING_SIDE[q] == T.dir && m_min(n.s, n.s - T.dir * len) < SIDING[q][1] + 5 && m_max(n.s, n.s - T.dir * len) > SIDING[q][0] - 5) on = true;
@@ -692,7 +784,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     if (gap > 0 && gap < 14000 && PL_V > mine + 1.5 && gap / (PL_V - mine) < 600) {
                         TT_MODE[i] = 1; TT_POS[i] = n.s; TT_V[i] = (float)mine; mode = 1; TT_SID[i] = -1;
                         if (timed) TT_POS[i] -= T.dir * mine * dt;      // (it runs on from where it was a step ago: it had moved this step's distance twice, once by its timetable and once below)
-                        if (!n.electro) TT_SID[i] = (signed char)siding_ahead(T.dir, n.s, st[T.n - 1].s + T.dir * len / 2, 450, len, false);       // the first passing track far enough ahead to stop in, if it comes before the end of my run
+                        if (!n.electro) TT_SID[i] = (signed char)siding_ahead(T.dir, n.s, st[T.n - 1].s + T.dir * len / 2, 450, len, false, i);       // the first passing track far enough ahead to stop in, if it comes before the end of my run
                     }
                 }
                 // (After 0.2.64.) Coming out of a passing track it keeps the figure for its turnouts, and it starts from a
@@ -707,7 +799,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     n.vr = want;
                     if (hv >= 0 || want > cap) {
                         double v = m_min(want, cap);
-                        if (hv >= 0) v = m_min(v, hv + 0.7 * dt);
+                        if (hv >= 0) v = m_min(v, hv + (fr >= 0 ? 0.25 : 0.7) * dt);
                         if (want > 0.05) TT_DELAY[i] += (float)(dt * (1 - v / want));
                         n.wait = want > capC; n.vr = v;
                         if (v < 0.05 && want > 0.05) n.v = 0;
@@ -725,6 +817,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 const int go = mode == 4 ? -T.dir : T.dir;
                 double behind = (TT_POS[i] - T.dir * len - PL_FRONT) * T.dir;                         // the player's front behind my rear
                 double left = (dest - TT_POS[i]) * go, want = mode == 4 ? 5.0 : behind < 1800 ? m_clamp(PL_V + 3.0, 16.0, 35.8) : 26.0;      // at a limited's pace, faster only with the player close behind; backing at 11 mph
+                if (fr >= 0) { double a, top; freight_run_perf(fr, &a, &top); want = m_min(want, top); }                                  // (a freight: no faster than a freight runs)
                 if (cta && go == T.dir) { const double room = c.room(T.dir, TT_POS[i], len, TT_V[i], 700.0); if (room < left) { left = room; n.wait = true; } }      // (and no nearer a CTA train ahead than any other of ours comes)
                 double vmax = m_min(want, m_sqrt(m_max(2 * 0.9 * (left - 0.3), 0.0)));
                 if (timed) {      // (after 0.2.64) no more than the restrictions let the whole train make, braking for each lower one ahead; and through the turnouts of the passing track it takes
@@ -732,7 +825,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     else vmax = m_min(vmax, limit_line_over(rd, TT_POS[i] - T.dir * (len + 40), TT_POS[i], T.dir, LIM_NSL));
                     if (siding && (!stub || mode == 4)) vmax = m_min(vmax, go == T.dir ? siding_cap(q, TT_POS[i], len, T.dir, TT_V[i], dt) : limit_named("North Shore", "passing track"));
                 }
-                if (TT_V[i] < vmax) TT_V[i] = (float)m_min(vmax, TT_V[i] + 0.7 * dt); else TT_V[i] = (float)m_max(vmax, TT_V[i] - 1.1 * dt);
+                if (TT_V[i] < vmax) TT_V[i] = (float)m_min(vmax, TT_V[i] + (fr >= 0 ? 0.25 : 0.7) * dt); else TT_V[i] = (float)m_max(vmax, TT_V[i] - 1.1 * dt);
                 TT_POS[i] += go * TT_V[i] * dt;
                 TT_ASIDE[i] = siding && (!stub || mode == 4);
                 n.s = TT_POS[i]; n.v = TT_V[i]; n.vr = TT_V[i]; n.stop = 1e9;
@@ -770,7 +863,9 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
 }
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on) {
     c.on = on;
+    run_tables();
     for (int i = 0; i < TT_MAX; i++) { TT_DELAY[i] = 0; TT_MODE[i] = 0; TT_ASIDE[i] = false; TT_HV[i] = -1; TT_OUT[i] = false; TT_FITTED[i] = 0; }
+    for (int q = 0; q < 16; q++) SIDING_FREIGHT[q] = SIDING_FREIGHT_NOW[q] = 0;
     for (Prof& q : PROF) { run_free(q.rp); q.used = 0; }
     ORD_STAGE = 0; ORD_SID = -1; route_aside = nullptr;
     NSIDING = -1;
@@ -792,22 +887,37 @@ bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& 
     front = t.s; dir = t.dir; v = t.v; len = len_of(t);
     return true;
 }
-int nsl_car_count(const Nsl& c, int train) { return c.on && c.trains[train].live && !c.trains[train].electro ? c.trains[train].cars : 0; }
+int nsl_car_count(const Nsl& c, int train) { return c.on && c.trains[train].live && !c.trains[train].electro && !c.trains[train].freight ? c.trains[train].cars : 0; }
+int nsl_freight(const Nsl& c, int train) { const NslTrain& t = c.trains[train]; if (!c.on || !t.live || !t.freight) return 0; int n = 0; freight_run_cars(t.freight - 1, &n); return n; }
+double nsl_length(const Nsl& c, int train) { return len_of(c.trains[train]); }
 bool nsl_electroliner(const Nsl& c, int train, double* s, int* dir) {
     const NslTrain& t = c.trains[train];
     if (!c.on || !t.live || !t.electro) return false;
     *s = t.s; *dir = t.dir; return true;
 }
+// the middle of the track a train is on, at a place along the line
+static V3 train_track(const NslTrain& t, const RouteData& rd, double s) {
+    Frame f;
+    if (t.dir < 0 && route_alt_frame(rd, s, f)) return f.p;                     // southbound round the Loop: its own line
+    f = route_frame(rd, s);
+    if (t.aside) for (int q = 0; q < NSIDING; q++) if (SIDING_SIDE[q] == t.dir && s > SIDING[q][0] && s < SIDING[q][1]) return f.p + f.r * route_passing_lat(rd, s, PASSING_TRACKS[q]);      // on the passing track
+    return t.dir > 0 ? f.p : f.p + f.r * route_southbound(rd, s);
+}
+// A vehicle of a freight train (0 the leading one): where it is, which it is (src/freight.h), and where its middle is along
+// the line. One that rides B end first is turned end for end.
+Placement nsl_freight_car(const Nsl& c, const RouteData& rd, int train, int car, int* kind, int* livery, double* mid) {
+    const NslTrain& t = c.trains[train]; int n = 0; const FreightCar& f = freight_run_cars(t.freight - 1, &n)[car];
+    const double m = t.s - t.dir * f.mid;
+    const V3 a = train_track(t, rd, m + t.dir * f.truckC / 2), b = train_track(t, rd, m - t.dir * f.truckC / 2);
+    const V3 fwd = normalize(a - b) * (f.turned ? -1.0 : 1.0);
+    Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
+    *kind = f.kind; *livery = f.livery; if (mid) *mid = m;
+    return p;
+}
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type) {
     const NslTrain& t = c.trains[train];
     double mid = t.s - t.dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2);
-    auto at = [&](double s) {
-        Frame f;
-        if (t.dir < 0 && route_alt_frame(rd, s, f)) return f.p;                 // southbound round the Loop: its own line
-        f = route_frame(rd, s);
-        if (t.aside) for (int q = 0; q < NSIDING; q++) if (SIDING_SIDE[q] == t.dir && s > SIDING[q][0] && s < SIDING[q][1]) return f.p + f.r * route_passing_lat(rd, s, PASSING_TRACKS[q]);      // on the passing track
-        return t.dir > 0 ? f.p : f.p + f.r * route_southbound(rd, s);
-    };
+    auto at = [&](double s) { return train_track(t, rd, s); };
     V3 a = at(mid + t.dir * TRUCK_C / 2), b = at(mid - t.dir * TRUCK_C / 2);
     V3 fwd = normalize(a - b);
     Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;

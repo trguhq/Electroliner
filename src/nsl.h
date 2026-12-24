@@ -10,10 +10,10 @@
 const int NSL_MAX_TRAINS = 40, NSL_MAX_CARS = 6, NSL_TYPES = 6;      // 0-3 coaches (four numbers), 4 car 420, 5 a dining car
 // the timetable: where the middle of a train stands at each stop of a run and when it leaves (seconds after midnight, going on past 86400)
 struct TtStop { float s; int t; };
-struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner; days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
+struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner (4: a freight, of no public timetable: src/freight_run.cpp); days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
 extern const TtStop* TT_STOPS; extern const TtTrain* TT_TRAINS; extern int TT_NTRAINS;      // the line in use's (src/line.cpp)
 extern const TtStop TT_STOPS_MAIN[]; extern const TtTrain TT_TRAINS_MAIN[]; extern const int TT_NTRAINS_MAIN;
-struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; double lift, liftMost; };      // lift: the factor the restrictions are raised by on the run it is making, to keep its time (1: none; src/limits.h, TimeKept), and liftMost the figure none is raised above, m/s      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
+struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; double lift, liftMost; int freight; };      // lift: the factor the restrictions are raised by on the run it is making, to keep its time (1: none; src/limits.h, TimeKept), and liftMost the figure none is raised above, m/s      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
     Mesh pole;                       // a trolley pole, raised by the simulation onto the wire
@@ -56,7 +56,12 @@ double nsl_siding_lat(const RouteData& rd, double s, int side);      // where a 
 bool nsl_siding_held(int k);
 void nsl_siding_block(double s);                      // the passing track about s has cars standing on it: no computer-run train is put into it (s < 0: none has)
 bool nsl_siding_waiting(const Nsl& c, int k);       // a computer-run train stands in passing track k, waiting for the player's to go by
-int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself
+int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself, and for a freight
+// A freight train (kind 4: src/freight_run.cpp; NslTrain.freight is its run, counted from 1): how many vehicles it has (0:
+// not a freight), and each of them, from the front: where it is, its kind and paint (src/freight.h), and its middle along the line.
+int nsl_freight(const Nsl& c, int train);
+Placement nsl_freight_car(const Nsl& c, const RouteData& rd, int train, int car, int* kind, int* livery, double* mid);
+double nsl_length(const Nsl& c, int train);
 bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type);
 // is there one of these trains on the track of direction dir with any part between s0 and s1?

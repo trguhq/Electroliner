@@ -7,6 +7,7 @@
 #include "../src/sim.h"
 #include "../src/limits.h"
 #include "../src/freight.h"
+#include "../src/freight_run.h"
 #include "../src/line.h"
 #include "../src/gfx_soft.h"
 #include "png.h"
@@ -1535,6 +1536,66 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("FREIGHTRUN")) {      /* The freight trains through a day, run without drawing: FREIGHTRUN=from,to (hours by the clock; SPOTS_DOY the day:
+                                        157 a Tuesday, 155 a Sunday; FREIGHT_SEED which cars). Printed: each freight when it comes out and when it is taken
+                                        off, with its vehicles and length; the passing tracks it takes and when it stands in the clear; each train that
+                                        goes by it there; how late it ran; and the nearest any other train not in the clear came to it on its own track
+                                        (under 150 m is marked: no train should be that near). */
+        double h0 = 0, h1 = 26; sscanf(getenv("FREIGHTRUN"), "%lf,%lf", &h0, &h1);
+        const int doy = spots_doy();
+        sim_other_trains(true);
+        /* FREIGHT_PLAYER="dir,mile,hour,mph": the player's train (an Electroliner) is put on the line at that place and hour and
+           run in that direction at that speed, braking for any train ahead on its own track (it is parked where no train
+           runs before that, and again once it is 3 miles from an end of the line). Its place is printed every two minutes. */
+        double pd = 0, pm = 0, ph = 0, pmph = 0; const bool pl = getenv("FREIGHT_PLAYER") && sscanf(getenv("FREIGHT_PLAYER"), "%lf,%lf,%lf,%lf", &pd, &pm, &ph, &pmph) == 4;
+        if (pl) sim_configure(0, 3, 1950, doy, h0 * 3600, spots_dst(doy)); else sim_free_camera(route_length(*s.world.route) - 400, 1950, doy, h0 * 3600, spots_dst(doy));
+        const double PARK = 7250; double pvel = 0, pnext = 0; int pstage = 0;
+        if (pl) { s.train.s = PARK; s.train.dir = 1; s.train.v = 0; }
+        auto hm = [&](double c) { static char b[4][16]; static int q = 0; q = (q + 1) & 3; snprintf(b[q], 16, "%2d:%02d:%02d", (int)(c / 3600) % 24, (int)(c / 60) % 60, (int)c % 60); return b[q]; };
+        struct Seen { bool out, aside, clear; double t0, late, vmax, nearest, nearT, lastS, stoodAt, stood; int nearNo, by[8], nby, no, dir; int oNo[12]; double oGap[12], oT[12], oAt[12]; int no_; } seen[16] = {};
+        const double dt = 0.5, run = (h1 - h0) * 3600; int runs = 0, close = 0, most = 0;
+        for (double tt = 0; tt < run; tt += dt) {
+            sim_step(dt);
+            const double clk = h0 * 3600 + tt + dt; bool now[16] = {false}; int live = 0;
+            if (pl) { Train& p = s.train;
+                if (pstage == 0) { p.s = PARK; p.dir = 1; p.v = 0; if (clk >= ph * 3600) { pstage = 1; p.s = pm * 1609.344; p.dir = pd > 0 ? 1 : -1; pvel = 0; s.world.dir = p.dir; printf("%s player's train put on the line at %.2f mi, going %s at up to %.0f mph\n", hm(clk), pm, p.dir > 0 ? "north" : "south", pmph); } }
+                else if (pstage == 1) {
+                    double room = 1e9; int ahead = 0;
+                    for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l) && d == p.dir && !s.nsl.trains[k].clear && (f - p.s) * d > 0) { const double r = (f - d * l - p.s) * d - 30; if (r < room) { room = r; ahead = s.nsl.trains[k].no; } } }
+                    const double want = m_min(pmph * 0.44704, m_sqrt(m_max(2 * 0.8 * room, 0.0)));
+                    pvel = pvel < want ? m_min(want, pvel + 0.5 * dt) : m_max(want, pvel - 1.2 * dt);
+                    p.v = pvel;      /* (the simulator moves it at that speed in its own step) */
+                    if (clk >= pnext) { pnext = clk + 120; printf("%s   player at %.2f mi doing %.0f mph", hm(clk), p.s / 1609.344, pvel / 0.44704); if (room < 3000) printf(", %.0f m behind No. %d", room + 30, ahead); printf("\n"); }
+                    if (p.s < 3 * 1609.344 + 4000 || p.s > route_length(*s.world.route) - 3 * 1609.344) { pstage = 2; printf("%s player's train taken off at %.2f mi\n", hm(clk), p.s / 1609.344); }
+                } else { p.s = PARK; p.dir = 1; p.v = 0; }
+            }
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) if (s.nsl.trains[k].live) live++;
+            if (live > most) most = live;
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) {
+                const NslTrain& t = s.nsl.trains[k]; if (!t.live || !t.freight || t.freight > 16) continue;
+                const int r = t.freight - 1; Seen& q = seen[r]; now[r] = true; const double len = nsl_length(s.nsl, k);
+                if (!q.out) { q = Seen{}; q.out = true; q.t0 = clk; q.nearest = 1e9; q.no = t.no; q.dir = t.dir; q.lastS = t.s; runs++;
+                    printf("%s No. %d %s, %s: out at %.2f mi with %d vehicles, %.0f m long\n", hm(clk), t.no, t.dir > 0 ? "north" : "south", freight_run_name(r), t.s / 1609.344, nsl_freight(s.nsl, k), len); }
+                q.late = nsl_late(s.nsl, k); const double sp = m_abs(t.s - q.lastS) / dt; if (sp > q.vmax) q.vmax = sp;
+                if (sp < 0.01) { if (q.stood == 0) q.stoodAt = clk; q.stood += dt; } else { if (q.stood > 45) printf("%s   No. %d stood %.1f min at %.2f mi (from %s)\n", hm(clk), t.no, q.stood / 60, t.s / 1609.344, hm(q.stoodAt)); q.stood = 0; }
+                q.lastS = t.s;
+                if (t.aside != q.aside) { printf("%s   No. %d %s the passing track, its front at %.2f mi\n", hm(clk), t.no, t.aside ? "takes" : "is off", t.s / 1609.344); q.aside = t.aside; }
+                if (t.clear != q.clear) { printf("%s   No. %d %s\n", hm(clk), t.no, t.clear ? "is in the clear" : "is no longer in the clear"); q.clear = t.clear; }
+                const double a0 = m_min(t.s, t.s - t.dir * len), a1 = m_max(t.s, t.s - t.dir * len);
+                for (int j = 0; j < NSL_MAX_TRAINS; j++) { const NslTrain& o = s.nsl.trains[j]; if (j == k || !o.live || o.dir != t.dir) continue;
+                    const double ol = nsl_length(s.nsl, j), b0 = m_min(o.s, o.s - o.dir * ol), b1 = m_max(o.s, o.s - o.dir * ol), gap = m_max(b0 - a1, a0 - b1);
+                    if (t.clear || o.clear) { if (gap < 0) { bool had = false; for (int x = 0; x < q.nby; x++) if (q.by[x] == o.no) had = true; if (!had && q.nby < 8) { q.by[q.nby++] = o.no; printf("%s   No. %d goes by No. %d, which is in the clear\n", hm(clk), t.clear ? o.no : t.no, t.clear ? t.no : o.no); } } continue; }
+                    if (gap < q.nearest) { q.nearest = gap; q.nearNo = o.no; q.nearT = clk; }
+                    if (gap < 2500) { int x = 0; while (x < q.no_ && q.oNo[x] != o.no) x++; if (x == q.no_ && q.no_ < 12) { q.oNo[q.no_++] = o.no; q.oGap[x] = 1e9; } if (x < q.no_ && gap < q.oGap[x]) { q.oGap[x] = gap; q.oT[x] = clk; q.oAt[x] = t.s; } } }
+            }
+            for (int r = 0; r < 16; r++) if (seen[r].out && !now[r]) { Seen& q = seen[r]; q.out = false;
+                printf("%s No. %d taken off: out %.0f min, up to %.0f mph, %.0f s late; the nearest another train on its track: ", hm(clk), q.no, (clk - q.t0) / 60, q.vmax / 0.44704, q.late);
+                for (int x = 0; x < q.no_; x++) printf("             within 2.5 km on its track: No. %d, nearest %.0f m at %s when the freight's front was at %.2f mi (%s)\n", q.oNo[x], q.oGap[x], hm(q.oT[x]), q.oAt[x] / 1609.344, (q.oAt[x] - 0) * 0 == 0 ? "" : "");
+                if (q.nearest > 1e8) printf("none met\n"); else { printf("%.0f m (No. %d at %s)%s\n", q.nearest, q.nearNo, hm(q.nearT), q.nearest < 150 ? "   ** TOO NEAR **" : ""); if (q.nearest < 150) close++; } }
+        }
+        printf("freight runs seen: %d; too near another train: %d; the most North Shore trains out at once: %d of %d\n", runs, close, most, NSL_MAX_TRAINS);
+        return 0;
+    }
     if (getenv("TRAINS")) {      /* Both families of computer-run trains, run without drawing from one hour to another: TRAINS=from,to[,v] (hours by the clock;
                                     SPOTS_DOY the day: 157 a Tuesday, 155 a Sunday; LINE=1 the Evanston line; BLIND=1 as up to 0.2.63, neither family seeing
                                     the other). Without v the player has no train (the free camera, far up the line). With v (m/s) the player's train goes
@@ -2269,6 +2330,11 @@ int main(int argc, char** argv) {
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
             sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
+            if (getenv("SPOTS_FOLLOW")) {      /* SPOTS_FOLLOW=<train number>: `at` is then measured from the front of that computer-run North Shore train, wherever the hour has it */
+                const int no = atoi(getenv("SPOTS_FOLLOW")); bool found = false;
+                for (int k = 0; k < NSL_MAX_TRAINS && !found; k++) { const NslTrain& t = s.nsl.trains[k]; if (t.live && t.no == no) { v[0] += t.s; found = true; printf("No. %d: its front at %.0f m (%.2f mi), going %s%s%s\n", no, t.s, t.s / 1609.344, t.dir > 0 ? "north" : "south", t.aside ? ", on a passing track" : "", t.clear ? ", in the clear" : ""); } }
+                if (!found) printf("No. %d is not out at that hour\n", no);
+            }
             double back = getenv("SPOTS_TRAIN") ? 0 : getenv("SPOTS_BACK") ? atof(getenv("SPOTS_BACK")) : 400;
             s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);

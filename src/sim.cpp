@@ -7,6 +7,7 @@
 #include "branch.h"
 #include "limits.h"
 #include "freight.h"
+#include "freight_run.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -2447,6 +2448,18 @@ static const Mesh& freight_mesh(int kind, int livery, int lod) {
     if (!m.id) { MeshBuilder mb; freight_build(mb, kind, livery, lod); m = mb.finish(); }
     return m;
 }
+// a locomotive as it runs in a train (the pole it runs on is drawn apart, raised), and what a kind's lamps show after dark
+static Mesh FWORK[FR_KINDS][FR_MAX_LIVERIES][FR_LODS], FGLOW[FR_KINDS]; static bool FGLOW_TRIED[FR_KINDS];
+static const Mesh& freight_mesh_working(int kind, int livery, int lod) {
+    Mesh& m = FWORK[kind][livery][lod];
+    if (!m.id) { MeshBuilder mb; freight_build_working(mb, kind, livery, lod); m = mb.finish(); }
+    return m;
+}
+static const Mesh* freight_glow(int kind) {
+    Mesh& m = FGLOW[kind];
+    if (!m.id && !FGLOW_TRIED[kind]) { FGLOW_TRIED[kind] = true; MeshBuilder mb; if (freight_build_glow(mb, kind)) m = mb.finish(); }
+    return m.id ? &m : nullptr;
+}
 void sim_freight_clear() { NFCARS = NFIXED; }
 void sim_freight_stand(int kind, int livery, const Placement& p, int lod) {
     if (NFCARS < (int)(sizeof FCARS / sizeof FCARS[0])) FCARS[NFCARS++] = StandCar{p, (unsigned char)kind, (unsigned char)livery, (signed char)lod};
@@ -2478,7 +2491,7 @@ static const StubCut STUB_CUTS[] = {
     {82.28, "b3b0b9h3h1t2g1r2b5", 1, 4},          // Oak Creek
 };
 static unsigned FREIGHT_SEED = 0;
-void sim_freight_seed(unsigned seed) { if (seed != FREIGHT_SEED) { FREIGHT_SEED = seed; FSTAND_LINE = -1; } }
+void sim_freight_seed(unsigned seed) { freight_run_seed(seed); if (seed != FREIGHT_SEED) { FREIGHT_SEED = seed; FSTAND_LINE = -1; } }
 extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
 static int freight_kind_of(char c) { const char* k = "barhgtfcLKEP"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
 static void freight_stand_line() {
@@ -2588,6 +2601,7 @@ static void beams_collect(const View& v, float* env, Beams& bm) {
             Train o = {};
             if (nsl_car_count(g->nsl, k)) { if (from_eye(g->nsl.trains[k].s) < look + 30) add(nsl_car_placement(g->nsl, rd, k, 0, &type), nsl_headlamp(), -1); }      // (+30: one standing in a passing track is off the line's own middle)
             else if (nsl_electroliner(g->nsl, k, &o.s, &o.dir) && from_eye(o.s) < look) add(train_body_placement(o, rd, 0), train_headlamp(), k);
+            else if (nsl_freight(g->nsl, k) && from_eye(g->nsl.trains[k].s) < look + 30) { int kind, livery; V3 lamp; const Placement p = nsl_freight_car(g->nsl, rd, k, 0, &kind, &livery, nullptr); if (freight_headlamp(kind, lamp)) add(p, lamp, -1); }
         }
         for (int k = 0; k < BRANCH_MAX_TRAINS; k++)
             if (branch_car_count(g->branches, k) && length(branch_train_point(g->branches, k) - v.eye) < look + 70) add(branch_car_placement(g->branches, k, 0, &type), nsl_headlamp(), -1);      // (+70: that point is the train's middle)
@@ -2954,6 +2968,20 @@ void sim_draw(int w, int h) {
             if (far < Q.trainPoles) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
         }
     }
+    for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the freight trains among them: each vehicle in the form its own distance asks for
+        const int n = nsl_freight(g->nsl, k); if (!n) continue;
+        const NslTrain& t = g->nsl.trains[k]; const double len = nsl_length(g->nsl, k);
+        if (m_min(away(t.s), m_min(away(t.s - t.dir * len / 2), away(t.s - t.dir * len))) > Q.trains + 60) continue;
+        for (int c = 0; c < n; c++) {
+            int kind, livery; double mid; const Placement p = nsl_freight_car(g->nsl, rd, k, c, &kind, &livery, &mid);
+            const double d = length(p.o - eye); if (d > Q.trains) continue;
+            const int form = freight_form(d); const bool loco = kind >= FR_LOCO_459;
+            if (form <= FR_NEAR && freight_seen_into(kind)) draw(v, freight_inside(kind), p, false, DRAW_INDOOR | DRAW_SHADE);
+            draw(v, loco ? freight_mesh_working(kind, livery, form) : freight_mesh(kind, livery, form), p, false);
+            // its trailing pole up on the wire (on its hook where there is none)
+            if (loco && d < Q.trainPoles) { V3 b, r; double behind; if (freight_pole(kind, b, r, behind)) draw(v, g->nsl.pole, pole_placement(p, b, r, mid - t.dir * behind, t.dir, NSL_POLE_LEN), false); }
+        }
+    }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {                    // North Shore trains on the Shore Line and the Mundelein branch
         int cars = branch_car_count(g->branches, k);
         if (!cars || length(branch_train_point(g->branches, k) - eye) > Q.trains) continue;
@@ -3012,6 +3040,18 @@ void sim_draw(int w, int h) {
             if (far < Q.trainGlass) draw(v, g->nsl.car[type], p, true);
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
+        }
+    }
+    for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the freights: the glass of the cab and the caboose, the headlight of the leading locomotive and the markers of a caboose at the rear
+        const int n = nsl_freight(g->nsl, k); if (!n) continue;
+        const NslTrain& t = g->nsl.trains[k]; const double len = nsl_length(g->nsl, k);
+        if (m_min(away(t.s), away(t.s - t.dir * len)) > Q.trainGlow + 60) continue;
+        for (int c = 0; c < n; c++) {
+            int kind, livery; const Placement p = nsl_freight_car(g->nsl, rd, k, c, &kind, &livery, nullptr);
+            if (!freight_seen_into(kind)) continue;
+            const double d = length(p.o - eye); const bool loco = kind >= FR_LOCO_459;
+            if (d < Q.trainGlass) { const int form = freight_form(d); if (form <= FR_NEAR) draw(v, loco ? freight_mesh_working(kind, livery, form) : freight_mesh(kind, livery, form), p, true); }
+            if (d < Q.trainGlow && (loco ? c == 0 : c == n - 1)) { const Mesh* gl = freight_glow(kind); if (gl) draw(v, *gl, p, true, DRAW_GLOW | DRAW_FAR); }
         }
     }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {

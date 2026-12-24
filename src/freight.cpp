@@ -26,6 +26,9 @@
 
 namespace {
 typedef MeshBuilder MB;
+// A locomotive at work (freight_build_working): the pole it runs on is left off its hook and out of the mesh, for the
+// simulator to draw raised to the wire (freight_pole): the one that trails from the B end when the A end leads.
+bool WORKING = false;
 const double WR = 0.419, WB = 1.676;      // 33 in wheels on a 5 ft 6 in wheelbase
 const double CPL = 0.876;                 // the coupler's centre above the rail, 34 1/2 in
 const double TAU = 2 * PI;
@@ -1141,6 +1144,7 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
             for (int k = 0; k < 2; k++) {
                 const double zb = e * (2.14 + k * 1.02), x = k ? 0.20 : -0.20; const V3 a = {x, by + 0.14, zb}, b = {x * 0.4, by + 0.32, zb + e * 4.62}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
                 box(mb, x - 0.14, x + 0.14, by, by + 0.14, zb - 0.20, zb + 0.20, iron, AROUND | PY);
+                if (WORKING && e > 0 && k == 0) continue;
                 qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0});
             }
         }
@@ -1222,6 +1226,7 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
         for (int k = 0; k < 2; k++) {
             const double zb = e * (2.14 + k * 1.02), x = k ? 0.20 : -0.20; const V3 a = {x, by + 0.14, zb}, b = {x * 0.4, by + 0.32, zb + e * 4.62}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
             box(mb, x - 0.14, x + 0.14, by, by + 0.14, zb - 0.20, zb + 0.20, iron, AROUND | PY);                                     // the trolley base
+            if (WORKING && e > 0 && k == 0) continue;
             qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0});
             if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF);               // its wheel or shoe
         }
@@ -1365,7 +1370,8 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
         for (int k = 0; k < 6; k++) { const double xa = -T.CW + 2 * T.CW * k / 6, xb = -T.CW + 2 * T.CW * (k + 1) / 6; qf(mb, EP(e, T.CL, e * xa, T.eave), EP(e, T.CL, e * xb, T.eave), EP(e, T.CL, e * xb, roof(xb)), EP(e, T.CL, e * xa, roof(xa)), body, V3{0, 0, (double)e}); }
         // a pole for each way of running, down along the hood and hooked
         const double by = T.crown + 0.06; const V3 a = {e * 0.22, by + 0.14, e * 0.45}, b = {e * 0.10, T.h1 + 0.55, e * (0.45 + 4.55)}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
-        if (near) { box(mb, a.x - 0.14, a.x + 0.14, by, by + 0.14, a.z - 0.20, a.z + 0.20, iron, AROUND | PY); qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0}); if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF); }
+        if (near) box(mb, a.x - 0.14, a.x + 0.14, by, by + 0.14, a.z - 0.20, a.z + 0.20, iron, AROUND | PY);
+        if (near && !(WORKING && e > 0)) { qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0}); if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF); }
     }
     arch(mb, roof, T.CW + 0.08, -(T.CL + 0.14), T.CL + 0.14, near ? 8 : 4, roofc, 0.05);
     if (near) { box(mb, -0.42, 0.42, T.crown + 0.02, T.crown + 0.06, -T.CL, T.CL, rgb(0.28, 0.25, 0.22), PY | NX | PX | NZ | PZ); tube_y(mb, -0.55, 0.0, 0.045, roof(0.55), roof(0.55) + 0.22, 6, iron, false); tube_y(mb, -0.55, 0.0, 0.14, roof(0.55) + 0.22, roof(0.55) + 0.40, 8, brass, true); }
@@ -1425,3 +1431,42 @@ void freight_build_inside(MeshBuilder& mb, int kind, int) {
                     case FR_LOCO_455: steeple_inside(mb, ST_455); break; case FR_LOCO_PUP: steeple_inside(mb, ST_PUP); break; default: break; }
 }
 bool freight_seen_into(int kind) { return kind >= FR_CABOOSE; }
+void freight_build_working(MeshBuilder& mb, int kind, int livery, int lod) { WORKING = true; freight_build(mb, kind, livery, lod); WORKING = false; }
+// (the places the builders above put them: the trolley base and the hook of the B end's pole, the headlight of the A end,
+// the caboose's markers at its B end)
+bool freight_pole(int kind, V3& base, V3& rest, double& behindMid) {
+    switch (kind) {
+    case FR_LOCO_459: base = V3{-0.20, 4.36, 2.14}; rest = V3{-0.08, 4.54, 6.76}; break;
+    case FR_LOCO_458: base = V3{-0.20, 4.29, 2.14}; rest = V3{-0.08, 4.47, 6.76}; break;
+    case FR_LOCO_455: base = V3{0.22, ST_455.crown + 0.20, 0.45}; rest = V3{0.10, ST_455.h1 + 0.55, 5.00}; break;
+    case FR_LOCO_PUP: base = V3{0.22, ST_PUP.crown + 0.20, 0.45}; rest = V3{0.10, ST_PUP.h1 + 0.55, 5.00}; break;
+    default: return false;
+    }
+    behindMid = base.z;
+    return true;
+}
+bool freight_headlamp(int kind, V3& lamp) {
+    switch (kind) {
+    case FR_LOCO_459: lamp = V3{0, 3.40, -6.64}; return true;
+    case FR_LOCO_458: lamp = V3{0, 3.78, -6.92}; return true;
+    case FR_LOCO_455: lamp = V3{0, ST_455.eave - 0.20, -(ST_455.CL + 0.25)}; return true;
+    case FR_LOCO_PUP: lamp = V3{0, ST_PUP.eave - 0.20, -(ST_PUP.CL + 0.25)}; return true;
+    default: return false;
+    }
+}
+static void glow_disc(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
+    const V3 n = {0, 0, c.z < 0 ? -1.0 : 1.0};
+    Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
+    const u32 v = mb.vert(c, n, in);
+    for (int k = 0; k <= 16; k++) { const double a = TAU * k / 16; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
+    for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
+}
+// What its lamps show after dark, as the coaches' are shown (src/nsl.cpp, end_glow): a locomotive's headlight ahead of its
+// A end, a caboose's two red markers behind its B end.
+bool freight_build_glow(MeshBuilder& mb, int kind) {
+    V3 lamp;
+    if (freight_headlamp(kind, lamp)) { glow_disc(mb, lamp + V3{0, 0, -0.02}, 1.0, rgb(1.0, 0.94, 0.72), 0.85); glow_disc(mb, lamp + V3{0, 0, -0.03}, 0.26, rgb(1.0, 0.98, 0.88), 1.0); return true; }
+    if (kind != FR_CABOOSE) return false;
+    for (int sd = -1; sd <= 1; sd += 2) { const V3 m = {sd * (CB_W + 0.09), 2.93, CB_BH + 0.05}; glow_disc(mb, m, 0.34, rgb(1.0, 0.10, 0.05), 0.75); glow_disc(mb, m + V3{0, 0, 0.01}, 0.10, rgb(1.0, 0.35, 0.25), 1.0); }
+    return true;
+}

@@ -23,3 +23,12 @@ void freight_build(MeshBuilder& mb, int kind, int livery, int lod);
 // other kinds, which freight_seen_into() says are not seen into.
 void freight_build_inside(MeshBuilder& mb, int kind, int livery);
 bool freight_seen_into(int kind);
+// A locomotive as it runs in a train: the pole it is running on left out, for the simulator to draw raised to the wire.
+// freight_pole: that pole's base and the hook it rests on in the locomotive's own coordinates, and how far the base is
+// behind the locomotive's middle (false: the kind has none). freight_headlamp: the headlight of its leading (A) end.
+// freight_build_glow: what its lamps show after dark (a locomotive's headlight ahead, a caboose's red markers behind);
+// false for a kind that carries none.
+void freight_build_working(MeshBuilder& mb, int kind, int livery, int lod);
+bool freight_pole(int kind, V3& base, V3& rest, double& behindMid);
+bool freight_headlamp(int kind, V3& lamp);
+bool freight_build_glow(MeshBuilder& mb, int kind);

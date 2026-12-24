@@ -11785,10 +11785,76 @@ cost being small: each is a few hundred lines and its meshes are made only when 
 - ASSUMED for the older four: black with gold lettering (457 was in "a neat black paint job" in 1942 and 456's green
   was "of later years": whether any had been repainted by June 1950 is not known). Every cab's inside is ASSUMED.
   Triangles, close / near / mid / far: 458 4,400 / 3,600 / 200 / 34; 455 2,300 / 1,800 / 140 / 36; a pup 2,200 /
-  1,700 / 140 / 36. All are standing models: none runs yet.
+  1,700 / 140 / 36. They run in the freight trains of the next section.
 
 **Not done.** None of the freight trackage proper is laid: Pettibone Yard's eleven tracks, the interchange tracks at
 Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks read from the bulletin's maps
 (`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie
-under the ground in places. No freight locomotives and no freight trains yet.
+under the ground in places.
 
+## Freight trains on the main line (not yet published)
+
+The computer runs freight trains with the passenger trains of the timetable (`src/freight_run.cpp`; in the train
+runner, `src/nsl.cpp`, they are trains of kind 4 that follow the public timetable's in one table). They run on the main
+line only (not on the Evanston line's copy of the world), Monday to Saturday.
+
+**What is from a source.** CERA Bulletin 107's chapter on freight: every job worked out of Pettibone Yard at North
+Chicago; a turn to Racine left after the first northbound Electroliner; a local worked the Skokie Valley Route with a
+trolley-battery locomotive from about 8 a.m. and came home behind the 3 p.m. limited; a way freight went to Zion,
+caboose first; coal for the Naval Training Station came off the Chicago & North Western at Oakton Street in trains of
+up to 3,000 tons and went to Great Lakes. The jobs to Rondout, Mundelein and Highland Park leave this line and are
+not run.
+
+**ASSUMED, all of it beyond that:** every time in the table (each fitted to a gap in the folder of 5 June 1949), the
+numbers 951 to 958 (no train of the folder has them; the real trains ran as extras), which locomotive has which job,
+how many cars and of what kinds, that the coal moved at night with its empties back before dawn, the days, and the
+performance figures (0.20 to 0.22 m/s2 from a stand, 0.10 with coal; 35 mph at most, the way freight 30, coal 25;
+braking at half a passenger train's rate).
+
+| No. | Job | Locomotive | Cars | Runs (model miles) |
+|---|---|---|---|---|
+| 951 | Racine turn, north | 459 | 10-15 general | 43.00 at 9:09 a.m.; Kenosha (61.30) 9:46 to 9:54; Racine (69.90) 10:14 |
+| 952 | Racine turn, south | 459 | 9-14 general | 69.90 at 12:36 p.m.; Kenosha (61.20) 1:00 to 1:06; 41.95 at 1:48 |
+| 953 | Skokie Valley local, south | 455 | 6-10 | 41.90 at 9:15 a.m.; Oakton Street interchange (20.45) 10:02 |
+| 954 | Skokie Valley local, north | 455 | 6-10 | 20.45 at 3:17 p.m.; Northbrook passing track 3:37 to 3:46 (the 3 p.m. limited goes by at 3:41); 42.00 at 4:20 |
+| 955 | Zion way freight, north | 453, caboose first | 3-4 | 43.00 at 11:07 a.m.; Zion passing track from 11:30 (the noon Electroliner goes by at 12:08); taken off 12:40 |
+| 956 | Zion way freight, south | 453 | 3-4 | Zion (52.05) at 1:01 p.m.; 41.95 at 1:27 |
+| 957 | Great Lakes coal | 458 and 459 | 22-26 hoppers | 20.45 at 10:16 p.m.; Northbrook passing track 10:54 to 11:16 (the 11 p.m. train goes by at 11:12); 42.00 at 12:04 a.m. |
+| 958 | Coal empties | 458 and 459 | 22-26 hoppers | 41.90 at 1:10 a.m.; 20.45 at 2:20 |
+
+- **Until the yards are laid** a train is on the line only between the ends of its run: it stands made up on the main
+  track by where its yard's lead will join, a minute and a half before its time, and is taken off three-quarters of
+  a minute after it stops at the far end, as a passenger train of the timetable is at the ends of its run. It does
+  no switching on the way.
+- **The train.** Its cars are chosen afresh for each run of the simulator, from the kinds its job would carry, by the
+  same number that chooses the cars standing on the sidings; cars of a kind tend to ride together; half ride B end
+  first. Each vehicle is drawn in the form its own distance from the eye asks for, as the standing cars are. The
+  locomotive runs with its trailing pole on the wire (left out of its model, drawn raised by the simulator), its
+  headlight shown, its cab seen into; a caboose at the rear shows its red markers.
+- **Passing tracks.** A job names the passing tracks it takes (only those joined to the main at both ends): the train
+  is on one from its first switch to its last, keeps the figure for the turnouts, and is "in the clear" while wholly
+  inside, when the main's signals no longer count it. It does not take one the player's train has been ordered into
+  or another train stands in, and the player's train is not ordered into one a freight has or is within 4 km of.
+- **The player's train.** A freight is the lowest class: nothing is ordered aside for it. It is not started in front of
+  the player's train, neither sent out at the beginning of its run nor let out of a passing track it stands in: where
+  a passing track it can take lies ahead it waits only if that train, at a limited's pace (22 m/s, or its own speed if
+  more), would be at that track's first switch before the freight was inside; where none lies ahead before the end of
+  its run it waits if that train is near enough to come up with it anywhere on the way. Waiting, it runs late by as
+  long, and a freight not yet sent out half an hour after its time is annulled for the day. Overtaken on the main all
+  the same, it makes for the next passing track long enough for it, at its own pace, as the other trains do.
+- **Checked** by running whole days without drawing (`FREIGHTRUN=from,to build/shot <dir> none`, with `SPOTS_DOY`): a
+  summer Tuesday and Saturday and a winter Tuesday. Eight runs a weekday; no passenger train not in the clear came
+  within 1.8 km of a freight on its own track; the three meets happened as timed; the freights ran at most 28 s
+  late (the turnouts). At most 19 of the 40 places for trains were in use at once.
+- **Tried with a player's train** run by the tool (`FREIGHT_PLAYER="dir,mile,hour,mph"`): coming up from the south as
+  951 was due out, it went by first and 951 followed 4 minutes late; coming up as 954 was due out, the same, and 954
+  was still in the clear at Northbrook 2 minutes before the limited; coming up slowly as 954 was due to leave
+  Northbrook, 954 stood 7 minutes more until it had gone by; put on the line close behind 951 north of North Chicago,
+  it followed 951 at 35 mph for 20 miles to Racine (below).
+- **Known limits.** The passenger trains do not see a freight (nor one another): the times alone keep them apart, so a
+  freight made late by the player's train can be run through by a passenger train. North of North Chicago and
+  southbound there is no passing track a freight of this length can take (every stub siding has cars standing on it
+  and is too short), so a player's train that does come up behind one there follows it to the end of its run; the
+  yards' tracks at Kenosha and Racine will be the cure. The 67 spurs' work, the setting out and picking up of cars
+  and the run round at Zion are not shown. The freights make a passenger train's sound. Nothing here has been driven
+  past by a person yet.
