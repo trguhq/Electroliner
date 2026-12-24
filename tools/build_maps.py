@@ -29,6 +29,10 @@ if LINE:      # the main line's streets and buildings before the line leaves it 
     sm['blds'] = [b for b in msm['blds'] if _before(b)] + sm['blds']
     sm['roads'] = [r for r in msm['roads'] if _before(r[2])] + sm['roads']
 LAND, WATER, STREET, MAIN, BLOCK, RAIL, FAINT = (236, 230, 214), (168, 198, 212), (252, 250, 244), (214, 204, 180), (196, 184, 160), (120, 40, 30), (150, 140, 120)
+# The track as the bitmaps show it: a neutral dark line, not red. The model's track runs on beyond where the North Shore's
+# trains went (some 4.8 miles south of Roosevelt Road, for the 'L' trains), and the owner asked (24 December 2026) that only
+# the route actually in play be red: the page paints that over the bitmap, from the 'track' lists in maps.json.
+TRACK = (96, 88, 74)
 
 # ---------------------------------------------------------------- the stretch built
 line = sm['line']; step = sm['step']
@@ -47,7 +51,7 @@ for kind, width, pts in sm['roads']:
     if kind in (2, 3): poly(pts, STREET, max(width / M, 1.0))
 for kind, width, pts in sm['roads']:
     if kind in (0, 1): poly(pts, MAIN, max(width / M, 1.6) + 0.4)
-poly(line, (255, 255, 255), 3.4); poly(line, RAIL, 1.8)
+poly(line, (255, 255, 255), 3.4); poly(line, TRACK, 1.8)
 im = im.resize((W, H), Image.LANCZOS).quantize(64, dither=Image.Dither.NONE)
 im.save(os.path.join(ROOT, 'web/map_route%s.png' % SUF), optimize=True)
 
@@ -100,11 +104,12 @@ if not LINE:
     for x in range(0, LW * 3, 24): d.line([(x, y), (x + 12, y)], fill=FAINT, width=2)
 lpoly(SHORE_LINE, FAINT, 1.0); lpoly(MUNDELEIN, FAINT, 1.0)
 if LINE: lpoly([ll(*p) for p in msm['line'][int(SPLIT_S / msm['step'])::20]], FAINT, 1.2)      # the North Shore's own line on, out of Howard
-lpoly(MAINLINE_S, RAIL, 1.5)
-lpoly(built, (255, 255, 255), 4.0); lpoly(built, (200, 60, 30), 2.6)
+lpoly(MAINLINE_S, TRACK, 1.5)
+lpoly(built, (255, 255, 255), 4.0); lpoly(built, TRACK, 2.2)
 im = im.resize((LW, LH), Image.LANCZOS).quantize(32, dither=Image.Dither.NONE)
 im.save(os.path.join(ROOT, 'web/map_line%s.png' % SUF), optimize=True)
 whole = {'file': 'map_line%s.png' % SUF, 'w': LW, 'h': LH, 'kmPerPixel': KM,
+         'track': [[round(lp(*ll(*line[i]))[0], 1), round(lp(*ll(*line[i]))[1], 1), round(i * step, 1)] for i in list(range(0, len(line) - 1, 20)) + [len(line) - 1]],      # the track built, for the page to paint the route in play over the bitmap
          'stations': [{'name': n, 'x': round(lp(la, lo)[0], 1), 'y': round(lp(la, lo)[1], 1), 'built': b} for n, la, lo, b in STATIONS]}
 if LINE:      # where the schematic's names go (the main line's map has its own, in the page)
     whole['labels'] = [{'text': 'LAKE MICHIGAN', 'x': round(lp(41.99, -87.615)[0], 1), 'y': round(lp(41.99, -87.615)[1], 1), 'kind': 'water'},

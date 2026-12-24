@@ -1543,8 +1543,10 @@ int main(int argc, char** argv) {
         for (int i = 0; i < freight_points(); i++) printf("%s\n  {\"name\": \"%s\", \"s\": %.1f}", i ? "," : "", freight_point_name(i), freight_point_s(i));
         printf("\n ],\n \"trains\": [");
         for (int r = 0; r < freight_run_count(); r++) {
-            int pt[8], tm[8]; const int nc = freight_run_calls(r, pt, tm, 8); int nv = 0; freight_run_cars(r, &nv);
-            printf("%s\n  {\"no\": %d, \"run\": %d, \"dir\": \"%s\", \"days\": \"%s\", \"season\": \"\", \"kind\": \"freight\", \"route\": \"skokie\", \"name\": \"%s\", \"stops\": [", r ? "," : "", freight_run_no(r), r, freight_run_dir(r) > 0 ? "N" : "S", freight_run_days(r) == 0x7e ? "xsun" : "daily", freight_run_name(r));
+            int pt[8], tm[8]; const int nc = freight_run_calls(r, pt, tm, 8); int nv = 0; const FreightCar* cars = freight_run_cars(r, &nv);
+            /* (the locomotive at its head: the chooser lists the locomotives, and each one's jobs under it) */
+            const int lead = nv > 0 ? cars[0].kind : -1; const char* loco = lead == FR_LOCO_459 ? "459" : lead == FR_LOCO_458 ? "458" : lead == FR_LOCO_455 ? "455" : lead == FR_LOCO_PUP ? "pup" : "";
+            printf("%s\n  {\"no\": %d, \"run\": %d, \"loco\": \"%s\", \"dir\": \"%s\", \"days\": \"%s\", \"season\": \"\", \"kind\": \"freight\", \"route\": \"skokie\", \"name\": \"%s\", \"stops\": [", r ? "," : "", freight_run_no(r), r, loco, freight_run_dir(r) > 0 ? "N" : "S", freight_run_days(r) == 0x7e ? "xsun" : "daily", freight_run_name(r));
             for (int k = 0; k < nc; k++) printf("%s{\"station\": \"%s\", \"time\": \"%s\"}", k ? ", " : "", freight_point_name(pt[k]), hhmm(tm[k]));
             printf("]}");
         }

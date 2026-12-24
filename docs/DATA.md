@@ -11858,3 +11858,69 @@ braking at half a passenger train's rate).
   yards' tracks at Kenosha and Racine will be the cure. The 67 spurs' work, the setting out and picking up of cars
   and the run round at Zion are not shown. The freights make a passenger train's sound. Nothing here has been driven
   past by a person yet.
+
+## Freight locomotives to drive; orders in the large HUD; red on the maps (not yet published)
+
+**The locomotives in the chooser.** The owner asked (24 December 2026) that the freights be driven as the other trains
+are, by picking a locomotive: "not some freight selection or section; the quick description can say that". The list
+of trains has four more cards, after the coaches and before the CTA train: Locomotive 459 (jobs 951 and 952, the Racine
+turn), Locomotive 458 (957 and 958, the Great Lakes coal train and its empties, 459 coupled behind it), Locomotive 455
+(953 and 954, the Skokie Valley local) and Locomotive 453, a "pup" (955 and 956, the Zion way freight). Each card's
+list is that locomotive's own two jobs, headed "Freight jobs (times assumed)" in place of the public timetable's
+heading; a free run gives the train of the first of them.
+
+- `web/freight.json` holds the jobs for the page: their numbers, names, the locomotive at the head, the places they
+  call at and the times, with the six places that are no station (Oakton Street interchange, Pettibone Yard's two ends,
+  Zion's freight siding, the Nash plant at Kenosha, the Racine interchange). `make freightjson` writes it out of the
+  simulator's own tables (`src/freight_run.cpp`), so the two cannot differ; run it after any change to the freight
+  timetable or to the stations.
+- A freight's places are the main line's stations north of Howard Street (a freight does not go on the 'L') with those
+  six among them in order along the line: 55 in all. The simulator numbers them so (`station_marks` in `src/sim.cpp`),
+  and the page builds the same list; the file carries the simulator's list (`"places"`) and the page compares the two.
+  If they disagree by more than 150 m anywhere, or the file did not come, the four cards are not offered at all, since
+  a run would begin and end at the wrong places.
+- In the simulator the driven freight is a fourth kind of train (`sim_consist_freight(run)`, `Sim::freight`): the
+  job's own locomotive and cars (made up by the run's seed, as the computer-run one is), drawn from outside and from
+  within by the freight kit, with the trailing pole up, the headlight's beam and the caboose's markers.
+- **How it runs** (`train_use_freight`, `src/train.cpp`): the mass is the vehicles' own (tare and load by kind of car,
+  `freight_run_mass`); the pull is what the locomotives' weight on the rail gives at an adhesion of 0.25, held to 12
+  mph and falling away above it to nothing at 50; brakes 0.45 m/s² in service and 0.75 in emergency. ASSUMED
+  throughout: no test of these locomotives was found. It keeps the job's own top speed (25 mph for the coal train, 30
+  or 35 for the others) under the line's restrictions. Driven by the tool's own driver, 951 with 16 vehicles and 732
+  tons made 34 mph and was 3 to 8 minutes early at its stops; the coal train's 1,739 tons kept 25 mph.
+- **The cab.** The first view is from the leading locomotive's own driving position (each cab's eye, `freight_cab_eye`;
+  the gauges were moved from the windscreen to below the end windows). The second view is from the caboose's cupola,
+  looking forward along the train. There is no change of ends.
+- **Its class.** A freight is the lowest class on the line. No passenger train is ordered aside for it; it is ordered
+  into a passing track for any passenger train that would catch it before the next one. As it comes within 2.5 km of a
+  passing track's first switch, a better train within 20 km behind and gaining, which would be upon it inside 40
+  minutes and before the next passing track, has it ordered in; standing in the clear with "proceed", it is held again
+  if another better train is within ten minutes.
+
+**The dispatcher's order, seen.** An order to take a passing track (given to any inferior train, a local of coaches as
+much as a freight) was shown only in the small HUD's signal line, and that line is hidden while the High-vis HUD is up,
+which it is by default: the train was simply switched into the passing track with no word of it. The High-vis HUD now
+has a row for it under the time, with a yellow order form: the distance to the passing track's switch and "ORDER: take
+the passing track ahead and wait in it. No. 421 is to pass you."; then "WAIT" with "In the clear. Wait on the passing
+track: No. 421 is to pass."; then "GO" with "No. 421 has gone by. Proceed when the signal clears." The row flashes five
+times when an order comes and at each change. The switch itself is set by the dispatcher: the driver has only to slow
+for it and stop wholly inside. A free run has no other trains, so no order comes on one.
+
+**Red on the maps.** Both bitmaps had the whole of the model's track painted red, and the model's track runs on some
+4.8 miles south of Roosevelt Road (for the 'L' trains), where no North Shore train went; on the map of a run the thin
+red line likewise ran on past both ends of the run. The owner (24 December 2026): "just the actual current route
+should be red". `tools/build_maps.py` now draws the track on both bitmaps in a neutral dark line (`TRACK`), and
+`maps.json` carries the whole-line map's track too (`line.track`). The page paints the red: on the map of a run, the
+run (as before); on the whole-line map, the run between the two stops chosen, or until both are chosen, as far each
+way as that kind of train goes (Roosevelt Road to Milwaukee for the Electroliner). An end of the run that is not one
+of the whole-line map's own stations (a local stop, a freight's yard) gets a dot and its name there. The rebuilt
+`maps.json` also has Kenosha's station where the simulator has had it since the 1922 depot became the station (119 m
+south of the old figure).
+
+- **Checked.** The tool's driver over jobs 951, 954, 955 and 957 (stops made within 2 m of their marks; 954 ordered
+  into the Northbrook passing track at 3:29 for No. 421, in the clear at 3:33, "proceed" at 3:41). In a browser, phone
+  emulation and desktop: the cards in their order, each one's two jobs, a job chosen and begun, the cab view; the maps
+  for the Electroliner, a locomotive, the CTA train and the camera.
+- **Known limits.** The runs begin and end on the main line beside the yards, not in them (the yards' tracks are traced
+  but not yet generated, and a train cannot yet leave the main except by a passing track). Cars are not set out or
+  picked up. The locomotives make a passenger train's sound. Nobody has driven one by hand yet.

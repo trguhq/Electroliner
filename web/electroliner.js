@@ -340,10 +340,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const TRAINS = [
     { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
     { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
-    { id: 'freight', name: 'Freight train', img: 'train_freight.png', about: 'An electric locomotive and its train on one of the jobs out of Pettibone Yard: the Racine turn, the locals, coal for Great Lakes. Slow to start, slower to stop, and it clears the main for every passenger train.', kinds: ['freight'], cars: () => 0, freight: (tr) => (tr && tr.run >= 0 ? tr.run : 0) },
+    // The freight locomotives, each a train to drive like the others: its own jobs are its timetable (freight.json names the
+    // locomotive at the head of each), and on a free run it has the train of the first of them. (The owner, 24 December
+    // 2026: locomotives to pick from, not a "freight" entry; the description says what they do.)
+    { id: 'loco459', loco: '459', run: 0, name: 'Locomotive 459', img: 'train_loco459.png', about: 'Steeple-cab freight locomotive of 1941, from the Oregon Electric. Works the freight to Kenosha and Racine: slow to start, slower to stop, and it clears the main for every passenger train.' },
+    { id: 'loco458', loco: '458', run: 6, name: 'Locomotive 458', img: 'train_loco458.png', about: 'Its mate from the Oregon Electric, a cab at each end. Heads the coal train for Great Lakes with 459 coupled behind: some 1,700 tons at 25 miles an hour.' },
+    { id: 'loco455', loco: '455', run: 2, name: 'Locomotive 455', img: 'train_loco455.png', about: 'One of the trolley-battery pair of 1927. Works the Skokie Valley local freight between Pettibone Yard and the Chicago & North Western interchange at Oakton Street.' },
+    { id: 'loco453', loco: 'pup', run: 4, name: 'Locomotive 453', img: 'train_loco453.png', about: 'A 50-ton General Electric steeple cab, one of the crews\' "pups". Works the way freight to Zion: three or four cars and a caboose.' },
     { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Linden Avenue, Wilmette, through Evanston to Howard, then express to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
     { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: start at any station and walk or fly anywhere along the line, at any hour, while the timetable trains run. W A S D move, Q and E down and up, Shift faster, right-drag to look.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
   ];
+  for (const k of TRAINS) if (k.loco) { k.kinds = ['freight']; k.cars = () => 0; const first = k.run; k.freight = (tr) => (tr && tr.run >= 0 ? tr.run : first); }
   for (const k of TRAINS) k.lines = k.lines || [0];
   // The two routes the simulator can be set up on (src/line.h), by the North Shore's own names: the main line by the Skokie
   // Valley (the Electroliner's way), and the Shore Line Route, which came into Chicago over the CTA's Evanston line
@@ -511,29 +518,28 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     return out;
   };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
-  // A freight's places, as the simulator lists them for it (src/sim.cpp, station_marks): the stations north of Howard Street
-  // (it does not go on the 'L') and among them, in order along the line, the places its jobs begin and end. A place that is
-  // no station is put on the maps between the stations either side of it. If the list does not agree with the simulator's
-  // own (freight.json's "places") the jobs are left out and the freight has free runs between stations only.
-  let freightJobs = false;
-  const freightStops = () => {
-    const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
-    const st = ALLSTOPS.filter((s) => !s.l && s.s > howardS + 500);
-    freightJobs = false;
-    if (!freight || lineNow !== 0) return st;
-    const all = st.slice();
+  // A freight's places, as the simulator lists them for it (src/sim.cpp, station_marks): the main line's stations north of
+  // Howard Street (it does not go on the 'L') and among them, in order along the line, the places its jobs begin and end. A
+  // place that is no station is put on the maps between the stations either side of it. The simulator numbers a freight's
+  // places by this list, so if it does not agree with the simulator's own (freight.json's "places"), or the file did not
+  // come, the locomotives are not offered at all: a run would begin and end at the wrong places.
+  const FREIGHT_ST = (() => {
+    if (!freight) return null;
+    const main = maps.route.stations, howardS = (main.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
+    const st = main.filter((s) => !s.l && s.s > howardS + 500), all = st.slice();
     for (const p of freight.points) {
       let a = null, b = null;
       for (const q of st) { if (q.s <= p.s) a = q; else if (!b) b = q; }
-      a = a || b; b = b || a; if (!a) continue;
+      a = a || b; b = b || a; if (!a) return null;
       const k = b.s > a.s ? (p.s - a.s) / (b.s - a.s) : 0;
       all.push({ name: p.name, s: p.s, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, local: false, freight: true });
     }
     all.sort((a, b) => a.s - b.s);
-    freightJobs = all.length === freight.places.length && all.every((q, i) => Math.abs(q.s - freight.places[i]) < 150);
-    if (!freightJobs) console.error('freight.json: its places do not agree with the stations here; the freight jobs are left out');
-    return freightJobs ? all : st;
-  };
+    if (all.length === freight.places.length && all.every((q, i) => Math.abs(q.s - freight.places[i]) < 150)) return all;
+    console.error('freight.json: its places do not agree with the stations here; the freight locomotives are left out');
+    return null;
+  })();
+  if (!FREIGHT_ST) for (let i = TRAINS.length - 1; i >= 0; i--) if (TRAINS[i].loco) TRAINS.splice(i, 1);
   let SCHED = [];
   const OFF_LINE = new Set(['North Chicago Junction', 'Tenth Street']);       // a Shore Line train is on this line again there, after going round by Evanston: not part of a run that can be driven here
   const chooseTrain = (kind) => {
@@ -541,7 +547,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
     // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
     ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local)));
-    if (kind.id === 'freight') ST = freightStops();
+    if (kind.loco) ST = FREIGHT_ST;
+    // (the freight jobs are in no public timetable, and their times are this model's own: the list is not headed as the timetable's)
+    { const lab = document.querySelector('#schedrow label'); if (lab) { if (!lab.dataset.tt) lab.dataset.tt = lab.textContent; lab.textContent = kind.loco ? 'Freight jobs (times assumed)' : lab.dataset.tt; } }
     STATIONS = ST.map((s) => s.name);
     document.body.classList.toggle('camchoice', !!kind.camera);
     // On a phone or tablet the whole run is chosen to begin with, so that Start is live at once (it stood grey until
@@ -549,7 +557,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (touchy && ST.length > 1) { menu.from = 0; menu.to = kind.camera ? -1 : ST.length - 1; menu.whole = !!kind.camera; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
     for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
-    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).concat(kind.id === 'freight' && freightJobs ? freight.trains : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
+    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).concat(kind.loco ? freight.trains.filter((tr) => tr.loco === kind.loco) : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
       let t0 = -1;
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
       return stops.length >= 2 ? { tr, stops } : null;
@@ -718,6 +726,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const ox = ((w - m.w * k0) / 2 - w / 2) * v.z + w / 2 + v.dx, oy = ((h - m.h * k0) / 2 - h / 2) * v.z + h / 2 + v.dy;
       const calls = menu.train ? new Set(menu.train.stops.map((q) => q.i)) : null;      // (a timetable train: its own calls only)
       if (imgLine) c.drawImage(imgLine, ox, oy, m.w * k, m.h * k);
+      // The route in play, in red over the bitmap's own neutral track (the owner, 24 December 2026: "just the actual current
+      // route should be red"; the model's track runs on south of Roosevelt Road, where no North Shore train went): the run
+      // between the two stops chosen, or until both are, as far each way as this kind of train goes.
+      if (m.track && ST.length) {
+        const two = menu.from >= 0 && menu.to >= 0 && menu.from !== menu.to && ST[menu.from] && ST[menu.to];
+        const a = two ? ST[menu.from].s : ST[0].s, b = two ? ST[menu.to].s : ST[ST.length - 1].s, lo = Math.min(a, b) - 60, hi = Math.max(a, b) + 60;
+        c.beginPath(); let n = 0;
+        for (const p of m.track) if (p[2] >= lo && p[2] <= hi) { if (n++) c.lineTo(ox + p[0] * k, oy + p[1] * k); else c.moveTo(ox + p[0] * k, oy + p[1] * k); }
+        if (n > 1) { c.lineJoin = c.lineCap = 'round'; c.lineWidth = Math.max(4.5, 4 * k); c.strokeStyle = 'rgba(255,255,255,.95)'; c.stroke(); c.lineWidth = Math.max(3, 2.6 * k); c.strokeStyle = '#c83c1e'; c.stroke(); }
+      }
       if (m.labels) for (const lb of m.labels) label(c, lb.text, ox + lb.x * k, oy + lb.y * k, 'center', lb.kind === 'water' ? 12 : 13, lb.kind === 'water' ? '#5b7f91' : '#8a7f68', false);
       else {
         label(c, 'LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
@@ -731,6 +749,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         if (built) { dot(c, x, y, chosen ? 8 : menu.hover === at ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: at }); }
         else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
         if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
+      }
+      // (an end of the run chosen that is not one of the schematic's own stations, a local stop or a freight's yard: a dot
+      // for it where it lies along the track, so that the red run has both its ends marked)
+      if (m.track) for (const i of [menu.from, menu.to]) {
+        const st = i >= 0 ? ST[i] : null; if (!st || m.stations.some((q) => q.name === st.name)) continue;
+        let at = m.track[0]; for (const p of m.track) if (Math.abs(p[2] - st.s) < Math.abs(at[2] - st.s)) at = p;
+        const x = ox + at[0] * k, y = oy + at[1] * k; dot(c, x, y, 8, '#c2532f', '#c2532f');
+        if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', 13, '#7a2c14', true); }
       }
       foot(c, w, h, ['Schematic: ' + (menu.train ? "this train's stops." : (touchy ? 'tap' : 'click') + (menu.kind.camera ? ' a station to start there.' : ' a stop to start from, another to run to.')), touchy ? 'Pinch to zoom, drag to move.' : 'Wheel to zoom, drag to move.']);
     } else {                                            // the run chosen, on the map of the track built
