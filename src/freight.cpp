@@ -132,6 +132,7 @@ struct Sheet {
     }
 };
 Sheet side_sheet(int sd, double X, double uc, double yc) { Sheet s; s.o = SP(sd, X, uc, yc); s.a = V3{0, 0, -(double)sd}; s.b = V3{0, 1, 0}; s.n = V3{(double)sd, 0, 0}; return s; }
+Sheet end_sheet(int e, double Z, double wc, double yc) { Sheet s; s.o = EP(e, Z, wc, yc); s.a = V3{(double)e, 0, 0}; s.b = V3{0, 1, 0}; s.n = V3{0, 0, (double)e}; return s; }
 Sheet tank_sheet(int sd, double r, double axisY, double uc, double yc) { Sheet s = side_sheet(sd, r, uc, yc); s.cylR = r; s.cylY = axisY; return s; }
 
 void stroke(MB& mb, const Sheet& S, double u0, double v0, double u1, double v1, double th, Col c, bool square = false) {
@@ -1020,6 +1021,363 @@ void caboose_inside(MB& mb) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Locomotive 459: built by the Spokane, Portland & Seattle in August 1941 as the Oregon Electric's No. 51, bought in
+// December 1947 and in service on the North Shore from 22 November 1948 (the roster of the Illinois Railway Museum's
+// "Don's Depot"). From the scale drawing in CERA Bulletin 107, p. 167 (side, end and plan at 3.5 mm to the foot, measured
+// on a scan by its own scale bar, so good to 5 cm or so): 56 ft over the couplers; two frames of 26 ft 5 in coupled at
+// the middle, each on two trucks of 6 ft 8 in wheelbase with 36 in wheels (truck centres 7 ft and 21 ft from the
+// middle); a cab 10 ft long the full 9 ft 4 in of the frames, its roof 13 ft 3 in above the rail; a hood 17 ft long and
+// 5 ft 5 in wide either side of it, 10 ft 7 in high, a walk beside each; a board over each hood for the trolley poles,
+// two to an end (a wheel for switching and a shoe for the main line, the bulletin's caption says); sand boxes at the
+// four corners; the resistors behind grilles in one side of each hood; a bell and two headlights. ASSUMED: the paint.
+// The bulletin says 458 came in green with its slogans in salmon red; 459 is given the coaches' green, the slogan the
+// drawing letters on it ("Travel the Electroliner Route", here in block letters, not the drawing's script) and its
+// number in that salmon, black frames and trucks. The two frames are drawn as one: they do not bend at the middle on a
+// curve. Its poles are drawn down, hooked, as a locomotive standing in the yard has them. The cab is seen into through
+// clear glass (loco459_inside): ASSUMED throughout, for no drawing or photograph of the inside was found: a driving
+// position in the right-hand corner for each way of running (a controller, a brake stand, a seat, two gauges under the
+// end light), a locker and a heater between them, the lining a pale grey-green, a lamp overhead that burns after dark.
+void motor_truck(MB& mb, double zc, int lod, Col fr, Col tread, Col face) {
+    const double R = 0.457, wb = 2.02;
+    if (lod == FR_FAR) { box(mb, -1.05, 1.05, 0.10, 0.95, zc - 1.55, zc + 1.55, fr, NX | PX); return; }
+    if (lod == FR_MID) {
+        for (int sd = -1; sd <= 1; sd += 2) {
+            sq(mb, sd, 1.02, -sd * zc - 1.45, -sd * zc + 1.45, 0.30, 0.95, fr);
+            for (int ax = -1; ax <= 1; ax += 2) { const double z = zc + ax * wb / 2, h = R * 0.5, w = R * 0.866; const V3 o = {(double)sd, 0, 0}; auto P = [&](double dz, double dy) { return V3{sd * 0.84, R + dy, z + dz}; }; qf(mb, P(-w, -h), P(0, -R), P(w, -h), P(w, h), face, o); qf(mb, P(-w, -h), P(w, h), P(0, R), P(-w, h), face, o); }
+        }
+        return;
+    }
+    const bool close = lod == FR_CLOSE; const int n = close ? 16 : 10;
+    for (int sd = -1; sd <= 1; sd += 2) {
+        for (int ax = -1; ax <= 1; ax += 2) {
+            const double z = zc + ax * wb / 2, x0 = sd * 0.70, x1 = sd * 0.84; const u32 b = (u32)mb.v.n;
+            for (int k = 0; k <= n; k++) { const double a = TAU * k / n; const V3 nr = {0, m_sin(a), m_cos(a)}; mb.vert(V3{x0, R + R * nr.y, z + R * nr.z}, nr, tread); mb.vert(V3{x1, R + R * nr.y, z + R * nr.z}, nr, tread); }
+            for (int k = 0; k < n; k++) { mb.tri(b + 2 * k, b + 2 * k + 1, b + 2 * k + 3); mb.tri(b + 2 * k, b + 2 * k + 3, b + 2 * k + 2); }
+            const V3 nr = {(double)sd, 0, 0}; const u32 cb = mb.vert(V3{x1 + sd * 0.03, R, z}, nr, face);
+            for (int k = 0; k <= n; k++) { const double a = TAU * k / n; mb.vert(V3{x1, R + R * 0.985 * m_sin(a), z + R * 0.985 * m_cos(a)}, nr, face); }
+            for (int k = 0; k < n; k++) mb.tri(cb, cb + 1 + k, cb + 2 + k);
+            box(mb, sd * 0.92, sd * 1.10, 0.33, 0.60, z - 0.14, z + 0.14, fr, (sd > 0 ? PX : NX) | NZ | PZ | PY | NY);                  // journal box
+            bar(mb, sd, 0.94, 1.06, z - 0.20, 0.60, z - 0.20, 0.92, 0.08, fr); bar(mb, sd, 0.94, 1.06, z + 0.20, 0.60, z + 0.20, 0.92, 0.08, fr);   // its pedestal
+        }
+        const double xi = 0.94, xo = 1.06;
+        bar(mb, sd, xi, xo, zc - 1.42, 0.90, zc + 1.42, 0.90, 0.13, fr);                                                           // the frame's top member
+        bar(mb, sd, xi + 0.02, xo + 0.03, zc - wb / 2, 0.47, zc - 0.55, 0.30, 0.09, fr); bar(mb, sd, xi + 0.02, xo + 0.03, zc + 0.55, 0.30, zc + wb / 2, 0.47, 0.09, fr);     // the equaliser, hung between the boxes
+        bar(mb, sd, xi + 0.02, xo + 0.03, zc - 0.57, 0.30, zc + 0.57, 0.30, 0.09, fr);
+        for (int k = -1; k <= 1; k += 2) { box(mb, sd * 0.93, sd * 1.05, 0.35, 0.83, zc + k * 0.40 - 0.09, zc + k * 0.40 + 0.09, scale(fr, 1.4), (sd > 0 ? PX : NX) | NZ | PZ); if (close) for (int j = 0; j < 5; j++) sq(mb, sd, 1.052, -sd * (zc + k * 0.40) - 0.09, -sd * (zc + k * 0.40) + 0.09, 0.40 + j * 0.085, 0.42 + j * 0.085, scale(fr, 0.6)); }
+        box(mb, sd * 0.90, sd * 1.04, 0.52, 0.72, zc - 0.20, zc + 0.20, scale(fr, 0.9), (sd > 0 ? PX : NX) | NZ | PZ | PY);              // the bolster's end
+    }
+    box(mb, -0.92, 0.92, 0.50, 0.74, zc - 0.22, zc + 0.22, scale(fr, 0.85), NZ | PZ | NY);
+    for (int ax = -1; ax <= 1; ax += 2) box(mb, -0.62, 0.62, 0.20, 0.78, zc + ax * 0.52 - 0.36, zc + ax * 0.52 + 0.36, scale(fr, 0.8), NZ | PZ | NY | NX | PX);     // the motors
+}
+void oe_loco(MB& mb, int lod, bool boxcab) {
+    const bool close = lod == FR_CLOSE, near = lod <= FR_NEAR;
+    const Col green = rgb(0.17, 0.33, 0.23), salmon = rgb(0.92, 0.50, 0.38), black = rgb(0.105, 0.10, 0.10), roofc = rgb(0.20, 0.21, 0.21), glass = rgb(0.11, 0.13, 0.14), iron = rgb(0.13, 0.13, 0.135), clear = rgb(0.55, 0.62, 0.62, 0.30);
+    const Col tread = rgb(0.46, 0.45, 0.44), wface = rgb(0.19, 0.16, 0.14), rust = rgb(0.21, 0.165, 0.14), brass = rgb(0.62, 0.50, 0.22);
+    const double FE = 8.35, FW = 1.41, FT = 1.36, HB = 1.40, HT = 3.22, HW = 0.83, HE = 6.75, CL = 1.52, CE = 3.71, CR = 4.05, PULL = 8.54;
+    const double TZ[4] = {-6.38, -2.16, 2.16, 6.38};
+    if (lod == FR_FAR) {
+        box(mb, -FW, FW, 1.14, FT, -FE, FE, black, AROUND);
+        if (boxcab) box(mb, -1.38, 1.38, HB, 3.85, -HE, HE, green, AROUND | PY);
+        else { box(mb, -HW, HW, HB, HT, -HE, HE, green, AROUND | PY); box(mb, -FW, FW, HB, CR - 0.1, -CL, CL, green, AROUND | PY); }
+        for (double z : TZ) motor_truck(mb, z, FR_FAR, black, black, black);
+        return;
+    }
+    // ---- the two frames, the walks on them, the end platforms' rails and sand boxes, the footboards
+    for (int e = -1; e <= 1; e += 2) {
+        box(mb, -FW, FW, 1.14, FT, e * 0.29, e * FE, black, ALLF);
+        if (!near) continue;
+        box(mb, -1.30, 1.30, 0.86, 1.14, e * (FE - 0.10), e * (FE + 0.06), black, (e > 0 ? PZ : NZ) | NX | PX | NY);                 // the end sill, and the pilot under it
+        for (int k = 0; k < (close ? 9 : 3); k++) { const double x = close ? -1.2 + k * 0.30 : -1.1 + k * 1.1; box(mb, x - (close ? 0.035 : 0.30), x + (close ? 0.035 : 0.30), 0.30, 0.88, e * (FE + 0.02), e * (FE + 0.07), black, (e > 0 ? PZ : NZ) | NX | PX); }
+        box(mb, -1.32, 1.32, 0.24, 0.29, e * (FE + 0.02), e * (FE + 0.34), scale(black, 1.4), PY | NY | NX | PX | (e > 0 ? PZ : NZ));    // the footboard
+        for (int sd = -1; sd <= 1; sd += 2) {
+            box(mb, sd * 0.80, sd * 1.30, FT, FT + 0.86, e * 7.34, e * 8.08, scale(green, 0.9), ALLF);                                 // a sand box
+            if (close) box(mb, sd * 0.86, sd * 1.24, FT + 0.86, FT + 0.90, e * 7.40, e * 8.02, black, AROUND | PY);
+            // the rail round the platform's corner, and the post by the step
+            box(mb, sd * (FW - 0.03), sd * FW, FT, FT + 0.95, e * (FE - 0.04), e * FE, iron, AROUND); box(mb, sd * (FW - 0.03), sd * FW, FT, FT + 0.95, e * (HE + 0.15), e * (HE + 0.19), iron, AROUND);
+            box(mb, sd * (FW - 0.03), sd * FW, FT + 0.92, FT + 0.95, e * (HE + 0.15), e * FE, iron, NX | PX | PY | NY);
+            box(mb, sd * 0.42, sd * FW, FT + 0.92, FT + 0.95, e * (FE - 0.04), e * FE, iron, NZ | PZ | PY | NY);
+            if (!boxcab) {                                              // the hand rail along the hood
+                box(mb, sd * (HW + 0.045), sd * (HW + 0.075), 2.64, 2.67, e * 1.75, e * 6.5, iron, NX | PX | PY | NY);
+                if (close) for (int k = 0; k < 4; k++) box(mb, sd * HW, sd * (HW + 0.06), 2.645, 2.665, e * (1.9 + k * 1.5) - 0.012, e * (1.9 + k * 1.5) + 0.012, iron, AROUND);
+            }
+            if (close) step_s(mb, sd, FW + 0.01, -sd * e * (FE - 0.32), 1.14, iron);
+        }
+        // the air tanks hung between the trucks
+        if (near) for (int sd = -1; sd <= 1; sd += 2) tube_z(mb, sd * 0.98, 0.92, 0.17, e * 3.45, e * 5.10, close ? 10 : 6, black);
+    }
+    if (close) for (int sd = -1; sd <= 1; sd += 2) qf(mb, V3{sd * 0.9, 1.20, -0.29}, V3{sd * 0.9, 1.20, 0.29}, V3{sd * 0.9, 1.16, 0.29}, V3{sd * 0.9, 1.16, -0.29}, iron, V3{(double)sd, 0, 0});     // the safety chains across the joint
+    if (boxcab) {
+        // ---- 458: one body the length of the two hoods and the cab, a cab at each end (the bulletin's photographs, p. 164)
+        const double BW = 1.38, BV = 3.55, BC = 3.95; const Col clr = rgb(0.55, 0.62, 0.62, 0.30);
+        auto broof = [&](double x) { const double k = x / (BW + 0.07); return BV + (BC - BV) * (1 - k * k); };
+        const Win sw[4] = {{-6.25, -5.35, 2.55, 3.30}, {-2.60, -2.00, 2.70, 3.20}, {2.00, 2.60, 2.70, 3.20}, {5.35, 6.25, 2.55, 3.30}}, cabw[2] = {sw[0], sw[3]};
+        const Win ew[3] = {{-1.18, -0.42, 2.55, 3.30}, {-0.22, 0.22, 2.62, 3.25}, {0.42, 1.18, 2.55, 3.30}};
+        for (int sd = -1; sd <= 1; sd += 2) {
+            if (near) {
+                pierced(mb, 0, sd, BW, 0, -HE, HE, HB, BV, sw, 4, green, false); panes(mb, 0, sd, BW, 0, cabw, 2, clr, scale(green, 0.7), close);
+                for (int k = 1; k < 3; k++) sq(mb, sd, BW - 0.03, sw[k].u0, sw[k].u1, sw[k].y0, sw[k].y1, glass);
+                if (close) for (int k = 1; k < 9; k++) sq(mb, sd, BW + 0.006, -HE + 2 * HE * k / 9 - 0.012, -HE + 2 * HE * k / 9 + 0.012, HB + 0.16, BV, scale(green, 0.84));
+                sq(mb, sd, BW + 0.008, -HE, HE, HB, HB + 0.14, salmon);
+                const Sheet S = side_sheet(sd, BW + 0.012, 0, 0);
+                text(mb, S, "TRAVEL THE", -4.1, 2.62, 0.19, salmon, 0, 0, 0.15, 1.2); text(mb, S, "ELECTROLINER", -3.6, 2.20, 0.28, salmon, 0, 0, 0.16, 1.1); text(mb, S, "ROUTE", -3.0, 1.82, 0.19, salmon, 0, 0, 0.15, 1.2);
+                text(mb, S, "FAST ELECTRIC", 3.6, 2.40, 0.20, salmon, 0, 0, 0.15, 1.2); text(mb, S, "FREIGHT SERVICE", 3.6, 2.02, 0.20, salmon, 0, 0, 0.15, 1.2);
+                { const double hb[6][2] = {{-0.92, 2.02}, {0.92, 2.02}, {1.10, 2.28}, {0.92, 2.54}, {-0.92, 2.54}, {-1.10, 2.28}}; for (int k = 0; k < 6; k++) stroke(mb, S, hb[k][0], hb[k][1], hb[(k + 1) % 6][0], hb[(k + 1) % 6][1], 0.022, salmon); }
+                text(mb, S, "NORTH SHORE", 0, 2.30, 0.13, salmon, 0, 0, 0.16, 1.0); text(mb, S, "LINE", 0, 2.10, 0.11, salmon, 0, 0, 0.16, 1.6);
+                for (int k = -1; k <= 1; k += 2) text(mb, S, "458", k * 5.8, 2.08, 0.22, salmon, 0, 0, 0.16);
+            } else { sq(mb, sd, BW, -HE, HE, HB, BV, green); sq(mb, sd, BW + 0.008, -HE, HE, HB, HB + 0.14, salmon); for (int k = 0; k < 4; k++) sq(mb, sd, BW + 0.01, sw[k].u0, sw[k].u1, sw[k].y0, sw[k].y1, glass); }
+        }
+        for (int e = -1; e <= 1; e += 2) {
+            if (near) {
+                pierced(mb, 1, e, HE, 0, -BW, BW, HB, BV, ew, 3, green, false); panes(mb, 1, e, HE, 0, ew, 3, clr, scale(green, 0.7), close);
+                eq(mb, e, HE + 0.012, -0.36, -0.32, HB, 3.38, scale(green, 0.7)); eq(mb, e, HE + 0.012, 0.32, 0.36, HB, 3.38, scale(green, 0.7)); eq(mb, e, HE + 0.012, -0.36, 0.36, 3.34, 3.38, scale(green, 0.7));      // the door onto the platform
+                text(mb, end_sheet(e, HE + 0.012, 0, 0), "458", 0.78, 2.12, 0.20, salmon, 0, 0, 0.16);
+                box(mb, -0.17, 0.17, BV + 0.06, BV + 0.40, e * (HE - 0.10), e * (HE + 0.16), black, ALLF);                               // the headlight over the door
+                { const double z = e * (HE + 0.165), r = 0.13; for (int k = 0; k < 10; k++) { const double a0 = TAU * k / 10, a1 = TAU * (k + 1) / 10; tf(mb, V3{0, BV + 0.23, z}, V3{r * m_cos(a0), BV + 0.23 + r * m_sin(a0), z}, V3{r * m_cos(a1), BV + 0.23 + r * m_sin(a1), z}, rgb(0.78, 0.80, 0.78), V3{0, 0, (double)e}); } }
+            } else eq(mb, e, HE, -BW, BW, HB, BV, green);
+            for (int k = 0; k < 6; k++) { const double xa = -BW + 2 * BW * k / 6, xb = -BW + 2 * BW * (k + 1) / 6; qf(mb, EP(e, HE, e * xa, BV), EP(e, HE, e * xb, BV), EP(e, HE, e * xb, broof(xb)), EP(e, HE, e * xa, broof(xa)), green, V3{0, 0, (double)e}); }
+            const double z0 = e * 0.9, z1 = e * 4.6, by = BC + 0.20;                                                                     // the pole board, its two poles down
+            box(mb, -0.46, 0.46, by - 0.04, by, z0, z1, rgb(0.30, 0.27, 0.24), PY | NY | NX | PX | NZ | PZ);
+            if (!near) continue;
+            for (int k = 0; k < 2; k++) {
+                const double zb = e * (2.14 + k * 1.02), x = k ? 0.20 : -0.20; const V3 a = {x, by + 0.14, zb}, b = {x * 0.4, by + 0.32, zb + e * 4.62}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
+                box(mb, x - 0.14, x + 0.14, by, by + 0.14, zb - 0.20, zb + 0.20, iron, AROUND | PY);
+                qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0});
+            }
+        }
+        arch(mb, broof, BW + 0.07, -(HE + 0.05), HE + 0.05, near ? 8 : 4, roofc, 0.05);
+        if (near) { tube_y(mb, 0.0, 5.4, 0.045, BC, BC + 0.28, 6, iron, false); tube_y(mb, 0.0, 5.4, 0.15, BC + 0.28, BC + 0.48, 8, brass, true); }
+        for (double z : TZ) motor_truck(mb, z, lod, black, tread, wface);
+        for (int e = -1; e <= 1; e += 2) coupler(mb, e, FE, PULL, lod, rust);
+        return;
+    }
+    // ---- the hoods: narrow, their top corners rounded, doors along them; the resistors behind grilles in one side of each
+    const double ch = 0.13;
+    for (int e = -1; e <= 1; e += 2) {
+        for (int sd = -1; sd <= 1; sd += 2) {
+            const double u0 = -sd * e * CL < -sd * e * HE ? -sd * e * CL : -sd * e * HE, u1 = u0 + (HE - CL);
+            const bool grille = u0 > 0;                                 // (read from outside, the grilles are in the hood to the right of the cab)
+            if (near) {
+                const int np = 5;
+                for (int k = 0; k < np; k++) {
+                    const double a = u0 + (u1 - u0) * k / np, b = u0 + (u1 - u0) * (k + 1) / np;
+                    sq(mb, sd, HW, a, b, HB, HT - ch, scale(green, 0.97 + 0.06 * hash2(k + e * 3, sd + 9)));
+                    if (close && k) sq(mb, sd, HW + 0.006, a - 0.012, a + 0.012, HB + 0.06, HT - ch - 0.05, scale(green, 0.8));
+                    if (close && !grille) box(mb, sd * (HW + 0.005), sd * (HW + 0.03), 2.20, 2.32, -sd * (b - 0.14) - 0.02, -sd * (b - 0.14) + 0.02, iron, ALLF);      // a door's latch
+                }
+                if (grille) {
+                    const double g0 = 1.80, g1 = 4.13;
+                    sq(mb, sd, HW + 0.012, g0, g1, 1.86, 2.98, rgb(0.14, 0.15, 0.15));
+                    for (int k = 0; k < 6; k++) { const double a = g0 + (g1 - g0) * (k + 0.12) / 6, b = g0 + (g1 - g0) * (k + 0.88) / 6; sq(mb, sd, HW + 0.03, a, b, 2.48, 2.94, rgb(0.30, 0.31, 0.31)); if (close) for (int j = 0; j < 5; j++) sq(mb, sd, HW + 0.04, a + 0.03, b - 0.03, 2.52 + j * 0.085, 2.555 + j * 0.085, rgb(0.10, 0.10, 0.10)); }
+                    if (close) for (int k = 0; k <= 12; k++) { const double a = g0 + (g1 - g0) * k / 12; sq(mb, sd, HW + 0.03, a - 0.008, a + 0.008, 1.90, 2.44, rgb(0.33, 0.34, 0.34)); }
+                    for (int j = 0; j < (close ? 6 : 2); j++) sq(mb, sd, HW + 0.03, g0, g1, 1.90 + j * (close ? 0.105 : 0.5), 1.916 + j * (close ? 0.105 : 0.5), rgb(0.33, 0.34, 0.34));
+                }
+            } else sq(mb, sd, HW, u0, u1, HB, HT - ch, green);
+            qf(mb, SP(sd, HW, u0, HT - ch), SP(sd, HW, u1, HT - ch), SP(sd, HW - ch, u1, HT), SP(sd, HW - ch, u0, HT), scale(green, 1.04), V3{sd * 0.7, 0.7, 0});
+        }
+        box(mb, -(HW - ch), HW - ch, HT - 0.01, HT, e * CL, e * HE, scale(green, 0.92), PY);
+        eq(mb, e, HE, -HW, HW, HB, HT - ch, green); qf(mb, EP(e, HE, -HW, HT - ch), EP(e, HE, HW, HT - ch), EP(e, HE, HW - ch, HT), EP(e, HE, -(HW - ch), HT), green, V3{0, 0, (double)e});
+        if (!near) continue;
+        // the headlight on the hood's end, the number under it
+        box(mb, -0.16, 0.16, HT + 0.02, HT + 0.34, e * (HE - 0.42), e * (HE - 0.12), black, ALLF);
+        { const double z = e * (HE - 0.115), r = 0.13; for (int k = 0; k < 10; k++) { const double a0 = TAU * k / 10, a1 = TAU * (k + 1) / 10; tf(mb, V3{0, HT + 0.18, z}, V3{r * m_cos(a0), HT + 0.18 + r * m_sin(a0), z}, V3{r * m_cos(a1), HT + 0.18 + r * m_sin(a1), z}, rgb(0.78, 0.80, 0.78), V3{0, 0, (double)e}); } }
+        { const Sheet S = end_sheet(e, HE + 0.010, 0, 0); text(mb, S, "459", 0, 2.55, 0.26, salmon, 0, 0, 0.16); }
+        if (close) for (int k = -1; k <= 1; k += 2) grab_e(mb, e, HE, k * 0.55 - 0.18, k * 0.55 + 0.18, 2.95, iron);
+    }
+    tube_y(mb, 0.0, 4.95, 0.045, HT, HT + 0.30, 6, iron, false);                                                                   // the bell on its stand
+    if (near) { tube_y(mb, 0.0, 4.95, 0.15, HT + 0.30, HT + 0.50, 8, brass, true); box(mb, -0.20, 0.20, HT + 0.28, HT + 0.31, 4.93, 4.97, iron, ALLF); }
+    // ---- the cab: the width of the frames, an arched roof, a pair of windows a side and a tall light either side of each hood
+    auto roof = [&](double x) { const double k = x / (FW + 0.08); return CE + (CR - CE) * (1 - k * k); };
+    for (int sd = -1; sd <= 1; sd += 2) {
+        if (near) {
+            const Win w2[2] = {{-0.97, -0.05, 2.83, 3.61}, {0.03, 0.92, 2.83, 3.61}};
+            pierced(mb, 0, sd, FW, 0, -CL, CL, HB, CE, w2, 2, green, false);
+            panes(mb, 0, sd, FW, 0, w2, 2, clear, scale(green, 0.7), close);
+            if (close) for (int k = 0; k < 2; k++) sq(mb, sd, FW - 0.015, (w2[k].u0 + w2[k].u1) / 2 - 0.012, (w2[k].u0 + w2[k].u1) / 2 + 0.012, w2[k].y0, w2[k].y1, scale(green, 0.7));
+            const Sheet S = side_sheet(sd, FW + 0.010, 0, 0);
+            text(mb, S, "459", 0, 2.40, 0.24, salmon, 0, 0, 0.16);
+            { const double hb[6][2] = {{-0.62, 1.86}, {0.62, 1.86}, {0.74, 2.02}, {0.62, 2.18}, {-0.62, 2.18}, {-0.74, 2.02}}; for (int k = 0; k < 6; k++) stroke(mb, S, hb[k][0], hb[k][1], hb[(k + 1) % 6][0], hb[(k + 1) % 6][1], 0.018, salmon); }
+            text(mb, S, "NORTH SHORE", 0, 2.04, 0.085, salmon, 0, 0, 0.16, 1.0); if (close) text(mb, S, "LINE", 0, 1.92, 0.07, salmon, 0, 0, 0.16, 1.6);
+            // the slogan along the hood to the left of the cab
+            text(mb, side_sheet(sd, HW + 0.010, 0, 0), "TRAVEL THE", -5.2, 2.72, 0.20, salmon, 0, 0, 0.15, 1.2);
+            text(mb, side_sheet(sd, HW + 0.010, 0, 0), "ELECTROLINER", -4.1, 2.28, 0.30, salmon, 0, 0, 0.16, 1.1);
+            text(mb, side_sheet(sd, HW + 0.010, 0, 0), "ROUTE", -2.75, 1.86, 0.20, salmon, 0, 0, 0.15, 1.2);
+        } else { sq(mb, sd, FW, -CL, CL, HB, CE, green); sq(mb, sd, FW + 0.01, -0.97, 0.92, 2.83, 3.61, glass); }
+    }
+    for (int e = -1; e <= 1; e += 2) {
+        if (near) {
+            const Win lights[2] = {{-1.30, -0.92, 2.50, 3.62}, {0.92, 1.30, 2.50, 3.62}};
+            pierced(mb, 1, e, CL, 0, -FW, FW, HB, CE, lights, 2, green, false);
+            panes(mb, 1, e, CL, 0, lights, 2, clear, scale(green, 0.7), false);
+            if (close) { eq(mb, e, CL + 0.012, 0.88, 0.91, HB, 3.66, scale(green, 0.7)); eq(mb, e, CL + 0.012, 1.31, 1.34, HB, 3.66, scale(green, 0.7)); box(mb, e * 0.96, e * 1.00, 2.28, 2.38, e * CL, e * (CL + 0.05), iron, ALLF); }      // the door onto the walk, and its handle
+        } else eq(mb, e, CL, -FW, FW, HB, CE, green);
+        for (int k = 0; k < 6; k++) { const double xa = -FW + 2 * FW * k / 6, xb = -FW + 2 * FW * (k + 1) / 6; qf(mb, EP(e, CL, e * xa, CE), EP(e, CL, e * xb, CE), EP(e, CL, e * xb, roof(xb)), EP(e, CL, e * xa, roof(xa)), green, V3{0, 0, (double)e}); }
+    }
+    arch(mb, roof, FW + 0.08, -(CL + 0.10), CL + 0.10, near ? 8 : 4, roofc, 0.05);
+    // ---- on the roofs: a board over each hood for its two poles, the poles down and hooked
+    for (int e = -1; e <= 1; e += 2) {
+        const double z0 = e * 0.85, z1 = e * 4.60, by = 4.22;
+        box(mb, -0.46, 0.46, by - 0.04, by, z0, z1, rgb(0.30, 0.27, 0.24), PY | NY | NX | PX | NZ | PZ);
+        if (!near) continue;
+        for (int k = 0; k < 3; k++) for (int sd = -1; sd <= 1; sd += 2) { const double z = e * (1.9 + k * 1.25); box(mb, sd * 0.40, sd * 0.44, HT, by - 0.04, z - 0.02, z + 0.02, iron, AROUND); }
+        for (int k = 0; k < 2; k++) {
+            const double zb = e * (2.14 + k * 1.02), x = k ? 0.20 : -0.20; const V3 a = {x, by + 0.14, zb}, b = {x * 0.4, by + 0.32, zb + e * 4.62}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
+            box(mb, x - 0.14, x + 0.14, by, by + 0.14, zb - 0.20, zb + 0.20, iron, AROUND | PY);                                     // the trolley base
+            qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0});
+            if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF);               // its wheel or shoe
+        }
+    }
+    for (double z : TZ) motor_truck(mb, z, lod, black, tread, wface);
+    for (int e = -1; e <= 1; e += 2) coupler(mb, e, FE, PULL, lod, rust);
+}
+
+// The inside of a locomotive's cab about zc: half width W, half length L, floor F, ceiling top; windows in its sides and in
+// the ends named by `ends` (1 the -z end, 2 the +z end: the others are blank bulkheads), a driving position at each such
+// end in the right-hand corner. ASSUMED throughout.
+void cab_inside(MB& mb, double W, double L, double F, double top, double zc, const Win* sideNeg, const Win* sidePos, int nside, const Win* endw, int nend, int ends, bool heater) {
+    const Col lining = rgb(0.56, 0.61, 0.53), floorc = rgb(0.30, 0.25, 0.20), ceil = rgb(0.68, 0.71, 0.64), iron = rgb(0.11, 0.11, 0.12), grey = rgb(0.27, 0.28, 0.29), seat = rgb(0.22, 0.13, 0.09), brass = rgb(0.66, 0.53, 0.24), dial = rgb(0.86, 0.85, 0.78);
+    const Col lamp = rgb(1.0, 0.88, 0.62, 0);
+    qf(mb, V3{-W, F, zc - L}, V3{W, F, zc - L}, V3{W, F, zc + L}, V3{-W, F, zc + L}, floorc, V3{0, 1, 0});
+    qf(mb, V3{-W, top, zc - L}, V3{W, top, zc - L}, V3{W, top, zc + L}, V3{-W, top, zc + L}, ceil, V3{0, -1, 0});
+    for (int sd = -1; sd <= 1; sd += 2) pierced(mb, 0, sd, W, 0, -sd * zc - L, -sd * zc + L, F, top, -sd * zc < -1e-9 ? sideNeg : sidePos, nside, lining, true);      // (a side's windows are given as that side reads)
+    for (int e = -1; e <= 1; e += 2) {
+        const bool drive = ends & (e < 0 ? 1 : 2); const double Z = e * zc + L;
+        pierced(mb, 1, e, Z, 0, -W, W, F, top, endw, drive ? nend : 0, lining, true);
+        if (!drive) continue;
+        const double cx = -e * (W - 0.35), bz = zc + e * (L - 0.32), sz = zc + e * (L > 1.0 ? L - 0.96 : L - 0.80);
+        box(mb, cx - 0.17, cx + 0.17, F, F + 0.98, bz - 0.17, bz + 0.17, iron, ALLF); box(mb, cx - 0.20, cx + 0.20, F + 0.98, F + 1.02, bz - 0.20, bz + 0.20, grey, ALLF);       // the controller
+        box(mb, cx - 0.02, cx + 0.02, F + 1.02, F + 1.10, bz - 0.02, bz + 0.02, brass, ALLF); box(mb, cx - 0.02, cx + 0.24, F + 1.08, F + 1.11, bz - 0.02, bz + 0.02, brass, ALLF);
+        box(mb, cx + e * 0.36 - 0.05, cx + e * 0.36 + 0.05, F, F + 0.92, bz - 0.05, bz + 0.05, grey, ALLF); box(mb, cx + e * 0.36 - 0.09, cx + e * 0.36 + 0.09, F + 0.92, F + 1.00, bz - 0.09, bz + 0.09, iron, ALLF);      // the brake stand
+        box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.20, F + 1.00, F + 1.025, bz - 0.015, bz + 0.015, brass, ALLF); box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.015, F + 1.00, F + 1.025, bz - e * 0.18, bz + e * 0.02, brass, ALLF);
+        box(mb, cx - 0.03, cx + 0.03, F, F + 0.58, sz - 0.03, sz + 0.03, grey, ALLF); box(mb, cx - 0.19, cx + 0.19, F + 0.58, F + 0.66, sz - 0.19, sz + 0.19, seat, ALLF);                    // the seat
+        for (int k = 0; k < 2; k++) {                                                                                   // two gauges on the end wall
+            const double gx = -e * (0.42 + k * 0.26) * (W > 1.2 ? 1 : 0.8), gy = top - 0.38, r = 0.085, gz = zc + e * (L - 0.02);
+            for (int j = 0; j < 8; j++) { const double a0 = TAU * j / 8, a1 = TAU * (j + 1) / 8; tf(mb, V3{gx, gy, gz}, V3{gx + r * m_cos(a0), gy + r * m_sin(a0), gz}, V3{gx + r * m_cos(a1), gy + r * m_sin(a1), gz}, dial, V3{0, 0, -(double)e}); }
+        }
+    }
+    if (heater) box(mb, -0.34, 0.34, F, F + 0.80, zc - 0.28, zc + 0.28, grey, ALLF);
+    box(mb, -0.07, 0.07, top - 0.20, top - 0.06, zc - 0.07, zc + 0.07, lamp, ALLF);
+}
+void loco459_inside(MB& mb) {
+    const Win w2[2] = {{-0.97, -0.05, 2.83, 3.61}, {0.03, 0.92, 2.83, 3.61}}, lights[2] = {{-1.30, -0.92, 2.50, 3.62}, {0.92, 1.30, 2.50, 3.62}};
+    cab_inside(mb, 1.37, 1.48, 1.78, 3.76, 0, w2, w2, 2, lights, 2, 3, true);
+}
+void loco458_inside(MB& mb) {          // a cab at each end, 1.6 m deep behind its windscreen; its side window is the body's end one
+    const Win ew[3] = {{-1.18, -0.42, 2.55, 3.30}, {-0.22, 0.22, 2.62, 3.25}, {0.42, 1.18, 2.55, 3.30}}, s1[1] = {{-6.25, -5.35, 2.55, 3.30}}, s2[1] = {{5.35, 6.25, 2.55, 3.30}};
+    for (int e = -1; e <= 1; e += 2) cab_inside(mb, 1.34, 0.79, 1.78, 3.60, e * 5.92, s1, s2, 1, ew, 3, e < 0 ? 1 : 2, false);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The steeple cabs: a cab in the middle of a deck on two trucks, a hood sloping down from it to each end.
+//  - 455 and 456, the trolley-battery pair (General Electric, December 1927), from the scale drawing in CERA Bulletin
+//    107, p. 161 (side and end at 3.5 mm to the foot, measured by its scale bar): 40 ft over the couplers, a deck of
+//    36 ft 6 in, truck centres 21 ft 5 in, wheelbase 7 ft 7 in, 36 in wheels; a cab 11 ft 6 in long, its eaves 11 ft 4 in
+//    up; hoods nearly the width of the deck for the batteries, 9 ft high at the cab and 6 ft 6 in at the ends; a door
+//    and a ladder of rungs in the cab's side, one four-paned window; a pole each way.
+//  - 452 to 454 (General Electric, 1917 to 1923) and 457 (1929, from the Arkansas Valley Interurban in 1942): the
+//    crews' "pups". From the company's diagram card of 457 (the bulletin, p. 162): length overall 38 ft, over the
+//    apparatus compartments 32 ft 7 in, cab 10 ft long and 9 ft 6 in wide, floor 4 ft 4 in and trolley boards 13 ft
+//    above the rail, truck centres 18 ft 8 in, wheelbase 7 ft 2 in, 50 tons; the card's little elevation gives narrow
+//    hoods and a group of eight panes in the cab's side. ASSUMED: that 452 to 454 looked as 457 did (the bulletin says
+//    they were "not identical" and worked interchangeably; no drawing of them was found).
+// ASSUMED for both: black, the lettering gold (the bulletin has 457 in "a neat black paint job" in 1942 and says the
+// green on 456 was "of later years"; whether either had been repainted by June 1950 is not known), and the cab inside.
+struct Steeple {
+    double pull, FE, FW, deck, CL, CW, eave, crown, HE, HW, h0, h1, tz, wb, floor; bool battery;
+};
+const Steeple ST_455 = {6.10, 5.57, 1.48, 1.32, 1.75, 1.48, 3.46, 3.75, 5.18, 1.38, 2.74, 1.97, 3.26, 2.30, 1.40, true};
+const Steeple ST_PUP = {5.95, 5.55, 1.45, 1.32, 1.52, 1.45, 3.70, 3.94, 4.96, 0.85, 2.71, 1.92, 2.845, 2.18, 1.40, false};
+const Win W455_SIDE[2] = {{-0.98, -0.47, 2.55, 3.20}, {0.56, 1.36, 2.36, 3.27}}, W455_END[2] = {{-1.25, -0.35, 2.86, 3.34}, {0.35, 1.25, 2.86, 3.34}};
+const Win WPUP_SIDE[2] = {{-0.85, 0.03, 2.60, 3.45}, {0.07, 0.95, 2.60, 3.45}}, WPUP_END[2] = {{-1.30, -0.92, 2.50, 3.52}, {0.92, 1.30, 2.50, 3.52}};
+void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
+    const bool close = lod == FR_CLOSE, near = lod <= FR_NEAR, bat = T.battery;
+    const Col body = rgb(0.115, 0.115, 0.12), gold = rgb(0.86, 0.70, 0.30), black = rgb(0.095, 0.09, 0.09), roofc = rgb(0.17, 0.17, 0.175), iron = rgb(0.16, 0.16, 0.165), glass = rgb(0.11, 0.13, 0.14), clr = rgb(0.55, 0.62, 0.62, 0.30);
+    const Col tread = rgb(0.46, 0.45, 0.44), wface = rgb(0.19, 0.16, 0.14), rust = rgb(0.21, 0.165, 0.14), brass = rgb(0.62, 0.50, 0.22);
+    const Win* sw = bat ? W455_SIDE : WPUP_SIDE; const Win* ew = bat ? W455_END : WPUP_END;
+    if (lod == FR_FAR) {
+        box(mb, -T.FW, T.FW, T.deck - 0.30, T.deck, -T.FE, T.FE, black, AROUND); box(mb, -T.HW, T.HW, T.deck, (T.h0 + T.h1) / 2, -T.HE, T.HE, body, AROUND | PY); box(mb, -T.CW, T.CW, T.deck, T.crown - 0.1, -T.CL, T.CL, body, AROUND | PY);
+        for (int e = -1; e <= 1; e += 2) motor_truck(mb, e * T.tz, FR_FAR, black, black, black);
+        return;
+    }
+    auto roof = [&](double x) { const double k = x / (T.CW + 0.08); return T.eave + (T.crown - T.eave) * (1 - k * k); };
+    // ---- the deck and what hangs from it; the footboards
+    box(mb, -T.FW, T.FW, T.deck - 0.31, T.deck, -T.FE, T.FE, black, ALLF);
+    if (near) {
+        box(mb, -0.92, 0.92, 0.62, T.deck - 0.31, -0.92, 0.92, scale(black, 1.25), AROUND | NY);                          // the cases between the trucks
+        box(mb, -0.70, 0.70, 0.26, 0.62, -0.62, 0.62, scale(black, 1.15), AROUND | NY);
+        if (close) for (int sd = -1; sd <= 1; sd += 2) for (int k = 0; k < 6; k++) sq(mb, sd, 0.925, -0.82 + k * 0.28, -0.62 + k * 0.28, 0.70, 0.94, scale(black, 1.7));      // their louvres
+        for (int sd = -1; sd <= 1; sd += 2) tube_z(mb, sd * 1.05, 0.80, 0.16, 1.05, 1.75, close ? 10 : 6, black);
+        for (int e = -1; e <= 1; e += 2) {
+            box(mb, -1.30, 1.30, 0.24, 0.29, e * (T.FE + 0.02), e * (T.FE + 0.34), scale(black, 1.4), PY | NY | NX | PX | (e > 0 ? PZ : NZ));
+            for (int k = 0; k < (close ? 9 : 3); k++) { const double x = close ? -1.2 + k * 0.30 : -1.1 + k * 1.1; box(mb, x - (close ? 0.035 : 0.30), x + (close ? 0.035 : 0.30), 0.30, T.deck - 0.31, e * (T.FE + 0.02), e * (T.FE + 0.07), black, (e > 0 ? PZ : NZ) | NX | PX); }
+            for (int sd = -1; sd <= 1; sd += 2) {                              // the rail at the end, and the rail along the hood on its posts
+                box(mb, sd * (T.FW - 0.03), sd * T.FW, T.deck, T.deck + 0.98, e * (T.FE - 0.04), e * T.FE, iron, AROUND);
+                box(mb, sd * 0.35, sd * T.FW, T.deck + 0.95, T.deck + 0.98, e * (T.FE - 0.04), e * T.FE, iron, NZ | PZ | PY | NY);
+                const double xr = sd * (T.HW + (bat ? 0.02 : 0.30)), ya = T.h0 + (bat ? 0.62 : -0.25), yb = T.h1 + (bat ? 0.62 : 0.05);
+                const V3 a = {xr, ya, e * (T.CL + 0.15)}, b = {xr, yb, e * (T.HE - 0.25)}, u = {0, 0.016, 0}, w = {0.016, 0, 0};
+                qf(mb, a - u, a + u, b + u, b - u, iron, V3{(double)sd, 0, 0}); qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0});
+                for (int k = 0; k < 3; k++) { const double t = (k + 0.5) / 3; const V3 q = mix(a, b, t); const double yf = bat ? T.h0 + (T.h1 - T.h0) * t : T.deck; box(mb, q.x - 0.014, q.x + 0.014, yf, q.y, q.z - 0.014, q.z + 0.014, iron, AROUND); }
+                if (close) step_s(mb, sd, T.FW + 0.01, -sd * e * (T.FE - 0.30), T.deck - 0.31, iron);
+            }
+        }
+    }
+    // ---- the hoods, sloping to the ends
+    for (int e = -1; e <= 1; e += 2) {
+        const double zc = e * T.CL, ze = e * T.HE, zn = e * (T.HE - 0.22), ch = 0.10;
+        for (int sd = -1; sd <= 1; sd += 2) {
+            const V3 o = {(double)sd, 0, 0};
+            qf(mb, V3{sd * T.HW, T.deck, zc}, V3{sd * T.HW, T.deck, ze}, V3{sd * T.HW, T.h1 - ch - 0.12, ze}, V3{sd * T.HW, T.h0 - ch, zc}, body, o);
+            qf(mb, V3{sd * T.HW, T.h0 - ch, zc}, V3{sd * T.HW, T.h1 - ch - 0.12, ze}, V3{sd * (T.HW - ch), T.h1, zn}, V3{sd * (T.HW - ch), T.h0, zc}, scale(body, 1.1), V3{sd * 0.7, 0.7, 0});
+            if (near) for (int k = 1; k < (bat ? 4 : 3); k++) { const double t = (double)k / (bat ? 4 : 3), z = zc + (ze - zc) * t, yt = T.h0 - ch + (T.h1 - 0.12 - T.h0) * t; qf(mb, V3{sd * (T.HW + 0.006), T.deck + 0.05, z - 0.012}, V3{sd * (T.HW + 0.006), T.deck + 0.05, z + 0.012}, V3{sd * (T.HW + 0.006), yt - 0.04, z + 0.012}, V3{sd * (T.HW + 0.006), yt - 0.04, z - 0.012}, scale(body, 1.5), o); }
+            if (close && bat) for (int j = 0; j < 4; j++) qf(mb, V3{sd * (T.HW + 0.008), T.deck + 0.12 + j * 0.09, e * (T.CL + 0.10)}, V3{sd * (T.HW + 0.008), T.deck + 0.12 + j * 0.09, e * (T.CL + 0.85)}, V3{sd * (T.HW + 0.008), T.deck + 0.16 + j * 0.09, e * (T.CL + 0.85)}, V3{sd * (T.HW + 0.008), T.deck + 0.16 + j * 0.09, e * (T.CL + 0.10)}, scale(body, 1.7), o);      // a louvred panel by the cab
+        }
+        qf(mb, V3{-(T.HW - ch), T.h0, zc}, V3{T.HW - ch, T.h0, zc}, V3{T.HW - ch, T.h1, zn}, V3{-(T.HW - ch), T.h1, zn}, scale(body, 1.2), V3{0, 1, e * 0.2});
+        qf(mb, V3{-T.HW, T.deck, ze}, V3{T.HW, T.deck, ze}, V3{T.HW, T.h1 - ch - 0.12, ze}, V3{-T.HW, T.h1 - ch - 0.12, ze}, body, V3{0, 0, (double)e});
+        qf(mb, V3{-T.HW, T.h1 - ch - 0.12, ze}, V3{T.HW, T.h1 - ch - 0.12, ze}, V3{T.HW - ch, T.h1, zn}, V3{-(T.HW - ch), T.h1, zn}, scale(body, 1.1), V3{0, 0.6, (double)e});
+        if (!near) continue;
+        { const Sheet S = end_sheet(e, T.HE + 0.010, 0, 0); text(mb, S, number, 0, T.deck + 0.20, 0.20, gold, 0, 0, 0.16); }
+        // the headlight: on the cab's end over the hood
+        box(mb, -0.15, 0.15, T.eave - 0.36, T.eave - 0.04, e * T.CL, e * (T.CL + 0.24), black, ALLF);
+        { const double z = e * (T.CL + 0.245), r = 0.12, yc = T.eave - 0.20; for (int k = 0; k < 10; k++) { const double a0 = TAU * k / 10, a1 = TAU * (k + 1) / 10; tf(mb, V3{0, yc, z}, V3{r * m_cos(a0), yc + r * m_sin(a0), z}, V3{r * m_cos(a1), yc + r * m_sin(a1), z}, rgb(0.78, 0.80, 0.78), V3{0, 0, (double)e}); } }
+    }
+    // ---- the cab
+    for (int sd = -1; sd <= 1; sd += 2) {
+        if (near) {
+            if (bat) {                                                          // a door in the side with a light in it, the ladder of rungs beside it, one window
+                const Win all[2] = {{sw[0].u0 + 0.08, sw[0].u1 - 0.08, 2.62, 3.14}, sw[1]};
+                pierced(mb, 0, sd, T.CW, 0, -T.CL, T.CL, T.deck, T.eave, all, 2, body, false); panes(mb, 0, sd, T.CW, 0, all, 2, clr, scale(body, 1.8), close);
+                sq(mb, sd, T.CW + 0.008, sw[0].u0 - 0.03, sw[0].u0, T.deck, 3.24, scale(body, 1.8)); sq(mb, sd, T.CW + 0.008, sw[0].u1, sw[0].u1 + 0.03, T.deck, 3.24, scale(body, 1.8)); sq(mb, sd, T.CW + 0.008, sw[0].u0, sw[0].u1, 3.21, 3.24, scale(body, 1.8));
+                for (int k = 0; k < 6; k++) grab_s(mb, sd, T.CW, -1.62, -1.14, T.deck + 0.28 + k * 0.30, iron);
+                if (close) sq(mb, sd, T.CW - 0.015, (sw[1].u0 + sw[1].u1) / 2 - 0.012, (sw[1].u0 + sw[1].u1) / 2 + 0.012, sw[1].y0, sw[1].y1, scale(body, 1.8));
+            } else {
+                pierced(mb, 0, sd, T.CW, 0, -T.CL, T.CL, T.deck, T.eave, sw, 2, body, false); panes(mb, 0, sd, T.CW, 0, sw, 2, clr, scale(body, 1.8), close);
+                if (close) for (int k = 0; k < 2; k++) sq(mb, sd, T.CW - 0.015, (sw[k].u0 + sw[k].u1) / 2 - 0.012, (sw[k].u0 + sw[k].u1) / 2 + 0.012, sw[k].y0, sw[k].y1, scale(body, 1.8));
+            }
+            const Sheet S = side_sheet(sd, T.CW + 0.010, 0, 0); const double un = bat ? 0.05 : 0.0, yn = bat ? 2.72 : 2.18;
+            text(mb, S, number, un, yn, 0.22, gold, 0, 0, 0.16);
+            const double hu = bat ? 0.96 : 0.0, hy = bat ? 1.82 : 1.74;
+            { const double hb[6][2] = {{-0.50, -0.13}, {0.50, -0.13}, {0.60, 0.0}, {0.50, 0.13}, {-0.50, 0.13}, {-0.60, 0.0}}; for (int k = 0; k < 6; k++) stroke(mb, S, hu + hb[k][0], hy + hb[k][1], hu + hb[(k + 1) % 6][0], hy + hb[(k + 1) % 6][1], 0.016, gold); }
+            text(mb, S, "NORTH SHORE", hu, hy - 0.005, 0.07, gold, 0, 0, 0.16, 1.0); if (close) text(mb, S, "LINE", hu, hy - 0.10, 0.055, gold, 0, 0, 0.16, 1.6);
+        } else { sq(mb, sd, T.CW, -T.CL, T.CL, T.deck, T.eave, body); for (int k = 0; k < 2; k++) sq(mb, sd, T.CW + 0.01, sw[k].u0, sw[k].u1, sw[k].y0, sw[k].y1, glass); }
+    }
+    for (int e = -1; e <= 1; e += 2) {
+        if (near) { pierced(mb, 1, e, T.CL, 0, -T.CW, T.CW, T.deck, T.eave, ew, 2, body, false); panes(mb, 1, e, T.CL, 0, ew, 2, clr, scale(body, 1.8), false); }
+        else eq(mb, e, T.CL, -T.CW, T.CW, T.deck, T.eave, body);
+        for (int k = 0; k < 6; k++) { const double xa = -T.CW + 2 * T.CW * k / 6, xb = -T.CW + 2 * T.CW * (k + 1) / 6; qf(mb, EP(e, T.CL, e * xa, T.eave), EP(e, T.CL, e * xb, T.eave), EP(e, T.CL, e * xb, roof(xb)), EP(e, T.CL, e * xa, roof(xa)), body, V3{0, 0, (double)e}); }
+        // a pole for each way of running, down along the hood and hooked
+        const double by = T.crown + 0.06; const V3 a = {e * 0.22, by + 0.14, e * 0.45}, b = {e * 0.10, T.h1 + 0.55, e * (0.45 + 4.55)}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
+        if (near) { box(mb, a.x - 0.14, a.x + 0.14, by, by + 0.14, a.z - 0.20, a.z + 0.20, iron, AROUND | PY); qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0}); if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF); }
+    }
+    arch(mb, roof, T.CW + 0.08, -(T.CL + 0.14), T.CL + 0.14, near ? 8 : 4, roofc, 0.05);
+    if (near) { box(mb, -0.42, 0.42, T.crown + 0.02, T.crown + 0.06, -T.CL, T.CL, rgb(0.28, 0.25, 0.22), PY | NX | PX | NZ | PZ); tube_y(mb, -0.55, 0.0, 0.045, roof(0.55), roof(0.55) + 0.22, 6, iron, false); tube_y(mb, -0.55, 0.0, 0.14, roof(0.55) + 0.22, roof(0.55) + 0.40, 8, brass, true); }
+    for (int e = -1; e <= 1; e += 2) { motor_truck(mb, e * T.tz, lod, black, tread, wface); coupler(mb, e, T.FE, T.pull, lod, rust); }
+}
+void steeple_inside(MB& mb, const Steeple& T) {
+    const Win* sw = T.battery ? W455_SIDE : WPUP_SIDE; const Win* ew = T.battery ? W455_END : WPUP_END;
+    if (T.battery) { const Win all[2] = {{sw[0].u0 + 0.08, sw[0].u1 - 0.08, 2.62, 3.14}, sw[1]}; cab_inside(mb, T.CW - 0.04, T.CL - 0.04, T.deck + 0.42, T.eave + 0.05, 0, all, all, 2, ew, 2, 3, true); }
+    else cab_inside(mb, T.CW - 0.04, T.CL - 0.04, T.deck + 0.42, T.eave + 0.05, 0, sw, sw, 2, ew, 2, 3, true);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 struct KindInfo { const char* name; double len, truckC; int liveries; };
 const KindInfo KINDS[FR_KINDS] = {
     {"40 ft steel box car (AAR 1937)", 2 * 6.745, 9.36, (int)(sizeof BOX / sizeof BOX[0])},
@@ -1030,6 +1388,10 @@ const KindInfo KINDS[FR_KINDS] = {
     {"8,000 gallon tank car", 2 * 5.60, 7.16, (int)(sizeof TANK / sizeof TANK[0])},
     {"53 ft flat car", 2 * 8.60, 13.18, (int)(sizeof FLAT / sizeof FLAT[0])},
     {"North Shore caboose", 2 * 5.75, 7.0, 1},
+    {"North Shore locomotive 459 (ex Oregon Electric 51)", 2 * 8.54, 8.54, 1},
+    {"North Shore locomotive 458 (ex Oregon Electric 50)", 2 * 8.54, 8.54, 1},
+    {"North Shore trolley-battery locomotives 455 and 456", 2 * 6.10, 6.52, 2},
+    {"North Shore steeple cabs 452-454 and 457 (the pups)", 2 * 5.95, 5.69, 4},
 };
 const Liv* livery_of(int kind, int livery) {
     switch (kind) { case FR_BOX: return &BOX[livery]; case FR_AUTO: return &AUTO[livery]; case FR_REEFER: return &REEFER[livery]; case FR_HOPPER: return &HOPPER[livery];
@@ -1051,7 +1413,15 @@ void freight_build(MeshBuilder& mb, int kind, int livery, int lod) {
     case FR_GONDOLA: gondola(mb, GONDOLA[livery], lod); break;
     case FR_TANK: tank(mb, TANK[livery], lod); break;
     case FR_FLAT: flat(mb, FLAT[livery], lod); break;
+    case FR_LOCO_459: oe_loco(mb, lod, false); break;
+    case FR_LOCO_458: oe_loco(mb, lod, true); break;
+    case FR_LOCO_455: steeple(mb, ST_455, livery ? "456" : "455", lod); break;
+    case FR_LOCO_PUP: { const char* no[4] = {"452", "453", "454", "457"}; steeple(mb, ST_PUP, no[livery & 3], lod); break; }
     default: caboose(mb, lod); break;
     }
 }
-void freight_build_inside(MeshBuilder& mb, int kind, int) { if (kind == FR_CABOOSE) caboose_inside(mb); }
+void freight_build_inside(MeshBuilder& mb, int kind, int) {
+    switch (kind) { case FR_CABOOSE: caboose_inside(mb); break; case FR_LOCO_459: loco459_inside(mb); break; case FR_LOCO_458: loco458_inside(mb); break;
+                    case FR_LOCO_455: steeple_inside(mb, ST_455); break; case FR_LOCO_PUP: steeple_inside(mb, ST_PUP); break; default: break; }
+}
+bool freight_seen_into(int kind) { return kind >= FR_CABOOSE; }

@@ -2480,7 +2480,7 @@ static const StubCut STUB_CUTS[] = {
 static unsigned FREIGHT_SEED = 0;
 void sim_freight_seed(unsigned seed) { if (seed != FREIGHT_SEED) { FREIGHT_SEED = seed; FSTAND_LINE = -1; } }
 extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
-static int freight_kind_of(char c) { const char* k = "barhgtfc"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
+static int freight_kind_of(char c) { const char* k = "barhgtfcLKEP"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
 // Cars standing on the side tracks (src/gen/branches.cpp: the yards, interchange tracks and spurs laid by tools/freight_tracks.py,
 // docs/DATA.md "The freight trackage"). A cut is given by where it lies in the world, not by the track it is on: from (ax, az)
 // (x east, z south, metres, as everywhere) the cars stand coupled along whatever side track lies under that point, towards
@@ -3039,7 +3039,7 @@ void sim_draw(int w, int h) {
         auto one = [&](const StandCar& c) {
             const double away = length(c.p.o - eye); if (away > Q.trains) return;
             const int form = c.lod >= 0 ? c.lod : freight_form(away);
-            if (c.kind == FR_CABOOSE && form <= FR_NEAR) draw(v, freight_inside(c.kind), c.p, false, DRAW_INDOOR | DRAW_SHADE);      // a caboose is seen into, and shows a light after dark
+            if (freight_seen_into(c.kind) && form <= FR_NEAR) draw(v, freight_inside(c.kind), c.p, false, DRAW_INDOOR | DRAW_SHADE);      // a caboose and a locomotive's cab are seen into, and show a light after dark
             draw(v, freight_mesh(c.kind, c.livery, form), c.p, false);
         };
         for (int k = 0; k < NFGROUP; k++) {
@@ -3100,9 +3100,9 @@ void sim_draw(int w, int h) {
         }
     }
     for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, Q.trainGlass, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }
-    for (int i = 0; i < NFCARS; i++) {                               // a caboose's window glass
+    for (int i = 0; i < NFCARS; i++) {                               // the window glass of a caboose and of a locomotive's cab
         const StandCar& c = FCARS[i]; const double away = length(c.p.o - eye);
-        if (c.kind != FR_CABOOSE || away > Q.trainGlass) continue;
+        if (!freight_seen_into(c.kind) || away > Q.trainGlass) continue;
         const int form = c.lod >= 0 ? c.lod : freight_form(away);
         if (form <= FR_NEAR) draw(v, freight_mesh(c.kind, c.livery, form), c.p, true);
     }

@@ -548,6 +548,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     return '';
   };
   $('trainlist').innerHTML = TRAINS.map((k) => `<button class="train" data-id="${k.id}"><img src="${k.img}${VQ}" alt=""><b>${k.name}</b><span>${k.about}</span></button>`).join('');
+  // The trains column says when more of it lies below (index.html, #morecue): a phone draws no scroll bar until the list is
+  // touched. Looked at again whenever the column scrolls, is shown, or changes size.
+  {
+    const col = $('trains');
+    const moreBelow = () => col.classList.toggle('more', col.scrollHeight - col.scrollTop - col.clientHeight > 20);
+    col.addEventListener('scroll', moreBelow, { passive: true });
+    window.addEventListener('resize', moreBelow);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(moreBelow); ro.observe(col); ro.observe($('trainlist')); }
+    $('morebtn').addEventListener('click', () => col.scrollBy({ top: Math.max(120, col.clientHeight * 0.7), behavior: 'smooth' }));
+    moreBelow();
+  }
   let switching = false;
   const useLine = async (id) => {
     await restartOn(id);

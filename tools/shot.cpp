@@ -1245,7 +1245,7 @@ int main(int argc, char** argv) {
             char path[512]; snprintf(path, sizeof path, "%s/fr_%s_%s.png", dir, kindName, view);
             if (png_write(path, soft_pixels(), W, H)) printf("%s\n", path);
         };
-        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose"};
+        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose", "loco459", "loco458", "loco455", "pup"};
         const V3 up = {0, 1, 0};
         for (int kind = 0; kind < FR_KINDS; kind++) {
             if (only >= 0 && kind != (int)only) continue;
@@ -1258,6 +1258,7 @@ int main(int argc, char** argv) {
             shoot(p.o - p.x * 7.5 + p.z * (len * 0.5 + 6.0) + up * 3.3, p.o + up * 2.1, 36, tag[kind], "quarter");
             shoot(p.o - p.x * 6.0 - p.z * (len * 0.5 + 4.0) + up * 9.0, p.o + up * 2.4, 40, tag[kind], "above");
             shoot(p.o - p.x * 5.2 + p.z * (len * 0.5 - 0.4) + up * 1.25, p.o + p.z * (len * 0.5 - 2.4) + up * 0.9, 40, tag[kind], "truck");
+            if (freight_seen_into(kind)) { shoot(p.o - p.x * 5.0 + p.z * 1.6 + up * 3.5, p.o + up * 3.0, 34, tag[kind], "into"); shoot(p.o - p.x * 11.0 - p.z * 9.0 + up * 3.6, p.o + up * 2.6, 34, tag[kind], "dusk"); }
             sim_freight_clear();
             for (int l = 0; l < FR_LODS; l++) sim_freight_stand(kind, 0, place(kind, at + (1.5 - l) * (len + 0.8)), l);
             { Placement m = place(kind, at); shoot(m.o - m.x * 42.0 + up * 4.0, m.o + up * 2.2, 2 * 57.3 * atan((len * 2.0 + 2.4) / 42.0 * H / W), tag[kind], "forms"); }
