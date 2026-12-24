@@ -11792,6 +11792,320 @@ Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks r
 (`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie
 under the ground in places.
 
+## The freight trackage: Nash, Pettibone, the interchanges, the team tracks (not yet published)
+
+**What was missing.** The freight cars had nowhere to stand but the seven stub passing tracks: none of the line's freight
+trackage was laid. From above there was nothing at Pettibone Yard, no interchange track at Oakton Street or Racine, no
+team yard at Northfield, and the Nash plant's sidings were three flat strips in the plant's own model. It is laid place
+by place, each from the bulletin's track maps and the period air photograph of the place; this section grows as each
+lands. **None of it is generated yet**: the tracks appear when `tools/build_branches.py` is next run.
+
+**How a place is laid** (`tools/freight_tracks.py`, called from `tools/build_branches.py` just after the Wilson yard).
+Each place has a file under `data/`: every track a line of points (latitude, longitude) from the switch where it leaves
+another track to a bumping post or a second switch, with its owner, sources and what is ESTIMATED or ASSUMED. A track's
+first point is put exactly on the track it leaves (our northbound or southbound main, a track laid before it, or
+whatever side track of the builder's list lies within 12 m: a passing track, another railroad's), the difference eased
+out over 20 m. Its rails stand at the height of our own abreast of it, or on one grade between its two ends, or at
+the height of a named track abreast of it (a yard on one level with its lead); at a switch both tracks are at one height
+and the leaving track eases to its own over 60 m. It is handed to the builder as an explicit run with heights in
+full, as the Wilson yard's tracks are, so the builder's later passes treat it as any other track: switches eased into
+curves with long common ties, bumping posts at the dead ends. The points of the larger places are not typed in but drawn
+by `tools/freight_design.py` from a few measures kept in the same file (each track's `design`: corners given along our
+own line, or along a track already drawn, and the radius that rounds each); that tool reads the route's files only and
+is run again only if the route's own line moves. `python3 tools/freight_tracks.py --check` lays everything on the route
+as it is and prints each track's length, switches, heights and nearest approach to our tracks, writing nothing. No
+overhead is drawn over any of this track (as over the passing tracks).
+
+**Pettibone Yard and the West Line cut-off, North Chicago** (`data/pettibone_yard_1950.json`; 42.15 to 42.90 mi).
+- *Sources.* CERA Bulletin 107, detail maps 21 and 20 (printed pages 185, 184): the West Line drawn as two tracks from
+  Great Lakes to Valley Junction, "Pettibone Freight Yards" between it and the passenger main ("Realigned c. 1926"),
+  "Present-day Track Numbers" 1 to 11, the Engine House with two tracks, the Wheel Track, the "Back Lead - Rip Track",
+  the "North Chicago M.D. Track" and house, the "Commonwealth Av. Crossover", and west of the West Line the "Pettibone
+  Yard Lead" and "Caboose Track" with the Navy's and the foundry's tracks of 1943. The Lake County air photograph of
+  1946 (ISGS, 0.59 m pixels): the West Line's pale double-track bed under catenary bridges, the passenger main curving
+  east, the fan of yard tracks between them, strings of cars, the engine house (16.5 by 38.5 m), the Merchandise
+  Despatch house, a car on the rip track.
+- *The map is not to one scale.* East and west it is 0.254 m to the pixel of the 400 dpi scan (the passenger main's
+  bulge east of the West Line: 644 pixels, 163 m on the photograph). North and south it is between 0.21 and 0.33
+  (engine house to M.D. house 0.21; Valley Junction to the south junction 0.31; engine house to the south junction
+  0.33). `data/cera107_track.json` takes maps 20 and 21 at 0.256 both ways from one control point each, so its places
+  from those two sheets may be up to about 100 m out along the line; they are not corrected here. For the yard,
+  distances across it are the map's (the photograph shows the tracks as streaks at the map's spacings, to about 2 m,
+  but does not resolve them one by one) and places along it are the photograph's.
+- *The West Line was not in the model.* The model's main line is the passenger main round by the junction station;
+  the straight cut-off of 1914 beside it, which the yard hangs off, was missing altogether (today's map's "West Line"
+  there is left out by `tools/build_branches.py` as a second copy of our own track). And through North Chicago the
+  model's main lies 10 to 15 m east of the photographed one, with its two straights either side of the junction 27 m
+  and 1.5 degrees out of one line. So the West Line is laid as the one straight that leaves our northbound track
+  along it at s = 67,827.5 m and meets it again at Valley Junction (69,037 m, 20 m short of the 22nd Street crossing)
+  by a curve of 600 m; its southbound track lies 3.96 m west of it, from our southbound track to our southbound track.
+  Our southbound track crosses the West Line's northbound on the level at 67,949 and 68,965 m, as at any double-track
+  junction (rails unbroken through one another, as everywhere here). The real switch lay about 230 m north of where
+  the model's tracks part, and the real line bent a degree or two near the yard's south end: ESTIMATED.
+- *The yard* is set out from the West Line's northbound track (so it sits up to 10 m off the photographed tracks): the
+  south lead and ladder off it by a switch facing northbound trains 273 m from the south junction, running
+  north-north-east beside the passenger main (10 degrees off the West Line, then 18), its far end the engine house's
+  west track; class tracks 1 to 10 leaving it northward at 7.3, 11.9, 15.9, 20.5, 28.2, 32.9, 38.0, 46.6, 50.8 and
+  55.1 m east of the West Line (the map's), 251 to 404 m long, to bumping posts; class track 1 carried on as the north
+  lead past the M.D. house to a second switch on the West Line's northbound track (826 m from the south junction), the
+  way out to the north; the engine house's east track; the back lead (rip track) round the east side of the engine
+  house; the Commonwealth Avenue crossover between the West Line's two tracks north of the north lead; and the caboose
+  track west of the West Line. 17 tracks, 6,568 m, every one starting at a switch on a track that exists.
+- *The caboose track* left the southbound main about 70 m north of the Buckley Road underpass as the "Pettibone Yard
+  Lead" and ran north on the west side. The model's Downey's platforms stand where that switch was (the model's station
+  is 210 m north of the timetable's place), so it is laid from a switch on the West Line's southbound track just north
+  of the junction, 221 m to its bumping post.
+- *One level.* Every yard track stands at the height of the West Line abreast of it (197.87 m at the south junction,
+  197.34 at Valley Junction). The model's main dips to 195.3 m beside the yard, for a bridge that was not there (below).
+- *The ground* (`src/world.cpp`, `yard_grade`). Today's ground under the yard is not 1950's: the elevation data has a
+  basin 9 m deep (188 m against 197.5) where class tracks 5 to 10 lay, and the engine only ever cut ground down to a
+  side track. Tracks carrying a new flag (8388608, "graded yard": the yard's tracks here, not the West Line's) have
+  the ground within 9 m of them brought to their bed, cut or filled, easing to the ground as it is by 30 m, and lie in
+  cinders on a bed 5.2 m wide each side so that neighbours' beds join. The rule acts for flagged tracks alone, and gives
+  way beside every other track: within 3.5 m of the middle of one of our own tracks or of an unflagged side track the
+  ground is exactly as it was, and the yard's eases to it over the next 5.5 m. Checked: with no flagged track in the
+  generated data (as now), 59,145 samples of the ground (27,000 along the main line from Howard Street to Milwaukee at
+  nine distances either side, the rest on and 6 m either side of every fourth point of every side track) are the same to
+  the last digit printed before and after the change; with one yard track of today's map flagged and raised 3 m for a
+  trial, 58 samples changed, all within 29.6 m of that track, none within 3.5 m of another side track and none within
+  36 m of our own tracks, and the ground rose to the track as a filled bank. For the scene the file gives the yard's
+  ground as an outline (`ground`), which `tools/build_scene.py` adds to the yards' list: cinders, no trees, no undated
+  buildings, no streets of today.
+- *Left out:* class track 11 ("i. p. 1956"; not made out in 1946; track 10 has the same date but a string of cars
+  stands on its line in 1946, so it is laid); the Wheel Track; the engine house, M.D. house and yard office as
+  buildings; the Navy's Camp Moffett and heating plant tracks and the Chicago Hardware Foundry connection (all 1943);
+  the West Line's catenary bridges and all overhead. ESTIMATED: every switch's place along the line (about 20 m), the
+  ladder's angles, every radius, the class tracks' north ends, the caboose track's length and distance out. ASSUMED:
+  the one level, the cinders, track 10.
+- *Found and not changed here* (the route's and the scene's, not the side tracks'): the main line has a bridge at
+  68,537 to 68,557 m (42.58 mi) over a road of today that runs through the engine house's site, and dips 2.3 m for it;
+  today's Commonwealth Avenue lies on the West Line's roadbed (the avenue of 1950 lay some 12 m west of the tracks);
+  the yard's outline takes both streets out of the wedge at the next scene build, but the bridge and the dip stay.
+
+**The Chicago & North Western interchange at Oakton Street, Skokie** (`data/oakton_interchange_1950.json`; 20.5 to
+20.8 mi, with the C&NW's own line from there to Dempster Street).
+- *Sources.* CERA Bulletin 107, track map 1 (printed page 174): "C&NW Interchange: i. 1930", a second "C&NW Interchange:
+  i. b. 1930, 1942" drawn as a loop beside the first, "Tail Track: i. b. 1931, 1936", and a lead from a switch in the
+  southbound main north of the Oakton Street station. That sheet is at 3.5 m to the pixel with its tracks drawn far
+  apart: it gives names, dates, order and rough lengths (lead 610 m, loop 225 m, 255 m on to the end of the Tail Track),
+  not places, and it does not draw the C&NW's tracks. Every place is from the Cook County air photograph of 1938 (0.6 m
+  pixels; no later one of Skokie is on disk), in which a single track is a pale band, not two rails.
+- *Nothing of it was in the model or is on today's map.* The model had no side track at all between 19.5 and 21.4 mi,
+  and its C&NW track (put back beside ours by `tools/build_branches.py`, since today's map has one roadbed there) began
+  at 21.44 mi out of nothing.
+- *What the photograph shows.* The C&NW's roadbed runs parallel with ours 79.5 m west of our northbound track from
+  Oakton Street to Main Street (a pale ridge between dark edges 9 m apart: two tracks), closes on ours in a straight
+  line north of Main Street and is alongside by Dempster Street; south of Oakton Street it holds its line while ours
+  curves away east. Skokie Boulevard passes under our line, under the C&NW and under a third bridge 30 m east of the
+  C&NW's in a cutting, as today. That third bridge carries the interchange: one pale band from our southbound track
+  120 m north of Oakton Street, south across the street 19 m west of our track, due south for 200 m, then
+  south-south-east beside the C&NW (28 to 33 m east of its roadbed) over the underpass to an end 1,075 m from the
+  switch, widest (11 to 18 m: two tracks) 390 to 590 m south of the tracing's origin. A second band runs from the
+  C&NW's line just south of Oakton Street into the first where it turns: the two make a V.
+- *Laid* (5 tracks, 4,199 m). `cnw_main`, the C&NW's own line (NOT the North Shore's): ONE track on the middle of its
+  roadbed, from an open end 70 m south of the Tail Track's end, over the underpass on a girder span, 78 m west of our
+  northbound track from Oakton Street to 21.22 mi, then closing to 19 m at 21.69 mi (34,900 m), where it ends exactly
+  on the first point of the builder's own C&NW track. `interchange_lead`, the North Shore's lead, first interchange
+  track and Tail Track as one length of 1,082 m: off the southbound main at s = 33,432 m (20.77 mi) by a switch facing
+  southbound trains, over the underpass on its own span, to a bumping post. `cnw_connection`, 183 m, from a switch on
+  the C&NW's track just south of Oakton Street onto the lead. `interchange_2`, the second interchange track, a loop of
+  213 m 4.3 m east of the first. `oakton_crossover`, 61 m, between our two main tracks from the southbound at 33,530 m to the
+  northbound at 33,590 m (20.83 to 20.87 mi; "Oakton Crossover: i. b. 1925, 1947", which CERA's map draws just north
+  of the lead's switch and far longer than a crossover is: its place to about 40 m and its length ESTIMATED), so that a
+  train out of the interchange can reach the northbound track.
+- *The builder's C&NW track now starts where this one ends.* `data/oakton_interchange_1950.json` gives the place
+  (`hand_over`: s = 34,900 m, 19 m left of our northbound track) and `tools/build_branches.py` begins its track there,
+  at its full distance, instead of 245 m south of Dempster Street with a taper in from 10.5 m. So between 21.44 and
+  21.69 mi the C&NW's track moves from where today's map has it (on our own roadbed) to where the photograph has it,
+  23 to 49 m west of our northbound track past the Dempster Street station. Without the `hand_over` entry the builder
+  does as before.
+- *New in the tool for this place:* a track's end may be `open` (another railroad's line running on: no post) or
+  `handover`; `drop` (the C&NW's rails 0.15 m below ours, as the builder has them); `spans` (lengths carried on a deck
+  girder span, drawn as track on steel is: flag 1).
+- *The ground* is today's and is level (186.0 to 186.4 m; our rails 186.5 to 186.7) but for the cutting (180.3 m), so
+  no grading is asked for. The file's outline gives the scene cinders and no trees or later buildings on the strip of
+  the two interchange tracks and the Tail Track south of the underpass. The tracks cross Oakton Street and one street
+  further south (620 m south of the origin, where the photograph has a street too) on the level.
+- ESTIMATED: every track's place (the interchange to about 4 m, the C&NW's line to 8 m south of Oakton Street, 3 m
+  north of it and 10 m where it closes on ours), the lead's switch (to 30 m), every radius. ASSUMED: that June 1950 was
+  as 1938; the second track's side and length; that the connection was the C&NW's; one C&NW track for two; the form of
+  the two bridges (deck girders; abutments are not drawn); the cars.
+- *Left out:* the Apex Motor Fuel (Skokie Oil & Fuel Co.) spur, "i. b. 1931, 1936": CERA's arrow for it ends at a
+  short stub WEST of the interchange lead just south of Oakton Street; `data/cera107_track.json` has it east of the
+  main line at 20.85 mi, where the leader line crosses the tracks (a misreading, not corrected in that file). The
+  photograph has a white-roofed building between the lead and the C&NW's connection there, but no track that can be told
+  from the connection. Also left out: the C&NW's second track and its own sidings; the Switching Lead (19.74 mi), the
+  Kostner Avenue team track and the Kostner siding, which lie east of the curve (with the spurs, below); the gauntlet
+  tracks at the station; crossing protection on the new crossings.
+- *Cars:* a cut of 4 to 9 cars the C&NW has set out on the first interchange track (mostly C&NW cars) and 1 to 4 on
+  the second. ASSUMED.
+
+**The Milwaukee Road interchange at Racine** (`data/racine_interchange_1950.json`; 69.6 to 70.2 mi).
+- *Sources.* CERA Bulletin 107, track map 10 (printed page 180; 3.5 m to the pixel): "CMStP&P Interchange: i. p. 1916",
+  a curve from the southbound main north of the 17th Street stop round to the west, north of the Milwaukee Road's
+  crossing; "CMStP&P Interchange: i. b. 1931, 1936", a curve from the west round to the south and a long track down
+  the west side to a switch in the southbound main just north of the 21st Street crossover; off that track "Luedke
+  Coal Co. (Sorenson's): i. p. 1931" and "Waylite Block Co.: i. b. 1942, 1947"; Racine Tower. The map does not draw
+  the Milwaukee Road's own track. The Sanborn fire-insurance map of Racine of 1933, as the city serves it
+  (`tools/air_photos.py`, `racine1933`): the Milwaukee Road's line across the electric line's right of way, the tower,
+  the streets and lots. No air photograph of Racine is on disk.
+- *The model had the tower and no railroad for it to guard*: no Milwaukee Road track at all.
+- *Laid* (5 tracks, 2,057 m). `milw_main`, the Milwaukee Road's track (NOT the North Shore's), straight, across our two
+  tracks on the level at s = 112,648.5 m (69.99 mi) at 82 degrees, 330 m west of us and 320 m east, to open ends (its
+  yard beyond West Boulevard is left out). `interchange_north`, 465 m: off the southbound main at s = 113,019 m
+  (70.22 mi) by a switch facing southbound trains, south beside the main 8 m from it, across 17th Street, then west on
+  a curve of 160 m onto the Milwaukee Road's track 150 m west of the crossing. That curve is the Sanborn map's: the
+  back line of Republic Avenue's lots is an arc of 145 m about the same centre, and the land between it and the two
+  railroads is blank. `interchange_south`, 678 m: from the Milwaukee Road's track round to the south on 130 m and down
+  the west side, across 21st Street, to a switch in the southbound main at s = 112,046 m (69.62 mi) that trails for
+  southbound trains; with the north track and the Milwaukee Road it makes a wye. `luedke_coal`, a stub of 168 m off
+  its west side north to the dealer's row of silos, which the Sanborn map draws 230 to 260 m south of the tower.
+  `waylite_block`, a stub of 91 m off its west side just inside its switch, north across 21st Street to a concrete
+  building the Sanborn map has 400 to 453 m south of the tower, taken for the block works' site.
+- ESTIMATED: the two switches in our southbound track (to about 40 m, from CERA's map), the south track's curve (no
+  source draws it; the Sanborn map of 1933 has unbuilt house lots there), both tracks' 8 m from the main, the stubs'
+  switches. ASSUMED: where the interchange tracks meet the Milwaukee Road's; one Milwaukee Road track; rails at the
+  height of ours abreast (the ground is within a metre of that everywhere); the cars.
+- *Left out:* W. H. Pugh Oil (69.15 mi, "i. b. 1947, 1954": not certainly there in 1950); the Milwaukee Road's yard and
+  its line beyond the ends laid; derails, the interlocking's signals, crossing protection for the new tracks; the
+  diamonds' frogs; the 17th Street stop, which the model does not have.
+- *Cars:* 3 to 8 cars the Milwaukee Road has set out on the north track beside our main south of 17th Street, 1 to 3
+  hoppers at Luedke's, up to 2 cars at the block works. The south track is left clear, for trains. ASSUMED.
+
+**Northfield's team tracks** (`data/northfield_team_yard_1950.json`; 25.7 to 26.3 mi): what the sources allow, not the
+whole yard.
+- *Sources.* CERA Bulletin 107, track map 2 (printed page 175; 3.4 m to the pixel): the "Passing Track; Wagner Brothers"
+  east of the northbound main from south of the station round its east platform and across Willow Road, and off it the
+  team yard's stubs by number: Tail Track (#1), (#2), Builders' Service #2 (#3), E. C. Weisenberg #2 / Avondale Mfg. Co.
+  (#4), A. Levernier (#5, dotted: removed), Northfield Block Co. #1 and #2 (#6, #7: two stubs pointing north, north of
+  Willow Road), E. C. Weisenberg #1; west of the line Northfield Siding (#9, Hubbard Woods Lumber & Coal) and Pure Oil
+  (#10). At that scale each stub is a few pixels: names, order and rough places along the line, no more. The Cook County
+  air photograph of 1938: the dealers' yard south-east of the station with a string of cars on a curving track, a white
+  yard north of Willow Road, lumber sheds and three oil tanks west of the tracks, the C&NW 70 m further west.
+- *Found.* The model's main line at Northfield lies about 13 m WEST of the photographed North Shore tracks (the
+  photograph's streets agree with today's map to about 5 m): it runs through the lumber sheds' site and its passing
+  track lies where the real main tracks did. The model's passing track ends at 25.98 mi, south of Willow Road; the
+  bulletin's runs on across the road to about 26.2 mi. The model's platforms are at 26.11 mi, north of Willow Road; the
+  bulletin has the station south of it. The model's C&NW is 19 m west of ours; the photographed one 70 m. None of
+  these is changed here.
+- *Laid* (4 tracks, 709 m, from the model's own tracks, so sharing its 13 m): `team_tail`, the Tail Track (#1), the
+  passing track carried on 76 m south of its south switch; `team_3` (Builders' Service #2), 168 m, off the passing
+  track by a switch facing south, 12.5 m beyond it; `team_4` (Weisenberg / Avondale), 229 m, off the passing track
+  south of the station and swinging away east to 49 m from it, the track of the photograph's string of cars;
+  `northfield_siding` (#9), 229 m on the west side north of Willow Road, off the southbound main by a switch facing
+  southbound trains, 7.5 m from our track and 7.5 m from the model's C&NW, on ground graded to it (today's ground dips
+  1.8 m there).
+- *Left out:* tracks #6 and #7 and the passing track's northern 445 m they leave; #2 and Weisenberg #1 (not told from
+  #3 and #4); #5 (removed, undated); Pure Oil (#10); the unnamed stub at 25.58 mi and Mystic Tape; every shed and tank.
+  ESTIMATED: every switch's place (CERA's map, to 40 m), the lines of tracks 3 and 4 (the photograph, relative to the
+  passing track). ASSUMED: which stub is which; the siding's 7.5 m; the cars (building materials on 3 and 4, coal and
+  lumber on the siding: 2 to 8 cars).
+
+**The Nash plant's sidings, Kenosha** (`data/nash_sidings_1950.json`; 60.9 to 61.5 mi). The plant's model
+(`src/edgewater_nash.cpp`) drew its sidings as three flat strips in its own plane, 19 m west and 11.5 and 17 m east of
+our northbound track, which the ground buried in places. They are taken out of the model and laid as side tracks:
+- *Sources.* The Kenosha County air photographs of 12 August 1937 and 21 August 1956 that the plant was traced from
+  (`data/prominent_wis.json`), registered by hand to the model's tracks (the web's rectified mosaic of 1937 stops south
+  of the plant): the track beds beside our line show as bands, 12 to 20 m west of our northbound track and 3 to 16 m
+  east of it (two tracks wide north of 61.25 mi), not as rails. CERA Bulletin 107, track map 9: "Nash Co.: i. p. 1931",
+  a spur west of the line from 61.27 to 61.38 mi; at Kenosha Tower "a Nash Co. track (i. p. 1931)" going off west at the
+  C&NW's crossing; the "51st St. Siding: i. b. 1942, 1947", a stub east of the northbound main; "Nash Co. Connection:
+  i. b. 1947, 1954" east at 61.71 mi. Today's map, which the model has: the C&NW's line across ours on the level at the
+  tower.
+- *Laid* (4 tracks, 2,111 m, all graded: today's ground lies up to 1.3 m below the rails). `nash_west`, the plant's
+  west siding (NOT the North Shore's): off the C&NW's line 68 m short of its crossing of ours, round to the north on
+  125 m, up the west side 15 m from our southbound track, across 60th Street, to a bumping post at 61.38 mi (800 m).
+  `nash_co_spur`, the North Shore's "Nash Co." spur of 1931 (145 m): off the southbound main at s = 98,602 m (61.27 mi)
+  by a switch that trails for southbound trains, north onto the west siding. `nash_east_1` (808 m): on from the dead end
+  of the 51st Street siding (the model's stub at 61.50 mi) south across 52nd Street, under the covered bridge and along
+  the east shops 8.5 m from our northbound track, to a bumping post by the power house. `nash_east_2` (358 m), 5 m
+  beyond it, from a switch south of the bridge.
+- ESTIMATED: every line (to about 4 m), the east tracks' ends. ASSUMED: that the east siding ran on from the 51st
+  Street siding (the bulletin draws that siding as a stub); who owned the west siding and where it left the C&NW;
+  the rails' height. *Left out:* the "Nash Co. Connection" of 61.71 mi (not certainly there in June 1950); the
+  plant's tracks inside its buildings; the 63rd Street siding, the 64th Street team track and Wisconsin Fuel & Supply
+  south of the tower (the first, "i. 1905" and in place in 1963, is not in the model).
+- *Cars:* 17, the same on every run (the owner's wish): automobile and box cars, six on the west siding, seven and four
+  on the east tracks. ASSUMED.
+
+**The spurs and team tracks, by rule** (`data/freight_spurs_1950.json`; 13 of the 67 the bulletin's maps name).
+Nothing here is traced: these are stubs laid by one rule from what `data/cera107_track.json` holds of each spur (its
+name, dates, side and place along the line, and for some its two ends), so that the dealers' cars have somewhere to
+stand. The rule: a stub on the mapped side, off the main track of that side by a switch that trails for trains running
+with the current (east of the line at the stub's north end, west at its south end: ASSUMED); 7.5 m from its main track,
+or, east of the line where the power company's towers stand, 15.5 m from our northbound track, beyond them; the
+map's ends where they were read (no more than 300 m), otherwise 120 m about the mapped place (ASSUMED); rails at the
+height of ours abreast, the ground graded to them. A spur is NOT laid where a street crosses within it, a station of
+the model stands within 90 m, a bridge or cut of our line lies within it, a track, a building or a tower of the scene
+is within 6 to 9.5 m, the ground beside the line is more than 1.6 m off the rails, our line curves too sharply for the
+turnout, or the place is one of those laid on its own or lies in Milwaukee; it may be moved 20 or 40 m along the line
+to clear a tower. Laid: the Dempster Street team track, Public Service Co. and Kutten Oil (21.85, 22.36, 24.00 mi,
+all beyond the towers); the 16th Street team track, North Shore Lumber & Supply, the 9th Street team track, Grand
+Avenue Lumber & Supply and the Grand Avenue team track at North Chicago and Waukegan (43.5 to 46.5 mi); Snap-On Tool,
+Gordon Lumber, Washington Road Fuel & Lumber, the team track of Lockwood Oil and McNeil Fuel, and the Berryville team
+track in Wisconsin (59.3 to 65.9 mi): 2,111 m. The file lists the 54 not laid, each with its reason (15 not certainly
+there in June 1950, 11 at the places laid on their own, 6 a street, 5 a station, 5 the ground, 4 a tower, 4 a track
+already there, and the rest singly). At most one car stands on each, suited to the dealer; none on about half of them
+in any run.
+
+**A strip tower and a track still in our own bed** (`tools/build_scene.py`, `tools/freight_tracks.py`
+`in_bed_points`). The scene builder lets no tower of the power company's strip (5.6 m east of our northbound track)
+stand within 5.5 m of a side track, our own passing tracks and crossovers excepted. The West Line leaves our northbound
+track at 42.15 mi and is 120 m in getting clear of it, so the tower at 42.18 mi would have had no place within the
+40 m it may move and would have been dropped. A freight track's points are therefore no bar to a tower while they lie
+within our own track bed (between our outer tracks and a metre beyond: 496 points, at the West Line's two ends, the
+crossovers, the first metres of each track leaving one of ours). Only those tracks' own points are excepted, so no other
+track's towers can change. Elsewhere east of the line these tracks keep clear of the strip but for their turnouts (the
+towers at 25.79 and 25.88 mi at Northfield are 10 m and 14 m from the team tracks' switches); the four towers of
+today's map that stand on the Oakton interchange's line (20.36 to 20.48 mi, 210 to 560 m west of us: a transmission
+line laid along the old track bed since) will have no place and will go at the next scene build.
+
+**The freight trains' moves between yard and main line** (`data/freight_moves_1950.json`, `tools/build_freight_moves.py`,
+which writes `src/gen/freight_moves.cpp`; the tables are declared in `src/freight_moves.h`). So that a freight can start
+and finish on a yard track and not on the main, each movement between a standing place and the main line is given as
+legs, and each leg as a chain of pieces of track in the order the train's leading end runs over them: a length of our
+northbound or southbound track, a length of a freight track of the files above, or a crossover the model already has.
+The tool turns each leg into one unbroken line of points no more than 5 m apart (3,239 points for the eight moves):
+a freight track's laid points with one more between each pair on the curve the world draws through them, the route's own
+stations and the points midway for the main tracks (the northbound track the route's line, the southbound its offset),
+and the piece's own end points at every switch, so that one piece ends exactly where the next begins. Each point carries
+the top of rail, the place along our line abreast of it, and whether it is on our northbound track, our southbound or
+neither. A leg is run one way (locomotive leading, or backing); where a train reverses the next leg starts at the point
+where the last ended. Every leg starts with a 300 m train standing wholly on it and ends with its leading end on the
+last point: on the main line it runs from 400 m short of the first switch until a 300 m train is 20 m clear of the last.
+- *The moves:* at Pettibone, out to the north (class track 1, north lead, West Line, northbound main at 42.90 mi), in
+  from the north (southbound main, the West Line's southbound track, the Commonwealth Avenue crossover, its northbound
+  track, north lead, track 1), out to the south (track 1, ladder, West Line, the northbound main against the current
+  from 42.15 mi to Downey's crossover at 42.04 mi, southbound main) and in from the south (northbound main, West Line,
+  ladder, class track 2 to its bumping post); at Oakton Street, in (southbound main, the lead at 20.77 mi, to stand
+  with its head 680 m along the lead) and out to the north (the lead, the southbound main against the current for 98 m,
+  the Oakton crossover, northbound main); at Racine, in from the south in three legs (north past the 21st Street
+  crossover, back through it to the southbound main, forward into the south interchange track) and out to the south
+  (the south track's switch at 69.62 mi onto the southbound main).
+- *Once the tracks are generated the tool takes them as generated.* `tools/build_branches.py` redraws the first 24 m of
+  every track at a switch as a cubic of its own, which would move these tracks' points by up to 0.2 m there (0.16 m on
+  the tracks the moves use). So when every laid point of a track has a generated point within 0.6 m in
+  `src/gen/branches.cpp`, the tool uses the generated points; until then the laid ones. It is to be run again after
+  `tools/build_branches.py` (it says how many tracks it found generated).
+- ASSUMED: all of it. Which tracks a train used and where it stood are in no source on disk; these are the plain
+  moves the track allows. At Oakton the second track lies south of where the train stands, so the locomotive's running
+  round between the move in and the move out is not a movement the track as laid provides for. Class tracks 1 and 2 at
+  Pettibone, the lead's first 700 m at Oakton and the south track at Racine carry no standing cars.
+
+**Cars standing on side tracks** (`src/sim.cpp`, `freight_stand_side`; the list is `src/freight_cuts.h`, written by
+`python3 tools/freight_tracks.py --cuts` from each place's `cars`). A cut is given by where it lies in the world: from
+its first point the cars stand coupled, by their lengths on their truck centres, along whatever side track lies within
+4 m of that point, towards a second point, as far as the track runs, at the height the track's rails are drawn at. A
+cut with no track under it is passed over, so the list stands in the code before the tracks are generated. Cars and
+numbers are drawn for each run from the cut's own list, as on the stub sidings; a cut is drawn far off as one mesh for
+each twelve cars. At Pettibone: mixed cars on class tracks 4, 6, 7, 8 and 10, coal on 5 and 9, a car or two on the rip
+track, two or three North Shore cabooses on the caboose track: 25 to 64 cars; class tracks 1 to 3 are left clear, for
+trains. With the other places the list is 33 cuts and 53 to 128 cars (Oakton 5 to 13, Racine 4 to 13, Northfield 2 to 8,
+Nash 17 always, the spurs 0 to 13), beside the 27 at most on the stub sidings: under 160 in all. ASSUMED, all of it. What a full yard costs: the main line passes 95 to 160 m from the standing cars, so from a
+train the 64 cars are 64 draws, nearly all in the mid form (70 to 220 triangles a car) and the nearest handful in the near
+form (1,300 to 2,300): some 8,000 to 25,000 triangles; from beyond 380 m the yard is 9 draws (one far mesh a cut) of 18
+to 36 triangles a car, about 2,000 triangles.
+
 ## Freight trains on the main line (not yet published)
 
 The computer runs freight trains with the passenger trains of the timetable (`src/freight_run.cpp`; in the train

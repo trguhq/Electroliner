@@ -1,0 +1,333 @@
+{
+ "what": "The freight trains' movements between a standing place in a yard and the main line in June 1950: Pettibone Yard, the Oakton Street interchange, the Racine interchange. tools/build_freight_moves.py makes each leg a line of points along the tracks' centre lines (src/gen/freight_moves.cpp, src/freight_moves.h); the engine runs a train along it. A leg is a chain of pieces in the order the train's leading end passes over them: [\"main\", \"N\" or \"S\", from, to] our northbound or southbound track between two places along the line (metres); [\"track\", name, from, to] a freight track of the places' files, between two distances along it from its first point (\"start\", \"end\", or {\"s\": the place of our line abreast}); [\"existing\", from, to] a crossover the model already has, from its end at one place along the line to its end at the other. \"join\": where the neighbouring piece ends or begins. dir +1: locomotive leading; -1: backing, caboose leading.",
+ "train_length": 300.0,
+ "how_long": "Every leg begins with a train of 300 m standing wholly on it (its trailing end on the leg's first point) and ends with the leading end on its last point. On the main line a leg runs 400 m short of the first switch and until a 300 m train is 20 m clear of the last; in a yard the standing places are chosen so that a 300 m train stands clear of every switch.",
+ "assumed": [
+  "all of it: which tracks a train used and where it stood are not recorded in the sources on disk; the moves are the plain ones the track allows",
+  "speeds: 10 mph on yard tracks and through hand-thrown switches and crossovers, 15 mph on the West Line and the interchange leads"
+ ],
+ "moves": [
+  {
+   "name": "pettibone_out_north",
+   "trains": [
+    951,
+    955
+   ],
+   "note": "Standing on class track 1 with the locomotive at the north end; out by the north lead onto the West Line's northbound track and onto the northbound main at North Chicago Junction (42.90 mi).",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "track",
+       "class_1",
+       150.0,
+       "end"
+      ],
+      [
+       "track",
+       "west_line_east",
+       "join",
+       "end"
+      ],
+      [
+       "main",
+       "N",
+       "join",
+       69360.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pettibone_in_from_north",
+   "trains": [
+    952,
+    956
+   ],
+   "note": "From the southbound main onto the West Line's southbound track at 42.90 mi, over the Commonwealth Avenue crossover to its northbound track, south along that against the current to the north lead's switch and into class track 1; stands with its head at the south end of track 1, clear of the ladder.",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "main",
+       "S",
+       69440.0,
+       "join"
+      ],
+      [
+       "track",
+       "west_line_west",
+       "end",
+       "join"
+      ],
+      [
+       "track",
+       "commonwealth_crossover",
+       "start",
+       "end"
+      ],
+      [
+       "track",
+       "west_line_east",
+       "join",
+       "join"
+      ],
+      [
+       "track",
+       "class_1",
+       "end",
+       43.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pettibone_out_south",
+   "trains": [
+    953,
+    958
+   ],
+   "note": "Standing on class track 1 with the locomotive at the south end; down the ladder onto the West Line's northbound track, onto the northbound main at 42.15 mi and south along it against the current to Downey's crossover (42.04 to 42.00 mi, facing for that move), over to the southbound main.",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "track",
+       "class_1",
+       343.0,
+       "start"
+      ],
+      [
+       "track",
+       "ladder",
+       "join",
+       "start"
+      ],
+      [
+       "track",
+       "west_line_east",
+       "join",
+       "start"
+      ],
+      [
+       "main",
+       "N",
+       "join",
+       "join"
+      ],
+      [
+       "existing",
+       67655.0,
+       67585.0
+      ],
+      [
+       "main",
+       "S",
+       "join",
+       67265.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pettibone_in_from_south",
+   "trains": [
+    954,
+    957
+   ],
+   "note": "From the northbound main onto the West Line at its south switch (42.15 mi, facing), up the ladder and into class track 2 to its bumping post. Track 2 rather than track 1, which the trains leaving use.",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "main",
+       "N",
+       67427.0,
+       "join"
+      ],
+      [
+       "track",
+       "west_line_east",
+       "start",
+       "join"
+      ],
+      [
+       "track",
+       "ladder",
+       "start",
+       "join"
+      ],
+      [
+       "track",
+       "class_2",
+       "start",
+       398.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "oakton_in",
+   "trains": [
+    953,
+    958
+   ],
+   "note": "From the southbound main into the interchange lead at 20.77 mi (facing), across Oakton Street; stands with its head 680 m along the lead, short of the second track's switch, its tail clear of the C&NW's connection.",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "main",
+       "S",
+       33832.0,
+       "join"
+      ],
+      [
+       "track",
+       "interchange_lead",
+       "start",
+       680.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "oakton_out_north",
+   "trains": [
+    954,
+    957
+   ],
+   "note": "Standing on the lead with the locomotive at the north end (it has run round by the second track); north out of the lead's switch onto the southbound main against the current, 98 m along it to the Oakton crossover (facing for that move) and over to the northbound main.",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "track",
+       "interchange_lead",
+       680.0,
+       "start"
+      ],
+      [
+       "main",
+       "S",
+       "join",
+       "join"
+      ],
+      [
+       "track",
+       "oakton_crossover",
+       "start",
+       "end"
+      ],
+      [
+       "main",
+       "N",
+       "join",
+       33910.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "racine_in",
+   "trains": [
+    951
+   ],
+   "note": "North on the northbound main past the 21st Street crossover (which trails for it); back through the crossover onto the southbound main; forward north along the southbound main against the current 126 m to the south interchange track's switch (facing for that move) and in; stands on the track's straight with its head 8 m short of 19th Street (a train of 250 m then has its tail clear of the coal dealer's switch; one of 300 m stands over that switch, still 105 m clear of 21st Street).",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "main",
+       "N",
+       111590.0,
+       112310.0
+      ]
+     ]
+    },
+    {
+     "dir": -1,
+     "path": [
+      [
+       "main",
+       "N",
+       112310.0,
+       "join"
+      ],
+      [
+       "existing",
+       111990.0,
+       111920.0
+      ],
+      [
+       "main",
+       "S",
+       "join",
+       111610.0
+      ]
+     ]
+    },
+    {
+     "dir": 1,
+     "path": [
+      [
+       "main",
+       "S",
+       111610.0,
+       "join"
+      ],
+      [
+       "track",
+       "interchange_south",
+       "end",
+       {
+        "s": 112528.0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "racine_out_south",
+   "trains": [
+    952
+   ],
+   "note": "Standing on the south interchange track with the locomotive at the south end; forward through the switch at 69.62 mi onto the southbound main.",
+   "legs": [
+    {
+     "dir": 1,
+     "path": [
+      [
+       "track",
+       "interchange_south",
+       {
+        "s": 112528.0
+       },
+       "end"
+      ],
+      [
+       "main",
+       "S",
+       "join",
+       111726.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

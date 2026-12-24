@@ -2462,7 +2462,7 @@ static void stop_areas_draw(const View& v) {
 struct StandCar { Placement p; unsigned char kind, livery; signed char lod; };
 static StandCar FCARS[1024]; static int NFCARS = 0, NFIXED = 0;
 struct StandGroup { int first, n; V3 mid; double rad; Mesh far; };      // far: its cars' far forms in one mesh, about mid
-static StandGroup FGROUP[64]; static int NFGROUP = 0, FSTAND_LINE = -1;
+static StandGroup FGROUP[192]; static int NFGROUP = 0, FSTAND_LINE = -1;
 static Mesh FMESH[FR_KINDS][FR_MAX_LIVERIES][FR_LODS], FINSIDE[FR_KINDS];
 static const Mesh& freight_inside(int kind) { Mesh& m = FINSIDE[kind]; if (!m.id) { MeshBuilder mb; freight_build_inside(mb, kind, 0); m = mb.finish(); } return m; }
 static const Mesh& freight_mesh(int kind, int livery, int lod) {
@@ -2516,6 +2516,80 @@ static unsigned FREIGHT_SEED = 0;
 void sim_freight_seed(unsigned seed) { freight_run_seed(seed); if (seed != FREIGHT_SEED) { FREIGHT_SEED = seed; FSTAND_LINE = -1; } }
 extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
 static int freight_kind_of(char c) { const char* k = "barhgtfcLKEP"; for (int i = 0; k[i]; i++) if (k[i] == c) return i; return FR_BOX; }
+// Cars standing on the side tracks (src/gen/branches.cpp: the yards, interchange tracks and spurs laid by tools/freight_tracks.py,
+// docs/DATA.md "The freight trackage"). A cut is given by where it lies in the world, not by the track it is on: from (ax, az)
+// (x east, z south, metres, as everywhere) the cars stand coupled along whatever side track lies under that point, towards
+// (bx, bz), as far as the track runs. A cut with no side track within SIDE_REACH of its first point is passed over without a
+// word: so the list can stand here before the tracks are generated, and a track taken up again takes its cars with it. The
+// cars and their numbers are drawn from each cut's own list as the stub sidings' are (two letters a car; nmax 0: those cars,
+// always, as by the Nash plant). ASSUMED, all of it, as above: what each place took, not what stood there on a given day.
+struct SideCut { float ax, az, bx, bz; const char* cars; int nmin, nmax; };
+#include "freight_cuts.h"
+const double SIDE_REACH = 4.0, SIDE_GROUP = 12;
+// the piece of side track nearest (x, z), if one lies within reach: the point that begins it, and how far along it (0 to 1)
+static bool side_track_near(double x, double z, double reach, int& seg, double& u) {
+    double best = reach * reach; bool hit = false;
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.next < 0 || m_abs(p.x - x) > reach + 12 || m_abs(p.z - z) > reach + 12 || !rail_here(i) || (p.kind & (1 | 4096 | 8192))) continue;      // (not on the 'L' structure, in a cut or in tunnel)
+        const SceneRail& q = BRANCH_RAILS[p.next];
+        const double dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz, t = l2 > 1e-9 ? m_clamp(((x - p.x) * dx + (z - p.z) * dz) / l2, 0, 1) : 0;
+        const double ex = p.x + dx * t - x, ez = p.z + dz * t - z, d2 = ex * ex + ez * ez;
+        if (d2 < best) { best = d2; hit = true; seg = i; u = t; }
+    }
+    return hit;
+}
+// the point `dist` metres along that track from (seg, u), the way dir runs (+1 as its points run, -1 against them), at the
+// height its rails are drawn at; false where the track ends first
+static bool side_track_along(const RouteData& rd, int seg, double u, int dir, double dist, V3& out) {
+    int i = seg; double t = u;
+    for (int guard = 0; guard < 4000; guard++) {
+        const SceneRail& p = BRANCH_RAILS[i]; if (p.next < 0) return false;
+        const SceneRail& q = BRANCH_RAILS[p.next];
+        const double L = m_sqrt((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z)), left = dir > 0 ? (1 - t) * L : t * L;
+        if (dist <= left) {
+            const double t2 = L > 1e-6 ? t + dir * dist / L : t, ya = world_side_rail_height(rd, i), yb = world_side_rail_height(rd, p.next);
+            out = V3{p.x + (q.x - p.x) * t2, ya + (yb - ya) * t2, p.z + (q.z - p.z) * t2}; return true;
+        }
+        dist -= left;
+        if (dir > 0) { if (q.next < 0) return false; i = p.next; t = 0; }
+        else { if (i == 0 || BRANCH_RAILS[i - 1].next != i) return false; i--; t = 1; }
+    }
+    return false;
+}
+static void freight_group_close(StandGroup& gr) {
+    gr.mid = V3{0, 0, 0}; for (int i = 0; i < gr.n; i++) gr.mid = gr.mid + FCARS[gr.first + i].p.o * (1.0 / gr.n);
+    gr.rad = 0; for (int i = 0; i < gr.n; i++) gr.rad = m_max(gr.rad, length(FCARS[gr.first + i].p.o - gr.mid) + 10.0);
+}
+static void freight_stand_side(const RouteData& rd) {
+    const int NG = (int)(sizeof FGROUP / sizeof FGROUP[0]), seed = (int)(FREIGHT_SEED % 100003u);
+    for (int ci = 0; ci < NSIDE_CUTS; ci++) {
+        const SideCut& cut = SIDE_CUTS[ci]; int seg = 0; double u = 0;
+        if (NFGROUP >= NG || !side_track_near(cut.ax, cut.az, SIDE_REACH, seg, u)) continue;
+        const SceneRail& p = BRANCH_RAILS[seg]; const SceneRail& q = BRANCH_RAILS[p.next];
+        const int dir = (q.x - p.x) * (cut.bx - cut.ax) + (q.z - p.z) * (cut.bz - cut.az) >= 0 ? 1 : -1;
+        int pool = 0; while (cut.cars[pool * 2] && cut.cars[pool * 2 + 1]) pool++;
+        const int want = cut.nmax ? cut.nmin + (int)(hash2(seed + ci * 137 + 71, 983) * (cut.nmax - cut.nmin + 0.999)) : pool;
+        StandGroup* gr = nullptr; double pos = 0;
+        for (int k = 0; k < want; k++) {
+            const char* c = cut.cars + 2 * (cut.nmax ? (int)(hash2(seed + ci * 137 + k * 17 + 9, 617) * pool * 0.9999) : k);
+            const int kind = freight_kind_of(c[0]), liv = (c[1] - '0') % freight_liveries(kind); const double len = freight_length(kind), tc = freight_truck_centres(kind);
+            V3 a, b;
+            if (NFCARS >= 1000 || !side_track_along(rd, seg, u, dir, pos + len / 2 + tc / 2, a) || !side_track_along(rd, seg, u, dir, pos + len / 2 - tc / 2, b)) break;      // the track ends: no more cars
+            V3 e; if (!side_track_along(rd, seg, u, dir, pos + len + 1.5, e)) break;                    // (a car's length clear of the track's end, and a little more for a bumping post)
+            if (!gr || gr->n >= SIDE_GROUP) {                                                          // a long cut is drawn far off in groups of a dozen
+                if (gr) { freight_group_close(*gr); NFGROUP++; gr = nullptr; }
+                if (NFGROUP >= NG) break;
+                gr = &FGROUP[NFGROUP]; gr->first = NFCARS; gr->n = 0; gr->far = Mesh{};
+            }
+            if (hash2(k * 7 + ci * 13 + seed, 23) < 0.5) { const V3 t = a; a = b; b = t; }              // which way round a car stands is chance
+            const V3 fwd = normalize(a - b); Placement pl; pl.o = (a + b) * 0.5; pl.x = normalize(cross(fwd, V3{0, 1, 0})); pl.y = cross(pl.x, fwd); pl.z = fwd * -1.0;
+            FCARS[NFCARS++] = StandCar{pl, (unsigned char)kind, (unsigned char)liv, -1}; gr->n++;
+            pos += len;
+        }
+        if (gr && gr->n) { freight_group_close(*gr); NFGROUP++; }
+    }
+}
 static void freight_stand_line() {
     for (int i = 0; i < NFGROUP; i++) if (FGROUP[i].far.id) mesh_free(FGROUP[i].far);
     const int tools = NFCARS - NFIXED; StandCar keep[64]; const int nk = tools < 64 ? (tools > 0 ? tools : 0) : 64;
@@ -2551,6 +2625,7 @@ static void freight_stand_line() {
             NFGROUP++; nsl_siding_block(sc);
         }
     }
+    freight_stand_side(line_route());
     NFIXED = NFCARS;
     for (int i = 0; i < nk; i++) FCARS[NFCARS++] = keep[i];
 }
