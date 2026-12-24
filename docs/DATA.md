@@ -11910,13 +11910,24 @@ four times when an order comes and at each change, takes no clicks, stands while
 goes after twenty seconds. The High-vis HUD is as it was. The switch itself is set by the dispatcher: the driver has
 only to slow for it and stop wholly inside. A free run has no other trains, so no order comes on one.
 
-**Railings joined to the body.** The owner (24 December 2026), of a cab view of 455: "there are gaps between the railing
-and body of loco... don't leave gaps like that". On the two steeple cabs (455 and the pups) the rail along each hood
-began 15 cm short of the cab's end wall and ran 55 cm on past its last post: it now starts at the wall and ends on a
-post. On all four locomotives the end railing's bar stopped in the air at the opening in the middle: it has a post
-there now. The lowered trolley pole's end hung over the hood: it lies in a hook on a post (ASSUMED: its form; the
-pup's is 18 cm further in, its hood being shorter). On 459 the hood's hand rail stood off the hood with nothing
-holding it in the form drawn beyond the nearest: it lies against the hood there.
+**Railings joined to the body; poles held by their ropes.** The owner (24 December 2026), of cab views of 455: "there
+are gaps between the railing and body of loco... don't leave gaps like that", then "there are still gaps below the
+poles of the railing", then of a picture from an older build "the poles in that render are sitting in the air".
+- On the two steeple cabs (455 and the pups) the rail along each hood began 15 cm short of the cab's end wall, ran
+  55 cm on past its last post, and its posts stood 2 cm outside the battery hood's side at the height of a top that is
+  chamfered away there, so that from the cab their feet were in the air. The rail now starts at the wall and ends on a
+  post, and the posts stand on the hood's flat top, 3 cm in from its edge (on the deck beside the pup's narrow hood),
+  sunk a centimetre into it. `hood_top()` gives the top's height at any place along it.
+- On all four locomotives the end railing's bar stopped in the air at the opening in the middle: it has a post there.
+- On 459 the hood's hand rail stood off the hood with nothing holding it in the form drawn beyond the nearest: it lies
+  against the hood there.
+- **The lowered poles.** They were drawn with their ends in the air (on the steeple cabs sloping down towards the hood;
+  on 459 and 458 standing 2 to 3 m out past the pole board), and for a few hours on a hook of my own making. The
+  bulletin's drawings (455 on p. 161, 459 on p. 167) show what holds a lowered pole: its rope, drawn down to a catcher
+  on the hood's end, with no hook. On 455 the pole lies nearly level above the hood, its base 0.9 m from the cab's
+  middle and its head 4.26 m from it and 4.64 m above the rail; on 459 both poles of an end lie just above the board
+  and their two ropes run to one point at the hood's end. They are drawn so now, each with its rope and a catcher.
+  ASSUMED: that the pups' and 458's were held the same way; the catcher's form.
 
 **Red on the maps.** Both bitmaps had the whole of the model's track painted red, and the model's track runs on some
 4.8 miles south of Roosevelt Road (for the 'L' trains), where no North Shore train went; on the map of a run the thin

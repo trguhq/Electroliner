@@ -1220,7 +1220,7 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
     arch(mb, roof, FW + 0.08, -(CL + 0.10), CL + 0.10, near ? 8 : 4, roofc, 0.05);
     // ---- on the roofs: a board over each hood for its two poles, the poles down and hooked
     for (int e = -1; e <= 1; e += 2) {
-        const double z0 = e * 0.85, z1 = e * 4.60, by = 4.22;
+        const double z0 = e * 0.85, z1 = e * 4.60, by = 4.22, catchY = boxcab ? 3.95 : HT; const Col ropec = rgb(0.50, 0.45, 0.36);
         box(mb, -0.46, 0.46, by - 0.04, by, z0, z1, rgb(0.30, 0.27, 0.24), PY | NY | NX | PX | NZ | PZ);
         if (!near) continue;
         for (int k = 0; k < 3; k++) for (int sd = -1; sd <= 1; sd += 2) { const double z = e * (1.9 + k * 1.25); box(mb, sd * 0.40, sd * 0.44, HT, by - 0.04, z - 0.02, z + 0.02, iron, AROUND); }
@@ -1230,7 +1230,12 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
             if (WORKING && e > 0 && k == 0) continue;
             qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0});
             if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF);               // its wheel or shoe
+            // Its rope, from the pole's head down to the catcher on the hood's end: that is what holds a lowered pole down
+            // (the bulletin's drawing, p. 167, has both ropes of an end run to one point at the hood's end, and no hook).
+            // Without it the pole's end stood out 2 to 3 m past the board with nothing under it.
+            { const V3 c = {x * 0.4, catchY + 0.16, e * (HE - 0.10)}, rw = {0.012, 0, 0}, ru = {0, 0, 0.012}; qf(mb, b - rw, b + rw, c + rw, c - rw, ropec, V3{0, 0, (double)e}); qf(mb, b - ru, b + ru, c + ru, c - ru, ropec, V3{1, 0, 0}); }
         }
+        box(mb, -0.16, 0.16, catchY - 0.01, catchY + 0.16, e * (HE - 0.17), e * (HE - 0.03), iron, ALLF);                       // the catchers
     }
     for (double z : TZ) motor_truck(mb, z, lod, black, tread, wface);
     for (int e = -1; e <= 1; e += 2) coupler(mb, e, FE, PULL, lod, rust);
@@ -1378,13 +1383,18 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
         if (near) { pierced(mb, 1, e, T.CL, 0, -T.CW, T.CW, T.deck, T.eave, ew, 2, body, false); panes(mb, 1, e, T.CL, 0, ew, 2, clr, scale(body, 1.8), false); }
         else eq(mb, e, T.CL, -T.CW, T.CW, T.deck, T.eave, body);
         for (int k = 0; k < 6; k++) { const double xa = -T.CW + 2 * T.CW * k / 6, xb = -T.CW + 2 * T.CW * (k + 1) / 6; qf(mb, EP(e, T.CL, e * xa, T.eave), EP(e, T.CL, e * xb, T.eave), EP(e, T.CL, e * xb, roof(xb)), EP(e, T.CL, e * xa, roof(xa)), body, V3{0, 0, (double)e}); }
-        // a pole for each way of running, down along the hood and hooked
-        const double hookZ = m_min(5.00, T.HE - 0.30);      // (on the hood's flat top, short of the slope at its end)
-        const double by = T.crown + 0.06; const V3 a = {e * 0.22, by + 0.14, e * 0.45}, b = {e * 0.10, T.h1 + 0.55, e * hookZ}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
+        // A pole for each way of running. Lowered, it lies nearly level above the hood, a little higher at its head than at
+        // its base, and what holds it there is its rope, drawn down to the catcher on the hood's end (the bulletin's drawing
+        // of 455, p. 161: base 0.9 m from the cab's middle, head 4.26 m from it and 4.64 m above the rail). It was drawn
+        // sloping down to the hood with its end in the air, and then on a hook of my own making: there is no hook.
+        const double by = T.crown + 0.06; const V3 a = {e * 0.22, by + 0.14, e * 0.90}, b = {e * 0.10, T.crown + 0.89, e * 4.26}, w = {0.022, 0, 0}, u = {0, 0.022, 0};
         if (near) box(mb, a.x - 0.14, a.x + 0.14, by, by + 0.14, a.z - 0.20, a.z + 0.20, iron, AROUND | PY);
-        // the pole's hook: a post on the hood with a fork at its top, which the lowered pole lies in (the pole's end hung in the air)
-        if (near) { const double yh = hood_top(hookZ) - 0.012; box(mb, b.x - 0.02, b.x + 0.02, yh, b.y - 0.02, b.z - 0.02, b.z + 0.02, iron, AROUND); box(mb, b.x - 0.07, b.x + 0.07, b.y - 0.06, b.y - 0.02, b.z - 0.03, b.z + 0.03, iron, ALLF); }
-        if (near && !(WORKING && e > 0)) { qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0}); if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF); }
+        if (near) box(mb, -0.10, 0.10, T.h1 - 0.012, T.h1 + 0.15, e * (T.HE - 0.36), e * (T.HE - 0.24), iron, ALLF);               // the catcher, on the hood's flat top by its end
+        if (near && !(WORKING && e > 0)) {
+            qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0}); qf(mb, a - u, a + u, b + u, b - u, iron, V3{1, 0, 0}); if (close) box(mb, b.x - 0.03, b.x + 0.03, b.y - 0.07, b.y + 0.07, b.z - 0.10, b.z + 0.10, brass, ALLF);
+            const V3 c = {0.0, T.h1 + 0.15, e * (T.HE - 0.30)}, rw = {0.012, 0, 0}, ru = {0, 0, 0.012}; const Col ropec = rgb(0.50, 0.45, 0.36);
+            qf(mb, b - rw, b + rw, c + rw, c - rw, ropec, V3{0, 0, (double)e}); qf(mb, b - ru, b + ru, c + ru, c - ru, ropec, V3{1, 0, 0});
+        }
     }
     arch(mb, roof, T.CW + 0.08, -(T.CL + 0.14), T.CL + 0.14, near ? 8 : 4, roofc, 0.05);
     if (near) { box(mb, -0.42, 0.42, T.crown + 0.02, T.crown + 0.06, -T.CL, T.CL, rgb(0.28, 0.25, 0.22), PY | NX | PX | NZ | PZ); tube_y(mb, -0.55, 0.0, 0.045, roof(0.55), roof(0.55) + 0.22, 6, iron, false); tube_y(mb, -0.55, 0.0, 0.14, roof(0.55) + 0.22, roof(0.55) + 0.40, 8, brass, true); }
@@ -1451,8 +1461,8 @@ bool freight_pole(int kind, V3& base, V3& rest, double& behindMid) {
     switch (kind) {
     case FR_LOCO_459: base = V3{-0.20, 4.36, 2.14}; rest = V3{-0.08, 4.54, 6.76}; break;
     case FR_LOCO_458: base = V3{-0.20, 4.29, 2.14}; rest = V3{-0.08, 4.47, 6.76}; break;
-    case FR_LOCO_455: base = V3{0.22, ST_455.crown + 0.20, 0.45}; rest = V3{0.10, ST_455.h1 + 0.55, ST_455.HE - 0.30}; break;
-    case FR_LOCO_PUP: base = V3{0.22, ST_PUP.crown + 0.20, 0.45}; rest = V3{0.10, ST_PUP.h1 + 0.55, ST_PUP.HE - 0.30}; break;
+    case FR_LOCO_455: base = V3{0.22, ST_455.crown + 0.20, 0.90}; rest = V3{0.10, ST_455.crown + 0.89, 4.26}; break;
+    case FR_LOCO_PUP: base = V3{0.22, ST_PUP.crown + 0.20, 0.90}; rest = V3{0.10, ST_PUP.crown + 0.89, 4.26}; break;
     default: return false;
     }
     behindMid = base.z;
