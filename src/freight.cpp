@@ -1244,6 +1244,12 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
 // The inside of a locomotive's cab about zc: half width W, half length L, floor F, ceiling top; windows in its sides and in
 // the ends named by `ends` (1 the -z end, 2 the +z end: the others are blank bulkheads), a driving position at each such
 // end in the right-hand corner. ASSUMED throughout.
+// The seat of the driving position at end e (-1 the -z end, +1 the +z end) of such a cab: the middle of its top.
+// (close up to the end window and against the side wall, as a motorman sat in a cab whose end lights are narrow ones beside
+// the hood; the controller and the brake stand are at his other hand, inboard of him)
+V3 cab_seat(double W, double L, double F, double zc, int e) { return V3{-e * (W - 0.30), F + 0.66, zc + e * (L > 1.0 ? L - 0.72 : L - 0.80)}; }
+// ... and the eye of the man sitting on it, facing that end: 0.68 m over the seat and a little forward of its middle
+V3 cab_eye(double W, double L, double F, double zc, int e) { const V3 st = cab_seat(W, L, F, zc, e); return V3{st.x, st.y + 0.68, st.z + e * 0.12}; }
 void cab_inside(MB& mb, double W, double L, double F, double top, double zc, const Win* sideNeg, const Win* sidePos, int nside, const Win* endw, int nend, int ends, bool heater) {
     double sill = top; for (int k = 0; k < nend; k++) if (endw[k].y0 < sill) sill = endw[k].y0;      // the gauges go on the wall under the end windows, not in their glass
     const Col lining = rgb(0.56, 0.61, 0.53), floorc = rgb(0.30, 0.25, 0.20), ceil = rgb(0.68, 0.71, 0.64), iron = rgb(0.11, 0.11, 0.12), grey = rgb(0.27, 0.28, 0.29), seat = rgb(0.22, 0.13, 0.09), brass = rgb(0.66, 0.53, 0.24), dial = rgb(0.86, 0.85, 0.78);
@@ -1255,12 +1261,12 @@ void cab_inside(MB& mb, double W, double L, double F, double top, double zc, con
         const bool drive = ends & (e < 0 ? 1 : 2); const double Z = e * zc + L;
         pierced(mb, 1, e, Z, 0, -W, W, F, top, endw, drive ? nend : 0, lining, true);
         if (!drive) continue;
-        const double cx = -e * (W - 0.35), bz = zc + e * (L - 0.32), sz = zc + e * (L > 1.0 ? L - 0.96 : L - 0.80);
+        const V3 st = cab_seat(W, L, F, zc, e); const double sx = st.x, cx = st.x + e * 0.46, bz = zc + e * (L - 0.32), sz = st.z;      // (cx: the controller, inboard of the seat)
         box(mb, cx - 0.17, cx + 0.17, F, F + 0.98, bz - 0.17, bz + 0.17, iron, ALLF); box(mb, cx - 0.20, cx + 0.20, F + 0.98, F + 1.02, bz - 0.20, bz + 0.20, grey, ALLF);       // the controller
         box(mb, cx - 0.02, cx + 0.02, F + 1.02, F + 1.10, bz - 0.02, bz + 0.02, brass, ALLF); box(mb, cx - 0.02, cx + 0.24, F + 1.08, F + 1.11, bz - 0.02, bz + 0.02, brass, ALLF);
         box(mb, cx + e * 0.36 - 0.05, cx + e * 0.36 + 0.05, F, F + 0.92, bz - 0.05, bz + 0.05, grey, ALLF); box(mb, cx + e * 0.36 - 0.09, cx + e * 0.36 + 0.09, F + 0.92, F + 1.00, bz - 0.09, bz + 0.09, iron, ALLF);      // the brake stand
         box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.20, F + 1.00, F + 1.025, bz - 0.015, bz + 0.015, brass, ALLF); box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.015, F + 1.00, F + 1.025, bz - e * 0.18, bz + e * 0.02, brass, ALLF);
-        box(mb, cx - 0.03, cx + 0.03, F, F + 0.58, sz - 0.03, sz + 0.03, grey, ALLF); box(mb, cx - 0.19, cx + 0.19, F + 0.58, F + 0.66, sz - 0.19, sz + 0.19, seat, ALLF);                    // the seat
+        box(mb, sx - 0.03, sx + 0.03, F, F + 0.58, sz - 0.03, sz + 0.03, grey, ALLF); box(mb, sx - 0.19, sx + 0.19, F + 0.58, F + 0.66, sz - 0.19, sz + 0.19, seat, ALLF);                    // the seat
         for (int k = 0; k < 2; k++) {                                                                                   // two gauges on the end wall
             const double gx = -e * (0.42 + k * 0.26) * (W > 1.2 ? 1 : 0.8), gy = sill - 0.17, r = 0.085, gz = zc + e * (L - 0.02);
             for (int j = 0; j < 8; j++) { const double a0 = TAU * j / 8, a1 = TAU * (j + 1) / 8; tf(mb, V3{gx, gy, gz}, V3{gx + r * m_cos(a0), gy + r * m_sin(a0), gz}, V3{gx + r * m_cos(a1), gy + r * m_sin(a1), gz}, dial, V3{0, 0, -(double)e}); }
@@ -1269,13 +1275,16 @@ void cab_inside(MB& mb, double W, double L, double F, double top, double zc, con
     if (heater) box(mb, -0.34, 0.34, F, F + 0.80, zc - 0.28, zc + 0.28, grey, ALLF);
     box(mb, -0.07, 0.07, top - 0.20, top - 0.06, zc - 0.07, zc + 0.07, lamp, ALLF);
 }
+// a cab's box: half width, half length, floor, ceiling, and where its middle is along the locomotive (458: either end's)
+struct CabBox { double W, L, F, top, zc; };
+const CabBox CAB_459 = {1.37, 1.48, 1.78, 3.76, 0}, CAB_458 = {1.34, 0.79, 1.78, 3.60, 5.92};
 void loco459_inside(MB& mb) {
     const Win w2[2] = {{-0.97, -0.05, 2.83, 3.61}, {0.03, 0.92, 2.83, 3.61}}, lights[2] = {{-1.30, -0.92, 2.50, 3.62}, {0.92, 1.30, 2.50, 3.62}};
-    cab_inside(mb, 1.37, 1.48, 1.78, 3.76, 0, w2, w2, 2, lights, 2, 3, true);
+    cab_inside(mb, CAB_459.W, CAB_459.L, CAB_459.F, CAB_459.top, CAB_459.zc, w2, w2, 2, lights, 2, 3, true);
 }
 void loco458_inside(MB& mb) {          // a cab at each end, 1.6 m deep behind its windscreen; its side window is the body's end one
     const Win ew[3] = {{-1.18, -0.42, 2.55, 3.30}, {-0.22, 0.22, 2.62, 3.25}, {0.42, 1.18, 2.55, 3.30}}, s1[1] = {{-6.25, -5.35, 2.55, 3.30}}, s2[1] = {{5.35, 6.25, 2.55, 3.30}};
-    for (int e = -1; e <= 1; e += 2) cab_inside(mb, 1.34, 0.79, 1.78, 3.60, e * 5.92, s1, s2, 1, ew, 3, e < 0 ? 1 : 2, false);
+    for (int e = -1; e <= 1; e += 2) cab_inside(mb, CAB_458.W, CAB_458.L, CAB_458.F, CAB_458.top, e * CAB_458.zc, s1, s2, 1, ew, 3, e < 0 ? 1 : 2, false);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1400,10 +1409,11 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
     if (near) { box(mb, -0.42, 0.42, T.crown + 0.02, T.crown + 0.06, -T.CL, T.CL, rgb(0.28, 0.25, 0.22), PY | NX | PX | NZ | PZ); tube_y(mb, -0.55, 0.0, 0.045, roof(0.55), roof(0.55) + 0.22, 6, iron, false); tube_y(mb, -0.55, 0.0, 0.14, roof(0.55) + 0.22, roof(0.55) + 0.40, 8, brass, true); }
     for (int e = -1; e <= 1; e += 2) { motor_truck(mb, e * T.tz, lod, black, tread, wface); coupler(mb, e, T.FE, T.pull, lod, rust); }
 }
+CabBox steeple_cab(const Steeple& T) { return CabBox{T.CW - 0.04, T.CL - 0.04, T.deck + 0.42, T.eave + 0.05, 0}; }
 void steeple_inside(MB& mb, const Steeple& T) {
-    const Win* sw = T.battery ? W455_SIDE : WPUP_SIDE; const Win* ew = T.battery ? W455_END : WPUP_END;
-    if (T.battery) { const Win all[2] = {{sw[0].u0 + 0.08, sw[0].u1 - 0.08, 2.62, 3.14}, sw[1]}; cab_inside(mb, T.CW - 0.04, T.CL - 0.04, T.deck + 0.42, T.eave + 0.05, 0, all, all, 2, ew, 2, 3, true); }
-    else cab_inside(mb, T.CW - 0.04, T.CL - 0.04, T.deck + 0.42, T.eave + 0.05, 0, sw, sw, 2, ew, 2, 3, true);
+    const Win* sw = T.battery ? W455_SIDE : WPUP_SIDE; const Win* ew = T.battery ? W455_END : WPUP_END; const CabBox C = steeple_cab(T);
+    if (T.battery) { const Win all[2] = {{sw[0].u0 + 0.08, sw[0].u1 - 0.08, 2.62, 3.14}, sw[1]}; cab_inside(mb, C.W, C.L, C.F, C.top, C.zc, all, all, 2, ew, 2, 3, true); }
+    else cab_inside(mb, C.W, C.L, C.F, C.top, C.zc, sw, sw, 2, ew, 2, 3, true);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1477,14 +1487,17 @@ bool freight_headlamp(int kind, V3& lamp) {
     default: return false;
     }
 }
-// ASSUMED: where the motorman's eye is in each locomotive's cab, at the right-hand window of its leading (A) end, and a
-// trainman's at the right-hand window of the caboose's cupola, looking forward along the train.
+// The motorman's eye in each locomotive: where he sits, on the seat of the driving position at its leading (A) end, in the
+// right-hand corner of the cab (cab_eye: the one rule for every cab, from the seat the cab is drawn with). It was set
+// by hand for each, up against the glass, until 0.2.83, and the view showed nothing of the cab. A trainman's is at the
+// right-hand window of the caboose's cupola, looking forward along the train (ASSUMED).
 bool freight_cab_eye(int kind, V3& eye) {
+    auto at = [&](const CabBox& C, double zc) { eye = cab_eye(C.W, C.L, C.F, zc, -1); return true; };
     switch (kind) {
-    case FR_LOCO_459: eye = V3{1.10, 3.12, -1.30}; return true;
-    case FR_LOCO_458: eye = V3{0.80, 2.98, -6.20}; return true;
-    case FR_LOCO_455: eye = V3{0.80, 3.12, -1.20}; return true;
-    case FR_LOCO_PUP: eye = V3{1.10, 3.05, -1.30}; return true;
+    case FR_LOCO_459: return at(CAB_459, CAB_459.zc);
+    case FR_LOCO_458: return at(CAB_458, -CAB_458.zc);
+    case FR_LOCO_455: return at(steeple_cab(ST_455), 0);
+    case FR_LOCO_PUP: return at(steeple_cab(ST_PUP), 0);
     case FR_CABOOSE: eye = V3{0.98, 3.80, CB_CZ - 0.30}; return true;
     default: return false;
     }

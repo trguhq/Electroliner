@@ -343,12 +343,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // The freight locomotives, each a train to drive like the others: its own jobs are its timetable (freight.json names the
     // locomotive at the head of each), and on a free run it has the train of the first of them. (The owner, 24 December
     // 2026: locomotives to pick from, not a "freight" entry; the description says what they do.)
-    { id: 'loco459', loco: '459', run: 0, name: 'Locomotive 459', img: 'train_loco459.png', about: 'Steeple-cab freight locomotive of 1941, from the Oregon Electric. Works the freight to Kenosha and Racine: slow to start, slower to stop, and it clears the main for every passenger train.' },
-    { id: 'loco458', loco: '458', run: 6, name: 'Locomotive 458', img: 'train_loco458.png', about: 'Its mate from the Oregon Electric, a cab at each end. Heads the coal train for Great Lakes with 459 coupled behind: some 1,700 tons at 25 miles an hour.' },
-    { id: 'loco455', loco: '455', run: 2, name: 'Locomotive 455', img: 'train_loco455.png', about: 'One of the trolley-battery pair of 1927. Works the Skokie Valley local freight between Pettibone Yard and the Chicago & North Western interchange at Oakton Street.' },
-    { id: 'loco453', loco: 'pup', run: 4, name: 'Locomotive 453', img: 'train_loco453.png', about: 'A 50-ton General Electric steeple cab, one of the crews\' "pups". Works the way freight to Zion: three or four cars and a caboose.' },
-    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Linden Avenue, Wilmette, through Evanston to Howard, then express to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
-    { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: start at any station and walk or fly anywhere along the line, at any hour, while the timetable trains run. W A S D move, Q and E down and up, Shift faster, right-drag to look.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
+    { id: 'loco459', loco: '459', run: 0, name: 'Locomotive 459', img: 'train_loco459.png', about: 'Steeple-cab freight locomotive of 1941: the freight to Kenosha and Racine.' },
+    { id: 'loco458', loco: '458', run: 6, name: 'Locomotive 458', img: 'train_loco458.png', about: 'Twin of 459 with a cab at each end: heads the coal train for Great Lakes.' },
+    { id: 'loco455', loco: '455', run: 2, name: 'Locomotive 455', img: 'train_loco455.png', about: 'Trolley-battery locomotive of 1927: the Skokie Valley local freight.' },
+    { id: 'loco453', loco: 'pup', run: 4, name: 'Locomotive 453', img: 'train_loco453.png', about: 'A 50-ton steeple cab, one of the crews\' "pups": the way freight to Zion.' },
+    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush-hour express of 4000-series cars: Wilmette through Evanston to the Loop.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
+    { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: walk or fly anywhere along the line, at any hour.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
   ];
   for (const k of TRAINS) if (k.loco) { k.kinds = ['freight']; k.cars = () => 0; const first = k.run; k.freight = (tr) => (tr && tr.run >= 0 ? tr.run : first); }
   for (const k of TRAINS) k.lines = k.lines || [0];

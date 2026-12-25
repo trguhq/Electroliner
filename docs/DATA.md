@@ -12489,3 +12489,22 @@ Asked for by the owner on 25 December 2026: "fix that bridge", with no change to
   will show the same fault until then; none other was looked for. The banks end at the bridges as plain slopes, with
   no abutments, and the two bridges are drawn as the 'L' is, a deck on bents, not as plate girders. A tongue of bank
   laps the walk on the south-west side about 85 m from our line.
+
+## The motorman's seat in the freight locomotives; shorter descriptions in the chooser (0.2.84)
+
+Asked for by the owner on 25 December 2026.
+
+- **The driving view of the four locomotives** was set by hand for each, up against the end window's glass, and showed
+  nothing of the cab: on 459 only the side of the hood. It is now where the motorman sits: one rule for every cab
+  (`freight.cpp` `cab_seat`, `cab_eye`), from the seat the cab's inside is drawn with, 0.68 m over the seat and a little
+  forward of its middle. The seat is close up to the end window and against the side wall, the controller and brake
+  stand inboard of it (ASSUMED, as the whole of each cab's inside is). Rendered from the seat of all four on the main
+  line: the end wall, its window and the controller show, and the track ahead through the window; on 459 and the pups
+  the window is the narrow light beside the hood, as the locomotives had it.
+- **The chooser's descriptions** of the four locomotives, the Evanston Express and the free camera are cut to one
+  sentence each, the length of the Electroliner's. The camera's keys are on the Help screen.
+- **Not done, asked for the same day and held over:** a post at every yard track's dead end (the generator counts an
+  end as meeting nothing only if no other track has a point within 4 m, which in a yard is the next track over; the
+  one rule for every track is written and waits to be run and tested), and the cinder bed about the sidings, which
+  ends in straight hard edges in places instead of running out into the ground.
+
