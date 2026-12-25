@@ -55,7 +55,7 @@
  },
  "evanston_bridge": {
   "from": 27290.0,
-  "to": 27348.0,
+  "to": 27372.0,
   "note": "The Evanston tracks' bridge over the loop track and Chicago Avenue, along the Evanston line (tools/build_line.py adds it to that line's bridges before the rails' heights are found, and counts the stretch from it to today's line as fill: the fill of 1908-10 is gone from there and the elevation data has the street's level; tools/howard_yard.py puts the line's own track on its span as the main line sees it). The plan of 1975 draws one bridge from south-east of the loop track to the far side of Chicago Avenue. ESTIMATED: its ends (the loop track is within the tracks' bed from s = 27,296 to 27,307 m; the avenue as the scene has it, today's, passes under about s = 27,315 to 27,345 m)."
  },
  "ground": {
