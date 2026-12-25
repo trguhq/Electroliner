@@ -283,6 +283,14 @@ for _, a_, b_ in spans:
     d_ = np.maximum(0, np.maximum(a_ - S, S - b_))
     req = np.maximum(req, need - 0.018 * d_)
 form = np.maximum(form, req)
+# The bridge over Howard yard's loop track and Chicago Avenue (data/howard_yard_1950.json, 'evanston_bridge'): today's line
+# stands on the flyover of 1991 there, the data shows the ground under it (the yard's level, then the street's) and no fill
+# for a street to dip under, so the rule above finds nothing and the fill stood across the avenue. Added after the rails'
+# heights are settled: they are not changed by it.
+_hy = os.path.join(ROOT, 'data/howard_yard_1950.json')
+if os.path.exists(_hy) and json.load(open(_hy)).get('evanston_bridge'):
+    _eb = json.load(open(_hy))['evanston_bridge']
+    spans = sorted([sp for sp in spans if sp[2] < _eb['from'] or sp[1] > _eb['to']] + [['bridge', float(_eb['from']), float(_eb['to'])]], key=lambda sp: sp[1])
 # no grade steeper than 1.8 per cent on the fill: where the data steps up (the yard's level north of Howard to the fill's
 # top at the first street bridge) the lower side is raised to a steady ramp
 g_ = 0.018 * STEP
