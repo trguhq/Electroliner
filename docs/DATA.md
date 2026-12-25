@@ -12546,3 +12546,17 @@ Asked for by the owner on 25 December 2026.
 - **No stop strip where a freight joins or leaves the main line by a yard move** (`sim.cpp`): job 958 showed a green
   strip on the open main line south of Pettibone, where its yard move puts the train on the line; nothing stops there.
 
+## Side tracks' beds: the fades taken off again; a graded yard's bed is the ballast's own section (0.2.86)
+
+The cinder work of 0.2.85 laid fades on the ground beside side tracks' beds, rounded their dead ends and widened their
+shoulders. On the ground the fades reached metres beyond the ballast and broke into teeth where they met other tracks.
+All of it is taken out: a side track's bed, its shoulder, its dead end and the stain beside it are drawn as in 0.2.84.
+
+Kept from 0.2.85: the bed's colour runs into the ballast of the track it joins over 30 m (`bed_join`, `bedc`), and a bed
+lying against one of the line's own tracks takes that track's ballast at its edge. Colour only, on the ballast itself.
+
+In a graded yard (`YARD_GRADED`, Pettibone) the floor is the ground, brought to 5 cm under the bed and coloured as
+cinders (`yard_grade`). The flat bed 5.2 m either side that was laid on it since 0.2.82 cut through that ground in
+patches and teeth. There the bed is now the ballast's own section (top and shoulder) with a short shoulder onto the
+floor, and no stain beside it. Other yards (Howard, Harrison Street) are as they were.
+
