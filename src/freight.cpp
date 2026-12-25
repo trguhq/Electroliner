@@ -1247,7 +1247,11 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
 // The seat of the driving position at end e (-1 the -z end, +1 the +z end) of such a cab: the middle of its top.
 // (close up to the end window and against the side wall, as a motorman sat in a cab whose end lights are narrow ones beside
 // the hood; the controller and the brake stand are at his other hand, inboard of him)
-V3 cab_seat(double W, double L, double F, double zc, int e) { return V3{-e * (W - 0.30), F + 0.66, zc + e * (L > 1.0 ? L - 0.72 : L - 0.80)}; }
+// (The eye is 1.25 m behind the end wall where the cab is long enough, and never nearer than 0.40 m to the wall behind it.
+// It was 0.6 m from the glass: no sill, post, gauge or ceiling showed round the window, and the view read as taken from
+// outside the cab. The owner, 25 December 2026.)
+static double cab_back(double L) { return m_min(1.25, 2 * L - 0.40); }
+V3 cab_seat(double W, double L, double F, double zc, int e) { return V3{-e * (W - 0.30), F + 0.66, zc + e * (L - cab_back(L) - 0.12)}; }
 // ... and the eye of the man sitting on it, facing that end: 0.68 m over the seat and a little forward of its middle
 V3 cab_eye(double W, double L, double F, double zc, int e) { const V3 st = cab_seat(W, L, F, zc, e); return V3{st.x, st.y + 0.68, st.z + e * 0.12}; }
 void cab_inside(MB& mb, double W, double L, double F, double top, double zc, const Win* sideNeg, const Win* sidePos, int nside, const Win* endw, int nend, int ends, bool heater) {

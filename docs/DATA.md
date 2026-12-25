@@ -12560,3 +12560,35 @@ cinders (`yard_grade`). The flat bed 5.2 m either side that was laid on it since
 patches and teeth. There the bed is now the ballast's own section (top and shoulder) with a short shoulder onto the
 floor, and no stain beside it. Other yards (Howard, Harrison Street) are as they were.
 
+## The ground is cut down to every track laid for the freight yards; their beds blend sideways; the cab eye further back (0.2.87)
+
+**The fault.** Every track laid by `tools/freight_tracks.py` (48 tracks: Pettibone Yard, the Oakton and Racine interchanges,
+Northfield, the Nash sidings, the spurs) is drawn at the rail heights it is given, whatever the ground does: its join weight
+is 15 from end to end. Only Pettibone's class tracks had the ground brought to them (`yard_grade`). Wherever the model's
+ground stood higher than a track's bed the track lay in it to the ties, or under it: the Chicago & North Western's main
+at Oakton Street for 900 m (rail up to 1.05 m below the ground), the Milwaukee Road's main at Racine (0.80 m), Pettibone's
+west line (0.5 to 0.6 m), and the tracks leaving ours south of Pettibone, which ran through the bank of our own shallow
+cut. In a yard the ground over the ties is grey, and read as a road laid over the track.
+
+**The rule** (`track_cut` in `src/world.cpp`, flag `TRACK_LEVELLED` = 16777216, set by the generator on every piece it lays
+that is not on girders). Within 14 m of the middle of such a track the ground is cut down to the bed 0.60 m under its
+rails, rising from there at 1 in 10, and by 60 m it is the ground as it was. It only cuts: a track above the ground keeps
+its bank, and nothing under a bridge is filled. It holds off within 1.6 m of the middle of one of the line's own tracks or
+of any other side track (the ends of their ties) and is whole by 3.2 m. The pieces are indexed by 40 m cell, the cells in
+a sorted list. Measured with `RAILDUMP=first,last,step` (new in `tools/shot.cpp`): of 2,364 points, 80 had the ground
+within 0.45 m of the rail before and some as much as 1.05 m above it; after, 3 points at Northfield (s 41,430) have it
+within 0.30 m, where an older track of today's map lies on top of the new one [NOT FIXED: a duplicate in the data].
+
+**Beds side by side** (`beside_ballast`). On these tracks the foot of the bed's shoulder takes the colour of what lies
+beside it: the line's own ballast in full where our bed adjoins (ours does not change), half way to another side track's
+ballast where that adjoins (it comes half way too), and in a graded yard half way to the floor where nothing adjoins. Colour
+only, on the ballast's own shoulder: nothing is laid on the ground.
+
+**Cab eye** (`cab_back` in `src/freight.cpp`). The driver's eye in the four freight locomotives is 1.25 m behind the end
+wall (never nearer than 0.40 m to the wall behind). At 0.6 m from the glass no sill, post, gauge or ceiling showed round
+the window and the view read as taken from outside.
+
+**Checked.** Views from 9 m above every one of the 48 tracks, every 110 m (158 views): ties and ballast show throughout.
+From the driver's eye on the main line past every new track, against 0.2.84: the line's own tracks and ballast are the
+same; the wide black beds and the patches beside the spurs are gone.
+

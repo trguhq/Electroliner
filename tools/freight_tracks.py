@@ -39,6 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACES = ['data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json', 'data/racine_interchange_1950.json',
           'data/northfield_team_yard_1950.json', 'data/nash_sidings_1950.json', 'data/freight_spurs_1950.json']
 YARD, GRADED, STEEL, BENT = 4, 8388608, 1, 2
+LEVELLED = 16777216      # the ground is cut down to this track's bed (src/world.cpp: track_cut): on every track laid here, which is drawn at the height given
 LOOSE = ('bumper', 'open', 'handover')
 SNAP_EASE, LEVEL_EASE, EXISTING_REACH = 20.0, 60.0, 12.0
 
@@ -140,7 +141,7 @@ def lay(env, runs=None, report=None):
                 if en is None or en[1] is None: continue
                 dist = arc if e == 0 else arc[-1] - arc; w = _smooth(1 - dist / LEVEL_EASE)
                 y = y * (1 - w) + en[1] * w
-            fl = (YARD if t.get('kind', 'yard') == 'yard' else 0) | (GRADED if t.get('graded') else 0)
+            fl = (YARD if t.get('kind', 'yard') == 'yard' else 0) | (GRADED if t.get('graded') else 0) | LEVELLED
             flags = np.full(n, fl, int)
             for a_, b_ in t.get('spans', []):                     # on a girder span: the pieces of track that begin within it
                 flags[(arc >= a_ - 0.5 * PITCH) & (arc < b_ - 0.5 * PITCH)] = STEEL

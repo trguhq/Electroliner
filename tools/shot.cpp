@@ -954,6 +954,15 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("RAILDUMP")) {       /* side tracks against the ground: RAILDUMP=first,last,step (points of BRANCH_RAILS). For each: where it lies by the line,
+                                       its rail as given, its join weight (of 15), its flags without that weight, the rail as drawn, and how far that
+                                       stands above the ground asked for at the place */
+        int i0 = 0, i1 = 0, st = 1; sscanf(getenv("RAILDUMP"), "%d,%d,%d", &i0, &i1, &st); const RouteData& rd = *s.world.route;
+        for (int i = i0; i <= i1 && i < NBRANCH_RAILS; i += st) {
+            const SceneRail& p = BRANCH_RAILS[i]; double ss, ll; route_locate(rd, p.x, p.z, ss, ll); const double y = world_side_rail_height(rd, i), g = world_ground(rd, p.x, p.z);
+            printf("rail %d | %.0f %+.0f | given %.2f wj %d flags %d | drawn %.2f ground %.2f | above %+.2f\n", i, ss, ll, (double)p.y, (p.kind >> 3) & 15, p.kind & ~120, y, g, y - g);
+        }
+    }
     if (getenv("GRIDDUMP")) {       /* the wide grid's nodes in a box of the world, as the ground has them: GRIDDUMP=x0,z0,x1,z1 (each node: x z | s lat | level) */
         double x0 = 0, z0 = 0, x1 = 0, z1 = 0; sscanf(getenv("GRIDDUMP"), "%lf,%lf,%lf,%lf", &x0, &z0, &x1, &z1); const RouteData& rd = *s.world.route;
         for (int j = (int)floor((z0 - rd.gz0) / rd.gstep); j <= (int)ceil((z1 - rd.gz0) / rd.gstep); j++)

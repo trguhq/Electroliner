@@ -701,8 +701,107 @@ static double yard_grade(double x, double z, double y) {
     const double w = (1 - ease((dg - GRADE_IN) / (GRADE_OUT - GRADE_IN))) * ease((du - GRADE_KEEP) / GRADE_EASE) * ease((dr - GRADE_KEEP) / GRADE_EASE);
     return y + (sy / sw - 0.60 - y) * w;
 }
+// ---- The ground never stands above a track laid at a height of its own (flag TRACK_LEVELLED: tools/freight_tracks.py) ----
+// The tracks laid for the freight yards and interchanges are drawn at the rail heights they are given, whatever the ground
+// does (their join weight is 15 from end to end), and nothing brought the ground to them but at Pettibone's class tracks
+// (yard_grade): where the model's ground stood higher they lay in it to the ties, or under it (the Chicago & North
+// Western's main at Oakton Street for 900 m, by up to a metre). Within CUT_IN of the middle of such a track the ground is
+// cut down to the bed under its rails, rising from there at CUT_SLOPE, and by CUT_OUT it is the ground as it was. It only
+// ever cuts: a track that stands above the ground has its bank (run_out), and nothing under a bridge is filled. It gives
+// way beside the line's own tracks and beside every other side track as yard_grade does. (Pettibone's graded tracks are
+// levelled tracks too: where yard_grade's floor gives way beside a track without its flag, this cuts it down to both.)
+// The pieces are indexed by cell, the cells kept in a sorted list (they are scattered along the
+// whole line, so no table over their bounds).
+const int TRACK_LEVELLED = 16777216;
+const double CUT_IN = 14.0, CUT_SLOPE = 0.10, CUT_FADE = 40.0, CUT_OUT = 60.0, CUT_CELL = 40.0, CUT_OWN = 1.6;
+static Vec<YardSeg> CSEG; static int CNLEV = 0; static Vec<u32> CKEY; static Vec<int> CFIRST, CLIST;
+static const SceneRail* CUT_OF = nullptr; static int CUT_N = -1; static const short* CUT_SEC = nullptr;
+static inline u32 cut_key(double x, double z) { return (u32)((int)m_floor(x / CUT_CELL) + 32768) * 65536u + (u32)((int)m_floor(z / CUT_CELL) + 32768); }
+static int cut_cell(u32 key) {
+    int lo = 0, hi = CKEY.n - 1;
+    while (lo <= hi) { const int mid = (lo + hi) >> 1; if (CKEY[mid] == key) return mid; if (CKEY[mid] < key) lo = mid + 1; else hi = mid - 1; }
+    return -1;
+}
+static void cut_index() {
+    if (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC) return;
+    CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC;
+    CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = 0;
+    auto levelled = [](const SceneRail& p) { return (p.kind & TRACK_LEVELLED) && !(p.kind & (1 | 4096 | 8192)); };
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (!levelled(p) || p.next < 0 || !rail_here(i)) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next]; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
+    }
+    CNLEV = CSEG.n;
+    if (!CNLEV) return;
+    auto cells = [&](const YardSeg& g, double r, auto&& f) {
+        const int i0 = (int)m_floor((m_min(g.ax, g.bx) - r) / CUT_CELL), i1 = (int)m_floor((m_max(g.ax, g.bx) + r) / CUT_CELL);
+        const int j0 = (int)m_floor((m_min(g.az, g.bz) - r) / CUT_CELL), j1 = (int)m_floor((m_max(g.az, g.bz) + r) / CUT_CELL);
+        for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) f((u32)(i + 32768) * 65536u + (u32)(j + 32768));
+    };
+    for (int k = 0; k < CNLEV; k++) cells(CSEG[k], CUT_OUT, [&](u32 key) { CKEY.push(key); });
+    for (int gap = CKEY.n / 2; gap > 0; gap /= 2)                      // (sorted, then each cell once)
+        for (int i = gap; i < CKEY.n; i++) { const u32 v = CKEY[i]; int j = i; for (; j >= gap && CKEY[j - gap] > v; j -= gap) CKEY[j] = CKEY[j - gap]; CKEY[j] = v; }
+    int nc = 0; for (int i = 0; i < CKEY.n; i++) if (!nc || CKEY[i] != CKEY[nc - 1]) CKEY[nc++] = CKEY[i];
+    CKEY.n = nc;
+    // every other piece of side track that comes within reach of one of those cells: the cut gives way beside it
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (levelled(p) || p.next < 0 || !rail_here(i) || (p.kind & 8192)) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next]; const YardSeg g{p.x, p.z, p.y, q.x, q.z, q.y}; bool near = false;
+        cells(g, GRADE_KEEP + GRADE_EASE, [&](u32 key) { if (!near && cut_cell(key) >= 0) near = true; });
+        if (near) CSEG.push(g);
+    }
+    for (int c = 0; c <= nc; c++) CFIRST.push(0);
+    Vec<int> cur;
+    for (int pass = 0; pass < 2; pass++) {                              // first how many pieces reach into each cell, then which
+        for (int k = 0; k < CSEG.n; k++)
+            cells(CSEG[k], k < CNLEV ? CUT_OUT : GRADE_KEEP + GRADE_EASE, [&](u32 key) { const int c = cut_cell(key); if (c < 0) return; if (pass) CLIST[cur[c]++] = k; else CFIRST[c + 1]++; });
+        if (!pass) {
+            for (int c = 0; c < nc; c++) CFIRST[c + 1] += CFIRST[c];
+            for (int c = 0; c < nc; c++) cur.push(CFIRST[c]);
+            for (int e = 0; e < CFIRST[nc]; e++) CLIST.push(0);
+        }
+    }
+    cur.release();
+}
+static double track_cut(double x, double z, double y) {
+    cut_index();
+    if (!CNLEV) return y;
+    const int c = cut_cell(cut_key(x, z));
+    if (c < 0) return y;
+    const int a = CFIRST[c], b = CFIRST[c + 1];
+    double dg = 1e9, du = 1e9;
+    for (int e = a; e < b; e++) {
+        const YardSeg& g = CSEG[CLIST[e]];
+        const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+        const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
+        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else du = m_min(du, d);
+    }
+    if (dg >= CUT_OUT || du <= CUT_OWN) return y;
+    double sw = 0, sy = 0;                                             // the bed: the rails of the levelled tracks nearest the place, by nearness
+    for (int e = a; e < b; e++) {
+        if (CLIST[e] >= CNLEV) continue;
+        const YardSeg& g = CSEG[CLIST[e]];
+        const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+        const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
+        if (d < dg + 4.0) { const double wgt = 1.0 / ((d + 1.0) * (d + 1.0)); sw += wgt; sy += (g.ay + (g.by - g.ay) * u) * wgt; }
+    }
+    const double cap = sy / sw - 0.60 + m_max(0.0, dg - CUT_IN) * CUT_SLOPE;
+    if (cap >= y) return y;
+    double s, lat; const RouteData& rd = line_route(); route_locate(rd, x, z, s, lat);
+    const double left = route_left(rd, s), dr = s < 0 || s > route_length(rd) ? 1e9 : lat > 0 ? lat : lat < left ? left - lat : 0;
+    // (Beside the line's own tracks and beside any other side track it holds off only to the ends of their ties, CUT_OWN, and
+    // is whole by twice that: a track
+    // leaving ours runs within a few metres of it for its first lengths, and where ours lies in a shallow cut it ran through
+    // the bank and lay in it to the rails.)
+    if (dr <= CUT_OWN) return y;
+    auto ease = [](double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    const double w = (1 - ease((dg - CUT_FADE) / (CUT_OUT - CUT_FADE))) * ease((du - CUT_OWN) / CUT_OWN) * ease((dr - CUT_OWN) / CUT_OWN);
+    return y + (cap - y) * w;
+}
 static double yard_cap(double x, double z, double y) {
-    y = yard_grade(x, z, y);
+    y = track_cut(x, z, yard_grade(x, z, y));
     double dmin, bed = yard_bed(x, z, dmin);
     if (dmin > 50) return y;
     return m_min(y, bed + m_max(0.0, dmin - 14.0) * 0.4);
@@ -5330,6 +5429,30 @@ static bool dead_end_near(int ei, double r) {
 // track the bed goes over to that track's ballast, and a yard's wide bed narrows to an ordinary track's shoulder.
 // bed_join: is the end a joined one, and the ballast of the track it joins (ours, or the nearest other track's).
 const double BED_BLEND = 30.0;
+// The ballast of the track that lies beside a place within r, if one does: the line's own where the place is on its bed
+// (ours), else that of the nearest other side track. (For the bed of a track laid for the freight yards: its shoulder on
+// that side runs into the neighbour's ballast, so that a dark bed and a pale one lying side by side meet in no line.
+// The owner, 25 December 2026.)
+static bool beside_ballast(const RouteData& rd, V3 w, double r, int self, Ballast& nb, bool& ours) {
+    static int* FIRST = nullptr; static int FOF = -1, NCH = 0;
+    if (FOF != NBRANCH_RAILS) {
+        if (FIRST) el_free(FIRST);
+        FOF = NBRANCH_RAILS; NCH = 0; for (int i = 0; i < NBRANCH_RAILS; i++) if (CHAIN_OF[i] >= NCH) NCH = CHAIN_OF[i] + 1;
+        FIRST = (int*)el_alloc(sizeof(int) * (usize)(NCH + 1)); for (int c = 0; c < NCH; c++) FIRST[c] = -1;
+        for (int i = 0; i < NBRANCH_RAILS; i++) if (FIRST[CHAIN_OF[i]] < 0) FIRST[CHAIN_OF[i]] = i;
+    }
+    double s, lat; route_locate(rd, w.x, w.z, s, lat); ours = false;
+    if (s > 1 && s < route_length(rd) - 1 && lat > route_left(rd, s) - 2.0 && lat < 2.0) { nb = ballast_own(s); ours = true; return true; }
+    double best = r * r; int ch = -1;
+    tracks_scan(w.x, w.z, r, [&](const TrackSeg& g) {
+        if (g.id == self || g.id < 10) return;
+        double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, v = l2 > 1e-9 ? m_clamp(((w.x - g.ax) * dx + (w.z - g.az) * dz) / l2, 0, 1) : 0;
+        double ex = g.ax + dx * v - w.x, ez = g.az + dz * v - w.z, d2 = ex * ex + ez * ez;
+        if (d2 < best && m_abs(g.ay + (g.by - g.ay) * v - w.y) < 1.5) { best = d2; ch = g.id - 10; }
+    });
+    if (ch < 0 || ch >= NCH || FIRST[ch] < 0) return false;
+    nb = ballast_rail(rd, BRANCH_RAILS[FIRST[ch]]); return true;
+}
 static bool bed_join(const RouteData& rd, int ei, Ballast& nb) {
     static int AT[4096], N = 0, OF = -1; static Ballast B[4096]; static bool OK[4096];
     if (OF != NBRANCH_RAILS) { OF = NBRANCH_RAILS; N = 0; }
@@ -5817,18 +5940,37 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     const u32 v = mb.vert(lerpAt(ua, l0, y0), nm, scale(bedU(low0, ua), k)); mb.vert(lerpAt(ua, l1, y1), nm, scale(bedU(low1, ua), k)); mb.vert(lerpAt(ub, l1, y1), nm, scale(bedU(low1, ub), k)); mb.vert(lerpAt(ub, l0, y0), nm, scale(bedU(low0, ub), k));
                     mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
                 };
-                stripB(-fw, -FORM_DROP, -hw, top, true, false, ka); stripB(hw, top, fw, -FORM_DROP, false, true, ka);
+                const bool lev = (p.kind & TRACK_LEVELLED) != 0;      // (a track laid for the freight yards: its bed blends sideways too, below)
+                if (!lev || (p.kind & 1024)) { stripB(-fw, -FORM_DROP, -hw, top, true, false, ka); stripB(hw, top, fw, -FORM_DROP, false, true, ka); }
                 if (p.kind & 1024) return;
                 for (int sd = -1; sd <= 1; sd += 2) {
                     V3 tp[2], mid[2], foot[2]; Col gc[2]; bool ok = true;
                     V3 cm = (Aw + Bw) * 0.5 + ra * (sd * 5.0);
                     bool among = track_within(cm, 4.2, self, false, 0.5);                       // another track close on this side: no grass between
+                    // The bed's colour at the foot of its shoulder on this side. A levelled track's runs into what lies beside it:
+                    // the ballast of a track whose bed adjoins (the line's own in full, as the line's bed does not change; another
+                    // side track's half way, as that one comes half way to this), or in a graded yard half way to the floor.
+                    Col sA = bedU(true, ua), sB = bedU(true, ub); bool adj = false;
+                    if (lev) {
+                        Ballast nb; bool ours = false;
+                        if (beside_ballast(rd, (Aw + Bw) * 0.5 + ra * (sd * 2.6), 2.4, self, nb, ours)) {
+                            adj = true; const Col nl = snowed(nb.low, 0.5); sA = ours ? nl : blend(sA, nl, 0.5); sB = ours ? nl : blend(sB, nl, 0.5);
+                        } else if (graded) {
+                            for (int e = 0; e < 2; e++) {
+                                const double u = e ? ub : ua; const V3 rr = normalize(ra + (rb - ra) * u), f = Aw + (Bw - Aw) * u + rr * (sd * (fw + 0.9)); double ts, tl; route_locate(rd, f.x, f.z, ts, tl);
+                                (e ? sB : sA) = blend(e ? sB : sA, ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15), 0.5);
+                            }
+                        }
+                        const V3 nm = normalize(ra * (sd * (FORM_DROP + top)) + up * (fw - hw)); const Col tA = scale(bedU(false, ua), ka), tB = scale(bedU(false, ub), ka);
+                        const u32 v = mb.vert(lerpAt(ua, sd * hw, top), nm, tA); mb.vert(lerpAt(ua, sd * fw, -FORM_DROP), nm, scale(sA, ka)); mb.vert(lerpAt(ub, sd * fw, -FORM_DROP), nm, scale(sB, ka)); mb.vert(lerpAt(ub, sd * hw, top), nm, tB);
+                        if (sd > 0) { mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2); } else { mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); }
+                    }
                     // A yard bed's side beyond an ordinary track's shoulder; and where another track is close the bed runs level
                     // to it. Where that track is one of our own line's the bed's edge is in our line's ballast: no hard line between a
                     // dark bed and a pale one lying side by side.
                     if ((yard || among) && !graded) {
                         const double yb = -FORM_DROP - lower, o0 = yard ? edgeA + (edgeB - edgeA) * ua : 3.3, o1 = yard ? edgeA + (edgeB - edgeA) * ub : 3.3;
-                        const Col i0c = bedU(true, ua), i1c = bedU(true, ub); Col c0c = i0c, c1c = i1c;
+                        const Col i0c = sA, i1c = sB; Col c0c = i0c, c1c = i1c;
                         if (among) { double ss, ll; route_locate(rd, cm.x, cm.z, ss, ll); if (ss > 1 && ss < route_length(rd) - 1 && ll > route_left(rd, ss) - 3.5 && ll < 3.5) c0c = c1c = snowed(ballast_own(ss).low, 0.5); }
                         u32 v;
                         if (sd > 0) { v = mb.vert(lerpAt(ua, fw, yb), up, i0c); mb.vert(lerpAt(ua, o0, yb), up, c0c); mb.vert(lerpAt(ub, o1, yb), up, c1c); mb.vert(lerpAt(ub, fw, yb), up, i1c); }
@@ -5846,12 +5988,12 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                         V3 f = c0 + rr * (sd * (eg + wdt)); f.y = world_ground(rd, f.x, f.z) - 0.06;
                         if (f.y > sh) f.y = sh;
                         double ts, tl; route_locate(rd, f.x, f.z, ts, tl);
-                        gc[e] = among ? balLo : ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15);
+                        gc[e] = lev ? (adj ? (e ? sB : sA) : ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15)) : among ? balLo : ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15);
                         tp[e] = lerpAt(u, sd * eg, -FORM_DROP - (yard ? lower : 0)); foot[e] = f - anchor;
                         mid[e] = tp[e] + (foot[e] - tp[e]) * 0.45;
                     }
                     if (!ok) continue;
-                    const Col e0 = bedU(true, ua), e1 = bedU(true, ub), cin0 = blend(e0, gc[0], 0.55), cin1 = blend(e1, gc[1], 0.55);
+                    const Col e0 = sA, e1 = sB, cin0 = blend(e0, gc[0], 0.55), cin1 = blend(e1, gc[1], 0.55);
                     V3 nm = normalize(cross(tp[1] - tp[0], foot[0] - tp[0])); if (nm.y < 0) nm = nm * -1.0;
                     u32 v = mb.vert(tp[0], nm, e0); mb.vert(tp[1], nm, e1); mb.vert(mid[0], nm, cin0); mb.vert(mid[1], nm, cin1); mb.vert(foot[0], nm, gc[0]); mb.vert(foot[1], nm, gc[1]);
                     if (sd < 0) { mb.tri(v, v + 1, v + 3); mb.tri(v, v + 3, v + 2); mb.tri(v + 2, v + 3, v + 5); mb.tri(v + 2, v + 5, v + 4); }
