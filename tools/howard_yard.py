@@ -12,7 +12,8 @@ tools/build_branches.py uses this three times:
   add(runs, env)           after the Wilson Avenue yard: the tracks of 1950, as explicit runs (as the Wilson yard's are);
   spans(runs, env)         the Evanston line's own track, as the main line's side track, is on its span where the file's
                            "evanston_bridge" carries it over the loop track and Chicago Avenue.
-and tools/build_line.py reads "evanston_bridge" for the Evanston line's own list of bridges.
+and tools/build_line.py reads "evanston_1938" (the Evanston line's own two tracks beside the yard, laid as they stood then) and
+"evanston_bridge" (its bridge over the loop track and Chicago Avenue).
 
 Every track is drawn from a few measures ("design"), as the freight yards' are (tools/freight_design.py: corners, each inner
 one rounded on its radius). The corners here are given
@@ -195,7 +196,14 @@ def lay(env, D=None):
         if t.get('under'):
             # under the Evanston tracks: the stretch within their bed (and `room` beyond its outer tracks), `clear_m` under their rails
             s, lat, k = ev.locate(q); sbl = ev.tracks[k, 3]; room = float(lp['room_m'])
-            inb = (lat < room) & (lat > sbl - room) & (arc > 0.3 * arc[-1]) & (arc < arc[-1] - 60.0)
+            inb = (lat < room) & (lat > sbl - room)
+            x = [j for j in range(1, n) if lat[j - 1] > 0 >= lat[j] and arc[j] > 0.3 * arc[-1]]      # where it passes under the northbound track: the stretch in the bed about that place
+            if x:
+                j0 = j1 = x[0]
+                while j0 > 0 and inb[j0 - 1]: j0 -= 1
+                while j1 < n - 1 and inb[j1 + 1]: j1 += 1
+                inb = np.zeros(n, bool); inb[j0:j1 + 1] = True
+            else: inb[:] = False
             if inb.any():
                 a0, a1 = float(arc[inb].min()), float(arc[inb].max()); low = min(level, float(ev.height(q[inb]).min()) - float(lp['clear_m']))
                 w = smooth(1 - np.maximum(0, np.maximum(a0 - arc, arc - a1)) / float(lp['ramp_m'])); y = level + (low - level) * w

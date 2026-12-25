@@ -175,6 +175,30 @@ sm = np.stack([np.convolve(np.concatenate([np.full(6, line[0, c]), line[:, c], n
 wk = np.clip((np.arange(len(line)) - keep_n) / 8.0, 0, 1)[:, None]
 line = line * (1 - wk) + sm * wk
 line[:keep_n + 1] = P_keep
+# Beside Howard yard the line is laid as it stood in 1938 and 1950 (data/howard_yard_1950.json, 'evanston_1938'), not as
+# today's map has it: today's tracks leave the old line about 150 m beyond the junction for the flyover of 1991, up to
+# 10 m west of it and 7.6 m apart, and come back to it north of Chicago Avenue. From 'from' the line eases (over 'blend')
+# onto the straight of the yard's own square (its 'datum': the 1935 plan laid on the 1938 air photograph has the
+# northbound track on that straight as far as the bridge over Chicago Avenue), runs along it to 'straight_to_u' and
+# curves from there into today's line at 'to', tangent to both. The stretch keeps its number of stations, so every
+# distance along the line beyond it is as it was; its stations stand a little under 5 m apart (the old line is shorter).
+_hy = os.path.join(ROOT, 'data/howard_yard_1950.json'); _hy = json.load(open(_hy)) if os.path.exists(_hy) else {}
+RELAID = None
+if _hy.get('evanston_1938'):
+    _e = _hy['evanston_1938']; _dm = _hy['datum']; _ix = lambda s_: int(round((s_ - S0) / STEP))
+    _O = line[_ix(_dm['s'])].copy(); _T = line[_ix(_dm['straight'][1])] - line[_ix(_dm['straight'][0])]; _T /= np.linalg.norm(_T); _N = np.array([-_T[1], _T[0]])
+    _ia, _ib = _ix(_e['from']), _ix(_e['to']); _old = line[_ia:_ib + 1].copy(); _u = (_old - _O) @ _T; _v = (_old - _O) @ _N
+    _m = _u < float(_e['straight_to_u']); _w = np.clip((_u[_m] - _u[0]) / float(_e['blend']), 0, 1); _w = _w * _w * (3 - 2 * _w)
+    _P1 = _O + _T * _u[_m][:, None] + _N * (_v[_m] * (1 - _w))[:, None]
+    _a, _b = _P1[-1], line[_ib]; _tb = line[_ib + 1] - line[_ib - 1]; _tb /= np.linalg.norm(_tb); _L = np.linalg.norm(_b - _a)
+    _q = np.linspace(0, 1, max(4, int(_L)))[:, None]
+    _H = (2 * _q**3 - 3 * _q**2 + 1) * _a + (_q**3 - 2 * _q**2 + _q) * _T * _L + (-2 * _q**3 + 3 * _q**2) * _b + (_q**3 - _q**2) * _tb * _L
+    _path = np.vstack([_P1, _H[1:]]); _d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_path, axis=0), axis=1))])
+    _t = np.linspace(0, _d[-1], _ib - _ia + 1); _new = np.stack([np.interp(_t, _d, _path[:, 0]), np.interp(_t, _d, _path[:, 1])], axis=1)
+    _hd = np.unwrap(np.arctan2(np.gradient(_new[:, 1]), np.gradient(_new[:, 0]))); _cv = np.abs(np.gradient(_hd)) / (_d[-1] / (_ib - _ia))
+    print('beside Howard yard the line laid as in 1938 from s=%.0f to %.0f: moved by up to %.1f m; %.1f m long where today\'s is %.1f (its stations %.3f m apart); sharpest curve %.0f m radius'
+          % (_e['from'], _e['to'], np.linalg.norm(_new - _old, axis=1).max(), _d[-1], (_ib - _ia) * STEP, _d[-1] / (_ib - _ia), 1 / max(_cv.max(), 1e-9)))
+    line[_ia:_ib + 1] = _new; RELAID = (float(_e['from']), float(_e['to']))
 n = len(line); S = S0 + np.arange(n) * STEP
 tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
 right = np.stack([-tan[:, 1], tan[:, 0]], axis=1)                    # x east, z south: right of travel
@@ -271,7 +295,16 @@ while i < n:
         if b_ - a_ >= 7.5: spans.append(['bridge', float(a_), float(b_)])
         i = j + 1
     else: i += 1
+# The bridge over Howard yard's loop track and Chicago Avenue (data/howard_yard_1950.json, 'evanston_bridge'), and the fill
+# from it to today's line: the fill of 1908-10 is gone from there (the flyover of 1991 stands beside it) and the data has
+# the street's level, with no fill for the street to dip under, so the rule above finds no bridge and would bring the
+# rails down to the street. The bridge is added, and the stretch beyond it counts as fill between the yard's level and
+# today's fill where the old line comes back to it.
+if _hy.get('evanston_bridge'):
+    _eb = _hy['evanston_bridge']
+    spans = sorted([sp for sp in spans if sp[2] < _eb['from'] or sp[1] > _eb['to']] + [['bridge', float(_eb['from']), float(_eb['to'])]], key=lambda sp: sp[1])
 mask = np.convolve(dip, np.ones(5), 'same') > 0
+if _hy.get('evanston_bridge') and RELAID: mask = mask | ((S >= float(_hy['evanston_bridge']['from'])) & (S <= RELAID[1]) & (raw < raw[int(round((RELAID[1] - S0) / STEP))] - 1.0))
 form = raw.copy(); idx = np.arange(n)
 if mask.any(): form[mask] = np.interp(idx[mask], idx[~mask], raw[~mask])
 req = np.full(n, -1e9)
@@ -283,14 +316,6 @@ for _, a_, b_ in spans:
     d_ = np.maximum(0, np.maximum(a_ - S, S - b_))
     req = np.maximum(req, need - 0.018 * d_)
 form = np.maximum(form, req)
-# The bridge over Howard yard's loop track and Chicago Avenue (data/howard_yard_1950.json, 'evanston_bridge'): today's line
-# stands on the flyover of 1991 there, the data shows the ground under it (the yard's level, then the street's) and no fill
-# for a street to dip under, so the rule above finds nothing and the fill stood across the avenue. Added after the rails'
-# heights are settled: they are not changed by it.
-_hy = os.path.join(ROOT, 'data/howard_yard_1950.json')
-if os.path.exists(_hy) and json.load(open(_hy)).get('evanston_bridge'):
-    _eb = json.load(open(_hy))['evanston_bridge']
-    spans = sorted([sp for sp in spans if sp[2] < _eb['from'] or sp[1] > _eb['to']] + [['bridge', float(_eb['from']), float(_eb['to'])]], key=lambda sp: sp[1])
 # no grade steeper than 1.8 per cent on the fill: where the data steps up (the yard's level north of Howard to the fill's
 # top at the first street bridge) the lower side is raised to a steady ramp
 g_ = 0.018 * STEP
@@ -325,6 +350,8 @@ sb_lat = np.minimum(np.clip(sb_lat, -10.0, -SPACING), -SPACING)        # never c
 msb = mtrk[nA:nA + n, 3]
 wsb = np.clip((S - (S0 + KEEP)) / 120.0, 0, 1); wsb = wsb * wsb * (3 - 2 * wsb)
 sb = msb * (1 - wsb) + sb_lat * wsb
+if RELAID:          # (beside Howard yard the two tracks at the line's own distance apart, as before the flyover: eased in over 30 m either end)
+    _wr = np.clip(np.minimum(S - RELAID[0], RELAID[1] + 30.0 - S) / 30.0, 0, 1); _wr = _wr * _wr * (3 - 2 * _wr); sb = sb * (1 - _wr) + (-SPACING) * _wr
 trk = np.full((n, 3), ABSENT)
 trk[:, 0] = sb                                                       # the southbound track, as the main line's double track has it
 trk[:keep_n + 1] = mtrk[nA:nA + keep_n + 1, :3]
