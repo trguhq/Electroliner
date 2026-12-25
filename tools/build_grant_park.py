@@ -9,8 +9,8 @@ Two sources, both kept in build/chi/ (raw downloads, not committed):
 - ilhap_1938_bwq08050.jpg: frame BWQ-8-50 of the Cook County flight of 29 November 1938
   (Illinois State Geological Survey, Illinois Historical Aerial Photography), 5698 x 6936 px.
   Between Randolph and Monroe, from Michigan Avenue to the lake, it shows a lawn strip along
-  Michigan Avenue, the fan of yard tracks, a large wedge-shaped surface parking lot full of
-  cars in diagonal rows, a drive, a lawn strip, the Outer Drive and the shore lawn.
+  Michigan Avenue, the fan of yard tracks, a large wedge-shaped surface parking lot with cars
+  in diagonal rows over half of it, a drive, a lawn strip, the Outer Drive and the shore lawn.
 
 Pixel positions below were read off the frame by eye. They are placed by Michigan Avenue
 (x 3187, lon -87.62437) at 0.716 m a pixel across, and by the streets' rows down the frame
@@ -66,31 +66,35 @@ parks.append([ll(3205, 1175), ll(3268, 1175), ll(3268, 1672), ll(3205, 1672)])
 # the drive's lawn east of the parking lot, and the shore lawn east of the Outer Drive
 parks.append([ll(3905, 1182), ll(3936, 1182), ll(3936, 1672), ll(3905, 1672)])
 parks.append([ll(3995, 1182), ll(4045, 1182), ll(4045, 1672), ll(3995, 1672)])
-# the parking lot: a wedge with its point at Monroe on the yard side, filled with rows of cars
-# parallel to its long diagonal side (from the tracks at Monroe to Randolph by the drive)
-LOT = [(3444, 1673), (3891, 1673), (3891, 1180)]
+# The parking lot, on its outline in data/grantpark.json (the same frame, fitted to ten street corners there; the pixels
+# above put it 30 m too far south, over Monroe Street). It was not full on the frame (0.2.94: it was drawn full, 1,900 cars):
+# eleven double rows stand in its south-west half, parallel to its long side by the yard, the longest beside it and each
+# shorter than the last toward the east, with a single row along the lawn on the south; all the rest is bare.
+# Their lengths are read off the frame; the first is cut short where the yard's ladder, as drawn below, comes across it.
+LOT = next(g for g in json.load(open(os.path.join(ROOT, 'data/grantpark.json')))['grounds'] if 'surface parking lot' in g['name'])['poly']
+M = 111320.0                                                # (metres a degree of latitude; K, above, of longitude here)
+def en(p): return ((p[1] + 87.62437) * K, (p[0] - 41.88063) * M)      # metres east of Michigan Avenue, north of Monroe Street
+def geo(e, n): return [round(41.88063 + n / M, 6), round(-87.62437 + e / K, 6)]
+_q = [en(p) for p in LOT]; _s = sorted(_q, key=lambda p: p[1]); SW, SE = sorted(_s[:2]); NW, NE = sorted(_s[2:])
+ax, ay = NW[0] - SW[0], NW[1] - SW[1]; L = math.hypot(ax, ay); ux, uy = ax / L, ay / L; nx, ny = uy, -ux      # along the long side, and in from it
+ROWS_M = [295, 244, 219, 180, 156, 124, 98, 77, 60, 49, 29]      # the double rows, metres
+PITCH, DEPTH, FULL = 18.0, 6.0, 0.88                         # a double row and its aisle; a car and its gravel; the places taken
+_la, _lb = en(ll(3268, 1665)), en(ll(3885, 1185))            # (the ladder, below)
+def ladder_clear(e, n):
+    """how far a point lies east of the yard's ladder"""
+    dx, dy = _lb[0] - _la[0], _lb[1] - _la[1]; return ((e - _la[0]) * dy - (n - _la[1]) * dx) / math.hypot(dx, dy)
 lots = []
-ax, ay = LOT[2][0] - LOT[0][0], LOT[2][1] - LOT[0][1]; L = math.hypot(ax, ay); ux, uy = ax / L, ay / L; nx, ny = -uy, ux
-if (LOT[1][0] - LOT[0][0]) * nx + (LOT[1][1] - LOT[0][1]) * ny < 0: nx, ny = -nx, -ny
-depth_px = (LOT[1][0] - LOT[0][0]) * nx + (LOT[1][1] - LOT[0][1]) * ny
-ROW = 9.5 / 0.716                                           # a row of cars and its aisle, in pixels
-k = 0
-while (k + 1) * ROW <= depth_px:
-    d = (k + 0.5) * ROW
-    # where this row meets the wedge's other two sides: the bottom (Monroe) and the right (the drive)
-    px0, py0 = LOT[0][0] + nx * d, LOT[0][1] + ny * d
-    ts = []
-    for (x1, y1), (x2, y2) in ((LOT[0], LOT[1]), (LOT[1], LOT[2])):
-        ex, ey = x2 - x1, y2 - y1; den = ux * ey - uy * ex
-        if abs(den) < 1e-9: continue
-        t = ((x1 - px0) * ey - (y1 - py0) * ex) / den; sgm = ((x1 - px0) * uy - (y1 - py0) * ux) / den
-        if -0.01 <= sgm <= 1.01: ts.append(t)
-    if len(ts) >= 2:
-        t0, t1 = min(ts) + 6, max(ts) - 6
-        if t1 - t0 > 20:
-            a = ll(px0 + ux * t0, py0 + uy * t0); b = ll(px0 + ux * t1, py0 + uy * t1)
-            lots.append({'from': a, 'to': b, 'depth_m': 6.0, 'full': 0.85})
-    k += 1
+for k, len_ in enumerate(ROWS_M):
+    for half in (0, 1):
+        d = 10.0 + k * PITCH + half * DEPTH                   # in from the long side
+        e0, n0 = SW[0] + nx * d, SW[1] + ny * d
+        t = (SW[1] + (SE[1] - SW[1]) * (e0 - SW[0]) / (SE[0] - SW[0]) + 16 - n0) / uy      # up to 16 m north of the lot's south side
+        e0, n0 = e0 + ux * t, n0 + uy * t; run = len_
+        while run > 20 and ladder_clear(e0 + ux * run, n0 + uy * run) < 9: run -= 1
+        lots.append({'from': geo(e0, n0), 'to': geo(e0 + ux * run, n0 + uy * run), 'depth_m': DEPTH, 'full': FULL})
+for f0, f1 in ((0.155, 0.270), (0.285, 0.720)):              # the row along the lawn, in two: how far along the south side
+    a, b = [(SW[0] + (SE[0] - SW[0]) * f, SW[1] + (SE[1] - SW[1]) * f + 4.0) for f in (f0, f1)]
+    lots.append({'from': geo(*a), 'to': geo(*b), 'depth_m': DEPTH, 'full': FULL})
 # ---- the Randolph Street yard: a fan of stub tracks between the main tracks and the lot ----
 # On the 1938 frame the yard is a triangle: its west side the Illinois Central's main tracks along
 # the Michigan Avenue lawn, its north side Randolph Street, and its diagonal the parking lot's

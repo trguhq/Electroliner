@@ -3049,6 +3049,15 @@ for ext_ in (globals().get('_TAKEN_BACK') or []):
         for q_ in (ext_, ext_[::-1]):
             if np.abs(p_[:2] - q_).max() < 0.5: roads[i_] = tuple(r[:4]) + (p_[2:],) + tuple(r[5:]); print('a street carried on through our bridge over a railroad, taken back: it ends at %.1f, %.1f' % tuple(p_[2])); break
             if np.abs(p_[-2:] - q_).max() < 0.5: roads[i_] = tuple(r[:4]) + (p_[:-2],) + tuple(r[5:]); print('a street carried on through our bridge over a railroad, taken back: it ends at %.1f, %.1f' % tuple(p_[-3])); break
+# Today's walks and drives on the block of the Illinois Central's yard and the parking lot beside it (Monroe Street's north kerb to
+# Randolph Street, Michigan Avenue to the Outer Drive): they came with the parks built over it from 1976 on, as the streets left out
+# there above did, and the footbridge over Monroe Street in 2009. A piece goes if its middle or either end lies there. Left out here,
+# when everything else has its place, so that nothing else moves.
+def _on_old_yard(p_):
+    p_ = np.asarray(p_, float)
+    return any(41.88092 < la_ < 41.8845 and YARD_BOX[1] < lo_ < -87.6178 for la_, lo_ in (unproj(*q_) for q_ in (p_.mean(0), p_[0], p_[-1])))
+_n0r = len(roads); roads = [r for r in roads if not (r[1] == 5 and _on_old_yard(r[4]))]
+print('walks and drives of today\'s parks left off the old Illinois Central yard and its parking lot: %d pieces' % (_n0r - len(roads)))
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
 with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])

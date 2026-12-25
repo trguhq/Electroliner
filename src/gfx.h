@@ -75,7 +75,12 @@ struct MeshBuilder {
     void quad(V3 a, V3 b, V3 c, V3 d, Col col, bool blend = false);
     // recompute smooth normals for vertices >= v0 from opaque triangles >= i0
     void smooth(int v0, int i0);
+    // the first half of finish(), the part that takes time, `most` vertices of it at a go (true: done). Nothing may be added
+    // once it is begun, until finish() or clear()
+    bool pack(int most = 0x7fffffff);
     Mesh finish();
+    void clear();       // let go of all it holds, and open for the next thing
+    int po = 0, pb = 0, pv = 0; bool packed = false;      // (pack: its opaque and blended indices, the vertices done, and that it is done)
 };
 void mesh_free(Mesh& m);
 // A run of a mesh's triangles that lie together (`count` indices from `first` among its opaque ones, or among its

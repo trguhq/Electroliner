@@ -567,8 +567,8 @@ static void test_signals_behind_train() {
     printf("signals: %d (%d northbound, %d southbound); behind a train at s=%.0f: %d (%.0f) red, %d (%.0f) yellow\n", sc.nsignals, nn, ns, nt.s, k, sc.signals[k].s, kb, sc.signals[kb].s);
     s.nsl.on = false; nt.live = false;
 }
-// `test perf`: how long each 200 m section of the world takes to build (the hitch a player
-// feels when one is built during a frame), and how big it is. Native times: the browser is slower.
+// `test perf`: how long the longest frame of building each 200 m section of the world takes (the hitch a player
+// feels when one is built during a run), and how big it is. Native times: the browser is slower.
 #include <time.h>
 static void perf_sections() {
     sim_init();
@@ -582,9 +582,8 @@ static void perf_sections() {
         world_update(s.world, at, 0);                       // everything around is there...
         Section& sec = s.world.sections[i];
         if (sec.loaded) { mesh_free(sec.mesh); mesh_free(sec.lights); sec.loaded = false; s.world.loadedCount--; }
-        clock_t c0 = clock();
-        world_update(s.world, at, 1);                       // ...and this one is built alone, timed
-        double ms = (clock() - c0) * 1000.0 / CLOCKS_PER_SEC;
+        double ms = 0;                                      // ...and this one is built alone, a stage a call as in a run: its longest call
+        for (int k = 0; k < 400 && !sec.loaded; k++) { clock_t c0 = clock(); world_update(s.world, at, 1); ms = m_max(ms, (clock() - c0) * 1000.0 / CLOCKS_PER_SEC); }
         total += ms; if (ms > worst) worst = ms; if (ms > 25) over++;
         int tris = sec.mesh.nOpaque / 3 + sec.mesh.nBlend / 3;
         for (int k = 0; k < 12; k++) if (ms > top[k].ms) { for (int j = 11; j > k; j--) top[j] = top[j - 1]; top[k] = {ms, i, tris}; break; }

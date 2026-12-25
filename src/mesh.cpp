@@ -28,29 +28,35 @@ void MeshBuilder::smooth(int v0, int i0) {
         v[i].n[0] = (float)n.x; v[i].n[1] = (float)n.y; v[i].n[2] = (float)n.z;
     }
 }
-Mesh MeshBuilder::finish() {
-    Mesh m;
-    m.nOpaque = io.n; m.nBlend = ib.n;
-    for (int i = 0; i < ib.n; i++) io.push(ib[i]);
-    if (io.n) {
-        // packed into the backend's 20-byte vertices in place, front to back: vertex i is read whole before it is written,
-        // and its 20 bytes end before vertex i + 1's 28 begin (a phone holds every mesh of the 6.5 km about the train)
-        u8* out = (u8*)v.d;
-        for (int i = 0; i < v.n; i++) {
-            const Vertex x = v[i]; GpuVertex o;
-            for (int k = 0; k < 3; k++) o.p[k] = x.p[k];
-            for (int k = 0; k < 4; k++) o.c[k] = x.c[k];
-            const float l = m_sqrt(x.n[0] * x.n[0] + x.n[1] * x.n[1] + x.n[2] * x.n[2]);
-            if (l < 1e-6f) o.n[0] = o.n[1] = o.n[2] = o.n[3] = 0;
-            else {
-                for (int k = 0; k < 3; k++) { const float q = x.n[k] / l * 127.0f; o.n[k] = (signed char)(q < 0 ? q - 0.5f : q + 0.5f); }
-                const float q = (l < 4 ? l : 4.0f) / 4 * 127.0f; o.n[3] = (signed char)(q + 0.5f);
-            }
-            memcpy(out + sizeof(GpuVertex) * (usize)i, &o, sizeof(GpuVertex));
-        }
-        m.id = gfx_mesh_create((const GpuVertex*)(const void*)out, v.n, io.d, io.n);
+void MeshBuilder::clear() { v.release(); io.release(); ib.release(); po = pb = pv = 0; packed = false; }
+bool MeshBuilder::pack(int most) {
+    if (packed || !(io.n || ib.n)) return true;      // (one with nothing in it stays open: marked done, what is put in it next would go out unpacked)
+    if (!pv) {
+        po = io.n; pb = ib.n;
+        for (int i = 0; i < ib.n; i++) io.push(ib[i]);
     }
-    v.release(); io.release(); ib.release();
+    // packed into the backend's 20-byte vertices in place, front to back: vertex i is read whole before it is written,
+    // and its 20 bytes end before vertex i + 1's 28 begin (a phone holds every mesh of the 6.5 km about the train)
+    u8* out = (u8*)v.d;
+    for (; pv < v.n && most > 0; pv++, most--) {
+        const Vertex x = v[pv]; GpuVertex o;
+        for (int k = 0; k < 3; k++) o.p[k] = x.p[k];
+        for (int k = 0; k < 4; k++) o.c[k] = x.c[k];
+        const float l = m_sqrt(x.n[0] * x.n[0] + x.n[1] * x.n[1] + x.n[2] * x.n[2]);
+        if (l < 1e-6f) o.n[0] = o.n[1] = o.n[2] = o.n[3] = 0;
+        else {
+            for (int k = 0; k < 3; k++) { const float q = x.n[k] / l * 127.0f; o.n[k] = (signed char)(q < 0 ? q - 0.5f : q + 0.5f); }
+            const float q = (l < 4 ? l : 4.0f) / 4 * 127.0f; o.n[3] = (signed char)(q + 0.5f);
+        }
+        memcpy(out + sizeof(GpuVertex) * (usize)pv, &o, sizeof(GpuVertex));
+    }
+    return packed = pv >= v.n;
+}
+Mesh MeshBuilder::finish() {
+    pack();
+    Mesh m; m.nOpaque = po; m.nBlend = pb;
+    if (io.n) m.id = gfx_mesh_create((const GpuVertex*)(const void*)v.d, v.n, io.d, io.n);
+    clear();
     return m;
 }
 void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& parts) {

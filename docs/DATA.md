@@ -549,9 +549,15 @@ Register nomination of 1992) holds two things:
   today's roads on land made since are left out). North of Monroe the 1950 shore lay 50-150 m
   west of today's.
 
-`tools/build_grant_park.py` adds, from the same frame read by eye, the wedge of surface parking
-north of Monroe (in use 1921-1976) as rows of standing cars, and leaves out today's streets on the
-old yard (Columbus Drive north of Monroe, Field Boulevard, Harbor Drive and the like).
+`tools/build_grant_park.py` adds, from the same frame read by eye, the cars standing in the wedge of
+surface parking north of Monroe (in use 1921-1976), and leaves out today's streets on the old yard
+(Columbus Drive north of Monroe, Field Boulevard, Harbor Drive and the like). The lot was not full on
+the frame: eleven double rows in its south-west half, the longest beside the rail yard and each shorter
+than the last toward the east, a single row along the lawn on the south, and bare ground over the rest
+(0.2.94: until then it was drawn full, 1,823 cars in 24 rows laid some 30 m too far south, over Monroe
+Street; 787 now). ASSUMED: the first two double rows are cut short where the yard's ladder, itself
+estimated, comes further east than the yard did. Today's walks on that block, Millennium Park's and
+Maggie Daley Park's and the footbridge of 2009 over Monroe Street, are left out as its streets are.
 
 ## Milwaukee's skyline and the buildings lost since 1950
 
@@ -12718,7 +12724,7 @@ are kept in columns, 5 m a row; the southbound passes from the third column to t
 (16.81 mi), and each column was drawn only between rows where it has a figure, so that neither drew those 5 m. The column
 that takes a track on is drawn from where the other left off (within 1 m). It is the only such place on either line.
 
-## No wire support in a roadway; bridges built over a railroad; the loading screen (0.2.94)
+## No wire support in a roadway; bridges built over a railroad; the loading screen; brief freezes; the Grant Park lot (0.2.94)
 
 **The overhead's supports and the streets.** The wire's end is held on an anchor back from its first support, and that anchor
 stood 14 m back whatever was there: in the middle of East Prairie Road (19.52 mi), where the third rail ends and the
@@ -12742,3 +12748,24 @@ over a railroad, and no street under either.
 **The loading screen.** It says what is loading and gives no figure: the size it gave was the server's own, compressed, and
 changed with every version. The bar still goes by `data-wasm-bytes`. On a phone held upright it is turned on its side with
 the chooser and the run; the title screen stands upright.
+
+**Brief freezes in a run.** The world is built ahead of the train in sections of 200 m, and each was built whole in one frame:
+timed in the browser's build without the graphics card's part, 90 ms for a city section and some 160 ms at worst, once every five
+to eight seconds at speed (so since 0.2.70 at least). No other frame of a 150 s run took over 33 ms. Now:
+ - What `road_points` makes of a street is kept while the sections about it are being built (`road_memo` in `src/world.cpp`).
+   It was asked for four times, by the three sections whose ground is cut down to the street and by the one that draws it,
+   and that was more than half of a section's time. In a run the streets of the next section are made beforehand, one a frame.
+ - A section is built in steps (`section_step`), one a frame in a run and all at once where a run is made ready. The steps that
+   take long (the side tracks, the streets, the parked cars, the buildings, the packing) are done in shares, a frame each, and
+   a step with nothing to do is passed over. What is made is kept apart until the last step puts it in the section, so nothing
+   half built is ever drawn. No far ground is built in such a frame, and otherwise one tile a frame. A section missing within
+   600 m of the train, as a leap or a machine that cannot keep up might leave it, is built whole at once.
+The same 150 s timed again: no frame over 33 ms and the longest 27 ms, where there had been 17 and the longest 158 ms; at Low,
+20 ms at the longest. Over the whole line, both ways, timed natively at 60 frames a second and 31 m/s, the making of the world
+takes over 33 ms in three frames of 548,000 at Ultra (39 ms at worst, where the track lies in Milwaukee's streets) and in none at
+Low. Not timed on a phone.
+The scenery is the same to the last bit: every section of both lines, built in steps running north and running south, has the
+vertices and triangles it had when built whole by the code before, at each of the four render qualities (below Ultra a section
+is built lean far ahead and made again in full as it comes near: both forms), and so with the free camera's arrangement of
+the buildings. That check is worth repeating for any change here: the first version of this passed it at Ultra and failed it
+below, where a builder left marked as packed sent the next section's ground out unpacked (`MeshBuilder::pack`).
