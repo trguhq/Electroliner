@@ -5511,6 +5511,10 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         // bridges as ours does, not on a steel trestle (which is what a track well above the ground is
         // otherwise drawn on): only the 'L' structure, and the spans over our own track, are steel there.
         if (onSteel && bp.beside && bp.sA > ROUTE_HOWARD + 400 && !(p.kind & 512)) onSteel = false;
+        // Over a street's subway dug through the banks (route.h: SUBWAY_BOX) a track is on its steel from walk to walk, so that
+        // no bank runs down into the roadway (0.2.83)
+        const double subw = subway_street(p.x, p.z);
+        if (subw < 15.0 && !(p.kind & (4 | 4096 | 8192))) onSteel = true;
         const bool beside = bp.beside;
         V3 A = bp.A, B = bp.B, chord = level(B - A);
         double L = m_sqrt((B.x - A.x) * (B.x - A.x) + (B.z - A.z) * (B.z - A.z));
@@ -5641,9 +5645,10 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 }
             }
         }
-        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && A.y - world_ground(rd, p.x, p.z) > 2.6) {
+        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && subw > 9.0 && A.y - world_ground(rd, p.x, p.z) > 2.6) {
             // a bent, of the members of the route's own: a cross girder on two columns with curved knee
-            // braces. No column stands where another track runs, nor in our own track bed.
+            // braces. No column stands where another track runs, nor in our own track bed, nor in the roadway of a
+            // street's subway (subw: the bents either side of it stand at its kerbs).
             V3 c = F[0].p - anchor, r = F[0].r;
             double sc_, lc_; route_locate(rd, p.x, p.z, sc_, lc_);
             if (!(lc_ > route_left(rd, sc_) - 1.0 && lc_ < 1.0 && m_abs(A.y - route_frame(rd, sc_).p.y) < 1.0)) {      // (within the route's own structure its bents carry this track)

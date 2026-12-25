@@ -12345,7 +12345,7 @@ obviously drop", "1950". What was done, each by a rule that names its reason:
   24.12 mi. Sheridan Road lies a little uneven where it crosses the filled ground at North Chicago (one edge above
   the ground, the other just under it), and it keeps today's widening there.
 
-## Freights in and out of their yards; streets across yard track; Sheridan Road whole (not yet published)
+## Freights in and out of their yards; streets across yard track; Sheridan Road whole (0.2.83)
 
 The owner, 25 December 2026, of the five things the notes for 0.2.82 listed as not done ("Fix all those"): the freight
 runs begin and end on the main line beside the yards, not in them; no train can leave the main onto a side track except
@@ -12440,8 +12440,52 @@ nobody has driven a locomotive by hand.
   A freight is stood in its yard two minutes before its move and taken off five minutes after it arrives: the yard is
   not its home the rest of the day. No cars are set out or picked up, and no locomotive runs round its train (at Oakton
   Street the train going home is simply stood with its locomotive at the north end). The yard's 10 mph is not enforced,
-  and nothing stops the player's train at a standing train or car. Skokie Boulevard passes under the interchange lead's
-  span at Oakton with 2.3 m under the rails (the span and the street's dip are 0.2.82's): a truck's top goes through
-  the girders. Going south at 40.1 mi the spacing of two vehicles of a train is up to 0.76 m from true for a few
+  and nothing stops the player's train at a standing train or car. (Skokie Boulevard under the interchange lead's span
+  at Oakton, where a truck's top went through the girders: the next section.) Going south at 40.1 mi the spacing of two vehicles of a train is up to 0.76 m from true for a few
   seconds, where the southbound track shifts sideways (found by the driver's check; it is the main line's, not the
   yards'). A locomotive still makes a passenger train's sound.
+
+## Skokie Boulevard's subway at the Oakton interchange (0.2.83)
+
+Asked for by the owner on 25 December 2026: "fix that bridge", with no change to the rest of the line.
+
+- **What was wrong.** At 20.5 mi Skokie Boulevard passes under the Chicago & North Western, under the lead of the Oakton
+  interchange and under our own line. Under the lead's span the roadway stood 2.3 m below the rails, and a truck's top
+  went through the girders (found by the road-vehicle check of the last section).
+- **Why.** The ground there stands at 185 to 186.5 m with the railways on it at grade, and the street runs under them in
+  a subway about 5 m deep and no wider than itself. The elevation data has the subway's floor (180.1 to 180.9 m), but the
+  wide ground grid's nodes stand 25 m apart: only the nodes that happen to fall in the subway have its floor, and the
+  others carried the ground's own level across the street as humps. The street, which lies on the ground, rode over
+  them: up to 184.3 m under the lead, and over a 183.5 m hump between the lead and our own bridge, with ground lapping
+  half its roadway beyond.
+- **What was done.** One place in the wide grid (`route.h` `SUBWAY_BOX`; `route.cpp` `subway_node`, on the pattern of
+  the 1950 shore's box): about the street's middle line, as the scene has it, every node of a triangle of ground that
+  comes within 11 m of that line (the roadway's half width and its walks) is brought down to the subway's floor, and
+  never raised. The floor is level at 180.1 m from the North Western's bridge to the edge of our own line's ground,
+  and rises 1 in 20 to the north-west until the ground as it lies is lower. 180.1 m is 4.4 m under the girders of the
+  North Western's bridge (which hang 2.0 m below its rails, 186.48 m) and 4.5 m under the lead's (186.64 m): ASSUMED
+  clearance, as under the line's own bridges. Nodes within 80 m of our own line are left as they are: from there in
+  the ground is the track's own surveyed strip, cut to the street where the street lies low, as before.
+  Everything that asks for the ground sees the dug floor (the street, the tiles, the banks' feet, the bents, the
+  vehicles), so nothing else was changed for it.
+- **The two bridges** (`world.cpp`, the side tracks): over the subway a track is on its steel from walk to walk, so
+  that no bank runs down into the roadway (it adds one 7.6 m piece at the south end of the North Western's span), and
+  no bent's legs stand in the roadway: the bents either side stand at its kerbs. Before, a bent of the North Western's
+  bridge stood in the middle of the street, and with the floor dug one of the lead's would have.
+- **A tool mode**, `GRIDDUMP=x0,z0,x1,z1` (`tools/shot.cpp`): the wide grid's nodes in a box of the world, as the ground
+  has them.
+- **Checked.** By renders from above, from the roadway both ways, from both bridges' sides and from our own line: the
+  roadway is whole from west of the North Western's bridge to our own bridge, the trucks pass clear under both spans,
+  and the ground beside our own track is as it was. The road-vehicle check at the interchange, which found the fault:
+  no vehicle in a train on a yard track (before, the trucks under the lead's span). The quick tests: 249,686 checks,
+  none failed. The whole line driven both ways: 54,043,383 checks, the seven failures known since 0.2.0 and no others.
+  Howard to Dempster driven both ways: the same 30 failures at Howard Street as before, line for line; Dempster to North
+  Chicago Junction: 319,438 checks, none failed. All eight freight jobs driven and the day's freights audited: as in
+  the last section. The page checked in a browser on both lines, and the freight page on a phone's screen: no errors.
+- **Known limits.** This is a rule for one place, standing beside the line's own rule that dips a street under one of
+  our bridges (`road_adjust`), and it is a known duplicate: the owner has asked (25 December) for the bridge, ground
+  and track routines to be made one shared set for every track, to be scoped after this publish, and this place is
+  on that list. Any other street that passes under a railway away from our line in a subway narrower than the grid
+  will show the same fault until then; none other was looked for. The banks end at the bridges as plain slopes, with
+  no abutments, and the two bridges are drawn as the 'L' is, a deck on bents, not as plate girders. A tongue of bank
+  laps the walk on the south-west side about 85 m from our line.

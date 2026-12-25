@@ -954,6 +954,14 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("GRIDDUMP")) {       /* the wide grid's nodes in a box of the world, as the ground has them: GRIDDUMP=x0,z0,x1,z1 (each node: x z | s lat | level) */
+        double x0 = 0, z0 = 0, x1 = 0, z1 = 0; sscanf(getenv("GRIDDUMP"), "%lf,%lf,%lf,%lf", &x0, &z0, &x1, &z1); const RouteData& rd = *s.world.route;
+        for (int j = (int)floor((z0 - rd.gz0) / rd.gstep); j <= (int)ceil((z1 - rd.gz0) / rd.gstep); j++)
+            for (int i = (int)floor((x0 - rd.gx0) / rd.gstep); i <= (int)ceil((x1 - rd.gx0) / rd.gstep); i++) {
+                const double x = rd.gx0 + i * rd.gstep, z = rd.gz0 + j * rd.gstep; double ss, ll; route_locate(rd, x, z, ss, ll);
+                printf("node %d %d  %.1f %.1f | %.0f %+.0f | %.1f\n", i, j, x, z, ss, ll, grid_at(rd, i, j) * 0.1 + rd.gbase);
+            }
+    }
     if (getenv("ROADX")) {          /* a street against the ground it lies on: ROADX=road (its number in the scene: ROADDUMP). For each point of the
                                        street as drawn: its place along the line and to the side of it, the roadway's level, and how far the ground as
                                        it is asked for (world_ground: before the ground is cut for the street) stands above that at its middle, at

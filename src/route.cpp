@@ -172,6 +172,94 @@ int shore1950_node(const RouteData& rd, double x, double z, int stored) {
     return (int)m_floor((y - rd.gbase) * 10 + 0.5);
 }
 
+// ---- a street's subway through railway banks (route.h: SUBWAY_BOX) ----
+// The ground here stands at 185 to 186.5 m, the railways on it at grade, and the street passes under them in a subway 5 m
+// deep: under the North Western, under the interchange's lead and under our own line. The elevation data has its floor
+// (180.1 to 180.9 m), but only at the nodes that happen to fall in it.
+// The street's middle line as the scene has it (Skokie Boulevard, from north-west to south-east: under the North Western at
+// 154 m along this line, under the lead at 199 m, and on towards our own bridge), and its floor: level from SUBWAY_A1 on
+// to the south-east, where it meets the floor the data has beside our line; rising 1 in 20 to the north-west until the
+// ground as it lies is lower. The floor's level is 4.3 m under the lower bridge's girders, which hang 2.0 m below its
+// rails (186.48 m): ASSUMED clearance, as under the line's own bridges.
+// A node is brought down (never raised) where one of the six triangles of ground that meet at it comes within
+// SUBWAY_HALF of the line, the roadway's half width and its walks: so the whole of the street lies on dug ground, and the
+// banks are cut no further back than the grid's 25 m compels. Nodes within SUBWAY_KEEP of our own line are left as they
+// are: from there in the ground is the track's own strip, surveyed, and cut to the street where the street lies low.
+const double SUBWAY_BOX[4] = {-6200.0, -495.0, -5940.0, -75.0};
+static const double SUBWAY_LINE[][2] = {{-6139.2, -134.7}, {-6136.0, -152.4}, {-6131.2, -170.3}, {-6122.7, -196.2}, {-6114.1, -216.7}, {-6104.9, -235.0},
+                                        {-6050.9, -324.8}, {-6032.9, -354.4}, {-6022.8, -371.5}, {-6014.7, -388.0}, {-6004.9, -412.4}, {-5996.2, -439.7}};
+const int SUBWAY_N = 12;
+const double SUBWAY_FLOOR = 180.10, SUBWAY_A1 = 132.0, SUBWAY_BRIDGES = 226.0, SUBWAY_GRADE = 0.05, SUBWAY_HALF = 11.0, SUBWAY_KEEP = 80.0;
+// the nearest point of the line to (x, z): how far off, and how far along the line it is (-1 beyond either end)
+static double subway_near(double x, double z, double& along) {
+    double best = 1e18, at = 0, run = 0; along = -1;
+    for (int k = 0; k + 1 < SUBWAY_N; k++) {
+        const double ax = SUBWAY_LINE[k][0], az = SUBWAY_LINE[k][1], dx = SUBWAY_LINE[k + 1][0] - ax, dz = SUBWAY_LINE[k + 1][1] - az, L = m_sqrt(dx * dx + dz * dz);
+        const double u = m_clamp(((x - ax) * dx + (z - az) * dz) / (L * L), 0, 1), ex = ax + dx * u - x, ez = az + dz * u - z, d = ex * ex + ez * ez;
+        if (d < best) { best = d; at = run + u * L; along = (k == 0 && u <= 0) || (k == SUBWAY_N - 2 && u >= 1) ? -1 : at; }
+        run += L;
+    }
+    return m_sqrt(best);
+}
+static double subway_level(double along) { return SUBWAY_FLOOR + SUBWAY_GRADE * m_max(0.0, SUBWAY_A1 - along); }
+double subway_street(double x, double z) {
+    if (x < SUBWAY_BOX[0] || z < SUBWAY_BOX[1] || x > SUBWAY_BOX[2] || z > SUBWAY_BOX[3]) return 1e9;
+    double along; const double d = subway_near(x, z, along);
+    return along >= SUBWAY_A1 && along <= SUBWAY_BRIDGES ? d : 1e9;
+}
+// how near the segment a-b comes to the segment c-d
+static double seg_seg(double ax, double az, double bx, double bz, double cx, double cz, double dx, double dz) {
+    auto pt = [](double px, double pz, double ax, double az, double bx, double bz) {
+        const double ux = bx - ax, uz = bz - az, l2 = ux * ux + uz * uz, t = l2 > 1e-12 ? m_clamp(((px - ax) * ux + (pz - az) * uz) / l2, 0, 1) : 0;
+        const double ex = ax + ux * t - px, ez = az + uz * t - pz; return ex * ex + ez * ez;
+    };
+    const double d1 = (bx - ax) * (cz - az) - (bz - az) * (cx - ax), d2 = (bx - ax) * (dz - az) - (bz - az) * (dx - ax);
+    const double d3 = (dx - cx) * (az - cz) - (dz - cz) * (ax - cx), d4 = (dx - cx) * (bz - cz) - (dz - cz) * (bx - cx);
+    if (((d1 > 0) != (d2 > 0)) && ((d3 > 0) != (d4 > 0))) return 0;
+    return m_sqrt(m_min(m_min(pt(ax, az, cx, cz, dx, dz), pt(bx, bz, cx, cz, dx, dz)), m_min(pt(cx, cz, ax, az, bx, bz), pt(dx, dz, ax, az, bx, bz))));
+}
+// does the triangle of ground (three nodes) come within SUBWAY_HALF of the street's line?
+static bool subway_touches(const double* T) {
+    for (int k = 0; k + 1 < SUBWAY_N; k++) {
+        const double* a = SUBWAY_LINE[k]; const double* b = SUBWAY_LINE[k + 1];
+        for (int e = 0; e < 3; e++) if (seg_seg(T[e * 2], T[e * 2 + 1], T[(e + 1) % 3 * 2], T[(e + 1) % 3 * 2 + 1], a[0], a[1], b[0], b[1]) < SUBWAY_HALF) return true;
+        // (the line's point inside the triangle: its edges all further off than the half width, in a triangle 25 m across, cannot be)
+    }
+    return false;
+}
+int subway_node(const RouteData& rd, double x, double z, int stored) {
+    // (asked for every node of every query of the ground there: each node's answer is worked out once for the line in use)
+    static const RouteData* FOR = nullptr; static int I0, J0, NI, NJ; static short* CAP = nullptr;      // CAP: the level a node is held down to, decimetres above gbase (32767: left alone)
+    if (FOR != &rd) {
+        FOR = &rd;
+        I0 = (int)m_floor((SUBWAY_BOX[0] - rd.gx0) / rd.gstep); J0 = (int)m_floor((SUBWAY_BOX[1] - rd.gz0) / rd.gstep);
+        NI = (int)m_floor((SUBWAY_BOX[2] - rd.gx0) / rd.gstep) - I0 + 2; NJ = (int)m_floor((SUBWAY_BOX[3] - rd.gz0) / rd.gstep) - J0 + 2;
+        if (!CAP) CAP = (short*)el_alloc(sizeof(short) * 64 * 64);
+        if (NI > 64) NI = 64;
+        if (NJ > 64) NJ = 64;
+        const double g = rd.gstep;
+        for (int j = 0; j < NJ; j++)
+            for (int i = 0; i < NI; i++) {
+                const double nx = rd.gx0 + (I0 + i) * g, nz = rd.gz0 + (J0 + j) * g;
+                short& c = CAP[j * 64 + i]; c = 32767;
+                double along; subway_near(nx, nz, along);
+                if (along < 0) continue;
+                double s, lat; route_locate(rd, nx, nz, s, lat);
+                if (s >= 0 && s <= route_length(rd) && m_abs(lat) < SUBWAY_KEEP) continue;
+                // the six triangles that meet at a node (each cell is cut from its low corner to its high one, as grid_height has it)
+                const double T[6][6] = {{nx, nz, nx + g, nz, nx + g, nz + g}, {nx, nz, nx + g, nz + g, nx, nz + g}, {nx, nz, nx, nz + g, nx - g, nz},
+                                        {nx, nz, nx - g, nz, nx - g, nz - g}, {nx, nz, nx - g, nz - g, nx, nz - g}, {nx, nz, nx, nz - g, nx + g, nz}};
+                bool touch = false;
+                for (int t = 0; t < 6 && !touch; t++) touch = subway_touches(T[t]);
+                if (touch) c = (short)m_floor((subway_level(along) - rd.gbase) * 10 + 0.5);
+            }
+    }
+    const int i = (int)m_floor((x - rd.gx0) / rd.gstep + 0.5) - I0, j = (int)m_floor((z - rd.gz0) / rd.gstep + 0.5) - J0;
+    if (i < 0 || j < 0 || i >= NI || j >= NJ) return stored;
+    const int c = CAP[j * 64 + i];
+    return c < stored ? c : stored;
+}
+
 double grid_height(const RouteData& rd, double x, double z) {
     double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
     int i = (int)fx, j = (int)fz;

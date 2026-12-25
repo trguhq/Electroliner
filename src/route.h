@@ -83,12 +83,24 @@ int shore1950_node(const RouteData& rd, double x, double z, int stored);      //
 int shore1950_zone(double x, double z, double* w = nullptr);
 // the edge of the land and the water's edge at v of the shore's frame (src/shore1950.h), as u
 void shore1950_lines(double v, double& land, double& water);
+// A street's subway through railway banks, which the wide grid cannot show: its nodes stand 25 m apart and catch the tops of
+// the banks either side of the gap the street runs through, so the banks crossed the street as humps and the street rode
+// over them, up under the bridges. One place (0.2.83): Skokie Boulevard under the Chicago & North Western and under the
+// lead of the Oakton interchange, 20.5 mi, from 300 m west of our line to the edge of our own track's ground. Within this
+// box of the world (x0, z0, x1, z1) the nodes about the street's middle line are brought down to the subway's floor
+// (src/route.cpp).
+extern const double SUBWAY_BOX[4];
+int subway_node(const RouteData& rd, double x, double z, int stored);         // a node there, decimetres above gbase
+// How far (x, z) lies from the street's middle line where it passes under the two bridges west of our line (and between
+// them); 1e9 anywhere else. For what stands on a track above it: no leg of a bridge in the roadway.
+double subway_street(double x, double z);
 // one node of the wide grid (decimetres above gbase), clamped to what is stored
 inline int grid_at(const RouteData& rd, int i, int j) {
     const double x = rd.gx0 + i * rd.gstep, z = rd.gz0 + j * rd.gstep;
     j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
     int k = i - rd.grow0[j]; k = k < 0 ? 0 : k > rd.grown[j] - 1 ? rd.grown[j] - 1 : k;
     const int h = rd.grid[rd.growoff[j] + k];
+    if (x >= SUBWAY_BOX[0] && z >= SUBWAY_BOX[1] && x <= SUBWAY_BOX[2] && z <= SUBWAY_BOX[3]) return subway_node(rd, x, z, h);
     if (x < SHORE50_BOX[0] || z < SHORE50_BOX[1] || x > SHORE50_BOX[2] || z > SHORE50_BOX[3]) return h;
     return shore1950_node(rd, x, z, h);
 }
