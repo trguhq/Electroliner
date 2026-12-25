@@ -12645,3 +12645,58 @@ on. Desktop is unchanged.
 0.2.89 left the bar a sticky box inside the scrolling column, and on the owner's phone (Chrome) it was still in the way.
 On a touch screen `web/electroliner.js` now moves `#morecue` out of the column into the menu itself, where it is placed
 on the menu's bottom edge at the column's width (`body.touch #morecue` in `web/index.html`). Not seen on a real phone.
+## Howard yard as it stood in June 1950 (not yet published; branch `claude/howard-yard`)
+
+North of Howard Street station the side tracks were today's map's: the yard as rebuilt in 1991-93 (a west yard across our
+cut, a south yard on the lumber company's old ground, a loop over our cut, the Evanston flyover), which came through the
+general rules of `tools/build_branches.py` as some sixty lengths at several levels. They are left out and the yard of 1950
+laid in their place from `data/howard_yard_1950.json` by `tools/howard_yard.py`, as the Wilson Avenue yard is.
+
+**Sources.** chicago-l.org's page on Howard yard and three drawings it reproduces: the plan "Howard yard in 1935" from
+*Chicago's Rapid Transit*, volume II (to a scale of feet); the same plan brought up to 1975 (the loop track's line); and
+the CTA's "Howard St. yard layout", RP-x3266, drawn 7-8-53 (not to scale: the tracks' numbers and cars, the two ladders,
+where the loop track joins). The 1935 plan was laid over the rectified air photograph of 1938 at its own scale: its south
+stubs fall on the rows of cars in the photograph and its Evanston bridge on Chicago Avenue, within about 4 m. The loop
+track is of 10 February 1950 and is on neither; it is laid from the 1975 plan.
+
+**What is laid** (20 tracks, 3.86 km, one level, one kind of track, a post at each of 18 dead ends):
+- `loop`: the lead off the northbound Evanston track (s = 27,026 m on the Evanston line), the north ladder at 14.8 degrees,
+  round the north ends of the stubs on a 36 m curve, under the Evanston tracks at s = 27,296 to 27,307 m, back along their
+  west side 9 to 11 m out and into the southbound track at s = 27,076 m.
+- `ladder_s`: the south ladder, 4.2 m from the north one, from it and back to it.
+- `1N` to `9N` off the north ladder, 8.4 to 43.2 m from the northbound Evanston track; `1S` to `9S` off the south ladder
+  by switches facing north, 24.1 to 57.5 m out.
+- The crossover between the two Evanston tracks from s = 27,150 m stays as it was (it is on the layout of 1953).
+
+**What is not as the plans have it.** The ladders came in across all four tracks from the west side of the station through
+double slip switches, and the loop track ran on across the Skokie Valley tracks to the station's west platform track: no
+laid track crosses a main track on the level, so the lead leaves the northbound Evanston track by a plain switch and the
+loop track ends in the southbound one. Nothing of 1950 crossed over our cut, so no lead is on a span over it now. The
+south ends of south stubs 5 to 9 are up to 30 m short of the plan's, to stay on today's fill.
+
+**The Evanston tracks beside the yard** were today's map's: from s = 27,150 to 27,450 m up to 10.3 m west of the line of
+1938 and up to 7.6 m apart (the flyover of 1991). `tools/build_line.py` lays them on the old line now (the file's
+`evanston_1938`): eased onto the yard's own straight, along it to just short of Chicago Avenue, and one curve (124 m at
+its sharpest) into today's line at s = 27,450 m; the two tracks 3.96 m apart. The stretch keeps its 60 stations, so
+every distance along the line beyond it is as it was; the old line is 4.0 m shorter than today's there (296.0 m against
+300.0), so those stations stand 4.934 m apart, not 5. `tools/build_branches.py` takes the same line for the main line's
+world (the junction is laid once), and `tools/build_cta_paths.py` was run again (the Evanston courses follow it).
+
+**Levels.** No source gives one. The avenue is at 184.3 m in the elevation data, the yard at 186.3 m and the fill north of
+the avenue at 189 to 190 m, so the tracks climbed from the junction to their bridge: by the line's own rule (rails
+5.05 m or more over a street, no grade over 1.8 per cent) from 186.1 m to 189.7 m at the bridge and 190.3 m beyond it
+(1.77 per cent at the steepest). The loop track goes down from the yard's level to 184.72 m under the bridge, 5.0 m
+under the Evanston rails and about the avenue's level, by 70 m of grade either side (3.5 per cent at most): ASSUMED.
+
+**The Evanston tracks' bridge.** The fill of 1908-10 is gone from the old line north of the yard and the elevation data
+has the street's level there, with no fill for a street to dip under, so the line's own rule finds no bridge and would
+bring the rails down to the street. `tools/build_line.py` adds the bridge the file gives (`evanston_bridge`, s = 27,290
+to 27,348 m: over the loop track and Chicago Avenue, one bridge on the 1975 plan) before the heights are found, and
+counts the stretch from it to today's line as fill. As the main line's side track the Evanston line's own track is on a
+span there too (flags 1 + 512).
+
+**For the scene builder.** `tools/build_scene.py` takes the file's `ground` outline as it takes the other yards'. The
+yard's buildings of the 1935 plan are not modelled.
+
+    python3 tools/howard_yard.py            # the designs drawn out to points (only when the Evanston line moves)
+    python3 tools/howard_yard.py --check    # the tracks laid on the lines as they are: crossings, spacing, platforms

@@ -116,6 +116,9 @@ YARDS50_XZ.append(_WY_XZ)
 import freight_tracks as _ft
 for _fpl in _ft.places(ROOT):
     if _fpl.get("ground", {}).get("poly"): YARDS50_XZ.append(np.array([proj(a_, b_) for a_, b_ in _fpl["ground"]["poly"]]))
+# Howard yard in June 1950 (data/howard_yard_1950.json, tools/howard_yard.py): the same
+_hwy = os.path.join(ROOT, 'data/howard_yard_1950.json')
+if os.path.exists(_hwy) and json.load(open(_hwy)).get('ground', {}).get('poly'): YARDS50_XZ.append(np.array([proj(a_, b_) for a_, b_ in json.load(open(_hwy))['ground']['poly']]))
 GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z). Round the Loop the

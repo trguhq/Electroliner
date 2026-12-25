@@ -165,7 +165,7 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
 ends = {}
 for w in ways.values():
     for n in (w['nodes'][0], w['nodes'][-1]): ends.setdefault(n, []).append(w['id'])
-used = set(); chains = []
+used = set(); chains = []; RAPID = set()
 def is_l(w):       # 2 on the 'L' structure, 0 a steam railroad (it crosses the route on its own bridge), 1 anything else
     t = w['tags']
     if t.get('service') == 'crossover': return 5 if t.get('bridge') not in (None, 'no') else 4      # the switches between running tracks: kept even among the route's own tracks
@@ -177,12 +177,14 @@ for wid in sorted(ways):
     if wid in used: continue
     used.add(wid); w = ways[wid]
     ids = list(w['nodes']); geo = [(g['lat'], g['lon']) for g in w['geometry']]; br = [is_l(w)] * len(ids)
+    rapid_ = w['tags'].get('railway') == 'subway'
     for head in (False, True):
         while True:
             n = ids[0] if head else ids[-1]
             nxt = [i for i in ends.get(n, []) if i not in used]
             if len(ends.get(n, [])) != 2 or not nxt: break
             v = ways[nxt[0]]; used.add(v['id'])
+            rapid_ = rapid_ or v['tags'].get('railway') == 'subway'
             vi = list(v['nodes']); vg = [(g['lat'], g['lon']) for g in v['geometry']]; vb = [is_l(v)] * len(vi)
             if head:
                 if vi[-1] != n: vi, vg = vi[::-1], vg[::-1]
@@ -191,6 +193,7 @@ for wid in sorted(ways):
                 if vi[0] != n: vi, vg = vi[::-1], vg[::-1]
                 ids += vi[1:]; geo += vg[1:]; br += vb[1:]
     chains.append((np.array([proj(*g) for g in geo]), np.array(br, int)))
+    if rapid_: RAPID.add(id(chains[-1][0]))          # (a rapid-transit track of today's map: tools/howard_yard.py leaves these out inside Howard yard's outline)
 # Howard Street junction, laid once. Beyond the station where the Evanston line stops being the main line's own track
 # (EV.k0) each line's own tracks are also the other line's side tracks: on the main line the Evanston pair is seen
 # leaving it, on the Evanston line the Skokie Valley pair and the two platform tracks that run on into it. They are laid
@@ -220,6 +223,8 @@ if EV is not None:
     # the northbound at its north end (ASSUMED, as at any terminal; not found on a plan of 1950): north of Howard, past the
     # curve onto the Evanston tracks and short of the first bridge, by which the shuttle that turns back at Howard on the
     # southbound track crosses to its own; and south of Linden, between Maple Avenue's crossing and the platforms.
+    # (The one north of Howard is on the CTA's layout of Howard yard drawn in 1953, between the two Evanston tracks beside
+    # the yard, with rigid switches: data/howard_yard_1950.json. Its place along them and its hand are still ESTIMATED.)
     for _s0 in (27150.0, 32975.0):
         _ss = np.arange(_s0, _s0 + 70.0 + 0.1, 5.0); _u = (_ss - _s0) / 70.0; _u = _u * _u * (3 - 2 * _u); _k = (_ss / STEP).astype(int)
         _xp = EV.full[_k] + EV.fright[_k] * (EV.ftracks[_k, 3] * (1 - _u))[:, None]; OWN_GEOM.add(id(_xp)); chains.append((_xp, np.full(len(_ss), 4)))
@@ -335,6 +340,18 @@ import harrison_yard
 _HY = {'ROOT': ROOT, 'proj': proj, 'line': line, 'tracks': tracks, 'rail_y': rail_y, 'STEP': STEP}
 if not LINE:
     for _c in harrison_yard.chains(_HY): OWN_GEOM.add(id(_c[0])); chains.append(_c)
+
+# Howard yard and its junction in June 1950 (data/howard_yard_1950.json, tools/howard_yard.py). Today's map has the yard of
+# 1991-93 there (a west yard across our cut, a south yard, a loop over our cut, the Evanston flyover), which came through
+# the rules below as some sixty lengths at several levels. Every length of it inside the file's outline is taken out
+# here, before anything is fitted to it (the rapid transit's only: not the Chicago & North Western's, an abandoned track of
+# it included, nor the lines' own tracks and the crossover laid above); the yard of 1950 is laid after the Wilson Avenue yard, below.
+import howard_yard
+_HWY = {'ROOT': ROOT, 'proj': proj, 'ground': ground, 'PITCH': PITCH, 'locate': locate,
+        'ev': howard_yard.Ev(EV.full, EV.ftracks, EV.frail, STEP) if EV is not None and not LINE else None}
+if _HWY['ev'] is not None:
+    _n0 = len(chains); chains, _gone_m = howard_yard.leave_out(chains, _HWY, RAPID - set(OWN_OF) - OWN_GEOM)
+    print('Howard yard: %.0f m of today\'s map\'s tracks left out inside the yard\'s outline (%d lengths before, %d after)' % (_gone_m, _n0, len(chains)))
 
 def resample(p, flags):
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
@@ -760,6 +777,11 @@ runs += [] if LINE else wilson_yard.add(runs, {'proj': proj, 'ground': ground, '
 # West Line cut-off, the interchange tracks, the team yards, the Nash plant's sidings, the mapped spurs. Explicit runs, as the Wilson yard's.
 import freight_tracks
 runs += [] if LINE else freight_tracks.add(runs, {'proj': proj, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'rail_y': rail_y, 'tan': tan_, 'right': right_, 'STEP': STEP})
+# Howard yard in June 1950 (data/howard_yard_1950.json, tools/howard_yard.py): the two ladders, the nine stubs north and south of them, the loop track of
+# February 1950 under the Evanston tracks. Explicit runs, as the Wilson yard's. And the Evanston line's own track on its span over the loop track and Chicago Avenue.
+if _HWY['ev'] is not None:
+    runs += howard_yard.add(runs, _HWY)
+    print('Howard yard: the Evanston line\'s own track on its span over the loop track and Chicago Avenue: %d points' % howard_yard.spans(runs, _HWY, lambda r_: getattr(r_, 'own', None) is EV))
 _ol = json.load(open(os.path.join(LDIR, 'old_l.json')))
 with open(os.path.join(ROOT, 'src/gen/old_stations.cpp') if not LINE else os.devnull, 'w') as _f:
     _f.write('// Generated by tools/build_branches.py (tools/old_l.py): platforms of the old elevated lines. Do not edit.\n#include "../scene.h"\n')
