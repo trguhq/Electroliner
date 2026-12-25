@@ -12639,3 +12639,9 @@ On a touch screen the cue that more trains lie below was a button afloat over th
 phone held sideways the column shows less than two cards, and the button lay over the middle of the second. It is a bar
 28 px deep along the column's bottom edge now (`body.touch #morecue` in `web/index.html`); a tap still scrolls the list
 on. Desktop is unchanged.
+
+## Phones: the "More trains" bar stands outside the scrolling list (0.2.90)
+
+0.2.89 left the bar a sticky box inside the scrolling column, and on the owner's phone (Chrome) it was still in the way.
+On a touch screen `web/electroliner.js` now moves `#morecue` out of the column into the menu itself, where it is placed
+on the menu's bottom edge at the column's width (`body.touch #morecue` in `web/index.html`). Not seen on a real phone.

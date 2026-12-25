@@ -591,7 +591,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // touched. Looked at again whenever the column scrolls, is shown, or changes size.
   {
     const col = $('trains');
-    const moreBelow = () => col.classList.toggle('more', col.scrollHeight - col.scrollTop - col.clientHeight > 20);
+    const moreBelow = () => { const m = col.scrollHeight - col.scrollTop - col.clientHeight > 20; col.classList.toggle('more', m); $('morecue').classList.toggle('more', m); };
     col.addEventListener('scroll', moreBelow, { passive: true });
     window.addEventListener('resize', moreBelow);
     if (window.ResizeObserver) { const ro = new ResizeObserver(moreBelow); ro.observe(col); ro.observe($('trainlist')); }
@@ -1304,7 +1304,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
   if (touchy) {
-    document.body.classList.add('touch'); $('mapwrap').appendChild($('start')); $('sched').size = 1;      /* (one row high, like the other fields: a tap opens the full list in the page's own picker) */ layout();      // (the Start button under the map: index.html, #mapwrap #start)
+    document.body.classList.add('touch'); $('menu').appendChild($('morecue')); $('mapwrap').appendChild($('start')); $('sched').size = 1;      /* (one row high, like the other fields: a tap opens the full list in the page's own picker) */ layout();      // (the Start button under the map: index.html, #mapwrap #start)
     addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
     const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
     document.querySelectorAll('#pad [data-key]').forEach((b) => {
