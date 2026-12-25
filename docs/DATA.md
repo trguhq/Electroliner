@@ -12632,3 +12632,10 @@ ballast's own shoulder round the end and a skirt to the ground. Other tracks kee
 **"Main line in ..." counts to the switch** (`player_move_notice` in `src/sim.cpp`). The distance was to where the move
 ends, some way up the main line, so the notice counted on after the train had joined it. It is the distance to where
 the leading end first stands on one of our own two tracks.
+
+## Phones: "More trains" is a bar along the foot of the list (0.2.89)
+
+On a touch screen the cue that more trains lie below was a button afloat over the list with a fade 78 px deep: on a
+phone held sideways the column shows less than two cards, and the button lay over the middle of the second. It is a bar
+28 px deep along the column's bottom edge now (`body.touch #morecue` in `web/index.html`); a tap still scrolls the list
+on. Desktop is unchanged.
