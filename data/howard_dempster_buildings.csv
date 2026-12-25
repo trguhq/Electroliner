@@ -43596,6 +43596,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 209960044,42.009702,-87.663135,1908,211,flat,2,87,4,kept,record+air-photo+outline-today+record-type
 209960049,42.012189,-87.668225,1907,206,house,2,56,4,kept,record+air-photo+outline-today+record-type
 209960050,42.021659,-87.668103,1918,206,house,2,81,4,kept,record+air-photo+outline-today+record-type
+209960056,42.020164,-87.673924,,EX,civic,2,120,2,kept,district+outline-today+record-type
 209960057,42.016452,-87.679683,,210,house,1,90,1,"stand-in: built 1957 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 209960059,42.016629,-87.665934,1893,206,house,2,91,3,kept,record+air-photo+outline-today+record-type
 209960061,42.009621,-87.670752,,241,house,2,133,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
@@ -136387,6 +136388,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 817873300,43.002384,-87.917180,1920,590,garage,1,115,4,kept,record+outline-today+record-type
 817873301,43.002514,-87.917660,2011,299,apartment,3,830,0,dropped: built 2011,
 817873303,43.002420,-87.917283,1923,663,industrial,1,149,3,kept,record+outline-today+record-type
+818605178,42.019674,-87.675219,2008,391,apartment,12,2598,0,dropped: built 2008,
 822521687,42.021444,-87.678900,1927,315,apartment,3,829,3,kept,record+air-photo+outline-today+record-type
 822521688,42.021461,-87.679566,1950,315,apartment,3,523,3,kept,record+outline-today+record-type
 822521689,42.021432,-87.680066,2003,299,apartment,3,396,0,dropped: built 2003,
@@ -139642,6 +139644,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1011917001,41.868386,-87.641571,2021,523,store,2,310,0,dropped: built 2021,
 1011917002,41.868415,-87.641088,2021,517,store,1,854,0,dropped: built 2021,
 1011917003,41.892603,-87.633807,,290,house,2,192,2,kept,district+outline-today+record-type
+1012947729,42.019829,-87.676155,1920,212,flat,2,57,4,kept,record+outline-today+record-type
 1013794027,41.929690,-87.649451,2017,391,garage,1,44,0,dropped: built 2017,
 1013794028,41.929598,-87.649444,,318,garage,1,23,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 1013794029,41.929828,-87.649455,2007,299,garage,1,44,0,dropped: built 2007,
