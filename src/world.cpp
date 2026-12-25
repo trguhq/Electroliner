@@ -5324,6 +5324,43 @@ static bool dead_end_near(int ei, double r) {
     }
     return false;
 }
+// ---- A side track's bed where it joins another track (0.2.85) ----
+// A yard's or a spur's bed is cinders, dark, and the track it leaves may lie in pale gravel: the dark began at the switch
+// with a hard line, and a yard's wide bed with a square corner. Within BED_BLEND metres of an end that joins another
+// track the bed goes over to that track's ballast, and a yard's wide bed narrows to an ordinary track's shoulder.
+// bed_join: is the end a joined one, and the ballast of the track it joins (ours, or the nearest other track's).
+const double BED_BLEND = 30.0;
+static bool bed_join(const RouteData& rd, int ei, Ballast& nb) {
+    static int AT[4096], N = 0, OF = -1; static Ballast B[4096]; static bool OK[4096];
+    if (OF != NBRANCH_RAILS) { OF = NBRANCH_RAILS; N = 0; }
+    for (int k = 0; k < N; k++) if (AT[k] == ei) { nb = B[k]; return OK[k]; }
+    const SceneRail& e = BRANCH_RAILS[ei]; bool ok = false; Ballast b = ballast_rail(rd, e);
+    if (!(e.kind & 256)) {
+        double s, lat; route_locate(rd, e.x, e.z, s, lat);
+        if (s > 1 && s < route_length(rd) - 1 && lat > route_left(rd, s) - 3.0 && lat < 3.0) { b = ballast_own(s); ok = true; }
+        else {
+            double best = 4.5 * 4.5; int at = -1;
+            for (int k = 0; k < NBRANCH_RAILS; k++) {
+                const SceneRail& o = BRANCH_RAILS[k]; const double d = (o.x - e.x) * (o.x - e.x) + (o.z - e.z) * (o.z - e.z);
+                if (d < best && CHAIN_OF[k] != CHAIN_OF[ei]) { best = d; at = k; }
+            }
+            if (at >= 0) { b = ballast_rail(rd, BRANCH_RAILS[at]); ok = true; }
+        }
+    }
+    if (N < 4096) { AT[N] = ei; B[N] = b; OK[N] = ok; N++; }
+    nb = b; return ok;
+}
+// the end of its track that the point i comes to that way (tail: towards its last point), if within `reach` along it, and how far: else -1
+static int bed_end(int i, bool tail, double reach, double& dist) {
+    dist = 0;
+    for (int k = i;;) {
+        const int nk = tail ? BRANCH_RAILS[k].next : chain_prev(k);
+        if (nk < 0) return k;
+        dist += m_sqrt((BRANCH_RAILS[nk].x - BRANCH_RAILS[k].x) * (BRANCH_RAILS[nk].x - BRANCH_RAILS[k].x) + (BRANCH_RAILS[nk].z - BRANCH_RAILS[k].z) * (BRANCH_RAILS[nk].z - BRANCH_RAILS[k].z));
+        if (dist > reach) return -1;
+        k = nk;
+    }
+}
 // ei: the end's point; tail: it is its track's last point (else its first); s, lat: where it lies by our line.
 static int bumper_form(const RouteData& rd, int ei, bool tail, bool onSteel, double s, double lat) {
     const int kind = BRANCH_RAILS[ei].kind;
@@ -5342,7 +5379,9 @@ static int bumper_form(const RouteData& rd, int ei, bool tail, bool onSteel, dou
     if (kind & YARD_WIRED) return BUMP_STEEL;
     if (!yard) return BUMP_STEEL | BUMP_TARGET;
     if (dead_end_near(ei, 25.0) || (lat > left - 15.0 && lat < 15.0)) return BUMP_STEEL;
-    return len < 130 ? BUMP_STOPS : BUMP_TIMBER;
+    // (every yard track's dead end has a post that is seen, whatever its length: until 0.2.84 one under 130 m long had a pair
+    // of wheel stops on the rails, which read as no bumper at all; the owner, 25 December 2026)
+    return BUMP_TIMBER;
 }
 // Tower 18, the interlocking tower inside the junction at Lake and Wells Streets (taken down in 1969: it stood where the
 // eastbound Lake Street track was then carried through). A two-storey frame building with a hipped roof, a band of
@@ -5541,17 +5580,80 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         const bool cinder = (p.kind & (YARD_WIRED | YARD_GRADED)) != 0;
         const Ballast BL = ballast_rail(rd, p);
         const Col bal = snowed(BL.top, 0.5), balLo = snowed(BL.low, 0.5);
+        // (the bed where its track joins another: bed_join) the joined ends within BED_BLEND of this piece, and the bed's
+        // colour and a yard bed's half width at `along` metres from the piece's start
+        double dP = 1e9, dN = 1e9; Ballast nbP = BL, nbN = BL; bool jP = false, jN = false;
+        if (!onSteel && !railsOnly) {
+            double d; const int e0 = bed_end(i, false, BED_BLEND, d); if (e0 >= 0 && bed_join(rd, e0, nbP)) { jP = true; dP = d; }
+            const int e1 = bed_end(p.next >= 0 ? p.next : i, true, BED_BLEND, d); if (e1 >= 0 && bed_join(rd, e1, nbN)) { jN = true; dN = d; }
+        }
+        const Col jPt = snowed(nbP.top, 0.5), jPl = snowed(nbP.low, 0.5), jNt = snowed(nbN.top, 0.5), jNl = snowed(nbN.low, 0.5);
+        auto sstep = [](double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+        auto bedc = [&](bool low, double along) {
+            Col c = low ? balLo : bal;
+            if (jP) c = blend(low ? jPl : jPt, c, sstep((dP + along) / BED_BLEND));
+            if (jN) c = blend(low ? jNl : jNt, c, sstep((dN + F[n].d - along) / BED_BLEND));
+            return c;
+        };
+        // (a yard's bed lies 15 cm in the ground, which is cut level only 2.5 m either side of the track and not at all beyond its
+        // end: the bed's outer part and its shoulder are under the grass there, and the fade that was drawn on them was not seen.
+        // So the fade is laid on whatever is uppermost: onG)
+        // (... and it thins to nothing short of any other track: laid on the ground it lay over a neighbouring track's ties, which
+        // may lie lower than the ground beside them)
+        auto thin = [&](V3 lp, Col c) { if (track_within(lp + anchor, 3.4, self, false, 0.5)) c.a = 0; return c; };
+        auto onG = [&](V3 lp, double lift) { V3 wv = lp + anchor; wv.y = m_max(wv.y + 0.02, world_ground(rd, wv.x, wv.z) + lift); return wv - anchor; };
+        auto bedw = [&](double full, double along) {
+            double w = 1; if (jP) w = m_min(w, sstep((dP + along) / BED_BLEND)); if (jN) w = m_min(w, sstep((dN + F[n].d - along) / BED_BLEND));
+            return 2.35 + (full - 2.35) * w;
+        };
         // an end that meets nothing: the ballast tapers off beyond it, and what stands at such an end stands there (bumper_form)
         for (int end = 0; end < 2; end++) {
             const SceneRail& ep = end ? q : p;
             if (railsOnly || !(ep.kind & 256) || (end ? q.next >= 0 : prev >= 0)) continue;
             V3 rr = end ? F[n].r : F[0].r, e = (end ? F[n].p : F[0].p) - anchor, out = cross(up, rr) * (end ? 1.0 : -1.0);
             if (!onSteel) {
-                double hw2 = 1.5, top2 = -RAIL_H - 0.03 - lower;
-                V3 l0 = e - rr * hw2 + up * top2, r0 = e + rr * hw2 + up * top2, tip = e + out * 7.0 + up * (-FORM_DROP - 0.05);
-                V3 l1 = e - rr * (hw2 + 0.85) + up * -FORM_DROP, r1 = e + rr * (hw2 + 0.85) + up * -FORM_DROP;
-                if (end) { mb.tri(mb.vert(l0, up, bal), mb.vert(tip, up, balLo), mb.vert(r0, up, bal)); mb.tri(mb.vert(l1, up, balLo), mb.vert(tip, up, balLo), mb.vert(l0, up, bal)); mb.tri(mb.vert(r0, up, bal), mb.vert(tip, up, balLo), mb.vert(r1, up, balLo)); }
-                else { mb.tri(mb.vert(r0, up, bal), mb.vert(tip, up, balLo), mb.vert(l0, up, bal)); mb.tri(mb.vert(l0, up, bal), mb.vert(tip, up, balLo), mb.vert(l1, up, balLo)); mb.tri(mb.vert(r1, up, balLo), mb.vert(tip, up, balLo), mb.vert(r0, up, bal)); }
+                // The bed's end runs out into the ground all round, as its sides do (run_out): the ballast's top rounded off, the
+                // bed to its own half width, a shoulder down to the colour of the ground it meets, and the ground beyond stained
+                // and faded to nothing. (It was a wedge of ballast 7 m long with hard edges on the grass, and a yard's wide bed
+                // ended square behind it. The owner, 25 December 2026: no hard lines, at the beginning, the end, anywhere.)
+                const bool yd = (ep.kind & 4) != 0; const double hw2 = 1.5, top2 = -RAIL_H - 0.03 - lower, sh2 = -FORM_DROP - (yd ? lower : 0), al = end ? F[n].d : 0.0;
+                const double R0 = yd ? bedw((ep.kind & (YARD_WIRED | YARD_GRADED)) ? 5.2 : 3.3, al) : hw2 + 0.85;
+                const Col cb = bedc(false, al), cl = bedc(true, al);
+                const V3 ew = e + anchor; double ts, tl; route_locate(rd, ew.x, ew.z, ts, tl);
+                const int NS = 8; V3 rA[NS + 1], rB[NS + 1], rC[NS + 1], rF[NS + 1], rG[NS + 1], rH[NS + 1], rM[NS + 1], rO[NS + 1], gA[NS + 1], gB[NS + 1], gC[NS + 1], gF[NS + 1]; Col gk[NS + 1], ck[NS + 1]; bool flat[NS + 1];
+                for (int k = 0; k <= NS; k++) {
+                    const double th = PI * k / NS; const V3 dir = rr * -m_cos(th) + out * m_sin(th);
+                    { const V3 rim = ew + dir * R0; double ss, ll; route_locate(rd, rim.x, rim.z, ss, ll); ck[k] = ss > 1 && ss < route_length(rd) - 1 && ll > route_left(rd, ss) - 3.5 && ll < 3.5 ? snowed(ballast_own(ss).low, 0.5) : cl; }      // (the bed's rim where it reaches our own line's bed: in our line's ballast, as the bed's side is there)
+                    rA[k] = e + dir * hw2 + up * top2; rB[k] = e + dir * (hw2 + 0.85) + up * sh2; rC[k] = e + dir * R0 + up * sh2;
+                    const V3 probe = ew + dir * (R0 + 1.0); const double shy = ew.y + sh2, wdt = m_clamp(1.5 * (shy - world_ground(rd, probe.x, probe.z) + 0.15), 2.2, 14.0);
+                    V3 f = ew + dir * (R0 + wdt); f.y = m_min(world_ground(rd, f.x, f.z) - 0.06, shy);
+                    gk[k] = ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15);
+                    V3 m = f + dir * (3.6 * 0.45), o = f + dir * 3.6; m.y = world_ground(rd, m.x, m.z) + 0.05; o.y = world_ground(rd, o.x, o.z) + 0.05;
+                    flat[k] = m_abs(m.y - f.y) <= 1.2 && m_abs(o.y - m.y) <= 1.2;
+                    rF[k] = f - anchor; rG[k] = rF[k] + up * 0.11; rH[k] = rC[k] + (rF[k] - rC[k]) * 0.45; rM[k] = m - anchor; rO[k] = o - anchor; gA[k] = rA[k] + up * 0.02; gB[k] = onG(rB[k], 0.05); gC[k] = onG(rC[k], 0.05); gF[k] = onG(rF[k], 0.05);
+                }
+                auto band = [&](const V3* P, const V3* Q, int k, Col p0, Col p1, Col q0, Col q1, bool fade) {      // between two rings, from k to k + 1
+                    const V3 nm = up;                                                         // (lit as the ground is: with a face's own slope each piece was its own shade, a patchwork)
+                    const u32 v = mb.vert(P[k], nm, p0); mb.vert(P[k + 1], nm, p1); mb.vert(Q[k + 1], nm, q1); mb.vert(Q[k], nm, q0);
+                    if (end) { mb.tri(v, v + 2, v + 1, fade); mb.tri(v, v + 3, v + 2, fade); } else { mb.tri(v, v + 1, v + 2, fade); mb.tri(v, v + 2, v + 3, fade); }
+                };
+                const u32 c = mb.vert(e + up * top2, up, cb);
+                for (int k = 0; k < NS; k++) {
+                    const u32 v = mb.vert(rA[k], up, cb); mb.vert(rA[k + 1], up, cb);
+                    if (end) mb.tri(c, v, v + 1); else mb.tri(c, v + 1, v);
+                    band(rA, rB, k, cb, cb, cl, cl, false);
+                    if (R0 > hw2 + 0.86) band(rB, rC, k, cl, cl, ck[k], ck[k + 1], false);
+                    const Col h0 = blend(cl, gk[k], 0.55), h1 = blend(cl, gk[k + 1], 0.55);
+                    band(rC, rH, k, ck[k], ck[k + 1], h0, h1, false); band(rH, rF, k, h0, h1, gk[k], gk[k + 1], false);
+                    if (!flat[k] || !flat[k + 1]) continue;
+                    Col s0 = blend(cl, gk[k], 0.35), s1 = blend(cl, gk[k + 1], 0.35), w0 = s0, w1 = s1, z0 = s0, z1 = s1; s0.a = s1.a = 235; w0.a = w1.a = 150; z0.a = z1.a = 0;
+                    // (the fade: one surface laid on the ground, or on the bed where the bed is uppermost, from inside the bed's edge
+                    // out: the bed's colour, then thinning to nothing. Its rows were set on the shoulder's own line, which under a
+                    // yard's bed lies in the ground: the fade dived under the grass and came up again as a ring round the end.)
+                    auto T = [&](const V3* ring, int at, Col col) { return thin(ring[at], col); };
+                    band(gA, gB, k, cb, cb, T(gB, k, cl), T(gB, k + 1, cl), true); band(gB, gC, k, T(gB, k, cl), T(gB, k + 1, cl), T(gC, k, ck[k]), T(gC, k + 1, ck[k + 1]), true);
+                    band(gC, gF, k, T(gC, k, ck[k]), T(gC, k + 1, ck[k + 1]), T(gF, k, s0), T(gF, k + 1, s1), true); band(gF, rM, k, T(gF, k, s0), T(gF, k + 1, s1), T(rM, k, w0), T(rM, k + 1, w1), true); band(rM, rO, k, T(rM, k, w0), T(rM, k + 1, w1), z0, z1, true);
+                }
             }
             const int form = bumper_form(rd, end ? p.next : i, end != 0, onSteel, end ? bp.sB : bp.sA, end ? bp.lB : bp.lA);
             if (!form) continue;
@@ -5715,8 +5817,12 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
             // ballast, shouldered as on the route; a yard's tracks lie in one bed, track to track
             double top = -RAIL_H - 0.03 - lower, hw = 1.5, fw = hw + 0.85, edge = yard ? (cinder ? 5.2 : 3.3) : fw;      // (the Harrison Street yard: one bed of cinders between tracks up to 10 m apart)
-            strip(-hw, top, hw, top, bal, bal, true);
-            if (yard) strip(-edge, -FORM_DROP - lower, edge, -FORM_DROP - lower, balLo, balLo);
+            // (the bed's colours at this length's two ends, and a yard bed's half widths: see bed_join)
+            const Col balA = bedc(false, F[j].d), balB = bedc(false, F[j + 1].d), loA = bedc(true, F[j].d), loB = bedc(true, F[j + 1].d);
+            auto bedU = [&](bool low, double u) { return blend(low ? loA : balA, low ? loB : balB, u); };
+            const double edgeA = yard ? bedw(edge, F[j].d) : edge, edgeB = yard ? bedw(edge, F[j + 1].d) : edge;
+            { const u32 v = mb.vert(at(0, -hw, top), up, scale(balA, ka)); mb.vert(at(0, hw, top), up, scale(balA, ka)); mb.vert(at(1, hw, top), up, scale(balB, kb)); mb.vert(at(1, -hw, top), up, scale(balB, kb)); mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2); }
+            if (yard) { const double yb = -FORM_DROP - lower; const u32 v = mb.vert(at(0, -fw, yb), up, loA); mb.vert(at(0, fw, yb), up, loA); mb.vert(at(1, fw, yb), up, loB); mb.vert(at(1, -fw, yb), up, loB); mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2); }      // (the middle of a yard's bed: its two sides are run_out's)
             double ga = world_ground(rd, Aw.x, Aw.z), gb = world_ground(rd, Bw.x, Bw.z), ha = Aw.y - ga, hb = Bw.y - gb;
             auto lerpAt = [&](double u, double lat, double y) { V3 r = normalize(ra + (rb - ra) * u); return a + (b - a) * u + r * lat + up * y; };
             auto stripU = [&](double ua, double ub, double l0, double y0, double l1, double y1, Col c0, Col c1) {
@@ -5749,34 +5855,48 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             // Between tracks that lie close together there is no grass: the bed runs from track to track.
             auto run_out = [&](double ua, double ub) {
                 if (ub - ua < 0.01) return;
-                stripU(ua, ub, -fw, -FORM_DROP, -hw, top, scale(balLo, ka), scale(bal, ka)); stripU(ua, ub, hw, top, fw, -FORM_DROP, scale(bal, ka), scale(balLo, ka));
+                auto stripB = [&](double l0, double y0, double l1, double y1, bool low0, bool low1, double k) {      // a strip of the bed, in its colours at ua and ub
+                    V3 nm = normalize(ra * -(y1 - y0) + up * (l1 - l0));
+                    const u32 v = mb.vert(lerpAt(ua, l0, y0), nm, scale(bedU(low0, ua), k)); mb.vert(lerpAt(ua, l1, y1), nm, scale(bedU(low1, ua), k)); mb.vert(lerpAt(ub, l1, y1), nm, scale(bedU(low1, ub), k)); mb.vert(lerpAt(ub, l0, y0), nm, scale(bedU(low0, ub), k));
+                    mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
+                };
+                stripB(-fw, -FORM_DROP, -hw, top, true, false, ka); stripB(hw, top, fw, -FORM_DROP, false, true, ka);
                 if (p.kind & 1024) return;
                 for (int sd = -1; sd <= 1; sd += 2) {
                     V3 tp[2], mid[2], foot[2]; Col gc[2]; bool ok = true;
                     V3 cm = (Aw + Bw) * 0.5 + ra * (sd * 5.0);
                     bool among = track_within(cm, 4.2, self, false, 0.5);                       // another track close on this side: no grass between
-                    if (among) {                                                                // ... the bed runs level from track to track
-                        if (!yard) { if (sd < 0) stripU(ua, ub, -3.3, -FORM_DROP - lower, -fw, -FORM_DROP - lower, balLo, balLo); else stripU(ua, ub, fw, -FORM_DROP - lower, 3.3, -FORM_DROP - lower, balLo, balLo); }
-                        continue;
+                    // A yard bed's side beyond an ordinary track's shoulder; and where another track is close the bed runs level
+                    // to it. Where that track is one of our own line's the bed's edge is in our line's ballast: no hard line between a
+                    // dark bed and a pale one lying side by side.
+                    if (yard || among) {
+                        const double yb = -FORM_DROP - lower, o0 = yard ? edgeA + (edgeB - edgeA) * ua : 3.3, o1 = yard ? edgeA + (edgeB - edgeA) * ub : 3.3;
+                        const Col i0c = bedU(true, ua), i1c = bedU(true, ub); Col c0c = i0c, c1c = i1c;
+                        if (among) { double ss, ll; route_locate(rd, cm.x, cm.z, ss, ll); if (ss > 1 && ss < route_length(rd) - 1 && ll > route_left(rd, ss) - 3.5 && ll < 3.5) c0c = c1c = snowed(ballast_own(ss).low, 0.5); }
+                        u32 v;
+                        if (sd > 0) { v = mb.vert(lerpAt(ua, fw, yb), up, i0c); mb.vert(lerpAt(ua, o0, yb), up, c0c); mb.vert(lerpAt(ub, o1, yb), up, c1c); mb.vert(lerpAt(ub, fw, yb), up, i1c); }
+                        else { v = mb.vert(lerpAt(ua, -o0, yb), up, c0c); mb.vert(lerpAt(ua, -fw, yb), up, i0c); mb.vert(lerpAt(ub, -fw, yb), up, i1c); mb.vert(lerpAt(ub, -o1, yb), up, c1c); }
+                        mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
                     }
+                    if (among) continue;
                     for (int e = 0; e < 2 && ok; e++) {
                         double u = e ? ub : ua; V3 rr = normalize(ra + (rb - ra) * u), c0 = Aw + (Bw - Aw) * u;      // world coordinates
                         double sh = c0.y - FORM_DROP;                                           // the shoulder's edge
-                        V3 probe = c0 + rr * (sd * (edge + 1.0));
+                        const double eg = edgeA + (edgeB - edgeA) * u; V3 probe = c0 + rr * (sd * (eg + 1.0));
                         double d = sh - world_ground(rd, probe.x, probe.z);
                         if (d < -0.6) { ok = false; break; }                                    // the ground stands above the shoulder here: nothing to run out
-                        double wdt = m_clamp(1.5 * (d + 0.15), 0.9, 14.0);
-                        V3 f = c0 + rr * (sd * (edge + wdt)); f.y = world_ground(rd, f.x, f.z) - 0.06;
+                        double wdt = m_clamp(1.5 * (d + 0.15), 2.2, 14.0);      // (at least 2.2 m of shoulder, and the stain beyond: it was 0.9 m on level ground, which read as a line)
+                        V3 f = c0 + rr * (sd * (eg + wdt)); f.y = world_ground(rd, f.x, f.z) - 0.06;
                         if (f.y > sh) f.y = sh;
                         double ts, tl; route_locate(rd, f.x, f.z, ts, tl);
                         gc[e] = among ? balLo : ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15);
-                        tp[e] = lerpAt(u, sd * edge, -FORM_DROP - (yard ? lower : 0)); foot[e] = f - anchor;
+                        tp[e] = lerpAt(u, sd * eg, -FORM_DROP - (yard ? lower : 0)); foot[e] = f - anchor;
                         mid[e] = tp[e] + (foot[e] - tp[e]) * 0.45;
                     }
                     if (!ok) continue;
-                    Col e0 = balLo, cin0 = blend(e0, gc[0], 0.55), cin1 = blend(e0, gc[1], 0.55);
+                    const Col e0 = bedU(true, ua), e1 = bedU(true, ub), cin0 = blend(e0, gc[0], 0.55), cin1 = blend(e1, gc[1], 0.55);
                     V3 nm = normalize(cross(tp[1] - tp[0], foot[0] - tp[0])); if (nm.y < 0) nm = nm * -1.0;
-                    u32 v = mb.vert(tp[0], nm, e0); mb.vert(tp[1], nm, e0); mb.vert(mid[0], nm, cin0); mb.vert(mid[1], nm, cin1); mb.vert(foot[0], nm, gc[0]); mb.vert(foot[1], nm, gc[1]);
+                    u32 v = mb.vert(tp[0], nm, e0); mb.vert(tp[1], nm, e1); mb.vert(mid[0], nm, cin0); mb.vert(mid[1], nm, cin1); mb.vert(foot[0], nm, gc[0]); mb.vert(foot[1], nm, gc[1]);
                     if (sd < 0) { mb.tri(v, v + 1, v + 3); mb.tri(v, v + 3, v + 2); mb.tri(v + 2, v + 3, v + 5); mb.tri(v + 2, v + 5, v + 4); }
                     else { mb.tri(v, v + 3, v + 1); mb.tri(v, v + 2, v + 3); mb.tri(v + 2, v + 5, v + 3); mb.tri(v + 2, v + 4, v + 5); }
                     if (among) continue;
@@ -5794,7 +5914,18 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                         V3 ft = foot[e]; ft.y += 0.11; foot[e] = ft;                              // (the foot was set a little into the ground: the stain lies on it)
                     }
                     if (!flat) continue;
-                    Col s0 = blend(balLo, gc[0], 0.35), s1 = blend(balLo, gc[1], 0.35), z0 = s0, z1 = s1, w0 = s0, w1 = s1; s0.a = s1.a = 235; w0.a = w1.a = 150; z0.a = z1.a = 0;
+                    Col s0 = blend(e0, gc[0], 0.35), s1 = blend(e1, gc[1], 0.35), z0 = s0, z1 = s1, w0 = s0, w1 = s1; s0.a = s1.a = 235; w0.a = w1.a = 150; z0.a = z1.a = 0;
+                    if (yard) {      // (a yard's bed: one surface on whatever is uppermost, from an ordinary track's shoulder out over the bed's edge, thinning to nothing: as at its end)
+                        const double yb = -FORM_DROP - lower;
+                        const u32 y = mb.vert(lerpAt(ua, sd * hw, top + 0.02), up, scale(bedU(false, ua), ka + (kb - ka) * ua)); mb.vert(lerpAt(ub, sd * hw, top + 0.02), up, scale(bedU(false, ub), ka + (kb - ka) * ub));      // (from the ballast's top edge: the ground stands over the foot of its shoulder)
+                        mb.vert(onG(lerpAt(ua, sd * fw, yb), 0.05), up, e0); mb.vert(onG(lerpAt(ub, sd * fw, yb), 0.05), up, e1); mb.vert(onG(tp[0], 0.05), up, thin(tp[0], e0)); mb.vert(onG(tp[1], 0.05), up, thin(tp[1], e1));
+                        mb.vert(onG(foot[0], 0.05), up, thin(foot[0], s0)); mb.vert(onG(foot[1], 0.05), up, thin(foot[1], s1)); mb.vert(md[0], up, thin(md[0], w0)); mb.vert(md[1], up, thin(md[1], w1)); mb.vert(ot[0], up, z0); mb.vert(ot[1], up, z1);
+                        for (u32 k = 0; k < 10; k += 2) {
+                            if (sd < 0) { mb.tri(y + k, y + k + 1, y + k + 3, true); mb.tri(y + k, y + k + 3, y + k + 2, true); }
+                            else { mb.tri(y + k, y + k + 3, y + k + 1, true); mb.tri(y + k, y + k + 2, y + k + 3, true); }
+                        }
+                        continue;
+                    }
                     u32 q = mb.vert(in[0], up, s0); mb.vert(in[1], up, s1); mb.vert(foot[0], up, s0); mb.vert(foot[1], up, s1); mb.vert(md[0], up, w0); mb.vert(md[1], up, w1); mb.vert(ot[0], up, z0); mb.vert(ot[1], up, z1);
                     for (u32 k = 0; k < 6; k += 2) {
                         if (sd < 0) { mb.tri(q + k, q + k + 1, q + k + 3, true); mb.tri(q + k, q + k + 3, q + k + 2, true); }

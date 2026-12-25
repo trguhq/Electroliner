@@ -21,8 +21,9 @@
   downloads (OpenStreetMap extracts, elevation rasters, assessor records) which live in `build/`.
 - **Look:** flat and smooth shading only, no textures on the 3D scene (the start screen's maps
   are bitmaps). Detail comes from geometry, vertex colour and alpha.
-- **Words in the page:** short. A train's description in the chooser is one sentence, like the Electroliner's; no
-  explanatory paragraphs in Settings or the menus. The project owner has asked for this more than once.
+- **Words in the page:** short. A train's description in the chooser says what the train is, what it does and a quirk
+  or two, in a sentence or two (about 100 characters, as the Electroliner's is); no explanatory paragraphs in
+  Settings or the menus. The project owner has asked for this more than once.
 - **Driving views:** the camera is where the driver sits, inside the cab, and every new cab's view is rendered and
   looked at before it is published.
 

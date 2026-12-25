@@ -1345,6 +1345,11 @@ void steeple(MB& mb, const Steeple& T, const char* number, int lod) {
                 const V3 a = {xr, ya, e * (T.CL - 0.02)}, b = {xr, yb, e * (T.HE - 0.25)}, u = {0, 0.016, 0}, w = {0.016, 0, 0};
                 qf(mb, a - u, a + u, b + u, b - u, iron, V3{(double)sd, 0, 0}); qf(mb, a - w, a + w, b + w, b - w, iron, V3{0, 1, 0});
                 for (int k = 0; k < 3; k++) { const double t = (k + 1) / 3.0; const V3 q = mix(a, b, t); const double yf = (bat ? hood_top(m_abs(q.z)) : T.deck) - 0.012; box(mb, q.x - 0.014, q.x + 0.014, yf, q.y + 0.016, q.z - 0.014, q.z + 0.014, iron, AROUND); }
+                // ... and on from its last post to the top of the end rail's corner post, so that the hood's rail and the end's are
+                // one railing from the cab's wall round to the opening at the coupler. (It stopped at that last post, half a
+                // metre short of the end rail and at another height. The owner, 25 December 2026: a railing does not end nowhere.)
+                const V3 c = {sd * (T.FW - 0.015), T.deck + 0.965, e * (T.FE - 0.02)};
+                qf(mb, b - u, b + u, c + u, c - u, iron, V3{(double)sd, 0, 0}); qf(mb, b - w, b + w, c + w, c - w, iron, V3{0, 1, 0});
                 if (close) step_s(mb, sd, T.FW + 0.01, -sd * e * (T.FE - 0.30), T.deck - 0.31, iron);
             }
         }

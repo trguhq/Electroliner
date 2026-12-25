@@ -12508,3 +12508,41 @@ Asked for by the owner on 25 December 2026.
   one rule for every track is written and waits to be run and tested), and the cinder bed about the sidings, which
   ends in straight hard edges in places instead of running out into the ground.
 
+## A post at every dead end; cinder beds blended; the steeple cabs' railings joined; descriptions; no stop strip at a yard move (0.2.85)
+
+Asked for by the owner on 25 December 2026.
+
+- **Dead ends.** The yards' stub tracks had no bumper. Two causes, both rules, not single tracks:
+  (1) `tools/build_branches.py` counted an end as meeting nothing only if no other track had a point within 4 m of it,
+  which in a yard is the next track over. Now, for every track: an end meets nothing if it was not joined to a track
+  and no track's own line passes within 2 m of it (another track's in the list, one of our own, or the other line's own
+  track round the Loop). Which of those ends get a post is as before: every yard track's, siding's, spur's and 'L'
+  stub's within 900 m of the line; not a through line's at the edge of the map data, nor a line's own roadbed's.
+  Ends that meet nothing: 756; with a post: 484 (450 before), the 34 new ones all beside another track: Howard yard
+  (17), Pettibone (2), Milwaukee (2), other railroads' yards by the Loop and at 4, 9 and 19 mi. Only the two end
+  flags changed in the list of side tracks: no point moved.
+  (2) `world.cpp` `bumper_form` gave a yard track under 130 m long a pair of wheel stops on the rails, which read as no
+  bumper at all. Every yard dead end now has a post that is seen (the timber post, or the steel one near our line).
+  Rendered at Howard yard, Northfield, Pettibone (three), Racine and two spurs: a post at each.
+- **Locomotives 455 and 453 (the steeple cabs).** Each hood railing stopped at its last post, half a metre short of the
+  end railing and at another height. It now runs on to the top of the end rail's corner post: one railing from the
+  cab's wall round to the opening at the coupler (`freight.cpp` `steeple`). Rendered from outside and above.
+- **The chooser's descriptions** say what each train is, what it does and a quirk, in a sentence or two (0.2.84 had cut
+  them to one clipped sentence).
+- **Cinder beds blended** (`world.cpp`, the side tracks; the owner: no hard lines, at the beginning, the end, anywhere).
+  A yard's or a spur's dark bed ended in a hard-edged wedge 7 m long, began at the switch with a hard line against the
+  line's pale gravel, and lay beside it with a straight edge. Now, as rules for every side track:
+  a dead end's bed is rounded off and runs out into the ground all round as its sides do; within 30 m of an end that
+  joins another track the bed goes over to that track's ballast and a yard's wide bed narrows to an ordinary track's
+  (`bed_join`, `bed_end`); beside one of our own line's tracks the bed's edge is in our line's ballast; and a yard
+  bed's fade (sides and ends) is one surface laid on the ground, the bed's colour thinning to nothing, lit as the
+  ground is, begun at the ballast's top edge and thinned to nothing short of any other track. The first form of it
+  (rows set on the shoulder's own line, each face with its own shade) showed as rings and a patchwork round the
+  bumpers, because a yard's bed lies 15 cm in the ground and the fade dived under the grass and came up again; it was
+  not published. A level shoulder is at least 2.2 m wide (0.9 m before). Rendered at eight dead ends and three places
+  where a yard track leaves the line. Known limits: at Pettibone the dark bed's rounded end still reads as a darker
+  patch on the yard's lighter ground; a wedge of bright grass between a siding and the line at Northfield, and the
+  banks of a track on a fill, are as they were.
+- **No stop strip where a freight joins or leaves the main line by a yard move** (`sim.cpp`): job 958 showed a green
+  strip on the open main line south of Pettibone, where its yard move puts the train on the line; nothing stops there.
+

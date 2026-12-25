@@ -1465,6 +1465,7 @@ static int MARK_KIND[MAX_STOPS];
 // The stops of the run being driven (the page sends them: a scheduled run's calls, or every station of a free run), and
 // whether their stop areas are drawn; the next stop the HUD gives is the next of these
 static bool saOn, saFlag[MAX_STOPS];
+static int NO_STOP_AT[2] = {-1, -1};      // the marks where the driven freight joins or leaves the main line by a yard move: no stop strip there
 static int station_marks(double* mark) {
     const SceneData& sc = *g->world.scene;
     int n = 0;
@@ -2014,14 +2015,14 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
     // (After 0.2.82.) A freight whose run begins at a yard begins on its track there, and one whose run ends at a yard
     // leaves the main line at the yard's switch: the moves of src/freight_move.h, by the place and the way it runs.
-    g->mv = g->mvLeg = g->mvEnd = 0; g->mvArc = g->mvEndS = 0; g->mvIn = g->mvDone = false;
+    g->mv = g->mvLeg = g->mvEnd = 0; g->mvArc = g->mvEndS = 0; g->mvIn = g->mvDone = false; NO_STOP_AT[0] = NO_STOP_AT[1] = -1;
     if (g->freight && !g->freeCam && LINE == LINE_MAIN) {
         auto point = [&](int m) { if (MARK_KIND[m] != -1) return -1; int p = 0; for (int j = 0; j < m; j++) if (MARK_KIND[j] == -1) p++; return p; };
         const double len = train_len(); const int pf = point(from), pt = point(to);
         const int mo = pf >= 0 ? fm_for(pf, t.dir, false) : -1, mi = pt >= 0 ? fm_for(pt, t.dir, true) : -1;
         double out = t.s;
-        if (mo >= 0) { double a0, a1; fm_leg_run(mo, 0, len, false, &a0, &a1); int first = 0; fm_legs(mo, &first); g->mv = mo + 1; g->mvArc = a0; fm_point(first, a0, &t.s); out = fm_main_front(mo, len, false, t.dir); }
-        if (mi >= 0 && (fm_main_front(mi, len, true, t.dir) - out) * t.dir > 200) { g->mvEnd = mi + 1; g->mvEndS = fm_main_front(mi, len, true, t.dir); }
+        if (mo >= 0) { double a0, a1; fm_leg_run(mo, 0, len, false, &a0, &a1); int first = 0; fm_legs(mo, &first); g->mv = mo + 1; g->mvArc = a0; fm_point(first, a0, &t.s); out = fm_main_front(mo, len, false, t.dir); NO_STOP_AT[0] = from; }
+        if (mi >= 0 && (fm_main_front(mi, len, true, t.dir) - out) * t.dir > 200) { g->mvEnd = mi + 1; g->mvEndS = fm_main_front(mi, len, true, t.dir); NO_STOP_AT[1] = to; }
     }
     nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
     // the free camera: the player has no train. It stands far beyond the south end, out of sight and hearing and in no
@@ -2600,8 +2601,10 @@ static void stop_areas_draw(const View& v) {
             saMesh[i] = mb.finish();
         }
     }
+    // (no strip where a freight leaves its yard for the main line or leaves the main line for it: the train does not stop
+    // there, it begins and ends on the yard's track; a strip lay on the open main line at such a place until 0.2.84)
     for (int i = 0; i < MAX_STOPS; i++)
-        if (saMesh[i].id && length(saAt[i] - v.eye) < 420) draw(v, saMesh[i], Placement{saAt[i], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+        if (saMesh[i].id && i != NO_STOP_AT[0] && i != NO_STOP_AT[1] && length(saAt[i] - v.eye) < 420) draw(v, saMesh[i], Placement{saAt[i], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
 }
 // ---- Freight cars standing in the yards and on the sidings (src/freight.h). A car's meshes are made the first time a form
 // of it is wanted and kept: one for each kind, paint and form, shared by every car of that kind and paint. The cars the

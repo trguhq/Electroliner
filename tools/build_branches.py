@@ -1308,13 +1308,42 @@ if not LINE: print('Harrison Street yard: %d points of track under its own overh
 rows = []; sec_ev = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 nsl_branches.finish(runs, {'proj': proj, 'ground': ground, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'rail_y': rail_y, 'STEP': STEP, 'section_of': lambda x_, z_: int(min(locate(np.array([[x_, z_]]))[0][0] * STEP / SECTION, NSEC - 1))})
+# One rule for every track (0.2.85): an end meets nothing if it was not joined to a track and no track's own line (ours
+# or another's) passes within 2 m of it. Until 0.2.84 an end was alone only if no other track had a point within 4 m of
+# it, which in a yard is the next track over: so the yards' stub ends had no post and no tapered ballast. Which of the
+# ends that meet nothing get a post is as it was: every yard track's, siding's, spur's and 'L' stub's within 900 m of
+# the line; not a through line's that simply reaches the edge of the map data, nor a line's own roadbed's.
+_off = np.concatenate([[0], np.cumsum([len(r_[0]) for r_ in runs])])
+def _meets(ri, p):
+    # (one of the route's own tracks, which are not in this list: a crossover between them, a siding's switch)
+    k_ = int(locate(p.reshape(1, 2))[0][0]); lat_ = float((p - line[k_, :2]) @ right_[k_])
+    if abs(lat_) < 2.0 or any(t_ < 900 and abs(lat_ - t_) < 2.0 for t_ in TRACKS_ROUTE[k_]): return True      # (the line itself is the northbound track)
+    if EV is not None and float(f_locate(EV, p.reshape(1, 2))[1][0]) < 2.0: return True      # (... or the other line's own track: the Evanston Express's round the Loop)
+    for g_ in _alltree.query_ball_point(p, 14.0):
+        rj = int(_own[g_])
+        if rj == ri: continue
+        q_ = np.asarray(runs[rj][0], float); i_ = g_ - int(_off[rj])
+        for a_, b_ in ((i_ - 1, i_), (i_, i_ + 1)):
+            if a_ < 0 or b_ >= len(q_): continue
+            u_ = q_[b_] - q_[a_]; l2_ = float(u_ @ u_); t_ = min(1.0, max(0.0, float((p - q_[a_]) @ u_) / l2_)) if l2_ > 1e-9 else 0.0
+            if float(np.hypot(*(q_[a_] + u_ * t_ - p))) < 2.0: return True
+    return False
+_n256 = _n128 = _nwas = 0; _new = []
 for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
     for e_ in (0, 1):
         end = 0 if e_ == 0 else -1
-        alone = not snapped[e_] and not any(_own[i_] != ri for i_ in _alltree.query_ball_point(pts[end], 4.0))
+        was = not snapped[e_] and not any(_own[i_] != ri for i_ in _alltree.query_ball_point(pts[end], 4.0))
+        alone = not snapped[e_] and not _meets(ri, np.asarray(pts[end], float))
+        post = ecode[e_] in (2, 3) and edist[e_] < 900 and getattr(runs[ri], 'own', None) is None
+        _nwas += bool(was and post)
         if alone:
-            steel[end] = int(steel[end]) | 256
-            if ecode[e_] in (2, 3) and edist[e_] < 900: steel[end] = int(steel[end]) | 128
+            steel[end] = int(steel[end]) | 256; _n256 += 1
+            if post:
+                steel[end] = int(steel[end]) | 128; _n128 += 1
+                if not was: _new.append((int(locate(np.asarray(pts[end], float).reshape(1, 2))[0][0] * STEP), float(edist[e_]), int(ecode[e_]), bool(was)))
+print('ends that meet nothing: %d; with a post: %d (by the rule before: %d)' % (_n256, _n128, _nwas))
+for s_, d_, c_, w_ in sorted(_new): print('  a post where there was none: s %d (%.1f mi), %.0f m from our line, kind %d%s' % (s_, s_ / 1609.344, d_, c_, '' if w_ else ', another track abreast'))
+for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
     # The section that draws each point, on each line (NOSEC: it is not a side track of that line). On the main line as
     # ever, but for what was kept only because the Evanston line reaches it; on the Evanston line by the joined line
     # (the main line to the junction, its own track beyond), within reach of it. A line's own track beyond the junction
