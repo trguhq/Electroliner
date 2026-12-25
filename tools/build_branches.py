@@ -539,6 +539,13 @@ def build_runs(seen):
             off_ = np.abs(lato_[:, None] - np.column_stack([np.zeros(len(q)), O_.tracks[ko_]])).min(1)      # from the nearest of that line's tracks (an absent one stands 1000 m off)
             on_ = (off_ < 0.75) & (np.abs((relo_ * O_.tan[ko_]).sum(1)) < 12)
             i0_ = int(np.argmax(~on_)) if (~on_).any() else len(q)
+            # ... and it starts where the two really part, not where they are 0.75 m apart: from there back to the last point that lies
+            # on the other line's track (within 3 cm; 60 m at most). Started late, its end was set over onto a track that had by then
+            # curved away, and the turnout set off along that curve and swung back: the Evanston northbound's rails bowed at the
+            # switch by Howard Street station, where that track runs dead straight on. (0.2.93)
+            ib_ = i0_
+            while 0 < ib_ < len(q) and i0_ - ib_ < 8 and on_[ib_ - 1] and off_[ib_ - 1] > 0.03: ib_ -= 1
+            if 0 < ib_ < len(q) and off_[ib_ - 1] <= 0.03: i0_ = ib_
             keep = np.zeros(len(q), bool); keep[i0_:] = True; keep &= (do_ < REACH)
         i = 0
         while i < len(q):

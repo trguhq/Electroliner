@@ -12700,3 +12700,20 @@ yard's buildings of the 1935 plan are not modelled.
 
     python3 tools/howard_yard.py            # the designs drawn out to points (only when the Evanston line moves)
     python3 tools/howard_yard.py --check    # the tracks laid on the lines as they are: crossings, spacing, platforms
+
+## Howard Street junction: the turnout runs straight on; the southbound track without a gap (0.2.93)
+
+Two faults the owner saw from the northbound cab beyond Howard Street station, both uncovered when the yard's old tangle of
+tracks was taken away in 0.2.91.
+
+**A line's own track starts where it parts from the other line's** (`own_` in `tools/build_branches.py`). Seen from the
+main line, the Evanston northbound is a side track that begins on ours. It was taken to begin where it is 0.75 m clear of
+ours, less one point, and its end was then set over onto our track, which had by then curved 0.16 m away: the turnout set
+off along our curve and swung back, though that track runs dead straight on. It begins now at the last point that lies on
+the other line's track (within 3 cm). The rule is the same for all six such tracks, the Evanston line's two seen from the
+main line and the main line's four seen from the Evanston line; no other track changed.
+
+**A track that passes from one column to another is drawn through** (`trk_drawn` in `src/world.cpp`). The line's own tracks
+are kept in columns, 5 m a row; the southbound passes from the third column to the first between s 27,045 and 27,050 m
+(16.81 mi), and each column was drawn only between rows where it has a figure, so that neither drew those 5 m. The column
+that takes a track on is drawn from where the other left off (within 1 m). It is the only such place on either line.

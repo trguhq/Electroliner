@@ -24,6 +24,14 @@ static double trk_drawn(const RouteData& rd, double s, int k) {
     double f = m_clamp(s / rd.step, 0, rd.n - 1);
     int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;
     double a = rd.trk[i * ROUTE_TRACKS + k], b = rd.trk[(i + 1) * ROUTE_TRACKS + k], u = f - i;
+    // One track whose figures pass from one column to another between two stations (the southbound north of Howard Street, from
+    // the third to the first) is drawn on through: the column that takes it on begins where the other left off. It was drawn by
+    // neither, and the southbound track had a gap of one station's length, 5 m, at 16.81 mi. (0.2.93)
+    if (a >= TRACK_ABSENT && b < TRACK_ABSENT)
+        for (int j = 0; j < ROUTE_TRACKS; j++) {
+            const double c = rd.trk[i * ROUTE_TRACKS + j];
+            if (j != k && c < TRACK_ABSENT && rd.trk[(i + 1) * ROUTE_TRACKS + j] >= TRACK_ABSENT && m_abs(c - b) < 1.0) { a = c; break; }
+        }
     if (a >= TRACK_ABSENT) return b < TRACK_ABSENT && u > 1 - 1e-6 ? b : a;
     if (b >= TRACK_ABSENT) return u < 1e-6 ? a : b;
     return a + (b - a) * u;
