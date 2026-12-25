@@ -1662,6 +1662,26 @@ if _btree is not None:
     for r in roads:
         if len(r[4]) >= 2 and r[3] < 20:
             d_, j_ = _btree.query(_dense(r[4])); _has[j_[d_ < 12.0]] = True
+    # Where a railroad passes under one, the bridge was built for the railroad, and is no evidence of a street (0.2.94: South 6th
+    # Street, Milwaukee, was carried on through the bridge over the railroad at 90.47 mi and ended on the hill beyond, and
+    # another street through the one at 89.83 mi; the county's air photograph of 1951 shows no street under either).
+    # Under: a side track that crosses our line within the bridge at least 3.5 m below our own rails there. What was carried on
+    # there is taken back at the very end, before the tables are written (_TAKEN_BACK): left out here, two streets fewer
+    # moved a third of the whole line's trees and a fifth of its gravestones, whose places follow one another.
+    _rail50 = np.genfromtxt(os.path.join(LDIR, 'route_profile.csv'), delimiter=',', names=True)['rail']
+    _rows50 = np.array([[float(v_) for v_ in m_] for m_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, (-?\d+\.\d+)f, (-?\d+), -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+    def _railroad_under(bi_):
+        a_, b_ = _bsp[bi_]; i0_, i1_ = max(int(a_ / STEP) - 1, 0), min(int(b_ / STEP) + 2, len(line) - 1)
+        u_ = line[i1_] - line[i0_]; L_ = np.linalg.norm(u_); u_ = u_ / L_; n_ = np.array([-u_[1], u_[0]])
+        for k_ in np.nonzero(np.hypot(_rows50[:, 0] - _bmid[bi_][0], _rows50[:, 1] - _bmid[bi_][1]) < 60)[0]:
+            j_ = int(_rows50[k_, 3])
+            if j_ < 0 or int(_rows50[k_, 4]) & 8192: continue
+            p_, q_ = _rows50[k_, :2] - line[i0_], _rows50[j_, :2] - line[i0_]; la_, lb_ = float(p_ @ n_), float(q_ @ n_)
+            if (la_ < 0) == (lb_ < 0): continue
+            at_ = float(p_ @ u_ + (q_ - p_) @ u_ * la_ / (la_ - lb_))
+            if 0 <= at_ <= L_ and _rail50[min(i0_ + int(at_ / STEP), len(_rail50) - 1)] - _rows50[k_, 2] > 3.5: return True
+        return False
+    _TAKEN_BACK = []
     _nthru = 0
     for bi_ in np.nonzero(~_has)[0]:
         m_ = _bmid[bi_]
@@ -1688,6 +1708,7 @@ if _btree is not None:
         if best_ is None: continue
         _, ri_, e_ = best_; r = roads[ri_]; p_ = np.asarray(r[4], float); u_ = (m_ - p_[e_]) / np.linalg.norm(m_ - p_[e_])
         ext_ = np.array([m_, m_ + u_ * 45.0])
+        if _railroad_under(bi_): _TAKEN_BACK.append(ext_)
         roads[ri_] = (r[0], r[1], r[2], r[3], np.vstack([ext_[::-1], p_]) if e_ == 0 else np.vstack([p_, ext_])); _nthru += 1
         if deck_ is not None and deck_[0] < best_[0]: _new_pieces[id(roads[ri_][4])] = roads[ri_][4]      # (carried on in the deck's place: a roadway that was not there before)
     print('bridges of ours with no street under them: %d; a street carried on through: %d' % (int((~_has).sum()), _nthru))
@@ -3020,6 +3041,14 @@ if LINE:
     print('%s: the main line\'s areas found here %d of %d' % (LINE, sum(1 for a_ in AREA_OF_MAIN if a_ >= 0), _na))
     _keep_rows = locate(np.array([proj(float(r_[1]), float(r_[2])) for r_ in rows]))[0] >= SPLIT - 700 if rows else []
     rows = [r_ for r_, k_ in zip(rows, _keep_rows) if k_]
+# The streets carried on through a bridge of ours that a railroad passes under, taken back (see _railroad_under): their last two points.
+for ext_ in (globals().get('_TAKEN_BACK') or []):
+    for i_, r in enumerate(roads):
+        p_ = np.asarray(r[4], float)
+        if len(p_) < 4: continue
+        for q_ in (ext_, ext_[::-1]):
+            if np.abs(p_[:2] - q_).max() < 0.5: roads[i_] = tuple(r[:4]) + (p_[2:],) + tuple(r[5:]); print('a street carried on through our bridge over a railroad, taken back: it ends at %.1f, %.1f' % tuple(p_[2])); break
+            if np.abs(p_[-2:] - q_).max() < 0.5: roads[i_] = tuple(r[:4]) + (p_[:-2],) + tuple(r[5:]); print('a street carried on through our bridge over a railroad, taken back: it ends at %.1f, %.1f' % tuple(p_[-3])); break
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
 with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])

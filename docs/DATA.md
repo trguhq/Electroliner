@@ -12717,3 +12717,28 @@ main line and the main line's four seen from the Evanston line; no other track c
 are kept in columns, 5 m a row; the southbound passes from the third column to the first between s 27,045 and 27,050 m
 (16.81 mi), and each column was drawn only between rows where it has a figure, so that neither drew those 5 m. The column
 that takes a track on is drawn from where the other left off (within 1 m). It is the only such place on either line.
+
+## No wire support in a roadway; bridges built over a railroad; the loading screen (0.2.94)
+
+**The overhead's supports and the streets.** The wire's end is held on an anchor back from its first support, and that anchor
+stood 14 m back whatever was there: in the middle of East Prairie Road (19.52 mi), where the third rail ends and the
+overhead begins. `wire_anchor` (`src/world.cpp`) sets it, and the feet of its guys, on the street's far side, 3 m beyond the
+walk; it serves the steel form and the wooden. Nor does a support stand in the deck of a road bridge over the line now
+(`deck_across`): the one at 39.79 mi stood in the roadway on the bridge, and stands beside it, 7 m south; every other
+support on both lines is where it was. Checked: the feet of all 2,556 supports of the main line against every drawn roadway.
+
+**A bridge of ours over a railroad.** The county's air photograph of 1951 shows our bridges at 89.83 and 90.47 mi, Milwaukee,
+over a railroad, and no street under either.
+ - `tools/build_scene.py` took every bridge of ours for evidence of a street, and where today's map has none under it carried
+   on the nearest one: South 6th Street ran under the bridge at 90.47 mi, over the railroad's tracks, and ended on the hill
+   beyond, and another did much the same at 89.83 mi. A bridge that a railroad passes under gets no street. (The two are
+   taken back at the very end of the build, so that the trees, whose places follow one another, stay where they are.)
+ - `src/world.cpp` (`rail_under`): where no street passes under a span and a railroad's tracks do, 3.5 m or more below our
+   rails, the bridge is built for them. Its walls and piers lie along the tracks, up to 56 degrees off square (the
+   photograph shows a wing wall of the bridge at 90.47 mi so), a pier stands clear either side of them where there is room,
+   the ground is cut down to the tracks through our bank out to 75 m, and the wings end at the bank's foot.
+ - The span at 90.47 mi (s 145,592 to 145,628 m) is as the route has it; on the photograph the deck lies some 10 m further north.
+
+**The loading screen.** It says what is loading and gives no figure: the size it gave was the server's own, compressed, and
+changed with every version. The bar still goes by `data-wasm-bytes`. On a phone held upright it is turned on its side with
+the chooser and the run; the title screen stands upright.

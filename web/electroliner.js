@@ -257,19 +257,18 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const fetchSim = async () => {                        // the program's bytes, the loading screen's bar following them
     const res = await fetch('electroliner.wasm' + VQ);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    // The bar goes by the file's own size; the figures give what comes over the wire. Sent compressed (the site gzips it,
-    // 19.9 MB to 8.8), the size the server gives is the compressed one, and the browser hands over only the unpacked
-    // bytes as they come: what has come over the wire is then scaled from them.
-    const enc = res.headers.get('Content-Encoding'), len = +res.headers.get('Content-Length') || 0, packed = enc && enc !== 'identity';
-    const data = (loadEl && +loadEl.dataset.wasmBytes) || 0, total = data || (!packed ? len : 0);
+    // The bar goes by the file's own unpacked size, written into the page when it is built: the site sends the file
+    // compressed, and the browser hands over only the unpacked bytes as they come. No size is shown: the words say what
+    // is loading (the project owner, 25 December 2026).
+    const enc = res.headers.get('Content-Encoding'), plain = !enc || enc === 'identity';
+    const total = (loadEl && +loadEl.dataset.wasmBytes) || (plain && +res.headers.get('Content-Length')) || 0;
     let bytes;
     if (res.body && res.body.getReader) {
       const reader = res.body.getReader(), parts = []; let got = 0;
       for (;;) {
         const { done, value } = await reader.read(); if (done) break;
         parts.push(value); got += value.length;
-        const f = total ? Math.min(got / total, 1) : 0, wire = packed ? (data && len ? len : 0) : (len || total), sofar = packed ? (wire ? f * wire : 0) : got;
-        loading(0.8 * f, 'Downloading the simulator: ' + (wire || !packed ? (sofar / 1e6).toFixed(1) + (wire ? ' of ' + (wire / 1e6).toFixed(1) : '') + ' MB' : Math.round(100 * f) + '%'));
+        loading(total ? 0.8 * Math.min(got / total, 1) : 0, 'Downloading the simulator…');
       }
       bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
     } else bytes = await res.arrayBuffer();
@@ -1290,8 +1289,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // always wider than it is tall, and the user turns the phone.
   const stage = $('stage');
   const layout = () => {
-    turned = touchy && innerHeight > innerWidth * 1.05 && !title.open;      // (the title screen stands as the phone is held, as the loading screen does; the chooser and the run are turned)
+    turned = touchy && innerHeight > innerWidth * 1.05 && !title.open;      // (the title screen stands as the phone is held; the chooser, the loading of a run and the run are turned)
     stage.style.cssText = turned ? `inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)` : '';
+    if (loadEl) loadEl.style.cssText = stage.style.cssText;      // (the loading screen lies over the stage, not in it)
     // The menu is always laid out side by side (trains, timetable, map), never stacked for a narrow screen, and scaled down
     // to the screen's long side: on a tablet drawn at least 1040 px wide and 560 high, as on a desktop; on a phone, which has
     // a layout of its own (larger type, narrower columns: index.html, body.phone), at least 780 by 420, so that it is scaled
