@@ -14,6 +14,10 @@ int freight_run_stops();                 // all their stops together
 // stop, how long before its leaving time the train is to be standing there, seconds.
 void freight_run_fill(TtTrain* trains, TtStop* stops, float* stand, int firstStop);
 void freight_run_seed(unsigned seed);    // which cars each train has this time (the standing cars' seed: sim_freight_seed)
+unsigned freight_run_seed_now();
+// The move over the yard's tracks a run begins with (in false: out of its yard onto the main line) or ends with (in true),
+// in FREIGHT_MOVES (src/freight_move.h); -1 where it has none (Zion, Kenosha: it begins or ends on the main track).
+int freight_run_move(int run, bool in);
 const FreightCar* freight_run_cars(int run, int* n);      // the train of a run, from its front
 double freight_run_length(int run);
 void freight_run_perf(int run, double* accel, double* top);      // how it gets up speed from a stand, m/s2, and the most it runs at, m/s
@@ -31,7 +35,7 @@ double freight_point_s(int i);
 const char* freight_point_name(int i);
 // A run as the player drives it: its stops in order (the stands in passing tracks left out: those are taken on the
 // dispatcher's order when a better train is close behind), each the point it is at and the time, seconds after midnight
-// (when it leaves; for the last, when it is due). Returns how many.
+// (when it leaves; for the last, when it is due: in its yard, where its run ends in one). Returns how many.
 int freight_run_calls(int run, int* point, int* time, int max);
 int freight_run_no(int run);
 int freight_run_dir(int run);

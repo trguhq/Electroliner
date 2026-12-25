@@ -555,6 +555,7 @@ static void test_signals_behind_train() {
     s.nsl.on = true;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) s.nsl.trains[i].live = false;
     NslTrain& nt = s.nsl.trains[0];
+    nt = NslTrain{};
     nt.live = true; nt.dir = 1; nt.kind = 0; nt.cars = 3; nt.lead = 0; nt.v = 0; nt.electro = false; nt.no = 0;
     nt.s = sc.signals[k].s + 100;                                    // standing in the block beyond signal k
     s.train.dir = 1; s.train.s = sc.signals[kb].s - 600;             // the player two blocks back

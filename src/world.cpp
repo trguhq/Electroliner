@@ -247,12 +247,20 @@ bool world_bench(const RouteData& rd, double s, int side, double& edge) {
 // grid's surface at the outer edges (so the two meet), surveyed offsets inside, and
 // the formation under the tracks; and each side, between the formation's edge and the
 // first surveyed column, the two columns of a station's bench (above).
+// (After 0.2.82.) A column at 77.5 m each side as well, between the one at 60 m and the edge at 95 m. The ground is cut
+// down to a street at its own points only (cut_ground), and the edge's points are never cut, since they must meet the
+// wide grid: so a street that ran along the line between 60 m and 95 m out lay on one slope from the cut point at 60 m
+// up or down to the natural ground at 95 m, with the ground through its roadway on one side and its kerb in the air on
+// the other wherever the land at the edge was not at its level. Sheridan Road at North Chicago (42.58 mi), 62 to 71 m
+// from the line, showed it once it was no longer on a bridge. The new column takes the grid's surface as the other two do,
+// and is cut; the ground asked for anywhere (strip_height) follows the same columns, so everything still stands on what
+// is drawn.
 enum { COL_GRID = -3, COL_FORM_R = -2, COL_FORM_L = -1, COL_NAT_L = -4, COL_NAT_R = -5 };      // NAT: the ground as surveyed at that distance out, between the surveyed columns
 static int strip_cols(const RouteData& rd, double s, double* lat, int* src) {
     int half = rd.noffs / 2, c = 0;
     double fl = form_l(rd, s), widen = -route_left(rd, s) - TRACK_SPACING;      // the left side starts further out where there are more tracks
     BenchRaw bl, br; const bool hl = bench_at(rd, s, -1, bl), hr = bench_at(rd, s, 1, br);
-    lat[c] = -STRIP_HALF; src[c++] = COL_GRID; lat[c] = -60; src[c++] = COL_GRID;
+    lat[c] = -STRIP_HALF; src[c++] = COL_GRID; lat[c] = -STRIP_MID; src[c++] = COL_GRID; lat[c] = -60; src[c++] = COL_GRID;
     for (int k = 0; k < half; k++) { lat[c] = rd.offs[k] - widen; src[c++] = k; }
     if (walled(rd, s, -1)) lat[c - 1] = fl - WALL_OUT + 0.05;                    // the ground at the foot of the wall
     if (hl && -bl.c8 < lat[c - 1] - 1e-6) { lat[c - 1] = -bl.c8; src[c - 1] = COL_NAT_L; }
@@ -262,11 +270,15 @@ static int strip_cols(const RouteData& rd, double s, double* lat, int* src) {
     for (int k = half; k < rd.noffs; k++) { lat[c] = rd.offs[k]; src[c++] = k; }
     if (walled(rd, s, 1)) lat[c - (rd.noffs - half)] = FORM_R + WALL_OUT - 0.05;
     if (hr && br.c8 > lat[c - (rd.noffs - half)] + 1e-6) { lat[c - (rd.noffs - half)] = br.c8; src[c - (rd.noffs - half)] = COL_NAT_R; }
-    lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
+    lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_MID; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
     return c;
 }
 // the column a column of the strip was before the benches' four were added (what varies the ground's colour goes by it)
-static int strip_col_was(const RouteData& rd, int i) { const int nl = 2 + rd.noffs / 2; return i < nl ? i : i < nl + 3 ? nl : i < nl + 6 ? nl + 1 : i - 4; }
+static int strip_col_was(const RouteData& rd, int i) {
+    const int n = rd.noffs + 12;                                             // (the columns now; the two at STRIP_MID go by the number of the column inside them)
+    i = i <= 1 ? i : i <= n - 3 ? i - 1 : i == n - 2 ? n - 4 : n - 3;
+    const int nl = 2 + rd.noffs / 2; return i < nl ? i : i < nl + 3 ? nl : i < nl + 6 ? nl + 1 : i - 4;
+}
 // A flat face turned the way given, whichever way round its corners are listed (its light depends on it: gfx.h).
 static void face4(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, V3 out, Col col) {
     if (dot(cross(b - a, d - a), out) < 0) mb.quad(a, d, c, b, col); else mb.quad(a, b, c, d, col);

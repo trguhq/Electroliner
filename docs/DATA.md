@@ -12261,7 +12261,7 @@ south of the old figure).
   the clock run fast, through its order at Northbrook (the notice at each of its three stages).
 - **Known limits.** The runs begin and end on the main line beside the yards, not in them (the yards' tracks are laid,
   in the section below, but a train cannot yet leave the main except by a passing track). Cars are not set out or
-  picked up. The locomotives make a passenger train's sound. Nobody has driven one by hand yet.
+  picked up. The locomotives make a passenger train's sound. Nobody has driven one by hand yet. (The first, and the last, are done since: "Freights in and out of their yards", below.)
 
 ## The yards' tracks generated, and what was not there in 1950 taken out about them (0.2.82)
 
@@ -12344,3 +12344,104 @@ obviously drop", "1950". What was done, each by a rule that names its reason:
   and 60th Streets at Kenosha). A tower of the company's line stands 5.4 m from the Kutten spur's centre line at
   24.12 mi. Sheridan Road lies a little uneven where it crosses the filled ground at North Chicago (one edge above
   the ground, the other just under it), and it keeps today's widening there.
+
+## Freights in and out of their yards; streets across yard track; Sheridan Road whole (not yet published)
+
+The owner, 25 December 2026, of the five things the notes for 0.2.82 listed as not done ("Fix all those"): the freight
+runs begin and end on the main line beside the yards, not in them; no train can leave the main onto a side track except
+by a passing track; the side tracks' street crossings are unprotected; Sheridan Road lies uneven on the filled ground;
+nobody has driven a locomotive by hand.
+
+- **A train on a yard move** (`src/freight_move.h`, `.cpp`; the moves themselves are `src/gen/freight_moves.cpp`, from
+  `data/freight_moves_1950.json` by `tools/build_freight_moves.py`, as laid for 0.2.82). A move is one or more legs,
+  each a line of points along the centre of the track a train runs over: a yard track, the yard's lead, a switch, a
+  crossover, the main. A train on a move is placed by the leg it is on and how far along that leg its LEADING end has
+  come: the locomotive, or the caboose on a leg that is backed over. Each vehicle stands on the line by its two truck
+  centres, as on the main line. A leg is run at 10 mph (ASSUMED: the figure the moves' own notes give for yard track
+  and hand-thrown switches), from a stand to a stand, with 40 seconds standing where a move reverses (ASSUMED). The
+  eight moves: out of Pettibone Yard north (class track 1, the north lead, the West Line, onto the northbound main at
+  42.90 mi) and south (down the ladder, onto the northbound main at 42.15 mi, against the current to Downey's crossover
+  and over to the southbound); into Pettibone from the north (off the southbound main at 42.90 mi) and from the south
+  (off the northbound at 42.15 mi, up the ladder into class track 2); into the Oakton Street interchange (off the
+  southbound main at 20.77 mi, across Oakton Street, along the lead) and out of it north (onto the southbound main
+  against the current, 98 m to the crossover, over to the northbound); into the Racine interchange (north past the
+  21st Street crossover, back through it to the southbound main, forward against the current into the south
+  interchange track: three legs) and out of it south. Zion and the Nash plant have no yard track laid for a train: a
+  run begins and ends there on the main or the passing track as before.
+- **The computer's freights** (`src/nsl.cpp`, "Freights over the yards' tracks"). A run that begins at a yard is stood
+  on its yard track two minutes before its move out is to begin; the move is so timed that the train stands on the
+  main line 20 seconds before its time, where until now it was simply put on the main 100 seconds before. A run that
+  ends at a yard begins its move in 20 seconds after it has come to a stand, and stands in the yard five minutes before
+  it is taken off. The southbound Racine turn and way freight (952, 956) now end at Pettibone's north end, by the north
+  lead, not on the main at the south end. A train on a move is placed by its own clock, as on the main line, and the
+  clock is held back while it may not begin:
+  - out of the yard: not in front of the player's train (as before); not while any train is on a stretch of main track
+    the move takes, or is due there before the move is done with that track and a minute over; not while another move
+    is under way in the same yard, or a train stands on track it has to pass over. One of the computer's trains that is
+    running to its timetable is asked when it will be at the stretch (`tt_when`: it is never ahead of its own clock);
+    the player's train is taken to come on at the most it could make. A train not yet out is asked for too, from the
+    place its run begins. Half an hour late, the freight is annulled for the day, as before.
+  - into the yard: the same, but for trains behind it on the track it stands on. Held five minutes, it is taken off
+    where it stands, as every freight was until now: it is never left to block the main line.
+  - a freight that has finished and stands in another's way is taken off to make room; as a run begins, none is put on
+    the player's own train if that begins in the same yard.
+  The other trains of the computer do not look for a freight on a move: the moves keep clear of them, as above. The
+  block signals show a main track held by a move, all that the move has still to take of it, from when it begins. A
+  crossing's gates come down for a train on a move that is on the crossing, beside it within 13 m, or will be in 25
+  seconds. Its gong goes while it moves.
+- **The freight the player drives** (`src/sim.cpp`, "The player's freight on the yards' tracks"). A job, or a free run,
+  that begins at a yard begins standing on the yard track, and the player drives the train out; one that ends at a yard
+  is switched off the main line at the yard's switch as it comes to it and ends standing on its track. Power moves the
+  train along its leg whichever end leads: there is no reverser (the page has no key for one). Where a move reverses
+  the train has only to be brought to a stand far enough along for its other end to be clear of the switch; it is then
+  on the next leg, and power backs it. The end of a leg is the end of the track: the train is stopped there. The yard's
+  10 mph is shown as the limit and is not enforced, as no restriction is. The cab and outside views, the headlight, the
+  poles and the sound follow the train where it is. A notice tells the player what to do (the bar the dispatcher's
+  orders use): "Hold in the yard. No. 411 is due on the main line." (the same question the computer's freights are
+  asked); "Main line clear. Leave the yard at 10 mph: main line in 0.56 mi."; "Yard switch in 0.62 mi. Come down to
+  10 mph for it."; "Run on past the crossover: 420 ft more, then stop."; "Back through the crossover (power backs the
+  train): 600 ft more, then stop."; "Into the yard track at 10 mph. Stop in 900 ft."; "Stop here: the yard track." A
+  job that begins in a yard is begun four to six minutes earlier, for the move out (`web/freight.json`: `lead`), and
+  the time of its last place is when it is due standing in the yard.
+- **Streets across yard track** (`src/traffic.cpp`). Where a street with road traffic crosses a track that a move takes,
+  off the main line, vehicles wait while a train on that move is on the crossing or will be in 20 seconds, as at an
+  ungated crossing of the main; and nobody stands on the track. Two places have such a street: Oakton Street across the
+  interchange lead (20.70 mi) and a street at the Racine interchange (69.67 mi). The crossings themselves, with their
+  single surface and crossbucks, were drawn in 0.2.82. Gates are not added: none is known there.
+- **Sheridan Road at North Chicago** (42.58 mi). Two causes, both cured. The filled cut's ground was carried across in
+  straight lines over a triangulation of its rim, which left creases; it is now the smooth surface that hangs between
+  the rim's heights (`tools/ground_1950.py`: Laplace's equation, solved outright), with Sheridan Road's roadbed carried
+  straight across first, 9 m either side of its middle, from where it stands on the land at either end. And the ground
+  strip had no points between 60 m and 95 m from the line, and the points at 95 m are never cut down to a street: a
+  street that runs along the line in that band, as Sheridan Road does there (62 to 71 m out), lay on one slope from the
+  cut point at 60 m to the natural ground at 95 m, with the ground through its roadway on one side and its kerb in the
+  air on the other. The strip now has a column at 77.5 m each side (`STRIP_MID`), which takes the grid's surface as the
+  other two do and is cut. The ground asked for anywhere follows the same columns, so everything stands on what is
+  drawn. This is the whole line's ground strip, not North Chicago's alone: two more triangles in each 10 m either side.
+- **Checked.** The day's freights run through by the computer, Tuesday, Sunday and Tuesday with other cars: every run
+  out of its yard, along the line and into its yard, none within 150 m of another train on a main track, none meeting
+  another on a yard track; the longest wait for the main line 86 seconds (No. 954 at Oakton Street for the limited). All
+  eight jobs driven by the tool's driver from yard to yard, each made, the locomotive never moved but by its own running
+  (no jump where it changes track or leg, 0.14 m at most), and one begun five minutes early with a computer's freight due
+  on the same yard track (that train waited its turn). Road vehicles at Oakton Street and at the Racine crossing while a
+  train went over: they stood, and none was ever within 2.4 m of the track under a train. By hand, in the page in a
+  browser, with the keys and at the page's own pace: a run from the Nash plant to the Racine interchange (past the
+  crossover, back through it, into the interchange track: made, 24 minutes); job 955 out of Pettibone Yard (held for
+  No. 411, then out and onto the main line; the driving script then braked too late for Zion and ran by, which is the
+  script's doing); job 953 out by the south end and over Downey's crossover; job 956 from Zion into Pettibone Yard.
+  Quick tests 249,686/0. The full test: 54,043,383 checks, 7 failed (its end-of-line ones, known since 0.2.0). Six
+  stretches driven both ways: Howard Street to Dempster Street 82,704 with 30 failed (the bridge clearance at Howard
+  Street, known since 0.2.62), on to North Chicago Junction 319,438/0, Edison Court 55,591/0, Zion 102,878/0, Kenosha
+  138,584/0, Racine 157,803/0. The main page, the Evanston line's page, the locomotive cards on a phone, the notice bar
+  and the maps in a browser: no errors. Renders: a freight standing in Pettibone Yard, on the lead, joining the main,
+  leaving by the south end, backing through the Racine crossover and entering the interchange, entering the Oakton
+  lead; Sheridan Road from above and along it; and ten places along the line for the ground strip's new column.
+- **Known limits.** The computer's passenger trains do not look for a freight on a move; the freight waits for them.
+  A freight is stood in its yard two minutes before its move and taken off five minutes after it arrives: the yard is
+  not its home the rest of the day. No cars are set out or picked up, and no locomotive runs round its train (at Oakton
+  Street the train going home is simply stood with its locomotive at the north end). The yard's 10 mph is not enforced,
+  and nothing stops the player's train at a standing train or car. Skokie Boulevard passes under the interchange lead's
+  span at Oakton with 2.3 m under the rails (the span and the street's dip are 0.2.82's): a truck's top goes through
+  the girders. Going south at 40.1 mi the spacing of two vehicles of a train is up to 0.76 m from true for a few
+  seconds, where the southbound track shifts sideways (found by the driver's check; it is the main line's, not the
+  yards'). A locomotive still makes a passenger train's sound.

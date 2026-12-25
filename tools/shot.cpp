@@ -8,6 +8,7 @@
 #include "../src/limits.h"
 #include "../src/freight.h"
 #include "../src/freight_run.h"
+#include "../src/freight_move.h"
 #include "../src/line.h"
 #include "../src/gfx_soft.h"
 #include "png.h"
@@ -953,6 +954,23 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("ROADX")) {          /* a street against the ground it lies on: ROADX=road (its number in the scene: ROADDUMP). For each point of the
+                                       street as drawn: its place along the line and to the side of it, the roadway's level, and how far the ground as
+                                       it is asked for (world_ground: before the ground is cut for the street) stands above that at its middle, at
+                                       both kerbs and 4 m beyond each */
+        const int r = atoi(getenv("ROADX")); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const SceneRoad& road = sc.roads[r]; const float* p = sc.rpts + road.first * 2;
+        printf("road %d kind %d flags %d width %.1f n %d\n", r, road.kind, road.flags, road.width, road.n);
+        for (int i = 0; i + 1 < road.n; i++) {
+            const double ax = p[i * 2], az = p[i * 2 + 1], bx = p[i * 2 + 2], bz = p[i * 2 + 3], L = hypot(bx - ax, bz - az); const int n = (int)(L / 5) + 1;
+            for (int q = 0; q < n; q++) {
+                const double x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n, nx = -(bz - az) / L, nz = (bx - ax) / L, hw = road.width / 2; double ss, ll; route_locate(rd, x, z, ss, ll);
+                const double y = world_road_ground(s.world, x, z);
+                printf("  (%.1f, %.1f) s %.0f lat %+.1f  road %.2f | ground over it: far left %+.2f, left kerb %+.2f, middle %+.2f, right kerb %+.2f, far right %+.2f\n", x, z, ss, ll, y,
+                       world_ground(rd, x + nx * (hw + 4), z + nz * (hw + 4)) - y, world_ground(rd, x + nx * hw, z + nz * hw) - y, world_ground(rd, x, z) - y, world_ground(rd, x - nx * hw, z - nz * hw) - y, world_ground(rd, x - nx * (hw + 4), z - nz * (hw + 4)) - y);
+            }
+        }
+        return 0;
+    }
     if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */
         double a0 = 0, a1 = 0; sscanf(getenv("GROUNDDBG"), "%lf,%lf", &a0, &a1); const RouteData& rd = *s.world.route;
         for (double q = a0; q <= a1; q += 4) {
@@ -1536,6 +1554,24 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("MOVEX")) {           /* the places a street crosses a yard track that a freight's move takes (src/traffic.cpp): which street, how far
+                                        along it, the move's leg and how far along that, and where; a train standing in the yard at the end of that
+                                        leg's move, if the leg is the move's last, is said to stand on it or clear of it (MOVEX=its length, metres) */
+        sim_free_camera(route_length(*s.world.route) - 400, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
+        const double len = atof(getenv("MOVEX")) > 1 ? atof(getenv("MOVEX")) : 300.0;
+        int path = 0, leg = 0; double along = 0, arc = 0; V3 at{}; const int n = traffic_move_crossings(*s.traffic, -1, &path, &along, &leg, &arc, &at);
+        printf("%d places a street crosses a yard track on a move\n", n);
+        for (int i = 0; i < n; i++) {
+            traffic_move_crossings(*s.traffic, i, &path, &along, &leg, &arc, &at);
+            int mv = -1; for (int m = 0; m < FREIGHT_NMOVES; m++) if (leg >= FREIGHT_MOVES[m].firstLeg && leg < FREIGHT_MOVES[m].firstLeg + FREIGHT_MOVES[m].nlegs) mv = m;
+            const int k = leg - FREIGHT_MOVES[mv].firstLeg; const bool last = k == FREIGHT_MOVES[mv].nlegs - 1, in = fm_for(0, -1, true) == mv || fm_for(1, 1, true) == mv || fm_for(1, -1, true) == mv || fm_for(5, 1, true) == mv;
+            double a0, a1; fm_leg_run(mv, k, len, in, &a0, &a1);
+            const bool stoodOn = (k == 0 && !in && arc > a0 - len - 6 && arc < a0 + 6) || (last && in && arc > a1 - len - 6 && arc < a1 + 6);
+            double ss = 0; fm_point(leg, arc, &ss);
+            printf("  street %d at %.0f m along it: leg %d of %s, %.0f m along (%.1f, %.1f; abreast of %.2f mi)%s\n", path, along, k + 1, FREIGHT_MOVES[mv].name, arc, at.x, at.z, ss / 1609.344, stoodOn ? "   ** a train of that length stands on it in the yard **" : "");
+        }
+        return 0;
+    }
     if (getenv("FREIGHTJSON")) {     /* web/freight.json, for the page: the freight runs as the player may drive them and the places they begin and end,
                                         written out of the simulator's own tables (src/freight_run.cpp) so that the two cannot differ */
         auto hhmm = [](int t) { static char b[4][8]; static int q = 0; q = (q + 1) & 3; snprintf(b[q], 8, "%02d:%02d", t / 3600 % 24, t / 60 % 60); return b[q]; };
@@ -1546,7 +1582,9 @@ int main(int argc, char** argv) {
             int pt[8], tm[8]; const int nc = freight_run_calls(r, pt, tm, 8); int nv = 0; const FreightCar* cars = freight_run_cars(r, &nv);
             /* (the locomotive at its head: the chooser lists the locomotives, and each one's jobs under it) */
             const int lead = nv > 0 ? cars[0].kind : -1; const char* loco = lead == FR_LOCO_459 ? "459" : lead == FR_LOCO_458 ? "458" : lead == FR_LOCO_455 ? "455" : lead == FR_LOCO_PUP ? "pup" : "";
-            printf("%s\n  {\"no\": %d, \"run\": %d, \"loco\": \"%s\", \"dir\": \"%s\", \"days\": \"%s\", \"season\": \"\", \"kind\": \"freight\", \"route\": \"skokie\", \"name\": \"%s\", \"stops\": [", r ? "," : "", freight_run_no(r), r, loco, freight_run_dir(r) > 0 ? "N" : "S", freight_run_days(r) == 0x7e ? "xsun" : "daily", freight_run_name(r));
+            printf("%s\n  {\"no\": %d, \"run\": %d, \"loco\": \"%s\", \"dir\": \"%s\", \"days\": \"%s\", \"season\": \"\", \"kind\": \"freight\", \"route\": \"skokie\", \"name\": \"%s\", \"lead\": %d, \"stops\": [", r ? "," : "", freight_run_no(r), r, loco, freight_run_dir(r) > 0 ? "N" : "S", freight_run_days(r) == 0x7e ? "xsun" : "daily", freight_run_name(r),
+                   /* lead: how long before its time a run that begins in a yard is begun, for its move out onto the main line (whole minutes, in seconds) */
+                   freight_run_move(r, false) >= 0 ? (int)ceil((fm_duration(freight_run_move(r, false), freight_run_length(r), false) + 20) / 60.0) * 60 : 0);
             for (int k = 0; k < nc; k++) printf("%s{\"station\": \"%s\", \"time\": \"%s\"}", k ? ", " : "", freight_point_name(pt[k]), hhmm(tm[k]));
             printf("]}");
         }
@@ -1569,25 +1607,40 @@ int main(int argc, char** argv) {
         auto idx = [&](int point) { for (int i = 0; i < nm; i++) if (fabs(mark[i] - freight_point_s(point)) < 1) return i; return -1; };
         const int from = idx(pt[0]), to = idx(pt[nc - 1]);
         if (from < 0 || to < 0) { printf("the run's places are not among the %d a freight may start from\n", nm); return 1; }
-        sim_configure(from, to, 1950, doy, tm[0] - 60, spots_dst(doy));
+        /* (after 0.2.82) a run that begins in a yard begins early by as long as the move out of it takes, in whole minutes, as the page begins it (web/freight.json: lead) */
+        const int mo = freight_run_move(run, false), lead = mo >= 0 ? (int)ceil((fm_duration(mo, freight_run_length(run), false) + 20) / 60.0) * 60 : 0;
+        /* FREIGHT_DRIVE_AT=hours: the run is begun then instead (as a player may set the clock: a computer-run freight may then be due on the same yard track) */
+        const double begin = getenv("FREIGHT_DRIVE_AT") ? atof(getenv("FREIGHT_DRIVE_AT")) * 3600 : tm[0] - 60 - lead;
+        sim_configure(from, to, 1950, doy, begin, spots_dst(doy));
         sim_stop_areas(0); for (int k = 0; k < nc; k++) sim_stop_area(idx(pt[k]));
+        const bool yardStart = s.mv != 0; if (yardStart) printf("it begins in its yard (%s), %d s before its time; its run ends %s\n", FREIGHT_MOVES[s.mv - 1].name, 60 + lead, s.mvEnd ? FREIGHT_MOVES[s.mvEnd - 1].name : "on the main line");
         auto hm = [&](double c) { static char b[4][16]; static int q = 0; q = (q + 1) & 3; snprintf(b[q], 16, "%2d:%02d:%02d", (int)(c / 3600) % 24, (int)(c / 60) % 60, (int)c % 60); return b[q]; };
         int nv = 0; const FreightCar* fc = freight_run_cars(run, &nv); double locos = 0; const double mass = freight_run_mass(run, &locos);
         printf("No. %d %s, %s: %d vehicles, %.0f m, %.0f t (locomotives %.0f t); %d places in the freight's list, from %d (%s) to %d (%s)\n", freight_run_no(run), freight_run_dir(run) > 0 ? "north" : "south", freight_run_name(run), nv, freight_run_length(run), mass / 1000, locos / 1000, nm, from, freight_point_name(pt[0]), to, freight_point_name(pt[nc - 1]));
         const float* H = sim_hud(); Train& p = s.train; const double dt = 0.1;
         int call = 0, lastOrder = 0, lastSig = -9; double vmost = 0, gapWorst = 0, nextLog = 0, t0 = 0, moved = 0; bool done = false, wasAside = false;
+        int onLeg = -1; double lastX = 0, lastZ = 0, jump = 0, yardNear = 1e9; int yardSeen[8] = {0}, nSeen = 0, met = 0;
         for (double tt = 0; tt < 4 * 3600 && !done; tt += dt) {
-            const double clk = H[HUD_CLOCK] > 0 ? H[HUD_CLOCK] : tm[0] - 60;
+            const double clk = H[HUD_CLOCK] > 0 ? H[HUD_CLOCK] : begin;
             const int stopped = (int)H[HUD_STOPPED_AT] - 1, order = (int)H[HUD_ORDER];
             double stopIn = call < nc ? (mark[idx(pt[call])] - p.s) * p.dir : 1e9; bool hold = false;      /* (to its next stop's mark: the HUD's figure passes to the stop after it 26 m short) */
             if (stopIn < -30) stopIn = 1e9;
+            /* (after 0.2.82) the yards' tracks: out of the yard when told the main is clear, then standing on the main until its
+               time; a run that ends in a yard goes by its last place's mark to the yard's switch and does what the notices say */
+            if (s.mv || (s.mvEnd && call == nc - 1)) stopIn = 1e9;
+            if (yardStart && call == 0 && !s.mv) { if (clk < tm[0]) hold = true; else call = 1; }
+            if (order == 5) hold = true;
+            if (order == 7 || order == 8) stopIn = (double)H[HUD_ORDER_DIST] + 10;
+            if (order == 9) stopIn = (double)H[HUD_ORDER_DIST] - 8;
+            if (s.mv && s.mvLeg != onLeg) { printf("%s   on the yards' tracks: %s, leg %d (%s), %.0f m to go on it; abreast of %.2f mi\n", hm(clk), FREIGHT_MOVES[s.mv - 1].name, s.mvLeg + 1, fm_leg_dir(FREIGHT_MOVES[s.mv - 1].firstLeg + s.mvLeg) > 0 ? "locomotive leading" : "backing", fm_leg_length(FREIGHT_MOVES[s.mv - 1].firstLeg + s.mvLeg) - s.mvArc, p.s / 1609.344); onLeg = s.mvLeg; }
+            if (!s.mv && onLeg >= 0) { printf("%s   on the main line at %.2f mi, doing %.0f mph\n", hm(clk), p.s / 1609.344, p.v / 0.44704); onLeg = -1; }
             if (H[HUD_SIGNAL] == 2 && H[HUD_SIGNAL_DIST] > 0) stopIn = m_min(stopIn, (double)H[HUD_SIGNAL_DIST] - 15);
             if (order == 1 || order == 2) {      /* into the passing track ordered, to stand short of its far switch */
                 const double (*sd)[2]; const int ns = nsl_sidings(&sd);
                 for (int q = 0; q < ns; q++) if (nsl_siding_held(q)) { const double far = p.dir > 0 ? sd[q][1] : sd[q][0]; stopIn = m_min(stopIn, (far - p.dir * (nsl_siding_turn(q) + 20) - p.s) * p.dir); }
                 if (order == 2) hold = true;
             }
-            if (order != lastOrder) { printf("%s   order: %s (No. %d), at %.2f mi doing %.0f mph\n", hm(clk), order == 1 ? "take the passing track ahead" : order == 2 ? "in the clear: wait" : order == 3 ? "proceed" : "ended", (int)H[HUD_ORDER_NO], p.s / 1609.344, p.v / 0.44704); lastOrder = order; }
+            if (order != lastOrder) { printf("%s   order: %s (No. %d), at %.2f mi doing %.0f mph\n", hm(clk), order == 1 ? "take the passing track ahead" : order == 2 ? "in the clear: wait" : order == 3 ? "proceed" : order == 4 ? "the main is clear: out of the yard at 10 mph" : order == 5 ? "in the yard: wait, a train is due on the main" : order == 6 ? "the yard's switch ahead" : order == 7 ? "run on past the crossover and stop" : order == 8 ? "back through the crossover and stop" : order == 9 ? "into the yard track" : "ended", (int)H[HUD_ORDER_NO], p.s / 1609.344, p.v / 0.44704); lastOrder = order; }
             if (stopped >= 0 && call < nc && stopped == idx(pt[call])) {      /* at a stop of the run */
                 if (call == 0 && t0 == 0) t0 = clk;
                 if (moved > 5 || call == 0) { if (call > 0) printf("%s   at %s, %.0f m from its mark: %+.0f s by the timetable (%s)\n", hm(clk), freight_point_name(pt[call]), fabs(p.s - mark[stopped]), fmod(clk - tm[call] + 86400.0 * 3 + 43200, 86400.0) - 43200, hm(tm[call])); moved = 0; if (call == nc - 1) { done = true; break; } }
@@ -1600,16 +1653,27 @@ int main(int argc, char** argv) {
             p.emergency = false; p.lever = (vt < 0.05 && p.v < 0.5) ? -1 : m_clamp((vt - p.v) * 0.8, -1.0, 1.0);
             sim_step(dt); moved += m_abs(p.v) * dt;
             if (p.v > vmost) vmost = p.v;
+            if (s.mv) for (int k = 0; k < NSL_MAX_TRAINS; k++) {      /* the computer's freights on the yards' tracks while this one is: how near any comes to it (centre lines; 3.2 m or less is the same track) */
+                const NslTrain& o = s.nsl.trains[k]; if (!o.live || !o.move) continue;
+                const double ol = nsl_length(s.nsl, k), ml = freight_run_length(run); const int mleg = FREIGHT_MOVES[s.mv - 1].firstLeg + s.mvLeg; double best = 1e9;
+                for (double a = 0; a <= ml; a += 3) { const V3 q = fm_point(mleg, s.mvArc - a); for (double b = 0; b <= ol; b += 3) { const V3 w = fm_point(o.leg - 1, o.arc - b); best = m_min(best, m_sqrt((q.x - w.x) * (q.x - w.x) + (q.z - w.z) * (q.z - w.z))); } }
+                bool seen = false; for (int x = 0; x < nSeen; x++) if (yardSeen[x] == o.no) seen = true;
+                if (!seen && nSeen < 8) { yardSeen[nSeen++] = o.no; printf("%s   No. %d is on the yard's tracks too (%s), %.0f m from this train at the nearest\n", hm(clk), o.no, o.yard == 1 ? "standing before its run" : o.yard == 4 ? "standing, its run over" : "on its move", best); }
+                if (best < yardNear) yardNear = best;
+                if (best < 3.2 && !met) { met = 1; printf("%s   ** No. %d is on the track this train stands on, %.1f m between their centre lines **\n", hm(clk), o.no, best); }
+            }
+            { int k, l; const Placement q = sim_player_freight_car(0, &k, &l); const double d = tt > 0 ? m_sqrt((q.o.x - lastX) * (q.o.x - lastX) + (q.o.z - lastZ) * (q.o.z - lastZ)) - m_abs(p.v) * dt : 0; if (d > jump) { jump = d; if (d > 0.5) printf("%s   ** the locomotive moved %.2f m more than it ran in a step, at %.2f mi **\n", hm(clk), d, p.s / 1609.344); } lastX = q.o.x; lastZ = q.o.z; }      /* (the locomotive is never moved but by its own running: no jump where it changes track or leg) */
             if ((int)(tt * 10 + 0.5) % 10 == 0) {      /* the train's vehicles: each as far behind the one ahead as its place in the train says */
                 V3 last = {0, 0, 0}; double lastMid = 0;
-                for (int c = 0; c < nv; c++) { int k, l; double mid; const Placement q = nsl_place_freight(rd, p.s, p.dir, run, c, &k, &l, &mid); if (c) { const double e = m_abs(length(q.o - last) - m_abs(mid - lastMid)); if (e > gapWorst) gapWorst = e; } last = q.o; lastMid = mid; }
-                (void)fc;
+                for (int c = 0; c < nv; c++) { int k, l; const double mid = fc[c].mid; const Placement q = sim_player_freight_car(c, &k, &l); if (c) { const double e = m_abs(length(q.o - last) - m_abs(mid - lastMid)); if (e > gapWorst) { static double said = 0; if (e > 0.25 && e > said + 0.1 && (said = e) > 0) printf("%s   vehicles %d and %d are %.2f m from their true spacing, %s, abreast of %.2f mi (s %.0f)\n", hm(clk), c - 1, c, e, s.mv ? "on the yards' tracks" : "on the main line", p.s / 1609.344, p.s); gapWorst = e; } } last = q.o; lastMid = mid; }
+                (void)rd;
             }
             const bool aside = route_aside != nullptr; if (aside != wasAside) { printf("%s   the passing track's switch is %s, at %.2f mi\n", hm(clk), aside ? "set for it" : "behind it", p.s / 1609.344); wasAside = aside; }
             if ((int)H[HUD_SIGNAL] != lastSig) { if ((int)H[HUD_SIGNAL] == 2) printf("%s   signal at stop %.0f m ahead, at %.2f mi\n", hm(clk), H[HUD_SIGNAL_DIST], p.s / 1609.344); lastSig = (int)H[HUD_SIGNAL]; }
             if (clk >= nextLog) { nextLog = clk + 300; printf("%s at %.2f mi, %.0f mph (limit %.0f), lever %+.2f, next stop %.0f m\n", hm(clk), p.s / 1609.344, p.v / 0.44704, lim / 0.44704, p.lever, H[HUD_NEXT_STOP]); }
         }
-        printf("%s: the most it made %.0f mph; its vehicles' spacing was never more than %.2f m from true\n", done ? "run made" : "RUN NOT FINISHED in four hours", vmost / 0.44704, gapWorst);
+        if (yardNear < 1e8) printf("the nearest a computer-run freight on the yards' tracks came to this train while it was on them: %.1f m%s\n", yardNear, met ? "   ** ON ITS TRACK **" : "");
+        printf("%s: the most it made %.0f mph; its vehicles' spacing was never more than %.2f m from true; the locomotive never moved more than %.2f m beyond what it ran in a step\n", done && !met ? "run made" : done ? "RUN MADE, BUT A TRAIN MET IT IN THE YARD" : "RUN NOT FINISHED in four hours", vmost / 0.44704, gapWorst, jump);
         return done ? 0 : 1;
     }
     if (getenv("FREIGHTRUN")) {      /* The freight trains through a day, run without drawing: FREIGHTRUN=from,to (hours by the clock; SPOTS_DOY the day:
@@ -1624,11 +1688,15 @@ int main(int argc, char** argv) {
            run in that direction at that speed, braking for any train ahead on its own track (it is parked where no train
            runs before that, and again once it is 3 miles from an end of the line). Its place is printed every two minutes. */
         double pd = 0, pm = 0, ph = 0, pmph = 0; const bool pl = getenv("FREIGHT_PLAYER") && sscanf(getenv("FREIGHT_PLAYER"), "%lf,%lf,%lf,%lf", &pd, &pm, &ph, &pmph) == 4;
-        if (pl) sim_configure(0, 3, 1950, doy, h0 * 3600, spots_dst(doy)); else sim_free_camera(route_length(*s.world.route) - 400, 1950, doy, h0 * 3600, spots_dst(doy));
+        /* FREIGHT_CAM=mile: the free camera stands there (the road traffic runs about it), not at the far end of the line; then
+           every road vehicle that comes within 2.4 m of the centre line of the track under a freight on the yards' tracks is
+           printed and counted: none should. */
+        const double camS = getenv("FREIGHT_CAM") ? atof(getenv("FREIGHT_CAM")) * 1609.344 : route_length(*s.world.route) - 400; int struck = 0, waited = 0; double lastStruck = -1e9;
+        if (pl) sim_configure(0, 3, 1950, doy, h0 * 3600, spots_dst(doy)); else sim_free_camera(camS, 1950, doy, h0 * 3600, spots_dst(doy));
         const double PARK = 7250; double pvel = 0, pnext = 0; int pstage = 0;
         if (pl) { s.train.s = PARK; s.train.dir = 1; s.train.v = 0; }
         auto hm = [&](double c) { static char b[4][16]; static int q = 0; q = (q + 1) & 3; snprintf(b[q], 16, "%2d:%02d:%02d", (int)(c / 3600) % 24, (int)(c / 60) % 60, (int)c % 60); return b[q]; };
-        struct Seen { bool out, aside, clear; double t0, late, vmax, nearest, nearT, lastS, stoodAt, stood; int nearNo, by[8], nby, no, dir; int oNo[12]; double oGap[12], oT[12], oAt[12]; int no_; } seen[16] = {};
+        struct Seen { bool out, aside, clear; double t0, late, vmax, nearest, nearT, lastS, stoodAt, stood; int nearNo, by[8], nby, no, dir; int oNo[12]; double oGap[12], oT[12], oAt[12]; int no_; int yard; double meet; } seen[16] = {};
         const double dt = 0.5, run = (h1 - h0) * 3600; int runs = 0, close = 0, most = 0;
         for (double tt = 0; tt < run; tt += dt) {
             sim_step(dt);
@@ -1647,18 +1715,43 @@ int main(int argc, char** argv) {
             }
             for (int k = 0; k < NSL_MAX_TRAINS; k++) if (s.nsl.trains[k].live) live++;
             if (live > most) most = live;
+            if (getenv("FREIGHT_CAM")) for (int k = 0; k < NSL_MAX_TRAINS; k++) {
+                const NslTrain& t = s.nsl.trains[k]; if (!t.live || !t.move || (t.yard != 2 && t.yard != 3)) continue;
+                const double len = nsl_length(s.nsl, k); const V3 mid = fm_point(t.leg - 1, t.arc - len / 2); const SceneData& sc = *s.world.scene;
+                for (int i = 0; i < traffic_count(*s.traffic); i++) {
+                    if (!traffic_active(*s.traffic, i)) continue;
+                    V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw);
+                    if (m_abs(p.x - mid.x) > len / 2 + 60 || m_abs(p.z - mid.z) > len / 2 + 60) continue;
+                    double railY = mid.y, best = 1e9; for (double a = 0; a <= len; a += 3) { const V3 w = fm_point(t.leg - 1, t.arc - a); const double d2 = (w.x - p.x) * (w.x - p.x) + (w.z - p.z) * (w.z - p.z); if (d2 < best) { best = d2; railY = w.y; } }      /* (the rail's height where the vehicle is: a street that passes under the track is not on it) */
+                    if (best < 2.4 * 2.4 && m_abs(p.y - railY) < 2.5) { struck++; if (clk - lastStruck > 5) { lastStruck = clk; printf("%s   ** a road vehicle (%d) at (%.1f, %.1f), height %.1f (the rail's %.1f), doing %.1f m/s, is in No. %d on the yard's track **\n", hm(clk), i, p.x, p.z, p.y, railY, traffic_car_speed(*s.traffic, i), t.no); } }
+                    else if (traffic_car_speed(*s.traffic, i) < 0.3 && fm_track_near(t.move - 1, fm_leg_of(t.move - 1, t.leg - 1), t.arc, len, false, p, 30.0)) waited++;
+                }
+            }
             for (int k = 0; k < NSL_MAX_TRAINS; k++) {
                 const NslTrain& t = s.nsl.trains[k]; if (!t.live || !t.freight || t.freight > 16) continue;
                 const int r = t.freight - 1; Seen& q = seen[r]; now[r] = true; const double len = nsl_length(s.nsl, k);
                 if (!q.out) { q = Seen{}; q.out = true; q.t0 = clk; q.nearest = 1e9; q.no = t.no; q.dir = t.dir; q.lastS = t.s; runs++;
                     printf("%s No. %d %s, %s: out at %.2f mi with %d vehicles, %.0f m long\n", hm(clk), t.no, t.dir > 0 ? "north" : "south", freight_run_name(r), t.s / 1609.344, nsl_freight(s.nsl, k), len); }
-                q.late = nsl_late(s.nsl, k); const double sp = m_abs(t.s - q.lastS) / dt; if (sp > q.vmax) q.vmax = sp;
+                q.late = nsl_late(s.nsl, k); const double sp = t.move || t.yard != q.yard ? t.v : m_abs(t.s - q.lastS) / dt; if (sp > q.vmax) q.vmax = sp;
                 if (sp < 0.01) { if (q.stood == 0) q.stoodAt = clk; q.stood += dt; } else { if (q.stood > 45) printf("%s   No. %d stood %.1f min at %.2f mi (from %s)\n", hm(clk), t.no, q.stood / 60, t.s / 1609.344, hm(q.stoodAt)); q.stood = 0; }
                 q.lastS = t.s;
                 if (t.aside != q.aside) { printf("%s   No. %d %s the passing track, its front at %.2f mi\n", hm(clk), t.no, t.aside ? "takes" : "is off", t.s / 1609.344); q.aside = t.aside; }
                 if (t.clear != q.clear) { printf("%s   No. %d %s\n", hm(clk), t.no, t.clear ? "is in the clear" : "is no longer in the clear"); q.clear = t.clear; }
+                if (t.yard != q.yard) { printf("%s   No. %d %s%s (abreast of %.2f mi)\n", hm(clk), t.no, t.yard == 1 ? "stands in its yard" : t.yard == 2 ? "begins its move out: " : t.yard == 3 ? "begins its move in: " : t.yard == 4 ? "stands in the yard, its run over" : "is on the main line", t.yard == 2 || t.yard == 3 ? FREIGHT_MOVES[t.move - 1].name : "", t.s / 1609.344); q.yard = t.yard; }
+                if (t.move) {      /* on the yards' tracks: what it holds of each main track against every train on that track; and any other train on the yards' tracks */
+                    for (int tr = 0; tr < 2; tr++) { double h0, h1; if (!fm_holds(t.leg - 1, t.arc, len, tr, 0, &h0, &h1)) continue;
+                        for (int j = 0; j < NSL_MAX_TRAINS; j++) { const NslTrain& o = s.nsl.trains[j]; if (j == k || !o.live || o.move || o.clear || (o.dir > 0 ? 0 : 1) != tr) continue;
+                            const double ol = nsl_length(s.nsl, j), b0 = m_min(o.s, o.s - o.dir * ol), b1 = m_max(o.s, o.s - o.dir * ol), gap = m_max(b0 - h1, h0 - b1);
+                            if (gap < q.nearest) { q.nearest = gap; q.nearNo = o.no; q.nearT = clk; }
+                            if (gap < 2500) { int x = 0; while (x < q.no_ && q.oNo[x] != o.no) x++; if (x == q.no_ && q.no_ < 12) { q.oNo[q.no_++] = o.no; q.oGap[x] = 1e9; } if (x < q.no_ && gap < q.oGap[x]) { q.oGap[x] = gap; q.oT[x] = clk; q.oAt[x] = t.s; } } } }
+                    for (int j = 0; j < NSL_MAX_TRAINS; j++) { const NslTrain& o = s.nsl.trains[j]; if (j == k || !o.live || !o.move) continue;
+                        const double ol = nsl_length(s.nsl, j); double best = 1e9;
+                        for (double a = 0; a <= len; a += 3) { const V3 p = fm_point(t.leg - 1, t.arc - a); for (double b = 0; b <= ol; b += 3) { const V3 w = fm_point(o.leg - 1, o.arc - b); best = m_min(best, m_sqrt((p.x - w.x) * (p.x - w.x) + (p.z - w.z) * (p.z - w.z))); } }
+                        if (best < 3.4 && clk - q.meet > 120) { q.meet = clk; close++; printf("%s   ** No. %d and No. %d within %.1f m of one another on the yard's tracks **\n", hm(clk), t.no, o.no, best); } }
+                    continue;
+                }
                 const double a0 = m_min(t.s, t.s - t.dir * len), a1 = m_max(t.s, t.s - t.dir * len);
-                for (int j = 0; j < NSL_MAX_TRAINS; j++) { const NslTrain& o = s.nsl.trains[j]; if (j == k || !o.live || o.dir != t.dir) continue;
+                for (int j = 0; j < NSL_MAX_TRAINS; j++) { const NslTrain& o = s.nsl.trains[j]; if (j == k || !o.live || o.move || o.dir != t.dir) continue;
                     const double ol = nsl_length(s.nsl, j), b0 = m_min(o.s, o.s - o.dir * ol), b1 = m_max(o.s, o.s - o.dir * ol), gap = m_max(b0 - a1, a0 - b1);
                     if (t.clear || o.clear) { if (gap < 0) { bool had = false; for (int x = 0; x < q.nby; x++) if (q.by[x] == o.no) had = true; if (!had && q.nby < 8) { q.by[q.nby++] = o.no; printf("%s   No. %d goes by No. %d, which is in the clear\n", hm(clk), t.clear ? o.no : t.no, t.clear ? t.no : o.no); } } continue; }
                     if (gap < q.nearest) { q.nearest = gap; q.nearNo = o.no; q.nearT = clk; }
@@ -1670,6 +1763,7 @@ int main(int argc, char** argv) {
                 if (q.nearest > 1e8) printf("none met\n"); else { printf("%.0f m (No. %d at %s)%s\n", q.nearest, q.nearNo, hm(q.nearT), q.nearest < 150 ? "   ** TOO NEAR **" : ""); if (q.nearest < 150) close++; } }
         }
         printf("freight runs seen: %d; too near another train: %d; the most North Shore trains out at once: %d of %d\n", runs, close, most, NSL_MAX_TRAINS);
+        if (getenv("FREIGHT_CAM")) printf("road vehicles in a train on a yard track: %d steps; standing within 30 m of one: %d vehicle-steps\n", struck, waited);
         return 0;
     }
     if (getenv("TRAINS")) {      /* Both families of computer-run trains, run without drawing from one hour to another: TRAINS=from,to[,v] (hours by the clock;

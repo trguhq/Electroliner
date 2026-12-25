@@ -13,7 +13,7 @@ struct TtStop { float s; int t; };
 struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner (4: a freight, of no public timetable: src/freight_run.cpp); days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
 extern const TtStop* TT_STOPS; extern const TtTrain* TT_TRAINS; extern int TT_NTRAINS;      // the line in use's (src/line.cpp)
 extern const TtStop TT_STOPS_MAIN[]; extern const TtTrain TT_TRAINS_MAIN[]; extern const int TT_NTRAINS_MAIN;
-struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; double lift, liftMost; int freight; };      // lift: the factor the restrictions are raised by on the run it is making, to keep its time (1: none; src/limits.h, TimeKept), and liftMost the figure none is raised above, m/s      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
+struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; double lift, liftMost; int freight; int move, leg, yard; double arc; bool ended; double clk; };      // move, leg, yard, arc: a freight on the yards' tracks (below); ended: standing at the last place of its run. lift: the factor the restrictions are raised by on the run it is making, to keep its time (1: none; src/limits.h, TimeKept), and liftMost the figure none is raised above, m/s      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
     Mesh pole;                       // a trolley pole, raised by the simulation onto the wire
@@ -61,6 +61,22 @@ int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroline
 // not a freight), and each of them, from the front: where it is, its kind and paint (src/freight.h), and its middle along the line.
 int nsl_freight(const Nsl& c, int train);
 Placement nsl_freight_car(const Nsl& c, const RouteData& rd, int train, int car, int* kind, int* livery, double* mid);
+// A freight on the yards' tracks (after 0.2.82: src/freight_move.h), between where it stands in its yard and the main line.
+// NslTrain.move is its move, counted from 1 (0: on the main line, as every other train is); .leg the leg of FREIGHT_LEGS
+// it is on, counted from 1; .arc how far along that leg its leading end is; .yard 1 standing in the yard before its run,
+// 2 on its way out, 3 on its way in, 4 standing in the yard after. nsl_train does not give such a train (its s is only
+// the place along the line abreast of its leading end). What is asked of it instead:
+bool nsl_on_move(const Nsl& c, int k, V3* middle, double* v);      // is train k on a move; the middle of it, and the speed it is making
+// is any of it within `reach` of p in plan, or (on the move) will its leading end be within `seconds`
+bool nsl_move_near(const Nsl& c, int k, V3 p, double reach, double seconds);
+// what it is on of the main line's two tracks, and will be within `seconds`: up to two stretches (from, to along the line)
+int nsl_move_holds(const Nsl& c, int k, double seconds, double (*spans)[2]);
+// The player's freight on a move (move and leg counted from 1 as above; move 0: it is on the main line), its leading end
+// at arc and its length: the computer's freights wait for it in the yard as they do for one another.
+void nsl_player_move(int move, int leg, double arc, double len);
+// May the player's freight begin a move (as the computer's own are asked: no train on a stretch of main track the move
+// takes, or due there before the move is done with it; the yard's track free)? no: a train it is to wait for, if one is known.
+bool nsl_move_ok(const Nsl& c, const RouteData& rd, int move, double len, bool in, int dir, double clock, int weekday, bool dst, int* no);
 double nsl_length(const Nsl& c, int train);
 bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type);

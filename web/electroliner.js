@@ -634,7 +634,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const k = +$('sched').value; menu.train = k >= 0 ? SCHED[k] : null;
     if (menu.train) {
       const st = menu.train.stops; menu.from = st[0].i; menu.to = st[st.length - 1].i; menu.whole = false;
-      const t0 = st[0].t - 60; $('time').value = String(Math.floor(t0 / 3600)).padStart(2, '0') + ':' + String(Math.floor(t0 / 60) % 60).padStart(2, '0');
+      const t0 = st[0].t - 60 - (menu.train.tr.lead || 0); $('time').value = String(Math.floor(t0 / 3600)).padStart(2, '0') + ':' + String(Math.floor(t0 / 60) % 60).padStart(2, '0');
       // move the date on to the next day the train runs, where a day of the week is all that stands in the way
       for (let n = 0; n < 7 && /Sunday|Saturday/.test(runsOn(menu.train, when())); n++) { const d = new Date(when().date.getTime() + 864e5); $('date').value = d.toISOString().slice(0, 10); }
     }
@@ -1516,12 +1516,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const orderNotice = (h) => {
     const st = run && !run.cam && !menu.open && !dlg.open && !(h[24] > 0) ? h[21] | 0 : 0, o = $('order');
     if (st !== ordEl.st) { ordEl.st = st; ordEl.t = performance.now(); o.classList.remove('new'); if (st) { void o.offsetWidth; o.classList.add('new'); } }
-    const show = st === 1 || st === 2 || (st === 3 && performance.now() - ordEl.t < 20000);
+    const show = st === 1 || st === 2 || (st === 3 && performance.now() - ordEl.t < 20000) || st >= 4;
     o.classList.toggle('on', show);
     if (!show) return;
     const no = 'No. ' + (h[23] | 0), d = h[22], far = d < 304.8 ? Math.max(0, Math.round(d / 0.3048 / 10) * 10) + ' ft' : (d / 1609.344).toFixed(2) + ' mi';
     const txt = st === 1 ? (d > 1 ? 'Take the passing track in ' + far + ' and wait there. ' : 'Take the passing track here and wait in it. ') + no + ' is to pass you.'
-      : st === 2 ? 'In the clear. Wait here for ' + no + ' to pass.' : no + ' has gone by. Proceed when the signal clears.';
+      : st === 2 ? 'In the clear. Wait here for ' + no + ' to pass.' : st === 3 ? no + ' has gone by. Proceed when the signal clears.'
+      // (after 0.2.82) a freight on its yard's tracks (src/sim.cpp, player_move_notice): out of the yard, and into it at the end of the run
+      : st === 4 ? 'Main line clear. Leave the yard at 10 mph' + (d > 1 ? ': main line in ' + far + '.' : '.')
+      : st === 5 ? 'Hold in the yard. ' + (h[23] > 0 ? no + ' is due on the main line.' : 'The main line is not clear.')
+      : st === 6 ? 'Yard switch in ' + far + '. Come down to 10 mph for it.'
+      : st === 7 ? (d > 1 ? 'Run on past the crossover: ' + far + ' more, then stop.' : 'Clear of the crossover. Stop here.')
+      : st === 8 ? (d > 1 ? 'Back through the crossover (power backs the train): ' + far + ' more, then stop.' : 'Clear of the switch. Stop here.')
+      : (d > 45 ? 'Into the yard track at 10 mph. Stop in ' + far + '.' : 'Stop here: the yard track.');
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
@@ -1603,7 +1610,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       if (h[10]) { const st = fr.stops.find((x) => x.i === h[10] - 1); if (st) st.stopped = true; }
       if (++fr.tick % 10 === 1 || !fr.html) {
         const rows = fr.stops.map((st) => {
-          const ahead = (st.s - h[1]) * fr.dir; let note = (Math.max(0, ahead) / 1609.344).toFixed(2) + ' mi', cls = 'dim';
+          // (the place the simulator gives as next: by its own figure, which for a freight's yard is as far as where the train is to stand in it)
+          const ahead = h[25] > 0 && st.i === h[25] - 1 && h[8] > 0 ? h[8] : (st.s - h[1]) * fr.dir; let note = (Math.max(0, ahead) / 1609.344).toFixed(2) + ' mi', cls = 'dim';
           if (h[10] && st.i === h[10] - 1) { note = 'here'; cls = 'ok'; } else if (st.stopped) { note = 'stopped'; cls = 'ok'; } else if (ahead < -30) note = 'passed';
           return `<div class="r"><span>${st.name}</span><span></span><span class="${cls}">${note}</span></div>`;
         }).join('');

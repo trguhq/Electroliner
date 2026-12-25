@@ -12,16 +12,20 @@
 // what kinds, that the coal moved at night and its empties went back before dawn, the days (Monday to Saturday), and the
 // figures for how a freight gets up speed and the most it runs at (35 mph; a coal train 25).
 //
-// Until the yards' tracks are laid (Pettibone, the interchanges at Oakton Street and Racine) a train is on the line only
-// between the two ends of its run: it stands made up on the main track by where its yard's lead will join, a minute and a
-// half before its time, and is taken off three-quarters of a minute after it has come to a stand at the other end, as a
-// passenger train of the timetable is. A local that is to be passed by a better train takes a passing track that is on
-// the line today (Northbrook's, Zion's) and stands there in the clear.
+// A run begins and ends in its yard (after 0.2.82: src/freight_move.h). The train stands made up on a yard track, comes
+// out over the yard's lead and its switches onto the main line at 10 mph so as to be standing there 20 seconds before
+// its time, and at the other end of its run leaves the main the same way and stands in the yard (at Racine it runs by the
+// crossover, backs through it and pulls into the interchange track). The first and last places below are then where the
+// moves have the train standing on the main line, whatever mile is written for them. At Zion and by the Nash plant, where
+// no yard track is laid for it, a run begins and ends on the main track or the passing track as before. A local that is
+// to be passed by a better train takes a passing track that is on the line today (Northbrook's, Zion's) and stands there
+// in the clear.
 //
 // A train's cars are chosen afresh for each run of the simulator, as the cars standing on the sidings are
 // (freight_run_seed), from the kinds its job would carry.
 #include "freight_run.h"
 #include "freight.h"
+#include "freight_move.h"
 
 namespace {
 const double MILE = 1609.344;
@@ -41,8 +45,9 @@ const Stop STOPS[] = {
     // 951, the Racine turn north: out behind the first northbound Electroliner (which leaves North Chicago Junction at
     // 9:04), eight minutes at Kenosha by the Nash plant, at Racine a quarter of an hour ahead of the next train north
     {43.00f, 9, 9, 0, 2}, {61.30f, 9, 54, 8.0f, 4}, {69.90f, 10, 14, 0.5f, 5},
-    // 952, the same job home: out of Racine behind the 12:32, six minutes at Kenosha
-    {69.90f, 12, 36, 0, 5}, {61.20f, 13, 6, 6.0f, 4}, {41.95f, 13, 48, 0.5f, 1},
+    // 952, the same job home: out of Racine behind the 12:32, six minutes at Kenosha; into Pettibone Yard by its north
+    // lead (after 0.2.82: it stood on the main at the yard's south end until the yard's tracks were laid)
+    {69.90f, 12, 36, 0, 5}, {61.20f, 13, 6, 6.0f, 4}, {43.00f, 13, 46, 0.5f, 2},
     // 953, the Skokie Valley local south with a trolley-battery locomotive, to the North Western's interchange at Oakton Street
     {41.90f, 9, 15, 0, 1}, {20.45f, 10, 2, 0.5f, 0},
     // 954, the local home: it leaves ahead of the 3 p.m. limited, stands in the passing track at Northbrook while that train
@@ -52,7 +57,7 @@ const Stop STOPS[] = {
     // goes by
     {43.00f, 11, 7, 0, 2}, {52.12f, 12, 40, 70.0f, 3},
     // 956, the way freight home (so timed that the 1:19 train out of North Chicago Junction is away before it comes by)
-    {52.05f, 13, 1, 0, 3}, {41.95f, 13, 27, 0.5f, 1},
+    {52.05f, 13, 1, 0, 3}, {43.00f, 13, 25, 0.5f, 2},
     // 957, coal for Great Lakes: off the North Western at Oakton Street late in the evening, into the passing track at
     // Northbrook for the 11 p.m. train, at Great Lakes just after midnight
     {20.45f, 22, 16, 0, 0}, {28.56f, 23, 16, 22.0f, -1}, {42.00f, 24, 4, 0.5f, 1},
@@ -127,9 +132,18 @@ int freight_run_count() { return NRUNS; }
 int freight_run_stops() { return NSTOPS; }
 void freight_run_fill(TtTrain* trains, TtStop* stops, float* stand, int firstStop) {
     for (int q = 0; q < NSTOPS; q++) { stops[q] = TtStop{(float)(STOPS[q].mile * MILE), STOPS[q].h * 3600 + STOPS[q].m * 60}; stand[q] = STOPS[q].stand * 60.0f; }
-    for (int r = 0; r < NRUNS; r++) { const Run& R = RUNS[r]; trains[r] = TtTrain{R.no, 4, R.days, 0, R.dir, firstStop + R.first, R.n}; }
+    for (int r = 0; r < NRUNS; r++) {
+        const Run& R = RUNS[r]; trains[r] = TtTrain{R.no, 4, R.days, 0, R.dir, firstStop + R.first, R.n};
+        // (the ends of a run that has a move over its yard's tracks: where that move puts the train on the main line, or takes it off)
+        ready(r);
+        const int mo = freight_run_move(r, false), mi = freight_run_move(r, true);
+        if (mo >= 0) stops[R.first].s = (float)(fm_main_front(mo, LEN[r], false, R.dir) - R.dir * LEN[r] / 2);
+        if (mi >= 0) stops[R.first + R.n - 1].s = (float)(fm_main_front(mi, LEN[r], true, R.dir) - R.dir * LEN[r] / 2);
+    }
 }
 void freight_run_seed(unsigned seed) { SEED = seed; }
+unsigned freight_run_seed_now() { return SEED; }
+int freight_run_move(int run, bool in) { const Run& R = RUNS[run]; const Stop& S = STOPS[in ? R.first + R.n - 1 : R.first]; return S.point < 0 ? -1 : fm_for(S.point, R.dir, in); }
 const FreightCar* freight_run_cars(int run, int* n) { ready(run); if (n) *n = NCARS[run]; return CARS[run]; }
 double freight_run_length(int run) { ready(run); return LEN[run]; }
 void freight_run_perf(int run, double* accel, double* top) { *accel = RUNS[run].accel; *top = RUNS[run].top * 0.44704; }
@@ -153,6 +167,9 @@ int freight_run_calls(int run, int* point, int* time, int max) {
         const Stop& S = STOPS[R.first + j]; if (S.point < 0) continue;
         point[n] = S.point; time[n] = S.h * 3600 + S.m * 60 - (j == R.n - 1 ? (int)(S.stand * 60) : 0); n++;
     }
+    // (after 0.2.82) a run that ends in a yard is due when it stands there: its time on the main line and its move in, to the next whole minute
+    const int mi = freight_run_move(run, true);
+    if (n > 0 && mi >= 0) { ready(run); time[n - 1] = (time[n - 1] + 20 + (int)fm_duration(mi, LEN[run], true) + 59) / 60 * 60; }
     return n;
 }
 int freight_run_no(int run) { return RUNS[run].no; }

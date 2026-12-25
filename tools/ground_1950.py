@@ -6,9 +6,12 @@ track that crosses the cut, a deck on any road of 1950 that today is carried ove
 out by tools/ways_not_in_1950.py; this puts their earthworks back.
 
 Each place is a strip about a line of (lat, lon) points, `half` metres either side, or a closed outline (`half` 0). Inside
-it the survey's heights are replaced by heights carried across, in straight lines, from the ground standing just outside
-it (a triangulation of that rim): level ground stays level, and a slope is carried on as a slope. Nothing outside the
-places listed is touched.
+it the survey's heights are replaced by the smooth surface that hangs between the heights of the ground standing just
+outside it, as a membrane stretched over that rim would (each cell the mean of its four neighbours: Laplace's equation,
+solved outright): level ground stays level, a slope is carried on as a slope, and there is no crease anywhere inside.
+(Up to 0.2.82 the heights were carried across in straight lines over a triangulation of the rim. That left the creases
+of the triangles in the ground, and where Sheridan Road now lies at the level of the land, on what was the connector's
+cut, they stood up through its roadway.) Nothing outside the places listed is touched.
 
 tools/build_route.py and tools/build_branches.py both read the survey, and both call refill() on each raster as they
 load it, so the line's own ground, the ground grid and the side tracks all stand on the same restored ground.
@@ -38,7 +41,11 @@ PLACES = [
          (42.314985, -87.843419), (42.314956, -87.843537), (42.314945, -87.843608), (42.314944, -87.843699), (42.314954, -87.843813),
          (42.31498, -87.84393), (42.315106, -87.844287)]],
      # (the basin: a three-cornered hollow 9 m deep between Commonwealth Avenue and the roadbed, its outline read off the survey)
-     'outline': [(42.315586, -87.846462), (42.315377, -87.845324), (42.315256, -87.845324), (42.313606, -87.846309), (42.313606, -87.846462)]},
+     'outline': [(42.315586, -87.846462), (42.315377, -87.845324), (42.315256, -87.845324), (42.313606, -87.846309), (42.313606, -87.846462)],
+     # (Sheridan Road, which today is carried over the cut on a bridge, lay on the land in 1950: its roadbed is carried
+     # straight across from where it stands on the land either side, 9 m each way from its middle, and the ground about it
+     # hangs from that as from the rim. Without this the road dipped a metre into the filled cut and climbed out again.)
+     'carry': [{'half': 9.0, 'line': [(42.31456, -87.84457), (42.31543, -87.84413)]}]},
 ]
 RM_ = 6371000.0 * math.pi / 180.0        # metres to a degree of latitude, near enough for a mask a few hundred metres across
 
@@ -68,21 +75,46 @@ def _mask(shape, box, place):
     return (r0, r1, c0, c1, m, X, Y)
 
 
+def _membrane(sub, m, dx, dz):
+    """the heights of the cells of mask `m` that satisfy Laplace's equation with the cells about the mask held as they are
+    (cells dx by dz metres): a sparse system, one row a cell, solved outright"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import spsolve
+    idx = -np.ones(m.shape, int); idx[m] = np.arange(int(m.sum()))
+    rr, cc = np.nonzero(m); k = idx[rr, cc]; wx = 1.0 / (dx * dx); wz = 1.0 / (dz * dz)
+    rows = [k]; cols = [k]; vals = [np.full(len(k), 2 * wx + 2 * wz)]; rhs = np.zeros(len(k))
+    for dr, dc, w in ((0, 1, wx), (0, -1, wx), (1, 0, wz), (-1, 0, wz)):
+        j = idx[rr + dr, cc + dc]; inside = j >= 0
+        rows.append(k[inside]); cols.append(j[inside]); vals.append(np.full(int(inside.sum()), -w))
+        rhs[~inside] += w * sub[rr[~inside] + dr, cc[~inside] + dc]
+    A = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(len(k), len(k))).tocsc()
+    return spsolve(A, rhs)
+
+
 def refill(d, box, say=None):
     """put the 1950 ground back into one elevation raster `d` (rows from the north, box = west, south, east, north), in place"""
-    from scipy.ndimage import binary_dilation
-    from scipy.interpolate import griddata
     n = 0
     for place in PLACES:
         w = _mask(d.shape, box, place)
         if w is None: continue
         r0, r1, c0, c1, m, X, Y = w
         if not m.any() or m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any(): continue      # (it must lie whole on this raster, rim and all)
-        rim = binary_dilation(m, iterations=2) & ~m
-        sub = d[r0:r1, c0:c1]
-        v = griddata(np.stack([X[rim], Y[rim]], 1), sub[rim], np.stack([X[m], Y[m]], 1), method='linear')
-        bad = np.isnan(v)
-        if bad.any(): v[bad] = griddata(np.stack([X[rim], Y[rim]], 1), sub[rim], np.stack([X[m][bad], Y[m][bad]], 1), method='nearest')
-        was = sub[m].copy(); sub[m] = v; n += 1
+        sub = d[r0:r1, c0:c1]; was = sub[m].copy(); free = m.copy()
+        # a roadbed carried across first: level to level between its two ends, which stand outside the place; held as the rim is
+        pts = [q for l in place.get('lines', []) for q in l] + list(place.get('outline', []))
+        la0 = min(q[0] for q in pts); lo0 = min(q[1] for q in pts); kx = RM_ * math.cos(math.radians((la0 + max(q[0] for q in pts)) / 2))
+        for c in place.get('carry', []):
+            (a, b_) = [np.array(((lo - lo0) * kx, (la - la0) * RM_)) for la, lo in c['line']]
+            ends = []
+            for e in (a, b_):
+                near = np.hypot(X - e[0], Y - e[1]) < 4.0
+                if not near.any() or (near & m).any(): ends = None; break       # (an end that is not on standing ground: leave the road to the membrane)
+                ends.append(float(sub[near].mean()))
+            if not ends: continue
+            ab = b_ - a; t = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9), 0, 1)
+            on = (np.hypot(X - a[0] - t * ab[0], Y - a[1] - t * ab[1]) < float(c['half'])) & m
+            sub[on] = ends[0] + (ends[1] - ends[0]) * t[on]; free &= ~on
+        sub[free] = _membrane(sub, free, abs(float(X[0, 1] - X[0, 0])), abs(float(Y[1, 0] - Y[0, 0])))
+        v = sub[m]; n += 1
         if say: say('ground put back as in 1950, %s: %d cells of the survey, raised by up to %.1f m and lowered by up to %.1f m' % (place['what'], int(m.sum()), float((v - was).max()), float((was - v).max())))
     return n

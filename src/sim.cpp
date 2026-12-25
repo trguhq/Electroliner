@@ -8,6 +8,7 @@
 #include "limits.h"
 #include "freight.h"
 #include "freight_run.h"
+#include "freight_move.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -1230,6 +1231,91 @@ static void speed_board_list() {
         if (ZONES[k].nsl > 0) add(ROUTE_HOWARD + ZONES[k].to + 150, -1, (int)ZONES[k].nsl);
     }
 }
+static int weekday_of(int year, int doy);
+// ---- The player's freight on the yards' tracks (after 0.2.82; src/freight_move.h) ----
+// A run that begins at a yard begins standing on a yard track, and the player drives the train out over the yard's lead
+// and its switches onto the main line. One that ends at a yard leaves the main line at the yard's switch and ends standing
+// on its track there (at Racine by running past the crossover, backing through it and pulling into the interchange
+// track). On such a move (g->mv) the train is where the move's line has it: the leg it is on, and how far along that leg
+// its leading end is (the locomotive; the caboose on a leg that is backed over). The train's own s is then only the place
+// along the line abreast of that end, for everything that asks where along the line the player is. Power moves the train
+// along the leg whichever end leads: there is no reverser to throw. Where the move reverses, the train has only to be
+// brought to a stand far enough along for its other end to be clear of the switch (fm_reverse_from): it is then on the
+// next leg. The end of a leg is the end of the track for it: it is stopped there. The yard's speed is 10 mph (shown; not
+// enforced, as no restriction is).
+static int move_leg() { int first = 0; fm_legs(g->mv - 1, &first); return first + g->mvLeg; }
+static Placement player_freight_car(const RouteData& rd, int car, int* kind, int* livery, double* mid) {
+    const Train& t = g->train;
+    if (!g->mv) return nsl_place_freight(rd, t.s, t.dir, g->freight - 1, car, kind, livery, mid);
+    int n = 0; const FreightCar& f = freight_run_cars(g->freight - 1, &n)[car]; const int leg = move_leg(); const double len = train_len();
+    *kind = f.kind; *livery = f.livery;
+    if (mid) fm_point(leg, g->mvArc - (fm_leg_dir(leg) > 0 ? f.mid : len - f.mid), mid);
+    return fm_place(leg, g->mvArc, len, f);
+}
+// the track `ahead` metres in front of the locomotive (behind it if negative), as train_frame gives it on the main line
+static Frame move_frame(double ahead) {
+    const int leg = move_leg(), d = fm_leg_dir(leg); const double len = train_len();
+    const double u = d > 0 ? g->mvArc + ahead : g->mvArc - len - ahead;
+    const V3 p = fm_point(leg, u), q = fm_point(leg, u + d * 2.0);
+    Frame f; f.p = p; f.t = normalize(q - p); f.r = normalize(cross(f.t, V3{0, 1, 0})); f.u = cross(f.r, f.t);
+    return f;
+}
+// is any of it within `reach` of p in plan, or will its leading end be within `seconds`
+static bool player_move_near(V3 p, double reach, double seconds) {
+    const int leg = move_leg(); const double len = train_len(), v = m_abs(g->train.v), ahead = v > 0.2 ? m_max(v * seconds, 30.0) : 0;
+    const double a = g->mvArc - len, b = m_min(g->mvArc + ahead, m_max(fm_leg_length(leg), g->mvArc));
+    const int n = (int)((b - a) / 4.0) + 2;
+    for (int q = 0; q <= n; q++) { const V3 w = fm_point(leg, a + (b - a) * q / n); if ((w.x - p.x) * (w.x - p.x) + (w.z - p.z) * (w.z - p.z) < reach * reach) return true; }
+    return false;
+}
+Placement sim_player_freight_car(int car, int* kind, int* livery) { return player_freight_car(*g->world.route, car, kind, livery, nullptr); }
+// the train has run `ran` metres along its leg in this step
+static void player_move_step(double ran) {
+    Train& t = g->train; const int mv = g->mv - 1, leg = move_leg(); const double len = train_len();
+    int first = 0; const int nl = fm_legs(mv, &first); const bool last = g->mvLeg == nl - 1;
+    double a0, a1; fm_leg_run(mv, g->mvLeg, len, g->mvIn, &a0, &a1);
+    const double L = fm_leg_length(leg);
+    g->mvArc += ran;
+    if (g->mvArc < len) { g->mvArc = len; if (t.v < 0) t.v = 0; }             // (it does not roll back off the leg's beginning)
+    if (last && !g->mvIn && g->mvArc >= a1) {                                  // out on the main line: on from here as any train
+        double s = 0; fm_point(leg, m_min(g->mvArc, L), &s); t.s = s; g->mv = 0; return;
+    }
+    const double end = last ? a1 : L;
+    if (g->mvArc >= end) { g->mvArc = end; t.v = 0; if (t.lever > 0) t.lever = 0; }      // the end of its track: it stands
+    if (!last && t.v == 0 && g->mvArc >= fm_reverse_from(mv, g->mvLeg, len) - 0.5) { g->mvArc = fm_reversed(mv, g->mvLeg, g->mvArc, len); g->mvLeg++; }      // clear of the switch and standing: the other end leads from here
+    else if (last && g->mvIn && t.v == 0 && g->mvArc > a1 - 90) g->mvDone = true;      // in the yard: its run is over
+    double s = 0; fm_point(move_leg(), g->mvArc, &s); t.s = s;
+}
+// What the player is told on a move, for the notice the page shows (HUD_ORDER, after the dispatcher's own 1 to 3):
+//   4 in the yard, the main line clear: out at 10 mph (dist: how far to the main line)
+//   5 in the yard, standing: wait, a train is due on the main line (no: which, if known)
+//   6 on the main line, its yard's switch ahead (dist: how far)
+//   7 run on past the crossover and stop (dist: how much further; 0: far enough, stop)
+//   8 back through the crossover and stop (the same)
+//   9 into the yard track at 10 mph (dist: how far to where it is to stand)
+static int player_move_notice(const RouteData& rd, double* dist, int* no) {
+    const Train& t = g->train; *dist = 0; *no = 0;
+    if (!g->mv) {
+        if (g->mvEnd && !g->mvDone) { const double d = (g->mvEndS - t.s) * t.dir; if (d > 0 && d < 1600) { *dist = d; return 6; } }
+        return 0;
+    }
+    const int mv = g->mv - 1, leg = move_leg(); const double len = train_len();
+    int first = 0; const int nl = fm_legs(mv, &first); const bool last = g->mvLeg == nl - 1;
+    double a0, a1; fm_leg_run(mv, g->mvLeg, len, g->mvIn, &a0, &a1);
+    if (!g->mvIn) {
+        *dist = m_max(a1 - g->mvArc, 0.0);
+        if (m_abs(t.v) < 0.3 && g->mvArc < a0 + 3) {                           // standing where the move begins: is the main line clear for it (asked twice a second)
+            static double asked = -1; static bool ok = true; static int by = 0;
+            if (g->time - asked > 0.5 || g->time < asked) { asked = g->time; ok = nsl_move_ok(g->nsl, rd, mv, len, false, t.dir, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, &by); }
+            *no = by; return ok ? 4 : 5;
+        }
+        return 4;
+    }
+    if (g->mvDone) return 0;
+    if (!last) { *dist = m_max(fm_reverse_from(mv, g->mvLeg, len) - g->mvArc, 0.0); return fm_leg_dir(leg) > 0 ? 7 : 8; }
+    *dist = m_max(a1 - g->mvArc, 0.0);
+    return 9;
+}
 // round a curve: what gives about 1.3 m/s2 sideways (cant and what a passenger will bear), in steps of 5 mph, never under 10
 static double curve_limit(const RouteData& rd, double s, int dir) {
     Train a = {}; a.dir = dir; a.s = s;
@@ -1251,6 +1337,7 @@ double sim_line_limit(double s, int dir, int cls) {
 }
 // the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it
 static void speed_limits(const RouteData& rd, const Train& t, double len, double& now, double& next, double& dist) {
+    if (g->mv) { now = FM_SPEED; next = 0; dist = 0; return; }                // on the yards' tracks: 10 mph
     now = 1e9;
     for (double b = 0; b <= len; b += 8) now = m_min(now, limit_at(rd, t.s - t.dir * b, t.dir));
     // The nearest restriction ahead lower than the one the train is under: where it begins, and the lowest figure over the
@@ -1261,6 +1348,10 @@ static void speed_limits(const RouteData& rd, const Train& t, double len, double
         double l = limit_at(rd, t.s + t.dir * a, t.dir);
         if (l < now - 0.5) { if (!dist) dist = a; next = next > 0 ? m_min(next, l) : l; }
         else if (dist > 0) break;
+    }
+    if (g->mvEnd && !g->mvDone && &t == &g->train) {                           // its yard's switch ahead: 10 mph from there
+        const double d = (g->mvEndS - t.s) * t.dir;
+        if (d > 0 && d < 2000 && FM_SPEED < now - 0.5 && (!dist || d < dist)) { dist = d; next = FM_SPEED; }
     }
 }
 double sim_speed_limit() { return g->hud[HUD_LIMIT]; }
@@ -1349,8 +1440,18 @@ static void crossings_step(double dt) {
             double ahead = (sc.cross[i].s - front) * dir, warn = m_max(v * 25, 120);
             return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(len + 15));
         };
-        bool on = near(t.s, t.dir, t.v, train_len());
+        bool on = g->mv ? false : near(t.s, t.dir, t.v, train_len());
+        if (g->mv && m_abs(t.s - sc.cross[i].s) < 900) {      // (after 0.2.82) the player's freight on the yards' tracks: as the computer's, below
+            const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
+            on = player_move_near(f.p + f.r * (sb / 2), 13.0, 25.0);
+        }
         for (int k = 0; k < NSL_MAX_TRAINS && !on; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) on = near(f, d, v, l); }     // the other North Shore trains too
+        // (after 0.2.82) and a freight on the yards' tracks that is on the crossing or beside it within the gates, or will be in 25 s
+        for (int k = 0; k < NSL_MAX_TRAINS && !on; k++) {
+            if (!nsl_on_move(g->nsl, k, nullptr, nullptr) || m_abs(g->nsl.trains[k].s - sc.cross[i].s) > 900) continue;
+            const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
+            on = nsl_move_near(g->nsl, k, f.p + f.r * (sb / 2), 13.0, 25.0);
+        }
         if (on && !c.active) c.since = g->time;
         c.active = on;
         if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
@@ -1911,6 +2012,18 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
+    // (After 0.2.82.) A freight whose run begins at a yard begins on its track there, and one whose run ends at a yard
+    // leaves the main line at the yard's switch: the moves of src/freight_move.h, by the place and the way it runs.
+    g->mv = g->mvLeg = g->mvEnd = 0; g->mvArc = g->mvEndS = 0; g->mvIn = g->mvDone = false;
+    if (g->freight && !g->freeCam && LINE == LINE_MAIN) {
+        auto point = [&](int m) { if (MARK_KIND[m] != -1) return -1; int p = 0; for (int j = 0; j < m; j++) if (MARK_KIND[j] == -1) p++; return p; };
+        const double len = train_len(); const int pf = point(from), pt = point(to);
+        const int mo = pf >= 0 ? fm_for(pf, t.dir, false) : -1, mi = pt >= 0 ? fm_for(pt, t.dir, true) : -1;
+        double out = t.s;
+        if (mo >= 0) { double a0, a1; fm_leg_run(mo, 0, len, false, &a0, &a1); int first = 0; fm_legs(mo, &first); g->mv = mo + 1; g->mvArc = a0; fm_point(first, a0, &t.s); out = fm_main_front(mo, len, false, t.dir); }
+        if (mi >= 0 && (fm_main_front(mi, len, true, t.dir) - out) * t.dir > 200) { g->mvEnd = mi + 1; g->mvEndS = fm_main_front(mi, len, true, t.dir); }
+    }
+    nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
     // the free camera: the player has no train. It stands far beyond the south end, out of sight and hearing and in no
     // one's way, and the world is loaded about the camera instead
     if (g->freeCam) { t.s = FREE_PARK_S; t.lever = 0; g->stoppedAt = 0; }
@@ -2248,26 +2361,51 @@ void sim_step(double dt) {
         g->loopTurned = true; g->turnS = g->loopB - Lc; t.s = g->turnS + (g->loopA - t.s); t.dir = 1; g->world.dir = 1;
     }
     if (g->loopTurned && t.dir > 0 && t.s - train_len() - 20 > g->loopB) g->loopTurned = false;
+    if (g->freight && !g->freeCam) {                       // (after 0.2.82) a freight on the yards' tracks, or coming to its yard's switch
+        if (g->mv) player_move_step((t.s - before) * t.dir);
+        else if (g->mvEnd && !g->mvDone && (t.s - g->mvEndS) * t.dir >= 0 && (before - g->mvEndS) * t.dir < 0) {
+            g->mv = g->mvEnd; g->mvIn = true; g->mvLeg = 0; g->mvArc = train_len() + 5 + (t.s - g->mvEndS) * t.dir;
+        }
+    }
     g->time += dt;
     g->clock += dt;
     if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear++; }
     light_update();
     crossings_step(dt);
     {   // the line held by trains, or about to be: where cars wait at a crossing without gates
-        static double spans[2 * (NSL_MAX_TRAINS + 1)]; int ns = 0;
+        static double spans[2 * (2 * NSL_MAX_TRAINS + 4)]; int ns = 0;
         auto add = [&](double front, int dir, double v, double len) {
             double rear = front - dir * (len + 10), ahead = front + dir * m_max(v * 20, 60);
             spans[ns * 2] = m_min(rear, ahead); spans[ns * 2 + 1] = m_max(rear, ahead); ns++;
         };
-        add(t.s, t.dir, t.v, train_len());
+        if (g->mv) { for (int tr = 0; tr < 2; tr++) { double a, b; if (fm_holds(move_leg(), g->mvArc, train_len(), tr, m_abs(t.v) > 0.2 ? m_max(m_abs(t.v) * 20, 30.0) : 0.0, &a, &b)) { spans[ns * 2] = a - 10; spans[ns * 2 + 1] = b + 10; ns++; } } }
+        else add(t.s, t.dir, t.v, train_len());
         for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) add(f, d, v, l); }
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) {         // (after 0.2.82) a freight on the yards' tracks: what it has of the main, or will have in 20 s
+            double sp[2][2]; const int n = nsl_move_holds(g->nsl, k, 20.0, sp);
+            for (int q = 0; q < n; q++) { spans[ns * 2] = sp[q][0] - 10; spans[ns * 2 + 1] = sp[q][1] + 10; ns++; }
+        }
+        {   // (after 0.2.82) the trains on the yards' tracks, for the streets that cross those tracks
+            int ml[8], nm = 0; double ma[8], mb[8];
+            if (g->mv && !g->freeCam) { ml[nm] = move_leg(); ma[nm] = g->mvArc - train_len() - 10; mb[nm] = g->mvArc + (m_abs(t.v) > 0.2 ? m_max(m_abs(t.v) * 20, 30.0) : 0.0); nm++; }
+            for (int k = 0; k < NSL_MAX_TRAINS && nm < 8; k++) {
+                const NslTrain& o = g->nsl.trains[k]; if (!g->nsl.on || !o.live || !o.move) continue;
+                ml[nm] = o.leg - 1; ma[nm] = o.arc - nsl_length(g->nsl, k) - 10; mb[nm] = o.arc + (o.yard == 2 || o.yard == 3 ? m_max(o.v * 20, 30.0) : 0.0); nm++;
+            }
+            traffic_moves(*g->traffic, ml, ma, mb, nm);
+        }
         traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt);
     }
     cta_tell_player(); cta_tell_others();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
-    nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
+    {   // (a freight on the yards' tracks is on the main line, for the trains that keep clear of the player's, only while some of it is on its own main track)
+        double plen = train_len(), h0, h1;
+        if (g->mv && !fm_holds(move_leg(), g->mvArc, plen, t.dir > 0 ? 0 : 1, 0, &h0, &h1)) plen = 0;
+        nsl_player(g->nsl, t.s, t.dir, plen, m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
+        nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
+    }
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
-    { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
+    { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); if (g->mv) { pf.p = fm_point(move_leg(), g->mvArc); pb.p = fm_point(move_leg(), g->mvArc - train_len()); } g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
     world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
     if (g->freeCam) world_eye(g->world, g->freeEye, 1);
     float* H = g->hud;
@@ -2286,21 +2424,29 @@ void sim_step(double dt) {
     for (int i = 0; i < nmark; i++) listed |= saFlag[i];
     for (int i = 0; i < nmark; i++) {
         if (listed && !saFlag[i]) continue;                                   // not a call of this run
-        double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) { next = ahead; nexti = i; }
+        double ahead = (mark[i] - t.s) * t.dir;
+        if (g->freight && g->mv && !g->mvIn && i == g->from) continue;        // (leaving its yard: the place it is leaving is not the next)
+        if (g->freight && g->mvEnd && i == g->to) {                           // (its run ends in a yard: as far as where it is to stand there)
+            if (g->mvDone) continue;
+            ahead = g->mv && g->mvIn ? fm_remaining(g->mv - 1, g->mvLeg, g->mvArc, train_len(), true) : (g->mvEndS - t.s) * t.dir + fm_remaining(g->mvEnd - 1, 0, train_len() + 5, train_len(), true);
+            if (ahead < 27) ahead = 27;
+        }
+        if (ahead > 26 && (next < 0 || ahead < next)) { next = ahead; nexti = i; }
     }
     H[HUD_NEXT_STOP] = (float)next; H[HUD_NEXT_STOP_NO] = (float)(nexti + 1);       // which: 1 the first of the stops the page lists for this train
     if (t.v != 0) { g->wasMoving = true; g->stoppedAt = 0; }
     else if (g->wasMoving) {
         g->wasMoving = false;
-        for (int i = 0; i < nmark; i++) if (m_abs(t.s - mark[i]) < 25) { g->stoppedAt = i + 1; g->stopsMade++; }
+        if (g->freight && g->mv) { if (g->mvDone) { g->stoppedAt = g->to + 1; g->stopsMade++; } }      // (on the yards' tracks: only the end of its run there is a stop made)
+        else for (int i = 0; i < nmark; i++) if (m_abs(t.s - mark[i]) < 25 && !(g->freight && g->mvEnd && i == g->to)) { g->stoppedAt = i + 1; g->stopsMade++; }
     }
     H[HUD_STOPPED_AT] = (float)g->stoppedAt; H[HUD_STOPS_MADE] = (float)g->stopsMade;
     H[HUD_DEST] = (float)(g->to + 1); H[HUD_CLOCK] = (float)g->clock; H[HUD_DIR] = (float)t.dir; H[HUD_LIT] = g->light[13];
     {   // the next block signal ahead and what it shows
         const SceneData& scn = *g->world.scene; int best = -1; double bd = 3000;
         for (int i = 0; i < scn.nsignals; i++) { if (scn.signals[i].dir != t.dir) continue; double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
-        H[HUD_SIGNAL] = best < 0 ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
-        { double od; int ono; H[HUD_ORDER] = (float)nsl_order(&od, &ono); H[HUD_ORDER_DIST] = (float)od; H[HUD_ORDER_NO] = (float)ono; }
+        H[HUD_SIGNAL] = best < 0 || g->mv ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
+        { double od; int ono; int ost = nsl_order(&od, &ono); if (!ost && g->freight && !g->freeCam) ost = player_move_notice(rd, &od, &ono); H[HUD_ORDER] = (float)ost; H[HUD_ORDER_DIST] = (float)od; H[HUD_ORDER_NO] = (float)ono; }
     }
 }
 
@@ -2690,7 +2836,7 @@ static void beams_collect(const View& v, float* env, Beams& bm) {
     if ((BEAM_MODE & 1) && !g->freeCam && (BEAM_CTA || !g->ctaCars)) {     // the driven train's own: at the leading end, whichever way it runs
         bm.self = true;
         if (dark > 0) {
-            if (g->freight) { int kind, livery; V3 lamp; const Placement p = nsl_place_freight(rd, g->train.s, g->train.dir, g->freight - 1, 0, &kind, &livery, nullptr); if (freight_headlamp(kind, lamp)) beam_put(env, bm.n++, v, p, lamp, dark); }
+            if (g->freight) { int kind, livery; V3 lamp; const Placement p = player_freight_car(rd, 0, &kind, &livery, nullptr); if (freight_headlamp(kind, lamp)) beam_put(env, bm.n++, v, p, lamp, dark); }
             else if (g->ctaCars) beam_put(env, bm.n++, v, cta_player_car(rd, 0, &type), cta_headlamp(), dark);
             else if (g->coachCars) beam_put(env, bm.n++, v, nsl_place_car(rd, g->train.s, g->train.dir, 0, g->coachCars, &type), nsl_headlamp(), dark);
             else beam_put(env, bm.n++, v, train_body_placement(g->train, rd, 0), train_headlamp(), dark);
@@ -2736,7 +2882,7 @@ void sim_draw(int w, int h) {
     const Train& t = g->train;
     // camera
     V3 eye, look;
-    auto A = [&](double ahead) { return train_frame(t, rd, -ahead); };            // the track `ahead` metres in front of the train
+    auto A = [&](double ahead) { return g->mv && !g->freeCam ? move_frame(ahead) : train_frame(t, rd, -ahead); };      // the track `ahead` metres in front of the train
     if (g->freeCam) { eye = g->freeEye; const double cp = m_cos(g->freePitch); look = eye + V3{g->freeFwd.x * cp, m_sin(g->freePitch), g->freeFwd.z * cp} * 100.0; }
     else if (g->camWorld) { eye = g->camEye; look = g->camLook; }
     else if (g->camCustom) {
@@ -2752,7 +2898,7 @@ void sim_draw(int w, int h) {
         // cupola window of its caboose, looking forward along the train. Eye positions ASSUMED (src/freight.cpp).
         int nv = 0; const FreightCar* fc = freight_run_cars(g->freight - 1, &nv); int car = 0;
         if (g->camera != CAM_CAB) for (int c = 0; c < nv; c++) if (fc[c].kind == FR_CABOOSE) car = c;
-        int kind, livery; const Placement b = nsl_place_freight(rd, t.s, t.dir, g->freight - 1, car, &kind, &livery, nullptr);
+        int kind, livery; const Placement b = player_freight_car(rd, car, &kind, &livery, nullptr);
         V3 e = {0.8, 3.0, 0}; freight_cab_eye(kind, e);
         eye = b.o + b.x * e.x + b.y * e.y + b.z * e.z;
         look = car ? eye + b.z * -70.0 + b.x * 15.0 + b.y * -2.5 : eye + b.z * -70.0 + b.y * -0.9;      // (from the cupola: forward and a little outward, past the car ahead)
@@ -3061,7 +3207,7 @@ void sim_draw(int w, int h) {
     if (g->freight) {
         freight_run_cars(g->freight - 1, &frN);
         for (int c = 0; c < frN; c++) {
-            double mid; frP[c] = nsl_place_freight(rd, t.s, t.dir, g->freight - 1, c, &frK[c], &frL[c], &mid);
+            double mid; frP[c] = player_freight_car(rd, c, &frK[c], &frL[c], &mid);
             if (inside) continue;
             const double d = length(frP[c].o - eye); const int form = freight_form(d); const bool loco = frK[c] >= FR_LOCO_459;
             if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, freight_inside(frK[c]), frP[c], false, DRAW_INDOOR | DRAW_SHADE);

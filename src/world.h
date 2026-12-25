@@ -14,6 +14,7 @@ const double KEEP_MARGIN = 200.0;    // a section is let go this far beyond wher
 // within 7000 m of the train and 1250 m of the track.)
 const int TILE_CELLS = 16;
 const double STRIP_HALF = 95.0;      // the detailed ground follows the track out to here
+const double STRIP_MID = 77.5;       // a column of it midway between the outermost surveyed-or-grid column (60 m) and its edge (after 0.2.82: below)
 inline double third_rail_end() { return ROUTE_HOWARD + 4400.0; }   // third rail on the 'L' and out to about East Prairie Road (ASSUMED), overhead wire beyond
 const double SIGNAL_POST_H = 3.1, SIGNAL_HEAD_H = 1.0, SIGNAL_HEAD_W = 0.36;     // a street traffic signal's post and its four-way head
 const double WIRE_HEIGHT = 6.3;      // ASSUMED contact wire height above the rail

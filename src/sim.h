@@ -31,6 +31,11 @@ const int MAX_CROSSINGS = 256;
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);
 struct Traffic;
 Traffic* traffic_create(const World& w);
+// (After 0.2.82.) The trains on the yards' tracks (src/freight_move.h), told before each step: each the leg it is on and the
+// stretch of that leg it is on or about to be (from, to, metres along the leg). Vehicles wait for them where a street
+// crosses such a track. traffic_move_crossings: (tools) how many such places there are, and place i of them.
+void traffic_moves(Traffic& t, const int* leg, const double* from, const double* to, int n);
+int traffic_move_crossings(const Traffic& t, int i, int* path, double* along, int* leg, double* arc, V3* at);
 void traffic_step(Traffic& t, const Crossing* cr, const double* trainSpans, int nspans, double clock, double trainS, double dt);   // spans: (s0, s1) pairs of the line a train holds or is about to
 void traffic_reset(Traffic& t, double clock, int weekday);         // which slots carry a vehicle at this hour
 bool traffic_active(const Traffic& t, int i);
@@ -65,6 +70,12 @@ struct Sim {
     int coachCars;                  // 0: the player drives the Electroliner; otherwise a train of this many standard steel cars
     int ctaCars;                    // or, if not 0, a CTA train of this many 4000-series cars (the Evanston Express)
     int freight;                    // or, if not 0, a freight train: that of this freight run, counted from 1 (src/freight_run.h)
+    // (After 0.2.82.) The freight on the yards' tracks (src/freight_move.h; src/sim.cpp, "The player's freight on the yards'
+    // tracks"): mv the move it is on, counted from 1 (0: it is on the main line); mvLeg the leg of that move (0 its first);
+    // mvArc how far along the leg its leading end is; mvIn: it is the move into the yard its run ends at. mvEnd: the move it
+    // will take there (counted from 1; 0: none, its run ends on the main line), and mvEndS where its front is on the main
+    // line as that move begins. mvDone: it stands in the yard, its run over.
+    int mv, mvLeg, mvEnd; double mvArc, mvEndS; bool mvIn, mvDone;
     int turn; double turnT;         // the train being turned on Roosevelt Road's centre track by the computer: the stage, and how long in it
     bool loopTurned; double turnS;  // a CTA train going round the Loop: it has come along Van Buren and turned up Wabash
     double loopA, loopB, loopR; V3 loopC, loopH, loopM;     // the curve at Tower 12: from the southbound line at loopA (heading loopH) round a quarter circle (centre loopC, radius loopR) to ours at loopB (heading loopM)
@@ -149,6 +160,7 @@ void sim_hide_sources(int mask);            // leave out buildings carrying any 
 void sim_player_train(int no);
 void sim_field_shunts(bool on);  // the Electroliner as on the test of 21 December 1950: field shunts connected (105 mph on the level)
 void sim_consist_cta(int cars);  // what the player drives: a CTA train of that many 4000-series cars (0: not)
+Placement sim_player_freight_car(int car, int* kind, int* livery);      // (tools) a vehicle of the freight the player drives, where it is drawn
 int sim_marks(double* mark, int max);  // (tools) the places a run of the train now chosen may begin and end, in order along the line: where its front stands at each
 void sim_consist_freight(int run);      // what the player drives: the freight train of that freight run (src/freight_run.h; -1: not a freight)
 Placement cta_player_car(const RouteData& rd, int car, int* type);       // the player's CTA car `car`, counted from the front

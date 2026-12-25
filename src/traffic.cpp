@@ -2,6 +2,7 @@
 // distance, and stop for a grade crossing whose protection is working.
 #include "sim.h"
 #include "line.h"
+#include "freight_move.h"
 
 // Vehicles: six colours of sedan, then a pickup, a tractor and semi-trailer, a dump truck, a
 // city bus, a police car and a fire engine. Half-lengths for spacing and for the lamps.
@@ -21,6 +22,10 @@ struct TPath {
     int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
     float gate[6][2];                                             // how far before the crossing's middle the gate arm stands across this street, for a vehicle going up it (0) and down it (1)
     int nrail; double railD[4], railS[4];                         // other places it crosses our tracks at grade
+    // (after 0.2.82) where it crosses a yard track that a freight's move takes (src/freight_move.h), off the main line: how
+    // far along the street, the leg and how far along that, how much of the street is the crossing either way, and whether
+    // it is the first entry for that place (one track is on several legs: each has its entry)
+    int nmove; double moveD[8]; float moveArc[8], moveZ[8]; signed char moveLeg[8]; bool moveFirst[8];
     float railZ[4];                                               // how far along the street, either way from that place, a vehicle standing is on the crossing: 8 m where the street crosses square (clear of the track street's kerbs), more on the slant
     float railOff[4], railCos[4];                                 // (for the tools) how far along the street the mapped point before that place lies from it; how nearly the street runs along the line there (1: along it)
     int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
@@ -37,6 +42,7 @@ struct Traffic {
     Mesh trailer, trailerGlow;                                    // a semi's trailer and its tail lamps' glow, about its kingpin (mesh[V_SEMI] and glow[V_SEMI]: the tractor alone)
     Mesh bus[6];                                                  // a bus in each company's paint (BL_ below)
     const SceneData* sc; double lastClock; int weekday;
+    int nmv, mvLeg[8]; double mvA[8], mvB[8];                    // the trains on the yards' tracks (traffic_moves)
 };
 
 static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
@@ -570,7 +576,7 @@ Traffic* traffic_create(const World& w) {
     int want = 0, ci = 0;
     for (int i = 0; i < sc.npaths; i++) {
         TPath& p = t->paths[i];
-        p.first = sc.paths[i].first; p.n = sc.paths[i].n; p.ncross = 0; p.nrail = 0;
+        p.first = sc.paths[i].first; p.n = sc.paths[i].n; p.ncross = 0; p.nrail = 0; p.nmove = 0;
         p.kind = sc.paths[i].kind; p.density = sc.paths[i].density;
         const float* q = sc.ppts + p.first * 3;
         double len = 0; p.s0 = 1e30; p.s1 = -1e30;
@@ -682,6 +688,22 @@ Traffic* traffic_create(const World& w) {
             p.railZ[p.nrail] = TRAFFIC_OLD_RAILS ? 8.0f : (float)((8.0 + 1.7 * along) / m_sqrt(m_max(1 - along * along, 0.05)));
             p.railD[p.nrail] = t->cum[a] + (TRAFFIC_OLD_RAILS ? 0 : off); p.railS[p.nrail++] = t->s[a] + (t->s[b] - t->s[a]) * u;
         }
+        // (After 0.2.82.) Where it crosses, at its own level, a yard track that a freight's move takes: there are no gates,
+        // and vehicles wait while a train on that move is on the crossing or about to be (traffic_moves). The crossing is
+        // 5.5 m of the street either way from the track's middle where it crosses square, more on the slant (as above).
+        if (LINE == LINE_MAIN) for (int k = 1; k < p.n && p.nmove < 8; k++) {
+            if (q[(k - 1) * 3 + 2] > 0.5 || q[k * 3 + 2] > 0.5) continue;      // on a bridge
+            int leg[8]; double arc[8], u[8], y[8], cs[8];
+            const int nx = fm_crossings(q[(k - 1) * 3], q[(k - 1) * 3 + 1], q[k * 3], q[k * 3 + 1], leg, arc, u, y, cs, 8);
+            for (int x = 0; x < nx && p.nmove < 8; x++) {
+                const int a = p.first + k - 1, b = p.first + k;
+                if (m_abs(t->h[a] + (t->h[b] - t->h[a]) * u[x] - y[x]) > 1.5) continue;      // over or under it
+                const int m = p.nmove++;
+                p.moveD[m] = t->cum[a] + (t->cum[b] - t->cum[a]) * u[x]; p.moveLeg[m] = (signed char)leg[x]; p.moveArc[m] = (float)arc[x];
+                p.moveZ[m] = (float)((5.5 + 1.7 * cs[x]) / m_sqrt(m_max(1 - cs[x] * cs[x], 0.05)));
+                p.moveFirst[m] = true; for (int o = 0; o < m; o++) if (m_abs(p.moveD[o] - p.moveD[m]) < 3) p.moveFirst[m] = false;
+            }
+        }
         // its controls
         p.ctl0 = ci; p.nctl = 0;
         while (ci < sc.ntctls && sc.tctls[ci].path < i) ci++;
@@ -727,6 +749,17 @@ static bool wanted(const Traffic& t, const Car& c, double dem) {
     if (c.kind == V_BUS) w = share(t.paths[c.path]) * (0.45 + 0.55 * dem);      // buses run to their schedules: thinner in the evening and at night, but there
     if (c.kind == V_FIRE) w *= 0.6;
     return c.u < w;
+}
+void traffic_moves(Traffic& t, const int* leg, const double* from, const double* to, int n) {
+    t.nmv = n > 8 ? 8 : n < 0 ? 0 : n;
+    for (int j = 0; j < t.nmv; j++) { t.mvLeg[j] = leg[j]; t.mvA[j] = from[j]; t.mvB[j] = to[j]; }
+}
+int traffic_move_crossings(const Traffic& t, int i, int* path, double* along, int* leg, double* arc, V3* at) {
+    int n = 0;
+    for (int pi = 0; pi < t.npaths; pi++) for (int k = 0; k < t.paths[pi].nmove; k++, n++) if (n == i) {
+        const TPath& p = t.paths[pi]; *path = pi; *along = p.moveD[k]; *leg = p.moveLeg[k]; *arc = p.moveArc[k]; *at = fm_point(p.moveLeg[k], p.moveArc[k]);
+    }
+    return n;
 }
 void traffic_reset(Traffic& t, double clock, int weekday) {
     t.weekday = weekday; t.lastClock = clock;
@@ -783,10 +816,11 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 // sit there.) Once committed (within stopping distance of the tracks) it keeps going.
                 // (0.2.22: "on the crossing" is between its two gates, wherever they stand, and at least the 8 m each way from
                 // its middle that it was for every crossing: at a slanting one the arms are further out than that)
-                double zc[10], zin[10], zout[10], gin[10]; int nz = 0;
+                double zc[18], zin[18], zout[18], gin[18]; int nz = 0;
                 const int di = c.dir > 0 ? 0 : 1;
                 for (int k = 0; k < p.ncross; k++) { zc[nz] = (p.crossD[k] - c.d) * c.dir; gin[nz] = p.gate[k][di]; zin[nz] = m_max(8.0, p.gate[k][di] + 0.5); zout[nz++] = m_max(8.0, p.gate[k][1 - di] + 0.5); }
                 for (int k = 0; k < p.nrail; k++) { zc[nz] = (p.railD[k] - c.d) * c.dir; gin[nz] = p.railZ[k]; zin[nz] = p.railZ[k]; zout[nz++] = p.railZ[k]; }
+                for (int k = 0; k < p.nmove; k++) if (p.moveFirst[k]) { zc[nz] = (p.moveD[k] - c.d) * c.dir; gin[nz] = p.moveZ[k]; zin[nz] = p.moveZ[k]; zout[nz++] = p.moveZ[k]; }      // (a yard track's crossing: nobody stands on that either)
                 auto clearOf = [&](double fs) {                      // fs: how far it may go before it must stand; less, if it would stand on a crossing there
                     for (int z = 0; z < nz; z++) if (zc[z] > zin[z] + 1 + half && fs + half > zc[z] - zin[z] && fs - half < zc[z] + zout[z]) fs = m_min(fs, zc[z] - zin[z] - 1 - half);
                     return fs;
@@ -818,6 +852,13 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     bool train = false;
                     for (int j = 0; j < nspans; j++) if (p.railS[k] > spans[j * 2] && p.railS[k] < spans[j * 2 + 1]) train = true;
                     if (train) { double v = m_sqrt(2 * 2.6 * m_max(toTrack - (p.railZ[k] + 1) - half, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
+                }
+                for (int k = 0; k < p.nmove && t.nmv; k++) {         // (after 0.2.82) a train on a yard track's crossing, or about to be
+                    double toTrack = (p.moveD[k] - c.d) * c.dir;
+                    if (toTrack < p.moveZ[k] - 2 || toTrack > 120) continue;
+                    bool train = false;
+                    for (int j = 0; j < t.nmv; j++) if (t.mvLeg[j] == p.moveLeg[k] && p.moveArc[k] > t.mvA[j] && p.moveArc[k] < t.mvB[j]) train = true;
+                    if (train) { double v = m_sqrt(2 * 2.6 * m_max(toTrack - (p.moveZ[k] + 1) - half, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
                 }
                 for (int k = 0; k < p.nctl; k++) {                   // the next signal or stop sign
                     const SceneTCtl& tc = sc.tctls[p.ctl0 + k];

@@ -98,7 +98,11 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     };
     for (int k = 0; k < NSL_MAX_TRAINS && S.nsl.on; k++) {
         double f, tv, tl; int d;
-        if (!nsl_train(S.nsl, k, f, d, tv, tl)) continue;
+        if (!nsl_train(S.nsl, k, f, d, tv, tl)) {
+            V3 mp; double mv;      // (after 0.2.82) a freight on the yards' tracks: heard from its middle, its gong going while it moves
+            if (nsl_on_move(S.nsl, k, &mp, &mv)) add(100 + k, SND_TRAIN, mp + V3{0, 1.5, 0}, 900, m_abs(mv), m_abs(mv) > 0.3 ? SND_F_BELL : 0);
+            continue;
+        }
         double m = f - d * tl / 2;
         if (m_abs(m - es) > 1500) continue;
         Frame fr = route_frame(rd, m); double lat = d < 0 ? route_southbound(rd, m) : 0; if (lat >= TRACK_ABSENT) lat = 0;
