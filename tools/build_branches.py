@@ -641,7 +641,19 @@ def build_runs(seen):
                     # crossing our cut on one span: steel only over our track bed, the rest an embankment.
                     # Nowhere may a bent's columns stand in our track bed (flag 512: a span, no bents).
                     kk_, dd_ = locate(pts); sk_ = kk_ * STEP
-                    over_ = np.abs(dd_) < 12.0
+                    # A track that crosses our bed is on its span until it is 12 m clear of our outermost track on EACH side. The band was 12 m
+                    # either side of our northbound track alone, so that west of our southbound track a bridge's abutment stood 0.4 to 8 m
+                    # from that track's middle: at 16.95 and 16.98 mi, 2.0 to 2.7 m, in the side of a southbound train (the owner, 26
+                    # December 2026). So, north of Howard, each stretch of a track inside the old band is carried on along that track as
+                    # far as it lies within the wider one. (Only a track that crosses: one that runs beside our cut 12 to 16 m off was
+                    # never in the band and keeps its fill and its walls. On the 'L' south of Howard the band is as it was.)
+                    over_ = dd_ < 12.0
+                    la_ = np.einsum('ij,ij->i', pts - line[kk_], right_[kk_])      # (how far to the right of our northbound track: dd_ is the distance alone)
+                    wide_ = (la_ < 12.0) & (la_ > np.minimum(tracks[kk_, 3], 0.0) - 12.0) & (sk_ > meta['howard']) & (y - rail_y[kk_] > 3.5)      # (and only where it is a bridge: well above our rails)
+                    for i_ in range(1, len(pts)):
+                        if over_[i_ - 1] and wide_[i_]: over_[i_] = True
+                    for i_ in range(len(pts) - 2, -1, -1):
+                        if over_[i_ + 1] and wide_[i_]: over_[i_] = True
                     if not j1: over_[:] = False
                     fill_ = (sk_ > meta['howard'] - 100) & (sk_ < meta['howard'] + 2000) & ~over_
                     if not j1: fill_[:] = False

@@ -223,17 +223,27 @@ def _env(root=ROOT):
             cur = []
     return {'ROOT': root, 'proj': proj, 'PITCH': 7.62, 'line': line, 'tracks': tracks, 'rail_y': rail, 'tan': tan, 'right': right, 'STEP': meta['step'], 'meta': meta}, runs
 
+def _crossed(f, s, q):
+    """where a track passes from one side of one of our own tracks to the other at a flat angle (f: how far to its right it lies,
+    along s; q its points): not where it lies ON that track at a switch (within 0.3 m), only where it is clear of it on one side
+    and then on the other; and not a railroad's own line crossing ours squarely (25 degrees or more: a crossing of two railroads)"""
+    out = []; last = 0.0; li = 0
+    for i, (v, sv) in enumerate(zip(f, s)):
+        if abs(v) < 0.3: continue
+        if last * v < 0 and abs(v - last) / max(float(np.linalg.norm(q[i] - q[li])), 1e-9) < 0.42: out.append(float(sv))
+        last = v; li = i
+    return out
 def check(root=ROOT, only=None):
     env, runs = _env(root); rep = []; out, info = lay(env, runs, rep)
     own = _Own(env['line'], env['tracks'], env['rail_y'], env['tan'], env['right'], env['STEP'])
     allp = {nm: i['points'] for nm, i in info.items()}
     print('%-24s %7s %-22s %-22s %14s %15s %9s  %s' % ('track', 'length', 'leaves', 'ends on', 'from s, lat', 'to s, lat', 'rail', 'nearest of our tracks; flags'))
-    tot = {}
+    tot = {}; crossers = []
     for nm, i in info.items():
         if only and only not in i['place']: continue
         t = i['track']; q = i['points']; y = i['y']; s, lat, k = own.locate(q)
         sb = env['tracks'][k, 3]; d_own = np.minimum(np.abs(lat), np.abs(lat - sb))
-        m_ = slice(2, len(q) - 2); cr = [float(s[m_][i_]) for T_ in (0.0, 1.0) for i_ in np.nonzero(((lat - T_ * sb)[m_][:-1] * (lat - T_ * sb)[m_][1:] < 0) & (d_own[m_][:-1] < 8))[0]] if len(q) > 6 else []
+        cr = [c_ for T_ in (0.0, 1.0) for c_ in _crossed(lat - T_ * sb, s, q)]
         mv = ['%s (%.2f m)' % (t[key], en[2]) if en is not None else {'bumper': 'a bumping post', 'open': 'runs on (open)', 'handover': "the builder's C&NW"}[t[key]] for key, en in (('from', i['ends'][0]), ('to', i['ends'][1]))]
         g = np.abs(np.diff(y)) / np.maximum(np.linalg.norm(np.diff(q, axis=0), axis=1), 1e-9)
         far = np.nonzero(d_own > 2.2)[0]; clr = 's %.0f' % s[far[0]] if len(far) and far[0] > 0 else ('s %.0f' % s[far[-1]] if len(far) and far[-1] < len(q) - 1 else '-')
@@ -241,7 +251,10 @@ def check(root=ROOT, only=None):
             nm, (len(q) - 1) * env['PITCH'], mv[0][:22], mv[1][:22], s[0], lat[0], s[-1], lat[-1], y.min(), y.max(), d_own[1:-1].min() if len(q) > 2 else d_own.min(),
             ' (crosses a track of ours on the level at s = %s)' % ', '.join('%.0f' % c_ for c_ in sorted(cr)) if cr else '',
             clr, 100 * g.max(), ('yard' if i['flags'] & YARD else 'running') + (', graded' if i['flags'] & GRADED else '') + (', %.0f m on girder spans' % (int((np.asarray(i['run'][2]) & STEEL).astype(bool).sum()) * env['PITCH']) if (np.asarray(i['run'][2]) & STEEL).any() else '')))
+        if cr: crossers.append('** %s crosses one of our own two tracks on the level at s = %s: a laid track joins the nearer of our tracks by a switch and never crosses one (the owner, 26 December 2026) **' % (nm, ', '.join('%.0f' % c_ for c_ in sorted(cr))))
         tot.setdefault(i['place'], [0, 0.0]); tot[i['place']][0] += 1; tot[i['place']][1] += (len(q) - 1) * env['PITCH']
+    for c_ in crossers: print(c_)
+    if not crossers: print('none of these tracks crosses one of our own two tracks')
     for f, (n, m) in tot.items(): print('%s: %d tracks, %.0f m' % (f, n, m))
     # no two of these tracks nearer than a car's width where they are not at a switch
     from scipy.spatial import cKDTree
@@ -259,8 +272,31 @@ def check(root=ROOT, only=None):
         for d, a_, b_, e in sorted(worst): seen.setdefault((a_, b_), (d, e))
         for (a_, b_), (d, e) in seen.items(): print('  ** %s and %s come within %.1f m of one another %.0f m from the nearest switch **' % (a_, b_, d, e))
     else: print('no two of these tracks within 3.6 m of one another more than 45 m from a switch of one of them')
+    # none of them through a station's platform (the Oakton lead ran through the north end of Oakton Street's west platform
+    # to its switch until 0.2.88; the owner, 26 December 2026: no track joins the main line through a station)
+    hit = platform_clash(root, env, own, {nm: info[nm] for nm in names})
+    for st, nm, n, s0, s1, l0, l1 in hit: print("  ** %s runs through a platform of %s: %d points, s %.0f to %.0f, %.1f to %.1f m from our northbound track **" % (nm, st, n, s0, s1, l0, l1))
+    if not hit: print("none of these tracks within 1.3 m of a station's platform")
     for r in rep: print(r)
     return info
+
+def platform_clash(root, env, own, info):
+    """the tracks that come within 1.3 m of a platform of one of our stations (the platforms as src/world.cpp lays them, by the
+    station's kind: its stretch along our line, and from `in` to `out` metres outside our outer tracks): station, track, points, where"""
+    import re
+    src = open(os.path.join(root, 'src/gen/scene_howard_dempster.cpp')).read(); i = src.index('static const SceneStation stations[] = {'); j = src.index('};', i)
+    boxes = {8: (-70, 6, 1.9, 4.6), 3: (-95, 8, 1.9, 5.0), 7: (-95, 8, 1.9, 5.0), 2: (-115, 5, 1.9, 5.5), 1: (14, 90, 1.65, 4.4)}      # HALT, STOP, LOCAL, MAIN, GRADE
+    out = []
+    for nm, inf in info.items():
+        q = np.asarray(inf['points'])[:, :2]; s, lat, k = own.locate(q); left = np.minimum(env['tracks'][k, 3], 0.0)
+        for ss, kind, name in re.findall(r'\{([\d.]+), (\d+), "([^"]*)"\}', src[i:j]):
+            if int(kind) not in boxes: continue
+            a, b, inn, outw = boxes[int(kind)]; ss = float(ss)
+            # (anywhere from the outside of one platform to the outside of the other: a switch or a crossover between a station's
+            # platforms is a fault as much as a track through one: the south crossover at Pettibone was first drawn through Downey's)
+            m = (s > ss + a - 3) & (s < ss + b + 3) & (lat < outw + 1.3) & (lat > left - outw - 1.3)
+            if m.any(): out.append((name, nm, int(m.sum()), float(s[m].min()), float(s[m].max()), float(lat[m].min()), float(lat[m].max())))
+    return out
 
 if __name__ == '__main__':
     if '--cuts' in sys.argv: write_cuts()

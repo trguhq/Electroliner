@@ -1303,7 +1303,12 @@ static int player_move_notice(const RouteData& rd, double* dist, int* no) {
     int first = 0; const int nl = fm_legs(mv, &first); const bool last = g->mvLeg == nl - 1;
     double a0, a1; fm_leg_run(mv, g->mvLeg, len, g->mvIn, &a0, &a1);
     if (!g->mvIn) {
-        *dist = m_max(a1 - g->mvArc, 0.0);
+        // How far to the main line: to where the leading end first stands on one of the line's own two tracks, the yard's
+        // switch. (Until 0.2.88 it was the distance to where the move ends, some way up the main line, and the notice
+        // counted on long after the train had joined it.) Found once for a leg.
+        static int ofLeg = -1; static double sw = 0;
+        if (ofLeg != leg) { ofLeg = leg; sw = a1; int on = 0; for (double a = a0; a < a1; a += 1.0) { fm_point(leg, a, nullptr, &on); if (on) { sw = a; break; } } }
+        *dist = m_max(m_min(sw, a1) - g->mvArc, 0.0);
         if (m_abs(t.v) < 0.3 && g->mvArc < a0 + 3) {                           // standing where the move begins: is the main line clear for it (asked twice a second)
             static double asked = -1; static bool ok = true; static int by = 0;
             if (g->time - asked > 0.5 || g->time < asked) { asked = g->time; ok = nsl_move_ok(g->nsl, rd, mv, len, false, t.dir, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, &by); }

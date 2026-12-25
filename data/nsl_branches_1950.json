@@ -673,5 +673,16 @@
    ]
   }
  },
- "under_note": "clear: rail to rail, metres (the trolley wire comes down to 4.7 m under the steel); lift: the most their bank may be raised to get it; grade: of ours falling to the bridge"
+ "under_note": "clear: rail to rail, metres (the trolley wire comes down to 4.7 m under the steel); lift: the most their bank may be raised to get it; grade: of ours falling to the bridge",
+ "subways": [
+  {
+   "name": "the road under the tracks at Great Lakes (Downey's), 42.06 mi",
+   "at": [
+    42.307727,
+    -87.846227
+   ],
+   "half": 12.0,
+   "note": "The road that passes under our own line and the Chicago & North Western here goes on under the Shore Line's two tracks and Sheridan Road: each track on a girder span over it (the steam railroad's and our own are; the span's length ASSUMED from the roadway's width)."
+  }
+ ]
 }

@@ -153,7 +153,7 @@ def add(runs, env):
     at, _ = through_ref.locate(q); a_on = float(at[-1]); dirn = 1.0 if at[-1] > at[-30] else -1.0
     q, e = _join(q, through_ref, -G / 2, a_on - dirn * sg['shore_over'], a_on - dirn * 6.0)
     T['single'] = q; joined['single'] = (True, True)
-    out = []
+    out = []; SPANNED = []
     def emit(q, jn, left=False, cat_east=None):
         q = _resample(q, PITCH)
         g = ground(q); g = np.where(np.isnan(g), np.nanmedian(g) if np.isfinite(g).any() else 190.0, g)
@@ -170,6 +170,13 @@ def add(runs, env):
             for i_ in range(len(y) - 2, -1, -1): y[i_] = min(y[i_], y[i_ + 1] + ds[i_ + 1])
         fl = np.full(len(q), WIRED | (POLE_LEFT if left else 0), int)
         if cat_east is not None: fl = np.where(q[:, 0] > cat_east, fl | CATENARY, fl)      # east of South Upton Tower
+        # Over a street's subway (the data's "subways": where, and how far either way the span reaches) the track is on a girder
+        # span from bank to bank (1 steel, 512 a span without bents), as the steam railroad's beside it is, and not on a bank
+        # laid across the street. (Great Lakes, 42.06 mi: the road that passes under every track there ran into the Shore
+        # Line's bank. The owner, 26 December 2026.)
+        for sw_ in D.get('subways', []):
+            c_ = env['proj'](*sw_['at']); on_ = np.hypot(q[:, 0] - c_[0], q[:, 1] - c_[1]) < float(sw_.get('half', 12.0))
+            if on_.any(): fl = np.where(on_, fl | 1 | 512, fl); SPANNED.append((sw_['name'], int(on_.sum())))
         out.append([q, y, fl, np.ones(len(q)), list(jn), [2, 2], [0.0 if jn[0] else 9999.0, 0.0 if jn[1] else 9999.0]])
     # a crossover between the branch's two tracks just west of Green Bay Junction (the X of single-slip switches there, in
     # effect): the car from Lake Bluff comes off the single track onto the eastward track and crosses to the westward one
@@ -252,6 +259,7 @@ def add(runs, env):
     json.dump(info, open(os.path.join(ROOT, 'build/nsl_branches.json'), 'w'), indent=1)
     print('the East Line leaves our tracks at s = %.0f (northbound) and %.0f (southbound)' % (leaves['with'], leaves['against']))
     print('North Shore branches: %d tracks, %.1f km; the north leg runs straight for %.0f m and meets the branch at %.5f (%.1f m off its centre)' % (len(out), sum(len(r[0]) for r in out) * PITCH / 1000, L1, info['north_leg']['joins_lon'], info['north_leg']['off_branch']))
+    for n_, k_ in SPANNED: print('  on a girder span over %s: %d points of a track' % (n_, k_))
     return out
 
 

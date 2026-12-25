@@ -5725,11 +5725,41 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             V3 rr = end ? F[n].r : F[0].r, e = (end ? F[n].p : F[0].p) - anchor, out = cross(up, rr) * (end ? 1.0 : -1.0);
             if (!onSteel) {
                 const double al = end ? F[n].d : 0.0; const Col cb = bedc(false, al), cl = bedc(true, al);
-                double hw2 = 1.5, top2 = -RAIL_H - 0.03 - lower;
-                V3 l0 = e - rr * hw2 + up * top2, r0 = e + rr * hw2 + up * top2, tip = e + out * 7.0 + up * (-FORM_DROP - 0.05);
-                V3 l1 = e - rr * (hw2 + 0.85) + up * -FORM_DROP, r1 = e + rr * (hw2 + 0.85) + up * -FORM_DROP;
-                if (end) { mb.tri(mb.vert(l0, up, cb), mb.vert(tip, up, cl), mb.vert(r0, up, cb)); mb.tri(mb.vert(l1, up, cl), mb.vert(tip, up, cl), mb.vert(l0, up, cb)); mb.tri(mb.vert(r0, up, cb), mb.vert(tip, up, cl), mb.vert(r1, up, cl)); }
-                else { mb.tri(mb.vert(r0, up, cb), mb.vert(tip, up, cl), mb.vert(l0, up, cb)); mb.tri(mb.vert(l0, up, cb), mb.vert(tip, up, cl), mb.vert(l1, up, cl)); mb.tri(mb.vert(r1, up, cl), mb.vert(tip, up, cl), mb.vert(r0, up, cb)); }
+                if (ep.kind & TRACK_LEVELLED) {
+                    // A track laid for the freight yards ends square: the bed runs BED_PAST beyond the rails' ends and comes down
+                    // there as it does at its sides, corners and all, and its foot runs out onto the ground as the sides' does.
+                    // (It ended in a point 7 m beyond, three flat triangles on the ground: in a yard a row of grey triangles
+                    // behind the bumping posts. The owner, 26 December 2026.)
+                    const double hw2 = 1.5, fw2 = hw2 + 0.85, top2 = -RAIL_H - 0.03 - lower, yb = -FORM_DROP, BED_PAST = 1.2;
+                    const V3 ew = e + anchor; double ts, tl; route_locate(rd, ew.x, ew.z, ts, tl);
+                    auto P = [&](double lat, double along, double y) { return e + rr * lat + out * along + up * y; };
+                    auto gcol = [&](V3 lp) { const V3 w = lp + anchor; return ground_colour(w.x, w.z, ts, 0.5, 0.5, 0.15); };
+                    const bool floor = (ep.kind & YARD_GRADED) != 0;
+                    auto lowc = [&](V3 lp) { return floor ? blend(cl, gcol(lp), 0.5) : cl; };
+                    auto tri = [&](V3 a, Col ca, V3 b, Col cc, V3 c, Col cd, V3 nm) { const u32 v = mb.vert(a, nm, ca); mb.vert(b, nm, cc); mb.vert(c, nm, cd); if (end) mb.tri(v, v + 1, v + 2); else mb.tri(v, v + 2, v + 1); };
+                    auto quad = [&](V3 a, Col ca, V3 b, Col cc, V3 c, Col cd, V3 d, Col ce, V3 nm) { tri(a, ca, b, cc, c, cd, nm); tri(a, ca, c, cd, d, ce, nm); };      // (left near, left far, right far, right near)
+                    const V3 Al = P(-hw2, 0, top2), Ar = P(hw2, 0, top2), Bl = P(-hw2, BED_PAST, top2), Br = P(hw2, BED_PAST, top2);
+                    const V3 Cl = P(-fw2, 0, yb), Cr = P(fw2, 0, yb), Dl = P(-fw2, BED_PAST, yb), Dr = P(fw2, BED_PAST, yb), El = P(-fw2, BED_PAST + 0.85, yb), Er = P(fw2, BED_PAST + 0.85, yb);
+                    const double rise = FORM_DROP + top2;
+                    const V3 nl = normalize(rr * -rise + up * 0.85), nr = normalize(rr * rise + up * 0.85), ne = normalize(out * rise + up * 0.85);
+                    quad(Al, cb, Bl, cb, Br, cb, Ar, cb, up);
+                    quad(Cl, lowc(Cl), Dl, lowc(Dl), Bl, cb, Al, cb, nl); quad(Ar, cb, Br, cb, Dr, lowc(Dr), Cr, lowc(Cr), nr);
+                    quad(Bl, cb, El, lowc(El), Er, lowc(Er), Br, cb, ne);
+                    tri(Dl, lowc(Dl), El, lowc(El), Bl, cb, normalize(nl + ne)); tri(Br, cb, Er, lowc(Er), Dr, lowc(Dr), normalize(nr + ne));
+                    // the foot, out onto the ground: from the bed's lower edge all round the end
+                    const V3 ring[6] = {Cl, Dl, El, Er, Dr, Cr}; const V3 dirs[6] = {rr * -1.0, rr * -1.0, normalize(out - rr), normalize(out + rr), rr, rr}; V3 foot[6]; Col fc[6];
+                    for (int k = 0; k < 6; k++) {
+                        const V3 w0 = ring[k] + anchor, pr = w0 + dirs[k] * 1.0; const double d = w0.y - world_ground(rd, pr.x, pr.z), wdt = m_clamp(1.5 * (d + 0.15), 0.9, 14.0);
+                        V3 f = w0 + dirs[k] * wdt; f.y = m_min(world_ground(rd, f.x, f.z) - 0.06, w0.y); foot[k] = f - anchor; fc[k] = gcol(foot[k]);
+                    }
+                    for (int k = 0; k < 5; k++) quad(foot[k], fc[k], foot[k + 1], fc[k + 1], ring[k + 1], lowc(ring[k + 1]), ring[k], lowc(ring[k]), up);
+                } else {
+                    double hw2 = 1.5, top2 = -RAIL_H - 0.03 - lower;
+                    V3 l0 = e - rr * hw2 + up * top2, r0 = e + rr * hw2 + up * top2, tip = e + out * 7.0 + up * (-FORM_DROP - 0.05);
+                    V3 l1 = e - rr * (hw2 + 0.85) + up * -FORM_DROP, r1 = e + rr * (hw2 + 0.85) + up * -FORM_DROP;
+                    if (end) { mb.tri(mb.vert(l0, up, cb), mb.vert(tip, up, cl), mb.vert(r0, up, cb)); mb.tri(mb.vert(l1, up, cl), mb.vert(tip, up, cl), mb.vert(l0, up, cb)); mb.tri(mb.vert(r0, up, cb), mb.vert(tip, up, cl), mb.vert(r1, up, cl)); }
+                    else { mb.tri(mb.vert(r0, up, cb), mb.vert(tip, up, cl), mb.vert(l0, up, cb)); mb.tri(mb.vert(l0, up, cb), mb.vert(tip, up, cl), mb.vert(l1, up, cl)); mb.tri(mb.vert(r1, up, cl), mb.vert(tip, up, cl), mb.vert(r0, up, cb)); }
+                }
             }
             const int form = bumper_form(rd, end ? p.next : i, end != 0, onSteel, end ? bp.sB : bp.sA, end ? bp.lB : bp.lA);
             if (!form) continue;

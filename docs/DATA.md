@@ -12592,3 +12592,43 @@ the window and the view read as taken from outside.
 From the driver's eye on the main line past every new track, against 0.2.84: the line's own tracks and ballast are the
 same; the wide black beds and the patches beside the spurs are gone.
 
+
+## No laid track crosses a main track; spans clear both tracks; Great Lakes' subway bridged; square bed ends (0.2.88)
+
+Six faults the owner found on 26 December 2026, each cured by a rule and a check, not at the one place.
+
+**No laid track crosses one of our own two tracks** (`_crossed` in `tools/freight_tracks.py --check`, a fault if it
+happens). The West Line's northbound track at Pettibone ran on from our northbound track at each end, so our southbound
+track cut across it on the level at a flat angle (42.2 and 42.9 mi): from the cab a track swung out to one side and then
+cut back across the others. It now leaves and rejoins our **southbound** track by a switch of its own at each end, where
+its straight meets that track (s = 67,951 and 68,971 m), about a hundred metres inside the southbound West Line track's
+switches. The yard's other tracks lie where they lay (within 2 cm; their measures along the track are 104.35 m less).
+Trains reach it from our northbound track by a crossover between our own two tracks at each junction (`south_crossover`,
+s 67,840 to 67,910, north of Downey's platforms; `north_crossover`, s 69,100 to 69,170, north of the 22nd Street
+crossing): ASSUMED, no map in hand shows the crossovers. The four Pettibone moves are re-routed over them
+(`data/freight_moves_1950.json`). A railroad's own line crossing ours squarely (25 degrees or more) is not a fault.
+
+**No laid track between a station's platforms** (`platform_clash`, same check). The Oakton interchange's lead joined our
+southbound track through Oakton Street's west platform: its switch is 53 m further north (s 33,486), the lead passing
+behind the platform. The check now covers the whole width between the platforms' outer edges, which caught the south
+crossover when it was first drawn through Downey's.
+
+**A bridge over our bed clears every one of our tracks** (`over_` in `tools/build_branches.py`). The span of a track
+crossing over our line reached 12 m either side of our northbound track only, so west of the southbound track an
+abutment could stand 0.4 to 8 m from that track's middle: at 16.95 and 16.98 mi, 2.0 to 2.7 m. North of Howard a
+crossing track that is well above our rails (3.5 m) now stays on its span until 12 m beyond our outermost track on each
+side. Six points changed, all at those two bridges; tracks that run beside the cut keep their fill and walls, and the
+'L' south of Howard is as it was.
+
+**A street's subway under the Shore Line** (`"subways"` in `data/nsl_branches_1950.json`, `tools/nsl_branches.py`). At
+Great Lakes (Downey's, 42.06 mi) the road that passes under our line and the North Western ran into the bank of the
+Shore Line's two tracks. Each is on a girder span over it now (flags 1 + 512), as the others are. Sheridan Road beside
+them was a deck already; it stands low over the road (about 2.7 m clear), which is left as the elevation data has it.
+
+**Square bed ends** (`src/world.cpp`, the dead-end block). A levelled track's bed ended in a 7 m wedge to a point, which
+showed as a grey triangle beyond every dead end in a graded yard. It ends square now, 1.2 m past the last tie, with the
+ballast's own shoulder round the end and a skirt to the ground. Other tracks keep the wedge.
+
+**"Main line in ..." counts to the switch** (`player_move_notice` in `src/sim.cpp`). The distance was to where the move
+ends, some way up the main line, so the notice counted on after the train had joined it. It is the distance to where
+the leading end first stands on one of our own two tracks.
