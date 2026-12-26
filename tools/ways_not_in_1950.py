@@ -17,7 +17,19 @@ WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 6960772
                     21879948, 21854596, 21832178}
 # ... and the streets laid out since over farm land whose fields have been traced from the period photograph (tools/trace_fields.py)
 import json as _json, os as _os
-WAYS_NOT_IN_1950 |= {w[0] for w in _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'later_streets_1951.json')))['ways']}
+_D = lambda f: _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', f)))
+WAYS_NOT_IN_1950 |= {w[0] for w in _D('later_streets_1951.json')['ways']}
+_L = _D('later_streets.json') if _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'later_streets.json')) else {'ways': [], 'parts': []}
+WAYS_NOT_IN_1950 |= {w[0] for w in _L['ways']}
+# ... or that then reached only part of their length (tools/later_streets.py): way: its first and last point of 1950
+PART_IN_1950 = {w[0]: (w[1], w[2], w[3]) for w in _L['parts']}
+def as_in_1950(e):
+    """a way of the map cut back to the part that was there (its points and nodes; only if it still has as many as when the part was found)"""
+    p = PART_IN_1950.get(e.get('id'))
+    if p and len(e.get('geometry') or ()) == p[2]:
+        e['geometry'] = e['geometry'][p[0]:p[1] + 1]
+        if len(e.get('nodes') or ()) == p[2]: e['nodes'] = e['nodes'][p[0]:p[1] + 1]
+    return e
 # Streets of 1950 that today are carried on a bridge over one of those: Sheridan Road over the 24th Street connector at
 # North Chicago. In 1950 the street lay on the ground there (the cut beneath is filled by tools/ground_1950.py), so the
 # map's bridge tag is not taken. (The Chicago & North Western's span near it is of 1950 and stands: the Shore Line's

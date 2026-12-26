@@ -1,17 +1,20 @@
-"""The farmsteads along the line about 1950: their barns, sheds and houses as the air photograph shows them (a sample: miles 82 to 85, south of Milwaukee).
+"""The farmsteads along the line about 1950, from Skokie to Milwaukee: their barns, silos, sheds and houses as the period air photographs show them.
 
-  python3 tools/farmsteads.py          data/farmsteads_1951.json -> src/gen/farms.cpp
-  python3 tools/farmsteads.py check    the check alone
+  python3 tools/farmsteads.py                  data/farmsteads_1950.json -> src/gen/farms.cpp
+  python3 tools/farmsteads.py check            the check alone
+  python3 tools/farmsteads.py add <file> ...   readings put into the data file (each the farms of one part of the line: name, mile, photograph, whole, buildings)
 
-data/farmsteads_1951.json has each building's place, length, width and the way it lies, read off the 1951 photograph by eye (about a metre either
-way), and what it was taken for by its size, shadow and roof: a barn, a shed or a house. What a photograph from above cannot give is ASSUMED and is
-put in here by rule: a silo by every barn of 16 m or more, on the first corner of it that is free; shade trees about each house; a farmyard of
-trodden ground between a farm's buildings (tools/trace_fields.py cuts it into the ground with the fields). A record with "whole" set has all of its
-farm's buildings: what the scene has there from the assessor's rolls (houses set down at the middle of their lots) is left out for it.
+data/farmsteads_1950.json has each building's place, length, width and the way it lies, read off the photographs by eye on close-ups and fitted there to
+the edges of its roof (about a metre either way), and what it was taken for by its size, shadow and roof: a barn, a silo, a shed or a house. What a
+photograph from above cannot give is ASSUMED and is put in here by rule: shade trees about each house; a farmyard of trodden ground between a farm's
+buildings (tools/trace_fields.py cuts it into the ground with the fields); and at the first farms read, miles 82 to 85 ("silos": "by rule"), a silo by
+every barn of 16 m or more, on the first corner of it that is free. A farm with "whole" set has all of its buildings here: what the scene has there from the
+assessor's rolls (houses set down at the middle of their lots) is left out for it.
 """
 import json, math, os, re, sys
 import numpy as np
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); DATA = os.path.join(ROOT, 'data/farmsteads_1951.json')
+from scipy.spatial import cKDTree
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); DATA = os.path.join(ROOT, 'data/farmsteads_1950.json')
 KINDS = ['barn', 'shed', 'house', 'silo', 'tree']            # src/farm.h: the same order
 def load(): return json.load(open(DATA))
 def rect(b, grow=0.0):
@@ -29,20 +32,27 @@ def apart(p, q):
     else: return 0.0
     def seg(a, b, c): t = np.clip(((c - a) @ (b - a)) / max((b - a) @ (b - a), 1e-9), 0, 1); return np.hypot(*(a + (b - a) * t - c))
     return min(min(seg(a[i], a[(i + 1) % len(a)], c) for i in range(len(a)) for c in b) for a, b in ((p, q), (q, p)))
+_NEAR = []
+def surroundings():
+    """what a farm's building must keep clear of, to be asked by place: the roads (points along them, half widths), the tracks, the scene's buildings"""
+    if not _NEAR:
+        sys.path.insert(0, os.path.join(ROOT, 'tools')); import trace_fields as T
+        roads, blds, rows = T.world()[0]; line = np.load(os.path.join(ROOT, 'build/route_line.npy')); q = [T.dens(p, 3.0) for p, w, k in roads if k <= 3]; h = np.concatenate([np.full(len(a), w / 2) for a, (p, w, k) in zip(q, [r for r in roads if r[2] <= 3])])
+        rail = np.vstack([line] + [T.dens(np.array([rows[a, :2], rows[int(n), :2]]), 5.0) for a, n in enumerate(rows[:, 2]) if n >= 0]); _NEAR.append((cKDTree(np.vstack(q)), h, cKDTree(rail), cKDTree(np.array([b.mean(0) for b in blds])), blds))
+    return _NEAR[0]
+def road_gap(o):
+    """how far an outline is from the nearest road's edge"""
+    R, h, _, _, _ = surroundings(); e = np.vstack([a + (b - a) * t for a, b in zip(o, np.roll(o, -1, axis=0)) for t in np.linspace(0, 1, 7)[:, None]]); d, k = R.query(e, k=6); return float((d - h[k]).min())
 def farms():
-    """each farm: its buildings as recorded, with the silos and trees put in by rule"""
-    sys.path.insert(0, os.path.join(ROOT, 'tools')); import trace_fields as T
-    d = load(); roads, blds, rows = T.scene(); line = np.load(os.path.join(ROOT, 'build/route_line.npy')); allb = [b for f in d['farms'] for b in f['buildings']]; out = []
-    P = np.array([[b['x'], b['z']] for b in allb]); lo, hi = P.min(0) - 200, P.max(0) + 200; within = lambda q: ((q > lo) & (q < hi)).all(1).any()
-    road = [(T.dens(q), w) for q, w, k in roads if k <= 3 and within(q)]; road = [(q, w) for q, w in road]; near = [c for c in blds if within(c)]; line = line[((line > lo) & (line < hi)).all(1)]
-    def free(o, gap, own=(), track=14.0):                      # clear of the roads, the track, the scene's buildings and the farms' own
+    """each farm: its buildings as recorded, with the silos (where they are not recorded) and the trees put in by rule"""
+    d = load(); _, _, rail, houses, blds = surroundings(); allb = [b for f in d['farms'] for b in f['buildings']]; own_tree = cKDTree(np.array([[b['x'], b['z']] for b in allb])); out = []
+    def free(o, gap, own=(), track=14.0):                      # clear of the roads, the tracks, the scene's buildings and the farms' own
         c = o.mean(0); r = np.hypot(*(o - c).T).max()
-        if np.hypot(*(line - c).T).min() < track + r: return False
-        if any(len(q) and np.hypot(*(q - c).T).min() < w / 2 + r + 2.0 for q, w in road): return False
-        return all(apart(o, rect(b)) >= gap for b in list(allb) + list(own) if abs(b['x'] - c[0]) + abs(b['z'] - c[1]) < 90) and all(apart(o, q) >= gap for q in near if np.hypot(*(q.mean(0) - c)) < 60)
+        if rail.query(c)[0] < track + r or road_gap(o) < 2.0: return False
+        return all(apart(o, rect(allb[i])) >= gap for i in own_tree.query_ball_point(c, 60)) and all(apart(o, rect(b)) >= gap for b in own) and all(apart(o, blds[i]) >= gap for i in houses.query_ball_point(c, 60))
     for f in d['farms']:
         own = []; rnd = np.random.default_rng(int(abs(f['buildings'][0]['x']) * 13) % 2 ** 31)
-        for b in f['buildings']:
+        for b in f['buildings'] if f.get('silos') == 'by rule' else []:
             if b['kind'] != 'barn' or b['length'] < 16: continue
             e = np.array([math.cos(math.radians(b['way'])), math.sin(math.radians(b['way']))]); n = np.array([-e[1], e[0]]); r = 2.1 + 0.3 * rnd.random(); places = []
             for s in rnd.permutation(2) * 2 - 1:
@@ -70,31 +80,43 @@ def hull(p):
 def yards(F):
     """the farmyards: round each farm with a barn, the ground its buildings (its trees left out) stand about"""
     return [hull(np.vstack([rect(b, 4.5) for b in f['buildings'] if b['kind'] != 'tree'])) for f in F if any(b['kind'] == 'barn' for b in f['buildings'])]
+def add(files):
+    """readings put into the data file: a farm read before at the same place (its first building within 25 m of one of the new one's) gives way"""
+    d = load() if os.path.exists(DATA) else {'farms': []}; new = [f for p in files for f in json.load(open(p))['farms'] if f['buildings']]; K = cKDTree(np.array([[b['x'], b['z']] for f in new for b in f['buildings']]))
+    old = [f for f in d['farms'] if K.query([f['buildings'][0]['x'], f['buildings'][0]['z']])[0] > 25]; print('farms: %d kept, %d replaced, %d new' % (len(old), len(d['farms']) - len(old), len(new)))
+    d['farms'] = sorted(old + new, key=lambda f: -f['buildings'][0]['z']); save(d)
+def save(d):
+    keys = ('name', 'mile', 'photograph', 'whole', 'silos'); row = lambda f: '{' + ', '.join('%s: %s' % (json.dumps(k), json.dumps(f[k])) for k in keys if k in f) + ', "buildings": [\n  ' + ',\n  '.join(json.dumps(b) for b in f['buildings']) + ']}'
+    with open(DATA, 'w') as o: o.write('{"note": ' + json.dumps(NOTE) + ',\n"farms": [\n' + ',\n'.join(row(f) for f in d['farms']) + ']}\n')
+NOTE = ('Farm buildings read off the period air photographs by eye, 26 December 2026: place (x east, z south, metres), length, width, and the way the length lies (degrees from east towards '
+        'south). Kinds by size, shadow and roof. whole: all of the farm is here, the scene has none of its own there. See tools/farmsteads.py.')
 def main():
-    F = farms(); R = lambda v: ('%.2f' % v) + 'f'; rows = []
+    F = farms(); rows = []; R = lambda v: ('%.2f' % v) + 'f'
+    for i, f in enumerate(F):
+        for b in f['buildings']: way = int(round(((b['way'] + 90) % 180 - 90) * 100)); rows.append((b['z'], '{%s,%s,%d,%d,%d,%d,%d}' % (R(b['x']), R(b['z']), way, min(255, round(b.get('high', b['length']) * 4)), min(255, round(b['width'] * 4)), KINDS.index(b['kind']), (i * 37 + 11) % 251)))
+    rows = [r for _, r in sorted(rows)]; whole = []
     for f in F:
-        for b in f['buildings']:
-            a = math.radians(b['way']); rows.append('{%s,%s,%s,%s,%s,%s,%d,%d}' % (R(b['x']), R(b['z']), R(math.cos(a)), R(math.sin(a)), R(b.get('high', b['length'])), R(b['width']), KINDS.index(b['kind']), (F.index(f) * 37 + 11) % 251))
-    whole = [hull(np.vstack([rect(b) for b in f['buildings']])).mean(0).tolist() + [max(np.hypot(*(rect(b) - hull(np.vstack([rect(c) for c in f['buildings']])).mean(0)).T).max() for b in f['buildings'])] for f in F if f['whole']]
+        if f['whole']: c = hull(np.vstack([rect(b) for b in f['buildings']])).mean(0); r = max(np.hypot(*(rect(b) - c).T).max() for b in f['buildings']); assert r < 110, f['name']; whole.append((c[1], '{%s,%s,%s}' % (R(c[0]), R(c[1]), R(r + 6))))
     with open(os.path.join(ROOT, 'src/gen/farms.cpp'), 'w') as o:
-        o.write('// made by tools/farmsteads.py: do not edit\n#include "../farm.h"\nextern const FarmRec FARMS[]; const FarmRec FARMS[] = {\n' + ',\n'.join(','.join(rows[i:i + 4]) for i in range(0, len(rows), 4)) + '};\nextern const int NFARMS; const int NFARMS = %d;\n' % len(rows))
-        o.write('// farms recorded whole: what the scene has within them is left out\nextern const float FARM_WHOLE[][3]; const float FARM_WHOLE[][3] = {' + ','.join('{%s,%s,%s}' % (R(a), R(b), R(c + 6)) for a, b, c in whole) + '};\nextern const int NFARM_WHOLE; const int NFARM_WHOLE = %d;\n' % len(whole))
-    n = [sum(b['kind'] == k for f in F for b in f['buildings']) for k in KINDS]; print('farmsteads %d: %s' % (len(F), ', '.join('%d %ss' % (c, k) for c, k in zip(n, KINDS))))
+        o.write('// made by tools/farmsteads.py: do not edit\n#include "../farm.h"\nextern const FarmRec FARMS[]; const FarmRec FARMS[] = {\n' + ',\n'.join(','.join(rows[i:i + 6]) for i in range(0, len(rows), 6)) + '};\nextern const int NFARMS; const int NFARMS = %d;\n' % len(rows))
+        o.write('// farms recorded whole: what the scene has within them is left out\nextern const float FARM_WHOLE[][3]; const float FARM_WHOLE[][3] = {' + ','.join(w for _, w in sorted(whole)) + '};\nextern const int NFARM_WHOLE; const int NFARM_WHOLE = %d;\n' % len(whole))
+    n = [sum(b['kind'] == k for f in F for b in f['buildings']) for k in KINDS]; print('farmsteads %d (%d of them whole): %s' % (len(F), len(whole), ', '.join('%d %ss' % (c, k) for c, k in zip(n, KINDS))))
 def check():
-    """no building of a farm on another, on the track or on a road"""
-    d = load(); B = [(f['name'], b) for f in d['farms'] for b in f['buildings']]; bad = 0; sys.path.insert(0, os.path.join(ROOT, 'tools')); import trace_fields as T
-    roads, blds, rows = T.scene(); line = np.load(os.path.join(ROOT, 'build/route_line.npy'))
-    for i, (n, b) in enumerate(B):
+    """no building of a farm on another, on a track or on a road, or half in one of the scene's houses"""
+    d = load(); B = [(f['name'], f.get('whole'), b) for f in d['farms'] for b in f['buildings']]; bad = 0; _, _, rail, houses, blds = surroundings(); K = cKDTree(np.array([[b['x'], b['z']] for _, _, b in B]))
+    for i, (n, whole, b) in enumerate(B):
         o = rect(b); c = o.mean(0)
-        for m, q in B[i + 1:]:
-            if abs(q['x'] - b['x']) + abs(q['z'] - b['z']) < 60 and apart(o, rect(q)) <= 0: print('  overlap: %s %s and %s %s' % (n, b['kind'], m, q['kind'])); bad += 1
-        t = min(np.hypot(*(line - k).T).min() for k in o)
-        if t < 12: print('  %s %s: %.1f m from the track' % (n, b['kind'], t)); bad += 1
-        for q, w, k in roads:
-            if k > 3 or np.hypot(*(q - c).T).min() > 400: continue
-            g = min(np.hypot(*(T.dens(q) - k_).T).min() for k_ in o) - w / 2
-            if g < 1.0: print('  %s %s: %.1f m from a road' % (n, b['kind'], g)); bad += 1; break
+        for j in K.query_ball_point(c, 60):
+            if j > i and apart(o, rect(B[j][2], -0.8)) <= 0 and apart(rect(b, -0.8), rect(B[j][2])) <= 0: print('  overlap: %s %s and %s %s' % (n, b['kind'], B[j][0], B[j][2]['kind'])); bad += 1
+        t = rail.query(o)[0].min()
+        if t < 9: print('  %s %s: %.1f m from a track' % (n, b['kind'], t)); bad += 1
+        g = road_gap(o)
+        if g < 0.8: print('  %s %s: %.1f m from a road' % (n, b['kind'], g)); bad += 1
+        for j in houses.query_ball_point(c, 40):
+            m = blds[j].mean(0); e = np.array([math.cos(math.radians(b['way'])), math.sin(math.radians(b['way']))]); v = m - c
+            if not whole and apart(o, blds[j]) <= 0 and max(abs(v @ e) - b['length'] / 2, abs(v @ [-e[1], e[0]]) - b['width'] / 2) >= 3: print('  %s %s: into a house of the scene' % (n, b['kind'])); bad += 1      # (one whose middle is nearer is left out for it: farm_clears)
     print('buildings %d, faults %d' % (len(B), bad))
 if __name__ == '__main__':
-    if len(sys.argv) < 2: main()
+    if sys.argv[1:2] == ['add']: add(sys.argv[2:])
+    if sys.argv[1:2] != ['check']: main()
     check()

@@ -9,6 +9,7 @@
 #include "freight.h"
 #include "freight_run.h"
 #include "freight_move.h"
+#include "fields.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -1495,7 +1496,7 @@ static int station_marks(double* mark) {
 static void build_far_ground() {
     if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); }
     bool snow = g->world.season.snow;
-    Col land = snow ? rgb(0.84, 0.86, 0.90) : rgb(0.31, 0.40, 0.21), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
+    Col land = snow ? rgb(0.84, 0.86, 0.90) : fields_far(), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
     MeshBuilder mb;
     u32 v = mb.vert(V3{0, 0, 0}, V3{0, 1, 0}, land);
     for (int k = 0; k <= 32; k++) { double a = 2 * PI * k / 32; mb.vert(V3{m_cos(a) * 55000, 0, m_sin(a) * 55000}, V3{0, 1, 0}, land); }

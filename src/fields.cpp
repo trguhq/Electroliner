@@ -1,6 +1,6 @@
 #include "fields.h"
 
-extern const double FIELD_TURN; extern const FieldRow FIELD_ROW;
+extern const FieldRow FIELD_ROW; extern const int FIELD_FROM[][2];
 extern const FieldRec FIELDS[]; extern const int NFIELDS;
 extern const FieldEdge FIELD_EDGES[]; extern const int NFIELD_EDGES;
 FieldFaults FIELD_FAULTS = {0, 0, 0, 0, 0, 0, 0};
@@ -12,19 +12,20 @@ namespace {
 // same for all, so that none runs exactly through a corner of the ground's own grid, which stands at round figures.)
 const double BAND = 64.0, OFFX = 0.00137, OFFZ = 0.00071;
 struct Edge { double x0, z0, x1, z1; int l, r; };
-double LOX, LOZ, HIX, HIZ; int NBANDS = 0; int *BAND_AT = nullptr, *BAND_LIST = nullptr; double* BOX = nullptr;
-int DAY = 185; bool SNOW = false;
-Edge edge(int i) { const FieldEdge& e = FIELD_EDGES[i]; return Edge{e.x0 + OFFX, e.z0 + OFFZ, e.x1 + OFFX, e.z1 + OFFZ, e.l, e.r}; }
+double LOX, LOZ, HIX, HIZ; int NBANDS = 0; int *BAND_AT = nullptr, *BAND_LIST = nullptr; float* BOX = nullptr;
+int DAY = 185; bool SNOW = false; double GREEN = 1;
+// (summed in whole tenths before anything else: a point that two edges share comes out the same from both)
+Edge edge(int i) { const FieldEdge& e = FIELD_EDGES[i]; const int *o = FIELD_FROM[i >> 8]; return Edge{(o[0] + e.x0) * 0.1 + OFFX, (o[1] + e.z0) * 0.1 + OFFZ, (o[0] + e.x1) * 0.1 + OFFX, (o[1] + e.z1) * 0.1 + OFFZ, e.l, e.r}; }
 int band_of(double z) { return (int)m_floor((z - LOZ) / BAND); }
 int first_band(const Edge& e) { return band_of(m_min(e.z0, e.z1)); }
 void bands() {
     if (NBANDS || !NFIELD_EDGES) return;
-    LOX = LOZ = 1e30; HIX = HIZ = -1e30; BOX = (double*)el_alloc(sizeof(double) * 4 * (usize)NFIELDS);
-    for (int f = 0; f < NFIELDS; f++) { double* b = BOX + f * 4; b[0] = b[1] = 1e30; b[2] = b[3] = -1e30; }
+    LOX = LOZ = 1e30; HIX = HIZ = -1e30; BOX = (float*)el_alloc(sizeof(float) * 4 * (usize)NFIELDS);
+    for (int f = 0; f < NFIELDS; f++) { float* b = BOX + f * 4; b[0] = b[1] = 1e30f; b[2] = b[3] = -1e30f; }
     for (int i = 0; i < NFIELD_EDGES; i++) {
         const Edge e = edge(i); const double x0 = m_min(e.x0, e.x1), x1 = m_max(e.x0, e.x1), z0 = m_min(e.z0, e.z1), z1 = m_max(e.z0, e.z1);
         LOX = m_min(LOX, x0); HIX = m_max(HIX, x1); LOZ = m_min(LOZ, z0); HIZ = m_max(HIZ, z1);
-        for (int s = 0; s < 2; s++) { double* b = BOX + (s ? e.r : e.l) * 4; b[0] = m_min(b[0], x0); b[1] = m_min(b[1], z0); b[2] = m_max(b[2], x1); b[3] = m_max(b[3], z1); }
+        for (int s = 0; s < 2; s++) { float* b = BOX + (s ? e.r : e.l) * 4; b[0] = (float)m_min(b[0], x0); b[1] = (float)m_min(b[1], z0); b[2] = (float)m_max(b[2], x1); b[3] = (float)m_max(b[3], z1); }
     }
     NBANDS = band_of(HIZ) + 1; BAND_AT = (int*)el_alloc(sizeof(int) * (usize)(NBANDS + 1));
     for (int b = 0; b <= NBANDS; b++) BAND_AT[b] = 0;
@@ -61,60 +62,71 @@ double along(const double (*q)[2], int n, double d) {               // a figure 
 struct Hue { double r, g, b; };
 Hue mix(Hue a, Hue b, double t) { return Hue{a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t}; }
 Hue operator*(Hue a, double k) { return Hue{a.r * k, a.g * k, a.b * k}; }
+Hue operator+(Hue a, Hue b) { return Hue{a.r + b.r, a.g + b.g, a.b + b.b}; }
 Col col(Hue h) { return rgb(h.r, h.g, h.b); }
 // ground: the field's own colour; rows: of the crop as it stands, at the ground and at its top; space between rows, half the width
 // of one and its height; blot: how blotchy the ground is; shocks: 1 of oats, 2 of corn
 struct Look { Hue ground, foot, top; double space, half, high, blot; int shocks; };
-Vec<Look> LOOKS;
-// ASSUMED throughout: the usual round of the year on a Wisconsin dairy farm of the time. Oats sown in April, cut and shocked about the end
-// of July and threshed by the middle of August; corn planted about the 20th of May, "knee high by the fourth of July", over a man's
-// head by August, cut and shocked from the middle of September; hay cut three times from the middle of June.
+struct Known { int field, stamp; Look look; } LOOKS[128]; int STAMP = 1;      // the last ones asked for (a field's look goes by the field and the day alone)
+// ASSUMED throughout: the usual round of the year on a Wisconsin dairy farm of the time. The ground ploughed in the fall or from the end of
+// March; oats sown in April, cut and shocked about the end of July and threshed by the middle of August, clover coming up in their stubble; corn
+// planted about the 20th of May, "knee high by the fourth of July", over a man's head by August, cut and shocked from the middle of
+// September, and some shocks left out for the winter; hay cut three times from the middle of June. Grass and hay green and fade with the
+// grass beside the railroad (GREEN: world.h, Season).
 Look look_of(int f) {
-    const int c = FIELDS[f].crop; const double d = DAY, u = hash2(f, 11), v = hash2(f, 12), tone = 0.94 + 0.12 * hash2(f, 13);
-    const Hue soil = Hue{0.405, 0.325, 0.240} * (0.92 + 0.16 * v), dead = {0.50, 0.44, 0.27}, straw = {0.70, 0.615, 0.40};
-    const double alive = d < 95 ? 0.15 : d < 125 ? 0.15 + 0.85 * (d - 95) / 30 : d < 285 ? 1 : d < 325 ? 1 - 0.8 * (d - 285) / 40 : 0.2;
+    const int c = FIELDS[f].crop; const double d = DAY, u = hash2(f, 11), v = hash2(f, 12), tone = 0.94 + 0.12 * hash2(f, 13), t = hash2(f, 14);
+    const Hue soil = Hue{0.405, 0.325, 0.240} * (0.92 + 0.16 * v), dead = {0.50, 0.44, 0.27}, straw = {0.70, 0.615, 0.40}, stub = mix(soil, straw, 0.50);
+    const double alive = m_clamp((GREEN - 0.2) / 0.7, 0.10, 1);
+    const bool fall = t < 0.35; const double ploughed = fall ? 296 + 34 * u : 90 + 38 * u;      // a third of the corn and oat ground is ploughed in the fall; the day it is
+    double snowed = 0.95;                                                // how well snow covers it
     Look k = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, 0, 0, 0, 0.05, 0};
     if (c == CROP_PASTURE) k.ground = mix(dead, mix(Hue{0.365, 0.420, 0.210}, Hue{0.45, 0.43, 0.24}, 0.5 * ease((d - 190) / 40)), alive), k.blot = 0.09;
     else if (c == CROP_HAY) {
         const double cuts[3] = {156 + 18 * u, 201 + 14 * u, 246 + 14 * u}; double since = 60;
         for (int i = 0; i < 3; i++) if (d >= cuts[i]) since = d - cuts[i];
         const double grown = d < 105 ? 0.05 : m_min(0.10 + 0.40 * (since < 60 ? since / 36 : (d - 105) / 50), 0.46) * (d > 290 ? 0.4 : 1);
-        const Hue lush = v < 0.4 ? Hue{0.275, 0.375, 0.185} : v < 0.75 ? Hue{0.305, 0.400, 0.195} : Hue{0.350, 0.415, 0.230}, cut = {0.49, 0.485, 0.285};
-        k.ground = mix(dead, mix(cut, lush, ease((grown - 0.1) / 0.2)), alive); k.blot = 0.04;
+        const Hue lush = v < 0.4 ? Hue{0.275, 0.375, 0.185} : v < 0.75 ? Hue{0.305, 0.400, 0.195} : Hue{0.350, 0.415, 0.230}, cut = {0.49, 0.485, 0.285}, fresh = {0.345, 0.445, 0.200};
+        k.ground = mix(dead, mix(cut, mix(fresh, lush, ease((d - 112) / 34)), ease((since - 2) / 10)), alive); k.blot = 0.04;
         if (since < 4) k.foot = Hue{0.42, 0.45, 0.24}, k.top = Hue{0.56, 0.56, 0.33}, k.space = 5.2, k.half = 0.62, k.high = 0.34;      // mown, and raked into windrows
         else if (grown > 0.2) k.foot = k.ground * 0.92, k.top = k.ground * 1.05, k.space = 2.4, k.half = 1.2, k.high = grown;
     } else if (c == CROP_OATS) {
         static const double H[][2] = {{108, 0}, {130, 0.12}, {157, 0.42}, {182, 0.95}, {198, 0.90}};
         const double reaped = 203 + 10 * u, gone = reaped + 14 + 6 * v; const Hue green = mix(Hue{0.375, 0.450, 0.250}, Hue{0.460, 0.490, 0.305}, ease((d - 165) / 20)), gold = {0.73, 0.61, 0.35};
-        if (d < 108) k.ground = soil, k.blot = 0.10;
+        if (d < 108) k.ground = fall || d >= ploughed - 14 ? soil : stub, k.blot = 0.10, snowed = fall ? 0.62 : 0.84;      // (on last year's corn ground)
         else if (d < reaped) {
             const double h = along(H, 5, d); k.ground = mix(soil, mix(green, gold, ease((d - 183) / 18)), ease((h - 0.02) / 0.2)); k.blot = 0.05;
             if (h > 0.2) k.foot = k.ground * 0.92, k.top = k.ground * 1.05, k.space = 2.4, k.half = 1.2, k.high = h;
-        } else { k.ground = mix(mix(straw, Hue{0.42, 0.46, 0.23}, 0.75 * ease((d - reaped - 12) / 40)), dead, ease((d - 285) / 40)); k.shocks = d < gone ? 1 : 0; }
+        } else { k.ground = mix(dead, mix(straw, Hue{0.42, 0.46, 0.23}, 0.75 * ease((d - reaped - 12) / 40)), d < 285 ? 1 : m_max(alive, 0.25)); k.shocks = d < gone ? 1 : 0; }
     } else if (c == CROP_CORN) {
         static const double H[][2] = {{140, 0.02}, {157, 0.17}, {170, 0.36}, {185, 0.80}, {200, 1.70}, {214, 2.30}};
         const double cut = 262 + 26 * u; const Hue young = {0.310, 0.415, 0.185}, full = {0.220, 0.335, 0.140}, ripe = {0.62, 0.52, 0.33};
-        const bool silage = v < 0.45;                                    // cut for the silo or shocked; the rest stands ripe to be husked in the field
-        if (d < 140) k.ground = soil, k.blot = 0.10;
+        const bool silage = v < 0.45, left = v < 0.10;                   // cut for the silo or shocked; the rest stands ripe to be husked in the field; a few keep their shocks till spring
+        if (d < 140) k.ground = fall || d >= ploughed ? soil : stub, k.blot = 0.10, snowed = fall ? 0.62 : 0.80;
         else if (d < cut || (!silage && d < 318)) {
             const double h = along(H, 6, d), dry = ease((d - 248) / 26); const Hue crop = mix(mix(young, full, ease((h - 0.3) / 1.2)), ripe, dry);
             k.ground = mix(soil, crop * 0.86, m_clamp(0.14 + 0.62 * h, 0, 0.88)); k.blot = 0.10 - 0.05 * m_min(h, 1);
             k.foot = crop * 0.72; k.top = mix(crop * 1.06, Hue{0.52, 0.50, 0.27}, 0.55 * ease((d - 203) / 8) * (1 - dry)); k.space = 1.07; k.half = m_min(0.10 + 0.14 * h, 0.40); k.high = h;
-        } else k.ground = mix(soil, straw, 0.45), k.blot = 0.08, k.shocks = silage && v < 0.25 && d < 330 ? 2 : 0;
+        } else k.ground = d >= (silage ? ploughed : 332) && fall ? soil : stub, k.blot = 0.08, k.shocks = silage && v < 0.25 && d < (left ? 400 : 324) ? 2 : 0, snowed = fall ? 0.62 : 0.80;
+        if (d < 80 && left && !fall) k.shocks = 2;
+        if (!k.space && k.ground.r == stub.r) k.foot = straw * 0.74, k.top = straw * 0.96, k.space = 1.07, k.half = 0.055, k.high = 0.15;      // its stubble, in the rows it stood in
     } else if (c == CROP_VEG) {
         const Hue kinds[3] = {{0.420, 0.495, 0.415}, {0.250, 0.355, 0.175}, {0.320, 0.415, 0.195}}; const Hue crop = kinds[(int)(u * 2.99)], muck = soil * 0.84;      // cabbage, potatoes, beets or onions
-        const double g = ease((d - 135) / 65), end = 268 + 25 * v;
+        const double g = ease((d - 135) / 65), end = 268 + 25 * v; snowed = 0.70;
         if (d < 135 || d > end) k.ground = muck, k.blot = 0.09;
         else k.ground = mix(muck, crop * 0.88, 0.12 + 0.62 * g), k.blot = 0.08, k.foot = crop * 0.74, k.top = crop * 1.05, k.space = 0.92, k.half = 0.12 + 0.20 * g, k.high = 0.10 + 0.34 * g;
-    } else if (c == CROP_WOODS) k.ground = Hue{0.275, 0.272, 0.165}, k.blot = 0.10;      // the floor of a wood
-    else k.ground = Hue{0.475, 0.430, 0.330}, k.blot = 0.07;                              // a farmyard's trodden ground
+    } else if (c == CROP_WOODS) k.ground = Hue{0.275, 0.272, 0.165}, k.blot = 0.10, snowed = 0.72;      // the floor of a wood
+    else k.ground = Hue{0.475, 0.430, 0.330}, k.blot = 0.07, snowed = 0.78;                             // a farmyard's trodden ground
     if (SNOW) {
-        const Hue snow = {0.86, 0.88, 0.93}; const double lies = c == CROP_WOODS ? 0.72 : c == CROP_CORN ? 0.86 : 0.93;
-        k.ground = mix(k.ground, snow, lies); k.space = 0; k.blot *= 0.4; k.shocks = 0;
+        const Hue snow = {0.86, 0.88, 0.93}; k.ground = mix(k.ground, snow, snowed); k.blot *= 0.5;
+        if (c == CROP_CORN && k.high > 0 && k.high < 0.2) k.foot = mix(k.foot, snow, 0.35), k.high = 0.17; else k.space = 0;      // (only the stubble stands out of it)
     }
     k.ground = k.ground * tone; k.foot = k.foot * tone; k.top = k.top * tone; return k;
 }
-const Look& look(int f) { if (!LOOKS.n) { LOOKS.reserve(NFIELDS); for (int i = 0; i < NFIELDS; i++) LOOKS.push(look_of(i)); } return LOOKS[f]; }
+Hue woods_far() {                                                        // a wood's crowns, or its bare branches over its floor
+    if (SNOW) return Hue{0.60, 0.60, 0.62};
+    return DAY < 110 || DAY >= 310 ? Hue{0.34, 0.30, 0.23} : DAY < 150 ? Hue{0.31, 0.43, 0.17} : DAY < 265 ? Hue{0.19, 0.33, 0.14} : Hue{0.46, 0.31, 0.12};      // (when they turn: world.cpp, season_of, tree())
+}
+const Look& look(int f) { Known& k = LOOKS[f & 127]; if (k.field != f || k.stamp != STAMP) k = Known{f, STAMP, look_of(f)}; return k.look; }
 // a slow, smooth unevenness of the ground, -1 to 1: it goes by the place alone
 double lie(double x, double z) {
     const double g = 74.0, a = x / g, b = z / g; const int i = (int)m_floor(a), j = (int)m_floor(b); const double u = ease(a - i), v = ease(b - j);
@@ -131,10 +143,18 @@ struct Half { int from, to, label; double ang; bool used; };
 double turn_of(double dx, double dz) { const double s = m_abs(dx) + m_abs(dz); if (s < 1e-30) return 0; const double p = dz / s; return dx < 0 ? 2 - p : dz < 0 ? 4 + p : p; }      // grows with the angle, 0 to 4 once round
 }
 
-void fields_season(int day, bool snow) { DAY = day > 0 ? day : 185; SNOW = snow; LOOKS.n = 0; }
+void fields_season(int day, bool snow, double green) { DAY = day > 0 ? day : 185; SNOW = snow; GREEN = m_clamp(green, 0, 1); STAMP++; }
 bool fields_in(double x0, double z0, double x1, double z1) { bands(); return !FIELDS_OFF && NBANDS && x1 >= LOX && x0 <= HIX && z1 >= LOZ && z0 <= HIZ; }
 int field_crop(int f) { return FIELDS[f].crop; }
-bool field_box(int f, double& x0, double& z0, double& x1, double& z1) { bands(); if (!NBANDS || f <= 0 || f >= NFIELDS) return false; const double* b = BOX + f * 4; x0 = b[0]; z0 = b[1]; x1 = b[2]; z1 = b[3]; return true; }
+Col fields_far() {
+    Hue s = {0, 0, 0}; const int n = 300; if (NFIELDS < 2 * n) return rgb(0.31, 0.40, 0.21);
+    for (int i = 0; i < n; i++) {
+        const int f = 1 + (int)((long long)(NFIELDS - 1) * i / n); const Look& k = look(f); const double cover = k.space > 0 ? m_min(k.high, 1) * (k.half > 1 ? 1 : 0.8) : 0;      // (what stands high hides the ground under it)
+        s = s + (FIELDS[f].crop == CROP_WOODS ? woods_far() : mix(k.ground, k.top, cover)) * (1.0 / n);
+    }
+    return col(s);
+}
+bool field_box(int f, double& x0, double& z0, double& x1, double& z1) { bands(); if (!NBANDS || f <= 0 || f >= NFIELDS) return false; const float* b = BOX + f * 4; x0 = b[0]; z0 = b[1]; x1 = b[2]; z1 = b[3]; return true; }
 int field_at(double x, double z) {
     bands(); if (!NBANDS || x < LOX || x > HIX || z < LOZ || z > HIZ) return 0;
     const int b = band_of(z); double near = 1e30; int f = 0;             // the first edge met with going east: the field on this side of it
@@ -155,7 +175,7 @@ double field_edge_near(double x, double z, double most) {
 }
 double fields_railroad(double s, int sd) {
     const double k = (s - FIELD_ROW.from) / FIELD_ROW.every; if (k < 0 || k > FIELD_ROW.n - 1) return 0;
-    const int i = k >= FIELD_ROW.n - 1 ? FIELD_ROW.n - 2 : (int)k; const double u = k - i; const float* w = FIELD_ROW.wide + (sd > 0 ? 1 : 0); return w[i * 2] + (w[i * 2 + 2] - w[i * 2]) * u;
+    const int i = k >= FIELD_ROW.n - 1 ? FIELD_ROW.n - 2 : (int)k; const double u = k - i; const unsigned char* w = FIELD_ROW.wide + (sd > 0 ? 1 : 0); return (w[i * 2] + ((double)w[i * 2 + 2] - w[i * 2]) * u) / 8;
 }
 
 // one of the mesh's vertices again, in a field's colour
@@ -295,10 +315,9 @@ void field_rows(MeshBuilder& mb, V3 anchor, const RowTri& T) {
         const double b = side(P[0].x, P[0].z, x, z, P[2].x, P[2].z) / area, c = side(P[0].x, P[0].z, P[1].x, P[1].z, x, z) / area;
         out = T.out[0] + (T.out[1] - T.out[0]) * b + (T.out[2] - T.out[0]) * c; return P[0].y + (P[1].y - P[0].y) * b + (P[2].y - P[0].y) * c;
     };
-    const double ct = m_cos(FIELD_TURN), st = m_sin(FIELD_TURN);
     for (int q = 0; q < nf; q++) {
         const int f = fs[q]; const Look& k = look(f); const double lean = k.half > 1 ? 0.30 : 0.80, rise = m_sqrt(1 - lean * lean);      // (a stand without rows is one gently ribbed cover)
-        const double dx = FIELDS[f].way ? -st : ct, dz = FIELDS[f].way ? ct : st, px = -dz, pz = dx;      // along a row, and across to the next
+        const double turn = FIELDS[f].turn * (PI / 3600), ct = m_cos(turn), st = m_sin(turn), dx = FIELDS[f].way ? -st : ct, dz = FIELDS[f].way ? ct : st, px = -dz, pz = dx;      // along a row, and across to the next
         if (k.shocks) {                                                   // in rows, as the binder dropped the sheaves
             const double su = k.shocks == 1 ? 9.0 : 11.0, sv = k.shocks == 1 ? 12.0 : 11.0; double u0 = 1e30, u1 = -1e30, v0 = 1e30, v1 = -1e30;
             for (int i = 0; i < 3; i++) { const double u = P[i].x * dx + P[i].z * dz, v = P[i].x * px + P[i].z * pz; u0 = m_min(u0, u); u1 = m_max(u1, u); v0 = m_min(v0, v); v1 = m_max(v1, v); }

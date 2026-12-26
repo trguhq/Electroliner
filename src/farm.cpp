@@ -126,14 +126,18 @@ void silo(const Frame3& f, double r, double low, bool close, int seed) {
 }
 }
 
-void farm_building(MeshBuilder& mb, V3 c, const FarmRec& r, double low, bool close, bool snow) {
+Farm farm_at(int i) { const FarmRec& r = FARMS[i]; const double a = r.way * (PI / 18000); return Farm{r.x, r.z, m_cos(a), m_sin(a), r.len * 0.25, r.wid * 0.25, r.kind, r.seed}; }
+int farms_from(double z) { int a = 0, b = NFARMS; while (a < b) { const int m = (a + b) / 2; if (FARMS[m].z < z) a = m + 1; else b = m; } return a; }
+void farm_building(MeshBuilder& mb, V3 c, const Farm& r, double low, bool close, bool snow) {
     const Frame3 f = {&mb, c, V3{r.ex, 0, r.ez}, V3{-r.ez, 0, r.ex}}; const Paint p = paint(r.seed, snow); const int seed = r.seed * 251 + (int)m_floor(m_abs(r.x) * 3 + m_abs(r.z)) % 251;
     if (r.kind == FARM_BARN) barn(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SHED) shed(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SILO) silo(f, r.wid / 2, low, close, seed);
 }
 bool farm_clears(double x, double z, double reach) {
-    for (int i = 0; i < NFARM_WHOLE; i++) { const double dx = x - FARM_WHOLE[i][0], dz = z - FARM_WHOLE[i][1], r = FARM_WHOLE[i][2]; if (dx * dx + dz * dz < r * r) return true; }
-    for (int i = 0; i < NFARMS; i++) {
-        const FarmRec& f = FARMS[i]; if (f.kind == FARM_TREE) continue; const double dx = x - f.x, dz = z - f.z; if (m_abs(dx) > 60 || m_abs(dz) > 60) continue;
+    int a = 0, b = NFARM_WHOLE; while (a < b) { const int m = (a + b) / 2; if (FARM_WHOLE[m][1] < z - 120) a = m + 1; else b = m; }      // (they too lie from the north down; none reaches further than 120 m)
+    for (int i = a; i < NFARM_WHOLE && FARM_WHOLE[i][1] < z + 120; i++) { const double dx = x - FARM_WHOLE[i][0], dz = z - FARM_WHOLE[i][1], r = FARM_WHOLE[i][2]; if (dx * dx + dz * dz < r * r) return true; }
+    for (int i = farms_from(z - 60); i < NFARMS && FARMS[i].z < z + 60; i++) {
+        if (FARMS[i].kind == FARM_TREE || m_abs(x - FARMS[i].x) > 60) continue;
+        const Farm f = farm_at(i); const double dx = x - f.x, dz = z - f.z;
         const double u = m_abs(dx * f.ex + dz * f.ez) - f.len / 2, v = m_abs(-dx * f.ez + dz * f.ex) - f.wid / 2; if (m_max(u, v) < reach) return true;
     }
     return false;

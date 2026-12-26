@@ -41,7 +41,7 @@ static bool skip(const char* name) {
 #include <vector>
 #include <algorithm>
 #include "../src/fields.h"
-extern const double FIELD_TURN;
+extern const FieldRec FIELDS[];
 namespace fc {
 struct Pt { float x, y, z; bool operator<(const Pt& o) const { return x != o.x ? x < o.x : y != o.y ? y < o.y : z < o.z; } };
 struct Mesh3 { int kind, which; double area = 0; long tris = 0, up = 0, down = 0, slim = 0; std::map<std::pair<Pt, Pt>, int> open; };
@@ -60,7 +60,7 @@ static void rows(const MeshBuilder& mb, V3 at) {
     for (int i = 0; i + 5 < mb.v.n; i += 6) {
         const float *p = mb.v.d[i + 1].p, *q = mb.v.d[i + 4].p; const double x0 = p[0] + at.x, z0 = p[2] + at.z, x1 = q[0] + at.x, z1 = q[2] + at.z, l = hypot(x1 - x0, z1 - z0); double dx = (x1 - x0) / l, dz = (z1 - z0) / l; const int d = fabs(dx) > fabs(dz);
         if (d ? dx < 0 : dz < 0) { dx = -dx; dz = -dz; }
-        const double th = FIELD_TURN, ux = d ? cos(th) : -sin(th), uz = d ? sin(th) : cos(th), s0 = x0 * ux + z0 * uz, s1 = x1 * ux + z1 * uz; R.push_back(Row{d, -x0 * uz + z0 * ux, fmin(s0, s1), fmax(s0, s1)});
+        const int turn = FIELDS[field_at((x0 + x1) / 2, (z0 + z1) / 2)].turn; const double th = turn * 3.14159265358979 / 3600, ux = d ? cos(th) : -sin(th), uz = d ? sin(th) : cos(th), s0 = x0 * ux + z0 * uz, s1 = x1 * ux + z1 * uz; R.push_back(Row{d + 2 * turn, -x0 * uz + z0 * ux, fmin(s0, s1), fmax(s0, s1)});
     }
 }
 static int run(Sim& s) {
@@ -1204,6 +1204,7 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("FIELDSOFF")) FIELDS_OFF = true;          /* (the country without its fields, to weigh them) */
     if (getenv("FIELDCHECK")) return fc::run(s);      /* FIELDCHECK=s0,s1[,doy]: the farm land's ground there (src/fields.h), cut against whole: no gap, no overlap, no row twice */
     if (getenv("WATERAUDIT")) return water_audit(s, getenv("WATERAUDIT"));      /* the water against its mapped outlines (above; tools/water_audit.py) */
     if (getenv("XINGAUDIT")) {    /* streets cut off at the tracks' bed without a crossing: miles, metres out from our track, kind */
@@ -2447,7 +2448,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("SECTIONTRIS")) { /* every section of the line built once, as for a train: its number and the triangles of its own mesh, its lamplight
-                                    and its lattice near and far, one line each (SECTIONTRIS=file: written there). For working out what a frame
+                                    its lattice near and far and the crops in their rows, one line each (SECTIONTRIS=file: written there). For working out what a frame
                                     holds anywhere along the line without rendering it: a frame draws the sections from 2000 m behind the train
                                     to 4500 m ahead. */
         sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
@@ -2458,7 +2459,7 @@ int main(int argc, char** argv) {
         for (double at = quality().loadBehind; at < route_length(*s.world.route) + quality().loadAhead; at += quality().loadBehind + quality().loadAhead - 100) {
             const double a = m_min(at, route_length(*s.world.route)); s.train.s = a; s.train.dir = 1; world_update(s.world, a, 0);
             for (int i = 0; i < n; i++) { const Section& c = s.world.sections[i]; if (!c.loaded || seen[i]) continue; seen[i] = true;
-                fprintf(f, "%d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3, (c.lights.nBlend + c.lights2.nBlend) / 3, (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3, (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3); }
+                fprintf(f, "%d %d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3, (c.lights.nBlend + c.lights2.nBlend) / 3, (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3, (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3, c.crops.nOpaque / 3); }
         }
         int got = 0; for (int i = 0; i < n; i++) got += seen[i];
         fclose(f); free(seen); printf("%d of %d sections\n", got, n);

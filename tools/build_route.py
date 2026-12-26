@@ -15,7 +15,7 @@ Coordinates: local tangent plane at the Howard stop node. x = east, z = south
 (so north is -z), y = height above the NAVD88 datum in metres.
 """
 import sys, os, re, math, json, urllib.request, xml.etree.ElementTree as ET
-from ways_not_in_1950 import WAYS_NOT_IN_1950
+from ways_not_in_1950 import WAYS_NOT_IN_1950, as_in_1950
 import ground_1950
 import numpy as np
 from PIL import Image

@@ -34,7 +34,7 @@ NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
                'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway',
                'West Ryan Road',
                'West Freshwater Way'}      # (Milwaukee's harbour district, laid out since 2000)      # (the relocated WI 100 on its overpass: Ryan Road of 1950 is today's East Ryan Road, crossed on the level)      # Milwaukee: all after 1950
-from ways_not_in_1950 import WAYS_NOT_IN_1950, NOT_BRIDGES_IN_1950      # single ways of later years, by id (tools/ways_not_in_1950.py)
+from ways_not_in_1950 import WAYS_NOT_IN_1950, NOT_BRIDGES_IN_1950, as_in_1950      # single ways of later years, by id (tools/ways_not_in_1950.py)
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -158,7 +158,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + (sort
             if e['id'] in NOT_BRIDGES_IN_1950: e['tags'] = {k_: v_ for k_, v_ in e.get('tags', {}).items() if k_ not in ('bridge', 'layer', 'bridge:structure')}
         elif e['type'] == 'node': xnodes[e['id']] = e
 for w in ways.values():
-    w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
+    as_in_1950(w); w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
 # ---- the parks that came after 1950 (data/parks_1950.json) ----
 # Parks of today's map that the air photographs of 1938, 1946 and 1951 show were not there. Such a park gives the scene
 # nothing: no lawn or trees, no walks, ball fields or buildings of its own, and no name board (tools/build_placards.py). What
@@ -1658,6 +1658,14 @@ _pll = np.array([unproj(x_, z_) for x_, z_ in _pts])
 np.savez_compressed(os.path.join(LDIR, 'candidates.npz'), id=np.array([c_[0] for c_ in _cand_dump], np.int64), year=np.array([c_[1] for c_ in _cand_dump], np.int32),
                     conf=np.array([c_[2] for c_ in _cand_dump], np.int8), tag=np.array([c_[3] for c_ in _cand_dump], np.int32), typ=np.array([c_[4] for c_ in _cand_dump], np.int8),
                     first=_n.astype(np.int64), latlon=_pll.astype(np.float64))
+# The open country (tools/country_houses.py, data/open_country_1950.json): buildings the period photographs show were not there, among them the
+# stand-ins set on the fields south of Milwaukee where the freeway runs now.
+_oc_f = os.path.join(ROOT, 'data/open_country_1950.json')
+if os.path.exists(_oc_f):
+    _oc = json.load(open(_oc_f))['out']; _oct = cKDTree(np.array([o_[:2] for o_ in _oc])); _q = np.array([b_[7].mean(0) for b_ in blds]); _dd, _kk = _oct.query(_q); _hit = _dd < 0.6; _why = {}
+    for i_ in np.nonzero(_hit)[0]: la_, lo_ = unproj(*_q[i_]); _why[('%.6f' % la_, '%.6f' % lo_)] = _oc[_kk[i_]]
+    rows = [r_ if (r_[1], r_[2]) not in _why or not r_[8] else r_[:8] + (0, 'dropped: open country, %s (%d)' % (_why[(r_[1], r_[2])][6], _why[(r_[1], r_[2])][5]), '') for r_ in rows]
+    blds = [b_ for b_, h_ in zip(blds, _hit) if not h_]; print('open country: %d buildings left out by the period photographs, of %d listed' % (_hit.sum(), len(_oc)))
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
 # left out (a subdivision's loops and courts on what was open country). Through roads stay.
