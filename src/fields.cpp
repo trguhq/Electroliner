@@ -149,6 +149,7 @@ double turn_of(double dx, double dz) { const double s = m_abs(dx) + m_abs(dz); i
 void fields_season(int day, bool snow, double green) { DAY = day > 0 ? day : 185; SNOW = snow; GREEN = m_clamp(green, 0, 1); STAMP++; }
 bool fields_in(double x0, double z0, double x1, double z1) { bands(); return !FIELDS_OFF && NBANDS && x1 >= LOX && x0 <= HIX && z1 >= LOZ && z0 <= HIZ; }
 int field_crop(int f) { return FIELDS[f].crop; }
+Col field_land(int f, double x, double z) { return ground_of(f, x, z); }
 Col fields_far() {
     Hue s = {0, 0, 0}; const int n = 300; if (NFIELDS < 2 * n) return rgb(0.31, 0.40, 0.21);
     for (int i = 0; i < n; i++) {

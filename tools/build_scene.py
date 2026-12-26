@@ -710,6 +710,13 @@ for nm_, ws_ in _byname.items():
         for w in drop_:
             if (kt.query(w['xz'])[0] < 45).mean() >= 0.6: _dual_drop.add(id(w))
 print('divided roads made two-lane: %d carriageways kept on the centre line, %d left out' % (len(_dual_mid), len(_dual_drop)))
+_dual_was = [(p_, q_) for w in ways.values() if id(w) in _dual_mid for p_, q_ in zip(w['xz'], _dual_mid[id(w)])]
+if _dual_was and _p50_streets:                                  # a restored street that ends on a carriageway goes with it onto the centre line
+    _dw = cKDTree(np.array([p_ for p_, _ in _dual_was]))
+    for w in _p50_streets:
+        for e_ in (0, -1):
+            d_, k_ = _dw.query(w['xz'][e_])
+            if d_ < 0.05: w['xz'] = np.array(w['xz']); w['xz'][e_] = _dual_was[k_][1]
 for w in ways.values():
     if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
 _strips = [(np.array(proj(*a_)), np.array(proj(*b_)), h_) for a_, b_, h_ in VIEW_STRIPS]
@@ -1733,6 +1740,25 @@ def _rebuilt(p):
     if _rn is None: return False
     seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 10)))[:, None]]) if len(p) > 1 else p
     return bool((_rn.query(seg)[0] < 42).any())
+# And a street a photograph of 1938 to 1951 shows was there, houses or none: the subdivisions about Skokie were graded and paved by 1930 and stood
+# empty until after the war (tools/streets_shown.py, data/streets_shown.json: the stretches of today's streets that show).
+_shown = {}
+if os.path.exists(os.path.join(ROOT, 'data/streets_shown.json')):
+    for i_, runs_ in json.load(open(os.path.join(ROOT, 'data/streets_shown.json')))['shown'].items():
+        w = ways.get(int(i_))
+        if w is None or len(w['xz']) < 2: continue
+        s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(w['xz'], axis=0).T))]); k_ = s_[-1] / max(max(r_[1] for r_ in runs_), s_[-1])
+        t_ = np.concatenate([np.arange(a_, b_ + 0.1, 3.0) for a_, b_ in runs_]) * k_; _shown[id(w)] = cKDTree(np.stack([np.interp(t_, s_, w['xz'][:, 0]), np.interp(t_, s_, w['xz'][:, 1])], 1))
+def _shown_part(p):
+    """the part of a piece of a street that is shown, None if hardly any is"""
+    k_ = _shown.get(_whole.get(id(p)))
+    if k_ is None: return None
+    q_ = np.vstack([a_ + (b_ - a_) * np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 3) + 1))[:-1, None] for a_, b_ in zip(p[:-1], p[1:])] + [p[-1:]]); on_ = np.nonzero(k_.query(q_)[0] < 3.5)[0]
+    if len(on_) < 4: return None
+    a_, b_ = int(on_[0]), int(on_[-1]); s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q_, axis=0).T))])
+    if s_[b_] - s_[a_] < min(20.0, 0.6 * s_[-1]): return None
+    if s_[a_] < 15 and s_[-1] - s_[b_] < 15: return p
+    n_ = q_[a_ if s_[a_] >= 15 else 0:(b_ if s_[-1] - s_[b_] >= 15 else len(q_) - 1) + 1]; r_ = [n_[0]] + [x_ for x_ in p[1:-1] if np.hypot(*(n_ - x_).T).min() < 0.01] + [n_[-1]]; r_ = np.array(r_); _whole[id(r_)] = _whole[id(p)]; return r_
 _n0 = len(roads)
 # A road that simply runs off straight into the distance is likely an old one (the section-line and
 # mile roads). It is judged by its whole length: the ways of one name joined end to end, not the
@@ -1803,7 +1829,12 @@ def _dense(p_, step_=4.0):
     return np.vstack([p_[i] + (p_[i + 1] - p_[i]) * np.linspace(0, 1, max(2, int(np.linalg.norm(p_[i + 1] - p_[i]) / step_) + 1))[:-1, None] for i in range(len(p_) - 1)] + [p_[-1:]])
 def _under_bridge(p_):
     return _btree is not None and len(p_) >= 2 and bool((_btree.query(_dense(p_))[0] < 9.0).any())
-roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _restored50(r[4]) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4])]
+_kept = []; _nshown = 0
+for r in roads:
+    if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _restored50(r[4]) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4]): _kept.append(r); continue
+    p_ = _shown_part(r[4])
+    if p_ is not None: _kept.append(r if p_ is r[4] else (sec_of(locate(p_.mean(0))[0][0]), r[1], r[2], r[3], p_)); _nshown += 1
+roads = _kept; print('side streets with no building of 1950 on them that a period photograph shows: %d pieces' % _nshown)
 if _btree is not None:
     _has = np.zeros(len(_bmid), bool)
     for r in roads:

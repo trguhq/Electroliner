@@ -160,6 +160,50 @@ static int run(Sim& s) {
     return bad || alone || over || ST.open || ST.thrice || ST.fence || FIELD_FAULTS.odd || FIELD_FAULTS.labels || FIELD_FAULTS.ears ? 1 : 0;
 }
 }
+// ---- streets the ground covers ----
+// BURIED=s0,s1[,least]: along every street as drawn (two metres at a time), where the ground as drawn stands more than a centimetre above its
+// roadway or a walk of its: metres of each, how deep at most, and the streets with `least` metres of it (4) or more
+namespace rb {
+struct Tri { V3 a, b, c; }; static std::map<std::pair<int, int>, std::vector<Tri>> G;
+static void mesh(int, int) {}
+static void tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind) return;
+    const int x0 = (int)floor(fmin(a.x, fmin(b.x, c.x)) / 16), x1 = (int)floor(fmax(a.x, fmax(b.x, c.x)) / 16), z0 = (int)floor(fmin(a.z, fmin(b.z, c.z)) / 16), z1 = (int)floor(fmax(a.z, fmax(b.z, c.z)) / 16);
+    for (int i = x0; i <= x1; i++) for (int j = z0; j <= z1; j++) G[{i, j}].push_back({a, b, c});
+}
+static double ground(double x, double z) {
+    double y = -1e9; auto f = G.find({(int)floor(x / 16), (int)floor(z / 16)}); if (f == G.end()) return y;
+    for (const Tri& t : f->second) {
+        const double d = (t.b.z - t.c.z) * (t.a.x - t.c.x) + (t.c.x - t.b.x) * (t.a.z - t.c.z); if (fabs(d) < 1e-9) continue;
+        const double u = ((t.b.z - t.c.z) * (x - t.c.x) + (t.c.x - t.b.x) * (z - t.c.z)) / d, v = ((t.c.z - t.a.z) * (x - t.c.x) + (t.a.x - t.c.x) * (z - t.c.z)) / d;
+        if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) y = fmax(y, u * t.a.y + v * t.b.y + (1 - u - v) * t.c.y);
+    }
+    return y;
+}
+static int run(Sim& s) {
+    double a = 0, b = 0, least = 4; sscanf(getenv("BURIED"), "%lf,%lf,%lf", &a, &b, &least); WORLD_AUDIT_TRI = tri; WORLD_AUDIT_MESH = mesh; world_audit(s.world, a, b); WORLD_AUDIT_TRI = nullptr; WORLD_AUDIT_MESH = nullptr;
+    const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; static Vec<V3> q; bool br = false, ov = false; double all = 0, way = 0, walk = 0, by[4][3] = {}; int n = 0;
+    for (int r = sc.roadSec[(int)(a / SECTION_LEN)]; r < sc.roadSec[(int)fmin(sc.nsec, ceil(b / SECTION_LEN))]; r++) {
+        const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || road.n < 2 || (road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK)) || !world_street_drawn(s.world, r, q, br, ov) || br || ov) continue;
+        double w0 = 0, k0 = 0, deep = 0; V3 at = q[0]; const double hw = road.width / 2, lift = road.kind <= 1 ? 0.15 : 0.13;
+        for (int i = 0; i + 1 < q.n; i++) {
+            V3 d = q[i + 1] - q[i]; const double L = hypot(d.x, d.z); if (L < 0.01) continue; const int m = (int)(L / 2) + 1; const double nx = -d.z / L, nz = d.x / L;
+            for (int k = 0; k < m; k++) {
+                const V3 c = q[i] + d * ((k + 0.5) / m); double p = 0, wk = 0;
+                for (double o : {-hw + 0.2, -hw / 2, 0.0, hw / 2, hw - 0.2}) p = fmax(p, ground(c.x + nx * o, c.z + nz * o) - c.y - lift);
+                for (double o : {-hw - 2.2, -hw - 1.7, -hw - 1.2, hw + 1.2, hw + 1.7, hw + 2.2}) wk = fmax(wk, ground(c.x + nx * o, c.z + nz * o) - c.y - 0.16);
+                double cs, cl; route_locate(rd, c.x, c.z, cs, cl); double* z = by[fabs(cl) < 100 ? 0 : fabs(cl) < 250 ? 1 : fabs(cl) < 480 ? 2 : 3]; z[0] += L / m; if (p > 0.01) z[1] += L / m; if (wk > 0.01) z[2] += L / m;
+                all += L / m; if (p > 0.01) w0 += L / m; if (wk > 0.01) k0 += L / m; if (fmax(p, wk) > deep) { deep = fmax(p, wk); at = c; }
+            }
+        }
+        way += w0; walk += k0; if (w0 + k0 < least) continue;
+        double ss, ll; route_locate(rd, at.x, at.z, ss, ll); n++; printf("street %d kind %d: roadway %.0f m, walks %.0f m under the ground, %.2f m at most at %.3f mi %+.0f m\n", r, road.kind, w0, k0, deep, ss / 1609.344, ll);
+    }
+    printf("streets %.1f km; under the ground: roadway %.0f m, walks %.0f m; streets with %.0f m of it or more: %d\n", all / 1000, way, walk, least, n);
+    const char* zn[4] = {"within 100 m of our track", "100 to 250 m", "250 to 480 m", "beyond"}; for (int i = 0; i < 4; i++) printf("  %s: streets %.1f km, roadway under the ground %.0f m (%.1f%%), walks %.0f m (%.1f%%)\n", zn[i], by[i][0] / 1000, by[i][1], 100 * by[i][1] / fmax(by[i][0], 1), by[i][2], 100 * by[i][2] / fmax(by[i][0], 1));
+    return 0;
+}
+}
 namespace wa {
 const double CELL = 2.0, REACH = 40.0; const int BN = 32; const double BS = CELL * BN;
 struct Block { int bx, bz; float* top; unsigned char* cls; short* in; short* near; };      // cls: 0 nothing, 1 ground, 2 ground in a water colour, 3 water
@@ -1099,6 +1143,7 @@ int main(int argc, char** argv) {
                 printf("node %d %d  %.1f %.1f | %.0f %+.0f | %.1f\n", i, j, x, z, ss, ll, grid_at(rd, i, j) * 0.1 + rd.gbase);
             }
     }
+    if (getenv("BURIED")) return rb::run(s);
     if (getenv("STREETGRADES")) {   /* every street as drawn: its number, its ends' levels, its steepest piece (over 4 m or more) and where that is */
         const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; const int total = sc.roadSec[sc.nsec]; static Vec<V3> q; bool br = false, ov = false;
         for (int r = 0; r < total; r++) {

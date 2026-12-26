@@ -2597,9 +2597,9 @@ static double track_clear(const RouteData& rd, double x, double z, double* sOut 
 // line's gravel within 3.4 m of a track. paved (if given): where the street lies across the tracks, level with the rails:
 // there its edge has a low apron of its own paving (pavec) down to the ballast, so the surface has a made edge across
 // the track too. left: which way round its face goes. rise (if given): what it used, for the verge inside it.
-static Col bank_colour(const RouteData& rd, double x, double z) {
-    double fs, clear = track_clear(rd, x, z, &fs);
-    return snowed(clear < 3.4 ? ballast_own(fs).low : ground_colour(x, z, fs, 0.5, 0.5, 0.3), 0.5);
+static Col bank_colour(const RouteData& rd, double x, double z, double steep = 0.3) {
+    double fs, clear = track_clear(rd, x, z, &fs); const int f = clear < 3.4 ? 0 : field_at(x, z);
+    return f ? field_land(f, x, z) : snowed(clear < 3.4 ? ballast_own(fs).low : ground_colour(x, z, fs, 0.5, 0.5, steep), 0.5);
 }
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
@@ -2636,6 +2636,90 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         if (left) { mb.tri(a, a + 1, a + 2); mb.tri(a, a + 2, a + 3); } else { mb.tri(a + 1, a, a + 3); mb.tri(a + 1, a + 3, a + 2); }
     }
 }
+// Where two streets meet, neither's walks nor verges lie across the other's roadway (till 0.2.97 both ran on through every crossing). What a
+// section's streets keep clear of: the roadway of every ordinary street about it, in straight pieces; and of those, the ones near the street being drawn.
+struct Carriage { double ax, az, bx, bz, hw; int road, kind; };
+static Vec<Carriage> CARRIAGES, CARRIAGES_NEAR; static Carriage CARRIAGE_OWN; static int CARRIAGES_SEC = -1, CARRIAGES_GEN = -1; static const SceneData* CARRIAGES_FOR = nullptr;
+static void carriages_gather(const World& w, int idx, int r) {
+    const SceneData& sc = *w.scene;
+    if (CARRIAGES_SEC != idx || CARRIAGES_GEN != LINE_GEN || CARRIAGES_FOR != w.scene) {
+        CARRIAGES_SEC = idx; CARRIAGES_GEN = LINE_GEN; CARRIAGES_FOR = w.scene; CARRIAGES.n = 0;
+        for (int k = idx < 2 ? 0 : idx - 2; k <= idx + 2 && k < sc.nsec; k++)
+            for (int q = sc.roadSec[k]; q < sc.roadSec[k + 1]; q++) {
+                const SceneRoad& o = sc.roads[q]; const float* f = sc.rpts + o.first * 2;
+                if (o.kind > 3 || (o.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) continue;
+                for (int i = 0; i + 1 < o.n; i++, f += 2) CARRIAGES.push(Carriage{f[0], f[1], f[2], f[3], o.width / 2, q, o.kind});
+            }
+    }
+    CARRIAGES_NEAR.n = 0; const SceneRoad& road = sc.roads[r]; CARRIAGE_OWN = Carriage{0, 0, 0, 0, road.width / 2, r, road.kind}; const float* f = sc.rpts + road.first * 2; const double m = road.width / 2 + 4;
+    double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (int i = 0; i < road.n; i++) { x0 = m_min(x0, f[i * 2]); x1 = m_max(x1, f[i * 2]); z0 = m_min(z0, f[i * 2 + 1]); z1 = m_max(z1, f[i * 2 + 1]); }
+    for (int i = 0; i < CARRIAGES.n; i++) {
+        const Carriage& c = CARRIAGES[i]; const double h = c.hw + m;
+        if (c.road != r && m_max(c.ax, c.bx) > x0 - h && m_min(c.ax, c.bx) < x1 + h && m_max(c.az, c.bz) > z0 - h && m_min(c.az, c.bz) < z1 + h) CARRIAGES_NEAR.push(c);
+    }
+}
+// the stretches of the straight line from a to b (0 to 1) that lie in another street's roadway, in order; what is left between two is 0.8 m long or more
+// (grow: how far beyond the roadway's edge they reach; greater: only the streets this one gives way to, the main ones to a side street, then the wider)
+static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0.05, bool greater = false) {
+    int n = 0; const double dx = b.x - a.x, dz = b.z - a.z, len = m_sqrt(dx * dx + dz * dz);
+    if (len < 1e-6) return 0;
+    for (int i = 0; i < CARRIAGES_NEAR.n && n < most; i++) {
+        const Carriage& c = CARRIAGES_NEAR[i]; double ux = c.bx - c.ax, uz = c.bz - c.az; const double L = m_sqrt(ux * ux + uz * uz);
+        if (L < 0.01 || (greater && !(c.kind < CARRIAGE_OWN.kind || (c.kind == CARRIAGE_OWN.kind && (c.hw > CARRIAGE_OWN.hw + 0.01 || (c.hw > CARRIAGE_OWN.hw - 0.01 && c.road < CARRIAGE_OWN.road)))))) continue;
+        ux /= L; uz /= L; double t0 = 0, t1 = 1;
+        auto within = [&](double q, double d, double lo, double hi) {
+            if (m_abs(d) < 1e-9) { if (q < lo || q > hi) t1 = -1; return; }
+            const double u = (lo - q) / d, v = (hi - q) / d; t0 = m_max(t0, m_min(u, v)); t1 = m_min(t1, m_max(u, v));
+        };
+        within((a.z - c.az) * ux - (a.x - c.ax) * uz, dz * ux - dx * uz, -c.hw - grow, c.hw + grow); if (t1 - t0 < 1e-6) continue;
+        within((a.x - c.ax) * ux + (a.z - c.az) * uz, dx * ux + dz * uz, -0.05, L + 0.05); if (t1 - t0 < 1e-6) continue;
+        int j = n++; for (; j > 0 && out[j - 1][0] > t0; j--) { out[j][0] = out[j - 1][0]; out[j][1] = out[j - 1][1]; }
+        out[j][0] = t0; out[j][1] = t1;
+    }
+    int k = 0; const double least = greater ? 1e-6 : 0.8 / len;
+    for (int i = 0; i < n; i++) { if (k && out[i][0] < out[k - 1][1] + least) out[k - 1][1] = m_max(out[k - 1][1], out[i][1]); else { out[k][0] = out[i][0]; out[k][1] = out[i][1]; k++; } }
+    return k;
+}
+// a street's roadway, but where the whole width of it lies in the roadway of one it gives way to: that one's surface is the crossing's
+static void road_ribbon(MeshBuilder& mb, const V3* P, int n, double width, double lift, Col c, V3 anchor) {
+    static Vec<V3> run; run.n = 0; bool any = false; double L[8][2], R[8][2];
+    auto lay = [&]() { if (run.n >= 2) ribbon(mb, run.d, run.n, width, lift, c, anchor, nullptr, false, bankc()); run.n = 0; };
+    for (int pass = 0; pass < 2; pass++) {                       // (first whether there is any such place: most streets are laid whole)
+        if (pass && !any) { ribbon(mb, P, n, width, lift, c, anchor, nullptr, false, bankc()); return; }
+        bool open = true;
+        for (int i = 0; i + 1 < n; i++) {
+            const V3 a = P[i], b = P[i + 1]; V3 d = b - a; d.y = 0; const V3 r = normalize(cross(d, V3{0, 1, 0})) * (width / 2);
+            const int nl = carriage_spans(a - r, b - r, L, 8, -0.4, true), nr = nl ? carriage_spans(a + r, b + r, R, 8, -0.4, true) : 0; double cut[16][2]; int k = 0;
+            for (int x = 0; x < nl; x++) for (int y = 0; y < nr && k < 16; y++) { const double t0 = m_max(L[x][0], R[y][0]), t1 = m_min(L[x][1], R[y][1]); if (t1 - t0 > 1e-4) { cut[k][0] = t0; cut[k][1] = t1; k++; } }
+            if (k) any = true;
+            if (!pass) continue;
+            if (open && !run.n && !(k && cut[0][0] < 1e-4)) run.push(a);
+            for (int q = 0; q < k; q++) {
+                const V3 dip = {0, -0.05, 0};                     // (its end just under the other's surface: the two do not lie at quite one level)
+                if (run.n && cut[q][0] > 1e-4) run.push(a + (b - a) * cut[q][0] + dip);
+                lay(); open = cut[q][1] < 1 - 1e-4; if (open) run.push(a + (b - a) * cut[q][1] + dip);
+            }
+            if (!k) open = true;
+            if (open) run.push(b);
+        }
+    }
+    lay();
+}
+static void walk_ribbon(MeshBuilder& mb, const Vec<V3>& sw, V3 anchor) {
+    static Vec<V3> run; run.n = 0; const Col c = snowed(rgb(0.62, 0.61, 0.58), 0.6); double cut[16][2]; bool open = true;
+    auto lay = [&]() { if (run.n >= 2) ribbon(mb, run.d, run.n, 1.5, 0.16, c, anchor, nullptr, false, bankc()); run.n = 0; };
+    for (int i = 0; i + 1 < sw.n; i++) {
+        const V3 a = sw[i], b = sw[i + 1]; const int n = carriage_spans(a, b, cut, 16);
+        if (open && !run.n && !(n && cut[0][0] < 1e-4)) run.push(a);
+        for (int k = 0; k < n; k++) {
+            if (run.n && cut[k][0] > 1e-4) run.push(a + (b - a) * cut[k][0]);
+            lay(); open = cut[k][1] < 1 - 1e-4; if (open) run.push(a + (b - a) * cut[k][1]);
+        }
+        if (!n) open = true;
+        if (open) run.push(b);
+    }
+    lay();
+}
 // An ordinary street's edges where it stands above the ground: the verge between the roadway and each walk brought up to
 // them, and one bank outside each walk. (The roadway and both walks each had a skirt of their own, a wall or a bank by
 // turns, with the ground showing in the gaps between.)
@@ -2659,8 +2743,13 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             if (T[i] < 0.02 && T[i + 1] < 0.02) continue;
             V3 a0 = P[i] + R[i] * (width / 2), b0 = P[i] + R[i] * (width / 2 + 0.95), a1 = P[i + 1] + R[i + 1] * (width / 2), b1 = P[i + 1] + R[i + 1] * (width / 2 + 0.95);
             a0.y += lift * T[i] - 0.004; b0.y += 0.16 * T[i] - 0.004; a1.y += lift * T[i + 1] - 0.004; b1.y += 0.16 * T[i + 1] - 0.004;
-            Col vc = bank_colour(rd, (a0.x + b1.x) / 2, (a0.z + b1.z) / 2);
-            if (side < 0) mb.quad(b0 - anchor, b1 - anchor, a1 - anchor, a0 - anchor, vc); else mb.quad(a0 - anchor, a1 - anchor, b1 - anchor, b0 - anchor, vc);
+            Col vc = bank_colour(rd, (a0.x + b1.x) / 2, (a0.z + b1.z) / 2, 0.0);
+            double cut[8][2]; const int nc = carriage_spans((a0 + b0) * 0.5, (a1 + b1) * 0.5, cut, 8); double from = 0;
+            for (int k = 0; k <= nc; k++) {
+                const double to = k < nc ? cut[k][0] : 1; if (to - from < 1e-4) { from = k < nc ? cut[k][1] : 1; continue; }
+                const V3 p0 = a0 + (a1 - a0) * from, p1 = a0 + (a1 - a0) * to, q0 = b0 + (b1 - b0) * from, q1 = b0 + (b1 - b0) * to; from = k < nc ? cut[k][1] : 1;
+                if (side > 0) mb.quad(q0 - anchor, q1 - anchor, p1 - anchor, p0 - anchor, vc); else mb.quad(p0 - anchor, p1 - anchor, q1 - anchor, q0 - anchor, vc);      // (facing up: the other way about, till 0.2.97, it caught no light and lay black by the road)
+            }
         }
     }
 }
@@ -3890,6 +3979,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
         if (road.flags & ROAD_BRICK) c = rgb(0.42, 0.27, 0.22);                 // (Milwaukee: South 5th Street on from the part the track lies in)
         c = snowed(c, 0.32, h);                                                 // packed and dirty
+        if (!bridge && !overTrack) carriages_gather(w, idx, r); else CARRIAGES_NEAR.n = 0;
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
         auto emit = [&](const V3* P, int n, const double* D) {
             if (n < 2) return;
@@ -3899,7 +3989,8 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                 double ms, ml; route_locate(*w.route, P[n / 2].x, P[n / 2].z, ms, ml);
                 RIBBON_BANK = ground_colour(P[n / 2].x, P[n / 2].z, ms, 0.5, 0.5, 0.25); RIBBON_BANK_SET = true;
             }
-            ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, deck ? D : nullptr, deck, deck ? CONCRETE : bankc());
+            if (deck) ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, D, true, CONCRETE);
+            else road_ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor);
             RIBBON_CLIP.n = 0; RIBBON_BANK_SET = false;
             // (P is a stretch of pts, whose places by the line road_points noted, or in Milwaukee a piece cut at a kerb, with none)
             const bool own = P >= pts.d && P < pts.d + pts.n;
@@ -3922,7 +4013,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                             ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
                         }
                         if (ok) { sw.push(p); continue; }
-                        if (sw.n >= 2) ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, nullptr, false, bankc());
+                        if (sw.n >= 2) walk_ribbon(mb, sw, anchor);
                         sw.n = 0;
                     }
                     sw.release();

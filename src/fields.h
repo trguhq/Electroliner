@@ -16,6 +16,7 @@ void fields_season(int day, bool snow, double green);                    // the 
 bool fields_in(double x0, double z0, double x1, double z1);              // could any field lie in this box?
 int field_at(double x, double z);                                        // the field a place lies in, 0 none
 int field_crop(int f);
+Col field_land(int f, double x, double z);                               // the colour of a field's ground at a place in it
 Col fields_far();                                                        // the country's colour on the day from far off: all the fields and woods together
 bool field_box(int f, double& x0, double& z0, double& x1, double& z1);
 bool field_tree_row(int k, double& x0, double& z0, double& x1, double& z1, int& thick);      // the k-th boundary with a row of trees along it (false: no more)
