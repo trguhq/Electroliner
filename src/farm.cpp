@@ -124,13 +124,40 @@ void silo(const Frame3& f, double r, double low, bool close, int seed) {
     const V3 o = f.n, t = f.e; const double w = 0.45, d = 0.62; const Col ch = tint(c, 0.86); auto P = [&](double a, double b, double y) { return f.c + o * (r * 0.97 + b) + t * a + UP * y; };      // the chute down its side
     face(f, P(-w, d, 0.6), P(w, d, 0.6), P(w, d, H - 0.4), P(-w, d, H - 0.4), ch, o); for (int s = -1; s <= 1; s += 2) face(f, P(s * w, 0, 0.6), P(s * w, d, 0.6), P(s * w, d, H - 0.4), P(s * w, 0, H - 0.4), tint(ch, 0.9), t * s); face(f, P(-w, 0, H - 0.2), P(w, 0, H - 0.2), P(w, d, H - 0.4), P(-w, d, H - 0.4), tint(ch, 0.95), UP);
 }
+// One of the country estates' long houses (a farmhouse is drawn as the scene's other houses are): brick, brick painted white, or stone, two storeys under a steep
+// slate roof, its windows in rows one over the other, a chimney at each end and between. ASSUMED, but for its place, length and width.
+void manor(const Frame3& f, double L, double W, double low, bool close, int seed, bool snow) {
+    const double hl = L / 2, hw = W / 2, u = hash2(seed, 31), eave = 6.3; const Outline o = outline(hw, eave, false, m_min(W * 0.46, 5.4));
+    const Col brick = u < 0.40 ? rgb(0.47, 0.27, 0.21) : u < 0.75 ? rgb(0.79, 0.77, 0.71) : rgb(0.60, 0.56, 0.48), trim = rgb(0.84, 0.83, 0.78), slate = snow ? rgb(0.84, 0.86, 0.90) : hash2(seed, 32) < 0.6 ? rgb(0.28, 0.30, 0.33) : rgb(0.37, 0.32, 0.29);
+    const V3 A = at(f, -hl, -hw, 0), B = at(f, hl, -hw, 0), C = at(f, hl, hw, 0), D = at(f, -hl, hw, 0); const V3 side[4][3] = {{A, B, f.n * -1.0}, {C, D, f.n}, {B, C, f.e}, {D, A, f.e * -1.0}};
+    for (int k = 0; k < 4; k++) {
+        const double top = k < 2 ? under(o, hw) - 0.02 : eave - 0.35, panel = close ? 3.1 : 1e9, shade = close ? 0.02 : 0;
+        wall(f, side[k][0], side[k][1], low - 0.3, 0.45, tint(brick, 0.75), side[k][2], 1e9, 0, seed); wall(f, side[k][0], side[k][1], 0.45, 3.45, brick, side[k][2], panel, shade, seed + 40 + k, close, 1.25, 2.85, 1.15);
+        wall(f, side[k][0], side[k][1], 3.45, top, brick, side[k][2], panel, shade, seed + 50 + k, close, 4.15, 5.55, 1.15);
+        if (k >= 2) gable(f, o, k == 2 ? hl : -hl, hw, top, brick, k == 2 ? 1 : -1, false, seed);
+    }
+    roof(f, o, hl, 0.25, slate, close, seed + 3);
+    const double ridge = o.y[1]; const int n = L > 30 ? 4 : L > 22 ? 3 : 2;
+    for (int i = 0; i < n; i++) {                                        // the chimneys, through the ridge
+        const double c = -(hl - 0.9) + (L - 1.8) * i / (n - 1), a = 0.45, b = 0.8, y0 = ridge - 1.4, y1 = ridge + 1.35; auto P = [&](double s, double t, double y) { return at(f, c + s * a, t * b, y); }; const Col cb = tint(u < 0.75 ? rgb(0.47, 0.27, 0.21) : brick, 0.92);
+        for (int s = -1; s <= 1; s += 2) { face(f, P(s, -1, y0), P(s, 1, y0), P(s, 1, y1), P(s, -1, y1), cb, f.e * s); face(f, P(-1, s, y0), P(1, s, y0), P(1, s, y1), P(-1, s, y1), tint(cb, 0.93), f.n * s); }
+        face(f, P(-1, -1, y1), P(1, -1, y1), P(1, 1, y1), P(-1, 1, y1), tint(cb, 0.6), UP);
+    }
+    if (!close) return;
+    // the door in the middle of the front, on a step, under a flat hood
+    const double s = hash2(seed, 33) < 0.5 ? -1 : 1; const V3 out = f.n * s; door(f, at(f, 0, s * hw, 0.47), f.e, out, 1.5, 2.45, rgb(0.17, 0.23, 0.19), trim);
+    auto Q = [&](double x, double w, double y) { return at(f, x, s * (hw + w), y); };
+    for (int k = 0; k < 2; k++) { const double x = k ? 1.35 : 1.6, w = k ? 1.1 : 1.3, y0 = k ? 3.05 : low - 0.3, y1 = k ? 3.27 : 0.42; const Col c = k ? trim : rgb(0.58, 0.56, 0.52);
+        face(f, Q(-x, w, y0), Q(x, w, y0), Q(x, w, y1), Q(-x, w, y1), c, out); face(f, Q(-x, 0, y1), Q(x, 0, y1), Q(x, w, y1), Q(-x, w, y1), c, UP); face(f, Q(-x, 0, y0), Q(x, 0, y0), Q(x, w, y0), Q(-x, w, y0), tint(c, 0.7), UP * -1.0);
+        for (int e = -1; e <= 1; e += 2) face(f, Q(e * x, 0, y0), Q(e * x, w, y0), Q(e * x, w, y1), Q(e * x, 0, y1), tint(c, 0.92), f.e * e); }
+}
 }
 
 Farm farm_at(int i) { const FarmRec& r = FARMS[i]; const double a = r.way * (PI / 18000); return Farm{r.x, r.z, m_cos(a), m_sin(a), r.len * 0.25, r.wid * 0.25, r.kind, r.seed}; }
 int farms_from(double z) { int a = 0, b = NFARMS; while (a < b) { const int m = (a + b) / 2; if (FARMS[m].z < z) a = m + 1; else b = m; } return a; }
 void farm_building(MeshBuilder& mb, V3 c, const Farm& r, double low, bool close, bool snow) {
     const Frame3 f = {&mb, c, V3{r.ex, 0, r.ez}, V3{-r.ez, 0, r.ex}}; const Paint p = paint(r.seed, snow); const int seed = r.seed * 251 + (int)m_floor(m_abs(r.x) * 3 + m_abs(r.z)) % 251;
-    if (r.kind == FARM_BARN) barn(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SHED) shed(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SILO) silo(f, r.wid / 2, low, close, seed);
+    if (r.kind == FARM_BARN) barn(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SHED) shed(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SILO) silo(f, r.wid / 2, low, close, seed); else if (r.kind == FARM_HOUSE) manor(f, r.len, r.wid, low, close, seed, snow);
 }
 bool farm_clears(double x, double z, double reach) {
     int a = 0, b = NFARM_WHOLE; while (a < b) { const int m = (a + b) / 2; if (FARM_WHOLE[m][1] < z - 120) a = m + 1; else b = m; }      // (they too lie from the north down; none reaches further than 120 m)

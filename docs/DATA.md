@@ -12879,3 +12879,57 @@ ground), as a driver is shown it (`limit_line_ahead`):
  The display changes 67 times on a run north and 69 on one south, where it changed 455 and 792 times, and no figure stands for under
  3 s with a train of two cars or more. `test_restrictions_shown` (tests/test_main.cpp, in the quick check) rides the line both ways with three lengths of train
  and fails if a figure comes and goes, or a restriction ahead does not keep its place. What the computer-run trains keep to has not changed.
+
+## Farm land along the whole line (branch `claude/farmland-sample`, not yet published)
+
+The owner, on a sample of three miles south of Milwaukee: "yeah those pictures look good, go ahead and do that for the whole line", and "remember
+seasons for the farmland". From Skokie (18.7 mi) to the edge of the built-up city at Morgan Avenue, Milwaukee (88.7 mi), the open country
+within 1000 m of the line now has its fields, woods, farms and fences as the air photographs of the period show them; it was one green.
+
+**Photographs** (none committed), each stretch from one of them: Cook County 1938 (to 29.93 mi), Lake County 1939 (to 32.73) and 1946 (to 54.91), all of the Illinois State
+Geological Survey's collection; Kenosha and Racine Counties, August 1956 (to 79.75), the Department of Agriculture's frames in the Wisconsin
+Historic Aerial Image Finder of the University of Wisconsin-Madison, fitted here to the map's roads (`tools/wis_photos.py`); Milwaukee County, spring 1951. So the
+south is a dozen years too early and the middle six years too late: what a photograph of 1938 shows as fields and one of 1956
+as houses is judged by the houses' own years.
+
+**The tools, in the order they are run:** `wis_photos.py`; `later_streets.py` (then `ways_not_in_1950.py` reads its list); `country_houses.py`; `build_scene.py`;
+`farmsteads.py`; `trace_fields.py` (`trace` first, about 6 minutes for all 36 stretches; then without it, to put them together). What was seen by eye is in
+`data/fields_seen.json` (golf courses, prairie, pits, town lots), `KEPT` in `country_houses.py` and `BY_EYE` in `later_streets.py`.
+
+**What is drawn**
+ - 8,623 fields and woods, 143 sq km: woods 23 per cent, corn 22, hay 17, oats 15, pasture 15, vegetables 7, farmyards. *There is one ground:* every
+   triangle of it, of the far tiles as of the strip beside the track, is cut along the fields' edges and each piece takes its field's colour
+   (`src/fields.cpp`, one cutter for all). Nothing lies on anything else, so nothing can flicker. Two fields share one edge.
+ - Within 93 m of the track the crops stand: corn and vegetables in their rows, oats and hay as one level cover with an upright side at the field's edge
+   (the taller's alone where two meet), shocks after the reaping, stubble, windrows on the days after mowing. They fade out from 110 to 260 m from the eye.
+ - The railroad's wire fence along both edges of its land; woods as trees; 1,398 pieces of boundary with a row of trees, where the photographs show one.
+ - 672 farmsteads, 1,576 buildings: 279 barns, 664 sheds, 604 houses, 61 silos, each read off its photograph by eye on close-ups and laid on its roof
+   (some 80 sampled again after). A house of 17.5 m or more is a country estate's: long, of brick or stone, slate roof (`manor`).
+ - The land at the horizon takes the mean colour of the day's fields.
+
+**Seasons.** The crops go by the day of the year: ploughing in autumn and spring, oats up in late April, gold in July, reaped and shocked from 22 July; hay mown
+three times (June, July, September); corn planted in mid May, knee high at the end of June, 2.3 m in August, ripe in September, cut and shocked or left
+to be husked; stubble through the snow in winter; woods bare from November to late April. ASSUMED, from what the district's farmers did in those years.
+
+**ASSUMED as well:** which crop a field had (the photograph gives only pale, dark or between, dealt out to the shares grown in the district); the forms of barns, sheds and
+houses; the trees about houses; silos at the first 44 farms read (one at every large barn; elsewhere as seen); the railroad's land 100 ft wide where nothing tells.
+
+**What was taken out, because the photographs show it was not there**
+ - 1,751 streets of later subdivisions and 22 parts of streets, besides the 151 of the sample (`data/later_streets.json`, `data/later_streets_1951.json`);
+ - 3,956 buildings (`data/open_country_1950.json`): 3,064 stand-ins south of Milwaukee set on "ground cleared for a freeway" that was ploughed land; 533 other
+   stand-ins with no roof at their place (the last 550 were looked at one by one: nine in ten stood on a lawn, a drive or a garden, five in a cemetery); 191
+   built after 1950; 168 with nothing at their place. Every other house of the scene stays as it was.
+
+**Found on the way, and wrong in the published version too:** at ten places the ground of two neighbouring 200 m sections met at a step of 2 to 54 cm (12.05, 23.98, 31.07, 35.54,
+35.92, 37.90, 41.38, 41.76, 81.15 and 89.35 mi): a street filed two sections away cut the ground on one side only. A street now cuts the
+ground of every section it reaches (`road_near`, `gather_cuts`).
+
+**Checks.** `FIELDCHECK=<from>,<to>,<day> build/shot <dir> none` lays the ground whole and cut and compares: the area is the same to 0.02 sq m in every mesh, no
+piece is the wrong way up, no gap, no overlap, no point standing on another's edge; no step between sections; no row or stand over another; every
+open side of a stand closed or in the ground; nothing through the railroad's fence. Clean from end to end on 30 January, 5 May, 6 June, 9 July, 3 August and 17 October.
+`tools/farmsteads.py check` (no building on a road, a track or another building) and `tools/trace_fields.py check` (every field closed) are clean too.
+
+**What it costs:** in open country a section has about half as many triangles again (26,000 to 38,000 on average at Ultra; the heaviest, all in the city, are unchanged); about 30 MB more memory
+there; 0.3 MB more to download (13.0 MB in all). No single step of the building of a section takes longer than before.
+
+**Left:** Milwaukee north of 88.7 mi still has stand-ins of the same making, unchecked (1,830 in the first mile); the hangars of the Kenosha airfield (58.9 mi) are not drawn.

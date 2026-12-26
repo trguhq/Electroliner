@@ -85,13 +85,21 @@ def turned(im):
     a = nd.gaussian_filter(im, 2.4)[::2, ::2]; ok = nd.binary_erosion(im[::2, ::2] > 0, iterations=12); gy, gx = np.gradient(a); g = lambda v: nd.gaussian_filter(v, 5.0); xx, yy, xy = g(gx * gx), g(gy * gy), g(gx * gy)
     d = np.hypot(xx - yy, 2 * xy); t = (np.degrees(0.5 * np.arctan2(2 * xy, xx - yy)) + 45) % 90 - 45; m = ok & (d > 0.75 * (xx + yy)) & (d > np.percentile(d[ok], 70)) & (np.abs(t) < 6)
     h = nd.gaussian_filter1d(np.histogram(t[m], np.arange(-6, 6.05, 0.1), weights=np.minimum(d[m], np.percentile(d[ok], 95)))[0], 2.5); i = int(h[10:-10].argmax()) + 10; return -6 + 0.1 * (i + .5), h[i] / max(np.median(h), 1e-9)
+def tracks():
+    """the side tracks' points, and which follows which"""
+    return np.array([[float(r[0]), float(r[1]), float(r[2])] for r in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, -?[\d.]+f, (-?\d+), -?\d+, \d+\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+BUILT = 1.2                                                 # houses of the scene to the hectare: ground marked as town with fewer is open ground
+OURS = 14.0                                                 # a side track no further than this from ours lies on the railroad's own land, within its fence
 def right_of_way():
     """the railroad's own land each side of our track every 25 m along it, metres from the track (left, right): 50 feet from the middle of its
-    two tracks [ASSUMED: a right of way of 100 feet], and more where a high bank or a deep cut needs it; the fence stands on its edge"""
+    two tracks [ASSUMED: a right of way of 100 feet], and more where a high bank or a deep cut needs it, or a siding, whose middle lies
+    5.5 m within it; the fence stands on its edge"""
     t = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
     def nums(name): m = re.search(r'\b' + name + r'\[\]\s*=\s*\{', t); return np.array([float(v) for v in t[m.end():t.index('}', m.end())].split(',') if v.strip()])
     y = nums('pts').reshape(-1, 3)[:, 1]; d = np.abs(nums('ground').reshape(len(y), -1) - y[:, None])              # (eight heights across: 40, 25, 14 and 8 m each side)
     W = np.stack([np.maximum(17.5, 11 + 1.6 * d[:, :3].max(1)), np.maximum(13.5, 7 + 1.6 * d[:, 5:].max(1))], 1).clip(0, 26)
+    L = np.load(os.path.join(ROOT, 'build/route_line.npy')); g = np.gradient(L, axis=0); g /= np.hypot(*g.T)[:, None]; t = tracks(); q = np.vstack([dens(t[[a, int(n)], :2]) for a, n in enumerate(t[:, 2]) if n >= 0]); k = cKDTree(L).query(q)[1]; lat = (q - L[k])[:, 1] * g[k, 0] - (q - L[k])[:, 0] * g[k, 1]
+    m = (np.abs(lat) > 4.5) & (np.abs(lat) <= OURS) & (np.hypot(*(q - L[k]).T) <= OURS + 1) & (k < len(W)); np.maximum.at(W, (k[m], (lat[m] > 0).astype(int)), np.abs(lat[m]) + 5.5)
     W = nd.gaussian_filter1d(nd.maximum_filter1d(W, 21, axis=0), 8, axis=0); return W[::5]
 def scene():
     s = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read()
@@ -99,8 +107,7 @@ def scene():
     rp, bp = nums('rpts'), nums('bpts')
     roads = [(rp[int(a):int(a) + int(n)], float(w), int(k)) for a, n, w, k, f in re.findall(r'\{(\d+),(\d+),([\d.]+)f,(\d+),(\d+)\}', re.search(r'SceneRoad\s+roads\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]
     blds = [bp[int(a):int(a) + int(n)] for a, n in re.findall(r'\{(\d+),(\d+),\d+,\d+,\d+,\d+,\d+,\d+,\d+\}', re.search(r'SceneBuilding\s+blds\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]
-    rows = np.array([[float(r[0]), float(r[1]), float(r[2])] for r in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, -?[\d.]+f, (-?\d+), -?\d+, \d+\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
-    return roads, blds, rows
+    return roads, blds, tracks()
 
 def evidence(t, m):
     """for each cut between two columns of a block (t its tone, m its open ground): how well the photograph bears it out"""
@@ -171,6 +178,20 @@ def whole(F, least=900):
         if not drop.any(): break
         j, i = nd.distance_transform_edt(drop, return_distances=False, return_indices=True); F = F[j, i]
     return F
+def broad(F, free, r=8.0, least=1200.0, reach=24.0):
+    """no piece narrower than twice r, or with a tail so narrow, and none smaller than `least` sq m (but the ones in `free`). Such bits, between the railroad's fence and a golf
+    course, say, or a road and a wood, go to the piece that touches them; what no piece touches is no field"""
+    drop = np.zeros(F.shape, bool)
+    for i, sl in enumerate(nd.find_objects(F), 1):
+        if sl is None or i in free: continue
+        m = np.pad(F[sl] == i, 1); core = nd.distance_transform_edt(m) * P > r; keep = m & (nd.distance_transform_edt(~core) * P <= 2 * r) if core.any() else np.zeros_like(m)
+        l, n = nd.label(keep); c = np.bincount(l.ravel()) * P * P; c[0] = 1e9; keep &= ~(c < least)[l]; drop[sl] |= (m & ~keep)[1:-1, 1:-1]
+    K = np.where(drop, 0, F)
+    for _ in range(int(reach / P)):
+        d, (j, i) = nd.distance_transform_edt(K == 0, return_indices=True); m = drop & (K == 0) & (d < 1.5)
+        if not m.any(): break
+        K[m] = K[j[m], i[m]]
+    return K
 def arcs(F):
     """the boundaries of a raster of numbers: [corner points (row, column) of a line, the number on its left, on its right], broken wherever three meet"""
     G = np.pad(F, 1); H, W = G.shape; adj = {}
@@ -193,24 +214,26 @@ def arcs(F):
             for e in adj[a]:
                 if (a, e[0]) not in seen: out.append(walk(a, e)); break
     return out
-def thin(p, tol):
-    """a line of points with as few as keep it within tol"""
-    p = np.asarray(p, float)
-    if len(p) > 3 and (p[0] == p[-1]).all(): k = int(np.argmax(((p - p[0]) ** 2).sum(1))); return np.vstack([thin(p[:k + 1], tol), thin(p[k:], tol)[1:]])
-    keep = np.zeros(len(p), bool); keep[[0, -1]] = True; st = [(0, len(p) - 1)]
+def thin(p, tol, g):
+    """which of a line's points, as few as may be, keep it within tol (g: how much finer about each point, 1 or less)"""
+    k = int(np.argmax(((p - p[0]) ** 2).sum(1))) if len(p) > 3 and (p[0] == p[-1]).all() else 0; st = [(0, k), (k, len(p) - 1)] if k else [(0, len(p) - 1)]; keep = np.zeros(len(p), bool); keep[[0, k, -1]] = True
     while st:
         a, b = st.pop()
         if b - a < 2: continue
-        d = p[b] - p[a]; l = np.hypot(*d); q = p[a + 1:b] - p[a]; e = np.abs(q[:, 0] * d[1] - q[:, 1] * d[0]) / l if l > 1e-9 else np.hypot(*q.T); k = int(e.argmax())
+        d = p[b] - p[a]; l = np.hypot(*d); q = p[a + 1:b] - p[a]; e = (np.abs(q[:, 0] * d[1] - q[:, 1] * d[0]) / l if l > 1e-9 else np.hypot(*q.T)) / g[a + 1:b]; k = int(e.argmax())
         if e[k] > tol: keep[a + 1 + k] = True; st += [(a, a + 1 + k), (a + 1 + k, b)]
-    return p[keep]
-def crossings(E):
-    """how many of the edges cross or lie on another anywhere but at a shared end"""
+    return np.flatnonzero(keep)
+def nearest(a, b, c, d):
+    """where two edges cross or come nearest to one another"""
+    p, q = (u + (v - u) * np.linspace(0, 1, max(2, int(np.hypot(*(v - u))) + 1))[:, None] for u, v in ((a, b), (c, d))); m = cKDTree(q).query(p); k = int(m[0].argmin()); return (p[k] + q[m[1][k]]) / 2
+def crossings(E, clear=0.25):
+    """how many of the edges cross, or come within `clear` metres of, another anywhere but at a shared end (two that all but touch leave a strip between them too thin to be cut)"""
     S = np.array([[a[0], a[1], b[0], b[1]] for a, b, *_ in E]); bins = {}
     for i, s in enumerate(S):
         for u in range(int(min(s[0], s[2]) // 60), int(max(s[0], s[2]) // 60) + 1):
             for v in range(int(min(s[1], s[3]) // 60), int(max(s[1], s[3]) // 60) + 1): bins.setdefault((u, v), []).append(i)
     bad = set(); o = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    def off(p, a, b): ex, ez = b[0] - a[0], b[1] - a[1]; t = min(1.0, max(0.0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ez) / max(ex * ex + ez * ez, 1e-12))); return math.hypot(a[0] + ex * t - p[0], a[1] + ez * t - p[1])
     for l in bins.values():
         for k, i in enumerate(l):
             a, b = S[i, :2], S[i, 2:]
@@ -219,7 +242,9 @@ def crossings(E):
                 if sum(same) == 1:                           # one end in common: they must not run on over one another
                     p, q = (b, a) if same[0] or same[1] else (a, b); r, _ = (d, c) if same[0] or same[2] else (c, d); u, v = p - q, r - q
                     if abs(u[0] * v[1] - u[1] * v[0]) < 1e-9 * max(1, u @ u) and u @ v > 0: bad.add((min(i, j), max(i, j)))
-                elif sum(same) > 1 or ((np.minimum(a, b) <= np.maximum(c, d) + 1e-9).all() and (np.minimum(c, d) <= np.maximum(a, b) + 1e-9).all() and o(a, b, c) * o(a, b, d) <= 0 and o(c, d, a) * o(c, d, b) <= 0): bad.add((min(i, j), max(i, j)))
+                elif sum(same) > 1: bad.add((min(i, j), max(i, j)))
+                elif (np.minimum(a, b) <= np.maximum(c, d) + clear).all() and (np.minimum(c, d) <= np.maximum(a, b) + clear).all():
+                    if (o(a, b, c) * o(a, b, d) <= 0 and o(c, d, a) * o(c, d, b) <= 0) or min(off(c, a, b), off(d, a, b), off(a, c, d), off(b, c, d)) < clear: bad.add((min(i, j), max(i, j)))
     return bad
 
 _SCENE = []
@@ -264,13 +289,20 @@ def trace(st):
     rough = at(np.sqrt(np.maximum(nd.uniform_filter(im ** 2, 9) - nd.uniform_filter(im, 9) ** 2, 0)), mode='nearest'); off = out | (raw < 1)
     for w in sorted({w for q, w in seen}): off |= band([dens(q) for q, v in seen if v == w], w / 2 + 4)
     off |= band([dens(q) for q, w, k in roads if k == 4 and near(q, 0).any()], 11)
-    rail = [np.array([rows[a, :2], rows[int(n), :2]]) for a, n in enumerate(rows[:, 2]) if n >= 0 and near(rows[a:a + 1, :2], 0)[0]]; off |= band([dens(q) for q in rail], 16) if rail else False
+    rail = [np.array([rows[a, :2], rows[int(n), :2]]) for a, n in enumerate(rows[:, 2]) if n >= 0 and near(rows[a:a + 1, :2], 0)[0]]; rail = [q for q in rail if (np.abs(beside(q)[0]) > OURS).any()]      # (its own sidings stand within the railroad's fence)
+    off |= band([dens(q) for q in rail], 16) if rail else False
     from matplotlib.path import Path; from PIL import Image, ImageDraw
     def poly(h): im_ = Image.new('L', (NU, NV)); ImageDraw.Draw(im_).polygon([tuple(p) for p in ((fwd(h) - [U0, V0]) / P - .5)], fill=1); return np.asarray(im_) > 0
     for kind, q in areas:                                    # parks, burial grounds, schoolyards, playing fields, ponds
         if near(q, 0).any() and len(q) > 2: off |= poly(q)
     eye = {}; pts = np.stack([mile.ravel() * 1000, LAT.ravel()], 1)
-    for e in seen_by_eye().get(name_of(st), []): eye.setdefault(e['what'], np.zeros((NV, NU), bool)); eye[e['what']] |= Path([(m * 1000, l) for m, l in e['round']]).contains_points(pts).reshape(NV, NU)
+    mid = np.array([c.mean(0) for c in blds if near(c, 0).any()]).reshape(-1, 2); at_ = np.zeros((0, 2))
+    if len(mid): l_, _, k_, a_ = beside(mid); at_ = np.stack([((A0 + k_) * 5 + a_) / 1.609344, l_], 1)
+    for e in seen_by_eye().get(name_of(st), []):
+        r_ = np.array(e['round'], float); p_ = Path(r_ * [1000, 1]); q_ = r_ * [1609.344, 1]; ha = abs(np.dot(q_[:, 0], np.roll(q_[:, 1], 1)) - np.dot(q_[:, 1], np.roll(q_[:, 0], 1))) / 2e4
+        w_ = 'wild' if e['what'] == 'none' and len(at_) and p_.contains_points(at_).sum() < BUILT * ha else e['what']      # (town lots laid out and hardly built on: grass)
+        for w_ in {w_, 'lots'} if w_ != e['what'] else {w_}: eye.setdefault(w_, np.zeros((NV, NU), bool)); eye[w_] |= p_.contains_points(pts).reshape(NV, NU)
+    if 'wild' in eye and 'none' in eye: eye['wild'] &= ~eye['none']
     if 'none' in eye: off |= eye['none']
     off_roads = off.copy(); off |= nd.binary_closing(band([dens(np.vstack([c, c[:1]])) for c in blds if near(c, 0).any()], 18), iterations=5)
     # the farms (tools/farmsteads.py): the fields keep 13 m from their buildings; their yards, of trodden ground, are pieces of their own
@@ -283,34 +315,43 @@ def trace(st):
     o = allok.astype(np.float32); m = lambda a, n: nd.uniform_filter(np.where(allok, a, 0).astype(np.float32), n) / np.maximum(nd.uniform_filter(o, n), 1e-3); gu, gv = m(np.abs(np.gradient(T, axis=1)), 15), m(np.abs(np.gradient(T, axis=0)), 15)
     wood = (m(rough, 15) > 11.5) & (m(T, 15) < 100) & (np.minimum(gu, gv) > 0.5 * np.maximum(gu, gv)) & allok
     if 'field' in eye: wood &= ~eye['field']
+    if 'lots' in eye: wood &= ~eye['lots']                                   # (houses and gardens look as rough as trees: a grove among them has to be seen by eye)
     if 'woods' in eye: wood |= eye['woods'] & allok
     wood = nd.binary_opening(nd.binary_closing(wood, iterations=6), iterations=7) & allok
-    if 'wild' in eye: allok &= wood | ~eye['wild']; home &= ~eye['wild']
-    l, n = nd.label(wood); s = np.bincount(l.ravel()); wood &= (s > 4000 / P / P)[l]; h, n = nd.label(allok & ~wood); s = np.bincount(h.ravel()); wood |= allok & ~wood & ((s < 3000 / P / P)[h]); ok = allok & ~wood
+    l, n = nd.label(wood); s = np.bincount(l.ravel()); wood &= (s > 4000 / P / P)[l]
+    wild = eye.get('wild', np.zeros((NV, NU), bool)) & ~off_roads & (lot == 0) & ~wood; allok &= ~wild; home &= ~wild
+    h, n = nd.label(allok & ~wood); s = np.bincount(h.ravel()); rim = nd.grey_dilation(h, size=3); rim[(h > 0) | (rim == 0)] = 0; shut = np.bincount(rim.ravel(), wood.ravel(), n + 1) > 0.6 * np.bincount(rim.ravel(), minlength=n + 1); wood |= allok & ~wood & ((s < 3000 / P / P) & shut)[h]; ok = allok & ~wood      # (a clearing in a wood too small for a field)
     lab = np.zeros((NV, NU), np.int64); nxt = [0]; comp, nc = nd.label(ok)
     for i, sl in enumerate(nd.find_objects(comp)): cut(T, lab, nxt, sl[0].start, sl[0].stop, sl[1].start, sl[1].stop, comp[sl] == i + 1)
     lab = joined(T, ok, lab); wl, nw = nd.label(wood); lab[wl > 0] = lab.max() + wl[wl > 0]; u, F = np.unique(lab, return_inverse=True); F = F.reshape(lab.shape); F += 0 if u[0] == 0 else 1
-    F[lot > 0] = F.max() + lot[lot > 0]; hl, n = nd.label(home); F[home] = F.max() + hl[home]; size = np.bincount(F.ravel()); small = size * P * P < 1200; small[F[lot > 0]] = False; F[small[F]] = 0; F = whole(F); u, F = np.unique(F, return_inverse=True); F = F.reshape(lab.shape); F += 0 if u[0] == 0 else 1; nf = int(F.max())
-    Z = np.pad(F, 1) == 0
-    def railside(q, t):                                      # a corner of what is no field within 4 m of the edge of the railroad's land is put on it: that edge runs as true as the track
+    F[lot > 0] = F.max() + lot[lot > 0]; hl, n = nd.label(home); F[home] = F.max() + hl[home]; hl, n = nd.label(wild); F[wild] = F.max() + hl[wild]; F = whole(broad(F, set(np.unique(F[lot > 0]).tolist()))); u, F = np.unique(F, return_inverse=True); F = F.reshape(lab.shape); F += 0 if u[0] == 0 else 1; nf = int(F.max())
+    Z = np.pad((np.abs(LAT) < EDGE.reshape(NV, NU)) & (F == 0), 1)
+    def railside(q, t):                                      # a corner that touches the railroad's land is put on its very edge: that edge runs as true as the track
         lat, edge, k, along = beside(q); j, i = t.T; m = (np.abs(np.abs(lat) - edge) < 4) & (Z[j - 1, i - 1] | Z[j - 1, i] | Z[j, i - 1] | Z[j, i]) & np.array([tuple(v) not in stay for v in t.tolist()]); out = q.copy(); r = np.stack([-tn[k, 1], tn[k, 0]], 1); out[m] = (line[k] + tn[k] * along[:, None] + r * (np.sign(lat) * edge)[:, None])[m]; return out
-    A = arcs(F); free = set(); stay = set()                  # (free: a line that would cross another if put on the railroad's edge keeps its own way between its ends; stay: and then its ends)
+    A = arcs(F); stay = set(); N = [np.asarray(p, float) for p, _, _ in A]
     tol = []; woody = np.bincount(F.ravel(), wood.ravel(), nf + 1) > np.bincount(F.ravel(), minlength=nf + 1) / 2      # how close a line of few points must keep to the boundary as it lies in the raster:
-    for p, l_, r_ in A:
-        la_, ed_, _, _ = beside(inv((np.asarray(p, float)[::max(1, len(p) // 12), ::-1] - 1) * P + [U0, V0])); near_ = np.abs(la_).mean() < 450
+    for p, (_, l_, r_) in zip(N, A):
+        la_, ed_, _, _ = beside(inv((p[::max(1, len(p) // 12), ::-1] - 1) * P + [U0, V0])); near_ = np.abs(la_).mean() < 450
         tol.append((2.5 if np.abs(np.abs(la_) - ed_).mean() < 5 else (6.0 if near_ else 9.0) if woody[l_] or woody[r_] else 3.0 if near_ else 4.5) / P)      # beside the railroad, 2.5 m (no finer than the raster can show); round a wood, whose trees hide it, 6 m, or 9 m a quarter of a mile out; else 3 and 4.5
-    for turn in range(12):                                   # as few points as keep each line within that, fewer metres where two would then cross
+    # As few points as keep each line within that. Where two lines would then cross, the coarser of them is drawn finer about the place, twice as fine at every turn; from
+    # the third turn on it keeps its own way there instead of the railroad's edge (own_way), from the fifth its ends do too (stay).
+    fine = [np.ones(len(p)) for p in N]; own_way = [np.zeros(len(p), bool) for p in N]
+    for turn in range(16):
         E = []; own = []
-        for k, (p, l_, r_) in enumerate(A):
-            t = thin(p, tol[k]); q0 = inv((t[:, ::-1] - 1) * P + [U0, V0]); q = railside(q0, t.astype(int)); q[1:-1] = q0[1:-1] if k in free else q[1:-1]; q = q.round(1); q = q[np.r_[True, np.abs(np.diff(q, axis=0)).max(1) > 0.04]]
+        for k, (_, l_, r_) in enumerate(A):
+            i_ = thin(N[k], tol[k], fine[k]); t = N[k][i_]; q0 = inv((t[:, ::-1] - 1) * P + [U0, V0]); q = railside(q0, t.astype(int)); m_ = own_way[k][i_]; m_[[0, -1]] = False; q[m_] = q0[m_]; q = q.round(1); q = q[np.r_[True, np.abs(np.diff(q, axis=0)).max(1) > 0.04]]
             for a, b in zip(q[:-1], q[1:]): E.append((a, b, l_, r_)); own.append(k)
-        bad = crossings(E)
+        bad = crossings(E); again = {}
         if not bad: break
-        finer = {o for i, j in bad for o in (own[i], own[j]) if tol[o] >= 0.75 * max(tol[own[i]], tol[own[j]])}      # (of two that cross, the coarser line is drawn finer, once a turn)
-        for o in finer: tol[o] *= 0.5
-        for i, j in bad: free |= {own[i], own[j]} if turn > 1 else set(); stay |= {tuple(int(v) for v in A[o][0][e]) for o in (own[i], own[j]) for e in (0, -1)} if turn > 3 else set()
+        for i, j in bad:
+            c = ((fwd(nearest(*E[i][:2], *E[j][:2])) - [U0, V0]) / P + 1)[::-1]; off_ = {o: np.hypot(*(N[o] - c).T) * P for o in (own[i], own[j])}; at_ = {o: v < 25 + 10 * turn for o, v in off_.items()}; now = {o: tol[o] * fine[o][m].min() if m.any() else 0.0 for o, m in at_.items()}
+            for o, m in at_.items():
+                if now[o] >= 0.75 * max(now.values()): again[o] = again.get(o, False) | m
+                if turn > 1: own_way[o] |= off_[o] < 12 + 4 * turn
+                if turn > 3: stay |= {tuple(int(v) for v in N[o][e]) for e in (0, -1) if m[e]}
+        for o, m in again.items(): fine[o][m] *= 0.5
     size = np.bincount(F.ravel(), minlength=nf + 1); mean = np.bincount(F.ravel(), T.ravel(), nf + 1) / np.maximum(size, 1); bl = np.abs(nd.gaussian_filter(T, 2) - nd.gaussian_filter(T, 10)); blot = np.bincount(F.ravel(), bl.ravel(), nf + 1) / np.maximum(size, 1)
-    half = lambda m: np.bincount(F.ravel(), m.ravel(), nf + 1) > size / 2; isw, isy, ish, isp = half(wood), half(lot > 0), half(home), half(eye.get('pasture', np.zeros_like(wood))); c = np.array(nd.center_of_mass(np.ones_like(F), F, np.arange(1, nf + 1))).reshape(-1, 2); cw = inv(c[:, ::-1] * P + [U0, V0]); fields = []
+    half = lambda m: np.bincount(F.ravel(), m.ravel(), nf + 1) > size / 2; isw, isy, ish, isp = half(wood), half(lot > 0), half(home), half(eye.get('pasture', np.zeros_like(wood)) | wild); c = np.array(nd.center_of_mass(np.ones_like(F), F, np.arange(1, nf + 1))).reshape(-1, 2); cw = inv(c[:, ::-1] * P + [U0, V0]); fields = []
     for i, sl in zip(range(1, nf + 1), nd.find_objects(F)):
         rr = np.random.default_rng(int(abs(cw[i - 1, 0]) * 7919 + abs(cw[i - 1, 1]) * 104729) % 2 ** 32).random(); k = 2 if mean[i] > 112 or (blot[i] > 11 and season == 'spring') else 1 if mean[i] > 80 else 0
         crop = 6 if isy[i] else 0 if ish[i] or isp[i] else 5 if isw[i] else next(q for q, up in SHARES[season][k] if rr < up); h_, w_ = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start; fields.append([CROPS[crop], 1 if h_ >= w_ else 0, round(float(size[i]) * P * P)])      # rows run the long way: 1 down the raster (about north and south), 0 across

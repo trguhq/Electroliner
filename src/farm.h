@@ -1,5 +1,6 @@
 // Farm buildings (src/gen/farms.cpp, made by tools/farmsteads.py from what the period air photographs show): dairy barns, sheds and silos.
-// The farmhouses are drawn as the scene's other houses are (buildings.cpp), the trees as its other trees (world.cpp).
+// The farmhouses are drawn as the scene's other houses are (buildings.cpp), but for the country estates' (17.5 m long and more: farm_building has them);
+// the trees as its other trees (world.cpp).
 #pragma once
 #include "gfx.h"
 enum { FARM_BARN, FARM_SHED, FARM_HOUSE, FARM_SILO, FARM_TREE };         // tools/farmsteads.py: the same order

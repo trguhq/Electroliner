@@ -1,5 +1,5 @@
 {
-"note": "Parks of today's map that were not there in 1950, by the air photographs of 1938 (Cook County), 1946 (Lake County) and 1951 (Milwaukee), and what those show in their place, traced by eye: streets the parks closed, buildings that stood there (stand-ins, to the outlines on the photograph), and yards. clear: ground on which the photograph shows none of the stand-in houses set there earlier, or something traced here in their place. lawns: private grounds, kept as lawn and trees. woods: ground with trees, one to so many square metres. ways_out: ways of the map a restored street takes the place of. See docs/DATA.md, 0.2.95.",
+"note": "Parks of today's map that were not there in 1950, by the air photographs of 1938 (Cook County), 1946 (Lake County), 1956 (Kenosha and Racine Counties) and 1951 (Milwaukee), and what those show in their place, traced by eye: streets the parks closed, buildings that stood there (stand-ins, to the outlines on the photograph), and yards. clear: ground on which the photograph shows none of the stand-in houses set there earlier, or something traced here in their place. lawns: private grounds, kept as lawn and trees. woods: ground with trees, one to so many square metres. ways_out: ways of the map a restored street takes the place of. See docs/DATA.md, 0.2.95.",
 "parks": [
 {
 "id": 1044561856,
@@ -674,11 +674,123 @@
 "photo": 1937
 },
 {
+"id": 45853863,
+"name": "John Hobbs Park",
+"mi": 61.94,
+"was": "open lots",
+"photo": 1956
+},
+{
+"id": 300367726,
+"name": "Limpert Park",
+"mi": 62.03,
+"was": "field and gardens",
+"photo": 1956
+},
+{
+"id": 61983370,
+"name": "",
+"mi": 62.25,
+"was": "field",
+"photo": 1956
+},
+{
+"id": 45978887,
+"name": "Matoska Park",
+"mi": 62.86,
+"was": "a grove",
+"photo": 1956
+},
+{
+"id": 466191726,
+"name": "",
+"mi": 63.4,
+"was": "the line's own right of way and fields",
+"photo": 1956
+},
+{
+"id": 300343744,
+"name": "St. Peter's Park",
+"mi": 63.56,
+"was": "fields",
+"photo": 1956
+},
+{
+"id": 397167677,
+"name": "Petretti Park",
+"mi": 63.88,
+"was": "fields",
+"photo": 1956
+},
+{
 "id": 466191722,
 "name": "",
 "mi": 64.4,
 "was": "railroad or river edge",
 "photo": null
+},
+{
+"id": 45979751,
+"name": "Poerio Park",
+"mi": 64.9,
+"was": "farm land",
+"photo": 1956
+},
+{
+"id": 376177088,
+"name": "Dirske Park",
+"mi": 67.33,
+"was": "field",
+"photo": 1956
+},
+{
+"id": 550190521,
+"name": "",
+"mi": 67.78,
+"was": "farm land",
+"photo": 1956
+},
+{
+"id": 375139307,
+"name": "Owens Prairie Park",
+"mi": 68.72,
+"was": "field",
+"photo": 1956
+},
+{
+"id": 375065593,
+"name": "Greencrest Park",
+"mi": 68.82,
+"was": "a wood",
+"photo": 1956
+},
+{
+"id": 1540794768,
+"name": "Elmwood Park Taylor Complex",
+"mi": 69.0,
+"was": "private grounds",
+"photo": 1956
+},
+{
+"id": 375000694,
+"name": "Colonial Park",
+"mi": 71.83,
+"was": "river meadows",
+"photo": 1956
+},
+{
+"id": 377140312,
+"name": "Quarry Lake Park",
+"mi": 72.75,
+"was": "a flooded quarry",
+"photo": 1956
+},
+{
+"id": 423745820,
+"name": "Armstrong Park and JMBA Recreation Center",
+"mi": 74.2,
+"was": "farm land, an orchard and a gravel pit",
+"photo": 1956
 },
 {
 "id": 27373007,
@@ -1679,7 +1791,12 @@
 ]
 ],
 "lawns": [
-173689271
+173689271,
+45978887,
+375065593,
+1540794768,
+375000694,
+377140312
 ],
 "keep_buildings": [
 210395737,

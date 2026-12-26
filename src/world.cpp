@@ -4292,7 +4292,7 @@ static void post(MeshBuilder& mb, V3 base, double h, double w, Col c) {
 // The farm land beside the track (fields.h): the crops in their rows on the strip's own triangles, the fence on the edge of
 // the railroad's land wherever a field lies beyond it, and the trees of the woods, each in the section it lies beside.
 static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int idx, V3 anchor, int share, int of) {
-    const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p;
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p;
     if (!fields_in(mid.x - 1100, mid.z - 1100, mid.x + 1100, mid.z + 1100)) { FIELD_TRIS.n = 0; return; }
     if (quality_level() != QUALITY_LOW) for (int i = share_at(FIELD_TRIS.n, share, of); i < share_at(FIELD_TRIS.n, share + 1, of); i++) { field_stand(cb, anchor, FIELD_TRIS[i]); field_rows(cb, anchor, FIELD_TRIS[i]); }
     if (share == of - 1) FIELD_TRIS.n = 0;
@@ -4311,13 +4311,20 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
     // crown's reach from the wood's edge is drawn without what nobody sees of it (tree(), inner).
     const V3 ax = section_axis(rd, idx); const double CELL = 10.5, NEAR = 95, hx = m_abs(ax.x) * SECTION_LEN * 0.9 + m_abs(ax.z) * 1010, hz = m_abs(ax.z) * SECTION_LEN * 0.9 + m_abs(ax.x) * 1010; double x0, z0, x1, z1;
     const Quality& Q = quality(); auto far_share = [&](double d) { return d > TREE_OLD_LIMIT ? Q.treeFarShare0 + (Q.treeFarShare1 - Q.treeFarShare0) * m_clamp((d - TREE_OLD_LIMIT) / TREE_FAR_TAPER, 0, 1) : 1.0; };
+    // under a high-tension line nothing is let grow tall: no tree within 9 m of its way from tower to tower
+    struct Span { double x0, z0, x1, z1; }; Vec<Span> hot; auto close_by = [&](const SceneTower& t) { return m_abs(t.x - mid.x) < 1300 && m_abs(t.z - mid.z) < 1300; };
+    for (int i = 0; i < sc.ntowers; i++) { const SceneTower& t = sc.towers[i]; if (t.next >= 0 && close_by(t)) hot.push(Span{t.x, t.z, sc.towers[t.next].x, sc.towers[t.next].z}); }
+    auto wired = [&](double x, double z) {
+        for (int i = 0; i < hot.n; i++) { const Span& h = hot[i]; const double ex = h.x1 - h.x0, ez = h.z1 - h.z0, u = m_clamp(((x - h.x0) * ex + (z - h.z0) * ez) / m_max(ex * ex + ez * ez, 1e-9), 0, 1), dx = x - h.x0 - ex * u, dz = z - h.z0 - ez * u; if (dx * dx + dz * dz < 81) return true; }
+        return false;
+    };
     int thick; if (!share) for (int k = 0; field_tree_row(k, x0, z0, x1, z1, thick); k++) {      // the rows of trees between fields
         if (m_max(x0, x1) < mid.x - hx || m_min(x0, x1) > mid.x + hx || m_max(z0, z1) < mid.z - hz || m_min(z0, z1) > mid.z + hz) continue;
         const double dx = x1 - x0, dz = z1 - z0, len = m_sqrt(dx * dx + dz * dz); const int n = (int)(len / (thick > 1 ? 8.0 : 13.0) + 0.5);
         for (int i = 0; i < n; i++) {
             const double t = (i + 0.2 + 0.6 * hash2(k, i + 300)) / n, off = 1.8 * (hash2(i, k + 301) - 0.5) / len, x = x0 + dx * t - dz * off, z = z0 + dz * t + dx * off; double s, lat;
             route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d)) continue;      // (clear of the wires beside the track)
+            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z)) continue;      // (clear of the wires beside the track)
             tree(mb, V3{x, world_ground(rd, x, z), z} - anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
         }
     }
@@ -4331,12 +4338,13 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
                 if (m_abs(u) > SECTION_LEN * 0.9) continue;
                 const double keep = (d0 < 180 ? 1 : d0 < 420 ? 0.66 : d0 < 700 ? 0.40 : 0.30) * far_share(d0), wide = d0 < 180 ? 1 : d0 < 420 ? 1.2 : d0 < 700 ? 1.5 : 1.7;
                 if (hash2(i + 7000, j) >= keep || field_at(x, z) != f) continue;
-                const double off = field_edge_near(x, z, 14); if (off < 2.1) continue;
+                const double off = field_edge_near(x, z, 14); if (off < 2.1 || wired(x, z)) continue;
                 double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
                 const double d = m_abs(lat);
                 tree(mb, V3{x, world_ground(rd, x, z), z} - anchor, 9.5 + 8.0 * hash2(i * 3 + 1, j), i * 7919 + j, LEAN || d > NEAR, off > 13.5 && d > 40, wide);
             }
     }
+    hot.release();
 }
 // a wire as two crossed strips, so it shows from any side
 static void wire(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
@@ -7856,7 +7864,7 @@ static void build_farms(MeshBuilder& mb, MeshBuilder* lights, const World& w, in
             const double l = (k == 1 || k == 2 ? 1 : -1) * f.len / 2, n = (k >= 2 ? 1 : -1) * f.wid / 2, x = f.x + f.ex * l - f.ez * n, z = f.z + f.ez * l + f.ex * n, g = world_ground(rd, x, z);
             q[k * 2] = (float)x; q[k * 2 + 1] = (float)z; lo = m_min(lo, g); hi = m_max(hi, g); sum += g / 4;
         }
-        if (f.kind == FARM_HOUSE) {
+        if (f.kind == FARM_HOUSE && f.len < 17.5) {                      // (the long ones are the country estates' and have a form of their own)
             const SceneBuilding b = {0, 4, B_HOUSE, 2, M_FRAME, 2, 1905, (unsigned short)(f.seed * 131 + i), 0};
             building_emit(mb, rd, b, q, anchor, false, w.season.snow, lights);
         } else { const double y = (hi + sum) / 2 + 0.08; farm_building(mb, V3{f.x, y, f.z} - anchor, f, lo - y, !LEAN && (w.roam || m_abs(lat) < 420), w.season.snow); }

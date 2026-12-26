@@ -339,13 +339,13 @@ void field_stand(MeshBuilder& mb, V3 anchor, const RowTri& T) {
     auto at = [&](const Corner& c, V3& foot, V3& n, double& out) { foot = P[0] * c.w[0] + P[1] * c.w[1] + P[2] * c.w[2]; n = normalize(T.N[0] * c.w[0] + T.N[1] * c.w[1] + T.N[2] * c.w[2]); out = T.out[0] * c.w[0] + T.out[1] * c.w[1] + T.out[2] * c.w[2]; };
     auto lay = [&](const Look& k, const Corner q[3], const int across[3]) {
         V3 foot[3], top[3], n[3]; double out[3], h[3]; bool any = false; const double H[3] = {stand_high(k, P[0], T.out[0]), stand_high(k, P[1], T.out[1]), stand_high(k, P[2], T.out[2])};
-        for (int i = 0; i < 3; i++) { at(q[i], foot[i], n[i], out[i]); h[i] = H[0] * q[i].w[0] + H[1] * q[i].w[1] + H[2] * q[i].w[2]; const double in = sunk(out[i]); any = any || in > 0; top[i] = foot[i] + V3{0, h[i] - 0.05 * (1 - in), 0}; }
-        if (!any) return;
+        for (int i = 0; i < 3; i++) { at(q[i], foot[i], n[i], out[i]); h[i] = H[0] * q[i].w[0] + H[1] * q[i].w[1] + H[2] * q[i].w[2]; top[i] = foot[i] + V3{0, h[i] - 0.05 * (1 - sunk(out[i])), 0}; any = any || top[i].y > foot[i].y; }
+        if (!any) return;                                                // (all of it in the ground)
         auto tone = [&](int i, const Hue& c, double t) { return col(mix(k.ground * (1 + k.blot * lie(foot[i].x, foot[i].z)), c, sunk(out[i])) * t); };
         u32 v[3]; for (int i = 0; i < 3; i++) v[i] = mb.vert(top[i] - anchor, n[i], tone(i, k.top, 0.985 + 0.05 * lie(foot[i].x * 5, foot[i].z * 5)));
         mb.tri(v[0], v[1], v[2]);
         for (int i = 0; i < 3; i++) {
-            const int g = across[i], j = (i + 1) % 3; if (g == -1 || (g < -1 && !(T.brk >> (-2 - g) & 1)) || m_max(h[i], h[j]) < 0.05) continue;
+            const int g = across[i], j = (i + 1) % 3; if (g == -1 || (g < -1 && !(T.brk >> (-2 - g) & 1)) || m_max(top[i].y - foot[i].y, top[j].y - foot[j].y) < 0.005) continue;      // (sunk into the ground: no side)
             if (g > 0) { const Look o = look(g); if (stands(o) && o.high >= k.high) continue; }
             const V3 d = top[j] - top[i], c = top[(i + 2) % 3] - top[i]; V3 w = normalize(V3{d.z, 0, -d.x}); if (w.x * c.x + w.z * c.z > 0) w = w * -1.0;      // (away from the field)
             w = normalize(w * 0.55 + V3{0, 0.83, 0});                    // (stems and ears take the light from above too: not a wall's hard shade)

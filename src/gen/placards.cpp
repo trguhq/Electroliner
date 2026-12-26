@@ -179,9 +179,7 @@ extern const Placard PLACARDS[] = {
   {"Lincoln Park", 3304.4f, 10913.7f, 12.0f, 4, 2200},
   {"Lincoln Park", 2774.3f, 6293.1f, 12.0f, 4, 2200},
   {"Graceland Cemetery", 1049.4f, 6760.9f, 12.0f, 4, 1314},
-  {"Poerio Park", -12727.1f, -68463.7f, 12.0f, 4, 1268},
   {"Calvary Cemetery", 104.4f, -573.4f, 12.0f, 4, 1214},
-  {"Colonial Park", -11867.3f, -79497.0f, 12.0f, 4, 1173},
   {"Saint Adalberts Cemetery", -20578.8f, -106201.0f, 12.0f, 4, 1075},
   {"Washington Park", -985.7f, -6551.4f, 12.0f, 4, 1070},
   {"Holy Trinity Cemetery", -20957.0f, -106452.2f, 12.0f, 4, 1032},
@@ -189,7 +187,6 @@ extern const Placard PLACARDS[] = {
   {"Graceland Cemetery", -12714.4f, -78645.7f, 12.0f, 4, 1063},
   {"Lincoln Park", -13166.2f, -61130.6f, 12.0f, 4, 1311},
   {"Washington Park", -13332.8f, -64448.9f, 12.0f, 4, 1031},
-  {"Quarry Lake Park", -12349.3f, -80925.9f, 12.0f, 4, 875},
   {"Kosciuszko Park", -20614.9f, -109404.0f, 12.0f, 4, 870},
   {"Saint Boniface Cemetery", 679.2f, 5472.2f, 12.0f, 4, 944},
   {"Loyola Park", 1294.4f, 1379.5f, 12.0f, 4, 1060},
@@ -281,4 +278,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 277;
+extern const int NPLACARDS = 274;
