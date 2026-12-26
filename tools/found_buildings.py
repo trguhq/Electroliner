@@ -31,6 +31,8 @@ def scene():
 def photograph(mile): return 'mke1951' if mile >= 79.753 else 'wis1956' if mile >= 54.913 else 'lake1946' if mile >= 29.934 else 'cook1938'
 def grab(X, Z, src):
     """the photograph at places of the world, 0 where there is none"""
+    if src == 'wis1956':                                     # (its frames: the ones the fields of that stretch were traced from)
+        k = int(np.argmin(np.hypot(F.L[:, 0] - X.mean(), F.L[:, 1] - Z.mean()))) * 5 / 1609.344; src = next((q[2] for q in T.STRETCHES if q[0] <= k < q[1]), T.STRETCHES[0][2])
     if src not in A.SOURCES:
         b = (int(X.min()) - 3, int(X.max()) + 4, int(Z.min()) - 3, int(Z.max()) + 4); im = T.photo(b, next((s[2] for s in T.STRETCHES if src in s[2]), src)).astype(np.float32); return nd.map_coordinates(im, [Z - b[2] - .5, X - b[0] - .5], order=1)
     ll = F.latlon(np.stack([X.ravel(), Z.ravel()], 1)); gx, gy = A.pixel(ll[:, 0], ll[:, 1]); o = np.zeros(len(gx), np.float32); I, J = np.floor(gx / A.N).astype(int), np.floor(gy / A.N).astype(int)
@@ -122,11 +124,16 @@ def lay(path, prefix, only=()):
         out.append({'place': name, 'mile': mile, 'photograph': src, 'buildings': R})
         if not only or name in only: picture(mile, lat, half, src, recs).save('%s%s.jpg' % (prefix, name), quality=88)
     json.dump({'places': out}, open(prefix + '.json', 'w')); print('%d places, %d buildings, %d with a fault; %s.json' % (len(out), n, bad, prefix))
+def save(J):
+    """the file with one building, street or list a line, every part of it kept"""
+    one = lambda p: '{"place": %s, "mile": %s, "photograph": %s, "buildings": [\n  ' % tuple(json.dumps(p[k]) for k in ('place', 'mile', 'photograph')) + ',\n  '.join(json.dumps(b) for b in p['buildings']) + ']}'
+    with open(DATA, 'w') as f:
+        f.write('{"note": ' + json.dumps(NOTE) + ',\n"streets": [\n' + ',\n'.join(json.dumps(s) for s in J.get('streets', [])) + '],\n"ways_out": ' + json.dumps(J.get('ways_out', [])) + ',\n"ways_out_note": ' + json.dumps(J.get('ways_out_note', ''))
+                + ',\n"places": [\n' + ',\n'.join(one(p) for p in J['places']) + ']}\n')
 def add(files):
-    J = json.load(open(DATA)) if os.path.exists(DATA) else {'note': NOTE, 'places': []}; new = [p for f in files for p in json.load(open(f))['places'] if p['buildings']]; K = cKDTree(np.array([[b['x'], b['z']] for p in new for b in p['buildings']]))
+    J = json.load(open(DATA)) if os.path.exists(DATA) else {'places': []}; new = [p for f in files for p in json.load(open(f))['places'] if p['buildings']]; K = cKDTree(np.array([[b['x'], b['z']] for p in new for b in p['buildings']]))
     for p in J['places']: p['buildings'] = [b for b in p['buildings'] if K.query([b['x'], b['z']])[0] > 4]
-    J['places'] = sorted([p for p in J['places'] if p['buildings']] + new, key=lambda p: p['mile'])
-    with open(DATA, 'w') as f: f.write('{"note": ' + json.dumps(NOTE) + ',\n"places": [\n' + ',\n'.join('{"place": %s, "mile": %s, "photograph": %s, "buildings": [\n  ' % tuple(json.dumps(p[k]) for k in ('place', 'mile', 'photograph')) + ',\n  '.join(json.dumps(b) for b in p['buildings']) + ']}' for p in J['places']) + ']}\n')
+    J['places'] = sorted([p for p in J['places'] if p['buildings']] + new, key=lambda p: p['mile']); save(J)
     print('%d places, %d buildings' % (len(J['places']), sum(len(p['buildings']) for p in J['places'])))
 NOTE = ('Buildings that stood along the line about 1950 and that the scene had none of, read off the period air photographs by eye (cook1938, lake1946, wis1956, mke1951) and fitted to the edges of their roofs: middle (x east, z south, metres), length, width, '
         'the way the length lies (degrees from east towards south). Types and storeys by size, shadow and roof: ASSUMED. See tools/found_buildings.py.')

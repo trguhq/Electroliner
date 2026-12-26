@@ -1641,7 +1641,7 @@ for i_, (y_, b_) in enumerate((int(p_['photograph'][-4:]), b_) for p_ in FOUND['
     if why_: _nfd_off += 1; print('found on the photograph and left out, on %s: %s at %s' % (why_, b_['type'], c.round(0).tolist())); continue
     typ = {'store': STORE, 'flat': INDUSTRIAL if b_['length'] * b_['width'] > 150 else GARAGE, 'office': STORE, 'loft': INDUSTRIAL, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nfd += 1
     rows.append((-(300000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 2, 'traced from the %d air photograph: gone since, or not on today\'s map' % y_, SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
-    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 2, min(y_, 1950), zlib.crc32(('found %d %d' % tuple(c.round(0))).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
+    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 2, min(y_, 1950), zlib.crc32(('found ' + b_.get('of', '%d %d' % tuple(c.round(0)))).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))      # ('of': parts of one building, in one brick)
 if FOUND['places']: print('buildings found on the period photographs that the scene had none of (data/found_1950.json): %d set, %d left out' % (_nfd, _nfd_off))
 if _p50_streets:                                                     # a building of today's on a restored street, unless a record dates it to 1950 or before
     _gone50 = [k_ for k_, b_ in enumerate(blds) if not (b_[8] & SRC.INVENTED) and _on_restored(b_[7], -0.5)]
