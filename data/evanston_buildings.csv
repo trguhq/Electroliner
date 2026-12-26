@@ -1,4 +1,14 @@
 osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,sources
+-30512,42.020119,-87.670317,,,industrial,2,2209,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30486,42.019544,-87.671494,,,store,1,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30485,42.019544,-87.671603,,,store,2,97,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30484,42.019507,-87.670913,,,flat,3,133,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30483,42.019587,-87.670935,,,flat,2,152,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30482,42.019746,-87.670934,,,flat,3,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30481,42.019827,-87.670935,,,flat,3,139,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30480,42.019906,-87.670921,,,flat,3,116,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30479,42.020066,-87.670922,,,flat,2,121,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30478,42.020147,-87.670922,,,flat,3,123,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -24355,42.026274,-87.684993,,,house,1,79,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -24354,42.026247,-87.686047,,,house,1,84,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -24353,42.026105,-87.685868,,,house,1,84,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -313,21 +323,14 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -23915,42.018970,-87.673488,,,garage,1,32,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23914,42.019045,-87.673488,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23913,42.019120,-87.673488,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23910,42.019494,-87.670541,,,garage,1,53,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23909,42.019654,-87.668924,,,garage,1,45,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23907,42.019636,-87.673260,,,garage,1,49,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23906,42.019734,-87.668745,,,apartment,3,227,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23905,42.020125,-87.670948,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23904,42.019826,-87.670948,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23903,42.020125,-87.671188,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23902,42.020050,-87.671188,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23901,42.019975,-87.671188,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23900,42.019900,-87.671187,,,garage,1,57,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23899,42.019825,-87.671187,,,garage,1,57,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23898,42.020125,-87.671427,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23897,42.020049,-87.671427,,,house,2,118,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23896,42.019975,-87.671427,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23895,42.019900,-87.671426,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23847,42.012122,-87.671406,,,house,2,118,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23846,42.012126,-87.671274,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23845,42.012135,-87.671009,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -609,7 +612,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -14613,42.020182,-87.671668,,,flat,3,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14612,42.020107,-87.671682,,,flat,3,104,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14611,42.020025,-87.671671,,,flat,3,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--14610,42.019954,-87.671660,,,flat,3,131,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14609,42.016903,-87.672272,,,house,2,137,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14608,42.017758,-87.672922,,,house,2,124,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14607,42.017864,-87.672921,,,house,2,125,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -669,10 +671,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -12521,42.016765,-87.674231,,,store,3,162,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12520,42.016683,-87.674403,,,store,2,162,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12519,42.017783,-87.671042,,,store,2,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12518,42.019612,-87.671385,,,store,2,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12517,42.019602,-87.671276,,,store,2,206,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12516,42.019619,-87.671159,,,store,1,204,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12515,42.019618,-87.671019,,,store,1,237,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12514,42.019124,-87.671160,,,store,1,235,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12513,42.019132,-87.670977,,,store,1,222,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12512,42.019131,-87.670795,,,store,1,222,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented

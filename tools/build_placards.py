@@ -94,9 +94,11 @@ def dense(p, step=20.0):
         n = max(1, int(math.ceil(np.linalg.norm(b - a) / step))); out.append(a + (b - a) * (np.arange(1, n + 1) / n)[:, None])
     return np.vstack(out)
 
-# What today's map has that June 1950 did not, or under a name plainly of later years: left out. (The scene's own list,
-# tools/build_scene.py's AREA_NOT_IN_1950, begins it.) By name where the date is known; by the sort of name where the
-# name itself says it (memorial parks that are not cemeteries, community and school parks, numbered parks, complexes).
+# What today's map has that June 1950 did not, or under a name plainly of later years: left out. The parks the period
+# photographs show were not there are those the scene leaves out too (data/parks_1950.json), by the map's own number. Of the
+# rest, by name where the date is known, and by the sort of name where the name itself says it (memorial parks that are not
+# cemeteries, community and school parks, numbered parks, complexes).
+PARKS50 = {p_['id'] for p_ in json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))['parks']}
 AREAS_LATER = {'Millennium Park', 'Maggie Daley Park',                      # the Illinois Central's yard in 1950
                'Lakeshore East Park', 'Polk Bros Park', 'Milton Lee Olive Park', 'Chicago Riverwalk', 'Peanut Park',       # yards, docks and the lake in 1950
                'Stateway Park', 'Robert Taylor Park', 'Lake Meadows Park', 'Dunbar Park', 'Metcalfe Park',                # the South Side's renewal projects of the 1950s and 1960s
@@ -139,7 +141,7 @@ for w in ways.values():
     t = w['tags']
     if not (t.get('landuse') == 'cemetery' or t.get('leisure') == 'park'): continue
     p = ring_of(w)
-    if p is None or t['name'] in AREAS_LATER or AREAS_LATER_SORT.search(t['name']): continue
+    if p is None or w['id'] in PARKS50 or t['name'] in AREAS_LATER or AREAS_LATER_SORT.search(t['name']): continue
     if (t.get('start_date') or '0')[:4].isdigit() and int((t.get('start_date') or '0')[:4]) > 1950: continue
     a = poly_area(p)
     if a < AREA_MIN or off_line([p.mean(0)])[0] > 1100: continue

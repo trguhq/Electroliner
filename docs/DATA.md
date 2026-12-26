@@ -12769,3 +12769,46 @@ vertices and triangles it had when built whole by the code before, at each of th
 is built lean far ahead and made again in full as it comes near: both forms), and so with the free camera's arrangement of
 the buildings. That check is worth repeating for any change here: the first version of this passed it at Ultra and failed it
 below, where a builder left marked as packed sent the next section's ground out unpacked (`MeshBuilder::pack`).
+
+## The Illinois Central's cut, street bridges over railroads, and the parks that came later (25 December 2026, 0.2.95)
+
+**Street bridges over other railroads.** A street's deck was drawn level between the ground at its two ends. The elevation
+data blurs a cut's banks, so those ends already lay down the slope, and 29 street bridges stood 1 to 5 m over the rails they
+cross; Jackson Drive lay on the Illinois Central's (0.6 m). `src/world.cpp`: `rails_under` finds the highest rail of another
+railroad passing under a street's bridge, and `landings` lands such a bridge as it already did those over water, on the
+highest ground within 60 m beyond each end, and no lower than 5.8 m over that rail (`RAIL_CLEAR`: 4.9 m clear, and the deck).
+Its approach comes down to the ground at the slope that takes; a street running along the tracks still passes under it.
+`rail_bridge_works` draws what it stands on: abutments with wings, and rows of two or three columns about every 13 m, 2.5 m
+clear of every track and out of the water. The form is ASSUMED (the plain concrete viaducts of 1910-30). Bridges over our own
+line are set from its rails, as before, and none of them moved.
+
+**Gunsaulus Hall** (the Art Institute's gallery over the tracks, 1916) stood on the ground across the Illinois Central's six
+tracks. It stands clear of them now, 6.7 m over the rails, on columns between the tracks (ASSUMED), and reaches the galleries
+of 1924, as the photograph of 1938 shows it (80 m long, where the record had 72.5). A landmark's block that is carried clear of
+the ground with none of the building under its middle is closed beneath (`src/skyline.cpp`).
+
+**Today's walks on the yards of 1950.** The rule of 0.2.94 for the Illinois Central's yard north of Monroe Street now holds for
+every yard's ground: a walk whose middle or either end lies more than 10 m inside it is left out (43 pieces, in the cut south of
+Monroe Street and Dearborn Station's yards). One along a yard's rim stays.
+
+**Parks that came after 1950.** The scene took every park of today's map for one of 1950. All 232 were looked at on the period
+photographs: 126 were not there (`data/parks_1950.json`, with what was). Where the photograph is of 1938 and the park might be
+of the 1940s, the park district's own histories were asked: Triangle Park, Trebes Park and Durso Park were there and stay, and
+the west side of Louis Anderson Park was a city playground from 1927.
+ - Such a park gives the scene nothing: no lawn, trees, walks, ball fields or buildings, and no name board (nine boards went).
+ - What the photographs show there was traced by eye: 25 streets the parks had closed (Orchard, Burling and Dickens at
+   Oz Park; Seminary Avenue at DePaul; Ogden Avenue under the 'L' at 8.5 mi, from Clybourn to North Avenue), which join the map's
+   own streets at a shared point; and 425 buildings, flats and houses in their rows, works, warehouses and the streetcar
+   barn at Wrightwood Avenue. Their storeys and kinds are ASSUMED; they carry the tag of stand-ins, as the photo survey's do.
+   A traced building does not make a street beside it one of 1950 (`_restored50`).
+ - Buildings further out are still shown across such a park, as across any large open ground (`_P50_VIEW`).
+ - 127 stand-in houses set there earlier went, because the photograph shows none: among them those on our own right of way
+   at 89.15 mi and on the railroad yard at 1.6 mi, whose tracks the survey had taken for roofs.
+ - Farm land and open ground (54 parks) are left to the country about them; eight that were woods, or partly, keep trees where
+   the photograph shows them, and Dugdale Park in Waukegan was a ball ground with stands, which is drawn. The navy's wartime
+   barracks at Great Lakes (42.4 mi, on the photograph of 1946) are not drawn: whether they still stood in 1950 is not known.
+ - Left as they are: 45 parks the photographs do not settle (31 have none on disk, mostly at Kenosha and Racine).
+
+**Random numbers.** Street trees, yard trees, gravestones and parked cars were all drawn from one stream of random numbers, so
+that a street left out moved most of the trees north of it. Each street, house, park, cemetery and lot now draws its own, from
+a seed made of its place (`_rng_at` in `tools/build_scene.py`): a change moves nothing elsewhere. It moved them all once, here.

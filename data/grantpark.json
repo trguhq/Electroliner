@@ -55,14 +55,154 @@
      "note": "pediment over the central pavilion (model as a low gable) [estimated]"
     },
     {
-     "from_m": 0,
+     "from_m": 0.6,
      "to_m": 12,
-     "ew_m": 72.5,
+     "ew_m": 80,
      "ns_m": 19.5,
-     "offset_east_m": 67.5,
+     "offset_east_m": 71.2,
      "offset_south_m": -1.5,
      "shape": "box",
-     "note": "Gunsaulus Hall (1916), two-storey bridge gallery spanning the IC cut; the cut beneath is open to track level ~6 m below grade [height estimated; position from OSM outline and 1938 aerial]"
+     "note": "Gunsaulus Hall (1916), two-storey bridge gallery from the 1893 block to the 1924 galleries, clear over the Illinois Central's tracks, which run open beneath it ~6 m below grade [height estimated; width from the OSM outline, length from the 1938 aerial, which shows it joined to both]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 8.0,
+     "ns_m": 19.1,
+     "offset_east_m": 36.2,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "the hall's west end, on the edge of the cut [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 53.2,
+     "offset_south_m": -9.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 53.2,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 53.2,
+     "offset_south_m": 6.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 70.7,
+     "offset_south_m": -9.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 70.7,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 70.7,
+     "offset_south_m": 6.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 83.7,
+     "offset_south_m": -9.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 83.7,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 83.7,
+     "offset_south_m": 6.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 96.7,
+     "offset_south_m": -9.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 96.7,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 1.1,
+     "ns_m": 1.1,
+     "offset_east_m": 96.7,
+     "offset_south_m": 6.7,
+     "shape": "box",
+     "note": "a column under the hall, between the tracks [ASSUMED]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 0.8,
+     "ew_m": 4.2,
+     "ns_m": 19.1,
+     "offset_east_m": 108.3,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "the hall's east end, under the 1924 galleries' west side [ASSUMED]"
     }
    ],
    "colours": {

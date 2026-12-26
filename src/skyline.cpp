@@ -183,6 +183,20 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             for (int k = 0; k <= sides; k++) mb.vert(mansard ? ring2(k, t.y1, topx, topz) : ring(k, t.y1, 1), V3{0, 1, 0}, scale(wall, 0.7));
             for (int k = 0; k < sides; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
         }
+        // A block carried clear of the ground, with none of its building's others under its middle (Gunsaulus Hall, over the
+        // Illinois Central's tracks), is closed beneath.
+        if (!taper && !dome && t.y0 >= 0.5) {
+            bool borne = false;
+            for (int j = 0; j < NSKYLINE && !borne; j++) {
+                const SkyTier& u = SKYLINE[j];
+                borne = u.building == t.building && u.y0 < t.y0 && u.ew * u.ns > 4 && m_abs(u.x - t.x) < u.ew / 2 && m_abs(u.z - t.z) < u.ns / 2;
+            }
+            if (!borne) {
+                u32 v = mb.vert(c + V3{0, t.y0, 0}, V3{0, -1, 0}, scale(wall, 0.55));
+                for (int k = 0; k <= sides; k++) mb.vert(ring(k, t.y0, 1), V3{0, -1, 0}, scale(wall, 0.55));
+                for (int k = 0; k < sides; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+            }
+        }
     }
     if (interior) *interior = mi.finish();
     return mb.finish();

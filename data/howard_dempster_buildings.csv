@@ -491,6 +491,431 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -90002,41.871104,-87.627869,,,industrial,1,10145,2,stand-in: freight house on the 1938 air photograph,air-photo+outline-air-photo
 -90001,41.871008,-87.629919,,,industrial,1,8214,2,stand-in: freight house on the 1938 air photograph,air-photo+outline-air-photo
 -90000,41.871015,-87.633021,,,industrial,1,12194,2,stand-in: freight house on the 1938 air photograph,air-photo+outline-air-photo
+-30530,43.038576,-87.917276,,,store,4,433,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30529,43.042002,-87.913521,,,store,3,1706,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30528,43.042371,-87.913780,,,store,3,1416,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30527,43.042701,-87.914022,,,store,3,944,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30526,43.031921,-87.915894,,,industrial,1,803,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30525,43.032255,-87.915960,,,industrial,1,1079,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30524,42.964137,-87.911460,,,industrial,1,1304,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30523,42.347043,-87.850541,,,industrial,1,231,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30522,42.905882,-87.910573,,,house,2,155,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30521,42.916704,-87.919044,,,industrial,1,318,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30520,42.916375,-87.919201,,,house,2,153,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30519,42.325605,-87.853833,,,house,1,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30518,42.325749,-87.853833,,,house,2,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30517,42.326362,-87.853845,,,house,1,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30516,42.326524,-87.853845,,,house,2,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30515,42.327172,-87.854979,,,house,1,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30514,42.327316,-87.854979,,,house,2,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30513,42.327460,-87.854979,,,house,1,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30512,42.020119,-87.670317,,,industrial,2,2209,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30511,41.971815,-87.654409,,,apartment,3,724,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30510,41.972017,-87.654422,,,apartment,3,577,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30509,41.972234,-87.654422,,,apartment,3,848,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30508,41.952511,-87.649882,,,flat,2,237,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30507,41.952511,-87.650075,,,flat,2,237,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30506,41.951796,-87.649906,,,apartment,3,400,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30504,41.951796,-87.650449,,,apartment,3,440,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30503,41.952489,-87.650896,,,apartment,3,619,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30502,41.952147,-87.650896,,,industrial,1,841,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30501,41.928563,-87.654345,,,industrial,2,6235,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30500,41.920639,-87.647053,,,industrial,2,672,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30499,41.909456,-87.643987,,,industrial,1,672,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30498,41.910032,-87.644940,,,industrial,3,1296,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30497,41.909402,-87.645037,,,industrial,1,540,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30496,41.909690,-87.645007,,,industrial,2,644,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30495,41.904255,-87.642035,,,flat,2,158,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30494,41.904295,-87.642168,,,flat,3,166,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30493,41.904345,-87.642325,,,flat,3,160,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30492,41.904395,-87.642482,,,flat,2,168,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30491,41.904453,-87.642650,,,flat,3,160,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30490,41.859246,-87.625149,,,store,4,1505,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30489,41.848535,-87.629527,,,industrial,1,2390,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30488,41.848792,-87.628839,,,industrial,2,2135,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30487,41.815184,-87.618051,,,apartment,3,286,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30486,42.019544,-87.671494,,,store,1,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30485,42.019544,-87.671603,,,store,2,97,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30484,42.019507,-87.670913,,,flat,3,133,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30483,42.019587,-87.670935,,,flat,2,152,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30482,42.019746,-87.670934,,,flat,3,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30481,42.019827,-87.670935,,,flat,3,139,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30480,42.019906,-87.670921,,,flat,3,116,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30479,42.020066,-87.670922,,,flat,2,121,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30478,42.020147,-87.670922,,,flat,3,123,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30477,41.951971,-87.650547,,,flat,2,154,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30476,41.952067,-87.650546,,,flat,3,148,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30475,41.952163,-87.650545,,,flat,3,148,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30474,41.952260,-87.650556,,,flat,3,149,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30473,41.952357,-87.650556,,,flat,3,144,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30472,41.952453,-87.650557,,,flat,3,153,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30471,41.952550,-87.650558,,,flat,2,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30467,41.924502,-87.656251,,,flat,3,134,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30466,41.924588,-87.656264,,,flat,3,150,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30465,41.924673,-87.656265,,,flat,2,153,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30464,41.924760,-87.656264,,,flat,3,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30461,41.925017,-87.656261,,,flat,3,123,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30458,41.920193,-87.644058,,,flat,2,196,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30457,41.920272,-87.644056,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30456,41.920352,-87.644042,,,flat,3,169,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30455,41.920430,-87.644041,,,flat,3,163,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30454,41.920510,-87.644042,,,flat,3,157,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30453,41.920589,-87.644043,,,flat,2,158,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30452,41.920668,-87.644047,,,flat,3,150,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30451,41.920747,-87.644046,,,flat,2,144,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30450,41.920827,-87.644046,,,flat,3,154,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30449,41.920906,-87.644045,,,flat,3,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30448,41.921147,-87.644069,,,flat,3,198,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30447,41.921225,-87.644068,,,flat,3,200,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30446,41.921304,-87.644070,,,flat,2,214,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30445,41.921384,-87.644070,,,flat,2,208,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30444,41.921462,-87.644053,,,flat,3,170,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30443,41.921540,-87.644053,,,flat,2,175,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30442,41.921620,-87.644053,,,flat,3,165,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30441,41.921698,-87.644051,,,flat,3,155,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30440,41.920264,-87.644407,,,flat,3,154,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30439,41.920265,-87.644500,,,flat,3,153,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30438,41.920264,-87.644592,,,flat,2,141,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30437,41.920265,-87.644684,,,flat,2,148,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30436,41.920253,-87.644778,,,flat,2,113,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30435,41.920253,-87.644870,,,flat,3,111,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30434,41.920252,-87.645055,,,flat,3,124,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30433,41.920255,-87.645148,,,flat,3,131,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30432,41.920255,-87.645240,,,flat,3,128,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30431,41.920270,-87.645333,,,flat,3,157,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30430,41.920271,-87.645426,,,flat,2,163,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30429,41.920269,-87.645518,,,flat,3,172,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30428,41.920269,-87.645611,,,flat,3,170,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30427,41.920275,-87.645703,,,flat,3,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30426,41.920274,-87.645796,,,flat,3,154,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30425,41.920275,-87.645888,,,flat,3,143,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30424,41.920276,-87.645981,,,flat,2,139,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30423,41.920820,-87.644407,,,flat,1,137,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30422,41.920820,-87.644499,,,flat,2,143,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30421,41.920822,-87.644593,,,house,2,149,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30420,41.920821,-87.644685,,,flat,2,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30419,41.920823,-87.644778,,,flat,2,118,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30418,41.920823,-87.644870,,,flat,2,127,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30417,41.920822,-87.644962,,,flat,1,116,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30416,41.920822,-87.645055,,,house,2,114,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30415,41.920823,-87.645148,,,house,2,148,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30414,41.920822,-87.645240,,,flat,2,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30413,41.920833,-87.645333,,,flat,2,136,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30412,41.920832,-87.645425,,,house,1,133,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30411,41.920833,-87.645518,,,flat,2,122,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30410,41.920834,-87.645611,,,flat,2,126,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30409,41.920842,-87.645703,,,house,2,96,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30408,41.920842,-87.645796,,,flat,2,93,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30407,41.920841,-87.645888,,,flat,2,100,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30406,41.920840,-87.645981,,,flat,1,105,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30405,41.921212,-87.644407,,,flat,2,102,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30404,41.921212,-87.644499,,,flat,1,100,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30403,41.921211,-87.644593,,,house,2,106,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30402,41.921202,-87.644778,,,flat,2,112,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30401,41.921201,-87.644870,,,flat,2,110,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30400,41.921202,-87.644963,,,flat,2,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30399,41.921202,-87.645055,,,house,1,109,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30398,41.921217,-87.645240,,,flat,2,107,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30397,41.921206,-87.645426,,,flat,2,101,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30396,41.921205,-87.645518,,,flat,2,95,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30395,41.921206,-87.645610,,,flat,2,88,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30394,41.921208,-87.645703,,,flat,2,113,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30393,41.921208,-87.645795,,,flat,2,114,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30392,41.921208,-87.645888,,,flat,1,124,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30391,41.921208,-87.645980,,,flat,2,118,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30390,41.921661,-87.644407,,,flat,3,141,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30389,41.921661,-87.644499,,,flat,3,149,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30388,41.921660,-87.644593,,,flat,3,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30387,41.921659,-87.644684,,,flat,2,134,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30386,41.921662,-87.644777,,,flat,3,144,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30385,41.921662,-87.644870,,,flat,2,155,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30384,41.921663,-87.644962,,,flat,3,159,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30383,41.921663,-87.645055,,,flat,3,157,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30382,41.921675,-87.645148,,,flat,3,117,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30381,41.921675,-87.645240,,,flat,3,120,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30380,41.921656,-87.645332,,,flat,2,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30379,41.921655,-87.645426,,,flat,3,129,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30378,41.921656,-87.645611,,,flat,3,145,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30377,41.921669,-87.645703,,,flat,3,153,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30376,41.921667,-87.645796,,,flat,3,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30375,41.921667,-87.645981,,,flat,3,141,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30374,41.840227,-87.619123,,,flat,3,178,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30373,41.840378,-87.619115,,,flat,3,204,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30372,41.840453,-87.619116,,,flat,2,202,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30371,41.840528,-87.619115,,,flat,3,186,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30370,41.840603,-87.619113,,,flat,3,194,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30369,41.840795,-87.619086,,,flat,2,181,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30368,41.840873,-87.619067,,,flat,2,187,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30367,41.840952,-87.619067,,,flat,2,177,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30366,41.841031,-87.619067,,,flat,3,170,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30365,41.841110,-87.619067,,,flat,3,171,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30364,41.841189,-87.619095,,,flat,2,195,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30363,41.841267,-87.619095,,,flat,3,192,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30362,41.841346,-87.619068,,,flat,3,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30361,41.841425,-87.619067,,,flat,3,153,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30360,41.841503,-87.619068,,,flat,3,145,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30359,41.841582,-87.619069,,,flat,2,144,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30358,41.841661,-87.619084,,,flat,3,178,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30357,41.841819,-87.619083,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30356,41.841898,-87.619082,,,flat,3,191,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30354,41.838575,-87.619508,,,flat,2,181,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30353,41.838651,-87.619507,,,flat,3,166,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30352,41.838728,-87.619507,,,flat,3,173,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30351,41.838803,-87.619525,,,flat,3,167,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30350,41.838878,-87.619525,,,flat,3,165,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30349,41.838955,-87.619505,,,flat,3,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30348,41.839030,-87.619505,,,flat,2,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30347,41.839106,-87.619504,,,flat,3,150,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30346,41.839258,-87.619500,,,flat,3,158,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30345,41.839334,-87.619499,,,flat,3,165,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30344,41.839410,-87.619501,,,flat,3,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30343,41.839486,-87.619502,,,flat,2,152,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30342,41.839725,-87.619502,,,flat,3,134,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30341,41.839802,-87.619510,,,flat,3,155,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30340,41.839880,-87.619509,,,flat,3,159,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30339,41.839957,-87.619511,,,flat,3,172,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30338,41.840035,-87.619511,,,flat,2,165,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30337,41.840113,-87.619527,,,flat,3,203,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30336,41.840190,-87.619528,,,flat,2,208,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30335,41.840268,-87.619526,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30334,41.840345,-87.619525,,,flat,3,187,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30333,41.840423,-87.619494,,,flat,3,142,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30332,41.840501,-87.619495,,,flat,3,141,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30331,41.840578,-87.619515,,,flat,3,173,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30330,41.840657,-87.619516,,,flat,2,180,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30329,41.840734,-87.619514,,,flat,3,165,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30328,41.840812,-87.619513,,,flat,3,161,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30327,41.840967,-87.619520,,,flat,3,194,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30326,41.841044,-87.619521,,,flat,3,204,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30325,41.841122,-87.619521,,,flat,2,199,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30324,41.841200,-87.619498,,,flat,3,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30323,41.841277,-87.619499,,,flat,3,147,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30322,41.841355,-87.619512,,,flat,3,172,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30321,41.841432,-87.619513,,,flat,2,171,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30320,41.841510,-87.619512,,,flat,3,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30319,41.841588,-87.619512,,,flat,3,163,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30318,41.841665,-87.619529,,,flat,3,200,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30317,41.841820,-87.619530,,,flat,2,204,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30316,41.841898,-87.619530,,,flat,2,213,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30312,41.838755,-87.621381,,,house,1,74,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30311,41.838840,-87.621367,,,house,1,81,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30310,41.838924,-87.621367,,,house,1,84,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30308,41.839092,-87.621368,,,house,1,66,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30307,41.839176,-87.621372,,,house,1,46,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30306,41.839260,-87.621372,,,house,1,48,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30305,41.839343,-87.621371,,,house,1,63,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30304,41.839428,-87.621371,,,house,1,54,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30302,41.839879,-87.621377,,,house,2,76,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30301,41.839972,-87.621399,,,house,2,83,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30300,41.840156,-87.621386,,,house,2,87,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30299,41.840342,-87.621386,,,house,1,108,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30298,41.840433,-87.621386,,,house,2,105,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30296,41.840618,-87.621382,,,house,2,85,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30295,41.840711,-87.621382,,,house,2,68,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30294,41.840803,-87.621383,,,house,2,64,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30292,41.840989,-87.621385,,,house,2,91,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30291,41.841081,-87.621398,,,house,1,83,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30290,41.841173,-87.621398,,,house,2,76,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30289,41.841266,-87.621399,,,house,2,87,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30288,41.841358,-87.621399,,,house,2,91,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30287,41.841451,-87.621392,,,house,2,82,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30286,41.841544,-87.621392,,,house,2,73,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30285,41.841636,-87.621391,,,house,1,64,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30283,41.919761,-87.646386,,,flat,1,91,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30282,41.919824,-87.646385,,,flat,2,95,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30281,41.919888,-87.646384,,,house,2,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30277,41.919668,-87.647107,,,house,2,113,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30276,41.919739,-87.647106,,,house,1,120,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30275,41.919883,-87.647108,,,house,2,105,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30274,41.920192,-87.646465,,,flat,2,107,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30273,41.920268,-87.646463,,,flat,3,113,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30272,41.920346,-87.646463,,,flat,3,110,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30271,41.920422,-87.646475,,,flat,3,140,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30270,41.920499,-87.646475,,,flat,3,146,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30269,41.920575,-87.646475,,,flat,3,138,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30268,41.920653,-87.646477,,,flat,2,135,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30265,41.920883,-87.646478,,,flat,3,132,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30264,41.920959,-87.646479,,,flat,3,125,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30263,41.921036,-87.646479,,,flat,2,139,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30262,41.921114,-87.646479,,,flat,3,140,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30261,41.921190,-87.646494,,,flat,2,176,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30260,41.921267,-87.646493,,,flat,3,167,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30259,41.921343,-87.646491,,,flat,3,157,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30258,41.921420,-87.646492,,,flat,3,162,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30257,41.920170,-87.647136,,,flat,2,89,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30256,41.920238,-87.647137,,,flat,1,97,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30255,41.920306,-87.647138,,,flat,2,100,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30254,41.920375,-87.647139,,,flat,2,109,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30253,41.920443,-87.647138,,,flat,2,104,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30252,41.921017,-87.647163,,,flat,2,108,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30251,41.921085,-87.647162,,,flat,2,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30246,41.903955,-87.642038,,,flat,3,149,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30245,41.903955,-87.642141,,,flat,2,148,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30244,41.903954,-87.642243,,,flat,3,155,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30243,41.903954,-87.642345,,,flat,3,159,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30242,41.904204,-87.642979,,,flat,2,96,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30241,41.904266,-87.642978,,,flat,1,97,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30240,41.904326,-87.642979,,,flat,2,101,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30239,41.904387,-87.642980,,,flat,2,107,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30238,41.904447,-87.642992,,,flat,2,110,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30237,41.904508,-87.642993,,,flat,2,105,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30236,41.904570,-87.642990,,,flat,2,98,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30235,41.904630,-87.642990,,,flat,1,104,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30234,41.897204,-87.639632,,,flat,3,266,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30233,41.897293,-87.639630,,,flat,2,268,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30232,41.896788,-87.638827,,,flat,3,258,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30231,41.896777,-87.638945,,,flat,2,246,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30230,41.896776,-87.639063,,,flat,3,236,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30229,41.896775,-87.639181,,,flat,3,248,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30228,41.896776,-87.639299,,,flat,3,251,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30227,41.896761,-87.639417,,,flat,3,207,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30226,41.896762,-87.639535,,,flat,3,200,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30225,41.896762,-87.639771,,,flat,3,196,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30224,41.852159,-87.628428,,,flat,2,85,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30223,41.852217,-87.628428,,,flat,2,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30222,41.852275,-87.628441,,,flat,2,81,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30221,41.852393,-87.628443,,,flat,2,86,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30220,41.852452,-87.628443,,,flat,1,90,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30210,41.838803,-87.619940,,,flat,2,172,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30209,41.838879,-87.619940,,,flat,3,178,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30208,41.838955,-87.619962,,,flat,3,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30207,41.839031,-87.619962,,,flat,3,154,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30206,41.839106,-87.619961,,,flat,3,144,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30205,41.839258,-87.619957,,,flat,3,176,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30204,41.839334,-87.619957,,,flat,2,174,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30203,41.839410,-87.619957,,,flat,3,181,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30202,41.839486,-87.619958,,,flat,3,185,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30201,41.839725,-87.619951,,,flat,2,199,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30200,41.839881,-87.619965,,,flat,2,194,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30199,41.839959,-87.619967,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30198,41.840036,-87.619967,,,flat,3,209,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30197,41.840114,-87.619967,,,flat,3,199,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30196,41.840193,-87.619972,,,flat,3,157,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30195,41.840271,-87.619972,,,flat,3,156,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30194,41.840348,-87.619955,,,flat,2,179,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30193,41.840426,-87.619956,,,flat,3,191,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30192,41.840504,-87.619957,,,flat,3,196,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30191,41.840582,-87.619957,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30190,41.840660,-87.619961,,,flat,3,207,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30189,41.840738,-87.619961,,,flat,3,213,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30188,41.840816,-87.619959,,,flat,2,203,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30187,41.840893,-87.619960,,,flat,3,199,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30186,41.840971,-87.619955,,,flat,3,225,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30185,41.841050,-87.619954,,,flat,2,213,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30184,41.841127,-87.619974,,,flat,3,188,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30183,41.841206,-87.619973,,,flat,3,191,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30182,41.841283,-87.619972,,,flat,2,184,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30181,41.841361,-87.619973,,,flat,3,179,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30180,41.841439,-87.619986,,,flat,2,139,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30179,41.841517,-87.619988,,,flat,3,142,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30178,41.841595,-87.619989,,,flat,3,151,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30177,41.841673,-87.619988,,,flat,3,145,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30173,41.838803,-87.620634,,,flat,3,178,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30172,41.838879,-87.620636,,,flat,2,186,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30171,41.838954,-87.620657,,,flat,3,223,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30170,41.839031,-87.620658,,,flat,3,213,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30169,41.839106,-87.620660,,,flat,2,233,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30168,41.839182,-87.620658,,,flat,3,235,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30167,41.839258,-87.620667,,,flat,2,217,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30166,41.839334,-87.620666,,,flat,3,206,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30165,41.839410,-87.620665,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30164,41.839486,-87.620665,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30163,41.839836,-87.620691,,,flat,3,206,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30162,41.839989,-87.620693,,,flat,3,196,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30161,41.840066,-87.620694,,,flat,2,194,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30160,41.840142,-87.620688,,,flat,3,209,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30159,41.840219,-87.620688,,,flat,2,220,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30158,41.840294,-87.620688,,,flat,3,224,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30157,41.840371,-87.620686,,,flat,3,221,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30156,41.840448,-87.620667,,,flat,3,178,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30155,41.840524,-87.620667,,,flat,3,172,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30154,41.840600,-87.620699,,,flat,3,204,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30153,41.840677,-87.620699,,,flat,2,207,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30152,41.840753,-87.620697,,,flat,3,224,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30151,41.840829,-87.620696,,,flat,3,213,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30150,41.840905,-87.620680,,,flat,3,218,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30149,41.840982,-87.620679,,,flat,3,220,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30148,41.841059,-87.620680,,,flat,3,212,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30147,41.841135,-87.620682,,,flat,2,204,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30146,41.841287,-87.620675,,,flat,3,185,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30145,41.841441,-87.620693,,,flat,2,194,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30144,41.841516,-87.620691,,,flat,3,207,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30143,41.841593,-87.620690,,,flat,3,210,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30142,41.841669,-87.620686,,,flat,3,233,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30141,41.841746,-87.620685,,,flat,3,222,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30140,41.841822,-87.620687,,,flat,3,213,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30139,41.841898,-87.620688,,,flat,2,214,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30138,41.825703,-87.627486,,,flat,2,144,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30137,41.825780,-87.627486,,,flat,3,136,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30136,41.825857,-87.627488,,,flat,3,137,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30135,41.825935,-87.627477,,,flat,3,140,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30134,41.826012,-87.627477,,,flat,3,132,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30133,41.826089,-87.627476,,,flat,3,142,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30132,41.826166,-87.627476,,,flat,2,148,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30131,41.825702,-87.627923,,,flat,3,94,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30130,41.825777,-87.627924,,,flat,2,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30129,41.825851,-87.627924,,,flat,2,105,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30128,41.825925,-87.627923,,,flat,3,89,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30127,41.826000,-87.627923,,,flat,2,86,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30126,41.826075,-87.627922,,,flat,3,80,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30125,41.826149,-87.627922,,,flat,3,82,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30124,41.826110,-87.619555,,,flat,1,164,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30123,41.826185,-87.619560,,,flat,2,145,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30122,41.826261,-87.619561,,,flat,1,142,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30121,41.826336,-87.619559,,,flat,2,130,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30120,41.826411,-87.619559,,,house,2,137,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30119,41.825768,-87.620086,,,flat,2,96,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30118,41.825827,-87.620086,,,house,1,91,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30117,41.825886,-87.620090,,,flat,2,98,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30116,41.825946,-87.620090,,,flat,1,91,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30115,41.826005,-87.620061,,,flat,2,104,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30114,41.826065,-87.620060,,,flat,2,108,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30113,41.826124,-87.620059,,,house,1,123,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30112,41.826182,-87.620061,,,flat,2,114,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30111,41.826242,-87.620075,,,flat,1,127,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30110,41.826301,-87.620075,,,flat,1,130,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30109,41.826361,-87.620077,,,flat,2,121,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30108,41.826420,-87.620076,,,house,2,114,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30107,41.815301,-87.617810,,,flat,1,67,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30106,41.815365,-87.617810,,,house,2,62,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30105,41.815429,-87.617800,,,house,2,62,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30104,41.815493,-87.617799,,,flat,2,64,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30103,41.815556,-87.617800,,,flat,2,60,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30102,41.815621,-87.617800,,,flat,1,58,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30101,41.815684,-87.617794,,,flat,2,59,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30100,41.815748,-87.617794,,,house,1,61,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30099,41.815876,-87.617793,,,flat,2,63,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30098,41.815301,-87.618090,,,house,2,77,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30097,41.815365,-87.618090,,,flat,2,76,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30096,41.815429,-87.618098,,,flat,2,69,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30095,41.815493,-87.618098,,,flat,1,73,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30094,41.815556,-87.618099,,,flat,2,67,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30093,41.815684,-87.618097,,,flat,2,78,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30092,41.815749,-87.618098,,,flat,2,83,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30091,41.815812,-87.618097,,,flat,2,89,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30090,41.815877,-87.618097,,,flat,1,88,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30089,41.814923,-87.618664,,,flat,3,314,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30088,41.815126,-87.618663,,,flat,3,326,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30087,41.815227,-87.618662,,,flat,3,333,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30086,41.815328,-87.618642,,,flat,3,333,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30085,41.815531,-87.618643,,,flat,3,314,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30084,41.815632,-87.618643,,,flat,2,325,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30083,41.805951,-87.624805,,,flat,3,241,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30082,41.806037,-87.624805,,,flat,2,249,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30081,41.806123,-87.624789,,,flat,3,197,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30080,41.806208,-87.624789,,,flat,2,196,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30079,41.806294,-87.624787,,,flat,3,180,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30078,41.806380,-87.624786,,,flat,3,187,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30077,41.806466,-87.624788,,,flat,3,204,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30076,41.806551,-87.624787,,,flat,3,199,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30075,41.806638,-87.624815,,,flat,2,217,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30074,41.806723,-87.624814,,,flat,3,226,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30073,41.806809,-87.624812,,,flat,3,211,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30072,41.806894,-87.624814,,,flat,3,209,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30071,41.806980,-87.624830,,,flat,3,253,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30070,41.807067,-87.624830,,,flat,3,267,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30069,41.807153,-87.624831,,,flat,2,276,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30068,41.807238,-87.624831,,,flat,3,273,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30049,43.039158,-87.927549,,,industrial,1,419,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -30048,43.039882,-87.928070,,,house,2,149,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -30047,43.039566,-87.927857,,,house,2,152,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
@@ -3289,7 +3714,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -27210,42.973044,-87.914272,,,garage,1,37,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -27209,42.973168,-87.914272,,,garage,1,54,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -27208,42.973293,-87.914272,,,garage,1,54,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
--27207,42.973411,-87.918325,,,house,1,84,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -27206,42.973473,-87.917677,,,garage,1,36,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -27205,42.973472,-87.917515,,,garage,1,53,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -27204,42.973225,-87.917681,,,garage,1,54,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
@@ -6549,21 +6973,14 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -23915,42.018970,-87.673488,,,garage,1,32,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23914,42.019045,-87.673488,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23913,42.019120,-87.673488,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23910,42.019494,-87.670541,,,garage,1,53,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23909,42.019654,-87.668924,,,garage,1,45,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23907,42.019636,-87.673260,,,garage,1,49,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23906,42.019734,-87.668745,,,apartment,3,227,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23905,42.020125,-87.670948,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23904,42.019826,-87.670948,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23903,42.020125,-87.671188,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23902,42.020050,-87.671188,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23901,42.019975,-87.671188,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23900,42.019900,-87.671187,,,garage,1,57,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23899,42.019825,-87.671187,,,garage,1,57,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23898,42.020125,-87.671427,,,house,2,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23897,42.020049,-87.671427,,,house,2,118,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23896,42.019975,-87.671427,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23895,42.019900,-87.671426,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23894,42.009750,-87.670577,,,house,2,164,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23893,42.009718,-87.670901,,,garage,1,41,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23892,42.009827,-87.671368,,,house,2,101,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -7373,7 +7790,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -23070,41.995371,-87.659578,,,flat,2,182,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23069,41.995442,-87.659580,,,flat,2,181,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23068,41.995512,-87.659583,,,house,2,88,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23067,41.995518,-87.655017,,,apartment,3,137,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23066,41.995517,-87.656204,,,house,2,101,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23065,41.995660,-87.661067,,,house,2,88,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23064,41.995838,-87.656564,,,house,2,100,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -7599,13 +8015,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22815,41.982537,-87.655805,,,apartment,3,156,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22814,41.982725,-87.661127,,,house,2,107,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22813,41.972227,-87.660336,,,garage,1,47,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22812,41.972200,-87.654478,,,apartment,3,214,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22811,41.972351,-87.655677,,,house,1,77,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22810,41.972603,-87.659105,,,house,1,65,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22809,41.972603,-87.659012,,,house,1,65,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22808,41.972605,-87.658918,,,house,1,66,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22807,41.972606,-87.658825,,,garage,1,50,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22805,41.972561,-87.654442,,,apartment,3,402,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22804,41.972814,-87.660336,,,house,2,99,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22803,41.973055,-87.660516,,,house,1,59,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22802,41.973135,-87.661061,,,flat,3,150,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -7715,7 +8129,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22688,41.971398,-87.659402,,,garage,1,32,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22687,41.971396,-87.659498,,,garage,1,32,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22686,41.971638,-87.659486,,,garage,1,55,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22685,41.971874,-87.654422,,,house,1,71,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22684,41.971852,-87.655917,,,house,1,83,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22683,41.971826,-87.659094,,,flat,2,138,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22682,41.971977,-87.659558,,,garage,1,36,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -8075,21 +8488,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22323,41.924042,-87.654084,,,garage,1,54,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22322,41.924389,-87.657965,,,garage,1,42,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22321,41.924514,-87.654072,,,garage,1,54,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22320,41.924585,-87.656108,,,house,2,112,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22319,41.924737,-87.654084,,,house,2,85,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22318,41.924607,-87.655014,,,house,1,84,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22317,41.924674,-87.655017,,,house,1,84,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22316,41.924785,-87.656980,,,house,1,62,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22315,41.924870,-87.657965,,,garage,1,37,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22314,41.924906,-87.656324,,,house,2,88,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22313,41.924028,-87.655815,,,apartment,3,164,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22312,41.924132,-87.655819,,,apartment,3,164,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22311,41.924235,-87.655822,,,apartment,3,166,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22310,41.924338,-87.655826,,,apartment,3,164,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22309,41.924545,-87.655834,,,apartment,3,165,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22308,41.924649,-87.655838,,,apartment,3,165,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22307,41.924752,-87.655841,,,house,1,62,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22306,41.924959,-87.655849,,,house,2,105,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22305,41.924034,-87.655542,,,apartment,3,165,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22304,41.924137,-87.655546,,,apartment,3,164,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22303,41.924241,-87.655550,,,apartment,3,165,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -8156,18 +8560,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22242,41.927948,-87.657210,,,garage,1,38,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22241,41.927954,-87.656939,,,garage,1,38,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22240,41.928052,-87.659151,,,garage,1,42,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22239,41.928221,-87.654934,,,house,1,78,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22238,41.928233,-87.654508,,,apartment,3,143,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22237,41.928238,-87.654310,,,apartment,3,143,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22236,41.928456,-87.657035,,,garage,1,55,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22235,41.928454,-87.656943,,,garage,1,54,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22234,41.928451,-87.656850,,,house,1,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22233,41.928446,-87.656665,,,house,2,112,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22232,41.928449,-87.657750,,,house,1,79,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22231,41.928453,-87.657605,,,house,1,78,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22230,41.928881,-87.654515,,,house,1,64,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22229,41.928880,-87.654300,,,garage,1,40,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22228,41.928854,-87.655270,,,house,1,60,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22227,41.929335,-87.655047,,,house,1,67,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22226,41.929290,-87.657234,,,garage,1,47,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22225,41.929281,-87.659187,,,house,2,99,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -8219,7 +8617,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22174,41.923843,-87.654595,,,house,2,119,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22173,41.923801,-87.654084,,,garage,1,48,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22172,41.923881,-87.654120,,,garage,1,41,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22171,41.923908,-87.656096,,,apartment,3,120,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22170,41.913356,-87.654958,,,garage,1,58,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22169,41.913507,-87.660947,,,garage,1,56,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22168,41.913614,-87.660731,,,house,1,73,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -8336,7 +8733,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22056,41.950850,-87.652648,,,apartment,3,258,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22055,41.950854,-87.652502,,,house,2,100,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22054,41.951370,-87.647396,,,apartment,3,247,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22053,41.951798,-87.650209,,,apartment,3,144,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22052,41.951894,-87.649214,,,garage,1,51,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22051,41.951892,-87.649394,,,garage,1,51,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22050,41.951853,-87.652682,,,apartment,3,152,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -8621,26 +9017,15 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -21759,41.919525,-87.651641,,,house,2,88,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21758,41.919523,-87.651498,,,house,2,136,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21757,41.919790,-87.653832,,,garage,1,58,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21756,41.920111,-87.646897,,,apartment,3,131,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21755,41.920406,-87.652356,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21754,41.920335,-87.652356,,,garage,1,32,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21753,41.920192,-87.652358,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21751,41.920726,-87.651497,,,garage,1,37,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21750,41.920802,-87.647523,,,house,1,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21749,41.920735,-87.647519,,,house,1,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21748,41.920668,-87.647515,,,house,2,112,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21747,41.920601,-87.647512,,,house,1,71,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21746,41.920534,-87.647509,,,house,2,111,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21745,41.920467,-87.647505,,,house,1,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21744,41.920400,-87.647502,,,house,2,111,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21743,41.920333,-87.647498,,,house,2,112,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21742,41.920790,-87.649236,,,garage,1,59,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21741,41.920701,-87.649234,,,house,2,92,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21740,41.920691,-87.650545,,,house,1,66,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21739,41.920693,-87.650364,,,house,2,104,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21738,41.920786,-87.650366,,,garage,1,40,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21737,41.920714,-87.647092,,,flat,3,170,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21736,41.920636,-87.646954,,,flat,3,170,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21735,41.920833,-87.647821,,,flat,3,172,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21734,41.920832,-87.647908,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21733,41.920830,-87.647996,,,house,2,114,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -8708,11 +9093,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -21664,41.918911,-87.646699,,,apartment,3,168,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21663,41.918804,-87.646696,,,apartment,3,169,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21662,41.919897,-87.646754,,,apartment,3,131,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21661,41.920460,-87.646562,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21660,41.920398,-87.646455,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21659,41.920342,-87.646683,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21658,41.920281,-87.646576,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--21657,41.920219,-87.646470,,,house,2,112,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21656,41.920753,-87.646610,,,garage,1,52,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21655,41.921163,-87.646741,,,garage,1,42,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -21654,41.921252,-87.646742,,,house,2,110,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -11099,7 +11479,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -19256,41.953865,-87.651420,,,apartment,3,374,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19255,41.953470,-87.650401,,,apartment,3,360,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19254,41.953837,-87.650658,,,flat,3,118,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19253,41.952472,-87.650731,,,apartment,3,576,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19252,41.952970,-87.650461,,,apartment,3,334,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19251,41.952886,-87.654988,,,apartment,3,227,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19250,41.951231,-87.657400,,,house,2,68,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -11179,12 +11558,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -19175,41.931775,-87.647007,,,flat,3,125,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19174,41.929689,-87.657743,,,house,2,107,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19173,41.929687,-87.657606,,,house,2,116,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19172,41.928792,-87.655528,,,flat,2,143,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19171,41.929172,-87.655231,,,flat,3,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19170,41.929184,-87.655046,,,flat,3,130,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19169,41.929187,-87.654861,,,flat,3,129,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19168,41.928814,-87.655386,,,flat,2,103,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19167,41.928818,-87.655133,,,flat,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19166,41.929225,-87.652029,,,flat,2,124,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19165,41.929266,-87.649549,,,flat,2,124,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19164,41.929275,-87.649424,,,flat,2,134,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -11211,7 +11587,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -19143,41.928353,-87.649369,,,flat,2,119,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19142,41.927867,-87.657607,,,house,2,102,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19141,41.927911,-87.654977,,,flat,2,116,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19140,41.928280,-87.654759,,,flat,2,129,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19139,41.927924,-87.654728,,,house,2,114,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19138,41.926465,-87.656704,,,house,2,92,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19137,41.926145,-87.654462,,,flat,2,126,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -11226,7 +11601,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -19126,41.923719,-87.653951,,,house,2,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19125,41.923722,-87.654074,,,house,2,80,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19124,41.923722,-87.654610,,,house,2,112,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19123,41.923738,-87.656032,,,apartment,3,183,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19122,41.923357,-87.656498,,,house,2,115,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19121,41.923323,-87.658183,,,house,2,126,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19120,41.923318,-87.658947,,,house,2,103,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -11467,7 +11841,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -18881,41.905145,-87.635307,,,flat,3,163,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -18880,41.905130,-87.635128,,,flat,3,136,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -18879,41.904748,-87.635474,,,flat,3,127,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--18878,41.904320,-87.642266,,,flat,2,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -18877,41.902741,-87.633577,,,house,2,79,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -18876,41.902740,-87.633694,,,house,2,79,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -18875,41.902735,-87.633812,,,house,2,86,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -15719,7 +16092,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -14613,42.020182,-87.671668,,,flat,3,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14612,42.020107,-87.671682,,,flat,3,104,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14611,42.020025,-87.671671,,,flat,3,117,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--14610,42.019954,-87.671660,,,flat,3,131,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14609,42.016903,-87.672272,,,house,2,137,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14608,42.017758,-87.672922,,,house,2,124,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14607,42.017864,-87.672921,,,house,2,125,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -15889,7 +16261,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -14440,41.971803,-87.660894,,,house,2,69,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14439,41.972002,-87.656562,,,flat,2,146,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14438,41.972069,-87.653738,,,apartment,3,261,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--14437,41.971978,-87.654385,,,apartment,3,209,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14436,41.970580,-87.660806,,,flat,3,146,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14435,41.970161,-87.657952,,,apartment,3,281,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14434,41.970273,-87.657943,,,apartment,3,257,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -16159,8 +16530,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -14168,41.927928,-87.654034,,,apartment,3,432,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14167,41.927691,-87.653465,,,house,2,73,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14166,41.927767,-87.653462,,,house,2,80,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--14165,41.928275,-87.654020,,,flat,2,182,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--14164,41.928905,-87.654032,,,flat,2,168,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14163,41.928213,-87.646729,,,flat,3,184,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14162,41.924985,-87.649717,,,house,2,96,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -14161,41.925812,-87.656328,,,flat,3,156,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -17286,11 +17655,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -12993,41.897233,-87.638997,,,flat,3,181,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12992,41.897159,-87.638982,,,flat,3,168,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12991,41.896951,-87.638395,,,flat,2,181,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12990,41.896985,-87.639000,,,flat,2,196,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12989,41.897488,-87.639641,,,flat,3,167,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12988,41.897418,-87.639638,,,flat,3,167,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12987,41.897348,-87.639611,,,flat,3,196,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12986,41.897019,-87.639610,,,flat,2,182,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12985,41.896076,-87.639732,,,flat,2,195,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12984,41.895910,-87.639728,,,flat,2,196,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12983,41.895842,-87.639738,,,flat,2,182,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -17747,10 +18113,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -12521,42.016765,-87.674231,,,store,3,162,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12520,42.016683,-87.674403,,,store,2,162,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12519,42.017783,-87.671042,,,store,2,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12518,42.019612,-87.671385,,,store,2,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12517,42.019602,-87.671276,,,store,2,206,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12516,42.019619,-87.671159,,,store,1,204,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12515,42.019618,-87.671019,,,store,1,237,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12514,42.019124,-87.671160,,,store,1,235,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12513,42.019132,-87.670977,,,store,1,222,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12512,42.019131,-87.670795,,,store,1,222,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -18018,7 +18380,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -12234,41.911230,-87.643715,,,store,3,162,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12233,41.911195,-87.644942,,,store,2,163,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12232,41.910764,-87.644294,,,store,2,176,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12231,41.910763,-87.643859,,,store,3,192,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12230,41.910759,-87.644054,,,store,3,192,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12229,41.911251,-87.643137,,,store,2,163,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12228,41.910778,-87.641590,,,store,1,222,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -18092,10 +18453,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -12160,41.903974,-87.640506,,,store,2,192,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12159,41.903665,-87.631081,,,store,3,237,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12158,41.896288,-87.639339,,,store,1,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12157,41.896772,-87.639534,,,store,2,235,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12156,41.896287,-87.638874,,,store,3,235,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12155,41.896284,-87.639079,,,store,3,237,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--12154,41.896779,-87.639090,,,store,2,235,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12153,41.896793,-87.638104,,,store,2,237,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12152,41.896781,-87.638299,,,store,1,222,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -12151,41.896789,-87.637728,,,store,2,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -18729,7 +19088,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -11505,41.952036,-87.649318,,,store,1,206,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11504,41.951966,-87.649293,,,store,1,236,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11503,41.951825,-87.649316,,,store,1,208,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11502,41.951837,-87.649877,,,store,1,141,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11501,41.952493,-87.649394,,,store,2,124,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11500,41.948351,-87.657123,,,store,2,163,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11499,41.948238,-87.657019,,,store,3,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -19763,8 +20121,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10347,41.854442,-87.626226,,,flat,3,143,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10346,41.851314,-87.622954,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10345,41.851313,-87.623583,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10344,41.849027,-87.628852,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10343,41.849038,-87.628669,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10342,41.847779,-87.625884,,,flat,3,157,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10341,41.847832,-87.625715,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10340,41.847885,-87.625546,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -19964,9 +20320,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10146,41.849087,-87.628451,,,flat,3,128,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10145,41.848950,-87.628460,,,flat,3,143,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10144,41.848813,-87.628456,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10143,41.848673,-87.628716,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10142,41.848467,-87.628711,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10141,41.848126,-87.628702,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10140,41.847921,-87.628697,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10139,41.847582,-87.628437,,,flat,3,157,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10138,41.844433,-87.628337,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -20022,7 +20375,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10088,41.849713,-87.622698,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10087,41.849715,-87.622447,,,flat,3,159,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10086,41.849510,-87.622443,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10085,41.842073,-87.628595,,,flat,3,159,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10084,41.834531,-87.622818,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10083,41.834516,-87.622635,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10082,41.837921,-87.621670,,,flat,3,128,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -20313,7 +20665,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -9796,41.839908,-87.621676,,,flat,3,157,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9795,41.839773,-87.621423,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9794,41.839771,-87.621686,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--9793,41.839635,-87.621684,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9792,41.839429,-87.621668,,,flat,3,157,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9791,41.839292,-87.621678,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9790,41.839156,-87.621664,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -20408,8 +20759,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -9701,41.844003,-87.628726,,,flat,3,143,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9700,41.843933,-87.628989,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9699,41.843866,-87.628713,,,flat,3,130,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--9698,41.842401,-87.628058,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--9697,41.842264,-87.628164,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9696,41.828550,-87.628597,,,flat,3,143,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9695,41.828415,-87.628332,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9694,41.828413,-87.628583,,,flat,3,159,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -20890,7 +21239,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -9216,41.822505,-87.627822,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9215,41.822095,-87.627800,,,flat,3,143,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9214,41.821958,-87.627784,,,flat,3,130,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--9213,41.825518,-87.627209,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9212,41.825398,-87.627451,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9211,41.825302,-87.627929,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9210,41.825262,-87.627404,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -21052,8 +21400,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -9048,41.818979,-87.627822,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9047,41.818981,-87.627639,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9046,41.818995,-87.627287,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--9045,41.818989,-87.627104,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--9044,41.819001,-87.626920,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9043,41.855345,-87.621026,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9042,41.855325,-87.621209,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -9041,41.855342,-87.621393,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -21271,8 +21617,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -8811,41.859496,-87.625133,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8810,41.859427,-87.625131,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8809,41.859424,-87.625406,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8808,41.859287,-87.625390,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8807,41.859150,-87.625375,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8806,41.859013,-87.625396,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8805,41.859485,-87.625939,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8804,41.859413,-87.626188,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -21660,12 +22004,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -8417,41.856113,-87.627473,,,store,4,237,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8416,41.855093,-87.629670,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8415,41.852629,-87.627907,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8414,41.852626,-87.628090,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8413,41.852621,-87.628457,,,store,3,176,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8412,41.852601,-87.628640,,,store,3,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8411,41.852598,-87.628824,,,store,3,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8410,41.852595,-87.629007,,,store,3,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8409,41.852612,-87.629191,,,store,4,176,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8408,41.853192,-87.628769,,,store,3,207,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8407,41.853212,-87.628585,,,store,3,235,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8406,41.853214,-87.628402,,,store,3,237,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -21839,11 +22181,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -8218,41.836864,-87.626280,,,store,4,175,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8217,41.836522,-87.626272,,,store,3,175,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8212,41.835271,-87.626240,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8209,41.842501,-87.627220,,,store,3,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8208,41.842638,-87.627223,,,store,3,234,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8207,41.842775,-87.627178,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8206,41.842911,-87.627229,,,store,3,238,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8205,41.843049,-87.627184,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8204,41.843602,-87.627196,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8203,41.844080,-87.627256,,,store,4,237,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8202,41.844475,-87.627264,,,store,4,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -22020,7 +22357,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -8011,41.825129,-87.626132,,,store,4,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8010,41.825266,-87.626109,,,store,4,234,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8009,41.825402,-87.626136,,,store,4,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--8008,41.825506,-87.626752,,,store,4,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8007,41.825740,-87.626733,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8006,41.825876,-87.626783,,,store,4,238,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8005,41.826014,-87.626736,,,store,3,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -22037,16 +22373,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7994,41.827196,-87.626779,,,store,4,205,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7993,41.826995,-87.626135,,,store,4,235,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7992,41.827132,-87.626161,,,store,3,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7991,41.817668,-87.626628,,,store,3,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7990,41.817805,-87.626583,,,store,3,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7989,41.817942,-87.626587,,,store,3,175,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7988,41.818079,-87.626590,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7987,41.818019,-87.626021,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7986,41.818156,-87.625976,,,store,3,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7985,41.818474,-87.626649,,,store,4,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7984,41.818653,-87.626655,,,store,3,238,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7983,41.818791,-87.626611,,,store,3,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7982,41.819063,-87.626667,,,store,3,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7981,41.820283,-87.626689,,,store,4,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7980,41.827182,-87.629446,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7979,41.827241,-87.630015,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -22574,14 +22902,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7370,42.962953,-87.914279,,,house,2,112,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7369,42.963895,-87.914747,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7368,42.963891,-87.914281,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7367,42.963974,-87.914299,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7366,42.964056,-87.914269,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7365,42.964138,-87.914278,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7364,42.964221,-87.914277,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7363,42.964303,-87.914276,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7362,42.964385,-87.914275,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7361,42.964973,-87.914752,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7360,42.964970,-87.914257,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7359,42.965050,-87.914046,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7358,42.965052,-87.914266,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7357,42.965379,-87.914042,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -25005,13 +25326,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -4792,42.972628,-87.918588,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4791,42.972792,-87.918588,,,house,1,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4790,42.972957,-87.918588,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4789,42.973039,-87.918588,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4788,42.973122,-87.918588,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4787,42.972628,-87.917663,,,house,2,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4786,42.972875,-87.917893,,,house,2,93,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4785,42.973040,-87.917664,,,house,1,41,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4784,42.973287,-87.917873,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4782,42.973526,-87.919172,,,store,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4781,42.973981,-87.924837,,,store,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4780,42.974007,-87.924653,,,store,2,172,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4779,42.973980,-87.924470,,,store,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -25257,22 +25575,13 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -4538,42.972200,-87.919664,,,house,2,129,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
 -4536,42.972282,-87.919654,,,house,2,102,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
 -4535,42.972364,-87.919634,,,house,2,87,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
--4534,42.972198,-87.919135,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4533,42.972279,-87.919134,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4532,42.972362,-87.919153,,,house,2,92,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4531,42.972489,-87.919871,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4530,42.972487,-87.919652,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4529,42.972571,-87.919871,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4528,42.972570,-87.919661,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4527,42.972485,-87.919142,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4526,42.972567,-87.919141,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4525,42.972650,-87.919141,,,house,2,104,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4524,42.972732,-87.919140,,,house,2,116,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4523,42.972873,-87.919628,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4522,42.972958,-87.919866,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4521,42.972956,-87.919636,,,house,2,99,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4520,42.972868,-87.919157,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4519,42.972950,-87.919145,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4518,42.974023,-87.919587,,,house,2,92,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4517,42.975507,-87.919784,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4516,42.975586,-87.919553,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -25521,14 +25830,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -4258,42.973062,-87.919644,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4257,42.973146,-87.919863,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4256,42.973145,-87.919633,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4255,42.973059,-87.919154,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4254,42.973141,-87.919124,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4253,42.973235,-87.919642,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4252,42.973317,-87.919623,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4251,42.973399,-87.919642,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4250,42.973234,-87.919152,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4249,42.973317,-87.919132,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4248,42.973399,-87.919151,,,house,2,86,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4247,42.966763,-87.914970,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4246,42.967339,-87.914964,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4245,42.967586,-87.914962,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -27529,10 +27833,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -2169,42.974312,-87.918511,,,house,2,95,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2168,42.974230,-87.918511,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2167,42.973984,-87.918494,,,house,2,104,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2166,42.973571,-87.918277,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2165,42.973572,-87.918515,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2164,42.973490,-87.918516,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2163,42.973408,-87.918516,,,house,2,95,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2162,42.970691,-87.918294,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2161,42.970610,-87.918505,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2160,42.970527,-87.918505,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -57699,12 +57999,14 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395733,41.995003,-87.657292,1921,391,apartment,11,3135,3,kept,record+outline-today+record-type
 210395734,41.994844,-87.655867,,EX,civic,2,396,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395735,41.994776,-87.656588,1972,391,apartment,4,955,0,dropped: built 1972; the lot was open ground on the 1938 air photograph,
+210395737,41.995045,-87.654824,,EX,civic,2,188,2,kept,district+outline-today+record-type
 210395738,41.994778,-87.657991,1924,299,apartment,3,1041,3,kept,record+outline-today+record-type
 210395739,41.994846,-87.660808,1923,318,apartment,3,825,3,kept,record+air-photo+outline-today+record-type
 210395740,41.995009,-87.658111,,EX,civic,6,276,2,kept,district+outline-today+record-type
 210395741,41.995037,-87.656596,,391,flat,3,439,1,"stand-in: lot east of the L at Loyola rebuilt in 1967, a building of the period in its place",district+assumed+outline-today+invented
 210395742,41.995187,-87.660825,1910,212,flat,2,834,3,kept,record+air-photo+outline-today+record-type
 210395743,41.995182,-87.658011,1968,391,apartment,5,586,0,dropped: built 1968; the lot was open ground on the 1938 air photograph,
+210395744,41.995224,-87.655158,,EX,civic,3,221,2,kept,district+outline-today+record-type
 210395745,41.995331,-87.660724,1917,212,flat,3,129,4,kept,record+air-photo+outline-today+record-type
 210395746,41.995456,-87.656693,1924,299,apartment,3,372,3,kept,record+air-photo+outline-today+record-type
 210395747,41.995411,-87.660858,1909,212,flat,2,303,4,kept,record+air-photo+outline-today+record-type
@@ -65679,7 +65981,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 234424677,41.903099,-87.641557,,100,apartment,3,458,2,kept,district+outline-today+record-type
 234424678,41.902864,-87.641539,,100,apartment,3,552,2,kept,district+outline-today+record-type
 234824065,43.002627,-87.904351,2011,590,store,2,1449,0,dropped: built 2011,
-234944662,41.884217,-87.618199,,,garage,1,16,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 235391301,41.887217,-87.618693,2011,397,apartment,3,2385,0,dropped: built 2011,
 235391302,41.886716,-87.618695,2012,591,store,9,888,0,dropped: built 2012,
 235920251,41.887466,-87.622192,,,industrial,12,7057,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
@@ -66071,8 +66372,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 317266214,42.275271,-87.844353,,EX,civic,2,4926,0,"dropped: no year, not on the 1946 air photograph",
 317268972,42.280593,-87.856562,,EX,civic,2,3507,0,"dropped: no year, not on the 1946 air photograph",
 317603939,42.174656,-87.816755,,,store,2,1857,0,"dropped: no year, not on the 1946 air photograph",
-317693513,41.881746,-87.618410,,,house,2,107,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-317693515,41.881728,-87.619723,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 319054986,41.854451,-87.625828,1913,299,apartment,3,341,3,kept,record+outline-today+record-type
 319054987,41.857524,-87.626128,2011,522,store,1,571,0,dropped: built 2011,
 319921873,41.997756,-87.657410,,EX,civic,5,2140,0,"dropped: no year, not on the 1938 air photograph",
@@ -66793,7 +67092,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 360892444,42.453452,-87.839522,,590,store,3,447,0,"dropped: no year, not on the 1946 air photograph",
 360892445,42.453073,-87.839515,,590,store,3,464,0,"dropped: no year, not on the 1946 air photograph",
 360892446,42.452692,-87.839531,,590,store,3,665,0,"dropped: no year, not on the 1946 air photograph",
-360946235,41.881838,-87.618870,,,garage,1,19,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 360970393,42.446670,-87.860553,,,industrial,5,536,0,"dropped: no year, not on the 1946 air photograph",
 360970394,42.446502,-87.861028,,,house,1,196,0,"dropped: no year, district not built up by 1950",
 360970395,42.447115,-87.861598,,,house,1,203,0,"dropped: no year, not on the 1946 air photograph",
@@ -135913,7 +136211,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 679120371,42.899350,-87.916808,,,industrial,1,1682,0,dropped: not on the 1951 air photograph,
 679120417,42.898309,-87.916721,,,industrial,1,3607,0,dropped: not on the 1951 air photograph,
 680360703,41.889738,-87.630355,1886,592,store,1,4580,3,kept,record+outline-today+record-type
-681204172,41.884144,-87.617471,,,house,2,118,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 682138559,43.015731,-87.917759,1893,211,flat,2,85,4,kept,record+outline-today+record-type
 683226377,43.024743,-87.913777,1870,211,flat,2,100,4,kept,record+outline-today+record-type
 683610677,43.004633,-87.905013,2017,590,store,5,1608,0,dropped: built 2017,
@@ -136225,8 +136522,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 751165456,41.889267,-87.624501,,,garage,1,30,2,kept,district+outline-today
 751165457,41.889211,-87.624081,,,garage,1,28,2,kept,district+outline-today
 751499058,41.888134,-87.627227,,EX,garage,1,32,2,kept,district+outline-today+record-type
-751520413,41.888395,-87.623635,,EX,civic,2,112,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-751520441,41.888278,-87.621677,,,store,2,186,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 751520451,41.888035,-87.613831,,,house,2,57,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 751630517,42.143966,-87.796694,1986,591,store,8,3001,0,dropped: built 1986,
 751630518,42.140971,-87.795282,2015,391,apartment,3,4882,0,dropped: built 2015,
@@ -136250,14 +136545,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 764169303,42.065627,-87.757510,1957,204,house,1,345,0,dropped: built 1957,
 764169304,42.065822,-87.757595,1960,204,house,1,321,0,dropped: built 1960,
 764169305,42.066006,-87.757544,1962,209,house,2,320,0,dropped: built 1962,
-764177810,41.882386,-87.619740,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764177813,41.883036,-87.619740,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764177819,41.883712,-87.618467,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764177822,41.883062,-87.618439,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764177825,41.882404,-87.618427,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764227079,41.883809,-87.618867,,,garage,1,20,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764239338,41.882150,-87.618780,,,garage,1,30,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-764388361,41.884223,-87.617763,,,garage,1,46,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 764398444,41.885556,-87.615226,1988,397,apartment,3,203,0,dropped: built 1988,
 764398445,41.885383,-87.615168,1988,397,apartment,3,285,0,dropped: built 1988,
 766129167,43.002127,-87.909587,,,industrial,1,2834,0,dropped: not on the 1951 air photograph,
@@ -143083,7 +143370,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1176483162,41.913502,-87.652732,1891,212,flat,3,338,4,kept,record+air-photo+outline-today+record-type
 1176843044,41.884998,-87.627794,2007,597,garage,1,16,0,dropped: built 2007,
 1177354741,41.885895,-87.637100,,,garage,1,23,2,kept,district+outline-today
-1177404968,41.887043,-87.635191,,,garage,1,24,2,kept,district+outline-today
 1177651260,42.888515,-87.913783,,,store,1,1405,0,dropped: district became urban by 1990,
 1177684132,42.883546,-87.913160,,,industrial,1,2934,0,dropped: district became urban by 1995,
 1177727287,41.886067,-87.629833,,597,store,12,1490,2,kept,district+outline-today+record-type
@@ -143111,9 +143397,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1178538682,41.885525,-87.615941,,,house,7,65,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 1178538683,41.885647,-87.615941,,,house,7,127,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 1178538684,41.885767,-87.615946,,,house,7,67,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-1178693753,41.888236,-87.621074,,,store,2,214,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 1178702347,42.378106,-87.851059,,EX,civic,2,3460,0,"dropped: no year, not on the 1946 air photograph",
-1178793325,41.888343,-87.622093,,,garage,1,29,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 1179798205,41.880238,-87.627619,,,garage,1,16,2,kept,district+outline-today
 1181038349,42.172164,-87.807621,,,house,2,193,0,"dropped: no year, district not built up by 1950",
 1181038350,42.172073,-87.806880,,,store,1,382,0,"dropped: no year, district not built up by 1950",
@@ -148324,6 +148608,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1347670029,41.953848,-87.652506,,315,apartment,3,356,2,kept,district+outline-today+record-type
 1347920388,42.027604,-87.668963,1914,205,house,2,130,3,kept,record+air-photo+outline-today+record-type
 1347920389,42.027468,-87.668921,1914,205,house,2,131,3,kept,record+air-photo+outline-today+record-type
+1349096785,41.994859,-87.655081,,EX,civic,2,410,2,kept,district+outline-today+record-type
 1350365847,43.022626,-87.913597,1900,203,garage,1,59,4,kept,record+outline-today+record-type
 1350786696,42.283241,-87.857729,,,store,1,307,0,"dropped: no year, not on the 1946 air photograph",
 1350786697,42.283172,-87.857469,1928,203,house,1,177,4,kept,record+air-photo+outline-today+record-type

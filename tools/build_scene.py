@@ -159,6 +159,52 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + (sort
         elif e['type'] == 'node': xnodes[e['id']] = e
 for w in ways.values():
     w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
+# ---- the parks that came after 1950 (data/parks_1950.json) ----
+# Parks of today's map that the air photographs of 1938, 1946 and 1951 show were not there. Such a park gives the scene
+# nothing: no lawn or trees, no walks, ball fields or buildings of its own, and no name board (tools/build_placards.py). What
+# the photographs show in its place, traced by eye, is in the same file: the streets the park closed, which go into the map
+# here with today's ways and are then treated as they are, and the buildings and yards that stood there (below).
+PARKS50 = json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))
+_P50_IDS = {p_['id'] for p_ in PARKS50['parks']}
+_P50_XZ = [w['xz'] for w in ways.values() if w['id'] in _P50_IDS]
+for i_ in PARKS50['ways_out']: ways.pop(i_, None)          # a street of today's that a restored one takes the place of
+def _in_polys(polys_, pts):
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    for q_ in polys_:
+        lo_, hi_ = q_.min(0), q_.max(0); m_ = ~out & (pts >= lo_).all(1) & (pts <= hi_).all(1)
+        if not m_.any(): continue
+        c_ = np.zeros(int(m_.sum()), bool); a_ = pts[m_]
+        for (x0, z0), (x1, z1) in zip(q_, np.roll(q_, -1, axis=0)):
+            if z0 != z1: c_ ^= ((z0 > a_[:, 1]) != (z1 > a_[:, 1])) & (a_[:, 0] < x0 + (a_[:, 1] - z0) * (x1 - x0) / (z1 - z0))
+        out[m_] |= c_
+    return out
+def in_lost_park(pts): return _in_polys(_P50_XZ, pts)
+_p50_streets = []          # the restored streets, as ways of the map
+for i_, st_ in enumerate(PARKS50['streets']):
+    w = {'type': 'way', 'id': -(500000 + i_), 'tags': {'highway': st_['class'], **({'name': st_['name']} if st_['name'] else {})}, 'geometry': [{'lat': a_, 'lon': b_} for a_, b_ in st_['pts']]}
+    w['xz'] = np.array([proj(a_, b_) for a_, b_ in st_['pts']])
+    if LINE and not any(np.abs(v_['xz'][0] - w['xz'][0]).max() < 400 for v_ in ways.values() if v_['tags'].get('highway') in ROADS): continue      # (a line's own map holds only the country about it)
+    _p50_streets.append(w)
+if _p50_streets:
+    # Where one ends on a street between two of that street's own points, a point is put into it there, so that the two
+    # share a corner as streets of the map do.
+    _hw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and len(w['xz']) >= 2]
+    _pt = cKDTree(np.vstack([w['xz'] for w in _hw] + [w['xz'] for w in _p50_streets]))
+    _sa = np.vstack([w['xz'][:-1] for w in _hw]); _sb = np.vstack([w['xz'][1:] for w in _hw]); _sw = np.concatenate([np.full(len(w['xz']) - 1, k_) for k_, w in enumerate(_hw)]); _si = np.concatenate([np.arange(len(w['xz']) - 1) for w in _hw])
+    _ins = {}
+    for w in _p50_streets:
+        for e_ in (0, -1):
+            q_ = w['xz'][e_]
+            if len(_pt.query_ball_point(q_, 0.05)) > 1: continue                 # it shares a point already
+            d_ = _sb - _sa; t_ = np.clip(((q_ - _sa) * d_).sum(1) / np.maximum((d_ ** 2).sum(1), 1e-9), 0, 1); f_ = _sa + d_ * t_[:, None]; k_ = int(np.hypot(*(f_ - q_).T).argmin())
+            if np.linalg.norm(f_[k_] - q_) > 4.0: print('a restored street ends at nothing: %s, %.0f m off' % (w['tags'].get('name', '?'), np.linalg.norm(f_[k_] - q_))); continue
+            w['xz'][e_] = f_[k_]; _ins.setdefault(int(_sw[k_]), []).append((int(_si[k_]), float(t_[k_]), f_[k_]))
+    for k_, v_ in _ins.items():
+        x_ = [tuple(r_) for r_ in _hw[k_]['xz']]
+        for i_, _, f_ in sorted(v_, key=lambda r_: (r_[0], r_[1]), reverse=True): x_.insert(i_ + 1, tuple(f_))
+        _hw[k_]['xz'] = np.array(x_)
+    for w in _p50_streets: ways[w['id']] = w
+    print('streets that parks of after 1950 closed, restored: %d, %.0f m in all; joined to %d streets between their points' % (len(_p50_streets), sum(np.linalg.norm(np.diff(w['xz'], axis=0), axis=1).sum() for w in _p50_streets), len(_ins)))
 
 import time as _time
 _t0 = _time.time()
@@ -168,8 +214,7 @@ def _stage(name):
 # ---- cemeteries and parks ----
 # Open land with its own look: no generic buildings (a cemetery's mausoleums and chapels are
 # not houses), trees scattered through it, and its own ground colour. From today's map; that
-# each was there in 1950 is ASSUMED, except those known to be later, left out by name.
-AREA_NOT_IN_1950 = ('Millennium Park', 'Maggie Daley Park')       # railroad yards in 1950
+# each was there in 1950 is ASSUMED, except those the period photographs show were not (data/parks_1950.json, above).
 # Buildings known to be later than 1950 that no record dates (a university's own, not on the assessor's roll) and that the
 # rules below would keep: Loyola's Mertz Hall (a residence hall of 1968, taken for a roof of the 1938 photograph) and its
 # Quinlan Life Sciences Center (2012), both on the campus by the 'L' that the Loyola landmarks now model as it stood.
@@ -208,14 +253,16 @@ def on_shore50(pts):
     sel_ = (pts[:, 0] >= _s50_lo[0]) & (pts[:, 0] <= _s50_hi[0]) & (pts[:, 1] >= _s50_lo[1]) & (pts[:, 1] <= _s50_hi[1])
     if sel_.any(): out[sel_] = inside(SHORE50_XZ, pts[sel_])
     return out
+_P50_VIEW = []      # the outlines of the parks left out, as they would have been taken: buildings are still shown beyond them (open_spans, below)
 for w in ways.values():
     t = w['tags']
     kind = 0 if t.get('landuse') == 'cemetery' else 1 if t.get('leisure') == 'park' else None
-    if kind is None or t.get('name') in AREA_NOT_IN_1950 or len(w['xz']) < 4: continue
+    if kind is None or len(w['xz']) < 4: continue
     p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
     if poly_area_(p) < 4000 or locate(p.mean(0))[1][0] > 1100: continue
     if len(p) > 40: p = p[::max(1, len(p) // 40)]
-    areas.append((kind, p))
+    if w['id'] in _P50_IDS and w['id'] not in PARKS50['lawns']: _P50_VIEW.append((kind, p))
+    else: areas.append((kind, p))
 # Grant Park about 1950 (data/grant_park_1950.json, from tools/build_grant_park.py): today's
 # outline cut at Monroe Street, north of which lay the Illinois Central yard, and the lawns
 # between Randolph and Monroe from a 1938 air photograph.
@@ -227,6 +274,12 @@ for g_ in GP_GROUNDS:
 for g_ in GP_GROUNDS:
     if g_['kind'] in ('rail_yard', 'plaza'): areas.insert(0, (3, np.array([proj(a_, b_) for a_, b_ in g_['poly']])))
 for q_ in YARDS50_XZ: areas.insert(0, (3, q_))
+for y_ in PARKS50['yards']:                                       # and the carhouse yard and the playground where parks came later
+    q_ = np.array([proj(a_, b_) for a_, b_ in y_])
+    if locate(q_.mean(0))[1][0] < 1100: areas.insert(0, (3, q_))
+for y_ in PARKS50['fields']:                                      # and a ball ground
+    q_ = np.array([proj(a_, b_) for a_, b_ in y_])
+    if locate(q_.mean(0))[1][0] < 1100: areas.insert(0, (4, q_))
 for ring_ in GRANT_PARK['parks']:
     p = np.array([proj(a_, b_) for a_, b_ in ring_])
     if len(p) > 60: p = p[::max(1, len(p) // 60)]
@@ -729,7 +782,7 @@ for w in list(ways.values()) + _ghosts:
     if not ghost: _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
 _pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]
-_pin = in_area(np.array([w['xz'].mean(0) for w in _pw])) if _pw else []          # all at once: one way at a time is very slow
+_pin = in_area(np.array([w['xz'].mean(0) for w in _pw])) & ~in_lost_park(np.array([w['xz'].mean(0) for w in _pw])) if _pw else []          # all at once: one way at a time is very slow
 for w, _in in zip(_pw, _pin):
     if not _in: continue
     t = w['tags']; hw = t.get('highway')
@@ -1204,7 +1257,8 @@ for w in ways.values():
     cands.append(w)
 cen = np.array([w['xz'][:-1].mean(0) for w in cands])
 bs, bd = locate(cen)
-brail = on_railway(cen, 9.0) | in_area(cen)   # today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park
+brail = on_railway(cen, 9.0) | in_area(cen) | in_lost_park(cen) | _in_polys([p_ for _, p_ in _P50_VIEW], cen)   # (_P50_VIEW: the outlines as thinned for the scene, which reach past the map's own here and there) today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park, or are the own buildings of a park of after 1950
+brail &= np.array([w['id'] not in PARKS50['keep_buildings'] for w in cands])      # (two lakefront mansions and their coach house of the 1900s, in such a park now)
 # the tall buildings of the Loop have models of their own (data/skyline.json): nothing generic where one stands
 # Every tier a landmark stands on counts (a works or a terminal stands on several), and a building whose outline runs
 # into one goes as well as one whose centre lies in it: since the landmarks stand on their own ground (0.2.40), what
@@ -1243,7 +1297,7 @@ _n_overlap = 0
 # buildings are taken out to OPEN_REACH on that side of the line.
 OPEN_REACH = 1500.0
 open_spans = []                                # (s0, s1, side) of each large open area
-for kind, p in areas:
+for kind, p in areas + _P50_VIEW:              # (where a park of after 1950 lies the ground was as open, or nothing nearer is shown on it)
     if kind == 2 or poly_area_(p) < 4e4: continue
     ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
     side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
@@ -1522,6 +1576,24 @@ _n_south = len(RECON_CHI); RECON_CHI = RECON_CHI + RECON_LOOP
 _sv = os.path.join(ROOT, 'data/reconstructed_survey.json')                  # and everywhere else a period photograph shows roofed ground the scene left empty (tools/build_photo_blocks.py)
 RECON_SURVEY = json.load(open(_sv))['buildings'] if os.path.exists(_sv) else []
 _n_loop = len(RECON_CHI); RECON_CHI = RECON_CHI + RECON_SURVEY
+# and what stood where the parks of after 1950 are, traced from the photographs (data/parks_1950.json). They give way to a
+# building kept, and to any street; the stand-ins set earlier give way to them where the file says so, and to a restored street.
+_n_survey = len(RECON_CHI); RECON_CHI = RECON_CHI + PARKS50['buildings']
+_P50_CLEAR = [np.array([proj(a_, b_) for a_, b_ in q_]) for q_ in PARKS50['clear']]; _n_p50 = _n_p50_off = _n_p50_clear = 0
+def _along(p_, step_=1.5): return np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p_[:-1], p_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / step_)))[:, None]])
+def _roadway(lines_):                                                # (points and half widths) -> is an outline within room_ of a roadway's edge?
+    if not lines_: return lambda p_, room_: False
+    pt_ = [_along(np.asarray(q_, float)) for q_, _ in lines_]; h_ = np.concatenate([np.full(len(q_), v_[1]) for q_, v_ in zip(pt_, lines_)]); t_ = cKDTree(np.vstack(pt_)); m_ = float(h_.max())
+    def on_(p_, room_):
+        if t_.query(p_.mean(0))[0] > m_ + room_ + np.linalg.norm(p_ - p_.mean(0), axis=1).max(): return False
+        e_ = _along(np.vstack([p_, p_[:1]])); return any(np.linalg.norm(t_.data[k_] - q_, axis=1).min() < m_ + room_ and (np.linalg.norm(t_.data[k_] - q_, axis=1) < h_[k_] + room_).any() for q_, k_ in zip(e_, t_.query_ball_point(e_, m_ + room_)) if k_)
+    return on_
+_on_restored = _roadway([(w['xz'], ROADS[w['tags']['highway']][1] / 2) for w in _p50_streets])
+_on_street = _roadway([(r_[4], r_[3] / 2) for r_ in roads if r_[1] <= 3 and len(r_[4]) >= 2]); _p50_std = None; _p50_set = set()      # (_p50_set: the outlines traced from the photographs, once set)
+def _covers(p_, q_):                                                 # do two outlines overlap?
+    if (p_.max(0) < q_.min(0)).any() or (q_.max(0) < p_.min(0)).any(): return False
+    a_, b_ = _along(np.vstack([p_, p_[:1]]), 3.0), _along(np.vstack([q_, q_[:1]]), 3.0)
+    return bool(inside(q_, np.vstack([a_, p_.mean(0)[None]])).any() or inside(p_, np.vstack([b_, q_.mean(0)[None]])).any())
 _SV_YEAR = {'cook1938': 1938, 'lake1946': 1946, 'kenosha1937': 1937, 'mke1951': 1951}
 # The truck lot west of the North Shore's tracks at Harrison Street, Milwaukee: parked trailers and autos on the 1951
 # photograph, not roofs (the Harrison Street yard's survey, docs/DATA.md). The survey's roofed ground there is left out.
@@ -1532,6 +1604,11 @@ def _open_lot(b_, c_):
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     if _open_lot(b_, c): continue
+    _new50 = i_ >= len(RECON['buildings']) + _n_survey
+    if not _new50 and (_in_polys(_P50_CLEAR, c)[0] or _on_restored(p, 2.5)): _n_p50_clear += 1; continue
+    if _new50:
+        if _p50_std is None: _p50_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds]))
+        if _on_street(p, 1.5) or any(_covers(p, blds[k_][7]) for k_ in _p50_std.query_ball_point(c, 60.0)): _n_p50_off += 1; continue
     if _traced_ground(c): _ntr_gone += 1; continue                           # a traced building stands there, or the photograph shows the ground open
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
     if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c) or on_shore50(c)[0]: continue
@@ -1540,8 +1617,15 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
                  'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
                  ('stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph' if i_ < len(RECON['buildings']) + _n_south else
                   'stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph' if i_ < len(RECON['buildings']) + _n_loop else
+                  'stand-in: a park now, traced from the period air photograph' if _new50 else
                   'stand-in: roofed ground on the %d air photograph, nothing of 1950 standing' % _SV_YEAR.get(b_.get('src'), 0)), SRC.text(SRC.AIR | SRC.INVENTED)))
+    if _new50: _n_p50 += 1; _p50_set.add(id(p))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
+if _p50_streets:                                                     # a building of today's on a restored street, unless a record dates it to 1950 or before
+    _gone50 = [k_ for k_, b_ in enumerate(blds) if not (b_[8] & SRC.INVENTED) and _on_restored(b_[7], -0.5)]
+    for k_ in _gone50: print('on a restored street: a building of today\'s map, built %s: %s' % (blds[k_][5] or 'no year', 'left out' if not blds[k_][5] or blds[k_][5] > CUTOFF_YEAR else 'KEPT, look at it'), np.round(blds[k_][7].mean(0), 1).tolist())
+    _gone50 = {k_ for k_ in _gone50 if not blds[k_][5] or blds[k_][5] > CUTOFF_YEAR}; blds = [b_ for k_, b_ in enumerate(blds) if k_ not in _gone50]
+print('where parks of after 1950 are: %d buildings traced from the photographs set, %d not (a street or a kept building there, or out of reach); stand-ins set there earlier left out: %d' % (_n_p50, len(PARKS50['buildings']) - _n_p50, _n_p50_clear))
 print('buildings left out where their outline runs into a landmark\'s ground tiers: %d' % _n_overlap)
 print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side and Loop %d, photo survey %d offered)' % (_nrec, len(RECON['buildings']), _n_loop, len(RECON_SURVEY)))
 if _ntr_near or _ntr_gone: print('outlines traced from the 1951 photograph of Milwaukee (data/traced_wis.json): %d of %d placed; stand-ins left out for them and for open ground: %d' % (_ntr, _ntr_near, _ntr_gone))
@@ -1572,7 +1656,11 @@ blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
 # left out (a subdivision's loops and courts on what was open country). Through roads stay.
 # Not applied in the city, where every street is old.
-_bn = cKDTree(np.array([b[7].mean(0) for b in blds])) if blds else None
+# (A building traced where a later park lies says nothing of the streets about it: a street the park closed is itself in the
+# file, and is kept; another near by may well be later, as those of the navy's housing at Great Lakes are.)
+_p50_way = {id(w) for w in _p50_streets}
+def _restored50(p): return _whole.get(id(p)) in _p50_way
+_bn = cKDTree(np.array([b[7].mean(0) for b in blds if id(b[7]) not in _p50_set])) if blds else None
 def _served(p):
     seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 15)))[:, None]]) if len(p) > 1 else p
     d_, _ = _bn.query(seg)
@@ -1580,7 +1668,7 @@ def _served(p):
 # A street the period photograph shows built up is no later subdivision, whatever today's map lacks
 # along it: one with a reconstructed building standing on it is kept. (The reconstructions are placed
 # along every street, build/streets_all.json, before this pruning is decided.)
-_rc = [b[7].mean(0) for b in blds if b[8] & SRC.INVENTED]
+_rc = [b[7].mean(0) for b in blds if b[8] & SRC.INVENTED and id(b[7]) not in _p50_set]
 _rn = cKDTree(np.array(_rc)) if _rc else None
 def _rebuilt(p):
     if _rn is None: return False
@@ -1656,7 +1744,7 @@ def _dense(p_, step_=4.0):
     return np.vstack([p_[i] + (p_[i + 1] - p_[i]) * np.linspace(0, 1, max(2, int(np.linalg.norm(p_[i + 1] - p_[i]) / step_) + 1))[:-1, None] for i in range(len(p_) - 1)] + [p_[-1:]])
 def _under_bridge(p_):
     return _btree is not None and len(p_) >= 2 and bool((_btree.query(_dense(p_))[0] < 9.0).any())
-roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4])]
+roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _restored50(r[4]) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4])]
 if _btree is not None:
     _has = np.zeros(len(_bmid), bool)
     for r in roads:
@@ -1750,7 +1838,11 @@ roads = [r_ for i_, r_ in enumerate(roads) if i_ not in _lone]
 
 _stage('buildings')
 # ---- trees: street trees where the street is built up, and some in the yards ----
-rng = np.random.default_rng(1950)
+# Every street, house, park and parking lot draws numbers of its own, from a seed made of its own place: what is added to the
+# scene or taken from it in one place moves nothing in another (0.2.95; until then all of them drew from one stream, and two
+# streets left out moved most of the trees north of them).
+def _rng_at(*v_): return np.random.default_rng(zlib.crc32(np.round(np.concatenate([np.ravel(np.asarray(a_, float)) for a_ in v_]) * 10).astype(np.int64).tobytes()))
+def _seed_at(x_, z_): return zlib.crc32(b'%d %d' % (round(x_ * 10), round(z_ * 10))) & 255      # a tree's or a lot's own seed
 # ---- schoolyards and playing fields ----
 # A school's grounds on today's map, where a building of 1950 or before stands in them: a
 # cinder and asphalt yard, no trees. Pitches on or beside such grounds (a high school's
@@ -1773,7 +1865,7 @@ if school_polys:
         p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
         c_ = p.mean(0)
         if sv.dist(c_)[0] > 160 and not any(inside(q_, c_)[0] for q_ in school_polys): continue
-        if on_shore50(c_)[0]: continue
+        if on_shore50(c_)[0] or in_lost_park(c_)[0]: continue
         if t['leisure'] == 'track':
             ring = np.vstack([p, p[:1]])
             for k_ in range(0, len(ring) - 1, 12):
@@ -1915,7 +2007,7 @@ cand = []
 for sec, kind, flags, width, p in roads:
     if kind < 2 or flags: continue
     seg = np.diff(p, axis=0); ln = np.linalg.norm(seg, axis=1); tot = ln.sum()
-    cum = np.concatenate([[0], np.cumsum(ln)])
+    cum = np.concatenate([[0], np.cumsum(ln)]); rng = _rng_at(p)
     for d in np.arange(rng.uniform(3, 12), tot, 13.0):
         k = min(int(np.searchsorted(cum, d)) - 1, len(seg) - 1); k = max(k, 0)
         if ln[k] < 0.1: continue
@@ -1924,7 +2016,9 @@ for sec, kind, flags, width, p in roads:
             if rng.random() < 0.2: continue                      # gaps in the row
             cand.append((*(base + n * side * (width / 2 + 0.5) + rng.normal(0, 0.25, 2)), rng.uniform(11, 19)))
 for b in blds:
-    if b[1] in (HOUSE, FLAT) and rng.random() < 0.5:
+    if b[1] not in (HOUSE, FLAT): continue
+    rng = _rng_at(b[7])
+    if rng.random() < 0.5:
         c = b[7].mean(0); ang = rng.uniform(0, 2 * math.pi); r = rng.uniform(9, 15)
         cand.append((c[0] + r * math.cos(ang), c[1] + r * math.sin(ang), rng.uniform(7, 15)))
 cand = np.array(cand)
@@ -1937,12 +2031,10 @@ allpts = Near(np.vstack([b[7] for b in blds] + [(b[7] + np.roll(b[7], -1, axis=0
 keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
 keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open land has trees of its own, a schoolyard and a pitch none
 if _jtree_old is not None: keep &= _jtree_old.query(cand[:, :2])[0] > 16.0  # an intersection is clear of trees (those as they were before the bridges' ways were restored or moved: see below)
-trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
+trees = [(sec_of(s), x, z, int(h * 2), _seed_at(x, z)) for (x, z, h), s, k in zip(cand, ts, keep) if k]
 # The street and yard trees beyond that limit (430 m of the track; 960 m at the Sedgwick and North Avenue turns), out to
 # wherever buildings are kept (reach_of): until 0.2.63 the houses beyond it stood on bare streets. They are the same
-# candidates, whose places and heights were drawn above with all the others, and pass the same tests. Their seeds, and
-# the thinning if any is asked for, come from a stream of random numbers of their own, so that nothing the scene placed
-# before this or places after it moves.
+# candidates, whose places and heights were drawn above with all the others, and pass the same tests.
 # TREES_FAR_KEEP: the share of them kept at 430 m and at 840 m from the track (in proportion between, the second figure
 # beyond): (1, 1) keeps them all. With all of them a frame in the towns north of Howard holds up to a fifth more
 # triangles (docs/DATA.md). The scene keeps them all, which is what the highest render quality draws; thinning them is
@@ -1960,7 +2052,7 @@ keep_far[_ix] = np.array([td[i_] < reach_of(cand[i_, :2], float(ts[i_])) for i_ 
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = _rng_far.random(len(_ix)) < TREES_FAR_KEEP[0] + (TREES_FAR_KEEP[1] - TREES_FAR_KEEP[0]) * np.clip((td[_ix] - 430.0) / 410.0, 0, 1)
 print('street and yard trees: %d within 430 m of the track, %d more beyond it out to the buildings\' reach' % (int(keep.sum()), int(keep_far.sum())))
-trees += [(sec_of(s), x, z, int(h * 2), int(_rng_far.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep_far) if k]
+trees += [(sec_of(s), x, z, int(h * 2), _seed_at(x, z)) for (x, z, h), s, k in zip(cand, ts, keep_far) if k]
 # (road bridges over water) The trees were chosen as before, intersection by intersection, so that every other tree keeps
 # its place, height and form. Those that now stand at an intersection that was not one, or in a roadway restored or moved
 # there, go.
@@ -1973,15 +2065,21 @@ if (_j_new or _new_pieces) and trees:
     print('trees cleared from the intersections and roadways made for the bridges over water: %d' % int(_bad.sum()))
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
-    lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700))
+    lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700)); rng = _rng_at(p)
     q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(p, q)][:n_]
     if len(q) and len(GP_OPEN_XZ): q = q[~np.any([inside(o_, q) for o_ in GP_OPEN_XZ], axis=0) & ~in_area(q, (2,))]
     if not len(q): continue
     qs, qd = locate(q); ok = (qd < 900) & ~on_railway(q, 9.0)
     trees += [(sec_of(s_), x_, z_, int(rng.uniform(9, 19) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
+for w_ in PARKS50['woods']:                                           # woods of 1950 where a park of later years is
+    p = np.array([proj(a_, b_) for a_, b_ in w_['poly']]); lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / w_['m2']); rng = _rng_at(p)
+    q = rng.uniform(lo, hi, (n_ * 4, 2)); q = q[inside(p, q)][:n_]
+    if not len(q): continue
+    qs, qd = locate(q); ok = (qd < 1100) & ~on_railway(q, 9.0)
+    trees += [(sec_of(s_), x_, z_, int(rng.uniform(9, 19) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
 # Grant Park's elm groves and rows (1938 photograph, National Register): close-set trees
 for o_ in GP_GROVES_XZ:
-    lo, hi = o_.min(0), o_.max(0); n_ = int(poly_area_(o_) / 110)
+    lo, hi = o_.min(0), o_.max(0); n_ = int(poly_area_(o_) / 110); rng = _rng_at(o_)
     q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(o_, q)][:n_]
     if not len(q): continue
     qs, qd = locate(q); ok = (qd < 1500) & ~on_railway(q, 9.0)
@@ -2023,7 +2121,7 @@ path_pts = [r[4] for r in roads if r[1] == 5]
 path_near = Near(np.vstack([np.vstack([a + (b - a) * t_ for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / 2)))]) for p in path_pts for a, b in zip(p[:-1], p[1:])]), 5.0) if path_pts else None
 for kind, p in areas:
     if kind != 0: continue
-    lo, hi = p.min(0), p.max(0)
+    lo, hi = p.min(0), p.max(0); rng = _rng_at(p)
     for bx_ in np.arange(lo[0], hi[0], 36.0):
         for bz_ in np.arange(lo[1], hi[1], 36.0):
             ang = rng.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
@@ -2118,7 +2216,7 @@ for b in blds:
         ls, ld = locate(g)
         if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any(): continue
         taken = np.vstack([taken, g])
-        lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * rng.uniform(0.2, 0.6)), int(rng.integers(0, 256))))
+        lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * _rng_at(c).uniform(0.2, 0.6)), _seed_at(*c)))
         break
 if _lot_new and lots:
     _lp = np.array([q_ for q_, _ in _lot_new]); _lw = np.array([w_ for _, w_ in _lot_new]); _lt = cKDTree(_lp); _keep = []
@@ -2132,7 +2230,7 @@ if _lot_new and lots:
 # the wedge of surface parking between the Illinois Central yard and the Outer Drive (1938 photograph)
 for r_ in GRANT_PARK['lots']:
     a_, b_ = np.array(proj(*r_['from'])), np.array(proj(*r_['to'])); c = (a_ + b_) / 2; L_ = np.linalg.norm(b_ - a_); ax = (b_ - a_) / L_
-    lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], L_ / 2, r_['depth_m'] / 2, min(255, int(L_ / 2.9 * r_['full'])), int(rng.integers(0, 256))))
+    lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], L_ / 2, r_['depth_m'] / 2, min(255, int(L_ / 2.9 * r_['full'])), _seed_at(*c)))
 lots.sort()
 
 _stage('parking lots')
@@ -3051,13 +3149,20 @@ for ext_ in (globals().get('_TAKEN_BACK') or []):
             if np.abs(p_[-2:] - q_).max() < 0.5: roads[i_] = tuple(r[:4]) + (p_[:-2],) + tuple(r[5:]); print('a street carried on through our bridge over a railroad, taken back: it ends at %.1f, %.1f' % tuple(p_[-3])); break
 # Today's walks and drives on the block of the Illinois Central's yard and the parking lot beside it (Monroe Street's north kerb to
 # Randolph Street, Michigan Avenue to the Outer Drive): they came with the parks built over it from 1976 on, as the streets left out
-# there above did, and the footbridge over Monroe Street in 2009. A piece goes if its middle or either end lies there. Left out here,
-# when everything else has its place, so that nothing else moves.
+# there above did, and the footbridge over Monroe Street in 2009. A piece goes if its middle or either end lies there, or more than
+# 10 m inside the ground of any other rail yard of 1950 (the Illinois Central's cut south of Monroe Street, Dearborn Station's
+# yards), where they lay across the tracks or under them; a walk along a yard's rim stays (0.2.95). Left out here, when
+# everything else has its place, so that nothing else moves.
+_YARDS_ALL = [np.asarray(q_, float) for q_ in YARDS50_XZ] + [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'rail_yard']
+def _well_inside(poly_, q_, by_):
+    if not inside(poly_, q_)[0]: return False
+    a_ = poly_; d_ = np.roll(poly_, -1, axis=0) - a_; t_ = np.clip(((q_ - a_) * d_).sum(1) / np.maximum((d_ ** 2).sum(1), 1e-9), 0, 1)
+    return float(np.linalg.norm(a_ + d_ * t_[:, None] - q_, axis=1).min()) > by_
 def _on_old_yard(p_):
-    p_ = np.asarray(p_, float)
-    return any(41.88092 < la_ < 41.8845 and YARD_BOX[1] < lo_ < -87.6178 for la_, lo_ in (unproj(*q_) for q_ in (p_.mean(0), p_[0], p_[-1])))
+    p_ = np.asarray(p_, float); at_ = (p_.mean(0), p_[0], p_[-1])
+    return any(41.88092 < la_ < 41.8845 and YARD_BOX[1] < lo_ < -87.6178 for la_, lo_ in (unproj(*q_) for q_ in at_)) or any(_well_inside(y_, q_, 10.0) for y_ in _YARDS_ALL for q_ in at_)
 _n0r = len(roads); roads = [r for r in roads if not (r[1] == 5 and _on_old_yard(r[4]))]
-print('walks and drives of today\'s parks left off the old Illinois Central yard and its parking lot: %d pieces' % (_n0r - len(roads)))
+print('walks and drives of today\'s parks left off the rail yards of 1950 and the Illinois Central\'s parking lot: %d pieces' % (_n0r - len(roads)))
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
 with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])
