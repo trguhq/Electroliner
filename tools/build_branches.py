@@ -104,7 +104,7 @@ dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, 
 # (the Evanston line's own elevation bands first: where the main line's cover the same ground, theirs stand)
 ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in (('build/evanston/dem_bands.json',) if os.path.exists(os.path.join(ROOT, 'build/evanston/dem_bands.json')) and not os.environ.get('NO_EV') else ()) + ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
 import ground_1950
-for d_, box_ in ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back, as tools/build_route.py does)
+for d_, box_ in dems + ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back, as tools/build_route.py does)
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape
@@ -123,17 +123,14 @@ def ground(pts):
         ins = (lat > NORTH_BBOX[3]) & (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2]); out = np.where(ins, sample(d, box, lon, lat), out)
     return out
 
-OPEN_1950 = (-87.6260, 41.8655, -87.6120, 41.8895)      # west, south, east, north
 ways = {}
 for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([] if os.environ.get('NO_EV') or os.environ.get('NO_EV_OSM') else [os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', 'evanston', 'api', '*.json')))]):
     for e in json.load(open(os.path.join(ROOT, fn)))['elements']:
         t = e.get('tags', {})
         # 'L' tracks, yards and sidings among them; the steam railroads; and lines since abandoned
-        # Tracks in tunnel are left out, except where they were open in 1950 and have been roofed over
-        # since: the Illinois Central through Grant Park, under Millennium Park (2004) and Maggie
-        # Daley Park, which was the Randolph Street yard.
-        open_1950 = t.get('railway') == 'rail' and len(e.get('geometry', [])) >= 2 and all(OPEN_1950[1] < g['lat'] < OPEN_1950[3] and OPEN_1950[0] < g['lon'] < OPEN_1950[2] for g in e['geometry'])
-        if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or (t.get('tunnel') not in (None, 'no') and not open_1950) or len(e.get('geometry', [])) < 2: continue
+        # Tracks in tunnel are left out. (Those of today's stations under Millennium Park and Maggie Daley Park, at Monroe Street, among
+        # them: the Illinois Central's yard that lay there in the open is laid as it was, tools/ic_yard.py, below.)
+        if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or t.get('tunnel') not in (None, 'no') or len(e.get('geometry', [])) < 2: continue
         if t.get('service') in ('parking_aisle',) or 'highway' in t: continue
         # "Skokie Swift" is today's name for our own line from Howard to Dempster Street: its two tracks
         # are ours, and its crossovers and spread tracks at the Dempster terminal are of 1964 and after
@@ -290,22 +287,22 @@ if not LINE:
                  '// how far outside its main it lies, metres; the length over which it draws out to that from a joined end.\n')
         _f.write('extern const float PASSING_TRACKS[][6] = {' + ' '.join('{%.1ff, %.1ff, %.1ff, %.1ff, %.2ff, %.1ff},' % p_ for p_ in PASSING_OUT) + ' {0, 0, 0, 0, 0, 0}};\nextern const int PASSING_NTRACKS = %d;\n' % len(PASSING_OUT))
 print('passing tracks: %d (%d joined at both ends); crossovers laid with them: %d' % (len(PASSING_OUT), sum(1 for p_ in PASSING_OUT if p_[3] == 3), (len(_ct) - len(PASSING_OUT) - _cut) if not LINE else 0))
-# The Illinois Central's Randolph Street yard of 1950 (data/grant_park_1950.json, from the 1938 air
-# photograph): a ladder along the parking lot's edge and stub tracks off it. Each lies on the
-# ground (code 3), the ladder starting on the main tracks at Monroe so that the yard joins them.
+# The Illinois Central's Randolph Street yard of 1950 (data/grant_park_1950.json, traced by tools/ic_yard.py from the 1938 air
+# photograph): the running tracks going on from the ends of the map's in the cut, at Monroe Street, the ladder off the
+# easternmost of them, and the tracks off the ladder, each on the yard's one floor (code 3). The ladder is put on the track it leaves.
 _gp = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
 if _gp.get('yard_tracks'):
-    _ic = np.vstack([c_[0] for c_ in chains if len(c_[0])])
-    _p = np.array([proj(*g_) for g_ in _gp['yard_tracks'][0]])
-    _p[0] = _ic[np.argmin(((_ic - _p[0]) ** 2).sum(1))]                        # onto the main track
-    _nl = max(2, int(np.linalg.norm(_p[-1] - _p[0]) / PITCH) + 1)                 # spaced as the resampling below will space it
-    _lad = np.vstack([_p[0] + (_p[-1] - _p[0]) * u_ for u_ in np.linspace(0, 1, _nl)])
-    chains.append((_lad, np.full(len(_lad), 3, int)))
-    _zr = _lad[-1, 1] + 14.0                                                      # Randolph Street, less room for the bumpers
-    for _q in _lad[2:]:                                                          # a stub off each of the ladder's points, north to Randolph
-        if _q[1] - _zr < 30: continue
-        _n = max(2, int((_q[1] - _zr) / 5.0) + 1)
-        chains.append((np.stack([np.full(_n, _q[0]), np.linspace(_q[1], _zr, _n)], axis=1), np.full(_n, 3, int)))
+    _icp = [c_[0] for c_ in chains if len(c_[0]) > 1 and np.hypot(c_[0][:, 0] - 4185, c_[0][:, 1] - 15480).min() < 400]
+    def _onto(p_, reach=8.0):
+        """the nearest place on a track already laid (nearer than reach), or p_ itself"""
+        best_ = (reach, p_)
+        for c_ in _icp:
+            a_, b_ = c_[:-1], c_[1:]; ab_ = b_ - a_; t_ = np.clip(((p_ - a_) * ab_).sum(1) / np.maximum((ab_ ** 2).sum(1), 1e-9), 0, 1); f_ = a_ + ab_ * t_[:, None]; dd_ = np.hypot(*(f_ - p_).T)
+            if dd_.min() < best_[0]: best_ = (float(dd_.min()), f_[int(dd_.argmin())])
+        return best_[1]
+    for _t in _gp['yard_tracks']:
+        _p = np.array([proj(*g_) for g_ in _t]); _p[0] = _onto(_p[0]); chains.append((_p, np.full(len(_p), 3, int))); _icp.append(_p)
+    print('the Illinois Central\'s yard north of Monroe Street: %d tracks, %.1f km' % (len(_gp['yard_tracks']), sum(np.hypot(*np.diff(np.array([proj(*g_) for g_ in _t]), axis=0).T).sum() for _t in _gp['yard_tracks']) / 1000))
 # The yards west of State Street about Roosevelt Road in 1950 (data/yards_1950.json, from the 1938
 # air photograph): in each yard marked for tracks, a diagonal ladder across its south end and a
 # stub off each of the ladder's points, north to the yard's far end, clear of its freight houses.

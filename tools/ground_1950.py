@@ -13,6 +13,10 @@ solved outright): level ground stays level, a slope is carried on as a slope, an
 of the triangles in the ground, and where Sheridan Road now lies at the level of the land, on what was the connector's
 cut, they stood up through its roadway.) Nothing outside the places listed is touched.
 
+A place that was graded to a plan of its own, which nothing about its rim tells, gives its whole surface instead (`surface`: the
+heights at latitudes and longitudes, nan where the survey's stand; what the survey has lower than `water` is left): the Illinois
+Central's yard north of Monroe Street, Chicago (tools/ic_yard.py), under the decks of today's parks.
+
 tools/build_route.py and tools/build_branches.py both read the survey, and both call refill() on each raster as they
 load it, so the line's own ground, the ground grid and the side tracks all stand on the same restored ground.
 """
@@ -47,6 +51,8 @@ PLACES = [
      # hangs from that as from the rim. Without this the road dipped a metre into the filled cut and climbed out again.)
      'carry': [{'half': 9.0, 'line': [(42.31456, -87.84457), (42.31543, -87.84413)]}]},
 ]
+import ic_yard
+PLACES.append({'what': "the Illinois Central's yard north of Monroe Street, under Millennium Park and Illinois Center", 'surface': ic_yard.surface, 'water': ic_yard.WATER, 'box': ic_yard.BOX})
 RM_ = 6371000.0 * math.pi / 180.0        # metres to a degree of latitude, near enough for a mask a few hundred metres across
 
 
@@ -95,6 +101,17 @@ def refill(d, box, say=None):
     """put the 1950 ground back into one elevation raster `d` (rows from the north, box = west, south, east, north), in place"""
     n = 0
     for place in PLACES:
+        if 'surface' in place:                                                # the whole surface given: laid on whatever of it this raster holds
+            H, W = d.shape; x0, z0, x1, z1 = place['box']; (lat1, lon0), (lat0, lon1) = ic_yard.ll(x0, z0), ic_yard.ll(x1, z1)
+            c0 = max(0, int((lon0 - box[0]) / (box[2] - box[0]) * W)); c1 = min(W, int((lon1 - box[0]) / (box[2] - box[0]) * W) + 2)
+            r0 = max(0, int((box[3] - lat1) / (box[3] - box[1]) * H)); r1 = min(H, int((box[3] - lat0) / (box[3] - box[1]) * H) + 2)
+            if c1 <= c0 or r1 <= r0: continue
+            la, lo = np.meshgrid(box[3] - (np.arange(r0, r1) + 0.5) / H * (box[3] - box[1]), box[0] + (np.arange(c0, c1) + 0.5) / W * (box[2] - box[0]), indexing='ij')
+            h = place['surface'](la, lo); sub = d[r0:r1, c0:c1]; m = ~np.isnan(h) & (sub > place['water'])
+            if not m.any(): continue
+            was = sub[m].copy(); sub[m] = h[m]; n += 1
+            if say: say('ground laid as in 1950, %s: %d cells of the survey, lowered by up to %.1f m and raised by up to %.1f m' % (place['what'], int(m.sum()), float((was - h[m]).max()), float((h[m] - was).max())))
+            continue
         w = _mask(d.shape, box, place)
         if w is None: continue
         r0, r1, c0, c1, m, X, Y = w

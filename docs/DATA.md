@@ -525,8 +525,8 @@ the downloaded extracts did not carry, so the park was bare ground. `data/grant_
 holds that outline, downloaded once and cut at Monroe Street: north of Monroe the ground was the
 Illinois Central's open Randolph Street yard until Daley Bicentennial Plaza (1976), Millennium
 Park (2004) and Maggie Daley Park (2015) were built over it. The scene draws the outline as
-park; Millennium Park and Maggie Daley Park are not drawn; the Illinois Central tracks that run in
-tunnel under them today are drawn in the open (`tools/build_branches.py`, OPEN_1950); buildings
+park; Millennium Park and Maggie Daley Park are not drawn, and the railroad's yard under them is laid from
+the 1938 photograph (`tools/ic_yard.py`: "The Illinois Central's yard level", 0.2.96, below); buildings
 of today's map with no year inside the park are dropped. The park's buildings of 1950 (the Art
 Institute and the rest) are to be modelled by hand.
 
@@ -547,7 +547,7 @@ Register nomination of 1992) holds two things:
 - **grounds**: lawns and elm groves (drawn as park), the rail cut and yard and the plazas (left
   as plain ground), and the 1950 lake east of the shore and Burnham Harbor (drawn as water;
   today's roads on land made since are left out). North of Monroe the 1950 shore lay 50-150 m
-  west of today's.
+  west of today's. (The yard, the lot and the lawns north of Monroe Street moved to `tools/ic_yard.py` in 0.2.96.)
 
 `tools/build_grant_park.py` adds, from the same frame read by eye, the cars standing in the wedge of
 surface parking north of Monroe (in use 1921-1976), and leaves out today's streets on the old yard
@@ -555,8 +555,8 @@ surface parking north of Monroe (in use 1921-1976), and leaves out today's stree
 the frame: eleven double rows in its south-west half, the longest beside the rail yard and each shorter
 than the last toward the east, a single row along the lawn on the south, and bare ground over the rest
 (0.2.94: until then it was drawn full, 1,823 cars in 24 rows laid some 30 m too far south, over Monroe
-Street; 787 now). ASSUMED: the first two double rows are cut short where the yard's ladder, itself
-estimated, comes further east than the yard did. Today's walks on that block, Millennium Park's and
+Street). Since 0.2.96 the rows lie on the ground as levelled then, their south ends clear of Monroe Street: 25 rows,
+3,492 m, 62 in 100 places taken (`tools/ic_yard.py`, `rows`). Today's walks on that block, Millennium Park's and
 Maggie Daley Park's and the footbridge of 2009 over Monroe Street, are left out as its streets are.
 
 ## Milwaukee's skyline and the buildings lost since 1950
@@ -954,7 +954,8 @@ Counts after the photo survey (docs/PHOTO_SURVEY.md): 103,438 buildings and 193 
   which beside a river is the blurred bank (the ground grid is 25 m): both ends fell to the water.
   Each end of a bridge over lake-level water now takes the highest ground within 60 m beyond it
   (the street's level), and the streets within 90 m of such a landing are held up to it, falling
-  away at 2%. ASSUMED levels: the real bridges' deck heights are not looked up.
+  away at 2%. ASSUMED levels: the real bridges' deck heights are not looked up. (Since 0.2.96 the lower end is brought
+  up to the other's level: "River bridges level", below.)
 - **Water.** Every water body is at the lake's level (175.4 m) with one flat surface; the ground
   under it is a bed 1.5 m down in ground colour, so a bank is ground-coloured down to the water
   line everywhere. Trees, stand-in buildings and later riverwalk paths that fell in the water are
@@ -10376,7 +10377,8 @@ on both banks, once its scene is rebuilt):
   the good one included; and the bridge-tenders' houses that today's map has at the corners of the Loop's bridges
   (footprints of 25 to 33 m2 at three corners of the LaSalle Street bridge, one of them twice) are drawn as the small brick sheds any such
   outline gets. Neither is changed: closing the fills with abutment and wing walls, and modelling the bridge houses,
-  would restyle every bridge over water.
+  would restyle every bridge over water. (Done since: a deck over water lies level, its ends are closed by abutments
+  with wings, and the houses' floors stand at the deck: "River bridges level", 0.2.96, below.)
 - *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways, drawn on the surface
   under their upper streets as before; only the decks under a deck are gone.
 - *East of Michigan Avenue* the streets are today's (Upper Wacker Drive's viaducts over the old yards, Columbus Drive
@@ -12812,3 +12814,47 @@ the west side of Louis Anderson Park was a city playground from 1927.
 **Random numbers.** Street trees, yard trees, gravestones and parked cars were all drawn from one stream of random numbers, so
 that a street left out moved most of the trees north of it. Each street, house, park, cemetery and lot now draws its own, from
 a seed made of its place (`_rng_at` in `tools/build_scene.py`): a change moves nothing elsewhere. It moved them all once, here.
+
+## The Illinois Central's yard level; river bridges level; traffic that goes on where its street does (0.2.96)
+
+**The Illinois Central's yard level** (the owner, 26 December 2026: "Level the yard"). North of Monroe Street the elevation
+data has Millennium Park, Maggie Daley Park and the decks of Illinois Center, 9 to 15 m over the ground of 1950, and the yard's
+tracks lay over that hill. `tools/ic_yard.py` holds the place as the photograph of 29 November 1938 shows it, and says what is
+read off the photograph and what is assumed:
+ - *The ground*, one floor at 178.5 m from Monroe Street to the river's dock, level with the cut through Grant Park south of it;
+   the lot on the same floor; the Drive on a bank of its own, from 186.0 m at Randolph Street down to 181.5 m at Monroe
+   Street. It takes the place of the survey in both grids (`tools/ground_1950.py`, which now takes a place whose level varies).
+   995 cells of the ground grid changed, all of them there; our own track, its rails and its signals did not move.
+ - *The tracks*: five running tracks out of the cut, a ladder along the lot's edge and 38 yard tracks off it, 6.5 m
+   apart, ending 50 m north of Randolph Street with a post each: 44 tracks, 13.9 km, all at one level. The number and the spacing
+   are ASSUMED. Today's tracks in tunnel there, which had been drawn
+   in the open (OPEN_1950), are gone.
+ - *Randolph Street* crosses on a viaduct 469 m long, 17 m wide and about 8 m over the yard, as its shadow gives it, from Michigan
+   Avenue to the Drive; *Monroe Street* on one of 124 m over the cut. Both stand on the abutments and columns that every street over another
+   railroad has (0.2.95), the columns clear of every track. Today's streets there, Columbus Drive, Upper Wacker Drive and the rest,
+   are out, as is today's line of the two that stayed.
+ - *Not laid*: the yard's tracks and freight houses from Randolph Street to the river, which is level bare ground; and the Outer Drive's viaduct
+   from Randolph Street to the bridge at the river's mouth, as the scene has no Lake Shore Drive north of the river.
+
+**River bridges level** (the owner: "6.54 bridge to right of tracks heading north collapsed at one end, not flat and level":
+LaSalle Street's). A bridge's two ends each took the level of the ground on its own bank, so its deck ran down
+to the lower one, while the street it carried was held up by the landing on the other. LaSalle Street's north end was 4.6 m down and
+3.2 m under its street; 31 of the main line's 196 street bridges had a step of 0.25 m or more, the greatest 3.6 m. Now, by one rule for every one
+(`landings` in `src/world.cpp`):
+ - a bridge over water lies level: its lower end is brought up to the other's, as far as an approach of 1 in 14 comes down to the ground
+   within 75 m, and before it is within 30 m of our own track;
+ - the street that meets an end, and the end, take one level from one function (`landing_hold`), so no step can come between them;
+ - a landing holds up the streets of its own bank only, and where two bridges face each other across less than 90 m, the street between runs evenly
+   from one deck to the other;
+ - such a bridge's ends are closed by abutments with wings and a long span stands on columns where they are out of the water, as those over
+   railroads do (`bridge_works`); a small house within 26 m of an end stands with its floor at the deck (`tender_floor`).
+ 73 of the 78 bridges over water are level to 2 cm; the other five fall by 0.9 to 3 per cent, one at the edge of the scene by more.
+ No street meets a bridge at a step any longer, on either line. `BRIDGEENDS=1` and `STREETGRADES=1` of `tools/shot.cpp` list every
+ bridge's ends and every street's steepest piece; streets steeper than 8 per cent went from 580 to 576.
+
+**Traffic goes on where its street goes on** (the owner: "24.49 cars disappear at stopping gate on street"). The paths road vehicles follow were
+joined end to end by the street's name. At 24.49 mi East Lake Avenue becomes Lake Avenue at the gate, so its traffic was taken off there and
+set down at the path's other end. `tools/traffic_paths.py` joins paths by where the street goes, whatever it is called, and carries an end within 400 m of our
+track on along the street until it is out of sight or the street ends: 93 paths joined, 49 ends carried on, 21.6 km. Ends within 40 m of our track
+went from 28 to 9, within 100 m from 95 to 44; those left are streets that end, or meet another at a T, and the places where the two roadways of a
+divided street run together (15.2 mi, by Loyola station). Eight streets that the map breaks by a gap of 1 to 7 m are whole again (`close_slits`).

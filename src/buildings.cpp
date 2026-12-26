@@ -72,6 +72,7 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
 }
 
 bool (*building_faces_street)(double x, double z, double nx, double nz, double len) = nullptr;
+double (*building_floor)(double x, double z) = nullptr;
 // ---- shop interiors ----
 // A store's front toward the track is open: its windows are glass, and behind each shop (one to
 // three windows wide, a few metres to most of the building deep) is its room, furnished as one of
@@ -391,6 +392,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     int seed = b.seed, type = b.type, levels = b.levels;
     bool raised = type == B_HOUSE || type == B_FLAT || type == B_APARTMENT;
     double base = gmin - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
+    if (building_floor && area < 60 && b.levels <= 2) floorY = m_max(floorY, building_floor(cx, cz) + 0.15);      // (a bridge tender's house: a storey above the deck)
     // (by the water's edge the ground as drawn falls to the water within the last cell of its mesh: the walls are carried down to it)
     for (int i = 0; i < n; i++) { const double wl = world_water_near(rd, p[i].x, p[i].z, 30.0); if (wl < 1e29) base = m_min(base, wl - 0.3); }
     double storey = type == B_INDUSTRIAL ? 5.5 : type == B_GARAGE ? 2.5 : STOREY;

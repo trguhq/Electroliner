@@ -100,7 +100,7 @@ VIADUCT_2002 = np.array(proj(43.02700, -87.91775))      # the roundabout at the 
 YARD_BOX = GRANT_PARK['yard_box']; YARD_STREETS = GRANT_PARK['streets_1950_in_yard']
 # the ground of Grant Park in 1950 as traced from the 1938 air photograph (data/grantpark.json):
 # lawns and elm groves become park; the lake east of the 1950 shore and Burnham Harbor become water
-GP_GROUNDS = json.load(open(os.path.join(ROOT, 'data/grantpark.json')))['grounds']
+GP_GROUNDS = json.load(open(os.path.join(ROOT, 'data/grantpark.json')))['grounds'] + GRANT_PARK['grounds']      # (the yard, the lot and what lies north to the river: tools/ic_yard.py)
 GP_SHORE = [g_ for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
 # where Grant Park was open ground in 1950: its ball fields, plazas, the fountain's table, the rail
 # cut and yard, the parking lot (no scattered trees there), and its elm groves (set close)
@@ -167,7 +167,7 @@ for w in ways.values():
 PARKS50 = json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))
 _P50_IDS = {p_['id'] for p_ in PARKS50['parks']}
 _P50_XZ = [w['xz'] for w in ways.values() if w['id'] in _P50_IDS]
-for i_ in PARKS50['ways_out']: ways.pop(i_, None)          # a street of today's that a restored one takes the place of
+for i_ in PARKS50['ways_out'] + GRANT_PARK['ways_out']: ways.pop(i_, None)          # a street of today's that a restored one takes the place of
 def _in_polys(polys_, pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for q_ in polys_:
@@ -180,9 +180,14 @@ def _in_polys(polys_, pts):
     return out
 def in_lost_park(pts): return _in_polys(_P50_XZ, pts)
 _p50_streets = []          # the restored streets, as ways of the map
-for i_, st_ in enumerate(PARKS50['streets']):
+for i_, st_ in enumerate(PARKS50['streets'] + GRANT_PARK['streets']):      # (and those over the Illinois Central's yard, tools/ic_yard.py)
     w = {'type': 'way', 'id': -(500000 + i_), 'tags': {'highway': st_['class'], **({'name': st_['name']} if st_['name'] else {})}, 'geometry': [{'lat': a_, 'lon': b_} for a_, b_ in st_['pts']]}
     w['xz'] = np.array([proj(a_, b_) for a_, b_ in st_['pts']])
+    if i_ >= len(PARKS50['streets']):
+        w['tags'].update({k_: v_ for k_, v_ in (('bridge', 'yes' if st_.get('bridge') else None), ('oneway', 'yes' if st_.get('oneway') else None), ('width_1950', st_.get('width'))) if v_})
+        for e_ in (0, -1):                                          # an end within half a metre of a corner of the map's is that corner
+            c_ = min((v_['xz'][np.hypot(*(v_['xz'] - w['xz'][e_]).T).argmin()] for v_ in ways.values() if v_['tags'].get('highway') in ROADS and len(v_['xz']) > 1 and np.abs(v_['xz'][0] - w['xz'][e_]).max() < 900), key=lambda q_: np.hypot(*(q_ - w['xz'][e_])), default=None)
+            if c_ is not None and np.hypot(*(c_ - w['xz'][e_])) < 0.5: w['xz'][e_] = c_
     if LINE and not any(np.abs(v_['xz'][0] - w['xz'][0]).max() < 400 for v_ in ways.values() if v_['tags'].get('highway') in ROADS): continue      # (a line's own map holds only the country about it)
     _p50_streets.append(w)
 if _p50_streets:
@@ -722,7 +727,7 @@ for w in list(ways.values()) + _ghosts:
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
     if any(inside(np.array([proj(a_, b_) for a_, b_ in g_['poly']]), w['xz'][len(w['xz']) // 2])[0] for g_ in GP_SHORE): continue   # on land made since 1950
     if any(inside(q_, w['xz'][len(w['xz']) // 2])[0] for q_ in YARDS50_XZ) and not any(k_ in (t.get('name') or '') for k_ in YARDS50['streets_kept']): continue   # laid over the yards since 1950
-    if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
+    if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and w['id'] > 0 and w['id'] not in GRANT_PARK['ways_kept'] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH and not in_strip(w['xz']).any(): continue
@@ -730,6 +735,7 @@ for w in list(ways.values()) + _ghosts:
             and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
+    if t.get('width_1950'): width = float(t['width_1950'])
     flags = 1 if t.get('bridge') not in (None, 'no') else 2 if t.get('tunnel') not in (None, 'no') else 0
     if not ghost: road_ways.append((w, kind, width))
     _wk = _ghost_of.get(id(w), id(w))                                  # (a way as it was before it was moved stands for the way itself)
@@ -1984,6 +1990,11 @@ _jtree = cKDTree(np.array([(j_[1], j_[2]) for j_ in junctions])) if junctions el
 _jold = [(j_[1], j_[2]) for j_ in junctions if (float(j_[1]), float(j_[2])) not in _j_new] + [tuple(q_) for q_ in _junction_was]
 _jtree_old = cKDTree(np.array(_jold)) if _jold else None
 if _j_new or _junction_was: print('intersections made by the bridges\' ways restored or moved: %d; no longer there: %d' % (len(_j_new), len(_junction_was)))
+# Traffic goes on where its street goes on, whatever the next length of it is called (tools/traffic_paths.py). The one place left as it is:
+# the end of 5th Street's path at Madison Street, Milwaukee, which is put on its own way to Scott Street further down.
+import traffic_paths
+traffic_paths.close_slits(roads)
+paths, path_kind = traffic_paths.join(paths, path_kind, [(r[1], bool(r[2] & 1), r[4]) for r in roads if r[1] <= 3 and not r[2] & 2], lambda q_: locate(q_)[1], keep=[(-20178.5, -110897.0)])
 # traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
 # and stop signs along it
 path_density = []; tctl = []        # tctl: (path, d, junction, axis, kind)

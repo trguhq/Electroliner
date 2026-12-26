@@ -160,6 +160,9 @@ bool world_track_paved(double s);
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
 // level deck where the street bridges the track
 double world_road_ground(const World& w, double x, double z);
+// (diagnostic) a street as drawn: its points with their levels, whether it is a bridge deck, and whether that crosses our own track; false: not drawn
+bool world_street_drawn(const World& w, int road, Vec<V3>& pts, bool& bridge, bool& overTrack);
+int world_bridge_crosses(const World& w, int road);      // (diagnostic) what lies under a street's bridge: 1 water, 2 another railroad
 bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth, double* weight = nullptr);
 bool world_street_on(const RouteData& rd, double x, double z);      // Milwaukee: put a vehicle going along a street the track lies in into its proper lane (false: not on one)
 double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
@@ -171,6 +174,7 @@ bool world_side_track_in(double x, double z, double tx, double tz, double hl, do
 bool world_side_track_height(const RouteData& rd, double x, double z, double& y);      // (diagnostic) the drawn height of the side track at a place
 double world_side_rail_height(const RouteData& rd, int i);      // the height at which point i of the side tracks (BRANCH_RAILS) is drawn: cars standing on a side track stand at it
 extern bool (*building_faces_street)(double x, double z, double nx, double nz, double len);      // set by the world builder: does a wall (its middle, its outward normal, its length) face a street?
+extern double (*building_floor)(double x, double z);      // set by the world builder: the level a small building's floor is raised to there (a bridge tender's house: the deck's); far below ground: none
 // close: modelled in full (windows, doors, chimney, shops seen into) however far it stands from the track; otherwise only
 // where a train passes it closely (building_near_track), and elsewhere plain walls with a lamp or two and bare panes
 // on the walls turned to the track

@@ -2091,10 +2091,17 @@ static bool near_over(const World& w, double x, double z, double reach) {
 // bridge's own ends the ground is already on its way down to the water, or into the railroad's cut, and a deck drawn level
 // between them lay on the water, or on the rails (Jackson Drive on the Illinois Central's: 0.2.95). Such a bridge lands
 // instead on the highest ground within 60 m beyond each end (the street it carries), and the streets that meet it there are
-// held up to that level on fill, easing off at 1 in 50 over 90 m. Over a railroad it lands no lower than lets a train pass
-// under it (RAIL_CLEAR), its approach coming down to that ground as steeply as it must; and there only the approach is held
-// up and what meets it, not a street that runs along the tracks and under the bridge (ux, uz: the way out from the bridge).
-struct Landing { float x, z, y; double fall, ux, uz; };
+// held up to that level on fill, easing off at 1 in 50 over 90 m, on its own bank. Over a railroad it lands no lower than
+// lets a train pass under it (RAIL_CLEAR).
+// A bridge over water lies level (0.2.96): where one bank is lower its end there is brought up to the other's level, as far
+// as an approach of 1 in 14 reaches the ground within 75 m, and before it comes near our own track. (LaSalle Street's deck
+// ran down 4.6 m to the low bank north of the river, 3.2 m under the street it carries: that street was held up by the
+// landing on the other bank. 31 bridges missed their streets so.)
+// Above the ground's own level only the approach is held up and what meets it, not a street that runs along the water or the
+// tracks and under the bridge (dir; ux, uz the way out from the bridge); it comes down to the ground on the way out at the
+// gentlest grade that meets it, no flatter than 1 in 50, and beyond that place (reach) by a further 1 in 12. Where another
+// bridge's end faces it across less than 90 m of street, that street runs evenly from the one deck to the other (facing).
+struct Landing { float x, z, y; double fall, ux, uz, reach; bool dir, wet, facing; };      // (dir false: every street about it on its own bank, reach metres back over the bridge)
 const double RAIL_CLEAR = 5.8;                       // rail to the deck of a street over it: 4.9 m clear, and the deck
 // The highest rail of another railroad's tracks passing under a street's bridge, or -1e9: none does, or it passes over the bridge.
 static double rails_under(const World& w, const SceneRoad& road) {
@@ -2124,6 +2131,15 @@ static double rails_under(const World& w, const SceneRoad& road) {
     }
     return top;
 }
+static bool over_water(const World& w, const SceneRoad& road) {
+    const float* q = w.scene->rpts + road.first * 2;
+    for (int i = 0; i + 1 < road.n; i++)
+        for (int k = 0; k <= 8; k++) {
+            const double x = q[i * 2] + (q[i * 2 + 2] - q[i * 2]) * k / 8, z = q[i * 2 + 1] + (q[i * 2 + 3] - q[i * 2 + 1]) * k / 8;
+            if (in_water(x, z) || grid_height(*w.route, x, z) < LAKE_LEVEL + 0.8) return true;
+        }
+    return false;
+}
 const int LAND_MAX = 1024;
 static Landing LAND[LAND_MAX]; static int NLAND = 0; static const SceneData* LAND_FOR = nullptr; static int LAND_GEN = -1;
 static void landings(const World& w) {
@@ -2136,25 +2152,57 @@ static void landings(const World& w) {
         const float* q = sc.rpts + road.first * 2;
         int m = road.n / 2;
         if (near_over(w, q[m * 2], q[m * 2 + 1], 80)) continue;                 // over our track: its deck is set from the rails
-        bool wet = false;
-        for (int i = 0; i + 1 < road.n && !wet; i++)
-            for (int k = 0; k <= 8 && !wet; k++) {
-                double x = q[i * 2] + (q[i * 2 + 2] - q[i * 2]) * k / 8, z = q[i * 2 + 1] + (q[i * 2 + 3] - q[i * 2 + 1]) * k / 8;
-                wet = in_water(x, z) || grid_height(rd, x, z) < LAKE_LEVEL + 0.8;
-            }
-        const double rail = rails_under(w, road);
+        const bool wet = over_water(w, road); const double rail = rails_under(w, road);
         if (!wet && rail < -1e8) continue;
-        for (int e = 0; e < 2 && NLAND < LAND_MAX; e++) {
-            int a = e ? road.n - 1 : 0, b = e ? road.n - 2 : 1;
-            double dx = q[a * 2] - q[b * 2], dz = q[a * 2 + 1] - q[b * 2 + 1], L = m_sqrt(dx * dx + dz * dz);
-            if (L < 0.01) continue;
-            dx /= L; dz /= L;
-            double h = world_ground(rd, q[a * 2], q[a * 2 + 1]);
-            for (double d = 10; d <= 60; d += 10) h = m_max(h, world_ground(rd, q[a * 2] + dx * d, q[a * 2 + 1] + dz * d));
-            if (wet) LAND[NLAND++] = {q[a * 2], q[a * 2 + 1], (float)h, 0.02, 0, 0};
-            if (rail > -1e8 && NLAND < LAND_MAX) { const double y = m_max(h, rail + RAIL_CLEAR); LAND[NLAND++] = {q[a * 2], q[a * 2 + 1], (float)y, m_max(0.02, (y - h) / 75), dx, dz}; }
+        struct End { double x, z, dx, dz, h, y, g[8]; int n; } E[2]; double len = 0; bool good = true;      // g: the ground 10, 20 ... 75 m on; n: how many of those before our own track
+        for (int i = 0; i + 1 < road.n; i++) len += m_sqrt((q[i * 2 + 2] - q[i * 2]) * (q[i * 2 + 2] - q[i * 2]) + (q[i * 2 + 3] - q[i * 2 + 1]) * (q[i * 2 + 3] - q[i * 2 + 1]));
+        for (int e = 0; e < 2; e++) {
+            int a = e ? road.n - 1 : 0, b = e ? road.n - 2 : 1; End& o = E[e];
+            o.dx = q[a * 2] - q[b * 2]; o.dz = q[a * 2 + 1] - q[b * 2 + 1]; const double L = m_sqrt(o.dx * o.dx + o.dz * o.dz);
+            if (L < 0.01) { good = false; break; }
+            o.dx /= L; o.dz /= L; o.x = q[a * 2]; o.z = q[a * 2 + 1]; o.n = 0; bool open = true;
+            o.h = world_ground(rd, o.x, o.z);
+            for (int k = 0; k < 8; k++) {
+                const double d = k < 7 ? 10.0 * (k + 1) : 75.0, x = o.x + o.dx * d, z = o.z + o.dz * d; double s, lat;
+                o.g[k] = world_ground(rd, x, z); if (k < 6) o.h = m_max(o.h, o.g[k]);
+                route_locate(rd, x, z, s, lat);
+                if (s >= 0 && s <= route_length(rd) && lat < 30 && lat > route_left(rd, s) - 30) open = false;
+                if (open) o.n = k + 1;
+            }
+            o.y = rail > -1e8 ? m_max(o.h, rail + RAIL_CLEAR) : o.h;
+        }
+        if (!good) continue;
+        const double own[2] = {E[0].y, E[1].y};
+        if (wet) {                                                              // level: the lower end brought up, as far as its approach has room to come down
+            const int lo = E[0].y < E[1].y ? 0 : 1; End& o = E[lo]; double cap = o.y;
+            for (int k = 0; k < o.n; k++) cap = m_max(cap, o.g[k] + (k < 7 ? 10.0 * (k + 1) : 75.0) / 14);
+            o.y = m_min(E[1 - lo].y, cap);
+        }
+        for (int e = 0; e < 2; e++) {
+            const End& o = E[e];
+            if (wet && NLAND < LAND_MAX) LAND[NLAND++] = {(float)o.x, (float)o.z, (float)o.h, 0.02, o.dx, o.dz, m_max(0.0, len - 2), false, true, false};      // (over its own deck, not on to the other bank)
+            if (NLAND < LAND_MAX) {
+                double fall = m_max(0.02, (o.y - o.h) / 75), reach = 90;
+                if (o.y > own[e] + 0.05) {                                      // (an end brought up to the other bank's level: down to the ground as it lies on the way out)
+                    bool met = false;
+                    for (int k = 0; k < 8 && !met; k++) { const double d = k < 7 ? 10.0 * (k + 1) : 75.0; if (o.y - fall * d <= o.g[k]) { met = true; reach = d; } }
+                    if (!met) { fall = 1e9; for (int k = 0; k < 8; k++) { const double d = k < 7 ? 10.0 * (k + 1) : 75.0; if ((o.y - o.g[k]) / d < fall) { fall = (o.y - o.g[k]) / d; reach = d; } } }
+                }
+                LAND[NLAND++] = {(float)o.x, (float)o.z, (float)o.y, fall, o.dx, o.dz, reach, true, wet, false};
+            }
         }
     }
+    for (int pass = 0; pass < 2; pass++)                                       // first the lower of two facing ends brought up to within 1 in 14 of the other, then the even run between them
+        for (int i = 0; i < NLAND; i++) {
+            Landing& L = LAND[i]; double best = 90; int to = -1;
+            for (int j = 0; j < NLAND && L.dir; j++) {
+                const Landing& M = LAND[j]; const double dx = M.x - L.x, dz = M.z - L.z, along = dx * L.ux + dz * L.uz;
+                if (M.dir && along > 5 && along < best && m_abs(dx * L.uz - dz * L.ux) < 8 && L.ux * M.ux + L.uz * M.uz < -0.7) { best = along; to = j; }
+            }
+            if (to < 0) continue;
+            if (!pass) { LAND[to].y = m_max(LAND[to].y, (float)(L.y - best / 14)); continue; }
+            L.fall = (L.y - LAND[to].y) / best; L.reach = best; L.facing = true;
+        }
 }
 // the level a street is held up to near a bridge's landing; far from any, a level below all ground
 static double landing_hold(const World& w, double x, double z) {
@@ -2165,20 +2213,19 @@ static double landing_hold(const World& w, double x, double z) {
         if (dx > 90 || dx < -90 || dz > 90 || dz < -90) continue;
         double d = m_sqrt(dx * dx + dz * dz);
         if (d >= 90) continue;
-        const Landing& L = LAND[i];
-        if (L.ux == 0 && L.uz == 0) { y = m_max(y, L.y - L.fall * d); continue; }
-        const double along = dx * L.ux + dz * L.uz, off = m_abs(dx * L.uz - dz * L.ux);
-        if (along > -1.5) y = m_max(y, L.y - L.fall * m_max(0.0, along) - 0.08 * m_max(0.0, off - 10));      // (a street across it there comes down at 1 in 12)
+        const Landing& L = LAND[i]; const double along = dx * L.ux + dz * L.uz, off = m_abs(dx * L.uz - dz * L.ux);
+        if (!L.dir) { if (along > -L.reach) y = m_max(y, L.y - L.fall * d); continue; }                       // (not the streets of the other bank)
+        if (along > -1.5 && !(L.facing && along > L.reach)) y = m_max(y, L.y - L.fall * m_max(0.0, along) - 0.08 * (m_max(0.0, along - L.reach) + m_max(0.0, off - 10)));      // (a street across it there comes down at 1 in 12)
     }
     return y;
 }
-// a bridge's own end: the landing there, if it has one (where two bridges meet end to end, the higher of theirs)
-static bool landing_at(const World& w, double x, double z, double& y) {
-    if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w);
-    bool any = false;
-    for (int i = 0; i < NLAND; i++)
-        if (m_abs(x - LAND[i].x) < 1.0 && m_abs(z - LAND[i].z) < 1.0) { y = any ? m_max(y, (double)LAND[i].y) : (double)LAND[i].y; any = true; }
-    return any;
+// The floor of a bridge tender's house: a small building within TENDER_NEAR of the end of a bridge over water stands with its floor at
+// the deck, its walls going down to the bank or into the water (buildings.cpp); any other place, a level below all ground.
+const double TENDER_NEAR = 26.0;
+static double tender_floor(double x, double z) {
+    double y = -1e9;
+    for (int i = 0; i < NLAND; i++) if (LAND[i].wet && (x - LAND[i].x) * (x - LAND[i].x) + (z - LAND[i].z) * (z - LAND[i].z) < TENDER_NEAR * TENDER_NEAR) y = m_max(y, (double)LAND[i].y);
+    return y;
 }
 // A strip laid along points p. drop[i] > 0 closes the sides down that far below the
 // surface (a bridge's fascia, or the bank of a ramp); parapet adds a wall above.
@@ -3257,9 +3304,8 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
         }
     for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
     if (road.kind >= ROAD_WATER) return true;
-    if (bridge && !overTrack) {                         // any other bridge: level between the ground at its ends, or between its landings over the river
-        double h0 = pts[0].y, h1 = pts[pts.n - 1].y;
-        landing_at(w, pts[0].x, pts[0].z, h0); landing_at(w, pts[pts.n - 1].x, pts[pts.n - 1].z, h1);
+    if (bridge && !overTrack) {                         // any other bridge: straight from one end to the other
+        const double h0 = m_max(pts[0].y, landing_hold(w, pts[0].x, pts[0].z)), h1 = m_max(pts[pts.n - 1].y, landing_hold(w, pts[pts.n - 1].x, pts[pts.n - 1].z));      // (each end where the street that meets it is held)
         for (int i = 0; i < pts.n; i++) { pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1); drop.push(0.9); }
         return true;
     }
@@ -3415,6 +3461,8 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
 // where the streets run near a section, for cutting the ground down to them
 struct RoadCut { float x, z, y, reach, maxd; };      // maxd: the deepest it may cut
 const double EMBANK_DROP = 6.2;                      // a walled embankment's rails above the street (flag 2048 of a side track)
+int world_bridge_crosses(const World& w, int road) { const SceneRoad& r = w.scene->roads[road]; return (over_water(w, r) ? 1 : 0) | (rails_under(w, r) > -1e8 ? 2 : 0); }
+bool world_street_drawn(const World& w, int road, Vec<V3>& pts, bool& bridge, bool& overTrack) { static Vec<double> drop; return road_points(w, w.scene->roads[road], pts, drop, bridge, overTrack); }
 // top of rail of one point of the other tracks: on steel as given; a yard track on the ground as
 // it lies; otherwise as given but never in the ground; and beside the route, the route's height
 static double branch_height(const RouteData& rd, const SceneRail& p) {
@@ -7210,16 +7258,17 @@ static void subway_decks(MeshBuilder& mb, const RouteData& rd, V3 anchor, double
         }
     }
 }
-// What carries a street over another railroad (landings, above): an abutment at each end of the deck, its wings closing the
-// fill's end down to the ground, and bents of columns under a cap between them, each where it stands clear of every track.
+// What carries a street over another railroad or over water (landings, above): an abutment at each end of the deck, its wings
+// closing the fill's end down to the ground or the water, and bents of columns under a cap between them, each where it stands
+// clear of every track and out of the water.
 // ASSUMED in form: plain concrete, as the viaducts of the track elevations and the lake front were built from 1910 to 1930.
-static void rail_bridge_works(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+static void bridge_works(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route; const V3 up = {0, 1, 0};
     if (idx >= sc.nsec) return;
     static Vec<V3> pts, seg; static Vec<double> drop;
     for (int r = sc.roadSec[idx]; r < sc.roadSec[idx + 1]; r++) {
         const SceneRoad& road = sc.roads[r]; bool bridge = false, over = false;
-        if (!(road.flags & ROAD_BRIDGE) || road.kind > 3 || road.n < 2 || rails_under(w, road) < -1e8) continue;
+        if (!(road.flags & ROAD_BRIDGE) || road.kind > 3 || road.n < 2 || (rails_under(w, road) < -1e8 && !over_water(w, road))) continue;
         if (!road_points(w, road, pts, drop, bridge, over) || !bridge || over || pts.n < 2) continue;      // (over: a bridge over our own line, street_abutments)
         const double hw = road.width / 2, pour = 0.96 + 0.07 * hash2(r, 29); const Col conc = scale(CONCRETE, pour), under = scale(conc, 0.55), side = scale(conc, 0.92);
         double L = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -7261,7 +7310,7 @@ static void rail_bridge_works(MeshBuilder& mb, const World& w, int idx, V3 ancho
         }
         for (int e = 0; e < 2; e++) {
             V3 t; const V3 E = at(e ? L : 0, t); const V3 in = e ? t * -1.0 : t, rt = normalize(cross(t, up)); const double top = E.y + 0.1, hwf = hw + X_WALKS; double low = 1e9;
-            for (int k = -4; k <= 4; k++) low = m_min(low, world_ground(rd, E.x + rt.x * (hwf + 6) * k / 4, E.z + rt.z * (hwf + 6) * k / 4));
+            for (int k = -4; k <= 4; k++) { const double gx = E.x + rt.x * (hwf + 6) * k / 4, gz = E.z + rt.z * (hwf + 6) * k / 4; low = m_min(low, world_ground(rd, gx, gz) - water_drop(rd, gx, gz)); }      // (by the water the ground is drawn lower)
             if (low > E.y - DK - 0.3) continue;                       // (the deck ends on the land)
             const double foot = low - 0.8, out = 1.5 * (top - foot); const V3 F = E + in * 0.06 - anchor;
             auto P = [&](double x, double y) { V3 q = F + rt * x; q.y = y - anchor.y; return q; };
@@ -7720,7 +7769,7 @@ static int building_band(const World& w, const SceneBuilding& b, const float* pt
 // ... and the buildings of one band modelled in full (WideBand::close)
 static void build_band_close(World& w, int idx, int code) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene; Section& sec = w.sections[idx];
-    street_segs_gather(w, idx); building_faces_street = faces_street;
+    street_segs_gather(w, idx); building_faces_street = faces_street; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
     LEAN = false; building_lean(false);
     MeshBuilder mb, lt;         // (lt: their yard lamps' pools lie in the section's lamplight already; made again here with the lamps, and let go)
     for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
@@ -7809,7 +7858,7 @@ static bool section_step(World& w, SectionWork& j) {
             bridge_piers(B, rd, anchor, s0);
             subway_decks(B, rd, anchor, s0);
             street_abutments(B, w, idx, anchor);
-            rail_bridge_works(B, w, idx, anchor);
+            bridge_works(B, w, idx, anchor);
         }
         part(2);
         break;
@@ -7837,7 +7886,7 @@ static bool section_step(World& w, SectionWork& j) {
     case STEP_BUILDINGS: {
         if (idx >= sc.nsec) break;
         const int b0 = sc.bldSec[idx], count = sc.bldSec[idx + 1] - b0;
-        street_segs_gather(w, idx); building_faces_street = faces_street;
+        street_segs_gather(w, idx); building_faces_street = faces_street; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
         if (!w.roam)
             for (int b = share_at(count, share, of); b < share_at(count, share + 1, of); b++) {
                 const float* pts = sc.bpts + sc.blds[b0 + b].first * 2;

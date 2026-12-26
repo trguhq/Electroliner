@@ -971,6 +971,42 @@ int main(int argc, char** argv) {
                 printf("node %d %d  %.1f %.1f | %.0f %+.0f | %.1f\n", i, j, x, z, ss, ll, grid_at(rd, i, j) * 0.1 + rd.gbase);
             }
     }
+    if (getenv("STREETGRADES")) {   /* every street as drawn: its number, its ends' levels, its steepest piece (over 4 m or more) and where that is */
+        const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; const int total = sc.roadSec[sc.nsec]; static Vec<V3> q; bool br = false, ov = false;
+        for (int r = 0; r < total; r++) {
+            const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || road.n < 2 || (road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK)) || !world_street_drawn(s.world, r, q, br, ov) || q.n < 2) continue;
+            double g = 0; V3 at = q[0]; for (int i = 0, j = 1; j < q.n; j++) { const double l = hypot(q[j].x - q[i].x, q[j].z - q[i].z); if (l < 4) continue; if (fabs(q[j].y - q[i].y) / l > g) { g = fabs(q[j].y - q[i].y) / l; at = q[i]; } i = j; }
+            double ss, ll; route_locate(rd, at.x, at.z, ss, ll); printf("street %d f%d %.2f %.2f %.4f %.1f %.1f %.2f %.0f\n", r, road.flags, q[0].y, q[q.n - 1].y, g, at.x, at.z, ss / 1609.344, ll);
+        }
+        return 0;
+    }
+    if (getenv("BRIDGEENDS")) {     /* every street's bridge that is not over our own track, as drawn: its ends' levels, how far it tilts, and the step at each
+                                       end to the street that meets it there (a bridge met by none: ----). BRIDGEENDS=2: only those that tilt or step by 0.25 m or more */
+        const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; const int total = sc.roadSec[sc.nsec], quiet = atoi(getenv("BRIDGEENDS")); static Vec<V3> q, o; bool br = false, ov = false; int n = 0, tilted = 0, stepped = 0; double worst = 0;
+        for (int r = 0; r < total; r++) {
+            const SceneRoad& road = sc.roads[r];
+            if (!(road.flags & ROAD_BRIDGE) || road.kind > 3 || road.n < 2 || !world_street_drawn(s.world, r, q, br, ov) || !br || ov) continue;
+            double L = 0, step[2] = {-1e9, -1e9}; int by[2] = {-1, -1}; const V3 e0 = q[0], e1 = q[q.n - 1];
+            for (int i = 1; i < q.n; i++) L += hypot(q[i].x - q[i - 1].x, q[i].z - q[i - 1].z);
+            for (int k = 0; k < total; k++) {
+                const SceneRoad& R = sc.roads[k]; if (k == r || R.kind > 3 || R.n < 2 || (R.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) continue;
+                const float* p = sc.rpts + R.first * 2; bool b2 = false, o2 = false;
+                for (int f = 0; f < 2; f++) for (int e = 0; e < 2; e++) {
+                    const V3 E = e ? e1 : e0; const int j = f ? R.n - 1 : 0; if (hypot(p[j * 2] - E.x, p[j * 2 + 1] - E.z) > 1.0) continue;
+                    if (!world_street_drawn(s.world, k, o, b2, o2) || !o.n) continue;
+                    const double d = (f ? o[o.n - 1] : o[0]).y - E.y; if (by[e] < 0 || fabs(d) > fabs(step[e])) { step[e] = d; by[e] = k; }
+                }
+            }
+            const double tilt = e1.y - e0.y; double st = 0; for (int e = 0; e < 2; e++) if (by[e] >= 0) st = fmax(st, fabs(step[e]));
+            n++; if (fabs(tilt) >= 0.25) tilted++; if (st >= 0.25) stepped++; worst = fmax(worst, st);
+            if (quiet == 2 && fabs(tilt) < 0.25 && st < 0.25) continue;
+            double ss, ll; route_locate(rd, (e0.x + e1.x) / 2, (e0.z + e1.z) / 2, ss, ll);
+            const int cr = world_bridge_crosses(s.world, r); printf("bridge %5d over %s kind %d wide %4.1f long %4.0f m at %6.2f mi %+5.0f m: ends %.2f and %.2f, tilt %+.2f (%.1f%%); street at them", r, cr == 3 ? "water+rail" : cr == 2 ? "rail" : cr ? "water" : "-", road.kind, road.width, L, ss / 1609.344, ll, e0.y, e1.y, tilt, 100 * fabs(tilt) / fmax(L, 0.1));
+            for (int e = 0; e < 2; e++) { if (by[e] < 0) printf(" ----"); else printf(" %+.2f", step[e]); } printf("\n");
+        }
+        printf("bridges %d; tilted by 0.25 m or more: %d; a step of 0.25 m or more at an end: %d; the greatest step %.2f m\n", n, tilted, stepped, worst);
+        return 0;
+    }
     if (getenv("ROADX")) {          /* a street against the ground it lies on: ROADX=road (its number in the scene: ROADDUMP). For each point of the
                                        street as drawn: its place along the line and to the side of it, the roadway's level, and how far the ground as
                                        it is asked for (world_ground: before the ground is cut for the street) stands above that at its middle, at
@@ -1140,6 +1176,36 @@ int main(int argc, char** argv) {
         printf("gated crossings with a vehicle past its arm while the gates were down: %d\n", bad);
         printf("gated crossings where a vehicle stood with its front through its arm: %d\n", through);
         if (stood) printf("crossings with a vehicle waiting 8 s after the gates came down: %d; the first one's front %.1f to %.1f m short of its arm, %.1f on average\n", stood, nearest, furthest, sum / stood);
+        return 0;
+    }
+    if (getenv("VANISH")) {       /* road vehicles that disappear or appear in sight of our track: VANISH=s0,s1[,step,hour,seconds,reach]. A train stands every `step` metres from
+                                     s0 to s1, every vehicle is followed for `seconds`, and each jump of more than 30 m in a tenth of a second that begins or ends within
+                                     `reach` metres of our track is counted, by place. (A vehicle at its path's end goes back to its start.) */
+        double s0 = 0, s1 = 0, step = 700, hour = 12, run = 60, reach = 60; sscanf(getenv("VANISH"), "%lf,%lf,%lf,%lf,%lf,%lf", &s0, &s1, &step, &hour, &run, &reach);
+        const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; if (s1 <= s0) s1 = route_length(rd);
+        struct Spot { double s, lat; int gone, come; }; static Spot spot[2000]; int nspot = 0, gone = 0, come = 0;
+        for (double at = s0; at < s1; at += step) {
+            sim_other_trains(false); sim_configure(0, 3, 1950, 157, hour * 3600, 1); const int n = traffic_count(*s.traffic); V3* was = (V3*)calloc((size_t)n + 1, sizeof(V3)); bool any = false;
+            for (double tt = 0; tt < run; tt += 0.1) {
+                s.train.s = at; s.train.v = 0; s.train.lever = -1; sim_step(0.1);
+                for (int i = 0; i < n; i++) {
+                    if (!traffic_active(*s.traffic, i)) continue;
+                    V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw); const V3 q = was[i]; was[i] = p;
+                    if (!any || (p.x - q.x) * (p.x - q.x) + (p.z - q.z) * (p.z - q.z) < 900) continue;
+                    for (int e = 0; e < 2; e++) {
+                        const V3 c = e ? p : q; double cs, cl; route_locate(rd, c.x, c.z, cs, cl);
+                        if (cs < at - step / 2 || cs >= at + step / 2 || cl > reach || cl < route_left(rd, cs) - reach) continue;
+                        (e ? come : gone)++; int k = 0; while (k < nspot && !(m_abs(spot[k].s - cs) < 15 && m_abs(spot[k].lat - cl) < 15)) k++;
+                        if (k == nspot) { if (nspot == 2000) continue; spot[nspot++] = {cs, cl, 0, 0}; }
+                        (e ? spot[k].come : spot[k].gone)++;
+                    }
+                }
+                any = true;
+            }
+            free(was);
+        }
+        for (int k = 0; k < nspot; k++) printf("  %.2f mi, %+.0f m: %d disappeared, %d appeared\n", spot[k].s / 1609.344, spot[k].lat, spot[k].gone, spot[k].come);
+        printf("vehicles within %.0f m of our track: %d disappeared, %d appeared, at %d places\n", reach, gone, come, nspot);
         return 0;
     }
     if (getenv("GHOSTSCENE")) {   /* GHOSTSCENE=hour,doy,s,eyeS,eyeLat,eyeH,lookS,lookLat: who is out near s then; a wide view from the eye given
