@@ -308,7 +308,7 @@ def trace(st):
     off_roads = off.copy(); off |= nd.binary_closing(band([dens(np.vstack([c, c[:1]])) for c in blds if near(c, 0).any()], 18), iterations=5)
     # the farms (tools/farmsteads.py): the fields keep 13 m from their buildings; their yards, of trodden ground, are pieces of their own
     import farmsteads
-    farm = [f for f in farmsteads.farms() if near(np.array([[f['buildings'][0]['x'], f['buildings'][0]['z']]]), -40)[0]]; lot = np.zeros((NV, NU), np.int32); fb = [farmsteads.rect(b) for f in farm for b in f['buildings'] if b['kind'] != 'tree']
+    farm = [f for f in farmsteads.farms() + farmsteads.glasshouses() if near(np.array([[f['buildings'][0]['x'], f['buildings'][0]['z']]]), -40)[0]]; lot = np.zeros((NV, NU), np.int32); fb = [farmsteads.rect(b) for f in farm for b in f['buildings'] if b['kind'] != 'tree']
     if fb: off |= band([dens(np.vstack([r, r[:1]])) for r in fb], 13)
     for i, h in enumerate(farmsteads.yards(farm)): lot[poly(h)] = i + 1
     lot[off_roads] = 0; off |= nd.binary_dilation(lot > 0, iterations=3); allok = ~off

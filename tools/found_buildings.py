@@ -128,7 +128,8 @@ def save(J):
     """the file with one building, street or list a line, every part of it kept"""
     one = lambda p: '{"place": %s, "mile": %s, "photograph": %s, "buildings": [\n  ' % tuple(json.dumps(p[k]) for k in ('place', 'mile', 'photograph')) + ',\n  '.join(json.dumps(b) for b in p['buildings']) + ']}'
     with open(DATA, 'w') as f:
-        f.write('{"note": ' + json.dumps(NOTE) + ',\n"streets": [\n' + ',\n'.join(json.dumps(s) for s in J.get('streets', [])) + '],\n"ways_out": ' + json.dumps(J.get('ways_out', [])) + ',\n"ways_out_note": ' + json.dumps(J.get('ways_out_note', ''))
+        f.write('{"note": ' + json.dumps(NOTE) + ',\n"streets": [\n' + ',\n'.join(json.dumps(s) for s in J.get('streets', [])) + '],\n"ways_out": ' + json.dumps(J.get('ways_out', [])) + ',\n"ways_out_note": ' + json.dumps(J.get('ways_out_note', '')) + ',\n"parts": ' + json.dumps(J.get('parts', [])) + ',\n"streets_kept": ' + json.dumps(J.get('streets_kept', [])) + ',\n"stand_ins_out": ' + json.dumps(J.get('stand_ins_out', [])) + ',\n"not_bridges": ' + json.dumps(J.get('not_bridges', []))
+                + ',\n"clear": [\n' + ',\n'.join(json.dumps(c) for c in J.get('clear', [])) + ']'
                 + ',\n"places": [\n' + ',\n'.join(one(p) for p in J['places']) + ']}\n')
 def add(files):
     J = json.load(open(DATA)) if os.path.exists(DATA) else {'places': []}; new = [p for f in files for p in json.load(open(f))['places'] if p['buildings']]; K = cKDTree(np.array([[b['x'], b['z']] for p in new for b in p['buildings']]))

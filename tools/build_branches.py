@@ -106,6 +106,7 @@ ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tu
 import ground_1950
 for d_, box_ in dems + ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back, as tools/build_route.py does)
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
+ground_1950.refill(north, NORTH_BBOX, say=print)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape
     fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5; fy = (box[3] - lat) / (box[3] - box[1]) * H_ - 0.5

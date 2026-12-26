@@ -15,7 +15,7 @@ import json, math, os, re, sys
 import numpy as np
 from scipy.spatial import cKDTree
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); DATA = os.path.join(ROOT, 'data/farmsteads_1950.json')
-KINDS = ['barn', 'shed', 'house', 'silo', 'tree']            # src/farm.h: the same order
+KINDS = ['barn', 'shed', 'house', 'silo', 'tree', 'glass']   # src/farm.h: the same order
 def load(): return json.load(open(DATA))
 def rect(b, grow=0.0):
     """the four corners of a building"""
@@ -79,7 +79,7 @@ def hull(p):
     return np.array(h)
 def yards(F):
     """the farmyards: round each farm with a barn, the ground its buildings (its trees left out) stand about"""
-    return [hull(np.vstack([rect(b, 4.5) for b in f['buildings'] if b['kind'] != 'tree'])) for f in F if any(b['kind'] == 'barn' for b in f['buildings'])]
+    return [hull(np.vstack([rect(b, 4.5) for b in f['buildings'] if b['kind'] != 'tree'])) for f in F if any(b['kind'] in ('barn', 'glass') for b in f['buildings'])]
 def add(files):
     """readings put into the data file: a farm read before at the same place (its first building within 25 m of one of the new one's) gives way"""
     d = load() if os.path.exists(DATA) else {'farms': []}; new = [f for p in files for f in json.load(open(p))['farms'] if f['buildings']]; K = cKDTree(np.array([[b['x'], b['z']] for f in new for b in f['buildings']]))
@@ -90,17 +90,38 @@ def save(d):
     with open(DATA, 'w') as o: o.write('{"note": ' + json.dumps(NOTE) + ',\n"farms": [\n' + ',\n'.join(row(f) for f in d['farms']) + ']}\n')
 NOTE = ('Farm buildings read off the period air photographs by eye, 26 December 2026: place (x east, z south, metres), length, width, and the way the length lies (degrees from east towards '
         'south). Kinds by size, shadow and roof. whole: all of the farm is here, the scene has none of its own there. See tools/farmsteads.py.')
+def glass():
+    """the florists' glasshouses among the buildings of data/found_1950.json, bay by bay: a range is so many bays side by side, their ridges along its length or, "ridge": "width", across it. What is on each side of a bay goes with it"""
+    out = []; p = os.path.join(ROOT, 'data/found_1950.json')
+    for b in [b for q in json.load(open(p))['places'] for b in q['buildings'] if b['type'] == 'glass'] if os.path.exists(p) else []:
+        l, w, way = b['length'], b['width'], b['way']
+        if b.get('ridge') == 'width': l, w, way = w, l, way + 90
+        n = b.get('bays') or max(1, int(round(w / 7.0))); g = math.radians(way); across = np.array([-math.sin(g), math.cos(g)])
+        for i in range(n): c = np.array([b['x'], b['z']]) + across * w * ((i + .5) / n - .5); out.append({'kind': 'glass', 'x': float(c[0]), 'z': float(c[1]), 'way': way, 'length': l, 'width': w / n, 'seed': (1 if i else 0) | (2 if i < n - 1 else 0)})
+    C = np.array([[b['x'], b['z']] for b in out]).reshape(-1, 2)
+    for i, b in enumerate(out):                                              # bays read one by one: is another beside this one?
+        g = math.radians(b['way']); e = np.array([math.cos(g), math.sin(g)]); d = C - C[i]
+        for j in np.nonzero(np.hypot(*d.T) < 40)[0]:
+            o = out[j]; t = float(d[j] @ np.array([-e[1], e[0]]))
+            if j != i and abs((o['way'] - b['way'] + 90) % 180 - 90) < 3 and abs(d[j] @ e) < 6 and abs(abs(t) - (b['width'] + o['width']) / 2) < 0.9: b['seed'] |= 1 if t < 0 else 2
+    return out
+def glasshouses():
+    """the glasshouses as places of their own, those within 35 m of one another together, for the tracer to lay a yard about (tools/trace_fields.py)"""
+    from scipy.sparse.csgraph import connected_components; from scipy.sparse import coo_matrix
+    G = glass(); K = cKDTree(np.array([[b['x'], b['z']] for b in G]).reshape(-1, 2)); q = np.array(sorted(K.query_pairs(35.0))).reshape(-1, 2) if G else np.zeros((0, 2), int)
+    _, l = connected_components(coo_matrix((np.ones(len(q)), (q[:, 0], q[:, 1])), shape=(len(G), len(G))), directed=False) if G else (0, []); return [{'name': 'glasshouses %d' % k, 'buildings': [b for b, m in zip(G, l) if m == k]} for k in sorted(set(l))]
 def main():
     F = farms(); rows = []; R = lambda v: ('%.2f' % v) + 'f'
     for i, f in enumerate(F):
         for b in f['buildings']: way = int(round(((b['way'] + 90) % 180 - 90) * 100)); rows.append((b['z'], '{%s,%s,%d,%d,%d,%d,%d}' % (R(b['x']), R(b['z']), way, min(255, round(b.get('high', b['length']) * 4)), min(255, round(b['width'] * 4)), KINDS.index(b['kind']), (i * 37 + 11) % 251)))
+    for b in glass(): rows.append((b['z'], '{%s,%s,%d,%d,%d,%d,%d}' % (R(b['x']), R(b['z']), int(round(((b['way'] + 90) % 180 - 90) * 100)), min(255, round(b['length'] * 4)), min(255, round(b['width'] * 4)), KINDS.index('glass'), b['seed'])))
     rows = [r for _, r in sorted(rows)]; whole = []
     for f in F:
         if f['whole']: c = hull(np.vstack([rect(b) for b in f['buildings']])).mean(0); r = max(np.hypot(*(rect(b) - c).T).max() for b in f['buildings']); assert r < 110, f['name']; whole.append((c[1], '{%s,%s,%s}' % (R(c[0]), R(c[1]), R(r + 6))))
     with open(os.path.join(ROOT, 'src/gen/farms.cpp'), 'w') as o:
         o.write('// made by tools/farmsteads.py: do not edit\n#include "../farm.h"\nextern const FarmRec FARMS[]; const FarmRec FARMS[] = {\n' + ',\n'.join(','.join(rows[i:i + 6]) for i in range(0, len(rows), 6)) + '};\nextern const int NFARMS; const int NFARMS = %d;\n' % len(rows))
         o.write('// farms recorded whole: what the scene has within them is left out\nextern const float FARM_WHOLE[][3]; const float FARM_WHOLE[][3] = {' + ','.join(w for _, w in sorted(whole)) + '};\nextern const int NFARM_WHOLE; const int NFARM_WHOLE = %d;\n' % len(whole))
-    n = [sum(b['kind'] == k for f in F for b in f['buildings']) for k in KINDS]; print('farmsteads %d (%d of them whole): %s' % (len(F), len(whole), ', '.join('%d %ss' % (c, k) for c, k in zip(n, KINDS))))
+    n = [sum(b['kind'] == k for f in F for b in f['buildings']) for k in KINDS]; print('farmsteads %d (%d of them whole): %s; glasshouses: %d bays at %d places' % (len(F), len(whole), ', '.join('%d %ss' % (c, k) for c, k in zip(n, KINDS[:-1])), len(glass()), len(glasshouses())))
 def check():
     """no building of a farm on another, on a track or on a road, or half in one of the scene's houses"""
     d = load(); B = [(f['name'], f.get('whole'), b) for f in d['farms'] for b in f['buildings']]; bad = 0; _, _, rail, houses, blds = surroundings(); K = cKDTree(np.array([[b['x'], b['z']] for _, _, b in B]))

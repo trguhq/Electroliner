@@ -167,7 +167,7 @@ for w in ways.values():
 PARKS50 = json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))
 # (and with them the streets read off the photographs that the map has lost altogether: old US 41 at Northfield; data/found_1950.json, tools/found_buildings.py)
 _fnd = os.path.join(ROOT, 'data/found_1950.json'); FOUND = json.load(open(_fnd)) if os.path.exists(_fnd) else {'places': []}
-PARKS50['streets'] = PARKS50['streets'] + FOUND.get('streets', []); PARKS50['ways_out'] = PARKS50['ways_out'] + FOUND.get('ways_out', [])
+_n_parkst = len(PARKS50['streets']); PARKS50['streets'] = PARKS50['streets'] + FOUND.get('streets', []); PARKS50['ways_out'] = PARKS50['ways_out'] + FOUND.get('ways_out', []); PARKS50['clear'] = PARKS50['clear'] + [q_['pts'] for q_ in FOUND.get('clear', [])]
 _P50_IDS = {p_['id'] for p_ in PARKS50['parks']}
 _P50_XZ = [w['xz'] for w in ways.values() if w['id'] in _P50_IDS]
 for i_ in PARKS50['ways_out'] + GRANT_PARK['ways_out']: ways.pop(i_, None)          # a street of today's that a restored one takes the place of
@@ -186,6 +186,7 @@ _p50_streets = []          # the restored streets, as ways of the map
 for i_, st_ in enumerate(PARKS50['streets'] + GRANT_PARK['streets']):      # (and those over the Illinois Central's yard, tools/ic_yard.py)
     w = {'type': 'way', 'id': -(500000 + i_), 'tags': {'highway': st_['class'], **({'name': st_['name']} if st_['name'] else {})}, 'geometry': [{'lat': a_, 'lon': b_} for a_, b_ in st_['pts']]}
     w['xz'] = np.array([proj(a_, b_) for a_, b_ in st_['pts']])
+    if _n_parkst <= i_ < len(PARKS50['streets']) and st_.get('width'): w['tags']['width_1950'] = st_['width']      # (read off the photograph with the street)
     if i_ >= len(PARKS50['streets']):
         w['tags'].update({k_: v_ for k_, v_ in (('bridge', 'yes' if st_.get('bridge') else None), ('oneway', 'yes' if st_.get('oneway') else None), ('width_1950', st_.get('width'))) if v_})
         for e_ in (0, -1):                                          # an end within half a metre of a corner of the map's is that corner
@@ -196,21 +197,43 @@ for i_, st_ in enumerate(PARKS50['streets'] + GRANT_PARK['streets']):      # (an
 if _p50_streets:
     # Where one ends on a street between two of that street's own points, a point is put into it there, so that the two
     # share a corner as streets of the map do.
-    _hw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and len(w['xz']) >= 2]
-    _pt = cKDTree(np.vstack([w['xz'] for w in _hw] + [w['xz'] for w in _p50_streets]))
+    _hw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and len(w['xz']) >= 2] + _p50_streets      # (one restored street may end on another)
+    _pt = cKDTree(np.vstack([w['xz'] for w in _hw]))
     _sa = np.vstack([w['xz'][:-1] for w in _hw]); _sb = np.vstack([w['xz'][1:] for w in _hw]); _sw = np.concatenate([np.full(len(w['xz']) - 1, k_) for k_, w in enumerate(_hw)]); _si = np.concatenate([np.arange(len(w['xz']) - 1) for w in _hw])
     _ins = {}
-    for w in _p50_streets:
+    for n_, w in enumerate(_p50_streets):
         for e_ in (0, -1):
             q_ = w['xz'][e_]
             if len(_pt.query_ball_point(q_, 0.05)) > 1: continue                 # it shares a point already
-            d_ = _sb - _sa; t_ = np.clip(((q_ - _sa) * d_).sum(1) / np.maximum((d_ ** 2).sum(1), 1e-9), 0, 1); f_ = _sa + d_ * t_[:, None]; k_ = int(np.hypot(*(f_ - q_).T).argmin())
+            d_ = _sb - _sa; t_ = np.clip(((q_ - _sa) * d_).sum(1) / np.maximum((d_ ** 2).sum(1), 1e-9), 0, 1); f_ = _sa + d_ * t_[:, None]; k_ = int((np.hypot(*(f_ - q_).T) + 1e9 * (_sw == len(_hw) - len(_p50_streets) + n_)).argmin())
             if np.linalg.norm(f_[k_] - q_) > 4.0: print('a restored street ends at nothing: %s, %.0f m off' % (w['tags'].get('name', '?'), np.linalg.norm(f_[k_] - q_))); continue
             w['xz'][e_] = f_[k_]; _ins.setdefault(int(_sw[k_]), []).append((int(_si[k_]), float(t_[k_]), f_[k_]))
     for k_, v_ in _ins.items():
         x_ = [tuple(r_) for r_ in _hw[k_]['xz']]
         for i_, _, f_ in sorted(v_, key=lambda r_: (r_[0], r_[1]), reverse=True): x_.insert(i_ + 1, tuple(f_))
         _hw[k_]['xz'] = np.array(x_)
+    # ... and where one crosses another street on the level between their points, a corner the two share, as where today's streets cross
+    _own = {id(w) for w in _p50_streets[:len(PARKS50['streets'])]}; _ncross = 0; _flat = [w for w in _hw if w['tags'].get('bridge') in (None, 'no') and w['tags'].get('tunnel') in (None, 'no')]; _put = {}
+    for w in _flat:
+        if id(w) not in _own: continue
+        a_ = w['xz']; lo_, hi_ = a_.min(0) - 1, a_.max(0) + 1
+        for v in _flat:
+            b_ = v['xz']
+            if v is w or (id(v) in _own and v['id'] > w['id']) or (b_.max(0) < lo_).any() or (b_.min(0) > hi_).any(): continue
+            for i_ in range(len(a_) - 1):
+                p_, r_ = a_[i_], a_[i_ + 1] - a_[i_]; q_, s_ = b_[:-1], np.diff(b_, axis=0); x_ = r_[0] * s_[:, 1] - r_[1] * s_[:, 0]
+                with np.errstate(divide='ignore', invalid='ignore'): t_ = ((q_ - p_)[:, 0] * s_[:, 1] - (q_ - p_)[:, 1] * s_[:, 0]) / x_; u_ = ((q_ - p_)[:, 0] * r_[1] - (q_ - p_)[:, 1] * r_[0]) / x_
+                for j_ in np.nonzero(np.isfinite(t_) & np.isfinite(u_) & (t_ >= 0) & (t_ <= 1) & (u_ >= 0) & (u_ <= 1))[0]:
+                    c_ = p_ + r_ * t_[j_]; near_ = [k_[np.hypot(*(k_ - c_).T).argmin()] for k_ in (a_, b_)]; d_ = [np.hypot(*(n_ - c_)) for n_ in near_]
+                    if np.hypot(*(near_[0] - near_[1])) < 0.05 and max(d_) < 3: continue                      # they share a corner there already
+                    c_ = near_[0] if d_[0] < 1.0 else near_[1] if d_[1] < 1.0 else c_; _ncross += 1
+                    if d_[0] >= 1.0: _put.setdefault(id(w), (w, []))[1].append((i_, float(t_[j_]), c_))
+                    if d_[1] >= 1.0: _put.setdefault(id(v), (v, []))[1].append((int(j_), float(u_[j_]), c_))
+    for w, l_ in _put.values():
+        x_ = [tuple(r_) for r_ in w['xz']]
+        for i_, _, c_ in sorted(l_, key=lambda r_: (r_[0], r_[1]), reverse=True): x_.insert(i_ + 1, tuple(c_))
+        w['xz'] = np.array(x_)
+    print('restored streets: %d crossings with other streets given a corner the two share' % _ncross)
     for w in _p50_streets: ways[w['id']] = w
     print('streets that parks of after 1950 closed, restored: %d, %.0f m in all; joined to %d streets between their points' % (len(_p50_streets), sum(np.linalg.norm(np.diff(w['xz'], axis=0), axis=1).sum() for w in _p50_streets), len(_ins)))
 
@@ -1588,6 +1611,7 @@ _n_loop = len(RECON_CHI); RECON_CHI = RECON_CHI + RECON_SURVEY
 # and what stood where the parks of after 1950 are, traced from the photographs (data/parks_1950.json). They give way to a
 # building kept, and to any street; the stand-ins set earlier give way to them where the file says so, and to a restored street.
 _n_survey = len(RECON_CHI); RECON_CHI = RECON_CHI + PARKS50['buildings']
+_FD_GONE = FOUND.get('stand_ins_out', [])       # (stand-ins that a closer look at the photograph found nothing under, by their middles)
 _P50_CLEAR = [np.array([proj(a_, b_) for a_, b_ in q_]) for q_ in PARKS50['clear']]; _n_p50 = _n_p50_off = _n_p50_clear = 0
 def _along(p_, step_=1.5): return np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p_[:-1], p_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / step_)))[:, None]])
 def _roadway(lines_):                                                # (points and half widths) -> is an outline within room_ of a roadway's edge?
@@ -1614,7 +1638,7 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     if _open_lot(b_, c): continue
     _new50 = i_ >= len(RECON['buildings']) + _n_survey
-    if not _new50 and (_in_polys(_P50_CLEAR, c)[0] or _on_restored(p, 2.5)): _n_p50_clear += 1; continue
+    if not _new50 and (_in_polys(_P50_CLEAR, c)[0] or _on_restored(p, 2.5) or any(abs(c[0] - q_[0]) < 3 and abs(c[1] - q_[1]) < 3 for q_ in _FD_GONE)): _n_p50_clear += 1; continue
     if _new50:
         if _p50_std is None: _p50_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds]))
         if _on_street(p, 1.5) or any(_covers(p, blds[k_][7]) for k_ in _p50_std.query_ball_point(c, 60.0)): _n_p50_off += 1; continue
@@ -1631,18 +1655,22 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     if _new50: _n_p50 += 1; _p50_set.add(id(p))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
 # ... and the buildings that nothing of the above had: read off the photographs by eye, each with its own outline (data/found_1950.json)
-_nfd = _nfd_off = 0; _fd_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds])); _fd_n = len(blds)
-for i_, (y_, b_) in enumerate((int(p_['photograph'][-4:]), b_) for p_ in FOUND['places'] for b_ in p_['buildings']):
+_GLASS = [r_ for b_ in [b_ for p_ in FOUND['places'] for b_ in p_['buildings'] if b_['type'] == 'glass'] for g_ in [math.radians(b_['way'])] for c_ in [np.array([b_['x'], b_['z']])] for r_ in [c_ + np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]]) * (b_['length'] / 2 + 2.5, b_['width'] / 2 + 2.5) @ np.array([[math.cos(g_), math.sin(g_)], [-math.sin(g_), math.cos(g_)]])]]
+_nfd = _nfd_off = 0; _fd_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds])); _fd_out = set()
+for i_, (y_, b_) in enumerate((int(p_['photograph'][-4:]), b_) for p_ in FOUND['places'] for b_ in p_['buildings'] if b_['type'] != 'glass'):
     g_ = math.radians(b_['way']); u_ = np.array([math.cos(g_), math.sin(g_)]) * b_['length'] / 2; v_ = np.array([-math.sin(g_), math.cos(g_)]) * b_['width'] / 2; c = np.array([b_['x'], b_['z']]); p = np.array([c - u_ - v_, c + u_ - v_, c + u_ + v_, c - u_ + v_])
     s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     if d_ > reach_of(c, s_): continue                                        # (another line's build)
+    on_ = [k_ for k_ in _fd_std.query_ball_point(c, 60.0) if _covers(p, blds[k_][7])]      # (a stand-in there, put where a roof showed, gives way)
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)]); why_ = 'a street' if _on_street(p, 0.3) else 'track' if on_railway(edge_, 5.0).any() or on_other_track(edge_).any() else 'water or a landmark' if _in_water(c) or on_landmark(c) or overlaps_landmark(p) else \
-        'a building of the scene' if any(_covers(p, blds[k_][7]) for k_ in _fd_std.query_ball_point(c, 60.0)) else ''
+        'a building of the scene, of %s' % [blds[k_][5] or 'no year' for k_ in on_ if not blds[k_][8] & SRC.INVENTED] if any(not blds[k_][8] & SRC.INVENTED for k_ in on_) else ''
     if why_: _nfd_off += 1; print('found on the photograph and left out, on %s: %s at %s' % (why_, b_['type'], c.round(0).tolist())); continue
-    typ = {'store': STORE, 'flat': INDUSTRIAL if b_['length'] * b_['width'] > 150 else GARAGE, 'office': STORE, 'loft': INDUSTRIAL, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nfd += 1
+    _fd_out.update(on_)
+    typ = {'store': STORE, 'flat': INDUSTRIAL if min(b_['length'], b_['width']) >= 13 else GARAGE, 'office': STORE, 'loft': INDUSTRIAL, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nfd += 1
     rows.append((-(300000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 2, 'traced from the %d air photograph: gone since, or not on today\'s map' % y_, SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 2, min(y_, 1950), zlib.crc32(('found ' + b_.get('of', '%d %d' % tuple(c.round(0)))).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))      # ('of': parts of one building, in one brick)
-if FOUND['places']: print('buildings found on the period photographs that the scene had none of (data/found_1950.json): %d set, %d left out' % (_nfd, _nfd_off))
+blds = [b_ for k_, b_ in enumerate(blds) if k_ not in _fd_out]
+if FOUND['places']: print('buildings found on the period photographs that the scene had none of (data/found_1950.json): %d set, %d left out; stand-ins that gave way to them: %d' % (_nfd, _nfd_off, len(_fd_out)))
 if _p50_streets:                                                     # a building of today's on a restored street, unless a record dates it to 1950 or before
     _gone50 = [k_ for k_, b_ in enumerate(blds) if not (b_[8] & SRC.INVENTED) and _on_restored(b_[7], -0.5)]
     for k_ in _gone50: print('on a restored street: a building of today\'s map, built %s: %s' % (blds[k_][5] or 'no year', 'left out' if not blds[k_][5] or blds[k_][5] > CUTOFF_YEAR else 'KEPT, look at it'), np.round(blds[k_][7].mean(0), 1).tolist())
@@ -1688,7 +1716,7 @@ blds.sort(key=lambda b: b[0])
 # Not applied in the city, where every street is old.
 # (A building traced where a later park lies says nothing of the streets about it: a street the park closed is itself in the
 # file, and is kept; another near by may well be later, as those of the navy's housing at Great Lakes are.)
-_p50_way = {id(w) for w in _p50_streets}
+_p50_way = {id(w) for w in _p50_streets} | {id(ways[i_]) for i_ in FOUND.get('streets_kept', []) if i_ in ways}      # (and streets of today's map that a period photograph shows)
 def _restored50(p): return _whole.get(id(p)) in _p50_way
 _bn = cKDTree(np.array([b[7].mean(0) for b in blds if id(b[7]) not in _p50_set])) if blds else None
 def _served(p):
@@ -2137,6 +2165,8 @@ if trees:
 if trees:                                  # nor on the beach or the lake of 1950 at Edgewater
     _ts = on_shore50(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, w_ in zip(trees, _ts) if not w_]
     print('trees left off the shore of 1950 at Edgewater: %d' % int(_ts.sum()))
+if trees and _GLASS:
+    _tg = _in_polys(_GLASS, np.array([[t_[1], t_[2]] for t_ in trees])); print('trees kept out of the glasshouses: %d' % int(_tg.sum())); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
 if trees and GROUNDS:
     _tg = in_grounds(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
     _bg = in_grounds(np.array([b_[7].mean(0) for b_ in blds])); blds = [b_ for b_, g_ in zip(blds, _bg) if not g_]

@@ -628,6 +628,7 @@ def main():
     dem = np.hstack([np.array(Image.open(h)) for h in halves]).astype(np.float64)
     dems = [(np.array(Image.open(p)).astype(np.float64), box) for p, box in SOUTH_DEMS]
     for d_, box_ in dems: ground_1950.refill(d_, box_, say=print)           # (the Illinois Central's yard by the Loop)
+    ground_1950.refill(dem, BBOX, say=print)                                # (Glenview Road, level under today's expressway bridge)
     ndems = [(np.array(Image.open(os.path.join(ROOT, b['file']))).astype(np.float64), tuple(b['box'])) for nb_ in NORTH_BANDS for b in json.load(open(nb_))]
     for d_, box_ in ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back: tools/ground_1950.py)
     def sample(d, box, lon, lat):

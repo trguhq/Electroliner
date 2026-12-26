@@ -38,3 +38,8 @@ def as_in_1950(e):
 # bridge 76 m north of where the connector now crosses the C&NW, on solid ground then; tools/build_branches.py draws
 # the span from the tracks' own levels, not from a tag.)
 NOT_BRIDGES_IN_1950 = {38134558}
+# ... and the streets and bridges that the photographs show were not there where other things were read off them: old US 41's
+# crossings on the level under today's expressway bridges, among them (data/found_1950.json, tools/found_buildings.py)
+if _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'found_1950.json')):
+    _F = _D('found_1950.json'); WAYS_NOT_IN_1950 |= set(_F.get('ways_out', [])); NOT_BRIDGES_IN_1950 |= set(_F.get('not_bridges', []))
+    PART_IN_1950.update({w[0]: (w[1], w[2], w[3]) for w in _F.get('parts', [])})

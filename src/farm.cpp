@@ -151,13 +151,35 @@ void manor(const Frame3& f, double L, double W, double low, bool close, int seed
         face(f, Q(-x, w, y0), Q(x, w, y0), Q(x, w, y1), Q(-x, w, y1), c, out); face(f, Q(-x, 0, y1), Q(x, 0, y1), Q(x, w, y1), Q(-x, w, y1), c, UP); face(f, Q(-x, 0, y0), Q(x, 0, y0), Q(x, w, y0), Q(-x, w, y0), tint(c, 0.7), UP * -1.0);
         for (int e = -1; e <= 1; e += 2) face(f, Q(e * x, 0, y0), Q(e * x, w, y0), Q(e * x, w, y1), Q(e * x, 0, y1), tint(c, 0.92), f.e * e); }
 }
+// A florist's glasshouse, one bay of it: a low wall, glass from it to the gutter and over the roof in panes between white bars. A bay with another on its side has
+// their gutter in common. ASSUMED, but for its outline and the way its ridge runs.
+void glasshouse(const Frame3& f, double L, double W, double low, bool close, int side) {
+    const double hl = L / 2, hw = W / 2, sill = 0.7, eave = 1.95, rise = hw * 0.56, t0 = 0.10 / hw, t1 = 1 - 0.13 / hw; const Col white = rgb(0.86, 0.87, 0.84), stone = rgb(0.60, 0.57, 0.52);
+    const int n = close ? (int)m_max(1, m_floor(L / 2.6 + 0.5)) : 1; auto pane = [&](int k) { return tint(rgb(0.67, 0.75, 0.76), 0.93 + 0.14 * hash2(k + 7, (int)(L * 4))); };
+    for (int s = -1; s <= 1; s += 2) {
+        const V3 up = normalize(UP * hw + f.n * (s * rise)), out = f.n * s; auto R = [&](double l, double t) { return at(f, l, s * hw * (1 - t), eave + rise * t); }; auto S = [&](double l, double y) { return at(f, l, s * hw, y); };
+        const bool joined = side & (s < 0 ? 1 : 2);
+        for (int k = 0; k < n; k++) {
+            const double a = -hl + L * k / n, b = -hl + L * (k + 1) / n, m = close ? a + 0.13 : a; const Col g = pane(k * 2 + (s > 0));
+            if (close) { face(f, R(a, t0), R(m, t0), R(m, t1), R(a, t1), white, up); face(f, R(a, 0), R(b, 0), R(b, t0), R(a, t0), white, up); face(f, R(a, t1), R(b, t1), R(b, 1), R(a, 1), white, up); }
+            face(f, R(m, close ? t0 : 0), R(b, close ? t0 : 0), R(b, close ? t1 : 1), R(m, close ? t1 : 1), g, up);
+            if (joined) { face(f, S(a, eave - 0.6), S(b, eave - 0.6), S(b, eave), S(a, eave), white, out); continue; }      // (the ground is never quite level from bay to bay)
+            if (close) face(f, S(a, sill), S(m, sill), S(m, eave), S(a, eave), white, out);
+            face(f, S(m, sill), S(b, sill), S(b, eave), S(m, eave), tint(g, 0.94), out); face(f, S(a, low - 0.3), S(b, low - 0.3), S(b, sill), S(a, sill), stone, out);
+        }
+        const double e = s * hl; const V3 along = f.e * s; auto E = [&](double w, double y) { return at(f, e, w, y); };
+        face(f, E(-hw, low - 0.3), E(hw, low - 0.3), E(hw, sill), E(-hw, sill), stone, along); face(f, E(-hw, sill), E(hw, sill), E(hw, eave), E(-hw, eave), tint(pane(91 + s), 0.95), along);
+        face(f, E(-hw, eave), E(hw, eave), E(0, eave + rise), E(0, eave + rise), tint(pane(95 + s), 0.98), along);
+        if (close) door(f, at(f, e, 0, 0.05), f.n, along, 1.0, 1.85, tint(white, 0.88), white);
+    }
+}
 }
 
 Farm farm_at(int i) { const FarmRec& r = FARMS[i]; const double a = r.way * (PI / 18000); return Farm{r.x, r.z, m_cos(a), m_sin(a), r.len * 0.25, r.wid * 0.25, r.kind, r.seed}; }
 int farms_from(double z) { int a = 0, b = NFARMS; while (a < b) { const int m = (a + b) / 2; if (FARMS[m].z < z) a = m + 1; else b = m; } return a; }
 void farm_building(MeshBuilder& mb, V3 c, const Farm& r, double low, bool close, bool snow) {
     const Frame3 f = {&mb, c, V3{r.ex, 0, r.ez}, V3{-r.ez, 0, r.ex}}; const Paint p = paint(r.seed, snow); const int seed = r.seed * 251 + (int)m_floor(m_abs(r.x) * 3 + m_abs(r.z)) % 251;
-    if (r.kind == FARM_BARN) barn(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SHED) shed(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SILO) silo(f, r.wid / 2, low, close, seed); else if (r.kind == FARM_HOUSE) manor(f, r.len, r.wid, low, close, seed, snow);
+    if (r.kind == FARM_BARN) barn(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SHED) shed(f, r.len, r.wid, low, close, p, seed); else if (r.kind == FARM_SILO) silo(f, r.wid / 2, low, close, seed); else if (r.kind == FARM_HOUSE) manor(f, r.len, r.wid, low, close, seed, snow); else if (r.kind == FARM_GLASS) glasshouse(f, r.len, r.wid, low, close, r.seed);
 }
 bool farm_clears(double x, double z, double reach) {
     int a = 0, b = NFARM_WHOLE; while (a < b) { const int m = (a + b) / 2; if (FARM_WHOLE[m][1] < z - 120) a = m + 1; else b = m; }      // (they too lie from the north down; none reaches further than 120 m)

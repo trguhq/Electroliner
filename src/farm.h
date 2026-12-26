@@ -3,7 +3,7 @@
 // the trees as its other trees (world.cpp).
 #pragma once
 #include "gfx.h"
-enum { FARM_BARN, FARM_SHED, FARM_HOUSE, FARM_SILO, FARM_TREE };         // tools/farmsteads.py: the same order
+enum { FARM_BARN, FARM_SHED, FARM_HOUSE, FARM_SILO, FARM_TREE, FARM_GLASS };         // tools/farmsteads.py: the same order (GLASS: one bay of a florist's glasshouses; its seed says which of its sides has another bay on it, 1 left, 2 right)
 struct FarmRec { float x, z; short way; unsigned char len, wid, kind, seed; };     // as kept, from the north down: its middle, the way its length lies (hundredths of a degree from east towards south), length (a tree: its height) and width in quarters of a metre; seed: the farm's
 struct Farm { double x, z, ex, ez, len, wid; int kind, seed; };                    // the same as used: metres, and the way as a direction
 extern const FarmRec FARMS[]; extern const int NFARMS;
