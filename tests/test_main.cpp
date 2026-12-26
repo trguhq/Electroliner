@@ -4,6 +4,7 @@
 #include <math.h>
 #include "../src/sim.h"
 #include "../src/line.h"
+#include "../src/limits.h"
 #include "../src/gfx_soft.h"
 
 static int fails, checks;
@@ -322,6 +323,29 @@ static void test_city_southbound() {
     printf("city southbound: Howard to Belmont in %.0f s, at most %d sections loaded\n", t, maxLoaded);
 }
 
+// The speed restriction shown to the player stands still (src/limits.cpp, limit_line_ahead): over the whole line both ways no figure comes up for
+// less than a second and a half, a restriction ahead keeps its place on the ground, and the figure in force is never above what the track
+// bears under the train. (Until 0.2.97 it was looked for every 20 m from the moving train, and went on and off, or between two figures.)
+static void test_restrictions_shown() {
+    sim_init(); const RouteData& rd = *sim_get().world.route; const double L = route_length(rd);
+    const struct { double len; int cls; } TRAINS[3] = {{17, LIM_NSL}, {47, LIM_NSL}, {118, LIM_CTA}};
+    for (const auto& tr : TRAINS) for (int dir = 1; dir >= -1; dir -= 2) {
+        double t = 0, since = -10, place = 0, briefest = 1e9, at = 0; int shown = -1, changes = 0, brief = 0, moved = 0, high = 0;
+        for (double x = dir > 0 ? 100 : L - 100; x > 60 && x < L - 60;) {
+            double now, next, dist; limit_line_ahead(rd, x, tr.len, dir, tr.cls, LIM_NONE, now, next, dist);
+            const int k = next > 0 ? 1000 + (int)(next / MPH + 0.5) : now < 1e8 ? (int)(now / MPH + 0.5) : 0;
+            if (k != shown) { changes++; if (t - since < briefest) { briefest = t - since; at = x; } if (t - since < 1.5) brief++; since = t; }
+            else if (next > 0 && fabs(x + dir * dist - place) > 5.5) moved++;
+            shown = k; place = x + dir * dist; if (now > limit_line_over(rd, x - dir * tr.len, x, dir, tr.cls) + 0.01) high++;
+            const double v = fmin(now < 1e8 ? now : 35.0, 35.0); x += dir * v * 0.1; t += 0.1;
+        }
+        CHECK(brief == 0, "a %.0f m train going %s: %d figures shown for under 1.5 s, the briefest %.1f s at %.2f mi", tr.len, dir > 0 ? "north" : "south", brief, briefest, at / 1609.344);
+        CHECK(changes < 100, "a %.0f m train going %s: %d changes of the restriction shown", tr.len, dir > 0 ? "north" : "south", changes);
+        CHECK(moved == 0, "a %.0f m train going %s: a restriction ahead changed its place %d times", tr.len, dir > 0 ? "north" : "south", moved);
+        CHECK(high == 0, "a %.0f m train going %s: the figure in force was above the track's %d times", tr.len, dir > 0 ? "north" : "south", high);
+    }
+}
+
 // A short run for the quick check: out of the first station and a kilometre up the line,
 // drawing as it goes, with the same watch on meshes and loaded ground as the full drive.
 static void test_short_run() {
@@ -604,12 +628,12 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     if (argc > 1) {
-        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light();
+        test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
 
-    test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); test_southbound(); test_city_southbound();
+    test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); test_southbound(); test_city_southbound();
     printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

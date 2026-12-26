@@ -1340,23 +1340,14 @@ double sim_line_limit(double s, int dir, int cls) {
     s = m_clamp(s, 20.0, route_length(rd) - 20);
     return m_min(zone_limit(s, dir, cls == LIM_CTA), curve_limit(rd, s, dir));
 }
-// the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it
+// the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it (src/limits.cpp, limit_line_ahead)
 static void speed_limits(const RouteData& rd, const Train& t, double len, double& now, double& next, double& dist) {
     if (g->mv) { now = FM_SPEED; next = 0; dist = 0; return; }                // on the yards' tracks: 10 mph
-    now = 1e9;
-    for (double b = 0; b <= len; b += 8) now = m_min(now, limit_at(rd, t.s - t.dir * b, t.dir));
-    // The nearest restriction ahead lower than the one the train is under: where it begins, and the lowest figure over the
-    // whole of it. A curve's limit comes in graded steps (25, 20, 15, 20, 30 within a tenth of a mile): they are one
-    // restriction to warn of, not one after another (0.2.39). A further one beyond it is shown once this is reached.
-    next = 0; dist = 0;
-    for (double a = 20; a < 2000; a += 20) {
-        double l = limit_at(rd, t.s + t.dir * a, t.dir);
-        if (l < now - 0.5) { if (!dist) dist = a; next = next > 0 ? m_min(next, l) : l; }
-        else if (dist > 0) break;
-    }
+    double a, top = 1e9; if (g->freight) freight_run_perf(g->freight - 1, &a, &top);      // (a freight: no more than its job is let run)
+    limit_line_ahead(rd, t.s, len, t.dir, g->ctaCars ? LIM_CTA : LIM_NSL, top, now, next, dist);
     if (g->mvEnd && !g->mvDone && &t == &g->train) {                           // its yard's switch ahead: 10 mph from there
         const double d = (g->mvEndS - t.s) * t.dir;
-        if (d > 0 && d < 2000 && FM_SPEED < now - 0.5 && (!dist || d < dist)) { dist = d; next = FM_SPEED; }
+        if (d > 0 && d < 2000 && FM_SPEED < now - 0.5 && (next <= 0 || d < dist)) { dist = d; next = FM_SPEED; }
     }
 }
 double sim_speed_limit() { return g->hud[HUD_LIMIT]; }

@@ -52,6 +52,9 @@ double limit_named(const char* line, const char* place);
 // is shown there, and every row for all trains ("*") that holds on the line's own tracks. m/s. Kept by the 5 m.
 double limit_line(const RouteData& rd, double s, int dir, int cls);
 double limit_line_over(const RouteData& rd, double a, double b, int dir, int cls);       // the lowest between two places
+// What a driver is shown on that track with the train's front at `front`, `len` long, running dir, its own top speed `top`: the figure in force
+// under the whole train (LIM_NONE: none), and the nearest lower one ahead within 2 km (0: none) with the distance to where it begins.
+void limit_line_ahead(const RouteData& rd, double front, double len, int dir, int cls, double top, double& now, double& next, double& dist);
 // What a train on that track may make now: its front at `front`, `len` long, running dir at v. The lowest figure under
 // the whole train, and for each lower one ahead no more than lets it brake to it at `brake` by the time its front is there.
 double limit_line_cap(const RouteData& rd, double front, double len, int dir, double v, int cls, double brake, double dt);

@@ -142,6 +142,63 @@ double limit_line_over(const RouteData& rd, double a, double b, int dir, int cls
     for (int i = (int)(a / CELL), z = (int)(b / CELL); i <= z; i++) best = m_min(best, limit_line(rd, (i + 0.5) * CELL, dir, cls));
     return best;
 }
+// ---- the restrictions as a driver is shown them ----
+// A curve's figure comes in graded steps (25, 20, 15, 20, 30 within a tenth of a mile), and two curves may lie a few yards apart: shown as
+// they stand, such figures came and went within a second. So a step shorter than SETTLE that leads up from a lower figure counts with that
+// one, and a rise shorter than SETTLE between two restrictions keeps the higher of the two. Nothing is raised, and it is worked out
+// from the cells, fixed to the ground, so that it is the same wherever the train is that asks.
+const int SETTLE = 20;                               // cells: 100 m
+static float* SHOWN[2][2][NCHUNK]; static int SHOWN_GEN = -1;
+// each cell of a[0..n) that is a short step up from a lower figure takes that figure -> b
+static void steps_in(const float* a, float* b, int n) {
+    for (int i = 0; i < n; i++) {
+        b[i] = a[i];
+        for (int side = -1; side <= 1; side += 2) {
+            int up = 1; while (up <= SETTLE && i - side * up >= 0 && i - side * up < n && a[i - side * up] <= a[i]) up++;      // on the other side: how far to where a higher figure begins
+            for (int k = 1; k + up - 1 <= SETTLE; k++) {
+                const int j = i + side * k; if (j < 0 || j >= n || a[j] > a[i]) break;
+                if (a[j] < b[i]) b[i] = a[j];
+            }
+        }
+    }
+}
+// a rise of fewer than SETTLE cells between two lower figures takes the higher of them -> b
+static void gaps_in(const float* a, float* b, int n) {
+    static float least[CHUNK + 6 * SETTLE + 1];
+    for (int i = 0; i + SETTLE <= n; i++) { float m = a[i]; for (int k = 1; k < SETTLE; k++) if (a[i + k] < m) m = a[i + k]; least[i] = m; }
+    for (int i = 0; i < n; i++) {
+        float m = -1; for (int j = i - SETTLE + 1 < 0 ? 0 : i - SETTLE + 1; j <= i && j + SETTLE <= n; j++) if (least[j] > m) m = least[j];
+        b[i] = m >= 0 && m < a[i] ? m : a[i];
+    }
+}
+static double shown_cell(const RouteData& rd, int i, int dir, int cls) {
+    if (SHOWN_GEN != LINE_GEN) {
+        for (auto& a : SHOWN) for (auto& b : a) for (float*& p : b) if (p) { el_free(p); p = nullptr; }
+        SHOWN_GEN = LINE_GEN;
+    }
+    const int c = i / CHUNK; if (c >= NCHUNK) return limit_line(rd, (i + 0.5) * CELL, dir, cls);
+    float*& p = SHOWN[cls == LIM_CTA][dir > 0][c];
+    if (!p) {
+        const int M = 3 * SETTLE, N = CHUNK + 2 * M; static float a[N], b[N];
+        for (int k = 0; k < N; k++) a[k] = (float)limit_line(rd, m_clamp((c * CHUNK - M + k + 0.5) * CELL, 0.0, route_length(rd)), dir, cls);
+        steps_in(a, b, N); gaps_in(b, a, N); steps_in(a, b, N);
+        p = (float*)el_alloc(sizeof(float) * CHUNK); for (int k = 0; k < CHUNK; k++) p[k] = b[M + k];
+    }
+    return p[i - c * CHUNK];
+}
+// The restrictions are read where they lie, cell by cell, never at so many metres from the moving train: a curve shorter than the space
+// between such samples fell under one on one look and between two on the next, and the display went back and forth between two
+// figures, or between one and none (357 times on a run north and 695 on one south; the owner, 26 December 2026).
+void limit_line_ahead(const RouteData& rd, double front, double len, int dir, int cls, double top, double& now, double& next, double& dist) {
+    const double L = route_length(rd); const int i0 = (int)(m_clamp(front, 0.0, L) / CELL), i1 = (int)(m_clamp(front - dir * len, 0.0, L) / CELL);
+    now = top; next = 0; dist = 0;
+    for (int i = i0 < i1 ? i0 : i1; i <= (i0 < i1 ? i1 : i0); i++) now = m_min(now, shown_cell(rd, i, dir, cls));
+    for (int k = 1; k * CELL < 2000; k++) {
+        const int i = i0 + dir * k; if (i < 0 || i * CELL > L) break;
+        const double l = shown_cell(rd, i, dir, cls);
+        if (l < now - 0.5) { next = l; dist = m_max(dir > 0 ? i * CELL - front : front - (i + 1) * CELL, 0.0); return; }
+    }
+}
 double limit_line_cap(const RouteData& rd, double front, double len, int dir, double v, int cls, double brake, double dt) {
     double cap = limit_line_over(rd, front - dir * len, front + dir * v * dt, dir, cls);
     // (each cell ahead that is lower than the speed being made: its near edge, less what the train runs in this step)

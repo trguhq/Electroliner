@@ -2639,6 +2639,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - The speed warning (High-vis HUD and the HUD's line) now gives the nearest restriction ahead as one: where it begins
   and the lowest figure anywhere in it. On the 'L' a curve's limit comes in graded steps from its radius (25, 20, 15,
   20, 30 mph within a tenth of a mile), and the warning had run through them one after another.
+  (Changed in 0.2.97: "The speed restriction in the displays stands still", at the end.)
 - The name boards now stand square to the camera (in the plane of the picture), and are drawn over everything but the
   page's panels (a new draw flag, DRAW_TOP: no depth test; drawn last of all, after the cab).
 - Stop areas, station names and landmark names are now on by default, as asked (with the High-vis HUD). A choice made
@@ -12858,3 +12859,23 @@ set down at the path's other end. `tools/traffic_paths.py` joins paths by where 
 track on along the street until it is out of sight or the street ends: 93 paths joined, 49 ends carried on, 21.6 km. Ends within 40 m of our track
 went from 28 to 9, within 100 m from 95 to 44; those left are streets that end, or meet another at a T, and the places where the two roadways of a
 divided street run together (15.2 mi, by Loyola station). Eight streets that the map breaks by a gap of 1 to 7 m are whole again (`close_slits`).
+
+## The speed restriction in the displays stands still (0.2.97)
+
+The owner: "sometimes the SR on the high-vis UI flaps or when it's approaching a speed restriction it rapidly flaps between there
+or not, or the prior speed and the upcoming speed". The restriction ahead was looked for at every 20 m from the moving train, and the one
+in force at every 8 m back along it, five times a second. A curve shorter than the space between two such places fell under
+one on one look and between two on the next: leaving Howard Street southbound the display went between "45 in force" and "40
+ahead" some sixty times in half a mile. Over the whole line it went back to a figure it had left less than 6 s before 357 times
+going north and 695 going south.
+
+Both displays now read the table that the computer-run trains keep to (`src/limits.cpp`: the restrictions by the 5 m, fixed to the
+ground), as a driver is shown it (`limit_line_ahead`):
+ - a step shorter than 100 m that leads up from a lower figure counts with that one (a curve's figure comes in graded steps), and
+   a rise shorter than 100 m between two restrictions keeps the higher of the two; no figure is ever raised;
+ - the figure in force is the lowest under the whole train, and the one ahead is the nearest that is lower, within 2 km, with the distance to where it
+   begins, which now counts down evenly instead of by 20 m. (Until now the lowest figure of everything restricted in one piece
+   ahead was shown at the beginning of the whole: approaching Wilson Avenue it asked for 15 mph where only the 35 mph zone began.)
+ The display changes 67 times on a run north and 69 on one south, where it changed 455 and 792 times, and no figure stands for under
+ 3 s with a train of two cars or more. `test_restrictions_shown` (tests/test_main.cpp, in the quick check) rides the line both ways with three lengths of train
+ and fails if a figure comes and goes, or a restriction ahead does not keep its place. What the computer-run trains keep to has not changed.
