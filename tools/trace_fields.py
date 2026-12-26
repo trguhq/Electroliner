@@ -289,6 +289,7 @@ def trace(st):
     rough = at(np.sqrt(np.maximum(nd.uniform_filter(im ** 2, 9) - nd.uniform_filter(im, 9) ** 2, 0)), mode='nearest'); off = out | (raw < 1)
     for w in sorted({w for q, w in seen}): off |= band([dens(q) for q, v in seen if v == w], w / 2 + 4)
     off |= band([dens(q) for q, w, k in roads if k == 4 and near(q, 0).any()], 11)
+    off |= band([dens(q) for q, w, k in roads if k == 5 and w >= 2 and near(q, 0).any()], 2.6)      # (the ways to the stations' platforms: no crop stands on them)
     rail = [np.array([rows[a, :2], rows[int(n), :2]]) for a, n in enumerate(rows[:, 2]) if n >= 0 and near(rows[a:a + 1, :2], 0)[0]]; rail = [q for q in rail if (np.abs(beside(q)[0]) > OURS).any()]      # (its own sidings stand within the railroad's fence)
     off |= band([dens(q) for q in rail], 16) if rail else False
     from matplotlib.path import Path; from PIL import Image, ImageDraw

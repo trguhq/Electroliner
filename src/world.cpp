@@ -4298,13 +4298,27 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
     if (quality_level() != QUALITY_LOW) for (int i = share_at(FIELD_TRIS.n, share, of); i < share_at(FIELD_TRIS.n, share + 1, of); i++) { field_stand(cb, anchor, FIELD_TRIS[i]); field_rows(cb, anchor, FIELD_TRIS[i]); }
     if (share == of - 1) FIELD_TRIS.n = 0;
     const double STEP = 5.0; const Col wood = snowed(rgb(0.60, 0.56, 0.49), 0.1), mesh = rgb(0.42, 0.41, 0.38, 0.17);      // cedar posts a rod apart, and woven wire
+    // (it leaves the way to a station's platform open: no bay of it where such a walk passes)
+    struct Walk { double x0, z0, x1, z1; }; Vec<Walk> walks; if (!share) for (int r = sc.roadSec[idx > 0 ? idx - 1 : 0]; r < sc.roadSec[idx + 2 <= sc.nsec ? idx + 2 : idx + 1]; r++) {
+        const SceneRoad& w5 = sc.roads[r]; const float* q = sc.rpts + w5.first * 2; if (w5.kind != ROAD_PATH) continue;
+        for (int i = 0; i + 1 < w5.n; i++) walks.push(Walk{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]});
+    }
+    auto walked = [&](V3 a, V3 b) {
+        const double dx = b.x - a.x, dz = b.z - a.z;
+        for (int i = 0; i < walks.n; i++) {
+            const Walk& k = walks[i]; const double ex = k.x1 - k.x0, ez = k.z1 - k.z0; auto off = [](double px, double pz, double x, double z, double vx, double vz) { const double u = m_clamp(((px - x) * vx + (pz - z) * vz) / m_max(vx * vx + vz * vz, 1e-9), 0, 1), qx = px - x - vx * u, qz = pz - z - vz * u; return qx * qx + qz * qz; };
+            const double c0 = dx * (k.z0 - a.z) - dz * (k.x0 - a.x), c1 = dx * (k.z1 - a.z) - dz * (k.x1 - a.x), c2 = ex * (a.z - k.z0) - ez * (a.x - k.x0), c3 = ex * (b.z - k.z0) - ez * (b.x - k.x0);
+            if ((c0 * c1 < 0 && c2 * c3 < 0) || m_min(m_min(off(k.x0, k.z0, a.x, a.z, dx, dz), off(k.x1, k.z1, a.x, a.z, dx, dz)), m_min(off(a.x, a.z, k.x0, k.z0, ex, ez), off(b.x, b.z, k.x0, k.z0, ex, ez))) < 1.6 * 1.6) return true;
+        }
+        return false;
+    };
     if (!share) for (int side = -1; side <= 1; side += 2) {
         V3 last = {0, 0, 0}; bool had = false;
         for (int k = 0; k <= (int)(SECTION_LEN / STEP + 0.5); k++) {
             const double s = s0 + k * STEP, wd = fields_railroad(s, side); bool have = wd > 0; V3 p = {0, 0, 0};
             if (have) { const Frame f = route_frame(rd, s); p = f.p + f.r * (side * wd); const V3 q = p + f.r * (side * 3.0); const int f_ = field_at(q.x, q.z); have = f_ && field_crop(f_) != CROP_STREET && field_crop(f_) != CROP_SLAB; if (have) p.y = world_ground(rd, p.x, p.z); }
-            if (have && k * STEP < SECTION_LEN - 0.01) post(mb, p - anchor + V3{0, -0.3, 0}, 1.55, 0.055, scale(wood, 0.85 + 0.3 * hash2(idx * 41 + k, side + 60)));
-            if (have && had) mb.quad(last - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 1.16, 0}, last - anchor + V3{0, 1.16, 0}, mesh, true);
+            if (have && k * STEP < SECTION_LEN - 0.01 && !walked(p, p)) post(mb, p - anchor + V3{0, -0.3, 0}, 1.55, 0.055, scale(wood, 0.85 + 0.3 * hash2(idx * 41 + k, side + 60)));
+            if (have && had && !walked(last, p)) mb.quad(last - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 1.16, 0}, last - anchor + V3{0, 1.16, 0}, mesh, true);
             had = have; last = p;
         }
     }
@@ -7894,7 +7908,7 @@ static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
         V3 p, q; camp_axes(r.turn, p, q); double lo = 1e30, hi = -1e30, sum = 0;
         for (int k = 0; k < 25; k++) { const V3 c = p * ((k % 5 - 2) * r.hp / 20.0) + q * ((k / 5 - 2) * r.hq / 20.0); const double g = world_ground(rd, r.x + c.x, r.z + c.z); lo = m_min(lo, g); hi = m_max(hi, g); sum += g; }
         const double floor = m_max(sum / 25 + 0.15, hi - 0.45);      // (a little way into the bank where the ground slopes, not stilted up over it)
-        camp_building(mb, V3{r.x, floor, r.z} - anchor, r, i, lo - floor, LEAN || (!w.roam && m_abs(lat) > 420) ? 0 : m_abs(lat) < 170 ? 2 : 1, w.season.snow);
+        camp_building(mb, V3{r.x, floor, r.z} - anchor, r, i, lo - floor, LEAN || (!w.roam && m_abs(lat) > 420) ? 0 : m_abs(lat) < 170 && quality_level() != QUALITY_LOW ? 2 : 1, w.season.snow);
     }
 }
 // does the world show this building of the scene (the Settings' switches; the Evanston line's modelled station houses)?

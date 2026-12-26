@@ -12809,7 +12809,8 @@ the west side of Louis Anderson Park was a city playground from 1927.
    at 89.15 mi and on the railroad yard at 1.6 mi, whose tracks the survey had taken for roofs.
  - Farm land and open ground (54 parks) are left to the country about them; eight that were woods, or partly, keep trees where
    the photograph shows them, and Dugdale Park in Waukegan was a ball ground with stands, which is drawn. The navy's wartime
-   barracks at Great Lakes (42.4 mi, on the photograph of 1946) are not drawn: whether they still stood in 1950 is not known.
+   barracks at Great Lakes (42.4 mi, on the photograph of 1946) were left out then; they stood through the 1950s and are drawn since
+   ("The navy's recruit camps at Great Lakes", below).
  - Left as they are: 45 parks the photographs do not settle (31 have none on disk, mostly at Kenosha and Racine).
 
 **Random numbers.** Street trees, yard trees, gravestones and parked cars were all drawn from one stream of random numbers, so
@@ -12933,3 +12934,35 @@ open side of a stand closed or in the ground; nothing through the railroad's fen
 there; 0.3 MB more to download (13.0 MB in all). No single step of the building of a section takes longer than before.
 
 **Left:** Milwaukee north of 88.7 mi still has stand-ins of the same making, unchecked (1,830 in the first mile); the hangars of the Kenosha airfield (58.9 mi) are not drawn.
+
+## The navy's recruit camps at Great Lakes (branch `claude/farmland-sample`, not yet published)
+
+The owner, on hearing that the barracks at Great Lakes were missing: "flag it as a landmark and make an accurate model for it", "make the models accurate to the
+outlines and silhouette of the buildings and camp". From 41.1 to 42.6 miles the Naval Training Center's recruit camps lay along the west side of the line,
+25 to 770 m from it, on ground taken from the Veterans Administration in 1942: 199 buildings of a handful of standard forms, laid out square to the track. They are on the photographs of
+1946 and 1961, and the station's own pictures of recruit training there are of 1951.
+
+**What is measured.** The plan is the county's air photograph of 1946, in a frame that lies along the track (`tools/navy_camps.py`: metres along the line and
+out from it; `data/navy_camps.json` has every reading).
+ - *Barracks* (89): 73 of them were laid over one another into one average picture, which was matched against each to place it, and against the rest of the camps to find
+   the others. The form is the navy's standard H for 225 men: two wings of 31.0 by 10.06 m, 42.6 m apart between their middles, joined by a bar 10.06 m wide.
+ - *Drill halls* (5): 91 to 96 m long; the shadow of 1961 gives a section on an arc of 22.8 m radius standing on walls of 4.7 m, the crown at 11 m, with raking struts outside every 4.88 m, a raised
+   gravelled strip along the crown and a lean-to on the side of the track.
+ - *The rest*: mess halls of five gabled ranges with the kitchen across them, dispensaries, four recreation halls, three boiler houses with stacks of 31 m, storehouses, the rifle ranges' two rings. Each has the outline the photograph shows.
+ - *The gate of Camp Moffett* and the hall behind it (its porch, its lettering, the sentry's booth, the shelter, the flag) follow the station's photograph of 1951; the barracks' doors, windows and louvres another of that year.
+ - *Paving*: 193 thousand sq m of streets and walks, 17 of white concrete slabs, 49 of drill grounds; 576 trees. The perimeter fence stands where the photograph shows a thin line at an
+   even distance from Buckley Road and the railroad with a beaten path inside it, 7.9 km, open at the gates.
+ `python3 tools/navy_camps.py draw 66120 66980 -400 0 out.jpg` lays all of it over the photograph.
+
+**What is ASSUMED**: colours; the smaller buildings' heights and uses; the slim stacks at the boiler houses' ends; the fence's kind (chain link and barbed wire). In the game Buckley Road keeps today's
+line, up to 9 m from that of 1946 near the track, and the fence beside it is moved with it. The access road from the west, which crossed the railroad there, is left out.
+
+**The ground.** The elevation data shows the ponds, mounds and running track made there since: a mound 12 m high among the barracks of 41.5 miles. Within the camps' outlines the ground is now a slow surface
+fitted to the survey, with what stands far off it left out of the fit, running into the survey over the last 24 m (`tools/ground_1950.py`, `python3 tools/navy_camps.py grade`). Our track's height
+changed by 3 cm at most. Today's streets inside the camps, laid out since on much the same lines, are left out (`ways_out` in the data file), and Forest View Drive south-west of them, where woods stood.
+
+**In the game** (`src/navy_camps.cpp`): the buildings are drawn with the stretch of line they stand by, those next to the track with their window frames, those over 420 m off plain. Roofs that
+meet do so along their true valleys and windows are cut into the walls, so nothing lies on another. The paving is not laid on the ground: it is cut into the one ground surface with the farm fields' edges
+(`CROP_STREET`, `CROP_SLAB`), so it cannot fight with it. After dark windows light. The camps are a landmark with a name board ("Great Lakes recruit camps") and a record in `data/prominent.json`.
+
+Sources: *Building the Navy's Bases in World War II* (1947), chapter 11; the training center's recruit book of 1951; the orthophotographs of Lake County, Illinois, of 1946 and 1961 (not committed).
