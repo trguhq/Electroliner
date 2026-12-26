@@ -7,7 +7,7 @@
 #pragma once
 #include "gfx.h"
 
-enum { CROP_PASTURE, CROP_HAY, CROP_OATS, CROP_CORN, CROP_VEG, CROP_WOODS, CROP_YARD, CROPS };      // tools/trace_fields.py: the same order
+enum { CROP_PASTURE, CROP_HAY, CROP_OATS, CROP_CORN, CROP_VEG, CROP_WOODS, CROP_YARD, CROP_STREET, CROP_SLAB, CROPS };      // tools/trace_fields.py: the same order
 struct FieldRec { unsigned char crop, way; signed char turn; };         // way 1: its rows run about north and south, 0 east and west; turn: how far off that, twentieths of a degree. The first is no field
 struct FieldEdge { short x0, z0, x1, z1; unsigned short l, r; };         // a piece of a boundary, tenths of a metre from FIELD_FROM of its 256, and the fields on its left and right (0 none); above l's 14th bit the row of trees along it (1 loose, 2 close)
 struct FieldRow { int from, every, n; const unsigned char* wide; };      // the railroad's own land: how far it reaches left and right of our track, eighths of a metre, every so many metres along it

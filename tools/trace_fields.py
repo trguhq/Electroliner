@@ -38,7 +38,7 @@ WAY = {18.703: 87.75, 19.600: 91.25, 21.736: 0.5, 23.718: 0.75, 26.036: 0.88, 28
        1.25, 63.998: 2.25, 66.077: -0.25, 68.163: -0.5, 70.238: -0.38, 71.585: 17.88, 74.200: 0.4, 76.566: 1.25, 78.712: 0.5, 79.753: 0.88, 81.588: 3.5,
        83.511: 0.75, 85.112: 1.1, 86.182: 0.5, 88.193: 0.62, 88.703: 0.38}
 P = 2.0                                                     # metres a pixel of the working raster
-CROPS = ['pasture', 'hay', 'oats', 'corn', 'vegetables', 'woods', 'yard']      # src/fields.h: the same order
+CROPS = ['pasture', 'hay', 'oats', 'corn', 'vegetables', 'woods', 'yard', 'street', 'slab']      # src/fields.h: the same order (the last two the navy's camps' alone: tools/navy_camps.py)
 TH, HALF_OF, STRONG, BLOTCH = 11.0, 0.5, 0.9, 1.1            # grey levels that tell two sides apart; for how much of the way; how strong on the mean; and against the ground's own blotches
 # of the ground that was dark and smooth, between, and pale or blotchy: the share of each crop (numbers of CROPS), added up. ASSUMED. In spring what is
 # pale is bare soil; in August it is stubble and mown hay, and the corn stands dark; in autumn it is stubble and ripe corn, and the grass is dark.
@@ -300,7 +300,7 @@ def trace(st):
     if len(mid): l_, _, k_, a_ = beside(mid); at_ = np.stack([((A0 + k_) * 5 + a_) / 1.609344, l_], 1)
     for e in seen_by_eye().get(name_of(st), []):
         r_ = np.array(e['round'], float); p_ = Path(r_ * [1000, 1]); q_ = r_ * [1609.344, 1]; ha = abs(np.dot(q_[:, 0], np.roll(q_[:, 1], 1)) - np.dot(q_[:, 1], np.roll(q_[:, 0], 1))) / 2e4
-        w_ = 'wild' if e['what'] == 'none' and len(at_) and p_.contains_points(at_).sum() < BUILT * ha else e['what']      # (town lots laid out and hardly built on: grass)
+        w_ = 'wild' if e['what'] == 'none' and not e.get('built') and len(at_) and p_.contains_points(at_).sum() < BUILT * ha else e['what']      # (town lots laid out and hardly built on: grass)
         for w_ in {w_, 'lots'} if w_ != e['what'] else {w_}: eye.setdefault(w_, np.zeros((NV, NU), bool)); eye[w_] |= p_.contains_points(pts).reshape(NV, NU)
     if 'wild' in eye and 'none' in eye: eye['wild'] &= ~eye['none']
     if 'none' in eye: off |= eye['none']
@@ -371,6 +371,7 @@ def together():
         p = os.path.join(ROOT, 'build/fields', name_of(st) + '.json')
         if not os.path.exists(p): print('  (%s not traced)' % name_of(st)); continue
         d = json.load(open(p)); n = len(fields); fields += [f + [round(d['turned'] * 20)] for f in d['fields']]; edges += [e[:4] + [e[4] + n if e[4] else 0, e[5] + n if e[5] else 0, e[6]] for e in d['edges']]; gone += d['not_on_photograph']
+    import navy_camps; f_, e_ = navy_camps.ground(len(fields)); fields += f_; edges += e_      # (and the paved ground of the navy's camps, as it is drawn up)
     m = [((e[0] + e[2]) / 2, (e[1] + e[3]) / 2) for e in edges]; o = sorted(range(len(edges)), key=lambda i: (m[i][1] // 400, m[i][0])); edges = [edges[i] for i in o]      # (neighbours together: write() counts each 256 from their own middle)
     row = right_of_way(); a, b = int(STRETCHES[0][0] * 1609.344 / 25), int(STRETCHES[-1][1] * 1609.344 / 25) + 2
     out = {'note': 'traced from the air photographs by tools/trace_fields.py; crops ASSUMED', 'stretches': [list(s) for s in STRETCHES], 'right_of_way': [a * 25] + row[a:b].round(2).tolist(), 'fields': fields, 'edges': edges}

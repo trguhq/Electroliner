@@ -116,7 +116,9 @@ Look look_of(int f) {
         if (d < 135 || d > end) k.ground = muck, k.blot = 0.09;
         else k.ground = mix(muck, crop * 0.88, 0.12 + 0.62 * g), k.blot = 0.08, k.foot = crop * 0.74, k.top = crop * 1.05, k.space = 0.92, k.half = 0.12 + 0.20 * g, k.high = 0.10 + 0.34 * g;
     } else if (c == CROP_WOODS) k.ground = Hue{0.275, 0.272, 0.165}, k.blot = 0.10, snowed = 0.72;      // the floor of a wood
-    else k.ground = Hue{0.475, 0.430, 0.330}, k.blot = 0.07, snowed = 0.78;                             // a farmyard's trodden ground
+    else if (c == CROP_STREET) { k.ground = Hue{0.500, 0.492, 0.470}, k.blot = 0.025; if (SNOW) k.ground = Hue{0.560, 0.565, 0.580}, k.blot = 0.06; return k; }      // the camps' streets and walks; the snow swept off them
+    else if (c == CROP_SLAB) { k.ground = Hue{0.765, 0.755, 0.720}, k.blot = 0.015; if (SNOW) k.ground = Hue{0.800, 0.815, 0.850}; return k; }                      // and their concrete slabs
+    else k.ground = Hue{0.475, 0.430, 0.330}, k.blot = 0.07, snowed = 0.78;                             // a farmyard's trodden ground, a drill ground
     if (SNOW) {
         const Hue snow = {0.86, 0.88, 0.93}; k.ground = mix(k.ground, snow, snowed); k.blot *= 0.5;
         if (c == CROP_CORN && k.high > 0 && k.high < 0.2) k.foot = mix(k.foot, snow, 0.35), k.high = 0.17; else k.space = 0;      // (only the stubble stands out of it)

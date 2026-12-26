@@ -18,7 +18,7 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'howard_theatre': 33, 'norshore': 34, 'broadway_armory': 35,
               'field_building': 36, 'one_lasalle': 37, 'foreman': 38, 'bankers': 39,
               'civic_opera': 40, 'morrison': 41, 'mather': 42, 'furniture_mart': 43,
-              'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+              'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47, 'navy_camps': 48}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
 # the ridge runs along the tier's longer side (gable_across: along the shorter, as over a portico's pediment); a mansard's sides rise steeply to a flat top

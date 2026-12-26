@@ -165,6 +165,9 @@ for w in ways.values():
 # the photographs show in its place, traced by eye, is in the same file: the streets the park closed, which go into the map
 # here with today's ways and are then treated as they are, and the buildings and yards that stood there (below).
 PARKS50 = json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))
+# (and with them the streets read off the photographs that the map has lost altogether: old US 41 at Northfield; data/found_1950.json, tools/found_buildings.py)
+_fnd = os.path.join(ROOT, 'data/found_1950.json'); FOUND = json.load(open(_fnd)) if os.path.exists(_fnd) else {'places': []}
+PARKS50['streets'] = PARKS50['streets'] + FOUND.get('streets', []); PARKS50['ways_out'] = PARKS50['ways_out'] + FOUND.get('ways_out', [])
 _P50_IDS = {p_['id'] for p_ in PARKS50['parks']}
 _P50_XZ = [w['xz'] for w in ways.values() if w['id'] in _P50_IDS]
 for i_ in PARKS50['ways_out'] + GRANT_PARK['ways_out']: ways.pop(i_, None)          # a street of today's that a restored one takes the place of
@@ -1627,6 +1630,19 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
                   'stand-in: roofed ground on the %d air photograph, nothing of 1950 standing' % _SV_YEAR.get(b_.get('src'), 0)), SRC.text(SRC.AIR | SRC.INVENTED)))
     if _new50: _n_p50 += 1; _p50_set.add(id(p))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
+# ... and the buildings that nothing of the above had: read off the photographs by eye, each with its own outline (data/found_1950.json)
+_nfd = _nfd_off = 0; _fd_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds])); _fd_n = len(blds)
+for i_, (y_, b_) in enumerate((int(p_['photograph'][-4:]), b_) for p_ in FOUND['places'] for b_ in p_['buildings']):
+    g_ = math.radians(b_['way']); u_ = np.array([math.cos(g_), math.sin(g_)]) * b_['length'] / 2; v_ = np.array([-math.sin(g_), math.cos(g_)]) * b_['width'] / 2; c = np.array([b_['x'], b_['z']]); p = np.array([c - u_ - v_, c + u_ - v_, c + u_ + v_, c - u_ + v_])
+    s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+    if d_ > reach_of(c, s_): continue                                        # (another line's build)
+    edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)]); why_ = 'a street' if _on_street(p, 0.3) else 'track' if on_railway(edge_, 5.0).any() or on_other_track(edge_).any() else 'water or a landmark' if _in_water(c) or on_landmark(c) or overlaps_landmark(p) else \
+        'a building of the scene' if any(_covers(p, blds[k_][7]) for k_ in _fd_std.query_ball_point(c, 60.0)) else ''
+    if why_: _nfd_off += 1; print('found on the photograph and left out, on %s: %s at %s' % (why_, b_['type'], c.round(0).tolist())); continue
+    typ = {'store': STORE, 'flat': INDUSTRIAL if b_['length'] * b_['width'] > 150 else GARAGE, 'office': STORE, 'loft': INDUSTRIAL, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nfd += 1
+    rows.append((-(300000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 2, 'traced from the %d air photograph: gone since, or not on today\'s map' % y_, SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
+    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 2, min(y_, 1950), zlib.crc32(('found %d %d' % tuple(c.round(0))).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
+if FOUND['places']: print('buildings found on the period photographs that the scene had none of (data/found_1950.json): %d set, %d left out' % (_nfd, _nfd_off))
 if _p50_streets:                                                     # a building of today's on a restored street, unless a record dates it to 1950 or before
     _gone50 = [k_ for k_, b_ in enumerate(blds) if not (b_[8] & SRC.INVENTED) and _on_restored(b_[7], -0.5)]
     for k_ in _gone50: print('on a restored street: a building of today\'s map, built %s: %s' % (blds[k_][5] or 'no year', 'left out' if not blds[k_][5] or blds[k_][5] > CUTOFF_YEAR else 'KEPT, look at it'), np.round(blds[k_][7].mean(0), 1).tolist())

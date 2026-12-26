@@ -149,7 +149,7 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_HOWARD_THEATRE, MODEL_NORSHORE, MODEL_BROADWAY_ARMORY,
        MODEL_FIELD_BUILDING, MODEL_ONE_LASALLE, MODEL_FOREMAN, MODEL_BANKERS,
        MODEL_CIVIC_OPERA, MODEL_MORRISON, MODEL_MATHER, MODEL_FURNITURE_MART,
-       MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS };
+       MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -212,6 +212,8 @@ void dexter_isabella_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m,
 void mcjunkin_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/sewage_works.cpp: the North Side Sewage Treatment Works at Howard Street and McCormick Boulevard
 void sewage_works_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/navy_camps.cpp: the navy's recruit camps at Great Lakes. Nothing is drawn here: the 199 buildings stand section by section with the line's own
+void navy_camps_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
 // from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
 // its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).

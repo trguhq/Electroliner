@@ -19,6 +19,7 @@ WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 6960772
 import json as _json, os as _os
 _D = lambda f: _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', f)))
 WAYS_NOT_IN_1950 |= {w[0] for w in _D('later_streets_1951.json')['ways']}
+WAYS_NOT_IN_1950 |= set(_D('navy_camps.json')['ways_out'])      # today's streets where the navy's camps stood at Great Lakes, whose own are in that file (tools/navy_camps.py)
 _L = _D('later_streets.json') if _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'later_streets.json')) else {'ways': [], 'parts': []}
 WAYS_NOT_IN_1950 |= {w[0] for w in _L['ways']}
 # ... or that then reached only part of their length (tools/later_streets.py): way: its first and last point of 1950

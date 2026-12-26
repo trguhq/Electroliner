@@ -5,6 +5,7 @@
 #include "switch_tower.h"
 #include "fields.h"
 #include "farm.h"
+#include "navy_camps.h"
 
 struct ProfPt { double x, y; Col c; };
 
@@ -4301,7 +4302,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         V3 last = {0, 0, 0}; bool had = false;
         for (int k = 0; k <= (int)(SECTION_LEN / STEP + 0.5); k++) {
             const double s = s0 + k * STEP, wd = fields_railroad(s, side); bool have = wd > 0; V3 p = {0, 0, 0};
-            if (have) { const Frame f = route_frame(rd, s); p = f.p + f.r * (side * wd); const V3 q = p + f.r * (side * 3.0); have = field_at(q.x, q.z) != 0; if (have) p.y = world_ground(rd, p.x, p.z); }
+            if (have) { const Frame f = route_frame(rd, s); p = f.p + f.r * (side * wd); const V3 q = p + f.r * (side * 3.0); const int f_ = field_at(q.x, q.z); have = f_ && field_crop(f_) != CROP_STREET && field_crop(f_) != CROP_SLAB; if (have) p.y = world_ground(rd, p.x, p.z); }
             if (have && k * STEP < SECTION_LEN - 0.01) post(mb, p - anchor + V3{0, -0.3, 0}, 1.55, 0.055, scale(wood, 0.85 + 0.3 * hash2(idx * 41 + k, side + 60)));
             if (have && had) mb.quad(last - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 1.16, 0}, last - anchor + V3{0, 1.16, 0}, mesh, true);
             had = have; last = p;
@@ -7870,6 +7871,32 @@ static void build_farms(MeshBuilder& mb, MeshBuilder* lights, const World& w, in
         } else { const double y = (hi + sum) / 2 + 0.08; farm_building(mb, V3{f.x, y, f.z} - anchor, f, lo - y, !LEAN && (w.roam || m_abs(lat) < 420), w.season.snow); }
     }
 }
+// The navy's camps at Great Lakes beside the section (navy_camps.h): each building on a level floor over its own ground, those next to the track with their
+// window frames, those far off plain.
+static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p;
+    if (NCAMPS && (mid.z > CAMPS[NCAMPS - 1].z + 1200 || mid.z < CAMPS[0].z - 1200)) return;
+    for (int i = 0; i < NCAMP_TREES; i++) {
+        const float* t = CAMP_TREES[i]; if (m_abs(t[0] - mid.x) > 1200 || m_abs(t[1] - mid.z) > 1200) continue;
+        double s, lat; route_locate(rd, t[0], t[1], s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
+        tree(mb, V3{t[0], world_ground(rd, t[0], t[1]), t[1]} - anchor, 3.2 + 2.1 * t[2], i * 37 + 11, LEAN || m_abs(lat) > 250);
+    }
+    for (int i = 0; i < NCAMP_FENCE; i++) {
+        const float* e = CAMP_FENCE[i]; if (m_max(e[0], e[2]) < mid.x - 1200 || m_min(e[0], e[2]) > mid.x + 1200 || m_max(e[1], e[3]) < mid.z - 1200 || m_min(e[1], e[3]) > mid.z + 1200) continue;
+        const double dx = e[2] - e[0], dz = e[3] - e[1], len = m_sqrt(dx * dx + dz * dz); double s, lat; route_locate(rd, (e[0] + e[2]) / 2.0, (e[1] + e[3]) / 2.0, s, lat);
+        const bool full = !LEAN && (w.roam || m_abs(lat) < 320); const int n = (int)m_max(1, m_floor(len / (full ? 3.05 : 9.15) + 0.5));      // (a post every ten feet)
+        auto at = [&](int k) { const double x = e[0] + dx * k / n, z = e[1] + dz * k / n; return V3{x, world_ground(rd, x, z), z} - anchor; };
+        for (int k = 0; k < n; k++) { route_locate(rd, e[0] + dx * (k + 0.5) / n, e[1] + dz * (k + 0.5) / n, s, lat); if (s >= s0 && s < s0 + SECTION_LEN) camp_fence(mb, at(k), at(k + 1), full); }
+    }
+    for (int i = camps_from(mid.z - 1200); i < NCAMPS && CAMPS[i].z < mid.z + 1200; i++) {
+        const CampRec& r = CAMPS[i]; if (m_abs(r.x - mid.x) > 1200) continue;
+        double s, lat; route_locate(rd, r.x, r.z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
+        V3 p, q; camp_axes(r.turn, p, q); double lo = 1e30, hi = -1e30, sum = 0;
+        for (int k = 0; k < 25; k++) { const V3 c = p * ((k % 5 - 2) * r.hp / 20.0) + q * ((k / 5 - 2) * r.hq / 20.0); const double g = world_ground(rd, r.x + c.x, r.z + c.z); lo = m_min(lo, g); hi = m_max(hi, g); sum += g; }
+        const double floor = m_max(sum / 25 + 0.15, hi - 0.45);      // (a little way into the bank where the ground slopes, not stilted up over it)
+        camp_building(mb, V3{r.x, floor, r.z} - anchor, r, i, lo - floor, LEAN || (!w.roam && m_abs(lat) > 420) ? 0 : m_abs(lat) < 170 ? 2 : 1, w.season.snow);
+    }
+}
 // does the world show this building of the scene (the Settings' switches; the Evanston line's modelled station houses)?
 static bool building_shown(const World& w, const SceneBuilding& b, const float* pts) {
     return !(w.hideUndated && b.year == 0) && !(b.src & w.hideSrc) && !ev_cleared(w, b, pts) && !farm_cleared(b, pts);
@@ -8005,6 +8032,7 @@ static bool section_step(World& w, SectionWork& j) {
         const int b0 = sc.bldSec[idx], count = sc.bldSec[idx + 1] - b0;
         street_segs_gather(w, idx); building_faces_street = faces_street; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
         if (!share) build_farms(mb, &L2, w, idx, anchor);
+        if (share == of - 1) build_camps(mb, w, idx, anchor);
         if (!w.roam)
             for (int b = share_at(count, share, of); b < share_at(count, share + 1, of); b++) {
                 const float* pts = sc.bpts + sc.blds[b0 + b].first * 2;

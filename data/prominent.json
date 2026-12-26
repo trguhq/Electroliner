@@ -5259,5 +5259,67 @@
    "grid_deg": 0.0,
    "note": "src/evanston.cpp: the photographs in the hotel's booklet of 1924 and OpenStreetMap's outline; the frame east and south, the front along Orrington Avenue's slant (19.6 degrees east of north)"
   }
+ },
+ {
+  "rank": 61,
+  "name": "Great Lakes recruit camps",
+  "made_by": "A",
+  "name_today": "Forrestal Village and other housing and schools of Naval Station Great Lakes, on the camps' own street plan",
+  "address": "Buckley Road and Green Bay Road, west of the North Shore Line, Great Lakes, Illinois",
+  "lat": 42.3036584,
+  "lon": -87.8492957,
+  "coord_basis": "the middle of the camps beside the track; every building's own place is in data/navy_camps.json",
+  "year": 1942,
+  "demolished": "from the 1950s on",
+  "height_ft_cited": null,
+  "height_m": 11.0,
+  "top_m": 31.0,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 750,
+   "ns_m": 2500,
+   "shape": "three camps of a handful of standard buildings laid out square to the track, 66,180 to 68,610 m from the line's start, 25 to 770 m west of it: 199 buildings",
+   "note": "Read off the county's air photograph of 1946 (data/navy_camps.json)."
+  },
+  "description": "The Naval Training Center's recruit camps west of the railroads, built in 1942 on ground of the Veterans Administration and in use through the 1950s: two-storey H-shaped barracks for 225 men in rows about paved drill streets, a mess hall and a dispensary to each regiment, arched drill halls 96 m long beside the track, recreation halls, boiler houses with 31 m stacks, and the gate of Camp Moffett on Buckley Road (the station's photographs of 1951). A perimeter fence ran along the railroad and both roads.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 8.9,
+    "ew_m": 30.0,
+    "ns_m": 30.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "stands for the camps in the lists only; the buildings are drawn from data/navy_camps.json"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.82,
+    0.78,
+    0.72
+   ]
+  },
+  "lit_at_night": false,
+  "distance_from_track_m": 25,
+  "side": "west",
+  "route_chainage_m": 67235,
+  "sources": [
+   "https://ibiblio.org/hyperwar/USN/Building_Bases/bases-11.html",
+   "https://www.ggarchives.com/MIL/USN/Articles/GreatLakesNTCHistory.html",
+   "Lake County, Illinois, orthophotographs of 1946 and 1961"
+  ],
+  "confidence": "high for the plan and the barracks, the drill halls and the gate; colours, the smaller buildings' heights and use, and the kind of the fence ASSUMED",
+  "model": {
+   "kind": "navy_camps",
+   "plan_m": [
+    30.0,
+    30.0
+   ],
+   "grid_deg": 0.0,
+   "note": "src/navy_camps.cpp and data/navy_camps.json (tools/navy_camps.py): drawn section by section with the line, not as one model"
+  }
  }
 ]
