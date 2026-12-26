@@ -9,7 +9,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13, 'gastank': 14}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
 MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'calvary_gate': 5, 'calvary_station': 6, 'orrington': 7,
               'mart': 8, 'auditorium': 9, 'pittsfield': 10, 'carbide': 11, 'granada': 12, 'uptown_theatre': 13, 'edgewater': 14, 'nash': 15, 'oscar_mayer': 16, 'field_gardens': 17, 'bryn_mawr': 18, 'belle_shore': 19,
               'wrigley': 20, 'jewelers': 21, 'tribune': 22, 'palmolive': 23, 'board_of_trade': 24, 'chicago_temple': 25,
@@ -145,7 +145,7 @@ for bi, b in enumerate(data):
     for ti, t in enumerate(tiers):
         shape = SHAPES.get(t.get('shape', 'box'), 0)
         top = ti >= len(tiers) - 2 and (shape != 0 or ti == len(tiers) - 1) and len(tiers) > 1
-        c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder'], SHAPES['watertower']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
+        c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder'], SHAPES['gastank'], SHAPES['watertower']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
         if t.get('colour'): c = col(t['colour'])      # a tier of another material than the record's walls and crown (a stone base under brick, a stone top)
         rows.append((x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0), float(t['from_m']), float(t['to_m']),
                      float(t['ew_m']), float(t['ns_m']), shape, bi, c, 1 if (floodlit and top and shape != 0) else 0))

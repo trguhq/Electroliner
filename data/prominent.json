@@ -4241,47 +4241,47 @@
   "made_by": "A",
   "name_today": "(dismantled 1961)",
   "address": "SW corner Oakton St & McCormick Blvd, Skokie (then Niles Center)",
-  "lat": 42.0257,
-  "lon": -87.7128,
-  "coord_basis": "corner position from written descriptions (SW corner of Oakton and McCormick) [estimated to about 100 m]",
+  "lat": 42.025202,
+  "lon": -87.713194,
+  "coord_basis": "its base on the air photograph of 1938 (its roof lies 26 m to the south-south-east of it there, as a tall thing leans on a photograph)",
   "year": 1911,
   "demolished": 1961,
   "height_ft_cited": null,
-  "height_m": 50.0,
+  "height_m": 78.5,
   "top_m": 50,
   "floors": null,
   "storeys": null,
   "plan": {
-   "ew_m": 55,
-   "ns_m": 55,
+   "ew_m": 59,
+   "ns_m": 59,
    "shape": "circular",
-   "note": "Skokie Historical Society chronology: holder stood at McCormick and Oakton from 1911, dismantled spring 1961 (sourced). Diameter and height NOT found - [estimated] as a typical 1910s multi-lift water-sealed holder in a steel guide frame."
+   "note": "A waterless holder: a plain round shell under a domed roof, 59 m across on the photograph of 1938. Height from its shadow, 113 m long: about 70 m to the rim, give or take 8 (sun 31 to 33 degrees up, by the shadow's bearing and those of the houses about). Dismantled spring 1961 (Skokie Historical Society); the holder of 1911 at this corner was an earlier one [ASSUMED]."
   },
   "description": "A giant telescoping gas holder in an open lattice guide frame beside the North Shore Channel, part of the PSCo gas plant (the plant itself was gone by 1938; the holder remained). In the flat, half-empty prairie of 1950 it was the dominant object north of the line between the channel and Skokie Shops, about 330 m from the track. The height of the tank varied with the gas stored; the frame was constant.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 50.0,
-    "ew_m": 56.0,
-    "ns_m": 56.0,
+    "to_m": 78.5,
+    "ew_m": 59.0,
+    "ns_m": 59.0,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "gasholder",
-    "note": "the guide frame to its top; the tank and its lifts inside it (src/gasholder.cpp) [diameter and height estimated]"
+    "shape": "gastank",
+    "note": "the shell, its walkways, the domed roof and its vent (src/gasholder.cpp)"
    }
   ],
   "colours": {
    "walls": [
-    0.38,
-    0.36,
-    0.34
+    0.5,
+    0.56,
+    0.51
    ],
    "crown": [
     0.3,
     0.29,
     0.28
    ],
-   "note": "Dark grey/black painted steel [estimated]."
+   "note": "Grey-green [ASSUMED: remembered as green in a forum post; the photograph is black and white, its roof near white]."
   },
   "lit_at_night": "Unlit.",
   "distance_from_track_m": 325,
@@ -4303,9 +4303,9 @@
   "made_by": "B",
   "name_today": "CTA Skokie Shops (rebuilt; original building razed 2000)",
   "address": "3701 W. Oakton St, Skokie (north of the main line at Hamlin Ave, reached by a lead track)",
-  "lat": 42.025,
-  "lon": -87.7215,
-  "coord_basis": "OSM way 24888364 (present shops) bbox centre; position of the two 1950 buildings within it [estimated]",
+  "lat": 42.02544,
+  "lon": -87.721241,
+  "coord_basis": "the two shop buildings on the air photograph of 1938",
   "year": 1926,
   "demolished": 2000,
   "height_ft_cited": null,
@@ -4314,52 +4314,212 @@
   "floors": 1,
   "storeys": 1,
   "plan": {
-   "ew_m": 120,
-   "ns_m": 150,
-   "shape": "two long parallel car-shop buildings with a transfer area between, yard tracks to the east",
-   "note": "Established 1926 (paint and carpentry shop); second building 1930 for general rehabilitation; no further buildings until the 1950s; original building razed 2000 (all sourced, chicago-l.org). Building sizes [estimated]."
+   "ew_m": 67,
+   "ns_m": 170,
+   "shape": "two shop buildings one north of the other, each under a saw-tooth roof of nine ridges running east and west",
+   "note": "Established 1926 (paint and carpentry shop); second building 1930 for general rehabilitation; no further buildings until the 1950s; original building razed 2000 (all sourced, chicago-l.org). Plan from the air photograph of 1938; heights [estimated]."
   },
   "description": "Two big single-storey brick shop buildings with saw-tooth or monitor roofs and rows of car doors, standing alone in open land north of the line - 270 m away, with the yard ladder running down to the main at Hamlin. In June 1950 Niles Center 'L' service had ended (1948) and the only regular trains on the line were the North Shore's, so the shops were reached by non-revenue moves.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 11,
-    "ew_m": 50,
-    "ns_m": 150,
-    "offset_east_m": -32,
-    "offset_south_m": 0,
+    "to_m": 9.0,
+    "ew_m": 61.0,
+    "ns_m": 77.0,
+    "offset_east_m": -2.3,
+    "offset_south_m": -46.4,
     "shape": "box",
-    "note": "1926 shop building [estimated]"
+    "note": "shop building, from the air photograph of 1938"
    },
    {
     "from_m": 0,
-    "to_m": 11,
-    "ew_m": 50,
-    "ns_m": 150,
-    "offset_east_m": 32,
-    "offset_south_m": 0,
+    "to_m": 9.0,
+    "ew_m": 63.5,
+    "ns_m": 75.0,
+    "offset_east_m": 1.0,
+    "offset_south_m": 47.4,
     "shape": "box",
-    "note": "1930 shop building [estimated]"
+    "note": "shop building, from the air photograph of 1938"
    },
    {
-    "from_m": 11,
-    "to_m": 13,
-    "ew_m": 20,
-    "ns_m": 140,
-    "offset_east_m": -32,
-    "offset_south_m": 0,
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -79.6,
     "shape": "box",
-    "note": "roof monitor [estimated]"
+    "note": "one ridge of the saw-tooth roof"
    },
    {
-    "from_m": 11,
-    "to_m": 13,
-    "ew_m": 20,
-    "ns_m": 140,
-    "offset_east_m": 32,
-    "offset_south_m": 0,
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -71.0,
     "shape": "box",
-    "note": "roof monitor [estimated]"
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -62.5,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -53.9,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -45.4,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -36.8,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -28.3,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -19.7,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 59.0,
+    "ns_m": 4.2,
+    "offset_east_m": -2.3,
+    "offset_south_m": -11.2,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 15.1,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 23.4,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 31.7,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 40.1,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 48.4,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 56.7,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 65.1,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 73.4,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 11.0,
+    "ew_m": 61.5,
+    "ns_m": 4.2,
+    "offset_east_m": 1.0,
+    "offset_south_m": 81.7,
+    "shape": "box",
+    "note": "one ridge of the saw-tooth roof"
    }
   ],
   "colours": {
@@ -4393,63 +4553,83 @@
   "made_by": "B",
   "name_today": "(mostly demolished; Oakton College Skokie campus)",
   "address": "7701 N. Lincoln Ave, Skokie (Lincoln Ave at Niles Ave; the line passes along its east side)",
-  "lat": 42.02143,
-  "lon": -87.74954,
-  "coord_basis": "OSM way 26202176 (the college that replaced it) bbox centre [school footprint estimated]",
+  "lat": 42.02175,
+  "lon": -87.750552,
+  "coord_basis": "the building's blocks as on the air photograph of 1938 and today's footprints",
   "year": 1939,
   "demolished": "1990s (partly)",
   "height_ft_cited": null,
-  "height_m": 14.0,
+  "height_m": 12.8,
   "top_m": 20.0,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 120,
-   "ns_m": 60,
-   "shape": "long three-storey classroom range with a central entrance pavilion and rear gymnasium/auditorium wings",
-   "note": "Opened 1938-39 (sources differ), built with WPA funds at 7701 Lincoln Ave (sourced). Architect, plan and heights NOT found - [estimated]."
+   "ew_m": 55,
+   "ns_m": 140,
+   "shape": "a three-storey range of blocks running north and south, the auditorium at its south end",
+   "note": "Opened 1938-39, built with WPA funds at 7701 Lincoln Ave (sourced). Plan from the air photograph of 1938 and today's footprints; heights by storeys [estimated]."
   },
   "description": "The only high school of the township in 1950 (later Niles East): a WPA-era three-storey brick school with stone trim and a taller central entrance bay, with playing fields between it and the railway. About 440 m west of the track at the Oakton curve.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 120,
-    "ns_m": 20,
-    "offset_east_m": 0,
-    "offset_south_m": 10,
+    "to_m": 12.8,
+    "ew_m": 18.0,
+    "ns_m": 32.8,
+    "offset_east_m": -7.2,
+    "offset_south_m": -53.1,
     "shape": "box",
-    "note": "classroom range [estimated]"
+    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
    },
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 16,
-    "ns_m": 22,
-    "offset_east_m": 0,
-    "offset_south_m": 10,
+    "to_m": 12.8,
+    "ew_m": 32.5,
+    "ns_m": 18.0,
+    "offset_east_m": -10.9,
+    "offset_south_m": -27.5,
     "shape": "box",
-    "note": "central entrance pavilion [estimated]"
+    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
    },
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 40,
-    "ns_m": 35,
-    "offset_east_m": -30,
-    "offset_south_m": -20,
+    "to_m": 12.8,
+    "ew_m": 19.5,
+    "ns_m": 10.8,
+    "offset_east_m": -7.4,
+    "offset_south_m": -13.0,
     "shape": "box",
-    "note": "gymnasium wing [estimated]"
+    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
    },
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 40,
-    "ns_m": 35,
-    "offset_east_m": 30,
-    "offset_south_m": -20,
+    "to_m": 12.8,
+    "ew_m": 19.5,
+    "ns_m": 45.3,
+    "offset_east_m": -17.4,
+    "offset_south_m": 15.2,
     "shape": "box",
-    "note": "auditorium wing [estimated]"
+    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 42.8,
+    "ns_m": 32.3,
+    "offset_east_m": 5.7,
+    "offset_south_m": 53.3,
+    "shape": "box",
+    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 19.3,
+    "ns_m": 6.2,
+    "offset_east_m": 14.1,
+    "offset_south_m": 26.0,
+    "shape": "box",
+    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
    }
   ],
   "colours": {

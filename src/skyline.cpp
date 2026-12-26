@@ -41,7 +41,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             terminal_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0);
             continue;
         }
-        if (t.shape == TIER_GASHOLDER) {
+        if (t.shape == TIER_GASHOLDER || t.shape == TIER_GASTANK) {
             gasholder_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, i);
             continue;
         }

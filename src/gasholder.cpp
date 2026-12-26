@@ -44,7 +44,30 @@ void bar(MeshBuilder& mb, V3 a, V3 b, double w, V3 o, Col col) {
 }
 }
 
+// A waterless holder (a tier of shape "gastank"): the Public Service Company's at Oakton and McCormick. A plain round shell of riveted plates, the piston that held the gas
+// going up and down unseen inside it, under a shallow domed roof with a vent at its middle; walkways round it. Its size is measured: the 1938 air photograph shows its
+// roof, 59 m across, and its shadow, which the time of the photograph puts at about 70 m to the rim. ASSUMED: its colour, the rows of plates, the walkways.
+static void gastank(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot) {
+    const double R = m_max(t.ew, t.ns) / 2, rise = R * 0.22, rim = t.y1 - rise - 2.2, fy = -m_max(foot, 0.3); const int sides = close ? 48 : 24;
+    const Col shell = rgb(t.wall[0] / 255.0, t.wall[1] / 255.0, t.wall[2] / 255.0), roofc = rgb(0.80, 0.81, 0.79), band = scale(shell, 0.80);
+    const int rows = close ? 14 : 1;
+    for (int q = 0; q < rows; q++) ring(mb, c, R, q ? rim * q / rows : fy, rim * (q + 1) / rows, sides, scale(shell, close ? 0.97 + 0.06 * hash2(q, 5) : 1.0));
+    for (int q = 1; q <= 3; q++) {                                      // the walkways: a deck standing out from the shell, its edge and its underside
+        if (!close && q != 3) continue;
+        const double y = rim * q / 3, w = 0.9; ring(mb, c, R + w, y - 0.35, y, sides, band); annulus(mb, c, R - 0.05, R + w, y, sides, scale(band, 1.1));
+        if (close) for (int k = 0; k < sides; k++) {
+            const double a0 = 2 * PI * k / sides, a1 = 2 * PI * (k + 1) / sides, am = (a0 + a1) / 2; const V3 o = {m_cos(am), 0, m_sin(am)}, p0 = c + V3{(R + w) * m_cos(a0), 0, (R + w) * m_sin(a0)}, p1 = c + V3{(R + w) * m_cos(a1), 0, (R + w) * m_sin(a1)};
+            const V3 q0 = c + V3{R * m_cos(a0), 0, R * m_sin(a0)}, q1 = c + V3{R * m_cos(a1), 0, R * m_sin(a1)}; face(mb, q0 + UP * (y - 0.35), q1 + UP * (y - 0.35), p1 + UP * (y - 0.35), p0 + UP * (y - 0.35), scale(band, 0.7), UP * -1.0);
+            bar(mb, p0 + UP * (y + 1.05), p1 + UP * (y + 1.05), 0.10, o, band); bar(mb, p0 + UP * y, p0 + UP * (y + 1.05), 0.10, o, band);
+        }
+    }
+    const int rings = close ? 6 : 3; auto P = [&](int q, int k) { const double u = (double)q / rings, r = (R + 0.05) * (1 - u) + 2.6 * u; const double a = 2 * PI * k / sides; return c + V3{r * m_cos(a), rim + rise * (1 - (r / R) * (r / R)), r * m_sin(a)}; };
+    for (int q = 0; q < rings; q++) for (int k = 0; k < sides; k++) { const double am = 2 * PI * (k + 0.5) / sides; face(mb, P(q, k), P(q, k + 1), P(q + 1, k + 1), P(q + 1, k), scale(roofc, 0.95 + 0.05 * m_cos(am - 0.7)), V3{m_cos(am) * 0.3, 1, m_sin(am) * 0.3}); }
+    const double top = rim + rise * (1 - (2.6 / R) * (2.6 / R)); ring(mb, c, 2.6, top - 0.05, top + 2.2, close ? 16 : 8, band); annulus(mb, c, 0, 2.6, top + 2.2, close ? 16 : 8, roofc);
+}
+
 void gasholder_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot, int seed) {
+    if (t.shape == TIER_GASTANK) { gastank(mb, t, c, close, foot); return; }
     const double R = m_max(t.ew, t.ns) / 2, H = t.y1;            // the tank's radius; the frame's top
     const int sides = close ? 32 : 18;
     const int nc = (int)m_clamp(m_floor(2 * PI * R / 11 + 0.5), 10, 20);

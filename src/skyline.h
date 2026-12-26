@@ -3,7 +3,7 @@
 // data/skyline.json).
 #pragma once
 #include "gfx.h"
-enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH, TIER_MODEL, TIER_CAMPUS };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp; model: a landmark modelled in its own right (src/uptown.cpp)
+enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH, TIER_MODEL, TIER_CAMPUS, TIER_GASTANK };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp; model: a landmark modelled in its own right (src/uptown.cpp)
 struct SkyTier {
     float x, z;             // centre: metres east and south of the route's origin
     float y0, y1;           // above the ground

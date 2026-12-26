@@ -206,7 +206,7 @@ if _p50_streets:
             q_ = w['xz'][e_]
             if len(_pt.query_ball_point(q_, 0.05)) > 1: continue                 # it shares a point already
             d_ = _sb - _sa; t_ = np.clip(((q_ - _sa) * d_).sum(1) / np.maximum((d_ ** 2).sum(1), 1e-9), 0, 1); f_ = _sa + d_ * t_[:, None]; k_ = int((np.hypot(*(f_ - q_).T) + 1e9 * (_sw == len(_hw) - len(_p50_streets) + n_)).argmin())
-            if np.linalg.norm(f_[k_] - q_) > 4.0: print('a restored street ends at nothing: %s, %.0f m off' % (w['tags'].get('name', '?'), np.linalg.norm(f_[k_] - q_))); continue
+            if np.linalg.norm(f_[k_] - q_) > 8.0: print('a restored street ends at nothing: %s, %.0f m off' % (w['tags'].get('name', '?'), np.linalg.norm(f_[k_] - q_))); continue
             w['xz'][e_] = f_[k_]; _ins.setdefault(int(_sw[k_]), []).append((int(_si[k_]), float(t_[k_]), f_[k_]))
     for k_, v_ in _ins.items():
         x_ = [tuple(r_) for r_ in _hw[k_]['xz']]
@@ -1662,13 +1662,14 @@ for i_, (y_, b_) in enumerate((int(p_['photograph'][-4:]), b_) for p_ in FOUND['
     s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     if d_ > reach_of(c, s_): continue                                        # (another line's build)
     on_ = [k_ for k_ in _fd_std.query_ball_point(c, 60.0) if _covers(p, blds[k_][7])]      # (a stand-in there, put where a roof showed, gives way)
-    edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)]); why_ = 'a street' if _on_street(p, 0.3) else 'track' if on_railway(edge_, 5.0).any() or on_other_track(edge_).any() else 'water or a landmark' if _in_water(c) or on_landmark(c) or overlaps_landmark(p) else \
+    edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)]); works_ = b_['type'] in ('industrial', 'flat', 'store')      # (a works stands close by its siding, as the photographs show: a house does not)
+    why_ = 'a street' if _on_street(p, 0.3) else 'track' if on_railway(edge_, 3.2 if works_ else 5.0).any() or ((near_alt.dist(edge_) < 8.0) | (near_steel.dist(edge_) < 7.0) | (near_track.dist(edge_) < (2.6 if works_ else 5.5))).any() else 'water or a landmark' if _in_water(c) or on_landmark(c) or overlaps_landmark(p) else \
         'a building of the scene, of %s' % [blds[k_][5] or 'no year' for k_ in on_ if not blds[k_][8] & SRC.INVENTED] if any(not blds[k_][8] & SRC.INVENTED for k_ in on_) else ''
     if why_: _nfd_off += 1; print('found on the photograph and left out, on %s: %s at %s' % (why_, b_['type'], c.round(0).tolist())); continue
     _fd_out.update(on_)
     typ = {'store': STORE, 'flat': INDUSTRIAL if min(b_['length'], b_['width']) >= 13 else GARAGE, 'office': STORE, 'loft': INDUSTRIAL, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nfd += 1
-    rows.append((-(300000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 2, 'traced from the %d air photograph: gone since, or not on today\'s map' % y_, SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
-    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 2, min(y_, 1950), zlib.crc32(('found ' + b_.get('of', '%d %d' % tuple(c.round(0)))).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))      # ('of': parts of one building, in one brick)
+    rows.append((-(300000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 2, ('built %d (the assessor\'s roll), outline of today (Microsoft\'s footprints); on the %d air photograph' % (b_['year'], y_) if b_.get('year', 9999) <= y_ else 'built %d (the assessor\'s roll), outline of today (Microsoft\'s footprints)' % b_['year']) if b_.get('year') else 'traced from the %d air photograph: gone since, or not on today\'s map' % y_, SRC.text(SRC.RECORD | SRC.OUTLINE_TODAY if b_.get('year') else SRC.AIR | SRC.OUTLINE_AIR)))
+    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 2, min(b_.get('year', y_), 1950), zlib.crc32(('found ' + b_.get('of', '%d %d' % tuple(c.round(0)))).encode()) & 0xffff, p, SRC.RECORD | SRC.OUTLINE_TODAY if b_.get('year') else SRC.AIR | SRC.OUTLINE_AIR))      # ('of': parts of one building, in one brick)
 blds = [b_ for k_, b_ in enumerate(blds) if k_ not in _fd_out]
 if FOUND['places']: print('buildings found on the period photographs that the scene had none of (data/found_1950.json): %d set, %d left out; stand-ins that gave way to them: %d' % (_nfd, _nfd_off, len(_fd_out)))
 if _p50_streets:                                                     # a building of today's on a restored street, unless a record dates it to 1950 or before

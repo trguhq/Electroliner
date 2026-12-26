@@ -66,19 +66,19 @@
   "made_by": "B",
   "name_today": "Waukegan High School - Washington Campus",
   "address": "1011 Washington St, Waukegan IL",
-  "lat": 42.35875,
-  "lon": -87.84406,
-  "coord_basis": "OSM building way 849539516 (present complex incl. later additions)",
+  "lat": 42.358895,
+  "lon": -87.844898,
+  "coord_basis": "the school's blocks on the air photograph of 1946",
   "year": 1910,
   "demolished": null,
-  "height_m": 16,
+  "height_m": 12.8,
   "top_m": 20,
   "storeys": 3,
   "plan": {
-   "ew_m": 92,
-   "ns_m": 160,
-   "shape": "large irregular block, several wings",
-   "note": "OSM bbox of today's complex; 1950 extent somewhat smaller (estimated 90 x 120). Heights estimated."
+   "ew_m": 85,
+   "ns_m": 140,
+   "shape": "classroom ranges round two light courts, a long range on the east",
+   "note": "Plan from the air photograph of 1946; heights by storeys [estimated]."
   },
   "description": "Started 1908, opened 1910, major additions 1922-23. Three-storey buff/brown brick collegiate block on raised basement, flat roof with parapet, stone trim, large gymnasium/auditorium wings. One block east of Edison Court station on the south side of Washington St; the biggest building close to the line in Waukegan.",
   "side_of_track": "east",
@@ -92,23 +92,163 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 16.0,
-    "ew_m": 92.0,
-    "ns_m": 160.0,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 12.8,
+    "ew_m": 11.6,
+    "ns_m": 31.0,
+    "offset_east_m": 30.4,
+    "offset_south_m": -50.1,
     "shape": "box",
-    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+    "note": "block of the school as on the air photograph of 1946"
    },
    {
-    "from_m": 16.0,
-    "to_m": 20.0,
-    "ew_m": 20.24,
-    "ns_m": 20.24,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 22.5,
+    "ns_m": 26.4,
+    "offset_east_m": 47.5,
+    "offset_south_m": -47.8,
     "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 7.6,
+    "ns_m": 2.8,
+    "offset_east_m": 63.7,
+    "offset_south_m": -62.5,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 42.6,
+    "ns_m": 15.7,
+    "offset_east_m": 80.1,
+    "offset_south_m": -53.1,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 10.1,
+    "ns_m": 4.5,
+    "offset_east_m": 96.4,
+    "offset_south_m": -63.3,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9.0,
+    "ew_m": 19.4,
+    "ns_m": 20.9,
+    "offset_east_m": 47.0,
+    "offset_south_m": -24.0,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 17.0,
+    "ns_m": 39.2,
+    "offset_east_m": 92.9,
+    "offset_south_m": -25.6,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.8,
+    "ew_m": 11.9,
+    "ns_m": 81.8,
+    "offset_east_m": 95.5,
+    "offset_south_m": 35.0,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 52.4,
+    "ns_m": 7.9,
+    "offset_east_m": 58.1,
+    "offset_south_m": -4.2,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 8.1,
+    "ns_m": 25.6,
+    "offset_east_m": 35.9,
+    "offset_south_m": 12.6,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9.0,
+    "ew_m": 37.1,
+    "ns_m": 25.6,
+    "offset_east_m": 58.6,
+    "offset_south_m": 12.6,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 7.1,
+    "ns_m": 25.6,
+    "offset_east_m": 80.8,
+    "offset_south_m": 12.6,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 52.4,
+    "ns_m": 9.9,
+    "offset_east_m": 58.1,
+    "offset_south_m": 30.5,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 4.6,
+    "ns_m": 14.3,
+    "offset_east_m": 29.5,
+    "offset_south_m": 13.3,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9.0,
+    "ew_m": 22.1,
+    "ns_m": 24.7,
+    "offset_east_m": 78.5,
+    "offset_south_m": 55.2,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.0,
+    "ew_m": 10.6,
+    "ns_m": 36.0,
+    "offset_east_m": -96.2,
+    "offset_south_m": -57.9,
+    "shape": "box",
+    "note": "block of the school as on the air photograph of 1946"
    }
   ],
   "colours": {
@@ -430,19 +570,19 @@
   "made_by": "B",
   "name_today": "New Tech High at Zion-Benton East",
   "address": "1634 23rd St, Zion IL",
-  "lat": 42.4548,
-  "lon": -87.8337,
-  "coord_basis": "OSM building way 360892447",
+  "lat": 42.455279,
+  "lon": -87.834563,
+  "coord_basis": "the building on the air photograph of 1946 taken for the school [its use ASSUMED]",
   "year": 1939,
   "demolished": null,
-  "height_m": 13,
+  "height_m": 9.0,
   "top_m": 16,
   "storeys": 3,
   "plan": {
-   "ew_m": 110,
-   "ns_m": 80,
-   "shape": "E-shaped block",
-   "note": "year, plan and heights ESTIMATED / not verified"
+   "ew_m": 48,
+   "ns_m": 18,
+   "shape": "one long block",
+   "note": "Plan from the air photograph of 1946, on which today's site is open ground; height by storeys [estimated]."
   },
   "description": "Late-1930s 2-3 storey buff brick school with stone-trimmed central entrance pavilion, flat roof, gym wing.",
   "side_of_track": "east",
@@ -454,23 +594,13 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 13.0,
-    "ew_m": 110.0,
-    "ns_m": 80.0,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 9.0,
+    "ew_m": 18.4,
+    "ns_m": 47.7,
+    "offset_east_m": 0.0,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "main mass from plan and height [mostly estimated: see plan.note]"
-   },
-   {
-    "from_m": 13.0,
-    "to_m": 16.0,
-    "ew_m": 17.6,
-    "ns_m": 17.6,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
+    "note": "the school as on the air photograph of 1946"
    }
   ],
   "colours": {

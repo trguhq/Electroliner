@@ -97,7 +97,8 @@ def glass():
         l, w, way = b['length'], b['width'], b['way']
         if b.get('ridge') == 'width': l, w, way = w, l, way + 90
         n = b.get('bays') or max(1, int(round(w / 7.0))); g = math.radians(way); across = np.array([-math.sin(g), math.cos(g)])
-        for i in range(n): c = np.array([b['x'], b['z']]) + across * w * ((i + .5) / n - .5); out.append({'kind': 'glass', 'x': float(c[0]), 'z': float(c[1]), 'way': way, 'length': l, 'width': w / n, 'seed': (1 if i else 0) | (2 if i < n - 1 else 0)})
+        k = max(1, math.ceil(l / 62.0)); along = np.array([math.cos(g), math.sin(g)])              # (a record's length goes to 63 m: a longer range is so many pieces end to end)
+        for i, j in [(i, j) for i in range(n) for j in range(k)]: c = np.array([b['x'], b['z']]) + across * w * ((i + .5) / n - .5) + along * l * ((j + .5) / k - .5); out.append({'kind': 'glass', 'x': float(c[0]), 'z': float(c[1]), 'way': way, 'length': l / k, 'width': w / n, 'seed': (1 if i else 0) | (2 if i < n - 1 else 0)})
     C = np.array([[b['x'], b['z']] for b in out]).reshape(-1, 2)
     for i, b in enumerate(out):                                              # bays read one by one: is another beside this one?
         g = math.radians(b['way']); e = np.array([math.cos(g), math.sin(g)]); d = C - C[i]
