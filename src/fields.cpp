@@ -1,0 +1,362 @@
+#include "fields.h"
+
+extern const double FIELD_TURN; extern const FieldRow FIELD_ROW;
+extern const FieldRec FIELDS[]; extern const int NFIELDS;
+extern const FieldEdge FIELD_EDGES[]; extern const int NFIELD_EDGES;
+FieldFaults FIELD_FAULTS = {0, 0, 0, 0, 0, 0, 0};
+bool FIELDS_OFF = false;
+
+namespace {
+// ---- where the edges are ----
+// The edges lie in bands of the world's z, each listed in every band it passes through. (All are moved by a millimetre or so, the
+// same for all, so that none runs exactly through a corner of the ground's own grid, which stands at round figures.)
+const double BAND = 64.0, OFFX = 0.00137, OFFZ = 0.00071;
+struct Edge { double x0, z0, x1, z1; int l, r; };
+double LOX, LOZ, HIX, HIZ; int NBANDS = 0; int *BAND_AT = nullptr, *BAND_LIST = nullptr; double* BOX = nullptr;
+int DAY = 185; bool SNOW = false;
+Edge edge(int i) { const FieldEdge& e = FIELD_EDGES[i]; return Edge{e.x0 + OFFX, e.z0 + OFFZ, e.x1 + OFFX, e.z1 + OFFZ, e.l, e.r}; }
+int band_of(double z) { return (int)m_floor((z - LOZ) / BAND); }
+int first_band(const Edge& e) { return band_of(m_min(e.z0, e.z1)); }
+void bands() {
+    if (NBANDS || !NFIELD_EDGES) return;
+    LOX = LOZ = 1e30; HIX = HIZ = -1e30; BOX = (double*)el_alloc(sizeof(double) * 4 * (usize)NFIELDS);
+    for (int f = 0; f < NFIELDS; f++) { double* b = BOX + f * 4; b[0] = b[1] = 1e30; b[2] = b[3] = -1e30; }
+    for (int i = 0; i < NFIELD_EDGES; i++) {
+        const Edge e = edge(i); const double x0 = m_min(e.x0, e.x1), x1 = m_max(e.x0, e.x1), z0 = m_min(e.z0, e.z1), z1 = m_max(e.z0, e.z1);
+        LOX = m_min(LOX, x0); HIX = m_max(HIX, x1); LOZ = m_min(LOZ, z0); HIZ = m_max(HIZ, z1);
+        for (int s = 0; s < 2; s++) { double* b = BOX + (s ? e.r : e.l) * 4; b[0] = m_min(b[0], x0); b[1] = m_min(b[1], z0); b[2] = m_max(b[2], x1); b[3] = m_max(b[3], z1); }
+    }
+    NBANDS = band_of(HIZ) + 1; BAND_AT = (int*)el_alloc(sizeof(int) * (usize)(NBANDS + 1));
+    for (int b = 0; b <= NBANDS; b++) BAND_AT[b] = 0;
+    for (int i = 0; i < NFIELD_EDGES; i++) { const Edge e = edge(i); for (int b = first_band(e); b <= band_of(m_max(e.z0, e.z1)); b++) BAND_AT[b + 1]++; }
+    for (int b = 0; b < NBANDS; b++) BAND_AT[b + 1] += BAND_AT[b];
+    BAND_LIST = (int*)el_alloc(sizeof(int) * (usize)(BAND_AT[NBANDS] + 1)); int* at = (int*)el_alloc(sizeof(int) * (usize)(NBANDS + 1)); memcpy(at, BAND_AT, sizeof(int) * (usize)(NBANDS + 1));
+    for (int i = 0; i < NFIELD_EDGES; i++) { const Edge e = edge(i); for (int b = first_band(e); b <= band_of(m_max(e.z0, e.z1)); b++) BAND_LIST[at[b]++] = i; }
+    el_free(at);
+}
+// the edges whose boxes meet a box, each once
+int edges_in(double x0, double z0, double x1, double z1, int* out, int most) {
+    bands(); if (!NBANDS || x1 < LOX || x0 > HIX || z1 < LOZ || z0 > HIZ) return 0;
+    const int a = band_of(m_max(z0, LOZ)), b = band_of(m_min(z1, HIZ)); int n = 0;
+    for (int k = a; k <= b; k++)
+        for (int q = BAND_AT[k]; q < BAND_AT[k + 1]; q++) {
+            const Edge e = edge(BAND_LIST[q]);
+            if (m_max(e.x0, e.x1) < x0 || m_min(e.x0, e.x1) > x1 || m_max(e.z0, e.z1) < z0 || m_min(e.z0, e.z1) > z1) continue;
+            const int f = first_band(e); if ((f > a ? f : a) != k) continue;      // (seen in the band before)
+            if (n < most) out[n] = BAND_LIST[q];
+            n++;
+        }
+    return n < most ? n : most;
+}
+// on which side of a -> b a point lies: above 0 on its right as seen on the map (x east, z south)
+double side(double ax, double az, double bx, double bz, double px, double pz) { return (bx - ax) * (pz - az) - (bz - az) * (px - ax); }
+
+// ---- how a field looks on the day ----
+double ease(double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+double along(const double (*q)[2], int n, double d) {               // a figure that goes by the day: given at some days, even between
+    if (d <= q[0][0]) return q[0][1];
+    for (int i = 0; i + 1 < n; i++) if (d <= q[i + 1][0]) return q[i][1] + (q[i + 1][1] - q[i][1]) * (d - q[i][0]) / (q[i + 1][0] - q[i][0]);
+    return q[n - 1][1];
+}
+struct Hue { double r, g, b; };
+Hue mix(Hue a, Hue b, double t) { return Hue{a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t}; }
+Hue operator*(Hue a, double k) { return Hue{a.r * k, a.g * k, a.b * k}; }
+Col col(Hue h) { return rgb(h.r, h.g, h.b); }
+// ground: the field's own colour; rows: of the crop as it stands, at the ground and at its top; space between rows, half the width
+// of one and its height; blot: how blotchy the ground is; shocks: 1 of oats, 2 of corn
+struct Look { Hue ground, foot, top; double space, half, high, blot; int shocks; };
+Vec<Look> LOOKS;
+// ASSUMED throughout: the usual round of the year on a Wisconsin dairy farm of the time. Oats sown in April, cut and shocked about the end
+// of July and threshed by the middle of August; corn planted about the 20th of May, "knee high by the fourth of July", over a man's
+// head by August, cut and shocked from the middle of September; hay cut three times from the middle of June.
+Look look_of(int f) {
+    const int c = FIELDS[f].crop; const double d = DAY, u = hash2(f, 11), v = hash2(f, 12), tone = 0.94 + 0.12 * hash2(f, 13);
+    const Hue soil = Hue{0.405, 0.325, 0.240} * (0.92 + 0.16 * v), dead = {0.50, 0.44, 0.27}, straw = {0.70, 0.615, 0.40};
+    const double alive = d < 95 ? 0.15 : d < 125 ? 0.15 + 0.85 * (d - 95) / 30 : d < 285 ? 1 : d < 325 ? 1 - 0.8 * (d - 285) / 40 : 0.2;
+    Look k = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, 0, 0, 0, 0.05, 0};
+    if (c == CROP_PASTURE) k.ground = mix(dead, mix(Hue{0.365, 0.420, 0.210}, Hue{0.45, 0.43, 0.24}, 0.5 * ease((d - 190) / 40)), alive), k.blot = 0.09;
+    else if (c == CROP_HAY) {
+        const double cuts[3] = {156 + 18 * u, 201 + 14 * u, 246 + 14 * u}; double since = 60;
+        for (int i = 0; i < 3; i++) if (d >= cuts[i]) since = d - cuts[i];
+        const double grown = d < 105 ? 0.05 : m_min(0.10 + 0.40 * (since < 60 ? since / 36 : (d - 105) / 50), 0.46) * (d > 290 ? 0.4 : 1);
+        const Hue lush = v < 0.4 ? Hue{0.275, 0.375, 0.185} : v < 0.75 ? Hue{0.305, 0.400, 0.195} : Hue{0.350, 0.415, 0.230}, cut = {0.49, 0.485, 0.285};
+        k.ground = mix(dead, mix(cut, lush, ease((grown - 0.1) / 0.2)), alive); k.blot = 0.04;
+        if (since < 4) k.foot = Hue{0.42, 0.45, 0.24}, k.top = Hue{0.56, 0.56, 0.33}, k.space = 5.2, k.half = 0.62, k.high = 0.34;      // mown, and raked into windrows
+        else if (grown > 0.2) k.foot = k.ground * 0.92, k.top = k.ground * 1.05, k.space = 2.4, k.half = 1.2, k.high = grown;
+    } else if (c == CROP_OATS) {
+        static const double H[][2] = {{108, 0}, {130, 0.12}, {157, 0.42}, {182, 0.95}, {198, 0.90}};
+        const double reaped = 203 + 10 * u, gone = reaped + 14 + 6 * v; const Hue green = mix(Hue{0.375, 0.450, 0.250}, Hue{0.460, 0.490, 0.305}, ease((d - 165) / 20)), gold = {0.73, 0.61, 0.35};
+        if (d < 108) k.ground = soil, k.blot = 0.10;
+        else if (d < reaped) {
+            const double h = along(H, 5, d); k.ground = mix(soil, mix(green, gold, ease((d - 183) / 18)), ease((h - 0.02) / 0.2)); k.blot = 0.05;
+            if (h > 0.2) k.foot = k.ground * 0.92, k.top = k.ground * 1.05, k.space = 2.4, k.half = 1.2, k.high = h;
+        } else { k.ground = mix(mix(straw, Hue{0.42, 0.46, 0.23}, 0.75 * ease((d - reaped - 12) / 40)), dead, ease((d - 285) / 40)); k.shocks = d < gone ? 1 : 0; }
+    } else if (c == CROP_CORN) {
+        static const double H[][2] = {{140, 0.02}, {157, 0.17}, {170, 0.36}, {185, 0.80}, {200, 1.70}, {214, 2.30}};
+        const double cut = 262 + 26 * u; const Hue young = {0.310, 0.415, 0.185}, full = {0.220, 0.335, 0.140}, ripe = {0.62, 0.52, 0.33};
+        const bool silage = v < 0.45;                                    // cut for the silo or shocked; the rest stands ripe to be husked in the field
+        if (d < 140) k.ground = soil, k.blot = 0.10;
+        else if (d < cut || (!silage && d < 318)) {
+            const double h = along(H, 6, d), dry = ease((d - 248) / 26); const Hue crop = mix(mix(young, full, ease((h - 0.3) / 1.2)), ripe, dry);
+            k.ground = mix(soil, crop * 0.86, m_clamp(0.14 + 0.62 * h, 0, 0.88)); k.blot = 0.10 - 0.05 * m_min(h, 1);
+            k.foot = crop * 0.72; k.top = mix(crop * 1.06, Hue{0.52, 0.50, 0.27}, 0.55 * ease((d - 203) / 8) * (1 - dry)); k.space = 1.07; k.half = m_min(0.10 + 0.14 * h, 0.40); k.high = h;
+        } else k.ground = mix(soil, straw, 0.45), k.blot = 0.08, k.shocks = silage && v < 0.25 && d < 330 ? 2 : 0;
+    } else if (c == CROP_VEG) {
+        const Hue kinds[3] = {{0.420, 0.495, 0.415}, {0.250, 0.355, 0.175}, {0.320, 0.415, 0.195}}; const Hue crop = kinds[(int)(u * 2.99)], muck = soil * 0.84;      // cabbage, potatoes, beets or onions
+        const double g = ease((d - 135) / 65), end = 268 + 25 * v;
+        if (d < 135 || d > end) k.ground = muck, k.blot = 0.09;
+        else k.ground = mix(muck, crop * 0.88, 0.12 + 0.62 * g), k.blot = 0.08, k.foot = crop * 0.74, k.top = crop * 1.05, k.space = 0.92, k.half = 0.12 + 0.20 * g, k.high = 0.10 + 0.34 * g;
+    } else if (c == CROP_WOODS) k.ground = Hue{0.275, 0.272, 0.165}, k.blot = 0.10;      // the floor of a wood
+    else k.ground = Hue{0.475, 0.430, 0.330}, k.blot = 0.07;                              // a farmyard's trodden ground
+    if (SNOW) {
+        const Hue snow = {0.86, 0.88, 0.93}; const double lies = c == CROP_WOODS ? 0.72 : c == CROP_CORN ? 0.86 : 0.93;
+        k.ground = mix(k.ground, snow, lies); k.space = 0; k.blot *= 0.4; k.shocks = 0;
+    }
+    k.ground = k.ground * tone; k.foot = k.foot * tone; k.top = k.top * tone; return k;
+}
+const Look& look(int f) { if (!LOOKS.n) { LOOKS.reserve(NFIELDS); for (int i = 0; i < NFIELDS; i++) LOOKS.push(look_of(i)); } return LOOKS[f]; }
+// a slow, smooth unevenness of the ground, -1 to 1: it goes by the place alone
+double lie(double x, double z) {
+    const double g = 74.0, a = x / g, b = z / g; const int i = (int)m_floor(a), j = (int)m_floor(b); const double u = ease(a - i), v = ease(b - j);
+    auto h = [&](int p, int q) { return hash2(p, q + 5000) * 2 - 1; };
+    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+}
+Col ground_of(int f, double x, double z) { const Look& k = look(f); return col(k.ground * (1 + k.blot * lie(x, z))); }
+
+// ---- cutting a triangle ----
+const int MOST_EDGES = 64, MOST_NODES = 96, MOST_HALVES = 384;
+struct Node { double x, z, y; int corner, k; double t; };               // a corner of the triangle; or on its side k, t of the way from the side's first end; or within it (k -1)
+struct Side { V3 a, b; int ia, ib; bool flip, in; };                    // a side of the triangle, its ends in an order of their own (by x, then z), so that the triangle across it finds the same points on it
+struct Half { int from, to, label; double ang; bool used; };
+double turn_of(double dx, double dz) { const double s = m_abs(dx) + m_abs(dz); if (s < 1e-30) return 0; const double p = dz / s; return dx < 0 ? 2 - p : dz < 0 ? 4 + p : p; }      // grows with the angle, 0 to 4 once round
+}
+
+void fields_season(int day, bool snow) { DAY = day > 0 ? day : 185; SNOW = snow; LOOKS.n = 0; }
+bool fields_in(double x0, double z0, double x1, double z1) { bands(); return !FIELDS_OFF && NBANDS && x1 >= LOX && x0 <= HIX && z1 >= LOZ && z0 <= HIZ; }
+int field_crop(int f) { return FIELDS[f].crop; }
+bool field_box(int f, double& x0, double& z0, double& x1, double& z1) { bands(); if (!NBANDS || f <= 0 || f >= NFIELDS) return false; const double* b = BOX + f * 4; x0 = b[0]; z0 = b[1]; x1 = b[2]; z1 = b[3]; return true; }
+int field_at(double x, double z) {
+    bands(); if (!NBANDS || x < LOX || x > HIX || z < LOZ || z > HIZ) return 0;
+    const int b = band_of(z); double near = 1e30; int f = 0;             // the first edge met with going east: the field on this side of it
+    for (int q = BAND_AT[b]; q < BAND_AT[b + 1]; q++) {
+        const Edge e = edge(BAND_LIST[q]); if ((e.z0 > z) == (e.z1 > z)) continue;
+        const double at = e.x0 + (e.x1 - e.x0) * (z - e.z0) / (e.z1 - e.z0);
+        if (at > x && at < near) { near = at; f = side(e.x0, e.z0, e.x1, e.z1, x, z) > 0 ? e.r : e.l; }
+    }
+    return f;
+}
+double field_edge_near(double x, double z, double most) {
+    int el[MOST_EDGES]; const int n = edges_in(x - most, z - most, x + most, z + most, el, MOST_EDGES); double d2 = most * most;
+    for (int i = 0; i < n; i++) {
+        const Edge e = edge(el[i]); const double dx = e.x1 - e.x0, dz = e.z1 - e.z0, t = m_clamp(((x - e.x0) * dx + (z - e.z0) * dz) / (dx * dx + dz * dz), 0, 1), px = e.x0 + dx * t - x, pz = e.z0 + dz * t - z;
+        d2 = m_min(d2, px * px + pz * pz);
+    }
+    return m_sqrt(d2);
+}
+double fields_railroad(double s, int sd) {
+    const double k = (s - FIELD_ROW.from) / FIELD_ROW.every; if (k < 0 || k > FIELD_ROW.n - 1) return 0;
+    const int i = k >= FIELD_ROW.n - 1 ? FIELD_ROW.n - 2 : (int)k; const double u = k - i; const float* w = FIELD_ROW.wide + (sd > 0 ? 1 : 0); return w[i * 2] + (w[i * 2 + 2] - w[i * 2]) * u;
+}
+
+// one of the mesh's vertices again, in a field's colour
+static u32 again(FieldMesh& m, u32 v, int f) {
+    if (!f) return v;
+    while (m.head.n <= (int)v) m.head.push(-1);
+    for (int i = m.head[(int)v]; i >= 0; i = m.list[i].next) if (m.list[i].field == f) return m.list[i].v;
+    const Vertex o = m.mb->v[(int)v]; const u32 n = m.mb->vert(V3{o.p[0], o.p[1], o.p[2]}, V3{o.n[0], o.n[1], o.n[2]}, ground_of(f, o.p[0] + m.anchor.x, o.p[2] + m.anchor.z));
+    m.list.push(FieldMesh::Again{f, n, m.head[(int)v]}); m.head[(int)v] = m.list.n - 1; return n;
+}
+int field_tri(FieldMesh& m, const u32 ix[3], const V3 P[3]) {
+    MeshBuilder& mb = *m.mb; const double area = side(P[0].x, P[0].z, P[1].x, P[1].z, P[2].x, P[2].z);
+    const double x0 = m_min(m_min(P[0].x, P[1].x), P[2].x), x1 = m_max(m_max(P[0].x, P[1].x), P[2].x), z0 = m_min(m_min(P[0].z, P[1].z), P[2].z), z1 = m_max(m_max(P[0].z, P[1].z), P[2].z);
+    if (m_abs(area) < 1e-3 || !fields_in(x0, z0, x1, z1)) { mb.tri(ix[0], ix[1], ix[2]); return 0; }
+    int el[MOST_EDGES]; const int ne = edges_in(x0, z0, x1, z1, el, MOST_EDGES);
+    Side S[3]; Node N[MOST_NODES]; int nn = 3; struct Seg { int a, b, l, r; } G[MOST_EDGES]; int ng = 0; bool odd = ne >= MOST_EDGES;
+    for (int k = 0; k < 3; k++) {
+        const int i = k, j = (k + 1) % 3; const bool flip = P[j].x < P[i].x || (P[j].x == P[i].x && P[j].z < P[i].z);
+        S[k] = Side{flip ? P[j] : P[i], flip ? P[i] : P[j], flip ? j : i, flip ? i : j, flip, false};
+        S[k].in = side(S[k].a.x, S[k].a.z, S[k].b.x, S[k].b.z, P[(k + 2) % 3].x, P[(k + 2) % 3].z) > 0; N[k] = Node{P[k].x, P[k].z, P[k].y, k, -1, 0};
+    }
+    auto within = [&](double x, double z, double y) { for (int i = 3; i < nn; i++) if (N[i].k < 0 && N[i].x == x && N[i].z == z) return i; if (nn < MOST_NODES) N[nn++] = Node{x, z, y, -1, -1, 0}; else odd = true; return nn - 1; };
+    auto height = [&](double x, double z) { const double b = side(P[0].x, P[0].z, x, z, P[2].x, P[2].z) / area, c = side(P[0].x, P[0].z, P[1].x, P[1].z, x, z) / area; return P[0].y + (P[1].y - P[0].y) * b + (P[2].y - P[0].y) * c; };
+    for (int i = 0; i < ne && !odd; i++) {
+        const Edge e = edge(el[i]); bool ia = true, ib = true; int hit[3], nh = 0;
+        for (int k = 0; k < 3; k++) {
+            const Side& q = S[k]; const bool sa = side(q.a.x, q.a.z, q.b.x, q.b.z, e.x0, e.z0) > 0, sb = side(q.a.x, q.a.z, q.b.x, q.b.z, e.x1, e.z1) > 0;
+            if (sa != q.in) ia = false;
+            if (sb != q.in) ib = false;
+            if (sa == sb) continue;
+            const double oa = side(e.x0, e.z0, e.x1, e.z1, q.a.x, q.a.z), ob = side(e.x0, e.z0, e.x1, e.z1, q.b.x, q.b.z);
+            if ((oa > 0) == (ob > 0)) continue;
+            const double t = oa / (oa - ob); if (nn >= MOST_NODES) { odd = true; break; }
+            N[nn] = Node{q.a.x + (q.b.x - q.a.x) * t, q.a.z + (q.b.z - q.a.z) * t, q.a.y + (q.b.y - q.a.y) * t, -1, k, t}; hit[nh++] = nn++;
+        }
+        if (nh != (ia && ib ? 0 : ia != ib ? 1 : 2)) { if (nh || ia || ib) odd = true; continue; }      // (none within and none crossed: it only passes near)
+        int a, b;
+        if (nh == 2) { a = hit[0]; b = hit[1]; if ((N[b].x - N[a].x) * (e.x1 - e.x0) + (N[b].z - N[a].z) * (e.z1 - e.z0) < 0) { const int h = a; a = b; b = h; } }
+        else { a = ia ? within(e.x0, e.z0, height(e.x0, e.z0)) : hit[0]; b = ib ? within(e.x1, e.z1, height(e.x1, e.z1)) : hit[0]; }
+        G[ng++] = Seg{a, b, e.l, e.r};
+    }
+    if (odd || !ng) {
+        if (odd) FIELD_FAULTS.odd++;
+        const int f = field_at((P[0].x + P[1].x + P[2].x) / 3, (P[0].z + P[1].z + P[2].z) / 3);
+        mb.tri(again(m, ix[0], f), again(m, ix[1], f), again(m, ix[2], f)); if (f) FIELD_FAULTS.whole++; return f;
+    }
+    FIELD_FAULTS.cut++; FIELD_FAULTS.areaIn += m_abs(area) / 2;
+    // the lines within the triangle and its sides, each both ways, with what lies on its left as x and z are drawn on paper (the map's right)
+    Half H[MOST_HALVES]; int nh = 0;
+    auto both = [&](int a, int b, int left, int right) {
+        if (a == b || nh + 2 > MOST_HALVES) return;
+        const double dx = N[b].x - N[a].x, dz = N[b].z - N[a].z; H[nh++] = Half{a, b, left, turn_of(dx, dz), false}; H[nh++] = Half{b, a, right, turn_of(-dx, -dz), false};
+    };
+    for (int i = 0; i < ng; i++) both(G[i].a, G[i].b, G[i].r, G[i].l);
+    for (int k = 0; k < 3; k++) {
+        int on[MOST_NODES], c = 0; on[c++] = k;
+        for (int i = 3; i < nn; i++) if (N[i].k == k) { int at = c++; const double t = S[k].flip ? 1 - N[i].t : N[i].t; while (at > 1 && (S[k].flip ? 1 - N[on[at - 1]].t : N[on[at - 1]].t) > t) { on[at] = on[at - 1]; at--; } on[at] = i; }
+        on[c++] = (k + 1) % 3;
+        for (int i = 0; i + 1 < c; i++) both(on[i], on[i + 1], area > 0 ? -1 : -2, area > 0 ? -2 : -1);      // (-1: within, not known; -2: outside)
+    }
+    // colours and lights at the new points: the triangle's own, as they lie between its corners
+    auto make = [&](int n, int f) -> u32 {
+        const Node& q = N[n]; if (q.corner >= 0) return again(m, ix[q.corner], f);
+        double nx, ny, nz, c[3];
+        if (q.k >= 0) {
+            const Vertex &a = mb.v[(int)ix[S[q.k].ia]], &b = mb.v[(int)ix[S[q.k].ib]]; const double t = q.t; nx = a.n[0] + (b.n[0] - a.n[0]) * t; ny = a.n[1] + (b.n[1] - a.n[1]) * t; nz = a.n[2] + (b.n[2] - a.n[2]) * t;
+            for (int i = 0; i < 3; i++) c[i] = a.c[i] + ((double)b.c[i] - a.c[i]) * t;
+        } else {
+            const Vertex &a = mb.v[(int)ix[0]], &b = mb.v[(int)ix[1]], &d = mb.v[(int)ix[2]]; const double u = side(P[0].x, P[0].z, q.x, q.z, P[2].x, P[2].z) / area, v = side(P[0].x, P[0].z, P[1].x, P[1].z, q.x, q.z) / area, w = 1 - u - v;
+            nx = a.n[0] * w + b.n[0] * u + d.n[0] * v; ny = a.n[1] * w + b.n[1] * u + d.n[1] * v; nz = a.n[2] * w + b.n[2] * u + d.n[2] * v;
+            for (int i = 0; i < 3; i++) c[i] = a.c[i] * w + b.c[i] * u + d.c[i] * v;
+        }
+        const Col cl = f ? ground_of(f, q.x, q.z) : Col{(u8)(c[0] + 0.5), (u8)(c[1] + 0.5), (u8)(c[2] + 0.5), 255};
+        return mb.vert(V3{q.x, q.y, q.z} - m.anchor, normalize(V3{nx, ny, nz}), cl);
+    };
+    for (int s = 0; s < nh; s++) {
+        if (H[s].used || H[s].label == -2) continue;
+        int loop[MOST_NODES * 2], n = 0, f = -1, h = s; bool outer = false;
+        do {
+            H[h].used = true; if (n < MOST_NODES * 2) loop[n++] = H[h].from;
+            if (H[h].label == -2) outer = true; else if (H[h].label >= 0) { if (f >= 0 && f != H[h].label) FIELD_FAULTS.labels++; f = H[h].label; }
+            int best = h ^ 1; double turn = 9;                           // on by the way next to the one just come, clockwise from it: round the face on the left
+            for (int i = 0; i < nh; i++) if (H[i].from == H[h].to && i != (h ^ 1)) { double d = H[h ^ 1].ang - H[i].ang; if (d <= 0) d += 4; if (d < turn) { turn = d; best = i; } }
+            h = best;
+        } while (h != s && !H[h].used);
+        if (outer || n < 3) continue;
+        if (f < 0) { FIELD_FAULTS.labels++; f = 0; }
+        u32 vi[MOST_NODES * 2]; for (int i = 0; i < n; i++) vi[i] = make(loop[i], f);
+        // cut up into triangles, the best-shaped corner first; every point on its edge keeps its place in one, so that nothing gapes
+        int at[MOST_NODES * 2]; for (int i = 0; i < n; i++) at[i] = i;
+        while (n >= 3) {
+            int best = -1; double shape = -1; bool clean = false;
+            for (int i = 0; i < n; i++) {
+                const Node &a = N[loop[at[(i + n - 1) % n]]], &b = N[loop[at[i]]], &c = N[loop[at[(i + 1) % n]]]; const double ar = side(a.x, a.z, b.x, b.z, c.x, c.z);
+                if (ar <= 0) continue;
+                bool bare = true;
+                for (int j = 0; j < n && bare; j++) {
+                    if (j == i || j == (i + 1) % n || j == (i + n - 1) % n) continue;
+                    const Node& p = N[loop[at[j]]]; if (&p == &a || &p == &b || &p == &c) continue;
+                    if (side(a.x, a.z, b.x, b.z, p.x, p.z) >= 0 && side(b.x, b.z, c.x, c.z, p.x, p.z) >= 0 && side(c.x, c.z, a.x, a.z, p.x, p.z) >= 0) bare = false;
+                }
+                const double l = m_max(m_max((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z), (b.x - c.x) * (b.x - c.x) + (b.z - c.z) * (b.z - c.z)), (c.x - a.x) * (c.x - a.x) + (c.z - a.z) * (c.z - a.z)), q = ar / l;
+                if ((bare && !clean) || (bare == clean && q > shape)) { best = i; shape = q; clean = bare; }
+            }
+            if (best < 0) break;                                          // (what is left lies in one line)
+            if (!clean) FIELD_FAULTS.ears++;
+            const int i = best, a = at[(i + n - 1) % n], b = at[i], c = at[(i + 1) % n];
+            FIELD_FAULTS.areaOut += side(N[loop[a]].x, N[loop[a]].z, N[loop[b]].x, N[loop[b]].z, N[loop[c]].x, N[loop[c]].z) / 2;
+            if (area > 0) mb.tri(vi[a], vi[b], vi[c]); else mb.tri(vi[a], vi[c], vi[b]);
+            for (int j = i; j + 1 < n; j++) at[j] = at[j + 1];
+            n--;
+        }
+    }
+    return -1;
+}
+
+// ---- the crops beside the track ----
+// The rows are lines of the survey's own directions, the same for the whole country; on a triangle each has the piece that crosses it, on the
+// triangle's own plane, so it stands on the ground everywhere and goes on without a break on the next. Short of a field's edge every row stops,
+// the same way whichever triangle asks. They sink into the ground towards the strip's edge.
+static void shock(MeshBuilder& mb, V3 b, double r, double h, Hue foot, Hue top, int seed) {      // sheaves of oats or bundles of corn stood together, tied near the top
+    const double t = 2 * PI * hash2(seed, 3); const int K = 6; u32 v[K];
+    for (int k = 0; k < K; k++) { const double a = t + 2 * PI * k / K; const V3 o = {m_cos(a), 0, m_sin(a)}; v[k] = mb.vert(b + o * r + V3{0, -0.08, 0}, normalize(o + V3{0, 0.35, 0}), col(foot * (0.88 + 0.24 * hash2(seed, 10 + k)))); }
+    u32 w[K];
+    for (int k = 0; k < K; k++) { const double a = t + 2 * PI * k / K; const V3 o = {m_cos(a), 0, m_sin(a)}; w[k] = mb.vert(b + o * (r * 0.34) + V3{0, h * 0.80, 0}, normalize(o + V3{0, 0.35, 0}), col(top * (0.92 + 0.16 * hash2(seed, 20 + k)))); }
+    const u32 tip = mb.vert(b + V3{0, h, 0}, V3{0, 1, 0}, col(top * 1.05));
+    for (int k = 0; k < K; k++) { const int j = (k + 1) % K; mb.tri(v[k], w[k], v[j]); mb.tri(v[j], w[k], w[j]); mb.tri(w[k], tip, w[j]); }
+}
+void field_rows(MeshBuilder& mb, V3 anchor, const RowTri& T) {
+    const double FADE0 = 76, FADE1 = 93;                                 // (the strip ends at 95 m)
+    const V3* P = T.P; const double area = side(P[0].x, P[0].z, P[1].x, P[1].z, P[2].x, P[2].z); if (m_abs(area) < 0.05 || m_min(m_min(T.out[0], T.out[1]), T.out[2]) >= FADE1) return;
+    const double x0 = m_min(m_min(P[0].x, P[1].x), P[2].x), x1 = m_max(m_max(P[0].x, P[1].x), P[2].x), z0 = m_min(m_min(P[0].z, P[1].z), P[2].z), z1 = m_max(m_max(P[0].z, P[1].z), P[2].z);
+    int el[MOST_EDGES]; const int ne = edges_in(x0 - 3, z0 - 3, x1 + 3, z1 + 3, el, MOST_EDGES);
+    int fs[16], nf = 0; if (T.field > 0) fs[nf++] = T.field;
+    else for (int i = 0; i < ne; i++) { const Edge e = edge(el[i]); for (int s = 0; s < 2; s++) { const int f = s ? e.r : e.l; bool have = f == 0; for (int k = 0; k < nf; k++) have = have || fs[k] == f; if (!have && nf < 16) fs[nf++] = f; } }
+    auto height = [&](double x, double z, double& out) {
+        const double b = side(P[0].x, P[0].z, x, z, P[2].x, P[2].z) / area, c = side(P[0].x, P[0].z, P[1].x, P[1].z, x, z) / area;
+        out = T.out[0] + (T.out[1] - T.out[0]) * b + (T.out[2] - T.out[0]) * c; return P[0].y + (P[1].y - P[0].y) * b + (P[2].y - P[0].y) * c;
+    };
+    const double ct = m_cos(FIELD_TURN), st = m_sin(FIELD_TURN);
+    for (int q = 0; q < nf; q++) {
+        const int f = fs[q]; const Look& k = look(f); const double lean = k.half > 1 ? 0.30 : 0.80, rise = m_sqrt(1 - lean * lean);      // (a stand without rows is one gently ribbed cover)
+        const double dx = FIELDS[f].way ? -st : ct, dz = FIELDS[f].way ? ct : st, px = -dz, pz = dx;      // along a row, and across to the next
+        if (k.shocks) {                                                   // in rows, as the binder dropped the sheaves
+            const double su = k.shocks == 1 ? 9.0 : 11.0, sv = k.shocks == 1 ? 12.0 : 11.0; double u0 = 1e30, u1 = -1e30, v0 = 1e30, v1 = -1e30;
+            for (int i = 0; i < 3; i++) { const double u = P[i].x * dx + P[i].z * dz, v = P[i].x * px + P[i].z * pz; u0 = m_min(u0, u); u1 = m_max(u1, u); v0 = m_min(v0, v); v1 = m_max(v1, v); }
+            for (int i = (int)m_floor(u0 / su) - 1; i <= (int)m_floor(u1 / su) + 1; i++)
+                for (int j = (int)m_floor(v0 / sv) - 1; j <= (int)m_floor(v1 / sv) + 1; j++) {
+                    const double u = (i + 0.3 * hash2(i, j + 77)) * su, v = (j + 0.12 * hash2(j, i + 78)) * sv, x = u * dx + v * px, z = u * dz + v * pz; bool in = true;
+                    for (int s = 0; s < 3 && in; s++) {                    // (on a side two triangles share it is in one of them, and only one)
+                        const V3 &a = P[s], &b = P[(s + 1) % 3], &c = P[(s + 2) % 3]; const bool fl = b.x < a.x || (b.x == a.x && b.z < a.z); const V3 &p = fl ? b : a, &r = fl ? a : b;
+                        in = (side(p.x, p.z, r.x, r.z, x, z) > 0) == (side(p.x, p.z, r.x, r.z, c.x, c.z) > 0);
+                    }
+                    if (!in || (ne && (field_at(x, z) != f || field_edge_near(x, z, 3.5) < 3.4))) continue;
+                    double o; const double y = height(x, z, o); if (o > 94) continue;
+                    if (k.shocks == 1) shock(mb, V3{x, y, z} - anchor, 0.72, 1.35, Hue{0.66, 0.55, 0.30}, Hue{0.82, 0.71, 0.42}, i * 131 + j); else shock(mb, V3{x, y, z} - anchor, 0.95, 2.15, Hue{0.55, 0.46, 0.28}, Hue{0.70, 0.60, 0.38}, i * 131 + j);
+                }
+        }
+        if (k.space <= 0 || k.high <= 0.01) continue;
+        const double clear = k.half > 1 ? 1.5 : k.half + 0.65; double w0 = 1e30, w1 = -1e30, W[3], U[3];
+        for (int i = 0; i < 3; i++) { W[i] = P[i].x * px + P[i].z * pz; U[i] = P[i].x * dx + P[i].z * dz; w0 = m_min(w0, W[i]); w1 = m_max(w1, W[i]); }
+        for (int r = (int)m_floor(w0 / k.space) + 1; r * k.space <= w1; r++) {
+            const double w = r * k.space; double t0 = 1e30, t1 = -1e30;
+            for (int s = 0; s < 3; s++) {                                  // where it crosses the triangle's sides, reckoned from the same end whichever triangle it is
+                int a = s, b = (s + 1) % 3; if (P[b].x < P[a].x || (P[b].x == P[a].x && P[b].z < P[a].z)) { const int h = a; a = b; b = h; }
+                if ((W[a] > w) == (W[b] > w)) continue;
+                const double t = U[a] + (U[b] - U[a]) * ((w - W[a]) / (W[b] - W[a])); t0 = m_min(t0, t); t1 = m_max(t1, t);
+            }
+            if (t1 - t0 < 0.02) continue;
+            double A[12], B[12]; bool ca[12], cb[12]; int n = 1; A[0] = t0; B[0] = t1; ca[0] = cb[0] = false;
+            for (int i = 0; i < ne; i++) {                                 // taken off it: what lies within `clear` of any edge, the shape of a rod with round ends
+                const Edge e = edge(el[i]); const double lx = e.x1 - e.x0, lz = e.z1 - e.z0, l = m_sqrt(lx * lx + lz * lz), ex = lx / l, ez = lz / l, ox = w * px - e.x0, oz = w * pz - e.z0; double lo = 1e30, hi = -1e30;
+                const double a0 = ox * ex + oz * ez, a1 = dx * ex + dz * ez, b0 = ex * oz - ez * ox, b1 = ex * dz - ez * dx; double p0 = -1e30, p1 = 1e30;
+                if (m_abs(a1) > 1e-9) { const double c0 = -a0 / a1, c1 = (l - a0) / a1; p0 = m_min(c0, c1); p1 = m_max(c0, c1); } else if (a0 < 0 || a0 > l) p1 = -1e30;
+                if (m_abs(b1) > 1e-9) { const double c0 = (-clear - b0) / b1, c1 = (clear - b0) / b1; p0 = m_max(p0, m_min(c0, c1)); p1 = m_min(p1, m_max(c0, c1)); } else if (m_abs(b0) > clear) p1 = -1e30;
+                if (p1 > p0) { lo = p0; hi = p1; }
+                for (int s = 0; s < 2; s++) { const double cx = w * px - (s ? e.x1 : e.x0), cz = w * pz - (s ? e.z1 : e.z0), h = cx * dx + cz * dz, disc = h * h - (cx * cx + cz * cz - clear * clear); if (disc > 0) { const double g = m_sqrt(disc); lo = m_min(lo, -h - g); hi = m_max(hi, -h + g); } }
+                if (hi <= lo) continue;
+                for (int j = 0, was = n; j < was; j++) {
+                    if (hi <= A[j] || lo >= B[j]) continue;
+                    if (lo > A[j] && hi < B[j]) { if (n < 12) { A[n] = hi; B[n] = B[j]; ca[n] = true; cb[n] = cb[j]; n++; } B[j] = lo; cb[j] = true; }
+                    else if (lo > A[j]) { B[j] = lo; cb[j] = true; } else if (hi < B[j]) { A[j] = hi; ca[j] = true; } else B[j] = A[j];
+                }
+            }
+            const double stand = 0.93 + 0.14 * hash2(r, f + 400);
+            for (int i = 0; i < n; i++) {
+                if (B[i] - A[i] < 0.10) continue;
+                const double mt = (A[i] + B[i]) / 2; if (ne && field_at(w * px + mt * dx, w * pz + mt * dz) != f) continue;
+                u32 v[6]; bool any = false; double hs[2];
+                for (int e = 0; e < 2; e++) {
+                    const double t = e ? B[i] : A[i], x = w * px + t * dx, z = w * pz + t * dz; double o, o2; const double y = height(x, z, o), in = m_clamp((FADE1 - o) / (FADE1 - FADE0), 0, 1), h = hs[e] = k.high * in * (stand + 0.10 * lie(x * 9, z * 9)), hw = k.half;
+                    if (in > 0) any = true;
+                    const double xl = x - px * hw, zl = z - pz * hw, xr = x + px * hw, zr = z + pz * hw, yl = height(xl, zl, o2), yr = height(xr, zr, o2); const Hue gr = k.ground * (1 + k.blot * lie(x, z));
+                    const Col foot = col(mix(gr, k.foot, in) * (0.96 + 0.08 * hash2(r, f + 401))), top = col(mix(gr, k.top, in) * (0.95 + 0.10 * hash2(r, f + 402)));
+                    v[e * 3] = mb.vert(V3{xl, yl - 0.05, zl} - anchor, V3{-px * lean, rise, -pz * lean}, foot); v[e * 3 + 1] = mb.vert(V3{x, y + h - 0.05 * (1 - in), z} - anchor, V3{0, 1, 0}, top); v[e * 3 + 2] = mb.vert(V3{xr, yr - 0.05, zr} - anchor, V3{px * lean, rise, pz * lean}, foot);
+                }
+                if (!any) { mb.v.n -= 6; continue; }
+                mb.tri(v[0], v[1], v[3]); mb.tri(v[3], v[1], v[4]); mb.tri(v[1], v[2], v[4]); mb.tri(v[4], v[2], v[5]);
+                if (ca[i] && hs[0] > 0.06) mb.tri(v[0], v[2], v[1]);
+                if (cb[i] && hs[1] > 0.06) mb.tri(v[3], v[4], v[5]);
+            }
+        }
+    }
+}

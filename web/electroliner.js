@@ -83,7 +83,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       float d = length(vView) * uFogK * uHaze * (1.0 - 0.55 * vLamp);
       float f = mix(exp(-d * d), 1.0, uUnlit);
       // pools of lamplight on the ground fade out with distance: far off, only the lamp itself shows
-      float fade = mix(1.0, clamp((380.0 - length(vView)) / 240.0, 0.0, 1.0), uFade);
+      // a mesh that melts away (uFade 2: the rows of a field's crop) is whole to 110 m and gone at 260 m (src/gfx.h, DRAW_MELT)
+      float fade = uFade > 1.5 ? clamp((260.0 - length(vView)) / 150.0, 0.0, 1.0) : mix(1.0, clamp((380.0 - length(vView)) / 240.0, 0.0, 1.0), uFade);
       #ifdef BEAM
       vec3 c = vColor.rgb;
       if (uBeamN > 0) {
@@ -191,12 +192,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
       if (beamN) gl.uniform1i(U.uBeamN, flags & 502 ? 0 : beamN);      // not the sky, a glow, what is seen through haze, a car's inside or the name boards (src/gfx.h, DRAW_NO_BEAM: 2 + 4 + 16 + 32 + 64 + 128 + 256)
-      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
+      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, flags & 512 ? 2 : (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
       if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
       gl.depthMask(!blend && !sky);
       // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
       if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }
-      else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
+      else { if (flags & 512) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
       stats.draws++;

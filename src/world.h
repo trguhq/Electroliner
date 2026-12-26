@@ -22,7 +22,7 @@ const double TRACK_SPACING = 3.96;   // ASSUMED 13 ft track centres; second trac
 
 // The time of year as it shows in the landscape.
 enum { LEAF_BARE, LEAF_NEW, LEAF_FULL, LEAF_TURNING };
-struct Season { int leaves; bool snow; double green; };     // green: how alive the grass is, 1 in summer
+struct Season { int leaves; bool snow; double green; int day = 0; };     // green: how alive the grass is, 1 in summer
 const double LAKE_LEVEL = 176.5;        // m; the lake stands at 175.2 in the elevation data, the lowest land some metres higher
 const double LAKE_SURFACE = 175.4;      // where its surface is drawn, and that of every river and harbour joined to it
 Col world_water_colour(double h);       // one colour for all water (ice in snow); h in 0..1 varies it a little
@@ -39,7 +39,7 @@ Season season_of(int dayOfYear);                            // ASSUMED typical d
 const int WIDE_BANDS = 8;
 const double WIDE_BAND = 200.0, WIDE_NEAR = 200.0, WIDE_KEEP = 300.0;
 struct WideBand { float lo[3], hi[3]; int first, count; Mesh close; };
-struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; Mesh crops; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
 // the open lattice of steel towers and catenary bridges, drawn while the section is within Quality::lattice of the eye, and the
 // same members as plain solid ones, drawn beyond it; lightT, lightLo, lightHi: the box that holds all of its lamplight,
 // lying along the track (lightT: the level direction of the line there; the box's corners from the anchor as x along
@@ -100,7 +100,10 @@ const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern con
 // coordinates, with its corners' colours. world_audit builds every section's ground and water and every tile of far ground
 // within reach of the track once, for that, and keeps none of it.
 extern void (*WORLD_AUDIT_TRI)(V3 a, V3 b, V3 c, Col ca, Col cb, Col cc, int kind);
-void world_audit(World& w);
+// (`from` and `to`: only what lies beside this much of the line; the farm land's check, tools/shot.cpp FIELDCHECK, asks for
+// a stretch, for word of each mesh as it begins, tiles as well as sections, and for the rows of its crops)
+void world_audit(World& w, double from = -1e30, double to = 1e30);
+extern void (*WORLD_AUDIT_MESH)(int kind, int which); extern void (*WORLD_AUDIT_ROWS)(const MeshBuilder& rows, V3 anchor);      // kind: 0 a section, 1 a tile
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // one high-tension tower of form k (0 the first, 1 the second: src/world.cpp, TowerForm) at the origin, its arms along x:
 // its legs and insulators into mb, the tower as drawn near into nb, the plain one into fb (the renderer tool's TOWERFORM)

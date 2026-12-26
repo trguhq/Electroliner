@@ -2027,7 +2027,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     memset((void*)g->crossings, 0, sizeof(g->crossings));
     g->world.dir = t.dir;
     Season se = season_of(dayOfYear);
-    if (!g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green) {
+    if (!g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green || se.day - g->world.season.day > 4 || g->world.season.day - se.day > 4) {      // (the crops go by the day itself: src/fields.cpp)
         world_set_season(g->world, se);
         if (g->stations.id) { mesh_free(g->stations); mesh_free(g->stationLights); }
         for (int i = 0; i < g->nev; i++) { mesh_free(g->ev[i].nearM); mesh_free(g->ev[i].farM); mesh_free(g->ev[i].inM); }
@@ -3157,6 +3157,14 @@ void sim_draw(int w, int h) {
         double d = length(g->ev[i].at - eye);
         if (g->ev[i].nearM.nBlend && d < EV_NEAR) items[n++] = {&g->ev[i].nearM, Placement{g->ev[i].at, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
     }
+    // the crops in their rows beside the track, in every section whose own are near enough to be seen (gfx.h, DRAW_MELT): after the ground
+    // of all of them, which shows through where they thin away
+    auto crops = [&]() {
+        for (int i = 0; i < g->world.nsections; i++) {
+            const Section& s = g->world.sections[i]; if (!s.loaded || !s.crops.id) continue;
+            if (length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) < MELT_END + SECTION_LEN / 2 + STRIP_HALF) draw(v, s.crops, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_MELT);
+        }
+    };
     for (int i = 0; i < g->world.nsections; i++) {
         const Section& s = g->world.sections[i];
         if (!s.loaded) continue;
@@ -3184,6 +3192,7 @@ void sim_draw(int w, int h) {
             if (s.wide.nBlend && n < 120) items[n++] = {&s.wide, p, length(mid - eye) + 1e4 - 0.02};
         }
     }
+    crops();
     SIM_DRAW_PART = 7;
     static Placement coachP[NSL_MAX_CARS]; static int coachT[NSL_MAX_CARS];
     for (int c = 0; c < g->coachCars; c++) {                         // the player's train of coaches

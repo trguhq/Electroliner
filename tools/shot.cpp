@@ -32,6 +32,77 @@ static bool skip(const char* name) {
 // half a metre above it: land that was sunk to be flooded), ground that carries a water colour, the dry ground outside
 // that is drawn more than half a metre under the ground everything stands on, and the largest single patch of dry land
 // inside and of water outside. Squares that nothing was built over (out of the tiles' reach) are not counted.
+// The check of the farm land's ground (src/fields.h). Every section's strip and every tile beside a stretch of the line is laid twice, whole and
+// cut along the fields' edges, and of each mesh is found: its area on the plan; the triangles that lie the wrong way up; and the edges that only one
+// triangle has. A mesh cut without a gap, an overlap or a point standing on another's edge has the same area as the whole one, none the wrong way
+// up, and edges to itself only round its outside, as long as the whole one's. Then the points the cutting made on the line between two sections:
+// each must be the other section's too. And the rows of the crops: of the pieces along one line none may lie over another.
+#include <map>
+#include <vector>
+#include <algorithm>
+#include "../src/fields.h"
+extern const double FIELD_TURN;
+namespace fc {
+struct Pt { float x, y, z; bool operator<(const Pt& o) const { return x != o.x ? x < o.x : y != o.y ? y < o.y : z < o.z; } };
+struct Mesh3 { int kind, which; double area = 0; long tris = 0, up = 0, down = 0, slim = 0; std::map<std::pair<Pt, Pt>, int> open; };
+static std::vector<Mesh3> M; static V3 O;
+static void mesh(int kind, int which) { Mesh3 m; m.kind = kind; m.which = which; M.push_back(m); }
+static void tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind) return;
+    Mesh3& m = M.back(); const double A = ((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) / 2; m.area += fabs(A); m.tris++; if (A > 2e-3) m.up++; else if (A < -2e-3) m.down++;      // (a sliver finer than the figures are kept to can fall either way)
+    const double l = fmax(hypot(b.x - a.x, b.z - a.z), fmax(hypot(c.x - b.x, c.z - b.z), hypot(a.x - c.x, a.z - c.z))); if (fabs(A) * 2 / (l * l + 1e-12) < 1e-4) m.slim++;
+    auto P = [&](V3 p) { return Pt{(float)(p.x - O.x), (float)(p.y - O.y), (float)(p.z - O.z)}; }; const Pt q[3] = {P(a), P(b), P(c)};
+    for (int k = 0; k < 3; k++) { const Pt &u = q[k], &v = q[(k + 1) % 3]; auto back = m.open.find({v, u}); if (back != m.open.end()) { if (--back->second == 0) m.open.erase(back); } else m.open[{u, v}]++; }
+}
+struct Row { int dir; double off, a, b; }; static std::vector<Row> R; static long NV = 0;
+static void rows(const MeshBuilder& mb, V3 at) {
+    NV += mb.v.n;
+    for (int i = 0; i + 5 < mb.v.n; i += 6) {
+        const float *p = mb.v.d[i + 1].p, *q = mb.v.d[i + 4].p; const double x0 = p[0] + at.x, z0 = p[2] + at.z, x1 = q[0] + at.x, z1 = q[2] + at.z, l = hypot(x1 - x0, z1 - z0); double dx = (x1 - x0) / l, dz = (z1 - z0) / l; const int d = fabs(dx) > fabs(dz);
+        if (d ? dx < 0 : dz < 0) { dx = -dx; dz = -dz; }
+        const double th = FIELD_TURN, ux = d ? cos(th) : -sin(th), uz = d ? sin(th) : cos(th), s0 = x0 * ux + z0 * uz, s1 = x1 * ux + z1 * uz; R.push_back(Row{d, -x0 * uz + z0 * ux, fmin(s0, s1), fmax(s0, s1)});
+    }
+}
+static int run(Sim& s) {
+    double a = 131900, b = 136800, doy = 157; sscanf(getenv("FIELDCHECK"), "%lf,%lf,%lf", &a, &b, &doy); world_set_season(s.world, season_of((int)doy)); world_requality(s.world);
+    O = route_frame(*s.world.route, (a + b) / 2).p; O.x = floor(O.x / 25) * 25; O.y = floor(O.y); O.z = floor(O.z / 25) * 25;
+    std::vector<Mesh3> W; double ms[2]; WORLD_AUDIT_TRI = tri; WORLD_AUDIT_MESH = mesh;
+    for (int cut = 0; cut < 2; cut++) { FIELDS_OFF = !cut; WORLD_AUDIT_ROWS = cut ? rows : nullptr; M.clear(); const clock_t t = clock(); world_audit(s.world, a, b); ms[cut] = (double)(clock() - t) * 1000 / CLOCKS_PER_SEC; if (!cut) W = M; }
+    WORLD_AUDIT_TRI = nullptr; WORLD_AUDIT_MESH = nullptr; WORLD_AUDIT_ROWS = nullptr;
+    long bad = 0; double worstA = 0, worstE = 0;
+    for (int kind = 0; kind < 2; kind++) {
+        long n = 0, t0 = 0, t1 = 0, turned = 0, slim0 = 0, slim1 = 0; double A0 = 0, A1 = 0, E0 = 0, E1 = 0;
+        for (size_t i = 0; i < M.size(); i++) {
+            const Mesh3 &w = W[i], &c = M[i]; if (c.kind != kind) continue;
+            auto len = [](const Mesh3& m) { double l = 0; for (auto& e : m.open) l += e.second * hypot(e.first.first.x - e.first.second.x, e.first.first.z - e.first.second.z); return l; };
+            const double e0 = len(w), e1 = len(c); const long tw = std::min(w.up, w.down), tc = std::min(c.up, c.down); n++; t0 += w.tris; t1 += c.tris; A0 += w.area; A1 += c.area; E0 += e0; E1 += e1; turned += tc - tw; slim0 += w.slim; slim1 += c.slim;
+            worstA = fmax(worstA, fabs(w.area - c.area)); worstE = fmax(worstE, fabs(e0 - e1));
+            if (fabs(w.area - c.area) > 0.02 || fabs(e0 - e1) > 0.05 || tc != tw) { if (bad < 12) printf("  FAULT %s %d: area %.4f -> %.4f, open edges %.3f -> %.3f m, wrong way up %ld -> %ld\n", kind ? "tile" : "section", c.which, w.area, c.area, e0, e1, tw, tc); bad++; }
+        }
+        printf("%s %ld: triangles %ld -> %ld; area %.3f -> %.3f sq m; open edges %.2f -> %.2f m; wrong way up %+ld; slivers %ld -> %ld\n", kind ? "tiles" : "sections", n, t0, t1, A0, A1, E0, E1, turned, slim0, slim1);
+    }
+    printf("the worst single mesh: area out by %.5f sq m, open edges by %.4f m; faulty meshes: %ld\n", worstA, worstE, bad);
+    // the points on the edges between sections
+    std::map<std::pair<int, int>, std::vector<std::pair<Pt, int>>> at; for (const Mesh3& m : M) if (m.kind == 0) for (auto& e : m.open) for (const Pt& p : {e.first.first, e.first.second}) at[{(int)floor(p.x), (int)floor(p.z)}].push_back({p, m.which});
+    std::map<Pt, int> had; for (const Mesh3& m : W) if (m.kind == 0) for (auto& e : m.open) { had[e.first.first] = 1; had[e.first.second] = 1; }
+    long made = 0, alone = 0; double off = 0;
+    for (const Mesh3& m : M) if (m.kind == 0) for (auto& e : m.open) {
+        const Pt p = e.first.first; if (had.count(p)) continue;
+        double sg, lat; route_locate(*s.world.route, p.x + O.x, p.z + O.z, sg, lat); if (fabs(lat) > STRIP_HALF - 0.5) continue;      // (the strip's outer edge has no neighbour)
+        const double r = sg / SECTION_LEN - floor(sg / SECTION_LEN + 0.5); if (fabs(r) * SECTION_LEN > 0.5 || sg < a + 1 || sg > b - 1) continue;
+        made++; double best = 1e9; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { auto f = at.find({(int)floor(p.x) + i, (int)floor(p.z) + j}); if (f != at.end()) for (auto& q : f->second) if (q.second != m.which) best = fmin(best, sqrt((q.first.x - p.x) * (q.first.x - p.x) + (q.first.y - p.y) * (q.first.y - p.y) + (q.first.z - p.z) * (q.first.z - p.z))); }
+        if (best > 0.002) alone++; else off = fmax(off, best);
+    }
+    printf("points made on the line between two sections: %ld, without their like in the next: %ld (the rest within %.5f m)\n", made, alone, off);
+    // the rows
+    std::sort(R.begin(), R.end(), [](const Row& p, const Row& q) { return p.dir != q.dir ? p.dir < q.dir : fabs(p.off - q.off) > 0.004 ? p.off < q.off : p.a < q.a; }); long over = 0; double most = 0, all = 0;
+    for (size_t i = 0; i < R.size(); i++) { all += R[i].b - R[i].a; if (i && R[i].dir == R[i - 1].dir && fabs(R[i].off - R[i - 1].off) <= 0.004 && R[i].a < R[i - 1].b - 0.003) { over++; most = fmax(most, R[i - 1].b - R[i].a); } }
+    printf("rows: %zu pieces, %.1f km, %ld vertices; pieces that lie over another: %ld (by %.3f m at most)\n", R.size(), all / 1000, NV, over, most);
+    printf("cut %ld triangles, left whole within one field %ld; could not be cut: %ld, faces of two fields: %ld, corners cut badly: %ld; area cut %.4f, laid %.4f\n", FIELD_FAULTS.cut, FIELD_FAULTS.whole, FIELD_FAULTS.odd, FIELD_FAULTS.labels, FIELD_FAULTS.ears, FIELD_FAULTS.areaIn, FIELD_FAULTS.areaOut);
+    printf("time to lay it all: %.0f ms whole, %.0f ms cut and with its rows (%zu meshes)\n", ms[0], ms[1], M.size());
+    return bad || alone || over || FIELD_FAULTS.odd || FIELD_FAULTS.labels || FIELD_FAULTS.ears ? 1 : 0;
+}
+}
 namespace wa {
 const double CELL = 2.0, REACH = 40.0; const int BN = 32; const double BS = CELL * BN;
 struct Block { int bx, bz; float* top; unsigned char* cls; short* in; short* near; };      // cls: 0 nothing, 1 ground, 2 ground in a water colour, 3 water
@@ -1133,6 +1204,7 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("FIELDCHECK")) return fc::run(s);      /* FIELDCHECK=s0,s1[,doy]: the farm land's ground there (src/fields.h), cut against whole: no gap, no overlap, no row twice */
     if (getenv("WATERAUDIT")) return water_audit(s, getenv("WATERAUDIT"));      /* the water against its mapped outlines (above; tools/water_audit.py) */
     if (getenv("XINGAUDIT")) {    /* streets cut off at the tracks' bed without a crossing: miles, metres out from our track, kind */
         extern int world_trackbed_cuts(const World& w, double* out, int cap);

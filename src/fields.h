@@ -1,0 +1,36 @@
+// The farm land along the line about 1950 (src/gen/fields.cpp, traced from the period air photographs by tools/trace_fields.py).
+// There is one ground, not a field laid on another: each triangle of the ground, of the far tiles and of the strip beside the
+// track alike, is cut along the edges of the fields that pass through it, and each piece drawn in the colour of the field it
+// lies in (field_tri). A field's colour goes by the field and the place alone, so the tiles and the strip, which overlap
+// (world.cpp), show the same. Beside the track the crops stand on that ground in rows, each piece of a row on the triangle it
+// grows from (field_rows): it has its section by that, and no two sections have the same.
+#pragma once
+#include "gfx.h"
+
+enum { CROP_PASTURE, CROP_HAY, CROP_OATS, CROP_CORN, CROP_VEG, CROP_WOODS, CROP_YARD, CROPS };      // tools/trace_fields.py: the same order
+struct FieldRec { unsigned char crop, way; };                            // way 1: its rows run about north and south, 0 east and west. The first is no field
+struct FieldEdge { float x0, z0, x1, z1; short l, r; };                  // a piece of a boundary, and the fields on its left and right (0 none)
+struct FieldRow { int from, every, n; const float* wide; };              // the railroad's own land: how far it reaches left and right of our track, every so many metres along it
+
+void fields_season(int day, bool snow);                                  // the day of the year the crops stand at (0: early July)
+bool fields_in(double x0, double z0, double x1, double z1);              // could any field lie in this box?
+int field_at(double x, double z);                                        // the field a place lies in, 0 none
+int field_crop(int f);
+bool field_box(int f, double& x0, double& z0, double& x1, double& z1);
+double field_edge_near(double x, double z, double most);                 // how far off the nearest boundary is, up to `most`
+double fields_railroad(double s, int side);                              // how far the railroad's own land reaches on that side of our track there (0: not known)
+
+// A mesh's ground as it is laid: which of its vertices have been made again in a field's colour.
+struct FieldMesh { MeshBuilder* mb; V3 anchor; struct Again { int field; u32 v; int next; }; Vec<int> head; Vec<Again> list; void release() { head.release(); list.release(); } };
+// Lay one triangle of the ground (three vertices of the mesh, wound as they come, and where they lie in the world). Gives the
+// field it lies in, 0 if in none, -1 if it lies in more than one or partly in one
+int field_tri(FieldMesh& m, const u32 ix[3], const V3 P[3]);
+
+// A triangle of the strip with a field on it; out: how far each corner is from the track
+struct RowTri { V3 P[3]; float out[3]; int field; };
+void field_rows(MeshBuilder& mb, V3 anchor, const RowTri& t);
+
+// what the cutting met with that it could not cut (tests, tools/shot.cpp): triangles left whole, faces of two labels, faces not cut up cleanly
+struct FieldFaults { long cut, whole, odd, labels, ears; double areaIn, areaOut; };
+extern FieldFaults FIELD_FAULTS;
+extern bool FIELDS_OFF;                                                  // (the tools: the ground as it is without them)

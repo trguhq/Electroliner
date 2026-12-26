@@ -1,0 +1,916 @@
+{
+"note": "Streets of the present map that the air photograph of 1951 does not show, miles 81.95 to 85.05, within 1000 m of the line: subdivisions laid out over farm land since. Compared with the photograph way by way (drawn over it) on 26 December 2026. Read by tools/ways_not_in_1950.py: not drawn, not bridged, no crossing.",
+"photograph": "mke1951",
+"miles": [
+81.95,
+85.05
+],
+"ways": [
+[
+32345046,
+"South Wintergreen Court",
+82.03,
+-993
+],
+[
+18994990,
+"East Golden Lane",
+82.06,
+-222
+],
+[
+758036108,
+"East Golden Lane",
+82.11,
+-435
+],
+[
+403985802,
+"primary_link",
+82.14,
+-1030
+],
+[
+758036110,
+"East Maple View Drive",
+82.15,
+-271
+],
+[
+758036109,
+"South Arbor Creek Drive",
+82.29,
+-266
+],
+[
+801002989,
+"East Arbor Creek Drive",
+82.4,
+-153
+],
+[
+891796605,
+"East Hickory Creek Court",
+82.43,
+-353
+],
+[
+1177693230,
+"residential",
+82.43,
+-149
+],
+[
+423667769,
+"East Park Boulevard",
+82.67,
+-381
+],
+[
+18993849,
+"South Ridge Croft Drive",
+82.71,
+-554
+],
+[
+18991468,
+"South Parkside Drive",
+82.72,
+-212
+],
+[
+423667768,
+"East Park Boulevard",
+82.73,
+-636
+],
+[
+423667771,
+"East Park Boulevard",
+82.74,
+-652
+],
+[
+18997259,
+"East Meadow Terrace",
+82.74,
+-302
+],
+[
+669000228,
+"East Parkside Drive",
+82.74,
+25
+],
+[
+423667773,
+"East Centennial Drive",
+82.75,
+-713
+],
+[
+423667770,
+"East Centennial Drive",
+82.76,
+-720
+],
+[
+18995142,
+"East Buckwood Court",
+82.78,
+139
+],
+[
+18993062,
+"South Brook Circle",
+82.79,
+-207
+],
+[
+18998153,
+"East Falcon Glen",
+82.8,
+263
+],
+[
+18990075,
+"South Knollhaven Drive",
+82.81,
+205
+],
+[
+18995537,
+"South Clover Circle",
+82.82,
+-87
+],
+[
+18996611,
+"East Melody Drive",
+82.84,
+-399
+],
+[
+18989093,
+"South Elizabeth Drive",
+82.87,
+-446
+],
+[
+18988911,
+"East Buckwood Drive",
+82.88,
+106
+],
+[
+18996096,
+"South Lizanne Drive",
+82.9,
+-279
+],
+[
+18998330,
+"South Clemson Drive",
+82.92,
+12
+],
+[
+436168448,
+"East Stonegate Drive",
+82.94,
+-451
+],
+[
+436168446,
+"East Stonegate Drive",
+82.94,
+-311
+],
+[
+423667772,
+"East Centennial Drive",
+82.96,
+-1003
+],
+[
+436168447,
+"East Stonegate Drive",
+82.97,
+-529
+],
+[
+18999022,
+"South Oak Park Drive",
+83.0,
+-791
+],
+[
+435931840,
+"South Mayhew Drive",
+83.06,
+-1004
+],
+[
+18990144,
+"East Amber Lane",
+83.07,
+-170
+],
+[
+18992793,
+"East Field Court",
+83.16,
+-175
+],
+[
+18997427,
+"South Mayhew Drive",
+83.17,
+-930
+],
+[
+18994530,
+"East Jenna Drive",
+83.17,
+-25
+],
+[
+689030131,
+"South Shepard Avenue",
+83.18,
+-378
+],
+[
+18990513,
+"South Maize Drive",
+83.21,
+-72
+],
+[
+18992648,
+"East Edgewood Court",
+83.22,
+-175
+],
+[
+783532696,
+"South Knights Place",
+83.28,
+-958
+],
+[
+622134837,
+"East Groveland Drive",
+83.29,
+-190
+],
+[
+622134838,
+"South Shepard Avenue",
+83.31,
+-289
+],
+[
+18989163,
+"South Knights Place",
+83.32,
+-934
+],
+[
+18998262,
+"South Golden Fields Drive",
+83.32,
+-156
+],
+[
+18997885,
+"South Heritage Court",
+83.39,
+-393
+],
+[
+50390428,
+"South Benjamin Drive",
+83.39,
+113
+],
+[
+1175800944,
+"unclassified",
+83.4,
+534
+],
+[
+18989017,
+"East Groveland Drive",
+83.41,
+-730
+],
+[
+18998133,
+"South Jean Avenue",
+83.42,
+-718
+],
+[
+18993831,
+"East Deer Ridge Pass",
+83.42,
+-227
+],
+[
+1175800943,
+"unclassified",
+83.42,
+553
+],
+[
+1210970451,
+"East Groveland Drive",
+83.46,
+-985
+],
+[
+18997376,
+"South Burrell Street",
+83.46,
+-936
+],
+[
+18993510,
+"South Deer Ridge Pass",
+83.47,
+-341
+],
+[
+18989468,
+"East Sunset Drive",
+83.48,
+-712
+],
+[
+1175800945,
+"unclassified",
+83.48,
+542
+],
+[
+18999128,
+"South Griffin Avenue",
+83.5,
+-558
+],
+[
+1175800942,
+"unclassified",
+83.5,
+504
+],
+[
+18998627,
+"East Deer Ridge Court",
+83.51,
+-278
+],
+[
+18994569,
+"East Valbeth Drive",
+83.53,
+-523
+],
+[
+18989879,
+"South Darcy Drive",
+83.67,
+-314
+],
+[
+437018071,
+"South Bonita Court",
+83.69,
+-189
+],
+[
+18996772,
+"East Lily Drive",
+83.7,
+-470
+],
+[
+18996565,
+"East Bonita Drive",
+83.71,
+-241
+],
+[
+18991295,
+"South Bonita Court",
+83.71,
+-203
+],
+[
+385362497,
+"primary_link",
+83.72,
+-923
+],
+[
+385362496,
+"primary_link",
+83.74,
+-907
+],
+[
+18996407,
+"South Alisa Lane",
+83.78,
+-566
+],
+[
+18998980,
+"South Glenfield Drive",
+83.79,
+-789
+],
+[
+18995221,
+"South Verdev Drive",
+83.79,
+-463
+],
+[
+1514384414,
+"residential",
+83.79,
+96
+],
+[
+18987830,
+"East Laverne Drive",
+83.8,
+-196
+],
+[
+510258497,
+"South Mona Court",
+83.81,
+-366
+],
+[
+18992237,
+"South Mona Court",
+83.82,
+-301
+],
+[
+603006457,
+"primary_link",
+83.83,
+-845
+],
+[
+18994054,
+"East Oakfield Drive",
+83.83,
+-822
+],
+[
+18992973,
+"South Lauree Lane",
+83.83,
+-653
+],
+[
+1514384415,
+"residential",
+83.84,
+206
+],
+[
+603006456,
+"primary_link",
+83.85,
+-840
+],
+[
+18993219,
+"East Lakeview Drive",
+83.85,
+-283
+],
+[
+18998412,
+"East Stuart Court",
+83.88,
+-684
+],
+[
+18998341,
+"East Stuart Drive",
+83.89,
+-613
+],
+[
+18998722,
+"South Cecily Drive",
+83.9,
+-90
+],
+[
+18989626,
+"South Mona Drive",
+83.92,
+-233
+],
+[
+1514384413,
+"residential",
+83.92,
+73
+],
+[
+18988915,
+"East Mona Drive",
+83.95,
+-154
+],
+[
+18991109,
+"East Susan Drive",
+83.98,
+-724
+],
+[
+510258492,
+"West Town Square Way",
+83.99,
+-738
+],
+[
+18994305,
+"East Kendale Drive",
+83.99,
+-473
+],
+[
+18993373,
+"East Wynbrook Drive",
+83.99,
+-226
+],
+[
+510258491,
+"primary_link",
+84.0,
+-736
+],
+[
+684060243,
+"West Town Square Way",
+84.02,
+-833
+],
+[
+1030851604,
+"West Town Square Way",
+84.04,
+-830
+],
+[
+18995230,
+"South Wynbrook Court",
+84.04,
+-470
+],
+[
+18994279,
+"East Evandale Drive",
+84.06,
+-274
+],
+[
+18993136,
+"East Mackinac Avenue",
+84.09,
+166
+],
+[
+436051382,
+"West Town Square Way",
+84.1,
+-807
+],
+[
+684060250,
+"West Town Square Way",
+84.11,
+-793
+],
+[
+423669902,
+"East Mackinac Avenue",
+84.13,
+78
+],
+[
+732645202,
+"residential",
+84.16,
+-419
+],
+[
+18990958,
+"East Manitowoc Avenue",
+84.16,
+332
+],
+[
+18993754,
+"East Sandra Lane",
+84.17,
+-168
+],
+[
+18997809,
+"South Burdick Avenue",
+84.19,
+-84
+],
+[
+784641772,
+"South Delco Drive",
+84.21,
+-941
+],
+[
+784641768,
+"primary_link",
+84.21,
+-626
+],
+[
+684053907,
+"West Town Square Way",
+84.22,
+-1001
+],
+[
+401769438,
+"South Delco Drive",
+84.25,
+-904
+],
+[
+18998056,
+"East Marion Court",
+84.25,
+211
+],
+[
+436057391,
+"South Delco Drive",
+84.26,
+-909
+],
+[
+546441854,
+"East Fieldstone Circle",
+84.26,
+-282
+],
+[
+423669903,
+"East Marion Court",
+84.26,
+178
+],
+[
+784641769,
+"South Delco Drive",
+84.27,
+-893
+],
+[
+518852954,
+"primary_link",
+84.28,
+-572
+],
+[
+18998274,
+"South Lenox Avenue",
+84.28,
+508
+],
+[
+18990336,
+"South Quincy Avenue",
+84.29,
+280
+],
+[
+18993358,
+"South Logan Avenue",
+84.29,
+664
+],
+[
+18989067,
+"South Pine Avenue",
+84.33,
+426
+],
+[
+546441855,
+"East Fieldstone Circle",
+84.34,
+-417
+],
+[
+32344449,
+"East Pine Hollow Lane",
+84.34,
+-279
+],
+[
+546441856,
+"East Fieldstone Circle",
+84.35,
+-412
+],
+[
+18998822,
+"East Fieldstone Circle",
+84.36,
+-448
+],
+[
+18994067,
+"East Marshall Avenue",
+84.36,
+248
+],
+[
+18991794,
+"East Montana Avenue",
+84.36,
+712
+],
+[
+1053618445,
+"East Fieldstone Circle",
+84.37,
+-489
+],
+[
+18994372,
+"South Manor Avenue",
+84.48,
+175
+],
+[
+18993353,
+"South Logan Avenue",
+84.48,
+792
+],
+[
+423671957,
+"East Michigan Avenue",
+84.49,
+687
+],
+[
+18995217,
+"South Manitowoc Avenue",
+84.51,
+78
+],
+[
+18998791,
+"East Marquette Avenue",
+84.52,
+305
+],
+[
+18994394,
+"East Manitoba Avenue",
+84.53,
+-351
+],
+[
+18989240,
+"East Michigan Avenue",
+84.53,
+615
+],
+[
+1053618449,
+"East Manitoba Avenue",
+84.54,
+-399
+],
+[
+423671956,
+"East Milwaukee Avenue",
+84.55,
+846
+],
+[
+18993898,
+"East Milwaukee Avenue",
+84.59,
+739
+],
+[
+18993356,
+"South Logan Avenue",
+84.59,
+861
+],
+[
+18998271,
+"South Lenox Avenue",
+84.62,
+762
+],
+[
+18988579,
+"East Minnesota Avenue",
+84.7,
+873
+],
+[
+50364451,
+"East Mahn Court",
+84.71,
+114
+],
+[
+18993427,
+"East Monroe Avenue",
+84.71,
+584
+],
+[
+614721155,
+"residential",
+84.76,
+-107
+],
+[
+50364314,
+"East Mahn Court",
+84.78,
+-161
+],
+[
+18988906,
+"South Shepard Avenue",
+84.8,
+642
+],
+[
+18993669,
+"South Taylor Avenue",
+84.88,
+620
+],
+[
+603006455,
+"primary_link",
+84.89,
+-156
+],
+[
+18989523,
+"East Missouri Avenue",
+84.89,
+539
+],
+[
+18988779,
+"South 1st Street",
+84.98,
+-345
+],
+[
+603006454,
+"primary_link",
+85.01,
+-76
+],
+[
+436292042,
+"West Burkhard Court",
+85.1,
+-657
+],
+[
+603006453,
+"primary_link",
+85.11,
+-24
+]
+]
+}

@@ -15,6 +15,9 @@ railway does not bridge them, and they make no crossing).
 WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 696077244,
                     1267964956, 1267964957, 1267964958, 1267964959, 1267964960, 1267964961,
                     21879948, 21854596, 21832178}
+# ... and the streets laid out since over farm land whose fields have been traced from the period photograph (tools/trace_fields.py)
+import json as _json, os as _os
+WAYS_NOT_IN_1950 |= {w[0] for w in _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'later_streets_1951.json')))['ways']}
 # Streets of 1950 that today are carried on a bridge over one of those: Sheridan Road over the 24th Street connector at
 # North Chicago. In 1950 the street lay on the ground there (the cut beneath is filled by tools/ground_1950.py), so the
 # map's bridge tag is not taken. (The Chicago & North Western's span near it is of 1950 and stands: the Shore Line's

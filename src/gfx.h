@@ -8,7 +8,10 @@ struct Vertex { float p[3]; float n[3]; u8 c[4]; };   // 28 bytes, as a mesh is 
 // and its length, which says what the surface is (0, 1, 2 or 3: see below), in the fourth (over 4, times 127)
 struct GpuVertex { float p[3]; signed char n[4]; u8 c[4]; };
 
-enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16, DRAW_INDOOR = 32, DRAW_DIM = 64, DRAW_SHADE = 128, DRAW_TOP = 256 };   // shade: a car's interior seen from outside: by day it lies in the car's shadow, darker than the daylight outside   // dim: seen from inside the car, where the eye is adjusted to the daylight outside;   // indoor: lit by its own lamps once they are on;   // haze: seen through thin haze only (distant landmarks);   // far: a glow seen at any distance (a lamp's own halo, not light on the ground)
+enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16, DRAW_INDOOR = 32, DRAW_DIM = 64, DRAW_SHADE = 128, DRAW_TOP = 256, DRAW_MELT = 512 };   // shade: a car's interior seen from outside: by day it lies in the car's shadow, darker than the daylight outside   // dim: seen from inside the car, where the eye is adjusted to the daylight outside;   // indoor: lit by its own lamps once they are on;   // haze: seen through thin haze only (distant landmarks);   // far: a glow seen at any distance (a lamp's own halo, not light on the ground)
+// melt: solid near by, thinning away with distance to nothing at MELT_END, so that a fine pattern (the rows of a field's crop) neither
+// flickers far off nor comes and goes at once; it takes its place in depth as an opaque mesh does, and is drawn after those
+const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, FS, has the same two)
 // top: drawn over everything, with no depth test (the name boards; drawn last)
 //   // sky: unlit, no fog, no depth; glow: unlit, no fog; glow and blend: fades out beyond 380 m
 

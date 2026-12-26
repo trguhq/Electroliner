@@ -1,0 +1,390 @@
+{
+ "note": "Farm buildings read off the air photograph of 1951 by eye, 26 December 2026: place (x east, z south, metres), length, width, and the way the length lies (degrees from east towards south; the survey is turned 1.45 degrees). Kinds by size, shadow and roof. See tools/farmsteads.py.",
+ "photograph": "mke1951",
+ "miles": [
+  82.0,
+  85.0
+ ],
+ "farms": [
+  {
+   "name": "A1",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18208.9, "z": -94966.6, "way": 91.45, "length": 20, "width": 11},
+    {"kind": "barn", "x": -18209.5, "z": -94945.6, "way": 91.45, "length": 20.5, "width": 12},
+    {"kind": "shed", "x": -18192.0, "z": -94964.7, "way": 1.45, "length": 19, "width": 9},
+    {"kind": "shed", "x": -18184.3, "z": -94933.5, "way": 1.45, "length": 22, "width": 6}
+   ]
+  },
+  {
+   "name": "A2",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18090.9, "z": -94972.2, "way": 1.45, "length": 20, "width": 9.5},
+    {"kind": "shed", "x": -18076.2, "z": -94958.8, "way": 91.45, "length": 10, "width": 7}
+   ]
+  },
+  {
+   "name": "A3",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18121.1, "z": -94807.6, "way": 91.45, "length": 31, "width": 13},
+    {"kind": "house", "x": -18144.5, "z": -94830.2, "way": 1.45, "length": 12, "width": 8.5},
+    {"kind": "shed", "x": -18107.7, "z": -94820.2, "way": 1.45, "length": 11, "width": 6},
+    {"kind": "shed", "x": -18108.8, "z": -94797.2, "way": 91.45, "length": 9, "width": 8},
+    {"kind": "shed", "x": -18140.1, "z": -94769.0, "way": 1.45, "length": 18, "width": 5}
+   ]
+  },
+  {
+   "name": "A4",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18325.6, "z": -95480.9, "way": 91.45, "length": 13, "width": 11}
+   ]
+  },
+  {
+   "name": "A5",
+   "whole": false,
+   "buildings": [
+    {"kind": "shed", "x": -18205.2, "z": -95172.2, "way": 91.45, "length": 13, "width": 9},
+    {"kind": "house", "x": -18191.5, "z": -95178.8, "way": 91.45, "length": 13, "width": 8},
+    {"kind": "house", "x": -18195.0, "z": -95237.0, "way": 91.45, "length": 10, "width": 9},
+    {"kind": "shed", "x": -18202.4, "z": -95222.1, "way": 91.45, "length": 9, "width": 7},
+    {"kind": "shed", "x": -18205.4, "z": -95183.2, "way": 91.45, "length": 7, "width": 7}
+   ]
+  },
+  {
+   "name": "A6",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18130.0, "z": -95176.4, "way": 1.45, "length": 12, "width": 8},
+    {"kind": "shed", "x": -18114.7, "z": -95187.5, "way": 91.45, "length": 7, "width": 6},
+    {"kind": "house", "x": -18105.7, "z": -95148.2, "way": 91.45, "length": 10, "width": 8}
+   ]
+  },
+  {
+   "name": "A7",
+   "whole": true,
+   "buildings": [
+    {"kind": "house", "x": -18089.3, "z": -95927.2, "way": 91.45, "length": 13, "width": 10}
+   ]
+  },
+  {
+   "name": "B1",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18899.5, "z": -95827.8, "way": 91.45, "length": 26, "width": 12},
+    {"kind": "shed", "x": -18901.9, "z": -95850.9, "way": 1.45, "length": 35, "width": 8.5},
+    {"kind": "shed", "x": -18914.0, "z": -95808.2, "way": 1.45, "length": 14, "width": 9}
+   ]
+  },
+  {
+   "name": "B2",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18896.5, "z": -96091.6, "way": 91.45, "length": 23, "width": 11.5},
+    {"kind": "shed", "x": -18897.9, "z": -96074.1, "way": 1.45, "length": 12, "width": 8}
+   ]
+  },
+  {
+   "name": "B4",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18780.0, "z": -96441.9, "way": 1.45, "length": 20, "width": 13},
+    {"kind": "shed", "x": -18764.6, "z": -96436.5, "way": 91.45, "length": 8, "width": 8},
+    {"kind": "barn", "x": -18807.8, "z": -96408.6, "way": 1.45, "length": 14, "width": 11}
+   ]
+  },
+  {
+   "name": "B5",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18426.6, "z": -97055.7, "way": 91.45, "length": 30, "width": 12}
+   ]
+  },
+  {
+   "name": "B6",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18347.1, "z": -97030.5, "way": 1.45, "length": 12, "width": 9}
+   ]
+  },
+  {
+   "name": "B7",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18435.9, "z": -96300.2, "way": 1.45, "length": 8, "width": 7},
+    {"kind": "shed", "x": -18454.5, "z": -96313.7, "way": 91.45, "length": 11, "width": 4.5}
+   ]
+  },
+  {
+   "name": "B8",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18339.5, "z": -96403.0, "way": 1.45, "length": 10, "width": 8}
+   ]
+  },
+  {
+   "name": "B9",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18205.2, "z": -96414.3, "way": 91.45, "length": 9, "width": 8},
+    {"kind": "house", "x": -18156.1, "z": -96420.1, "way": 1.45, "length": 14, "width": 8}
+   ]
+  },
+  {
+   "name": "B10",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18075.3, "z": -96130.9, "way": 1.45, "length": 14, "width": 10}
+   ]
+  },
+  {
+   "name": "B11",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -17823.3, "z": -96225.7, "way": 91.45, "length": 10, "width": 8},
+    {"kind": "shed", "x": -17833.0, "z": -96197.4, "way": 1.45, "length": 18, "width": 5.5},
+    {"kind": "shed", "x": -17832.3, "z": -96204.4, "way": 1.45, "length": 14, "width": 6}
+   ]
+  },
+  {
+   "name": "C1",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -19390.2, "z": -97174.3, "way": 1.45, "length": 9, "width": 8}
+   ]
+  },
+  {
+   "name": "C3",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19066.4, "z": -97115.7, "way": 91.45, "length": 17, "width": 13},
+    {"kind": "house", "x": -19097.3, "z": -97122.5, "way": 91.45, "length": 10, "width": 8.5},
+    {"kind": "house", "x": -19034.6, "z": -97109.9, "way": 1.45, "length": 14, "width": 10},
+    {"kind": "shed", "x": -19051.8, "z": -97138.4, "way": 1.45, "length": 10, "width": 7}
+   ]
+  },
+  {
+   "name": "C4",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19012.6, "z": -97064.1, "way": 91.45, "length": 22, "width": 11},
+    {"kind": "shed", "x": -19003.0, "z": -97068.8, "way": 91.45, "length": 10, "width": 6}
+   ]
+  },
+  {
+   "name": "C5",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -18957.8, "z": -97036.8, "way": 91.45, "length": 11, "width": 9},
+    {"kind": "shed", "x": -19006.4, "z": -97035.0, "way": 1.45, "length": 12, "width": 7}
+   ]
+  },
+  {
+   "name": "C6",
+   "whole": true,
+   "buildings": [
+    {"kind": "barn", "x": -19164.0, "z": -97997.7, "way": 1.45, "length": 17, "width": 10},
+    {"kind": "shed", "x": -19152.6, "z": -98013.4, "way": 91.45, "length": 8, "width": 7},
+    {"kind": "shed", "x": -19143.5, "z": -98015.2, "way": 1.45, "length": 8, "width": 7},
+    {"kind": "house", "x": -19129.4, "z": -97979.8, "way": 1.45, "length": 13, "width": 9}
+   ]
+  },
+  {
+   "name": "C7",
+   "whole": true,
+   "buildings": [
+    {"kind": "barn", "x": -19000.0, "z": -97954.8, "way": 91.45, "length": 22, "width": 12},
+    {"kind": "house", "x": -18970.4, "z": -97940.1, "way": 91.45, "length": 12, "width": 9},
+    {"kind": "shed", "x": -18976.6, "z": -97973.3, "way": 1.45, "length": 15, "width": 5}
+   ]
+  },
+  {
+   "name": "C9",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18835.1, "z": -97801.5, "way": 1.45, "length": 18, "width": 12},
+    {"kind": "barn", "x": -18805.2, "z": -97794.7, "way": 91.45, "length": 15, "width": 12},
+    {"kind": "house", "x": -18823.0, "z": -97843.2, "way": 91.45, "length": 12, "width": 9},
+    {"kind": "shed", "x": -18819.8, "z": -97812.1, "way": 1.45, "length": 12, "width": 6}
+   ]
+  },
+  {
+   "name": "C10",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18822.5, "z": -98091.0, "way": 91.45, "length": 17, "width": 12},
+    {"kind": "barn", "x": -18828.2, "z": -98062.2, "way": 91.45, "length": 14, "width": 10},
+    {"kind": "house", "x": -18811.5, "z": -98051.7, "way": 91.45, "length": 13, "width": 9},
+    {"kind": "shed", "x": -18800.7, "z": -98082.5, "way": 1.45, "length": 12, "width": 6}
+   ]
+  },
+  {
+   "name": "C11",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18619.3, "z": -98243.9, "way": 91.45, "length": 17, "width": 12},
+    {"kind": "house", "x": -18658.7, "z": -98228.9, "way": 1.45, "length": 12, "width": 9},
+    {"kind": "shed", "x": -18605.4, "z": -98241.6, "way": 1.45, "length": 9, "width": 5}
+   ]
+  },
+  {
+   "name": "C12",
+   "whole": true,
+   "buildings": [
+    {"kind": "barn", "x": -18641.6, "z": -97967.5, "way": 91.45, "length": 20, "width": 11.5},
+    {"kind": "house", "x": -18618.8, "z": -97957.9, "way": 91.45, "length": 12, "width": 10},
+    {"kind": "shed", "x": -18623.2, "z": -97983.1, "way": 1.45, "length": 14, "width": 7}
+   ]
+  },
+  {
+   "name": "C13",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18561.0, "z": -97734.3, "way": 91.45, "length": 19, "width": 11},
+    {"kind": "barn", "x": -18534.3, "z": -97761.1, "way": 1.45, "length": 26, "width": 12},
+    {"kind": "house", "x": -18584.0, "z": -97773.4, "way": 91.45, "length": 14, "width": 9}
+   ]
+  },
+  {
+   "name": "C14",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18810.2, "z": -97312.5, "way": 1.45, "length": 17, "width": 9},
+    {"kind": "shed", "x": -18796.8, "z": -97308.7, "way": 91.45, "length": 8, "width": 7},
+    {"kind": "house", "x": -18801.0, "z": -97280.3, "way": 1.45, "length": 14, "width": 9}
+   ]
+  },
+  {
+   "name": "C15",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18621.8, "z": -97268.5, "way": 91.45, "length": 20, "width": 13},
+    {"kind": "barn", "x": -18632.4, "z": -97284.7, "way": 1.45, "length": 21, "width": 9.5},
+    {"kind": "shed", "x": -18603.4, "z": -97284.5, "way": 91.45, "length": 13, "width": 9},
+    {"kind": "house", "x": -18599.4, "z": -97244.4, "way": 1.45, "length": 14, "width": 11}
+   ]
+  },
+  {
+   "name": "C16",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -19678.0, "z": -97865.3, "way": 91.45, "length": 14, "width": 9}
+   ]
+  },
+  {
+   "name": "D1",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19763.4, "z": -98172.7, "way": 1.45, "length": 28, "width": 13},
+    {"kind": "shed", "x": -19740.1, "z": -98185.6, "way": 91.45, "length": 8, "width": 7}
+   ]
+  },
+  {
+   "name": "D2",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19743.4, "z": -98218.8, "way": 91.45, "length": 18, "width": 13},
+    {"kind": "shed", "x": -19728.0, "z": -98231.4, "way": 1.45, "length": 14, "width": 8}
+   ]
+  },
+  {
+   "name": "D3",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19765.7, "z": -98368.0, "way": 1.45, "length": 27, "width": 14},
+    {"kind": "house", "x": -19727.8, "z": -98362.5, "way": 91.45, "length": 12, "width": 9.5},
+    {"kind": "house", "x": -19732.7, "z": -98327.7, "way": 1.45, "length": 14, "width": 11}
+   ]
+  },
+  {
+   "name": "D5",
+   "whole": false,
+   "buildings": [
+    {"kind": "shed", "x": -19618.5, "z": -98261.8, "way": 91.45, "length": 10, "width": 7},
+    {"kind": "barn", "x": -19582.0, "z": -98281.9, "way": 1.45, "length": 14, "width": 9.5}
+   ]
+  },
+  {
+   "name": "D7",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19724.1, "z": -98826.4, "way": 91.45, "length": 30, "width": 13},
+    {"kind": "shed", "x": -19707.6, "z": -98804.0, "way": 1.45, "length": 20, "width": 9},
+    {"kind": "house", "x": -19711.3, "z": -98855.1, "way": 1.45, "length": 12, "width": 9},
+    {"kind": "shed", "x": -19754.3, "z": -98817.2, "way": 1.45, "length": 8, "width": 7}
+   ]
+  },
+  {
+   "name": "D8",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19600.6, "z": -98906.2, "way": 91.45, "length": 22, "width": 12},
+    {"kind": "shed", "x": -19587.0, "z": -98908.8, "way": 91.45, "length": 11, "width": 11},
+    {"kind": "shed", "x": -19603.0, "z": -98930.2, "way": 1.45, "length": 22, "width": 7},
+    {"kind": "house", "x": -19645.9, "z": -98935.3, "way": 91.45, "length": 10, "width": 9}
+   ]
+  },
+  {
+   "name": "D9",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -19619.8, "z": -98691.5, "way": 91.45, "length": 12, "width": 10},
+    {"kind": "house", "x": -19654.5, "z": -98661.4, "way": 1.45, "length": 13, "width": 9}
+   ]
+  },
+  {
+   "name": "D10",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19778.2, "z": -98992.5, "way": 1.45, "length": 22, "width": 14},
+    {"kind": "barn", "x": -19754.8, "z": -99007.9, "way": 1.45, "length": 16, "width": 10},
+    {"kind": "shed", "x": -19777.8, "z": -99005.0, "way": 1.45, "length": 11, "width": 6},
+    {"kind": "house", "x": -19711.2, "z": -98991.8, "way": 91.45, "length": 13, "width": 10}
+   ]
+  },
+  {
+   "name": "D11",
+   "whole": true,
+   "buildings": [
+    {"kind": "barn", "x": -19728.9, "z": -99067.6, "way": 91.45, "length": 21, "width": 13},
+    {"kind": "house", "x": -19718.3, "z": -99087.4, "way": 1.45, "length": 13, "width": 8.5},
+    {"kind": "house", "x": -19696.5, "z": -99081.8, "way": 1.45, "length": 12, "width": 9}
+   ]
+  },
+  {
+   "name": "D14",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19607.4, "z": -99107.2, "way": 1.45, "length": 18, "width": 11}
+   ]
+  },
+  {
+   "name": "D16",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -19184.2, "z": -99456.1, "way": 1.45, "length": 29, "width": 11},
+    {"kind": "shed", "x": -19179.5, "z": -99444.0, "way": 1.45, "length": 18, "width": 9.5},
+    {"kind": "house", "x": -19152.3, "z": -99490.8, "way": 91.45, "length": 12, "width": 9}
+   ]
+  },
+  {
+   "name": "D17",
+   "whole": false,
+   "buildings": [
+    {"kind": "house", "x": -19064.1, "z": -99479.3, "way": 91.45, "length": 10, "width": 9}
+   ]
+  },
+  {
+   "name": "D18",
+   "whole": false,
+   "buildings": [
+    {"kind": "barn", "x": -18930.3, "z": -99415.3, "way": 91.45, "length": 20, "width": 11},
+    {"kind": "shed", "x": -18965.6, "z": -99403.2, "way": 91.45, "length": 9, "width": 8},
+    {"kind": "shed", "x": -18952.7, "z": -99397.9, "way": 91.45, "length": 10, "width": 7},
+    {"kind": "house", "x": -18965.5, "z": -99445.2, "way": 91.45, "length": 14, "width": 10}
+   ]
+  }
+ ]
+}

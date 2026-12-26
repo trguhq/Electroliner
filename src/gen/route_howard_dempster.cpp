@@ -126527,7 +126527,6 @@ static const RouteSpan spans[] = {
   { 114794.0, 114814.0, SPAN_BRIDGE },
   { 120775.0, 120825.0, SPAN_BRIDGE },
   { 132870.0, 132890.0, SPAN_BRIDGE },
-  { 133146.3, 133166.3, SPAN_BRIDGE },
   { 133527.4, 133547.4, SPAN_BRIDGE },
   { 135248.0, 135272.0, SPAN_BRIDGE },
   { 144154.8, 144174.8, SPAN_BRIDGE },
@@ -126566,7 +126565,7 @@ static const RouteStop stops[] = {
 
 extern const RouteData route_howard_dempster = {
   "Howard Street - Dempster Street", 42.019656600, -87.673495800, 5.0, 30134, pts,
-  8, offs, ground, 63, spans, 22, stops,
+  8, offs, ground, 62, spans, 22, stops,
   -21550.0, -114225.0, 25.0, 1166, 5581, 113.0, grid, growoff, grow0, grown,
   trk, sb,
   337, 8680.0, 10360.0, alt
