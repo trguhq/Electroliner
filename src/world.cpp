@@ -1588,18 +1588,20 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
     // farm land (fields.h): the strip cut along the fields' edges, as the tiles beyond it are
     double fx0 = 1e30, fz0 = 1e30, fx1 = -1e30, fz1 = -1e30; for (int k = 0; k < R * NC; k++) { fx0 = m_min(fx0, P[k].x); fx1 = m_max(fx1, P[k].x); fz0 = m_min(fz0, P[k].z); fz1 = m_max(fz1, P[k].z); }
     const bool farm = fields_in(fx0, fz0, fx1, fz1); FieldMesh fm = {&mb, anchor, {}, {}}; double la0[32], la1[32]; int s2_[32]; FIELD_TRIS.n = 0;
-    auto lay = [&](int ka, int kb, int kc, double oa, double ob, double oc) {       // (each by its place in P; the vertices begin at its second row)
+    auto lay = [&](int ka, int kb, int kc, double oa, double ob, double oc, int brk) {       // (each by its place in P; the vertices begin at its second row)
         const u32 ix[3] = {base + (u32)(ka - NC), base + (u32)(kb - NC), base + (u32)(kc - NC)}; const V3 Q[3] = {P[ka], P[kb], P[kc]};
-        const int f = field_tri(fm, ix, Q); if (f) FIELD_TRIS.push(RowTri{{Q[0], Q[1], Q[2]}, {(float)m_abs(oa), (float)m_abs(ob), (float)m_abs(oc)}, f});
+        const int f = field_tri(fm, ix, Q); if (!f) return;
+        auto light = [&](int k) { const float* n = mb.v[(int)ix[k]].n; return V3{n[0], n[1], n[2]}; }; FIELD_TRIS.push(RowTri{{Q[0], Q[1], Q[2]}, {light(0), light(1), light(2)}, {(float)m_abs(oa), (float)m_abs(ob), (float)m_abs(oc)}, f, brk});
     };
     for (int j = 0; j < R - 3; j++) {
         if (rowAb[j + 1] >= 0 && rowAb[j + 2] == rowAb[j + 1]) continue;      // the step itself is the abutment's wall
         if (farm) { strip_cols(rd, rows[j + 1], la0, s2_); strip_cols(rd, rows[j + 2], la1, s2_); }
+        const int broke = rowAb[j + 1] >= 0 && rowAb[j] == rowAb[j + 1] ? 1 : 0, breaks = rowAb[j + 2] >= 0 && rowAb[j + 3] == rowAb[j + 2] ? 2 : 0;      // (an abutment's step before this row of cells, or after it)
         for (int i = 0; i < NC - 1; i++) {
             const V3 &pa = P[(j + 1) * NC + i], &pb = P[(j + 1) * NC + i + 1], &pd = P[(j + 2) * NC + i], &pe = P[(j + 2) * NC + i + 1];
             if (m_abs(pa.x - pb.x) + m_abs(pa.z - pb.z) < 1e-4 && m_abs(pd.x - pe.x) + m_abs(pd.z - pe.z) < 1e-4) continue;      // (a bench's columns where there is none)
             u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
-            if (farm) { const int k = (j + 1) * NC + i; lay(k, k + 1, k + NC + 1, la0[i], la0[i + 1], la1[i + 1]); lay(k, k + NC + 1, k + NC, la0[i], la1[i + 1], la1[i]); }
+            if (farm) { const int k = (j + 1) * NC + i; lay(k, k + 1, k + NC + 1, la0[i], la0[i + 1], la1[i + 1], broke); lay(k, k + NC + 1, k + NC, la0[i], la1[i + 1], la1[i], breaks); }
             else { mb.tri(a, b, e); mb.tri(a, e, d); }
             if (watery) {
                 const int ka = (j + 1) * NC + i, kb = ka + 1, kd = ka + NC, ke = kd + 1;
@@ -3512,17 +3514,31 @@ bool world_side_track_in(double x, double z, double tx, double tz, double hl, do
     }
     return false;
 }
+// whether a street comes within a distance of a place, by its own points
+static bool road_near(const SceneData& sc, const SceneRoad& road, double x, double z, double within) {
+    const double r = within + road.width / 2; const float* q = sc.rpts + road.first * 2;
+    for (int i = 0; i + 1 < road.n; i++, q += 2) {
+        const double ex = q[2] - q[0], ez = q[3] - q[1], px = x - q[0], pz = z - q[1], l2 = ex * ex + ez * ez, u = l2 > 1e-9 ? m_clamp((px * ex + pz * ez) / l2, 0, 1) : 0, dx = px - ex * u, dz = pz - ez * u;
+        if (dx * dx + dz * dz < r * r) return true;
+    }
+    return false;
+}
 static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts, bool roads) {      // (roads false: the tracks' cuts alone, for over_geo)
     const SceneData& sc = *w.scene;
     Vec<V3> pts; Vec<double> drop; Vec<XRun> runs;
     if (roads) { SEC_XR.n = 0; SEC_XP.n = 0; }
-    for (int k = idx - 1; roads && k <= idx + 1; k++) {
+    // (A street is filed under one section and some reach the second from it: of those filed that far off, the ones that come to this
+    // section's strip. Else the ground on the line between two sections was cut on the one side of it and not on the other.)
+    const V3 mid = roads ? route_frame(*w.route, (idx + 0.5) * SECTION_LEN).p : V3{0, 0, 0};
+    for (int k = idx - 2; roads && k <= idx + 2; k++) {
         if (k < 0 || k >= sc.nsec) continue;
+        const bool far = k < idx - 1 || k > idx + 1;
         for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
             const SceneRoad& road = sc.roads[r];
             bool bridge, over;
+            if (far && !road_near(sc, road, mid.x, mid.z, SECTION_LEN / 2 + STRIP_HALF)) continue;
             if (road.kind >= ROAD_WATER || !road_points(w, road, pts, drop, bridge, over, &runs) || bridge) continue;
-            for (int q = 0; q < runs.n; q++) {                         // (for build_crossing: the streets that share a crossing)
+            for (int q = 0; q < runs.n && !far; q++) {                 // (for build_crossing: the streets that share a crossing)
                 SEC_XR.push(XOther{r, road.width / 2, runs[q].sc, SEC_XP.n, runs[q].j1 - runs[q].j0 + 1, runs[q].spot});
                 for (int i = runs[q].j0; i <= runs[q].j1; i++) SEC_XP.push(pts[i]);
             }
@@ -4278,7 +4294,7 @@ static void post(MeshBuilder& mb, V3 base, double h, double w, Col c) {
 static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int idx, V3 anchor, int share, int of) {
     const RouteData& rd = *w.route; const double s0 = idx * SECTION_LEN; const V3 mid = route_frame(rd, s0 + SECTION_LEN / 2).p;
     if (!fields_in(mid.x - 1100, mid.z - 1100, mid.x + 1100, mid.z + 1100)) { FIELD_TRIS.n = 0; return; }
-    if (quality_level() != QUALITY_LOW) for (int i = share_at(FIELD_TRIS.n, share, of); i < share_at(FIELD_TRIS.n, share + 1, of); i++) field_rows(cb, anchor, FIELD_TRIS[i]);
+    if (quality_level() != QUALITY_LOW) for (int i = share_at(FIELD_TRIS.n, share, of); i < share_at(FIELD_TRIS.n, share + 1, of); i++) { field_stand(cb, anchor, FIELD_TRIS[i]); field_rows(cb, anchor, FIELD_TRIS[i]); }
     if (share == of - 1) FIELD_TRIS.n = 0;
     const double STEP = 5.0; const Col wood = snowed(rgb(0.60, 0.56, 0.49), 0.1), mesh = rgb(0.42, 0.41, 0.38, 0.17);      // cedar posts a rod apart, and woven wire
     if (!share) for (int side = -1; side <= 1; side += 2) {
@@ -4294,7 +4310,17 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
     // A wood's trees stand in cells 10.5 m wide, one to a cell near the track; further out fewer, with wider crowns. One further than a
     // crown's reach from the wood's edge is drawn without what nobody sees of it (tree(), inner).
     const V3 ax = section_axis(rd, idx); const double CELL = 10.5, NEAR = 95, hx = m_abs(ax.x) * SECTION_LEN * 0.9 + m_abs(ax.z) * 1010, hz = m_abs(ax.z) * SECTION_LEN * 0.9 + m_abs(ax.x) * 1010; double x0, z0, x1, z1;
-    const Quality& Q = quality();
+    const Quality& Q = quality(); auto far_share = [&](double d) { return d > TREE_OLD_LIMIT ? Q.treeFarShare0 + (Q.treeFarShare1 - Q.treeFarShare0) * m_clamp((d - TREE_OLD_LIMIT) / TREE_FAR_TAPER, 0, 1) : 1.0; };
+    int thick; if (!share) for (int k = 0; field_tree_row(k, x0, z0, x1, z1, thick); k++) {      // the rows of trees between fields
+        if (m_max(x0, x1) < mid.x - hx || m_min(x0, x1) > mid.x + hx || m_max(z0, z1) < mid.z - hz || m_min(z0, z1) > mid.z + hz) continue;
+        const double dx = x1 - x0, dz = z1 - z0, len = m_sqrt(dx * dx + dz * dz); const int n = (int)(len / (thick > 1 ? 8.0 : 13.0) + 0.5);
+        for (int i = 0; i < n; i++) {
+            const double t = (i + 0.2 + 0.6 * hash2(k, i + 300)) / n, off = 1.8 * (hash2(i, k + 301) - 0.5) / len, x = x0 + dx * t - dz * off, z = z0 + dz * t + dx * off; double s, lat;
+            route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
+            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d)) continue;      // (clear of the wires beside the track)
+            tree(mb, V3{x, world_ground(rd, x, z), z} - anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
+        }
+    }
     for (int f = 1; field_box(f, x0, z0, x1, z1); f++) {
         if (field_crop(f) != CROP_WOODS || x0 > mid.x + hx || x1 < mid.x - hx || z0 > mid.z + hz || z1 < mid.z - hz) continue;
         x0 = m_max(x0, mid.x - hx); x1 = m_min(x1, mid.x + hx); z0 = m_max(z0, mid.z - hz); z1 = m_min(z1, mid.z + hz);
@@ -4303,8 +4329,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
                 if (((i + j * 3) % of + of) % of != share) continue;
                 const double x = (i + 0.12 + 0.76 * hash2(i, j + 900)) * CELL, z = (j + 0.12 + 0.76 * hash2(j, i + 1900)) * CELL, dx = x - mid.x, dz = z - mid.z, u = dx * ax.x + dz * ax.z, d0 = m_abs(dz * ax.x - dx * ax.z);
                 if (m_abs(u) > SECTION_LEN * 0.9) continue;
-                double keep = d0 < 180 ? 1 : d0 < 420 ? 0.66 : d0 < 700 ? 0.40 : 0.30; const double wide = d0 < 180 ? 1 : d0 < 420 ? 1.2 : d0 < 700 ? 1.5 : 1.7;
-                if (d0 > TREE_OLD_LIMIT) keep *= Q.treeFarShare0 + (Q.treeFarShare1 - Q.treeFarShare0) * m_clamp((d0 - TREE_OLD_LIMIT) / TREE_FAR_TAPER, 0, 1);
+                const double keep = (d0 < 180 ? 1 : d0 < 420 ? 0.66 : d0 < 700 ? 0.40 : 0.30) * far_share(d0), wide = d0 < 180 ? 1 : d0 < 420 ? 1.2 : d0 < 700 ? 1.5 : 1.7;
                 if (hash2(i + 7000, j) >= keep || field_at(x, z) != f) continue;
                 const double off = field_edge_near(x, z, 14); if (off < 2.1) continue;
                 double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
@@ -8136,7 +8161,7 @@ static void build_tile(World& w, int ti, int tj) {
     w.tilesLoaded++;
 }
 // (the tools' audit of the water: world.h)
-void (*WORLD_AUDIT_MESH)(int kind, int which) = nullptr; void (*WORLD_AUDIT_ROWS)(const MeshBuilder& rows, V3 anchor) = nullptr;
+void (*WORLD_AUDIT_MESH)(int kind, int which) = nullptr; void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands) = nullptr;
 void world_audit(World& w, double from, double to) {
     const RouteData& rd = *w.route;
     for (int idx = 0; idx < w.nsections; idx++) {
@@ -8147,7 +8172,11 @@ void world_audit(World& w, double from, double to) {
         tracks_near_build(w, idx); street_segs_gather(w, idx);
         gather_cuts(w, idx, cuts, true); build_terrain(mb, rd, sec.anchor, s0, cuts); audit_tris(mb, 0, mb.io.n, sec.anchor, 0);
         const int ia = mb.io.n; build_water(mb, sec.anchor); audit_tris(mb, ia, mb.io.n, sec.anchor, 1);
-        if (WORLD_AUDIT_ROWS) { MeshBuilder cb; for (int i = 0; i < FIELD_TRIS.n; i++) field_rows(cb, sec.anchor, FIELD_TRIS[i]); WORLD_AUDIT_ROWS(cb, sec.anchor); cb.clear(); }
+        if (WORLD_AUDIT_ROWS) {
+            MeshBuilder cb; for (int i = 0; i < FIELD_TRIS.n; i++) field_rows(cb, sec.anchor, FIELD_TRIS[i]);
+            WORLD_AUDIT_ROWS(cb, sec.anchor, false); cb.clear(); for (int i = 0; i < FIELD_TRIS.n; i++) field_stand(cb, sec.anchor, FIELD_TRIS[i]);
+            WORLD_AUDIT_ROWS(cb, sec.anchor, true); cb.clear();
+        }
         FIELD_TRIS.n = 0;
         cuts.release(); mb.v.release(); mb.io.release(); mb.ib.release();
     }

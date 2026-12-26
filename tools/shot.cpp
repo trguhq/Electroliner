@@ -55,7 +55,44 @@ static void tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
     for (int k = 0; k < 3; k++) { const Pt &u = q[k], &v = q[(k + 1) % 3]; auto back = m.open.find({v, u}); if (back != m.open.end()) { if (--back->second == 0) m.open.erase(back); } else m.open[{u, v}]++; }
 }
 struct Row { int dir; double off, a, b; }; static std::vector<Row> R; static long NV = 0;
-static void rows(const MeshBuilder& mb, V3 at) {
+// oats and hay (field_stand): every edge of the cover joins another piece of it, or a side (its own, or a higher neighbour's), or lies where it has
+// sunk into the ground or where the next section goes on; no edge has three pieces; no side stands through the railroad's fence
+static const World* AT = nullptr; static struct { long covers, sides, open, thrice, fence, joins; double area, worst; } ST; struct Loose { V3 a, b; int of; }; static std::vector<Loose> LOOSE; static int STAND_NO = 0;
+static void stand(const MeshBuilder& mb, V3 at) {
+    std::map<std::pair<int, int>, std::vector<int>> cell; std::vector<V3> pts; std::map<std::pair<int, int>, int> tops, walls3; std::map<std::pair<int, int>, double> walls; std::map<std::pair<int, int>, std::vector<int>> flat; std::vector<V3> plan;
+    auto id = [](std::map<std::pair<int, int>, std::vector<int>>& c, std::vector<V3>& v, V3 p, bool level) { const int i = (int)floor(p.x * 50), j = (int)floor(p.z * 50); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { auto f = c.find({i + a, j + b}); if (f != c.end()) for (int k : f->second) if (fabs(v[(size_t)k].x - p.x) < 0.001 && fabs(v[(size_t)k].z - p.z) < 0.001 && (level || fabs(v[(size_t)k].y - p.y) < 0.001)) return k; } v.push_back(p); c[{i, j}].push_back((int)v.size() - 1); return (int)v.size() - 1; };
+    auto key = [](int a, int b) { return std::make_pair(a < b ? a : b, a < b ? b : a); };
+    auto P = [&](u32 k) { const float* p = mb.v.d[k].p; return V3{p[0], p[1], p[2]}; };
+    for (int t = 0; t + 2 < mb.io.n; t += 3) {
+        const V3 a = P(mb.io.d[t]), b = P(mb.io.d[t + 1]), c = P(mb.io.d[t + 2]); auto same = [](V3 p, V3 q) { return p.x == q.x && p.z == q.z; };
+        if (same(b, c) || same(a, c) || same(a, b)) {                   // a side: (foot, foot, top), then (foot, top, top)
+            ST.sides++; const V3 u = a, v = same(b, c) ? b : V3{b.x, a.y, b.z}; const int i = id(flat, plan, u, true), j = id(flat, plan, v, true); double& h = walls[key(i, j)]; h = fmax(h, fmax(a.y, fmax(b.y, c.y)) + 1e3);
+            double sg, lat; route_locate(*AT->route, a.x + at.x, a.z + at.z, sg, lat); const double w = fields_railroad(sg, lat > 0 ? 1 : -1); if (w > 0 && fabs(lat) < 60) { ST.worst = fmin(ST.worst, fabs(lat) - w); if (fabs(lat) < w + 0.05) ST.fence++; }
+            continue;
+        }
+        ST.covers++; ST.area += fabs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) / 2; const int q[3] = {id(cell, pts, a, false), id(cell, pts, b, false), id(cell, pts, c, false)};
+        if (q[0] != q[1] && q[1] != q[2] && q[2] != q[0]) for (int k = 0; k < 3; k++) tops[key(q[k], q[(k + 1) % 3])]++;      // (one less than a millimetre wide is only a line: its neighbours meet across it)
+    }
+    for (auto& e : tops) {
+        if (e.second > 2 && ST.thrice++ < 4) { const V3 a = pts[(size_t)e.first.first], b = pts[(size_t)e.first.second]; double s0, l0; route_locate(*AT->route, a.x + at.x, a.z + at.z, s0, l0); printf("  %d PIECES at one edge: s %.1f lat %.1f, %.4f m long\n", e.second, s0, l0, hypot(a.x - b.x, a.z - b.z)); }
+        if (e.second != 1) continue;
+        const V3 a = pts[(size_t)e.first.first], b = pts[(size_t)e.first.second]; double s0, l0, s1, l1; route_locate(*AT->route, a.x + at.x, a.z + at.z, s0, l0); route_locate(*AT->route, b.x + at.x, b.z + at.z, s1, l1);
+        if (fmin(fabs(l0), fabs(l1)) > 91) continue;                     // (sunk: field_stand)
+        const int i = id(flat, plan, a, true), j = id(flat, plan, b, true); auto w = walls.find(key(i, j)); if (w != walls.end() && w->second - 1e3 > fmax(a.y, b.y) - 0.02) continue;
+        LOOSE.push_back({a + at, b + at, STAND_NO});                     // (it must meet its like in the next section: joins())
+    }
+}
+static void joins(double a, double b) {                                  // the open edges that are left, each against its like in the section before or after
+    std::vector<char> met(LOOSE.size(), 0); std::map<int, std::pair<size_t, size_t>> of; for (size_t i = 0; i < LOOSE.size(); i++) { auto& r = of[LOOSE[i].of]; if (!r.second) r.first = i; r.second = i + 1; }
+    auto near = [](V3 p, V3 q) { return fabs(p.x - q.x) < 0.004 && fabs(p.y - q.y) < 0.004 && fabs(p.z - q.z) < 0.004; };
+    for (size_t i = 0; i < LOOSE.size(); i++) { if (met[i]) continue; auto r = of.find(LOOSE[i].of + 1); if (r == of.end()) continue; for (size_t j = r->second.first; j < r->second.second; j++) if (!met[j] && ((near(LOOSE[i].a, LOOSE[j].a) && near(LOOSE[i].b, LOOSE[j].b)) || (near(LOOSE[i].a, LOOSE[j].b) && near(LOOSE[i].b, LOOSE[j].a)))) { met[i] = met[j] = 1; ST.joins++; break; } }
+    for (size_t i = 0; i < LOOSE.size(); i++) if (!met[i]) {
+        double s0, l0, s1, l1; route_locate(*AT->route, LOOSE[i].a.x, LOOSE[i].a.z, s0, l0); route_locate(*AT->route, LOOSE[i].b.x, LOOSE[i].b.z, s1, l1); if (fmin(s0, s1) < a + 30 || fmax(s0, s1) > b - 30) continue;      // (the ends of the stretch looked at)
+        if (ST.open++ < 8) printf("  OPEN side of a stand: s %.1f lat %.1f to s %.1f lat %.1f\n", s0, l0, s1, l1);
+    }
+}
+static void rows(const MeshBuilder& mb, V3 at, bool stands) {
+    if (stands) { STAND_NO++; stand(mb, at); return; }
     NV += mb.v.n;
     for (int i = 0; i + 5 < mb.v.n; i += 6) {
         const float *p = mb.v.d[i + 1].p, *q = mb.v.d[i + 4].p; const double x0 = p[0] + at.x, z0 = p[2] + at.z, x1 = q[0] + at.x, z1 = q[2] + at.z, l = hypot(x1 - x0, z1 - z0); double dx = (x1 - x0) / l, dz = (z1 - z0) / l; const int d = fabs(dx) > fabs(dz);
@@ -64,6 +101,7 @@ static void rows(const MeshBuilder& mb, V3 at) {
     }
 }
 static int run(Sim& s) {
+    AT = &s.world; ST.worst = 1e9;
     double a = 131900, b = 136800, doy = 157; sscanf(getenv("FIELDCHECK"), "%lf,%lf,%lf", &a, &b, &doy); world_set_season(s.world, season_of((int)doy)); world_requality(s.world);
     O = route_frame(*s.world.route, (a + b) / 2).p; O.x = floor(O.x / 25) * 25; O.y = floor(O.y); O.z = floor(O.z / 25) * 25;
     std::vector<Mesh3> W; double ms[2]; WORLD_AUDIT_TRI = tri; WORLD_AUDIT_MESH = mesh;
@@ -86,21 +124,26 @@ static int run(Sim& s) {
     std::map<std::pair<int, int>, std::vector<std::pair<Pt, int>>> at; for (const Mesh3& m : M) if (m.kind == 0) for (auto& e : m.open) for (const Pt& p : {e.first.first, e.first.second}) at[{(int)floor(p.x), (int)floor(p.z)}].push_back({p, m.which});
     std::map<Pt, int> had; for (const Mesh3& m : W) if (m.kind == 0) for (auto& e : m.open) { had[e.first.first] = 1; had[e.first.second] = 1; }
     long made = 0, alone = 0; double off = 0;
+    // the uncut ground on the lines between sections: the two sections' own heights at the same place
+    { std::map<std::pair<int, int>, std::vector<std::pair<Pt, int>>> near; for (const Mesh3& m : W) if (m.kind == 0) for (auto& e : m.open) near[{(int)floor(e.first.first.x * 4), (int)floor(e.first.first.z * 4)}].push_back({e.first.first, m.which});
+      long steps = 0; double worst = 0; std::map<int, double> at; for (auto& c : near) for (auto& p : c.second) for (auto& q : c.second) if (q.second == p.second + 1 && fabs(p.first.x - q.first.x) < 0.01 && fabs(p.first.z - q.first.z) < 0.01 && fabs(p.first.y - q.first.y) > 0.01) { steps++; worst = fmax(worst, fabs(p.first.y - q.first.y)); at[q.second] = fmax(at[q.second], fabs(p.first.y - q.first.y)); }
+      printf("steps in the uncut ground between two sections: %ld points on %zu lines, %.3f m at most:", steps, at.size(), worst); for (auto& a : at) printf(" %.2f mi %.2f", a.first * SECTION_LEN / 1609.344, a.second); printf("\n"); }
     for (const Mesh3& m : M) if (m.kind == 0) for (auto& e : m.open) {
         const Pt p = e.first.first; if (had.count(p)) continue;
         double sg, lat; route_locate(*s.world.route, p.x + O.x, p.z + O.z, sg, lat); if (fabs(lat) > STRIP_HALF - 0.5) continue;      // (the strip's outer edge has no neighbour)
         const double r = sg / SECTION_LEN - floor(sg / SECTION_LEN + 0.5); if (fabs(r) * SECTION_LEN > 0.5 || sg < a + 1 || sg > b - 1) continue;
         made++; double best = 1e9; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { auto f = at.find({(int)floor(p.x) + i, (int)floor(p.z) + j}); if (f != at.end()) for (auto& q : f->second) if (q.second != m.which) best = fmin(best, sqrt((q.first.x - p.x) * (q.first.x - p.x) + (q.first.y - p.y) * (q.first.y - p.y) + (q.first.z - p.z) * (q.first.z - p.z))); }
-        if (best > 0.002) alone++; else off = fmax(off, best);
+        if (best > 0.002) { if (alone++ < 12) printf("  ALONE by section %d: s %.2f lat %.2f (%.2f, %.2f), the nearest %.4f m off\n", m.which, sg, lat, p.x + O.x, p.z + O.z, best); } else off = fmax(off, best);
     }
     printf("points made on the line between two sections: %ld, without their like in the next: %ld (the rest within %.5f m)\n", made, alone, off);
     // the rows
     std::sort(R.begin(), R.end(), [](const Row& p, const Row& q) { return p.dir != q.dir ? p.dir < q.dir : fabs(p.off - q.off) > 0.004 ? p.off < q.off : p.a < q.a; }); long over = 0; double most = 0, all = 0;
     for (size_t i = 0; i < R.size(); i++) { all += R[i].b - R[i].a; if (i && R[i].dir == R[i - 1].dir && fabs(R[i].off - R[i - 1].off) <= 0.004 && R[i].a < R[i - 1].b - 0.003) { over++; most = fmax(most, R[i - 1].b - R[i].a); } }
     printf("rows: %zu pieces, %.1f km, %ld vertices; pieces that lie over another: %ld (by %.3f m at most)\n", R.size(), all / 1000, NV, over, most);
+    joins(a, b); printf("oats and hay: %ld pieces, %.2f ha, %ld side triangles, %ld edges met by the next section's; open edges %ld, edges of three pieces %ld; nearest to the railroad's fence %.2f m, through it %ld\n", ST.covers, ST.area / 1e4, ST.sides, ST.joins, ST.open, ST.thrice, ST.worst, ST.fence);
     printf("cut %ld triangles, left whole within one field %ld; could not be cut: %ld, faces of two fields: %ld, corners cut badly: %ld; area cut %.4f, laid %.4f\n", FIELD_FAULTS.cut, FIELD_FAULTS.whole, FIELD_FAULTS.odd, FIELD_FAULTS.labels, FIELD_FAULTS.ears, FIELD_FAULTS.areaIn, FIELD_FAULTS.areaOut);
     printf("time to lay it all: %.0f ms whole, %.0f ms cut and with its rows (%zu meshes)\n", ms[0], ms[1], M.size());
-    return bad || alone || over || FIELD_FAULTS.odd || FIELD_FAULTS.labels || FIELD_FAULTS.ears ? 1 : 0;
+    return bad || alone || over || ST.open || ST.thrice || ST.fence || FIELD_FAULTS.odd || FIELD_FAULTS.labels || FIELD_FAULTS.ears ? 1 : 0;
 }
 }
 namespace wa {

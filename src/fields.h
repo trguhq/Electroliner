@@ -9,7 +9,7 @@
 
 enum { CROP_PASTURE, CROP_HAY, CROP_OATS, CROP_CORN, CROP_VEG, CROP_WOODS, CROP_YARD, CROPS };      // tools/trace_fields.py: the same order
 struct FieldRec { unsigned char crop, way; signed char turn; };         // way 1: its rows run about north and south, 0 east and west; turn: how far off that, twentieths of a degree. The first is no field
-struct FieldEdge { short x0, z0, x1, z1; unsigned short l, r; };         // a piece of a boundary, tenths of a metre from FIELD_FROM of its 256, and the fields on its left and right (0 none)
+struct FieldEdge { short x0, z0, x1, z1; unsigned short l, r; };         // a piece of a boundary, tenths of a metre from FIELD_FROM of its 256, and the fields on its left and right (0 none); above l's 14th bit the row of trees along it (1 loose, 2 close)
 struct FieldRow { int from, every, n; const unsigned char* wide; };      // the railroad's own land: how far it reaches left and right of our track, eighths of a metre, every so many metres along it
 
 void fields_season(int day, bool snow, double green);                    // the day of the year the crops stand at (0: early July), and how green the grass is on it (world.h, Season)
@@ -18,6 +18,7 @@ int field_at(double x, double z);                                        // the 
 int field_crop(int f);
 Col fields_far();                                                        // the country's colour on the day from far off: all the fields and woods together
 bool field_box(int f, double& x0, double& z0, double& x1, double& z1);
+bool field_tree_row(int k, double& x0, double& z0, double& x1, double& z1, int& thick);      // the k-th boundary with a row of trees along it (false: no more)
 double field_edge_near(double x, double z, double most);                 // how far off the nearest boundary is, up to `most`
 double fields_railroad(double s, int side);                              // how far the railroad's own land reaches on that side of our track there (0: not known)
 
@@ -27,9 +28,10 @@ struct FieldMesh { MeshBuilder* mb; V3 anchor; struct Again { int field; u32 v; 
 // field it lies in, 0 if in none, -1 if it lies in more than one or partly in one
 int field_tri(FieldMesh& m, const u32 ix[3], const V3 P[3]);
 
-// A triangle of the strip with a field on it; out: how far each corner is from the track
-struct RowTri { V3 P[3]; float out[3]; int field; };
-void field_rows(MeshBuilder& mb, V3 anchor, const RowTri& t);
+// A triangle of the strip with a field on it; N: the ground's own light at its corners; out: how far each corner is from the track; brk: which of its sides the ground breaks off at (1, 2, 4)
+struct RowTri { V3 P[3], N[3]; float out[3]; int field, brk; };
+void field_stand(MeshBuilder& mb, V3 anchor, const RowTri& t);           // oats and hay: one level cover
+void field_rows(MeshBuilder& mb, V3 anchor, const RowTri& t);            // corn and the like in rows, shocks, and the swells on a stand
 
 // what the cutting met with that it could not cut (tests, tools/shot.cpp): triangles left whole, faces of two labels, faces not cut up cleanly
 struct FieldFaults { long cut, whole, odd, labels, ears; double areaIn, areaOut; };

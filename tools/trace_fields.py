@@ -252,9 +252,9 @@ def trace(st):
     def band(qs, r): m = np.ones((NV, NU), bool); [np.logical_and(m, mark(q), out=m) for q in qs]; return nd.distance_transform_edt(m) * P <= r
     # our track: how far along it and out from it each place lies, and the railroad's own land by that
     tn = np.gradient(line, axis=0); tn /= np.hypot(*tn.T)[:, None]; tree = cKDTree(line)
-    def beside(q):                                           # of places: metres right of the track, and the edge of the railroad's land there on that side (the fence, and a yard and a half beyond it)
+    def beside(q):                                           # of places: metres right of the track, and the edge of the railroad's land there on that side (the fence, and 2.4 m beyond it: the lines drawn may stray 2 m from it)
         q = np.asarray(q, float); k = tree.query(q)[1]; d = q - line[k]; along = (d * tn[k]).sum(1); lat = d[:, 1] * tn[k, 0] - d[:, 0] * tn[k, 1]; w = (A0 + k + along / 5) / 5
-        return lat, np.where(lat < 0, np.interp(w, np.arange(len(row)), row[:, 0]), np.interp(w, np.arange(len(row)), row[:, 1])) + 1.5, k, along
+        return lat, np.where(lat < 0, np.interp(w, np.arange(len(row)), row[:, 0]), np.interp(w, np.arange(len(row)), row[:, 1])) + 2.4, k, along
     LAT, EDGE, K, AL = beside(XZ); mile = ((A0 + K) * 5 + AL) / 1609.344; out = (np.abs(LAT) > REACH) | (np.abs(LAT) < EDGE) | (mile < s0 - 0.8) | (mile > s1 + 0.8)
     for s, sg in ((s0, 1), (s1, -1)):                        # and this side of the parting line at each end
         a = math.radians(WAY[s]); e = np.array([math.cos(a), math.sin(a)]); c = L[int(s * 1609.344 / 5)]; g = L[int(s * 1609.344 / 5) + 1] - L[int(s * 1609.344 / 5) - 1]; n = np.array([-e[1], e[0]]); n = n if n @ g > 0 else -n; out |= (((XZ - c) @ n * sg < 2.5) & (np.hypot(*(XZ - c).T) < 2600)).reshape(-1)
@@ -298,7 +298,7 @@ def trace(st):
     tol = []; woody = np.bincount(F.ravel(), wood.ravel(), nf + 1) > np.bincount(F.ravel(), minlength=nf + 1) / 2      # how close a line of few points must keep to the boundary as it lies in the raster:
     for p, l_, r_ in A:
         la_, ed_, _, _ = beside(inv((np.asarray(p, float)[::max(1, len(p) // 12), ::-1] - 1) * P + [U0, V0])); near_ = np.abs(la_).mean() < 450
-        tol.append((1.5 if np.abs(np.abs(la_) - ed_).mean() < 5 else (6.0 if near_ else 9.0) if woody[l_] or woody[r_] else 3.0 if near_ else 4.5) / P)      # beside the railroad, 1.5 m; round a wood, whose trees hide it, 6 m, or 9 m a quarter of a mile out; else 3 and 4.5
+        tol.append((2.5 if np.abs(np.abs(la_) - ed_).mean() < 5 else (6.0 if near_ else 9.0) if woody[l_] or woody[r_] else 3.0 if near_ else 4.5) / P)      # beside the railroad, 2.5 m (no finer than the raster can show); round a wood, whose trees hide it, 6 m, or 9 m a quarter of a mile out; else 3 and 4.5
     for turn in range(12):                                   # as few points as keep each line within that, fewer metres where two would then cross
         E = []; own = []
         for k, (p, l_, r_) in enumerate(A):
@@ -306,14 +306,21 @@ def trace(st):
             for a, b in zip(q[:-1], q[1:]): E.append((a, b, l_, r_)); own.append(k)
         bad = crossings(E)
         if not bad: break
-        for i, j in bad: tol[own[i]] *= 0.5; tol[own[j]] *= 0.5; free |= {own[i], own[j]} if turn > 1 else set(); stay |= {tuple(int(v) for v in A[o][0][e]) for o in (own[i], own[j]) for e in (0, -1)} if turn > 3 else set()
+        finer = {o for i, j in bad for o in (own[i], own[j]) if tol[o] >= 0.75 * max(tol[own[i]], tol[own[j]])}      # (of two that cross, the coarser line is drawn finer, once a turn)
+        for o in finer: tol[o] *= 0.5
+        for i, j in bad: free |= {own[i], own[j]} if turn > 1 else set(); stay |= {tuple(int(v) for v in A[o][0][e]) for o in (own[i], own[j]) for e in (0, -1)} if turn > 3 else set()
     size = np.bincount(F.ravel(), minlength=nf + 1); mean = np.bincount(F.ravel(), T.ravel(), nf + 1) / np.maximum(size, 1); bl = np.abs(nd.gaussian_filter(T, 2) - nd.gaussian_filter(T, 10)); blot = np.bincount(F.ravel(), bl.ravel(), nf + 1) / np.maximum(size, 1)
     half = lambda m: np.bincount(F.ravel(), m.ravel(), nf + 1) > size / 2; isw, isy, ish, isp = half(wood), half(lot > 0), half(home), half(eye.get('pasture', np.zeros_like(wood))); c = np.array(nd.center_of_mass(np.ones_like(F), F, np.arange(1, nf + 1))).reshape(-1, 2); cw = inv(c[:, ::-1] * P + [U0, V0]); fields = []
     for i, sl in zip(range(1, nf + 1), nd.find_objects(F)):
         rr = np.random.default_rng(int(abs(cw[i - 1, 0]) * 7919 + abs(cw[i - 1, 1]) * 104729) % 2 ** 32).random(); k = 2 if mean[i] > 112 or (blot[i] > 11 and season == 'spring') else 1 if mean[i] > 80 else 0
         crop = 6 if isy[i] else 0 if ish[i] or isp[i] else 5 if isw[i] else next(q for q, up in SHARES[season][k] if rr < up); h_, w_ = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start; fields.append([CROPS[crop], 1 if h_ >= w_ else 0, round(float(size[i]) * P * P)])      # rows run the long way: 1 down the raster (about north and south), 0 across
+    # rows of trees: a boundary between two fields along which the photograph is dark, and much darker than the ground 13 m either side: for how much of its way
+    def treed(a, b, l_, r_):
+        if not l_ or not r_ or fields[l_ - 1][0] in ('woods', 'yard') or fields[r_ - 1][0] in ('woods', 'yard') or np.hypot(*(b - a)) < 18: return 0
+        n_ = max(3, int(np.hypot(*(b - a)) / 3)); e_ = a + (b - a) * ((np.arange(n_) + .5) / n_)[:, None]; u_ = (b - a) / np.hypot(*(b - a)); m_ = np.array([-u_[1], u_[0]]); t_ = lambda q: nd.map_coordinates(T, [((fwd(q) - [U0, V0]) / P - .5)[:, k] for k in (1, 0)], order=1, mode='nearest')
+        lo_ = np.min([t_(e_ + m_ * o) for o in (-5, -3, -1, 1, 3, 5)], 0); v_ = ((lo_ < 62) & (np.minimum(t_(e_ + m_ * 13), t_(e_ - m_ * 13)) - lo_ > 24)).mean(); return 2 if v_ >= 0.65 else 1 if v_ >= 0.3 else 0
     os.makedirs(os.path.join(ROOT, 'build/fields'), exist_ok=True); f = os.path.join(ROOT, 'build/fields', name_of(st))
-    json.dump({'stretch': list(st), 'turned': round(math.degrees(th), 2), 'fields': fields, 'edges': [[float(a[0]), float(a[1]), float(b[0]), float(b[1]), int(l_), int(r_)] for a, b, l_, r_ in E], 'not_on_photograph': [[q.round(1).tolist(), w] for q, w in gone], 'crossing': len(bad)}, open(f + '.json', 'w'), separators=(',', ':'))
+    json.dump({'stretch': list(st), 'turned': round(math.degrees(th), 2), 'fields': fields, 'edges': [[float(a[0]), float(a[1]), float(b[0]), float(b[1]), int(l_), int(r_), treed(a, b, l_, r_)] for a, b, l_, r_ in E], 'not_on_photograph': [[q.round(1).tolist(), w] for q, w in gone], 'crossing': len(bad)}, open(f + '.json', 'w'), separators=(',', ':'))
     np.savez_compressed(f + '.npz', F=F.astype(np.int32), T=T.astype('uint8'), th=th, cen=cen, U0=U0, V0=V0, mile=(mile[::8, ::8]).astype(np.float32), lat=LAT[::8, ::8].astype(np.float32))
     n = {c: sum(1 for x in fields if x[0] == c) for c in CROPS}; print(name_of(st), source, 'turned %.2f; %d pieces, %.2f sq km, %d edges, crossing %d; streets not on the photograph %d; %s' % (math.degrees(th), nf, size[1:].sum() * P * P / 1e6, len(E), len(bad), len(gone), ' '.join('%s %d' % x for x in n.items())), flush=True)
 def together():
@@ -322,7 +329,7 @@ def together():
     for st in STRETCHES:
         p = os.path.join(ROOT, 'build/fields', name_of(st) + '.json')
         if not os.path.exists(p): print('  (%s not traced)' % name_of(st)); continue
-        d = json.load(open(p)); n = len(fields); fields += [f + [round(d['turned'] * 20)] for f in d['fields']]; edges += [e[:4] + [e[4] + n if e[4] else 0, e[5] + n if e[5] else 0] for e in d['edges']]; gone += d['not_on_photograph']
+        d = json.load(open(p)); n = len(fields); fields += [f + [round(d['turned'] * 20)] for f in d['fields']]; edges += [e[:4] + [e[4] + n if e[4] else 0, e[5] + n if e[5] else 0, e[6]] for e in d['edges']]; gone += d['not_on_photograph']
     m = [((e[0] + e[2]) / 2, (e[1] + e[3]) / 2) for e in edges]; o = sorted(range(len(edges)), key=lambda i: (m[i][1] // 400, m[i][0])); edges = [edges[i] for i in o]      # (neighbours together: write() counts each 256 from their own middle)
     row = right_of_way(); a, b = int(STRETCHES[0][0] * 1609.344 / 25), int(STRETCHES[-1][1] * 1609.344 / 25) + 2
     out = {'note': 'traced from the air photographs by tools/trace_fields.py; crops ASSUMED', 'stretches': [list(s) for s in STRETCHES], 'right_of_way': [a * 25] + row[a:b].round(2).tolist(), 'fields': fields, 'edges': edges}
@@ -334,12 +341,12 @@ def write(d):
         f.write('extern const FieldRec FIELDS[]; const FieldRec FIELDS[] = {{0,0,0},' + ','.join('{%d,%d,%d}' % (CROPS.index(c), w, t) for c, w, a, t in d['fields']) + '};\nextern const int NFIELDS; const int NFIELDS = %d;\n' % (len(d['fields']) + 1))
         # an edge in tenths of a metre from the middle of its 256
         E = np.array([[round(v * 10) for v in e[:4]] + e[4:] for e in d['edges']], int); o = [((E[i:i + 256, [0, 2]].min() + E[i:i + 256, [0, 2]].max()) // 2, (E[i:i + 256, [1, 3]].min() + E[i:i + 256, [1, 3]].max()) // 2) for i in range(0, len(E), 256)]
-        r = E.copy(); g = np.arange(len(E)) // 256; O = np.array(o); r[:, [0, 2]] -= O[g, 0:1]; r[:, [1, 3]] -= O[g, 1:2]; assert np.abs(r[:, :4]).max() < 32000 and E[:, 4:].max() < 65000
-        f.write('extern const int FIELD_FROM[][2]; const int FIELD_FROM[][2] = {' + ','.join('{%d,%d}' % (a, b) for a, b in o) + '};\nextern const FieldEdge FIELD_EDGES[]; const FieldEdge FIELD_EDGES[] = {\n' + ',\n'.join(','.join('{%d,%d,%d,%d,%d,%d}' % tuple(e) for e in r[i:i + 10].tolist()) for i in range(0, len(r), 10)) + '};\nextern const int NFIELD_EDGES; const int NFIELD_EDGES = %d;\n' % len(E))
+        r = E.copy(); g = np.arange(len(E)) // 256; O = np.array(o); r[:, [0, 2]] -= O[g, 0:1]; r[:, [1, 3]] -= O[g, 1:2]; assert np.abs(r[:, :4]).max() < 32000 and E[:, 4:6].max() < 16384; r[:, 4] |= E[:, 6] << 14      # (above the field on its left: its row of trees)
+        f.write('extern const int FIELD_FROM[][2]; const int FIELD_FROM[][2] = {' + ','.join('{%d,%d}' % (a, b) for a, b in o) + '};\nextern const FieldEdge FIELD_EDGES[]; const FieldEdge FIELD_EDGES[] = {\n' + ',\n'.join(','.join('{%d,%d,%d,%d,%d,%d}' % tuple(e[:6]) for e in r[i:i + 10].tolist()) for i in range(0, len(r), 10)) + '};\nextern const int NFIELD_EDGES; const int NFIELD_EDGES = %d;\n' % len(E))
 def check():
     """every field a closed ring, once round; the areas of all of them together with what lies between come to the whole; no line crosses another"""
     d = json.load(open(os.path.join(ROOT, 'data/fields_1950.json'))); E = d['edges']; n = len(d['fields']); area = np.zeros(n + 1); at = {}
-    for a, b, c, e, l, r in E:
+    for a, b, c, e, l, r, _ in E:
         for f, s in ((l, 1), (r, -1)):
             area[f] += s * (a * e - c * b) / 2
             p, q = ((a, b), (c, e)) if s > 0 else ((c, e), (a, b)); at.setdefault((f, p), [0, 0])[0] += 1; at.setdefault((f, q), [0, 0])[1] += 1
