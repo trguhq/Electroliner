@@ -131,11 +131,11 @@
 ],
 [
 "Briergate Crossover",
-51565.0
+51810.0
 ],
 [
 "West Park Crossover",
-52440.0
+52565.0
 ],
 [
 "Sheridan Elms Crossover",
@@ -167,7 +167,7 @@
 ],
 [
 "Washington St. Main Line Crossover",
-73695.0
+73600.0
 ],
 [
 "Cornelia St. Crossover",
@@ -252,8 +252,8 @@
 "crossover Lake Av. Crossover                           the map  39014, laid  38980 to  39050 (24.22 mi)",
 "crossover Northfield Crossover                         the map  41585, laid  41550 to  41620 (25.82 mi)",
 "crossover Northbrook Crossover                         the map  45994, laid  45960 to  46030 (28.56 mi)",
-"crossover Briergate Crossover                          the map  51535, laid  51565 to  51635 (32.04 mi), moved +65 m",
-"crossover West Park Crossover                          the map  52473, laid  52440 to  52510 (32.58 mi)",
+"crossover Briergate Crossover                          the map  51778, laid  51810 to  51880 (32.19 mi), moved +67 m",
+"crossover West Park Crossover                          the map  52623, laid  52565 to  52635 (32.66 mi), moved -23 m",
 "crossover Sheridan Elms Crossover                      the map  56296, laid  56165 to  56235 (34.90 mi), moved -96 m",
 "crossover Deerpath Crossover                           the map  59534, laid  59500 to  59570 (36.97 mi)",
 "crossover Kellys Crossover                             the map  62291, laid  62255 to  62325 (38.68 mi)",
@@ -261,7 +261,7 @@
 "crossover Downey's Crossover                           the map  67665, laid  67585 to  67655 (42.00 mi), moved -45 m",
 "crossover 10th St. Crossover - RH                      the map  71702, laid  71665 to  71735 (44.53 mi)",
 "crossover Glen Rock Crossover                          the map  73298, laid  73265 to  73335 (45.52 mi)",
-"crossover Washington St. Main Line Crossover           the map  73636, laid  73695 to  73765 (45.79 mi), moved +94 m",
+"crossover Washington St. Main Line Crossover           the map  73636, laid  73600 to  73670 (45.73 mi)",
 "crossover Cornelia St. Crossover                       the map  73880, laid  73845 to  73915 (45.89 mi)",
 "crossover Glen Flora Crossover                         the map  75860, laid  75825 to  75895 (47.12 mi)",
 "crossover Zion (City) Crossover (Salem Ave. Crossover) the map  83850, laid  83820 to  83890 (52.08 mi)",
@@ -277,7 +277,7 @@
 "crossover Six Mile Crossover                           the map 125137, laid 125120 to 125190 (77.75 mi), moved +18 m",
 "crossover Oak Creek Crossover                          the map 132760, laid 132740 to 132810 (82.48 mi), moved +15 m",
 "crossover Grange Avenue Crossover                      the map 140736, laid 140700 to 140770 (87.43 mi)",
-"not laid: Briergate Siding (the model has Briergate's platforms and the Deerfield Road bridge on its place (the station belongs at Old Deerfield Road))",
+"not laid: Briergate Siding (a lead and three stubs west of the station, their places not traced)",
 "not laid: Zion Passing Track (west) (it lay behind the west platform and over Salem Boulevard's bridge)",
 "not laid: Kellys Siding (among the tracks of South Upton Junction)",
 "not laid: Downey's Storage (its ends not made out)",

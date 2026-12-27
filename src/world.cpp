@@ -971,7 +971,7 @@ static int area_at(double x, double z, bool land = false) {              // the 
 // The cities' paved ground: Chicago south of Howard; Milwaukee from about Oklahoma Avenue (2.5 km
 // short of the street running) to the end; the middles of Kenosha and Racine about their stations.
 static double CITY_S[2] = {-1e9, -1e9};      // Kenosha, Racine: set from the route's stops when the world is made
-static bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static double urban(double s) {
     if (!line_on_main(s)) return 0.32;                  // a line's own part: Evanston and Wilmette, built up close about the 'L'
     double c = 0;
@@ -4008,6 +4008,20 @@ static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& ro
         return;
     }
 }
+// A lane to a station's yard, or the path to a platform, often down a bank: laid level across, as the paths of parks are, it lets
+// the ground through on a cross slope. So its edges and its middle lie each on the ground there, every 2.5 m.
+static void lane_on_ground(MeshBuilder& mb, const World& w, const SceneRoad& road, double lift, Col c, V3 anchor) {
+    const RouteData& rd = *w.route; const float* q = w.scene->rpts + road.first * 2; static Vec<V3> P; P.n = 0;
+    for (int i = 0; i + 1 < road.n; i++) {
+        const V3 a = {q[i * 2], 0, q[i * 2 + 1]}, b = {q[i * 2 + 2], 0, q[i * 2 + 3]}; const int k = (int)(length(b - a) / 2.5) + 1;
+        for (int j = i ? 1 : 0; j <= k; j++) P.push(a + (b - a) * ((double)j / k));
+    }
+    for (int i = 0; i < P.n; i++) {
+        const V3 r = normalize(cross(P[i < P.n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i], V3{0, 1, 0})); u32 v = 0;
+        for (int k = -1; k <= 1; k++) { V3 p = P[i] + r * (k * road.width / 2); p.y = world_ground(rd, p.x, p.z) + lift; const u32 x = mb.vert(p - anchor, V3{0, 1, 0}, c); if (k < 0) v = x; }
+        if (i) for (u32 k = 0; k < 2; k++) { mb.tri(v - 3 + k, v + k, v + k + 1); mb.tri(v - 3 + k, v + k + 1, v - 2 + k); }
+    }
+}
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor);
 static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor, int share, int of) {
     if (!share) XBUCK_N = 0;
@@ -4023,6 +4037,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         if (road.kind == ROAD_WATER) continue;                              // water is drawn from its outline (build_water)
         if (road.flags & ROAD_WITH_TRACK) continue;                         // the street the track lies in: drawn with the track (build_street); kept here for its traffic
         if (road.kind == ROAD_TRACK) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); continue; }
+        if (road.kind == ROAD_PATH && (road.width > 4 || m_abs(road.width - 2.2) < 0.01)) { lane_on_ground(mb, w, road, 0.09, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor); continue; }
         if (road.kind == ROAD_PATH) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
@@ -4453,10 +4468,15 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         }
         return false;
     };
+    // (after 0.2.98: nor along a platform. It ran between the platform and the station's own lot, and at Briergate through the house)
+    auto platform = [&](double s, int side) {
+        for (int q = 0; q < PLAT_PER_SEC && PLAT_SEC && idx < PLAT_NSEC; q++) { const int pi = PLAT_SEC[idx * PLAT_PER_SEC + q]; if (pi < 0) break; if (PLATS[pi].side == side && s > PLATS[pi].s0 && s < PLATS[pi].s1) return true; }
+        return false;
+    };
     if (!share) for (int side = -1; side <= 1; side += 2) {
         V3 last = {0, 0, 0}; bool had = false;
         for (int k = 0; k <= (int)(SECTION_LEN / STEP + 0.5); k++) {
-            const double s = s0 + k * STEP, wd = fields_railroad(s, side); bool have = wd > 0; V3 p = {0, 0, 0};
+            const double s = s0 + k * STEP, wd = fields_railroad(s, side); bool have = wd > 0 && !platform(s, side); V3 p = {0, 0, 0};
             if (have) { const Frame f = route_frame(rd, s); p = f.p + f.r * (side * wd); const V3 q = p + f.r * (side * 3.0); const int f_ = field_at(q.x, q.z); have = f_ && field_crop(f_) != CROP_STREET && field_crop(f_) != CROP_SLAB; if (have) p.y = world_ground(rd, p.x, p.z); }
             if (have && k * STEP < SECTION_LEN - 0.01 && !walked(p, p)) post(mb, p - anchor + V3{0, -0.3, 0}, 1.55, 0.055, scale(wood, 0.85 + 0.3 * hash2(idx * 41 + k, side + 60)));
             if (have && had && !walked(last, p)) mb.quad(last - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 0.06, 0}, p - anchor + V3{0, 1.16, 0}, last - anchor + V3{0, 1.16, 0}, mesh, true);

@@ -143,6 +143,10 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         # ... and at North Chicago Junction the map's 'West Line' and 'North Shore Line' are our own main line on its true,
         # sharper curve (ours is drawn broader, up to 30 m outside it): drawn as well, they were a second track inside ours.
         if t.get('railway') == 'abandoned' and t.get('name') in ('West Line', 'North Shore Line') and all(42.3130 < g['lat'] < 42.3215 and -87.8500 < g['lon'] < -87.8400 for g in e['geometry']): continue
+        # ... and wherever else a way of that name keeps within 30 m of ours for its whole length it is ours, drawn a little off: south of
+        # Milwaukee the map has it up to 27 m east of where the railroad ran (tools/build_route.py), beyond what the rule by distance
+        # further down allows for, and it came out as a third track beside our two.
+        if t.get('railway') == 'abandoned' and t.get('name') == 'North Shore Line' and locate([proj(g['lat'], g['lon']) for g in e['geometry']])[1].max() < 30.0: continue
         # ... and one unnamed abandoned way there draws the West Line running straight on into the East Line, by-passing the
         # junction (which CERA's map 21 and the 1946 air photograph put at 42.3165-42.3168): the East Line is laid from the
         # junction by tools/nsl_branches.py, and this would be a third track beside it.

@@ -1688,6 +1688,27 @@ int main(int argc, char** argv) {
         printf("%d stops of %.0f s or more between s %.0f and %.0f within %.0f m of the track in %.0f s (the longest %.1f s); the train from %+.0f at %.1f m/s\n", nstops, least, a0, a1, out, run, longest, toff, tv);
         free(sp); return 0;
     }
+    if (getenv("CARHIT")) {       /* road vehicles a train runs through: CARHIT=hour,seconds,s0,s1[,train speed]. A train of ours runs back and forth over s0 to s1 (from 900 m before to
+                                     600 m beyond) at that speed (25 m/s) on the track of its direction, and every twentieth of a second each vehicle beside it is looked at: one whose
+                                     middle is within 2.4 m of that track's, between the train's two ends, is in the train. Lists where, in which street, and whether it stood or ran. */
+        double hour = 10, run = 300, a0 = 0, a1 = 0, tv = 25; sscanf(getenv("CARHIT"), "%lf,%lf,%lf,%lf,%lf", &hour, &run, &a0, &a1, &tv);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        const int NC = traffic_count(*s.traffic); unsigned char* in = (unsigned char*)calloc((size_t)NC + 1, 1); int hits = 0, passes = 0, seen = 0; double x = a0 - 900; int d = 1; const double L = TRAIN_LENGTH;
+        s.train.s = x; s.train.dir = 1; for (int k = 0; k < 600; k++) { sim_step(0.05); s.train.s = x; s.train.v = 0; }       /* (the traffic fills) */
+        for (double tt = 0; tt < run; tt += 0.05) {
+            x += d * tv * 0.05; if (d > 0 ? x > a1 + 600 : x < a0 - 600) { d = -d; passes++; x = d > 0 ? a0 - 900 : a1 + 900; memset(in, 0, (size_t)NC); }
+            s.train.dir = d; s.train.s = x; s.train.v = tv; s.train.lever = 0; sim_step(0.05); s.train.s = x; s.train.v = tv; s.train.dir = d;
+            for (int i = 0; i < NC; i++) {
+                if (!traffic_active(*s.traffic, i)) continue;
+                V3 fw, p = traffic_car(*s.traffic, sc, i, fw); const Frame f = route_frame(rd, x); if ((p.x - f.p.x) * (p.x - f.p.x) + (p.z - f.p.z) * (p.z - f.p.z) > (L + 60) * (L + 60)) continue;
+                double cs, cl; route_locate(rd, p.x, p.z, cs, cl); if (cs < a0 || cs > a1) continue;
+                const double lat = d > 0 ? 0 : route_southbound(rd, cs), back = (x - cs) * d; seen++;
+                if (m_abs(p.y - route_frame(rd, cs).p.y) < 2.5 && m_abs(cl - lat) < 2.4 && back > 0 && back < L) { if (!in[i]) { in[i] = 1; hits++; double st[18]; traffic_car_state(*s.traffic, i, s.clock, st);
+                    if (hits <= 40) printf("  vehicle %5d in a %sbound train at s %.1f, %+.1f out, %.1f m/s, %.0f m behind its front; street %d\n", i, d > 0 ? "north" : "south", cs, cl, traffic_car_speed(*s.traffic, i), back, (int)st[0]); } }
+            }
+        }
+        printf("%d vehicles run through by a train between s %.0f and %.0f in %.0f s (%d passes at %.0f m/s; vehicles looked at %d times)\n", hits, a0, a1, run, passes, tv, seen); free(in); return 0;
+    }
     if (getenv("CARTRACE")) {     /* a car followed along the Milwaukee track streets: CARTRACE=hour,seconds,from,to (metres beyond ROUTE_STREET0 it must lie between at the start).
                                      Each 2 s: where along the line, how far out from our track, its height over the rail, its speed, and the most it moved sideways in one step. */
         double hour = 10, run = 200, a0 = 4334, a1 = 4500; sscanf(getenv("CARTRACE"), "%lf,%lf,%lf,%lf", &hour, &run, &a0, &a1);

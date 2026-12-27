@@ -532,7 +532,8 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
     for (double o = 0; o <= 24.0 && !round; o += 1.0) { const double l = lat + sd * o, sw = wall(l); if (ground(sw - dir * 0.8, l) - ground(sw + dir * 0.8, l) < 0.35) { free_l = l; round = true; } }
     double ps[40], pl[40]; int np = 0;
     const double a = steps.s - dir * (HEAD_W / 2 + 0.3), sw0 = wall(round ? free_l : lat);       // (from just behind the steps' foot)
-    const double turn = round ? sw0 - dir * (m_abs(free_l - lat) * 1.5 + 1.5) : sw0 - dir * 1.0;      // where it begins to bear out (1 out in 1.5 along)
+    double turn = round ? sw0 - dir * (m_abs(free_l - lat) * 1.5 + 1.5) : sw0 - dir * 1.0;            // where it begins to bear out (1 out in 1.5 along)
+    if (round && (turn - a) * dir < 0) turn = a;                                                      // (from the steps' foot at once, where the wall runs far out: it had gone back up the line first)
     if ((turn - a) * dir > 0.5) { const int n = (int)(m_abs(turn - a) / 2.5) + 1; for (int k = 0; k <= n && np < 30; k++) { ps[np] = a + (turn - a) * k / n; pl[np++] = lat; } }
     else { ps[np] = a; pl[np++] = lat; }
     if (round) {
@@ -540,13 +541,17 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
         for (int k = 1; k <= n && np < 38; k++) { ps[np] = turn + (sw0 - turn) * k / n; pl[np++] = lat + (free_l - lat) * k / n; }
         ps[np] = sw0 + dir * 3.0; pl[np++] = free_l;
     }
+    // (after 0.2.98: a point every 0.6 m and not at the corners alone, 2.5 m apart: the bank came up through it, and of State Line's path three pieces showed)
     V3 pi = {0, 0, 0}, po = {0, 0, 0}; double yi = 0, yo = 0;
     for (int k = 0; k < np; k++) {
-        const Frame g = route_frame(rd, ps[k]);
-        const V3 qi = g.p + g.r * (pl[k] - sd * 0.6), qo = g.p + g.r * (pl[k] + sd * 0.6);
-        const double zi = world_ground(rd, qi.x, qi.z) + 0.07, zo = world_ground(rd, qo.x, qo.z) + 0.07;
-        if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
-        pi = qi; po = qo; yi = zi; yo = zo;
+        const int n = k ? (int)((m_abs(ps[k] - ps[k - 1]) + m_abs(pl[k] - pl[k - 1])) / 0.6) + 1 : 1;
+        for (int j = 1; j <= n; j++) {
+            const double u = (double)j / n, s = k ? ps[k - 1] + (ps[k] - ps[k - 1]) * u : ps[0], l = k ? pl[k - 1] + (pl[k] - pl[k - 1]) * u : pl[0]; const Frame g = route_frame(rd, s);
+            const V3 qi = g.p + g.r * (l - sd * 0.6), qo = g.p + g.r * (l + sd * 0.6);
+            const double zi = world_ground(rd, qi.x, qi.z) + 0.16, zo = world_ground(rd, qo.x, qo.z) + 0.16;
+            if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
+            pi = qi; po = qo; yi = zi; yo = zo;
+        }
     }
 }
 
@@ -918,7 +923,13 @@ static void build_stations(const World& w) {
             Col wallc = spanish ? rgb(0.86, 0.80, 0.66) : brick, roofc = spanish ? rgb(0.62, 0.27, 0.18) : roof;
             platsOf(i, conc);
             // (the stand-in house stands beside the platform: where the platform begins further on, clear of a bridge on the slant, the house with it)
-            Frame fh = route_frame(rd, hasPlat ? m_max(st.s - 45, pa + (spanish ? 6.0 : 3.2) + 2.0) : st.s - 45);
+            // (which side of the tracks, how far out and how far along the house and its lot of cars stood is ASSUMED, but for those known)
+            struct House { const char* name; double lat, along, hx, hz; bool across; double lotLat, lotAlong, lotHl, lotHw; };       // metres right of our track, and from the platform's south end; half the depth and half the length; the length across the tracks, not beside them; the same for the lot
+            static const House HOUSES[] = {{"Briergate", -16.0, 7.3, 3.7, 7.45, true, -20.5, 24.0, 10.0, 7.0}};                      // the building stands today; its lot as on the 1939 and 1946 air photographs
+            const double sLot = hasPlat ? m_max(st.s - 45, pa + (spanish ? 6.0 : 3.2) + 2.0) : st.s - 45;
+            House ho = {nullptr, 9.0, 0, spanish ? 3.2 : 2.2, spanish ? 6.0 : 3.2, false, 26.0, 0, 20.0, 9.0};
+            for (const auto& h : HOUSES) if (same_name(st.name, h.name)) ho = h;
+            Frame fh = route_frame(rd, ho.name ? pa + ho.along : sLot);
             // A station drawn as a landmark of its own (src/depot.cpp: its building, canopy and shelters, at Racine, Zion,
             // Edison Court and North Chicago Junction) has no stand-in canopy, and its platforms' lamps hang under its canopies
             V3 oc; const SkyDepot* own = skyline_station_near(fh.p.x, fh.p.z, 90, &oc);
@@ -943,16 +954,17 @@ static void build_stations(const World& w) {
             // Where the station's own building stands as a landmark model (Kenosha's depot, src/depot.cpp) there is
             // no stand-in house here, and no lot of cars beside it
             if (skyline_depot_near(fh.p.x, fh.p.z, 90)) continue;
-            V3 o = fh.p + fh.r * 9.0 - anchor;
+            const double hs = ho.lat < 0 ? -1.0 : 1.0;                                            // (its windowed side towards the tracks; to the south where it stands across)
+            const V3 oh = fh.p + fh.r * ho.lat; V3 o = oh - anchor;
             // the building: walls and a hipped roof with broad eaves
-            double hx = spanish ? 3.2 : 2.2, hz = spanish ? 6.0 : 3.2;
-            V3 X = fh.r, Z = fh.t, Yv = {0, 1, 0};
+            double hx = ho.hx, hz = ho.hz;
+            V3 X = ho.across ? fh.t : fh.r * hs, Z = ho.across ? fh.r * -1.0 : fh.t * hs, Yv = {0, 1, 0};
             auto P = [&](double a, double b, double c2) { return o + X * a + Yv * b + Z * c2; };
             // (not yet published) Its floor at the platform's level, its walls down into the ground under it wherever that
             // lies (they stopped 0.4 m under the rail: on a bank the house hung in the air, 2.5 m at Highmoor); where the
             // ground stands higher than the rail, the house on that ground
             double g0 = 1e9, g1 = -1e9;
-            for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb++) { const V3 q = fh.p + X * (9.0 + ca * hx) + Z * (cb * hz); const double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
+            for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb++) { const V3 q = oh + X * (ca * hx) + Z * (cb * hz); const double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
             if (g1 > 0.25) { o.y += g1 - 0.15; g0 -= g1 - 0.15; }
             const double yb = m_min(-0.4, g0 - 0.3);
             mb.quad(P(-hx, yb, -hz), P(hx, yb, -hz), P(hx, 2.9, -hz), P(-hx, 2.9, -hz), scale(wallc, 0.9)); mb.quad(P(hx, yb, hz), P(-hx, yb, hz), P(-hx, 2.9, hz), P(hx, 2.9, hz), scale(wallc, 0.9));
@@ -962,17 +974,23 @@ static void build_stations(const World& w) {
             mb.tri(mb.vert(P(-ex, 2.8, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(ex, 2.8, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(0, top, -rz), Z * -1.0, scale(roofc, 0.8)));
             mb.tri(mb.vert(P(ex, 2.8, ez), Z, scale(roofc, 0.8)), mb.vert(P(-ex, 2.8, ez), Z, scale(roofc, 0.8)), mb.vert(P(0, top, rz), Z, scale(roofc, 0.8)));
             for (double wz = -hz + 1.4; wz < hz - 1.0; wz += 2.2) mb.quad(P(-hx - 0.04, 0.9, wz + 0.5), P(-hx - 0.04, 0.9, wz - 0.5), P(-hx - 0.04, 2.2, wz - 0.5), P(-hx - 0.04, 2.2, wz + 0.5), rgb(0.20, 0.24, 0.27));
-            V3 c = fh.p + fh.r * 26;
-            SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, 20, 9, 5, 77};
+            fh = route_frame(rd, ho.name ? pa + ho.lotAlong : sLot);
+            V3 c = fh.p + fh.r * ho.lotLat;
+            SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, (float)ho.lotHl, (float)ho.lotHw, 5, 77};
             // (not where the line curves round in front of it, as at North Chicago Junction: the lot must lie clear of the tracks)
             bool clearOfTrack = true;
             for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb += 2) {
-                V3 q = c + fh.t * (ca * 20.0) + fh.r * (cb * 9.0); double qs, ql;
+                V3 q = c + fh.t * (ca * ho.lotHl) + fh.r * (cb * ho.lotHw); double qs, ql;
                 route_locate(rd, q.x, q.z, qs, ql);
                 if (ql < 9 && ql > -(TRACK_SPACING + 9)) clearOfTrack = false;
             }
             // (nor over a branch or a siding: at Downey's the lot lay across the branch east of the station, its cars on the rails)
-            if (clearOfTrack && world_side_track_in(c.x, c.z, fh.t.x, fh.t.z, 20 + 2.5, 9 + 2.5)) clearOfTrack = false;
+            if (clearOfTrack && world_side_track_in(c.x, c.z, fh.t.x, fh.t.z, ho.lotHl + 2.5, ho.lotHw + 2.5)) clearOfTrack = false;
+            // (nor in a crop: where the photographs have a field under plough or in hay, no lot was)
+            for (int ca = -1; ca <= 1 && clearOfTrack; ca++) for (int cb = -1; cb <= 1; cb++) {
+                const V3 q = c + fh.t * (ca * ho.lotHl) + fh.r * (cb * ho.lotHw); const int f = field_at(q.x, q.z), crop = f ? field_crop(f) : CROP_PASTURE;
+                if (crop == CROP_CORN || crop == CROP_OATS || crop == CROP_HAY || crop == CROP_VEG || crop == CROP_WOODS) clearOfTrack = false;
+            }
             if (clearOfTrack) lot_emit(mb, w, lot, anchor);
             continue;
         }
@@ -1435,7 +1453,8 @@ static void crossings_step(double dt) {
         Crossing& c = g->crossings[i];
         auto near = [&](double front, int dir, double v, double len) {
             double ahead = (sc.cross[i].s - front) * dir, warn = m_max(v * 25, 120);
-            return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(len + 15));
+            // (after 0.2.98) a train standing within 30 m of the street, at Edison Court's platform, keeps the gates down: they take 10 s, and it is there in 8
+            return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 30 && ahead > -(len + 15));
         };
         bool on = g->mv ? false : near(t.s, t.dir, t.v, train_len());
         if (g->mv && m_abs(t.s - sc.cross[i].s) < 900) {      // (after 0.2.82) the player's freight on the yards' tracks: as the computer's, below
@@ -1451,9 +1470,11 @@ static void crossings_step(double dt) {
         }
         if (on && !c.active) c.since = g->time;
         c.active = on;
+        if (g->crossNew) c.gate = on;                    // (a run begins with the gates as the trains have them: the player's in the first step, the others in the second)
         if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
         else c.gate = m_max(c.gate - dt / 6, 0);
     }
+    if (g->crossNew) g->crossNew--;
 }
 
 // Where the front of the train stands for a stop at each open station, in order along
@@ -2025,7 +2046,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // the free camera: the player has no train. It stands far beyond the south end, out of sight and hearing and in no
     // one's way, and the world is loaded about the camera instead
     if (g->freeCam) { t.s = FREE_PARK_S; t.lever = 0; g->stoppedAt = 0; }
-    memset((void*)g->crossings, 0, sizeof(g->crossings));
+    memset((void*)g->crossings, 0, sizeof(g->crossings)); g->crossNew = 2;
     g->world.dir = t.dir;
     Season se = season_of(dayOfYear);
     if (!g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green || se.day - g->world.season.day > 4 || g->world.season.day - se.day > 4) {      // (the crops go by the day itself: src/fields.cpp)

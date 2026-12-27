@@ -67,9 +67,10 @@ build/shot: tools/shot.cpp $(NATIVEOBJ) $(HEADERS)
 test: build/test
 	./build/test
 
-# the quick check: everything but the long drives
+# the quick check: everything but the long drives, and the page's freight table against the stations
 check: build/test
 	./build/test quick
+	python3 tools/check_freight_table.py
 
 # one segment driven both ways between two stops: make segment FROM=0 TO=1
 segment: build/test

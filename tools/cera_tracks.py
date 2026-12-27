@@ -35,7 +35,7 @@ SIDINGS = [
 ]
 # Tracks the maps show beside the main that are NOT laid, and why (docs/DATA.md)
 NOT_LAID = {
-    'Briergate Siding': "the model has Briergate's platforms and the Deerfield Road bridge on its place (the station belongs at Old Deerfield Road)",
+    'Briergate Siding': 'a lead and three stubs west of the station, their places not traced',
     'Zion Passing Track (west)': "it lay behind the west platform and over Salem Boulevard's bridge",
     'Kellys Siding': 'among the tracks of South Upton Junction',
     "Downey's Storage": 'its ends not made out',

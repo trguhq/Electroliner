@@ -183,10 +183,14 @@ def _in_polys(polys_, pts):
     return out
 def in_lost_park(pts): return _in_polys(_P50_XZ, pts)
 _p50_streets = []          # the restored streets, as ways of the map
+_found_streets = set()     # ... those of data/found_1950.json
 for i_, st_ in enumerate(PARKS50['streets'] + GRANT_PARK['streets']):      # (and those over the Illinois Central's yard, tools/ic_yard.py)
     w = {'type': 'way', 'id': -(500000 + i_), 'tags': {'highway': st_['class'], **({'name': st_['name']} if st_['name'] else {})}, 'geometry': [{'lat': a_, 'lon': b_} for a_, b_ in st_['pts']]}
     w['xz'] = np.array([proj(a_, b_) for a_, b_ in st_['pts']])
-    if _n_parkst <= i_ < len(PARKS50['streets']) and st_.get('width'): w['tags']['width_1950'] = st_['width']      # (read off the photograph with the street)
+    if _n_parkst <= i_ < len(PARKS50['streets']):                    # (read off the photograph with the street: how wide it was, and where it went over water)
+        if st_.get('width'): w['tags']['width_1950'] = st_['width']
+        if st_.get('bridge'): w['tags']['bridge'] = 'yes'
+        _found_streets.add(id(w))
     if i_ >= len(PARKS50['streets']):
         w['tags'].update({k_: v_ for k_, v_ in (('bridge', 'yes' if st_.get('bridge') else None), ('oneway', 'yes' if st_.get('oneway') else None), ('width_1950', st_.get('width'))) if v_})
         for e_ in (0, -1):                                          # an end within half a metre of a corner of the map's is that corner
@@ -850,7 +854,7 @@ for w in list(ways.values()) + _ghosts:
 _pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]
 _pin = in_area(np.array([w['xz'].mean(0) for w in _pw])) & ~in_lost_park(np.array([w['xz'].mean(0) for w in _pw])) if _pw else []          # all at once: one way at a time is very slow
 for w, _in in zip(_pw, _pin):
-    if not _in: continue
+    if not _in and id(w) not in _found_streets: continue            # (a lane read off the photographs, wherever it is)
     t = w['tags']; hw = t.get('highway')
     pts = w['xz']
     if w['id'] == 185490144:                                       # Sunnyside Avenue: in 1950 it stopped at the Wilson yard; today it runs on across it to the 'L'
@@ -861,7 +865,7 @@ for w, _in in zip(_pw, _pin):
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or k_ == len(pts) - 2:
             p = np.array(cur); ps, pd = locate(p.mean(0))
-            if pd[0] < ROAD_REACH and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, 3.6 if hw in ('service', 'track') else 1.7, p))
+            if pd[0] < ROAD_REACH and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
             cur = [b]; run = 0
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
@@ -1101,13 +1105,15 @@ stations += [(YELLOW_END - 10, 2, 'Dempster Street')]       # open in 1950: kind
 # The Skokie Valley Route's stations and the Milwaukee Division's to the state line, from the
 # timetable of 5 June 1949 and the places worked out in docs/north_research.md.
 for name, la_, lo_, kind in (('Harmswoods', 42.0552, -87.7572, 7), ('Glenayre', 42.06870, -87.76146, 7), ('Northfield', 42.10147, -87.77135, 7), ('Northbrook', 42.13794, -87.79434, 7),
-                             ('Woodridge', 42.15986, -87.80853, 7), ('Briergate', 42.17975, -87.82113, 7), ('Highmoor', 42.19980, -87.83424, 7), ('Sheridan Elms', 42.21805, -87.84631, 7),
+                             ('Woodridge', 42.15986, -87.80853, 7), ('Briergate', 42.17749, -87.81941, 7), ('Highmoor', 42.19980, -87.83424, 7), ('Sheridan Elms', 42.21805, -87.84631, 7),
                              ('Deerpath', 42.2465, -87.8617, 7), ('Lake Bluff', 42.2800, -87.8474, 7), ("Downey's", 42.30767, -87.84701, 7), ('North Chicago Junction', 42.31737, -87.84492, 3),
                              ('Tenth Street', 42.34134, -87.84648, 7), ('Edison Court', 42.35945, -87.84618, 3), ('Glen Flora', 42.37750, -87.84593, 7), ('Beach', 42.42098, -87.84570, 7),
                              ('Zion', 42.4510, -87.8453, 3), ('Winthrop Harbor', 42.47887, -87.84510, 7)):
     s_, d_ = locate(np.array([proj(la_, lo_)]))
     # (a station stands 45 m beyond the road it is named for, its platforms beginning at the crossing; but where that road
-    # goes over the track on a bridge the station is under the bridge, its platforms either side of it: Briergate, 32.0 mi)
+    # goes over the track on a bridge the station is under the bridge, its platforms either side of it: none does now. Briergate's
+    # platforms lay north of Old Deerfield Road's crossing, 31.84 mi, on the photographs of 1939 to 1961 and the railroad's chart;
+    # until 0.2.98 they stood under today's Deerfield Road bridge, 290 m north, which is later than the railroad)
     _ov = [o_[0] for o_ in overs if abs(o_[0] - float(s_[0])) < 60]
     stations.append((min(_ov, key=lambda v_: abs(v_ - float(s_[0]))) if _ov else float(s_[0]) + 45, kind, name))
     if _ov: print('station under the street bridge it is named for: %s at s = %.0f' % (name, stations[-1][0]))
@@ -1199,11 +1205,13 @@ for w, kind, width in road_ways:
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]))))[:, None]])
     s, d = locate(dense); k = int(d.argmin())
     if d[k] > 6 or ((s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40) and not s[k] >= GROUND_S0) or in_line_street(s[k]): continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
-    if any(abs(c[0] - s[k]) < 40 for c in cross): continue
-    if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
-    if any(abs(o_[0] - s[k]) < 40 for o_ in overs): continue                                              # the street bridges the railway there
     k0_, k1_ = max(k - 12, 0), min(k + 12, len(dense) - 1)
     u = (dense[k1_] - dense[k0_]) / max(np.linalg.norm(dense[k1_] - dense[k0_]), 1e-6)                  # the road's direction where it crosses
+    # one per road, not one per carriageway; but a main street that meets the other at more than 60 degrees is another road, with gates of its
+    # own (Howell Avenue, at Rawson Avenue's corner, 85.1 mi: the line goes through the corner, and crosses the two 20 m apart)
+    if any(abs(c[0] - s[k]) < 40 and (kind > 0 or abs(float(u @ np.asarray(c[1]))) > 0.5) for c in cross): continue
+    if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
+    if any(abs(o_[0] - s[k]) < 40 for o_ in overs): continue                                              # the street bridges the railway there
     _along = abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)]))
     _near = s[d < 6.0]
     if _along > 0.8 and (_along > 0.94 or _near.max() - _near.min() > 55): continue                      # running along the line, not across it: a road laid on or beside the roadbed since. (A street that slants across in a short run is a crossing: Taylor Avenue, Racine.)
@@ -1655,7 +1663,7 @@ def _roadway(lines_):                                                # (points a
         if t_.query(p_.mean(0))[0] > m_ + room_ + np.linalg.norm(p_ - p_.mean(0), axis=1).max(): return False
         e_ = _along(np.vstack([p_, p_[:1]])); return any(np.linalg.norm(t_.data[k_] - q_, axis=1).min() < m_ + room_ and (np.linalg.norm(t_.data[k_] - q_, axis=1) < h_[k_] + room_).any() for q_, k_ in zip(e_, t_.query_ball_point(e_, m_ + room_)) if k_)
     return on_
-_on_restored = _roadway([(w['xz'], ROADS[w['tags']['highway']][1] / 2) for w in _p50_streets])
+_on_restored = _roadway([(w['xz'], ROADS.get(w['tags']['highway'], (5, w['tags'].get('width_1950', 3.6)))[1] / 2) for w in _p50_streets])      # (or a lane of a works or a station)
 _on_street = _roadway([(r_[4], r_[3] / 2) for r_ in roads if r_[1] <= 3 and len(r_[4]) >= 2]); _p50_std = None; _p50_set = set()      # (_p50_set: the outlines traced from the photographs, once set)
 def _covers(p_, q_):                                                 # do two outlines overlap?
     if (p_.max(0) < q_.min(0)).any() or (q_.max(0) < p_.min(0)).any(): return False
@@ -2142,12 +2150,17 @@ if school_polys:
 print('schoolyards:', len(school_polys), 'pitches:', sum(1 for a in areas if a[0] == 4))
 bcen = Near(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]), 45.0)
 # A station nobody could walk to: a stop out in the country (State Line stands on the embankment 75 m north of Russell Road)
-# whose nearest road passes at a distance gets a cinder path from the platform down to that road.
+# whose nearest road passes at a distance gets a cinder path from the platform down to that road. (After 0.2.98: a platform that
+# begins at a street has its path to that street, along its back on the side the house stands. The nearest road was asked for from
+# the platform's front end, 70 to 95 m up the line, and some paths left their own street for another, across a field: Briergate's
+# for US 41. Briergate has none: its house and yard stand at the street, as the photographs show.)
 _rp = [(np.asarray(r[4], float), r[1]) for r in roads if r[1] <= 3 or r[1] == 5]
 _rd = np.vstack([_dense(p_) for p_, _ in _rp if len(p_) >= 2]); _rdt = cKDTree(_rd)
 _npath = []
 for s_, k_, n_ in stations:
     if k_ not in (2, 3, 7, 8) or s_ < HOWARD: continue
+    if n_ == 'Briergate': continue
+    own_ = min((float(_rdt.query(line[int(q_ / STEP)])[0]), int(q_ / STEP)) for q_ in np.arange(s_ - {2: 125, 3: 95, 7: 95, 8: 70}[k_], s_ + 9, STEP))      # (how near the platform's nearest street is, and where)
     i_ = int(min(max(s_ / STEP, 1), len(line) - 2)); t_ = line[i_ + 1] - line[i_ - 1]; t_ /= np.linalg.norm(t_); rt_ = np.array([-t_[1], t_[0]])
     best_ = None
     for sg_ in (-1.0, 1.0):
@@ -2155,6 +2168,10 @@ for s_, k_, n_ in stations:
         d_, j_ = _rdt.query(a_)
         if best_ is None or d_ < best_[0]: best_ = (float(d_), sg_, a_, _rd[j_])
     d_, sg_, a_, q_ = best_
+    if own_[0] < 28.0 and any(b_ > s_ - 170 and a_ < s_ + 53 for a_, b_ in _bsp): continue      # (a street under the line at the platform's end: steps and a path lead down to it already, src/sim.cpp, station_way)
+    if own_[0] < 28.0 and d_ > 28.0:
+        o_ = own_[1]; to_ = line[min(o_ + 1, len(line) - 1)] - line[o_ - 1]; to_ /= np.linalg.norm(to_)
+        sg_, a_ = 1.0, line[i_] + rt_ * 7.0; q_ = _rd[_rdt.query(line[o_] + np.array([-to_[1], to_[0]]) * 15.0)[1]]; d_ = float(np.linalg.norm(q_ - a_))
     if not (28.0 < d_ < 450.0): continue
     # beside the track at the platform, out to the foot of the bank, along it, and across to the road
     sq_, lq_ = locate(np.array([q_])); out_ = 15.0
@@ -2332,6 +2349,11 @@ if (_j_new or _new_pieces) and trees:
         if id(p) in _new_pieces and kind <= 3 and len(p) >= 2: _bad |= cKDTree(_dense(np.asarray(p, float), 1.0)).query(_tp, distance_upper_bound=width / 2 + 0.3)[0] < width / 2 + 0.3
     trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]
     print('trees cleared from the intersections and roadways made for the bridges over water: %d' % int(_bad.sum()))
+_fr = [(w['xz'], width) for w, kind, width in road_ways if id(w) in _found_streets and kind <= 3 and len(w['xz']) >= 2]
+if _fr and trees:                                                     # nor in a roadway of the streets read off the photographs
+    _tp = np.array([(t_[1], t_[2]) for t_ in trees]); _bad = np.zeros(len(trees), bool)
+    for p, width in _fr: _bad |= cKDTree(_dense(np.asarray(p, float), 1.0)).query(_tp, distance_upper_bound=width / 2 + 0.3)[0] < width / 2 + 0.3
+    trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]; print('trees cleared from the roadways of the streets read off the photographs: %d' % int(_bad.sum()))
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700)); rng = _rng_at(p)
@@ -2881,10 +2903,11 @@ def _blocked(c, t, r, half, s, why=None, tower=None):
         loc = poly - c
         if ((np.abs(loc @ t) < h) & (np.abs(loc @ r) < h)).any(): return 'building'
     return None
-def _place(s, lat, half, offsets, lats=None, tower=False):
+def _place(s, lat, half, offsets, lats=None, tower=False, clear=()):
     """the nearest clear place to (s, lat), moving along the line (and out from it, if lats are given); tower: one of the
-    power company's towers on the strip, which our own passing tracks pass behind"""
+    power company's towers on the strip, which our own passing tracks pass behind; clear: stretches of the line to keep out of"""
     for ds in offsets:
+        if any(a_ - half - 1.0 < s + ds < b_ + half + 1.0 for a_, b_ in clear): continue
         for la in (lats or (lat,)):
             p_, t_, r_ = _frame(s + ds); c = p_ + r_ * la
             if not _blocked(c, t_, r_, half, s + ds, tower=la if tower else None): return s + ds, la, c
@@ -2919,9 +2942,19 @@ if _inner:
     v_ = _inner[-1] + TOWER_SPACING
     while v_ < CAT_S1 - 30: _want.append((v_, True)); v_ += TOWER_SPACING
 _want.sort()
+# (_blocked keeps every tower 80 m from a station's place, but most platforms reach 95 m back from it. A tower the record places there stays,
+# the platform built round its legs; one whose place is ASSUMED goes to beyond the platform's end, or is left out, unless that leaves more than
+# 320 m from tower to tower: there it stands on the platform as well. A first round finds those.)
+_plats = [(s_ + _PLAT[k_][0], s_ + _PLAT[k_][1]) for s_, k_, n_ in stations if k_ in _PLAT]
+_onplat = set(); _ps = []
+for v_, ass_ in _want:
+    pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec, tower=True, clear=_plats if ass_ else ())
+    if pl_ is not None and not (_ps and pl_[0] - _ps[-1] < 60): _ps.append(pl_[0])
+for a_, b_ in zip(_ps[:-1], _ps[1:]):
+    if b_ - a_ > 320: _onplat |= {v_ for v_, ass_ in _want if ass_ and a_ < v_ < b_}
 _why = collections.Counter(); prev = -1; prev_s = -1e9; n_rec = n_ass = 0
 for v_, ass_ in _want:
-    pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec, tower=True)
+    pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec, tower=True, clear=_plats if ass_ and v_ not in _onplat else ())
     if pl_ is None:
         p_, t_, r_ = _frame(v_); _why[_blocked(p_ + r_ * TOWER_LAT, t_, r_, TOWER_HALF, v_, tower=TOWER_LAT)] += 1; continue
     s1_, la_, c_ = pl_
@@ -3352,6 +3385,17 @@ if MKE_FIX:
 # near the place the lines part that the main line counted to its own track beyond it) is moved to the first of them.
 # What the main line already has before SPLIT is never written again. The rest is written whole.
 AREA_OF_MAIN = []
+# A street's end put on a corner a few centimetres from its last point leaves two points in one place, and between them a piece with no
+# direction: the paving stood up there in a spike of 3 m (US 41 at Old Deerfield Road, 31.85 mi). The point before the end goes.
+_nd = 0
+for i_, r in enumerate(roads):
+    p_ = np.asarray(r[4], float)
+    if r[1] > 3 or len(p_) < 3 or np.hypot(*np.diff(p_, axis=0).T).min() > 0.15: continue
+    k_ = [0]
+    for j_ in range(1, len(p_) - 1):
+        if np.hypot(*(p_[j_] - p_[k_[-1]])) > 0.15 and np.hypot(*(p_[j_] - p_[-1])) > 0.15: k_.append(j_)
+    roads[i_] = tuple(r[:4]) + (p_[k_ + [len(p_) - 1]],) + tuple(r[5:]); _nd += 1
+print('streets with two points in one place, one left out: %d' % _nd)
 if LINE:
     import re as _re2
     KA = int(round(SPLIT / SECTION))

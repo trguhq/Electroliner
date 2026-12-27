@@ -112,6 +112,7 @@ void world_tower_sample(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, int k
 double world_water_near(const RouteData& rd, double x, double z, double r);
 bool world_water_island(double x, double z);        // inside a water body's outline, but on an island the elevation data has standing in it
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
+bool same_name(const char* a, const char* b);                            // (two names of the tables)
 double world_ground(const RouteData& rd, double x, double z);
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,
 // src/world.cpp): from s0 to s1 along the line, its edge by the track `in` and its back edge `out` metres right of our

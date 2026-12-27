@@ -359,11 +359,10 @@
      "off_line_m": -5.0
     },
     {
-     "name": "Deerfield Road (the northern crossing)",
-     "s": 51530.0,
-     "mi": 32.019,
-     "single_fit_miss_m": 5.0,
-     "off_line_m": 6.0
+     "name": "Deerfield Road (the northern crossing): where it crossed on the photographs of 1939, 1946 and 1961, at today's Berkeley Road",
+     "s": 51773.0,
+     "mi": 32.17,
+     "note": "put at 51530 until 0.2.98, where today's Deerfield Road has its bridge; the chart is drawn 220 m short there"
     },
     {
      "name": "Highmoor platforms (Employee Time Table 58, 28.88 mi); Half Day Road is 54000",
@@ -397,15 +396,13 @@
    "stretches": [
     {
      "s_from": 51235.0,
-     "s_to": 51530.0,
-     "local_metres_per_pixel": 3.24,
-     "correction_change_m": -20.0
+     "s_to": 51773.0,
+     "local_metres_per_pixel": 5.98
     },
     {
-     "s_from": 51530.0,
+     "s_from": 51773.0,
      "s_to": 53984.0,
-     "local_metres_per_pixel": 3.42,
-     "correction_change_m": -31.0
+     "local_metres_per_pixel": 3.08
     },
     {
      "s_from": 53984.0,
@@ -3578,7 +3575,7 @@
    "s": 51205.0,
    "mi": 31.817,
    "unc": 26.0,
-   "s_from": 51455.0,
+   "s_from": 51636.0,
    "s_to": 51065.0,
    "dates": "i. b. 1926, 1929",
    "side": "west"
@@ -3609,8 +3606,8 @@
     1010,
     3028
    ],
-   "s": 51244.0,
-   "mi": 31.842,
+   "s": 51251.0,
+   "mi": 31.846,
    "unc": 21.0,
    "platform": "low",
    "state1963": "existing",
@@ -3629,8 +3626,8 @@
     1050,
     2950
    ],
-   "s": 51483.0,
-   "mi": 31.99,
+   "s": 51687.0,
+   "mi": 32.117,
    "unc": 26.0,
    "state1963": "existing",
    "side": "east"
@@ -3645,11 +3642,11 @@
     977,
     2955
    ],
-   "s": 51488.0,
-   "mi": 31.993,
+   "s": 51696.0,
+   "mi": 32.122,
    "unc": 25.0,
-   "s_from": 51352.0,
-   "s_to": 51589.0,
+   "s_from": 51448.0,
+   "s_to": 51826.0,
    "dates": "i. b. 1926, 1929",
    "side": "west",
    "state1963": "existing",
@@ -3665,8 +3662,8 @@
     1005,
     2940
    ],
-   "s": 51530.0,
-   "mi": 32.019,
+   "s": 51773.0,
+   "mi": 32.17,
    "unc": 20.0,
    "protection1963": "automatic gates, standard model",
    "conf": "medium",
@@ -3682,8 +3679,8 @@
     1008,
     2938
    ],
-   "s": 51535.0,
-   "mi": 32.022,
+   "s": 51778.0,
+   "mi": 32.173,
    "unc": 20.0,
    "dates": "i. b. 1929, 1947",
    "state1963": "existing"
@@ -3698,8 +3695,8 @@
     984,
     2665
    ],
-   "s": 52473.0,
-   "mi": 32.605,
+   "s": 52623.0,
+   "mi": 32.698,
    "unc": 46.0,
    "dates": "i. p. 1947",
    "state1963": "existing"
@@ -3714,8 +3711,8 @@
     985,
     2655
    ],
-   "s": 52508.0,
-   "mi": 32.627,
+   "s": 52654.0,
+   "mi": 32.718,
    "unc": 47.0,
    "protection1963": "automatic wigwag",
    "conf": "medium"
@@ -3730,11 +3727,11 @@
     1008,
     2650
    ],
-   "s": 52518.0,
-   "mi": 32.633,
+   "s": 52663.0,
+   "mi": 32.723,
    "unc": 47.0,
-   "s_from": 52710.0,
-   "s_to": 52384.0,
+   "s_from": 52836.0,
+   "s_to": 52542.0,
    "dates": "i. c. 1926",
    "side": "east"
   },
@@ -3748,8 +3745,8 @@
     1015,
     2580
    ],
-   "s": 52759.0,
-   "mi": 32.783,
+   "s": 52880.0,
+   "mi": 32.858,
    "unc": 50.0,
    "dates": "i. b. 1926, 1931",
    "side": "east"
@@ -3764,8 +3761,8 @@
     978,
     2470
    ],
-   "s": 53140.0,
-   "mi": 33.019,
+   "s": 53224.0,
+   "mi": 33.072,
    "unc": 44.0,
    "dir": "S",
    "type": "automatic"
@@ -3780,8 +3777,8 @@
     995,
     2460
    ],
-   "s": 53174.0,
-   "mi": 33.041,
+   "s": 53254.0,
+   "mi": 33.091,
    "unc": 44.0,
    "dir": "N",
    "type": "automatic"

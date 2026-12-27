@@ -1718,7 +1718,8 @@ timetable, and the two kinds do not yet keep clear of each other.
   rails. Steel track within 70 m of that line now takes its height (602 points).
   `CTAHEIGHT=1 build/shot` lists each course's height against the track as drawn (worst 0.52 m).
 - **32.0 mi, Briergate.** A station named for a road that bridges the track stands under that
-  bridge, as the stations in the cut do, not 45 m along from it.
+  bridge, as the stations in the cut do, not 45 m along from it. (Since 0.2.99 no station does: Briergate's platforms are at
+  Old Deerfield Road's crossing, 31.84 mi.)
 - **42.76 mi.** Today's map has a 320 m spur curving across both of our tracks at North Chicago
   Junction, ending at nothing either way; it was drawn on its own girder span over dug-out
   ground. A track under 500 m long that crosses our line at rail height north of Howard, reaching
@@ -6696,8 +6697,8 @@ What each kind is now (`src/world.cpp`: `abut_init`, `build_terrain`, `rail_abut
   takes the street's direction there; the deck's ends and the abutments' faces are planes parallel to the track. The
   ground about it is judged as it is drawn (the survey's, cut down to the other tracks that lie beside ours), not by the
   survey alone.
-- **A street over the railway on fill** (Deerfield Road at Briergate, 32.0 mi, whose bridge spans the North Western's
-  tracks too; Green Bay Road at Lake Bluff, 39.8 mi; College Avenue, 86.2 mi). At each edge of the tracks a closed
+- **A street over the railway on fill** (Deerfield Road at Briergate, 32.0 mi, whose bridge spanned the North Western's
+  tracks too, until 0.2.98; Green Bay Road at Lake Bluff, 39.8 mi; College Avenue, 86.2 mi). At each edge of the tracks a closed
   abutment parallel to the track: the breast under the deck's end, a post at each corner of the deck standing up past the
   parapet, and wings in line whose tops fall with the fill's own banks into the ground. The fill's banks are cut on the
   wall's face (and carried on to it on the side where, on the slant, they stopped short), and are the colour of the land
@@ -7621,7 +7622,7 @@ a cutting and across a bridge.
     3.8 m above the rail across the line, the fill of today's Green Bay Road, which is drawn as a level crossing dipping
     through a notch in it. It wants flattening in the route's ground (`FLATTEN_NAMES` in `tools/build_route.py`, at
     the next rebuild of the route); the platform builder cannot take it away.
-  - *Briergate and College Avenue*: the street goes over the line on a bridge beside the platform; nothing leads up to
+  - *College Avenue* (and Briergate until 0.2.98): the street goes over the line on a bridge beside the platform; nothing leads up to
     it (College Avenue's west platform has steps to the scene's path).
   - The overhead's poles and the catenary's masts stand where they did, some through a platform.
   - *The branch lines' platforms* (the Shore Line's and the Mundelein branch's, 23 of them, drawn by `src/world.cpp`
@@ -8003,8 +8004,7 @@ of the east track and keeps 31 ft 6 in beyond them "for two more tracks". ASSUME
 beyond the towers and how far out (the maps draw them clear of the main tracks and no more); the 4.27 m elsewhere; that
 the tracks of 1963 with these dates stood so in June 1950.
 Not laid, though the maps show them beside the main in 1950: Briergate Siding (west, a 240 m dead-end track north of
-Old Deerfield Road: the model has Briergate's platforms and the Deerfield Road bridge on its place, see "Found and not
-changed"), Zion's west passing track (behind the west platform and over the Salem Boulevard bridge), Kellys Siding at
+Old Deerfield Road: seen on the photographs, a lead and three stubs, their places not traced), Zion's west passing track (behind the west platform and over the Salem Boulevard bridge), Kellys Siding at
 South Upton, the 63rd Street siding at Kenosha, Downey's Storage, Northfield's Track #9 and the Town of Lake siding
 (places not sure). The overhead is not carried over a passing track: the poles and bridge masts stand clear of it and
 no wire is drawn above it.
@@ -8012,8 +8012,8 @@ no wire is drawn above it.
 **Crossovers.** The 20 assumed crossovers are gone. Of the 45 the maps name, 29 between the two main tracks north of
 Dempster Street that stood in 1950 are laid, 70 m each, all as trailing crossovers (off the southbound main at the
 south end, on to the northbound at the north; the maps draw those that can be made out so). 22 are at their mapped
-places; seven were moved to the nearest clear 70 m: Sheridan Elms 96 m south, Washington Street 94 m north, Briergate
-65 m north, Downey's 45 m south, 52nd Street 36 m north, Six Mile 18 m and Oak Creek 15 m north. The six between Howard
+places; seven were moved to the nearest clear 70 m: Sheridan Elms 96 m south, Briergate 67 m north, Downey's 45 m south,
+West Park 23 m south (Briergate's and West Park's mapped places as put right in 0.2.99, "Three places put right"), 52nd Street 36 m north, Six Mile 18 m and Oak Creek 15 m north. The six between Howard
 and Dempster (Ridge, Dodge, East Prairie, Crawford, Oakton, Niles Center Road) are not laid: the tracks there are
 today's map's. Trains do not use the crossovers.
 
@@ -8084,10 +8084,10 @@ flashers).
 - *State Highway 31 at 73.83 mi* (Campers Road, map 11): a level crossing with automatic gates and flashers in 1963; no
   bridge is drawn. The model's level crossing there is right for 1950 as far as the maps go.
 - *Deerfield Road and Briergate* (map 3): the maps put Briergate station at Old Deerfield Road (the timetable's 27.14
-  miles agrees) and show Deerfield Road as a gated level crossing; the model has Briergate's platforms 250 m north and
-  Deerfield Road on a bridge. The Briergate Siding (west of the southbound main north of Old Deerfield Road) waits on that.
+  miles agrees) and show Deerfield Road as a gated level crossing; the model had Briergate's platforms 250 m north and
+  Deerfield Road on a bridge. (Put right in 0.2.99; the siding west of the southbound main is still not laid.)
 - *The Skokie Valley stations stood south of their roads* (maps 1 to 3, with the timetable's miles): the model has them
-  about 250 m north of the timetable's places. Edison Court is drawn south of Washington Street and Great Lakes
+  about 250 m north of the timetable's places. Edison Court is drawn south of Washington Street (so here since 0.2.99) and Great Lakes
   (Downey's) south of the Buckley Road underpass.
 - *The single track from Austin Avenue to Oklahoma Avenue* (map 13, printed page 181; Employee Time Table No. 58): the
   two tracks became one from 89.54 to 90.02 mi, over the Kinnickinnic River and two railroads, with an absolute signal
@@ -13011,8 +13011,84 @@ all of them the low bridge over Howard Street (the rails 2.8 to 3.3 m over the r
 
 **A check for streets under the ground:** `BURIED=<from>,<to> build/shot <dir> none` gives the metres of roadway and walks that lie under the drawn ground, by distance from our track.
 
-**Left, all of it in the published version too**
- - *Briergate:* today's Deerfield Road crosses the line on a bridge at 32.02 mi. The photograph of 1946 and the railroad's own chart have no bridge: two gated crossings, Old Deerfield Road at 31.84 mi, where the station belongs, and Deerfield Road at 32.17 mi.
-   Putting it right moves a station and its timetable.
+**Left, in the published version too** (Briergate, Edison Court and the line south of Milwaukee: put right in 0.2.99, below)
  - A street on a cross slope more than 100 m from the track can dip into the ground at its uphill edge (6 to 8 per cent of the length of streets there), as the far ground is not cut to streets.
- - From 86.0 to 88.7 mi the line lies up to 22 m east of the railroad of the 1951 photograph. Edison Court's depot stands about 90 m north of where the photograph of 1946 has it.
+
+## Three places put right: Briergate, Edison Court and the line south of Milwaukee (0.2.99)
+
+The owner, 27 December, on the list of what was still wrong: "If you are capable of doing it. Fix those". "Briergate was messed up anyway so fix it". And while it was being done: "obviously dont touch south of
+howard st".
+
+**Howard Street's bridge** (16.7 mi) is as it was: the rails 2.9 m over the street. *Why it is low:* the bank's top stands at one level on both sides of the station, 186.0 to 186.4 m at the rails, but the elevation data
+has today's ground between, the hollow concourse under the rebuilt station, and the even grade through Howard (`tools/build_route.py`, "the connection through Howard") begins 45 m inside that hollow: the rails dip to
+183.9 m at the street. Begun 50 m further south, on the bank, it would run at 186.0 to 186.35 m and 5.3 m over the street; tried, and taken back, because it raises the track through Howard station, south of the street, by
+up to 2.3 m. The bridge-clearance check fails 30 times there in every drive from Howard to Dempster Street, as it has since 0.2.62.
+
+**Briergate** (31.8 to 32.2 mi).
+ - *What was there.* The county's photographs of 1939, 1946 and 1961 all have the same: Old Deerfield Road across both railroads at 31.84 mi, the platforms just north of it, the station's house west of the line, 12 m
+   from our track; two round white tanks in one dike beyond it, on the spur the chart calls Cities Service; and Deerfield Road across both railroads and US 41 on the level at 32.17 mi, where Berkeley Road is today, straight on to Central Avenue. Today's Deerfield Road,
+   its bridge over the line at 32.02 mi and its interchange with a moved US 41 are later than 1961.
+ - *What was done.* The road of 1939 to 1961 is drawn, with a gated crossing; 45 of today's ways are out; the banks, ramps and ponds of the interchange, up to 9.6 m high, are taken out of the ground
+   (`tools/ground_1950.py`); the station stands at Old Deerfield Road, 180 m south of where it was, and the timetable's stop with it; the tanks are in `data/stations.json`. ASSUMED: the tanks' height, 9 m.
+ - *The station's house still stands*, and today's map has it (1495 Old Deerfield Road): west of the line, 15 by 7.4 m, its long side across the tracks. It is on that place (`HOUSES`, src/sim.cpp; every other station's
+   side and place are ASSUMED). North of it the photographs of 1939 and 1946 have a yard with a row of cars, and a lane to it from the road beside the house: so it is now, and the stand-in lot in the field east of the
+   tracks is out.
+ - *Beside the station:* the house among trees and a shed between it and US 41, a stand at the corner, and west of the North Western the coal and lumber yard with its three long roofs and four sheds, ten buildings in all
+   (`data/found_1950.json`). The photograph of 1946 lies 11 m too far north there: its station house against today's, which is the same building, and the corner of US 41 the same. The ten, the six read off it in 0.2.98
+   round the crossing and the two tanks are put 11 m south of where it has them.
+ - *Paths to the platforms.* A station whose nearest street passes at a distance is given a path to it (`tools/build_scene.py`), but the nearest was asked for from the platform's front end, 70 to 95 m up the line, and some
+   paths left the street their platform begins at for another, across a field: Briergate's for US 41. Each now leads to the platform's own street, along its back on the side the house stands. Where that street passes under
+   the line (Highmoor, Downey's, Zion, State Line, Drexel, Oklahoma Avenue) the steps and the path beside the bridge serve, and no second one is laid. A path follows the ground at both its edges, where it lay level across and
+   sank in the bank (`lane_on_ground`, src/world.cpp). The one beside a bridge goes from the steps' foot straight to the wall's end, where it had first gone back up the line, and no crop is let stand on it (`station_way`,
+   src/sim.cpp; `foot_ways`, tools/trace_fields.py): of State Line's three pieces had showed.
+ - *Stand-in lots.* The lot of five cars that every wayside station of the Skokie Valley has beside it is ASSUMED; where the photographs show a field under plough or in hay in its place there is none now (Woodridge and Beach
+   had cars standing in the crop). And the wire fence along the railroad's land is open the length of a platform, where it ran between the platform and the lot, and at Briergate through the house.
+ - *The Skokie River* has a channel of 28 m here today where the photographs have a ditch, south of Deerfield Road and by another way. The model has today's river throughout; Deerfield Road and Old Deerfield Road (0.2.98)
+   go over it on bridges, ASSUMED. (`"bridge": true` in a street of `data/found_1950.json` was not read: the roads lay on dams across the river. It is now, for Northwestern Avenue at Racine's Root River as well.)
+ - *The railroad's chart* (CERA Bulletin 107, map 3) was fitted with its second Briergate crossing at today's bridge. At the crossing of the photographs instead, its Park Avenue West falls 16 m from the
+   real one, not 162. Signals 252 and 253 and the Briergate and West Park crossovers move 60 to 245 m north with it.
+ - *A spike of paving* 3 m high stood at US 41 and Old Deerfield Road, and at fifteen more places north of Howard Street: a street carried on to a corner in 0.2.98 kept its last point a few centimetres from the corner, and the
+   piece between the two had no direction. The point goes (`tools/build_scene.py`, "two points in one place"). And no tree stands in the roadway of a street read off the photographs (145 did).
+ - *Left out:* the Briergate Siding, a lead and three stubs between the two railroads, seen on the photographs but not traced.
+
+**Edison Court, Waukegan** (45.7 mi). The depot stood south of Washington Street, as W. Coulson has it and as the photographs of 1946 and 1961 show it: two dark roofs, one either side of the track, the eastern 11 by
+37 m. The model stood north of the street, 94 m away. It is on its place (`data/stations.json`), the platforms with it, south of the street. Its roof on the photograph had been taken for a block of Waukegan Township High
+School and stood there as a box of the school's (`data/prominent_north.json`): out. The low roof 28 by 11 m beside the west platform is put in and the two stand-ins there are out. *ASSUMED:* what that western building was.
+ - A high-tension tower whose place is ASSUMED no longer comes to stand on a station's platform (`tools/build_scene.py`: every tower was kept 80 m from a station's mark, and most platforms reach 95 m back from it), unless
+   that would leave more than 320 m between two towers. One would have stood on Edison Court's moved platform. Those at Northfield and North Chicago Junction stay for the wire's sake, and the four the power company's
+   record puts on platforms (Glenayre, Woodridge, Sheridan Elms, Deerpath).
+ - *The gates at Washington Street.* A northbound train now stands with its nose 22 m short of the street. The gates went up again while it stood, and take 10 s to come down again where the train needs 8 to reach the street.
+   A train standing within 30 m of a street now keeps the gates down (it was 10 m; `crossings_step`, src/sim.cpp), and a run begins with the gates as the trains have them. No other station's trains stand that near, but for the
+   computer's southbound at Racine (25 m, Washington Avenue), which had the same fault.
+
+**The line south of Milwaukee** (83.7 to 89.7 mi, `tools/build_route.py`, "South of Milwaukee"). The map's points of the old right-of-way are few there, one chord of 5.3 km north of College Avenue among them, and the line
+lay up to 24 m east of the railroad.
+ - *The southern straight.* What is left of the banks and cuts in the elevation data at seven places between 83.6 and 86.0 mi lies on one straight line, 20.007 degrees west of north, to within 0.9 m at six and 2.5 m at the seventh.
+ - *The northern straight.* From the county's photographs of 1951, 1956, 1963 and 1967, each put right by its own error (matched block by block against the one of 2020: up to 5 m), at seventeen places between 87.2 and 90.3 mi: 0.520 degrees
+   east of north, to within 2.2 m.
+ - *The curve.* A half-degree curve, 3,493 m in radius, fits the photographs of 1951, 1963 and 1967 to 0.8 to 1.1 m; 3,300 and 3,700 m fit half as well. ASSUMED: easements of 60 m.
+ - The line is laid on them with the same number of stations (5.0015 m apart), so that nothing north of it changes its distance along the line. South 6th Street now lies as far from the track as on the photographs.
+ - *A false hill.* A mound up to 12 m high has been heaped on the old roadbed beside the airport's highway, 86.4 to 86.7 mi, since 1967. The rails climbed it. It is out of the ground.
+ - *Rawson and Howell Avenues* (85.1 mi). The railroad went under the corner of the two: the photograph of 1951 and the chart both show the streets carried over it. They stay level crossings here, as noted long since; the
+   track now goes through the corner itself and crosses the two streets 20 m apart, each with its own gates (two crossings nearer than 40 m were taken for one road's).
+ - *Between South 6th Street and the lots east of the track*, 88.70 to 89.54 mi, the photographs of 1951 and 1956 have grass, a ditch and no roof: 44 stand-in houses there are out (`data/traced_wis.json`, "open").
+ - The map's own copy of the North Shore Line, now up to 27 m from ours, is not laid as a third track (`tools/build_branches.py`: a way of that name that keeps within 30 m of ours is ours).
+ - *Nothing else moves.* The later earthworks are taken out along the roads within 1.5 km of the line, and where two of those share a point the nearest is whichever comes first in the list: with the line moved the list grew by
+   300 m, and the ground changed by up to 2.8 m at 92.5 mi and by 0.15 m in the Loop. The list is made from the line as it lay before.
+
+**A source found on the way:** the Geological Survey's 1:24,000 maps of the time (the Highland Park sheet of 1951 and 1953, among others) can be had from its Historical Topographic Map Collection.
+
+**The start screen's maps** (`tools/build_maps.py`) are made again: they were of 24 December, with the later parks and roads taken out since still on them.
+
+**Checks.** Every stretch the changes touch was driven both ways, Dempster Street to Zion and Racine to Harrison Street, 783,137 checks with no failure, and the whole line in the two halves with the seven failures it has had for long
+(tests/test_main.cpp, lines 214 to 221, 271, 292 and 293: its two long rides are cut off by the clock before their end). A day of freight trains and the Evanston line are as before. No road vehicle is run through by a train at the crossings of Briergate, Edison
+Court, Rawson, Howell and Grange Avenues in fifteen minutes each, morning and evening (`CARHIT=hour,seconds,from,to build/shot <dir> none`, new). High-tension towers: no fault. Fields: every one closed, no line crossing
+another, no step in the ground, in July and in January. South of Howard Street nothing is changed: the line, the side tracks, the ground and every table of the scene there are those of 0.2.98. Of the
+drawing rules changed, the one for lanes and paths (`lane_on_ground`) is asked for by none of the 1,305 paths there.
+
+**When a station moves, `make freightjson`.** The page numbers a freight's places by the stations (`web/maps.json`) and the table in `web/freight.json`, and leaves the four freight locomotives out of the train list when the two do not agree.
+With four stations moved they were gone from the list, and only the browser check showed it. `make check` makes the page's own comparison now (`tools/check_freight_table.py`), so that such a version is not published.
+
+**Left: where the line itself is off.** Seen against the photographs of 1938 to 1956 and the map's old right-of-way, 200 m at a time from Howard Street to Milwaukee, the line lies within 5 m of the roadbed but for three places: 25.5 to
+26.2 mi (up to 14 m west of it), 32.7 to 33.4 mi (up to 15 m west) and 42.3 to 42.5 mi (up to 10 m east), each a curve that was cut when the map's points were thinned (every point less than 15 m off the chord was dropped, `tools/build_route.py`).
+They want what the line south of Milwaukee was given.

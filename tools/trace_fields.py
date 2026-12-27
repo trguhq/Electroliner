@@ -109,6 +109,17 @@ def scene():
     blds = [bp[int(a):int(a) + int(n)] for a, n in re.findall(r'\{(\d+),(\d+),\d+,\d+,\d+,\d+,\d+,\d+,\d+\}', re.search(r'SceneBuilding\s+blds\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]
     return roads, blds, tracks()
 
+def foot_ways():
+    """where a street passes under the line at a platform's end, the ground each side of the line over which steps and a path come down to it (src/sim.cpp, station_way): lines 15 m out"""
+    s = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read(); B = [(a, b) for k, a, b in json.load(open(os.path.join(ROOT, 'build/route_meta.json')))['spans'] if k == 'bridge' and b - a < 120]; out = []
+    L = np.load(os.path.join(ROOT, 'build/route_line.npy'))[:, :2]; g = np.gradient(L, axis=0); g /= np.hypot(*g.T)[:, None]; r = np.stack([-g[:, 1], g[:, 0]], 1); at = lambda q, l: L[int(q / 5)] + g[int(q / 5)] * (q % 5) + r[int(q / 5)] * l
+    for p, k in re.findall(r'\{([\d.]+), (\d+), "[^"]*"\}', re.search(r'SceneStation\s+\w+\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1)):
+        p, back = float(p), {'2': 125, '3': 95, '7': 95, '8': 70}.get(k)
+        if back is None or p < 27000: continue
+        for a, b in B:
+            if p - back - 45 < b < p: out += [np.array([at(b - 1, l), at(b + 20, l)]) for l in (15, -15)]
+            elif p < a < p + 53: out += [np.array([at(a - 20, l), at(a + 1, l)]) for l in (15, -15)]
+    return out
 def evidence(t, m):
     """for each cut between two columns of a block (t its tone, m its open ground): how well the photograph bears it out"""
     H, W = t.shape; q = H // BIN
@@ -290,6 +301,7 @@ def trace(st):
     for w in sorted({w for q, w in seen}): off |= band([dens(q) for q, v in seen if v == w], w / 2 + 4)
     off |= band([dens(q) for q, w, k in roads if k == 4 and near(q, 0).any()], 11)
     off |= band([dens(q) for q, w, k in roads if k == 5 and w >= 2 and near(q, 0).any()], 2.6)      # (the ways to the stations' platforms: no crop stands on them)
+    ways = [dens(q) for q in foot_ways() if near(q, 0).any()]; off |= band(ways, 9.5) if ways else False
     rail = [np.array([rows[a, :2], rows[int(n), :2]]) for a, n in enumerate(rows[:, 2]) if n >= 0 and near(rows[a:a + 1, :2], 0)[0]]; rail = [q for q in rail if (np.abs(beside(q)[0]) > OURS).any()]      # (its own sidings stand within the railroad's fence)
     off |= band([dens(q) for q in rail], 16) if rail else False
     from matplotlib.path import Path; from PIL import Image, ImageDraw

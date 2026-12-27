@@ -45,11 +45,11 @@
  {
   "name": "North Shore Line Edison Court station, Waukegan",
   "made_by": "A",
-  "lat": 42.3602578,
-  "lon": -87.8460581,
+  "lat": 42.3594071,
+  "lon": -87.8460715,
   "year": 1910,
   "confidence": 2,
-  "coord_basis": "placed from the model's own track: its wall just behind the east platform's outer edge, 0 m before the stop",
+  "coord_basis": "the air photographs of 1946 and 1961: the middle of the east roof, on the south side of Washington Street; its distance from the track is the model's own, its wall just behind the platform's outer edge",
   "sources": [
    "https://membership.shore-line.org/_pdfs/F&F-Summer-2021-Growing-Up-Along-North-Shore.pdf",
    "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/22-Racine/F22-19_6749_EdisonCt.jpg",
@@ -122,5 +122,77 @@
    "style": "ncj",
    "board": "NORTH CHICAGO JCT."
   }
+ },
+ {
+  "name": "Cities Service oil tank, Briergate (southern)",
+  "made_by": "A",
+  "lat": 42.1778985,
+  "lon": -87.8201708,
+  "year": 1938,
+  "confidence": 3,
+  "coord_basis": "the air photographs of 1939, 1946 and 1961, its place from that of 1946, which lies 11 m too far north there",
+  "sources": [
+   "ILHAP Lake County 1939, 1946 and 1961 air photographs",
+   "CERA Bulletin 107, track map 3: the spur 'Cities Service', west side, 31.73 to 32.09 miles, in by 1926"
+  ],
+  "description": "The southern of two round tanks, white on the photographs, 12 m across, standing in one dike between the North Shore Line and the North Western north of Briergate station from 1939 at the latest to 1961 at the earliest. The railroad's chart has a spur of Cities Service, the oil company, along the west side there: taken to be its tanks. ASSUMED: height (9 m, 30 ft), riveted plates, low cone, ladder and paint.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 10.2,
+    "ew_m": 12.0,
+    "ns_m": 12.0
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "water": {
+   "style": "steel_standpipe",
+   "tank_d_m": 12.0,
+   "roof_h_m": 1.2
+  },
+  "height_m": 10.2
+ },
+ {
+  "name": "Cities Service oil tank, Briergate (northern)",
+  "made_by": "A",
+  "lat": 42.1780785,
+  "lon": -87.8202892,
+  "year": 1938,
+  "confidence": 3,
+  "coord_basis": "the air photographs of 1939, 1946 and 1961, its place from that of 1946, which lies 11 m too far north there",
+  "sources": [
+   "ILHAP Lake County 1939, 1946 and 1961 air photographs",
+   "CERA Bulletin 107, track map 3: the spur 'Cities Service', west side, 31.73 to 32.09 miles, in by 1926"
+  ],
+  "description": "The northern of two round tanks, white on the photographs, 12 m across, standing in one dike between the North Shore Line and the North Western north of Briergate station from 1939 at the latest to 1961 at the earliest. The railroad's chart has a spur of Cities Service, the oil company, along the west side there: taken to be its tanks. ASSUMED: height (9 m, 30 ft), riveted plates, low cone, ladder and paint.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 10.2,
+    "ew_m": 12.0,
+    "ns_m": 12.0
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "water": {
+   "style": "steel_standpipe",
+   "tank_d_m": 12.0,
+   "roof_h_m": 1.2
+  },
+  "height_m": 10.2
  }
 ]

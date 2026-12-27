@@ -239,16 +239,6 @@
     "offset_south_m": 55.2,
     "shape": "box",
     "note": "block of the school as on the air photograph of 1946"
-   },
-   {
-    "from_m": 0,
-    "to_m": 5.0,
-    "ew_m": 10.6,
-    "ns_m": 36.0,
-    "offset_east_m": -96.2,
-    "offset_south_m": -57.9,
-    "shape": "box",
-    "note": "block of the school as on the air photograph of 1946"
    }
   ],
   "colours": {

@@ -563,6 +563,37 @@ def main():
         line = line + np.stack([_t[:, 1], -_t[:, 0]], axis=1) * _sh[:, None]
         print('line moved onto the old roadbed: %.1f km, up to %.1f m' % ((np.abs(_sh) > 0.5).sum() * STEP / 1000.0, np.abs(_sh).max()))
         line, length = resample(line)
+    # South of Milwaukee, from Ryan Road nearly to Oklahoma Avenue (83.7 to 89.7 miles), the railroad was two straights and one curve between
+    # them, and the line is laid on them. The map's points of the old right-of-way are few there (north of College Avenue one chord of 5.3 km),
+    # and the line lay up to 8 m east and 5 m west of the railroad on the southern straight and up to 22 m east of it beyond the curve.
+    #  - The southern straight: what is left of the banks and cuts in the elevation data at seven places between 83.6 and 86.0 miles lies on one
+    #    straight line, 20.007 degrees west of north, to within 0.9 m at six of them and 2.5 m at the seventh.
+    #  - The northern: Milwaukee County's air photographs of 1951, 1956, 1963 and 1967 (0.6 m to the pixel), each put right by its own error
+    #    (matched block by block against the county's photograph of 2020: up to 5 m), at seventeen places between 87.2 and 90.3 miles: one
+    #    straight, 0.520 degrees east of north, to within 2.2 m.
+    #  - The curve: a half-degree curve (3,493 m radius) fits the photographs of 1951, 1963 and 1967 to 0.8, 0.8 and 1.1 m r.m.s.; 3,300 m and
+    #    3,700 m fit half as well. ASSUMED: easements 60 m long.
+    # Our track is the eastern of the two, half their spacing right of the middle. The number of stations stays, as at 5th Street below, so that
+    # everything beyond keeps its distance along the line.
+    _B0, _B1 = np.array([-18834.82, 97273.95]), np.array([-20315.15, 106720.82])       # (east, north) where it leaves the line as it was and rejoins it: 83.64 and 89.66 miles
+    _k0, _k1 = int(np.argmin(np.linalg.norm(line - _B0, axis=1))), int(np.argmin(np.linalg.norm(line - _B1, axis=1)))
+    if np.linalg.norm(line[_k0] - _B0) < 12.0 and np.linalg.norm(line[_k1] - _B1) < 12.0 and _k1 - _k0 > 1500:
+        _PI, _b0, _b1, _R, _LS, _ds = np.array([-20364.5, 101469.1]), math.radians(20.007), math.radians(-0.520), 5729.58 / 0.5 * 0.3048, 60.0, 0.5
+        _u0, _u1 = np.array([-math.sin(_b0), math.cos(_b0)]), np.array([-math.sin(_b1), math.cos(_b1)]); _tot = _R * (_b0 - _b1) + _LS       # (easement, arc, easement)
+        _m = int(_tot / _ds) + 1; _uu = (np.arange(_m) + 0.5) * _tot / _m; _cv = np.clip(np.minimum(_uu, _tot - _uu) / _LS, 0, 1) / _R
+        _h = _b0 - (np.cumsum(_cv) - _cv / 2) * _tot / _m; _e = np.vstack([[0.0, 0.0], np.cumsum(np.stack([-np.sin(_h), np.cos(_h)], axis=1) * _tot / _m, axis=0)])
+        _al = np.linalg.solve(np.array([_u0, _u1]).T, -_e[-1])[0]; _e = _PI + _u0 * _al + _e                                        # its beginning so far down the southern straight that its end comes onto the northern
+        _q = np.vstack([_e[0] + _u0 * np.arange(-6000.0, 0.0, _ds)[:, None], _e, _e[-1] + _u1 * np.arange(_ds, 7000.0, _ds)[:, None]])
+        _tq = np.gradient(_q, axis=0); _tq /= np.linalg.norm(_tq, axis=1)[:, None]; _nq = np.stack([_tq[:, 1], -_tq[:, 0]], axis=1); _q = _q + _nq * SPACING / 2
+        from scipy.spatial import cKDTree as _KDg
+        _old = line[_k0:_k1 + 1].copy(); _j = _KDg(_q).query(_old)[1]; _dl = ((_old - _q[_j]) * _nq[_j]).sum(1); _i = np.arange(_k1 - _k0 + 1) * STEP
+        _w = np.clip(np.minimum(_i, _i[-1] - _i) / 500.0, 0, 1); _w = _w * _w * (3 - 2 * _w)                                       # eased in and out over 500 m
+        _p = _q[_j] + _nq[_j] * (_dl * (1 - _w))[:, None]; _p[0], _p[-1] = _old[0], _old[-1]
+        _cp = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_p, axis=0), axis=1))]); _tp = np.linspace(0, _cp[-1], _k1 - _k0 + 1)
+        line[_k0:_k1 + 1] = np.stack([np.interp(_tp, _cp, _p[:, 0]), np.interp(_tp, _cp, _p[:, 1])], axis=1); _smke = (_k0, _old)
+        print('South of Milwaukee: laid on its two straights and the half-degree curve between them (from s = %.0f to %.0f) from s = %.0f to %.0f; moved %.1f m west to %.1f m east; %.2f m long for %.0f m before (stations %.4f m apart)' %
+              ((_k0 + np.argmin(np.linalg.norm(line[_k0:_k1 + 1] - _e[0], axis=1))) * STEP, (_k0 + np.argmin(np.linalg.norm(line[_k0:_k1 + 1] - _e[-1], axis=1))) * STEP, _k0 * STEP, _k1 * STEP, (_dl * _w).max(), -(_dl * _w).min(), _cp[-1], (_k1 - _k0) * STEP, _cp[-1] / (_k1 - _k0)))
+    else: _smke = None; print('South of Milwaukee: NOT laid on its straights (the line does not pass where it did)')
     # Milwaukee: the private right-of-way from South 5th Street at Madison Street to South 6th Street at Scott Street,
     # re-laid on its own line. The points of the city line there (read off the 1951 county air photograph before that
     # photograph's tiles were placed truly) lay 6 to 9 m south-west of the tracks, on curves of some 50 m radius, and the
@@ -660,7 +691,11 @@ def main():
     import glob as _g
     from scipy.spatial import cKDTree as _KD
     _fp, _fn, _fh = [], [], []
-    _thin = _KD(line[::10])
+    # (Which roads are near enough is asked of the line as it lay before it was put on its straights south of Milwaukee, 24 m off at most: where
+    # two ways share a point the nearest is the one the tree comes to first, and a list a few points longer changed the ground 100 km away.)
+    _tl = line.copy()
+    if _smke: _tl[_smke[0]:_smke[0] + len(_smke[1])] = _smke[1]
+    _thin = _KD(_tl[::10])
     for fn_ in [os.path.join(d_, 'osm_roads.json') for d_ in SOUTH_DIRS + [os.path.join(ROOT, 'build/south4'), os.path.join(ROOT, 'build/south5'), os.path.join(ROOT, 'build/north2'), os.path.join(ROOT, 'build/wis')]] + sorted(_g.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))):
         if not os.path.exists(fn_): continue
         for e in json.load(open(fn_))['elements']:

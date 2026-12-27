@@ -107,6 +107,7 @@ struct Sim {
     double night;                   // 0 by day .. 1 in full darkness
     Traffic* traffic;
     Crossing crossings[MAX_CROSSINGS];
+    int crossNew;                        // steps of a run still to come in which the gates go straight to where the trains have them
     double time;
     int stoppedAt, stopsMade;       // station the train is standing at (index + 1), and good stops so far
     bool wasMoving;
