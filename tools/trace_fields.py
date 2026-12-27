@@ -108,6 +108,10 @@ def scene():
     roads = [(rp[int(a):int(a) + int(n)], float(w), int(k)) for a, n, w, k, f in re.findall(r'\{(\d+),(\d+),([\d.]+)f,(\d+),(\d+)\}', re.search(r'SceneRoad\s+roads\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]
     blds = [bp[int(a):int(a) + int(n)] for a, n in re.findall(r'\{(\d+),(\d+),\d+,\d+,\d+,\d+,\d+,\d+,\d+\}', re.search(r'SceneBuilding\s+blds\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]
     return roads, blds, tracks()
+def no_walks():
+    """of each of the scene's streets, in scene()'s order, whether it has no sidewalks (its flag 16: tools/road_walks.py)"""
+    s = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read()
+    return [int(f) & 16 > 0 for f in re.findall(r'\{\d+,\d+,[\d.]+f,\d+,(\d+)\}', re.search(r'SceneRoad\s+roads\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]
 
 def foot_ways():
     """where a street passes under the line at a platform's end, the ground each side of the line over which steps and a path come down to it (src/sim.cpp, station_way): lines 15 m out"""

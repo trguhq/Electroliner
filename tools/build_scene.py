@@ -3568,6 +3568,9 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     if LINE: f.write('extern const int AREA_OF_MAIN_%s[] = {%s};\nextern const int NAREA_OF_MAIN_%s = %d;\n' % (LINE.upper(), ','.join(str(a_) for a_ in AREA_OF_MAIN) or '-1', LINE.upper(), len(AREA_OF_MAIN)))
     f.write('\nextern const SceneData ' + SCENE_NAME + ' = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
             '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs,\n  %d, yards, ypts\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs), len(yards)))
+# which of its streets have no sidewalks: a flag set in the finished file, by the streets and buildings it has (tools/road_walks.py)
+import road_walks
+road_walks.flag_scene(SCENE_NAME[6:])
 
 import collections
 # what tools/build_maps.py draws the route map from

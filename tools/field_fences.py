@@ -57,6 +57,7 @@ def main():
     for q, w_, k_ in roads:
         if len(q) > 1 and q[:, 1].min() < 200 and k_ in (0, 1, 2, 3, 4, 5, 7, 8): by[('street' if k_ < 4 else 'watercourse' if k_ == 4 else 'lane or path', round(w_ / 2 + {4: 1.0, 5: 0.9, 7: 0.6, 8: 0.8}.get(k_, 1.6), 2))].append(line(q))
     OBST += [(n_, np.vstack(P), reach, None) for (n_, reach), P in sorted(by.items())]
+    paved, bare = (cKDTree(np.vstack([line(q) for (q, _, k_), b_ in zip(roads, TF.no_walks()) if k_ < 4 and len(q) > 1 and b_ == t_] or [np.full((1, 2), 1e9)])) for t_ in (False, True))      # (the streets with sidewalks, and those without)
     q = np.vstack([line(tr[[a, int(n)], :2]) for a, n in enumerate(tr[:, 2]) if n >= 0]); OBST += [('side track', q[q[:, 1] < 200], 3.2, None), ('our track', R, 8.0, None)]
     s_ = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read(); table = lambda t, n_, k_: np.array([[float(x.rstrip('f')) for x in re.split(r',\s*', m_)[:k_]] for m_ in re.findall(r'\{([^{}"]+)', re.search(n_ + r'\[\](?:\[\d\])?\s*=\s*\{(.*?)\};', t, re.S).group(1)) if m_.count(',') >= k_ - 1])
     solid = lambda n_, P, reach: OBST.append((n_, np.vstack([outline(p) for p in P]), reach, P))
@@ -141,10 +142,11 @@ def main():
             if p > 0 and q < len(cs) and (q - p) * 5 <= BRIDGE: farm[p:q] = True
         u = np.arange(0, (len(cs) - 1) * 10); i_ = u // 10; t_ = ((u % 10) + .5) / 10; line_ = (R[cs] + nn[cs] * (sg * wd[:, side])[:, None]); QQ = line_[i_] + (line_[i_ + 1] - line_[i_]) * t_[:, None]; no, y = in_way(QQ, skip=('watercourse', 'our track', 'station lot')); rw.update({a: b for a, b in y.items()})
         what = in_way.what; at_s = u * S + cs[0] * 5
-        for p, q in np.flatnonzero(np.diff(np.concatenate([[0], no.astype(int), [0]]))).reshape(-1, 2):      # a street that crosses the line is left its walks too; one that only comes up to the fence, a dead end, does not break it
+        for p, q in np.flatnonzero(np.diff(np.concatenate([[0], no.astype(int), [0]]))).reshape(-1, 2):      # a street that crosses the line is left its walks too, if it has any; one that only comes up to the fence, a dead end, does not break it
             if (q - p) * S > 90 or not any(OBST[k_ - 1][0] == 'street' for k_ in set(what[p:q].tolist())): continue
             over = np.any((st_s > at_s[p] - 6) & (st_s < at_s[q - 1] + 6) & (np.abs(st_l) < wd[i_[p], side] - 4) & (st_l * sg > 0)); e_ = [x for x in range(p, q) if OBST[what[x] - 1][0] == 'street']
-            if over: no[max(0, p - 4):q + 4] = True
+            m_ = QQ[(p + q) // 2]; more = 4 if paved.query(m_)[0] < bare.query(m_)[0] else 0
+            if over: no[max(0, p - more):q + more] = True
             else: no[e_] = False
         have = farm[i_] & ~no; z = np.flatnonzero(np.diff(np.concatenate([[0], have.astype(int), [0]]))).reshape(-1, 2) * S + cs[0] * 5; G = []
         for p, q in z.tolist():

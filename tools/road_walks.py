@@ -7,7 +7,8 @@ along the lake, on a highway through fields. Decided along each street from end 
 begins), and written into the pieces' flags: 16, ROAD_NO_WALKS (src/scene.h), on those that have none.
 
   frontage   the share of the street's two sides, over 100 m either way, that has a town building's front within 35 m of the
-             roadway's edge (a farm's buildings are not the scene's, a garage does not count, nor anything under 35 m2)
+             roadway's edge (a farm's buildings are not the scene's, a garage does not count, nor anything under 35 m2); a street with
+             buildings on one side only, along a railroad or a park, counts by that side, ONE_SIDE of it
   density    the share of the ground within 100 m that such buildings cover
   built up   frontage of FRONT or more, at a density of SPARSE or more (a hamlet of eight or ten houses strung along a country road has
              less); or, among buildings (density of DENSE or more: the cross streets of a block of houses that face the other way),
@@ -17,22 +18,28 @@ begins), and written into the pieces' flags: 16, ROAD_NO_WALKS (src/scene.h), on
              a works with its walks for up to CITY_GAP, and up to CITY_TAIL where it runs out at the lake or into a park
   beyond the ground whose buildings the scene knows (520 m from the line in the city, 840 m north of Howard Street,
              tools/build_scene.py: reach_of) a street is as those are that lie inside it nearby
-  a level crossing, 75 m either side of the tracks, is of one kind: as the street is on the whole about it
+  a stub     a link between two streets or a dead end shorter than LEAST is as the streets it runs into
+  an island  walks that hang together over less than ISLAND in all, at a density below DENSE and not in a city, are none
+  a corner   walks that would end between two of them go on to the next, up to CORNER away
+  a level crossing, 75 m either side of the tracks, is of one kind: as the period photograph shows it (data/walks_1950.json, read
+             by eye), or else as the street is on the whole about it
 
-tools/build_scene.py calls no_walks() with the finished streets and buildings. Run alone it does the same to a generated
-scene (src/gen/scene_*.cpp), in place, changing nothing but that flag:
+Works on a generated scene (src/gen/scene_*.cpp), in place, and changes nothing in it but that flag. tools/build_scene.py runs
+it on the scene it has just written; alone it does the same (the main line's scene first: the Evanston line's leans on it):
     python3 tools/road_walks.py howard_dempster | evanston | both     (-n: only say what it would do)
 """
 import collections, json, math, os, re, sys
 import numpy as np
 from scipy.spatial import cKDTree
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 NO_WALKS = 16; NOT_DRAWN = 1 | 2 | 4                      # (ROAD_BRIDGE, ROAD_TUNNEL, ROAD_WITH_TRACK: drawn otherwise; a street goes on through them)
 STEP = 5.0; REACH, MARGIN, WINDOW = 35.0, 8.0, 100.0
-FRONT, SPARSE, DENSE, FRONT_DENSE = 0.30, 0.03, 0.06, 0.10
+FRONT, SPARSE, DENSE, FRONT_DENSE, ONE_SIDE = 0.30, 0.03, 0.06, 0.10, 0.7
 GAP, LEAST = 250.0, 150.0
-CITY, CITY_DENSE, CITY_GAP, CITY_TAIL = 0.5, 0.10, 800.0, 400.0
-CROSS = 75.0
+CITY, CITY_DENSE, CITY_GAP, CITY_TAIL = 0.5, 0.08, 800.0, 400.0
+CROSS, CORNER, ISLAND = 75.0, 150.0, 300.0; SEEN = os.path.join(ROOT, 'data/walks_1950.json')
 
 def _runs(v): return np.flatnonzero(np.diff(np.concatenate([[0], np.asarray(v, int), [0]]))).reshape(-1, 2)
 def _window(x, l, w):
@@ -78,9 +85,9 @@ def _chains(P, W, K, use):
         out.append(c)
     return out
 
-def no_walks(roads, blds, line, reach, only=None, say=print, trace=None):
+def no_walks(roads, blds, line, reach, seen=None, say=print, trace=None):
     """roads: (kind, flags, width, points) of every street; blds: (type, points) of every building; line: our track, a point
-    every 5 m; reach(points, their place along the line): how far out from it the buildings there are known. For each street, whether it has no walks."""
+    every 5 m; reach(points, their place along the line): how far out from it the buildings there are known; seen: the crossings read by eye. For each street, whether it has no walks."""
     n = len(roads); K = np.array([r[0] for r in roads]); FL = np.array([r[1] for r in roads]); W = np.array([float(r[2]) for r in roads]); P = [np.asarray(r[3], float) for r in roads]
     use = [i for i in range(n) if K[i] <= 3 and len(P[i]) > 1]; S = {i: _steps(P[i]) for i in use}; use = [i for i in use if len(S[i][0])]
     first = {}; m = 0
@@ -99,7 +106,7 @@ def no_walks(roads, blds, line, reach, only=None, say=print, trace=None):
     chains = _chains(P, W, K, use); built = np.zeros(len(Q), bool); front = np.zeros(len(Q)); near = np.zeros(len(Q)); IX = []
     for c in chains:
         ix = np.concatenate([np.arange(*first[i])[::-1] if rev else np.arange(*first[i]) for i, rev in c]); IX.append(ix)
-        front[ix] = _window(hit[ix].mean(1), l[ix], WINDOW); near[ix] = _window(dense[ix], l[ix], WINDOW)
+        sides = [_window(hit[ix, k_], l[ix], WINDOW) for k_ in (0, 1)]; front[ix] = np.maximum((sides[0] + sides[1]) / 2, ONE_SIDE * np.maximum(*sides)); near[ix] = _window(dense[ix], l[ix], WINDOW)
     built = ((front >= FRONT) & (near >= SPARSE)) | ((near >= DENSE) & (front >= FRONT_DENSE)); known |= built
     kn = np.flatnonzero(known); T6 = cKDTree(Q[kn]); isc = (built & (near >= CITY_DENSE))[kn]
     city = np.zeros(len(Q)); at = Q[::4]; got = T6.query_ball_point(at, 600.0, workers=-1); share = np.array([isc[q].mean() if len(q) > 20 else 0.0 for q in got]); city = np.repeat(share, 4)[:len(Q)] >= CITY
@@ -120,16 +127,40 @@ def no_walks(roads, blds, line, reach, only=None, say=print, trace=None):
     if len(un): state[un] = state[kn][T6.query(Q[un], min(120, len(kn)), workers=-1)[1]].mean(1) >= 0.4
     none = np.zeros(n, bool)
     for i in use: a, b = first[i]; none[i] = state[a:b].mean() < 0.5
-    # a level crossing is of one kind: the pieces that lie within CROSS of the tracks along the street, by what the street is within 160 m
+    # a link or a stub shorter than LEAST, of which its own buildings tell little: as the streets it runs into, by the more of them
+    V = cKDTree(np.vstack([P[i] for i in use])); whose = np.concatenate([np.full(len(P[i]), i) for i in use]); length = lambda i: S[i][2] * len(S[i][0]); was = none.copy()
+    meet = lambda p, mine: set(whose[V.query_ball_point(p, 0.6)].tolist()) - mine
+    for c in chains:
+        if sum(length(i) for i, _ in c) >= LEAST: continue
+        ends = [P[c[0][0]][-1 if c[0][1] else 0], P[c[-1][0]][0 if c[-1][1] else -1]]; mine = {i for i, _ in c}; by = [was[i] for p in ends for i in meet(p, mine)]
+        if by: none[list(mine)] = np.mean(by) > 0.5
+    # walks that hang together over less than ISLAND in all, by themselves out in the country, are none (a bridge or a street laid with the track carries them on)
+    pair = V.query_pairs(0.6, output_type='ndarray'); a, b = whose[pair[:, 0]], whose[pair[:, 1]]; own = (FL & NOT_DRAWN) == 0; on = ~none | ~own; k = on[a] & on[b]
+    net = connected_components(coo_matrix((np.ones(k.sum()), (a[k], b[k])), shape=(n, n)), directed=False)[1]; size, cover, town = np.zeros(n), np.zeros(n), np.zeros(n)
+    for i in use:
+        if own[i] and not none[i]: a, b = first[i]; size[net[i]] += length(i); cover[net[i]] += length(i) * near[a:b].mean(); town[net[i]] += length(i) * city[a:b].mean()
+    none |= (size[net] < ISLAND) & (cover[net] < DENSE * size[net]) & (town[net] < CITY * size[net])
+    # a level crossing is of one kind: the pieces that lie within CROSS of the tracks along the street, as the period photograph shows it, or else by what the street is within 160 m
+    was = none.copy(); whole = np.concatenate([np.full(first[i][1] - first[i][0], i) for i in use]); at_track = np.zeros(n, bool); eye = json.load(open(SEEN))['crossings'] if seen is None else seen; read = cKDTree([(q['x'], q['z']) for q in eye]) if eye else None
     for c, ix in zip(chains, IX):
         s = np.concatenate([[0], np.cumsum(l[ix])]); mid = (s[1:] + s[:-1]) / 2; j = np.flatnonzero(d[ix] < 6.0)
         for a, b in _runs(np.isin(np.arange(len(ix)), j)):
-            m0, m1 = mid[a], mid[b - 1]; w = (mid > m0 - 160) & (mid < m1 + 160) & (d[ix] > 25); all_none = state[ix][w].mean() < 0.5 if w.any() else True; p0 = 0
+            m0, m1 = mid[a], mid[b - 1]; w = (mid > m0 - 160) & (mid < m1 + 160); w = w & (d[ix] > 25) if (w & (d[ix] > 25)).sum() >= 8 else w; all_none = was[whole[ix][w]].mean() > 0.5; p0 = 0; far, k = read.query(Q[ix[(a + b - 1) // 2]]) if read else (99, 0)
+            if far < 20: all_none = not eye[k]['walks']
             for i, rev in c:
                 q0, q1 = s[p0], s[p0 + first[i][1] - first[i][0]]; p0 += first[i][1] - first[i][0]
-                if q1 > m0 - CROSS + 1 and q0 < m1 + CROSS - 1: none[i] = all_none
+                if q1 > m0 - CROSS + 1 and q0 < m1 + CROSS - 1: none[i] = all_none; at_track[i] = True
+    # walks that end between two corners go on to the next one, or to the street's own end, if it is near
+    corner = lambda p, mine: bool(meet(p, mine))
+    for c in chains + [[(i, not rev) for i, rev in c[::-1]] for c in chains]:
+        far = lambda k: P[c[k][0]][0 if c[k][1] else -1]
+        for k in range(len(c) - 1):
+            if none[c[k][0]] or not none[c[k + 1][0]] or at_track[c[k + 1][0]] or corner(far(k), {c[k][0], c[k + 1][0]}): continue
+            j, go = k + 1, length(c[k + 1][0])
+            while j + 1 < len(c) and none[c[j + 1][0]] and not at_track[c[j + 1][0]] and go < CORNER and not corner(far(j), {c[j][0], c[j + 1][0]}): j += 1; go += length(c[j][0])
+            if go < CORNER and (j + 1 == len(c) or not none[c[j + 1][0]] or corner(far(j), {c[j][0], c[j + 1][0]})): none[[i for i, _ in c[k + 1:j + 1]]] = False
     none &= np.isin(K, (0, 1, 2, 3)) & ((FL & NOT_DRAWN) == 0)
-    if trace is not None: trace.update(Q=Q, I=np.concatenate([np.full(first[i][1] - first[i][0], i) for i in use]), state=state, known=known, city=city, front=front, near=near, chains=chains, L=l)
+    if trace is not None: trace.update(Q=Q, I=whole, state=state, known=known, city=city, front=front, near=near, chains=chains, L=l)
     L = np.array([S[i][2] * len(S[i][0]) if i in S else 0.0 for i in range(n)]); o = (K <= 3) & ((FL & NOT_DRAWN) == 0)
     say('sidewalks: %.0f km of street have them, %.0f km have none (%d pieces of %d)' % (L[o & ~none].sum() / 1000, L[none].sum() / 1000, none.sum(), o.sum()))
     return none
