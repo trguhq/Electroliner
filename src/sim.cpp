@@ -448,7 +448,7 @@ static PlatSteps platform_steps(const World& w, const StationPlat& p) {
         for (int k = 0; k < rd.nspans; k++) {
             const RouteSpan& sp = rd.spans[k]; if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 400) continue;
             const double d = e ? sp.s0 - end : end - sp.s1;          // (a platform keeps world_platform_clear from the bridge: further where the bridge stands on the slant)
-            if (d > 0 && d < world_platform_clear(k, e ? 0 : 1) + 9) { st.on = true; st.bridge = true; st.s = e ? end - 1.5 : end + 1.5; st.span = k; st.end = e ? 0 : 1; }
+            double walk; if (d > 0 && d < world_platform_clear(k, e ? 0 : 1) + 9 && world_street_walk(rd, k, e ? 0 : 1, 0, walk)) { st.on = true; st.bridge = true; st.s = e ? end - 1.5 : end + 1.5; st.span = k; st.end = e ? 0 : 1; }
         }
     }
     if (st.on) return st;
@@ -523,7 +523,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
     // and from their foot along the bank to the street under the bridge. The abutment is a wall across the whole of the
     // bank (src/world.cpp): the path keeps to the bank's side at the distance out at which the steps came down, and near
     // the wall bears out to where the wall has run down to nothing (the ground behind it no more than a step above the
-    // ground before it), passes its end and stops in the street. If the wall is nowhere that low within 24 m, the path
+    // ground before it), passes its end and goes on to the walk of the street. If the wall is nowhere that low within 24 m, the path
     // ends at the top of the bank a metre short of it.
     const double lat = p.out + sd * (nt * GO + 0.7), dir = steps.end ? -1.0 : 1.0;      // dir: the way along the line from the platform to the bridge
     auto wall = [&](double l) { return world_abutment_at(rd, steps.span, steps.end, l); };
@@ -539,7 +539,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
     if (round) {
         const int n = (int)(m_abs(free_l - lat) / 1.5) + 1;
         for (int k = 1; k <= n && np < 38; k++) { ps[np] = turn + (sw0 - turn) * k / n; pl[np++] = lat + (free_l - lat) * k / n; }
-        ps[np] = sw0 + dir * 3.0; pl[np++] = free_l;
+        double walk; ps[np] = world_street_walk(rd, steps.span, steps.end, free_l, walk) && (walk - sw0) * dir > 1.0 ? walk : sw0 + dir * 3.0; pl[np++] = free_l;
     }
     // (after 0.2.98: a point every 0.6 m and not at the corners alone, 2.5 m apart: the bank came up through it, and of State Line's path three pieces showed)
     V3 pi = {0, 0, 0}, po = {0, 0, 0}; double yi = 0, yo = 0;
