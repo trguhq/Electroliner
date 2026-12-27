@@ -1830,6 +1830,14 @@ int main(int argc, char** argv) {
         }
         printf("%d vehicles run through by a train between s %.0f and %.0f in %.0f s (%d passes at %.0f m/s; vehicles looked at %d times)\n", hits, a0, a1, run, passes, tv, seen); free(in); return 0;
     }
+    if (getenv("XSPOTS")) {       /* every level crossing of the line: its place, the street's kind, width and flags (16: no sidewalks), gates or none, the angle it crosses at */
+        static double o[6 * 2000]; const int n = world_crossing_spots(o, 2000); const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route;
+        for (int i = 0; i < n; i++) {
+            const double* q = o + i * 6; const int r = (int)q[1]; const Frame f = route_frame(rd, q[0]); int g = -1; for (int c = 0; c < sc.ncross; c++) if (fabs(sc.cross[c].s - q[0]) < 40) g = c;
+            printf("%.4f mi s %.1f street %d kind %d width %.1f flags %d %s angle %.0f way %.3f %.3f\n", q[0] / 1609.344, q[0], r, r < 0 ? -1 : sc.roads[r].kind, r < 0 ? 0 : sc.roads[r].width, r < 0 ? 0 : sc.roads[r].flags, g < 0 ? "open" : sc.cross[g].name, acos(fmin(1, fabs(q[4] * f.t.x + q[5] * f.t.z))) * 180 / 3.14159265, q[4] * f.r.x + q[5] * f.r.z, q[4] * f.t.x + q[5] * f.t.z);
+        }
+        return 0;
+    }
     if (getenv("WAITS")) {        /* where vehicles wait for our trains (traffic_tool_waits): the faulty ones: a street that knows nothing of the tracks it crosses, a first vehicle standing beyond them, or one within
                                      2.2 m of a track's middle. WAITS=2: every one */
         static double o[10 * 4000]; const int n = traffic_tool_waits(s.world, *s.traffic, o, 4000), all = atoi(getenv("WAITS")); int bad = 0, kinds[3] = {0, 0, 0}; const SceneData& sc = *s.world.scene;

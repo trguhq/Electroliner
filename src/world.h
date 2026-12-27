@@ -158,6 +158,7 @@ double world_track_distance(const RouteData& rd, double x, double z, double y, d
 // the bench cut or filled for a low platform at s on that side: where its edge lies (m right of our track); false: none there
 bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
+int world_crossing_spots(double* out, int cap);      // (for the tools) the level crossings: s, street, x, z, the street's way (x, z)
 bool world_street_walk(const RouteData& rd, int span, int end, double lat, double& s);      // where, along the line, a path beside that bridge meets the walk of the street below
 double world_abutment_at(const RouteData& rd, int span, int end, double lat);      // where along the line that abutment's wall stands, lat metres out from our track
 double world_form_level(const RouteData& rd, double s);     // the formation's level under the track at s (the rail's less the ballast)

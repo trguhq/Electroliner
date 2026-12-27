@@ -313,7 +313,7 @@ static void face3(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 out, Col col) {
 // bank is the railway's own no further out than a fill as high would reach at two to one (BANK_FALL): what stands as
 // high beyond that is the stream's own bank, and falls to the water as it lies.
 static V3 level(V3 d);
-struct Abut { double face, tan, lo, hi, hb, hf; int dir; V3 p, t, r; double sx, kerb; int type; int in[2]; double rw; };      // sx, kerb: where the street's middle passes under and half its width kerb to kerb (0: no street); type: BRIDGE_*; rw: no street but a railroad's tracks (their middle at sx): half the width they need, square across them (0: none)
+struct Abut { double face, tan, lo, hi, hb, hf; int dir; V3 p, t, r; double sx, kerb; int type; int in[2]; double rw; int street; };      // street: the flags of that street; sx, kerb: where the street's middle passes under and half its width kerb to kerb (0: no street); type: BRIDGE_*; rw: no street but a railroad's tracks (their middle at sx): half the width they need, square across them (0: none)
 enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt")
 static Abut ABUTS[256][2];
 const double HOLD_B = 14.0, HOLD_F = 5.0, BANK_FALL = 2.0, WING_LEAST = 1.0;      // (WING_LEAST: how high the bank stands where a wing ends; strip_net)
@@ -352,7 +352,7 @@ static void abut_init(const World& w) {
     for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
         Frame f0 = route_frame(rd, sp.s0), f1 = route_frame(rd, sp.s1);
-        V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0, sx = 0;
+        V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0, sx = 0; int street = 0;
         if (sp.kind == SPAN_BRIDGE && sp.s1 - sp.s0 < 80)
             for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {                     // the widest street crossing under the span
                 const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
@@ -363,7 +363,7 @@ static void abut_init(const World& w) {
                     if (m_abs(den) < 1e-9) continue;
                     double t = ((ax - f0.p.x) * ez - (az - f0.p.z) * ex) / den, v = ((ax - f0.p.x) * dz - (az - f0.p.z) * dx) / den;
                     if (t < 0 || t > 1 || v < 0 || v > 1) continue;
-                    best = road.width; u = normalize(V3{ex, 0, ez}); sx = sp.s0 + t * (sp.s1 - sp.s0);
+                    best = road.width; street = road.flags; u = normalize(V3{ex, 0, ez}); sx = sp.s0 + t * (sp.s1 - sp.s0);
                 }
             }
         RailUnder ru; const bool rail = sp.kind == SPAN_BRIDGE && best == 0 && sp.s1 - sp.s0 < 80 && rail_under(rd, sp, f0, f1, ru);
@@ -382,7 +382,7 @@ static void abut_init(const World& w) {
             for (int k = 0; k < rd.nspans; k++) if (k != i && rd.spans[k].kind == SPAN_BRIDGE) { double d = e ? rd.spans[k].s0 - s : s - rd.spans[k].s1; if (d >= 0 && d < room) room = d; }
             double sk = m_sqrt(1 + a.tan * a.tan);
             a.hb = m_min(HOLD_B * sk, 0.45 * room); a.hf = m_min(HOLD_F, 0.45 * (sp.s1 - sp.s0));
-            a.sx = sx; a.kerb = best > 0 ? best / 2 : 0; a.rw = rail ? ru.rw : 0;
+            a.sx = sx; a.kerb = best > 0 ? best / 2 : 0; a.rw = rail ? ru.rw : 0; a.street = street;
             a.type = sp.s1 - sp.s0 > LONG_SPAN ? BRIDGE_STEEL : BRIDGE_GIRDER;
             const int half = rd.noffs / 2; const double widen = -route_left(rd, s) - TRACK_SPACING;
             const double fall = f.p.y - form_drop(s) - m_min(route_ground(rd, s - a.hf * a.dir, half - 1), route_ground(rd, s - a.hf * a.dir, half));
@@ -2084,7 +2084,14 @@ double world_over_level(const World& w, int i) {
 bool WORLD_NO_XING = false;      // (for comparing: streets as they were before 0.2.17)
 // level crossings (see further on): level with the rails to X_HALF from a track's centre line; the approaches' length;
 // half the gauge, the flangeway's and the rail head's width; a street's walks beyond its edge
-const double X_HALF = 2.6, X_RAMP = 22.0, X_GAUGE = 1.435 / 2, X_FLANGE = 0.07, X_HEAD = 0.07, X_WALKS = 2.45;
+const double X_HALF = 2.6, X_RAMP = 22.0, X_GAUGE = 1.435 / 2, X_FLANGE = 0.07, X_HEAD = 0.07, X_WALKS = 2.45, X_VERGE = 0.95, X_SHOULDER = 0.6;
+// What a street has beyond its roadway, each side: where it is built up, a verge (X_VERGE) and a walk, whose outer edge lies X_WALKS out and 16 cm over the street's own grade; where it is not
+// (ROAD_NO_WALKS, tools/road_walks.py: out in the country, through a yard), a shoulder of earth that falls from the roadway's edge to the street's grade in X_SHOULDER, and on into the ground.
+// Across the rails the paving is as wide as that. Whatever lies along a street or gives way to one asks here. (How far off the crossing the wires' supports keep, how the ground is cut down to a
+// street and how long its approaches are do not depend on it.)
+struct StreetEdge { bool walks; double out, own; };      // out: the street's outer edge from the roadway's; own: how far that edge lies over the street's grade
+static StreetEdge street_edge(int flags) { return flags & ROAD_NO_WALKS ? StreetEdge{false, X_SHOULDER, 0.0} : StreetEdge{true, X_WALKS, 0.16}; }
+static StreetEdge street_edge(const SceneRoad& road) { return street_edge(road.flags); }
 // (for src/sim.cpp) where a path from a platform that begins beyond the bridge `span` (whose abutment `end` it stands by) meets the walk of the street below, lat metres out from our track: the
 // street under that bridge or, where none passes under it (Downey's, 42.07 mi: a second span beside the street's, over low ground), under the next one, if that follows close on it. false: no street
 bool world_street_walk(const RouteData& rd, int span, int end, double lat, double& s) {
@@ -2092,7 +2099,7 @@ bool world_street_walk(const RouteData& rd, int span, int end, double lat, doubl
     for (int k = span, n = 0; k >= 0 && k < rd.nspans && k < 256 && n < 2; k += dir, n++) {
         if (rd.spans[k].kind != SPAN_BRIDGE || (n && (dir < 0 ? rd.spans[k - dir].s0 - rd.spans[k].s1 : rd.spans[k].s0 - rd.spans[k - dir].s1) > 12)) return false;
         const Abut& a = ABUTS[k][end]; if (a.kerb <= 0) continue;
-        s = a.sx + a.tan * m_clamp(lat, a.lo, a.hi) - dir * (a.kerb + X_WALKS - 0.8) * m_sqrt(1 + a.tan * a.tan); return true;
+        s = a.sx + a.tan * m_clamp(lat, a.lo, a.hi) - dir * (a.kerb + m_max(0.0, street_edge(a.street).out - 0.8)) * m_sqrt(1 + a.tan * a.tan); return true;
     }
     return false;
 }
@@ -2768,8 +2775,9 @@ static Col bank_colour(const RouteData& rd, double x, double z, double steep = 0
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
 // clear: the bank gives way where it would lie across another street's roadway, as the walk and the verge do (after 0.3.0: at Birch Road, 64.6 mi, a strip of bare earth lay across the mouth of the
 // street that comes in beside the crossing)
+// least: how deep the edge goes at the least, on level ground too: a shoulder's, which has no walk's edge to end in, goes on into the ground
 static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0.05, bool greater = false);
-static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr, bool clear = false) {
+static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr, bool clear = false, double least = 0) {
     // (the apron goes down past the tops of the ties and the ballast to the foot of the bed's shoulder, so nothing is seen
     // under the paving's edge anywhere across the tracks)
     const double APRON = FORM_DROP + 0.12;
@@ -2792,8 +2800,9 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
             double g = world_ground(rd, f.x, f.z) - water_drop(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + 1.5);
             if (h2 > h) { f = E[i] + R[i] * (1.5 * h2); f.y = E[i].y - h2 - 0.22 * t; }
         }
+        const bool low = !pv && E[i].y - f.y < least; if (low) { f = E[i] + R[i] * (1.5 * least); f.y = E[i].y - least; }
         F.push(f);
-        FC.push(pv ? pavec : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);
+        FC.push(pv ? pavec : t > 0 || low ? bank_colour(rd, f.x, f.z) : pavec);
     }
     for (int i = 0; i + 1 < n; i++) {
         if (E[i].y - F[i].y < 0.01 && E[i + 1].y - F[i + 1].y < 0.01) continue;
@@ -2943,7 +2952,7 @@ static void walk_ribbon(MeshBuilder& mb, const Vec<V3>& sw, V3 anchor, bool atSt
 // them, and one bank outside each walk. (The roadway and both walks each had a skirt of their own, a wall or a bank by
 // turns, with the ground showing in the gaps between.)
 // lat, ts, above: each point's distance out from our track, its place along it and how far it stands above the ground, if known
-static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, const double* lat, const double* ts, const double* above, int n, double width, double lift, V3 anchor) {
+static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, const double* lat, const double* ts, const double* above, int n, double width, double lift, StreetEdge edge, V3 anchor) {
     if (n < 2) return;
     static Vec<V3> E, R; static Vec<double> T, A;
     const Col vergec = bankc();
@@ -2952,16 +2961,17 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
         for (int i = 0; i < n; i++) {
             const V3 d = piece_way(P, n, i);
             V3 r = normalize(cross(d, V3{0, 1, 0})) * (double)side;
-            V3 e = P[i] + r * (width / 2 + X_WALKS); e.y = P[i].y + 0.16;
+            V3 e = P[i] + r * (width / 2 + edge.out); e.y = P[i].y + edge.own;
             bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
             if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
-        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, 0.16, above ? A.d : nullptr, true);
-        for (int i = 0; i + 1 < n; i++) {                        // the verge: at the ground where the street is, up to the roadway and the walk where it is raised
-            if (T[i] < 0.02 && T[i + 1] < 0.02) continue;
-            V3 a0 = P[i] + R[i] * (width / 2), b0 = P[i] + R[i] * (width / 2 + 0.95), a1 = P[i + 1] + R[i + 1] * (width / 2), b1 = P[i + 1] + R[i + 1] * (width / 2 + 0.95);
-            a0.y += lift * T[i] - 0.004; b0.y += 0.16 * T[i] - 0.004; a1.y += lift * T[i + 1] - 0.004; b1.y += 0.16 * T[i + 1] - 0.004;
+        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, edge.own, above ? A.d : nullptr, true, edge.walks ? 0.0 : 0.3);
+        for (int i = 0; i + 1 < n; i++) {                        // the verge: at the ground where the street is, up to the roadway and the walk where it is raised; or the shoulder, from the roadway down
+            if (edge.walks && T[i] < 0.02 && T[i + 1] < 0.02) continue;
+            const double vw = edge.walks ? X_VERGE : edge.out, t0 = edge.walks ? T[i] : 1.0, t1 = edge.walks ? T[i + 1] : 1.0, dip = edge.walks ? 0.004 : 0.0;
+            V3 a0 = P[i] + R[i] * (width / 2), b0 = P[i] + R[i] * (width / 2 + vw), a1 = P[i + 1] + R[i + 1] * (width / 2), b1 = P[i + 1] + R[i + 1] * (width / 2 + vw);
+            a0.y += lift * t0 - dip; b0.y += edge.own * t0 - dip; a1.y += lift * t1 - dip; b1.y += edge.own * t1 - dip;
             Col vc = bank_colour(rd, (a0.x + b1.x) / 2, (a0.z + b1.z) / 2, 0.0);
             double cut[8][2]; const int nc = carriage_spans((a0 + b0) * 0.5, (a1 + b1) * 0.5, cut, 8); double from = 0;
             for (int k = 0; k <= nc; k++) {
@@ -2977,7 +2987,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
 // ones, the first listed) keeps its roadway and, at the rails, its whole width; the other's pieces stop at its edge;
 // and no street's walks or verges are laid across another's roadway. For that the middle line of every street through
 // a crossing is kept while a section is built (gather_cuts).
-struct XOther { int road; double hw, sc; int first, n, spot; };
+struct XOther { int road; double hw, out, sc; int first, n, spot; };      // hw: half the roadway; out: what lies beyond it (street_edge)
 static Vec<XOther> SEC_XR; static Vec<V3> SEC_XP;
 static double xother_f(const XOther& o, double x, double z) {              // signed distance from that street's middle line
     double best = 1e18, f = 1e9;
@@ -3009,7 +3019,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
         V3 d = m == 0 ? (run.j0 > 0 ? pts[run.j0] - pts[run.j0 - 1] : C[1] - C[0]) : m == M - 1 ? (run.j1 < pts.n - 1 ? pts[run.j1 + 1] - pts[run.j1] : C[M - 1] - C[M - 2]) : C[m + 1] - C[m - 1];
         d.y = 0; return normalize(cross(d, V3{0, 1, 0}));
     };
-    const double hw = road.width / 2, lift = road.kind <= 1 ? 0.15 : 0.13, WALK = 0.16;
+    const StreetEdge edge = street_edge(road); const double hw = road.width / 2, lift = road.kind <= 1 ? 0.15 : 0.13, WALK = edge.own;
     const Col walkc = snowed(rgb(0.62, 0.61, 0.58), 0.6), vergec = bankc(), groove = rgb(0.15, 0.13, 0.11);
     auto dist = [&](double x, double z) { return xing_at(X, x, z).d; };
     auto emit = [&](const XV* P, int n, int mode, Col col) {           // mode 0: on the street's grade, easing to the rails; 1: at the rails; 2: a flangeway's floor
@@ -3054,7 +3064,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
             const XOther& o = *oth[k];
             // what of the other street this piece keeps clear of: at the rails, all of it if this street gives way; elsewhere
             // its roadway, unless this is the roadway of the street that does not give way
-            double keep = inner ? (yield[k] ? o.hw + X_WALKS : -1) : (!roadway || yield[k] ? o.hw : -1);
+            double keep = inner ? (yield[k] ? o.hw + o.out : -1) : (!roadway || yield[k] ? o.hw : -1);
             if (keep < 0) { go(P, n, k + 1, inner, roadway, col); return; }
             auto f = [&](double x, double z) { return xother_f(o, x, z); };
             double lo = 1e9, hi = -1e9;
@@ -3065,7 +3075,9 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
             na = xclip(P, n, a, f, keep, false); go(a, na, k + 1, inner, roadway, col);
         } } clear = {oth, yield, noth, split, emit};
     struct Strip { double lo, hi, ownLo, ownHi; Col col; };
-    const Strip strips[5] = {{-hw - X_WALKS, -hw - 0.95, WALK, WALK, walkc}, {-hw - 0.95, -hw, 0, 0, vergec}, {-hw, hw, lift, lift, roadc}, {hw, hw + 0.95, 0, 0, vergec}, {hw + 0.95, hw + X_WALKS, WALK, WALK, walkc}};
+    const Strip built[5] = {{-hw - X_WALKS, -hw - X_VERGE, WALK, WALK, walkc}, {-hw - X_VERGE, -hw, 0, 0, vergec}, {-hw, hw, lift, lift, roadc}, {hw, hw + X_VERGE, 0, 0, vergec}, {hw + X_VERGE, hw + X_WALKS, WALK, WALK, walkc}};
+    const Strip open[3] = {{-hw - edge.out, -hw, 0, lift, vergec}, {-hw, hw, lift, lift, roadc}, {hw, hw + edge.out, lift, 0, vergec}};      // (no walks: the roadway and its shoulders)
+    const Strip* const strips = edge.walks ? built : open; const int NS = edge.walks ? 5 : 3;
     if (!run.gated) {                                                   // no gates or lights here: a crossbuck either side, on the right as the street comes to the track
         int mc = 0; double best = 1e18;
         for (int m = 0; m < M; m++) { double d = xing_at(ALL, C[m].x, C[m].z).d; if (d < best) { best = d; mc = m; } }
@@ -3106,7 +3118,8 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     V3 r0 = across(0);
     for (int m = 0; m + 1 < M; m++) {
         V3 r1 = across(m + 1);
-        for (const Strip& st : strips) {
+        for (int si = 0; si < NS; si++) {
+            const Strip& st = strips[si];
             V3 a = C[m] + r0 * st.lo, b = C[m + 1] + r1 * st.lo, c = C[m + 1] + r1 * st.hi, d = C[m] + r0 * st.hi;
             XV P[4] = {{a.x, a.z, G[m] + st.ownLo}, {b.x, b.z, G[m + 1] + st.ownLo}, {c.x, c.z, G[m + 1] + st.ownHi}, {d.x, d.z, G[m] + st.ownHi}};
             {   const double cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4, cz = (P[0].z + P[1].z + P[2].z + P[3].z) / 4; double r2 = 0;
@@ -3114,7 +3127,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
                 xing_near(ALL, cx, cz, m_sqrt(r2), X); }
             bool in = false, out = false;
             for (const XV& v : P) { double dd = dist(v.x, v.z); if (dd < X_HALF) in = true; else out = true; }
-            const bool roadway = &st == &strips[2];
+            const bool roadway = si == NS / 2;
             if (!in) { clear.go(P, 4, 0, false, roadway, st.col); continue; }
             if (!out) { clear.go(P, 4, 0, true, roadway, st.col); continue; }
             XV q[28]; int n = xclip(P, 4, q, dist, X_HALF, true); clear.go(q, n, 0, true, roadway, st.col);
@@ -3128,12 +3141,12 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
         for (int side = -1; side <= 1; side += 2) {
             E.n = 0; R.n = 0; hold.n = 0;
             for (int m = 0; m < M; m++) {
-                V3 r = across(m) * (double)side, e = C[m] + r * (hw + X_WALKS);
+                V3 r = across(m) * (double)side, e = C[m] + r * (hw + edge.out);
                 XAt a = xing_at(ALL, e.x, e.z); double k = xing_k(a.d);
                 e.y = (G[m] + WALK) * (1 - k) + a.T * k;
                 E.push(e); R.push(r); hold.push(a.d <= X_HALF + 0.3);
             }
-            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr);
+            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr, edge.own, nullptr, false, edge.walks ? 0.0 : 0.3);
         }
     }
 }
@@ -3862,7 +3875,7 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts, bool roads,
             if (far && !road_near(sc, road, mid.x, mid.z, SECTION_LEN / 2 + STRIP_HALF)) continue;
             if (road.kind >= ROAD_WATER || !road_points(w, road, pts, drop, bridge, over, &runs) || bridge) continue;
             for (int q = 0; q < runs.n && !far && own; q++) {          // (for build_crossing: the streets that share a crossing)
-                SEC_XR.push(XOther{r, road.width / 2, runs[q].sc, SEC_XP.n, runs[q].j1 - runs[q].j0 + 1, runs[q].spot});
+                SEC_XR.push(XOther{r, road.width / 2, street_edge(road).out, runs[q].sc, SEC_XP.n, runs[q].j1 - runs[q].j0 + 1, runs[q].spot});
                 for (int i = runs[q].j0; i <= runs[q].j1; i++) SEC_XP.push(pts[i]);
             }
             for (int i = 0; i < pts.n; i++) cuts.push(RoadCut{(float)pts[i].x, (float)pts[i].z, (float)pts[i].y, road.width / 2 + 1.7f + 0.9f, 1e9f});
@@ -4260,8 +4273,8 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             // (P is a stretch of pts, whose places by the line road_points noted, or in Milwaukee a piece cut at a kerb, with none)
             const bool own = P >= pts.d && P < pts.d + pts.n;
             const double* plat = own ? RP_LAT.d + (P - pts.d) : nullptr; const double* pts_s = own ? RP_TS.d + (P - pts.d) : nullptr;
-            if (!deck) street_banks(mb, *w.route, P, plat, pts_s, own ? RP_ABOVE.d + (P - pts.d) : nullptr, n, road.width, road.kind <= 1 ? 0.15 : 0.13, anchor);
-            if (!bridge && !overTrack)                  // sidewalks, on the street's own grade
+            if (!deck) street_banks(mb, *w.route, P, plat, pts_s, own ? RP_ABOVE.d + (P - pts.d) : nullptr, n, road.width, road.kind <= 1 ? 0.15 : 0.13, street_edge(road), anchor);
+            if (!bridge && !overTrack && street_edge(road).walks)      // sidewalks, on the street's own grade
                 for (int side = -1; side <= 1; side += 2) {
                     // (0.2.19) A walk gives way where it would lie on a track's bed: a street running beside the line within
                     // some 11 m had its near walk over the ties (42.9 mi), in sight once the street was raised to the rails
@@ -4336,6 +4349,11 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
     if (share == of - 1) build_junctions(mb, lt, w, idx, anchor);
 }
 
+// (for the tools) every level crossing of the line: its place along it, the street (its number in the scene, -1 where two pieces meet on the track), its middle on our track and its way there
+int world_crossing_spots(double* out, int cap) {
+    int n = 0; for (int i = 0; i < XSPOTS.n && n < cap; i++, n++) { const XSpot& x = XSPOTS[i]; double* o = out + n * 6; o[0] = x.s; o[1] = x.road; o[2] = x.cx; o[3] = x.cz; o[4] = x.ux; o[5] = x.uz; }
+    return n;
+}
 // (for checking) every street that is cut off where it lies on the tracks' bed without being a level crossing there:
 // where along the line, how far out, and the street's kind; up to cap of them. Each should be a road laid along the
 // roadbed, or one that meets the line where the two are not on the level.
@@ -4387,6 +4405,19 @@ V3 world_signal_corner(const SceneJunction& J, int k) {        // corner k (0..3
     double sa = (k & 1) ? 1 : -1, sb = (k & 2) ? 1 : -1;
     return V3{J.x + J.ax * sa * (J.bw + 1.6) + J.bx * sb * (J.aw + 1.6), 0, J.z + J.az * sa * (J.bw + 1.6) + J.bz * sb * (J.aw + 1.6)};
 }
+// Has the street nearest to a place (by its roadway's edge) sidewalks?
+static bool walks_at(const World& w, int idx, double x, double z) {
+    const SceneData& sc = *w.scene; double best = 1e18; bool walks = true;
+    for (int k = idx < 2 ? 0 : idx - 2; k <= idx + 2 && k < sc.nsec; k++)
+        for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+            const SceneRoad& o = sc.roads[r]; const float* q = sc.rpts + o.first * 2; if (o.kind > 3 || (o.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) continue;
+            for (int i = 0; i + 1 < o.n; i++, q += 2) {
+                const double dx = q[2] - q[0], dz = q[3] - q[1], l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - q[0]) * dx + (z - q[1]) * dz) / l2, 0, 1) : 0, ex = q[0] + dx * u - x, ez = q[1] + dz * u - z, d = m_sqrt(ex * ex + ez * ez) - o.width / 2;
+                if (d < best) { best = d; walks = street_edge(o).walks; }
+            }
+        }
+    return walks;
+}
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (!sc.junctionSec || idx >= sc.nsec) return;
@@ -4396,10 +4427,11 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
         const SceneJunction& J = sc.junctions[j];
         V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz};
         auto ground = [&](V3 p) { p.y = world_road_ground(w, p.x, p.z) + 0.16; return p; };
+        auto foot_at = [&](V3 p) { V3 q = ground(p); if (!walks_at(w, idx, p.x, p.z)) q.y -= 0.36; return q; };      // (a post's: on the walk, or 20 cm in the ground where the street there has none)
         if (J.ctrl == 2) {
             for (int k = 0; k < 4; k++) {
-                V3 f = ground(world_signal_corner(J, k)) - anchor;
-                post(mb, f, SIGNAL_POST_H, 0.07, green);
+                V3 f = ground(world_signal_corner(J, k)) - anchor; const double dn = walks_at(w, idx, f.x + anchor.x, f.z + anchor.z) ? 0 : 0.36;      // (down to the ground where there is no walk)
+                post(mb, f - V3{0, dn, 0}, SIGNAL_POST_H + dn, 0.07, green);
                 post(mb, f + V3{0, SIGNAL_POST_H, 0}, SIGNAL_HEAD_H, SIGNAL_HEAD_W / 2, olive);
                 mb.quad(f + V3{-0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, -0.2}, f + V3{-0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, 0.2}, f + V3{0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, 0.2}, f + V3{0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, -0.2}, olive);
                 V3 faces[4] = {a, a * -1.0, b, b * -1.0};
@@ -4415,7 +4447,7 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
                 V3 u = ax == 0 ? a : b; double cross_hw = ax == 0 ? J.bw : J.aw, own_hw = ax == 0 ? J.aw : J.bw;
                 for (int sg = -1; sg <= 1; sg += 2) {                            // traffic coming in from the +sg side runs toward -sg
                     V3 fwd = u * -(double)sg, right = {-fwd.z, 0, fwd.x};
-                    V3 foot = ground(V3{J.x, 0, J.z} + u * (sg * (cross_hw + 2.6)) + right * (own_hw + 1.1)) - anchor;
+                    V3 foot = foot_at(V3{J.x, 0, J.z} + u * (sg * (cross_hw + 2.6)) + right * (own_hw + 1.1)) - anchor;
                     stop_sign(mb, foot, fwd * -1.0);
                 }
             }
