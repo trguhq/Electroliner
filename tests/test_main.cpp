@@ -627,13 +627,15 @@ int main(int argc, char** argv) {
         printf("%d checks, %d failed (segment)\n", checks, fails);
         return fails ? 1 : 0;
     }
-    if (argc > 1) {
+    const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
+    if (argc > 1 && !half) {
         test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
 
-    test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); test_southbound(); test_city_southbound();
+    if (half != 2) { test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); }
+    if (half != 1) { test_southbound(); test_city_southbound(); }
     printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

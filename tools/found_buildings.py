@@ -67,7 +67,7 @@ def faults(b, others=()):
     if g < 1.5: out.append('%.1f m from a street\'s edge' % g)
     t = KT.query(e)[0].min()
     if t < 8: out.append('%.0f m from a track' % t)
-    if any(Y.apart(o, B[i]) <= 0 for i in KB.query_ball_point(c, r + 60)): out.append('runs into a building the scene has')
+    if any(Y.apart(o, B[i]) <= 0 for i in KB.query_ball_point(c, r + 60) if np.hypot(*(np.asarray(B[i], float).mean(0) - c)) > 0.5): out.append('runs into a building the scene has')      # (one of the scene's in the very same place is itself)
     if any(np.hypot(b['x'] - q['x'], b['z'] - q['z']) < r + 40 and Y.apart(o, Y.rect(q)) <= 0 for q in others if q is not b): out.append('runs into another of these')
     return out
 def picture(mile, lat, half, src, recs=(), px=None):

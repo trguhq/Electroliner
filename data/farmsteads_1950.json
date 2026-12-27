@@ -343,7 +343,7 @@
   {"kind": "shed", "x": -9562.5, "z": -11953.4, "way": 90.35, "length": 14.0, "width": 8.0},
   {"kind": "shed", "x": -9555.1, "z": -11972.4, "way": 0.35, "length": 7.0, "width": 5.2},
   {"kind": "house", "x": -9611.8, "z": -11947.2, "way": 0.35, "length": 16.0, "width": 8.2},
-  {"kind": "shed", "x": -9551.9, "z": -11930.4, "way": 0.35, "length": 8.0, "width": 5.2}]},
+  {"kind": "shed", "x": -9551.9, "z": -11936.6, "way": 0.35, "length": 8.0, "width": 5.2}]},
 {"name": "a162", "mile": 28.135, "photograph": "cook1938", "whole": false, "buildings": [
   {"kind": "house", "x": -9660.2, "z": -12076.1, "way": 0.35, "length": 12.0, "width": 7.5},
   {"kind": "shed", "x": -9686.7, "z": -12079.3, "way": 0.35, "length": 9.0, "width": 7.8}]},
@@ -1983,9 +1983,9 @@
   {"kind": "house", "x": -19711.3, "z": -98855.1, "way": 1.45, "length": 12, "width": 9},
   {"kind": "shed", "x": -19754.3, "z": -98817.2, "way": 1.45, "length": 8, "width": 7}]},
 {"name": "D8", "mile": 84.752, "photograph": "mke1951", "whole": false, "silos": "by rule", "buildings": [
-  {"kind": "barn", "x": -19600.6, "z": -98906.2, "way": 91.45, "length": 22, "width": 12},
+  {"kind": "barn", "x": -19600.6, "z": -98904.6, "way": 91.45, "length": 22, "width": 12},
   {"kind": "shed", "x": -19587.0, "z": -98908.8, "way": 91.45, "length": 11, "width": 11},
-  {"kind": "shed", "x": -19603.0, "z": -98930.2, "way": 1.45, "length": 22, "width": 7},
+  {"kind": "shed", "x": -19603.0, "z": -98931.7, "way": 1.45, "length": 22, "width": 7},
   {"kind": "house", "x": -19645.9, "z": -98935.3, "way": 91.45, "length": 10, "width": 9}]},
 {"name": "D10", "mile": 84.839, "photograph": "mke1951", "whole": false, "silos": "by rule", "buildings": [
   {"kind": "barn", "x": -19778.2, "z": -98992.5, "way": 1.45, "length": 22, "width": 14},

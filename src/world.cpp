@@ -2252,6 +2252,8 @@ struct BankCut { int id, side; V3 hi, lo; };  // side: 0 the street's left bank,
 static Vec<ClipPlane> RIBBON_CLIP; static Vec<BankCut> RIBBON_CUTS;
 static Col RIBBON_BANK; static bool RIBBON_BANK_SET = false;      // the colour of a fill's banks, where the caller gives it (the land's own there)
 static Col bankc();
+static V3 RIBBON_ENDS[2];      // the way the first and the last edge across a ribbon lie square to, where it is not the ribbon's own there (0: its own)
+static bool given(V3 d) { return d.x != 0 || d.z != 0; }
 static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lift, Col c, V3 anchor, const double* drop, bool parapet, Col sidec) {
     // Where a street stands well up on fill (drop over 1.2 m: the approach to a bridge, a ramp up to
     // the rails) its sides are earth banks sloping out at 1 in 1.5, not walls; the fascia of a
@@ -2305,6 +2307,7 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
     u32 prev = 0; V3 pl = {}, pr = {}, prv = {};
     for (int i = 0; i < n; i++) {
         V3 d = p[i < n - 1 ? i + 1 : i] - p[i > 0 ? i - 1 : i]; d.y = 0;
+        if (i == 0 && given(RIBBON_ENDS[0])) d = RIBBON_ENDS[0]; else if (i == n - 1 && given(RIBBON_ENDS[1])) d = RIBBON_ENDS[1];
         V3 r = normalize(cross(d, V3{0, 1, 0}));
         V3 l = p[i] - r * (width / 2), rr = p[i] + r * (width / 2);
         l.y += lift; rr.y += lift;
@@ -2680,12 +2683,51 @@ static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0
     for (int i = 0; i < n; i++) { if (k && out[i][0] < out[k - 1][1] + least) out[k - 1][1] = m_max(out[k - 1][1], out[i][1]); else { out[k][0] = out[i][0]; out[k][1] = out[i][1]; k++; } }
     return k;
 }
+// A street is laid in pieces of 120 m or so. Where one goes on in the next, or straight over a crossing in the street opposite, the two are laid to one
+// edge at the joint: each lies square there to the way both run. (Each ended square to itself, and where the street bent there was a slit of lawn across
+// it, in the roadway and both walks.) PIECE_ENDS: the way at the first and the last point of the piece being drawn, 0 where nothing goes on from it.
+static V3 PIECE_ENDS[2];
+static V3 piece_way(const V3* P, int n, int i) {
+    if (i == 0 && given(PIECE_ENDS[0])) return PIECE_ENDS[0];
+    if (i == n - 1 && given(PIECE_ENDS[1])) return PIECE_ENDS[1];
+    V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0; return d;
+}
+static void piece_joints(const World& w, int idx, int r, V3 J[2]) {
+    const SceneData& sc = *w.scene; const SceneRoad& road = sc.roads[r]; J[0] = J[1] = V3{0, 0, 0};
+    if (road.kind > 3 || road.n < 2 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) return;
+    auto end_of = [&](const SceneRoad& o, int e, V3& q, V3& in) {            // a piece's end, and the next point in from it (as road_points_make sets them)
+        const float* f = sc.rpts + (o.first + (e ? o.n - 1 : 0)) * 2; const float* g = sc.rpts + (o.first + (e ? o.n - 2 : 1)) * 2;
+        q = V3{f[0], 0, f[1]}; const V3 b = {g[0], 0, g[1]}; in = q + (b - q) * (1.0 / ((int)(length(b - q) / 5) + 1));
+    };
+    for (int e = 0; e < 2; e++) {
+        V3 q, in; end_of(road, e, q, in); const V3 u = normalize(in - q); double best = -2; int ends = 0; V3 way = {0, 0, 0};
+        for (int k = idx < 2 ? 0 : idx - 2; k <= idx + 2 && k < sc.nsec; k++)
+            for (int j = sc.roadSec[k]; j < sc.roadSec[k + 1]; j++) {
+                const SceneRoad& o = sc.roads[j];
+                if (j == r || o.kind > 3 || o.n < 2) continue;
+                const bool like = o.kind == road.kind && m_abs(o.width - road.width) < 0.05 && !(o.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK));
+                for (int e2 = 0; e2 < 2; e2++) {
+                    const float* f = sc.rpts + (o.first + (e2 ? o.n - 1 : 0)) * 2;
+                    if (m_abs(f[0] - q.x) > 0.1 || m_abs(f[1] - q.z) > 0.1) continue;
+                    ends++; if (!like) continue;
+                    V3 q2, in2; end_of(o, e2, q2, in2); const double c = -dot(u, normalize(in2 - q2));
+                    if (c > best) { best = c; way = e ? in2 - in : in - in2; }
+                }
+            }
+        if (best > (ends == 1 ? -0.2 : 0.55)) J[e] = way;      // (a bend of 56 degrees at most where others end there too; round a corner where the two are alone)
+    }
+}
 // a street's roadway, but where the whole width of it lies in the roadway of one it gives way to: that one's surface is the crossing's
 static void road_ribbon(MeshBuilder& mb, const V3* P, int n, double width, double lift, Col c, V3 anchor) {
     static Vec<V3> run; run.n = 0; bool any = false; double L[8][2], R[8][2];
-    auto lay = [&]() { if (run.n >= 2) ribbon(mb, run.d, run.n, width, lift, c, anchor, nullptr, false, bankc()); run.n = 0; };
+    auto same = [](V3 a, V3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; };
+    auto whole = [&](const V3* q, int m) {                       // (its ends as the piece's, where they are the piece's)
+        RIBBON_ENDS[0] = same(q[0], P[0]) ? PIECE_ENDS[0] : V3{0, 0, 0}; RIBBON_ENDS[1] = same(q[m - 1], P[n - 1]) ? PIECE_ENDS[1] : V3{0, 0, 0};
+        ribbon(mb, q, m, width, lift, c, anchor, nullptr, false, bankc()); RIBBON_ENDS[0] = RIBBON_ENDS[1] = V3{0, 0, 0};
+    };
+    auto lay = [&]() { if (run.n >= 2) whole(run.d, run.n); run.n = 0; };
     for (int pass = 0; pass < 2; pass++) {                       // (first whether there is any such place: most streets are laid whole)
-        if (pass && !any) { ribbon(mb, P, n, width, lift, c, anchor, nullptr, false, bankc()); return; }
+        if (pass && !any) { whole(P, n); return; }
         bool open = true;
         for (int i = 0; i + 1 < n; i++) {
             const V3 a = P[i], b = P[i + 1]; V3 d = b - a; d.y = 0; const V3 r = normalize(cross(d, V3{0, 1, 0})) * (width / 2);
@@ -2705,9 +2747,16 @@ static void road_ribbon(MeshBuilder& mb, const V3* P, int n, double width, doubl
     }
     lay();
 }
-static void walk_ribbon(MeshBuilder& mb, const Vec<V3>& sw, V3 anchor) {
+static void walk_ribbon(MeshBuilder& mb, const Vec<V3>& sw, V3 anchor, bool atStart, bool atEnd) {      // atStart, atEnd: it begins, it ends, with the piece of the street
     static Vec<V3> run; run.n = 0; const Col c = snowed(rgb(0.62, 0.61, 0.58), 0.6); double cut[16][2]; bool open = true;
-    auto lay = [&]() { if (run.n >= 2) ribbon(mb, run.d, run.n, 1.5, 0.16, c, anchor, nullptr, false, bankc()); run.n = 0; };
+    auto same = [](V3 a, V3 b) { return a.x == b.x && a.z == b.z; };
+    auto lay = [&]() {
+        if (run.n >= 2) {
+            RIBBON_ENDS[0] = atStart && same(run[0], sw[0]) ? PIECE_ENDS[0] : V3{0, 0, 0}; RIBBON_ENDS[1] = atEnd && same(run[run.n - 1], sw[sw.n - 1]) ? PIECE_ENDS[1] : V3{0, 0, 0};
+            ribbon(mb, run.d, run.n, 1.5, 0.16, c, anchor, nullptr, false, bankc()); RIBBON_ENDS[0] = RIBBON_ENDS[1] = V3{0, 0, 0};
+        }
+        run.n = 0;
+    };
     for (int i = 0; i + 1 < sw.n; i++) {
         const V3 a = sw[i], b = sw[i + 1]; const int n = carriage_spans(a, b, cut, 16);
         if (open && !run.n && !(n && cut[0][0] < 1e-4)) run.push(a);
@@ -2731,7 +2780,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
     for (int side = -1; side <= 1; side += 2) {
         E.n = 0; R.n = 0; T.n = 0; A.n = 0;
         for (int i = 0; i < n; i++) {
-            V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
+            const V3 d = piece_way(P, n, i);
             V3 r = normalize(cross(d, V3{0, 1, 0})) * (double)side;
             V3 e = P[i] + r * (width / 2 + X_WALKS); e.y = P[i].y + 0.16;
             bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
@@ -3981,9 +4030,11 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         c = snowed(c, 0.32, h);                                                 // packed and dirty
         if (!bridge && !overTrack) carriages_gather(w, idx, r); else CARRIAGES_NEAR.n = 0;
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
+        V3 joints[2] = {}; if (!bridge && !overTrack) piece_joints(w, idx, r, joints);
         auto emit = [&](const V3* P, int n, const double* D) {
             if (n < 2) return;
             const bool deck = bridge || overTrack;
+            PIECE_ENDS[0] = P == pts.d ? joints[0] : V3{0, 0, 0}; PIECE_ENDS[1] = P + n == pts.d + pts.n ? joints[1] : V3{0, 0, 0};
             if (overTrack) {                                                      // (its fill ends on the faces of the bridge's abutments; its banks are the colour of the land there)
                 ribbon_clips(w, P, n);
                 double ms, ml; route_locate(*w.route, P[n / 2].x, P[n / 2].z, ms, ml);
@@ -4001,19 +4052,18 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                     // (0.2.19) A walk gives way where it would lie on a track's bed: a street running beside the line within
                     // some 11 m had its near walk over the ties (42.9 mi), in sight once the street was raised to the rails
                     // by a crossing just beyond.
-                    Vec<V3> sw;
+                    Vec<V3> sw; int from = 0;
                     for (int i = 0; i <= n; i++) {
                         bool ok = i < n;
                         V3 p = {0, 0, 0};
                         if (ok) {
-                            V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
-                            p = P[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
+                            p = P[i] + normalize(cross(piece_way(P, n, i), V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
                             double ps = 0, pl = 1e9;
                             if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > ROUTE_HOWARD + 150)) route_locate(*w.route, p.x, p.z, ps, pl);
                             ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
                         }
-                        if (ok) { sw.push(p); continue; }
-                        if (sw.n >= 2) walk_ribbon(mb, sw, anchor);
+                        if (ok) { if (!sw.n) from = i; sw.push(p); continue; }
+                        if (sw.n >= 2) walk_ribbon(mb, sw, anchor, from == 0, i == n);
                         sw.n = 0;
                     }
                     sw.release();

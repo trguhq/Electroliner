@@ -719,6 +719,33 @@ if _dual_was and _p50_streets:                                  # a restored str
             if d_ < 0.05: w['xz'] = np.array(w['xz']); w['xz'][e_] = _dual_was[k_][1]
 for w in ways.values():
     if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
+# A traffic circle of today's (a small ring in the middle of a side street's crossing, laid since the 1980s; a roundabout at the crossing
+# of two main roads, since the 2000s) was a plain crossing in 1950. The ring is left out below; every street that stops at it goes on to
+# its middle, where they all meet. (Until 0.2.98 each such crossing had a hole of 11 to 47 m in it.)
+def _open_rings():
+    rings_ = [w for w in ways.values() if w['tags'].get('junction') in ('roundabout', 'circular') and w['tags'].get('highway') in ROADS and len(w['xz']) >= 2 and locate(w['xz'][:1])[1][0] < ROAD_REACH + 200]
+    if not rings_: return 0, 0
+    par_ = list(range(len(rings_))); own_ = {}
+    def find_(x_):
+        while par_[x_] != x_: par_[x_] = par_[par_[x_]]; x_ = par_[x_]
+        return x_
+    for i_, w in enumerate(rings_):
+        for q_ in w['xz']: par_[find_(own_.setdefault(_rk(q_), i_))] = find_(i_)
+    groups_ = {}
+    for i_ in range(len(rings_)): groups_.setdefault(find_(i_), []).append(rings_[i_]['xz'])
+    arms_ = [(w, e_) for w in ways.values() if w['tags'].get('highway') in ROADS and not w['tags']['highway'].endswith('_link') and w['tags'].get('junction') not in ('roundabout', 'circular')
+             and id(w) not in _dual_drop and w['tags'].get('bridge') in (None, 'no') and len(w['xz']) >= 2 for e_ in (0, -1)]
+    at_ = cKDTree(np.array([w['xz'][e_] for w, e_ in arms_])); n_ = m_ = 0
+    for g_ in groups_.values():
+        q_ = np.vstack([_dense(p_, 1.0) for p_ in g_]); c_ = (q_.min(0) + q_.max(0)) / 2; r_ = float(np.hypot(*(q_ - c_).T).max()); on_ = cKDTree(q_); k_ = 0
+        if r_ > 40.0: continue
+        for j_ in at_.query_ball_point(c_, r_ + 3.0):
+            w, e_ = arms_[j_]; end_ = w['xz'][e_]
+            if np.linalg.norm(end_ - c_) < 0.5 or (on_.query(end_)[0] > 1.5 and id(w) not in _dual_mid): continue
+            w['xz'] = np.vstack([[c_], w['xz']]) if e_ == 0 else np.vstack([w['xz'], [c_]]); k_ += 1
+        n_ += k_ > 0; m_ += k_
+    return n_, m_
+print('crossings under the traffic circles of today: %d opened, %d streets carried on to the middle' % _open_rings())
 _strips = [(np.array(proj(*a_)), np.array(proj(*b_)), h_) for a_, b_, h_ in VIEW_STRIPS]
 def in_strip(pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
@@ -1834,7 +1861,100 @@ for r in roads:
     if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _restored50(r[4]) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4]): _kept.append(r); continue
     p_ = _shown_part(r[4])
     if p_ is not None: _kept.append(r if p_ is r[4] else (sec_of(locate(p_.mean(0))[0][0]), r[1], r[2], r[3], p_)); _nshown += 1
-roads = _kept; print('side streets with no building of 1950 on them that a period photograph shows: %d pieces' % _nshown)
+# ---- streets that would break off ----
+# Side streets are chosen piece by piece, which can leave a hole in the middle of one, or cut a street with houses on it off from every other.
+# (1) What is left out of a street between two parts of it that stay, 130 m at most, stays too. (2) A group of streets that meets no other (and
+# does not run off the map) is given the way out that today's map has for it, over what was left out, 250 m at most and not over our tracks.
+def _whole_again():
+    import heapq as _hq
+    kept_ = {id(r_[4]) for r_ in _kept}; part_ = {}
+    for r_ in _kept: part_.setdefault((_whole.get(id(r_[4])), r_[1]), []).append(r_[4])
+    out_ = []                                                          # what is left out: (piece of the roads list, its street)
+    for r_ in roads:
+        if r_[1] != 3 or id(r_[4]) in kept_ or len(r_[4]) < 2 or r_[2] & 6: continue
+        p_ = np.asarray(r_[4], float); w_ = _whole.get(id(r_[4])); st_ = _find(w_) if w_ is not None else None; rest_ = [p_]
+        for q_ in part_.get((w_, r_[1]), []):                            # a part of it stays: the two ends beyond that
+            if np.hypot(*(p_ - q_[0]).T).min() > 0.02 and np.hypot(*(_dense(p_, 1.0) - q_[0]).T).min() > 1.0: continue
+            if np.hypot(*(_dense(p_, 1.0) - q_[-1]).T).min() > 1.0: continue
+            d_ = _dense(p_, 1.0); a_, b_ = int(np.argmin(np.hypot(*(d_ - q_[0]).T))), int(np.argmin(np.hypot(*(d_ - q_[-1]).T)))
+            if a_ > b_: continue
+            rest_ = [x_ for x_ in (np.vstack([d_[:a_:4], [q_[0]]]) if a_ > 1 else None, np.vstack([[q_[-1]], d_[b_ + 1::4], d_[-1:]]) if b_ < len(d_) - 2 else None) if x_ is not None]
+        for x_ in rest_:
+            if np.linalg.norm(np.diff(x_, axis=0), axis=1).sum() < 0.5: continue
+            if locate(_dense(x_))[1].min() < 25.0: continue               # (a new crossing of our line is not made by a rule)
+            _whole[id(x_)] = w_; out_.append(((sec_of(locate(x_.mean(0))[0][0]), r_[1], r_[2], r_[3], x_), st_))
+    len_ = [float(np.linalg.norm(np.diff(o_[0][4], axis=0), axis=1).sum()) for o_ in out_]; back_ = set()
+    # (1) holes
+    at_ = {}
+    for r_ in _kept:
+        if r_[1] > 3 or len(r_[4]) < 2: continue
+        w_ = _whole.get(id(r_[4])); st_ = _find(w_) if w_ is not None else None
+        for q_ in r_[4]: at_.setdefault(_rk(q_), set()).add(st_)
+    ends_ = {}
+    for i_, (o_, st_) in enumerate(out_):
+        for q_ in (o_[4][0], o_[4][-1]): ends_.setdefault((st_, _rk(q_)), []).append(i_)
+    seen_ = set(); holes_ = 0
+    for i0_ in range(len(out_)):
+        if i0_ in seen_ or out_[i0_][1] is None: continue
+        g_ = [i0_]; seen_.add(i0_); touch_ = set()
+        for i_ in g_:
+            o_, st_ = out_[i_]
+            for q_ in (o_[4][0], o_[4][-1]):
+                if st_ in at_.get(_rk(q_), ()): touch_.add(_rk(q_)); continue
+                for j_ in ends_[(st_, _rk(q_))]:
+                    if j_ not in seen_: seen_.add(j_); g_.append(j_)
+        if len(touch_) >= 2 and sum(len_[i_] for i_ in g_) <= 130.0: back_ |= set(g_); holes_ += 1
+    n_hole_ = sum(len_[i_] for i_ in back_)
+    # (2) ways out
+    K_ = [r_ for r_ in _kept if r_[1] <= 3 and len(r_[4]) >= 2] + [out_[i_][0] for i_ in back_]
+    smp_ = [_dense(np.asarray(r_[4], float)[:, :2]) for r_ in K_]; own_ = np.concatenate([np.full(len(q_), k_) for k_, q_ in enumerate(smp_)]); all_ = np.vstack(smp_); tree_ = cKDTree(all_)
+    half_ = np.array([r_[3] / 2 for r_ in K_]); par_ = list(range(len(K_)))
+    def find_(x_):
+        while par_[x_] != x_: par_[x_] = par_[par_[x_]]; x_ = par_[x_]
+        return x_
+    node_ = {}
+    for k_, r_ in enumerate(K_):
+        for q_ in r_[4]:
+            j_ = node_.setdefault(_rk(q_), k_); par_[find_(j_)] = find_(k_)
+    for k_, q_ in enumerate(smp_):
+        for e_ in (q_[0], q_[-1]):
+            for j_ in tree_.query_ball_point(e_, float(half_.max()) + 6.0):
+                o_ = int(own_[j_])
+                if o_ != k_ and find_(o_) != find_(k_) and float(np.hypot(*(all_[j_] - e_))) < half_[o_] + 6.0: par_[find_(o_)] = find_(k_)
+    groups_ = {}
+    for k_ in range(len(K_)): groups_.setdefault(find_(k_), []).append(k_)
+    lone_ = {}
+    for f_, g_ in groups_.items():
+        q_ = np.vstack([smp_[k_] for k_ in g_]); L_ = sum(float(np.linalg.norm(np.diff(smp_[k_], axis=0), axis=1).sum()) for k_ in g_)
+        s_, d_ = locate(q_)
+        if L_ < 1500.0 and d_.max() < ROAD_REACH - 130.0 and s_.min() > sec_of(BUILT_UP_BEFORE_S) * SECTION and s_.max() < SPLIT: lone_[f_] = (g_, L_)
+    adj_ = {}
+    for i_, (o_, st_) in enumerate(out_):
+        if i_ in back_: continue
+        c_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(o_[4], axis=0).T))])
+        for a_ in range(len(c_) - 1): adj_.setdefault(_rk(o_[4][a_]), []).append((_rk(o_[4][a_ + 1]), c_[a_ + 1] - c_[a_], i_, a_)); adj_.setdefault(_rk(o_[4][a_ + 1]), []).append((_rk(o_[4][a_]), c_[a_ + 1] - c_[a_], i_, a_))
+    use_ = {}; n_out_ = 0; m_out_ = 0.0; left_ = []
+    for g_, L_ in sorted(lone_.values(), key=lambda v_: v_[1]):
+        src_ = {_rk(q_) for k_ in g_ for q_ in K_[k_][4]}; dist_ = {q_: 0.0 for q_ in src_}; prev_ = {}; heap_ = [(0.0, q_) for q_ in src_]; _hq.heapify(heap_); hit_ = None
+        while heap_:
+            d_, q_ = _hq.heappop(heap_)
+            if d_ > dist_.get(q_, 1e9): continue
+            if d_ > 250.0: break
+            if q_ in node_ and find_(node_[q_]) not in lone_: hit_ = q_; break
+            for n2_, l_, i_, a_ in adj_.get(q_, []):
+                if d_ + l_ < dist_.get(n2_, 1e9): dist_[n2_] = d_ + l_; prev_[n2_] = (q_, i_, a_); _hq.heappush(heap_, (d_ + l_, n2_))
+        c_ = np.vstack([smp_[k_] for k_ in g_]).mean(0); w_ = '%.2f mi, %.0f m off, %.0f m of street' % (locate(c_[None])[0][0] / 1609.344, locate(c_[None])[1][0], L_)
+        if hit_ is None: left_.append(w_); continue
+        par_[find_(g_[0])] = find_(node_[hit_]); n_out_ += 1; m_out_ += dist_[hit_]; q_ = hit_
+        print('  a way out for the streets at %s: %.0f m' % (w_, dist_[hit_]))
+        while q_ in prev_: q0_, i_, a_ = prev_[q_]; use_.setdefault(i_, set()).add(a_); q_ = q0_
+    add_ = [out_[i_][0] for i_ in sorted(back_)]
+    for i_, a_ in sorted(use_.items()):
+        r_ = out_[i_][0]; a_ = sorted(a_); x_ = np.asarray(r_[4])[a_[0]:a_[-1] + 2]; _whole[id(x_)] = _whole.get(id(r_[4])); add_.append((r_[0], r_[1], r_[2], r_[3], x_))
+    print('streets made whole again: %d holes (%.0f m); %d groups given their way out (%.0f m); groups that meet no other street: %d' % (holes_, n_hole_, n_out_, m_out_, len(left_)))
+    for w_ in left_: print('  meets no other: ' + w_)
+    return _kept + add_
+roads = _whole_again(); print('side streets with no building of 1950 on them that a period photograph shows: %d pieces' % _nshown)
 if _btree is not None:
     _has = np.zeros(len(_bmid), bool)
     for r in roads:
@@ -1919,12 +2039,65 @@ def _lonely_streets():
     out_ = set(); n_ = 0; m_ = 0.0
     for g_ in groups_.values():
         len_ = sum(float(np.linalg.norm(np.diff(smp_[k_], axis=0), axis=1).sum()) for k_ in g_)
-        if len_ >= 600.0 or any(_served(roads[idx_[k_]][4]) for k_ in g_): continue
+        if len_ >= 600.0: continue
+        if any(_served(roads[idx_[k_]][4]) for k_ in g_) and not (len_ < 150.0 and _bn is not None and min(float(_bn.query(smp_[k_])[0].min()) for k_ in g_) > 32.0): continue      # (a stub with no house beside it goes too)
         out_ |= set(idx_[k_] for k_ in g_); n_ += 1; m_ += len_
     print('streets that connect to nothing, with no house on them: %d groups (%d pieces, %.0f m) left out' % (n_, len(out_), m_))
     return out_
 _lone = _lonely_streets()
 roads = [r_ for i_, r_ in enumerate(roads) if i_ not in _lone]
+
+# Two ends of streets that face one another across a hole, and an end that stops short of the street straight ahead of it, are joined: today's
+# divided roads, turned into two-lane ones on their centre line above, leave the streets that met a carriageway some metres short, and the
+# crossings of two of them open. Up to 50 m between two ends, up to 25 m to a street's edge, north of Howard Street; never through a
+# building, over a railroad or water, or onto our own right of way.
+def _close_gaps():
+    idx_ = [i_ for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and not r_[2] & 2]
+    smp_ = [_dense(np.asarray(roads[i_][4], float)[:, :2], 3.0) for i_ in idx_]; own_ = np.concatenate([np.full(len(q_), k_) for k_, q_ in enumerate(smp_)]); all_ = np.vstack(smp_); tree_ = cKDTree(all_)
+    half_ = np.array([roads[i_][3] / 2 for i_ in idx_]); _bt = cKDTree(np.array([b_[7].mean(0) for b_ in blds])); rails_ = [w['xz'] for w in ways.values() if w['tags'].get('railway') in ('rail', 'light_rail', 'subway') and len(w['xz']) >= 2]
+    _rt = cKDTree(np.vstack([_dense(q_) for q_ in rails_])) if rails_ else None; free_ = []
+    for k_, i_ in enumerate(idx_):
+        r_ = roads[i_]
+        if r_[2] & 5 or not (HOWARD + 300 < r_[0] * SECTION < SPLIT): continue
+        p_ = np.asarray(r_[4], float)[:, :2]
+        for e_ in (0, -1):
+            q_ = p_[e_]; c_ = np.array([x_ for x_ in (p_[1:] if e_ == 0 else p_[-2::-1]) if np.linalg.norm(x_ - q_) > 6.0][:1] or [p_[-1] if e_ == 0 else p_[0]])[0]; u_ = q_ - c_
+            if np.linalg.norm(u_) < 0.5: continue
+            u_ /= np.linalg.norm(u_); near_ = [j_ for j_ in tree_.query_ball_point(q_, float(half_.max()) + 1.0) if own_[j_] != k_ and np.linalg.norm(all_[j_] - q_) < half_[own_[j_]] + 1.0]
+            if not near_: free_.append((k_, e_, q_, u_))
+    def clear_(a_, b_, w_):
+        x_ = _dense(np.array([a_, b_]), 2.0); n_ = np.array([-(b_ - a_)[1], (b_ - a_)[0]]) / max(np.linalg.norm(b_ - a_), 1e-6)
+        if locate(x_)[1].min() < 20.0 or _wet(x_).any() or (_rt is not None and _rt.query(x_)[0].min() < 6.0): return False
+        y_ = np.vstack([x_, x_ + n_ * w_ / 2, x_ - n_ * w_ / 2]); m_ = (a_ + b_) / 2
+        return not any(inside(blds[j_][7], y_).any() for j_ in _bt.query_ball_point(m_, np.linalg.norm(b_ - a_) / 2 + 60.0))
+    done_ = {}; faces_ = 0
+    at_ = cKDTree(np.array([f_[2] for f_ in free_])) if free_ else None; pairs_ = []
+    for a_, (k_, e_, q_, u_) in enumerate(free_):
+        for b_ in at_.query_ball_point(q_, 50.0):
+            k2_, e2_, q2_, u2_ = free_[b_]; d_ = float(np.linalg.norm(q2_ - q_))
+            if b_ <= a_ or k2_ == k_ or d_ < 1.0: continue
+            v_ = (q2_ - q_) / d_
+            if v_ @ u_ > 0.92 and v_ @ u2_ < -0.92 and (max(roads[idx_[k_]][1], roads[idx_[k2_]][1]) <= 2 or d_ < 40.0): pairs_.append((d_, a_, b_))
+    for d_, a_, b_ in sorted(pairs_):
+        if a_ in done_ or b_ in done_ or not clear_(free_[a_][2], free_[b_][2], roads[idx_[free_[a_][0]]][3]): continue
+        done_[a_] = free_[b_][2]; done_[b_] = None; faces_ += 1
+    short_ = 0
+    for a_, (k_, e_, q_, u_) in enumerate(free_):
+        if a_ in done_: continue
+        j_ = np.array([x_ for x_ in tree_.query_ball_point(q_, 40.0) if own_[x_] != k_], int)
+        if not len(j_): continue
+        v_ = all_[j_] - q_; al_ = v_ @ u_; ok_ = (al_ > 0) & (np.abs(v_ @ np.array([-u_[1], u_[0]])) < 3.0)
+        if not ok_.any(): continue
+        g_ = j_[ok_][np.argmin(al_[ok_])]; t_ = all_[g_]; gap_ = float(np.linalg.norm(t_ - q_)) - half_[own_[g_]]
+        if gap_ <= 25.0 and clear_(q_, t_, roads[idx_[k_]][3]): done_[a_] = t_; short_ += 1
+    say_ = []
+    for a_, t_ in done_.items():
+        if t_ is None: continue
+        k_, e_, q_, u_ = free_[a_]; r_ = roads[idx_[k_]]; p_ = np.asarray(r_[4], float); n_ = np.vstack([[t_], p_[:, :2]]) if e_ == 0 else np.vstack([p_[:, :2], [t_]])
+        _whole[id(n_)] = _whole.get(id(r_[4])); roads[idx_[k_]] = (r_[0], r_[1], r_[2], r_[3], n_); say_.append((locate(q_[None])[0][0] / 1609.344, float(locate(q_[None])[1][0]), float(np.linalg.norm(t_ - q_))))
+    print('streets that broke off joined: %d pairs of ends across a hole, %d ends carried on to the street ahead; loose ends north of Howard Street in all: %d' % (faces_, short_, len(free_)))
+    print('  at (miles, metres off our line, metres): ' + '; '.join('%.2f %.0f %.0f' % x_ for x_ in sorted(say_)))
+_close_gaps()
 
 _stage('buildings')
 # ---- trees: street trees where the street is built up, and some in the yards ----
