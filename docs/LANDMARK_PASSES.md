@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-211 landmarks: A 95, A+B 23, B 93.
+212 landmarks: A 95, A+B 28, B 89.
 
 ## Modelled in their own code
 
@@ -27,9 +27,8 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Calvary Cemetery gate | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Calvary station house (closed 1931) | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Dyche Stadium, Northwestern University | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
-| Hotel Orrington | **A** | `src/evanston.cpp` (its own model) | A 100% | A 99%, B 1% | `data/prominent.json` |
+| Hotel Orrington | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Marshall Field Garden Apartments | **A** | `src/field_gardens.cpp` (its own model) | A 100% | A 55%, B 45% | `data/prominent.json` |
-| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 11%, B 89% | `data/prominent.json` |
 | Kenosha gas holders ("Gas Tanks") | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 6%, B 94% | `data/prominent_wis.json` |
 | Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 7%, B 93% | `data/prominent_wis.json` |
 | Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
@@ -53,6 +52,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Merchandise Mart | **A** | `src/mart.cpp` (its own model) | A 96%, B 4% | A 41%, B 59% | `data/prominent.json` |
 | Palmolive Building | **A** | `src/michigan_towers.cpp` (its own model) | A 99%, B 1% | A 68%, B 32% | `data/skyline.json` |
 | Tribune Tower | **A** | `src/michigan_towers.cpp` (its own model) | A 99%, B 1% | A 60%, B 40% | `data/skyline.json` |
+| Great Lakes recruit camps | **A** | `src/navy_camps.cpp` (its own model) | A 100% | A 98%, B 2% | `data/prominent.json` |
 | Oscar Mayer & Co. packing plant | **A** | `src/oscar_mayer.cpp` (its own model) | A 100% | A 74%, B 26% | `data/demolished.json` |
 | Pure Oil Building (built as Jewelers Building) | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 67%, B 33% | `data/skyline.json` |
 | Wrigley Building | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 99%, B 1% | `data/skyline.json` |
@@ -97,7 +97,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 |---|---|---|---|---|---|
 | Adler Planetarium and Astronomical Museum | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
 | Alhambra Theatre and office building (built as the Uihlein Theater) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
-| Art Institute of Chicago (1893 building with Blackstone Hall, and Gunsaulus Hall over the Illinois Central tracks) | **A** | from its record's tiers | A 97%, B 3% | A 97%, B 3% | `data/grantpark.json` |
+| Art Institute of Chicago (1893 building with Blackstone Hall, and Gunsaulus Hall over the Illinois Central tracks) | **A** | from its record's tiers | A 99%, B 1% | A 99%, B 1% | `data/grantpark.json` |
 | Art Institute of Chicago - McKinlock Court galleries (1924) and Kenneth Sawyer Goodman Theatre (1925) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
 | Bankers Building | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
 | Boys' Technical High School (Boys' Trade and Technical High School) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
@@ -134,17 +134,22 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Blackstone Hotel | **A+B** | from its record's tiers | A 85%, B 15% | A 85%, B 15% | `data/grantpark.json` |
 | Buckingham Building | **A+B** | from its record's tiers | A 54%, B 46% | A 54%, B 46% | `data/grantpark.json` |
 | Congress Hotel (Auditorium Annex 1893, south additions 1902-07) | **A+B** | from its record's tiers | A 48%, B 52% | A 48%, B 52% | `data/grantpark.json` |
+| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A+B** | from its record's tiers | A 30%, B 70% | A 30%, B 70% | `data/prominent.json` |
 | International Harvester Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | John G. Shedd Aquarium | **A+B** | from its record's tiers | A 83%, B 17% | A 83%, B 17% | `data/grantpark.json` |
 | Lake View Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | McCormick Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | Monroe Building | **A+B** | from its record's tiers | A 80%, B 20% | A 80%, B 20% | `data/grantpark.json` |
+| Niles Township High School | **A+B** | from its record's tiers | A 48%, B 52% | A 48%, B 52% | `data/prominent.json` |
 | Peoples Gas Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | Railway Exchange Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
+| Skokie Shops (Chicago Rapid Transit / CTA) | **A+B** | from its record's tiers | A 78%, B 22% | A 78%, B 22% | `data/prominent.json` |
 | Standard Oil Company (Indiana) Building | **A+B** | from its record's tiers | A 54%, B 46% | A 54%, B 46% | `data/grantpark.json` |
 | Stevens Hotel | **A+B** | from its record's tiers | A 29%, B 71% | A 29%, B 71% | `data/grantpark.json` |
 | University Club of Chicago | **A+B** | from its record's tiers | A 77%, B 23% | A 77%, B 23% | `data/grantpark.json` |
+| Waukegan Township High School | **A+B** | from its record's tiers | A 80%, B 20% | A 80%, B 20% | `data/prominent_north.json` |
 | Willoughby Tower | **A+B** | from its record's tiers | A 61%, B 39% | A 61%, B 39% | `data/grantpark.json` |
+| Zion-Benton Township High School | **A+B** | from its record's tiers | A 29%, B 71% | A 29%, B 71% | `data/prominent_north.json` |
 | Abbott Laboratories North Chicago plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Allen-Bradley Co. works (1950 state, before the 1962 clock tower) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | American Brass Co. (Anaconda) Kenosha works | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
@@ -194,7 +199,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Montgomery Ward & Co. Mail Order (Catalog) House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Moody Bible Institute - Crowell Hall (Administration Building) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | New Lawrence Hotel | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
-| Niles Township High School | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Pabst Brewery | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Pabst Building (as cut down in the late 1940s) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Peter Hand Brewery (Meister Brau) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
@@ -210,7 +214,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Sheraton Hotel (built as Medinah Athletic Club; Hotel Continental 1944-47) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
 | Shiloh House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Simmons Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
-| Skokie Shops (Chicago Rapid Transit / CTA) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | St. Mary's Mission Seminary, Techny (Society of the Divine Word) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | St. Peter's Catholic Church, Skokie (Niles Center) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Steuben Club Building (188 West Randolph) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
@@ -220,9 +223,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Unity Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Waukegan Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Waukegan Generating Station (Public Service Co. of Northern Illinois) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
-| Waukegan Township High School | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Wisconsin Gas Building (Milwaukee Gas Light Co.) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Telephone Company Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Tower (Mariner Tower until 1939) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Zion Hotel (Elijah Hospice) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
-| Zion-Benton Township High School | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |

@@ -13006,7 +13006,8 @@ They take the colour of the field they lie in.
 
 **Landmarks put right on the way:** Oakton Street's gas holder stands where the photograph has it (40 m south-west) and is round, telescoping in its guide frame; the Skokie shops, Niles Township, Waukegan and Zion-Benton high schools have the outlines of the time.
 
-**Checks.** Every stretch from Howard Street to Milwaukee was driven both ways on it, the two new crossings with them; the whole test, the Evanston line's first segment and a day of freight trains are as before.
+**Checks.** Every stretch from Howard Street to Milwaukee was driven both ways on it, the two new crossings with them: 1,212,851 checks, and the same 30 failures between Howard and Dempster Streets as in every version since 0.2.62,
+all of them the low bridge over Howard Street (the rails 2.8 to 3.3 m over the road; rail, ground and road there are as in 0.2.97 to the centimetre). The whole test, the Evanston line's first segment and a day of freight trains are as before.
 
 **A check for streets under the ground:** `BURIED=<from>,<to> build/shot <dir> none` gives the metres of roadway and walks that lie under the drawn ground, by distance from our track.
 
