@@ -2802,11 +2802,12 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         }
         const bool low = !pv && E[i].y - f.y < least; if (low) { f = E[i] + R[i] * (1.5 * least); f.y = E[i].y - least; }
         F.push(f);
-        FC.push(pv ? pavec : t > 0 || low ? bank_colour(rd, f.x, f.z) : pavec);
+        FC.push(pv ? pavec : least > 0 ? bank_colour(rd, f.x, f.z, 0.3 * m_clamp((E[i].y - f.y - 0.6) / 0.9, 0, 1)) : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);      // (a shoulder's: the land's own colour, bare earth only where it grows to a bank)
     }
     for (int i = 0; i + 1 < n; i++) {
         if (E[i].y - F[i].y < 0.01 && E[i + 1].y - F[i + 1].y < 0.01) continue;
-        V3 nrm = normalize(R[i] * 0.55 + V3{0, 0.83, 0});
+        const double tilt = least > 0 ? m_clamp((m_max(E[i].y - F[i].y, E[i + 1].y - F[i + 1].y) - 0.5) / 1.0, 0, 1) : 1;      // (a shoulder is lit as the ground it runs into, until it is a bank)
+        V3 nrm = normalize(R[i] * (0.55 * tilt) + V3{0, 0.83, 0});
         double cut[8][2], from = 0; const int nc = clear ? carriage_spans((E[i] + F[i]) * 0.5, (E[i + 1] + F[i + 1]) * 0.5, cut, 8) : 0;
         for (int k = 0; k <= nc; k++) {
             const double u0 = from, u1 = k < nc ? cut[k][0] : 1; from = k < nc ? cut[k][1] : 1; if (nc && u1 - u0 < 1e-4) continue;
@@ -2977,7 +2978,8 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             for (int k = 0; k <= nc; k++) {
                 const double to = k < nc ? cut[k][0] : 1; if (to - from < 1e-4) { from = k < nc ? cut[k][1] : 1; continue; }
                 const V3 p0 = a0 + (a1 - a0) * from, p1 = a0 + (a1 - a0) * to, q0 = b0 + (b1 - b0) * from, q1 = b0 + (b1 - b0) * to; from = k < nc ? cut[k][1] : 1;
-                if (side > 0) mb.quad(q0 - anchor, q1 - anchor, p1 - anchor, p0 - anchor, vc); else mb.quad(p0 - anchor, p1 - anchor, q1 - anchor, q0 - anchor, vc);      // (facing up: the other way about, till 0.2.97, it caught no light and lay black by the road)
+                if (!edge.walks) { const V3 up = {0, 1, 0}; const u32 v = mb.vert(p0 - anchor, up, vc); mb.vert(p1 - anchor, up, vc); mb.vert(q1 - anchor, up, vc); mb.vert(q0 - anchor, up, vc); if (side > 0) { mb.tri(v + 3, v + 2, v + 1); mb.tri(v + 3, v + 1, v); } else { mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); } }      // (the shoulder, lit as the ground)
+                else if (side > 0) mb.quad(q0 - anchor, q1 - anchor, p1 - anchor, p0 - anchor, vc); else mb.quad(p0 - anchor, p1 - anchor, q1 - anchor, q0 - anchor, vc);      // (facing up: the other way about, till 0.2.97, it caught no light and lay black by the road)
             }
         }
     }
@@ -3119,7 +3121,8 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     for (int m = 0; m + 1 < M; m++) {
         V3 r1 = across(m + 1);
         for (int si = 0; si < NS; si++) {
-            const Strip& st = strips[si];
+            Strip st = strips[si];
+            if (!edge.walks && si != 1) { const V3 q = (C[m] + r0 * (si ? st.hi : st.lo) + C[m + 1] + r1 * (si ? st.hi : st.lo)) * 0.5; st.col = bank_colour(rd, q.x, q.z, 0.0); }      // (a shoulder: the land's own colour there)
             V3 a = C[m] + r0 * st.lo, b = C[m + 1] + r1 * st.lo, c = C[m + 1] + r1 * st.hi, d = C[m] + r0 * st.hi;
             XV P[4] = {{a.x, a.z, G[m] + st.ownLo}, {b.x, b.z, G[m + 1] + st.ownLo}, {c.x, c.z, G[m + 1] + st.ownHi}, {d.x, d.z, G[m] + st.ownHi}};
             {   const double cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4, cz = (P[0].z + P[1].z + P[2].z + P[3].z) / 4; double r2 = 0;
