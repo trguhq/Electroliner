@@ -6,7 +6,7 @@
 | Track alignment, Dempster to Harmswoods | The abandoned right-of-way as OpenStreetMap maps it (ways tagged railway=abandoned/disused, old operator CNS&M), read 2026-12-14 | ODbL 1.0 | `data/raw/extension_dempster_harmswoods.csv`, `src/gen/route_howard_dempster.cpp` |
 | Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp` (profile, ground beside the track, and a 25 m grid reaching 1.2 km either side); the raster itself (44 MB) is not committed |
 | Streets, building footprints, grade crossings | OpenStreetMap ways tagged highway / building and level-crossing nodes, fetched 2026-12-14 (Overpass for the south half, api.openstreetmap.org tiles for the north) | ODbL 1.0, © OpenStreetMap contributors | `src/gen/scene_howard_dempster.cpp`, `data/howard_dempster_buildings.csv`; raw extracts (18 MB) not committed |
-| Building footprints where OpenStreetMap has none (the Evanston line: north Evanston and Wilmette) | Microsoft Global ML Building Footprints, quadkey tiles 030222213 and 030222231 (github.com/microsoft/GlobalMLBuildingFootprints), read 2026-12-19 | ODbL 1.0, © Microsoft | `src/gen/scene_evanston.cpp`, `data/evanston_buildings.csv` (ids from 9,000,000,001); the tiles (148 MB) are not committed |
+| Building footprints where OpenStreetMap has none (the Evanston line: north Evanston and Wilmette; and at Skokie, miles 18.7 to 23.5, 981 houses the assessor has as built by 1950) | Microsoft Global ML Building Footprints, quadkey tiles 030222213 and 030222231 (github.com/microsoft/GlobalMLBuildingFootprints), read 2026-12-19 | ODbL 1.0, © Microsoft | `src/gen/scene_evanston.cpp`, `data/evanston_buildings.csv`; for Skokie `data/found_1950.json`, `src/gen/scene_howard_dempster.cpp` (ids from 9,000,000,001); the tiles (148 MB) are not committed |
 | Year built, property class, storeys, wall material | Cook County Assessor's Office open data (datacatalog.cookcountyil.gov): Parcel Universe `pabr-t5kh`, Single and Multi-Family Improvement Characteristics `x54s-btds`, Residential Condominium Unit Characteristics `3r7i-mrz4`, Commercial Valuation Data `csik-bsws`; tax year 2026 (not yet final) | No licence stated on the portal; attribution "Cook County Assessor's Office". Only the derived year and type per building are kept here | same two files |
 
 `src/gen/route_howard_dempster.cpp` is a database derived from OpenStreetMap and is
@@ -12881,7 +12881,7 @@ ground), as a driver is shown it (`limit_line_ahead`):
  3 s with a train of two cars or more. `test_restrictions_shown` (tests/test_main.cpp, in the quick check) rides the line both ways with three lengths of train
  and fails if a figure comes and goes, or a restriction ahead does not keep its place. What the computer-run trains keep to has not changed.
 
-## Farm land along the whole line (branch `claude/farmland-sample`, not yet published)
+## Farm land along the whole line (0.2.98)
 
 The owner, on a sample of three miles south of Milwaukee: "yeah those pictures look good, go ahead and do that for the whole line", and "remember
 seasons for the farmland". From Skokie (18.7 mi) to the edge of the built-up city at Morgan Avenue, Milwaukee (88.7 mi), the open country
@@ -12898,7 +12898,7 @@ as houses is judged by the houses' own years.
 `data/fields_seen.json` (golf courses, prairie, pits, town lots), `KEPT` in `country_houses.py` and `BY_EYE` in `later_streets.py`.
 
 **What is drawn**
- - 8,623 fields and woods, 143 sq km: woods 23 per cent, corn 22, hay 17, oats 15, pasture 15, vegetables 7, farmyards. *There is one ground:* every
+ - 8,926 fields and woods, 157 sq km: pasture 23 per cent, woods 20, corn 20, hay 16, oats 15, vegetables 6, farmyards. *There is one ground:* every
    triangle of it, of the far tiles as of the strip beside the track, is cut along the fields' edges and each piece takes its field's colour
    (`src/fields.cpp`, one cutter for all). Nothing lies on anything else, so nothing can flicker. Two fields share one edge.
  - Within 93 m of the track the crops stand: corn and vegetables in their rows, oats and hay as one level cover with an upright side at the field's edge
@@ -12927,15 +12927,15 @@ ground of every section it reaches (`road_near`, `gather_cuts`).
 
 **Checks.** `FIELDCHECK=<from>,<to>,<day> build/shot <dir> none` lays the ground whole and cut and compares: the area is the same to 0.02 sq m in every mesh, no
 piece is the wrong way up, no gap, no overlap, no point standing on another's edge; no step between sections; no row or stand over another; every
-open side of a stand closed or in the ground; nothing through the railroad's fence. Clean from end to end on 30 January, 5 May, 6 June, 9 July, 3 August and 17 October.
+open side of a stand closed or in the ground; nothing through the railroad's fence. Clean from end to end on 30 January, 5 May, 6 June, 9 July, 3 August, 12 October and 17 October.
 `tools/farmsteads.py check` (no building on a road, a track or another building) and `tools/trace_fields.py check` (every field closed) are clean too.
 
 **What it costs:** in open country a section has about half as many triangles again (26,000 to 38,000 on average at Ultra; the heaviest, all in the city, are unchanged); about 30 MB more memory
-there; 0.3 MB more to download (13.0 MB in all). No single step of the building of a section takes longer than before.
+there; 0.5 MB more to download, with the houses and the camps (13.2 MB in all). No single step of the building of a section takes longer than before.
 
 **Left:** Milwaukee north of 88.7 mi still has stand-ins of the same making, unchecked (1,830 in the first mile); the hangars of the Kenosha airfield (58.9 mi) are not drawn.
 
-## The navy's recruit camps at Great Lakes (branch `claude/farmland-sample`, not yet published)
+## The navy's recruit camps at Great Lakes (0.2.98)
 
 The owner, on hearing that the barracks at Great Lakes were missing: "flag it as a landmark and make an accurate model for it", "make the models accurate to the
 outlines and silhouette of the buildings and camp". From 41.1 to 42.6 miles the Naval Training Center's recruit camps lay along the west side of the line,
@@ -12966,3 +12966,52 @@ meet do so along their true valleys and windows are cut into the walls, so nothi
 (`CROP_STREET`, `CROP_SLAB`), so it cannot fight with it. After dark windows light. The camps are a landmark with a name board ("Great Lakes recruit camps") and a record in `data/prominent.json`.
 
 Sources: *Building the Navy's Bases in World War II* (1947), chapter 11; the training center's recruit book of 1951; the orthophotographs of Lake County, Illinois, of 1946 and 1961 (not committed).
+
+## Houses and streets of 1950 that today's map has not (0.2.98)
+
+The owner, on the list of built-up places the scene had nothing at: "go ahead and add the missing things", "Lets publish when we have the houses". The scene's buildings are today's, less what was built
+since; what has been pulled down since 1950 was missing wherever nobody had looked. `tools/find_missing.py` goes over the photographs in squares and lists those that look built up and have
+none of the scene's buildings; the lists came to about 900 places between 16.6 and 88.7 miles, and each was looked at.
+
+**The buildings** (`data/found_1950.json`; `tools/found_buildings.py` draws, proposes, fits, checks). 765 places, 3,268 buildings, each read by eye off its photograph (Cook County 1938: 1,382; Lake County 1946: 1,011;
+Kenosha and Racine Counties 1956: 634; Milwaukee County 1951: 241) and moved to the edges of its roof: 1,826 houses, 309 works and sheds, 289 apartment houses, 235 stores, 233 garages, 154 public
+buildings, 121 low flat-roofed ones, 10 offices; and 91 ranges of glass. At Skokie 981 of the houses are the assessor's, built by 1950, in today's outlines (Microsoft's), checked against the photograph. 2,961 stand in the scene; 34 are left out for a street, a track or a landmark already there, the rest lie out of the houses' reach, and 139 stand-ins gave way to them.
+The most are at Skokie (Niles Center) and along old US 41 at Northfield, at North Chicago and Waukegan, Zion, Kenosha, Racine and on Milwaukee's edge. *ASSUMED:* storeys and use, from size, shadow and roof;
+that what stood in 1938 stood in 1950, and that what stood in 1956 did.
+
+**Glasshouses.** The flower growers' ranges about Skokie and Glenview: 202 bays of glass at 33 places, drawn as glass (`src/farm.cpp`), a range longer than 62 m end to end from several.
+
+**Streets.**
+ - *Shown by the photographs* (`tools/streets_shown.py`, `data/streets_shown.json`). The scene leaves out a side street that no building of 1950 stands on, as laid later. About Skokie and many a town north of it
+   whole subdivisions had been graded and paved by 1930 and stood empty until after the war. Every side street is now measured on the photographs of 1938, 1946 and 1951: where it shows as a band lighter than both its sides, it was there.
+   1,028 ways, 371 km, about 40 false ones struck out by eye; 236 streets (49 km) came back into the scene. Between 54.9 and 79.8 miles the photographs are of 1956 and prove nothing, so the old rule stands there.
+ - *As they ran:* old US 41 (Skokie Highway) from Glenview to Lake Cook Road, which the Edens Expressway replaced in December 1951, with the streets of Northfield that met it; the highway at the Root River north of Racine, on its old bridge;
+   Sunset Ridge Road straight to Dundee Road; streets at North Chicago, Zion, Kenosha and South Milwaukee. 51 streets drawn, 164 of today's left out, 14 left out in part.
+ - *The ground under them* (`tools/ground_1950.py`): the banks and cuts of eleven crossings of the Edens Expressway and of Highway 41 at Clavey Road are taken out of the survey, and the roads that cross there on bridges today lie on the level (20 bridges).
+
+**Streets that broke off** (`tools/build_scene.py`: `_open_rings`, `_whole_again`, `_close_gaps`). The scene had 53 groups of streets that met no other; 3 are left, among downtown blocks.
+ - *Traffic circles.* Today's map has a ring at 52 crossings, most of them laid on the side streets of Rogers Park and Edgewater since the 1980s. The ring was left out as later, and the crossing with it: a square of lawn 11 m across
+   in the middle of the street (47 m at a roundabout of two highways). The streets now meet in the middle, 29 of the crossings on the Evanston line too.
+ - *Holes.* Side streets are chosen piece by piece, so a street could lose its middle, or a street with houses its way out. What is left out between two parts that stay, 130 m at most, now stays (10), and a cut-off group is given
+   the way out today's map has for it, 250 m at most, never across our tracks (5).
+ - *Ends that stop short.* An end that stops within 25 m of the street ahead goes on to it (61, most of them where a divided road was brought to its centre line), and two ends that face one another across 50 m or less are joined (9).
+   Never through a building, a railroad or water.
+ - *By eye:* Old Glenview Road, Old Deerfield Road, Springbrook Road and six more as the photographs have them; and two level crossings of our line that they show: Wilmette Avenue at Glenayre (23.98 mi; the railroad's
+   chart names it too) and the lane to Mona Park Road north of Racine (73.74 mi). With them there are 84.
+
+**Crossings and joints drawn clean** (`src/world.cpp`: `carriages_gather`, `walk_ribbon`, `road_ribbon`, `piece_joints`). Where streets cross, walks and verges now stop at the other street's roadway and the lesser street's paving gives way inside the greater one's; before, walks
+ran across roadways and corners of paving stood up through one another. A street is laid in pieces of 120 m; two pieces now share one edge where they meet, where each used to end square to itself and leave a slit of lawn across the road wherever it bent.
+Building all 754 sections takes as long as before (27.5 and 27.8 s, measured before the joints). Verges had their faces the wrong way up, which showed as black strips beside roads, in the published version too: put right.
+They take the colour of the field they lie in.
+
+**Landmarks put right on the way:** Oakton Street's gas holder stands where the photograph has it (40 m south-west) and is round, telescoping in its guide frame; the Skokie shops, Niles Township, Waukegan and Zion-Benton high schools have the outlines of the time.
+
+**Checks.** Every stretch from Howard Street to Milwaukee was driven both ways on it, the two new crossings with them; the whole test, the Evanston line's first segment and a day of freight trains are as before.
+
+**A check for streets under the ground:** `BURIED=<from>,<to> build/shot <dir> none` gives the metres of roadway and walks that lie under the drawn ground, by distance from our track.
+
+**Left, all of it in the published version too**
+ - *Briergate:* today's Deerfield Road crosses the line on a bridge at 32.02 mi. The photograph of 1946 and the railroad's own chart have no bridge: two gated crossings, Old Deerfield Road at 31.84 mi, where the station belongs, and Deerfield Road at 32.17 mi.
+   Putting it right moves a station and its timetable.
+ - A street on a cross slope more than 100 m from the track can dip into the ground at its uphill edge (6 to 8 per cent of the length of streets there), as the far ground is not cut to streets.
+ - From 86.0 to 88.7 mi the line lies up to 22 m east of the railroad of the 1951 photograph. Edison Court's depot stands about 90 m north of where the photograph of 1946 has it.

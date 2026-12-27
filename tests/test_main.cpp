@@ -635,6 +635,7 @@ int main(int argc, char** argv) {
     }
 
     if (half != 2) { test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); }
+    if (half == 2) sim_init();                       // (in the whole run the drive north has done it)
     if (half != 1) { test_southbound(); test_city_southbound(); }
     printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;

@@ -1721,6 +1721,7 @@ if SANBORN:
     for i_, (p, mat_, ar_) in enumerate(SANBORN):
         c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
         if any(np.linalg.norm(_kc[q_] - c) < _kr[q_] for q_ in _kt.query_ball_point(c, 45.0)): continue        # a kept building stands for it
+        if _on_restored(p, 0.5): continue                                     # (gone by 1956: the photograph has the road there)
         edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
         if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
         if mat_ == 'frame': typ, lev = (GARAGE, 1) if ar_ < 42 else (HOUSE, 1) if ar_ < 75 else (HOUSE, 2)

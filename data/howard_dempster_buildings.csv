@@ -2968,9 +2968,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -203057,42.752967,-87.824394,1933,,house,2,580,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -203056,42.751477,-87.824462,1933,,industrial,2,644,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -203055,42.751905,-87.824406,1933,,garage,1,27,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
--203054,42.751925,-87.824561,1933,,house,2,57,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -203053,42.751844,-87.825422,1933,,house,2,111,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
--203052,42.752215,-87.824347,1933,,house,2,400,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -203038,42.728468,-87.820020,1933,,garage,1,19,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -203035,42.729134,-87.820702,1933,,garage,1,21,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -203028,42.730960,-87.819518,1933,,garage,1,25,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
