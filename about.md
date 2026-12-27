@@ -12,3 +12,5 @@ Free to play, free to modify for your own purposes (subject to GPL license), alw
 Suggestions/fixes may be submitted to suggest@electroliner.dev
 
 [Source code](https://github.com/trguhq/Electroliner)
+
+[MADE: I2 / E3 (Ideation: Hybrid, Execution: Directed)](https://madespec.org/)
