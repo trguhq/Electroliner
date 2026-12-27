@@ -181,6 +181,30 @@ double field_edge_near(double x, double z, double most) {
     }
     return m_sqrt(d2);
 }
+extern const int FENCED_EDGES; extern const unsigned char FENCES[]; extern const FenceGap FENCE_GAPS[]; extern const int NFENCE_GAPS;
+extern const unsigned FENCED_FOR;
+bool fences_fit() {
+    unsigned sum = 0; for (int i = 0; i < NFIELD_EDGES; i++) { const FieldEdge& e = FIELD_EDGES[i]; const int* o = FIELD_FROM[i >> 8]; sum += (unsigned)(i + 1) * ((unsigned)(o[0] + e.x0) + 3u * (unsigned)(o[1] + e.z0) + 5u * (unsigned)(o[0] + e.x1) + 7u * (unsigned)(o[1] + e.z1)); }
+    return FENCED_EDGES == NFIELD_EDGES && sum == FENCED_FOR;
+}
+int fences_in(double x0, double z0, double x1, double z1, int* out, int most) {
+    if (FIELDS_OFF || FENCED_EDGES != NFIELD_EDGES) return 0;            // (made for other fields than these: tests/test_main.cpp asks)
+    const int n = edges_in(x0, z0, x1, z1, out, most); int m = 0; for (int i = 0; i < n; i++) if (FENCES[out[i]] & 1) out[m++] = out[i];
+    return m;
+}
+int fence_runs(int e, FenceRun* out, int most) {
+    const Edge q = edge(e); const int m = FENCES[e]; const double L = m_sqrt((q.x1 - q.x0) * (q.x1 - q.x0) + (q.z1 - q.z0) * (q.z1 - q.z0)), ux = (q.x1 - q.x0) / L, uz = (q.z1 - q.z0) / L;
+    int g = 0, hi = NFENCE_GAPS, n = 0; while (g < hi) { const int c = (g + hi) / 2; if (FENCE_GAPS[c].edge < e) g = c + 1; else hi = c; }
+    auto put = [&](double a, double b, int end0, int end1, bool gate) { if (n < most) out[n++] = FenceRun{q.x0 + ux * a, q.z0 + uz * a, q.x0 + ux * b, q.z0 + uz * b, end0, end1, gate}; };
+    const int from = (m & 2 ? m & 8 ? 2 : 1 : 0) | (m & 32 ? 4 : 0), to = (m & 4 ? m & 16 ? 2 : 1 : 0) | (m & 64 ? 4 : 0);
+    for (double at = 0;; g++) {
+        const bool more = g < NFENCE_GAPS && FENCE_GAPS[g].edge == e; const double a = more ? FENCE_GAPS[g].a * 0.1 : L, b = more ? (FENCE_GAPS[g].b & 32767) * 0.1 : L;
+        if (a - at > 0.05) put(at, a, at <= 0 ? from : 2, a >= L - 0.05 ? to : 2, false);
+        if (!more) return n;
+        if (FENCE_GAPS[g].b >> 15) put(a, b, 0, 0, true);
+        at = b;
+    }
+}
 double fields_railroad(double s, int sd) {
     const double k = (s - FIELD_ROW.from) / FIELD_ROW.every; if (k < 0 || k > FIELD_ROW.n - 1) return 0;
     const int i = k >= FIELD_ROW.n - 1 ? FIELD_ROW.n - 2 : (int)k; const double u = k - i; const unsigned char* w = FIELD_ROW.wide + (sd > 0 ? 1 : 0); return (w[i * 2] + ((double)w[i * 2 + 2] - w[i * 2]) * u) / 8;

@@ -39,7 +39,7 @@ Season season_of(int dayOfYear);                            // ASSUMED typical d
 const int WIDE_BANDS = 8;
 const double WIDE_BAND = 200.0, WIDE_NEAR = 200.0, WIDE_KEEP = 300.0;
 struct WideBand { float lo[3], hi[3]; int first, count; Mesh close; };
-struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; Mesh crops; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; Mesh crops; V3 cropLo, cropHi; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
 // the open lattice of steel towers and catenary bridges, drawn while the section is within Quality::lattice of the eye, and the
 // same members as plain solid ones, drawn beyond it; lightT, lightLo, lightHi: the box that holds all of its lamplight,
 // lying along the track (lightT: the level direction of the line there; the box's corners from the anchor as x along
@@ -62,7 +62,7 @@ const double VIEW_FAR = 16000.0;        // the far plane of the picture's near l
 const double STATION_PART = 150.0;
 const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
 double world_lamplight_from(const Section& s, V3 eye, int which = 0);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none); which: 0 lights, 1 lights2
-extern bool WORLD_SPLIT_TEST; extern int WORLD_FORCE_FORM;
+extern bool WORLD_SPLIT_TEST, WORLD_NO_BUILD; extern int WORLD_FORCE_FORM;
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
@@ -112,6 +112,7 @@ void world_tower_sample(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, int k
 double world_water_near(const RouteData& rd, double x, double z, double r);
 bool world_water_island(double x, double z);        // inside a water body's outline, but on an island the elevation data has standing in it
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
+double world_crops_off(const World& w, int i, V3 eye);                   // how far the eye is from what is drawn close to only in a section (its crops, the posts and gates of the farms' fences)
 bool same_name(const char* a, const char* b);                            // (two names of the tables)
 double world_ground(const RouteData& rd, double x, double z);
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,

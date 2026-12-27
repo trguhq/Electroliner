@@ -137,23 +137,32 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const meshes = new Map(); let nextMesh = 1;
   const stats = { meshes: 0, draws: 0, meshBytes: 0 }; let lit = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
 
+  // a mesh's place on the graphics card: v and x are the bytes of its vertices and indices, or how many there will be
+  const meshMake = (v, x, bytes) => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    // 20 bytes a vertex (GpuVertex, src/gfx.h): position, the normal in four signed bytes, colour
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 20, 16);
+    const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, x, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    meshes.set(nextMesh, { vao, vbo, ibo, bytes }); stats.meshes = meshes.size; stats.meshBytes += bytes;
+    return nextMesh++;
+  };
   const env = {
     m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp, m_log: Math.log,
     gfx_mesh_create(vptr, nv, iptr, ni) {
-      views();
-      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-      const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      // 20 bytes a vertex (GpuVertex, src/gfx.h): position, the normal in four signed bytes, colour
-      gl.bufferData(gl.ARRAY_BUFFER, u8.subarray(vptr, vptr + nv * 20), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 12);
-      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 20, 16);
-      const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u8.subarray(iptr, iptr + ni * 4), gl.STATIC_DRAW);
-      gl.bindVertexArray(null);
-      const bytes = nv * 20 + ni * 4;
-      meshes.set(nextMesh, { vao, vbo, ibo, bytes }); stats.meshes = meshes.size; stats.meshBytes += bytes;
-      return nextMesh++;
+      views(); return meshMake(u8.subarray(vptr, vptr + nv * 20), u8.subarray(iptr, iptr + ni * 4), nv * 20 + ni * 4);
+    },
+    // one that comes a little at a time in a run, so that no frame has megabytes to hand over: its room, then its parts
+    gfx_mesh_room(nv, ni) { return meshMake(nv * 20, ni * 4, nv * 20 + ni * 4); },
+    gfx_mesh_fill(id, v0, vptr, nv, i0, iptr, ni) {
+      const m = meshes.get(id); if (!m) return; views();
+      if (nv) { gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, v0 * 20, u8.subarray(vptr, vptr + nv * 20)); }
+      if (ni) { gl.bindVertexArray(m.vao); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, i0 * 4, u8.subarray(iptr, iptr + ni * 4)); gl.bindVertexArray(null); }
     },
     gfx_mesh_destroy(id) {
       const m = meshes.get(id); if (!m) return;

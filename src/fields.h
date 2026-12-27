@@ -23,6 +23,16 @@ bool field_tree_row(int k, double& x0, double& z0, double& x1, double& z1, int& 
 double field_edge_near(double x, double z, double most);                 // how far off the nearest boundary is, up to `most`
 double fields_railroad(double s, int side);                              // how far the railroad's own land reaches on that side of our track there (0: not known)
 
+// The farm fences on the boundaries (src/gen/fences.cpp, made by tools/field_fences.py): a mark to each edge, 0 for none: 1 a fence on it, 2 and 4 the post at its start and at its end is
+// this edge's to set (edges that meet share one), 8 and 16 a corner's stout one, 32 and 64 the fence goes on from there to the railroad's own; and the openings in them
+struct FenceGap { int edge; unsigned short a, b; };                      // tenths of a metre along the edge; b's top bit: a farm gate hangs in it
+struct RailFence { int side, s0, s1; };                                  // a stretch of the railroad's own fence, on the edge of its land left (-1) or right of our track, tenths of a metre along the line
+extern const RailFence RAIL_FENCE[]; extern const int NRAIL_FENCE;
+struct FenceRun { double x0, z0, x1, z1; int end0, end1; bool gate; };   // a stretch of fence; what stands at its ends: 0 nothing of its own, 1 a post, 2 a stout one, and 4 more where it goes on to the railroad's fence
+bool fences_fit();                                                       // were they made for these very fields? (tests/test_main.cpp; if not: tools/field_fences.py)
+int fences_in(double x0, double z0, double x1, double z1, int* out, int most);      // the edges with a fence on them in this box
+int fence_runs(int edge, FenceRun* out, int most);                       // what stands along one, in order
+
 // A mesh's ground as it is laid: which of its vertices have been made again in a field's colour.
 struct FieldMesh { MeshBuilder* mb; V3 anchor; struct Again { int field; u32 v; int next; }; Vec<int> head; Vec<Again> list; void release() { head.release(); list.release(); } };
 // Lay one triangle of the ground (three vertices of the mesh, wound as they come, and where they lie in the world). Gives the

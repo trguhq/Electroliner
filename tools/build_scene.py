@@ -2562,6 +2562,15 @@ for pf in _HT_FILES:
             continue
         if w.get('type') != 'way' or tg_.get('power') != 'line' or 'geometry' not in w or w['id'] in _htw: continue
         _htw[w['id']] = (tg_.get('voltage') or '', np.array([proj(g['lat'], g['lon']) for g in w['geometry']]))
+# Those lines as they ran about 1950, where the air photographs show it (`lines` in data/power_yards_1950.json): ways out, ways of which a part
+# stood, lines no way of today's map has; and the yards that came after them (gone) off the map before any line is followed to one.
+_HY = json.load(open(os.path.join(ROOT, 'data/power_yards_1950.json'))); _HL = _HY['lines']; _hnode = lambda e: _htw[e[0]][1][e[1]]
+_hstrung = {-1 - j_: ('138000', np.array([_hnode(r_['from'])] + [proj(*a_) for a_ in r_.get('pts', [])] + ([_hnode(r_['to'])] if 'to' in r_ else []))) for j_, r_ in enumerate(_HL['strung']) if r_['from'][0] in _htw}
+for i_ in _HL['out']: _htw.pop(i_, None)
+for i_, (a_, b_) in _HL['part'].items():
+    if int(i_) in _htw: _htw[int(i_)] = (_htw[int(i_)][0], _htw[int(i_)][1][a_:b_ + 1])
+_htw.update(_hstrung)
+HT_SUBS = [(nm_, q_) for nm_, q_ in HT_SUBS if not any(inside(q_, np.array([proj(*r_['at'])]))[0] for r_ in _HY['yards'] if r_.get('gone'))]
 def _hk(q): return (int(round(q[0])), int(round(q[1])))
 _hv = collections.defaultdict(list)
 for i_, (v_, p_) in _htw.items():

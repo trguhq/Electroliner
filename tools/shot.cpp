@@ -11,6 +11,7 @@
 #include "../src/freight_move.h"
 #include "../src/line.h"
 #include "../src/gfx_soft.h"
+#include "../src/farm.h"
 #include "png.h"
 
 // `shot DIR [ONLY]`: with ONLY, just the views whose names contain one of its comma-separated parts
@@ -1206,6 +1207,26 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("RUNSINTO")) {    /* the player's Electroliner driven over the line at every hour from every mile asked for: which of the computer's trains on its own track it runs into, or comes within 60 m of.
+                                    RUNSINTO=dir,hour0,hour1,step hours,share of the limit,mile0,mile1,step miles[,most m/s]. It calls nowhere and brakes for nobody; nothing is drawn. */
+        double a[9] = {-1, 6, 23, 1, 0.95, 92, 92, 10, 40}; sscanf(getenv("RUNSINTO"), "%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", a, a + 1, a + 2, a + 3, a + 4, a + 5, a + 6, a + 7, a + 8);
+        const RouteData& rd = *s.world.route; const int dir = a[0] < 0 ? -1 : 1; int runs = 0, hit = 0, ahead = 0, waiting = 0; WORLD_NO_BUILD = true; sim_other_trains(true);
+        for (double m = a[5]; m <= a[6] + 1e-6; m += a[7]) for (double h = a[1]; h <= a[2] + 1e-6; h += a[3]) {
+            sim_configure(dir > 0 ? 0 : 26, dir > 0 ? 26 : 0, 1950, spots_doy(), h * 3600, spots_dst(spots_doy())); runs++;
+            s.train.s = m_min(m * 1609.344, route_length(rd) - 400); s.train.dir = dir; s.train.v = 0; bool in[NSL_MAX_TRAINS] = {false}; int was[NSL_MAX_TRAINS] = {0}; bool seen[2000] = {false}, past[2000] = {false};
+            for (double tt = 0; tt < 7200 && (dir < 0 ? s.train.s > ROUTE_HOWARD + 400 : s.train.s < route_length(rd) - 400); tt += 0.5) {
+                double v = m_min(m_min(sim_limit_at(s.train.s, dir), a[8]) * a[4], tt * 0.6), keep = s.train.s + dir * v * 0.5; sim_step(0.5); s.train.s = keep; s.train.v = dir * v; s.train.dir = dir; const double my1 = keep, my0 = keep - dir * TRAIN_LENGTH;
+                for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, ov, l; int d; if (!nsl_train(s.nsl, k, f, d, ov, l) || d != dir) { in[k] = false; continue; }
+                    if (getenv("RUNSWHO") && s.nsl.trains[k].no == atoi(getenv("RUNSWHO")) && (int)(tt * 2) % 10 == 0) printf("    %.0f s: mine %.0f at %.1f m/s; No. %d front %.0f, %.1f m/s, stop in %.0f, late %.0f\n", tt, my1, v, s.nsl.trains[k].no, f, ov, s.nsl.trains[k].stop, nsl_late(s.nsl, k));
+                    const NslTrain& t = s.nsl.trains[k]; if (t.no != was[k]) { was[k] = t.no; in[k] = false; } if (t.clear || t.aside) { in[k] = false; if (t.clear && m_max((f - d * l - my1) * dir, (my0 - f) * dir) < 0 && !past[t.no % 2000]) { past[t.no % 2000] = true; waiting++; } continue; }
+                    const double r = f - d * l, gap = m_max((r - my1) * dir, (my0 - f) * dir);      /* (from my front to its rear, or from its front to my rear; under 0 the two are in one another) */
+                    if ((r - my1) * dir > 0 && gap < 3500 && t.no >= 0 && t.no < 2000 && !seen[t.no]) { seen[t.no] = true; ahead++; }
+                    if (gap < 60 && !in[k]) { in[k] = true; if (gap < 0 || (r - my1) * dir > 0) { hit++; printf("  %s from %.1f mi at %02d:%02d: No. %d (%s) %s at %.2f mi after %.1f min, mine %.0f mph, its %.0f mph\n", dir < 0 ? "south" : "north", m, (int)h, (int)(h * 60 + 0.5) % 60, t.no,
+                        t.freight ? "freight" : t.electro ? "Electroliner" : t.kind == 0 ? "limited" : t.kind == 1 ? "express" : "local", gap < 0 ? "run into" : "within 60 m", s.train.s / 1609.344, tt / 60, v * 2.237, ov * 2.237); } }
+                    if (gap > 200) in[k] = false; } } }
+        printf("%d runs: %d trains met on my own track, %d in sight ahead of me on it, %d gone by standing in a passing track\n", runs, hit, ahead, waiting);
+        return 0;
+    }
     if (getenv("NSLLIST")) {     /* a scheduled southbound run from Milwaukee driven at the limits: which trains it finds on its track. NSLLIST=train no,hour[,share of the limit] */
         int no = 800; double hour = 8, share = 0.95; sscanf(getenv("NSLLIST"), "%d,%lf,%lf", &no, &hour, &share);
         const RouteData& rd = *s.world.route;
@@ -1307,6 +1328,41 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("FIELDSOFF")) FIELDS_OFF = true;          /* (the country without its fields, to weigh them) */
+    if (getenv("GLASSCHECK")) {      /* every bay of the glasshouses on its ground (src/farm.h): the ground through its floor, a wall that does not reach the ground, a gap or an overlap where two bays meet, a side or an end left open, two on one place; and the triangles they take */
+        const RouteData& rd = *s.world.route; int n = 0, faults = 0, walls = 0, joints = 0; double through = -1e9, hang = -1e9, step = 0, gap = 0, deep = 0; long tri[2][2] = {{0, 0}, {0, 0}}, verts[2] = {0, 0}, most = 0;
+        for (int i = 0; i < NFARMS; i++) {
+            if (FARMS[i].kind != FARM_GLASS) continue;
+            const Farm f = farm_at(i); const GlassBay b = glass_bay(rd, i); n++; double ss, lat; route_locate(rd, f.x, f.z, ss, lat); double t = -1e9, u = -1e9, open = 0;
+            auto X = [&](double l, double w) { return V3{f.x + f.ex * l - f.ez * w, 0, f.z + f.ez * l + f.ex * w}; };
+            auto base = [&](double l, double w) { const double a = (l - b.l0) / (b.l1 - b.l0), c = (w - b.w0) / (b.w1 - b.w0); return (b.h[0] * (1 - a) + b.h[1] * a) * (1 - c) + (b.h[3] * (1 - a) + b.h[2] * a) * c; };
+            for (int j = 0; j <= 40; j++) for (int k = 0; k <= 10; k++) {
+                const double l = b.l0 + (b.l1 - b.l0) * j / 40, w = b.w0 + (b.w1 - b.w0) * k / 10; const V3 q = X(l, w); const double g = world_ground(rd, q.x, q.z) - base(l, w); t = fmax(t, g - 0.22);
+                if (j == 0 || j == 40 || k == 0 || k == 10) u = fmax(u, b.foot - g - 0.22);
+            }
+            for (int side = 0; side < 2; side++) {      // along each side: another bay there, or a wall
+                walls += b.non[side] == 0; joints += b.non[side];
+                for (int k = 0; k < b.non[side]; k++) for (int j = 0; j < NFARMS; j++) {
+                    if (j == i || FARMS[j].kind != FARM_GLASS || hypot(FARMS[j].x - f.x, FARMS[j].z - f.z) > 75) continue;
+                    const Farm o = farm_at(j); const GlassBay c = glass_bay(rd, j); const double dx = o.x - f.x, dz = o.z - f.z, a = dx * f.ex + dz * f.ez, d = dz * f.ex - dx * f.ez;
+                    if ((d > 0) != (side == 1) || fabs(a - (b.on[side][k][0] + b.on[side][k][1]) / 2) > 0.01 || fabs(d) - (f.wid + o.wid) / 2 > 0.9) continue;
+                    const double turn = o.ex * f.ex + o.ez * f.ez > 0 ? 1 : -1, near = d > 0 ? d + (turn > 0 ? c.w0 : -c.w1) : d + (turn > 0 ? c.w1 : -c.w0); gap = fmax(gap, fabs(near - (side ? b.w1 : b.w0)));
+                    const double m = (fmax(b.l0, b.on[side][k][0]) + fmin(b.l1, b.on[side][k][1])) / 2; const double lo = (m - a) * turn, wo = turn > 0 ? (d > 0 ? c.w0 : c.w1) : (d > 0 ? c.w1 : c.w0);
+                    const double A = (lo - c.l0) / (c.l1 - c.l0), C = (wo - c.w0) / (c.w1 - c.w0), other = (c.h[0] * (1 - A) + c.h[1] * A) * (1 - C) + (c.h[3] * (1 - A) + c.h[2] * A) * C; step = fmax(step, fabs(other - base(m, side ? b.w1 : b.w0)));
+                }
+            }
+            for (int j = 0; j < i; j++) {               // no two of them on one place, but for a hand's breadth at a corner
+                if (FARMS[j].kind != FARM_GLASS || hypot(FARMS[j].x - f.x, FARMS[j].z - f.z) > 75) continue;
+                const Farm o = farm_at(j); int in = 0; for (int p = 0; p <= 30; p++) for (int q = 0; q <= 8; q++) { const V3 y = X(b.l0 + 0.6 + (b.l1 - b.l0 - 1.2) * p / 30, b.w0 + 0.6 + (b.w1 - b.w0 - 1.2) * q / 8); const double dx = y.x - o.x, dz = y.z - o.z; if (fabs(dx * o.ex + dz * o.ez) < o.len / 2 && fabs(dz * o.ex - dx * o.ez) < o.wid / 2) in++; }
+                if (in) { open = in; if (faults < 20) printf("  FAULT two glasshouses on one place at x %.0f z %.0f and x %.0f z %.0f\n", f.x, f.z, o.x, o.z); }
+            }
+            for (int c = 0; c < 2; c++) { MeshBuilder mb; farm_glasshouse(mb, V3{0, 0, 0}, f, b, c); tri[c][0] += mb.io.n / 3; tri[c][1] += mb.ib.n / 3; verts[c] += mb.v.n; if (c && (mb.io.n + mb.ib.n) / 3 > most) most = (mb.io.n + mb.ib.n) / 3; mb.clear(); }
+            const bool bad = t > 0 || u > 0 || open; faults += bad; through = fmax(through, t); hang = fmax(hang, u); deep = fmin(deep, b.foot); if (b.foot < -1.2) printf("  high-standing: %.2f mi, %.0f m off, walls %.2f m down\n", ss / 1609.344, lat, -b.foot);
+            if (bad) printf("  FAULT at %.2f mi, %.0f m off (x %.0f z %.0f, %.0f by %.0f m): the ground %.2f m over its floor, %.2f m under its wall's foot; corners %.2f %.2f %.2f %.2f\n", ss / 1609.344, lat, f.x, f.z, f.len, f.wid, t, u, b.h[0], b.h[1], b.h[2], b.h[3]);
+        }
+        printf("glasshouses: %d bays, faults %d; %d sides with a wall, %d with another bay; the highest ground %.2f m under a floor, the lowest %.2f m over a wall's foot; where two meet: %.3f m apart at most, %.3f m of a step\n", n, faults, walls, joints, -through, -hang, gap, step);
+        printf("near: %ld solid and %ld glass triangles, %ld corners, %ld in the largest bay; far: %ld and %ld, %ld corners\n", tri[1][0], tri[1][1], verts[1], most, tri[0][0], tri[0][1], verts[0]);
+        return faults ? 1 : 0;
+    }
     if (getenv("FIELDCHECK")) return fc::run(s);      /* FIELDCHECK=s0,s1[,doy]: the farm land's ground there (src/fields.h), cut against whole: no gap, no overlap, no row twice */
     if (getenv("WATERAUDIT")) return water_audit(s, getenv("WATERAUDIT"));      /* the water against its mapped outlines (above; tools/water_audit.py) */
     if (getenv("XINGAUDIT")) {    /* streets cut off at the tracks' bed without a crossing: miles, metres out from our track, kind */
@@ -2573,19 +2629,55 @@ int main(int argc, char** argv) {
     if (getenv("SECTIONTRIS")) { /* every section of the line built once, as for a train: its number and the triangles of its own mesh, its lamplight
                                     its lattice near and far and the crops in their rows, one line each (SECTIONTRIS=file: written there). For working out what a frame
                                     holds anywhere along the line without rendering it: a frame draws the sections from 2000 m behind the train
-                                    to 4500 m ahead. */
+                                    to 4500 m ahead. SECTIONPRINT=1: a fingerprint of each of its meshes as well (two builds of the program that make the same
+                                    world give the same file); 2: the same of sections built a step at a time, as in a run. */
         sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
         FILE* f = fopen(getenv("SECTIONTRIS"), "w"); if (!f) return 1;
         const int n = s.world.nsections; bool* seen = (bool*)calloc((size_t)n, 1);
         /* (SECTIONFORM=1: every section in full whatever the render quality would have there; 2: every one lean. The list then has what each form of each section holds at that quality.) */
         if (getenv("SECTIONFORM")) WORLD_FORCE_FORM = atoi(getenv("SECTIONFORM"));
         for (double at = quality().loadBehind; at < route_length(*s.world.route) + quality().loadAhead; at += quality().loadBehind + quality().loadAhead - 100) {
-            const double a = m_min(at, route_length(*s.world.route)); s.train.s = a; s.train.dir = 1; world_update(s.world, a, 0);
+            const double a = m_min(at, route_length(*s.world.route)); s.train.s = a; s.train.dir = 1; const int print = getenv("SECTIONPRINT") ? atoi(getenv("SECTIONPRINT")) : 0;
+            if (print == 2) { extern int WORLD_DID[3]; for (int idle = 0; idle < 400; idle++) { WORLD_DID[0] = -2; world_update(s.world, a, 1); if (WORLD_DID[0] != -2) idle = 0; } } else world_update(s.world, a, 0);
             for (int i = 0; i < n; i++) { const Section& c = s.world.sections[i]; if (!c.loaded || seen[i]) continue; seen[i] = true;
-                fprintf(f, "%d %d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3, (c.lights.nBlend + c.lights2.nBlend) / 3, (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3, (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3, c.crops.nOpaque / 3); }
+                fprintf(f, "%d %d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3, (c.lights.nBlend + c.lights2.nBlend) / 3, (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3, (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3, c.crops.nOpaque / 3);
+                if (print) fprintf(f, "   %016llx %016llx %016llx %016llx %016llx\n", soft_mesh_print(c.mesh.id), soft_mesh_print(c.lights.id), soft_mesh_print(c.lodNear.id), soft_mesh_print(c.lodFar.id), soft_mesh_print(c.crops.id)); }
         }
         int got = 0; for (int i = 0; i < n; i++) got += seen[i];
         fclose(f); free(seen); printf("%d of %d sections\n", got, n);
+        return 0;
+    }
+    if (getenv("STEPCOST")) {    /* what a frame's reckoning costs apart from the drawing, part by part: STEPCOST="hour,minutes[,s0,speed]" (60 frames a second from that hour; the player's train at s0, or run from there at that
+                                    speed, m/s): the longest frames with the clock at them, and each part's own longest and mean */
+        double a[4] = {8, 20, 28000, 0}; if (sscanf(getenv("STEPCOST"), "%lf,%lf,%lf,%lf", a, a + 1, a + 2, a + 3) < 2) return 1;
+        static const char* PART[SIM_STEP_PARTS] = {"the CTA's trains", "our trains", "the branches' trains", "road vehicles", "the world", "the rest"};
+        sim_other_trains(true); sim_configure(0, 26, 1950, spots_doy(), a[0] * 3600, spots_dst(spots_doy())); s.train.s = a[2]; world_update(s.world, a[2], 0);
+        WORLD_CLOCK = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
+        struct Slow { double ms, at, p[SIM_STEP_PARTS]; }; std::vector<Slow> all; double sum[SIM_STEP_PARTS] = {0}, most[SIM_STEP_PARTS] = {0}; int over[3] = {0, 0, 0}; const int n = (int)(a[1] * 3600);
+        for (int i = 0; i < n; i++) {
+            s.train.v = a[3]; const double at = s.clock; sim_step(1.0 / 60); if (!a[3]) { s.train.s = a[2]; s.train.v = 0; }
+            Slow x; x.ms = 0; x.at = at; for (int k = 0; k < SIM_STEP_PARTS; k++) { x.p[k] = SIM_STEP_MS[k]; x.ms += x.p[k]; sum[k] += x.p[k]; most[k] = fmax(most[k], x.p[k]); } over[0] += x.ms > 4; over[1] += x.ms > 8; over[2] += x.ms > 16; if (x.ms > 2.5) all.push_back(x);
+        }
+        WORLD_CLOCK = nullptr; std::sort(all.begin(), all.end(), [](const Slow& x, const Slow& y) { return x.ms > y.ms; });
+        printf("%d frames; over 4 ms %d, over 8 ms %d, over 16 ms %d\n", n, over[0], over[1], over[2]);
+        for (int k = 0; k < SIM_STEP_PARTS; k++) printf("  %-22s %6.3f ms each, the longest %6.1f\n", PART[k], sum[k] / n, most[k]);
+        for (size_t i = 0; i < all.size() && i < 24; i++) { const Slow& x = all[i]; const int c = (int)x.at; printf("  %6.1f ms at %d:%02d:%02d:", x.ms, c / 3600, c / 60 % 60, c % 60); for (int k = 0; k < SIM_STEP_PARTS; k++) if (x.p[k] > 0.5) printf(" %s %.1f", PART[k], x.p[k]); printf("\n"); }
+        return 0;
+    }
+    if (getenv("RUNCOST")) {     /* a train's run, for what building the world up ahead of it costs from frame to frame: RUNCOST="s0,s1,speed" (60 frames a second; negative speed: south). The slowest frames with what was built in them, the
+                                    time by kind of step, and how many frames took longer than 4, 8 and 16 ms */
+        extern int WORLD_DID[3]; double a[3]; if (sscanf(getenv("RUNCOST"), "%lf,%lf,%lf", a, a + 1, a + 2) != 3) return 1;
+        static const char* STEP[] = {"tracks about", "cuts", "ground", "track", "side tracks", "works", "streets", "paving", "street running", "green", "farm land", "lots", "buildings", "packing", "handing over", "putting in place"};
+        struct Slow { double ms, at; int did[3]; long tris; }; std::vector<Slow> all; s.world.dir = a[2] < 0 ? -1 : 1; world_update(s.world, a[0], 0); double sum[19] = {0}, most[19] = {0}; int n[19] = {0}, frames = 0, over[3] = {0, 0, 0}; double upMost = 0, upAt = 0;
+        for (double q = a[0]; a[2] < 0 ? q > a[1] : q < a[1]; q += a[2] / 60, frames++) {
+            WORLD_DID[0] = -2; const double b0 = soft_bytes_handed(); timespec t0, t1; clock_gettime(CLOCK_MONOTONIC, &t0); world_update(s.world, q, 1); clock_gettime(CLOCK_MONOTONIC, &t1); const double ms = (t1.tv_sec - t0.tv_sec) * 1e3 + (t1.tv_nsec - t0.tv_nsec) * 1e-6;
+            const double up = soft_bytes_handed() - b0; if (up > upMost) { upMost = up; upAt = q; }
+            const int k = WORLD_DID[0] == -2 ? 17 : WORLD_DID[0] == -1 ? 16 : WORLD_DID[0] == -3 ? 18 : WORLD_DID[1]; sum[k] += ms; most[k] = fmax(most[k], ms); n[k]++; over[0] += ms > 4; over[1] += ms > 8; over[2] += ms > 16; all.push_back({ms, q, {WORLD_DID[0], WORLD_DID[1], WORLD_DID[2]}, 0});
+        }
+        std::sort(all.begin(), all.end(), [](const Slow& x, const Slow& y) { return x.ms > y.ms; });
+        printf("%d frames; over 4 ms %d, over 8 ms %d, over 16 ms %d; the most mesh handed over in one %.1f MB (%.2f mi)\n", frames, over[0], over[1], over[2], upMost / 1048576, upAt / 1609.344);
+        for (int k = 0; k < 19; k++) if (n[k]) printf("  %-16s %5d frames, %6.2f ms each, the longest %6.1f\n", k == 18 ? "a street ready" : k == 17 ? "nothing built" : k == 16 ? "far ground" : STEP[k], n[k], sum[k] / n[k], most[k]);
+        for (size_t i = 0; i < all.size() && (i < 24 || all[i].ms > 5); i++) { const Slow& x = all[i]; if (x.did[0] == -1) printf("  %6.1f ms at %.2f mi: far tile %d,%d\n", x.ms, x.at / 1609.344, x.did[1], x.did[2]); else if (x.did[0] == -3) { const float* q = s.world.scene->rpts + s.world.scene->roads[x.did[1]].first * 2; printf("  %6.1f ms at %.2f mi: street %d made ready (%d points, from %.0f, %.0f)\n", x.ms, x.at / 1609.344, x.did[1], x.did[2], q[0], q[1]); } else if (x.did[0] >= 0) printf("  %6.1f ms at %.2f mi: section %d (%.2f mi) %s, share %d\n", x.ms, x.at / 1609.344, x.did[0], x.did[0] * SECTION_LEN / 1609.344, STEP[x.did[1]], x.did[2]); }
         return 0;
     }
     if (getenv("FLYCOST")) {     /* the free camera flown in a straight line, for what the world costs as the eye moves: FLYCOST="s0,lat0,s1,lat1,h,speed"

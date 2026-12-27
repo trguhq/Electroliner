@@ -12,7 +12,7 @@ with miles along the line and metres to the right of the track:
   E   a span over LONG_SPAN (on the strip a tower left out where none could stand; on the map's lines the map's own)
   F   a span from a tower of the strip to one of another line
   G   a span across our track
-  H   a line's last tower that is not at a gantry (its wires end in the air), and a tower with no span at all
+  H   a line's last tower that is not at a gantry (its wires end in the air; true where it is out of sight), and a tower with no span at all
   J   a tower where three spans or more meet
   K   a 200 m section with more than four towers within 100 m of the track (two lines account for four)
 
@@ -28,6 +28,7 @@ from scipy.spatial import cKDTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINE = os.environ.get('LINE', '')
 SIDE, DRAWN, MIN_SPAN, LONG_SPAN = 13.7, 18.4, 60.0, 228.6
+OUT_OF_SIGHT = 2500.0      # m from the track: a line is not followed further than it can be made out
 
 
 def towers_of(path):
@@ -72,7 +73,9 @@ def audit(T, line, verbose=True, out=sys.stdout):
             rec('G  a span across our track', txt + ', %+.0f to %+.0f m' % (SL[k][1], SL[n][1]))
     for k in range(len(T)):
         if not adj[k]: rec('H0 a tower with no span', mi(k) + '  %d (%s)' % (k, kind(k)), True)
-        elif len(adj[k]) == 1 and kind(k) != 'gantry': rec('H  a %s\'s last tower, not at a gantry' % ('strip' if kind(k) == 'strip' else 'line'), mi(k) + '  %d' % k, kind(k) != 'strip')
+        elif len(adj[k]) == 1 and kind(k) != 'gantry':
+            off = abs(SL[k][1]) > OUT_OF_SIGHT
+            rec('H%s a %s\'s last tower, not at a gantry' % ('1' if off else ' ', 'strip' if kind(k) == 'strip' else 'line') + (', over %.0f m off (true)' % OUT_OF_SIGHT if off else ''), mi(k) + '  %d' % k, kind(k) != 'strip' and not off)
         if len(adj[k]) >= 3: rec('J  a tower where three spans or more meet', mi(k) + '  %d, %d spans' % (k, len(adj[k])))
     sec = collections.Counter(t[3] for k, t in enumerate(T) if abs(SL[k][1]) < 100)
     for s_, n_ in sorted(sec.items()):

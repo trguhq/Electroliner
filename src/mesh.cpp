@@ -28,7 +28,7 @@ void MeshBuilder::smooth(int v0, int i0) {
         v[i].n[0] = (float)n.x; v[i].n[1] = (float)n.y; v[i].n[2] = (float)n.z;
     }
 }
-void MeshBuilder::clear() { v.release(); io.release(); ib.release(); po = pb = pv = 0; packed = false; }
+void MeshBuilder::clear() { if (gid) gfx_mesh_destroy(gid); v.release(); io.release(); ib.release(); po = pb = pv = gid = hv = hi = 0; packed = false; }
 bool MeshBuilder::pack(int most) {
     if (packed || !(io.n || ib.n)) return true;      // (one with nothing in it stays open: marked done, what is put in it next would go out unpacked)
     if (!pv) {
@@ -52,10 +52,21 @@ bool MeshBuilder::pack(int most) {
     }
     return packed = pv >= v.n;
 }
+bool MeshBuilder::hand(int& most) {
+    pack();
+    if (!io.n) return true;
+    if (!gid) gid = gfx_mesh_room(v.n, io.n);
+    const int nv = (int)m_min(v.n - hv, most / (int)sizeof(GpuVertex)); most -= nv * (int)sizeof(GpuVertex);
+    const int ni = hv + nv < v.n ? 0 : (int)m_min(io.n - hi, most / 4); most -= ni * 4;
+    if (nv || ni) gfx_mesh_fill(gid, hv, (const GpuVertex*)(const void*)v.d + hv, nv, hi, io.d + hi, ni);
+    hv += nv; hi += ni;
+    return hv == v.n && hi == io.n;
+}
 Mesh MeshBuilder::finish() {
     pack();
     Mesh m; m.nOpaque = po; m.nBlend = pb;
-    if (io.n) m.id = gfx_mesh_create((const GpuVertex*)(const void*)v.d, v.n, io.d, io.n);
+    if (gid) { int all = 0x7fffffff; hand(all); m.id = gid; gid = 0; }
+    else if (io.n) m.id = gfx_mesh_create((const GpuVertex*)(const void*)v.d, v.n, io.d, io.n);
     clear();
     return m;
 }

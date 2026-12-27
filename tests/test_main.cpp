@@ -5,6 +5,7 @@
 #include "../src/sim.h"
 #include "../src/line.h"
 #include "../src/limits.h"
+#include "../src/fields.h"
 #include "../src/gfx_soft.h"
 
 static int fails, checks;
@@ -346,6 +347,42 @@ static void test_restrictions_shown() {
     }
 }
 
+// The farm fences (src/gen/fences.cpp): made for the fields as they now are, and none of them on or by our tracks but where one comes up to the railroad's own
+static void test_fences() {
+    CHECK(fences_fit(), "the farm fences were made for other fields than these: run tools/field_fences.py");
+    static int e[80000]; const int n = fences_in(-1e7, -1e7, 1e7, 1e7, e, 80000); int runs = 0, gates = 0, by = 0; double metres = 0;
+    for (int i = 0; i < n; i++) {
+        FenceRun R[32]; const int m = fence_runs(e[i], R, 32); CHECK(m < 32, "fence %d is broken more often than it is drawn", e[i]);
+        for (int k = 0; k < m; k++) {
+            const double l = hypot(R[k].x1 - R[k].x0, R[k].z1 - R[k].z0); runs++; gates += R[k].gate; if (!R[k].gate) metres += l;
+            double s, lat; route_locate(route_howard_dempster, (R[k].x0 + R[k].x1) / 2, (R[k].z0 + R[k].z1) / 2, s, lat); by += lat > -(TRACK_SPACING + 8) && lat < 8;
+        }
+    }
+    CHECK(n > 1000 && gates > 100, "hardly a fence: %d edges, %d gates", n, gates); CHECK(!by, "%d stretches of farm fence by our tracks", by);
+    printf("farm fences: %d stretches, %.0f km, %d gates\n", runs, metres / 1000, gates);
+}
+// The player's Electroliner gains on the computer's trains ahead of it on its own track: none of them may be run into, nor come upon within 60 m, whatever
+// it does (src/nsl.cpp). Quarter-hour runs at the limits that ended in one before 0.3.0: a local at North Chicago, limiteds and an Electroliner before Howard.
+static void test_out_of_the_way() {
+    const struct { double mile, hour; } RUNS[] = {{56, 16.475}, {36, 7.28}, {36, 11.285}, {36, 12.29}};      // (southbound: only one passing track on the whole way)
+    WORLD_NO_BUILD = true; sim_init(); sim_other_trains(true); Sim& s = sim_get(); const RouteData& rd = *s.world.route; int met = 0, ahead = 0;
+    for (const auto& run : RUNS) {
+        sim_configure(26, 0, 1950, 157, run.hour * 3600, 1); s.train.s = run.mile * 1609.344; s.train.dir = -1; s.train.v = 0; double nearest = 1e9; int who = 0;
+        for (double t = 0; t < 960 && s.train.s > ROUTE_HOWARD + 400; t += 0.5) {
+            const double v = fmin(fmin(sim_limit_at(s.train.s, -1), 40) * 0.95, t * 0.6), front = s.train.s - v * 0.5; sim_step(0.5); s.train.s = front; s.train.v = -v; s.train.dir = -1;
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) {
+                double f, fv, len; int d; if (!nsl_train(s.nsl, k, f, d, fv, len) || d > 0 || s.nsl.trains[k].clear || s.nsl.trains[k].aside) continue;
+                const double before = front - (f + len), behind = f - (front + TRAIN_LENGTH), gap = fmax(before, behind);      // from my front to its rear; from its front to my rear
+                if (before > 0 && before < 3500) ahead++;
+                if ((gap < 0 || before > 0) && gap < nearest) { nearest = gap; who = s.nsl.trains[k].no; }
+            }
+        }
+        CHECK(nearest > 60, "southbound from mile %.0f at %.2f h: No. %d on the player's own track, %.0f m away at the nearest", run.mile, run.hour, who, nearest); met += nearest < 60;
+        CHECK(s.train.s < (run.mile - 14) * 1609.344, "southbound from mile %.0f: reached only mile %.1f", run.mile, s.train.s / 1609.344);
+    }
+    printf("trains on the player's track: %d runs, %d met, one in sight ahead for %.0f s\n", (int)(sizeof RUNS / sizeof *RUNS), met, ahead * 0.5);
+    WORLD_NO_BUILD = false; (void)rd;
+}
 // A short run for the quick check: out of the first station and a kilometre up the line,
 // drawing as it goes, with the same watch on meshes and loaded ground as the full drive.
 static void test_short_run() {
@@ -629,7 +666,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light();
+        test_route(); test_fences(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

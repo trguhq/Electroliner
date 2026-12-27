@@ -71,6 +71,7 @@ def apply(towers, hn_ht, yards, htw, hv, hk, proj, locate, sec_of, root, log=pri
     zones = [np.asarray(y_[8], float) for y_ in yards]
     recs = [None] * len(yards)
     for r_ in rec50:
+        if r_.get('gone'): continue                     # (taken off the map before its lines were read: tools/build_scene.py)
         q_ = np.array(proj(*r_['at']))
         hit = [j for j, o in enumerate(zones) if _inside(o, q_) or _seg_near(o, q_)[1] < 10.0]
         if len(hit) != 1: raise SystemExit('data/power_yards_1950.json: "%s" matches %d outlines' % (r_['name'], len(hit)))

@@ -91,20 +91,14 @@ def save(d):
 NOTE = ('Farm buildings read off the period air photographs by eye, 26 December 2026: place (x east, z south, metres), length, width, and the way the length lies (degrees from east towards '
         'south). Kinds by size, shadow and roof. whole: all of the farm is here, the scene has none of its own there. See tools/farmsteads.py.')
 def glass():
-    """the florists' glasshouses among the buildings of data/found_1950.json, bay by bay: a range is so many bays side by side, their ridges along its length or, "ridge": "width", across it. What is on each side of a bay goes with it"""
+    """the florists' glasshouses among the buildings of data/found_1950.json, bay by bay: a range is so many bays side by side, their ridges along its length or, "ridge": "width", across it. Which of them stand against one another is found where they are drawn (glass_bay, src/farm.cpp)"""
     out = []; p = os.path.join(ROOT, 'data/found_1950.json')
     for b in [b for q in json.load(open(p))['places'] for b in q['buildings'] if b['type'] == 'glass'] if os.path.exists(p) else []:
         l, w, way = b['length'], b['width'], b['way']
         if b.get('ridge') == 'width': l, w, way = w, l, way + 90
         n = b.get('bays') or max(1, int(round(w / 7.0))); g = math.radians(way); across = np.array([-math.sin(g), math.cos(g)])
         k = max(1, math.ceil(l / 62.0)); along = np.array([math.cos(g), math.sin(g)])              # (a record's length goes to 63 m: a longer range is so many pieces end to end)
-        for i, j in [(i, j) for i in range(n) for j in range(k)]: c = np.array([b['x'], b['z']]) + across * w * ((i + .5) / n - .5) + along * l * ((j + .5) / k - .5); out.append({'kind': 'glass', 'x': float(c[0]), 'z': float(c[1]), 'way': way, 'length': l / k, 'width': w / n, 'seed': (1 if i else 0) | (2 if i < n - 1 else 0)})
-    C = np.array([[b['x'], b['z']] for b in out]).reshape(-1, 2)
-    for i, b in enumerate(out):                                              # bays read one by one: is another beside this one?
-        g = math.radians(b['way']); e = np.array([math.cos(g), math.sin(g)]); d = C - C[i]
-        for j in np.nonzero(np.hypot(*d.T) < 40)[0]:
-            o = out[j]; t = float(d[j] @ np.array([-e[1], e[0]]))
-            if j != i and abs((o['way'] - b['way'] + 90) % 180 - 90) < 3 and abs(d[j] @ e) < 6 and abs(abs(t) - (b['width'] + o['width']) / 2) < 0.9: b['seed'] |= 1 if t < 0 else 2
+        for i, j in [(i, j) for i in range(n) for j in range(k)]: c = np.array([b['x'], b['z']]) + across * w * ((i + .5) / n - .5) + along * l * ((j + .5) / k - .5); out.append({'kind': 'glass', 'x': float(c[0]), 'z': float(c[1]), 'way': way, 'length': l / k, 'width': w / n})
     return out
 def glasshouses():
     """the glasshouses as places of their own, those within 35 m of one another together, for the tracer to lay a yard about (tools/trace_fields.py)"""
@@ -115,7 +109,7 @@ def main():
     F = farms(); rows = []; R = lambda v: ('%.2f' % v) + 'f'
     for i, f in enumerate(F):
         for b in f['buildings']: way = int(round(((b['way'] + 90) % 180 - 90) * 100)); rows.append((b['z'], '{%s,%s,%d,%d,%d,%d,%d}' % (R(b['x']), R(b['z']), way, min(255, round(b.get('high', b['length']) * 4)), min(255, round(b['width'] * 4)), KINDS.index(b['kind']), (i * 37 + 11) % 251)))
-    for b in glass(): rows.append((b['z'], '{%s,%s,%d,%d,%d,%d,%d}' % (R(b['x']), R(b['z']), int(round(((b['way'] + 90) % 180 - 90) * 100)), min(255, round(b['length'] * 4)), min(255, round(b['width'] * 4)), KINDS.index('glass'), b['seed'])))
+    for b in glass(): rows.append((b['z'], '{%s,%s,%d,%d,%d,%d,%d}' % (R(b['x']), R(b['z']), int(round(((b['way'] + 90) % 180 - 90) * 100)), min(255, round(b['length'] * 4)), min(255, round(b['width'] * 4)), KINDS.index('glass'), 0)))
     rows = [r for _, r in sorted(rows)]; whole = []
     for f in F:
         if f['whole']: c = hull(np.vstack([rect(b) for b in f['buildings']])).mean(0); r = max(np.hypot(*(rect(b) - c).T).max() for b in f['buildings']); assert r < 110, f['name']; whole.append((c[1], '{%s,%s,%s}' % (R(c[0]), R(c[1]), R(r + 6))))

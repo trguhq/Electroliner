@@ -12,6 +12,7 @@ function make() {
   const env = {
     m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp, m_log: Math.log,
     gfx_mesh_create(v, nv, i, ni) { const b = nv * 20 + ni * 4; st.meshes.set(st.next, b); st.meshBytes += b; if (st.meshBytes > st.peakMesh) st.peakMesh = st.meshBytes; return st.next++; },
+    gfx_mesh_room(nv, ni) { return env.gfx_mesh_create(0, nv, 0, ni); }, gfx_mesh_fill() {},
     gfx_mesh_destroy(id) { const b = st.meshes.get(id); if (b === undefined) return; st.meshBytes -= b; st.meshes.delete(id); },
     gfx_begin() { st.draws = 0; st.tris = 0; }, gfx_layer() {}, gfx_draw(id, p, first, count) { st.draws++; st.tris += count / 3; }, gfx_end() {},
   };

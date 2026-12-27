@@ -12979,7 +12979,7 @@ buildings, 121 low flat-roofed ones, 10 offices; and 91 ranges of glass. At Skok
 The most are at Skokie (Niles Center) and along old US 41 at Northfield, at North Chicago and Waukegan, Zion, Kenosha, Racine and on Milwaukee's edge. *ASSUMED:* storeys and use, from size, shadow and roof;
 that what stood in 1938 stood in 1950, and that what stood in 1956 did.
 
-**Glasshouses.** The flower growers' ranges about Skokie and Glenview: 202 bays of glass at 33 places, drawn as glass (`src/farm.cpp`), a range longer than 62 m end to end from several.
+**Glasshouses.** The flower growers' ranges about Skokie and Glenview: 202 bays of glass at 33 places (`src/farm.cpp`; how they are drawn since 0.3.0: "Glasshouses of glass one sees through", below), a range longer than 62 m end to end from several.
 
 **Streets.**
  - *Shown by the photographs* (`tools/streets_shown.py`, `data/streets_shown.json`). The scene leaves out a side street that no building of 1950 stands on, as laid later. About Skokie and many a town north of it
@@ -13092,3 +13092,119 @@ With four stations moved they were gone from the list, and only the browser chec
 **Left: where the line itself is off.** Seen against the photographs of 1938 to 1956 and the map's old right-of-way, 200 m at a time from Howard Street to Milwaukee, the line lies within 5 m of the roadbed but for three places: 25.5 to
 26.2 mi (up to 14 m west of it), 32.7 to 33.4 mi (up to 15 m west) and 42.3 to 42.5 mi (up to 10 m east), each a curve that was cut when the map's points were thinned (every point less than 15 m off the chord was dropped, `tools/build_route.py`).
 They want what the line south of Milwaukee was given.
+
+## Glasshouses of glass one sees through (0.3.0)
+
+The owner, 27 December: "greenhouses should be translucent glass". The flower growers' ranges (0.2.98: 202 bays at 33 places between 19.7 and 88.7 mi) were drawn with solid panes of a blue grey, the glass of their sides
+dark as boards, and nothing in them.
+
+**What is drawn now** (`farm_glasshouse`, src/farm.cpp). Panes drawn blended, each a shade of its own, 42 of 100 parts opaque in the roof and 36 in the walls, between white painted bars 1.3 m apart; the houses of a range open to one another, the
+gutter between two on posts; a floor of cinders; benches the length of the house with walks between, carnations, roses, chrysanthemums, seedlings or bare soil, a crop to each bay. More than 420 m from the track, and in the sections the lower render
+qualities build lean, the same glass without bars over one green bed. In winter the roofs are clear of snow and green shows through them, as over any heated house. *Source:* W. Scott, *The Florists' Manual*, "Greenhouse Benches": raised benches of
+cypress with two feet of air under them. *ASSUMED:* every height, the bars' and the walks' widths, the crops. Left out: ventilators, pipes, the whitewash of summer, lamps.
+
+**How the bays of a range meet** (`glass_bay`). Each finds for itself where another stands beside it or goes on from its end, and the two share a line halfway between what the record gives each; along the rest of its side it has a wall. Before, the
+generator told each bay which of its sides was taken, by the way its length was read, and the record then turned that way about for a house read as lying 90 to 180 degrees: 42 of the 202 had a wall where the next bay stood and none where the
+range ended, so that one saw in under the roof (88.32 mi). The level of a range goes by the lines the bays share: straight from end to end on the ground there, raised where the ground between stands higher (it came through the floor of 19 bays), the
+walls down to the ground wherever that lies.
+
+**A house in a glasshouse.** A stand-in building of the scene with a corner more than a metre inside one is left out (`glass_holds`): one at 21.48 mi. The brick workroom built against the same range, as on the photograph, stays.
+
+**One more** at 35.64 mi, on an estate at Lake Forest: the map has a greenhouse there, the parcel is of 1925, and the photograph of 1946 shows it 44 m long at the end of a kitchen garden. It had been drawn as a house.
+
+**Checks.** `GLASSCHECK=1 build/shot <dir> none` (new) goes over every bay: 203 bays, no fault; no ground through a floor, every wall in the ground, no gap or overlap where two meet, at most 0.09 m of a step there. No tree, tower or farm building stands
+in one; a street's walk at 21.51 mi runs under the floor of four. The view with the most of them has 15,500 triangles more than before, and 1.7 MB more mesh is held of 200; the farm buildings of a section are now shared out over the three frames its
+buildings are built in, and the longest step is as it was. Seen in a browser, in June, in January and at night.
+
+**Left:** two present-day greenhouses south of Howard Street that the map has and the scene draws as ordinary buildings (87 sq m beside the 'L' at 1.09 mi, and a university's at 4.89 mi, 1.6 km off): nothing is changed south of Howard Street.
+
+## The fields fenced on every side; the railroad's own fence without holes (0.3.0)
+
+The owner, 27 December: "the sides of fields dont have fences, only the side facing the tracks", and "there are a lot of gaps in the fences at places". Until now the only fence in the country was the railroad's.
+
+**The farm fences** (`tools/field_fences.py` -> `src/gen/fences.cpp`, drawn by `src/world.cpp` with the post and wire of the railroad's fence). Asked whether a field of crops had one as a field with animals did, the answer was: not necessarily. The rule,
+all of it *ASSUMED*: a pasture is fenced all round, and so is a hay field, which was pastured in its turn; ploughed land along the roads and wherever it ends, but not between two crops side by side, unless the photograph has a row of trees there; a market garden
+lies open but for a neighbour's fence; none between narrow strips. A fence is broken where a street, a lane, a path, a track, water or a building stands in its way, and a fenced field has a gate, 14 feet, near a corner: on a street, or else to the farmyard, or to the next
+field. *Source:* Illinois Extension, "Fencerows: a lost practice worth reviving": they were common all over the state until the 1970s and went as the livestock did. That cattle were turned into the stubble after the harvest, the reason ploughed land is fenced
+from a road, is general knowledge, not found in a source.
+
+The table is made for one set of fields (a fingerprint of the edges is in it): `tools/field_fences.py` is run after every change of the fields, the streets, the farm buildings or the side tracks, and the quick tests fail if it was not.
+
+**The railroad's fence** broke off for up to 300 m wherever a street came near, whether or not it crossed, and at every end of a street that ran out against the right of way. It now has a table of its own (`RAIL_FENCE`): 138.6 km on the two sides together from Howard Street to
+Milwaukee, broken 153 times, each time by something that stands there (a level crossing, a street under or over the line, a station's walk, a yard or side track, a building, water, the navy's camps) or because no
+farm land lies along it for more than 300 m. A street that runs beside the railroad's land does not end it: what lies across that street counts. `python3 tools/field_fences.py check` lists every break and what makes it.
+
+## No road across a field (0.3.0)
+
+The owner, 27 December: "there are a number of places where road cuts through fields". Of 1,261 km of street north of Howard Street 32 ran inside a field; now none does (275 m of farm lanes and walks do). There were three causes.
+
+**Streets were judged a second time.** Which of today's streets were there about 1950 is settled before the scene is built. `tools/trace_fields.py` judged them again, by the light line a road makes on the photograph, and ran the crops across those it did not find, though the
+scene went on drawing them: 186 streets. Now every street of the scene bounds the fields.
+
+**Short pieces were passed over**, those of less than 24 m, too short to be judged that way: 1,155 of them, 15 km, where the map or the scene builder cuts a street up. The field ran over the roadway there: at 32.72 mi a stand of
+grain filled half of one 40 m from the track, with the cars driving along its edge.
+
+**Streets that were not there.** Each street that ran in a field, and each with no building of 1950 along it that hardly shows on the photograph (within 500 m of the track every one, further off the doubtful ones), was looked at on its own, with the dates of the houses along it: 30 km of
+street came out or were cut back to the part that was there (`data/found_1950.json`: `ways_out`, `parts`; a cut may now fall between two points of the map's street). Among them the west ends of the Skokie and Glenview streets, Valley and Buena Roads at Lake Forest, the streets
+of Zion and Winthrop Harbor beyond their last houses, those of Kenosha south of 79th Street and of Racine beyond 26th Street, and at Racine a subdivision (68.6 to 69.0 mi) that the photograph of August 1956 shows being built: the photographs of Wisconsin are of 1956, so that a
+street on them is no proof for 1950. **At the Nash plant** 56th Street and 28th Avenue, laid when it had been pulled down, ran through its walls and yard; east of the track the ground of the street stood up through a roof. The other way about, houses dated 1940 to 1950
+kept some that the photograph of 1938 has not: Fairway Drive and Bunker Lane by the golf club at Glenview, Meadowood Lane at Northfield, part of Luna Avenue at Skokie.
+
+**As they ran then** (eight pieces, `streets` marked by: roads): Hybernia Drive at Highland Park with the curve it had from Half Day Road down to Ridge Road, the south end of Dell Road, the lane that Niles Avenue at Lake Forest follows brought out to US 41, Salem Boulevard at Zion carried on to
+the circle, an estate lane at Northbrook, and two streets in two pieces with a block between them.
+
+**Left:** streets more than 500 m from the track that run through woods and show on the photograph for most of their way were taken as they are; and south of Howard Street nothing was touched (Kilbourn and Kenneth Avenues at Skokie, 600 and 800 m off, run on over open land there).
+
+**Found on the way, not changed:** at Lake Bluff the line itself lies up to 43 m inside the curve the photograph of 1946 shows, from 40.02 to 40.26 mi. It belongs with the three curves named above.
+
+## Substations and power lines that came later (0.3.0)
+
+The owner, 27 December: "8 miles north of howard houses inside electrical substation fence". At 24.65 mi the scene had both: today's Elmwood substation from the map, and the farm of eight buildings that the photograph of 1938 shows on the same ground. The yard is out
+(`data/power_yards_1950.json`), *ASSUMED* later than 1950. All the other yards were then held against the photographs. Three more came later: one at 65.8 mi, 1,100 m off (ploughed fields in August 1956), Branch at 85.6 mi, 700 m off (fields in the spring of 1951), and the
+switchyard of the Oak Creek power plant at 79 mi, 3 km off (the plant of 1953: general knowledge). Niles Center's and Kenosha's show switchgear and stay; three between 2.4 and 3.2 km off have no photograph.
+
+**The lines that led to them.** With the yards gone two rows of towers ended in the air, and the photographs show why. A tower stands out on them, a bright footing with a long shadow. (`lines` in the same file, applied as `tools/build_scene.py` reads today's map.)
+
+- *Kenosha to Racine:* every tower from 62.1 to 65.8 mi is on the photograph of August 1956, and those beyond the place of the later yard too: the line went on past it, and now does.
+- *Racine to Lakeside, Milwaukee's old power station at St. Francis:* it came up to our track from the south-west, crossed it at 78.9 mi, ran beside it on the right to 81.75 and left it there for the north; the photograph of spring 1951 shows eight of its towers on the way out and two
+  more faintly, in spans of 185 to 200 m with one of 93 m over a road. Beyond the last of them, 1 km from our track, its course is *ASSUMED*: straight for Lakeside, drawn until it is 3 km off.
+- *Oak Creek to Branch and Allerton:* today's line crosses our track at 82 mi and stands beside it, on the left, to 85.1. Not one of its 38 towers is on the photograph of 1951. Out, with the lines from the plant to our track at 80 mi.
+
+`tools/tower_audit.py` counts a line's loose end as a fault only within 2.5 km of the track. **Not looked at so:** the lines of Illinois, and Racine's own west of 69.9 to 78.8 mi.
+
+## Short stops of the picture north of Lake Forest (0.3.0)
+
+The owner, 27 December: "there is stuttering again starting 18 miles north of howard st". Measured in the page's own program: from 37 mi on each 200 m of the world came to 3 to 7 MB, with the farm land and the houses added in 0.2.98, and all of it was handed to the graphics card in one frame, every five
+seconds at 85 mph; and a level crossing's paving or a yard's tracks could take one step of the building 20 to 45 ms.
+
+**What is done now.** A section is built in 16 kinds of step, the costly ones shared out over up to eight frames (`STEP_SHARES`, src/world.cpp); its meshes are packed 160,000 vertices at a time and handed over 256 KB a frame, into buffers made beforehand (`gfx_mesh_room`,
+`gfx_mesh_fill`); a crossing looks only at the tracks that matter to the piece in hand. A section that runs late takes up to four steps a frame, so that nothing is missing when the train gets there. *What is drawn is the same to the last vertex:* a fingerprint of
+every section's meshes, built at once and step by step, against the version before.
+
+**What was slow in itself.** Measured frame by frame, four things took one step of the building up to 27 ms after that. The ground's fall to a water body was worked out afresh for the same 50 m square some fifty times by every street and tree beside it (Racine's river: a street of six points
+took 20 ms); it is kept now, square by square (`WDROP`). The streets a section two further on also asks for are made ready beforehand like the rest, a few a frame (`road_memo_ahead`; near the end of the line every street beyond it is filed under the last section: 27 ms). Trees, gravestones and
+water are three shares, walls, wire and towers three more. The gravel of a substation asked for each of its places four times.
+
+| Under Node, 60 frames a second, whole line from Howard Street | 0.2.99 | 0.3.0 |
+|---|---|---|
+| frames over 16 ms, of 219,001 | 47 | 2 |
+| the longest | 37 ms | 18 ms |
+| the most handed to the graphics card in one frame | 7 MB | 0.5 MB, once 1.4 (the terminal's lamplight) |
+
+(The program's own time only, without the drawing; the machine it runs on is slower or faster than the player's.) `RUNCOST` in `tools/shot.cpp` lists the slowest frames of a run and what was built in them: over the whole line both ways none is over 16 ms.
+Fingerprints of all 754 sections of the main line, whole and step by step, at Ultra and at Low, and of the Evanston line's 180, are the same as before these changes.
+
+## No slower train in the player's way (0.3.0)
+
+The owner, 27 December: "i ran into a 700 series running south on the electroliner? sometimes no place for it to get out of the way?" There was none: southbound the whole line has one passing track a train can stand in (Six Mile Road, 78 mi). A train ahead that had no track to reach ran on in front at 80 mph and the
+restrictions, and was caught: of 38 runs of an Electroliner from Milwaukee at the limits, one begun every half hour of the day, 27 trains were run into; of 38 northbound, 6.
+
+**The rule now** (src/nsl.cpp, north of the 'L'). A train that can be clear of the main in a passing track in time goes there, as before. One that cannot is taken off the line, as if held at a station further on, while it is out of sight of the player's train (3.6 km; trains are drawn to 3.5). One already in sight runs ahead,
+faster than the player whatever that makes, until it is out of sight. None is sent out of a station in front of the player's train coming up behind it, and none is standing where a run begins. *This is not railroading:* a dispatcher would have held the Electroliner.
+
+**Checks.** `RUNSINTO` in `tools/shot.cpp` (new) drives the line at any hour from any mile and reports each train come upon within 60 m: none in 38 runs southbound from Milwaukee, 70 southbound and 70 northbound from places all along the line. Four quarter-hour runs of it are in the quick tests; by the old rule two of them end in a train.
+
+## Checks of 0.3.0 as a whole
+
+The quick tests; the whole line driven both ways (the seven known failures, of two long rides the test's clock cuts off, and no other); the field check for a day in July and one in January; every glasshouse bay; the tower audit; the free camera flown on both lines; the page
+in a browser. South of Howard Street every table of the scene is the same as in 0.2.99.

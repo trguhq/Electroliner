@@ -1,13 +1,33 @@
 {
- "note": "The power company's substations beside the line as they stood about 1950, where that differs from today's map (tools/power_yards.py reads this; docs/DATA.md, 'The substations' own structures'). A record is matched to today's outline by a point inside it. in_1950 false: the yard is not drawn, and what today's map hangs on it goes with it. outline_1950: the fence then, in place of today's. drop / keep: map nodes that are left out, or kept as towers, whatever the rule says. link: towers joined in this order where a line ran through before the yard was built.",
+ "note": "The power company's substations beside the line as they stood about 1950, where that differs from today's map (tools/power_yards.py reads this; docs/DATA.md, 'The substations' own structures'). A record is matched to today's outline by a point inside it. in_1950 false: the yard is not drawn, and what today's map hangs on it goes with it. outline_1950: the fence then, in place of today's. drop / keep: map nodes that are left out, or kept as towers, whatever the rule says. link: towers joined in this order where a line ran through before the yard was built. gone true (with in_1950 false): the yard is taken off the map before its lines are read; what they did then is in `lines`.",
  "yards": [
   {
    "name": "Niles Center (Skokie) substation, No. 85, Public Service Company of Northern Illinois",
    "today": "ComEd Skokie-Oakton Street 138 kV substation (TSS 85)",
-   "at": [42.02362, -87.71398],
+   "at": [
+    42.02362,
+    -87.71398
+   ],
    "in_1950": true,
    "built": "1923 (the terminal of the company's first 132,000 volt line, Waukegan to Niles Center; a second line of 1927 went on from here by cable to Northwest Station); rebuilt 1958 as 'New Skokie Substation 85'",
-   "outline_1950": [[42.023866, -87.713689], [42.023866, -87.711851], [42.023151, -87.711866], [42.023141, -87.713689]],
+   "outline_1950": [
+    [
+     42.023866,
+     -87.713689
+    ],
+    [
+     42.023866,
+     -87.711851
+    ],
+    [
+     42.023151,
+     -87.711866
+    ],
+    [
+     42.023141,
+     -87.713689
+    ]
+   ],
    "outline_basis": "ESTIMATED from the 1938-39 air photograph: the tract's west boundary (the west edge of a fenced rectangle of bare ground, 56 by 77 m) and, east of it, dark structures where today's lattice bus structure stands; north, south and east as today's fence. Today's yard runs 170 m farther west (a 1958-72 extension: the tile-roofed house there first appears in the 1972 revision of the USGS sheet).",
    "sources": [
     "Investment News, vol. 22 no. 26, 27 December 1924, 'Growth in 1923': 'Completion of a 132,000 volt steel tower transmission line from Waukegan to Evanston, a distance of 27 miles, was a notable achievement' (archive.org, investmentnewswe2226fore)",
@@ -23,12 +43,40 @@
   {
    "name": "Skokie Substation 88 (Church Street), the 138 kV yard east of the track",
    "today": "ComEd Skokie 138 kV substation (TSS 88), 5100 W. Church Street",
-   "at": [42.04989, -87.75491],
+   "at": [
+    42.04989,
+    -87.75491
+   ],
    "in_1950": false,
    "built": "after 1938-39 and before July 1958; most likely 1957-58, with the lines' 'planned expansion this year of three 138-kv lines to six' (not established: ASSUMED not there in 1950)",
-   "drop": [[42.05151, -87.75427]],
-   "keep": [[42.05040, -87.75536]],
-   "link": [[[42.04967, -87.75512], [42.05040, -87.75536], [42.05156, -87.75573]]],
+   "drop": [
+    [
+     42.05151,
+     -87.75427
+    ]
+   ],
+   "keep": [
+    [
+     42.0504,
+     -87.75536
+    ]
+   ],
+   "link": [
+    [
+     [
+      42.04967,
+      -87.75512
+     ],
+     [
+      42.0504,
+      -87.75536
+     ],
+     [
+      42.05156,
+      -87.75573
+     ]
+    ]
+   ],
    "link_basis": "ASSUMED: the east tower line ran straight through; today's towers nearest the place are taken as its towers (spans of 80 and 135 m, where the line's rhythm is 150 m: the towers here were probably set again when the yard was built).",
    "sources": [
     "ILHAP Cook County 1938-39 air photograph (ISGS): open ground, a lumber yard west of the tracks and a row of sheds east of them",
@@ -40,13 +88,284 @@
   {
    "name": "Skokie Substation 88 (Church Street), the 345 kV yard west of the track",
    "today": "ComEd Skokie 345 kV substation (TSS 88)",
-   "at": [42.05042, -87.75635],
+   "at": [
+    42.05042,
+    -87.75635
+   ],
    "in_1950": false,
    "built": "about 1974-75 (not on the USGS sheet of 1963 nor in its 1972 revision; its 345/138 kV autotransformer 82 was installed in 1975 and that transformer's 138 kV breaker in 1974)",
    "sources": [
     "USGS 1:24,000 Park Ridge sheet, 1963, revised 1972: house lots and a power line west of the track, no substation",
     "PJM, TEAC ComEd supplemental projects, 5 August 2025, need ComEd-2024-021: '345/138 kV autotransformer 82 at Skokie was installed in 1975', its 138 kV oil circuit breaker in 1974"
    ]
+  },
+  {
+   "name": "Elmwood substation, 3620 Lake Avenue, Wilmette",
+   "today": "ComEd Elmwood 138 kV substation",
+   "at": [
+    42.08194,
+    -87.7652
+   ],
+   "in_1950": false,
+   "built": "after 1938-39 (not established when: ASSUMED not there in 1950)",
+   "sources": [
+    "ILHAP Cook County 1938-39 air photograph (ISGS): a farm on the ground, its house, barn and six other buildings (they stand in the scene, tools/farmsteads.py), and no yard",
+    "OpenStreetMap way 24887190 (today's outline)"
+   ]
+  },
+  {
+   "name": "A 138 kV substation 1,100 m from the line at 65.8 miles, Racine County",
+   "today": "(no name on the map)",
+   "at": [
+    42.65249,
+    -87.8418
+   ],
+   "in_1950": false,
+   "built": "after August 1956",
+   "sources": [
+    "Air photograph of August 1956: ploughed fields on the ground",
+    "OpenStreetMap way 404831928 (today's outline)"
+   ],
+   "gone": true
+  },
+  {
+   "name": "Branch substation, 700 m from the line at 85.6 miles, Milwaukee County",
+   "today": "Branch 138 kV substation",
+   "at": [
+    42.92068,
+    -87.92207
+   ],
+   "in_1950": false,
+   "built": "after the spring of 1951",
+   "sources": [
+    "Milwaukee County air photograph, spring 1951: ploughed fields on the ground",
+    "OpenStreetMap way 370745670 (today's outline)"
+   ],
+   "gone": true
+  },
+  {
+   "name": "Oak Creek power plant's switchyard, 3,100 m from the line at 79 miles, Milwaukee County",
+   "today": "Oak Creek substation",
+   "at": [
+    42.842477,
+    -87.834531
+   ],
+   "in_1950": false,
+   "gone": true,
+   "built": "with the power plant, whose first unit ran in September 1953 (general knowledge, not looked up)",
+   "sources": [
+    "Milwaukee County air photograph, spring 1951, and air photograph of August 1956, Racine County: which of the lines that lead to it today stood then (see lines)"
+   ]
   }
- ]
+ ],
+ "lines": {
+  "note": "Today's high-tension lines as they ran about 1950, where the air photographs show it (tools/build_scene.py applies this to the map's `power=line` ways as it reads them; docs/DATA.md, 'Substations that came later'). A tower shows on them as a bright footing with a long shadow. out: ways none of whose towers stood. part: a way of which only these nodes stood, first and last. strung: a line no way of today's map has, from a node of one way over the points given to a node of another; its towers stand at the points. North of Kenosha only: the lines of Illinois have not been looked at so.",
+  "out": [
+   1444237018,
+   1444237019,
+   1444237020,
+   1444237021,
+   1444237022,
+   1444237023,
+   1444237024,
+   683026025,
+   407141514,
+   407141515,
+   407141516,
+   407141517,
+   683026030,
+   683026031,
+   1042495325,
+   1042495326,
+   1042495327,
+   1042751165,
+   1042751166,
+   1042751167,
+   1042751168,
+   1042751169,
+   1042751170,
+   1042751171,
+   1042751172,
+   1042751173,
+   1042751174,
+   1042751175,
+   360052493,
+   683026018,
+   370745669,
+   370745671,
+   262113805
+  ],
+  "out_basis": "The taps of the substation at 65.8 miles (not there in August 1956); the lines from Oak Creek's plant (1953) to our track at 80 miles; the line beside our track from 82.0 to 85.1 miles and on to Branch and Allerton: none of its 38 towers from 81.98 to 85.66 miles is on the photograph of spring 1951. Way 360052493 and the ways within the plant are left out with them, not looked at (1.7 km off and more).",
+  "part": {
+   "658226463": [
+    0,
+    86
+   ],
+   "1042495328": [
+    0,
+    14
+   ]
+  },
+  "part_basis": "The old line from Racine beside our track, 79.0 to 81.75 miles, right of it: on the photographs of August 1956 (to 79.71 miles) and spring 1951 (80.3 to 81.75 miles). Its last node of today turns off to Oak Creek, and the last five of the other way cross our track to the later line.",
+  "strung": [
+   {
+    "name": "Kenosha to Racine, past the later substation at 65.8 miles",
+    "from": [
+     423730650,
+     0
+    ],
+    "to": [
+     404831927,
+     0
+    ],
+    "basis": "Both ways' towers stand on the photograph of August 1956 on either side of the place, where the substation is not: the line went through. ASSUMED there in 1950."
+   },
+   {
+    "name": "Racine to Lakeside, beside our track at 80.0 miles",
+    "from": [
+     658226463,
+     86
+    ],
+    "to": [
+     1042495328,
+     0
+    ],
+    "basis": "The line beside our track went on along it (ASSUMED: no footing shows in the wet wood there, 79.8 to 80.2 miles)."
+   },
+   {
+    "name": "Racine to Lakeside, from our track at 81.75 miles north and north-east",
+    "from": [
+     1042495328,
+     14
+    ],
+    "pts": [
+     [
+      42.871481,
+      -87.888045
+     ],
+     [
+      42.872318,
+      -87.888027
+     ],
+     [
+      42.874081,
+      -87.887913
+     ],
+     [
+      42.87589,
+      -87.887839
+     ],
+     [
+      42.877699,
+      -87.887783
+     ],
+     [
+      42.879508,
+      -87.887718
+     ],
+     [
+      42.881262,
+      -87.887602
+     ],
+     [
+      42.882899,
+      -87.887518
+     ],
+     [
+      42.884681,
+      -87.88744
+     ],
+     [
+      42.88648,
+      -87.887348
+     ],
+     [
+      42.888026,
+      -87.886764
+     ],
+     [
+      42.889566,
+      -87.886185
+     ],
+     [
+      42.891006,
+      -87.885303
+     ],
+     [
+      42.892533,
+      -87.884574
+     ],
+     [
+      42.894059,
+      -87.883845
+     ],
+     [
+      42.895586,
+      -87.883115
+     ],
+     [
+      42.897113,
+      -87.882386
+     ],
+     [
+      42.898639,
+      -87.881657
+     ],
+     [
+      42.900166,
+      -87.880927
+     ],
+     [
+      42.901692,
+      -87.880198
+     ],
+     [
+      42.903219,
+      -87.879469
+     ],
+     [
+      42.904745,
+      -87.878739
+     ],
+     [
+      42.906272,
+      -87.87801
+     ],
+     [
+      42.907799,
+      -87.877281
+     ],
+     [
+      42.909325,
+      -87.876552
+     ],
+     [
+      42.910852,
+      -87.875822
+     ],
+     [
+      42.912378,
+      -87.875093
+     ],
+     [
+      42.913905,
+      -87.874364
+     ],
+     [
+      42.915431,
+      -87.873634
+     ],
+     [
+      42.916958,
+      -87.872905
+     ],
+     [
+      42.918485,
+      -87.872176
+     ]
+    ],
+    "basis": "Milwaukee County air photograph, spring 1951: footings and shadows at the points 1 to 3 and 6 to 10; 4, 5 and 11 are set at even spans (ASSUMED; the first two lie in a gravel digging); 12 and 13 are faint. From there ASSUMED: straight on toward the Lakeside power station at St. Francis, in spans of 180 m, as far as 3 km from our track."
+   }
+  ]
+ }
 }

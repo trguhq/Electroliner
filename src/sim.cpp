@@ -1112,6 +1112,7 @@ static void build_block_signals() {
 static double train_len();
 // what the CTA's trains need to know of the player's: which of the route's tracks it is on, and where
 static const double FREE_PARK_S = -60000;     // where the player's train stands while the free camera is out (sim_free_camera)
+static void nsl_tell_player();
 static void cta_tell_player() {
     if (g->freeCam) { cta_player(g->cta, 0, FREE_PARK_S, 1, 0, 0, g->freeEye); return; }      // (no train in their way; the eye, for where they may come on unseen)
     const Train& t = g->train; const RouteData& rd = *g->world.route;
@@ -2065,6 +2066,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
     // (the North Shore's own timetable trains: on a line of its own, its timetable runs them as far as Howard, where the
     // line leaves theirs; src/gen/timetable_<line>.cpp)
+    nsl_tell_player();
     nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
     cta_tell_others(true);
     g->branches = Branches{}; g->branches.lastClock = -1;
@@ -2344,8 +2346,18 @@ void sim_key(int key, int down) {
     if (key == KEY_RESET) sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours);
 }
 
+// what the North Shore's own trains know of the player's (a freight on the yards' tracks is on the main line, for the trains
+// that keep clear of the player's, only while some of it is on its own main track)
+static void nsl_tell_player() {
+    const Train& t = g->train; double plen = train_len(), h0, h1;
+    if (g->mv && !fm_holds(move_leg(), g->mvArc, plen, t.dir > 0 ? 0 : 1, 0, &h0, &h1)) plen = 0;
+    nsl_player(g->nsl, t.s, t.dir, plen, m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
+    nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
+}
+double SIM_STEP_MS[SIM_STEP_PARTS];      // (the tools, which give a clock: WORLD_CLOCK. What each part of the last step took, ms: the CTA's trains, ours, the branches', the road vehicles, the world, the rest)
 void sim_step(double dt) {
-    Train& t = g->train;
+    Train& t = g->train; double lapT = WORLD_CLOCK ? WORLD_CLOCK() : 0; if (WORLD_CLOCK) for (double& k : SIM_STEP_MS) k = 0;
+    auto lap = [&](int k) { if (!WORLD_CLOCK) return; const double n = WORLD_CLOCK(); SIM_STEP_MS[k] += n - lapT; lapT = n; };
     if (g->freeCam) free_cam_step(dt);                  // (no train of the player's: the camera goes where it is sent)
     else if (g->turn) turn_step(dt);                    // (the computer has the train: Roosevelt Road's centre track)
     else {
@@ -2413,21 +2425,16 @@ void sim_step(double dt) {
             }
             traffic_moves(*g->traffic, ml, ma, mb, nm);
         }
-        traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt);
+        lap(5); traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt); lap(3);
     }
     cta_tell_player(); cta_tell_others();
-    cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
-    {   // (a freight on the yards' tracks is on the main line, for the trains that keep clear of the player's, only while some of it is on its own main track)
-        double plen = train_len(), h0, h1;
-        if (g->mv && !fm_holds(move_leg(), g->mvArc, plen, t.dir > 0 ? 0 : 1, 0, &h0, &h1)) plen = 0;
-        nsl_player(g->nsl, t.s, t.dir, plen, m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
-        nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
-    }
-    nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
+    cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt); lap(0);
+    nsl_tell_player();
+    nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0); lap(1);
     { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); if (g->mv) { pf.p = fm_point(move_leg(), g->mvArc); pb.p = fm_point(move_leg(), g->mvArc - train_len()); } g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
-    world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
+    lap(2); world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
     if (g->freeCam) world_eye(g->world, g->freeEye, 1);
-    float* H = g->hud;
+    lap(4); float* H = g->hud;
     H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
@@ -2467,6 +2474,7 @@ void sim_step(double dt) {
         H[HUD_SIGNAL] = best < 0 || g->mv ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
         { double od; int ono; int ost = nsl_order(&od, &ono); if (!ost && g->freight && !g->freeCam) ost = player_move_notice(rd, &od, &ono); H[HUD_ORDER] = (float)ost; H[HUD_ORDER_DIST] = (float)od; H[HUD_ORDER_NO] = (float)ono; }
     }
+    lap(5);
 }
 
 struct View { V3 eye, r, u, b; double tanW, tanH, nearZ, farZ; };      // the eye, its right, up and back; half the picture's width and height at unit distance, its near and far planes
@@ -3184,7 +3192,7 @@ void sim_draw(int w, int h) {
     auto crops = [&]() {
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i]; if (!s.loaded || !s.crops.id) continue;
-            if (length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) < MELT_END + SECTION_LEN / 2 + STRIP_HALF) draw(v, s.crops, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_MELT);
+            if (world_crops_off(g->world, i, eye) < MELT_END) draw(v, s.crops, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_MELT);
         }
     };
     for (int i = 0; i < g->world.nsections; i++) {

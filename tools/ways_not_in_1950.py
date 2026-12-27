@@ -16,7 +16,7 @@ WAYS_NOT_IN_1950 = {21822942, 21857266, 187355540, 582944125, 582944138, 6960772
                     1267964956, 1267964957, 1267964958, 1267964959, 1267964960, 1267964961,
                     21879948, 21854596, 21832178}
 # ... and the streets laid out since over farm land whose fields have been traced from the period photograph (tools/trace_fields.py)
-import json as _json, os as _os
+import json as _json, math as _math, os as _os
 _D = lambda f: _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', f)))
 WAYS_NOT_IN_1950 |= {w[0] for w in _D('later_streets_1951.json')['ways']}
 WAYS_NOT_IN_1950 |= set(_D('navy_camps.json')['ways_out'])      # today's streets where the navy's camps stood at Great Lakes, whose own are in that file (tools/navy_camps.py)
@@ -25,11 +25,14 @@ WAYS_NOT_IN_1950 |= {w[0] for w in _L['ways']}
 # ... or that then reached only part of their length (tools/later_streets.py): way: its first and last point of 1950
 PART_IN_1950 = {w[0]: (w[1], w[2], w[3]) for w in _L['parts']}
 def as_in_1950(e):
-    """a way of the map cut back to the part that was there (its points and nodes; only if it still has as many as when the part was found)"""
+    """a way of the map cut back to the part that was there (its points and nodes; only if it still has as many as when the part was found). A cut may
+    fall between two points: 5.24 is that far on the way from point 5 to point 6, and gets a point and a node of its own there"""
     p = PART_IN_1950.get(e.get('id'))
     if p and len(e.get('geometry') or ()) == p[2]:
-        e['geometry'] = e['geometry'][p[0]:p[1] + 1]
-        if len(e.get('nodes') or ()) == p[2]: e['nodes'] = e['nodes'][p[0]:p[1] + 1]
+        g, a, b = e['geometry'], p[0], p[1]; i, j = _math.ceil(a), _math.floor(b); own = len(e.get('nodes') or ()) == p[2]
+        at = lambda t: {k: g[int(t)][k] + (g[int(t) + 1][k] - g[int(t)][k]) * (t - int(t)) for k in ('lat', 'lon')}
+        e['geometry'] = ([at(a)] if a < i else []) + g[i:j + 1] + ([at(b)] if b > j else [])
+        if own: e['nodes'] = ([-2 * e['id']] if a < i else []) + e['nodes'][i:j + 1] + ([-2 * e['id'] - 1] if b > j else [])
     return e
 # Streets of 1950 that today are carried on a bridge over one of those: Sheridan Road over the 24th Street connector at
 # North Chicago. In 1950 the street lay on the ground there (the cut beneath is filled by tools/ground_1950.py), so the

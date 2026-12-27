@@ -9,7 +9,7 @@
 struct SMesh { Vertex* v; u32* idx; int nv, ni; bool used; };
 static SMesh* meshes; static int nmeshes, live;
 static int W, H; static u8* color; static float* depth;
-static float env[ENV_FLOATS]; static long tris, calls, sent, vsent, liveBytes;
+static float env[ENV_FLOATS]; static long tris, calls, sent, vsent, liveBytes, handed;
 
 const u8* soft_pixels() { return color; }
 int soft_live_meshes() { return live; }
@@ -18,26 +18,42 @@ long soft_draw_calls() { return calls; }
 long soft_triangles_sent() { return sent; }
 long soft_vertices_sent() { return vsent; }
 long soft_live_bytes() { return liveBytes; }
+long soft_bytes_handed() { return handed; }
 static bool farClip;
 void soft_far_clip(bool on) { farClip = on; }
 
-int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) {
+int gfx_mesh_room(int nv, int ni) {
     int id = -1;
     for (int i = 0; i < nmeshes; i++) if (!meshes[i].used) { id = i; break; }
     if (id < 0) { meshes = (SMesh*)realloc(meshes, sizeof(SMesh) * (size_t)(nmeshes + 1)); id = nmeshes++; }
     SMesh& m = meshes[id];
-    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv);
+    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv); m.idx = (u32*)malloc(4 * (size_t)ni);
+    m.nv = nv; m.ni = ni; m.used = true; live++; liveBytes += 20L * nv + 4L * ni;
+    return id + 1;
+}
+void gfx_mesh_fill(int id, int v0, const GpuVertex* g, int nv, int i0, const u32* idx, int ni) {
+    SMesh& m = meshes[id - 1];
     for (int i = 0; i < nv; i++) {             // unpacked as the shader does: the direction made whole, times the length
-        Vertex& x = m.v[i]; const GpuVertex& o = g[i];
+        Vertex& x = m.v[v0 + i]; const GpuVertex& o = g[i];
         float d[3], dl = 0, l = o.n[3] / 127.0f * 4;
         for (int k = 0; k < 3; k++) { d[k] = o.n[k] / 127.0f; dl += d[k] * d[k]; }
         dl = sqrtf(dl);
         for (int k = 0; k < 3; k++) { x.p[k] = o.p[k]; x.n[k] = dl > 1e-6f ? d[k] / dl * l : 0; }
         for (int k = 0; k < 4; k++) x.c[k] = o.c[k];
     }
-    m.idx = (u32*)malloc(4 * (size_t)ni); memcpy(m.idx, idx, 4 * (size_t)ni);
-    m.nv = nv; m.ni = ni; m.used = true; live++; liveBytes += 20L * nv + 4L * ni;
-    return id + 1;
+    if (ni) memcpy(m.idx + i0, idx, 4 * (size_t)ni);
+    handed += 20L * nv + 4L * ni;
+}
+int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) { const int id = gfx_mesh_room(nv, ni); gfx_mesh_fill(id, 0, g, nv, 0, idx, ni); return id; }
+unsigned long long soft_mesh_print(int id) {      // (of its triangles whatever order they come in: the sum of each one's own)
+    if (!id) return 0;
+    const SMesh& m = meshes[id - 1]; unsigned long long sum = (unsigned long long)m.ni;
+    for (int t = 0; t + 2 < m.ni; t += 3) {
+        unsigned long long h = 1469598103934665603ull;
+        for (int k = 0; k < 3; k++) { const u8* p = (const u8*)&m.v[m.idx[t + k]]; for (size_t i = 0; i < sizeof(Vertex); i++) h = (h ^ p[i]) * 1099511628211ull; }
+        sum += h;
+    }
+    return sum;
 }
 void gfx_mesh_destroy(int id) {
     SMesh& m = meshes[id - 1];

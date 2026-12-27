@@ -186,5 +186,6 @@ V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);
 // planet k: 0 Mercury, 1 Venus, 2 Mars, 3 Jupiter, 4 Saturn
 V3 planet_direction(int k, int year, int dayOfYear, double clockSeconds, double dstHours, double* magnitude);
 V3 moon_direction(int year, int dayOfYear, double clockSeconds, double dstHours, double* litFraction);
+const int SIM_STEP_PARTS = 6; extern double SIM_STEP_MS[SIM_STEP_PARTS];      // (the tools: src/sim.cpp)
 void sim_step(double dt);          // advance without drawing
 void sim_draw(int w, int h);

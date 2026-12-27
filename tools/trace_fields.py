@@ -272,12 +272,15 @@ def trace(st):
     s0, s1, source, season = st; (roads, blds, rows), L, row, areas = world(); A0, A1 = int(max(s0 * 1609.344 - 1400, 0) / 5), int((s1 * 1609.344 + 1400) / 5); line = L[A0:A1]; q = L[int(s0 * 1609.344 / 5) - 60:int(s1 * 1609.344 / 5) + 60]
     x0, z0 = np.floor(q.min(0) - REACH - 60); x1, z1 = np.ceil(q.max(0) + REACH + 60); im = photo((x0, x1, z0, z1), source); Hm, Wm = im.shape; smooth = nd.gaussian_filter(im, 1.2); tone = lambda p: nd.map_coordinates(smooth, [p[:, 1] - z0 - .5, p[:, 0] - x0 - .5], order=1, mode='nearest')
     near = lambda q, m: (q[:, 0] > x0 - m) & (q[:, 0] < x1 + m) & (q[:, 1] > z0 - m) & (q[:, 1] < z1 + m); seen = []; gone = []; tilt = []; spread = max(np.percentile(im[im > 0], 75) - np.percentile(im[im > 0], 25), 12) if (im > 0).any() else 49
-    for q, w, k in roads:                                    # a road the photograph shows is a light line with darker ground either side
-        if k > 3 or not near(q, 0).any(): continue
-        d = dens(q); d = d[near(d, -20)]
-        if len(d) < 12: continue
+    # Every street of the scene bounds the fields. Which of today's streets were there is settled before the scene is built (tools/later_streets.py,
+    # data/found_1950.json); until 27 December 2026 they were judged here a second time, by the light line a road makes on the photograph, and the fields
+    # ran across those it did not find, though the scene went on drawing them. That share of each is still measured, for the turn of the grid and the count.
+    for q, w, k in roads:
+        if k > 3 or len(q) < 2 or not near(q, 0).any(): continue
+        seen.append((q, w)); d = dens(q); d = d[near(d, -20)]
+        if len(d) < 12: continue                              # (too short a piece to measure; it bounds the fields like any other)
         t = np.gradient(d, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; n = np.stack([-t[:, 1], t[:, 0]], 1); c = np.max([tone(d + n * o) for o in (-6, -3, 0, 3, 6)], 0); f = float((c - (tone(d + n * 18) + tone(d - n * 18)) / 2 > 14 * spread / 49).mean())
-        (seen if f > 0.55 or w > 10 else gone).append((q, w)); L_ = np.hypot(*(q[-1] - q[0]))
+        gone += [(q, w)] if f <= 0.55 and w <= 10 else []; L_ = np.hypot(*(q[-1] - q[0]))
         if f > 0.55 and L_ > 300: a = math.degrees(math.atan2(*(q[-1] - q[0])[::-1])) % 90; tilt.append(((a + 45) % 90 - 45, L_))
     tl = np.array(tilt).reshape(-1, 2); tl = tl[np.abs(tl[:, 0]) < 4]; o = np.argsort(tl[:, 0]); by_roads = tl[o, 0][np.searchsorted(np.cumsum(tl[o, 1]), tl[:, 1].sum() / 2)] if len(tl) else 1.0      # (the middle one, by length)
     by_photo, sure = turned(im); th = math.radians(by_photo if sure > 1.5 else by_roads)

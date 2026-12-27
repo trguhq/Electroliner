@@ -58,6 +58,10 @@ const int DRAW_NO_BEAM = DRAW_SKY | DRAW_GLOW | DRAW_HAZE | DRAW_INDOOR | DRAW_D
 // floats the backend sees are always small.
 extern "C" {
 int gfx_mesh_create(const GpuVertex* v, int nv, const u32* idx, int ni);
+// The same a little at a time, over several frames: room for a mesh, then a run of its vertices (from v0 on) and one of its
+// indices (from i0 on), as often as it takes. It is not to be drawn until all of it is there.
+int gfx_mesh_room(int nv, int ni);
+void gfx_mesh_fill(int id, int v0, const GpuVertex* v, int nv, int i0, const u32* idx, int ni);
 void gfx_mesh_destroy(int id);
 void gfx_begin(int w, int h, const float* env);
 // Start a nearer layer over what is drawn so far: a new projection (the first 16 floats of
@@ -81,9 +85,13 @@ struct MeshBuilder {
     // the first half of finish(), the part that takes time, `most` vertices of it at a go (true: done). Nothing may be added
     // once it is begun, until finish() or clear()
     bool pack(int most = 0x7fffffff);
+    // the second half in pieces: what was packed is handed to the backend, `most` bytes of it at a go (taken off `most`; true: all
+    // of it is over). finish() hands over what is left and gives the mesh; clear() lets a mesh go that was begun and not finished
+    bool hand(int& most);
     Mesh finish();
     void clear();       // let go of all it holds, and open for the next thing
     int po = 0, pb = 0, pv = 0; bool packed = false;      // (pack: its opaque and blended indices, the vertices done, and that it is done)
+    int gid = 0, hv = 0, hi = 0;                          // (hand: the mesh begun, and how many of its vertices and indices are over)
 };
 void mesh_free(Mesh& m);
 // A run of a mesh's triangles that lie together (`count` indices from `first` among its opaque ones, or among its
