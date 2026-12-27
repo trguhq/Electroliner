@@ -361,6 +361,64 @@ static void test_fences() {
     CHECK(n > 1000 && gates > 100, "hardly a fence: %d edges, %d gates", n, gates); CHECK(!by, "%d stretches of farm fence by our tracks", by);
     printf("farm fences: %d stretches, %.0f km, %d gates\n", runs, metres / 1000, gates);
 }
+// What stands about the line stands where it can (the owner's spots of 27 December 2026; all of it north of Howard Street). The traffic of every street that crosses our tracks at their level waits for our
+// trains, clear of them; the ground and the water that things are stood by (world_stand, world_wet) are those that are drawn; no wood is ringed by a fence of its own; a works has windows in its top storey.
+extern const FieldEdge FIELD_EDGES[]; extern const int NFIELD_EDGES;
+static struct { double x, z, land, water; } SPOTS[24000]; static int nspots, spot_at[4097];      // places looked at, in the order of their bins: the highest land and water drawn over each
+static int spot_bin(double x, double z) { return (int)(((unsigned)(int)floor(x / 32) * 73856093u ^ (unsigned)(int)floor(z / 32) * 19349663u) & 4095u); }
+static void spot_tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
+    if (kind > 1) return;
+    const double den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z); if (fabs(den) < 1e-9) return;
+    const double x0 = fmin(a.x, fmin(b.x, c.x)), x1 = fmax(a.x, fmax(b.x, c.x)), z0 = fmin(a.z, fmin(b.z, c.z)), z1 = fmax(a.z, fmax(b.z, c.z));
+    for (int i = (int)floor(x0 / 32); i <= (int)floor(x1 / 32); i++) for (int j = (int)floor(z0 / 32); j <= (int)floor(z1 / 32); j++) for (int h = spot_bin(i * 32 + 1, j * 32 + 1), k = spot_at[h]; k < spot_at[h + 1]; k++) {
+        auto& q = SPOTS[k]; if ((int)floor(q.x / 32) != i || (int)floor(q.z / 32) != j) continue;
+        const double u = ((b.z - c.z) * (q.x - c.x) + (c.x - b.x) * (q.z - c.z)) / den, v = ((c.z - a.z) * (q.x - c.x) + (a.x - c.x) * (q.z - c.z)) / den; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+        double& y = kind ? q.water : q.land; y = fmax(y, u * a.y + v * b.y + (1 - u - v) * c.y);
+    }
+}
+static int spot_order(const void* a, const void* b) { const double *p = (const double*)a, *q = (const double*)b; return spot_bin(p[0], p[1]) - spot_bin(q[0], q[1]); }
+static void test_standing() {
+    sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+    static double o[10 * 4000]; const int n = traffic_tool_waits(s.world, *s.traffic, o, 4000); int ways = 0, none = 0, on = 0; double at = 0;
+    for (int i = 0; i < n; i++) { const double* q = o + i * 10; if (q[3] < ROUTE_HOWARD || q[3] > ROUTE_STREET0) continue; ways++; if (q[4] == 0) { none++; at = q[3]; } else if (q[6] < 0 || q[7] < 2.2) { on++; at = q[3]; } }
+    CHECK(ways > 120, "only %d ways of streets over our tracks", ways); CHECK(!none && !on, "streets over our tracks: %d ways wait for nothing, %d with a vehicle on the tracks (the last at %.2f mi)", none, on, at / 1609.344);
+
+    // the ground at Horlicks Road, in its cutting, 25 m to each side; and the Waukegan River's ravine
+    const struct { double s0, s1, out; const char* what; } LAND[] = {{117000, 117400, 25, "Horlicks Road"}, {74000, 74400, 190, "the Waukegan River"}};
+    for (const auto& L : LAND) {
+        nspots = 0; for (double q = L.s0 + 2; q < L.s1 && nspots < 24000; q += L.out > 100 ? 4 : 2.5) for (double l = -L.out; l <= L.out; l += L.out > 100 ? 4 : 2.5) { if (fabs(l) < 5) continue; const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
+        qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
+        WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, L.s0, L.s1); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, L.s0, L.s1); int seen = 0, off = 0, water = 0, wrong = 0; double most = 0;
+        for (int k = 0; k < nspots; k++) {
+            const auto& q = SPOTS[k]; if (q.land < -1e8) continue;
+            const double d = fabs(world_stand(rd, q.x, q.z) - q.land); seen++; off += d > 0.1; most = fmax(most, d); const bool wet = q.water > q.land - 0.02; water += wet; wrong += wet != world_wet(rd, q.x, q.z);
+        }
+        CHECK(seen > nspots / 2 && off * 100 < seen, "%s: the ground things are stood on is not the ground drawn at %d places of %d (%.2f m at most)", L.what, off, seen, most);
+        CHECK(wrong * 100 < seen && (L.out < 100 || water > 50), "%s: %d places of %d in the drawn water, %d told wrongly", L.what, water, seen, wrong);
+        printf("%s: %d places, %d off the drawn ground, %d in the water, %d told wrongly\n", L.what, seen, off, water, wrong);
+    }
+
+    // the woods: the pieces that touch are one, and of none is more than two thirds of the edge fenced
+    static int stand[65536]; static double round_[65536], fenced[65536]; static int e[80000]; for (int i = 0; i < 65536; i++) { stand[i] = i; round_[i] = fenced[i] = 0; }
+    auto root = [&](int f) { while (stand[f] != f) f = stand[f] = stand[stand[f]]; return f; }; auto wood = [](int f) { return f && field_crop(f) == CROP_WOODS; };
+    for (int i = 0; i < NFIELD_EDGES; i++) { const int l = FIELD_EDGES[i].l & 16383, r = FIELD_EDGES[i].r & 16383; if (wood(l) && wood(r)) stand[root(l)] = root(r); }
+    for (int pass = 0; pass < 2; pass++) {
+        const int m = pass ? fences_in(-1e7, -1e7, 1e7, 1e7, e, 80000) : NFIELD_EDGES;
+        for (int k = 0; k < m; k++) { const FieldEdge& q = FIELD_EDGES[pass ? e[k] : k]; const int l = q.l & 16383, r = q.r & 16383; if (wood(l) != wood(r)) (pass ? fenced : round_)[root(wood(l) ? l : r)] += hypot(q.x1 - q.x0, q.z1 - q.z0) / 10.0; }
+    }
+    int woods = 0, ringed = 0; for (int i = 0; i < 65536; i++) if (round_[i] > 0) { woods++; ringed += fenced[i] > round_[i] * 0.67; }
+    CHECK(woods > 300 && !ringed, "%d of %d woods are fenced round", ringed, woods);
+
+    // the works by the line: how high up the walls their windows go
+    int works = 0, blank = 0; for (int i = 0; i < sc.bldSec[sc.nsec]; i++) {
+        const SceneBuilding& b = sc.blds[i]; if (b.type != B_INDUSTRIAL || b.levels < 2 || b.n < 3) continue; const float* q = sc.bpts + b.first * 2; double ss, ll; route_locate(rd, q[0], q[1], ss, ll); if (ss < ROUTE_HOWARD + 100 || fabs(ll) > 60) continue;
+        static MeshBuilder mb; mb.clear(); building_emit(mb, rd, b, q, route_frame(rd, ss).p, false, false, nullptr, true); double lo = 1e9, hi = -1e9, pane = -1e9;
+        for (int k = 0; k < mb.v.n; k++) { const Vertex& v = mb.v[k]; lo = fmin(lo, v.p[1]); hi = fmax(hi, v.p[1]); if (v.c[2] > 5 && v.c[2] < 63 && abs(v.c[2] * 34 - v.c[0] * 46) <= 80) pane = fmax(pane, v.p[1]); }
+        mb.clear(); if (pane < -1e8) continue; works++; blank += hi - pane > 4.5; if (hi - pane > 4.5) printf("works at %.3f mi %+.0f m, %d storeys: foot %.1f, highest pane %.1f, top %.1f\n", ss / 1609.344, ll, b.levels, lo, pane, hi);
+    }
+    CHECK(works > 5 && !blank, "works by the line: %d, their top storey without windows %d", works, blank);
+    printf("streets over our tracks: %d ways; woods: %d, ringed %d; works by the line: %d, blank above %d\n", ways, woods, ringed, works, blank);
+}
 // The player's Electroliner gains on the computer's trains ahead of it on its own track: none of them may be run into, nor come upon within 60 m, whatever
 // it does (src/nsl.cpp). Quarter-hour runs at the limits that ended in one before 0.3.0: a local at North Chicago, limiteds and an Electroliner before Howard.
 static void test_out_of_the_way() {
@@ -666,7 +724,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

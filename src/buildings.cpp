@@ -6,7 +6,7 @@
 #include "world.h"
 
 struct P2 { double x, z; };
-static const double STOREY = 3.1;
+static const double STOREY = 3.1, WORKS_STOREY = 5.5;
 
 static Col pick(const Col* pal, int n, int seed, int salt) { return pal[(int)(hash2(seed, salt) * n * 0.999)]; }
 static const Col BRICK[] = {{142, 78, 58, 255}, {118, 66, 52, 255}, {160, 122, 92, 255}, {178, 152, 114, 255}, {128, 92, 72, 255}, {150, 96, 70, 255}};
@@ -17,7 +17,7 @@ static const Col SHINGLE[] = {{64, 64, 66, 255}, {82, 70, 58, 255}, {58, 72, 62,
 static const Col RATING[] = {{200, 40, 40, 255}, {230, 130, 40, 255}, {230, 210, 60, 255}, {150, 200, 80, 255}, {60, 170, 80, 255}};
 static const Col STONE = {206, 200, 186, 255}, PANE = {34, 40, 46, 255}, TAR = {56, 56, 58, 255}, TRIM = {226, 224, 214, 255};
 
-struct Ctx { MeshBuilder* mb; V3 anchor; };
+struct Ctx { MeshBuilder* mb; V3 anchor; bool works = false; };      // works: a works' rows of windows a works' storey apart
 static V3 at(const Ctx& c, P2 p, double y) { return V3{p.x, y, p.z} - c.anchor; }
 
 // a wall from a to b (outward to the right of a->b seen from above with x right, z down... the caller
@@ -33,6 +33,15 @@ static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y
     wall(c, p, q, n, y0, y1, col);
 }
 // rows of windows along a wall
+// A works' storeys are high ones (WORKS_STOREY). Until 0.3.0 its rows of windows were set a dwelling's storey apart all the
+// same, so that one of two storeys had both rows in its lower half and a blank band above, where the upper storey is. They
+// stand a works' storey apart now, each window the taller for it (north of Howard Street: c.works).
+struct WindowRow { double y, w, h, sill; };
+static WindowRow window_row(double floorY, int k, int type, double sp, bool worksRows) {
+    const bool shop = type == B_STORE && k == 0, works = type == B_INDUSTRIAL;
+    if (works && worksRows) return {floorY + k * WORKS_STOREY, 2.4, 2.9, 1.3};
+    return {floorY + k * STOREY, shop ? sp - 0.7 : works ? 2.2 : 0.95, shop ? 2.2 : works ? 2.0 : 1.55, shop ? 0.55 : works ? 1.6 : 0.85};
+}
 // When a window's lamp comes on, as a threshold on how far lamps have come on (see
 // gfx.h): homes light up through dusk and nearly all are dark by the small hours, shop
 // windows are the first lights of the evening and many burn all night, a works keeps a few lights for the night shift.
@@ -53,19 +62,23 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
     if (len < 2.6) return;
     P2 d = {(b.x - a.x) / len, (b.z - a.z) / len};
     for (int k = k0; k < levels; k++) {
-        double y = floorY + k * STOREY;
         bool shop = type == B_STORE && k == 0, works = type == B_INDUSTRIAL;
         const bool trim = trimmed && k < quality().trimLevels;
         double pitch = shop ? 4.2 : works ? 3.6 : type == B_HOUSE ? 2.9 : 2.5;
         int nw = (int)((len - 0.6) / pitch);
         if (nw < 1) continue;
-        double sp = len / nw, ww = shop ? sp - 0.7 : works ? 2.2 : 0.95, wh = shop ? 2.2 : works ? 2.0 : 1.55, sill = shop ? 0.55 : works ? 1.6 : 0.85;
+        const double sp = len / nw; const WindowRow R = window_row(floorY, k, type, sp, c.works); const double y = R.y, ww = R.w, wh = R.h, sill = R.sill;
         for (int i = 0; i < nw; i++) {
             if (!shop && hash2(seed + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;      // the odd blank bay
             double u = (i + 0.5) * sp;
             if (trim) panel(c, a, d, n, u - ww / 2 - 0.07, u + ww / 2 + 0.07, y + sill - 0.12, y + sill + wh + 0.10, 0.03, type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? STONE : TRIM);
             panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, pane_lamp(PANE, type, shop, hash2(seed * 7 + k * 131 + i, (int)(a.z * 5))));
             if (trim && !shop && !works) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * 0.5 - 0.03, y + sill + wh * 0.5 + 0.03, 0.08, TRIM);   // sash bar
+            if (trim && works && c.works) {                                                                                                               // a works' steel sash
+                const Col steel = rgb(0.38, 0.42, 0.40);
+                for (int q = 1; q < 3; q++) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * q / 3 - 0.03, y + sill + wh * q / 3 + 0.03, 0.08, steel);
+                panel(c, a, d, n, u - 0.03, u + 0.03, y + sill, y + sill + wh, 0.09, steel);
+            }
         }
         if (shop) panel(c, a, d, n, 0.1, len - 0.1, y + 2.95, y + 3.55, 0.10, rgb(0.20 + 0.3 * hash2(seed, 3), 0.22, 0.20 + 0.2 * hash2(seed, 4)));   // sign board
     }
@@ -370,6 +383,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     double ts, tlat;
     route_locate(rd, cx, cz, ts, tlat);
+    c.works = ts >= ROUTE_HOWARD;
     // Its windows, doors, chimney and shops are modelled where a train passes it closely, or where the eye has come to it
     // away from the line (`close`: the free camera; src/world.cpp builds it so then)
     // The render quality (quality.h): in a lean section, far ahead, no building has them: one a train passes closely has
@@ -391,11 +405,13 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     int seed = b.seed, type = b.type, levels = b.levels;
     bool raised = type == B_HOUSE || type == B_FLAT || type == B_APARTMENT;
-    double base = gmin - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
+    // (after 0.3.0: its walls go down to the ground one sees all round it, which beside a street in a cutting lies lower than the land its corners were set by; north of Howard Street)
+    double foot = gmin; if (ts >= ROUTE_HOWARD && m_abs(tlat) < 140) for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) { const P2 &e0 = p[i], &e1 = p[(i + 1) % n]; const double u = k / 3.0; foot = m_min(foot, world_stand(rd, e0.x + (e1.x - e0.x) * u, e0.z + (e1.z - e0.z) * u)); }
+    double base = m_max(foot, gmin - 8.0) - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
     if (building_floor && area < 60 && b.levels <= 2) floorY = m_max(floorY, building_floor(cx, cz) + 0.15);      // (a bridge tender's house: a storey above the deck)
     // (by the water's edge the ground as drawn falls to the water within the last cell of its mesh: the walls are carried down to it)
     for (int i = 0; i < n; i++) { const double wl = world_water_near(rd, p[i].x, p[i].z, 30.0); if (wl < 1e29) base = m_min(base, wl - 0.3); }
-    double storey = type == B_INDUSTRIAL ? 5.5 : type == B_GARAGE ? 2.5 : STOREY;
+    double storey = type == B_INDUSTRIAL ? WORKS_STOREY : type == B_GARAGE ? 2.5 : STOREY;
     double eave = floorY + levels * storey;
     Col wallc = b.material == M_FRAME ? pick(FRAME, 9, seed, 1) : b.material == M_STUCCO ? pick(STUCCO, 2, seed, 1) : pick(BRICK, 6, seed, 1);
     if (type == B_GARAGE) wallc = hash2(seed, 2) < 0.5 ? pick(FRAME, 9, seed, 1) : pick(BRICK, 6, seed, 1);
@@ -420,7 +436,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
                 double sp = l / nw;
                 for (int k = k0; k < levels; k++) {
                     bool shop = type == B_STORE && k == 0;
-                    double y = floorY + k * STOREY, ww = shop ? sp - 0.7 : works ? 2.2 : 0.95, wh = shop ? 2.2 : works ? 2.0 : 1.55, sill = shop ? 0.55 : works ? 1.6 : 0.85;
+                    const WindowRow R = window_row(floorY, k, type, sp, c.works); const double y = R.y, ww = R.w, wh = R.h, sill = R.sill;
                     for (int i = 0; i < nw; i++) {
                         if (!shop && hash2(seed + salt + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;
                         double u = (i + 0.5) * sp;
@@ -432,7 +448,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         }
         int nl = l > 14 ? 3 : l > 7 ? 2 : 1;
         for (int k = 0; k < nl; k++) {
-            double u = l * (k + 0.3 + 0.4 * hash2(seed, salt * 9 + k)) / nl, y = floorY + 0.9 + STOREY * (int)(hash2(seed + k, salt) * levels * 0.999);
+            double u = l * (k + 0.3 + 0.4 * hash2(seed, salt * 9 + k)) / nl, y = floorY + 0.9 + (c.works && type == B_INDUSTRIAL ? WORKS_STOREY : STOREY) * (int)(hash2(seed + k, salt) * levels * 0.999);
             panel(c, a, d, nn, u - 0.55, u + 0.55, y, y + 1.5, 0.05, pane_lamp(PANE, type, false, hash2(seed * 3 + k, salt + 17)));
         }
     };

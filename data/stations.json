@@ -194,5 +194,77 @@
    "roof_h_m": 1.2
   },
   "height_m": 10.2
+ },
+ {
+  "name": "Lockwood Oil tank, Kenosha (northern)",
+  "made_by": "A",
+  "lat": 42.6296841,
+  "lon": -87.8364729,
+  "year": 1931,
+  "confidence": 3,
+  "coord_basis": "the air photograph of August 1956",
+  "sources": [
+   "air photograph of Kenosha County, August 1956",
+   "CERA Bulletin 107, track map 9: 'Team Track; Lockwood Oil; McNeil Fuel', east side, 64.39 miles, in place in 1931"
+  ],
+  "description": "The northern of two round tanks, white on the photograph of 1956, 13 m across, between the North Shore Line and 22nd Avenue south of Birch Road, Kenosha. The railroad's chart has a track there for Lockwood Oil, in place in 1931: taken to be its tanks. Their height (6.1 m) from their shadows. ASSUMED: that both stood in 1950, riveted plates, low cone, ladder and paint.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 13.2,
+    "ns_m": 13.2
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "water": {
+   "style": "steel_standpipe",
+   "tank_d_m": 13.2,
+   "roof_h_m": 1.2
+  },
+  "height_m": 7.3
+ },
+ {
+  "name": "Lockwood Oil tank, Kenosha (southern)",
+  "made_by": "A",
+  "lat": 42.6294535,
+  "lon": -87.8365591,
+  "year": 1931,
+  "confidence": 3,
+  "coord_basis": "the air photograph of August 1956",
+  "sources": [
+   "air photograph of Kenosha County, August 1956",
+   "CERA Bulletin 107, track map 9: 'Team Track; Lockwood Oil; McNeil Fuel', east side, 64.39 miles, in place in 1931"
+  ],
+  "description": "The southern of two round tanks, white on the photograph of 1956, 16 m across, between the North Shore Line and 22nd Avenue south of Birch Road, Kenosha. The railroad's chart has a track there for Lockwood Oil, in place in 1931: taken to be its tanks. Their height (8.5 m) from their shadows. ASSUMED: that both stood in 1950, riveted plates, low cone, ladder and paint.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 9.8,
+    "ew_m": 15.6,
+    "ns_m": 15.6
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "water": {
+   "style": "steel_standpipe",
+   "tank_d_m": 15.6,
+   "roof_h_m": 1.3
+  },
+  "height_m": 9.8
  }
 ]

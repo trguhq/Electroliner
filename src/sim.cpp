@@ -350,7 +350,7 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
         const double s = p.s0 + L * k / n; const Frame f = route_frame(rd, s); J& q = j[k];
         q.r = f.r; q.t = f.t; q.I = f.p + f.r * p.in; q.O = f.p + f.r * p.out; q.y = f.p.y + p.h; q.form = world_form_level(rd, s);
         const V3 b = q.O + f.r * (sd * 0.15), m = (q.I + q.O) * 0.5;
-        q.gO = world_ground(rd, b.x, b.z); q.gI = world_ground(rd, q.I.x, q.I.z); q.gM = world_ground(rd, m.x, m.z);
+        q.gO = world_stand(rd, b.x, b.z); q.gI = world_stand(rd, q.I.x, q.I.z); q.gM = world_stand(rd, m.x, m.z);
     }
     auto at = [&](V3 w, double y) { return V3{w.x - anchor.x, y - anchor.y, w.z - anchor.z}; };
     const double DECK = 0.25, HOLD = 1.3;                     // a timber deck's depth; how far under its top a low platform's back still stands in the ground
@@ -400,7 +400,7 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
             continue;
         }
         const double run = 1.8; const V3 fi = q.I + out * run, fo = q.O + out * run;
-        const double yi = world_ground(rd, fi.x, fi.z) + 0.04, yo = world_ground(rd, fo.x, fo.z) + 0.04, lo = m_min(m_min(yi, yo), m_min(q.gO, q.gI)) - 0.3;
+        const double yi = world_stand(rd, fi.x, fi.z) + 0.04, yo = world_stand(rd, fo.x, fo.z) + 0.04, lo = m_min(m_min(yi, yo), m_min(q.gO, q.gI)) - 0.3;
         pface(mb, at(q.I, q.y), at(q.O, q.y), at(fo, yo), at(fi, yi), up, scale(c, 0.93));
         pface(mb, at(q.I, lo), at(q.I, q.y), at(fi, yi), at(fi, lo), q.r * -sd, scale(c, 0.7)); pface(mb, at(q.O, lo), at(q.O, q.y), at(fo, yo), at(fo, lo), q.r * sd, scale(c, 0.7));
         pface(mb, at(fi, lo), at(fo, lo), at(fo, yo), at(fi, yi), out, scale(c, 0.6));
@@ -413,7 +413,7 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
         double edge; Wp w = {}; const Frame f = route_frame(rd, s);
         if (world_bench(rd, s, p.side, edge)) {
             w.f = f.p + f.r * (edge + sd * 0.03); w.b = f.p + f.r * (edge + sd * 0.38);
-            const V3 g = f.p + f.r * (edge + sd * 0.45); const double gw = world_ground(rd, g.x, g.z), zb = world_form_level(rd, s);
+            const V3 g = f.p + f.r * (edge + sd * 0.45); const double gw = world_stand(rd, g.x, g.z), zb = world_form_level(rd, s);      // (after 0.3.0: as high as the ground one sees behind it. At Horlicks Road it stood 4 m up with nothing behind: the bank there is cut down to the street)
             w.y0 = zb - 0.3; w.y1 = gw + 0.15; w.on = gw - zb > 0.45;
             if (!w.on) w.y1 = zb;
         }
@@ -490,7 +490,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
         for (int k = 0; k <= n; k++) {
             const double s = a + (b - a) * k / n; const Frame f = route_frame(rd, s);
             const V3 qi = f.p + f.r * (p.in + sd * 0.05), qo = f.p + f.r * (p.in + sd * 0.80);
-            const double zi = world_ground(rd, qi.x, qi.z) + 0.05, zo = world_ground(rd, qo.x, qo.z) + 0.05;
+            const double zi = world_stand(rd, qi.x, qi.z) + 0.05, zo = world_stand(rd, qo.x, qo.z) + 0.05;
             if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
             pi = qi; po = qo; yi = zi; yo = zo;
         }
@@ -500,7 +500,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
     const Frame f = route_frame(rd, steps.s); const V3 out = f.r * sd, head = f.p + f.r * p.out; const double deck = f.p.y + p.h;
     const double RISE = 0.19, GO = 0.28;
     int nt = 0; double footG = deck;
-    for (int k = 1; k <= 60; k++) { const V3 q = head + out * (k * GO); const double g = world_ground(rd, q.x, q.z); if (deck - k * RISE <= g + 0.06) { nt = k; footG = g; break; } if (k == 60) { nt = 60; footG = g; } }
+    for (int k = 1; k <= 60; k++) { const V3 q = head + out * (k * GO); const double g = world_stand(rd, q.x, q.z); if (deck - k * RISE <= g + 0.06) { nt = k; footG = g; break; } if (k == 60) { nt = 60; footG = g; } }
     if (deck - footG < 0.35 || nt < 2) return;
     const V3 half = f.t * (HEAD_W / 2);
     for (int k = 0; k < nt; k++) {
@@ -513,7 +513,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
         mb.quad(at(h0, deck - 0.32), at(h1, y1 - 0.32), at(h1, y1), at(h0, deck), scale(wood, 0.8)); mb.quad(at(h1, y1 - 0.32), at(h0, deck - 0.32), at(h0, deck), at(h1, y1), scale(wood, 0.8));
         prail(mb, at(h0, deck + 0.90), at(h1, y1 + 0.90), 0.09, railc);
         for (int k = 0; k <= nt; k += 6) {
-            const int kk = k > nt - 3 ? nt : k; const V3 q = head + f.t * (e * HEAD_W / 2) + out * (kk * GO); const double y = deck - kk * RISE, g = world_ground(rd, q.x, q.z);
+            const int kk = k > nt - 3 ? nt : k; const V3 q = head + f.t * (e * HEAD_W / 2) + out * (kk * GO); const double y = deck - kk * RISE, g = world_stand(rd, q.x, q.z);
             ppost(mb, at(q, y), f.r, f.t, 0.045, y - anchor.y, y + 0.95 - anchor.y, railc);
             if (y - 0.32 - g > 0.35) ppost(mb, at(q, g), f.r, f.t, 0.09, g - 0.4 - anchor.y, y - 0.30 - anchor.y, postc);
             if (kk == nt) break;
@@ -527,7 +527,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
     // ends at the top of the bank a metre short of it.
     const double lat = p.out + sd * (nt * GO + 0.7), dir = steps.end ? -1.0 : 1.0;      // dir: the way along the line from the platform to the bridge
     auto wall = [&](double l) { return world_abutment_at(rd, steps.span, steps.end, l); };
-    auto ground = [&](double s, double l) { const Frame g = route_frame(rd, s); const V3 q = g.p + g.r * l; return world_ground(rd, q.x, q.z); };
+    auto ground = [&](double s, double l) { const Frame g = route_frame(rd, s); const V3 q = g.p + g.r * l; return world_stand(rd, q.x, q.z); };
     double free_l = 0; bool round = false;
     for (double o = 0; o <= 24.0 && !round; o += 1.0) { const double l = lat + sd * o, sw = wall(l); if (ground(sw - dir * 0.8, l) - ground(sw + dir * 0.8, l) < 0.35) { free_l = l; round = true; } }
     double ps[40], pl[40]; int np = 0;
@@ -548,7 +548,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
         for (int j = 1; j <= n; j++) {
             const double u = (double)j / n, s = k ? ps[k - 1] + (ps[k] - ps[k - 1]) * u : ps[0], l = k ? pl[k - 1] + (pl[k] - pl[k - 1]) * u : pl[0]; const Frame g = route_frame(rd, s);
             const V3 qi = g.p + g.r * (l - sd * 0.6), qo = g.p + g.r * (l + sd * 0.6);
-            const double zi = world_ground(rd, qi.x, qi.z) + 0.16, zo = world_ground(rd, qo.x, qo.z) + 0.16;
+            const double zi = world_stand(rd, qi.x, qi.z) + 0.16, zo = world_stand(rd, qo.x, qo.z) + 0.16;
             if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
             pi = qi; po = qo; yi = zi; yo = zo;
         }
@@ -794,6 +794,7 @@ static void build_stations(const World& w) {
     // it is drawn: platform_fitted, above); a station's lamps and shelter stand only where its platforms are
     const StationPlat* PL = nullptr; const int NPL = world_platforms(&PL);
     auto platsOf = [&](int station, Col c) {
+        for (int k = 0; k < NPL; k++) if (PL[k].station == station) world_stand_ready(w, PL[k].s0 - 60, PL[k].s1 + 60);      // (the ground as its sections will draw it, for all that stands about the station)
         for (int k = 0; k < NPL; k++) if (PL[k].station == station) { const PlatSteps steps = platform_steps(w, PL[k]); platform_fitted(mb, rd, PL[k], anchor, c, snow, steps); station_way(mb, w, PL[k], steps, anchor, snow); }
     };
     auto extentOf = [&](int station, double& a, double& b) { for (int k = 0; k < NPL; k++) if (PL[k].station == station) { a = PL[k].s0; b = PL[k].s1; return true; } return false; };
@@ -964,7 +965,7 @@ static void build_stations(const World& w) {
             // lies (they stopped 0.4 m under the rail: on a bank the house hung in the air, 2.5 m at Highmoor); where the
             // ground stands higher than the rail, the house on that ground
             double g0 = 1e9, g1 = -1e9;
-            for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb++) { const V3 q = oh + X * (ca * hx) + Z * (cb * hz); const double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
+            for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb++) { const V3 q = oh + X * (ca * hx) + Z * (cb * hz); const double g = world_stand(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
             if (g1 > 0.25) { o.y += g1 - 0.15; g0 -= g1 - 0.15; }
             const double yb = m_min(-0.4, g0 - 0.3);
             mb.quad(P(-hx, yb, -hz), P(hx, yb, -hz), P(hx, 2.9, -hz), P(-hx, 2.9, -hz), scale(wallc, 0.9)); mb.quad(P(hx, yb, hz), P(-hx, yb, hz), P(-hx, 2.9, hz), P(hx, 2.9, hz), scale(wallc, 0.9));
@@ -1024,11 +1025,11 @@ static void build_stations(const World& w) {
             V3 o = fs.p + fs.r * 8.5 - anchor;
             // On an embankment the house stands down at the foot of it, on the ground, with a
             // covered stair up the bank to the platform (at Dodge Avenue the line is 6 m up).
-            V3 hw = fs.p + fs.r * 8.5; double gy = world_ground(rd, hw.x, hw.z);
+            V3 hw = fs.p + fs.r * 8.5; double gy = world_stand(rd, hw.x, hw.z);
             if (fs.p.y - gy > 2.0) {
                 double lat = 8.5;
-                for (int k = 0; k < 12 && fs.p.y - gy > 1.0; k++) { lat += 1.5; hw = fs.p + fs.r * lat; gy = world_ground(rd, hw.x, hw.z); if (k > 2 && fs.p.y - world_ground(rd, hw.x + fs.r.x * 3, hw.z + fs.r.z * 3) > fs.p.y - gy - 0.3) break; }
-                lat += 3.5; hw = fs.p + fs.r * lat; gy = world_ground(rd, hw.x, hw.z);
+                for (int k = 0; k < 12 && fs.p.y - gy > 1.0; k++) { lat += 1.5; hw = fs.p + fs.r * lat; gy = world_stand(rd, hw.x, hw.z); if (k > 2 && fs.p.y - world_stand(rd, hw.x + fs.r.x * 3, hw.z + fs.r.z * 3) > fs.p.y - gy - 0.3) break; }
+                lat += 3.5; hw = fs.p + fs.r * lat; gy = world_stand(rd, hw.x, hw.z);
                 o = V3{hw.x, gy + 0.5, hw.z} - anchor;
                 V3 top = fs.p + fs.r * 4.4 - anchor + V3{0, 1.05, 0}, foot = o + fs.r * -3.2 + V3{0, 0.4, 0}, wd = fs.t * 0.9, rf = {0, 2.3, 0};
                 Col board = rgb(0.38, 0.40, 0.34);
@@ -1038,7 +1039,7 @@ static void build_stations(const World& w) {
                 mb.quad(foot + wd, top + wd, top + wd + rf, foot + wd + rf, board);
             }
             double low = 1e9;                                             // (its walls down into the ground under every corner)
-            for (int ca = -1; ca <= 1; ca += 2) for (int cb = -1; cb <= 1; cb += 2) low = m_min(low, world_ground(rd, o.x + anchor.x + ca * 3.2, o.z + anchor.z + cb * 4.5) - anchor.y);
+            for (int ca = -1; ca <= 1; ca += 2) for (int cb = -1; cb <= 1; cb += 2) low = m_min(low, world_stand(rd, o.x + anchor.x + ca * 3.2, o.z + anchor.z + cb * 4.5) - anchor.y);
             sbox(mb, o + V3{-3.2, m_min(-0.5, low - 0.3 - o.y), -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
             sbox(mb, o + V3{-4.0, 3.3, -5.3}, o + V3{4.0, 3.55, 5.3}, roof);
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
@@ -1048,6 +1049,7 @@ static void build_stations(const World& w) {
     // one mesh for the whole line, and one of its lamplight: each cut into parts by place, as they were made, so that a
     // frame draws only the stations the eye can see (draw_parts)
     mesh_parts(mb, false, STATION_PART, g->stationParts); mesh_parts(lights, true, STATION_PART, g->stationLightParts);
+    world_stand_done(w);
     g->stations = mb.finish();
     g->stationLights = lights.finish();
 }
@@ -1442,7 +1444,7 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
         if (clear) break;
         along += side * 0.5; o = f.p + u * along + right * off;
     }
-    o.y = world_ground(rd, o.x, o.z);
+    o.y = world_stand(rd, o.x, o.z);
     V3 x = right * -1.0;
     return {o, x, {0, 1, 0}, cross(x, V3{0, 1, 0})};
 }

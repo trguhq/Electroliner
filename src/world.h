@@ -114,7 +114,12 @@ bool world_water_island(double x, double z);        // inside a water body's out
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_crops_off(const World& w, int i, V3 eye);                   // how far the eye is from what is drawn close to only in a section (its crops, the posts and gates of the farms' fences)
 bool same_name(const char* a, const char* b);                            // (two names of the tables)
-double world_ground(const RouteData& rd, double x, double z);
+double world_ground(const RouteData& rd, double x, double z);            // the land as surveyed, graded for our tracks: what the streets and the side tracks are laid by
+double world_stand(const RouteData& rd, double x, double z);             // the ground as it is drawn there, cut down to the streets, the side tracks and the water: what everything else stands on (north of Howard Street, while the section is held)
+bool world_wet(const RouteData& rd, double x, double z);                 // does the water, as it is drawn, lie over the ground there (the same land and the same while)
+struct World; void world_stand_ready(const World& w, double a, double b);      // make that ground ready from a to b along the line, before its sections are built (the stations' mesh); world_stand_done: let it go again
+void world_stand_done(const World& w);
+extern bool WORLD_STAND_OLD;                                             // (for the tools: things stood on the land as surveyed, as up to 0.3.0)
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,
 // src/world.cpp): from s0 to s1 along the line, its edge by the track `in` and its back edge `out` metres right of our
 // track (negative: left), its top h above the rail; side +1 right of our track, -1 left of the other; high: a wooden

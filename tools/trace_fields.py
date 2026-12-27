@@ -319,10 +319,12 @@ def trace(st):
         w_ = 'wild' if e['what'] == 'none' and not e.get('built') and len(at_) and p_.contains_points(at_).sum() < BUILT * ha else e['what']      # (town lots laid out and hardly built on: grass)
         for w_ in {w_, 'lots'} if w_ != e['what'] else {w_}: eye.setdefault(w_, np.zeros((NV, NU), bool)); eye[w_] |= p_.contains_points(pts).reshape(NV, NU)
     if 'wild' in eye and 'none' in eye: eye['wild'] &= ~eye['none']
-    if 'none' in eye: off |= eye['none']
+    if 'none' in eye: off |= eye['none'] & ~eye.get('woods', np.zeros((NV, NU), bool))      # (a wood seen by eye within a town, as a wooded ravine, is a wood all the same)
     off_roads = off.copy(); off |= nd.binary_closing(band([dens(np.vstack([c, c[:1]])) for c in blds if near(c, 0).any()], 18), iterations=5)
     # the farms (tools/farmsteads.py): the fields keep 13 m from their buildings; their yards, of trodden ground, are pieces of their own
     import farmsteads
+    for y_ in json.load(open(os.path.join(ROOT, 'data/found_1950.json'))).get('yards', []):      # nor does a crop grow through a gravelled yard
+        if near(np.array([[y_['x'], y_['z']]]), -40)[0]: off |= poly(farmsteads.rect({**y_, 'length': y_['length'] + 8, 'width': y_['width'] + 8}))
     farm = [f for f in farmsteads.farms() + farmsteads.glasshouses() if near(np.array([[f['buildings'][0]['x'], f['buildings'][0]['z']]]), -40)[0]]; lot = np.zeros((NV, NU), np.int32); fb = [farmsteads.rect(b) for f in farm for b in f['buildings'] if b['kind'] != 'tree']
     if fb: off |= band([dens(np.vstack([r, r[:1]])) for r in fb], 13)
     for i, h in enumerate(farmsteads.yards(farm)): lot[poly(h)] = i + 1
@@ -334,7 +336,7 @@ def trace(st):
     if 'lots' in eye: wood &= ~eye['lots']                                   # (houses and gardens look as rough as trees: a grove among them has to be seen by eye)
     if 'woods' in eye: wood |= eye['woods'] & allok
     wood = nd.binary_opening(nd.binary_closing(wood, iterations=6), iterations=7) & allok
-    l, n = nd.label(wood); s = np.bincount(l.ravel()); wood &= (s > 4000 / P / P)[l]
+    l, n = nd.label(wood); s = np.bincount(l.ravel()); marked = np.bincount(l.ravel(), eye['woods'].ravel(), n + 1) > s / 2 if 'woods' in eye else np.zeros(n + 1, bool); wood &= (s > np.where(marked, 500, 4000) / P / P)[l]      # (one marked by eye counts though it is small: a stream's wooded banks, cut into pieces by the water)
     wild = eye.get('wild', np.zeros((NV, NU), bool)) & ~off_roads & (lot == 0) & ~wood; allok &= ~wild; home &= ~wild
     h, n = nd.label(allok & ~wood); s = np.bincount(h.ravel()); rim = nd.grey_dilation(h, size=3); rim[(h > 0) | (rim == 0)] = 0; shut = np.bincount(rim.ravel(), wood.ravel(), n + 1) > 0.6 * np.bincount(rim.ravel(), minlength=n + 1); wood |= allok & ~wood & ((s < 3000 / P / P) & shut)[h]; ok = allok & ~wood      # (a clearing in a wood too small for a field)
     lab = np.zeros((NV, NU), np.int64); nxt = [0]; comp, nc = nd.label(ok)

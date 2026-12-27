@@ -1207,9 +1207,10 @@ for w, kind, width in road_ways:
     if d[k] > 6 or ((s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40) and not s[k] >= GROUND_S0) or in_line_street(s[k]): continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
     k0_, k1_ = max(k - 12, 0), min(k + 12, len(dense) - 1)
     u = (dense[k1_] - dense[k0_]) / max(np.linalg.norm(dense[k1_] - dense[k0_]), 1e-6)                  # the road's direction where it crosses
-    # one per road, not one per carriageway; but a main street that meets the other at more than 60 degrees is another road, with gates of its
-    # own (Howell Avenue, at Rawson Avenue's corner, 85.1 mi: the line goes through the corner, and crosses the two 20 m apart)
-    if any(abs(c[0] - s[k]) < 40 and (kind > 0 or abs(float(u @ np.asarray(c[1]))) > 0.5) for c in cross): continue
+    # one per road, not one per carriageway; but a street that crosses 15 m or more further along and at another angle, by 25 degrees or more, is another road, with gates
+    # of its own (Howell Avenue, at Rawson Avenue's corner, 85.1 mi: the line goes through the corner, and crosses the two 20 m apart; at Racine, 71 mi, Osborne
+    # Boulevard, whose traffic waited for no train: until 0.3.0 this was so for a main street alone that met the other at more than 60 degrees)
+    if any(abs(c[0] - s[k]) < 40 and (abs(c[0] - s[k]) < 15 or abs(float(u @ np.asarray(c[1]))) > 0.906) for c in cross): continue
     if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
     if any(abs(o_[0] - s[k]) < 40 for o_ in overs): continue                                              # the street bridges the railway there
     _along = abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)]))
@@ -1508,6 +1509,9 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
         else: typ, levels = (HOUSE, 2) if area < 230 else (STORE, 1) if area < 900 else (INDUSTRIAL, 1)
     try: levels = max(1, min(12, int(float(t['building:levels'])))) if 'building:levels' in t and not garage else levels
     except ValueError: pass
+    # Wisconsin's records call nearly every lot a house (Kenosha's have 78 shops in 19,648 lots), so its shops, garages and works stood
+    # there as houses up to 160 m long. An outline larger than any house there is a shop or a garage, a very large one a works.
+    if typ == HOUSE and area > 330 and s > STATE_S: typ = STORE if area < 900 else INDUSTRIAL; survey_count['Wisconsin, a "house" of more than 330 m2: a shop or a works'] = survey_count.get('Wisconsin, a "house" of more than 330 m2: a shop or a works', 0) + 1
     material = {'Frame': 1, 'Stucco': 2}.get(par['ext_wall'] if par else '', 0)
     # No assessor's record (everything outside Cook County: Lake County and Wisconsin), so no wall material: every house came
     # out brick. The 1940 Census of Housing, the one that asked, found wood the exterior of about four dwellings in five in
@@ -1579,7 +1583,9 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
         elif uy is not None and uy <= 1950: conf, why = (2 if area < 1500 else 1), 'kept, undated: district urban by %d' % uy; tag |= SRC.DISTRICT
         elif uy is not None: conf, why = 0, 'dropped: district became urban by %d' % uy
         elif area < 1500 and unseen: conf, why = 0, 'dropped: no year, open country, not on the %d air photograph' % ph_year; survey_count['no year: not on the photograph (dropped)'] = survey_count.get('no year: not on the photograph (dropped)', 0) + 1
-        elif area < 1500: conf, why = 1, 'kept, undated: open country, taken as a farmstead'; tag |= SRC.ASSUMED
+        elif area < 1500:
+            conf, why = 1, 'kept, undated: open country, taken as a farmstead'; tag |= SRC.ASSUMED
+            if typ in (STORE, INDUSTRIAL): typ, levels = HOUSE, 2        # (by its size alone it had been a brick shop, in a field)
         else: conf, why = 0, 'dropped: large, no year, open country'
         wis_count[why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else '')] = wis_count.get(why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else ''), 0) + 1
     elif seen and s > 10900:
@@ -1696,8 +1702,21 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
                   'stand-in: roofed ground on the %d air photograph, nothing of 1950 standing' % _SV_YEAR.get(b_.get('src'), 0)), SRC.text(SRC.AIR | SRC.INVENTED)))
     if _new50: _n_p50 += 1; _p50_set.add(id(p))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
+# The open country (tools/country_houses.py, data/open_country_1950.json): buildings the period photographs show were not there, among them the
+# stand-ins set on the fields south of Milwaukee where the freeway runs now. Left out before the buildings found on the photographs are set, so that
+# one of those may stand where a wrong one is taken out; and again once every building is known.
+_oc_f = os.path.join(ROOT, 'data/open_country_1950.json'); _oc = json.load(open(_oc_f))['out'] if os.path.exists(_oc_f) else []; _oct = cKDTree(np.array([o_[:2] for o_ in _oc])) if _oc else None
+def open_country(when_):
+    global rows, blds
+    if _oct is None: return
+    q_ = np.array([b_[7].mean(0) for b_ in blds]); dd_, kk_ = _oct.query(q_); hit_ = dd_ < 0.6; why_ = {}
+    for i_ in np.nonzero(hit_)[0]: la_, lo_ = unproj(*q_[i_]); why_[('%.6f' % la_, '%.6f' % lo_)] = _oc[kk_[i_]]
+    rows = [r_ if (r_[1], r_[2]) not in why_ or not r_[8] else r_[:8] + (0, 'dropped: open country, %s (%d)' % (why_[(r_[1], r_[2])][6], why_[(r_[1], r_[2])][5]), '') for r_ in rows]
+    blds = [b_ for b_, h_ in zip(blds, hit_) if not h_]; print('open country, buildings %s: %d left out by the period photographs, of %d listed' % (when_, hit_.sum(), len(_oc)))
+open_country('of the map and stand-ins')
 # ... and the buildings that nothing of the above had: read off the photographs by eye, each with its own outline (data/found_1950.json)
 _GLASS = [r_ for b_ in [b_ for p_ in FOUND['places'] for b_ in p_['buildings'] if b_['type'] == 'glass'] for g_ in [math.radians(b_['way'])] for c_ in [np.array([b_['x'], b_['z']])] for r_ in [c_ + np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]]) * (b_['length'] / 2 + 2.5, b_['width'] / 2 + 2.5) @ np.array([[math.cos(g_), math.sin(g_)], [-math.sin(g_), math.cos(g_)]])]]
+_YARD50 = [np.array([r_['x'], r_['z']]) + np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]]) * (r_['length'] / 2 + 1.5, r_['width'] / 2 + 1.5) @ np.array([[math.cos(math.radians(r_['way'])), math.sin(math.radians(r_['way']))], [-math.sin(math.radians(r_['way'])), math.cos(math.radians(r_['way']))]]) for r_ in FOUND.get('yards', [])]
 _nfd = _nfd_off = 0; _fd_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds])); _fd_out = set()
 for i_, (y_, b_) in enumerate((int(p_['photograph'][-4:]), b_) for p_ in FOUND['places'] for b_ in p_['buildings'] if b_['type'] != 'glass'):
     g_ = math.radians(b_['way']); u_ = np.array([math.cos(g_), math.sin(g_)]) * b_['length'] / 2; v_ = np.array([-math.sin(g_), math.cos(g_)]) * b_['width'] / 2; c = np.array([b_['x'], b_['z']]); p = np.array([c - u_ - v_, c + u_ - v_, c + u_ + v_, c - u_ + v_])
@@ -1746,14 +1765,7 @@ _pll = np.array([unproj(x_, z_) for x_, z_ in _pts])
 np.savez_compressed(os.path.join(LDIR, 'candidates.npz'), id=np.array([c_[0] for c_ in _cand_dump], np.int64), year=np.array([c_[1] for c_ in _cand_dump], np.int32),
                     conf=np.array([c_[2] for c_ in _cand_dump], np.int8), tag=np.array([c_[3] for c_ in _cand_dump], np.int32), typ=np.array([c_[4] for c_ in _cand_dump], np.int8),
                     first=_n.astype(np.int64), latlon=_pll.astype(np.float64))
-# The open country (tools/country_houses.py, data/open_country_1950.json): buildings the period photographs show were not there, among them the
-# stand-ins set on the fields south of Milwaukee where the freeway runs now.
-_oc_f = os.path.join(ROOT, 'data/open_country_1950.json')
-if os.path.exists(_oc_f):
-    _oc = json.load(open(_oc_f))['out']; _oct = cKDTree(np.array([o_[:2] for o_ in _oc])); _q = np.array([b_[7].mean(0) for b_ in blds]); _dd, _kk = _oct.query(_q); _hit = _dd < 0.6; _why = {}
-    for i_ in np.nonzero(_hit)[0]: la_, lo_ = unproj(*_q[i_]); _why[('%.6f' % la_, '%.6f' % lo_)] = _oc[_kk[i_]]
-    rows = [r_ if (r_[1], r_[2]) not in _why or not r_[8] else r_[:8] + (0, 'dropped: open country, %s (%d)' % (_why[(r_[1], r_[2])][6], _why[(r_[1], r_[2])][5]), '') for r_ in rows]
-    blds = [b_ for b_, h_ in zip(blds, _hit) if not h_]; print('open country: %d buildings left out by the period photographs, of %d listed' % (_hit.sum(), len(_oc)))
+open_country('added since')
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
 # left out (a subdivision's loops and courts on what was open country). Through roads stay.
@@ -2395,6 +2407,8 @@ if trees:                                  # nor on the beach or the lake of 195
     print('trees left off the shore of 1950 at Edgewater: %d' % int(_ts.sum()))
 if trees and _GLASS:
     _tg = _in_polys(_GLASS, np.array([[t_[1], t_[2]] for t_ in trees])); print('trees kept out of the glasshouses: %d' % int(_tg.sum())); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
+if _YARD50 and trees:
+    _tg = _in_polys(_YARD50, np.array([[t_[1], t_[2]] for t_ in trees])); print('trees kept out of the gravelled yards: %d' % int(_tg.sum())); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
 if trees and GROUNDS:
     _tg = in_grounds(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
     _bg = in_grounds(np.array([b_[7].mean(0) for b_ in blds])); blds = [b_ for b_, g_ in zip(blds, _bg) if not g_]
@@ -2520,6 +2534,10 @@ if _lot_new and lots:
         _keep.append(not (len(_ix) and (np.sqrt(((g[:, None, :] - _lp[_ix][None, :, :]) ** 2).sum(-1)) < _lw[_ix][None, :]).any()))
     print('parking lots cleared from the roadways made for the bridges over water: %d' % (len(lots) - sum(_keep)))
     lots = [l_ for l_, k_ in zip(lots, _keep) if k_]
+# the gravelled yards about buildings by the roads, read off the period photographs (data/found_1950.json, yards)
+for r_ in FOUND.get('yards', []):
+    c = np.array([r_['x'], r_['z']]); s_, d_ = locate(c); g_ = math.radians(r_['way'])
+    if float(d_[0]) <= reach_of(c, float(s_[0])): lots.append((sec_of(float(s_[0])), c[0], c[1], math.cos(g_), math.sin(g_), r_['length'] / 2, r_['width'] / 2, r_['cars'], _seed_at(*c)))
 # the wedge of surface parking between the Illinois Central yard and the Outer Drive (1938 photograph)
 for r_ in GRANT_PARK['lots']:
     a_, b_ = np.array(proj(*r_['from'])), np.array(proj(*r_['to'])); c = (a_ + b_) / 2; L_ = np.linalg.norm(b_ - a_); ax = (b_ - a_) / L_

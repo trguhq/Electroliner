@@ -179,7 +179,7 @@ GlassBay glass_bay(const RouteData& rd, int i) {
     }
     // Its level goes by its two side lines, each found from the ground along that line alone, so that two bays find the same for the one they share: straight
     // from end to end (the ground there, a little smoothed), and raised where the ground between, or halfway into the bays beside it, stands higher than that
-    auto ground = [&](double l, double w) { return world_ground(rd, f.x + f.ex * l - f.ez * w, f.z + f.ez * l + f.ex * w); }; const int N = 8; b.foot = -0.5;
+    auto ground = [&](double l, double w) { return world_stand(rd, f.x + f.ex * l - f.ez * w, f.z + f.ez * l + f.ex * w); }; const int N = 8; b.foot = -0.5;
     for (int s = 0; s < 2; s++) {
         const double w = s ? b.w1 : b.w0, q = f.wid / 4; double h[2], up = 0;
         for (int e = 0; e < 2; e++) { const double l = e ? b.l1 : b.l0; h[e] = (ground(l, w) * 2 + ground(l - 3, w) + ground(l + 3, w) + ground(l, w - 3) + ground(l, w + 3)) / 6; }

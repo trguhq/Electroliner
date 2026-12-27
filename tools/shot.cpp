@@ -167,8 +167,9 @@ static int run(Sim& s) {
 namespace rb {
 struct Tri { V3 a, b, c; }; static std::map<std::pair<int, int>, std::vector<Tri>> G;
 static void mesh(int, int) {}
+static bool WATER_TOO = false;
 static void tri(V3 a, V3 b, V3 c, Col, Col, Col, int kind) {
-    if (kind) return;
+    if (kind && !(WATER_TOO && kind == 1)) return;
     const int x0 = (int)floor(fmin(a.x, fmin(b.x, c.x)) / 16), x1 = (int)floor(fmax(a.x, fmax(b.x, c.x)) / 16), z0 = (int)floor(fmin(a.z, fmin(b.z, c.z)) / 16), z1 = (int)floor(fmax(a.z, fmax(b.z, c.z)) / 16);
     for (int i = x0; i <= x1; i++) for (int j = z0; j <= z1; j++) G[{i, j}].push_back({a, b, c});
 }
@@ -180,6 +181,62 @@ static double ground(double x, double z) {
         if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) y = fmax(y, u * t.a.y + v * t.b.y + (1 - u - v) * t.c.y);
     }
     return y;
+}
+// STANDOFF=s0,s1[,least]: how far the ground as asked for (world_stand: what fences, walls, poles and trees are stood on) lies over the ground as drawn, which is cut down to the streets
+// and the other tracks: the railroad's fence, post by post; the farms' fences; the walls behind the platforms; and the strip itself on a net of 5 m. Each run of `least` metres (0.3) or more is listed
+static int standoff(Sim& s) {
+    double a = 0, b = 0, least = 0.3; sscanf(getenv("STANDOFF"), "%lf,%lf,%lf", &a, &b, &least); WORLD_AUDIT_TRI = tri; WORLD_AUDIT_MESH = mesh; world_audit(s.world, a, b); WORLD_AUDIT_TRI = nullptr; WORLD_AUDIT_MESH = nullptr;
+    const RouteData& rd = *s.world.route; struct Tally { const char* what; long n = 0, up = 0, down = 0; double most = 0, s = 0, lat = 0; } T[10]; { const char* nm[10] = {"the railroad's fence, posts", "the farms' fences, posts", "the platforms' walls, metres", "the strip to 30 m out", "the strip 30 to 60 m out", "the strip 60 to 90 m out", "trees of the strip", "buildings of the strip, walls", "crossings' signals", "power line towers of the strip"}; for (int i = 0; i < 10; i++) T[i].what = nm[i]; }
+    auto note = [&](int k, V3 p, double over, const char* name = nullptr) {
+        double ss, ll; route_locate(rd, p.x, p.z, ss, ll); if (ss < a || ss >= b) return 0.0; const double g = ground(p.x, p.z); if (g < -1e8) return 0.0; const double d = p.y + over - g; Tally& t = T[k]; t.n++;
+        if (d > least) t.up++; if (d < -least) t.down++; if (fabs(d) > fabs(t.most)) { t.most = d; t.s = ss; t.lat = ll; } if (name && fabs(d) > least) printf("%s %.3f mi (s %.1f) %+.1f m: %+.2f\n", name, ss / 1609.344, ss, ll, d); return d; };
+    WORLD_STAND_OLD = atoi(getenv("STANDOFF_OLD") ? getenv("STANDOFF_OLD") : "0") != 0; world_stand_ready(s.world, a, b);      /* (STANDOFF_OLD=1: by the land as surveyed, as everything stood up to 0.3.0) */
+    auto stood = [&](double x, double z) { return V3{x, world_stand(rd, x, z), z}; };
+    const bool tell = getenv("STANDOFF_LIST") != nullptr;
+    for (int i = 0; i < NRAIL_FENCE; i++) for (double q = ceil(fmax(RAIL_FENCE[i].s0 * 0.1, a) / 5) * 5; q <= fmin(RAIL_FENCE[i].s1 * 0.1, b); q += 5) { const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * (RAIL_FENCE[i].side * fields_railroad(q, RAIL_FENCE[i].side)); note(0, stood(p.x, p.z), 0, tell ? "rail fence" : nullptr); }
+    std::map<int, bool> seen; std::vector<int> el(8192); for (double q = a; q < b; q += SECTION_LEN) { const V3 m = route_frame(rd, q + SECTION_LEN / 2).p; const int n = fences_in(m.x - 450, m.z - 450, m.x + 450, m.z + 450, el.data(), (int)el.size()); for (int i = 0; i < n; i++) seen[el[i]] = true; }
+    for (auto& it : seen) { const int e = it.first; FenceRun R[32]; const int n = fence_runs(e, R, 32); for (int r = 0; r < n; r++) { const V3 p0 = {R[r].x0, 0, R[r].z0}, d = V3{R[r].x1, 0, R[r].z1} - p0; const int m = R[r].gate ? 1 : (int)fmax(1, floor(hypot(d.x, d.z) / 5.03 + 0.5)); for (int k = 0; k <= m; k++) { const V3 p = p0 + d * ((double)k / m); double ss, ll; if (fabs(p.x) > 1e8) continue; route_locate(rd, p.x, p.z, ss, ll); if (ss < a || ss >= b || fabs(ll) > 300) continue; note(1, stood(p.x, p.z), 0, tell ? "farm fence" : nullptr); } } }
+    const StationPlat* PL = nullptr; const int NP = world_platforms(&PL);
+    for (int i = 0; i < NP; i++) { const StationPlat& p = PL[i]; if (p.high || p.s1 < a || p.s0 >= b) continue; for (double q = p.s0 - 8; q <= p.s1 + 8.01; q += 1) { double edge; if (!world_bench(rd, q, p.side, edge)) continue; const Frame f = route_frame(rd, q); const V3 g = f.p + f.r * (edge + p.side * 0.45); const V3 w = stood(g.x, g.z); if (w.y - world_form_level(rd, q) > 0.45) note(2, w, 0, tell ? s.world.scene->stations[p.station].name : nullptr); } }
+    const SceneData& sc = *s.world.scene;
+    for (int k = (int)(a / SECTION_LEN); k < (int)(b / SECTION_LEN) && k < sc.nsec; k++) {
+        for (int i = sc.treeSec[k]; i < sc.treeSec[k + 1]; i++) { double ss, ll; route_locate(rd, sc.trees[i].x, sc.trees[i].z, ss, ll); if (fabs(ll) < STRIP_HALF) note(6, stood(sc.trees[i].x, sc.trees[i].z), 0, tell ? "tree" : nullptr); }
+        for (int i = sc.bldSec[k]; i < sc.bldSec[k + 1]; i++) {      /* (a building's walls end 0.3 m under its lowest corner) */
+            const SceneBuilding& B = sc.blds[i]; const float* q = sc.bpts + B.first * 2; double lo = 1e9; for (int j = 0; j < B.n; j++) for (int m = 0; m < 3; m++) { const int j2 = (j + 1) % B.n; lo = fmin(lo, world_stand(rd, q[j * 2] + (q[j2 * 2] - q[j * 2]) * m / 3.0, q[j * 2 + 1] + (q[j2 * 2 + 1] - q[j * 2 + 1]) * m / 3.0)); }
+            V3 at = {0, 0, 0}; double most = -1e9; for (int j = 0; j < B.n; j++) for (int m = 0; m < 4; m++) { const int j2 = (j + 1) % B.n; const double x = q[j * 2] + (q[j2 * 2] - q[j * 2]) * m / 4.0, z = q[j * 2 + 1] + (q[j2 * 2 + 1] - q[j * 2 + 1]) * m / 4.0, g = ground(x, z); if (g > -1e8 && lo - 0.3 - g > most) { most = lo - 0.3 - g; at = V3{x, lo, z}; } }
+            double ss, ll; route_locate(rd, at.x, at.z, ss, ll); if (most > -1e8 && fabs(ll) < STRIP_HALF) note(7, at, -0.3, tell && most > least ? "building" : nullptr);
+        }
+    }
+    for (int i = 0; i < sc.ncross; i++) if (sc.cross[i].s >= a && sc.cross[i].s < b) for (int k = 0; k < 2; k++) { double len; const Placement p = signal_place(rd, sc.cross[i], k, len); note(8, p.o, 0, tell ? "signal" : nullptr); }
+    for (int i = 0; i < sc.ntowers; i++) { double ss, ll; route_locate(rd, sc.towers[i].x, sc.towers[i].z, ss, ll); if (ss >= a && ss < b && fabs(ll) < STRIP_HALF) note(9, stood(sc.towers[i].x, sc.towers[i].z), 0, tell ? "tower" : nullptr); }
+    for (double q = ceil(a / 5) * 5; q < b; q += 5) for (double l = 5; l <= 90; l += 5) for (int sd = -1; sd <= 1; sd += 2) { const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * (sd * l); note(l <= 30 ? 3 : l <= 60 ? 4 : 5, stood(p.x, p.z), 0); }
+    for (const Tally& t : T) if (t.n) printf("%-32s %8ld, over the ground as drawn by more than %.1f m %6ld, under it %6ld; most %+.2f m at %.3f mi (s %.0f) %+.0f m\n", t.what, t.n, least, t.up, t.down, t.most, t.s / 1609.344, t.s, t.lat);
+    return 0;
+}
+// INWATER=s0,s1: what stands in the water as it is drawn: the scene's trees (as the scene has them: how many are left out for it), houses, stones, towers, parked cars' lots, signals and farm
+// buildings, each listed; and world_wet itself against the drawn meshes on a net of 4 m wherever water is drawn (INWATER_LIST=1: every tree too)
+static std::map<std::pair<int, int>, std::vector<Tri>> GW;
+static void tri_both(V3 a, V3 b, V3 c, Col ca, Col cb, Col cc, int kind) { if (kind == 1) std::swap(G, GW); if (kind < 2) tri(a, b, c, ca, cb, cc, 0); if (kind == 1) std::swap(G, GW); }
+static double water(double x, double z) { std::swap(G, GW); const double y = ground(x, z); std::swap(G, GW); return y; }
+static int inwater(Sim& s) {
+    double a = 0, b = 0; sscanf(getenv("INWATER"), "%lf,%lf", &a, &b); WORLD_AUDIT_TRI = tri_both; WORLD_AUDIT_MESH = mesh; world_audit(s.world, a, b); WORLD_AUDIT_TRI = nullptr; WORLD_AUDIT_MESH = nullptr; world_stand_ready(s.world, a, b);
+    const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const bool tell = getenv("INWATER_LIST") != nullptr;
+    auto wet = [&](double x, double z) { const double w = water(x, z); return w > -1e8 && w > ground(x, z) - 0.02; };
+    long n = 0, both = 0, only = 0, missed = 0; for (auto& it : GW) for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {
+        const double x = it.first.first * 16 + i * 4 + 1.7, z = it.first.second * 16 + j * 4 + 2.3; double ss, ll; route_locate(rd, x, z, ss, ll); if (ss < a + 30 || ss > b - 30 || ss < ROUTE_HOWARD + 30 || fabs(ll) > 990) continue;
+        const bool d = wet(x, z), t = world_wet(rd, x, z); n++; both += d && t; only += t && !d; missed += d && !t; if (tell && d != t) printf("water %s at %.3f mi %+.0f m (%.1f %.1f)\n", d ? "drawn and not told of" : "told of and not drawn", ss / 1609.344, ll, x, z); }
+    printf("water: %ld places looked at, drawn and told of %ld, told of and not drawn %ld, drawn and not told of %ld\n", n, both, only, missed);
+    auto say = [&](const char* what, double x, double z, double share) { double ss, ll; route_locate(rd, x, z, ss, ll); printf("in the water: %s, %.3f mi (s %.0f) %+.0f m, %.0f%% (%.1f %.1f)\n", what, ss / 1609.344, ss, ll, share * 100, x, z); };
+    int trees = 0, feet = 0, all = 0; for (int i = sc.treeSec[(int)(a / SECTION_LEN)]; i < sc.treeSec[(int)fmin(sc.nsec, b / SECTION_LEN)]; i++) {
+        const double x = sc.trees[i].x, z = sc.trees[i].z; all++; bool f = wet(x, z); trees += f; for (int k = 0; k < 4 && !f; k++) f = wet(x + (k == 0) * 1.5 - (k == 1) * 1.5, z + (k == 2) * 1.5 - (k == 3) * 1.5); feet += f; if (f && tell) say("tree", x, z, 1); }
+    printf("the scene's trees: %d, in the water %d, or within a step of it %d\n", all, trees, feet);
+    for (int i = sc.bldSec[(int)(a / SECTION_LEN)]; i < sc.bldSec[(int)fmin(sc.nsec, b / SECTION_LEN)]; i++) {
+        const SceneBuilding& B = sc.blds[i]; const float* q = sc.bpts + B.first * 2; int m = 0, h = 0; for (int j = 0; j < B.n; j++) for (int k = 0; k < 4; k++) { const int j2 = (j + 1) % B.n; m++; h += wet(q[j * 2] + (q[j2 * 2] - q[j * 2]) * k / 4.0, q[j * 2 + 1] + (q[j2 * 2 + 1] - q[j * 2 + 1]) * k / 4.0); }
+        if (h * 4 >= m) say("building", q[0], q[1], h / (double)m); }
+    for (int i = 0; i < sc.ntowers; i++) { double ss, ll; route_locate(rd, sc.towers[i].x, sc.towers[i].z, ss, ll); if (ss >= a && ss < b && wet(sc.towers[i].x, sc.towers[i].z)) say("tower", sc.towers[i].x, sc.towers[i].z, 1); }
+    for (int i = sc.lotSec[(int)(a / SECTION_LEN)]; i < sc.lotSec[(int)fmin(sc.nsec, b / SECTION_LEN)]; i++) { const SceneLot& l = sc.lots[i]; int h = 0; for (int k = 0; k < 9; k++) { const double u = (k % 3 - 1) * l.hl * 0.95, v = (k / 3 - 1) * l.hw * 0.95; h += wet(l.x + l.ux * u - l.uz * v, l.z + l.uz * u + l.ux * v); } if (h) say("parking lot", l.x, l.z, h / 9.0); }
+    for (int i = 0; i < NFARMS; i++) { double ss, ll; route_locate(rd, FARMS[i].x, FARMS[i].z, ss, ll); if (ss >= a && ss < b && wet(FARMS[i].x, FARMS[i].z)) say(FARMS[i].kind == FARM_TREE ? "farm tree" : "farm building", FARMS[i].x, FARMS[i].z, 1); }
+    return 0;
 }
 static int run(Sim& s) {
     double a = 0, b = 0, least = 4; sscanf(getenv("BURIED"), "%lf,%lf,%lf", &a, &b, &least); WORLD_AUDIT_TRI = tri; WORLD_AUDIT_MESH = mesh; world_audit(s.world, a, b); WORLD_AUDIT_TRI = nullptr; WORLD_AUDIT_MESH = nullptr;
@@ -1145,6 +1202,8 @@ int main(int argc, char** argv) {
             }
     }
     if (getenv("BURIED")) return rb::run(s);
+    if (getenv("STANDOFF")) return rb::standoff(s);
+    if (getenv("INWATER")) return rb::inwater(s);
     if (getenv("STREETGRADES")) {   /* every street as drawn: its number, its ends' levels, its steepest piece (over 4 m or more) and where that is */
         const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; const int total = sc.roadSec[sc.nsec]; static Vec<V3> q; bool br = false, ov = false;
         for (int r = 0; r < total; r++) {
@@ -1205,6 +1264,12 @@ int main(int argc, char** argv) {
             printf("s %.0f rail %.2f left %.1f sb %.1f | ours: ground %.2f road %.2f | southbound: ground %.2f road %.2f | bridge %.0f\n", q, f.p.y, route_left(rd, q), sb,
                    f.p.y - world_ground(rd, f.p.x, f.p.z), f.p.y - world_road_ground(s.world, f.p.x, f.p.z), f.p.y - world_ground(rd, l.x, l.z), f.p.y - world_road_ground(s.world, l.x, l.z), route_bridge_weight(rd, q, 0));
         }
+        return 0;
+    }
+    if (getenv("GROUNDAT")) {       /* the ground over the formation on a net along and across the track: GROUNDAT=s0,s1,step,lat0,lat1,step (one line for each distance along; metres out from our track, left -) */
+        double a[6] = {0, 0, 5, -20, 20, 1}; sscanf(getenv("GROUNDAT"), "%lf,%lf,%lf,%lf,%lf,%lf", a, a + 1, a + 2, a + 3, a + 4, a + 5); const RouteData& rd = *s.world.route;
+        printf("%9s", "s"); for (double l = a[3]; l <= a[4] + 1e-6; l += a[5]) printf(" %6.1f", l); printf("   rail\n");
+        for (double q = a[0]; q <= a[1] + 1e-6; q += a[2]) { const Frame f = route_frame(rd, q); printf("%9.1f", q); for (double l = a[3]; l <= a[4] + 1e-6; l += a[5]) { const V3 w = f.p + f.r * l; printf(" %6.2f", world_ground(rd, w.x, w.z) - world_form_level(rd, q)); } printf(" %6.2f\n", f.p.y); }
         return 0;
     }
     if (getenv("RUNSINTO")) {    /* the player's Electroliner driven over the line at every hour from every mile asked for: which of the computer's trains on its own track it runs into, or comes within 60 m of.
@@ -1329,14 +1394,14 @@ int main(int argc, char** argv) {
     }
     if (getenv("FIELDSOFF")) FIELDS_OFF = true;          /* (the country without its fields, to weigh them) */
     if (getenv("GLASSCHECK")) {      /* every bay of the glasshouses on its ground (src/farm.h): the ground through its floor, a wall that does not reach the ground, a gap or an overlap where two bays meet, a side or an end left open, two on one place; and the triangles they take */
-        const RouteData& rd = *s.world.route; int n = 0, faults = 0, walls = 0, joints = 0; double through = -1e9, hang = -1e9, step = 0, gap = 0, deep = 0; long tri[2][2] = {{0, 0}, {0, 0}}, verts[2] = {0, 0}, most = 0;
+        const RouteData& rd = *s.world.route; int n = 0, faults = 0, walls = 0, joints = 0; double through = -1e9, hang = -1e9, step = 0, gap = 0, deep = 0; long tri[2][2] = {{0, 0}, {0, 0}}, verts[2] = {0, 0}, most = 0; world_stand_ready(s.world, ROUTE_HOWARD, route_length(rd));      // (against the ground as it is drawn)
         for (int i = 0; i < NFARMS; i++) {
             if (FARMS[i].kind != FARM_GLASS) continue;
             const Farm f = farm_at(i); const GlassBay b = glass_bay(rd, i); n++; double ss, lat; route_locate(rd, f.x, f.z, ss, lat); double t = -1e9, u = -1e9, open = 0;
             auto X = [&](double l, double w) { return V3{f.x + f.ex * l - f.ez * w, 0, f.z + f.ez * l + f.ex * w}; };
             auto base = [&](double l, double w) { const double a = (l - b.l0) / (b.l1 - b.l0), c = (w - b.w0) / (b.w1 - b.w0); return (b.h[0] * (1 - a) + b.h[1] * a) * (1 - c) + (b.h[3] * (1 - a) + b.h[2] * a) * c; };
             for (int j = 0; j <= 40; j++) for (int k = 0; k <= 10; k++) {
-                const double l = b.l0 + (b.l1 - b.l0) * j / 40, w = b.w0 + (b.w1 - b.w0) * k / 10; const V3 q = X(l, w); const double g = world_ground(rd, q.x, q.z) - base(l, w); t = fmax(t, g - 0.22);
+                const double l = b.l0 + (b.l1 - b.l0) * j / 40, w = b.w0 + (b.w1 - b.w0) * k / 10; const V3 q = X(l, w); const double g = world_stand(rd, q.x, q.z) - base(l, w); t = fmax(t, g - 0.22);
                 if (j == 0 || j == 40 || k == 0 || k == 10) u = fmax(u, b.foot - g - 0.22);
             }
             for (int side = 0; side < 2; side++) {      // along each side: another bay there, or a wall
@@ -1764,6 +1829,39 @@ int main(int argc, char** argv) {
             }
         }
         printf("%d vehicles run through by a train between s %.0f and %.0f in %.0f s (%d passes at %.0f m/s; vehicles looked at %d times)\n", hits, a0, a1, run, passes, tv, seen); free(in); return 0;
+    }
+    if (getenv("WAITS")) {        /* where vehicles wait for our trains (traffic_tool_waits): the faulty ones: a street that knows nothing of the tracks it crosses, a first vehicle standing beyond them, or one within
+                                     2.2 m of a track's middle. WAITS=2: every one */
+        static double o[10 * 4000]; const int n = traffic_tool_waits(s.world, *s.traffic, o, 4000), all = atoi(getenv("WAITS")); int bad = 0, kinds[3] = {0, 0, 0}; const SceneData& sc = *s.world.scene;
+        for (int i = 0; i < n; i++) {
+            const double* q = o + i * 10; const bool f = q[4] == 0 || q[6] < 0 || q[7] < 2.2; kinds[(int)q[4]]++; if (f) bad++; if (!f && all < 2) continue;
+            printf("%s %.3f mi (s %.0f) street %d class %d going %+d, %.0f degrees off the line: ", f ? "FAULT" : "     ", q[3] / 1609.344, q[3], (int)q[0], (int)q[9], (int)q[1], acos(fmin(1, q[8])) * 180 / 3.14159265);
+            if (q[4] == 0) printf("waits for nothing\n"); else printf("%s%s, its front %.1f m short of the tracks' middle, the vehicles %.1f m from a track\n", q[4] == 1 ? "gates of " : "no gates", q[5] >= 0 && sc.cross[(int)q[5]].name ? sc.cross[(int)q[5]].name : "", q[6], q[7]);
+        }
+        printf("streets' ways over our tracks on the level: %d (at gates %d, without %d, waiting for nothing %d); faults: %d\n", n, kinds[1], kinds[2], kinds[0], bad); return 0;
+    }
+    if (getenv("ONTRACKS")) {     /* road vehicles that stand on our tracks: ONTRACKS=hour,s0,s1[,m/s,least seconds]. A train of ours runs from 900 m before s0 to s1 (northbound at 30 m/s), and every
+                                     tenth of a second each vehicle about it that stands still with some of its length within 1.75 m of either track's middle, at the rails' level, is noted. One line for each
+                                     that stood so for a second (or the seconds given) or longer: where, for how long, how far off the train was when it began, its street. */
+        double hour = 12, a0 = 0, a1 = 0, tv = 30, least = 1; sscanf(getenv("ONTRACKS"), "%lf,%lf,%lf,%lf,%lf", &hour, &a0, &a1, &tv, &least);
+        sim_other_trains(false); sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const int NC = traffic_count(*s.traffic);
+        struct Stood { double t, s, lat, train; }; std::vector<Stood> on((size_t)NC, Stood{0, 0, 0, 0}); std::map<long, std::pair<int, Stood>> at; double x = a0 - 900; int all = 0;
+        auto close = [&](int i) { Stood& q = on[(size_t)i]; if (q.t >= least) { all++; auto& e = at[(long)floor(q.s / 25 + 0.5)]; e.first++; if (q.t > e.second.t) e.second = q; if (getenv("ONTRACKS_ALL")) { double st[18]; traffic_car_state(*s.traffic, i, s.clock, st); printf("  vehicle %d stood %.1f s at %.3f mi (s %.1f) %+.1f m, the train %.0f m off when it began; street %d\n", i, q.t, q.s / 1609.344, q.s, q.lat, q.s - q.train, (int)st[0]); } } q.t = 0; };
+        s.train.dir = 1; for (int k = 0; k < 500; k++) { s.train.s = x; s.train.v = 0; s.train.lever = -1; sim_step(0.05); }
+        for (; x < a1; x += tv * 0.1) {
+            for (int h = 0; h < 2; h++) { s.train.s = x + tv * 0.05 * h; s.train.v = tv; s.train.lever = 0; s.train.dir = 1; sim_step(0.05); }
+            for (int i = 0; i < NC; i++) {
+                bool stands = false; double cs = 0, cl = 0;
+                if (traffic_active(*s.traffic, i) && traffic_car_speed(*s.traffic, i) < 0.05) {
+                    V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw); const Frame f = route_frame(rd, x); if ((p.x - f.p.x) * (p.x - f.p.x) + (p.z - f.p.z) * (p.z - f.p.z) < 1500.0 * 1500.0) {
+                        double st[18]; traffic_car_state(*s.traffic, i, s.clock, st);
+                        for (int e = -2; e <= 2 && !stands; e++) { const V3 q = p + fw * (st[17] * e / 2); route_locate(rd, q.x, q.z, cs, cl); const double sb = route_southbound(rd, cs); if ((m_abs(cl) < 1.75 || m_abs(cl - sb) < 1.75) && m_abs(p.y - route_frame(rd, cs).p.y) < 1.5) stands = true; } } }
+                Stood& q = on[(size_t)i]; if (stands) { if (q.t == 0) q = Stood{0, cs, cl, x}; q.t += 0.1; } else if (q.t > 0) close(i);
+            }
+        }
+        for (int i = 0; i < NC; i++) if (on[(size_t)i].t > 0) close(i);
+        for (auto& e : at) printf("%.2f mi (s %.0f, %+.1f m): %d vehicles stood on the tracks, one for %.1f s, the train %.0f m off when it began\n", e.second.second.s / 1609.344, e.second.second.s, e.second.second.lat, e.second.first, e.second.second.t, e.second.second.s - e.second.second.train);
+        printf("%d vehicles stood on the tracks between s %.0f and %.0f, at %zu places\n", all, a0, a1, at.size()); return 0;
     }
     if (getenv("CARTRACE")) {     /* a car followed along the Milwaukee track streets: CARTRACE=hour,seconds,from,to (metres beyond ROUTE_STREET0 it must lie between at the start).
                                      Each 2 s: where along the line, how far out from our track, its height over the rail, its speed, and the most it moved sideways in one step. */

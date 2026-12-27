@@ -8,7 +8,8 @@ One mark to each of the fields' edges (in the order of src/gen/fields.cpp, so th
 farms of the district were fenced about 1950 (Illinois Extension: fencerows were common all over the state until the 1970s; they went as the livestock did), a post to the
 rod and woven wire: a pasture is fenced all round, and a hay field, which was pastured in its turn; ploughed land along the roads and wherever it ends, but not between two
 crops side by side, unless the photograph has a row of trees there. A market garden lies open, but for a neighbour's fence. There is none between narrow strips, which lay
-within one fence; none on the edge of the railroad's own land, which has the railroad's fence (RAIL_FENCE, the last table here); and none round the paved ground of the
+within one fence; none round a wood, which has no fence of its own (the owner, 27 December 2026): a crop ends at the trees with none, stock went in among them where a stand is
+small (STAND) or lies mostly in pasture and hay, and only along a larger wood does a pasture's or a hay field's fence run by the trees; none on the edge of the railroad's own land, which has the railroad's fence (RAIL_FENCE, the last table here); and none round the paved ground of the
 navy's camps, which have theirs. A fence is broken where a street, a lane, a path, a railroad track, a watercourse or water or a building stands in its way. A field that
 is fenced has a gate, 14 feet, near a corner: on a street, or else to the farmyard, or to the next field."""
 import json, os, re, sys, math, collections
@@ -16,7 +17,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trace_fields as TF, farmsteads
-ROOT = TF.ROOT; TILLED = ('hay', 'oats', 'corn', 'vegetables'); NARROW = 32.0; GATE = 4.3; S = 0.5
+ROOT = TF.ROOT; TILLED = ('hay', 'oats', 'corn', 'vegetables'); NARROW = 32.0; GATE = 4.3; S = 0.5; STAND = 2e4
 def inside(q, P):
     r = np.zeros(len(q), bool)
     for a, b in zip(P, np.roll(P, -1, 0)):
@@ -35,13 +36,22 @@ def main():
     f = (isown(cl) | isown(cr)) & ~shut(cl) & ~shut(cr) & (l != r) & (L > 0.3)
     strips = till(cl) & till(cr) & (np.minimum(wide[l], wide[r]) < NARROW); trees = np.array([e[6] for e in d['edges']]) > 0; stock = np.isin(cl, ('pasture', 'hay')) | np.isin(cr, ('pasture', 'hay'))
     crops = ~stock & till(cl) & till(cr) & ~trees; garden = ~stock & ((cl == 'vegetables') | (cr == 'vegetables')); f &= ~strips & ~garden & ~crops
+    # the woods: the pieces that touch are one stand, and each has its size and how much of its round lies along pasture or hay
+    wl, wr = cl == 'woods', cr == 'woods'; stand = np.arange(len(crop)); two = np.nonzero(wl & wr)[0]
+    while True:
+        low = stand.copy(); np.minimum.at(low, l[two], stand[r[two]]); np.minimum.at(low, r[two], stand[l[two]])
+        if (low == stand).all(): break
+        stand = low
+    size, along, beside_stock = (np.zeros(len(crop)) for _ in range(3)); np.add.at(size, stand, np.where(crop == 'woods', np.abs(area), 0)); trees_edge = np.nonzero(wl ^ wr)[0]; which = stand[np.where(wl, l, r)[trees_edge]]
+    np.add.at(along, which, L[trees_edge]); np.add.at(beside_stock, which, L[trees_edge] * stock[trees_edge]); open_wood = np.zeros(N, bool)
+    open_wood[trees_edge] = ~stock[trees_edge] | (size[which] < STAND) | (beside_stock[which] > 0.6 * along[which]); woods_ = f & open_wood; f &= ~open_wood
     # along the railroad's own land (the crops begin 2.4 m beyond its fence), and on the line where the photographs end
     R = np.load(os.path.join(ROOT, 'build/route_line.npy')); R = R[:, [0, -1]]; g = np.gradient(R, axis=0); g /= np.hypot(*g.T)[:, None]; row = d['right_of_way']; K = cKDTree(R)
     def beside(q):
         i = K.query(q)[1]; v = q - R[i]; lat = v[:, 1] * g[i, 0] - v[:, 0] * g[i, 1]; k = np.clip((i * 5 - row[0]) / 25, 0, len(row) - 2.001); j = k.astype(int); t = np.array(row[1:]); W = t[j] + (t[np.minimum(j + 1, len(t) - 1)] - t[j]) * (k - j)[:, None]
         return i * 5, lat, np.abs(lat) - W[np.arange(len(q)), (lat > 0).astype(int)]
     out = (l == 0) | (r == 0); sa, la, oa = beside(A); sb, lb, ob = beside(B); sm, lm, om = beside((A + B) / 2); rail = out & (oa < 4.6) & (ob < 4.6) & (om < 4.6); edge = out & (np.abs(lm) > 975); f &= ~rail & ~edge
-    print('boundaries %.0f km; fenced %.0f km; left open: between strips %.0f, between two crops %.0f, round market gardens %.0f, the railroad\'s own fence %.0f, where the photographs end %.0f' % tuple(q / 1000 for q in (L.sum(), L[f].sum(), L[strips].sum(), L[crops & ~strips].sum(), L[garden & ~strips & ~crops].sum(), L[rail & (isown(cl) | isown(cr))].sum(), L[edge & (isown(cl) | isown(cr))].sum())))
+    print('boundaries %.0f km; fenced %.0f km; left open: between strips %.0f, between two crops %.0f, round market gardens %.0f, round woods %.0f, the railroad\'s own fence %.0f, where the photographs end %.0f' % tuple(q / 1000 for q in (L.sum(), L[f].sum(), L[strips].sum(), L[crops & ~strips].sum(), L[garden & ~strips & ~crops].sum(), L[woods_].sum(), L[rail & (isown(cl) | isown(cr))].sum(), L[edge & (isown(cl) | isown(cr))].sum())))
     # what is in the way of a fence: lines and places with how near it may come, and outlines it may not enter; asked at points half a metre apart
     (roads, blds, tr), _, _, areas = TF.world(); near = lambda P: [p for p in P if len(p) > 2 and p[:, 1].min() < 200]; by = collections.defaultdict(list); OBST = []
     for q, w_, k_ in roads:

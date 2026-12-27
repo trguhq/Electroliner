@@ -13208,3 +13208,70 @@ faster than the player whatever that makes, until it is out of sight. None is se
 
 The quick tests; the whole line driven both ways (the seven known failures, of two long rides the test's clock cuts off, and no other); the field check for a day in July and one in January; every glasshouse bay; the tower audit; the free camera flown on both lines; the page
 in a browser. South of Howard Street every table of the scene is the same as in 0.2.99.
+
+## What stands about the line stands on the ground one sees (0.3.1)
+
+The owner, 27 December: "2.08 miles north of racine the station has a retaining wall next to it for no reason just hanging there" (Horlicks Road, 72.8 mi). The ground beside the track is the land as surveyed, cut down to the streets, the side tracks and the water; what stood on it was set by the land
+before the cuts. At Horlicks Road, where the line lies in a cutting and the road comes down into it, the wall behind the west platform held a bank that had been cut away, 5 m up in the air.
+
+**The rule now** (`world_stand`, src/world.cpp). The points of a section's own mesh are kept while it is held, and whatever stands on the ground asks for the height of the triangle it stands on: platform walls, steps and shelters, posts and wire of every fence, trees, signals, towers' feet, gravestones, parked cars, farm buildings and glasshouses; a building's walls are
+carried down to it. North of Howard Street only: south of it everything stands as it did (the owner's word). `STANDOFF=s0,s1 build/shot <dir> none` (new) measures everything against the ground as drawn. Before, of the railroad's fence posts 1,095 of 27,807 stood more than 30 cm off it, of the farms' fences 5,465, of the platforms' walls 330 of 774 m, of the
+trees beside the line 2,257 of 6,222, of the houses' walls 414 of 5,319, of the crossings' signals 24 of 170.
+
+## A crossing's gates stand where its street crosses (0.3.1)
+
+The owner, 27 December: "3.8 north of kenosha one of the crossing stress doesn't have a crossing pay and the cars stop in the middle of the tracks at the bar on the other side" (Birch Road, 64.57 mi). Two things came together. Today's map has the roads there as a crossing for a
+cycle path laid them out, with an island in the roadway; the photograph of August 1956 shows Birch Road going straight over and 22nd Avenue leaving it east of the track. They are laid so now (`streets` in `data/found_1950.json`). And the traffic took as a crossing's place the point of a street *nearest* to the gates, not the point where the street crosses
+the rails: 22nd Avenue passed 12 m from them and crossed on the slant 24 m further on, so its cars drove over both tracks and drew up at the bar beyond.
+
+**The rule now** (src/traffic.cpp). A crossing is where a street's own middle line meets the middle of our tracks; of two crossings side by side each street has its own; and the first vehicle stops where it and the 14 m behind it are clear of both tracks. `WAITS=1 build/shot <dir> none` (new) lists each way a street with traffic
+crosses our tracks on the level: 174 north of Howard Street up to the streets of Milwaukee, none that waits for nothing, none that waits on a track. There had been one more fault, at Racine: Osborne Boulevard (70.96 mi) crosses 30 m from another street and had no gates of its own. `tools/build_scene.py` gives a second street gates where it
+crosses 15 m or more further on and at another angle.
+
+**The bank of a street** gives way on another street's roadway, as its walks and verges do: at Birch Road a strip of bare earth lay across the mouth of 14th Street. A path stops at the edge of a roadway and goes on beyond it: one to the platform at Taylor Avenue, Racine (69.3 mi), came up through the paving. Both north of Howard Street (`side_bank`,
+`off_roadways`, src/world.cpp).
+
+## Buildings the photographs have not; works with windows in every storey (0.3.1)
+
+The owner, 27 December, of a brick building in a field left of the track (driving south) south of Birch station: "that hsouldn't be there afaik". Three things were gone through on the period photographs (1938, 1946, August 1956, 1951), each building by eye.
+
+ - *The undated ones.* The scene had eleven hundred buildings north of Howard Street and within a kilometre of the track with no date: outlines of today's map that no record dates. Of 1,125, 311 are not on the photograph of their place and are out (`data/open_country_1950.json`), with three dated 1936
+   beside the line at 64.42 mi whose ground the photograph shows otherwise. Most stood in Kenosha County, where such an outline in the country had been taken for a farmstead.
+ - *The large dated ones.* A record gives a lot one year, and every outline on the lot took it, a warehouse of the 1990s with the rest: a "house of 1920" 98 m long stood in a bare field at 64.33 mi. The 247 largest (houses of more than 330 m2 or longer than 32 m, and lone buildings of other kinds
+   of 250 m2 or more) were looked at: 13 are not there and are out, a skywalk across Wisconsin Avenue among them, with two stand-ins that stood in the roadway of a street at 91.47 mi.
+ - *Whatever stands by itself* within 260 m of the track and is of brick, or a house of more than 200 m2: 178. Eleven more are out. Three farmhouses, drawn in the outline of all that has been built on to them since, are houses of the usual size again (65.99, 66.61, 67.99 mi).
+
+Where the photograph has another building in the place, or beside it, that was put in (`data/found_1950.json`, places b3173 to m8497): 33 buildings and ten gravelled yards.
+
+**Two rules** (`tools/build_scene.py`). Wisconsin's records call nearly every lot a house (Kenosha's have 78 shops in 19,648), so that its shops, garages and works stood there as grey houses up to 160 m long: north of the state line an outline of more than 330 m2 with a house's record is a shop or a garage, of more than 900 m2 a
+works. And an undated building in the open country is a house: by its size alone it had been a brick shop where it covers 230 m2 or more (65 of them).
+
+**South of Birch Road** (64.30 to 64.44 mi, between the track and 22nd Avenue) the photograph of August 1956 has two round white tanks, a fuel dealer's sheds, and a building of 1940 with a gravelled yard and three rows of cabins. The railroad's chart (CERA Bulletin 107, map 9) has a track there for Lockwood Oil and McNeil Fuel, in place in 1931. The tanks
+are drawn now (`data/stations.json`; their height, 6.1 and 8.5 m, from their shadows), and the yard and the cabins. A small building between the two on a drive of fresh gravel had been read off that photograph in 0.2.98 and stood by itself in the grass, 70 m from the track, as a brick shop: it is out. The chart has one more track there, for Wisconsin Fuel
+& Lumber, laid between 1954 and 1956, and the yard about it looks as new: *ASSUMED that it was not there in 1950.* The brick house by the road at 64.55 mi, with ten tourist cabins behind it, and the two buildings west of the track there are on the photograph and stay.
+
+**The works at 43.05 mi**, 0.3 mi north of North Chicago Junction: "strange brick building in a field (with no windows on its top floor no less)". It is on the photograph of 1946. A works is drawn 5.5 m to the storey and its rows of windows stood 3.1 m apart, as a dwelling's do, so that the upper storey of one of two was blank. The rows stand a works' storey apart now, with taller windows
+and steel sash bars, on every works north of Howard Street (`window_row`, src/buildings.cpp; *south of it they are as they were*). And it did not stand in a field: Commonwealth Avenue ran past its door, beside the track. That street is back as far as the works. The photograph has it going on under the bridge of the railroad that crosses there, to Broadway; that railroad's bank cannot yet
+be drawn beside a street in its bridge's opening, so it ends at the works' far corner.
+
+**A gravelled yard** is laid on a net of 6 m; where the ground came up through that, of 3 m, and raised where it still would. The fields keep off it (`tools/trace_fields.py`).
+
+## No tree in the water (0.3.1)
+
+The owner, 27 December: "waukegan river has trees in it". A stream's outline on the map is narrower than the water as it is drawn: the ground's mesh is coarser than a brook, and by a high bank the water runs up to a cell beyond its outline (15 to 20 m). The trees kept clear of the outline. They now ask whether the drawn water lies over their place or within a step of it
+(`world_wet`), wherever trees are planted: north of Howard Street 478 of the scene's trees are left out for it. A building without a record that stands with a quarter of its walls in the water is left out too (58 stand in it so: 42 stand-ins and 10 undated ones out, the 6 of record stay, their walls carried down). `INWATER=s0,s1 build/shot <dir> none` (new) lists what stands in the water.
+The banks of the Waukegan River's ravine at 46.1 mi are wooded on the photograph of 1946, and are again (`data/fields_seen.json`; a wood marked there now counts within a town, and however small).
+
+## A wood has no fence of its own (0.3.1)
+
+The owner, 27 December: "a lot of stands of wood are fenced in when they should never be fenced in per se, as themselves, only if they run into something that has a fence". A fence ran wherever a field ended, and so round the trees. Now (`tools/field_fences.py`) ploughed land ends at a wood without one; a pasture's or a hay field's fence runs by the trees only where the wood is
+of 2 hectares or more and lies for the most part in other land. Woods ringed by a fence for more than 60 parts of 100 of their edge: 699 of 1,057 before, none now. Farm fences 2,074 km before, 1,561 now.
+
+## Checks of 0.3.1 as a whole
+
+The quick tests, with a new one for all of the above (`test_standing`); the whole line driven both ways (the seven known failures and no other); every section's fingerprint: the 134 south of Howard Street are the same as in 0.3.0 to the last vertex, on both lines, and every section built at once is the same as built step by step,
+at Ultra and at Low; no frame of a run over 16 ms either way, at most 1.4 MB handed over in one; the field check for a day in July and one in January, every glasshouse bay, the tower audit; no road vehicle run through at 64.57 or 70.96 mi; the page in a browser.
+
+**Left as it was:** the works south of Howard Street with their rows of windows a dwelling's storey apart; the stand-in houses of Milwaukee north of 88.7 mi, unchecked, some of which stand where the photograph of 1951 has a ravine, a river's bank or a works (90.74 mi); two towers and a parking lot far off that stand in drawn water (74.99, 82.89 and 71.24 mi); the bank of another railroad beside a street in its bridge's opening.
+
+**The four curves** that lie off the old roadbed (25.5 to 26.2, 32.7 to 33.4, 40.02 to 40.26 and 42.3 to 42.5 mi): the owner, 27 December, "Leave the curves". They stay as they are.

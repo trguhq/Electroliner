@@ -618,6 +618,7 @@ Traffic* traffic_create(const World& w) {
             if (!over && b > a) for (int j = a; j <= b; j++) t->h[p.first + j] = t->h[p.first + a] + (t->h[p.first + b] - t->h[p.first + a]) * (j - a) / (b - a);
             k = e;
         }
+        double crossOff[7];                                      // how far along the street each crossing's place on our track lies from where the street itself crosses
         for (int c = 0; c < sc.ncross && p.ncross < 6; c++) {
             V3 cp = route_frame(rd, sc.cross[c].s).p;
             // (measured to the street's line, not to its mapped points: a street whose points lie 30 m apart crossed with
@@ -647,7 +648,32 @@ Traffic* traffic_create(const World& w) {
                     if (gb > 15 * 15) continue;
                     if (gd < bd) p.gate[p.ncross][0] = (float)m_clamp(bd - gd, 3.0, 45.0); else p.gate[p.ncross][1] = (float)m_clamp(gd - bd, 3.0, 45.0);
                 }
-                p.crossD[p.ncross] = bd; p.crossI[p.ncross++] = c;
+                // (after 0.3.0) The crossing is where the street's own line crosses the tracks, and the gates' distances are from there. It was taken as the point of the street nearest to the crossing's place on
+                // our track: a street that came within 12 m of it and crossed on the slant 24 m further on (22nd Avenue at Birch Road, 64.6 mi, as today's map has it) had its cars drive over the tracks and
+                // draw up at the gates beyond, on the southbound track. A street that goes by without crossing within 45 m does not wait there at all.
+                double own = 1e30;
+                for (int k = 0; k + 1 < p.n; k++) {
+                    const int a = p.first + k, b = a + 1; const double sm = (t->s[a] + t->s[b]) * 0.5, mid = route_left(rd, sm) * 0.5;
+                    if ((lat[a] - mid) * (lat[b] - mid) > 0 || lat[a] == lat[b] || m_abs(t->s[a] - t->s[b]) > 60 || m_abs(lat[a] - lat[b]) > 60) continue;
+                    const double u = m_clamp((lat[a] - mid) / (lat[a] - lat[b]), 0, 1), d = t->cum[a] + (t->cum[b] - t->cum[a]) * u; if (m_abs(d - bd) < m_abs(own - bd)) own = d;
+                }
+                if (m_abs(own - bd) > 45) continue;
+                int at = p.ncross;                               // (of two crossings side by side, Howell and Rawson Avenues' at 85.1 mi, the one that is this street's: the nearer along it)
+                for (int o = 0; o < p.ncross; o++) if (m_abs(p.crossD[o] - own) < 5) at = o;
+                if (at < p.ncross && crossOff[at] <= m_abs(own - bd)) continue;
+                crossOff[at] = m_abs(own - bd); if (at < p.ncross) { p.gate[at][0] = p.gate[p.ncross][0]; p.gate[at][1] = p.gate[p.ncross][1]; }
+                for (int e = 0; e < 2; e++) {                    // each arm as far from there; and where that would leave a vehicle on the tracks, or beyond them, as far back as clears them
+                    double g = p.gate[at][e] + (e ? bd - own : own - bd); const double sg = e ? 1 : -1; double need = 3.0;
+                    for (; need < 45; need += 0.5) {
+                        double d = own + sg * (need + 1.5), ss, ll; int k = 0; while (k + 2 < p.n && t->cum[p.first + k + 1] < d) k++;
+                        const double seg = t->cum[p.first + k + 1] - t->cum[p.first + k], v = seg > 1e-6 ? m_clamp((d - t->cum[p.first + k]) / seg, 0, 1) : 0;
+                        double x = q[k * 3] + (q[k * 3 + 3] - q[k * 3]) * v, z = q[k * 3 + 1] + (q[k * 3 + 4] - q[k * 3 + 1]) * v, fx = (q[k * 3 + 3] - q[k * 3]) * -sg, fz = (q[k * 3 + 4] - q[k * 3 + 1]) * -sg; const double fl = m_sqrt(fx * fx + fz * fz) + 1e-9;
+                        x += -fz / fl * 1.7; z += fx / fl * 1.7;      // (it keeps to the right)
+                        route_locate(rd, x, z, ss, ll); if (ll > 2.4 || ll < route_left(rd, ss) - 2.4) break;
+                    }
+                    p.gate[at][e] = (float)m_clamp(m_max(g, need), 3.0, 60.0);
+                }
+                p.crossD[at] = own; p.crossI[at] = c; if (at == p.ncross) p.ncross++;
             }
         }
         // Where else the street crosses our tracks at their level (no gates: a city street across
@@ -981,6 +1007,39 @@ static V3 path_point(const Traffic& t, const SceneData& sc, const TPath& p, doub
         if (dot(nx, nx) > 1e-6) { nx = normalize(nx); if (dot(nx, fwd) > 0.3) fwd = normalize(fwd + (nx - fwd) * (dir > 0 ? u : 1 - u)); }
     }
     return V3{q[0] + (q[3] - q[0]) * u, t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u + 0.15, q[1] + (q[4] - q[1]) * u};
+}
+// For the tools and the tests: where vehicles wait for our trains. Each place a street's own line crosses the middle of our tracks at their level, both ways: out, ten figures each: 0 the street, 1 the
+// way (1, -1), 2 how far along the street that place is, 3 where along our line, 4 what it waits at (1 a gated crossing, 2 one without gates, 0 nothing: it drives across whatever comes), 5 which
+// (sc.cross; -1), 6 how far short of the place the front of the first vehicle stands (negative: it has crossed), 7 how near the nearest of our tracks' middles any of 14 m of vehicles standing there
+// comes (0: on it), 8 how nearly the street runs along the line there (1: along it), 9 the street's class. Returns how many
+int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; int n = 0;
+    for (int i = 0; i < t.npaths; i++) {
+        const TPath& p = t.paths[i]; const float* q = sc.ppts + p.first * 3; double l0 = 0; bool have = false;
+        for (int k = 0; k < p.n; k++) {
+            double s1, l1; route_locate(rd, q[k * 3], q[k * 3 + 1], s1, l1); const int a = p.first + k - 1, b = p.first + k;
+            if (have && s1 > 30 && s1 < route_length(rd) - 30) {
+                const double sm = (t.s[a] + s1) * 0.5, mid = route_left(rd, sm) * 0.5;
+                if ((l0 - mid) * (l1 - mid) <= 0 && l0 != l1 && m_abs(t.s[a] - s1) < 40 && m_abs(l0 - l1) < 40) {
+                    const double u = m_clamp((l0 - mid) / (l0 - l1), 0, 1), d = t.cum[a] + (t.cum[b] - t.cum[a]) * u, sx = t.s[a] + (s1 - t.s[a]) * u, y = t.h[a] + (t.h[b] - t.h[a]) * u;
+                    if (m_abs(y - route_frame(rd, sx).p.y) < 1.5) for (int dir = 1; dir >= -1 && n < cap; dir -= 2) {
+                        double* o = out + n++ * 10; o[0] = i; o[1] = dir; o[2] = d; o[3] = sx; o[4] = 0; o[5] = -1; o[6] = o[7] = 0; o[8] = m_abs(s1 - t.s[a]) / m_max((double)(t.cum[b] - t.cum[a]), 1e-6); o[9] = p.kind;
+                        double best = 45, stop = 0;                      // how far short of its crossing's middle, as it has it, the front stands
+                        for (int c = 0; c < p.ncross; c++) if (m_abs(p.crossD[c] - d) < best) { best = m_abs(p.crossD[c] - d); o[4] = 1; o[5] = p.crossI[c]; stop = (d - p.crossD[c]) * dir + p.gate[c][dir > 0 ? 0 : 1] + 1.5; }
+                        if (o[4] == 0) for (int c = 0; c < p.nrail; c++) if (m_abs(p.railD[c] - d) < best) { best = m_abs(p.railD[c] - d); o[4] = 2; stop = (d - p.railD[c]) * dir + p.railZ[c] + 1; }
+                        if (o[4] == 0) continue;
+                        o[6] = stop; o[7] = 1e9;
+                        for (int m = 0; m <= 14; m++) {
+                            V3 f; V3 at = path_point(t, sc, p, d - dir * (stop + m), dir, f); at = at + V3{-f.z, 0, f.x} * 1.7; double ss, ll; route_locate(rd, at.x, at.z, ss, ll);
+                            const double sb = route_southbound(rd, ss); o[7] = m_min(o[7], ll > sb && ll < 0 ? 0 : m_min(m_abs(ll), m_abs(ll - sb)));
+                        }
+                    }
+                }
+            }
+            l0 = l1; have = true;
+        }
+    }
+    return n;
 }
 // where a vehicle is when it is d along its street (car_place), and where it is now (traffic_car)
 static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double d, V3& fwd) {
