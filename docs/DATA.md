@@ -13215,7 +13215,7 @@ The owner, 27 December: "2.08 miles north of racine the station has a retaining 
 before the cuts. At Horlicks Road, where the line lies in a cutting and the road comes down into it, the wall behind the west platform held a bank that had been cut away, 5 m up in the air.
 
 **The rule now** (`world_stand`, src/world.cpp). The points of a section's own mesh are kept while it is held, and whatever stands on the ground asks for the height of the triangle it stands on: platform walls, steps and shelters, posts and wire of every fence, trees, signals, towers' feet, gravestones, parked cars, farm buildings and glasshouses; a building's walls are
-carried down to it. North of Howard Street only: south of it everything stands as it did (the owner's word). `STANDOFF=s0,s1 build/shot <dir> none` (new) measures everything against the ground as drawn. Before, of the railroad's fence posts 1,095 of 27,807 stood more than 30 cm off it, of the farms' fences 5,465, of the platforms' walls 330 of 774 m, of the
+carried down to it. (North of Howard Street only until 0.3.2, below; the whole line since.) `STANDOFF=s0,s1 build/shot <dir> none` (new) measures everything against the ground as drawn. Before, of the railroad's fence posts 1,095 of 27,807 stood more than 30 cm off it, of the farms' fences 5,465, of the platforms' walls 330 of 774 m, of the
 trees beside the line 2,257 of 6,222, of the houses' walls 414 of 5,319, of the crossings' signals 24 of 170.
 
 ## A crossing's gates stand where its street crosses (0.3.1)
@@ -13228,8 +13228,8 @@ the rails: 22nd Avenue passed 12 m from them and crossed on the slant 24 m furth
 crosses our tracks on the level: 174 north of Howard Street up to the streets of Milwaukee, none that waits for nothing, none that waits on a track. There had been one more fault, at Racine: Osborne Boulevard (70.96 mi) crosses 30 m from another street and had no gates of its own. `tools/build_scene.py` gives a second street gates where it
 crosses 15 m or more further on and at another angle.
 
-**The bank of a street** gives way on another street's roadway, as its walks and verges do: at Birch Road a strip of bare earth lay across the mouth of 14th Street. A path stops at the edge of a roadway and goes on beyond it: one to the platform at Taylor Avenue, Racine (69.3 mi), came up through the paving. Both north of Howard Street (`side_bank`,
-`off_roadways`, src/world.cpp).
+**The bank of a street** gives way on another street's roadway, as its walks and verges do: at Birch Road a strip of bare earth lay across the mouth of 14th Street. A path stops at the edge of a roadway and goes on beyond it: one to the platform at Taylor Avenue, Racine (69.3 mi), came up through the paving (`side_bank`,
+`off_roadways`, src/world.cpp; both the whole line since 0.3.2).
 
 ## Buildings the photographs have not; works with windows in every storey (0.3.1)
 
@@ -13251,7 +13251,7 @@ are drawn now (`data/stations.json`; their height, 6.1 and 8.5 m, from their sha
 & Lumber, laid between 1954 and 1956, and the yard about it looks as new: *ASSUMED that it was not there in 1950.* The brick house by the road at 64.55 mi, with ten tourist cabins behind it, and the two buildings west of the track there are on the photograph and stay.
 
 **The works at 43.05 mi**, 0.3 mi north of North Chicago Junction: "strange brick building in a field (with no windows on its top floor no less)". It is on the photograph of 1946. A works is drawn 5.5 m to the storey and its rows of windows stood 3.1 m apart, as a dwelling's do, so that the upper storey of one of two was blank. The rows stand a works' storey apart now, with taller windows
-and steel sash bars, on every works north of Howard Street (`window_row`, src/buildings.cpp; *south of it they are as they were*). And it did not stand in a field: Commonwealth Avenue ran past its door, beside the track. That street is back as far as the works. The photograph has it going on under the bridge of the railroad that crosses there, to Broadway; that railroad's bank cannot yet
+and steel sash bars, on every works (`window_row`, src/buildings.cpp; north of Howard Street in 0.3.1, the whole line since 0.3.2). And it did not stand in a field: Commonwealth Avenue ran past its door, beside the track. That street is back as far as the works. The photograph has it going on under the bridge of the railroad that crosses there, to Broadway; that railroad's bank cannot yet
 be drawn beside a street in its bridge's opening, so it ends at the works' far corner.
 
 **A gravelled yard** is laid on a net of 6 m; where the ground came up through that, of 3 m, and raised where it still would. The fields keep off it (`tools/trace_fields.py`).
@@ -13275,3 +13275,21 @@ at Ultra and at Low; no frame of a run over 16 ms either way, at most 1.4 MB han
 **Left as it was:** the works south of Howard Street with their rows of windows a dwelling's storey apart; the stand-in houses of Milwaukee north of 88.7 mi, unchecked, some of which stand where the photograph of 1951 has a ravine, a river's bank or a works (90.74 mi); two towers and a parking lot far off that stand in drawn water (74.99, 82.89 and 71.24 mi); the bank of another railroad beside a street in its bridge's opening.
 
 **The four curves** that lie off the old roadbed (25.5 to 26.2, 32.7 to 33.4, 40.02 to 40.26 and 42.3 to 42.5 mi): the owner, 27 December, "Leave the curves". They stay as they are.
+
+## One rule for the whole line (0.3.2)
+
+The owner, 27 December: "if you are splitting up rules into separate north and south of howard things thats not quite what i asked for". 0.3.1 had brought in eight rules that held north of Howard Street only. Each holds for the whole line now, on both lines: what stands about the track stands on the ground as drawn, a building's walls and a pole go down to it, no tree
+stands in drawn water and no undated building with a quarter of its walls in it, a path stops at a roadway's edge, a street's bank gives way on another street's roadway, a gravelled yard lies clear of the ground under it, and a works has windows in every storey. What the code still asks about Howard Street is what was different there: the 'L' on its steel and
+between its walls to the south, the surface railroad to the north.
+
+## A bridge's side walls end with its bank (0.3.2)
+
+The owner, 27 December: "stray retaining walls in oak creek under the bridge (to the left heading souht)" (82.57 mi). An abutment's side walls were drawn wherever the ground behind the wall's line stood higher than the ground before it ("Bridge abutments rebuilt", 0.2.62). Two things made such steps where no bank of the railroad's is. The water: the ground is brought
+under a stream's surface point by point, and the two rows of points along the wall's line, which beyond the bank are one and the same ground, were brought down by different amounts; so a wall with a white coping lay in Oak Creek and another ran out along its bank. And the land: where a stream's own bank or the side of a street's cutting stands as high as the
+track, the wall followed it for 30 m and more.
+
+**The rule now** (`strip_net`, `abut_init`, src/world.cpp), the same for every bridge of both lines. Going out from the tracks, a side wall ends at the first place where the bank stands less than a metre over the ground before it, or over the water. It runs no further than a fill of that height reaches at two to one, or 12 m, from the last track on the fill (tracks that
+run beside ours over the same bridge count). From there out the two rows are one piece of ground, and so are any other points that lie on one another: the edges of the roadbed under the bridge over the Kinnickinnic (90.68 mi) had come apart, and one saw through the bank. Of 120 abutments on the main line 48 change, most of them only by a last low strip. Walls that stood in front of a shop (13.50 mi), across the
+sidewalk (90.63 mi) or along the edge of a street as a low white strip (62.48, 84.05 mi) are gone; those that hold a bank by the bridge stand as they did.
+
+A platform's path that goes down beside a bridge goes on to the walk of the street it leads to, under the next span if the one beside it has no street (Downey's, 42.1 mi: it ended on the bank behind the old wall). The quick tests check every side wall of the main line: each piece joins on to the bridge and holds a bank.
