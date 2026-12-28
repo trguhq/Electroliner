@@ -380,7 +380,7 @@ static int spot_order(const void* a, const void* b) { const double *p = (const d
 static void test_standing() {
     sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
     static double o[10 * 4000]; const int n = traffic_tool_waits(s.world, *s.traffic, o, 4000); int ways = 0, none = 0, on = 0; double at = 0;
-    for (int i = 0; i < n; i++) { const double* q = o + i * 10; if (q[3] < ROUTE_HOWARD || q[3] > ROUTE_STREET0) continue; ways++; if (q[4] == 0) { none++; at = q[3]; } else if (q[6] < 0 || q[7] < 2.2) { on++; at = q[3]; } }
+    for (int i = 0; i < n; i++) { const double* q = o + i * 10; if (q[3] > ROUTE_STREET0) continue; ways++; if (q[4] == 0) { none++; at = q[3]; } else if (q[6] < 0 || q[7] < 2.2) { on++; at = q[3]; } }
     CHECK(ways > 120, "only %d ways of streets over our tracks", ways); CHECK(!none && !on, "streets over our tracks: %d ways wait for nothing, %d with a vehicle on the tracks (the last at %.2f mi)", none, on, at / 1609.344);
 
     // the ground at Horlicks Road, in its cutting, 25 m to each side; and the Waukegan River's ravine
@@ -398,6 +398,11 @@ static void test_standing() {
         printf("%s: %d places, %d off the drawn ground, %d in the water, %d told wrongly\n", L.what, seen, off, water, wrong);
     }
 
+    // the side walls of the bridges' abutments: each piece joins on to the concrete across the tracks and holds a bank (until 0.3.1 pieces of wall lay in Oak Creek, 82.57 mi, and beside it)
+    static double g[6 * 2000]; const int walls = world_wings(s.world, 0, route_length(rd), g, 2000); int alone = 0, idle = 0; double where = 0;
+    for (int i = 0; i < walls; i++) { const double* q = g + i * 6; if (!q[5]) { alone++; where = q[0]; } if (fmax(q[3], q[4]) < 0.9 && q[2] - q[1] > 0.5) { idle++; where = q[0]; } }
+    CHECK(walls > 60 && !alone && !idle, "side walls of bridges: %d pieces, %d hanging alone, %d with no bank to hold (the last at %.2f mi)", walls, alone, idle, where / 1609.344);
+
     // the woods: the pieces that touch are one, and of none is more than two thirds of the edge fenced
     static int stand[65536]; static double round_[65536], fenced[65536]; static int e[80000]; for (int i = 0; i < 65536; i++) { stand[i] = i; round_[i] = fenced[i] = 0; }
     auto root = [&](int f) { while (stand[f] != f) f = stand[f] = stand[stand[f]]; return f; }; auto wood = [](int f) { return f && field_crop(f) == CROP_WOODS; };
@@ -411,13 +416,13 @@ static void test_standing() {
 
     // the works by the line: how high up the walls their windows go
     int works = 0, blank = 0; for (int i = 0; i < sc.bldSec[sc.nsec]; i++) {
-        const SceneBuilding& b = sc.blds[i]; if (b.type != B_INDUSTRIAL || b.levels < 2 || b.n < 3) continue; const float* q = sc.bpts + b.first * 2; double ss, ll; route_locate(rd, q[0], q[1], ss, ll); if (ss < ROUTE_HOWARD + 100 || fabs(ll) > 60) continue;
+        const SceneBuilding& b = sc.blds[i]; if (b.type != B_INDUSTRIAL || b.levels < 2 || b.n < 3) continue; const float* q = sc.bpts + b.first * 2; double ss, ll; route_locate(rd, q[0], q[1], ss, ll); if (fabs(ll) > 60) continue;
         static MeshBuilder mb; mb.clear(); building_emit(mb, rd, b, q, route_frame(rd, ss).p, false, false, nullptr, true); double lo = 1e9, hi = -1e9, pane = -1e9;
         for (int k = 0; k < mb.v.n; k++) { const Vertex& v = mb.v[k]; lo = fmin(lo, v.p[1]); hi = fmax(hi, v.p[1]); if (v.c[2] > 5 && v.c[2] < 63 && abs(v.c[2] * 34 - v.c[0] * 46) <= 80) pane = fmax(pane, v.p[1]); }
         mb.clear(); if (pane < -1e8) continue; works++; blank += hi - pane > 4.5; if (hi - pane > 4.5) printf("works at %.3f mi %+.0f m, %d storeys: foot %.1f, highest pane %.1f, top %.1f\n", ss / 1609.344, ll, b.levels, lo, pane, hi);
     }
     CHECK(works > 5 && !blank, "works by the line: %d, their top storey without windows %d", works, blank);
-    printf("streets over our tracks: %d ways; woods: %d, ringed %d; works by the line: %d, blank above %d\n", ways, woods, ringed, works, blank);
+    printf("streets over our tracks: %d ways; bridges' side walls: %d pieces; woods: %d, ringed %d; works by the line: %d, blank above %d\n", ways, walls, woods, ringed, works, blank);
 }
 // The player's Electroliner gains on the computer's trains ahead of it on its own track: none of them may be run into, nor come upon within 60 m, whatever
 // it does (src/nsl.cpp). Quarter-hour runs at the limits that ended in one before 0.3.0: a local at North Chicago, limiteds and an Electroliner before Howard.
