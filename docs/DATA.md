@@ -13290,6 +13290,8 @@ The line south of Howard Street was then compared with 0.3.1 section by section 
   Six by the river that the photograph of 1938 does not have are in data/open_country_1950.json.
 - **Parked cars and gravestones** do not stand in the water (31 cars south of Howard Street and 6 north of it; 45 stones in a cemetery's pond at 12.36 mi).
 - **Car lots** are built in eight shares, by their cars and their ground: at 5.72 mi they had taken 24 ms of one frame.
+- **The lake.** The test for water knew the mapped rivers, ponds and harbours only, and Lake Michigan has no mapped outline: nine trees stood in it between 15.2 and 16.5 mi and some forty along the Evanston line's shore, and others beside it up to 1.4 m over the beach. `world_wet` and `world_stand` go by the lake as it is drawn now (`lake_bed`, `lake_over`), and the points of the
+  wide ground are worked out in one routine (`wide_node`; three copies before). STANDOFF, INWATER and BURIED (tools/shot.cpp) look at the whole line and at the ground beyond the strip; the quick tests at the lake's shore too.
 
 ## A bridge's side walls end with its bank (0.3.2)
 
