@@ -13484,6 +13484,12 @@ The real run, jerky at the same place, is not the same as the clip of it: the cl
 
 **The second test** (the same address; the old versions are taken out again). One run by itself, two minutes: the frame's work is done as now, or a frame ahead (right after the frame before has gone off, so that it lies ready when the next is called), and each of these 0 to 10 ms later, at full and at half the resolution; for each the share of frames that lose their turn on the screen. It shows how far the present moment is from the bad one, and whether a frame ahead is clear of it. In the browser here, which has no graphics card and is no Mac, no frame is lost either way.
 
+**What it said:** no frame lost in any of the 38 settings, half the resolution as now among them, which had been jerky an hour before. So it is not the resolution, and not the moment in the frame (ten milliseconds later cost nothing either). It comes and goes, and a run of two minutes begun at the place need not have it. The owner sees it after minutes of driving. In the jerky clip 93 frames were lost in 8.7 seconds, one every 93 ms; that is also the length of 4,096 samples of sound at 44,100 a second, which may be chance.
+
+**Seven minutes in real time from Milwaukee** in the browser here, today's version and 0.2.92: nothing grows, neither the work of a frame nor memory nor the sounds that are on.
+
+**The third test: a watch beside the game.** `web/test/` is now the game itself as it is live, with a watch in its `index.html`: for each second it counts how often the picture stood still for a turn of the screen. When that goes on for three seconds it turns things off one at a time for a few seconds (the sound, the displays, half the resolution, no building ahead, nothing drawn; the work a frame ahead, or 5 ms later), and shows a table of what stopped it. The ` key shows the table at any time.
+
 ## Checks of 0.3.5 as a whole
 
 Quick tests: 277,728 checks, none failed. The two long drives fail the same seven checks as before, for they end at their time limits. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Twenty views drawn by the page's old and new code in a browser are the same, but for a light a few points wide that differs from one start of the same version to the next. The loading bar was recorded on a fast connection and on one of 60 Mbit/s, for starts at Roosevelt Road and at Howard Street.

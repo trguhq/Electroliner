@@ -1,7 +1,535 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Electroliner: lost frames</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex"><script>
+// The test copy only. The game is as it is played; beside it a count is kept of the turns of the screen that get no new picture (each frame changes a point of the page, and the browser says when
+// that was shown). When frames are lost for some seconds on end, a few things are switched off in turn, three seconds each, to see which of them stops it. The ` key shows the table. Nothing leaves the page.
+(() => {
+  const raf = window.requestAnimationFrame.bind(window), P = WebGL2RenderingContext.prototype, draw = P.drawElements, real = window.devicePixelRatio || 1, shown = new Map(), ch = new MessageChannel(), $ = (s) => document.querySelector(s);
+  const now = { half: false, ahead: false, late: 0, skip: false }; let gl = null, sound = null, n = 0, done = 1, t0 = 0, next = null, busy = false, sets = 0, lastSet = -1e9, open = false, note = '';
+  const T = [], B = [], secs = [], tries = []; let worst = { lost: 0, pat: '' };
+  const mark = document.createElement('div'), box = document.createElement('div'), css = document.createElement('style'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  mark.style.cssText = 'position:fixed;left:2px;bottom:0;z-index:90;font:9px/9px monospace;color:#777;pointer-events:none';
+  box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:91;padding:18px 22px;background:#101418;color:#e8edf0;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;border-radius:8px;border:1px solid #39424a;display:none';
+  Object.defineProperty(window, 'devicePixelRatio', { get: () => (now.half ? 1 : real), configurable: true }); P.drawElements = function (...a) { if (!now.skip) draw.apply(this, a); };
+  const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(...a) { super(...a); sound = this; } };
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.renderTime) shown.set(+e.identifier, e.renderTime); }).observe({ type: 'element', buffered: true }); } catch (e) { note = 'this browser does not say when a frame was shown'; }
+  const work = (f, t) => {
+    const a = performance.now(); f(t); if (now.ahead) { gl = gl || $('#view').getContext('webgl2'); gl.flush(); } T[n] = t; B[n] = performance.now() - a;
+    if (!t0) { t0 = t; document.body.append(mark, box); document.head.append(css); } const p = document.createElement('p'); p.setAttribute('elementtiming', String(n++)); p.textContent = '.'; mark.replaceChildren(p); if (n - done >= 100) second();
+  };
+  ch.port1.onmessage = () => { const [f, t] = next; work(f, t); };
+  window.requestAnimationFrame = (f) => (f.name !== 'frame' ? raf(f) : raf((t) => { if (now.late) { const e = performance.now() + now.late; while (performance.now() < e); } if (now.ahead) { next = [f, t]; ch.port2.postMessage(0); } else work(f, t); }));
+  const lostIn = (a, b) => { let lost = 0, all = 0, pat = ''; const g = []; for (let i = Math.max(1, b - 90); i < b; i++) if (T[i] !== undefined && T[i - 1] !== undefined) g.push(T[i] - T[i - 1]); g.sort((x, y) => x - y); const beat = g.length ? g[g.length >> 1] : 16.7; for (let i = a; i < b; i++) { const x = shown.get(i), y = shown.get(i - 1); if (x === undefined || y === undefined) { pat += ' '; continue; } all++; const l = x - y > 1.5 * beat; if (l) lost++; pat += l ? '|' : x - y < 0.4 * beat ? 'x' : '.'; } return { lost, all, pat }; };
+  // sixty frames at a time, some while after they were made (what the browser says of them comes later)
+  const mile = () => { const w = window.electroliner && window.electroliner.wasm; return w ? new Float32Array(w.memory.buffer, w.el_hud(), 26)[1] / 1609.344 : 0; };
+  const second = () => {
+    const r = lostIn(done, done + 60); let page = 0; for (let i = done; i < done + 60; i++) { page += B[i] / 60; shown.delete(i - 2); delete T[i - 200]; delete B[i - 200]; }
+    secs.push({ lost: r.lost, all: r.all, page, mile: mile(), t: (T[done] - t0) / 1000, busy }); if (!busy && r.lost > worst.lost) worst = { ...r, t: secs[secs.length - 1].t, mile: mile() }; done += 60;
+    const k = secs.slice(-3); if (!busy && sets < 3 && k.length === 3 && k.every((x) => x.lost >= 4) && performance.now() - lastSet > 90000) tryAll(); if (open) table();
+  };
+  const share = async (ms) => { await wait(500); const a = n; await wait(ms); const b = n; await wait(500); const r = lostIn(a + 1, b); return r.all ? 100 * r.lost / r.all : 0; };
+  const tryAll = async () => {
+    busy = true; sets++; const w = window.electroliner.wasm, out = { t: (performance.now() - t0) / 1000, mile: mile(), rows: [] }; tries.push(out); say('The picture is standing still now and then. Trying a few things for a minute: the sound and the picture will change by themselves.');
+    const things = [['sound off', () => sound && sound.suspend(), () => sound && sound.resume()], ['a frame ahead', () => { now.ahead = true; }, () => { now.ahead = false; }], ['work 5 ms later', () => { now.late = 5; }, () => { now.late = 0; }],
+      ['no displays', () => { css.textContent = '#hud,#hv,#sheet,#sheettab,#help,#clock{display:none!important}'; }, () => { css.textContent = ''; }], ['half resolution', () => { now.half = true; }, () => { now.half = false; }], ['nothing built ahead', () => w.el_test && w.el_test(1), () => w.el_test && w.el_test(0)], ['nothing drawn', () => { now.skip = true; }, () => { now.skip = false; }]];
+    for (const [name, on, off] of things) { const before = await share(1800); try { on(); } catch (e) {} const during = await share(2500); try { off(); } catch (e) {} out.rows.push([name, before, during]); }
+    out.rows.push(['at the end, as it is', await share(1800), null]); busy = false; lastSet = performance.now(); show(true);
+  };
+  const say = (t) => { box.style.display = 'block'; box.style.top = '40px'; box.style.transform = 'translateX(-50%)'; box.textContent = t; open = false; };
+  const show = (v) => { open = v; box.style.display = v ? 'block' : 'none'; box.style.top = '50%'; box.style.transform = 'translate(-50%,-50%)'; if (v) table(); };
+  const two = (x) => String(Math.floor(x)).padStart(2, '0');
+  const table = () => {
+    let s = 'How often a second the picture stood still for a turn of the screen (9: nine times or more). The ` key puts this away.\n\n';
+    for (let i = 0; i < secs.length; i += 60) { const r = secs.slice(i, i + 60); s += two(i / 60) + ' min  ' + r[0].mile.toFixed(1) + ' mi  ' + r.map((x) => (x.all < 30 ? ' ' : x.busy ? '~' : x.lost ? Math.min(9, x.lost) : '.')).join('') + '\n'; }
+    if (worst.lost) s += '\nworst second, ' + two(worst.t / 60) + ':' + two(worst.t % 60) + ' at ' + worst.mile.toFixed(1) + ' mi:  ' + worst.pat + '\n';
+    for (const o of tries) { s += '\n' + two(o.t / 60) + ':' + two(o.t % 60) + ', ' + o.mile.toFixed(1) + ' mi: stood still in 100 frames   before   with it\n'; for (const [a, b, c] of o.rows) s += '  ' + a.padEnd(36) + b.toFixed(0).padStart(6) + (c === null ? '' : c.toFixed(0).padStart(10)) + '\n'; }
+    const c = sound; s += '\n' + (c ? 'sound ' + c.state + ' ' + c.sampleRate + ' Hz, block ' + (1000 * (c.baseLatency || 0)).toFixed(1) + ' ms, out ' + (1000 * (c.outputLatency || 0)).toFixed(0) + ' ms' : 'no sound') + '; page ' + (secs.length ? (secs.reduce((a, x) => a + x.page, 0) / secs.length).toFixed(1) : '-') + ' ms; ' + ($('#view') ? $('#view').width + ' x ' + $('#view').height : '') + (note ? '; ' + note : ''); box.textContent = s;
+  };
+  addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && !busy) show(!open); });
+  window.__watch = { secs, tries, worst: () => worst, now, show, force: () => tryAll() };
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Electroliner</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
-  body { margin: 0; min-height: 100vh; background: #14181b; color: #e4e9ec; font: 17px/1.5 system-ui, sans-serif; display: flex; justify-content: center; }
-  main { padding: 48px 24px; max-width: 620px; } h1 { font-size: 26px; margin: 0 0 14px; } p { margin: 0 0 14px; }
-  a { font: 600 18px system-ui, sans-serif; padding: 11px 26px; border-radius: 7px; background: #c2532f; color: #fff; text-decoration: none; display: inline-block; margin-top: 8px; }
-</style></head><body><main><h1>Counting lost frames</h1><p>Press Start and leave the window in front for two minutes. The train runs by itself, and the picture turns jerky and smooth by itself: that is the test. At the end there is a small table.</p><a href="v/now/measure.html">Start</a></main></body></html>
+  html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
+  #stage { position: fixed; inset: 0; overflow: hidden; }      /* everything; on a phone held upright it is turned on its side (electroliner.js) */
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; z-index: 5; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
+  #hud.hidden { display: none; }
+  #hud b { font-size: 30px; font-weight: 600; }
+  #hud .row { display: flex; justify-content: space-between; gap: 16px; }
+  #hud .dim { color: #9aa3ab; }
+  /* while the High-vis HUD is up (it has the next stop, the signal and the limit) this readout is only the speed, in that
+     HUD's figures' size, and the power and brake bar; with it off, the whole readout as before */
+  #hud.slim { min-width: 170px; }
+  #hud.slim .row.dim, #hud.slim #state { display: none; }
+  #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
+  #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
+  #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+  #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
+  #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; line-height: 1.7; max-width: 30em; }
+  #err { position: fixed; z-index: 60; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #101214; }
+  #about .ver { color: #9aa3ab; font-size: 12px; margin-top: 16px; }
+  /* the loading screen: put up when the first run is begun, which is when the simulator is fetched and started, until that
+     run's first picture is drawn (electroliner.js). If the simulator cannot be had it says so, with a button back to the chooser */
+  #loading { position: fixed; z-index: 30; inset: 0; display: none; align-items: center; justify-content: center; background: #101214; transition: opacity .35s; }
+  #loading.on { display: flex; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading button { display: none; margin-top: 14px; padding: 9px 16px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
+  #loading.failed button { display: inline-block; } #loading.failed .what { color: #e0b070; font-size: 13px; } #loading.failed .bar { visibility: hidden; }
+  #loading .box { width: 300px; max-width: calc(100vw - 48px); }
+  /* The name in the script the cars carried on their sides, here and on the title screen: a picture this project draws from
+     its own strokes (tools/title_script.py, docs/DATA.md), 1600 by 189. The heading keeps its word, for a screen reader and
+     the page's outline, set out of sight; its box has the picture's shape before the picture comes, so nothing moves. */
+  #loading h1, #title h1 { margin: 0; aspect-ratio: 1600 / 189; background: url(title_script.png) center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #loading h1 { width: 100%; }
+  #loading .sub { color: #9aa3ab; margin-top: 8px; }
+  #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
+  #loading .bar i { display: block; height: 100%; transform: translateX(-100%); background: #c2532f; border-radius: 3px; will-change: transform; }      /* (electroliner.js, loading, slides it) */
+  #loading .what { color: #9aa3ab; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+  /* The title screen: what the page opens on, from the first paint, with nothing of the simulator loaded (electroliner.js).
+     The name, Start (to the chooser of trains, routes and times), Settings, Help and About; the sound switch in a corner; the
+     version small at the foot. It lies in the stage, under the dialogs, and stands as the phone is held (the stage is not
+     turned while it is up). The picture is the page's own of the Electroliner, framed as the chooser frames it and no larger
+     than it is drawn (416 px); beside the words where the screen is short. */
+  #title { position: absolute; z-index: 20; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: #101214; overflow: hidden; }
+  #title.hidden { display: none; }
+  /* the run held because the page lost the focus while still in sight (web/electroliner.js, `gone`): said in the middle of the picture */
+  #heldnote { display: none; position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 22px; background: rgba(16,18,20,.8); border-radius: 8px; font-size: 20px; letter-spacing: .04em; pointer-events: none; }
+  .nosim #hud, .nosim #help, .nosim #clock { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
+  #title .in { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.6vmin, 22px); max-width: 100%; }
+  #title .art { flex: none; width: min(416px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
+  #title .art.on { opacity: 1; }
+  #title .box { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #title h1 { width: min(470px, calc(100vw - 40px)); }      /* (the script is eight and a half times as wide as it is tall: 55 px tall here, 41 on a phone held upright) */
+  #title .sub { margin-top: .6em; color: #9aa3ab; font-size: clamp(15px, 2.5vmin, 19px); text-wrap: balance; }
+  #title .box { min-width: 0; }
+  #title .btns { display: flex; flex-direction: column; gap: 10px; width: min(350px, calc(100vw - 40px)); margin-top: clamp(18px, 4.4vmin, 34px); }
+  #title .row { display: flex; gap: 8px; }
+  #title .btns button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 6px; font: inherit; font-size: 15px; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #title .btns svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #title .btns button.go { padding: 14px 12px; font-size: 19px; font-weight: 600; background: #c2532f; border-color: #c2532f; color: #fff; }
+  #title button { transition: opacity .25s; }
+  #title button:disabled { opacity: .55; cursor: default; }
+  #title button:focus-visible, #menumute:focus-visible { outline: 2px solid rgba(232,234,236,.85); outline-offset: 3px; }
+  /* The sound switch on the title screen and in the chooser: the pad's Sound button over again (its icon, lit while the sound is
+     on), for the page's one switch (electroliner.js: toggleSound). A corner of the title screen; beside the name in the chooser. */
+  .mute { display: flex; align-items: center; justify-content: center; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .mute svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .mute.lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
+  #titlemute { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; }
+  #trains { position: relative; }
+  #menumute { position: absolute; top: 20px; right: 18px; width: 32px; height: 32px; }
+  #menumute::after { content: ''; position: absolute; inset: -7px; }      /* (a finger's reach around it) */
+  body.phone #menumute { top: 8px; right: 12px; }
+  /* Help (the title screen's button): the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
+  #helpdlg .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #helpdlg .keys { margin: 6px 0 4px; color: #c9d0d6; line-height: 2.05; }
+  #helpdlg kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; }
+  #helpdlg .pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 9px 12px; margin: 9px 0 6px; color: #c9d0d6; }
+  #helpdlg .pads span { display: flex; align-items: center; gap: 9px; }
+  #helpdlg .pads svg { flex: none; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; fill: none; stroke: #e8eaec; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #helpdlg .note { margin: 12px 0 2px; color: #9aa3ab; font-size: 13px; }
+  #titlever { position: absolute; left: 0; right: 0; bottom: max(9px, env(safe-area-inset-bottom)); text-align: center; color: #6f7880; font-size: 12px; pointer-events: none; }
+  @media (orientation: landscape) and (max-height: 560px) {      /* a phone held sideways, a low window: the picture beside the words */
+    #title .in { flex-direction: row; gap: clamp(16px, 4vw, 44px); }
+    #title .art { width: min(40vw, 416px, 120vh); }
+    #title .btns { width: min(350px, calc(56vw - 40px)); }
+    #title h1 { width: min(430px, calc(56vw - 40px)); }
+  }
+  @media (max-width: 359px), (orientation: landscape) and (max-height: 560px) and (max-width: 700px) { #title .row svg { display: none; } }      /* the smallest phones: the three by their names alone */
+  kbd { color: #e8eaec; }
+  #help kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  #help kbd:hover { background: rgba(232,234,236,.14); border-color: rgba(232,234,236,.55); } #help kbd.on { background: rgba(232,234,236,.32); border-color: #e8eaec; }
+  .nofs .fsk, .nofs #padfull { display: none !important; }
+  #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
+  #menu.hidden { display: none; }
+  #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
+  /* the chooser's heading in the cars' script too (the owner, 23 December 2026), no wider than the plain word was (the
+     owner again: it "should not be wider really"), beside the sound button as before */
+  #trains h1 { margin: 0; flex: none; width: 152px; max-width: calc(100% - 42px); aspect-ratio: 1600 / 189; background: url(title_script.png) left center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #trains .sub { color: #9aa3ab; margin-top: -6px; }
+  #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+  .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
+  .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
+  .train b { display: block; padding: 7px 10px 0; font-weight: 600; } .train span { display: block; padding: 1px 10px 0; color: #9aa3ab; font-size: 12px; line-height: 1.35; }
+  .train.on { border-color: #c2532f; background: #262019; }
+  /* The trains column says that it scrolls. Where a page may draw its own scroll bar (desktop Chrome, Safari, Edge) it is
+     a wide one that stays in view, not the thin kind that shows only while the list moves. A phone draws no bar until
+     the list is touched, so while more trains lie below, the foot of the column fades out under a "More" button. */
+  #trains::-webkit-scrollbar { width: 14px; }
+  #trains::-webkit-scrollbar-track { background: #14171a; border-left: 1px solid #262b30; }
+  #trains::-webkit-scrollbar-thumb { background: #9aa3ab; border: 3px solid #14171a; border-radius: 7px; min-height: 48px; }
+  #trains::-webkit-scrollbar-thumb:hover, #trains::-webkit-scrollbar-thumb:active { background: #c2532f; }
+  @supports not selector(::-webkit-scrollbar) { #trains { scrollbar-color: #9aa3ab #14171a; } }
+  /* (the bar's 14 px come out of the column's right margin, kept free whether or not the list scrolls, so the cards
+     stay the width they were) */
+  @supports selector(::-webkit-scrollbar) and (scrollbar-gutter: stable) { body:not(.touch) #trains { scrollbar-gutter: stable; padding-right: 4px; } body:not(.touch) #menumute { right: 4px; } body:not(.touch) #morecue::before { right: -4px; } }
+  #morecue { position: sticky; bottom: 0; z-index: 2; flex: none; height: 0; margin-top: -12px; pointer-events: none; opacity: 0; transition: opacity .18s; }
+  #trains.more #morecue { opacity: 1; }
+  #morecue::before { content: ''; position: absolute; left: -22px; right: -18px; bottom: 0; height: 92px; background: linear-gradient(rgba(12,14,16,0), rgba(12,14,16,.98) 74%); }
+  #morecue button { position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; padding: 6px 13px 6px 10px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; color: #14171a; background: #e0b070; border: 0; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.55); cursor: pointer; }
+  #trains.more #morecue button { pointer-events: auto; }
+  #morecue svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  #panel { width: 350px; flex: none; padding: 18px 22px 14px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: rgba(16,18,20,.88); }
+  #panel label { display: block; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  #panel select, #panel input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; color-scheme: dark; }
+  #panel .pair { display: flex; gap: 10px; } #panel .pair > div { flex: 1; min-width: 0; }
+  #panel button { padding: 10px 12px; font: inherit; border-radius: 5px; border: 1px solid #3a4148; background: #23282d; color: #e8eaec; cursor: pointer; }
+  #panel button.go { background: #c2532f; border-color: #c2532f; font-weight: 600; font-size: 16px; }
+  #panel button:disabled { opacity: .45; cursor: default; }
+  #panel select[size] { padding: 4px; } #panel select[size] option { padding: 4px 6px; border-radius: 3px; }
+  /* the motorman's card: a layout of our own in the manner of a typed run card, not a copy of a North Shore form */
+  #sheet { position: fixed; right: 16px; top: 14px; padding: 12px 16px 10px; background: #efe6cf; color: #2a2318; border-radius: 3px; box-shadow: 0 3px 14px rgba(0,0,0,.45); font: 13px/1.5 "Courier New", Courier, monospace; font-variant-numeric: tabular-nums; min-width: 300px; transform: rotate(.4deg); }
+  #sheetbody { overflow-y: auto; overscroll-behavior: contain; }       /* (the list scrolls, not the card: a scrolling box that is itself scaled is drawn wrongly) */
+  #sheet.hidden { display: none; }
+  #sheet .x { position: absolute; right: 3px; top: 1px; padding: 3px 7px; border: 0; background: none; color: #5c523f; font: 700 17px/1 Georgia, serif; cursor: pointer; }
+  #sheet .x:hover { color: #2a2318; }
+  #sheettab { position: fixed; right: 16px; top: 14px; display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 0; border-radius: 6px; background: rgba(16,18,20,.72); color: #e8eaec; font: inherit; cursor: pointer; }
+  #sheettab.hidden, body.touch #sheettab { display: none; }
+  /* High-vis HUD (Settings): the time, the next stop, the next signal and what it shows, the next speed restriction, in
+     large figures at the upper left, where the time-and-date bar is (it is not shown with the panel); on a phone at the
+     upper right, clear of the pad's buttons on the left and scaled to stand above the power button (electroliner.js) */
+  #hv { position: fixed; z-index: 6; left: 16px; top: 14px; display: flex; flex-direction: column; gap: 9px; padding: 10px 16px 10px 10px; background: rgba(16,18,20,.74); border-radius: 8px; font-variant-numeric: tabular-nums; pointer-events: none; transform-origin: 0 0; }
+  #hv.hidden, #hv .hvr.hidden { display: none; }
+  #hv .hvr { display: flex; align-items: center; gap: 12px; }
+  #hv .hvi { width: 46px; flex: none; display: flex; justify-content: center; }
+  #hv .hvi svg { display: block; }
+  #hv .sig { width: 25px; height: 55px; } #hv .sr { width: 46px; height: 46px; } #hv .stb { width: 46px; height: 28px; } #hv .clk { width: 38px; height: 38px; }
+  #hv .sig .lens { fill: #2b2525; } #hv .sig .halo { opacity: 0; }
+  #hv .hvn { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; min-width: 120px; }
+  #hv .hvn b { font-size: 40px; line-height: 1.02; font-weight: 700; }
+  #hv .hvn small { font-size: 16px; color: #c9cfd4; }
+  #hv .hvn span { grid-column: 1 / 3; font-size: 13px; color: #9aa3ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+  #hv .hvn span.nm { font-size: 16px; font-weight: 600; color: #e8eaec; letter-spacing: .02em; }
+  body.touch #hv { left: 8px; top: 8px; transform: scale(1); }
+  body.phone #hv { left: auto; right: 8px; transform-origin: 100% 0; transform: scale(.75); }
+  #sheettab svg, .mbtns svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #sheet .co { font: 600 10px/1.3 Georgia, serif; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+  #sheet .t { font: 700 15px/1.4 Georgia, serif; text-align: center; margin: 2px 0 6px; padding-bottom: 5px; border-bottom: 1.5px solid #2a2318; }
+  #sheet .h, #sheet .r { display: grid; grid-template-columns: 1fr 58px 86px; gap: 8px; }
+  #sheet .h { font-size: 10px; letter-spacing: .1em; border-bottom: 1px solid #8a7d62; margin-bottom: 3px; }
+  #sheet .r span:nth-child(2), #sheet .h span:nth-child(2) { text-align: right; } #sheet .r span:nth-child(3), #sheet .h span:nth-child(3) { text-align: right; }
+  #sheet .late { color: #a8321c; font-weight: 700; } #sheet .ok { color: #1f6a34; font-weight: 700; } #sheet .dim { color: #7a6f58; }
+  #sheet .f { font-size: 10px; margin-top: 6px; padding-top: 4px; border-top: 1px solid #8a7d62; color: #5c523f; text-align: center; }
+  #info { color: #c9d0d6; min-height: 3.9em; } #hint { color: #e0b070; } #hint:empty { display: none; }      /* (no hint, no gap: the column is kept short enough for the Start button to be in sight on a desktop; the owner, 23 December 2026) */
+  #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
+  .mbtns { display: flex; gap: 8px; }
+  .mbtns button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
+  /* The menu's own full-screen button is not shown: the trains' column has no room for it beside Settings and About (F, the
+     help's F and the pad's button remain). A back button goes back to the run in progress (a phone or tablet has no Escape
+     to leave the menu by) or, with no run, to the title screen: a line of its own above the two, on a phone an icon before
+     them. electroliner.js names it by where it goes. */
+  #fullbtn { display: none; }
+  body:not(.phone) .mbtns { flex-wrap: wrap; }
+  body:not(.phone) #backbtn { flex: none; width: 100%; }
+  /* About and Settings: a panel over the page, as the pickers are, turned with the page on a phone held upright */
+  .dlg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 40; }
+  .dlg.on { display: flex; }
+  .dlg .box { width: min(620px, calc(100% - 28px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow: hidden; background: #1b1f23; border: 1px solid #3a4148; border-radius: 10px; }
+  .dlg .ttl { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px 7px 16px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid #2c3238; }
+  .dlg .ttl span { margin-right: auto; } .dlg .ttl .mute { width: 32px; height: 32px; margin-right: 10px; flex: none; }      /* the sound switch beside each panel's close button (the owner, 23 December 2026): the menus' tune plays under them */
+  .dlg .x { width: 32px; height: 32px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 400 20px/1 system-ui, sans-serif; cursor: pointer; }
+  .dlg .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 18px 14px; }
+  .dlg .bar { display: flex; gap: 10px; padding: 9px 12px; border-top: 1px solid #2c3238; }
+  .dlg .bar button { flex: 1; padding: 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 6px; cursor: pointer; }
+  .dlg .bar .ok { color: #fff; background: #c2532f; border-color: #c2532f; }
+  .md h1 { margin: 12px 0 2px; font-size: 22px; font-weight: 600; } .md h2 { margin: 16px 0 4px; color: #9aa3ab; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .md h3 { margin: 12px 0 2px; font-size: 15px; font-weight: 600; } .md p { margin: 6px 0; color: #c9d0d6; } .md ul, .md ol { margin: 6px 0; padding-left: 20px; color: #c9d0d6; } .md li { margin: 3px 0; }
+  .md a, .md code { color: #e0b070; } .md b { color: #e8eaec; font-weight: 600; } .md hr { border: 0; border-top: 1px solid #2c3238; margin: 12px 0; }
+  /* No small print in Settings, on any screen (the owner, 22 and 23 December 2026): each row is its name and its control.
+     The descriptions stay in the page's markup, unseen. */
+  #settings .note, #settings .opt small, #settings .aud small { display: none; }
+  /* One dividing line at the end of each section, over the next section's heading; none between the rows (the owner, 23 December 2026) */
+  #settings .grp { margin: 10px 0 2px; padding-top: 14px; border-top: 1px solid #2c3238; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #settings .grp:first-child { margin-top: 0; padding-top: 4px; border-top: 0; }
+  #settings .grp + .note + .grp, #settings .grp + .grp, body.phone #settings .grp + .note + .grp { margin-top: 6px; padding-top: 0; border-top: 0; }      /* a heading right under a heading (Buildings and its first part) */
+  #settings .opt { display: flex; align-items: center; gap: 14px; padding: 10px 0; cursor: pointer; }
+  #settings .opt span { flex: 1; min-width: 0; }
+  #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
+  #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
+  #settings .opt.dis { opacity: .45; cursor: default; }
+  /* Audio: a tick box with its name, and that sound's volume beside it */
+  #settings .aud { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+  #settings .aud label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  #settings .aud label span { min-width: 0; }
+  #settings .aud input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #c2532f; cursor: pointer; }
+  #settings .aud input[type=range] { flex: none; width: 38%; height: 26px; margin: 0; padding: 0; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  #settings .aud input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .aud input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .aud input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .aud input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .aud input[type=range]:disabled { opacity: .4; cursor: default; } #settings .aud.dis label { opacity: .5; }
+  /* Render quality: a slider of four stops; over each stop its level's name, under it that level's memory target. The names
+     and figures are set out over the travel of the thumb's middle, which stops 11 px short of each end of the slider
+     (the thumb is 22 px wide), so each stands exactly over or under its stop */
+  #settings .lbl { margin: 8px 0 0; }
+  #settings .qual { position: relative; margin: 8px 16px 0; padding: 22px 0; }
+  #settings .qual input { display: block; width: 100%; height: 26px; margin: 0; padding: 0; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  #settings .qual input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .qual input::-moz-range-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .qual input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .qual input::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .qt { position: absolute; left: 11px; right: 11px; height: 22px; }
+  #settings .qt.top { top: 0; } #settings .qt.bot { bottom: 0; }
+  #settings .qt span { position: absolute; transform: translateX(-50%); white-space: nowrap; color: #9aa3ab; font-size: 12px; line-height: 15px; cursor: pointer; }
+  #settings .qt span:nth-child(1) { left: 0; } #settings .qt span:nth-child(2) { left: 33.333%; } #settings .qt span:nth-child(3) { left: 66.667%; } #settings .qt span:nth-child(4) { left: 100%; }
+  #settings .qt.top span { top: 0; padding-bottom: 7px; } #settings .qt.bot span { bottom: 0; padding-top: 7px; }
+  #settings .qt span::after { content: ''; position: absolute; left: 50%; width: 1px; height: 5px; margin-left: -.5px; background: #5a636b; }
+  #settings .qt.top span::after { bottom: 0; } #settings .qt.bot span::after { top: 0; }
+  #settings .qt span b { font-weight: inherit; } #settings .qt span i { display: none; font-style: normal; }
+  #settings .qt span.on { color: #fff; font-weight: 600; } #settings .qt span.on::after { background: #c2532f; }
+  #settings .qnow { min-height: 16px; margin: 2px 0 0; color: #6f7880; font-size: 12px; text-align: center; }
+  #settings .tnow { margin: 2px 0 0; color: #6f7880; font-size: 12px; text-align: center; } #settings .tnow:empty { display: none; }      /* (the same dim line under the traffic slider, there only when a map is loaded) */
+  @media (max-width: 430px) { #settings .qt span b { display: none; } #settings .qt span i { display: inline; } }
+  /* the 'L' traffic slider (Simulation): the same slider with three places and no line of figures under it */
+  #settings .qual.traf { padding-bottom: 4px; } #settings .qual.traf .qt span:nth-child(2) { left: 50%; } #settings .qual.traf .qt span:nth-child(3) { left: 100%; }
+  #settings .opt.on .sw { background: #c2532f; border-color: #c2532f; } #settings .opt.on .sw::after { left: 20px; background: #fff; }
+  /* Settings on a phone: no small print (nobody can read it there), and what is left large and plain: each option's name
+     in big white letters with a big switch, the group headings brighter, the quality slider's thumb and labels larger */
+  body.phone #settings .box { width: min(700px, calc(100% - 16px)); max-height: calc(100% - 12px); }
+  body.phone #settings .ttl { font-size: 15px; color: #c9d0d6; padding: 8px 8px 8px 18px; } body.phone #settings .x { width: 40px; height: 40px; font-size: 24px; } body.phone #settings .ttl .mute { width: 40px; height: 40px; }
+  body.phone #settings .aud { padding: 13px 0; gap: 18px; } body.phone #settings .aud label { gap: 16px; } body.phone #settings .aud label span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .aud input[type=checkbox] { width: 30px; height: 30px; }
+  body.phone #settings .aud input[type=range] { width: 42%; height: 34px; touch-action: none; }
+  body.phone #settings .aud input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #5a636b; }
+  body.phone #settings .aud input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; }
+  body.phone #settings .aud input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+  body.phone #settings .grp { margin: 12px 0 4px; padding-top: 18px; border-top-color: #3a4148; color: #e0b070; font-size: 15px; font-weight: 600; } body.phone #settings .grp:first-child { margin-top: 0; padding-top: 6px; }
+  body.phone #settings .opt { padding: 13px 0; gap: 16px; } body.phone #settings .opt span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .sw { width: 58px; height: 32px; border-radius: 16px; border-width: 2px; border-color: #6f7880; } body.phone #settings .sw::after { left: 2px; top: 2px; width: 24px; height: 24px; background: #c9d0d6; }
+  body.phone #settings .opt.on .sw { border-color: #e06a44; background: #e06a44; } body.phone #settings .opt.on .sw::after { left: 28px; background: #fff; }
+  body.phone #settings .lbl { margin: 13px 0 0; color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .qual { margin: 10px 20px 0; padding: 30px 0; } body.phone #settings .qual.traf { padding-bottom: 6px; } body.phone #settings .qual input { height: 34px; }
+  body.phone #settings .qual input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #5a636b; }
+  body.phone #settings .qual input::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; }
+  body.phone #settings .qual input::-moz-range-thumb { width: 30px; height: 30px; }
+  body.phone #settings .qt { left: 15px; right: 15px; height: 30px; } body.phone #settings .qt span { color: #c9d0d6; font-size: 17px; line-height: 20px; } body.phone #settings .qt span.on { color: #fff; font-weight: 700; }
+  body.phone #settings .qt span::after { width: 2px; height: 7px; margin-left: -1px; background: #9aa3ab; }
+  body.phone #settings .qnow { font-size: 15px; color: #9aa3ab; min-height: 20px; margin-top: 4px; } body.phone #settings .tnow { font-size: 15px; color: #9aa3ab; margin-top: 4px; }
+  body.phone #settings .bar button { padding: 13px; font-size: 18px; font-weight: 600; }
+  #mapwrap { flex: 1; min-width: 0; position: relative; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; touch-action: none; }      /* (the page's own pinch and drag: web/electroliner.js, gestures) */
+  #runmap { position: fixed; inset: 60px 60px 110px 60px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 40px rgba(0,0,0,.6); background: #ece6d6; }
+  #runmap.hidden { display: none; }
+  #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
+  #clock.hidden { display: none; }
+  /* phones and tablets: a control pad of icons in place of the keys */
+  #pad { display: none; }
+  body.touch #pad:not(.hidden) { display: block; }
+  body.touch #help { display: none; }
+  /* phones and tablets: lists, date and time are chosen from a panel of the page's own, which turns with the page (the browser's own pickers open upright whichever way the page is turned) */
+  /* a notice in the middle of the picture, over everything, for what must not be missed (web/electroliner.js, toast) */
+  #toast { position: absolute; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; max-width: min(520px, 84%); padding: 16px 26px; background: rgba(16,18,20,.94); border: 1.5px solid #c2532f; border-radius: 10px; font-size: 19px; line-height: 1.35; text-align: center; pointer-events: none; box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+  #toast.on { display: block; }
+  /* A newer version is on the site than the one this tab holds (electroliner.js, checkVersion): a bar at the top, over
+     every screen, with a button that loads the page again. It turns with the page like the notice above. It is only a
+     notice: it covers no more than its own strip, and its cross must always be within reach (so on a narrow page the
+     words wrap and the two buttons keep their size), for the user is free to go on with the version they have. */
+  #update { position: absolute; z-index: 65; left: 10px; right: 10px; top: 10px; margin: 0 auto; width: fit-content; max-width: calc(100% - 20px); box-sizing: border-box; display: none; align-items: center; gap: 10px; padding: 7px 8px 7px 16px; background: rgba(16,18,20,.96); border: 1.5px solid #c2532f; border-radius: 10px; font-size: 15px; line-height: 1.3; box-shadow: 0 6px 28px rgba(0,0,0,.6); }
+  #update.on { display: flex; }
+  #update .msg { min-width: 0; } #update .re, #update .x { flex: none; }
+  #update .re { padding: 7px 14px; border: 0; border-radius: 7px; background: #c2532f; color: #fff; font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+  #update .x { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: #aab2b9; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
+  body.phone #update { font-size: 17px; top: 8px; }
+  /* a dispatcher's order to the player's train: a notice of its own at the top of the view (not a row of the High-vis HUD) */
+  #order { position: absolute; z-index: 64; left: 10px; right: 10px; top: 10px; margin: 0 auto; width: fit-content; max-width: min(480px, calc(100% - 20px)); box-sizing: border-box; display: none; align-items: center; gap: 10px; padding: 8px 16px 8px 11px; background: rgba(16,18,20,.94); border: 1.5px solid #f2c230; border-radius: 10px; font-size: 15px; line-height: 1.3; box-shadow: 0 6px 28px rgba(0,0,0,.55); pointer-events: none; }
+  #order.on { display: flex; }
+  #order .ord { flex: none; width: 21px; height: 24px; }
+  #order b { flex: none; color: #f2c230; font-weight: 700; font-size: 13px; letter-spacing: .08em; }
+  #order .msg { min-width: 0; }
+  #order.new { animation: orderflash 1.4s ease-in-out 4; }
+  @keyframes orderflash { 0%, 100% { background: rgba(16,18,20,.94); box-shadow: 0 6px 28px rgba(0,0,0,.55); } 50% { background: rgba(64,50,10,.97); box-shadow: 0 0 0 4px rgba(242,194,48,.5), 0 6px 28px rgba(0,0,0,.55); } }
+  #update.on ~ #order { top: 64px; }
+  body.phone #order { left: 8px; right: auto; top: 8px; margin: 0; max-width: calc(100% - 290px); font-size: 16px; }
+  body.phone #update.on ~ #order { top: 74px; }
+  body.phone #update .re { padding: 10px 18px; font-size: 17px; }
+  body.phone #update .x { width: 40px; height: 40px; font-size: 28px; }
+  #pick { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 50; }
+  #pick.on { display: flex; }
+  #pick .box { width: min(600px, calc(100% - 28px)); max-height: calc(100% - 20px); display: flex; flex-direction: column; overflow: hidden; background: #1b1f23; border: 1px solid #3a4148; border-radius: 10px; }
+  #pick .ttl { padding: 11px 16px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid #2c3238; }
+  #pick .cols { display: flex; flex: 1; min-height: 0; }
+  #pick .col { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #pick .col + .col { border-left: 1px solid #2c3238; }
+  #pick .it { padding: 12px 16px; font-size: 16px; border-bottom: 1px solid #23282d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pick .it.on { background: #3a2a20; color: #fff; box-shadow: inset 3px 0 #c2532f; }
+  #pick .bar { display: flex; gap: 10px; padding: 9px 12px; border-top: 1px solid #2c3238; }
+  #pick .bar button { flex: 1; padding: 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 6px; }
+  #pick .bar .ok { color: #fff; background: #c2532f; border-color: #c2532f; }
+  body.touch #panel select, body.touch #panel input[type=date], body.touch #panel input[type=time] { pointer-events: none; }
+  /* On a touch screen the Start button stands under the map, always in reach and over nothing (the owner, 23 December 2026:
+     it "covers date and time" in the camera's chooser and "is in the way" in the trains'): before it stuck to the foot of the
+     fields' column and lay over whichever of them was there. The page moves the button into #mapwrap (web/electroliner.js). */
+  body.touch #map { inset: 0 0 64px 0; height: calc(100% - 64px); }
+  #mapwrap #start { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 46px; padding: 0 12px; font: inherit; font-weight: 600; font-size: 17px; color: #fff; background: #c2532f; border: 1px solid #c2532f; border-radius: 6px; cursor: pointer; }
+  #mapwrap #start:disabled { opacity: .45; cursor: default; }
+  body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
+  body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
+  body.phone #sheet { transform: scale(.62); }       /* on a phone the card is small, and starts put away: the pad's card button shows it */
+  body.touch #clock { left: 8px; top: 8px; }
+  #pad button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  #pad button svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #pad button.on { background: rgba(232,234,236,.30); border-color: #e8eaec; }
+  #pad .big { width: 86px; height: 86px; } #pad .mid { width: 62px; height: 62px; } #pad .sm { width: 44px; height: 44px; }
+  #pad .sm svg { width: 54%; height: 54%; }
+  #pad .go { border-color: rgba(120,200,130,.8); } #pad .stop { border-color: rgba(230,170,80,.85); } #pad .emg { border-color: #d0452f; color: #f08a70; }
+  #pad .lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
+  /* the free camera: no train controls, no train panels; its own keys in the help and on the pad; a menu without the run's timetable and destination */
+  body.freecam #pad .tr, body:not(.freecam) #pad .cm { display: none; }
+  #help .hcam, body.freecam #help .htrain { display: none; } body.freecam #help .hcam { display: inline; }
+  body.freecam #hud, body.freecam #hv, body.freecam #sheet, body.freecam #sheettab { display: none !important; }
+  body.camchoice #schedrow, body.camchoice #torow, body.camchoice #whole { display: none; }
+  /* a phone's menu (drawn at least 780 by 420 and so scaled down little: electroliner.js): larger type, a narrower column of
+     trains (their names only, the buttons as icons), From and To side by side and a shorter timetable list, so that the run's
+     choices show above the Start button kept at the panel's foot */
+  body.phone #menu { font-size: 16px; }
+  body.phone #trains { width: 196px; padding: 14px 12px 12px 14px; gap: 9px; }
+  body.phone #trains h1 { width: 124px; }
+  /* On a touch screen the cue is a bar along the foot of the column. The button afloat there lay over the middle of a train's
+     card (the owner, 26 December 2026). It is taken out of the scrolling column and stood on the menu's own bottom edge
+     (electroliner.js moves it), so that its place does not hang on how a browser treats a sticky box in a scrolling flex
+     column: 0.2.89 left it sticky and it was still wrong on the owner's iPhone. */
+  body.touch #morecue { position: absolute; left: 0; bottom: 0; width: 250px; height: 30px; margin: 0; box-sizing: border-box; background: #14171a; border-top: 1px solid #30363c; }
+  body.touch #morecue.more { opacity: 1; }
+  body.touch #morecue.more button { pointer-events: auto; }
+  body.touch #morecue::before { display: none; }
+  body.touch #morecue button { position: static; transform: none; width: 100%; height: 100%; justify-content: center; padding: 0; font-size: 13px; color: #e0b070; background: none; border-radius: 0; box-shadow: none; }
+  body.phone #morecue { width: 196px; height: 28px; }
+  body.phone #trains .sub { font-size: 13px; margin-top: -4px; }
+  body.phone #trains .lab, body.phone #panel label { font-size: 12.5px; }
+  body.phone .mbtns { gap: 6px; }
+  body.phone .mbtns button { font-size: 0; gap: 0; padding: 8px 0; }
+  body.phone .mbtns svg { width: 20px; height: 20px; }
+  body.phone .train span { display: none; }
+  body.phone .train b { font-size: 15px; }
+  body.phone #panel { width: 340px; padding: 14px 14px 12px; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 10px; }
+  body.phone #panel > * { grid-column: 1 / -1; min-width: 0; }
+  body.phone #panel > div:has(> #from), body.phone #panel > #torow { grid-column: auto; }
+  body.phone.camchoice #panel > div:has(> #from) { grid-column: 1 / -1; }
+  body.phone #panel select, body.phone #panel input { padding: 9px 10px; }
+  body.phone #info, body.phone #hint { min-height: auto; }      /* (as tall as their words: a fixed least height here let the column's grid give them a row shorter than their words when the screen was short, and the words ran over the fields below) */
+  /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
+  @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #morecue { display: none; } body:not(.touch) #mapwrap { min-height: 60vh; } }
+</style>
+</head>
+<body class="nosim">
+<div id="heldnote">Paused</div>
+<div id="loading" data-published="2026-12-28T21:46:31Z" data-wasm-bytes="31526263"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
+<div id="stage">
+<canvas id="view"></canvas>
+<div id="hud">
+  <div class="row"><span><b id="mph">0</b> mph</span><span id="state" class="dim"></span></div>
+  <div id="lever"><u></u><i id="leverbar"></i></div>
+  <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
+  <div class="row dim"><span id="next"></span><span id="cam"></span></div>
+  <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
+</div>
+<div id="help"><span class="htrain"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> power &nbsp; <kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> brake &nbsp; <kbd data-key="Space">Space</kbd> emergency<br>
+<kbd data-key="KeyH" data-hold>H</kbd> horn or whistle &nbsp; <kbd data-key="KeyG">G</kbd> bell &nbsp; <kbd data-key="KeyX">X</kbd> change ends (at a stand)<br>
+<kbd data-key="KeyC">C</kbd> camera &nbsp; right-drag look (<kbd data-key="KeyV">V</kbd> ahead)<br>
+<kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyQ">Q</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> restart &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
+<kbd data-key="KeyT">T</kbd> timetable card &nbsp; <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfull">F</kbd> full screen</span></span><span class="hcam"><kbd data-key="KeyW" data-hold>W</kbd><kbd data-key="KeyA" data-hold>A</kbd><kbd data-key="KeyS" data-hold>S</kbd><kbd data-key="KeyD" data-hold>D</kbd> move &nbsp; <kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> down, up &nbsp; <kbd data-key="ShiftLeft" data-hold>Shift</kbd> faster<br>
+right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
+<kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyZ">Z</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> back to the station &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
+<kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfullc">F</kbd> full screen</span></span></div>
+<div id="clock"></div>
+<div id="sheet" class="hidden"><button class="x" id="sheetx" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
+<div id="hv" class="hidden" aria-live="off">
+  <div class="hvr" id="hvtm"><div class="hvi"><svg class="clk" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="#efe6cf" stroke="#141414" stroke-width="2"/><path d="M20 4.5v3M35.5 20h-3M20 35.5v-3M4.5 20h3" stroke="#141414" stroke-width="1.6"/><path id="hvhands" d="M20 20V9M20 20V11" stroke="#141414" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></div><div class="hvn"><b id="hvtmd"></b><small id="hvtmu"></small><span id="hvtmt"></span></div></div>
+  <div class="hvr hidden" id="hvst"><div class="hvi"><svg class="stb" viewBox="0 0 46 28"><rect x="1" y="1.5" width="44" height="25" rx="1.5" fill="#12382a"/><rect x="3.5" y="4" width="39" height="20" fill="none" stroke="#efe6cf" stroke-width="1.3"/><path d="M9 14h6M18 14h6M27 14h4M34 14h4" stroke="#efe6cf" stroke-width="3"/></svg></div><div class="hvn"><span class="nm" id="hvstn"></span><b id="hvstd"></b><small id="hvstu"></small></div></div>
+  <div class="hvr hidden" id="hvsg"><div class="hvi"><svg class="sig" viewBox="0 0 30 66"><rect x="13.5" y="47" width="3" height="19" fill="#a9abae"/><rect x="2" y="1" width="26" height="47" rx="3" fill="#0b0b0d" stroke="#43474d" stroke-width="1.2"/><circle class="halo" cx="15" cy="10.5" r="11" fill="#3ddc6a"/><circle class="halo" cx="15" cy="24.5" r="11" fill="#f2c230"/><circle class="halo" cx="15" cy="38.5" r="11" fill="#ff3b24"/><circle class="lens" cx="15" cy="10.5" r="6"/><circle class="lens" cx="15" cy="24.5" r="6"/><circle class="lens" cx="15" cy="38.5" r="6"/></svg></div><div class="hvn"><b id="hvsgd"></b><small id="hvsgu"></small><span id="hvsgt"></span></div></div>
+  <div class="hvr hidden" id="hvlm"><div class="hvi"><svg class="sr" viewBox="0 0 50 50"><polygon points="25,1.5 48.5,25 25,48.5 1.5,25" fill="#dbb829" stroke="#141414" stroke-width="1.6"/><text x="25" y="20.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial, Helvetica, sans-serif">SR</text><text id="hvlmf" x="25" y="37.5" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111" font-family="Arial, Helvetica, sans-serif"></text></svg></div><div class="hvn"><b id="hvlmd"></b><small id="hvlmu"></small><span id="hvlmt"></span></div></div>
+</div>
+<button id="sheettab" class="hidden" aria-label="Show the timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Timetable</button>
+<div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
+<div id="title"><div class="in"><div class="art" id="titleart"></div><div class="box">
+  <h1>Electroliner</h1>
+  <div class="sub">Chicago&nbsp;North&nbsp;Shore&nbsp;&amp; Milwaukee&nbsp;simulator</div>
+  <div class="btns"><button id="titlestart" class="go" disabled>Start</button><div class="row"><button id="titleset" disabled><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="titlehelp" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2M12 16.6v.2"/></svg>Help</button><button id="titleabout" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button></div></div>
+</div></div><button id="titlemute" class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true" disabled><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><div id="titlever"></div></div>
+<div id="menu" class="hidden">
+  <div id="trains">
+    <h1>Electroliner</h1>
+    <button id="menumute" class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
+    <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
+    <div class="mbtns"><button id="backbtn" aria-label="Back to the title screen" title="Back to the title screen"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back to the title screen</button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button></div>
+    <div class="lab">Train to drive</div>
+    <div id="trainlist"></div>
+    <div id="ver"></div>
+    <div id="morecue"><button id="morebtn" type="button" aria-label="More trains below: scroll down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>More trains</button></div>
+  </div>
+  <div id="panel">
+    <div id="linerow"><label for="line">Route</label><select id="line"></select></div>
+    <div id="hint"></div>
+    <div id="schedrow"><label for="sched">Timetable of 5 June 1949</label><select id="sched" size="5"></select></div>
+    <div><label for="from">From</label><select id="from"></select></div>
+    <div id="torow"><label for="to">To</label><select id="to"></select></div>
+    <div class="pair">
+      <div><label for="date">Date</label><input id="date" type="date" min="1941-02-09" max="1963-01-20" value="1950-06-06"></div>
+      <div><label for="time">Time</label><input id="time" type="time" value="09:00"></div>
+    </div>
+    <div id="shuntrow" title="Fitted to 801-802 at the overhaul finished on 21 December 1950; that afternoon the train passed 111 mph. Disconnected again at once."><label style="display:flex;gap:.5em;align-items:center;cursor:pointer"><input id="shunts" type="checkbox" style="width:auto"> Field shunts connected (the test of 21 December 1950: about 105 mph on the level)</label></div>
+    <div id="info"></div>
+    <button id="start" class="go" disabled>Start the run</button>
+    <button id="whole">Show the whole line</button>
+  </div>
+  <div id="mapwrap"><canvas id="map"></canvas></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="update" role="status" aria-live="polite"><span class="msg"></span><button class="re">Refresh</button><button class="x" aria-label="Not now" title="Not now">&times;</button></div>
+<div id="order" role="status" aria-live="polite"><svg class="ord" viewBox="0 0 40 46"><path d="M5 2h22l8 8v34H5z" fill="#f2c230" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/><path d="M27 2v8h8" fill="#c99a17" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 17h20M10 24h20M10 31h20M10 38h12" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/></svg><b>ORDER</b><span class="msg"></span></div>
+<div id="pick"><div class="box"><div class="ttl"></div><div class="cols"></div><div class="bar"><button class="cancel">Cancel</button><button class="ok">Done</button></div></div></div>
+<div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
+<div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"></div></div></div>
+<div id="settings" class="dlg"><div class="box"><div class="ttl"><span>Settings</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"></div><div class="bar"><button class="all">Show every building</button><button class="ok">Done</button></div></div></div>
+<div id="err"></div>
+<div id="pad" class="hidden">
+  <!-- right hand: the controller. Power above brake, large; the emergency brake beside them -->
+  <button class="big go tr" data-key="KeyW" data-hold style="right:14px;bottom:112px" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>power</button>
+  <button class="big stop tr" data-key="KeyS" data-hold style="right:14px;bottom:14px" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>brake</button>
+  <button class="mid emg tr" data-key="Space" style="right:112px;bottom:14px" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
+  <!-- left hand: horn or whistle (held) and bell; above them the lesser things -->
+  <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
+  <button class="mid tr" id="padbell" data-key="KeyG" style="right:112px;bottom:158px" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
+  <button class="sm" id="padfull" style="left:14px;bottom:170px" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="sm tr" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <button class="sm tr" data-key="KeyX" style="left:66px;bottom:14px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
+  <button class="sm" data-key="KeyM" style="left:118px;bottom:14px" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button class="sm tr" id="padsound" data-key="KeyQ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
+  <button class="sm" data-key="KeyR" style="left:66px;bottom:66px" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
+  <button class="sm" data-key="Escape" style="left:118px;bottom:66px" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <!-- the free camera: a cross of arrows to move it (right hand) with a switch for speed in its middle; up and down for the left hand, side by side under the clock and over the small buttons (the owner, 23 December 2026; side by side because a phone on its side has room for one row there and not two) -->
+  <button class="mid cm" data-key="KeyW" data-hold style="right:82px;bottom:150px" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <button class="mid cm" data-key="KeyS" data-hold style="right:82px;bottom:14px" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+  <button class="mid cm" data-key="KeyA" data-hold style="right:150px;bottom:82px" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+  <button class="mid cm" data-key="KeyD" data-hold style="right:14px;bottom:82px" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  <button class="mid cm" data-key="KeyE" data-hold style="left:14px;bottom:222px" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20h14"/></svg></button>
+  <button class="mid cm" data-key="KeyQ" data-hold style="left:82px;bottom:222px" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7M5 4h14"/></svg></button>
+  <button class="sm cm" id="padfast" data-key="ShiftLeft" data-toggle style="right:91px;bottom:91px" aria-label="Faster"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6M12 6l7 6-7 6"/></svg></button>
+  <button class="sm cm" id="padsoundc" data-key="KeyZ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
+  <!-- and above them: the timetable card, settings, about -->
+  <button class="sm tr" id="padcard" data-key="KeyT" style="left:14px;bottom:118px" aria-label="Timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
+  <button class="sm" data-key="KeyO" style="left:66px;bottom:118px" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
+</div>
+</div>
+<script src="music_hymns.js?v=0.3.6"></script>
+<script src="music_orch.js?v=0.3.6"></script>
+<script src="music.js?v=0.3.6"></script>
+<script src="phonograph.js?v=0.3.6"></script>
+<script src="title_music.js?v=0.3.6"></script>
+<script src="menu_music.js?v=0.3.6"></script>
+<script src="sound.js?v=0.3.6"></script>
+<script src="electroliner.js?v=0.3.6"></script>
+</body>
+</html>
