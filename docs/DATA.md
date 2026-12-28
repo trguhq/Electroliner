@@ -13282,6 +13282,15 @@ The owner, 27 December: "if you are splitting up rules into separate north and s
 stands in drawn water and no undated building with a quarter of its walls in it, a path stops at a roadway's edge, a street's bank gives way on another street's roadway, a gravelled yard lies clear of the ground under it, and a works has windows in every storey. What the code still asks about Howard Street is what was different there: the 'L' on its steel and
 between its walls to the south, the surface railroad to the north.
 
+The line south of Howard Street was then compared with 0.3.1 section by section (135 of 136 differ), and five things that had been right there were put right again, by rules that hold everywhere:
+
+- **Streets on two levels.** A street's bank gives way on another street's roadway, but not where that roadway runs alongside it 0.3 m or more lower, nor where it passes under it 1.5 m or more lower (`BESIDE_LOW`, `UNDER_LOW`, src/world.cpp): the two levels of Wacker Drive (6.48 mi), Michigan Avenue over the lower street (6.03 mi). One had looked in under
+  the upper street there. The ridges of earth across the crossings along Wacker Drive, at 3.4, 5.5 and 5.9 mi stay gone.
+- **Buildings by the water.** A bridge tender's house stands in the river beside its bridge; a city's lofts stood on the dock's edge; so did works, traced from a map or a photograph of the time. They stay. Left out are stand-ins of one storey or two with a quarter of their walls in the water as drawn, and undated buildings whose own middle lies in the mapped water.
+  Six by the river that the photograph of 1938 does not have are in data/open_country_1950.json.
+- **Parked cars and gravestones** do not stand in the water (31 cars south of Howard Street and 6 north of it; 45 stones in a cemetery's pond at 12.36 mi).
+- **Car lots** are built in eight shares, by their cars and their ground: at 5.72 mi they had taken 24 ms of one frame.
+
 ## A bridge's side walls end with its bank (0.3.2)
 
 The owner, 27 December: "stray retaining walls in oak creek under the bridge (to the left heading souht)" (82.57 mi). An abutment's side walls were drawn wherever the ground behind the wall's line stood higher than the ground before it ("Bridge abutments rebuilt", 0.2.62). Two things made such steps where no bank of the railroad's is. The water: the ground is brought

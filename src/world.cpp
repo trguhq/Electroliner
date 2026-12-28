@@ -2400,7 +2400,7 @@ static double landing_hold(const World& w, double x, double z) {
 }
 // The floor of a bridge tender's house: a small building within TENDER_NEAR of the end of a bridge over water stands with its floor at
 // the deck, its walls going down to the bank or into the water (buildings.cpp); any other place, a level below all ground.
-const double TENDER_NEAR = 26.0;
+const double TENDER_NEAR = 30.0;
 static double tender_floor(double x, double z) {
     double y = -1e9;
     for (int i = 0; i < NLAND; i++) if (LAND[i].wet && (x - LAND[i].x) * (x - LAND[i].x) + (z - LAND[i].z) * (z - LAND[i].z) < TENDER_NEAR * TENDER_NEAR) y = m_max(y, (double)LAND[i].y);
@@ -2784,8 +2784,10 @@ static Col bank_colour(const RouteData& rd, double x, double z, double steep = 0
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
 // clear: the bank gives way where it would lie across another street's roadway, as the walk and the verge do (after 0.3.0: at Birch Road, 64.6 mi, a strip of bare earth lay across the mouth of the
-// street that comes in beside the crossing)
-static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0.05, bool greater = false);
+// street that comes in beside the crossing). Not to a roadway that runs alongside BESIDE_LOW or more lower, the other half of a divided street on a slope or the levels of Wacker Drive, nor to one
+// that crosses UNDER_LOW or more lower (Michigan Avenue over the lower street, 6.03 mi): there it comes down to it, or one would see in under the street
+static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0.05, bool greater = false, double level = 1e30);
+const double BESIDE_LOW = 0.3, UNDER_LOW = 1.5;
 static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr, bool clear = false) {
     // (the apron goes down past the tops of the ties and the ballast to the foot of the bed's shoulder, so nothing is seen
     // under the paving's edge anywhere across the tracks)
@@ -2815,7 +2817,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
     for (int i = 0; i + 1 < n; i++) {
         if (E[i].y - F[i].y < 0.01 && E[i + 1].y - F[i + 1].y < 0.01) continue;
         V3 nrm = normalize(R[i] * 0.55 + V3{0, 0.83, 0});
-        double cut[8][2], from = 0; const int nc = clear ? carriage_spans((E[i] + F[i]) * 0.5, (E[i + 1] + F[i + 1]) * 0.5, cut, 8) : 0;
+        double cut[8][2], from = 0; const int nc = clear ? carriage_spans((E[i] + F[i]) * 0.5, (E[i + 1] + F[i + 1]) * 0.5, cut, 8, 0.05, false, (E[i].y + E[i + 1].y) / 2 - skim) : 0;
         for (int k = 0; k <= nc; k++) {
             const double u0 = from, u1 = k < nc ? cut[k][0] : 1; from = k < nc ? cut[k][1] : 1; if (nc && u1 - u0 < 1e-4) continue;
             auto on = [&](const V3* Q, double u) { return u <= 0 ? Q[i] : u >= 1 ? Q[i + 1] : Q[i] + (Q[i + 1] - Q[i]) * u; };
@@ -2828,6 +2830,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
 // Where two streets meet, neither's walks nor verges lie across the other's roadway (till 0.2.97 both ran on through every crossing). What a
 // section's streets keep clear of: the roadway of every ordinary street about it, in straight pieces; and of those, the ones near the street being drawn.
 struct Carriage { double ax, az, bx, bz, hw; int road, kind; };
+static const World* CARRIAGES_IN = nullptr; static double road_level(const World& w, int r, double x, double z);
 static Vec<Carriage> CARRIAGES, CARRIAGES_NEAR; static Carriage CARRIAGE_OWN; static int CARRIAGES_SEC = -1, CARRIAGES_GEN = -1; static const SceneData* CARRIAGES_FOR = nullptr;
 static void carriages_gather(const World& w, int idx, int r) {
     const SceneData& sc = *w.scene;
@@ -2840,7 +2843,7 @@ static void carriages_gather(const World& w, int idx, int r) {
                 for (int i = 0; i + 1 < o.n; i++, f += 2) CARRIAGES.push(Carriage{f[0], f[1], f[2], f[3], o.width / 2, q, o.kind});
             }
     }
-    CARRIAGES_NEAR.n = 0; const SceneRoad& road = sc.roads[r]; CARRIAGE_OWN = Carriage{0, 0, 0, 0, road.width / 2, r, road.kind}; const float* f = sc.rpts + road.first * 2; const double m = road.width / 2 + 4;
+    CARRIAGES_IN = &w; CARRIAGES_NEAR.n = 0; const SceneRoad& road = sc.roads[r]; CARRIAGE_OWN = Carriage{0, 0, 0, 0, road.width / 2, r, road.kind}; const float* f = sc.rpts + road.first * 2; const double m = road.width / 2 + 4;
     double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (int i = 0; i < road.n; i++) { x0 = m_min(x0, f[i * 2]); x1 = m_max(x1, f[i * 2]); z0 = m_min(z0, f[i * 2 + 1]); z1 = m_max(z1, f[i * 2 + 1]); }
     for (int i = 0; i < CARRIAGES.n; i++) {
         const Carriage& c = CARRIAGES[i]; const double h = c.hw + m;
@@ -2848,8 +2851,9 @@ static void carriages_gather(const World& w, int idx, int r) {
     }
 }
 // the stretches of the straight line from a to b (0 to 1) that lie in another street's roadway, in order; what is left between two is 0.8 m long or more
-// (grow: how far beyond the roadway's edge they reach; greater: only the streets this one gives way to, the main ones to a side street, then the wider)
-static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow, bool greater) {
+// (grow: how far beyond the roadway's edge they reach; greater: only the streets this one gives way to, the main ones to a side street, then the wider; level: this street's own there, not
+// the ones that lie well under it: BESIDE_LOW where they run the same way, within 30 degrees or so, UNDER_LOW where they cross)
+static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow, bool greater, double level) {
     int n = 0; const double dx = b.x - a.x, dz = b.z - a.z, len = m_sqrt(dx * dx + dz * dz);
     if (len < 1e-6) return 0;
     for (int i = 0; i < CARRIAGES_NEAR.n && n < most; i++) {
@@ -2862,6 +2866,7 @@ static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow, bo
         };
         within((a.z - c.az) * ux - (a.x - c.ax) * uz, dz * ux - dx * uz, -c.hw - grow, c.hw + grow); if (t1 - t0 < 1e-6) continue;
         within((a.x - c.ax) * ux + (a.z - c.az) * uz, dx * ux + dz * uz, -0.05, L + 0.05); if (t1 - t0 < 1e-6) continue;
+        if (level < 1e29 && level - road_level(*CARRIAGES_IN, c.road, a.x + dx * (t0 + t1) / 2, a.z + dz * (t0 + t1) / 2) > (m_abs(dx * ux + dz * uz) > 0.85 * len ? BESIDE_LOW : UNDER_LOW)) continue;
         int j = n++; for (; j > 0 && out[j - 1][0] > t0; j--) { out[j][0] = out[j - 1][0]; out[j][1] = out[j - 1][1]; }
         out[j][0] = t0; out[j][1] = t1;
     }
@@ -3785,6 +3790,15 @@ static const RoadMemo* road_memo(const World& w, int r) {
     RMEMO.push(m); RMEMO_AT[r] = RMEMO.n;
     return m;
 }
+// how high a street's surface lies at a place on it (1e9: not known), whatever street is being drawn meanwhile
+static double road_level(const World& w, int r, double x, double z) {
+    static Vec<double> L0, T0, A0; const bool made = RMEMO_FOR == w.scene && RMEMO_GEN == LINE_GEN && r >= RMEMO_LO && r < RMEMO_HI && RMEMO_AT[r];
+    if (!made) { vec_copy(L0, RP_LAT); vec_copy(T0, RP_TS); vec_copy(A0, RP_ABOVE); }
+    const RoadMemo* m = road_memo(w, r);
+    if (!made) { vec_copy(RP_LAT, L0); vec_copy(RP_TS, T0); vec_copy(RP_ABOVE, A0); }
+    double best = 1e18, y = 1e9; if (m && m->ok) for (int i = 0; i < m->pts.n; i++) { const V3& q = m->pts[i]; const double d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < best) { best = d; y = q.y; } }
+    return y;
+}
 static bool road_near(const SceneData& sc, const SceneRoad& road, double x, double z, double within);
 static bool road_memo_ahead(const World& w, int idx) {       // a few more streets for section idx, which will be built next, some 60 points of them (false: it has them all)
     const SceneData& sc = *w.scene;
@@ -4487,7 +4501,7 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_stand(rd, p.x, p.z) + 0.10;
-        car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99), carForm);
+        if (!world_wet(rd, p.x, p.z)) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
 }
@@ -4595,6 +4609,7 @@ static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             double ts, tl; route_locate(rd, st.x, st.z, ts, tl);
             if (m_abs(tl) > Q.stoneNear) continue;
         }
+        if (world_wet(rd, st.x, st.z)) continue;
         double a = st.rot * (2 * PI / 256), h = st.h / 20.0, hs = hash2(i, 3);
         V3 o = V3{st.x, world_stand(rd, st.x, st.z) - 0.1, st.z} - anchor, x = {m_cos(a), 0, m_sin(a)}, z = {-m_sin(a), 0, m_cos(a)}, up = {0, 1, 0};
         Col c = snowed(rgb(0.56 + 0.16 * hs, 0.56 + 0.15 * hs, 0.54 + 0.14 * hs), 0.25, hs);
@@ -8340,14 +8355,22 @@ static bool farm_cleared(const SceneBuilding& b, const float* pts) {
     for (int i = 0; i < b.n; i++) if (glass_holds(pts[i * 2], pts[i * 2 + 1], 1.0)) return true;
     return false;
 }
-// A building that no record dates, a stand-in or one with today's outline and no year, standing with a quarter of its walls or more in the water as it is drawn: left out
-// (those of record stand by the water, their walls carried down to it)
+// A building that no record dates and that cannot have stood where it does, in the water: left out. A stand-in of one storey or two with a quarter of its walls or more in the water as it is
+// drawn (which runs some way past the mapped outline by a high bank); any other whose own middle lies in the mapped water. A city's lofts stood on the dock's edge and stay, their walls carried
+// down to the water; so does a works or a store traced from a map or a photograph of the time; and a bridge tender's house (tender_floor) stands in the river by its bridge.
 static bool building_drowned(const World& w, const SceneBuilding& b, const float* pts) {
     if (b.n <= 0 || (b.src & SRC_RECORD)) return false;
     const RouteData& rd = *w.route; double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += pts[i * 2] / (double)b.n; z += pts[i * 2 + 1] / (double)b.n; }
     if (!water_close(x, z, 45)) return false;
-    int wet = 0; for (int i = 0; i < b.n; i++) for (int k = 0; k < 4; k++) { const int j = (i + 1) % b.n; wet += world_wet(rd, pts[i * 2] + (pts[j * 2] - pts[i * 2]) * k / 4.0, pts[i * 2 + 1] + (pts[j * 2 + 1] - pts[i * 2 + 1]) * k / 4.0); }
-    return wet >= b.n;
+    double area = 0; for (int i = 0; i < b.n; i++) { const int j = (i + 1) % b.n; area += ((double)pts[i * 2] - x) * (pts[j * 2 + 1] - z) - ((double)pts[j * 2] - x) * (pts[i * 2 + 1] - z); }
+    if (m_abs(area) / 2 < 60 && b.levels <= 2 && tender_floor(x, z) > -1e8) return false;
+    if (b.src & SRC_INVENTED) {
+        if (b.levels > 2) return false;
+        int wet = 0; for (int i = 0; i < b.n; i++) for (int k = 0; k < 4; k++) { const int j = (i + 1) % b.n; wet += world_wet(rd, pts[i * 2] + (pts[j * 2] - pts[i * 2]) * k / 4.0, pts[i * 2 + 1] + (pts[j * 2 + 1] - pts[i * 2 + 1]) * k / 4.0); }
+        return wet >= b.n;
+    }
+    if ((b.src & (SRC_MAP | SRC_OUTLINE_AIR)) && b.type != B_HOUSE && b.type != B_FLAT && b.type != B_GARAGE) return false;
+    return in_water(x, z);
 }
 // The farms beside the section: the barns, sheds and silos by their own models, the houses drawn as the scene's other houses, the trees about them.
 static void build_farms(MeshBuilder& mb, MeshBuilder* lights, const World& w, int idx, V3 anchor, int share, int of) {
@@ -8443,7 +8466,7 @@ bool WORLD_SPLIT_TEST = false;      // (the tools: build every section in two pa
 // walls, the streets and the water (ABUT_ROWS, SEC_XR, WFILL) and the tracks gathered about the section stand as they were.
 // The steps that would take long are done in shares, a frame each.
 enum { STEP_NEAR, STEP_CUTS, STEP_GROUND, STEP_TRACK, STEP_SIDE, STEP_WORKS, STEP_STREETS, STEP_PAVED, STEP_STREET, STEP_GREEN, STEP_FARM, STEP_LOTS, STEP_BUILDINGS, STEP_PACK, STEP_HAND, STEP_PUT, SECTION_STEPS };
-static const int STEP_SHARES[SECTION_STEPS] = {1, 1, 1, 5, 8, 1, 8, 1, 1, 3, 4, 4, 8, 1, 1, 1};      // (after 0.2.99: finer, the tracks about the section a step of their own)
+static const int STEP_SHARES[SECTION_STEPS] = {1, 1, 1, 5, 8, 1, 8, 1, 1, 3, 4, 8, 8, 1, 1, 1};      // (after 0.2.99: finer, the tracks about the section a step of their own)
 const int PACK_AT_ONCE = 160000;                                 // (vertices: a frame's share of the packing)
 // (bytes: a frame's share of what is handed to the graphics card. After 0.2.99: a section went over whole in the frame that put it in
 // its place, 1 to 2 MB of it as the line was then and 3 to 7 north of Lake Bluff since the farms, the woods and the camps, and at 85 mph the
@@ -8529,10 +8552,11 @@ static bool section_step(World& w, SectionWork& j) {
         break;
     case STEP_FARM: if (base) { build_farmland(B, j.cb, w, idx, anchor, share, of); if (share == of - 1) builder_box(j.cb, section_axis(rd, idx), j.cropLo, j.cropHi); } part(9); break;
     case STEP_LOTS:
-        if (idx < sc.nsec) {                                     // (shared out by their cars: one lot downtown is 17 rows of them, 1,650 cars)
+        if (idx < sc.nsec) {                                     // (shared out by their cars and their ground: one lot downtown is 17 rows, 1,650 cars)
             const int l0 = sc.lotSec[idx], l1 = sc.lotSec[idx + 1]; int all = 0, at = 0;
-            for (int l = l0; l < l1; l++) all += sc.lots[l].ncars;
-            for (int l = l0; l < l1; l++) { const int k = all ? at * of / all : 0; at += sc.lots[l].ncars; if ((k < of ? k : of - 1) == share) lot_emit(mb, w, sc.lots[l], anchor); }
+            auto takes = [&](const SceneLot& L) { return L.ncars + (int)(L.hl * L.hw / 25) + 1; };      // (a car's worth is 100 m2 of its ground)
+            for (int l = l0; l < l1; l++) all += takes(sc.lots[l]);
+            for (int l = l0; l < l1; l++) { const int k = all ? at * of / all : 0; at += takes(sc.lots[l]); if ((k < of ? k : of - 1) == share) lot_emit(mb, w, sc.lots[l], anchor); }
         }
         part(12);
         break;
