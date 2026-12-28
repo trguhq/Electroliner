@@ -1682,9 +1682,11 @@ _OPEN_LOTS = [(42.9967, 42.9974, -87.9181, -87.9174)]
 def _open_lot(b_, c_):
     if b_.get('src') != 'mke1951': return False
     la_, lo_ = unproj(c_[0], c_[1]); return any(a_ <= la_ <= b2_ and c2_ <= lo_ <= d2_ for a_, b2_, c2_, d2_ in _OPEN_LOTS)
+MKE51_S = 88.7 * 1609.344; _n_mke51 = 0      # Milwaukee north of here is set from data/works_1951.json and data/houses_1951.json, not from the stand-ins
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     if _open_lot(b_, c): continue
+    if s_ >= MKE51_S and (i_ < len(RECON['buildings']) or len(RECON['buildings']) + _n_loop <= i_ < len(RECON['buildings']) + _n_survey): _n_mke51 += 1; continue      # the photograph of 1951 itself says what stood there: below
     _new50 = i_ >= len(RECON['buildings']) + _n_survey
     if not _new50 and (_in_polys(_P50_CLEAR, c)[0] or _on_restored(p, 2.5) or any(abs(c[0] - q_[0]) < 3 and abs(c[1] - q_[1]) < 3 for q_ in _FD_GONE)): _n_p50_clear += 1; continue
     if _new50:
@@ -1702,6 +1704,21 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
                   'stand-in: roofed ground on the %d air photograph, nothing of 1950 standing' % _SV_YEAR.get(b_.get('src'), 0)), SRC.text(SRC.AIR | SRC.INVENTED)))
     if _new50: _n_p50 += 1; _p50_set.add(id(p))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
+# Milwaukee from 88.7 mi to the terminal as the air photograph of 1951 has it: the works, warehouses and blocks downtown traced by eye
+# (data/works_1951.json), then every house, flat, shop and garage no record has (data/houses_1951.json), each on its own place
+_m51 = {}
+for f_, base_, own_, oth_, conf_, tag_, what_ in (('works_1951.json', 420000, 3.2, 2.6, 2, SRC.AIR | SRC.OUTLINE_AIR, 'traced from the 1951 air photograph'), ('houses_1951.json', 400000, 7.5, 5.5, 1, SRC.AIR | SRC.INVENTED, 'read off the 1951 air photograph, kind and storeys as its dated neighbours\'')):
+    _s51 = cKDTree(np.array([v_[7].mean(0) for v_ in blds])); n_, why_ = 0, {}
+    for i_, b_ in enumerate(json.load(open(os.path.join(ROOT, 'data', f_)))['buildings']):
+        p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0]); edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)])
+        off_ = 'out of reach' if d_ > reach_of(c, s_) else 'landmark' if on_landmark(c) or overlaps_landmark(p) else 'track' if on_railway(edge_, own_).any() or ((near_alt.dist(edge_) < 8.0) | (near_steel.dist(edge_) < 7.0) | (near_track.dist(edge_) < oth_)).any() else \
+            'water' if _in_water(c) or on_shore50(c)[0] else 'street' if _on_street(p, 0.0) else 'building' if any(_covers(p, blds[k_][7]) for k_ in _s51.query_ball_point(c, 60.0)) else ''
+        if off_: why_.setdefault(off_, []).append(c.round(0).tolist()); continue
+        typ = {'store': STORE, 'flat': FLAT, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); n_ += 1
+        rows.append((-(base_ + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), conf_, what_ + (': ' + b_['note'] if b_.get('note') else ''), SRC.text(tag_)))
+        blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, conf_, 1951, zlib.crc32(('%s %d' % (f_[:5], i_)).encode()) & 0xffff, p, tag_))
+    print('Milwaukee of 1951, %s: %d set, left out: %s' % (f_, n_, {k_: (len(v_), v_[:3]) for k_, v_ in why_.items()}))
+print('Milwaukee north of 88.7 mi: %d stand-ins gave way' % _n_mke51)
 # The open country (tools/country_houses.py, data/open_country_1950.json): buildings the period photographs show were not there, among them the
 # stand-ins set on the fields south of Milwaukee where the freeway runs now. Left out before the buildings found on the photographs are set, so that
 # one of those may stand where a wrong one is taken out; and again once every building is known.
@@ -2352,20 +2369,10 @@ keep_far[_ix] = _rng_far.random(len(_ix)) < TREES_FAR_KEEP[0] + (TREES_FAR_KEEP[
 print('street and yard trees: %d within 430 m of the track, %d more beyond it out to the buildings\' reach' % (int(keep.sum()), int(keep_far.sum())))
 trees += [(sec_of(s), x, z, int(h * 2), _seed_at(x, z)) for (x, z, h), s, k in zip(cand, ts, keep_far) if k]
 # (road bridges over water) The trees were chosen as before, intersection by intersection, so that every other tree keeps
-# its place, height and form. Those that now stand at an intersection that was not one, or in a roadway restored or moved
-# there, go.
-if (_j_new or _new_pieces) and trees:
-    _tp = np.array([(t_[1], t_[2]) for t_ in trees]); _bad = np.zeros(len(trees), bool)
-    if _j_new: _bad |= cKDTree(np.array(sorted(_j_new))).query(_tp)[0] <= 16.0
-    for sec, kind, flags, width, p in roads:
-        if id(p) in _new_pieces and kind <= 3 and len(p) >= 2: _bad |= cKDTree(_dense(np.asarray(p, float), 1.0)).query(_tp, distance_upper_bound=width / 2 + 0.3)[0] < width / 2 + 0.3
-    trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]
-    print('trees cleared from the intersections and roadways made for the bridges over water: %d' % int(_bad.sum()))
-_fr = [(w['xz'], width) for w, kind, width in road_ways if id(w) in _found_streets and kind <= 3 and len(w['xz']) >= 2]
-if _fr and trees:                                                     # nor in a roadway of the streets read off the photographs
-    _tp = np.array([(t_[1], t_[2]) for t_ in trees]); _bad = np.zeros(len(trees), bool)
-    for p, width in _fr: _bad |= cKDTree(_dense(np.asarray(p, float), 1.0)).query(_tp, distance_upper_bound=width / 2 + 0.3)[0] < width / 2 + 0.3
-    trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]; print('trees cleared from the roadways of the streets read off the photographs: %d' % int(_bad.sum()))
+# its place, height and form. Those that now stand at an intersection that was not one go (and at the end, any that stand in a roadway).
+if _j_new and trees:
+    _bad = cKDTree(np.array(sorted(_j_new))).query(np.array([(t_[1], t_[2]) for t_ in trees]))[0] <= 16.0; trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]
+    print('trees cleared from the intersections made for the bridges over water: %d' % int(_bad.sum()))
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700)); rng = _rng_at(p)
@@ -3505,6 +3512,13 @@ def _on_old_yard(p_):
     return any(41.88092 < la_ < 41.8845 and YARD_BOX[1] < lo_ < -87.6178 for la_, lo_ in (unproj(*q_) for q_ in at_)) or any(_well_inside(y_, q_, 10.0) for y_ in _YARDS_ALL for q_ in at_)
 _n0r = len(roads); roads = [r for r in roads if not (r[1] == 5 and _on_old_yard(r[4]))]
 print('walks and drives of today\'s parks left off the rail yards of 1950 and the Illinois Central\'s parking lot: %d pieces' % (_n0r - len(roads)))
+# No tree stands in a roadway: they are chosen by the streets of today's map, and many a street is laid otherwise since, restored, moved or as wide as it was (some 3,000 stood in one until 0.3.1)
+if trees:
+    _tp = np.array([(t_[1], t_[2]) for t_ in trees]); _bad = np.zeros(len(trees), bool)
+    for w_ in sorted({r_[3] for r_ in roads if r_[1] <= 3}):
+        _rw = [_dense(np.asarray(r_[4], float), 1.0) for r_ in roads if r_[1] <= 3 and r_[3] == w_ and not r_[2] & 2 and len(r_[4]) >= 2]
+        if _rw: _bad |= cKDTree(np.vstack(_rw)).query(_tp, distance_upper_bound=w_ / 2)[0] < w_ / 2          # (a street's own trees stand from its very edge to a metre beyond it)
+    trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]; print('trees cleared from the roadways: %d' % int(_bad.sum()))
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
 with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])

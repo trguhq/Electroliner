@@ -13325,3 +13325,16 @@ were: a fence brought closer stood in the street's bank.
 
 **Checked.** With no street flagged every section of both lines is as it was, to the last vertex; with the flags the 550 sections that hold such a street change on the main line and no other. All 76 crossings, the 29 side streets that end beside one, and twenty other places by lot were looked at before and after. The shoulder's foot stands over the drawn ground by more than 3 cm at 65 of 70,921
 places measured (15,640 before it was carried that deep). `XSPOTS=1 build/shot <dir> none` (new) lists the level crossings with their streets.
+
+## Milwaukee's houses as the photograph of 1951 has them (0.3.2)
+
+The owner, 27 December: "You can check the milwaukee houses". North of 88.7 mi the ground the records leave empty had been filled with 9,024 stand-ins, set on "roofed ground" by an earlier reading of the photograph. Each was checked: under 5,183 the photograph has no building at all (a ravine at 90.74 mi, courts of apartment houses, a cemetery, storage lots, the roofs and yards of large works), 2,175 stood
+beside one, and 1,666 on one.
+
+They are all out, and in their place stand 5,186 buildings read off the photograph itself, 3,570 of them within 450 m of the line: 4,826 houses, flats, shops and garages (`data/houses_1951.json`) and 360 works, warehouses and blocks downtown traced by eye (`data/works_1951.json`). The houses were found by a small network taught on the recorded roofs of the same photograph (on a kilometre it was not taught it finds 91% of the
+recorded houses, within 1.1 m of their outline by the median), then gone over by eye: the whole strip within 450 m, and every doubtful find beyond. Their kinds, and the storeys of single houses, are drawn from the dated houses of like size about them; the storeys of the traced roofs go by the length of their shadows. `tools/build_scene.py` sets them after
+every recorded building, none on a roadway, a track, water or a landmark.
+
+**Doubts.** By blind samples about one house in thirty is none, and a third of the garages are doubtful. Thirty buildings wait in the two files because a street of later years runs over them (S. Polcyn Street, W. St. Paul Avenue, W. McAuley Place and others), and 13 traced roofs found no room, among them the freight house at 93.49 mi. At 91.4 to 91.6 mi the scene's line and South 5th Street lie 10 to 13 m west of the tracks of 1951.
+
+**No tree in a roadway.** The scene's trees are chosen by the streets of today's map, and many a street has been laid otherwise since; some 3,000 trees stood in a roadway. One rule at the end of `tools/build_scene.py` takes them out, in place of two that did it for some streets only.
