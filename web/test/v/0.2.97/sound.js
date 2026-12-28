@@ -1,0 +1,445 @@
+// Sound, synthesized: nothing here is a recording. Tones are FM voices (a sine carrier whose
+// frequency a second sine swings: the ratio of the two frequencies sets the timbre, the depth
+// of the swing its brightness), the rest filtered noise, and the blows of the wheels on the rail
+// joints pulses into resonators (jointVoice). The simulator says each frame what
+// there is to hear (src/sound.cpp, SND_*): the driven train's speed, power and brake, and the
+// other sources near by with distance, Doppler factor (by which every pitch here is multiplied)
+// and the way to each from the camera: each is placed round the listener by a PannerNode, so that
+// it is heard from its side, from ahead or behind and from above or below as the view turns. The
+// panner only places a sound: its loudness with distance is set here, as before. HRTF (a head's
+// own filtering, which tells ahead from behind and above from below) on a computer; on a phone or
+// tablet, where it costs too much and is mostly heard through a loudspeaker, left and right only
+// (a StereoPanner, as before).
+'use strict';
+window.ElSound = (() => {
+  const HEAD = 18, W = 9;          // (SND_HEAD, SND_W in src/sim.h)
+  const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
+  const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
+  const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
+  const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
+  let ctx = null, master, music, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
+  const ext = new Map();
+  const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
+  try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
+  // Two volumes (Settings, Audio), each 0 to 1 and kept in the browser: the main one over everything the page sounds, the
+  // music's over the title screen's and the menus' tunes alone (what comes in at `music`, below).
+  let vol = 1, musicVol = 1, out = null;
+  const unit = (x, d) => { x = parseFloat(x); return x >= 0 && x <= 1 ? x : d; };
+  try { vol = unit(localStorage.getItem('el-volume'), 1); musicVol = unit(localStorage.getItem('el-music-volume'), 1); } catch (e) {}
+
+  const tgt = (p, v, tc = 0.06) => p.setTargetAtTime(v, ctx.currentTime, tc);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // A node that places what goes into it round the listener: aim(x, y, z[, at once]) with the way to the source in the camera's frame
+  // (x right, y up, z behind). The listener stays at the origin facing -z, up +y, as Web Audio has it. No fall with
+  // distance (rolloff 0: the gains here do that). Without PannerNode (or ElSound.panning = 'stereo'), left and right only,
+  // `width` of the way to each side, as before 3D sound.
+  function placer(width, model) {
+    if (panning === 'stereo' || !ctx.createPanner) {
+      const s = ctx.createStereoPanner();
+      s.aim = (x, y, z, at) => { const v = clamp(x, -1, 1) * width; if (at) s.pan.setValueAtTime(v, ctx.currentTime); else tgt(s.pan, v, 0.08); }; return s;
+    }
+    const p = ctx.createPanner();
+    p.panningModel = model || panning; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 10000; p.rolloffFactor = 0;
+    p.coneInnerAngle = 360; p.coneOuterAngle = 360; p.coneOuterGain = 1;
+    if (p.positionX) {
+      p.positionX.value = 0; p.positionY.value = 0; p.positionZ.value = -1;
+      p.aim = (x, y, z, at) => { for (const [a, v] of [[p.positionX, x], [p.positionY, y], [p.positionZ, z]]) { if (at) a.setValueAtTime(v, ctx.currentTime); else tgt(a, v, 0.08); } };      // at: at once
+    }
+    else { p.setPosition(0, 0, -1); p.aim = (x, y, z) => p.setPosition(x, y, z); }      // (older Safari)
+    return p;
+  }
+  function noiseSrc() { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.loopStart = Math.random() * 1.5; s.start(0, Math.random() * 1.9); return s; }
+  // The rumble of wheels on rail: the deep end of noise only (two low-pass stages at 150 Hz and a lift about 85 Hz), its
+  // loudness wandering slowly and unevenly as the running of a train does, with a hollow drumming added on a steel span
+  // (a resonance near 60-75 Hz and its octave). This is the ongoing sound of a train under way; the broader "roll" above
+  // it is kept quiet (louder, it was a hiss).
+  function rumbleVoice(dest) {
+    const s = noiseSrc(), lp1 = ctx.createBiquadFilter(), lp2 = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp1.type = lp2.type = 'lowpass'; lp1.frequency.value = lp2.frequency.value = 150; lp1.Q.value = lp2.Q.value = 0.7;
+    pk.type = 'peaking'; pk.frequency.value = 85; pk.Q.value = 1.0; pk.gain.value = 7;
+    g.gain.value = 0; s.connect(lp1); lp1.connect(lp2); lp2.connect(pk); pk.connect(g); g.connect(dest);
+    const m = noiseSrc(), mlp = ctx.createBiquadFilter(), mg = ctx.createGain();           // the wander: noise below 5 Hz, added to the gain
+    mlp.type = 'lowpass'; mlp.frequency.value = 5; mlp.Q.value = 0.5; mg.gain.value = 0; m.connect(mlp); mlp.connect(mg); mg.connect(g.gain);
+    const d = noiseSrc(), d1 = ctx.createBiquadFilter(), d2 = ctx.createBiquadFilter(), dg = ctx.createGain();      // the drumming of a steel span
+    d1.type = d2.type = 'bandpass'; d1.frequency.value = 68; d1.Q.value = 5; d2.frequency.value = 136; d2.Q.value = 6; dg.gain.value = 0;
+    d.connect(d1); d.connect(d2); d1.connect(dg); const d2g = ctx.createGain(); d2g.gain.value = 0.5; d2.connect(d2g); d2g.connect(dg);
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 900; dlp.Q.value = 0.6; dg.connect(dlp); dlp.connect(dest);      // (no hiss from the resonators' skirts)
+    const mg2 = ctx.createGain(); mg2.gain.value = 0; mlp.connect(mg2); mg2.connect(dg.gain);
+    const d3 = ctx.createBiquadFilter(), d3g = ctx.createGain();       // (0.2.9) the ring of the steel above the drumming: on a span only
+    d3.type = 'bandpass'; d3.frequency.value = 215; d3.Q.value = 8; d3g.gain.value = 0; d.connect(d3); d3.connect(d3g); d3g.connect(dg);
+    // (0.2.9) The rattle of the track itself and of the trucks and gear over it: a band of noise about 300-800 Hz (no higher:
+    // higher is the hiss that was taken out), on a steel span only (0.2.9 had a little on any track: "way too much hiss").
+    const r = noiseSrc(), r1 = ctx.createBiquadFilter(), r2 = ctx.createBiquadFilter(), rg = ctx.createGain();
+    r1.type = 'bandpass'; r1.frequency.value = 420; r1.Q.value = 1.1; r2.type = 'lowpass'; r2.frequency.value = 850; r2.Q.value = 0.7; rg.gain.value = 0;
+    r.connect(r1); r1.connect(r2); r2.connect(rg); rg.connect(dest);
+    const mg5 = ctx.createGain(); mg5.gain.value = 0; mlp.connect(mg5); mg5.connect(rg.gain);
+    // ... and the body of it, an octave or two up (about 200-600 Hz): what is heard of the rumble on small loudspeakers, which
+    // give little below 150 Hz. (Without it there was "basically no sound" off the bridges, whose drumming has this in it.)
+    const b = noiseSrc(), b1 = ctx.createBiquadFilter(), b2 = ctx.createBiquadFilter(), bg = ctx.createGain();
+    b1.type = 'bandpass'; b1.frequency.value = 230; b1.Q.value = 0.9; b2.type = 'lowpass'; b2.frequency.value = 420; b2.Q.value = 0.7; bg.gain.value = 0;
+    b.connect(b1); b1.connect(b2); b2.connect(bg); bg.connect(dest);
+    const mg3 = ctx.createGain(); mg3.gain.value = 0; mlp.connect(mg3); mg3.connect(bg.gain);
+    // Off the steel the same rumble goes on, as strong, without the ring of the span: in place of the two sharp resonances
+    // one broad dull band about 120 Hz.
+    const u = noiseSrc(), u1 = ctx.createBiquadFilter(), u2 = ctx.createBiquadFilter(), ug = ctx.createGain();
+    u1.type = 'bandpass'; u1.frequency.value = 120; u1.Q.value = 0.9; u2.type = 'lowpass'; u2.frequency.value = 300; u2.Q.value = 0.7; ug.gain.value = 0;
+    u.connect(u1); u1.connect(u2); u2.connect(ug); ug.connect(dest);
+    const mg4 = ctx.createGain(); mg4.gain.value = 0; mlp.connect(mg4); mg4.connect(ug.gain);
+    return { set(level, steel, v, hard = 0) {             // hard: rails laid in a paved street (a harder, fuller rumble)
+      tgt(g.gain, level, 0.25); tgt(mg.gain, level * 16, 0.25);
+      tgt(lp1.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(lp2.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(pk.frequency, 70 + 0.7 * v + 20 * hard, 0.3);
+      const bl = level * (0.42 + 0.15 * hard); tgt(bg.gain, bl, 0.25); tgt(mg3.gain, bl * 12, 0.25); tgt(b1.frequency, 200 + 2 * v + 40 * hard, 0.3); tgt(b2.frequency, 430 + 3 * v + 70 * steel, 0.3);
+      const ul = level * (1 - steel) * 0.72; tgt(ug.gain, ul, 0.2); tgt(mg4.gain, ul * 12, 0.2); tgt(u1.frequency, 105 + 0.9 * v + 25 * hard, 0.3);
+      // (0.2.8: a quarter of the span's drumming off it too: the two were close, the open track a little too plain. That
+      // edit left the rest of this line inside its comment, so the drumming neither wandered nor rose with speed: put right in 0.2.9.)
+      const dl = level * (0.24 + 0.76 * steel) * 2.3 * (1 + 0.3 * steel); tgt(dg.gain, dl, 0.12); tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
+      tgt(d3g.gain, 0, 0.15);      // (0.2.10: the third resonance is silent too: the span is as in 0.2.8)
+      tgt(rg.gain, 0, 0.2); tgt(mg5.gain, 0, 0.2);      // (0.2.10: the rattle band is silent: on the span it was "terrible, like hiss")
+    }, kill() { this.set(0, 0, 0, 0); for (const x of [s, m, d, b, u, r]) x.stop(ctx.currentTime + 1.2); } };
+  }
+  // a sustained FM voice
+  function fm(dest) {
+    const car = ctx.createOscillator(), mod = ctx.createOscillator(), dev = ctx.createGain(), amp = ctx.createGain();
+    amp.gain.value = 0; dev.gain.value = 0; mod.connect(dev); dev.connect(car.frequency); car.connect(amp); amp.connect(dest); car.start(); mod.start();
+    return { car, mod, dev, amp,
+      set(f, ratio, index, gain, tc) { f = Math.max(f, 1); tgt(car.frequency, f, tc); tgt(mod.frequency, f * ratio, tc); tgt(dev.gain, f * ratio * index, tc); tgt(amp.gain, gain, tc); },
+      kill() { const t = ctx.currentTime; amp.gain.setTargetAtTime(0, t, 0.05); car.stop(t + 0.4); mod.stop(t + 0.4); setTimeout(() => amp.disconnect(), 600); } };
+  }
+  // a struck FM voice: bright at the blow, the swing dying away faster than the tone (a bell, a gong, a wheel on a rail joint)
+  function strike(dest, f, ratio, index, gain, decay, at) {
+    if (gain < 0.0015) return;
+    const t = Math.max(at || 0, ctx.currentTime), car = ctx.createOscillator(), mod = ctx.createOscillator(), dev = ctx.createGain(), amp = ctx.createGain();
+    car.frequency.value = f; mod.frequency.value = f * ratio;
+    dev.gain.setValueAtTime(f * ratio * index, t); dev.gain.exponentialRampToValueAtTime(Math.max(f * ratio * index * 0.04, 0.01), t + decay * 0.6);
+    amp.gain.setValueAtTime(0, t); amp.gain.linearRampToValueAtTime(gain, t + 0.003); amp.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    mod.connect(dev); dev.connect(car.frequency); car.connect(amp); amp.connect(dest);
+    car.start(t); mod.start(t); car.stop(t + decay + 0.05); mod.stop(t + decay + 0.05); car.onended = () => amp.disconnect();
+  }
+  // The blow of a wheel on a rail joint, in its layers (after 0.2.63; until then `click`: two struck FM voices at 82 and
+  // 410 Hz, each over within a fiftieth of a second, whose low part was 3 to 18 dB under the rumble in its own band, so
+  // that only what they had from 250 to 2000 Hz was heard: "light and clicky").
+  // A wheel carrying five tons drops across the gap between two 39 ft rails and strikes the end of the next: a push of
+  // a few thousandths of a second, and what is heard of it is what it sets ringing, each part at its own pitch and
+  // dying away at its own rate:
+  //  - tick: steel on steel at the rail ends. The energy of such a blow is at 630 to 1100 Hz and gone in 3 ms; 1000 Hz.
+  //  - ring: the rail on its seat (300 to 500 Hz) and the joint bars; 430 Hz, a few thousandths of a second.
+  //  - knock: rail and ties on the ballast, a heavily damped bounce (the track's own resonances are about 100 Hz and
+  //    200 to 300 Hz): one broad dull resonance at 135 to 165 Hz, dead within a cycle or two.
+  //  - truck, frame: the blow goes up through the axle boxes into the truck's cast steel frame, which answers with a
+  //    thud: a few cycles at 82 to 90 Hz (a frame's first bending modes), and a mode an octave above (ASSUMED), which
+  //    small loudspeakers can give.
+  //  - body: from the truck through the bolster into the car's underframe and floor: a boom at 46 to 52 Hz (the rate
+  //    at which wheel and axle bounce on the track, the slow part of the blow), softer, a hundredth of a second later
+  //    and about twice as long. Felt more than heard; inside the car it leads.
+  //  - span, span2: on a steel span or the 'L' structure the blow rings the girders at the pitches of their drumming
+  //    (rumbleVoice: 60 to 76 Hz and its octave), for longer than anything else.
+  //  - ground: for a train going by, the thud of its trucks as the ground brings it (72 Hz), in place of truck and body.
+  // Where the figures are from, and which are ASSUMED: docs/DATA.md, "The blow on a rail joint".
+  // Each part is a resonator (a bandpass filter: struck, it rings at its frequency and falls to a tenth in 0.73 Q
+  // cycles) and the blow a pulse into all of them: a steady 1 through a gain opened for 4 ms. The resonators stand
+  // ready, so a blow creates no nodes: it is three events on the exciter's gain (`click` made eight nodes a blow).
+  // Nothing in it is noise (until 0.1.99 each knock had a tick of noise at 2 kHz with it: a dozen a second ran
+  // together into a hiss).
+  // At speed the blows come quicker and harder and the pulse is shorter (so a little sharper), and every part is
+  // damped more, so that each blow stays apart from the next: at 80 mph the truck's thud is under a tenth before the
+  // second axle strikes, 56 ms on, and the body's boom under a hundredth well before the next joint.
+  // JOINT: Hz, Q, and the peak of the part's answer to a pulse of unit height (worked out, to set levels by; negative
+  // where a part swings the other way first: all one way, the parts' first swings piled up into one sharp spike at
+  // the blow, which was its loudest instant and a click).
+  const JOINT = { tick: [1000, 5, 0.0550], ring: [430, 6, -0.1179], knock: [150, 2.4, 0.3103], truck: [85, 3.5, -0.1818], frame: [176, 6, 0.1787],
+                  body: [48, 4, -0.1088], span: [68, 8, -0.0827], span2: [136, 8, 0.1344], ground: [72, 3.5, -0.1587] };
+  const J_RISE = 0.001, J_FALL = 0.003, J_LEAD = 0.01;      // s: the pulse; and how far ahead a blow is set (a pulse set for "now" could be half over before it is played)
+  // full: the driven train's (every part); otherwise another train's (tick, ring, knock and ground only)
+  function jointVoice(dest, full) {
+    const src = ctx.createBufferSource(), exc = ctx.createGain(), out = ctx.createBiquadFilter();
+    src.buffer = oneBuf; src.loop = true; exc.gain.value = 0; src.connect(exc); src.start();
+    out.type = 'lowpass'; out.frequency.value = 3600; out.Q.value = 0.5; out.connect(dest);      // (inside the car all of it comes through the floor: set at each blow)
+    let from = exc, busy = 0, cut = 3600;
+    const part = (name) => {
+      const k = JOINT[name], b = ctx.createBiquadFilter(), g = ctx.createGain();
+      b.type = 'bandpass'; b.frequency.value = k[0]; b.Q.value = k[1]; g.gain.value = 0; from.connect(b); b.connect(g); g.connect(out);
+      return { k, b, g, f: k[0], q: k[1], w: 0 };
+    };
+    const P = {};
+    for (const name of full ? ['tick', 'ring', 'knock', 'truck', 'frame', 'span', 'span2'] : ['tick', 'ring', 'knock', 'ground']) P[name] = part(name);
+    if (full) { const late = ctx.createDelay(0.05); late.delayTime.value = 0.012; exc.connect(late); from = late; P.body = part('body'); }
+    // a part's pitch (f, times this joint's own `pitch`), damping and level (w: the peak it is to reach for a blow of strength 1)
+    // from time t; only what has changed is set
+    const set = (p, f, q, w, t, pitch = 1) => {
+      const fp = f * pitch, gn = w * (q / p.k[1]) * (p.k[0] / f) / p.k[2];
+      if (Math.abs(fp - p.f) > 0.003 * p.f) { p.f = fp; p.b.frequency.setValueAtTime(fp, t); }
+      if (Math.abs(q - p.q) > 0.01 * p.q) { p.q = q; p.b.Q.setValueAtTime(q, t); }
+      if (Math.abs(gn - p.w) > 0.01 * Math.abs(gn)) { p.w = gn; p.g.gain.setValueAtTime(gn, t); }
+    };
+    return {
+      // at: when; g: the blow's strength; p: this joint's own pitch (about 1); v: m/s; steel: on a steel span, 0..1;
+      // dop: Doppler; far: metres off (another train's). second: the truck's second axle on the same joint: the parts
+      // are left as the first set them and the pulse is a quarter longer, so duller (the "thunk" of "ka-thunk")
+      hit(at, g, p, v, inside, steel, dop, far, second) {
+        if (g < 0.004) return;
+        const t = Math.max(at, ctx.currentTime + J_LEAD, busy + 0.002), u = clamp(v / 36, 0, 1);
+        if (second) { /* as the first left them */ }
+        else if (full) {
+          const lo = small ? 0.3 : 1, md = small ? 1.5 : 1;      // (a small loudspeaker: little spent on what it cannot give, more on the octave above)
+          const c = inside ? 900 : 3600; if (c !== cut) { cut = c; out.frequency.setValueAtTime(c, t); }
+          set(P.tick, 1000, 5, inside ? 0.024 : 0.04, t, p); set(P.ring, 430, 6, inside ? 0.04 : 0.11, t, p);
+          set(P.knock, 135 + 30 * u, 2.4, (inside ? 0.135 : 0.22) * (small ? 1.2 : 1), t, p);
+          set(P.truck, 82 + 8 * u, 4.2 - 1.4 * u, (inside ? 0.21 : 0.20) * (small ? 0.75 : 1), t); set(P.frame, 2.07 * (82 + 8 * u), 7 - 2 * u, (inside ? 0.07 : 0.08) * md, t);
+          set(P.body, 46 + 6 * u, 4.8 - 2 * u, (inside ? 0.15 : 0.05) * lo, t);
+          set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.06) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.04) * steel, t);
+        } else {
+          // (what is bright in it is lost first with distance; the ground's part carries)
+          set(P.tick, 1000, 5, 0.07 / (1 + far / 40), t, dop); set(P.ring, 430, 6, 0.19 / (1 + far / 60), t, dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, dop);
+          set(P.ground, 72, 3.8 - u, 0.30 * (small ? 0.75 : 1), t, dop);
+        }
+        const k = (1 - 0.2 * u) * (second ? 1.25 : 1);      // (the pulse shorter or longer, and as much in it)
+        exc.gain.setValueAtTime(0, t); exc.gain.linearRampToValueAtTime(g / k, t + J_RISE * k); exc.gain.linearRampToValueAtTime(0, t + (J_RISE + J_FALL) * k);
+        busy = t + (J_RISE + J_FALL) * k;
+      },
+      kill() { src.stop(ctx.currentTime + 0.6); setTimeout(() => out.disconnect(), 800); } };
+  }
+  // A contactor under the floor: the switch's armature home against its stop, and the snap of its contacts. heavy: the
+  // line switch, or several dropping out together.
+  function clack(dest, gain, at, pitch = 1, heavy = false) {
+    if (gain < 0.002) return;
+    const t = Math.max(at, ctx.currentTime);
+    strike(dest, (heavy ? 74 : 98) * pitch, 1.7, 2.2, gain, heavy ? 0.085 : 0.05, t); strike(dest, (heavy ? 300 : 420) * pitch, 2.3, 1.2, gain * 0.45, 0.02, t);
+  }
+  // The traction equipment of a 600 V direct-current train: series motors geared to the axles, their current let in through
+  // resistance cut out a step at a time by contactors (0.2.14; before it one tone rising with speed, louder with the lever).
+  //  - Gears. What is heard of the motors is mostly their gears: a tone at the rate the teeth meet (GEAR x speed) with its
+  //    harmonics. Under load the teeth bear hard and it is a growl, rich in harmonics; coasting, they run free and it thins
+  //    to a light singing. The axles' wheels are not all one size, so their tones beat slowly against one another: three
+  //    voices 1.2 per cent apart.
+  //  - Notching. From rest the resistance goes out in steps as the train gathers speed (automatic acceleration: a step each
+  //    time the current falls back), ten of them to full parallel at `base`; each is a clack under the floor and a fresh
+  //    surge of current, heard as the growl swelling and easing. The lever's position limits how far it goes (switching,
+  //    series, parallel). Power put on at speed runs the steps up quickly. Shut off, the switches drop out together: one
+  //    heavier clunk.
+  //  - Above `base` the motors take less current as they turn faster, and the gears' note is more of speed than of load.
+  //  - There is no electronic whine and no mains hum in such equipment, and nothing here is noise: every part is a tone or
+  //    a struck tone, low-passed (no hiss).
+  // ASSUMED: ten steps, the speeds of full parallel (13 m/s Electroliner, 11.5 the steel coaches, 9 the 'L' cars), the
+  // series position at half of it. Nothing was taken from a recording.
+  function motorVoice(dest) {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.3; lp.connect(dest);
+    const DET = [1, 0.988, 1.013], gears = DET.map(() => fm(lp)), hum = fm(dest);
+    let notch = 0, at = 0, surge = 0, pos = 0;
+    const UP = [0.06, 0.32, 0.62], DOWN = [0.02, 0.26, 0.56];      // the lever's positions, with some slack so that a lever held near one does not chatter
+    return {
+      // v: m/s; pw: the power called for, 0..1; kind: 0 Electroliner, 1 steel coaches, 2 'L' cars; gain: for distance; dop: Doppler
+      set(v, pw, kind, inside, gain, dop, now, dt) {
+        const base = kind === 2 ? 9 : kind === 1 ? 11.5 : 13, N = 10, step = base / N;
+        while (pos < 3 && pw > UP[pos]) pos++;
+        while (pos > 0 && pw < DOWN[pos - 1]) pos--;
+        const top = [0, 3, 5, N][pos];
+        const want = Math.min(top, 1 + Math.floor(v / step));
+        if (want < notch) {
+          if (want === 0) clack(dest, gain * (inside ? 0.075 : 0.11), now, 0.8 * dop, true);
+          notch = want; at = now + 0.4;
+        } else if (want > notch && now >= at) {
+          notch++; surge = 1; at = now + (want - notch >= 2 ? 0.3 : 0.5);
+          clack(dest, gain * (inside ? 0.05 : 0.08), now, dop * (0.94 + 0.12 * Math.random()), notch === 1);
+          if (notch === 6) clack(dest, gain * (inside ? 0.05 : 0.08), now + 0.13, dop * 0.9, true);      // series to parallel: two together
+        }
+        surge *= Math.exp(-dt / 0.7);
+        const drive = notch > 0 ? pw * (0.85 + 0.3 * surge) : 0, eff = drive * (v < base ? 1 : Math.pow(base / v, 0.6));
+        const roll = clamp(v / 3, 0, 1), thin = 1 / (1 + (inside ? v / 14 : Math.pow(v / 12, 1.5))), make = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
+        // (Inside the car the gears are under the floor: their note comes through it dulled and well below the rumble, and
+        // is kept from growing shrill as it climbs; the low hum of the motors carries the sense of power.)
+        // (0.2.21: from outside the gears sang on at speed, power on or off: a clear high note, 650 Hz and its harmonics at
+        // 30 m/s, that was not there inside. What is heard of spur gears from the lineside is their growl as the train pulls
+        // away, at low speed and under load; running free at speed they are lost in the roar of the wheels. So outside: next
+        // to nothing with the power off (a seventh of what it was), duller (nothing above about 1 kHz, where it was 2.4 kHz,
+        // and fewer harmonics), and falling away with speed much faster: at 30 m/s a fifth of its level at a walk, where it was more than half.)
+        tgt(lp.frequency, inside ? 560 : 1000, 0.2);
+        const gg = ((inside ? 0.007 + 0.01 * clamp(v / 30, 0, 1) : 0.004) + 0.066 * eff) * roll * thin * (inside ? 0.3 : 1) * make * gain / 1.6;
+        for (let i = 0; i < 3; i++) gears[i].set((GEAR * v * DET[i] + 6) * dop, 1, inside ? 0.25 + 1.5 * eff : 0.2 + 0.9 * eff, gg, 0.08);
+        hum.set((6.1 * v + 34) * dop, 0.5, 1 + 3.5 * drive, (inside ? 0.6 : 1) * (0.13 * drive * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll) * gain, 0.08);
+      },
+      kill() { for (const g of gears) g.kill(); hum.kill(); setTimeout(() => lp.disconnect(), 700); } };
+  }
+  function noiseVoice(dest, type, f, q) {
+    const s = noiseSrc(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    flt.type = type; flt.frequency.value = f; flt.Q.value = q; g.gain.value = 0; s.connect(flt); flt.connect(g); g.connect(dest);
+    return { s, flt, g, kill() { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); s.stop(ctx.currentTime + 0.4); setTimeout(() => g.disconnect(), 600); } };
+  }
+  // A horn or a whistle, held while it is blown. kind 0: the Electroliner's air horn, two brassy notes; 1: a steel
+  // coach's air whistle; 2: an 'L' car's, shriller. (ASSUMED pitches: none was measured from a recording.)
+  function hornVoice(dest) {
+    return { a: fm(dest), b: fm(dest), air: noiseVoice(dest, 'bandpass', 600, 2.5), on: false,
+      set(blow, kind, dop, gain) {
+        const f = (kind === 0 ? 311 : kind === 1 ? 587 : 784) * dop, g = blow ? gain : 0;
+        if (blow && !this.on) { this.a.car.frequency.setValueAtTime(f * 0.93, ctx.currentTime); this.b.car.frequency.setValueAtTime(f * 1.1, ctx.currentTime); }      // the note comes up as the air does
+        this.on = blow;
+        if (kind === 0) { this.a.set(f, 1, 2.4, g * 0.5, 0.04); this.b.set(f * 1.189, 1, 2.0, g * 0.45, 0.04); tgt(this.air.g.gain, g * 0.05, 0.04); }
+        else { this.a.set(f, 1, 0.35, g * 0.42, 0.035); this.b.set(f * 1.498, 2, 0.2, g * 0.16, 0.035); tgt(this.air.g.gain, g * 0.5, 0.04); }
+        tgt(this.air.flt.frequency, f * (kind === 0 ? 3 : 1.02), 0.05);
+      },
+      kill() { this.a.kill(); this.b.kill(); this.air.kill(); } };
+  }
+  const distGain = (d, ref, reach) => Math.pow(ref / (ref + d), 1.25) * clamp((reach - d) / (reach * 0.3), 0, 1);
+  // a crossing's bell, a siren: as loud near by, but dying away faster with distance (they carried half a mile)
+  const farGain = (d, ref, reach, fall) => distGain(d, ref, reach) * Math.exp(-Math.max(d - 25, 0) / fall);
+
+  let offline = false;
+  function start(given) {
+    if (ctx) { if (ctx.state === 'suspended' && !offline) ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC && !given) return;
+    ctx = given || new AC(); offline = !!given;
+    if (ElSound.panning) panning = ElSound.panning;             // (set beforehand: 'HRTF', 'equalpower' or 'stereo')
+    else { try { if (matchMedia('(pointer: coarse)').matches) panning = 'stereo'; } catch (e) {} }
+    const len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    oneBuf = ctx.createBuffer(1, 4096, ctx.sampleRate); oneBuf.getChannelData(0).fill(1);      // (the joints' exciter: jointVoice)
+    try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+    out = ctx.createGain(); out.gain.value = vol; out.connect(ctx.destination);      // the main volume, after everything
+    master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(out);
+    // What is not the simulator's own sound comes in here (the title screen's music, web/title_music.js): the master is
+    // shut while the simulator is paused or its menu is open, and before there is a run at all; this is shut by the
+    // sound switch alone (toggle, below), at once, with no frame of the simulator needed to do it.
+    music = ctx.createGain(); music.gain.value = on ? musicVol : 0; music.connect(comp);
+    cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
+    outBus = ctx.createGain(); outBus.connect(cabin);
+    // the driven train: from inside it, heard all round (straight to the master, not placed); from outside, placed where it is
+    ownPan = placer(0.8); ownPan.connect(master); ownBus = ctx.createGain();
+    ownNear = ctx.createGain(); ownFar = ctx.createGain(); ownNear.gain.value = Math.SQRT1_2; ownFar.gain.value = 0;      // (SQRT1_2: as loud as the centred panner gave it)
+    ownBus.connect(ownNear); ownNear.connect(master); ownBus.connect(ownFar); ownFar.connect(ownPan);
+    own = { motor: motorVoice(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
+            rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
+            grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
+            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
+    ElSound.ctx = ctx; ElSound.master = master; ElSound.music = music; ElSound.panning = panning;
+  }
+
+  // one frame: h is the simulator's SND_* floats
+  function update(h, paused) {
+    if (!ctx || (ctx.state !== 'running' && !offline)) return;
+    const now = ctx.currentTime, dt = clamp(now - lastT, 0, 0.1); lastT = now;
+    tgt(master.gain, on && !paused ? 0.8 : 0, 0.08);
+    if (paused) return;
+    const v = h[SPEED], pw = h[POWER], br = h[BRAKE], inside = h[INSIDE] > 0.5, kind = h[KIND] | 0, steel = h[BRIDGE];
+    const og = inside ? 1 : distGain(h[OWN_DIST], 14, 900);
+    tgt(ownBus.gain, og, 0.1); tgt(ownNear.gain, inside ? Math.SQRT1_2 : 0, 0.1); tgt(ownFar.gain, inside ? 0 : 1, 0.1);
+    if (!inside) ownPan.aim(h[OWN_PAN], h[OWN_UP] || 0, h[OWN_BACK] || 0, own.inside !== false);      // (out of the car: straight where it is)
+    own.inside = inside;
+    tgt(cabin.frequency, inside ? 1500 : 18000, 0.15); tgt(outBus.gain, inside ? 0.55 : 1, 0.15);
+    // traction motors and gears: the pitch is the speed, the loudness and the edge are the power taken
+    const roll = clamp(v / 3, 0, 1);
+    own.motor.set(v, h[EMERGENCY] > 0.5 ? 0 : pw, kind, inside, 1, 1, now, dt);
+    // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
+    tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
+    // (0.2.6: the low rumble is a voice of its own, rumbleVoice: on any track, more and hollower on a steel span. The old
+    // band of noise for the span is kept under it, quieter.)
+    // (0.2.7: it fell away too fast with speed: at the 25 mph of Milwaukee's streets there was next to none. Now half of
+    // full by 5 m/s; and on rails laid in a paved street it is a third louder and fuller.)
+    { const street = h[STREET] || 0, sp = clamp(v / 2.5, 0, 1) * Math.pow(clamp(v / 26, 0.02, 1.6), 0.42);
+      // (0.2.7, later: as strong on any track as on a steel span, where it was 1.7 times: the span differs by its ring, not its loudness)
+      // (0.2.13: ordinary ballasted track was "too low of a rumble" beside the paved street's, which with the span's is right:
+      // it is now two thirds of the way to the street's, fuller and a little louder. Spans and streets are as they were.)
+      const hard = street + 0.65 * (1 - street) * (1 - steel);
+      own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.45 * steel + 0.3 * hard), steel, v, hard); }      // (0.2.10: as in 0.2.8; the span is louder by its low drumming only)
+    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, (0.18 + 0.82 * steel) * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));      // (0.2.9: a little of it off the steel too)
+    tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
+    // rail joints under the truck beneath the listener: one beat a joint, of two knocks (the truck's two axles)
+    // (0.2.8: the rails are not all one length. Nearly all are the standard 39 ft, give or take a few inches; about one
+    // in twelve is a shorter rail, 24 to 36 ft, cut to fit at a switch, a crossing or on a curve. So the beat is even, with
+    // a quicker pair of knocks now and then.)
+    own.run += v * dt;
+    if (own.run > (own.rail || RAIL)) {
+      own.run -= (own.rail || RAIL);
+      own.rail = RAIL * (Math.random() < 0.085 ? 0.62 + 0.30 * Math.random() : 0.992 + 0.016 * Math.random());
+      // (0.2.2: one beat for each joint, as the joints come, and quieter: four knocks a rail ran together at speed.  The
+      // other axles are not heard apart: one knock, and only as often as the joints come.)
+      // (0.2.11: each joint is struck by the two axles of the truck in turn, the second one wheelbase behind the first:
+      // "ka-thunk", the two drawing together as the train gathers speed, and no two joints quite alike. Still one beat
+      // a joint. WHEELBASE ASSUMED 2 m (6 ft 6 in); the other trucks, a rail length away, strike in step and are not made.)
+      // (After 0.2.63: each knock is the whole blow, tick, knock, truck and body (jointVoice); the second axle's is softer and
+      // duller, where it was a knock pitched 7 per cent lower; and the blows are harder with speed, where from 0.2.2 they
+      // were softened above 30 mph to keep them apart: the parts' damping does that now.)
+      // (Outside: the blow comes from a truck, some 3 m further along the train than the end of the car that the train's
+      // other sounds are measured from, ASSUMED. And nearer than 14 m, as from the camera before the train's nose, it is held
+      // to what it is from 17 m: at speed on a steel span the running noise alone reached 0.97 of full scale there in the
+      // loudest minute measured, and the blows on top of it went over.)
+      if (v > 0.6) { const g = clamp(v / 7, 0.35, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1)) * (inside ? 1 : distGain(Math.max(h[OWN_DIST] + 3, 17), 14, 900) / Math.max(og, 1e-4));
+        const p1 = 0.95 + 0.1 * Math.random(), g1 = g * (0.85 + 0.3 * Math.random());
+        own.joint.hit(now, g1, p1, v, inside, steel, 1, 0, false); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1, v, inside, steel, 1, 0, true); }
+    }
+    // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
+    const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
+    if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
+    tgt(own.grind.g.gain, 0.05 * br * clamp(v / 9, 0, 1));
+    const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
+    own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
+    own.flange.set(1650 + 30 * Math.sin(now * 7), 1.41, 0.5, 0.012 * h[CURVE] * clamp(v / 4, 0, 1) * clamp((9 - v) / 4, 0, 1));      // (lower, quieter, and only at a crawl on a sharp curve)
+    // the air compressor under the floor, cutting in for a quarter of a minute now and then: mostly noticed at a stand
+    if ((now % 47) < 13 && now >= own.pumpAt) { own.pumpAt = now + 0.115; strike(ownBus, 61, 1.5, 2.2, 0.045 * (inside ? 1 : 0.6), 0.1, now); }
+    own.horn.set(h[HORN] > 0.5, kind, 1, 0.3);
+    if (h[BELL] > 0.5 && now >= own.bellAt) { own.bellAt = now + 0.46; strike(ownBus, 520, 1.41, 5, 0.32, 0.95, now); strike(ownBus, 1297, 1.19, 2, 0.08, 0.5, now); }
+
+    // everything else, by id
+    const n = h[N] | 0; const live = new Set();
+    for (let i = 0; i < n; i++) {
+      const q = HEAD + i * W, id = h[q] | 0, k = h[q + 1] | 0, d = h[q + 2], pan = h[q + 3], dop = h[q + 4], a = h[q + 5], fl = h[q + 6] | 0, up = h[q + 7], back = h[q + 8];
+      live.add(id);
+      let e = ext.get(id);
+      if (!e) {
+        e = { k, pan: placer(0.9, panning === 'HRTF' ? 'equalpower' : panning), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6, d };      // (HRTF given below to the nearest few)
+        e.pan.connect(outBus);
+        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
+        if (k === 3) { e.tone = fm(e.pan); }
+        if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest; its reverberation, shared by all the churches, is not placed
+          const g = ctx.createGain(); g.gain.value = 1; g.connect(e.pan);
+          e.church = window.ElMusic.church(ctx, g, id, outBus);
+        }
+        ext.set(id, e); e.pan.aim(pan, up, back, true);      // (first heard: straight where it is, not swung round to it)
+      }
+      e.pan.aim(pan, up, back); e.d = d;
+      if (k === 1) {                  // another train
+        const g = distGain(d, 16, 800), tv = a;
+        // (0.2.14: every train makes what the driven one makes: the same motors, gears and contactors, the same rumble. What
+        // its motorman is doing is told from its speed: gaining, power on; losing, off; holding a speed, partly on.)
+        if (dt > 0) e.acc += ((tv - e.pv) / dt - e.acc) * Math.min(1, dt / 0.6); e.pv = tv;
+        e.pw = tv < 0.2 ? 0 : e.acc > 0.08 ? 1 : e.acc < -0.08 ? 0 : Math.abs(e.acc) < 0.03 ? (tv > 4 ? 0.45 : 0) : (e.pw || 0);
+        const epw = e.pw, ekind = (fl & 8) ? 2 : (fl & 4) ? 0 : 1;
+        tgt(e.roll.flt.frequency, (150 + 6 * tv) * dop); tgt(e.roll.g.gain, g * 1.0 * Math.pow(tv / 28, 1.1));
+        e.motor.set(tv, epw, ekind, false, g * 1.4, dop, now, dt);
+        e.rumble.set(g * 0.55 * clamp(tv / 2.5, 0, 1) * Math.pow(clamp(tv / 26, 0.02, 1.6), 0.42) * 1.95, 0, tv, 0.65);
+        e.run += tv * dt;
+        // (after 0.2.63: its joints as the driven train's, by the parts that carry: the knock, and the thud of its trucks through the ground)
+        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.35, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d, false); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d, true); } }
+        e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
+        if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
+      } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
+        if (now >= e.at) { e.at = now + 0.31; strike(e.pan, 930 * dop, 1.41, 3.2, 0.7 * farGain(d, 25, 560, 110), 0.34, now); }
+      } else if (k === 4) {           // a landmark church: its bells on the hour and half hour, and in December its music (music.js)
+        if (e.church) e.church.update(d, pan, dop, a, (fl >> 6) & 511, (fl & 1) !== 0, (fl >> 1) & 31, now, (fl >> 15) & 3, (fl >> 17) & 1);
+      } else if (k === 3) {           // a siren: a rotor wound up and let run down, over and over; a fire engine's is deeper and it rings its bell
+        const fire = a > 1.5, w = 0.5 - 0.5 * Math.cos((now + e.ph) * 2 * Math.PI / (fire ? 7.5 : 5.5)), g = farGain(d, 18, 650, 140);
+        e.tone.set((fire ? 330 + 420 * w : 430 + 640 * w) * dop, 1, 1.5 + 0.6 * w, g * 0.5 * (0.55 + 0.45 * w), 0.05);
+        if (fire && now >= e.at) { e.at = now + 0.52; strike(e.pan, 700 * dop, 1.41, 4, g * 0.3, 0.6, now); }
+      }
+    }
+    for (const [id, e] of ext) if (!live.has(id)) {
+      for (const key of ['roll', 'motor', 'rumble', 'horn', 'joint', 'tone', 'church']) if (e[key]) e[key].kill();
+      setTimeout(() => e.pan.disconnect(), e.k === 4 ? 6500 : 1400); ext.delete(id);      // (a church's reverberation dies away for some seconds)
+    }
+    // HRTF placing is costly (each such panner convolves, and twice over while the way to its source changes, as it does for
+    // every source when the camera moves): only the HRTF_NEAR nearest sources have it, the rest equal power (left and right),
+    // each switched as it comes near or goes away, with some slack (it keeps HRTF until it is past the HRTF_KEEP nearest)
+    if (panning === 'HRTF' && now >= rankAt) {
+      rankAt = now + 0.25;
+      const order = [...ext.values()].filter((e) => e.pan.panningModel !== undefined).sort((a, b) => a.d - b.d);
+      order.forEach((e, r) => {
+        const want = r < HRTF_NEAR ? 'HRTF' : r >= HRTF_KEEP ? 'equalpower' : e.pan.panningModel;
+        if (e.pan.panningModel !== want) e.pan.panningModel = want;
+      });
+    }
+  }
+  const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} if (music) music.gain.setTargetAtTime(on ? musicVol : 0, ctx.currentTime, 0.03); return on; };
+  // (`keep` false while a slider is being dragged: the level follows at once and is written down when it is let go)
+  const setVolume = (v, keep) => { vol = Math.max(0, Math.min(1, +v || 0)); if (out) out.gain.setTargetAtTime(vol, ctx.currentTime, 0.03); if (keep !== false) { try { localStorage.setItem('el-volume', String(vol)); } catch (e) {} } };
+  const setMusicVolume = (v, keep) => { musicVol = Math.max(0, Math.min(1, +v || 0)); if (music && on) music.gain.setTargetAtTime(musicVol, ctx.currentTime, 0.03); if (keep !== false) { try { localStorage.setItem('el-music-volume', String(musicVol)); } catch (e) {} } };
+  return { start, update, toggle, isOn: () => on, setVolume, setMusicVolume, volume: () => vol, musicVolume: () => musicVol, ctx: null, master: null, music: null };
+})();

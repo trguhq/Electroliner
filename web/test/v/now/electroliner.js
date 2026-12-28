@@ -1,0 +1,1809 @@
+// Browser host for electroliner.wasm: the WebGL 2 drawing backend, input and the HUD.
+'use strict';
+// Every file is asked for by version, so a browser never pairs a new page with an old script, program or map.
+const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') || Date.now());
+(async function () {
+  const canvas = document.getElementById('view');
+  const fail = (msg) => { for (const id of ['loading', 'title']) { const l = document.getElementById(id); if (l) l.remove(); } const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
+  // The loading screen (index.html) goes up when the first run is begun, which is when the simulator is fetched and
+  // started (bringSim, below): its bar fills as the simulator comes down (the file's size is written into the page
+  // when it is built: the server sends it compressed, and the size it gives is then the compressed one), goes on as the
+  // simulator is set up and the run's stretch of the line is built, piece by piece (byPieces, below), and the screen goes once
+  // the first picture is drawn. The bar slides to each new place in SLIDE thousandths of a second, by an animation of its
+  // transform, which the browser carries on with by itself while the page is at work; each begins where the last has got to by
+  // the page's own clock. (Left to a CSS transition the bar slipped back after a long piece of work: it began again from where
+  // the page had last seen it.)
+  const loadEl = document.getElementById('loading');
+  const loadingUp = () => !!loadEl && loadEl.isConnected && loadEl.classList.contains('on');
+  const SLIDE = 300, slid = { from: 0, to: 0, at: 0, run: null };
+  const loading = (f, what) => {                        // (true while the screen is up)
+    if (!loadingUp()) return false;
+    if (what && document.getElementById('loadwhat').textContent !== what) document.getElementById('loadwhat').textContent = what;
+    f = Math.max(0, Math.min(1, f)); if (f > slid.to && f < slid.to + 0.004) return true;      // (the download comes in some hundreds of parts)
+    const bar = document.getElementById('loadbar'), at = (v) => 'translateX(' + (100 * v - 100).toFixed(2) + '%)', now = document.timeline.currentTime;
+    slid.from += (slid.to - slid.from) * Math.min(1, (now - slid.at) / SLIDE); slid.to = f; slid.at = now;
+    if (slid.run) slid.run.cancel();      // (with two of them on the go the browser leaves both to the page)
+    bar.style.transform = at(f); slid.run = bar.animate([{ transform: at(slid.from) }, { transform: at(f) }], { duration: SLIDE }); slid.run.startTime = now;
+    return true;
+  };
+  const painted = (set) => new Promise((ok) => requestAnimationFrame(() => { if (set) set(); setTimeout(ok, 0); }));        // (so that the screen shows a step before a long one blocks; set: what sets it, called as the frame begins)
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });      // (a computer with two graphics chips is asked for the faster)
+  if (!gl) return fail('This needs WebGL 2.');
+
+  // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
+  // The program is made in two forms from the one text. The plain one draws every frame by day, and every frame at all unless
+  // the dynamic lights are switched on in Settings. The other (BEAM defined) adds up to four spotlights worked out for each
+  // pixel, trains' headlights (src/gfx.h, ENV_BEAM; src/sim.cpp, beams_collect, where their figures are): it is made only
+  // when one of the two settings is first switched on and used only for the frames that have a light, so that with the
+  // settings off, and by day, the picture and its cost are what they were before there were any. For the lights each pixel
+  // needs the surface's own colour and its normal, which the plain form does not carry: two more varyings (vAlb: the
+  // colour, black where the lights are not to light it, which is a lamp, a lit window, a lamplit or floodlit face, stained
+  // glass; vNrm: the normal in the eye's space).
+  const VS = `
+    layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec4 aColor;
+    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight;
+    out vec4 vColor; out vec3 vView; out float vLamp;
+    #ifdef BEAM
+    out vec3 vAlb, vNrm;
+    #endif
+    void main() {
+      vec4 v = uMV * vec4(aPos, 1.0);
+      // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
+      // comes as its direction in xyz and its length over 4 in w)
+      float nlen = aNormal.w * 4.0; vec3 nrm = aNormal.xyz / max(length(aNormal.xyz), 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.5 && !glass;
+      vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(nrm, uUp)) + uSunCol * max(dot(nrm, uSun), 0.0);
+      // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it (1/255: always)
+      light = mix(light, max(light, vec3(0.60, 0.52, 0.40)), uIndoor);     // indoors after dark: the car's own lamps
+      light *= uDim;     // seen from inside the car
+      float lamp = aColor.a + 0.002 < uLit || abs(aColor.a - 0.0039) < 0.0015 ? 1.0 : 0.0;     // alpha 1/255: a lamp that burns day and night (a train's)
+      vec3 lit = aColor.rgb * mix(light, vec3(1.0), uUnlit);
+      // a lamp glows warm white, unless it is a red one (a tail marker)
+      vec3 glow = aColor.g < aColor.r * 0.35 ? aColor.rgb * 1.25 : (aColor.rgb * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55);
+      // ... and a lamplit surface shows its own colour in that warm light, no brighter
+      // a window pane (a lamp of a dark colour) is a lit room seen through glass, not a bulb: dimmer, and by how much goes by
+      // the pane's own shade, which varies from window to window
+      if (max(aColor.r, max(aColor.g, aColor.b)) < 0.25 && aColor.g >= aColor.r * 0.35) glow *= 0.46 + 2.3 * aColor.r;
+      if (surf) glow = (aColor.rgb * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
+      // a floodlit face (the floodlit tops' threshold, 150/255, on a face not dark): lit from outside, by floodlights, so its own
+      // colour in their warm light, a little under a lit window; not a lamp's glare, which turned white stone to a glowing cut-out
+      bool flood = abs(aColor.a - 150.0 / 255.0) < 0.5 / 255.0 && max(aColor.r, max(aColor.g, aColor.b)) >= 0.25;
+      if (flood) glow = aColor.rgb * 0.66 * vec3(1.0, 0.90, 0.74) + vec3(0.03, 0.025, 0.015);
+      vColor = vec4(mix(lit, glow, lamp), aColor.a);
+      vLamp = surf ? 0.0 : flood ? 0.5 * lamp : lamp;
+      // stained glass (a normal of length 3): dark and jewel-coloured by day; after dark lit from within, glowing in its own colours
+      if (glass) { float on = clamp((uNight - 0.10) * 2.5, 0.0, 1.0); vColor = vec4(mix(lit, aColor.rgb * 2.9 + vec3(0.03, 0.025, 0.012), on), aColor.a * (1.0 - 0.34 * on)); vLamp = on; }
+      vView = v.xyz;
+      #ifdef BEAM
+      vAlb = glass ? vec3(0.0) : aColor.rgb * (1.0 - lamp); vNrm = mat3(uMV) * nrm;
+      #endif
+      gl_Position = uProj * v;
+    }`;
+  const FS = `
+    precision highp float;
+    in vec4 vColor; in vec3 vView; in float vLamp; uniform vec3 uFogCol; uniform float uFogK, uUnlit, uFade, uHaze; out vec4 o;
+    #ifdef BEAM
+    // uBeamN: how many lights this draw is lit by (all the frame has, or none: gfx_draw). uBeamCone: the cosines of a beam's
+    // inner and outer half-angles and of the spill's, and the spill's share; uBeamFall: 1 / d0^2, 1 / reach^2, and what a
+    // face edge-on to a lamp still catches; uBeamFloor: each light's floor, a plane below its train's track under which it
+    // lights nothing (src/gfx.h, ENV_BEAM)
+    in vec3 vAlb, vNrm; uniform vec3 uBeamPos[4], uBeamDir[4], uBeamCol[4], uBeamFall; uniform vec4 uBeamCone, uBeamFloor[4]; uniform int uBeamN;
+    #endif
+    void main() {
+      float d = length(vView) * uFogK * uHaze * (1.0 - 0.55 * vLamp);
+      float f = mix(exp(-d * d), 1.0, uUnlit);
+      // pools of lamplight on the ground fade out with distance: far off, only the lamp itself shows
+      // a mesh that melts away (uFade 2: the rows of a field's crop) is whole to 110 m and gone at 260 m (src/gfx.h, DRAW_MELT)
+      float fade = uFade > 1.5 ? clamp((260.0 - length(vView)) / 150.0, 0.0, 1.0) : mix(1.0, clamp((380.0 - length(vView)) / 240.0, 0.0, 1.0), uFade);
+      #ifdef BEAM
+      vec3 c = vColor.rgb;
+      if (uBeamN > 0) {
+        vec3 n = normalize(vNrm), sum = vec3(0.0); if (dot(n, vView) > 0.0) n = -n;     // the side of the face the eye sees
+        for (int i = 0; i < 4; i++) {
+          if (i >= uBeamN) break;
+          vec3 L = uBeamPos[i] - vView; float d2 = dot(L, L); L *= inversesqrt(max(d2, 0.0001));
+          float ca = -dot(L, uBeamDir[i]);                               // the cosine of the angle off the beam's middle
+          if (ca > uBeamCone.z && d2 * uBeamFall.y < 1.0) {
+            float cone = smoothstep(uBeamCone.y, uBeamCone.x, ca) + uBeamCone.w * smoothstep(uBeamCone.z, uBeamCone.y, ca);
+            float w = 1.0 - d2 * uBeamFall.y, att = w * w / (1.0 + d2 * uBeamFall.x);
+            float fl = clamp(dot(uBeamFloor[i].xyz, vView) + uBeamFloor[i].w, 0.0, 1.0);     // nothing far below its track
+            float nl = dot(n, L), face = (uBeamFall.z + (1.0 - uBeamFall.z) * max(nl, 0.0)) * clamp(1.0 + 20.0 * nl, 0.0, 1.0);     // a face turned away from the lamp: nothing, from three degrees past edge-on
+            sum += uBeamCol[i] * (cone * att * fl * face);
+          }
+        }
+        c += vAlb * sum;                                                 // the surface's own colour in the lamps' light; no shadows
+      }
+      o = vec4(mix(uFogCol, c, f), vColor.a * fade);
+      #else
+      o = vec4(mix(uFogCol, vColor.rgb, f), vColor.a * fade);
+      #endif
+    }`;
+  const compile = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  // One form of the program, with its uniforms' places: the plain one, or the one with the beam
+  const makeProgram = (beam) => {
+    const head = '#version 300 es\n' + (beam ? '#define BEAM\n' : ''), prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, head + VS)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, head + FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const U = {};
+    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
+    return { prog, U, beam };
+  };
+  let plainProgram;
+  try { plainProgram = makeProgram(false); } catch (x) { return fail(x.message); }
+  // The form with the lights: made when one of the settings is first switched on (setBeam, below), or at the first frame that
+  // has a light if it was not; null if it cannot be made (then the frames are drawn plain: no lights, and nothing else amiss).
+  let beamProgram, beamN = 0;       // beamN: how many lights this frame has (0: it is drawn by the plain program)
+  const withBeam = () => { if (beamProgram === undefined) { try { beamProgram = makeProgram(true); } catch (x) { beamProgram = null; console.warn('the dynamic lights: ' + x.message); } } return beamProgram; };
+  let active = plainProgram, U = active.U;
+  gl.useProgram(active.prog);
+
+  let memory, f32, u8;
+  const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
+  const meshes = new Map(); let nextMesh = 1;
+  const stats = { meshes: 0, draws: 0, tris: 0, meshBytes: 0 }; let lit = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
+
+  // What the graphics card was last told for a draw. A frame has some hundreds of draws and most are alike, so only what differs from the draw before is told again (until 0.3.4 all of it was, some
+  // fifteen calls a draw): the flags with all that hangs on them, and the sun's and the sky's way, which are the mesh's own where it is turned (a vehicle, a train)
+  const told = { flags: -1, ways: new Float32Array(6) }, toldSun = told.ways.subarray(0, 3), toldUp = told.ways.subarray(3), MV = new Float32Array(16);
+  const tellAll = () => { told.flags = -1; told.ways.fill(NaN); };
+  // a mesh's place on the graphics card: v and x are the bytes of its vertices and indices, or how many there will be
+  const meshMake = (v, x, bytes) => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    // 20 bytes a vertex (GpuVertex, src/gfx.h): position, the normal in four signed bytes, colour
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 20, 16);
+    const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, x, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    meshes.set(nextMesh, { vao, vbo, ibo, bytes }); stats.meshes = meshes.size; stats.meshBytes += bytes;
+    return nextMesh++;
+  };
+  // all that hangs on a draw's flags (src/gfx.h, DRAW_BLEND and the rest)
+  const drawAs = (flags) => {
+    const blend = flags & 1, sky = flags & 2;
+    if (beamN) gl.uniform1i(U.uBeamN, flags & 502 ? 0 : beamN);      // not the sky, a glow, what is seen through haze, a car's inside or the name boards (src/gfx.h, DRAW_NO_BEAM: 2 + 4 + 16 + 32 + 64 + 128 + 256)
+    gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, flags & 512 ? 2 : (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
+    if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
+    gl.depthMask(!blend && !sky);
+    // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
+    if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }
+    else { if (flags & 512) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
+  };
+  const env = {
+    m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp, m_log: Math.log,
+    gfx_mesh_create(vptr, nv, iptr, ni) {
+      views(); return meshMake(u8.subarray(vptr, vptr + nv * 20), u8.subarray(iptr, iptr + ni * 4), nv * 20 + ni * 4);
+    },
+    // one that comes a little at a time in a run, so that no frame has megabytes to hand over: its room, then its parts
+    gfx_mesh_room(nv, ni) { return meshMake(nv * 20, ni * 4, nv * 20 + ni * 4); },
+    gfx_mesh_fill(id, v0, vptr, nv, i0, iptr, ni) {
+      const m = meshes.get(id); if (!m) return; views();
+      if (nv) { gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, v0 * 20, u8.subarray(vptr, vptr + nv * 20)); }
+      if (ni) { gl.bindVertexArray(m.vao); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, i0 * 4, u8.subarray(iptr, iptr + ni * 4)); gl.bindVertexArray(null); }
+    },
+    gfx_mesh_destroy(id) {
+      const m = meshes.get(id); if (!m) return;
+      gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo);
+      meshes.delete(id); stats.meshes = meshes.size; stats.meshBytes -= m.bytes;
+    },
+    gfx_begin(w, h, p) {
+      views(); const e = f32.subarray(p >> 2, (p >> 2) + 92);
+      // the frame's program: the plain one, unless the simulator sends lights (src/gfx.h, ENV_BEAM: how many at 32, none by
+      // day and with the settings off; then what all share, and each one's place, direction, colour and floor). A simulator
+      // from before there were lights sends none of this, and is not asked
+      const want = wasm && wasm.el_beam && e[32] > 0 && withBeam() || plainProgram;
+      if (want !== active) { active = want; U = active.U; gl.useProgram(active.prog); }
+      beamN = active.beam ? Math.min(4, e[32] | 0) : 0;
+      if (beamN) {
+        gl.uniform4fv(U.uBeamCone, e.subarray(33, 37)); gl.uniform3fv(U.uBeamFall, e.subarray(37, 40));
+        gl.uniform3fv(U.uBeamPos, e.subarray(40, 52)); gl.uniform3fv(U.uBeamDir, e.subarray(52, 64)); gl.uniform3fv(U.uBeamCol, e.subarray(64, 76)); gl.uniform4fv(U.uBeamFloor, e.subarray(76, 92));
+      }
+      gl.viewport(0, 0, w, h);
+      gl.depthMask(true); gl.clearColor(e[25], e[26], e[27], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U.uProj, false, e.subarray(0, 16));
+      gl.uniform3fv(U.uSunCol, e.subarray(16, 19)); gl.uniform3fv(U.uSkyAmb, e.subarray(19, 22));
+      gl.uniform3fv(U.uGndAmb, e.subarray(22, 25)); gl.uniform3fv(U.uFogCol, e.subarray(25, 28));
+      gl.uniform1f(U.uFogK, e[28]); lit = e[29];
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
+      stats.draws = stats.tris = 0; tellAll();
+    },
+    gfx_layer(p) {                                   // a nearer layer: new projection, depth cleared
+      views(); gl.uniformMatrix4fv(U.uProj, false, f32.subarray(p >> 2, (p >> 2) + 16));
+      gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); tellAll();
+    },
+    gfx_draw(id, p, first, count, flags) {
+      const m = meshes.get(id); if (!m) return;
+      views(); const x = p >> 2, w = told.ways;
+      for (let k = 0; k < 16; k++) MV[k] = f32[x + k];
+      gl.uniformMatrix4fv(U.uMV, false, MV);
+      if (w[0] !== f32[x + 16] || w[1] !== f32[x + 17] || w[2] !== f32[x + 18] || w[3] !== f32[x + 19] || w[4] !== f32[x + 20] || w[5] !== f32[x + 21]) {
+        for (let k = 0; k < 6; k++) w[k] = f32[x + 16 + k];
+        gl.uniform3fv(U.uSun, toldSun); gl.uniform3fv(U.uUp, toldUp);
+      }
+      if (flags !== told.flags) { told.flags = flags; drawAs(flags); }
+      gl.bindVertexArray(m.vao);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
+      stats.draws++; stats.tris += count / 3;
+    },
+    gfx_end() { gl.bindVertexArray(null); },
+  };
+
+  // The simulator is not there until the first run is begun (the chooser's Start): nothing of it is fetched, started or
+  // built while the title screen and the chooser are up, so that Settings can be gone through first (the owner's
+  // instruction, 22 December 2026). Until then wasm is null.
+  let wasm = null, wasmBytes = null;
+  // What Settings asks of the simulator (which buildings are left out, the name boards) is kept here by the name of the
+  // simulator's function, and put to the simulator whenever there is one: at once if it is there, and to each one as it
+  // is started (the first, when the first run is begun; a fresh one for the other line). A setting needs only to go through
+  // toSim. `early` marks a setter the simulator takes before el_init: it is then called before it, so that the world is
+  // built once, as set. The others write into what el_init makes (el_hide_sources, el_placards) and are called after it.
+  const SIMSET = {};
+  const toSim = (fn, value, early) => { SIMSET[fn] = { value, early: !!early }; if (wasm && wasm[fn]) wasm[fn](value); };
+  const settingsToSim = (early) => { for (const fn in SIMSET) if (SIMSET[fn].early === early && wasm[fn]) wasm[fn](SIMSET[fn].value); };
+  // ---- Render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra, the default on every device (src/quality.h). ----
+  // The choice is kept in the browser and put to the simulator as an early setting (el_quality before el_init), so that
+  // nothing is ever built to another level: until el_init the level is only a stored number. Set again later, the
+  // simulator lets go what it has built and builds it again to the new level at once, which takes a few seconds.
+  // Each level's memory target, MB (the figures under the slider): the most the page should hold at that level, by heldBytes,
+  // in a visit begun at it. Measured over a run from Roosevelt Road through the Loop to Howard Street, the heaviest of the
+  // line (270, 366, 435 and 636 MB), and rounded up (docs/DATA.md).
+  const QUALITY_MB = [300, 400, 500, 700];
+  // Audio (Settings): the sound switch itself is web/sound.js's (kept there as `el-sound`: the Q key, the pad's and the
+  // speaker buttons are the same switch); the menus' and the title screen's music has a switch of its own here, on by default.
+  let menuMusic = true;
+  try { menuMusic = localStorage.getItem('electroliner.menuMusic') !== '0'; } catch (x) {}
+  let quality = 3;
+  try { const q = parseInt(localStorage.getItem('electroliner.quality'), 10); if (q >= 0 && q <= 3) quality = q; } catch (x) {}
+  toSim('el_quality', quality, true);
+  // ---- The dynamic lights (Settings, under Graphics; both on unless switched off) ----
+  // "Realistic headlights - your train" (the switch first named "Dynamic lights: self"): after dark the driven train's headlight lights what its beam falls on, worked out for each pixel
+  // by the second form of the program (above), in place of the patch of light laid on the track. "Realistic headlights - other trains" (first "Dynamic lights: other"):
+  // the headlights of the other trains do the same, the nearest three. Each choice is kept in the browser ('electroliner.beam'
+  // and 'electroliner.beamOther', '1' or '0') and both are put to the simulator as one mask (el_beam: 1 self, 2 other), which
+  // sends the lights with each frame that has any; a change takes effect at the next frame, nothing is rebuilt.
+  const beam = { self: true, other: true };      // (both on unless switched off: the owner, 23 December 2026, after trying them: "make dynamic headlights the default to on for both self and other"; they were off by default in 0.2.74)
+  try { beam.self = localStorage.getItem('electroliner.beam') !== '0'; beam.other = localStorage.getItem('electroliner.beamOther') !== '0'; } catch (x) {}
+  if (beam.self || beam.other) withBeam();
+  toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
+  // ---- The 'L' trains' traffic (Settings, under Simulation) ----
+  // How often the CTA's computer-run trains are sent out: Low (half as many), Medium (as it has been, the default) or
+  // Realistic (by day a North-South train every three minutes, the one figure found for 1950, where Medium has five).
+  // The North Shore's trains keep their timetable at every level. Kept in the browser ('electroliner.traffic': 0, 1, 2)
+  // and put to the simulator (el_traffic) before it starts and at any time after: trains are sent out at the new
+  // intervals from then on, and a run begun afterwards starts with the lines filled at them. Nothing is rebuilt.
+  const TRAFFIC = ['Low', 'Medium', 'Realistic'];
+  let traffic = 1;
+  try { const t = parseInt(localStorage.getItem('electroliner.traffic'), 10); if (t >= 0 && t <= 2) traffic = t; } catch (x) {}
+  toSim('el_traffic', traffic, true);
+  // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
+  // graphics card. The browser's own overhead comes on top, and no browser will say how much memory is free.
+  const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes;
+  const fetchSim = async () => {                        // the program's bytes, the loading screen's bar following them
+    const res = await fetch('electroliner.wasm' + VQ);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    // The bar goes by the file's own unpacked size, written into the page when it is built: the site sends the file
+    // compressed, and the browser hands over only the unpacked bytes as they come. No size is shown: the words say what
+    // is loading (the project owner, 25 December 2026).
+    const enc = res.headers.get('Content-Encoding'), plain = !enc || enc === 'identity';
+    const total = (loadEl && +loadEl.dataset.wasmBytes) || (plain && +res.headers.get('Content-Length')) || 0;
+    let bytes;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader(), parts = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        parts.push(value); got += value.length;
+        loading(total ? 0.3 * Math.min(got / total, 1) : 0, 'Downloading the simulator…');
+      }
+      bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
+    } else bytes = await res.arrayBuffer();
+    return bytes;
+  };
+  // The lines (src/line.h): 0 the main line, Chicago to Milwaukee; 1 the Evanston line, the 'L' from the Loop to Howard and
+  // the Evanston branch on to Linden Avenue, Wilmette. The simulator holds one line at a time: it is started on the line
+  // chosen, and to change, the program is started afresh on the other from the bytes kept (the old one's meshes let go
+  // first). Before the simulator has been fetched a change of line is only noted.
+  let lineNow = 0;
+  // A long job of the simulator's, its own setting-up or a run's: with the loading screen up it is done a piece at a time (src/sim.cpp, sim_piece), the bar going from `from` to `to` and the page
+  // painted some six times a second; without it, at once. (Until 0.3.4 always at once: the page stood still for the seconds it took, and the bar with it.) A page that is not seen has no bar to move.
+  const byPieces = async (job, from, to, what) => {
+    if (!loadingUp()) { job(); return; }
+    await painted(() => loading(from, what)); wasm.el_by_pieces(1); job();
+    for (let done = 0; done < 1;) {
+      const t = performance.now(); do done = wasm.el_piece(); while (done < 1 && (document.hidden || performance.now() - t < 150));
+      await painted(() => loading(from + (to - from) * done, what));
+    }
+    wasm.el_by_pieces(0);
+  };
+  const restartOn = async (id) => {
+    if (!wasmBytes) { lineNow = id; return; }
+    for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
+    meshes.clear(); stats.meshes = 0; stats.meshBytes = 0;
+    if (loading(0.3, 'Starting the simulator…')) await painted();
+    const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
+    if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
+    wasm = fresh; memory = wasm.memory; f32 = u8 = null;
+    if (id && wasm.el_line) wasm.el_line(id);
+    settingsToSim(true); await byPieces(() => wasm.el_init(), 0.32, 0.42, 'Building the landmarks…'); settingsToSim(false); lineNow = id;
+    if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
+  };
+  // The first run begun: the loading screen goes up, and the simulator is fetched and started on the line chosen (bringSim),
+  // then the run set up (setUpRun, as every run is; the first behind the loading screen, after which the frames begin). False
+  // if that could not be done: the loading screen then says so, and its button goes back to the chooser as it was left, where
+  // Start tries again.
+  let simArrived = () => {};                            // (set at the foot of this file: the frames begin)
+  let titleTune = () => {};                             // (and the title screen's music told what to do)
+  const bringSim = async () => {
+    if (loadingUp()) return false;
+    loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(0, 'Downloading the simulator…'); await painted();
+    try { wasmBytes = await fetchSim(); await restartOn(lineNow); } catch (e) { return loadFailed(e); }
+    return true;
+  };
+  const loadFailed = (e) => {
+    console.error(e); wasm = wasmBytes = null;
+    loading(0, 'The simulator could not be loaded: ' + e.message + '.'); loadEl.classList.add('failed'); document.getElementById('loadback').focus();
+    return false;
+  };
+  const setUpRun = async (job) => {
+    if (!loadingUp()) { job(); return true; }
+    try { await byPieces(job, 0.42, 0.97, 'Building the line…'); } catch (e) { return loadFailed(e); }
+    loading(0.98, 'Drawing the first view…'); simArrived();
+    return true;
+  };
+  document.getElementById('loadback').onclick = () => { loadEl.classList.remove('on', 'failed'); document.getElementById('start').focus(); titleTune(); };
+
+  // ---- the start screen: where from, where to, and when ----
+  const $ = (id) => document.getElementById(id);
+  let maps = null, version = '';
+  try { maps = await (await fetch('maps.json' + VQ)).json(); } catch (e) { return fail('Could not load maps.json: ' + e.message); }
+  try { version = (await (await fetch('version.txt' + VQ)).text()).trim(); } catch (e) { /* shown blank */ }
+  // (the timetable is fetched again, fresh, if it fails: a phone on a weak connection was left with free runs only, and nothing
+  // said why; if it cannot be had at all, the menu says so)
+  let timetable = { trains: [] }, ttMissing = true;
+  for (let i = 0; i < 3 && ttMissing; i++) {
+    try { const r = await fetch('timetable.json' + VQ, i ? { cache: 'reload' } : {}); if (!r.ok) throw new Error('HTTP ' + r.status); timetable = await r.json(); ttMissing = !(timetable && timetable.trains && timetable.trains.length); }
+    catch (e) { console.error('timetable.json: ' + e.message); await new Promise((ok) => setTimeout(ok, 700 * (i + 1))); }
+  }
+  // The freight runs and the places they begin and end (freight.json, written out of the simulator's own tables by
+  // tools/shot: FREIGHTJSON). Without it the freight train has free runs only.
+  let freight = null;
+  try { const r = await fetch('freight.json' + VQ); if (r.ok) freight = await r.json(); } catch (e) { console.error('freight.json: ' + e.message); }
+  if (!(freight && freight.trains && freight.points && freight.places)) freight = null;
+  const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  let M = maps;                                         // the maps of the line in use
+  const IMGS = {};
+  const imagesOf = async (m) => IMGS[m.route.file] || (IMGS[m.route.file] = { line: await loadImage(m.line.file + VQ), route: await loadImage(m.route.file + VQ) });
+  let { line: imgLine, route: imgRoute } = await imagesOf(M);
+  // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
+  // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
+  const EVL = maps.lines && maps.lines.evanston ? 1 : 0;      // the Evanston line's id, if this page has it
+  const TRAINS = [
+    { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
+    { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
+    // The freight locomotives, each a train to drive like the others: its own jobs are its timetable (freight.json names the
+    // locomotive at the head of each), and on a free run it has the train of the first of them. (The owner, 24 December
+    // 2026: locomotives to pick from, not a "freight" entry; the description says what they do.)
+    { id: 'loco459', loco: '459', run: 0, name: 'Locomotive 459', img: 'train_loco459.png', about: 'Steeple-cab freight locomotive of 1941, from the Oregon Electric. Works the Racine turn: slow to start, slower to stop.' },
+    { id: 'loco458', loco: '458', run: 6, name: 'Locomotive 458', img: 'train_loco458.png', about: 'Twin of 459 with a cab at each end. Heads the Great Lakes coal train: some 1,700 tons at 25 miles an hour.' },
+    { id: 'loco455', loco: '455', run: 2, name: 'Locomotive 455', img: 'train_loco455.png', about: 'Trolley-battery locomotive of 1927: it runs off its batteries where there is no wire. Works the Skokie Valley local freight.' },
+    { id: 'loco453', loco: 'pup', run: 4, name: 'Locomotive 453', img: 'train_loco453.png', about: 'A 50-ton General Electric steeple cab, one of the crews\' "pups". Works the Zion way freight: a few cars and a caboose.' },
+    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush-hour train of 4000-series cars: from Wilmette through Evanston, then express to the Loop and round it.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
+    { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: walk or fly anywhere along the line, at any hour, while the timetable trains run.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
+  ];
+  for (const k of TRAINS) if (k.loco) { k.kinds = ['freight']; k.cars = () => 0; const first = k.run; k.freight = (tr) => (tr && tr.run >= 0 ? tr.run : first); }
+  for (const k of TRAINS) k.lines = k.lines || [0];
+  // The two routes the simulator can be set up on (src/line.h), by the North Shore's own names: the main line by the Skokie
+  // Valley (the Electroliner's way), and the Shore Line Route, which came into Chicago over the CTA's Evanston line
+  const ROUTE_NAME = (id) => (id ? 'Shore Line Route' : 'Skokie Valley Route');
+  let ALLSTOPS = M.route.stations;
+  let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
+  // A phone or tablet: the page may be turned on its side and the menu scaled (see "phones and tablets" below), so a
+  // pointer's place in an element is worked out from that, not read straight off the screen.
+  const touchy = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  let turned = false, mscale = 1;
+  const toStage = (X, Y) => turned ? [Y, innerWidth - X] : [X, Y];
+  const elPos = (e, el) => { const r = el.getBoundingClientRect(), [px, py] = toStage(e.clientX, e.clientY), [lx, ly] = turned ? [r.top, innerWidth - r.right] : [r.left, r.top]; return [(px - lx) / mscale, (py - ly) / mscale]; };
+  const elDelta = (dx, dy) => { if (turned) [dx, dy] = [dy, -dx]; return [dx / mscale, dy / mscale]; };
+  // The standard ways with a map, for each of the page's maps: one finger (or the mouse) drags it, two pinch it larger and
+  // smaller about the place between them, the wheel zooms about the pointer, and two quick taps zoom in at the place tapped.
+  // `h.pan(dx, dy)` and `h.zoom(factor, x, y)` are in the element's own pixels; `h.twice(x, y)`, if given, is the two taps
+  // (it returns false to leave them as two clicks). moved() says whether the touch just ended was a drag, a pinch or the
+  // second of two taps, so that its click is not taken for a choice as well.
+  const gestures = (el, h) => {
+    const pts = new Map(); let moved = false, start = [0, 0], lastTap = null;
+    el.addEventListener('pointerdown', (e) => {
+      const p = elPos(e, el); if (!pts.size) { moved = false; start = p; }
+      pts.set(e.pointerId, p); if (pts.size > 1) moved = true;
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    el.addEventListener('pointermove', (e) => {
+      const was = pts.get(e.pointerId); if (!was) return;
+      const p = elPos(e, el);
+      if (pts.size === 1) {
+        if (!moved && Math.hypot(p[0] - start[0], p[1] - start[1]) < (e.pointerType === 'mouse' ? 4 : 9)) return;      // (a tap's own tremble is not a drag)
+        moved = true; h.pan(p[0] - was[0], p[1] - was[1]);
+      } else {
+        let o = null; for (const [id, q] of pts) if (id !== e.pointerId) { o = q; break; }
+        const d0 = Math.hypot(was[0] - o[0], was[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]);
+        h.pan((p[0] - was[0]) / 2, (p[1] - was[1]) / 2);                              // (the place between the two fingers moves half as far as the one)
+        if (d0 > 8 && d1 > 8) h.zoom(d1 / d0, (p[0] + o[0]) / 2, (p[1] + o[1]) / 2);
+      }
+      pts.set(e.pointerId, p);
+    });
+    const up = (e) => {
+      if (!pts.delete(e.pointerId) || pts.size || e.type !== 'pointerup') return;
+      if (moved || !h.twice) { lastTap = null; return; }
+      const p = elPos(e, el), t = performance.now();
+      if (lastTap && t - lastTap[2] < 350 && Math.hypot(p[0] - lastTap[0], p[1] - lastTap[1]) < 30) { lastTap = null; if (h.twice(p[0], p[1]) !== false) moved = true; }
+      else lastTap = [p[0], p[1], t];
+    };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', (e) => { e.preventDefault(); const p = elPos(e, el); h.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), p[0], p[1]); }, { passive: false });      // (a trackpad's pinch comes as a wheel with Ctrl)
+    return { moved: () => moved, held: () => pts.size > 0 };
+  };
+  const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
+  const title = { open: true };                         // the title screen, up from the first paint (index.html): over the chooser, which counts as open under it
+  const showVersion = () => { $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name; };
+  showVersion();
+  for (const id of ['from', 'to']) {
+    const sel = $(id);
+    sel.onchange = () => { menu[id] = +sel.value; if (menu.from === menu.to) { menu[id === 'from' ? 'to' : 'from'] = -1; } menu.whole = menu.from < 0 || menu.to < 0; refresh(); };
+  }
+  // Daylight time as Chicago kept it: last Sunday of April to last Sunday of September
+  // (of October from 1955), and "War Time" all year from 9 Feb 1942 to 30 Sep 1945.
+  const lastSunday = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0)); return d.getUTCDate() - d.getUTCDay(); };
+  const zoneOf = (y, m, d) => {
+    const n = y * 10000 + (m + 1) * 100 + d;
+    if (n >= 19420209 && n <= 19450930) return { dst: 1, name: 'Central War Time' };
+    const start = 400 + lastSunday(y, 3), end = (y >= 1955 ? 1000 + lastSunday(y, 9) : 900 + lastSunday(y, 8)), md = (m + 1) * 100 + d;
+    return md >= start && md < end ? { dst: 1, name: 'Central Daylight Time' } : { dst: 0, name: 'Central Standard Time' };
+  };
+  const when = () => {
+    const [y, m, d] = ($('date').value || '1950-06-06').split('-').map(Number), [hh, mm] = ($('time').value || '09:00').split(':').map(Number);
+    const date = new Date(Date.UTC(y, m - 1, d)), doy = Math.round((date - Date.UTC(y, 0, 1)) / 864e5) + 1, zone = zoneOf(y, m - 1, d);
+    // sunrise and sunset by the clock, from the same formulae the simulator lights the scene with
+    const R = Math.PI / 180, B = 2 * Math.PI * (doy - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    const dec = 23.44 * R * Math.sin(2 * Math.PI * (284 + doy) / 365), lat = 42.03 * R;
+    const noon = 12 + zone.dst - (-87.72 + 90) / 15 - eot / 60, H = Math.acos((Math.sin(-0.833 * R) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / R / 15;
+    return { y, m, d, date, doy, seconds: hh * 3600 + mm * 60, zone, rise: noon - H, set: noon + H };
+  };
+  const hm = (h) => { const t = Math.round(h * 60); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const clock12 = (sec) => { const t = Math.floor(sec / 60) % 1440, h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); };
+  const longDate = (() => { let at = NaN, text = ''; return (date) => { if (+date !== at) { at = +date; text = date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } return text; }; })();      // (the last one kept: every frame asks for the run's, and putting a date into words takes a third of a millisecond)
+  const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
+  let resetLook = null;                                 // set where the free look lives
+  let afterRestart = () => {};                          // what is put to the simulator again once it is started afresh on another line
+  let run = null;                                       // the run in progress: its date, for the clock
+  // ---- scheduled runs: the Electroliners of the public timetable, over the track built so far ----
+  // Trains went round the Loop one way: up Wabash and along Lake northbound, down Wells and along
+  // Van Buren southbound. A station on one side cannot be reached going the other way.
+  const NB_ONLY = new Set(['Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'Clark and Lake']);
+  const SB_ONLY = new Set(['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren']);
+  const wrongWayRun = (from, to) => { if (menu.kind && menu.kind.id === 'cta') return false; const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
+  // The CTA's Evanston Express about 1950 (after the revision of 1 August 1949): weekday rush hours only,
+  // Howard to the Loop and round it counterclockwise on the outer track (down Wells, along Van Buren, up
+  // Wabash, along Lake). Southbound in the morning and northbound in the evening it called at Morse and
+  // Loyola; at Wilson at all times except northbound in the evening; and at Chicago and the Merchandise
+  // Mart. Source: chicago-l.org, Evanston route operations. The intervals (6 minutes in the peak
+  // direction, 12 the other way), the hours and the running times are ASSUMED.
+  const LOOP_CCW = ['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren', 'Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'State and Lake', 'Clark and Lake'];
+  const ctaTrains = () => {
+    const sOf = (n) => (ALLSTOPS.find((s) => s.name === n) || {}).s, turn = M.route.loopTurn || 8680, out = [];
+    const dist = (a, b) => { const A = sOf(a), B = sOf(b); const alt = (n) => LOOP_CCW.indexOf(n) >= 0 && LOOP_CCW.indexOf(n) < 5;
+      return alt(a) && !alt(b) && LOOP_CCW.indexOf(b) >= 5 ? (A - turn) + (B - turn) : Math.abs(A - B); };
+    const hhmm = (t) => { t = Math.round(t / 60); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+    const make = (no, start, names) => {
+      let t = start; const stops = [];
+      // on the express tracks the express kept the North Shore's own pace (Howard to the Mart in about
+      // 23 minutes, 1949 timetable); round the Loop it ran at the 'L''s
+      names.forEach((n, k) => { if (k) { const d = dist(names[k - 1], n), loop = LOOP_CCW.includes(n) && LOOP_CCW.includes(names[k - 1]);
+        t += Math.max(60, d / (loop ? 10.5 : 13.0)) + 20; } stops.push({ station: n, time: hhmm(t) }); });
+      out.push({ no, dir: names[0] === 'Howard Street' || names[0] === 'Linden Avenue' ? 'S' : 'N', days: 'xsat_sun', season: '', kind: 'Evanston Express', route: 'evanston', stops });
+    };
+    // On the Evanston line it ran from Linden Avenue ("Linden-Loop during rush", chicago-l.org), calling at every station
+    // from Linden to Howard (ASSUMED: its stops there are not listed; it was an express south of Howard)
+    const EVN = lineNow === 1 ? ['Linden Avenue', 'Isabella Street', 'Central Street', 'Noyes Street', 'Foster Street', 'Davis Street', 'Dempster Street', 'Main Street', 'South Boulevard'].filter((n) => sOf(n) != null) : [];
+    const sbAM = EVN.concat(['Howard Street', 'Morse Avenue', 'Loyola', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart']).concat(LOOP_CCW);
+    const sbPM = EVN.concat(['Howard Street', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart']).concat(LOOP_CCW);
+    const nbPM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Loyola', 'Morse Avenue', 'Howard Street']).concat(EVN.slice().reverse());
+    const nbAM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Wilson Avenue', 'Howard Street']).concat(EVN.slice().reverse());
+    // The Evanston Express shared the track from Howard to the Loop with the North Shore's own trains.
+    // A made-up departure must not run up behind one of them or have one run up behind it: between
+    // Howard and the Merchandise Mart each keeps at least 3 minutes from every weekday North Shore train
+    // going the same way, and neither passes the other. A departure that cannot be fitted within 5
+    // minutes either way is left out.
+    const profile = (stops) => {                             // where and when it calls; times run on past midnight
+      let last = -1, add = 0;
+      return stops.map((st) => { let t = secOf(st.time) + add; if (last >= 0 && t < last - 43200) { add += 86400; t += 86400; } last = t; return { s: sOf(st.station), t }; }).filter((p) => p.s != null);
+    };
+    const at = (pr, x) => {                                     // time a train passes x, by its stops either side
+      for (let k = 0; k + 1 < pr.length; k++) {
+        const a = pr[k], b = pr[k + 1];
+        if ((x - a.s) * (x - b.s) <= 0 && a.s !== b.s) return a.t + (b.t - a.t) * (x - a.s) / (b.s - a.s);
+      }
+      return null;
+    };
+    const lo = sOf('Merchandise Mart') + 50, hi = sOf('Howard Street') - 50;
+    const nsl = timetable.trains.filter((tr) => ['daily', 'xsun', 'xsat_sun'].includes(tr.days)).map((tr) => ({ dir: tr.dir, pr: profile(tr.stops) })).filter((x) => x.pr.length >= 2);
+    const clear = (tr) => {
+      const pr = profile(tr.stops).filter((p) => p.s >= lo - 600 && p.s <= hi + 600);
+      for (const o of nsl) {
+        if (o.dir !== tr.dir) continue;
+        let side = 0;
+        for (let x = lo; x <= hi; x += 400) {
+          const ta = at(pr, x), tb = at(o.pr, x);
+          if (ta == null || tb == null) continue;
+          let d = ta - tb; if (d > 43200) d -= 86400; if (d < -43200) d += 86400;
+          if (Math.abs(d) < 180) return false;
+          if (side && Math.sign(d) !== side) return false;
+          side = Math.sign(d);
+        }
+      }
+      return true;
+    };
+    const fit = (no, t0, names) => {
+      for (const dt of [0, 60, -60, 120, -120, 180, -180, 240, -240, 300, -300]) {
+        const n0 = out.length; make(no, t0 + dt, names);
+        if (clear(out[n0])) return true;
+        out.length = n0;
+      }
+      return false;
+    };
+    let no = 101, dropped = 0;
+    for (let t = 6.5 * 3600; t <= 9.0 * 3600; t += 360) if (!fit(no++, t, sbAM)) dropped++;
+    for (let t = 7.0 * 3600; t <= 9.5 * 3600; t += 720) if (!fit(no++, t, nbAM)) dropped++;
+    for (let t = 15.5 * 3600; t <= 18.0 * 3600; t += 720) if (!fit(no++, t, sbPM)) dropped++;
+    for (let t = 16.0 * 3600; t <= 18.5 * 3600; t += 360) if (!fit(no++, t, nbPM)) dropped++;
+    if (dropped) console.log('Evanston Express: ' + dropped + ' departures left out, no room among the North Shore trains');
+    return out;
+  };
+  const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
+  // A freight's places, as the simulator lists them for it (src/sim.cpp, station_marks): the main line's stations north of
+  // Howard Street (it does not go on the 'L') and among them, in order along the line, the places its jobs begin and end. A
+  // place that is no station is put on the maps between the stations either side of it. The simulator numbers a freight's
+  // places by this list, so if it does not agree with the simulator's own (freight.json's "places"), or the file did not
+  // come, the locomotives are not offered at all: a run would begin and end at the wrong places.
+  const FREIGHT_ST = (() => {
+    if (!freight) return null;
+    const main = maps.route.stations, howardS = (main.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
+    const st = main.filter((s) => !s.l && s.s > howardS + 500), all = st.slice();
+    for (const p of freight.points) {
+      let a = null, b = null;
+      for (const q of st) { if (q.s <= p.s) a = q; else if (!b) b = q; }
+      a = a || b; b = b || a; if (!a) return null;
+      const k = b.s > a.s ? (p.s - a.s) / (b.s - a.s) : 0;
+      all.push({ name: p.name, s: p.s, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, local: false, freight: true });
+    }
+    all.sort((a, b) => a.s - b.s);
+    if (all.length === freight.places.length && all.every((q, i) => Math.abs(q.s - freight.places[i]) < 150)) return all;
+    console.error('freight.json: its places do not agree with the stations here; the freight locomotives are left out');
+    return null;
+  })();
+  if (!FREIGHT_ST) for (let i = TRAINS.length - 1; i >= 0; i--) if (TRAINS[i].loco) TRAINS.splice(i, 1);
+  let SCHED = [];
+  const OFF_LINE = new Set(['North Chicago Junction', 'Tenth Street']);       // a Shore Line train is on this line again there, after going round by Evanston: not part of a run that can be driven here
+  const chooseTrain = (kind) => {
+    menu.kind = kind; menu.train = null; menu.from = menu.to = -1; menu.whole = true;
+    // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
+    // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
+    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local)));
+    if (kind.loco) ST = FREIGHT_ST;
+    // (the freight jobs are in no public timetable, and their times are this model's own: the list is not headed as the timetable's)
+    { const lab = document.querySelector('#schedrow label'); if (lab) { if (!lab.dataset.tt) lab.dataset.tt = lab.textContent; lab.textContent = kind.loco ? 'Freight jobs (times assumed)' : lab.dataset.tt; } }
+    STATIONS = ST.map((s) => s.name);
+    document.body.classList.toggle('camchoice', !!kind.camera);
+    // On a phone or tablet the whole run is chosen to begin with, so that Start is live at once (it stood grey until
+    // two stations had been picked, which is fiddly with a finger); either end can still be changed.
+    if (touchy && ST.length > 1) { menu.from = 0; menu.to = kind.camera ? -1 : ST.length - 1; menu.whole = !!kind.camera; }
+    const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
+    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
+    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).concat(kind.loco ? freight.trains.filter((tr) => tr.loco === kind.loco) : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
+      let t0 = -1;
+      const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
+      return stops.length >= 2 ? { tr, stops } : null;
+    }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
+    $('sched').innerHTML = '<option value="-1">' + (ttMissing ? 'Free runs only: the timetable could not be loaded (reload the page to try again)' : 'Free run — any stations, any time') + '</option>' + SCHED.map((sc, k) => {
+      const a = sc.stops[0], b = sc.stops[sc.stops.length - 1];
+      return `<option value="${k}">${clock12(a.t)} · No. ${sc.tr.no}${sc.tr.name ? ', ' + sc.tr.name : kind.id === 'electroliner' ? '' : ' ' + sc.tr.kind} · ${a.name} to ${b.name}</option>`;
+    }).join('');
+    $('sched').value = -1;
+    for (const b of document.querySelectorAll('.train')) b.classList.toggle('on', b.dataset.id === kind.id);
+    fillRoutes();
+  };
+  // The route at the top of the menu: the train's own, or a choice of the two where it can take either (the free camera)
+  const fillRoutes = () => {
+    const k = menu.kind; $('line').innerHTML = k.lines.map((id) => `<option value="${id}">${ROUTE_NAME(id)}</option>`).join('');
+    $('line').value = lineNow; $('line').disabled = k.lines.length < 2 || switching;
+  };
+  const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not
+    const dow = t.date.getUTCDay(), tr = sc.tr;
+    if (tr.days === 'sun' && dow !== 0) return 'runs on Sundays only';
+    if (tr.days === 'xsun' && dow === 0) return 'does not run on Sundays';
+    if (tr.days === 'xsat_sun' && (dow === 0 || dow === 6)) return 'does not run on Saturdays or Sundays';
+    if (tr.days === 'sat' && dow !== 6) return 'runs on Saturdays only';
+    if (tr.days === 'sat_sun' && dow !== 0 && dow !== 6) return 'runs on Saturdays and Sundays only';
+    if (tr.season === 'dst' && !t.zone.dst) return 'runs only while Daylight Saving Time is in force';
+    if (tr.season === 'cst' && t.zone.dst) return 'does not run during Daylight Saving Time';
+    return '';
+  };
+  $('trainlist').innerHTML = TRAINS.map((k) => `<button class="train" data-id="${k.id}"><img src="${k.img}${VQ}" alt=""><b>${k.name}</b><span>${k.about}</span></button>`).join('');
+  // The trains column says when more of it lies below (index.html, #morecue): a phone draws no scroll bar until the list is
+  // touched. Looked at again whenever the column scrolls, is shown, or changes size.
+  {
+    const col = $('trains');
+    const moreBelow = () => { const m = col.scrollHeight - col.scrollTop - col.clientHeight > 20; col.classList.toggle('more', m); $('morecue').classList.toggle('more', m); };
+    col.addEventListener('scroll', moreBelow, { passive: true });
+    window.addEventListener('resize', moreBelow);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(moreBelow); ro.observe(col); ro.observe($('trainlist')); }
+    $('morebtn').addEventListener('click', () => col.scrollBy({ top: Math.max(120, col.clientHeight * 0.7), behavior: 'smooth' }));
+    moreBelow();
+  }
+  let switching = false;
+  const useLine = async (id) => {
+    await restartOn(id);
+    M = id && maps.lines && maps.lines.evanston ? maps.lines.evanston : maps;
+    ({ line: imgLine, route: imgRoute } = await imagesOf(M));
+    ALLSTOPS = M.route.stations; run = null; showVersion(); afterRestart();
+  };
+  const switchLine = async (id) => {                   // the simulator started afresh on the other route; false if it could not be
+    if (switching) return false;
+    switching = true; document.body.style.cursor = 'progress';
+    menu.switching = id ? 'the Shore Line Route' : 'the Skokie Valley Route';
+    for (const x of ['from', 'to', 'sched', 'start', 'line']) $(x).disabled = true;
+    if (wasm) $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…';
+    drawMap(); await painted();
+    const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const x of ['from', 'to', 'sched', 'line']) $(x).disabled = false; };
+    try { await useLine(id); } catch (e) { console.error(e); showVersion(); done(); return false; }
+    done(); return true;
+  };
+  for (const b of document.querySelectorAll('.train')) b.onclick = async () => {
+    const k = TRAINS.find((t) => t.id === b.dataset.id), want = k.lines.includes(lineNow) ? lineNow : k.lines[0];
+    if (want !== lineNow) {
+      for (const t of document.querySelectorAll('.train')) t.classList.toggle('on', t.dataset.id === k.id);
+      if (!(await switchLine(want))) { fillRoutes(); refresh(); return; }
+    }
+    chooseTrain(k); refresh();
+  };
+  $('line').onchange = async () => {
+    const id = +$('line').value;
+    if (id !== lineNow && await switchLine(id)) chooseTrain(menu.kind);
+    fillRoutes(); refresh();
+  };
+  chooseTrain(TRAINS[0]);
+  $('sched').onchange = () => {
+    const k = +$('sched').value; menu.train = k >= 0 ? SCHED[k] : null;
+    if (menu.train) {
+      const st = menu.train.stops; menu.from = st[0].i; menu.to = st[st.length - 1].i; menu.whole = false;
+      const t0 = st[0].t - 60 - (menu.train.tr.lead || 0); $('time').value = String(Math.floor(t0 / 3600)).padStart(2, '0') + ':' + String(Math.floor(t0 / 60) % 60).padStart(2, '0');
+      // move the date on to the next day the train runs, where a day of the week is all that stands in the way
+      for (let n = 0; n < 7 && /Sunday|Saturday/.test(runsOn(menu.train, when())); n++) { const d = new Date(when().date.getTime() + 864e5); $('date').value = d.toISOString().slice(0, 10); }
+    }
+    refresh();
+  };
+  const prepare = (cv) => {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return null;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    c.textBaseline = 'middle'; c.lineJoin = c.lineCap = 'round';
+    return { c, w, h };
+  };
+  const label = (c, text, x, y, align, size, col, bold) => {
+    c.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif'; c.textAlign = align;
+    c.lineWidth = 3.5; c.strokeStyle = 'rgba(236,230,214,.92)'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y);
+  };
+  // the words at the foot of a map: on one line where that fits, else a line to each part, the last lowest (a phone's map is narrow)
+  const foot = (c, w, h, parts) => {
+    c.font = '12px system-ui, sans-serif';
+    const lines = c.measureText(parts.join(' ')).width <= w - 16 ? [parts.join(' ')] : parts;
+    c.fillStyle = 'rgba(236,230,214,.82)'; c.fillRect(0, h - 21 - (lines.length - 1) * 15, w, 21 + (lines.length - 1) * 15);      // (a pale band, so that the words read over the map)
+    lines.forEach((t, i) => { const size = Math.max(9.5, Math.min(12, 12 * (w - 12) / Math.max(c.measureText(t).width, 1))); label(c, t, w / 2, h - 12 - (lines.length - 1 - i) * 15, 'center', size, '#4d463a', false); c.font = '12px system-ui, sans-serif'; });
+  };
+  const dot = (c, x, y, r, fill, ring) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = ring; c.stroke(); };
+  // the map of the track built, with (cx, cy) of the bitmap at the middle of the canvas and k canvas pixels to one of its own
+  const paintRoute = (c, w, h, cx, cy, k, from, to, trainS) => {
+    const m = M.route, X = (x) => w / 2 + (x - cx) * k, Y = (y) => h / 2 + (y - cy) * k;
+    c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
+    if (imgRoute) { c.imageSmoothingQuality = 'high'; c.drawImage(imgRoute, X(0), Y(0), m.w * k, m.h * k); }
+    const lo = Math.min(ST[from].s, ST[to].s), hi = Math.max(ST[from].s, ST[to].s);
+    const span = m.track.filter((p) => p[2] >= lo - 60 && p[2] <= hi + 60);
+    c.beginPath(); span.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
+    c.lineWidth = 9; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#d2562c'; c.stroke();
+    // Only the stops the train in question can make are shown (the owner, 23 December 2026: "only display stops available
+    // to the train in question"): the kind of train's own, or a timetable train's calls with the run's two ends. Before,
+    // the stations closed in 1948, the 'L' stations passed and the locals' stops were dotted in as well.
+    const calls = menu.train ? new Set(menu.train.stops.map((q) => q.i)) : null, shown = (i) => !calls || calls.has(i) || i === from || i === to;
+    // small names, each only where it does not run into one already drawn
+    const taken = ST.filter((st, i) => shown(i)).map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
+    const small = (text, x, y) => {
+      const wd = text.length * 6.2;
+      if (taken.some((t) => Math.abs(t[1] - y) < 13 && x < t[0] + t[2] && t[0] < x + wd)) return;
+      taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
+    };
+    for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);      // (streets crossed, for finding one's place: names only)
+    ST.forEach((st, i) => {
+      if (!shown(i)) return;
+      const end = i === from || i === to;
+      dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
+      label(c, st.name + (i === from ? ' — start' : i === to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
+    });
+    if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, run && run.cam ? 'you' : 'train', X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
+  };
+  const trackAt = (s) => {
+    const t = M.route.track; let i = 0;
+    while (i < t.length - 2 && t[i + 1][2] < s) i++;
+    const a = t[i], b = t[i + 1], u = Math.max(0, Math.min(1, (s - a[2]) / Math.max(b[2] - a[2], 1e-6)));
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  };
+  // a view of the bitmap that takes in the track between two distances along it
+  const fitSpan = (w, h, lo, hi, margin) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of M.route.track) if (p[2] >= lo - 60 && p[2] <= hi + 60) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((w - 44) / (x1 - x0 + 2 * margin), (h - 44) / (y1 - y0 + 2 * margin)) };
+  };
+  // The chooser's map as the user has zoomed and moved it: z times the fitted picture about the canvas's middle, then moved
+  // by (dx, dy) of its pixels; one for the whole line and one for the run chosen. At z = 1 it is the fit and does not move;
+  // zoomed, it moves no farther than keeps the fitted picture's own frame over the middle.
+  const mview = { whole: { z: 1, dx: 0, dy: 0, top: 10 }, run: { z: 1, dx: 0, dy: 0, top: 8 }, wkey: -1, rkey: '' };
+  const mvFix = (v, w, h) => {
+    v.z = Math.max(1, Math.min(v.top, v.z)); const mx = (v.z - 1) * w / 2, my = (v.z - 1) * h / 2;
+    v.dx = Math.max(-mx, Math.min(mx, v.dx)); v.dy = Math.max(-my, Math.min(my, v.dy));
+  };
+  const drawMap = () => {
+    const pr = prepare($('map')); if (!pr) return;
+    const { c, w, h } = pr; menu.hit = [];
+    const pad = 22;
+    if (menu.switching) {                               // the simulator being started afresh on another line
+      c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
+      label(c, 'Starting the simulator on ' + menu.switching + '…', w / 2, h / 2 - 10, 'center', 16, '#33200f', true);
+      label(c, 'the stations, maps and timetable follow in a moment', w / 2, h / 2 + 14, 'center', 12, '#5a5244', false);
+      return;
+    }
+    if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
+      const v = mview.whole; if (mview.wkey !== lineNow) { mview.wkey = lineNow; v.z = 1; v.dx = v.dy = 0; }
+      v.top = 10; mvFix(v, w, h);
+      const m = M.line, k0 = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), k = k0 * v.z;
+      const ox = ((w - m.w * k0) / 2 - w / 2) * v.z + w / 2 + v.dx, oy = ((h - m.h * k0) / 2 - h / 2) * v.z + h / 2 + v.dy;
+      const calls = menu.train ? new Set(menu.train.stops.map((q) => q.i)) : null;      // (a timetable train: its own calls only)
+      if (imgLine) c.drawImage(imgLine, ox, oy, m.w * k, m.h * k);
+      // The route in play, in red over the bitmap's own neutral track (the owner, 24 December 2026: "just the actual current
+      // route should be red"; the model's track runs on south of Roosevelt Road, where no North Shore train went): the run
+      // between the two stops chosen, or until both are, as far each way as this kind of train goes.
+      if (m.track && ST.length) {
+        const two = menu.from >= 0 && menu.to >= 0 && menu.from !== menu.to && ST[menu.from] && ST[menu.to];
+        const a = two ? ST[menu.from].s : ST[0].s, b = two ? ST[menu.to].s : ST[ST.length - 1].s, lo = Math.min(a, b) - 60, hi = Math.max(a, b) + 60;
+        c.beginPath(); let n = 0;
+        for (const p of m.track) if (p[2] >= lo && p[2] <= hi) { if (n++) c.lineTo(ox + p[0] * k, oy + p[1] * k); else c.moveTo(ox + p[0] * k, oy + p[1] * k); }
+        if (n > 1) { c.lineJoin = c.lineCap = 'round'; c.lineWidth = Math.max(4.5, 4 * k); c.strokeStyle = 'rgba(255,255,255,.95)'; c.stroke(); c.lineWidth = Math.max(3, 2.6 * k); c.strokeStyle = '#c83c1e'; c.stroke(); }
+      }
+      if (m.labels) for (const lb of m.labels) label(c, lb.text, ox + lb.x * k, oy + lb.y * k, 'center', lb.kind === 'water' ? 12 : 13, lb.kind === 'water' ? '#5b7f91' : '#8a7f68', false);
+      else {
+        label(c, 'LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
+        label(c, 'Wisconsin', ox + 6, oy + m.h * k * 0.478, 'left', 11, '#8a7f68', false); label(c, 'Illinois', ox + 6, oy + m.h * k * 0.496, 'left', 11, '#8a7f68', false);
+      }
+      const named = [];                                 // (a name that would run into one already drawn is left off: its dot stays)
+      for (const st of m.stations) {
+        const at = st.built >= 0 ? STATIONS.indexOf(st.name) : -1, built = at >= 0, chosen = built && (at === menu.from || at === menu.to);
+        if (!built || (calls && !calls.has(at) && !chosen)) continue;      // (only the stops the train in question can make)
+        const x = ox + st.x * k, y = oy + st.y * k;
+        if (built) { dot(c, x, y, chosen ? 8 : menu.hover === at ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: at }); }
+        else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
+        if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
+      }
+      // (an end of the run chosen that is not one of the schematic's own stations, a local stop or a freight's yard: a dot
+      // for it where it lies along the track, so that the red run has both its ends marked)
+      if (m.track) for (const i of [menu.from, menu.to]) {
+        const st = i >= 0 ? ST[i] : null; if (!st || m.stations.some((q) => q.name === st.name)) continue;
+        let at = m.track[0]; for (const p of m.track) if (Math.abs(p[2] - st.s) < Math.abs(at[2] - st.s)) at = p;
+        const x = ox + at[0] * k, y = oy + at[1] * k; dot(c, x, y, 8, '#c2532f', '#c2532f');
+        if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', 13, '#7a2c14', true); }
+      }
+      foot(c, w, h, ['Schematic: ' + (menu.train ? "this train's stops." : (touchy ? 'tap' : 'click') + (menu.kind.camera ? ' a station to start there.' : ' a stop to start from, another to run to.')), touchy ? 'Pinch to zoom, drag to move.' : 'Wheel to zoom, drag to move.']);
+    } else {                                            // the run chosen, on the map of the track built
+      const a = ST[menu.from], b = ST[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
+      const u = mview.run, key = lineNow + ':' + menu.from + ':' + menu.to; if (mview.rkey !== key) { mview.rkey = key; u.z = 1; u.dx = u.dy = 0; }      // (another run: its own fit again)
+      u.top = Math.max(3, 8 / v.k); mvFix(u, w, h);
+      const kz = v.k * u.z; paintRoute(c, w, h, v.cx - u.dx / kz, v.cy - u.dy / kz, kz, menu.from, menu.to, null);
+      const miles = (Math.abs(b.s - a.s) / 1609.344).toFixed(1);
+      foot(c, w, h, [a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '.', 'Streets and buildings © OpenStreetMap contributors' + (lineNow ? ' and Microsoft.' : '.')]);
+    }
+  };
+  // ---- the map during a run (M): opens on the stretch between the stops either side of
+  // the train; the wheel or a pinch zooms about the pointer or the fingers, dragging moves it ----
+  const rmap = { tick: 0, open: false, cx: 0, cy: 0, k: 1, s: 0, from: 0, to: 1 };
+  const drawRunMap = () => {
+    if (!rmap.open) return;
+    const pr = prepare($('runmapc')); if (!pr) return;
+    paintRoute(pr.c, pr.w, pr.h, rmap.cx, rmap.cy, rmap.k, rmap.from, rmap.to, rmap.s);
+    label(pr.c, touchy ? 'pinch to zoom · drag to move' : 'wheel to zoom · drag to move · M to close', pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
+  };
+  const openRunMap = (open) => {
+    rmap.open = open; $('runmap').classList.toggle('hidden', !open);
+    if (!open) return;
+    const cv = $('runmapc'), st = ST;
+    let below = st[0].s, above = st[st.length - 1].s;                             // the stops either side of the train
+    for (const q of st) if (q.s <= rmap.s + 30 && q.s > below) below = q.s;
+    for (const q of st) if (q.s > below + 1 && q.s < above) above = q.s;
+    if (above - below < 100) below = Math.max(st[0].s, above - 3000);
+    Object.assign(rmap, fitSpan(cv.clientWidth, cv.clientHeight, below, above, 110));
+    drawRunMap();
+  };
+  let runMapDue = false;
+  const runMapSoon = () => { if (runMapDue) return; runMapDue = true; requestAnimationFrame(() => { runMapDue = false; drawRunMap(); }); };
+  const runMapZoom = (f, x, y) => {
+    const cv = $('runmapc'), px = x - cv.clientWidth / 2, py = y - cv.clientHeight / 2, k2 = Math.max(0.15, Math.min(8, rmap.k * f));
+    rmap.cx += px / rmap.k - px / k2; rmap.cy += py / rmap.k - py / k2; rmap.k = k2;      // the point under the pointer or between the fingers stays put
+    runMapSoon();
+  };
+  const rmapG = gestures($('runmapc'), { pan: (dx, dy) => { rmap.cx -= dx / rmap.k; rmap.cy -= dy / rmap.k; runMapSoon(); }, zoom: runMapZoom, twice: (x, y) => runMapZoom(2, x, y) });
+  addEventListener('resize', drawRunMap);
+  const refresh = () => {
+    $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
+    const bk = $('backbtn'), bt = !run ? 'Back to the title screen' : run.cam ? 'Back to the camera' : 'Back to the run';      // (no run before the first is begun, or once another route is chosen)
+    bk.title = bt; bk.setAttribute('aria-label', bt); bk.lastChild.textContent = bt;
+    $('from').value = menu.from; $('to').value = menu.to;
+    const cam = !!(menu.kind && menu.kind.camera);
+    const ready = menu.from >= 0 && (cam || menu.to >= 0);
+    const sc = menu.train, why = sc ? runsOn(sc, when()) : '';
+    const wrongWay = !cam && ready && wrongWayRun(menu.from, menu.to);
+    $('start').textContent = cam ? 'Start here' : 'Start the run';
+    $('start').disabled = !ready || !!why || wrongWay;
+    $('from').disabled = $('to').disabled = $('time').disabled = !!sc;
+    $('whole').textContent = menu.whole ? (ready ? 'Show the run chosen' : 'Show the whole line') : 'Show the whole line';
+    $('whole').disabled = !ready;
+    $('hint').textContent = cam ? 'Choose a station to start from, on the map or in the list: the view begins over its track. Your own train stays in the shed; the timetable trains run.' : wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
+    const t = when();
+    let lines = longDate(t.date) + ', ' + clock12(t.seconds) + '<br>' + seasonOf(t.m) + ' · ' + t.zone.name + '<br>sunrise ' + hm(t.rise) + ' a.m. · sunset ' + hm(t.set - 12) + ' p.m.';
+    // (The list of the chosen train's stops and times that stood here under the timetable is gone: there was no room for
+    // it, and the From field lay over it. The owner, 23 December 2026. The run's own card shows them once it begins.)
+    $('info').innerHTML = lines;
+    drawMap();
+  };
+  $('date').onchange = $('time').onchange = refresh;
+  $('whole').onclick = () => { menu.whole = !menu.whole; refresh(); };
+  const mapPos = (e) => elPos(e, $('map'));
+  const hitAt = (e) => { const [x, y] = mapPos(e); const reach = touchy ? 26 / mscale : 15; let best = -1, bd = reach * reach; for (const p of menu.hit) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p.i; } } return best; };
+  $('map').onmousemove = (e) => { const i = hitAt(e); if (i !== menu.hover) { menu.hover = i; $('map').style.cursor = i >= 0 ? 'pointer' : 'default'; drawMap(); } };
+  let mapDue = false;
+  const mapSoon = () => { if (mapDue) return; mapDue = true; requestAnimationFrame(() => { mapDue = false; drawMap(); }); };
+  const mapZoom = (f, x, y) => {
+    if (menu.switching) return;
+    const v = menu.whole ? mview.whole : mview.run, cv = $('map'), fx = x - cv.clientWidth / 2, fy = y - cv.clientHeight / 2, z2 = Math.max(1, Math.min(v.top, v.z * f));
+    v.dx = fx - (fx - v.dx) * z2 / v.z; v.dy = fy - (fy - v.dy) * z2 / v.z; v.z = z2;      // the place under the fingers stays under them
+    mapSoon();
+  };
+  const mapG = gestures($('map'), {
+    pan: (dx, dy) => { const v = menu.whole ? mview.whole : mview.run; v.dx += dx; v.dy += dy; mapSoon(); },
+    zoom: mapZoom,
+    twice: (x, y) => {                                  // two taps: in to two and a half times at the place, or back to the fit
+      if (menu.whole && menu.hit.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < 26 * 26)) return false;      // (on a station they are two choices)
+      const v = menu.whole ? mview.whole : mview.run; mapZoom(v.z > 1.05 ? 1 / v.z : 2.5, x, y);
+    },
+  });
+  $('map').onclick = (e) => {
+    if (mapG.moved()) return;                           // (the end of a drag or a pinch, not a choice)
+    const i = hitAt(e);
+    if (i < 0 || menu.train) return;
+    if (menu.kind.camera) { menu.from = i; menu.to = -1; menu.whole = true; refresh(); return; }
+    if (menu.from < 0 || (menu.from >= 0 && menu.to >= 0)) { menu.from = i; menu.to = -1; menu.whole = true; }
+    else if (i !== menu.from) { menu.to = i; menu.whole = false; }
+    refresh();
+  };
+  addEventListener('resize', drawMap);
+  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); titleTune(); };      // (the menus' tune comes and goes with it)
+  // The chooser's back button, and Escape with the chooser open: back to the run in progress (a phone or tablet, whose pad
+  // has a Menu button, had no way out of the menu but to start another run), or with no run back to the title screen
+  const leaveMenu = () => { if (switching) return; if (run) openMenu(false); else showTitle(true); };
+  $('backbtn').onclick = leaveMenu;
+  $('start').onclick = async () => {
+    titleTune(1.5);
+    if (!wasm && !(await bringSim())) return;      // the first run: the simulator comes now, behind the loading screen, which stays up until this run's first picture
+    const t = when();
+    if (menu.kind.camera && wasm.el_free_camera) {         // no train: the camera over the station's track, the timetable trains running
+      const st = ST[menu.from];
+      wasm.el_other_trains(1); othersOn = true; if (wasm.el_player_train) wasm.el_player_train(0);
+      if (wasm.el_consist_cta) wasm.el_consist_cta(0); if (wasm.el_consist) wasm.el_consist(0); if (wasm.el_field_shunts) wasm.el_field_shunts(0);
+      if (wasm.el_consist_freight) wasm.el_consist_freight(-1);
+      if (wasm.el_stop_areas) wasm.el_stop_areas(0);
+      if (!(await setUpRun(() => wasm.el_free_camera(st.s, t.y, t.doy, t.seconds, t.zone.dst)))) return;
+      if (resetLook) resetLook();
+      run = { date: t.date, seconds: t.seconds, cam: { s: st.s, name: st.name, i: menu.from }, cfg: null, free: null, sched: null };
+      document.body.classList.add('freecam'); setView(null); openMenu(false);
+      return;
+    }
+    document.body.classList.remove('freecam');
+    wasm.el_other_trains(menu.train ? 1 : 0); othersOn = !!menu.train; if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
+    if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
+    if (wasm.el_field_shunts) wasm.el_field_shunts(menu.kind.id === 'electroliner' && $('shunts').checked ? 1 : 0);
+    if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
+    if (wasm.el_freight_seed) wasm.el_freight_seed(1 + Math.floor(Math.random() * 2147483646));      // the freight cars standing on the sidings, and a freight train's own, are other cars each run
+    if (wasm.el_consist_freight) wasm.el_consist_freight(menu.kind.freight ? menu.kind.freight(menu.train && menu.train.tr) : -1);      // (after the seed: a freight's train is made up by it)
+    const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
+    if (!(await setUpRun(() => wasm.el_configure(...cfg)))) return;
+    if (resetLook) resetLook();
+    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
+    if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
+    setView(null); openMenu(false);
+  };
+  refresh();
+
+  // ---- About, Settings, and the timetable card put away or shown ----
+  // A dialog over the page (paused while it is open): About shows about.md; Settings chooses which buildings are drawn, by
+  // what they rest on (the source tags of src/scene.h: a building carrying any tag switched off is left out).
+  const dlg = { open: null, since: 0 };
+  const showDlg = (id) => { const was = dlg.open; if (was) $(was).classList.remove('on'); dlg.open = id; dlg.since = performance.now(); if (id) $(id).classList.add('on'); if (id === 'settings' && was !== 'settings') settingsOpened(); if (was === 'settings' && id !== 'settings') settingsClosed(); titleTune(); };      // (a panel over the title screen has the menus' tune)
+  const settled = () => performance.now() - dlg.since > 400;      // (a tap that opened a dialog from the pad is not also taken as a tap on what then lies under the finger)
+  // A pad button acts on its pointerdown; the click the same tap makes afterwards lands on whatever then lies under the
+  // finger (a dialog the button has just opened), so it is dropped, whenever it comes. A new touch forgets it.
+  let padTap = false;
+  addEventListener('pointerdown', (e) => { padTap = !!(e.target && e.target.closest && e.target.closest('#pad')); }, true);
+  addEventListener('click', (e) => {
+    if (!padTap) return;
+    padTap = false;
+    if (!(e.target && e.target.closest && e.target.closest('#pad'))) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  for (const id of ['about', 'settings', 'helpdlg']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
+  const md = (src) => {        // the little Markdown about.md uses: headings, paragraphs, lists, rules, bold, italic, code, links
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const out = []; let list = null, para = [];
+    const flush = () => {
+      if (para.length) { out.push('<p>' + inl(para.join(' ')) + '</p>'); para = []; }
+      if (list) { out.push(`<${list.t}>` + list.items.map((x) => '<li>' + inl(x) + '</li>').join('') + `</${list.t}>`); list = null; }
+    };
+    for (const raw of src.replace(/\r/g, '').split('\n')) {
+      const line = raw.trim(); let m;
+      if (!line) { flush(); continue; }
+      if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); continue; }
+      if (/^(-{3,}|\*{3,})$/.test(line)) { flush(); out.push('<hr>'); continue; }
+      if ((m = raw.match(/^\s*[-*]\s+(.*)$/)) || (m = raw.match(/^\s*\d+[.)]\s+(.*)$/))) {
+        const t = /^\s*\d/.test(raw) ? 'ol' : 'ul';
+        if (para.length || (list && list.t !== t)) flush();
+        if (!list) list = { t, items: [] }; list.items.push(m[1]); continue;
+      }
+      if (list && /^\s{2,}\S/.test(raw)) { list.items[list.items.length - 1] += ' ' + line; continue; }      // a list item carried on
+      if (list) flush();
+      para.push(line);
+    }
+    flush(); return out.join('');
+  };
+  let aboutLoaded = false;
+  // The version (from version.txt, so it follows each release) and the day it was published: the moment of the version
+  // bump, stamped on index.html by tools/bump_version.py, written as the reader's own date.
+  const PUBLISHED = (document.getElementById('loading') || { dataset: {} }).dataset.published || '';      // (read now: the loading screen is not always there)
+  const publishedOn = () => {
+    const d = new Date(PUBLISHED);
+    if (isNaN(d)) return '';
+    try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d.toDateString(); }
+  };
+  const verLine = () => { const on = publishedOn(); return version ? '<p class="ver">Version ' + version + (on ? ', published ' + on : '') + '</p>' : ''; };
+  const openAbout = () => {
+    showDlg('about');
+    if (aboutLoaded) return;
+    const body = $('about').querySelector('.body'); body.innerHTML = '<p>Loading…</p>';
+    fetch('about.md' + VQ).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((t) => { body.innerHTML = md(t) + verLine(); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>about.md could not be loaded.</p>' + verLine(); });
+  };
+  const SOURCES = [
+    ['Why we take it that a building stood there', [
+      [0x0001, 'Dated by public records', 'the assessor dates it to 1950 or before'],
+      [0x0002, 'Its district was built up', 'no record of its own: its district was built up by 1950'],
+      [0x0004, 'Seen on period air photographs', 'a building, or a built-up block, shows on a photograph of the time'],
+      [0x0008, 'On a period map', 'a period map or plan shows it'],
+      [0x0010, 'Written sources', 'histories, registers, encyclopedias'],
+      [0x0020, 'Assumed', 'from its surroundings, with nothing direct'],
+    ]],
+    ['What its shape rests on', [
+      [0x0100, "Today's outline", "it still stands, or today's building on the lot lends its outline"],
+      [0x0200, 'Type from public records', 'kind, storeys or walls from a record'],
+      [0x0400, 'Measured on air photographs', 'outline or place measured on a period air photograph or map'],
+      [0x0800, 'Photographs', 'modelled with the help of photographs'],
+      [0x1000, 'Drawings', 'modelled from architectural drawings or surveys'],
+      [0x2000, 'Descriptions', 'built by hand from cited heights, storeys and descriptions'],
+      [0x8000, 'Reconstructions', 'a stand-in of its period and district for a building that is gone'],
+    ]],
+  ];
+  const QUALITY = [['Low', 'Low', 0], ['Medium', 'Med', 0], ['High', 'High', 0], ['Ultra', 'Ultra', 0]].map((q, i) => [q[0], q[1], QUALITY_MB[i]]);
+  // A notice in the middle of the picture, for what the user must not miss (it turns with the page; index.html, #toast):
+  // it stays until told otherwise, or for `ms` thousandths of a second.
+  let toastT = 0;
+  const toast = (text, ms) => { const o = $('toast'); clearTimeout(toastT); o.textContent = text || ''; o.classList.toggle('on', !!text); if (text && ms) toastT = setTimeout(() => o.classList.remove('on'), ms); };
+  // ---- a newer version on the site ----
+  // A tab left open for weeks goes on running the version it was opened with, and nothing told the user. So the page asks
+  // the site for version.txt (past every cache) and, when that is newer than the script it is running, shows a bar with a
+  // Refresh button (index.html, #update). It asks: when the page is opened; when the tab comes back into view or gets the
+  // focus back, if six hours have passed since it last asked; and once a day while it stays in view. It never asks while
+  // the tab is hidden or out of focus, and keeps no timer running then. Times are read off the clock, not counted by the
+  // timer, so a computer or phone that slept is seen to have been away. A failed request is tried again after ten minutes.
+  const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script's own version (index.html's stamp)
+  const UPD_BACK = 6 * 3600e3, UPD_DAY = 24 * 3600e3, UPD_RETRY = 600e3, UPD_TICK = 1800e3;
+  const upd = { at: 0, retry: 0, busy: false, timer: 0 };
+  const verNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  const inView = () => !document.hidden && document.hasFocus();
+  const checkVersion = async () => {
+    const mine = OWN || version;
+    if (upd.busy || !inView() || !/^\d+\.\d+\.\d+$/.test(mine)) return;
+    upd.busy = true;
+    let v = '';
+    try { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = (await r.text()).trim(); } catch (e) { /* tried again later */ }
+    upd.busy = false;
+    if (!/^\d+\.\d+\.\d+$/.test(v)) { upd.retry = Date.now() + UPD_RETRY; return; }
+    upd.at = Date.now(); upd.retry = 0;
+    if (!verNewer(v, mine)) return;
+    const o = $('update');
+    o.querySelector('.msg').textContent = 'Version ' + v + ' is out (this is ' + mine + ').';
+    o.classList.add('on');
+  };
+  const updDue = (gap) => { const now = Date.now(); return upd.retry ? now >= upd.retry : now - upd.at >= gap; };
+  const updArm = () => {                                // the half-hourly look at the clock, kept only while in view
+    clearTimeout(upd.timer);
+    upd.timer = inView() ? setTimeout(() => { if (updDue(UPD_DAY)) checkVersion(); updArm(); }, UPD_TICK) : 0;
+  };
+  const updWatch = () => { if (inView() && updDue(UPD_BACK)) checkVersion(); updArm(); };      // on every change of sight or focus
+  // Refresh: the page is first fetched afresh past the browser's own cache (the site lets a copy be kept ten minutes, and
+  // a reload asked for by a page may be answered from that copy: the owner's browser stayed on 0.2.77 with 0.2.78 out),
+  // then loaded again; if that fetch fails the page is loaded again all the same.
+  $('update').querySelector('.re').onclick = () => {
+    const again = () => location.reload();
+    try { fetch(location.href.split('#')[0], { cache: 'reload' }).then(again, again); setTimeout(again, 4000); } catch (e) { again(); }
+  };
+  $('update').querySelector('.x').onclick = () => $('update').classList.remove('on');      // it comes back at the next check
+  document.addEventListener('visibilitychange', updWatch);
+  for (const e of ['focus', 'blur', 'pageshow', 'pagehide']) addEventListener(e, updWatch);
+  updWatch();
+  // Render quality with a simulator there: moving the slider only records the level; the scene is built again once, when
+  // Settings is closed, and a notice says so while it is done (the owner, 23 December 2026: "It should wait to rebuild until
+  // the users hits done"; before, it was rebuilt at each change, and all that said so was the dim line under the slider).
+  let qualityAtOpen = 3, qualityBusy = false;
+  const qualityWaits = () => !!(wasm && wasm.el_quality) && dlg.open === 'settings' && quality !== qualityAtOpen;
+  const showHeld = (text) => {           // the dim line under the slider: what is held now (nothing to say until there is a simulator)
+    const o = $('settings').querySelector('.qnow'); if (!o) return;
+    o.textContent = text || (qualityWaits() ? 'The scene is built again at ' + QUALITY[quality][0] + ' when you press Done.' : 'Held now: ' + (wasm && memory ? Math.round(heldBytes() / 1048576) + ' MB' : '\u2013'));
+  };
+  const showQuality = (q) => {
+    const o = $('settings').querySelector('.qual'); if (!o) return;
+    o.querySelector('input').value = q;
+    o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.q === q));
+  };
+  // The dim line under the traffic slider (the owner, 23 December 2026): with a map loaded a change does not show at once,
+  // for it only alters how often trains are sent out from then on; with none loaded there is nothing to say.
+  // With a map loaded a change is acted on when Settings is closed: the 'L' trains are set out afresh at the new level
+  // (el_traffic_refill: the lines filled again as at the start of a run, so the trains in sight jump). Until then the
+  // line says so. A simulator without that call (an older one) changes gradually, and the line says that.
+  let trafficAtOpen = traffic, othersOn = false;      // othersOn: the run in progress has other trains (a timetable run or the free camera; a free run has none)
+  const trafficWaits = () => !!wasm && dlg.open === 'settings' && traffic !== trafficAtOpen;
+  const showTrafficNote = () => {
+    const o = $('settings').querySelector('.tnow'); if (!o) return;
+    o.textContent = !wasm ? '' : !wasm.el_traffic_refill ? 'A change takes effect over the next few minutes, not at once.'
+      : !trafficWaits() ? '' : othersOn ? "The 'L' trains are set out afresh at " + TRAFFIC[traffic] + ' traffic when you press Done.' : "No other trains run in a free run: this is for timetable runs and the camera.";
+  };
+  const showTraffic = (t) => {
+    showTrafficNote();
+    const o = $('settings').querySelector('.qual.traf'); if (!o) return;
+    o.querySelector('input').value = t;
+    o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.t === t));
+  };
+  const setTraffic = (t) => {
+    traffic = Math.max(0, Math.min(2, t | 0));
+    try { localStorage.setItem('electroliner.traffic', String(traffic)); } catch (x) {}
+    toSim('el_traffic', traffic, true); showTraffic(traffic);
+  };
+  const setQuality = (q) => {
+    q = Math.max(0, Math.min(3, q | 0)); const changed = q !== quality; quality = q;
+    try { localStorage.setItem('electroliner.quality', String(quality)); } catch (x) {}
+    showQuality(quality);
+    if (!changed) return;
+    if (!wasm || !wasm.el_quality) { toSim('el_quality', quality, true); return; }      // no simulator yet: kept for when there is one
+    SIMSET.el_quality.value = quality;                                                   // (so that a simulator started afresh is started at it)
+    showHeld();
+  };
+  const setBeam = (which, on) => {                             // which: 'self' or 'other'
+    beam[which] = !!on;
+    try { localStorage.setItem(which === 'self' ? 'electroliner.beam' : 'electroliner.beamOther', on ? '1' : '0'); } catch (x) {}
+    if (beam.self || beam.other) withBeam();                   // (the program with the lights is made now, not at the first dark frame)
+    toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
+    $('settings').querySelectorAll('.opt[data-beam]').forEach((o) => o.classList.toggle('on', beam[o.dataset.beam]));
+  };
+  const settingsOpened = () => { qualityAtOpen = quality; trafficAtOpen = traffic; showTrafficNote(); };
+  const settingsClosed = () => {
+    // The 'L' trains set out afresh, here and now, before the picture is seen again (the owner, 23 December 2026: "insert
+    // new trains before going back to in-game screen"): this runs in the same turn that takes the panel down, so nothing
+    // is painted between, and the first picture after Settings has the new trains in it.
+    let said = '';
+    if (wasm && wasm.el_traffic_refill && traffic !== trafficAtOpen) { try { if (wasm.el_traffic_refill()) said = " 'L' trains set out afresh at " + TRAFFIC[traffic] + ' traffic.'; } catch (x) {} }
+    trafficAtOpen = traffic;
+    if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) { if (said) toast(said.trim(), 2400); return; }
+    // the scene is built again to the new level: said first and painted, then done (the page stands still while it is)
+    const name = QUALITY[quality][0]; qualityBusy = true; qualityAtOpen = quality;
+    toast('Building the scene again at ' + name + ' quality\u2026'); document.body.style.cursor = 'progress';
+    const go = () => { try { wasm.el_quality(quality); } finally { qualityBusy = false; document.body.style.cursor = ''; toast('Render quality: ' + name + '. The scene is rebuilt.' + said, 2400); } };
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30)));
+  };
+  setInterval(() => { if (dlg.open === 'settings' && !qualityBusy) showHeld(); }, 500);
+  let hideSrc = 0;
+  try { hideSrc = (+localStorage.getItem('electroliner.hideSrc') || 0) & 0xffff; } catch (x) {}
+  const setHide = (mask) => {
+    hideSrc = mask & 0xffff;
+    try { localStorage.setItem('electroliner.hideSrc', String(hideSrc)); } catch (x) {}
+    toSim('el_hide_sources', hideSrc);
+    $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
+  };
+  // What is shown over the picture: the standard HUD (the speed, the power or brake and the lines under them; switching
+  // it off leaves the controls, the phone's pad and the help where they are), the High-vis HUD, the stop areas and the
+  // name boards in the scene (all on unless
+  // switched off), and the bar with the time and date (on, but off to begin with on a phone, where there is little room).
+  // A choice made in Settings is kept in the browser, and only a choice: what 0.2.37-38 kept under 'electroliner.placards'
+  // and 'electroliner.stops' was written whether chosen or not, so it is not read.
+  // The names are the bits of the simulator's mask (el_placards): 1 the stations', 2 the landmarks', 4 the parks' and
+  // cemeteries', 8 the waters'. The first two are kept under 'electroliner.names' and the two added later under
+  // 'electroliner.areaNames', each written only when one of its own switches is used: a browser that kept the first
+  // before there were parks and waters to name has no second, and so has those two on, as everyone has to begin with.
+  // The switch towers' (16), added later again, are kept under a key of their own for the same reason
+  // ('electroliner.towerNames', '1' or '0', written only when its switch is used).
+  const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8, sw: 16 };
+  const view = { hud: true, hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 31, stops: true };
+  try {
+    const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
+    const sh = localStorage.getItem('electroliner.hud'); if (sh != null) view.hud = sh !== '0';
+    const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
+    const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 28) | ((+nm || 0) & 3);
+    const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 19) | ((+an || 0) & 12);
+    const tn = localStorage.getItem('electroliner.towerNames'); if (tn != null) view.names = (view.names & 15) | (tn === '0' ? 0 : 16);
+    const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
+  } catch (x) {}
+  const VIEWS = [
+    ['hud', 'Standard HUD', 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them; while the High-vis HUD is up, only the speed and the power and brake bar (the controls, the phone\'s pad and the help stay)'],
+    ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
+    ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
+    ['stops', 'Stop areas', "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
+    ['st', 'Station names', 'a name board over the track at each station'],
+    ['lm', 'Landmark names', 'the names of the landmark buildings in view, over their roofs'],
+    ['pk', 'Park and cemetery names', 'the names of the larger parks and cemeteries by the line, on green boards over their grounds'],
+    ['wa', 'Water names', 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
+    ['sw', 'Switch tower names', 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
+  ];
+  const viewOn = (k) => (k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
+  const setView = (k) => {
+    if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
+    if (k === 'hud') view.hud = !view.hud; else if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
+    try {                                                     // (kept only once chosen: until then the defaults hold, and a phone has its own)
+      if (k === 'hud') localStorage.setItem('electroliner.hud', view.hud ? '1' : '0');
+      if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
+      if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');
+      if (k === 'st' || k === 'lm') localStorage.setItem('electroliner.names', String(view.names & 3));
+      if (k === 'pk' || k === 'wa') localStorage.setItem('electroliner.areaNames', String(view.names & 12));
+      if (k === 'sw') localStorage.setItem('electroliner.towerNames', view.names & 16 ? '1' : '0');
+      if (k === 'stops') localStorage.setItem('electroliner.stopAreas', view.stops ? '1' : '0');
+    } catch (x) {}
+    $('clock').classList.toggle('hidden', !view.clock || view.hv);
+    $('hud').classList.toggle('hidden', !view.hud);
+    $('hud').classList.toggle('slim', view.hv);      // (the High-vis HUD has the rest: only the speed and the lever's bar here while it is up)
+    $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
+    toSim('el_placards', view.names);
+    $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
+  };
+  {
+    const body = $('settings').querySelector('.body');
+    // Render quality: a slider of four stops, each level's name over its stop and under it the most the page should hold at
+    // that level (QUALITY_MB: the program's memory and the mesh data together at the heaviest place on the line, the Loop,
+    // measured and rounded up; docs/DATA.md). The labels are set out over the travel of the slider's thumb (index.html).
+    // The group is headed Graphics (the owner, 23 December 2026), the slider keeps its own name on a line over it, and under
+    // it come the two switches of the dynamic lights.
+    let h = '<div class="grp">Graphics</div><div class="lbl">Render quality</div>';
+    h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
+      + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
+    h += '<div class="opt" data-beam="self"><span>Realistic headlights - your train<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. It casts no shadows</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-beam="other"><span>Realistic headlights - other trains<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains</small></span><i class="sw"></i></div>';
+    // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:
+    // "enable/disable tick box ... with volume slider for both main volume and music volume"). A slider's place is the
+    // square root of the level it sets, so that its middle is about half as loud and not nearly full.
+    h += '<div class="grp">Audio</div>'
+      + '<div class="aud" data-audio="sound"><label><input type="checkbox"><span>Sound<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Main volume"></div>'
+      + '<div class="aud" data-audio="music"><label><input type="checkbox"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Music volume"></div>';
+    h += '<div class="grp">Display</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
+    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+    h += '<div class="grp">Simulation</div><div class="lbl">\'L\' train traffic</div>'
+      + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-t="${i}">${n}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="\'L\' train traffic"></div><div class="tnow"></div>';
+    h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
+    for (const [grp, opts] of SOURCES) {
+      h += `<div class="grp">${grp}</div>`;
+      for (const [bit, name, what] of opts) h += `<div class="opt" data-bit="${bit}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+    }
+    body.innerHTML = h;
+    body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
+    body.querySelectorAll('.opt[data-view]').forEach((o) => { o.onclick = () => { if (settled()) setView(o.dataset.view); }; });
+    {
+      const S = window.ElSound, row = (k) => body.querySelector('.aud[data-audio="' + k + '"]');
+      const sb = row('sound').querySelector('input[type=checkbox]'), ss = row('sound').querySelector('input[type=range]');
+      const mb = row('music').querySelector('input[type=checkbox]'), ms = row('music').querySelector('input[type=range]');
+      ss.value = Math.round(Math.sqrt(S.volume()) * 100); ms.value = Math.round(Math.sqrt(S.musicVolume()) * 100);
+      sb.onclick = (e) => { if (!settled()) { e.preventDefault(); return; } toggleSound(); };
+      mb.onclick = (e) => {
+        if (!settled()) { e.preventDefault(); return; }
+        menuMusic = !menuMusic; try { localStorage.setItem('electroliner.menuMusic', menuMusic ? '1' : '0'); } catch (x) {}
+        soundShown(); titleTune();
+      };
+      const lev = (el) => (el.value / 100) ** 2;
+      ss.oninput = () => S.setVolume(lev(ss), false); ss.onchange = () => S.setVolume(lev(ss));
+      ms.oninput = () => S.setMusicVolume(lev(ms), false); ms.onchange = () => S.setMusicVolume(lev(ms));
+    }
+    body.querySelectorAll('.opt[data-beam]').forEach((o) => { o.onclick = () => { if (settled()) setBeam(o.dataset.beam, !beam[o.dataset.beam]); }; o.classList.toggle('on', beam[o.dataset.beam]); });
+    const qin = body.querySelector('.qual input');
+    qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
+    qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
+    body.querySelectorAll('.qual:not(.traf) .qt span').forEach((o) => { o.onclick = () => { if (settled()) setQuality(+o.dataset.q); }; });
+    showQuality(quality); showHeld();
+    const tin = body.querySelector('.qual.traf input');
+    tin.oninput = () => showTraffic(+tin.value); tin.onchange = () => setTraffic(+tin.value);
+    body.querySelectorAll('.qual.traf .qt span').forEach((o) => { o.onclick = () => { if (settled()) setTraffic(+o.dataset.t); }; });
+    showTraffic(traffic);
+    $('settings').querySelector('.all').onclick = () => { if (settled()) setHide(0); };
+    $('settings').querySelector('.ok').onclick = () => { if (settled()) showDlg(null); };
+    setHide(hideSrc); setView(null);
+  }
+  $('setbtn').onclick = () => showDlg('settings'); $('aboutbtn').onclick = openAbout;
+  // The timetable card of a scheduled run: its x puts it away; T, the tab in its place, or the pad's card button bring it
+  // back. A phone starts with it put away (there is little room over the picture).
+  const card = { open: !(touchy && Math.min(innerWidth, innerHeight) < 600) };
+  $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
+
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  // the free camera's (src/sim.h, KEY_CAM_*): held to move it; R takes it back to its station
+  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7 };
+  const keymap = () => (run && run.cam ? CAMKEYS : KEYS);
+  addEventListener('blur', () => { if (run && run.cam) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
+  const sound = window.ElSound;
+  // The page has one sound switch, kept and remembered by sound.js (it needs no simulator and no sound begun): Q in a run (Z
+  // with the free camera, whose Q is a move) and on the title screen and in the chooser, the pad's Sound button, and the
+  // speaker button on the title screen and in the chooser. Whatever changes it, every one of them shows it.
+  const soundShown = () => {
+    const on = !!sound && sound.isOn();
+    for (const b of document.querySelectorAll('.mute, #padsound, #padsoundc')) { b.classList.toggle('lit', on); if (b.classList.contains('mute')) b.setAttribute('aria-pressed', String(on)); }
+    const so = $('settings').querySelector('.aud[data-audio="sound"]'), mo = $('settings').querySelector('.aud[data-audio="music"]');
+    if (so) { so.querySelector('input[type=checkbox]').checked = on; so.querySelector('input[type=range]').disabled = !on; }
+    if (mo) { mo.querySelector('input[type=checkbox]').checked = menuMusic; mo.querySelector('input[type=range]').disabled = !on || !menuMusic; mo.classList.toggle('dis', !on); }      // (no music with the sound off, whatever this says)
+  };
+  const toggleSound = () => { if (!sound) return; sound.toggle(); soundShown(); titleTune(); };
+  // A browser lets sound begin only on the user's own act: a key, a click, a finger lifted from the screen (on a touch
+  // screen a finger coming down does not count, so the sound is started on its lifting too: before, a phone had none).
+  // An iPhone's silent switch mutes a page's sound unless it asks to play as media does.
+  if (sound) {
+    for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(ev, () => sound.start());
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+  // Keep the screen awake while the page is open, as a playing video does (the Screen Wake Lock; asked for on the user's first
+  // act, and again whenever the page comes back into view, since the browser lets it go when the page is hidden)
+  let wakeLock = null;
+  const keepAwake = () => {
+    if (!('wakeLock' in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
+    navigator.wakeLock.request('screen').then((l) => { wakeLock = l; }).catch(() => {});
+  };
+  for (const ev of ['pointerup', 'keydown', 'click']) addEventListener(ev, keepAwake);
+  document.addEventListener('visibilitychange', keepAwake);
+  addEventListener('keydown', (e) => {
+    if (loadingUp()) return;
+    if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
+    if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }
+    if (e.code === 'KeyI' && !e.repeat) { openAbout(); return; }
+    const typing = !!e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    if (title.open) {      // the title screen: Enter or Space is Start, unless a button has the focus and takes the key itself; Q the sound; nothing else
+      if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && !e.repeat && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); showTitle(false); }
+      if (e.code === 'KeyQ' && !e.repeat) toggleSound();
+      return;
+    }
+    if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else if (menu.open) leaveMenu(); else openMenu(true); return; }
+    if (menu.open) { if (e.code === 'KeyQ' && !e.repeat && !typing) toggleSound(); return; }
+    if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
+    if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
+    if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
+    if (e.code === (run && run.cam ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { toggleSound(); return; }      // (Q takes the free camera down)
+    if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
+      wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
+    }
+    if (e.code === 'KeyR' && run && run.free && !e.repeat) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
+    const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
+  });
+  addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
+  // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
+  // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
+  const fsEl = document.documentElement;
+  const fsCan = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const toggleFull = () => {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
+    } catch (x) {}
+  };
+  if (!fsCan) document.body.classList.add('nofs');
+  addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && fsCan && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) toggleFull(); });
+  $('helpfull').addEventListener('click', toggleFull); $('helpfullc').addEventListener('click', toggleFull); $('padfull').addEventListener('click', toggleFull); $('fullbtn').addEventListener('click', toggleFull);
+  // The keys in the help are buttons too: each sends its key, a held one (power, brake, horn) for as long as it is held
+  const sendKey = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+  document.querySelectorAll('#help kbd[data-key]').forEach((b) => {
+    const code = b.dataset.key, hold = 'hold' in b.dataset;
+    b.addEventListener('pointerdown', (e) => { if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('on'); sendKey(code, 'keydown'); if (!hold) sendKey(code, 'keyup'); });
+    const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) sendKey(code, 'keyup'); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+  });
+  // ---- phones and tablets ----
+  // A control pad of icons stands in for the keys (each button sends its key, so everything else is as on a keyboard), a
+  // finger on the picture turns the view, and a phone held upright has the whole page turned on its side: the picture is
+  // always wider than it is tall, and the user turns the phone.
+  const stage = $('stage');
+  const layout = () => {
+    turned = touchy && innerHeight > innerWidth * 1.05 && !title.open;      // (the title screen stands as the phone is held; the chooser, the loading of a run and the run are turned)
+    stage.style.cssText = turned ? `inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)` : '';
+    if (loadEl) loadEl.style.cssText = stage.style.cssText;      // (the loading screen lies over the stage, not in it)
+    // The menu is always laid out side by side (trains, timetable, map), never stacked for a narrow screen, and scaled down
+    // to the screen's long side: on a tablet drawn at least 1040 px wide and 560 high, as on a desktop; on a phone, which has
+    // a layout of its own (larger type, narrower columns: index.html, body.phone), at least 780 by 420, so that it is scaled
+    // down little (drawn as a tablet's, its type came out at two thirds of its size and its fields ran under the Start button).
+    const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
+    const phone = touchy && Math.min(W, H) < 600;                                 // (a phone: no timetable card over the picture)
+    mscale = touchy ? Math.min(1, W / (phone ? 780 : 1040), H / (phone ? 420 : 560)) : 1;
+    document.body.classList.toggle('phone', phone);
+    $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
+    if (menu.open) refresh();                       // the maps are drawn to the menu's new size
+  };
+  if (touchy) {
+    document.body.classList.add('touch'); $('menu').appendChild($('morecue')); $('mapwrap').appendChild($('start')); $('sched').size = 1;      /* (one row high, like the other fields: a tap opens the full list in the page's own picker) */ layout();      // (the Start button under the map: index.html, #mapwrap #start)
+    addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
+    const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+    document.querySelectorAll('#pad [data-key]').forEach((b) => {
+      const code = b.dataset.key, hold = 'hold' in b.dataset;
+      if ('toggle' in b.dataset) {              // on until pressed again (the free camera's speed)
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.toggle('lit'); send(code, b.classList.contains('lit') ? 'keydown' : 'keyup'); });
+        b.addEventListener('contextmenu', (e) => e.preventDefault());
+        return;
+      }
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('on'); send(code, 'keydown'); if (!hold) send(code, 'keyup'); });
+      const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) send(code, 'keyup'); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    $('padbell').addEventListener('pointerdown', () => $('padbell').classList.toggle('lit'));
+    const soundLit = () => { for (const id of ['padsound', 'padsoundc']) $(id).classList.toggle('lit', !!sound && sound.isOn()); }; soundLit();
+    for (const id of ['padsound', 'padsoundc']) $(id).addEventListener('pointerup', () => setTimeout(soundLit, 0));
+    // The lists, the date and the time are chosen from a panel of the page's own (#pick), which is turned with the page: the
+    // browser's own pickers for a select or a date open upright whichever way the page is turned.
+    const pick = $('pick'), pcols = pick.querySelector('.cols'); let pickDone = null;
+    const closePick = () => { pick.classList.remove('on'); pickDone = null; };
+    const openPick = (title, cols, done) => {
+      pick.querySelector('.ttl').textContent = title; pcols.innerHTML = '';
+      const state = cols.map((c) => c.value), single = cols.length === 1;
+      cols.forEach((c, ci) => {
+        const col = document.createElement('div'); col.className = 'col';
+        for (const it of c.items) {
+          const d = document.createElement('div'); d.className = 'it' + (String(it.value) === String(c.value) ? ' on' : ''); d.textContent = it.label;
+          d.onclick = () => {
+            state[ci] = it.value;
+            if (single) { closePick(); done(state); return; }
+            col.querySelectorAll('.it.on').forEach((x) => x.classList.remove('on')); d.classList.add('on');
+          };
+          col.appendChild(d);
+        }
+        pcols.appendChild(col);
+      });
+      pick.querySelector('.ok').style.display = single ? 'none' : '';
+      pickDone = () => done(state);
+      pick.classList.add('on');
+      pcols.querySelectorAll('.col').forEach((col) => { const on = col.querySelector('.it.on'); if (on) col.scrollTop = on.offsetTop - col.offsetTop - col.clientHeight / 2 + on.clientHeight / 2; });
+    };
+    pick.querySelector('.cancel').onclick = closePick;
+    pick.querySelector('.ok').onclick = () => { const f = pickDone; closePick(); if (f) f(); };
+    pick.addEventListener('click', (e) => { if (e.target === pick) closePick(); });
+    const fire = (el) => el.dispatchEvent(new Event('change'));
+    for (const id of ['line', 'sched', 'from', 'to']) {      // (the Route list too: it was left out, and with the lists' own touches switched off in the page's style a tap on it did nothing)
+      const sel = $(id); sel.tabIndex = -1;
+      sel.parentElement.addEventListener('click', () => {
+        if (sel.disabled) return;
+        const items = [...sel.options].filter((o) => !o.disabled).map((o) => ({ label: o.textContent, value: o.value }));
+        openPick(sel.parentElement.querySelector('label').textContent, [{ items, value: sel.value }], ([v]) => { sel.value = v; fire(sel); });
+      });
+    }
+    const two = (n) => String(n).padStart(2, '0'), MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    $('date').tabIndex = $('time').tabIndex = -1;
+    $('date').parentElement.addEventListener('click', () => {
+      const el = $('date'); if (el.disabled) return;
+      const [y, m, d] = (el.value || '1950-06-06').split('-').map(Number);
+      openPick('Date', [
+        { items: MONTHS.map((n, i) => ({ label: n, value: i + 1 })), value: m },
+        { items: Array.from({ length: 31 }, (x, i) => ({ label: String(i + 1), value: i + 1 })), value: d },
+        { items: Array.from({ length: 23 }, (x, i) => ({ label: String(1941 + i), value: 1941 + i })), value: y }], ([mm, dd, yy]) => {
+        dd = Math.min(+dd, new Date(Date.UTC(+yy, +mm, 0)).getUTCDate());                       // (the 31st of a short month: its last day)
+        let v = `${yy}-${two(mm)}-${two(dd)}`; if (v < el.min) v = el.min; if (v > el.max) v = el.max;
+        el.value = v; fire(el);
+      });
+    });
+    $('time').parentElement.addEventListener('click', () => {
+      const el = $('time'); if (el.disabled) return;
+      const [hh, mi] = (el.value || '09:00').split(':').map(Number);
+      const mins = Array.from({ length: 12 }, (x, i) => i * 5); if (mi % 5) { mins.push(mi); mins.sort((a, b) => a - b); }
+      openPick('Time', [
+        { items: Array.from({ length: 24 }, (x, i) => ({ label: (i % 12 || 12) + (i < 12 ? ' a.m.' : ' p.m.'), value: i })), value: hh },
+        { items: mins.map((n) => ({ label: ':' + two(n), value: n })), value: mi }], ([h2, m2]) => { el.value = two(h2) + ':' + two(m2); fire(el); });
+    });
+    // going full screen and asking for a level picture, where the browser allows either (it may not: the turn above covers that)
+    $('start').addEventListener('click', () => {
+      const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
+      try { const pr = fs && fs.call(el); if (pr && pr.then) pr.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (x) {}
+    });
+  }
+  // free look: drag with the right button to turn the view; changing camera (C) or a right double-click looks ahead again
+  const look = { yaw: 0, pitch: 0, drag: null };
+  resetLook = () => { look.yaw = look.pitch = 0; };      // a new run starts looking ahead (the simulator resets its own camera in el_configure)
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 2 || e.pointerType === 'touch') { look.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!look.drag) return;
+    let mx = e.clientX - look.drag[0], my = e.clientY - look.drag[1]; if (turned) [mx, my] = [my, -mx];       // (the page turned on its side: so is the finger's path)
+    look.yaw += mx * 0.0035; look.pitch = Math.max(-1.45, Math.min(1.45, look.pitch - my * 0.0035));
+    look.drag = [e.clientX, e.clientY];
+    wasm.el_look(look.yaw, look.pitch);
+  });
+  canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
+  canvas.addEventListener('pointercancel', () => { look.drag = null; });
+  canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
+  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm && !loadingUp()) wasm.el_look(0, 0); } });
+
+  // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
+  // timetable, or for a run without one every stop from where it starts to where it is bound.
+  let saKey = null;
+  afterRestart = () => { saKey = null; };      // (what Settings holds is put to each simulator as it is started: settingsToSim)
+  // The run's stops go to the simulator whether or not their areas are shown: its next stop (both HUDs) is the next of them
+  const stopAreas = () => {
+    let list = [];
+    if (run && run.cfg) {
+      if (run.sched) list = run.sched.stops.map((st) => st.i).filter((i) => i >= 0);
+      else { const a = Math.min(run.cfg[0], run.cfg[1]), b = Math.max(run.cfg[0], run.cfg[1]); for (let i = a; i <= b; i++) list.push(i); }
+    }
+    const key = (view.stops ? '1:' : '0:') + list.join(',');
+    if (key === saKey || !wasm.el_stop_areas) return;
+    saKey = key; wasm.el_stop_areas(view.stops ? 1 : 0); for (const i of list) wasm.el_stop_area(i);
+  };
+  // The High-vis HUD: the next stop, the next signal (drawn showing its aspect) and the next speed restriction (its
+  // board), each with how far off it is in large figures; feet within 1000 ft, miles beyond.
+  const hvEl = { lens: null, halo: null, mins: -1, key: '', tick: 0 };
+  const hvPanel = (h, over) => {
+    const on = view.hv && !!run && !menu.open && !dlg.open, hv = $('hv');
+    hv.classList.toggle('hidden', !on);
+    // (where the panels stand is measured off the page, which makes the browser lay it out: when one of them comes or goes or the window changes, and five times a second besides, not every frame)
+    const key = on + $('sheet').className + innerWidth + 'x' + innerHeight, due = key !== hvEl.key || ++hvEl.tick % 12 === 0; if (key !== hvEl.key) { hvEl.key = key; hvEl.tick = 0; }
+    if (due) placeCard(on ? hv : null);
+    if (!on) return;
+    if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
+    const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), 'ft'] : [(m / 1609.344).toFixed(2), 'mi']);
+    {   // the time, and the day under it (the time-and-date bar is not shown with the panel)
+      const t = clock12(h[13]), sp = t.lastIndexOf(' '), mins = Math.floor(h[13] / 60);
+      $('hvtmd').textContent = sp > 0 ? t.slice(0, sp) : t; $('hvtmu').textContent = sp > 0 ? t.slice(sp + 1) : '';
+      $('hvtmt').textContent = run && run.date ? longDate(run.date) : '';
+      if (mins !== hvEl.mins) {
+        hvEl.mins = mins;
+        const hand = (a, r) => (20 + r * Math.sin(a)).toFixed(2) + ' ' + (20 - r * Math.cos(a)).toFixed(2);
+        const m = mins % 60, hr = (mins / 60) % 12;
+        $('hvhands').setAttribute('d', 'M20 20L' + hand(hr / 12 * 2 * Math.PI, 9) + 'M20 20L' + hand(m / 60 * 2 * Math.PI, 13.5));
+      }
+    }
+    const ns = h[25] | 0, stOk = h[8] >= 0 && ns > 0 && !!STATIONS[ns - 1];
+    $('hvst').classList.toggle('hidden', !stOk);
+    if (stOk) { const [n, u] = dist(h[8]); $('hvstn').textContent = STATIONS[ns - 1]; $('hvstd').textContent = n; $('hvstu').textContent = u; }
+    const a = h[16] | 0, sgOk = h[16] >= 0;
+    $('hvsg').classList.toggle('hidden', !sgOk);
+    if (sgOk) {
+      const [n, u] = dist(h[17]), col = ['#3ddc6a', '#f2c230', '#ff3b24'];
+      $('hvsgd').textContent = n; $('hvsgu').textContent = u;
+      const t = $('hvsgt'); t.textContent = ['clear', 'caution: train two blocks ahead', 'stop: train in the block ahead'][a]; t.style.color = col[a];
+      hvEl.lens.forEach((c, k) => { c.style.fill = k === a ? col[k] : ''; });
+      hvEl.halo.forEach((c, k) => { c.style.opacity = k === a ? '.38' : ''; });
+    }
+    const nxt = h[19] > 0, cur = h[18] > 0, lmOk = nxt || cur;      // the next restriction; else the one in force, if any
+    $('hvlm').classList.toggle('hidden', !lmOk);
+    if (lmOk) {
+      $('hvlmf').textContent = Math.round((nxt ? h[19] : h[18]) / 0.44704);
+      if (nxt) { const [n, u] = dist(h[20]); $('hvlmd').textContent = n; $('hvlmu').textContent = u; $('hvlmt').textContent = 'restricted to ' + Math.round(h[19] / 0.44704) + ' mph ahead'; }
+      else { $('hvlmd').textContent = Math.round(h[18] / 0.44704); $('hvlmu').textContent = 'mph'; $('hvlmt').textContent = 'in force now'; }
+      $('hvlmt').style.color = over ? '#ff5a3c' : '';
+    }
+    // on a phone or tablet the panel is scaled to stand clear above the pad's buttons: on a tablet (upper left) above the
+    // buttons on the left; on a phone (upper right) above those on the right, the bell the highest of them since the horn
+    // and bell moved over (0.2.40). From 1 on a tablet and .75 on a phone (a quarter larger since 0.2.58: at its fullest it
+    // reaches down to those buttons) down to .4 at the least.
+    if (!due) return;
+    if (document.body.classList.contains('touch')) {
+      const phone = document.body.classList.contains('phone'), stageH = $('stage').clientHeight || innerHeight, stageW = $('stage').clientWidth || innerWidth;
+      const tops = [...document.querySelectorAll('#pad button')].filter((b) => b.offsetParent !== null && (stageLeft(b) > stageW / 2) === phone).map(stageTop);
+      const below = tops.length ? Math.min(...tops) : stageH - 192 - 44;
+      const s = Math.max(0.4, Math.min(phone ? 0.75 : 1.0, (below - 6) / Math.max(1, hv.offsetHeight)));
+      hv.style.transform = 'scale(' + s.toFixed(3) + ')';
+    } else hv.style.transform = '';
+  };
+  // The timetable card (or its tab) stands at the upper right and stops short of the help box at the foot of the screen,
+  // its list scrolling within it if it is longer. On a phone there is little room above the pad's power and brake
+  // buttons, and the High-vis HUD stands over them: the card stands at the top beside them instead, right of the pad's
+  // buttons on the left, down to the speed box.
+  const scaleOf = (el) => { const m = getComputedStyle(el).transform; return m && m !== 'none' ? Math.hypot(...new DOMMatrixReadOnly(m).toFloat64Array().slice(0, 2)) : 1; };
+  const stageLeft = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[0], toStage(r.right, r.bottom)[0]); };
+  const stageTop = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[1], toStage(r.right, r.bottom)[1]); };
+  const placeCard = (hv) => {
+    const sheet = $('sheet'), list = $('sheetbody'), help = $('help'), stage = $('stage');
+    const touch = document.body.classList.contains('touch'), edge = touch ? 8 : 16, top = touch ? 8 : 14;      // (as the page's style sets them)
+    const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
+    const helpOn = getComputedStyle(help).display !== 'none';
+    let right = edge, limit = helpOn ? stageH - 16 - help.offsetHeight - 14 : stageH - (touch ? 250 : 16);      // the help box stands 16 px off the foot
+    const go = touch && document.querySelector('#pad .go');
+    const phoneHv = hv && document.body.classList.contains('phone');
+    if (go && go.offsetParent !== null && (limit - top < 120 || phoneHv)) {
+      const hud = $('hud');
+      const leftmost = Math.min(...[...document.querySelectorAll('#pad .go, #pad .emg, #pad [data-key="KeyH"], #padbell')].filter((b) => b.offsetParent !== null).map(stageLeft));
+      right = Math.max(edge, stageW - leftmost + 8, phoneHv ? edge + hv.offsetWidth * scaleOf(hv) + 8 : 0);
+      limit = stageH - 8 - hud.offsetHeight * scaleOf(hud) - 8;
+    }
+    sheet.style.right = right !== edge ? right + 'px' : '';
+    if (sheet.classList.contains('hidden')) return;
+    const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
+  };
+  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
+  // A free run has no timetable, but its card too: the run's stations in the order it reaches them, how far ahead each
+  // lies, and where it stopped (a phone's menu starts with a free run, and the pad's card button showed nothing)
+  function freeCard(cfg) {
+    const a = cfg[0], b = cfg[1], d = b >= a ? 1 : -1, stops = [];
+    for (let i = a; d > 0 ? i <= b : i >= b; i += d) if (STATIONS[i] && ST[i]) stops.push({ i, name: STATIONS[i], s: ST[i].s, stopped: false });
+    return { dir: d, stops, tick: 0, html: '', what: menu.kind ? menu.kind.name : '' };
+  }
+  // A dispatcher's order (into the passing track and wait: a better train is to go by), as a notice of its own at the top of
+  // the view, made as the update notice is. The small HUD's line for it is hidden while the High-vis HUD is up (the default),
+  // so an order went unseen and the train was simply switched aside. It was first tried as a row of the High-vis HUD; the
+  // owner (24 December 2026): "you can't pack the high vis HUD with text. Put a text field (as update notice?)". It stands
+  // while the order does, flashes a few times when it comes and at each change, takes no clicks, and "proceed" goes after
+  // twenty seconds.
+  const ordEl = { st: 0, t: 0, txt: '' };
+  const orderNotice = (h) => {
+    const st = run && !run.cam && !menu.open && !dlg.open && !(h[24] > 0) ? h[21] | 0 : 0, o = $('order');
+    if (st !== ordEl.st) { ordEl.st = st; ordEl.t = performance.now(); o.classList.remove('new'); if (st) { void o.offsetWidth; o.classList.add('new'); } }
+    const show = st === 1 || st === 2 || (st === 3 && performance.now() - ordEl.t < 20000) || st >= 4;
+    o.classList.toggle('on', show);
+    if (!show) return;
+    const no = 'No. ' + (h[23] | 0), d = h[22], far = d < 304.8 ? Math.max(0, Math.round(d / 0.3048 / 10) * 10) + ' ft' : (d / 1609.344).toFixed(2) + ' mi';
+    const txt = st === 1 ? (d > 1 ? 'Take the passing track in ' + far + ' and wait there. ' : 'Take the passing track here and wait in it. ') + no + ' is to pass you.'
+      : st === 2 ? 'In the clear. Wait here for ' + no + ' to pass.' : st === 3 ? no + ' has gone by. Proceed when the signal clears.'
+      // (after 0.2.82) a freight on its yard's tracks (src/sim.cpp, player_move_notice): out of the yard, and into it at the end of the run
+      : st === 4 ? 'Main line clear. Leave the yard at 10 mph' + (d > 1 ? ': main line in ' + far + '.' : '.')
+      : st === 5 ? 'Hold in the yard. ' + (h[23] > 0 ? no + ' is due on the main line.' : 'The main line is not clear.')
+      : st === 6 ? 'Yard switch in ' + far + '. Come down to 10 mph for it.'
+      : st === 7 ? (d > 1 ? 'Run on past the crossover: ' + far + ' more, then stop.' : 'Clear of the crossover. Stop here.')
+      : st === 8 ? (d > 1 ? 'Back through the crossover (power backs the train): ' + far + ' more, then stop.' : 'Clear of the switch. Stop here.')
+      : (d > 45 ? 'Into the yard track at 10 mph. Stop in ' + far + '.' : 'Stop here: the yard track.');
+    if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
+  };
+  const hud = () => {
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 26);       // HUD_COUNT (src/sim.h)
+    orderNotice(h);
+    if (run && run.cam) {
+      let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
+      $('clock').classList.toggle('hidden', !(view.clock || view.hv));
+      $('clock').textContent = clock12(h[13]) + ' · ' + longDate(run.date) + ' · near ' + near.name;
+      rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;
+      if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
+      return;
+    }
+    const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
+    $('mph').textContent = Math.round(mph);
+    const over = lim > 0 && mph > lim + 1;
+    $('mph').style.color = over ? '#ff5a3c' : '';
+    $('limit').style.color = over ? '#ff5a3c' : '';
+    $('limit').textContent = (over ? 'OVER SPEED: ' : '') + (lim > 0 ? 'restricted to ' + Math.round(lim) + ' mph' : 'no speed restriction') + (h[19] > 0 ? ' · ' + Math.round(h[19] / 0.44704) + ' in ' + (h[20] / 1609.344).toFixed(2) + ' mi' : '');
+    const lever = h[4];
+    $('state').textContent = h[9] ? 'EMERGENCY' : lever > 0.01 ? 'power ' + Math.round(lever * 100) + '%' : lever < -0.01 ? 'brake ' + Math.round(-lever * 100) + '%' : 'coasting';
+    const bar = $('leverbar');
+    bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
+    bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
+    $('pos').textContent = (h[1] / 1609.344).toFixed(2) + ' of ' + (h[2] / 1609.344).toFixed(2) + ' mi';
+    $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
+    // the next stop of the run's own timetable (the simulator skips the stations it does not call at), by name
+    const nextStop = () => h[8] >= 0 ? 'next stop ' + ((h[25] | 0) > 0 && STATIONS[(h[25] | 0) - 1] ? STATIONS[(h[25] | 0) - 1] + ', ' : '') + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
+    $('next').textContent = nextStop();
+    const sig = $('sig');
+    if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">TURNING THE TRAIN</b> ' + (h[24] === 1 ? 'running south into the centre track' : (h[24] === 2 || h[24] === 5) ? 'the motorman is walking through to the other cab' : h[24] === 3 ? 'in the other cab; waiting for the road to the northbound platform' : 'coming up to the northbound platform: the train is yours when it stops');
+    else if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
+      const no = 'No. ' + (h[23] | 0);
+      sig.innerHTML = '<b style="color:#f2c230">ORDER</b> ' + (h[21] === 1 ? 'take the passing track in ' + (h[22] / 1609.344).toFixed(2) + ' mi and wait there: ' + no + ' is to pass you'
+        : h[21] === 2 ? 'in the clear: wait on the passing track for ' + no : no + ' has gone by: proceed when the signal clears');
+    } else if (h[16] >= 0) {
+      const a = h[16] | 0, name = ['clear', 'caution: train two blocks ahead', 'STOP: train in the block ahead'][a];
+      sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>signal in ' + (h[17] / 1609.344).toFixed(2) + ' mi: ' + name;
+    } else sig.textContent = '';
+    if (h[10]) {
+      const arrived = h[10] === h[12] && h[11] > 0;
+      $('state').textContent = (arrived ? 'Arrived at ' : 'Stopped at ') + STATIONS[h[10] - 1] + (h[11] > 0 ? ' ✓' : '');
+      $('next').textContent = arrived ? 'run complete — Esc for the menu' : nextStop() + (h[11] > 0 ? ' · stops made: ' + (h[11] | 0) : ' · for ' + STATIONS[h[12] - 1]);
+      // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
+      if (arrived && run && run.cfg && !menu.open) {
+        const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);
+        if (!wrong) {
+          run.turn = run.turn || performance.now();
+          const wait = 12 - (performance.now() - run.turn) / 1000;
+          $('next').textContent = 'run complete — changing ends in ' + Math.max(0, Math.ceil(wait)) + ' s for ' + STATIONS[back[1]];
+          if (wait <= 0) {
+            run.cfg = [back[0], back[1], run.cfg[2], run.cfg[3], h[13], run.cfg[5]];
+            wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.free = freeCard(run.cfg); run.turn = 0;
+            look.yaw = look.pitch = 0;
+          }
+        }
+      } else if (run) run.turn = 0;
+    }
+    const sh = run && run.sched, fr = run && !run.sched && run.free, any = !!(sh || fr);
+    $('sheet').classList.toggle('hidden', !any || menu.open || !card.open);
+    $('sheettab').classList.toggle('hidden', !any || menu.open || card.open); $('padcard').classList.toggle('lit', any && card.open);
+    hvPanel(h, over); stopAreas();
+    if (sh) {
+      const now = h[13], mmss = (d) => { d = Math.abs(Math.round(d)); return Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0'); };
+      // standing at a scheduled stop: note when the train came to rest there
+      const here = h[10] ? sh.stops.find((st) => st.i === h[10] - 1) : null;
+      if (here && here.at == null) here.at = now;
+      const left = sh.stops[0].t - now, moving = Math.abs(h[0]) > 0.05 || !h[10];
+      const rows = sh.stops.map((st, k) => {
+        let note = '', cls = 'dim';
+        if (k === 0) { note = moving || left <= 0 ? 'left' : 'leaves in ' + mmss(left); if (!moving && left <= 0) { note = 'due out'; cls = 'late'; } }
+        else if (st.at != null) { const d = st.at - st.t; note = Math.abs(d) < 30 ? 'on time' : mmss(d) + (d > 0 ? ' late' : ' early'); cls = d >= 30 ? 'late' : 'ok'; }
+        else { const d = st.t - now; note = d >= 0 ? 'in ' + mmss(d) : mmss(d) + ' overdue'; cls = d >= 0 ? 'dim' : 'late'; }
+        return `<div class="r"><span>${st.name}</span><span>${clock12(st.t).replace(' a.m.', 'a').replace(' p.m.', 'p')}</span><span class="${cls}">${note}</span></div>`;
+      }).join('');
+      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">' + (sh.what === 'Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">' + (sh.what === 'Evanston Express' ? 'North-South service, Aug. 1, 1949' : 'Timetable G-54') + ' · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheetbody').innerHTML = sh.html; }
+    }
+    if (fr) {
+      if (h[10]) { const st = fr.stops.find((x) => x.i === h[10] - 1); if (st) st.stopped = true; }
+      if (++fr.tick % 10 === 1 || !fr.html) {
+        const rows = fr.stops.map((st) => {
+          // (the place the simulator gives as next: by its own figure, which for a freight's yard is as far as where the train is to stand in it)
+          const ahead = h[25] > 0 && st.i === h[25] - 1 && h[8] > 0 ? h[8] : (st.s - h[1]) * fr.dir; let note = (Math.max(0, ahead) / 1609.344).toFixed(2) + ' mi', cls = 'dim';
+          if (h[10] && st.i === h[10] - 1) { note = 'here'; cls = 'ok'; } else if (st.stopped) { note = 'stopped'; cls = 'ok'; } else if (ahead < -30) note = 'passed';
+          return `<div class="r"><span>${st.name}</span><span></span><span class="${cls}">${note}</span></div>`;
+        }).join('');
+        fr.html = '<div class="co">' + (fr.what === 'CTA Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Free run — ' + (fr.what || 'Electroliner') +
+          '</div><div class="h"><span>STATION</span><span></span><span>AHEAD</span></div>' + rows + '<div class="f">No timetable · ' + (run ? longDate(run.date) : '') + '</div>';
+        $('sheetbody').innerHTML = fr.html;
+      }
+    }
+    $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
+    rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
+    if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
+    $('clock').textContent = clock12(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · to ' + STATIONS[h[12] - 1];
+  };
+
+  let last = performance.now();
+  // Out of sight (a phone's page put in the background, another tab or app in front): the run stands still and is silent
+  // until the page is seen again, and goes on at once when it is. The frames stop of themselves while the page is hidden,
+  // but the sound played on: the audio is suspended and taken up again (the title screen's music with it, which runs on
+  // the same context), and the first frame back takes no time. (If the browser will not take the audio up without a
+  // touch, the next touch does: sound.start() on a gesture.)
+  let away = false;
+  const awayNow = (hid) => {
+    if (hid === away) return; away = hid;
+    const c = sound && sound.ctx;
+    // (An iPhone shows its "now playing" control for a page that plays as media, which this page asks to do so that the
+    // silent switch does not mute it: left as it was, the control stayed up over a page put out of sight, at the menu as
+    // in a run. Out of sight the page gives that up as well as stopping its sound, and asks for it again when seen.)
+    const session = (type) => { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (x) {} };
+    if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } session('auto'); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch (x) {} }
+    else { last = performance.now(); session('playback'); if (c && c.state !== 'running' && c.state !== 'closed') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
+  };
+  // Why the page is away, each reason set and cleared by its own sign: `hidden` the browser says the page is out of sight (a
+  // tab changed, the phone locked, another app brought up); `blur` the window lost the focus on a touch device (the app
+  // switcher, the Control Centre or the notifications drawn over the page, a call: an iPhone does not call the page hidden
+  // for these, and before the run went on under them); `stall` no frame was drawn for two seconds though the page thinks
+  // itself seen (whatever the system gave no sign of). A touch or a key on the page ends the last two: a page being
+  // touched is in front, whatever sign failed to come.
+  const gone = { hidden: document.hidden, blur: false, stall: false };
+  const goneSet = (why, v) => { gone[why] = v; const g = gone.hidden || gone.blur || gone.stall; $('heldnote').style.display = g && run && !menu.open && !dlg.open ? 'block' : ''; awayNow(g); };      // ("Paused" over a run held in sight)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) gone.blur = gone.stall = false; goneSet('hidden', document.hidden); });
+  addEventListener('blur', () => { if (touchy) goneSet('blur', true); });
+  addEventListener('focus', () => goneSet('blur', false));
+  document.addEventListener('freeze', () => goneSet('stall', true)); document.addEventListener('resume', () => goneSet('stall', false));
+  for (const ev of ['pointerdown', 'touchstart', 'keydown']) addEventListener(ev, () => { if (gone.blur || gone.stall) { gone.blur = false; goneSet('stall', false); } }, true);
+  // Nothing to be heard for a while (the menu or a panel open over a run, the sound switched off, the title screen with its
+  // music silent): the audio is suspended then too, so that the phone does not show the page as playing while it is
+  // silent. It is taken up again by the same touch or key that brings sound back (sound.start() on every gesture).
+  let quiet = 0;
+  setInterval(() => {
+    const c = sound && sound.ctx; if (!c || away) return;
+    const wanted = sound.isOn() && ((run && !menu.open && !dlg.open && wasm) || (window.titleMusic && window.titleMusic.playing));
+    if (wanted) { quiet = 0; if (c.state === 'suspended') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } return; }
+    if (++quiet >= 3 && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} }
+  }, 1000);
+  addEventListener('pagehide', () => goneSet('hidden', true)); addEventListener('pageshow', () => { gone.blur = gone.stall = false; goneSet('hidden', document.hidden); });
+  // (no frame drawn between two of these seconds running, with the frames begun: the page is not being shown)
+  let frames = 0, framesSeen = 0, idle = 0;
+  setInterval(() => { if (!frames || away) { framesSeen = frames; idle = 0; return; } idle = frames === framesSeen ? idle + 1 : 0; framesSeen = frames; if (idle >= 2) goneSet('stall', true); }, 1000);
+  // ---- The frame rate (the ` key, or ?fps in the page's address; not in Settings) ----
+  // For finding out what a slow picture comes from: the frames in the last second and the longest of them, what the page itself took for a frame and what the graphics card took (where the browser
+  // will say), how much was drawn, at what size, and by what. Nothing of it is reckoned while it is not shown, and nothing leaves the page.
+  const rate = { on: /[?&]fps\b/.test(location.search), el: null, gaps: [], page: [], card: [], ask: [], shown: 0, ext: undefined, name: '' };
+  addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) { rate.on = !rate.on; if (rate.el) rate.el.style.display = rate.on ? '' : 'none'; rate.gaps = []; rate.page = []; rate.card = []; } });
+  const rateBegin = () => {
+    if (rate.ext === undefined) {
+      rate.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); const x = gl.getExtension('WEBGL_debug_renderer_info'); rate.name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).replace(/^ANGLE \((.*)\)$/, '$1');
+      rate.el = document.createElement('div'); rate.el.style.cssText = 'position:fixed;left:16px;bottom:108px;max-width:44ch;z-index:50;padding:5px 9px;background:rgba(0,0,0,.72);color:#dfe6ea;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none;border-radius:4px'; document.body.appendChild(rate.el);
+    }
+    if (!rate.ext || rate.ask.length > 4) return null; const q = gl.createQuery(); gl.beginQuery(rate.ext.TIME_ELAPSED_EXT, q); return q;
+  };
+  const rateEnd = (q, now, t0, then) => {
+    if (q) { gl.endQuery(rate.ext.TIME_ELAPSED_EXT); rate.ask.push(q); }
+    while (rate.ask.length && gl.getQueryParameter(rate.ask[0], gl.QUERY_RESULT_AVAILABLE)) { const d = rate.ask.shift(); if (!gl.getParameter(rate.ext.GPU_DISJOINT_EXT)) rate.card.push(gl.getQueryParameter(d, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(d); }
+    rate.gaps.push(now - then); rate.page.push(performance.now() - t0); if (now - rate.shown < 1000) return; rate.shown = now;
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), n = (x) => x.toFixed(1);
+    rate.el.textContent = n(1000 / mean(rate.gaps)) + ' frames a second, the longest ' + n(Math.max(...rate.gaps)) + ' ms\npage ' + n(mean(rate.page)) + ' ms, graphics ' + (rate.card.length ? n(mean(rate.card)) + ' ms' : 'not told') + '\n' + stats.draws + ' draws, ' + (stats.tris / 1e6).toFixed(2) + ' M triangles, '
+      + canvas.width + ' x ' + canvas.height + '\n' + rate.name;
+    rate.gaps = []; rate.page = []; rate.card = [];
+  };
+  const frame = (now) => {
+    const t0 = rate.on ? performance.now() : 0, asked = rate.on ? rateBegin() : null, dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
+    wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
+    if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || away); }
+    hud(); if (rate.on || asked) rateEnd(asked, now, t0, then);
+    requestAnimationFrame(frame);
+  };
+  simArrived = () => { document.body.classList.remove('nosim'); requestAnimationFrame((now) => { last = now; frame(now); }); };      // (its first frame takes no time: the wait for the simulator is not the run's)
+  window.electroliner = { wasm, stats, memory, menu, version, heldBytes, quality: () => quality };      // for checks from the console (wasm and memory are filled in when the simulator is started; heldBytes(): the program's memory and the mesh data held, in bytes)
+
+  // ---- the title screen ----
+  // What the page opens on (index.html: it is there from the first paint): the name, Start, Settings and About. Start goes to
+  // the chooser of trains, routes and times; the chooser's back button and Escape come back here while no run is in progress.
+  // Nothing of the simulator is loaded here or in the chooser. Its buttons are live once everything above is set up.
+  const showTitle = (on) => {
+    title.open = on; if (touchy) layout();
+    $('title').classList.toggle('hidden', !on); $('menu').classList.toggle('hidden', on);
+    if (!on) openMenu(true); else if (!touchy) $('titlestart').focus();
+    titleTune();
+  };
+  // Help: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
+  // camera, copied from there when first asked for, so that there is one text; the copies are not buttons), or, where a pad
+  // stands in for the keys, the pad's own buttons with their names
+  const openHelp = () => {
+    const body = $('helpdlg').querySelector('.body');
+    if (!body.firstChild) {
+      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); return c.innerHTML; };
+      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')))
+        .map((b) => '<span>' + b.querySelector('svg').outerHTML + b.getAttribute('aria-label') + '</span>').join('');
+      body.innerHTML = touchy
+        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again.</div>'
+        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div>';
+    }
+    showDlg('helpdlg');
+  };
+  // The music before a run, if the page has it (web/title_music.js: window.titleMusic with play(which tune), stop(seconds to
+  // fade in) and playing). Everything asked of it is asked here. There is music while the title screen or the chooser is up
+  // with no run in progress and none loading, the sound is on, and the user has touched the page (a browser lets sound begin
+  // only then): the title screen's own tune ('title') while the title screen is in sight with nothing over it, and the menus'
+  // ('menu') in the chooser and while Settings, Help or About is open over either; the one fades into the other. It is told
+  // to stop otherwise, in `fade` seconds where a run is being begun (the chooser's Start), else quickly. It is called
+  // wherever one of those changes: the title screen shown or left, a panel opened or shut, the sound switched, a run begun,
+  // the loading screen left.
+  let touched = false;
+  titleTune = (fade) => {
+    const tm = window.titleMusic; if (!tm) return;
+    const music = fade == null && touched && menuMusic && (title.open || menu.open || !!dlg.open) && !loadingUp() && !!sound && sound.isOn();      // (over a run as well, since 23 December 2026: the run is held while the menu or a panel is up, and its own sound with it)
+    try { if (music) tm.play(title.open && !dlg.open ? 'title' : 'menu'); else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
+  };
+  { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)
+    for (const ev of ['keydown', 'pointerup', 'click']) addEventListener(ev, first, true); }
+  for (const id of ['titlemute', 'menumute']) $(id).onclick = toggleSound;
+  for (const b of document.querySelectorAll('.dlg .ttl .mute')) b.onclick = () => { if (settled()) toggleSound(); };      // (the panels' own; not the tap that opened the panel)
+  soundShown();
+  $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout;
+  $('titlever').textContent = version ? 'version ' + version : '';
+  { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it
+  for (const b of document.querySelectorAll('#title button')) b.disabled = false;
+  if (!touchy) $('titlestart').focus();
+})();
