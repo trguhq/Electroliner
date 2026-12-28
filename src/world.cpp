@@ -2784,6 +2784,8 @@ static bool ground_here(const RouteData& rd, double x, double z, double& y) {
     double s, lat; route_locate(rd, x, z, s, lat); if (s < 0 || (int)(s / SECTION_LEN) != STREETS_SEC || m_abs(lat) >= STRIP_HALF) return false;
     y = world_stand(rd, x, z); return true;
 }
+// how far below a street's own grade (p.y) the foot of a post beside it goes where the street has no walk to stand on: 5 cm into the ground as it is drawn
+static double post_down(const RouteData& rd, V3 p) { double g; return ground_here(rd, p.x, p.z, g) ? m_clamp(p.y - g + 0.05, 0.2, 1.5) : 0.3; }
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
 // clear: the bank gives way where it would lie across another street's roadway, as the walk and the verge do (after 0.3.0: at Birch Road, 64.6 mi, a strip of bare earth lay across the mouth of the
@@ -4072,6 +4074,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
             if (pave_cut_at(*w.route, c.x, c.z)) continue;                         // nor where the street is part of one of Milwaukee's paved places (it is not drawn there)
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
+            if (!street_edge(road).walks) o.y -= post_down(*w.route, o + anchor);
             lamp_post(mb, lt, o, normalize(d), rt, ts < ROUTE_SOUTH0 + 4200, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
         }
         run += len;
@@ -4452,10 +4455,10 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
         const SceneJunction& J = sc.junctions[j];
         V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz};
         auto ground = [&](V3 p) { p.y = world_road_ground(w, p.x, p.z) + 0.16; return p; };
-        auto foot_at = [&](V3 p) { V3 q = ground(p); if (!walks_at(w, idx, p.x, p.z)) q.y -= 0.36; return q; };      // (a post's: on the walk, or 20 cm in the ground where the street there has none)
+        auto down = [&](V3 p) { if (walks_at(w, idx, p.x, p.z)) return 0.0; p.y -= 0.16; return 0.16 + post_down(*w.route, p); };      // (a post's foot: on the walk or, where the street there has none, in the ground)
         if (J.ctrl == 2) {
             for (int k = 0; k < 4; k++) {
-                V3 f = ground(world_signal_corner(J, k)) - anchor; const double dn = walks_at(w, idx, f.x + anchor.x, f.z + anchor.z) ? 0 : 0.36;      // (down to the ground where there is no walk)
+                V3 f = ground(world_signal_corner(J, k)); const double dn = down(f); f = f - anchor;
                 post(mb, f - V3{0, dn, 0}, SIGNAL_POST_H + dn, 0.07, green);
                 post(mb, f + V3{0, SIGNAL_POST_H, 0}, SIGNAL_HEAD_H, SIGNAL_HEAD_W / 2, olive);
                 mb.quad(f + V3{-0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, -0.2}, f + V3{-0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, 0.2}, f + V3{0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, 0.2}, f + V3{0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, -0.2}, olive);
@@ -4472,8 +4475,8 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
                 V3 u = ax == 0 ? a : b; double cross_hw = ax == 0 ? J.bw : J.aw, own_hw = ax == 0 ? J.aw : J.bw;
                 for (int sg = -1; sg <= 1; sg += 2) {                            // traffic coming in from the +sg side runs toward -sg
                     V3 fwd = u * -(double)sg, right = {-fwd.z, 0, fwd.x};
-                    V3 foot = foot_at(V3{J.x, 0, J.z} + u * (sg * (cross_hw + 2.6)) + right * (own_hw + 1.1)) - anchor;
-                    stop_sign(mb, foot, fwd * -1.0);
+                    V3 foot = ground(V3{J.x, 0, J.z} + u * (sg * (cross_hw + 2.6)) + right * (own_hw + 1.1)); foot.y -= down(foot);
+                    stop_sign(mb, foot - anchor, fwd * -1.0);
                 }
             }
         }
@@ -4484,7 +4487,7 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
             double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
             if (!(tlat > route_left(*w.route, ts) - 9 && tlat < 9) && !pave_blocked(*w.route, c.x, c.z)) {      // (nor in the roadway of one of Milwaukee's paved places)
                 V3 rt = normalize(V3{J.x - c.x, 0, J.z - c.z}) * -1.0;
-                lamp_post(mb, lt, ground(c) - V3{0, 0.16, 0} - anchor, b, rt, ts < ROUTE_SOUTH0 + 4200, ground(V3{J.x, 0, J.z}) + V3{0, 0.08, 0} - anchor);
+                c = ground(c); lamp_post(mb, lt, c - V3{0, m_max(0.16, down(c)), 0} - anchor, b, rt, ts < ROUTE_SOUTH0 + 4200, ground(V3{J.x, 0, J.z}) + V3{0, 0.08, 0} - anchor);
             }
         }
     }
