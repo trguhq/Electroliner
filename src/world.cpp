@@ -2771,6 +2771,13 @@ static Col bank_colour(const RouteData& rd, double x, double z, double steep = 0
     double fs, clear = track_clear(rd, x, z, &fs); const int f = clear < 3.4 ? 0 : field_at(x, z);
     return f ? field_land(f, x, z) : snowed(clear < 3.4 ? ballast_own(fs).low : ground_colour(x, z, fs, 0.5, 0.5, steep), 0.5);
 }
+// a shoulder's (a street without walks): the land's own colour, and by a track what the strip of ground beside it shows (build_terrain): the ballast at the foot of the bed, the formation's cinders,
+// and from there the land, run into one another
+static Col shoulder_colour(const RouteData& rd, double x, double z, double steep = 0) {
+    double fs; const double clear = track_clear(rd, x, z, &fs); auto run = [&](double a, double b) { const double t = m_clamp((clear - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const double t = run(3.6, 7.5); const int f = t > 0 ? field_at(x, z) : 0; const Col land = t <= 0 ? Col{} : f ? field_land(f, x, z) : snowed(ground_colour(x, z, fs, 0.5, 0.5, steep), 0.5);
+    return t >= 1 ? land : t > 0 ? blend(snowed(rgb(0.425, 0.395, 0.35), 0.55), land, t) : blend(snowed(ballast_own(fs).low, 0.5), snowed(rgb(0.425, 0.395, 0.35), 0.55), run(2.6, 3.6));
+}
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
 // clear: the bank gives way where it would lie across another street's roadway, as the walk and the verge do (after 0.3.0: at Birch Road, 64.6 mi, a strip of bare earth lay across the mouth of the
@@ -2802,7 +2809,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         }
         const bool low = !pv && E[i].y - f.y < least; if (low) { f = E[i] + R[i] * (1.5 * least); f.y = E[i].y - least; }
         F.push(f);
-        FC.push(pv ? pavec : least > 0 ? bank_colour(rd, f.x, f.z, 0.3 * m_clamp((E[i].y - f.y - 0.6) / 0.9, 0, 1)) : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);      // (a shoulder's: the land's own colour, bare earth only where it grows to a bank)
+        FC.push(pv ? pavec : least > 0 ? shoulder_colour(rd, f.x, f.z, 0.3 * m_clamp((E[i].y - f.y - 0.6) / 0.9, 0, 1)) : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);      // (a shoulder's: the land's own colour, bare earth only where it grows to a bank)
     }
     for (int i = 0; i + 1 < n; i++) {
         if (E[i].y - F[i].y < 0.01 && E[i + 1].y - F[i + 1].y < 0.01) continue;
@@ -2968,17 +2975,19 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
         side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, edge.own, above ? A.d : nullptr, true, edge.walks ? 0.0 : 0.3);
+        Col s1{};
         for (int i = 0; i + 1 < n; i++) {                        // the verge: at the ground where the street is, up to the roadway and the walk where it is raised; or the shoulder, from the roadway down
             if (edge.walks && T[i] < 0.02 && T[i + 1] < 0.02) continue;
             const double vw = edge.walks ? X_VERGE : edge.out, t0 = edge.walks ? T[i] : 1.0, t1 = edge.walks ? T[i + 1] : 1.0, dip = edge.walks ? 0.004 : 0.0;
             V3 a0 = P[i] + R[i] * (width / 2), b0 = P[i] + R[i] * (width / 2 + vw), a1 = P[i + 1] + R[i + 1] * (width / 2), b1 = P[i + 1] + R[i + 1] * (width / 2 + vw);
             a0.y += lift * t0 - dip; b0.y += edge.own * t0 - dip; a1.y += lift * t1 - dip; b1.y += edge.own * t1 - dip;
-            Col vc = bank_colour(rd, (a0.x + b1.x) / 2, (a0.z + b1.z) / 2, 0.0);
+            const Col vc = edge.walks ? bank_colour(rd, (a0.x + b1.x) / 2, (a0.z + b1.z) / 2, 0.0) : Col{}, s0 = edge.walks ? vc : i ? s1 : shoulder_colour(rd, (a0.x + b0.x) / 2, (a0.z + b0.z) / 2); s1 = edge.walks ? vc : shoulder_colour(rd, (a1.x + b1.x) / 2, (a1.z + b1.z) / 2);
             double cut[8][2]; const int nc = carriage_spans((a0 + b0) * 0.5, (a1 + b1) * 0.5, cut, 8); double from = 0;
             for (int k = 0; k <= nc; k++) {
                 const double to = k < nc ? cut[k][0] : 1; if (to - from < 1e-4) { from = k < nc ? cut[k][1] : 1; continue; }
-                const V3 p0 = a0 + (a1 - a0) * from, p1 = a0 + (a1 - a0) * to, q0 = b0 + (b1 - b0) * from, q1 = b0 + (b1 - b0) * to; from = k < nc ? cut[k][1] : 1;
-                if (!edge.walks) { const V3 up = {0, 1, 0}; const u32 v = mb.vert(p0 - anchor, up, vc); mb.vert(p1 - anchor, up, vc); mb.vert(q1 - anchor, up, vc); mb.vert(q0 - anchor, up, vc); if (side > 0) { mb.tri(v + 3, v + 2, v + 1); mb.tri(v + 3, v + 1, v); } else { mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); } }      // (the shoulder, lit as the ground)
+                const V3 p0 = a0 + (a1 - a0) * from, p1 = a0 + (a1 - a0) * to, q0 = b0 + (b1 - b0) * from, q1 = b0 + (b1 - b0) * to;
+                const Col c0 = from <= 0 ? s0 : blend(s0, s1, from), c1 = to >= 1 ? s1 : blend(s0, s1, to); from = k < nc ? cut[k][1] : 1;
+                if (!edge.walks) { const V3 up = {0, 1, 0}; const u32 v = mb.vert(p0 - anchor, up, c0); mb.vert(p1 - anchor, up, c1); mb.vert(q1 - anchor, up, c1); mb.vert(q0 - anchor, up, c0); if (side > 0) { mb.tri(v + 3, v + 2, v + 1); mb.tri(v + 3, v + 1, v); } else { mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); } }      // (the shoulder, lit as the ground)
                 else if (side > 0) mb.quad(q0 - anchor, q1 - anchor, p1 - anchor, p0 - anchor, vc); else mb.quad(p0 - anchor, p1 - anchor, q1 - anchor, q0 - anchor, vc);      // (facing up: the other way about, till 0.2.97, it caught no light and lay black by the road)
             }
         }
@@ -3024,12 +3033,13 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     const StreetEdge edge = street_edge(road); const double hw = road.width / 2, lift = road.kind <= 1 ? 0.15 : 0.13, WALK = edge.own;
     const Col walkc = snowed(rgb(0.62, 0.61, 0.58), 0.6), vergec = bankc(), groove = rgb(0.15, 0.13, 0.11);
     auto dist = [&](double x, double z) { return xing_at(X, x, z).d; };
+    bool shoulder = false;                                              // the strip in hand is one: coloured as the ground, corner by corner
     auto emit = [&](const XV* P, int n, int mode, Col col) {           // mode 0: on the street's grade, easing to the rails; 1: at the rails; 2: a flangeway's floor
         if (n < 3) return;
         u32 v0 = 0;
         for (int i = 0; i < n; i++) {
             XAt a = xing_at(X, P[i].x, P[i].z); double k = mode ? 1 : xing_k(a.d);
-            u32 v = mb.vert(V3{P[i].x, P[i].own * (1 - k) + a.T * k - (mode == 2 ? 0.045 : 0), P[i].z} - anchor, V3{0, 1, 0}, col);
+            u32 v = mb.vert(V3{P[i].x, P[i].own * (1 - k) + a.T * k - (mode == 2 ? 0.045 : 0), P[i].z} - anchor, V3{0, 1, 0}, shoulder && !mode ? shoulder_colour(rd, P[i].x, P[i].z) : col);
             if (!i) v0 = v;
         }
         for (int i = 1; i + 1 < n; i++) mb.tri(v0, v0 + (u32)i, v0 + (u32)i + 1);
@@ -3121,8 +3131,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     for (int m = 0; m + 1 < M; m++) {
         V3 r1 = across(m + 1);
         for (int si = 0; si < NS; si++) {
-            Strip st = strips[si];
-            if (!edge.walks && si != 1) { const V3 q = (C[m] + r0 * (si ? st.hi : st.lo) + C[m + 1] + r1 * (si ? st.hi : st.lo)) * 0.5; st.col = bank_colour(rd, q.x, q.z, 0.0); }      // (a shoulder: the land's own colour there)
+            const Strip& st = strips[si]; shoulder = !edge.walks && si != 1;
             V3 a = C[m] + r0 * st.lo, b = C[m + 1] + r1 * st.lo, c = C[m + 1] + r1 * st.hi, d = C[m] + r0 * st.hi;
             XV P[4] = {{a.x, a.z, G[m] + st.ownLo}, {b.x, b.z, G[m + 1] + st.ownLo}, {c.x, c.z, G[m + 1] + st.ownHi}, {d.x, d.z, G[m] + st.ownHi}};
             {   const double cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4, cz = (P[0].z + P[1].z + P[2].z + P[3].z) / 4; double r2 = 0;
