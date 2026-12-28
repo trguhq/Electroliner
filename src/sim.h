@@ -41,7 +41,7 @@ void traffic_moves(Traffic& t, const int* leg, const double* from, const double*
 int traffic_move_crossings(const Traffic& t, int i, int* path, double* along, int* leg, double* arc, V3* at);
 void traffic_step(Traffic& t, const Crossing* cr, const double* trainSpans, int nspans, double clock, double trainS, double dt);   // spans: (s0, s1) pairs of the line a train holds or is about to
 void traffic_reset(Traffic& t, double clock, int weekday);         // which slots carry a vehicle at this hour
-bool traffic_active(const Traffic& t, int i);
+bool traffic_active(const Traffic& t, int i); bool traffic_car_near(const Traffic& t, int i, V3 at, double reach);
 int traffic_signal(int junction, int axis, double clock);          // 0 green, 1 amber, 2 red for the street along axis (0: a, 1: b)
 const Mesh* traffic_beacon(const Traffic& t, int i, double clock);  // a police car's or fire engine's lamp while it flashes on
 V3 traffic_beacon_at(const Traffic& t, int i);                     // where that lamp stands, in the vehicle's frame (-z forward)

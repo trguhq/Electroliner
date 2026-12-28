@@ -13385,3 +13385,49 @@ The last four are one piece of work: the railroad ran nearly level there, on a b
 Quick tests: 277,692 checks, none failed. The two long drives fail the same seven checks as before: they end at their time limits, 48 km out of Roosevelt Road and 12 km out of Milwaukee. So a run at 31 m/s was made past all 83 crossings with gates or lights, both ways: every gate was down in time, and with the train there no vehicle was nearer than 4.3 m to a track.
 Every section of both lines builds the same at once and step by step, at Ultra and at Low. In the scene's data only the streets of the ten places changed, with 30 trees near them; no building did. No section south of Howard Street changed but for the corners of streets that bend (61 of the 134). The whole line both ways, 563,000 frames: two over 16 ms (22 ms at 8.6 mi, 17 ms at 90.8 mi), the
 program's own time only. The page was driven in a browser at 44.1, 49.1, 63.2, 69.9 and 85.1 mi. Not tried: a real iPhone.
+
+## Culverts where a creek or a ditch passes under the line (0.3.4)
+
+The owner, 28 December, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too". It is Wilson Park Creek. The photograph of 1951 has it as an open ditch that comes from the north-west, passes under South 6th Street and then on the slant under the tracks. The game's ground, today's survey, has the hollow on both sides, but the game built something under the line only where today's map has a bridge.
+
+- **Where.** 28 places north of Howard Street, in `data/culverts_1950.json` with what each one rests on: a hollow in the drawn ground on both sides of our bank, held against today's map of streams, the period air photographs and the railroad's own chart of January 1963. 24 are borne out by at least one of these. The end walls themselves are to be seen on the photographs at eight: 49.90, 66.21 (one side), 72.10 (one side), 72.51 (one side), 74.31, 74.34, 83.88 (one side) and 87.88 mi.
+  Four are ASSUMED from the hollow alone (40.54, 66.30, 74.17 and 74.94 mi): without a culvert each would be a pond. Left out: hollows that are a street's, the river's own bank, a ditch along the track, and any higher than the rails.
+- **What.** One form for all (`culvert_mouth`, `culverts_find`, `build_culverts`, src/world.cpp; the places from `tools/build_culverts.py`): a concrete end wall with its opening and two wings on each side of the tracks. It stands on the ground as drawn, where the hollow is lowest, at the foot of the bank but inside the railroad's fence; at the water's edge where water is drawn (the Waukegan River, 46.12 mi). The fill over the pipe and behind the wings has the colour and the light of the ground it runs into. At 74.31 and 74.34 mi, where the photograph shows all four walls, three of the game's stand within 10 m of them; the fourth, on the west side at 74.31, stands 21 m south of its place, where today's ground has the hollow.
+- **The roads beside the track.** Where the same hollow comes to a road beside the line, that side of the road has a wall too: South 6th Street at 88.38 mi on both sides, one side of the road at 64.66 and of South 6th Street at 87.88 mi. At 73.82 and 86.92 mi the photographs have the stream under the roads as well, but the ground there is less than 0.8 m below them, too little to draw.
+- **Doubts.** The sizes are ASSUMED throughout, from the height of the bank: 0.8 by 0.5 m to 3.2 by 2.2 m. Concrete is ASSUMED. No water is drawn in the small creeks; they are ditches of grass.
+
+## Traffic under the 6th Street viaduct stays on the ground (0.3.4)
+
+The owner, 28 December: "police car crosses bridge in mid air from nowhere at .82 north of national ave". The street that passes under the viaduct at 93.45 mi took the viaduct's deck for its own level, for the rule that keeps a street beside our street-running track at that track's level did not ask whether the track was on a bridge. All its traffic climbed 9 m from the ground, drove across our deck in the air and came down again. Where the street the track lies in is on a bridge, it is the deck now, and nothing beside it or under it
+(`road_ground_plain`, src/world.cpp). Of the places by a bridge of ours where a vehicle rode more than 1.5 m over the ground the three at the viaduct are gone; the five left, all south of Howard Street, are streets on raised ground.
+
+## Only what the picture can hold is drawn (0.3.4)
+
+The owner, 28 December, coming south out of Milwaukee: "still experiencing poor/inconsistent framerate", 16 miles north of Racine. There is no graphics card where the game is built, so what was measured is the work a frame gives the card and the page, not the frames of a real one. Against 0.2.97 nothing in the last versions had grown much. But the work was larger than it had to be, everywhere and always:
+
+- **Everything loaded was drawn**, the two kilometres behind the train with it, which coming out of Milwaukee are most of the city, and all of the wide ground's tiles. Every mesh now knows the box its points lie in (`Mesh::lo`, `hi`; `MeshBuilder::pack`), and one that lies wholly behind the eye or off one side of the view is not drawn (`mesh_in_view`, `draw_run`, src/sim.cpp: the one place everything is drawn through). It leaves out nothing that would show.
+- **Every draw told the card everything again**, some fifteen calls each. It is told only what differs from the draw before (`drawAs`, `told`, web/electroliner.js).
+- **The place of every road vehicle on the whole line** was worked out in every frame, some six thousand in the afternoon, to draw the hundred about the eye. Those whose street is nowhere near are passed over (`traffic_car_near`).
+- The date was put into words, and the displays' places measured off the page, sixty times a second: the words are kept, and the places are measured five times a second or when a display comes or goes.
+- A computer with two graphics chips is asked for the faster one.
+
+| From the cab, southbound | Draws | Triangles, millions | Calls to the card |
+|---|---|---|---|
+| Milwaukee, 92.5 mi | 862 to 380 | 5.0 to 3.0 | 13,400 to 1,500 |
+| 88.4 mi | 552 to 255 | 1.9 to 0.9 | 8,300 to 840 |
+| 86.7 mi | 533 to 250 | 1.2 to 0.85 | 7,700 to 760 |
+| Howard Street | 811 to 358 | 4.1 to 3.3 | |
+| the Loop | 2,643 to 676 | 8.2 to 5.3 | |
+
+From Milwaukee south to 85.7 mi, 12,600 frames: 1.95 million triangles a frame instead of 3.04, and the program's own time 1.5 ms instead of 2.1.
+
+**The picture is the same.** 621 views on both lines, from every camera, turned at random, at any hour and day of the year, were drawn both ways in the software renderer: none differs by a pixel. Twenty more, by day and by night, were drawn by the page's old and new code in a browser: the same. A smaller test of it is in the quick tests.
+
+**The ` key** (or `?fps` in the page's address) shows the frames a second, the longest frame, what the page and the graphics card take for one, what is drawn, the picture's size and the card's name. It is not in Settings.
+
+**Not known:** what the owner's own computer gains by it, and whether that was all of the trouble.
+
+## Checks of 0.3.4 as a whole
+
+Quick tests: 277,724 checks, none failed. The two long drives fail the same seven checks as before, for they end at their time limits. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Against 0.3.3 only the 28 sections with a culvert differ, none of them south of Howard Street, and none on the Evanston line. Of the 360 places where a road vehicle waits at a track or a street the two at 93.447 mi are gone: that street is under the viaduct now.
+The page was driven in a browser at 88.4 mi and in the Loop. Not tried: a real graphics card, a real iPhone.

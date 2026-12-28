@@ -32,7 +32,7 @@ void MeshBuilder::clear() { if (gid) gfx_mesh_destroy(gid); v.release(); io.rele
 bool MeshBuilder::pack(int most) {
     if (packed || !(io.n || ib.n)) return true;      // (one with nothing in it stays open: marked done, what is put in it next would go out unpacked)
     if (!pv) {
-        po = io.n; pb = ib.n;
+        po = io.n; pb = ib.n; for (int k = 0; k < 3; k++) { b0[k] = 1e30f; b1[k] = -1e30f; }
         for (int i = 0; i < ib.n; i++) io.push(ib[i]);
     }
     // packed into the backend's 20-byte vertices in place, front to back: vertex i is read whole before it is written,
@@ -40,7 +40,7 @@ bool MeshBuilder::pack(int most) {
     u8* out = (u8*)v.d;
     for (; pv < v.n && most > 0; pv++, most--) {
         const Vertex x = v[pv]; GpuVertex o;
-        for (int k = 0; k < 3; k++) o.p[k] = x.p[k];
+        for (int k = 0; k < 3; k++) { o.p[k] = x.p[k]; if (x.p[k] < b0[k]) b0[k] = x.p[k]; if (x.p[k] > b1[k]) b1[k] = x.p[k]; }
         for (int k = 0; k < 4; k++) o.c[k] = x.c[k];
         const float l = m_sqrt(x.n[0] * x.n[0] + x.n[1] * x.n[1] + x.n[2] * x.n[2]);
         if (l < 1e-6f) o.n[0] = o.n[1] = o.n[2] = o.n[3] = 0;
@@ -64,7 +64,7 @@ bool MeshBuilder::hand(int& most) {
 }
 Mesh MeshBuilder::finish() {
     pack();
-    Mesh m; m.nOpaque = po; m.nBlend = pb;
+    Mesh m; m.nOpaque = po; m.nBlend = pb; if (pv) for (int k = 0; k < 3; k++) { m.lo[k] = b0[k]; m.hi[k] = b1[k]; }
     if (gid) { int all = 0x7fffffff; hand(all); m.id = gid; gid = 0; }
     else if (io.n) m.id = gfx_mesh_create((const GpuVertex*)(const void*)v.d, v.n, io.d, io.n);
     clear();

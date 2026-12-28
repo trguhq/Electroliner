@@ -436,6 +436,56 @@ static void test_standing() {
     CHECK(works > 5 && !blank, "works by the line: %d, their top storey without windows %d", works, blank);
     printf("streets over our tracks: %d ways; bridges' side walls: %d pieces; woods: %d, ringed %d; works by the line: %d, blank above %d\n", ways, walls, woods, ringed, works, blank);
 }
+// What is out of the picture is not drawn (draw_run, src/sim.cpp): the same views with everything drawn that is loaded must be the same to the pixel, and at half the triangles or so.
+static void test_only_what_is_seen() {
+    extern bool SIM_DRAW_ALL; const int W = 200, H = 112; static unsigned char all[200 * 112 * 4]; sim_init(); Sim& s = sim_get(); int views = 0, differ = 0; double sent[2] = {0, 0};
+    const struct { double mile, hour; int south; } AT[] = {{92.4, 13, 1}, {86.74, 21.5, 1}}; const struct { int camera; double yaw, pitch; } LOOK[] = {{CAM_CAB, 0, 0}, {CAM_CAB, 1.3, -0.3}, {CAM_SIDE, 2.6, 0.2}, {CAM_COACH, -1.5, 0}};
+    for (const auto& a : AT) {
+        sim_configure(a.south ? 27 : 0, a.south ? 0 : 27, 1950, 157, a.hour * 3600, 1); s.train.s = a.mile * 1609.344; s.train.dir = a.south ? -1 : 1; s.train.v = 0; world_update(s.world, s.train.s, 0); sim_step(0.02);
+        for (const auto& l : LOOK) {
+            s.camera = l.camera; s.lookYaw = l.yaw; s.lookPitch = l.pitch; SIM_DRAW_ALL = true; sim_draw(W, H); memcpy(all, soft_pixels(), sizeof all); sent[0] += soft_triangles_sent(); SIM_DRAW_ALL = false; sim_draw(W, H); sent[1] += soft_triangles_sent();
+            views++; int off = 0; for (int i = 0; i < W * H * 4; i++) off += all[i] != soft_pixels()[i]; differ += off != 0;
+        }
+    }
+    s.camera = CAM_CAB; s.lookYaw = s.lookPitch = 0;
+    CHECK(!differ, "%d of %d views lack something that is in the picture", differ, views); CHECK(sent[1] < 0.7 * sent[0], "what is out of the picture is drawn: %.2f M triangles a view of %.2f M loaded", sent[1] / views / 1e6, sent[0] / views / 1e6);
+    printf("what is seen: %d views the same, %.2f M triangles of %.2f M loaded drawn for each\n", views - differ, sent[1] / views / 1e6, sent[0] / views / 1e6);
+}
+// The creeks and ditches that pass under the line (data/culverts_1950.json): each has a mouth on both sides of the tracks, on the ground as it is drawn (or half a metre under
+// drawn water), its wall no higher than the way over it, clear of the rails. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi).
+static void test_culverts() {
+    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; static double o[8 * 200]; int mouths = 0, roads = 0, less = 0, off = 0, high = 0, near = 0; double where = 0;
+    for (int c = 0; c < NCULVERTS; c++) {
+        double s, lat; route_locate(rd, CULVERTS[c].x, CULVERTS[c].z, s, lat); CHECK(fabs(lat) < 3, "culvert %d lies %.1f m from our track", c, lat);
+        const double s0 = floor(s / 200) * 200; const int n = world_culverts(w, s0, s0 + 200, o, 200); int side[2] = {0, 0};
+        for (int i = 0; i < n; i++) {
+            const double* q = o + i * 8; if (fabs(q[0] - s) > 27 + (q[6] > 0 ? 60 : 0)) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1]; const double g = world_stand(rd, p.x, p.z), wall = q[2] + 1.1 * q[3] + 0.34; mouths++;
+            if (q[2] < g - 0.06 || (q[2] > g + 0.06 && !world_wet(rd, p.x, p.z))) { off++; where = q[0]; }
+            if (wall > q[5] + 0.05) { high++; where = q[0]; }
+            if (q[6] > 0) { roads++; continue; }
+            side[q[1] > 0]++; if (q[1] > 0 ? q[1] < 3.8 : q[1] > route_left(rd, q[0]) - 3.8) { near++; where = q[0]; }
+        }
+        if (!side[0] || !side[1]) { less++; where = s; }
+    }
+    CHECK(NCULVERTS > 20 && !less && !off && !high && !near, "%d culverts: %d without a mouth on each side, %d mouths off the ground, %d walls higher than the way, %d by the rails (the last at %.2f mi)", NCULVERTS, less, off, high, near, where / 1609.344);
+    printf("culverts: %d, with %d mouths, %d of them beside a road\n", NCULVERTS, mouths, roads);
+}
+// Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
+// traffic climbed 9 m into the air and drove across our bridge.
+static void test_under_the_viaduct() {
+    WORLD_NO_BUILD = true; sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; double most = 0, where = 0; int seen = 0;
+    sim_configure(27, 0, 1950, 157, 15 * 3600, 1); s.train.s = 150200; s.train.v = 0; s.train.lever = -1;
+    for (int k = 0; k < 240; k++) {
+        sim_step(0.25); s.train.s = 150200; s.train.v = 0;
+        for (int i = 0; i < traffic_count(*s.traffic); i++) {
+            if (!traffic_active(*s.traffic, i)) continue; V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw); double q, lat; if (fabs(p.x - route_frame(rd, 150200).p.x) > 500 || fabs(p.z - route_frame(rd, 150200).p.z) > 500) continue;
+            route_locate(rd, p.x, p.z, q, lat); if (q < 149600 || q > 150560 || fabs(lat) > 60) continue; const V3 t = route_frame(rd, q).t; if (fabs(fw.x * t.x + fw.z * t.z) > 0.8) continue;
+            const double up = p.y - world_ground(rd, p.x, p.z); seen++; if (up > most) { most = up; where = q; }
+        }
+    }
+    CHECK(seen > 50 && most < 1.5, "under the 6th Street viaduct: a vehicle %.1f m over the ground at %.2f mi (%d sightings)", most, where / 1609.344, seen);
+    printf("vehicles across the 6th Street viaduct's line: %d sightings, %.1f m over the ground at most\n", seen, most); WORLD_NO_BUILD = false;
+}
 // The player's Electroliner gains on the computer's trains ahead of it on its own track: none of them may be run into, nor come upon within 60 m, whatever
 // it does (src/nsl.cpp). Quarter-hour runs at the limits that ended in one before 0.3.0: a local at North Chicago, limiteds and an Electroliner before Howard.
 static void test_out_of_the_way() {
@@ -741,7 +791,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

@@ -18,7 +18,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     return true;
   };
   const painted = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));        // (so that the screen shows a step before a long one blocks)
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });      // (a computer with two graphics chips is asked for the faster)
   if (!gl) return fail('This needs WebGL 2.');
 
   // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
@@ -135,8 +135,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
   const meshes = new Map(); let nextMesh = 1;
-  const stats = { meshes: 0, draws: 0, meshBytes: 0 }; let lit = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
+  const stats = { meshes: 0, draws: 0, tris: 0, meshBytes: 0 }; let lit = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
 
+  // What the graphics card was last told for a draw. A frame has some hundreds of draws and most are alike, so only what differs from the draw before is told again (until 0.3.4 all of it was, some
+  // fifteen calls a draw): the flags with all that hangs on them, and the sun's and the sky's way, which are the mesh's own where it is turned (a vehicle, a train)
+  const told = { flags: -1, ways: new Float32Array(6) }, toldSun = told.ways.subarray(0, 3), toldUp = told.ways.subarray(3), MV = new Float32Array(16);
+  const tellAll = () => { told.flags = -1; told.ways.fill(NaN); };
   // a mesh's place on the graphics card: v and x are the bytes of its vertices and indices, or how many there will be
   const meshMake = (v, x, bytes) => {
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -151,6 +155,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     gl.bindVertexArray(null);
     meshes.set(nextMesh, { vao, vbo, ibo, bytes }); stats.meshes = meshes.size; stats.meshBytes += bytes;
     return nextMesh++;
+  };
+  // all that hangs on a draw's flags (src/gfx.h, DRAW_BLEND and the rest)
+  const drawAs = (flags) => {
+    const blend = flags & 1, sky = flags & 2;
+    if (beamN) gl.uniform1i(U.uBeamN, flags & 502 ? 0 : beamN);      // not the sky, a glow, what is seen through haze, a car's inside or the name boards (src/gfx.h, DRAW_NO_BEAM: 2 + 4 + 16 + 32 + 64 + 128 + 256)
+    gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, flags & 512 ? 2 : (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
+    if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
+    gl.depthMask(!blend && !sky);
+    // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
+    if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }
+    else { if (flags & 512) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
   };
   const env = {
     m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp, m_log: Math.log,
@@ -188,28 +203,25 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       gl.uniform3fv(U.uGndAmb, e.subarray(22, 25)); gl.uniform3fv(U.uFogCol, e.subarray(25, 28));
       gl.uniform1f(U.uFogK, e[28]); lit = e[29];
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
-      stats.draws = 0;
+      stats.draws = stats.tris = 0; tellAll();
     },
     gfx_layer(p) {                                   // a nearer layer: new projection, depth cleared
       views(); gl.uniformMatrix4fv(U.uProj, false, f32.subarray(p >> 2, (p >> 2) + 16));
-      gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); tellAll();
     },
     gfx_draw(id, p, first, count, flags) {
       const m = meshes.get(id); if (!m) return;
-      views(); const x = f32.subarray(p >> 2, (p >> 2) + 22);
-      const blend = flags & 1, sky = flags & 2;
-      gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
-      gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
-      if (beamN) gl.uniform1i(U.uBeamN, flags & 502 ? 0 : beamN);      // not the sky, a glow, what is seen through haze, a car's inside or the name boards (src/gfx.h, DRAW_NO_BEAM: 2 + 4 + 16 + 32 + 64 + 128 + 256)
-      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, flags & 512 ? 2 : (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
-      if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
-      gl.depthMask(!blend && !sky);
-      // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
-      if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }
-      else { if (flags & 512) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
+      views(); const x = p >> 2, w = told.ways;
+      for (let k = 0; k < 16; k++) MV[k] = f32[x + k];
+      gl.uniformMatrix4fv(U.uMV, false, MV);
+      if (w[0] !== f32[x + 16] || w[1] !== f32[x + 17] || w[2] !== f32[x + 18] || w[3] !== f32[x + 19] || w[4] !== f32[x + 20] || w[5] !== f32[x + 21]) {
+        for (let k = 0; k < 6; k++) w[k] = f32[x + 16 + k];
+        gl.uniform3fv(U.uSun, toldSun); gl.uniform3fv(U.uUp, toldUp);
+      }
+      if (flags !== told.flags) { told.flags = flags; drawAs(flags); }
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
-      stats.draws++;
+      stats.draws++; stats.tris += count / 3;
     },
     gfx_end() { gl.bindVertexArray(null); },
   };
@@ -438,7 +450,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   const hm = (h) => { const t = Math.round(h * 60); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const clock12 = (sec) => { const t = Math.floor(sec / 60) % 1440, h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); };
-  const longDate = (date) => date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const longDate = (() => { let at = NaN, text = ''; return (date) => { if (+date !== at) { at = +date; text = date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } return text; }; })();      // (the last one kept: every frame asks for the run's, and putting a date into words takes a third of a millisecond)
   const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
   let resetLook = null;                                 // set where the free look lives
   let afterRestart = () => {};                          // what is put to the simulator again once it is started afresh on another line
@@ -1431,11 +1443,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   // The High-vis HUD: the next stop, the next signal (drawn showing its aspect) and the next speed restriction (its
   // board), each with how far off it is in large figures; feet within 1000 ft, miles beyond.
-  const hvEl = { lens: null, halo: null, mins: -1 };
+  const hvEl = { lens: null, halo: null, mins: -1, key: '', tick: 0 };
   const hvPanel = (h, over) => {
     const on = view.hv && !!run && !menu.open && !dlg.open, hv = $('hv');
     hv.classList.toggle('hidden', !on);
-    placeCard(on ? hv : null);
+    // (where the panels stand is measured off the page, which makes the browser lay it out: when one of them comes or goes or the window changes, and five times a second besides, not every frame)
+    const key = on + $('sheet').className + innerWidth + 'x' + innerHeight, due = key !== hvEl.key || ++hvEl.tick % 12 === 0; if (key !== hvEl.key) { hvEl.key = key; hvEl.tick = 0; }
+    if (due) placeCard(on ? hv : null);
     if (!on) return;
     if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
     const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), 'ft'] : [(m / 1609.344).toFixed(2), 'mi']);
@@ -1474,6 +1488,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // buttons on the left; on a phone (upper right) above those on the right, the bell the highest of them since the horn
     // and bell moved over (0.2.40). From 1 on a tablet and .75 on a phone (a quarter larger since 0.2.58: at its fullest it
     // reaches down to those buttons) down to .4 at the least.
+    if (!due) return;
     if (document.body.classList.contains('touch')) {
       const phone = document.body.classList.contains('phone'), stageH = $('stage').clientHeight || innerHeight, stageW = $('stage').clientWidth || innerWidth;
       const tops = [...document.querySelectorAll('#pad button')].filter((b) => b.offsetParent !== null && (stageLeft(b) > stageW / 2) === phone).map(stageTop);
@@ -1680,15 +1695,36 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // (no frame drawn between two of these seconds running, with the frames begun: the page is not being shown)
   let frames = 0, framesSeen = 0, idle = 0;
   setInterval(() => { if (!frames || away) { framesSeen = frames; idle = 0; return; } idle = frames === framesSeen ? idle + 1 : 0; framesSeen = frames; if (idle >= 2) goneSet('stall', true); }, 1000);
+  // ---- The frame rate (the ` key, or ?fps in the page's address; not in Settings) ----
+  // For finding out what a slow picture comes from: the frames in the last second and the longest of them, what the page itself took for a frame and what the graphics card took (where the browser
+  // will say), how much was drawn, at what size, and by what. Nothing of it is reckoned while it is not shown, and nothing leaves the page.
+  const rate = { on: /[?&]fps\b/.test(location.search), el: null, gaps: [], page: [], card: [], ask: [], shown: 0, ext: undefined, name: '' };
+  addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) { rate.on = !rate.on; if (rate.el) rate.el.style.display = rate.on ? '' : 'none'; rate.gaps = []; rate.page = []; rate.card = []; } });
+  const rateBegin = () => {
+    if (rate.ext === undefined) {
+      rate.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); const x = gl.getExtension('WEBGL_debug_renderer_info'); rate.name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).replace(/^ANGLE \((.*)\)$/, '$1');
+      rate.el = document.createElement('div'); rate.el.style.cssText = 'position:fixed;left:16px;bottom:108px;max-width:44ch;z-index:50;padding:5px 9px;background:rgba(0,0,0,.72);color:#dfe6ea;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none;border-radius:4px'; document.body.appendChild(rate.el);
+    }
+    if (!rate.ext || rate.ask.length > 4) return null; const q = gl.createQuery(); gl.beginQuery(rate.ext.TIME_ELAPSED_EXT, q); return q;
+  };
+  const rateEnd = (q, now, t0, then) => {
+    if (q) { gl.endQuery(rate.ext.TIME_ELAPSED_EXT); rate.ask.push(q); }
+    while (rate.ask.length && gl.getQueryParameter(rate.ask[0], gl.QUERY_RESULT_AVAILABLE)) { const d = rate.ask.shift(); if (!gl.getParameter(rate.ext.GPU_DISJOINT_EXT)) rate.card.push(gl.getQueryParameter(d, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(d); }
+    rate.gaps.push(now - then); rate.page.push(performance.now() - t0); if (now - rate.shown < 1000) return; rate.shown = now;
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), n = (x) => x.toFixed(1);
+    rate.el.textContent = n(1000 / mean(rate.gaps)) + ' frames a second, the longest ' + n(Math.max(...rate.gaps)) + ' ms\npage ' + n(mean(rate.page)) + ' ms, graphics ' + (rate.card.length ? n(mean(rate.card)) + ' ms' : 'not told') + '\n' + stats.draws + ' draws, ' + (stats.tris / 1e6).toFixed(2) + ' M triangles, '
+      + canvas.width + ' x ' + canvas.height + '\n' + rate.name;
+    rate.gaps = []; rate.page = []; rate.card = [];
+  };
   const frame = (now) => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const t0 = rate.on ? performance.now() : 0, asked = rate.on ? rateBegin() : null, dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
-    wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
+    wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
     if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || away); }
-    hud();
+    hud(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };
   simArrived = () => { document.body.classList.remove('nosim'); requestAnimationFrame((now) => { last = now; frame(now); }); };      // (its first frame takes no time: the wait for the simulator is not the run's)

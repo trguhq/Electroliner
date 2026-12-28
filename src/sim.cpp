@@ -2553,8 +2553,17 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
 // (the tools' measure, tools/shot.cpp VIEWCOST_PARTS: the draws and triangles of the last frame by what was drawn)
 int SIM_DRAW_PART = 0; long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS];
 const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards"};
+// Can any of a mesh, standing at p, be in the picture: not all of the box it lies in behind the eye or off one side of the view? False only when none of it can be, so nothing that would show is
+// left out by it. (Until 0.3.4 whatever was loaded was drawn, the two kilometres behind the train with it: coming out of Milwaukee that was most of the city, every frame.)
+bool SIM_DRAW_ALL = false;                                       // (for the tools: as it was until then)
+static bool mesh_in_view(const View& v, const Mesh& m, const Placement& p) {
+    const V3 mid = {(m.lo[0] + m.hi[0]) * 0.5, (m.lo[1] + m.hi[1]) * 0.5, (m.lo[2] + m.hi[2]) * 0.5}, half = {(m.hi[0] - m.lo[0]) * 0.5, (m.hi[1] - m.lo[1]) * 0.5, (m.hi[2] - m.lo[2]) * 0.5};
+    const V3 c = p.o + p.x * mid.x + p.y * mid.y + p.z * mid.z - v.eye, f = v.b * -1.0;
+    auto out = [&](V3 n) { return dot(n, c) + m_abs(dot(n, p.x)) * half.x + m_abs(dot(n, p.y)) * half.y + m_abs(dot(n, p.z)) * half.z < -0.5; };      // (all of it on the far side of a plane through the eye, by half a metre and more)
+    return !(out(f) || out(f * v.tanW - v.r) || out(f * v.tanW + v.r) || out(f * v.tanH - v.u) || out(f * v.tanH + v.u));
+}
 static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blend, int flags, int first, int count) {
-    if (!m.id || count <= 0) return;
+    if (!m.id || count <= 0 || (!SIM_DRAW_ALL && !mesh_in_view(v, m, p))) return;
     SIM_DRAW_TRIS[SIM_DRAW_PART] += count / 3; SIM_DRAW_CALLS[SIM_DRAW_PART]++;
     if (g->alone && (usize)(const void*)&m - (usize)(const void*)&g->meshes >= sizeof(g->meshes)) return;      // tools: nothing but the Electroliner's own meshes (the other Electroliners are left out where they are drawn)
     if (g->alone == 2 && (&m == &g->meshes.headGlow || &m == &g->meshes.tailGlow)) return;                         // ... and not the glow of its lamps
@@ -3177,8 +3186,9 @@ void sim_draw(int w, int h) {
         }
     }
     SIM_DRAW_PART = 5;
+    auto vehicle_near = [&](int i, double reach) { return SIM_DRAW_ALL || traffic_car_near(*g->traffic, i, eye, reach); };
     for (int i = 0; i < traffic_count(*g->traffic); i++) {
-        if (!traffic_active(*g->traffic, i)) continue;
+        if (!traffic_active(*g->traffic, i) || !vehicle_near(i, Q.traffic)) continue;
         V3 fwd, pos = traffic_car(*g->traffic, sc, i, fwd);
         if (length(pos - eye) > Q.traffic || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;      // not on streets that are not drawn
         V3 right = cross(fwd, V3{0, 1, 0});
@@ -3420,7 +3430,7 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < nlamp; i++) draw(v, g->trafficLamp[lampK[i]], lampP[i], true, DRAW_GLOW | DRAW_FAR);
     for (int i = 0; i < traffic_count(*g->traffic); i++) {                        // a police car or fire engine with its lamp flashing
-        if (!traffic_active(*g->traffic, i)) continue;
+        if (!traffic_active(*g->traffic, i) || !vehicle_near(i, Q.trafficBeacon)) continue;
         const Mesh* bm = traffic_beacon(*g->traffic, i, g->clock);
         if (!bm) continue;
         V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
@@ -3461,7 +3471,7 @@ void sim_draw(int w, int h) {
         }
         draw_parts(v, g->stationLights, route_frame(rd, 0).p, g->stationLightParts, true, DRAW_GLOW, LAMPLIGHT_REACH);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
-            if (!traffic_active(*g->traffic, i)) continue;
+            if (!traffic_active(*g->traffic, i) || !vehicle_near(i, Q.trafficGlow)) continue;
             V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
             if (length(pos - eye) > Q.trafficGlow || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
             V3 right = cross(cf, V3{0, 1, 0});

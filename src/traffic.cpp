@@ -31,6 +31,7 @@ struct TPath {
     int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
     int car0[2], ncar[2];                                         // its cars, each way
     double s0, s1;                                                // the stretch of our line it runs beside
+    float x0, z0, x1, z1;                                         // the box it lies in
     bool street;                                                  // some of it lies along a street our track lies in (Milwaukee)
     unsigned char livery;                                         // its buses' paint: the company that ran the buses where it lies (0.2.37)
 };
@@ -553,6 +554,12 @@ const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
 }
 V3 traffic_beacon_at(const Traffic& t, int i) { return t.cars[i].kind == V_FIRE ? BEACON_AT_FIRE : BEACON_AT_POLICE; }
 bool traffic_active(const Traffic& t, int i) { return t.cars[i].on; }
+// Can vehicle i be within reach of a place? By the box its street lies in, 20 m wider for the lanes: false only when it cannot be. (Until 0.3.4 each frame worked out where every vehicle of the
+// whole line was, some six thousand in the afternoon, to draw the hundred about the eye.)
+bool traffic_car_near(const Traffic& t, int i, V3 at, double reach) {
+    const TPath& p = t.paths[t.cars[i].path]; const double x = m_max(m_max(p.x0 - at.x, at.x - p.x1), 0.0), z = m_max(m_max(p.z0 - at.z, at.z - p.z1), 0.0), r = reach + 20;
+    return x * x + z * z < r * r;
+}
 
 bool TRAFFIC_OLD_RAILS = false;     // for the tools: the ungated crossings of our tracks as they were found up to 0.2.79 (at the mapped point before each; none where a street crosses at under 53 degrees)
 static const double TRAFFIC_RAIL_ALONG = 0.94;      // a street within 20 degrees of the line runs along it: it does not cross the tracks where its mapped line wanders over their middle
@@ -579,12 +586,14 @@ Traffic* traffic_create(const World& w) {
         p.first = sc.paths[i].first; p.n = sc.paths[i].n; p.ncross = 0; p.nrail = 0; p.nmove = 0;
         p.kind = sc.paths[i].kind; p.density = sc.paths[i].density;
         const float* q = sc.ppts + p.first * 3;
-        double len = 0; p.s0 = 1e30; p.s1 = -1e30;
+        double len = 0; p.s0 = 1e30; p.s1 = -1e30; p.x0 = p.z0 = 1e30f; p.x1 = p.z1 = -1e30f;
         for (int k = 0; k < p.n; k++) {
             if (k) len += m_sqrt((q[k * 3] - q[k * 3 - 3]) * (q[k * 3] - q[k * 3 - 3]) + (q[k * 3 + 1] - q[k * 3 - 2]) * (q[k * 3 + 1] - q[k * 3 - 2]));
             t->cum[p.first + k] = (float)len;
-            t->h[p.first + k] = (float)world_road_ground(w, q[k * 3], q[k * 3 + 1]);
+            const float *a = q + (k ? k - 1 : k) * 3, *b = q + (k + 1 < p.n ? k + 1 : k) * 3; const double ex = b[0] - a[0], ez = b[1] - a[1]; const V3 along = route_frame(rd, t->s[p.first + k]).t;
+            t->h[p.first + k] = (float)world_road_ground(w, q[k * 3], q[k * 3 + 1], m_abs(ex * along.x + ez * along.z) < 0.8 * m_sqrt(ex * ex + ez * ez));
             p.s0 = m_min(p.s0, (double)t->s[p.first + k]); p.s1 = m_max(p.s1, (double)t->s[p.first + k]);
+            p.x0 = m_min(p.x0, q[k * 3]); p.x1 = m_max(p.x1, q[k * 3]); p.z0 = m_min(p.z0, q[k * 3 + 1]); p.z1 = m_max(p.z1, q[k * 3 + 1]);
         }
         p.livery = (unsigned char)bus_livery_of(rd, q[(p.n / 2) * 3 + 1]);
         p.len = len;

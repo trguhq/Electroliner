@@ -1629,9 +1629,9 @@ static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<R
     }
     net.R = R; net.P = P; net.U = U; net.FX = FX; net.LV = LV; net.NOC = NOC; net.watery = watery;
 }
-static void stand_keep(int idx, const StripNet& net);
+static void stand_keep(int idx, const StripNet& net); static void stand_paint(int idx, int i, Col c, V3 n);
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
-    StripNet net; strip_net(net, rd, s0, cuts, ABUT_ROWS); stand_keep((int)(s0 / SECTION_LEN + 0.5), net);
+    StripNet net; strip_net(net, rd, s0, cuts, ABUT_ROWS); const int idx = (int)(s0 / SECTION_LEN + 0.5); stand_keep(idx, net);
     const int R = net.R, NC = net.NC; const double* const rows = net.rows; const int *const rowAb = net.rowAb, *const rowSide = net.rowSide; const V3* const P = net.P; const bool* const U = net.U; const float* const LV = net.LV; const bool watery = net.watery;
     double lat[32]; int src[32];
     u32 base = (u32)mb.v.n;
@@ -1660,7 +1660,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !U[j * NC + i];
             Col col = form ? snowed(rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.55, h)   // cinders
                            : ground_colour(p.x, p.z, rows[j], h, h2, m_clamp((1 - n.y) * 6, 0, 1));
-            mb.vert(p - anchor, n, col);
+            mb.vert(p - anchor, n, col); stand_paint(idx, j * NC + i, col, n);
         }
     }
     // farm land (fields.h): the strip cut along the fields' edges, as the tiles beyond it are
@@ -1696,28 +1696,35 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
 // air (until 0.3.0; Horlicks Road, 72.8 mi). What stands on the ground within the strip asks world_stand: the points of the section's own mesh, triangle by triangle, kept while the
 // section is held; where none is, the land as surveyed.
 // Beyond the strip the ground is the wide grid's, which no street is cut into; it only goes down to the water.
-struct StandNet { int R, NC; V3 at; float* rows; float* p; float* lvl; };      // lvl: the water's level at each point, in a section that has water
+struct StandLook { Col c; signed char n[4]; };                   // how a point of the ground was drawn: its colour (a: 0 until it is) and its light
+struct StandNet { int R, NC; V3 at; float* rows; float* p; float* lvl; StandLook* look; };      // lvl: the water's level at each point, in a section that has water
 static Vec<StandNet> STAND; static int STAND_GEN = -1;
 static void stand_drop(int idx) { if (idx >= 0 && idx < STAND.n && STAND[idx].p) { el_free(STAND[idx].p); STAND[idx].p = nullptr; } }
 static void stand_clear() { for (int i = 0; i < STAND.n; i++) stand_drop(i); }
 static void stand_keep(int idx, const StripNet& net) {
     if (idx < 0) return;
     if (STAND_GEN != LINE_GEN) { stand_clear(); STAND_GEN = LINE_GEN; }
-    while (STAND.n <= idx) STAND.push(StandNet{0, 0, {0, 0, 0}, nullptr, nullptr, nullptr});
+    while (STAND.n <= idx) STAND.push(StandNet{0, 0, {0, 0, 0}, nullptr, nullptr, nullptr, nullptr});
     stand_drop(idx); StandNet& k = STAND[idx]; k.R = net.R; k.NC = net.NC; k.at = net.P[0]; const int n = net.R * net.NC;
-    k.p = (float*)el_alloc(sizeof(float) * (usize)(n * (net.watery ? 4 : 3) + net.R)); k.rows = k.p + n * 3; k.lvl = net.watery ? k.rows + net.R : nullptr;
+    k.p = (float*)el_alloc(sizeof(float) * (usize)(n * (net.watery ? 6 : 5) + net.R)); k.rows = k.p + n * 3; k.lvl = net.watery ? k.rows + net.R : nullptr;
+    k.look = (StandLook*)(k.rows + net.R + (net.watery ? n : 0)); for (int i = 0; i < n; i++) k.look[i].c = {0, 0, 0, 0};
     if (k.lvl) for (int i = 0; i < n; i++) k.lvl[i] = net.LV[i];
     for (int i = 0; i < n; i++) { const V3 q = net.P[i] - k.at; k.p[i * 3] = (float)q.x; k.p[i * 3 + 1] = (float)q.y; k.p[i * 3 + 2] = (float)q.z; }
     for (int j = 0; j < net.R; j++) k.rows[j] = (float)(net.rows[j] - idx * SECTION_LEN) + (net.rowAb[j] >= 0 && j + 1 < net.R && net.rowAb[j + 1] == net.rowAb[j] ? 10000.0f : 0.0f);      // (an abutment's step begins here: no ground from this row to the next)
 }
+static void stand_paint(int idx, int i, Col c, V3 n) { if (idx >= 0) STAND[idx].look[i] = {c, {(signed char)(n.x * 127), (signed char)(n.y * 127), (signed char)(n.z * 127), 0}}; }
 // the height of a section's mesh over a place: false where it has none (water: how deep the water lies over it there, water_over)
-static bool stand_height(const StandNet& k, double x, double z, double ds, double& y, double* water = nullptr) {
+static bool stand_height(const StandNet& k, double x, double z, double ds, double& y, double* water = nullptr, Col* col = nullptr, V3* light = nullptr) {
     const double px = x - k.at.x, pz = z - k.at.z; const int NC = k.NC; auto row = [&](int j) { return k.rows[j] >= 5000 ? k.rows[j] - 10000.0f : k.rows[j]; };
     auto in = [&](int a, int b, int c) {
         const float *A = k.p + a * 3, *B = k.p + b * 3, *C = k.p + c * 3; const double d = (double)(B[2] - C[2]) * (A[0] - C[0]) + (double)(C[0] - B[0]) * (A[2] - C[2]); if (m_abs(d) < 1e-6) return false;
         const double u = ((B[2] - C[2]) * (px - C[0]) + (C[0] - B[0]) * (pz - C[2])) / d, v = ((C[2] - A[2]) * (px - C[0]) + (A[0] - C[0]) * (pz - C[2])) / d; if (u < -1e-4 || v < -1e-4 || u + v > 1 + 1e-4) return false;
         y = k.at.y + u * A[1] + v * B[1] + (1 - u - v) * C[1];
         if (water) *water = k.lvl ? water_over(x, z, k.at.y + A[1], k.at.y + B[1], k.at.y + C[1], k.lvl[a], k.lvl[b], k.lvl[c], u, v, 1 - u - v) : 0;
+        if (col && light) {
+            const StandLook &q = k.look[a], &r = k.look[b], &t = k.look[c]; if (!q.c.a || !r.c.a || !t.c.a) return false; const double w = 1 - u - v; auto mix = [&](double i, double j, double l) { return i * u + j * v + l * w; };
+            *col = {(u8)(mix(q.c.r, r.c.r, t.c.r) + 0.5), (u8)(mix(q.c.g, r.c.g, t.c.g) + 0.5), (u8)(mix(q.c.b, r.c.b, t.c.b) + 0.5), 255}; *light = normalize(V3{mix(q.n[0], r.n[0], t.n[0]), mix(q.n[1], r.n[1], t.n[1]), mix(q.n[2], r.n[2], t.n[2])});
+        }
         return true;
     };
     int at = 0; while (at + 2 < k.R && row(at + 1) <= ds) at++;              // (the rows about a bridge on the slant lie on the slant: then it is one further off)
@@ -1737,19 +1744,28 @@ static bool tile_over(const RouteData& rd, double x, double z) {
     for (const auto& q : c) { double s, lat; route_locate(rd, rd.gx0 + q[0] * rd.gstep, rd.gz0 + q[1] * rd.gstep, s, lat); if (s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN) return false; }
     return true;
 }
+// the colour and the light the ground of a section is drawn in at a place of it (over its ends: at the end), for earth laid on that ground
+static bool stand_look(const RouteData& rd, int idx, double x, double z, Col& col, V3& light) {
+    double s, lat, y; route_locate(rd, x, z, s, lat); if (STAND_GEN != LINE_GEN || idx < 0 || idx >= STAND.n || !STAND[idx].p || m_abs(lat) >= STRIP_HALF) return false;
+    const double s0 = idx * SECTION_LEN, in = m_clamp(s, s0 + 0.05, s0 + SECTION_LEN - 0.05); if (in != s) { const Frame f = route_frame(rd, in); x = f.p.x + f.r.x * lat; z = f.p.z + f.r.z * lat; }
+    return stand_height(STAND[idx], x, z, in - s0, y, nullptr, &col, &light);
+}
 bool WORLD_STAND_OLD = false;                                    // (for the tools: as it was up to 0.3.0)
-double world_stand(const RouteData& rd, double x, double z) {
+// only: by that section's own mesh and no other (10 m beyond its ends too), whichever of its neighbours are there; -1: by whichever has it
+static double stand_from(const RouteData& rd, double x, double z, int only) {
     double s, lat, y; route_locate(rd, x, z, s, lat);
     if (WORLD_STAND_OLD) return world_ground(rd, x, z);
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF && STAND_GEN == LINE_GEN) {
         auto top = [&](double h) { return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - water_drop(rd, x, z)) : h; };
-        const int k = (int)(s / SECTION_LEN); const double ds = s - k * SECTION_LEN; const int near = ds < 9.9 ? k - 1 : ds > SECTION_LEN - 9.9 ? k + 1 : -1;      // (a section's mesh is worked out for 10 m beyond its ends)
+        const int k = only >= 0 ? only : (int)(s / SECTION_LEN); const double ds = s - k * SECTION_LEN; const int near = only >= 0 ? -1 : ds < 9.9 ? k - 1 : ds > SECTION_LEN - 9.9 ? k + 1 : -1;      // (a section's mesh is worked out for 10 m beyond its ends)
+        if (ds < -9.95 || ds > SECTION_LEN + 9.95) return world_ground(rd, x, z);
         if (k < STAND.n && STAND[k].p && stand_height(STAND[k], x, z, ds, y)) return top(y);
         if (near >= 0 && near < STAND.n && STAND[near].p && stand_height(STAND[near], x, z, s - near * SECTION_LEN, y)) return top(y);
         return world_ground(rd, x, z);
     }
     return lake_bed(rd, x, z, world_ground(rd, x, z)) - water_drop(rd, x, z);
 }
+double world_stand(const RouteData& rd, double x, double z) { return stand_from(rd, x, z, -1); }
 // Lake Michigan has no mapped outline: the elevation data gives its surface, and it is drawn as a sheet over every square of the wide net with a corner under it, but for those a mapped
 // body's own surface lies on (build_tile). Is it over a place, whose ground is drawn at height *at (nullptr: the wide ground's own)?
 static bool lake_over(const RouteData& rd, double x, double z, const double* at = nullptr) {
@@ -1766,6 +1782,12 @@ bool world_wet(const RouteData& rd, double x, double z) {
         if (have && (over > 0 || !(m_abs(lat) > 40 && tile_over(rd, x, z)))) return over > 0 || (!mapped && lake_over(rd, x, z, &y));
     }
     return mapped ? tile_water(rd, x, z) > 0 : lake_over(rd, x, z);
+}
+// how deep the water, as it is drawn, lies over the ground of a section at a place of it (0: none)
+static double stand_wet(const RouteData& rd, int idx, double x, double z) {
+    double s, lat, y, over = 0; if (!water_close(x, z, 30)) return 0; route_locate(rd, x, z, s, lat); const double ds = s - idx * SECTION_LEN;
+    if (STAND_GEN != LINE_GEN || idx < 0 || idx >= STAND.n || !STAND[idx].p || ds < -9.95 || ds > SECTION_LEN + 9.95 || m_abs(lat) >= STRIP_HALF || !stand_height(STAND[idx], x, z, ds, y, &over)) return 0;
+    return m_max(0.0, over);
 }
 // a tree's foot in the water, or within a step of it
 static bool tree_wet(const RouteData& rd, double x, double z) {
@@ -2218,10 +2240,10 @@ static double road_base(const World& w, double x, double z) { return m_max(road_
 // the junction all across it and for a metre beyond its edge, and eases to its own grade from there.
 // Where the track lies in the street (Milwaukee) the level is that street's, out to beyond its walks.
 static const SceneData* JLEVEL_FOR = nullptr; static float* JLEVEL = nullptr; static int JLEVEL_GEN = -1;
-static double road_ground_plain(const World& w, double x, double z);
+static double road_ground_plain(const World& w, double x, double z, bool crosses);
 static double pave_road_level(const RouteData& rd, double x, double z, double& k, int only);
-double world_road_ground(const World& w, double x, double z) {
-    double g = road_ground_plain(w, x, z);
+double world_road_ground(const World& w, double x, double z, bool crosses) {
+    double g = road_ground_plain(w, x, z, crosses);
     // (5th Street, Chase Avenue and Hayes Avenue, 91.14 mi) A street that comes into the paved place there is drawn at the
     // level of its mouth for 5 m and eases to its own grade over 22 m more (road_points). This level, which the street's
     // traffic rides on, eased to the land's over another length, and Chase Avenue's vehicles stood up to 30 cm over its
@@ -2230,7 +2252,7 @@ double world_road_ground(const World& w, double x, double z) {
     if (pk > 0 && pave_dist(rd, x, z) > 0) g += (pl - 0.15 - g) * pk;
     return g;
 }
-static double road_ground_plain(const World& w, double x, double z) {
+static double road_ground_plain(const World& w, double x, double z, bool crosses) {
     double h = road_base(w, x, z);
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     if (!sc.junctionSec) return h;
@@ -2244,7 +2266,11 @@ static double road_ground_plain(const World& w, double x, double z) {
     }
     double s, lat; route_locate(rd, x, z, s, lat);
     int idx = (int)(s / SECTION_LEN); double best = 0, level = h;
-    if (const StreetRun* sr = street_run(s)) {          // beside a street the track lies in: at that street's level from the edge of its walks inward, whatever junction the map records
+    const StreetRun* sr = street_run(s);
+    // Where that street is on a bridge it is the deck, and nothing beside it or under it. (Until 0.3.4 what passes under the 6th Street viaduct was at its deck's level too:
+    // at 93.45 mi the vehicles of the street below climbed from the ground, 9 m, and drove across the deck in mid-air.)
+    if (sr && route_bridge_weight(rd, s, 0) > 0 && (crosses || m_abs(lat - lat_street(rd, s)) > sr->half + 3.0)) sr = nullptr;
+    if (sr) {          // beside a street the track lies in: at that street's level from the edge of its walks inward, whatever junction the map records
         double hs = route_frame(rd, s).p.y - 0.165, d = m_abs(lat - lat_street(rd, s)) - (sr->half + 3.0), L = m_clamp(m_abs(h - hs) / 0.08, 12, 45);
         double u = m_clamp(d / L, 0, 1); best = 1 - u * u * (3 - 2 * u); level = hs;
         if (best >= 1) return hs;
@@ -5350,6 +5376,137 @@ static void tbox(MeshBuilder& mb, V3 c, V3 t, V3 r, double ht, double hr, double
     V3 p[4] = {b - t * ht - r * hr, b + t * ht - r * hr, b + t * ht + r * hr, b - t * ht + r * hr};
     for (int i = 0; i < 4; i++) mb.quad(p[i], p[(i + 1) & 3], p[(i + 1) & 3] + up, p[i] + up, scale(col, i & 1 ? 0.85 : 1.0));
     mb.quad(p[1] + up, p[2] + up, p[3] + up, p[0] + up, col);
+}
+// ---- Culverts ----
+// (0.3.4; the owner, 28 December 2026, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too")
+// The survey has a creek's ditch on both sides of our bank, and nothing let the water through. Where CULVERTS has one a concrete culvert runs through the bank: on each side an end
+// wall with its opening and two wings, and earth over the pipe behind it as far as the bank does not cover it; and so on the sides of a road beside the track where the same ditch
+// comes up to it. All of it is found on the ground as it is drawn: along the way the lowest line of the hollow, and out from the way the foot of the bank.
+struct CulvertMouth { V3 o, out, along; double h, w, top, d, edge; bool road; };      // o: the middle of the opening's floor, d out from the way's middle; out: away from the way; top: the way's own level; edge: where its bank begins
+static Vec<CulvertMouth> CMOUTHS;
+// the ground beside a way, d out from its middle: as drawn; under drawn water half a metre below its surface (the mouth stands at the water's edge, with water in it); and a road's own bank,
+// 1 in 1.5 from the edge of its shoulder or walk (side_bank), where that lies higher
+static double culvert_ground(const RouteData& rd, int idx, double x, double z, bool road, double top, double edge, double d) {
+    const double g = stand_from(rd, x, z, idx) + m_max(0.0, stand_wet(rd, idx, x, z) - 0.5); return road ? m_max(g, top - m_max(0.0, d - edge) / 1.5) : g;
+}
+// one side of a way (sd 1: its right, -1: its left) whose bank begins edge out from its middle, and no further out than reach, looked for from a0 to a1 along it (b0, b1: how far along it the
+// section's own ground goes)
+template <class F> static bool culvert_mouth(const RouteData& rd, int idx, F way, double sd, double edge, double reach, double a0, double a1, double b0, double b1, bool big, bool road, CulvertMouth& M) {
+    V3 o, t; double top, low = 1e9, la = 0; const double least = road ? 0.8 : 1.2;
+    auto ground = [&](double a, double d) { way(a, o, t, top); const V3 r = {-t.z, 0, t.x}; return culvert_ground(rd, idx, o.x + r.x * sd * d, o.z + r.z * sd * d, road, top, edge, d); };
+    auto land = [&](double a, double d) { way(a, o, t, top); return culvert_ground(rd, idx, o.x - t.z * sd * d, o.z + t.x * sd * d, false, top, edge, d); };      // (without the road's own bank)
+    auto wet = [&](double a, double d) { way(a, o, t, top); return stand_wet(rd, idx, o.x - t.z * sd * d, o.z + t.x * sd * d) > 0; };
+    for (double a = a0; a <= a1; a += 2) {                       // (where water is drawn: where it comes nearest to the way)
+        double g = 1e9, near = 0; for (double d = edge + 2.5; d < m_min(edge + 12, reach + 0.1); d += 2.5) g = m_min(g, ground(a, d));
+        if (!road) for (double d = edge; d < reach && !near; d += 1) if (wet(a, d)) near = d;
+        g += 0.02 * m_abs(a) - (near > 0 ? 5 - 0.2 * near : 0); if (g < low) { low = g; la = a; }
+    }
+    if (low > 1e8) return false;
+    double d = edge + 0.8, best = d, bg = 1e9; bool found = false;      // the foot of the bank: deep enough, the ground no longer falling away, and off a road's own bank; or down a slope that goes on, as far as the reach
+    for (; d < reach && !found; d += 0.25) { const double g = ground(la, d); if (g < bg) { bg = g; best = d; } found = top - g >= least && g - ground(la, d + 2.5) < 0.35 && (!road || g < land(la, d) + 0.05); }
+    d = found ? d - 0.25 : best; double floor = ground(la, d), deep = top - floor; if (deep < least) return false;
+    auto size = [&]() { M.h = road ? m_clamp((deep - 0.39) / 1.1, 0.4, big ? 2.2 : 1.5) : m_clamp(deep - 1.1, 0.5, big ? 2.2 : 1.5); M.w = big ? m_clamp(M.h * 1.6, 1.4, 3.2) : m_clamp(M.h * 1.25, 0.8, 1.8); };      // (a road's: its wall no higher than the road)
+    size(); const double half = M.w / 2 + 0.4 + 0.27 * M.h;      // the wall's ends clear of a bank that lies askew: up to 3.5 m further out, if that clears them
+    auto cover = [&](double q) { const double l = ground(la - half, q + 0.1), r = ground(la + half, q + 0.1); return m_max(l, r) - ground(la, q); };
+    if (cover(d) > 0.5 * M.h) for (double q = d + 0.25; q < m_min(d + 3.5, reach); q += 0.25) if (cover(q) <= 0.5 * M.h) { d = q; floor = ground(la, d); deep = top - floor; size(); break; }
+    if (road) {                                                      // a hollow there, and not land that lies low all along the road
+        double e0 = -1e9, e1 = -1e9; for (double q = 8; q <= 20; q += 4) { if (la - q > b0) e0 = m_max(e0, ground(la - q, d)); if (la + q < b1) e1 = m_max(e1, ground(la + q, d)); }
+        if (m_min(e0 < -1e8 ? 1e9 : e0, e1 < -1e8 ? 1e9 : e1) - floor < 0.5) return false;
+    }
+    M.road = road; ground(la, d); M.top = top; M.out = V3{-t.z, 0, t.x} * sd; M.along = t; M.o = o + M.out * d; M.o.y = floor; M.d = d; M.edge = edge;
+    return true;
+}
+static double road_level(const World& w, int r, double x, double z);
+static void culverts_find(const World& w, int idx) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const double s0 = idx * SECTION_LEN; CMOUTHS.n = 0;
+    const V3 mid = route_frame(rd, m_clamp(s0 + SECTION_LEN / 2, 0, route_length(rd))).p;
+    for (int c = 0; c < NCULVERTS; c++) {
+        const CulvertAt& C = CULVERTS[c]; if (m_abs(C.x - mid.x) > 160 || m_abs(C.z - mid.z) > 160) continue;
+        double at, lat; route_locate(rd, C.x, C.z, at, lat); if (m_abs(lat) > 6 || at < s0 || at >= s0 + SECTION_LEN) continue;
+        auto ours = [&](double a, V3& o, V3& t, double& top) { const Frame f = route_frame(rd, at + a); o = f.p; t = f.t; t.y = 0; t = normalize(t); top = f.p.y - 0.2; };
+        const double lo = m_max(-26, s0 - 7 - at), hi = m_min(26, s0 + SECTION_LEN + 7 - at); CulvertMouth m[2];
+        auto reach = [&](int side, double edge) { const double own = fields_railroad(at, side); return own > 0 ? m_clamp(own - 3.0, edge + 3, edge + 22) : edge + 22; };      // (within the railroad's own fence)
+        const double left = 3.8 - route_left(rd, at);
+        if (!culvert_mouth(rd, idx, ours, 1, 3.8, reach(1, 3.8), lo, hi, lo, hi, C.big, false, m[0]) || !culvert_mouth(rd, idx, ours, -1, left, reach(-1, left), lo, hi, lo, hi, C.big, false, m[1])) continue;
+        m[0].h = m[1].h = m_min(m[0].h, m[1].h); m[0].w = m[1].w = m_min(m[0].w, m[1].w); CMOUTHS.push(m[0]); CMOUTHS.push(m[1]);
+        // the roads beside the track, up to 60 m from a mouth: where the ditch comes to them
+        for (int sec = idx > 0 ? idx - 1 : 0; sec <= idx + 1 && sec < sc.nsec; sec++) for (int r = sc.roadSec[sec]; r < sc.roadSec[sec + 1]; r++) {
+            const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK)) || road.n < 2) continue;
+            const float* q = sc.rpts + road.first * 2; double best = 60, ba = 0, len = 0; V3 bt = {0, 0, 1}, bp = {0, 0, 0};
+            for (int k = 0; k + 1 < road.n; k++) {
+                const double dx = q[k * 2 + 2] - q[k * 2], dz = q[k * 2 + 3] - q[k * 2 + 1], L = m_sqrt(dx * dx + dz * dz); if (L < 0.01) continue;
+                for (const CulvertMouth& e : m) { const double u = m_clamp(((e.o.x - q[k * 2]) * dx + (e.o.z - q[k * 2 + 1]) * dz) / L, 0, L), px = q[k * 2] + dx * u / L, pz = q[k * 2 + 1] + dz * u / L, d = m_sqrt((px - e.o.x) * (px - e.o.x) + (pz - e.o.z) * (pz - e.o.z)); if (d < best) { best = d; ba = len + u; bt = V3{dx / L, 0, dz / L}; bp = V3{px, 0, pz}; } }
+                len += L;
+            }
+            if (best >= 60 || best < road.width / 2 + 3) continue;
+            double rs, rl; route_locate(rd, bp.x, bp.z, rs, rl); const Frame f = route_frame(rd, rs); if (m_abs(bt.x * f.t.x + bt.z * f.t.z) < 0.7 || rs < s0 - 9 || rs >= s0 + SECTION_LEN + 9) continue;      // (a road beside the track, not one that goes across)
+            auto way = [&](double a, V3& o, V3& t, double& top) {
+                double at2 = ba + a, g = 0; int k = 0; double L = 0, dx = 0, dz = 0;
+                for (; k + 1 < road.n; k++) { dx = q[k * 2 + 2] - q[k * 2]; dz = q[k * 2 + 3] - q[k * 2 + 1]; L = m_sqrt(dx * dx + dz * dz); if (at2 <= g + L || k + 2 >= road.n) break; g += L; }
+                const double u = L > 0 ? (at2 - g) / L : 0; o = V3{q[k * 2] + dx * u, 0, q[k * 2 + 1] + dz * u}; t = L > 0 ? V3{dx / L, 0, dz / L} : V3{0, 0, 1}; top = road_level(w, r, q[k * 2] + dx * m_clamp(u, 0, 1), q[k * 2 + 1] + dz * m_clamp(u, 0, 1));      // (straight on past its ends)
+            };
+            const double b0 = s0 - 9 - rs, b1 = s0 + SECTION_LEN + 9 - rs, turned = bt.x * f.t.x + bt.z * f.t.z < 0 ? -1 : 1, c0 = turned > 0 ? b0 : -b1, c1 = turned > 0 ? b1 : -b0, r0 = m_max(-16, m_max(-ba, c0)), r1 = m_min(16, m_min(len - ba, c1));
+            CulvertMouth M; if (r1 - r0 > 6) for (int sd = -1; sd <= 1; sd += 2) { const double e = road.width / 2 + street_edge(road.flags).out; if (culvert_mouth(rd, idx, way, sd, e, e + 6, r0, r1, c0, c1, C.big, true, M)) CMOUTHS.push(M); }
+        }
+    }
+}
+static void build_culverts(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route; culverts_find(w, idx); const V3 up = {0, 1, 0};
+    for (int i = 0; i < CMOUTHS.n; i++) {
+        const CulvertMouth& M = CMOUTHS[i]; const V3 o = M.o - anchor; const double y = o.y, jamb = 0.4 + 0.27 * M.h, hw = M.w / 2, head = 0.2 + 0.1 * M.h, ht = hw + jamb, yt = y + M.h + head;
+        const Col conc = scale(CONCRETE, 0.92 + 0.08 * hash2(i + idx * 7, 31)), cope = snowed(COPING, 0.6), dark = {15, 14, 13, 255};
+        for (int sd = -1; sd <= 1; sd += 2) tbox(mb, o + M.along * (sd * (hw + jamb / 2)) - M.out * 0.2, M.along, M.out, jamb / 2, 0.2, y - 0.8, yt, conc);      // the end wall: beside the opening, and over it
+        tbox(mb, o - M.out * 0.2, M.along, M.out, hw, 0.2, y + M.h, yt, conc); tbox(mb, o - M.out * 0.2, M.along, M.out, ht + 0.06, 0.26, yt, yt + 0.14, cope);
+        auto face = [&](V3 a, V3 b, V3 c, V3 d, V3 to, Col k) { if (dot(cross(b - a, c - a), to) > 0) mb.quad(a, b, c, d, k); else mb.quad(d, c, b, a, k); };
+        const V3 a = o - M.out * 0.17 - M.along * hw, b = o - M.out * 0.17 + M.along * hw; face(a - up * 0.8, b - up * 0.8, b + up * M.h, a + up * M.h, M.out, dark);      // the dark of the opening
+        auto ground = [&](V3 p) { const V3 q = p + anchor; return culvert_ground(rd, idx, q.x, q.z, M.road, M.top, M.edge, M.d + dot(p - o, M.out)) - anchor.y; };
+        auto lie = [&](V3 q) { const double e = 1.2; return normalize(V3{ground(q - V3{e, 0, 0}) - ground(q + V3{e, 0, 0}), 2 * e, ground(q - V3{0, 0, e}) - ground(q + V3{0, 0, e})}); };
+        auto look = [&](V3 p, Col& c, V3& n) {                       // as the ground there is drawn: the section's own, a field's, or a road's bank
+            const V3 q = p + anchor; const int f = field_at(q.x, q.z); const bool own = !(M.road && ground(p) > stand_from(rd, q.x, q.z, idx) - anchor.y + 0.1) && stand_look(rd, idx, q.x, q.z, c, n);
+            if (!own) { c = shoulder_colour(rd, q.x, q.z, 0.3 * m_clamp((M.top - M.o.y - 0.6) / 0.9, 0, 1)); n = lie(p); }
+            if (f) c = field_land(f, q.x, q.z);
+        };
+        // the earth: level with the wall's top over the pipe, back to where the bank is as high; and down 1 in 1.5 into the ground on both sides of it and behind the wings. It is coloured and lit as the
+        // ground where it meets it
+        auto crest = [&](V3 q, V3 lean) {                            // a point of its top (it goes on level into the bank)
+            Col c; V3 n; look(q, c, n); const double over = m_clamp((q.y - ground(q)) / 0.8, 0, 1); return mb.vert(q, normalize(n * (1 - over) + normalize(up + lean) * over), c);
+        };
+        auto foot = [&](V3 q, V3 to) {                               // where the slope from there comes down to the ground
+            const double h = q.y; double out = 0; V3 p = q; double g = ground(p); while (out < 7 && h - out / 1.5 > g) { out += 0.2; p = q + to * out; g = ground(p); }
+            Col c; V3 n; look(p, c, n); p.y = m_min(h, g) - 0.04; return mb.vert(p, n, c);
+        };
+        struct Wing { V3 e, dir, n; double len, y2, g; } W[2];
+        for (int k = 0; k < 2; k++) {                                // the wings: out from the wall's ends, sloping down with the ground
+            const double sd = k ? 1 : -1; Wing& q = W[k]; q.e = o + M.along * (sd * ht) - M.out * 0.05; q.dir = normalize(M.out * 0.8 + M.along * (sd * 0.6)); q.n = normalize(M.along * (sd * 0.8) - M.out * 0.6);
+            q.len = 0.7 + 0.8 * M.h; q.g = ground(q.e + q.dir * q.len); q.y2 = m_min(m_clamp(y + 0.3, q.g + 0.25, q.g + 1.0), yt - 0.1);
+        }
+        int n = 1; for (; n < 13; n++) { const V3 m = o - M.out * (0.36 + 0.8 * n); if (m_min(ground(m), m_min(ground(m - M.along * ht), ground(m + M.along * ht))) > yt) break; }
+        int top0[3] = {}; for (int k = 0; k <= n; k++) {             // over the pipe
+            int top1[3]; for (int e = 0; e < 3; e++) { V3 q = o - M.out * (0.36 + 0.8 * k) + M.along * ((e - 1) * ht); q.y = yt - 0.02; top1[e] = (int)crest(q, M.along * ((e - 1) * 0.3)); }
+            if (k) for (int e = 0; e < 2; e++) { mb.tri(top0[e], top0[e + 1], top1[e + 1]); mb.tri(top0[e], top1[e + 1], top1[e]); }
+            for (int e = 0; e < 3; e++) top0[e] = top1[e];
+        }
+        for (int s_ = 0; s_ < 2; s_++) {                             // its two sides: from the wing's end to the wall, round the corner and back along the pipe
+            const Wing& q = W[s_]; const V3 side = M.along * (s_ ? 1.0 : -1.0); int c0 = -1, f0 = -1;
+            auto next = [&](V3 p, V3 to) { const int c = (int)crest(p, to * 0.35), f = (int)foot(p, to); if (c0 >= 0) { mb.tri(c0, f0, f); mb.tri(c0, f, c); } c0 = c; f0 = f; };
+            if (!LEAN) for (int k = 0; k <= 2; k++) { V3 p = q.e + q.dir * (q.len * (1 - k / 2.0)) + q.n * 0.12; p.y = q.y2 + (yt - q.y2) * k / 2.0 - 0.03; next(p, q.n); }
+            V3 p = o + side * ht - M.out * 0.36; p.y = yt - 0.02; if (!LEAN) next(p, normalize(q.n + side)); next(p, side);
+            for (int k = 1; k <= n; k++) { p = o + side * ht - M.out * (0.36 + 0.8 * k); p.y = yt - 0.02; next(p, side); }
+        }
+        if (!LEAN) for (const Wing& q : W) {
+            const V3 f = q.e + q.dir * q.len; V3 p[8];
+            for (int k = 0; k < 2; k++) { const V3 s_ = q.n * (k ? 0.13 : -0.13); p[k * 4] = V3{q.e.x + s_.x, y - 0.8, q.e.z + s_.z}; p[k * 4 + 1] = V3{f.x + s_.x, m_min(q.g, y) - 0.6, f.z + s_.z}; p[k * 4 + 2] = V3{f.x + s_.x, q.y2, f.z + s_.z}; p[k * 4 + 3] = V3{q.e.x + s_.x, yt, q.e.z + s_.z}; }
+            face(p[0], p[1], p[2], p[3], q.n * -1.0, conc); face(p[4], p[5], p[6], p[7], q.n, scale(conc, 0.93)); face(p[3], p[2], p[6], p[7], up, cope); face(p[1], p[5], p[6], p[2], q.dir, conc);
+        }
+    }
+}
+int world_culverts(const World& w, double s0, double s1, double* out, int cap) {
+    int n = 0; const RouteData& rd = *w.route; world_stand_ready(w, s0, s1);
+    for (int idx = (int)(s0 / SECTION_LEN); idx * SECTION_LEN < s1 && idx < w.nsections; idx++) {
+        road_memo_window(w, idx); culverts_find(w, idx);
+        for (int i = 0; i < CMOUTHS.n && n < cap; i++, n++) { const CulvertMouth& M = CMOUTHS[i]; double* q = out + n * 8; route_locate(rd, M.o.x, M.o.z, q[0], q[1]); q[2] = M.o.y; q[3] = M.h; q[4] = M.w; q[5] = M.top; q[6] = M.road; q[7] = M.d; }
+    }
+    return n;
 }
 // a flat bar from a to b, half width w, lying in the plane whose normal is n
 static void flatbar(MeshBuilder& mb, V3 a, V3 b, V3 n, double w, Col c) {
@@ -8652,6 +8809,7 @@ static bool section_step(World& w, SectionWork& j) {
             subway_decks(B, rd, anchor, s0);
             street_abutments(B, w, idx, anchor);
             bridge_works(B, w, idx, anchor);
+            build_culverts(B, w, idx, anchor);
         }
         part(2);
         break;

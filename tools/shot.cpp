@@ -462,6 +462,7 @@ int main(int argc, char** argv) {
     const char* dir = argc > 1 ? argv[1] : "build/shots";
     ONLY = argc > 2 ? argv[2] : nullptr;
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
+    if (getenv("DRAW_ALL")) { extern bool SIM_DRAW_ALL; SIM_DRAW_ALL = true; }
     if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     if (getenv("SPLITTEST")) WORLD_SPLIT_TEST = true;        // every section built in its two parts, lean and then again in full (src/world.cpp): the pictures should be Ultra's
@@ -2679,8 +2680,9 @@ int main(int argc, char** argv) {
                                     picture, the sections and tiles loaded, the megabytes of mesh held, and the software renderer's time for
                                     the frame (a guide only). VIEWCOST_PNG: the pictures too. VIEWCOST_PARTS: under each line, where the
                                     triangles are (the loaded sections' own meshes, their lamplight, their lattice near and far), and how
-                                    long the sections about the place take to build afresh; and first what is drawn at every place alike. */
-        const char* q = getenv("VIEWCOST"); const bool parts = getenv("VIEWCOST_PARTS") != nullptr;
+                                    long the sections about the place take to build afresh; and first what is drawn at every place alike. VIEWCOST_SOUTH: the train
+                                    runs south. (DRAW_ALL, for every tool: what is out of the picture is drawn too, as until 0.3.4.) */
+        const char* q = getenv("VIEWCOST"); const bool parts = getenv("VIEWCOST_PARTS") != nullptr, south = getenv("VIEWCOST_SOUTH") != nullptr;
         auto since = [](const timespec& t0) { timespec t1; clock_gettime(CLOCK_MONOTONIC, &t1); return (t1.tv_sec - t0.tv_sec) * 1e3 + (t1.tv_nsec - t0.tv_nsec) * 1e-6; };
         if (parts) {
             sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
@@ -2697,8 +2699,8 @@ int main(int argc, char** argv) {
                 sim_other_trains(true);
                 const RouteData& rd = *s.world.route;
                 if (view == 0) {
-                    sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy()));
-                    s.train.s = v[0]; s.train.dir = 1; s.train.v = 0; s.camera = CAM_CAB; s.camCustom = s.camWorld = false; world_update(s.world, v[0], 0);
+                    sim_free_camera_off(); sim_configure(south ? 27 : 0, south ? 0 : 3, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy()));
+                    s.train.s = v[0]; s.train.dir = south ? -1 : 1; s.train.v = 0; s.camera = CAM_CAB; s.camCustom = s.camWorld = false; world_update(s.world, v[0], 0);
                 } else {
                     sim_free_camera(v[0], 1950, spots_doy(), hour * 3600, spots_dst(spots_doy()));
                     const Frame f = route_frame(rd, v[0]); V3 e = f.p + f.r * v[1];

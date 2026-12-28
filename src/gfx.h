@@ -71,7 +71,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags);
 void gfx_end();
 }
 
-struct Mesh { int id = 0, nOpaque = 0, nBlend = 0; };
+struct Mesh { int id = 0, nOpaque = 0, nBlend = 0; float lo[3] = {0, 0, 0}, hi[3] = {0, 0, 0}; };      // lo, hi: the box its points lie in (what is not in the picture is not drawn: draw_run, src/sim.cpp)
 
 struct MeshBuilder {
     Vec<Vertex> v;
@@ -90,7 +90,7 @@ struct MeshBuilder {
     bool hand(int& most);
     Mesh finish();
     void clear();       // let go of all it holds, and open for the next thing
-    int po = 0, pb = 0, pv = 0; bool packed = false;      // (pack: its opaque and blended indices, the vertices done, and that it is done)
+    int po = 0, pb = 0, pv = 0; bool packed = false; float b0[3] = {0, 0, 0}, b1[3] = {0, 0, 0};      // (pack: its opaque and blended indices, the vertices done, that it is done, and the box they lie in)
     int gid = 0, hv = 0, hi = 0;                          // (hand: the mesh begun, and how many of its vertices and indices are over)
 };
 void mesh_free(Mesh& m);
