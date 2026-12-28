@@ -91,6 +91,8 @@ int world_supports(double s0, double s1, double* s, int* kind, int max);     // 
 bool world_pole_tip(const World& w, V3 base, double sBase, int dir, double L, V3& tip);   // where a trailing pole of length L from base meets the wire
 V3 world_signal_corner(const SceneJunction& J, int k);  // corner k (0..3) of a traffic signal's posts (y left 0)
 void world_update(World& w, double s, int maxBuilds);
+// The next piece of what world_update(w, s, 0) builds all at once: one section, or one tile of the far ground. left: the sections and the tiles still to come; true: none are. count: they are only counted.
+bool world_update_piece(World& w, double s, bool count, int left[2]);
 void world_reload(World& w);        // drop every section so it is rebuilt
 void world_requality(World& w);     // the render quality has changed: drop every section and every tile of far ground
 void world_free(World& w);

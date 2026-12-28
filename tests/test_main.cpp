@@ -451,6 +451,26 @@ static void test_only_what_is_seen() {
     CHECK(!differ, "%d of %d views lack something that is in the picture", differ, views); CHECK(sent[1] < 0.7 * sent[0], "what is out of the picture is drawn: %.2f M triangles a view of %.2f M loaded", sent[1] / views / 1e6, sent[0] / views / 1e6);
     printf("what is seen: %d views the same, %.2f M triangles of %.2f M loaded drawn for each\n", views - differ, sent[1] / views / 1e6, sent[0] / views / 1e6);
 }
+// The simulator set up, and a run, by pieces, as the page's loading screen has it done (0.3.5): the share done only grows and reaches 1, no one piece is much of it, no run is set up that was not asked for, and what stands at the
+// end is what stands when it is all done at once. At the lowest quality, to be quicker
+static void test_by_pieces() {
+    static unsigned char pic[160 * 90 * 4]; int held[3] = {0, 0, 0}, sections = 0; sim_quality(0);
+    for (int way = 0; way < 2; way++) {
+        const bool pieces = way == 0; int n[2] = {0, 0}; double jump = 0; bool back = false;
+        auto run = [&](int k) { if (!pieces) return; double last = 0; for (double d = 0; d < 1; n[k]++) { d = sim_piece(); back |= d < last; if (k && d - last > jump) jump = d - last; last = d; } };
+        sim_by_pieces(pieces); sim_init(); run(0); Sim& s = sim_get(); if (pieces) CHECK(s.world.loadedCount == 0 && !s.stations.id, "a run nobody asked for was set up: %d sections", s.world.loadedCount);
+        sim_other_trains(true); sim_configure(27, 0, 1950, 200, 9 * 3600, 1); run(1); sim_by_pieces(false); sim_draw(160, 90);
+        const int got[3] = {sim_mesh_count(), s.world.loadedCount, s.world.tilesLoaded};
+        if (pieces) {
+            CHECK(!back && n[0] > 100 && n[1] > 100, "by pieces: the share done went back, or few pieces: %d and %d", n[0], n[1]); CHECK(jump < 0.08, "by pieces: one piece was %.0f%% of a run's setting-up", jump * 100);
+            for (int i = 0; i < 160 * 90 * 4; i++) pic[i] = soft_pixels()[i]; for (int i = 0; i < 3; i++) held[i] = got[i]; sections = got[1];
+        } else {
+            int off = 0; for (int i = 0; i < 160 * 90 * 4; i++) off += pic[i] != soft_pixels()[i];
+            CHECK(got[0] == held[0] && got[1] == held[1] && got[2] == held[2] && !off, "by pieces and at once: meshes %d %d, sections %d %d, tiles %d %d, %d bytes of the picture", held[0], got[0], held[1], got[1], held[2], got[2], off);
+        }
+    }
+    sim_other_trains(false); sim_quality(3); printf("set up by pieces as at once: %d sections\n", sections);
+}
 // The creeks and ditches that pass under the line (data/culverts_1950.json): each has a mouth on both sides of the tracks, on the ground as it is drawn (or half a metre under
 // drawn water), its wall no higher than the way over it, clear of the rails. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi).
 static void test_culverts() {
@@ -791,7 +811,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

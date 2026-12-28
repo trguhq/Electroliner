@@ -7,17 +7,26 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const fail = (msg) => { for (const id of ['loading', 'title']) { const l = document.getElementById(id); if (l) l.remove(); } const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
   // The loading screen (index.html) goes up when the first run is begun, which is when the simulator is fetched and
   // started (bringSim, below): its bar fills as the simulator comes down (the file's size is written into the page
-  // when it is built: the server sends it compressed, and the size it gives is then the compressed one), steps on as the
-  // simulator starts and builds its line, and the screen goes once the first picture is drawn.
+  // when it is built: the server sends it compressed, and the size it gives is then the compressed one), goes on as the
+  // simulator is set up and the run's stretch of the line is built, piece by piece (byPieces, below), and the screen goes once
+  // the first picture is drawn. The bar slides to each new place in SLIDE thousandths of a second, by an animation of its
+  // transform, which the browser carries on with by itself while the page is at work; each begins where the last has got to by
+  // the page's own clock. (Left to a CSS transition the bar slipped back after a long piece of work: it began again from where
+  // the page had last seen it.)
   const loadEl = document.getElementById('loading');
   const loadingUp = () => !!loadEl && loadEl.isConnected && loadEl.classList.contains('on');
+  const SLIDE = 300, slid = { from: 0, to: 0, at: 0, run: null };
   const loading = (f, what) => {                        // (true while the screen is up)
     if (!loadingUp()) return false;
-    document.getElementById('loadbar').style.width = (100 * Math.max(0, Math.min(1, f))).toFixed(1) + '%';
-    if (what) document.getElementById('loadwhat').textContent = what;
+    if (what && document.getElementById('loadwhat').textContent !== what) document.getElementById('loadwhat').textContent = what;
+    f = Math.max(0, Math.min(1, f)); if (f > slid.to && f < slid.to + 0.004) return true;      // (the download comes in some hundreds of parts)
+    const bar = document.getElementById('loadbar'), at = (v) => 'translateX(' + (100 * v - 100).toFixed(2) + '%)', now = document.timeline.currentTime;
+    slid.from += (slid.to - slid.from) * Math.min(1, (now - slid.at) / SLIDE); slid.to = f; slid.at = now;
+    if (slid.run) slid.run.cancel();      // (with two of them on the go the browser leaves both to the page)
+    bar.style.transform = at(f); slid.run = bar.animate([{ transform: at(slid.from) }, { transform: at(f) }], { duration: SLIDE }); slid.run.startTime = now;
     return true;
   };
-  const painted = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));        // (so that the screen shows a step before a long one blocks)
+  const painted = (set) => new Promise((ok) => requestAnimationFrame(() => { if (set) set(); setTimeout(ok, 0); }));        // (so that the screen shows a step before a long one blocks; set: what sets it, called as the frame begins)
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });      // (a computer with two graphics chips is asked for the faster)
   if (!gl) return fail('This needs WebGL 2.');
 
@@ -290,7 +299,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       for (;;) {
         const { done, value } = await reader.read(); if (done) break;
         parts.push(value); got += value.length;
-        loading(total ? 0.8 * Math.min(got / total, 1) : 0, 'Downloading the simulator…');
+        loading(total ? 0.3 * Math.min(got / total, 1) : 0, 'Downloading the simulator…');
       }
       bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
     } else bytes = await res.arrayBuffer();
@@ -301,34 +310,50 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // chosen, and to change, the program is started afresh on the other from the bytes kept (the old one's meshes let go
   // first). Before the simulator has been fetched a change of line is only noted.
   let lineNow = 0;
+  // A long job of the simulator's, its own setting-up or a run's: with the loading screen up it is done a piece at a time (src/sim.cpp, sim_piece), the bar going from `from` to `to` and the page
+  // painted some six times a second; without it, at once. (Until 0.3.4 always at once: the page stood still for the seconds it took, and the bar with it.) A page that is not seen has no bar to move.
+  const byPieces = async (job, from, to, what) => {
+    if (!loadingUp()) { job(); return; }
+    await painted(() => loading(from, what)); wasm.el_by_pieces(1); job();
+    for (let done = 0; done < 1;) {
+      const t = performance.now(); do done = wasm.el_piece(); while (done < 1 && (document.hidden || performance.now() - t < 150));
+      await painted(() => loading(from + (to - from) * done, what));
+    }
+    wasm.el_by_pieces(0);
+  };
   const restartOn = async (id) => {
     if (!wasmBytes) { lineNow = id; return; }
     for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
     meshes.clear(); stats.meshes = 0; stats.meshBytes = 0;
-    if (loading(0.82, 'Starting the simulator…')) await painted();
+    if (loading(0.3, 'Starting the simulator…')) await painted();
     const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
     if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
     wasm = fresh; memory = wasm.memory; f32 = u8 = null;
     if (id && wasm.el_line) wasm.el_line(id);
-    if (loading(0.86, 'Building the landmarks and the line…')) await painted();
-    settingsToSim(true); wasm.el_init(); settingsToSim(false); lineNow = id;
+    settingsToSim(true); await byPieces(() => wasm.el_init(), 0.32, 0.42, 'Building the landmarks…'); settingsToSim(false); lineNow = id;
     if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
   };
-  // The first run begun: the loading screen goes up, and the simulator is fetched, started on the line chosen and its line
-  // built. False if that could not be done: the loading screen then says so, and its button goes back to the chooser as it
-  // was left, where Start tries again.
+  // The first run begun: the loading screen goes up, and the simulator is fetched and started on the line chosen (bringSim),
+  // then the run set up (setUpRun, as every run is; the first behind the loading screen, after which the frames begin). False
+  // if that could not be done: the loading screen then says so, and its button goes back to the chooser as it was left, where
+  // Start tries again.
   let simArrived = () => {};                            // (set at the foot of this file: the frames begin)
   let titleTune = () => {};                             // (and the title screen's music told what to do)
   const bringSim = async () => {
     if (loadingUp()) return false;
     loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(0, 'Downloading the simulator…'); await painted();
-    try { wasmBytes = await fetchSim(); await restartOn(lineNow); }
-    catch (e) {
-      console.error(e); wasm = wasmBytes = null;
-      loading(0, 'The simulator could not be loaded: ' + e.message + '.'); loadEl.classList.add('failed'); document.getElementById('loadback').focus();
-      return false;
-    }
-    loading(0.97, 'Drawing the first view…'); simArrived();
+    try { wasmBytes = await fetchSim(); await restartOn(lineNow); } catch (e) { return loadFailed(e); }
+    return true;
+  };
+  const loadFailed = (e) => {
+    console.error(e); wasm = wasmBytes = null;
+    loading(0, 'The simulator could not be loaded: ' + e.message + '.'); loadEl.classList.add('failed'); document.getElementById('loadback').focus();
+    return false;
+  };
+  const setUpRun = async (job) => {
+    if (!loadingUp()) { job(); return true; }
+    try { await byPieces(job, 0.42, 0.97, 'Building the line…'); } catch (e) { return loadFailed(e); }
+    loading(0.98, 'Drawing the first view…'); simArrived();
     return true;
   };
   document.getElementById('loadback').onclick = () => { loadEl.classList.remove('on', 'failed'); document.getElementById('start').focus(); titleTune(); };
@@ -886,7 +911,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       if (wasm.el_consist_cta) wasm.el_consist_cta(0); if (wasm.el_consist) wasm.el_consist(0); if (wasm.el_field_shunts) wasm.el_field_shunts(0);
       if (wasm.el_consist_freight) wasm.el_consist_freight(-1);
       if (wasm.el_stop_areas) wasm.el_stop_areas(0);
-      wasm.el_free_camera(st.s, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
+      if (!(await setUpRun(() => wasm.el_free_camera(st.s, t.y, t.doy, t.seconds, t.zone.dst)))) return;
+      if (resetLook) resetLook();
       run = { date: t.date, seconds: t.seconds, cam: { s: st.s, name: st.name, i: menu.from }, cfg: null, free: null, sched: null };
       document.body.classList.add('freecam'); setView(null); openMenu(false);
       return;
@@ -898,8 +924,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
     if (wasm.el_freight_seed) wasm.el_freight_seed(1 + Math.floor(Math.random() * 2147483646));      // the freight cars standing on the sidings, and a freight train's own, are other cars each run
     if (wasm.el_consist_freight) wasm.el_consist_freight(menu.kind.freight ? menu.kind.freight(menu.train && menu.train.tr) : -1);      // (after the seed: a freight's train is made up by it)
-    wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
+    if (!(await setUpRun(() => wasm.el_configure(...cfg)))) return;
+    if (resetLook) resetLook();
     run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
     setView(null); openMenu(false);
@@ -1283,7 +1310,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (e.code === 'KeyR' && run && run.free && !e.repeat) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
     const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
-  addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm) wasm.el_key(k, 0); });
+  addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
   // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
   const fsEl = document.documentElement;
@@ -1424,7 +1451,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
   canvas.addEventListener('pointercancel', () => { look.drag = null; });
   canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
-  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm) wasm.el_look(0, 0); } });
+  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm && !loadingUp()) wasm.el_look(0, 0); } });
 
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
   // timetable, or for a run without one every stop from where it starts to where it is bound.

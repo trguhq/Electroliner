@@ -56,6 +56,7 @@ struct Cta {
     double due[2 + CTA_MAX_PATHS];  // when the next train starts: North-South south, north; then each course (seconds by the clock)
     // the player's train, which the others keep clear of: which of the route's tracks it is on (-1: none), its front, direction, length, speed, and where it is
     int pcol, pdir; double ps, plen, pv; V3 pat; bool rolling;
+    int fillLeft; double fillClock;       // (cta_fill) the seconds of the service still to run through, and the time it has come to
     CtaRoute rt[CTA_MAX_ROUTE]; int nrt;     // the North Shore's trains on the tracks the courses use, as cta_route_trains last gave them
     double clock; int weekday;      // as cta_step was last given them
     int count[2];
@@ -69,6 +70,8 @@ bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid);
 V3 cta_headlamp();                      // midway between a leading car's two lamps, in the car's own coordinates (their light goes out along -z)
 void cta_init(Cta& c, const RouteData& rd, const SceneData& sc);
 void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on);     // weekday 0 Sunday; fills the line as it would stand at that hour
+// The same in parts: begun, and then so many seconds more of the service that fills it (CTA_FILL in all), until it says true. Nothing else may be asked of the trains in between.
+const int CTA_FILL = 4500; void cta_fill_begin(Cta& c, double clock, int weekday, bool on); bool cta_fill(Cta& c, const RouteData& rd, int weekday, int seconds);
 void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt);
 void cta_player(Cta& c, int col, double front, int dir, double len, double v, V3 at);      // before cta_reset and before each cta_step
 // The North Shore's own trains, which the CTA's keep clear of as they do of the player's (before each cta_step; after

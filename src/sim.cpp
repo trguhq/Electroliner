@@ -2025,6 +2025,24 @@ void sim_quality(int level) {
     landmarks_update(eye_about(), 0);
 }
 
+// ---- The long jobs in pieces ----
+// Setting the simulator up, and setting up a run, take seconds: the ground under every station, some thirty sections of the line, the landmarks. A page stands still while it waits for a call, so the
+// loading screen's bar stayed where the download had left it until the first picture (the owner, 28 December 2026: "loading bar doesn't progress while loading (after starting run)"). So each is a list
+// of small pieces. sim_init, sim_configure and sim_free_camera do them all, one after another; after sim_by_pieces(true) they only begin the job, and each sim_piece does the next one and says how much
+// is done. A run is then set up only as the page asks for it: the simulator's own first one (sim_init) is left out.
+// The sizes of the pieces, in thousandths of a second where they were timed: the simulator's tables, a landmark, the roads' traffic, the trains; the ground at a platform, the stations' mesh, a section,
+// a tile of far ground, a part of the 'L' trains' filling (and how many parts it is done in), what remains. Only the bar goes by them.
+enum { P_TABLES = 140, P_LANDMARK = 1, P_TRAFFIC = 290, P_TRAINS = 10, P_PLATFORM = 14, P_STATIONS = 100, P_SECTION = 75, P_TILE = 1, P_FILL = 45, P_FILLS = 10, P_REST = 10 };
+static bool BY_PIECES = false;
+static struct { int job, at, i; double done, all; bool pieces, stations; } JOB;      // job: 0 none, 1 the simulator's setting-up, 2 a run's; at, i: the piece that comes next; pieces: the page asks for them; stations: they are to be built (again)
+static void init_piece(); static void run_piece();
+void sim_by_pieces(bool on) { BY_PIECES = on; }
+double sim_piece() {
+    if (JOB.job == 1) init_piece(); else if (JOB.job == 2) run_piece();
+    return JOB.job ? m_clamp(JOB.done / JOB.all, 0, 0.999) : 1;
+}
+static void job_begin(int job, double all) { JOB.job = job; JOB.at = JOB.i = 0; JOB.done = 0; JOB.all = all; JOB.pieces = BY_PIECES; if (!BY_PIECES) while (JOB.job) sim_piece(); }
+
 static int weekday_of(int year, int doy) { int y = year - 1; return (1 + 5 * (y % 4) + 4 * (y % 100) + 6 * (y % 400) + doy - 1) % 7; }      // 0 Sunday
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours) {
     Train& t = g->train;
@@ -2060,28 +2078,47 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     memset((void*)g->crossings, 0, sizeof(g->crossings)); g->crossNew = 2;
     g->world.dir = t.dir;
     Season se = season_of(dayOfYear);
-    if (!g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green || se.day - g->world.season.day > 4 || g->world.season.day - se.day > 4) {      // (the crops go by the day itself: src/fields.cpp)
+    JOB.stations = !g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green || se.day - g->world.season.day > 4 || g->world.season.day - se.day > 4;      // (the crops go by the day itself: src/fields.cpp)
+    if (JOB.stations) {
         world_set_season(g->world, se);
         if (g->stations.id) { mesh_free(g->stations); mesh_free(g->stationLights); }
         for (int i = 0; i < g->nev; i++) { mesh_free(g->ev[i].nearM); mesh_free(g->ev[i].farM); mesh_free(g->ev[i].inM); }
         g->nev = 0;
-        build_stations(g->world);
-        build_far_ground();
     }
-    if (g->sky.id) mesh_free(g->sky);
-    light_update();
-    world_update(g->world, g->freeCam ? g->freeS : t.s, 0);
-    landmarks_update(eye_about(), 0);
-    cta_tell_player();
-    cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
+    const StationPlat* pl; int left[2]; world_update_piece(g->world, g->freeCam ? g->freeS : t.s, true, left);
+    job_begin(2, (JOB.stations ? world_platforms(&pl) * P_PLATFORM + P_STATIONS : 0) + left[0] * P_SECTION + left[1] * P_TILE + (g->ctaOn ? P_FILL * P_FILLS : 0) + P_REST);
+}
+// The pieces of a run's setting-up (sim_configure has set where it begins, when, and with what train): the stations if they are to be built, the light, the world about the train or the free camera, the other trains and the traffic
+static void run_piece() {
+    if (JOB.at == 0) {                                               // the ground under the stations, a platform at a time (build_stations asks for it again, and has it at once)
+        const StationPlat* pl; const int n = world_platforms(&pl);
+        if (JOB.stations && JOB.i < n) { world_stand_ready(g->world, pl[JOB.i].s0 - 60, pl[JOB.i].s1 + 60); JOB.i++; JOB.done += P_PLATFORM; return; }
+        if (JOB.stations) { build_stations(g->world); build_far_ground(); JOB.done += P_STATIONS; }
+        if (g->sky.id) mesh_free(g->sky);
+        light_update(); JOB.at = 1; return;
+    }
+    if (JOB.at == 1) {                                               // the sections of the line, and then the tiles of the ground far off
+        int left[2]; if (world_update_piece(g->world, g->freeCam ? g->freeS : g->train.s, false, left)) JOB.at = 2;
+        JOB.done = m_max(JOB.done, JOB.all - P_REST - (g->ctaOn ? P_FILL * P_FILLS : 0) - left[0] * P_SECTION - left[1] * P_TILE); return;
+    }
+    if (JOB.at == 2 && g->freeCam && world_eye(g->world, g->freeEye, 1)) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time)
+    const int day = weekday_of(g->year, g->dayOfYear);
+    if (JOB.at == 2) {
+        landmarks_update(eye_about(), 0);
+        cta_tell_player();
+        cta_fill_begin(g->cta, g->clock, day, g->ctaOn); JOB.at = 3; return;
+    }
+    if (!cta_fill(g->cta, *g->world.route, day, CTA_FILL / P_FILLS)) { JOB.done += P_FILL; return; }
     // (the North Shore's own timetable trains: on a line of its own, its timetable runs them as far as Howard, where the
     // line leaves theirs; src/gen/timetable_<line>.cpp)
     nsl_tell_player();
-    nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
+    nsl_reset(g->nsl, *g->world.route, g->clock, day, g->dstHours > 0, g->ctaOn);
     cta_tell_others(true);
     g->branches = Branches{}; g->branches.lastClock = -1;
-    traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
+    traffic_reset(*g->traffic, g->clock, day);
+    JOB.job = 0;
 }
+
 // The CTA's trains set out afresh, as at the start of a run but at the clock's time now: the lines filled at the traffic
 // level now set (Settings, on its closing, when the level was changed with a map loaded; the owner, 23 December 2026:
 // "is there any way we could instantaneously put out an updated set of trains?"). Every CTA train is taken off and the
@@ -2102,7 +2139,7 @@ static int WANT_LINE = LINE_MAIN;
 void sim_line(int id) { WANT_LINE = id >= 0 && id < LINE_COUNT ? id : LINE_MAIN; }
 int sim_line_in_use() { return LINE; }
 
-void sim_init() {
+static void init_tables() {
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
     line_use(WANT_LINE);
@@ -2152,58 +2189,67 @@ void sim_init() {
     build_ghost();
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
-    for (int b = 0; b < g->nsky; b++) {
-        g->skyPos[b] = skyline_position(b);
-        // Each stands on its own ground where the map has it (Kenosha's depot is 10 m above the Loop's streets, Racine's 17 m),
-        // its walls going down as far as the ground falls away under it (7 m under Pabst's brewhouses); beyond the mapped
-        // ground, on the Loop's streets, unless its record gives its ground's surveyed height (Racine's standpipe, 2 km out on ground
-        // 39 m above the Loop's)
-        const RouteData& rd = *g->world.route;
-        double sink = 0;
-        if (!world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z) && !skyline_ballpark(b) && skyline_water(b) && skyline_water(b)->ground > 0)
-            g->skyPos[b].y = skyline_water(b)->ground;
-        else if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
-            g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
-            if (skyline_church_model(b))        // a church seen into: its floor clear of the ground anywhere under it, its walls going down where it falls away
-                for (int i = 0; i < NSKYLINE; i++) {
-                    const SkyTier& t = SKYLINE[i]; if (t.building != b) continue;
-                    for (int c = 0; c < 25; c++) g->skyPos[b].y = m_max(g->skyPos[b].y, world_ground(rd, t.x + (c % 5 - 2) * 0.22 * t.ew, t.z + (c / 5 - 2) * 0.22 * t.ns));
-                }
-            const SkyDepot* dp = skyline_depot(b);
-            if (dp && dp->style > 0) {          // a station: its floor at its platform's level, and clear of the ground under it (its rooms are seen into)
-                double ss, ll, hi = -1e9; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ss, ll);
-                const StationSpec* sp = station_spec(dp->style); const Frame sf = route_frame(rd, ss);
-                for (int c = 0; c < 25; c++) {      // over the building, along the line and square to it as it stands
-                    const V3 q = g->skyPos[b] + sf.t * ((c % 5 - 2) * 0.24 * sp->L) + sf.r * ((c / 5 - 2) * 0.24 * sp->W);
-                    hi = m_max(hi, world_ground(rd, q.x, q.z));
-                }
-                g->skyPos[b].y = m_max(route_frame(rd, ss).p.y + 0.22, hi + 0.05) - 0.40;
-            }
+}
+static void landmark_place(int b) {
+    g->skyPos[b] = skyline_position(b);
+    // Each stands on its own ground where the map has it (Kenosha's depot is 10 m above the Loop's streets, Racine's 17 m),
+    // its walls going down as far as the ground falls away under it (7 m under Pabst's brewhouses); beyond the mapped
+    // ground, on the Loop's streets, unless its record gives its ground's surveyed height (Racine's standpipe, 2 km out on ground
+    // 39 m above the Loop's)
+    const RouteData& rd = *g->world.route;
+    double sink = 0;
+    if (!world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z) && !skyline_ballpark(b) && skyline_water(b) && skyline_water(b)->ground > 0)
+        g->skyPos[b].y = skyline_water(b)->ground;
+    else if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
+        g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
+        if (skyline_church_model(b))        // a church seen into: its floor clear of the ground anywhere under it, its walls going down where it falls away
             for (int i = 0; i < NSKYLINE; i++) {
-                const SkyTier& t = SKYLINE[i];
-                if (t.building != b || t.y0 > 0.5 || t.shape == TIER_BALLPARK) continue;
-                for (int c = 0; c < 9; c++) sink = m_max(sink, g->skyPos[b].y - world_ground(rd, t.x + (c % 3 - 1) * t.ew / 2, t.z + (c / 3 - 1) * t.ns / 2));
+                const SkyTier& t = SKYLINE[i]; if (t.building != b) continue;
+                for (int c = 0; c < 25; c++) g->skyPos[b].y = m_max(g->skyPos[b].y, world_ground(rd, t.x + (c % 5 - 2) * 0.22 * t.ew, t.z + (c / 5 - 2) * 0.22 * t.ns));
             }
+        const SkyDepot* dp = skyline_depot(b);
+        if (dp && dp->style > 0) {          // a station: its floor at its platform's level, and clear of the ground under it (its rooms are seen into)
+            double ss, ll, hi = -1e9; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ss, ll);
+            const StationSpec* sp = station_spec(dp->style); const Frame sf = route_frame(rd, ss);
+            for (int c = 0; c < 25; c++) {      // over the building, along the line and square to it as it stands
+                const V3 q = g->skyPos[b] + sf.t * ((c % 5 - 2) * 0.24 * sp->L) + sf.r * ((c / 5 - 2) * 0.24 * sp->W);
+                hi = m_max(hi, world_ground(rd, q.x, q.z));
+            }
+            g->skyPos[b].y = m_max(route_frame(rd, ss).p.y + 0.22, hi + 0.05) - 0.40;
         }
-        // a depot's paving runs out to the near platform's outer edge (sim.cpp's platforms: 5.0 m out on either side)
-        V3 toTrack = {0, 0, 0};
-        if (skyline_depot(b)) {
-            double ds, dl; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ds, dl);
-            Frame df = route_frame(rd, ds); V3 q = df.p + df.r * (dl > 0 ? 5.0 : -TRACK_SPACING - 5.0);
-            toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
+        for (int i = 0; i < NSKYLINE; i++) {
+            const SkyTier& t = SKYLINE[i];
+            if (t.building != b || t.y0 > 0.5 || t.shape == TIER_BALLPARK) continue;
+            for (int c = 0; c < 9; c++) sink = m_max(sink, g->skyPos[b].y - world_ground(rd, t.x + (c % 3 - 1) * t.ew / 2, t.z + (c / 3 - 1) * t.ns / 2));
         }
-        g->skySink[b] = sink; g->skyToTrack[b] = toTrack;
-        g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack);
-        if (quality().landmarksHeld) landmark_make(b);      // (otherwise as the eye comes near: landmarks_update)
-        // (... but the Lindbergh Beacon's lamp and beams are made with the Palmolive Building's near form and seen from any
-        // distance: where that form is not held it is made once here for them, and let go)
-        else if (skyline_model(b) && skyline_model(b)->kind == MODEL_PALMOLIVE) { landmark_make(b); landmark_drop(b); }
     }
-    cta_init(g->cta, line_route(), line_scene()); g->cta.limit = cta_limit_at;
-    nsl_init(g->nsl, line_route(), line_scene()); g->nsl.room = nsl_room; g->nsl.free = nsl_free;
-    g->traffic = traffic_create(g->world);
+    // a depot's paving runs out to the near platform's outer edge (sim.cpp's platforms: 5.0 m out on either side)
+    V3 toTrack = {0, 0, 0};
+    if (skyline_depot(b)) {
+        double ds, dl; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ds, dl);
+        Frame df = route_frame(rd, ds); V3 q = df.p + df.r * (dl > 0 ? 5.0 : -TRACK_SPACING - 5.0);
+        toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
+    }
+    g->skySink[b] = sink; g->skyToTrack[b] = toTrack;
+    g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack);
+    if (quality().landmarksHeld) landmark_make(b);      // (otherwise as the eye comes near: landmarks_update)
+    // (... but the Lindbergh Beacon's lamp and beams are made with the Palmolive Building's near form and seen from any
+    // distance: where that form is not held it is made once here for them, and let go)
+    else if (skyline_model(b) && skyline_model(b)->kind == MODEL_PALMOLIVE) { landmark_make(b); landmark_drop(b); }
+}
+void sim_init() { job_begin(1, P_TABLES + skyline_count() * P_LANDMARK + P_TRAFFIC + P_TRAINS); }
+static void init_piece() {
+    if (JOB.at == 0) { init_tables(); JOB.at = 1; JOB.done += P_TABLES; return; }
+    if (JOB.at == 1) { if (JOB.i < g->nsky) { landmark_place(JOB.i++); JOB.done += P_LANDMARK; return; } JOB.at = 2; }
+    if (JOB.at == 2) {
+        cta_init(g->cta, line_route(), line_scene()); g->cta.limit = cta_limit_at;
+        nsl_init(g->nsl, line_route(), line_scene()); g->nsl.room = nsl_room; g->nsl.free = nsl_free;
+        g->traffic = traffic_create(g->world);
+        JOB.at = 3; JOB.done += P_TRAFFIC; return;
+    }
     train_build(g->meshes);
-    sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
+    JOB.job = 0;
+    if (!JOB.pieces) sim_configure(0, 99, 1950, 157, 9 * 3600, 1);               // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
 }
 
 void sim_other_trains(bool on) { g->ctaOn = on; }
@@ -2290,7 +2336,6 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     // The eye will go where it likes, away from the line: the world is built so that the buildings a train never passes
     // closely (plain walls, a lamp or two) can be modelled in full where the eye comes to them (world_eye, below and in sim_step)
     world_roam(g->world, true);
-    sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);
     // the station as the scene has it (the page's maps can put it a platform's length away: Kenosha 119 m on), and its name
     // board 12 m beyond that, FREE_START_BACK ahead of the eye (sim_draw's placards)
     const SceneData& sc = *g->world.scene; double best = 300, at = g->freeS;
@@ -2301,8 +2346,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0};
     for (bool& k : g->camKey) k = false;
     g->camera = CAM_CAB; g->lookYaw = g->lookPitch = 0;
-    world_eye(g->world, g->freeEye, 0);
-    landmarks_update(g->freeEye, 0);
+    sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);      // (with the world about the eye)
 }
 void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); }
 static V3 free_heading() {           // the level direction the view looks (the free look's turn applied as sim_draw applies it)

@@ -1136,22 +1136,28 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
     }
     if (!CTA_BLIND) for (int i = 0; i < CTA_MAX_TRAINS; i++) holds(c, i);
 }
-void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) {
+void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) { cta_fill_begin(c, clock, weekday, on); cta_fill(c, rd, weekday, CTA_FILL); }
+void cta_fill_begin(Cta& c, double clock, int weekday, bool on) {
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
-    c.on = on; c.count[0] = c.count[1] = 0; c.nrt = 0;
+    c.on = on; c.count[0] = c.count[1] = 0; c.nrt = 0; c.fillLeft = 0;
     if (!on) return;
     // Seventy-five minutes of service fills every line, the longest course from end to end: the
     // trains stand spread out as they would with the service running all day.
-    double t = clock - 4500;
+    double t = clock - CTA_FILL;
     if (t < 0) t += 86400;
     // (0.2.33) The two directions start half an interval apart. Started together (70 s apart), every northbound train of
     // the North-South line was passing a southbound one at the moment the game began, on the hour: six pairs with 2 km
     // of empty track between them.
     { int cars0; c.due[0] = t; c.due[1] = t + 70 + headway(clock, weekday, &cars0) / 2; }
     for (int p = 0; p < CTA_MAX_PATHS; p++) c.due[2 + p] = t + 20 + 37 * p;
+    c.fillLeft = CTA_FILL; c.fillClock = t;
+}
+bool cta_fill(Cta& c, const RouteData& rd, int weekday, int seconds) {
+    if (c.fillLeft <= 0) return true;
     c.rolling = true;
-    for (int k = 0; k < 4500; k++) { cta_step(c, rd, t, weekday, 1.0); t += 1.0; if (t >= 86400) t -= 86400; }
+    for (; seconds > 0 && c.fillLeft > 0; seconds--, c.fillLeft--) { cta_step(c, rd, c.fillClock, weekday, 1.0); c.fillClock += 1.0; if (c.fillClock >= 86400) c.fillClock -= 86400; }
     c.rolling = false;
+    if (c.fillLeft > 0) return false;
     // none where the player's train stands, or just ahead of it or behind it on its own track
     if (c.pcol >= 0) for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& tr = c.trains[i];
@@ -1163,6 +1169,7 @@ void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) 
             if (cta_col(P.pt[k]) == c.pcol && ahead > -(c.plen + 250) && ahead < 700) tr.live = false;
         }
     }
+    return true;
 }
 int cta_car_count(const Cta& c, int train) { return c.on && c.trains[train].live ? c.trains[train].cars : 0; }
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type) {

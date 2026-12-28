@@ -13431,3 +13431,39 @@ From Milwaukee south to 85.7 mi, 12,600 frames: 1.95 million triangles a frame i
 
 Quick tests: 277,724 checks, none failed. The two long drives fail the same seven checks as before, for they end at their time limits. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Against 0.3.3 only the 28 sections with a culvert differ, none of them south of Howard Street, and none on the Evanston line. Of the 360 places where a road vehicle waits at a track or a street the two at 93.447 mi are gone: that street is under the viaduct now.
 The page was driven in a browser at 88.4 mi and in the Loop. Not tried: a real graphics card, a real iPhone.
+
+## The loading bar follows the work (0.3.5)
+
+The owner, 28 December 2026: "loading bar doesn't progress while loading (after starting run)".
+
+**What it was.** Once the simulator was fetched, its own setting-up and the run's were one call each, some seven seconds in all here, and a page cannot paint while it waits for a call. The bar stood at 34 % on a fast connection, or at 76 % on one of 60 Mbit/s, until the first picture.
+
+**Now** both are done in small pieces (`src/sim.cpp`, `sim_piece`): the simulator's tables, the landmarks one by one, the roads' traffic; then the ground under each platform, the stations, the line section by section, the far ground, the 'L' trains. The page (`byPieces`, `web/electroliner.js`) does them for 150 ms at a time and paints the bar in between; the browser itself slides the bar from one place to the next, so it moves during a long piece too. The download has the first 30 % of the bar, the landmarks go to 42 %, the line to 97 %. It says what it is doing: "Building the landmarks…", "Building the line…", "Drawing the first view…". A page out of sight does it all at once.
+Later runs, the tests and the tools set a run up in one call as before.
+
+**As painted**, recorded in a browser: the bar is seen at some 150 to 230 places on its way from 0 to 94 % and never goes back by more than two points of the screen; the longest it stands still is half a second to a second, on the roads' traffic, which is one piece. Loading takes as long as it did.
+
+**The same world.** What stands after a start is the same to the last vertex as in 0.3.4, on both lines, at Ultra and at Low, for a run and for the free camera. Two things less are made: the section and the nine tiles that were left over from a run nobody had asked for, which the simulator set up for itself before the first one; and, at Low, a few landmarks near the free camera's first stop, left over in the same way.
+
+## Jerky though the counter says 60 (28 December 2026; not settled)
+
+The owner, in Chrome on a Mac, driving south between 16 and 13.7 miles north of Racine (86.7 to 84.4 mi): "so it says 60 fps but i am seeing stuttering"; "it's something you did in that patch"; "IT is very jerky. Not just the ties." The ` key's box said 60.0 frames a second, the longest 17.5 ms, 2.9 ms for the page and 3.0 ms for the graphics card.
+
+**Compared there, 0.2.97 (26 December) with 0.3.4:**
+
+| 86.9 to 84.3 mi, 7,150 frames of 1/60 s | 0.2.97 | 0.3.4 |
+| --- | --- | --- |
+| the driver's view goes on a step a frame: against the speed | 0.996 to 1.007 | 1.000 to 1.003 |
+| a step against the one before, at most | 0.27 % | 0.05 % |
+| the page's own work a frame (on the machine here) | 6.4 ms | 3.6 ms |
+
+The view was read out of the matrices the program hands to the graphics card. Frames drawn one after another by the page itself show the poles, the trees, the wires and the track moving evenly in both. The page's thread does no more besides the frames than it did. So no change of ours was found that makes the picture jerk; what cannot be seen here is how the owner's screen shows the frames.
+
+**Tried and taken out again, never published:** a strip that ran the ties together at speed, and a clock that evened out the browser's frame times. They answered a guess (the ties pass one a frame at 74 mph), not what the owner had said: the ties had always been there.
+
+**Next:** the owner's word whether other moving pages are jerky in the same browser (testufo.com). There are reports of macOS holding evenly made frames for uneven times on the screens of MacBook Pros. If other pages are smooth there, the fault is in the game after all.
+
+## Checks of 0.3.5 as a whole
+
+Quick tests: 277,728 checks, none failed. The two long drives fail the same seven checks as before, for they end at their time limits. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Twenty views drawn by the page's old and new code in a browser are the same, but for a light a few points wide that differs from one start of the same version to the next. The loading bar was recorded on a fast connection and on one of 60 Mbit/s, for starts at Roosevelt Road and at Howard Street.
+Not tried: a real graphics card, a real iPhone.

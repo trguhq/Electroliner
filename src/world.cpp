@@ -9130,11 +9130,13 @@ static bool form_full(const RouteData& rd, double a, double b, double s, double 
     return rd.nalt > 1 && s > rd.altS0 - 100 && s < rd.altS1 + 100 && b > rd.altS0 && a < rd.altS1;
 }
 const double SECTION_AT_ONCE = 600;      // m: a section not there and nearer the train than this is built whole in the one frame
-void world_update(World& w, double s, int maxBuilds) {
+// piece: a section is built whole, as with maxBuilds 0, but one at a call; with none left to build, a tile of the far ground. left: how many sections and tiles wanted are not there yet (maxBuilds -1: they are only counted).
+static void world_build(World& w, double s, int maxBuilds, bool piece, int left[2]) {
+    left[0] = left[1] = 0;
     if (WORLD_NO_BUILD) return;
     const Quality& Q = quality();
     int builds = 0;
-    if (!maxBuilds) section_drop();                              // (everything wanted is built here and now)
+    if (!maxBuilds || piece) section_drop();                     // (everything wanted is built here and now)
     const double back = w.dir > 0 ? Q.loadBehind : Q.loadAhead, fore = w.dir > 0 ? Q.loadAhead : Q.loadBehind;
     // (the form: in full within fullAhead and fullBehind, lean beyond; a section is built again in the other form when
     // it comes within them, or has gone KEEP_MARGIN beyond them. At Ultra every section is in full.)
@@ -9146,17 +9148,13 @@ void world_update(World& w, double s, int maxBuilds) {
         bool keep = b > s - back - KEEP_MARGIN && a < s + fore + KEEP_MARGIN;
         if (sec.loaded && !keep) { if (WORK.on && WORK.idx == i) section_drop(); section_free(w, sec); continue; }
         if (!want && !sec.loaded) continue;
-        const bool full = WORLD_FORCE_FORM ? WORLD_FORCE_FORM == 1 : form_full(*w.route, a, b, s, fback, ffore);
-        if (WORK.on || (maxBuilds && builds >= maxBuilds)) continue;
-        if (!sec.loaded) {
-            if (WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
-            else if (maxBuilds) section_begin(WORK, i, full, false);
-            else build_section(w, i, full);
-            builds++;
-        } else if (sec.full != full && (full || !form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) {
-            if (maxBuilds) section_begin(WORK, i, full, true); else build_section(w, i, full, true);
-            builds++;
-        }
+        const bool full = WORLD_FORCE_FORM ? WORLD_FORCE_FORM == 1 : form_full(*w.route, a, b, s, fback, ffore), again = sec.loaded;
+        if (again && (sec.full == full || (!full && form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN)))) continue;
+        if (WORK.on || (maxBuilds && builds >= maxBuilds)) { left[0]++; continue; }
+        if (!again && WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
+        else if (maxBuilds && !piece) section_begin(WORK, i, full, again);
+        else build_section(w, i, full, again);
+        builds++;
     }
     if (WORK.on) {                                               // (a run: a step a frame, those with nothing to do passed over)
         // (one missing close to the train, as a leap or a machine that cannot keep up may leave it, is not waited for)
@@ -9168,7 +9166,7 @@ void world_update(World& w, double s, int maxBuilds) {
         builds = 1;
     }
     // a frame of a run that builds none makes ready one street of those the next will want
-    if (maxBuilds && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
+    if (maxBuilds && !piece && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
     // distant ground: tiles within reach of the track and within sight of the train
     V3 here = route_frame(*w.route, s).p;
     double size = TILE_CELLS * w.route->gstep;
@@ -9180,8 +9178,9 @@ void world_update(World& w, double s, int maxBuilds) {
             double cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2;
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
             if (t.loaded && d > Q.farRadius + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
-            if (t.loaded || d > Q.farRadius || busy || (maxBuilds && builds >= maxBuilds)) continue;
+            if (t.loaded || d > Q.farRadius) continue;
             if (t.reach == 2) continue;                       // measured once: a tile's distance from the track does not change
+            if (busy || (maxBuilds && builds >= maxBuilds)) { left[1]++; continue; }
             double ts, lat;
             route_locate(*w.route, cx, cz, ts, lat);
             V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
@@ -9192,6 +9191,8 @@ void world_update(World& w, double s, int maxBuilds) {
             WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; build_tile(w, ti, tj); builds++;
         }
 }
+void world_update(World& w, double s, int maxBuilds) { int left[2]; world_build(w, s, maxBuilds, false, left); }
+bool world_update_piece(World& w, double s, bool count, int left[2]) { world_build(w, s, count ? -1 : 1, true, left); return !left[0] && !left[1]; }
 
 void world_reload(World& w) {
     section_drop();

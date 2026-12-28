@@ -44,7 +44,7 @@
   #loading h1 { width: 100%; }
   #loading .sub { color: #9aa3ab; margin-top: 8px; }
   #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
-  #loading .bar i { display: block; height: 100%; width: 0; background: #c2532f; border-radius: 3px; transition: width .2s; }
+  #loading .bar i { display: block; height: 100%; transform: translateX(-100%); background: #c2532f; border-radius: 3px; will-change: transform; }      /* (electroliner.js, loading, slides it) */
   #loading .what { color: #9aa3ab; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
   /* The title screen: what the page opens on, from the first paint, with nothing of the simulator loaded (electroliner.js).
      The name, Start (to the chooser of trains, routes and times), Settings, Help and About; the sound switch in a corner; the
@@ -376,7 +376,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote">Paused</div>
-<div id="loading" data-published="2026-12-28T18:01:02Z" data-wasm-bytes="31524755"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-28T20:20:31Z" data-wasm-bytes="31526263"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -474,13 +474,13 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
   <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
 </div>
-<script src="music_hymns.js?v=0.3.4"></script>
-<script src="music_orch.js?v=0.3.4"></script>
-<script src="music.js?v=0.3.4"></script>
-<script src="phonograph.js?v=0.3.4"></script>
-<script src="title_music.js?v=0.3.4"></script>
-<script src="menu_music.js?v=0.3.4"></script>
-<script src="sound.js?v=0.3.4"></script>
-<script src="electroliner.js?v=0.3.4"></script>
+<script src="music_hymns.js?v=0.3.5"></script>
+<script src="music_orch.js?v=0.3.5"></script>
+<script src="music.js?v=0.3.5"></script>
+<script src="phonograph.js?v=0.3.5"></script>
+<script src="title_music.js?v=0.3.5"></script>
+<script src="menu_music.js?v=0.3.5"></script>
+<script src="sound.js?v=0.3.5"></script>
+<script src="electroliner.js?v=0.3.5"></script>
 </body>
 </html>

@@ -142,6 +142,10 @@ void sim_line(int id);           // the line the next sim_init sets the run on (
 int sim_line_in_use();
 // start a run: stations by index, day of the year (1 = 1 January), clock time in seconds, daylight time 0 or 1
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
+// For a page that shows how far a long job is: after sim_by_pieces(true), sim_init (without the run it otherwise sets up), sim_configure and sim_free_camera only begin their work, and each sim_piece does
+// the next piece of it and says how much is done, from 0 to 1. Nothing else may be asked of the simulator before it says 1.
+void sim_by_pieces(bool on);
+double sim_piece();
 void sim_key(int key, int down);
 void sim_other_trains(bool on);
 // Freight cars standing where they are put (src/freight.h: kind and livery), drawn in the form their distance from the eye

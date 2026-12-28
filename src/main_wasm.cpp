@@ -3,6 +3,8 @@
 #define EXPORT(n) __attribute__((export_name(#n)))
 extern "C" {
 EXPORT(el_init) void el_init() { sim_init(); }
+EXPORT(el_by_pieces) void el_by_pieces(int on) { sim_by_pieces(on != 0); }      // while it is on, el_init, el_configure and el_free_camera only begin their work;
+EXPORT(el_piece) double el_piece() { return sim_piece(); }                        // each call does the next piece of it and says how much is done: 1, all
 EXPORT(el_line) void el_line(int id) { sim_line(id); }          // before el_init: the line the simulator is set up on
 EXPORT(el_line_in_use) int el_line_in_use() { return sim_line_in_use(); }
 EXPORT(el_configure) void el_configure(int from, int to, int year, int day, double clock, double dst) { sim_free_camera_off(); sim_configure(from, to, year, day, clock, dst); sim_reset_camera(); }
