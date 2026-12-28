@@ -2084,7 +2084,7 @@ double world_over_level(const World& w, int i) {
 bool WORLD_NO_XING = false;      // (for comparing: streets as they were before 0.2.17)
 // level crossings (see further on): level with the rails to X_HALF from a track's centre line; the approaches' length;
 // half the gauge, the flangeway's and the rail head's width; a street's walks beyond its edge
-const double X_HALF = 2.6, X_RAMP = 22.0, X_GAUGE = 1.435 / 2, X_FLANGE = 0.07, X_HEAD = 0.07, X_WALKS = 2.45, X_VERGE = 0.95, X_SHOULDER = 0.6;
+const double X_HALF = 2.6, X_RAMP = 22.0, X_GAUGE = 1.435 / 2, X_FLANGE = 0.07, X_HEAD = 0.07, X_WALKS = 2.45, X_VERGE = 0.95, X_SHOULDER = 0.6, X_FOOT = 0.9;
 // What a street has beyond its roadway, each side: where it is built up, a verge (X_VERGE) and a walk, whose outer edge lies X_WALKS out and 16 cm over the street's own grade; where it is not
 // (ROAD_NO_WALKS, tools/road_walks.py: out in the country, through a yard), a shoulder of earth that falls from the roadway's edge to the street's grade in X_SHOULDER, and on into the ground.
 // Across the rails the paving is as wide as that. Whatever lies along a street or gives way to one asks here. (How far off the crossing the wires' supports keep, how the ground is cut down to a
@@ -2778,11 +2778,18 @@ static Col shoulder_colour(const RouteData& rd, double x, double z, double steep
     const double t = run(3.6, 7.5); const int f = t > 0 ? field_at(x, z) : 0; const Col land = t <= 0 ? Col{} : f ? field_land(f, x, z) : snowed(ground_colour(x, z, fs, 0.5, 0.5, steep), 0.5);
     return t >= 1 ? land : t > 0 ? blend(snowed(rgb(0.425, 0.395, 0.35), 0.55), land, t) : blend(snowed(ballast_own(fs).low, 0.5), snowed(rgb(0.425, 0.395, 0.35), 0.55), run(2.6, 3.6));
 }
+// the ground as drawn at a place, if that lies in the section whose streets are being built (its own ground is laid before them; its neighbours' may be or not, by the way the train comes)
+static int STREETS_SEC = -1;
+static bool ground_here(const RouteData& rd, double x, double z, double& y) {
+    double s, lat; route_locate(rd, x, z, s, lat); if (s < 0 || (int)(s / SECTION_LEN) != STREETS_SEC || m_abs(lat) >= STRIP_HALF) return false;
+    y = world_stand(rd, x, z); return true;
+}
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
 // clear: the bank gives way where it would lie across another street's roadway, as the walk and the verge do (after 0.3.0: at Birch Road, 64.6 mi, a strip of bare earth lay across the mouth of the
 // street that comes in beside the crossing)
-// least: how deep the edge goes at the least, on level ground too: a shoulder's, which has no walk's edge to end in, goes on into the ground
+// least: how deep the edge goes at the least, on level ground too: a shoulder's goes on X_FOOT into the ground, which is drawn 25 cm under a street, and lower beside a steep one (cut_ground), and down to the ground as drawn where
+// that lies deeper still
 static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0.05, bool greater = false);
 static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr, bool clear = false, double least = 0) {
     // (the apron goes down past the tops of the ties and the ballast to the foot of the bed's shoulder, so nothing is seen
@@ -2796,7 +2803,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         double before = H[0];
         for (int i = 1; i + 1 < n; i++) { double cur = H[i]; H[i] = (before + 2 * cur + H[i + 1]) / 4; before = cur; }
     }
-    static Vec<V3> F; static Vec<Col> FC; F.n = 0; FC.n = 0;
+    static Vec<V3> F; static Vec<Col> FC; static Vec<double> FALL; F.n = 0; FC.n = 0; FALL.n = 0;      // (FALL: how far it falls by the land as surveyed, whatever is added below that: a bank of bare earth only where the street stands on fill)
     for (int i = 0; i < n; i++) {
         const bool pv = paved && paved[i];
         double t = pv ? 1.0 : m_clamp((H[i] - 0.08) / 0.30, 0, 1); t = t * t * (3 - 2 * t);
@@ -2807,13 +2814,18 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
             double g = world_ground(rd, f.x, f.z) - water_drop(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + 1.5);
             if (h2 > h) { f = E[i] + R[i] * (1.5 * h2); f.y = E[i].y - h2 - 0.22 * t; }
         }
-        const bool low = !pv && E[i].y - f.y < least; if (low) { f = E[i] + R[i] * (1.5 * least); f.y = E[i].y - least; }
+        const double fall = E[i].y - f.y; FALL.push(fall);
+        if (least > 0 && !pv) {
+            auto down = [&](double h1) { f = E[i] + R[i] * (1.5 * h1); f.y = E[i].y - h1; };
+            if (fall < least) down(least);
+            double g; for (int k = 0; k < 2 && ground_here(rd, f.x, f.z, g); k++) { if (f.y < g - 0.05) break; down(m_min(E[i].y - g + 0.2, 4.0)); }      // (to the ground as it is drawn)
+        }
         F.push(f);
-        FC.push(pv ? pavec : least > 0 ? shoulder_colour(rd, f.x, f.z, 0.3 * m_clamp((E[i].y - f.y - 0.6) / 0.9, 0, 1)) : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);      // (a shoulder's: the land's own colour, bare earth only where it grows to a bank)
+        FC.push(pv ? pavec : least > 0 ? shoulder_colour(rd, f.x, f.z, 0.3 * m_clamp((FALL[i] - 0.6) / 0.9, 0, 1)) : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);      // (a shoulder's: the land's own colour, bare earth only where it grows to a bank)
     }
     for (int i = 0; i + 1 < n; i++) {
         if (E[i].y - F[i].y < 0.01 && E[i + 1].y - F[i + 1].y < 0.01) continue;
-        const double tilt = least > 0 ? m_clamp((m_max(E[i].y - F[i].y, E[i + 1].y - F[i + 1].y) - 0.5) / 1.0, 0, 1) : 1;      // (a shoulder is lit as the ground it runs into, until it is a bank)
+        const double tilt = least > 0 ? m_clamp((m_max(FALL[i], FALL[i + 1]) - 0.5) / 1.0, 0, 1) : 1;      // (a shoulder is lit as the ground it runs into, until it is a bank)
         V3 nrm = normalize(R[i] * (0.55 * tilt) + V3{0, 0.83, 0});
         double cut[8][2], from = 0; const int nc = clear ? carriage_spans((E[i] + F[i]) * 0.5, (E[i + 1] + F[i + 1]) * 0.5, cut, 8) : 0;
         for (int k = 0; k <= nc; k++) {
@@ -2974,7 +2986,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
-        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, edge.own, above ? A.d : nullptr, true, edge.walks ? 0.0 : 0.3);
+        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, edge.own, above ? A.d : nullptr, true, edge.walks ? 0.0 : X_FOOT);
         Col s1{};
         for (int i = 0; i + 1 < n; i++) {                        // the verge: at the ground where the street is, up to the roadway and the walk where it is raised; or the shoulder, from the roadway down
             if (edge.walks && T[i] < 0.02 && T[i + 1] < 0.02) continue;
@@ -3158,7 +3170,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
                 e.y = (G[m] + WALK) * (1 - k) + a.T * k;
                 E.push(e); R.push(r); hold.push(a.d <= X_HALF + 0.3);
             }
-            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr, edge.own, nullptr, false, edge.walks ? 0.0 : 0.3);
+            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr, edge.own, nullptr, false, edge.walks ? 0.0 : X_FOOT);
         }
     }
 }
@@ -4242,6 +4254,7 @@ static void lane_on_ground(MeshBuilder& mb, const World& w, const Vec<V3>& Q, do
 }
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor);
 static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor, int share, int of) {
+    STREETS_SEC = idx;
     if (!share) XBUCK_N = 0;
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
