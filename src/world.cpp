@@ -1367,6 +1367,21 @@ double world_water_near(const RouteData& rd, double x, double z, double r) {
     }
     return best;
 }
+// A point of the wide ground's net as it is drawn, before the mapped water brings it down: the data's ground, the lake's bed where the data has the lake (`lake`; on the shore of
+// 1950, route.h, the lake is all that lies below its surface as drawn), the Harrison Street yard's bed.
+static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake = nullptr) {
+    const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw);
+    const bool under = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw; if (lake) *lake = under;
+    return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(x, z, h), z};
+}
+// Along the lake's shore the wide ground goes down to that bed, by its own triangles (grid_height's): its height at a place there, and `y` where no corner of the square lies under the lake
+static double lake_bed(const RouteData& rd, double x, double z, double y, bool* lake = nullptr) {
+    if (lake) *lake = false; if (grid_height(rd, x, z) > LAKE_SURFACE + 3) return y;      // (the bed is drawn at most 2.6 m below the data's ground)
+    const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); if (i < 0 || j < 0 || i >= rd.gnx - 1 || j >= rd.gnz - 1) return y;
+    bool any = false, l; double h[4]; for (int k = 0; k < 4; k++) { h[k] = wide_node(rd, i + (k & 1), j + (k >> 1), &l).y; any = any || l; }
+    if (!any) return y;
+    if (lake) *lake = true; const double u = fx - i, v = fz - j; return u >= v ? h[0] + u * (h[1] - h[0]) + v * (h[3] - h[1]) : h[0] + v * (h[2] - h[0]) + u * (h[3] - h[2]);
+}
 // How far the water has brought the ground down at a place (0 away from every outline), by the wide grid's own triangles,
 // as the far tiles draw them (the strip by the track has its own, finer mesh: near enough for what this is asked for).
 // What stands on world_ground beside the water is carried down by it: a street's bank to its foot, a tree.
@@ -1382,13 +1397,7 @@ static const WDrop* water_square(const RouteData& rd, double x, double z, double
     if (K.i != i + 1 || K.j != j + 1 || WBUSY) {
         V3 LP[16]; float LV[16]; double Y0[16];
         for (int b = 0; b < 4; b++)
-            for (int a = 0; a < 4; a++) {
-                const double nx = rd.gx0 + (i - 1 + a) * rd.gstep, nz = rd.gz0 + (j - 1 + b) * rd.gstep;
-                double h = grid_at(rd, i - 1 + a, j - 1 + b) * 0.1 + rd.gbase, sw;
-                shore1950_zone(nx, nz, &sw);
-                LP[b * 4 + a] = V3{nx, h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(nx, nz, h), nz};
-                Y0[b * 4 + a] = LP[b * 4 + a].y;
-            }
+            for (int a = 0; a < 4; a++) { LP[b * 4 + a] = wide_node(rd, i - 1 + a, j - 1 + b); Y0[b * 4 + a] = LP[b * 4 + a].y; }
         K = {i + 1, j + 1, water_caps(rd, 4, 4, LP, nullptr, nullptr, LV), 0, 0, 0, 0, {}, {}};
         if (K.any) { K.d00 = Y0[5] - LP[5].y; K.d10 = Y0[6] - LP[6].y; K.d01 = Y0[9] - LP[9].y; K.d11 = Y0[10] - LP[10].y; for (int q = 0; q < 4; q++) { const int c = 5 + (q & 1) + (q >> 1) * 4; K.y[q] = LP[c].y; K.l[q] = LV[c]; } }
     }
@@ -1739,23 +1748,28 @@ double world_stand(const RouteData& rd, double x, double z) {
         if (near >= 0 && near < STAND.n && STAND[near].p && stand_height(STAND[near], x, z, s - near * SECTION_LEN, y)) return top(y);
         return world_ground(rd, x, z);
     }
-    return world_ground(rd, x, z) - water_drop(rd, x, z);
+    return lake_bed(rd, x, z, world_ground(rd, x, z)) - water_drop(rd, x, z);
+}
+// Lake Michigan has no mapped outline: the elevation data gives its surface, and it is drawn as a sheet over every square of the wide net with a corner under it, but for those a mapped
+// body's own surface lies on (build_tile). Is it over a place, whose ground is drawn at height *at (nullptr: the wide ground's own)?
+static bool lake_over(const RouteData& rd, double x, double z, const double* at = nullptr) {
+    bool lake; const double y = lake_bed(rd, x, z, 1e9, &lake); return lake && (at ? *at : y) < LAKE_SURFACE + 0.05;
 }
 // Does the water, as it is drawn, lie over the ground at a place? It runs some way beyond its mapped outline where the bank is high (the ground's mesh is coarser than a stream), and trees
 // set clear of the outline stood in it (the Waukegan River, 46.1 mi, until 0.3.0).
 bool world_wet(const RouteData& rd, double x, double z) {
-    if (!water_close(x, z, 30)) return in_water(x, z);
-    double s, lat, y, over = 0; route_locate(rd, x, z, s, lat);
+    if (!water_close(x, z, 30)) return in_water(x, z) || lake_over(rd, x, z);
+    double s, lat, y, over = 0, u, v; route_locate(rd, x, z, s, lat); const WDrop* K = water_square(rd, x, z, u, v); const bool mapped = K && m_min(m_min(K->l[0], K->l[1]), m_min(K->l[2], K->l[3])) < 1e29f;
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF && STAND_GEN == LINE_GEN) {
         const int k = (int)(s / SECTION_LEN); const double ds = s - k * SECTION_LEN; const int near = ds < 9.9 ? k - 1 : ds > SECTION_LEN - 9.9 ? k + 1 : -1;
         const bool have = (k < STAND.n && STAND[k].p && stand_height(STAND[k], x, z, ds, y, &over)) || (near >= 0 && near < STAND.n && STAND[near].p && stand_height(STAND[near], x, z, s - near * SECTION_LEN, y, &over));
-        if (have && (over > 0 || !(m_abs(lat) > 40 && tile_over(rd, x, z)))) return over > 0;
+        if (have && (over > 0 || !(m_abs(lat) > 40 && tile_over(rd, x, z)))) return over > 0 || (!mapped && lake_over(rd, x, z, &y));
     }
-    return tile_water(rd, x, z) > 0;
+    return mapped ? tile_water(rd, x, z) > 0 : lake_over(rd, x, z);
 }
 // a tree's foot in the water, or within a step of it
 static bool tree_wet(const RouteData& rd, double x, double z) {
-    if (!water_close(x, z, 32)) return in_water(x, z);
+    if (!water_close(x, z, 32) && (in_water(x, z) || grid_height(rd, x, z) > LAKE_SURFACE + 3)) return in_water(x, z);
     const double r = 1.5; return world_wet(rd, x, z) || world_wet(rd, x + r, z) || world_wet(rd, x - r, z) || world_wet(rd, x, z + r) || world_wet(rd, x, z - r);
 }
 
@@ -4072,28 +4086,6 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
     }
 }
 // ---- grounds traced from period photographs (data/loyola_grounds_1950.json; tools/build_scene.py; road kinds 7 and up) ----
-// The ground as the wide grid's tiles draw it (build_tile): a node under the lake is drawn below the water's surface, where
-// world_ground has the elevation data's level. The beach before Loyola's seawall is laid on this, so that it runs down
-// into the water where the tile's bank does. (On the track's strip the strip's own ground.)
-static double drawn_ground(const RouteData& rd, double x, double z) {
-    double s, lat; route_locate(rd, x, z, s, lat);
-    if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return world_ground(rd, x, z);
-    const double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
-    const int i = (int)fx, j = (int)fz; const double u = fx - i, v = fz - j;
-    // (the cell's four nodes and those round them, as build_tile has them: the lake's bed, the yard's, and what the mapped
-    // water bodies have brought down, water_caps, which wants each node's six triangles)
-    V3 LP[16]; float LV[16];
-    for (int b = 0; b < 4; b++)
-        for (int a = 0; a < 4; a++) {
-            const double nx = rd.gx0 + (i - 1 + a) * rd.gstep, nz = rd.gz0 + (j - 1 + b) * rd.gstep;
-            double h = grid_at(rd, i - 1 + a, j - 1 + b) * 0.1 + rd.gbase, sw;
-            shore1950_zone(nx, nz, &sw);
-            LP[b * 4 + a] = V3{nx, h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(nx, nz, h), nz};
-        }
-    water_caps(rd, 4, 4, LP, nullptr, nullptr, LV);
-    const double h00 = LP[5].y, h10 = LP[6].y, h01 = LP[9].y, h11 = LP[10].y;
-    return u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01);
-}
 // A walk (concrete, as the streets' walks) and a drive (asphalt) lie on the ground as strips, their middle sampled every
 // 2.5 m. Paving comes as triangles already cut to the wide grid's own (each lies in the plane of the ground beneath it),
 // laid on the ground with a lift (the width field, in cm): a court's clay, its white lines a little above, the beach's sand.
@@ -4123,7 +4115,7 @@ static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& ro
         const Col c = road.flags == 1 ? snowed(rgb(0.62, 0.47, 0.38), 0.85) : road.flags == 2 ? snowed(rgb(0.90, 0.89, 0.85), 0.5) : sand ? snowed(rgb(0.64, 0.60, 0.51), 0.8) : snowed(rgb(0.60, 0.59, 0.56), 0.7);
         for (int i = 0; i + 2 < n; i += 3) {
             double y[3];
-            for (int k = 0; k < 3; k++) y[k] = (sand ? drawn_ground(rd, q[(i + k) * 2], q[(i + k) * 2 + 1]) : G(q[(i + k) * 2], q[(i + k) * 2 + 1])) + road.width * 0.01;
+            for (int k = 0; k < 3; k++) y[k] = (sand ? world_stand(rd, q[(i + k) * 2], q[(i + k) * 2 + 1]) : G(q[(i + k) * 2], q[(i + k) * 2 + 1])) + road.width * 0.01;
             if (sand && m_max(y[0], m_max(y[1], y[2])) < LAKE_SURFACE + 0.05) continue;
             const double h = hash2(r, i);
             const Col cc = sand ? scale(c, 0.94 + 0.10 * h) : c;
@@ -8656,13 +8648,7 @@ static void build_tile(World& w, int ti, int tj) {
     const int M = N + 4;
     V3 LP[M * M]; float LV[M * M], Y0[M * M]; bool lakeNode[M * M];
     for (int j = 0; j < M; j++)
-        for (int i = 0; i < M; i++) {
-            const int gi = i0 + i - 2, gj = j0 + j - 2; const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase;
-            double sw; shore1950_zone(x, z, &sw);
-            const bool lake = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw;
-            lakeNode[j * M + i] = lake;
-            LP[j * M + i] = V3{x, lake ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(x, z, h), z};
-        }
+        for (int i = 0; i < M; i++) LP[j * M + i] = wide_node(rd, i0 + i - 2, j0 + j - 2, &lakeNode[j * M + i]);
     for (int k = 0; k < M * M; k++) Y0[k] = (float)LP[k].y;
     const bool watery = water_caps(rd, M, M, LP, nullptr, nullptr, LV);
     // (the slope at a node, for its light and its colour, is the data's ground's as ever, and the bed's where the water has lowered it)

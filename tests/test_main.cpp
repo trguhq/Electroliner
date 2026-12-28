@@ -383,18 +383,18 @@ static void test_standing() {
     for (int i = 0; i < n; i++) { const double* q = o + i * 10; if (q[3] > ROUTE_STREET0) continue; ways++; if (q[4] == 0) { none++; at = q[3]; } else if (q[6] < 0 || q[7] < 2.2) { on++; at = q[3]; } }
     CHECK(ways > 120, "only %d ways of streets over our tracks", ways); CHECK(!none && !on, "streets over our tracks: %d ways wait for nothing, %d with a vehicle on the tracks (the last at %.2f mi)", none, on, at / 1609.344);
 
-    // the ground at Horlicks Road, in its cutting, 25 m to each side; and the Waukegan River's ravine
-    const struct { double s0, s1, out; const char* what; } LAND[] = {{117000, 117400, 25, "Horlicks Road"}, {74000, 74400, 190, "the Waukegan River"}};
+    // the ground at Horlicks Road, in its cutting, 25 m to each side; the Waukegan River's ravine; and the lake's shore north of Loyola, over the wide ground's tiles (l0, l1: metres right of the track; more: the stretch whose tiles are wanted)
+    const struct { double s0, s1, l0, l1, more; const char* what; } LAND[] = {{117000, 117400, -25, 25, 0, "Horlicks Road"}, {74000, 74400, -190, 190, 0, "the Waukegan River"}, {24440, 24640, 340, 700, 700, "the lake's shore"}};
     for (const auto& L : LAND) {
-        nspots = 0; for (double q = L.s0 + 2; q < L.s1 && nspots < 24000; q += L.out > 100 ? 4 : 2.5) for (double l = -L.out; l <= L.out; l += L.out > 100 ? 4 : 2.5) { if (fabs(l) < 5) continue; const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
+        nspots = 0; const double gap = L.l1 > 100 ? 4 : 2.5; for (double q = L.s0 + 2; q < L.s1 && nspots < 24000; q += gap) for (double l = L.l0; l <= L.l1; l += gap) { if (fabs(l) < 5) continue; const Frame f = route_frame(rd, q); const V3 p = f.p + f.r * l; SPOTS[nspots++] = {p.x, p.z, -1e9, -1e9}; }
         qsort(SPOTS, nspots, sizeof SPOTS[0], spot_order); for (int h = 0, k = 0; h <= 4096; h++) { while (k < nspots && spot_bin(SPOTS[k].x, SPOTS[k].z) < h) k++; spot_at[h] = k; }
-        WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, L.s0, L.s1); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, L.s0, L.s1); int seen = 0, off = 0, water = 0, wrong = 0; double most = 0;
+        WORLD_AUDIT_TRI = spot_tri; world_audit(s.world, L.s0 - L.more, L.s1 + L.more); WORLD_AUDIT_TRI = nullptr; world_stand_ready(s.world, L.s0, L.s1); int seen = 0, off = 0, water = 0, wrong = 0; double most = 0;
         for (int k = 0; k < nspots; k++) {
             const auto& q = SPOTS[k]; if (q.land < -1e8) continue;
             const double d = fabs(world_stand(rd, q.x, q.z) - q.land); seen++; off += d > 0.1; most = fmax(most, d); const bool wet = q.water > q.land - 0.02; water += wet; wrong += wet != world_wet(rd, q.x, q.z);
         }
         CHECK(seen > nspots / 2 && off * 100 < seen, "%s: the ground things are stood on is not the ground drawn at %d places of %d (%.2f m at most)", L.what, off, seen, most);
-        CHECK(wrong * 100 < seen && (L.out < 100 || water > 50), "%s: %d places of %d in the drawn water, %d told wrongly", L.what, water, seen, wrong);
+        CHECK(wrong * 100 < seen && (L.l1 < 100 || water > 50), "%s: %d places of %d in the drawn water, %d told wrongly", L.what, water, seen, wrong);
         printf("%s: %d places, %d off the drawn ground, %d in the water, %d told wrongly\n", L.what, seen, off, water, wrong);
     }
 
