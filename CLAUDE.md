@@ -17,6 +17,9 @@
   merge and never by a helper: between publishes the work branch's scene files may lag the landmark records.
 - **Publishing:** GitHub Pages deploys `web/` on every push to `main`. Work is committed on
   `claude/running-skeleton` and `main` is fast-forwarded to it. No pull requests unless asked.
+- **Test copy first:** every new version goes to electroliner.dev/test/ before it goes live. Its finished `web/` is
+  copied to `web/test/` on `main`, with nothing else changed there, so the live page stays as it is. The project owner
+  tries it there, and it goes live only on their word. (The project owner asked for this on 28 December 2026.)
 - **Not committed:** scans of the CERA bulletin, photographs, chicago-l.org maps, and raw
   downloads (OpenStreetMap extracts, elevation rasters, assessor records) which live in `build/`.
 - **Look:** flat and smooth shading only, no textures on the 3D scene (the start screen's maps
