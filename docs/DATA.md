@@ -13338,3 +13338,8 @@ every recorded building, none on a roadway, a track, water or a landmark.
 **Doubts.** By blind samples about one house in thirty is none, and a third of the garages are doubtful. Thirty buildings wait in the two files because a street of later years runs over them (S. Polcyn Street, W. St. Paul Avenue, W. McAuley Place and others), and 13 traced roofs found no room, among them the freight house at 93.49 mi. At 91.4 to 91.6 mi the scene's line and South 5th Street lie 10 to 13 m west of the tracks of 1951.
 
 **No tree in a roadway.** The scene's trees are chosen by the streets of today's map, and many a street has been laid otherwise since; some 3,000 trees stood in a roadway. One rule at the end of `tools/build_scene.py` takes them out, in place of two that did it for some streets only.
+
+## Checks of 0.3.2 as a whole
+
+Quick tests: 277,721 checks, none failed (new: every side wall of a bridge holds a bank and joins the bridge; no level crossing or works is left out south of Howard Street; the lake's shore). The two long drives fail the same seven checks as 0.3.1 and earlier. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Where vehicles wait at the crossings is as in 0.3.1,
+way by way. The whole line both ways, 475,000 frames: one frame over 16 ms (19 ms at 5.7 mi going south, as in 0.3.1), the program's own time only. The page was driven in a browser at 92.5, 90.0, 82.4, 64.6 and 57.9 mi. Not tried: a real iPhone.
