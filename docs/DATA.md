@@ -13467,6 +13467,23 @@ The view was read out of the matrices the program hands to the graphics card. Fr
 It measures what the ` key's box cannot see. The box goes by the times the browser gives its frames, and those stay even when a frame comes late to the screen; the test page asks the browser when each frame was really shown (Element Timing). In a trial a page held up for 30 ms once was shown 32 ms and then 4 ms apart, while the frame times said 16.7 both times. The figures stand in a table at the end, in the player's own browser; nothing is sent.
 Tried here, where nothing is drawn by a graphics card: all seven the same, one frame in a hundred or two shown unevenly.
 
+**What the owner's screen said** (the same evening; Chrome on a Mac, a screen of 60 frames a second):
+
+| clip | called | frames not shown evenly | page, ms |
+| --- | --- | --- | --- |
+| today's version | smooth | 2 of 620 | 2.7 |
+| 0.2.92 | smooth | 12 of 1,348 | 3.2 |
+| 0.2.97 | smooth | 0 of 751 | 3.1 |
+| 0.3.0 | smooth | 0 of 886 | 3.1 |
+| today's, no scenery built ahead | smooth | 6 of 1,691 | 2.7 |
+| today's, no displays | smooth | 2 of 883 | 3.1 |
+| today's, half the resolution | **jerky** | **186 of 521** | 2.4 |
+
+So no version is to blame, and no load: the one jerky clip has the least work. In it one frame in six came to the screen in the same turn as the one before it, and the screen showed the one before that for two turns. The page was on time in every frame. What is left is the moment at which a frame is ready against the moment the browser hands it to the screen: where the two fall together, a frame makes it or just misses it by chance.
+The real run, jerky at the same place, is not the same as the clip of it: the clip changes a point of the page in every frame, to be told when it was shown, and that alone moves the moment.
+
+**The second test** (the same address; the old versions are taken out again). One run by itself, two minutes: the frame's work is done as now, or a frame ahead (right after the frame before has gone off, so that it lies ready when the next is called), and each of these 0 to 10 ms later, at full and at half the resolution; for each the share of frames that lose their turn on the screen. It shows how far the present moment is from the bad one, and whether a frame ahead is clear of it. In the browser here, which has no graphics card and is no Mac, no frame is lost either way.
+
 ## Checks of 0.3.5 as a whole
 
 Quick tests: 277,728 checks, none failed. The two long drives fail the same seven checks as before, for they end at their time limits. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Twenty views drawn by the page's old and new code in a browser are the same, but for a light a few points wide that differs from one start of the same version to the next. The loading bar was recorded on a fast connection and on one of 60 Mbit/s, for starts at Roosevelt Road and at Howard Street.
