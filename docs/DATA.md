@@ -13304,3 +13304,22 @@ run beside ours over the same bridge count). From there out the two rows are one
 sidewalk (90.63 mi) or along the edge of a street as a low white strip (62.48, 84.05 mi) are gone; those that hold a bank by the bridge stand as they did.
 
 A platform's path that goes down beside a bridge goes on to the walk of the street it leads to, under the next span if the one beside it has no street (Downey's, 42.1 mi: it ended on the bank behind the old wall). The quick tests check every side wall of the main line: each piece joins on to the bridge and holds a bank.
+
+## Sidewalks where a street is built up, none in the country (0.3.2)
+
+The owner, 27 December: "Roads shouldn't have sidewalks out in the country or where there are no buildings. This affects the width of the road crossings. Cities should have sidewalks in general but not roads that simply would have no pedestrian traffic." Every street had had a verge and a walk on each side, and every level crossing five strips.
+
+**Which streets have them** (`tools/road_walks.py`, whose head gives the rule in full; one rule for the whole line and both lines). Along each street, from end to end over the pieces it is stored in, it measures the *frontage*, the share of its two sides over 100 m either way with the front of a town building within 35 m of the roadway, and the *density*, the share of the ground within 100 m that
+buildings cover. In the Loop, at Wilson and at Howard, in Waukegan, Kenosha, Racine and Milwaukee the frontage is 0.6 to 0.95 at a density of 0.13 to 0.29; in the country between Northfield and Lake Bluff and about Oak Creek it is nothing, or up to 0.16 by a house or two. Between the two lie the thinly built towns of Skokie, North Chicago and Zion (0.23 to 0.32, density 0.02 to 0.05), and there
+the line is drawn: built up from 0.30 at a density of 0.03, or from 0.10 where the ground about is built over by 0.06 or more. A gap of up to 250 m keeps its walks (800 m in a city, past a park, a cemetery or a works), a stretch shorter than 150 m has none of its own, and walks go on to the next corner. The answer is written into the pieces' flags (16, `ROAD_NO_WALKS`), and changes only where one
+piece ends and the next begins, so that nothing which counts streets by number is touched. `tools/build_scene.py` runs it on the scene it has written; it also runs alone, on a finished scene.
+
+**A level crossing is of one kind**, 75 m either side of the tracks: as the period photograph shows it (`data/walks_1950.json`: 98 crossings read by eye, 38 with walks and 60 without), or else as its street is on the whole. The rule by itself had agreed with 91 of the 98. Of the 125 crossings of the main line 76 have no walks now: 39 between
+Skokie and the state line, 14 from there to Racine, 23 from there to Milwaukee; the ten of the Evanston line keep theirs. In all 636 km of the 2,006 km of street have none, 10 of them south of Howard Street (the drives by the lake, streets among the rail yards).
+
+**A street without walks** (`street_edge`, src/world.cpp, which everything that lies along a street or gives way to one asks) has its roadway and 0.6 m of shoulder that falls to the street's grade and runs on into the ground, in the land's own colour (a field's, where one lies there), by the track from the ballast into the land, and bare earth only where it grows to a bank. It goes down
+0.9 m below that grade, and to the ground as drawn where that lies deeper. Across the rails the paving is as wide as the roadway and 0.6 m each side. Where a side street comes in beside the crossing the shoulder is paved like that street (a walk had lain across its mouth). Lamps, signs and signal posts there stand in the ground. Gates, the places where vehicles wait, and the openings in the fences are where they
+were: a fence brought closer stood in the street's bank.
+
+**Checked.** With no street flagged every section of both lines is as it was, to the last vertex; with the flags the 550 sections that hold such a street change on the main line and no other. All 76 crossings, the 29 side streets that end beside one, and twenty other places by lot were looked at before and after. The shoulder's foot stands over the drawn ground by more than 3 cm at 65 of 70,921
+places measured (15,640 before it was carried that deep). `XSPOTS=1 build/shot <dir> none` (new) lists the level crossings with their streets.
