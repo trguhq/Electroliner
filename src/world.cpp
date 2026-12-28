@@ -2812,7 +2812,9 @@ static double post_down(const RouteData& rd, V3 p) { double g; return ground_her
 // that lies deeper still
 static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow = 0.05, bool greater = false, double level = 1e30);
 const double BESIDE_LOW = 0.3, UNDER_LOW = 1.5;
-static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr, bool clear = false, double least = 0) {
+static Col carriage_colour(V3 p);
+enum { BANK_ON, BANK_CLEAR, BANK_PAVED };      // (clear: it runs on there, gives way, or is paved as that street is)
+static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr, int clear = BANK_ON, double least = 0) {
     // (the apron goes down past the tops of the ties and the ballast to the foot of the bed's shoulder, so nothing is seen
     // under the paving's edge anywhere across the tracks)
     const double APRON = FORM_DROP + 0.12;
@@ -2849,14 +2851,23 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         const double tilt = least > 0 ? m_clamp((m_max(FALL[i], FALL[i + 1]) - 0.5) / 1.0, 0, 1) : 1;      // (a shoulder is lit as the ground it runs into, until it is a bank)
         V3 nrm = normalize(R[i] * (0.55 * tilt) + V3{0, 0.83, 0});
         double cut[8][2], from = 0; const int nc = clear ? carriage_spans((E[i] + F[i]) * 0.5, (E[i + 1] + F[i + 1]) * 0.5, cut, 8, 0.05, false, (E[i].y + E[i + 1].y) / 2 - skim) : 0;
-        for (int k = 0; k <= nc; k++) {
-            const double u0 = from, u1 = k < nc ? cut[k][0] : 1; from = k < nc ? cut[k][1] : 1; if (nc && u1 - u0 < 1e-4) continue;
-            auto on = [&](const V3* Q, double u) { return u <= 0 ? Q[i] : u >= 1 ? Q[i + 1] : Q[i] + (Q[i + 1] - Q[i]) * u; };
-            const Col c0 = u0 <= 0 ? FC[i] : blend(FC[i], FC[i + 1], u0), c1 = u1 >= 1 ? FC[i + 1] : blend(FC[i], FC[i + 1], u1);
-            u32 a = mb.vert(on(E, u0) - anchor, nrm, c0); mb.vert(on(E, u1) - anchor, nrm, c1); mb.vert(on(F.d, u1) - anchor, nrm, c1); mb.vert(on(F.d, u0) - anchor, nrm, c0);
+        auto on = [&](const V3* Q, double u) { return u <= 0 ? Q[i] : u >= 1 ? Q[i + 1] : Q[i] + (Q[i + 1] - Q[i]) * u; };
+        auto lay = [&](double u0, double u1, V3 up, Col c0, Col c1) {
+            u32 a = mb.vert(on(E, u0) - anchor, up, c0); mb.vert(on(E, u1) - anchor, up, c1); mb.vert(on(F.d, u1) - anchor, up, c1); mb.vert(on(F.d, u0) - anchor, up, c0);
             if (left) { mb.tri(a, a + 1, a + 2); mb.tri(a, a + 2, a + 3); } else { mb.tri(a + 1, a, a + 3); mb.tri(a + 1, a + 3, a + 2); }
+        };
+        for (int k = 0; k <= nc; k++) {
+            const double u0 = from, u1 = k < nc ? cut[k][0] : 1; from = k < nc ? cut[k][1] : 1;
+            if (!nc || u1 - u0 >= 1e-4) lay(u0, u1, nrm, u0 <= 0 ? FC[i] : blend(FC[i], FC[i + 1], u0), u1 >= 1 ? FC[i + 1] : blend(FC[i], FC[i + 1], u1));
+            if (k < nc && clear == BANK_PAVED) { const double um = (cut[k][0] + cut[k][1]) / 2; const Col c = carriage_colour((on(E, um) + on(F.d, um)) * 0.5); lay(cut[k][0], cut[k][1], V3{0, 1, 0}, c, c); }
         }
     }
+}
+static Col roadway_colour(const SceneRoad& road, int r) {
+    const double h = hash2(r, 5);
+    Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
+    if (road.flags & ROAD_BRICK) c = rgb(0.42, 0.27, 0.22);                 // (Milwaukee: South 5th Street on from the part the track lies in)
+    return snowed(c, 0.32, h);                                              // packed and dirty
 }
 // Where two streets meet, neither's walks nor verges lie across the other's roadway (till 0.2.97 both ran on through every crossing). What a
 // section's streets keep clear of: the roadway of every ordinary street about it, in straight pieces; and of those, the ones near the street being drawn.
@@ -2904,6 +2915,15 @@ static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow, bo
     int k = 0; const double least = greater ? 1e-6 : 0.8 / len;
     for (int i = 0; i < n; i++) { if (k && out[i][0] < out[k - 1][1] + least) out[k - 1][1] = m_max(out[k - 1][1], out[i][1]); else { out[k][0] = out[i][0]; out[k][1] = out[i][1]; k++; } }
     return k;
+}
+// the colour of the roadway a place lies in: the nearest street's, of those about the one being drawn
+static Col carriage_colour(V3 p) {
+    double best = 1e18; const Carriage* at = nullptr;
+    for (int i = 0; i < CARRIAGES_NEAR.n; i++) {
+        const Carriage& c = CARRIAGES_NEAR[i]; const double dx = c.bx - c.ax, dz = c.bz - c.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((p.x - c.ax) * dx + (p.z - c.az) * dz) / l2, 0, 1) : 0, ex = c.ax + dx * u - p.x, ez = c.az + dz * u - p.z, d = m_sqrt(ex * ex + ez * ez) - c.hw;
+        if (d < best) { best = d; at = &c; }
+    }
+    return at ? roadway_colour(CARRIAGES_FOR->roads[at->road], at->road) : Col{};
 }
 // A street is laid in pieces of 120 m or so. Where one goes on in the next, or straight over a crossing in the street opposite, the two are laid to one
 // edge at the joint: each lies square there to the way both run. (Each ended square to itself, and where the street bent there was a slit of lawn across
@@ -3010,7 +3030,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
-        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, edge.own, above ? A.d : nullptr, true, edge.walks ? 0.0 : X_FOOT);
+        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, edge.own, above ? A.d : nullptr, BANK_CLEAR, edge.walks ? 0.0 : X_FOOT);
         Col s1{};
         for (int i = 0; i + 1 < n; i++) {                        // the verge: at the ground where the street is, up to the roadway and the walk where it is raised; or the shoulder, from the roadway down
             if (edge.walks && T[i] < 0.02 && T[i + 1] < 0.02) continue;
@@ -3167,19 +3187,32 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     for (int m = 0; m + 1 < M; m++) {
         V3 r1 = across(m + 1);
         for (int si = 0; si < NS; si++) {
-            const Strip& st = strips[si]; shoulder = !edge.walks && si != 1;
-            V3 a = C[m] + r0 * st.lo, b = C[m + 1] + r1 * st.lo, c = C[m + 1] + r1 * st.hi, d = C[m] + r0 * st.hi;
-            XV P[4] = {{a.x, a.z, G[m] + st.ownLo}, {b.x, b.z, G[m + 1] + st.ownLo}, {c.x, c.z, G[m + 1] + st.ownHi}, {d.x, d.z, G[m] + st.ownHi}};
-            {   const double cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4, cz = (P[0].z + P[1].z + P[2].z + P[3].z) / 4; double r2 = 0;
-                for (const XV& v : P) r2 = m_max(r2, (v.x - cx) * (v.x - cx) + (v.z - cz) * (v.z - cz));
-                xing_near(ALL, cx, cz, m_sqrt(r2), X); }
-            bool in = false, out = false;
-            for (const XV& v : P) { double dd = dist(v.x, v.z); if (dd < X_HALF) in = true; else out = true; }
+            const Strip& st = strips[si];
+            const V3 a = C[m] + r0 * st.lo, b = C[m + 1] + r1 * st.lo, c = C[m + 1] + r1 * st.hi, d = C[m] + r0 * st.hi;
+            const XV S[4] = {{a.x, a.z, G[m] + st.ownLo}, {b.x, b.z, G[m + 1] + st.ownLo}, {c.x, c.z, G[m + 1] + st.ownHi}, {d.x, d.z, G[m] + st.ownHi}};
             const bool roadway = si == NS / 2;
-            if (!in) { clear.go(P, 4, 0, false, roadway, st.col); continue; }
-            if (!out) { clear.go(P, 4, 0, true, roadway, st.col); continue; }
-            XV q[28]; int n = xclip(P, 4, q, dist, X_HALF, true); clear.go(q, n, 0, true, roadway, st.col);
-            n = xclip(P, 4, q, dist, X_HALF, false); clear.go(q, n, 0, false, roadway, st.col);
+            auto lay = [&](const XV* P, Col col) {
+                {   const double cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4, cz = (P[0].z + P[1].z + P[2].z + P[3].z) / 4; double r2 = 0;
+                    for (int i = 0; i < 4; i++) r2 = m_max(r2, (P[i].x - cx) * (P[i].x - cx) + (P[i].z - cz) * (P[i].z - cz));
+                    xing_near(ALL, cx, cz, m_sqrt(r2), X); }
+                bool in = false, out = false;
+                for (int i = 0; i < 4; i++) { double dd = dist(P[i].x, P[i].z); if (dd < X_HALF) in = true; else out = true; }
+                if (!in) { clear.go(P, 4, 0, false, roadway, col); return; }
+                if (!out) { clear.go(P, 4, 0, true, roadway, col); return; }
+                XV q[28]; int n = xclip(P, 4, q, dist, X_HALF, true); clear.go(q, n, 0, true, roadway, col);
+                n = xclip(P, 4, q, dist, X_HALF, false); clear.go(q, n, 0, false, roadway, col);
+            };
+            shoulder = !edge.walks && !roadway; double cut[8][2], from = 0; const int nc = shoulder ? carriage_spans((a + d) * 0.5, (b + c) * 0.5, cut, 8) : 0;
+            if (!nc) { lay(S, st.col); continue; }
+            auto part = [&](double t0, double t1, bool own, Col col) {      // (a shoulder: paved across the mouth of a street that comes in beside the tracks, in that street's colour)
+                if (t1 - t0 < 1e-4) return;
+                auto mix = [](const XV& p, const XV& q, double t) { return XV{p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t, p.own + (q.own - p.own) * t}; };
+                const XV P[4] = {mix(S[0], S[1], t0), mix(S[0], S[1], t1), mix(S[3], S[2], t1), mix(S[3], S[2], t0)}; shoulder = own; lay(P, col);
+            };
+            for (int k = 0; k <= nc; k++) {
+                part(from, k < nc ? cut[k][0] : 1, true, st.col); if (k == nc) break;
+                const double tm = (cut[k][0] + cut[k][1]) / 2; part(cut[k][0], cut[k][1], false, carriage_colour((a + d) * 0.5 * (1 - tm) + (b + c) * 0.5 * tm)); from = cut[k][1];
+            }
         }
         r0 = r1;
     }
@@ -3194,7 +3227,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
                 e.y = (G[m] + WALK) * (1 - k) + a.T * k;
                 E.push(e); R.push(r); hold.push(a.d <= X_HALF + 0.3);
             }
-            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr, edge.own, nullptr, false, edge.walks ? 0.0 : X_FOOT);
+            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr, edge.own, nullptr, edge.walks ? BANK_ON : BANK_PAVED, edge.walks ? 0.0 : X_FOOT);
         }
     }
 }
@@ -4310,10 +4343,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             carriages_gather(w, idx, r); off_roadways(way, lay);
             continue;
         }
-        double h = hash2(r, 5);
-        Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
-        if (road.flags & ROAD_BRICK) c = rgb(0.42, 0.27, 0.22);                 // (Milwaukee: South 5th Street on from the part the track lies in)
-        c = snowed(c, 0.32, h);                                                 // packed and dirty
+        const Col c = roadway_colour(road, r);
         if (!bridge && !overTrack) carriages_gather(w, idx, r); else CARRIAGES_NEAR.n = 0;
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
         V3 joints[2] = {}; if (!bridge && !overTrack) piece_joints(w, idx, r, joints);
