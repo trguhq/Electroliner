@@ -13343,3 +13343,45 @@ every recorded building, none on a roadway, a track, water or a landmark.
 
 Quick tests: 277,721 checks, none failed (new: every side wall of a bridge holds a bank and joins the bridge; no level crossing or works is left out south of Howard Street; the lake's shore). The two long drives fail the same seven checks as 0.3.1 and earlier. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Where vehicles wait at the crossings is as in 0.3.1,
 way by way. The whole line both ways, 475,000 frames: one frame over 16 ms (19 ms at 5.7 mi going south, as in 0.3.1), the program's own time only. The page was driven in a browser at 92.5, 90.0, 82.4, 64.6 and 57.9 mi. Not tried: a real iPhone.
+
+## Ten level crossings out that the photographs do not show (0.3.3)
+
+The owner, 28 December: "fix the first 10". Of the game's 125 level crossings the photographs of 1946, 1951 and 1956 show 106. Nine of the other nineteen were bridges (next section); at ten no road crossed there, today's having been laid through since the railroad was taken up in 1963. Only the piece across the tracks goes, with whatever of the street was not there either; the rest of the street stays and ends where it ended
+(`ways_out`, `parts` and `streets` marked "crossings" in data/found_1950.json, whose note says what each photograph has).
+
+- **North Chicago** (1946): 13th Street (44.06 mi), 12th Street (44.18) and 11th Street (44.31) ended at Greenfield Avenue on one side and at Glenn Drive on the other. West of the tracks 12th Street ran on to South Elmwood Avenue, the last of it a lane, 13th Street had no gap, and Elizabeth Avenue was a lane between the two; laid so.
+- **West Yorkhouse Road** (1946): it went round in a loop and crossed 74 m farther south than today's straight road, at 49.13 mi. Laid so, with its gates.
+- **Kenosha** (1956): 80th Street (59.45), 27th Street (63.23) and 18th Street (64.00) did not reach the railroad.
+- **Racine** (1956): 19th Street (69.93) ended at West Boulevard and, west of the tracks, turned into Grove Avenue; Harvey Drive (71.19) ended at the same two streets.
+- **Milwaukee** (1951): West Plainfield Avenue (88.83) ended at South 5th Place.
+
+**Doubts.** The photograph of 1961 has Yorkhouse Road straight, and the railroad's chart of January 1963 has crossings both there and at 11th Street; when either was made between 1946 and then is not known, so 1950 is ASSUMED as in 1946. The chart has none at the other eight, but for a doubtful mark at 12th Street, where the photograph of 1961 has none either.
+
+116 level crossings are left, 83 of them with gates or lights (86 before).
+
+**A street that bends at the tracks.** Yorkhouse Road crosses in the bend of its loop, and showed three faults of the drawing, each cured by a rule for every street. Two pieces of a street that meet at the tracks each ended square to themselves, with a wedge of grass between them in the paving: they end on one line now (`build_crossing`). The outside of a bend was not held to be part of a street's roadway, so that the walk or the shoulder
+of a street coming in there lay on it: at 426 corners of the main line, 260 of them south of Howard Street, by 0.3 m and more (`carriage_spans`). And scraps of a shoulder under 0.3 m long at a street's very end are not laid (`side_bank`). Eighteen of the corners were looked at before and after; none is worse.
+
+**A gate stands beside its road.** A crossing's record has its place to the nearest 10 m along the line, and the gates were set by that: of the 166 masts on the main line 61 stood in a roadway, and 47 of the lowered arms had less than 4 m of their length over one. They are set by where the street, as drawn, crosses, and by its direction there; each mast is off the paving of every street, moved up to 3 m over where its own street bends, or further out where a second street
+crosses at the same corner (`signal_place`, src/sim.cpp; `world_crossing_place`, `world_in_roadway`, src/world.cpp). None stands in a roadway now, and three arms have less than 4 m over one, two of those at a road only 6 m wide. The places where vehicles wait follow the gates. The quick tests check every mast.
+
+## Nine level crossings that were bridges (28 December 2026; not changed)
+
+The other nine of the nineteen, all in Wisconsin and six of them in the last five miles into Milwaukee, were bridges on the photographs of 1951 and 1956. The game takes every height from today's survey of the ground, and builds a bridge only where today's map or ground still has one. After 1963 the railroad's bridges were taken away, its banks dug off and its cut in Milwaukee filled, and the roads laid level across. The heights as they are in the game, the rails against the road:
+
+| Mile | Road | On the photograph | In the game | What it would take |
+|---|---|---|---|---|
+| 72.83 | North Green Bay Road | road over the tracks (1956) | level | the road alone: up on a bank |
+| 73.23 | Northwestern Avenue | road under the tracks | level | the road alone: dug down |
+| 83.51 | East Forest Hill Avenue | road under the tracks | rails 2.3 m over the road | the road alone: dug about 2.7 m deeper |
+| 85.12, 85.13 | South Howell and East Rawson Avenues | roads over the tracks | level | the roads alone: their corner raised |
+| 88.20, 88.70 | West Layton and West Bolivar Avenues | roads under the tracks | rails about 1 m up | the railroad raised about 4 m |
+| 89.08, 89.20 | West Norwich Street and West Howard Avenue | roads over the tracks | level | the railroad lowered: South 6th Street, 38 m away, leaves the roads no room to climb |
+
+The last four are one piece of work: the railroad ran nearly level there, on a bank and then in a cut, where ours climbs the hill, about 11 m in 600 m.
+
+## Checks of 0.3.3 as a whole
+
+Quick tests: 277,692 checks, none failed. The two long drives fail the same seven checks as before: they end at their time limits, 48 km out of Roosevelt Road and 12 km out of Milwaukee. So a run at 31 m/s was made past all 83 crossings with gates or lights, both ways: every gate was down in time, and with the train there no vehicle was nearer than 4.3 m to a track.
+Every section of both lines builds the same at once and step by step, at Ultra and at Low. In the scene's data only the streets of the ten places changed, with 30 trees near them; no building did. No section south of Howard Street changed but for the corners of streets that bend (61 of the 134). The whole line both ways, 563,000 frames: two over 16 ms (22 ms at 8.6 mi, 17 ms at 90.8 mi), the
+program's own time only. The page was driven in a browser at 44.1, 49.1, 63.2, 69.9 and 85.1 mi. Not tried: a real iPhone.

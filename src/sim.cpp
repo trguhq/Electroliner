@@ -1419,9 +1419,8 @@ static int block_aspect_other(const SceneData& sc, int i, int dir) {
 // tracks, on the right of the road as traffic approaches. However the road slants
 // across, the mast and the whole lowered arm are kept clear of the trains.
 const double SIGNAL_CLEAR = 2.9;      // from the nearest track centre
-Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
-    Frame f = route_frame(rd, c.s);
-    V3 u = normalize(V3{c.ux, 0, c.uz});
+static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3& o, V3& x, double& armLen) {
+    V3 u; const double at = world_crossing_place(c, u); Frame f = route_frame(rd, at);
     double side = k ? -1 : 1;
     V3 toward = u * -side;                                                        // the way traffic approaches
     V3 right = normalize(cross(toward, V3{0, 1, 0}));
@@ -1434,19 +1433,28 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
     double need = toRight ? SIGNAL_CLEAR - m_min(mastLat, tipLat) : -(TRACK_SPACING + SIGNAL_CLEAR) - m_max(mastLat, tipLat);
     double along = need / ur;                                                     // shift along the road to get clear
     if (along * side < 4) along = side * 4;                                       // and never closer than this to the middle
-    V3 o = f.p + u * along + right * off;
+    o = f.p + u * along + right * off; x = right * -1.0;
     // on a curve the sums above are only nearly right: step further out along the road until
-    // the mast and the tip of the lowered arm both measure clear of the tracks
-    for (int tries = 0; tries < 60; tries++) {
+    // the mast and the tip of the lowered arm both measure clear of the tracks; and the mast off the
+    // paving: up to 3 m further over, where its street bends there; if that does not do (a corner on the tracks), further out
+    // (until 0.3.3 nothing kept it off: 61 of the 166 masts stood in a roadway)
+    for (int tries = 0, over = 0; tries < 80; tries++) {
         bool clear = true;
         V3 pts[2] = {o, o - right * armLen};
         for (V3 q : pts) { double qs, lat; route_locate(rd, q.x, q.z, qs, lat); if (!(lat > SIGNAL_CLEAR - 0.1 || lat < -(TRACK_SPACING + SIGNAL_CLEAR - 0.1))) clear = false; }
-        if (clear) break;
-        along += side * 0.5; o = f.p + u * along + right * off;
+        const bool paved = clear && world_in_roadway(*g->world.scene, (int)(at / SECTION_LEN), o.x, o.z);
+        if (clear && !paved) break;
+        if (paved && over < 12) { over++; off += 0.25; }
+        else { along += side * 0.5; if (over == 12) { over++; off -= 3; } }
+        o = f.p + u * along + right * off;
     }
-    o.y = world_stand(rd, o.x, o.z);
-    V3 x = right * -1.0;
-    return {o, x, {0, 1, 0}, cross(x, V3{0, 1, 0})};
+}
+// (worked out once for each: neither the streets nor the tracks move)
+Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
+    const int i = (int)(&c - g->world.scene->cross); Crossing::Mast one = {}, &m = i >= 0 && i < MAX_CROSSINGS ? g->crossings[i].mast[k] : one;
+    if (!m.known) { signal_stand(rd, c, k, m.o, m.x, m.len); m.known = true; }
+    armLen = m.len; V3 o = m.o; o.y = world_stand(rd, o.x, o.z);
+    return {o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
 }
 
 static void crossings_step(double dt) {

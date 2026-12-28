@@ -2872,7 +2872,8 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         };
         for (int k = 0; k <= nc; k++) {
             const double u0 = from, u1 = k < nc ? cut[k][0] : 1; from = k < nc ? cut[k][1] : 1;
-            if (!nc || u1 - u0 >= 1e-4) lay(u0, u1, nrm, u0 <= 0 ? FC[i] : blend(FC[i], FC[i + 1], u0), u1 >= 1 ? FC[i + 1] : blend(FC[i], FC[i + 1], u1));
+            const bool scrap = nc && ((!i && u0 <= 0) || (i == n - 2 && u1 >= 1)) && (u1 - u0) * length(E[i + 1] - E[i]) < 0.3;      // (a hand's breadth of it left at the street's own end, on the paving it ends in)
+            if (!scrap && (!nc || u1 - u0 >= 1e-4)) lay(u0, u1, nrm, u0 <= 0 ? FC[i] : blend(FC[i], FC[i + 1], u0), u1 >= 1 ? FC[i + 1] : blend(FC[i], FC[i + 1], u1));
             if (k < nc && clear == BANK_PAVED) { const double um = (cut[k][0] + cut[k][1]) / 2; const Col c = carriage_colour((on(E, um) + on(F.d, um)) * 0.5); lay(cut[k][0], cut[k][1], V3{0, 1, 0}, c, c); }
         }
     }
@@ -2920,11 +2921,28 @@ static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow, bo
             if (m_abs(d) < 1e-9) { if (q < lo || q > hi) t1 = -1; return; }
             const double u = (lo - q) / d, v = (hi - q) / d; t0 = m_max(t0, m_min(u, v)); t1 = m_min(t1, m_max(u, v));
         };
-        within((a.z - c.az) * ux - (a.x - c.ax) * uz, dz * ux - dx * uz, -c.hw - grow, c.hw + grow); if (t1 - t0 < 1e-6) continue;
-        within((a.x - c.ax) * ux + (a.z - c.az) * uz, dx * ux + dz * uz, -0.05, L + 0.05); if (t1 - t0 < 1e-6) continue;
-        if (level < 1e29 && level - road_level(*CARRIAGES_IN, c.road, a.x + dx * (t0 + t1) / 2, a.z + dz * (t0 + t1) / 2) > (m_abs(dx * ux + dz * uz) > 0.85 * len ? BESIDE_LOW : UNDER_LOW)) continue;
-        int j = n++; for (; j > 0 && out[j - 1][0] > t0; j--) { out[j][0] = out[j - 1][0]; out[j][1] = out[j - 1][1]; }
-        out[j][0] = t0; out[j][1] = t1;
+        auto keep = [&]() {
+            if (t1 - t0 < 1e-6 || n >= most) return;
+            if (level < 1e29 && level - road_level(*CARRIAGES_IN, c.road, a.x + dx * (t0 + t1) / 2, a.z + dz * (t0 + t1) / 2) > (m_abs(dx * ux + dz * uz) > 0.85 * len ? BESIDE_LOW : UNDER_LOW)) return;
+            int j = n++; for (; j > 0 && out[j - 1][0] > t0; j--) { out[j][0] = out[j - 1][0]; out[j][1] = out[j - 1][1]; }
+            out[j][0] = t0; out[j][1] = t1;
+        };
+        const double px = a.x - c.ax, pz = a.z - c.az;
+        within(pz * ux - px * uz, dz * ux - dx * uz, -c.hw - grow, c.hw + grow); if (t1 - t0 >= 1e-6) within(px * ux + pz * uz, dx * ux + dz * uz, -0.05, L + 0.05);
+        keep();
+        // where that street bends, on into its next piece: the corner between the two on the outside of the bend (until 0.3.3 that was no part of its roadway, and scraps of
+        // the shoulder and the paving of a street that runs into a bend lay on it: Yorkhouse Road, 49.13 mi)
+        if (i + 1 < CARRIAGES_NEAR.n) {
+            const Carriage& e = CARRIAGES_NEAR[i + 1]; double vx = e.bx - e.ax, vz = e.bz - e.az; const double M = m_sqrt(vx * vx + vz * vz);
+            if (e.road != c.road || M < 0.01 || m_abs(e.ax - c.bx) > 0.01 || m_abs(e.az - c.bz) > 0.01) continue;
+            vx /= M; vz /= M; if (m_abs(ux * vz - uz * vx) < 0.09) continue;      // (under 5 degrees it is less than what is let pass between two stretches anyway)
+            const double qx = a.x - c.bx, qz = a.z - c.bz, R = c.hw + grow, B = (qx * dx + qz * dz) / (len * len), D = B * B - (qx * qx + qz * qz - R * R) / (len * len);
+            if (R <= 0 || D <= 0) continue;
+            const double w = m_sqrt(D); t0 = m_max(0.0, -B - w); t1 = m_min(1.0, -B + w);
+            if (t1 - t0 >= 1e-6) within(qx * ux + qz * uz, dx * ux + dz * uz, -0.05, 1e9);
+            if (t1 - t0 >= 1e-6) within(qx * vx + qz * vz, dx * vx + dz * vz, -1e9, 0.05);
+            keep();
+        }
     }
     int k = 0; const double least = greater ? 1e-6 : 0.8 / len;
     for (int i = 0; i < n; i++) { if (k && out[i][0] < out[k - 1][1] + least) out[k - 1][1] = m_max(out[k - 1][1], out[i][1]); else { out[k][0] = out[i][0]; out[k][1] = out[i][1]; k++; } }
@@ -3084,7 +3102,7 @@ static double xother_f(const XOther& o, double x, double z) {              // si
 // share_at(n, k, of) up to share_at(n, k + 1, of).
 static int share_at(int n, int k, int of) { return (int)((long long)n * k / of); }
 static V3 XBUCK[64]; static int XBUCK_N = 0;      // crossbucks set up in the section being built (so none is set twice)
-static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& road, int roadIndex, const Vec<V3>& pts, const Vec<double>& raw, const XRun& run, Col roadc, V3 anchor) {
+static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& road, int roadIndex, const Vec<V3>& pts, const Vec<double>& raw, const XRun& run, Col roadc, V3 anchor, const V3* joints) {
     const RouteData& rd = *w.route;
     static Xing ALL, X; static Vec<V3> C; static Vec<double> G;          // the tracks about the crossing, and what of them matters to the piece in hand
     xing_gather(w, ALL, run.sc, run.c, xing_reach(road.width / 2, run.ct));
@@ -3096,8 +3114,11 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     C.push(pts[run.j1]); G.push(raw[run.j1]);
     const int M = C.n;
     if (M < 2) return;
-    auto across = [&](int m) {                                         // square to the street, level; at the ends as the street beyond has it
-        V3 d = m == 0 ? (run.j0 > 0 ? pts[run.j0] - pts[run.j0 - 1] : C[1] - C[0]) : m == M - 1 ? (run.j1 < pts.n - 1 ? pts[run.j1 + 1] - pts[run.j1] : C[M - 1] - C[M - 2]) : C[m + 1] - C[m - 1];
+    // square to the street, level; at the ends as the street beyond has it, and where the piece itself ends there as the next piece has it too (joints: piece_joints;
+    // until 0.3.3 each piece ended square to itself, and a street that bends at the tracks had a wedge of grass in its paving there)
+    auto across = [&](int m) {
+        V3 d = m == 0 ? (run.j0 > 0 ? pts[run.j0] - pts[run.j0 - 1] : given(joints[0]) ? joints[0] : C[1] - C[0])
+             : m == M - 1 ? (run.j1 < pts.n - 1 ? pts[run.j1 + 1] - pts[run.j1] : given(joints[1]) ? joints[1] : C[M - 1] - C[M - 2]) : C[m + 1] - C[m - 1];
         d.y = 0; return normalize(cross(d, V3{0, 1, 0}));
     };
     const StreetEdge edge = street_edge(road); const double hw = road.width / 2, lift = road.kind <= 1 ? 0.15 : 0.13, WALK = edge.own;
@@ -4395,7 +4416,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             int from = 0;
             for (int k = 0; k < runs.n; k++) {
                 emit_clear(from, runs[k].j0);
-                build_crossing(mb, w, road, r, pts, raw, runs[k], c, anchor);
+                build_crossing(mb, w, road, r, pts, raw, runs[k], c, anchor, joints);
                 from = runs[k].j1;
             }
             emit_clear(from, pts.n - 1);
@@ -4434,6 +4455,21 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
 int world_crossing_spots(double* out, int cap) {
     int n = 0; for (int i = 0; i < XSPOTS.n && n < cap; i++, n++) { const XSpot& x = XSPOTS[i]; double* o = out + n * 6; o[0] = x.s; o[1] = x.road; o[2] = x.cx; o[3] = x.cz; o[4] = x.ux; o[5] = x.uz; }
     return n;
+}
+// The record of a gated crossing has its place to the nearest 10 m along the line, and its way from one piece of the street; as drawn, the street crosses up to 6 m from
+// there. Its gates stand by the street as drawn. way: the street's way over the tracks.
+double world_crossing_place(const SceneCrossing& c, V3& way) {
+    double best = 12, s = c.s, ux = c.ux, uz = c.uz;
+    for (int i = 0; i < XSPOTS.n; i++) { const XSpot& x = XSPOTS[i]; const double d = m_abs(x.s - c.s); if (d < best) { best = d; s = x.s; ux = x.ux; uz = x.uz; } }
+    way = normalize(ux * c.ux + uz * c.uz < 0 ? V3{-ux, 0, -uz} : V3{ux, 0, uz}); return s;
+}
+// whether a place in or beside that section lies in the roadway of a street, or within 0.3 m of it
+bool world_in_roadway(const SceneData& sc, int sec, double x, double z) {
+    for (int r = sc.roadSec[sec < 2 ? 0 : sec - 2], end = sc.roadSec[sec + 3 > sc.nsec ? sc.nsec : sec + 3]; r < end; r++) {
+        const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL))) continue;
+        for (const float *q = sc.rpts + road.first * 2, *e = q + (road.n - 1) * 2; q < e; q += 2) if (seg_dist(x, z, q[0], q[1], q[2], q[3]) < road.width / 2 + 0.3) return true;
+    }
+    return false;
 }
 // (for checking) every street that is cut off where it lies on the tracks' bed without being a level crossing there:
 // where along the line, how far out, and the street's kind; up to cap of them. Each should be a road laid along the

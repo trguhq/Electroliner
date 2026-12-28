@@ -25,7 +25,10 @@ enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };    
 const int SND_MAX = 24, SND_W = 9, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
-struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered (the same count runs at a crossing with a wigwag or flashers only: no arm is drawn there)
+struct Crossing {
+    bool active; double since, gate;      // gate: 0 raised .. 1 lowered (the same count runs at a crossing with a wigwag or flashers only: no arm is drawn there)
+    struct Mast { bool known; V3 o, x; double len; } mast[2];      // where its two signals stand (signal_place)
+};
 const int MAX_CROSSINGS = 256;
 
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);

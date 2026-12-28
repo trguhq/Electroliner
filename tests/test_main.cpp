@@ -140,9 +140,10 @@ static void test_articulation() {
     }
 }
 
-// crossing signals must stand clear of the trains: the mast and the tip of the lowered arm
+// crossing signals must stand clear of the trains, the mast and the tip of the lowered arm; and the mast beside the street, not in it
 static void test_crossing_signals() {
-    const RouteData& rd = route_howard_dempster; const SceneData& sc = scene_howard_dempster;
+    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene;      // (they stand by where the street, as drawn, crosses: the world works that out)
+    int in = 0; double at = 0;
     for (int i = 0; i < sc.ncross; i++)
         for (int k = 0; k < 2; k++) {
             double len, s, lat;
@@ -153,7 +154,18 @@ static void test_crossing_signals() {
                 CHECK(lat > 2.7 || lat < -(TRACK_SPACING + 2.7), "crossing %d (%s) signal %d is %.1f m from the track centre", i, sc.cross[i].name, k, lat);
                 CHECK(lat < 30 && lat > -34, "crossing %d signal %d is far from the track: %.1f", i, k, lat);
             }
+            bool stands = true;
+            for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {
+                const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL))) continue;
+                for (const float *q = sc.rpts + road.first * 2, *e = q + (road.n - 1) * 2; q < e; q += 2) {
+                    const double dx = q[2] - q[0], dz = q[3] - q[1], l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? fmax(0, fmin(1, ((p.o.x - q[0]) * dx + (p.o.z - q[1]) * dz) / l2)) : 0;
+                    const double d = hypot(q[0] + dx * u - p.o.x, q[1] + dz * u - p.o.z); if (d > road.width / 2 + 0.2) continue;
+                    if (stands) { in++; at = sc.cross[i].s; } stands = false;
+                    if (getenv("GATES")) printf("  %.3f mi %s: mast %d %.2f m from the middle of a street %.1f m wide (kind %d)\n", sc.cross[i].s / 1609.344, sc.cross[i].name, k, d, road.width, road.kind);
+                }
+            }
         }
+    CHECK(sc.ncross > 60 && !in, "%d crossings with signals, %d masts in a roadway (the last at %.2f mi)", sc.ncross, in, at / 1609.344);
 }
 
 static void test_drive() {
