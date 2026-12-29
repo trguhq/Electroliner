@@ -34,6 +34,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
 | Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
 | North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 100% | A 72%, B 28% | `data/prominent_wis.json` |
+| Holy Name Cathedral | **B** | `src/holy_name.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
 | Howard Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
 | Norshore Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/prominent.json` |
 | Chicago Board of Trade Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 58%, B 42% | `data/skyline.json` |
@@ -181,7 +182,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Great Lakes Naval Training Station Building 1 (Administration Building) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Great Lakes Naval Training Station power house and chimney | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Great Northern Office and Theatre Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
-| Holy Name Cathedral | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Horlick Malted Milk Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Hotel LaSalle | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Hotel Schroeder | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
