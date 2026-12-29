@@ -3,13 +3,15 @@
 #include "sim.h"
 #include "line.h"
 #include "freight_move.h"
+#include "lettering.h"
 
 // Vehicles: six colours of sedan, then a pickup, a tractor and semi-trailer, a dump truck, a
-// city bus, a police car and a fire engine. Half-lengths for spacing and for the lamps.
-enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_KINDS };
-static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3};
-static const double V_LAMP_Y[V_KINDS] = {0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.80, 1.00, 0.96, 0.95, 0.70, 1.00};      // where the models below have their headlamps: how high,
-static const double V_LAMP_X[V_KINDS] = {0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.70, 0.875, 0.84, 0.60, 0.66, 0.875};    // and how far each side of the middle
+// city bus, a police car and a fire engine; and (not yet published) a panel delivery, a walk-in van, a milk van, an ambulance, a tank
+// truck and a wrecker, each in several paints. Half-lengths for spacing and for the lamps.
+enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_PANEL, V_WALKIN, V_MILK, V_AMBULANCE, V_TANK, V_WRECKER, V_KINDS };
+static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3, 2.75, 2.55, 2.06, 3.08, 3.5, 3.0};
+static const double V_LAMP_Y[V_KINDS] = {0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.80, 1.00, 0.96, 0.95, 0.70, 1.00, 0.848, 0.80, 0.64, 0.74, 0.96, 0.896};      // where the models below have their headlamps: how high,
+static const double V_LAMP_X[V_KINDS] = {0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.70, 0.875, 0.84, 0.60, 0.66, 0.875, 0.742, 0.64, 0.66, 0.70, 0.84, 0.784};    // and how far each side of the middle
 // A tractor and semi-trailer bends at its coupling (after 0.2.64; it was one rigid mesh, and swung round a corner like a
 // plank). The trailer is a mesh of its own about its kingpin, which stands on the tractor's coupling plate over its rear
 // axle, SEMI_PIN ahead of the vehicle's middle; its axles (the middle of the two) are SEMI_L behind the kingpin. Where
@@ -34,13 +36,24 @@ struct TPath {
     float x0, z0, x1, z1;                                         // the box it lies in
     bool street;                                                  // some of it lies along a street our track lies in (Milwaukee)
     unsigned char livery;                                         // its buses' paint: the company that ran the buses where it lies (0.2.37)
+    unsigned char region;                                         // where it lies, for the firms whose vans and trucks run on it (region_of)
 };
-struct Car { int path, dir, kind; float u; bool on, beacon, shove; int held; double d, v, vmax, wait; };      // shove: the vehicle behind is on the tracks and must get off: move on
+// (not yet published) paint: which of its kind's paints it wears. A slot may be a milk van's in the morning and a sedan's for the rest of the day: milk is
+// then the share of the mornings' vans that come before it (0: never one), and sedan the colour it has otherwise. A milk van on its round: serve, how long
+// it has stood at the place it is calling at (-1: the call is made, and it waits for room to pull out); served, the last place it called at (-1: none yet);
+// aside, how far it has drawn in to the kerb (0 in its lane, 1 at the kerb, MILK_KERB further out from the middle of the street); yaw, how far its nose
+// is turned to the kerb as it draws in or out (sideways over forwards).
+struct Car { int path, dir, kind; float u; bool on, beacon, shove; int held; double d, v, vmax, wait; unsigned char paint, sedan; float milk, serve, aside, yaw; int served; };      // shove: the vehicle behind is on the tracks and must get off: move on
+const double MILK_KERB = 2.0;
+static bool at_kerb(const Car& c) { return c.kind == V_MILK && c.aside >= 0.95f; }      // a milk van standing clear of its lane: what comes up behind goes by it
+static bool broad(int kind) { return kind == V_BUS || kind == V_SEMI || kind == V_DUMP || kind == V_TANK || kind == V_WRECKER || kind == V_FIRE; }      // (too wide to go by one)
+const int MAX_PAINTS = 64;
 struct Traffic {
     int npaths; TPath* paths; float* cum; float* h; float* s;     // s: each point's distance along the line
     float* bend;                                                  // the speed each point of a street can be taken at (m/s; 99: no bend there)
     int ncars; Car* cars; int* order; Mesh mesh[V_KINDS], glow[V_KINDS], beacon[V_KINDS];      // order: each street's cars, each way, sorted along their way
-    Mesh trailer, trailerGlow;                                    // a semi's trailer and its tail lamps' glow, about its kingpin (mesh[V_SEMI] and glow[V_SEMI]: the tractor alone)
+    Mesh trailerGlow;                                             // a semi's tail lamps' glow, about its trailer's kingpin (glow[V_SEMI]: the tractor's lamps alone)
+    Mesh painted[MAX_PAINTS], strokes[MAX_PAINTS], bands[MAX_PAINTS], trailers[MAX_PAINTS];      // the kinds that have paints (paint_slot): each one's body in each paint, its name in strokes and in bands, and a semi's trailer
     Mesh bus[6];                                                  // a bus in each company's paint (BL_ below)
     const SceneData* sc; double lastClock; int weekday;
     int nmv, mvLeg[8]; double mvA[8], mvB[8];                    // the trains on the yards' tracks (traffic_moves)
@@ -236,7 +249,7 @@ static void wheel(MeshBuilder& mb, double cz, double r, int sx, double halfW, do
 // wheels (radius r). The nose stands at z0; the front bumper 0.13 k ahead of it. Returns where the cab's back wall is
 // (2.72 k behind the nose). open: a fire engine's cab, with no roof or doors: a windscreen standing on the cowl, a seat.
 // board: how far the running boards run on behind the cab.
-static double truck_front(MeshBuilder& mb, double z0, double k, Col c, double r, bool open, double board) {
+static double truck_front(MeshBuilder& mb, double z0, double k, Col c, double r, bool open, double board, bool van = false) {      // (van: a body follows the cab at its own width and height: no back wall)
     static const double BON[][9] = {
         {0.00, 0.42, 0.48, 0.46, 0.92, 0.36, 1.04, 0.18, 1.08},
         {0.24, 0.52, 0.46, 0.56, 1.02, 0.45, 1.15, 0.24, 1.20},
@@ -256,10 +269,10 @@ static double truck_front(MeshBuilder& mb, double z0, double k, Col c, double r,
     for (int b = 0; b < 3; b++) faceq(mb, V3{-0.40 * k, (0.54 + 0.12 * b) * k, Z(-0.012)}, V3{0.40 * k, (0.54 + 0.12 * b) * k, Z(-0.012)}, V3{0.40 * k, (0.60 + 0.12 * b) * k, Z(-0.012)}, V3{-0.40 * k, (0.60 + 0.12 * b) * k, Z(-0.012)}, V_CHROME, V3{0, 0, -1});      // the grille's bars
     if (!open) {
         const double* s = &cab[0][0];
-        loft(mb, s, 4, 4, band);
+        loft(mb, s, 4, 4, band, van ? 1 : 3);
         auto A = [&](int i, int l, double sx) { return sec_at(s, 4, i, l, sx); };
         pane(mb, A(0, 3, -1), A(0, 3, 0), A(1, 3, 0), A(1, 3, -1), 0.06, 0.96, 0.10, 0.90, V3{0, 0.5, -1}); pane(mb, A(0, 3, 0), A(0, 3, 1), A(1, 3, 1), A(1, 3, 0), 0.04, 0.94, 0.10, 0.90, V3{0, 0.5, -1});
-        pane(mb, A(3, 1, -1), A(3, 1, 1), A(3, 2, 1), A(3, 2, -1), 0.30, 0.70, 0.25, 0.80, V3{0, 0, 1});
+        if (!van) pane(mb, A(3, 1, -1), A(3, 1, 1), A(3, 2, 1), A(3, 2, -1), 0.30, 0.70, 0.25, 0.80, V3{0, 0, 1});
         for (int sx = -1; sx <= 1; sx += 2) {                                       // the door's window, and its front corner running down to the windscreen's post
             pane(mb, A(1, 1, sx), A(2, 1, sx), A(2, 2, sx), A(1, 2, sx), 0.0, 0.90, 0.12, 0.88, V3{(double)sx, 0.2, 0});
             pane(mb, A(0, 1, sx), A(1, 1, sx), A(1, 2, sx), A(0, 2, sx), 0.40, 1.0, 0.12, 0.88, V3{(double)sx, 0.2, 0});
@@ -356,7 +369,7 @@ static int bus_livery_of(const RouteData& rd, double z) {
 // Where the flashing red lamp stands on a police car and on a fire engine, in the vehicle's frame (-z forward): the
 // models put their lamps here, and the glow is drawn here (traffic_beacon_at).
 static const V3 BEACON_AT_POLICE = {0, 1.71, 0.32}, BEACON_AT_FIRE = {0, 2.40, -2.325};
-static void vehicle_build(MeshBuilder& mb, int kind) {
+static void vehicle_build(MeshBuilder& mb, int kind, Col tractor = rgb(0.62, 0.16, 0.10)) {      // (tractor: a semi's tractor in its firm's colour)
     const double hl = V_HALF[kind];
     if (kind < 6 || kind == V_POLICE) {
         car_shape(mb, kind == V_POLICE ? rgb(0.08, 0.08, 0.09) : CAR_COLOURS[kind]);
@@ -387,7 +400,7 @@ static void vehicle_build(MeshBuilder& mb, int kind) {
         faceq(mb, V3{-xi, yf, z0}, V3{xi, yf, z0}, V3{xi, yf, z1}, V3{-xi, yf, z1}, wood, V3{0, 1, 0});
         box(mb, V3{-0.45, 0.30, zb}, V3{0.45, yb, z1 - 0.10}, V_DARK);
     } else if (kind == V_SEMI) {                                                    // a tractor of about 1948 (its van semi-trailer: trailer_mesh, below)
-        const Col c = rgb(0.62, 0.16, 0.10);
+        const Col c = tractor;
         const double zb = truck_front(mb, -hl + 0.13 * 1.25, 1.25, c, 0.50, false, 0);
         box(mb, V3{-0.48, 0.52, zb}, V3{0.48, 0.86, -1.75}, V_DARK);                // the frame behind the cab
         box(mb, V3{-0.55, 0.86, -3.15}, V3{0.55, 1.02, -2.10}, rgb(0.20, 0.20, 0.21));   // the coupling's plate
@@ -436,19 +449,349 @@ static void vehicle_build(MeshBuilder& mb, int kind) {
     }
 }
 static Mesh vehicle_mesh(int kind) { MeshBuilder mb; vehicle_build(mb, kind); return mb.finish(); }
+
+// ---- (not yet published) More kinds for the streets of 1950, each in several paints: two delivery vans, a milk van, an ambulance, a tank truck and a
+// wrecker; and paints for the tractor and semi-trailer. Three sorts of paint (the owner, 29 December 2026: no name that is still in use; where a name is
+// still in use, "similar to the correct appearance without the trademark"):
+//   REAL     a firm that ran such vehicles here about 1950 and is gone: its name plainly lettered, no emblem;
+//   AFTER    the colours of the time of a firm whose name is still in use, without its name, slogan or emblem: a plain trade word where the name was;
+//   MADE UP  a colour scheme that is no firm's, with a plain trade word.
+// No maker's name is on any vehicle. docs/DATA.md, "Delivery vans, milk vans, an ambulance, tank trucks, a wrecker; the trailer trucks' paints", has the
+// types, each paint's sources, and what is ASSUMED. ----
+// Where a street lies, for whose vans run on it: by its latitude, as the buses' companies are (bus_livery_of).
+enum { RG_CHICAGO, RG_SHORE, RG_KENOSHA, RG_RACINE, RG_MILWAUKEE, RG_N };      // Chicago south of Howard Street; Evanston to the state line; Kenosha; Racine; Oak Creek and Milwaukee
+static int region_of(const RouteData& rd, double z) {
+    const double lat = rd.lat0 - z / 6364052.2 * (180.0 / PI);
+    return lat < 42.0195 ? RG_CHICAGO : lat < 42.4919 ? RG_SHORE : lat < 42.66 ? RG_KENOSHA : lat < 42.84 ? RG_RACINE : RG_MILWAUKEE;
+}
+// A paint: what it is called (for the tools), its words in one or two lines (a the greater), up to five colours whose use is each kind's own, how often it
+// is met among its kind in each region (0: never there), and what else it has of its own (mark).
+struct Paint { const char* name; const char* a; const char* b; Col c[5]; unsigned char w[RG_N]; int mark; };
+enum { MARK_DIAMOND = 1, MARK_MILK = 4 };      // (the diamond: a plain red one, nothing lettered in it)
+// A tractor and semi-trailer. Colours: the tractor, the trailer's sides, the band along them, the lettering, the roof. The first is the truck as it was
+// (aluminium, a band of the tractor's red, no words): still the commonest.
+static const Paint SEMI_PAINTS[] = {
+    {"plain aluminium", nullptr, nullptr, {{158, 41, 26, 255}, {184, 186, 189, 255}, {158, 41, 26, 255}, {0, 0, 0, 255}, {184, 186, 189, 255}}, {10, 10, 10, 10, 10}, 0},
+    {"REAL: Spector Motor Service", "SPECTOR", "MOTOR SERVICE", {{158, 30, 24, 255}, {184, 186, 189, 255}, {158, 30, 24, 255}, {150, 26, 22, 255}, {184, 186, 189, 255}}, {4, 3, 3, 3, 3}, 0},
+    {"REAL: Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {26, 62, 36, 255}, {26, 62, 36, 255}, {222, 186, 62, 255}, {150, 152, 154, 255}}, {2, 2, 1, 1, 2}, MARK_DIAMOND},
+    {"AFTER a grocery chain's: red, gold words", "FOOD STORES", "WAREHOUSE DELIVERY", {{150, 26, 22, 255}, {156, 28, 24, 255}, {156, 28, 24, 255}, {222, 184, 84, 255}, {176, 178, 180, 255}}, {3, 3, 2, 2, 3}, 0},
+    {"AFTER a meat packer's: yellow, dark words", "MEAT PACKERS", "PROVISIONS", {{28, 36, 70, 255}, {236, 188, 44, 255}, {236, 188, 44, 255}, {22, 24, 40, 255}, {184, 186, 189, 255}}, {3, 2, 1, 1, 2}, 0},
+    {"AFTER a van line's: orange, black words", "MOVING AND STORAGE", "LOCAL AND LONG DISTANCE", {{226, 112, 28, 255}, {232, 118, 30, 255}, {232, 118, 30, 255}, {20, 20, 22, 255}, {184, 186, 189, 255}}, {3, 3, 2, 2, 3}, 0},
+    {"AFTER a van line's: yellow, green band", "HOUSEHOLD MOVING", "LONG DISTANCE", {{26, 84, 50, 255}, {236, 198, 56, 255}, {26, 84, 50, 255}, {26, 84, 50, 255}, {184, 186, 189, 255}}, {3, 3, 2, 2, 2}, 0},
+    {"AFTER a brewery's: cream, brown band (colours ASSUMED)", "LAGER BEER", "BOTTLED AND DRAFT", {{92, 50, 26, 255}, {234, 224, 186, 255}, {92, 50, 26, 255}, {92, 50, 26, 255}, {184, 186, 189, 255}}, {2, 2, 3, 3, 5}, 0},
+    {"AFTER a brewery's: white, blue band (colours ASSUMED)", "BEER", "BREWERY DELIVERY", {{26, 50, 132, 255}, {236, 236, 230, 255}, {26, 50, 132, 255}, {26, 50, 132, 255}, {184, 186, 189, 255}}, {2, 2, 3, 3, 5}, 0},
+    {"MADE UP: motor freight, aluminium and blue", "MOTOR FREIGHT", "DAILY SERVICE", {{26, 50, 120, 255}, {184, 186, 189, 255}, {26, 50, 120, 255}, {26, 50, 120, 255}, {184, 186, 189, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"MADE UP: fast freight, pale green", "FAST FREIGHT", "OVERNIGHT", {{24, 78, 46, 255}, {160, 192, 160, 255}, {24, 78, 46, 255}, {24, 78, 46, 255}, {184, 186, 189, 255}}, {3, 3, 3, 3, 3}, 0}};
+// A panel delivery. Colours: the body, -, -, the lettering.
+static const Paint PANEL_PAINTS[] = {
+    {"plain black", nullptr, nullptr, {{24, 24, 26, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 5, 5, 5}, 0},
+    {"plain blue", nullptr, nullptr, {{30, 42, 80, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"plain grey", nullptr, nullptr, {{118, 120, 116, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"REAL: Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {222, 186, 62, 255}, {0, 0, 0, 255}}, {6, 6, 6, 6, 6}, MARK_DIAMOND},
+    {"REAL: Ed. Schuster & Co.", "SCHUSTER'S", nullptr, {{28, 40, 92, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {232, 222, 184, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
+    {"AFTER a department store's: dark green, gold words (colours ASSUMED)", "DEPARTMENT STORE", "DELIVERY", {{18, 50, 34, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {206, 170, 78, 255}, {0, 0, 0, 255}}, {5, 4, 1, 1, 1}, 0},
+    {"AFTER a newspaper's: grass green", "NEWSPAPER DELIVERY", nullptr, {{52, 128, 46, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {236, 232, 210, 255}, {0, 0, 0, 255}}, {4, 2, 1, 1, 1}, 0},
+    {"MADE UP: laundry, pale blue", "LAUNDRY", "DRY CLEANING", {{150, 178, 196, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {26, 44, 96, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
+    {"MADE UP: grocer, maroon", "GROCER", "DELIVERY", {{110, 28, 34, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {232, 222, 184, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
+    {"MADE UP: hardware, tan", "HARDWARE", "PAINTS AND TOOLS", {{196, 170, 120, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {70, 40, 22, 255}, {0, 0, 0, 255}}, {2, 2, 3, 3, 2}, 0}};
+// A walk-in van. Colours: the body, the roof, -, the lettering.
+static const Paint WALKIN_PAINTS[] = {
+    {"plain cream", nullptr, nullptr, {{222, 214, 188, 255}, {222, 214, 188, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 5, 5, 5}, 0},
+    {"REAL: Omar Baking Co.", "OMAR", "BAKERIES", {{232, 220, 176, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 5}, 0},
+    {"AFTER a home-route grocer's: brown, yellow words (colours ASSUMED)", "GROCERIES", "HOME DELIVERY", {{78, 46, 26, 255}, {78, 46, 26, 255}, {0, 0, 0, 255}, {230, 198, 100, 255}, {0, 0, 0, 255}}, {5, 5, 2, 2, 3}, 0},
+    {"AFTER a bakery's: white, red words", "BREAD", "FRESH DAILY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {196, 28, 26, 255}, {0, 0, 0, 255}}, {4, 3, 2, 2, 2}, 0},
+    {"MADE UP: bakery, white with a blue roof", "BAKERY", "BREAD AND CAKES", {{238, 236, 226, 255}, {60, 92, 150, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {2, 2, 3, 3, 2}, 0},
+    {"MADE UP: laundry, pale green", "LAUNDRY", "CLEANERS", {{176, 204, 176, 255}, {176, 204, 176, 255}, {0, 0, 0, 255}, {24, 78, 46, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0}};
+// A milk van. Colours: the body, the roof, -, the lettering.
+static const Paint MILK_PAINTS[] = {
+    {"plain cream", nullptr, nullptr, {{232, 224, 196, 255}, {232, 224, 196, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {2, 2, 4, 2, 2}, 0},
+    {"REAL: Bowman Dairy Co.", "BOWMAN", "DAIRY COMPANY", {{240, 240, 234, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}, {184, 28, 26, 255}, {0, 0, 0, 255}}, {8, 7, 0, 0, 0}, 0},
+    {"REAL: Sidney Wanzer & Sons", "WANZER", "SIDNEY WANZER & SONS", {{234, 226, 196, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}}, {4, 1, 0, 0, 0}, 0},
+    {"REAL: Hawthorn-Mellody Farms Dairy", "HAWTHORN-MELLODY", "FARMS DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {3, 6, 0, 0, 0}, 0},
+    {"REAL: Golden Guernsey Dairy Co-operative", "GOLDEN GUERNSEY", "DAIRY CO-OPERATIVE", {{232, 184, 66, 255}, {232, 184, 66, 255}, {0, 0, 0, 255}, {84, 44, 22, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
+    {"REAL: Progressive Dairy Co.", "PROGRESSIVE", "DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {28, 96, 56, 255}, {0, 0, 0, 255}}, {0, 0, 0, 7, 0}, 0},
+    {"AFTER a dairy's: yellow, red words", "MILK", "GRADE A", {{238, 204, 92, 255}, {238, 204, 92, 255}, {0, 0, 0, 255}, {190, 30, 26, 255}, {0, 0, 0, 255}}, {5, 3, 2, 1, 5}, 0},
+    {"MADE UP: dairy, white with a red roof", "DAIRY", "MILK AND CREAM", {{240, 240, 234, 255}, {170, 34, 30, 255}, {0, 0, 0, 255}, {170, 34, 30, 255}, {0, 0, 0, 255}}, {1, 1, 4, 2, 2}, 0}};
+// An ambulance. Colours: the body, -, -, the lettering. (Both made up: no firm's.)
+static const Paint AMBULANCE_PAINTS[] = {
+    {"white", "AMBULANCE", nullptr, {{236, 236, 228, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {184, 28, 26, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"grey", "AMBULANCE", nullptr, {{92, 96, 102, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {214, 214, 208, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0}};
+// A tank truck. Colours: the cab, the tank, the stripe along its lower side, the band at its waist where the words are, the lettering. Every oil company
+// of 1950 here is a name still in use: eight paints after their colours of the time, each with a trade word where the name was, and two that are no firm's.
+static const Paint TANK_PAINTS[] = {
+    {"AFTER an oil company's: white, red stripe, blue words", "GASOLINE - MOTOR OILS", nullptr, {{236, 236, 230, 255}, {236, 236, 230, 255}, {190, 28, 24, 255}, {236, 236, 230, 255}, {26, 50, 132, 255}}, {8, 8, 8, 8, 8}, 0},
+    {"AFTER an oil company's: green, white band, red words", "GASOLINE", nullptr, {{22, 80, 44, 255}, {22, 80, 44, 255}, {22, 80, 44, 255}, {236, 236, 226, 255}, {190, 28, 24, 255}}, {5, 5, 4, 4, 4}, 0},
+    {"AFTER an oil company's: yellow tank, red cab", "GASOLINE", nullptr, {{196, 28, 22, 255}, {242, 198, 34, 255}, {242, 198, 34, 255}, {242, 198, 34, 255}, {196, 28, 22, 255}}, {4, 4, 3, 3, 3}, 0},
+    {"AFTER an oil company's: red, white words", "PETROLEUM PRODUCTS", nullptr, {{192, 22, 20, 255}, {192, 22, 20, 255}, {192, 22, 20, 255}, {192, 22, 20, 255}, {240, 240, 234, 255}}, {4, 4, 4, 4, 4}, 0},
+    {"AFTER an oil company's: orange, black words", "GASOLINE", nullptr, {{228, 108, 22, 255}, {228, 108, 22, 255}, {20, 20, 22, 255}, {228, 108, 22, 255}, {20, 20, 22, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"AFTER an oil company's: white tank, green cab", "MOTOR OILS", nullptr, {{16, 78, 48, 255}, {236, 236, 228, 255}, {16, 78, 48, 255}, {236, 236, 228, 255}, {16, 78, 48, 255}}, {3, 3, 2, 2, 3}, 0},
+    {"AFTER an oil company's: dark blue, white words", "FUEL OIL - KEROSENE", nullptr, {{22, 42, 108, 255}, {22, 42, 108, 255}, {22, 42, 108, 255}, {22, 42, 108, 255}, {238, 238, 232, 255}}, {4, 3, 1, 1, 1}, 0},
+    {"AFTER an oil company's: red, white band, blue words", "GASOLINE", nullptr, {{200, 26, 22, 255}, {200, 26, 22, 255}, {200, 26, 22, 255}, {238, 238, 232, 255}, {26, 46, 120, 255}}, {1, 1, 4, 4, 6}, 0},
+    {"MADE UP: gasoline, aluminium tank and blue cab", "GASOLINE", nullptr, {{28, 44, 96, 255}, {190, 194, 198, 255}, {28, 44, 96, 255}, {190, 194, 198, 255}, {28, 44, 96, 255}}, {2, 2, 3, 3, 2}, 0},
+    {"MADE UP: fuel oil, black", "FUEL OIL", nullptr, {{28, 28, 30, 255}, {30, 30, 32, 255}, {30, 30, 32, 255}, {30, 30, 32, 255}, {232, 222, 184, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"REAL: Bowman Dairy Co. (milk)", "BOWMAN DAIRY COMPANY", nullptr, {{240, 240, 234, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {184, 28, 26, 255}}, {3, 3, 0, 0, 0}, MARK_MILK},
+    {"AFTER a dairy's milk tank: yellow cab, bright tank", "MILK", nullptr, {{238, 204, 92, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {190, 30, 26, 255}}, {1, 1, 2, 2, 3}, MARK_MILK}};
+// A wrecker. Colours: the cab and body, the crane, -, the lettering. a: on the doors; b: along the body. (No garage's or station's name: one made up, three
+// after the colours of oil companies' service stations.)
+static const Paint WRECKER_PAINTS[] = {
+    {"MADE UP: blue, yellow words", "GARAGE", "DAY & NIGHT TOWING", {{28, 40, 92, 255}, {28, 40, 92, 255}, {0, 0, 0, 255}, {232, 200, 80, 255}, {0, 0, 0, 255}}, {4, 4, 4, 4, 4}, 0},
+    {"AFTER a station's: white, red crane, blue words", "SERVICE", "24 HOUR TOWING", {{236, 236, 230, 255}, {190, 28, 24, 255}, {0, 0, 0, 255}, {26, 50, 132, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"AFTER a station's: green, red crane, white words", "GARAGE", "WRECKER SERVICE", {{22, 80, 44, 255}, {190, 28, 24, 255}, {0, 0, 0, 255}, {236, 236, 226, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0},
+    {"AFTER a station's: red, white words", "TOWING", "24 HOUR SERVICE", {{192, 22, 20, 255}, {192, 22, 20, 255}, {0, 0, 0, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0}};
+static int text_len(const char* q) { int n = 0; while (q && q[n]) n++; return n; }
+static Col tone(Col a, Col b, double t) { return Col{(u8)(a.r + (b.r - a.r) * t + 0.5), (u8)(a.g + (b.g - a.g) * t + 0.5), (u8)(a.b + (b.b - a.b) * t + 0.5), 255}; }
+static double text_width(const char* text, double h, double gap) { const double u = h / 6; double W = -gap * u, w; for (const char* q = text; *q; q++) { glyph(*q, w); W += (w + gap) * u; } return W; }
+// What a painted vehicle is built into: its body; its words in strokes; the same as bands, one for each line, of the tone that the strokes and the paint
+// between them make from far off (as the freight cars' stencilling goes over into pale patches); and a semi's trailer. The words may be left out.
+struct Out { MeshBuilder* body; MeshBuilder* strokes; MeshBuilder* bands; MeshBuilder* trailer; };
+// A line of words on both sides of a body whose sides stand upright at half-width x: h high (less, if it would be longer than `room`), about the height ym,
+// centred on zc along the body.
+static void name_line(const Out& o, double x, const char* text, double zc, double ym, double h, double room, Col letter, Col ground, double gap = 1.3) {
+    if (!text || !*text) return;
+    const double w0 = text_width(text, h, gap); if (w0 > room) h *= room / w0;
+    const double W = text_width(text, h, gap) / 2, y0 = ym - h / 2;
+    for (int sd = -1; sd <= 1; sd += 2) {
+        const double xs = sd * (x + 0.012);
+        if (o.strokes) lettering(*o.strokes, sd, xs, text, zc, y0, h, gap, m_max(h * 0.17, 0.02), letter);
+        if (o.bands) faceq(*o.bands, V3{xs, y0, zc - W}, V3{xs, y0, zc + W}, V3{xs, y0 + h, zc + W}, V3{xs, y0 + h, zc - W}, tone(ground, letter, 0.36), V3{(double)sd, 0, 0});
+    }
+}
+// a bar of square section from a to b, w across: its four sides
+static void bar(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
+    const V3 t = normalize(b - a); V3 u = cross(t, V3{0, 1, 0}); u = length(u) < 1e-6 ? V3{1, 0, 0} : normalize(u); const V3 v = cross(u, t); const double h = w / 2;
+    const V3 q[4] = {u * h + v * h, u * -h + v * h, u * -h + v * -h, u * h + v * -h};
+    for (int i = 0; i < 4; i++) faceq(mb, a + q[i], a + q[(i + 1) % 4], b + q[(i + 1) % 4], b + q[i], scale(c, i == 0 ? 1.0 : i == 2 ? 0.7 : 0.85), q[i] + q[(i + 1) % 4]);
+}
+// a round patch on a side (a wheel's arch, dark, from angle a0 to a1 of a circle about cy, cz; a painted disc)
+static void patch(MeshBuilder& mb, int sx, double x, double cy, double cz, double r, double a0, double a1, int n, Col c) {
+    const V3 nm = {(double)sx, 0, 0};
+    const u32 v = mb.vert(V3{sx * x, cy, cz}, nm, c);
+    for (int k = 0; k <= n; k++) { const double a = a0 + (a1 - a0) * k / n; mb.vert(V3{sx * x, cy + r * m_sin(a), cz + r * m_cos(a)}, nm, c); }
+    for (int k = 0; k < n; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+}
+static void shades(Col body, Col roof, int L, Col* band) {                          // a body's sides in one colour, the strip under its roof and the roof in another
+    for (int l = 0; l < L; l++) band[l] = l >= L - 2 ? scale(roof, l == L - 1 ? 1.0 : 0.95) : scale(body, 0.86 + 0.10 * l / (L - 1));
+}
+static const Col V_RED = {180, 22, 18, 255};
+// A panel delivery of about 1948 (the makers' one-ton panels and the express companies' bodies on such a chassis: the size of a Chevrolet 3800, on a
+// wheelbase of 131 in here): the trucks' front (truck_front), and behind it a closed body as wide as the cab with its roof a little higher, two doors with a
+// window each at the back, the rear mudguards standing out. Its words along the body above the mudguards.
+static void panel_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.body;
+    const double hl = V_HALF[V_PANEL], k = 1.06, zn = -hl + 0.13 * k; const Col c = p.c[0];
+    const double zb = truck_front(mb, zn, k, c, 0.40, false, 0, true);
+    static const double B[][9] = {
+        {2.72, 0.86, 0.42, 0.88, 1.22, 0.80, 1.72, 0.64, 1.79},      // (the cab's own last section)
+        {2.98, 0.88, 0.42, 0.88, 1.22, 0.88, 1.70, 0.68, 1.90},
+        {4.72, 0.88, 0.42, 0.88, 1.22, 0.88, 1.70, 0.68, 1.90},
+        {5.00, 0.82, 0.46, 0.83, 1.22, 0.82, 1.66, 0.60, 1.80}};
+    double b[4][9]; placed(&B[0][0], 4, 9, zn, k, &b[0][0]); const double* s = &b[0][0];
+    Col band[4]; mono(c, 4, band);
+    loft(mb, s, 4, 4, band, 2);
+    auto A = [&](int i, int l, double sx) { return sec_at(s, 4, i, l, sx); };
+    pane(mb, A(3, 1, -1), A(3, 1, 0), A(3, 2, 0), A(3, 2, -1), 0.22, 0.88, 0.22, 0.86, V3{0, 0, 1}); pane(mb, A(3, 1, 0), A(3, 1, 1), A(3, 2, 1), A(3, 2, 0), 0.12, 0.78, 0.22, 0.86, V3{0, 0, 1});
+    const double ze = zn + 5.00 * k, zr = zn + 3.86 * k, xs = 0.88 * k;
+    faceq(mb, V3{-0.012, 0.52, ze + 0.012}, V3{0.012, 0.52, ze + 0.012}, V3{0.012, 1.74, ze + 0.012}, V3{-0.012, 1.74, ze + 0.012}, V_DARK, V3{0, 0, 1});      // where the two doors meet
+    for (int sx = -1; sx <= 1; sx += 2) {
+        static const double R[] = {-0.64, 0.60, -0.42, 0.90, 0.0, 0.98, 0.42, 0.90, 0.64, 0.60};
+        double rr[10]; placed(R, 5, 2, zr, 1.0, rr);
+        mudguard(mb, sx, xs - 0.02, xs + 0.075, rr, 5, 0.38, 0.06, c);
+        wheel(mb, zr, 0.40, sx, xs + 0.085);
+        tail_lamp(mb, sx * 0.72, 0.72, ze + 0.004, 0.05);
+        if (p.mark & MARK_DIAMOND) { const double x = sx * (xs + 0.014), zc = zn + 2.19 * k; faceq(mb, V3{x, 0.88, zc - 0.20}, V3{x, 0.68, zc}, V3{x, 0.88, zc + 0.20}, V3{x, 1.08, zc}, V_RED, V3{(double)sx, 0, 0}); }      // a plain red diamond on the doors (the express agency's; nothing lettered in it)
+    }
+    bumper(mb, 0.90, 0.42, 0.54, hl, 1, V_CHROME);
+    box(mb, V3{-0.45, 0.30, zb}, V3{0.45, 0.47, ze - 0.10}, V_DARK);
+    const double zc = (zb + 0.10 + ze - 0.30) / 2, room = ze - 0.30 - zb - 0.16;
+    name_line(o, xs, p.a, zc, p.b ? 1.50 : 1.40, 0.17, room, p.c[3], band[1]);
+    name_line(o, xs, p.b, zc, 1.21, 0.13, room, p.c[3], band[1]);
+}
+// A walk-in delivery van: the International Metro of 1938-49 (body by the Metropolitan Body Co. of Bridgeport, to Raymond Loewy's design; the KB-1-M's
+// longer body, 9 1/2 ft, on a wheelbase of 113 in): one rounded form from a short low nose up over a wide windscreen in two panes to a crowned roof, the
+// sides upright and flat, the driver's door just behind the windscreen, the rear wheels half hidden under the sides, two doors at the back.
+static void walkin_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.body; const double hl = V_HALF[V_WALKIN];
+    static const double B[][11] = {
+        {-2.48, 0.74, 0.50, 0.80, 0.86, 0.78, 1.08, 0.68, 1.16, 0.50, 1.18},      // the nose
+        {-2.28, 0.90, 0.44, 0.95, 0.90, 0.95, 1.22, 0.88, 1.30, 0.76, 1.33},
+        {-2.12, 0.96, 0.42, 0.98, 0.95, 0.98, 1.30, 0.94, 1.37, 0.82, 1.40},      // the foot of the windscreen
+        {-1.52, 0.96, 0.42, 0.98, 0.95, 0.98, 1.30, 0.98, 2.10, 0.74, 2.30},      // its head
+        {-0.86, 0.96, 0.42, 0.98, 0.95, 0.98, 1.30, 0.98, 2.14, 0.74, 2.38},
+        { 2.12, 0.96, 0.42, 0.98, 0.95, 0.98, 1.30, 0.98, 2.14, 0.74, 2.38},
+        { 2.47, 0.90, 0.46, 0.92, 0.95, 0.92, 1.30, 0.90, 2.06, 0.66, 2.26}};
+    const double* s = &B[0][0];
+    Col band[5]; shades(p.c[0], p.c[1], 5, band);
+    loft(mb, s, 7, 5, band);
+    auto A = [&](int i, int l, double sx) { return sec_at(s, 5, i, l, sx); };
+    pane(mb, A(2, 4, -1), A(2, 4, 0), A(3, 4, 0), A(3, 4, -1), 0.05, 0.97, 0.08, 0.92, V3{0, 0.3, -1}); pane(mb, A(2, 4, 0), A(2, 4, 1), A(3, 4, 1), A(3, 4, 0), 0.03, 0.95, 0.08, 0.92, V3{0, 0.3, -1});
+    pane(mb, A(6, 2, -1), A(6, 2, 0), A(6, 3, 0), A(6, 3, -1), 0.24, 0.90, 0.30, 0.86, V3{0, 0, 1}); pane(mb, A(6, 2, 0), A(6, 2, 1), A(6, 3, 1), A(6, 3, 0), 0.10, 0.76, 0.30, 0.86, V3{0, 0, 1});
+    faceq(mb, V3{-0.012, 0.52, 2.482}, V3{0.012, 0.52, 2.482}, V3{0.012, 2.02, 2.482}, V3{-0.012, 2.02, 2.482}, V_DARK, V3{0, 0, 1});
+    for (int g = 0; g < 3; g++) pane(mb, A(0, 0, -1), A(0, 0, 1), A(0, 1, 1), A(0, 1, -1), 0.24, 0.76, 0.10 + 0.30 * g, 0.28 + 0.30 * g, V3{0, 0, -1}, V_CHROME);      // the grille's bars
+    for (int sx = -1; sx <= 1; sx += 2) {
+        pane(mb, A(2, 2, sx), A(3, 2, sx), A(3, 3, sx), A(2, 3, sx), 0.36, 0.95, 0.10, 0.80, V3{(double)sx, 0, -0.2});      // the pane round the corner, and the door's
+        pane(mb, A(3, 2, sx), A(4, 2, sx), A(4, 3, sx), A(3, 3, sx), 0.08, 0.90, 0.10, 0.80, V3{(double)sx, 0, 0});
+        faceq(mb, V3{sx * 0.992, 0.46, -0.88}, V3{sx * 0.992, 0.46, -0.855}, V3{sx * 0.992, 2.10, -0.855}, V3{sx * 0.992, 2.10, -0.88}, V_DARK, V3{(double)sx, 0, 0});      // the door's edge, and its step
+        faceq(mb, V3{sx * 0.992, 0.42, -1.46}, V3{sx * 0.992, 0.42, -0.88}, V3{sx * 0.992, 0.58, -0.88}, V3{sx * 0.992, 0.58, -1.46}, V_DARK, V3{(double)sx, 0, 0});
+        patch(mb, sx, 0.988, 0.42, -1.58, 0.52, 0, PI, 6, V_DARK);                 // the front wheel's arch
+        wheel(mb, -1.58, 0.40, sx, 0.995); wheel(mb, 1.25, 0.40, sx, 0.93);
+        head_lamp(mb, sx * 0.64, 0.80, -2.486, 0.085); tail_lamp(mb, sx * 0.78, 0.80, 2.474, 0.05);
+    }
+    bumper(mb, 0.86, 0.40, 0.52, -hl, -1, V_CHROME); bumper(mb, 0.88, 0.42, 0.54, hl, 1, V_CHROME);
+    box(mb, V3{-0.50, 0.26, -2.20}, V3{0.50, 0.44, 2.30}, V_DARK);
+    const bool brief = p.a && text_len(p.a) <= 6;
+    name_line(o, 0.98, p.a, 0.63, p.b ? 1.74 : 1.66, brief ? 0.40 : 0.26, 2.60, p.c[3], band[2]);
+    name_line(o, 0.98, p.b, 0.63, 1.36, 0.16, 2.60, p.c[3], band[2]);
+}
+// A milk van: the Divco Model U of 1937 on (the dairies' stand-up delivery truck, here the insulated milk body, on the wheelbase of 100 3/4 in): a short
+// snub bonnet between two round mudguards, an upright windscreen in two panes right across a tall narrow body, a folding door each side at the front, where
+// the driver stands, the sides and the back closed, the roof rising from above the windscreen. Its words on the sides.
+static void milk_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.body; const double hl = V_HALF[V_MILK];
+    static const double B[][11] = {
+        {-1.96, 0.40, 0.56, 0.45, 0.90, 0.45, 1.08, 0.40, 1.15, 0.28, 1.18},      // the nose
+        {-1.50, 0.46, 0.50, 0.52, 0.92, 0.52, 1.14, 0.46, 1.22, 0.32, 1.25},      // the back of the bonnet
+        {-1.46, 0.86, 0.44, 0.89, 1.00, 0.89, 1.26, 0.86, 1.30, 0.74, 1.31},      // the body's front: the foot of the windscreen
+        {-1.34, 0.86, 0.44, 0.89, 1.00, 0.89, 1.26, 0.89, 2.02, 0.72, 2.08},      // its head
+        {-1.10, 0.87, 0.44, 0.89, 1.00, 0.89, 1.26, 0.89, 2.06, 0.66, 2.24},
+        { 1.62, 0.87, 0.44, 0.89, 1.00, 0.89, 1.26, 0.89, 2.06, 0.66, 2.24},
+        { 1.93, 0.80, 0.48, 0.83, 1.00, 0.83, 1.26, 0.82, 1.98, 0.58, 2.12}};
+    const double* s = &B[0][0];
+    Col band[5]; shades(p.c[0], p.c[1], 5, band);
+    loft(mb, s, 7, 5, band);
+    auto A = [&](int i, int l, double sx) { return sec_at(s, 5, i, l, sx); };
+    pane(mb, A(2, 4, -1), A(2, 4, 0), A(3, 4, 0), A(3, 4, -1), 0.06, 0.97, 0.08, 0.93, V3{0, 0.1, -1}); pane(mb, A(2, 4, 0), A(2, 4, 1), A(3, 4, 1), A(3, 4, 0), 0.03, 0.94, 0.08, 0.93, V3{0, 0.1, -1});
+    pane(mb, A(6, 2, -1), A(6, 2, 1), A(6, 3, 1), A(6, 3, -1), 0.30, 0.70, 0.32, 0.82, V3{0, 0, 1});
+    for (int g = 0; g < 4; g++) pane(mb, A(0, 0, -1), A(0, 0, 1), A(0, 1, 1), A(0, 1, -1), 0.14 + 0.195 * g, 0.275 + 0.195 * g, 0.08, 0.96, V3{0, 0, -1}, V_CHROME);      // the grille's upright bars
+    for (int sx = -1; sx <= 1; sx += 2) {
+        pane(mb, A(3, 2, sx), A(4, 2, sx), A(4, 3, sx), A(3, 3, sx), 0.15, 1.0, 0.12, 0.84, V3{(double)sx, 0, 0});      // the door's window
+        pane(mb, A(4, 2, sx), A(5, 2, sx), A(5, 3, sx), A(4, 3, sx), 0.0, 0.19, 0.12, 0.84, V3{(double)sx, 0, 0});
+        faceq(mb, V3{sx * 0.902, 0.48, -0.555}, V3{sx * 0.902, 0.48, -0.53}, V3{sx * 0.902, 2.02, -0.53}, V3{sx * 0.902, 2.02, -0.555}, V_DARK, V3{(double)sx, 0, 0});      // the door's edge
+        static const double F[] = {-1.99, 0.80, -1.72, 0.90, -1.28, 0.88, -1.02, 0.64}, R[] = {0.62, 0.62, 0.84, 0.86, 1.44, 0.86, 1.66, 0.62};
+        mudguard(mb, sx, 0.44, 0.95, F, 4, 0.36, 0.10, p.c[0]); mudguard(mb, sx, 0.86, 0.96, R, 4, 0.40, 0.06, p.c[0]);
+        wheel(mb, -1.42, 0.39, sx, 0.97); wheel(mb, 1.14, 0.39, sx, 0.975);
+        head_lamp(mb, sx * 0.66, 0.64, -1.996, 0.075); tail_lamp(mb, sx * 0.70, 0.74, 1.936, 0.05);
+    }
+    bumper(mb, 0.90, 0.40, 0.52, -hl, -1, V_CHROME); bumper(mb, 0.86, 0.42, 0.54, hl - 0.03, 1, V_CHROME);
+    box(mb, V3{-0.42, 0.26, -1.85}, V3{0.42, 0.46, 1.80}, V_DARK);
+    const bool brief = p.a && text_len(p.a) <= 8;
+    name_line(o, 0.89, p.a, 0.56, p.b ? 1.76 : 1.68, brief ? 0.30 : 0.19, 1.95, p.c[3], band[2]);
+    name_line(o, 0.89, p.b, 0.56, 1.42, 0.13, 1.95, p.c[3], band[2]);
+}
+// An ambulance: the long limousine-style car the professional-car builders made on the makers' long chassis (Henney of Freeport, Illinois, on the Packard's
+// of 156 in; Superior, Miller, Meteor and others on the Cadillac's): the sedan's front, a high roof carried level to the back and rounded down to a door
+// there, three windows a side behind the driver's (pale: frosted), a red lamp and a siren on the roof.
+static const V3 BEACON_AT_AMBULANCE = {0, 1.90, -0.32};
+static void ambulance_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.body; const double hl = V_HALF[V_AMBULANCE]; const Col c = p.c[0], frost = {150, 158, 164, 255};
+    static const double B[][7] = {
+        {-2.95, 0.48, 0.46, 0.38, 0.84, 0.26, 0.95},      // the nose, where the grille is
+        {-2.66, 0.53, 0.38, 0.53, 0.95, 0.38, 1.09},
+        {-1.80, 0.63, 0.36, 0.63, 1.02, 0.49, 1.16},
+        {-1.16, 0.88, 0.34, 0.88, 1.05, 0.70, 1.18},      // the cowl
+        {-0.70, 0.90, 0.34, 0.89, 1.05, 0.64, 1.68},      // the head of the windscreen
+        {-0.10, 0.90, 0.34, 0.89, 1.05, 0.68, 1.80},
+        { 2.20, 0.90, 0.34, 0.89, 1.05, 0.68, 1.80},
+        { 2.74, 0.86, 0.36, 0.85, 1.05, 0.60, 1.62},      // the head of the back door's window
+        { 3.00, 0.74, 0.42, 0.72, 0.96, 0.52, 1.08}};
+    const double* s = &B[0][0];
+    Col band[3]; mono(c, 3, band);
+    loft(mb, s, 9, 3, band);
+    auto T = [&](int i, double sx) { return sec_at(s, 3, i, 2, sx); };
+    auto L = [&](int i, double sx) { return sec_at(s, 3, i, 1, sx); };
+    pane(mb, T(3, -1), T(3, 0), T(4, 0), T(4, -1), 0.07, 0.95, 0.13, 0.87, V3{0, 0.5, -1}); pane(mb, T(3, 0), T(3, 1), T(4, 1), T(4, 0), 0.05, 0.93, 0.13, 0.87, V3{0, 0.5, -1});
+    pane(mb, T(8, -1), T(8, 1), T(7, 1), T(7, -1), 0.22, 0.78, 0.20, 0.82, V3{0, 0.5, 1});
+    pane(mb, sec_at(s, 3, 0, 0, -1), sec_at(s, 3, 0, 0, 1), L(0, 1), L(0, -1), 0.06, 0.94, 0.10, 0.90, V3{0, 0, -1}, V_CHROME);      // the grille
+    for (int sx = -1; sx <= 1; sx += 2) {
+        const V3 w = {(double)sx, 0.3, 0};
+        pane(mb, L(4, sx), L(5, sx), T(5, sx), T(4, sx), 0.10, 0.96, 0.14, 0.86, w);
+        pane(mb, L(5, sx), L(6, sx), T(6, sx), T(5, sx), 0.015, 0.25, 0.14, 0.86, w);
+        pane(mb, L(5, sx), L(6, sx), T(6, sx), T(5, sx), 0.30, 0.62, 0.14, 0.86, w, frost); pane(mb, L(5, sx), L(6, sx), T(6, sx), T(5, sx), 0.66, 0.985, 0.14, 0.86, w, frost);
+        pane(mb, L(6, sx), L(7, sx), T(7, sx), T(6, sx), 0.06, 0.82, 0.16, 0.84, w, frost);
+        static const double F[] = {-2.98, 0.90, -2.10, 0.97, -1.40, 0.84, -0.90, 0.64}, R[] = {1.22, 0.64, 1.58, 0.90, 2.50, 0.88, 3.00, 0.74};
+        mudguard(mb, sx, 0.48, 0.97, F, 4, 0.30, 0.10, c); mudguard(mb, sx, 0.52, 0.98, R, 4, 0.30, 0.07, c);
+        tyre_wheel(mb, sx * 0.99, -2.05, 0.38, sx, 0.19, V_CHROME); tyre_wheel(mb, sx * 0.995, 1.91, 0.38, sx, 0.19, V_CHROME);
+        head_lamp(mb, sx * 0.70, 0.74, -2.986, 0.085); tail_lamp(mb, sx * 0.80, 0.60, 3.006, 0.05);
+    }
+    bumper(mb, 0.95, 0.38, 0.50, -hl, -1, V_CHROME); bumper(mb, 0.95, 0.38, 0.50, hl, 1, V_CHROME);
+    box(mb, V3{-0.09, 1.80, -0.42}, V3{0.09, 1.98, -0.22}, rgb(0.70, 0.08, 0.06));     // the red lamp,
+    box(mb, V3{-0.07, 1.78, -0.74}, V3{0.07, 1.92, -0.52}, V_CHROME);                  // and the siren ahead of it
+    name_line(o, 0.90, p.a, 0.16, 0.74, 0.17, 1.80, p.c[3], band[0]);
+}
+// A tank truck: a two-ton truck of 1946-50 with a tank of about 1,300 gallons in three compartments, of the kind the Heil Co. of Milwaukee and others built
+// for the oil companies' local deliveries: an oval tank with dished heads, a lid for each compartment on top, a plate along each side over the wheels, a
+// cabinet for the faucets and the hose across the back. Its words along the tank's waist. (mark MARK_MILK: a dairy's milk tank, bright metal, one lid.)
+static void tank_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.body; const double hl = V_HALF[V_TANK], k = 1.2, zn = -hl + 0.13 * k; const Col cab = p.c[0], tank = p.c[1];
+    const double zb = truck_front(mb, zn, k, cab, 0.48, false, 0), z0 = zb + 0.16, z1 = hl - 0.42, ym = 1.64;
+    box(mb, V3{-0.50, 0.55, zb}, V3{0.50, 1.08, z1 - 0.20}, V_DARK);                   // the frame and the tank's bearers
+    static const double TX[6] = {0.50, 0.90, 0.99, 0.99, 0.90, 0.50}, TY[6] = {1.07, 1.27, 1.46, 1.82, 2.01, 2.21};
+    double s[4][13];
+    for (int i = 0; i < 4; i++) {
+        const double f = i == 0 || i == 3 ? 0.88 : 1.0; s[i][0] = i == 0 ? z0 : i == 1 ? z0 + 0.12 : i == 2 ? z1 - 0.12 : z1;
+        for (int l = 0; l < 6; l++) { s[i][1 + 2 * l] = TX[l] * f; s[i][2 + 2 * l] = ym + (TY[l] - ym) * f; }
+    }
+    const Col band[6] = {scale(tank, 0.78), scale(p.c[2], 0.90), scale(p.c[3], 0.95), scale(tank, 0.98), tank, tank};
+    loft(mb, &s[0][0], 4, 6, band);
+    faceq(mb, V3{-0.50, 1.07, z0 + 0.12}, V3{0.50, 1.07, z0 + 0.12}, V3{0.50, 1.07, z1 - 0.12}, V3{-0.50, 1.07, z1 - 0.12}, scale(tank, 0.6), V3{0, -1, 0});
+    const int lids = p.mark & MARK_MILK ? 1 : 3;
+    for (int j = 0; j < lids; j++) {                                                   // the lids: their tops and sides
+        const double zc = z0 + (z1 - z0) * (lids == 1 ? 0.5 : 0.2 + 0.3 * j), r = 0.20, y0 = 2.20, y1 = 2.30; const Col lc = scale(tank, 0.88);
+        faceq(mb, V3{-r, y1, zc - r}, V3{r, y1, zc - r}, V3{r, y1, zc + r}, V3{-r, y1, zc + r}, lc, V3{0, 1, 0});
+        for (int e = -1; e <= 1; e += 2) {
+            faceq(mb, V3{-r, y0, zc + e * r}, V3{r, y0, zc + e * r}, V3{r, y1, zc + e * r}, V3{-r, y1, zc + e * r}, scale(lc, 0.8), V3{0, 0, (double)e});
+            faceq(mb, V3{e * r, y0, zc - r}, V3{e * r, y0, zc + r}, V3{e * r, y1, zc + r}, V3{e * r, y1, zc - r}, scale(lc, 0.9), V3{(double)e, 0, 0});
+        }
+    }
+    for (int sx = -1; sx <= 1; sx += 2) {
+        box(mb, V3{sx * 1.02 - 0.16, 0.99, z0 + 0.05}, V3{sx * 1.02 + 0.16, 1.06, z1}, scale(cab, 0.9));      // the plate along the side
+        wheel(mb, 2.02, 0.48, sx, 1.17, 0.50);
+        tail_lamp(mb, sx * 0.78, 0.90, hl - 0.056, 0.06);
+    }
+    box(mb, V3{-0.94, 0.62, z1 - 0.02}, V3{0.94, 1.30, hl - 0.06}, cab);                // the cabinet across the back
+    bumper(mb, 0.96, 0.46, 0.58, hl, 1, scale(V_CHROME, 0.7));
+    name_line(o, 0.99, p.a, (z0 + z1) / 2, 1.64, 0.25, z1 - z0 - 0.50, p.c[4], band[2]);
+}
+// A wrecker: a ton-and-a-half truck of 1946-50 with a twin-boom crane of the Ernest Holmes Co. of Chattanooga's kind (its W-35, made from 1931 until the
+// 525 replaced it in 1950) on a panel body: a mast behind the cab with the winch at its foot, two booms from the mast's foot up over the back, each with
+// its stay and its cable down to the sling that hangs across the tail, the body's sides flat over double wheels. A word on the doors, its service along
+// the body.
+static void wrecker_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.body; const double hl = V_HALF[V_WRECKER], k = 1.12, zn = -hl + 0.13 * k; const Col c = p.c[0], crane = p.c[1], steel = {58, 58, 60, 255};
+    const double zb = truck_front(mb, zn, k, c, 0.44, false, 0), z0 = zb + 0.08, z1 = hl - 0.30, zr = 1.80, xs = 1.04;
+    box(mb, V3{-0.48, 0.50, zb}, V3{0.48, 0.80, z1 - 0.10}, V_DARK);                   // the frame
+    for (int sx = -1; sx <= 1; sx += 2) {
+        box(mb, V3{sx * 0.97 - 0.07, 0.62, z0}, V3{sx * 0.97 + 0.07, 1.30, z1}, c);     // the body's sides, where the tools are kept
+        patch(mb, sx, xs + 0.006, 0.44, zr, 0.56, 0.12, PI - 0.12, 6, V_DARK);          // the wheels' arch
+        wheel(mb, zr, 0.44, sx, xs + 0.012, 0.46);
+        tail_lamp(mb, sx * 0.97, 0.90, z1 + 0.004, 0.055);
+        bar(mb, V3{sx * 0.40, 1.00, z0 + 0.52}, V3{sx * 0.34, 2.32, z0 + 0.40}, 0.09, crane);      // the mast,
+        bar(mb, V3{sx * 0.30, 1.12, z0 + 0.80}, V3{sx * 0.22, 2.30, hl - 0.10}, 0.09, crane);      // a boom,
+        bar(mb, V3{sx * 0.34, 2.30, z0 + 0.40}, V3{sx * 0.22, 2.34, hl - 0.10}, 0.03, steel);      // its stay,
+        bar(mb, V3{sx * 0.22, 2.28, hl - 0.07}, V3{sx * 0.22, 0.92, hl - 0.07}, 0.025, steel);     // and its cable down to the sling
+    }
+    faceq(mb, V3{-0.90, 1.00, z0}, V3{0.90, 1.00, z0}, V3{0.90, 1.00, z1}, V3{-0.90, 1.00, z1}, steel, V3{0, 1, 0});      // the deck between them
+    faceq(mb, V3{-0.90, 0.62, z1}, V3{0.90, 0.62, z1}, V3{0.90, 1.00, z1}, V3{-0.90, 1.00, z1}, scale(c, 0.8), V3{0, 0, 1});
+    bar(mb, V3{-0.38, 2.32, z0 + 0.40}, V3{0.38, 2.32, z0 + 0.40}, 0.09, crane);        // the mast's head
+    box(mb, V3{-0.44, 1.00, z0 + 0.22}, V3{0.44, 1.40, z0 + 0.74}, steel);              // the winch
+    box(mb, V3{-0.44, 0.52, hl - 0.13}, V3{0.44, 0.92, hl - 0.05}, rgb(0.10, 0.10, 0.10));      // the sling
+    bumper(mb, 0.92, 0.44, 0.56, hl, 1, scale(V_CHROME, 0.7));
+    name_line(o, 0.88 * k, p.a, zn + 2.19 * k, 0.86 * k, 0.15, 1.0, p.c[3], scale(c, 0.9));
+    name_line(o, xs, p.b, (z0 + z1) / 2, 1.16, 0.19, z1 - z0 - 0.30, p.c[3], scale(c, 0.85));
+}
 // The semi's trailer: a van of aluminium sheet, its front corners rounded off in plan, a band of the tractor's colour
 // along it. Built about its kingpin (the origin; -z forward): z0 is where the vehicle's middle lies in that frame, and the
 // figures are the ones it had as part of the one mesh, measured from that middle, so that straight behind its tractor it
-// stands exactly where it did.
-static Mesh trailer_mesh() {
-    MeshBuilder mb;
-    const Col c = rgb(0.62, 0.16, 0.10), alu = rgb(0.72, 0.73, 0.74);
+// stands exactly where it did. (not yet published) In a paint: its sides, the band and the roof in the paint's colours, its words along the sides above
+// the band (the first paint is the plain one, as it was).
+static void trailer_build(const Out& o, const Paint& p) {
+    MeshBuilder& mb = *o.trailer;
+    const Col c = p.c[2], alu = p.c[1], roof = p.c[4];
     const double z0 = SEMI_PIN;
     static const double TW[4][2] = {{-3.30, 0.70}, {-3.04, 0.94}, {-2.66, 1.0}, {7.37, 1.0}};
     static const double TY[5] = {1.18, 2.00, 2.38, 3.54, 3.72}, TX[5] = {1.22, 1.22, 1.22, 1.22, 1.02};
     double s[4][11];
     for (int i = 0; i < 4; i++) { s[i][0] = z0 + TW[i][0]; for (int k = 0; k < 5; k++) { s[i][1 + 2 * k] = TX[k] * TW[i][1]; s[i][2 + 2 * k] = TY[k]; } }
-    const Col band[5] = {scale(alu, 0.90), c, scale(alu, 0.90), scale(alu, 0.96), alu};
+    const Col band[5] = {scale(alu, 0.90), c, scale(alu, 0.90), scale(roof, 0.96), roof};
     loft(mb, &s[0][0], 4, 5, band);
     faceq(mb, V3{-1.20, 1.18, z0 - 2.66}, V3{1.20, 1.18, z0 - 2.66}, V3{1.20, 1.18, z0 + 7.37}, V3{-1.20, 1.18, z0 + 7.37}, V_DARK, V3{0, -1, 0});      // its floor, from below
     faceq(mb, V3{-0.015, 1.24, z0 + 7.384}, V3{0.015, 1.24, z0 + 7.384}, V3{0.015, 3.50, z0 + 7.384}, V3{-0.015, 3.50, z0 + 7.384}, V_DARK, V3{0, 0, 1});     // where the two doors meet
@@ -458,8 +801,64 @@ static Mesh trailer_mesh() {
         box(mb, V3{sx * 0.80 - 0.05, 0.18, z0 - 1.45}, V3{sx * 0.80 + 0.05, 1.18, z0 - 1.33}, V_DARK);      // the legs it stands on when uncoupled
         wheel(mb, z0 + 5.40, 0.50, sx, 1.20, 0.50); wheel(mb, z0 + 6.50, 0.50, sx, 1.20, 0.50);
         tail_lamp(mb, sx * 1.04, 1.34, z0 + 7.374, 0.06);
+        if (p.mark & MARK_DIAMOND) { const double x = sx * 1.234, zc = z0 - 1.75; faceq(mb, V3{x, 2.96, zc - 0.50}, V3{x, 2.46, zc}, V3{x, 2.96, zc + 0.50}, V3{x, 3.46, zc}, V_RED, V3{(double)sx, 0, 0}); }
     }
-    return mb.finish();
+    const double zc = z0 + (p.mark & MARK_DIAMOND ? 3.05 : 2.355), room = p.mark & MARK_DIAMOND ? 7.4 : 8.8;
+    name_line(o, 1.22, p.a, zc, p.b ? 3.13 : 2.96, text_len(p.a) <= 9 ? 0.50 : 0.38, room, p.c[3], band[2]);
+    name_line(o, 1.22, p.b, zc, 2.60, text_len(p.b) > 20 ? 0.19 : 0.22, room, p.c[3], band[2]);
+}
+// The kinds that have paints, and each one's.
+static const Paint* paints_of(int kind, int& n) {
+    switch (kind) {
+        case V_SEMI: n = sizeof SEMI_PAINTS / sizeof *SEMI_PAINTS; return SEMI_PAINTS;
+        case V_PANEL: n = sizeof PANEL_PAINTS / sizeof *PANEL_PAINTS; return PANEL_PAINTS;
+        case V_WALKIN: n = sizeof WALKIN_PAINTS / sizeof *WALKIN_PAINTS; return WALKIN_PAINTS;
+        case V_MILK: n = sizeof MILK_PAINTS / sizeof *MILK_PAINTS; return MILK_PAINTS;
+        case V_AMBULANCE: n = sizeof AMBULANCE_PAINTS / sizeof *AMBULANCE_PAINTS; return AMBULANCE_PAINTS;
+        case V_TANK: n = sizeof TANK_PAINTS / sizeof *TANK_PAINTS; return TANK_PAINTS;
+        case V_WRECKER: n = sizeof WRECKER_PAINTS / sizeof *WRECKER_PAINTS; return WRECKER_PAINTS;
+    }
+    n = 0; return nullptr;
+}
+static int paint_slot(int kind, int paint) {                                        // where a kind's paint lies among the meshes held (Traffic::painted): -1, a kind with none
+    int at = 0, n;
+    for (int k = V_SEMI; k < V_KINDS; k++) { paints_of(k, n); if (k == kind) return n ? at + (paint < n ? paint : 0) : -1; at += n; }
+    return -1;
+}
+static_assert(sizeof SEMI_PAINTS / sizeof *SEMI_PAINTS + sizeof PANEL_PAINTS / sizeof *PANEL_PAINTS + sizeof WALKIN_PAINTS / sizeof *WALKIN_PAINTS + sizeof MILK_PAINTS / sizeof *MILK_PAINTS
+              + sizeof AMBULANCE_PAINTS / sizeof *AMBULANCE_PAINTS + sizeof TANK_PAINTS / sizeof *TANK_PAINTS + sizeof WRECKER_PAINTS / sizeof *WRECKER_PAINTS <= MAX_PAINTS, "Traffic holds a mesh for each paint");
+// which of its paints a vehicle of a kind wears where it runs: by each paint's share there (r: 0 to 1)
+static int paint_pick(int kind, int region, double r) {
+    int n; const Paint* p = paints_of(kind, n); int sum = 0;
+    for (int i = 0; i < n; i++) sum += p[i].w[region];
+    double x = r * sum;
+    for (int i = 0; i < n; i++) if ((x -= p[i].w[region]) < 0) return i;
+    return 0;
+}
+static void painted_build(int kind, const Paint& p, const Out& o) {
+    if (kind == V_SEMI) { vehicle_build(*o.body, V_SEMI, p.c[0]); trailer_build(o, p); }
+    else if (kind == V_PANEL) panel_build(o, p);
+    else if (kind == V_WALKIN) walkin_build(o, p);
+    else if (kind == V_MILK) milk_build(o, p);
+    else if (kind == V_AMBULANCE) ambulance_build(o, p);
+    else if (kind == V_TANK) tank_build(o, p);
+    else if (kind == V_WRECKER) wrecker_build(o, p);
+}
+// a standing delivery van as part of a larger mesh (a kerb's): at o, facing fwd, a panel delivery or a walk-in van in a paint met where it stands
+void van_emit(MeshBuilder& mb, V3 o, V3 fwd, int pick, double z) {
+    const int kind = hash2(pick, 311) < 0.6 ? V_PANEL : V_WALKIN, region = region_of(line_route(), z);
+    int n; const Paint* p = paints_of(kind, n);
+    MeshBuilder tmp; Out out = {&tmp, &tmp, nullptr, nullptr};
+    painted_build(kind, p[paint_pick(kind, region, hash2(pick, 312))], out);
+    V3 zz = normalize(V3{fwd.x, 0, fwd.z}) * -1.0, x = cross(V3{0, 1, 0}, zz);
+    u32 base = (u32)mb.v.n;
+    for (int i = 0; i < tmp.v.n; i++) {
+        const Vertex& v = tmp.v[i];
+        V3 q = o + x * v.p[0] + V3{0, v.p[1], 0} + zz * v.p[2], nm = x * v.n[0] + V3{0, v.n[1], 0} + zz * v.n[2];
+        mb.vert(q, nm, Col{v.c[0], v.c[1], v.c[2], 255});       // its lamps are off
+    }
+    for (int i = 0; i + 2 < tmp.io.n; i += 3) mb.tri(base + tmp.io[i], base + tmp.io[i + 1], base + tmp.io[i + 2]);
+    tmp.v.release(); tmp.io.release(); tmp.ib.release();
 }
 // What a moving vehicle's lamps add after dark: a glow round each headlamp, their light on the
 // road ahead, and two red tail lamps. -z is forward. part: 0 all of it; 1 all but the tail lamps (a tractor, whose
@@ -521,10 +920,33 @@ static double share(const TPath& p) {
     double kf = p.kind <= 0 ? 1.0 : p.kind == 1 ? 0.75 : p.kind == 2 ? 0.5 : 0.32;
     return kf * (0.35 + 0.75 * p.density / 255.0);       // may pass 1 on a crowded main street: every slot taken
 }
+// (not yet published) The kinds that keep their own hours, each as a share of its most (ASSUMED, as the curves above): the delivery vans, tank trucks and
+// wreckers of a working day, few after the shops shut and fewer on a Sunday; the milk vans of the morning's rounds, out before it is light and done by noon.
+static const float HOURS_WORK[24] = {0.04f, 0.03f, 0.03f, 0.04f, 0.08f, 0.20f, 0.45f, 0.80f, 1.00f, 1.00f, 1.00f, 1.00f, 0.90f, 1.00f, 1.00f, 1.00f, 0.95f, 0.75f, 0.45f, 0.25f, 0.15f, 0.10f, 0.07f, 0.05f};
+static const float HOURS_MILK[24] = {0.00f, 0.00f, 0.02f, 0.15f, 0.55f, 0.95f, 1.00f, 1.00f, 0.90f, 0.65f, 0.40f, 0.20f, 0.08f, 0.04f, 0.03f, 0.02f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f};
+struct Demand { double all, work, milk; };                                         // at an hour: the traffic's, the working vehicles', the milk vans'
+static double by_hour(const float* d, double clock) {
+    double h = clock / 3600; h -= 24 * m_floor(h / 24);
+    int a = (int)h % 24, b = (a + 1) % 24; double f = h - m_floor(h);
+    return d[a] + (d[b] - d[a]) * f;
+}
+static Demand demands(double clock, int weekday) {
+    const double day = weekday == 0 ? 0.15 : weekday == 6 ? 0.75 : 1.0;             // (ASSUMED: a Sunday's and a Saturday's deliveries; no milk round on a Sunday but the few that were)
+    return Demand{demand(clock, weekday), by_hour(HOURS_WORK, clock) * day, by_hour(HOURS_MILK, clock) * (weekday == 0 ? 0.2 : 1.0)};
+}
 // what a slot on a street carries: mostly sedans; trucks, buses on the main streets of town
-static int vehicle_kind(const TPath& p, double r, double r2) {
+// (not yet published) The new kinds take their slots from the sedans', after all the others, so that every truck, bus, police car and fire engine there was is
+// still the same vehicle in the same slot. Shares ASSUMED, to the registrations of 1950 (a truck to every five cars in the country: with these a little
+// under a fifth of a town's main-street traffic is trucks, where it was 13.5 in the hundred): a panel delivery in three slots of a hundred on a town's main
+// streets and two on its side streets, a walk-in van in one and a half, a tank truck in one on the main roads, a wrecker in one of four hundred, an ambulance
+// in one of seven hundred. milk (if given): the slot is a milk van's on its morning round, by this share of the round, and a sedan's otherwise (0: never):
+// one slot in ten of a town's side streets, one in fifty of its main streets.
+static int vehicle_kind(const TPath& p, double r, double r2, float* milk = nullptr) {
     bool main = p.kind <= 1, town = p.density > 90;
     double bus = main && town ? 0.07 : 0, semi = main ? (town ? 0.04 : 0.08) : 0.0, dump = 0.025, pickup = town ? 0.07 : 0.18, police = 0.015, fire = 0.002;      // (0.2.7: fire engines on a call were twice as common, in town and out)
+    const double panel = town ? (main ? 0.030 : 0.020) : 0.010, walkin = town ? 0.015 : 0.004, tank = main ? 0.010 : 0.003, wrecker = 0.0025, ambulance = town ? 0.0015 : 0.0008;
+    const double round = p.street ? 0 : main ? (town ? 0.02 : 0.008) : (town ? 0.10 : 0.03);
+    if (milk) *milk = 0;
     double x = r;
     if ((x -= fire) < 0) return V_FIRE;
     if ((x -= police) < 0) return V_POLICE;
@@ -532,6 +954,12 @@ static int vehicle_kind(const TPath& p, double r, double r2) {
     if ((x -= semi) < 0) return V_SEMI;
     if ((x -= dump) < 0) return V_DUMP;
     if ((x -= pickup) < 0) return V_PICKUP;
+    if ((x -= panel) < 0) return V_PANEL;
+    if ((x -= walkin) < 0) return V_WALKIN;
+    if ((x -= tank) < 0) return V_TANK;
+    if ((x -= wrecker) < 0) return V_WRECKER;
+    if ((x -= ambulance) < 0) return V_AMBULANCE;
+    if (milk && x < round) *milk = (float)(0.03 + 0.97 * x / round);               // (the first of them are out for the whole of the round, the last only at its height)
     return (int)(r2 * 5.99);
 }
 
@@ -545,14 +973,14 @@ int traffic_signal(int junction, int axis, double clock) {
 }
 
 const Mesh& traffic_glow(const Traffic& t, int i) { return t.glow[t.cars[i].kind]; }
-int traffic_siren(const Traffic& t, int i) { const Car& c = t.cars[i]; return c.on && c.beacon ? (c.kind == V_FIRE ? 2 : 1) : 0; }
+int traffic_siren(const Traffic& t, int i) { const Car& c = t.cars[i]; return c.on && c.beacon ? (c.kind == V_FIRE ? 2 : 1) : 0; }      // (an ambulance's is a police car's)
 const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
     const Car& c = t.cars[i];
     if (!c.beacon) return nullptr;
     double ph = clock * 1.6 + c.u * 7; ph -= m_floor(ph);
     return ph < 0.5 ? &t.beacon[c.kind] : nullptr;
 }
-V3 traffic_beacon_at(const Traffic& t, int i) { return t.cars[i].kind == V_FIRE ? BEACON_AT_FIRE : BEACON_AT_POLICE; }
+V3 traffic_beacon_at(const Traffic& t, int i) { return t.cars[i].kind == V_FIRE ? BEACON_AT_FIRE : t.cars[i].kind == V_AMBULANCE ? BEACON_AT_AMBULANCE : BEACON_AT_POLICE; }
 bool traffic_active(const Traffic& t, int i) { return t.cars[i].on; }
 // Can vehicle i be within reach of a place? By the box its street lies in, 20 m wider for the lanes: false only when it cannot be. (Until 0.3.4 each frame worked out where every vehicle of the
 // whole line was, some six thousand in the afternoon, to draw the hundred about the eye.)
@@ -596,6 +1024,7 @@ Traffic* traffic_create(const World& w) {
             p.x0 = m_min(p.x0, q[k * 3]); p.x1 = m_max(p.x1, q[k * 3]); p.z0 = m_min(p.z0, q[k * 3 + 1]); p.z1 = m_max(p.z1, q[k * 3 + 1]);
         }
         p.livery = (unsigned char)bus_livery_of(rd, q[(p.n / 2) * 3 + 1]);
+        p.region = (unsigned char)region_of(rd, q[(p.n / 2) * 3 + 1]);
         p.len = len;
         // (0.2.18) Bends: a vehicle slows for a sharp one (it took a street corner at full speed). From the turn at each point
         // and the pieces either side, the radius; the speed that gives 2 m/s2 sideways, no less than 3.5 m/s.
@@ -758,11 +1187,15 @@ Traffic* traffic_create(const World& w) {
                 Car& c = t->cars[t->ncars];
                 memset((void*)&c, 0, sizeof(Car));
                 c.path = i; c.dir = dir; c.u = (float)hash2(i * 13 + k, dir + 41);
-                c.kind = vehicle_kind(p, hash2(i * 7 + k, dir + 5), hash2(i * 3 + k, dir + 9));
-                c.beacon = (c.kind == V_FIRE) || (c.kind == V_POLICE && hash2(i, k * 5 + dir) < (p.density > 90 ? 0.35 : 0.17));      // most police cars about their rounds (out of town, half as many on a call as in it); a fire engine is answering a call
+                c.kind = vehicle_kind(p, hash2(i * 7 + k, dir + 5), hash2(i * 3 + k, dir + 9), &c.milk);
+                c.sedan = (unsigned char)c.kind; c.served = -1;
+                c.paint = (unsigned char)paint_pick(c.kind, p.region, hash2(i * 11 + k, dir + 23));
+                if (c.milk > 0) c.paint = (unsigned char)paint_pick(V_MILK, p.region, hash2(i * 11 + k, dir + 23));
+                c.beacon = (c.kind == V_FIRE) || (c.kind == V_POLICE && hash2(i, k * 5 + dir) < (p.density > 90 ? 0.35 : 0.17))      // most police cars about their rounds (out of town, half as many on a call as in it); a fire engine is answering a call
+                           || (c.kind == V_AMBULANCE && hash2(i, k * 5 + dir) < 0.5);                    // (ASSUMED: half the ambulances met are on a call)
                 c.d = p.len * (k + 0.5 * hash2(i + 100, k * 3 + dir)) / n;
                 if (dir < 0) c.d = p.len - c.d;                                                           // in order along their way
-                double v = c.kind == V_SEMI || c.kind == V_DUMP || c.kind == V_BUS ? 9.0 : 11.0;
+                double v = c.kind == V_SEMI || c.kind == V_DUMP || c.kind == V_BUS || c.kind == V_TANK || c.kind == V_WRECKER || c.kind == V_WALKIN ? 9.0 : 11.0;
                 if (p.kind >= 3) v *= 0.75;
                 c.vmax = v + 3 * hash2(i + 300, k + dir * 17); c.v = c.vmax; c.held = -1; c.shove = false;
                 t->ncars++;
@@ -771,18 +1204,37 @@ Traffic* traffic_create(const World& w) {
     }
     t->order = (int*)el_alloc(sizeof(int) * (usize)(t->ncars + 1));
     for (int i = 0; i < t->ncars; i++) t->order[i] = i;
-    for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k, k == V_SEMI ? 1 : 0); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow() : Mesh{}; }
-    t->trailer = trailer_mesh(); t->trailerGlow = vehicle_glow(V_SEMI, 2);
+    for (int k = 0; k < V_KINDS; k++) {
+        int np; const Paint* pp = paints_of(k, np);
+        t->mesh[k] = np ? Mesh{} : vehicle_mesh(k); t->glow[k] = vehicle_glow(k, k == V_SEMI ? 1 : 0); t->beacon[k] = k == V_POLICE || k == V_FIRE || k == V_AMBULANCE ? beacon_glow() : Mesh{};
+        for (int j = 0; j < np; j++) {                                              // a kind with paints: its body, its words near by and from far off, and a semi's trailer, in each
+            MeshBuilder body, strokes, bands, trailer; const int at = paint_slot(k, j);
+            painted_build(k, pp[j], Out{&body, &strokes, &bands, &trailer});
+            t->painted[at] = body.finish(); t->strokes[at] = strokes.finish(); t->bands[at] = bands.finish(); t->trailers[at] = trailer.finish();
+        }
+    }
+    t->trailerGlow = vehicle_glow(V_SEMI, 2);
     for (int l = 0; l < BL_N; l++) t->bus[l] = bus_mesh(l);
     t->lastClock = -1;
     return t;
 }
 // set which slots carry a vehicle at this hour: all at once (a new run), or a car leaving at the
 // end of its street and coming back on (as time goes by)
-static bool wanted(const Traffic& t, const Car& c, double dem) {
+// (not yet published) A slot that is a milk van's in the morning is made one here, or a sedan again, as it comes round the end of its street or is set out of
+// sight: while the round has it out it is a milk van whatever the street's own traffic is (the round is made on quiet streets too), and for the rest of the
+// day the sedan it was.
+static bool wanted(const Traffic& t, Car& c, const Demand& hour) {
+    const double dem = hour.all;
+    if (c.milk > 0) {
+        const bool out = c.milk <= hour.milk;
+        if (out != (c.kind == V_MILK)) { c.kind = out ? V_MILK : c.sedan; c.served = -1; c.serve = 0; c.aside = 0; c.yaw = 0; }
+        if (out) return true;
+    }
     double w = dem * share(t.paths[c.path]);
     if (c.kind == V_BUS) w = share(t.paths[c.path]) * (0.45 + 0.55 * dem);      // buses run to their schedules: thinner in the evening and at night, but there
     if (c.kind == V_FIRE) w *= 0.6;
+    if (c.kind == V_PANEL || c.kind == V_WALKIN || c.kind == V_TANK) w = share(t.paths[c.path]) * hour.work;      // the working day's
+    if (c.kind == V_WRECKER || c.kind == V_AMBULANCE) w = share(t.paths[c.path]) * (0.3 + 0.7 * dem);            // called out at any hour
     return c.u < w;
 }
 void traffic_moves(Traffic& t, const int* leg, const double* from, const double* to, int n) {
@@ -798,8 +1250,8 @@ int traffic_move_crossings(const Traffic& t, int i, int* path, double* along, in
 }
 void traffic_reset(Traffic& t, double clock, int weekday) {
     t.weekday = weekday; t.lastClock = clock;
-    double dem = demand(clock, weekday);
-    for (int i = 0; i < t.ncars; i++) { Car& c = t.cars[i]; c.on = wanted(t, c, dem); c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false; }
+    const Demand dem = demands(clock, weekday);
+    for (int i = 0; i < t.ncars; i++) { Car& c = t.cars[i]; c.on = wanted(t, c, dem); c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false; c.serve = 0; c.served = -1; c.aside = 0; c.yaw = 0; }
 }
 
 bool TRAFFIC_OLD_STOP = false;      // for the tools: the stopping place as it was before 0.2.22 (13 m from the crossing's middle)
@@ -807,7 +1259,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
     if (t.lastClock < 0) traffic_reset(t, clock, t.weekday);
     t.lastClock = clock;
     const SceneData& sc = *t.sc;
-    double dem = demand(clock, t.weekday);
+    const Demand dem = demands(clock, t.weekday);
     for (int pi = 0; pi < t.npaths; pi++) {
         const TPath& p = t.paths[pi];
         bool near = p.s1 > trainS - 4500 && p.s0 < trainS + 6000;
@@ -821,12 +1273,12 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 while (b >= 0 && t.cars[o[b]].d * t.cars[o[b]].dir > kx) { o[b + 1] = o[b]; b--; }
                 o[b + 1] = x;
             }
-            int lead = -1;
+            int lead = -1, leadAny = -1;                              // (leadAny: with a milk van standing at the kerb, which only a broad vehicle waits behind)
             for (int m = n - 1; m >= 0; m--) {
                 int i = o[m];
                 Car& c = t.cars[i];
-                int front = lead;
-                if (c.on) lead = i;
+                int front = broad(c.kind) ? leadAny : lead;
+                if (c.on) { leadAny = i; if (!at_kerb(c)) lead = i; }
                 if (!c.on) {                                                                // an empty slot: rides along unseen
                     c.d += c.dir * c.vmax * dt;
                     if (c.d > p.len || c.d < 0) { c.d = c.d > p.len ? c.d - p.len : c.d + p.len; c.on = wanted(t, c, dem); c.held = -1; }
@@ -916,6 +1368,50 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     }
                     break;
                 }
+                // (not yet published) A milk van on its round keeps a slow pace on a side street and calls at the houses: at places 55 m apart along the
+                // street, six in ten of them, it draws in to the kerb over its last 11 m, stands 6 to 16 s while the milkman is at the doors, and pulls
+                // out again when there is room behind it. While it stands at the kerb the vehicles behind go by it (a broad one waits). Never within 30 m
+                // of a crossing of our tracks or of a yard's (of its gates, or of where a vehicle standing is on it), nor within 30 m of a signal, a stop
+                // sign or the street's end, nor on a bridge. After the round's hours it drives home.
+                if (c.kind == V_MILK) {
+                    const float was = c.aside; bool calling = false;
+                    limit = m_min(limit, p.kind >= 2 ? 7.5 : 10.0);
+                    if (p.kind >= 2 && !p.street && dem.milk > 0.2) {
+                        const double EVERY = 55, END = 30;
+                        int k = c.dir > 0 ? (int)m_floor((c.d - 1.2 - END) / EVERY) + 1 : (int)m_floor((c.d + 1.2 - END) / EVERY);
+                        if (c.dir > 0 && k < 0) k = 0;
+                        for (int tries = 0; tries < 3; tries++, k += c.dir) {
+                            const double D = END + EVERY * k, ahead = (D - c.d) * c.dir;
+                            if (k < 0 || D > p.len - END || ahead > 45) break;
+                            if (k == c.served || hash2(pi * 31 + k, 7) > 0.6) continue;
+                            bool clear = true;
+                            for (int z = 0; z < nz; z++) if (ahead > zc[z] ? ahead - zc[z] < zout[z] + 30 + half : zc[z] - ahead < zin[z] + 30 + half) clear = false;      // (clear of the crossing's whole length, wherever its gates stand)
+                            for (int j = 0; j < p.nctl; j++) if (m_abs(sc.tctls[p.ctl0 + j].d - D) < 30) clear = false;
+                            { int lo = 0, hi = p.n - 1; while (hi - lo > 1) { int mid = (lo + hi) / 2; if (t.cum[p.first + mid] <= D) lo = mid; else hi = mid; }
+                              if (sc.ppts[(p.first + lo) * 3 + 2] > 0.5 || sc.ppts[(p.first + hi) * 3 + 2] > 0.5) clear = false; }
+                            if (!clear) continue;
+                            calling = true;
+                            limit = m_min(limit, m_sqrt(2 * 1.8 * m_max(ahead, 0)));
+                            c.aside = (float)m_max((double)c.aside, m_clamp(1 - (ahead - 1.0) / 11.0, 0, 1));      // in to the kerb as it comes up to the place
+                            if (ahead < 1.2 && c.v < 0.3) {
+                                if (c.serve >= 0) { c.serve += (float)dt; if (c.serve > 6 + 10 * hash2(pi * 17 + k, 3)) c.serve = -1; }
+                                if (c.serve < 0) {                                  // the call made: out again, once nothing is coming up close behind or standing beside it
+                                    bool room = true;
+                                    for (int b = m - 1; b >= 0; b--) {
+                                        const Car& f = t.cars[o[b]]; if (!f.on || at_kerb(f)) continue;
+                                        const double back = (c.d - f.d) * c.dir - half - V_HALF[f.kind]; if (back < (f.v < 0.5 ? 3.0 : 22.0)) room = false;
+                                        break;
+                                    }
+                                    if (front >= 0 && (t.cars[front].d - c.d) * c.dir - V_HALF[t.cars[front].kind] - half < 3.0) room = false;
+                                    if (room) { c.served = k; c.serve = 0; }
+                                }
+                            }
+                            break;
+                        }
+                    }
+                    if (!calling && c.aside > 0) c.aside = (float)m_max(0.0, c.aside - c.v * dt / 10.0);      // back into its lane over 10 m of its way
+                    c.yaw = c.v * dt > 1e-3 ? (float)m_clamp((c.aside - was) * MILK_KERB / (c.v * dt), -0.25, 0.25) : 0;
+                }
                 // (Clearing one crossing never means entering another against its gates or under a train: a vehicle
                 // standing at the gates of ours with a second track just behind it counted as on the tracks, and went
                 // through; and one shoved on from behind went through with it. From 0.1.87 to 0.1.99.)
@@ -979,12 +1475,37 @@ int traffic_tool_rails(const Traffic& t, double* out, int cap) {
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
 const Mesh& traffic_mesh(const Traffic& t, int i) {
     const Car& c = t.cars[i];
+    { const int at = paint_slot(c.kind, c.paint); if (at >= 0) return t.painted[at]; }      // a kind with paints: in its own
     if (c.kind != V_BUS) return t.mesh[c.kind];
     int l = t.paths[c.path].livery;
     if (l == BL_CTA && hash2(i, 1950) < 0.3) l = BL_CSL;                            // ASSUMED: three in ten of Chicago's buses still in the Surface Lines' red
     return t.bus[l];
 }
 bool traffic_is_bus(const Traffic& t, int i) { return t.cars[i].kind == V_BUS; }
+// (not yet published) The words on a vehicle's sides, or on its trailer's: strokes within 70 m of the eye, where a letter is some pixels high; beyond, one
+// band for each line (a letter is then under four pixels and its strokes under one: they would only glitter).
+const double LETTERING_NEAR = 70;
+const Mesh* traffic_lettering(const Traffic& t, int i, double away, bool* trailer) {
+    const Car& c = t.cars[i]; const int at = paint_slot(c.kind, c.paint);
+    if (trailer) *trailer = c.kind == V_SEMI;
+    if (at < 0) return nullptr;
+    const Mesh& m = away < LETTERING_NEAR ? t.strokes[at] : t.bands[at];
+    return m.id ? &m : nullptr;
+}
+int traffic_kinds() { return V_KINDS; }
+const char* traffic_kind_name(int kind) {
+    static const char* NAME[V_KINDS] = {"sedan", "sedan", "sedan", "sedan", "sedan", "sedan", "pickup", "tractor and semi-trailer", "dump truck", "bus", "police car", "fire engine", "panel delivery", "walk-in van", "milk van", "ambulance", "tank truck", "wrecker"};
+    return kind >= 0 && kind < V_KINDS ? NAME[kind] : "";
+}
+int traffic_paints(int kind) { int n; paints_of(kind, n); return n; }
+const char* traffic_paint_name(int kind, int paint) { int n; const Paint* p = paints_of(kind, n); return paint >= 0 && paint < n ? p[paint].name : ""; }
+long traffic_tool_triangles(const Traffic& t, int kind, int paint, int part) {
+    const int at = paint_slot(kind, paint);
+    const Mesh& m = at < 0 ? t.mesh[kind] : part == 1 ? t.strokes[at] : part == 2 ? t.bands[at] : part == 3 ? t.trailers[at] : t.painted[at];
+    return at < 0 && part ? 0 : (m.nOpaque + m.nBlend) / 3;
+}
+int traffic_car_kind(const Traffic& t, int i, int* paint) { if (paint) *paint = t.cars[i].paint; return t.cars[i].kind; }
+double traffic_kind_half(int kind) { return kind >= 0 && kind < V_KINDS ? V_HALF[kind] : 0; }
 // where car i is: its position on the road, and the way it faces
 double traffic_car_s(const Traffic& t, int i) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
@@ -1054,8 +1575,9 @@ int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
 static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double d, V3& fwd) {
     const TPath& p = t.paths[c.path];
     V3 pos = path_point(t, sc, p, d, c.dir, fwd), right = cross(fwd, V3{0, 1, 0});
-    const double keep = c.kind == V_BUS || c.kind == V_SEMI ? 2.0 : 1.7, hw = c.kind == V_BUS || c.kind == V_SEMI ? 1.25 : 0.95;
-    V3 own = pos + right * keep;                                                   // keep to the right
+    const bool wide = c.kind == V_BUS || c.kind == V_SEMI || c.kind == V_TANK || c.kind == V_WRECKER;
+    const double keep = wide ? 2.0 : 1.7, hw = wide ? 1.25 : 0.95;
+    V3 own = pos + right * (keep + MILK_KERB * c.aside);                           // keep to the right (a milk van at a call: at the kerb)
     if (!p.street) return own;
     // Milwaukee, where the track lies in the street: the street's own lanes, beside the tracks
     V3 q2 = pos; double wgt = 1;
@@ -1079,7 +1601,11 @@ static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double 
     }
     return own;
 }
-V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) { return car_place(t, sc, t.cars[i], t.cars[i].d, fwd); }
+V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
+    const Car& c = t.cars[i]; const V3 at = car_place(t, sc, c, c.d, fwd);
+    if (c.yaw != 0) fwd = normalize(fwd + cross(fwd, V3{0, 1, 0}) * c.yaw);          // (a milk van drawing in to the kerb or out from it)
+    return at;
+}
 // A tractor and semi-trailer's trailer: where it is drawn (false: vehicle i has none), given the vehicle's place and
 // heading as traffic_car gives them. Its kingpin rides on the tractor, and its axles keep to the line the vehicle itself
 // took: it points to the kingpin from a place on that line behind it, SEMI_L from the kingpin as nearly as one step finds
@@ -1118,13 +1644,25 @@ bool traffic_trailer(const Traffic& t, int i, V3 pos, V3 fwd, bool tilted, Place
     P = Placement{pos + normalize(fwd + V3{0, g, 0}) * SEMI_PIN, right, cross(right, tilt), tilt * -1.0};
     return true;
 }
-const Mesh& traffic_trailer_mesh(const Traffic& t, bool glow) { return glow ? t.trailerGlow : t.trailer; }
+const Mesh& traffic_trailer_mesh(const Traffic& t, bool glow, int i) { return glow ? t.trailerGlow : t.trailers[paint_slot(V_SEMI, i >= 0 ? t.cars[i].paint : 0)]; }
 // For the tools: a tractor and semi-trailer put on a street by itself, d along it and going `dir`, in place of the
 // street's own traffic (which is taken off it). Returns the vehicle's number.
 int traffic_tool_semi(Traffic& t, int path, int dir, double d) {
     const TPath& p = t.paths[path];
-    for (int side = 0; side < 2; side++) for (int m = 0; m < p.ncar[side]; m++) { Car& c = t.cars[p.car0[side] + m]; c.on = false; c.u = 2; }
+    for (int side = 0; side < 2; side++) for (int m = 0; m < p.ncar[side]; m++) { Car& c = t.cars[p.car0[side] + m]; c.on = false; c.u = 2; c.milk = 0; }
     Car& c = t.cars[p.car0[dir > 0 ? 1 : 0]];
-    c.kind = V_SEMI; c.beacon = false; c.u = 0; c.on = true; c.d = d; c.vmax = 10; c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false;
+    c.kind = V_SEMI; c.paint = 0; c.milk = 0; c.beacon = false; c.u = 0; c.on = true; c.d = d; c.vmax = 10; c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false;
     return (int)(&c - t.cars);
+}
+// For the tools: a vehicle of a kind in one of its paints set standing d along a street, facing `dir` (clear: the street's own traffic taken off it first; then
+// each call takes the next of the street's slots that way). Returns the vehicle's number, or -1 when the street has no slot left.
+int traffic_tool_stand(Traffic& t, int path, int dir, double d, int kind, int paint, bool clear) {
+    const TPath& p = t.paths[path]; const int side = dir > 0 ? 1 : 0;
+    if (clear) for (int sd = 0; sd < 2; sd++) for (int m = 0; m < p.ncar[sd]; m++) { Car& c = t.cars[p.car0[sd] + m]; c.on = false; c.u = 2; c.milk = 0; }
+    for (int m = 0; m < p.ncar[side]; m++) {
+        Car& c = t.cars[p.car0[side] + m]; if (c.on) continue;
+        c.kind = kind; c.sedan = (unsigned char)kind; c.paint = (unsigned char)paint; c.milk = 0; c.aside = 0; c.yaw = 0; c.beacon = kind == V_FIRE || kind == V_POLICE || kind == V_AMBULANCE; c.u = 0; c.on = true; c.d = d; c.vmax = 0; c.v = 0; c.held = -1; c.wait = 0; c.shove = false;
+        return (int)(&c - t.cars);
+    }
+    return -1;
 }

@@ -2940,6 +2940,103 @@ int main(int argc, char** argv) {
         printf("the trailer's axles ran at most %.2f m to the right and %.2f m to the left of the line the vehicle's middle took\n", in, -out);
         return 0;
     }
+    if (getenv("VEHLIST")) {     /* the road vehicles' kinds and their paints, with the triangles of each: its body (a semi's tractor and its trailer), its firm's name in
+                                    strokes and as bands */
+        sim_other_trains(false); sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
+        for (int k = 5; k < traffic_kinds(); k++) {
+            const int np = traffic_paints(k);
+            if (!np) { printf("%-26s %4ld triangles\n", traffic_kind_name(k), traffic_tool_triangles(*s.traffic, k, 0, 0)); continue; }
+            for (int j = 0; j < np; j++) {
+                const long body = traffic_tool_triangles(*s.traffic, k, j, 0), tr = traffic_tool_triangles(*s.traffic, k, j, 3);
+                printf("%-26s %4ld triangles%s  name: %3ld in strokes, %ld in bands   paint %d: %s\n", traffic_kind_name(k), body + tr, tr ? " with its trailer" : "", traffic_tool_triangles(*s.traffic, k, j, 1), traffic_tool_triangles(*s.traffic, k, j, 2), j, traffic_paint_name(k, j));
+            }
+        }
+        return 0;
+    }
+    if (getenv("VEHSTREETS")) {  /* straight stretches of the streets that carry traffic, to stand vehicles on (VEHROW): VEHSTREETS=metres[,class,most built up]: each street's
+                                    longest run of points off bridges that keeps within a degree of one heading, if it is that long: the street, the run's first point, how
+                                    far along the street that is, where (x, z; along our line, out from it), its class and how built up it is */
+        double least = 300, cls = 1, dens = 40; sscanf(getenv("VEHSTREETS"), "%lf,%lf,%lf", &least, &cls, &dens);
+        sim_other_trains(false); sim_configure(0, 3, 1950, 157, 10 * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        for (int i = 0; i < sc.npaths; i++) {
+            const ScenePath& sp = sc.paths[i]; const float* q = sc.ppts + sp.first * 3; if (sp.kind > cls || sp.density > dens) continue;
+            double best = 0, bd = 0, d = 0; int bk = 0;
+            for (int a = 0; a + 1 < sp.n; a++) {
+                double len = 0, hx = q[a * 3 + 3] - q[a * 3], hz = q[a * 3 + 4] - q[a * 3 + 1]; const double hl = hypot(hx, hz); int b = a;
+                if (hl > 0.5 && q[a * 3 + 2] < 0.5) for (; b + 1 < sp.n; b++) {
+                    const double ex = q[b * 3 + 3] - q[b * 3], ez = q[b * 3 + 4] - q[b * 3 + 1], el = hypot(ex, ez);
+                    if (q[b * 3 + 5] > 0.5 || (el > 0.5 && fabs(ex * hz - ez * hx) / (el * hl) > 0.0175) || ex * hx + ez * hz < 0) break;
+                    len += el;
+                }
+                if (len > best) { best = len; bk = a; bd = d; }
+                d += hl;
+            }
+            if (best < least) continue;
+            double ss, ll; route_locate(rd, q[bk * 3], q[bk * 3 + 1], ss, ll);
+            printf("street %4d  point %3d  %6.0f m along it  straight for %5.0f m  at (%.0f, %.0f), %.2f mi, %+.0f m out  class %d  built up %d\n", i, bk, bd, best, q[bk * 3], q[bk * 3 + 1], ss / 1609.344, ll, sp.kind, sp.density);
+        }
+        return 0;
+    }
+    if (getenv("VEHFIND")) {     /* where vehicles of a kind are out at an hour: VEHFIND=hour,kind[,s0,s1,weekday seconds run]: each one's number, paint, place (x, z), how far
+                                    along our line and out from it, its speed, the class of its street. The train stands at s0. */
+        double hour = 10, kind = 12, a0 = 30000, a1 = 40000, run = 20; sscanf(getenv("VEHFIND"), "%lf,%lf,%lf,%lf,%lf", &hour, &kind, &a0, &a1, &run);
+        sim_other_trains(false); sim_configure(0, 3, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy())); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = a0; world_update(s.world, s.train.s, 0);
+        for (double tt = 0; tt < run; tt += 0.1) { sim_step(0.1); s.train.s = a0; s.train.v = 0; }
+        int n = 0, out[32] = {0};
+        for (int i = 0; i < traffic_count(*s.traffic); i++) {
+            if (!traffic_active(*s.traffic, i)) continue;
+            int paint; const int k = traffic_car_kind(*s.traffic, i, &paint); if (k >= 0 && k < 32) out[k]++;
+            if (kind < 0 ? !(k >= 12 || (k == 7 && paint > 0)) : k != (int)kind) continue;      /* (kind -1: every vehicle of the kinds with paints, but the plain semis) */
+            V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl); if (cs < a0 || cs > a1) continue;
+            double st[18]; traffic_car_state(*s.traffic, i, s.clock, st);
+            printf("  %s %5d  paint %d (%s)  at (%.1f, %.1f)  %.2f mi (s %.0f) %+.0f m out  %.1f m/s  facing (%.2f, %.2f)  street %d class %.0f\n", traffic_kind_name(k), i, paint, traffic_paint_name(k, paint), p.x, p.z, cs / 1609.344, cs, cl, traffic_car_speed(*s.traffic, i), fw.x, fw.z, (int)st[0], st[13]); n++;
+        }
+        printf("%d of that kind between s %.0f and %.0f; out on the whole line at %.1f h:", n, a0, a1, hour);
+        { int sedans = 0, all = 0; for (int k = 0; k < traffic_kinds(); k++) { all += out[k]; if (k < 6) sedans += out[k]; } printf(" %d vehicles: %d sedans", all, sedans); for (int k = 6; k < traffic_kinds(); k++) printf(", %d %s", out[k], traffic_kind_name(k)); printf("\n"); }
+        return 0;
+    }
+    if (getenv("VEHROW")) {      /* road vehicles standing in a row on a street, pictured: VEHROW="hour,street,d,dir,gap;kind:paint,kind:paint,..." The first stands d metres
+                                    along the street facing dir (1: up it), the others behind it, `gap` metres between one and the next; the street's own traffic is taken
+                                    off. VEHCAM="name[@k],ahead,right,up,lookAhead,lookRight,lookUp[,fov];...": a picture each (veh_<name>.png), the eye and the point it looks at
+                                    given from the middle of the row (or of its vehicle k) on the road: metres ahead of it the way the vehicles face, to their right, and
+                                    up. VEHBEACON=k: the picture is taken with vehicle k's flashing lamp lit. */
+        double hour = 11, pf = 0, d0 = 0, df = 1, gap = 2.0; const char* list = strchr(getenv("VEHROW"), ';');
+        if (sscanf(getenv("VEHROW"), "%lf,%lf,%lf,%lf,%lf", &hour, &pf, &d0, &df, &gap) < 4 || !list) { fprintf(stderr, "VEHROW=hour,street,d,dir,gap;kind:paint,...\n"); return 1; }
+        sim_other_trains(false); sim_configure(0, 3, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy())); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        int car[64], nc = 0; double d = d0, lastHalf = 0;
+        for (const char* q = list + 1; *q && nc < 64;) {
+            int kind = 0, paint = 0, used = 0; if (sscanf(q, "%d:%d%n", &kind, &paint, &used) < 2) break;
+            const double half = traffic_kind_half(kind); if (nc) d -= (int)df * (lastHalf + half + gap);
+            car[nc] = traffic_tool_stand(*s.traffic, (int)pf, (int)df, d, kind, paint, nc == 0); lastHalf = half;
+            if (car[nc] < 0) { fprintf(stderr, "street %d has no more slots (%d stand)\n", (int)pf, nc); break; }
+            nc++; q += used; if (*q == ',') q++;
+        }
+        if (!nc) return 1;
+        V3 f0, p0 = traffic_car(*s.traffic, sc, car[0], f0), f1, p1 = traffic_car(*s.traffic, sc, car[nc - 1], f1); double ss, ll; route_locate(rd, p0.x, p0.z, ss, ll); if (ss > route_length(rd)) ss = route_length(rd);
+        s.train.s = ss - 400; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
+        for (int k = 0; k < 20; k++) { sim_step(0.05); s.train.s = ss - 400; s.train.v = 0; }
+        if (getenv("VEHBEACON")) { const int b = atoi(getenv("VEHBEACON")); for (int tries = 0; b >= 0 && b < nc && tries < 60 && !traffic_beacon(*s.traffic, car[b], s.clock); tries++) { sim_step(0.02); s.train.s = ss - 400; s.train.v = 0; } }
+        printf("%d vehicles on street %d from (%.1f, %.1f) to (%.1f, %.1f), %.2f mi, %+.0f m out, facing (%.2f, %.2f)\n", nc, (int)pf, p0.x, p0.z, p1.x, p1.z, ss / 1609.344, ll, f0.x, f0.z);
+        const char* q = getenv("VEHCAM"); if (!q) q = "side,0,14,2.2,0,0,1.2";
+        while (*q) {
+            char name[64]; double v[7] = {0, 0, 0, 0, 0, 0, 0}; int used = 0;
+            if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, &used) < 7) break;
+            q += used; if (*q == ',') { int u2 = 0; sscanf(q, ",%lf%n", v + 6, &u2); q += u2; }
+            int at = -1; if (char* a = strchr(name, '@')) { at = atoi(a + 1); *a = 0; }
+            V3 fw, O = at >= 0 && at < nc ? traffic_car(*s.traffic, sc, car[at], fw) : (p0 + p1) * 0.5; if (at < 0 || at >= nc) fw = f0;
+            fw.y = 0; fw = normalize(fw); const V3 rt = normalize(cross(fw, V3{0, 1, 0})), up = {0, 1, 0};
+            s.camWorld = true; s.fovTool = v[6]; s.camEye = O + fw * v[0] + rt * v[1] + up * v[2]; s.camLook = O + fw * v[3] + rt * v[4] + up * v[5];
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/veh_%s.png", dir, name);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s  (%ld triangles)\n", path, soft_triangles_drawn());
+            if (*q == ';') q++;
+        }
+        s.camWorld = false; s.fovTool = 0;
+        return 0;
+    }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
         const char* q = getenv("SPOTW");
         while (*q) {
