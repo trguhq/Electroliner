@@ -2,6 +2,7 @@
 #pragma once
 #include "world.h"
 #include "train.h"
+#include "control.h"
 #include "cta.h"
 #include "nsl.h"
 #include "branch.h"
@@ -10,11 +11,12 @@
 #include "ev_stations.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11,
-       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18, KEY_FLY = 19, KEY_AIM = 20, KEY_ORBIT = 21, KEY_CAB_LIGHT = 22 };      // 22: the cab light, on and off (sim.cpp, "The cab light")      // 9: change ends (the motorman walks to the other cab; only at a stand)      // 12-18: a camera's, held (the free camera's, and the flying one's); 19: the flying camera, on (from any view but the cab) and off; 20: it looks at the driver's place; 21: it goes round that, on and off
+       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18, KEY_FLY = 19, KEY_AIM = 20, KEY_ORBIT = 21, KEY_CAB_LIGHT = 22, KEY_BRAKE_APPLY = 23, KEY_BRAKE_RELEASE = 24 };      // 23, 24: with the advanced controls, the brake valve a position toward application and toward release (then KEY_POWER and KEY_BRAKE are the controller a point up and a point down)      // 22: the cab light, on and off (sim.cpp, "The cab light")      // 9: change ends (the motorman walks to the other cab; only at a stand)      // 12-18: a camera's, held (the free camera's, and the flying one's); 19: the flying camera, on (from any view but the cab) and off; 20: it looks at the driver's place; 21: it goes round that, on and off
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT, CAM_FLY = CAM_COUNT };      // COACH and LOUNGE are inside the train; FLY is the flying camera's, the last of the camera key's round once it has been flown in this run
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
-       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_TURN, HUD_NEXT_STOP_NO, HUD_WRONG, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
+       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_TURN, HUD_NEXT_STOP_NO, HUD_WRONG,
+       HUD_CTL_ADVANCED, HUD_CTL_POINT, HUD_CTL_POINTS, HUD_CTL_HANDLE, HUD_CTL_HANDLES, HUD_CTL_CIRCUIT, HUD_CTL_RUNNING, HUD_CTL_AMPS, HUD_CTL_TRIPPED, HUD_BRAKE_KIND, HUD_BRAKE_POS, HUD_BRAKE_CYL, HUD_COUNT };      // CTL_, BRAKE_: the controller and the brake valve (control.h): the point the motors are on and how many there are, the handle's place and its places, the circuit (CTL_OFF ..), 1 on a point without resistance, the motors' current (1: the notching current), 1 with the line breaker open; the valve's kind (BRAKE_SELF, BRAKE_LAP), its position (a lap valve's BV_; a self-lapping one's eighths, 9 emergency), the brake cylinder (1 full service)      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
 
 // What is heard (sound.cpp fills it each frame, web/sound.js plays it): the player's train, then up to SND_MAX other sources,
 // each SND_W floats: id, kind, metres from the ear, x, Doppler factor, a (a train's speed, m/s; a siren's kind: 1 police,
@@ -142,6 +144,7 @@ struct Sim {
     bool wasMoving;
     int camera;
     bool keyPower, keyBrake;
+    Control ctl; double ctlLever = 0;      // the controller and the brake valve (control.h); the lever as the simulator last set it from them (advanced controls)
     double leverDead;               // where the handle rests inside the dead band at off, -LEVER_DEAD .. +LEVER_DEAD
     bool keyHorn, bell;             // the horn or whistle held open; the bell ringing
     bool keyBell; double bellFor;   // the bell's key or button held (it rings while it is, and a touch of it rings for the least time, bellFor seconds more)
@@ -213,6 +216,7 @@ int sim_mesh_count();                       // the meshes held that come and go 
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);
 void sim_field_shunts(bool on);  // the Electroliner as on the test of 21 December 1950: field shunts connected (105 mph on the level)
+void sim_advanced(bool on);     // the advanced controls: the controller by its points and the brake valve by its positions (Settings)
 void sim_consist_cta(int cars);  // what the player drives: a CTA train of that many 4000-series cars (0: not)
 Placement sim_player_freight_car(int car, int* kind, int* livery);      // (tools) a vehicle of the freight the player drives, where it is drawn
 int sim_marks(double* mark, int max);  // (tools) the places a run of the train now chosen may begin and end, in order along the line: where its front stands at each

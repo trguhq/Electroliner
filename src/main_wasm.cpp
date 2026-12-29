@@ -26,6 +26,7 @@ EXPORT(el_consist_cta) void el_consist_cta(int cars) { sim_consist_cta(cars); }
 EXPORT(el_consist_freight) void el_consist_freight(int run) { sim_consist_freight(run); }      // the freight train of that run (web/freight.json lists them in the same order); -1: not a freight
 EXPORT(el_look) void el_look(double yaw, double pitch) { sim_look(yaw, pitch); }
 EXPORT(el_key) void el_key(int key, int down) { sim_key(key, down); }
+EXPORT(el_advanced) void el_advanced(int on) { sim_advanced(on != 0); }      // the advanced controls (Settings): the controller by its points, the brake valve by its positions
 EXPORT(el_cab_light) int el_cab_light() { return sim_cab_light(); }      // the cab light is on (key 22 turns it on and off)
 EXPORT(el_tap) int el_tap(double x, double y, double reach) { return sim_tap(x, y, reach); }      // a click or tap on the picture, in the last frame's pixels: which of the Electroliner cab's controls it worked (1 the cab light's switch, 2 the gauge light's, 4 the fan's; 3 the SIGNAL button, worked by el_press), 0 none
 EXPORT(el_over) int el_over(double x, double y, double reach) { return sim_over(x, y, reach); }      // what a click there would work (the same numbers), without working it

@@ -1676,6 +1676,35 @@ int main(int argc, char** argv) {
         printf("%d frames from clock %.0f\n", f, w0);
         return 0;
     }
+    if (getenv("CTLTAB")) {       /* the controller and the brake valve of every train (src/control.h): the points, the current the lever takes them at, and how the train gets away with the lever against how it always did. CTLTAB=1 */
+        const char* names[CTL_KINDS] = {"Electroliner", "four steel coaches", "six 4000-series cars", "459", "458", "455", "453"};
+        for (int k = 0; k < CTL_KINDS; k++) {
+            if (k == CTL_ELECTROLINER) train_use(TRAIN_ELECTROLINER, 0); else if (k == CTL_COACH) train_use(TRAIN_COACHES, 4); else if (k == CTL_CTA) train_use(TRAIN_CTA, 6);
+            else { const double locos = k == CTL_453 ? 45000 : k == CTL_455 ? 59000 : 91000, mass = locos + (k == CTL_458 ? 1500000 : k == CTL_459 ? 700000 : 300000); train_use_freight(locos, mass, 20); }
+            Control c; control_use(c, k); const CtlSpec& cs = control_spec(k); const int P = control_points(k); const double vb = train_base_speed(), m = train_inertia_mass();
+            printf("%s: %d points, handle %d, taken by the lever at %.2f of the notching current; base speed %.1f mph, starting pull %.0f kN\n", names[k], P, cs.handle, c.up, vb / 0.44704, train_start_effort() / 1000);
+            for (int mode = 0; mode < 2; mode++) {
+                Control d; control_use(d, k); double v = 0, t = 0, marks[4] = {0.5 * vb, vb, 1.5 * vb, 0.9 * train_spec().balance}, at[4] = {-1, -1, -1, -1}, most = 0, least = 9; bool em = false; int last = 0; double took[CTL_MAX_POINTS + 1] = {};
+                for (; t < 900 && at[3] < 0; t += 1.0 / 120) {
+                    double e;
+                    if (mode == 0) e = train_tractive(v, 1);
+                    else { control_step(d, v, 1, em, 1.0 / 120); e = d.effort; if (d.point != last) { took[d.point] = v; last = d.point; } if (v < vb && d.point > 1) { most = m_max(most, d.amps); least = m_min(least, d.amps); } }
+                    v = m_max(0.0, v + (e - train_resistance(v)) / m / 120);
+                    for (int q = 0; q < 4; q++) if (at[q] < 0 && v >= marks[q]) at[q] = t;
+                }
+                printf("  %s: %.1f s to half the base speed, %.1f to it, %.1f to one and a half, %.1f to nine tenths of the balancing speed", mode ? "the lever on the controller" : "as it always was", at[0], at[1], at[2], at[3]);
+                if (mode) { printf("; current %.2f to %.2f below the base speed\n  points taken at (mph):", least, most); for (int q = 1; q <= P; q++) printf(" %d%s:%.1f", q, control_running(k, q) ? "*" : "", took[q] / 0.44704); }
+                printf("\n");
+            }
+            /* a stop from 60 mph (the locomotives: 25), the lever to full service: how far */
+            for (int mode = 0; mode < 2; mode++) {
+                Control d; control_use(d, k); d.cyl = 0; double v = (k >= CTL_459 ? 25 : 60) * 0.44704, x = 0, t = 0; bool em = false;
+                for (; v > 0 && t < 600; t += 1.0 / 120) { double dec; if (mode == 0) dec = train_spec().brake; else { control_step(d, v, -1, em, 1.0 / 120); dec = d.decel; } v -= (dec + train_resistance(v) / m) / 120; x += m_max(v, 0.0) / 120; }
+                printf("  full service stop %s: %.0f m in %.1f s\n", mode ? "by the valve" : "as it always was", x, t);
+            }
+        }
+        return 0;
+    }
     if (getenv("CNWPLAN")) {      /* the Chicago & North Western's courses and the day's trains (src/cnw.h): CNWPLAN=day of the year */
         const int day = atoi(getenv("CNWPLAN")) > 0 ? atoi(getenv("CNWPLAN")) : 157; sim_configure(0, 3, 1950, day, 12 * 3600, 1);
         printf("%d courses\n", cnw_courses());

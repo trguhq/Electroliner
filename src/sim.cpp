@@ -2340,7 +2340,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     g->gaugeLight = true; g->fan = g->buzzer = false; g->buzzFor = g->fanSpin = 0;      // (its gauges lit, its fan still: the owner, 29 December 2026, "gage lights default to on, cab lights default to off")
     route_turned = false; route_pocket = 0; route_wrong = false;
     station_marks(mark);
-    t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
+    t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false; control_reset(g->ctl); g->ctlLever = -1;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
     // (After 0.2.82.) A freight whose run begins at a yard begins on its track there, and one whose run ends at a yard
     // leaves the main line at the yard's switch: the moves of src/freight_move.h, by the place and the way it runs.
@@ -2541,6 +2541,15 @@ void sim_player_train(int no) { g->nsl.playerNo = no; }
 void sim_consist_cta(int cars) { g->ctaCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > CTA_MAX_CARS ? CTA_MAX_CARS : cars; if (g->ctaCars) g->coachCars = 0; }
 int sim_marks(double* mark, int max) { double m[MAX_STOPS]; const int n = station_marks(m); for (int i = 0; i < n && i < max; i++) mark[i] = m[i]; return n < max ? n : max; }
 // (a freight, on the main line only: the train of one of the freight runs, the locomotive's cab the player's)
+// The advanced controls on or off. Turned on in a run, the handle stands on the point the motors are on and the valve as the
+// brake is; turned off, the lever is where the pull or the brake has it.
+void sim_advanced(bool on) {
+    Control& c = g->ctl; if (c.advanced == on) return;
+    c.advanced = on;
+    if (on) { const CtlSpec& cs = control_spec(c.kind); const int P = control_points(c.kind); c.handle = cs.handle >= P ? c.point : c.point == 0 ? 0 : c.point == 1 ? 1 : c.point <= cs.group[0].points ? 2 : 3;
+              c.valve = c.cyl > 0.5 ? BV_SERVICE : c.cyl > 0.02 ? BV_LAP : BV_RELEASE; c.step = (int)(m_clamp(c.cyl, 0, 1) * BRAKE_STEPS + 0.5); g->ctlLever = g->train.lever; }
+    g->keyPower = g->keyBrake = false;
+}
 void sim_consist_freight(int run) { g->freight = run < 0 || LINE != LINE_MAIN ? 0 : (run < freight_run_count() ? run : 0) + 1; if (g->freight) g->ctaCars = g->coachCars = 0; }
 void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > NSL_MAX_CARS ? NSL_MAX_CARS : cars; }      // the timetable train the player drives (0: none), so the computer does not run it too
 void sim_field_shunts(bool on) { g->fieldShunts = on; }      // the Electroliner with its field shunts connected (the test of 21 December 1950)
@@ -2603,7 +2612,7 @@ static bool change_ends(bool walked) {
     if (ns < 40 || ns > route_length(rd) - 40) return false;
     if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
     const double was = t.s; const bool wrong = route_wrong;
-    t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir;
+    t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir; control_reset(g->ctl); g->ctlLever = -1;
     // at the Milwaukee terminal the train stands on the track it came up: it goes back down it to the crossover on the viaduct
     route_turned = !wrong && t.dir < 0 && t.s - train_len() > ROUTE_STREET0 + TERMINAL_XO_B;
     // Out on the line the train stays on the track it stands on and runs it the other way (0.3.25; the owner, 29 December 2026:
@@ -2796,8 +2805,15 @@ static void fly_step(double dt) {             // after the train has moved
 void sim_key(int key, int down) {
     const bool cam = g->freeCam || g->flying;      // the keys are a camera's: the free camera has no train to drive, and beside the flying one the train keeps its lever
     if (cam && key >= KEY_CAM_FWD && key <= KEY_CAM_FAST) g->camKey[key - KEY_CAM_FWD] = down != 0;
-    if (!cam && key == KEY_POWER) g->keyPower = down != 0;
-    if (!cam && key == KEY_BRAKE) g->keyBrake = down != 0;
+    const bool adv = g->ctl.advanced && !g->turn;      // (the advanced controls: each press a point of the controller, a position of the brake valve)
+    if (!cam && key == KEY_POWER) g->keyPower = down != 0 && !adv;
+    if (!cam && key == KEY_BRAKE) g->keyBrake = down != 0 && !adv;
+    if (!cam && adv && down) {
+        if (key == KEY_POWER) control_notch(g->ctl, 1);
+        if (key == KEY_BRAKE) control_notch(g->ctl, -1);
+        if (key == KEY_BRAKE_APPLY) control_valve(g->ctl, 1, g->train.emergency);
+        if (key == KEY_BRAKE_RELEASE) control_valve(g->ctl, -1, g->train.emergency);
+    }
     if (!cam && key == KEY_HORN) g->keyHorn = down != 0;
     // (the bell rings while its key or button is held, and for a touch of it 0.45 s: an air ringer under the floor, which strikes
     // for as long as its valve is open. Until 0.3.22 the key turned an automatic bell on and off. The owner's recording from
@@ -2812,7 +2828,7 @@ void sim_key(int key, int down) {
     if (key == KEY_AIM && g->flying) fly_aim();
     if (key == KEY_ORBIT && g->flying) orbit(!g->flyRound);
     if (cam) return;
-    if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; }
+    if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; if (g->ctl.advanced) { g->ctl.valve = BV_EMERGENCY; g->ctl.step = BRAKE_STEPS + 1; g->ctl.cyl = 1; g->ctlLever = -1; } }
     if (key == KEY_CAMERA) {
         g->camera = (g->camera + 1) % (g->flyHas ? CAM_COUNT + 1 : CAM_COUNT); g->lookYaw = g->lookPitch = 0; g->world.dir = g->train.dir;
     }
@@ -2853,11 +2869,25 @@ void sim_step(double dt) {
     double before = t.s;
     if (g->freight) { double locos = 0; const double mass = freight_run_mass(g->freight - 1, &locos); int nv = 0; freight_run_cars(g->freight - 1, &nv); train_use_freight(locos, mass, nv); }
     else train_use(g->ctaCars ? TRAIN_CTA : g->coachCars ? TRAIN_COACHES : TRAIN_ELECTROLINER, g->ctaCars ? g->ctaCars : g->coachCars, g->fieldShunts);
+    // The controller and the brake valve (control.h) give the pull and the brake: worked by the lever, or by hand with the
+    // advanced controls. (Not while the computer has the train, Roosevelt Road's turn: the lever's plain physics then.)
+    const bool eng = !g->freeCam && !g->turn;
+    t.ctl = eng;
+    if (eng) {
+        int ck = g->ctaCars ? CTL_CTA : g->coachCars ? CTL_COACH : CTL_ELECTROLINER;
+        if (g->freight) { int nv = 0; const FreightCar* fc = freight_run_cars(g->freight - 1, &nv); const int lk = nv > 0 ? fc[0].kind : FR_LOCO_459; ck = lk == FR_LOCO_458 ? CTL_458 : lk == FR_LOCO_455 ? CTL_455 : lk == FR_LOCO_PUP ? CTL_453 : CTL_459; }
+        control_use(g->ctl, ck);
+        // (by hand the lever is only what the simulator shows of them: where something else has set it since, a new run's or a
+        // change of ends' full brake, the end of the track's power off, the controller and the valve follow)
+        if (g->ctl.advanced && m_abs(t.lever - g->ctlLever) > 1e-6) { if (t.lever <= -0.999) control_reset(g->ctl); else if (t.lever == 0 && g->ctlLever > 0) g->ctl.handle = 0; }
+    }
     for (double left = g->freeCam ? 0 : dt; left > 1e-9;) {              // fixed small steps keep the physics stable
         double h = left > 1.0 / 120 ? 1.0 / 120 : left;
+        if (eng) { control_step(g->ctl, t.v, t.lever, t.emergency, h); t.ctlEffort = g->ctl.effort; t.ctlDecel = g->ctl.decel; }
         train_step(t, rd, h);
         left -= h;
     }
+    if (eng && g->ctl.advanced) { t.lever = g->ctl.effort > 0 ? m_clamp(g->ctl.effort / train_start_effort(), 0.02, 1) : -m_clamp(g->ctl.cyl, 0, 1); g->ctlLever = t.lever; }
     // On the Evanston line a CTA train's run ends at Linden: the line beyond is the North Shore's (line_cta_end)
     if (g->ctaCars && t.dir > 0 && line_cta_end() > 0 && t.s > line_cta_end()) { t.s = line_cta_end(); t.v = 0; if (t.lever > 0) t.lever = 0; }
     // The end of North Shore service going south: a train that comes down from the north stops
@@ -2934,6 +2964,12 @@ void sim_step(double dt) {
     lap(4); float* H = g->hud;
     H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
+    { const Control& c = g->ctl; const bool on = c.kind >= 0 && !g->freeCam; const CtlSpec& cs = control_spec(c.kind);
+      H[HUD_CTL_ADVANCED] = c.advanced ? 1 : 0; H[HUD_CTL_POINT] = on ? (float)c.point : 0; H[HUD_CTL_POINTS] = on ? (float)control_points(c.kind) : 0;
+      H[HUD_CTL_HANDLE] = on ? (float)c.handle : 0; H[HUD_CTL_HANDLES] = on ? (float)(c.advanced ? cs.handle : control_points(c.kind)) : 0;
+      H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
+      H[HUD_CTL_AMPS] = on ? (float)c.amps : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
+      H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.step : c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn; H[HUD_WRONG] = route_wrong ? 1 : 0;
     g->limitClock -= dt;
@@ -4180,6 +4216,7 @@ void sim_draw(int w, int h) {
             if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
+                if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }      // (the motors' own current and the brake cylinder: control.h)
                 CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, hand);
                 for (int k = 0; k < nh; k++) {
                     const CabHand& h = hand[k];

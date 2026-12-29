@@ -158,6 +158,10 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && mid > rd.spans[i].s0 - 10 && mid < rd.spans[i].s1 + 10) bridge = 1;
     o[SND_N] = 0; o[SND_SPEED] = (float)v;
     o[SND_POWER] = (float)(t.emergency ? 0 : m_max(t.lever, 0.0)); o[SND_BRAKE] = (float)(t.emergency ? 1 : m_max(-t.lever, 0.0));
+    // (with the controller and the brake valve, control.h: the motors' load is their current, which steps up as each point is
+    // taken and falls away as the train gathers speed on it, but on the top point above the base speed, where the sound is as it
+    // always was at full power; and the brake is the brake cylinder's)
+    if (t.ctl && !t.emergency) { const Control& c = S.ctl; o[SND_POWER] = (float)(c.point <= 0 ? 0 : c.point == control_points(c.kind) && m_abs(t.v) >= train_base_speed() ? 1 : m_clamp(c.amps, 0, 1)); o[SND_BRAKE] = (float)m_clamp(c.cyl, 0, 1); }
     o[SND_INSIDE] = inside ? 1 : 0; o[SND_HORN] = S.keyHorn ? 1 : 0; o[SND_BELL] = S.bell && !S.ctaCars ? 1 : 0;
     { const bool el = inside && S.camera == CAM_CAB && !S.coachCars && !S.ctaCars && !S.freight;      // (in the Electroliner's cab: the SIGNAL button's buzzer, and the fan)
       o[SND_BUZZER] = el && (S.buzzer || S.buzzFor > 0) ? 1 : 0; o[SND_FAN] = el ? (float)S.fanSpin : 0; }

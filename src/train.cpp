@@ -30,6 +30,10 @@ double train_resistance(double v) {
 // speed (ASSUMED shape), the power being whatever makes effort meet resistance at the
 // balancing speed: about 2 for these trains.
 static double start_effort() { return SPEC.mass * ROT_INERTIA * SPEC.accel; }
+double train_start_effort() { return start_effort(); }
+double train_inertia_mass() { return SPEC.mass * ROT_INERTIA; }
+// the power of the speed the pull falls away by above the base speed (train_tractive)
+double train_curve_power() { return m_log(start_effort() / train_resistance(SPEC.balance)) / m_log(SPEC.balance / SPEC.base); }
 double train_base_speed() { return SPEC.base; }
 double train_tractive(double v, double lever) {
     if (lever <= 0) return 0;
@@ -64,8 +68,8 @@ void train_step(Train& t, const RouteData& rd, double dt) {
     g /= TRAIN_TRUCKS;
     t.grade = g;
     double m = SPEC.mass * ROT_INERTIA;
-    double drive = train_tractive(t.v, t.lever) - SPEC.mass * 9.81 * g;
-    double brake = t.emergency ? SPEC.mass * SPEC.emergency : t.lever < 0 ? -t.lever * SPEC.mass * SPEC.brake : 0;
+    double drive = (t.ctl ? t.ctlEffort : train_tractive(t.v, t.lever)) - SPEC.mass * 9.81 * g;      // (ctl: the controller's and the brake valve's own, control.h)
+    double brake = t.emergency ? SPEC.mass * SPEC.emergency : t.ctl ? t.ctlDecel * SPEC.mass : t.lever < 0 ? -t.lever * SPEC.mass * SPEC.brake : 0;
     double resist = train_resistance(t.v) + brake;
     double a;
     if (t.v == 0 && m_abs(drive) <= resist) a = 0;                 // held at a stand

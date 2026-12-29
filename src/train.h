@@ -53,6 +53,7 @@ struct Train {
     double lever;           // -1 full service brake .. +1 full power
     bool emergency;
     double accel, grade;    // last step, for display
+    bool ctl = false; double ctlEffort = 0, ctlDecel = 0;      // the pull (N) and the brake (m/s2) as the controller and the brake valve give them (control.h), in place of the lever's
 };
 // What the train being driven can do. The Electroliner's is the default; a train of steel coaches
 // or of CTA cars is set with train_use() (figures and their sources: docs/REFERENCES.md, "Speeds").
@@ -74,6 +75,9 @@ void train_use_freight(double locos, double mass, int vehicles);   // a freight 
 double train_resistance(double v);                  // N, level tangent track
 double train_base_speed();                          // m/s: full starting effort is held up to here
 double train_tractive(double v, double lever);      // N
+double train_start_effort();                        // N: the full starting pull
+double train_inertia_mass();                        // kg, with what turns
+double train_curve_power();
 void train_step(Train& t, const RouteData& rd, double dt);
 
 // the track under the train, `behind` metres back from its front, facing the way it runs
