@@ -456,6 +456,16 @@ static int water_audit(Sim& s, const char* path) {
     return 0;
 }
 static double m_asin_deg(double y) { double a = 0; for (int k = 0; k < 40; k++) a -= (m_sin(a) - y) / m_cos(a); return a * 180 / PI; }      // (no maths library here)
+// ZFIGHT=k (with SPOTS or SPOTW; k: 1, or more for a margin): the picture is written with every pixel in magenta where two opaque faces of
+// different colours lie on one another, nearer than k times what a graphics card's 24 bits of depth tell apart at that distance
+// (src/gfx_soft.h, soft_zfight), and their number is printed. ZFIGHT_ANY=1: of whatever colours (a thing laid twice in one place)
+static bool spot_png(const char* path, int W, int H) {
+    if (!getenv("ZFIGHT")) return png_write(path, soft_pixels(), W, H);
+    std::vector<unsigned char> px(soft_pixels(), soft_pixels() + (size_t)W * H * 4); const unsigned char* m = soft_zfight_marks(); long n = 0;
+    for (int i = 0; m && i < W * H; i++) if (m[i]) { px[(size_t)i * 4] = 255; px[(size_t)i * 4 + 1] = 0; px[(size_t)i * 4 + 2] = 255; n++; }
+    printf("%s: %ld pixels where two faces lie on one another\n", path, n);
+    return png_write(path, px.data(), W, H);
+}
 static int spots_doy() { return getenv("SPOTS_DOY") ? atoi(getenv("SPOTS_DOY")) : 157; }
 static double spots_dst(int doy) { return doy >= 120 && doy < 267 ? 1 : 0; }          // daylight time in 1950: 30 April to 24 September
 int main(int argc, char** argv) {
@@ -463,6 +473,7 @@ int main(int argc, char** argv) {
     ONLY = argc > 2 ? argv[2] : nullptr;
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
     if (getenv("DRAW_ALL")) { extern bool SIM_DRAW_ALL; SIM_DRAW_ALL = true; }
+    if (getenv("ZFIGHT")) soft_zfight(atof(getenv("ZFIGHT")) > 0 ? atof(getenv("ZFIGHT")) : 1, getenv("ZFIGHT_ANY") != nullptr);      // faces lying on one another marked in the pictures (spot_png, above)
     if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     if (getenv("SPLITTEST")) WORLD_SPLIT_TEST = true;        // every section built in its two parts, lean and then again in full (src/world.cpp): the pictures should be Ultra's
@@ -3175,7 +3186,7 @@ int main(int argc, char** argv) {
             if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = mv ? ps0 + (psouth ? -pv0 : pv0) * tt : keep; s.train.v = mv ? pv0 : 0; if (psouth) s.train.dir = -1; } world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0); }      /* the other trains run on this long first (with SPOTS_AI) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
-            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            if (!spot_png(path, W, H)) return 1;
             printf("%s  (%ld triangles, %d sections; the whole frame %ld triangles in %ld draws, of them other trains %ld in %ld, glass and decals %ld in %ld, glows %ld in %ld)\n", path, soft_triangles_drawn(), s.world.loadedCount, soft_triangles_sent(), soft_draw_calls(), SIM_DRAW_TRIS[8], SIM_DRAW_CALLS[8], SIM_DRAW_TRIS[9], SIM_DRAW_CALLS[9], SIM_DRAW_TRIS[10], SIM_DRAW_CALLS[10]);
             if (getenv("SPOTW_SEMIS")) {      /* SPOTW_SEMIS=metres: the tractors and semi-trailers within that of the eye: where, their heading, speed and coupling's angle */
                 const SceneData& sc = *s.world.scene;
@@ -3215,7 +3226,7 @@ int main(int argc, char** argv) {
             if (getenv("SPOTS_CAM")) { s.camCustom = false; s.camera = !strcmp(getenv("SPOTS_CAM"), "cab") ? CAM_CAB : CAM_COACH; }      /* SPOTS_CAM=cab|coach: from inside the player's train instead (the spot's own camera figures are then not used) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
-            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            if (!spot_png(path, W, H)) return 1;
             printf("%s  (%ld triangles, %d sections; the whole frame %ld triangles in %ld draws, of them other trains %ld in %ld, glass and decals %ld in %ld, glows %ld in %ld)\n", path, soft_triangles_drawn(), s.world.loadedCount, soft_triangles_sent(), soft_draw_calls(), SIM_DRAW_TRIS[8], SIM_DRAW_CALLS[8], SIM_DRAW_TRIS[9], SIM_DRAW_CALLS[9], SIM_DRAW_TRIS[10], SIM_DRAW_CALLS[10]);
             q += used; if (*q == ';') q++;
         }

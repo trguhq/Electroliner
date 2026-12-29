@@ -333,8 +333,11 @@ static void ppost(MeshBuilder& mb, V3 c, V3 r, V3 t, double h, double y0, double
     pface(mb, d + lo, e + lo, e + hi, d + hi, t, scale(col, 0.85)); pface(mb, e + lo, a + lo, a + hi, e + hi, r * -1.0, col);
     pface(mb, a + hi, b + hi, d + hi, e + hi, V3{0, 1, 0}, col);
 }
-// a rail or a plank from a to b: `deep` high, seen from both sides
-static void prail(MeshBuilder& mb, V3 a, V3 b, double deep, Col col) { V3 up = {0, deep, 0}; mb.quad(a, b, b + up, a + up, col); mb.quad(b, a, a + up, b + up, col); }
+// a rail or a plank from a to b: `deep` high, seen from both sides: one face, lit on the side one sees (gfx.h, LIT_SEEN).
+// (Until 0.3.15 two faces in one place, turned opposite ways, the sunlit one and the shaded one: a graphics card cannot tell
+// which is nearer, and every rail of every timber platform flickered between the two from the cab. The owner, 29 December
+// 2026, at Ridge, Asbury and Dodge Avenue: "z fighting. doubled models".)
+static void prail(MeshBuilder& mb, V3 a, V3 b, double deep, Col col) { V3 up = {0, deep, 0}; mb.quad(a, b, b + up, a + up, col, false, true); }
 // The way down from a platform that stands above the ground about it (station_way, further on): steps from its back edge
 // at `s` (their middle line), HEAD_W wide; on: there are steps. Where: at the end by a street that passes under the line
 // (the platform begins beyond the bridge), or where one of the scene's cinder paths to a station begins.
@@ -355,14 +358,18 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
     auto at = [&](V3 w, double y) { return V3{w.x - anchor.x, y - anchor.y, w.z - anchor.z}; };
     const double DECK = 0.25, HOLD = 1.3;                     // a timber deck's depth; how far under its top a low platform's back still stands in the ground
     auto timber = [&](int k) { return p.high || j[k].y - j[k].gO > HOLD || j[k + 1].y - j[k + 1].gO > HOLD; };
-    auto railing = [&](V3 a, double ya, V3 b, double yb) {       // from a to b (the world's), posts at both
-        for (int e = 0; e < 2; e++) { const V3 q = e ? b : a; ppost(mb, at(q, e ? yb : ya), V3{1, 0, 0}, V3{0, 0, 1}, 0.05, (e ? yb : ya) - anchor.y, (e ? yb : ya) + 1.05 - anchor.y, railc); }
+    // from a to b (the world's), a post at each end unless one stands there already (postA, postB: every stretch set a post at
+    // both its ends, so that two stood in one place wherever one stretch went on in the next, and at the corners of the ends)
+    auto railing = [&](V3 a, double ya, V3 b, double yb, bool postA = true, bool postB = true) {
+        for (int e = 0; e < 2; e++) { if (!(e ? postB : postA)) continue; const V3 q = e ? b : a; ppost(mb, at(q, e ? yb : ya), V3{1, 0, 0}, V3{0, 0, 1}, 0.05, (e ? yb : ya) - anchor.y, (e ? yb : ya) + 1.05 - anchor.y, railc); }
         prail(mb, at(a, ya + 0.95), at(b, yb + 0.95), 0.10, railc); prail(mb, at(a, ya + 0.50), at(b, yb + 0.50), 0.08, railc);
     };
+    bool carried = false;                                     // the last stretch of the railing along the back ended in a post where the next begins
     for (int k = 0; k < n; k++) {
         const J &a = j[k], &b = j[k + 1]; const bool tb = timber(k);
         const Col top = tb ? (snow ? rgb(0.80, 0.81, 0.84) : (p.high ? c : wood)) : c;
         pface(mb, at(a.I, a.y), at(a.O, a.y), at(b.O, b.y), at(b.I, b.y), up, top);
+        if (!tb) carried = false;
         if (!tb) {
             pface(mb, at(a.I, a.form - 0.25), at(a.I, a.y), at(b.I, b.y), at(b.I, b.form - 0.25), a.r * -sd, scale(c, 0.7));      // the curb by the track
             if (a.gO < a.y || b.gO < b.y) pface(mb, at(a.O, m_min(a.gO, a.y) - 0.3), at(a.O, a.y), at(b.O, b.y), at(b.O, m_min(b.gO, b.y) - 0.3), a.r * sd, scale(c, 0.7));      // its back, into the ground
@@ -388,14 +395,14 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
         const V3 ra = a.O - a.r * (sd * 0.08), rb = b.O - b.r * (sd * 0.08);
         auto along = [&](double s) { const double u = (s - sa) / (sb - sa); return ra + (rb - ra) * u; };
         auto yAt = [&](double s) { const double u = (s - sa) / (sb - sa); return a.y + (b.y - a.y) * u; };
-        if (!steps.on || g1 <= sa || g0 >= sb) railing(ra, a.y, rb, b.y);
-        else { if (g0 - sa > 0.4) railing(ra, a.y, along(g0), yAt(g0)); if (sb - g1 > 0.4) railing(along(g1), yAt(g1), rb, b.y); }
+        if (!steps.on || g1 <= sa || g0 >= sb) { railing(ra, a.y, rb, b.y, !carried); carried = true; }
+        else { if (g0 - sa > 0.4) railing(ra, a.y, along(g0), yAt(g0), !carried); carried = false; if (sb - g1 > 0.4) { railing(along(g1), yAt(g1), rb, b.y); carried = true; } }
     }
     for (int e = 0; e < 2; e++) {                                    // its ends: a ramp down to the ground, or a timber deck's end closed and railed
         const J& q = j[e ? n : 0]; const V3 out = q.t * (e ? 1.0 : -1.0);
         if (timber(e ? n - 1 : 0)) {
             pface(mb, at(q.I, q.y - DECK), at(q.O, q.y - DECK), at(q.O, q.y), at(q.I, q.y), out, scale(p.high ? c : wood, 0.6));
-            railing(q.I + q.r * (sd * 0.5), q.y, q.O - q.r * (sd * 0.08), q.y);
+            railing(q.I + q.r * (sd * 0.5), q.y, q.O - q.r * (sd * 0.08), q.y, true, false);      // (the post at the back corner is the back railing's)
             { const V3 yy = {0, q.y - q.I.y, 0}; plat_end_seen(PE_FITTED, p.station, q.I + yy, q.O + V3{0, q.y - q.O.y, 0}, q.y - DECK, out, q.I + q.r * (sd * 0.5) + yy, q.O - q.r * (sd * 0.08) + yy); }      // (for the tools' audit of the platforms' ends)
             continue;
         }
@@ -510,7 +517,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
     }
     for (int e = -1; e <= 1; e += 2) {                               // a stringer and a handrail each side, posts under them
         const V3 h0 = head + f.t * (e * HEAD_W / 2), h1 = h0 + out * (nt * GO); const double y1 = deck - nt * RISE;
-        mb.quad(at(h0, deck - 0.32), at(h1, y1 - 0.32), at(h1, y1), at(h0, deck), scale(wood, 0.8)); mb.quad(at(h1, y1 - 0.32), at(h0, deck - 0.32), at(h0, deck), at(h1, y1), scale(wood, 0.8));
+        mb.quad(at(h0, deck - 0.32), at(h1, y1 - 0.32), at(h1, y1), at(h0, deck), scale(wood, 0.8), false, true);      // (one face, lit on the side one sees: prail)
         prail(mb, at(h0, deck + 0.90), at(h1, y1 + 0.90), 0.09, railc);
         for (int k = 0; k <= nt; k += 6) {
             const int kk = k > nt - 3 ? nt : k; const V3 q = head + f.t * (e * HEAD_W / 2) + out * (kk * GO); const double y = deck - kk * RISE, g = world_stand(rd, q.x, q.z);
@@ -1141,33 +1148,117 @@ static void build_stations(const World& w) {
         if (!hasPlat) continue;
         double a = pa, b = pb;
         platsOf(i, weathered);
-        for (double q = a + 8; q < b - 4; q += 20) { lamp(q, 3.9, 1.05, true); lamp(q + 10, -TRACK_SPACING - 3.9, 1.05, true); }      // standing lanterns
+        // standing lanterns (none beyond a platform's end: the west one's last stood up to 6 m past it, on nothing; at Dodge Avenue 2 m)
+        if (!cut) for (double q = a + 8; q < b - 4; q += 20) { lamp(q, 3.9, 1.05, true); if (q + 10 < b - 2) lamp(q + 10, -TRACK_SPACING - 3.9, 1.05, true); }
         // (a closed station with a record: its house as far along the platform as the photograph has it. It stood between the
         // tracks, in the island platform the two tracks parted round; the model's tracks do not part, its platforms are two side
         // platforms at the island's place, and the house stands beside the east one: ASSUMED so)
         Frame fs = route_frame(rd, cut ? st.s : m_clamp(st.house.b > st.house.a ? (st.house.a + st.house.b) / 2 : st.s + 30, a + 6, b - 6));
         if (cut) {
-            // stairs from each platform up to the street bridge, and a small station house on the bridge
-            double deck = fs.p.y + 5.4;
-            for (int o = 0; o < sc.novers; o++) if (m_abs(sc.overs[o].s - st.s) < 30) deck = world_over_level(w, o);
-            for (int side = -1; side <= 1; side += 2) {
-                double l0 = side > 0 ? 3.0 : -TRACK_SPACING - 4.4, l1 = side > 0 ? 4.4 : -TRACK_SPACING - 3.0;
-                const int N = 12; const double way = (a + b) / 2 < st.s ? -1 : 1;      // the platforms lie on one side of the bridge: the stairs come up to it from there
-                for (int k = 0; k < N; k++) {
-                    Frame fa = route_frame(rd, st.s + way * (16 - k * 0.9));
-                    double y0 = fa.p.y + 1.05 + (deck - fa.p.y - 1.05) * k / N, y1 = fa.p.y + 1.05 + (deck - fa.p.y - 1.05) * (k + 1) / N;
-                    V3 p0 = fa.p + fa.r * l0 - anchor, p1 = fa.p + fa.r * l1 - anchor, t = fa.t * (-0.9 * way);
-                    p0.y = p1.y = y1 - anchor.y;
-                    pface(mb, p0, p1, p1 + t, p0 + t, V3{0, 1, 0}, weathered);
-                    V3 q0 = p0, q1 = p1; q0.y = q1.y = y0 - anchor.y;
-                    pface(mb, q0, q1, p1, p0, fa.t * way, scale(weathered, 0.8));
-                }
+            // ---- A station in the cutting: Ridge Avenue, Asbury Avenue (not yet published) ----
+            // The station house stood over the tracks beside the street's viaduct, east of Ridge Avenue and west of Asbury
+            // Avenue, the platforms below with one end under the viaduct (chicago-l.org, as docs/DATA.md gives it). Until 0.3.15
+            // the stand-in was a brick box in the roadway on the bridge, its floor in the deck, and two flights of single faces
+            // from the platforms up into the underside of the deck: black from behind, a lamp post in the foot of one, another
+            // under the bridge as tall as its soffit.
+            // Now the house stands over the tracks on the platforms' side of the bridge: its front on the bridge's walk, its
+            // back square to the tracks on two concrete posts outside the platforms, its floor at the walk's level. A flight
+            // of timber stairs goes down from its back to each platform, along the platform's back half: 7 1/2 in risers on
+            // 11 in treads between two closed strings, boarded in below them down to the platform (nothing of it is seen from
+            // underneath), a handrail each side. The lanterns stand on the open part of each platform, beyond the stairs.
+            // ASSUMED: all of it but the place (no photograph of either house was found): one storey of brick under a flat roof,
+            // 5 m deep, as wide as the two platforms; the stairs open to the sky.
+            int ov = -1; for (int o = 0; o < sc.novers; o++) if (m_abs(sc.overs[o].s - st.s) < 30) ov = o;
+            const double way = (a + b) / 2 < st.s ? -1 : 1;                      // the platforms lie on this side of the bridge
+            const V3 T = normalize(V3{fs.t.x, 0, fs.t.z}) * way, R = normalize(V3{fs.r.x, 0, fs.r.z}), upv = {0, 1, 0};
+            V3 E = fs.p + T * 8.3, U = R; E.y = fs.p.y + 5.55;                   // the deck's edge on that side (no street found: square to the track)
+            if (ov >= 0) { V3 e2, u2; if (world_over_edge(w, ov, way > 0 ? 1 : -1, e2, u2)) { E = e2; U = u2; } else E.y = world_over_level(w, ov) + 0.15; }
+            V3 Vn = {-U.z, 0, U.x}; if (dot(Vn, T) < 0) Vn = Vn * -1.0;           // level, away from the bridge
+            const double L = E.y, lE = dot(E - fs.p, R), ur = m_max(0.5, dot(U, R));
+            const double lW = -TRACK_SPACING - 5.4, lO = 5.4, lm = -TRACK_SPACING / 2, DEEP = 5.0, WH = 3.0, GO = 0.28;
+            auto edge = [&](double l) { return E + U * ((l - lE) / ur); };       // the deck's edge, l metres right of our track
+            const double dFar = dot(edge(lm) - fs.p, T) + DEEP;                  // the house's back, so far along the line from the station's place
+            auto S = [&](double d, double l) { const Frame q = route_frame(rd, st.s + way * d); return q.p + q.r * l; };
+            auto pt = [&](V3 q, double y) { return V3{q.x - anchor.x, L + y - anchor.y, q.z - anchor.z}; };
+            auto F = [&](double l) { return edge(l) - Vn * 0.35; };              // its front, on the walk
+            auto B = [&](double l) { return S(dFar, l); };
+            const Col pane = rgb(0.20, 0.24, 0.27), door = rgb(0.14, 0.11, 0.09), band = conc, railc = rgb(0.34, 0.30, 0.25), boards = snow ? rgb(0.62, 0.62, 0.60) : rgb(0.56, 0.53, 0.47);      // (the stairs' boarding: grey boards, lighter than the decks, which in the shade were black)
+            // the walls; under the floor, beyond the deck's edge, the slab's edge and its underside
+            pface(mb, pt(F(lW), -0.3), pt(F(lO), -0.3), pt(F(lO), WH), pt(F(lW), WH), Vn * -1.0, brick);
+            pface(mb, pt(B(lW), 0), pt(B(lO), 0), pt(B(lO), WH), pt(B(lW), WH), T, brick);
+            pface(mb, pt(B(lW), -0.5), pt(B(lO), -0.5), pt(B(lO), 0), pt(B(lW), 0), T, band);
+            for (int e = 0; e < 2; e++) {
+                const double l = e ? lO : lW; const V3 n = R * (e ? 1.0 : -1.0);
+                pface(mb, pt(F(l), 0), pt(B(l), 0), pt(B(l), WH), pt(F(l), WH), n, scale(brick, 0.9));
+                pface(mb, pt(edge(l), -0.5), pt(B(l), -0.5), pt(B(l), 0), pt(edge(l), 0), n, scale(band, 0.9));
             }
-            V3 o = fs.p + fs.r * 7.5 - anchor; o.y = deck - anchor.y;
-            sbox(mb, o + V3{-2.6, 0, -2.2}, o + V3{2.6, 3.1, 2.2}, brick);
-            sbox(mb, o + V3{-3.0, 3.1, -2.6}, o + V3{3.0, 3.35, 2.6}, roof);
+            pface(mb, pt(edge(lW), -0.5), pt(edge(lO), -0.5), pt(B(lO), -0.5), pt(B(lW), -0.5), upv * -1.0, scale(band, 0.6));
+            {   // the roof: a flat slab, its eaves 0.45 m out all round
+                const double ev = 0.45; const V3 c[4] = {F(lW) - Vn * ev - U * ev, F(lO) - Vn * ev + U * ev, B(lO) + T * ev + R * ev, B(lW) + T * ev - R * ev};
+                pface(mb, pt(c[0], WH + 0.25), pt(c[1], WH + 0.25), pt(c[2], WH + 0.25), pt(c[3], WH + 0.25), upv, roof);
+                pface(mb, pt(c[0], WH), pt(c[1], WH), pt(c[2], WH), pt(c[3], WH), upv * -1.0, scale(roof, 0.6));
+                const V3 nn[4] = {Vn * -1.0, R, T, R * -1.0};
+                for (int k = 0; k < 4; k++) pface(mb, pt(c[k], WH), pt(c[(k + 1) % 4], WH), pt(c[(k + 1) % 4], WH + 0.25), pt(c[k], WH + 0.25), nn[k], scale(roof, 0.85));
+            }
+            // windows and doors, a hand's breadth proud of the walls: three windows to the tracks between the two doors to the
+            // stairs; a door and two windows to the street; a window in each end
+            auto opening = [&](V3 c, V3 al, V3 n, double hw, double y0, double y1, Col col) { const V3 o = c + n * 0.04; pface(mb, pt(o - al * hw, y0), pt(o + al * hw, y0), pt(o + al * hw, y1), pt(o - al * hw, y1), n, col); };
+            for (int k = -1; k <= 1; k++) opening(B(lm + k * 2.6), R, T, 0.5, 1.0, 2.2, pane);
+            opening(F(lm), U, Vn * -1.0, 0.65, 0.02, 2.15, door);
+            for (int k = -1; k <= 1; k += 2) opening(F(lm + k * 3.6), U, Vn * -1.0, 0.5, 1.0, 2.2, pane);
+            for (int e = 0; e < 2; e++) { const double l = e ? lO : lW; const V3 m = (F(l) + B(l)) * 0.5; opening(m, normalize(B(l) - F(l)), R * (e ? 1.0 : -1.0), 0.5, 1.0, 2.2, pane); }
+            // the posts under its back corners, outside the platforms, down into the ground
+            for (int e = 0; e < 2; e++) {
+                const V3 q = S(dFar - 0.45, e ? lO - 0.45 : lW + 0.45); const double g = world_stand(rd, q.x, q.z);
+                ppost(mb, V3{q.x - anchor.x, g - anchor.y, q.z - anchor.z}, R, T, 0.25, g - 0.5 - anchor.y, L - 0.45 - anchor.y, band);
+            }
+            // the stairs
+            double foot = dFar;
+            for (int side = -1; side <= 1; side += 2) {
+                const double l0 = side > 0 ? 3.0 : -TRACK_SPACING - 4.2, l1 = l0 + 1.2;
+                opening(B((l0 + l1) / 2), R, T, 0.5, 0.02, 2.1, door);
+                const Frame ff = route_frame(rd, st.s + way * (dFar + 6.5)); const double platY = ff.p.y + 1.05 - L, H = -platY;      // the platform's top, from the floor
+                if (H < 1.0) continue;
+                const int N = m_max(2, (int)(H / 0.19 + 0.5)); const double rise = H / N;
+                auto Q = [&](double d, double l, double y) { return pt(S(dFar + d, l), y); };
+                pface(mb, Q(0, l0, 0), Q(0, l1, 0), Q(GO, l1, 0), Q(GO, l0, 0), upv, weathered);                      // the head, at the floor's level
+                for (int k = 1; k <= N; k++) {
+                    const double d = k * GO, y = -k * rise;
+                    pface(mb, Q(d, l0, y), Q(d, l1, y), Q(d, l1, y + rise), Q(d, l0, y + rise), T, scale(weathered, 0.8));      // a riser
+                    if (k < N) pface(mb, Q(d, l0, y), Q(d, l1, y), Q(d + GO, l1, y), Q(d + GO, l0, y), upv, weathered);           // and the tread at its foot
+                }
+                // its sides: the strings along the treads' noses and the boarding under them, down to the platform; and the
+                // boarding's end under the head of the flight, below the house's floor
+                const double dNose = (N + 1) * GO, dMid = GO * (int)(N * 0.5);
+                for (int e = 0; e < 2; e++) {
+                    const double l = e ? l1 : l0; const V3 n = marked(R * (e ? 1.0 : -1.0), LIT_SEEN); const Col sc2 = boards;
+                    const u32 v0 = mb.vert(Q(0, l, 0), n, sc2); mb.vert(Q(GO, l, 0), n, sc2); mb.vert(Q(dNose, l, platY), n, sc2); mb.vert(Q(0, l, platY), n, sc2);
+                    mb.tri(v0, v0 + 1, v0 + 2); mb.tri(v0, v0 + 2, v0 + 3);
+                    // the handrail, and its posts on the string
+                    prail(mb, Q(0, l, 0.90), Q(GO, l, 0.90), 0.09, railc); prail(mb, Q(GO, l, 0.90), Q(dNose, l, platY + 0.90), 0.09, railc);
+                    for (int k = 0; k < 3; k++) { const double d = k == 0 ? GO : k == 1 ? dMid + GO : dNose, y = k == 0 ? 0 : k == 1 ? -(dMid / GO) * rise : platY; const V3 c = Q(d, l, y); ppost(mb, c, R, T, 0.045, c.y, c.y + 0.95, railc); }
+                }
+                pface(mb, Q(0, l0, platY), Q(0, l1, platY), Q(0, l1, -0.5), Q(0, l0, -0.5), T * -1.0, scale(boards, 0.9));
+                foot = m_max(foot, dFar + dNose);
+            }
+            // the lanterns: on the open part of each platform, from the foot of the stairs to its end
+            const double oa = way < 0 ? a : st.s + foot + 1.5, ob = way < 0 ? st.s - foot - 1.5 : b;
+            if (ob - oa > 5) { const int n = m_max(1, (int)((ob - oa) / 20 + 0.5)); for (int k = 0; k < n; k++) { lamp(oa + (ob - oa) * (k + 0.35) / n, 3.9, 1.05, true); lamp(oa + (ob - oa) * (k + 0.65) / n, -TRACK_SPACING - 3.9, 1.05, true); } }
         } else {
+            // (not yet published) The house and its stair stand square to the track. (They stood square to the map's north and
+            // east whatever way the line ran: at Dodge Avenue askew to their own stair.) Each face is drawn once: the walls' top
+            // and the two slabs of the roof lay in one another's faces. And the covered stair is boarded down to the bank under
+            // it, piece by piece: it was a floor and two boards from the platform straight to the house, over the bank on nothing.
+            const V3 X = normalize(V3{fs.r.x, 0, fs.r.z}), Z = normalize(V3{fs.t.x, 0, fs.t.z}), upv = {0, 1, 0};
             V3 o = fs.p + fs.r * 8.5 - anchor;
+            // a box square to the track about c: its sides, and its top and its underside where they are seen
+            auto tbox = [&](V3 c, double x0, double x1, double y0, double y1, double z0, double z1, Col col, bool top, bool under) {
+                auto Q = [&](double x, double y, double z) { return c + X * x + upv * y + Z * z; };
+                if (top) pface(mb, Q(x0, y1, z0), Q(x1, y1, z0), Q(x1, y1, z1), Q(x0, y1, z1), upv, col);
+                if (under) pface(mb, Q(x0, y0, z0), Q(x1, y0, z0), Q(x1, y0, z1), Q(x0, y0, z1), upv * -1.0, scale(col, 0.6));
+                pface(mb, Q(x1, y0, z0), Q(x1, y0, z1), Q(x1, y1, z1), Q(x1, y1, z0), X, scale(col, 0.85)); pface(mb, Q(x0, y0, z0), Q(x0, y0, z1), Q(x0, y1, z1), Q(x0, y1, z0), X * -1.0, scale(col, 0.85));
+                pface(mb, Q(x0, y0, z1), Q(x1, y0, z1), Q(x1, y1, z1), Q(x0, y1, z1), Z, scale(col, 0.75)); pface(mb, Q(x0, y0, z0), Q(x1, y0, z0), Q(x1, y1, z0), Q(x0, y1, z0), Z * -1.0, scale(col, 0.75));
+            };
             // On an embankment the house stands down at the foot of it, on the ground, with a
             // covered stair up the bank to the platform (at Dodge Avenue the line is 6 m up).
             V3 hw = fs.p + fs.r * 8.5; double gy = world_stand(rd, hw.x, hw.z);
@@ -1176,18 +1267,22 @@ static void build_stations(const World& w) {
                 for (int k = 0; k < 12 && fs.p.y - gy > 1.0; k++) { lat += 1.5; hw = fs.p + fs.r * lat; gy = world_stand(rd, hw.x, hw.z); if (k > 2 && fs.p.y - world_stand(rd, hw.x + fs.r.x * 3, hw.z + fs.r.z * 3) > fs.p.y - gy - 0.3) break; }
                 lat += 3.5; hw = fs.p + fs.r * lat; gy = world_stand(rd, hw.x, hw.z);
                 o = V3{hw.x, gy + 0.5, hw.z} - anchor;
-                V3 top = fs.p + fs.r * 4.4 - anchor + V3{0, 1.05, 0}, foot = o + fs.r * -3.2 + V3{0, 0.4, 0}, wd = fs.t * 0.9, rf = {0, 2.3, 0};
-                Col board = rgb(0.38, 0.40, 0.34);
-                mb.quad(top - wd, top + wd, foot + wd, foot - wd, weathered);
-                mb.quad(top - wd + rf, foot - wd + rf, foot + wd + rf, top + wd + rf, roof);
-                mb.quad(top - wd, foot - wd, foot - wd + rf, top - wd + rf, board);
-                mb.quad(foot + wd, top + wd, top + wd + rf, foot + wd + rf, board);
+                const V3 top = fs.p + fs.r * 4.4 + V3{0, 1.05, 0}, foot = V3{hw.x, gy + 0.9, hw.z} - X * 3.2, wd = Z * 0.9, rf = {0, 2.3, 0};      // (the world's)
+                const Col board = rgb(0.38, 0.40, 0.34); const int n = m_max(2, (int)(length(foot - top) / 3.0 + 0.5));
+                auto rel = [&](V3 q) { return q - anchor; };
+                auto base = [&](V3 q) { return V3{q.x, m_min(world_stand(rd, q.x, q.z) - 0.3, q.y - 0.05), q.z}; };      // under a point of the floor's edge: in the ground
+                for (int k = 0; k < n; k++) {
+                    const V3 c0 = top + (foot - top) * ((double)k / n), c1 = top + (foot - top) * ((double)(k + 1) / n);
+                    pface(mb, rel(c0 - wd), rel(c0 + wd), rel(c1 + wd), rel(c1 - wd), upv, weathered);
+                    pface(mb, rel(c0 - wd + rf), rel(c0 + wd + rf), rel(c1 + wd + rf), rel(c1 - wd + rf), upv, roof);
+                    for (int e = -1; e <= 1; e += 2) { const V3 a0 = c0 + wd * (double)e, a1 = c1 + wd * (double)e; pface(mb, rel(base(a0)), rel(base(a1)), rel(a1 + rf), rel(a0 + rf), Z * (double)e, board); }
+                }
             }
             double low = 1e9;                                             // (its walls down into the ground under every corner)
-            for (int ca = -1; ca <= 1; ca += 2) for (int cb = -1; cb <= 1; cb += 2) low = m_min(low, world_stand(rd, o.x + anchor.x + ca * 3.2, o.z + anchor.z + cb * 4.5) - anchor.y);
-            sbox(mb, o + V3{-3.2, m_min(-0.5, low - 0.3 - o.y), -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
-            sbox(mb, o + V3{-4.0, 3.3, -5.3}, o + V3{4.0, 3.55, 5.3}, roof);
-            sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
+            for (int ca = -1; ca <= 1; ca += 2) for (int cb = -1; cb <= 1; cb += 2) { const V3 q = o + anchor + X * (ca * 3.2) + Z * (cb * 4.5); low = m_min(low, world_stand(rd, q.x, q.z) - anchor.y); }
+            tbox(o, -3.2, 3.2, m_min(-0.5, low - 0.3 - o.y), 3.3, -4.5, 4.5, brick, false, false);
+            tbox(o, -4.0, 4.0, 3.3, 3.55, -5.3, 5.3, roof, true, true);
+            tbox(o, -2.4, 2.4, 3.55, 4.3, -3.6, 3.6, roof, true, false);
         }
     }
     if (PLAT_ENDS_ON) plat_ends_probe(mb, anchor);

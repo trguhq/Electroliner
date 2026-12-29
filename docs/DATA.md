@@ -14498,3 +14498,80 @@ wherever the Chicago & North Western's track runs beside ours. All of one cause,
   between the two real curves), on the approach to Pettibone three for one, at Harrison Street three for one. A metre or two of
   weave over a few hundred metres; a clean set of straights and curves through the same places would take them out and means the
   whole chain again.
+
+## The closed stations west of Howard Street: one face where there were two; the house beside its bridge (not yet published)
+
+The owner, 29 December 2026, riding north in the cab: "z fighting at the station at asbury ave and the station before it
+heading south and dodge ave after... z fighting. doubled models". Ridge Avenue (17.37 mi), Asbury Avenue (17.63) and
+Dodge Avenue (18.07), the first three of the 'L''s local stations closed in 1948. The published 0.3.13 shows the same.
+
+- **How it was looked for.** `ZFIGHT=k` with `SPOTS` or `SPOTW` (`tools/shot.cpp`; `soft_zfight`, `src/gfx_soft.cpp`)
+  writes the picture with every pixel in magenta where two opaque faces of different lit colours lie within k times what a
+  graphics card's 24 bits of depth can tell apart at that distance (d * d / (near * 2^24): a third of a millimetre at
+  100 m from the cab, 3 mm at 300 m; never less than 2 mm), and prints their number. `ZFIGHT_ANY=1` marks them whatever
+  their colours, which finds a thing laid twice in one place. The renderer of the tools keeps finer depths than a card, so
+  its plain pictures do not show the fault. The lines along which two faces cross (a tie's side and the ballast, a post
+  and the ground) are marked with the rest: thin lines, everywhere on the line, and no fault.
+- **What lay on what.**
+  - *Every rail of every timber platform's railing* was two faces in one place, turned opposite ways (`prail`,
+    `src/sim.cpp`): one lit by the sun, one in shade, of the same four corners but cut into triangles across the other
+    diagonal, so that no card gives the two the same depth. From the cab the two rails along the back of both platforms,
+    42 m at Ridge and Asbury and 76 m at Dodge, flickered between the lit colour and the shaded one. The same at every
+    timber deck of the line (the high platforms from Ridge Avenue to Main Street, and the low ones on posts: Downey's,
+    North Chicago Junction, Oklahoma Avenue and others), at the handrails of the steps down from a platform and at
+    those steps' strings (`station_way`).
+  - *The railing's posts* stood two in one place wherever one 5 m stretch went on in the next, and at the two back
+    corners where the railing across a platform's end meets the one along its back: each stretch set a post at both its
+    ends. Alike in colour, so unseen, but twice the faces.
+  - *The decks of the street bridges.* A street over the line comes in three pieces or more (the span and what leads up
+    to it), all laid as deck over the cut, each with its walks, its fascia and its parapet, and each ended square to
+    itself. Ridge Avenue's bend by 1.0 and 1.8 degrees where they meet, over the platforms; Asbury Avenue's by 1.7 and
+    0.7. At one edge of the deck a slit 10 to 26 cm wide with the sky through it, at the other the next piece's edge
+    standing as far out past the first's, and the fascia and the parapet in two slabs with a step between them.
+  - *The house at Ridge and Asbury* was a brick box in the middle of the roadway on the bridge, square to the map and
+    not to the street, its floor in the deck. *The stairs* were twelve treads and risers of single faces,
+    36 cm to a step, from each platform up into the underside of the deck, 3 m in from its edge: seen from behind (the
+    northbound cab at Asbury) the risers' backs were black and the treads' undersides as bright as their tops. A
+    lantern's post stood in the foot of the west flight at Ridge, and another under the bridge, its top 4.9 m over the
+    rail under a soffit some 4.5 m over it.
+  - *At Dodge Avenue* (and Crawford, Kostner, Oakton, Main) the west platform's last lantern stood up to 6 m beyond the
+    platform's end, on nothing (2 m beyond at Dodge). The house and the roof on it were three boxes square to the map,
+    whatever way the line ran (at Dodge askew to their own stair), the walls' top and the two slabs of the roof lying in
+    one another's faces. The covered stair was a floor, a roof and two boards from the platform straight to the house,
+    over the bank on nothing.
+  - *Not two faces:* the large patches the first check found on the track bed at Dodge (two frames 3 cm apart compared)
+    are the dark ties against the pale ballast there, which differ between any two frames; nothing lies twice in the
+    bed (`ZFIGHT_ANY` marks nothing on it but the lines of the ties' sides).
+- **What is drawn now.**
+  - A rail, a handrail and a string are one face each, lit on the side one sees (`LIT_SEEN`, `src/gfx.h`), and a post
+    stands once (`railing`, `platform_fitted`).
+  - Two pieces of a street that are both laid over the track, alike in kind and width, with no third street ending
+    where they meet, end on one edge there, each square to the way both run (`deck_joints`, `src/world.cpp`: the rule the
+    streets on the ground have had since `piece_joints`; the abutments' own dry run of the deck uses the same ends).
+    21 joints at nine of the main line's ten bridges, none of them bending by more than 1.8 degrees; the Evanston line
+    has no street over it.
+  - **Ridge and Asbury Avenue** (`build_stations`, kind `STATION_CUT`). The station house stood over the tracks beside
+    the street's viaduct, east of Ridge Avenue and west of Asbury Avenue (chicago-l.org, as given under "The high
+    platforms" above). It stands so now: on the platforms' side of the bridge, its front 0.35 m onto the bridge's walk and along
+    the deck's edge (`world_over_edge`), its back 5 m out and square to the tracks on two concrete posts outside the
+    platforms, its floor at the walk's level, 5.05 m or more clear over the rail under its slab. A flight of timber stairs goes
+    down from a door in its back to each platform, along the platform's back half inside the railing: 7 1/2 in risers
+    on 11 in treads between two strings, boarded in below them down to the platform (so nothing of the flight is seen
+    from underneath), a handrail each side. The lanterns stand on the open part of each platform, beyond the stairs: one
+    to a platform at both.
+    ASSUMED: all of it but the place. No photograph of either house was found; one storey of brick under a flat roof,
+    as wide as the two platforms, a door and two windows to the street, three windows to the tracks, is a stand-in, and
+    so are stairs open to the sky (those of the 'L' were more often roofed).
+  - **Dodge Avenue and the four stations beyond** (`STATION_GRADE`). No lantern beyond a platform's end. The house and
+    its stair stand square to the track, each face drawn once; the covered stair is boarded down to the bank under it,
+    piece by piece. The house's place and form are as they were (a stand-in: Dodge's stood at the street under the
+    viaduct, the others between the tracks, as said above).
+- **Checked** by pictures before and after from the same places, with the marks: the cab going north before, in and
+  beyond each of the three stations (in pixels of 1280 by 720 marked: Ridge 733, 10,298 and 1,461 before, 229, 1,115 and
+  800 after; Asbury 2,072, 1,310 and 1,085 before, 1,692, 1,037 and 864 after; Dodge 1,360, 1,771 and 784 before, 1,183,
+  1,525 and 463 after; what is left is the lines of the ties' sides), the three from above, Oklahoma Avenue's west
+  platform, the bridges at Ridge, Asbury and Chicago Avenue from straight above, and Ridge at night.
+- **Left.** Where Howell Avenue and Rawson Avenue cross on their bridge (85.13 mi) the two streets' decks lie in one
+  plane, one on the other, as before: `ZFIGHT_ANY` marks the whole crossing from above. It is seen from above only, not
+  from a train, and is not put right here. The islands of Dodge Avenue to Main Street are still two side platforms
+  (above). The tools' check has not been run along the whole line.
