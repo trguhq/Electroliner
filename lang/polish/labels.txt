@@ -235,6 +235,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
 keys.power = moc
 keys.brake = hamulec
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = jazda, pozycja w górę
+# S or the down arrow takes the controller down one point.
+keys.adv_down = pozycja w dół
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = hamuj
+keys.adv_release = luzuj hamulec
 # The emergency brake.
 keys.emergency = hamowanie nagłe
 keys.horn = syrena/gwizdawka
@@ -328,6 +335,11 @@ pad.faster = Szybciej
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = moc
 pad.brake_word = hamulec
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = jazda +
+pad.adv_down = jazda −
+pad.adv_apply = hamulec +
+pad.adv_release = hamulec −
 
 
 # === Help (under the text of help.md) ===
@@ -350,6 +362,22 @@ hud.power = moc {n}%
 hud.brake = hamulec {n}%
 hud.coasting = wybieg
 hud.emergency = HAMOWANIE NAGŁE
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = zero
+hud.ctl_series = szeregowo
+hud.ctl_series_parallel = szeregowo-równolegle
+hud.ctl_parallel = równolegle
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = osłabienie pola
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = luzowanie
+hud.bv_lap = odcięcie
+hud.bv_service = hamowanie
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = hamulec {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = wyłącznik otwarty: nastawnik na zero
 hud.stopped = Postój: {station}
 hud.arrived = U celu: {station}
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -568,6 +596,8 @@ set.names_towers = Nazwy nastawni
 set.simulation = Symulacja
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = Ruch pociągów „L”
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = Sterowanie zaawansowane
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Mały
 set.traffic_medium = Średni

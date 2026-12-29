@@ -235,6 +235,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
 keys.power = 牵引
 keys.brake = 制动
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = 牵引，升一级
+# S or the down arrow takes the controller down one point.
+keys.adv_down = 降一级
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = 制动
+keys.adv_release = 缓解
 # The emergency brake.
 keys.emergency = 紧急制动
 keys.horn = 鸣笛
@@ -328,6 +335,11 @@ pad.faster = 加速
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = 牵引
 pad.brake_word = 制动
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = 牵引 +
+pad.adv_down = 牵引 −
+pad.adv_apply = 制动 +
+pad.adv_release = 制动 −
 
 
 # === Help (under the text of help.md) ===
@@ -350,6 +362,22 @@ hud.power = 牵引 {n}%
 hud.brake = 制动 {n}%
 hud.coasting = 惰行
 hud.emergency = 紧急制动
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = 断开
+hud.ctl_series = 串联
+hud.ctl_series_parallel = 串并联
+hud.ctl_parallel = 并联
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = 磁场削弱
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = 缓解
+hud.bv_lap = 保压
+hud.bv_service = 常用制动
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = 制动 {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = 断路器跳开：控制器回零
 hud.stopped = 停靠 {station}
 hud.arrived = 到达 {station}
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -568,6 +596,8 @@ set.names_towers = 信号楼名称
 set.simulation = 模拟
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = “L”列车密度
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = 高级操纵
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = 低
 set.traffic_medium = 中

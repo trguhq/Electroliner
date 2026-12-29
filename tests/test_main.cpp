@@ -654,7 +654,9 @@ static void test_sound() {
         Frame f = train_frame(s.train, rd, 2.0);
         sound_update(s, f.p + V3{0, 2.5, 0}, f.r, V3{0, 1, 0}, 0.05);
         const float* h = sim_sound();
-        if (m_abs(h[SND_SPEED] - m_abs(s.train.v)) > 0.01 || m_abs(h[SND_POWER] - 0.6) > 0.01 || h[SND_BRAKE] != 0 || h[SND_INSIDE] != 1) wrong = true;
+        // (the power is the motors' load: their current on the point the lever has the controller on, and the brake the brake cylinder's: src/control.h)
+        const Control& ct = s.ctl; const double load = ct.point <= 0 ? 0 : ct.point == control_points(ct.kind) && m_abs(s.train.v) >= train_base_speed() ? 1 : m_clamp(ct.amps, 0, 1);
+        if (m_abs(h[SND_SPEED] - m_abs(s.train.v)) > 0.01 || (i > 200 && (ct.point != 11 || h[SND_POWER] <= 0)) || m_abs(h[SND_POWER] - load) > 0.01 || m_abs(h[SND_BRAKE] - m_clamp(ct.cyl, 0, 1)) > 0.01 || h[SND_INSIDE] != 1) wrong = true;
         for (int k = 0; k < (int)h[SND_N]; k++) {
             const float* q = h + SND_HEAD + k * SND_W;
             if ((int)q[0] != 1000 || (int)q[1] != SND_CROSSING) continue;
@@ -823,6 +825,92 @@ static void test_branches() {
 // the other cab at once and the train stands where it stood, on the same track, facing the other way (route_wrong, which the
 // page is told of); changed again, it is as it was. With the brake off, or moving, nothing happens. On the other direction's
 // track it goes no nearer the Loop than 80 m.
+// The controller and the brake valve (src/control.h): the lever on them gets each train away as it always did; by hand each
+// point is taken and each position of the valve; a point taken too soon opens the breaker.
+// The last southbound signal before the 'L' at Howard Street answers for the railroad's own track only: a North Shore train
+// far down the 'L' does not hold it at red; one between it and Howard Street does.
+static void test_last_signal() {
+    sim_init(); Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
+    const SceneData& sc = *s.world.scene; int last = -1;
+    for (int i = 0; i < sc.nsignals; i++) if (sc.signals[i].dir < 0 && sc.signals[i].s > ROUTE_HOWARD && (last < 0 || sc.signals[i].s < sc.signals[last].s)) last = i;
+    CHECK(last >= 0, "there is a southbound signal north of Howard Street");
+    if (last < 0) return;
+    const double at = sc.signals[last].s;
+    s.train.s = at + 600; s.train.dir = -1; s.train.v = 0; world_update(s.world, s.train.s, 0); sim_step(0.05);
+    for (NslTrain& o : s.nsl.trains) o.live = false;
+    CHECK(sim_block_aspect(last) == 0, "the last southbound signal (%.2f mi) is green with the line clear (%d)", at / 1609.344, sim_block_aspect(last));
+    const bool was = s.nsl.on; s.nsl.on = true;
+    NslTrain& o = s.nsl.trains[0]; o = NslTrain{}; o.live = true; o.dir = -1; o.s = ROUTE_HOWARD - 9000; o.v = 0; o.cars = 4;
+    CHECK(sim_block_aspect(last) == 0, "a North Shore train nine kilometres down the 'L' does not hold it at red (%d)", sim_block_aspect(last));
+    o.s = (at + ROUTE_HOWARD) / 2;
+    CHECK(sim_block_aspect(last) == 2, "one between it and Howard Street does (%d)", sim_block_aspect(last));
+    o.live = false; s.nsl.on = was;
+}
+static void test_controls() {
+    const char* names[CTL_KINDS] = {"the Electroliner", "four steel coaches", "six 4000-series cars", "459", "458", "455", "453"};
+    for (int k = 0; k < CTL_KINDS; k++) {
+        if (k == CTL_ELECTROLINER) train_use(TRAIN_ELECTROLINER, 0); else if (k == CTL_COACH) train_use(TRAIN_COACHES, 4); else if (k == CTL_CTA) train_use(TRAIN_CTA, 6);
+        else { const double locos = k == CTL_453 ? 45000 : k == CTL_455 ? 59000 : 91000; train_use_freight(locos, locos + (k == CTL_458 ? 1500000 : 400000), 20); }
+        const double vb = train_base_speed(), m = train_inertia_mass(), goal = 0.9 * train_spec().balance; const int P = control_points(k);
+        double told = 0, tnew = 0, most = 0; bool em = false;
+        { double v = 0; for (; v < goal && told < 3000; told += 1.0 / 120) v += (train_tractive(v, 1) - train_resistance(v)) / m / 120; }
+        { Control c; control_use(c, k); double v = 0; for (; v < goal && tnew < 3000; tnew += 1.0 / 120) { control_step(c, v, 1, em, 1.0 / 120); most = m_max(most, c.amps); v = m_max(0.0, v + (c.effort - train_resistance(v)) / m / 120); }
+          CHECK(c.point == P && control_running(k, P), "%s: the lever at full brings the controller to its last point (%d of %d)", names[k], c.point, P); }
+        CHECK(m_abs(tnew - told) < 0.02 * told + 0.5, "%s: with the lever on the controller it reaches nine tenths of its balancing speed in %.1f s (as it always did: %.1f)", names[k], tnew, told);
+        CHECK(most < 1.75, "%s: the lever never takes a point at more than the breaker bears (%.2f of the notching current)", names[k], most);
+        // by hand, at a stand
+        Control c; control_use(c, k); c.advanced = true; em = false;
+        const CtlSpec& cs = control_spec(k);
+        control_step(c, 0, 0, em, 0.1);
+        CHECK(c.cyl > 0.99 && c.decel > 0.99 * train_spec().brake && c.effort == 0, "%s: a run begins with the brake on and the controller off", names[k]);
+        if (cs.brake == BRAKE_LAP) {
+            control_valve(c, -1, em); CHECK(c.valve == BV_LAP, "%s: the valve goes from service to lap", names[k]);
+            const double held = c.cyl; for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60); CHECK(c.cyl == held, "%s: lap holds the brake as it is", names[k]);
+            control_valve(c, -1, em); for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60); CHECK(c.valve == BV_RELEASE && c.cyl == 0, "%s: release lets the brake off (%.2f)", names[k], c.cyl);
+            control_valve(c, 1, em); control_valve(c, 1, em); for (int i = 0; i < 30; i++) control_step(c, 0, 0, em, 1.0 / 60); CHECK(c.valve == BV_SERVICE && c.cyl > 0.05 && c.cyl < 0.9, "%s: service fills the cylinder by degrees (%.2f after half a second)", names[k], c.cyl);
+            control_valve(c, 1, em); CHECK(c.valve == BV_EMERGENCY && em, "%s: the valve's last position is the emergency brake", names[k]);
+            em = false; control_valve(c, -1, em); control_valve(c, -1, em); control_valve(c, -1, em); for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
+        } else {
+            for (int i = 0; i < 4; i++) control_valve(c, -1, em); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == BRAKE_STEPS - 4 && m_abs(c.cyl - 0.5) < 1e-6, "%s: the handle half back is half the brake (%.2f)", names[k], c.cyl);
+            for (int i = 0; i < 5; i++) control_valve(c, 1, em); CHECK(c.step == BRAKE_STEPS + 1 && em, "%s: the handle past full service is the emergency brake", names[k]);
+            em = false; for (int i = 0; i < 12; i++) control_valve(c, -1, em); for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
+        }
+        CHECK(c.cyl == 0 && !em, "%s: the brake is off again (%.2f)", names[k], c.cyl);
+        control_notch(c, 1); for (int i = 0; i < 60; i++) control_step(c, 0, 0, em, 1.0 / 60);
+        CHECK(c.handle == 1 && c.point == 1 && c.effort > 0.2 * train_start_effort() && c.effort < 0.8 * train_start_effort() && !c.tripped, "%s: the first point is a gentle pull (%.2f of the full starting pull)", names[k], c.effort / train_start_effort());
+        for (int i = 0; i < cs.handle; i++) control_notch(c, 1);
+        CHECK(c.handle == cs.handle, "%s: the handle stops at its last place (%d of %d)", names[k], c.handle, cs.handle);
+        for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+        if (cs.handle >= P) CHECK(c.tripped && c.effort == 0 && c.point == 0, "%s: thrown to the last point at a stand, the breaker opens (point %d, current %.2f)", names[k], c.point, c.amps);
+        else CHECK(!c.tripped && c.point > 1 && c.point < P && c.amps < 1.75, "%s: its equipment takes the points itself, by the current, and waits at a stand (point %d of %d, current %.2f)", names[k], c.point, P, c.amps);
+        for (int i = 0; i < cs.handle; i++) control_notch(c, -1); control_step(c, 0, 0, em, 1.0 / 60);
+        CHECK(c.handle == 0 && !c.tripped && c.point == 0, "%s: the controller at off closes the breaker", names[k]);
+        CHECK(control_circuit(k, 1) == CTL_SERIES && control_circuit(k, P) == (cs.tap ? CTL_FIELD_TAP : CTL_PARALLEL) && !control_running(k, 1), "%s: the first point is in series with resistance, the last %s", names[k], cs.tap ? "the field tap" : "full parallel");
+    }
+    CHECK(control_points(CTL_ELECTROLINER) == 18 && control_points(CTL_COACH) == 11 && control_points(CTL_CTA) == 12, "the Electroliner's controller has 18 points, the coaches' 11, the 4000s' group 12 steps (%d, %d, %d)", control_points(CTL_ELECTROLINER), control_points(CTL_COACH), control_points(CTL_CTA));
+    // in the simulator: the keys, the display's figures, and the lever as it was when the switch is off
+    sim_init(); Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
+    s.train.s = 60000; s.train.dir = 1; s.train.v = 0; world_update(s.world, s.train.s, 0); sim_step(0.05);
+    sim_advanced(true); sim_step(0.05);
+    CHECK(s.hud[HUD_CTL_ADVANCED] == 1 && s.hud[HUD_CTL_POINTS] == 18 && s.hud[HUD_CTL_POINT] == 0 && s.hud[HUD_BRAKE_KIND] == BRAKE_SELF && s.hud[HUD_BRAKE_POS] == BRAKE_STEPS && s.hud[HUD_BRAKE_CYL] > 0.99, "advanced controls on at a stand: controller off, brake on (point %g of %g, valve %g, cylinder %.2f)", s.hud[HUD_CTL_POINT], s.hud[HUD_CTL_POINTS], s.hud[HUD_BRAKE_POS], s.hud[HUD_BRAKE_CYL]);
+    sim_key(KEY_POWER, 1); sim_key(KEY_POWER, 0); for (int i = 0; i < 40; i++) sim_step(0.05);
+    CHECK(s.hud[HUD_CTL_POINT] == 1 && s.train.v == 0, "a point taken against the brake: the train stands (point %g, %.2f m/s)", s.hud[HUD_CTL_POINT], s.train.v);
+    for (int i = 0; i < BRAKE_STEPS; i++) { sim_key(KEY_BRAKE_RELEASE, 1); sim_key(KEY_BRAKE_RELEASE, 0); }
+    for (int i = 0; i < 200; i++) { if (i % 40 == 10 && s.hud[HUD_CTL_POINT] < 5) { sim_key(KEY_POWER, 1); sim_key(KEY_POWER, 0); } sim_step(0.05); }
+    CHECK(s.train.v > 1 && s.hud[HUD_CTL_POINT] >= 4 && s.hud[HUD_CTL_CIRCUIT] == CTL_SERIES && s.hud[HUD_BRAKE_CYL] == 0 && s.hud[HUD_CTL_TRIPPED] == 0 && s.train.lever > 0, "brake off and four points taken: it moves (%.1f m/s on point %g)", s.train.v, s.hud[HUD_CTL_POINT]);
+    for (int i = 0; i < 6; i++) { sim_key(KEY_BRAKE, 1); sim_key(KEY_BRAKE, 0); }
+    for (int i = 0; i < BRAKE_STEPS; i++) { sim_key(KEY_BRAKE_APPLY, 1); sim_key(KEY_BRAKE_APPLY, 0); }
+    for (int i = 0; i < 600 && s.train.v > 0; i++) sim_step(0.05);
+    CHECK(s.train.v == 0 && s.hud[HUD_CTL_POINT] == 0 && s.hud[HUD_BRAKE_CYL] > 0.99 && s.train.lever < -0.99, "controller off and full service: it stops (%.1f m/s, cylinder %.2f)", s.train.v, s.hud[HUD_BRAKE_CYL]);
+    sim_advanced(false); sim_step(0.05);
+    sim_key(KEY_POWER, 1); for (int i = 0; i < 400; i++) sim_step(0.05); sim_key(KEY_POWER, 0);
+    CHECK(s.hud[HUD_CTL_ADVANCED] == 0 && s.train.v > 5 && s.train.lever > 0.99 && s.hud[HUD_CTL_POINT] >= 8, "switched off, the lever works the controller as before (%.1f m/s, lever %.2f, point %g)", s.train.v, s.train.lever, s.hud[HUD_CTL_POINT]);
+    sim_key(KEY_BRAKE, 1); for (int i = 0; i < 1200 && s.train.v > 0; i++) sim_step(0.05); sim_key(KEY_BRAKE, 0);
+    CHECK(s.train.v == 0 && s.train.lever < -0.99, "and the lever's brake stops it (%.1f m/s)", s.train.v);
+}
 static void test_change_ends() {
     sim_init();
     Sim& s = sim_get();
@@ -1002,7 +1090,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_last_signal(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

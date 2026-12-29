@@ -235,6 +235,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
 keys.power = тяга
 keys.brake = тормоз
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = тяга, позиция вверх
+# S or the down arrow takes the controller down one point.
+keys.adv_down = позиция вниз
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = тормозить
+keys.adv_release = отпустить тормоз
 # The emergency brake.
 keys.emergency = экстренный тормоз
 keys.horn = гудок/свисток
@@ -328,6 +335,11 @@ pad.faster = Быстрее
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = тяга
 pad.brake_word = тормоз
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = тяга +
+pad.adv_down = тяга −
+pad.adv_apply = тормоз +
+pad.adv_release = тормоз −
 
 
 # === Help (under the text of help.md) ===
@@ -350,6 +362,22 @@ hud.power = тяга {n} %
 hud.brake = тормоз {n} %
 hud.coasting = выбег
 hud.emergency = ЭКСТРЕННОЕ ТОРМОЖЕНИЕ
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = ноль
+hud.ctl_series = последовательно
+hud.ctl_series_parallel = послед.-параллельно
+hud.ctl_parallel = параллельно
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = ослабление поля
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = отпуск
+hud.bv_lap = перекрыша
+hud.bv_service = торможение
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = тормоз {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = выключатель отключён: контроллер на ноль
 hud.stopped = Стоянка: {station}
 hud.arrived = Вы прибыли: {station}
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -568,6 +596,8 @@ set.names_towers = Названия постов централизации
 set.simulation = Симуляция
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = Движение поездов «L»
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = Расширенное управление
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Слабое
 set.traffic_medium = Среднее

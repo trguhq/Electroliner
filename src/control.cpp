@@ -74,7 +74,7 @@ static double point_amps(int point, double v) {
     const Point& p = PT[point];
     double lo = 1e-3, hi = p.r > 1e-9 ? m_min(1 / p.r, 4.0) : 4.0;
     if (point_speed(p, hi) >= v) return hi;
-    for (int k = 0; k < 40; k++) { const double mid = (lo + hi) / 2; if (point_speed(p, mid) > v) lo = mid; else hi = mid; }
+    for (int k = 0; k < 26; k++) { const double mid = (lo + hi) / 2; if (point_speed(p, mid) > v) lo = mid; else hi = mid; }
     return (lo + hi) / 2;
 }
 static double point_effort(int point, double v, double amps) {
@@ -97,11 +97,11 @@ static void power_step(Control& c, double v, int target, bool byCurrent, double 
 }
 // how long the train takes from a stand to a little past its base speed on level track: as it always did, and with the
 // lever working the controller at the current `up`
-static double time_to_base(double up) {
-    const double m = train_inertia_mass(), goal = train_base_speed() * 1.08, h = 1.0 / 60; double v = 0, t = 0;
-    if (up < 0) { for (; v < goal && t < 600; t += h) v += (train_tractive(v, 1) - train_resistance(v)) / m * h; return t; }
+static double time_to_base(double up, double most) {
+    const double m = train_inertia_mass(), goal = train_base_speed() * 1.08, h = 1.0 / 30; double v = 0, t = 0;
+    if (up < 0) { for (; v < goal && t < most; t += h) v += (train_tractive(v, 1) - train_resistance(v)) / m * h; return t; }
     Control c; c.up = up;
-    for (; v < goal && t < 600; t += h) { power_step(c, v, NPT, true, h); v = m_max(0.0, v + (point_effort(c.point, v, c.amps) - train_resistance(v)) / m * h); }
+    for (; v < goal && t < most; t += h) { power_step(c, v, NPT, true, h); v = m_max(0.0, v + (point_effort(c.point, v, c.amps) - train_resistance(v)) / m * h); }
     return t;
 }
 void control_use(Control& c, int kind) {
@@ -114,8 +114,8 @@ void control_use(Control& c, int kind) {
     lay_points(kind);
     // the lever takes each point as the current falls to `up`: the one that brings the train to its base speed in the time
     // it always took (the pull then saws about the full starting pull instead of standing on it)
-    const double was = time_to_base(-1); double lo = 0.5, hi = 1.4;
-    for (int k = 0; k < 14; k++) { const double mid = (lo + hi) / 2; if (time_to_base(mid) > was) lo = mid; else hi = mid; }
+    const double was = time_to_base(-1, 900); double lo = 0.5, hi = 1.4;
+    for (int k = 0; k < 12; k++) { const double mid = (lo + hi) / 2; if (time_to_base(mid, was * 1.5 + 5) > was) lo = mid; else hi = mid; }
     c.up = (lo + hi) / 2;
     if (fresh) control_reset(c);
 }

@@ -235,6 +235,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
 keys.power = ισχύς
 keys.brake = φρένο
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = έλξη, μία βαθμίδα πάνω
+# S or the down arrow takes the controller down one point.
+keys.adv_down = μία βαθμίδα κάτω
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = πέδηση
+keys.adv_release = λύση πέδης
 # The emergency brake.
 keys.emergency = φρένο ανάγκης
 keys.horn = κόρνα ή σφυρίχτρα
@@ -328,6 +335,11 @@ pad.faster = Πιο γρήγορα
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = ισχύς
 pad.brake_word = φρένο
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = έλξη +
+pad.adv_down = έλξη −
+pad.adv_apply = πέδη +
+pad.adv_release = πέδη −
 
 
 # === Help (under the text of help.md) ===
@@ -350,6 +362,22 @@ hud.power = ισχύς {n}%
 hud.brake = φρένο {n}%
 hud.coasting = ελεύθερη κύλιση
 hud.emergency = ΦΡΕΝΟ ΑΝΑΓΚΗΣ
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = εκτός
+hud.ctl_series = σειρά
+hud.ctl_series_parallel = σειρά-παράλληλα
+hud.ctl_parallel = παράλληλα
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = εξασθένηση πεδίου
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = λύση
+hud.bv_lap = συγκράτηση
+hud.bv_service = πέδηση
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = πέδη {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = διακόπτης ανοιχτός: χειριστήριο στο μηδέν
 hud.stopped = Στάση: {station}
 hud.arrived = Άφιξη: {station}
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -568,6 +596,8 @@ set.names_towers = Ονόματα κλειδουχείων
 set.simulation = Προσομοίωση
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = Κίνηση τρένων του 'L'
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = Προηγμένος χειρισμός
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Χαμηλή
 set.traffic_medium = Μέτρια

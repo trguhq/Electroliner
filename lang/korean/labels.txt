@@ -235,6 +235,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
 keys.power = 동력
 keys.brake = 제동
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = 역행, 한 단 올림
+# S or the down arrow takes the controller down one point.
+keys.adv_down = 한 단 내림
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = 제동 체결
+keys.adv_release = 제동 완해
 # The emergency brake.
 keys.emergency = 비상 제동
 keys.horn = 기적
@@ -328,6 +335,11 @@ pad.faster = 빠르게
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = 동력
 pad.brake_word = 제동
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = 역행 +
+pad.adv_down = 역행 −
+pad.adv_apply = 제동 +
+pad.adv_release = 제동 −
 
 
 # === Help (under the text of help.md) ===
@@ -350,6 +362,22 @@ hud.power = 동력 {n}%
 hud.brake = 제동 {n}%
 hud.coasting = 타행
 hud.emergency = 비상 제동
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = 끔
+hud.ctl_series = 직렬
+hud.ctl_series_parallel = 직병렬
+hud.ctl_parallel = 병렬
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = 약계자
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = 완해
+hud.bv_lap = 랩
+hud.bv_service = 상용
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = 제동 {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = 차단기 열림: 제어기를 0으로
 hud.stopped = {station} 정차 중
 hud.arrived = {station} 도착
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -568,6 +596,8 @@ set.names_towers = 신호취급소 이름
 set.simulation = 시뮬레이션
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = ‘L’ 열차 운행량
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = 고급 조작
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = 적음
 set.traffic_medium = 중간

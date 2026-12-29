@@ -235,6 +235,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
 keys.power = tração
 keys.brake = freio
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = tração, um ponto acima
+# S or the down arrow takes the controller down one point.
+keys.adv_down = um ponto abaixo
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = aplicar o freio
+keys.adv_release = soltar o freio
 # The emergency brake.
 keys.emergency = emergência
 keys.horn = buzina ou apito
@@ -328,6 +335,11 @@ pad.faster = Mais rápido
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = tração
 pad.brake_word = freio
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = tração +
+pad.adv_down = tração −
+pad.adv_apply = freio +
+pad.adv_release = freio −
 
 
 # === Help (under the text of help.md) ===
@@ -350,6 +362,22 @@ hud.power = tração {n}%
 hud.brake = freio {n}%
 hud.coasting = por inércia
 hud.emergency = EMERGÊNCIA
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = desligado
+hud.ctl_series = série
+hud.ctl_series_parallel = série-paralelo
+hud.ctl_parallel = paralelo
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = campo reduzido
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = alívio
+hud.bv_lap = recobrimento
+hud.bv_service = serviço
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = freio {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = disjuntor aberto: controlador em zero
 hud.stopped = Parado em {station}
 hud.arrived = Chegou a {station}
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -568,6 +596,8 @@ set.names_towers = Nomes das cabines de sinalização
 set.simulation = Simulação
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = Tráfego de trens do 'L'
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = Controles avançados
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Baixo
 set.traffic_medium = Médio

@@ -1637,6 +1637,15 @@ static int signal_beyond(const SceneData& sc, int i) {
     for (int k = i + d; k >= 0 && k < sc.nsignals; k += d) if (sc.signals[k].dir == d) return k;
     return -1;
 }
+// Where the block of the last signal of a direction ends. Southbound the railroad's own signals end where its track joins the
+// 'L' at Howard Street: from there to Roosevelt Road its trains run on the 'L', by that line's rules. The last southbound signal's
+// block ran on without end, so that any North Shore train anywhere on the 'L' south of it, sixteen miles of line, held it at
+// red and the one before it at yellow (the owner, 29 December 2026: "red signal at end of north shore line before howard
+// street but no train ahead"; it came to be seen once the trains ahead were no longer taken off the line, 0.3.20).
+static double signals_end(double from, int dir) {
+    if (dir > 0) return 1e9;
+    return LINE == LINE_MAIN && from > ROUTE_HOWARD + 1 ? ROUTE_HOWARD : -1e9;
+}
 // what signal i shows trains of its own direction, 0 green, 1 yellow, 2 red: red with a train in the block beyond it (to the next signal
 // of its direction), yellow with one in the block after. The player's own train counts where the signal is of its direction.
 static int block_aspect_other(const SceneData& sc, int i, int dir);
@@ -1645,8 +1654,7 @@ static int block_aspect(const SceneData& sc, int i, const Train& t) {
     if (d != t.dir) return block_aspect_other(sc, i, d);
     double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
     const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
-    const double far = d > 0 ? 1e9 : -1e9;
-    const double A = sc.signals[i].s, B = j < 0 ? far : sc.signals[j].s, C = k < 0 ? far : sc.signals[k].s;      // this signal, the next, and the one after
+    const double A = sc.signals[i].s, B = j < 0 ? signals_end(A, d) : sc.signals[j].s, C = j < 0 ? B : k < 0 ? signals_end(B, d) : sc.signals[k].s;      // this signal, the next, and the one after
     double a = A, b = B, c = C;
     if (d < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
     if (hi >= a && lo < b) return 2;
@@ -1661,8 +1669,7 @@ int sim_block_aspect(int i) { return block_aspect(*g->world.scene, i, g->train);
 // a signal of the other track's direction: it answers to the other trains running that way
 static int block_aspect_other(const SceneData& sc, int i, int dir) {
     const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
-    const double far = dir > 0 ? 1e9 : -1e9;
-    const double A = sc.signals[i].s, B = j < 0 ? far : sc.signals[j].s, C = k < 0 ? far : sc.signals[k].s;
+    const double A = sc.signals[i].s, B = j < 0 ? signals_end(A, dir) : sc.signals[j].s, C = j < 0 ? B : k < 0 ? signals_end(B, dir) : sc.signals[k].s;
     if (nsl_occupies(g->nsl, dir, m_min(A, B), m_max(A, B))) return 2;
     if (nsl_occupies(g->nsl, dir, m_min(B, C), m_max(B, C))) return 1;
     return 0;

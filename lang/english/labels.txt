@@ -236,6 +236,13 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type, in lines and in three columns side by side: the shorter the better, no capitals.
 keys.power = power
 keys.brake = brake
+# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+keys.adv_up = power, a point up
+# S or the down arrow takes the controller down one point.
+keys.adv_down = a point down
+# D or the right arrow moves the brake valve one position toward applying the brake; A or the left arrow one toward letting it off.
+keys.adv_apply = brake on
+keys.adv_release = brake off
 # The emergency brake.
 keys.emergency = emergency
 keys.horn = horn or whistle
@@ -329,6 +336,11 @@ pad.faster = Faster
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = power
 pad.brake_word = brake
+# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+pad.adv_up = power +
+pad.adv_down = power −
+pad.adv_apply = brake +
+pad.adv_release = brake −
 
 
 # === Help (under the text of help.md) ===
@@ -351,6 +363,22 @@ hud.power = power {n}%
 hud.brake = brake {n}%
 hud.coasting = coasting
 hud.emergency = EMERGENCY
+# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
+hud.ctl = {circuit} {n}/{of}
+hud.ctl_off = off
+hud.ctl_series = series
+hud.ctl_series_parallel = series-parallel
+hud.ctl_parallel = parallel
+# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
+hud.ctl_tap = field tap
+# The brake valve's positions: letting the brake off; holding it as it is; applying it.
+hud.bv_release = release
+hud.bv_lap = lap
+hud.bv_service = service
+# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
+hud.bv_step = brake {n}/8
+# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
+hud.breaker = breaker open: controller to off
 hud.stopped = Stopped at {station}
 hud.arrived = Arrived at {station}
 # How far along the line the train is: 12.34 of 88.90 mi.
@@ -569,6 +597,8 @@ set.names_towers = Switch tower names
 set.simulation = Simulation
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = 'L' train traffic
+# A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
+set.advanced = Advanced controls
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Low
 set.traffic_medium = Medium

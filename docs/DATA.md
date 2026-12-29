@@ -15117,3 +15117,75 @@ track when its ends are changed out on the line, and the WRONG WAY notice no lon
 - Cabs, lights and poles: the train is drawn from the end that leads, so the headlight, the markers, the raised poles and
   the driver's cab change with the ends by themselves. Rendered before and after at mile 37.3 and seen in the built page
   on a desk and in phone emulation (the other main track lies on the right after the change, where it lay on the left).
+
+## The controller and the brake valve (advanced controls, 29 December 2026)
+
+The owner: "we want to add an 'advanced controls' mode in options where we simulate more of the train. For the controls, the
+Electroliner has 18 points on its controller which is a Westinghouse XMA1 and the 700 series has 11 with a Westinghouse 28A.
+Each is different with where they go into series, parallel, etc. They use pretty standard train brake stands (release, lap,
+apply, emergency)"; then "all seven from the start", "d apply a release", the arrows as well as W A S D, the readout to have
+"another axis", and "perhaps it would be appropriate to incorporate the behavior of the throttle in the simple controls
+throttles as well".
+
+**What is known.**
+- Steel coaches (the roster of the museum that keeps cars 714 and 757): control HLF-28A3, brakes AMU, four Westinghouse 557R5
+  motors, a DH-25 compressor. By the maker's letters as a restorers' notebook gives them (H hand acceleration, L line power,
+  F field tap, B battery power, A automatic acceleration): hand acceleration, line power, field tap.
+- Electroliner (the same roster, set 801-802): control HB-XMA1, brakes HSC, eight Westinghouse 1443B motors of 125 hp, three
+  DH-25 compressors. HB: hand acceleration, battery power. "Electrically, the Electroliner is a pair of four-motor cars with an
+  idler truck in the center."
+- 4000-series cars (chicago-l.org's roster page): "a twelve step electro-pneumatic control group"; "automatic air brakes
+  similar to that used on railroad cars". Whether the group notched itself is not said there.
+- The owner's two counts of points: 18 and 11.
+- Not found: which points are series, parallel or field tap on either controller, the resistance on each, the brake valves'
+  own types and positions, anything of the locomotives' control. Two searches and seven pages read; the diagrams the notebook
+  shows are pictures without a legend.
+
+**What was made (src/control.h, src/control.cpp): one engine for every train.**
+- A controller is groupings of the motors (the share of the line's voltage on each motor circuit: half in series, all of it
+  in parallel; a quarter, a half and all of it on 459 and 458), each with so many points, the last of each without
+  resistance (a point that may be run on), and on the coaches one more point with the fields tapped.
+- The motors: pull goes as the current to the power 1.4; at a given current the speed goes as the voltage across the motor,
+  less what the resistance in circuit drops; with the fields tapped the same current pulls 1/1.18 as much and turns 1.18
+  times as fast. The top point's own curve is the train's as it always was (`train_tractive`), so nothing changes above
+  the base speed at full power. Resistance goes out in equal steps within a grouping; the first point is a gentle switching
+  point (0.6 of the notching current at a stand); a new grouping's first point is laid out to be taken as the current falls
+  to 0.85 and to give 1.15.
+- The breaker: a point taken at more than 1.8 times the notching current opens the line breaker (no pull), and the
+  controller must go to off to close it. The lever never does this; a hand can.
+- The brake: a brake cylinder that fills and empties at a rate. A lap valve (release, lap, service, emergency) on the coaches,
+  the 4000s and the locomotives; a self-lapping valve on the Electroliner (the handle's place is the brake, in eighths, and
+  past the last the emergency brake). Seconds to a full service application and to let it off: Electroliner 1.4 and 1.8,
+  coaches 2.5 and 3.0, 4000s 3.0 and 4.0, 459 and 458 4.0 and 7.0, 455 4.0 and 6.0, 453 3.5 and 5.0.
+- **ASSUMED, all of it but the names and the two counts:** the Electroliner ten points in series and eight in parallel; the
+  coaches five, five and the field tap; the 4000s six and six taken by the equipment itself under a current limit, with a
+  handle of three positions (switching, series, parallel); 459 and 458 eight, seven and seven; 455 six and five; 453 five and
+  four; that HSC means a self-lapping valve on the Electroliner (the owner remembers an ordinary stand on both: it is one
+  number in the table to change); every rate and current. The locomotives have one brake handle for the whole train: the
+  engine's own brake and the slow train brake of a long freight are not made yet.
+
+**The lever (simple controls) works the same engine.** It takes each point as the current falls to a figure fitted to the
+train (`Control::up`, 0.89 to 0.95), the one that brings it to its base speed in the time it always took: the pull then
+saws about the full starting pull (current 0.9 to 1.2, to 1.5 on the coaches' five points) instead of standing on it. Its
+brake side fills and empties the same cylinder. `CTLTAB=1 build/shot <dir> none` prints every train's points and compares:
+times to half, once and one and a half times the base speed and to nine tenths of the balancing speed agree to 0.3 s on all
+seven; a full-service stop from 60 mph is longer by the cylinder's filling: the Electroliner 279 m for 261, four coaches 421
+for 390, six 4000s 515 for 478; the locomotives from 25 mph 145 to 155 m for 128 to 134. The computer's own moves (the turn
+at Roosevelt Road) keep the lever's plain physics.
+
+**By hand (Settings, Simulation, "Advanced controls"; off unless switched on, kept in the browser).** W or the up arrow a
+point up, S or the down arrow a point down; D or the right arrow the brake valve a position toward application, A or the
+left arrow toward release; Space the emergency brake as before (the valve goes to its emergency position and must be
+brought back). On a phone the two large buttons are the controller's and a second pair beside them the brake's (release over
+application), the square of four moved in by 70 px. The readout (both forms) names the circuit and the point ("series
+4/10") and the valve's position, with two bars: the controller's (green on a running point, amber with resistance in) and
+the brake cylinder's. The ammeter in the cab shows the line's current from the motors' own (twice a motor circuit's in
+parallel), the brake gauge the cylinder. The motor sound's load follows the motors' current but on the top point above the
+base speed, where it is as it was.
+
+**Checked.** Quick check `test_controls`: on each of the seven the lever reaches nine tenths of the balancing speed in the
+time it always did and never takes a point above 1.75; by hand the valve's positions fill, hold and empty the cylinder, the
+first point pulls gently, the last point at a stand opens the breaker and off closes it (the 4000s' equipment waits instead);
+in the simulator the keys work it, the display's figures follow, and with the switch off the lever drives as before.
+**Not done:** the handles in the cab do not move; no sound of the points or of the brake's air yet (in hand); the 4000s'
+and the locomotives' own handles and valves are stand-ins until their equipment is found.
