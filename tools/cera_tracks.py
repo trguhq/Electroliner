@@ -11,34 +11,53 @@ two more tracks"; that the sidings lay there, and how far out, is ASSUMED: the m
 no more). The maps show two kinds. Four are joined to the main at both ends (Lake Avenue, Northfield, Northbrook, Zion's east track); the others
 are joined at one end only, always the end a train of that main passes last (east tracks at their north end, west tracks
 at their south end), so that no switch faces the traffic: a train runs by, stops clear and backs in.
+
+Where a period air photograph shows the track it overrides the map (the survey of 29 December 2026; docs/DATA.md, "Sidings
+and passing tracks as on the period photographs"): its ends, its distance from its main (5.5 to 8 m where it was measured,
+not 4.27) and, at Six Mile, the end it is joined at (the north: the one west track, and the one whose switch faces its
+trains). And three rules keep the plan one a railway could have had:
+  - a passing track's switch stands at least 20 m beyond the end of a station's platform, and a crossover's 40 m;
+  - two switches in one main track stand at least 30 m apart: a crossover's end is not in a passing track's turnout, nor
+    within 30 m of its points or of any other switch in that main (the freight tracks', the junctions', today's map's);
+  - a passing track runs beside a platform only behind it, 6.3 m or more from its main.
+The platforms are the scene's as last built, and those of data/stations_1950.json where that file (the stations laid from
+the same photographs) gives a station.
 """
 import json, os
 import numpy as np
 
-XO_FROM = 35000.0                         # crossovers are laid north of Dempster Street only
+XO_FROM = 27300.0                         # crossovers are laid from the cut north of Howard Street's junction on (until 29 December 2026: north of Dempster Street only)
 OFF, TURN, XO_LEN = 4.27, 60.0, 70.0      # a passing track's distance from its main; the length of a turnout's lead as drawn; a crossover's length
+SW_GAP, PLAT_SW, PLAT_XO, BEHIND = 30.0, 20.0, 40.0, 6.3      # between two switches in one main; from a platform's end to a passing track's switch, and to a crossover's; a track beside a platform lies at least this far from its main
 SKOKIE_TO, SKOKIE_OFF, SKOKIE_TURN = 62800.0, 11.0, 110.0      # to South Upton the power company's towers stand beside the east track: a track east of it lies beyond them
 
-# name in the readings file; the ends joined to the main (S, N); the model's own from, to where it cannot follow the map; why
+# name in the readings file; the ends joined to the main (S, N); the model's own from, to where it cannot follow the map; why;
+# its distance from its main and the length of its turnouts where a photograph gives the first (None: the rule's, above)
 SIDINGS = [
-    ('Lake Av. Siding', 'SN', 38680.0, 39235.0, 'moved 60 m south, so that each turnout crosses the tower strip between two towers'),
-    ('Passing Track; Wagner Brothers', 'SN', 41345.0, 41810.0, 'brought back to the main short of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers'),
-    ('Northbrook Siding', 'SN', 45610.0, 46310.0, 'put between Sunset Ridge Road and Dundee Road, inside the 220 m the map leaves open there, each turnout between two towers'),
-    ('Zion Passing Track (& Team) (east)', 'SN', 83760.0, None, 'begun north of the east platform, behind which the map carries it'),
-    ('Winthrop Harbor Passing Track', 'N', 86925.0, None, "its dead end kept clear of the model's east platform (the model's station stands 120 m north of the timetable's)"),
-    ('51st St. Siding', 'N', 98965.0, None, 'its dead end kept clear of 52nd Street'),
-    ('Racine Passing Track', 'N', 113565.0, 113715.0, 'between 13th Street and Washington Avenue'),
-    ('Four Mile Passing Track', 'N', None, None, ''),
-    ('Six Mile Passing Track', 'S', 125060.0, None, "begun north of the model's west platform"),
-    ('Oakwood Road Passing Track', 'N', 130200.0, 130395.0, 'moved 70 m south, clear of Pennsylvania Avenue'),
-    ('Oak Creek Passing Track', 'N', 132280.0, 132585.0, 'ended short of Nicholson Road'),
+    ('Lake Av. Siding', 'SN', 38680.0, 39235.0, 'moved 60 m south, so that each turnout crosses the tower strip between two towers', None, None),
+    ('Passing Track; Wagner Brothers', 'SN', 41345.0, 41760.0, 'brought back to the main 32 m short of the platforms, which the photograph of 1938 has south of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers', None, None),
+    ('Northbrook Siding', 'SN', 45610.0, 46310.0, 'put between Sunset Ridge Road and Dundee Road, inside the 220 m the map leaves open there, each turnout between two towers', None, None),
+    ('Zion Passing Track (& Team) (east)', 'SN', 83770.0, None, 'begun 27 m north of the east platform, beside which the photograph of 1946 has it and behind which the map carries it; 7.5 m from the northbound track, as on the photograph', 7.5, 70.0),
+    ('Winthrop Harbor Passing Track', 'N', 86870.0, 86990.0, "its switch where the photographs of 1946 and 1961 have it (115 m south of the map's as read), 6.5 m from the northbound track as on them; they have it from 9th Street (86,810): the model's 103 m platform and its stand-in house stand there, so its dead end is north of the house, behind the platform's north end", 6.5, 60.0),
+    ('51st St. Siding', 'N', 98965.0, None, 'its dead end kept clear of 52nd Street', None, None),
+    ('Racine Passing Track', 'N', 113565.0, 113715.0, 'between 13th Street and Washington Avenue', None, None),
+    ('Four Mile Passing Track', 'N', 121580.0, 121940.0, "as the photograph of 1956 has it, 190 m south of the map's as read: from a dead end just north of the station to a switch at 75.77 mi, 7.3 m from the northbound track", 7.3, 75.0),
+    ('Six Mile Passing Track', 'N', 124970.0, 125170.0, "as the photograph of 1956 has it: dead at Six Mile Road, behind the west platform, joined to the southbound main at its NORTH end (the map as read: at its south end, and 140 m further north); 8 m from the southbound track (the photograph: 11 m at the road closing to 6)", 8.0, 80.0),
+    ('Oakwood Road Passing Track', 'N', 130200.0, 130395.0, 'moved 70 m south, clear of Pennsylvania Avenue', None, None),
+    ('Oak Creek Passing Track', 'N', 132100.0, 132520.0, "as the photograph of 1951 has the third track: from 82.08 mi to where it closes on the northbound main at 82.34 mi, 65 m south of the map's switch as read and 180 m longer", None, None),
 ]
+# A crossover placed by hand, where the rule's search cannot follow what is known: its south end; why. (Still checked.)
+XO_AT = {
+    "Downey's Crossover": (67430.0, "south of the station's platforms as the photographs of 1946 have them (67,545 to 67,668); the map draws it at the station, and its scale along the line is unsure there"),
+}
+# Crossovers the maps name between our two main tracks that another file lays
+XO_ELSEWHERE = {'Oakton Crossover': 'laid with the Oakton Street interchange (data/oakton_interchange_1950.json), at 33,530 to 33,590'}
 # Tracks the maps show beside the main that are NOT laid, and why (docs/DATA.md)
 NOT_LAID = {
     'Briergate Siding': 'a lead and three stubs west of the station, their places not traced',
-    'Zion Passing Track (west)': "it lay behind the west platform and over Salem Boulevard's bridge",
+    'Zion Passing Track (west)': "laid north of the station with the lumber yard's spur (data/zion_tracks_1950.json); its south part lay behind the west platform and over Shiloh Boulevard's bridge",
     'Kellys Siding': 'among the tracks of South Upton Junction',
-    "Downey's Storage": 'its ends not made out',
+    "Downey's Storage": 'laid from the photographs of 1946 and 1961 (data/great_lakes_tracks_1950.json)',
     'Northfield Siding (Track #9 - Hubbard Woods Lumber & Coal)': 'its place not sure',
     '63rd St. Siding (Kenosha Electric Ry. Connection)': 'a connection to the street railway, beside the Kenosha station',
     '12th St. Switching Lead': 'installed in or before 1954: not known to be there in 1950',
@@ -60,51 +79,109 @@ def ease(s, a, b, ends, turn):
     return e
 
 def plan(env):
-    """the passing tracks (name, a, b, side, ends, note) and crossovers (name, s0) to lay, and a report of what was done with each"""
-    ROOT, STEP, line, sb, avoid, spans, howard = (env[k] for k in ('ROOT', 'STEP', 'line', 'sb', 'avoid', 'spans', 'howard'))
+    """the passing tracks (name, a, b, side, ends, note, off, turn) and crossovers (name, s0) to lay, and a report of what was done with each.
+    env: cross (the stretches level crossings take up), plats (the platforms: from, to), spans (bridges), howard, switches (every other switch in
+    a main track: (s, 'N' or 'S')), prev (the crossovers as last laid: a crossover keeps its place while the rules allow it)"""
+    ROOT, STEP, line, sb, cross, plats, spans, howard = (env[k] for k in ('ROOT', 'STEP', 'line', 'sb', 'cross', 'plats', 'spans', 'howard'))
+    other = list(env.get('switches', [])); prev = dict(env.get('prev', []))
     items = json.load(open(os.path.join(ROOT, 'data/cera107_track.json')))['items']
     by = {d['name']: d for d in items if d['kind'] == 'siding'}
     L = (len(line) - 3) * STEP; rep = []; out = []
-    def clear(s0, s1, pad=22.0):                                # avoid: stretches of the line a gated crossing or a station's platforms take up
-        return (not any(v0 - pad < s1 and v1 + pad > s0 for v0, v1 in avoid) and not any(a < s1 + 15 and b > s0 - 15 for a, b in spans) and s0 > howard + 300 and s1 < L)
-    for name, ends, a_, b_, why in SIDINGS:
+    def hit(lst, s0, s1, pad): return any(v0 - pad < s1 and v1 + pad > s0 for v0, v1 in lst)
+    def open_line(s0, s1, pad): return not hit(cross, s0, s1, pad) and not any(a < s1 + 15 and b > s0 - 15 for a, b in spans) and s0 > howard + 300 and s1 < L
+    for name, ends, a_, b_, why, off_, turn_ in SIDINGS:
         d = by[name]; lo, hi = sorted((d['s_from'], d['s_to']))
         a = float(a_ if a_ is not None else lo); b = float(b_ if b_ is not None else hi); side = 1 if d['side'] == 'east' else -1
         a = round(a / STEP) * STEP; b = round(b / STEP) * STEP
         off, turn = (SKOKIE_OFF, SKOKIE_TURN) if side > 0 and b < SKOKIE_TO else (OFF, TURN)
-        ok = clear(a, b, 4.0)
+        if off_ is not None: off, turn = float(off_), float(turn_)
+        bad = []
+        if not open_line(a, b, 4.0): bad.append('a crossing or a bridge within it')
+        if 'S' in ends and hit(plats, a, a + turn, PLAT_SW): bad.append('its south switch within %.0f m of a platform' % PLAT_SW)
+        if 'N' in ends and hit(plats, b - turn, b, PLAT_SW): bad.append('its north switch within %.0f m of a platform' % PLAT_SW)
+        if off < BEHIND and hit(plats, a, b, 4.0): bad.append('it runs through a platform')
         rep.append('passing track %-36s %s side, %4.1f m out, %6.0f to %6.0f (%.2f to %.2f mi, %3.0f m; the map: %.0f to %.0f), joined %s%s%s' % (
-            name, d['side'], off, a, b, a / 1609.344, b / 1609.344, b - a, lo, hi, {'SN': 'at both ends', 'N': 'at its north end', 'S': 'at its south end'}[ends], '; ' + why if why else '', '' if ok else '  ** NOT CLEAR of a crossing, station or bridge **'))
+            name, d['side'], off, a, b, a / 1609.344, b / 1609.344, b - a, lo, hi, {'SN': 'at both ends', 'N': 'at its north end', 'S': 'at its south end'}[ends], '; ' + why if why else '', '' if not bad else '  ** NOT CLEAR: %s **' % '; '.join(bad)))
         out.append((name, a, b, side, ends, why, off, turn))
+        for e, at in (('S', a), ('N', b)):
+            if e in ends: other.append((at, 'N' if side > 0 else 'S'))
+    # where a crossover's end may not lie, in each main: within SW_GAP of another switch's points, or in a passing track's turnout
+    zones = {'N': [], 'S': []}
+    for name, a, b, side, ends, why, off, turn in out:
+        m = 'N' if side > 0 else 'S'
+        if 'S' in ends: zones[m].append((a - SW_GAP, a + turn + 10.0))
+        if 'N' in ends: zones[m].append((b - turn - 10.0, b + SW_GAP))
+    def sw_ok(c0):
+        for m, at in (('S', c0), ('N', c0 + XO_LEN)):
+            if any(z0 < at < z1 for z0, z1 in zones[m]) or any(mm == m and abs(at - ss) < SW_GAP for ss, mm in other): return False
+        return True
     xo = []
+    def xo_ok(c0): return open_line(c0, c0 + XO_LEN, 22.0) and not hit(plats, c0, c0 + XO_LEN, PLAT_XO) and not any(abs(c0 - x[1]) < XO_LEN + 10 for x in xo) and sw_ok(c0)
     for d in items:
         if d['kind'] != 'crossover' or d.get('in1950') is False or any(d['name'].startswith(x) for x in XO_SKIP) or d['map'] in (21, 27): continue
-        if d['s'] < XO_FROM: rep.append('crossover %-44s at %6.0f: not laid (Howard to Dempster: the tracks there are today\'s map\'s)' % (d['name'], d['s'])); continue
+        if d['name'] in XO_ELSEWHERE: rep.append('crossover %-44s at %6.0f: %s' % (d['name'], d['s'], XO_ELSEWHERE[d['name']])); continue
+        if d['s'] < XO_FROM: rep.append('crossover %-44s at %6.0f: not laid (south of the cut north of Howard Street)' % (d['name'], d['s'])); continue
         if d.get('state1963') == 'removed' and d.get('in1950') is not True: continue          # removed before 1963 and not known to be there in 1950
-        s0 = None
-        for sh in sorted(range(-150, 151, 5), key=abs):                                        # at its mapped place, or the nearest clear 70 m within 150 m of it
-            c0 = round((d['s'] - XO_LEN / 2 + sh) / STEP) * STEP
-            if clear(c0, c0 + XO_LEN) and not any(abs(c0 - x[1]) < XO_LEN + 10 for x in xo):
-                # not across a passing track's own switch on either main
-                if any(('S' in e and abs(c0 + XO_LEN / 2 - (a + 30.0)) < 30.0 + XO_LEN / 2) or ('N' in e and abs(c0 + XO_LEN / 2 - (b - 30.0)) < 30.0 + XO_LEN / 2) for _, a, b, _, e, _, _, _ in out): continue
-                s0 = float(c0); break
+        s0 = None; how = ''
+        if d['name'] in XO_AT:
+            c0, how = XO_AT[d['name']]
+            if xo_ok(c0): s0 = float(c0); how = '; ' + how
+            else: rep.append('crossover %-44s at %6.0f: its place given by hand (%.0f) is NOT CLEAR' % (d['name'], d['s'], c0))
+        elif d['name'] in prev and xo_ok(prev[d['name']]): s0 = float(prev[d['name']])       # where it lies now, while the rules allow it
+        else:
+            for sh in sorted(range(-150, 151, 5), key=abs):                                    # at its mapped place, or the nearest clear 70 m within 150 m of it
+                c0 = round((d['s'] - XO_LEN / 2 + sh) / STEP) * STEP
+                if xo_ok(c0): s0 = float(c0); break
         if s0 is None: rep.append('crossover %-44s at %6.0f: NOT LAID (no clear 70 m within 150 m)' % (d['name'], d['s'])); continue
-        xo.append((d['name'], s0)); rep.append('crossover %-44s the map %6.0f, laid %6.0f to %6.0f (%.2f mi)%s' % (d['name'], d['s'], s0, s0 + XO_LEN, s0 / 1609.344, '' if abs(s0 + XO_LEN / 2 - d['s']) < 6 else ', moved %+.0f m' % (s0 + XO_LEN / 2 - d['s'])))
+        xo.append((d['name'], s0)); rep.append('crossover %-44s the map %6.0f, laid %6.0f to %6.0f (%.2f mi)%s%s%s' % (d['name'], d['s'], s0, s0 + XO_LEN, s0 / 1609.344, '' if abs(s0 + XO_LEN / 2 - d['s']) < 6 else ', moved %+.0f m' % (s0 + XO_LEN / 2 - d['s']),
+            '' if d['name'] not in prev or abs(prev[d['name']] - s0) < 0.5 else ' (until now at %.0f)' % prev[d['name']], how))
     for n, w in NOT_LAID.items(): rep.append('not laid: %s (%s)' % (n, w))
     return out, xo, rep
 
-PLATFORMS = {2: (-125.0, -5.0), 3: (-95.0, 8.0), 7: (-95.0, 8.0), 8: (-70.0, 6.0)}      # each kind of station's platforms about its place (tools/build_scene.py, src/sim.cpp)
-def avoid_list(ROOT):
-    """the stretches of the line that gated crossings and stations' platforms take up, from the scene as last built (build/scene_map.json):
-    the scene places them from the route's line, which these tracks do not change"""
+PLATFORMS = {0: (-34.0, 8.0), 1: (14.0, 90.0), 2: (-125.0, -5.0), 3: (-95.0, 8.0), 7: (-95.0, 8.0), 8: (-70.0, 6.0)}      # each kind of station's platforms about its place (tools/build_scene.py, src/world.cpp)
+STATIONS_1950 = 'data/stations_1950.json'      # the stations laid from the period photographs (its own tool and section): each platform's two ends as latitude and longitude
+def avoid_list(ROOT, line=None, meta=None):
+    """the stretches of the line that level crossings take up, and the stations' platforms: (crossings, platforms). From the scene as last built
+    (build/scene_map.json: the scene places them from the route's line, which these tracks do not change); a station that data/stations_1950.json
+    gives (or the file named by STATIONS_1950 in the environment) has its platforms from there instead, put on the line as it is."""
     m = json.load(open(os.path.join(ROOT, 'build/scene_map.json')))
-    out = [(c[0] - 12.0, c[0] + 12.0) for c in m['cross']]
+    cross = [(c[0] - 12.0, c[0] + 12.0) for c in m['cross']]
     # (29 December 2026: the scene builder writes where each station's platforms lie, 'platforms' in the order of 'stations'; a
-    # station placed from its record, data/stations_1950.json, has them where the photographs do, not by its kind)
+    # station placed from its record, data/stations_1950.json, has them where the photographs do, moved clear of roadways and
+    # bridges as the builder does it. Where the scene map has them they are taken from there; else from the records, as below.)
     pl = m.get('platforms')
-    if pl: out += [(e[0] - 3, e[1] + 3) for (s, k, n), e in zip(m['stations'], pl) if e and k in PLATFORMS]
-    else: out += [(s + PLATFORMS[k][0] - 3, s + PLATFORMS[k][1] + 3) for s, k, n in m['stations'] if k in PLATFORMS]
-    return out
+    if pl and len(pl) == len(m['stations']):
+        return cross, sorted((e[0] - 3, e[1] + 3) for (s, k, n), e in zip(m['stations'], pl) if e and k in PLATFORMS), 'build/scene_map.json'
+    st = {n: (s + PLATFORMS[k][0] - 3, s + PLATFORMS[k][1] + 3) for s, k, n in m['stations'] if k in PLATFORMS}
+    fn = os.environ.get('STATIONS_1950') or os.path.join(ROOT, STATIONS_1950); used = None
+    if os.path.exists(fn) and line is not None:
+        import math
+        from scipy.spatial import cKDTree
+        tree = cKDTree(line); cos = math.cos(math.radians(meta['lat0'])); used = fn
+        def s_of(ll): return float(tree.query([math.radians(ll[1] - meta['lon0']) * meta['RN'] * cos, -math.radians(ll[0] - meta['lat0']) * meta['RM']])[1]) * meta['step']
+        for rec in json.load(open(fn))['stations']:
+            ends = [s_of(p[e]) for p in rec.get('platforms', []) for e in ('a', 'b') if p.get(e)]
+            if not ends: continue
+            key = next((n for n in st if n == rec['name'] or n.startswith(rec['name']) or rec['name'].startswith(n)), rec['name'])
+            st[key] = (min(ends) - 3, max(ends) + 3)
+    return cross, sorted(st.values()), used
+
+def other_switches(ROOT, mine):
+    """every switch in one of our two main tracks north of Howard Street that these tracks must keep clear of: (s, 'N' or 'S'). From the side
+    tracks as last built (src/gen/branches.cpp: the freight tracks', the junctions', today's map's): each end of a track that lies on a main track's
+    middle line, but for the ends of the passing tracks and crossovers themselves as last laid (mine: (s, main))."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import freight_tracks as F
+    env, runs = F._env(ROOT); own = F._Own(env['line'], env['tracks'], env['rail_y'], env['tan'], env['right'], env['STEP']); out = []
+    for r in runs:
+        p = np.asarray(r[0], float)
+        for e in (0, -1):
+            s, lat, k = own.locate(p[e]); s = float(s[0]); lat = float(lat[0]); sbk = float(env['tracks'][int(k[0]), 3])
+            if s < env['meta']['howard'] + 300: continue
+            m = 'N' if abs(lat) < 0.6 else 'S' if abs(lat - sbk) < 0.6 else None
+            if m and not any(mm == m and abs(s - ss) < 6.0 for ss, mm in mine): out.append((round(s, 1), m))
+    return sorted(set(out))
 
 LAID = 'data/cera107_laid.json'
 def laid(ROOT):
@@ -190,15 +267,22 @@ if __name__ == '__main__':
         sys.exit(0)
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))); line = np.load(os.path.join(ROOT, 'build/route_line.npy')); trk = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
-    avoid = avoid_list(ROOT)
-    sid, xo, rep = plan({'ROOT': ROOT, 'STEP': meta['step'], 'line': line, 'sb': trk[:, 3], 'avoid': avoid, 'spans': [(a, b) for k, a, b in meta['spans'] if k == 'bridge'], 'howard': meta['howard']})
-    print('\n'.join(rep)); print(len(sid), 'passing tracks,', len(xo), 'crossovers')
+    cross, plats, used = avoid_list(ROOT, line, meta)
+    osid, oxo, orep = laid(ROOT)                                # as last laid: the crossovers keep their places while the rules allow, and these tracks' own switches are told from the others
+    mine = [(a if e == 'S' else b, 'N' if side > 0 else 'S') for name, a, b, side, ends, why, off, turn in osid for e in ends] + [(v, m) for name, s0 in oxo for v, m in ((s0, 'S'), (s0 + XO_LEN, 'N'))]
+    sw = other_switches(ROOT, mine)
+    sid, xo, rep = plan({'ROOT': ROOT, 'STEP': meta['step'], 'line': line, 'sb': trk[:, 3], 'cross': cross, 'plats': plats, 'spans': [(a, b) for k, a, b in meta['spans'] if k == 'bridge'], 'howard': meta['howard'],
+                         'switches': sw, 'prev': [(n, s0) for n, s0 in oxo]})
+    print('\n'.join(rep)); print(len(sid), 'passing tracks,', len(xo), 'crossovers;', len(sw), 'other switches in the main tracks kept clear of;', 'platforms: the scene as last built' + (' and ' + os.path.relpath(used, ROOT) if used else ''))
     import sys
     if '--write' in sys.argv:
         with open(os.path.join(ROOT, LAID), 'w') as f:
-            json.dump({'what': 'The passing tracks and main-line crossovers laid north of Howard Street, as planned by tools/cera_tracks.py from data/cera107_track.json '
-                               'and the places of the crossings, platforms and bridges of the scene as built on the day (python3 tools/cera_tracks.py --write). '
+            json.dump({'what': 'The passing tracks and main-line crossovers laid north of Howard Street, as planned by tools/cera_tracks.py from data/cera107_track.json, '
+                               'the period air photographs where they show a track (docs/DATA.md, "Sidings and passing tracks as on the period photographs") '
+                               'and the places of the crossings, platforms and bridges of the scene as built on the day, with the platforms of data/stations_1950.json where that file gives a station '
+                               '(python3 tools/cera_tracks.py --write). '
                                'passing: name, from, to (m along the line), side (+1 east of the northbound main, -1 west of the southbound), ends joined to the main, '
                                'why it differs from the map, distance outside its main, length of a turnout. crossovers: name, its south end (m along the line).',
+                       'platforms_from': 'the scene as last built' + (' and data/stations_1950.json' if used else ''),
                        'passing': sid, 'crossovers': xo, 'report': rep}, f, indent=0)
         print('wrote', LAID)

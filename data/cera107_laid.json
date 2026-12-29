@@ -1,5 +1,6 @@
 {
-"what": "The passing tracks and main-line crossovers laid north of Howard Street, as planned by tools/cera_tracks.py from data/cera107_track.json and the places of the crossings, platforms and bridges of the scene as built on the day (python3 tools/cera_tracks.py --write). passing: name, from, to (m along the line), side (+1 east of the northbound main, -1 west of the southbound), ends joined to the main, why it differs from the map, distance outside its main, length of a turnout. crossovers: name, its south end (m along the line).",
+"what": "The passing tracks and main-line crossovers laid north of Howard Street, as planned by tools/cera_tracks.py from data/cera107_track.json, the period air photographs where they show a track (docs/DATA.md, \"Sidings and passing tracks as on the period photographs\") and the places of the crossings, platforms and bridges of the scene as built on the day, with the platforms of data/stations_1950.json where that file gives a station (python3 tools/cera_tracks.py --write). passing: name, from, to (m along the line), side (+1 east of the northbound main, -1 west of the southbound), ends joined to the main, why it differs from the map, distance outside its main, length of a turnout. crossovers: name, its south end (m along the line).",
+"platforms_from": "the scene as last built and data/stations_1950.json",
 "passing": [
 [
 "Lake Av. Siding",
@@ -14,10 +15,10 @@
 [
 "Passing Track; Wagner Brothers",
 41345.0,
-41810.0,
+41760.0,
 1,
 "SN",
-"brought back to the main short of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers",
+"brought back to the main 32 m short of the platforms, which the photograph of 1938 has south of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers",
 11.0,
 110.0
 ],
@@ -33,22 +34,22 @@
 ],
 [
 "Zion Passing Track (& Team) (east)",
-83760.0,
+83770.0,
 83995.0,
 1,
 "SN",
-"begun north of the east platform, behind which the map carries it",
-4.27,
-60.0
+"begun 27 m north of the east platform, beside which the photograph of 1946 has it and behind which the map carries it; 7.5 m from the northbound track, as on the photograph",
+7.5,
+70.0
 ],
 [
 "Winthrop Harbor Passing Track",
-86925.0,
-87105.0,
+86870.0,
+86990.0,
 1,
 "N",
-"its dead end kept clear of the model's east platform (the model's station stands 120 m north of the timetable's)",
-4.27,
+"its switch where the photographs of 1946 and 1961 have it (115 m south of the map's as read), 6.5 m from the northbound track as on them; they have it from 9th Street (86,810): the model's 103 m platform and its stand-in house stand there, so its dead end is north of the house, behind the platform's north end",
+6.5,
 60.0
 ],
 [
@@ -73,23 +74,23 @@
 ],
 [
 "Four Mile Passing Track",
-121735.0,
-122130.0,
+121580.0,
+121940.0,
 1,
 "N",
-"",
-4.27,
-60.0
+"as the photograph of 1956 has it, 190 m south of the map's as read: from a dead end just north of the station to a switch at 75.77 mi, 7.3 m from the northbound track",
+7.3,
+75.0
 ],
 [
 "Six Mile Passing Track",
-125060.0,
-125310.0,
+124970.0,
+125170.0,
 -1,
-"S",
-"begun north of the model's west platform",
-4.27,
-60.0
+"N",
+"as the photograph of 1956 has it: dead at Six Mile Road, behind the west platform, joined to the southbound main at its NORTH end (the map as read: at its south end, and 140 m further north); 8 m from the southbound track (the photograph: 11 m at the road closing to 6)",
+8.0,
+80.0
 ],
 [
 "Oakwood Road Passing Track",
@@ -103,16 +104,36 @@
 ],
 [
 "Oak Creek Passing Track",
-132280.0,
-132585.0,
+132100.0,
+132520.0,
 1,
 "N",
-"ended short of Nicholson Road",
+"as the photograph of 1951 has the third track: from 82.08 mi to where it closes on the northbound main at 82.34 mi, 65 m south of the map's switch as read and 180 m longer",
 4.27,
 60.0
 ]
 ],
 "crossovers": [
+[
+"Ridge Crossover",
+27660.0
+],
+[
+"Dodge Crossover",
+28910.0
+],
+[
+"East Prairie Crossover",
+31305.0
+],
+[
+"Crawford Crossover",
+31945.0
+],
+[
+"Niles Center Rd. Crossover",
+34385.0
+],
 [
 "Church Crossover",
 35915.0
@@ -123,7 +144,7 @@
 ],
 [
 "Northfield Crossover",
-41550.0
+41570.0
 ],
 [
 "Northbrook Crossover",
@@ -139,7 +160,7 @@
 ],
 [
 "Sheridan Elms Crossover",
-56165.0
+56305.0
 ],
 [
 "Deerpath Crossover",
@@ -155,11 +176,11 @@
 ],
 [
 "Downey's Crossover",
-67585.0
+67430.0
 ],
 [
 "10th St. Crossover - RH",
-71665.0
+71675.0
 ],
 [
 "Glen Rock Crossover",
@@ -215,15 +236,15 @@
 ],
 [
 "Four Mile Crossover",
-121860.0
+121900.0
 ],
 [
 "Six Mile Crossover",
-125120.0
+125200.0
 ],
 [
 "Oak Creek Crossover",
-132740.0
+132760.0
 ],
 [
 "Grange Avenue Crossover",
@@ -232,34 +253,34 @@
 ],
 "report": [
 "passing track Lake Av. Siding                      east side, 11.0 m out,  38680 to  39235 (24.03 to 24.38 mi, 555 m; the map: 38731 to 39302), joined at both ends; moved 60 m south, so that each turnout crosses the tower strip between two towers",
-"passing track Passing Track; Wagner Brothers       east side, 11.0 m out,  41345 to  41810 (25.69 to 25.98 mi, 465 m; the map: 41323 to 42255), joined at both ends; brought back to the main short of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers",
+"passing track Passing Track; Wagner Brothers       east side, 11.0 m out,  41345 to  41760 (25.69 to 25.95 mi, 415 m; the map: 41323 to 42255), joined at both ends; brought back to the main 32 m short of the platforms, which the photograph of 1938 has south of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers",
 "passing track Northbrook Siding                    east side, 11.0 m out,  45610 to  46310 (28.34 to 28.78 mi, 700 m; the map: 45337 to 46060), joined at both ends; put between Sunset Ridge Road and Dundee Road, inside the 220 m the map leaves open there, each turnout between two towers",
-"passing track Zion Passing Track (& Team) (east)   east side,  4.3 m out,  83760 to  83995 (52.05 to 52.19 mi, 235 m; the map: 83628 to 83995), joined at both ends; begun north of the east platform, behind which the map carries it",
-"passing track Winthrop Harbor Passing Track        east side,  4.3 m out,  86925 to  87105 (54.01 to 54.12 mi, 180 m; the map: 86820 to 87105), joined at its north end; its dead end kept clear of the model's east platform (the model's station stands 120 m north of the timetable's)",
+"passing track Zion Passing Track (& Team) (east)   east side,  7.5 m out,  83770 to  83995 (52.05 to 52.19 mi, 225 m; the map: 83628 to 83995), joined at both ends; begun 27 m north of the east platform, beside which the photograph of 1946 has it and behind which the map carries it; 7.5 m from the northbound track, as on the photograph",
+"passing track Winthrop Harbor Passing Track        east side,  6.5 m out,  86870 to  86990 (53.98 to 54.05 mi, 120 m; the map: 86820 to 87105), joined at its north end; its switch where the photographs of 1946 and 1961 have it (115 m south of the map's as read), 6.5 m from the northbound track as on them; they have it from 9th Street (86,810): the model's 103 m platform and its stand-in house stand there, so its dead end is north of the house, behind the platform's north end  ** NOT CLEAR: its north switch within 20 m of a platform **",
 "passing track 51st St. Siding                      east side,  4.3 m out,  98965 to  99145 (61.49 to 61.61 mi, 180 m; the map: 98940 to 99144), joined at its north end; its dead end kept clear of 52nd Street",
 "passing track Racine Passing Track                 east side,  4.3 m out, 113565 to 113715 (70.57 to 70.66 mi, 150 m; the map: 113465 to 113618), joined at its north end; between 13th Street and Washington Avenue",
-"passing track Four Mile Passing Track              east side,  4.3 m out, 121735 to 122130 (75.64 to 75.89 mi, 395 m; the map: 121736 to 122130), joined at its north end",
-"passing track Six Mile Passing Track               west side,  4.3 m out, 125060 to 125310 (77.71 to 77.86 mi, 250 m; the map: 125021 to 125308), joined at its south end; begun north of the model's west platform",
+"passing track Four Mile Passing Track              east side,  7.3 m out, 121580 to 121940 (75.55 to 75.77 mi, 360 m; the map: 121736 to 122130), joined at its north end; as the photograph of 1956 has it, 190 m south of the map's as read: from a dead end just north of the station to a switch at 75.77 mi, 7.3 m from the northbound track",
+"passing track Six Mile Passing Track               west side,  8.0 m out, 124970 to 125170 (77.65 to 77.78 mi, 200 m; the map: 125021 to 125308), joined at its north end; as the photograph of 1956 has it: dead at Six Mile Road, behind the west platform, joined to the southbound main at its NORTH end (the map as read: at its south end, and 140 m further north); 8 m from the southbound track (the photograph: 11 m at the road closing to 6)",
 "passing track Oakwood Road Passing Track           east side,  4.3 m out, 130200 to 130395 (80.90 to 81.02 mi, 195 m; the map: 130266 to 130471), joined at its north end; moved 70 m south, clear of Pennsylvania Avenue",
-"passing track Oak Creek Passing Track              east side,  4.3 m out, 132280 to 132585 (82.19 to 82.38 mi, 305 m; the map: 132295 to 132605), joined at its north end; ended short of Nicholson Road",
-"crossover Ridge Crossover                              at  27695: not laid (Howard to Dempster: the tracks there are today's map's)",
-"crossover Dodge Crossover                              at  28945: not laid (Howard to Dempster: the tracks there are today's map's)",
-"crossover East Prairie Crossover                       at  31351: not laid (Howard to Dempster: the tracks there are today's map's)",
-"crossover Crawford Crossover                           at  31978: not laid (Howard to Dempster: the tracks there are today's map's)",
-"crossover Oakton Crossover                             at  33623: not laid (Howard to Dempster: the tracks there are today's map's)",
-"crossover Niles Center Rd. Crossover                   at  34406: not laid (Howard to Dempster: the tracks there are today's map's)",
+"passing track Oak Creek Passing Track              east side,  4.3 m out, 132100 to 132520 (82.08 to 82.34 mi, 420 m; the map: 132295 to 132605), joined at its north end; as the photograph of 1951 has the third track: from 82.08 mi to where it closes on the northbound main at 82.34 mi, 65 m south of the map's switch as read and 180 m longer",
+"crossover Ridge Crossover                              the map  27695, laid  27660 to  27730 (17.19 mi)",
+"crossover Dodge Crossover                              the map  28945, laid  28910 to  28980 (17.96 mi)",
+"crossover East Prairie Crossover                       the map  31351, laid  31305 to  31375 (19.45 mi), moved -11 m",
+"crossover Crawford Crossover                           the map  31978, laid  31945 to  32015 (19.85 mi)",
+"crossover Oakton Crossover                             at  33623: laid with the Oakton Street interchange (data/oakton_interchange_1950.json), at 33,530 to 33,590",
+"crossover Niles Center Rd. Crossover                   the map  34406, laid  34385 to  34455 (21.37 mi), moved +14 m",
 "crossover Church Crossover                             the map  35948, laid  35915 to  35985 (22.32 mi)",
 "crossover Lake Av. Crossover                           the map  39014, laid  38980 to  39050 (24.22 mi)",
-"crossover Northfield Crossover                         the map  41585, laid  41550 to  41620 (25.82 mi)",
+"crossover Northfield Crossover                         the map  41585, laid  41570 to  41640 (25.83 mi), moved +20 m (until now at 41550)",
 "crossover Northbrook Crossover                         the map  45994, laid  45960 to  46030 (28.56 mi)",
 "crossover Briergate Crossover                          the map  51778, laid  51810 to  51880 (32.19 mi), moved +67 m",
 "crossover West Park Crossover                          the map  52623, laid  52565 to  52635 (32.66 mi), moved -23 m",
-"crossover Sheridan Elms Crossover                      the map  56296, laid  56165 to  56235 (34.90 mi), moved -96 m",
+"crossover Sheridan Elms Crossover                      the map  56296, laid  56305 to  56375 (34.99 mi), moved +44 m (until now at 56165)",
 "crossover Deerpath Crossover                           the map  59534, laid  59500 to  59570 (36.97 mi)",
 "crossover Kellys Crossover                             the map  62291, laid  62255 to  62325 (38.68 mi)",
 "crossover South of Downey's Crossover                  the map  67201, laid  67165 to  67235 (41.73 mi)",
-"crossover Downey's Crossover                           the map  67665, laid  67585 to  67655 (42.00 mi), moved -45 m",
-"crossover 10th St. Crossover - RH                      the map  71702, laid  71665 to  71735 (44.53 mi)",
+"crossover Downey's Crossover                           the map  67665, laid  67430 to  67500 (41.90 mi), moved -200 m (until now at 67585); south of the station's platforms as the photographs of 1946 have them (67,545 to 67,668); the map draws it at the station, and its scale along the line is unsure there",
+"crossover 10th St. Crossover - RH                      the map  71702, laid  71675 to  71745 (44.54 mi), moved +8 m (until now at 71665)",
 "crossover Glen Rock Crossover                          the map  73298, laid  73265 to  73335 (45.52 mi)",
 "crossover Washington St. Main Line Crossover           the map  73636, laid  73600 to  73670 (45.73 mi)",
 "crossover Cornelia St. Crossover                       the map  73880, laid  73845 to  73915 (45.89 mi)",
@@ -273,14 +294,14 @@
 "crossover Piper Crossover #55                          the map 107904, laid 107870 to 107940 (67.03 mi)",
 "crossover 21st St. Sorenson's Crossover                the map 111953, laid 111920 to 111990 (69.54 mi)",
 "crossover Racine Station Crossover #61                 the map 113385, laid 113350 to 113420 (70.43 mi)",
-"crossover Four Mile Crossover                          the map 121897, laid 121860 to 121930 (75.72 mi)",
-"crossover Six Mile Crossover                           the map 125137, laid 125120 to 125190 (77.75 mi), moved +18 m",
-"crossover Oak Creek Crossover                          the map 132760, laid 132740 to 132810 (82.48 mi), moved +15 m",
+"crossover Four Mile Crossover                          the map 121897, laid 121900 to 121970 (75.75 mi), moved +38 m (until now at 121860)",
+"crossover Six Mile Crossover                           the map 125137, laid 125200 to 125270 (77.80 mi), moved +98 m (until now at 125120)",
+"crossover Oak Creek Crossover                          the map 132760, laid 132760 to 132830 (82.49 mi), moved +35 m (until now at 132740)",
 "crossover Grange Avenue Crossover                      the map 140736, laid 140700 to 140770 (87.43 mi)",
 "not laid: Briergate Siding (a lead and three stubs west of the station, their places not traced)",
-"not laid: Zion Passing Track (west) (it lay behind the west platform and over Salem Boulevard's bridge)",
+"not laid: Zion Passing Track (west) (laid north of the station with the lumber yard's spur (data/zion_tracks_1950.json); its south part lay behind the west platform and over Shiloh Boulevard's bridge)",
 "not laid: Kellys Siding (among the tracks of South Upton Junction)",
-"not laid: Downey's Storage (its ends not made out)",
+"not laid: Downey's Storage (laid from the photographs of 1946 and 1961 (data/great_lakes_tracks_1950.json))",
 "not laid: Northfield Siding (Track #9 - Hubbard Woods Lumber & Coal) (its place not sure)",
 "not laid: 63rd St. Siding (Kenosha Electric Ry. Connection) (a connection to the street railway, beside the Kenosha station)",
 "not laid: 12th St. Switching Lead (installed in or before 1954: not known to be there in 1950)",

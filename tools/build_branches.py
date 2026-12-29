@@ -100,6 +100,10 @@ def f_on_route(F, pts, margin):
     k, d = f_locate(F, pts); rel = pts - F.line[k]
     lat = (rel * F.right[k]).sum(1)
     return (lat > F.tleft[k] - margin) & (lat < margin) & (np.abs((rel * F.tan[k]).sum(1)) < 12)
+# Where the main line was re-laid on the photographed roadbed (data/alignment_1950.json; docs/DATA.md, "The line on the photographed roadbed") it left
+# today's map's line of it behind, by up to 49 m at South Upton: how far, at a place along the line (the stretch's largest move; 0 outside them).
+_ALIGNED = [(z_['miles'][0] * 1609.344 - 200.0, z_['miles'][1] * 1609.344 + 200.0, max(abs(float(v_)) for v_ in z_['moved_m'])) for z_ in (json.load(open(os.path.join(ROOT, 'data/alignment_1950.json')))['stretches'] if os.path.exists(os.path.join(ROOT, 'data/alignment_1950.json')) else [])]
+def relaid(s_): return max([m_ for a_, b_, m_ in _ALIGNED if a_ <= s_ <= b_] + [0.0])
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
 # (the Evanston line's own elevation bands first: where the main line's cover the same ground, theirs stand)
 ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in (('build/evanston/dem_bands.json',) if os.path.exists(os.path.join(ROOT, 'build/evanston/dem_bands.json')) and not os.environ.get('NO_EV') else ()) + ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
@@ -150,7 +154,12 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         # ... and wherever else a way of that name keeps within 30 m of ours for its whole length it is ours, drawn a little off: south of
         # Milwaukee the map has it up to 27 m east of where the railroad ran (tools/build_route.py), beyond what the rule by distance
         # further down allows for, and it came out as a third track beside our two.
-        if t.get('railway') == 'abandoned' and t.get('name') == 'North Shore Line' and locate([proj(g['lat'], g['lon']) for g in e['geometry']])[1].max() < 30.0: continue
+        # ... and the same for the map's 'Skokie Valley Division', and by as much more as the line has been moved off the map's since: at South Upton
+        # the line was re-laid on the photographed curve up to 49 m inside the map's (29 December 2026), and the 305 m of the map's way that the rule by
+        # distance further down no longer reached (it takes what lies within 22 m of ours) were drawn as a track 8 to 25 m outside ours, joined to nothing.
+        if t.get('railway') == 'abandoned' and t.get('name') in ('North Shore Line', 'Skokie Valley Division'):
+            _wk, _wd = locate([proj(g['lat'], g['lon']) for g in e['geometry']])
+            if _wd.max() < 30.0 + max(relaid(float(k_) * STEP) for k_ in _wk): continue
         # ... and one unnamed abandoned way there draws the West Line running straight on into the East Line, by-passing the
         # junction (which CERA's map 21 and the 1946 air photograph put at 42.3165-42.3168): the East Line is laid from the
         # junction by tools/nsl_branches.py, and this would be a third track beside it.
@@ -537,6 +546,22 @@ def build_runs(seen):
             if kept0_[i_ - 1] and not kept0_[i_]:
                 j_ = i_
                 while j_ < len(q) and not kept0_[j_] and reach_[j_] and _moving(j_, j_ - 1) and j_ - i_ < 14: keep[j_] = True; j_ += 1
+        # A siding, spur or yard track of today's map north of Howard Street that leaves our line on one side of it and lies on the other was laid
+        # off the single track that was left after 1963, where that track stood in the place of one of our two. With both tracks down it left the
+        # track of its own side: it begins at that one, by a switch, and never crosses the other. (At Northfield the map's siding west of the line
+        # leaves the map's track where our northbound track is, since the line was re-laid there: drawn as the map has it, it crossed our
+        # southbound track on the level and ended dead beyond it. No laid track crosses a main track: the owner, 26 December 2026.)
+        if own_ is None and id(p) not in OWN_GEOM and (b == 3).all() and keep.any() and (k * STEP > meta['howard'] + 1500).all() and (tracks[k, 3] < 900).all():
+            sbk_ = tracks[k, 3]; kp_ = np.nonzero(keep)[0]
+            # (beyond one of our tracks by more than a track's half-width and a walk, and on the other side no further out than the map's own copy of our track lies: 5 m)
+            for sgn_, far_, near_ in ((-1, latk_[kp_].min() < sbk_[kp_].min() - 2.6 and latk_[kp_].max() < 5.0, keep & (latk_ > sbk_ - 0.25)), (1, latk_[kp_].max() > 2.6 and latk_[kp_].min() > sbk_[kp_].min() - 5.0, keep & (latk_ < 0.25))):
+                if not far_ or not near_.any() or near_.sum() > 0.5 * keep.sum(): continue          # (it lies beyond that track, and what is to go is its start, not the bulk of it)
+                keep = keep & ~near_; kp_ = np.nonzero(keep)[0]
+                if len(kp_) < 2: break
+                j_ = int(kp_[0]) - 1 if near_[:kp_[0]].any() else int(kp_[-1]) + 1                   # the point next to what is left, on the side it came from: put on the track it now leaves
+                if 0 <= j_ < len(q): q[j_] = line[k[j_]] + right_[k[j_]] * (sbk_[j_] if sgn_ < 0 else 0.0)
+                print("a siding of today's map that left our line across our other track begins at the track of its own side: s = %.0f, %s of the line, %.0f m" % (k[j_ if 0 <= j_ < len(q) else kp_[0]] * STEP, 'west' if sgn_ < 0 else 'east', len(kp_) * PITCH))
+                break
         if own_ is not None:
             # A line's own track, as the other line's side track: it is that line's own for as long as it lies on one of
             # its tracks (before the two part), and a track of its own from there on, across that line's bed and all.
@@ -1043,8 +1068,10 @@ print('short tracks laid across our roadbed since, left out:', _n0 - len(runs))
 # where its "New Line" comes alongside (CERA track maps 1-3). North of Dempster Street today's
 # map has a single roadbed, which is ours; the C&NW's track is put back CNW_OFF to the left,
 # outside the overhead's poles and the pole line.
-# Its distance from ours is ASSUMED.
+# Its distance from ours: as the Cook County air photograph of 1938 has it (data/cnw_skokie_1950.json: 26.5 m from our northbound track, and
+# round the yards at Northfield up to 68 m), since 29 December 2026. Until then an ASSUMED 19 m all the way (CNW_OFF, still used without that file).
 CNW_OFF = -19.0      # clear of the pole line, which stands 13.5 m to the left of our northbound track
+_cnw = json.load(open(os.path.join(ROOT, 'data/cnw_skokie_1950.json'))) if os.path.exists(os.path.join(ROOT, 'data/cnw_skokie_1950.json')) and not LINE else None
 _i0 = int((NORTH_S0 - 245) / STEP); _la = meta['lat0'] + np.degrees(-line[:, 1] / meta['RM'])      # from where the map's track turns in towards ours, 245 m south of Dempster Street
 _i1 = int(np.argmax(_la > 42.1515)) if (_la > 42.1515).any() else len(line) - 1
 # ... or, when the C&NW's own track is laid from south of Oakton Street as the 1938 air photograph has it (data/oakton_interchange_1950.json,
@@ -1053,8 +1080,26 @@ _ho = None if LINE else freight_tracks.hand_over(ROOT)
 if _ho: _i0 = int(round(_ho[0] / STEP)); CNW_OFF = _ho[1]
 if _i1 > _i0 + 40:
     ar = np.arange(_i0, _i1); tp = np.clip(np.minimum(ar - _i0, 1e9) * STEP / 80.0, 0, 1) if not _ho else np.ones(_i1 - _i0)
-    p_ = line[_i0:_i1] + right_[_i0:_i1] * (CNW_OFF * (0.55 + 0.45 * tp))[:, None]
+    off_ = CNW_OFF * (0.55 + 0.45 * tp)
+    if _cnw and _ho:
+        _ct = np.array(_cnw['offsets'], float); off_ = smooth(np.interp(ar * STEP, _ct[:, 0], _ct[:, 1]), 50.0 / STEP)
+        off_ = off_ + (CNW_OFF - off_[0]) * np.clip(1 - (ar - _i0) * STEP / 200.0, 0, 1)          # (it starts exactly where the track from Oakton Street ends)
+    p_ = line[_i0:_i1] + right_[_i0:_i1] * off_[:, None]
     q_, _f = resample(p_, np.zeros(len(p_), int)); kk_, _d = locate(q_)
+    if _cnw:
+        # It ends on the first of the New Line's tracks it meets (another railroad's running track of today's map, coming in from the west north
+        # of 29.3 mi): the branch joined the New Line there. Until 29 December 2026 it ran on between the New Line's two tracks to the county
+        # line, three tracks drawn where two lay.
+        _st = [np.asarray(r_[0], float) for r_ in runs if list(r_[5]) == [0, 0] and len(r_[0]) > 40]
+        _st = [np.vstack([c_[i_] + (c_[i_ + 1] - c_[i_]) * u_ for i_ in range(len(c_) - 1) for u_ in (0.0, 0.25, 0.5, 0.75)]) for c_ in _st]
+        _sp = np.vstack([c_[np.abs(locate(c_)[0] * STEP - 46500.0) < 2500.0] for c_ in _st]) if _st else np.empty((0, 2))
+        if len(_sp):
+            _dj, _jj = cKDTree(_sp).query(q_); _hit = np.nonzero((_dj < 1.5) & (kk_ * STEP > 45000.0))[0]
+            if len(_hit):
+                _n = int(_hit[0]); _n = _n + int(np.argmin(_dj[_n:_n + 6]))                          # (the nearest of the next few points: where the two lines cross)
+                q_ = np.vstack([q_[:_n], _sp[_jj[_n]][None]]); kk_ = np.append(kk_[:_n], kk_[_n])
+                print("the C&NW's track beside ours ends on the New Line's track at s = %.0f (%.2f mi), %.1f m from our northbound track; it was drawn on to s = %.0f" % (kk_[-1] * STEP, kk_[-1] * STEP / 1609.344, float((q_[-1] - line[kk_[-1]]) @ right_[kk_[-1]]), _i1 * STEP))
+        print("the C&NW's track beside ours: from s = %.0f, %.1f m from our northbound track, to s = %.0f; at Northfield out to %.1f m (data/cnw_skokie_1950.json)" % (_i0 * STEP, off_[0], kk_[-1] * STEP, off_.min()))
     runs.append([q_, rail_y[kk_] - 0.15, np.zeros(len(q_), int), np.ones(len(q_)), [True, True], [0, 0], [0.0, 0.0]])
 # ---- Tower 12 (Wabash Avenue and Van Buren Street): the junction's curves ----
 # Each Van Buren track turns onto its own Wabash track both ways: four curves, two leaving each track at one point. The
