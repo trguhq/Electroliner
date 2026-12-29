@@ -937,7 +937,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     refresh();
   };
   addEventListener('resize', drawMap);
-  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); titleTune(); };      // (the menus' tune comes and goes with it)
+  // (Settings, Help and About stand side by side under the back button by their names; where a language's three are more than the column holds they are set a little smaller. A phone has their icons.)
+  const threeSnug = () => { if (!document.body.classList.contains('phone')) snug($('setbtn').parentNode, [$('setbtn'), $('helpbtn'), $('aboutbtn')]); };
+  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) { refresh(); threeSnug(); } titleTune(); };      // (the menus' tune comes and goes with it)
   // The chooser's back button, and Escape with the chooser open: back to the run in progress (a phone or tablet, whose pad
   // has a Menu button, had no way out of the menu but to start another run), or with no run back to the title screen
   const leaveMenu = () => { if (switching) return; if (run) openMenu(false); else showTitle(true); };
@@ -1360,12 +1362,22 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   };
   for (const ev of ['pointerup', 'keydown', 'click']) addEventListener(ev, keepAwake);
   document.addEventListener('visibilitychange', keepAwake);
+  // Help's key is the question mark, by what the key types (e.key), since the mark is in another place on nearly every
+  // country's keyboard; the stroke, where an American keyboard has the mark without Shift, does as well. `Help` is what the
+  // legend's key and the pad's button send, and the Help key of the keyboards that have one. Not with Ctrl or the like, which
+  // is the browser's; not from the number pad; not while a date or a list has the keys (a date takes the stroke).
+  const helpKey = (e) => e.code === 'Help' || ((e.key === '?' || e.key === '/') && e.code !== 'NumpadDivide' && !e.ctrlKey && !e.metaKey && !e.altKey);
   addEventListener('keydown', (e) => {
     if (loadingUp()) return;
-    if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
+    if (dlg.open) {
+      const help = dlg.open === 'helpdlg' && helpKey(e); if (help) e.preventDefault();      // (a browser's own use of the stroke, a quick search, is not wanted over the page)
+      if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about') || help)) showDlg(null);
+      return;
+    }
     if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }
     if (e.code === 'KeyI' && !e.repeat) { openAbout(); return; }
     const typing = !!e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    if (helpKey(e) && !typing) { e.preventDefault(); if (!e.repeat) openHelp(); return; }      // Help, from wherever one is: the title screen, the chooser, a run (held while it is open, as for Settings and About)
     if (title.open) {      // the title screen: Enter or Space is Start, unless a button has the focus and takes the key itself; Q the sound; nothing else
       if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && !e.repeat && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); showTitle(false); }
       if (e.code === 'KeyQ' && !e.repeat) toggleSound();
@@ -1868,12 +1880,13 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // Help: help.md, as News shows news.md (asked for as the page opens, and again whenever Help is opened; nothing where there is
   // none), and under it the controls: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
   // camera, copied from there when first asked for, so that there is one text; the copies are not buttons), or, where a pad
-  // stands in for the keys, the pad's own buttons with their names
+  // stands in for the keys, the pad's own buttons with their names. It opens from the title screen's button, from the chooser's,
+  // and in a run by the question mark (the legend's key, the pad's button), and shuts back to where it was opened from.
   const helpFetch = () => Words.text('help.md', '', { cache: 'no-cache' }).then((t) => { $('helpdlg').querySelector('.md').innerHTML = mdOf(t); }).catch(() => {});
   const openHelp = () => {
     const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
-      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .offorbit').forEach((x) => x.removeAttribute('class')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
+      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .offorbit').forEach((x) => x.classList.remove('onfree', 'offcab', 'offorbit')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
       const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus|orbit|card)$/.test(b.id)))
         .map((b) => '<span>' + b.querySelector('svg').outerHTML + safe(b.getAttribute('aria-label')) + '</span>').join('');
       body.innerHTML = touchy
@@ -1903,7 +1916,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   $('titlever').onclick = () => { titleSong = titleSong === 'title' ? 'daisy' : 'title'; titleTune(); };
   for (const b of document.querySelectorAll('.dlg .ttl .mute')) b.onclick = () => { if (settled()) toggleSound(); };      // (the panels' own; not the tap that opened the panel)
   soundShown();
-  $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout; $('titlenews').onclick = openNews;
+  $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('helpbtn').onclick = openHelp; $('titleabout').onclick = openAbout; $('titlenews').onclick = openNews;
   newsFetch().catch(() => {}); helpFetch();
   $('titlever').textContent = version ? T('title.version', { version }) : '';
   { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it

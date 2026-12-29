@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=9b812cd6"></script>
+<script src="lang/languages.js?v=b9ba3bd1"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -30,7 +30,7 @@
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
   #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
   #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
-  #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; line-height: 1.7; max-width: 30em; }
+  #help { position: fixed; right: 16px; bottom: 16px; padding: 7px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; line-height: 1.55; display: grid; grid-template-columns: fit-content(30em); }      /* (as wide as its columns of keys ask, or as its lines above them up to 30em: below. Its four lines of columns end under the foot of the map, 110 px up, which lies over the lines above them while it is open) */
   #err { position: fixed; z-index: 60; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #101214; }
   #about .ver { color: #9aa3ab; font-size: 12px; margin-top: 16px; }
   /* the loading screen: put up when the first run is begun, which is when the simulator is fetched and started, until that
@@ -87,10 +87,11 @@
   #menumute { position: absolute; top: 20px; right: 18px; width: 32px; height: 32px; }
   #menumute::after { content: ''; position: absolute; inset: -7px; }      /* (a finger's reach around it) */
   body.phone #menumute { top: 17px; right: 12px; }
-  /* Help (the title screen's button): help.md, and under it the controls: the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
+  /* Help (the title screen's button, the chooser's, and in a run the question mark: the legend's key, the pad's button): help.md, and under it the controls: the keys of a run, laid out as the legend has them, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
   #helpdlg .md:not(:empty) { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #2c3238; }
   #helpdlg .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-  #helpdlg .keys { margin: 6px 0 4px; color: #c9d0d6; line-height: 2.05; }
+  #helpdlg .keys { width: fit-content; max-width: 100%; margin: 6px 0 4px; color: #c9d0d6; line-height: 2.05; }
+  #helpdlg .kc { flex-wrap: wrap; justify-content: flex-start; column-gap: 2em; margin-top: 5px; padding-top: 4px; }      /* (the columns side by side from the left, not spread over the panel; one under another where it is narrow) */
   #helpdlg kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; }
   #helpdlg .pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 9px 12px; margin: 9px 0 6px; color: #c9d0d6; }
   #helpdlg .pads span { display: flex; align-items: center; gap: 9px; }
@@ -107,7 +108,17 @@
   @media (orientation: landscape) and (max-height: 560px) and (max-width: 780px) { #title .row svg { display: none; } }      /* a small one held sideways: by their names alone */
   kbd { color: #e8eaec; }
   .k { display: inline-block; }      /* (a key and its words, in the legend and in Help: a line is broken between two of them, never within one that a line can hold) */
-  #help kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  /* The legend over a run on a desktop, and the same in Help (electroliner.js, openHelp, copies it): what drives the train or
+     moves the camera in lines at the top (.kr), and under a rule everything else in columns by what it is for (.kc: the view;
+     the run; the screens), an item to a line, its key first and the words of a column in line. An item with no key before
+     it (.kw, the mouse's) stands under its column's keys (.kg), from the column's edge. */
+  .kr { display: flex; flex-wrap: wrap; column-gap: 1.1em; }
+  .kc { display: flex; justify-content: space-between; column-gap: 1.4em; margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(232,234,236,.14); }
+  .kc > div { flex: none; white-space: nowrap; }
+  .kg { display: grid; grid-template-columns: max-content max-content; column-gap: .42em; align-content: start; align-items: center; }
+  .kg > .k { display: contents; } .kw { display: block; }      /* (the keys of a column are all as wide as its widest: Esc) */
+  @media (max-width: 600px) { #help .kc { flex-wrap: wrap; justify-content: flex-start; } }      /* (a very narrow window: the columns one under another, not off its edge) */
+  #help kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.3; cursor: pointer; user-select: none; -webkit-user-select: none; }
   #help kbd:hover { background: rgba(232,234,236,.14); border-color: rgba(232,234,236,.55); } #help kbd.on { background: rgba(232,234,236,.32); border-color: #e8eaec; }
   .nofs .fsk, .nofs #padfull { display: none !important; }
   #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
@@ -182,13 +193,17 @@
   #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
   .mbtns { display: flex; gap: 8px; }
   .mbtns button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
-  /* The menu's own full-screen button is not shown: the trains' column has no room for it beside Settings and About (F, the
-     help's F and the pad's button remain). A back button goes back to the run in progress (a phone or tablet has no Escape
-     to leave the menu by) or, with no run, to the title screen: a line of its own above the two, on a phone an icon before
-     them. electroliner.js names it by where it goes. */
+  /* The menu's own full-screen button is not shown: the trains' column has no room for it beside Settings, Help and About (F,
+     the help's F and the pad's button remain). A back button goes back to the run in progress (a phone or tablet has no Escape
+     to leave the menu by) or, with no run, to the title screen: a line of its own above the three, which stand side by side by
+     their names alone (three icons and three words are more than the column holds; a phone has the icons alone). electroliner.js
+     names the back button by where it goes. */
   #fullbtn { display: none; }
-  body:not(.phone) .mbtns { flex-wrap: wrap; }
-  body:not(.phone) #backbtn { flex: none; width: 100%; }
+  .mbtns { flex-wrap: wrap; }
+  body:not(.phone) .mbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; }      /* (three alike, or as wide as their words ask; electroliner.js, threeSnug, sets long ones smaller) */
+  body:not(.phone) #backbtn { grid-column: 1 / -1; }
+  body:not(.phone) .mbtns button:not(#backbtn) { padding: 6px 4px; white-space: nowrap; }
+  body:not(.phone) .mbtns button:not(#backbtn) svg { display: none; }
   /* About and Settings: a panel over the page, as the pickers are, turned with the page on a phone held upright */
   .dlg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 40; }
   .dlg.on { display: flex; }
@@ -355,8 +370,8 @@
   /* the free camera: no train controls, no train panels; its own keys in the help and on the pad; a menu without the run's timetable and destination */
   /* and while the camera is flown beside the moving train (class fly): the camera's keys and buttons for the train's, but the train's panels stay */
   body.freecam #pad .tr, body.fly #pad .tr, body:not(.freecam):not(.fly) #pad .cm, body.freecam #padfly, body.cab #padfly, body.freecam #padcard, body:not(.fly) #padfocus, body:not(.fly) #padorbit { display: none; }
-  .nofs #padcard { left: 118px !important; }      /* (no full-screen button there: the card's stands in its place) */
-  #help .hcam, body.freecam #help .htrain, body.fly #help .htrain, body:not(.fly) .onfly, body.fly .onfree, body.cab .offcab, body:not(.orbit) .onorbit, body.orbit .offorbit { display: none; } body.freecam #help .hcam, body.fly #help .hcam { display: inline; }
+  .nofs #padcard { bottom: 66px !important; }      /* (no full-screen button there: the card's stands in its place, and the second row is Settings, Help, About and the card; where there is one, the card's is the fourth of the row above, the train's own) */
+  #help .hcam, body.freecam #help .htrain, body.fly #help .htrain, body:not(.fly) .onfly, body.fly .onfree, body.cab .offcab, body:not(.orbit) .onorbit, body.orbit .offorbit { display: none; } body.freecam #help .hcam, body.fly #help .hcam { display: block; }
   body.freecam #hud, body.freecam #hv, body.freecam #sheet, body.freecam #sheettab { display: none !important; }
   body.camchoice #schedrow, body.camchoice #torow, body.camchoice #whole { display: none; }
   /* a phone's menu (drawn at least 780 by 420 and so scaled down little: electroliner.js): larger type, a narrower column of
@@ -364,9 +379,9 @@
      choices show above the Start button kept at the panel's foot */
   body.phone #menu { font-size: 16px; }
   body.phone #trains { width: 196px; padding: 14px 12px 12px 14px; gap: 9px; }
-  /* On a phone the corner is too small for the title's three lines: no heading there, and the sound button ends the row of buttons */
+  /* On a phone the corner is too small for the title's three lines: no heading there, and the sound button ends the back button's line */
   body.phone #trains h1 { display: none; }
-  body.phone #trains .mbtns { margin-right: 40px; }
+  body.phone #backbtn { flex: none; width: calc(100% - 40px); margin-right: 40px; }      /* (the back button's line ends with the sound button; Settings, Help and About are the line under it) */
   /* On a touch screen the cue is a bar along the foot of the column. The button afloat there lay over the middle of a train's
      card (the owner, 26 December 2026). It is taken out of the scrolling column and stood on the menu's own bottom edge
      (electroliner.js moves it), so that its place does not hang on how a browser treats a sticky box in a scrolling flex
@@ -395,7 +410,7 @@
   :root:not([lang=en]) #info { flex: none; white-space: nowrap; }
   :root:not([lang=en]) #shuntrow label { font-size: 11px; letter-spacing: .03em; }
   :root:not([lang=en]) #hv .hvn span { white-space: normal; }
-  :root:not([lang=en]) #help { max-width: min(38em, 52vw); }
+  :root:not([lang=en]) #help { grid-template-columns: fit-content(min(38em, 52vw)); }
   @media (max-width: 430px) { :root:not([lang=en]) body.phone #settings .qt span { font-size: 15px; } }
   /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
   @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #morecue { display: none; } body:not(.touch) #mapwrap { min-height: 60vh; } }
@@ -403,7 +418,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-29T13:57:38Z" data-wasm-bytes="32020077"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T15:21:41Z" data-wasm-bytes="32037522"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -413,14 +428,15 @@
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
-<div id="help"><span class="htrain"><span class="k"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span><br>
-<span class="k"><kbd data-key="KeyH" data-hold>H</kbd> <span data-t="keys.horn">horn or whistle</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyG">G</kbd> <span data-t="keys.bell">bell</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyX">X</kbd> <span data-t="keys.ends">change ends (at a stand)</span></span><br>
-<span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.camera">camera</span>&nbsp;&nbsp;</span> <span class="offcab"><span class="k"><kbd data-key="KeyB">B</kbd> <span data-t="keys.fly">fly the camera</span>&nbsp;&nbsp;</span> </span><span class="k" data-t="keys.look">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> ahead)</span><br>
-<span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyQ">Q</kbd> <span data-t="keys.sound">sound</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyR">R</kbd> <span data-t="keys.restart">restart</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="Escape" data-t="key.esc">Esc</kbd> <span data-t="keys.menu">menu</span></span><br>
-<span class="k"><kbd data-key="KeyT">T</kbd> <span data-t="keys.card">timetable card</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyO">O</kbd> <span data-t="keys.settings">settings</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyI">I</kbd> <span data-t="keys.about">about</span>&nbsp;&nbsp;</span><span class="fsk"> <span class="k"><kbd id="helpfull" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></span></span><span class="hcam"><span class="offorbit"><span class="k"><kbd data-key="KeyW" data-hold>W</kbd><kbd data-key="KeyA" data-hold>A</kbd><kbd data-key="KeyS" data-hold>S</kbd><kbd data-key="KeyD" data-hold>D</kbd> <span data-t="keys.move">move</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> <span data-t="keys.down_up">down, up</span>&nbsp;&nbsp;</span></span><span class="onorbit"><span class="k"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="KeyD" data-hold>D</kbd> <span data-t="keys.around">around</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> <span data-t="keys.under_over">under, over</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="KeyS" data-hold>S</kbd> <span data-t="keys.closer_farther">closer, farther</span>&nbsp;&nbsp;</span></span> <span class="k"><kbd data-key="ShiftLeft" data-hold data-t="key.shift">Shift</kbd> <span data-t="keys.faster">faster</span></span><br>
-<span class="offorbit"><span class="onfree"><span class="k" data-t="keys.look_line">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> along the line)</span></span><span class="onfly"><span class="k"><span data-t="keys.look_flying">right-drag look</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyV">V</kbd> <span data-t="keys.focus">focus train</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.orbit">orbit train</span>&nbsp;&nbsp;</span></span></span><span class="onorbit"><span class="k"><span data-t="keys.look_orbit">right-drag around</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.orbit_off">stop orbiting</span>&nbsp;&nbsp;</span></span><span class="onfly"> <span class="k"><kbd data-key="KeyB">B</kbd> <span data-t="keys.back_driving">back to driving</span></span></span><br>
-<span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyZ">Z</kbd> <span data-t="keys.sound">sound</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyR">R</kbd> <span class="onfree" data-t="keys.back_station">back to the station</span><span class="onfly" data-t="keys.home">home</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="Escape" data-t="key.esc">Esc</kbd> <span data-t="keys.menu">menu</span></span><br>
-<span class="k"><kbd data-key="KeyO">O</kbd> <span data-t="keys.settings">settings</span>&nbsp;&nbsp;</span> <span class="k"><kbd data-key="KeyI">I</kbd> <span data-t="keys.about">about</span>&nbsp;&nbsp;</span><span class="fsk"> <span class="k"><kbd id="helpfullc" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></span></span></div>
+<div id="help"><div class="htrain"><div class="kr"><span class="k"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
+<div class="kr"><span class="k"><kbd data-key="KeyH" data-hold>H</kbd> <span data-t="keys.horn">horn or whistle</span></span> <span class="k"><kbd data-key="KeyG">G</kbd> <span data-t="keys.bell">bell</span></span> <span class="k"><kbd data-key="KeyX">X</kbd> <span data-t="keys.ends">change ends (at a stand)</span></span></div>
+<div class="kc"><div><div class="kg"><span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.camera">camera</span></span> <span class="k offcab"><kbd data-key="KeyB">B</kbd> <span data-t="keys.fly">fly the camera</span></span> <span class="k fsk"><kbd id="helpfull" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></div><span class="k kw" data-t="keys.look">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> ahead)</span></div>
+<div class="kg"><span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span></span> <span class="k"><kbd data-key="KeyT">T</kbd> <span data-t="keys.card">timetable card</span></span> <span class="k"><kbd data-key="KeyQ">Q</kbd> <span data-t="keys.sound">sound</span></span> <span class="k"><kbd data-key="KeyR">R</kbd> <span data-t="keys.restart">restart</span></span></div>
+<div class="kg"><span class="k"><kbd data-key="Escape" data-t="key.esc">Esc</kbd> <span data-t="keys.menu">menu</span></span> <span class="k"><kbd data-key="KeyO">O</kbd> <span data-t="keys.settings">settings</span></span> <span class="k"><kbd data-key="Help">?</kbd> <span data-t="keys.help">help</span></span> <span class="k"><kbd data-key="KeyI">I</kbd> <span data-t="keys.about">about</span></span></div></div></div><div class="hcam"><div class="kr"><span class="k offorbit"><kbd data-key="KeyW" data-hold>W</kbd><kbd data-key="KeyA" data-hold>A</kbd><kbd data-key="KeyS" data-hold>S</kbd><kbd data-key="KeyD" data-hold>D</kbd> <span data-t="keys.move">move</span></span> <span class="k offorbit"><kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> <span data-t="keys.down_up">down, up</span></span> <span class="k onorbit"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="KeyD" data-hold>D</kbd> <span data-t="keys.around">around</span></span> <span class="k onorbit"><kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> <span data-t="keys.under_over">under, over</span></span> <span class="k onorbit"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="KeyS" data-hold>S</kbd> <span data-t="keys.closer_farther">closer, farther</span></span> <span class="k"><kbd data-key="ShiftLeft" data-hold data-t="key.shift">Shift</kbd> <span data-t="keys.faster">faster</span></span></div>
+<div class="kr"><span class="k onfree" data-t="keys.look_line">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> along the line)</span> <span class="k onfly offorbit"><span data-t="keys.look_flying">right-drag look</span></span> <span class="k onfly offorbit"><kbd data-key="KeyV">V</kbd> <span data-t="keys.focus">focus train</span></span> <span class="k onfly offorbit"><kbd data-key="KeyC">C</kbd> <span data-t="keys.orbit">orbit train</span></span> <span class="k onorbit"><span data-t="keys.look_orbit">right-drag around</span></span> <span class="k onorbit"><kbd data-key="KeyC">C</kbd> <span data-t="keys.orbit_off">stop orbiting</span></span></div>
+<div class="kc"><div class="kg"><span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span></span> <span class="k"><kbd data-key="KeyZ">Z</kbd> <span data-t="keys.sound">sound</span></span> <span class="k fsk"><kbd id="helpfullc" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></div>
+<div class="kg"><span class="k"><kbd data-key="KeyR">R</kbd> <span class="onfree" data-t="keys.back_station">back to the station</span><span class="onfly" data-t="keys.home">home</span></span> <span class="k onfly"><kbd data-key="KeyB">B</kbd> <span data-t="keys.back_driving">back to driving</span></span> <span class="k"><kbd data-key="Escape" data-t="key.esc">Esc</kbd> <span data-t="keys.menu">menu</span></span></div>
+<div class="kg"><span class="k"><kbd data-key="KeyO">O</kbd> <span data-t="keys.settings">settings</span></span> <span class="k"><kbd data-key="Help">?</kbd> <span data-t="keys.help">help</span></span> <span class="k"><kbd data-key="KeyI">I</kbd> <span data-t="keys.about">about</span></span></div></div></div></div>
 <div id="clock"></div>
 <div id="sheet" class="hidden"><button class="x" id="sheetx" data-t-label="card.hide" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
 <div id="hv" class="hidden" aria-live="off">
@@ -439,7 +455,7 @@
   <div id="trains">
     <h1>Electroliner Simulator 1950</h1>
     <button id="menumute" class="mute" data-t-label="sound.switch" data-t-title="sound.switch" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
-    <div class="mbtns"><button id="backbtn" data-t-label="menu.back_title" data-t-title="menu.back_title" aria-label="Back to the title screen" title="Back to the title screen"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span data-t="menu.back_title">Back to the title screen</span></button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="menu.settings">Settings</span></button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg><span data-t="menu.about">About</span></button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span data-t="pad.full_screen">Full screen</span></button></div>
+    <div class="mbtns"><button id="backbtn" data-t-label="menu.back_title" data-t-title="menu.back_title" aria-label="Back to the title screen" title="Back to the title screen"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span data-t="menu.back_title">Back to the title screen</span></button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="menu.settings">Settings</span></button><button id="helpbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2M12 16.6v.2"/></svg><span data-t="menu.help">Help</span></button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg><span data-t="menu.about">About</span></button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span data-t="pad.full_screen">Full screen</span></button></div>
     <div class="lab" data-t="menu.train">Train to drive</div>
     <div id="trainlist"></div>
     <div id="ver"></div>
@@ -478,16 +494,17 @@
   <button class="mid emg tr" data-key="Space" style="right:112px;bottom:14px" data-t-label="pad.emergency" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
   <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" data-t-label="pad.horn" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
   <button class="mid tr" id="padbell" data-key="KeyG" style="right:112px;bottom:158px" data-t-label="pad.bell" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
-  <!-- on the left, from the bottom: what is for the train and the camera alike (two rows, always in the same place); then each one's own; then the camera's up and down -->
+  <!-- on the left, from the bottom: what is for the train and the camera alike (two rows, always in the same place: the second is Settings, Help, About, full screen); then each one's own; then the camera's up and down -->
   <button class="sm" data-key="Escape" style="left:14px;bottom:14px" data-t-label="pad.menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <button class="sm" data-key="KeyM" style="left:66px;bottom:14px" data-t-label="pad.map" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
   <button class="sm tr" id="padsound" data-key="KeyQ" style="left:118px;bottom:14px" data-t-label="pad.sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
   <button class="sm cm" id="padsoundc" data-key="KeyZ" style="left:118px;bottom:14px" data-t-label="pad.sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
   <button class="sm" id="padfly" data-key="KeyB" style="left:170px;bottom:14px" data-t-label="pad.fly" aria-label="Fly the camera"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.4 5.6L12 3l2.6 2.6M9.4 18.4L12 21l2.6-2.6M5.6 9.4L3 12l2.6 2.6M18.4 9.4L21 12l-2.6 2.6"/></svg></button>
   <button class="sm" data-key="KeyO" style="left:14px;bottom:66px" data-t-label="pad.settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-  <button class="sm" data-key="KeyI" style="left:66px;bottom:66px" data-t-label="pad.about" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
-  <button class="sm" id="padfull" style="left:118px;bottom:66px" data-t-label="pad.full_screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-  <button class="sm" id="padcard" data-key="KeyT" style="left:170px;bottom:66px" data-t-label="pad.card" aria-label="Timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
+  <button class="sm" data-key="Help" style="left:66px;bottom:66px" data-t-label="pad.help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2M12 16.6v.2"/></svg></button>
+  <button class="sm" data-key="KeyI" style="left:118px;bottom:66px" data-t-label="pad.about" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
+  <button class="sm" id="padfull" style="left:170px;bottom:66px" data-t-label="pad.full_screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button class="sm" id="padcard" data-key="KeyT" style="left:170px;bottom:118px" data-t-label="pad.card" aria-label="Timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
   <button class="sm tr" data-key="KeyC" style="left:14px;bottom:118px" data-t-label="pad.camera" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
   <button class="sm tr" data-key="KeyX" style="left:66px;bottom:118px" data-t-label="pad.ends" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
   <button class="sm tr" data-key="KeyR" style="left:118px;bottom:118px" data-t-label="pad.restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
@@ -504,14 +521,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.16"></script>
-<script src="music_orch.js?v=0.3.16"></script>
-<script src="music.js?v=0.3.16"></script>
-<script src="phonograph.js?v=0.3.16"></script>
-<script src="title_music.js?v=0.3.16"></script>
-<script src="menu_music.js?v=0.3.16"></script>
-<script src="daisy_music.js?v=0.3.16"></script>
-<script src="sound.js?v=0.3.16"></script>
-<script src="electroliner.js?v=0.3.16"></script>
+<script src="music_hymns.js?v=0.3.17"></script>
+<script src="music_orch.js?v=0.3.17"></script>
+<script src="music.js?v=0.3.17"></script>
+<script src="phonograph.js?v=0.3.17"></script>
+<script src="title_music.js?v=0.3.17"></script>
+<script src="menu_music.js?v=0.3.17"></script>
+<script src="daisy_music.js?v=0.3.17"></script>
+<script src="sound.js?v=0.3.17"></script>
+<script src="electroliner.js?v=0.3.17"></script>
 </body>
 </html>
