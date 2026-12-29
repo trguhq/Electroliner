@@ -7,7 +7,7 @@ Hecho con ayuda de IA generativa. Los edificios están reconstruidos a partir de
 distintos grados de (in)exactitud. Los modelos actuales de los edificios emblemáticos son provisionales y se mejorarán
 en lo posible. Se trata de acercarse a la experiencia del tren, no de hacer un modelo perfecto.
 
-Gratis para jugar, libre de modificar para tus propios fines (según la licencia GPL), gratis para siempre. Por amor al Electroliner.
+Gratis para jugar, libre de modificar para tus propios fines no comerciales (según la licencia Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), gratis para siempre. Por amor al Electroliner.
 
 Puedes enviar sugerencias y correcciones a suggest@electroliner.dev
 

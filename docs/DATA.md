@@ -14404,6 +14404,10 @@ forms rendered for them, "c: but Full title Electroliner Simulator 1950", "on 3 
   whether the file is what the tool makes. Sizes, weights and gaps are the constants at the tool's head.
 - **Where it shows.** The loading screen and the title screen (`#loading h1`, `#title h1`); the headings keep the words
   for a screen reader. The page's `<title>` is the full name too. The cars' script is no longer in the page.
+- **The chooser's corner.** The owner first said to take the heading off the train chooser ("it's not needed"), then "Or
+  have the new title there", and was shown both. As built for the test page: on a desk the corner carries the title
+  (168 px wide, beside the sound button); on a phone, where its two lower lines would be 5 px tall, there is no heading
+  and the sound button ends the row of buttons. This is a proposal until the owner says which they want.
 - **The railroad's line is gone** from under the title on all three screens ("Chicago North Shore & Milwaukee
   simulator" / "... Railroad"), and with it the label `title.simulator` from every language's file. The title itself
   is a name and is not translated.

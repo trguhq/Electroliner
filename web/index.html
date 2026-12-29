@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=f97d811a"></script>
+<script src="lang/languages.js?v=9b812cd6"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -85,7 +85,7 @@
   #trains { position: relative; }
   #menumute { position: absolute; top: 20px; right: 18px; width: 32px; height: 32px; }
   #menumute::after { content: ''; position: absolute; inset: -7px; }      /* (a finger's reach around it) */
-  body.phone #menumute { top: 8px; right: 12px; }
+  body.phone #menumute { top: 17px; right: 12px; }
   /* Help (the title screen's button): help.md, and under it the controls: the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
   #helpdlg .md:not(:empty) { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #2c3238; }
   #helpdlg .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
@@ -363,7 +363,9 @@
      choices show above the Start button kept at the panel's foot */
   body.phone #menu { font-size: 16px; }
   body.phone #trains { width: 196px; padding: 14px 12px 12px 14px; gap: 9px; }
-  body.phone #trains h1 { width: 124px; }
+  /* On a phone the corner is too small for the title's three lines: no heading there, and the sound button ends the row of buttons */
+  body.phone #trains h1 { display: none; }
+  body.phone #trains .mbtns { margin-right: 40px; }
   /* On a touch screen the cue is a bar along the foot of the column. The button afloat there lay over the middle of a train's
      card (the owner, 26 December 2026). It is taken out of the scrolling column and stood on the menu's own bottom edge
      (electroliner.js moves it), so that its place does not hang on how a browser treats a sticky box in a scrolling flex

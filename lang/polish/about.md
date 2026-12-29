@@ -7,7 +7,7 @@ Użyto generatywnej sztucznej inteligencji. Budynki odtworzono z rejestrów publ
 z różną (nie)dokładnością. Obecne modele znanych budowli są tymczasowe i w miarę możliwości będą
 poprawiane. Chodzi o oddanie wrażeń z jazdy tym pociągiem, a nie o idealny model.
 
-Gra jest darmowa, wolno ją przerabiać na własne potrzeby (na warunkach licencji GPL) i zawsze będzie darmowa. Z miłości do Electrolinera.
+Gra jest darmowa, wolno ją przerabiać na własne, niekomercyjne potrzeby (na warunkach licencji Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) i zawsze będzie darmowa. Z miłości do Electrolinera.
 
 Sugestie i poprawki można przesyłać na adres suggest@electroliner.dev
 

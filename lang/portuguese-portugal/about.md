@@ -7,7 +7,7 @@ Feito com recurso a IA generativa. Os edifícios foram reconstituídos a partir 
 com graus variáveis de (im)precisão. Os modelos atuais dos pontos de referência são provisórios e serão melhorados
 na medida do possível. O objetivo é chegar perto da experiência do comboio, não fazer um modelo perfeito.
 
-Grátis para jogar, livre para modificar para uso próprio (nos termos da licença GPL), sempre gratuito. Por amor ao Electroliner.
+Grátis para jogar, livre para modificar para uso próprio não comercial (nos termos da licença Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), sempre gratuito. Por amor ao Electroliner.
 
 Sugestões e correções podem ser enviadas para suggest@electroliner.dev
 

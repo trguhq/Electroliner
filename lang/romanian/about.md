@@ -7,7 +7,7 @@ Realizat cu ajutorul inteligenței artificiale generative. Clădirile sunt recon
 grade diferite de (in)exactitate. Modelele actuale ale clădirilor emblematice sunt provizorii și vor fi îmbunătățite
 pe cât posibil. Scopul este să redea cât mai aproape experiența trenului, nu să fie o machetă perfectă.
 
-Gratuit, liber de modificat pentru uzul tău (în condițiile licenței GPL), gratuit pentru totdeauna. Din dragoste pentru Electroliner.
+Gratuit, liber de modificat pentru uzul tău necomercial (în condițiile licenței Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), gratuit pentru totdeauna. Din dragoste pentru Electroliner.
 
 Poți trimite sugestii și corecturi la suggest@electroliner.dev
 

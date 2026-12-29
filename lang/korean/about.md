@@ -7,7 +7,7 @@ Electroliner가 주인공인 Chicago North Shore & Milwaukee Railroad 시뮬레�
 정확한(또는 부정확한) 정도는 저마다 다릅니다. 지금 있는 랜드마크 모형은 임시로 넣은 것이며
 가능한 대로 고쳐 나갈 것입니다. 목표는 완벽한 모형이 아니라 이 열차를 타는 경험에 가까이 다가가는 것입니다.
 
-무료로 즐길 수 있고, 각자의 목적에 맞게 자유롭게 고칠 수 있으며(GPL 라이선스 조건에 따름), 언제나 무료입니다. Electroliner를 사랑하는 마음으로.
+무료로 즐길 수 있고, 각자의 비영리 목적에 맞게 자유롭게 고칠 수 있으며(크리에이티브 커먼즈 [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 라이선스 조건에 따름), 언제나 무료입니다. Electroliner를 사랑하는 마음으로.
 
 제안이나 수정 사항 보내실 곳: suggest@electroliner.dev
 

@@ -7,7 +7,7 @@ Použita generativní umělá inteligence. Budovy jsou rekonstruovány podle ve�
 s různou mírou (ne)přesnosti. Současné modely význačných budov jsou dočasné a podle možností se budou
 zlepšovat. Cílem je přiblížit zážitek z jízdy tímto vlakem, ne vytvořit dokonalý model.
 
-Hra je zdarma, můžete si ji upravit pro vlastní potřebu (v souladu s licencí GPL) a zdarma zůstane navždy. Z lásky k Electrolineru.
+Hra je zdarma, můžete si ji upravit pro vlastní nekomerční potřebu (v souladu s licencí Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) a zdarma zůstane navždy. Z lásky k Electrolineru.
 
 Návrhy a opravy můžete posílat na adresu suggest@electroliner.dev
 

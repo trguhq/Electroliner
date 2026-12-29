@@ -7,7 +7,7 @@ Generatív mesterséges intelligencia felhasználásával készült. Az épület
 alapján rekonstruáltuk, hol pontosabban, hol pontatlanabbul. A nevezetes épületek mostani modelljei ideiglenesek, és lehetőség
 szerint jobbak lesznek. A cél itt a vonatozás élményének megközelítése, nem a tökéletes modell.
 
-Ingyen játszható, saját célra szabadon módosítható (a GPL licenc feltételei szerint), és mindig ingyenes marad. Az Electroliner iránti szeretetből.
+Ingyen játszható, saját, nem kereskedelmi célra szabadon módosítható (a Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) licenc feltételei szerint), és mindig ingyenes marad. Az Electroliner iránti szeretetből.
 
 Javaslatok, javítások ide küldhetők: suggest@electroliner.dev
 

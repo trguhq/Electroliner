@@ -7,7 +7,7 @@ Gervigreind var notuð við gerð hans. Byggingarnar eru endurgerðar eftir opin
 mismikilli (ó)nákvæmni. Líkönin af kennileitum eru til bráðabirgða og verða bætt eftir því sem
 hægt er. Markmiðið er að komast nálægt upplifuninni af lestinni, ekki að gera fullkomið líkan.
 
-Ókeypis að spila, frjálst að breyta til eigin nota (samkvæmt skilmálum GPL-leyfisins), alltaf ókeypis. Af ást á Electroliner.
+Ókeypis að spila, frjálst að breyta til eigin nota sem ekki eru í hagnaðarskyni (samkvæmt skilmálum Creative Commons-leyfisins [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), alltaf ókeypis. Af ást á Electroliner.
 
 Tillögur og leiðréttingar má senda á suggest@electroliner.dev
 

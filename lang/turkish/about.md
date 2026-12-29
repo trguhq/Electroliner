@@ -7,7 +7,7 @@ ve sayfayı bir süredir yüklemediyseniz, yenileyin.
 değişen doğruluk (ya da yanlışlık) dereceleriyle yeniden oluşturuldu. Simge yapıların şimdiki modelleri geçicidir;
 elden geldikçe iyileştirilecektir. Buradaki amaç kusursuz bir model yapmak değil, tren deneyimine yaklaşmaktır.
 
-Oynaması ücretsiz, kendi amaçlarınız için değiştirmesi serbest (GPL lisansına uymak koşuluyla), her zaman ücretsiz. Electroliner aşkına.
+Oynaması ücretsiz, ticari olmayan kendi amaçlarınız için değiştirmesi serbest (Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) lisansına uymak koşuluyla), her zaman ücretsiz. Electroliner aşkına.
 
 Önerilerinizi ve düzeltmelerinizi suggest@electroliner.dev adresine gönderebilirsiniz.
 
