@@ -639,6 +639,25 @@ def main():
               (_k0 * STEP, _k1 * STEP, _R, math.degrees(_TH), (_lo + _hi) / 2, _cp[-1], (_k1 - _k0) * STEP, _cp[-1] / (_k1 - _k0), np.linalg.norm(_new - line[_k0:_k1 + 1], axis=1).max()))
         line[_k0:_k1 + 1] = _new
     else: print('Milwaukee, 5th Street to 6th Street: NOT re-laid (the line does not pass where it did)')
+    # The line on the photographed roadbed (data/alignment_1950.json; docs/DATA.md, "The line on the photographed roadbed"). North of
+    # Dempster Street the line above is today's map of the abandoned right-of-way with every point less than 15 m off the chord dropped and
+    # the corners rounded, which cuts the railroad's curves short and in places runs beside its roadbed. The period air photographs show
+    # where the two tracks lay; each stretch that lay more than a few metres off is laid here on the photographed place, in straights, curves
+    # and easements, between two stations of the line as it stands (found by their coordinates) and with the number of stations it had, so
+    # that no distance along the line changes beyond it.
+    _al = os.path.join(ROOT, 'data/alignment_1950.json')
+    if os.path.exists(_al):
+        for _z in json.load(open(_al))['stretches']:
+            _f, _t, _q = np.array(_z['from']), np.array(_z['to']), np.array(_z['points'])
+            _k0, _k1 = int(np.argmin(np.linalg.norm(line - _f, axis=1))), int(np.argmin(np.linalg.norm(line - _t, axis=1)))
+            if np.linalg.norm(line[_k0] - _f) > 200.0 and np.linalg.norm(line[_k1] - _t) > 200.0: continue      # (not on this line at all: another line's build)
+            if not (np.linalg.norm(line[_k0] - _f) < 1.0 and np.linalg.norm(line[_k1] - _t) < 1.0 and _k1 > _k0 + 20):
+                print('%s: NOT laid on the photographed roadbed (the line does not pass where it did: %.1f m and %.1f m off)' % (_z['name'], np.linalg.norm(line[_k0] - _f), np.linalg.norm(line[_k1] - _t))); continue
+            _q[0], _q[-1] = line[_k0], line[_k1]
+            _cq = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_q, axis=0), axis=1))]); _tq = np.linspace(0, _cq[-1], _k1 - _k0 + 1)
+            _old = line[_k0:_k1 + 1].copy(); line[_k0:_k1 + 1] = np.stack([np.interp(_tq, _cq, _q[:, 0]), np.interp(_tq, _cq, _q[:, 1])], axis=1)
+            print('%s: laid on the photographed roadbed from s = %.0f to %.0f; moved up to %.1f m; %.2f m long for %.0f m before (stations %.4f m apart)' %
+                  (_z['name'], _k0 * STEP, _k1 * STEP, np.linalg.norm(line[_k0:_k1 + 1] - _old, axis=1).max(), _cq[-1], (_k1 - _k0) * STEP, _cq[-1] / (_k1 - _k0)))
     n = len(line)
     S = np.arange(n) * STEP
     scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line, roughly
