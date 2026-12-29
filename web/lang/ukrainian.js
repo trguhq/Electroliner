@@ -16,6 +16,7 @@ window.ElWords = {
   "time.pm_card": "{time}п",
   "time.am_alone": "дп",
   "time.pm_alone": "пп",
+  "title.simulator": "Симулятор залізниці Chicago North Shore & Milwaukee",
   "title.start": "Почати",
   "title.settings": "Параметри",
   "title.help": "Довідка",

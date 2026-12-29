@@ -16,6 +16,7 @@ window.ElWords = {
   "time.pm_card": "下午{time}",
   "time.am_alone": "上午",
   "time.pm_alone": "下午",
+  "title.simulator": "Chicago North Shore & Milwaukee 模擬器",
   "title.start": "開始",
   "title.settings": "設定",
   "title.help": "說明",

@@ -16,6 +16,7 @@ window.ElWords = {
   "time.pm_card": "{time}CH",
   "time.am_alone": "SA",
   "time.pm_alone": "CH",
+  "title.simulator": "Mô phỏng đường sắt Chicago North Shore & Milwaukee",
   "title.start": "Bắt đầu",
   "title.settings": "Cài đặt",
   "title.help": "Trợ giúp",

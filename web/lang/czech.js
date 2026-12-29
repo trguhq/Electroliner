@@ -16,6 +16,7 @@ window.ElWords = {
   "time.pm_card": "{time}o",
   "time.am_alone": "dop.",
   "time.pm_alone": "odp.",
+  "title.simulator": "Simulátor dráhy Chicago North Shore & Milwaukee",
   "title.start": "Start",
   "title.settings": "Nastavení",
   "title.help": "Nápověda",
