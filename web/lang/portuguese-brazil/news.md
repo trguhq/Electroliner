@@ -1,2 +1,2 @@
 # 29 de dezembro de 2026
-As versões 0.3.x trazem terras agrícolas e novos sons para os trens. Ainda há vários artefatos visuais a corrigir. Os menus e a ajuda na tela agora estão traduzidos para vários idiomas. O traçado da via foi aprimorado para corresponder ao de 1950.
+As versões 0.3.x trazem terras agrícolas e novos sons para os trens. Os menus e a ajuda na tela agora estão traduzidos para vários idiomas. O traçado da via foi aprimorado para corresponder ao de 1950. Modelos mais detalhados dos edifícios marcantes e mais veículos rodoviários. Novo modo de câmera voadora de perseguição que, por padrão, orbita a posição do maquinista. Ainda há vários artefatos visuais a corrigir.
