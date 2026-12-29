@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=344b7dba"></script>
+<script src="lang/languages.js?v=59dd0a8f"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -25,6 +25,10 @@
   /* while the High-vis HUD is up (it has the next stop, the signal and the limit) this readout is only the speed, in that
      HUD's figures' size, and the power and brake bar; with it off, the whole readout as before */
   #hud.slim { min-width: 170px; }
+  /* the advanced controls (Settings): the controller's bar and under it the brake cylinder's; what belongs to one way of driving only */
+  body:not(.adv) .advon, body.adv .advoff { display: none !important; }
+  #brake2 { height: 6px; background: #2b3035; border-radius: 3px; margin: -2px 0 6px; position: relative; } #brake2 i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #d9694a; }
+  body.adv #lever u { display: none; } body.adv #hud.slim { min-width: 230px; } body.adv #hud.slim #state { display: inline; font-size: 12px; white-space: nowrap; align-self: flex-end; padding-bottom: 5px; }
   #hud.slim .row.dim, #hud.slim #state { display: none; }
   #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
@@ -364,6 +368,8 @@
   #pad button svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   #pad button.on { background: rgba(232,234,236,.30); border-color: #e8eaec; }
   #pad .big { width: 86px; height: 86px; } #pad .mid { width: 62px; height: 62px; } #pad .sm { width: 44px; height: 44px; }
+  /* the advanced controls: two columns of two, the controller's (a point up, a point down) and beside it the brake valve's (release over application); the square of four stands that much further in */
+  body.adv #pad .big { width: 74px; height: 74px; } body.adv #pad .big.go { bottom: 100px !important; } #padrelease { right: 96px; bottom: 100px; } #padapply { right: 96px; bottom: 14px; } body.adv #pad .mid.tr { margin-right: 70px; }
   #pad .sm svg { width: 54%; height: 54%; }
   /* the left-hand buttons stand in a grid, column --c and row --r of each from the corner, and are as large as the screen's width lets them be (--ps, from 44 to 56 px: electroliner.js, layout), clear of the readout below and of the card when it is out */
   #pad { --ps: 44px; --pp: calc(var(--ps) + 8px); }
@@ -425,17 +431,18 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-29T20:27:42Z" data-wasm-bytes="32604019"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T21:57:09Z" data-wasm-bytes="32614297"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
   <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><span id="state" class="dim"></span></div>
   <div id="lever"><u></u><i id="leverbar"></i></div>
+  <div id="brake2" class="advon"><i id="brakebar"></i></div>
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
-<div id="help"><div class="htrain"><div class="kr"><span class="k"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
+<div id="help"><div class="htrain"><div class="kr"><span class="k advoff"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k advoff"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k advon"><kbd data-key="KeyW">W</kbd>/<kbd data-key="ArrowUp">&uarr;</kbd> <span data-t="keys.adv_up">power, a point up</span></span> <span class="k advon"><kbd data-key="KeyS">S</kbd>/<kbd data-key="ArrowDown">&darr;</kbd> <span data-t="keys.adv_down">a point down</span></span> <span class="k advon"><kbd data-key="KeyD">D</kbd>/<kbd data-key="ArrowRight">&rarr;</kbd> <span data-t="keys.adv_apply">brake on</span></span> <span class="k advon"><kbd data-key="KeyA">A</kbd>/<kbd data-key="ArrowLeft">&larr;</kbd> <span data-t="keys.adv_release">brake off</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
 <div class="kr"><span class="k"><kbd data-key="KeyH" data-hold>H</kbd> <span data-t="keys.horn">horn or whistle</span></span> <span class="k"><kbd data-key="KeyG" data-hold>G</kbd> <span data-t="keys.bell">bell</span></span> <span class="k"><kbd data-key="KeyX">X</kbd> <span data-t="keys.ends">change ends (at a stand)</span></span></div>
 <div class="kc"><div><div class="kg"><span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.camera">camera</span></span> <span class="k offcab"><kbd data-key="KeyB">B</kbd> <span data-t="keys.fly">fly the camera</span></span> <span class="k oncab"><kbd data-key="KeyL">L</kbd> <span data-t="keys.cab_light">cab light</span></span> <span class="k fsk"><kbd id="helpfull" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></div><span class="k kw" data-t="keys.look">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> ahead)</span></div>
 <div class="kg"><span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span></span> <span class="k"><kbd data-key="KeyT">T</kbd> <span data-t="keys.card">timetable card</span></span> <span class="k"><kbd data-key="KeyQ">Q</kbd> <span data-t="keys.sound">sound</span></span> <span class="k"><kbd data-key="KeyR">R</kbd> <span data-t="keys.restart">restart</span></span></div>
@@ -496,8 +503,10 @@
 <div id="err"></div>
 <div id="pad" class="hidden">
   <!-- on the right: power above brake, large, and beside them the emergency brake, the horn and the bell -->
-  <button class="big go tr" data-key="KeyW" data-hold style="right:14px;bottom:112px" data-t-label="pad.power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-t="pad.power_word">power</span></button>
-  <button class="big stop tr" data-key="KeyS" data-hold style="right:14px;bottom:14px" data-t-label="pad.brake" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span data-t="pad.brake_word">brake</span></button>
+  <button class="big go tr" data-key="KeyW" data-hold style="right:14px;bottom:112px" data-t-label="pad.power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="advoff" data-t="pad.power_word">power</span><span class="advon" data-t="pad.adv_up">power +</span></button>
+  <button class="big stop tr" data-key="KeyS" data-hold style="right:14px;bottom:14px" data-t-label="pad.brake" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span class="advoff" data-t="pad.brake_word">brake</span><span class="advon" data-t="pad.adv_down">power −</span></button>
+  <button class="big tr advon" id="padrelease" data-key="KeyA" data-t-label="pad.adv_release" aria-label="brake −"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-t="pad.adv_release">brake −</span></button>
+  <button class="big stop tr advon" id="padapply" data-key="KeyD" data-t-label="pad.adv_apply" aria-label="brake +"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span data-t="pad.adv_apply">brake +</span></button>
   <button class="mid emg tr" data-key="Space" style="right:112px;bottom:14px" data-t-label="pad.emergency" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
   <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" data-t-label="pad.horn" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
   <button class="mid tr" id="padbell" data-key="KeyG" data-hold style="right:182px;bottom:86px" data-t-label="pad.bell" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
@@ -529,14 +538,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.26"></script>
-<script src="music_orch.js?v=0.3.26"></script>
-<script src="music.js?v=0.3.26"></script>
-<script src="phonograph.js?v=0.3.26"></script>
-<script src="title_music.js?v=0.3.26"></script>
-<script src="menu_music.js?v=0.3.26"></script>
-<script src="daisy_music.js?v=0.3.26"></script>
-<script src="sound.js?v=0.3.26"></script>
-<script src="electroliner.js?v=0.3.26"></script>
+<script src="music_hymns.js?v=0.3.27"></script>
+<script src="music_orch.js?v=0.3.27"></script>
+<script src="music.js?v=0.3.27"></script>
+<script src="phonograph.js?v=0.3.27"></script>
+<script src="title_music.js?v=0.3.27"></script>
+<script src="menu_music.js?v=0.3.27"></script>
+<script src="daisy_music.js?v=0.3.27"></script>
+<script src="sound.js?v=0.3.27"></script>
+<script src="electroliner.js?v=0.3.27"></script>
 </body>
 </html>
