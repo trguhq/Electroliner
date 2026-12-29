@@ -85,7 +85,8 @@
   #menumute { position: absolute; top: 20px; right: 18px; width: 32px; height: 32px; }
   #menumute::after { content: ''; position: absolute; inset: -7px; }      /* (a finger's reach around it) */
   body.phone #menumute { top: 8px; right: 12px; }
-  /* Help (the title screen's button): the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
+  /* Help (the title screen's button): help.md, and under it the controls: the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
+  #helpdlg .md:not(:empty) { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #2c3238; }
   #helpdlg .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   #helpdlg .keys { margin: 6px 0 4px; color: #c9d0d6; line-height: 2.05; }
   #helpdlg kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; }
@@ -381,7 +382,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote">Paused</div>
-<div id="loading" data-published="2026-12-29T04:42:58Z" data-wasm-bytes="31546715"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T05:07:11Z" data-wasm-bytes="31546715"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -448,7 +449,7 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
 <div id="pick"><div class="box"><div class="ttl"></div><div class="cols"></div><div class="bar"><button class="cancel">Cancel</button><button class="ok">Done</button></div></div></div>
 <div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
 <div id="news" class="dlg"><div class="box"><div class="ttl"><span>News</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
-<div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"></div></div></div>
+<div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"><div class="md"></div><div class="ctl"></div></div></div></div>
 <div id="settings" class="dlg"><div class="box"><div class="ttl"><span>Settings</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"></div><div class="bar"><button class="all">Show every building</button><button class="ok">Done</button></div></div></div>
 <div id="err"></div>
 <div id="pad" class="hidden">
@@ -480,13 +481,13 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
   <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
 </div>
-<script src="music_hymns.js?v=0.3.9"></script>
-<script src="music_orch.js?v=0.3.9"></script>
-<script src="music.js?v=0.3.9"></script>
-<script src="phonograph.js?v=0.3.9"></script>
-<script src="title_music.js?v=0.3.9"></script>
-<script src="menu_music.js?v=0.3.9"></script>
-<script src="sound.js?v=0.3.9"></script>
-<script src="electroliner.js?v=0.3.9"></script>
+<script src="music_hymns.js?v=0.3.11"></script>
+<script src="music_orch.js?v=0.3.11"></script>
+<script src="music.js?v=0.3.11"></script>
+<script src="phonograph.js?v=0.3.11"></script>
+<script src="title_music.js?v=0.3.11"></script>
+<script src="menu_music.js?v=0.3.11"></script>
+<script src="sound.js?v=0.3.11"></script>
+<script src="electroliner.js?v=0.3.11"></script>
 </body>
 </html>
