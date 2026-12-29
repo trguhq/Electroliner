@@ -12,7 +12,7 @@
 // (a StereoPanner, as before).
 'use strict';
 window.ElSound = (() => {
-  const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W, MOTORS = KNOCKS + 1 + 3 * 24, MOTOR_W = 6;      // (SND_HEAD, SND_W, SND_KNOCKS, SND_MOTORS, SND_MOTOR_W in src/sim.h)
+  const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W, MOTORS = KNOCKS + 1 + 3 * 24, MOTOR_W = 6, BUZZER = MOTORS + 1 + MOTOR_W * 32, FAN = BUZZER + 1;      // (SND_HEAD, SND_W, SND_KNOCKS, SND_MOTORS, SND_MOTOR_W in src/sim.h)
   const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
@@ -437,7 +437,7 @@ window.ElSound = (() => {
   // Its governor cuts it in when the reservoir has fallen to 85 lb and out at 100: the recorded run took 33 s. Each full brake application
   // draws 7 lb, the horn 1.2 a second, and 3 a minute leak away, so that at a stand it is heard after most stops and then every five minutes or so
   // (ASSUMED, all but the 33 s). Every car has its own ("each one turns off and on independently"); the nearest is heard.
-  const PUMP_LOUD = 0.14;      // (in the cab at a stand: some 11 dB under the running noise at 5 mph, as heard)
+  const PUMP_LOUD = 0.2;      // (in the cab at a stand: some 8 dB under the running noise at 5 mph. 0.14 until 0.3.22; the owner, 29 December 2026: "make the compressor a little bit louder too": 3 dB)
   const AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2;
   function pumpVoice(dest) {
     const out = ctx.createGain(); out.gain.value = 0; out.connect(dest); let s = null, r = 1, air = AIR_IN + 3 * Math.random(), on = false, own = 0.975 + 0.05 * Math.random();
@@ -460,19 +460,64 @@ window.ElSound = (() => {
     flt.type = type; flt.frequency.value = f; flt.Q.value = q; g.gain.value = 0; s.connect(flt); flt.connect(g); g.connect(dest);
     return { s, flt, g, kill() { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); s.stop(ctx.currentTime + 0.4); setTimeout(() => g.disconnect(), 600); } };
   }
-  // A horn or a whistle, held while it is blown. kind 0: the Electroliner's air horn, two brassy notes; 1: a steel
-  // coach's air whistle; 2: an 'L' car's, shriller. (ASSUMED pitches: none was measured from a recording.)
+  // A horn or a whistle, held while it is blown. kind 0: the Electroliner's air horn; 1: a steel coach's air whistle; 2: an 'L'
+  // car's, shriller. (ASSUMED pitches for 1 and 2: neither was measured from a recording.)
+  // The Electroliner's (0.3.23) is after the owner's recording from the cab of 801-802 (blasts at 4:35 and 5:22 of it): one note,
+  // 156 to 159 Hz, with its second harmonic all but as strong and the third to fifth 8, 11 and 17 dB down, the rest 22 to 30 dB
+  // down as far as they were followed (HORN_PARTS: each harmonic's strength). Until 0.3.22 it was two FM notes a minor third apart at
+  // 311 and 370 Hz, ASSUMED. As loud as that was by the A-weighted measure (docs/DATA.md).
+  const HORN_PARTS = [1, 0.79, 0.40, 0.28, 0.14, 0.04, 0.07, 0.08, 0.06, 0.10, 0.07, 0.06, 0.08, 0.06, 0.05, 0.04, 0.03, 0.04, 0.03, 0.03], HORN_HZ = 157, HORN_LOUD = 0.75;
+  let hornWave = null;
   function hornVoice(dest) {
-    return { a: fm(dest), b: fm(dest), air: noiseVoice(dest, 'bandpass', 600, 2.5), on: false,
+    return { a: fm(dest), b: fm(dest), air: noiseVoice(dest, 'bandpass', 600, 2.5), on: false, wave: false,
       set(blow, kind, dop, gain) {
-        const f = (kind === 0 ? 311 : kind === 1 ? 587 : 784) * dop, g = blow ? gain : 0;
+        const f = (kind === 0 ? HORN_HZ : kind === 1 ? 587 : 784) * dop, g = blow ? gain : 0;
+        if ((kind === 0) !== this.wave) { this.wave = kind === 0; if (this.wave) this.a.car.setPeriodicWave(hornWave); else this.a.car.type = 'sine'; }
         if (blow && !this.on) { this.a.car.frequency.setValueAtTime(f * 0.93, ctx.currentTime); this.b.car.frequency.setValueAtTime(f * 1.1, ctx.currentTime); }      // the note comes up as the air does
         this.on = blow;
-        if (kind === 0) { this.a.set(f, 1, 2.4, g * 0.5, 0.04); this.b.set(f * 1.189, 1, 2.0, g * 0.45, 0.04); tgt(this.air.g.gain, g * 0.05, 0.04); }
+        if (kind === 0) { this.a.set(f, 1, 0, g * HORN_LOUD, 0.04); this.b.set(f * 1.189, 1, 0, 0, 0.04); tgt(this.air.g.gain, g * 0.05, 0.04); }
         else { this.a.set(f, 1, 0.35, g * 0.42, 0.035); this.b.set(f * 1.498, 2, 0.2, g * 0.16, 0.035); tgt(this.air.g.gain, g * 0.5, 0.04); }
-        tgt(this.air.flt.frequency, f * (kind === 0 ? 3 : 1.02), 0.05);
+        tgt(this.air.flt.frequency, f * (kind === 0 ? 6 : 1.02), 0.05);
       },
       kill() { this.a.kill(); this.b.kill(); this.air.kill(); } };
+  }
+  // The bell (0.3.23): a gong under the floor with an air ringer, which strikes for as long as its valve is held open. After the
+  // same recording (5:31 of it): about eight strokes in a second, 0.07 to 0.23 s apart and no two gaps alike, and the gong ringing
+  // away for a second after the last; its partials 1114, 1669, 2272, 2923, 3607 and 4344 Hz, 13, 15, 3, 8, 7 and 15 dB under a
+  // thump at 75 Hz (GONG: Hz, strength, and the time in which it falls to a third). Six tones that sound on, struck again at each
+  // stroke. Until 0.3.22: a struck FM voice at 520 Hz every 0.46 s, turned on and off by the key, ASSUMED. Every North Shore
+  // train has this one now (ASSUMED for all but the Electroliner).
+  const GONG = [[1114, 0.22, 0.26], [1669, 0.18, 0.24], [2272, 0.71, 0.24], [2923, 0.40, 0.20], [3607, 0.45, 0.16], [4344, 0.18, 0.11]], BELL_LOUD = 0.075;
+  function bellVoice(dest) {
+    const out = ctx.createGain(); out.gain.value = BELL_LOUD; out.connect(dest);
+    const parts = GONG.map(([f, a, fall]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(out); o.start(); return { g, a, fall }; });
+    return {
+      hit(at) {
+        const t = Math.max(at, ctx.currentTime), hard = 0.7 + 0.6 * Math.random();
+        for (const p of parts) { p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(p.a * hard * (0.85 + 0.3 * Math.random()), t, 0.0012); p.g.gain.setTargetAtTime(0, t + 0.006, p.fall); }
+        strike(dest, 75, 1, 0.4, BELL_LOUD * 1.2 * hard, 0.06, t);
+      } };
+  }
+  // The signal's buzzer in the Electroliner's cab, sounded by the push button lettered SIGNAL for as long as it is held (0.3.23).
+  // After the same recording (1:27 of it: three pushes, 0.86, 0.37 and 0.41 s): an armature that strikes 63.2 times a second, a
+  // rattle of that note's harmonics, the strongest about 565, 950 and 1330 Hz (BUZZ_PARTS: each harmonic's strength, the first held
+  // down, since what the recording has at 65 Hz may be more than the buzzer's), and a little noise with it. In the recording it
+  // is some 14 dB under the horn.
+  const BUZZ_PARTS = [0.5, 0.06, 0.08, 0.2, 0.28, 0.28, 0.22, 0.18, 0.3, 0.12, 0.22, 0.1, 0.1, 0.14, 0.35, 0.14, 0.25, 0.28, 0.16, 0.25, 0.47, 0.28, 0.12, 0.25, 0.22, 0.1, 0.08, 0.08, 0.1, 0.2, 0.08, 0.06], BUZZ_HZ = 63.2, BUZZ_LOUD = 0.045;
+  let buzzWave = null;
+  function buzzVoice(dest) {
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
+    const o = ctx.createOscillator(); o.setPeriodicWave(buzzWave); o.frequency.value = BUZZ_HZ; o.connect(out);
+    const shake = noiseSrc(), low = ctx.createBiquadFilter(), dev = ctx.createGain(); low.type = 'lowpass'; low.frequency.value = 40; dev.gain.value = 6; shake.connect(low); low.connect(dev); dev.connect(o.frequency);      // (never quite steady)
+    const n = noiseSrc(), band = ctx.createBiquadFilter(), ng = ctx.createGain(); band.type = 'bandpass'; band.frequency.value = 1700; band.Q.value = 0.6; ng.gain.value = 0.22; n.connect(band); band.connect(ng); ng.connect(out);
+    o.start();
+    return { set(on) { tgt(out.gain, on ? BUZZ_LOUD : 0, on ? 0.004 : 0.012); } };
+  }
+  // The cab's fan, by its toggle (0.3.23): the air it moves and the beat of its four blades, coming up and running down with it.
+  // ASSUMED throughout: no recording of it.
+  function fanVoice(dest) {
+    const air = noiseVoice(dest, 'bandpass', 500, 0.7), beat = fm(dest);
+    return { set(spin) { tgt(air.g.gain, 0.022 * spin * spin, 0.1); tgt(air.flt.frequency, 260 + 340 * spin, 0.1); beat.set(Math.max(68 * spin, 1), 2, 0.6, 0.010 * spin * spin, 0.1); } };
   }
   const distGain = (d, ref, reach) => Math.pow(ref / (ref + d), 1.25) * clamp((reach - d) / (reach * 0.3), 0, 1);
   // a crossing's bell, a siren: as loud near by, but dying away faster with distance (they carried half a mile)
@@ -490,6 +535,8 @@ window.ElSound = (() => {
     // (the motors' tones, their partials' strengths as measured: 0, -9, -12, -11 and -12 dB the gears', -3 and -13 the armatures')
     waves = [[0.64, 0.22, 0.16, 0.19, 0.16], [0.47, 0.15]].map((a) => ctx.createPeriodicWave(new Float32Array(a.length + 1), new Float32Array([0, ...a]), { disableNormalization: true }));
     oneBuf = ctx.createBuffer(1, 4096, ctx.sampleRate); oneBuf.getChannelData(0).fill(1);      // (the joints' exciter: jointVoice)
+    hornWave = ctx.createPeriodicWave(new Float32Array(HORN_PARTS.length + 1), new Float32Array([0, ...HORN_PARTS]), { disableNormalization: true });
+    buzzWave = ctx.createPeriodicWave(new Float32Array(BUZZ_PARTS.length + 1), new Float32Array([0, ...BUZZ_PARTS]), { disableNormalization: true });
     pumpMake().catch(() => {});
     try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
@@ -508,7 +555,7 @@ window.ElSound = (() => {
     own = { motor: motorVoice(ownBus, master), squeal: fm(ownBus), flange: squealVoice(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
-            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), pump: pumpVoice(ownBus), run: 0, brake: 0, bellAt: 0 };
+            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), pump: pumpVoice(ownBus), bell: bellVoice(ownBus), buzz: buzzVoice(ownBus), fan: fanVoice(ownBus), run: 0, brake: 0, bellAt: 0 };
     ElSound.ctx = ctx; ElSound.master = master; ElSound.music = music; ElSound.panning = panning;
   }
 
@@ -575,7 +622,8 @@ window.ElSound = (() => {
     own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
     own.flange.set(h[CURVE], v, inside, 1, 1, now);
     own.horn.set(h[HORN] > 0.5, kind, 1, 0.3);
-    if (h[BELL] > 0.5 && now >= own.bellAt) { own.bellAt = now + 0.46; strike(ownBus, 520, 1.41, 5, 0.32, 0.95, now); strike(ownBus, 1297, 1.19, 2, 0.08, 0.5, now); }
+    if (h[BELL] > 0.5 && now >= own.bellAt) { own.bellAt = now + 0.075 + 0.105 * Math.random() + (Math.random() < 0.12 ? 0.06 : 0); own.bell.hit(now); }      // (the ringer's strokes: 0.13 s apart on the average, none alike)
+    own.buzz.set((h[BUZZER] || 0) > 0.5); own.fan.set(h[FAN] || 0);      // (the Electroliner's cab: the SIGNAL button's buzzer, the fan)
 
     // everything else, by id
     const n = h[N] | 0; const live = new Set();
