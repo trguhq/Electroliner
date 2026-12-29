@@ -797,49 +797,88 @@ static double yard_grade(double x, double z, double y) {
 // whole line, so no table over their bounds).
 const int TRACK_LEVELLED = 16777216;
 const double CUT_IN = 14.0, CUT_SLOPE = 0.10, CUT_FADE = 40.0, CUT_OUT = 60.0, CUT_CELL = 40.0, CUT_OWN = 1.6;
-static Vec<YardSeg> CSEG; static int CNLEV = 0; static Vec<u32> CKEY; static Vec<int> CFIRST, CLIST;
-static const SceneRail* CUT_OF = nullptr; static int CUT_N = -1; static const short* CUT_SEC = nullptr;
+// ---- Another railroad's track that passes under our line or beside it lies on a bed of its own grade ----
+// A track taken from today's map (tools/build_branches.py) is given an even grade, the ground's own level smoothed along
+// it, and was then drawn no lower than 0.40 m over the ground as it is asked for at each of its points (branch_height):
+// wherever a point of the ground stood higher than the grade allowed for, the rails rode up over it and down again, 0.2 to
+// 0.3 m in a rail length under our bridge at 90.47 mi in Milwaukee. A railroad cuts through such a rise. So, within
+// PLAIN_NEAR of our own tracks, the ground is cut down to the bed of every such track (PLAIN_DROP under its rails as
+// given), level for PLAIN_IN either side of its middle and rising from there at PLAIN_SLOPE, and the rails keep their
+// grade; from PLAIN_NEAR out to PLAIN_FAR the cut eases off and beyond it everything is as it was (the wide ground's
+// points stand 25 m apart and could not follow a cut). It only cuts, as track_cut does, and only a rise of up to
+// PLAIN_DEEP: against a higher one the track rides up as before (no rule here digs a deep trench for a track away from
+// ours: gather_cuts). At the middle of one of our own tracks it gives way as track_cut does, but not under a bridge of
+// ours, where our bed is not on the ground: there the ground is the track's that passes beneath.
+// Which tracks: those drawn by branch_height's rule of "never in the ground" and no other. Not a track on steel (1), a yard
+// track that lies on the ground as it is (4), a walled fill (1024, 2048), an open cut or a tunnel (4096, 8192), a track
+// laid at heights of its own (TRACK_LEVELLED, above), nor one whose height is wholly given (weight 15).
+// (another railroad's track on the ground: none of the kinds above, nor one of the North Shore's own other lines, 16384, nor a
+// line's own track seen from the other line)
+static inline bool rail_other(const SceneRail& p) { return !(p.kind & (1 | 4 | 1024 | 2048 | 4096 | 8192 | 16384 | 262144 | 524288 | 1048576 | TRACK_LEVELLED)); }
+const double PLAIN_IN = 4.0, PLAIN_SLOPE = 1 / 1.5, PLAIN_DROP = 0.45, PLAIN_FADE = 12.0, PLAIN_OUT = 16.0, PLAIN_NEAR = 60.0, PLAIN_FAR = 90.0, PLAIN_DEEP = 1.5;
+bool WORLD_BED_OLD = false;                                      // (for the tools: other railroads' tracks and their beds as they were drawn up to 0.3.13)
+static Vec<YardSeg> CSEG; static int CNLEV = 0, CNPLAIN = 0; static Vec<u32> CKEY; static Vec<int> CFIRST, CLIST;      // the pieces: the levelled ones, then the plain ones near our line, then what else lies beside them
+static const SceneRail* CUT_OF = nullptr; static int CUT_N = -1, CUT_GEN = -1; static const short* CUT_SEC = nullptr;
 static inline u32 cut_key(double x, double z) { return (u32)((int)m_floor(x / CUT_CELL) + 32768) * 65536u + (u32)((int)m_floor(z / CUT_CELL) + 32768); }
 static int cut_cell(u32 key) {
     int lo = 0, hi = CKEY.n - 1;
     while (lo <= hi) { const int mid = (lo + hi) >> 1; if (CKEY[mid] == key) return mid; if (CKEY[mid] < key) lo = mid + 1; else hi = mid - 1; }
     return -1;
 }
+// how far a place lies outside our own tracks (0: between the outermost of them; 1e9: beyond the line's ends)
+static double beside_ours(const RouteData& rd, double s, double lat) { const double left = route_left(rd, s); return s < 0 || s > route_length(rd) ? 1e9 : lat > 0 ? lat : lat < left ? left - lat : 0; }
 static void cut_index() {
-    if (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC) return;
-    CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC;
-    CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = 0;
+    if (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC && CUT_GEN == LINE_GEN) return;
+    CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC; CUT_GEN = LINE_GEN;
+    CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = CNPLAIN = 0;
     auto levelled = [](const SceneRail& p) { return (p.kind & TRACK_LEVELLED) && !(p.kind & (1 | 4096 | 8192)); };
+    auto plain = [](const SceneRail& p) { return rail_other(p) && ((p.kind >> 3) & 15) < 15; };
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
         if (!levelled(p) || p.next < 0 || !rail_here(i)) continue;
         const SceneRail& q = BRANCH_RAILS[p.next]; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
     }
     CNLEV = CSEG.n;
-    if (!CNLEV) return;
+    // the plain pieces that come within reach of our line (a piece is filed under the section nearest it: first by that
+    // section's middle, then by where it lies)
+    const RouteData& rd = line_route(); const int nsec = (int)(route_length(rd) / SECTION_LEN) + 1; const double reach = PLAIN_FAR + PLAIN_OUT;
+    unsigned char* isPlain = (unsigned char*)el_alloc((usize)(NBRANCH_RAILS + 1)); memset((void*)isPlain, 0, (usize)(NBRANCH_RAILS + 1));
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i]; const int sec = rail_sec(i);
+        if (!plain(p) || p.next < 0 || sec < 0 || sec >= nsec) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next]; const V3 mid = route_frame(rd, m_min((sec + 0.5) * SECTION_LEN, route_length(rd))).p; const double far = SECTION_LEN + reach + 60;
+        if ((p.x - mid.x) * (p.x - mid.x) + (p.z - mid.z) * (p.z - mid.z) > far * far) continue;
+        double s0, l0, s1, l1; route_locate(rd, p.x, p.z, s0, l0); route_locate(rd, q.x, q.z, s1, l1);
+        if (m_min(beside_ours(rd, s0, l0), beside_ours(rd, s1, l1)) > reach) continue;
+        isPlain[i] = 1; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
+    }
+    CNPLAIN = CSEG.n;
+    if (!CNPLAIN) { el_free(isPlain); return; }
     auto cells = [&](const YardSeg& g, double r, auto&& f) {
         const int i0 = (int)m_floor((m_min(g.ax, g.bx) - r) / CUT_CELL), i1 = (int)m_floor((m_max(g.ax, g.bx) + r) / CUT_CELL);
         const int j0 = (int)m_floor((m_min(g.az, g.bz) - r) / CUT_CELL), j1 = (int)m_floor((m_max(g.az, g.bz) + r) / CUT_CELL);
         for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) f((u32)(i + 32768) * 65536u + (u32)(j + 32768));
     };
-    for (int k = 0; k < CNLEV; k++) cells(CSEG[k], CUT_OUT, [&](u32 key) { CKEY.push(key); });
+    auto reachOf = [&](int k) { return k < CNLEV ? CUT_OUT : k < CNPLAIN ? PLAIN_OUT : GRADE_KEEP + GRADE_EASE; };
+    for (int k = 0; k < CNPLAIN; k++) cells(CSEG[k], reachOf(k), [&](u32 key) { CKEY.push(key); });
     for (int gap = CKEY.n / 2; gap > 0; gap /= 2)                      // (sorted, then each cell once)
         for (int i = gap; i < CKEY.n; i++) { const u32 v = CKEY[i]; int j = i; for (; j >= gap && CKEY[j - gap] > v; j -= gap) CKEY[j] = CKEY[j - gap]; CKEY[j] = v; }
     int nc = 0; for (int i = 0; i < CKEY.n; i++) if (!nc || CKEY[i] != CKEY[nc - 1]) CKEY[nc++] = CKEY[i];
     CKEY.n = nc;
-    // every other piece of side track that comes within reach of one of those cells: the cut gives way beside it
+    // every other piece of side track that comes within reach of one of those cells: the levelled tracks' cut gives way beside it
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
-        if (levelled(p) || p.next < 0 || !rail_here(i) || (p.kind & 8192)) continue;
+        if (levelled(p) || isPlain[i] || p.next < 0 || !rail_here(i) || (p.kind & 8192)) continue;
         const SceneRail& q = BRANCH_RAILS[p.next]; const YardSeg g{p.x, p.z, p.y, q.x, q.z, q.y}; bool near = false;
         cells(g, GRADE_KEEP + GRADE_EASE, [&](u32 key) { if (!near && cut_cell(key) >= 0) near = true; });
         if (near) CSEG.push(g);
     }
+    el_free(isPlain);
     for (int c = 0; c <= nc; c++) CFIRST.push(0);
     Vec<int> cur;
     for (int pass = 0; pass < 2; pass++) {                              // first how many pieces reach into each cell, then which
         for (int k = 0; k < CSEG.n; k++)
-            cells(CSEG[k], k < CNLEV ? CUT_OUT : GRADE_KEEP + GRADE_EASE, [&](u32 key) { const int c = cut_cell(key); if (c < 0) return; if (pass) CLIST[cur[c]++] = k; else CFIRST[c + 1]++; });
+            cells(CSEG[k], reachOf(k), [&](u32 key) { const int c = cut_cell(key); if (c < 0) return; if (pass) CLIST[cur[c]++] = k; else CFIRST[c + 1]++; });
         if (!pass) {
             for (int c = 0; c < nc; c++) CFIRST[c + 1] += CFIRST[c];
             for (int c = 0; c < nc; c++) cur.push(CFIRST[c]);
@@ -848,43 +887,66 @@ static void cut_index() {
     }
     cur.release();
 }
-static double track_cut(double x, double z, double y) {
+static double track_cut(double x, double z, double y, bool held = false) {      // held: the place is on the line of an abutment's wall and is asked for as the bank's side of it (strip_net)
     cut_index();
-    if (!CNLEV) return y;
+    if (!CNPLAIN) return y;
     const int c = cut_cell(cut_key(x, z));
     if (c < 0) return y;
     const int a = CFIRST[c], b = CFIRST[c + 1];
-    double dg = 1e9, du = 1e9;
+    double dg = 1e9, dp = 1e9, du = 1e9;                               // how far to the nearest levelled piece, the nearest plain one, and the nearest that is not levelled
     for (int e = a; e < b; e++) {
         const YardSeg& g = CSEG[CLIST[e]];
         const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
         const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
-        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else du = m_min(du, d);
+        if (CLIST[e] < CNLEV) dg = m_min(dg, d); else { du = m_min(du, d); if (CLIST[e] < CNPLAIN) dp = m_min(dp, d); }
     }
-    if (dg >= CUT_OUT || du <= CUT_OWN) return y;
-    double sw = 0, sy = 0;                                             // the bed: the rails of the levelled tracks nearest the place, by nearness
-    for (int e = a; e < b; e++) {
-        if (CLIST[e] >= CNLEV) continue;
-        const YardSeg& g = CSEG[CLIST[e]];
-        const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
-        const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
-        if (d < dg + 4.0) { const double wgt = 1.0 / ((d + 1.0) * (d + 1.0)); sw += wgt; sy += (g.ay + (g.by - g.ay) * u) * wgt; }
-    }
-    const double cap = sy / sw - 0.60 + m_max(0.0, dg - CUT_IN) * CUT_SLOPE;
-    if (cap >= y) return y;
-    double s, lat; const RouteData& rd = line_route(); route_locate(rd, x, z, s, lat);
-    const double left = route_left(rd, s), dr = s < 0 || s > route_length(rd) ? 1e9 : lat > 0 ? lat : lat < left ? left - lat : 0;
-    // (Beside the line's own tracks and beside any other side track it holds off only to the ends of their ties, CUT_OWN, and
-    // is whole by twice that: a track
-    // leaving ours runs within a few metres of it for its first lengths, and where ours lies in a shallow cut it ran through
-    // the bank and lay in it to the rails.)
-    if (dr <= CUT_OWN) return y;
+    auto bed = [&](int from, int to, double dmin) {                    // the rails of those tracks nearest the place, by nearness
+        double sw = 0, sy = 0;
+        for (int e = a; e < b; e++) {
+            if (CLIST[e] < from || CLIST[e] >= to) continue;
+            const YardSeg& g = CSEG[CLIST[e]];
+            const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+            const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
+            if (d < dmin + 4.0) { const double wgt = 1.0 / ((d + 1.0) * (d + 1.0)); sw += wgt; sy += (g.ay + (g.by - g.ay) * u) * wgt; }
+        }
+        return sy / sw;
+    };
     auto ease = [](double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-    const double w = (1 - ease((dg - CUT_FADE) / (CUT_OUT - CUT_FADE))) * ease((du - CUT_OWN) / CUT_OWN) * ease((dr - CUT_OWN) / CUT_OWN);
-    return y + (cap - y) * w;
+    const RouteData& rd = line_route(); double s = 0, lat = 0, dr = -1;      // (where the place lies by our line: found when it is first wanted)
+    auto ours = [&]() { if (dr < 0) { route_locate(rd, x, z, s, lat); dr = beside_ours(rd, s, lat); } return dr; };
+    // a track laid at heights of its own
+    if (dg < CUT_OUT && du > CUT_OWN) {
+        const double cap = bed(0, CNLEV, dg) - 0.60 + m_max(0.0, dg - CUT_IN) * CUT_SLOPE;
+        // (Beside the line's own tracks and beside any other side track it holds off only to the ends of their ties, CUT_OWN, and
+        // is whole by twice that: a track
+        // leaving ours runs within a few metres of it for its first lengths, and where ours lies in a shallow cut it ran through
+        // the bank and lay in it to the rails.)
+        if (cap < y && ours() > CUT_OWN)
+            y += (cap - y) * ((1 - ease((dg - CUT_FADE) / (CUT_OUT - CUT_FADE))) * ease((du - CUT_OWN) / CUT_OWN) * ease((dr - CUT_OWN) / CUT_OWN));
+    }
+    // another railroad's track near our line
+    if (dp < PLAIN_OUT && !WORLD_BED_OLD) {
+        const double cap = bed(CNLEV, CNPLAIN, dp) - PLAIN_DROP + m_max(0.0, dp - PLAIN_IN) * PLAIN_SLOPE;
+        // (Behind the wall of one of our bridges' abutments, as far out as our own bank stands there (Abut::in), the ground is the
+        // bank's, held up to the wall as it stands further back (bank_ground): not this cut's. The wall that holds our bank along
+        // such a track is built from it, rail_abutments.)
+        bool bank = false;
+        if (cap < y && ours() < PLAIN_FAR) {
+            double behind = -1; const Abut* ab = abut_near(rd, s, V3{x, 0, z}, behind);
+            if (ab && (behind >= 0 || (held && behind > -0.01))) {
+                const int half = rd.noffs / 2; const double widen = -route_left(rd, s) - TRACK_SPACING;
+                bank = lat > 0 ? ab->in[1] > 0 && lat <= rd.offs[half + ab->in[1] - 1] + 0.05 : ab->in[0] > 0 && lat >= rd.offs[half - ab->in[0]] - widen - 0.05;
+            }
+        }
+        if (cap < y && !bank && ours() < PLAIN_FAR) {
+            const double own = dr > 2 * CUT_OWN || span_under(rd, s, V3{x, 0, z}) >= 0 ? 1.0 : ease((dr - CUT_OWN) / CUT_OWN);
+            y += (cap - y) * ((1 - ease((dp - PLAIN_FADE) / (PLAIN_OUT - PLAIN_FADE))) * (1 - ease((dr - PLAIN_NEAR) / (PLAIN_FAR - PLAIN_NEAR))) * (1 - ease((y - cap - PLAIN_DEEP) / 1.0)) * own);
+        }
+    }
+    return y;
 }
-static double yard_cap(double x, double z, double y) {
-    y = track_cut(x, z, yard_grade(x, z, y));
+static double yard_cap(double x, double z, double y, bool held = false) {
+    y = track_cut(x, z, yard_grade(x, z, y), held);
     double dmin, bed = yard_bed(x, z, dmin);
     if (dmin > 50) return y;
     return m_min(y, bed + m_max(0.0, dmin - 14.0) * 0.4);
@@ -1601,7 +1663,7 @@ static void strip_net(StripNet& net, const RouteData& rd, double s0, const Vec<R
                 }
                 p.y = cut(p, i);
             }
-            if (!formation) p.y = yard_cap(p.x, p.z, p.y);                        // (the Harrison Street yard's bed)
+            if (!formation) p.y = yard_cap(p.x, p.z, p.y, on && rowSide[j] > 0);      // (the Harrison Street yard's bed; the cuts down to other tracks)
             P[j * NC + i] = p; U[j * NC + i] = under; FX[j * NC + i] = formation && !under;
             if (ar) { ar->lat[i] = l; ar->src[i] = src[i]; (rowSide[j] > 0 ? ar->back[i] : ar->front[i]) = p; }
         }
@@ -1824,7 +1886,7 @@ static bool tree_wet(const RouteData& rd, double x, double z) {
 // the order they are listed) lays long timbers under all of them and the others lay none; a
 // diverging track leaves along the track it leaves; and a third rail, a walk, a railing or a
 // column gives way where another track passes. Rails are drawn unbroken through a switch.
-struct TrackSeg { float ax, az, ay, bx, bz, by; int id; };       // id: 0 ours, 1.. the route's other tracks, 10 + chain for a side track
+struct TrackSeg { float ax, az, ay, bx, bz, by; int id, piece; };       // id: 0 ours, 1.. the route's other tracks, 10 + chain for a side track; piece: that side track's point it starts at (-1: none)
 static Vec<TrackSeg> TSEG; static Vec<int> TCELL, TENT;          // TCELL: each cell's first entry; TENT: (segment, next entry) pairs
 static double TX0 = 0, TZ0 = 0; static int TNX = 0, TNZ = 0;
 static const double TCS = 8.0;
@@ -1879,7 +1941,7 @@ static void tracks_near_build(const World& w, int idx) {
             double lat = k < 0 ? 0 : trk_drawn(rd, q, k);
             if (q < 0 || q > end || lat >= TRACK_ABSENT) { have = false; continue; }
             Frame f = route_frame(rd, q); V3 pt = f.p + f.r * lat;
-            if (have) TSEG.push(TrackSeg{(float)prev.x, (float)prev.z, (float)prev.y, (float)pt.x, (float)pt.z, (float)pt.y, k + 1});
+            if (have) TSEG.push(TrackSeg{(float)prev.x, (float)prev.z, (float)prev.y, (float)pt.x, (float)pt.z, (float)pt.y, k + 1, -1});
             prev = pt; have = true;
         }
     }
@@ -1889,7 +1951,7 @@ static void tracks_near_build(const World& w, int idx) {
         if (psec < idx - 1 || psec > idx + 1 || p.next < 0) continue;
         BPiece bp = branch_piece(rd, i);
         if (bp.hidden) continue;
-        TSEG.push(TrackSeg{(float)bp.A.x, (float)bp.A.z, (float)bp.A.y, (float)bp.B.x, (float)bp.B.z, (float)bp.B.y, 10 + CHAIN_OF[i]});
+        TSEG.push(TrackSeg{(float)bp.A.x, (float)bp.A.z, (float)bp.A.y, (float)bp.B.x, (float)bp.B.z, (float)bp.B.y, 10 + CHAIN_OF[i], i});
     }
     if (!TSEG.n) return;
     double x0 = 1e30, x1 = -1e30, z0 = 1e30, z1 = -1e30;
@@ -2059,16 +2121,18 @@ static int tie_pieces(V3 p, V3 r, int self, double* iv) {
     return n;
 }
 // Is some track other than `self` within r of p in plan, and not well above it? sideOnly: only side tracks count.
-static bool track_within(V3 p, double r, int self, bool sideOnly, double above = 1.0) {
+// (skip: a track that is not to count)
+template <class F> static bool track_within_but(V3 p, double r, int self, bool sideOnly, double above, F skip) {
     bool hit = false;
     tracks_scan(p.x, p.z, r, [&](const TrackSeg& g) {
-        if (hit || g.id == self || (sideOnly && g.id < 10)) return;
+        if (hit || g.id == self || (sideOnly && g.id < 10) || skip(g)) return;
         double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, v = l2 > 1e-9 ? m_clamp(((p.x - g.ax) * dx + (p.z - g.az) * dz) / l2, 0, 1) : 0;
         double ex = g.ax + dx * v - p.x, ez = g.az + dz * v - p.z;
         if (ex * ex + ez * ez < r * r && g.ay + (g.by - g.ay) * v < p.y + above) hit = true;
     });
     return hit;
 }
+static bool track_within(V3 p, double r, int self, bool sideOnly, double above = 1.0) { return track_within_but(p, r, self, sideOnly, above, [](const TrackSeg&) { return false; }); }
 // The way a track that ends at p, heading along dir, should leave: along the track it meets there, if
 // one passes within half a metre and within 25 degrees. (Today's map draws a switch as a straight
 // line off the track at the angle of the frog; drawn so, the rails broke away at a kink.)
@@ -6718,6 +6782,33 @@ static int bumper_form(const RouteData& rd, int ei, bool tail, bool onSteel, dou
 // Tower 8, the interlocking tower at Wells and Van Buren Streets (taken down in 1955), and every other switch tower are
 // src/switch_tower.cpp's, each drawn from its row of settings (switch_towers_build, called below). The plain stand-in that
 // stood for Tower 8 here from 0.2.63 (build_tower8) is gone; its place is still tools/tower8.py's (TOWER8).
+// ---- Another railroad's track on the ground: its bank, and where the bank comes to a span ----
+// Such a track (rail_other) was given the bank every side track has: from the shoulder's edge down to the land as surveyed, as
+// far out as one look at that land 1 m beyond the shoulder said. Where the ground one sees is not that land (cut down to a
+// street the track bridges, or to our own bridge's opening) the bank's foot hung in the air or stood metres short of the
+// ground, each rail length's at another distance; and where the track went on over a street on its steel the bank simply
+// stopped, open, with no abutment (the two-track lines under our bridges at 89.83 and 90.47 mi in Milwaukee, each of which
+// crosses South 6th Street beside ours). Now:
+//  - its bank falls at 1 in BANK_RUN from the shoulder's edge to the ground as it is drawn (bank_out: the section's own mesh,
+//    stand_from), at most BANK_MOST out;
+//  - where the bank comes to a span of the track's own (the next piece is on steel) and the rails stand RETURN_LEAST or more
+//    over the ground under the span's end, the last RETURN_BACK of it stand between concrete return walls, an abutment closes
+//    its end (the one a walled fill has where it goes on over steel: breast, seat and back wall), and at the walls' far end the bank's
+//    slope is carried round onto the wall's face. A street crosses such a track on the slant as often as not, and a bank
+//    with open slopes ran down into its roadway; between return walls it does not. ASSUMED: the form (a U abutment of
+//    concrete; no photograph of either bridge is in hand).
+const double BANK_RUN = 1.5, BANK_MOST = 21.0, RETURN_BACK = 12.0, RETURN_LEAST = 1.8;
+// how far out a bank that falls from `top` at (x, z), going the level way (ox, oz), comes to the ground as section idx draws it
+static double bank_out(const RouteData& rd, int idx, double x, double z, double top, double ox, double oz) {
+    const double step = 0.75; double h0 = top - stand_from(rd, x, z, idx);
+    if (h0 <= 0) return 0;
+    for (double o = step; o < BANK_MOST + 0.01; o += step) {
+        const double h1 = top - o / BANK_RUN - stand_from(rd, x + ox * o, z + oz * o, idx);
+        if (h1 <= 0) return o - step + step * h0 / (h0 - h1);
+        h0 = h1;
+    }
+    return BANK_MOST;
+}
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor, int share, int of) {
     if (!share) {
         build_junctions_steel(mb, w, idx, anchor);
@@ -6888,6 +6979,51 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         const double subw = subway_street(p.x, p.z);
         if (subw < 15.0 && !(p.kind & (4 | 4096 | 8192))) onSteel = true;
         const bool beside = bp.beside;
+        // (another railroad's track on the ground, and what its bank has at a span's end: see bank_out)
+        auto steel_drawn = [&](int k) {                                    // is the piece from point k on its steel, as this one is judged above
+            const SceneRail& a = BRANCH_RAILS[k]; if (a.next < 0) return false;
+            bool st = (a.kind & 1) != 0;
+            if (st && !(a.kind & 512)) { const BPiece b = branch_piece(rd, k); if (b.beside && b.sA > ROUTE_HOWARD + 400) st = false; }
+            if (!st && !(a.kind & (4 | 4096 | 8192)) && subway_street(a.x, a.z) < 15.0) st = true;
+            return st;
+        };
+        struct EndWalls { bool walled, abutA, abutB; };                   // between return walls; an abutment across its first end, across its last
+        auto end_walls = [&](int k) {
+            EndWalls o = {false, false, false}; const SceneRail& a = BRANCH_RAILS[k];
+            if (WORLD_BED_OLD || a.next < 0 || !rail_other(a) || steel_drawn(k)) return o;
+            auto len = [](int u, int v) { const double dx = BRANCH_RAILS[v].x - BRANCH_RAILS[u].x, dz = BRANCH_RAILS[v].z - BRANCH_RAILS[u].z; return m_sqrt(dx * dx + dz * dz); };
+            auto high = [&](int pt, int toward) {                          // the rails at a span's end over the ground under its first 6 m (as surveyed: the same answer whichever section asks)
+                const SceneRail& e = BRANCH_RAILS[pt]; const V3 d = level(V3{BRANCH_RAILS[toward].x - e.x, 0, BRANCH_RAILS[toward].z - e.z});
+                double low = world_ground(rd, e.x, e.z); for (int k = 1; k <= 2; k++) low = m_min(low, world_ground(rd, e.x + d.x * (3.0 * k), e.z + d.z * (3.0 * k)));
+                return branch_height(rd, e) - low >= RETURN_LEAST;
+            };
+            double dist = 0;
+            for (int kk = a.next, pt = a.next; kk >= 0 && BRANCH_RAILS[kk].next >= 0 && dist < RETURN_BACK - 0.5;) {      // ahead
+                if (steel_drawn(kk)) { if (!(BRANCH_RAILS[kk].kind & 512) && high(pt, BRANCH_RAILS[kk].next)) { o.walled = true; o.abutB = dist == 0; } break; }
+                if (!rail_other(BRANCH_RAILS[kk])) break;
+                dist += len(kk, BRANCH_RAILS[kk].next); kk = BRANCH_RAILS[kk].next; pt = kk;
+            }
+            dist = 0;
+            for (int kk = chain_prev(k), pt = k; kk >= 0 && dist < RETURN_BACK - 0.5;) {                                 // behind
+                if (steel_drawn(kk)) { if (!(BRANCH_RAILS[kk].kind & 512) && high(pt, kk)) { o.walled = true; o.abutA = dist == 0; } break; }
+                if (!rail_other(BRANCH_RAILS[kk])) break;
+                dist += len(kk, pt); pt = kk; kk = chain_prev(kk);
+            }
+            return o;
+        };
+        const bool other = !WORLD_BED_OLD && rail_other(p) && !onSteel && !railsOnly;
+        const EndWalls EW = other ? end_walls(i) : EndWalls{false, false, false};
+        const bool coneA = EW.walled && !EW.abutA && !(prev >= 0 && (steel_drawn(prev) || end_walls(prev).walled));
+        const bool coneB = EW.walled && !EW.abutB && !(q.next >= 0 && (steel_drawn(p.next) || end_walls(p.next).walled));
+        auto G = [&](double x, double z) { return other ? stand_from(rd, x, z, idx) : world_ground(rd, x, z); };      // the ground its bank stands on
+        auto ground_look = [&](double x, double z, Col& c, V3& n) {        // the colour and the light of that ground where the section's own mesh has it (a field's own colour on a field)
+            if (!stand_look(rd, idx, x, z, c, n)) return false;
+            const int f = field_at(x, z); if (f) c = field_land(f, x, z);
+            return true;
+        };
+        auto ground_within = [&](V3 c, double r, double above) {          // track_within, but a track that is on its steel there is no neighbour on the ground
+            return track_within_but(c, r, self, false, above, [&](const TrackSeg& g) { return other && g.piece >= 0 && steel_drawn(g.piece); });
+        };
         V3 A = bp.A, B = bp.B, chord = level(B - A);
         double L = m_sqrt((B.x - A.x) * (B.x - A.x) + (B.z - A.z) * (B.z - A.z));
         // the curve through the points: at each, heading for the next from the one before; at an end, along the track it meets
@@ -7063,7 +7199,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 }
             }
         }
-        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && subw > 9.0 && A.y - world_ground(rd, p.x, p.z) > 2.6) {
+        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && subw > 9.0 && A.y - world_ground(rd, p.x, p.z) > 2.6 && !(prev >= 0 && end_walls(prev).abutB)) {      // (none where a bank's abutment carries the span's end)
             // a bent, of the members of the route's own: a cross girder on two columns with curved knee
             // braces. No column stands where another track runs, nor in our own track bed, nor in the roadway of a
             // street's subway (subw: the bents either side of it stand at its kerbs).
@@ -7181,12 +7317,30 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
                 };
                 const bool lev = (p.kind & TRACK_LEVELLED) != 0;      // (a track laid for the freight yards: its bed blends sideways too, below)
-                if (!lev || (p.kind & 1024)) { stripB(-fw, -FORM_DROP, -hw, top, true, false, ka); stripB(hw, top, fw, -FORM_DROP, false, true, ka); }
+                // Another railroad's track: where the ground one sees stands a little above the foot of its shoulder (it is cut down to the
+                // bed at its own points, which lie 10 to 20 m apart) the shoulder ends on that ground, up to SHOULDER_UP above its usual foot,
+                // not under it: the ground lay over the lower shoulder and showed as a bright line along the bed.
+                const double SHOULDER_UP = FORM_DROP + top - 0.02; double rise[2][2] = {{0, 0}, {0, 0}};      // [left, right][at ua, at ub]
+                if (other && !EW.walled)
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        if (ground_within((Aw + Bw) * 0.5 + ra * (sd * 5.0), 4.2, 0.5)) continue;
+                        for (int e = 0; e < 2; e++) {
+                            const double u = e ? ub : ua; const V3 rr = normalize(ra + (rb - ra) * u), c0 = Aw + (Bw - Aw) * u, P = c0 + rr * (sd * fw);
+                            rise[sd > 0][e] = m_clamp(G(P.x, P.z) + 0.03 - (c0.y - FORM_DROP), 0, SHOULDER_UP);
+                        }
+                    }
+                if (other)
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        const V3 nm = normalize(ra * (sd * (FORM_DROP + top)) + up * (fw - hw)); const double* r = rise[sd > 0];
+                        const u32 v = mb.vert(lerpAt(ua, sd * hw, top), nm, scale(bedU(false, ua), ka)); mb.vert(lerpAt(ua, sd * fw, -FORM_DROP + r[0]), nm, scale(bedU(true, ua), ka)); mb.vert(lerpAt(ub, sd * fw, -FORM_DROP + r[1]), nm, scale(bedU(true, ub), ka)); mb.vert(lerpAt(ub, sd * hw, top), nm, scale(bedU(false, ub), ka));
+                        if (sd > 0) { mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2); } else { mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); }
+                    }
+                else if (!lev || (p.kind & 1024)) { stripB(-fw, -FORM_DROP, -hw, top, true, false, ka); stripB(hw, top, fw, -FORM_DROP, false, true, ka); }
                 if (p.kind & 1024) return;
                 for (int sd = -1; sd <= 1; sd += 2) {
-                    V3 tp[2], mid[2], foot[2]; Col gc[2]; bool ok = true;
+                    V3 tp[2], mid[2], foot[2], lit[2]; Col gc[2]; bool ok = true, asGround[2] = {false, false};
                     V3 cm = (Aw + Bw) * 0.5 + ra * (sd * 5.0);
-                    bool among = track_within(cm, 4.2, self, false, 0.5);                       // another track close on this side: no grass between
+                    bool among = ground_within(cm, 4.2, 0.5);                                   // another track close on this side: no grass between
                     // The bed's colour at the foot of its shoulder on this side. A levelled track's runs into what lies beside it:
                     // the ballast of a track whose bed adjoins (the line's own in full, as the line's bed does not change; another
                     // side track's half way, as that one comes half way to this), or in a graded yard half way to the floor.
@@ -7218,24 +7372,31 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                         mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
                     }
                     if (among && !graded) continue;
+                    if (EW.walled) continue;                                                    // (between its return walls, below)
                     for (int e = 0; e < 2 && ok; e++) {
                         double u = e ? ub : ua; V3 rr = normalize(ra + (rb - ra) * u), c0 = Aw + (Bw - Aw) * u;      // world coordinates
-                        double sh = c0.y - FORM_DROP;                                           // the shoulder's edge
+                        double sh = c0.y - FORM_DROP + rise[sd > 0][e];                         // the shoulder's edge
                         const double eg = edgeA + (edgeB - edgeA) * u; V3 probe = c0 + rr * (sd * (eg + 1.0));
-                        double d = sh - world_ground(rd, probe.x, probe.z);
+                        double d = sh - G(probe.x, probe.z);
                         if (d < -0.6) { ok = false; break; }                                    // the ground stands above the shoulder here: nothing to run out
-                        double wdt = m_clamp(1.5 * (d + 0.15), 0.9, 14.0);
-                        V3 f = c0 + rr * (sd * (eg + wdt)); f.y = world_ground(rd, f.x, f.z) - 0.06;
+                        // (another railroad's track: at one slope to the ground as it is drawn, bank_out)
+                        double wdt = other ? m_clamp(bank_out(rd, idx, c0.x + rr.x * (sd * eg), c0.z + rr.z * (sd * eg), sh, rr.x * sd, rr.z * sd), 0.9, BANK_MOST) : m_clamp(1.5 * (d + 0.15), 0.9, 14.0);
+                        V3 f = c0 + rr * (sd * (eg + wdt)); f.y = G(f.x, f.z) - 0.06;
                         if (f.y > sh) f.y = sh;
                         double ts, tl; route_locate(rd, f.x, f.z, ts, tl);
                         gc[e] = lev ? (adj ? (e ? sB : sA) : ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15)) : among ? balLo : ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15);
-                        tp[e] = lerpAt(u, sd * eg, -FORM_DROP - (yard ? lower : 0)); foot[e] = f - anchor;
+                        if (other && !among) asGround[e] = ground_look(f.x, f.z, gc[e], lit[e]);      // (another railroad's track: its bank's foot is coloured and lit as the ground it comes down to)
+                        tp[e] = lerpAt(u, sd * eg, -FORM_DROP + rise[sd > 0][e] - (yard ? lower : 0)); foot[e] = f - anchor;
                         mid[e] = tp[e] + (foot[e] - tp[e]) * 0.45;
                     }
                     if (!ok) continue;
-                    const Col e0 = sA, e1 = sB, cin0 = blend(e0, gc[0], 0.55), cin1 = blend(e1, gc[1], 0.55);
+                    const double inMix = other ? 0.35 : 0.55;      // (another railroad's track: half way down, the bank is the colour the stain beside it begins with, so that no brighter band lies between the two)
+                    const Col e0 = sA, e1 = sB, cin0 = blend(e0, gc[0], inMix), cin1 = blend(e1, gc[1], inMix);
                     V3 nm = normalize(cross(tp[1] - tp[0], foot[0] - tp[0])); if (nm.y < 0) nm = nm * -1.0;
-                    u32 v = mb.vert(tp[0], nm, e0); mb.vert(tp[1], nm, e1); mb.vert(mid[0], nm, cin0); mb.vert(mid[1], nm, cin1); mb.vert(foot[0], nm, gc[0]); mb.vert(foot[1], nm, gc[1]);
+                    // (another railroad's track: a low bank is lit as the ground and the stain beside it are, a high one as the slope it is. Set on the
+                    // ground one sees, the foot of a shoulder 0.4 m high made a face of its own that caught the sun, a bright line along the bed.)
+                    if (other) nm = normalize(up + (nm - up) * m_clamp(m_max(tp[0].y - foot[0].y, tp[1].y - foot[1].y) / BANK_RUN, 0, 1));
+                    u32 v = mb.vert(tp[0], nm, e0); mb.vert(tp[1], nm, e1); mb.vert(mid[0], nm, cin0); mb.vert(mid[1], nm, cin1); mb.vert(foot[0], asGround[0] ? lit[0] : nm, gc[0]); mb.vert(foot[1], asGround[1] ? lit[1] : nm, gc[1]);
                     if (sd < 0) { mb.tri(v, v + 1, v + 3); mb.tri(v, v + 3, v + 2); mb.tri(v + 2, v + 3, v + 5); mb.tri(v + 2, v + 5, v + 4); }
                     else { mb.tri(v, v + 3, v + 1); mb.tri(v, v + 2, v + 3); mb.tri(v + 2, v + 5, v + 3); mb.tri(v + 2, v + 4, v + 5); }
                     if (among || graded) continue;      // (a graded yard: nothing dark is laid on the floor beside the ballast. The owner, 25 December 2026)
@@ -7247,9 +7408,9 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     for (int e = 0; e < 2; e++) {
                         double u = e ? ub : ua; V3 rr = normalize(ra + (rb - ra) * u);
                         V3 f = foot[e] + anchor, m = f + rr * (sd * APRON * 0.45), o = f + rr * (sd * APRON);
-                        m.y = world_ground(rd, m.x, m.z) + 0.05; o.y = world_ground(rd, o.x, o.z) + 0.05;
+                        m.y = G(m.x, m.z) + 0.05; o.y = G(o.x, o.z) + 0.05;
                         if (m_abs(m.y - f.y) > 1.2 || m_abs(o.y - m.y) > 1.2) flat = false;      // a bank or a wall there: nothing to stain
-                        in[e] = mid[e] + up * 0.04; md[e] = m - anchor; ot[e] = o - anchor;
+                        in[e] = (other ? tp[e] : mid[e]) + up * 0.04; md[e] = m - anchor; ot[e] = o - anchor;      // (another railroad's track: the stain begins at the shoulder's edge. Begun half way down a bank that now stands on the ground one sees, it left a hand's breadth of that ground bare between the two, a bright line along the bed)
                         V3 ft = foot[e]; ft.y += 0.11; foot[e] = ft;                              // (the foot was set a little into the ground: the stain lies on it)
                     }
                     if (!flat) continue;
@@ -7316,6 +7477,22 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     else { mb.quad(b0, b1, t1, t0, wallc); mb.quad(t0, t1, o1, o0, cop); mb.quad(o0, o1, p1, p0, wallLo); }
                 }
             }
+            // (the abutment across a fill's end where the track goes on over steel: `ground` the ground it stands on)
+            auto end_abutment = [&](int e, Col wallc, auto&& ground) {
+                const V3 outv = t * (e ? 1.0 : -1.0), o6 = outv * 0.6, c0 = e ? Bw : Aw, r0 = e ? rb : ra;
+                const double wx = fw + 0.12, h0 = c0.y - ground(c0.x, c0.z);
+                double low = h0;                                                  // how far down the ground lies: under the end's middle, its corners, and before it
+                for (int k = -1; k <= 1; k++) for (int f2 = 0; f2 <= 1; f2++) { V3 g2 = c0 + r0 * (k * wx) + outv * (f2 * 1.5); low = m_max(low, c0.y - ground(g2.x, g2.z)); }
+                const double yb = -(low + 0.6);
+                if (yb > -2.3) return;                                            // (no height to speak of: the steel's own girder closes it)
+                V3 l0 = at(e, -wx, -2.03), r1 = at(e, wx, -2.03);
+                auto Y = [&](V3 v, double y) { v.y += y + 2.03; return v; };      // (a point of the end's line at height y under the rails)
+                face4(mb, Y(l0, yb) + o6, Y(r1, yb) + o6, r1 + o6, l0 + o6, outv, wallc);
+                face4(mb, l0 + o6, r1 + o6, r1, l0, up, scale(wallc, 1.08));
+                face4(mb, l0, r1, Y(r1, -0.23), Y(l0, -0.23), outv, scale(wallc, 0.96));
+                face4(mb, Y(l0, yb), Y(l0, yb) + o6, l0 + o6, l0, r0 * -1.0, scale(wallc, 0.94));
+                face4(mb, Y(r1, yb), Y(r1, yb) + o6, r1 + o6, r1, r0, scale(wallc, 0.94));
+            };
             if ((p.kind & 1024) && !(p.kind & 2048) && (ha > 0.60 || hb > 0.60)) {           // beside our cut: a concrete wall straight down either side
                 Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
                 for (int sd = -1; sd <= 1; sd += 2) {
@@ -7330,20 +7507,38 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     if (e ? j != n - 1 : j != 0) continue;
                     const int nk = e ? (q.next >= 0 ? q.kind : 0) : (prev >= 0 ? BRANCH_RAILS[prev].kind : 0);
                     if (!(nk & 1) || (nk & 1024)) continue;
-                    const V3 outv = t * (e ? 1.0 : -1.0), o6 = outv * 0.6, c0 = e ? Bw : Aw, r0 = e ? rb : ra;
-                    const double wx = fw + 0.12, h0 = e ? hb : ha;
-                    double low = h0;                                                  // how far down the ground lies: under the end's middle, its corners, and before it
-                    for (int k = -1; k <= 1; k++) for (int f2 = 0; f2 <= 1; f2++) { V3 g2 = c0 + r0 * (k * wx) + outv * (f2 * 1.5); low = m_max(low, c0.y - world_ground(rd, g2.x, g2.z)); }
-                    const double yb = -(low + 0.6);
-                    if (yb > -2.3) continue;                                          // (no height to speak of: the steel's own girder closes it)
-                    V3 l0 = at(e, -wx, -2.03), r1 = at(e, wx, -2.03);
-                    auto Y = [&](V3 v, double y) { v.y += y + 2.03; return v; };      // (a point of the end's line at height y under the rails)
-                    face4(mb, Y(l0, yb) + o6, Y(r1, yb) + o6, r1 + o6, l0 + o6, outv, wallc);
-                    face4(mb, l0 + o6, r1 + o6, r1, l0, up, scale(wallc, 1.08));
-                    face4(mb, l0, r1, Y(r1, -0.23), Y(l0, -0.23), outv, scale(wallc, 0.96));
-                    face4(mb, Y(l0, yb), Y(l0, yb) + o6, l0 + o6, l0, r0 * -1.0, scale(wallc, 0.94));
-                    face4(mb, Y(r1, yb), Y(r1, yb) + o6, r1 + o6, r1, r0, scale(wallc, 0.94));
+                    end_abutment(e, wallc, [&](double x, double z) { return world_ground(rd, x, z); });
                 }
+            }
+            if (EW.walled) {
+                // Another railroad's bank where it comes to a span (end_walls, bank_out): a return wall straight down either side, the same
+                // abutment across its end, and at the walls' far end the bank's slope carried round onto the wall's face.
+                const Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    if (ground_within((Aw + Bw) * 0.5 + ra * (sd * 4.0), 3.4, 0.5)) continue;      // (not between tracks that stand on the same fill)
+                    auto deep = [&](int e) {                                          // how far down the wall goes: to the ground at its foot and a little way out, as it is drawn
+                        const V3 c = e ? Bw : Aw, r = e ? rb : ra; double most = FORM_DROP;
+                        for (int k = 0; k < 3; k++) { const V3 g2 = c + r * (sd * (fw + 0.8 * k)); most = m_max(most, c.y - G(g2.x, g2.z)); }
+                        return most + 0.4;
+                    };
+                    face4(mb, at(0, sd * fw, -deep(0)), at(1, sd * fw, -deep(1)), at(1, sd * fw, -FORM_DROP), at(0, sd * fw, -FORM_DROP), ra * (double)sd, wallc);
+                    for (int e = 0; e < 2; e++) {
+                        if ((e ? j != n - 1 : j != 0) || !(e ? coneB : coneA)) continue;
+                        const V3 c = e ? Bw : Aw, r = e ? rb : ra, into = t * (e ? -1.0 : 1.0);      // (into: along the wall, back from its end)
+                        V3 E = c + r * (sd * fw); E.y = c.y - FORM_DROP;
+                        const double h = E.y - G(E.x, E.z);
+                        if (h < 0.3) continue;
+                        V3 Fo = E + r * (sd * m_clamp(bank_out(rd, idx, E.x, E.z, E.y, r.x * sd, r.z * sd), 0.9, BANK_MOST)), K = E + into * m_min(BANK_RUN * h, RETURN_BACK * 0.75);
+                        Fo.y = m_min(G(Fo.x, Fo.z) - 0.06, E.y); K.y = m_min(G(K.x, K.z) - 0.06, E.y);
+                        double ts, tl; route_locate(rd, Fo.x, Fo.z, ts, tl);
+                        Col cf = ground_colour(Fo.x, Fo.z, ts, 0.5, 0.5, 0.15), ck = cf; const Col ce = blend(e ? loB : loA, cf, 0.55);
+                        V3 nm = normalize(cross(Fo - E, K - E)); const bool flip = nm.y < 0; if (flip) nm = nm * -1.0;
+                        V3 nf = nm, nk = nm; ground_look(Fo.x, Fo.z, cf, nf); ground_look(K.x, K.z, ck, nk);
+                        const u32 v = mb.vert(E - anchor, nm, ce); mb.vert(Fo - anchor, nf, cf); mb.vert(K - anchor, nk, ck);
+                        if (flip) mb.tri(v, v + 2, v + 1); else mb.tri(v, v + 1, v + 2);
+                    }
+                }
+                for (int e = 0; e < 2; e++) if ((e ? j == n - 1 : j == 0) && (e ? EW.abutB : EW.abutA)) end_abutment(e, wallc, G);
             }
             if (!bridged) { run_out(0, 1); continue; }
             run_out(0, u0); run_out(u1, 1);

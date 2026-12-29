@@ -471,6 +471,7 @@ int main(int argc, char** argv) {
     if (getenv("TRAFFIC")) sim_traffic(atoi(getenv("TRAFFIC")));      // how much 'L' traffic (src/cta.cpp): 0 Low, 1 Medium (the default), 2 Realistic
     if (getenv("FREIGHT_SEED")) sim_freight_seed((unsigned)atoi(getenv("FREIGHT_SEED")));      // the cars standing on the sidings (src/sim.cpp): another draw of them
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
+    if (getenv("BED_OLD")) WORLD_BED_OLD = true;            // other railroads' tracks and their beds as up to 0.3.13 (src/world.cpp, track_cut and build_branches): for comparing, with RAILDUMP and the pictures
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     { extern bool TRAFFIC_OLD_RAILS; if (getenv("OLD_RAILS")) TRAFFIC_OLD_RAILS = true; }      // the streets' ungated crossings of our tracks as they were found up to 0.2.79 (src/traffic.cpp): for comparing, with RAILAUDIT, STOPS and the pictures
     sim_init();
