@@ -179,7 +179,7 @@ void wall_globe(MeshBuilder& mb, MeshBuilder* lights, V3 lightOff, const Wall& w
     } else {
         face(mb, g - w.h * r + UP * -r, g + w.h * r + UP * -r, g + w.h * r + UP * r, g - w.h * r + UP * r, rgb(0.95, 0.93, 0.84, 0.0), w.n);
     }
-    if (lights) lamp_halo(*lights, g + lightOff, 1.3, 0.55);
+    if (lights) lamp_halo(*lights, g + lightOff, 1.3, 0.55);      // (a bare globe: all round)
 }
 
 // ---- colours ----
@@ -245,7 +245,7 @@ void hung_lamp(const Ctx& c, double s, double lat, double top, double rod) {
         V3 q0 = l + V3{0.28 * m_cos(a0), -0.05, 0.28 * m_sin(a0)}, q1 = l + V3{0.28 * m_cos(a1), -0.05, 0.28 * m_sin(a1)};
         face(mb, p0, p1, q1, q0, rgb(0.18, 0.24, 0.20), V3{m_cos(a0 + PI / 4), 0.5, m_sin(a0 + PI / 4)}); }
     ball(mb, l + V3{0, -0.02, 0}, 0.08, rgb(0.98, 0.92, 0.75, 0.0), 6);
-    lamp_halo(*c.lights, l, 0.6, 0.5);
+    lamp_halo(*c.lights, l, 0.6, 0.5, HALO_SHADE);      // (under its enamel shade)
     V3 g = at_track(c, s, lat, PH + 0.05); Frame f = route_frame(*c.rd, s);
     V3 n = {0, 1, 0}; u32 v = c.lights->vert(g, n, rgb(1.0, 0.84, 0.52, 0.30));
     for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; c.lights->vert(g + f.t * (m_cos(a) * 5.5) + f.r * (m_sin(a) * 1.6), n, rgb(1.0, 0.84, 0.52, 0)); }
@@ -982,7 +982,7 @@ void brick1910(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOf
             V3 sh2 = tip - UP * 0.12;
             face(mb, sh2 + front.h * -0.22 + front.n * -0.22, sh2 + front.h * 0.22 + front.n * -0.22, sh2 + front.h * 0.22 + front.n * 0.22, sh2 + front.h * -0.22 + front.n * 0.22, rgb(0.18, 0.24, 0.20), UP);
             face(mb, sh2 + front.h * -0.1 + front.n * -0.1 - UP * 0.01, sh2 + front.h * 0.1 + front.n * -0.1 - UP * 0.01, sh2 + front.h * 0.1 + front.n * 0.1 - UP * 0.01, sh2 + front.h * -0.1 + front.n * 0.1 - UP * 0.01, rgb(0.98, 0.92, 0.75, 0.0), UP * -1.0);
-            if (lights) lamp_halo(*lights, sh2 - UP * 0.1 + lightOff, 1.2, 0.5);
+            if (lights) lamp_halo(*lights, sh2 - UP * 0.1 + lightOff, 1.2, 0.5, HALO_SHADE);      // (under its shade)
         }
     } else {             // Main and Dempster: a hipped roof on deep eaves with a painted fascia
         const double ov = 0.85, ye = H + 0.05, pitch = 0.5, u0 = B.u0 - ov, u1 = B.u1 + ov, v0 = B.v0 - ov, v1 = B.v1 + ov, hv = (v1 - v0) / 2, vm = (v0 + v1) / 2, yr = ye + hv * pitch;
@@ -1000,7 +1000,7 @@ void brick1910(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOf
         for (int k = 0; k < 2; k++) {                                                // two lamps under the eave over the front doors
             double a = k ? front.len - bw / 2 : bw / 2; V3 g = front.W(a, H - 0.2, -0.45);
             face(mb, g - front.h * 0.15 - UP * 0.1, g + front.h * 0.15 - UP * 0.1, g + front.h * 0.15 + UP * 0.1, g - front.h * 0.15 + UP * 0.1, rgb(0.95, 0.92, 0.80, 0.0), front.n);
-            if (lights) lamp_halo(*lights, g + lightOff, 1.1, 0.45);
+            if (lights) lamp_halo(*lights, g + lightOff, 1.1, 0.45, HALO_BEAM, front.n);      // (a lit face on the wall: out from it)
         }
     }
     // the name over the middle door

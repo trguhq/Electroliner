@@ -108,6 +108,52 @@ inline Col mark_colour(int mark, Col c) {
     const int g = c.r * 40 / 34, b = c.r * 46 / 34; return Col{c.r, (u8)(g < 62 ? g : 62), (u8)(b < 62 ? b : 62), c.a};
 }
 
+// A lamp's halo: the soft round glow about a lit lamp, drawn with the lamplight (see-through, DRAW_GLOW). It is one flat face,
+// a fan of triangles about the lamp, and both backends turn it to the eye as they place its corners (the vertex stage:
+// web/electroliner.js, VS, and gfx_draw in src/gfx_soft.cpp, which have the figures below too), so that it is round from wherever
+// it is seen: from beside, from above, from the cab. (Up to 0.3.17 a street lamp's was four fixed discs crossed, which showed as
+// a star of ovals, and a train's or a vehicle's one fixed disc facing along it, an ellipse from the side and a line edge-on.
+// The owner, 29 December 2026: "they should billboard to always face the player, right, and just be a single face".)
+// Every vertex of the face stands at the lamp itself; where its corner goes is said by the four bytes of its normal, which
+// lamplight has no other use for (GpuVertex::n):
+//   n[3]        below zero, which no surface's is: -(1 + how far off the lamp the corner lies, in 64ths of a metre). So no
+//               further than 1.97 m, times the scale of the placement the mesh is drawn with: a glare that grows with distance
+//               is a face of 1 m drawn larger
+//   n[2]        kind * HALO_STEPS + step - 127. kind: what the lamp is, below. step: which way off the lamp the corner lies in
+//               the picture, in HALO_STEPS-ths of a turn from the picture's right
+//   n[0], n[1]  the lamp's axis, the way it shines (a unit vector laid flat, the eight faces of an octahedron unfolded on a
+//               square: halo_axis in src/mesh.cpp)
+// The corner is put so far off the lamp in the plane of the picture. Then, for its depth alone (its place in the picture and
+// the run of its colour across the face are not touched), it is brought towards the eye along the line of sight:
+//   - a bare lamp's and a shaded one's by HALO_LIFT, so that the lamp's own globe or lantern does not cut the middle out of it;
+//   - a beam's just as far as it takes to stand clear of the plane through the lamp square to its axis (and no further than
+//     HALO_FACE times its distance off the lamp): the lamp sits in the front of a car or a signal, and seen from one side the
+//     half of the glow towards the eye would else lie inside the car and be cut off along a line.
+// And a lamp that shines one way shows no halo from behind (the owner, the same day: "light halos shouldn't show through the back
+// of the light source ideally if seen from the side, just out the front"). By the angle at the lamp between its axis and the eye:
+//   HALO_BARE   a bare bulb or a globe: the same all round
+//   HALO_BEAM   a lamp behind a lens in a housing (a headlight, a marker, a signal's lens, a lit face on a wall): whole within
+//               45 degrees of its axis, falling smoothly to nothing at 90, where the eye is level with the lamp's face
+//   HALO_SHADE  a bulb under a shade, a cap or a roof (axis: straight down): whole from below and from level with it, falling
+//               to nothing 30 degrees above that, from where one looks down on the shade
+// [The figures are ASSUMED: 45 and 90 degrees, 30 degrees, a quarter of a metre.] What stands before the lamp hides its halo
+// as it hides the lamp, pixel by pixel, as ever; the fading with distance (DRAW_FAR or not) is as for all lamplight.
+enum { HALO_BARE, HALO_BEAM, HALO_SHADE, HALO_KINDS };
+const int HALO_STEPS = 48;                              // (so a rim of 48, 24, 16, 12, 8 or 6 corners; and room for five kinds)
+const float HALO_MARK = 1024.0f;                        // a builder's vertex is a halo's where its normal's x is this and more: x - HALO_MARK is -n[3] - 1, y is (n[0] + 127) * 256 + n[1] + 127, z is n[2] + 127 (MeshBuilder::pack)
+const double HALO_LIFT = 0.25, HALO_FACE = 12.0, HALO_BEAM_COS = 0.7071, HALO_SHADE_COS = -0.5;      // (cos 45 degrees; cos 120 degrees)
+struct MeshBuilder;
+// One halo about `at`, into a builder's see-through triangles. `rings` stops from the lamp out: r[0] is 0 and c[0] the colour
+// and strength (alpha) at the lamp, r[k] and c[k] those of each ring, the last one the rim (its alpha 0). The rim has `sides`
+// corners (an even divisor of HALO_STEPS) and the rings within it, which are much the smaller, half as many: `sides` triangles
+// with two stops, twice as many with three, three times with four.
+void halo(MeshBuilder& mb, V3 at, int kind, V3 axis, int sides, int rings, const double* r, const Col* c);
+// ... as the trains' and the vehicles' lamps have it: `col` at `strength` at the lamp, falling evenly to nothing at r; and over
+// its middle, if rc is given, the lamp's bright core: `core`, whole at the lamp and gone at rc. (Up to 0.3.17 two discs, one
+// before the other.)
+void halo_cored(MeshBuilder& mb, V3 at, int kind, V3 axis, double r, Col col, double strength, double rc = 0, Col core = Col{255, 255, 255, 255}, int sides = 16);
+inline double halo_reach(const Vertex& v) { return v.n[0] >= HALO_MARK ? (v.n[0] - HALO_MARK) / 64.0 : 0.0; }      // how far a builder's vertex can stand off its place in the picture (a halo's corner; any other: 0)
+
 struct Mesh { int id = 0, nOpaque = 0, nBlend = 0; float lo[3] = {0, 0, 0}, hi[3] = {0, 0, 0}; };      // lo, hi: the box its points lie in (what is not in the picture is not drawn: draw_run, src/sim.cpp)
 
 struct MeshBuilder {
@@ -127,7 +173,7 @@ struct MeshBuilder {
     bool hand(int& most);
     Mesh finish();
     void clear();       // let go of all it holds, and open for the next thing
-    int po = 0, pb = 0, pv = 0; bool packed = false; float b0[3] = {0, 0, 0}, b1[3] = {0, 0, 0};      // (pack: its opaque and blended indices, the vertices done, that it is done, and the box they lie in)
+    int po = 0, pb = 0, pv = 0; bool packed = false; float b0[3] = {0, 0, 0}, b1[3] = {0, 0, 0};      // (pack: its opaque and blended indices, the vertices done, that it is done, and the box they lie in: a halo's corners wherever they may be turned to)
     int gid = 0, hv = 0, hi = 0;                          // (hand: the mesh begun, and how many of its vertices and indices are over)
 };
 void mesh_free(Mesh& m);

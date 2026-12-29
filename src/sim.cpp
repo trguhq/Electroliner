@@ -604,7 +604,7 @@ static void build_stations(const World& w) {
         if (!onPost) sbox(mb, o + V3{-0.015, top + 0.08, -0.015}, o + V3{0.015, 3.2, 0.015}, rgb(0.20, 0.24, 0.22));
         if (onPost) { sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, top + 0.1, 0.05}, rgb(0.20, 0.24, 0.22)); sbox(mb, o + V3{-0.22, top + 0.1, -0.22}, o + V3{0.22, top + 0.16, 0.22}, rgb(0.20, 0.24, 0.22)); }
         sbox(mb, o + V3{-0.09, top - 0.14, -0.09}, o + V3{0.09, top + 0.08, 0.09}, rgb(0.92, 0.90, 0.80, 0));
-        lamp_halo(lights, o + V3{0, top - 0.03, 0}, onPost ? 0.95 : 0.60, 0.50);
+        lamp_halo(lights, o + V3{0, top - 0.03, 0}, onPost ? 0.95 : 0.60, 0.50, HALO_SHADE);      // (under the plate on its post, or under the canopy)
         V3 c = o + V3{0, 0.05, 0}, n = {0, 1, 0};
         u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
         for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + f.t * (m_cos(a) * 6.5) + f.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
@@ -712,7 +712,7 @@ static void build_stations(const World& w) {
                 if (under) sbox(mb, o + V3{-0.015, tp + 0.08, -0.015}, o + V3{0.015, 3.1, 0.015}, rgb(0.20, 0.24, 0.22));
                 if (!under) sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, tp + 0.1, 0.05}, rgb(0.20, 0.24, 0.22));
                 sbox(mb, o + V3{-0.09, tp - 0.14, -0.09}, o + V3{0.09, tp + 0.08, 0.09}, rgb(0.92, 0.90, 0.80, 0));
-                lamp_halo(lights, o + V3{0, tp - 0.03, 0}, under ? 0.60 : 0.95, 0.50);
+                lamp_halo(lights, o + V3{0, tp - 0.03, 0}, under ? 0.60 : 0.95, 0.50, under ? HALO_SHADE : HALO_BARE);      // (the canopy over it; a lantern on a post has nothing over it)
                 V3 c = o + V3{0, 0.05, 0}, n = {0, 1, 0};
                 u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
                 for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + A.t * (m_cos(a) * 6.5) + A.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
@@ -1342,12 +1342,8 @@ static void build_block_signals() {
     for (int k = 0; k < 3; k++) {
         MeshBuilder l;
         disc(l, V3{0, hy[k], 0.255}, 0.10, 1, lit[k]);
-        // and a soft glow round it, so the aspect can be read from as far off as a motorman could read it
-        Col in = lit[k], out = lit[k]; in.a = 215; out.a = 0;
-        V3 c = {0, hy[k], 0.27}, n = {0, 0, 1};
-        u32 v0 = l.vert(c, n, in);
-        for (int q = 0; q <= 16; q++) { double a = 2 * PI * q / 16; l.vert(c + V3{0.85 * m_cos(a), 0.85 * m_sin(a), 0}, n, out); }
-        for (int q = 0; q < 16; q++) l.tri(v0, v0 + 1 + (u32)q, v0 + 2 + (u32)q, true);
+        // and a soft glow round it, so the aspect can be read from as far off as a motorman could read it (gfx.h, halo: turned to the eye, and seen only from before the lens)
+        halo_cored(l, V3{0, hy[k], 0.27}, HALO_BEAM, V3{0, 0, 1}, 0.85, lit[k], 215 / 255.0, 0, Col{}, 12);
         g->blockLamp[k] = l.finish();
     }
 }
@@ -2438,10 +2434,7 @@ static void init_tables() {
             u32 v0 = mb.vert(V3{0, 0, 0}, n, cols[k]);
             for (int j = 0; j <= 10; j++) { double a = 2 * PI * j / 10; mb.vert(V3{0.095 * m_cos(a), 0.095 * m_sin(a), 0}, n, cols[k]); }
             for (int j = 0; j < 10; j++) mb.tri(v0, v0 + 1 + (u32)j, v0 + 2 + (u32)j);
-            Col in = cols[k], out = cols[k]; in.a = 200; out.a = 0;
-            u32 v1 = mb.vert(V3{0, 0, 0.02}, n, in);
-            for (int j = 0; j <= 12; j++) { double a = 2 * PI * j / 12; mb.vert(V3{0.55 * m_cos(a), 0.55 * m_sin(a), 0.02}, n, out); }
-            for (int j = 0; j < 12; j++) mb.tri(v1, v1 + 1 + (u32)j, v1 + 2 + (u32)j, true);
+            halo_cored(mb, V3{0, 0, 0.02}, HALO_BEAM, V3{0, 0, 1}, 0.55, cols[k], 200 / 255.0, 0, Col{}, 12);      // (gfx.h, halo: turned to the eye, and seen only from before the lens)
             g->trafficLamp[k] = mb.finish();
         }
         int nj = g->world.scene->njunctions * 4 + 1;
@@ -4016,14 +4009,13 @@ void sim_draw(int w, int h) {
         if (!bm) continue;
         V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
         if (length(pos - eye) > Q.trafficBeacon || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
-        // the glow faces the eye from wherever it is seen, brought 1.3 m towards it (clear of the body's side) so that the
-        // roof does not cut it (0.2.36)
+        // the glow is turned to the eye as it is drawn (gfx.h, halo); it is brought 1.3 m towards the eye (clear of the body's
+        // side) so that the roof does not cut it (0.2.36)
         const V3 at = traffic_beacon_at(*g->traffic, i), lamp = pos + cross(cf, V3{0, 1, 0}) * at.x + V3{0, at.y, 0} - cf * at.z;
         V3 n = eye - lamp; const double dn = length(n);
         if (dn < 1.0) continue;
         n = n * (1.0 / dn);
-        V3 bx = cross(V3{0, 1, 0}, n); bx = length(bx) < 1e-3 ? V3{1, 0, 0} : normalize(bx);
-        draw(v, *bm, Placement{lamp + n * m_min(1.3, dn * 0.5), bx, cross(n, bx), n}, true, DRAW_GLOW | DRAW_FAR);
+        draw(v, *bm, Placement{lamp + n * m_min(1.3, dn * 0.5), {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW | DRAW_FAR);
     }
     {                                                                            // (sim_ghosts keeps to her hours)
         V3 gat[12]; double gfade[12];

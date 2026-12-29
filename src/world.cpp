@@ -4571,22 +4571,16 @@ static double cut_ground_n(const RoadCut* cuts, int n, double x, double z, doubl
 }
 static void post(MeshBuilder& mb, V3 base, double h, double w, Col c);
 static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c);
-// The glow round a lit lamp after dark: soft discs crossed in three upright planes and one level
-// one, so that from any side it reads as a round haze about the bulb, brightest at its middle.
-void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength) {
-    const int S = 12; const Col in = rgb(1.0, 0.88, 0.64, strength), mid = rgb(1.0, 0.84, 0.56, strength * 0.38), out = rgb(1.0, 0.82, 0.52, 0);
-    for (int pl = 0; pl < 4; pl++) {
-        V3 u, w;                                                     // the disc's two axes
-        if (pl < 3) { double a = PI * pl / 3; u = V3{m_cos(a), 0, m_sin(a)}; w = V3{0, 1, 0}; } else { u = V3{1, 0, 0}; w = V3{0, 0, 1}; }
-        V3 n = normalize(cross(u, w));
-        u32 v = lt.vert(c, n, in);
-        for (int k = 0; k < S; k++) { double a = 2 * PI * k / S; lt.vert(c + (u * m_cos(a) + w * m_sin(a)) * (radius * 0.30), n, mid); }
-        for (int k = 0; k < S; k++) { double a = 2 * PI * k / S; lt.vert(c + (u * m_cos(a) + w * m_sin(a)) * radius, n, out); }
-        for (int k = 0; k < S; k++) {
-            u32 a0 = v + 1 + (u32)k, a1 = v + 1 + (u32)((k + 1) % S), b0 = a0 + S, b1 = a1 + S;
-            lt.tri(v, a0, a1, true); lt.tri(a0, b0, b1, true); lt.tri(a0, b1, a1, true);
-        }
-    }
+// The glow round a lit lamp after dark: one soft round face, brightest at the bulb, which is turned to the eye as it is drawn
+// (gfx.h, halo). kind and axis: a bare globe glows all round (HALO_BARE); a bulb under a shade, a cap or a canopy shows no
+// glow from above it (HALO_SHADE, shining down); a lit face on a wall none from beside or behind it (HALO_BEAM, out from the
+// wall). Up to 0.3.17 it was four fixed discs, three upright ones crossed and a level one (144 triangles where this is 32),
+// each `strength` at the bulb, 0.38 of that at 0.30 of the radius and nothing at the rim: a star of ovals. So that a lamp is
+// no dimmer than it was, the one face has what those had where they lay over one another, seen from the side they showed
+// least from: two of them at the bulb, and at 0.30 of the radius one square to the eye and two aslant. [0.60: so worked out]
+void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength, int kind, V3 axis) {
+    const double r[3] = {0, radius * 0.30, radius}; const Col col[3] = {rgb(1.0, 0.88, 0.64, 1 - (1 - strength) * (1 - strength)), rgb(1.0, 0.84, 0.56, strength * 0.60), rgb(1.0, 0.82, 0.52, 0)};
+    halo(lt, c, kind, axis, 16, 3, r, col);
 }
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength) {
     V3 n = {0, 1, 0};
@@ -4620,7 +4614,7 @@ static void lamp_post(MeshBuilder& mb, MeshBuilder& lt, V3 o, V3 al, V3 rt, bool
         mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
         mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
         post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron);      // the shade over it
-        lamp_halo(lt, head + V3{0, -0.17, 0}, 1.35, 0.55);
+        lamp_halo(lt, head + V3{0, -0.17, 0}, 1.35, 0.55, HALO_SHADE);      // (a lantern under its cap)
     };
     if (downtown) {
         post(mb, o, 1.1, 0.20, iron); post(mb, o + V3{0, 1.1, 0}, 4.3, 0.10, iron);
@@ -9349,7 +9343,7 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                 mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
                 mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
                 post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron);
-                lamp_halo(lt, head + V3{0, -0.17, 0}, 1.35, 0.55);
+                lamp_halo(lt, head + V3{0, -0.17, 0}, 1.35, 0.55, HALO_SHADE);
                 light_pool(lt, o - rt * 2.6 + V3{0, 0.02, 0}, 11, 0.24);
             }
         }
@@ -9419,8 +9413,8 @@ static V3 section_axis(const RouteData& rd, int idx) {
 static void builder_box(const MeshBuilder& b, V3 t, V3& lo, V3& hi, int v0 = 0) {
     const V3 r = {-t.z, 0, t.x}; lo = V3{1e30, 1e30, 1e30}; hi = V3{-1e30, -1e30, -1e30};
     for (int i = v0; i < b.v.n; i++) {
-        const float* q = b.v[i].p; const V3 p = {q[0], q[1], q[2]}, c = {dot(p, t), p.y, dot(p, r)};
-        lo = V3{m_min(lo.x, c.x), m_min(lo.y, c.y), m_min(lo.z, c.z)}; hi = V3{m_max(hi.x, c.x), m_max(hi.y, c.y), m_max(hi.z, c.z)};
+        const float* q = b.v[i].p; const V3 p = {q[0], q[1], q[2]}, c = {dot(p, t), p.y, dot(p, r)}; const double h = halo_reach(b.v[i]); const V3 e = {h, h, h};      // (a halo's corner: as far off its lamp as it may be turned)
+        lo = V3{m_min(lo.x, c.x - e.x), m_min(lo.y, c.y - e.y), m_min(lo.z, c.z - e.z)}; hi = V3{m_max(hi.x, c.x + e.x), m_max(hi.y, c.y + e.y), m_max(hi.z, c.z + e.z)};
     }
 }
 // how far a point is from such a box of a section's (0 inside it)

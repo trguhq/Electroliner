@@ -296,17 +296,10 @@ static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside, 
     if (keep) { *keep = in; mb.clear(); return; }
     shell = mb.finish(); inside = in.finish();
 }
-static void halo(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
-    V3 n = {0, 0, c.z < 0 ? -1.0 : 1.0};
-    Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
-    u32 v = mb.vert(c, n, in);
-    for (int k = 0; k <= 16; k++) { double a = 2 * PI * k / 16; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
-    for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
-}
 static Mesh end_glow(bool rear) {
     MeshBuilder mb;
-    if (!rear) { halo(mb, V3{0, BELT - 0.24, -CAR_L / 2 - 0.26}, 1.0, rgb(1.0, 0.94, 0.72), 0.85); halo(mb, V3{0, BELT - 0.24, -CAR_L / 2 - 0.27}, 0.26, rgb(1.0, 0.98, 0.88), 1.0); }
-    else for (int sd = -1; sd <= 1; sd += 2) { halo(mb, V3{sd * 1.02, HEAD + 0.11, CAR_L / 2 + 0.06}, 0.34, rgb(1.0, 0.10, 0.05), 0.75); halo(mb, V3{sd * 1.02, HEAD + 0.11, CAR_L / 2 + 0.07}, 0.10, rgb(1.0, 0.35, 0.25), 1.0); }
+    if (!rear) halo_cored(mb, V3{0, BELT - 0.24, -CAR_L / 2 - 0.26}, HALO_BEAM, V3{0, 0, -1}, 1.0, rgb(1.0, 0.94, 0.72), 0.85, 0.26, rgb(1.0, 0.98, 0.88));      // (gfx.h, halo: turned to the eye, seen from before the lamp)
+    else for (int sd = -1; sd <= 1; sd += 2) halo_cored(mb, V3{sd * 1.02, HEAD + 0.11, CAR_L / 2 + 0.06}, HALO_BEAM, V3{0, 0, 1}, 0.34, rgb(1.0, 0.10, 0.05), 0.75, 0.10, rgb(1.0, 0.35, 0.25), 12);
     return mb.finish();
 }
 

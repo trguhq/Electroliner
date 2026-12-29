@@ -1143,18 +1143,12 @@ Mesh beam_mesh(double len, double hw0, double spread, double a0) {
         }
     return mb.finish();
 }
-// a lamp's glare: a disc of light facing +z, radius 1, bright in the middle and fading to nothing at its edge
+// a lamp's glare: a round face of light of radius 1, bright in the middle and fading to nothing at its edge, turned to the eye
+// as it is drawn (gfx.h, halo)
 Mesh glare_mesh() {
     MeshBuilder mb;
-    const double R[4] = {0, 0.12, 0.38, 1.0}, Al[4] = {1.0, 0.9, 0.38, 0.0};
-    for (int k = 0; k < 4; k++) for (int i = 0; i < 16; i++) {
-        const double a = 2 * PI * i / 16; Col c = rgb(0.92, 0.95, 1.0); c.a = (u8)(Al[k] * 255);
-        mb.vert(V3{R[k] * m_cos(a), R[k] * m_sin(a), 0}, V3{0, 0, 1}, c);
-    }
-    for (int k = 0; k < 3; k++) for (int i = 0; i < 16; i++) {
-        const u32 a = (u32)(k * 16 + i), b = (u32)(k * 16 + (i + 1) % 16), c = b + 16, d = a + 16;
-        mb.tri(a, b, c, true); mb.tri(a, c, d, true);
-    }
+    const double R[4] = {0, 0.12, 0.38, 1.0}; const Col C[4] = {rgb(0.92, 0.95, 1.0, 1.0), rgb(0.92, 0.95, 1.0, 0.9), rgb(0.92, 0.95, 1.0, 0.38), rgb(0.92, 0.95, 1.0, 0.0)};
+    halo(mb, V3{0, 0, 0}, HALO_BARE, V3{0, 1, 0}, 16, 4, R, C);
     return mb.finish();
 }
 // the beacon's lamp, which turns: the drum (1.9 m across, the beam 60 inches) with its lens at the front (+z), its trunnions on a
@@ -1211,13 +1205,9 @@ BeaconPart beam_part(const Mesh* m, V3 o, V3 d, double len, V3 eye) {
     x = normalize(x);
     return BeaconPart{m, o, x, cross(d, x), d, true, DRAW_GLOW | DRAW_FAR};
 }
-// a lamp's glare at o, square to the eye, radius r
-BeaconPart glare_part(V3 o, double r, V3 eye) {
-    V3 z = eye - o; const double dz = length(z);
-    z = dz > 1e-6 ? z * (1.0 / dz) : V3{0, 0, 1};
-    V3 x = cross(UP, z); x = length(x) < 1e-6 ? V3{1, 0, 0} : normalize(x);
-    const V3 y = cross(z, x);
-    return BeaconPart{&BEAC.glare, o, x * r, y * r, z * r, true, DRAW_GLOW | DRAW_FAR};
+// a lamp's glare at o, radius r (the face of radius 1 drawn so much larger; the backends turn it square to the eye)
+BeaconPart glare_part(V3 o, double r) {
+    return BeaconPart{&BEAC.glare, o, V3{r, 0, 0}, V3{0, r, 0}, V3{0, 0, r}, true, DRAW_GLOW | DRAW_FAR};
 }
 // how straight at the eye a lamp aimed along d (bearing az, pitch el) shines: 1 straight at it, falling off within a few degrees
 // of its bearing, and slowly up and down (from the street, well under the beam, its lens still flashed out as it swept by)
@@ -1259,8 +1249,8 @@ int lindbergh_beacon(const V3* skyPos, int nsky, double clock, double lit, doubl
     out[n++] = beam_part(&BEAC.fix[lv], fo, fd, FIX_LEN, eye);
     // the lamps' glare: a bright point at any distance, flashing out as the beam sweeps past the eye
     const double fr = toward(lamp, az, ROT_EL, eye), ff = toward(fo, FIX_AZ, FIX_EL, eye);
-    out[n++] = glare_part(lamp, (1.4 + far * 0.0021) * (0.75 + 0.25 * k) * (1 + 8.0 * fr), eye);
-    out[n++] = glare_part(fo, (0.8 + far * 0.0013) * (0.75 + 0.25 * k) * (1 + 3.0 * ff), eye);
+    out[n++] = glare_part(lamp, (1.4 + far * 0.0021) * (0.75 + 0.25 * k) * (1 + 8.0 * fr));
+    out[n++] = glare_part(fo, (0.8 + far * 0.0013) * (0.75 + 0.25 * k) * (1 + 3.0 * ff));
     return n;
 }
 

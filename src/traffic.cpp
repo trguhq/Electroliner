@@ -869,16 +869,9 @@ void van_emit(MeshBuilder& mb, V3 o, V3 fwd, int pick, double z) {
 static Mesh vehicle_glow(int kind, int part = 0) {
     MeshBuilder mb;
     double hl = V_HALF[kind], y = V_LAMP_Y[kind], hw = V_LAMP_X[kind];
-    auto halo = [&](V3 c, double r, Col col, double strength, double facing) {
-        Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
-        V3 n = {0, 0, facing};
-        u32 v = mb.vert(c, n, in);
-        for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
-        for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
-    };
-    for (int sx = -1; sx <= 1; sx += 2) {
-        if (part != 2) { halo(V3{sx * hw, y, -hl - 0.02}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, -1); halo(V3{sx * hw, y, -hl - 0.03}, 0.12, rgb(1.0, 0.97, 0.85), 1.0, -1); }
-        if (part != 1) halo(V3{sx * (hw + 0.08), y - 0.03, hl + 0.04 + (part == 2 ? SEMI_PIN : 0)}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 1);
+    for (int sx = -1; sx <= 1; sx += 2) {      // (gfx.h, halo: each one face, turned to the eye as it is drawn and seen only from before its lamp)
+        if (part != 2) halo_cored(mb, V3{sx * hw, y, -hl - 0.02}, HALO_BEAM, V3{0, 0, -1}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, 0.12, rgb(1.0, 0.97, 0.85), 12);
+        if (part != 1) halo_cored(mb, V3{sx * (hw + 0.08), y - 0.03, hl + 0.04 + (part == 2 ? SEMI_PIN : 0)}, HALO_BEAM, V3{0, 0, 1}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 0, Col{}, 8);
     }
     const int N = 8;                                                              // the beams on the road
     for (int k = 0; k < N && part != 2; k++) {
@@ -890,19 +883,12 @@ static Mesh vehicle_glow(int kind, int part = 0) {
     }
     return mb.finish();
 }
-// the flashing red lamp on a police car or a fire engine, when it is lit: a soft disc about the origin, facing +z, which
-// the drawing turns to face the eye wherever it is seen from (0.2.36: two discs fixed facing ahead and astern were seen
+// the flashing red lamp on a police car or a fire engine, when it is lit: a soft round glow about the origin, the same from
+// all round, which is turned to the eye as it is drawn (gfx.h, halo; 0.2.36: two discs fixed facing ahead and astern were seen
 // edge-on, a thin red line, from the side). Where the lamp stands on each: BEACON_AT_POLICE and BEACON_AT_FIRE, above.
 static Mesh beacon_glow() {
     MeshBuilder mb;
-    auto halo = [&](double r, double strength) {
-        Col in = rgb(1.0, 0.12, 0.06), out = in; in.a = (u8)(strength * 255); out.a = 0;
-        V3 n = {0, 0, 1};
-        u32 v = mb.vert(V3{0, 0, 0}, n, in);
-        for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; mb.vert(V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
-        for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
-    };
-    halo(0.9, 0.75); halo(0.25, 1.0);
+    halo_cored(mb, V3{0, 0, 0}, HALO_BARE, V3{0, 1, 0}, 0.9, rgb(1.0, 0.12, 0.06), 0.75, 0.25, rgb(1.0, 0.12, 0.06), 12);
     return mb.finish();
 }
 

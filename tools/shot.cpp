@@ -1851,6 +1851,36 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("LAMPPIC")) {      /* a road vehicle's lamps after dark, the moving vehicle nearest s along the line: LAMPPIC=hour,s. Renders car_ahead,
+                                     car_45, car_side and car_behind, each from 7 m off at the lamps' height: from ahead of it, from 45 degrees off its
+                                     way, from beside it and from behind it. */
+        double hour = 22, at = 8000; sscanf(getenv("LAMPPIC"), "%lf,%lf", &hour, &at);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = at - 400; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
+        for (int k = 0; k < 40; k++) { sim_step(0.05); s.train.s = at - 400; s.train.v = 0; }
+        int pick = -1; double best = 1e9;
+        for (int i = 0; i < traffic_count(*s.traffic); i++) {
+            if (!traffic_active(*s.traffic, i) || traffic_is_bus(*s.traffic, i) || traffic_siren(*s.traffic, i) || traffic_car_speed(*s.traffic, i) < 3) continue;
+            V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+            if (m_abs(cs - at) + m_abs(cl) * 0.2 < best) { best = m_abs(cs - at) + m_abs(cl) * 0.2; pick = i; }
+        }
+        if (pick < 0) { printf("no vehicle on the move\n"); return 1; }
+        const char* names[4] = {"car_ahead", "car_45", "car_side", "car_behind"}; const double ang[4] = {0, 45, 90, 180};
+        for (int view = 0; view < 4; view++) {
+            V3 fw, p = traffic_car(*s.traffic, sc, pick, fw); fw.y = 0; fw = normalize(fw); V3 rt = normalize(cross(fw, V3{0, 1, 0}));
+            const double a = ang[view] * PI / 180; V3 E = p + (fw * cos(a) + rt * sin(a)) * 7.0 + V3{0, 0.9, 0};
+            V3 L = p + V3{0, 0.8, 0};
+            double es, el, ls, ll; route_locate(rd, E.x, E.z, es, el); route_locate(rd, L.x, L.z, ls, ll);
+            s.camCustom = true; s.camS = s.train.s - es; s.camR = el; s.camH = E.y - route_frame(rd, es).p.y; s.lookS = s.train.s - ls; s.lookR = ll; s.lookH = L.y - route_frame(rd, ls).p.y;
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, names[view]);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s: vehicle %d, %.0f m from s %.0f\n", path, pick, best, at);
+        }
+        return 0;
+    }
     if (getenv("BEACONPIC")) {    /* a police car or fire engine with its lamp lit, the one nearest s along the line: BEACONPIC=hour,s,kind (1 police,
                                      2 fire, 0 either). Renders beacon_side, beacon_front and beacon_above, the lamp lit in each. */
         double hour = 21.5, at = 8000, want = 0; sscanf(getenv("BEACONPIC"), "%lf,%lf,%lf", &hour, &at, &want);
@@ -3259,6 +3289,8 @@ int main(int argc, char** argv) {
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
             if (getenv("SPOTS_FREIGHT")) sim_consist_freight(atoi(getenv("SPOTS_FREIGHT")));      /* SPOTS_FREIGHT=run: the player's train is that freight run's (with SPOTS_TRAIN, its front at `at`) */
+            if (getenv("SPOTS_COACH")) sim_consist(atoi(getenv("SPOTS_COACH")));      /* SPOTS_COACH=n, SPOTS_CTA=n: a train of n steel coaches, or a CTA train of n cars, in place of the Electroliner */
+            if (getenv("SPOTS_CTA")) sim_consist_cta(atoi(getenv("SPOTS_CTA")));
             sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
             if (getenv("SPOTS_FOLLOW")) {      /* SPOTS_FOLLOW=<train number>: `at` is then measured from the front of that computer-run North Shore train, wherever the hour has it */
                 const int no = atoi(getenv("SPOTS_FOLLOW")); bool found = false;
@@ -3281,6 +3313,7 @@ int main(int argc, char** argv) {
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!spot_png(path, W, H)) return 1;
             printf("%s  (%ld triangles, %d sections; the whole frame %ld triangles in %ld draws, of them other trains %ld in %ld, glass and decals %ld in %ld, glows %ld in %ld)\n", path, soft_triangles_drawn(), s.world.loadedCount, soft_triangles_sent(), soft_draw_calls(), SIM_DRAW_TRIS[8], SIM_DRAW_CALLS[8], SIM_DRAW_TRIS[9], SIM_DRAW_CALLS[9], SIM_DRAW_TRIS[10], SIM_DRAW_CALLS[10]);
+            if (getenv("LAMPTRIS")) { const int i = (int)(v[0] / SECTION_LEN); const Section& sec = s.world.sections[i]; printf("section %d (s %.0f): lamplight %d + %d triangles; the Electroliner's head glow %d (its halo %d), tail glow %d; the stations' lamplight %d\n", i, v[0], sec.lights.nBlend / 3, sec.lights2.nBlend / 3, s.meshes.headGlow.nBlend / 3, s.meshes.headHalo / 3, s.meshes.tailGlow.nBlend / 3, s.stationLights.nBlend / 3); }      /* LAMPTRIS: how many triangles the lamplight of the section at `at` has (halos and pools), the Electroliner's lamps' glow and the stations' lamplight */
             q += used; if (*q == ';') q++;
         }
         return 0;
