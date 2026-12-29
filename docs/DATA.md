@@ -15343,3 +15343,6 @@ bezels of 92, 89 and twice 77.5 mm, and no two centres on one line. Seen square-
   the cab's, and it is seen along its own normal from 60 m, flat-on. The dials are lit and the hands point exactly as
   the cab's do.
 - The notes above on what is drawn are otherwise as they were; the board is a square 0.30 of the picture's height.
+- **A black border** round the plate, 10 mm wide (the owner, the same day: "give the gauge HUD a black border"): a black
+  plate behind it, set behind the dials (they lie 12.5 mm down their throats; nearer, it showed through the plate's holes
+  in front of them and the dials were black).

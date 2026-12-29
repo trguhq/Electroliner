@@ -1673,6 +1673,11 @@ static void build_gauge_hud(TrainMeshes& M) {
     double pt[40][2]; const int n = cab_rrect(pt, -H, -H, H, H, 0.045, 6);
     cab_plate_holes(pb, F, pt, n, hole, 0, 0, board);
     cab_slab(pb, F, pt, n, -0.004, 0, 0.0012, board, scale(board, 1.12), scale(board, 0.78), scale(board, 0.6), false);
+    {   // a black border round the plate (the owner, 29 December 2026: "give the gauge HUD a black border"): a black plate behind it, HUD_RIM wider all round
+        const double HUD_RIM = 0.010; const Col ink = rgb(0.015, 0.015, 0.018);
+        double pr[40][2]; const int nr = cab_rrect(pr, -H - HUD_RIM, -H - HUD_RIM, H + HUD_RIM, H + HUD_RIM, 0.045 + HUD_RIM, 6);
+        cab_slab(pb, F.moved(0, 0, -0.016), pr, nr, -0.002, 0, 0, ink, ink, ink, ink);      // (behind the dials, which lie 12.5 mm down their throats: nearer, it would show through the plate's holes in front of them)
+    }
     const double S = H - 0.017;
     const double sc[8][2] = {{-S, S}, {0, S}, {S, S}, {-S, 0}, {S, 0}, {-S, -S}, {0, -S}, {S, -S}};
     for (int k = 0; k < 8; k++) cab_screw(pb, F.at(sc[k][0], sc[k][1]), F.r, F.u, 0.0058, scale(board, 0.94), 0.9 * k, 8);
