@@ -317,6 +317,41 @@ static V3 level(V3 d);
 struct Abut { double face, tan, lo, hi, hb, hf; int dir; V3 p, t, r; double sx, kerb; int type; int in[2]; double rw; int street; };      // street: the flags of that street; sx, kerb: where the street's middle passes under and half its width kerb to kerb (0: no street); type: BRIDGE_*; rw: no street but a railroad's tracks (their middle at sx): half the width they need, square across them (0: none)
 enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt")
 static Abut ABUTS[256][2];
+// The dip of the street under each bridge. Under a railway bridge a street needs headroom: where the ground gives less than 5.0 m below the rails (4.3 m clear under a 0.7 m
+// girder; ASSUMED figures) the street dips, as the subways under such bridges did, and eases back to the ground out from the tracks (road_adjust; the ground is cut down to the
+// street as beside any street, gather_cuts).
+// (After 0.3.15) The dip is a band from 6 m before the bridge to 6 m beyond it that lies as the bridge's opening lies, between the lines of its two abutments: along the street it is
+// dug for, on the slant where the street passes under on the slant (`skew` metres further along the track for each metre out to the right, as the abutments' `tan`, taken at the
+// middle of the span; `cs`: a metre along the track is that much across the band). Beyond its two edges it eases out across DIP_EASE. (Until then it lay square to the track
+// whatever the street did, and ended at its edges: Northwestern Avenue, Racine, 73.23 mi, which passes under at 53 degrees to the track, left it 33 m east of the track and 27 m
+// west of it, half way up out of its dip, and stood up there by 1.8 and 4.5 m in one 5 m length of street. And a street that runs along the line past a bridge stepped down into the
+// cross street's dip and up out of it: by 1.2 and 1.6 m at 51.96 mi.) A street more than 50 degrees off square has square abutments and a square band, and leaves it eased.
+// The easing is for what lies beside the line: within 4 m of our own roadbed the band ends at its edges as before, where the abutments' walls stand and our bank begins behind
+// them, and the easing comes in over the DIP_BANK beyond that. (A street the map draws through the bank is not dug along it: the one under the Evanston line at 70 to 79 degrees off square, 17.05 mi.)
+// Out from the tracks the ramp is DIP_RAMP long each way, measured square to the track as it always was, so longer along a street on the slant.
+struct Dip { double skew, cs, reach; };
+static Dip DIPS[256];
+const double DIP_EASE = 30.0, DIP_BANK = 10.0, DIP_RAMP = 60.0, DIP_CLEAR = 5.0;
+static double abut_dist(const Abut& a, V3 P);
+static double bridge_dip(const RouteData& rd, double x, double z, double g) {      // the level of a street at a place where its own level is g
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || (sp.s0 < ROUTE_HOWARD && line_on_main(sp.s0))) continue;
+        const V3 c = route_frame(rd, (sp.s0 + sp.s1) / 2).p; const Dip& dp = DIPS[i]; const double want = c.y - DIP_CLEAR;
+        if (g <= want || (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > dp.reach * dp.reach) continue;
+        double s, lat;
+        route_locate(rd, x, z, s, lat);
+        const double fl = form_l(rd, s), out = lat > FORM_R + 4 ? lat - FORM_R - 4 : lat < fl - 4 ? fl - 4 - lat : 0;
+        const double sd = s - dp.skew * lat; double off = (sd < sp.s0 - 6 ? sp.s0 - 6 - sd : sd > sp.s1 + 6 ? sd - sp.s1 - 6 : 0) * dp.cs;      // how far outside the band, square across it
+        if (off > 0 && out <= 0 && abut_dist(ABUTS[i][0], V3{x, 0, z}) < 6 && abut_dist(ABUTS[i][1], V3{x, 0, z}) < 6) off = 0;      // (under the bridge itself, between its two abutments as each stands: wherever a track of ours is on it)
+        if (off >= DIP_EASE) continue;
+        double k = 1 - m_clamp(out / DIP_RAMP, 0, 1);
+        k = k * k * (3 - 2 * k);
+        if (off > 0) { const double e = 1 - off / DIP_EASE, o = m_clamp(out / DIP_BANK, 0, 1); k *= e * e * (3 - 2 * e) * o * o * (3 - 2 * o); }      // (not in our own bank, behind an abutment's wall)
+        g = g + (want - g) * k;
+    }
+    return g;
+}
 const double HOLD_B = 14.0, HOLD_F = 5.0, BANK_FALL = 2.0, BANK_LEAST = 12.0, WING_LEAST = 1.0;      // (WING_LEAST: how high the bank stands where a wing ends; strip_net)
 // A bridge of ours with no street under it but another railroad's tracks was built for them (0.2.94: over the two-track lines
 // at 89.83 and 90.47 mi, Milwaukee; the county's air photograph of 1951 shows the second one's wing wall lying along the
@@ -360,6 +395,7 @@ static double abut_outer(const RouteData& rd, const Abut& a, double s, double sg
     for (bool more = true; more;) { more = false; for (int k = 0; k < n; k++) if (at[k] + FORM_R > edge && at[k] - FORM_R - edge <= 2 * reach) { edge = at[k] + FORM_R; more = true; } }
     return edge;
 }
+static void dip_lids_init(const World& w);
 static void abut_init(const World& w) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
     if (UNDER_OURS) el_free(UNDER_OURS);
@@ -381,6 +417,11 @@ static void abut_init(const World& w) {
                     best = road.width; street = road.flags; u = normalize(V3{ex, 0, ez}); sx = sp.s0 + t * (sp.s1 - sp.s0);
                 }
             }
+        if (sp.kind == SPAN_BRIDGE) {      // the street's dip (DIPS)
+            const double mid = (sp.s0 + sp.s1) / 2; const Frame fm = route_frame(rd, mid); double ur = dot(u, fm.r), ut = dot(u, fm.t); if (ur < 0) { ur = -ur; ut = -ut; }
+            Dip& d = DIPS[i]; d.skew = best > 0 && ur >= 0.64 ? ut / ur : 0; d.cs = 1 / m_sqrt(1 + d.skew * d.skew);
+            d.reach = (m_max(-form_l(rd, mid), FORM_R) + 4 + DIP_RAMP) / d.cs + (sp.s1 - sp.s0) / 2 + 6 + DIP_EASE + 8;
+        }
         RailUnder ru; const bool rail = sp.kind == SPAN_BRIDGE && best == 0 && sp.s1 - sp.s0 < 80 && rail_under(rd, sp, f0, f1, ru);
         if (rail) { u = ru.u; sx = ru.sx; }
         for (int e = 0; e < 2; e++) {
@@ -1452,10 +1493,30 @@ double world_water_near(const RouteData& rd, double x, double z, double r) {
 }
 // A point of the wide ground's net as it is drawn, before the mapped water brings it down: the data's ground, the lake's bed where the data has the lake (`lake`; on the shore of
 // 1950, route.h, the lake is all that lies below its surface as drawn), the Harrison Street yard's bed.
+// (After 0.3.15) The wide ground goes down to a street in its dip under a bridge of ours (bridge_dip). Its triangles reach in over the strip's outer part and are drawn there uncut,
+// from 55 m out (TILE_IN), and a street that is dug deep is still well under the land there: Northwestern Avenue, Racine (73.23 mi), 1.2 m under it 55 m west of the track, had a
+// triangle of that land standing 0.9 m up through its roadway. Where a street lies 0.3 m or more under the land in its dip, 29 m or more from our track (DIP_CUTS, by the scene's
+// own streets: dip_lids_init), the wide ground's nodes are cut down to it as the strip's ground is (cut_ground); nothing is changed anywhere else.
+struct RoadCut { float x, z, y, reach, maxd; };      // where the streets run near a section, for cutting the ground down to them (gather_cuts); maxd: the deepest it may cut
+static double cut_ground_n(const RoadCut* cuts, int n, double x, double z, double y);
+struct DipLid { double x, z, r; int first, n; };
+static Vec<RoadCut> DIP_CUTS; static Vec<DipLid> DIP_LIDS;
+static double wide_dip(double x, double z, double h) {
+    for (int i = 0; i < DIP_LIDS.n; i++) { const DipLid& l = DIP_LIDS[i]; if ((x - l.x) * (x - l.x) + (z - l.z) * (z - l.z) < l.r * l.r) h = cut_ground_n(DIP_CUTS.d + l.first, l.n, x, z, h); }
+    return h;
+}
 static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake = nullptr) {
     const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw);
     const bool under = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw; if (lake) *lake = under;
-    return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(x, z, h), z};
+    return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : wide_dip(x, z, yard_cap(x, z, h)), z};
+}
+// how far below the data's ground the wide ground's triangle over a place is drawn for that: by its three corners, as it is drawn (0 away from every such street)
+static double wide_dip_over(const RouteData& rd, double x, double z) {
+    bool near = false; for (int i = 0; i < DIP_LIDS.n && !near; i++) { const DipLid& l = DIP_LIDS[i]; const double r = l.r + 1.5 * rd.gstep; near = (x - l.x) * (x - l.x) + (z - l.z) * (z - l.z) < r * r; }
+    if (!near) return 0;
+    const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); if (i < 0 || j < 0 || i >= rd.gnx - 1 || j >= rd.gnz - 1) return 0;
+    double d[4]; for (int k = 0; k < 4; k++) { const double nx = rd.gx0 + (i + (k & 1)) * rd.gstep, nz = rd.gz0 + (j + (k >> 1)) * rd.gstep, h = yard_cap(nx, nz, grid_at(rd, i + (k & 1), j + (k >> 1)) * 0.1 + rd.gbase); d[k] = h - wide_dip(nx, nz, h); }
+    const double u = fx - i, v = fz - j; return u >= v ? d[0] + u * (d[1] - d[0]) + v * (d[3] - d[1]) : d[0] + v * (d[2] - d[0]) + u * (d[3] - d[2]);
 }
 // Along the lake's shore the wide ground goes down to that bed, by its own triangles (grid_height's): its height at a place there, and `y` where no corner of the square lies under the lake
 static double lake_bed(const RouteData& rd, double x, double z, double y, bool* lake = nullptr) {
@@ -1839,7 +1900,7 @@ static double stand_from(const RouteData& rd, double x, double z, int only) {
     double s, lat, y; route_locate(rd, x, z, s, lat);
     if (WORLD_STAND_OLD) return world_ground(rd, x, z);
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF && STAND_GEN == LINE_GEN) {
-        auto top = [&](double h) { return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - water_drop(rd, x, z)) : h; };
+        auto top = [&](double h) { return m_abs(lat) > 40 && tile_over(rd, x, z) ? m_max(h, yard_cap(x, z, grid_height(rd, x, z)) - wide_dip_over(rd, x, z) - water_drop(rd, x, z)) : h; };
         const int k = only >= 0 ? only : (int)(s / SECTION_LEN); const double ds = s - k * SECTION_LEN; const int near = only >= 0 ? -1 : ds < 9.9 ? k - 1 : ds > SECTION_LEN - 9.9 ? k + 1 : -1;      // (a section's mesh is worked out for 10 m beyond its ends)
         if (ds < -9.95 || ds > SECTION_LEN + 9.95) return world_ground(rd, x, z);
         if (k < STAND.n && STAND[k].p && stand_height(STAND[k], x, z, ds, y)) return top(y);
@@ -2365,23 +2426,7 @@ static double road_adjust(const World& w, double x, double z, double g, bool cro
         k = k * k * (3 - 2 * k);
         g = g + (route_frame(rd, s).p.y - 0.13 - g) * k;
     }
-    // Under a railway bridge a street needs headroom: where the ground gives less than 5.0 m
-    // below the rails (4.3 m clear under a 0.7 m girder; ASSUMED figures) the street dips,
-    // as the subways under such bridges did, easing back to the ground within 70 m.
-    for (int i = 0; i < rd.nspans; i++) {
-        const RouteSpan& sp = rd.spans[i];
-        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || (sp.s0 < ROUTE_HOWARD && line_on_main(sp.s0))) continue;
-        V3 c = route_frame(rd, (sp.s0 + sp.s1) / 2).p;
-        if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 90 * 90) continue;
-        double s, lat;
-        route_locate(rd, x, z, s, lat);
-        if (s < sp.s0 - 6 || s > sp.s1 + 6) continue;
-        double fl = form_l(rd, s), out = lat > FORM_R + 4 ? lat - FORM_R - 4 : lat < fl - 4 ? fl - 4 - lat : 0;
-        double k = 1 - m_clamp(out / 60, 0, 1);
-        k = k * k * (3 - 2 * k);
-        double want = c.y - 5.0;
-        if (g > want) g = g + (want - g) * k;
-    }
+    g = bridge_dip(rd, x, z, g);      // under a railway bridge of ours: the street's dip
     for (int i = 0; i < w.scene->novers; i++) {
         const SceneOver& o = w.scene->overs[i];
         V3 c = route_frame(rd, o.s).p;
@@ -4350,8 +4395,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
     if (m->ok) { bridge = m->bridge; overTrack = m->over; }
     return m->ok;
 }
-// where the streets run near a section, for cutting the ground down to them
-struct RoadCut { float x, z, y, reach, maxd; };      // maxd: the deepest it may cut
+// where the streets run near a section, for cutting the ground down to them: RoadCut (further up)
 const double EMBANK_DROP = 6.2;                      // a walled embankment's rails above the street (flag 2048 of a side track)
 int world_bridge_crosses(const World& w, int road) { const SceneRoad& r = w.scene->roads[road]; return (over_water(w, r) ? 1 : 0) | (rails_under(w, r) > -1e8 ? 2 : 0); }
 bool world_street_drawn(const World& w, int road, Vec<V3>& pts, bool& bridge, bool& overTrack) { static Vec<double> drop; return road_points(w, w.scene->roads[road], pts, drop, bridge, overTrack); }
@@ -4473,6 +4517,34 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts, bool roads,
         cuts.push(RoadCut{p.x, p.z, (float)(branch_height(*w.route, p) - 0.30), graded ? -0.5f : -6.5f, graded ? 8.0f : 1.5f});
     }
 }
+// The streets that lie in their dips under our bridges, well under the land and far enough out for the wide ground to be drawn over them (wide_dip): each street of the scene
+// about such a bridge, 5 m at a time, at the level its dip gives it there.
+static void dip_lids_init(const World& w) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; DIP_CUTS.n = 0; DIP_LIDS.n = 0;
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || (sp.s0 < ROUTE_HOWARD && line_on_main(sp.s0)) || ABUTS[i][0].kerb <= 0) continue;
+        const double mid = (sp.s0 + sp.s1) / 2, reach = DIPS[i].reach; const V3 c = route_frame(rd, mid).p; const int first = DIP_CUTS.n, idx = (int)(mid / SECTION_LEN);
+        for (int k = idx - 2; k <= idx + 2; k++) {
+            if (k < 0 || k >= sc.nsec) continue;
+            for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+                const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+                if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) continue;
+                for (int j = 0; j + 1 < road.n; j++) {
+                    const double ax = q[j * 2], az = q[j * 2 + 1], bx = q[j * 2 + 2], bz = q[j * 2 + 3]; const int n = (int)(m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)) / 5) + 1;
+                    for (int m = j ? 1 : 0; m <= n; m++) {
+                        const double x = ax + (bx - ax) * m / n, z = az + (bz - az) * m / n; double ps, pl;
+                        if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > reach * reach) continue;
+                        route_locate(rd, x, z, ps, pl); if (m_abs(pl) < TILE_IN - 26) continue;      // (a node of the wide ground is drawn from TILE_IN out, and is cut down to a street within 26 m of it)
+                        const double g = world_ground(rd, x, z), y = bridge_dip(rd, x, z, g); if (g - y < 0.3) continue;
+                        DIP_CUTS.push(RoadCut{(float)x, (float)z, (float)(y - 0.15), road.width / 2 + 1.7f + 0.9f, 1e9f});      // (0.15: the street's own grade is evened out along it, and may lie a little lower)
+                    }
+                }
+            }
+        }
+        if (DIP_CUTS.n > first) DIP_LIDS.push(DipLid{c.x, c.z, reach + 30, first, DIP_CUTS.n - first});
+    }
+}
 void world_stand_ready(const World& w, double a, double b) {
     if (WORLD_STAND_OLD) return;
     static Vec<RoadCut> cuts; static Vec<AbutRow> rows; const int from = (int)m_max(a / SECTION_LEN, 0.0), to = (int)(b / SECTION_LEN);
@@ -4483,8 +4555,9 @@ void world_stand_ready(const World& w, double a, double b) {
 }
 void world_stand_done(const World& w) { for (int i = 0; i < STAND.n; i++) if (i >= w.nsections || !w.sections[i].loaded) stand_drop(i); }
 // lower the ground at p to clear any street passing over or close beside it
-static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y) {
-    for (int i = 0; i < cuts.n; i++) {
+static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y) { return cut_ground_n(cuts.d, cuts.n, x, z, y); }
+static double cut_ground_n(const RoadCut* cuts, int n, double x, double z, double y) {
+    for (int i = 0; i < n; i++) {
         const RoadCut& c = cuts[i];
         double dx = x - c.x, dz = z - c.z, d2 = dx * dx + dz * dz, r = c.reach + 16;
         if (d2 > r * r) continue;
@@ -9615,6 +9688,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.loadedCount = w.tilesLoaded = w.buildsTotal = 0;
     abut_init(w);
     plats_init(rd, sc);
+    dip_lids_init(w);
     for (int i = 0; i < sc.novers && i < MAX_OVERS; i++) {
         OVER_L[i] = 0; OVER_R[i] = 0;
         for (int k = 0; k < NBRANCH_RAILS; k++) {
