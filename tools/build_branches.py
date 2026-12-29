@@ -103,10 +103,11 @@ def f_on_route(F, pts, margin):
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
 # (the Evanston line's own elevation bands first: where the main line's cover the same ground, theirs stand)
 ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in (('build/evanston/dem_bands.json',) if os.path.exists(os.path.join(ROOT, 'build/evanston/dem_bands.json')) and not os.environ.get('NO_EV') else ()) + ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
-import ground_1950
-for d_, box_ in dems + ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back, as tools/build_route.py does)
+import ground_1950, profile_1950
+_P50 = profile_1950.from_build(os.path.join(ROOT, 'build'))                    # the main line's banks and cuttings of 1950, on the line as tools/build_route.py last laid it (whichever line is being built here)
+for d_, box_ in dems + ndems: ground_1950.refill(d_, box_, say=print, track=_P50)          # (ground a road of later years has cut, put back, and the railroad's own earthworks, as tools/build_route.py does)
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
-ground_1950.refill(north, NORTH_BBOX, say=print)
+ground_1950.refill(north, NORTH_BBOX, say=print, track=_P50)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape
     fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5; fy = (box[3] - lat) / (box[3] - box[1]) * H_ - 0.5
@@ -125,8 +126,11 @@ def ground(pts):
     return out
 
 ways = {}
-for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([] if os.environ.get('NO_EV') or os.environ.get('NO_EV_OSM') else [os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', 'evanston', 'api', '*.json')))]):
-    for e in json.load(open(os.path.join(ROOT, fn)))['elements']:
+# Other railroads' tracks of 1950 that today's map has not, where they crossed the line (data/profile_1950.json, `railroads`: the Chicago & North
+# Western's Belt Line over our cutting in Milwaukee): each is a way like the map's own, and is laid, bridged and banked by the rules below.
+_gone = [{'type': 'way', 'id': -9500001 - i_, 'tags': {'railway': 'rail', 'name': r_['name']}, 'geometry': [{'lat': la_, 'lon': lo_} for la_, lo_ in r_['pts']]} for i_, r_ in enumerate(profile_1950.load().get('railroads', []))]
+for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([] if os.environ.get('NO_EV') or os.environ.get('NO_EV_OSM') else [os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', 'evanston', 'api', '*.json')))]) + [None]:
+    for e in (_gone if fn is None else json.load(open(os.path.join(ROOT, fn)))['elements']):
         t = e.get('tags', {})
         # 'L' tracks, yards and sidings among them; the steam railroads; and lines since abandoned
         # Tracks in tunnel are left out. (Those of today's stations under Millennium Park and Maggie Daley Park, at Monroe Street, among

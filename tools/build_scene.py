@@ -155,7 +155,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + (sort
     for e in json.load(open(f))['elements']:
         if e['type'] == 'way' and 'geometry' in e:
             ways[e['id']] = e
-            if e['id'] in NOT_BRIDGES_IN_1950: e['tags'] = {k_: v_ for k_, v_ in e.get('tags', {}).items() if k_ not in ('bridge', 'layer', 'bridge:structure')}
+            if e['id'] in NOT_BRIDGES_IN_1950: e['tags'] = {k_: v_ for k_, v_ in e.get('tags', {}).items() if k_ not in ('bridge', 'layer', 'bridge:structure', 'tunnel')}      # (nor in an underpass: Lake Cook Road under the railroads, 29.94 mi)
         elif e['type'] == 'node': xnodes[e['id']] = e
 for w in ways.values():
     as_in_1950(w); w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
@@ -1078,14 +1078,17 @@ for w, kind, width in road_ways:
     u = (p[-1] - p[0]) / np.linalg.norm(p[-1] - p[0])
     if abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)])) > 0.6: continue      # a street running along under the 'L' (the two-deck Wells Street bridge), not one crossing over it
     overs.append((float(s[k]), u[0], u[1], w['tags'].get('name', '')))
-# Wisconsin: College Avenue was carried over the line on a bridge (it was already in 1919); the
-# bridge is gone and today's map shows the avenue on the level.
-# Illinois: Green Bay Road at Lake Bluff (39.8 mi) crosses the old line on a bank 4 m high (the elevation
-# data): a bridge over the tracks in 1950, filled in since, which today's map draws as plain road.
-for la_, lo_, name_ in ((42.93011, -87.91755, 'West College Avenue'), (42.27939, -87.85424, 'Green Bay Road')):
-    s_, d_ = locate(np.array([proj(la_, lo_)])); k_ = min(int(s_[0] / STEP), len(tan_) - 1)
+# Streets that were carried over the line on bridges about 1950 where today's map draws plain road, the bridge gone and the cutting under it
+# filled (data/profile_1950.json, `over`, with what each rests on; the list was two places written here until 29 December 2026: College Avenue,
+# on a bridge already in 1919, and Green Bay Road at Lake Bluff, 39.8 mi). The bridge is placed and turned by the street itself when the world
+# is built (src/world.cpp, over_geo); here it is square to the track.
+import profile_1950 as _p50o
+_map_overs = list(overs)
+for c_ in _p50o.load().get('over', []):
+    s_, d_ = locate(np.array([proj(*c_['at'])])); k_ = min(int(s_[0] / STEP), len(tan_) - 1)
     if d_[0] > 60: continue                                                   # (not on this line)
-    overs.append((float(s_[0]), float(-tan_[k_, 1]), float(tan_[k_, 0]), name_))
+    if any(abs(o_[0] - float(s_[0])) < 25 for o_ in _map_overs): continue     # (today's map has the bridge still)
+    overs.append((float(s_[0]), float(-tan_[k_, 1]), float(tan_[k_, 0]), c_['name']))
 overs.sort()
 
 # ---- the local stations closed in 1948, and the block signals (CERA track map 1) ----

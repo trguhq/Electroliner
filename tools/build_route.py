@@ -16,7 +16,7 @@ Coordinates: local tangent plane at the Howard stop node. x = east, z = south
 """
 import sys, os, re, math, json, urllib.request, xml.etree.ElementTree as ET
 from ways_not_in_1950 import WAYS_NOT_IN_1950, as_in_1950
-import ground_1950
+import ground_1950, profile_1950
 import numpy as np
 from PIL import Image
 
@@ -660,6 +660,11 @@ def main():
                   (_z['name'], _k0 * STEP, _k1 * STEP, np.linalg.norm(line[_k0:_k1 + 1] - _old, axis=1).max(), _cq[-1], (_k1 - _k0) * STEP, _cq[-1] / (_k1 - _k0)))
     n = len(line)
     S = np.arange(n) * STEP
+    # The railroad's own heights about 1950 where today's ground no longer has them (data/profile_1950.json, tools/profile_1950.py; docs/DATA.md,
+    # "The railroad's banks, cuttings and bridges as they were"): the stretches are found on the line here, their banks and cuttings are laid in
+    # the ground as it is read below, and their rails are set once the line's own heights are made. North of Howard Street only: the stations
+    # that the later steps move (Roosevelt Road, Tower 18) are far to the south.
+    P50 = profile_1950.lay(line, lat0, lon0, RN, RM, STEP, say=print); P50D = profile_1950.load()
     scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line, roughly
     tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
     # ... and exactly: smoothing shortens the line at its curves, not evenly, so one factor over
@@ -730,7 +735,8 @@ def main():
     if _fp:
         _fp, _fn, _fh = np.vstack(_fp), np.vstack(_fn), np.concatenate(_fh); _ft = _KD(_fp)
         print('earthworks later than 1950 flattened along %.1f km of road' % (len(_fp) * 8 / 1000.0))
-    def height(en):
+    def height(en): return profile_1950.heights(P50, en, height_today(en))      # ... and on the ground so cleared, the railroad's own banks and cuttings of 1950 (the stretches laid above)
+    def height_today(en):
         h = height_raw(en)
         if not len(_fp): return h
         shp = np.shape(h); flat = np.asarray(en, float).reshape(-1, 2); hf = np.array(h, float).reshape(-1)
@@ -756,15 +762,24 @@ def main():
     # the line there (2 m or more): a caption is not proof, and without the drop there is no
     # headroom to model. (Salem Boulevard, Zion, fails this: taken as a level crossing.)
     sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(*VIADUCT[:2])), axis=1))]); span_s.append(('bridge', sc_ - VIADUCT[2], sc_ + VIADUCT[2]))
+    # (the bridges built whatever the ground shows, RAIL_UNDER and the file's `under`, further on: found first, so that one of those below that is
+    # the same bridge is not built a second time inside it, as the Milwaukee Road's would be now that its bank stands in the ground again)
+    forced_ = [(float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]), half_) for la_, lo_, half_ in RAIL_UNDER + [(c_['at'][0], c_['at'][1], c_['half']) for c_ in P50D.get('under', [])]
+               if np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1).min() < 60.0]
     for la_, lo_, half_ in NORTH_BRIDGES + WIS_BRIDGES:
         kc = int(np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))); h_ = int(half_ / STEP) + 1
         drop_ = min(np.median(raw[kc - 40:kc - h_ - 3]), np.median(raw[kc + h_ + 4:kc + 41])) - raw[kc - h_:kc + h_ + 1].min()
-        print('  bridge at %.4f: ground drops %.1f m%s' % (la_, drop_, '' if drop_ >= 2.0 else ' (not bridged)'))
-        if drop_ >= 2.0: span_s.append(('bridge', float(S[kc]) - half_, float(S[kc]) + half_))
-    for la_, lo_, half_ in RAIL_UNDER:
-        sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]); span_s.append(('bridge', sc_ - half_, sc_ + half_))
-    gone_s = [tuple(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_) for g_ in GONE_FILLS + WHOLE_1950]
-    whole_s = [tuple(sorted(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_)) for g_ in WHOLE_1950]
+        own_ = any(abs(float(S[kc]) - sc_) < hf_ for sc_, hf_ in forced_)
+        print('  bridge at %.4f: ground drops %.1f m%s' % (la_, drop_, ' (built further on, whatever the ground shows)' if own_ else '' if drop_ >= 2.0 else ' (not bridged)'))
+        if drop_ >= 2.0 and not own_: span_s.append(('bridge', float(S[kc]) - half_, float(S[kc]) + half_))
+    # ... and the streets the period photographs show passing under the line where today's ground is level, the bridge gone and the street filled up
+    # to the roadbed (data/profile_1950.json, `under`): built whatever the ground shows, as for a railway; the street is dug down under the bridge
+    # when the world is built (src/world.cpp, road_adjust).
+    for sc_, half_ in forced_: span_s.append(('bridge', sc_ - half_, sc_ + half_))
+    # (`whole` in the same file: a bank that the photographs show unbroken where a street has been cut through it since)
+    WHOLE = WHOLE_1950 + [(tuple(c_['from']), tuple(c_['to'])) for c_ in P50D.get('whole', []) if np.linalg.norm(line - np.array(enu(*c_['from'])), axis=1).min() < 60.0]
+    gone_s = [tuple(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_) for g_ in GONE_FILLS + WHOLE]
+    whole_s = [tuple(sorted(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_)) for g_ in WHOLE]
     HOWARD = float(node_f[nsouth] - ycum[ky])                  # where distance zero of the Skokie line now lies
     JOIN = float(node_f[nsouth - 1])                           # the last of track 4
     # Today's map shows one long viaduct from Wilson to north of Bryn Mawr: the embankment of
@@ -1249,6 +1264,9 @@ def main():
     for j_ in range(1, 20): u_ = j_ / 20.0; rail[_kCT + j_] = _r18[_kCT + j_] - (_r18[_kCT] - _H18) * (1 - u_ * u_ * (3 - 2 * u_))
     _T18META['level'] = _H18
     print('Tower 18: the junction level at %.3f m from s = %.0f to %.0f (it had risen to %.3f by the end of the curve); steepest grade on to the bridge %.1f permille' % (_H18, S[_kh0], S[_kCT], _r18[_kCT], np.abs(np.diff(rail[_kCT:_kCT + 40])).max() / STEP * 1000))
+    # The rails at their heights of 1950 on the stretches where today's ground has lost the railroad's bank or cutting (the stretches laid above:
+    # straight grades between the places the file gives, vertical curves between them, eased into the heights made above at both ends).
+    rail = profile_1950.rails(P50, rail, say=print)
     # A street the finished line stands 2.5 m or more above passes under it: a railway bridge,
     # not a level crossing with the street ramped up to the rails. (This catches a street in a
     # long gap where the old bank has been dug away, as at 24th Street, North Chicago, which
@@ -1345,6 +1363,7 @@ def main():
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,
                'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'subway_portal': SUBWAY_PORTAL, 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s], 't18': _T18META}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
     np.save(os.path.join(ROOT, 'build/route_tracks.npy'), np.column_stack([trk, sb]))
+    profile_1950.laid(P50, print)
     print('Howard offset %.1f, join %.1f, widest %.1f m at s=%.0f' % (HOWARD, JOIN, widen.max(), S[widen.argmax()]))
     print('L stations', [(nm, round(v)) for nm, v in lstat])
     for nm, v in lstat: print('  %-10s tracks %s' % (nm, np.round(trk[int(v / STEP)], 1)))

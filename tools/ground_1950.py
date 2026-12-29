@@ -17,6 +17,11 @@ A place that was graded to a plan of its own, which nothing about its rim tells,
 heights at latitudes and longitudes, nan where the survey's stand; what the survey has lower than `water` is left): the Illinois
 Central's yard north of Monroe Street, Chicago (tools/ic_yard.py), under the decks of today's parks.
 
+The railroad's own banks and cuttings, where they have been dug off or filled since it went, are laid last, from the heights of
+1950 in data/profile_1950.json (tools/profile_1950.py): they follow the line, so refill() is given the line they are laid on (`track`).
+tools/build_branches.py gives it; tools/build_route.py does not, and lays the same earthworks itself on the ground as it asks for it,
+after it has taken the freeways' own earthworks out (one of which lies across the railroad's bank in Milwaukee).
+
 tools/build_route.py and tools/build_branches.py both read the survey, and both call refill() on each raster as they
 load it, so the line's own ground, the ground grid and the side tracks all stand on the same restored ground.
 """
@@ -80,6 +85,12 @@ for what_, half_, where_ in [
 PLACES.append({'what': 'Deerfield Road at Briergate, its bank west of the railroads', 'half': 0.0, 'outline': [(42.180881, -87.823502), (42.180926, -87.823116), (42.180296, -87.822802), (42.179918, -87.822536), (42.179846, -87.821860), (42.179558, -87.821594), (42.178315, -87.821594), (42.178027, -87.821993), (42.177937, -87.823261), (42.178945, -87.823345), (42.179216, -87.823261), (42.179576, -87.822959), (42.180026, -87.823116), (42.180386, -87.823261)]})
 PLACES.append({'what': 'Deerfield Road at Briergate, its interchange with US 41', 'half': 0.0, 'outline': [(42.178063, -87.818854), (42.179125, -87.819650), (42.179648, -87.820049), (42.180242, -87.820520), (42.180782, -87.820930), (42.181070, -87.821160), (42.181601, -87.821570), (42.182160, -87.822017), (42.182475, -87.822258), (42.182772, -87.822476), (42.183033, -87.822657), (42.183231, -87.822778), (42.183492, -87.822898), (42.183735, -87.822536), (42.183735, -87.821691), (42.183735, -87.821027), (42.183402, -87.820665), (42.182997, -87.820145), (42.182727, -87.819421), (42.182475, -87.818673), (42.182367, -87.818069), (42.182205, -87.817465), (42.181916, -87.816862), (42.181601, -87.816378), (42.181286, -87.816113), (42.180926, -87.816089), (42.180296, -87.816234), (42.179846, -87.816234), (42.179558, -87.816668), (42.179468, -87.817079), (42.179108, -87.817320), (42.178495, -87.817441), (42.177937, -87.817683), (42.177919, -87.818528)]})
 PLACES.append({'what': "the mound on the old roadbed by the airport's highway, Milwaukee", 'half': 0.0, 'outline': [(42.937558, -87.919659), (42.937621, -87.919176), (42.937495, -87.918910), (42.936613, -87.918765), (42.936433, -87.918548), (42.935533, -87.918307), (42.935218, -87.918258), (42.935173, -87.918017), (42.934632, -87.917993), (42.934524, -87.918355), (42.933372, -87.918210), (42.932544, -87.917824), (42.932364, -87.918331), (42.932381, -87.919200), (42.933822, -87.919369), (42.934272, -87.919659), (42.935893, -87.919671)]})
+# Two places where the ground under the line itself is not as it lay. Lake Cook (County Line) Road, 29.94 mi: today it dips 5 m under both railroads in an underpass later than
+# 1961; the county's photographs of 1939 and 1961 and the Geological Survey's map of 1951 have it across our tracks and the North Western's on the level, and the railroad's chart a
+# crossing (the outline: the dip, read off the survey; data/found_1950.json takes the map's tunnel). And at Lake Bluff, 39.4 mi, a pond dug since on the old roadbed, where the track of
+# the photograph of 1946 lay on level ground (the outline: the hollow, read off the survey).
+PLACES.append({'what': 'Lake Cook Road, its underpass beneath the two railroads', 'half': 0.0, 'outline': [(42.152712, -87.805883), (42.152712, -87.802418), (42.152352, -87.802418), (42.152352, -87.805883)]})
+PLACES.append({'what': 'a pond dug on the old roadbed at Lake Bluff', 'half': 0.0, 'outline': [(42.278872, -87.862786), (42.279196, -87.862665), (42.279322, -87.862448), (42.279304, -87.861844), (42.27925, -87.861542), (42.27934, -87.861361), (42.279322, -87.860999), (42.279052, -87.860878), (42.27889, -87.860975), (42.278872, -87.861663), (42.278728, -87.861941), (42.278584, -87.862267), (42.27862, -87.862593)]})
 import ic_yard, navy_camps
 PLACES.append({'what': "the navy's camps at Great Lakes, under what has been dug and heaped up there since", 'graded': navy_camps.graded, 'box': navy_camps.places()})
 PLACES.append({'what': "the Illinois Central's yard north of Monroe Street, under Millennium Park and Illinois Center", 'surface': ic_yard.surface, 'water': ic_yard.WATER, 'box': ic_yard.BOX})
@@ -127,8 +138,9 @@ def _membrane(sub, m, dx, dz):
     return spsolve(A, rhs)
 
 
-def refill(d, box, say=None):
-    """put the 1950 ground back into one elevation raster `d` (rows from the north, box = west, south, east, north), in place"""
+def refill(d, box, say=None, track=None):
+    """put the 1950 ground back into one elevation raster `d` (rows from the north, box = west, south, east, north), in place;
+    track: the line as tools/profile_1950.py has laid its stretches on it, for the railroad's own earthworks"""
     n = 0
     for place in PLACES:
         if 'graded' in place:                                                 # a surface that stands in the survey's place by degrees: its heights, and how far
@@ -173,4 +185,7 @@ def refill(d, box, say=None):
         sub[free] = _membrane(sub, free, abs(float(X[0, 1] - X[0, 0])), abs(float(Y[1, 0] - Y[0, 0])))
         v = sub[m]; n += 1
         if say: say('ground put back as in 1950, %s: %d cells of the survey, raised by up to %.1f m and lowered by up to %.1f m' % (place['what'], int(m.sum()), float((v - was).max()), float((was - v).max())))
+    if track is not None:                                                     # the railroad's own banks and cuttings, on the ground as put back above
+        import profile_1950
+        n += profile_1950.earthworks(d, box, track, say)
     return n
