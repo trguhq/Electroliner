@@ -1112,6 +1112,7 @@ static void build_block_signals() {
     }
 }
 static double train_len();
+static Frame track_ahead(double ahead);
 // what the CTA's trains need to know of the player's: which of the route's tracks it is on, and where
 static const double FREE_PARK_S = -60000;     // where the player's train stands while the free camera is out (sim_free_camera)
 static void nsl_tell_player();
@@ -2384,7 +2385,8 @@ static void free_cam_step(double dt) {
 // ---- the flying camera ----
 // A view of the player's own (0.3.12; the owner: "a flying camera mode like the free camera, except that it would be bound to the moving location of the train like the cameras are"). The free
 // camera's keys move it, but it is tied to the moving train as the other views are and keeps the place it is given beside it. While it is flown the driving keys do nothing and the train keeps the
-// power or the brake it has; flown no longer, the train is driven again, from where the eye was left, until the camera key brings back the view there was before.
+// power or the brake it has; flown no longer, the train is driven again from where the eye was left, and that view is one more in the camera key's round, before the cab. It is begun from any view
+// but the cab (the owner: "don't offer the flying camera in the main driver camera, just the rest").
 // Its place is kept by the track the train runs on: the point of it nearest to the eye, and the way from there. So over the caboose it goes with the caboose, and behind the train it follows the
 // track round the curves. The way the track runs is taken over a length that grows with the eye's distance: a short curve does not fling a far eye about.
 static const double FLY_REACH = 300, FLY_HIGH = 400, FLY_FLOOR = 1.5;      // m: how far from the train it may be, level and above the rails; how high above the ground at the least
@@ -2423,8 +2425,9 @@ static void fly_put(V3 e, V3 dir) {           // it is at e and looks along dir:
     g->flyAt = at; g->flyOff = {dot(o, t), o.y, dot(o, r)}; g->flyDir = {dot(dir, t), dir.y, dot(dir, r)}; g->flyLift = 0;
     g->flyP = p; g->flyEye = e; g->flyLook = dir; g->flyHas = true;
 }
+static void view_of(int cam, V3& eye, V3& look) { const int now = g->camera; g->camera = cam; view_place(eye, look); g->camera = now; }
 static void fly_home() {                      // back to where it starts from: behind the train
-    const int cam = g->camera; V3 eye, look; g->camera = CAM_CHASE; view_place(eye, look); g->camera = cam;
+    V3 eye, look; view_of(CAM_CHASE, eye, look);
     g->flyAt = -train_len(); fly_put(eye, normalize(look - eye)); g->freeVel = {0, 0, 0}; g->lookYaw = g->lookPitch = 0;
 }
 static void fly(bool on) {
@@ -2433,7 +2436,6 @@ static void fly(bool on) {
         V3 eye, look;
         if (g->camera == CAM_FLY) { fly_view(eye, look); fly_put(eye, free_look(look)); }
         else {
-            g->flyBack = g->camera;
             if (!view_inside()) { view_place(eye, look); fly_put(eye, free_look(normalize(look - eye))); } else if (!g->flyHas) fly_home();
             g->camera = CAM_FLY; g->flyP = track_ahead(g->flyAt).p;
         }
@@ -2442,8 +2444,8 @@ static void fly(bool on) {
     g->flying = on;
 }
 bool sim_flying() { return g->flying; }
-static void fly_aim() {                       // it looks at the nearest part of the train
-    V3 eye, dir; fly_view(eye, dir); V3 to = track_ahead(m_clamp(g->flyAt, -train_len(), 0.0)).p + V3{0, 2, 0} - eye;
+static void fly_aim() {                       // it stays where it is and looks at the driver's place in the cab
+    V3 eye, dir, cab, look; fly_view(eye, dir); view_of(CAM_CAB, cab, look); V3 to = cab - eye;
     const double least = 0.1 * m_abs(to.y); if (level_length(to) < least) to = to + look_level(dir) * least;      // (from right above: a little forward of straight down)
     if (length(to) > 1) fly_put(eye, normalize(to));
     g->lookYaw = g->lookPitch = 0;
@@ -2484,13 +2486,12 @@ void sim_key(int key, int down) {
     if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
     if (key == KEY_RECONSTRUCTED) sim_hide_sources(g->world.hideSrc ^ SRC_INVENTED);
     if (key == KEY_RESET) { if (g->freeCam) sim_free_camera(g->freeS0, g->year, g->dayOfYear, g->clock, g->dstHours); else if (g->flying) fly_home(); else sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours); }
-    if (key == KEY_FLY && !g->freeCam) fly(!g->flying);
+    if (key == KEY_FLY && !g->freeCam && (g->flying || g->camera != CAM_CAB)) fly(!g->flying);
     if (key == KEY_AIM && g->flying) fly_aim();
     if (cam) return;
     if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; }
     if (key == KEY_CAMERA) {
-        if (g->camera == CAM_FLY) { g->camera = g->flyBack; g->world.dir = g->train.dir; } else g->camera = (g->camera + 1) % CAM_COUNT;
-        g->lookYaw = g->lookPitch = 0;
+        g->camera = (g->camera + 1) % (g->flyHas ? CAM_COUNT + 1 : CAM_COUNT); g->lookYaw = g->lookPitch = 0; g->world.dir = g->train.dir;
     }
     if (key == KEY_ENDS) change_ends();
     if (key == KEY_BELL) g->bell = !g->bell;

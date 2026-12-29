@@ -343,9 +343,9 @@
   #pad .lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
   /* the free camera: no train controls, no train panels; its own keys in the help and on the pad; a menu without the run's timetable and destination */
   /* and while the camera is flown beside the moving train (class fly): the camera's keys and buttons for the train's, but the train's panels stay */
-  body.freecam #pad .tr, body.fly #pad .tr, body:not(.freecam):not(.fly) #pad .cm, body.freecam #padfly { display: none; }
-  .nofs #padfly { left: 14px !important; }      /* (where there is no full-screen button, in its place) */
-  #help .hcam, body.freecam #help .htrain, body.fly #help .htrain, body:not(.fly) .onfly, body.fly .onfree { display: none; } body.freecam #help .hcam, body.fly #help .hcam { display: inline; }
+  body.freecam #pad .tr, body.fly #pad .tr, body:not(.freecam):not(.fly) #pad .cm, body.freecam #padfly, body.cab #padfly, body:not(.fly) #padfocus { display: none; }
+  .nofs #padfly { left: 14px !important; } .nofs #padfocus { left: 66px !important; }      /* (where there is no full-screen button, from its place on) */
+  #help .hcam, body.freecam #help .htrain, body.fly #help .htrain, body:not(.fly) .onfly, body.fly .onfree, body.cab .offcab { display: none; } body.freecam #help .hcam, body.fly #help .hcam { display: inline; }
   body.freecam #hud, body.freecam #hv, body.freecam #sheet, body.freecam #sheettab { display: none !important; }
   body.camchoice #schedrow, body.camchoice #torow, body.camchoice #whole { display: none; }
   /* a phone's menu (drawn at least 780 by 420 and so scaled down little: electroliner.js): larger type, a narrower column of
@@ -383,7 +383,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote">Paused</div>
-<div id="loading" data-published="2026-12-29T05:07:11Z" data-wasm-bytes="31546715"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T05:07:11Z" data-wasm-bytes="31554522"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -395,10 +395,10 @@
 </div>
 <div id="help"><span class="htrain"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> power &nbsp; <kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> brake &nbsp; <kbd data-key="Space">Space</kbd> emergency<br>
 <kbd data-key="KeyH" data-hold>H</kbd> horn or whistle &nbsp; <kbd data-key="KeyG">G</kbd> bell &nbsp; <kbd data-key="KeyX">X</kbd> change ends (at a stand)<br>
-<kbd data-key="KeyC">C</kbd> camera &nbsp; <kbd data-key="KeyB">B</kbd> fly the camera &nbsp; right-drag look (<kbd data-key="KeyV">V</kbd> ahead)<br>
+<kbd data-key="KeyC">C</kbd> camera &nbsp; <span class="offcab"><kbd data-key="KeyB">B</kbd> fly the camera &nbsp; </span>right-drag look (<kbd data-key="KeyV">V</kbd> ahead)<br>
 <kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyQ">Q</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> restart &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
 <kbd data-key="KeyT">T</kbd> timetable card &nbsp; <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfull">F</kbd> full screen</span></span><span class="hcam"><kbd data-key="KeyW" data-hold>W</kbd><kbd data-key="KeyA" data-hold>A</kbd><kbd data-key="KeyS" data-hold>S</kbd><kbd data-key="KeyD" data-hold>D</kbd> move &nbsp; <kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> down, up &nbsp; <kbd data-key="ShiftLeft" data-hold>Shift</kbd> faster<br>
-right-drag look (<kbd data-key="KeyV">V</kbd> <span class="onfree">along the line</span><span class="onfly">at the train</span>)<span class="onfly"> &nbsp; <kbd data-key="KeyB">B</kbd> back to driving</span><br>
+right-drag look <span class="onfree">(<kbd data-key="KeyV">V</kbd> along the line)</span><span class="onfly">&nbsp; <kbd data-key="KeyV">V</kbd> focus train &nbsp; <kbd data-key="KeyB">B</kbd> back to driving</span><br>
 <kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyZ">Z</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> back to the <span class="onfree">station</span><span class="onfly">train</span> &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
 <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfullc">F</kbd> full screen</span></span></div>
 <div id="clock"></div>
@@ -461,7 +461,7 @@ right-drag look (<kbd data-key="KeyV">V</kbd> <span class="onfree">along the lin
   <!-- left hand: horn or whistle (held) and bell; above them the lesser things -->
   <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
   <button class="mid tr" id="padbell" data-key="KeyG" style="right:112px;bottom:158px" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
-  <button class="sm" id="padfull" style="left:14px;bottom:170px" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="sm" id="padfly" data-key="KeyB" style="left:66px;bottom:170px" aria-label="Fly the camera"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.4 5.6L12 3l2.6 2.6M9.4 18.4L12 21l2.6-2.6M5.6 9.4L3 12l2.6 2.6M18.4 9.4L21 12l-2.6 2.6"/></svg></button><button class="sm tr" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <button class="sm" id="padfull" style="left:14px;bottom:170px" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="sm" id="padfly" data-key="KeyB" style="left:66px;bottom:170px" aria-label="Fly the camera"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.4 5.6L12 3l2.6 2.6M9.4 18.4L12 21l2.6-2.6M5.6 9.4L3 12l2.6 2.6M18.4 9.4L21 12l-2.6 2.6"/></svg></button><button class="sm" id="padfocus" data-key="KeyV" style="left:118px;bottom:170px" aria-label="Focus on the train"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14.5" rx="3.5"/><path d="M6 11h12M9.2 14.2v.1M14.8 14.2v.1M8.8 17.5L6.5 21M15.2 17.5l2.3 3.5"/></svg></button><button class="sm tr" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
   <button class="sm tr" data-key="KeyX" style="left:66px;bottom:14px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
   <button class="sm" data-key="KeyM" style="left:118px;bottom:14px" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
   <button class="sm tr" id="padsound" data-key="KeyQ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
