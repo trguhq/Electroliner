@@ -1426,6 +1426,530 @@ void steeple_inside(MB& mb, const Steeple& T) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// The Chicago & North Western's F7s. Electro-Motive's 1,500 hp freight unit of 1949: the F7A with its cab and the F7B
+// without. The road's first came in sets of three of one number (4067 to 4084: A, B and a second cab unit lettered C,
+// March to December 1949) and of two (4085 to 4102, A and C, December 1949 to April 1950): thedieselshop.us's roster.
+// Dimensions: 50 ft 8 in over the couplers (the B unit 50 ft), truck centres 30 ft, Blomberg trucks of 9 ft wheelbase
+// on 40 in wheels, 15 ft over the fans, 10 ft 8 in wide over the grab irons (the Illinois Railway Museum's sheet for
+// its 411, built as 4082-C; Electro-Motive's figures). ESTIMATED, everything else: the body's heights and the places of
+// its doors, windows, portholes, louvres, fans and stacks are measured off a model maker's side elevations of an early
+// F7A and F7B (the builder's drawings were not seen), by the wheelbase; the nose and the cab's front are shaped by eye
+// to those elevations.
+// Paint: the road's freight scheme of 1947, as its F3s were delivered and its F7s after them, from the same maker's
+// drawing of F3 4061: dark green over the nose and round the cab's windows and behind the grilles, a yellow band
+// through the portholes that widens to take the whole nose and the cab's side, black roof, lower side panels, pilot and
+// running gear, a fine yellow line along the eaves and over the cab's front; the number on the cab's side in black, in
+// lit boards on the nose, and small at the rear.
+// LEFT OFF, by the owner's rule of 29 December 2026 (no name or mark that is still someone's today is lettered or drawn
+// in the game; the road's are the Union Pacific's now): CHICAGO AND NORTH WESTERN in yellow along the A unit's lower
+// panel, and the ball and bar on the B unit's panel and on the nose. Those panels are plain. So are a builder's plates.
+// ASSUMED: that an F7 of June 1950 was so painted in every particular; the stainless grilles of the builder left
+// bright; a headlight in the nose door and the oscillating signal light above it (as the drawing has the F3's); no
+// dynamic brake, no steam generator; which numbers ran together; the shape of the grey and red "wings" either side of
+// the headlight (from the same drawing's front view). The cab's inside is ASSUMED throughout (two seats, a control stand, the engine room's
+// bulkhead with its door, a lamp).
+const C3 CN_YEL = {0.93f, 0.65f, 0.10f}, CN_GRN = {0.070f, 0.175f, 0.100f}, CN_BLK = {0.082f, 0.080f, 0.078f}, CN_RED = {0.72f, 0.10f, 0.07f}, CN_STEEL = {0.60f, 0.62f, 0.62f};
+const double F_W = 1.50, F_SILL = 1.40, F_LOW = 2.46, F_BAND = 3.16, F_EAVE = 3.84, F_CROWN = 4.39, F_TC = 9.144, F_R = 0.508, F_WB = 2.743;
+const double FA_HB = 7.42, FA_PULL = 7.72, FB_HB = 7.36, FB_PULL = 7.62, F_FLOOR = 2.28, F_CAB0 = -5.95, F_CAB1 = -3.80;
+const char* const F7_SETS[6] = {"4072", "4076", "4080", "4083", "4089", "4097"};      // (the first four came with a B unit)
+inline double f_roof(double x) { const double k = m_min(m_abs(x) / F_W, 1.0); return F_EAVE + (F_CROWN - F_EAVE) * m_pow(1 - m_pow(k, 2.5), 0.4); }
+// a face of a side given along the unit: from z0 to z1 at x = sd X
+void zq(MB& mb, int sd, double X, double z0, double z1, double y0, double y1, Col c) {
+    qf(mb, V3{sd * X, y0, z0}, V3{sd * X, y0, z1}, V3{sd * X, y1, z1}, V3{sd * X, y1, z0}, c, V3{(double)sd, 0, 0});
+}
+void disc(MB& mb, V3 c, V3 u, V3 v, double r, int n, Col k, V3 out, double r0 = 0) {       // a disc, or a ring from r0
+    for (int i = 0; i < n; i++) {
+        const double a0 = TAU * i / n, a1 = TAU * (i + 1) / n; const V3 p0 = u * m_cos(a0) + v * m_sin(a0), p1 = u * m_cos(a1) + v * m_sin(a1);
+        if (r0 > 0) qf(mb, c + p0 * r0, c + p0 * r, c + p1 * r, c + p1 * r0, k, out); else tf(mb, c, c + p0 * r, c + p1 * r, k, out);
+    }
+}
+// The Blomberg truck: a cast frame over two journal boxes, a coil spring on each, the bolster on a leaf spring hung from
+// the frame by swing hangers, a brake cylinder at each corner.
+void blomberg(MB& mb, double zc, int lod, Col fr, Col tread, Col face) {
+    const double R = F_R, wb = F_WB;
+    if (lod == FR_FAR) { box(mb, -1.06, 1.06, 0.12, 1.06, zc - 2.0, zc + 2.0, fr, NX | PX); return; }
+    if (lod == FR_MID) {
+        for (int sd = -1; sd <= 1; sd += 2) {
+            zq(mb, sd, 1.05, zc - 1.85, zc + 1.85, 0.42, 1.06, fr);
+            for (int ax = -1; ax <= 1; ax += 2) { const double z = zc + ax * wb / 2, h = R * 0.5, w = R * 0.866; const V3 o = {(double)sd, 0, 0}; auto P = [&](double dz, double dy) { return V3{sd * 0.86, R + dy, z + dz}; }; qf(mb, P(-w, -h), P(0, -R), P(w, -h), P(w, h), face, o); qf(mb, P(-w, -h), P(w, h), P(0, R), P(-w, h), face, o); }
+        }
+        return;
+    }
+    const bool close = lod == FR_CLOSE; const int n = close ? 16 : 10; const Col lite = scale(fr, 1.5);
+    for (int sd = -1; sd <= 1; sd += 2) {
+        const int out = sd > 0 ? PX : NX;
+        for (int ax = -1; ax <= 1; ax += 2) {
+            const double z = zc + ax * wb / 2, x0 = sd * 0.70, x1 = sd * 0.84; const u32 b = (u32)mb.v.n;
+            for (int k = 0; k <= n; k++) { const double a = TAU * k / n; const V3 nr = {0, m_sin(a), m_cos(a)}; mb.vert(V3{x0, R + R * nr.y, z + R * nr.z}, nr, tread); mb.vert(V3{x1, R + R * nr.y, z + R * nr.z}, nr, tread); }
+            for (int k = 0; k < n; k++) { mb.tri(b + 2 * k, b + 2 * k + 1, b + 2 * k + 3); mb.tri(b + 2 * k, b + 2 * k + 3, b + 2 * k + 2); }
+            const V3 nr = {(double)sd, 0, 0}; const u32 cb = mb.vert(V3{x1 + sd * 0.03, R, z}, nr, face);
+            for (int k = 0; k <= n; k++) { const double a = TAU * k / n; mb.vert(V3{x1, R + R * 0.985 * m_sin(a), z + R * 0.985 * m_cos(a)}, nr, face); }
+            for (int k = 0; k < n; k++) mb.tri(cb, cb + 1 + k, cb + 2 + k);
+            box(mb, sd * 0.93, sd * 1.13, 0.36, 0.66, z - 0.17, z + 0.17, fr, out | NZ | PZ | PY | NY);                              // the journal box
+            if (close) box(mb, sd * 1.13, sd * 1.15, 0.40, 0.62, z - 0.12, z + 0.12, lite, out | NZ | PZ | PY);
+            box(mb, sd * 0.96, sd * 1.09, 0.66, 0.90, z - 0.11, z + 0.11, lite, out | NZ | PZ);                                      // its coil spring
+            if (close) for (int j = 0; j < 4; j++) zq(mb, sd, 1.092, z - 0.11, z + 0.11, 0.69 + j * 0.055, 0.705 + j * 0.055, scale(fr, 0.6));
+            bar(mb, sd, 0.94, 1.08, z + ax * 0.30, 0.42, z + ax * 0.30, 0.92, 0.07, fr);                                              // the pedestal's outer leg
+            tube_z(mb, sd * 1.06, 1.16, 0.085, z + ax * 0.34 - 0.20, z + ax * 0.34 + 0.20, close ? 8 : 6, fr);                       // a brake cylinder
+        }
+        bar(mb, sd, 0.94, 1.09, zc - 1.78, 0.98, zc + 1.78, 0.98, 0.15, fr);                                                          // the frame's top member
+        for (int k = -1; k <= 1; k += 2) bar(mb, sd, 0.98, 1.11, zc + k * 0.58, 0.94, zc + k * 0.44, 0.27, 0.085, fr);                // the swing hangers
+        box(mb, sd * 0.97, sd * 1.12, 0.21, 0.29, zc - 0.56, zc + 0.56, fr, out | NZ | PZ | PY | NY);                                // the spring plank
+        box(mb, sd * 0.98, sd * 1.11, 0.29, 0.50, zc - 0.40, zc + 0.40, lite, out | NZ | PZ | PY);                                   // the leaf spring
+        if (close) for (int j = 0; j < 4; j++) zq(mb, sd, 1.113, zc - 0.40 + j * 0.03, zc + 0.40 - j * 0.03, 0.315 + j * 0.045, 0.325 + j * 0.045, scale(fr, 0.6));
+        box(mb, sd * 0.90, sd * 1.10, 0.50, 0.76, zc - 0.24, zc + 0.24, scale(fr, 0.9), out | NZ | PZ | PY);                          // the bolster's end
+    }
+    box(mb, -0.92, 0.92, 0.50, 0.78, zc - 0.24, zc + 0.24, scale(fr, 0.85), NZ | PZ | NY);
+    for (int ax = -1; ax <= 1; ax += 2) box(mb, -0.62, 0.62, 0.20, 0.82, zc + ax * 0.62 - 0.40, zc + ax * 0.62 + 0.40, scale(fr, 0.8), NZ | PZ | NY | NX | PX);     // the motors
+    if (close) for (int ax = -1; ax <= 1; ax += 2) box(mb, -0.70, 0.70, R - 0.08, R + 0.08, zc + ax * wb / 2 - 0.08, zc + ax * wb / 2 + 0.08, scale(face, 0.9), NZ | PZ | NY | PY);
+}
+// The nose: sections across it from the cab's front to the tip. Each is upright from the sill to its belt and above that
+// a rounded corner over to the middle (the squarer the nearer the cab).
+const int NOSE_N = 9;
+const double NOSE_Z[NOSE_N] = {-5.95, -6.30, -6.60, -6.85, -7.05, -7.20, -7.31, -7.38, -7.42};
+const double NOSE_W[NOSE_N] = {1.50, 1.50, 1.47, 1.38, 1.23, 1.02, 0.75, 0.45, 0.04};
+const double NOSE_H[NOSE_N] = {3.56, 3.52, 3.47, 3.40, 3.30, 3.17, 3.00, 2.82, 2.62};
+const double NOSE_B[NOSE_N] = {2.90, 2.75, 2.60, 2.45, 2.30, 2.15, 2.05, 2.00, 2.00};
+const double NOSE_E[NOSE_N] = {8.0, 6.0, 5.0, 4.2, 3.6, 3.2, 3.0, 3.0, 3.0};
+// the point of section k at angle phi up its corner (0 at the belt, a quarter turn at the middle), on side sd
+inline V3 nose_arc(int k, double phi, int sd) {
+    const double e = 2 / NOSE_E[k], c = m_pow(m_max(m_cos(phi), 0.0), e), s = m_pow(m_max(m_sin(phi), 0.0), e);
+    return V3{sd * NOSE_W[k] * c, NOSE_B[k] + (NOSE_H[k] - NOSE_B[k]) * s, NOSE_Z[k]};
+}
+// the angle at which section k comes up to the height y (a quarter turn where it never does)
+inline double nose_phi(int k, double y) {
+    if (y <= NOSE_B[k]) return 0; if (y >= NOSE_H[k]) return PI / 2;
+    double a = 0, b = PI / 2;
+    for (int i = 0; i < 24; i++) { const double m = (a + b) / 2; if (nose_arc(k, m, 1).y < y) a = m; else b = m; }
+    return (a + b) / 2;
+}
+// how far forward the nose's skin is at height y on the middle line, and how wide the nose is there at a given z (for what is set on it)
+double nose_front(double y) {
+    for (int k = NOSE_N - 1; k > 0; k--) if (NOSE_H[k - 1] >= y) { const double u = m_clamp((y - NOSE_H[k]) / m_max(NOSE_H[k - 1] - NOSE_H[k], 1e-6), 0, 1); return NOSE_Z[k] + (NOSE_Z[k - 1] - NOSE_Z[k]) * u; }
+    return NOSE_Z[0];
+}
+// how wide section k is at the height y, and how far forward the skin is at (x, y)
+double nose_width(int k, double y) { return y <= NOSE_B[k] ? NOSE_W[k] : y >= NOSE_H[k] ? 0 : m_abs(nose_arc(k, nose_phi(k, y), 1).x); }
+double nose_skin(double x, double y) {
+    x = m_abs(x);
+    for (int k = 0; k + 1 < NOSE_N; k++) { const double a = nose_width(k, y), b = nose_width(k + 1, y); if (x <= a && x >= b) return NOSE_Z[k] + (NOSE_Z[k + 1] - NOSE_Z[k]) * (a - b > 1e-6 ? (a - x) / (a - b) : 0); }
+    return NOSE_Z[0];
+}
+void f7_nose(MB& mb, int lod, Col yel, Col grn) {
+    const bool near = lod <= FR_NEAR; const int step = near ? 1 : 2, NA = near ? 5 : 3, NG = near ? 6 : 3;       // sections taken; points up the yellow corner; points over half the green top
+    // the yellow below the band's top edge: each side's sill, belt and corner up to that height
+    for (int sd = -1; sd <= 1; sd += 2) {
+        const int v0 = mb.v.n, i0 = mb.io.n; int rows = 0; const int per = NA + 2;
+        for (int k = 0; k < NOSE_N; k += step, rows++) {
+            const double top = nose_phi(k, F_BAND);
+            mb.vert(V3{sd * NOSE_W[k], F_SILL, NOSE_Z[k]}, V3{(double)sd, 0, 0}, yel);
+            for (int j = 0; j <= NA; j++) mb.vert(nose_arc(k, top * j / NA, sd), V3{(double)sd, 0, 0}, yel);
+        }
+        for (int r = 0; r + 1 < rows; r++) for (int j = 0; j + 1 < per; j++) {
+            const u32 a = (u32)(v0 + r * per + j), b = a + 1, c = a + per, d = c + 1;
+            if (sd > 0) { mb.tri(a, c, d); mb.tri(a, d, b); } else { mb.tri(a, d, c); mb.tri(a, b, d); }
+        }
+        mb.smooth(v0, i0);
+    }
+    // the green above it, over the top from one side to the other
+    {
+        const int v0 = mb.v.n, i0 = mb.io.n; int rows = 0; const int per = 2 * NG + 1;
+        for (int k = 0; k < NOSE_N; k += step, rows++) {
+            const double from = nose_phi(k, F_BAND);
+            for (int j = -NG; j <= NG; j++) { const int sd = j < 0 ? -1 : 1; const double u = 1 - (double)(j < 0 ? -j : j) / NG; mb.vert(nose_arc(k, from + (PI / 2 - from) * u, sd), V3{0, 1, 0}, grn); }
+        }
+        for (int r = 0; r + 1 < rows; r++) for (int j = 0; j + 1 < per; j++) {
+            const u32 a = (u32)(v0 + r * per + j), b = a + 1, c = a + per, d = c + 1;
+            mb.tri(a, d, c); mb.tri(a, b, d);
+        }
+        mb.smooth(v0, i0);
+    }
+}
+void fan36(MB& mb, double z, double y, int lod, Col body) {
+    if (lod >= FR_MID) return;
+    const int n = lod == FR_CLOSE ? 16 : 10;
+    tube_y(mb, 0, z, 0.50, y - 0.06, y + 0.12, n, body, false);
+    disc(mb, V3{0, y + 0.12, z}, V3{1, 0, 0}, V3{0, 0, -1}, 0.50, n, scale(body, 1.5), V3{0, 1, 0}, 0.43);
+    disc(mb, V3{0, y + 0.105, z}, V3{1, 0, 0}, V3{0, 0, -1}, 0.43, n, rgb(0.20, 0.20, 0.20), V3{0, 1, 0});
+    if (lod == FR_CLOSE) {
+        disc(mb, V3{0, y + 0.115, z}, V3{1, 0, 0}, V3{0, 0, -1}, 0.11, 8, scale(body, 1.3), V3{0, 1, 0});
+        for (int k = 0; k < 4; k++) { const double a = PI * k / 4, cx = m_cos(a), cz = m_sin(a), t = 0.012; qf(mb, V3{-0.43 * cx + t * cz, y + 0.118, z - 0.43 * cz - t * cx}, V3{0.43 * cx + t * cz, y + 0.118, z + 0.43 * cz - t * cx}, V3{0.43 * cx - t * cz, y + 0.118, z + 0.43 * cz + t * cx}, V3{-0.43 * cx - t * cz, y + 0.118, z - 0.43 * cz + t * cx}, scale(body, 1.5), V3{0, 1, 0}); }
+        disc(mb, V3{0, y + 0.116, z}, V3{1, 0, 0}, V3{0, 0, -1}, 0.30, n, scale(body, 1.5), V3{0, 1, 0}, 0.285);
+    }
+}
+// an end without a cab: the black end sheet under the roof's arch, its door, and the diaphragm round it
+void f7_end(MB& mb, int e, double hb, int lod, Col black) {
+    const bool close = lod == FR_CLOSE, near = lod <= FR_NEAR; const V3 o = {0, 0, (double)e}; const int n = near ? 8 : 4;
+    eq(mb, e, hb, -F_W, F_W, F_SILL, F_EAVE, black);
+    for (int k = 0; k < n; k++) { const double xa = -F_W + 2 * F_W * k / n, xb = -F_W + 2 * F_W * (k + 1) / n; qf(mb, V3{xa, F_EAVE, e * hb}, V3{xb, F_EAVE, e * hb}, V3{xb, f_roof(xb), e * hb}, V3{xa, f_roof(xa), e * hb}, black, o); }
+    if (!near) return;
+    const Col dk = rgb(0.13, 0.13, 0.13), door = rgb(0.16, 0.16, 0.155);
+    for (int sd = -1; sd <= 1; sd += 2) box(mb, sd * 0.46, sd * 0.60, F_SILL + 0.10, 3.72, e * hb, e * (hb + 0.22), dk, AROUND);              // the diaphragm's posts and head
+    box(mb, -0.60, 0.60, 3.60, 3.74, e * hb, e * (hb + 0.22), dk, AROUND | NY | PY);
+    box(mb, -0.62, 0.62, F_SILL - 0.02, F_SILL + 0.10, e * hb, e * (hb + 0.26), dk, AROUND | PY | NY);                                       // the walk plate
+    eq(mb, e, hb + 0.012, -0.36, 0.36, F_SILL + 0.12, 3.52, door);
+    if (close) { eq(mb, e, hb + 0.016, -0.17, 0.17, 2.95, 3.32, rgb(0.10, 0.12, 0.14)); box(mb, e * 0.24, e * 0.29, 2.45, 2.55, e * hb, e * (hb + 0.05), dk, ALLF); }
+    if (close) for (int sd = -1; sd <= 1; sd += 2) for (int k = 0; k < 6; k++) grab_e(mb, e, hb, sd * 1.05 - 0.20, sd * 1.05 + 0.20, F_SILL + 0.35 + k * 0.38, dk);      // the rungs up the end
+}
+void f7(MB& mb, bool cab, int livery, int lod) {
+    const bool close = lod == FR_CLOSE, near = lod <= FR_NEAR;
+    const Col yel = col(CN_YEL), grn = col(CN_GRN), black = col(CN_BLK), steel = col(CN_STEEL), under = col(UNDER), iron = rgb(0.12, 0.12, 0.12);
+    const Col tread = rgb(0.46, 0.45, 0.44), wface = rgb(0.17, 0.15, 0.14), rust = rgb(0.21, 0.165, 0.14), pane = rgb(0.085, 0.105, 0.125), clear = rgb(0.55, 0.62, 0.62, 0.30);
+    const double hb = cab ? FA_HB : FB_HB, pull = cab ? FA_PULL : FB_PULL, W = F_W;
+    const double z0 = cab ? F_CAB0 : -hb;                  // where the body's plain sides begin
+    const double zr = cab ? -5.20 : -hb;                   // where its arched roof begins
+    const double zp = cab ? F_CAB1 : -hb;                  // where the black lower panel begins
+    char number[12]; { const char* st = F7_SETS[(cab ? livery / 2 : livery) % 6]; int k = 0; while (st[k]) { number[k] = st[k]; k++; } number[k++] = '-'; number[k++] = cab ? (livery & 1 ? 'C' : 'A') : 'B'; number[k] = 0; }
+    if (lod == FR_FAR) {
+        for (int sd = -1; sd <= 1; sd += 2) { zq(mb, sd, W, zp, hb, F_SILL, F_LOW, black); zq(mb, sd, W, z0, hb, F_LOW, F_BAND, yel); zq(mb, sd, W, z0, hb, F_BAND, F_EAVE, mixc(grn, steel, cab ? 0.55 : 0.7)); if (cab) zq(mb, sd, W, z0, zp, F_SILL, F_LOW, yel); }
+        box(mb, -W * 0.8, W * 0.8, F_EAVE, F_CROWN - 0.05, cab ? -5.4 : -hb, hb, black, PY | NX | PX);
+        eq(mb, 1, hb, -W, W, F_SILL, F_EAVE, black);
+        if (cab) { box(mb, -W * 0.92, W * 0.92, F_SILL, 3.25, -7.25, z0, yel, NX | PX | NZ); box(mb, -W * 0.92, W * 0.92, 3.25, 3.50, -7.05, z0, grn, PY | NZ); box(mb, -W * 0.9, W * 0.9, 3.50, F_CROWN - 0.2, -5.85, -5.3, grn, NZ | NX | PX); }
+        else eq(mb, -1, hb, -W, W, F_SILL, F_EAVE, black);
+        for (int e = -1; e <= 1; e += 2) blomberg(mb, e * F_TC / 2, FR_FAR, under, under, under);
+        return;
+    }
+    // ---- the sides: black below (behind the cab), the yellow band and its portholes, the grilles above
+    const double gz0 = cab ? -3.74 : -hb + 0.30, gz1 = hb - 0.42;                       // the grilles' length
+    const double ph[3] = {cab ? -2.59 : -2.75, cab ? 3.79 : 0.52, 3.75}; const int nph = cab ? 2 : 3;
+    const double lv[4] = {-1.14, 0.50, 1.70, 2.38};                                    // the louvres between an A unit's portholes
+    const double dz0 = 4.64, dz1 = 5.27;                                               // the engine room's side door, at the rear
+    for (int sd = -1; sd <= 1; sd += 2) {
+        zq(mb, sd, W, zp, hb, F_SILL, F_LOW, black);
+        zq(mb, sd, W, cab ? F_CAB1 : -hb, hb, F_LOW, F_BAND, yel);
+        zq(mb, sd, W, cab ? F_CAB1 : -hb, hb, F_BAND, F_EAVE, grn);
+        // the grilles: bright bars over the dark behind them
+        if (near) {
+            zq(mb, sd, W + 0.010, gz0, gz1, F_BAND + 0.06, F_EAVE - 0.06, rgb(0.10, 0.11, 0.11));
+            const int nb = close ? 11 : 5; const double pitch = (F_EAVE - F_BAND - 0.12) / nb;
+            for (int k = 0; k < nb; k++) zq(mb, sd, W + 0.022, gz0, gz1, F_BAND + 0.06 + pitch * (k + 0.18), F_BAND + 0.06 + pitch * (k + 0.82), scale(steel, 0.92 + 0.08 * (k & 1)));
+            const int nm = (int)((gz1 - gz0) / 1.22);
+            for (int k = 0; k <= nm; k++) { const double z = gz0 + (gz1 - gz0) * k / nm; zq(mb, sd, W + 0.028, z - 0.022, z + 0.022, F_BAND + 0.04, F_EAVE - 0.04, steel); }
+            zq(mb, sd, W + 0.028, gz0, gz1, F_BAND + 0.035, F_BAND + 0.075, steel); zq(mb, sd, W + 0.028, gz0, gz1, F_EAVE - 0.075, F_EAVE - 0.035, steel);
+        } else zq(mb, sd, W + 0.010, gz0, gz1, F_BAND + 0.05, F_EAVE - 0.05, mixc(steel, rgb(0.10, 0.11, 0.11), 0.38));
+        zq(mb, sd, W + 0.014, cab ? -5.50 : -hb, hb, F_EAVE - 0.012, F_EAVE + 0.03, yel);                                               // the fine line along the eaves
+        // the portholes, in their bright rings
+        for (int k = 0; k < nph; k++) {
+            const V3 c = {sd * (W + 0.012), 2.79, ph[k]}, u = {0, 0, 1}, v = {0, 1, 0}, o = {(double)sd, 0, 0};
+            if (near) { disc(mb, c, u, v, 0.27, close ? 16 : 10, pane, o); disc(mb, c + o * 0.006, u, v, 0.315, close ? 16 : 10, steel, o, 0.255); }
+            else zq(mb, sd, W + 0.012, ph[k] - 0.24, ph[k] + 0.24, 2.55, 3.03, pane);
+        }
+        if (near) {
+            if (cab) for (double z : lv) {                                             // louvres
+                zq(mb, sd, W + 0.008, z - 0.22, z + 0.22, 2.53, 3.05, scale(yel, 0.86));
+                if (close) for (int j = 0; j < 6; j++) zq(mb, sd, W + 0.014, z - 0.20, z + 0.20, 2.565 + j * 0.082, 2.59 + j * 0.082, scale(yel, 0.45));
+            }
+            // the door at the rear (both ends of a B unit), its sill plate, its handle; the panels' seams
+            for (int e = cab ? 1 : -1; e <= 1; e += 2) {
+                const double a = e * dz0, b = e * dz1, lo = m_min(a, b), hi = m_max(a, b);
+                for (int q = 0; q < 2; q++) zq(mb, sd, W + 0.008, (q ? hi : lo) - 0.012, (q ? hi : lo) + 0.012, F_SILL + 0.02, F_BAND - 0.03, scale(black, 1.9));
+                zq(mb, sd, W + 0.008, lo, hi, F_BAND - 0.045, F_BAND - 0.02, scale(yel, 0.5)); zq(mb, sd, W + 0.010, lo + 0.03, hi - 0.03, F_SILL + 0.03, F_SILL + 0.22, rgb(0.36, 0.36, 0.35));
+                if (close) { box(mb, sd * W, sd * (W + 0.045), 2.28, 2.33, (e > 0 ? lo : hi) + e * 0.08 - 0.05, (e > 0 ? lo : hi) + e * 0.08 + 0.05, iron, ALLF); for (int q = 0; q < 2; q++) box(mb, sd * (W + 0.04), sd * (W + 0.065), 1.62, 3.05, (q ? hi + 0.10 : lo - 0.10) - 0.012, (q ? hi + 0.10 : lo - 0.10) + 0.012, iron, AROUND); }
+                if (close) step_s(mb, sd, W + 0.01, -sd * (lo + hi) / 2, F_SILL - 0.02, iron);
+            }
+            if (close) for (double z = zp + 2.26; z < dz0 - 1.0; z += 2.30) zq(mb, sd, W + 0.006, z - 0.014, z + 0.014, F_SILL + 0.02, F_LOW - 0.02, scale(black, 1.9));
+            zq(mb, sd, W + 0.012, zp, hb, F_SILL, F_SILL + 0.05, scale(black, 1.6));
+        }
+    }
+    // ---- the roof, its fans and stacks
+    arch(mb, f_roof, W, zr, hb, near ? 10 : 4, black, 0);
+    if (near) {
+        const double fz[4] = {0.11, 1.32, 2.38, 3.54};
+        for (double z : fz) fan36(mb, z, F_CROWN, lod, black);
+        for (int k = 0; k < 2; k++) { const double z = k ? 2.95 : 0.72; box(mb, -0.17, 0.17, F_CROWN - 0.04, F_CROWN + 0.13, z - 0.055, z + 0.055, scale(black, 1.3), AROUND); box(mb, -0.14, 0.14, F_CROWN + 0.125, F_CROWN + 0.13, z - 0.03, z + 0.03, rgb(0.02, 0.02, 0.02), PY); }      // the two exhaust stacks
+        if (close) {                                                                   // the hatches' edges, and the lifting lugs
+            for (int k = 0; k < 3; k++) { const double z = k == 0 ? -3.0 : k == 1 ? -0.55 : 4.25; for (int sd = -1; sd <= 1; sd += 2) qf(mb, V3{sd * 0.05, f_roof(0.05) + 0.008, z - 0.012}, V3{sd * 1.2, f_roof(1.2) + 0.008, z - 0.012}, V3{sd * 1.2, f_roof(1.2) + 0.008, z + 0.012}, V3{sd * 0.05, f_roof(0.05) + 0.008, z + 0.012}, scale(black, 1.8), V3{0, 1, 0}); }
+            for (int sd = -1; sd <= 1; sd += 2) for (int e = -1; e <= 1; e += 2) box(mb, sd * 1.02, sd * 1.06, f_roof(1.04) - 0.02, f_roof(1.04) + 0.09, e * 5.6 - 0.07 + (cab && e < 0 ? 1.2 : 0), e * 5.6 + 0.07 + (cab && e < 0 ? 1.2 : 0), scale(black, 1.4), AROUND | PY);
+        }
+    } else box(mb, -0.50, 0.50, F_CROWN - 0.04, F_CROWN + 0.12, -0.40, 4.05, black, AROUND | PY);
+    f7_end(mb, 1, hb, lod, black);
+    if (!cab) f7_end(mb, -1, hb, lod, black);
+    // ---- the cab and the nose
+    if (cab) {
+        const Win cw[2] = {{-5.44, -4.62, 3.27, 3.74}, {-4.42, -3.98, 3.22, 3.74}};      // the side window and the door's, along the unit
+        const V3 Tc = {0, 4.20, -5.56};
+        for (int sd = -1; sd <= 1; sd += 2) {
+            const V3 o = {(double)sd, 0, 0};
+            zq(mb, sd, W, F_CAB0, F_CAB1, F_SILL, F_BAND, yel);
+            // the green round the windows: the upright part, and the piece ahead of it under the windscreen's post
+            if (near) pierced(mb, 0, sd, W, 0, sd > 0 ? -F_CAB1 : -5.50, sd > 0 ? 5.50 : F_CAB1, F_BAND, F_EAVE, cw, 2, grn, false, sd > 0);
+            else { zq(mb, sd, W, -5.50, F_CAB1, F_BAND, F_EAVE, grn); for (const Win& q : cw) zq(mb, sd, W + 0.01, q.u0, q.u1, q.y0, q.y1, pane); }
+            if (near) for (const Win& q : cw) {          // the glass, and the sash round it
+                const V3 a = {sd * (W - 0.02), q.y0, q.u0}, b = {sd * (W - 0.02), q.y0, q.u1}, c2 = {sd * (W - 0.02), q.y1, q.u1}, d = {sd * (W - 0.02), q.y1, q.u0};
+                if (sd > 0) mb.quad(b, a, d, c2, clear, true); else mb.quad(a, b, c2, d, clear, true);
+                if (close) { const double t = 0.03; zq(mb, sd, W + 0.008, q.u0 - t, q.u1 + t, q.y0 - t, q.y0, steel); zq(mb, sd, W + 0.008, q.u0 - t, q.u1 + t, q.y1, q.y1 + t, steel); zq(mb, sd, W + 0.008, q.u0 - t, q.u0, q.y0, q.y1, steel); zq(mb, sd, W + 0.008, q.u1, q.u1 + t, q.y0, q.y1, steel); }
+            }
+            if (close) zq(mb, sd, W + 0.008, -5.035, -5.015, 3.27, 3.74, steel);                                                      // the side window's two sashes
+            qf(mb, V3{sd * W, F_BAND, F_CAB0}, V3{sd * W, F_BAND, -5.50}, V3{sd * W, F_EAVE, -5.50}, V3{sd * W, 3.30, F_CAB0}, grn, o);
+            // the door: its edges, the steps let into the side below it, the grab irons
+            if (near) {
+                for (int q = 0; q < 2; q++) zq(mb, sd, W + 0.008, (q ? -3.90 : -4.50) - 0.012, (q ? -3.90 : -4.50) + 0.012, F_FLOOR, F_EAVE - 0.06, scale(q ? yel : yel, 0.5));
+                zq(mb, sd, W + 0.008, -4.50, -3.90, F_FLOOR - 0.012, F_FLOOR + 0.012, scale(yel, 0.5));
+                for (int k = 0; k < 2; k++) zq(mb, sd, W + 0.008, -4.44, -3.96, 1.56 + k * 0.38, 1.80 + k * 0.38, rgb(0.33, 0.32, 0.30));
+                if (close) { for (int q = 0; q < 2; q++) box(mb, sd * (W + 0.045), sd * (W + 0.07), 1.50, 3.66, (q ? -3.80 : -4.60) - 0.013, (q ? -3.80 : -4.60) + 0.013, iron, AROUND); step_s(mb, sd, W + 0.01, sd * 4.20, F_SILL - 0.02, iron); box(mb, sd * W, sd * (W + 0.05), 2.86, 2.91, -4.02, -3.94, iron, ALLF); }
+            }
+            // the windscreen's glass, the post at its outer edge and the brow over it
+            const V3 Bi = {sd * 0.05, 3.57, F_CAB0}, Bo = {sd * 1.27, 3.535, F_CAB0}, To = {sd * 1.30, 4.02, -5.36}, Ti = {sd * 0.05, 4.19, -5.555}, S0 = {sd * W, 3.30, F_CAB0}, S1 = {sd * W, F_EAVE, -5.50};
+            const V3 fw = {sd * 0.25, 0.5, -1};
+            if (near) { if (dot(cross(Bo - Bi, Ti - Bi), fw) >= 0) mb.quad(Bi, Bo, To, Ti, clear, true); else mb.quad(Ti, To, Bo, Bi, clear, true); }
+            else qf(mb, Bi, Bo, To, Ti, pane, fw);
+            qf(mb, Bo, S0, S1, To, grn, V3{sd * 1.0, 0.3, -0.6});
+            tf(mb, Bo, V3{sd * 1.40, 3.49, F_CAB0}, S0, grn, V3{0, 0, -1});
+            if (close) { const V3 up = {0, 0.03, 0.018}; qf(mb, Bi, Bo, Bo + up, Bi + up, steel, fw); qf(mb, Ti - up, To - up, To, Ti, steel, fw); const V3 in = {sd * -0.03, 0, 0}; qf(mb, Bo + in, Bo, To, To + in, steel, fw); }
+            const double xs[8] = {0, 0.30, 0.60, 0.90, 1.12, 1.30, 1.42, 1.50};
+            auto F = [&](double x) { return x <= 1.30 ? V3{sd * x, Tc.y + (To.y - Tc.y) * x / 1.30, Tc.z + (To.z - Tc.z) * x / 1.30} : V3{sd * x, To.y + (S1.y - To.y) * (x - 1.30) / 0.20, To.z + (S1.z - To.z) * (x - 1.30) / 0.20}; };
+            for (int k = 0; k + 1 < 8; k++) {
+                const V3 r0 = {sd * xs[k], f_roof(xs[k]), zr}, r1 = {sd * xs[k + 1], f_roof(xs[k + 1]), zr};
+                qf(mb, F(xs[k]), F(xs[k + 1]), r1, r0, grn, V3{sd * 0.2, 1, -0.8});
+                if (near) qf(mb, r0 + V3{0, 0.008, -0.03}, r1 + V3{0, 0.008, -0.03}, r1 + V3{0, 0.008, 0.02}, r0 + V3{0, 0.008, 0.02}, yel, V3{0, 1, 0});     // the fine line over the cab's front
+            }
+        }
+        qf(mb, V3{-0.05, 3.57, F_CAB0 - 0.004}, V3{0.05, 3.57, F_CAB0 - 0.004}, V3{0.05, 4.19, -5.56}, V3{-0.05, 4.19, -5.56}, grn, V3{0, 0.5, -1});      // the post between the two panes
+        f7_nose(mb, lod, yel, grn);
+        // the pilot, sloping forward from under the nose; the step plate round the nose's foot
+        {
+            const int v0 = mb.v.n, i0 = mb.io.n; int rows = 0;
+            for (int j = -(NOSE_N - 2); j <= NOSE_N - 2; j++, rows++) {
+                const int k = NOSE_N - 1 - (j < 0 ? -j : j), sd = j < 0 ? -1 : 1; const double x = sd * NOSE_W[k], z = NOSE_Z[k], f = 1 - (double)(j < 0 ? -j : j) / (NOSE_N - 2);
+                mb.vert(V3{x, F_SILL + 0.02, z - 0.03}, V3{0, 0, -1}, black); mb.vert(V3{x * 0.97, 0.26, z - 0.03 - 0.26 * f}, V3{0, 0, -1}, black);
+            }
+            for (int r = 0; r + 1 < rows; r++) { const u32 a = (u32)(v0 + 2 * r); mb.tri(a, a + 2, a + 3); mb.tri(a, a + 3, a + 1); }
+            mb.smooth(v0, i0);
+        }
+        if (near) {
+            box(mb, -0.30, 0.30, CPL - 0.24, CPL + 0.24, -7.74, -7.50, rgb(0.03, 0.03, 0.03), NZ);                                    // the coupler's pocket
+            // the headlight in the door, the signal light over it, the number boards
+            const Col lens = rgb(1.0, 0.95, 0.80, 0);
+            tube_z(mb, 0, 2.52, 0.185, -7.50, -7.36, close ? 14 : 10, steel, 0); disc(mb, V3{0, 2.52, -7.50}, V3{-1, 0, 0}, V3{0, 1, 0}, 0.185, close ? 14 : 10, steel, V3{0, 0, -1}, 0.15); disc(mb, V3{0, 2.52, -7.49}, V3{-1, 0, 0}, V3{0, 1, 0}, 0.15, close ? 14 : 10, lens, V3{0, 0, -1});
+            // the "wings" of the scheme: a grey stripe edged in red, out from the headlight either way and drooping a little, laid on the skin
+            for (int sd = -1; sd <= 1; sd += 2) {
+                const int nw = close ? 8 : 5; const Col grey = rgb(0.56, 0.57, 0.57), red = col(CN_RED);
+                auto at = [&](double x, double y, double lift) { const double z = nose_skin(x, y); return V3{sd * (x + lift * 0.6), y, z - lift}; };
+                for (int k = 0; k < nw; k++) {
+                    const double x0 = 0.20 + (1.20 - 0.20) * k / nw, x1 = 0.20 + (1.20 - 0.20) * (k + 1) / nw;
+                    auto mid = [](double x) { return 2.52 - 0.11 * (x / 1.2) * (x / 1.2); };
+                    auto hh = [](double x) { return 0.035 + 0.085 * m_sqrt(m_max(1 - (x / 1.22) * (x / 1.22), 0.0)); };
+                    const V3 o = {sd * 0.5, 0, -1};
+                    qf(mb, at(x0, mid(x0) - hh(x0), 0.014), at(x1, mid(x1) - hh(x1), 0.014), at(x1, mid(x1) + hh(x1), 0.014), at(x0, mid(x0) + hh(x0), 0.014), red, o);
+                    qf(mb, at(x0, mid(x0) - hh(x0) + 0.028, 0.020), at(x1, mid(x1) - hh(x1) + 0.028, 0.020), at(x1, mid(x1) + hh(x1) - 0.028, 0.020), at(x0, mid(x0) + hh(x0) - 0.028, 0.020), grey, o);
+                }
+            }
+            const double mz = nose_front(3.30);
+            tube_z(mb, 0, 3.30, 0.20, mz - 0.14, mz + 0.30, close ? 14 : 10, grn, 0); disc(mb, V3{0, 3.30, mz - 0.14}, V3{-1, 0, 0}, V3{0, 1, 0}, 0.20, close ? 14 : 10, steel, V3{0, 0, -1}, 0.16); disc(mb, V3{0, 3.30, mz - 0.13}, V3{-1, 0, 0}, V3{0, 1, 0}, 0.16, close ? 14 : 10, lens, V3{0, 0, -1});
+            for (int sd = -1; sd <= 1; sd += 2) {
+                // a number board: a box standing out of the nose's flank at 45 degrees, its figures lit after dark
+                const V3 n = normalize(V3{sd * 1.0, 0, -1.0}), a = cross(V3{0, 1, 0}, n), c = V3{sd * 1.31, 2.92, -7.01}, up = {0, 0.125, 0}, half = a * 0.28, back = n * -0.32;
+                qf(mb, c - half - up, c + half - up, c + half + up, c - half + up, rgb(0.03, 0.03, 0.03), n);
+                qf(mb, c - half + up, c + half + up, c + half + up + back, c - half + up + back, grn, V3{0, 1, 0}); qf(mb, c - half - up, c + half - up, c + half - up + back, c - half - up + back, yel, V3{0, -1, 0});
+                for (int q = -1; q <= 1; q += 2) qf(mb, c + half * (double)q - up, c + half * (double)q + up, c + half * (double)q + up + back, c + half * (double)q - up + back, yel, a * (double)q);
+                Sheet S; S.o = c + n * 0.006; S.a = a; S.b = V3{0, 1, 0}; S.n = n;
+                char figs[8]; int k = 0; while (number[k] && number[k] != '-') { figs[k] = number[k]; k++; } figs[k] = 0;
+                text(mb, S, figs, 0, -0.075, 0.15, rgb(1.0, 0.97, 0.88, 0), 0, 0, 0.17, 1.2);
+            }
+            if (close) {
+                // the door in the nose; the grab irons; the wipers; the two horns
+                for (int sd = -1; sd <= 1; sd += 2) { const double x = sd * 0.34; for (int k = 0; k < 6; k++) { const double ya = 1.55 + k * 0.26, yb = ya + 0.26; qf(mb, V3{x - 0.008, ya, nose_front(ya) - 0.012 + m_abs(x) * 0.02}, V3{x + 0.008, ya, nose_front(ya) - 0.012 + m_abs(x) * 0.02}, V3{x + 0.008, yb, nose_front(yb) - 0.012 + m_abs(x) * 0.02}, V3{x - 0.008, yb, nose_front(yb) - 0.012 + m_abs(x) * 0.02}, scale(yel, 0.5), V3{0, 0, -1}); } }
+                for (int sd = -1; sd <= 1; sd += 2) { box(mb, sd * 1.05, sd * 1.09, 3.20, 3.24, -6.75, -6.20, iron, AROUND | PY); box(mb, sd * 0.62, sd * 0.645, 4.00, 4.02, -5.60, -5.50, iron, ALLF); qf(mb, V3{sd * 0.62, 4.01, -5.53}, V3{sd * 0.64, 4.01, -5.53}, V3{sd * 0.50, 3.66, -5.90}, V3{sd * 0.48, 3.66, -5.90}, iron, V3{0, 0.5, -1}); }
+                for (int sd = -1; sd <= 1; sd += 2) { tube_z(mb, sd * 0.42, f_roof(0.42) + 0.14, 0.045, -4.95, -4.55, 8, steel); tube_z(mb, sd * 0.42, f_roof(0.42) + 0.14, 0.085, -5.05, -4.95, 8, steel); box(mb, sd * 0.42 - 0.03, sd * 0.42 + 0.03, f_roof(0.42) - 0.02, f_roof(0.42) + 0.10, -4.70, -4.62, iron, AROUND); }
+            }
+            // what stands in the windows from outside when the inside is not drawn: nothing; the cab's floor is drawn with its inside
+        }
+        coupler(mb, -1, 7.46, pull, lod, rust);
+    } else coupler(mb, -1, hb, pull, lod, rust);
+    coupler(mb, 1, hb, pull, lod, rust);
+    // ---- under the floor: the frame, the fuel tank and the boxes and air tanks ahead of it, the trucks
+    box(mb, -W, W, F_SILL - 0.02, F_SILL, cab ? -7.0 : -hb, hb, under, NY);
+    if (near) {
+        box(mb, -1.30, 1.30, F_SILL - 0.18, F_SILL, cab ? -7.0 : -hb, hb, black, NX | PX | NY | PZ | NZ);
+        box(mb, -1.22, 1.22, 0.42, F_SILL - 0.18, -0.55, 2.05, black, ALLF);
+        box(mb, -1.24, 1.24, 0.62, F_SILL - 0.18, -1.96, -0.72, black, ALLF);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            tube_z(mb, sd * 0.95, 0.62, 0.17, -1.90, -0.78, close ? 10 : 6, scale(black, 1.3));
+            if (close) { zq(mb, sd, 1.225, 0.55, 0.70, 0.80, 0.98, rgb(0.55, 0.10, 0.08)); box(mb, sd * 1.22, sd * 1.27, 0.86, 0.96, 0.30, 0.42, rgb(0.5, 0.5, 0.5), ALLF); }      // the fuel filler and its gauge
+        }
+    } else box(mb, -1.2, 1.2, 0.45, F_SILL, -1.9, 2.05, black, NX | PX | NY);
+    for (int e = -1; e <= 1; e += 2) blomberg(mb, e * F_TC / 2, lod, under, tread, wface);
+    // ---- the numbers (the road's name and emblem are left off: see above)
+    for (int sd = -1; sd <= 1; sd += 2) {
+        const Sheet S = side_sheet(sd, W + 0.010, 0, 0);
+        if (cab) { if (near) text(mb, S, number, -sd * -5.22, 2.58, 0.235, black, 0, 0, 0.21, 1.3); else smudge(mb, S, number, -sd * -5.22, 2.58, 0.235, yel, black); }
+        if (close) text(mb, S, number, -sd * (hb - 0.75), F_SILL + 0.13, 0.075, yel, 0, 0, 0.16, 1.3);
+    }
+}
+void f7_inside(MB& mb) {
+    const Col lining = rgb(0.47, 0.53, 0.47), floorc = rgb(0.20, 0.19, 0.18), ceil = rgb(0.60, 0.64, 0.58), iron = rgb(0.11, 0.11, 0.12), grey = rgb(0.30, 0.31, 0.31), seat = rgb(0.20, 0.11, 0.08), lamp = rgb(1.0, 0.88, 0.62, 0);
+    const Win cw[2] = {{-5.44, -4.62, 3.27, 3.74}, {-4.42, -3.98, 3.22, 3.74}}; const double W = F_W - 0.04, F = F_FLOOR, top = 3.98, zb = F_CAB1 + 0.02;
+    qf(mb, V3{-W, F, F_CAB0}, V3{W, F, F_CAB0}, V3{W, F, zb}, V3{-W, F, zb}, floorc, V3{0, 1, 0});
+    qf(mb, V3{-W, top, -5.20}, V3{W, top, -5.20}, V3{W, top, zb}, V3{-W, top, zb}, ceil, V3{0, -1, 0});
+    for (int sd = -1; sd <= 1; sd += 2) {
+        pierced(mb, 0, sd, W, 0, sd > 0 ? -zb : -5.50, sd > 0 ? 5.50 : zb, F, 3.80, cw, 2, lining, true, sd > 0);
+        qf(mb, V3{sd * W, 3.80, -5.20}, V3{sd * W, 3.80, zb}, V3{sd * W, top, zb}, V3{sd * W, top, -5.20}, lining, V3{-(double)sd, 0, 0});
+        qf(mb, V3{sd * W, F, F_CAB0}, V3{sd * W, F, -5.50}, V3{sd * W, 3.28, -5.50}, V3{sd * W, 3.28, F_CAB0}, lining, V3{-(double)sd, 0, 0});
+    }
+    qf(mb, V3{-W, F, zb}, V3{W, F, zb}, V3{W, top, zb}, V3{-W, top, zb}, scale(lining, 0.92), V3{0, 0, -1});                                // the engine room's bulkhead, its door
+    qf(mb, V3{-0.33, F, zb - 0.01}, V3{0.33, F, zb - 0.01}, V3{0.33, F + 1.85, zb - 0.01}, V3{-0.33, F + 1.85, zb - 0.01}, scale(lining, 0.72), V3{0, 0, -1});
+    qf(mb, V3{-W, F, F_CAB0 + 0.03}, V3{W, F, F_CAB0 + 0.03}, V3{W, 3.26, F_CAB0 + 0.03}, V3{-W, 3.26, F_CAB0 + 0.03}, scale(lining, 0.85), V3{0, 0, 1});      // under the windscreen
+    box(mb, -1.24, 1.24, 3.14, 3.26, F_CAB0 + 0.03, F_CAB0 + 0.40, rgb(0.14, 0.15, 0.15), PY | PZ);                                               // the shelf of the nose behind the glass
+    for (int sd = -1; sd <= 1; sd += 2) {                                                                                                    // the two seats
+        box(mb, sd * 0.86 - 0.04, sd * 0.86 + 0.04, F, F + 0.55, -4.86, -4.78, grey, ALLF); box(mb, sd * 0.86 - 0.24, sd * 0.86 + 0.24, F + 0.55, F + 0.66, -5.06, -4.58, seat, ALLF);
+        box(mb, sd * 0.86 - 0.24, sd * 0.86 + 0.24, F + 0.66, F + 1.22, -4.62, -4.54, seat, ALLF);
+    }
+    box(mb, 0.18, 0.58, F, F + 1.02, -5.46, -5.00, iron, ALLF); box(mb, 0.14, 0.62, F + 1.02, F + 1.08, -5.50, -4.96, grey, ALLF);          // the control stand, by the engineer's left hand
+    box(mb, 0.36, 0.40, F + 1.08, F + 1.24, -5.14, -5.10, rgb(0.62, 0.50, 0.22), ALLF); box(mb, 0.24, 0.52, F + 1.20, F + 1.24, -5.14, -5.10, rgb(0.62, 0.50, 0.22), ALLF);
+    box(mb, -0.07, 0.07, top - 0.16, top - 0.04, -4.75, -4.61, lamp, ALLF);
+}
+// ---------------------------------------------------------------------------------------------------------------------
+// A Chicago & North Western way car (the road's name for a caboose). In 1950 they were wooden cars built in the
+// road's own shops, painted red; steel cars were first ordered in 1955 (the C&NW Historical Society's answers to
+// questions). Modelled on No. 10494, built by the road in 1915 and kept at the Illinois Railway Museum, whose sheet
+// gives 38 ft 4 in long, 9 ft 3 in wide and 14 ft 6 in high, a wooden body, a cupola "offset towards one end", and
+// whose photograph shows upright tongue-and-groove sheathing, two windows towards one end of the side and one near the
+// cupola, the cupola hard against the other end with two sashes a side, an arched roof carried out over the end
+// platforms, a door with a light in each end, and truss rods. ESTIMATED from that one photograph by the car's known
+// length and height: the body 30 ft long on platforms of 3 ft, every window's place and size, the cupola 6 ft 8 in by
+// 8 ft. ASSUMED: the other side as this one; the red, a black roof, the number in white on the side (the photograph is
+// too weathered to show any lettering); numbers near the museum car's; cast trucks (the museum's sheet has wooden beam
+// trucks, and such a car of 1915 may have kept arch bars at home); marker lamps at the cupola end's corners, red to the
+// rear; everything inside (stove, desk, long seats and lockers, the cupola's seats, two lamps). LEFT OFF, by the
+// owner's rule of 29 December 2026 (no name or mark still in use today): the road's initials, which such a car carried
+// over its number.
+const double WC_BH = 4.57, WC_HB = 5.47, WC_W = 1.38, WC_FLOOR = 1.17, WC_SILL = 1.04, WC_EAVE = 3.28, WC_RISE = 0.26, WC_TC = 7.3, WC_PULL = 5.84;
+const double WC_CZ = 3.42, WC_CL = 1.02, WC_CW = 1.22, WC_CE = 4.24, WC_CR = 0.18;
+const Win WC_SIDE[3] = {{-3.75, -3.19, 2.15, 2.95}, {-2.28, -1.72, 2.15, 2.95}, {1.55, 2.11, 2.15, 2.95}};      // along the car (the cupola end at +z)
+const Win WC_END[1] = {{-0.20, 0.20, 2.32, 2.95}};
+const Win WC_CUP_SIDE[2] = {{-0.86, -0.10, 3.74, 4.12}, {0.10, 0.86, 3.74, 4.12}}, WC_CUP_END[2] = {{-1.02, -0.14, 3.76, 4.12}, {0.14, 1.02, 3.76, 4.12}};
+inline double wc_roof(double x) { const double k = x / (WC_W + 0.09); return WC_EAVE + WC_RISE * (1 - k * k); }
+inline double wc_cup(double x) { const double k = x / (WC_CW + 0.10); return WC_CE + WC_CR * (1 - k * k); }
+const C3 WC_RED = {0.55f, 0.125f, 0.09f}, WC_ROOF = {0.115f, 0.105f, 0.10f}, WC_LINING = {0.52f, 0.55f, 0.45f};
+const char* const WC_NUMBERS[3] = {"10494", "10527", "10436"};
+void way_car(MB& mb, int livery, int lod) {
+    const bool close = lod == FR_CLOSE, near = lod <= FR_NEAR;
+    const Col body = col(WC_RED), roof = col(WC_ROOF), under = col(UNDER), hard = rgb(0.12, 0.11, 0.10), sash = col(WC_RED, 0.70), ink = col(WHITE), plank = rgb(0.28, 0.25, 0.22);
+    const Col glass = rgb(0.55, 0.62, 0.62, 0.30), tread = rgb(0.46, 0.45, 0.44), wface = rgb(0.21, 0.17, 0.145), rust = rgb(0.21, 0.165, 0.14), dark = rgb(0.12, 0.14, 0.15);
+    const double bh = WC_BH, hb = WC_HB, W = WC_W, fl = WC_FLOOR;
+    if (lod == FR_FAR) {
+        box(mb, -W, W, WC_SILL, WC_EAVE, -bh, bh, body, AROUND); box(mb, -W, W, WC_EAVE, WC_EAVE + WC_RISE * 0.6, -hb, hb, roof, AROUND | PY);
+        box(mb, -WC_CW, WC_CW, WC_EAVE, WC_CE + 0.1, WC_CZ - WC_CL, WC_CZ + WC_CL, body, AROUND | PY);
+        for (int e = -1; e <= 1; e += 2) truck(mb, e * WC_TC / 2, FR_FAR, under, under, under);
+        return;
+    }
+    // ---- the body and the cupola: boards upright, the windows
+    for (int sd = -1; sd <= 1; sd += 2) {
+        if (near) {
+            pierced(mb, 0, sd, W, 0, -bh, bh, WC_SILL, WC_EAVE, WC_SIDE, 3, body, false, sd > 0);
+            for (const Win& q : WC_SIDE) {       // the glass and the sash
+                const V3 a = {sd * (W - 0.02), q.y0, q.u0}, b = {sd * (W - 0.02), q.y0, q.u1}, c = {sd * (W - 0.02), q.y1, q.u1}, d = {sd * (W - 0.02), q.y1, q.u0};
+                if (sd > 0) mb.quad(b, a, d, c, glass, true); else mb.quad(a, b, c, d, glass, true);
+                const double t = 0.045; zq(mb, sd, W + 0.010, q.u0 - t, q.u1 + t, q.y0 - t, q.y0, sash); zq(mb, sd, W + 0.010, q.u0 - t, q.u1 + t, q.y1, q.y1 + t, sash); zq(mb, sd, W + 0.010, q.u0 - t, q.u0, q.y0, q.y1, sash); zq(mb, sd, W + 0.010, q.u1, q.u1 + t, q.y0, q.y1, sash);
+                if (close) qf(mb, V3{sd * (W - 0.015), (q.y0 + q.y1) / 2 - 0.014, q.u0}, V3{sd * (W - 0.015), (q.y0 + q.y1) / 2 - 0.014, q.u1}, V3{sd * (W - 0.015), (q.y0 + q.y1) / 2 + 0.014, q.u1}, V3{sd * (W - 0.015), (q.y0 + q.y1) / 2 + 0.014, q.u0}, sash, V3{(double)sd, 0, 0});
+            }
+            pierced(mb, 0, sd, WC_CW, -sd * WC_CZ, -WC_CL, WC_CL, WC_EAVE + 0.05, WC_CE, WC_CUP_SIDE, 2, body, false); panes(mb, 0, sd, WC_CW, -sd * WC_CZ, WC_CUP_SIDE, 2, glass, sash, close);
+            // the grooves between the boards (every third in the near form), let alone where a window is
+            const double pitch = close ? 0.105 : 0.315;
+            for (double z = -bh + pitch; z < bh - 0.02; z += pitch) {
+                bool in = false; for (const Win& q : WC_SIDE) if (z > q.u0 - 0.06 && z < q.u1 + 0.06) in = true;
+                if (in) { zq(mb, sd, W + 0.004, z - 0.006, z + 0.006, WC_SILL, 2.10, scale(body, 0.80)); zq(mb, sd, W + 0.004, z - 0.006, z + 0.006, 3.00, WC_EAVE, scale(body, 0.80)); }
+                else zq(mb, sd, W + 0.004, z - 0.006, z + 0.006, WC_SILL, WC_EAVE, scale(body, 0.80));
+            }
+            if (close) for (double z = WC_CZ - WC_CL + 0.105; z < WC_CZ + WC_CL - 0.02; z += 0.105) zq(mb, sd, WC_CW + 0.004, z - 0.006, z + 0.006, WC_EAVE + 0.05, 3.70, scale(body, 0.80));
+            zq(mb, sd, W + 0.014, -bh, bh, WC_SILL - 0.14, WC_SILL + 0.03, scale(body, 0.75));                                        // the side sill
+            zq(mb, sd, W + 0.012, -bh, bh, WC_EAVE - 0.10, WC_EAVE, scale(body, 0.85));                                               // the letter board under the eave
+        } else {
+            zq(mb, sd, W, -bh, bh, WC_SILL, WC_EAVE, body); zq(mb, sd, WC_CW, WC_CZ - WC_CL, WC_CZ + WC_CL, WC_EAVE, WC_CE, body);
+            for (const Win& q : WC_SIDE) zq(mb, sd, W + 0.01, q.u0, q.u1, q.y0, q.y1, dark);
+            for (const Win& q : WC_CUP_SIDE) zq(mb, sd, WC_CW + 0.01, WC_CZ + q.u0, WC_CZ + q.u1, q.y0, q.y1, dark);
+        }
+    }
+    for (int e = -1; e <= 1; e += 2) {
+        if (near) {
+            pierced(mb, 1, e, bh, 0, -W, W, WC_SILL, WC_EAVE, WC_END, 1, body, false); panes(mb, 1, e, bh, 0, WC_END, 1, glass, sash, close);
+            for (int k = 0; k < 6; k++) { const double xa = -W + 2 * W * k / 6, xb = -W + 2 * W * (k + 1) / 6; qf(mb, EP(e, bh, e * xa, WC_EAVE), EP(e, bh, e * xb, WC_EAVE), EP(e, bh, e * xb, wc_roof(xb)), EP(e, bh, e * xa, wc_roof(xa)), body, V3{0, 0, (double)e}); }
+            eq(mb, e, bh + 0.012, -0.38, -0.33, fl, fl + 1.98, sash); eq(mb, e, bh + 0.012, 0.33, 0.38, fl, fl + 1.98, sash); eq(mb, e, bh + 0.012, -0.38, 0.38, fl + 1.93, fl + 1.98, sash);      // the door's frame
+            if (close) { box(mb, e * 0.24, e * 0.29, fl + 0.92, fl + 1.02, e * bh, e * (bh + 0.06), hard, ALLF); for (double x = -W + 0.105; x < W - 0.02; x += 0.105) if (m_abs(x) > 0.40) eq(mb, e, bh + 0.004, x - 0.006, x + 0.006, WC_SILL, WC_EAVE, scale(body, 0.80)); }
+            pierced(mb, 1, e, WC_CZ * e + WC_CL, 0, -WC_CW, WC_CW, WC_EAVE + 0.05, WC_CE, WC_CUP_END, 2, body, false); panes(mb, 1, e, WC_CZ * e + WC_CL, 0, WC_CUP_END, 2, glass, sash, close);
+            for (int k = 0; k < 4; k++) { const double xa = -WC_CW + 2 * WC_CW * k / 4, xb = -WC_CW + 2 * WC_CW * (k + 1) / 4; qf(mb, EP(e, WC_CZ * e + WC_CL, e * xa, WC_CE), EP(e, WC_CZ * e + WC_CL, e * xb, WC_CE), EP(e, WC_CZ * e + WC_CL, e * xb, wc_cup(xb)), EP(e, WC_CZ * e + WC_CL, e * xa, wc_cup(xa)), body, V3{0, 0, (double)e}); }
+        } else {
+            eq(mb, e, bh, -W, W, WC_SILL, WC_EAVE + WC_RISE * 0.7, body); eq(mb, e, WC_CZ * e + WC_CL, -WC_CW, WC_CW, WC_EAVE, WC_CE + WC_CR * 0.7, body);
+            eq(mb, e, bh + 0.01, -0.35, 0.35, fl, fl + 1.95, scale(body, 0.75));
+        }
+    }
+    // ---- the roofs, the running board, the stove's pipe
+    arch(mb, wc_roof, W + 0.09, -(hb - 0.03), hb - 0.03, near ? 8 : 4, roof, 0.05);
+    arch(mb, wc_cup, WC_CW + 0.10, WC_CZ - WC_CL - 0.12, WC_CZ + WC_CL + 0.12, near ? 6 : 2, roof, 0.04);
+    if (near) {
+        for (int sd = -1; sd <= 1; sd += 2) { box(mb, sd * (W + 0.09), sd * (W + 0.03), WC_EAVE - 0.06, WC_EAVE + 0.005, -(hb - 0.03), hb - 0.03, scale(body, 0.8), NX | PX | NY); box(mb, sd * (WC_CW + 0.10), sd * (WC_CW + 0.05), WC_CE - 0.05, WC_CE + 0.005, WC_CZ - WC_CL - 0.12, WC_CZ + WC_CL + 0.12, scale(body, 0.8), NX | PX | NY); }
+        const double yw = WC_EAVE + WC_RISE + 0.05;
+        box(mb, -0.25, 0.25, yw - 0.03, yw, -(hb - 0.08), WC_CZ - WC_CL - 0.16, plank, PY | NX | PX | NZ | PZ);
+        tube_y(mb, -0.62, -0.40, 0.075, wc_roof(0.62) - 0.02, wc_roof(0.62) + 0.55, 8, hard, false); tube_y(mb, -0.62, -0.40, 0.12, wc_roof(0.62) + 0.53, wc_roof(0.62) + 0.63, 8, hard, true);
+        for (int e = -1; e <= 1; e += 2) qf(mb, V3{-W, WC_EAVE - 0.03, e * bh}, V3{W, WC_EAVE - 0.03, e * bh}, V3{W, WC_EAVE - 0.03, e * (hb - 0.03)}, V3{-W, WC_EAVE - 0.03, e * (hb - 0.03)}, scale(col(WC_LINING), 0.8), V3{0, -1, 0});
+    }
+    // ---- the platforms: floor and end sill, the rail and its posts, steps at the corners, the brake staff, a ladder to the roof
+    for (int e = -1; e <= 1; e += 2) {
+        box(mb, -W, W, WC_SILL - 0.06, fl, e * bh, e * hb, scale(under, 1.25), (e > 0 ? PZ : NZ) | PY | NY | NX | PX);
+        if (!near) continue;
+        box(mb, -W, W, 0.82, WC_SILL - 0.06, e * (hb - 0.14), e * hb, scale(body, 0.7), (e > 0 ? PZ : NZ) | NY | NX | PX);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            box(mb, sd * (W - 0.06), sd * (W - 0.01), fl, WC_EAVE - 0.03, e * (hb - 0.07), e * (hb - 0.02), hard, AROUND);                    // the post that carries the roof's corner
+            box(mb, sd * 0.38, sd * 0.42, fl, fl + 0.98, e * (hb - 0.06), e * (hb - 0.02), hard, AROUND);
+            for (int k = 0; k < 2; k++) box(mb, sd * 0.38, sd * (W - 0.01), fl + 0.48 + k * 0.48, fl + 0.515 + k * 0.48, e * (hb - 0.055), e * (hb - 0.02), hard, PZ | NZ | PY | NY);
+            box(mb, sd * (W - 0.035), sd * W, fl + 0.30, fl + 1.55, e * (bh + 0.03), e * (bh + 0.065), hard, AROUND);
+            for (int k = 0; k < 3; k++) { const double y = fl - 0.27 * (k + 1), xi = W - 0.58 + k * 0.17; box(mb, sd * xi, sd * (xi + 0.26), y - 0.04, y, e * (bh + 0.06), e * (hb - 0.10), rgb(0.26, 0.21, 0.17), PY | NY | NX | PX); }
+            for (int k = 0; k < 2; k++) { const double z = e * (k ? hb - 0.10 : bh + 0.06); qf(mb, V3{sd * (W - 0.60), fl - 0.06, z}, V3{sd * (W + 0.02), fl - 0.06, z}, V3{sd * (W + 0.02), fl - 0.86, z}, V3{sd * (W - 0.24), fl - 0.86, z}, scale(body, 0.7), V3{0, 0, e * (k ? 1.0 : -1.0)}); }
+        }
+        if (close) eq(mb, e, hb - 0.04, -0.38, 0.38, fl + 0.90, fl + 0.92, hard);
+        ladder_e(mb, e, hb - 0.05, -W + 0.10, -W + 0.48, fl + 0.05, WC_EAVE + 0.22, 8, hard, close);
+        // the brake staff by the rail, its wheel flat on top
+        box(mb, e * 0.72 - 0.018, e * 0.72 + 0.018, fl - 0.30, fl + 1.32, e * (hb - 0.05) - 0.018, e * (hb - 0.05) + 0.018, hard, AROUND);
+        disc(mb, V3{e * 0.72, fl + 1.33, e * (hb - 0.05)}, V3{1, 0, 0}, V3{0, 0, -1}, 0.23, close ? 12 : 8, hard, V3{0, 1, 0}, 0.19);
+        if (close) for (int k = 0; k < 3; k++) { const double a = PI * k / 3, cx = m_cos(a) * 0.19, cz = m_sin(a) * 0.19, t = 0.012; qf(mb, V3{e * 0.72 - cx + cz * t / 0.19, fl + 1.33, e * (hb - 0.05) - cz - cx * t / 0.19}, V3{e * 0.72 + cx + cz * t / 0.19, fl + 1.33, e * (hb - 0.05) + cz - cx * t / 0.19}, V3{e * 0.72 + cx - cz * t / 0.19, fl + 1.33, e * (hb - 0.05) + cz + cx * t / 0.19}, V3{e * 0.72 - cx - cz * t / 0.19, fl + 1.33, e * (hb - 0.05) - cz + cx * t / 0.19}, hard, V3{0, 1, 0}); }
+    }
+    // the marker lamps on their brackets at the corners of the cupola end: red to the rear, green to the side and ahead
+    if (near) for (int sd = -1; sd <= 1; sd += 2) {
+        const double x0 = sd * (W + 0.03), x1 = sd * (W + 0.15), z0 = bh - 0.10, z1 = bh + 0.02;
+        box(mb, x0, x1, 2.84, 3.02, z0, z1, hard, ALLF);
+        eq(mb, 1, bh + 0.025, sd * (W + 0.09) - 0.04, sd * (W + 0.09) + 0.04, 2.89, 2.97, rgb(0.42, 0.05, 0.04));
+        zq(mb, sd, W + 0.155, bh - 0.08, bh, 2.89, 2.97, rgb(0.05, 0.27, 0.12));
+    }
+    // ---- under the floor: the sills, the truss rods over their queen posts, a tool box, the brake cylinder
+    box(mb, -W, W, WC_SILL - 0.02, WC_SILL, -bh, bh, under, NY);
+    box(mb, -0.17, 0.17, 0.62, WC_SILL, -(hb - 0.08), hb - 0.08, under, NX | PX | NY);
+    if (near) {
+        for (int e = -1; e <= 1; e += 2) box(mb, -(W - 0.06), W - 0.06, 0.70, WC_SILL, e * WC_TC / 2 - 0.17, e * WC_TC / 2 + 0.17, under, NZ | PZ | NY);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            for (int q = -1; q <= 1; q += 2) { box(mb, sd * 0.78, sd * 0.86, 0.52, WC_SILL - 0.14, q * 1.20 - 0.04, q * 1.20 + 0.04, under, AROUND); bar(mb, sd, 0.80, 0.84, q * 1.20, 0.50, q * 3.05, WC_SILL - 0.16, 0.035, hard); }
+            bar(mb, sd, 0.80, 0.84, -1.20, 0.50, 1.20, 0.50, 0.035, hard);
+        }
+        box(mb, -1.30, -0.66, 0.54, WC_SILL, -0.85, 0.85, rgb(0.30, 0.10, 0.08), ALLF);
+        tube_z(mb, 0.70, 0.76, 0.16, 0.30, 1.05, close ? 10 : 6, under);
+    }
+    for (int e = -1; e <= 1; e += 2) { truck(mb, e * WC_TC / 2, lod, under, tread, wface); coupler(mb, e, hb, WC_PULL, lod, rust); }
+    for (int sd = -1; sd <= 1; sd += 2) {
+        const Sheet S = side_sheet(sd, W + 0.012, 0, 0);
+        if (near) { text(mb, S, WC_NUMBERS[livery % 3], -sd * -0.05, 2.38, 0.23, ink, 0, 0, 0.16, 1.5); if (close) text(mb, S, "WT 36500", -sd * -3.6, 1.28, 0.055, ink, 0, 0, 0.15, 1.3); }
+        else smudge(mb, S, WC_NUMBERS[livery % 3], -sd * -0.05, 2.38, 0.23, body, ink);
+    }
+}
+void way_car_inside(MB& mb) {
+    const Col lining = col(WC_LINING), floorc = rgb(0.31, 0.25, 0.20), ceil = col(WC_LINING, 1.2), iron = rgb(0.10, 0.10, 0.11), seat = rgb(0.30, 0.15, 0.10), wood = rgb(0.36, 0.26, 0.17);
+    const Col lamp = rgb(1.0, 0.84, 0.54, 0);
+    const double bh = WC_BH - 0.05, W = WC_W - 0.05, fl = WC_FLOOR + 0.005, top = WC_EAVE + 0.04;
+    qf(mb, V3{-W, fl, -bh}, V3{W, fl, -bh}, V3{W, fl, bh}, V3{-W, fl, bh}, floorc, V3{0, 1, 0});
+    qf(mb, V3{-W, top, -bh}, V3{W, top, -bh}, V3{W, top, WC_CZ - WC_CL}, V3{-W, top, WC_CZ - WC_CL}, ceil, V3{0, -1, 0});
+    for (int sd = -1; sd <= 1; sd += 2) { pierced(mb, 0, sd, W, 0, -bh, bh, fl, top, WC_SIDE, 3, lining, true, sd > 0); qf(mb, V3{sd * W, top, WC_CZ - WC_CL}, V3{sd * (WC_CW - 0.05), top, WC_CZ - WC_CL}, V3{sd * (WC_CW - 0.05), top, bh}, V3{sd * W, top, bh}, ceil, V3{0, -1, 0}); }
+    for (int e = -1; e <= 1; e += 2) pierced(mb, 1, e, bh, 0, -W, W, fl, top, WC_END, 1, lining, true);
+    // the stove and its pipe; the conductor's desk by the two windows; long seats over lockers; the cupola's seats on their lockers
+    tube_y(mb, -0.62, -0.40, 0.23, fl, fl + 0.82, 10, iron, true); tube_y(mb, -0.62, -0.40, 0.07, fl + 0.82, top, 6, iron, false);
+    box(mb, 0.70, W, fl + 0.72, fl + 0.76, -3.90, -3.00, wood, ALLF); box(mb, 0.96, W, fl, fl + 0.72, -3.90, -3.60, scale(wood, 0.85), ALLF); box(mb, 0.78, 1.12, fl, fl + 0.46, -3.45, -3.10, scale(wood, 0.7), ALLF);
+    box(mb, -W, -0.78, fl, fl + 0.46, -4.30, -1.50, scale(wood, 0.8), ALLF); box(mb, -W, -0.78, fl + 0.46, fl + 0.56, -4.30, -1.50, seat, ALLF);
+    box(mb, 0.78, W, fl, fl + 0.46, -2.40, 0.60, scale(wood, 0.8), ALLF); box(mb, 0.78, W, fl + 0.46, fl + 0.56, -2.40, 0.60, seat, ALLF);
+    for (int sd = -1; sd <= 1; sd += 2) { box(mb, sd * 0.52, sd * W, fl, fl + 1.24, WC_CZ - 0.95, WC_CZ + 0.95, scale(lining, 0.85), ALLF); box(mb, sd * 0.56, sd * W, fl + 1.24, fl + 1.34, WC_CZ - 0.60, WC_CZ + 0.60, seat, ALLF); }
+    for (int sd = -1; sd <= 1; sd += 2) pierced(mb, 0, sd, WC_CW - 0.05, -sd * WC_CZ, -WC_CL + 0.05, WC_CL - 0.05, top, WC_CE, WC_CUP_SIDE, 2, lining, true);
+    for (int e = -1; e <= 1; e += 2) pierced(mb, 1, e, WC_CZ * e + WC_CL - 0.05, 0, -WC_CW + 0.05, WC_CW - 0.05, top, WC_CE, WC_CUP_END, 2, lining, true);
+    qf(mb, V3{-WC_CW, WC_CE, WC_CZ - WC_CL}, V3{WC_CW, WC_CE, WC_CZ - WC_CL}, V3{WC_CW, WC_CE, WC_CZ + WC_CL}, V3{-WC_CW, WC_CE, WC_CZ + WC_CL}, ceil, V3{0, -1, 0});
+    box(mb, -0.06, 0.06, top - 0.22, top - 0.08, -1.00, -0.88, lamp, ALLF); box(mb, 0.40, 0.52, top - 0.22, top - 0.08, -3.50, -3.38, lamp, ALLF);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 struct KindInfo { const char* name; double len, truckC; int liveries; };
 const KindInfo KINDS[FR_KINDS] = {
     {"40 ft steel box car (AAR 1937)", 2 * 6.745, 9.36, (int)(sizeof BOX / sizeof BOX[0])},
@@ -1440,6 +1964,9 @@ const KindInfo KINDS[FR_KINDS] = {
     {"North Shore locomotive 458 (ex Oregon Electric 50)", 2 * 8.54, 8.54, 1},
     {"North Shore trolley-battery locomotives 455 and 456", 2 * 6.10, 6.52, 2},
     {"North Shore steeple cabs 452-454 and 457 (the pups)", 2 * 5.95, 5.69, 4},
+    {"Chicago & North Western F7A", 2 * FA_PULL, F_TC, 12},
+    {"Chicago & North Western F7B", 2 * FB_PULL, F_TC, 4},
+    {"Chicago & North Western way car", 2 * WC_PULL, WC_TC, 3},
 };
 const Liv* livery_of(int kind, int livery) {
     switch (kind) { case FR_BOX: return &BOX[livery]; case FR_AUTO: return &AUTO[livery]; case FR_REEFER: return &REEFER[livery]; case FR_HOPPER: return &HOPPER[livery];
@@ -1465,14 +1992,19 @@ void freight_build(MeshBuilder& mb, int kind, int livery, int lod) {
     case FR_LOCO_458: oe_loco(mb, lod, true); break;
     case FR_LOCO_455: steeple(mb, ST_455, livery ? "456" : "455", lod); break;
     case FR_LOCO_PUP: { const char* no[4] = {"452", "453", "454", "457"}; steeple(mb, ST_PUP, no[livery & 3], lod); break; }
+    case FR_F7A: f7(mb, true, livery, lod); break;
+    case FR_F7B: f7(mb, false, livery, lod); break;
+    case FR_CNW_CABOOSE: way_car(mb, livery, lod); break;
     default: caboose(mb, lod); break;
     }
 }
 void freight_build_inside(MeshBuilder& mb, int kind, int) {
     switch (kind) { case FR_CABOOSE: caboose_inside(mb); break; case FR_LOCO_459: loco459_inside(mb); break; case FR_LOCO_458: loco458_inside(mb); break;
-                    case FR_LOCO_455: steeple_inside(mb, ST_455); break; case FR_LOCO_PUP: steeple_inside(mb, ST_PUP); break; default: break; }
+                    case FR_LOCO_455: steeple_inside(mb, ST_455); break; case FR_LOCO_PUP: steeple_inside(mb, ST_PUP); break;
+                    case FR_F7A: f7_inside(mb); break; case FR_CNW_CABOOSE: way_car_inside(mb); break; default: break; }
 }
-bool freight_seen_into(int kind) { return kind >= FR_CABOOSE; }
+bool freight_seen_into(int kind) { return kind >= FR_CABOOSE && kind != FR_F7B; }
+bool freight_is_loco(int kind) { return kind >= FR_LOCO_459 && kind <= FR_F7B; }
 void freight_build_working(MeshBuilder& mb, int kind, int livery, int lod) { WORKING = true; freight_build(mb, kind, livery, lod); WORKING = false; }
 // (the places the builders above put them: the trolley base and the hook of the B end's pole, the headlight of the A end,
 // the caboose's markers at its B end)
@@ -1493,6 +2025,7 @@ bool freight_headlamp(int kind, V3& lamp) {
     case FR_LOCO_458: lamp = V3{0, 3.78, -6.92}; return true;
     case FR_LOCO_455: lamp = V3{0, ST_455.eave - 0.20, -(ST_455.CL + 0.25)}; return true;
     case FR_LOCO_PUP: lamp = V3{0, ST_PUP.eave - 0.20, -(ST_PUP.CL + 0.25)}; return true;
+    case FR_F7A: lamp = V3{0, 2.52, -7.52}; return true;      // (the headlight in the nose door; the signal light above it glows with it)
     default: return false;
     }
 }
@@ -1522,8 +2055,13 @@ static void glow_disc(MeshBuilder& mb, V3 c, double r, Col col, double strength)
 // A end, a caboose's two red markers behind its B end.
 bool freight_build_glow(MeshBuilder& mb, int kind) {
     V3 lamp;
-    if (freight_headlamp(kind, lamp)) { glow_disc(mb, lamp + V3{0, 0, -0.02}, 1.0, rgb(1.0, 0.94, 0.72), 0.85); glow_disc(mb, lamp + V3{0, 0, -0.03}, 0.26, rgb(1.0, 0.98, 0.88), 1.0); return true; }
-    if (kind != FR_CABOOSE) return false;
-    for (int sd = -1; sd <= 1; sd += 2) { const V3 m = {sd * (CB_W + 0.09), 2.93, CB_BH + 0.05}; glow_disc(mb, m, 0.34, rgb(1.0, 0.10, 0.05), 0.75); glow_disc(mb, m + V3{0, 0, 0.01}, 0.10, rgb(1.0, 0.35, 0.25), 1.0); }
+    if (freight_headlamp(kind, lamp)) {
+        glow_disc(mb, lamp + V3{0, 0, -0.02}, 1.0, rgb(1.0, 0.94, 0.72), 0.85); glow_disc(mb, lamp + V3{0, 0, -0.03}, 0.26, rgb(1.0, 0.98, 0.88), 1.0);
+        if (kind == FR_F7A) { const V3 m = {0, 3.30, nose_front(3.30) - 0.16}; glow_disc(mb, m, 0.55, rgb(1.0, 0.94, 0.72), 0.6); glow_disc(mb, m + V3{0, 0, -0.01}, 0.20, rgb(1.0, 0.98, 0.88), 1.0); }
+        return true;
+    }
+    if (kind != FR_CABOOSE && kind != FR_CNW_CABOOSE) return false;
+    const double w = kind == FR_CABOOSE ? CB_W : WC_W, z = kind == FR_CABOOSE ? CB_BH : WC_BH;
+    for (int sd = -1; sd <= 1; sd += 2) { const V3 m = {sd * (w + 0.09), 2.93, z + 0.05}; glow_disc(mb, m, 0.34, rgb(1.0, 0.10, 0.05), 0.75); glow_disc(mb, m + V3{0, 0, 0.01}, 0.10, rgb(1.0, 0.35, 0.25), 1.0); }
     return true;
 }

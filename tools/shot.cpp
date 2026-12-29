@@ -1623,6 +1623,102 @@ int main(int argc, char** argv) {
         printf("%d frames from clock %.0f\n", f, w0);
         return 0;
     }
+    if (getenv("CNWPLAN")) {      /* the Chicago & North Western's courses and the day's trains (src/cnw.h): CNWPLAN=day of the year */
+        const int day = atoi(getenv("CNWPLAN")) > 0 ? atoi(getenv("CNWPLAN")) : 157; sim_configure(0, 3, 1950, day, 12 * 3600, 1);
+        printf("%d courses\n", cnw_courses());
+        for (int c = 0; c < cnw_courses(); c++) {
+            double da[4], ds[4]; const int nd = cnw_diamonds(c, da, ds, 4); const V3 a = cnw_course_point(c, 0), b = cnw_course_point(c, cnw_course_length(c));
+            printf("  course %2d: line %d, %s, %.2f km, from (%.0f, %.0f) to (%.0f, %.0f)", c, CNW_COURSES[c].line, CNW_COURSES[c].out ? "outward" : "inward ", cnw_course_length(c) / 1000, a.x, a.z, b.x, b.z);
+            for (int k = 0; k < nd; k++) printf("; crosses our line on the level %.0f m along (our %.2f mi)", da[k], ds[k] / 1609.344);
+            printf("\n");
+        }
+        static FreightCar cars[CNW_MAX_CARS]; int perCourse[CNW_MAX_COURSES] = {};
+        for (int i = 0; i < cnw_trips(); i++) {
+            int c = 0; double en = 0, top = 0, len = 0; const int n = cnw_trip(i, day, &c, &en, &top, cars, CNW_MAX_CARS, &len); perCourse[c]++;
+            int nl = 0; while (nl < n && freight_is_loco(cars[nl].kind)) nl++;
+            printf("  trip %3d: course %2d on the map at %02d:%02d:%02d, %2.0f mph, %d units and %3d cars and a way car, %4.0f m, off the map %4.1f min later\n", i, c, (int)(en / 3600), (int)(en / 60) % 60, (int)en % 60, top / 0.44704, nl, n - nl - 1, len, (cnw_course_length(c) + len) / top / 60);
+        }
+        for (int c = 0; c < cnw_courses(); c++) printf("  course %2d: %d trains a day\n", c, perCourse[c]);
+        if (const char* at = getenv("CNWPLAN_AT")) {      /* CNWPLAN_AT=s[,s...]: which courses pass within 60 m of our line there, how far along each and how far off */
+            while (*at) {
+                const double ss = atof(at); const RouteData& rd = *s.world.route; const Frame f = route_frame(rd, ss); int cs[8]; double ar[8]; const int n = cnw_passes(f.p, 60.0, cs, ar, 8);
+                for (int k = 0; k < n; k++) { const V3 q = cnw_course_point(cs[k], ar[k]); double qs, ql; route_locate(rd, q.x, q.z, qs, ql); printf("  at our %.0f m (%.2f mi): course %d, %.0f m along it, %+.1f m from our track, its rail %+.2f m against ours\n", ss, ss / 1609.344, cs[k], ar[k], ql, q.y - f.p.y); }
+                while (*at && *at != ',') at++; if (*at) at++;
+            }
+        }
+        {   // the streets with traffic that cross a course on the level
+            int path = 0, leg = 0, n = 0; double along = 0, arc = 0; V3 at{}; const int total = traffic_move_crossings(*s.traffic, -1, &path, &along, &leg, &arc, &at); const RouteData& rd = *s.world.route;
+            for (int i = 0; i < total; i++) { traffic_move_crossings(*s.traffic, i, &path, &along, &leg, &arc, &at); if (leg < CNW_LEG0) continue; n++; double ss, ll; route_locate(rd, at.x, at.z, ss, ll); if (getenv("CNWPLAN_STREETS")) printf("    street path %d crosses course %d at %.0f m (our %.2f mi, %+.0f m)\n", path, leg - CNW_LEG0, arc, ss / 1609.344, ll); }
+            printf("  %d places where a street with traffic crosses a course on the level\n", n);
+        }
+        return 0;
+    }
+    if (const char* cs = getenv("CNWSTREETS")) {      /* CNWSTREETS="hour,our s,seconds;trip,metres;trip,metres...": those trains of the C&NW's run for so long with the road traffic about our s
+                                                         (as CNW_PLACE puts them): is any road vehicle ever within a train (1.6 m of a vehicle's middle line, along its length)?
+                                                         And how many stood for one. */
+        double hour = 17, at = 37500, secs = 300; int used = 0; sscanf(cs, "%lf,%lf,%lf%n", &hour, &at, &secs, &used); cs += used; if (*cs == ';') cs++;
+        sim_other_trains(false); sim_configure(0, 3, 1950, 157, hour * 3600, 1); const SceneData& sc = *s.world.scene;
+        s.train.s = at; s.train.v = 0; world_update(s.world, at, 0); s.cnw.only = true; sim_step(0.001);
+        for (int slot = CNW_MAX_TRAINS - 1; *cs && slot >= 0; slot--) { int trip = 0, u2 = 0; double arc = 0; if (sscanf(cs, "%d,%lf%n", &trip, &arc, &u2) < 2) break; cnw_place(s.cnw, slot, trip, 157, arc); cs += u2; if (*cs == ';') cs++; }
+        long hits = 0, steps = 0; int hitCars = 0, stood = 0; static unsigned char washit[8192], wasstood[8192]; double gatesDown = 0;
+        for (double tt = 0; tt < secs; tt += 0.1, steps++) {
+            sim_step(0.1); s.train.s = at; s.train.v = 0;
+            if (getenv("CNWSTREETS_WATCH") && (int)(tt * 10 + 0.5) % 100 == 0) {      /* CNWSTREETS_WATCH=vehicle: what it is doing, every ten seconds */
+                const int i = atoi(getenv("CNWSTREETS_WATCH")); double st[18]; traffic_car_state(*s.traffic, i, s.clock, st); V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw); double ps, pl; route_locate(*s.world.route, p.x, p.z, ps, pl);
+                printf("  %5.0f s: vehicle %d %s on path %.0f at %.1f of %.1f m going %+.0f, our %.2f mi %+.1f m, %.1f m/s; control %.0f m ahead kind %.0f signal %.0f; next vehicle %.1f m; gated crossing %.1f m ahead (its %.0f, arm %.1f); half length %.2f\n", tt, i, traffic_active(*s.traffic, i) ? "out" : "not out", st[0], st[1], st[3], st[2], ps / 1609.344, pl, traffic_car_speed(*s.traffic, i), st[6], st[7], st[9], st[10], st[16], st[14], st[15], st[17]);
+            }
+            for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) if (s.crossings[i].active && fabs(sc.cross[i].s - at) < 6000) gatesDown += 0.1;
+            for (int k = 0; k < CNW_MAX_TRAINS; k++) {
+                const int n = cnw_cars(s.cnw, k); V3 fr, re; if (!n || !cnw_ends(s.cnw, k, &fr, &re)) continue;
+                for (int i = 0; i < traffic_count(*s.traffic); i++) {
+                    if (!traffic_active(*s.traffic, i)) continue;
+                    V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw);
+                    { const V3 e = re - fr; const double l2 = dot(e, e), u = l2 > 1e-6 ? m_clamp(dot(p - fr, e) / l2, 0.0, 1.0) : 0; if (length(fr + e * u - p) > 60) continue; }
+                    bool hit = false, near = false;
+                    for (int c = 0; c < n && !hit; c++) {
+                        int kind, liv; const Placement q = cnw_car(s.cnw, k, c, &kind, &liv); const V3 d = p - q.o; const double along = fabs(dot(d, q.z)), across = fabs(dot(d, q.x));
+                        if (along < freight_length(kind) / 2 + 1.0 && across < 1.6 + 1.0 && fabs(d.y) < 3) hit = true;
+                        if (along < freight_length(kind) / 2 + 2 && across < 22) near = true;
+                    }
+                    if (hit) { hits++; if (i < 8192 && !washit[i]) { washit[i] = 1; hitCars++; if (hitCars < 8) { double ps, pl; route_locate(*s.world.route, p.x, p.z, ps, pl); printf("  at %.1f s vehicle %d is within train %d, at our %.2f mi, %+.1f m; it is doing %.1f m/s\n", tt, i, k, ps / 1609.344, pl, traffic_car_speed(*s.traffic, i)); } } }
+                    else if (near && traffic_car_speed(*s.traffic, i) < 0.2 && i < 8192 && !wasstood[i]) { wasstood[i] = 1; stood++; }
+                }
+            }
+        }
+        printf("%.0f s at %.1f h about our %.2f mi: %d road vehicles were within a train (%ld vehicle-steps); %d stood beside one going by; our own crossings' gates were down for %.0f crossing-seconds\n", secs, hour, at / 1609.344, hitCars, hits, stood, gatesDown);
+        return 0;
+    }
+    if (getenv("CNWDAY")) {       /* two days of the C&NW's trains run through by themselves, with a train of ours each way every 45 minutes at 65 mph: how many are
+                                     out at once, whether any two come within 3 m of each other anywhere, whether any is on a crossing of our line as a train of ours
+                                     passes, and how long any stands. CNWDAY=1 */
+        sim_configure(0, 3, 1950, 157, 12 * 3600, 1);
+        static Cnw c; cnw_reset(c); c.on = true; const RouteData& rd = *s.world.route; const double L = route_length(rd), V = 29.0, period = 2700;
+        int most = 0, touch = 0, foul = 0, ran = 0, was[CNW_MAX_TRAINS] = {}; double stood = 0, slowed = 0, longest = 0, standing[CNW_MAX_TRAINS] = {};
+        for (double tt = 0; tt < 2 * 86400; tt += 1.0) {
+            CnwOther ot[16]; int no = 0;
+            for (int k = 0; k < 8; k++) { const double ph = fmod(tt + k * period, 8 * period) * V; if (ph < L + 300) { ot[no++] = CnwOther{ph, 1, V, 80}; ot[no++] = CnwOther{L - ph, -1, V, 80}; } }
+            cnw_step(c, fmod(tt, 86400), 157 + (int)(tt / 86400), ot, no);
+            int live = 0;
+            for (int k = 0; k < CNW_MAX_TRAINS; k++) {
+                const CnwTrain& t = c.trains[k]; if (!t.live) { was[k] = 0; standing[k] = 0; continue; }
+                live++; if (!was[k]) { ran++; was[k] = 1; }
+                if (t.held) slowed += 1;
+                if (t.v < 0.2) { stood += 1; standing[k] += 1; if (standing[k] > longest) longest = standing[k]; } else standing[k] = 0;
+                double da[4], ds[4]; const int nd = cnw_diamonds(t.course, da, ds, 4);
+                for (int q = 0; q < nd; q++) if (t.s > da[q] - 5 && t.s - t.len < da[q] + 5) for (int o = 0; o < no; o++) { const double gap = (ds[q] - ot[o].s) * ot[o].dir; if (gap < 3 && gap > -(ot[o].len + 3)) { foul++; if (foul < 6) printf("  at %.0f s train %d (course %d, front %.0f m, %.1f m/s) is on the crossing at our %.2f mi with a train of ours on it\n", tt, k, t.course, t.s, t.v, ds[q] / 1609.344); } }
+            }
+            if (live > most) most = live;
+            if ((int)tt % 4 == 0) for (int a = 0; a < CNW_MAX_TRAINS; a++) for (int b = a + 1; b < CNW_MAX_TRAINS; b++) {
+                V3 af, ar, bf, br; if (!cnw_ends(c, a, &af, &ar) || !cnw_ends(c, b, &bf, &br)) continue;
+                if (fmin(fmin(length(af - bf), length(af - br)), fmin(length(ar - bf), length(ar - br))) > 2500 + length(af - ar) + length(bf - br)) continue;
+                const int na = cnw_cars(c, a), nb = cnw_cars(c, b); bool hit = false;
+                for (int i = 0; i < na && !hit; i++) { const V3 p = cnw_car(c, a, i, nullptr, nullptr).o; if (length(p - bf) > length(bf - br) + 30 && length(p - br) > length(bf - br) + 30) continue; for (int j = 0; j < nb && !hit; j++) if (length(p - cnw_car(c, b, j, nullptr, nullptr).o) < 3.0) hit = true; }
+                if (hit) { touch++; if (touch < 6) printf("  at %.0f s trains %d (course %d, front %.0f) and %d (course %d, front %.0f) are within 3 m of each other\n", tt, a, c.trains[a].course, c.trains[a].s, b, c.trains[b].course, c.trains[b].s); }
+            }
+        }
+        printf("two days: %d trains ran, at most %d out at once; %d times two were within 3 m of each other; %d times one was on a crossing of our line with a train of ours; %.0f train-seconds slowing or standing for a train of ours or of their own, %.0f of them standing, the longest stand %.0f s\n", ran, most, touch, foul, slowed, stood, longest);
+        return 0;
+    }
     if (getenv("FREIGHTPIC")) {   /* the freight cars (src/freight.h) standing on our own track at s, pictured kind by kind:
                                      FREIGHTPIC=hour,s[,kind]. For each kind: its side, a view from the B end's quarter and one from above
                                      in the close form; its four forms in a row; its paints two to a picture in the close form. Prints
@@ -1645,7 +1741,7 @@ int main(int argc, char** argv) {
             char path[512]; snprintf(path, sizeof path, "%s/fr_%s_%s.png", dir, kindName, view);
             if (png_write(path, soft_pixels(), W, H)) printf("%s\n", path);
         };
-        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose", "loco459", "loco458", "loco455", "pup"};
+        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose", "loco459", "loco458", "loco455", "pup", "f7a", "f7b", "waycar"};
         const V3 up = {0, 1, 0};
         for (int kind = 0; kind < FR_KINDS; kind++) {
             if (only >= 0 && kind != (int)only) continue;
@@ -1658,6 +1754,7 @@ int main(int argc, char** argv) {
             shoot(p.o - p.x * 7.5 + p.z * (len * 0.5 + 6.0) + up * 3.3, p.o + up * 2.1, 36, tag[kind], "quarter");
             shoot(p.o - p.x * 6.0 - p.z * (len * 0.5 + 4.0) + up * 9.0, p.o + up * 2.4, 40, tag[kind], "above");
             shoot(p.o - p.x * 5.2 + p.z * (len * 0.5 - 0.4) + up * 1.25, p.o + p.z * (len * 0.5 - 2.4) + up * 0.9, 40, tag[kind], "truck");
+            if (kind >= FR_F7A) { shoot(p.o + p.x * 6.5 - p.z * (len * 0.5 + 7.0) + up * 2.6, p.o - p.z * (len * 0.25) + up * 2.3, 36, tag[kind], "front"); shoot(p.o - p.x * 0.01 - p.z * (len * 0.5 + 11.0) + up * 2.9, p.o + up * 2.5, 30, tag[kind], "head"); }      // (the C&NW's: from the A end's quarter, and head on)
             if (freight_seen_into(kind)) { shoot(p.o - p.x * 5.0 + p.z * 1.6 + up * 3.5, p.o + up * 3.0, 34, tag[kind], "into"); shoot(p.o - p.x * 11.0 - p.z * 9.0 + up * 3.6, p.o + up * 2.6, 34, tag[kind], "dusk"); }
             sim_freight_clear();
             for (int l = 0; l < FR_LODS; l++) sim_freight_stand(kind, 0, place(kind, at + (1.5 - l) * (len + 0.8)), l);
@@ -3052,11 +3149,16 @@ int main(int argc, char** argv) {
             s.train.s = mv ? ps0 : ss - 400; if (psouth) s.train.dir = -1; s.camWorld = true;
             s.camEye = V3{v[0], world_ground(rd, v[0], v[1]) + v[2], v[1]}; s.camLook = V3{v[3], world_ground(rd, v[3], v[4]) + v[5], v[4]};
             world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
+            if (const char* cp = getenv("CNW_PLACE")) {      /* CNW_PLACE="trip,metres[;trip,metres...]": only these trains of the C&NW's are out, each the day's trip of that number with its front so far along its course (CNWPLAN lists them); "+" before the list: the day's own trains run as well */
+                const bool also = *cp == '+'; if (also) cp++;
+                s.cnw.only = !also; sim_step(0.001); int slot = CNW_MAX_TRAINS - 1;
+                for (; *cp && slot >= 0; slot--) { int trip = 0, used2 = 0; double arc = 0; if (sscanf(cp, "%d,%lf%n", &trip, &arc, &used2) < 2) break; cnw_place(s.cnw, slot, trip, spots_doy(), arc); cp += used2; if (*cp == ';') cp++; }
+            }
             if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = mv ? ps0 + (psouth ? -pv0 : pv0) * tt : keep; s.train.v = mv ? pv0 : 0; if (psouth) s.train.dir = -1; } world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0); }      /* the other trains run on this long first (with SPOTS_AI) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
-            printf("%s  (%ld triangles, %d sections)\n", path, soft_triangles_drawn(), s.world.loadedCount);
+            printf("%s  (%ld triangles, %d sections; the whole frame %ld triangles in %ld draws, of them other trains %ld in %ld, glass and decals %ld in %ld, glows %ld in %ld)\n", path, soft_triangles_drawn(), s.world.loadedCount, soft_triangles_sent(), soft_draw_calls(), SIM_DRAW_TRIS[8], SIM_DRAW_CALLS[8], SIM_DRAW_TRIS[9], SIM_DRAW_CALLS[9], SIM_DRAW_TRIS[10], SIM_DRAW_CALLS[10]);
             if (getenv("SPOTW_SEMIS")) {      /* SPOTW_SEMIS=metres: the tractors and semi-trailers within that of the eye: where, their heading, speed and coupling's angle */
                 const SceneData& sc = *s.world.scene;
                 for (int i = 0; i < traffic_count(*s.traffic); i++) {
@@ -3086,12 +3188,17 @@ int main(int argc, char** argv) {
             double back = getenv("SPOTS_TRAIN") ? 0 : getenv("SPOTS_BACK") ? atof(getenv("SPOTS_BACK")) : 400;
             s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);
+            if (const char* cp = getenv("CNW_PLACE")) {      /* CNW_PLACE="trip,metres[;trip,metres...]": only these trains of the C&NW's are out, each the day's trip of that number with its front so far along its course (CNWPLAN lists them); "+" before the list: the day's own trains run as well */
+                const bool also = *cp == '+'; if (also) cp++;
+                s.cnw.only = !also; sim_step(0.001); int slot = CNW_MAX_TRAINS - 1;
+                for (; *cp && slot >= 0; slot--) { int trip = 0, used2 = 0; double arc = 0; if (sscanf(cp, "%d,%lf%n", &trip, &arc, &used2) < 2) break; cnw_place(s.cnw, slot, trip, spots_doy(), arc); cp += used2; if (*cp == ';') cp++; }
+            }
             if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = keep; s.train.v = 0; } world_update(s.world, v[0], 0); }
             if (getenv("SPOTS_CAM")) { s.camCustom = false; s.camera = !strcmp(getenv("SPOTS_CAM"), "cab") ? CAM_CAB : CAM_COACH; }      /* SPOTS_CAM=cab|coach: from inside the player's train instead (the spot's own camera figures are then not used) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
-            printf("%s  (%ld triangles, %d sections)\n", path, soft_triangles_drawn(), s.world.loadedCount);
+            printf("%s  (%ld triangles, %d sections; the whole frame %ld triangles in %ld draws, of them other trains %ld in %ld, glass and decals %ld in %ld, glows %ld in %ld)\n", path, soft_triangles_drawn(), s.world.loadedCount, soft_triangles_sent(), soft_draw_calls(), SIM_DRAW_TRIS[8], SIM_DRAW_CALLS[8], SIM_DRAW_TRIS[9], SIM_DRAW_CALLS[9], SIM_DRAW_TRIS[10], SIM_DRAW_CALLS[10]);
             q += used; if (*q == ';') q++;
         }
         return 0;
