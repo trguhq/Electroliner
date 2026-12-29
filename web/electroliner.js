@@ -1296,12 +1296,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19 };      // 10: horn or whistle, while held; 11: the bell, on and off
-  // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R takes it back to its station, or to the train, V turns it to the driver's place in the cab
-  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7, KeyB: 19, KeyV: 20 };
-  const flying = () => !!(run && !run.cam && wasm && wasm.el_flying && wasm.el_flying()), camKeys = () => !!run && (!!run.cam || flying());
+  // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R takes it back to its station, or to the train, V turns it to the driver's place in the cab, C sends it round that
+  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7, KeyB: 19, KeyV: 20, KeyC: 21 };
+  const flying = () => (run && !run.cam && wasm && wasm.el_flying ? wasm.el_flying() : 0), camKeys = () => !!run && (!!run.cam || flying() > 0);      // (flying: 2 while it goes round the driver)
   const keymap = () => (camKeys() ? CAMKEYS : KEYS);
   // what the page shows while the camera is flown: the camera's keys and buttons in place of the train's; and in the cab, from where it cannot be, nothing of it
-  const flyShow = () => { const on = flying(), is = document.body.classList; is.toggle('cab', !!(run && !run.cam) && f32[(wasm.el_hud() >> 2) + 7] === 0); if (on === is.contains('fly')) return; is.toggle('fly', on); $('padfly').classList.toggle('lit', on); $('padfast').classList.remove('lit'); };
+  const flyShow = () => {
+    const how = flying(), on = how > 0, is = document.body.classList; is.toggle('cab', !!(run && !run.cam) && f32[(wasm.el_hud() >> 2) + 7] === 0); is.toggle('orbit', how === 2); $('padorbit').classList.toggle('lit', how === 2);
+    if (on === is.contains('fly')) return; is.toggle('fly', on); $('padfly').classList.toggle('lit', on); $('padfast').classList.remove('lit');
+  };
   addEventListener('blur', () => { if (camKeys()) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
   const sound = window.ElSound;
   // The page has one sound switch, kept and remembered by sound.js (it needs no simulator and no sound begun): Q in a run (Z
@@ -1353,7 +1356,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }
     if (e.code === 'KeyR' && run && run.free && !e.repeat && !flying()) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
     const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
-    if ((e.code === 'KeyB' || e.code === 'KeyR') && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
+    if ((e.code === 'KeyB' || e.code === 'KeyR' || e.code === 'KeyC') && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
   });
   addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
@@ -1822,12 +1825,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openHelp = () => {
     const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
-      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab').forEach((x) => x.removeAttribute('class')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
-      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus)$/.test(b.id)))
+      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .offorbit').forEach((x) => x.removeAttribute('class')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
+      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus|orbit)$/.test(b.id)))
         .map((b) => '<span>' + b.querySelector('svg').outerHTML + b.getAttribute('aria-label') + '</span>').join('');
       body.innerHTML = touchy
-        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, with the free camera’s buttons; the train keeps its power or brake. The train button looks at the cab. Press the four arrows again to drive.</div>'
-        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div><div class="note">In any view but the cab, B lets you fly the camera beside the moving train, with the free camera’s keys; the train keeps its power or brake. V looks at the cab, R goes back to the train, B drives again.</div>';
+        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, with the free camera’s buttons; the train keeps its power or brake. The train button looks at the cab, the planet button orbits it with the same arrows. Press the four arrows again to drive.</div>'
+        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div><div class="note">In any view but the cab, B lets you fly the camera beside the moving train, with the free camera’s keys; the train keeps its power or brake. V looks at the cab. C orbits it: A and D go around, Q and E under and over, W and S closer and farther. R goes back to the train, B drives again.</div>';
     }
     showDlg('helpdlg'); helpFetch();
   };
