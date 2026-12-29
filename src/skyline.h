@@ -85,7 +85,7 @@ enum { CH_HALL, CH_BASILICA, CH_OPEN };
 // cross crossH high (flags 16: its clock dials lit after dark, where a source says so). y0: where it starts (0 the ground; a ridge turret starts on the roof). door: a portal at its foot on the
 // front (2: under a gable).
 enum { CS_SQUARE, CS_OCT, CS_ROUND };
-enum { CF_PLAIN, CF_SLITS, CF_WINDOW, CF_LOUVRE, CF_CLOCK, CF_ARCADE, CF_ROUND, CF_OPEN };
+enum { CF_PLAIN, CF_SLITS, CF_WINDOW, CF_LOUVRE, CF_CLOCK, CF_ARCADE, CF_ROUND, CF_OPEN, CF_ROSE };      // rose: a round window in the front face alone (a tower in the middle of a front, its wheel window over the door)
 enum { CC_NONE, CC_PILASTER, CC_BUTTRESS, CC_PIERS, CC_PINNACLES };
 enum { CK_NONE, CK_STRING, CK_CORNICE, CK_HEAVY, CK_PARAPET, CK_GABLETS };
 enum { CT_FLAT, CT_SPIRE, CT_PYRAMID, CT_BELL, CT_DOME, CT_CROWN, CT_GABLE };
@@ -129,6 +129,8 @@ struct SkyChurchModel {
     float porW;          // the portico's width over its columns (0: fitted between the towers or to the front)
     float annexB[5];     // a second annex (u0, u1, v0, v1, height)
     float apseLen;       // a straight bay of chancel before the apse's round or five-sided end
+    float trEave, trRise;   // a transept whose arms stand higher than the side walls and under a steeper roof: their walls' height and their
+                            // roof's rise (0: the side walls' height, and the main roof's pitch; St. Peter's, Niles Center)
 };
 extern const SkyChurchModel SKYLINE_CHMODEL[];
 extern const int NSKYLINE_CHMODEL;
@@ -150,7 +152,8 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_HOWARD_THEATRE, MODEL_NORSHORE, MODEL_BROADWAY_ARMORY,
        MODEL_FIELD_BUILDING, MODEL_ONE_LASALLE, MODEL_FOREMAN, MODEL_BANKERS,
        MODEL_CIVIC_OPERA, MODEL_MORRISON, MODEL_MATHER, MODEL_FURNITURE_MART,
-       MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS };
+       MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS,
+       MODEL_NILES_HIGH, MODEL_SEARLE };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -213,6 +216,12 @@ void dexter_isabella_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m,
 void mcjunkin_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/sewage_works.cpp: the North Side Sewage Treatment Works at Howard Street and McCormick Boulevard
 void sewage_works_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/skokie.cpp: Niles Township High School (1938) with its athletic field, and G. D. Searle & Co.'s laboratories (1942), Skokie
+void skokie_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// The ground model's height at a point of the world (metres east and south, as a tier's x and z), for a landmark whose parts
+// stand far apart on ground that is not level (a school's playing field 200 m from its building): set by the simulator before
+// the landmarks are made (sim.cpp, landmark_place); null where there is no ground to ask, and a model then stands level
+extern double (*skyline_ground_at)(double x, double z);
 // src/navy_camps.cpp: the navy's recruit camps at Great Lakes. Nothing is drawn here: the 199 buildings stand section by section with the line's own
 void navy_camps_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,

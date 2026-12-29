@@ -4551,281 +4551,397 @@
   "rank": 41,
   "name": "Niles Township High School",
   "made_by": "B",
-  "name_today": "(mostly demolished; Oakton College Skokie campus)",
-  "address": "7701 N. Lincoln Ave, Skokie (Lincoln Ave at Niles Ave; the line passes along its east side)",
+  "name_today": "(demolished 1993; Oakton College, Ray Hartstein Campus)",
+  "address": "7701 N. Lincoln Ave, Skokie (Lincoln and Niles Avenues at Mulford Street)",
   "lat": 42.02175,
   "lon": -87.750552,
-  "coord_basis": "the building's blocks as on the air photograph of 1938 and today's footprints",
-  "year": 1939,
-  "demolished": "1990s (partly)",
+  "coord_basis": "a point 20 m behind the middle of the main range's front, from the building's roofs and shadows on the Cook County air photograph of 1938-39 (the school is gone: today's map has the college's building of 1995 on its ground)",
+  "year": 1938,
+  "demolished": "1993 (all but the flagpole and the basement under the gymnasium)",
   "height_ft_cited": null,
-  "height_m": 12.8,
-  "top_m": 20.0,
+  "height_m": 14.7,
+  "top_m": 22.0,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 55,
-   "ns_m": 140,
-   "shape": "a three-storey range of blocks running north and south, the auditorium at its south end",
-   "note": "Opened 1938-39, built with WPA funds at 7701 Lincoln Ave (sourced). Plan from the air photograph of 1938 and today's footprints; heights by storeys [estimated]."
+   "ew_m": 62,
+   "ns_m": 142,
+   "shape": "a three-storey range 77.5 m long facing west, a tower over its middle doors; set back at its ends the assembly hall (north) and the gymnasium over the pool (south); a boiler house and chimney behind",
+   "note": "Royer and Danely, architects, Urbana, with John Meldrum, associate; P.W.A. project Ill. 1803-D; foundations spring 1938, occupied January 1939 (the tablet and text of the 1939 yearbook). Plan from the air photograph of 1938-39 and the school's floor layouts of the 1960s, which name the original range the \"old building\"; heights from the photographs [ESTIMATED]."
   },
-  "description": "The only high school of the township in 1950 (later Niles East): a WPA-era three-storey brick school with stone trim and a taller central entrance bay, with playing fields between it and the railway. About 440 m west of the track at the Oakton curve.",
+  "description": "The township's only high school in 1950 (Niles East from 1959): a long three-storey range of orange-buff brick and limestone in the modern manner of the Public Works schools, a fluted tower over three doors at the middle of its west front, the assembly hall set back at the north end and the gymnasium at the south; behind it the athletic field with its cinder track and floodlights, 150 to 230 m from the line. The building 390 to 440 m west of the track south of Oakton Street.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 12.8,
-    "ew_m": 18.0,
-    "ns_m": 32.8,
-    "offset_east_m": -7.2,
-    "offset_south_m": -53.1,
+    "to_m": 14.7,
+    "ew_m": 20.0,
+    "ns_m": 77.5,
+    "offset_east_m": -10.0,
+    "offset_south_m": 1.25,
     "shape": "box",
-    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+    "note": "the main range, three storeys over a high basement (to its parapet)"
    },
    {
     "from_m": 0,
-    "to_m": 12.8,
-    "ew_m": 32.5,
-    "ns_m": 18.0,
-    "offset_east_m": -10.9,
-    "offset_south_m": -27.5,
+    "to_m": 20.3,
+    "ew_m": 9.0,
+    "ns_m": 10.2,
+    "offset_east_m": -17.3,
+    "offset_south_m": 1.25,
     "shape": "box",
-    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+    "note": "the tower over the middle doors"
    },
    {
     "from_m": 0,
-    "to_m": 12.8,
-    "ew_m": 19.5,
-    "ns_m": 10.8,
-    "offset_east_m": -7.4,
-    "offset_south_m": -13.0,
+    "to_m": 13.0,
+    "ew_m": 17.5,
+    "ns_m": 31.5,
+    "offset_east_m": 1.25,
+    "offset_south_m": -53.25,
     "shape": "box",
-    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+    "note": "the assembly hall, set back at the north end"
    },
    {
     "from_m": 0,
-    "to_m": 12.8,
-    "ew_m": 19.5,
-    "ns_m": 45.3,
-    "offset_east_m": -17.4,
-    "offset_south_m": 15.2,
+    "to_m": 10.5,
+    "ew_m": 48.0,
+    "ns_m": 29.6,
+    "offset_east_m": 16.0,
+    "offset_south_m": 54.8,
     "shape": "box",
-    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+    "note": "the gymnasium over the pool, set back at the south end"
    },
    {
     "from_m": 0,
-    "to_m": 12.8,
-    "ew_m": 42.8,
-    "ns_m": 32.3,
-    "offset_east_m": 5.7,
-    "offset_south_m": 53.3,
+    "to_m": 6.5,
+    "ew_m": 19.0,
+    "ns_m": 7.0,
+    "offset_east_m": 20.5,
+    "offset_south_m": 26.5,
     "shape": "box",
-    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+    "note": "the boiler house [its place and size from the air photograph: ESTIMATED]"
    },
    {
     "from_m": 0,
-    "to_m": 5.0,
-    "ew_m": 19.3,
-    "ns_m": 6.2,
-    "offset_east_m": 14.1,
-    "offset_south_m": 26.0,
+    "to_m": 22.0,
+    "ew_m": 2.2,
+    "ns_m": 2.2,
+    "offset_east_m": 25.0,
+    "offset_south_m": 21.9,
     "shape": "box",
-    "note": "outline of the building, still standing in part; storeys from the photograph of 1938"
+    "note": "the chimney [its height ESTIMATED]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 3.4,
+    "ew_m": 7.0,
+    "ns_m": 72.0,
+    "offset_east_m": 229.5,
+    "offset_south_m": 7.7,
+    "shape": "box",
+    "note": "the stand on the east side of the athletic field [ESTIMATED from the 1950 yearbook's photograph]"
    }
   ],
   "colours": {
    "walls": [
-    0.62,
-    0.44,
-    0.32
+    0.71,
+    0.52,
+    0.35
    ],
    "crown": [
-    0.72,
-    0.69,
-    0.62
+    0.8,
+    0.77,
+    0.68
    ],
-   "note": "Red-brown brick with limestone trim [estimated]."
+   "note": "Orange-buff face brick and Indiana limestone: the colour photographs of April 1993 (taken in low sun; toned down) [ESTIMATED]."
   },
-  "lit_at_night": "Not lit.",
+  "lit_at_night": "The steps and the three doors of the tower in the light of the lamps on the steps, its three window strips lit, a few rooms [ASSUMED: the yearbooks' night photographs of 1939 and 1950 show the whole tower floodlit and every room lit; that it was so on an ordinary night is not known].",
   "distance_from_track_m": 445,
   "side": "west",
   "route_chainage_m": 25505,
   "sources": [
-   "https://en.wikipedia.org/wiki/Niles_East_High_School",
-   "https://skokiehistory.omeka.net/exhibits/show/nilehilite"
+   "Niles Township High School, NileHi Reflections 1939 (Skokie Public Library, skokiehistory.omeka.net): the dedication tablet (Royer and Danely, architects; John Meldrum, associate; F.E.A. of Public Works project Ill. 1803-D; erected 1938), the entrance and tower by day and floodlit by night",
+   "NileHi Reflections 1950: the front from Lincoln Avenue, the rear with the flagpole and the tower over the roof, the front lit at night, the athletic field with its floodlight poles and stand seen from the building",
+   "NileHi Reflections 1955: \"the wing opened for use last fall, the first of two planned additions\" (so the building of 1950 was that of 1938)",
+   "Illinois Digital Archives, Skokie History Project (skokiepo02): items 786 and 788, the first-floor and basement layouts of the 1960s; 504, the P.W.A. specifications of 18 December 1937; 2194, the front in colour, April 1993; 1812, the assembly hall's Mulford Street face, 1993; 1665, the south-west corner entrance, 1987; 2164, the field floodlit, 1950s",
+   "the Cook County air photograph of 1938-39 (Illinois State Geological Survey): roofs, shadows, the running track",
+   "https://en.wikipedia.org/wiki/Niles_East_High_School (site bought 1937, built 1938, 457 students moved in January 1939; demolished spring 1993)",
+   "https://illinoishighschoolglorydays.com/2022/03/04/skokie-niles-east-high-school-trojans/ (photographs)"
   ],
-  "confidence": 1,
+  "confidence": 2,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "The additions (the shop wing of 1954 with its third floor of 1955, the wing north and east of 1955-56, the music wing and auditorium, the contest gymnasium, the art rooms) are left out: none stood in June 1950. ESTIMATED: every height (the range 14.7 m, the tower 20.3 m, the hall 13 m, the gymnasium 10.5 m: from the photographs, scaled by the plan); the boiler house and chimney; the windows' sizes; the colours. ASSUMED: the north corner entrance like the south one photographed in 1987; the hall's west face like the gymnasium's; the gymnasium's south and east faces; the rear's first-floor awnings as in the 1950 photograph over the whole middle; the field's stand, poles and goal posts in number and size.",
+  "model": {
+   "kind": "niles_high",
+   "plan_m": [
+    62,
+    142
+   ],
+   "grid_deg": 0,
+   "note": "src/skokie.cpp: the main range and tower, the assembly hall, the gymnasium, the corner entrances, the boiler house and chimney, the flagpole in the court, and 190 m east the athletic field (cinder track, football field, goal posts, eight floodlight poles, the east stand), each standing on the ground model's own height"
+  },
+  "grounds": {
+   "ew_m": 300,
+   "ns_m": 196,
+   "offset_east_m": 88,
+   "offset_south_m": 4,
+   "note": "the lawn, the court and the playing fields as the air photograph of 1938-39 has them, from the front lawn to the track's east side and from Mulford Street to the field's south end"
+  }
  },
  {
   "rank": 42,
   "name": "G. D. Searle & Co. headquarters and laboratories",
   "made_by": "B",
-  "name_today": "4901 Searle Parkway (Illinois Science + Technology Park)",
-  "address": "4901 Searle Parkway, Skokie (west side of the line between Oakton and Main)",
-  "lat": 42.02883,
-  "lon": -87.7507,
-  "coord_basis": "OSM way 236327868 (present building at 4901 Searle Pkwy) bbox centre [1942 building position estimated]",
+  "name_today": "4901 Searle Parkway (Illinois Science + Technology Park), much enlarged",
+  "address": "4901 Searle Parkway, Skokie (Niles Center): south side of Searle Parkway, 170 to 250 m west of the line",
+  "lat": 42.028951,
+  "lon": -87.750682,
+  "coord_basis": "the middle of the building of 1941-42: eleven bays by five of 25 ft (the plans in Architectural Record, June 1943), laid on today's building by its tower and its north and south walls (OpenStreetMap way 236327868; the Cook County lidar surface of 2022), which has since grown about 24 m to the east and to the west",
   "year": 1942,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 12.0,
-  "top_m": 16.0,
+  "height_m": 12.7,
+  "top_m": 16.5,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 110,
-   "ns_m": 50,
-   "shape": "long low streamlined block with a cylindrical entrance tower",
-   "note": "Built 1941-42 on a five-acre site; white glazed brick with Indiana limestone trim, horizontal window bands flanking a cylindrical entrance tower (sourced, The Record North Shore). Size and heights [estimated]."
+   "ew_m": 84,
+   "ns_m": 42,
+   "shape": "a first storey 83.8 by 38.1 m; a second set back one bay from the front and both ends; a third over its west part; a round tower 12.2 m across at the front, west of the middle",
+   "note": "Herbert G. Banse, architect; George A. Fuller Company, contractors; \"completed just in time\", 1941-42 (Architectural Record, June 1943, pp. 49-56, with plans of four floors and Hedrich-Blessing's photographs). The bay of 25 ft is from the lidar surface of 2022: the third storey's east end and the south wall stand where the plans put them at that bay. Heights from the same lidar [measured]: first storey 5.3 m, second 9 m, third 12.6 m, the tower 13.5 m, its roof house 15.8 m."
   },
-  "description": "A crisp Streamline Moderne pharmaceutical works: long white glazed-brick wings with continuous ribbon windows either side of a rounded entrance tower, flat roofs, lawns in front. In 1950 it was the newest and smartest building along the line, 200 m west of the track north of Oakton Street, in what was still largely open land.",
+  "description": "A long white Streamline Moderne works and laboratory: a high, all but windowless first storey of white glazed brick with a narrow ribbon of glass round it, a second and a third storey set back behind it with long window bands under projecting slabs, and a round tower of four storeys with tall slit windows over the entrance. In 1950 the newest building along the line here, alone on its five-acre lawn, its east end 170 m from the track, G. D. SEARLE & CO. lettered on the wall facing it.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 110,
-    "ns_m": 30,
+    "to_m": 5.3,
+    "ew_m": 83.8,
+    "ns_m": 38.1,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "office/laboratory wings [estimated]"
+    "note": "the first storey (lidar: 5.2 to 5.4 m)"
    },
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 12,
-    "ns_m": 12,
+    "to_m": 9.1,
+    "ew_m": 68.6,
+    "ns_m": 30.6,
     "offset_east_m": 0,
-    "offset_south_m": 12,
-    "shape": "cylinder",
-    "note": "entrance tower (sourced as cylindrical; size estimated)"
+    "offset_south_m": 3.75,
+    "shape": "box",
+    "note": "the second storey, set back from the front and the ends (lidar: 8.7 to 9.1 m)"
    },
    {
     "from_m": 0,
-    "to_m": 9,
-    "ew_m": 60,
-    "ns_m": 25,
-    "offset_east_m": 10,
-    "offset_south_m": -25,
+    "to_m": 12.7,
+    "ew_m": 45.7,
+    "ns_m": 23.0,
+    "offset_east_m": -11.4,
+    "offset_south_m": -0.05,
     "shape": "box",
-    "note": "rear production wing [estimated]"
+    "note": "the third storey (lidar: 12.2 to 12.6 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.5,
+    "ew_m": 12.2,
+    "ns_m": 12.2,
+    "offset_east_m": -17.9,
+    "offset_south_m": -15.55,
+    "shape": "cylinder",
+    "note": "the entrance tower (lidar: 12 m across, 13.4 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16.5,
+    "ew_m": 1.9,
+    "ns_m": 1.9,
+    "offset_east_m": -16.8,
+    "offset_south_m": 9.5,
+    "shape": "box",
+    "note": "the chimney [gone; its place from the basement plan, its height ESTIMATED from the photographs]"
    }
   ],
   "colours": {
    "walls": [
-    0.92,
-    0.92,
-    0.89
+    0.93,
+    0.93,
+    0.9
    ],
    "crown": [
-    0.74,
-    0.72,
-    0.66
+    0.8,
+    0.78,
+    0.71
    ],
-   "note": "White glazed brick, limestone trim."
+   "note": "White glazed brick, Indiana limestone trim (The Record North Shore; the photographs of 1943 and today)."
   },
-  "lit_at_night": "Not known.",
+  "lit_at_night": "Not known [ASSUMED: the tower's windows and a share of the laboratories' and offices'].",
   "distance_from_track_m": 215,
   "side": "west",
   "route_chainage_m": 26120,
   "sources": [
-   "https://www.therecordnorthshore.org/2025/11/19/history-by-design-streamlining-in-skokie/",
-   "https://www.openstreetmap.org/way/236327868"
+   "Architectural Record, June 1943, pp. 49-56, \"Laboratory for Modern Medicine\": Herbert G. Banse, architect; plans of the basement and three floors; photographs by Hedrich-Blessing of the front, the tower, the west end and the rear (usmodernist.org/AR/AR-1943-06.pdf)",
+   "https://www.therecordnorthshore.org/2025/11/19/history-by-design-streamlining-in-skokie/ (white glazed brick, Indiana limestone trim; a five-acre site; 1941)",
+   "Cook County lidar surface model, 2022 (Illinois State Geological Survey, IL_Cook_DSM_2022 and IL_Cook_DTM_2022): today's roofs, which keep the 1942 building's within them",
+   "https://www.openstreetmap.org/way/236327868",
+   "Illinois Digital Archives, Skokie History Project (skokiepo02): item 1994, the works from the north-west about 1965; item 2249, the Searle Parkway paving plan of 1941 (W.P.A. project 20128: 540 ft of roadway east from Niles Avenue, ending short of the railway)",
+   "https://www.landmarks.org/?p=9892 (photographs of 2006)",
+   "the Cook County air photograph of 1938-39 (ISGS): the ground still open"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "What was added after 1950 is left out: today's building is about 24 m longer at each end and deeper at the west, with later blocks to the south; the curved canopy over the doors is not on the photographs of 1943. The record stood at the middle of today's outline, 13.5 m south and 1.5 m west of the 1942 building's middle. ESTIMATED: windows' levels and sizes (from the photographs); the chimney's height; the lettering's size and place on the east wall of the second storey (the 1943 photograph of the rear shows G. D. SEARLE & CO. there). ASSUMED: the loading dock's doors at the east end from the first-floor plan; which windows are lit after dark; the lawn's bounds; the trees along the walls as young as in 1943.",
+  "model": {
+   "kind": "searle",
+   "plan_m": [
+    84,
+    44
+   ],
+   "grid_deg": -0.5,
+   "note": "src/skokie.cpp: the three storeys as the plans of 1943 have them, the tower, the chimney, the terrace's shelter, the lettering on the east wall, the entrance walk and the rows of young trees along the walls"
+  },
+  "grounds": {
+   "ew_m": 150,
+   "ns_m": 104,
+   "offset_east_m": 0,
+   "offset_south_m": -6,
+   "note": "the five-acre lawn [its bounds ASSUMED: from Searle Parkway to 30 m behind the building and 33 m beyond each end]"
+  }
  },
  {
   "rank": 43,
   "name": "St. Peter's Catholic Church, Skokie (Niles Center)",
   "made_by": "B",
-  "name_today": "St. Peter Catholic Church",
-  "address": "8116 Niles Center Rd, Skokie",
+  "name_today": "St. Peter Catholic Church (SS. Peter and Lambert parish)",
+  "address": "8116 Niles Center Rd, Skokie: in the fork of Lincoln Avenue and Niles Center Road",
   "lat": 42.02836,
   "lon": -87.75455,
-  "coord_basis": "OSM way 183535252 bbox centre",
+  "coord_basis": "OSM way 183535252 bbox centre; the model stands by the lidar surface of 2022 (its body's middle 0.45 m east and 0.9 m north of this)",
   "year": 1894,
   "demolished": null,
-  "height_ft_cited": null,
-  "height_m": 16.0,
-  "top_m": 45.0,
+  "height_ft_cited": 150,
+  "height_m": 18.9,
+  "top_m": 45.7,
   "floors": 1,
   "storeys": 1,
   "plan": {
-   "ew_m": 20,
-   "ns_m": 42,
-   "shape": "nave about 20 x 36 m, axis north-south, with a square tower projecting at the south (entrance) end",
-   "note": "Parish founded 1868, church rebuilt 1894 (sourced, thin). OSM footprint 19 x 41 m with an 8 x 6 m projection at the south end taken to be the tower. Heights [estimated]."
+   "ew_m": 19,
+   "ns_m": 43,
+   "shape": "a hall 17.4 m wide and 29 m long under one roof, a cross gable at its north end, a five-sided chancel beyond; a tower 5.4 m square standing out of the middle of the south front",
+   "note": "Heinrich J. Schlacks, architect, 1893-94: \"143 feet long by 53 feet wide and a steeple 150 feet high\", of \"Milwaukee\" brick (the parish history of 1994). Roofs and walls measured on the lidar surface of 2022."
   },
-  "description": "The old German parish church of Niles Center: red brick Gothic Revival with a single central front tower and tall slated/shingled broach spire - with the village water tank the tallest thing in downtown Skokie in 1950. About 535 m west of the track, seen across the Searle lawns and the low village roofs.",
+  "description": "The old German parish church of Niles Center, by Henry Schlacks, 1894: cream Milwaukee brick weathered grey-buff, Gothic, a steep slate roof with a cross gable and a spirelet at its north end, and a buttressed tower in the middle of the front carrying a slated spire to 150 ft, the tallest thing in the village with its water tank. It closes the view up Lincoln Avenue from Oakton Street; from the train, 535 m to the east, the spire stands over the roofs behind the Searle works.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 11,
-    "ew_m": 20,
-    "ns_m": 36,
-    "offset_east_m": 0,
-    "offset_south_m": -3,
+    "to_m": 10.0,
+    "ew_m": 18.3,
+    "ns_m": 29.4,
+    "offset_east_m": 0.5,
+    "offset_south_m": -0.9,
     "shape": "box",
-    "note": "nave [estimated]"
+    "note": "the body, to the top of its walls"
    },
    {
-    "from_m": 11,
-    "to_m": 16,
-    "ew_m": 20,
-    "ns_m": 36,
-    "offset_east_m": 0,
-    "offset_south_m": -3,
+    "from_m": 10.0,
+    "to_m": 18.9,
+    "ew_m": 18.3,
+    "ns_m": 29.4,
+    "offset_east_m": 0.5,
+    "offset_south_m": -0.9,
     "shape": "pyramid",
-    "note": "roof [estimated]"
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 25,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 0,
-    "offset_south_m": 18,
+    "to_m": 10.0,
+    "ew_m": 18.9,
+    "ns_m": 9.7,
+    "offset_east_m": 0.8,
+    "offset_south_m": -10.7,
     "shape": "box",
-    "note": "front tower [estimated]"
+    "note": "the transept"
    },
    {
-    "from_m": 25,
-    "to_m": 45,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 0,
-    "offset_south_m": 18,
+    "from_m": 0,
+    "to_m": 12.4,
+    "ew_m": 8.6,
+    "ns_m": 7.3,
+    "offset_east_m": 1.0,
+    "offset_south_m": -18.8,
+    "shape": "box",
+    "note": "the apse"
+   },
+   {
+    "from_m": 0,
+    "to_m": 3.9,
+    "ew_m": 5.1,
+    "ns_m": 6.9,
+    "offset_east_m": 7.9,
+    "offset_south_m": -18.5,
+    "shape": "box",
+    "note": "an annex"
+   },
+   {
+    "from_m": 0,
+    "to_m": 26.6,
+    "ew_m": 5.6,
+    "ns_m": 5.6,
+    "offset_east_m": -0.1,
+    "offset_south_m": 16.6,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 26.6,
+    "to_m": 45.7,
+    "ew_m": 5.6,
+    "ns_m": 5.6,
+    "offset_east_m": -0.1,
+    "offset_south_m": 16.6,
     "shape": "spire",
-    "note": "spire [estimated height]"
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 0,
+    "to_m": 19.3,
+    "ew_m": 1.3,
+    "ns_m": 1.3,
+    "offset_east_m": 7.2,
+    "offset_south_m": -16.0,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
    }
   ],
   "colours": {
    "walls": [
-    0.52,
-    0.27,
-    0.2
+    0.66,
+    0.6,
+    0.47
    ],
    "crown": [
-    0.3,
-    0.31,
-    0.33
+    0.27,
+    0.29,
+    0.31
    ],
-   "note": "Red brick, stone trim, dark spire."
+   "note": "Cream (\"Milwaukee\") brick, weathered; stone dressings; slate [the tones ESTIMATED: the period photographs are black and white]."
   },
-  "lit_at_night": "Not known.",
+  "lit_at_night": "Its stained glass glows from within as the other modelled churches' does [ASSUMED]; the spire is not lit.",
   "distance_from_track_m": 535,
   "side": "west",
   "route_chainage_m": 26150,
   "sources": [
-   "https://skokieheritagemuseum.omeka.net/exhibits/show/skokie-history-faqs/two-stpeter-churches",
+   "St. Peter Catholic Church, Skokie, Illinois: Building God's Community of Faith, 1868-69 to 1993-94 (1994), chapter 4 (Illinois Digital Archives, skokiepo02, item 3152)",
+   "Skokie Heritage Museum, Historic Skokie Walking Tour (https://www.skokieparks.org/downloads/pdfs/WalkingTour.pdf)",
+   "Illinois Digital Archives, skokiepo02: item 1606 (air photograph before 1952), 2070 (postcard about 1900), 1624 (Lincoln Avenue, 1930s)",
+   "Cook County lidar surface model, 2022 (Illinois State Geological Survey)",
    "https://www.openstreetmap.org/way/183535252"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "Modelled in full (data/churches.json, src/church.cpp); its tiers here are written from that model by tools/church_tiers.py. The record had it of red brick with a spire to 45 m by guess: the brick is cream, the height the plans' 150 ft.",
+  "belfry_m": 20
  },
  {
   "rank": 26,

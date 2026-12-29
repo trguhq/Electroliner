@@ -520,9 +520,10 @@ void facets(MeshBuilder& mb, double u, double v, const double* rr, const double*
         }
 }
 // what one face of a stage carries, between y0 and y1
-void stage_item(Ctx& x, const TFace& f, const SkyChStage& st, double y0, double y1, bool round, int seed, Col wall) {
+void stage_item(Ctx& x, const TFace& f, const SkyChStage& st, double y0, double y1, bool round, int seed, Col wall, bool front) {
     MeshBuilder& mb = *x.mb; const Wall& wl = f.wl; const double fw = f.fw, h = y1 - y0; const int n = st.n < 1 ? 1 : st.n;
     int kind = st.face;
+    if (kind == CF_ROSE) { if (!front) return; kind = CF_ROUND; }      // (a wheel window in the front face alone)
     if (!f.cardinal) {        // an octagon's corner faces: a narrow louvre where the others have openings or clocks
         if (kind == CF_LOUVRE || kind == CF_CLOCK || kind == CF_OPEN) { louvre(mb, wl, fw / 2, fw * 0.26, y0 + h * 0.2, y0 + h * 0.74, round, x.trim); }
         return;
@@ -605,7 +606,7 @@ double stage(Ctx& x, const SkyChTower& t, int k, double u, double v, double w, d
         face(mb, wl.W(0, y0), wl.W(fw, y0), wl.W(fw, y1), wl.W(0, y1), wc, wl.n);
         if (LOD >= 1) {       // (windows above the church's own walls look into the tower, not the nave: no light in them after dark)
             UNLIT_GLASS = t.y0 > 0.5 || y0 > x.s->eave + x.s->clere - 0.5;
-            stage_item(x, f[i], st, y0, y1, round, k * 37 + i * 5, wall); UNLIT_GLASS = false;
+            stage_item(x, f[i], st, y0, y1, round, k * 37 + i * 5, wall, i == 0); UNLIT_GLASS = false;
         }
     }
     if (st.face == CF_OPEN && LOD >= 1) {       // the belfry's floor and ceiling, and a bell hanging in it
@@ -2193,29 +2194,31 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
     // ---- the transept: its arms' walls, a great window in each end, the roof across ----
     if (s.trD > 0) {
         const double hd = s.trD / 2, hs = s.trSpan / 2;
+        // (arms that stand higher than the side walls under a steeper roof of their own, where the record says so: skyline.h)
+        const double yTr = s.trEave > 0 ? s.trEave : yTop, trRise = s.trRise > 0 ? s.trRise : m_min(s.rise * hd / rhw, s.rise * 0.95);
         for (int side = -1; side <= 1; side += 2) {
             // the end wall
             Wall we = side > 0 ? Wall{P(s.trU + hd, hs, 0), A * -1.0, N} : Wall{P(s.trU - hd, -hs, 0), A, N * -1.0};
-            double ww = s.trWinW > 0 ? s.trWinW : m_min(s.trD * 0.36, 5.0), ys = s.sill, top = yTop - (s.trWinW > 0 ? 0.3 : 1.5) + (s.trWinW > 0 && !s.round ? ww * 0.25 : 0);
+            double ww = s.trWinW > 0 ? s.trWinW : m_min(s.trD * 0.36, 5.0), ys = s.sill, top = yTr - (s.trWinW > 0 ? 0.3 : 1.5) + (s.trWinW > 0 && !s.round ? ww * 0.25 : 0);
             Op e = {hd, ww, ys, top - (s.round ? ww / 2 : ww * 0.866), s.round ? OP_ROUND : OP_POINTED, s.trWinW > 0 ? 5 : 3, 950 + side};
-            const double riseE = m_min(s.rise * hd / rhw, s.rise * 0.95);
-            if (top_of(e) > yTop - 0.2) {      // a great window rising into the gable: the wall up to the eaves with the window cut, then the gable round its head
-                if (LOD == 0) face(mb, we.W(0, y0), we.W(s.trD, y0), we.W(s.trD, yTop), we.W(0, yTop), x.wall, N * side);
+            const double riseE = trRise;
+            if (top_of(e) > yTr - 0.2) {      // a great window rising into the gable: the wall up to the eaves with the window cut, then the gable round its head
+                if (LOD == 0) face(mb, we.W(0, y0), we.W(s.trD, y0), we.W(s.trD, yTr), we.W(0, yTr), x.wall, N * side);
                 else {
-                    Op e2 = e; holed(mb, we, 0, s.trD, y0, yTop, &e2, 1, x.wall);
+                    Op e2 = e; holed(mb, we, 0, s.trD, y0, yTr, &e2, 1, x.wall);
                     reveal(mb, we, e, 0, GLASS_D, scale(x.trim, 0.92)); archivolt(mb, we, e, 0.3, 0.07, x.trim); glazing(mb, we, e, GLASS_D, LOD == 2, x.pal, x.trim);
                 }
-                const double hwin = LOD == 0 ? 0 : e.w / 2, tp = LOD == 0 ? yTop : m_min(top_of(e), yTop + riseE * (1 - hwin / hd) - 0.05), g = yTop + riseE * (1 - hwin / hd);
-                tri(mb, we.W(0, yTop), we.W(hd - hwin, yTop), we.W(hd - hwin, g), x.wall, N * side);
-                tri(mb, we.W(s.trD, yTop), we.W(hd + hwin, yTop), we.W(hd + hwin, g), x.wall, N * side);
+                const double hwin = LOD == 0 ? 0 : e.w / 2, tp = LOD == 0 ? yTr : m_min(top_of(e), yTr + riseE * (1 - hwin / hd) - 0.05), g = yTr + riseE * (1 - hwin / hd);
+                tri(mb, we.W(0, yTr), we.W(hd - hwin, yTr), we.W(hd - hwin, g), x.wall, N * side);
+                tri(mb, we.W(s.trD, yTr), we.W(hd + hwin, yTr), we.W(hd + hwin, g), x.wall, N * side);
                 if (hwin > 0) face(mb, we.W(hd - hwin, tp), we.W(hd + hwin, tp), we.W(hd + hwin, g), we.W(hd - hwin, g), x.wall, N * side);
-                tri(mb, we.W(hd - hwin, g), we.W(hd + hwin, g), we.W(hd, yTop + riseE), x.wall, N * side);
+                tri(mb, we.W(hd - hwin, g), we.W(hd + hwin, g), we.W(hd, yTr + riseE), x.wall, N * side);
             } else {
-                wall_run(x, we, s.trD, y0, yTop, &e, 1, yi);
-                tri(mb, P(s.trU - hd, side * hs, yTop), P(s.trU + hd, side * hs, yTop), P(s.trU, side * hs, yTop + riseE), x.wall, N * side);
+                wall_run(x, we, s.trD, y0, yTr, &e, 1, yi);
+                tri(mb, P(s.trU - hd, side * hs, yTr), P(s.trU + hd, side * hs, yTr), P(s.trU, side * hs, yTr + riseE), x.wall, N * side);
             }
             if (LOD >= 1) for (int sd = 0; sd < 2; sd++) {       // the gable's coping
-                V3 a = we.W(sd ? s.trD + 0.2 : -0.2, yTop - 0.15, -0.2), b = we.W(hd, yTop + riseE + 0.25, -0.2);
+                V3 a = we.W(sd ? s.trD + 0.2 : -0.2, yTr - 0.15, -0.2), b = we.W(hd, yTr + riseE + 0.25, -0.2);
                 face(mb, a, b, b + UP * 0.4, a + UP * 0.4, x.trim, N * side);
             }
             if (s.trWing > 0) for (int e3 = -1; e3 <= 1; e3 += 2) {       // lower wings either side of the arm, under lean-to roofs
@@ -2235,8 +2238,12 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
                 double u = s.trU + e2 * hd;
                 Wall ws = e2 > 0 ? (side > 0 ? Wall{P(u, hw, 0), N, A} : Wall{P(u, -hs, 0), N, A}) : (side > 0 ? Wall{P(u, hw, 0), N, A * -1.0} : Wall{P(u, -hs, 0), N, A * -1.0});
                 double len = hs - hw; Op o2 = {len / 2, m_min(len * 0.3, s.winW * 1.2), s.sill, s.sill + s.winH - (s.round ? s.winW * 0.6 : s.winW * 1.04), s.round ? OP_ROUND : OP_POINTED, 2, 960 + side * 3 + e2};
-                wall_run(x, ws, len, y0, yTop, &o2, len > o2.w + 1.5 ? 1 : 0, yi);
-                if (LOD >= 1) box(mb, e2 > 0 ? u : u - 0.45, e2 > 0 ? u + 0.45 : u, side > 0 ? hw : -hs, side > 0 ? hs : -hw, yTop - 0.6, yTop, x.trim, x.trim);
+                if (len > 0.05) wall_run(x, ws, len, y0, yTr, &o2, len > o2.w + 1.5 ? 1 : 0, yi);
+                if (LOD >= 1 && len > 0.05) box(mb, e2 > 0 ? u : u - 0.45, e2 > 0 ? u + 0.45 : u, side > 0 ? hw : -hs, side > 0 ? hs : -hw, yTr - 0.6, yTr, x.trim, x.trim);
+                if (yTr > yTop + 0.05) {      // a higher arm: its side wall where it stands over the main roof, from the side wall in to where that roof reaches its eaves
+                    const double vE = rhw * (1 - (yTr - yTop) / s.rise);
+                    if (vE < hw) tri(mb, P(u, side * hw, yTop), P(u, side * hw, yTr), P(u, side * m_max(vE, 0.0), yTr), x.wall, A * e2);
+                }
             }
             if (x.in && LOD == 2) {
                 MeshBuilder& in2 = *x.in; double T = x.T, v0 = side > 0 ? hw - T : -hs + T, v1 = side > 0 ? hs - T : -hw + T;
@@ -2248,11 +2255,13 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
         }
         // its roof over the arms, running into the nave's roof in valleys (from the eaves' corners up to where its ridge meets
         // the nave's slope), so that nothing of it crosses the nave inside
-        const double riseT = m_min(s.rise * hd / rhw, s.rise * 0.95), vmeet = rhw * (1 - riseT / s.rise), e = 0.5;
+        // (a higher arm's roof meets the main one where that has risen to its eaves, and its ridge where that has risen to its ridge)
+        const double riseT = trRise, vmeet = m_max(0.0, rhw * (1 - (yTr + riseT - yTop) / s.rise)), e = 0.5;
         for (int side = -1; side <= 1; side += 2)
             for (int su = -1; su <= 1; su += 2) {
-                double ue = s.trU + su * (hd + e), ye = yTop - e * riseT / hd;
-                V3 a0 = P(ue, side * (hs + e), ye), a1 = P(ue, side * rhw, ye), r1 = P(s.trU, side * vmeet, yTop + riseT), r0 = P(s.trU, side * (hs + e), yTop + riseT);
+                double ue = s.trU + su * (hd + e), ye = yTr - e * riseT / hd;
+                const double vE = m_max(vmeet, rhw * (1 - m_max(0.0, ye - yTop) / s.rise));
+                V3 a0 = P(ue, side * (hs + e), ye), a1 = P(ue, side * vE, ye), r1 = P(s.trU, side * vmeet, yTr + riseT), r0 = P(s.trU, side * (hs + e), yTr + riseT);
                 face(mb, a0, a1, r1, r0, su > 0 ? scale(x.roof, 0.92) : x.roof, UP + A * (su * riseT / hd));
             }
     }

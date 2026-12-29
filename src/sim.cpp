@@ -2193,7 +2193,9 @@ static void init_tables() {
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
 }
+static double landmark_ground(double x, double z) { return world_ground(*g->world.route, x, z); }      // (skyline.h, skyline_ground_at)
 static void landmark_place(int b) {
+    skyline_ground_at = landmark_ground;
     g->skyPos[b] = skyline_position(b);
     // Each stands on its own ground where the map has it (Kenosha's depot is 10 m above the Loop's streets, Racine's 17 m),
     // its walls going down as far as the ground falls away under it (7 m under Pabst's brewhouses); beyond the mapped
