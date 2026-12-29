@@ -686,6 +686,37 @@ static void test_lit_seen() {
     for (MeshBuilder& b : m) for (int i = 0; i < b.v.n; i++) { const float* n = b.v[i].n; const double l = m_sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); all++; if (!lit_seen(l) || mark_of(l)) bad++; }
     CHECK(all > 1000 && bad == 0, "every strut and wire of a high-tension tower is lit on the side one sees (%d of %d points are not)", bad, all);
 }
+// The flying camera (src/sim.cpp): it begins where the view was, or from inside the train where it was left, never from the cab, and is moved by the camera keys; it keeps its place beside the moving
+// train, round curves too, above the ground and within its reach. While it is flown the train keeps its lever and answers to none of its own keys; afterwards it is driven from there, and the view is one more in the camera key's round.
+static void test_flying() {
+    sim_init(); Sim& s = sim_get(); sim_configure(0, 27, 1950, 157, 10 * 3600, 1); const RouteData& rd = *s.world.route; Train& t = s.train; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true;
+    auto run = [&](double sec, double v) { for (double q = 0; q < sec; q += 1.0 / 60) { if (v >= 0) t.v = v; sim_step(1.0 / 60); } };
+    auto tap = [&](int k) { sim_key(k, 1); sim_key(k, 0); }; auto hold = [&](int k, double sec, double v) { sim_key(k, 1); run(sec, v); sim_key(k, 0); run(1.2, v); };
+    auto by_train = [&]() { const Placement b = train_body_placement(t, rd, 3); const V3 d = s.flyEye - b.o; return V3{dot(d, b.x), dot(d, b.y), dot(d, b.z)}; };      // from its last car, in that car's axes
+    t.s = 40600; t.lever = 0; sim_key(KEY_POWER, 1); run(0.8, 28); tap(KEY_FLY); CHECK(!sim_flying() && s.camera == CAM_CAB, "the flying camera is offered in the cab"); tap(KEY_CAMERA); run(0.05, 28); const double lever = t.lever; tap(KEY_FLY);
+    CHECK(sim_flying() && s.camera == CAM_FLY && !s.keyPower && lever > 0.2, "the flying camera is not on, or the power key is still down (lever %.2f)", lever);
+    const int TRAINS[] = {KEY_POWER, KEY_BRAKE, KEY_HORN, KEY_EMERGENCY, KEY_CAMERA, KEY_ENDS, KEY_BELL}, AWAY[] = {KEY_CAM_LEFT, KEY_CAM_DOWN, KEY_CAM_BACK, KEY_CAM_UP};
+    for (int k : TRAINS) { sim_key(k, 1); run(0.3, 28); }
+    CHECK(t.lever == lever && !t.emergency && !s.keyHorn && !s.bell && s.camera == CAM_FLY && t.dir == 1, "while the camera is flown a driving key did something: lever %.2f from %.2f", t.lever, lever);
+    const V3 at = by_train(); double off = 0; for (int q = 0; q < 200; q++) { run(1, 28); off = m_max(off, length(by_train() - at)); }
+    CHECK(at.z > 15 && at.z < 40 && at.y > 3 && off < 0.6, "the flying camera begins %.1f m behind the last car's middle and strays up to %.2f m beside a moving train", at.z, off);
+    hold(KEY_CAM_LEFT, 2, 28); const V3 l = by_train(); hold(KEY_CAM_UP, 3, 28); const V3 u = by_train(); hold(KEY_CAM_FWD, 2, 28); const V3 f = by_train();
+    CHECK(l.x < at.x - 10 && l.x > at.x - 25 && m_abs(l.z - at.z) < 2 && u.y > l.y + 10 && f.z < u.z - 12, "the keys move it %.1f to the left, %.1f up, %.1f forward", at.x - l.x, u.y - l.y, u.z - f.z);
+    sim_key(KEY_CAM_FAST, 1); double low = 1e9, far = 0;
+    for (int k : AWAY) { sim_key(k, 1); for (int q = 0; q < 60 * 12; q++) { run(1.0 / 60, 28); low = m_min(low, s.flyEye.y - m_max(world_ground(rd, s.flyEye.x, s.flyEye.z), LAKE_SURFACE)); double d = 1e9; for (int c = 0; c < 4; c++) { const V3 w = s.flyEye - train_body_placement(t, rd, c).o; d = m_min(d, m_sqrt(w.x * w.x + w.z * w.z)); } far = m_max(far, d); } sim_key(k, 0); }
+    sim_key(KEY_CAM_FAST, 0); CHECK(low > 0.45 && far > 200 && far < 310, "the flying camera came to %.2f m above the ground, and %.0f m from the train", low, far);
+    tap(KEY_AIM); { const V3 to = normalize(train_frame(t, rd, 2).p + V3{0, 2.6, 0} - s.flyEye); CHECK(dot(to, s.flyLook) > 0.998, "told to look at the driver's place, it looks %.1f degrees past it", acos(dot(to, s.flyLook)) * 180 / PI); }
+    const double was = t.s; tap(KEY_RESET); run(0.1, 28); CHECK(length(by_train() - at) < 1.0 && m_abs(t.s - was) < 5 && sim_flying(), "back to the train: %.1f m from where it began; the train %.0f m on", length(by_train() - at), t.s - was);
+    const V3 look = s.flyLook; s.lookYaw = 0.5; tap(KEY_FLY); run(0.1, 28); const V3 left = by_train(); CHECK(!sim_flying() && s.camera == CAM_FLY && s.lookYaw == 0.5 && length(left - at) < 1.0, "flown no longer, the view did not stay");
+    sim_key(KEY_BRAKE, 1); run(0.5, 28); sim_key(KEY_BRAKE, 0); CHECK(t.lever < lever - 0.2, "the brake does nothing after the camera was flown: lever %.2f", t.lever);
+    tap(KEY_FLY); CHECK(sim_flying() && s.lookYaw == 0 && m_abs(dot(s.flyLook, look) - m_cos(0.5) * (look.x * look.x + look.z * look.z) - look.y * look.y) < 0.02, "flown again, it does not look where it looked"); tap(KEY_FLY);
+    tap(KEY_CAMERA); CHECK(s.camera == CAM_CAB, "the camera key after the flown view gives view %d", s.camera); for (int k = 0; k < CAM_LOUNGE; k++) tap(KEY_CAMERA);
+    CHECK(s.camera == CAM_LOUNGE, "view %d", s.camera); tap(KEY_FLY); run(0.1, 28); CHECK(sim_flying() && length(by_train() - left) < 1.0, "from inside the train the flying camera does not begin where it was left, but %.1f m from there", length(by_train() - left)); tap(KEY_FLY);
+    tap(KEY_CAMERA); for (int k = 0; k < CAM_COUNT; k++) tap(KEY_CAMERA); CHECK(s.camera == CAM_FLY, "the flown view is not the last of the camera key's round, but view %d", s.camera); for (int k = 0; k < 3; k++) tap(KEY_CAMERA);
+    CHECK(s.camera == CAM_SIDE, "view %d", s.camera); tap(KEY_FLY); run(0.05, 28); const V3 sd = s.flyEye - train_frame(t, rd, -13).p; CHECK(m_abs(length(sd) - m_sqrt(12 * 12 + 2.3 * 2.3)) < 0.4, "from the lineside view it begins %.1f m from the track there", length(sd));
+    sim_reset_camera(); CHECK(!sim_flying() && s.camera == CAM_CAB, "a new run does not begin in the cab"); WORLD_NO_BUILD = built;
+    printf("flying camera: strays %.2f m beside a train at 28 m/s for 200 s; %.2f m above the ground at the least, %.0f m from the train at most\n", off, low, far);
+}
 // The North Shore's other lines: each course lies on rails that are drawn, at their height, without steps or kinks; and
 // the trains keep to them by the clock
 static void test_branches() {
@@ -882,7 +913,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
