@@ -60,6 +60,7 @@ def at_along(p, d):
     u = (d - a[i]) / max(a[i + 1] - a[i], 1e-9); t = p[i + 1] - p[i]
     return p[i] + t * u, t / max(np.linalg.norm(t), 1e-9)
 
+NOTES = []          # what fillet() had to give way on, for main() to say
 def fillet(V, R, step=2.5):
     """the polyline through the corners V with each inner corner rounded on its radius R[i] (0: left sharp), a point every `step`"""
     V = [np.asarray(v, float) for v in V]; out = [V[0]]; prev_end = V[0]
@@ -70,8 +71,14 @@ def fillet(V, R, step=2.5):
         d1 /= l1; d2 /= l2; cosd = float(np.clip(d1 @ d2, -1, 1)); delta = math.acos(cosd)
         if delta < 1e-4: out.append(b); prev_end = b; continue
         T = R[i] * math.tan(delta / 2)
-        if T > l1 + 1e-6 or T > l2 * (1.0 if i == len(V) - 2 else 0.5) + 1e-6:
-            raise ValueError('corner %d: a curve of %.0f m needs %.1f m of straight, there are %.1f and %.1f' % (i, R[i], T, l1, l2))
+        room = min(l1, l2 * (1.0 if i == len(V) - 2 else 0.5))
+        if T > room + 1e-6:
+            # (the measures are along our own line: where that has been re-laid a corner may turn a little more than it did and its
+            # curve no longer fit the straight it was given. Within a quarter the curve is drawn on the largest radius that fits, and
+            # said; beyond that the design itself is wrong)
+            if T > room * 1.34: raise ValueError('corner %d: a curve of %.0f m needs %.1f m of straight, there are %.1f and %.1f' % (i, R[i], T, l1, l2))
+            NOTES.append('corner %d: its curve of %.0f m drawn on %.0f m, the straight being %.1f m for the %.1f m it needs' % (i, R[i], R[i] * room / T * 0.999, room, T))
+            R = list(R); R[i] = R[i] * room / T * 0.999; T = R[i] * math.tan(delta / 2)
         p1 = b - d1 * T; p2 = b + d2 * T
         sgn = 1.0 if d1[0] * d2[1] - d1[1] * d2[0] > 0 else -1.0                  # turning towards its right (x east, z south) or its left
         n1 = np.array([-d1[1], d1[0]]) * sgn; ctr = p1 + n1 * R[i]
@@ -129,6 +136,8 @@ def main():
         g = place.get('ground')
         if g and g.get('poly_design'): g['poly'] = [[round(v, 7) for v in L.unproj(corner(L, done, list(c)))] for c in g['poly_design']]
         print('%-38s %2d tracks drawn, %5.0f m; the points on file were within %.2f m of these' % (f, n, sum(arc_len(done[t['name']])[-1] for t in place['tracks'] if 'design' in t or 'parallel' in t), worst))
+        for q in NOTES: print('    ' + q)
+        del NOTES[:]
         if not check:
             with open(fn, 'w') as o: json.dump(place, o, indent=1); o.write('\n')
 

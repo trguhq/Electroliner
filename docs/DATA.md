@@ -13681,3 +13681,60 @@ Asked: "if you click on the version on the title page it will switch to bicycle 
 ## Checks of 0.3.13
 
 Quick tests of the program: none failed. Track, ground, scene and the streaming of the world are as in 0.3.9, so no stretch was driven. In a browser: the page in English on a desk and on phones of three sizes, held both ways, with and without a full-screen button, in the cab, outside, in orbit and flying free; the menus in all 26 languages on a desk and on a phone both ways, a run in German and in Greek; the news light on a first visit, after the news changed, after reading them, in another language and where the browser keeps nothing; a train parked at Roosevelt Road for 80 seconds, its compressor cutting in and out; the version clicked on a desk and on a phone. No page errors. Not tried: a real graphics card, a real iPhone, Safari and Firefox.
+
+## The line on the photographed roadbed (29 December 2026)
+
+The owner asked for the whole line from Howard Street north to be gone over against the air photographs, "the general position of
+the trackbed, switches, and stations", major changes only, as far as the street running in Milwaukee. This section is the trackbed's
+place; the stations, the side tracks and the heights have sections of their own.
+
+**Why the line was off.** Howard Street to Dempster Street is the CTA's line, still on the map: exact. North of there the line was
+made from today's map of the abandoned right-of-way with every point less than 15 m off the chord dropped and the corners rounded,
+then moved sideways onto the ground's shelf in four places (`data/roadbed_shift.json`) and laid on its straights south of Milwaukee.
+Dropping the points cut the railroad's curves short, and the mapped ways themselves lie beside the roadbed in places. An earlier
+note here said the line lay "within 5 m of the roadbed but for three places": that was wrong.
+
+**How the track was read.** The two tracks' ballast shows on every period photograph as a light band about 8 m wide. The photograph
+is straightened along our line (rows: metres to the side) and the band followed by its contrast against both flanks, the whole way,
+on each photograph that covers a stretch (Cook County 1938; Lake County 1939, 1946, 1961; the frames of August 1956; Milwaukee
+County 1951). A photograph's own error of place (up to 7 m; each has a steady offset over a mile or two) is taken out by holding
+the line where it is at both ends of a stretch and reading only the change between. Where the band is lost (stations, yards, the
+two junction curves, the curve into Harrison Street) the track was traced by hand on north-up enlargements. Every stretch was then
+looked at with the corrected line drawn on the photograph. Other witnesses (the mapped old ways, today's trail, the high-tension
+towers, the ground's shelf) were plotted beside the readings; where they disagree with a clear photograph the photograph was taken.
+
+**What was laid.** Each stretch was fitted as a smooth sideways shift, then drawn as the railroad would have laid it: the line whose
+curvature changes in straight pieces (straights, curves of one radius, easements) that stays within 0.8 m of the fitted place (6 m
+through the two junction curves, where the tracing is rougher). `data/alignment_1950.json` holds each stretch's middle line of the
+northbound track every 5 m and where it leaves and rejoins the line; `tools/build_route.py` lays each with the number of stations it
+had, so nothing beyond a stretch changes its distance along the line (inside one the stations are up to 3 mm in a metre closer or
+wider). 32.8 km in eleven stretches:
+
+| Stretch | Miles | Moved (+ right going north) | Rests on |
+|---|---|---|---|
+| Northfield | 24.90-26.48 | -7.3 to +14.7 m | 1938; the disused track on today's map agrees |
+| Briergate to Highmoor | 30.61-33.78 | -8.7 to +19.2 m | 1939 and 1946 |
+| Highmoor | 36.20-37.28 | to -8.8 m | 1939 and 1946 |
+| South Upton and Lake Bluff | 38.30-40.60 | to -49.4 m (53 m in all at 40.10 mi) | 1946, traced by hand: our line cut both junction curves short |
+| Approach to North Chicago | 41.78-42.63 | -6.6 to +3.5 m | 1939, 1946, 1961; ends short of the junction's own curve |
+| Beach | 48.97-49.78 | to +9.0 m | 1939, 1946, 1961 |
+| Kenosha | 58.18-61.82 | to +12.0 m | 1956 |
+| Birch | 63.43-65.44 | -10.3 to +4.0 m | 1956 (today's trail disagrees at 64.6-65.0 mi; the photograph is clear) |
+| Racine | 69.18-72.40 | to -18.7 m | 1956, checked on buildings and streets: the track ran in the west part of the boulevard's strip |
+| Oak Creek | 82.68-83.80 | to +9.7 m | 1951 |
+| Harrison Street | 90.29-90.86 | to -12.3 m | 1951, traced by hand; the photograph lies about 4 m west of the street map there, taken out |
+
+The curve radii that come of it (per 100 m): South Upton about 430 to 600 m where the line had one curve of 585 m; Lake Bluff about
+230 to 300 m where it had 96 to 118 m; Northfield, Kenosha and Racine their own gentle curves of 1,200 to 2,200 m.
+
+**Left alone** (within a few metres, or the witnesses disagree): 26.3 to 30.8 mi (the photograph has the track 3 to 5 m east);
+43.5 to 45.4 mi (about 4.5 m east); 63.7 to 64.5 mi (about 5 m); 67.7 to 68.7 mi (5 m either way, the witnesses disagree);
+89.85 to 90.2 mi (about 3 m); the two short bulges of 5 m at the Mundelein connections' bridges (37.9 and 38.24 mi); North Chicago
+Junction itself, which follows the photographed curve; 86.5 to 89.3 mi, re-laid earlier, within 2 m of the 1951 track; and the
+street running north of Harrison Street, where the 1951 photograph has the track up to 13 m off ours at 91.4 to 91.6 mi (not gone
+into: the owner set the street running as the limit). This replaces the decision of 27 December to leave four curves as they were.
+
+**What follows the line.** The yards and spurs are designed in measures along our line (`tools/freight_design.py`) and move with
+it: Northfield's team yard 12.7 m, the Racine interchange 14.9 m, the Nash sidings 6.3 m, the spurs up to 4.1 m, Pettibone 1.8 m.
+Where a re-laid corner turns a little more than it did, that tool now draws the curve on the largest radius that fits and says so
+(the West Line's south switch: 478 m for 600 m).
