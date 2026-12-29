@@ -277,9 +277,10 @@ keys.around = around
 keys.under_over = under, over
 keys.closer_farther = closer, farther
 keys.look_orbit = right-drag around
-# Takes the camera back to where it started, or to the train.
+# Takes the free camera back to the station it started from.
 keys.back_station = back to the station
-keys.back_train = back to the train
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = home
 # Ends the flight of the camera: you drive the train again.
 keys.back_driving = back to driving
 
@@ -302,6 +303,8 @@ pad.ends = Change ends
 pad.map = Map
 pad.sound = Sound
 pad.restart = Restart
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Home position
 pad.menu = Menu
 pad.card = Timetable card
 pad.settings = Settings
