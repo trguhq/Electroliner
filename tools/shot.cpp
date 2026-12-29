@@ -498,6 +498,7 @@ int main(int argc, char** argv) {
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("BED_OLD")) WORLD_BED_OLD = true;            // other railroads' tracks and their beds as up to 0.3.13 (src/world.cpp, track_cut and build_branches): for comparing, with RAILDUMP and the pictures
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
+    if (getenv("OLD_XT")) WORLD_XT_OLD = true;              // level crossings without the rule for other tracks beside ours, as up to 0.3.17 (src/traffic.cpp, signal_stand, build_crossing): for comparing, with XTRACKS and the pictures
     { extern bool TRAFFIC_OLD_RAILS; if (getenv("OLD_RAILS")) TRAFFIC_OLD_RAILS = true; }      // the streets' ungated crossings of our tracks as they were found up to 0.2.79 (src/traffic.cpp): for comparing, with RAILAUDIT, STOPS and the pictures
     sim_init();
     Sim& s = sim_get();
@@ -1999,6 +2000,90 @@ int main(int argc, char** argv) {
         }
         printf("streets' ways over our tracks on the level: %d (at gates %d, without %d, waiting for nothing %d); faults: %d\n", n, kinds[1], kinds[2], kinds[0], bad); return 0;
     }
+    if (getenv("ONSIDE")) {       /* road vehicles that stand on a track beside ours: ONSIDE=hour,s0,s1[,m/s,least seconds,gap]. Trains of ours run north over s0 to s1 one after another, `gap` seconds
+                                     apart (120), each from 900 m before s0, and every tenth of a second each vehicle within 150 m of our line that stands still with some of its length within 1.75 m
+                                     of the middle of a side track as drawn (another railroad's, a siding, a yard's), at the rails' level, is noted. One line for each place where one stood so for
+                                     `least` seconds (1) or longer. With OLD_XT=1: as up to 0.3.17 */
+        double hour = 12, a0 = 0, a1 = 0, tv = 30, least = 1, gap = 120; sscanf(getenv("ONSIDE"), "%lf,%lf,%lf,%lf,%lf,%lf", &hour, &a0, &a1, &tv, &least, &gap);
+        sim_other_trains(false); sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const int NC = traffic_count(*s.traffic);
+        const Frame fa = route_frame(rd, a0), fb = route_frame(rd, a1); static double pc[6 * 20000];
+        const int np = world_side_pieces(rd, fmin(fa.p.x, fb.p.x) - 200, fmin(fa.p.z, fb.p.z) - 200, fmax(fa.p.x, fb.p.x) + 200, fmax(fa.p.z, fb.p.z) + 200, pc, 20000);
+        auto sideTrack = [&](V3 q) { for (int i = 0; i < np; i++) { const double* g = pc + i * 6; if (fabs(q.x - g[0]) > 40 || fabs(q.z - g[1]) > 40) continue; const double dx = g[3] - g[0], dz = g[4] - g[1], l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? fmax(0, fmin(1, ((q.x - g[0]) * dx + (q.z - g[1]) * dz) / l2)) : 0;
+            if (hypot(g[0] + dx * u - q.x, g[1] + dz * u - q.z) < 1.75 && fabs(g[2] + (g[5] - g[2]) * u - q.y) < 1.5) return true; } return false; };
+        struct Stood { double t, s, lat, train; }; std::vector<Stood> on((size_t)NC, Stood{0, 0, 0, 0}); std::map<long, std::pair<int, Stood>> at; int all = 0; double clock = 0;
+        auto close = [&](int i) { Stood& q = on[(size_t)i]; if (q.t >= least) { all++; auto& e = at[(long)floor(q.s / 25 + 0.5)]; e.first++; if (q.t > e.second.t) e.second = q; } q.t = 0; };
+        s.train.dir = 1; for (int k = 0; k < 500; k++) { s.train.s = a0 - 900; s.train.v = 0; s.train.lever = -1; sim_step(0.05); }
+        for (int pass = 0; pass < 3; pass++) for (double x = a0 - 900; x < a1 + 300 + tv * gap; x += tv * 0.1, clock += 0.1) {
+            const double tx = fmin(x, a1 + 2500);      /* (beyond the stretch it runs on out of the way, and the streets have `gap` seconds to themselves) */
+            for (int h = 0; h < 2; h++) { s.train.s = tx + (x < a1 + 2500 ? tv * 0.05 * h : 0); s.train.v = x < a1 + 2500 ? tv : 0; s.train.lever = 0; s.train.dir = 1; sim_step(0.05); }
+            for (int i = 0; i < NC; i++) {
+                bool stands = false; double cs = 0, cl = 0;
+                if (traffic_active(*s.traffic, i) && traffic_car_speed(*s.traffic, i) < 0.05) {
+                    V3 fw; const V3 p = traffic_car(*s.traffic, sc, i, fw); route_locate(rd, p.x, p.z, cs, cl);
+                    if (cs > a0 - 200 && cs < a1 + 200 && fabs(cl) < 150) { double st[18]; traffic_car_state(*s.traffic, i, s.clock, st); for (int e = -2; e <= 2 && !stands; e++) stands = sideTrack(p + fw * (st[17] * e / 2)); } }
+                Stood& q = on[(size_t)i]; if (stands) { if (q.t == 0) q = Stood{0, cs, cl, tx}; q.t += 0.1; } else if (q.t > 0) close(i);
+            }
+        }
+        for (int i = 0; i < NC; i++) if (on[(size_t)i].t > 0) close(i);
+        for (auto& e : at) printf("%.2f mi (s %.0f, %+.1f m from our track): %d vehicles stood on a side track, one for %.1f s (the train %+.0f m from there when it began)\n", e.second.second.s / 1609.344, e.second.second.s, e.second.second.lat, e.second.first, e.second.second.t, e.second.second.train - e.second.second.s);
+        printf("%d vehicles stood on a side track beside s %.0f to %.0f in %.0f s, at %zu places (%d pieces of side track about)\n", all, a0, a1, clock, at.size(), np); return 0;
+    }
+    if (getenv("XBUCKS")) {       /* the crossbucks as the sections set them up (src/world.cpp, build_crossing): XBUCKS=s0,s1. One line each: where along our line and how far out, its crossing, how many
+                                     tracks it guards, and which it is: at a crossing without gates, beyond our gates where another track lies outside them, or at other tracks that are a crossing
+                                     of their own. With OLD_XT=1: as up to 0.3.17 */
+        double a = 0, b = 1e9; sscanf(getenv("XBUCKS"), "%lf,%lf", &a, &b); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; b = fmin(b, route_length(rd));
+        WORLD_XBUCK_LOG = true; world_requality(s.world); for (double at = a; at <= b; at += 600) world_update(s.world, at, 0); WORLD_XBUCK_LOG = false;      /* (every section of the stretch built once, in order) */
+        static double o[6 * 4000]; const int n = world_crossbucks(o, 4000); int kinds[3] = {0, 0, 0}, moved = 0;
+        for (int i = 0; i < n; i++) {
+            const double* q = o + i * 6; double ss, ll; bool twice = false; for (int k = 0; k < i && !twice; k++) twice = fabs(o[k * 6] - q[0]) < 0.01 && fabs(o[k * 6 + 1] - q[1]) < 0.01;
+            if (twice) continue; route_locate(rd, q[0], q[1], ss, ll); const char* name = "no gates"; for (int c = 0; c < sc.ncross; c++) if (fabs(sc.cross[c].s - q[2]) < 40 && sc.cross[c].name) name = sc.cross[c].name;
+            kinds[(int)q[4]]++; moved += q[5] > 0;
+            const V3 P[1] = {V3{q[0], world_stand(rd, q[0], q[1]), q[1]}}; const double side = world_tracks_clear(rd, P, 1, 2.5), own = fmin(fabs(ll), fabs(ll - route_southbound(rd, ss)));
+            printf("%.3f mi (crossing at s %.0f, %s): at s %.1f, %+.1f m from our track, %.1f m from the nearest track's middle; %d tracks; %s%s%s\n", q[2] / 1609.344, q[2], name, ss, ll, fmin(side, own), (int)q[3],
+                   q[4] == 0 ? "a crossing without gates" : q[4] == 1 ? "beyond our gates" : "other tracks, a crossing of their own", q[5] > 0 ? "; moved off a roadway" : "", world_in_roadway(sc, (int)(q[2] / SECTION_LEN), q[0], q[1]) ? "; IN A ROADWAY" : "");
+        }
+        printf("crossbucks: %d (at crossings without gates %d, beyond our gates %d, at other tracks' own crossings %d; moved off a roadway %d)\n", kinds[0] + kinds[1] + kinds[2], kinds[0], kinds[1], kinds[2], moved); return 0;
+    }
+    if (getenv("XTRACKS")) {      /* level crossings where another track lies beside ours (src/traffic.cpp, "other tracks beside ours"): each way a street with traffic crosses our tracks on the level where a
+                                     side track as drawn (another railroad's, a siding, a yard's) is of one crossing with them: the tracks along the street, going its way (metres beyond the middle of
+                                     ours; * one that a train of the C&NW's or a yard move runs on), where the first vehicle's front stands for a train, and how near the middle of a side track 14 m of
+                                     vehicles standing there come (ON: within 2.2 m; AMONG: a track of the crossing lies behind the first vehicle's front). XTRACKS=2: every way, with the side
+                                     tracks within 150 m that are not of the crossing too (in brackets). XTRACKS=3: and every gate's mast, how far it and its lowered arm stand from a side
+                                     track's middle (FOUL: within 2.8 m). With OLD_XT=1: as up to 0.3.17 */
+        static double o[10 * 4000]; const int n = traffic_tool_waits(s.world, *s.traffic, o, 4000), all = atoi(getenv("XTRACKS")); const SceneData& sc = *s.world.scene; int ways = 0, on = 0, between = 0;
+        std::map<int, std::vector<std::pair<double, int>>> moves;      /* each street's crossings of a track that trains are run on: how far along it, the leg */
+        for (int i = 0, total = traffic_move_crossings(*s.traffic, -1, nullptr, nullptr, nullptr, nullptr, nullptr); i < total; i++) { int path, leg; double along, arc; V3 at; traffic_move_crossings(*s.traffic, i, &path, &along, &leg, &arc, &at); moves[path].push_back({along, leg}); }
+        for (int i = 0; i < n; i++) {
+            const double* q = o + i * 10; if (q[4] == 0) continue;
+            static double tr[6 * 48]; const int nt = traffic_tool_tracks(s.world, *s.traffic, (int)q[0], q[2], tr, 48), dir = (int)q[1]; int others = 0;
+            for (int k = 0; k < nt; k++) if (tr[k * 6 + 5] > 0 && tr[k * 6 + 3] >= 10) others++;
+            if (!others && all < 2) continue;
+            const double clear = traffic_tool_clear(s.world, *s.traffic, (int)q[0], dir, q[2], q[6], 14); double lo = 0, hi = 0, behind = 0;
+            for (int k = 0; k < nt; k++) if (tr[k * 6 + 5] > 0 && tr[k * 6 + 3] >= 10) { const double e = tr[k * 6] * dir; lo = fmin(lo, e - tr[k * 6 + 1]); hi = fmax(hi, e + tr[k * 6 + 1]); if (e < -q[6]) behind = fmax(behind, -e); }
+            if (others) { ways++; if (clear < 2.2) on++; else if (behind > 0) between++; }
+            printf("%s %.3f mi (s %.0f) street %d class %d going %+d, %.0f degrees off the line, %s%s: tracks", !others ? "     " : clear < 2.2 ? "ON   " : behind > 0 ? "AMONG" : "clear", q[3] / 1609.344, q[3], (int)q[0], (int)q[9], dir, acos(fmin(1, q[8])) * 180 / 3.14159265,
+                   q[4] == 1 ? "gates of " : "no gates", q[5] >= 0 && sc.cross[(int)q[5]].name ? sc.cross[(int)q[5]].name : "");
+            for (int k = dir > 0 ? 0 : nt - 1; k >= 0 && k < nt; k += dir) {
+                const double* t = tr + k * 6; const int id = (int)t[3], kind = (int)t[4]; bool run = false; int leg = -1;
+                for (auto& mv : moves[(int)q[0]]) if (fabs(mv.first - (q[2] + t[0])) < 3) { run = true; leg = mv.second; }
+                if (t[5] == 0 && all < 2) continue;
+                printf(" %s%+.1f %s%s%s", t[5] > 0 ? "" : "(", t[0] * dir, id < 10 ? "ours" : run && leg >= CNW_LEG0 ? "C&NW" : (kind & 16384) ? "NSL" : (kind & (4 | 8388608 | 262144)) ? "yard" : (kind & (524288 | 1048576)) ? "line" : "other", run ? "*" : "", t[5] > 0 ? "" : ")");
+            }
+            printf("; the first vehicle's front %.1f m short of our middle", q[6]);
+            if (others) printf("; side tracks' crossings from %.1f to %+.1f; 14 m of vehicles %.1f m from a side track's middle", lo, hi, clear > 1e8 ? 999.0 : clear);
+            printf("\n");
+        }
+        {   /* the gates' masts and lowered arms against the side tracks as drawn */
+            const RouteData& rd = *s.world.route; int foul = 0;
+            for (int i = 0; i < sc.ncross; i++) for (int k = 0; k < 2; k++) {
+                double len; const Placement p = signal_place(rd, sc.cross[i], k, len); const V3 P[2] = {p.o, p.o + p.x * len}; const double mast = world_tracks_clear(rd, P, 1, 1.5), arm = world_tracks_clear(rd, P, 2, 1.5);
+                double ms, ml; route_locate(rd, p.o.x, p.o.z, ms, ml);
+                if (arm < 2.8 || all >= 3) { foul += arm < 2.8; printf("%s %.3f mi %s: mast %d (%+.1f m from our track) %.1f m from a side track's middle, its lowered arm %.1f m\n", arm < 2.8 ? "FOUL " : "     ", sc.cross[i].s / 1609.344, sc.cross[i].name ? sc.cross[i].name : "", k, ml, mast > 1e8 ? 999.0 : mast, arm > 1e8 ? 999.0 : arm); }
+            }
+            printf("gated crossings: %d; masts or lowered arms within 2.8 m of a side track's middle: %d\n", sc.ncross, foul);
+        }
+        printf("ways over our tracks with a side track of the same crossing: %d; vehicles waiting for a train stand on a side track at %d of them, between tracks at %d\n", ways, on, between); return 0;
+    }
     if (getenv("ONTRACKS")) {     /* road vehicles that stand on our tracks: ONTRACKS=hour,s0,s1[,m/s,least seconds]. A train of ours runs from 900 m before s0 to s1 (northbound at 30 m/s), and every
                                      tenth of a second each vehicle about it that stands still with some of its length within 1.75 m of either track's middle, at the rails' level, is noted. One line for each
                                      that stood so for a second (or the seconds given) or longer: where, for how long, how far off the train was when it began, its street. */
@@ -3245,7 +3330,11 @@ int main(int argc, char** argv) {
                 s.cnw.only = !also; sim_step(0.001); int slot = CNW_MAX_TRAINS - 1;
                 for (; *cp && slot >= 0; slot--) { int trip = 0, used2 = 0; double arc = 0; if (sscanf(cp, "%d,%lf%n", &trip, &arc, &used2) < 2) break; cnw_place(s.cnw, slot, trip, spots_doy(), arc); cp += used2; if (*cp == ';') cp++; }
             }
-            if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = keep; s.train.v = 0; } world_update(s.world, v[0], 0); }
+            if (getenv("SPOTS_RUN")) {      /* (SPOTS_COME="metres,m/s": the train comes up from that far back at that speed and then stands, in place of standing there from the first) */
+                double keep = s.train.s, cm = 0, cv = 0; const bool come = getenv("SPOTS_COME") && sscanf(getenv("SPOTS_COME"), "%lf,%lf", &cm, &cv) == 2;
+                for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { const double at = come ? fmin(keep, keep - cm + cv * tt) : keep; if (come) { s.train.s = at; s.train.v = at < keep ? cv : 0; } sim_step(0.1); s.train.s = at; s.train.v = at < keep ? cv : 0; }
+                s.train.s = keep; s.train.v = 0; world_update(s.world, v[0], 0);
+            }
             if (getenv("SPOTS_CAM")) { s.camCustom = false; s.camera = !strcmp(getenv("SPOTS_CAM"), "cab") ? CAM_CAB : CAM_COACH; }      /* SPOTS_CAM=cab|coach: from inside the player's train instead (the spot's own camera figures are then not used) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);

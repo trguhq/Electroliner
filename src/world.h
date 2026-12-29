@@ -203,6 +203,12 @@ void van_emit(MeshBuilder& mb, V3 o, V3 fwd, int pick, double z);      // a stan
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
+extern bool (*world_gate_mast)(const World& w, const SceneCrossing& c, int k, V3& at);      // set by the simulation: where mast k (0, 1) of a gated crossing's signals stands (false: not known)
+extern bool WORLD_XBUCK_LOG; int world_crossbucks(double* out, int cap);      // (for the tools) the crossbucks set up while the flag is on (six figures each: src/world.cpp)
+extern bool WORLD_XT_OLD;      // for the tools: level crossings without the rule for other tracks beside ours, as up to 0.3.17 (vehicles' waiting places, the gates' masts, the crossbucks)
+int world_tracks_across(const RouteData& rd, const V3* pts, int n, double level, double* out, int cap);      // the tracks as drawn that a street's line crosses at its own level (six figures each: src/world.cpp)
+int world_side_pieces(const RouteData& rd, double x0, double z0, double x1, double z1, double* out, int cap);      // (for the tools) the side tracks as drawn in a box, piece by piece (six figures each)
+double world_tracks_clear(const RouteData& rd, const V3* pts, int n, double level);      // how near a line on the ground comes to the middle of a side track as drawn at its level
 bool world_side_track_in(double x, double z, double tx, double tz, double hl, double hw);      // a drawn side track within the box about (x, z): hl along (tx, tz), hw across
 bool world_side_track_height(const RouteData& rd, double x, double z, double& y);      // (diagnostic) the drawn height of the side track at a place
 double world_side_rail_height(const RouteData& rd, int i);      // the height at which point i of the side tracks (BRANCH_RAILS) is drawn: cars standing on a side track stand at it

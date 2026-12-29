@@ -1683,21 +1683,33 @@ static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3&
     double need = toRight ? SIGNAL_CLEAR - m_min(mastLat, tipLat) : -(TRACK_SPACING + SIGNAL_CLEAR) - m_max(mastLat, tipLat);
     double along = need / ur;                                                     // shift along the road to get clear
     if (along * side < 4) along = side * 4;                                       // and never closer than this to the middle
-    o = f.p + u * along + right * off; x = right * -1.0;
+    x = right * -1.0;
     // on a curve the sums above are only nearly right: step further out along the road until
     // the mast and the tip of the lowered arm both measure clear of the tracks; and the mast off the
     // paving: up to 3 m further over, where its street bends there; if that does not do (a corner on the tracks), further out
     // (until 0.3.3 nothing kept it off: 61 of the 166 masts stood in a roadway)
-    for (int tries = 0, over = 0; tries < 80; tries++) {
-        bool clear = true;
-        V3 pts[2] = {o, o - right * armLen};
-        for (V3 q : pts) { double qs, lat; route_locate(rd, q.x, q.z, qs, lat); if (!(lat > SIGNAL_CLEAR - 0.1 || lat < -(TRACK_SPACING + SIGNAL_CLEAR - 0.1))) clear = false; }
-        const bool paved = clear && world_in_roadway(*g->world.scene, (int)(at / SECTION_LEN), o.x, o.z);
-        if (clear && !paved) break;
-        if (paved && over < 12) { over++; off += 0.25; }
-        else { along += side * 0.5; if (over == 12) { over++; off -= 3; } }
-        o = f.p + u * along + right * off;
-    }
+    // (not yet published) ... and clear of every other track as drawn there, as far from its middle as from ours, where that takes the mast no more than SIGNAL_OUT further out along the
+    // street than our own tracks have it. Nothing had asked: at 52nd Street, Kenosha (61.48 mi), the east mast stood between the rails of the siding 4.5 m outside our track; it stands 4 m
+    // further out now, beyond the siding, and the gate guards all three tracks. Where no such place is that near (Glen Rock Avenue, 45.43 mi: two yard tracks on the slant with the
+    // mouth of another street beyond them) the mast stays where our own tracks have it, and a crossbuck stands beyond the tracks outside it (src/world.cpp, build_crossing).
+    const double SIGNAL_OUT = 10.0;
+    auto stand = [&](bool others, double& al) {                                  // by our own tracks alone, or by the other tracks as well: where, and how far along the street
+        double of = off; al = along; V3 q0 = f.p + u * al + right * of;
+        for (int tries = 0, over = 0; tries < 80; tries++) {
+            bool clear = true;
+            V3 pts[2] = {q0, q0 - right * armLen};
+            for (V3 q : pts) { double qs, lat; route_locate(rd, q.x, q.z, qs, lat); if (!(lat > SIGNAL_CLEAR - 0.1 || lat < -(TRACK_SPACING + SIGNAL_CLEAR - 0.1))) clear = false; }
+            if (clear && others && world_tracks_clear(rd, pts, 2, 1.5) < SIGNAL_CLEAR - 0.1) clear = false;
+            const bool paved = clear && world_in_roadway(*g->world.scene, (int)(at / SECTION_LEN), q0.x, q0.z);
+            if (clear && !paved) break;
+            if (paved && over < 12) { over++; of += 0.25; }
+            else { al += side * 0.5; if (over == 12) { over++; of -= 3; } }
+            q0 = f.p + u * al + right * of;
+        }
+        return q0;
+    };
+    double alOwn, alAll; o = stand(false, alOwn);
+    if (!WORLD_XT_OLD) { const V3 with = stand(true, alAll); if ((alAll - alOwn) * side <= SIGNAL_OUT) o = with; }
 }
 // (worked out once for each: neither the streets nor the tracks move)
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
@@ -1705,6 +1717,11 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
     if (!m.known) { signal_stand(rd, c, k, m.o, m.x, m.len); m.known = true; }
     armLen = m.len; V3 o = m.o; o.y = world_stand(rd, o.x, o.z);
     return {o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
+}
+// (for the world: a crossing's crossbucks stand where a track lies beyond its gates, src/world.cpp)
+static bool gate_mast(const World& w, const SceneCrossing& c, int k, V3& at) {
+    if (!g || &w != &g->world || &c < w.scene->cross || &c >= w.scene->cross + w.scene->ncross) return false;
+    double len; at = signal_place(*w.route, c, k, len).o; return true;
 }
 
 static void crossings_step(double dt) {
@@ -2406,7 +2423,7 @@ static void init_tables() {
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
     line_use(WANT_LINE);
-    world_init(g->world, line_route(), line_scene());
+    world_init(g->world, line_route(), line_scene()); world_gate_mast = gate_mast;
     {   // Tower 12: the curve a CTA train going round the Loop counterclockwise takes from Van Buren up Wabash.
         // Our southbound line turns south there instead; the curve is a quarter circle from where that
         // line runs straight along Van Buren to our northbound track on Wabash.

@@ -1,4 +1,5 @@
 #include "world.h"
+#include "lettering.h"
 #include "ev_stations.h"
 #include "line.h"
 #include "tower18.h"
@@ -3565,6 +3566,10 @@ static double xother_f(const XOther& o, double x, double z) {              // si
 // share_at(n, k, of) up to share_at(n, k + 1, of).
 static int share_at(int n, int k, int of) { return (int)((long long)n * k / of); }
 static V3 XBUCK[64]; static int XBUCK_N = 0;      // crossbucks set up in the section being built (so none is set twice)
+bool WORLD_XBUCK_LOG = false; static Vec<double> XBUCK_LOG;      // (for the tools) every crossbuck set up while the flag is on: x, z, its crossing's place on our line, the tracks it guards, 0 at a crossing without gates, 1 beyond our gates, 2 at other tracks that are a crossing of their own; whether it was moved off a roadway
+int world_crossbucks(double* out, int cap) { int n = 0; for (; n < cap && n * 6 + 5 < XBUCK_LOG.n; n++) for (int k = 0; k < 6; k++) out[n * 6 + k] = XBUCK_LOG[n * 6 + k]; return n; }
+bool (*world_gate_mast)(const World& w, const SceneCrossing& c, int k, V3& at) = nullptr;
+const double XING_GROUP = 32.0;      // tracks whose middles lie no further apart than this along a street are one crossing: 100 ft between the nearer rails (src/traffic.cpp, XT_GROUP)
 static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& road, int roadIndex, const Vec<V3>& pts, const Vec<double>& raw, const XRun& run, Col roadc, V3 anchor, const V3* joints) {
     const RouteData& rd = *w.route;
     static Xing ALL, X; static Vec<V3> C; static Vec<double> G;          // the tracks about the crossing, and what of them matters to the piece in hand
@@ -3644,41 +3649,148 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     const Strip built[5] = {{-hw - X_WALKS, -hw - X_VERGE, WALK, WALK, walkc}, {-hw - X_VERGE, -hw, 0, 0, vergec}, {-hw, hw, lift, lift, roadc}, {hw, hw + X_VERGE, 0, 0, vergec}, {hw + X_VERGE, hw + X_WALKS, WALK, WALK, walkc}};
     const Strip open[3] = {{-hw - edge.out, -hw, 0, lift, vergec}, {-hw, hw, lift, lift, roadc}, {hw, hw + edge.out, lift, 0, vergec}};      // (no walks: the roadway and its shoulders)
     const Strip* const strips = edge.walks ? built : open; const int NS = edge.walks ? 5 : 3;
-    if (!run.gated) {                                                   // no gates or lights here: a crossbuck either side, on the right as the street comes to the track
-        int mc = 0; double best = 1e18;
-        for (int m = 0; m < M; m++) { double d = xing_at(ALL, C[m].x, C[m].z).d; if (d < best) { best = d; mc = m; } }
-        for (int dir = -1; dir <= 1; dir += 2) {
-            // (0.2.30) One sign each way, outside every track: it stands just beyond the last point of the street (within
-            // 45 m of the crossing) that is near a track of the crossing or of the line. It had stood at the first point
-            // clear of the nearest track, which between two tracks well apart put a sign in the middle; where the street's
-            // piece ends on the track there is none this side (the next piece has its own), and none where one stands.
-            auto nearTrack = [&](int q) { V3 r2 = across(q), b2 = C[q] + r2 * (-dir * (hw + 0.5)); return xing_at(ALL, b2.x, b2.z).d < X_HALF + 3.2 || track_clear(*w.route, b2.x, b2.z) < X_HALF + 3.2; };
-            int last = -1;
-            for (int q = mc; q >= 0 && q < M; q += dir) { double ex = C[q].x - C[mc].x, ez = C[q].z - C[mc].z; if (ex * ex + ez * ez > 45.0 * 45.0) break; if (nearTrack(q)) last = q; }
-            if (last < 0) continue;                                       // (0.2.31) this piece of the street does not reach a track: the sign is not its to set
-            for (int m = last + dir; m >= 0 && m < M; ) {
-                V3 r = across(m), b = C[m] + r * (-dir * (hw + 0.5));
-                XAt a = xing_at(ALL, b.x, b.z);
-                bool dup = false;
-                for (int q = 0; q < XBUCK_N; q++) { double ex = XBUCK[q].x - b.x, ez = XBUCK[q].z - b.z; if (ex * ex + ez * ez < 8.0 * 8.0) dup = true; }
-                if (dup) break;
-                if (XBUCK_N < 64) XBUCK[XBUCK_N++] = b;
-                double k = xing_k(a.d); b.y = G[m] * (1 - k) + a.T * k;
-                const Col white = snowed(rgb(0.90, 0.90, 0.87), 0.2), grey = rgb(0.45, 0.45, 0.44);
-                post(mb, b - anchor, 3.0, 0.05, grey);
-                V3 along = C[m] - C[m - dir >= 0 && m - dir < M ? m - dir : m]; along.y = 0;
-                if (dot(along, along) < 1e-6) along = cross(V3{0, 1, 0}, r);
-                along = normalize(along);
-                V3 cc = b - anchor + V3{0, 2.85, 0};
-                for (int arm = -1; arm <= 1; arm += 2) {                // the two boards, seen from both ways along the street
-                    V3 e = (r + V3{0, (double)arm, 0}) * (0.62 / 1.41421356), n = (V3{0, 1, 0} - r * (double)arm) * (0.10 / 1.41421356);
-                    for (int face = -1; face <= 1; face += 2) {
-                        V3 o = cc + along * (face * (0.03 + 0.004 * arm));
-                        if (face > 0) mb.quad(o - e - n, o + e - n, o + e + n, o - e + n, white); else mb.quad(o + e - n, o - e - n, o - e + n, o + e + n, white);
+    // ---- the signs ----
+    // One crossbuck: its post beside the roadway at C[m], dir its side of the crossing (the way out from the tracks along C); tracks: how many tracks it guards. Two or more: the plate with
+    // their number under the boards (an inverted T, 27 by 18 in; its numeral in strokes). ASSUMED for 1950, from the plate of today's manual (docs/DATA.md).
+    auto crossbuck = [&](int m, int dir, V3 b, int tracks) {
+        V3 r = across(m); XAt a = xing_at(ALL, b.x, b.z);
+        double k = xing_k(a.d); b.y = G[m] * (1 - k) + a.T * k;
+        const Col white = snowed(rgb(0.90, 0.90, 0.87), 0.2), grey = rgb(0.45, 0.45, 0.44);
+        post(mb, b - anchor, 3.0, 0.05, grey);
+        V3 along = C[m] - C[m - dir >= 0 && m - dir < M ? m - dir : m]; along.y = 0;
+        if (dot(along, along) < 1e-6) along = cross(V3{0, 1, 0}, r);
+        along = normalize(along);
+        V3 cc = b - anchor + V3{0, 2.85, 0};
+        for (int arm = -1; arm <= 1; arm += 2) {                // the two boards, seen from both ways along the street
+            V3 e = (r + V3{0, (double)arm, 0}) * (0.62 / 1.41421356), n = (V3{0, 1, 0} - r * (double)arm) * (0.10 / 1.41421356);
+            for (int face = -1; face <= 1; face += 2) {
+                V3 o = cc + along * (face * (0.03 + 0.004 * arm));
+                if (face > 0) mb.quad(o - e - n, o + e - n, o + e + n, o - e + n, white); else mb.quad(o + e - n, o - e - n, o - e + n, o + e + n, white);
+            }
+        }
+        if (tracks < 2 || WORLD_XT_OLD) return;
+        // (a plate on each face, proud of the post; every quad's own side is the one that is lit)
+        const V3 up = {0, 1, 0}; const Col ink = rgb(0.10, 0.10, 0.10);
+        for (int face = -1; face <= 1; face += 2) {
+            const V3 o = b - anchor + along * (face * 0.075), rx = r * (double)(-dir * face);      // (rx: to the right as one reads that face)
+            mb.quad(o + rx * -0.345 + up * 1.82, o + rx * 0.345 + up * 1.82, o + rx * 0.345 + up * 2.05, o + rx * -0.345 + up * 2.05, white);
+            mb.quad(o + rx * -0.125 + up * 2.05, o + rx * 0.125 + up * 2.05, o + rx * 0.125 + up * 2.29, o + rx * -0.125 + up * 2.29, white);
+            double gw; const char* gl = glyph((char)('0' + (tracks > 9 ? 9 : tracks)), gw); const double u = 0.17 / 6, th = 0.024; const V3 g0 = o + along * (face * 0.004) + rx * (-gw * u / 2) + up * 2.085; bool pen = false; V3 prev = {0, 0, 0};
+            for (const char* q = gl; q[0]; ) {
+                if (q[0] == ' ') { pen = false; q++; continue; }
+                if (!q[1]) break;
+                const V3 pt = g0 + rx * ((q[0] - 'a') * 0.5 * u) + up * ((q[1] - 'a') * 0.5 * u); q += 2;
+                if (pen) { V3 d = pt - prev; const double l = length(d); if (l > 1e-6) { d = d * (1 / l); const V3 pp = cross(d, along) * (-face * th / 2), ex = d * (th / 2); mb.quad(prev - ex - pp, pt + ex - pp, pt + ex + pp, prev - ex + pp, ink); } }
+                prev = pt; pen = true;
+            }
+        }
+    };
+    if (WORLD_XT_OLD) {
+        if (!run.gated) {                                                   // no gates or lights here: a crossbuck either side, on the right as the street comes to the track
+            int mc = 0; double best = 1e18;
+            for (int m = 0; m < M; m++) { double d = xing_at(ALL, C[m].x, C[m].z).d; if (d < best) { best = d; mc = m; } }
+            for (int dir = -1; dir <= 1; dir += 2) {
+                // (0.2.30) One sign each way, outside every track: it stands just beyond the last point of the street (within
+                // 45 m of the crossing) that is near a track of the crossing or of the line. It had stood at the first point
+                // clear of the nearest track, which between two tracks well apart put a sign in the middle; where the street's
+                // piece ends on the track there is none this side (the next piece has its own), and none where one stands.
+                auto nearTrack = [&](int q) { V3 r2 = across(q), b2 = C[q] + r2 * (-dir * (hw + 0.5)); return xing_at(ALL, b2.x, b2.z).d < X_HALF + 3.2 || track_clear(*w.route, b2.x, b2.z) < X_HALF + 3.2; };
+                int last = -1;
+                for (int q = mc; q >= 0 && q < M; q += dir) { double ex = C[q].x - C[mc].x, ez = C[q].z - C[mc].z; if (ex * ex + ez * ez > 45.0 * 45.0) break; if (nearTrack(q)) last = q; }
+                if (last < 0) continue;                                       // (0.2.31) this piece of the street does not reach a track: the sign is not its to set
+                for (int m = last + dir; m >= 0 && m < M; ) {
+                    V3 r = across(m), b = C[m] + r * (-dir * (hw + 0.5));
+                    bool dup = false;
+                    for (int q = 0; q < XBUCK_N; q++) { double ex = XBUCK[q].x - b.x, ez = XBUCK[q].z - b.z; if (ex * ex + ez * ez < 8.0 * 8.0) dup = true; }
+                    if (dup) break;
+                    if (XBUCK_N < 64) XBUCK[XBUCK_N++] = b;
+                    if (WORLD_XBUCK_LOG) { XBUCK_LOG.push(b.x); XBUCK_LOG.push(b.z); XBUCK_LOG.push(run.sc); XBUCK_LOG.push(0); XBUCK_LOG.push(0); XBUCK_LOG.push(0); }
+                    crossbuck(m, dir, b, 0);
+                    break;
+                }
+            }
+        }
+    } else {
+        // (not yet published) Signs by one rule for every crossing, gated or not, whatever tracks lie in it. The tracks as drawn are taken along the street's own way through the crossing
+        // (a straight line through the crossing's middle on our track): those whose middles lie within XING_GROUP of the next along it are one crossing, and each such crossing has a sign
+        // each way, on the right as the street comes to it, beyond its outermost track: 0.5 m off the roadway, at the first point of the street's line beyond those within X_HALF + 3.2 m
+        // of a track (as since 0.2.30), and off every other street's roadway (the rule of 0.3.3 for the gates' masts). Where our own gates, flashers or wigwag stand outside every track of
+        // their crossing on a side, they are its sign there and nothing is added; where another track lies beyond the mast (the Chicago & North Western's beside ours in the Skokie
+        // Valley, 19 to 25 m off; a siding beyond the gate), a crossbuck stands beyond that track. Until 0.3.17 only a crossing without gates had crossbucks, outside every track within
+        // 45 m; a gated one had nothing beyond its masts, which stand 2.9 m outside our own two tracks.
+        struct Tk { double t; int id; }; Tk tk[24]; int ntk = 0;
+        const V3 cen = run.c; V3 u = run.spot >= 0 && run.spot < XSPOTS.n ? V3{XSPOTS[run.spot].ux, 0, XSPOTS[run.spot].uz} : level(C[M - 1] - C[0]);
+        if (dot(u, u) < 0.5) u = level(C[M - 1] - C[0]);
+        u = normalize(u);
+        for (int i = 0; i < ALL.seg.n; i++) {
+            const XSeg& g = ALL.seg[i]; const double dx = g.bx - g.ax, dz = g.bz - g.az, den = u.x * dz - u.z * dx;
+            if (m_abs(den) < 1e-9) continue;
+            const double t = ((g.ax - cen.x) * dz - (g.az - cen.z) * dx) / den, v = ((g.ax - cen.x) * u.z - (g.az - cen.z) * u.x) / den;
+            if (v < 0 || v >= 1 || m_abs(t) > 130) continue;
+            const int id = ALL.id[g.ci]; bool dup = false;
+            for (int q = 0; q < ntk && !dup; q++) if (m_abs(tk[q].t - t) < 2.0) { dup = true; if (id < tk[q].id) tk[q].id = id; }
+            if (!dup && ntk < 24) tk[ntk++] = Tk{t, id};
+        }
+        for (int a = 1; a < ntk; a++) for (int b = a; b > 0 && tk[b].t < tk[b - 1].t; b--) { const Tk x = tk[b]; tk[b] = tk[b - 1]; tk[b - 1] = x; }
+        const double sgn = dot(C[M - 1] - C[0], u) < 0 ? -1.0 : 1.0, st = m_sqrt(m_max(0.04, 1 - run.ct * run.ct)), W = (X_HALF + 3.2 + (hw + 0.5) * run.ct) / st + 2.5;
+        auto tOf = [&](int q) { return (C[q].x - cen.x) * u.x + (C[q].z - cen.z) * u.z; };
+        const SceneCrossing* gate = nullptr; V3 mast[2]; bool masts = false;
+        if (run.gated) {
+            double best = 40;
+            for (int k = 0; k < w.scene->ncross; k++) if (m_abs(w.scene->cross[k].s - run.sc) < best) { best = m_abs(w.scene->cross[k].s - run.sc); gate = &w.scene->cross[k]; }
+            masts = gate && world_gate_mast && world_gate_mast(w, *gate, 0, mast[0]) && world_gate_mast(w, *gate, 1, mast[1]);
+        }
+        double mid = route_southbound(rd, run.sc); mid = mid >= TRACK_ABSENT ? 0 : mid / 2;
+        auto latOf = [&](V3 p) { double ps, pl; route_locate(rd, p.x, p.z, ps, pl); return pl - mid; };
+        for (int g0 = 0; g0 < ntk; ) {
+            int g1 = g0; bool own = tk[g0].id < 10;
+            while (g1 + 1 < ntk && tk[g1 + 1].t - tk[g1].t <= XING_GROUP) { g1++; own = own || tk[g1].id < 10; }
+            if (!own) {
+                // (the tracks along the same line for 110 m about, laid in the crossing or not: other tracks that are a crossing of their own have signs only where the street is laid as a
+                // crossing over every one of them. Kept for the crossing's other pieces.)
+                static double WT[32]; static int NWT = 0, WIDE_SPOT = -1, WIDE_GEN = -1; static const SceneData* WIDE_FOR = nullptr; static Xing WIDE;
+                if (WIDE_SPOT != run.spot || WIDE_GEN != LINE_GEN || WIDE_FOR != w.scene) {
+                    WIDE_SPOT = run.spot; WIDE_GEN = LINE_GEN; WIDE_FOR = w.scene; NWT = 0; xing_gather(w, WIDE, run.sc, run.c, 110);
+                    for (int i = 0; i < WIDE.seg.n; i++) {
+                        const XSeg& g = WIDE.seg[i]; const double dx = g.bx - g.ax, dz = g.bz - g.az, den = u.x * dz - u.z * dx;
+                        if (m_abs(den) < 1e-9) continue;
+                        const double t = ((g.ax - cen.x) * dz - (g.az - cen.z) * dx) / den, v = ((g.ax - cen.x) * u.z - (g.az - cen.z) * u.x) / den;
+                        if (v < 0 || v >= 1 || m_abs(t) > 130) continue;
+                        bool dup = false; for (int q = 0; q < NWT && !dup; q++) dup = m_abs(WT[q] - t) < 2.0;
+                        if (!dup && NWT < 32) WT[NWT++] = t;
                     }
                 }
-                break;
+                double lo = tk[g0].t, hi = tk[g1].t;
+                for (int pass = 0; pass < NWT; pass++) { const double l0 = lo, h0 = hi; for (int q = 0; q < NWT; q++) if (WT[q] > lo - XING_GROUP && WT[q] < hi + XING_GROUP) { lo = m_min(lo, WT[q]); hi = m_max(hi, WT[q]); } if (lo == l0 && hi == h0) break; }
+                if (lo < tk[g0].t - 2.0 || hi > tk[g1].t + 2.0) { g0 = g1 + 1; continue; }
             }
+            for (int dir = -1; dir <= 1; dir += 2) {
+                const double td = dir * sgn, tOut = td > 0 ? tk[g1].t : tk[g0].t;      // dir: the way out along C; td: the same along u
+                if (own && run.gated) {                                    // our gates' side: is a track of the crossing beyond the mast?
+                    bool beyond = false; int mk = -1;
+                    if (masts) for (int k = 0; k < 2; k++) if (((mast[k].x - cen.x) * u.x + (mast[k].z - cen.z) * u.z) * td > 0) mk = k;
+                    const double lm = mk >= 0 ? m_abs(latOf(mast[mk])) : 0;
+                    for (int i = g0; i <= g1 && !beyond; i++) beyond = tk[i].id >= 10 && tk[i].t * td > 0 && m_abs(latOf(cen + u * tk[i].t)) > lm + 1.0;
+                    if (!beyond) continue;
+                }
+                auto nearTrack = [&](int q) { V3 r2 = across(q), b2 = C[q] + r2 * (-dir * (hw + 0.5)); return xing_at(ALL, b2.x, b2.z).d < X_HALF + 3.2 || track_clear(rd, b2.x, b2.z) < X_HALF + 3.2; };
+                int last = -1;
+                for (int q = dir > 0 ? M - 1 : 0; q >= 0 && q < M && last < 0; q -= dir) if ((tOf(q) - tOut) * td <= W && (tOf(q) - tOut) * td > -W - XING_GROUP && nearTrack(q)) last = q;
+                if (last < 0) continue;                                    // this piece of the street does not reach that track: the sign is not its to set
+                while (last + dir >= 0 && last + dir < M && (tOf(last + dir) - tOut) * td <= 45 && nearTrack(last + dir)) last += dir;      // (a street that bends along the track: on to where it leaves it)
+                int m = last + dir;
+                if (m < 0 || m >= M || (tOf(m) - tOut) * td <= 0) continue;  // (the piece ends on the track, or short of the outermost one: the next piece has its own)
+                V3 b = C[m] + across(m) * (-dir * (hw + 0.5)); bool moved = false, beside = !world_in_roadway(*w.scene, (int)(run.sc / SECTION_LEN), b.x, b.z);
+                for (int tries = 0; !beside && tries < 10 && m + dir >= 0 && m + dir < M; tries++) { m += dir; b = C[m] + across(m) * (-dir * (hw + 0.5)); moved = true; beside = !world_in_roadway(*w.scene, (int)(run.sc / SECTION_LEN), b.x, b.z); }
+                if (!beside) continue;                                     // (no place beside the road within 20 m: none, rather than one in a roadway)
+                bool dup = false;
+                for (int q = 0; q < XBUCK_N; q++) { double ex = XBUCK[q].x - b.x, ez = XBUCK[q].z - b.z; if (ex * ex + ez * ez < 8.0 * 8.0) dup = true; }
+                if (dup) continue;
+                if (XBUCK_N < 64) XBUCK[XBUCK_N++] = b;
+                if (WORLD_XBUCK_LOG) { XBUCK_LOG.push(b.x); XBUCK_LOG.push(b.z); XBUCK_LOG.push(run.sc); XBUCK_LOG.push(g1 - g0 + 1); XBUCK_LOG.push(!own ? 2 : run.gated ? 1 : 0); XBUCK_LOG.push(moved); }
+                crossbuck(m, dir, b, g1 - g0 + 1);
+            }
+            g0 = g1 + 1;
         }
     }
     V3 r0 = across(0);
@@ -4436,6 +4548,88 @@ bool world_side_track_in(double x, double z, double tx, double tz, double hl, do
         }
     }
     return false;
+}
+bool WORLD_XT_OLD = false;
+// (not yet published) For the streets' traffic, the crossings' signs and the tools: the tracks as drawn that a line on the ground crosses (the middle line of a street, n points of it
+// with the street's own level at each): ours, the route's others, and every side track that lies on the ground there (another railroad's, a siding, a yard's: not one on steel, hidden,
+// or over or under the street by more than `level`). out, six figures each, in order along the line: how far along it from its first point, the rails' height there, how nearly the two
+// run the same way (0 square across, 1 along), the track (0 ours, 1.. the route's others, 10 + its chain a side track), the side track's point its piece begins at (-1: one of the route's),
+// that point's flags (src/scene.h; 0). Two found within 2 m of one another along the line are one track (a switch's two ways, a track the table has twice). Returns how many.
+int world_tracks_across(const RouteData& rd, const V3* pts, int n, double level, double* out, int cap) {
+    if (n < 2 || cap < 1) return 0;
+    double x0 = 1e30, x1 = -1e30, z0 = 1e30, z1 = -1e30, s0 = 1e30, s1 = -1e30; int m = 0;
+    for (int i = 0; i < n; i++) { x0 = m_min(x0, pts[i].x); x1 = m_max(x1, pts[i].x); z0 = m_min(z0, pts[i].z); z1 = m_max(z1, pts[i].z); double s, l; route_locate(rd, pts[i].x, pts[i].z, s, l); if (m_abs(l) < 400) { s0 = m_min(s0, s); s1 = m_max(s1, s); } }
+    auto meet = [&](V3 A, V3 B, int id, int piece, int kind) {             // one piece of a track's middle line against each piece of the line
+        const double dx = B.x - A.x, dz = B.z - A.z; double run = 0;
+        if (m_max(A.x, B.x) < x0 || m_min(A.x, B.x) > x1 || m_max(A.z, B.z) < z0 || m_min(A.z, B.z) > z1) return;
+        for (int i = 0; i + 1 < n; i++) {
+            const V3 a = pts[i], b = pts[i + 1]; const double ex = b.x - a.x, ez = b.z - a.z, el = m_sqrt(ex * ex + ez * ez), den = ex * dz - ez * dx;
+            if (el > 1e-6 && m_abs(den) > 1e-9) {
+                const double u = ((A.x - a.x) * dz - (A.z - a.z) * dx) / den, v = ((A.x - a.x) * ez - (A.z - a.z) * ex) / den;
+                if (u >= 0 && u < 1 && v >= 0 && v < 1 && m_abs(a.y + (b.y - a.y) * u - (A.y + (B.y - A.y) * v)) <= level) {
+                    const double d = run + el * u; bool dup = false;
+                    for (int k = 0; k < m && !dup; k++) dup = m_abs(out[k * 6] - d) < 2.0;
+                    if (!dup && m < cap) { double* o = out + m++ * 6; o[0] = d; o[1] = A.y + (B.y - A.y) * v; o[2] = m_abs(ex * dx + ez * dz) / (el * m_max(m_sqrt(dx * dx + dz * dz), 1e-9)); o[3] = id; o[4] = piece; o[5] = kind; }
+                }
+            }
+            run += el;
+        }
+    };
+    if (s1 >= s0 && s1 - s0 < 2000) {
+        const double end = route_length(rd);
+        for (int k = -1; k < ROUTE_TRACKS; k++) {
+            bool have = false; V3 prev = {0, 0, 0};
+            for (double q = m_floor((s0 - 30) / 2.5) * 2.5; q <= s1 + 30; q += 2.5) {
+                const double lat = k < 0 ? 0 : route_track(rd, q, k);
+                if (q < 0 || q > end || lat >= TRACK_ABSENT) { have = false; continue; }
+                const Frame f = route_frame(rd, q); const V3 pt = f.p + f.r * lat;
+                if (have) meet(prev, pt, k + 1, -1, 0);
+                prev = pt; have = true;
+            }
+        }
+    }
+    chains_init();
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.next < 0 || (p.kind & 1) || p.x < x0 - 60 || p.x > x1 + 60 || p.z < z0 - 60 || p.z > z1 + 60 || !rail_here(i)) continue;
+        const BPiece bp = branch_piece(rd, i);
+        if (!bp.hidden) meet(bp.A, bp.B, 10 + CHAIN_OF[i], i, p.kind);
+    }
+    for (int a = 1; a < m; a++) for (int b = a; b > 0 && out[b * 6] < out[(b - 1) * 6]; b--) for (int k = 0; k < 6; k++) { const double t = out[b * 6 + k]; out[b * 6 + k] = out[(b - 1) * 6 + k]; out[(b - 1) * 6 + k] = t; }
+    return m;
+}
+// (for the tools) the side tracks as drawn in a box of the world, piece by piece (those world_tracks_across takes): six figures each, the two ends' x, z and rail height. Returns how many
+int world_side_pieces(const RouteData& rd, double x0, double z0, double x1, double z1, double* out, int cap) {
+    int n = 0;
+    for (int i = 0; i < NBRANCH_RAILS && n < cap; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.next < 0 || (p.kind & 1) || p.x < x0 - 60 || p.x > x1 + 60 || p.z < z0 - 60 || p.z > z1 + 60 || !rail_here(i)) continue;
+        const BPiece bp = branch_piece(rd, i); if (bp.hidden) continue;
+        double* o = out + n++ * 6; o[0] = bp.A.x; o[1] = bp.A.z; o[2] = bp.A.y; o[3] = bp.B.x; o[4] = bp.B.z; o[5] = bp.B.y;
+    }
+    return n;
+}
+// How near a line on the ground (n points with their own level) comes to the middle line of any side track as drawn at about that level (the tracks world_tracks_across finds, the
+// route's own left out); 1e9: none within 60 m
+double world_tracks_clear(const RouteData& rd, const V3* pts, int n, double level) {
+    double x0 = 1e30, x1 = -1e30, z0 = 1e30, z1 = -1e30, best = 1e18;
+    for (int i = 0; i < n; i++) { x0 = m_min(x0, pts[i].x); x1 = m_max(x1, pts[i].x); z0 = m_min(z0, pts[i].z); z1 = m_max(z1, pts[i].z); }
+    auto to = [](V3 q, V3 a, V3 b) { const double dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((q.x - a.x) * dx + (q.z - a.z) * dz) / l2, 0, 1) : 0, ex = a.x + dx * u - q.x, ez = a.z + dz * u - q.z; return ex * ex + ez * ez; };
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.next < 0 || (p.kind & 1) || p.x < x0 - 60 || p.x > x1 + 60 || p.z < z0 - 60 || p.z > z1 + 60 || !rail_here(i)) continue;
+        const BPiece bp = branch_piece(rd, i); if (bp.hidden) continue;
+        for (int k = 0; k < n; k++) {
+            if (m_abs(pts[k].y - (bp.A.y + bp.B.y) / 2) > level + 0.5) continue;
+            best = m_min(best, to(pts[k], bp.A, bp.B));
+            if (k + 1 < n) {
+                const V3 a = pts[k], b = pts[k + 1]; best = m_min(best, m_min(to(bp.A, a, b), to(bp.B, a, b)));
+                const double ex = b.x - a.x, ez = b.z - a.z, dx = bp.B.x - bp.A.x, dz = bp.B.z - bp.A.z, den = ex * dz - ez * dx;
+                if (m_abs(den) > 1e-9) { const double u = ((bp.A.x - a.x) * dz - (bp.A.z - a.z) * dx) / den, v = ((bp.A.x - a.x) * ez - (bp.A.z - a.z) * ex) / den; if (u >= 0 && u <= 1 && v >= 0 && v <= 1) best = 0; }
+            }
+        }
+    }
+    return best > 1e17 ? 1e9 : m_sqrt(best);
 }
 // whether a street comes within a distance of a place, by its own points
 static bool road_near(const SceneData& sc, const SceneRoad& road, double x, double z, double within) {

@@ -143,12 +143,13 @@ static void test_articulation() {
 // crossing signals must stand clear of the trains, the mast and the tip of the lowered arm; and the mast beside the street, not in it
 static void test_crossing_signals() {
     sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene;      // (they stand by where the street, as drawn, crosses: the world works that out)
-    int in = 0; double at = 0;
+    int in = 0, foul = 0; double at = 0, fat = 0;
     for (int i = 0; i < sc.ncross; i++)
         for (int k = 0; k < 2; k++) {
             double len, s, lat;
             Placement p = signal_place(rd, sc.cross[i], k, len);
             V3 pts[2] = {p.o, p.o + p.x * len};
+            if (world_tracks_clear(rd, pts, 2, 1.5) < 2.8) { foul++; fat = sc.cross[i].s; }      // (a track beside ours: a siding, a yard's, another railroad's)
             for (V3 q : pts) {
                 route_locate(rd, q.x, q.z, s, lat);
                 CHECK(lat > 2.7 || lat < -(TRACK_SPACING + 2.7), "crossing %d (%s) signal %d is %.1f m from the track centre", i, sc.cross[i].name, k, lat);
@@ -166,6 +167,8 @@ static void test_crossing_signals() {
             }
         }
     CHECK(sc.ncross > 60 && !in, "%d crossings with signals, %d masts in a roadway (the last at %.2f mi)", sc.ncross, in, at / 1609.344);
+    // (one is known and left: the west mast at Glen Rock Avenue, 45.43 mi, where no place within 10 m further out is clear of both yard tracks and of the street that comes in beyond them)
+    CHECK(foul <= 1, "%d masts or lowered arms within 2.8 m of the middle of a track beside ours (the last at %.2f mi)", foul, fat / 1609.344);
 }
 
 static void test_drive() {
@@ -394,6 +397,17 @@ static void test_standing() {
     static double o[10 * 4000]; const int n = traffic_tool_waits(s.world, *s.traffic, o, 4000); int ways = 0, none = 0, on = 0; double at = 0;
     for (int i = 0; i < n; i++) { const double* q = o + i * 10; if (q[3] > ROUTE_STREET0) continue; ways++; if (q[4] == 0) { none++; at = q[3]; } else if (q[6] < 0 || q[7] < 2.2) { on++; at = q[3]; } }
     CHECK(ways > 120, "only %d ways of streets over our tracks", ways); CHECK(!none && !on, "streets over our tracks: %d ways wait for nothing, %d with a vehicle on the tracks (the last at %.2f mi)", none, on, at / 1609.344);
+    // ... nor on a track beside ours (another railroad's, a siding, a yard's), nor among the tracks of one crossing: where such a track is of one crossing with ours (src/traffic.cpp, "other tracks
+    // beside ours") the first vehicle stands outside every one of them
+    int beside = 0, onSide = 0, among = 0;
+    for (int i = 0; i < n; i++) {
+        const double* q = o + i * 10; if (q[3] > ROUTE_STREET0 || q[4] == 0) continue;
+        static double tr[6 * 48]; const int nt = traffic_tool_tracks(s.world, *s.traffic, (int)q[0], q[2], tr, 48); bool has = false, in = false;
+        for (int k = 0; k < nt; k++) if (tr[k * 6 + 5] > 0 && tr[k * 6 + 3] >= 10) { has = true; if (tr[k * 6] * q[1] < -q[6]) in = true; }
+        if (!has) continue;
+        beside++; if (traffic_tool_clear(s.world, *s.traffic, (int)q[0], (int)q[1], q[2], q[6], 14) < 2.2) { onSide++; at = q[3]; } else if (in) { among++; at = q[3]; }
+    }
+    CHECK((beside > 20 || sim_line_in_use() != LINE_MAIN) && !onSide && !among, "streets over our tracks with another track of the same crossing: %d ways, %d with a waiting vehicle on that track, %d with one among the tracks (the last at %.2f mi)", beside, onSide, among, at / 1609.344);
 
     // the ground at Horlicks Road, in its cutting, 25 m to each side; the Waukegan River's ravine; and the lake's shore north of Loyola, over the wide ground's tiles (l0, l1: metres right of the track; more: the stretch whose tiles are wanted)
     const struct { double s0, s1, l0, l1, more; const char* what; } LAND[] = {{117000, 117400, -25, 25, 0, "Horlicks Road"}, {74000, 74400, -190, 190, 0, "the Waukegan River"}, {24440, 24640, 340, 700, 700, "the lake's shore"}};
