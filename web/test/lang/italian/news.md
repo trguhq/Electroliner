@@ -1,2 +1,13 @@
 # 29 dicembre 2026
-La serie 0.3.x aggiunge i terreni agricoli e nuovi suoni per i treni. Aggiunta la traduzione dei menu e dell’aiuto a schermo. Il tracciato della linea è stato migliorato per corrispondere a quello del 1950. Modelli più dettagliati degli edifici più noti e altri veicoli stradali. Nuova telecamera volante a inseguimento che, per impostazione predefinita, orbita intorno alla posizione del macchinista. Restano ancora diversi difetti visivi da sistemare.
+
+La serie 0.3.x comprende:
+* i terreni agricoli
+* nuovi suoni per i treni
+* la traduzione dei menu e dell’aiuto a schermo
+* un tracciato della linea migliorato per corrispondere a quello del 1950
+* altri modelli dettagliati degli edifici più noti
+* altri veicoli stradali
+* una telecamera volante a inseguimento che, per impostazione predefinita, orbita intorno alla posizione del macchinista
+* manopole e interruttori cliccabili nella cabina dell’Electroliner (non ancora il comando di trazione e il freno)
+
+Restano ancora diversi difetti visivi da sistemare.

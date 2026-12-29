@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "ポイントを過ぎました。ここで停車してください。",
   "order.yard_track": "10 mph でヤードの線路に入ってください。停止位置まで {distance}。",
   "order.yard_track_stop": "ヤードの線路に入りました。ここで停車してください。",
+  "order.wrong_heading": "逆方向",
+  "order.wrong_way": "{station} は後方です。停車してブレーキをかけ、エンド交換をしてください。",
   "hud.order_siding": "{distance} 先の待避線に入って待機：{train}を先に通します",
   "hud.order_wait": "待避完了：待避線で{train}の通過を待ってください",
   "hud.order_proceed": "{train}が通過しました：信号が進行になったら発車してください",

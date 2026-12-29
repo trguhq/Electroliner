@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Já passou da chave. Pare aqui.",
   "order.yard_track": "Entre na via do pátio a 10 mph. Pare daqui a {distance}.",
   "order.yard_track_stop": "Pare aqui: é a via do pátio.",
+  "order.wrong_heading": "SENTIDO ERRADO",
+  "order.wrong_way": "{station} ficou para trás. Pare, freie e troque de cabine.",
   "hud.order_siding": "entre no desvio a {distance} e espere lá: o {train} vai ultrapassar o seu",
   "hud.order_wait": "trem todo no desvio: espere a passagem do {train}",
   "hud.order_proceed": "o {train} já passou: prossiga quando o sinal abrir",

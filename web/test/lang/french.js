@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Aiguille dégagée. Arrêtez-vous ici.",
   "order.yard_track": "Entrez sur la voie du triage à 10 mph. Arrêt dans {distance}.",
   "order.yard_track_stop": "Arrêtez-vous ici : voie du triage.",
+  "order.wrong_heading": "MAUVAIS SENS",
+  "order.wrong_way": "{station} est derrière vous. Arrêtez-vous, serrez le frein et changez de cabine.",
   "hud.order_siding": "dans {distance}, garez-vous sur la voie d’évitement et attendez : le train {train} doit vous dépasser",
   "hud.order_wait": "voie principale dégagée : attendez ici le passage du train {train}",
   "hud.order_proceed": "le train {train} est passé : repartez à l’ouverture du signal",

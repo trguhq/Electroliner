@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Výhybka je za vámi. Zastavte zde.",
   "order.yard_track": "Vjeďte na kolej nákladového nádraží rychlostí 10 mph. Zastavte za {distance}.",
   "order.yard_track_stop": "Zastavte zde: kolej nákladového nádraží.",
+  "order.wrong_heading": "ŠPATNÝ SMĚR",
+  "order.wrong_way": "{station} je za vámi. Zastavte, zabrzděte a změňte kabinu.",
   "hud.order_siding": "za {distance} najeďte na předjízdnou kolej a čekejte tam: předjede vás vlak {train}",
   "hud.order_wait": "hlavní kolej je uvolněná: na předjízdné koleji počkejte, až projede vlak {train}",
   "hud.order_proceed": "vlak {train} projel: jeďte, až návěstidlo ukáže volno",
