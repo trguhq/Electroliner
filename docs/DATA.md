@@ -14956,3 +14956,11 @@ The owner, 29 December 2026: "where are the new models for milwaukee's talest bu
 **The skyline table and the scene.** `tools/build_skyline.py` run: in `src/gen/skyline.cpp` the three buildings' twelve tier rows become three rows of shape "model" (581 rows to 572), the model table gains three entries (51 to 54), and the three source tags change (8464 to 10516: air photograph and photographs added); every other row and table is the same, compared line by line. `data/landmark_sources.csv`: the three lines. The scene was not rebuilt and a rebuild will change nothing round the three: the Wisconsin Tower's ground tier is kept at the 20 by 46 m it was, so the same ground is cleared; the Telephone Building has no scene building or candidate within 90 m (it stands 965 m from the line); round City Hall the two candidates within 90 m are cleared neither by the old tiers nor by the new (tested with the scene's own rule on `build/candidates.npz`).
 
 **Seen.** Each from two sides, from above, from the cab (the viaduct for City Hall and the Telephone Building, of which only the tops show over the roofs between; the terminal for the Wisconsin Tower), after dark, and before and after from one camera; the far forms looked at by building them in place of the near ones. The renderer's check for faces lying on one another (`ZFIGHT=1`) found the recesses' heads and sills where storeys stand on storeys and under roofs, the turrets' tops and the two-sided cresting, which were put right; what it still marks in those views is in the scene's other buildings. No tests were run (helpers run none).
+
+## The stars a tenth smaller (0.3.22)
+
+The owner, 29 December 2026: "can you easily make the stars just a bit smaller like maybe 10%?" Every star's and planet's drawn size is
+multiplied by `STAR_SIZE` = 0.9 (`src/sim.cpp`, where the sky is built); their brightness, colours and the hours at which they come
+out are as they were. Seen in the render tool at 11 p.m. from open country at 1280 by 720, where a star is one or two pixels: the lit
+pixels of the upper half of the picture went from 52 to 44.
+

@@ -134,6 +134,9 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
             u32 i = (u32)(e * (NA + 1) + a);
             mb.tri(i, i + 1, i + NA + 2); mb.tri(i, i + NA + 2, i + NA + 1);
         }
+    // (STAR_SIZE: every star and planet a tenth smaller than it was drawn until 0.3.21; the owner, 29 December 2026: "can you easily
+    // make the stars just a bit smaller like maybe 10%?")
+    const double STAR_SIZE = 0.9;
     // The stars, each where it stands at this hour, coming out brightest first as the sky
     // darkens, coloured by its B-V index, dimmed toward the horizon. A bright moon hides the faint ones.
     double moonGlare = moon.y > 0 ? 0.35 * (1 - dot(moon_equatorial(D), sun_equatorial(D))) / 2 : 0;
@@ -149,7 +152,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
             b *= m_min(show, 1) * (0.55 + 0.45 * dark);
             double t = m_clamp((st.bv + 0.3) / 1.9, 0, 1);                        // blue-white through yellow to orange
             double cr = 0.72 + 0.28 * m_min(t * 2.2, 1), cg = 0.80 + 0.16 * (t < 0.45 ? t / 0.45 : 1) - 0.26 * m_max(t - 0.45, 0) / 0.55, cb = 1.0 - 0.60 * t;
-            V3 x = normalize(cross(d, V3{0, 1, 0})) * (0.060 + 0.115 * m_clamp((3.6 - st.mag) / 5.0, 0, 1)), y = cross(d, x);
+            V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.060 + 0.115 * m_clamp((3.6 - st.mag) / 5.0, 0, 1))), y = cross(d, x);
             Col c = rgb(cr * b, cg * b, cb * b);
             u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - x, V3{0, 1, 0}, c);
             mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
@@ -164,7 +167,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
         double show = (night + 0.25 * b - 0.45) / 0.15;                           // Venus and Jupiter show in twilight
         if (show <= 0) continue;
         b = m_min(b * m_min(show, 1), 1.0);
-        V3 x = normalize(cross(d, V3{0, 1, 0})) * (0.10 + 0.05 * m_clamp(-mag / 4, 0, 1)), y = cross(d, x);
+        V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.10 + 0.05 * m_clamp(-mag / 4, 0, 1))), y = cross(d, x);
         Col c = rgb(PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
         u32 v = mb.vert(d * 48.5, V3{0, 1, 0}, c);
         for (int q = 0; q <= 8; q++) { double a = 2 * PI * q / 8; mb.vert(d * 48.5 + x * m_cos(a) + y * m_sin(a), V3{0, 1, 0}, c); }
