@@ -21,11 +21,17 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 // y -1 below .. +1 above, z -1 ahead .. +1 behind (0, 0, 0 at the ear). The player's own train the same: OWN_PAN, OWN_UP, OWN_BACK.
 enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_OWN_UP, SND_OWN_BACK, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
 enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3, SND_CHURCH = 4 };      // CHURCH: a = the clock; flags: 1 December, size << 1, day of the year << 6, midnight piece << 15 (sound.cpp), Catholic << 17
-enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8, SND_F_CURVE = 16 };      // HORN_TYPE: an Electroliner's air horn, not a whistle; CURVE: times 0 to 15, how sharp the curve is that the train is on (15: 60 m radius or less, 0: 220 m or more)
+enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8, SND_F_CURVE = 16, SND_F_MOTORS = 256 };      // HORN_TYPE: an Electroliner's air horn, not a whistle; CURVE: times 0 to 15, how sharp the curve is that the train is on (15: 60 m radius or less, 0: 220 m or more)
+// MOTORS: times how many places of the train have motors (its motor cars; a locomotive counts as three)
 // After the sources: how many knocks there are in this frame (KNOCKS), then so many times three floats: whose they are (a
 // source's id; 0 the player's own train), when in the frame (s from its start) and how far from the ear (m). A knock is one
 // axle of a train going over the gap where a rail of one track crosses a rail of another (world_frogs).
-const int SND_MAX = 24, SND_W = 9, SND_KNOCKS = SND_HEAD + SND_MAX * SND_W, SND_KNOCK_MAX = 24, SND_FLOATS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX;
+// After those: where the motors are that are heard apart (MOTORS: how many places, then so many times SND_MOTOR_W floats): whose
+// (as above), which place of the train, metres from the ear, x (as above), Doppler factor, and how strongly it is heard against a
+// motor car's 1. A place is a motor truck of an Electroliner, a motor car, or a locomotive. The player's train's come first, then
+// the nearest moving trains', each whole; a train whose places are not told is heard from one place, its own.
+const int SND_MAX = 24, SND_W = 9, SND_KNOCKS = SND_HEAD + SND_MAX * SND_W, SND_KNOCK_MAX = 24;
+const int SND_MOTORS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX, SND_MOTOR_MAX = 32, SND_MOTOR_W = 6, SND_FLOATS = SND_MOTORS + 1 + SND_MOTOR_W * SND_MOTOR_MAX;      // (web/sound.js has the same)
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing {

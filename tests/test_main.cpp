@@ -656,6 +656,35 @@ static void test_sound() {
     s.train.s = 6.0 * 1609.344; s.train.v = 5;
     for (int i = 0; i < 300; i++) { s.train.v = 5; sim_step(1.0 / 60); sound_update(s, train_frame(s.train, rd, 2.0).p + V3{0, 2.5, 0}, V3{1, 0, 0}, V3{0, 1, 0}, 1.0 / 60); corner = m_max(corner, (double)sim_sound()[SND_CURVE]); }
     CHECK(curve < 0.01 && corner > 0.7, "the wheels are told to squeal on the Loop's corner (%.2f), not straight over a switch (%.2f)", corner, curve);
+    // the motors, each where it is: the Electroliner's four motor trucks (the middle one has none), a steel train's cars but its
+    // dining car, every 'L' car, a freight's locomotive alone; none at a stand
+    auto places = [&](double v, double* first, double* last) {
+        s.train.s = 26.0 * 1609.344; s.train.v = v; sound_update(s, train_frame(s.train, rd, 2.0).p + V3{0, 2.5, 0}, V3{1, 0, 0}, V3{0, 1, 0}, 1.0 / 60);
+        const float* h = sim_sound(); const int n = (int)h[SND_MOTORS]; *first = *last = 0; bool order = true;
+        for (int k = 0; k < n; k++) { const float* q = h + SND_MOTORS + 1 + SND_MOTOR_W * k; if (q[0] != 0 || q[4] != 1 || q[5] <= 0) order = false; if (k && q[2] < q[2 - SND_MOTOR_W]) order = false; if (!k) *first = q[2]; *last = q[2]; }
+        return order ? n : -n;
+    };
+    double a0, a1; const int stand = places(0, &a0, &a1), electro = places(20, &a0, &a1); const double nearest4 = a0, farthest4 = a1;
+    sim_consist(4); int type, diners = 0; for (int i = 0; i < 4; i++) { nsl_place_car(rd, s.train.s, 1, i, 4, &type); diners += type == 5; } const int coaches = places(20, &a0, &a1);
+    sim_consist_cta(6); const int cars = places(15, &a0, &a1); sim_consist_freight(0); const int loco = places(10, &a0, &a1); const double pull = sim_sound()[SND_MOTORS + 6];
+    CHECK(stand == 0 && electro == TRAIN_TRUCKS - 1 && nearest4 < 4 && farthest4 > 38, "from the cab the Electroliner's four motor trucks are heard, the first %.1f m off, the last %.1f (%d places; %d at a stand)", nearest4, farthest4, electro, stand);
+    CHECK(coaches == 4 - diners && cars == 6 && loco == 1 && pull > 1, "a steel train's motor cars (%d of 4, %d a dining car), every 'L' car (%d of 6), and a freight's locomotive alone (%d)", coaches, diners, cars, loco);
+    // another train going by: each of its cars, from its nearest part
+    sim_consist(0); sim_other_trains(true); sim_configure(8, 1, 1950, 157, 17 * 3600, 1); int own = -1, told = 0, want = 0; double d = 0;
+    for (int i = 0; i < 1200 && own < 0; i++) { sim_step(0.05); for (int k = 0; k < CTA_MAX_TRAINS; k++) if (s.cta.trains[k].live && m_abs(s.cta.trains[k].v) > 3 && cta_car_count(s.cta, k) > 3) { own = k; break; } }
+    if (own >= 0) {
+        want = cta_car_count(s.cta, own); const V3 ear = cta_car_placement(s.cta, rd, own, want / 2, &type).o + V3{0, 6, 0}; sound_update(s, ear, V3{1, 0, 0}, V3{0, 1, 0}, 0.05); const float* h = sim_sound();
+        for (int k = 0; k < (int)h[SND_MOTORS]; k++) told += h[SND_MOTORS + 1 + SND_MOTOR_W * k] == 300 + own;
+        for (int k = 0; k < (int)h[SND_N]; k++) if (h[SND_HEAD + k * SND_W] == 300 + own) d = h[SND_HEAD + k * SND_W + 2];
+    }
+    CHECK(own >= 0 && told == want && d > 0 && d < 7, "an 'L' train going by is heard from the car abreast (%.1f m off), its motors from every car (%d of %d)", d, told, want);
+    sim_other_trains(false);
+}
+// Struts, posts, bars and wires are lit on the side one sees, whichever way their corners run round (gfx.h, LIT_SEEN)
+static void test_lit_seen() {
+    MeshBuilder m[3]; world_tower_sample(m[0], m[1], m[2], 0); int all = 0, bad = 0;
+    for (MeshBuilder& b : m) for (int i = 0; i < b.v.n; i++) { const float* n = b.v[i].n; const double l = m_sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); all++; if (!lit_seen(l) || mark_of(l)) bad++; }
+    CHECK(all > 1000 && bad == 0, "every strut and wire of a high-tension tower is lit on the side one sees (%d of %d points are not)", bad, all);
 }
 // The North Shore's other lines: each course lies on rails that are drawn, at their height, without steps or kinks; and
 // the trains keep to them by the clock
@@ -853,7 +882,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

@@ -43,6 +43,10 @@ const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, 
 //     pixels a metre along the wall has where it is, a frame goes over into its wall and a bar into its pane where they are
 //     less than a quarter of a pixel wide, and where a window with its pier has less than four the panes of a row widen until
 //     they meet, in the mean colour of glass and wall: the even band that such a row is to the eye.
+// And 48 (LIT_SEEN): a flat face lit on whichever of its sides one looks at (0.3.9; the owner, 29 December 2026: "bright struts
+// on the side of the high tension tower towards the tracks at the bottom"). A plain face is lit as the way its corners run
+// round has it turned. A strut is one strip seen from both sides, and most of those, as most posts, bars and boxes, had their
+// corners the other way round: the side away from the sun stood bright and the sunny side dark. Now each of them has it.
 // beams: spotlights worked out for each pixel, up to BEAM_MAX of them: trains' headlights, where Settings has them so
 // (sim.cpp, beams_collect; none, and all of this zero, by day and with the settings off: the backends then draw exactly as
 // they did before there were any). At ENV_BEAM:
@@ -93,7 +97,9 @@ void gfx_end();
 //   2.9, 2.5, 4.2), half the pier between two (0.60, 0.97, 0.77, 0.35), and how much of the row is glass (0.66, 0.33, 0.38, 0.83)
 enum { WIN_FRAME = 4, WIN_BAR = 6, WIN_PANE = 8 }; enum { WIN_WORKS, WIN_HOUSE, WIN_FLAT, WIN_SHOP, WIN_KINDS };
 const Col WIN_STONE = {206, 200, 186, 255}, WIN_WOOD = {226, 224, 214, 255}, WIN_STEEL = {97, 107, 102, 255}, WIN_GLASS = {34, 40, 46, 255};
+const int LIT_SEEN = 16;
 inline V3 marked(V3 n, int mark) { return mark ? n * ((32 + mark) * 4 / 127.0) : n; }
+inline bool lit_seen(double length) { return (int)(length / 4 * 127 + 0.5) == 32 + LIT_SEEN; }
 inline int mark_of(double length) { const int m = (int)(length / 4 * 127 + 0.5) - 32; return m > 0 && m < 16 ? m : 0; }
 // the colour of a marked face seen from near by, from the colour its vertices carry
 inline Col mark_colour(int mark, Col c) {
@@ -110,7 +116,7 @@ struct MeshBuilder {
     u32 vert(V3 p, V3 n, Col c);
     void tri(u32 a, u32 b, u32 c, bool blend = false);
     // flat-shaded quad, corners in order around the face; normal from the winding
-    void quad(V3 a, V3 b, V3 c, V3 d, Col col, bool blend = false);
+    void quad(V3 a, V3 b, V3 c, V3 d, Col col, bool blend = false, bool seen = false);      // (seen: lit on the side one sees, LIT_SEEN)
     // recompute smooth normals for vertices >= v0 from opaque triangles >= i0
     void smooth(int v0, int i0);
     // the first half of finish(), the part that takes time, `most` vertices of it at a go (true: done). Nothing may be added

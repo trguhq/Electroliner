@@ -71,7 +71,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       vec4 v = uMV * vec4(at, 1.0);
       // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
       // comes as its direction in xyz and its length over 4 in w)
-      float nlen = aNormal.w * 4.0; vec3 nrm = aNormal.xyz / max(length(aNormal.xyz), 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.5 && !glass;
+      float nlen = aNormal.w * 4.0; vec3 nrm = aNormal.xyz / max(length(aNormal.xyz), 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.75 && !glass;
+      if (mark == 16 && dot(mat3(uMV) * nrm, v.xyz) > 0.0) nrm = -nrm;     // a face lit on the side one sees (src/gfx.h, LIT_SEEN): turned to the eye
       vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(nrm, uUp)) + uSunCol * max(dot(nrm, uSun), 0.0);
       // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it (1/255: always)
       light = mix(light, max(light, vec3(0.60, 0.52, 0.40)), uIndoor);     // indoors after dark: the car's own lamps
@@ -971,8 +972,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     padTap = false;
     if (!(e.target && e.target.closest && e.target.closest('#pad'))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
-  for (const id of ['about', 'settings', 'helpdlg']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
-  const md = (src) => {        // the little Markdown about.md uses: headings, paragraphs, lists, rules, bold, italic, code, links
+  for (const id of ['about', 'news', 'settings', 'helpdlg']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
+  const md = (src) => {        // the little Markdown about.md and news.md use: headings (with or without a space after the #), paragraphs, lists, rules, bold, italic, code, links
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
       .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -984,7 +985,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     for (const raw of src.replace(/\r/g, '').split('\n')) {
       const line = raw.trim(); let m;
       if (!line) { flush(); continue; }
-      if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); continue; }
+      if ((m = line.match(/^(#{1,4})(?:\s+|(?=[^\s#\d]))(.*)$/))) { flush(); out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); continue; }
       if (/^(-{3,}|\*{3,})$/.test(line)) { flush(); out.push('<hr>'); continue; }
       if ((m = raw.match(/^\s*[-*]\s+(.*)$/)) || (m = raw.match(/^\s*\d+[.)]\s+(.*)$/))) {
         const t = /^\s*\d/.test(raw) ? 'ol' : 'ul';
@@ -1013,6 +1014,23 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const body = $('about').querySelector('.body'); body.innerHTML = '<p>Loading…</p>';
     fetch('about.md' + VQ).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then((t) => { body.innerHTML = md(t) + verLine(); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>about.md could not be loaded.</p>' + verLine(); });
+  };
+  // News: news.md, as About shows about.md. The button on the title screen has a small light on it while there is something in
+  // it that has not been read: what it says is held against what it said when News was last opened, which the browser keeps
+  // (as a number made from the words). It is asked for afresh each time, with no version in its address, for it may change
+  // between versions.
+  const news = { text: null, at: -1e9 };
+  const newsMark = (t) => { let h = 5381; for (const c of t.replace(/\s+/g, ' ').trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+  const newsShown = () => {
+    let read = null; try { read = localStorage.getItem('el-news'); } catch (e) {}
+    const fresh = !!news.text && read !== newsMark(news.text), b = $('titlenews');
+    b.classList.toggle('fresh', fresh); if (fresh) b.setAttribute('aria-label', 'News, not read yet'); else b.removeAttribute('aria-label');
+  };
+  const newsFetch = () => { news.at = performance.now(); return fetch('news.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => { news.text = t; newsShown(); return t; }); };
+  const openNews = () => {
+    const body = $('news').querySelector('.body'), read = (t) => { body.innerHTML = md(t); try { localStorage.setItem('el-news', newsMark(t)); } catch (e) {} newsShown(); };
+    showDlg('news'); if (news.text) read(news.text); else body.innerHTML = '<p>Loading…</p>';
+    newsFetch().then((t) => { if (dlg.open === 'news') read(t); }).catch(() => { if (!news.text) body.innerHTML = '<p>news.md could not be loaded.</p>'; });
   };
   const SOURCES = [
     ['Why we take it that a building stood there', [
@@ -1773,7 +1791,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 307),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 */ menu.open || !!dlg.open || away); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 500),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 */ menu.open || !!dlg.open || away); }
     hud(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };
@@ -1781,13 +1799,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   window.electroliner = { wasm, stats, memory, menu, version, heldBytes, quality: () => quality };      // for checks from the console (wasm and memory are filled in when the simulator is started; heldBytes(): the program's memory and the mesh data held, in bytes)
 
   // ---- the title screen ----
-  // What the page opens on (index.html: it is there from the first paint): the name, Start, Settings and About. Start goes to
+  // What the page opens on (index.html: it is there from the first paint): the name, Start, Settings, Help, News and About. Start goes to
   // the chooser of trains, routes and times; the chooser's back button and Escape come back here while no run is in progress.
   // Nothing of the simulator is loaded here or in the chooser. Its buttons are live once everything above is set up.
   const showTitle = (on) => {
     title.open = on; if (touchy) layout();
     $('title').classList.toggle('hidden', !on); $('menu').classList.toggle('hidden', on);
     if (!on) openMenu(true); else if (!touchy) $('titlestart').focus();
+    if (on && performance.now() - news.at > 600000) newsFetch().catch(() => {});
     titleTune();
   };
   // Help: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
@@ -1824,7 +1843,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   for (const id of ['titlemute', 'menumute']) $(id).onclick = toggleSound;
   for (const b of document.querySelectorAll('.dlg .ttl .mute')) b.onclick = () => { if (settled()) toggleSound(); };      // (the panels' own; not the tap that opened the panel)
   soundShown();
-  $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout;
+  $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout; $('titlenews').onclick = openNews;
+  newsFetch().catch(() => {});
   $('titlever').textContent = version ? 'version ' + version : '';
   { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it
   for (const b of document.querySelectorAll('#title button')) b.disabled = false;

@@ -437,6 +437,8 @@
  {
   "rank": 11,
   "name": "Zion Hotel (Elijah Hospice)",
+  "shops": false,
+  "shops_note": "a frame hotel with verandas all round",
   "made_by": "B",
   "name_today": "site: Zion carillon / park",
   "address": "Sheridan Rd and 26th St, Zion IL",

@@ -162,13 +162,15 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
     SV* tv = (SV*)malloc(sizeof(SV) * (size_t)m.nv);
     beamDraw = (flags & DRAW_NO_BEAM) ? 0 : (int)env[ENV_BEAM] < BEAM_MAX ? (int)env[ENV_BEAM] : BEAM_MAX;
     for (int i = 0; i < m.nv; i++) {
-        const Vertex& v = m.v[i]; SV& o = tv[i];
+        Vertex v = m.v[i]; SV& o = tv[i];
         o.x = xf[0] * v.p[0] + xf[4] * v.p[1] + xf[8] * v.p[2] + xf[12];
         o.y = xf[1] * v.p[0] + xf[5] * v.p[1] + xf[9] * v.p[2] + xf[13];
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
         float L[3] = {1, 1, 1};
-        float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 2.25f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f; const int mark = mark_of(sqrtf(nl2)); if (mark) ninv = 1 / sqrtf(nl2); const Col vc = mark_colour(mark, Col{v.c[0], v.c[1], v.c[2], v.c[3]});      // (what lies on a wall, windows: drawn as from near by, whatever the distance)      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
+        float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 3.06f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f; const int mark = mark_of(sqrtf(nl2)); const bool strip = lit_seen(sqrtf(nl2)); if (mark || strip) ninv = 1 / sqrtf(nl2); const Col vc = mark_colour(mark, Col{v.c[0], v.c[1], v.c[2], v.c[3]});      // (what lies on a wall, windows: drawn as from near by, whatever the distance)      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
+        // a face lit on the side one sees: turned to the eye (the shader's)
+        if (strip && (xf[0] * v.n[0] + xf[4] * v.n[1] + xf[8] * v.n[2]) * o.x + (xf[1] * v.n[0] + xf[5] * v.n[1] + xf[9] * v.n[2]) * o.y + (xf[2] * v.n[0] + xf[6] * v.n[1] + xf[10] * v.n[2]) * o.z > 0) for (float& c : v.n) c = -c;
         bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && (vc.a / 255.f + 0.002f < env[ENV_LIT] || vc.a == LAMP_ALWAYS);
         // a floodlit face (the floodlit tops' threshold, 150/255, on a face not dark): its own colour in warm floodlight (the shader's)
         const bool flood = lamp && vc.a == 150 && (vc.r >= 64 || vc.g >= 64 || vc.b >= 64);

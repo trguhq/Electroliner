@@ -132,15 +132,15 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
                 if (taper || dome) continue;
                 V3 along = (b - a) * (1 / w);
                 if (close) {
-                    // Close to: a window to every storey and every bay, a darker street front with
-                    // shop windows under a band course, and a cornice at the head of each tier.
+                    // Close to: a window to every storey and every bay, a cornice at the head of each tier, and
+                    // on a business building a darker street front with shop windows under a band course.
                     // Storey height 3.8 m and bays of about 2.9 m are general for these buildings.
                     V3 out = n * 0.32, upv = {0, 1, 0};
                     double base = c.y + t.y0;
                     if (h > 3) { V3 p = a + out; p.y = base + h - 1.1; mb.quad(p, p + along * w, p + along * w + upv * 1.1, p + upv * 1.1, scale(wall, 1.12)); }
                     if (t.lit || w < 5 || h < 5) continue;
                     double first = 0;
-                    if (t.y0 < 0.5 && h > 12) {
+                    if (t.shops && t.y0 < 0.5 && h > 12) {
                         first = 6.2;
                         V3 p = a + out; p.y = base;
                         mb.quad(p, p + along * w, p + along * w + upv * 5.4, p + upv * 5.4, scale(wall, 0.62));

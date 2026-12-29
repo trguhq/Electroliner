@@ -11,6 +11,7 @@ struct SkyTier {
     int shape, building;
     u8 wall[3];
     u8 lit;                 // 1: floodlit or a beacon after dark
+    u8 shops;               // 1: a business building, with shop windows along the street; 0: windows like the rest down to the ground
 };
 enum { TIER_HIP = 14, TIER_GABLE, TIER_MANSARD, TIER_GABLE_ACROSS };      // roofs over a long plan, drawn by the general tier code (src/skyline.cpp): hipped, gabled (the ridge along the longer side), a mansard, gabled with the ridge along the shorter side
 extern const SkyTier SKYLINE[];

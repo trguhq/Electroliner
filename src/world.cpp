@@ -4925,9 +4925,11 @@ static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
 // ---- railway fixtures ----
 static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int idx, V3 anchor, int share, int of);
 static V3 section_axis(const RouteData& rd, int idx);
+// One face of a post, a bar, a box or a wire: lit on the side one sees (gfx.h, LIT_SEEN)
+static void facet(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col) { mb.quad(a, b, c, d, col, false, true); }
 static void post(MeshBuilder& mb, V3 base, double h, double w, Col c) {
     V3 a = base + V3{-w, 0, -w}, b = base + V3{w, 0, -w}, cc = base + V3{w, 0, w}, d = base + V3{-w, 0, w}, up = {0, h, 0};
-    mb.quad(a, b, b + up, a + up, c); mb.quad(b, cc, cc + up, b + up, scale(c, 0.85)); mb.quad(cc, d, d + up, cc + up, c); mb.quad(d, a, a + up, d + up, scale(c, 0.85));
+    facet(mb, a, b, b + up, a + up, c); facet(mb, b, cc, cc + up, b + up, scale(c, 0.85)); facet(mb, cc, d, d + up, cc + up, c); facet(mb, d, a, a + up, d + up, scale(c, 0.85));
 }
 // Wire fences, the railroad's own and the farms' (their posts are set by whoever draws them): the woven wire from one post to the next, a, b on the ground, seen through
 static void fence_wire(MeshBuilder& mb, V3 a, V3 b) { mb.quad(a + V3{0, 0.06, 0}, b + V3{0, 0.06, 0}, b + V3{0, 1.16, 0}, a + V3{0, 1.16, 0}, rgb(0.42, 0.41, 0.38, 0.17), true); }
@@ -5060,16 +5062,16 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
 // a wire as two crossed strips, so it shows from any side
 static void wire(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
     V3 e = normalize(b - a), s = normalize(cross(e, V3{0, 1, 0})) * w, u = V3{0, w, 0};
-    mb.quad(a - s, b - s, b + s, a + s, c); mb.quad(a - u, b - u, b + u, a + u, c);
+    facet(mb, a - s, b - s, b + s, a + s, c); facet(mb, a - u, b - u, b + u, a + u, c);
 }
 static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c) {
     V3 e = normalize(b - a), s = normalize(cross(e, V3{0, 1, 0})) * w, u = V3{0, h, 0};
-    mb.quad(a - s + u, b - s + u, b + s + u, a + s + u, c); mb.quad(a - s - u, a + s - u, b + s - u, b - s - u, scale(c, 0.6));
-    mb.quad(a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); mb.quad(b + s - u, a + s - u, a + s + u, b + s + u, scale(c, 0.85));
+    facet(mb, a - s + u, b - s + u, b + s + u, a + s + u, c); facet(mb, a - s - u, a + s - u, b + s - u, b - s - u, scale(c, 0.6));
+    facet(mb, a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); facet(mb, b + s - u, a + s - u, a + s + u, b + s + u, scale(c, 0.85));
 }
 static void sbox_w(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     V3 a = {lo.x, lo.y, lo.z}, b = {hi.x, lo.y, lo.z}, cc = {hi.x, lo.y, hi.z}, d = {lo.x, lo.y, hi.z}, up = {0, hi.y - lo.y, 0};
-    mb.quad(a, b, b + up, a + up, c); mb.quad(b, cc, cc + up, b + up, c); mb.quad(cc, d, d + up, cc + up, c); mb.quad(d, a, a + up, d + up, c); mb.quad(b + up, cc + up, d + up, a + up, c);
+    facet(mb, a, b, b + up, a + up, c); facet(mb, b, cc, cc + up, b + up, c); facet(mb, cc, d, d + up, cc + up, c); facet(mb, d, a, a + up, d + up, c); facet(mb, b + up, cc + up, d + up, a + up, c);
 }
 // ---- the overhead's supports ----
 // A trolley wire is under tension, so between two supports it runs straight. On a curve the
@@ -5473,8 +5475,8 @@ static double clear_lat(const Frame& fr, double lat, double dir) {      // (as t
 static void tbox(MeshBuilder& mb, V3 c, V3 t, V3 r, double ht, double hr, double y0, double y1, Col col) {
     V3 b = {c.x, y0, c.z}, up = {0, y1 - y0, 0};
     V3 p[4] = {b - t * ht - r * hr, b + t * ht - r * hr, b + t * ht + r * hr, b - t * ht + r * hr};
-    for (int i = 0; i < 4; i++) mb.quad(p[i], p[(i + 1) & 3], p[(i + 1) & 3] + up, p[i] + up, scale(col, i & 1 ? 0.85 : 1.0));
-    mb.quad(p[1] + up, p[2] + up, p[3] + up, p[0] + up, col);
+    for (int i = 0; i < 4; i++) facet(mb, p[i], p[(i + 1) & 3], p[(i + 1) & 3] + up, p[i] + up, scale(col, i & 1 ? 0.85 : 1.0));
+    facet(mb, p[1] + up, p[2] + up, p[3] + up, p[0] + up, col);
 }
 // ---- Culverts ----
 // (0.3.4; the owner, 28 December 2026, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too";
@@ -5594,7 +5596,7 @@ int world_culverts(const World& w, double s0, double s1, double* out, int cap) {
 // a flat bar from a to b, half width w, lying in the plane whose normal is n
 static void flatbar(MeshBuilder& mb, V3 a, V3 b, V3 n, double w, Col c) {
     V3 sd = normalize(cross(b - a, n)) * w;
-    mb.quad(a - sd, b - sd, b + sd, a + sd, c);
+    facet(mb, a - sd, b - sd, b + sd, a + sd, c);
 }
 // where a bridge's masts stand, out from our track (west and east); kind 2: the east "mast" is the tower's face
 static void bridge_masts(const RouteData& rd, double s, int kind, double tlat, double tgnd, double& latL, double& latR) {
@@ -7474,13 +7476,13 @@ static void yard_gantry(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const
 }
 // a square bar from a to b whose sides run along s and u (half sizes, both across it)
 static void sqbar(MeshBuilder& mb, V3 a, V3 b, V3 s, V3 u, Col c) {
-    mb.quad(a - s + u, b - s + u, b + s + u, a + s + u, c); mb.quad(a + s - u, b + s - u, b - s - u, a - s - u, c);
-    mb.quad(a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); mb.quad(a + s + u, b + s + u, b + s - u, a + s - u, scale(c, 0.85));
+    facet(mb, a - s + u, b - s + u, b + s + u, a + s + u, c); facet(mb, a + s - u, b + s - u, b - s - u, a - s - u, c);
+    facet(mb, a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); facet(mb, a + s + u, b + s + u, b + s - u, a + s - u, scale(c, 0.85));
 }
 // an angle iron from a to b: one flange, w wide, in the plane whose normal is n, the other standing back from it
 static void angle(MeshBuilder& mb, V3 a, V3 b, V3 n, double w, Col c) {
     const V3 sd = normalize(cross(b - a, n)) * w, in = n * (-0.75 * w);
-    mb.quad(a, b, b + sd, a + sd, c); mb.quad(a, b, b + in, a + in, scale(c, 0.85));
+    facet(mb, a, b, b + sd, a + sd, c); facet(mb, a, b, b + in, a + in, scale(c, 0.85));
 }
 // One tower of form f at b (the ground at its middle), the line running along t, its arms along r. As drawn (nb): every
 // panel's crossed diagonals and level members as angles, the lighter level members and centre posts as flat bars, each
@@ -7499,7 +7501,7 @@ static void tower_draw(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const 
     }
     for (int arm = 0; arm < 3; arm++) for (int sd = -1; sd <= 1; sd += 2) {        // the insulator strings: two crossed strips
         const V3 a = P(sd * TOWER_ARM[arm], 0, tower_arm_y(f, arm) - 0.08), c = P(sd * TOWER_ARM[arm], 0, tower_arm_y(f, arm) - f.str);
-        mb.quad(a - r * 0.11, c - r * 0.11, c + r * 0.11, a + r * 0.11, ins); mb.quad(a - t * 0.11, c - t * 0.11, c + t * 0.11, a + t * 0.11, ins);
+        facet(mb, a - r * 0.11, c - r * 0.11, c + r * 0.11, a + r * 0.11, ins); facet(mb, a - t * 0.11, c - t * 0.11, c + t * 0.11, a + t * 0.11, ins);
     }
     // the four faces: corners ka and kb, and the way each looks
     static const int FA[4] = {0, 3, 2, 1}, FB[4] = {1, 2, 0, 3};

@@ -9,8 +9,8 @@ void MeshBuilder::tri(u32 a, u32 b, u32 c, bool blend) {
     Vec<u32>& i = blend ? ib : io;
     i.push(a); i.push(b); i.push(c);
 }
-void MeshBuilder::quad(V3 a, V3 b, V3 c, V3 d, Col col, bool blend) {
-    V3 n = normalize(cross(b - a, d - a));
+void MeshBuilder::quad(V3 a, V3 b, V3 c, V3 d, Col col, bool blend, bool seen) {
+    V3 n = normalize(cross(b - a, d - a)); if (seen) n = marked(n, LIT_SEEN);
     u32 i = vert(a, n, col); vert(b, n, col); vert(c, n, col); vert(d, n, col);
     tri(i, i + 1, i + 2, blend); tri(i, i + 2, i + 3, blend);
 }

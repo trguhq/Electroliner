@@ -13550,3 +13550,50 @@ The owner sent a second recording, a freight train rolling slowly over a switch:
 
 Quick tests: 277,780 checks, none failed. The whole-line drives both ways (57 million checks) fail the same seven as before, for they end at their time limits. Track, ground and scene are as in 0.3.7. The page was run in a browser and all it played recorded: the Electroliner from Dempster Street over three switches to 63 mph, an 'L' train north from Roosevelt Road, the Electroliner round the Loop's corner from the cab and from outside, and the free camera beside a switch; no error in any.
 Nobody has heard it yet. Not tried: a real graphics card, a real iPhone.
+
+## Struts, posts and wires lit on the side one sees (0.3.9)
+
+The owner: "bright struts on site of high tension tower towards toward tracks at bottom. looks like the ones below where a gantry would connect if it had one".
+
+- **Seen** in the morning, from the track, on every tower that stands east of it: the side facing the tracks lies in the shade, its four legs dark, and the struts between them bright, most of all in the large lowest panels. In the evening the same on the other side.
+- **Why.** A flat face is lit by the way it is turned, and that is told from the order of its corners. A strut is a single strip seen from both sides, and nearly every strip, post, bar and box of the overhead, the power line, the fences and the crossings had its corners the other way round: each took the light that fell on its far side.
+- **The rule** (`src/gfx.h`, `LIT_SEEN`; `facet` in `src/world.cpp`; the page's vertex shader and the picture tool): the routines that posts, bars, boxes, struts and wires are made with mark their faces, and a marked face is lit on whichever side one looks at. It costs no vertex and no triangle. So it goes for all of them, along the whole line: towers, gantries, catenary bridges, wooden poles, fence posts, signals, lamp posts, culverts, bridge piers. Faces drawn some other way are as they were.
+- **Looked at** at seven in the morning and half past six in the evening in June, and at nine in January: towers of both forms with and without a bridge, and a crossing, a depot, a street in Milwaukee, a power yard and a farm fence before and after. Nothing got worse; poles and posts now have a sunny side and a shady one.
+
+## Shop windows only on business buildings (0.3.9)
+
+The owner: "first floor of high school near oakton street is black" (Niles Township High School, 457 m west of the line at 20.6 mi). Not new in 0.3.8: 0.3.7 draws it the same.
+
+- **Why.** Every landmark over 12 m tall that has no model of its own got the ground floor of an office building in the Loop: darkened, with panes 4 m wide nearly black by day, under a band course.
+- **The rule** (`tools/build_skyline.py`, `shops`): only a business building has it (offices, stores, hotels, banks). Schools, churches, stations, courthouses, hospitals, works, museums, libraries and the like have windows as on their other floors. It goes by the landmark's name; `"shops": true` or `false` in its record overrides that (the John Crerar Library had shops on the street; the Zion Hotel did not). 62 landmarks keep their shop fronts, 53 lose them, among them the high schools at Waukegan and Milwaukee, Holy Name Cathedral and five churches in Milwaukee.
+
+## The motors, each where it is (0.3.9)
+
+The owner: "shouldnt the sound come from each car on the long trains? and from each motor position on the electroliner? and did you give the other trains the same dc motor sound?" (yes, all of them had it since 0.3.8), and "make the motor sound a bit quieter and the switch knock a bit louder".
+
+- **Where the motors are.** The Electroliner has eight, of 125 hp (Westinghouse 1443-B1; Illinois Railway Museum), on four of its five trucks; the fifth has none and "goes under one end of" the B car (Hicks Car Works), taken to be the middle one, by symmetry (ASSUMED). The steel coaches have four each; the dining cars 414 to 417 had none (Seashore Trolley Museum). An 'L' car of the 4000 series has two; those numbered 4001 to 4066 were trailers (chicago-l.org), and the game's trains have none. A freight has them in its locomotive.
+- **The report** (`src/sound.cpp`, `SND_MOTORS`) says for the driven train and for every moving train within 150 m, the nearest first and 32 places at most, where each motor truck or motor car is: how far, on which side, at what Doppler shift. A train farther off is heard from one place, as loud as its cars together.
+- **The sound** (`web/sound.js`): a pair of tones for each place, gears' and armatures', through one set of filters for the train. Within the driven train they are together as loud as its motors were, the nearest most. From outside each is 0.62 of what a whole train was, by its own distance.
+- **Every train is heard from its nearest part.** Its rumble, joints, horn and gong came from its middle, an 'L' train's from its front end. An eight-car train passing at 38 mph, 11 m off: until now loud for two seconds and 10 dB down while half of it was still to come; now within a decibel for the seven seconds it takes.
+- **Levels.** The motors are 3 dB down, inside and out, at every speed measured (2 to 36 m/s, weighted as the ear does it). A wheel going over a switch is 3 dB up, the second of a truck's two a little less; the first truck's blows stand 6 to 9 dB over a rail joint's in the cab (5 to 7 before). Where blows crowd, over the crossings at Lake and Wells Streets, each counts for less by what still rings of those before: they had run together to 1.08 of full scale; now 0.83. Beside a switch a blow is held nearer than 22 m to what it is from there.
+- **Cost:** the report took 0.14 ms a frame and takes 0.19 in the Loop at five in the afternoon, seven trains in hearing.
+
+## News (0.3.9)
+
+The owner: "include a news button along side about/info (for now, we may move it later) from the title page and have it be highlighted when there is news since the user last read the page (but don't make it too obtrusive just to get there attention). base it on news.md like about.md".
+
+`news.md` at the top of the repository, copied to `web/` by `make` as `about.md` is. The page asks for it when the title screen comes up. While what it says is not what it said when News was last opened (kept in the browser as a number made from its words), the button has a small amber light in its corner; someone who has never opened it has the light too. Any change to the text counts, a corrected spelling as well. Headings need no space after the #.
+
+## Stuttering again: what was looked at (29 December 2026)
+
+The owner: "i'm getting the stuttering again. i can't tell what the problem is", and "are you leaving too many open handles of some kind and it is bogging down metal?" In the browser here, which has no graphics card:
+
+- **The work of a frame** is the same in 0.3.5, 0.3.7 and 0.3.8, from Howard Street north and from Milwaukee south, 70 s each: program and page 2.6 ms and 3.9 to 4.3 ms on average, 303 and 412 draw calls, 1.88 and 3.57 million triangles, 5 and 7 kB sent to the card.
+- **Nothing is left open.** Every graphics object made and deleted was counted over 35 miles of each: 2,000 to 2,360 buffers and half as many vertex arrays are held at any time, out of about 7,000 and 3,500 made; none is refilled. What they hold goes between 180 and 340 MB with the country and does not grow; nor does the page's own memory (42 MB) or the program's.
+- **The drawing itself**, done by the processor for want of a card, at three places, twice over: 0.3.8 takes 1 to 6 per cent longer than 0.3.5 (the windows' rule), 0.3.9 as long as 0.3.8.
+- **What it was.** The owner, the same night: "i think the stuttering is my browser, another browser (firefox) isn't doing it".
+
+## Checks of 0.3.9 as a whole
+
+Quick tests: 277,784 checks, none failed, with new ones for the motors' places and for the light on struts. Track, ground, scene and the streaming of the world are as in 0.3.8, so no stretch was driven for it. The page was run in a browser and all it played recorded: the Electroliner from Dempster Street over three switches to 63 mph, in the cab and from outside, an 'L' train and steel coaches round the Loop's corners, and the free camera in the Loop; no error in any. The title screen was looked at on a desk and on four sizes of phone, with the news unread, read, changed and missing.
+Nobody has heard the new levels yet. Not tried: a real graphics card, a real iPhone.

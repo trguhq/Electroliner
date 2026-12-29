@@ -1529,6 +1529,8 @@
  {
   "rank": 19,
   "name": "John Crerar Library",
+  "shops": true,
+  "shops_note": "an office block above the street, with the library on its upper floors [from memory of descriptions, unverified]: its name alone would have it without shops",
   "made_by": "B",
   "name_today": "demolished",
   "address": "86 E. Randolph St, NW corner of Michigan Ave and Randolph",

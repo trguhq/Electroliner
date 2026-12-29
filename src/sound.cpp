@@ -6,12 +6,13 @@
 // sound around the listener by it), and its Doppler factor: the pitch a source is heard at, from
 // how fast the distance between it and the ear is closing or opening.
 #include "sim.h"
+#include "freight.h"
 #include "freight_run.h"
 #include "skyline.h"
 
 const double SOUND_C = 343.0;                   // m/s, the speed of sound
 struct Heard { int id; float d, rate; int seen; };
-static Heard heard[64]; static int stamp;
+static Heard heard[128]; static int stamp;
 
 // the Doppler factor of source `id`, now d metres off: its distance is remembered from frame to frame
 static double doppler(int id, double d, double dt) {
@@ -65,9 +66,30 @@ static int midnight_piece(const Sim& S, bool leap) {
 const double AXLES = 2.0;                       // m between the two axles of a truck (ASSUMED, as web/sound.js has it for the rail joints)
 const double KNOCK_REACH = 120.0;               // m: a wheel's knock on a frog is not heard beyond
 struct Wheels {
-    struct Car { V3 o, h; double half; } c[2 * FREIGHT_RUN_MAX_CARS]; int n = 0;      // a car: its middle, the way it lies, and from there to its trucks' centres (0: a truck by itself)
-    void add(const Placement& p, double truckC) { if (n < 2 * FREIGHT_RUN_MAX_CARS) c[n++] = Car{p.o, p.z * -1.0, truckC / 2}; }
+    struct Car { V3 o, h; double half, pull; } c[2 * FREIGHT_RUN_MAX_CARS]; int n = 0;      // a car: its middle, the way it lies, from there to its trucks' centres (0: a truck by itself), and its motors: how strongly they are heard against a motor car's (0: it has none)
+    void add(const Car& q) { if (n < 2 * FREIGHT_RUN_MAX_CARS) c[n++] = q; }
+    // the part of the train nearest the ear, on the line from car to car
+    V3 nearest(V3 ear) const {
+        V3 best = c[0].o; double bd = length(best - ear);
+        for (int i = 0; i + 1 < n; i++) { const V3 e = c[i + 1].o - c[i].o; const double l2 = dot(e, e), u = l2 > 1e-6 ? m_clamp(dot(ear - c[i].o, e) / l2, 0.0, 1.0) : 0; const V3 p = c[i].o + e * u; const double d = length(p - ear); if (d < bd) { bd = d; best = p; } }
+        return best;
+    }
 };
+static Wheels::Car car_at(const Placement& p, double truckC, double pull) { return Wheels::Car{p.o, p.z * -1.0, truckC / 2, pull}; }
+// Where the motors are (docs/DATA.md, "the motors, each where it is"): on an Electroliner four trucks of the five, all but the
+// middle one; on every car of an 'L' train; on every steel car but the dining cars (type 5), which were trailers; on a freight
+// the locomotive alone, which stands for all its train.
+const double PULL_LOCO = 1.6; const int LOCO_COUNTS = 3;
+static double truck_pull(int truck) { return truck == TRAIN_TRUCKS / 2 ? 0 : 1; }
+static double coach_pull(int type) { return type == 5 ? 0 : 1; }
+static double freight_pull(int kind) { return kind >= FR_LOCO_459 ? PULL_LOCO : 0; }
+const double MOTOR_REACH = 150.0;               // m: nearer than this a moving train's motors are heard each from its own place
+struct MotorSet { int id, n; double near; struct { V3 p; float pull; int k; double half; } at[12]; };
+static MotorSet motors_of(const Wheels& w, int id, V3 ear) {
+    MotorSet m; m.id = id; m.n = 0; m.near = length(w.nearest(ear) - ear);
+    for (int i = 0; i < w.n && m.n < 12; i++) if (w.c[i].pull > 0) { auto& a = m.at[m.n++]; a.p = w.c[i].o; a.pull = (float)w.c[i].pull; a.k = i; a.half = w.c[i].half; }
+    return m;
+}
 // How sharp a curve the train is on, 0 (220 m radius or more) to 1 (60 m or less), from how much each car is turned against
 // the next: a switch taken to the side is a curve like any other. inside: as it is heard from within, the nearest most.
 static double nearness(double d, bool inside) { return inside ? m_min(1.0, 1.5 / (1 + d / 6)) : 1; }
@@ -115,13 +137,21 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     double mid = t.s - t.dir * len / 2;
     static V3 frogs[600]; const int nf = world_frogs(ear, KNOCK_REACH, frogs, 600);
     double curve = 0;
-    if (!S.freeCam && v > 0.1) {
+    auto motors = [&](const MotorSet& m) {      // a train's into the report
+        for (int i = 0, k = (int)o[SND_MOTORS]; i < m.n && k < SND_MOTOR_MAX; i++, k++) {
+            const V3 p = m.at[i].p + V3{0, 0.5, 0}; const double d = length(p - ear); double b[3]; bearing(p, ear, right, up, back, b); const bool in = inside && !m.id;
+            float* q = o + SND_MOTORS + 1 + SND_MOTOR_W * k; o[SND_MOTORS] = (float)(k + 1);      // (within the train: how far the nearest of the car's trucks is, about, and no shift of pitch)
+            q[0] = (float)m.id; q[1] = (float)m.at[i].k; q[2] = (float)(in ? m_max(d - m.at[i].half, 0.0) : d); q[3] = (float)(in ? 0 : b[0]); q[4] = in ? 1.0f : (float)doppler(100000 + m.id * 64 + m.at[i].k, d, dt); q[5] = m.at[i].pull;
+        }
+    };
+    if (!S.freeCam && v > 0.05) {
         Wheels w; int type, livery;
-        if (S.freight) { int n = 0; const FreightCar* f = freight_run_cars(S.freight - 1, &n); for (int i = 0; i < n; i++) w.add(sim_player_freight_car(i, &type, &livery), f[i].truckC); }
-        else if (S.ctaCars) for (int i = 0; i < S.ctaCars; i++) w.add(cta_player_car(rd, i, &type), CTA_TRUCK_C);
-        else if (S.coachCars) for (int i = 0; i < S.coachCars; i++) w.add(nsl_place_car(rd, t.s, t.dir, i, S.coachCars, &type), NSL_TRUCK_C);
-        else for (int i = 0; i < TRAIN_TRUCKS; i++) w.add(train_truck_placement(t, rd, i), 0);
-        curve = wheels_curve(w, ear, inside); wheels_knock(w, 0, v, ear, dt, frogs, nf, o);
+        if (S.freight) { int n = 0; const FreightCar* f = freight_run_cars(S.freight - 1, &n); for (int i = 0; i < n; i++) { const Placement p = sim_player_freight_car(i, &type, &livery); w.add(car_at(p, f[i].truckC, freight_pull(type))); } }
+        else if (S.ctaCars) for (int i = 0; i < S.ctaCars; i++) w.add(car_at(cta_player_car(rd, i, &type), CTA_TRUCK_C, 1));
+        else if (S.coachCars) for (int i = 0; i < S.coachCars; i++) { const Placement p = nsl_place_car(rd, t.s, t.dir, i, S.coachCars, &type); w.add(car_at(p, NSL_TRUCK_C, coach_pull(type))); }
+        else for (int i = 0; i < TRAIN_TRUCKS; i++) w.add(car_at(train_truck_placement(t, rd, i), 0, truck_pull(i)));
+        if (v > 0.1) { curve = wheels_curve(w, ear, inside); wheels_knock(w, 0, v, ear, dt, frogs, nf, o); }
+        motors(motors_of(w, 0, ear));
     }
     double bridge = 0;
     for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && mid > rd.spans[i].s0 - 10 && mid < rd.spans[i].s1 + 10) bridge = 1;
@@ -147,45 +177,53 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
         Src& s = all[n++]; s.id = id; s.kind = kind; s.d = d; s.a = a; s.flags = flags;
         bearing(p, ear, right, up, back, s.dir);
     };
-    // another train's wheels, where they can be heard: its knocks go into the report, its curve into its flags
-    auto wheels = [&](int id, V3 mid, double tl, double tv, auto fill) {
-        if (m_abs(tv) < 0.1 || length(mid - ear) > tl / 2 + 2 * KNOCK_REACH) return 0;
-        Wheels w; fill(w); wheels_knock(w, id, m_abs(tv), ear, dt, frogs, nf, o);
-        return (int)(wheels_curve(w, ear, false) * 15 + 0.5) * SND_F_CURVE;
+    // Another train, n cars (or trucks) of it, each told where it stands by car(i): it is heard from its nearest part, so it comes
+    // with its first car and goes with its last. Near by, its knocks go into the report, its curve into its flags, and its motors
+    // are heard each from its own place. pulls: how many places of it have motors.
+    static MotorSet sets[SND_MAX]; int nsets = 0;
+    auto train = [&](int id, int n, double reach, double tv, int flags, int pulls, auto car) {
+        Wheels w; if (n < 1) return;
+        w.add(car(0)); if (n > 1) w.add(car(n - 1));                             // (far off: from its two ends)
+        if (length(w.nearest(ear) - ear) < 2 * KNOCK_REACH) {
+            w.n = 0; for (int i = 0; i < n; i++) w.add(car(i));
+            if (tv > 0.1) { wheels_knock(w, id, tv, ear, dt, frogs, nf, o); flags |= (int)(wheels_curve(w, ear, false) * 15 + 0.5) * SND_F_CURVE; }
+            if (tv > 0.05 && nsets < SND_MAX) { const MotorSet m = motors_of(w, id, ear); if (m.near < MOTOR_REACH) sets[nsets++] = m; }
+        }
+        add(id, SND_TRAIN, w.nearest(ear) + V3{0, 1.5, 0}, reach, tv, flags | pulls * SND_F_MOTORS);
     };
-    auto nsl_wheels = [&](int k, V3 mid, double tv) {
-        return wheels(100 + k, mid, nsl_length(S.nsl, k), tv, [&](Wheels& w) {
-            Train e = {}; int a, b;
-            if (const int n = nsl_freight(S.nsl, k)) { int m; const FreightCar* f = freight_run_cars(S.nsl.trains[k].freight - 1, &m); for (int i = 0; i < n; i++) w.add(nsl_freight_car(S.nsl, rd, k, i, &a, &b, nullptr), f[i].truckC); }
-            else if (nsl_electroliner(S.nsl, k, &e.s, &e.dir)) for (int i = 0; i < TRAIN_TRUCKS; i++) w.add(train_truck_placement(e, rd, i), 0);
-            else for (int i = 0; i < nsl_car_count(S.nsl, k); i++) w.add(nsl_car_placement(S.nsl, rd, k, i, &a), NSL_TRUCK_C);
-        });
+    auto nsl = [&](int k, double tv, int flags) {
+        Train e = {}; int a, b;
+        if (const int n = nsl_freight(S.nsl, k)) { int m; const FreightCar* f = freight_run_cars(S.nsl.trains[k].freight - 1, &m); train(100 + k, n, 900, tv, flags, LOCO_COUNTS, [&](int i) { const Placement p = nsl_freight_car(S.nsl, rd, k, i, &a, &b, nullptr); return car_at(p, f[i].truckC, freight_pull(a)); }); }
+        else if (nsl_electroliner(S.nsl, k, &e.s, &e.dir)) train(100 + k, TRAIN_TRUCKS, 900, tv, flags, TRAIN_TRUCKS - 1, [&](int i) { return car_at(train_truck_placement(e, rd, i), 0, truck_pull(i)); });
+        else { const int c = nsl_car_count(S.nsl, k); train(100 + k, c, 900, tv, flags, c, [&](int i) { const Placement p = nsl_car_placement(S.nsl, rd, k, i, &a); return car_at(p, NSL_TRUCK_C, coach_pull(a)); }); }
     };
     for (int k = 0; k < NSL_MAX_TRAINS && S.nsl.on; k++) {
         double f, tv, tl; int d;
         if (!nsl_train(S.nsl, k, f, d, tv, tl)) {
-            V3 mp; double mv;      // (after 0.2.82) a freight on the yards' tracks: heard from its middle, its gong going while it moves
-            if (nsl_on_move(S.nsl, k, &mp, &mv)) add(100 + k, SND_TRAIN, mp + V3{0, 1.5, 0}, 900, m_abs(mv), (m_abs(mv) > 0.3 ? SND_F_BELL : 0) | nsl_wheels(k, mp, mv));
+            V3 mp; double mv;      // (after 0.2.82) a freight on the yards' tracks: its gong going while it moves
+            if (nsl_on_move(S.nsl, k, &mp, &mv)) nsl(k, m_abs(mv), m_abs(mv) > 0.3 ? SND_F_BELL : 0);
             continue;
         }
-        double m = f - d * tl / 2;
-        if (m_abs(m - es) > 1500) continue;
-        Frame fr = route_frame(rd, m); double lat = d < 0 ? route_southbound(rd, m) : 0; if (lat >= TRACK_ABSENT) lat = 0;
+        if (m_abs(f - d * tl / 2 - es) > 1500) continue;
         int fl = S.nsl.trains[k].electro ? SND_F_HORN_TYPE : 0;
         if (crossing_whistle(sc, f, d, m_abs(tv))) fl |= SND_F_HORN;
         if ((f > ROUTE_STREET0 - 60 || world_track_paved(f)) && m_abs(tv) > 0.5) fl |= SND_F_BELL;                 // in Milwaukee's streets (and Greenleaf Avenue) the gong is kept going
-        const V3 p = fr.p + fr.r * lat; add(100 + k, SND_TRAIN, p + V3{0, 1.5, 0}, 900, m_abs(tv), fl | nsl_wheels(k, p, tv));
+        nsl(k, m_abs(tv), fl);
     }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {
-        const int n = branch_car_count(S.branches, k); if (!n) continue;
-        const V3 p = branch_train_point(S.branches, k); const double tv = m_abs(S.branches.trains[k].v); int type;
-        add(200 + k, SND_TRAIN, p + V3{0, 1.5, 0}, 900, tv, wheels(200 + k, p, n * NSL_CAR_L, tv, [&](Wheels& w) { for (int i = 0; i < n; i++) w.add(branch_car_placement(S.branches, k, i, &type), NSL_TRUCK_C); }));
+        const int n = branch_car_count(S.branches, k); int type;
+        if (!n || length(branch_train_point(S.branches, k) - ear) > 900 + n * NSL_CAR_L) continue;
+        train(200 + k, n, 900, m_abs(S.branches.trains[k].v), 0, n, [&](int i) { const Placement p = branch_car_placement(S.branches, k, i, &type); return car_at(p, NSL_TRUCK_C, coach_pull(type)); });
     }
     for (int k = 0; k < CTA_MAX_TRAINS && S.ctaOn; k++) {
-        const CtaTrain& c = S.cta.trains[k];
-        if (!c.live) continue;
-        const V3 p = cta_train_point(S.cta, rd, k); const int n = cta_car_count(S.cta, k); int type;
-        add(300 + k, SND_TRAIN, p + V3{0, 1.5, 0}, 700, m_abs(c.v), SND_F_CTA | wheels(300 + k, p, n * CTA_CAR_L, c.v, [&](Wheels& w) { for (int i = 0; i < n; i++) w.add(cta_car_placement(S.cta, rd, k, i, &type), CTA_TRUCK_C); }));
+        const CtaTrain& c = S.cta.trains[k]; const int n = c.live ? cta_car_count(S.cta, k) : 0; int type;
+        if (!n || length(cta_train_point(S.cta, rd, k) - ear) > 700 + n * CTA_CAR_L) continue;
+        train(300 + k, n, 700, m_abs(c.v), SND_F_CTA, n, [&](int i) { return car_at(cta_car_placement(S.cta, rd, k, i, &type), CTA_TRUCK_C, 1); });
+    }
+    for (int q = 0; q < nsets && (int)o[SND_MOTORS] < SND_MOTOR_MAX; q++) {      // (the nearest trains first, each whole)
+        int b = q; for (int j = q + 1; j < nsets; j++) if (sets[j].near < sets[b].near) b = j;
+        const MotorSet m = sets[b]; sets[b] = sets[q]; sets[q] = m;
+        if ((int)o[SND_MOTORS] + m.n <= SND_MOTOR_MAX) motors(m);
     }
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         if (!S.crossings[i].active || m_abs(sc.cross[i].s - es) > 900) continue;
