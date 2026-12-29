@@ -972,8 +972,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     padTap = false;
     if (!(e.target && e.target.closest && e.target.closest('#pad'))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
-  const shutDlg = () => showDlg((dlg.open === 'controls' && dlg.under) || null);      // (the controls brought up from Help: back to it)
-  for (const id of ['about', 'news', 'settings', 'helpdlg', 'controls']) { $(id).querySelector('.x').onclick = () => { if (settled()) shutDlg(); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) shutDlg(); }); }
+  for (const id of ['about', 'news', 'settings', 'helpdlg']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
   const md = (src) => {        // the little Markdown about.md, news.md and help.md use: headings (with or without a space after the #), paragraphs, lists, rules, bold, italic, code, links
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
@@ -1331,7 +1330,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   document.addEventListener('visibilitychange', keepAwake);
   addEventListener('keydown', (e) => {
     if (loadingUp()) return;
-    if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) shutDlg(); return; }
+    if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
     if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }
     if (e.code === 'KeyI' && !e.repeat) { openAbout(); return; }
     const typing = !!e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
@@ -1810,11 +1809,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (on && performance.now() - news.at > 600000) newsFetch().catch(() => {});
     titleTune();
   };
-  // The controls: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
+  // Help: help.md, as News shows news.md (asked for as the page opens, and again whenever Help is opened; nothing where there is
+  // none), and under it the controls: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
   // camera, copied from there when first asked for, so that there is one text; the copies are not buttons), or, where a pad
   // stands in for the keys, the pad's own buttons with their names
-  const openControls = (under) => {
-    const body = $('controls').querySelector('.body');
+  const helpFetch = () => fetch('help.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => { $('helpdlg').querySelector('.md').innerHTML = md(t); }).catch(() => {});
+  const openHelp = () => {
+    const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
       const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); return c.innerHTML; };
       const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')))
@@ -1823,16 +1824,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again.</div>'
         : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div>';
     }
-    dlg.under = under; showDlg('controls');
+    showDlg('helpdlg'); helpFetch();
   };
-  // Help: help.md, as News shows news.md, with a button at its top to the controls. While there is no help.md it is the controls
-  const openHelp = () => {
-    const text = $('helpdlg').querySelector('.md'); if (!text.firstChild) text.innerHTML = '<p>Loading…</p>';
-    showDlg('helpdlg');
-    fetch('help.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then((t) => { if (!t.trim()) throw new Error('empty'); text.innerHTML = md(t); }).catch(() => { if (text.textContent !== 'Loading…') return; text.textContent = ''; if (dlg.open === 'helpdlg') openControls(null); });
-  };
-  $('helpdlg').querySelector('.ctl').onclick = () => { if (settled()) openControls('helpdlg'); };
   // The music before a run, if the page has it (web/title_music.js: window.titleMusic with play(which tune), stop(seconds to
   // fade in) and playing). Everything asked of it is asked here. There is music while the title screen or the chooser is up
   // with no run in progress and none loading, the sound is on, and the user has touched the page (a browser lets sound begin
@@ -1853,7 +1846,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   for (const b of document.querySelectorAll('.dlg .ttl .mute')) b.onclick = () => { if (settled()) toggleSound(); };      // (the panels' own; not the tap that opened the panel)
   soundShown();
   $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout; $('titlenews').onclick = openNews;
-  newsFetch().catch(() => {});
+  newsFetch().catch(() => {}); helpFetch();
   $('titlever').textContent = version ? 'version ' + version : '';
   { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it
   for (const b of document.querySelectorAll('#title button')) b.disabled = false;

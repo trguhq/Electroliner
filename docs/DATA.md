@@ -13598,9 +13598,9 @@ The owner: "i'm getting the stuttering again. i can't tell what the problem is",
 Quick tests: 277,784 checks, none failed, with new ones for the motors' places and for the light on struts. Track, ground, scene and the streaming of the world are as in 0.3.8, so no stretch was driven for it. The page was run in a browser and all it played recorded: the Electroliner from Dempster Street over three switches to 63 mph, in the cab and from outside, an 'L' train and steel coaches round the Loop's corners, and the free camera in the Loop; no error in any. The title screen was looked at on a desk and on four sizes of phone, with the news unread, read, changed and missing.
 Nobody has heard the new levels yet. Not tried: a real graphics card, a real iPhone.
 
-## Help is a page of its own, the keys behind a button (0.3.10)
+## Help has the owner's words above the controls (0.3.11)
 
-The owner: "help is going to need to display a new help.md that I am going to write. At the top it will need a button to bring up the current help as \"controls\"."
+The owner: "help is going to need to display a new help.md that I am going to write", then "display the controls below my help.md text as the help screen. that's all."
 
-Help on the title screen shows `help.md`, from the top of the repository, copied to `web/` by `make` if it is there and asked for afresh each time, as `news.md` is. The Controls button at its top brings up what Help was until now (the keys on a desk, the pad's buttons on a phone); closing that, by its cross, Escape or a tap beside it, goes back to Help. While there is no `help.md`, or it is empty, Help goes straight to the controls. The keys shown over a run are as they were.
-Tried in a browser on a desk and on a phone held both ways, with a `help.md` and without. The program is that of 0.3.9, to the byte.
+Help on the title screen shows `help.md`, from the top of the repository, copied to `web/` by `make` if it is there, and under it what Help was until now: the keys on a desk, the pad's buttons on a phone. The text is asked for as the page opens, and again whenever Help is opened. Where there is no `help.md` the controls stand alone, as before. The keys shown over a run are as they were.
+Tried in a browser on a desk and on a phone held both ways, with a `help.md` and without. The program is that of 0.3.9, to the byte. (0.3.10 had the controls behind a button; it was never put up.)
