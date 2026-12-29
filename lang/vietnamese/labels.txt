@@ -241,6 +241,8 @@ keys.horn = còi
 keys.bell = chuông
 # The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
 keys.ends = đổi buồng lái (khi tàu đứng)
+# The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
+keys.cab_light = đèn buồng lái
 # Goes from one camera to the next (the views are named further down).
 keys.camera = góc nhìn
 # Flies the camera beside the moving train; there in every view but the cab.
@@ -294,6 +296,8 @@ pad.brake = Phanh
 pad.emergency = Phanh khẩn cấp
 pad.horn = Còi
 pad.bell = Chuông
+# A light bulb: the lamp in the driver's cab, on and off.
+pad.cab_light = Đèn buồng lái
 pad.camera = Đổi góc nhìn
 pad.fly = Camera bay
 # While the camera flies: it looks at the driver's place in the cab.

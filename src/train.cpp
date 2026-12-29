@@ -1198,10 +1198,12 @@ static void cab_gauge(MeshBuilder& mb, MeshBuilder& gb, const CabFrame& F, int k
     }
 }
 // A rotary snap switch on the black panel: a round cover in steps, and its winged knob turned as it was left.
-static void cab_snap(MeshBuilder& mb, const CabFrame& F, double r, Col cover, Col knob, double turn) {
+// (parts: 1 the cover, 2 the knob, 3 both. The cab light's knob is drawn apart, as the switch stands: build_cab.)
+static void cab_snap(MeshBuilder& mb, const CabFrame& F, double r, Col cover, Col knob, double turn, int parts = 3) {
     const double pr[][2] = {{r, 0}, {r, 0.008}, {0.965 * r, 0.011}, {0.87 * r, 0.012}, {0.855 * r, 0.0145}, {0.73 * r, 0.0155}, {0.715 * r, 0.018}, {0.59 * r, 0.019}, {0.57 * r, 0.0215}, {0.36 * r, 0.0225}, {0, 0.0225}};
     const Col cs[] = {scale(cover, 0.62), scale(cover, 0.92), scale(cover, 1.10), scale(cover, 1.0), scale(cover, 0.74), scale(cover, 1.08), scale(cover, 0.72), scale(cover, 1.06), scale(cover, 0.76), scale(cover, 1.0), scale(cover, 0.9)};
-    cab_lathe(mb, F.o, F.r, F.u, F.n, pr, cs, 11, 24, 0.05);
+    if (parts & 1) cab_lathe(mb, F.o, F.r, F.u, F.n, pr, cs, 11, 24, 0.05);
+    if (!(parts & 2)) return;
     const CabFrame K = F.turned(turn);
     cab_cyl(mb, K.at(0, 0, 0.022), K.at(0, 0, 0.034), 0.22 * r, 0.20 * r, scale(knob, 0.82), 10, false);
     double pt[24][2]; int n = cab_rrect(pt, -0.46 * r, -0.16 * r, 0.46 * r, 0.16 * r, 0.155 * r, 3);
@@ -1217,8 +1219,18 @@ static void cab_tag(MeshBuilder& mb, const CabFrame& F, double w, const char* a,
     else cab_text(mb, F.at(0, -0.003, 0.0021), F.r, F.u, a, 0.006, 0.0007, wt);
     for (int sd = -1; sd <= 1; sd += 2) cab_disc(mb, F.at(sd * (w / 2 - 0.004), 0, 0.0021), F.r, F.u, 0.0013, rgb(0.5, 0.5, 0.48), 6);
 }
-static Mesh build_cab(Mesh* dials) {
+// The cab light (the owner, 29 December 2026: "cab light key/button including clicking physical button in electroliner cab"):
+// the rotary snap switch lettered CAB LT. on the black board works, and the cab has its lamp. The switch's knob is two small
+// meshes, as it stands with the light off and on (knob[0], knob[1]: a snap switch goes a quarter turn on at each click;
+// ASSUMED which of the two positions is which, the photographs' being taken as off), and so is the lamp, out and lit
+// (lamp[0], lamp[1]): a small bowl of frosted glass on a cream base on the ceiling, ahead of the hatch and to the left, over
+// the controller. ASSUMED throughout: the photographs do not show where the cab's lamp is, or what it is. The simulator
+// draws the one or the other of each, and after dark lights the whole cab by it when it is on (src/sim.cpp).
+static V3 CAB_SWITCH_C, CAB_SWITCH_PLATE; static double CAB_SWITCH_R;
+bool train_cab_switch(V3& c, double& r, V3& plate) { c = CAB_SWITCH_C; r = CAB_SWITCH_R; plate = CAB_SWITCH_PLATE; return r > 0; }
+static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
     MeshBuilder mb, gb;          // gb: the dials' faces and their glasses, lit from within after dark
+    MeshBuilder kb[2], lb[2], nb;    // the cab light's switch knob and its lamp, each off and on; nb: the cab over again, as its own lamp lights it after dark
     const NoseRoom R = nose_room(); const double mid = R.mid;
     const Col cream = rgb(0.80, 0.77, 0.65), creamHi = rgb(0.87, 0.84, 0.73), dark = rgb(0.10, 0.10, 0.11), black = rgb(0.045, 0.045, 0.05);
     const Col alu = rgb(0.72, 0.72, 0.71), white = rgb(0.90, 0.89, 0.84), floorc = rgb(0.17, 0.17, 0.17), rubber = rgb(0.06, 0.06, 0.06), brass = rgb(0.62, 0.50, 0.26), ink = rgb(0.06, 0.06, 0.06);
@@ -1336,7 +1348,9 @@ static Mesh build_cab(Mesh* dials) {
         for (int k = 0; k < 4; k++) cab_screw(mb, P.at(cs4[k][0], cs4[k][1]), P.r, P.u, 0.0045, rgb(0.5, 0.5, 0.48), 0.8 * k);
         // five rotary snap switches (blower, heater and blower, cab light; gauge light, headlight dimmer) and the signal's push button
         const double sw[5][5] = {{0.058, 0.186, 0.0545, 0, 0.35}, {0.173, 0.186, 0.0545, 1, 1.75}, {0.289, 0.186, 0.0545, 1, 1.45}, {0.072, 0.062, 0.052, 1, 2.2}, {0.272, 0.060, 0.057, 1, 0.25}};
-        for (int k = 0; k < 5; k++) cab_snap(mb, P.moved(sw[k][0], sw[k][1]), sw[k][2], sw[k][3] ? bronze : porcelain, k == 3 ? rgb(0.09, 0.09, 0.09) : porcelain, sw[k][4]);
+        for (int k = 0; k < 5; k++) cab_snap(mb, P.moved(sw[k][0], sw[k][1]), sw[k][2], sw[k][3] ? bronze : porcelain, k == 3 ? rgb(0.09, 0.09, 0.09) : porcelain, sw[k][4], k == 2 ? 1 : 3);
+        for (int on = 0; on < 2; on++) cab_snap(kb[on], P.moved(sw[2][0], sw[2][1]), sw[2][2], bronze, porcelain, sw[2][4] - on * PI / 2, 2);      // the cab light's knob: off as it was drawn, on a quarter turn clockwise
+        CAB_SWITCH_C = P.at(sw[2][0], sw[2][1], 0.03); CAB_SWITCH_R = sw[2][2]; CAB_SWITCH_PLATE = P.at(0.289, 0.122, 0.002);      // (the plate: cab_tag, below)
         { double pt[24][2]; int n = cab_rrect(pt, -0.0195, -0.040, 0.0195, 0.040, 0.019, 4); cab_slab(mb, P.moved(0.172, 0.062), pt, n, 0, 0.006, 0.002, rgb(0.07, 0.07, 0.075), rgb(0.16, 0.16, 0.17), rgb(0.05, 0.05, 0.05), rgb(0.03, 0.03, 0.03));
           const double pr[][2] = {{0.011, 0.006}, {0.010, 0.009}, {0.0075, 0.009}, {0.0068, 0.012}, {0, 0.0128}}; const Col cs[] = {rgb(0.10, 0.10, 0.10), rgb(0.14, 0.14, 0.14), rgb(0.03, 0.03, 0.03), rgb(0.10, 0.10, 0.10), rgb(0.13, 0.13, 0.13)}; cab_lathe(mb, P.at(0.172, 0.062), P.r, P.u, P.n, pr, cs, 5, 12); }
         cab_tag(mb, P.moved(0.058, 0.122), 0.050, "BLOWER"); cab_tag(mb, P.moved(0.173, 0.117), 0.050, "HEATER &", "BLOWER"); cab_tag(mb, P.moved(0.289, 0.122), 0.050, "CAB LT.");
@@ -1549,6 +1563,32 @@ static Mesh build_cab(Mesh* dials) {
         const V3 hose[4] = {xb + V3{0.024, 0.445, 0}, xb + V3{0.075, 0.44, 0.01}, xb + V3{0.078, 0.20, 0.01}, xb + V3{0.062, 0.08, 0.0}}; cab_pipe(mb, hose, 4, 0.008, 0.03, rgb(0.08, 0.08, 0.08), 6);
         mb.quad(xb + V3{-0.02, 0.466, -0.012}, xb + V3{0.055, 0.50, -0.012}, xb + V3{0.055, 0.50, 0.012}, xb + V3{-0.02, 0.466, 0.012}, scale(alu, 0.9));
     }
+    {   // The cab's lamp (ASSUMED: see above): a cream base against the ceiling and a bowl of frosted glass under it, 0.2 m right of
+        // the car's centre line and 0.95 m back from the nose. Lit, the bowl is a lamp from dusk (its threshold 0: gfx.h).
+        const V3 lc = E(0.20, CAB_CEIL, 0.95), lx = {1, 0, 0}, lz = {0, 0, 1}, dn = {0, -1, 0};
+        for (int on = 0; on < 2; on++) {
+            const Col glassOut = rgb(0.80, 0.80, 0.74), glassLit = rgb(1.0, 0.93, 0.74, 0), gl = on ? glassLit : glassOut;
+            const double base[][2] = {{0.066, 0}, {0.066, 0.010}, {0.054, 0.017}}; const Col bc[] = {scale(cream, 0.8), cream, creamHi};
+            cab_lathe(lb[on], lc, lx, lz, dn, base, bc, 3, 20);
+            const double bowl[][2] = {{0.052, 0.016}, {0.050, 0.034}, {0.041, 0.052}, {0.024, 0.064}, {0, 0.068}}; const Col gc[] = {scale(gl, 0.86), gl, gl, scale(gl, 0.96), scale(gl, 0.92)};
+            cab_lathe(lb[on], lc, lx, lz, dn, bowl, gc, 5, 20);
+        }
+        cab_shade(mb, CabFrame{lc, lx, lz, dn}, -0.066, 0.066, -0.066, 0.066, 0.05, 0.20);
+        // The cab by that lamp, after dark with the light on (*lit, drawn in place of the cab's own mesh: src/sim.cpp): the same
+        // room, each surface's colour by how squarely it faces the lamp and how far from it it is, over a share that reaches
+        // everything by reflection from the cream walls. So the header and the boards under the lamp are the brightest, the
+        // floor and what is turned away from the lamp dim. No shadows are cast. ASSUMED strengths, by eye.
+        nb.v.reserve(mb.v.n); for (int i = 0; i < mb.v.n; i++) nb.v.push(mb.v[i]);
+        nb.io.reserve(mb.io.n); for (int i = 0; i < mb.io.n; i++) nb.io.push(mb.io[i]);
+        nb.ib.reserve(mb.ib.n); for (int i = 0; i < mb.ib.n; i++) nb.ib.push(mb.ib[i]);
+        const V3 bulb = lc + dn * 0.05;
+        for (int i = 0; i < nb.v.n; i++) {
+            Vertex& v = nb.v[i]; if (v.c[3] != 255) continue;
+            const V3 d = bulb - V3{v.p[0], v.p[1], v.p[2]}, n = normalize(V3{v.n[0], v.n[1], v.n[2]}); const double r = m_max(length(d), 0.05);
+            const double face = m_max(0.0, (dot(n, d) / r + 0.30) / 1.30), k = 0.50 + 0.78 * face / (1 + r * r / (1.15 * 1.15));
+            for (int c = 0; c < 3; c++) v.c[c] = (u8)m_clamp(v.c[c] * k, 0, 255);
+        }
+    }
     // The light in the cab comes in at its three windows (the two panes of the windscreen and the door's): each surface is
     // shaded by how much of them it faces, over a share that reaches everything by reflection. So the wall under the sill and
     // the header over the windows lie in shade, the partition behind the seat is bright, and every fitting has a lit side.
@@ -1557,8 +1597,9 @@ static Mesh build_cab(Mesh* dials) {
         struct Lit { V3 c, n; double a; } win[3]; V3 dg[4]; cab_taper_glass(mid, 1, 1.32, 1.74, dg);
         win[0] = {(R.pc.g[0] + R.pc.g[1] + R.pc.g[2] + R.pc.g[3]) * 0.25, R.pc.n, 0.41}; win[1] = {(R.pr[0].g[0] + R.pr[0].g[1] + R.pr[0].g[2] + R.pr[0].g[3]) * 0.25, R.pr[0].n, 0.42};
         win[2] = {(dg[0] + dg[1] + dg[2] + dg[3]) * 0.25, R.wt[0].n, 0.25};
-        for (int i = 0; i < mb.v.n; i++) {
-            Vertex& v = mb.v[i]; if (v.c[3] != 255) continue;
+        MeshBuilder* all[5] = {&mb, &kb[0], &kb[1], &lb[0], &lb[1]};
+        for (MeshBuilder* b : all) for (int i = 0; i < b->v.n; i++) {
+            Vertex& v = b->v[i]; if (v.c[3] != 255) continue;
             V3 p = {v.p[0], v.p[1], v.p[2]}, n = normalize(V3{v.n[0], v.n[1], v.n[2]}); double e = 0;
             for (const Lit& w : win) {
                 V3 d = w.c - p; double r2 = dot(d, d), r = m_sqrt(r2), cs = dot(n, d) / r, cw = -dot(w.n, d) / r;
@@ -1568,7 +1609,9 @@ static Mesh build_cab(Mesh* dials) {
             for (int c = 0; c < 3; c++) v.c[c] = (u8)m_clamp(v.c[c] * k, 0, 255);
         }
     }
-    cab_daylight(mb); cab_daylight(gb);
+    cab_daylight(mb); cab_daylight(gb); cab_daylight(nb);
+    for (int on = 0; on < 2; on++) { cab_daylight(kb[on]); cab_daylight(lb[on]); knob[on] = kb[on].finish(); lamp[on] = lb[on].finish(); }
+    *lit = nb.finish();
     *dials = gb.finish();
     return mb.finish();
 }
@@ -1937,7 +1980,7 @@ void train_build(TrainMeshes& m) {
     m.pole = train_pole_mesh(TRAIN_POLE_LEN, IRON);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); m.interior[i] = build_interior(i); }
     m.interiorIn = build_interior(0, true);
-    m.cab = build_cab(&m.dials);
+    m.cab = build_cab(&m.dials, m.cabKnob, m.cabLamp, &m.cabLit);
     for (int k = 0; k < 4; k++) m.needle[k] = build_needle(k);
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;

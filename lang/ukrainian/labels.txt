@@ -241,6 +241,8 @@ keys.horn = гудок/свисток
 keys.bell = дзвін
 # The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
 keys.ends = зміна кабіни (на стоянці)
+# The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
+keys.cab_light = світло в кабіні
 # Goes from one camera to the next (the views are named further down).
 keys.camera = вид
 # Flies the camera beside the moving train; there in every view but the cab.
@@ -294,6 +296,8 @@ pad.brake = Гальмо
 pad.emergency = Екстрене гальмування
 pad.horn = Гудок або свисток
 pad.bell = Дзвін
+# A light bulb: the lamp in the driver's cab, on and off.
+pad.cab_light = Світло в кабіні
 pad.camera = Камера
 pad.fly = Політ камери
 # While the camera flies: it looks at the driver's place in the cab.

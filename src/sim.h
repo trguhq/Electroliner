@@ -10,7 +10,7 @@
 #include "ev_stations.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11,
-       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18, KEY_FLY = 19, KEY_AIM = 20, KEY_ORBIT = 21 };      // 9: change ends (the motorman walks to the other cab; only at a stand)      // 12-18: a camera's, held (the free camera's, and the flying one's); 19: the flying camera, on (from any view but the cab) and off; 20: it looks at the driver's place; 21: it goes round that, on and off
+       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18, KEY_FLY = 19, KEY_AIM = 20, KEY_ORBIT = 21, KEY_CAB_LIGHT = 22 };      // 22: the cab light, on and off (sim.cpp, "The cab light")      // 9: change ends (the motorman walks to the other cab; only at a stand)      // 12-18: a camera's, held (the free camera's, and the flying one's); 19: the flying camera, on (from any view but the cab) and off; 20: it looks at the driver's place; 21: it goes round that, on and off
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT, CAM_FLY = CAM_COUNT };      // COACH and LOUNGE are inside the train; FLY is the flying camera's, the last of the camera key's round once it has been flown in this run
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
@@ -142,6 +142,7 @@ struct Sim {
     bool keyPower, keyBrake;
     double leverDead;               // where the handle rests inside the dead band at off, -LEVER_DEAD .. +LEVER_DEAD
     bool keyHorn, bell;             // the horn or whistle held open; the bell ringing
+    bool cabLight;                  // the light in the cab the train is driven from: out when a run begins and in the other cab after a change of ends (KEY_CAB_LIGHT, sim_tap)
     float snd[SND_FLOATS]; double frameDt;
     double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points
     bool camMoon;                   // tools: look straight at the moon
@@ -176,6 +177,13 @@ void sim_by_pieces(bool on);
 double sim_piece();
 void sim_key(int key, int down);
 int sim_flying();                // is the flying camera being flown (KEY_FLY): the camera keys are its own, and the train is not driven. 1, or 2 while it goes round the driver's place (KEY_ORBIT)
+int sim_cab_light();             // is the cab light on (KEY_CAB_LIGHT turns it on and off; so does sim_tap on its switch)
+// A click or a tap on the picture, at (x, y) in the pixels of the last frame drawn, from its top left corner; `reach`: how far
+// off its mark, in those pixels, a tap still counts (a finger's more than a mouse's). Returns what it worked: 0 nothing, 1 the
+// cab light's switch in the Electroliner's cab (only from the motorman's seat, and only when the switch is in the picture).
+// sim_over: what a click there would work, without working it (for the mouse's pointer).
+int sim_tap(double x, double y, double reach);
+int sim_over(double x, double y, double reach);
 void sim_other_trains(bool on);
 // Freight cars standing where they are put (src/freight.h: kind and livery), drawn in the form their distance from the eye
 // calls for, or in form `lod` if it is not -1 (the tools' pictures of the cars).

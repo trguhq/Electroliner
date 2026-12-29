@@ -96,7 +96,7 @@ static int side_openings(int type, Opening* op, double hs, bool rightSide) {
     }
     return n;
 }
-static void car_meshes(int type, Mesh& shell, Mesh& inside) {
+static void car_meshes(int type, Mesh& shell, Mesh& inside, MeshBuilder* keep = nullptr) {      // keep: the inside is handed over as it is built, and no mesh is made (cta_inside_builder)
     MeshBuilder mb, in;
     const Col brown = rgb(0.29, 0.19, 0.13), orange = rgb(0.66, 0.34, 0.12), roofc = rgb(0.38, 0.39, 0.40), dark = rgb(0.10, 0.10, 0.11), iron = rgb(0.16, 0.16, 0.17);
     const Paint outside = {brown, orange, brown, rgb(0.55, 0.62, 0.62, 0.30), rgb(0.20, 0.13, 0.09)};
@@ -235,6 +235,7 @@ static void car_meshes(int type, Mesh& shell, Mesh& inside) {
         for (int r = 0; r < rows; r++) { double z0 = row0 + r * pitch; seat(sd * 0.30, sd * (iw - 0.02), z0, z0 + 0.44, r < rows / 2 ? 1 : -1); }
     }
     for (double z = -hs + 0.6; z < hs - 0.3; z += 1.22) for (int sd = -1; sd <= 1; sd += 2) bx(in, V3{sd * 0.46 - 0.05, cy - 0.11, z - 0.05}, V3{sd * 0.46 + 0.05, cy - 0.01, z + 0.05}, bulb);      // bare bulbs in two rows
+    if (keep) { *keep = in; mb.clear(); return; }
     shell = mb.finish(); inside = in.finish();
 }
 // what shows at a train's ends after dark: two markers at the roof corners (white ahead, red behind)
@@ -288,6 +289,8 @@ static double headway(double clock, int weekday, int* cars) { const double e = h
 static bool skipStop(double clock, int weekday) { double h = clock / 3600; return weekday != 0 && h >= 6 && h < 19.5; }
 
 V3 cta_headlamp() { return V3{0, EAVE + 0.10, -CAR_L / 2 - 0.06}; }      // (between the two lamps end_glow draws)
+// (the bulkhead between the leading vestibule, where the motorman's corner is, and the saloon: car_meshes; the vestibule's two bulbs are the motorman's light, src/sim.cpp, "The cab light")
+double cta_inside_builder(int type, MeshBuilder& in) { Mesh none; car_meshes(type, none, none, &in); return -(CAR_L / 2 - 1.46); }
 bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid) {
     if (type == 0) return false;
     const double hs = CAR_L / 2 - 0.28;

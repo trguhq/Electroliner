@@ -90,6 +90,10 @@ Placement nsl_place_freight(const RouteData& rd, double frontS, int dir, int run
 const double NSL_POLE_LEN = 4.38;    // ASSUMED, from the drawings' roof plan
 bool nsl_pole(int type, V3& base, V3& rest, double& behindMid);
 V3 nsl_headlamp();                      // a leading car's headlight, in the car's own coordinates (its light goes out along -z)
+// The inside of a car of type `type` as it is built, not yet a mesh (the simulator cuts the motorman's end off it for the cab
+// light: src/sim.cpp): added to `in`, which is to be empty. Returns where the bulkhead behind the leading platform stands, in
+// the car's own coordinates (z; the car's front is at -z).
+double nsl_inside_builder(int type, MeshBuilder& in);
 double nsl_car_mid(const NslTrain& t, int car);
 double nsl_car_mid_at(double frontS, int dir, int car);
 bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& len);     // where train k is, if it is out

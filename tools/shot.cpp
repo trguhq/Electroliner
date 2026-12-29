@@ -2735,6 +2735,28 @@ int main(int argc, char** argv) {
         printf("the gauge board from the motorman's eye: %.2f m off, seen %.0f degrees off square\n", length(d), 90 - m_asin_deg(dot(normalize(d), n)));
         return 0;
     }
+    if (getenv("CABLIGHT")) {    /* The cab light (src/sim.cpp, "The cab light"), by figures: for each train that is driven, the light as a run begins, after the key, after the
+                                    ends are changed; the meshes held against the count the drives check for leaks, before and after the first picture from the cab;
+                                    and for the Electroliner a tap on its switch as the picture has it, and a tap elsewhere. Prints; draws no picture to a file. */
+        const struct { const char* name; int coach, cta, freight; } TR[] = {{"the Electroliner", 0, 0, -1}, {"3 coaches", 3, 0, -1}, {"4 'L' cars", 0, 4, -1}, {"freight run 0 (459)", 0, 0, 0}, {"freight run 6 (458)", 0, 0, 6}, {"freight run 2 (455)", 0, 0, 2}, {"freight run 4 (453)", 0, 0, 4}};
+        for (const auto& T : TR) {
+            sim_consist(T.coach); sim_consist_cta(T.cta); sim_consist_freight(T.freight);
+            sim_configure(0, 3, 1950, 157, 22 * 3600, 1); s.train.s = 32187; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, s.train.s, 0); sim_step(0.001);
+            const int base = soft_live_meshes() - sim_mesh_count(), l0 = sim_cab_light();
+            sim_draw(W, H); const int held1 = soft_live_meshes() - sim_mesh_count();
+            sim_key(KEY_CAB_LIGHT, 1); sim_key(KEY_CAB_LIGHT, 0); const int l1 = sim_cab_light(); sim_draw(W, H); const int held2 = soft_live_meshes() - sim_mesh_count();
+            s.train.v = 0; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0); for (int k = 0; k < 80; k++) { sim_step(0.1); s.train.v = 0; } const int l2 = sim_cab_light();
+            printf("%s: the light %s as the run begins, %s after the key, %s after the ends are changed%s; meshes not of the count: %d before the first picture from the cab, %d after it, %d with the light on\n", T.name, l0 ? "ON" : "off", l1 ? "on" : "OFF", l2 ? "ON" : "off", T.freight >= 0 ? " (a freight's are not)" : "", base, held1, held2);
+        }
+        sim_consist(0); sim_consist_cta(0); sim_consist_freight(-1); sim_configure(0, 3, 1950, 157, 22 * 3600, 1); s.train.s = 32187; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, s.train.s, 0); sim_step(0.001);
+        sim_look(28 * 3.14159265 / 180, 24 * 3.14159265 / 180); sim_draw(W, H);
+        int x0 = W, x1 = -1, y0 = H, y1 = -1; for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, 0)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        printf("the Electroliner's switch, the view turned 28 degrees right and 24 up, %d by %d: x %d to %d, y %d to %d\n", W, H, x0, x1, y0, y1);
+        const int a = sim_tap((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0), la = sim_cab_light(), b = sim_tap(W * 0.2, H * 0.8, 20), lb = sim_cab_light(), c = sim_tap((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0), lc = sim_cab_light();
+        printf("a tap on it: %d, the light %s; a tap on the window: %d, the light %s; a tap on it again: %d, the light %s\n", a, la ? "on" : "off", b, lb ? "on" : "off", c, lc ? "on" : "off");
+        s.camera = CAM_CHASE; sim_draw(W, H); printf("from outside a tap there: %d\n", sim_tap((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0));
+        return 0;
+    }
     if (getenv("CABVIEW")) {     /* the motorman's view, turned: "name,at,yaw,pitch,mph,lever[,fov[,right,up,back]];..." (degrees right and up; the speed and the controller's
                                     place it is shown at; then, for renders of the cab itself, the field of view in degrees (0: the usual) and the eye moved in the car, metres) */
         const char* q = getenv("CABVIEW");
@@ -2764,7 +2786,13 @@ int main(int argc, char** argv) {
                 world_update(s.world, v[0], 0);
             }
             sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
+            if (getenv("CAB_LIGHT")) s.cabLight = atoi(getenv("CAB_LIGHT")) != 0;      /* CAB_LIGHT=1: the cab light on (it is off when a run begins); also with SPOTS and SPOTS_CAM */
             sim_draw(W, H);
+            if (getenv("CAB_TAP")) {      /* CAB_TAP=reach: where in this picture a click turns the cab light's switch (sim_tap), with that reach in pixels: the box of the pixels that do */
+                const double reach = atof(getenv("CAB_TAP")); int x0 = W, x1 = -1, y0 = H, y1 = -1; long hits = 0;
+                for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, reach)) { hits++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                if (hits) printf("%s: a click turns the cab light's switch at x %d to %d, y %d to %d (%ld pixels of %d by %d, reach %.0f)\n", name, x0, x1, y0, y1, hits, W, H, reach); else printf("%s: no click turns the cab light's switch\n", name);
+            }
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
             printf("%s\n", path);
@@ -3247,6 +3275,8 @@ int main(int argc, char** argv) {
             }
             if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = keep; s.train.v = 0; } world_update(s.world, v[0], 0); }
             if (getenv("SPOTS_CAM")) { s.camCustom = false; s.camera = !strcmp(getenv("SPOTS_CAM"), "cab") ? CAM_CAB : CAM_COACH; }      /* SPOTS_CAM=cab|coach: from inside the player's train instead (the spot's own camera figures are then not used) */
+            if (getenv("CAB_LIGHT")) s.cabLight = atoi(getenv("CAB_LIGHT")) != 0;      /* CAB_LIGHT=1: the cab light on (as with CABVIEW) */
+            if (getenv("SPOTS_LOOK")) { double yaw = 0, pitch = 0; sscanf(getenv("SPOTS_LOOK"), "%lf,%lf", &yaw, &pitch); sim_look(yaw * 3.14159265 / 180, pitch * 3.14159265 / 180); }      /* SPOTS_LOOK=yaw,pitch: with SPOTS_CAM, the view turned so many degrees right and up */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!spot_png(path, W, H)) return 1;

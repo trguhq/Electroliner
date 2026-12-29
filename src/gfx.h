@@ -139,3 +139,10 @@ struct MeshPart { float lo[3], hi[3]; int first, count; };
 // is moved, so the whole is drawn as it would be in one piece): a new run begins where the next triangle would make the
 // run's box wider than `span` on the ground, east to west or north to south. Before finish().
 void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& parts);
+// A builder cut in two at the plane z = zc: what lies before it (z < zc) is added to `front`, the rest to `back`; a triangle
+// that lies across the plane is cut there, its new corners' colours and normals found between those of the corners it had.
+// The builder itself is left as it is. (The simulator's cab light: the end of a car the motorman stands in, apart from the rest.)
+void mesh_cut_z(const MeshBuilder& mb, double zc, MeshBuilder& front, MeshBuilder& back);
+// Every lamp of a builder put out: no opaque face of it glows after dark, or is lit by a lamp (gfx.h: the threshold a vertex
+// carries in its alpha is set to never).
+void mesh_lamps_out(MeshBuilder& mb);

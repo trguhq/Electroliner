@@ -1323,7 +1323,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const card = { open: !(touchy && Math.min(innerWidth, innerHeight) < 600) };
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19, KeyL: 22 };      // 10: horn or whistle, while held; 11: the bell, on and off; 22: the cab light, on and off (out when a run begins)
   // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R (or Home) takes it back to where it starts from, over its station or behind the train, V turns it to the driver's place in the cab, C sends it round that
   const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, Home: 5, KeyU: 7, KeyB: 19, KeyV: 20, KeyC: 21 };
   const flying = () => (run && !run.cam && wasm && wasm.el_flying ? wasm.el_flying() : 0), camKeys = () => !!run && (!!run.cam || flying() > 0);      // (flying: 2 while it goes round the driver)
@@ -1560,7 +1560,33 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   });
   canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
   canvas.addEventListener('pointercancel', () => { look.drag = null; });
-  canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; if (flying()) wasm.el_key(20, 1); wasm.el_look(0, 0); } });       // two taps: look ahead again (the flying camera: at the train)
+  canvas.addEventListener('dblclick', () => { if (touchy && performance.now() - tap.hit > 900) { look.yaw = look.pitch = 0; if (flying()) wasm.el_key(20, 1); wasm.el_look(0, 0); } });       // two taps: look ahead again (the flying camera: at the train); not two taps on the cab light's switch, on and off again
+  // The cab light (out when a run begins; src/sim.cpp, "The cab light") has three handles, all one switch: the key L, the pad's
+  // lamp button, and in the Electroliner's cab the switch itself, lettered CAB LT. on the black board over the motorman's
+  // window: a click or a tap on it turns it. Where the switch is in the picture is the simulator's to say (el_tap; el_over
+  // for the mouse's pointer, a hand over the switch). A click is the mouse's left button (the right one turns the view); a
+  // tap is a finger put down and taken up within 12 px and 0.7 s, so a finger that turns the view is never one, and a tap
+  // that is none of the switch's does nothing. A finger's tap may be 20 px off the switch and its plate, a click 3.
+  const viewPx = (e) => {
+    const r = canvas.getBoundingClientRect(), [px, py] = toStage(e.clientX, e.clientY), [lx, ly] = turned ? [r.top, innerWidth - r.right] : [r.left, r.top], k = canvas.width / Math.max(1, canvas.clientWidth);
+    return [(px - lx) * k, (py - ly) * k, k];
+  };
+  const inCab = () => !!run && !run.cam && !!wasm && !loadingUp() && !menu.open && !dlg.open;
+  const tap = { id: -1, x: 0, y: 0, t: 0, hit: 0 };
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0) { tap.id = e.pointerId; tap.x = e.clientX; tap.y = e.clientY; tap.t = performance.now(); } });
+  canvas.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== tap.id) return;
+    tap.id = -1;
+    if (!inCab() || !wasm.el_tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12 || performance.now() - tap.t > 700) return;
+    const [x, y, k] = viewPx(e);
+    if (wasm.el_tap(x, y, (e.pointerType === 'mouse' ? 3 : 20) * k)) tap.hit = performance.now();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || look.drag) return;
+    const [x, y, k] = viewPx(e); canvas.style.cursor = inCab() && wasm.el_over && wasm.el_over(x, y, 3 * k) ? 'pointer' : '';
+  });
+  let cabLit = null;      // the pad's lamp button is lit while the light is (whatever turned it)
+  const lightShown = () => { const on = inCab() && !!wasm.el_cab_light && wasm.el_cab_light() > 0; if (on !== cabLit) { cabLit = on; $('padlight').classList.toggle('lit', on); } };
   addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !camKeys()) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm && !loadingUp()) wasm.el_look(0, 0); } });
 
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
@@ -1860,7 +1886,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
     if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 500),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 */ menu.open || !!dlg.open || away); }
-    hud(); if (rate.on || asked) rateEnd(asked, now, t0, then);
+    hud(); lightShown(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };
   simArrived = () => { document.body.classList.remove('nosim'); requestAnimationFrame((now) => { last = now; frame(now); }); };      // (its first frame takes no time: the wait for the simulator is not the run's)
@@ -1886,7 +1912,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const openHelp = () => {
     const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
-      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .offorbit').forEach((x) => x.classList.remove('onfree', 'offcab', 'offorbit')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
+      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .oncab, .offorbit').forEach((x) => x.classList.remove('onfree', 'offcab', 'oncab', 'offorbit')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
       const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus|orbit|card)$/.test(b.id)))
         .map((b) => '<span>' + b.querySelector('svg').outerHTML + safe(b.getAttribute('aria-label')) + '</span>').join('');
       body.innerHTML = touchy

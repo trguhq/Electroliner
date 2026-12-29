@@ -241,6 +241,8 @@ keys.horn = 鳴笛
 keys.bell = 鳴鐘
 # The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
 keys.ends = 換端（停車時）
+# The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
+keys.cab_light = 駕駛室燈
 # Goes from one camera to the next (the views are named further down).
 keys.camera = 切換視角
 # Flies the camera beside the moving train; there in every view but the cab.
@@ -294,6 +296,8 @@ pad.brake = 煞車
 pad.emergency = 緊急煞車
 pad.horn = 鳴笛
 pad.bell = 鳴鐘
+# A light bulb: the lamp in the driver's cab, on and off.
+pad.cab_light = 駕駛室燈
 pad.camera = 切換視角
 pad.fly = 飛行鏡頭
 # While the camera flies: it looks at the driver's place in the cab.

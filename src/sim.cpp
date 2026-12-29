@@ -2316,7 +2316,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // A CTA train round the Loop: one that starts on Wells or Van Buren goes down them first (and
     // round by Wabash and Lake before going north), whatever lies beyond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
-    g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = false;
+    g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = false; g->cabLight = false;      // (the cab is dark when a run begins)
     route_turned = false; route_pocket = 0;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
@@ -2589,6 +2589,7 @@ static bool change_ends(bool walked) {
     double mark[MAX_STOPS]; int n = station_marks(mark);
     if (n > 0 && (mark[g->to] - t.s) * t.dir < 0) { int far = t.dir > 0 ? n - 1 : 0; g->from = g->to; g->to = far; }
     if (!g->flying) { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      // (the flying camera stays where it is: fly_step)
+    g->cabLight = false;                                                   // (the other cab's light is out, as every cab's is when a run begins)
     g->wasMoving = false; world_update(g->world, t.s, 0);
     return true;
 }
@@ -2784,6 +2785,7 @@ void sim_key(int key, int down) {
     }
     if (key == KEY_ENDS) change_ends();
     if (key == KEY_BELL) g->bell = !g->bell;
+    if (key == KEY_CAB_LIGHT) g->cabLight = !g->cabLight;
 }
 
 // what the North Shore's own trains know of the player's (a freight on the yards' tracks is on the main line, for the trains
@@ -3143,6 +3145,66 @@ static const Mesh& cnw_rake(int k, int r) {
     R.m = all.finish(); R.made = t.made; CRAKE_ANY[k] = true;
     return R.m;
 }
+// ---- The cab light (KEY_CAB_LIGHT; the owner, 29 December 2026: "cab light on/off for all trains though default to off - if
+// there is no physical cab ... just toggle the nearest light so the driver isnt as blinded") ----
+// After dark the inside of a car is lit by its lamps wherever the eye is in it (DRAW_INDOOR): from the motorman's place the
+// lit lining, ceiling and floor round the eye stood bright against the night and the track ahead could hardly be seen. A
+// motorman ran with his cab dark. So the light where the motorman is has a switch, and is out when a run begins:
+//   - the Electroliner: its cab is a room of its own with its own lamp and switch (src/train.cpp, build_cab), dark until
+//     the switch is turned, as it always was drawn; the dials keep their own light;
+//   - a train of the steel coaches: there is no cab, the motorman stands on the leading car's front platform: the light of
+//     that platform, from the car's front to the bulkhead of the body;
+//   - an 'L' train: the motorman's corner is in the leading car's front vestibule, behind a low partition: the two bulbs
+//     of that vestibule, from the car's front to the bulkhead of the saloon;
+//   - a freight: the lamp of the leading locomotive's cab (of 458's two cabs, the one it is driven from).
+// Behind the bulkhead the car's own lamps burn as ever. The inside of such a vehicle is one mesh, shared by every car of its
+// type: for the one the player drives it is cut in two at the bulkhead (mesh_cut_z) the first time it is drawn from inside,
+// the motorman's end twice over, with its lamps burning and with them out, and that end is drawn as the switch stands. From
+// outside nothing is changed: the driven train is drawn as every other is, whatever the switch says.
+struct LeadEnd { Mesh rest, end[2]; bool made; };      // rest: all but the motorman's end; end: that end with its lamps out (0) and burning (1)
+static LeadEnd LEAD_COACH[3], LEAD_CTA[2], LEAD_LOCO[FR_KINDS];
+static void lead_cut(LeadEnd& L, MeshBuilder& in, double zc) {
+    MeshBuilder lit, dark, back, again;
+    mesh_cut_z(in, zc, lit, back); mesh_cut_z(in, zc, dark, again); again.clear(); in.clear();
+    mesh_lamps_out(dark);
+    L.rest = back.finish(); L.end[0] = dark.finish(); L.end[1] = lit.finish(); L.made = true;
+}
+static const LeadEnd& lead_coach(int type) { LeadEnd& L = LEAD_COACH[type < 4 ? 0 : type - 3]; if (!L.made) { MeshBuilder in; const double zc = nsl_inside_builder(type, in); lead_cut(L, in, zc); } return L; }      // (the four coaches are one inside: src/nsl.cpp)
+static const LeadEnd& lead_cta(int type) { LeadEnd& L = LEAD_CTA[type]; if (!L.made) { MeshBuilder in; const double zc = cta_inside_builder(type, in); lead_cut(L, in, zc); } return L; }
+static const LeadEnd& lead_loco(int kind) { LeadEnd& L = LEAD_LOCO[kind]; if (!L.made) { MeshBuilder in; freight_build_inside(in, kind, 0); lead_cut(L, in, kind == FR_LOCO_458 ? 0.0 : 1e9); } return L; }      // (the eye is in the cab at the -z end: freight_cab_eye; the other kinds have the one cab)
+// drawn from inside the train: what is behind the bulkhead by its own lamps, the motorman's end by its light or dark
+static void draw_lead(const View& v, const LeadEnd& L, const Placement& p, bool blend) {
+    draw(v, L.rest, p, blend, DRAW_INDOOR | DRAW_DIM);
+    draw(v, L.end[g->cabLight ? 1 : 0], p, blend, g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM);
+}
+int sim_cab_light() { return g->cabLight ? 1 : 0; }
+// The Electroliner's own switch: where it was in the last picture drawn from the motorman's seat (sim_draw), and a click or a
+// tap on it. The mark is the switch with the plate that names it under it; no more is asked than that the click is on it.
+static struct { bool cab; V3 eye, r, u, f; double fl; int w, h; Placement p; } TAP;
+int sim_over(double x, double y, double reach) {
+    V3 c, tag; double r;
+    if (!TAP.cab || g->freeCam || g->flying || g->camera != CAM_CAB || g->coachCars || g->ctaCars || g->freight || !train_cab_switch(c, r, tag)) return 0;
+    double at[2][2], px = 0;
+    for (int k = 0; k < 2; k++) {
+        const V3 q = k ? tag : c, d = TAP.p.o + TAP.p.x * q.x + TAP.p.y * q.y + TAP.p.z * q.z - TAP.eye; const double z = dot(d, TAP.f);
+        if (z < 0.05) return 0;                                                  // (behind the eye)
+        const double m = TAP.fl * TAP.h / 2 / z;                                // pixels to the metre there
+        at[k][0] = TAP.w / 2.0 + dot(d, TAP.r) * m; at[k][1] = TAP.h / 2.0 - dot(d, TAP.u) * m; if (!k) px = m;
+    }
+    if (at[0][0] < 0 || at[0][0] > TAP.w || at[0][1] < 0 || at[0][1] > TAP.h) return 0;      // (the switch is not in the picture)
+    // on the switch's cover (and a tenth of its radius round it) or on its plate (2.2 cm about its middle), or within `reach` of either
+    reach = m_max(reach, 0.0);
+    for (int k = 0; k < 2; k++) {
+        const double dx = x - at[k][0], dy = y - at[k][1], within = (k ? 0.022 : r * 1.1) * px + reach;
+        if (dx * dx + dy * dy <= within * within) return 1;
+    }
+    return 0;
+}
+int sim_tap(double x, double y, double reach) {
+    const int what = sim_over(x, y, reach);
+    if (what == 1) g->cabLight = !g->cabLight;
+    return what;
+}
 // The freight vehicles' meshes now held: each form of each kind is built when it is first drawn and kept (no more than
 // the tables hold), and a stand of cars' far form is built with the stand and freed with it. They come as the train
 // moves, so the count of meshes that come and go (sim_mesh_count, which the drives check for leaks) takes them in.
@@ -3152,6 +3214,10 @@ static int freight_meshes_held() {
     for (auto& a : FWORK) for (auto& b : a) for (Mesh& m : b) n += m.id != 0;
     for (Mesh& m : FINSIDE) n += m.id != 0;
     for (Mesh& m : FGLOW) n += m.id != 0;
+    auto lead = [&](const LeadEnd& L) { n += (L.rest.id != 0) + (L.end[0].id != 0) + (L.end[1].id != 0); };      // (the driven train's leading vehicle, cut in two for the cab light: made when first drawn from inside)
+    for (const LeadEnd& L : LEAD_COACH) lead(L);
+    for (const LeadEnd& L : LEAD_CTA) lead(L);
+    for (const LeadEnd& L : LEAD_LOCO) lead(L);
     for (int i = 0; i < NFGROUP; i++) n += FGROUP[i].far.id != 0;
     for (auto& a : CRAKE) for (CnwRake& r : a) n += r.m.id != 0;
     return n;
@@ -3500,6 +3566,8 @@ void sim_draw(int w, int h) {
     const bool inside = view_inside();
     double fovy = (g->fovTool > 0 ? g->fovTool : inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : g->freeCam || g->camera == CAM_FLY ? 1.0 : 2.0, farZ = VIEW_FAR, fl = 1 / m_tan(fovy / 2);
     v.tanH = 1 / fl; v.tanW = (double)w / (fl * h); v.nearZ = nearZ; v.farZ = farZ;
+    TAP.cab = inside && g->camera == CAM_CAB && !g->coachCars && !g->ctaCars && !g->freight;      // (the Electroliner's cab: where its cab light's switch is in this picture, for sim_tap)
+    if (TAP.cab) { TAP.eye = eye; TAP.r = v.r; TAP.u = v.u; TAP.f = fwd; TAP.fl = fl; TAP.w = w; TAP.h = h; TAP.p = train_body_placement(t, rd, 0); }
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
@@ -4015,27 +4083,31 @@ void sim_draw(int w, int h) {
         // a range of its own. Whatever is outside shows through the window openings.
         float envCar[ENV_FLOATS];
         memcpy(envCar, env, sizeof(env));
+        const bool cabByLamp = g->cabLight && lampsOn && g->light[4] + 0.5f * g->light[1] < 0.52f;      // (the lamplight indoors: 0.52 of green, both backends)
         const double nearC = 0.10, farC = 300;
         envCar[10] = (float)((farC + nearC) / (nearC - farC)); envCar[14] = (float)(2 * farC * nearC / (nearC - farC));
         gfx_layer(envCar);
         // (a freight: the whole train over the world, the cab or the cupola the eye is in and whatever of the train shows from it)
+        // (the leading vehicle of each train: its motorman's end by the cab light, "The cab light" above)
         for (int c = 0; c < frN; c++) {
             const int form = freight_form(length(frP[c].o - eye)); const bool loco = frK[c] >= FR_LOCO_459;
-            if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, freight_inside(frK[c]), frP[c], false, DRAW_INDOOR | DRAW_DIM);
+            if (form <= FR_NEAR && freight_seen_into(frK[c])) { if (c == 0 && loco && frK[c] <= FR_LOCO_PUP) draw_lead(v, lead_loco(frK[c]), frP[c], false); else draw(v, freight_inside(frK[c]), frP[c], false, DRAW_INDOOR | DRAW_DIM); }
             draw(v, loco ? freight_mesh_working(frK[c], frL[c], form) : freight_mesh(frK[c], frL[c], form), frP[c], false, DRAW_DIM);
         }
         for (int c = frN - 1; c >= 0; c--) {
             const int form = freight_form(length(frP[c].o - eye)); const bool loco = frK[c] >= FR_LOCO_459;
             if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, loco ? freight_mesh_working(frK[c], frL[c], form) : freight_mesh(frK[c], frL[c], form), frP[c], true, DRAW_DIM);
         }
-        for (int c = 0; c < g->coachCars; c++) { draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], false, DRAW_DIM); }
-        for (int c = g->coachCars - 1; c >= 0; c--) { draw(v, g->nsl.inside[coachT[c]], coachP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], true, DRAW_DIM); }
-        for (int c = 0; c < g->ctaCars; c++) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], false, DRAW_DIM); }
-        for (int c = g->ctaCars - 1; c >= 0; c--) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], true, DRAW_DIM); }
+        for (int c = 0; c < g->coachCars; c++) { if (c) draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_DIM); else draw_lead(v, lead_coach(coachT[c]), coachP[c], false); draw(v, g->nsl.car[coachT[c]], coachP[c], false, DRAW_DIM); }
+        for (int c = g->coachCars - 1; c >= 0; c--) { if (c) draw(v, g->nsl.inside[coachT[c]], coachP[c], true, DRAW_INDOOR | DRAW_DIM); else draw_lead(v, lead_coach(coachT[c]), coachP[c], true); draw(v, g->nsl.car[coachT[c]], coachP[c], true, DRAW_DIM); }
+        for (int c = 0; c < g->ctaCars; c++) { if (c) draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_DIM); else draw_lead(v, lead_cta(ctaT[c]), ctaP[c], false); draw(v, g->cta.car[ctaT[c]], ctaP[c], false, DRAW_DIM); }
+        for (int c = g->ctaCars - 1; c >= 0; c--) { if (c) draw(v, g->cta.inside[ctaT[c]], ctaP[c], true, DRAW_INDOOR | DRAW_DIM); else draw_lead(v, lead_cta(ctaT[c]), ctaP[c], true); draw(v, g->cta.car[ctaT[c]], ctaP[c], true, DRAW_DIM); }
         for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars && !g->freight; i++) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials are lit after dark
+            // (the cab: dark after dark until its light is switched on, then lit by it; the knob of the switch as it stands, and the lamp burning once lamps burn: by day the switch's place is all that shows of it)
+            // (cabByLamp: its lamp is what lights it, once the daylight in it is less than the lamp's: the cab as the lamp lights it is drawn then)
+            if (i == 0) { const int on = g->cabLight ? 1 : 0, cabF = on ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM; draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, false, cabF); draw(v, g->meshes.cabKnob[on], p, false, cabF); draw(v, g->meshes.cabLamp[on && lampsOn ? 1 : 0], p, false, cabF); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials are lit after dark
             if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
@@ -4053,7 +4125,7 @@ void sim_draw(int w, int h) {
         for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars && !g->freight; i--) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) { draw(v, g->meshes.cab, p, true, DRAW_DIM); draw(v, g->meshes.dials, p, true, DRAW_INDOOR | DRAW_DIM); }       // (the dials' glasses)
+            if (i == 0) { draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, true, g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM); draw(v, g->meshes.dials, p, true, DRAW_INDOOR | DRAW_DIM); }       // (the dials' glasses)
         }
     }
     if (g->placards) {           // names in the picture (Settings): drawn last and over everything, the cab too; only the page's panels lie over them

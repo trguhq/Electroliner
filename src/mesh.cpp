@@ -87,6 +87,43 @@ void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& p
     }
     if (cur.count) parts.push(cur);
 }
+void mesh_cut_z(const MeshBuilder& mb, double zc, MeshBuilder& front, MeshBuilder& back) {
+    // a corner as it was goes over once to each side that has it (so a quad's two triangles still share theirs); the corners
+    // a cut makes are new ones
+    Vec<int> at[2]; for (Vec<int>& a : at) { a.reserve(mb.v.n); for (int i = 0; i < mb.v.n; i++) a.push(-1); }
+    MeshBuilder* out[2] = {&front, &back};
+    auto whole = [&](int side, u32 i) { int& k = at[side][(int)i]; if (k < 0) { out[side]->v.push(mb.v[(int)i]); k = out[side]->v.n - 1; } return (u32)k; };
+    auto between = [&](const Vertex& a, const Vertex& b) {
+        const float t = (float)((zc - a.p[2]) / ((double)b.p[2] - a.p[2])); Vertex x;
+        for (int k = 0; k < 3; k++) { x.p[k] = a.p[k] + (b.p[k] - a.p[k]) * t; x.n[k] = a.n[k] + (b.n[k] - a.n[k]) * t; }
+        x.p[2] = (float)zc;
+        for (int k = 0; k < 4; k++) x.c[k] = (u8)(a.c[k] + ((int)b.c[k] - (int)a.c[k]) * t + 0.5f);
+        return x;
+    };
+    for (int pass = 0; pass < 2; pass++) {
+        const Vec<u32>& idx = pass ? mb.ib : mb.io;
+        for (int i = 0; i + 2 < idx.n; i += 3) {
+            const u32 q[3] = {idx[i], idx[i + 1], idx[i + 2]}; bool before[3]; int nb = 0;
+            for (int k = 0; k < 3; k++) { before[k] = mb.v[(int)q[k]].p[2] < zc; nb += before[k]; }
+            // (a corner on the plane itself goes with the others: a triangle none of whose corners is before the plane is behind it)
+            if (nb == 3 || nb == 0) { const int side = nb ? 0 : 1; out[side]->tri(whole(side, q[0]), whole(side, q[1]), whole(side, q[2]), pass != 0); continue; }
+            for (int side = 0; side < 2; side++) {      // the part of it on this side: three or four corners, in the triangle's own order round
+                u32 poly[4]; int n = 0;
+                for (int k = 0; k < 3; k++) {
+                    const int j = (k + 1) % 3; const bool in = before[k] == (side == 0), inNext = before[j] == (side == 0);
+                    if (in) poly[n++] = whole(side, q[k]);
+                    if (in != inNext) { out[side]->v.push(between(mb.v[(int)q[k]], mb.v[(int)q[j]])); poly[n++] = (u32)(out[side]->v.n - 1); }
+                }
+                for (int k = 1; k + 1 < n; k++) out[side]->tri(poly[0], poly[k], poly[k + 1], pass != 0);
+            }
+        }
+    }
+    for (Vec<int>& a : at) a.release();
+}
+void mesh_lamps_out(MeshBuilder& mb) {
+    // (a see-through face's alpha is how much of it is seen, and stays: only the corners of opaque faces are lamps or lamplit)
+    for (int i = 0; i < mb.io.n; i++) mb.v[(int)mb.io[i]].c[3] = 255;
+}
 void mesh_free(Mesh& m) {
     if (m.id) gfx_mesh_destroy(m.id);
     m = Mesh();
