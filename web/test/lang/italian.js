@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Scambio liberato. Fermati qui.",
   "order.yard_track": "Entra nel binario dello scalo a 10 mph. Fermati tra {distance}.",
   "order.yard_track_stop": "Fermati qui: binario dello scalo.",
+  "order.wrong_heading": "DIREZIONE SBAGLIATA",
+  "order.wrong_way": "{station} è alle sue spalle. Si fermi, freni e cambi cabina.",
   "hud.order_siding": "tra {distance} entra nel binario di precedenza e attendi lì: il treno {train} deve superarti",
   "hud.order_wait": "linea principale liberata: attendi qui il passaggio del treno {train}",
   "hud.order_proceed": "il treno {train} è passato: riparti quando il segnale è a via libera",

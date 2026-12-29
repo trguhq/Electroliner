@@ -248,6 +248,8 @@ window.ElWords = {
   "order.back_stop": "Lestin er komin fram hjá sporskiptunum. Stansaðu hér.",
   "order.yard_track": "Aktu inn á stöðvarsporið á 10 mph. Stansaðu eftir {distance}.",
   "order.yard_track_stop": "Stansaðu hér: þetta er stöðvarsporið.",
+  "order.wrong_heading": "RÖNG ÁTT",
+  "order.wrong_way": "{station} er fyrir aftan þig. Stöðvaðu, hemlaðu og skiptu um stjórnklefa.",
   "hud.order_siding": "aktu inn á hliðarsporið eftir {distance} og bíddu þar á meðan {train} fer fram úr þér",
   "hud.order_wait": "lestin er ekki fyrir: bíddu á hliðarsporinu þar til {train} er farin hjá",
   "hud.order_proceed": "{train} er farin hjá: haltu áfram þegar merkið sýnir greiða leið",

@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Ai eliberat macazul. Oprește aici.",
   "order.yard_track": "Intră pe linia triajului cu 10 mph. Oprire peste {distance}.",
   "order.yard_track_stop": "Oprește aici: linia triajului.",
+  "order.wrong_heading": "SENS GREȘIT",
+  "order.wrong_way": "{station} este în spatele dumneavoastră. Opriți, frânați și schimbați cabina.",
   "hud.order_siding": "peste {distance} intră pe linia de garare și așteaptă acolo: trenul {train} trebuie să te depășească",
   "hud.order_wait": "ai eliberat linia principală: așteaptă aici să treacă trenul {train}",
   "hud.order_proceed": "trenul {train} a trecut: pornește când semnalul trece pe liber",
