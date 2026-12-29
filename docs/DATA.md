@@ -493,6 +493,7 @@ A street the line stands 2.5 m or more above is bridged, not ramped up to a leve
   the brown and orange paint, "RAPID TRANSIT on the letter board" of some cars and "their early
   red disc herald" on the sides; the placing, sizes, colours and what the disc carried are
   ASSUMED.
+  (The disc and the letters are no longer drawn, since 29 December 2026: see "Names and emblems still in use taken off (29 December 2026)".)
 
 ## Milwaukee: the ground cleared for the freeways
 
@@ -2623,6 +2624,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   mast with a yardarm and pennants; the field with its skinned infield, mound, bases, plate and foul lines to the
   poles; and the marquee of 1934 at Clark and Addison, blue in 1950 ("WRIGLEY FIELD / HOME OF CHICAGO CUBS"). No light
   towers (1988).
+  (Those words are no longer drawn, since 29 December 2026: a plain square board, BALL PARK / BASEBALL TODAY; see "Names and emblems still in use taken off (29 December 2026)".)
 - The plan is today's, which is that of 1950: today's streets fit the 1938 Cook County air photograph to a few metres,
   and its grandstand to today's roof. From OpenStreetMap: the field to its walls (relation 2083717), the pitcher's mound
   (way 98236771), the grandstand roof (way 1265638386), the flagpole over the scoreboard (node 1136462937). Home plate
@@ -2983,6 +2985,7 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   - *The entrance* on Lawrence, 4.2 m west of the front's middle: the marquee of the c. 1935 photograph (BEST DANCE MUSIC
     IN AMERICA, DANCING on its ends, an ARAGON crest in lights) and over it the blade sign, ARAGON down both faces in
     bulbs inside a line of red neon, 6.1 m to 24.7 m with its scrolled crown.
+    (The name is no longer drawn, since 29 December 2026: the crest is plain and the blade reads BALLROOM; see "Names and emblems still in use taken off (29 December 2026)".)
   - *The west wall* on the alley against the 'L' and *the north wall*: common brick between piers, the ballroom's exits
     with fire escapes, small windows. *The roof*: a low vault behind the parapets.
   - *After dark* the sign, the marquee and the shops light at dusk, and the art glass of the pavilions and the aediculae
@@ -3023,10 +3026,12 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   - *The Riviera Building* at the corner: three storeys of red brick with cream bands, Chicago windows, shops under
     signboards (PETER PAN on one, from the photographs of 1942 and 1957), a cornice with modillions and a parapet with
     finials, its Racine front bending out where Racine meets Broadway.
+    (That signboard reads RESTAURANT since 29 December 2026: see "Names and emblems still in use taken off (29 December 2026)".)
   - *The entrance* on Racine south of it: the frontispiece of brick and cream terra cotta, the great arched window, quoins
     and a curved parapet with urns, and under it the marquee of about 1940 with the B&K crest and RIVIERA in lights (TWO
     FIRST RUN FEATURES and B AND K AIR CONDITIONED, the slogans of the 1942 photograph; 2 BIG FEATURES on its ends), the
     doors and poster cases.
+    (The house's name is no longer drawn, since 29 December 2026: the crest reads THEATRE; see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark* the marquee's bulbs and boards, the lobby's arched window and the shops light, and the flats one by one.
     No vertical sign: the one of the 1920s is gone in the 1942 photograph.
   - The record now stands on the theatre's own plan (4746-4760 N. Racine, 41.96873, -87.66010; it was 41.9685, -87.6599):
@@ -3295,6 +3300,7 @@ stadium (McGaw Hall of 1952, the fieldhouse, the football building of 1997 and t
     258 ft round their outer edges; 117 by 93 ft).
   - *The field*: the cinder track round the gridiron, its straightaway along the west side into the open north end, the
     goal posts on the end lines; a sign NORTHWESTERN UNIVERSITY / DYCHE STADIUM facing Central Street.
+    (Its first line is no longer drawn, since 29 December 2026: DYCHE STADIUM alone; see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark*: no lights. The stadium had no permanent lights until long after 1950 (temporary ones for night games in
     1943 and 1944 only, HIBS).
   - ESTIMATED: the plans of the grandstands' arcs, fitted to the 1938-39 air photograph; every height not cited (the
@@ -3710,6 +3716,7 @@ centres, with `"model"` blocks (the street grid 1.6 and 0.8 degrees off the fram
   - *The roof sign,* UPTOWN THEATRE in letters lit by bulbs on a steel frame on the Grande Lobby's roof, facing south (1925,
     1942); from behind, its frame and the letters' sheet-metal backs (as the photograph of 1942 from the north shows them), unlit.
     The vertical letters likewise have their backs between their two lit faces.
+    (The house's name is no longer drawn on any of these, since 29 December 2026: each reads THEATRE; see "Names and emblems still in use taken off (29 December 2026)".)
   - *The rest:* the Grande Lobby block, its south side over the shops on Broadway a lattice of cream terra cotta (1925); the
     stage's back wall and the exit lobby's front on Lawrence, the auditorium's and the stage's walls on Magnolia (the
     rustication and its row of bulbs on Lawrence, buff brick in a diaper, the bands and the cornice; the dressing rooms'
@@ -4061,6 +4068,7 @@ chimneys and the windows two storeys to a pane).
   St.; calumet412.tumblr.com): OSCAR / MAYER / & CO. in white on the dark-painted ground storey under four gooseneck lamps,
   oriel windows over it. (4) The Wienermobile at the plant, 1936: a two-storey building with white trim and a fire escape, a
   tall building with round-arched windows and a painted sign, two chimneys.
+  (The firm's name is no longer drawn in any of the three places, since 29 December 2026: MEAT PACKING CO.; see "Names and emblems still in use taken off (29 December 2026)".)
 - **Modelled** (metres from the plan's centre, u east along the street grid, v south): the plant from Sedgwick Street's
   line (u -40.8) to the 'L''s right of way (u 40.8, a metre clear of its structure) and from Scott Street's line (v 33) to
   Goethe Street's (v -33), less the corner on Sedgwick by Goethe, where houses stood (left to the scene).
@@ -4344,6 +4352,7 @@ brighter just over the setbacks the lamps stood on.
     the stone and pairs in recessed strips with carved dark spandrels; the setbacks' parapets with stepped Art Deco blocks; the
     attic's carved panels and the hooded figures at the top's corners; the roof in seams; the stepped pedestal and Ceres, a
     fluted figure flaring at the hem, the sheaf (west) and the bag (east).
+    (The carved name is drawn as BOARD OF TRADE since 29 December 2026: see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark:* the offices light one by one (about a fifth of them; the trading room, empty after the close, few), the shops,
     the entrance's lamps and the clock's dial at dusk; the setbacks floodlit upward (the deep setback over the base, the
     tower's faces over the wings and beside them, the three upper stages) and Ceres lit, by the skyline's rule: floodlit if the
@@ -4662,6 +4671,7 @@ temples as boxes and domes), lit after dark as close to.
   - *The sign*: the old record's note ("About 1950 a large PURE OIL sign") is all that was found; no photograph or text of it.
     Drawn [ASSUMED: its form, size and place]: PURE OIL in letters 4 m high on a steel frame on the main block's roof behind the
     Wacker Drive balustrade, facing the river, lit with bulbs after dark; from behind, the letters' plain backs. `SIGN` turns it off.
+    (It is no longer drawn, letters and frame, since 29 December 2026: `SIGN` is off; see "Names and emblems still in use taken off (29 December 2026)".)
   - ESTIMATED: the tower's plan (its base 28.7 m square, the shaft 21.9 m, the drum 17 m and the dome 14.6 m across) and its
     stages' heights, from the elevation; the temples' size and place (6.1 m square, centred 3.9 m in from both faces); the corner
     piers of the belvedere (3.5 m square); the bays on Wabash Avenue and Holden Court (six, against the sourced seven on the main
@@ -4930,6 +4940,8 @@ trains.
     the front, a crest of scrolled lozenges along its face, globe lamps on posts, bulbs round its edge and in rows under its
     coffered soffit. Standing on it, where VICTORIA stood in 1922, THE VIC in bulbs on a dark red panel over a board with the
     programme (TWO FEATURES, MATINEE DAILY).
+    (The name is no longer drawn, since 29 December 2026: THEATRE on the panel, and THEATRE alone on the frieze of the board to
+    the trains, as it read in 1939; see "Names and emblems still in use taken off (29 December 2026)".)
   - *The sides:* the front's terra cotta turning the corners; common brick with piers along the auditorium, two exits under
     iron hoods and the balcony's exit to a fire escape on each side, the front block's windows in two rows; the stage house's
     sides, the loading door on the alley; on the north face, over the shops at the corner, the old painted sign (PHOTO PLAYS,
@@ -6436,6 +6448,8 @@ gauges and the fuse boxes; one of the left side with the fan; one of the gauges 
   switches' colours (one porcelain cover, four of bronze) are 802's; the fuse boxes with their covers on and their gold
   lettering, the long fuse in its clips, the train telephone's box with its yellow label (TRANPHONE, as it is spelt
   there), the fan and the heat and light bus switch with its wooden handle are 801's (802's fuses stand uncovered).
+  (The label reads TELEPHONE since 29 December 2026, and the makers' names and the air gauges' triangle are no longer drawn on the dials or
+  the controller: see "Names and emblems still in use taken off (29 December 2026)".)
 - **Left out.** The loose cables and tags of the museum's time, 801's blower and the red box by the door, the windscreen's
   wiper, the front passenger seat, the trailing end's cab. The controller's handle and the switches do not move. The brake
   valve's handle is off, as in every photograph (it was the motorman's own).
@@ -7236,6 +7250,7 @@ masses and a pane to every three storeys of a bay, no ornament.
     the two masts are drawn with their antennas centred at those heights (204.2 and 190.5 m). The sign is drawn from a
     photograph that shows the masts (so later than autumn 1948) and was published with the Tribune's article of 10
     January 1959; Wikipedia has the sign "during the 1950s and 1960s". `O_KEMPER_SIGN` in the source turns it off.
+    (It is no longer drawn, letters and frame, since 29 December 2026: `O_KEMPER_SIGN` is off; see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark:* the colonnade's lanterns and the lobbies from dusk ("light will flash from the fifty-five massive
     lanterns and lamps which sway and gleam along the 365 feet of the colonnade", Tribune, 4 November 1929), the offices
     one by one (about a fifth), a red lamp on each mast. No floodlighting was found, and none is drawn; the sign is not
@@ -11741,6 +11756,8 @@ lines (North Western Refrigerator Line, Union Refrigerator Transit, Pacific Frui
 - **Stencilling.** Reporting marks, numbers, the road's name or slogan and its herald are strokes and outlines on the
   side (the alphabet of `src/lettering.h`), wrapped round a tank car's tank; the close form adds the capacity, load
   limit and light weight lines and the dimensions. No textures.
+  (Since 29 December 2026 the roads' names, initials, slogans and heralds are no longer drawn, but for the few that are gone
+  with nobody holding them; numbers and data stay: see "Names and emblems still in use taken off (29 December 2026)".)
 - **Four forms** by distance from the eye (`freight_form` in `src/sim.cpp`): close, within 28 m, 2,400 to 5,000
   triangles; near, to 95 m, 1,300 to 2,300; mid, to 380 m, 70 to 220 (the lettering a pale patch); far, 18 to 36. The
   distances are 0.85 of these at Medium and 0.7 at Low. One mesh for each kind, paint and form is made the first time
@@ -13838,37 +13855,34 @@ their strokes half a pixel wide. So no lettering is drawn far off at all.
 No maker's name is on any vehicle, and no emblem, device or slogan of any firm. In the table of paints (`src/traffic.cpp`) each paint's own name says which
 sort it is.
 
-**REAL: eleven paints with the names of nine firms that ran such vehicles here about 1950 and are gone**, plainly lettered. (Whether each name is truly out of use
-was still being checked when this was written; one that proves to be in use comes off as the others did.)
+**REAL: seven paints with the names of five firms that ran such vehicles here about 1950 and are gone**, plainly lettered. (Nine firms were named at
+first. The check of 29 December 2026 found one of the nine names still in use, two not shown to be gone and one held by another firm for another grocery
+good: those four paints are among the AFTER ones now, without their names. See "Names and emblems still in use taken off (29 December 2026)".)
 
 - *Railway Express Agency* (panel delivery everywhere, and a trailer truck): dark green (the company's trucks went to deep green with red in 1921:
   american-rails.com; a maker's model of a 1941-46 truck in "dark green"); the name in yellow (ASSUMED) and a plain red diamond with nothing lettered in
   it, on the doors and on the trailer (ASSUMED where).
 - *Schuster's* (Ed. Schuster & Co., Milwaukee's three-store department store; its delivery wagons are on a postcard of 1908, Urban Milwaukee), a panel
   delivery in Milwaukee: dark blue with cream lettering, both ASSUMED.
-- *Omar* (Omar Baking Co., whose "Omar man" called at the door in Milwaukee: hhhistory.com), a walk-in van in Milwaukee: cream with a red roof and red
-  lettering, ASSUMED.
 - *Bowman Dairy Co.*, the largest in Chicago and its suburbs, with barns on Columbia Avenue in Rogers Park (a milk van, and a milk tank in bright metal):
   white (its wagons were "immaculate white ... washed daily and repainted often", Rogers Park/West Ridge Historical Society, "The milk business in Rogers
   Park"); red lettering ASSUMED.
 - *Sidney Wanzer & Sons*, Chicago (a north-side depot on Lawrence Avenue between Ravenswood and Wolcott): cream with a green roof and lettering, ASSUMED.
-- *Hawthorn-Mellody Farms Dairy*, the North Shore above all (a photograph of the 1950s has its milkman in Highland Park: Loyola University Chicago):
-  white with blue lettering, ASSUMED.
-- *Golden Guernsey Dairy Co-operative*, Milwaukee (2206 N. 30th Street; its trucks photographed in 1936: Wisconsin Historical Society): golden yellow
-  with brown lettering, ASSUMED from the name.
-- *Progressive Dairy Co.*, Racine (Lathrop Avenue; "wholesale, retail, home delivery" in an advertisement of 1960): white with green lettering, ASSUMED.
 - *Spector Motor Service* of Chicago (principal place of business in Illinois: Spector Motor Service v. O'Connor, 1951; it bought a Chicago cartage firm in
   1950 with its Chicago to Milwaukee authority), a trailer truck: aluminium with red band and lettering, ASSUMED.
 
-**AFTER: twenty-three paints in the colours of the time of firms whose names are still in use, without the names.** The firm is not named on the vehicle or
+**AFTER: twenty-seven paints in the colours of the time of firms whose names are still in use (or could not be shown to be out of use), without the names.** The firm is not named on the vehicle or
 here. Where its name stood there is a plain trade word, and its slogan and emblem are left off. The colours are as they were found or are generally
 known for the firm's vehicles of the time, their layout on the vehicle a guess (ASSUMED), and three marked below are ASSUMED altogether.
 
 - Panel delivery: a department store's dark green with gold words (ASSUMED from the store's own green), DEPARTMENT STORE / DELIVERY; a newspaper's
   grass green (a news magazine of December 1941 on the paper's trucks; that they were still so in 1950 ASSUMED), NEWSPAPER DELIVERY.
 - Walk-in van: a home-route grocer's brown with yellow words (ASSUMED), GROCERIES / HOME DELIVERY; a bakery's white with red words, BREAD / FRESH DAILY
-  (its balloons left off).
+  (its balloons left off); a house-to-house bakery's cream with a red roof and red words (ASSUMED), BAKERY / HOUSE TO HOUSE, in Milwaukee.
 - Milk van, and a milk tank with the same cab: a dairy's yellow with red words, MILK / GRADE A.
+- Milk van, three more (their colours ASSUMED): a farms dairy's white with blue words, DAIRY FARMS / PASTEURIZED MILK, on the North Shore above all;
+  a dairy co-operative's golden yellow with brown words, MILK / DAIRY CO-OPERATIVE, in Milwaukee; a town dairy's white with green words, DAIRY /
+  HOME DELIVERY, in Racine.
 - Tank truck, eight oil companies' colours: white with a red stripe and blue words; green with a white band and red words; a yellow tank behind a red
   cab; red with white words; orange with black; a white tank behind a green cab; dark blue with white words; red with a white band and blue words (this
   one mostly in Wisconsin). Their words: GASOLINE, GASOLINE - MOTOR OILS, MOTOR OILS, PETROLEUM PRODUCTS, FUEL OIL - KEROSENE.
@@ -14057,3 +14071,81 @@ the passenger trains and the freight of the towns along it.
   not slow for curves. A train comes onto the map whole cars at a time at the track's end, which south of Oakton Street
   is 700 m from our line and elsewhere 1,150 to 1,500 m. The crossings of streets with the C&NW's tracks have no
   crossbucks or planking of their own where the scene does not draw them.
+
+## Names and emblems still in use taken off (29 December 2026)
+
+**Asked** (the owner, 29 December 2026): "we should not use any still-existing trademarks at all in the game", "don't include like logos from
+companies"; of the trains' names, "if the train names are abandoned yes"; and "If the trademark is still active just make it similar to the correct
+appearance without the trademark."
+
+**The rule.** A name or emblem that somebody holds or trades under today is not lettered or drawn on anything in the world. The thing keeps its
+colours of 1950, its layout and its plain shapes, with a plain word of its trade, or nothing, where the name was. A firm or railroad that is gone, with
+nobody holding its name, keeps its name in plain lettering. A name whose standing could not be established is treated as held. A railroad's car whose
+name comes off is not lettered as some other railroad's.
+
+**The basis** is a check made that day of every lettered string and every drawn emblem in the program (369 names, 27 shapes): each was looked up in the
+United States trademark register, live and dead records, by its words, and where it mattered on the successor's own pages. Its papers (REPORT.md,
+marks.json, trains.md, nine.md) are not in the repository. It is a check of facts, not legal advice. Its limits: the register is the United States'
+only; an emblem without words cannot be found in it by name; a name can be protected by use without being registered.
+
+**What was changed.** Buildings (their sources are in each building's own section above):
+
+| Where | It read or showed | It now reads or shows |
+|---|---|---|
+| Civic Opera Building, over the river front | KEMPER on a frame at the eaves, INSURANCE on the wall under the parapet | nothing: letters and frame are gone (`O_KEMPER_SIGN` off). That the sign was up by June 1950 was ASSUMED in any case |
+| Packing plant on Sedgwick Street | OSCAR / MAYER / & CO. painted on the Sedgwick front; OSCAR MAYER & CO. in raised letters on Scott Street and on the board over the dock | MEAT / PACKING / CO.; MEAT PACKING CO. (the same letters, places and sizes) |
+| Pure Oil Building, on the roof | PURE OIL in bulbs on a steel frame (form and place ASSUMED: no photograph) | nothing: letters and frame are gone (`SIGN` off) |
+| The ball park's marquee at Clark and Addison | WRIGLEY FIELD on a blue board over HOME OF CHICAGO CUBS on a pale one, the blue board a little the wider | BALL PARK over BASEBALL TODAY on a plain square board of one width, the same blue over the same pale board. The real marquee's curved top, which is itself registered, was never modelled |
+| Vic Theatre | THE VIC in bulbs over the canopy; THE VIC THEATRE on the frieze of the board to the trains | THEATRE; THEATRE (as the frieze read in 1939). Its boards TWO FEATURES, MATINEE DAILY and the rest stay |
+| Riviera Theatre, the marquee's crest (front and both ends) | RIVIERA in bulbs | THEATRE |
+| Aragon Ballroom | ARAGON in lights on the marquee's crest and in bulbs down both faces of the blade sign | the crest plain; BALLROOM down the blade (eight letters in the height of the six). DANCING and BEST DANCE MUSIC IN AMERICA stay |
+| Board of Trade Building, carved over the tall windows | CHICAGO BOARD OF TRADE between the bulls' heads | BOARD OF TRADE |
+| Dyche Stadium, the board to Central Street | NORTHWESTERN UNIVERSITY over DYCHE STADIUM | DYCHE STADIUM alone, a little larger (a name no longer used) |
+| Uptown Theatre (standing not established: closed since 1981, a reopening planned) | UPTOWN on the marquee's crest; BALABAN AND KATZ UPTOWN on its front; U-P-T-O-W-N in the vertical letters; UPTOWN over THEATRE on the roof sign; UPTOWN on the Lawrence Avenue marquee; UPTOWN THEATER over the billboard on the Riviera's stage house | THEATRE on the crest; BALABAN AND KATZ THEATRE; T-H-E-A-T-R-E (seven letters in the height of the six); THEATRE alone along the top of the roof sign's frame; THEATRE; THEATRE |
+| A shop in the Riviera Building (standing not established) | PETER PAN | RESTAURANT |
+
+Trains and their cabs:
+
+- **Freight cars** (`src/freight.cpp`). Of the 33 paints, 30 lost their owner's initials, spelled-out name, slogan and herald: the cars of the
+  Chicago & North Western, the Milwaukee Road, the Elgin, Joliet & Eastern, the Soo Line, the Pennsylvania, the New York Central, the Santa Fe, the
+  Burlington, the Illinois Central, the Union Pacific and the Grand Trunk Western (each name held today by a successor railroad or, the Milwaukee
+  Road's, by its historical association); the four tank cars (two leasing companies' and two oil companies', all of them names held today); and, their standing not
+  established, the Pacific Fruit Express refrigerator car (with the Southern Pacific's ring on it, which is held) and the Chicago & Eastern Illinois
+  hopper. Such a car keeps its colours, its number where it was (between its two rules on a box car or a hopper) and its small stencils of capacity,
+  weights and sizes; a refrigerator car keeps REFRIGERATOR, an automobile car AUTOMOBILE. The two refrigerator lines whose names are gone, North
+  Western Refrigerator Line and Union Refrigerator Transit Lines, keep their names and initials and lose the railroad's herald each carried. The far
+  forms' pale patches go with the lettering they stood for: one patch, the number's, where there were two or three. The kinds of car, how many there
+  are and their colours are as they were. The paint tables still record each road's scheme of about 1950, and a field of each row (`off`) says what
+  of it is not drawn; `as_drawn()` applies it in one place.
+- **The 'L' cars** (`src/cta.cpp`): the red disc ringed in cream and the letters CTA in it are gone. RAPID TRANSIT on the newer cars' letterboards
+  and the car numbers stay, which is how the cars were lettered before the disc was added.
+- **The Electroliner's cab** (`src/train.cpp`): the maker's name is gone from the ammeter, from the speedometer (the plain ring between its two
+  words stays) and from the controller's cap; the air brake maker's name and its triangle with a letter are gone from the two air gauges. AMPERES,
+  MPH, MAIN RES., RED-CYLINDER and BLACK-BRAKE PIPE stay. The train telephone's label read TRANPHONE (a name whose maker was not identified); it
+  reads TELEPHONE.
+
+Road vehicles (`src/traffic.cpp`): four paints that carried a firm's name carry a plain word of the trade in the same colours, and are "AFTER"
+paints as twenty-three already were.
+
+| Vehicle and where it runs | It read | It now reads | What the check found | The colours (all ASSUMED), and the firm's source |
+|---|---|---|---|---|
+| Walk-in van, Milwaukee | OMAR / BAKERIES | BAKERY / HOUSE TO HOUSE | the bakery's own registrations lapsed in 1995, but the word is another firm's live mark for coffee | cream, red roof and words; Omar Baking Co., whose "Omar man" called at the door (hhhistory.com) |
+| Milk van, Chicago and the North Shore | HAWTHORN-MELLODY / FARMS DAIRY | DAIRY FARMS / PASTEURIZED MILK | not shown to be gone: a dairy co-operative trading today registered the name again in 2004 (lapsed 2010) | white, blue words; a photograph of the 1950s has its milkman in Highland Park (Loyola University Chicago) |
+| Milk van, Milwaukee | GOLDEN GUERNSEY / DAIRY CO-OPERATIVE | MILK / DAIRY CO-OPERATIVE | a live certification mark for milk | golden yellow, brown words; 2206 N. 30th Street, its trucks photographed in 1936 (Wisconsin Historical Society) |
+| Milk van, Racine | PROGRESSIVE / DAIRY | DAIRY / HOME DELIVERY | the firm's end not established; the words are in use in dairying by others | white, green words; Lathrop Avenue, "wholesale, retail, home delivery" in an advertisement of 1960 |
+
+**Kept, as gone with nobody holding the name, or as plain words:** CHICAGO NORTH SHORE & MILWAUKEE RAILROAD; RAPID TRANSIT; FAST ELECTRIC FREIGHT
+SERVICE; the Chicago & Illinois Midland hopper in full; the two refrigerator lines' names; on buildings BALABAN & KATZ and B AND K, GRANADA, HOWARD,
+NORSHORE, MORRISON HOTEL, UPTOWN NATIONAL BANK and its LOANS sign, BELMONT-SHEFFIELD TRUST AND SAVINGS BANK, HOTEL MONTFIELD, BRYN MAWR HOTEL, BELLE
+SHORE APT HOTEL, SHERIDAN PLAZA, SHIP RESTAURANT, MCJUNKIN, G. D. SEARLE & CO. (every register record of the name is dead), and the buildings' own names
+that are plain words (PITTSFIELD BUILDING, CARBIDE AND CARBON BUILDING, ONE LA SALLE STREET BUILDING, the Civic Opera's, FIRST METHODIST CHURCH and
+the rest); on vehicles Railway Express Agency with its plain red diamond, Schuster's, Bowman, Wanzer and Spector. The Chicago & North Western's
+diesels and way car were built with numbers only.
+
+**Not decided, and not touched here:** the game's own name and the script on the train; TRAVEL THE ELECTROLINER ROUTE on locomotives 458 and 459; the
+North Shore Line's name and badge; the name boards over landmarks, parks, waters and towers, and every place name; the words of the page.
+
+**Also put right:** the stadium's board read backwards from Central Street (its letters were drawn towards the reader's left); it reads the right way.
+
+**Left for the publish:** the chooser's picture of the 'L' train (`web/train_cta.png`) was rendered with the disc on the cars and has to be made
+again (`CTAPIC` in `tools/shot.cpp` is its view). Nothing in the generated scene or route data is touched, and no generator has to be run for this.

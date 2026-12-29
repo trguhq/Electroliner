@@ -191,7 +191,7 @@ void text3(MeshBuilder& mb, V3 o, V3 r, V3 u, V3 n, const char* s, double height
 // lettering on a wall, centred at (s, y), d out of it, reading left to right as seen from outside
 void letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col c, double d) {
     V3 r = cross(UP, w.n);          // to the right as one faces the wall from outside
-    text3(mb, w.W(s, y, d), r * -1.0, UP, w.n, str, height, th, gap, c);
+    text3(mb, w.W(s, y, d), r, UP, w.n, str, height, th, gap, c);      // (it was drawn towards the left until 29 December 2026: the stadium's board read backwards)
 }
 // a surface of revolution about the upright through (u, v): radii and heights from the bottom up, seg sides, smooth shaded;
 // `phase` turns its seams
@@ -746,8 +746,7 @@ void dyche(MeshBuilder& mb) {
         const Wall w = wall_out(-15, v, 15, v, 0, 1);
         rect(mb, w, 0, 30, gy(ytop + 1.2), gy(ytop + 4.4), 0, BOARD);
         rect(mb, w, 0, 30, gy(ytop + 1.2), gy(ytop + 4.4), -0.06, BOARD);
-        letters(mb, w, 15, gy(ytop + 3.5), "NORTHWESTERN UNIVERSITY", 1.1, 0.16, 1.6, CHALK, 0.04);
-        letters(mb, w, 15, gy(ytop + 2.0), "DYCHE STADIUM", 1.1, 0.16, 1.6, CHALK, 0.04);
+        letters(mb, w, 15, gy(ytop + 2.8), "DYCHE STADIUM", 1.3, 0.19, 1.6, CHALK, 0.04);      // (the university's name stood over it: still in use, not lettered. docs/DATA.md, "Names and emblems still in use taken off")
         for (int k = 0; k < 4; k++) post(mb, -14 + k * 9.33, v - 0.2, 0.2, gy(ytop), gy(ytop + 4.4), STEEL);
     }
 }

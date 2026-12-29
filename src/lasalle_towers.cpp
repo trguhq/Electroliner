@@ -643,7 +643,7 @@ void board_of_trade(MeshBuilder& mb) {
         }
         rect(mb, wn, s, L, B_BAND, B_TOP, 0, LIME);
         block(mb, wn, 0, L, B_ATT - 0.3, B_ATT + 0.1, 0, 0.15, LIME_L, true);              // the band over the tall windows
-        letters(mb, wn, BU, B_ATT + 1.45, "CHICAGO BOARD OF TRADE", 1.0, 0.16, 1.4, scale(LIME, 0.62), 0.03);
+        letters(mb, wn, BU, B_ATT + 1.45, "BOARD OF TRADE", 1.0, 0.16, 1.4, scale(LIME, 0.62), 0.03);      // (the exchange's full name is still its own and is not carved here: docs/DATA.md, "Names and emblems still in use taken off")
         bull(mb, wn, BU - 12.6, B_ATT + 1.5, 1.0); bull(mb, wn, BU + 12.6, B_ATT + 1.5, 1.0);
         b_clock(mb, wn, BU);
     }
