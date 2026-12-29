@@ -1296,6 +1296,31 @@ def station_row(s_, k_, n_):
 def station_extent(s_, k_, n_):
     """the stretch of the line a station's platforms take up (None: it has none beside the track north of Howard Street)"""
     return _S50.extent(station_row(s_, k_, n_))
+# A signal's mast stands 2.9 m outside its own track (src/sim.cpp), which is where a station's platform lies. CERA's maps give a
+# signal's place to some 20 m, and the stations now lie where the photographs have them: so a signal whose place falls on the
+# platform of its own side of the line at a station north of Howard Street (the 2 m beyond the platform's ends counted in) is set
+# just beyond the nearer end of that platform: 4 m beyond it, or 2 m where a street on the level begins nearer than that; beyond
+# the other end where neither is clear. (29 December 2026: five signals, at Dempster Street, Woodridge and Tenth Street.)
+def _signal_platforms(d_):
+    out_ = []
+    for s_, k_, n_ in stations:
+        if s_ <= HOWARD: continue
+        row_ = STATION_REC.get(n_)
+        e_ = row_.get('east' if d_ > 0 else 'west') if row_ and row_['s'] == s_ else station_extent(s_, k_, n_)
+        if e_: out_.append((float(e_[0]), float(e_[1]), n_))
+    return out_
+_sig_plats = {1: _signal_platforms(1), -1: _signal_platforms(-1)}; _sig_streets = _streets50 if _REC50 else []; _sig_moved = []
+for i_, sg_ in enumerate(signals):
+    on_ = [p_ for p_ in _sig_plats[sg_[2]] if p_[0] - 2.0 < sg_[0] < p_[1] + 2.0] if sg_[0] > HOWARD and not LINE else []      # (the main line's own stations only)
+    if not on_: continue
+    a_, b_, n_ = on_[0]
+    for c_ in [e_ + sgn_ * gap_ for e_, sgn_ in sorted(((a_, -1), (b_, 1)), key=lambda e_: abs(e_[0] - sg_[0])) for gap_ in (4.0, 2.0)]:
+        if any(p_[0] - 2.0 < c_ < p_[1] + 2.0 for p_ in _sig_plats[sg_[2]]) or any(x_ - 1.5 < c_ < y_ + 1.5 for x_, y_ in _sig_streets): continue
+        if any(j_ != i_ and o_[2] == sg_[2] and abs(o_[0] - c_) < 15 for j_, o_ in enumerate(signals)): continue
+        _sig_moved.append('%s %d%s at %s: %.0f to %.1f' % ('signal', sg_[1], ' northbound' if sg_[2] > 0 else ' southbound', n_, sg_[0], c_)); signals[i_] = (round(c_, 1),) + sg_[1:]; break
+    else: print('NOT MOVED: signal %d at %.0f stands on the platform of %s and neither end of it is clear' % (sg_[1], sg_[0], n_))
+signals.sort()
+print('signals set clear of the platforms they stood on:', _sig_moved)
 # a divided road is mapped as two carriageways: widen the crossing to span both
 cross = [(s, u, max(w, 13.0) if w < 9.5 else w, name) for s, u, w, name in cross]
 
