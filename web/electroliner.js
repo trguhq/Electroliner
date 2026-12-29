@@ -1035,16 +1035,21 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   };
   // News: news.md, as About shows about.md. The button on the title screen has a small light on it while there is something in
   // it that has not been read: what it says is held against what it said when News was last opened, which the browser keeps
-  // (as a number made from the words). It is asked for afresh each time, with no version in its address, for it may change
-  // between versions.
+  // (as a number made from the English words, so that the reader's language is no matter). It is asked for afresh each time, with
+  // no version in its address, for it may change between versions. (0.3.13: where nothing is kept, on a first visit or in a window
+  // that keeps nothing, there is no light: it is for what is new since the last visit. The owner had it at every loading.)
   const news = { text: null, at: -1e9 };
-  const newsMark = (t) => { let h = 5381; for (const c of t.text.replace(/\s+/g, ' ').trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+  try { for (const k of Object.keys(localStorage)) if (/^test\.\d+$/.test(k)) localStorage.removeItem(k); } catch (e) {}      // (what the test page of 28 December 2026 left in a browser)
+  const newsMark = (t) => { let h = 5381; for (const c of (t.english || t.text).replace(/\s+/g, ' ').trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
   const newsShown = () => {
-    let read = null; try { read = localStorage.getItem('el-news'); } catch (e) {}
-    const fresh = !!news.text && read !== newsMark(news.text), b = $('titlenews');
+    let read = null; try { read = localStorage.getItem('el-news'); if (!read && news.text) localStorage.setItem('el-news', newsMark(news.text)); } catch (e) {}
+    const fresh = !!news.text && !!read && read !== newsMark(news.text), b = $('titlenews');
     b.classList.toggle('fresh', fresh); if (fresh) b.setAttribute('aria-label', T('title.news_unread')); else b.removeAttribute('aria-label');
   };
-  const newsFetch = () => { news.at = performance.now(); return Words.text('news.md', '', { cache: 'no-cache' }).then((t) => { news.text = t; newsShown(); return t; }); };
+  const newsFetch = () => {
+    news.at = performance.now(); const how = { cache: 'no-cache' };
+    return Words.text('news.md', '', how).then(async (t) => { if (t.lang !== 'en') t.english = await fetch('news.md', how).then((r) => (r.ok ? r.text() : t.text)); news.text = t; newsShown(); return t; });
+  };
   const openNews = () => {
     const body = $('news').querySelector('.body'), read = (t) => { body.innerHTML = mdOf(t); try { localStorage.setItem('el-news', newsMark(t)); } catch (e) {} newsShown(); };
     showDlg('news'); if (news.text) read(news.text); else body.innerHTML = '<p>' + TH('loading.loading') + '</p>';

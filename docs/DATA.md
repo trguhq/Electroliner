@@ -13651,5 +13651,9 @@ The owner: "could you generate translations of the .md files to localize it with
 - **Room.** Other languages' words are up to half as long again. The title screen's four buttons are as wide as their words, the lines about the time are set a little smaller where they must be, the captions of a small map take a second line, the legend is wider. English is set as it was.
 - **Looked at** in a browser: the English page against 0.3.12 in 341 states of it, on a desk and on a phone held both ways, every word in its old place; a made-up language, every label in brackets and half as long again, to find what had been missed; and all 25 on a desk and on phones, in the menus and in a run. Not tried: a real phone, a real foreign keyboard, Safari and Firefox. The translations have not been read by people who grew up with the languages.
 
+## The light on News (0.3.13)
+
+The owner: "it's saying there is new news every time i reload version 0.3.12 after i've clicked on the news". Here, on the test page itself too, it stayed off once the news was read; so the browser had not kept the note of it (a private window, or one inside another program, forgets). Where there is no note there is now no light: the page notes the news as it stands on the first visit, and lights it when they have changed since. It goes by the English text, so another language does not light it. The results the test page of 28 December had left in browsers are swept out on loading.
+
 ## Checks of 0.3.13
 
