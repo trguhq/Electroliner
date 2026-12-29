@@ -33,8 +33,9 @@ The scene is meant to stand for about 1950.
   service roads and alleys. Widths are by class, not surveyed. Streets tagged as
   bridges are drawn as level decks between their ends.
 - **Grade crossings**: East Prairie, Crawford, Kostner, Oakton, Main, Niles Center.
-  Searle Parkway, a crossing today, is left out: the CERA track map shows no such
-  street. That map shows automatic gates with flashers at Crawford, Oakton and
+  Searle Parkway, a crossing today, is none here: the CERA track map shows no such
+  crossing (the street itself, which ended short of the railroad, is laid as it was:
+  "Searle Parkway as in 1950", below). That map shows automatic gates with flashers at Crawford, Oakton and
   Niles Center Road and gates at Kostner and Main, but as they stood at
   abandonment in 1963, not in 1950; all six get the same flashers and gates here.
 - **North of Dempster** the track is gone and today's map has no crossings to read,
@@ -13738,3 +13739,41 @@ into: the owner set the street running as the limit). This replaces the decision
 it: Northfield's team yard 12.7 m, the Racine interchange 14.9 m, the Nash sidings 6.3 m, the spurs up to 4.1 m, Pettibone 1.8 m.
 Where a re-laid corner turns a little more than it did, that tool now draws the curve on the largest radius that fits and says so
 (the West Line's south switch: 478 m for 600 m).
+
+## Searle Parkway as in 1950 (29 December 2026)
+
+The owner: "add searle parkway". The scene had none of it: `tools/build_scene.py` leaves out every way named Searle Parkway
+(`NOT_IN_1950`), because today's street crosses the railroad and the CERA track map has no crossing there. That is right about
+the crossing and wrong about the street, which G. D. Searle & Co.'s works of 1942 stands on.
+
+- **Source.** The village engineer's paving plan, "Plan, walk, curb + macadam roadway, Niles Center, Ill., W.P.A. Project
+  #20128, 1941" (U. F. Turpin; Illinois Digital Archives, Skokie History Project, item 2249, Skokie Heritage Museum 1999.020.018):
+  540 ft of 8-inch water-bound macadam, 30 ft wide by its cross-section, with a kerb and a 6 ft walk on the south side, from the
+  east side of Niles Avenue to a line short of the Chicago & North Western's track; the street's own strip and a 24-inch sewer run
+  on across that track, the roadway does not. West of Niles Avenue the plan draws the road going on past a slanting street (today's
+  Elmwood Street; "Harms Ave." on the plan). The county's photograph of 1938 shows a lane on the same line from Niles Center Road
+  to the tracks, before the works was built.
+- **What is laid** (`data/found_1950.json`, "streets", two entries marked `"by": "searle"`, on today's centre line:
+  OpenStreetMap ways 491678044, 491678045 and the west of 24071845): (1) 169.1 m east from the corner of Niles Avenue, that is
+  540 ft from the avenue's east kerb as the scene draws it, 9.1 m (30 ft) wide, to a dead end 31 m short of the C&NW's track
+  (today's Skokie Valley Trail) and 114 m short of our nearer track, about 20.92 mi; (2) 150.8 m from Niles Center Road past
+  Elmwood Street to Niles Avenue, as wide as other side streets. Both share today's corner points with Niles Center Road,
+  Elmwood Street and Niles Avenue, so they join them as streets of the map do.
+- **How it is kept, and today's street kept out.** The name stays in `NOT_IN_1950`: every way of today's map so named is still
+  left out (the part across the tracks, its two carriageways, the part east of the dead end), and no crossing can come of
+  them. A street laid from `data/found_1950.json` is let past that list (`_found_streets`, two lines of the builder). Such a
+  street is kept by the pruning of side streets (`_restored50`), is no "street that connects to nothing" (it is one group with
+  Niles Avenue and the town's streets), and its dead end is carried on to nothing (no street within 40 m ahead). It makes no
+  grade crossing: none of its points is within 2 m of a crossing of the map, and it is 114 m from the track at its nearest.
+- **Checked without a scene build:** the builder's own lines from its start to the grade crossings, run on the one map file
+  that holds Skokie, before and after: two road pieces more (section 168, kind 3, 9.0 and 9.1 m), the crossings and the stations
+  the same; and its rules for lonely streets and loose ends on the scene's streets within 1.6 km, with and without the two.
+  No traced field is within 1.4 km. The nearest building outline is 12 m from the centre line. The works: the south kerb is
+  24 m north of the tower; the roadway lies inside the north edge of the works' lawn box (`grounds`, which only keeps trees and
+  other buildings out), and the model's walk from the doors ends under it.
+- **ASSUMED:** that the roadway of 1941 was still as built in 1950 (the plan carries, in coloured pencil, a widening by 16 ft 6 in
+  with kerb and gutter on the north side, asked for in 1944; today's walks either side are about 12 m apart, so it seems never
+  to have been made so wide); that the 540 ft count from the avenue's east kerb; the width and surface of the part west of
+  Niles Avenue; the name for that part.
+- **Not settled:** on the photograph of 1938 a faint trace goes on along the same line across both railroads to the highway
+  east of them. A farm lane, or the sewer's trench: it cannot be told. The track map has no crossing, and none is made.
