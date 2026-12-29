@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "다음에 페이지를 불러올 때 적용됩니다.",
   "set.hud": "기본 HUD",
   "set.high_vis": "큰 글씨 HUD",
+  "set.gauges": "계기 HUD (Electroliner)",
   "set.clock": "시각과 날짜",
   "set.stops": "정차 위치",
   "set.names_stations": "역 이름",

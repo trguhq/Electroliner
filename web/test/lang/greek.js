@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Θα ισχύσει την επόμενη φορά που θα φορτωθεί η σελίδα.",
   "set.hud": "Κανονικό HUD",
   "set.high_vis": "HUD υψηλής ορατότητας",
+  "set.gauges": "HUD οργάνων (Electroliner)",
   "set.clock": "Ώρα και ημερομηνία",
   "set.stops": "Ζώνες στάσης",
   "set.names_stations": "Ονόματα σταθμών",

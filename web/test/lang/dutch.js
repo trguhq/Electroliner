@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Gaat in zodra de pagina opnieuw wordt geladen.",
   "set.hud": "Standaard-HUD",
   "set.high_vis": "Grote HUD",
+  "set.gauges": "Meter-HUD (Electroliner)",
   "set.clock": "Tijd en datum",
   "set.stops": "Stopzones",
   "set.names_stations": "Stationsnamen",

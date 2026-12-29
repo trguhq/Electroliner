@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "下次載入頁面時生效。",
   "set.hud": "標準 HUD",
   "set.high_vis": "大字 HUD",
+  "set.gauges": "儀表 HUD（Electroliner）",
   "set.clock": "時間與日期",
   "set.stops": "停車區域",
   "set.names_stations": "車站名稱",

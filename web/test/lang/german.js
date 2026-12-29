@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Gilt, sobald die Seite das nächste Mal geladen wird.",
   "set.hud": "Standard-HUD",
   "set.high_vis": "Großes HUD",
+  "set.gauges": "Instrumenten-HUD (Electroliner)",
   "set.clock": "Uhrzeit und Datum",
   "set.stops": "Haltebereiche",
   "set.names_stations": "Stationsnamen",

@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Prendra effet au prochain chargement de la page.",
   "set.hud": "ATH standard",
   "set.high_vis": "ATH haute visibilité",
+  "set.gauges": "ATH des cadrans (Electroliner)",
   "set.clock": "Heure et date",
   "set.stops": "Zones d’arrêt",
   "set.names_stations": "Noms des gares",

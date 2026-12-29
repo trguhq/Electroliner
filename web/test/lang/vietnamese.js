@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Có hiệu lực vào lần tải trang tới.",
   "set.hud": "HUD tiêu chuẩn",
   "set.high_vis": "HUD chữ lớn",
+  "set.gauges": "HUD đồng hồ (Electroliner)",
   "set.clock": "Giờ và ngày",
   "set.stops": "Vị trí dừng tàu",
   "set.names_stations": "Tên ga",

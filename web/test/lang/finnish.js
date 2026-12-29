@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Tulee voimaan, kun sivu ladataan seuraavan kerran.",
   "set.hud": "Vakio-HUD",
   "set.high_vis": "Suuri HUD",
+  "set.gauges": "Mittari-HUD (Electroliner)",
   "set.clock": "Kellonaika ja päivä",
   "set.stops": "Pysähdysalueet",
   "set.names_stations": "Asemien nimet",

@@ -341,6 +341,7 @@ window.ElWords = {
   "set.language_later": "Tekur gildi næst þegar síðan er opnuð.",
   "set.hud": "Venjulegt mælaborð",
   "set.high_vis": "Mælaborð með stórum tölum",
+  "set.gauges": "Mælaborð með mælum (Electroliner)",
   "set.clock": "Tími og dagsetning",
   "set.stops": "Stöðvunarsvæði",
   "set.names_stations": "Nöfn stöðva",
