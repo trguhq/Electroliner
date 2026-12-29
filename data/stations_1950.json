@@ -1,0 +1,823 @@
+{
+ "about": {
+  "what": "The stations and stops north of Howard Street whose platforms and houses the period air photographs settle: where each platform lay, the station house or shelter, and how sure. tools/build_scene.py places these stations from this file (tools/stations_1950.py holds the rule); every other station keeps its kind's rule. From the survey of 29 December 2026 (docs/DATA.md, \"Stations and platforms as on the period photographs\").",
+  "places": "a, b: the south and north ends of a platform (a point on its edge by the track), of a house's wall towards the track, of a shelter, canopy or lot, as [latitude, longitude]. They were read along the line of version 0.3.13 (s_0313, metres from its south end: for the record only, nothing reads it) and set off sideways to where the photographed tracks lie (track_seen), so that they stay true when the line is moved onto the photographed roadbed. Good to about 5 m along the line.",
+  "fields": "form: side (two side platforms), staggered (either side of the street, each before it for its trains), island (one platform between the tracks; drawn: what is drawn instead, and why). platforms: side east (the northbound trains') or west, level low or high. house: from_track is from the middle of the nearer track to its wall, depth how deep it is behind that; roofs 2: two buildings end to end. shelter: an open-fronted shed at the back of the platform on that side. canopy: a roof on posts over the platform. lot: a lot of cars. house_side: where the stand-in house stands when none is made out. new: a stop the model lacked; kind as src/scene.h (8 a halt). sure: sure, likely, or ASSUMED.",
+  "sources": {
+   "cook1938": "Cook County 1938-39, 0.67 m to the pixel",
+   "lake1939 / lake1946 / lake1961": "Lake County, 0.61 m",
+   "mke1951": "Milwaukee County 1951, 0.41 m",
+   "chicago-l.org": "the station pages of the Niles Center branch (read 29 December 2026)",
+   "cera": "data/cera107_track.json, readings of CERA Bulletin 107's track maps (state of 1963)"
+  }
+ },
+ "stations": [
+  {
+   "name": "Crawford Avenue",
+   "form": "island",
+   "drawn": "two side platforms at the island's place: the model's two tracks lie 3.96 m apart there and do not part round a platform",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "sure",
+   "was": "two side platforms beyond (west of) Crawford Avenue, 31,564-31,640",
+   "has": "one island platform between the tracks midway between East Prairie Road and Crawford Avenue, the house in its middle with a flat canopy from each end",
+   "note": "Closed 27 March 1948, standing shut in 1950 (torn down 1964, chicago-l.org). House, canopies and their shadow are seen at 31,455-31,500; the platform's ends are not made out: 80 m about them, ASSUMED.",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "high",
+     "a": [42.022498, -87.726985],
+     "b": [42.022497, -87.727951],
+     "s_0313": [31440, 31520],
+     "sure": "ASSUMED",
+     "note": "its ends not made out"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "high",
+     "a": [42.022428, -87.726985],
+     "b": [42.022427, -87.72795],
+     "s_0313": [31440, 31520],
+     "sure": "ASSUMED",
+     "note": "its ends not made out"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.022543, -87.727347],
+    "b": [42.022542, -87.727528],
+    "from_track": 6.9,
+    "depth": 6.4,
+    "s_0313": [31470, 31485],
+    "sure": "ASSUMED",
+    "what": "the station house: between the tracks in the middle of the island (chicago-l.org); drawn beside the east platform, which side is ASSUMED"
+   }
+  },
+  {
+   "name": "Kostner Avenue",
+   "form": "island",
+   "drawn": "two side platforms at the island's place: the model's two tracks lie 3.96 m apart there and do not part round a platform",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "sure",
+   "was": "two side platforms beyond (west of) Kostner Avenue, 32,364-32,440",
+   "has": "one island platform before (east of) the avenue, behind the house, which stood between the tracks at the avenue end; a flat canopy on two rows of columns",
+   "note": "Closed 27 March 1948, \"remained shuttered and abandoned\", torn down 1964 (chicago-l.org).",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "high",
+     "a": [42.022482, -87.73703],
+     "b": [42.022481, -87.737827],
+     "s_0313": [32272, 32338],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "high",
+     "a": [42.022412, -87.73703],
+     "b": [42.022411, -87.737827],
+     "s_0313": [32272, 32338],
+     "sure": "sure"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.022526, -87.737634],
+    "b": [42.022526, -87.737827],
+    "from_track": 6.9,
+    "depth": 6.4,
+    "s_0313": [32322, 32338],
+    "sure": "ASSUMED",
+    "what": "the station house: between the tracks at the avenue end (chicago-l.org; a guess on the photograph); drawn beside the east platform, which side is ASSUMED"
+   }
+  },
+  {
+   "name": "Dempster Street",
+   "form": "side",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "sure",
+   "was": "platforms 34,682-34,802, hung on the end of today's Yellow Line track; house east about 34,751-34,781, a canopy on the west platform",
+   "has": "platforms 34,852-34,978 up to Dempster Street; the house east at 34,912-34,960 with a long canopy on from its south end over the east platform",
+   "note": "Two bright strips either side of two tracks up to the street, a large roof and a long narrow roof beside the east one. The lot of cars is the one the CERA map marks, kept beyond the house as it was drawn: its place and size ASSUMED.",
+   "track_seen": "the photographed tracks 2.5 and 6.3 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.039644, -87.75216],
+     "b": [42.040741, -87.752524],
+     "s_0313": [34852, 34978],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.039624, -87.752248],
+     "b": [42.040725, -87.752613],
+     "s_0313": [34852, 34978],
+     "sure": "sure"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.04017, -87.752295],
+    "b": [42.040591, -87.752426],
+    "from_track": 6.0,
+    "depth": 15.0,
+    "s_0313": [34912, 34960],
+    "sure": "sure",
+    "what": "station house: a dark roof 48 by 15 m with its shadow"
+   },
+   "canopy": {
+    "side": "east",
+    "a": [42.039648, -87.752142],
+    "b": [42.040147, -87.752319],
+    "s_0313": [34852, 34910],
+    "sure": "sure",
+    "what": "a long narrow roof on from the house's south end"
+   },
+   "lot": {
+    "side": "east",
+    "a": [42.039838, -87.751946],
+    "b": [42.040631, -87.752202],
+    "from_track": 25.0,
+    "depth": 38.0,
+    "s_0313": [34868, 34960],
+    "sure": "ASSUMED",
+    "what": "the parking lot the CERA map marks (state of 1963), beyond the house"
+   }
+  },
+  {
+   "name": "Harmswoods",
+   "form": "side",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "sure",
+   "was": "platforms north of Golf Road, 36,658-36,761",
+   "has": "both platforms south of Golf Road, 36,538-36,645; a shelter on the west one at about 36,615; no station house made out (a light drive or lot 36,600-36,620, 12 to 35 m east)",
+   "note": "CERA: \"platforms both sides, just south of Golf Road\". The stand-in house stays, east: ASSUMED.",
+   "track_seen": "the photographed tracks 4.0 and 8.0 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.054412, -87.756837],
+     "b": [42.05535, -87.757134],
+     "s_0313": [36538, 36645],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.054396, -87.756929],
+     "b": [42.055334, -87.757226],
+     "s_0313": [36538, 36645],
+     "sure": "sure"
+    }
+   ],
+   "shelter": {
+    "side": "west",
+    "a": [42.055046, -87.757154],
+    "b": [42.055089, -87.757168],
+    "s_0313": [36612.5, 36617.5],
+    "sure": "likely",
+    "what": "a shelter on the southbound platform; its size ASSUMED"
+   },
+   "house_side": "east"
+  },
+  {
+   "name": "Glenayre",
+   "form": "side",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "sure",
+   "was": "platforms north of Glenview Road, 38,184-38,288",
+   "has": "both platforms south of Glenview Road, 38,058-38,160; the house at the south-east corner of the crossing, 38,137-38,150, a lot with cars south of it; a shelter on the west platform at about 38,138",
+   "note": "CERA: \"platforms both sides, just south of Glenview Road\".",
+   "track_seen": "the photographed tracks 2.5 and 6.5 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.067727, -87.761077],
+     "b": [42.06862, -87.76136],
+     "s_0313": [38058, 38160],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.067711, -87.761168],
+     "b": [42.068604, -87.761452],
+     "s_0313": [38058, 38160],
+     "sure": "sure"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.06843, -87.761236],
+    "b": [42.068543, -87.761272],
+    "from_track": 7.0,
+    "depth": 12.0,
+    "s_0313": [38137, 38150],
+    "sure": "sure",
+    "what": "station house, 13 by 12 m"
+   },
+   "shelter": {
+    "side": "west",
+    "a": [42.068386, -87.761402],
+    "b": [42.06843, -87.761416],
+    "s_0313": [38135.5, 38140.5],
+    "sure": "likely",
+    "what": "a shelter on the southbound platform; its size ASSUMED"
+   },
+   "lot": {
+    "side": "east",
+    "a": [42.068064, -87.761108],
+    "b": [42.068326, -87.761191],
+    "from_track": 8.0,
+    "depth": 18.0,
+    "s_0313": [38095, 38125],
+    "sure": "likely",
+    "what": "a lot with cars south of the house"
+   }
+  },
+  {
+   "name": "Northfield",
+   "form": "side",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "sure",
+   "was": "platforms north of Willow Road, 41,926-42,028",
+   "has": "both platforms south of Willow Road, 41,792-41,903, on tracks 16 to 20 m east of the model's line; a shelter on the west one at about 41,872; which of the roofs beside them is the station house is not made out",
+   "note": "CERA: \"platforms both sides just south of Willow Road; office and lot drawn west\". The stand-in house stays, east: ASSUMED.",
+   "track_seen": "the photographed tracks 16.0 and 20.0 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.100526, -87.770931],
+     "b": [42.101493, -87.771268],
+     "s_0313": [41792, 41903],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.100508, -87.771022],
+     "b": [42.101475, -87.771359],
+     "s_0313": [41792, 41903],
+     "sure": "sure"
+    }
+   ],
+   "shelter": {
+    "side": "west",
+    "a": [42.10118, -87.771276],
+    "b": [42.101223, -87.771291],
+    "s_0313": [41869.5, 41874.5],
+    "sure": "likely",
+    "what": "a shelter on the southbound platform; its size ASSUMED"
+   },
+   "house_side": "east"
+  },
+  {
+   "name": "Northbrook",
+   "form": "side",
+   "source": "cook1938",
+   "year": 1938,
+   "sure": "likely",
+   "was": "platforms north of Dundee Road, 46,398-46,501 (103 m each)",
+   "has": "north of Dundee Road as drawn, but shorter in 1938: east 46,385-46,455 (70 m), west 46,385-46,438 (53 m); the house east at 46,400-46,420 with a loop drive round it; a shelter on the west platform, 46,403-46,412",
+   "note": "Only the 1938 photograph covers it: whether the platforms were lengthened by 1950 is not known. Their lengths in 1950 ASSUMED those of 1938.",
+   "track_seen": "the photographed tracks 5.0 and 8.8 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.13801, -87.794284],
+     "b": [42.138578, -87.794652],
+     "s_0313": [46385, 46455],
+     "sure": "ASSUMED",
+     "note": "its length in 1950 ASSUMED that of 1938"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.13798, -87.794366],
+     "b": [42.13841, -87.794645],
+     "s_0313": [46385, 46438],
+     "sure": "ASSUMED",
+     "note": "its length in 1950 ASSUMED that of 1938"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.138156, -87.794296],
+    "b": [42.138318, -87.794401],
+    "from_track": 8.0,
+    "depth": 13.0,
+    "s_0313": [46400, 46420],
+    "sure": "likely",
+    "what": "station house, 20 by 13 m, a loop drive round it"
+   },
+   "shelter": {
+    "side": "west",
+    "a": [42.13812, -87.794478],
+    "b": [42.138193, -87.794526],
+    "s_0313": [46403, 46412],
+    "sure": "likely",
+    "what": "a shelter on the southbound platform"
+   }
+  },
+  {
+   "name": "Woodridge",
+   "form": "side",
+   "source": "lake1961 (lake1939 over-exposed; lake1946 has no picture here)",
+   "year": 1961,
+   "sure": "sure",
+   "was": "platforms north of Clavey Road, 49,104-49,208",
+   "has": "both platforms south of Clavey Road: 49,022-49,085 in 1939 (63 m), 48,966-49,085 by 1961; the house east at 49,038-49,050; a shelter on the west platform at about 49,045",
+   "note": "CERA: \"platforms both sides just south of Clavey Road\". Lengthened southward between 1939 and 1961, when is not known: the length of 1939 is drawn, ASSUMED for 1950. The lot with cars south of the house is on the 1961 photograph only and is not set; the stand-in lot stays.",
+   "track_seen": "the photographed tracks 5.5 and 9.5 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.159387, -87.808134],
+     "b": [42.159898, -87.808465],
+     "s_0313": [49022, 49085],
+     "sure": "ASSUMED",
+     "note": "south of the road: sure; its length in 1950 ASSUMED that of 1939"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.159356, -87.808219],
+     "b": [42.159867, -87.80855],
+     "s_0313": [49022, 49085],
+     "sure": "ASSUMED",
+     "note": "south of the road: sure; its length in 1950 ASSUMED that of 1939"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.159537, -87.808163],
+    "b": [42.159634, -87.808226],
+    "from_track": 7.0,
+    "depth": 13.0,
+    "s_0313": [49038, 49050],
+    "sure": "sure",
+    "what": "station house, 12 by 13 m (1939 and 1961)"
+   },
+   "shelter": {
+    "side": "west",
+    "a": [42.159516, -87.808344],
+    "b": [42.159557, -87.808371],
+    "s_0313": [49042.5, 49047.5],
+    "sure": "likely",
+    "what": "a shelter on the southbound platform (1939 and 1961); its size ASSUMED"
+   }
+  },
+  {
+   "name": "Briergate",
+   "form": "side",
+   "source": "lake1946 (the same on lake1939)",
+   "year": 1946,
+   "sure": "sure",
+   "was": "platforms north of Old Deerfield Road, 51,254-51,358 (103 m each); the house west, as it stands today",
+   "has": "place and side as drawn; the platforms of 1939 and 1946 are 50 m long: east 51,248-51,298, west 51,243-51,293 (about 95 m by 1961)",
+   "note": "The house (it stands today) and its lot are where version 0.2.99 set them from the same photographs. The platforms' lengths in 1950 ASSUMED those of 1946.",
+   "track_seen": "the photographed tracks 2.0 and 5.5 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.177582, -87.819377],
+     "b": [42.177972, -87.819678],
+     "s_0313": [51248, 51298],
+     "sure": "ASSUMED",
+     "note": "its length in 1950 ASSUMED that of 1946"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.17751, -87.819423],
+     "b": [42.1779, -87.819724],
+     "s_0313": [51243, 51293],
+     "sure": "ASSUMED",
+     "note": "its length in 1950 ASSUMED that of 1946"
+    }
+   ],
+   "house": {
+    "side": "west",
+    "a": [42.177615, -87.819542],
+    "b": [42.177673, -87.819587],
+    "from_track": 4.6,
+    "depth": 14.9,
+    "s_0313": [51258.1, 51265.5],
+    "sure": "sure",
+    "what": "station house (stands today): 7.4 m along the track, 14.9 m across"
+   },
+   "lot": {
+    "side": "west",
+    "a": [42.177675, -87.819656],
+    "b": [42.177831, -87.819776],
+    "from_track": 9.5,
+    "depth": 14.0,
+    "s_0313": [51268.5, 51288.5],
+    "sure": "sure",
+    "what": "its lot north of the house (1939 and 1946)"
+   }
+  },
+  {
+   "name": "Sheridan Elms",
+   "form": "side",
+   "source": "lake1946",
+   "year": 1946,
+   "sure": "sure",
+   "was": "platforms north of Old Elm Road, 56,284-56,388",
+   "has": "both platforms south of Old Elm Road, 56,203-56,259 in 1946 (56 m; 56,158-56,259 by 1961); the house in a lot east of them, its roof 56,215-56,232",
+   "note": "Lengthened 45 m southward between 1946 and 1961, when is not known: the length of 1946 is drawn, ASSUMED for 1950.",
+   "track_seen": "the photographed tracks -2.5 and 1.5 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.217531, -87.845942],
+     "b": [42.217985, -87.846237],
+     "s_0313": [56203, 56259],
+     "sure": "ASSUMED",
+     "note": "south of the road: sure; its length in 1950 ASSUMED that of 1946"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.2175, -87.846027],
+     "b": [42.217954, -87.846322],
+     "s_0313": [56203, 56259],
+     "sure": "ASSUMED",
+     "note": "south of the road: sure; its length in 1950 ASSUMED that of 1946"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.217644, -87.845961],
+    "b": [42.217782, -87.846051],
+    "from_track": 6.0,
+    "depth": 12.0,
+    "s_0313": [56215, 56232],
+    "sure": "sure",
+    "what": "station house, 17 by 12 m, in a lot"
+   }
+  },
+  {
+   "name": "Deerpath",
+   "form": "side",
+   "source": "lake1946 (the only one that covers it)",
+   "year": 1946,
+   "sure": "sure",
+   "was": "platforms 59,611-59,714, the stand-in house about 59,661",
+   "has": "the platforms are the 50 m up to the bridge over Deerpath, 59,713-59,763; the station building east against them, 59,728-59,762 (two dark roofs, 34 by 25 m), a drive in from the south-east",
+   "note": "Only the 1946 photograph covers it. Length in 1950 ASSUMED that of 1946.",
+   "track_seen": "the photographed tracks -3.5 and 0.5 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.24657, -87.861635],
+     "b": [42.247021, -87.861632],
+     "s_0313": [59713, 59763],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.246571, -87.861729],
+     "b": [42.247021, -87.861726],
+     "s_0313": [59713, 59763],
+     "sure": "sure"
+    }
+   ],
+   "house": {
+    "side": "east",
+    "a": [42.246705, -87.861573],
+    "b": [42.247011, -87.86157],
+    "from_track": 7.0,
+    "depth": 25.0,
+    "s_0313": [59728, 59762],
+    "sure": "sure",
+    "what": "station building: two dark roofs side by side along the track, 34 by 25 m together",
+    "roofs": 2
+   }
+  },
+  {
+   "name": "Lake Bluff",
+   "form": "side",
+   "source": "lake1946",
+   "year": 1946,
+   "sure": "sure",
+   "was": "platforms 64,574-64,678 (103 m each) on the model's line",
+   "has": "along the line as drawn, but on the photographed curve, which runs 12 m (north end) to 43 m (south end) west of the model's line; east 64,594-64,664 (70 m), west 64,592-64,668 (76 m) in 1946, a shelter on the west one about half way",
+   "note": "The ends are the survey's own latitudes and longitudes on the photographed curve. No station house made out: the stand-in stays, east, ASSUMED. Lengths in 1950 ASSUMED those of 1946.",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.28008, -87.84828],
+     "b": [42.28053, -87.84771],
+     "s_0313": [64594, 64664],
+     "sure": "ASSUMED",
+     "note": "its length in 1950 ASSUMED that of 1946"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.28008, -87.84828],
+     "b": [42.28058, -87.84778],
+     "s_0313": [64592, 64668],
+     "sure": "ASSUMED",
+     "note": "its length in 1950 ASSUMED that of 1946"
+    }
+   ],
+   "house_side": "east"
+  },
+  {
+   "name": "Downey's",
+   "form": "side",
+   "source": "lake1946 (the same on lake1961)",
+   "year": 1946,
+   "sure": "sure",
+   "was": "platforms north of the Buckley Road underpass, 67,728-67,801; the stand-in house east",
+   "has": "platforms and building south of the underpass: east 67,545-67,668 (123 m), west 67,568-67,668; the station building WEST of the tracks at 67,632-67,668 (36 by 11 m)",
+   "note": "CERA: \"platforms both sides, 25 to 165 m south of the Buckley Road underpass; a long baggage platform west\". The west platform is seen to 67,637; on under the building's eaves a guess. A longer low roof at 67,575-67,600 west and a small one behind it are not drawn.",
+   "track_seen": "the photographed tracks -9.5 and -5.5 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.306434, -87.847012],
+     "b": [42.307542, -87.846999],
+     "s_0313": [67545, 67668],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.306642, -87.847104],
+     "b": [42.307542, -87.847093],
+     "s_0313": [67568, 67668],
+     "sure": "likely",
+     "note": "seen to 67,637"
+    }
+   ],
+   "house": {
+    "side": "west",
+    "a": [42.307218, -87.847122],
+    "b": [42.307542, -87.847118],
+    "from_track": 4.0,
+    "depth": 11.0,
+    "s_0313": [67632, 67668],
+    "sure": "sure",
+    "what": "station building, 36 by 11 m"
+   }
+  },
+  {
+   "name": "33rd Street, Zion",
+   "new": true,
+   "kind": 8,
+   "form": "side",
+   "source": "lake1946, lake1961",
+   "year": 1946,
+   "sure": "likely",
+   "was": "no stop",
+   "has": "a shelter west of the track just north of 33rd Street (81,984-81,988) on the photographs of 1946 and 1961",
+   "note": "CERA has low platforms here (it reads them south of the street; the shelter is north of it). No platform is made out: 20 m each side by the shelter, ASSUMED, as the halts where one shows.",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.435525, -87.845546],
+     "b": [42.435705, -87.845544],
+     "s_0313": [81976, 81996],
+     "sure": "ASSUMED",
+     "note": "not made out"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.435526, -87.845639],
+     "b": [42.435706, -87.845638],
+     "s_0313": [81976, 81996],
+     "sure": "ASSUMED",
+     "note": "not made out"
+    }
+   ],
+   "shelter": {
+    "side": "west",
+    "a": [42.435598, -87.845658],
+    "b": [42.435634, -87.845658],
+    "s_0313": [81984, 81988],
+    "sure": "likely",
+    "what": "shelter, 4 by 3 m, on both photographs"
+   }
+  },
+  {
+   "name": "29th Street, Zion",
+   "new": true,
+   "kind": 8,
+   "form": "side",
+   "source": "lake1946, lake1961",
+   "year": 1946,
+   "sure": "likely",
+   "was": "no stop",
+   "has": "a shelter west of the track just north of 29th Street (82,782-82,790) on the photographs of 1946 and 1961",
+   "note": "CERA has low platforms here. No platform is made out: 20 m each side by the shelter, ASSUMED.",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.442727, -87.845473],
+     "b": [42.442908, -87.845472],
+     "s_0313": [82776, 82796],
+     "sure": "ASSUMED",
+     "note": "not made out"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.442728, -87.845567],
+     "b": [42.442908, -87.845565],
+     "s_0313": [82776, 82796],
+     "sure": "ASSUMED",
+     "note": "not made out"
+    }
+   ],
+   "shelter": {
+    "side": "west",
+    "a": [42.442782, -87.845586],
+    "b": [42.442854, -87.845585],
+    "s_0313": [82782, 82790],
+    "sure": "likely",
+    "what": "shelter, 6 by 3 m, on both photographs"
+   }
+  },
+  {
+   "name": "Oakwood",
+   "form": "staggered",
+   "source": "mke1951",
+   "year": 1951,
+   "sure": "likely",
+   "was": "both platforms north of Oakwood Road, 76 m each (130,094-130,170)",
+   "has": "short platforms staggered at the road: the northbound one north of it (130,083-130,098, a shelter at 130,087-130,092), the southbound one south of it (130,066-130,079)",
+   "note": "The northbound shelter is plain; the southbound side less so. CERA: \"platforms staggered: northbound north of the road, southbound south of it\".",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.857214, -87.882213],
+     "b": [42.857341, -87.882275],
+     "s_0313": [130083, 130098],
+     "sure": "likely"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.857046, -87.882232],
+     "b": [42.857156, -87.882285],
+     "s_0313": [130066, 130079],
+     "sure": "likely",
+     "note": "a small light object at 130,077: likely its shelter, not drawn"
+    }
+   ],
+   "shelter": {
+    "side": "east",
+    "a": [42.857253, -87.882212],
+    "b": [42.857295, -87.882232],
+    "s_0313": [130087, 130092],
+    "sure": "sure",
+    "what": "shelter, 5 by 3 m"
+   }
+  },
+  {
+   "name": "Grange Avenue",
+   "form": "staggered",
+   "source": "mke1951",
+   "year": 1951,
+   "sure": "sure",
+   "was": "both platforms north of Grange Avenue, 76 m each (140,354-140,430)",
+   "has": "short platforms staggered at the avenue: the northbound one with its shelter SOUTH of it (140,303-140,322, the shelter 140,310-140,315), the southbound one north of it (140,333-140,353)",
+   "note": "Plain on the 1951 photograph; CERA: \"platforms staggered: southbound north of the avenue, northbound south of it\".",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.944473, -87.919185],
+     "b": [42.944644, -87.919183],
+     "s_0313": [140303, 140322],
+     "sure": "sure"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.944744, -87.919276],
+     "b": [42.944924, -87.919273],
+     "s_0313": [140333, 140353],
+     "sure": "sure"
+    }
+   ],
+   "shelter": {
+    "side": "east",
+    "a": [42.944536, -87.919165],
+    "b": [42.944581, -87.919164],
+    "s_0313": [140310, 140315],
+    "sure": "sure",
+    "what": "shelter, 5 by 4 m, on the northbound platform"
+   }
+  },
+  {
+   "name": "Layton Avenue",
+   "new": true,
+   "kind": 8,
+   "form": "side",
+   "source": "mke1951",
+   "year": 1951,
+   "sure": "likely",
+   "was": "no stop",
+   "has": "a light strip east of the track, 141,880-141,912, with a shelter at its north end (141,907-141,911), 20 m south of Layton Avenue",
+   "note": "That the shelter is a passenger shelter rests on CERA, which has a stop here standing in 1950 and gone by 1963. No southbound platform is made out: 20 m opposite the shelter, ASSUMED.",
+   "track_seen": "the photographed tracks -4.0 and 0.0 m right of the northbound track of 0.3.13 (not measured: taken as the model's)",
+   "platforms": [
+    {
+     "side": "east",
+     "serves": "northbound",
+     "level": "low",
+     "a": [42.958674, -87.919012],
+     "b": [42.958963, -87.919008],
+     "s_0313": [141880, 141912],
+     "sure": "likely"
+    },
+    {
+     "side": "west",
+     "serves": "southbound",
+     "level": "low",
+     "a": [42.958783, -87.919104],
+     "b": [42.958963, -87.919102],
+     "s_0313": [141892, 141912],
+     "sure": "ASSUMED",
+     "note": "not made out"
+    }
+   ],
+   "shelter": {
+    "side": "east",
+    "a": [42.958917, -87.91899],
+    "b": [42.958953, -87.918989],
+    "s_0313": [141907, 141911],
+    "sure": "likely",
+    "what": "shelter, 4 by 4 m"
+   }
+  }
+ ]
+}

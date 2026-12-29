@@ -1146,9 +1146,13 @@ if LINE:      # a line's own stops beyond where it leaves the main line ('L' sta
 # A local station's platforms run some 45 m either way from its mark. Where that reaches onto a
 # railway bridge (Drexel stood beside its avenue, not over it) the station is moved along, the way it
 # already lies from the bridge, until its platforms end 10 m clear of the span.
+# (29 December 2026) The stations whose platforms the period air photographs settle are placed from their records further on
+# (data/stations_1950.json, tools/stations_1950.py): neither this rule nor the next moves them.
+import stations_1950 as _S50
+_REC50 = _S50.load(ROOT) if not LINE else {}
 _moved = []
 for i_, (s_, k_, n_) in enumerate(stations):
-    if s_ < HOWARD or k_ in (4, 5, 6, 10): continue
+    if s_ < HOWARD or k_ in (4, 5, 6, 10) or n_ in _REC50: continue
     for kd_, a_, b_ in meta['spans']:
         if kd_ == 'bridge' and b_ - a_ < 150 and s_ + 45 > a_ and s_ - 45 < b_:
             s2_ = b_ + 55.0 if s_ >= (a_ + b_) / 2 else a_ - 55.0
@@ -1244,7 +1248,7 @@ for b_ in _lmk.load(ROOT):
     if d_d[0] < 60: _DEPOT_S.append(float(s_d[0]))
 _moved = []
 for i_, (s_, k_, n_) in enumerate(stations):
-    if k_ not in _PLAT: continue
+    if k_ not in _PLAT or n_ in _REC50: continue
     dep_ = [d_ for d_ in _DEPOT_S if abs(d_ - s_) < 200]
     for _ in range(3):
         hit_ = [(c_[0] - c_[2] / 2, c_[0] + c_[2] / 2) for c_ in cross if s_ + _PLAT[k_][0] - c_[2] / 2 - 6 < c_[0] < s_ + _PLAT[k_][1] + c_[2] / 2 + 6]
@@ -1255,6 +1259,40 @@ for i_, (s_, k_, n_) in enumerate(stations):
     if s_ != stations[i_][0]: _moved.append((n_, round(s_ - stations[i_][0]))); stations[i_] = (min(s_, L - 20), k_, n_)
 stations.sort()
 print('stations moved clear of their streets:', _moved)
+# ---- the stations as the period air photographs have them (29 December 2026; docs/DATA.md) ----
+# A station with a record in data/stations_1950.json is placed from it: each platform from where to where the photograph has
+# it, on its own side of the tracks, the house or shelter on its true side, and the places where the trains stand worked out
+# from the platforms. The record's places are latitudes and longitudes; they are brought onto the line as it is now, so that
+# they hold when the line is moved sideways onto the photographed roadbed. tools/stations_1950.py has the rule (a platform
+# keeps its length and is moved along clear of the street as the scene draws it, and of a railway bridge). A record marked
+# "new" is a stop the list lacked. Every other station is as the rules above left it.
+#   STATION_REC: by name, the station's row with its platforms' stretches (the generated table's trailing fields, src/scene.h)
+STATION_REC = {}
+if _REC50:
+    # the streets on the level, as drawn: every one a platform could lie in (as _xs, and between Howard Street and Dempster Street too)
+    _streets50 = _S50.roadways([(width, w['xz']) for w, kind, width in road_ways if kind <= 3 and w['tags'].get('bridge') in (None, 'no') and w['tags'].get('tunnel') in (None, 'no') and len(w['xz']) >= 2], line, STEP)
+    _streets50 = [(a_, b_) for a_, b_ in _streets50 if not in_line_street(a_)]
+    _bridges50 = [(a_, b_) for kd_, a_, b_ in meta['spans'] if kd_ == 'bridge' and b_ - a_ < 400]
+    _s_of50 = _S50.projector(line, STEP, proj)
+    for n_, rec_ in _REC50.items():
+        was_ = [(i_, st_) for i_, st_ in enumerate(stations) if st_[2] == n_ and st_[0] > HOWARD]
+        if not was_ and not rec_.get('new'): print('station record without a station (left out): %s' % n_); continue
+        row_, notes_ = _S50.place(rec_, was_[0][1][1] if was_ else rec_['kind'], _s_of50, _streets50, _bridges50)
+        if not (HOWARD < row_['s'] < L - 20): print('station record off the line (left out): %s' % n_); continue
+        STATION_REC[n_] = row_
+        if was_: stations[was_[0][0]] = (row_['s'], row_['kind'], n_)
+        else: stations.append((row_['s'], row_['kind'], n_))
+        f_ = lambda x_: '%.0f-%.0f' % x_[:2] if x_ else '-'
+        print('station from its record: %-20s at %.0f%s; east %s, west %s, house %s, shelter %s, canopy %s, lot %s; southbound front %.0f' % (
+            n_, row_['s'], ' (was %.0f)' % was_[0][1][0] if was_ else ' (NEW)', f_(row_['east']), f_(row_['west']), f_(row_['house']), f_(row_['shelter']), f_(row_['canopy']), f_(row_['lot']), row_['south']))
+        for x_ in notes_: print('    ' + x_)
+    stations.sort()
+def station_row(s_, k_, n_):
+    """a station of the list as tools/stations_1950.py has one: its record's row, or its place, kind and name alone"""
+    return STATION_REC.get(n_) if n_ in STATION_REC and STATION_REC[n_]['s'] == s_ else {'s': s_, 'kind': k_, 'name': n_}
+def station_extent(s_, k_, n_):
+    """the stretch of the line a station's platforms take up (None: it has none beside the track north of Howard Street)"""
+    return _S50.extent(station_row(s_, k_, n_))
 # a divided road is mapped as two carriageways: widen the crossing to span both
 cross = [(s, u, max(w, 13.0) if w < 9.5 else w, name) for s, u, w, name in cross]
 
@@ -1850,7 +1888,7 @@ def _runs_on(p):
     k_ = _whole.get(id(p))
     return k_ is not None and _find(k_) in _old_chain
 # and a station had a road to it: whatever street reaches one is kept
-_stn = cKDTree(np.array([line[min(int(s_ / STEP), len(line) - 1)] for s_, k_, n_ in stations if s_ > HOWARD]))
+_stn = cKDTree(np.array([line[min(int((sum(station_extent(s_, k_, n_)) / 2 if n_ in STATION_REC else s_) / STEP), len(line) - 1)] for s_, k_, n_ in stations if s_ > HOWARD]))      # (a recorded station: the middle of its platforms)
 def _to_station(p):
     seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 10)))[:, None]]) if len(p) > 1 else p
     return bool((_stn.query(seg)[0] < 140).any())
@@ -2189,7 +2227,8 @@ _npath = []
 for s_, k_, n_ in stations:
     if k_ not in (2, 3, 7, 8) or s_ < HOWARD: continue
     if n_ == 'Briergate': continue
-    own_ = min((float(_rdt.query(line[int(q_ / STEP)])[0]), int(q_ / STEP)) for q_ in np.arange(s_ - {2: 125, 3: 95, 7: 95, 8: 70}[k_], s_ + 9, STEP))      # (how near the platform's nearest street is, and where)
+    lo_, hi_ = station_extent(s_, k_, n_) if n_ in STATION_REC else (s_ - {2: 125, 3: 95, 7: 95, 8: 70}[k_], s_ + 8)       # (a recorded station: its platforms as they lie)
+    own_ = min((float(_rdt.query(line[int(q_ / STEP)])[0]), int(q_ / STEP)) for q_ in np.arange(lo_, hi_ + 1, STEP))      # (how near the platform's nearest street is, and where)
     i_ = int(min(max(s_ / STEP, 1), len(line) - 2)); t_ = line[i_ + 1] - line[i_ - 1]; t_ /= np.linalg.norm(t_); rt_ = np.array([-t_[1], t_[0]])
     best_ = None
     for sg_ in (-1.0, 1.0):
@@ -2197,7 +2236,7 @@ for s_, k_, n_ in stations:
         d_, j_ = _rdt.query(a_)
         if best_ is None or d_ < best_[0]: best_ = (float(d_), sg_, a_, _rd[j_])
     d_, sg_, a_, q_ = best_
-    if own_[0] < 28.0 and any(b_ > s_ - 170 and a_ < s_ + 53 for a_, b_ in _bsp): continue      # (a street under the line at the platform's end: steps and a path lead down to it already, src/sim.cpp, station_way)
+    if own_[0] < 28.0 and any(b_ > (lo_ - 75 if n_ in STATION_REC else s_ - 170) and a_ < (hi_ + 45 if n_ in STATION_REC else s_ + 53) for a_, b_ in _bsp): continue      # (a street under the line at the platform's end: steps and a path lead down to it already, src/sim.cpp, station_way)
     if own_[0] < 28.0 and d_ > 28.0:
         o_ = own_[1]; to_ = line[min(o_ + 1, len(line) - 1)] - line[o_ - 1]; to_ /= np.linalg.norm(to_)
         sg_, a_ = 1.0, line[i_] + rt_ * 7.0; q_ = _rd[_rdt.query(line[o_] + np.array([-to_[1], to_[0]]) * 15.0)[1]]; d_ = float(np.linalg.norm(q_ - a_))
@@ -2892,7 +2931,7 @@ print('  junctions: %d short ways clear of the drawn yards, carried through on %
 import collections
 TOWER_LAT, TOWER_HALF, TOWER_SPACING = 5.6, 2.9, 152.4
 CAT_S1 = [s_ for s_, k_, n_ in stations if n_ == 'Glen Flora'][0] + 100.0 if not LINE else -1.0       # where the catenary ended: src/world.cpp takes the same place (none on a line that leaves the main line before it)
-S_DEM = [s_ for s_, k_, n_ in stations if n_ == 'Dempster Street'][0] if not LINE else 0.0
+S_DEM = YELLOW_END - 10.0 if not LINE else 0.0             # where the towers on the strip begin: 40 m beyond the end of today's track at Dempster Street. (Until 29 December 2026 the station was placed here too, and this was its place; the station now stands where the photographs have it, 175 m north, and the towers are left as they were.)
 _rt = np.stack([-tan_[:, 1], tan_[:, 0]], axis=1)          # to the right of the track at each station
 def _frame(s):
     u = min(max(s / STEP, 0.0), len(line) - 1.001); k = int(u); f = u - k
@@ -2916,12 +2955,13 @@ _rtree = cKDTree(np.array(_rp)) if _rp else None; _rh = np.array(_rh)
 _bc = np.array([b_[7].mean(0) for b_ in blds]); _br = np.array([np.linalg.norm(b_[7] - b_[7].mean(0), axis=1).max() for b_ in blds])
 _btree = cKDTree(_bc)
 _rail_bridges = [(a_, b_) for k_, a_, b_ in meta['spans'] if k_ == 'bridge']
-_station_s = [s_ for s_, k_, n_ in stations]
+_station_s = [s_ for s_, k_, n_ in stations if n_ not in STATION_REC]
+_station_ab = [(e_[0] - 12.0, e_[1] + 12.0) for e_ in (station_extent(*st_) for st_ in stations if st_[2] in STATION_REC) if e_]      # a recorded station: its platforms as they lie, and 12 m beyond their ends
 def _blocked(c, t, r, half, s, why=None, tower=None):
     """is a footprint of half-width `half` centred at c (sides along t and r) on anything it must keep clear of"""
     h = half + 1.0
     fp = np.array([c + t * a_ * h + r * b_ * h for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)])
-    if any(abs(s - ss_) < 80 for ss_ in _station_s): return 'platform'
+    if any(abs(s - ss_) < 80 for ss_ in _station_s) or any(a_ < s < b_ for a_, b_ in _station_ab): return 'platform'
     if any(a_ - 12 < s < b_ + 12 for a_, b_ in _rail_bridges): return 'railway bridge'
     if any(abs(s - o_[0]) < 30 for o_ in overs): return 'street bridge'
     if on_railway(fp, 1.0).any() or (tower_on_track(fp, s, tower, half) if tower is not None else on_other_track(fp).any()): return 'track'
@@ -2979,7 +3019,7 @@ _want.sort()
 # (_blocked keeps every tower 80 m from a station's place, but most platforms reach 95 m back from it. A tower the record places there stays,
 # the platform built round its legs; one whose place is ASSUMED goes to beyond the platform's end, or is left out, unless that leaves more than
 # 320 m from tower to tower: there it stands on the platform as well. A first round finds those.)
-_plats = [(s_ + _PLAT[k_][0], s_ + _PLAT[k_][1]) for s_, k_, n_ in stations if k_ in _PLAT]
+_plats = [station_extent(s_, k_, n_) if n_ in STATION_REC else (s_ + _PLAT[k_][0], s_ + _PLAT[k_][1]) for s_, k_, n_ in stations if k_ in _PLAT]
 _onplat = set(); _ps = []
 for v_, ass_ in _want:
     pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec, tower=True, clear=_plats if ass_ else ())
@@ -3086,6 +3126,33 @@ if yards:
     for i_, r_ in enumerate(rows):
         if r_[8] and _in_yard(np.array(proj(float(r_[1]), float(r_[2]))))[0]: rows[i_] = r_[:8] + (0, "dropped: in a substation's yard (today's map)", r_[10])
     print('kept out of the substations\' yards: %d buildings, %d trees' % (int(_yb.sum()), int(_yt.sum())))
+
+# (29 December 2026) nor on the ground of a station placed from its record (data/stations_1950.json): its platforms, its house,
+# its shelter, its lot of cars. The stations stand where the photographs have them now, some of them where the scene had set
+# a building or a tree of today's map. Taken out after everything is placed, so that nothing else moves.
+if STATION_REC:
+    _fp50 = [(n_, f_) for n_, r_ in STATION_REC.items() for f_ in _S50.footprints(r_)]
+    def _on_station(q):
+        """is each point on a recorded station's ground"""
+        q = np.asarray(q, float).reshape(-1, 2); hit = np.zeros(len(q), bool)
+        s0_, d0_ = locate(q)
+        for i_ in np.where(d0_ < 80)[0]:
+            if not any(a_ - 10 < s0_[i_] < b_ + 10 for n_, (a_, b_, la_, lb_) in _fp50): continue
+            s_, l_ = _s_lat(q[i_])
+            hit[i_] = any(a_ < s_ < b_ and la_ < l_ < lb_ for n_, (a_, b_, la_, lb_) in _fp50)
+        return hit
+    _sb = np.zeros(len(blds), bool)
+    if blds:
+        s0_, d0_ = locate(np.array([b_[7].mean(0) for b_ in blds]))
+        for i_ in np.where(d0_ < 150)[0]:                                    # (a building: any corner of it, or its middle)
+            if any(a_ - 80 < s0_[i_] < b_ + 80 for n_, (a_, b_, la_, lb_) in _fp50): _sb[i_] = _on_station(np.vstack([blds[i_][7], blds[i_][7].mean(0)])).any()
+    _st = _on_station(np.array([[t_[1], t_[2]] for t_ in trees])) if trees else np.zeros(0, bool)
+    blds = [b_ for b_, k_ in zip(blds, _sb) if not k_]; trees = [t_ for t_, k_ in zip(trees, _st) if not k_]
+    _sr = _on_station(np.array([proj(float(r_[1]), float(r_[2])) for r_ in rows])) if rows else np.zeros(0, bool)
+    for i_ in np.where(_sr)[0]:
+        r_ = rows[i_]
+        if r_[8]: rows[i_] = r_[:8] + (0, "dropped: on a station's ground as the period photographs have it", r_[10])
+    print('kept off the stations\' ground as the photographs have it: %d buildings, %d trees' % (int(_sb.sum()), int(_st.sum())))
 
 # ---- the railway's substations ----
 # Five automatic substations built for the Skokie Valley line in the winter of 1925-26 (company photographs, IRM; see
@@ -3550,7 +3617,7 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     _prot, _prep = _cera.crossing_protection(ROOT, [(s, name) for s, u, w, name in cross]) if not LINE else ([0] * len(cross), [])
     print('crossing protection: %d gates, %d wigwags, %d flashers' % (_prot.count(0), _prot.count(1), _prot.count(2))); print('\n'.join(r_ for r_ in _prep if 'gates' not in r_.split()[2:3]))
     for (s, u, w, name), pr_ in zip(cross, _prot): f.write(' {%.1f, %.4ff, %.4ff, %.1ff, "%s", %d},\n' % (s, u[0], u[1], w, name.replace('"', ''), pr_))
-    f.write('};\nstatic const SceneStation stations[] = {\n' + ''.join(' {%.1f, %d, "%s"},\n' % s for s in stations) + '};\n')
+    f.write('};\nstatic const SceneStation stations[] = {\n' + ''.join(_S50.row_text(station_row(*s)) for s in stations) + '};\n')      # (a recorded station's row carries its platforms' stretches and its house's: src/scene.h)
     f.write('static const SceneSignal signals[] = {' + ''.join('{%.1f, %d, %d, %d},' % s for s in signals) + '};\nstatic const float ppts[] = {\n')
     n = 0; recs = []
     for p in paths:
@@ -3592,6 +3659,10 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
            'roads': [[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in r[4]]] for r in roads],
            'blds': [[[round(float(x), 1), round(float(z), 1)] for x, z in b[7]] for b in blds],
            'stations': [[s, k, n] for s, k, n in stations], 'cross': [[c[0], c[3]] for c in cross],
+           # (29 December 2026) the stretch each station's platforms take up, in the order of 'stations' (null: none beside the track), for
+           # tools/cera_tracks.py; and where the middle of a timetable's train stands at a station placed from its record, northbound and southbound, for tools/build_timetable.py
+           'platforms': [(lambda e_: [round(e_[0], 1), round(e_[1], 1)] if e_ and s > HOWARD else None)(station_extent(s, k, n)) for s, k, n in stations],
+           'stops': {n: _S50.stops(r) for n, r in STATION_REC.items() if _S50.stops(r)},
            'origin': [meta['lat0'], meta['lon0']]},
           open(os.path.join(LDIR, 'scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))

@@ -283,7 +283,7 @@ static void test_southbound() {
     Train& tr = s.train;
     CHECK(tr.dir == -1 && s.stoppedAt == 27, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
-    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
+    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = station_south(s.world.scene->stations[i]);      // (where the front of a southbound train stands: 40 m short of the northbound one's place, or as the station's record has it)
     int base = soft_live_meshes() - sim_mesh_count(), crossed = 0;
     while (t < 400) {
         double left = tr.s - target, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
@@ -819,15 +819,15 @@ static void test_segment(int from, int to) {
     sim_configure(from, to, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     double start = tr.s, t = 0, vmax = 0;
-    double marks[MAX_STOPS]; const char* names[MAX_STOPS]; int nm = 0;
+    double marks[MAX_STOPS], souths[MAX_STOPS]; const char* names[MAX_STOPS]; int nm = 0;
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
-        const SceneStation& st = s.world.scene->stations[i]; const int k = st.kind; names[nm] = st.name;
+        const SceneStation& st = s.world.scene->stations[i]; const int k = st.kind; names[nm] = st.name; souths[nm] = st.south;      // (a station with a record: where the front of a southbound train stands, src/scene.h)
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = st.s;
         else if (coaches && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = st.s;
         else if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = st.s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
-    double target = marks[to] - (tr.dir < 0 ? 40 : 0);
+    double target = tr.dir < 0 ? (souths[to] > 0 ? souths[to] : marks[to] - 40) : marks[to];
     int base = soft_live_meshes() - sim_mesh_count();
     while (t < 1500) {
         double left = (target - tr.s) * tr.dir, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));

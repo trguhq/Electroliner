@@ -564,21 +564,42 @@ static void plats_init(const RouteData& rd, const SceneData& sc) {
         }
         else if (st.kind == STATION_GRADE) { a = st.s + 14; b = a + 76; in = 1.65; out = 4.4; h = 1.05; high = true; }
         else continue;
-        for (int pass = 0; pass < 2; pass++)
-            for (int k = 0; k < rd.nspans && k < 256; k++) {
-                if (rd.spans[k].kind != SPAN_BRIDGE || rd.spans[k].s1 - rd.spans[k].s0 > 400) continue;
-                // (BENCH_CLEAR beyond the wall where it crosses our track; and where the bridge stands on the slant, beyond the
-                // stretch over which the ground's rows lie on the slant with it: a bench's rows are square to the track)
-                const double A = ABUTS[k][0].face - BENCH_CLEAR - shear_reach(ABUTS[k][0]), B = ABUTS[k][1].face + BENCH_CLEAR + shear_reach(ABUTS[k][1]);
-                if (b <= A || a >= B) continue;
-                const bool south = (A + B) / 2 < (a + b) / 2;                 // the bridge lies at the platform's south end
-                if (high) { const double d = south ? B - a : A - b; a += d; b += d; }
-                else if (south) a = B; else b = A;
-            }
-        if (b - a < 20) continue;
+        // (29 December 2026) A station with a record (data/stations_1950.json; src/scene.h): each platform from where to where the
+        // period air photograph has it, the east one and the west one each for itself (a staggered halt's lie either side of its
+        // street), as short as it was (the Wisconsin halts' were 13 to 20 m); its section as its kind's.
+        const bool rec = station_recorded(st);
         for (int side = 1; side >= -1; side -= 2) {
+            double pa = a, pb = b;
+            if (rec) { const StationSpan& sp = side > 0 ? st.east : st.west; if (sp.b <= sp.a) continue; pa = sp.a; pb = sp.b; }
+            for (int pass = 0; pass < 2; pass++)
+                for (int k = 0; k < rd.nspans && k < 256; k++) {
+                    if (rd.spans[k].kind != SPAN_BRIDGE || rd.spans[k].s1 - rd.spans[k].s0 > 400) continue;
+                    // (BENCH_CLEAR beyond the wall where it crosses our track; and where the bridge stands on the slant, beyond the
+                    // stretch over which the ground's rows lie on the slant with it: a bench's rows are square to the track)
+                    const double A = ABUTS[k][0].face - BENCH_CLEAR - shear_reach(ABUTS[k][0]), B = ABUTS[k][1].face + BENCH_CLEAR + shear_reach(ABUTS[k][1]);
+                    if (pb <= A || pa >= B) continue;
+                    const bool south = (A + B) / 2 < (pa + pb) / 2;                 // the bridge lies at the platform's south end
+                    if (high) { const double d = south ? B - pa : A - pb; pa += d; pb += d; }
+                    else if (south) pa = B; else pb = A;
+                }
+            // (a recorded platform keeps clear of a side track too: where the middle of one comes within 1.45 m of its edge by the
+            // track, or passes through it, that end is drawn back 2.5 m at a time. The side tracks were laid when the stations stood
+            // elsewhere; this holds until they are laid again.)
+            if (rec) for (int e = 0; e < 2; e++)
+                for (int step = 0; step < 16 && pb - pa > 8; step++) {
+                    const double se = e ? pb - 1.0 : pa + 1.0; const Frame f = route_frame(rd, se); bool foul = false;
+                    for (int k = 0; k < NBRANCH_RAILS && !foul; k++) {
+                        const SceneRail& q = BRANCH_RAILS[k]; const double dx = q.x - f.p.x, dz = q.z - f.p.z;
+                        if (dx * dx + dz * dz > 20 * 20 || !rail_here(k) || m_abs(q.y - f.p.y) > 2.5) continue;
+                        const double al = dx * f.t.x + dz * f.t.z, lat = dx * f.r.x + dz * f.r.z, l = side > 0 ? lat : -TRACK_SPACING - lat;      // (how far outside the platform's own track)
+                        if (m_abs(al) < 6.0 && l > in - 1.45 && l < out + 1.45) foul = true;
+                    }
+                    if (!foul) break;
+                    if (e) pb -= 2.5; else pa += 2.5;
+                }
+            if (pb - pa < (rec ? 6 : 20)) continue;
             StationPlat& p = PLATS[NPLATS];
-            p.station = i; p.side = side; p.s0 = a; p.s1 = b; p.h = h; p.high = high;
+            p.station = i; p.side = side; p.s0 = pa; p.s1 = pb; p.h = h; p.high = high;
             p.in = side > 0 ? in : -TRACK_SPACING - in; p.out = side > 0 ? out : -TRACK_SPACING - out;
             double k[4]; bench_knots(p, k);
             for (int sec = (int)((k[0] - 10) / SECTION_LEN); sec <= (int)((k[3] + 10) / SECTION_LEN); sec++) {
@@ -4947,6 +4968,22 @@ static void farm_gate(MeshBuilder& mb, V3 a, V3 b, Col c) {
     for (int e = 0; e < 2; e++) { const double x = e ? L - 0.12 : 0; mb.quad(P(x, 0.12), P(x + 0.12, 0.12), P(x + 0.12, 1.34), P(x, 1.34), scale(c, 1.06)); }
     board(0.12, 0.20, L - 0.12, 1.10, 0.12, 0.88);
 }
+// (29 December 2026) The ground of a station placed from its record (src/scene.h; data/stations_1950.json): its house and its lot
+// of cars, and 3 m about them. No tree of a wood or of a row between two fields stands there: the fields were traced from the
+// same photographs more coarsely than the stations, and at Glenayre the wood's outline takes in the lot beside the house.
+// s, lat: the place along the line and to the right of our track.
+static bool station_ground(const SceneData& sc, double s, double lat) {
+    for (int i = 0; i < sc.nstations; i++) {
+        const SceneStation& st = sc.stations[i]; if (!st.side || m_abs(s - st.s) > 400) continue;
+        const double l = st.side > 0 ? lat : -TRACK_SPACING - lat;                 // (how far outside the track on the house's side)
+        for (int k = 0; k < 2; k++) {
+            const StationSpan& sp = k ? st.lot : st.house; if (sp.b <= sp.a) continue;
+            const double d = m_max((double)sp.d, k ? 9.1 : 4.1);                    // (as src/sim.cpp stands them: build_stations, recorded)
+            if (s > sp.a - 3 && s < sp.b + 3 && l > d - 3 && l < d + sp.w + 3) return true;
+        }
+    }
+    return false;
+}
 // The farm land beside the track (fields.h): the crops in their rows on the strip's own triangles, the fence on the edge of
 // the railroad's land wherever a field lies beyond it, and the trees of the woods, each in the section it lies beside.
 static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int idx, V3 anchor, int share, int of) {
@@ -4974,7 +5011,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
     auto platform = [&](double s, int side) {
         for (int q = 0; q < PLAT_PER_SEC && PLAT_SEC && idx < PLAT_NSEC; q++) {
             const int pi = PLAT_SEC[idx * PLAT_PER_SEC + q]; if (pi < 0) break; const StationPlat& p = PLATS[pi]; if (p.side != side || s <= p.s0 || s >= p.s1) continue;
-            const SceneStation& st = sc.stations[p.station]; const bool house = st.kind != STATION_HALT && side == (st.name && same_name(st.name, "Briergate") ? -1 : 1);
+            const SceneStation& st = sc.stations[p.station]; const bool house = st.kind != STATION_HALT && side == (st.side ? st.side : st.name && same_name(st.name, "Briergate") ? -1 : 1);      // (a station with a record: the side its house stands on, src/scene.h)
             if (house || fields_railroad(s, side) < m_abs(p.out) + 2.0) return true;
         }
         return false;
@@ -5037,7 +5074,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
         for (int i = 0; i < n; i++) {
             const double t = (i + 0.2 + 0.6 * hash2(k, i + 300)) / n, off = 1.8 * (hash2(i, k + 301) - 0.5) / len, x = x0 + dx * t - dz * off, z = z0 + dz * t + dx * off; double s, lat;
             route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z) || tree_wet(rd, x, z)) continue;      // (clear of the wires beside the track)
+            const double d = m_abs(lat); if (d < 27 || hash2(k + 9000, i) >= far_share(d) || wired(x, z) || tree_wet(rd, x, z) || station_ground(sc, s, lat)) continue;      // (clear of the wires beside the track; and of a recorded station's house and lot)
             tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, 6.5 + 7.5 * hash2(k * 5 + 2, i), k * 613 + i, LEAN || d > NEAR, false, d > 420 ? 1.25 : 1);
         }
     }
@@ -5052,7 +5089,7 @@ static void build_farmland(MeshBuilder& mb, MeshBuilder& cb, const World& w, int
                 const double keep = (d0 < 180 ? 1 : d0 < 420 ? 0.66 : d0 < 700 ? 0.40 : 0.30) * far_share(d0), wide = d0 < 180 ? 1 : d0 < 420 ? 1.2 : d0 < 700 ? 1.5 : 1.7;
                 if (hash2(i + 7000, j) >= keep || field_at(x, z) != f) continue;
                 const double off = field_edge_near(x, z, 14); if (off < 2.1 || wired(x, z)) continue;
-                double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN || tree_wet(rd, x, z)) continue;
+                double s, lat; route_locate(rd, x, z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN || tree_wet(rd, x, z) || station_ground(sc, s, lat)) continue;
                 const double d = m_abs(lat);
                 tree(mb, V3{x, world_stand(rd, x, z), z} - anchor, 9.5 + 8.0 * hash2(i * 3 + 1, j), i * 7919 + j, LEAN || d > NEAR, off > 13.5 && d > 40, wide);
             }

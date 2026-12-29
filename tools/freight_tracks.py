@@ -281,21 +281,21 @@ def check(root=ROOT, only=None):
     return info
 
 def platform_clash(root, env, own, info):
-    """the tracks that come within 1.3 m of a platform of one of our stations (the platforms as src/world.cpp lays them, by the
-    station's kind: its stretch along our line, and from `in` to `out` metres outside our outer tracks): station, track, points, where"""
-    import re
-    src = open(os.path.join(root, 'src/gen/scene_howard_dempster.cpp')).read(); i = src.index('static const SceneStation stations[] = {'); j = src.index('};', i)
-    boxes = {8: (-70, 6, 1.9, 4.6), 3: (-95, 8, 1.9, 5.0), 7: (-95, 8, 1.9, 5.0), 2: (-115, 5, 1.9, 5.5), 1: (14, 90, 1.65, 4.4)}      # HALT, STOP, LOCAL, MAIN, GRADE
+    """the tracks that come within 1.3 m of a platform of one of our stations (the platforms as src/world.cpp lays them: by the
+    station's record where it has one, data/stations_1950.json, else by its kind: its stretch along our line, and from `in` to
+    `out` metres outside our outer tracks): station, track, points, where"""
+    sys.path.insert(0, os.path.join(root, 'tools'))
+    import stations_1950 as S50
+    rows = [r for r in S50.scene_rows(root) if r['kind'] in S50.KIND_PLAT]      # HALT, STOP, LOCAL, MAIN, GRADE
     out = []
     for nm, inf in info.items():
         q = np.asarray(inf['points'])[:, :2]; s, lat, k = own.locate(q); left = np.minimum(env['tracks'][k, 3], 0.0)
-        for ss, kind, name in re.findall(r'\{([\d.]+), (\d+), "([^"]*)"\}', src[i:j]):
-            if int(kind) not in boxes: continue
-            a, b, inn, outw = boxes[int(kind)]; ss = float(ss)
+        for r in rows:
+            (a, b), outw = S50.extent(r), S50.KIND_PLAT[r['kind']][3]
             # (anywhere from the outside of one platform to the outside of the other: a switch or a crossover between a station's
             # platforms is a fault as much as a track through one: the south crossover at Pettibone was first drawn through Downey's)
-            m = (s > ss + a - 3) & (s < ss + b + 3) & (lat < outw + 1.3) & (lat > left - outw - 1.3)
-            if m.any(): out.append((name, nm, int(m.sum()), float(s[m].min()), float(s[m].max()), float(lat[m].min()), float(lat[m].max())))
+            m = (s > a - 3) & (s < b + 3) & (lat < outw + 1.3) & (lat > left - outw - 1.3)
+            if m.any(): out.append((r['name'], nm, int(m.sum()), float(s[m].min()), float(s[m].max()), float(lat[m].min()), float(lat[m].max())))
     return out
 
 if __name__ == '__main__':

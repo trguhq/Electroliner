@@ -798,37 +798,178 @@ static void build_stations(const World& w) {
         for (int k = 0; k < NPL; k++) if (PL[k].station == station) { const PlatSteps steps = platform_steps(w, PL[k]); platform_fitted(mb, rd, PL[k], anchor, c, snow, steps); station_way(mb, w, PL[k], steps, anchor, snow); }
     };
     auto extentOf = [&](int station, double& a, double& b) { for (int k = 0; k < NPL; k++) if (PL[k].station == station) { a = PL[k].s0; b = PL[k].s1; return true; } return false; };
+    // ---- A station as the period air photographs have it (29 December 2026; data/stations_1950.json, src/scene.h) ----
+    // Its platforms are world.cpp's, each from where to where the photograph has it. Here what stands at them:
+    //  - a canopy on posts over the platform where the record gives one (Dempster Street's, on from the house);
+    //  - a shelter where it gives one: an open-fronted timber shed behind the platform's back edge, a bench in it. Its form is
+    //    ASSUMED (the photographs show a roof some 4 m by 3 m and no more); ASSUMED too that it stood behind the platform, not on it;
+    //  - lamps along each platform as it lies: one to about every 26 m, one at least;
+    //  - the station house at its own place, on its own side, as long and as deep as the roof on the photograph: the stand-in
+    //    house's form, brick or stucco as its kind's. Where the photograph has none made out, the stand-in beside the platform on
+    //    the side the record names (ASSUMED, as at the other stations). A halt has no house;
+    //  - a lot of cars where the record gives one (tools/stations_1950.py gives the stand-in lot too, beside a recorded house), else
+    //    the stand-in lot beyond the stand-in house; none nearer the tracks than 9 m, as every station's.
+    // A wall of the house may stand as near as half a metre inside the platform's back edge (the platform runs up to it), no nearer.
+    const SceneData& scr = *w.scene;
+    auto platOn = [&](int station, int side, double& a, double& b) { for (int k = 0; k < NPL; k++) if (PL[k].station == station && PL[k].side == side) { a = PL[k].s0; b = PL[k].s1; return true; } return false; };
+    // the building: walls and a hipped roof with broad eaves (the stand-in house's, below, at any size). fh: the track's frame at
+    // its middle; latC: its middle, metres right of our track; hx, hz: half its depth and half its length, or, where it stands
+    // across (its long side square to the tracks), half its length along the track and half its depth
+    auto house_at = [&](const Frame& fh, double latC, double hx, double hz, bool across, Col wallc, Col roofc) {
+        const double hs = latC < 0 ? -1.0 : 1.0, wallH = m_max(hx, hz) >= 12.5 ? 3.9 : 2.9;      // (a long building's walls higher)
+        const V3 oh = fh.p + fh.r * latC; V3 o = oh - anchor;
+        V3 X = across ? fh.t : fh.r * hs, Z = across ? fh.r * -1.0 : fh.t * hs, Yv = {0, 1, 0};
+        auto P = [&](double a, double b, double c2) { return o + X * a + Yv * b + Z * c2; };
+        double g0 = 1e9, g1 = -1e9;
+        for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb++) { const V3 q = oh + X * (ca * hx) + Z * (cb * hz); const double gq = world_stand(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, gq); g1 = m_max(g1, gq); }
+        if (g1 > 0.25) { o.y += g1 - 0.15; g0 -= g1 - 0.15; }
+        const double yb = m_min(-0.4, g0 - 0.3);
+        mb.quad(P(-hx, yb, -hz), P(hx, yb, -hz), P(hx, wallH, -hz), P(-hx, wallH, -hz), scale(wallc, 0.9)); mb.quad(P(hx, yb, hz), P(-hx, yb, hz), P(-hx, wallH, hz), P(hx, wallH, hz), scale(wallc, 0.9));
+        mb.quad(P(-hx, yb, hz), P(-hx, yb, -hz), P(-hx, wallH, -hz), P(-hx, wallH, hz), wallc); mb.quad(P(hx, yb, -hz), P(hx, yb, hz), P(hx, wallH, hz), P(hx, wallH, -hz), wallc);
+        const double ex = hx + 0.9, ez = hz + 0.9, rz = m_max(hz - hx * 0.8, 0.0), top = wallH + m_min(hx * 0.55, 3.6);      // (a deep house's roof no steeper for its depth than 3.6 m of rise)
+        mb.quad(P(-ex, wallH - 0.1, ez), P(-ex, wallH - 0.1, -ez), P(0, top, -rz), P(0, top, rz), roofc); mb.quad(P(ex, wallH - 0.1, -ez), P(ex, wallH - 0.1, ez), P(0, top, rz), P(0, top, -rz), scale(roofc, 0.9));
+        mb.tri(mb.vert(P(-ex, wallH - 0.1, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(ex, wallH - 0.1, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(0, top, -rz), Z * -1.0, scale(roofc, 0.8)));
+        mb.tri(mb.vert(P(ex, wallH - 0.1, ez), Z, scale(roofc, 0.8)), mb.vert(P(-ex, wallH - 0.1, ez), Z, scale(roofc, 0.8)), mb.vert(P(0, top, rz), Z, scale(roofc, 0.8)));
+        for (double wz = -hz + 1.4; wz < hz - 1.0; wz += 2.2) mb.quad(P(-hx - 0.04, 0.9, wz + 0.5), P(-hx - 0.04, 0.9, wz - 0.5), P(-hx - 0.04, 2.2, wz - 0.5), P(-hx - 0.04, 2.2, wz + 0.5), rgb(0.20, 0.24, 0.27));
+    };
+    // a lot of cars beside a station: not where the line curves round in front of it, nor over a side track, nor in a crop
+    auto station_lot = [&](double sAt, double latC, double hl, double hw, int ncars, int seed, bool seen) {      // seen: it is on the photograph, whatever the fields' table has there
+        const Frame fl = route_frame(rd, sAt); const V3 c = fl.p + fl.r * latC;
+        SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, (float)hl, (float)hw, (unsigned char)ncars, (unsigned char)seed};
+        bool clear = true;
+        for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb += 2) {
+            V3 q = c + fl.t * (ca * hl) + fl.r * (cb * hw); double qs, ql;
+            route_locate(rd, q.x, q.z, qs, ql);
+            if (ql < 9 && ql > -(TRACK_SPACING + 9)) clear = false;
+        }
+        if (clear && world_side_track_in(c.x, c.z, fl.t.x, fl.t.z, hl + 2.5, hw + 2.5)) clear = false;
+        for (int ca = -1; ca <= 1 && clear && !seen; ca++) for (int cb = -1; cb <= 1; cb++) {
+            const V3 q = c + fl.t * (ca * hl) + fl.r * (cb * hw); const int fd = field_at(q.x, q.z), crop = fd ? field_crop(fd) : CROP_PASTURE;
+            if (crop == CROP_CORN || crop == CROP_OATS || crop == CROP_HAY || crop == CROP_VEG || crop == CROP_WOODS) clear = false;
+        }
+        if (clear) lot_emit(mb, w, lot, anchor);
+        return clear;
+    };
+    // the shelter: from s0 to s1 behind the back edge of the platform on `side`, whose top is h over the rail and whose back edge is `out` from its track
+    auto shelter = [&](double s0, double s1, int side, double out, double h) {
+        const double sd = side, deep = 2.3, front = 2.35, back = 2.05, lat0 = side > 0 ? out + 0.05 : -TRACK_SPACING - out - 0.05;
+        const Frame fa = route_frame(rd, s0), fb = route_frame(rd, s1); const double y0 = (fa.p.y + fb.p.y) / 2 + h;
+        const Col board = snow ? rgb(0.44, 0.46, 0.42) : rgb(0.36, 0.40, 0.33), in = scale(board, 0.72), floorc = rgb(0.40, 0.34, 0.27);
+        auto Q = [&](int e, double l, double y) { const Frame& f = e ? fb : fa; const V3 q = f.p + f.r * (lat0 + sd * l); return V3{q.x - anchor.x, y0 + y - anchor.y, q.z - anchor.z}; };
+        double low = 1e9;
+        for (int e = 0; e < 2; e++) for (int c = 0; c < 2; c++) { const Frame& f = e ? fb : fa; const V3 q = f.p + f.r * (lat0 + sd * deep * c); low = m_min(low, world_stand(rd, q.x, q.z) - y0); }
+        const double yb = m_min(-0.3, low - 0.3);
+        const V3 outw = fa.r * sd, along = fa.t; const double th = 0.07;                                                // (its boards have thickness: the two faces of a wall do not lie in one plane)
+        auto Qi = [&](int e, double l, double y) { return Q(e, l, y) + along * (e ? -th : th); };
+        pface(mb, Q(0, deep, yb), Q(1, deep, yb), Q(1, deep, back), Q(0, deep, back), outw, board);                           // the back wall, outside and in
+        pface(mb, Qi(1, deep - th, 0), Qi(0, deep - th, 0), Qi(0, deep - th, back), Qi(1, deep - th, back), outw * -1.0, in);
+        for (int e = 0; e < 2; e++) {                                                                                       // the end walls, and their edges towards the platform
+            const V3 n = along * (e ? 1.0 : -1.0);
+            pface(mb, Q(e, 0, yb), Q(e, deep, yb), Q(e, deep, back), Q(e, 0, front), n, scale(board, 0.9));
+            pface(mb, Qi(e, deep - th, 0), Qi(e, 0, 0), Qi(e, 0, front), Qi(e, deep - th, back), n * -1.0, in);
+            pface(mb, Q(e, 0, yb), Qi(e, 0, yb), Qi(e, 0, front), Q(e, 0, front), outw * -1.0, scale(board, 0.8));
+        }
+        pface(mb, Q(0, 0, yb), Q(1, 0, yb), Q(1, 0, 0), Q(0, 0, 0), outw * -1.0, scale(board, 0.8));                         // its sill towards the platform, under the floor
+        pface(mb, Q(0, 0, 0.02), Q(0, deep, 0.02), Q(1, deep, 0.02), Q(1, 0, 0.02), V3{0, 1, 0}, floorc);                     // the floor
+        pface(mb, Q(0, -0.35, front + 0.14), Q(0, deep + 0.2, back + 0.04), Q(1, deep + 0.2, back + 0.04), Q(1, -0.35, front + 0.14), V3{0, 1, 0}, roof);      // the roof, falling to the back, its underside and its edge over the platform
+        pface(mb, Q(1, -0.35, front + 0.04), Q(1, deep + 0.2, back - 0.06), Q(0, deep + 0.2, back - 0.06), Q(0, -0.35, front + 0.04), V3{0, -1, 0}, scale(roof, 0.6));
+        pface(mb, Q(0, -0.35, front + 0.04), Q(0, -0.35, front + 0.14), Q(1, -0.35, front + 0.14), Q(1, -0.35, front + 0.04), outw * -1.0, scale(roof, 0.8));
+        pface(mb, Q(0, deep + 0.2, back - 0.06), Q(0, deep + 0.2, back + 0.04), Q(1, deep + 0.2, back + 0.04), Q(1, deep + 0.2, back - 0.06), outw, scale(roof, 0.8));
+        for (int e = 0; e < 2; e++) pface(mb, Q(e, -0.35, front + 0.04), Q(e, deep + 0.2, back - 0.06), Q(e, deep + 0.2, back + 0.04), Q(e, -0.35, front + 0.14), along * (e ? 1.0 : -1.0), scale(roof, 0.7));
+        pface(mb, Qi(0, deep - 0.55, 0.45), Qi(0, deep - th, 0.45), Qi(1, deep - th, 0.45), Qi(1, deep - 0.55, 0.45), V3{0, 1, 0}, floorc);      // the bench along the back
+        pface(mb, Qi(0, deep - 0.55, 0.02), Qi(1, deep - 0.55, 0.02), Qi(1, deep - 0.55, 0.45), Qi(0, deep - 0.55, 0.45), outw * -1.0, scale(floorc, 0.8));
+    };
+    auto recorded = [&](int i) {
+        const SceneStation& st = scr.stations[i]; const bool halt = st.kind == STATION_HALT, principal = st.kind == STATION_MAIN, spanish = st.kind == STATION_LOCAL;
+        const double h = 0.22, out = principal ? 5.5 : halt ? 4.6 : 5.0, lampLat = principal ? 4.6 : halt ? 4.0 : 4.3;
+        const int hside = st.side ? st.side : 1;
+        platsOf(i, conc);
+        double ca = 0, cb = 0, pa = 0, pb = 0; bool can = false;
+        if (st.canopy.b > st.canopy.a && platOn(i, hside, pa, pb)) {
+            ca = m_max(st.canopy.a, pa + 1); cb = m_min(st.canopy.b, pb - 1);
+            if (cb - ca > 4) { canopy(ca, cb, hside > 0 ? 3.7 : -TRACK_SPACING - 3.7, h); can = true; }
+        }
+        double sa = 0, sb = 0; bool shel = false;
+        if (st.shelter.b > st.shelter.a && st.shelterSide && platOn(i, st.shelterSide, pa, pb) && pb - pa > 5) {
+            const double len = m_clamp(st.shelter.b - st.shelter.a, 3.0, m_min(9.0, pb - pa - 1)), mid = m_clamp((st.shelter.a + st.shelter.b) / 2, pa + 0.5 + len / 2, pb - 0.5 - len / 2);
+            sa = mid - len / 2; sb = mid + len / 2; shel = true;
+            shelter(sa, sb, st.shelterSide, out, h);
+        }
+        for (int k = 0; k < NPL; k++) {
+            if (PL[k].station != i) continue;
+            const StationPlat& p = PL[k]; const double len = p.s1 - p.s0; const int n = len < 30 ? 1 : (int)(len / 26 + 0.5);
+            for (int j = 0; j < n; j++) {
+                double q = p.s0 + len * (j + 0.5) / n;
+                if (shel && p.side == st.shelterSide && q > sa - 1.2 && q < sb + 1.2) q = sb + 2.0 < p.s1 - 1 ? sb + 2.0 : sa - 2.0 > p.s0 + 1 ? sa - 2.0 : q;      // (not in the mouth of the shelter)
+                const bool under = can && p.side == hside && q > ca + 1 && q < cb - 1;
+                lamp(q, p.side > 0 ? lampLat : -TRACK_SPACING - lampLat, h, !under);
+            }
+        }
+        if (halt) return;
+        const Col wallc = spanish ? rgb(0.86, 0.80, 0.66) : brick, roofc = spanish ? rgb(0.62, 0.27, 0.18) : roof;
+        const bool hasPlat = platOn(i, hside, pa, pb) || platOn(i, -hside, pa, pb);
+        // the house: the record's, or the stand-in beside the platform
+        double hsAt, latC, hx, hz; bool across = false;
+        if (st.house.b > st.house.a) {
+            const double la = st.house.b - st.house.a, deep = m_max((double)st.house.w, 3.0), d = m_max((double)st.house.d, out - 0.5);
+            hsAt = (st.house.a + st.house.b) / 2; across = deep > la * 1.15;
+            hx = across ? la / 2 : deep / 2; hz = across ? deep / 2 : la / 2;
+            latC = hside > 0 ? d + deep / 2 : -(TRACK_SPACING + d + deep / 2);
+        } else {
+            hx = spanish ? 3.2 : 2.2; hz = spanish ? 6.0 : 3.2;
+            hsAt = hasPlat ? m_clamp(st.s - 45, pa + hz + 2.0, m_max(pa + hz + 2.0, pb - hz - 2.0)) : st.s - 45;
+            latC = hside > 0 ? 9.0 : -(TRACK_SPACING + 9.0);
+        }
+        const Frame fh = route_frame(rd, hsAt);
+        if (skyline_depot_near(fh.p.x, fh.p.z, 90) || skyline_station_near(fh.p.x, fh.p.z, 90, nullptr)) return;      // (a station drawn as a landmark of its own, src/depot.cpp: none has a record yet)
+        if ((st.form & STATION_TWO_ROOFS) && !across && hz > 8) {      // two buildings end to end, 3 m between them (Deerpath's "two dark roofs")
+            const double h2 = (hz - 1.5) / 2;
+            house_at(route_frame(rd, hsAt - hz + h2), latC, hx, h2, false, wallc, roofc); house_at(route_frame(rd, hsAt + hz - h2), latC, hx, h2, false, wallc, roofc);
+        } else house_at(fh, latC, hx, hz, across, wallc, roofc);
+        if (st.lot.b > st.lot.a) {
+            const double hl = (st.lot.b - st.lot.a) / 2, hw = m_max((double)st.lot.w, 6.0) / 2, d = m_max((double)st.lot.d, 9.1), lc = hside > 0 ? d + hw : -(TRACK_SPACING + d + hw);
+            const int cars = (int)m_clamp(hl * hw * 4 / 150, 5, 24);
+            const bool seen = (st.form & STATION_LOT_SEEN) != 0;
+            if (station_lot((st.lot.a + st.lot.b) / 2, lc, hl, hw, cars, principal ? 50 : 77, seen) && cars > 16) station_lot((st.lot.a + st.lot.b) / 2, lc + hside * 3.0, hl, hw - 3.0, cars * 2 / 3, 51, seen);      // (a large lot fuller, as Dempster Street's was drawn)
+        } else station_lot(hsAt, hside > 0 ? 26.0 : -(TRACK_SPACING + 26.0), 20.0, 9.0, 5, 77, false);
+    };
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd); int mainAt = -1;
     for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) { e = w.scene->stations[i].s + 10; mainAt = i; }
-    platsOf(mainAt, conc);
-    canopy(e - 90, e - 40, -TRACK_SPACING - 3.7, 0.22);
-    for (double q = e - 118; q < e - 8; q += 18) { lamp(q, 4.6, 0.22, true); lamp(q + 9, -TRACK_SPACING - 4.6, 0.22, q + 9 < e - 90 || q + 9 > e - 40); }
-    Frame f = route_frame(rd, e - 40);
-    V3 o = f.p + f.r * 12.5 - anchor;
-    V3 ax = f.t, ay = f.r;
-    auto P = [&](double u, double v, double y) { return o + ax * u + ay * v + V3{0, y, 0}; };
-    double hu = 15, hv = 5.5, wall = 4.6;
-    mb.quad(P(-hu, -hv, -0.6), P(hu, -hv, -0.6), P(hu, -hv, wall), P(-hu, -hv, wall), brick);
-    mb.quad(P(hu, hv, -0.6), P(-hu, hv, -0.6), P(-hu, hv, wall), P(hu, hv, wall), brick);
-    mb.quad(P(-hu, hv, -0.6), P(-hu, -hv, -0.6), P(-hu, -hv, wall), P(-hu, hv, wall), scale(brick, 0.9));
-    mb.quad(P(hu, -hv, -0.6), P(hu, hv, -0.6), P(hu, hv, wall), P(hu, -hv, wall), scale(brick, 0.9));
-    double ov = 1.6;                                                              // broad hipped roof with deep eaves
-    V3 r0 = P(-hu + hv, 0, wall + 3.0), r1 = P(hu - hv, 0, wall + 3.0);
-    V3 e0 = P(-hu - ov, -hv - ov, wall - 0.3), e1 = P(hu + ov, -hv - ov, wall - 0.3), e2 = P(hu + ov, hv + ov, wall - 0.3), e3 = P(-hu - ov, hv + ov, wall - 0.3);
-    mb.quad(e0, e1, r1, r0, roof); mb.quad(e2, e3, r0, r1, roof);
-    u32 v = mb.vert(e3, normalize(cross(r0 - e3, e0 - e3)), scale(roof, 0.9)); mb.vert(e0, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r0, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
-    v = mb.vert(e1, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(e2, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r1, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
-    for (int k = -5; k <= 5; k++)                                                 // windows on the track side
-        mb.quad(P(k * 2.6 - 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 3.2), P(k * 2.6 - 0.6, -hv - 0.05, 3.2), rgb(0.13, 0.15, 0.17, 0));
-    // Dempster Street's parking lot (the CERA map marks one), beyond the station building
-    {
-        Frame fl = route_frame(rd, e - 62);
-        V3 c = fl.p + fl.r * 44;
-        SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, 46, 19, 22, 50};
-        lot_emit(mb, w, lot, anchor);
-        SceneLot lot2 = {(float)(c.x + fl.r.x * 3), (float)(c.z + fl.r.z * 3), (float)-fl.t.x, (float)-fl.t.z, 46, 16, 14, 51};
-        lot_emit(mb, w, lot2, anchor);
+    // (29 December 2026) As the 1938 air photograph has it, where it has a record: its platforms up to Dempster Street, the
+    // house east of them and the long canopy on from the house's south end over the east platform (recorded, above). Without
+    // one, as it was drawn until then:
+    if (mainAt >= 0 && station_recorded(w.scene->stations[mainAt])) recorded(mainAt);
+    else {
+        platsOf(mainAt, conc);
+        canopy(e - 90, e - 40, -TRACK_SPACING - 3.7, 0.22);
+        for (double q = e - 118; q < e - 8; q += 18) { lamp(q, 4.6, 0.22, true); lamp(q + 9, -TRACK_SPACING - 4.6, 0.22, q + 9 < e - 90 || q + 9 > e - 40); }
+        Frame f = route_frame(rd, e - 40);
+        V3 o = f.p + f.r * 12.5 - anchor;
+        V3 ax = f.t, ay = f.r;
+        auto P = [&](double u, double v, double y) { return o + ax * u + ay * v + V3{0, y, 0}; };
+        double hu = 15, hv = 5.5, wall = 4.6;
+        mb.quad(P(-hu, -hv, -0.6), P(hu, -hv, -0.6), P(hu, -hv, wall), P(-hu, -hv, wall), brick);
+        mb.quad(P(hu, hv, -0.6), P(-hu, hv, -0.6), P(-hu, hv, wall), P(hu, hv, wall), brick);
+        mb.quad(P(-hu, hv, -0.6), P(-hu, -hv, -0.6), P(-hu, -hv, wall), P(-hu, hv, wall), scale(brick, 0.9));
+        mb.quad(P(hu, -hv, -0.6), P(hu, hv, -0.6), P(hu, hv, wall), P(hu, -hv, wall), scale(brick, 0.9));
+        double ov = 1.6;                                                              // broad hipped roof with deep eaves
+        V3 r0 = P(-hu + hv, 0, wall + 3.0), r1 = P(hu - hv, 0, wall + 3.0);
+        V3 e0 = P(-hu - ov, -hv - ov, wall - 0.3), e1 = P(hu + ov, -hv - ov, wall - 0.3), e2 = P(hu + ov, hv + ov, wall - 0.3), e3 = P(-hu - ov, hv + ov, wall - 0.3);
+        mb.quad(e0, e1, r1, r0, roof); mb.quad(e2, e3, r0, r1, roof);
+        u32 v = mb.vert(e3, normalize(cross(r0 - e3, e0 - e3)), scale(roof, 0.9)); mb.vert(e0, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r0, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
+        v = mb.vert(e1, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(e2, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r1, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
+        for (int k = -5; k <= 5; k++)                                                 // windows on the track side
+            mb.quad(P(k * 2.6 - 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 3.2), P(k * 2.6 - 0.6, -hv - 0.05, 3.2), rgb(0.13, 0.15, 0.17, 0));
+        // Dempster Street's parking lot (the CERA map marks one), beyond the station building
+        {
+            Frame fl = route_frame(rd, e - 62);
+            V3 c = fl.p + fl.r * 44;
+            SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, 46, 19, 22, 50};
+            lot_emit(mb, w, lot, anchor);
+            SceneLot lot2 = {(float)(c.x + fl.r.x * 3), (float)(c.z + fl.r.z * 3), (float)-fl.t.x, (float)-fl.t.z, 46, 16, 14, 51};
+            lot_emit(mb, w, lot2, anchor);
+        }
     }
     // The local stations closed 3/27/48 (CERA track map 1 shows high-level platforms at
     // each). Taken as still standing, disused, in 1950; everything but their place is a guess.
@@ -910,6 +1051,7 @@ static void build_stations(const World& w) {
             }
             continue;
         }
+        if (station_recorded(st) && (st.kind == STATION_HALT || st.kind == STATION_STOP || st.kind == STATION_LOCAL)) { recorded(i); continue; }      // (29 December 2026) as the period air photograph has it: above
         double pa = st.s, pb = st.s; const bool hasPlat = extentOf(i, pa, pb);      // where its platforms lie (cut short or moved clear of a bridge)
         auto on = [&](double q) { return q > pa + 0.6 && q < pb - 0.6; };
         if (st.kind == STATION_HALT) {                                            // a Wisconsin local: low platforms, a small shelter, lamps
@@ -1000,7 +1142,10 @@ static void build_stations(const World& w) {
         double a = pa, b = pb;
         platsOf(i, weathered);
         for (double q = a + 8; q < b - 4; q += 20) { lamp(q, 3.9, 1.05, true); lamp(q + 10, -TRACK_SPACING - 3.9, 1.05, true); }      // standing lanterns
-        Frame fs = route_frame(rd, cut ? st.s : m_clamp(st.s + 30, a + 6, b - 6));
+        // (a closed station with a record: its house as far along the platform as the photograph has it. It stood between the
+        // tracks, in the island platform the two tracks parted round; the model's tracks do not part, its platforms are two side
+        // platforms at the island's place, and the house stands beside the east one: ASSUMED so)
+        Frame fs = route_frame(rd, cut ? st.s : m_clamp(st.house.b > st.house.a ? (st.house.a + st.house.b) / 2 : st.s + 30, a + 6, b - 6));
         if (cut) {
             // stairs from each platform up to the street bridge, and a small station house on the bridge
             double deck = fs.p.y + 5.4;
@@ -1242,7 +1387,15 @@ static void speed_board_list() {
         if (s < 60 || s > route_length(*g->world.route) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75 || !line_on_main(s)) return;
         // not on a station's platform (its post stood in the middle of one): before the platform's near end instead
         const SceneData& sc_ = *g->world.scene;
-        for (int i = 0; i < sc_.nstations; i++) { double half = sc_.stations[i].kind >= STATION_L && sc_.stations[i].kind <= STATION_ALT_STOP ? 108 : 64; if (m_abs(s - sc_.stations[i].s) < half) s = sc_.stations[i].s - dir * (half + 4); }      // (an 'L' station's island platforms run up to 105 m either way)
+        for (int i = 0; i < sc_.nstations; i++) {
+            const SceneStation& st = sc_.stations[i];
+            if (station_recorded(st)) {      // (a station with a record: its platforms as they lie, src/scene.h)
+                const double a = m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a), b = m_max(st.east.b, st.west.b);
+                if (s > a - 4 && s < b + 4) s = dir > 0 ? a - 8 : b + 8;
+                continue;
+            }
+            double half = st.kind >= STATION_L && st.kind <= STATION_ALT_STOP ? 108 : 64; if (m_abs(s - st.s) < half) s = st.s - dir * (half + 4);
+        }      // (an 'L' station's island platforms run up to 105 m either way)
         BOARDS[NBOARDS++] = {s, dir, mph};
         if (!g->srBoard[mph / 5].id) speed_board_mesh(mph);
     };
@@ -1502,6 +1655,7 @@ static void crossings_step(double dt) {
 // Where the front of the train stands for a stop at each open station, in order along
 // the line. Stations as of 1950: the local stops between were closed in 1948.
 static int MARK_KIND[MAX_STOPS];
+static double MARK_SOUTH[MAX_STOPS];      // where the front of a southbound train stands there, by the station's record (0: 40 m short of the northbound train's place, src/scene.h)
 // The stops of the run being driven (the page sends them: a scheduled run's calls, or every station of a free run), and
 // whether their stop areas are drawn; the next stop the HUD gives is the next of these
 static bool saOn, saFlag[MAX_STOPS];
@@ -1519,7 +1673,7 @@ static int station_marks(double* mark) {
             while (fp < nfp && freight_point_s(fp) < s && n < MAX_STOPS) { MARK_KIND[n] = -1; mark[n++] = freight_point_s(fp++); }
             if (i == sc.nstations) break;
             const int k = sc.stations[i].kind;
-            if (s > ROUTE_HOWARD + 500 && n < MAX_STOPS && (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL || k == STATION_LOCAL || k == STATION_HALT)) { MARK_KIND[n] = k; mark[n++] = s - (g->train.dir < 0 ? 40 : 0); }
+            if (s > ROUTE_HOWARD + 500 && n < MAX_STOPS && (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL || k == STATION_LOCAL || k == STATION_HALT)) { MARK_KIND[n] = k; mark[n++] = g->train.dir < 0 ? station_south(sc.stations[i]) : s; }
         }
         return n;
     }
@@ -1528,9 +1682,9 @@ static int station_marks(double* mark) {
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) mark[n++] = sc.stations[i].s;
         if ((g->coachCars || g->ctaCars) && (k == STATION_LOCAL || k == STATION_HALT)) mark[n++] = sc.stations[i].s;      // a train of coaches may be a local: it has the local stations too
         if (k == STATION_L_STOP || k == STATION_ALT_STOP || (g->ctaCars && k == STATION_L)) mark[n++] = sc.stations[i].s + 12;   // the 'L' stations are placed by the middle of their platforms; a CTA train has them all
-        if (n > n0) MARK_KIND[n0] = k;
+        if (n > n0) { MARK_KIND[n0] = k; MARK_SOUTH[n0] = sc.stations[i].south; }
     }
-    if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
+    if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] = MARK_SOUTH[i] > 0 ? MARK_SOUTH[i] : mark[i] - 40;      // the other way, the front is at the platform's other end (a station with a record: where the record has it)
     return n;
 }
 // Beyond the ground that is modelled the land runs on flat to the horizon, and the lake
@@ -1674,7 +1828,7 @@ static void pl_gather(const RouteData& rd, const SceneData& sc) {
         bool dup = false;
         for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(rd, st.s).p) < 300) dup = true;
         if (dup) continue;
-        Frame f = route_frame(rd, st.s + 12);                          // (the 'L' stations' s is the near end of the platform)
+        Frame f = route_frame(rd, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
         if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, st.s + 12, f)) continue;     // on the southbound line round the Loop
         p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; p.kind = PL_STATION; plN++;
     }

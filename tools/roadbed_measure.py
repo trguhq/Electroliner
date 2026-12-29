@@ -52,7 +52,7 @@ def load_route():
 def load_stations():
     t = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read()
     m = re.search(r'SceneStation stations\[\]\s*=\s*\{(.*?)\};', t, re.S)
-    return [(float(s), n) for s, k, n in re.findall(r'\{([-\d.e]+),\s*(\w+),\s*"([^"]*)"\}', m.group(1))]
+    return [(float(s), n) for s, k, n in re.findall(r'\{([-\d.e]+),\s*(\w+),\s*"([^"]*)"', m.group(1))]      # (a row may carry more after the name: a station placed from its record, src/scene.h)
 def load_other_tracks():
     """points of the other railways' tracks (not the North Shore's own, not the 'L''s): east, north"""
     t = open(os.path.join(ROOT, 'src/gen/branches.cpp')).read()
