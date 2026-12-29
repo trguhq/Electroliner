@@ -179,6 +179,7 @@ bool world_has_ground(const RouteData& rd, double x, double z);
 bool world_on_bridge(const RouteData& rd, double x, double z);        // between the two abutments of one of the line's bridges (their faces on the slant where the street below is)
 // whether the track at s is laid in a street's paving (Milwaukee, from Harrison Avenue): its surface is up at the rail heads
 bool world_track_paved(double s);
+int world_frogs(V3 p, double reach, V3* out, int cap);      // the places within `reach` of p (in plan) where one track's rail crosses another's, in the sections that are built: how many, at most cap
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
 // level deck where the street bridges the track
 double world_road_ground(const World& w, double x, double z, bool crosses = false);      // crosses: the road there goes across our line, not along it (under a bridge of ours it keeps to the ground)

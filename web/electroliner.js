@@ -41,13 +41,34 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // glass; vNrm: the normal in the eye's space).
   const VS = `
     layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec4 aColor;
-    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight;
+    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight, uFocal;
+    // windows and what else is laid flat on a wall (src/gfx.h, marks: the numbers and the colours are the same there)
+    const vec3 STONE = vec3(206.0, 200.0, 186.0) / 255.0, WOOD = vec3(226.0, 224.0, 214.0) / 255.0, STEEL = vec3(97.0, 107.0, 102.0) / 255.0, PANE = vec3(34.0, 40.0, 46.0) / 255.0;
+    const vec4 PITCH = vec4(3.6, 2.9, 2.5, 4.2), PIER = vec4(0.60, 0.97, 0.77, 0.35), SHARE = vec4(0.66, 0.33, 0.38, 0.83);
     out vec4 vColor; out vec3 vView; out float vLamp;
     #ifdef BEAM
     out vec3 vAlb, vNrm;
     #endif
     void main() {
-      vec4 v = uMV * vec4(aPos, 1.0);
+      // col: the face's own colour, day: what daylight sees of it; burns: how far it is lit with its lamp, full: how much of the lamp's light it has
+      vec3 at = aPos, col = aColor.rgb, day = col; float burns = 1.0, full = 1.0, up = 0.0;
+      int mark = int(aNormal.w * 127.0 + 0.5) - 32;
+      if (mark > 0 && mark < 16) {
+        up = mark < 4 ? float(mark) : mark < 6 ? 1.0 : mark < 8 ? 3.0 : 2.0;
+        if (mark > 3) {
+          // how many pixels a metre along the wall has here
+          vec3 along = normalize(vec3(-aNormal.z, 0.0, aNormal.x)), e = (uMV * vec4(aPos, 1.0)).xyz, t = mat3(uMV) * along; float w = max(-e.z, 1.0), px = length(t.xy * w + e.xy * t.z) * uFocal / (w * w);
+          vec3 pane = min(aColor.r * vec3(1.0, 40.0 / 34.0, 46.0 / 34.0), vec3(62.0 / 255.0)); float own = smoothstep(1.2, 3.6, px);      // (a frame or a bar 7 cm wide: a twelfth of a pixel to a quarter)
+          if (mark < 6) day = col = mix(aColor.rgb, mark == 4 ? STONE : WOOD, own);
+          else if (mark < 8) { day = col = mix(pane, mark == 6 ? STEEL : WOOD, own); burns = 1.0 - own; }
+          else {
+            int k = (mark - 8) >> 1, c = int(aColor.g * 255.0 + 0.5) * 256 + int(aColor.b * 255.0 + 0.5); float f = 1.0 - smoothstep(2.5, 4.0, px * PITCH[k]);
+            vec3 wall = vec3(float(c >> 11) / 31.0, float((c >> 5) & 63) / 63.0, float(c & 31) / 31.0);
+            col = pane; day = mix(pane, mix(wall, PANE, SHARE[k]), f); full = mix(1.0, SHARE[k], f); at += along * ((mark & 1) == 1 ? PIER[k] : -PIER[k]) * f;
+          }
+        }
+      }
+      vec4 v = uMV * vec4(at, 1.0);
       // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
       // comes as its direction in xyz and its length over 4 in w)
       float nlen = aNormal.w * 4.0; vec3 nrm = aNormal.xyz / max(length(aNormal.xyz), 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.5 && !glass;
@@ -56,27 +77,29 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       light = mix(light, max(light, vec3(0.60, 0.52, 0.40)), uIndoor);     // indoors after dark: the car's own lamps
       light *= uDim;     // seen from inside the car
       float lamp = aColor.a + 0.002 < uLit || abs(aColor.a - 0.0039) < 0.0015 ? 1.0 : 0.0;     // alpha 1/255: a lamp that burns day and night (a train's)
-      vec3 lit = aColor.rgb * mix(light, vec3(1.0), uUnlit);
+      vec3 lit = day * mix(light, vec3(1.0), uUnlit);
       // a lamp glows warm white, unless it is a red one (a tail marker)
-      vec3 glow = aColor.g < aColor.r * 0.35 ? aColor.rgb * 1.25 : (aColor.rgb * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55);
+      vec3 glow = col.g < col.r * 0.35 ? col * 1.25 : (col * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55);
       // ... and a lamplit surface shows its own colour in that warm light, no brighter
       // a window pane (a lamp of a dark colour) is a lit room seen through glass, not a bulb: dimmer, and by how much goes by
       // the pane's own shade, which varies from window to window
-      if (max(aColor.r, max(aColor.g, aColor.b)) < 0.25 && aColor.g >= aColor.r * 0.35) glow *= 0.46 + 2.3 * aColor.r;
-      if (surf) glow = (aColor.rgb * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
+      if (max(col.r, max(col.g, col.b)) < 0.25 && col.g >= col.r * 0.35) glow *= (0.46 + 2.3 * col.r) * full;
+      if (surf) glow = (col * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
       // a floodlit face (the floodlit tops' threshold, 150/255, on a face not dark): lit from outside, by floodlights, so its own
       // colour in their warm light, a little under a lit window; not a lamp's glare, which turned white stone to a glowing cut-out
-      bool flood = abs(aColor.a - 150.0 / 255.0) < 0.5 / 255.0 && max(aColor.r, max(aColor.g, aColor.b)) >= 0.25;
-      if (flood) glow = aColor.rgb * 0.66 * vec3(1.0, 0.90, 0.74) + vec3(0.03, 0.025, 0.015);
+      bool flood = abs(aColor.a - 150.0 / 255.0) < 0.5 / 255.0 && max(col.r, max(col.g, col.b)) >= 0.25;
+      if (flood) glow = col * 0.66 * vec3(1.0, 0.90, 0.74) + vec3(0.03, 0.025, 0.015);
+      lamp *= burns;
       vColor = vec4(mix(lit, glow, lamp), aColor.a);
       vLamp = surf ? 0.0 : flood ? 0.5 * lamp : lamp;
       // stained glass (a normal of length 3): dark and jewel-coloured by day; after dark lit from within, glowing in its own colours
-      if (glass) { float on = clamp((uNight - 0.10) * 2.5, 0.0, 1.0); vColor = vec4(mix(lit, aColor.rgb * 2.9 + vec3(0.03, 0.025, 0.012), on), aColor.a * (1.0 - 0.34 * on)); vLamp = on; }
+      if (glass) { float on = clamp((uNight - 0.10) * 2.5, 0.0, 1.0); vColor = vec4(mix(lit, col * 2.9 + vec3(0.03, 0.025, 0.012), on), aColor.a * (1.0 - 0.34 * on)); vLamp = on; }
       vView = v.xyz;
       #ifdef BEAM
-      vAlb = glass ? vec3(0.0) : aColor.rgb * (1.0 - lamp); vNrm = mat3(uMV) * nrm;
+      vAlb = glass ? vec3(0.0) : day * (1.0 - lamp); vNrm = mat3(uMV) * nrm;
       #endif
       gl_Position = uProj * v;
+      gl_Position.z -= up * 9.5e-7 * gl_Position.w;     // each layer eight steps of the depth buffer nearer than it lies: from far off it cannot tell a few centimetres apart
     }`;
   const FS = `
     precision highp float;
@@ -129,7 +152,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     const U = {};
-    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight', 'uFocal'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
     return { prog, U, beam };
   };
   let plainProgram;
@@ -210,7 +233,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       gl.uniformMatrix4fv(U.uProj, false, e.subarray(0, 16));
       gl.uniform3fv(U.uSunCol, e.subarray(16, 19)); gl.uniform3fv(U.uSkyAmb, e.subarray(19, 22));
       gl.uniform3fv(U.uGndAmb, e.subarray(22, 25)); gl.uniform3fv(U.uFogCol, e.subarray(25, 28));
-      gl.uniform1f(U.uFogK, e[28]); lit = e[29];
+      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
       stats.draws = stats.tris = 0; tellAll();
     },
@@ -1750,7 +1773,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || away); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 307),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 */ menu.open || !!dlg.open || away); }
     hud(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };

@@ -15,22 +15,36 @@ static const Col FRAME[] = {{232, 230, 222, 255}, {224, 222, 212, 255}, {236, 23
 static const Col STUCCO[] = {{214, 204, 180, 255}, {196, 188, 170, 255}};
 static const Col SHINGLE[] = {{64, 64, 66, 255}, {82, 70, 58, 255}, {58, 72, 62, 255}, {98, 58, 48, 255}, {74, 76, 82, 255}};
 static const Col RATING[] = {{200, 40, 40, 255}, {230, 130, 40, 255}, {230, 210, 60, 255}, {150, 200, 80, 255}, {60, 170, 80, 255}};
-static const Col STONE = {206, 200, 186, 255}, PANE = {34, 40, 46, 255}, TAR = {56, 56, 58, 255}, TRIM = {226, 224, 214, 255};
+static const Col STONE = WIN_STONE, PANE = WIN_GLASS, TAR = {56, 56, 58, 255}, TRIM = WIN_WOOD;
 
 struct Ctx { MeshBuilder* mb; V3 anchor; };
 static V3 at(const Ctx& c, P2 p, double y) { return V3{p.x, y, p.z} - c.anchor; }
 
 // a wall from a to b (outward to the right of a->b seen from above with x right, z down... the caller
 // passes the outward normal), with windows if asked
-static void wall(const Ctx& c, P2 a, P2 b, P2 n, double y0, double y1, Col col) {
-    V3 nn = {n.x, 0, n.z};
-    u32 v = c.mb->vert(at(c, a, y0), nn, col); c.mb->vert(at(c, b, y0), nn, col); c.mb->vert(at(c, b, y1), nn, col); c.mb->vert(at(c, a, y1), nn, col);
+// (ma, mb: a mark for each end, gfx.h)
+static void wall(const Ctx& c, P2 a, P2 b, P2 n, double y0, double y1, Col col, int ma = 0, int mb = 0) {
+    const V3 na = marked(V3{n.x, 0, n.z}, ma), nb = marked(V3{n.x, 0, n.z}, mb);
+    u32 v = c.mb->vert(at(c, a, y0), na, col); c.mb->vert(at(c, b, y0), nb, col); c.mb->vert(at(c, b, y1), nb, col); c.mb->vert(at(c, a, y1), na, col);
     c.mb->tri(v, v + 1, v + 2); c.mb->tri(v, v + 2, v + 3);
 }
-static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y0, double y1, double out, Col col) {
-    out *= 2.6;        // well clear of the wall behind: at a mile off the depth buffer cannot tell a few centimetres apart
-    P2 p = {a.x + d.x * u0 + n.x * out, a.z + d.z * u0 + n.z * out}, q = {a.x + d.x * u1 + n.x * out, a.z + d.z * u1 + n.z * out};
-    wall(c, p, q, n, y0, y1, col);
+// what lies on a wall from a the way d, u0 to u1 along it: all but flat, `up` layers (1 to 3) up on it (gfx.h, marks)
+static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y0, double y1, int up, Col col, int ma = 0, int mb = 0) {
+    const double out = 0.012 * up; P2 p = {a.x + d.x * u0 + n.x * out, a.z + d.z * u0 + n.z * out}, q = {a.x + d.x * u1 + n.x * out, a.z + d.z * u1 + n.z * out};
+    wall(c, p, q, n, y0, y1, col, ma ? ma : up, mb ? mb : up);
+}
+// A window's parts. Where they are too small to be drawn they blend into one another and into the wall (gfx.h, marks), whose
+// colour wallc is.
+static void win_frame(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y0, double y1, bool stone, Col wallc) {
+    wallc.a = 255; const int m = WIN_FRAME + (stone ? 0 : 1); panel(c, a, d, n, u0, u1, y0, y1, 1, wallc, m, m);
+}
+static void win_pane(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y0, double y1, Col pane, int type, bool shop, Col wallc) {
+    const int kind = shop ? WIN_SHOP : type == B_INDUSTRIAL ? WIN_WORKS : type == B_HOUSE ? WIN_HOUSE : WIN_FLAT, m = WIN_PANE + 2 * kind, far = d.z * n.x - d.x * n.z > 0 ? 1 : 0;      // (far: u1 is the end that lies along (-n.z, n.x))
+    const int w = (int)(wallc.r * 31 / 255.0 + 0.5) << 11 | (int)(wallc.g * 63 / 255.0 + 0.5) << 5 | (int)(wallc.b * 31 / 255.0 + 0.5);
+    panel(c, a, d, n, u0, u1, y0, y1, 2, Col{pane.r, (u8)(w >> 8), (u8)(w & 255), pane.a}, m + 1 - far, m + far);
+}
+static void win_bar(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y0, double y1, bool steel, Col pane) {
+    const int m = WIN_BAR + (steel ? 0 : 1); panel(c, a, d, n, u0, u1, y0, y1, 3, pane, m, m);
 }
 // rows of windows along a wall
 // A works' storeys are high ones (WORKS_STOREY). Until 0.3.0 its rows of windows were set a dwelling's storey apart all the
@@ -57,7 +71,7 @@ static Col pane_lamp(Col c, int type, bool shop, double h) {
 }
 // trimmed: with its stone surround (or painted frame) and, on a dwelling, its sash bar; without, the pane alone (the render
 // quality's windows away from the track, and above its trimLevels storeys: quality.h)
-static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0, bool trimmed = true) {
+static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, Col wallc, int k0 = 0, bool trimmed = true) {
     double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
     if (len < 2.6) return;
     P2 d = {(b.x - a.x) / len, (b.z - a.z) / len};
@@ -71,16 +85,16 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
         for (int i = 0; i < nw; i++) {
             if (!shop && hash2(seed + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;      // the odd blank bay
             double u = (i + 0.5) * sp;
-            if (trim) panel(c, a, d, n, u - ww / 2 - 0.07, u + ww / 2 + 0.07, y + sill - 0.12, y + sill + wh + 0.10, 0.03, type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? STONE : TRIM);
-            panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, pane_lamp(PANE, type, shop, hash2(seed * 7 + k * 131 + i, (int)(a.z * 5))));
-            if (trim && !shop && !works) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * 0.5 - 0.03, y + sill + wh * 0.5 + 0.03, 0.08, TRIM);   // sash bar
+            const Col pane = pane_lamp(PANE, type, shop, hash2(seed * 7 + k * 131 + i, (int)(a.z * 5)));
+            if (trim) win_frame(c, a, d, n, u - ww / 2 - 0.07, u + ww / 2 + 0.07, y + sill - 0.12, y + sill + wh + 0.10, type == B_HOUSE || type == B_FLAT || type == B_APARTMENT, wallc);
+            win_pane(c, a, d, n, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, pane, type, shop, wallc);
+            if (trim && !shop && !works) win_bar(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * 0.5 - 0.03, y + sill + wh * 0.5 + 0.03, false, pane);   // sash bar
             if (trim && works) {                                                                                                                          // a works' steel sash
-                const Col steel = rgb(0.38, 0.42, 0.40);
-                for (int q = 1; q < 3; q++) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * q / 3 - 0.03, y + sill + wh * q / 3 + 0.03, 0.08, steel);
-                panel(c, a, d, n, u - 0.03, u + 0.03, y + sill, y + sill + wh, 0.09, steel);
+                for (int q = 1; q < 3; q++) win_bar(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * q / 3 - 0.03, y + sill + wh * q / 3 + 0.03, true, pane);
+                win_bar(c, a, d, n, u - 0.03, u + 0.03, y + sill, y + sill + wh, true, pane);
             }
         }
-        if (shop) panel(c, a, d, n, 0.1, len - 0.1, y + 2.95, y + 3.55, 0.10, rgb(0.20 + 0.3 * hash2(seed, 3), 0.22, 0.20 + 0.2 * hash2(seed, 4)));   // sign board
+        if (shop) panel(c, a, d, n, 0.1, len - 0.1, y + 2.95, y + 3.55, 3, rgb(0.20 + 0.3 * hash2(seed, 3), 0.22, 0.20 + 0.2 * hash2(seed, 4)));   // sign board
     }
 }
 
@@ -250,7 +264,7 @@ static bool shopfront(const Ctx& c, P2 a, P2 b, P2 n, double base, double floorY
             // (fit 1: another shop's room lies behind these windows, the corner shop seen from its other street)
         }
         for (int i = i0; i < i0 + span; i++) state[i] = (signed char)st;
-        if (!st) panel(c, a, d, n, i0 * sp + 0.1, (i0 + span) * sp - 0.1, floorY + 2.95, floorY + 3.55, 0.10, SIGNS[(kind + (int)(hash2(seed + unit, 64) * 3)) % 6]);
+        if (!st) panel(c, a, d, n, i0 * sp + 0.1, (i0 + span) * sp - 0.1, floorY + 2.95, floorY + 3.55, 3, SIGNS[(kind + (int)(hash2(seed + unit, 64) * 3)) % 6]);
         i0 += span;
     }
     for (int i = 0; i < nw; i++) {
@@ -258,14 +272,14 @@ static bool shopfront(const Ctx& c, P2 a, P2 b, P2 n, double base, double floorY
         wall(c, P(i * sp), P(l), n, y0, y1, wallc); wall(c, P(r), P((i + 1) * sp), n, y0, y1, wallc);
         if (state[i]) {                                                                        // shut: a dark pane that never lights
             wall(c, P(l), P(r), n, y0, y1, wallc);
-            panel(c, a, d, n, l - 0.07, r + 0.07, y0 - 0.12, y1 + 0.10, 0.03, TRIM);
-            Col dk = PANE; dk.a = 255; panel(c, a, d, n, l, r, y0, y1, 0.06, dk);
+            win_frame(c, a, d, n, l - 0.07, r + 0.07, y0 - 0.12, y1 + 0.10, false, wallc);
+            Col dk = PANE; dk.a = 255; win_pane(c, a, d, n, l, r, y0, y1, dk, B_STORE, true, wallc);
             continue;
         }
-        panel(c, a, d, n, l - 0.07, l + 0.03, y0 - 0.12, y1 + 0.10, 0.03, TRIM); panel(c, a, d, n, r - 0.03, r + 0.07, y0 - 0.12, y1 + 0.10, 0.03, TRIM);      // the frame
-        panel(c, a, d, n, l, r, y0 - 0.12, y0 + 0.02, 0.03, TRIM); panel(c, a, d, n, l, r, y1 - 0.02, y1 + 0.10, 0.03, TRIM);
+        win_frame(c, a, d, n, l - 0.07, l + 0.03, y0 - 0.12, y1 + 0.10, false, wallc); win_frame(c, a, d, n, r - 0.03, r + 0.07, y0 - 0.12, y1 + 0.10, false, wallc);
+        win_frame(c, a, d, n, l, r, y0 - 0.12, y0 + 0.02, false, wallc); win_frame(c, a, d, n, l, r, y1 - 0.02, y1 + 0.10, false, wallc);
         V3 nn = {n.x, 0, n.z}; Col glass = {150, 172, 174, 44};                                // the glass
-        P2 gl = {P(l).x + n.x * 0.04, P(l).z + n.z * 0.04}, gr = {P(r).x + n.x * 0.04, P(r).z + n.z * 0.04};
+        P2 gl = {P(l).x + n.x * 0.005, P(l).z + n.z * 0.005}, gr = {P(r).x + n.x * 0.005, P(r).z + n.z * 0.005};
         u32 v = c.mb->vert(at(c, gl, y0), nn, glass); c.mb->vert(at(c, gr, y0), nn, glass); c.mb->vert(at(c, gr, y1), nn, glass); c.mb->vert(at(c, gl, y1), nn, glass);
         c.mb->tri(v, v + 1, v + 2, true); c.mb->tri(v, v + 2, v + 3, true);
     }
@@ -439,7 +453,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
                     for (int i = 0; i < nw; i++) {
                         if (!shop && hash2(seed + salt + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;
                         double u = (i + 0.5) * sp;
-                        panel(c, a, d, nn, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, pane_lamp(PANE, type, shop, hash2((seed + salt) * 7 + k * 131 + i, (int)(a.z * 5))));
+                        win_pane(c, a, d, nn, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, pane_lamp(PANE, type, shop, hash2((seed + salt) * 7 + k * 131 + i, (int)(a.z * 5))), type, shop, wallc);
                     }
                 }
                 return;
@@ -448,7 +462,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         int nl = l > 14 ? 3 : l > 7 ? 2 : 1;
         for (int k = 0; k < nl; k++) {
             double u = l * (k + 0.3 + 0.4 * hash2(seed, salt * 9 + k)) / nl, y = floorY + 0.9 + (type == B_INDUSTRIAL ? WORKS_STOREY : STOREY) * (int)(hash2(seed + k, salt) * levels * 0.999);
-            panel(c, a, d, nn, u - 0.55, u + 0.55, y, y + 1.5, 0.05, pane_lamp(PANE, type, false, hash2(seed * 3 + k, salt + 17)));
+            panel(c, a, d, nn, u - 0.55, u + 0.55, y, y + 1.5, 2, pane_lamp(PANE, type, false, hash2(seed * 3 + k, salt + 17)));
         }
     };
 
@@ -483,12 +497,12 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         for (int i = 0; i < 4; i++) {
             wall(c, q[i], q[(i + 1) % 4], nrm[i], base, eave, wallc);
             const bool back = !backWindows && nrm[i].x * toTrack.x + nrm[i].z * toTrack.z < -0.5;      // (the render quality: no windows on the wall turned from the track)
-            if (detail && type == B_HOUSE && !back) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i, 0, trim);
+            if (detail && type == B_HOUSE && !back) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i, wallc, 0, trim);
             else if (!detail || back) farLamps(q[i], q[(i + 1) % 4], nrm[i], i);
         }
         if (type == B_GARAGE && detail) {                   // the door, on one end
             P2 d = {q[1].x - q[0].x, q[1].z - q[0].z}; double l = m_sqrt(d.x * d.x + d.z * d.z); d.x /= l; d.z /= l;
-            if (l > 3.2) panel(c, q[0], d, nrm[0], l / 2 - 1.3, l / 2 + 1.3, floorY, floorY + 2.1, 0.05, scale(TRIM, 0.8));
+            if (l > 3.2) panel(c, q[0], d, nrm[0], l / 2 - 1.3, l / 2 + 1.3, floorY, floorY + 2.1, 2, scale(TRIM, 0.8));
         }
         double inset = hip ? m_min(W / 2, (a1 - a0) / 2 - 0.3) : 0;
         P2 r0 = C(a0 + inset, (b0 + b1) / 2), r1 = C(a1 - inset, (b0 + b1) / 2);
@@ -580,9 +594,9 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         const bool back = !backWindows && !open && nn.x * toTrack.x + nn.z * toTrack.z < -0.5;
         if (!detail || back) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
         if (detail && type != B_GARAGE && !back) {
-            windows(c, a, bb, nn, floorY, levels, type, seed + i, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0, trim);      // (no shop windows on a wall that faces no street)
+            windows(c, a, bb, nn, floorY, levels, type, seed + i, wallc, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0, trim);      // (no shop windows on a wall that faces no street)
             if (type != B_INDUSTRIAL && l > 3 && trim)      // a band course under the parapet
-                panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 0.07, showConfidence ? wallc : STONE);
+                panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 2, showConfidence ? wallc : STONE);
         }
     }
     // yard lights on the walls of the larger shops, works and public buildings
@@ -595,7 +609,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
             int nl = (int)(l / 22) + 1;
             for (int k = 0; k < nl; k++) {
                 double u = l * (k + 0.5) / nl, y = floorY + (type == B_INDUSTRIAL ? 4.6 : 3.4);
-                panel(c, a, d, nn, u - 0.16, u + 0.16, y, y + 0.28, 0.22, rgb(0.93, 0.90, 0.78, 0));
+                { const double out = 0.572; P2 l0 = {a.x + d.x * (u - 0.16) + nn.x * out, a.z + d.z * (u - 0.16) + nn.z * out}, l1 = {a.x + d.x * (u + 0.16) + nn.x * out, a.z + d.z * (u + 0.16) + nn.z * out}; wall(c, l0, l1, nn, y, y + 0.28, rgb(0.93, 0.90, 0.78, 0)); }
                 P2 g = {a.x + d.x * u + nn.x * 3.2, a.z + d.z * u + nn.z * 3.2};
                 light_pool(*lights, V3{g.x, world_ground(rd, g.x, g.z) + 0.3, g.z} - anchor, 8.5, 0.24);
             }

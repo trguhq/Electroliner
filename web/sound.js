@@ -12,11 +12,12 @@
 // (a StereoPanner, as before).
 'use strict';
 window.ElSound = (() => {
-  const HEAD = 18, W = 9;          // (SND_HEAD, SND_W in src/sim.h)
+  const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W;          // (SND_HEAD, SND_W, SND_KNOCKS in src/sim.h)
   const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
+  const ARMATURE = 2.727;        // times that: the armatures' slots (as in the recording: 62.0 Hz per m/s to its gears' 22.75)
   let ctx = null, master, music, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
   const ext = new Map();
   const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
@@ -174,22 +175,23 @@ window.ElSound = (() => {
     return {
       // at: when; g: the blow's strength; p: this joint's own pitch (about 1); v: m/s; steel: on a steel span, 0..1;
       // dop: Doppler; far: metres off (another train's). second: the truck's second axle on the same joint: the parts
-      // are left as the first set them and the pulse is a quarter longer, so duller (the "thunk" of "ka-thunk")
-      hit(at, g, p, v, inside, steel, dop, far, second) {
+      // are left as the first set them and the pulse is a quarter longer, so duller (the "thunk" of "ka-thunk").
+      // ring: so many times the ring (a frog's: frogVoice)
+      hit(at, g, p, v, inside, steel, dop, far, second, ring = 1) {
         if (g < 0.004) return;
         const t = Math.max(at, ctx.currentTime + J_LEAD, busy + 0.002), u = clamp(v / 36, 0, 1);
         if (second) { /* as the first left them */ }
         else if (full) {
           const lo = small ? 0.3 : 1, md = small ? 1.5 : 1;      // (a small loudspeaker: little spent on what it cannot give, more on the octave above)
           const c = inside ? 900 : 3600; if (c !== cut) { cut = c; out.frequency.setValueAtTime(c, t); }
-          set(P.tick, 1000, 5, inside ? 0.024 : 0.04, t, p); set(P.ring, 430, 6, inside ? 0.04 : 0.11, t, p);
+          set(P.tick, 1000, 5, inside ? 0.024 : 0.04, t, p); set(P.ring, 430, 6, (inside ? 0.04 : 0.11) * ring, t, p);
           set(P.knock, 135 + 30 * u, 2.4, (inside ? 0.135 : 0.22) * (small ? 1.2 : 1), t, p);
           set(P.truck, 82 + 8 * u, 4.2 - 1.4 * u, (inside ? 0.21 : 0.20) * (small ? 0.75 : 1), t); set(P.frame, 2.07 * (82 + 8 * u), 7 - 2 * u, (inside ? 0.07 : 0.08) * md, t);
           set(P.body, 46 + 6 * u, 4.8 - 2 * u, (inside ? 0.15 : 0.05) * lo, t);
           set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.06) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.04) * steel, t);
         } else {
           // (what is bright in it is lost first with distance; the ground's part carries)
-          set(P.tick, 1000, 5, 0.07 / (1 + far / 40), t, dop); set(P.ring, 430, 6, 0.19 / (1 + far / 60), t, dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, dop);
+          set(P.tick, 1000, 5, 0.07 / (1 + far / 40), t, p * dop); set(P.ring, 430, 6, 0.19 * ring / (1 + far / 60), t, p * dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, p * dop);
           set(P.ground, 72, 3.8 - u, 0.30 * (small ? 0.75 : 1), t, dop);
         }
         const k = (1 - 0.2 * u) * (second ? 1.25 : 1);      // (the pulse shorter or longer, and as much in it)
@@ -197,6 +199,47 @@ window.ElSound = (() => {
         busy = t + (J_RISE + J_FALL) * k;
       },
       kill() { src.stop(ctx.currentTime + 0.6); setTimeout(() => out.disconnect(), 800); } };
+  }
+  // A wheel going over a frog: the gap where a rail of a switch, or of a track that crosses, is broken to let the other's
+  // flanges through. The gap is a hand's breadth, not a joint's quarter of an inch, and the wheel drops across it on the
+  // straight and to the side alike: the same blow as a joint's (jointVoice), harder, and deeper by two fifths, for what it
+  // falls on is a heavy casting on long timbers. Shaped after the owner's recording beside a switch (docs/DATA.md): most of
+  // it a thump about 260 Hz over a lower one about 100, and from outside a clank with it, the casting's own ring, at 3500 Hz
+  // with partials about 1600, 5400 and 7400 (in the recording 1900, 3500, 4200, 5500 and 7800), over in a twentieth of
+  // a second. (The report says when each axle strikes one: src/sound.cpp.)
+  const FROG = 2.6, CLANK = 0.15;                // how much harder than a joint; and the clank against that (set by measure)
+  function frogVoice(dest, full) {
+    const blow = jointVoice(dest, full);
+    return { last: 0, kill: blow.kill,
+      // as a joint's blow; clank: with the ring of the casting (from the lineside and near by: no car's floor or wall lets it in)
+      hit(at, g, v, inside, steel, dop, far, clank) {
+        this.last = at; g *= FROG * (0.9 + 0.2 * Math.random());
+        blow.hit(at, g, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 4 : 2.3);      // (another train's ring is the stronger as it is)
+        if (clank && far < 60) strike(dest, 3510 * (0.97 + 0.06 * Math.random()) * dop, 0.54, 1.3, CLANK * g / (1 + far / 30), 0.055, at);
+      } };
+  }
+  // The squeal of wheels on a sharp curve. A truck holds its two axles square, so on a curve its wheels point a little off
+  // the rail's line and slide across its head by fits and starts, and a wheel rubbed so rings. It comes on curves under
+  // about 200 m radius, at low speed, and from one wheel now and another then: squeaks a fifth of a second to a second long, each
+  // at its wheel's own pitch, seldom on a curve that is only just sharp and all but running together round the Loop's
+  // corners. It goes with the curve and not with the switch (a train that goes straight over one does not squeal; one that
+  // turns off is on a curve). SQUEAKS: the pitches of those in the owner's recording, Hz. (0.3.8; until then one steady tone.)
+  const SQUEAKS = [925, 1390, 1390, 2820, 3940, 4460, 4550];
+  function squealVoice(dest) {
+    const lid = ctx.createBiquadFilter(); lid.type = 'lowpass'; lid.frequency.value = 9000; lid.connect(dest);
+    const two = [fm(lid), fm(lid)]; let next = 0, k = 0;
+    return {
+      // curve: 0 (220 m radius) .. 1 (60 m); v: m/s; gain: for distance
+      set(curve, v, inside, gain, dop, now) {
+        const how = curve * clamp(v / 2.5, 0, 1) * clamp((9 - v) / 4, 0, 1);
+        if (how < 0.02 || now < next) return;
+        const s = two[k = 1 - k], f = SQUEAKS[Math.random() * SQUEAKS.length | 0] * (0.97 + 0.06 * Math.random()) * dop, len = 0.2 + (0.2 + 0.6 * how) * Math.random();
+        lid.frequency.setValueAtTime(inside ? 1800 : 9000, now);      // (the floor keeps the shrill ones out)
+        s.car.frequency.setValueAtTime(f, now); s.mod.frequency.setValueAtTime(2 * f, now); s.dev.gain.setValueAtTime(0.7 * f, now); tgt(s.car.frequency, f * (0.985 + 0.03 * Math.random()), len);
+        s.amp.gain.setTargetAtTime((inside ? 0.02 : 0.03) * (0.5 + 0.5 * how) * (0.6 + 0.4 * Math.random()) * gain, now, 0.03); s.amp.gain.setTargetAtTime(0, now + len, 0.04);
+        next = now + 0.6 * len + (0.15 + 3 * (1 - how) * (1 - how)) * (0.4 + 1.2 * Math.random());
+      },
+      kill() { for (const s of two) s.kill(); setTimeout(() => lid.disconnect(), 700); } };
   }
   // A contactor under the floor: the switch's armature home against its stop, and the snap of its contacts. heavy: the
   // line switch, or several dropping out together.
@@ -207,10 +250,16 @@ window.ElSound = (() => {
   }
   // The traction equipment of a 600 V direct-current train: series motors geared to the axles, their current let in through
   // resistance cut out a step at a time by contactors (0.2.14; before it one tone rising with speed, louder with the lever).
-  //  - Gears. What is heard of the motors is mostly their gears: a tone at the rate the teeth meet (GEAR x speed) with its
-  //    harmonics. Under load the teeth bear hard and it is a growl, rich in harmonics; coasting, they run free and it thins
-  //    to a light singing. The axles' wheels are not all one size, so their tones beat slowly against one another: three
-  //    voices 1.2 per cent apart.
+  //  - Their note (0.3.8; until then a low hum with the gears dulled under it). Shaped after a recording the owner chose,
+  //    made under a train of today with direct-current motors, its speed shown in the picture ("this is more what the DC
+  //    motors should sound like"; docs/DATA.md has what was measured). Two families of tones climb with the speed: the
+  //    gears', at the rate the teeth meet (GEAR x speed), with four harmonics, and the armatures', the slots passing the
+  //    poles, 2.73 times as high, with one. Both are heard through the same iron: a resonance about 800 Hz, 600 to 1000 Hz
+  //    wide, and a little of everything below 250 Hz. So a tone swells as it climbs into it and fades as it leaves it: a
+  //    growl at a walk, the armatures' singing from 15 mph to 45, the gears' deeper note above. The wheels are not all one
+  //    size, so the motors' tones stand a few parts in a thousand apart and beat slowly against one another. Under load
+  //    they sing; coasting they are 10 dB down, as in the recording. Its steady tones (its supply is alternating current,
+  //    rectified), its noise and its bangs are left out.
   //  - Notching. From rest the resistance goes out in steps as the train gathers speed (automatic acceleration: a step each
   //    time the current falls back), ten of them to full parallel at `base`; each is a clack under the floor and a fresh
   //    surge of current, heard as the growl swelling and easing. The lever's position limits how far it goes (switching,
@@ -220,10 +269,17 @@ window.ElSound = (() => {
   //  - There is no electronic whine and no mains hum in such equipment, and nothing here is noise: every part is a tone or
   //    a struck tone, low-passed (no hiss).
   // ASSUMED: ten steps, the speeds of full parallel (13 m/s Electroliner, 11.5 the steel coaches, 9 the 'L' cars), the
-  // series position at half of it. Nothing was taken from a recording.
-  function motorVoice(dest) {
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.3; lp.connect(dest);
-    const DET = [1, 0.988, 1.013], gears = DET.map(() => fm(lp)), hum = fm(dest);
+  // series position at half of it; that the North Shore's motors sang as those of the recording do.
+  // motors: how many are heard apart (the driven train's three, another train's two)
+  function motorVoice(dest, motors = 3) {
+    const flt = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; }, amp = (g, to) => { const n = ctx.createGain(); n.gain.value = g; if (to) n.connect(to); return n; };
+    const sing = amp(0, dest), lid = flt('lowpass', 1400, 0.7), ring = flt('bandpass', 800, 2.2), low = flt('lowpass', 230, 0.6), src = amp(1, ring), gears = amp(0, src), slots = amp(0, src);
+    ring.connect(lid); lid.connect(sing); src.connect(low); low.connect(amp(0.45, sing));
+    // (the tones' strengths as measured: 0, -9, -12, -11 and -12 dB the gears', -3 and -13 the armatures')
+    const wave = (a) => ctx.createPeriodicWave(new Float32Array(a.length + 1), new Float32Array([0, ...a]), { disableNormalization: true });
+    const osc = [], tone = (w, k, g, to) => { const o = ctx.createOscillator(); o.setPeriodicWave(w); o.frequency.value = 1; o.connect(amp(g, to)); o.start(); osc.push({ o, k }); }, gw = wave([0.64, 0.22, 0.16, 0.19, 0.16]), sw = wave([0.47, 0.15]);
+    for (const [k, g] of [[1, 1], [1.0029, 0.55], [0.9984, 0.35]].slice(0, motors)) { tone(gw, k, g, gears); tone(sw, k * ARMATURE, g, slots); }
+    const hum = fm(dest);
     let notch = 0, at = 0, surge = 0, pos = 0;
     const UP = [0.06, 0.32, 0.62], DOWN = [0.02, 0.26, 0.56];      // the lever's positions, with some slack so that a lever held near one does not chatter
     return {
@@ -244,20 +300,17 @@ window.ElSound = (() => {
         }
         surge *= Math.exp(-dt / 0.7);
         const drive = notch > 0 ? pw * (0.85 + 0.3 * surge) : 0, eff = drive * (v < base ? 1 : Math.pow(base / v, 0.6));
-        const roll = clamp(v / 3, 0, 1), thin = 1 / (1 + (inside ? v / 14 : Math.pow(v / 12, 1.5))), make = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
-        // (Inside the car the gears are under the floor: their note comes through it dulled and well below the rumble, and
-        // is kept from growing shrill as it climbs; the low hum of the motors carries the sense of power.)
-        // (0.2.21: from outside the gears sang on at speed, power on or off: a clear high note, 650 Hz and its harmonics at
-        // 30 m/s, that was not there inside. What is heard of spur gears from the lineside is their growl as the train pulls
-        // away, at low speed and under load; running free at speed they are lost in the roar of the wheels. So outside: next
-        // to nothing with the power off (a seventh of what it was), duller (nothing above about 1 kHz, where it was 2.4 kHz,
-        // and fewer harmonics), and falling away with speed much faster: at 30 m/s a fifth of its level at a walk, where it was more than half.)
-        tgt(lp.frequency, inside ? 560 : 1000, 0.2);
-        const gg = ((inside ? 0.007 + 0.01 * clamp(v / 30, 0, 1) : 0.004) + 0.066 * eff) * roll * thin * (inside ? 0.3 : 1) * make * gain / 1.6;
-        for (let i = 0; i < 3; i++) gears[i].set((GEAR * v * DET[i] + 6) * dop, 1, inside ? 0.25 + 1.5 * eff : 0.2 + 0.9 * eff, gg, 0.08);
-        hum.set((6.1 * v + 34) * dop, 0.5, 1 + 3.5 * drive, (inside ? 0.6 : 1) * (0.13 * drive * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll) * gain, 0.08);
+        const roll = clamp(v / 3, 0, 1), make = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
+        // The same note inside and out, a little duller through the floor. Its level was set by measure (docs/DATA.md): with
+        // the hum that is left under it, as loud as the motors were before it, and a little less from 50 mph on. (At a walk
+        // the tones lie below what the iron rings at: more of them, for the growl.)
+        tgt(lid.frequency, inside ? 1250 : 1500, 0.2);
+        for (const s of osc) tgt(s.o.frequency, Math.max(GEAR * v * s.k * dop, 1), 0.05);
+        tgt(gears.gain, 0.3 + 0.7 * drive, 0.08); tgt(slots.gain, drive, 0.08);      // (no current, no field: the armatures are silent, the gears run on)
+        tgt(sing.gain, 0.05 * (0.88 + 3.2 * clamp((6 - v) / 4, 0, 1) + 0.5 * clamp(1 - Math.abs(v - 26) / 9, 0, 1)) * roll * (inside ? 1 : 1.7) * make * gain, 0.08);
+        hum.set((6.1 * v + 34) * dop, 0.5, 1 + 3.5 * drive, (0.4 + 0.3 * clamp((6 - v) / 4, 0, 1)) * (inside ? 0.6 : 1) * (0.13 * drive * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll) * gain, 0.08);
       },
-      kill() { for (const g of gears) g.kill(); hum.kill(); setTimeout(() => lp.disconnect(), 700); } };
+      kill() { const t = ctx.currentTime; sing.gain.setTargetAtTime(0, t, 0.05); for (const s of osc) s.o.stop(t + 0.4); hum.kill(); setTimeout(() => sing.disconnect(), 700); } };
   }
   function noiseVoice(dest, type, f, q) {
     const s = noiseSrc(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -306,7 +359,7 @@ window.ElSound = (() => {
     ownPan = placer(0.8); ownPan.connect(master); ownBus = ctx.createGain();
     ownNear = ctx.createGain(); ownFar = ctx.createGain(); ownNear.gain.value = Math.SQRT1_2; ownFar.gain.value = 0;      // (SQRT1_2: as loud as the centred panner gave it)
     ownBus.connect(ownNear); ownNear.connect(master); ownBus.connect(ownFar); ownFar.connect(ownPan);
-    own = { motor: motorVoice(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
+    own = { motor: motorVoice(ownBus), squeal: fm(ownBus), flange: squealVoice(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
@@ -372,7 +425,7 @@ window.ElSound = (() => {
     tgt(own.grind.g.gain, 0.05 * br * clamp(v / 9, 0, 1));
     const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
     own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
-    own.flange.set(1650 + 30 * Math.sin(now * 7), 1.41, 0.5, 0.012 * h[CURVE] * clamp(v / 4, 0, 1) * clamp((9 - v) / 4, 0, 1));      // (lower, quieter, and only at a crawl on a sharp curve)
+    own.flange.set(h[CURVE], v, inside, 1, 1, now);
     // the air compressor under the floor, cutting in for a quarter of a minute now and then: mostly noticed at a stand
     if ((now % 47) < 13 && now >= own.pumpAt) { own.pumpAt = now + 0.115; strike(ownBus, 61, 1.5, 2.2, 0.045 * (inside ? 1 : 0.6), 0.1, now); }
     own.horn.set(h[HORN] > 0.5, kind, 1, 0.3);
@@ -387,7 +440,7 @@ window.ElSound = (() => {
       if (!e) {
         e = { k, pan: placer(0.9, panning === 'HRTF' ? 'equalpower' : panning), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6, d };      // (HRTF given below to the nearest few)
         e.pan.connect(outBus);
-        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
+        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan, 2); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
         if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest; its reverberation, shared by all the churches, is not placed
           const g = ctx.createGain(); g.gain.value = 1; g.connect(e.pan);
@@ -402,7 +455,9 @@ window.ElSound = (() => {
         // its motorman is doing is told from its speed: gaining, power on; losing, off; holding a speed, partly on.)
         if (dt > 0) e.acc += ((tv - e.pv) / dt - e.acc) * Math.min(1, dt / 0.6); e.pv = tv;
         e.pw = tv < 0.2 ? 0 : e.acc > 0.08 ? 1 : e.acc < -0.08 ? 0 : Math.abs(e.acc) < 0.03 ? (tv > 4 ? 0.45 : 0) : (e.pw || 0);
-        const epw = e.pw, ekind = (fl & 8) ? 2 : (fl & 4) ? 0 : 1;
+        const epw = e.pw, ekind = (fl & 8) ? 2 : (fl & 4) ? 0 : 1, curve = (fl >> 4 & 15) / 15;
+        if (curve > 0 && !e.squeal) e.squeal = squealVoice(e.pan);
+        if (e.squeal) e.squeal.set(curve, tv, false, g, dop, now);
         tgt(e.roll.flt.frequency, (150 + 6 * tv) * dop); tgt(e.roll.g.gain, g * 1.0 * Math.pow(tv / 28, 1.1));
         e.motor.set(tv, epw, ekind, false, g * 1.4, dop, now, dt);
         e.rumble.set(g * 0.55 * clamp(tv / 2.5, 0, 1) * Math.pow(clamp(tv / 26, 0.02, 1.6), 0.42) * 1.95, 0, tv, 0.65);
@@ -421,8 +476,20 @@ window.ElSound = (() => {
         if (fire && now >= e.at) { e.at = now + 0.52; strike(e.pan, 700 * dop, 1.41, 4, g * 0.3, 0.6, now); }
       }
     }
+    // wheels over the gaps of switches and crossings: each axle of each train, as it strikes one
+    const force = (v) => clamp(v / 7, 0.35, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1));      // (as a joint's)
+    for (let i = 0, kn = h[KNOCKS] | 0; i < kn; i++) {
+      const q = KNOCKS + 1 + 3 * i, id = h[q] | 0, at = now + J_LEAD + h[q + 1], d = h[q + 2], e = id ? ext.get(id) : own;
+      if (!e) continue;
+      if (!e.frog) e.frog = frogVoice(id ? e.pan : ownBus, !id);
+      // the driven train's from within: through the floor from the truck beneath, and fainter from those behind; from outside, and
+      // another train's, held nearer than 17 m to what it is from there, as the joints' are: from beside the frog it went over full scale
+      if (!id) e.frog.hit(at, force(v) * (inside ? Math.min(1, 1.5 / (1 + d / 6)) : distGain(Math.max(d, 17), 14, 900) / Math.max(og, 1e-4)), v, inside, steel, 1, d, !inside);
+      else e.frog.hit(at, force(e.pv) * distGain(Math.max(d, 17), 16, 800), e.pv, false, 0, 1, d, !inside);
+    }
+    if (own.frog && now > own.frog.last + 20) { own.frog.kill(); own.frog = null; }
     for (const [id, e] of ext) if (!live.has(id)) {
-      for (const key of ['roll', 'motor', 'rumble', 'horn', 'joint', 'tone', 'church']) if (e[key]) e[key].kill();
+      for (const key of ['roll', 'motor', 'rumble', 'horn', 'joint', 'frog', 'squeal', 'tone', 'church']) if (e[key]) e[key].kill();
       setTimeout(() => e.pan.disconnect(), e.k === 4 ? 6500 : 1400); ext.delete(id);      // (a church's reverberation dies away for some seconds)
     }
     // HRTF placing is costly (each such panner convolves, and twice over while the way to its source changes, as it does for

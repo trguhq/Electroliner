@@ -83,7 +83,7 @@ Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int ca
 // is there one of these trains on the track of direction dir with any part between s0 and s1?
 bool nsl_occupies(const Nsl& c, int dir, double s0, double s1);
 // a train of these cars driven by the player: car `car` (0 leading) of one whose front is at frontS, and which of the car meshes it is
-const double NSL_CAR_L = 16.85, NSL_CAR_GAP = 0.60;
+const double NSL_CAR_L = 16.85, NSL_CAR_GAP = 0.60, NSL_TRUCK_C = 9.96;
 Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type);
 // a freight train driven by the player: vehicle `car` (0 leading) of the train of freight run `run` (src/freight_run.h), its front at frontS
 Placement nsl_place_freight(const RouteData& rd, double frontS, int dir, int run, int car, int* kind, int* livery, double* mid);

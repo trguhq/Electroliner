@@ -1893,6 +1893,67 @@ template <class F> static void tracks_scan(double x, double z, double reach, F f
     for (int cj = j0; cj <= j1; cj++) for (int ci = i0; ci <= i1; ci++)
         for (int e = TCELL[cj * TNX + ci]; e >= 0; e = TENT[e + 1]) fn(TSEG[TENT[e]]);
 }
+// ---- the frogs ----
+// Where a rail of one track crosses a rail of another there is a frog: the rail is broken to let the other's flanges
+// through, and a wheel that goes over the gap strikes its far side. A switch has one (the inner rail of the track that turns
+// off crosses the outer of the one it leaves), two tracks that cross have four. They are found from the tracks as drawn,
+// wherever they are, as a section is made ready; what runs over them knocks (src/sound.cpp).
+struct Frog { float x, y, z; int sec; };
+static Vec<Frog> FROGS;
+static void frogs_drop(int idx) { for (int i = FROGS.n - 1; i >= 0; i--) if (FROGS[i].sec == idx) { FROGS[i] = FROGS[FROGS.n - 1]; FROGS.n--; } }
+// Does track `id` go from one side of track a's to the other about (x, z)? (Not so where one leaves the other at a switch,
+// nor where today's map has a track twice over: the two lie on one another there, but in chords that cross at every bend.)
+static bool track_goes_over(const TrackSeg& a, double x, double z, int id) {
+    bool left = false, right = false; const double R = 14, ux = a.bx - a.ax, uz = a.bz - a.az;
+    tracks_scan(x, z, R, [&](const TrackSeg& g) {
+        if (g.id != id) return;
+        for (int e = 0; e < 2; e++) {
+            const double px = e ? g.bx : g.ax, pz = e ? g.bz : g.az; double off = 9, side = 0;      // (one of its points: how far it lies off the first track, and to which side)
+            if ((px - x) * (px - x) + (pz - z) * (pz - z) > R * R) continue;
+            tracks_scan(px, pz, 4, [&](const TrackSeg& h) {
+                const double hx = h.bx - h.ax, hz = h.bz - h.az, l2 = hx * hx + hz * hz; if (h.id != a.id || l2 < 1e-6) return;
+                const double v = m_clamp(((px - h.ax) * hx + (pz - h.az) * hz) / l2, 0, 1), dx = px - h.ax - hx * v, dz = pz - h.az - hz * v, d = m_sqrt(dx * dx + dz * dz);
+                if (d < off) { off = d; side = (hx * dz - hz * dx) * (hx * ux + hz * uz); }
+            });
+            if (off > 0.45 && off < 9) (side > 0 ? left : right) = true;
+        }
+    });
+    return left && right;
+}
+static void frogs_find(const RouteData& rd, int idx) {
+    frogs_drop(idx);
+    const double G = 1.435 / 2; const int first = FROGS.n;
+    for (int i = 0; i < TSEG.n; i++) {
+        const TrackSeg& a = TSEG[i]; double ux = a.bx - a.ax, uz = a.bz - a.az; const double al = m_sqrt(ux * ux + uz * uz);
+        if (al < 0.01) continue;
+        ux /= al; uz /= al;
+        tracks_scan((a.ax + a.bx) * 0.5, (a.az + a.bz) * 0.5, al * 0.5 + 1.6, [&](const TrackSeg& b) {
+            if (&b <= &a || b.id == a.id) return;
+            double wx = b.bx - b.ax, wz = b.bz - b.az, c = ux * wz - uz * wx; const double bl = m_sqrt(wx * wx + wz * wz);
+            if (m_abs(c) < 0.02 * bl || bl < 0.01) return;              // (side by side, or one on the other)
+            wx /= bl; wz /= bl; c /= bl;
+            const double same = ux * wx + uz * wz < 0 ? -1 : 1;         // (which is its left rail, as the first track runs)
+            for (int q = -1; q <= 1; q += 2) for (int r = -1; r <= 1; r += 2) {
+                if (q == r && m_abs(c) < 0.07) continue;
+                const double px = a.ax - uz * G * q, pz = a.az + ux * G * q, dx = b.ax - wz * G * r * same - px, dz = b.az + wx * G * r * same - pz;
+                const double u = (dx * wz - dz * wx) / c, v = (dx * uz - dz * ux) / c;
+                if (u < -0.05 || u > al + 0.05 || v < -0.05 || v > bl + 0.05) continue;
+                const double y = a.ay + (a.by - a.ay) * u / al, x = px + ux * u, z = pz + uz * u;
+                if (m_abs(b.ay + (b.by - b.ay) * v / bl - y) > 0.35) continue;
+                bool had = false;
+                for (int k = first; k < FROGS.n && !had; k++) { const double ex = FROGS[k].x - x, ez = FROGS[k].z - z; had = ex * ex + ez * ez < 0.25 && m_abs(FROGS[k].y - y) < 0.5; }
+                if (had || (q == r && m_abs(c) < 0.27 && !track_goes_over(a, x, z, b.id))) continue;      // (a left rail with a left one: only where the tracks cross)
+                double s, lat; route_locate(rd, x, z, s, lat);
+                if ((int)(s / SECTION_LEN) == idx) FROGS.push(Frog{(float)x, (float)y, (float)z, idx});      // (each belongs to one section)
+            }
+        });
+    }
+}
+int world_frogs(V3 p, double reach, V3* out, int cap) {
+    int n = 0;
+    for (int i = 0; i < FROGS.n && n < cap; i++) { const double dx = FROGS[i].x - p.x, dz = FROGS[i].z - p.z; if (dx * dx + dz * dz < reach * reach) out[n++] = V3{FROGS[i].x, FROGS[i].y, FROGS[i].z}; }
+    return n;
+}
 // The tracks that cross the line through p along r (level, unit: square to a track running along
 // t), within `reach` of p, running within about 25 degrees of that track and at its height. Not
 // track `self`. Returned in order across.
@@ -8763,7 +8824,7 @@ bool WORLD_SPLIT_TEST = false;      // (the tools: build every section in two pa
 // walls, the streets and the water (ABUT_ROWS, SEC_XR, WFILL) and the tracks gathered about the section stand as they were.
 // The steps that would take long are done in shares, a frame each.
 enum { STEP_NEAR, STEP_CUTS, STEP_GROUND, STEP_TRACK, STEP_SIDE, STEP_WORKS, STEP_STREETS, STEP_PAVED, STEP_STREET, STEP_GREEN, STEP_FARM, STEP_LOTS, STEP_BUILDINGS, STEP_PACK, STEP_HAND, STEP_PUT, SECTION_STEPS };
-static const int STEP_SHARES[SECTION_STEPS] = {1, 1, 1, 5, 8, 1, 8, 1, 1, 3, 4, 8, 8, 1, 1, 1};      // (after 0.2.99: finer, the tracks about the section a step of their own)
+static const int STEP_SHARES[SECTION_STEPS] = {2, 1, 1, 5, 8, 1, 8, 1, 1, 3, 4, 8, 8, 1, 1, 1};      // (after 0.2.99: finer, the tracks about the section a step of their own)
 const int PACK_AT_ONCE = 160000;                                 // (vertices: a frame's share of the packing)
 // (bytes: a frame's share of what is handed to the graphics card. After 0.2.99: a section went over whole in the frame that put it in
 // its place, 1 to 2 MB of it as the line was then and 3 to 7 north of Lake Bluff since the farms, the woods and the camps, and at 85 mph the
@@ -8778,7 +8839,7 @@ static MeshBuilder* const WORK_MESH[10] = {&WORK.mb, &WORK.lt, &WORK.nb, &WORK.f
 static void section_drop() {                                     // let go, unfinished
     if (!WORK.on) return;
     for (MeshBuilder* b : WORK_MESH) b->clear();
-    if (!WORK.keepBase) stand_drop(WORK.idx);
+    if (!WORK.keepBase) { stand_drop(WORK.idx); frogs_drop(WORK.idx); }
     WORK.cuts.release(); WORK.code.release();
     if (WORK.bands) el_free(WORK.bands);
     WORK.bands = nullptr; WORK.on = false; WFILL.n = 0; FIELD_TRIS.n = 0;
@@ -8799,6 +8860,7 @@ static bool section_step(World& w, SectionWork& j) {
     bool worked = false, more = false;                           // (it did something, whatever it added; this share is to go on in the next frame)
     switch (j.step) {
     case STEP_NEAR:
+        if (share == 1) { frogs_find(rd, idx); worked = true; break; }
         if (base) road_memo_window(w, idx);                      // (one made again in its other form asks for no street, and leaves those made ready for the next as they are)
         tracks_near_build(w, idx); worked = true;
         part(0);
@@ -9114,7 +9176,7 @@ static void section_free(World& w, Section& sec, bool keepBase) {
     if (sec.bands) { for (int c = 0; c < 2 * WIDE_BANDS; c++) mesh_free(sec.bands[c].close); el_free(sec.bands); sec.bands = nullptr; }
     if (keepBase) return;
     mesh_free(sec.base); mesh_free(sec.lights); mesh_free(sec.lodNear); mesh_free(sec.lodFar); mesh_free(sec.crops);
-    sec.loaded = false; w.loadedCount--; stand_drop((int)(&sec - w.sections));
+    sec.loaded = false; w.loadedCount--; stand_drop((int)(&sec - w.sections)); frogs_drop((int)(&sec - w.sections));
 }
 void world_roam(World& w, bool on) { if (w.roam != on) { w.roam = on; world_reload(w); } }
 int world_eye(World& w, V3 eye, int maxBuilds) {

@@ -27,6 +27,22 @@ const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, 
 // A vertex whose normal has length 3 is stained glass: lit as any surface by day (dark jewel colours), and as night falls
 // (whatever its alpha, opaque or blended) glowing in its own colour, lit from within; blended, a little more see-through,
 // so that the lit inside shows through it.
+// Marks: a plain face's normal is 32 long in the backend's 127ths of 4, and 33 to 47 say what lies flat on a wall there:
+//   1..3   so many layers up, and nothing more (a sign, a band course, a door)
+//   4, 5   a window's frame, of stone or of painted wood (WIN_FRAME); its colour is that of the wall it is in
+//   6, 7   a bar across its glass, of steel or of painted wood (WIN_BAR); its red and its alpha are the pane's
+//   8..15  its pane (WIN_PANE, + 2 * the kind of its row, WIN_KINDS, + 1 at its far end along the wall, as one walks with the
+//          wall on one's left): red is the pane's own shade, green and blue hold the wall's colour in 5, 6 and 5 bits, alpha
+//          the lamp's threshold as ever
+// For two things (0.3.8; the owner, 29 December 2026, by Oklahoma Avenue: "zfighting on windows"):
+//   - Each layer is taken LAYER_STEP nearer in depth than it is, whatever the distance, so that what is laid on a wall can lie
+//     all but flat on it. Until 0.3.7 it stood 8 to 23 cm off, to be told apart far away, and on a wall seen along its length
+//     frame, glass and bars slid apart by as much as a metre.
+//   - What is too small to be drawn does not blink. A long works by the track, seen along its wall from 150 m off, has two or
+//     three pixels to a window and its pier: glass, frame and brick took turns in each of them with every frame. By how many
+//     pixels a metre along the wall has where it is, a frame goes over into its wall and a bar into its pane where they are
+//     less than a quarter of a pixel wide, and where a window with its pier has less than four the panes of a row widen until
+//     they meet, in the mean colour of glass and wall: the even band that such a row is to the eye.
 // beams: spotlights worked out for each pixel, up to BEAM_MAX of them: trains' headlights, where Settings has them so
 // (sim.cpp, beams_collect; none, and all of this zero, by day and with the settings off: the backends then draw exactly as
 // they did before there were any). At ENV_BEAM:
@@ -69,6 +85,21 @@ void gfx_begin(int w, int h, const float* env);
 void gfx_layer(const float* env);
 void gfx_draw(int mesh, const float* xf, int first, int count, int flags);
 void gfx_end();
+}
+
+// marks (above), with a unit normal; the page's shader (web/electroliner.js, VS) has the same numbers and colours, and:
+//   LAYER_STEP = 9.5e-7 of the depth's range of 2, eight steps of a buffer of 24 bits
+//   the rows of windows by kind: a works', a house's, a flat's or any other, a shop's front: metres from window to window (3.6,
+//   2.9, 2.5, 4.2), half the pier between two (0.60, 0.97, 0.77, 0.35), and how much of the row is glass (0.66, 0.33, 0.38, 0.83)
+enum { WIN_FRAME = 4, WIN_BAR = 6, WIN_PANE = 8 }; enum { WIN_WORKS, WIN_HOUSE, WIN_FLAT, WIN_SHOP, WIN_KINDS };
+const Col WIN_STONE = {206, 200, 186, 255}, WIN_WOOD = {226, 224, 214, 255}, WIN_STEEL = {97, 107, 102, 255}, WIN_GLASS = {34, 40, 46, 255};
+inline V3 marked(V3 n, int mark) { return mark ? n * ((32 + mark) * 4 / 127.0) : n; }
+inline int mark_of(double length) { const int m = (int)(length / 4 * 127 + 0.5) - 32; return m > 0 && m < 16 ? m : 0; }
+// the colour of a marked face seen from near by, from the colour its vertices carry
+inline Col mark_colour(int mark, Col c) {
+    if (mark < WIN_FRAME) return c;
+    if (mark < WIN_PANE) { Col own = mark == WIN_FRAME ? WIN_STONE : mark == WIN_BAR ? WIN_STEEL : WIN_WOOD; return own; }
+    const int g = c.r * 40 / 34, b = c.r * 46 / 34; return Col{c.r, (u8)(g < 62 ? g : 62), (u8)(b < 62 ? b : 62), c.a};
 }
 
 struct Mesh { int id = 0, nOpaque = 0, nBlend = 0; float lo[3] = {0, 0, 0}, hi[3] = {0, 0, 0}; };      // lo, hi: the box its points lie in (what is not in the picture is not drawn: draw_run, src/sim.cpp)

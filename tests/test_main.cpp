@@ -430,7 +430,7 @@ static void test_standing() {
     int works = 0, blank = 0; for (int i = 0; i < sc.bldSec[sc.nsec]; i++) {
         const SceneBuilding& b = sc.blds[i]; if (b.type != B_INDUSTRIAL || b.levels < 2 || b.n < 3) continue; const float* q = sc.bpts + b.first * 2; double ss, ll; route_locate(rd, q[0], q[1], ss, ll); if (fabs(ll) > 60) continue;
         static MeshBuilder mb; mb.clear(); building_emit(mb, rd, b, q, route_frame(rd, ss).p, false, false, nullptr, true); double lo = 1e9, hi = -1e9, pane = -1e9;
-        for (int k = 0; k < mb.v.n; k++) { const Vertex& v = mb.v[k]; lo = fmin(lo, v.p[1]); hi = fmax(hi, v.p[1]); if (v.c[2] > 5 && v.c[2] < 63 && abs(v.c[2] * 34 - v.c[0] * 46) <= 80) pane = fmax(pane, v.p[1]); }
+        for (int k = 0; k < mb.v.n; k++) { const Vertex& v = mb.v[k]; lo = fmin(lo, v.p[1]); hi = fmax(hi, v.p[1]); if (mark_of(sqrt(v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2])) >= WIN_PANE) pane = fmax(pane, v.p[1]); }
         mb.clear(); if (pane < -1e8) continue; works++; blank += hi - pane > 4.5; if (hi - pane > 4.5) printf("works at %.3f mi %+.0f m, %d storeys: foot %.1f, highest pane %.1f, top %.1f\n", ss / 1609.344, ll, b.levels, lo, pane, hi);
     }
     CHECK(works > 5 && !blank, "works by the line: %d, their top storey without windows %d", works, blank);
@@ -642,6 +642,20 @@ static void test_sound() {
     sim_key(KEY_HORN, 0); sim_key(KEY_BELL, 1);
     sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, V3{0, 1, 0}, 0.05);
     CHECK(sim_sound()[SND_HORN] == 0 && sim_sound()[SND_BELL] == 0, "and both stop");
+    // over a crossover (24.24 mi) each axle knocks once, on the one frog in its way; on the plain track beyond none does; and the
+    // Loop's corner, not the switch, is a curve for the wheels to squeal on
+    s.train.s = 24.2 * 1609.344; s.train.v = 12; world_update(s.world, s.train.s, 0);
+    int knocks = 0, late = 0; double at0 = 0, at1 = 0, curve = 0, corner = 0;
+    for (int i = 0; i < 900; i++) {
+        s.train.v = 12; sim_step(1.0 / 60);
+        sound_update(s, train_frame(s.train, rd, 2.0).p + V3{0, 2.5, 0}, V3{1, 0, 0}, V3{0, 1, 0}, 1.0 / 60);
+        const float* h = sim_sound(); const int n = (int)h[SND_KNOCKS]; curve = m_max(curve, (double)h[SND_CURVE]);
+        for (int k = 0; k < n; k++) { const float* q = h + SND_KNOCKS + 1 + 3 * k; const double t = i / 60.0 + q[1]; if (q[0] != 0 || q[1] < 0 || q[1] > 1.0 / 60 + 1e-6) late++; if (!knocks++) at0 = t; at1 = t; }
+    }
+    CHECK(knocks == 2 * TRAIN_TRUCKS && late == 0 && m_abs((at1 - at0) * 12 - (TRUCK_POS[TRAIN_TRUCKS - 1] - TRUCK_POS[0] + 2)) < 0.1, "over a switch each of the train's axles knocks once: %d knocks, the last %.1f m of train after the first", knocks, (at1 - at0) * 12);
+    s.train.s = 6.0 * 1609.344; s.train.v = 5;
+    for (int i = 0; i < 300; i++) { s.train.v = 5; sim_step(1.0 / 60); sound_update(s, train_frame(s.train, rd, 2.0).p + V3{0, 2.5, 0}, V3{1, 0, 0}, V3{0, 1, 0}, 1.0 / 60); corner = m_max(corner, (double)sim_sound()[SND_CURVE]); }
+    CHECK(curve < 0.01 && corner > 0.7, "the wheels are told to squeal on the Loop's corner (%.2f), not straight over a switch (%.2f)", corner, curve);
 }
 // The North Shore's other lines: each course lies on rails that are drawn, at their height, without steps or kinks; and
 // the trains keep to them by the clock

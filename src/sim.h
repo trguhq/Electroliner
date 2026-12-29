@@ -21,8 +21,11 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 // y -1 below .. +1 above, z -1 ahead .. +1 behind (0, 0, 0 at the ear). The player's own train the same: OWN_PAN, OWN_UP, OWN_BACK.
 enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_OWN_UP, SND_OWN_BACK, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
 enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3, SND_CHURCH = 4 };      // CHURCH: a = the clock; flags: 1 December, size << 1, day of the year << 6, midnight piece << 15 (sound.cpp), Catholic << 17
-enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };      // HORN_TYPE: an Electroliner's air horn, not a whistle
-const int SND_MAX = 24, SND_W = 9, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
+enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8, SND_F_CURVE = 16 };      // HORN_TYPE: an Electroliner's air horn, not a whistle; CURVE: times 0 to 15, how sharp the curve is that the train is on (15: 60 m radius or less, 0: 220 m or more)
+// After the sources: how many knocks there are in this frame (KNOCKS), then so many times three floats: whose they are (a
+// source's id; 0 the player's own train), when in the frame (s from its start) and how far from the ear (m). A knock is one
+// axle of a train going over the gap where a rail of one track crosses a rail of another (world_frogs).
+const int SND_MAX = 24, SND_W = 9, SND_KNOCKS = SND_HEAD + SND_MAX * SND_W, SND_KNOCK_MAX = 24, SND_FLOATS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX;
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing {
