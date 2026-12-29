@@ -5,7 +5,7 @@ window.ElWords = {
  "months": ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],
  "weekdays": ["sunnudagur", "mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur"],
  "date": "{weekday}, {day}. {month} {year}",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["news.md", "help.md"],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "mí",
@@ -19,7 +19,6 @@ window.ElWords = {
   "time.pm_card": "{time}e",
   "time.am_alone": "f.h.",
   "time.pm_alone": "e.h.",
-  "title.simulator": "Chicago North Shore & Milwaukee – lestarhermir",
   "title.start": "Byrja",
   "title.settings": "Stillingar",
   "title.help": "Hjálp",

@@ -11115,6 +11115,9 @@ the regular route selection", and that one "can't click on "Route" in camera rou
 
 ## The title screen's "Electroliner" in the cars' own script (0.2.72)
 
+*(Taken off the page on 29 December 2026 at the owner's word: see "The title in plain capitals" at the end. The picture
+and `tools/title_script.py` are out of the repository; what follows is how it was made.)*
+
 What the owner asked for (23 December 2026): "on the title screen... Electroliner should be in the script from the side of
 the car. Feel free to also search the web for more examples of it. you have strokes for it, render your own bitmap for the
 title screen." And, while it was being made: "load screen "electroliner" should be the same font".
@@ -14375,3 +14378,26 @@ made again against the platforms the scene's builder wrote).
   52.28 mi; the map's switch is kept.
 - Oak Creek: this survey has a white platform at 82.34 mi where the third track ends; the stations' survey has the platforms
   north of the road at 82.38 mi, as drawn. Not settled.
+
+## The title in plain capitals: "Electroliner Simulator 1950" (29 December 2026)
+
+The owner, 29 December 2026: change the title to "Electroliner Simulator" and take the logo branding off; then, of the
+forms rendered for them, "c: but Full title Electroliner Simulator 1950", "on 3 lines", and of three ways to set the year
+"c2:" (the year between two thin rules). And: "remove the chicago north shore & milwaukee too".
+
+- **The form.** Three lines of capitals in one block: ELECTROLINER heavy; SIMULATOR light, its letters spread to the
+  first line's width; 1950 in light figures in the middle between two rules. The type is Jost, a geometric face in the
+  manner of the 1920s to 40s, published by its authors under the SIL Open Font License
+  (`tools/fonts/Jost-wght.ttf`, licence beside it in `tools/fonts/Jost-OFL.txt`; fetched from the Google Fonts
+  repository). Simulator titles share no one typeface; what they share is a plain sans-serif with the word SIMULATOR on
+  a line of its own, and that is all this takes from them.
+- **How it is made.** `python3 tools/title_words.py` writes `web/title.svg` (8 KB): the letters' outlines themselves,
+  with the type's own pair kerning, so the page fetches no font and the title is sharp at any size. `--check` says
+  whether the file is what the tool makes. Sizes, weights and gaps are the constants at the tool's head.
+- **Where it shows.** The loading screen and the title screen (`#loading h1`, `#title h1`); the headings keep the words
+  for a screen reader. The page's `<title>` is the full name too. The cars' script is no longer in the page.
+- **The railroad's line is gone** from under the title on all three screens ("Chicago North Shore & Milwaukee
+  simulator" / "... Railroad"), and with it the label `title.simulator` from every language's file. The title itself
+  is a name and is not translated.
+- **The game's own lettering is untouched**: the script on the cars' sides in the 3D scene is as it was.
+

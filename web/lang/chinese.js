@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ".",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["news.md", "help.md"],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "mi",
@@ -16,7 +16,6 @@ window.ElWords = {
   "time.pm_card": "下午{time}",
   "time.am_alone": "上午",
   "time.pm_alone": "下午",
-  "title.simulator": "Chicago North Shore & Milwaukee 模拟器",
   "title.start": "开始",
   "title.settings": "设置",
   "title.help": "帮助",

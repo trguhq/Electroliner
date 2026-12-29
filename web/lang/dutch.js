@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ",",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["news.md", "help.md"],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "mi",
@@ -16,7 +16,6 @@ window.ElWords = {
   "time.pm_card": "{time}n",
   "time.am_alone": "v.m.",
   "time.pm_alone": "n.m.",
-  "title.simulator": "Simulator van de Chicago North Shore & Milwaukee",
   "title.start": "Start",
   "title.settings": "Opties",
   "title.help": "Help",

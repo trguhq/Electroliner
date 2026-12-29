@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Electroliner</title>
+<title>Electroliner Simulator 1950</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=052333e1"></script>
+<script src="lang/languages.js?v=f97d811a"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -40,12 +40,12 @@
   #loading button { display: none; margin-top: 14px; padding: 9px 16px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
   #loading.failed button { display: inline-block; } #loading.failed .what { color: #e0b070; font-size: 13px; } #loading.failed .bar { visibility: hidden; }
   #loading .box { width: 300px; max-width: calc(100vw - 48px); }
-  /* The name in the script the cars carried on their sides, here and on the title screen: a picture this project draws from
-     its own strokes (tools/title_script.py, docs/DATA.md), 1600 by 189. The heading keeps its word, for a screen reader and
-     the page's outline, set out of sight; its box has the picture's shape before the picture comes, so nothing moves. */
-  #loading h1, #title h1 { margin: 0; aspect-ratio: 1600 / 189; background: url(title_script.png) center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  /* The title, "Electroliner Simulator 1950" on three lines of plain capitals (the owner, 29 December 2026), here and on the
+     title screen: a picture of the letters' outlines that tools/title_words.py writes (docs/DATA.md), so no font is fetched.
+     The heading keeps its words, for a screen reader and the page's outline, set out of sight; its box has the picture's
+     shape before the picture comes, so nothing moves. */
+  #loading h1, #title h1 { margin: 0; aspect-ratio: 644.83 / 184.84; background: url(title.svg) center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #loading h1 { width: 100%; }
-  #loading .sub { color: #9aa3ab; margin-top: 8px; }
   #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
   #loading .bar i { display: block; height: 100%; transform: translateX(-100%); background: #c2532f; border-radius: 3px; will-change: transform; }      /* (electroliner.js, loading, slides it) */
   #loading .what { color: #9aa3ab; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
@@ -63,8 +63,7 @@
   #title .art { flex: none; width: min(416px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
   #title .art.on { opacity: 1; }
   #title .box { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  #title h1 { width: min(470px, calc(100vw - 40px)); }      /* (the script is eight and a half times as wide as it is tall: 55 px tall here, 41 on a phone held upright) */
-  #title .sub { margin-top: .6em; color: #9aa3ab; font-size: clamp(15px, 2.5vmin, 19px); text-wrap: balance; }
+  #title h1 { width: min(470px, calc(100vw - 40px)); }      /* (the title is three and a half times as wide as it is tall: 135 px tall here, 115 on a phone held upright) */
   #title .box { min-width: 0; }
   #title .btns { display: flex; flex-direction: column; gap: 10px; width: min(440px, calc(100vw - 40px)); margin-top: clamp(18px, 4.4vmin, 34px); }
   #title .row { display: flex; gap: 8px; }
@@ -113,10 +112,8 @@
   #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
-  /* the chooser's heading in the cars' script too (the owner, 23 December 2026), no wider than the plain word was (the
-     owner again: it "should not be wider really"), beside the sound button as before */
-  #trains h1 { margin: 0; flex: none; width: 152px; max-width: calc(100% - 42px); aspect-ratio: 1600 / 189; background: url(title_script.png) left center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
-  #trains .sub { color: #9aa3ab; margin-top: -6px; }
+  /* the chooser's heading is the title's picture too, beside the sound button */
+  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 644.83 / 184.84; background: url(title.svg) left center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
   .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
@@ -377,7 +374,6 @@
   body.touch #morecue::before { display: none; }
   body.touch #morecue button { position: static; transform: none; width: 100%; height: 100%; justify-content: center; padding: 0; font-size: 13px; color: #e0b070; background: none; border-radius: 0; box-shadow: none; }
   body.phone #morecue { width: 196px; height: 28px; }
-  body.phone #trains .sub { font-size: 13px; margin-top: -4px; }
   body.phone #trains .lab, body.phone #panel label { font-size: 12.5px; }
   body.phone .mbtns { gap: 6px; }
   body.phone .mbtns button { font-size: 0; gap: 0; padding: 8px 0; }
@@ -404,7 +400,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-29T06:59:33Z" data-wasm-bytes="31557483"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T06:59:33Z" data-wasm-bytes="31557483"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -433,15 +429,13 @@
 <button id="sheettab" class="hidden" data-t-label="card.show" aria-label="Show the timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-t="card.tab">Timetable</span></button>
 <div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
 <div id="title"><div class="in"><div class="art" id="titleart"></div><div class="box">
-  <h1>Electroliner</h1>
-  <div class="sub" data-t="title.simulator">Chicago&nbsp;North&nbsp;Shore&nbsp;&amp; Milwaukee&nbsp;simulator</div>
+  <h1>Electroliner Simulator 1950</h1>
   <div class="btns"><button id="titlestart" class="go" data-t="title.start" disabled>Start</button><div class="row"><button id="titleset" disabled><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="title.settings">Settings</span></button><button id="titlehelp" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2M12 16.6v.2"/></svg><span data-t="title.help">Help</span></button><button id="titlenews" disabled><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 1.7M7.5 9h6M7.5 12.5h6M7.5 16h3.5"/></svg><span data-t="title.news">News</span></button><button id="titleabout" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg><span data-t="title.about">About</span></button></div></div>
 </div></div><button id="titlemute" class="mute" data-t-label="sound.switch" data-t-title="sound.switch" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true" disabled><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><div id="titlever"></div></div>
 <div id="menu" class="hidden">
   <div id="trains">
-    <h1>Electroliner</h1>
+    <h1>Electroliner Simulator 1950</h1>
     <button id="menumute" class="mute" data-t-label="sound.switch" data-t-title="sound.switch" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
-    <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
     <div class="mbtns"><button id="backbtn" data-t-label="menu.back_title" data-t-title="menu.back_title" aria-label="Back to the title screen" title="Back to the title screen"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span data-t="menu.back_title">Back to the title screen</span></button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="menu.settings">Settings</span></button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg><span data-t="menu.about">About</span></button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span data-t="pad.full_screen">Full screen</span></button></div>
     <div class="lab" data-t="menu.train">Train to drive</div>
     <div id="trainlist"></div>
