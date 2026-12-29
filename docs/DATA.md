@@ -13940,12 +13940,14 @@ The owner, 29 December 2026: "Design F7A/B units for C&NW. Add AI trains with F7
 intervals and lengths with C&NW caboose." The model had the C&NW's tracks (side tracks, `src/gen/branches.cpp`) and
 nothing on them.
 
-**No name or emblem on them.** The owner's rule of the same day: no name or mark that is still someone's today is
-lettered or drawn in the game, and the C&NW's name, initials and "ball and bar" are the Union Pacific's now. So the
-three models keep the road's paint and carry numbers only. Left blank: CHICAGO AND NORTH WESTERN along the F7A's lower
-side panel; the ball and bar on the F7B's panel and on the F7A's nose; the initials over the way car's number; a
-builder's plate. (The freight cars these trains haul are the existing ones of `src/freight.cpp`, with whatever those
-carry.)
+**What is lettered on them.** The owner, the same day: railroads' names and emblems on trains stay in the game (the
+ban on marks still in use is for road vehicles' real firms). So the three carry what the prototype did, in the manner
+of the freight cars' road names and heralds: on the F7A, CHICAGO AND NORTH WESTERN in yellow along the lower side
+panel, the ball and bar on the nose under the headlight, the number on the cab's side, in the lit boards and small at
+the rear; on the F7B the ball and bar on the lower panel and its number small at the ends; on the way car C.&N.W. over
+its number. The words of the emblem and the lettering are drawn in the close and near forms; the mid form has a pale
+band or patch for them; the far form nothing. Not lettered anywhere: a builder's plate, the locomotive builder's or
+the engine maker's name. (For an hour on 29 December they were blank, numbers only: commit c209ba7.)
 
 **The F7A and F7B** (`f7` in `src/freight.cpp`; kinds `FR_F7A`, `FR_F7B`).
 - *What they were.* Electro-Motive's 1,500 hp freight unit. The road's first came in sets of three of one number
@@ -13962,12 +13964,15 @@ carry.)
 - *Paint.* The road's freight scheme of 1947, from the same announcement's drawing of F3 4061 as delivered: dark green
   over the nose, round the cab's windows and behind the grilles; a yellow band through the portholes that widens to
   take the whole nose and the cab's side; black roof, lower panels, pilot and running gear; a fine yellow line along
-  the eaves and over the cab's front; grey "wings" edged in red either side of the headlight; the number in black on
-  the cab's side, in lit boards on the nose's flanks, small in yellow at the rear. ASSUMED: that the F7s of 1949-50
+  the eaves and over the cab's front; grey "wings" edged in red either side of the headlight; the road's name in
+  yellow on the A unit's lower panel and its emblem ("Chicago and North Western System", as it read from 1944 to 1957:
+  a white ball in a red ring, the black bar across it) on the nose and on the B unit's panel; the number in black on
+  the cab's side, in lit boards on the nose's flanks, small in yellow at the rear. The lettering is the stroke
+  alphabet drawn out wide, not the road's own roman. ASSUMED: that the F7s of 1949-50
   wore it unchanged (a dealer's note on a model of 4072-A calls it "the original black/yellow/green scheme", still to be
   seen in the late 1960s); the builder's stainless grilles left bright; a headlight in the nose door with the
   oscillating signal light above it; no dynamic brake, no steam generator.
-- *Detail.* Close form 4,060 triangles (B unit 2,990), near 2,400 (1,650), mid 310 (120), far 48 (30). The cab is seen
+- *Detail.* Close form 4,870 triangles (B unit 3,700), near 3,000 (1,960), mid 310 (120), far 48 (30). The cab is seen
   into through clear glass and is lit after dark (ASSUMED inside: two seats, a control stand, the engine room's
   bulkhead and door); the number boards' figures and both lamps' lenses are lamps; the leading unit shows a headlight's
   glow and, with "Realistic headlights - other trains", a beam.
@@ -13979,8 +13984,9 @@ wide, 14 ft 6 in high, a wooden body and a cupola "offset towards one end"; its 
 boards, two windows towards one end of the side and one near the cupola, the cupola hard against the other end, an arched
 roof carried over the end platforms, truss rods. ESTIMATED from that one photograph by the known length and height: the
 body 30 ft on platforms of 3 ft, each window's place and size, the cupola. ASSUMED: the other side as this one; a black
-roof; the number in white; numbers 10494, 10527 and 10436; cast trucks (the sheet has wooden-beam trucks); markers at
-the cupola end, red to the rear; everything inside. 2,970 / 1,870 / 150 / 36 triangles. Glass in the windows, a lit
+roof; C.&N.W. over the number in white (the photograph is too weathered to show any lettering); numbers 10494, 10527
+and 10436; cast trucks (the sheet has wooden-beam trucks); markers at
+the cupola end, red to the rear; everything inside. 3,080 / 1,980 / 150 / 36 triangles. Glass in the windows, a lit
 inside after dark, the markers' red glow on the rear of a train.
 
 **Whose tracks, and the courses** (`tools/build_cnw_paths.py`, `src/gen/cnw_paths.cpp`). The table of side tracks does
@@ -14049,7 +14055,7 @@ the passenger trains and the freight of the towns along it.
 - **Cost.** A vehicle is drawn in the form its distance asks for, as the standing cars are; beyond 440 m six vehicles'
   far forms are one mesh (a "rake", made when wanted and let go with its train). A train of 3 units, 102 cars and a way
   car beside our line at 30.3 mi, its head 15 m from the eye: the frame 948,289 triangles in 228 draws without it,
-  964,537 in 282 with it (16,040 triangles and 48 draws for the vehicles; before the rakes the same train was 106
+  966,251 in 282 with it (17,754 triangles and 48 draws for the vehicles; before the rakes the same train was 106
   draws). Passing its cars from our cab, 16 m off: 21,258 triangles in 44 draws.
 - **Checked** (`tools/shot.cpp`): `CNWPLAN=157` lists the courses and the day's trains; `CNWDAY=1` runs two days of them
   with a train of ours each way every 45 minutes (168 trains, at most 4 out at once, no two within 3 m of each other,
