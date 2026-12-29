@@ -12,13 +12,13 @@
 // (a StereoPanner, as before).
 'use strict';
 window.ElSound = (() => {
-  const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W;          // (SND_HEAD, SND_W, SND_KNOCKS in src/sim.h)
+  const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W, MOTORS = KNOCKS + 1 + 3 * 24, MOTOR_W = 6;      // (SND_HEAD, SND_W, SND_KNOCKS, SND_MOTORS, SND_MOTOR_W in src/sim.h)
   const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
   const ARMATURE = 2.727;        // times that: the armatures' slots (as in the recording: 62.0 Hz per m/s to its gears' 22.75)
-  let ctx = null, master, music, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
+  let ctx = null, master, music, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, waves, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
   const ext = new Map();
   const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
   try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
@@ -207,12 +207,14 @@ window.ElSound = (() => {
   // it a thump about 260 Hz over a lower one about 100, and from outside a clank with it, the casting's own ring, at 3500 Hz
   // with partials about 1600, 5400 and 7400 (in the recording 1900, 3500, 4200, 5500 and 7800), over in a twentieth of
   // a second. (The report says when each axle strikes one: src/sound.cpp.)
-  const FROG = 2.6, CLANK = 0.15;                // how much harder than a joint; and the clank against that (set by measure)
+  const FROG = 3.7, CLANK = 0.15;                // how much harder than a joint; and the clank against that (0.3.9: 3 dB up from 2.6; the owner: "the switch knock a bit louder")
   function frogVoice(dest, full) {
-    const blow = jointVoice(dest, full);
+    const blow = jointVoice(dest, full); let ringing = 0;
     return { last: 0, kill: blow.kill,
       // as a joint's blow; clank: with the ring of the casting (from the lineside and near by: no car's floor or wall lets it in)
       hit(at, g, v, inside, steel, dop, far, clank) {
+        // blows that crowd, as over a junction's many crossings, count for less each, by what of those before still rings (they ran together to 1.08 of full scale at Lake and Wells)
+        ringing *= Math.exp(-Math.max(at - this.last, 0) / 0.12); { const k = g * g; if (k > 0) g *= Math.sqrt(k / (k + ringing)); ringing += g * g; }
         this.last = at; g *= FROG * (0.9 + 0.2 * Math.random());
         blow.hit(at, g, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 4 : 2.3);      // (another train's ring is the stronger as it is)
         if (clank && far < 60) strike(dest, 3510 * (0.97 + 0.06 * Math.random()) * dop, 0.54, 1.3, CLANK * g / (1 + far / 30), 0.055, at);
@@ -268,23 +270,54 @@ window.ElSound = (() => {
   //  - Above `base` the motors take less current as they turn faster, and the gears' note is more of speed than of load.
   //  - There is no electronic whine and no mains hum in such equipment, and nothing here is noise: every part is a tone or
   //    a struck tone, low-passed (no hiss).
+  //  - Each is heard from where it is (0.3.9; the owner: "shouldnt the sound come from each car on the long trains? and from
+  //    each motor position on the electroliner?"): a pair of tones, gears' and armatures', for every motor truck of an
+  //    Electroliner, every motor car, or the locomotive, at its own distance, side and Doppler shift, so that a long train
+  //    goes by car after car. (src/sound.cpp says where they are, and which cars have none.) Until then three pairs for the
+  //    driven train and two for any other sounded from one place. Within the driven train they are together as loud as one
+  //    whole train was, the nearest most; from outside each is CAR of what a whole train was, by its own distance.
   // ASSUMED: ten steps, the speeds of full parallel (13 m/s Electroliner, 11.5 the steel coaches, 9 the 'L' cars), the
   // series position at half of it; that the North Shore's motors sang as those of the recording do.
-  // motors: how many are heard apart (the driven train's three, another train's two)
-  function motorVoice(dest, motors = 3) {
+  const TURN = [1, 1.0029, 0.9984, 1.0051, 0.9957, 1.0016, 0.9971, 1.0042];      // how much faster each place's wheels turn than the first's
+  const CAR = 0.62, OTHER = 1.34;                // (OTHER: another train's against the driven one's from outside, as it was)
+  const QUIET = 0.71;                            // all of it 3 dB down since 0.3.9 (the owner: "make the motor sound a bit quieter")
+  // The places a train is heard from in this frame, out of the report: which, how loud, how far to the side, its Doppler factor.
+  // d, x, dop, cars: for one whose places the report does not tell (far off, or crowded out by nearer trains), and for every
+  // other train on a phone: one place for all of it, as loud as its motor cars together.
+  const spots = { n: 0, k: new Int32Array(16), w: new Float32Array(16), x: new Float32Array(16), dop: new Float32Array(16) };
+  function placesOf(h, id, inside, ref, reach, d, x, dop, cars) {
+    const all = id && small ? 0 : h[MOTORS] | 0; let n = 0, sum = 0;
+    for (let i = 0; i < all && n < 16; i++) {
+      const q = MOTORS + 1 + MOTOR_W * i; if (h[q] !== id) continue;
+      const w = h[q + 5] * (inside ? Math.min(1, 1.5 / (1 + h[q + 2] / 6)) : CAR * (id ? OTHER : 1) * distGain(h[q + 2], ref, reach));
+      spots.k[n] = h[q + 1]; spots.w[n] = w; spots.x[n] = h[q + 3]; spots.dop[n] = h[q + 4]; sum += w * w; n++;
+    }
+    if (inside && n) { const k = 1 / Math.sqrt(sum); for (let i = 0; i < n; i++) spots.w[i] *= k; }
+    while (small && n > 3) { let l = 0; for (let i = 1; i < n; i++) if (spots.w[i] < spots.w[l]) l = i; n--; spots.k[l] = spots.k[n]; spots.w[l] = spots.w[n]; spots.x[l] = spots.x[n]; spots.dop[l] = spots.dop[n]; }      // (a phone: the three loudest)
+    if (!n && cars) { spots.k[0] = 63; spots.w[0] = CAR * OTHER * Math.sqrt(cars) * distGain(d, ref, reach); spots.x[0] = x; spots.dop[0] = dop; n = 1; }
+    spots.n = n;
+  }
+  // dest: where its contactors and its low hum go, placed with the train; out: where the tones go, each placed for itself
+  function motorVoice(dest, out) {
     const flt = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; }, amp = (g, to) => { const n = ctx.createGain(); n.gain.value = g; if (to) n.connect(to); return n; };
-    const sing = amp(0, dest), lid = flt('lowpass', 1400, 0.7), ring = flt('bandpass', 800, 2.2), low = flt('lowpass', 230, 0.6), src = amp(1, ring), gears = amp(0, src), slots = amp(0, src);
+    const sing = amp(0, out), lid = flt('lowpass', 1400, 0.7), ring = flt('bandpass', 800, 2.2), low = flt('lowpass', 230, 0.6), src = amp(1, ring);
     ring.connect(lid); lid.connect(sing); src.connect(low); low.connect(amp(0.45, sing));
-    // (the tones' strengths as measured: 0, -9, -12, -11 and -12 dB the gears', -3 and -13 the armatures')
-    const wave = (a) => ctx.createPeriodicWave(new Float32Array(a.length + 1), new Float32Array([0, ...a]), { disableNormalization: true });
-    const osc = [], tone = (w, k, g, to) => { const o = ctx.createOscillator(); o.setPeriodicWave(w); o.frequency.value = 1; o.connect(amp(g, to)); o.start(); osc.push({ o, k }); }, gw = wave([0.64, 0.22, 0.16, 0.19, 0.16]), sw = wave([0.47, 0.15]);
-    for (const [k, g] of [[1, 1], [1.0029, 0.55], [0.9984, 0.35]].slice(0, motors)) { tone(gw, k, g, gears); tone(sw, k * ARMATURE, g, slots); }
+    // a place: its gears' tone and its armatures', to its own side, then with the others' through the iron
+    const places = new Map(); let frame = 0;
+    const tone = (w, f, to) => { const o = ctx.createOscillator(); o.setPeriodicWave(w); o.frequency.value = f; o.connect(to); o.start(); return o; };
+    const make = (k, f, x) => {
+      const turn = TURN[k & 7], pan = ctx.createStereoPanner(), g = amp(0, pan), s = amp(0, pan); pan.pan.value = x; pan.connect(src);
+      const p = { turn, pan, g, s, og: tone(waves[0], f * turn, g), os: tone(waves[1], f * turn * ARMATURE, s), at: 0 }; places.set(k, p); return p;
+    };
+    const stop = (p) => { const t = ctx.currentTime; for (const a of [p.g, p.s]) a.gain.setTargetAtTime(0, t, 0.06); for (const o of [p.og, p.os]) o.stop(t + 0.5); p.og.onended = () => p.pan.disconnect(); };
     const hum = fm(dest);
     let notch = 0, at = 0, surge = 0, pos = 0;
     const UP = [0.06, 0.32, 0.62], DOWN = [0.02, 0.26, 0.56];      // the lever's positions, with some slack so that a lever held near one does not chatter
     return {
-      // v: m/s; pw: the power called for, 0..1; kind: 0 Electroliner, 1 steel coaches, 2 'L' cars; gain: for distance; dop: Doppler
+      // v: m/s; pw: the power called for, 0..1; kind: 0 Electroliner, 1 steel coaches, 2 'L' cars; gain: its contactors' and hum's,
+      // for distance; dop: their Doppler factor; the tones' places are in `spots` (placesOf, before)
       set(v, pw, kind, inside, gain, dop, now, dt) {
+        gain *= QUIET;
         const base = kind === 2 ? 9 : kind === 1 ? 11.5 : 13, N = 10, step = base / N;
         while (pos < 3 && pw > UP[pos]) pos++;
         while (pos > 0 && pw < DOWN[pos - 1]) pos--;
@@ -300,17 +333,22 @@ window.ElSound = (() => {
         }
         surge *= Math.exp(-dt / 0.7);
         const drive = notch > 0 ? pw * (0.85 + 0.3 * surge) : 0, eff = drive * (v < base ? 1 : Math.pow(base / v, 0.6));
-        const roll = clamp(v / 3, 0, 1), make = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
+        const roll = clamp(v / 3, 0, 1), type = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
         // The same note inside and out, a little duller through the floor. Its level was set by measure (docs/DATA.md): with
         // the hum that is left under it, as loud as the motors were before it, and a little less from 50 mph on. (At a walk
         // the tones lie below what the iron rings at: more of them, for the growl.)
         tgt(lid.frequency, inside ? 1250 : 1500, 0.2);
-        for (const s of osc) tgt(s.o.frequency, Math.max(GEAR * v * s.k * dop, 1), 0.05);
-        tgt(gears.gain, 0.3 + 0.7 * drive, 0.08); tgt(slots.gain, drive, 0.08);      // (no current, no field: the armatures are silent, the gears run on)
-        tgt(sing.gain, 0.05 * (0.88 + 3.2 * clamp((6 - v) / 4, 0, 1) + 0.5 * clamp(1 - Math.abs(v - 26) / 9, 0, 1)) * roll * (inside ? 1 : 1.7) * make * gain, 0.08);
+        frame++;
+        for (let i = 0; i < spots.n; i++) {
+          const f = Math.max(GEAR * v * spots.dop[i], 1), x = clamp(spots.x[i], -1, 1) * 0.9, p = places.get(spots.k[i]) || make(spots.k[i], f, x); p.at = frame;
+          tgt(p.og.frequency, f * p.turn, 0.05); tgt(p.os.frequency, f * p.turn * ARMATURE, 0.05); tgt(p.pan.pan, x, 0.08);
+          tgt(p.g.gain, spots.w[i] * (0.3 + 0.7 * drive), 0.08); tgt(p.s.gain, spots.w[i] * drive, 0.08);      // (no current, no field: the armatures are silent, the gears run on)
+        }
+        if (places.size > spots.n) for (const [k, p] of places) if (p.at !== frame) { stop(p); places.delete(k); }      // (behind now, or told as one with the rest)
+        tgt(sing.gain, 0.0597 * QUIET * (0.88 + 3.2 * clamp((6 - v) / 4, 0, 1) + 0.5 * clamp(1 - Math.abs(v - 26) / 9, 0, 1)) * roll * (inside ? 1 : 1.7) * type, 0.08);
         hum.set((6.1 * v + 34) * dop, 0.5, 1 + 3.5 * drive, (0.4 + 0.3 * clamp((6 - v) / 4, 0, 1)) * (inside ? 0.6 : 1) * (0.13 * drive * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll) * gain, 0.08);
       },
-      kill() { const t = ctx.currentTime; sing.gain.setTargetAtTime(0, t, 0.05); for (const s of osc) s.o.stop(t + 0.4); hum.kill(); setTimeout(() => sing.disconnect(), 700); } };
+      kill() { sing.gain.setTargetAtTime(0, ctx.currentTime, 0.05); for (const p of places.values()) stop(p); places.clear(); hum.kill(); setTimeout(() => sing.disconnect(), 700); } };
   }
   function noiseVoice(dest, type, f, q) {
     const s = noiseSrc(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -344,6 +382,8 @@ window.ElSound = (() => {
     else { try { if (matchMedia('(pointer: coarse)').matches) panning = 'stereo'; } catch (e) {} }
     const len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    // (the motors' tones, their partials' strengths as measured: 0, -9, -12, -11 and -12 dB the gears', -3 and -13 the armatures')
+    waves = [[0.64, 0.22, 0.16, 0.19, 0.16], [0.47, 0.15]].map((a) => ctx.createPeriodicWave(new Float32Array(a.length + 1), new Float32Array([0, ...a]), { disableNormalization: true }));
     oneBuf = ctx.createBuffer(1, 4096, ctx.sampleRate); oneBuf.getChannelData(0).fill(1);      // (the joints' exciter: jointVoice)
     try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
@@ -359,7 +399,7 @@ window.ElSound = (() => {
     ownPan = placer(0.8); ownPan.connect(master); ownBus = ctx.createGain();
     ownNear = ctx.createGain(); ownFar = ctx.createGain(); ownNear.gain.value = Math.SQRT1_2; ownFar.gain.value = 0;      // (SQRT1_2: as loud as the centred panner gave it)
     ownBus.connect(ownNear); ownNear.connect(master); ownBus.connect(ownFar); ownFar.connect(ownPan);
-    own = { motor: motorVoice(ownBus), squeal: fm(ownBus), flange: squealVoice(ownBus),
+    own = { motor: motorVoice(ownBus, master), squeal: fm(ownBus), flange: squealVoice(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
@@ -380,6 +420,7 @@ window.ElSound = (() => {
     tgt(cabin.frequency, inside ? 1500 : 18000, 0.15); tgt(outBus.gain, inside ? 0.55 : 1, 0.15);
     // traction motors and gears: the pitch is the speed, the loudness and the edge are the power taken
     const roll = clamp(v / 3, 0, 1);
+    placesOf(h, 0, inside, 14, 900, 0, 0, 1, 0);
     own.motor.set(v, h[EMERGENCY] > 0.5 ? 0 : pw, kind, inside, 1, 1, now, dt);
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
     tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
@@ -440,7 +481,7 @@ window.ElSound = (() => {
       if (!e) {
         e = { k, pan: placer(0.9, panning === 'HRTF' ? 'equalpower' : panning), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6, d };      // (HRTF given below to the nearest few)
         e.pan.connect(outBus);
-        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan, 2); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
+        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan, outBus); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
         if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest; its reverberation, shared by all the churches, is not placed
           const g = ctx.createGain(); g.gain.value = 1; g.connect(e.pan);
@@ -459,6 +500,7 @@ window.ElSound = (() => {
         if (curve > 0 && !e.squeal) e.squeal = squealVoice(e.pan);
         if (e.squeal) e.squeal.set(curve, tv, false, g, dop, now);
         tgt(e.roll.flt.frequency, (150 + 6 * tv) * dop); tgt(e.roll.g.gain, g * 1.0 * Math.pow(tv / 28, 1.1));
+        placesOf(h, id, false, 16, 800, d, pan, dop, tv > 0.05 ? fl >> 8 & 63 : 0);      // (a train at a stand has none)
         e.motor.set(tv, epw, ekind, false, g * 1.4, dop, now, dt);
         e.rumble.set(g * 0.55 * clamp(tv / 2.5, 0, 1) * Math.pow(clamp(tv / 26, 0.02, 1.6), 0.42) * 1.95, 0, tv, 0.65);
         e.run += tv * dt;
@@ -483,9 +525,9 @@ window.ElSound = (() => {
       if (!e) continue;
       if (!e.frog) e.frog = frogVoice(id ? e.pan : ownBus, !id);
       // the driven train's from within: through the floor from the truck beneath, and fainter from those behind; from outside, and
-      // another train's, held nearer than 17 m to what it is from there, as the joints' are: from beside the frog it went over full scale
-      if (!id) e.frog.hit(at, force(v) * (inside ? Math.min(1, 1.5 / (1 + d / 6)) : distGain(Math.max(d, 17), 14, 900) / Math.max(og, 1e-4)), v, inside, steel, 1, d, !inside);
-      else e.frog.hit(at, force(e.pv) * distGain(Math.max(d, 17), 16, 800), e.pv, false, 0, 1, d, !inside);
+      // another train's, held nearer than 22 m to what it is from there (the joints' from 17): from beside the frog it went over full scale
+      if (!id) e.frog.hit(at, force(v) * (inside ? Math.min(1, 1.5 / (1 + d / 6)) : distGain(Math.max(d, 22), 14, 900) / Math.max(og, 1e-4)), v, inside, steel, 1, d, !inside);
+      else e.frog.hit(at, force(e.pv) * distGain(Math.max(d, 22), 16, 800), e.pv, false, 0, 1, d, !inside);
     }
     if (own.frog && now > own.frog.last + 20) { own.frog.kill(); own.frog = null; }
     for (const [id, e] of ext) if (!live.has(id)) {
