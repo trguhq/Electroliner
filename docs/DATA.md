@@ -15326,3 +15326,20 @@ readout shows an open switch with a flash over it beside the speed, above the ba
 long as the controller's handle still stands from off (`HUD_CTL_HANDLE` of `HUD_CTL_HANDLES`), so that it runs down to
 nothing as the handle is brought back, and at off the breaker closes and the sign goes; sign and bar pulse together; the
 bar's name reads "breaker open" as before. With the advanced controls only: the lever never opens the breaker.
+
+### The gauge HUD's own board (29 December 2026; after 0.3.29)
+
+The owner, 29 December, of the HUD as first made (the cab's board seen head-on): "the gauge front panel should be
+rectangular (with the rounded edges) and regular and flat to the camera. can you either fix the box the gauges are in
+or make a special version just for the hud that is flat and symmetrical and looks professional?" The cab's board is as
+the photographs gave it: a plate drawn in at its lower right corner (0.160 against 0.1875 m, 0.190 against 0.205),
+bezels of 92, 89 and twice 77.5 mm, and no two centres on one line. Seen square-on that reads as a board seen askew.
+
+- **The HUD has a board of its own** (`build_gauge_hud`, `src/train.cpp`): the same four instruments made by the same
+  routine as the cab's (`cab_gauge`: bezel, throat, dial, figures, glass), each 90 mm in its bezel and 98 mm from the
+  middle both ways, in a square plate of 0.40 m with corners of 45 mm, a screw in each corner and at the middle of each
+  side; hands to match (`hudNeedle`). The cab's board is not changed.
+- **It stands as the cab's board stands** (`train_cab_board` gives how that is turned), so the light falls on it as on
+  the cab's, and it is seen along its own normal from 60 m, flat-on. The dials are lit and the hands point exactly as
+  the cab's do.
+- The notes above on what is drawn are otherwise as they were; the board is a square 0.30 of the picture's height.

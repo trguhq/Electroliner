@@ -343,10 +343,10 @@
   #update.on ~ #order { top: 64px; }
   body.phone #order { left: 8px; right: auto; top: 8px; margin: 0; max-width: calc(100% - 290px); font-size: 16px; }
   body.phone #update.on ~ #order { top: 74px; }
-  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, 0.30 of its height and 0.915 of that wide
+  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, a square 0.30 of the picture's height
      (src/sim.cpp, GAUGE_HUD_SHARE): the notice bar goes under it, and on a phone ends short of it */
   body.gauges:not(.phone) #order { top: calc(31.2vh + 12px); }
-  body.phone.gauges #order { max-width: min(calc(100% - 290px), calc(50% - 0.14 * var(--sh, 100vh) - 14px)); }
+  body.phone.gauges #order { max-width: min(calc(100% - 290px), calc(50% - 0.15 * var(--sh, 100vh) - 14px)); }
   body.phone #update .re { padding: 10px 18px; font-size: 17px; }
   body.phone #update .x { width: 40px; height: 40px; font-size: 28px; }
   #pick { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 50; }

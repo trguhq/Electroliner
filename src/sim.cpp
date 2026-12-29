@@ -4317,11 +4317,14 @@ void sim_draw(int w, int h) {
     // panel", "orthographic that's even better"): the eye stands GAUGE_HUD_FROM = 60 m off, from where the bezels' and the dials'
     // depth shifts nothing by more than 0.04 mm at the board's edge, a fiftieth of a pixel. (At 3 m, as first made, 0.8 mm.)
     if (gauge_hud_shown() && g->meshes.gaugeBoard.id) {
-        const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_SHARE = 0.30, GAUGE_HUD_TOP = 0.012;
-        const Placement p = train_body_placement(t, rd, 0);
-        auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
-        V3 c, r, u, n; double hw, hh; train_cab_board(c, r, u, n, hw, hh);
-        View hv; hv.r = W(r); hv.u = W(u); hv.b = W(n); hv.eye = p.o + W(c) + hv.b * GAUGE_HUD_FROM; hv.tanW = hv.tanH = 4; hv.nearZ = 0.1; hv.farZ = 200;
+        // The board is the HUD's own (train.h, train_hud_gauge: a square plate, the four gauges of one size on an even square),
+        // stood as the cab's board stands, so that the light falls on it as it does there.
+        const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_SHARE = 0.30, GAUGE_HUD_TOP = 0.012, hh = TRAIN_HUD_HALF;
+        const Placement car = train_body_placement(t, rd, 0);
+        auto W = [&](V3 q) { return car.x * q.x + car.y * q.y + car.z * q.z; };
+        V3 c, r, u, n; train_cab_board(c, r, u, n);
+        const Placement p = {car.o + W(c), W(r), W(u), W(n)};      // the board's own frame in the world
+        View hv; hv.r = p.x; hv.u = p.y; hv.b = p.z; hv.eye = p.o + hv.b * GAUGE_HUD_FROM; hv.tanW = hv.tanH = 4; hv.nearZ = 0.1; hv.farZ = 200;
         float envHud[ENV_FLOATS]; memcpy(envHud, env, sizeof(env));
         const double f5 = GAUGE_HUD_SHARE * GAUGE_HUD_FROM / hh, nearH = GAUGE_HUD_FROM * 0.9, farH = GAUGE_HUD_FROM * 1.1;      // (wide of the board by a tenth of the way each side: the software renderer keeps a hundredth clear of its near plane)
         envHud[5] = (float)f5; envHud[0] = (float)(f5 * h / w);
@@ -4329,17 +4332,16 @@ void sim_draw(int w, int h) {
         envHud[10] = (float)((farH + nearH) / (nearH - farH)); envHud[14] = (float)(2 * farH * nearH / (nearH - farH));
         gfx_layer(envHud);
         const int cabF = g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM, dialF = g->gaugeLight || g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM;
-        draw(hv, g->meshes.gaugeBoard, p, false, cabF); draw(hv, g->meshes.dials, p, false, dialF);
+        draw(hv, g->meshes.gaugeBoard, p, false, cabF); draw(hv, g->meshes.hudDials, p, false, dialF);
         double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
         double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
         if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }
         CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, hand);
         for (int k = 0; k < nh; k++) {
-            V3 gc, gr, gu; double rad; if (!train_cab_gauge(hand[k].gauge, gc, gr, gu, rad)) continue;
-            const double a = hand[k].a; const V3 gn = cross(gr, gu), d = gu * m_cos(a) + gr * m_sin(a), s2 = gr * m_cos(a) - gu * m_sin(a);
-            draw(hv, g->meshes.needle[hand[k].mesh], Placement{p.o + W(gc + gn * hand[k].lift), W(s2) * rad, W(d) * rad, W(gn) * rad}, false, dialF);
+            const double a = hand[k].a; const V3 piv = train_hud_gauge(hand[k].gauge);
+            draw(hv, g->meshes.hudNeedle[hand[k].mesh], Placement{p.o + p.x * piv.x + p.y * piv.y + p.z * (piv.z + hand[k].lift), p.x * m_cos(a) - p.y * m_sin(a), p.y * m_cos(a) + p.x * m_sin(a), p.z}, false, dialF);
         }
-        draw(hv, g->meshes.dials, p, true, dialF);       // (the dials' glasses)
+        draw(hv, g->meshes.hudDials, p, true, dialF);       // (the dials' glasses)
     }
     gfx_end();
 }

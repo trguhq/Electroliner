@@ -835,9 +835,12 @@ static void test_gauge_hud() {
     sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1); sim_step(0.05);
     CHECK(s.hud[HUD_GAUGES] == 0, "the gauge HUD is off until it is switched on");
     sim_gauge_hud(true); sim_step(0.05);
-    V3 c, r, u, n; double hw, hh; train_cab_board(c, r, u, n, hw, hh);
+    V3 c, r, u, n; train_cab_board(c, r, u, n); const V3 a = train_hud_gauge(0), b = train_hud_gauge(1), d = train_hud_gauge(2), e = train_hud_gauge(3);
     CHECK(s.hud[HUD_GAUGES] == 1 && s.meshes.gaugeBoard.id != 0 && s.meshes.gaugeBoard.nOpaque > 0, "switched on, the Electroliner's gauge board is in the picture");
-    CHECK(m_abs(dot(r, u)) < 1e-9 && m_abs(dot(cross(r, u), n) - 1) < 1e-9 && hw > 0.15 && hh > 0.15, "the board's frame is square and its own (%.3f by %.3f m)", 2 * hw, 2 * hh);
+    CHECK(m_abs(dot(r, u)) < 1e-9 && m_abs(dot(cross(r, u), n) - 1) < 1e-9, "the cab's board's frame is square, and the view along its own normal");
+    CHECK(s.meshes.hudDials.id != 0 && s.meshes.hudNeedle[0].id != 0 && m_abs(b.x - e.x) < 1e-9 && m_abs(d.x + e.x) < 1e-9 && m_abs(d.y - e.y) < 1e-9 && m_abs(a.x - d.x) < 1e-9 && b.y > 0.05 && e.y < -0.05 && b.x > 0.05,
+          "the HUD's own board has its four gauges on an even square about its middle (the speedometer's pivot at %.3f, %.3f)", b.x, b.y);
+    { V3 gc, gr, gu; double rad; train_cab_gauge(0, gc, gr, gu, rad); CHECK(length(gc - a) > 0.5, "and the cab's own gauges are where they were (the HUD's board leaves their pivots alone)"); }
     sim_consist(4); sim_configure(3, 0, 1950, 157, 9 * 3600, 1); sim_step(0.05);
     CHECK(s.hud[HUD_GAUGES] == 0, "a train of coaches has no gauge HUD");
     sim_gauge_hud(false); sim_consist(0);

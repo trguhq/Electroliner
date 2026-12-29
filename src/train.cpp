@@ -1061,7 +1061,9 @@ static void nose_passengers(MeshBuilder& mb, Col wallLo, Col wallHi, Col part, C
 // its hands are drawn to, in the front section's coordinates. 0 ammeter, 1 speedometer, 2 main reservoir, 3 the duplex
 // gauge (brake cylinder and brake pipe).
 static V3 GAUGE_C[4], GAUGE_R, GAUGE_U, GAUGE_O, GAUGE_N; static double GAUGE_LEN[4];
-void train_cab_board(V3& c, V3& right, V3& up, V3& out, double& halfW, double& halfH) { c = GAUGE_O; right = GAUGE_R; up = GAUGE_U; out = GAUGE_N; halfW = 0.1875; halfH = 0.205; }
+void train_cab_board(V3& c, V3& right, V3& up, V3& out) { c = GAUGE_O; right = GAUGE_R; up = GAUGE_U; out = GAUGE_N; }
+static V3 HUD_PIV[4];
+V3 train_hud_gauge(int k) { return HUD_PIV[k & 3]; }
 bool train_cab_gauge(int k, V3& c, V3& right, V3& up, double& r) {
     if (k < 0 || k > 3) return false;
     c = GAUGE_C[k]; right = GAUGE_R; up = GAUGE_U; r = 1; return true;       // (the hands are built to their size)
@@ -1247,7 +1249,6 @@ void train_cab_fan(V3& c, V3& r, V3& u, V3& n) { c = CAB_FAN[0]; r = CAB_FAN[1];
 static Mesh build_cab(TrainMeshes& M) {
     Mesh* dials = &M.dials; Mesh* knob = M.cabKnob; Mesh* lamp = M.cabLamp; Mesh* lit = &M.cabLit;
     MeshBuilder mb, gb;          // gb: the dials' faces and their glasses, lit from within after dark
-    MeshBuilder hb;              // the gauge board by itself (its plate, screws and bezels over again), for the gauge HUD
     MeshBuilder kb[2], lb[2], nb;    // the cab light's switch knob and its lamp, each off and on; nb: the cab over again, as its own lamp lights it after dark
     MeshBuilder gk[2], sb[2], ft[2], fb, fz;      // the gauge light's knob, the signal's button, the fan's toggle, each off and on; the fan's blades, and their blur
     const NoseRoom R = nose_room(); const double mid = R.mid;
@@ -1312,13 +1313,6 @@ static Mesh build_cab(TrainMeshes& M) {
         const double sc[8][2] = {{-0.172, 0.190}, {0.006, 0.193}, {0.168, 0.176}, {-0.178, 0.0}, {0.172, -0.004}, {-0.166, -0.188}, {0.0, -0.186}, {0.140, -0.174}};
         for (int k = 0; k < 8; k++) cab_screw(mb, G.at(sc[k][0], sc[k][1]), G.r, G.u, 0.0058, scale(board, 0.94), 0.9 * k, 8);
         for (int k = 0; k < 4; k++) cab_gauge(mb, gb, G.moved(gauge[k][0], gauge[k][1]), k, gauge[k][2]);
-        {   // the same board for the gauge HUD: the plate, its screws and the bezels (the dials and the hands are the cab's own)
-            MeshBuilder none;
-            cab_plate_holes(hb, G, pt, n, hole, 0.007, -0.004, board);
-            cab_slab(hb, G, pt, n, -0.004, 0, 0.0012, board, scale(board, 1.12), scale(board, 0.78), scale(board, 0.6), false);
-            for (int k = 0; k < 8; k++) cab_screw(hb, G.at(sc[k][0], sc[k][1]), G.r, G.u, 0.0058, scale(board, 0.94), 0.9 * k, 8);
-            for (int k = 0; k < 4; k++) cab_gauge(hb, none, G.moved(gauge[k][0], gauge[k][1]), k, gauge[k][2]);
-        }
         {   // the train telephone's box stands on the board's housing (801 has it): black, with its yellow label
             const CabFrame T = G.moved(-0.030, 0.213, -0.004);
             cab_rbox(mb, T, 0, 0.234, 0, 0.190, 0, 0.085, 0.014, 0.004, rgb(0.07, 0.07, 0.075), 0.75, 0.42, &R.wr[0]);
@@ -1656,12 +1650,37 @@ static Mesh build_cab(TrainMeshes& M) {
     M.fanBlades = fb.finish(); M.fanBlur = fz.finish();
     *lit = nb.finish();
     *dials = gb.finish();
-    cab_daylight(hb); M.gaugeBoard = hb.finish();
     return mb.finish();
 }
 // A gauge's hand, of length 1 up its own y from the pivot, to be scaled by the length the gauge gives: 0 the ammeter's black
 // pointer with its spade tip (it comes out from under the movement's cover), 1 the speedometer's white one with its black
 // boss, 2 and 3 an air gauge's black and red hands, each with the broad tail that balances it.
+static Mesh build_needle(int kind);
+// The gauge HUD's board (train.h, train_hud_gauge): the cab's four instruments made again by the same routine (cab_gauge), each
+// HUD_R in its bezel and HUD_STEP from the middle both ways, in a square plate of TRAIN_HUD_HALF with rounded corners, a screw
+// in each corner and at the middle of each side. (The owner, 29 December 2026: "the gauge front panel should be rectangular
+// (with the rounded edges) and regular and flat to the camera ... a special version just for the hud that is flat and
+// symmetrical and looks professional".) Made after the cab and its hands: cab_gauge and build_needle leave the cab's pivots
+// and hand lengths behind them, which are put back.
+static void build_gauge_hud(TrainMeshes& M) {
+    const double HUD_R = 0.090, HUD_STEP = 0.098, H = TRAIN_HUD_HALF;
+    V3 keepC[4]; double keepL[4]; for (int k = 0; k < 4; k++) { keepC[k] = GAUGE_C[k]; keepL[k] = GAUGE_LEN[k]; }
+    const CabFrame F = {V3{0, 0, 0}, V3{1, 0, 0}, V3{0, 1, 0}, V3{0, 0, 1}};
+    const Col board = rgb(0.71, 0.67, 0.54);
+    const double at[4][2] = {{-HUD_STEP, HUD_STEP}, {HUD_STEP, HUD_STEP}, {-HUD_STEP, -HUD_STEP}, {HUD_STEP, -HUD_STEP}};      // ammeter, speedometer, main reservoir, duplex: as on the cab's board
+    double hole[4][3]; for (int k = 0; k < 4; k++) { hole[k][0] = at[k][0]; hole[k][1] = at[k][1]; hole[k][2] = HUD_R * 0.90; }
+    MeshBuilder pb, db;
+    double pt[40][2]; const int n = cab_rrect(pt, -H, -H, H, H, 0.045, 6);
+    cab_plate_holes(pb, F, pt, n, hole, 0, 0, board);
+    cab_slab(pb, F, pt, n, -0.004, 0, 0.0012, board, scale(board, 1.12), scale(board, 0.78), scale(board, 0.6), false);
+    const double S = H - 0.017;
+    const double sc[8][2] = {{-S, S}, {0, S}, {S, S}, {-S, 0}, {S, 0}, {-S, -S}, {0, -S}, {S, -S}};
+    for (int k = 0; k < 8; k++) cab_screw(pb, F.at(sc[k][0], sc[k][1]), F.r, F.u, 0.0058, scale(board, 0.94), 0.9 * k, 8);
+    for (int k = 0; k < 4; k++) { cab_gauge(pb, db, F.moved(at[k][0], at[k][1]), k, HUD_R); HUD_PIV[k] = GAUGE_C[k]; }
+    cab_daylight(pb); cab_daylight(db); M.gaugeBoard = pb.finish(); M.hudDials = db.finish();
+    for (int k = 0; k < 4; k++) M.hudNeedle[k] = build_needle(k);      // (to the lengths cab_gauge has just set)
+    for (int k = 0; k < 4; k++) { GAUGE_C[k] = keepC[k]; GAUGE_LEN[k] = keepL[k]; }
+}
 static Mesh build_needle(int kind) {
     MeshBuilder mb; const V3 n = {0, 0, 1}; const double L = GAUGE_LEN[kind == 3 ? 3 : kind];
     auto poly = [&](const double (*q)[2], int m, Col c, double z) { u32 v = (u32)mb.v.n; for (int k = 0; k < m; k++) mb.vert(V3{q[k][0], q[k][1], z}, n, c); for (int k = 1; k + 1 < m; k++) mb.tri(v, v + (u32)k, v + (u32)k + 1); };
@@ -2019,6 +2038,7 @@ void train_build(TrainMeshes& m) {
     m.interiorIn = build_interior(0, true);
     m.cab = build_cab(m);
     for (int k = 0; k < 4; k++) m.needle[k] = build_needle(k);
+    build_gauge_hud(m);
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;
     Col steel = rgb(0.30, 0.30, 0.31), tyre = rgb(0.42, 0.42, 0.44);
