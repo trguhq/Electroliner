@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-212 landmarks: A 95, A+B 28, B 89.
+216 landmarks: A 99, A+B 28, B 89.
 
 ## Modelled in their own code
 
@@ -62,22 +62,27 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Aragon Ballroom | **A** | `src/uptown.cpp` (its own model) | A 100% | A 53%, B 47% | `data/prominent.json` |
 | Riviera Theatre | **A** | `src/uptown.cpp` (its own model) | A 100% | A 70%, B 30% | `data/prominent.json` |
 | Uptown National Bank Building (built as Sheridan Trust and Savings Bank) | **A** | `src/uptown.cpp` (its own model) | A 100% | A 52%, B 48% | `data/prominent.json` |
+| Cities Service oil tank, Briergate (northern) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/stations.json` |
+| Cities Service oil tank, Briergate (southern) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/stations.json` |
 | Fort Sheridan Water Tower | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
 | Highland Park Water Tower | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
+| Lockwood Oil tank, Kenosha (northern) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/stations.json` |
+| Lockwood Oil tank, Kenosha (southern) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/stations.json` |
 | Northfield water tower (Tower Road) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
 | Racine water works standpipe (Perry Avenue) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
 | Town of Lake Water Tower and Municipal Building | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 49%, B 51% | `data/prominent_wis.json` |
 | Sheridan Plaza Hotel | **A** | `src/wilson.cpp` (its own model) | A 100% | A 61%, B 39% | `data/prominent.json` |
 | Wilson Shops and Lower Wilson yard | **A** | `src/wilson.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
 | Wrigley Field | **A** | `src/wrigley.cpp` (the ballpark) | A 100% | A 26%, B 74% | `data/prominent.json` |
-| Basilica of St. Josaphat | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent_wis.json` |
-| Madonna della Strada Chapel, Loyola University | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | A 39%, B 61% | `data/prominent.json` |
-| St. Ignatius Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent.json` |
-| St. Ita's Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent.json` |
-| St. Michael's Church (Old Town) | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent.json` |
-| St. Stanislaus Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent_wis.json` |
-| St. Stephen Evangelical Lutheran Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent_wis.json` |
-| St. Vincent de Paul Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 69%, B 31% | B 100% | `data/prominent.json` |
+| Basilica of St. Josaphat | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent_wis.json` |
+| Madonna della Strada Chapel, Loyola University | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | A 39%, B 61% | `data/prominent.json` |
+| St. Ignatius Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent.json` |
+| St. Ita's Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent.json` |
+| St. Michael's Church (Old Town) | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent.json` |
+| St. Peter's Catholic Church, Skokie (Niles Center) | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent.json` |
+| St. Stanislaus Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent_wis.json` |
+| St. Stephen Evangelical Lutheran Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent_wis.json` |
+| St. Vincent de Paul Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent.json` |
 | Isabella Building | **B** | `src/dexter_isabella.cpp` (its own model) | B 100% | B 100% | `data/demolished.json` |
 | Wirt Dexter Building | **B** | `src/dexter_isabella.cpp` (its own model) | B 100% | B 100% | `data/demolished.json` |
 | Field Building | **B** | `src/field_onelasalle.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
@@ -90,6 +95,8 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Civic Opera Building (called Kemper Insurance Building from 1949) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | Morrison Hotel (tower) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | North Side Sewage Treatment Works - Pump and Blower House | **B** | `src/sewage_works.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
+| G. D. Searle & Co. headquarters and laboratories | **B** | `src/skokie.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
+| Niles Township High School | **B** | `src/skokie.cpp` (its own model) | B 100% | A 7%, B 93% | `data/prominent.json` |
 
 ## Drawn from their records' tiers alone
 
@@ -140,14 +147,13 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Lake View Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | McCormick Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | Monroe Building | **A+B** | from its record's tiers | A 80%, B 20% | A 80%, B 20% | `data/grantpark.json` |
-| Niles Township High School | **A+B** | from its record's tiers | A 48%, B 52% | A 48%, B 52% | `data/prominent.json` |
 | Peoples Gas Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | Railway Exchange Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | Skokie Shops (Chicago Rapid Transit / CTA) | **A+B** | from its record's tiers | A 78%, B 22% | A 78%, B 22% | `data/prominent.json` |
 | Standard Oil Company (Indiana) Building | **A+B** | from its record's tiers | A 54%, B 46% | A 54%, B 46% | `data/grantpark.json` |
 | Stevens Hotel | **A+B** | from its record's tiers | A 29%, B 71% | A 29%, B 71% | `data/grantpark.json` |
 | University Club of Chicago | **A+B** | from its record's tiers | A 77%, B 23% | A 77%, B 23% | `data/grantpark.json` |
-| Waukegan Township High School | **A+B** | from its record's tiers | A 80%, B 20% | A 80%, B 20% | `data/prominent_north.json` |
+| Waukegan Township High School | **A+B** | from its record's tiers | A 79%, B 21% | A 79%, B 21% | `data/prominent_north.json` |
 | Willoughby Tower | **A+B** | from its record's tiers | A 61%, B 39% | A 61%, B 39% | `data/grantpark.json` |
 | Zion-Benton Township High School | **A+B** | from its record's tiers | A 29%, B 71% | A 29%, B 71% | `data/prominent_north.json` |
 | Abbott Laboratories North Chicago plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
@@ -170,7 +176,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Federal Building and U.S. Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | First National Bank Building (1903) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | First Wisconsin National Bank Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
-| G. D. Searle & Co. headquarters and laboratories | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Grand Central Station (head house, clock tower and train shed) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Great Lakes Naval Hospital, main building (Building 1H) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Great Lakes Naval Training Station Building 1 (Administration Building) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
@@ -183,7 +188,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Hotel Sherman (Sherman House, 1911 building and 1925 annex) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Hotel Waukegan | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | J. I. Case Co. main works | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
-| John Crerar Library | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| John Crerar Library | **B** | from its record's tiers | A 4%, B 96% | A 4%, B 96% | `data/demolished.json` |
 | Karcher Hotel | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Kenosha County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | L. Teweles Seed Co. warehouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
@@ -215,7 +220,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Shiloh House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Simmons Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | St. Mary's Mission Seminary, Techny (Society of the Divine Word) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
-| St. Peter's Catholic Church, Skokie (Niles Center) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Steuben Club Building (188 West Randolph) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
 | The Fair (department store) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | The Moody Memorial Church | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
@@ -226,4 +230,4 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Wisconsin Gas Building (Milwaukee Gas Light Co.) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Telephone Company Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Tower (Mariner Tower until 1939) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
-| Zion Hotel (Elijah Hospice) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Zion Hotel (Elijah Hospice) | **B** | from its record's tiers | A 3%, B 97% | A 3%, B 97% | `data/prominent_north.json` |
