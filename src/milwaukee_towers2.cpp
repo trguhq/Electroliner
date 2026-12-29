@@ -93,6 +93,22 @@ void opening(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, do
     face(mb, w.W(s0, y1, d), w.W(s1, y1, d), w.W(s1, y1, d - in), w.W(s0, y1, d - in), scale(wallc, 0.58), UP * -1.0);
     face(mb, w.W(s0, y0, d), w.W(s1, y0, d), w.W(s1, y0, d - in), w.W(s0, y0, d - in), scale(wallc, 1.02), UP);
 }
+// What lies flat on a wall, d out of it and `up` layers up (gfx.h, marks): its two ends' marks m0 and m1. So marked, a
+// window's glass, its bar and its sill are blended away where they get finer than the picture's points, and do not flicker.
+void laid(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, int up, Col c, int m0, int m1) {
+    const V3 n0 = marked(w.n, m0 ? m0 : up), n1 = marked(w.n, m1 ? m1 : up); const double q = d + 0.012 * up;
+    V3 a = w.W(s0, y0, q), b = w.W(s1, y0, q), cc = w.W(s1, y1, q), e = w.W(s0, y1, q);
+    const bool flip = dot(cross(cc - a, e - b), w.n) < 0;
+    u32 i = mb.vert(a, n0, c); mb.vert(b, n1, c); mb.vert(cc, n1, c); mb.vert(e, n0, c);
+    if (flip) { mb.tri(i, i + 2, i + 1); mb.tri(i, i + 3, i + 2); } else { mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3); }
+}
+// a window's pane in a wall of colour wallc, by the kind of its row (WIN_HOUSE, WIN_FLAT ...): g its glass, whose red is its
+// shade and whose alpha its lamp's threshold
+void pane(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, int kind, Col g, Col wallc) {
+    const int m = WIN_PANE + 2 * kind, far = w.t.z * w.n.x - w.t.x * w.n.z > 0 ? 1 : 0;
+    const int wc = (int)(wallc.r * 31 / 255.0 + 0.5) << 11 | (int)(wallc.g * 63 / 255.0 + 0.5) << 5 | (int)(wallc.b * 31 / 255.0 + 0.5);
+    laid(mb, w, s0, s1, y0, y1, d, 2, Col{(u8)m_min(g.r, 62), (u8)(wc >> 8), (u8)(wc & 255), g.a}, m + 1 - far, m + far);
+}
 // a solid of revolution about the upright through (u, v): rings of n sides, radius r[i] at height y[i]
 void lathe(MeshBuilder& mb, double u, double v, const double* y, const double* r, int nr, int n, Col c, double nl = 1, double rot = 0) {
     for (int i = 0; i + 1 < nr; i++)
@@ -166,7 +182,8 @@ Col (*TONE)(double y) = nullptr;                // the wall's colour at a height
 // window to each storey k0..k1 (floors numbered from 1) of each column of cl that stands clear inside the stretch and
 // between y0 and y1. kind 0: each window punched by itself (its reveals, a stone sill, the sashes' meeting rail); kind 1:
 // the column a recess `rec` deep that runs up through the storeys between unbroken piers, a spandrel of `spanc` under
-// every window. Far off the wall whole and the panes on its face, a pane to every three storeys.
+// every window. Far off the wall whole and the panes on its face, a pane to every three storeys. The panes, their bars
+// and the punched windows' sills carry the windows' marks (gfx.h), a row's kind HOUSE for punched windows and FLAT for strips.
 void wins(MeshBuilder& mb, const Wall& w, double a0, double s0, double s1, double y0, double y1, const Cols& cl, const Floors& fl, int k0, int k1,
           int kind, double rec, Col spanc, Col sillc, double share) {
     if (y1 <= y0 + 0.01 || s1 <= s0 + 0.01) return;
@@ -184,7 +201,7 @@ void wins(MeshBuilder& mb, const Wall& w, double a0, double s0, double s1, doubl
             for (int k = ja; k <= jb; k += 3) {              // (a pane as large as its three storeys' glass together, so the face keeps its tone)
                 const int k2 = k + 2 <= jb ? k + 2 : jb;
                 const double g0 = fl.F[k - 1] + fl.wy0, g1 = fl.F[k2 - 1] + fl.wy1, cut = (g1 - g0 - (k2 - k + 1) * (fl.wy1 - fl.wy0)) / 2;
-                rect(mb, w, m - hw, m + hw, g0 + cut, g1 - cut, 0.12, office(id, (int)(cl.c[ci[q]] * 2 + 400), k, share));
+                pane(mb, w, m - hw, m + hw, g0 + cut, g1 - cut, 0, kind == 1 ? WIN_FLAT : WIN_HOUSE, office(id, (int)(cl.c[ci[q]] * 2 + 400), k, share), TONE((g0 + g1) / 2));
             }
         }
         return;
@@ -211,15 +228,17 @@ void wins(MeshBuilder& mb, const Wall& w, double a0, double s0, double s1, doubl
         }
         for (int k = ja; k <= jb; k++) {
             const double g0 = fl.F[k - 1] + fl.wy0, g1 = fl.F[k - 1] + fl.wy1;
-            rect(mb, w, a, b, g0, g1, dr - (kind == 1 ? 0.05 : 0), office(id, rid, k, share));
+            const Col gl = office(id, rid, k, share);
+            pane(mb, w, a, b, g0, g1, dr - (kind == 1 ? 0.07 : 0.024), kind == 1 ? WIN_FLAT : WIN_HOUSE, gl, TONE((g0 + g1) / 2));
             if (kind == 0) {
                 const Col cm = scale(TONE((g0 + g1) / 2), 0.78);
                 face(mb, w.W(a, g0, 0), w.W(a, g1, 0), w.W(a, g1, dr), w.W(a, g0, dr), cm, w.t);
                 face(mb, w.W(b, g0, 0), w.W(b, g1, 0), w.W(b, g1, dr), w.W(b, g0, dr), cm, w.t * -1.0);
                 face(mb, w.W(a, g1, 0), w.W(b, g1, 0), w.W(b, g1, dr), w.W(a, g1, dr), scale(cm, 0.75), UP * -1.0);
-                block(mb, w, a - 0.06, b + 0.06, g0 - 0.16, g0, dr, 0.05, sillc, false);       // the sill
+                face(mb, w.W(a, g0, 0), w.W(b, g0, 0), w.W(b, g0, dr), w.W(a, g0, dr), sillc, UP);
+                laid(mb, w, a - 0.06, b + 0.06, g0 - 0.16, g0, 0, 1, TONE(g0), WIN_FRAME, WIN_FRAME);       // the stone sill
             }
-            const double ym = (g0 + g1) / 2; rect(mb, w, a, b, ym - 0.035, ym + 0.035, dr + (kind == 1 ? -0.03 : 0.03), K(0.30, 0.29, 0.27));   // the sashes' meeting rail
+            const double ym = (g0 + g1) / 2; laid(mb, w, a, b, ym - 0.035, ym + 0.035, dr - (kind == 1 ? 0.07 : 0.024), 3, gl, kind == 1 ? WIN_BAR : WIN_BAR + 1, kind == 1 ? WIN_BAR : WIN_BAR + 1);   // the sashes' meeting rail
             if (k < jb) {
                 const double g2 = fl.F[k] + fl.wy0;
                 if (kind == 1) rect(mb, w, a, b, g1, g2, dr, spanc); else rectg(mb, w, a, b, g1, g2, 0, TONE(g1), TONE(g2));
