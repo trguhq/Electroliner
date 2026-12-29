@@ -7,7 +7,9 @@
 现有的地标模型只是临时替代，会尽力逐步改进。
 这里追求的是接近乘坐这列火车的体验，而不是做出完美的模型。
 
-免费游玩，可按自己的需要自由修改（须遵守 GPL 许可证），永远免费。献给我们深爱的 Electroliner。
+免费游玩，可按自己的非商业需要自由修改（须遵守知识共享 [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可协议），永远免费。献给我们深爱的 Electroliner。
+
+出现的商标和商号并不表示与如今的商标持有人有任何关系。与 Illinois Railway Museum 无关联。
 
 建议和修正请发送至 suggest@electroliner.dev
 

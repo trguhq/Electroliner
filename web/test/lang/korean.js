@@ -16,7 +16,6 @@ window.ElWords = {
   "time.pm_card": "오후{time}",
   "time.am_alone": "오전",
   "time.pm_alone": "오후",
-  "title.simulator": "Chicago North Shore & Milwaukee 시뮬레이터",
   "title.start": "시작",
   "title.settings": "설정",
   "title.help": "도움말",

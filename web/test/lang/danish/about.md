@@ -7,7 +7,9 @@ Der er brugt generativ AI. Bygningerne er rekonstrueret ud fra offentlige regist
 større eller mindre (u)nøjagtighed. De nuværende modeller af kendte bygninger er foreløbige og bliver forbedret
 hen ad vejen. Meningen er at komme tæt på oplevelsen af toget, ikke at lave en perfekt model.
 
-Gratis at spille, frit at ændre til eget brug (på GPL-licensens vilkår), altid gratis. Af kærlighed til Electroliner.
+Gratis at spille, frit at ændre til eget ikke-kommercielt brug (på vilkårene i Creative Commons-licensen [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), altid gratis. Af kærlighed til Electroliner.
+
+Varemærker og firmanavne indebærer ingen forbindelse til nutidens varemærkeindehavere. Ikke tilknyttet Illinois Railway Museum.
 
 Forslag og rettelser kan sendes til suggest@electroliner.dev
 
