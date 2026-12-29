@@ -81,6 +81,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_NILES_HIGH || md.kind == MODEL_SEARLE) skokie_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_HOLY_NAME) holy_name_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_MKE_CITY_HALL || md.kind == MODEL_WIS_TELEPHONE || md.kind == MODEL_WIS_TOWER) milwaukee_towers1_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_SCHROEDER || md.kind == MODEL_GAS_LIGHT || md.kind == MODEL_GESU) milwaukee_towers2_model(mb, t, md, mc, close, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;

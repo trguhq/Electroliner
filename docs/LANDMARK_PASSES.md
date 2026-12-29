@@ -171,7 +171,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Chicago Mercantile Exchange Building (1927) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Chicago Stock Exchange Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Chicago and North Western Terminal (head house) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
-| Church of the Gesu (Marquette University) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | City Hall Square Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Columbus Memorial Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Dearborn Station train shed | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
@@ -187,7 +186,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Great Northern Office and Theatre Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Horlick Malted Milk Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Hotel LaSalle | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
-| Hotel Schroeder | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Hotel Sherman (Sherman House, 1911 building and 1925 annex) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Hotel Waukegan | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | J. I. Case Co. main works | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |

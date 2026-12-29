@@ -326,75 +326,118 @@
   "made_by": "B",
   "name_today": "Hilton Milwaukee City Center",
   "address": "509 W Wisconsin Ave, Milwaukee WI",
-  "lat": 43.03838,
-  "lon": -87.91795,
-  "coord_basis": "OSM building way 397175677 (centre 43.03831, -87.91818, which includes the west wing of 2000); point moved 20 m east to the 1928 tower [estimated]",
+  "lat": 43.0384321,
+  "lon": -87.9179225,
+  "coord_basis": "the middle of the plan of 1928, 48.4 by 60.8 m: OpenStreetMap's building parts (ways 701377790 to 701377799) without the wing of 2000 on 6th Street, which the county's lidar survey fits within half a metre; the grid lies 0.36 degrees south of east",
   "year": 1928,
   "demolished": null,
   "height_m": 83.5,
-  "top_m": 83.5,
+  "top_m": 83.7,
   "storeys": 25,
   "plan": {
-   "ew_m": 60,
-   "ns_m": 60,
-   "shape": "four-storey base filling the east part of the half block, set-back tower above",
-   "note": "height 274 ft / 83.5 m and 25 storeys sourced (Wikipedia, OSM). Base of 4 storeys and setbacks at the 6th and 20th floors sourced (Wisconsin Historical Society via search); footprint of the 1928 building ESTIMATED from the OSM outline less the 2000 wing (the 1951 air photo shows a car park on the 6th Street side)."
+   "ew_m": 48.4,
+   "ns_m": 60.8,
+   "shape": "an H over a stone base of five storeys: a bar of eighteen storeys along Wisconsin Avenue (48.4 by 14.4 m) and one along the alley to the south (42.9 by 14.1 m), joined by a spine of twenty-four storeys (16.1 m wide) that ends in a tower of twenty-five over each bar",
+   "note": "The plan is OpenStreetMap's building parts and the roofs the county's lidar survey of 2020 over the 5th Street sidewalk (182.5 m above the sea): the base 20.0 m on 5th Street and 24.5 m west of the spine, the bars 57.6 m, the spine 76.8 m, the towers' roofs 82.9 m and their parapets 83.7 m (the cited 274 ft, 83.5 m). The storeys follow from the roofs: 2.89 m from the sixth to the eighteenth, 3.2 m from the nineteenth to the twenty-fourth [their number counted on the nomination's photograph of the 5th Street front]. In 1950 lower buildings stood against the west side (the air photographs of 1937 and 1956) and an alley ran along the south side; the wing on 6th Street dates from 2000."
   },
-  "description": "Holabird & Roche, opened 1928: the largest hotel in Milwaukee. Four-storey limestone-clad base, brick tower in three stages with setbacks at the 6th and 20th floors, carved limestone panels at the corners and cornices. One block north-east of the North Shore terminal: the tallest thing beside the train as it came off the viaduct. The 400 ft television mast on the roof dates from 1953 and must NOT be modelled.",
+  "description": "Holabird & Roche (Chicago), 1927-28, for Walter Schroeder: the largest hotel in Wisconsin, twenty-five storeys and 274 ft. A base of five storeys in limestone with carved panels, red-brown brick above with limestone bands at the top of each part: two bars of eighteen storeys joined by a taller spine with a tower at either end. HOTEL SCHROEDER stood in two lines of large letters on the south tower's top storey, facing the North Shore terminal a block away. One block north-east of the terminal: the tallest thing beside the train as it came off the viaduct. The television mast on the roof dates from 1953 and is not modelled.",
   "side_of_track": "east",
   "distance_m": 150,
   "confidence": 4,
   "sources": [
    "https://en.wikipedia.org/wiki/Hilton_Milwaukee_City_Center",
-   "https://wisconsinhistory.org/Records/Property/HI41850",
-   "https://www.openstreetmap.org/way/397175677"
+   "https://wisconsinhistory.org/Records/Property/HI41850 (the state's survey: the limestone base, the H-shaped plan, the east entrance under a marquee; photographs)",
+   "https://wisconsinhistory.org/record/national-register/NR2798/509-w-wisconsin-ave (National Register, listed 9 May 2024: the photographs of the north, east and south fronts)",
+   "https://content.mpl.org/digital/collection/HstoricPho/id/9696 (Milwaukee Public Library: the hotel over the North Shore station, April 1938, the sign on the south tower; id 9657 the same month from 5th Street; id 9697 in colour, February 1959; id 9684, October 1962; id 3708, November 1964, from the north-east; id 3709 a postcard of 1931)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020/ImageServer (Milwaukee County's lidar surface model of 2020, 1 ft to the point, and its ground model dem_2020: every roof's height and each part's plan)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial (the county's air photographs of 1937, 1951 and 1956 and its orthophotograph of 2020)",
+   "https://www.openstreetmap.org/way/397175677 (the outline; building parts 701377785 to 701377806)"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 22,
-    "ew_m": 60,
-    "ns_m": 60,
+    "to_m": 20.0,
+    "ew_m": 48.4,
+    "ns_m": 60.8,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "limestone base to the 6th-floor setback [height estimated]"
+    "note": "the stone base of five storeys, the whole plan of 1928 (roof 20.0 m over the 5th Street sidewalk: the county's lidar survey of 2020)"
    },
    {
-    "from_m": 22,
-    "to_m": 68,
-    "ew_m": 46,
-    "ns_m": 40,
+    "from_m": 20.0,
+    "to_m": 57.6,
+    "ew_m": 48.4,
+    "ns_m": 14.4,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -23.2,
     "shape": "box",
-    "note": "main shaft to the 20th-floor setback [plan estimated]"
+    "note": "the bar of eighteen storeys along Wisconsin Avenue (57.6 m: lidar)"
    },
    {
-    "from_m": 68,
-    "to_m": 83.5,
-    "ew_m": 34,
-    "ns_m": 28,
-    "offset_east_m": 0,
+    "from_m": 20.0,
+    "to_m": 57.6,
+    "ew_m": 42.9,
+    "ns_m": 14.1,
+    "offset_east_m": 2.75,
+    "offset_south_m": 23.35,
+    "shape": "box",
+    "note": "the bar of eighteen storeys along the alley to the south (57.6 m: lidar)"
+   },
+   {
+    "from_m": 20.0,
+    "to_m": 76.8,
+    "ew_m": 16.1,
+    "ns_m": 50.6,
+    "offset_east_m": 2.95,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "top stage to 274 ft (sourced)"
+    "note": "the spine of twenty-four storeys that joins them (76.8 m: lidar)"
+   },
+   {
+    "from_m": 76.8,
+    "to_m": 83.7,
+    "ew_m": 16.1,
+    "ns_m": 12.2,
+    "offset_east_m": 2.95,
+    "offset_south_m": -19.2,
+    "shape": "box",
+    "note": "the north tower's twenty-fifth storey and its parapet: 274 ft (cited; lidar 82.9 m to its roof, 83.7 m to its parapet)"
+   },
+   {
+    "from_m": 76.8,
+    "to_m": 83.7,
+    "ew_m": 16.1,
+    "ns_m": 12.2,
+    "offset_east_m": 2.95,
+    "offset_south_m": 19.2,
+    "shape": "box",
+    "note": "the south tower's, the same; HOTEL SCHROEDER on its south face"
    }
   ],
   "colours": {
    "walls": [
-    0.54,
-    0.38,
-    0.3
+    0.46,
+    0.26,
+    0.195
    ],
    "crown": [
-    0.54,
-    0.38,
-    0.3
+    0.64,
+    0.62,
+    0.55
    ],
-   "note": "Brick (colour not given in the sources read; red-brown assumed) over a grey limestone base."
+   "note": "Red-brown brick over grey-buff limestone (the colour photograph of February 1959; today's photographs); 'faced with brick and stone and ornamented with low-relief sculpture' (the state's survey). Sooted for 1950 [shades estimated]."
   },
-  "lit_at_night": "Not known. A roof sign is likely but was not verified."
+  "lit_at_night": "The sign HOTEL SCHROEDER on the south tower (photographs of 1938, 1959 and 1962) is drawn lit after dark [assumed: no night photograph of about 1950 found]; the rooms' windows one by one, the shops and the marquee's lamps [assumed]. No floodlighting documented.",
+  "model": {
+   "kind": "schroeder",
+   "plan_m": [
+    48.4,
+    60.8
+   ],
+   "grid_deg": -0.36
+  },
+  "notes": "Modelled in full (src/milwaukee_towers2.cpp). Measured: the plan (OpenStreetMap's parts) and every roof (lidar). From photographs: the 5th Street front's windows, the stone bands, the towers' arched top storey, the sign, the south base's stone piers. ESTIMATED: the storeys' heights, the windows of the stone base and of the Wisconsin Avenue and south fronts (set out by rule), the shades. ASSUMED: the west side plain (it stood against lower buildings); the marquee of the 1964 photograph already there in 1950; the sign lit after dark; the six tall windows of the south base as one room. Left out: the same sign on the south tower's west face (on the photograph of 1959 only), the television mast of 1953, the HILTON sign."
  },
  {
   "rank": 4,
@@ -1074,88 +1117,104 @@
  },
  {
   "rank": 10,
-  "name": "Wisconsin Gas Building (Milwaukee Gas Light Co.)",
+  "name": "Milwaukee Gas Light Building (Wisconsin Gas Building since 1966)",
   "made_by": "B",
-  "name_today": "Wisconsin Gas Building",
+  "name_today": "Wisconsin Gas Building (the Gas Light Building), 626 E. Wisconsin Avenue",
   "address": "626 E Wisconsin Ave, Milwaukee WI",
   "lat": 43.03925,
   "lon": -87.9032,
-  "coord_basis": "OSM building way 51865530 (bbox centre)",
+  "coord_basis": "the middle of OpenStreetMap's outline (way 51865530), 36.1 by 36.3 m, which the county's lidar survey fits within half a metre; the grid east of the river lies 4.2 degrees north of east",
   "year": 1930,
   "demolished": null,
   "height_m": 76.2,
-  "top_m": 76.2,
+  "top_m": 77.5,
   "storeys": 20,
   "plan": {
-   "ew_m": 39,
-   "ns_m": 39,
-   "shape": "square stepped Art Deco tower",
-   "note": "plan from OSM bbox. 250 ft / 76.2 m and 20 storeys sourced (Wikipedia); the OSM tag of 271 ft includes the 21 ft weather flame, which was added in 1956 and must NOT be modelled. Setback levels ESTIMATED."
+   "ew_m": 36.1,
+   "ns_m": 36.3,
+   "shape": "a square of 36.1 by 36.3 m: two wings of eight storeys either side of a court open to Wisconsin Avenue, the entrance block of two storeys in the court's mouth, and behind the court the tower, which steps in at the tenth, twelfth, sixteenth and eighteenth storeys to a chamfered nineteenth and a top block under a ribbed crown; a shallow recess in the north side",
+   "note": "Every step's plan is OpenStreetMap's building parts (ways 702117636 to 702117661) and every roof's height the county's lidar survey of 2020 over the Wisconsin Avenue sidewalk (188.3 m above the sea): the entrance block 10.0 m, the wings 32.3 m, then 38.8, 45.3 (48.5 on the north side), 58.3 and 64.8 m, the chamfered stage 70.7 m, the top block's roof 74.7 m and its ribbed crown about 77.5 m (the ground behind the building lies 1.7 m higher: the cited 250 ft). The storeys' heights follow from the roofs (3.25 m from the ninth up); the stone base 11.7 m and 3.58 m to a storey from the third to the eighth [ESTIMATED from the photograph of about 1965]. The fronts are from photographs: the south front of about 1965, today's from the south-east and from above; the west side is taken as the east's and the north as the south's without the court [ASSUMED]; the windows of the steps' lesser faces are set out by rule [ESTIMATED]."
   },
-  "description": "Eschweiler & Eschweiler, 1930: a stepped Art Deco tower whose materials grade from dark at the base (granite, dark brick) to light cream brick at the crown, with copper spandrels. In June 1950 the top was a plain stepped crown without the flame. 1.3 km east of the terminal; seen from the viaduct to the right of City Hall.",
+  "description": "Eschweiler & Eschweiler, 1929-30, for the Milwaukee Gas Light Company (the Wisconsin Gas Company from 1966): the city's Art Deco tower, twenty storeys and 250 ft, on a base of grey stone with bronze window panels, its brick graded from deep red at the foot through pink to buff at the top, zigzag bands of pale terra cotta at every step and a ribbed crown on the top block. MILWAUKEE GAS LIGHT COMPANY is cut in the stone over the entrance, under a bronze sunburst. In June 1950 there was no flame on the roof: the weather flame was put up in 1956. 1.3 km east of the terminal; seen from the 6th Street viaduct to the right of City Hall.",
   "side_of_track": "east",
   "distance_m": 1280,
   "confidence": 4,
   "sources": [
    "https://en.wikipedia.org/wiki/Wisconsin_Gas_Building",
-   "https://www.openstreetmap.org/way/51865530"
+   "https://sah-archipedia.org/buildings/WI-01-MI16 (Buildings of Wisconsin: the graded brick, the copper spandrels stamped with sunbursts, the setbacks; read through a search, the page itself refused)",
+   "https://emke.uwm.edu/entry/wisconsin-gas-building/ (Encyclopedia of Milwaukee; the postcard of 1933, a flagpole on the roof and no flame)",
+   "https://emke.uwm.edu/entry/gas-company-flame/ (the flame of 1956, 21 ft; the photograph of the south front of about 1965)",
+   "https://www.flickr.com/photos/warrenlemay/54299612058 (the south and east fronts today)",
+   "https://urbanmilwaukee.com/building/wisconsin-gas-building/ (photographs of today from above and from the south-west)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020/ImageServer (Milwaukee County's lidar surface model of 2020, 1 ft to the point, and its ground model dem_2020: every roof's height and each part's plan)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial (the county's air photographs of 1937, 1951 and 1956 and its orthophotograph of 2020)",
+   "https://www.openstreetmap.org/way/51865530 (the outline; building parts 702117636 to 702117661)"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 40,
-    "ew_m": 39,
-    "ns_m": 39,
+    "to_m": 32.3,
+    "ew_m": 36.1,
+    "ns_m": 36.3,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "lower block [setback level estimated]"
+    "note": "the two wings of eight storeys and all between them (roof 32.3 m over the Wisconsin Avenue sidewalk: the county's lidar survey of 2020)"
    },
    {
-    "from_m": 40,
-    "to_m": 58,
-    "ew_m": 30,
-    "ns_m": 30,
+    "from_m": 32.3,
+    "to_m": 58.3,
+    "ew_m": 23.6,
+    "ns_m": 23.0,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -4.9,
     "shape": "box",
-    "note": "first setback [estimated]"
+    "note": "the steps of ten, twelve and sixteen storeys about the tower (38.8, 45.3 and 58.3 m: lidar), as one block"
    },
    {
-    "from_m": 58,
-    "to_m": 70,
-    "ew_m": 22,
-    "ns_m": 22,
+    "from_m": 58.3,
+    "to_m": 70.7,
+    "ew_m": 17.8,
+    "ns_m": 17.1,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -4.4,
     "shape": "box",
-    "note": "second setback [estimated]"
+    "note": "the tower to the roof of its nineteenth storey, the corners chamfered (64.8 and 70.7 m: lidar)"
    },
    {
-    "from_m": 70,
-    "to_m": 76.2,
-    "ew_m": 13,
-    "ns_m": 13,
+    "from_m": 70.7,
+    "to_m": 77.5,
+    "ew_m": 12.6,
+    "ns_m": 9.4,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -3.3,
     "shape": "box",
-    "note": "crown to 250 ft (sourced); no flame in 1950"
+    "note": "the top block and its ribbed crown (roof 74.7 m, crown 77.5 m over the Wisconsin Avenue sidewalk, which lies 1.7 m under the ground behind the building: the cited 250 ft); no flame in 1950"
    }
   ],
   "colours": {
    "walls": [
-    0.62,
-    0.46,
-    0.36
+    0.5,
+    0.35,
+    0.26
    ],
    "crown": [
-    0.8,
-    0.74,
-    0.58
+    0.66,
+    0.53,
+    0.37
    ],
-   "note": "Graded dark to light (Wikipedia): mid red-brown brick for the shaft, Cream City brick at the crown."
+   "note": "'The brick shifting from deep red in the lower courses to pink and finally buff at the structure's apex' (Buildings of Wisconsin); a base of grey stone, pale terra cotta trim, copper panels under the windows (the photographs). All a little sooted for 1950 [shades estimated]."
   },
-  "lit_at_night": "Not known for 1950; the weather-flame beacon dates from 1956."
+  "lit_at_night": "Not documented for 1950, and nothing on the roof to light: the weather flame dates from 1956. The offices' windows one by one, the ground storey's windows and the entrance from dusk [assumed].",
+  "model": {
+   "kind": "gas_light",
+   "plan_m": [
+    36.1,
+    36.3
+   ],
+   "grid_deg": 4.2
+  },
+  "notes": "Modelled in full (src/milwaukee_towers2.cpp). Measured: the plan of every step (OpenStreetMap's parts) and every roof (lidar). From photographs: the fronts' windows and the entrance. ESTIMATED: the lower storeys' heights, the lesser faces' windows, the shades. ASSUMED: the west and north sides as the east and south; the flagpole of the 1933 postcard still on the roof in 1950 (drawn without a flag); nothing floodlit. Left out: the weather flame of 1956 and the two low houses beside it on the top roof (78.4 m by the lidar), taken to be of its time."
  },
  {
   "rank": 11,
@@ -1339,105 +1398,158 @@
   "made_by": "B",
   "name_today": "Church of the Gesu",
   "address": "1145 W Wisconsin Ave, Milwaukee WI",
-  "lat": 43.03805,
-  "lon": -87.92723,
-  "coord_basis": "OSM building way 662655847 (bbox centre); towers are OSM nodes 6203773036 / 6203773037 at the north (Wisconsin Avenue) end",
+  "lat": 43.038249,
+  "lon": -87.9272294,
+  "coord_basis": "the nave's axis half way along the church, from the vestibule's front to the back of the low rooms round the apse (OpenStreetMap way 662682497 and the county's lidar survey); the record's point was the middle of an outline that takes in the parish centre behind the church",
   "year": 1894,
   "demolished": null,
-  "height_m": 24,
+  "height_m": 33.1,
   "top_m": 76.2,
   "storeys": 1,
   "plan": {
-   "ew_m": 40,
-   "ns_m": 105,
-   "shape": "long nave N-S, entrance front with two unequal spires at the north end on Wisconsin Avenue",
-   "note": "plan from OSM bbox. West tower 250 ft / 76.2 m (National Register survey, via search); east tower lower, given as 213 to 225 ft in secondary sources (215 ft used). Nave heights ESTIMATED."
+   "ew_m": 39.2,
+   "ns_m": 61.0,
+   "shape": "a nave over low aisles, its front to the north on Wisconsin Avenue between two towers of unequal height (the taller on the west), a vestibule of three gabled portals before it; a transept; a round apse with low rooms about it",
+   "note": "All from the county's lidar survey of 2020 over the Wisconsin Avenue sidewalk (195.5 m above the sea): the clerestory walls 17.6 m apart, their eaves 20 m, the ridge 33.1 m; the aisles' walls 27.2 m apart and 13.5 m high; the transept 39.2 m across and 16.4 m deep, its ridge 32.7 m; the apse 8.8 m in radius; the rooms beside the choir 15 m, the low rooms round the apse 9.7 m; the vestibule's roof 8.8 m; the west tower 7.6 m square to 42.5 m, then a stage 5 m across to 50 m and the spire (the lidar's last return 74.9 m; 250 ft, 76.2 m, in the National Register nomination); the east tower 6.6 m square to 27 m, a stage 5.5 m across to 40 m and the spire (last return 64.3 m; 'about 215 ft' in the references, 65.5 m used); the spirelet over the crossing past 50.6 m (51.7 m used with its cross). The nomination gives the nave as 50 ft wide, 138 ft long and 70 ft high inside, and the rose window as 28 ft across. The towers' stages between those levels, the bays and the windows are proportioned from photographs [ESTIMATED]."
   },
-  "description": "H. C. Koch, 1893-94, French Gothic: a grey stone church with a rose-window front between two spires of unequal height, the taller on the west. 700 m west of the terminal on the south side of Wisconsin Avenue; the twin spires stand clear to the north-west from the viaduct.",
+  "description": "Henry C. Koch, 1893-94, French Gothic in rock-faced grey limestone; the entrance vestibule with its three gabled portals by Herman J. Esser, 1902. A rose window 28 ft across between two towers of unequal height: the west one, with the clock and the belfry, 250 ft to its gilt cross, the east one about 215 ft; slate spires; a spire-topped lantern over the crossing; great stained-glass windows in the transepts' ends. 700 m west of the terminal on the south side of Wisconsin Avenue, at the east end of the Marquette University campus; the twin spires stand clear to the north-west from the viaduct.",
   "side_of_track": "west",
   "distance_m": 700,
-  "confidence": 3,
+  "confidence": 4,
   "sources": [
    "https://en.wikipedia.org/wiki/Gesu_Church_(Milwaukee,_Wisconsin)",
-   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/86000108_text",
-   "https://www.openstreetmap.org/way/662655847"
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/86000108_text (National Register nomination, listed 16 January 1986: the materials, the nave's size, the west tower 250 ft with clock and belfry, the rose window 28 ft, the vestibule of 1902, the lantern over the crossing)",
+   "https://content.mpl.org/digital/collection/HstoricPho/id/5545 (Milwaukee Public Library: from Wisconsin Avenue about 1935; id 14070 an air view of about 1940; id 5544 from the north-east, 1974; id 5551 from the north-west, 1977; id 10133 the front down 12th Street, 1963)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020/ImageServer (Milwaukee County's lidar surface model of 2020, 1 ft to the point, and its ground model dem_2020: every roof's height and each part's plan)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial (the county's air photographs of 1937, 1951 and 1956 and its orthophotograph of 2020)",
+   "https://www.openstreetmap.org/way/662655847 (the outline; the church itself part 662682497)"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 24,
-    "ew_m": 34,
-    "ns_m": 95,
+    "to_m": 20.0,
+    "ew_m": 27.2,
+    "ns_m": 27.0,
     "offset_east_m": 0,
-    "offset_south_m": 5,
+    "offset_south_m": -12.0,
     "shape": "box",
-    "note": "nave and aisles [height estimated]"
+    "note": "the nave and its aisles (the aisles' walls 13.5 m, the clerestory's eaves 20 m over the Wisconsin Avenue sidewalk: the county's lidar survey of 2020)"
    },
    {
     "from_m": 0,
-    "to_m": 40,
-    "ew_m": 9,
-    "ns_m": 9,
-    "offset_east_m": -11,
-    "offset_south_m": -46,
+    "to_m": 21.0,
+    "ew_m": 39.2,
+    "ns_m": 16.4,
+    "offset_east_m": 0,
+    "offset_south_m": 9.7,
     "shape": "box",
-    "note": "west tower [stage height estimated]"
+    "note": "the transept (eaves 21 m: lidar)"
    },
    {
     "from_m": 0,
-    "to_m": 36,
-    "ew_m": 9,
-    "ns_m": 9,
-    "offset_east_m": 11,
-    "offset_south_m": -46,
-    "shape": "box",
-    "note": "east tower [stage height estimated]"
-   },
-   {
-    "from_m": 24,
-    "to_m": 33,
-    "ew_m": 34,
-    "ns_m": 95,
+    "to_m": 20.0,
+    "ew_m": 17.6,
+    "ns_m": 10.0,
     "offset_east_m": 0,
-    "offset_south_m": 5,
-    "shape": "pyramid",
-    "note": "nave roof, modelled as a hipped solid [estimated]"
+    "offset_south_m": 22.9,
+    "shape": "box",
+    "note": "the choir and the round apse (8.8 m in radius)"
    },
    {
-    "from_m": 36,
+    "from_m": 0,
+    "to_m": 15.0,
+    "ew_m": 38.4,
+    "ns_m": 12.6,
+    "offset_east_m": 0,
+    "offset_south_m": 24.2,
+    "shape": "box",
+    "note": "the rooms beside the choir (15 m) and the low rooms round the apse (9.7 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8.8,
+    "ew_m": 14.6,
+    "ns_m": 5.0,
+    "offset_east_m": 0,
+    "offset_south_m": -28.0,
+    "shape": "box",
+    "note": "the entrance vestibule of 1902 (its roof 8.8 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 42.5,
+    "ew_m": 7.6,
+    "ns_m": 7.6,
+    "offset_east_m": -11.1,
+    "offset_south_m": -23.1,
+    "shape": "box",
+    "note": "the west tower's shaft, to the head of its belfry (42.5 m: lidar)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 27.0,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 10.6,
+    "offset_south_m": -23.6,
+    "shape": "box",
+    "note": "the east tower's shaft (27 m: lidar)"
+   },
+   {
+    "from_m": 20.0,
+    "to_m": 33.1,
+    "ew_m": 18.3,
+    "ns_m": 44.6,
+    "offset_east_m": 0,
+    "offset_south_m": -3.2,
+    "shape": "gable",
+    "note": "the nave's roof, its ridge 33.1 m (lidar); the transept's crosses it at 32.7 m"
+   },
+   {
+    "from_m": 27.0,
     "to_m": 65.5,
-    "ew_m": 9,
-    "ns_m": 9,
-    "offset_east_m": 11,
-    "offset_south_m": -46,
+    "ew_m": 5.5,
+    "ns_m": 5.5,
+    "offset_east_m": 10.6,
+    "offset_south_m": -23.6,
     "shape": "spire",
-    "note": "east spire, about 215 ft (secondary sources, 213-225 ft)"
+    "note": "the east tower's belfry stage and spire: about 215 ft with its cross (the references; the lidar's last return 64.3 m)"
    },
    {
-    "from_m": 40,
+    "from_m": 42.5,
     "to_m": 76.2,
-    "ew_m": 9,
-    "ns_m": 9,
-    "offset_east_m": -11,
-    "offset_south_m": -46,
+    "ew_m": 5.0,
+    "ns_m": 5.0,
+    "offset_east_m": -11.1,
+    "offset_south_m": -23.1,
     "shape": "spire",
-    "note": "west spire to 250 ft (sourced)"
+    "note": "the west tower's clock stage and spire: 250 ft (the National Register nomination; the lidar's last return 74.9 m)"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.65,
-    0.62
+    0.63,
+    0.62,
+    0.575
    ],
    "crown": [
-    0.32,
-    0.34,
-    0.36
+    0.22,
+    0.23,
+    0.25
    ],
-   "note": "Grey stone (material not named in the sources read); roofs and spires dark slate/metal [estimated]."
+   "note": "'Rock-faced, light-gray limestone laid in coursed ashlar'; roofs of 'gray slate'; spires 'covered with dark gray slate and topped with gold crosses' (the National Register nomination). Sooted for 1950 [shades estimated]."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Not documented. The stained glass glows after dark, lit from inside, as the line's other churches' does; the towers' louvres and the clock's dials are dark [no source for the dials' lighting].",
+  "model": {
+   "kind": "gesu",
+   "plan_m": [
+    39.2,
+    61.0
+   ],
+   "grid_deg": 0.0
+  },
+  "belfry_m": 36.0,
+  "notes": "Modelled in full (src/milwaukee_towers2.cpp), as a model of its own and not by the churches' builder. Measured (lidar): every wall, roof and tower level given above. From the nomination: the materials, the rose window's size, the west tower's 250 ft. From photographs: the towers' stages, the clock's stage and its pinnacles, the three portals, the gallery under the rose, the spirelet. ESTIMATED: five bays to an aisle, seven sides to the apse, every window's size, the buttresses and pinnacles, the shades. ASSUMED: the low rooms' walls plain; the glass lit every evening. The parish centre south of the church is later and is not part of the record; what stood there in 1950 is the scene's."
  },
  {
   "rank": 14,
