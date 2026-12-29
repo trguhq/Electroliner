@@ -1,5 +1,3 @@
-# Introduction
-
 Select a train or the free camera (the last "train"). Now you select a route. You can pick free run to travel alone on the tracks
 without any scheduled stops or other computer-controlled trains. Otherwise, pick a scheduled service and there will be other train traffic.
 
