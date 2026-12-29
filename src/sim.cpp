@@ -3368,8 +3368,10 @@ void sim_draw(int w, int h) {
         if (length(pos - eye) > Q.traffic || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;      // not on streets that are not drawn
         V3 right = cross(fwd, V3{0, 1, 0});
         V3 tilt = normalize(fwd + V3{0, traffic_car_slope(*g->traffic, i), 0});      // nose up or down with the street
-        draw(v, traffic_mesh(*g->traffic, i), Placement{pos, right, cross(right, tilt), tilt * -1.0}, false);
-        Placement tp; if (traffic_trailer(*g->traffic, i, pos, fwd, true, tp)) draw(v, traffic_trailer_mesh(*g->traffic, false), tp, false);      // a semi's trailer, turned about its coupling
+        const Placement vp = {pos, right, cross(right, tilt), tilt * -1.0};
+        draw(v, traffic_mesh(*g->traffic, i), vp, false);
+        Placement tp; const bool semi = traffic_trailer(*g->traffic, i, pos, fwd, true, tp); if (semi) draw(v, traffic_trailer_mesh(*g->traffic, false, i), tp, false);      // a semi's trailer, turned about its coupling
+        bool onTrailer; if (const Mesh* name = traffic_lettering(*g->traffic, i, length(pos - eye), &onTrailer)) draw(v, *name, onTrailer && semi ? tp : vp, false);      // its firm's name, on its sides or its trailer's
     }
     SIM_DRAW_PART = 6;
     struct Item { const Mesh* m; Placement p; double d; };

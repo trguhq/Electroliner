@@ -190,6 +190,7 @@ bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth, d
 bool world_street_on(const RouteData& rd, double x, double z);      // Milwaukee: put a vehicle going along a street the track lies in into its proper lane (false: not on one)
 double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
 void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, int form = 0);      // a standing car (traffic.cpp); form: 0 as the moving ones are; the render quality's cars away from the track: 1 its body, glass and a dark skirt only, 2 two boxes
+void van_emit(MeshBuilder& mb, V3 o, V3 fwd, int pick, double z);      // a standing delivery van in a paint of the town where it stands (traffic.cpp); pick: any number, which says which; z: where, south of the route's origin
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)

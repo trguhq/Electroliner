@@ -8589,7 +8589,9 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                 for (int side = -1; side <= 1; side += 2) {
                     if (hash2(q, 77 + side) > 0.40) continue;
                     V3 o = f.p + f.r * (lat_street(rd, sq) + side * (hw - 1.05)) + f.u * -0.015 - anchor;
-                    car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99));
+                    // (not yet published: about one in ten of them a delivery van, in a paint of the town, never two within three places; ASSUMED how many)
+                    if (hash2(q, 90 + side) < 0.11 && hash2(q - 1, 90 + side) >= 0.11 && hash2(q - 2, 90 + side) >= 0.11) van_emit(mb, o - f.r * (side * 0.06), f.t * (double)side, q * 2 + side, f.p.z);
+                    else car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99));
                 }
             }
         }
