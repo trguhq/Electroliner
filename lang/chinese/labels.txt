@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = 简体中文
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = zh-Hans zh-CN zh-SG zh-MY zh
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = .
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = 上午 {time}
+time.pm = 下午 {time}
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = 上午{time}
+time.pm_card = 下午{time}
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = 上午
+time.pm_alone = 下午
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee 模拟器
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = 开始
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = 设置
+title.help = 帮助
+title.news = 公告
+title.about = 关于
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = 公告（有未读）
+# Small, at the foot. {version} is 0.3.11.
+title.version = 版本 {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = 声音开/关
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = 加载中…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = 正在下载模拟器…
+loading.start = 正在启动模拟器…
+loading.landmarks = 正在建造地标…
+loading.line = 正在铺设线路…
+loading.view = 正在绘制第一幅画面…
+# {error} is the browser's own message.
+loading.failed = 无法加载模拟器：{error}。
+# The button under that message: back to the chooser.
+loading.back = 返回菜单
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = 需要 WebGL 2。
+loading.no_maps = 无法加载 maps.json：{error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = 返回标题画面
+menu.back_run = 返回驾驶
+menu.back_camera = 返回自由镜头
+menu.settings = 设置
+menu.about = 关于
+# Heading over the list of trains.
+menu.train = 选择列车
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = 更多列车
+menu.more_read = 下方还有更多列车：请向下滚动
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = 版本 {version} · 已建线路：{from} 至 {to}
+
+# The names of the fields, small, in capitals.
+menu.route = 线路
+menu.timetable = 1949 年 6 月 5 日时刻表
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = 货运任务（时刻为推测）
+# The station to start from, and the one to run to.
+menu.from = 出发站
+menu.to = 到达站
+menu.date = 日期
+menu.time = 时间
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — 在地图或此处选择 —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = 自由驾驶（任意车站、任意时间）
+menu.free_only = 仅限自由驾驶：无法加载时刻表（请刷新页面重试）
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · {n} 次 · {from} → {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {n} 次 {kind} · {from} → {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · {n} 次 {name} · {from} → {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = 特快
+menu.kind_express = 快车
+menu.kind_local = 慢车
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = 启用磁场削弱（1950 年 12 月 21 日的试验：平道上约 105 mph）
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = 1950 年 12 月 21 日大修完成时加装在 801-802 上；当天下午车速超过 111 mph，随后即被断开。
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date} {time}
+season.winter = 冬季
+season.spring = 春季
+season.summer = 夏季
+season.fall = 秋季
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = 中部标准时间
+zone.daylight = 中部夏令时间
+zone.war = 中部战时时间
+menu.sun = 日出 {rise} · 日落 {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = 开始驾驶
+menu.start_camera = 从这里开始
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = 显示全线
+menu.show_run = 显示所选区间
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = 请选择出发站。
+menu.hint_to = 再选择到达站。
+menu.hint_camera = 请在地图或列表中选择起始车站，镜头将从该站线路上方开始。你自己的列车留在车库，时刻表上的列车照常运行。
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Loop 上的列车只能单向绕行：北行经 Wabash 和 Lake，南行经 Wells 和 Van Buren。请选择与行车方向相符一侧的车站。
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = {n} 次仅在周日开行。
+menu.not_sunday = {n} 次周日停运。
+menu.not_weekend = {n} 次周六、周日停运。
+menu.only_saturday = {n} 次仅在周六开行。
+menu.only_weekend = {n} 次仅在周六、周日开行。
+menu.only_daylight = {n} 次仅在夏令时期间开行。
+menu.not_daylight = {n} 次夏令时期间停运。
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = 700 系钢制客车
+# {n} is 459, 458, 455 or 453.
+train.loco = {n} 号机车
+train.camera = 自由镜头
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = 1941 年问世的铰接式流线型列车，每天在芝加哥与密尔沃基之间往返五趟。
+train.coach_about = 1928—1930 年制造的标准客车，Electroliner 以外的特快、快车和慢车都由它担当。
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = 1941 年制造的中置驾驶室货运机车，来自 Oregon Electric。担当 Racine 往返货运（Racine turn）：起步慢，停车更慢。
+# Great Lakes: the naval station of that name.
+train.458_about = 459 的孪生兄弟，两端各有一个驾驶室。牵引 Great Lakes 运煤列车：约 1,700 吨，时速 25 英里。
+train.455_about = 1927 年制造的架空线、蓄电池两用机车，没有电线的地方就靠蓄电池行驶。担当 Skokie Valley 本地货运。
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = General Electric 制造的 50 吨中置驾驶室机车，乘务员叫它“小狗”（pup）。担当 Zion 摘挂货运：几节货车加一节守车。
+train.cta_about = 4000 系高峰时段列车：从 Wilmette 出发，穿过 Evanston，随后快车直达 Loop 并绕行一圈。
+train.camera_about = 不驾驶列车：任何时刻都能沿线随处行走或飞行，时刻表上的列车照常运行。
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = 正在启动 {route} 的模拟器…
+map.follow = 车站、地图和时刻表稍后显示
+# After the names of the two ends of the run.
+map.start = {station}（出发）
+map.destination = {station}（到达）
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = 列车
+map.you = 你的位置
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = 示意图：先点击出发站，再点击到达站。
+map.tap = 示意图：先点按出发站，再点按到达站。
+map.click_camera = 示意图：点击车站，即从该站开始。
+map.tap_camera = 示意图：点按车站，即从该站开始。
+map.stops = 示意图：本次列车的停靠站。
+map.wheel = 滚轮缩放，拖动平移。
+map.pinch = 双指缩放，拖动平移。
+map.north = {from} 至 {to}，北行 {n} 英里。
+map.south = {from} 至 {to}，南行 {n} 英里。
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = 街道与建筑 © OpenStreetMap 贡献者。
+map.credit_both = 街道与建筑 © OpenStreetMap 贡献者和 Microsoft。
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = 滚轮缩放 · 拖动平移 · 按 M 关闭
+map.run_pinch = 双指缩放 · 拖动平移
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = 空格
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = 牵引
+keys.brake = 制动
+# The emergency brake.
+keys.emergency = 紧急制动
+keys.horn = 鸣笛
+keys.bell = 鸣钟
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = 换端（停车时）
+# Goes from one camera to the next (the views are named further down).
+keys.camera = 切换视角
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = 飞行镜头
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = 右键拖动视角（{key} 朝前）
+keys.map = 地图
+keys.sound = 声音
+# Begins the run again.
+keys.restart = 重新开始
+keys.menu = 菜单
+keys.card = 时刻表
+keys.settings = 设置
+keys.about = 关于
+keys.full_screen = 全屏
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = 移动
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = 下降、上升
+# Held down, the camera moves faster.
+keys.faster = 加速
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = 右键拖动视角（{key} 沿线路）
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = 右键拖动视角
+keys.focus = 对准列车
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = 环绕列车
+keys.orbit_off = 停止环绕
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = 左右环绕
+keys.under_over = 向下、向上
+keys.closer_farther = 拉近、拉远
+keys.look_orbit = 右键拖动环绕
+# Takes the free camera back to the station it started from.
+keys.back_station = 返回车站
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = 初始位置
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = 返回驾驶
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = 牵引
+pad.brake = 制动
+pad.emergency = 紧急制动
+pad.horn = 鸣笛
+pad.bell = 鸣钟
+pad.camera = 切换视角
+pad.fly = 飞行镜头
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = 对准列车
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = 环绕列车
+pad.ends = 换端
+pad.map = 地图
+pad.sound = 声音
+pad.restart = 重新开始
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = 回到初始位置
+pad.menu = 菜单
+pad.card = 时刻表
+pad.settings = 设置
+pad.about = 关于
+pad.full_screen = 全屏
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = 前进
+pad.back = 后退
+pad.left = 向左
+pad.right = 向右
+pad.up = 上升
+pad.down = 下降
+pad.faster = 加速
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = 牵引
+pad.brake_word = 制动
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = 帮助
+# Headings over the two lists of keys or buttons.
+help.train = 驾驶列车
+help.camera = 自由镜头
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = 在驾驶室以外的视角中，按 B 可让镜头在行驶的列车旁飞行，列车保持原来的牵引或制动。开始时镜头环绕驾驶室：A 和 D 左右绕行，Q 和 E 向下、向上，W 和 S 拉近、拉远。C 在环绕和自由飞行之间切换；自由飞行的按键与自由镜头相同，按 V 对准驾驶室。R 回到初始位置，再按 B 继续驾驶。
+help.note_pad = 手指在画面上滑动可转动视角，点按两下恢复朝前。在驾驶室以外的视角中，四向箭头按钮可让镜头在行驶的列车旁飞行，列车保持原来的牵引或制动。开始时镜头环绕驾驶室。行星按钮在环绕和自由飞行之间切换；自由飞行时，列车按钮对准驾驶室。房子按钮回到初始位置。再按一次四向箭头，继续驾驶。
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = 已暂停
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = 牵引 {n}%
+hud.brake = 制动 {n}%
+hud.coasting = 惰行
+hud.emergency = 紧急制动
+hud.stopped = 停靠 {station}
+hud.arrived = 到达 {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} / {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = 坡度 {n}%
+hud.next_stop = 下一站 {station}，{distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = 距下一站 {distance}
+hud.track_end = 已建线路的终点
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = 已停靠 {n} 站
+hud.bound_for = 开往 {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = 运行结束，按 Esc 返回菜单
+hud.complete_turning = 运行结束，{n} 秒后换端开往 {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = 限速 {n} mph
+hud.limit_over = 超速：限速 {n} mph
+hud.limit_none = 不限速
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {distance} 后限速 {n}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = 前方信号 {distance}：通行
+hud.signal_caution = 前方信号 {distance}：注意，前方第二个闭塞分区有车
+hud.signal_stop = 前方信号 {distance}：停车，前方闭塞分区有车
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} 个区块
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = 驾驶室
+cam.behind = 车尾后方
+cam.lineside = 线路旁
+cam.front = 车头
+cam.broadside = 正侧面
+cam.overhead = 俯视
+cam.front_seat = 前排座位
+cam.lounge = 酒吧车厢
+cam.own = 自选位置
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = 开往 {station}
+bar.near = {station} 附近
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = 通行
+hv.caution = 注意：前方第二个闭塞分区有车
+hv.stop = 停车：前方闭塞分区有车
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = 前方限速 {n} mph
+hv.limit_now = 当前限速
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = 调度命令
+# What {train} is in the orders: No. 420.
+order.train = {n} 次列车
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = 前方 {distance} 处进入待避线停车等候，让 {train}先行通过。
+order.siding_here = 在此进入待避线停车等候，让 {train}先行通过。
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = 已全部进入待避线。在此等候 {train}通过。
+order.proceed = {train}已通过。信号开放后即可开车。
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = 正线空闲。以 10 mph 驶出车场，距正线 {distance}。
+order.leave_yard_now = 正线空闲。以 10 mph 驶出车场。
+order.hold_train = 在车场内等候。{train}即将通过正线。
+order.hold = 在车场内等候。正线尚未空闲。
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = 车场道岔在前方 {distance}，减速至 10 mph 通过。
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = 继续前行，越过渡线，再走 {distance} 后停车。
+order.crossover_stop = 已越过渡线。在此停车。
+order.back = 经渡线退行（此时牵引使列车后退），再走 {distance} 后停车。
+order.back_stop = 已越过道岔。在此停车。
+order.yard_track = 以 10 mph 驶入车场股道，{distance} 后停车。
+order.yard_track_stop = 已进入车场股道。在此停车。
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = 前方 {distance} 处进入待避线等候：让 {train}先行通过
+hud.order_wait = 已全部进入待避线：等候 {train}通过
+hud.order_proceed = {train}已通过：信号开放后即可开车
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = 列车折返
+turn.south = 向南驶入中间股道
+turn.walk = 司机正穿过车厢前往另一端驾驶室
+# The road: the way set and clear for the train.
+turn.wait = 已到另一端驾驶室，等待通往北行站台的进路
+turn.north = 正驶入北行站台，停稳后由你驾驶
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = 时刻表
+card.show = 显示时刻表
+card.hide = 收起时刻表
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = {n} 次列车——{what}
+card.limited = 特快
+card.express = 快车
+card.local = 慢车
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = 自由驾驶——{what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = 车站
+card.due = 计划
+card.actual = 实际
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = 距离
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = 已发车
+card.leaves_in = {time} 后开
+card.due_out = 该发车了
+# A station where the train has stopped.
+card.on_time = 正点
+card.late = 晚点 {time}
+card.early = 提前 {time}
+# A station still to come: time still to go; time since it was due.
+card.in = {time} 后到
+card.overdue = 已晚 {time}
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = 停靠中
+card.stopped = 已停靠
+card.passed = 已通过
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = 南北线，1949 年 8 月 1 日
+card.timetable = 时刻表 G-54
+card.no_timetable = 无时刻表
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = 关闭
+about.heading = 关于
+# Under the text. {date} is the day this version was published.
+about.version = 版本 {version}，发布于 {date}
+# The same where the day is not known.
+about.version_only = 版本 {version}
+about.failed = 无法加载 about.md。
+news.heading = 公告
+news.failed = 无法加载 news.md。
+
+
+# === Settings ===
+
+set.heading = 设置
+
+# --- Graphics
+set.graphics = 图形
+set.quality = 画质
+# The four places of the slider, their names side by side over it.
+set.low = 低
+set.medium = 中
+set.high = 高
+set.ultra = 极高
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = 低
+set.medium_short = 中
+set.high_short = 高
+set.ultra_short = 极高
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = 当前占用内存：{size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = 按下“完成”后，将以“{level}”画质重建场景。
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = 正在以“{level}”画质重建场景…
+set.quality_built = 画质：{level}。场景已重建。
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = 逼真头灯：自己的列车
+set.beam_others = 逼真头灯：其他列车
+
+# --- Audio
+set.audio = 音频
+set.sound = 声音
+set.music = 菜单音乐
+# The sliders beside those two, as they are read out.
+set.sound_volume = 主音量
+set.music_volume = 音乐音量
+
+# --- Display: what is shown over the picture and in it
+set.display = 显示
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = 语言
+set.language_auto = 自动
+# Small, under it, when another language is chosen during a run.
+set.language_later = 下次加载页面时生效。
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = 标准 HUD
+set.high_vis = 大字 HUD
+set.clock = 时间和日期
+# Green strips on the track that show where the train is to stop.
+set.stops = 停车区域
+# Boards with names in the picture.
+set.names_stations = 车站名称
+set.names_landmarks = 地标名称
+set.names_parks = 公园和墓地名称
+set.names_water = 水域名称
+set.names_towers = 信号楼名称
+
+# --- Simulation
+set.simulation = 模拟
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = “L”列车密度
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = 低
+set.traffic_medium = 中
+set.traffic_real = 真实
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = 更改不会立即生效，而是在几分钟内逐渐生效。
+set.traffic_waits = 按下“完成”后，“L”列车将按“{level}”密度重新安排。
+set.traffic_none = 自由驾驶时没有其他列车：此项用于时刻表列车和自由镜头。
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = “L”列车已按“{level}”密度重新安排。
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = 建筑
+set.stood = 认定建筑当时存在的依据
+set.stood_records = 公共档案中的建造年份
+set.stood_district = 所在街区当时已建成
+set.stood_photographs = 当年的航拍照片
+set.stood_map = 当年的地图
+set.stood_written = 文字资料
+set.stood_assumed = 推测
+set.shape = 建筑外形的依据
+set.shape_outline = 现今的轮廓
+set.shape_records = 公共档案中的类型
+set.shape_measured = 航拍照片测量
+set.shape_photographs = 照片
+set.shape_drawings = 图纸
+set.shape_descriptions = 文字描述
+set.shape_rebuilt = 推测复原
+
+# The two buttons at the foot of the panel.
+set.show_all = 显示全部建筑
+set.done = 完成
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = 取消
+pick.done = 完成
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = 新版本 {new} 已发布（当前为 {old}）。
+update.refresh = 刷新
+# The cross that puts the bar away (read out).
+update.later = 暂不更新
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = 每秒 {n} 帧，最长 {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = 页面 {page} ms，显卡 {card} ms
+rate.work_page = 页面 {page} ms，显卡未知
+# {size} is the picture's width and height.
+rate.drawn = 绘制 {n} 次，{m} M 个三角形，{size}

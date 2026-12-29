@@ -1,0 +1,619 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Íslenska
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = is
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+# The names of the months, and of the days of the week from Sunday on, and how a date is written: some browsers do not know Icelandic.
+months = janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember
+weekdays = sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur
+date = {weekday}, {day}. {month} {year}
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mí
+unit.ft = fet
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mí
+unit.feet = {n} fet
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} f.h.
+time.pm = {time} e.h.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}f
+time.pm_card = {time}e
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = f.h.
+time.pm_alone = e.h.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee – lestarhermir
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Byrja
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Stillingar
+title.help = Hjálp
+title.news = Fréttir
+title.about = Um
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Fréttir, ólesnar
+# Small, at the foot. {version} is 0.3.11.
+title.version = útgáfa {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Hljóð á/af
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Sæki…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Sæki herminn…
+loading.start = Ræsi herminn…
+loading.landmarks = Byggi kennileitin…
+loading.line = Legg brautina…
+loading.view = Teikna fyrstu myndina…
+# {error} is the browser's own message.
+loading.failed = Ekki tókst að sækja herminn: {error}.
+# The button under that message: back to the chooser.
+loading.back = Aftur í valmyndina
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Hermirinn þarf WebGL 2.
+loading.no_maps = Ekki tókst að sækja maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Aftur á upphafsskjáinn
+menu.back_run = Aftur í ferðina
+menu.back_camera = Aftur í myndavélina
+menu.settings = Stillingar
+menu.about = Um
+# Heading over the list of trains.
+menu.train = Veldu lest
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Fleiri lestir
+menu.more_read = Fleiri lestir neðar: skrunaðu niður
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = útgáfa {version} · brautin nær frá {from} til {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Leið
+menu.timetable = Tímaáætlun frá 5. júní 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Flutningalestir (tímar ágiskaðir)
+# The station to start from, and the one to run to.
+menu.from = Frá
+menu.to = Til
+menu.date = Dagsetning
+menu.time = Tími
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – veldu á kortinu eða hér –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Frjáls akstur – veldu stöðvar og tíma
+menu.free_only = Aðeins frjáls akstur: ekki tókst að sækja tímaáætlunina (endurhladdu síðuna til að reyna aftur)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · lest {n} · {from} til {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} {n} · {from} til {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · lest {n}, {name} · {from} til {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = hraðlest
+menu.kind_express = flýtilest
+menu.kind_local = svæðislest
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Segulsviðsveiking tengd (prófunin 21. desember 1950: um 105 mph á jafnsléttu)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Sett í 801-802 við yfirhalningu sem lauk 21. desember 1950; síðdegis sama dag fór lestin yfir 111 mph. Aftengd strax aftur.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date} kl. {time}
+season.winter = vetur
+season.spring = vor
+season.summer = sumar
+season.fall = haust
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = staðaltími í Chicago
+zone.daylight = sumartími í Chicago
+zone.war = stríðstími í Chicago
+menu.sun = sólarupprás {rise} · sólsetur {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Leggja af stað
+menu.start_camera = Byrja hér
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Sýna alla leiðina
+menu.show_run = Sýna valda ferð
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Veldu hvar þú vilt byrja.
+menu.hint_to = Veldu nú hvert þú vilt fara.
+menu.hint_camera = Veldu upphafsstöð á kortinu eða í listanum: þú byrjar yfir sporinu þar. Þín eigin lest bíður í skýlinu en lestir tímaáætlunarinnar ganga.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Lestir aka aðeins í aðra áttina um The Loop: á norðurleið eftir Wabash og Lake, á suðurleið eftir Wells og Van Buren. Veldu stöðvar þeim megin sem hentar akstursstefnunni.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Lest {n} gengur aðeins á sunnudögum.
+menu.not_sunday = Lest {n} gengur ekki á sunnudögum.
+menu.not_weekend = Lest {n} gengur ekki á laugardögum og sunnudögum.
+menu.only_saturday = Lest {n} gengur aðeins á laugardögum.
+menu.only_weekend = Lest {n} gengur aðeins á laugardögum og sunnudögum.
+menu.only_daylight = Lest {n} gengur aðeins þegar sumartími er í gildi.
+menu.not_daylight = Lest {n} gengur ekki þegar sumartími er í gildi.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Stálvagnar, 700-serían
+# {n} is 459, 458, 455 or 453.
+train.loco = Dráttarvagn {n}
+train.camera = Frjáls myndavél
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Liðskiptu straumlínulestirnar frá 1941: fimm ferðir á dag í hvora átt milli Chicago og Milwaukee.
+train.coach_about = Hefðbundnu vagnarnir frá 1928–30 í öllum hinum lestunum: hraðlestum, flýtilestum og svæðislestum.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Dráttarvagn flutningalesta frá 1941 með stýrishús í miðju, kominn frá Oregon Electric. Fer til Racine og til baka: seinn af stað, enn seinni að stoppa.
+# Great Lakes: the naval station of that name.
+train.458_about = Tvíburi 459 en með stjórnklefa í hvorum enda. Dregur kolalestina til Great Lakes: um 1.700 tonn á 25 mílna hraða á klukkustund.
+train.455_about = Dráttarvagn frá 1927 fyrir loftlínu og rafgeyma: gengur fyrir rafgeymunum þar sem engin lína er. Dregur vörulestina um Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = 50 tonna dráttarvagn frá General Electric með stýrishús í miðju, einn af „hvolpum“ starfsmannanna. Fer með vörur til Zion: nokkrir vagnar og áhafnarvagn aftast.
+train.cta_about = Lest á annatíma með vögnum úr 4000-seríunni: frá Wilmette um Evanston, síðan hraðferð í The Loop og heilan hring þar.
+train.camera_about = Engin eigin lest: gakktu eða fljúgðu hvert sem er meðfram brautinni, hvenær sem er sólarhringsins, á meðan lestir tímaáætlunarinnar ganga.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Ræsi herminn á {route}…
+map.follow = stöðvar, kort og tímaáætlun koma eftir andartak
+# After the names of the two ends of the run.
+map.start = {station} – upphaf
+map.destination = {station} – áfangastaður
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = lest
+map.you = þú ert hér
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Einfaldað kort: smelltu á stöð til að byrja á og aðra til að aka til.
+map.tap = Einfaldað kort: ýttu á stöð til að byrja á og aðra til að aka til.
+map.click_camera = Einfaldað kort: smelltu á stöð til að byrja þar.
+map.tap_camera = Einfaldað kort: ýttu á stöð til að byrja þar.
+map.stops = Einfaldað kort: viðkomustaðir lestarinnar.
+map.wheel = Þysjaðu með hjólinu, dragðu til að færa.
+map.pinch = Klíptu til að þysja, dragðu til að færa.
+map.north = {from} til {to}, {n} mí til norðurs.
+map.south = {from} til {to}, {n} mí til suðurs.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Götur og byggingar © þátttakendur í OpenStreetMap.
+map.credit_both = Götur og byggingar © Microsoft og þátttakendur í OpenStreetMap.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = þysjaðu með hjólinu · dragðu til að færa · M lokar
+map.run_pinch = klíptu til að þysja · dragðu til að færa
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Bilslá
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = afl
+keys.brake = bremsa
+# The emergency brake.
+keys.emergency = neyðarbremsa
+keys.horn = flauta
+keys.bell = bjalla
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = skipta um stjórnklefa (í kyrrstöðu)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = myndavél
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = fljúga myndavélinni
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = hægridraga: litast um ({key} fram á við)
+keys.map = kort
+keys.sound = hljóð
+# Begins the run again.
+keys.restart = byrja aftur
+keys.menu = valmynd
+keys.card = tímaáætlun
+keys.settings = stillingar
+keys.about = um leikinn
+keys.full_screen = allur skjárinn
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = færa
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = niður, upp
+# Held down, the camera moves faster.
+keys.faster = hraðar
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = hægridraga: litast um ({key} eftir brautinni)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = hægridraga: litast um
+keys.focus = horfa á lestina
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = hringsóla um lestina
+keys.orbit_off = hætta að hringsóla
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = í kring
+keys.under_over = undir, yfir
+keys.closer_farther = nær, fjær
+keys.look_orbit = hægridraga: í kring
+# Takes the free camera back to the station it started from.
+keys.back_station = aftur á stöðina
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = upphafsstaða
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = aka lestinni aftur
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Afl
+pad.brake = Bremsa
+pad.emergency = Neyðarbremsa
+pad.horn = Flauta
+pad.bell = Bjalla
+pad.camera = Myndavél
+pad.fly = Fljúga myndavélinni
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Horfa á lestina
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Hringsóla um lestina
+pad.ends = Skipta um stjórnklefa
+pad.map = Kort
+pad.sound = Hljóð
+pad.restart = Byrja aftur
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Upphafsstaða
+pad.menu = Valmynd
+pad.card = Tímaáætlun
+pad.settings = Stillingar
+pad.about = Um leikinn
+pad.full_screen = Allur skjárinn
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Áfram
+pad.back = Aftur á bak
+pad.left = Til vinstri
+pad.right = Til hægri
+pad.up = Upp
+pad.down = Niður
+pad.faster = Hraðar
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = afl
+pad.brake_word = bremsa
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Hjálp
+# Headings over the two lists of keys or buttons.
+help.train = Að aka lest
+help.camera = Frjálsa myndavélin
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = Í öllum sjónarhornum nema úr stjórnklefanum geturðu flogið myndavélinni við hlið lestarinnar á ferð með B; lestin heldur sama afli eða bremsu. Myndavélin byrjar á því að hringsóla um stjórnklefann: A og D í kring, Q og E undir og yfir, W og S nær og fjær. C skiptir á milli hringsóls og frjáls flugs; í frjálsu flugi gilda lyklar frjálsu myndavélarinnar og V beinir henni að stjórnklefanum. R færir hana aftur í upphafsstöðu og með B ekur þú lestinni aftur.
+help.note_pad = Dragðu fingur yfir myndina til að litast um; ýttu tvisvar til að horfa aftur fram á við. Í öllum sjónarhornum nema úr stjórnklefanum geturðu flogið myndavélinni við hlið lestarinnar á ferð með örvunum fjórum; lestin heldur sama afli eða bremsu. Myndavélin byrjar á því að hringsóla um stjórnklefann. Plánetuhnappurinn skiptir á milli hringsóls og frjáls flugs; í frjálsu flugi beinir lestarhnappurinn henni að stjórnklefanum. Húsið færir hana aftur í upphafsstöðu. Ýttu aftur á örvarnar fjórar til að aka.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Hlé
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = afl {n}%
+hud.brake = bremsa {n}%
+hud.coasting = rennur
+hud.emergency = NEYÐARBREMSA
+hud.stopped = Stendur við {station}
+hud.arrived = Komin til {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} af {whole} mí
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = halli {n}%
+hud.next_stop = næsta stopp {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = næsta stopp eftir {distance}
+hud.track_end = hér endar brautin enn sem komið er
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = stopp að baki: {n}
+hud.bound_for = til {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = ferð lokið – Esc fyrir valmynd
+hud.complete_turning = ferð lokið – snýr við eftir {n} s til {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = hámark {n} mph
+hud.limit_over = OF HRATT: hámark {n} mph
+hud.limit_none = engin hraðatakmörkun
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} eftir {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = merki eftir {distance}: greið leið
+hud.signal_caution = merki eftir {distance}: varúð – lest á þarnæsta kafla
+hud.signal_stop = merki eftir {distance}: STOPP – lest á næsta kafla
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} hlutar
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = stjórnklefi
+cam.behind = aftan frá
+cam.lineside = við brautina
+cam.front = framan frá
+cam.broadside = frá hlið
+cam.overhead = ofan frá
+cam.front_seat = fremsta sæti
+cam.lounge = barvagn
+cam.own = eigin myndavél
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = til {station}
+bar.near = nálægt {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = greið leið
+hv.caution = varúð: lest á þarnæsta kafla
+hv.stop = stopp: lest á næsta kafla
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = hámark {n} mph fram undan
+hv.limit_now = í gildi núna
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = FYRIRMÆLI
+# What {train} is in the orders: No. 420.
+order.train = lest {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Aktu inn á hliðarsporið eftir {distance} og bíddu þar á meðan {train} fer fram úr þér.
+order.siding_here = Aktu inn á hliðarsporið hér og bíddu á meðan {train} fer fram úr þér.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Lestin er ekki fyrir. Bíddu hér þar til {train} er farin hjá.
+order.proceed = Nú er {train} farin hjá. Haltu áfram þegar merkið sýnir greiða leið.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Aðalsporið er autt. Aktu út af flutningastöðinni á 10 mph: aðalsporið er eftir {distance}.
+order.leave_yard_now = Aðalsporið er autt. Aktu út af flutningastöðinni á 10 mph.
+order.hold_train = Bíddu á flutningastöðinni. Von er á {train} á aðalsporinu.
+order.hold = Bíddu á flutningastöðinni. Aðalsporið er ekki autt.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Sporskiptin inn á flutningastöðina eru eftir {distance}. Hægðu niður í 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Aktu fram hjá tengisporinu: {distance} í viðbót og stansaðu svo.
+order.crossover_stop = Lestin er komin fram hjá tengisporinu. Stansaðu hér.
+order.back = Bakkaðu um tengisporið (afl knýr lestina aftur á bak): {distance} í viðbót og stansaðu svo.
+order.back_stop = Lestin er komin fram hjá sporskiptunum. Stansaðu hér.
+order.yard_track = Aktu inn á stöðvarsporið á 10 mph. Stansaðu eftir {distance}.
+order.yard_track_stop = Stansaðu hér: þetta er stöðvarsporið.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = aktu inn á hliðarsporið eftir {distance} og bíddu þar á meðan {train} fer fram úr þér
+hud.order_wait = lestin er ekki fyrir: bíddu á hliðarsporinu þar til {train} er farin hjá
+hud.order_proceed = {train} er farin hjá: haltu áfram þegar merkið sýnir greiða leið
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = LESTIN SNÝR VIÐ
+turn.south = ekur til suðurs inn á miðsporið
+turn.walk = lestarstjórinn gengur í gegnum lestina yfir í hinn stjórnklefann
+# The road: the way set and clear for the train.
+turn.wait = í hinum stjórnklefanum; bíður eftir greiðri leið að brautarpalli norðurleiðar
+turn.north = ekur að brautarpalli norðurleiðar: lestin er þín þegar hún stansar
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Tímaáætlun
+card.show = Sýna tímaáætlunina
+card.hide = Fela tímaáætlunina
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Lest {n} – {what}
+card.limited = Hraðlest
+card.express = Flýtilest
+card.local = Svæðislest
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Frjáls akstur – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STÖÐ
+card.due = ÁÆTLUN
+card.actual = RAUNTÍMI
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = FJARLÆGÐ
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = farin
+card.leaves_in = fer eftir {time}
+card.due_out = á að fara
+# A station where the train has stopped.
+card.on_time = á áætlun
+card.late = {time} of sein
+card.early = {time} of snemma
+# A station still to come: time still to go; time since it was due.
+card.in = eftir {time}
+card.overdue = {time} fram yfir
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = hér
+card.stopped = stansaði
+card.passed = fór hjá
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Norður–suður-línan, 1. ágúst 1949
+card.timetable = Tímaáætlun G-54
+card.no_timetable = Engin tímaáætlun
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Loka
+about.heading = Um leikinn
+# Under the text. {date} is the day this version was published.
+about.version = Útgáfa {version}, gefin út {date}
+# The same where the day is not known.
+about.version_only = Útgáfa {version}
+about.failed = Ekki tókst að sækja about.md.
+news.heading = Fréttir
+news.failed = Ekki tókst að sækja news.md.
+
+
+# === Settings ===
+
+set.heading = Stillingar
+
+# --- Graphics
+set.graphics = Grafík
+set.quality = Myndgæði
+# The four places of the slider, their names side by side over it.
+set.low = Lág
+set.medium = Miðlungs
+set.high = Há
+set.ultra = Hámark
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Lág
+set.medium_short = Miðl.
+set.high_short = Há
+set.ultra_short = Hámark
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Í notkun núna: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Umhverfið er byggt upp á nýtt þegar þú ýtir á Lokið (myndgæði: {level}).
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Byggi umhverfið upp á nýtt (myndgæði: {level})…
+set.quality_built = Myndgæði: {level}. Umhverfið er endurbyggt.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Raunsæ framljós – þín lest
+set.beam_others = Raunsæ framljós – aðrar lestir
+
+# --- Audio
+set.audio = Hljóð
+set.sound = Allt hljóð
+set.music = Tónlist í valmynd
+# The sliders beside those two, as they are read out.
+set.sound_volume = Heildarhljóðstyrkur
+set.music_volume = Hljóðstyrkur tónlistar
+
+# --- Display: what is shown over the picture and in it
+set.display = Skjár
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Tungumál
+set.language_auto = Sjálfvirkt
+# Small, under it, when another language is chosen during a run.
+set.language_later = Tekur gildi næst þegar síðan er opnuð.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Venjulegt mælaborð
+set.high_vis = Mælaborð með stórum tölum
+set.clock = Tími og dagsetning
+# Green strips on the track that show where the train is to stop.
+set.stops = Stöðvunarsvæði
+# Boards with names in the picture.
+set.names_stations = Nöfn stöðva
+set.names_landmarks = Nöfn kennileita
+set.names_parks = Nöfn almenningsgarða og kirkjugarða
+set.names_water = Nöfn vatna og áa
+set.names_towers = Nöfn stjórnturna
+
+# --- Simulation
+set.simulation = Hermun
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Umferð 'L'-lesta
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Lítil
+set.traffic_medium = Miðlungs
+set.traffic_real = Raunsæ
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Breyting tekur gildi á næstu mínútum, ekki strax.
+set.traffic_waits = 'L'-lestunum er raðað upp á nýtt þegar þú ýtir á Lokið (umferð: {level}).
+set.traffic_none = Engar aðrar lestir ganga í frjálsum akstri: umferðin á við um myndavélina og ferðir eftir tímaáætlun.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = 'L'-lestunum hefur verið raðað upp á nýtt (umferð: {level}).
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Byggingar
+set.stood = Hvers vegna við teljum að bygging hafi staðið þar
+set.stood_records = Tímasett í opinberum skrám
+set.stood_district = Hverfið var byggt
+set.stood_photographs = Sést á loftmyndum frá þeim tíma
+set.stood_map = Á korti frá þeim tíma
+set.stood_written = Ritaðar heimildir
+set.stood_assumed = Ágiskun
+set.shape = Á hverju lögun hennar byggist
+set.shape_outline = Útlínur í dag
+set.shape_records = Gerð úr opinberum skrám
+set.shape_measured = Mælt á loftmyndum
+set.shape_photographs = Ljósmyndir
+set.shape_drawings = Teikningar
+set.shape_descriptions = Lýsingar
+set.shape_rebuilt = Endurgerðir
+
+# The two buttons at the foot of the panel.
+set.show_all = Sýna allar byggingar
+set.done = Lokið
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Hætta við
+pick.done = Lokið
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Útgáfa {new} er komin út (þetta er {old}).
+update.refresh = Endurhlaða
+# The cross that puts the bar away (read out).
+update.later = Ekki núna
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} rammar á sekúndu, sá lengsti {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = síða {page} ms, grafík {card} ms
+rate.work_page = síða {page} ms, grafík óþekkt
+# {size} is the picture's width and height.
+rate.drawn = {n} teikniköll, {m} millj. þríhyrninga, {size}

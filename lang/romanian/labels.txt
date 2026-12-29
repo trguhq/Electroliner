@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Română
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = ro
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} a.m.
+time.pm = {time} p.m.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}a
+time.pm_card = {time}p
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = a.m.
+time.pm_alone = p.m.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Simulator Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Începe
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Setări
+title.help = Ajutor
+title.news = Noutăți
+title.about = Despre
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Noutăți necitite
+# Small, at the foot. {version} is 0.3.11.
+title.version = versiunea {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Sunet pornit/oprit
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Se încarcă…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Se descarcă simulatorul…
+loading.start = Se pornește simulatorul…
+loading.landmarks = Se construiesc clădirile emblematice…
+loading.line = Se construiește linia…
+loading.view = Se desenează prima imagine…
+# {error} is the browser's own message.
+loading.failed = Simulatorul nu a putut fi încărcat: {error}.
+# The button under that message: back to the chooser.
+loading.back = Înapoi la meniu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Este nevoie de WebGL 2.
+loading.no_maps = maps.json nu a putut fi încărcat: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Înapoi la ecranul de start
+menu.back_run = Înapoi la cursă
+menu.back_camera = Înapoi la cameră
+menu.settings = Setări
+menu.about = Despre
+# Heading over the list of trains.
+menu.train = Trenul de condus
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Alte trenuri
+menu.more_read = Alte trenuri mai jos: derulează lista
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = versiunea {version} · linia construită: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Rută
+menu.timetable = Mersul trenurilor din 5 iunie 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Trenuri de marfă (ore presupuse)
+# The station to start from, and the one to run to.
+menu.from = Plecare
+menu.to = Sosire
+menu.date = Data
+menu.time = Ora
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — alege pe hartă sau aici —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Cursă liberă — orice stații, la orice oră
+menu.free_only = Doar curse libere: mersul trenurilor nu a putut fi încărcat (reîncarcă pagina ca să încerci din nou)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · nr. {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} nr. {n} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · nr. {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = rapid
+menu.kind_express = accelerat
+menu.kind_local = personal
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Șunturi de câmp conectate (proba din 21 decembrie 1950: circa 105 mph în palier)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Montate pe trenul 801-802 la revizia încheiată pe 21 decembrie 1950; în aceeași după-amiază trenul a depășit 111 mph. Deconectate imediat după aceea.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = iarnă
+season.spring = primăvară
+season.summer = vară
+season.fall = toamnă
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = ora standard centrală (SUA)
+zone.daylight = ora de vară centrală (SUA)
+zone.war = ora de război centrală (SUA)
+menu.sun = răsărit {rise} · apus {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Începe cursa
+menu.start_camera = Începe aici
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Arată toată linia
+menu.show_run = Arată cursa aleasă
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Alege de unde pornești.
+menu.hint_to = Acum alege unde mergi.
+menu.hint_camera = Alege o stație de pornire, pe hartă sau din listă: vederea începe deasupra liniei din stație. Trenul tău rămâne în depou; trenurile din orar circulă.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Pe Loop trenurile circulă într-un singur sens: spre nord pe Wabash și Lake, spre sud pe Wells și Van Buren. Alege stații de pe partea potrivită sensului de mers.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Trenul nr. {n} circulă numai duminica.
+menu.not_sunday = Trenul nr. {n} nu circulă duminica.
+menu.not_weekend = Trenul nr. {n} nu circulă sâmbăta și duminica.
+menu.only_saturday = Trenul nr. {n} circulă numai sâmbăta.
+menu.only_weekend = Trenul nr. {n} circulă numai sâmbăta și duminica.
+menu.only_daylight = Trenul nr. {n} circulă numai cât este în vigoare ora de vară.
+menu.not_daylight = Trenul nr. {n} nu circulă cât este în vigoare ora de vară.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Vagoane de oțel, seria 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Locomotiva {n}
+train.camera = Cameră liberă
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Trenurile articulate aerodinamice din 1941: cinci curse pe zi în fiecare sens, Chicago–Milwaukee.
+train.coach_about = Vagoanele standard din 1928–1930, la toate celelalte trenuri: rapide, accelerate și personale.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Locomotivă de marfă cu cabină centrală din 1941, de la Oregon Electric. Face naveta la Racine: pornește greu, oprește și mai greu.
+# Great Lakes: the naval station of that name.
+train.458_about = Geamăna locomotivei 459, cu cabină la fiecare capăt. Trage trenul de cărbune de la Great Lakes: circa 1700 de tone cu 25 mph.
+train.455_about = Locomotivă cu troleu și baterii din 1927: unde nu e fir, merge pe baterii. Duce marfarul local din Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = General Electric de 50 de tone cu cabină centrală, un „pup” (cățeluș) al echipelor. Duce marfarul de Zion: câteva vagoane și vagonul de serviciu.
+train.cta_about = Tren de oră de vârf cu vagoane din seria 4000: din Wilmette prin Evanston, apoi expres până la Loop și în jurul lui.
+train.camera_about = Fără tren de condus: pe jos sau în zbor, oriunde de-a lungul liniei și la orice oră, în timp ce trenurile din orar circulă.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Se pornește simulatorul: {route}…
+map.follow = stațiile, hărțile și orarul urmează imediat
+# After the names of the two ends of the run.
+map.start = {station} — plecare
+map.destination = {station} — sosire
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = tren
+map.you = tu
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Schemă: dă clic pe stația de plecare, apoi pe cea de sosire.
+map.tap = Schemă: atinge stația de plecare, apoi pe cea de sosire.
+map.click_camera = Schemă: dă clic pe o stație ca să începi acolo.
+map.tap_camera = Schemă: atinge o stație ca să începi acolo.
+map.stops = Schemă: opririle acestui tren.
+map.wheel = Rotița pentru zoom, trage pentru a muta.
+map.pinch = Două degete pentru zoom, trage pentru a muta.
+map.north = {from} – {to}, {n} mi spre nord.
+map.south = {from} – {to}, {n} mi spre sud.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Străzi și clădiri © contribuitorii OpenStreetMap.
+map.credit_both = Străzi și clădiri © contribuitorii OpenStreetMap și Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = rotița pentru zoom · trage pentru a muta · M pentru a închide
+map.run_pinch = două degete pentru zoom · trage pentru a muta
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Spațiu
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = putere
+keys.brake = frână
+# The emergency brake.
+keys.emergency = urgență
+keys.horn = claxon sau fluier
+keys.bell = clopot
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = schimbă cabina (oprit)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = cameră
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = cameră în zbor
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = clic dreapta: privire ({key} în față)
+keys.map = hartă
+keys.sound = sunet
+# Begins the run again.
+keys.restart = de la capăt
+keys.menu = meniu
+keys.card = fișa cu orarul
+keys.settings = setări
+keys.about = despre
+keys.full_screen = ecran complet
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = deplasare
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = jos, sus
+# Held down, the camera moves faster.
+keys.faster = mai repede
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = clic dreapta: privire ({key} în lungul liniei)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = clic dreapta: privire
+keys.focus = încadrează trenul
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = orbită
+keys.orbit_off = ieși din orbită
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = rotire
+keys.under_over = sub, peste
+keys.closer_farther = aproape, departe
+keys.look_orbit = clic dreapta: rotire
+# Takes the free camera back to the station it started from.
+keys.back_station = înapoi la stație
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = poziția inițială
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = înapoi la condus
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Putere
+pad.brake = Frână
+pad.emergency = Frână de urgență
+pad.horn = Claxon sau fluier
+pad.bell = Clopot
+pad.camera = Cameră
+pad.fly = Cameră în zbor
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Încadrează trenul
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Orbită în jurul trenului
+pad.ends = Schimbă cabina
+pad.map = Hartă
+pad.sound = Sunet
+pad.restart = De la capăt
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Poziția inițială
+pad.menu = Meniu
+pad.card = Fișa cu orarul
+pad.settings = Setări
+pad.about = Despre
+pad.full_screen = Ecran complet
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Înainte
+pad.back = Înapoi
+pad.left = Stânga
+pad.right = Dreapta
+pad.up = Sus
+pad.down = Jos
+pad.faster = Mai repede
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = putere
+pad.brake_word = frână
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Ajutor
+# Headings over the two lists of keys or buttons.
+help.train = Conducerea trenului
+help.camera = Camera liberă
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = În orice vedere în afară de cabină, B trimite camera în zbor pe lângă trenul în mers, care își păstrează puterea sau frâna. Camera începe pe orbită în jurul cabinei: A și D pentru rotire, Q și E pe dedesubt și pe deasupra, W și S mai aproape și mai departe. C comută între orbită și zbor liber; în zbor liber o miști cu tastele camerei libere, iar V încadrează cabina. R readuce camera la poziția inițială, B te întoarce la condus.
+help.note_pad = Trage cu degetul pe imagine ca să rotești vederea; atinge de două ori ca să privești din nou înainte. În orice vedere în afară de cabină, butonul cu patru săgeți trimite camera în zbor pe lângă trenul în mers, care își păstrează puterea sau frâna. Camera începe pe orbită în jurul cabinei. Butonul cu planeta comută între orbită și zbor liber; în zbor liber, butonul cu trenul încadrează cabina. Butonul cu casa readuce camera la poziția inițială. Apasă din nou butonul cu patru săgeți ca să revii la condus.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Pauză
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = putere {n}%
+hud.brake = frână {n}%
+hud.coasting = mers din inerție
+hud.emergency = URGENȚĂ
+hud.stopped = Oprit la {station}
+hud.arrived = Sosit la {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} din {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = declivitate {n}%
+hud.next_stop = următoarea oprire: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = următoarea oprire peste {distance}
+hud.track_end = sfârșitul liniei construite până acum
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = opriri făcute: {n}
+hud.bound_for = spre {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = cursă încheiată — Esc pentru meniu
+hud.complete_turning = cursă încheiată — schimbarea cabinei peste {n} s, spre {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = limită {n} mph
+hud.limit_over = VITEZĂ DEPĂȘITĂ: limită {n} mph
+hud.limit_none = fără restricție de viteză
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} peste {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = semnal peste {distance}: liber
+hud.signal_caution = semnal peste {distance}: atenție, tren la două sectoare
+hud.signal_stop = semnal peste {distance}: OPRIRE, tren în sectorul următor
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = tronsoane: {n}
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = cabină
+cam.behind = din spate
+cam.lineside = de lângă linie
+cam.front = din față
+cam.broadside = din lateral
+cam.overhead = de sus
+cam.front_seat = locul din față
+cam.lounge = vagon-bar
+cam.own = vederea ta
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = spre {station}
+bar.near = lângă {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = liber
+hv.caution = atenție: tren la două sectoare
+hv.stop = oprire: sectorul următor ocupat
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = următoarea limită: {n} mph
+hv.limit_now = în vigoare
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ORDIN
+# What {train} is in the orders: No. 420.
+order.train = nr. {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Peste {distance} intră pe linia de garare și așteaptă acolo. Trenul {train} trebuie să te depășească.
+order.siding_here = Intră aici pe linia de garare și așteaptă. Trenul {train} trebuie să te depășească.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Ai eliberat linia principală. Așteaptă aici să treacă trenul {train}.
+order.proceed = Trenul {train} a trecut. Pornește când semnalul trece pe liber.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Linia principală este liberă. Ieși din triaj cu 10 mph: linia principală peste {distance}.
+order.leave_yard_now = Linia principală este liberă. Ieși din triaj cu 10 mph.
+order.hold_train = Rămâi în triaj. Trenul {train} este așteptat pe linia principală.
+order.hold = Rămâi în triaj. Linia principală nu este liberă.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Macazul triajului peste {distance}. Redu viteza la 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Treci de diagonala dintre linii: încă {distance}, apoi oprește.
+order.crossover_stop = Ai trecut de diagonală. Oprește aici.
+order.back = Dă înapoi pe diagonala dintre linii (puterea duce trenul înapoi): încă {distance}, apoi oprește.
+order.back_stop = Ai eliberat macazul. Oprește aici.
+order.yard_track = Intră pe linia triajului cu 10 mph. Oprire peste {distance}.
+order.yard_track_stop = Oprește aici: linia triajului.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = peste {distance} intră pe linia de garare și așteaptă acolo: trenul {train} trebuie să te depășească
+hud.order_wait = ai eliberat linia principală: așteaptă aici să treacă trenul {train}
+hud.order_proceed = trenul {train} a trecut: pornește când semnalul trece pe liber
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = ÎNTOARCEREA TRENULUI
+turn.south = în mers spre sud, până pe linia din mijloc
+turn.walk = mecanicul trece prin tren în cealaltă cabină
+# The road: the way set and clear for the train.
+turn.wait = în cealaltă cabină; se așteaptă parcursul spre peronul pentru direcția nord
+turn.north = se apropie de peronul pentru direcția nord: trenul e al tău când se oprește
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Orar
+card.show = Arată fișa cu orarul
+card.hide = Ascunde fișa cu orarul
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Trenul nr. {n} — {what}
+card.limited = Rapid
+card.express = Accelerat
+card.local = Personal
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Cursă liberă — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STAȚIE
+card.due = PREVĂZUT
+card.actual = EFECTIV
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = DISTANȚĂ
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = plecat
+card.leaves_in = pleacă peste {time}
+card.due_out = la plecare
+# A station where the train has stopped.
+card.on_time = la timp
+card.late = întârziere {time}
+card.early = avans {time}
+# A station still to come: time still to go; time since it was due.
+card.in = peste {time}
+card.overdue = întârzie cu {time}
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = aici
+card.stopped = oprit
+card.passed = trecut
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Serviciul Nord-Sud, 1 august 1949
+card.timetable = Orarul G-54
+card.no_timetable = Fără orar
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Închide
+about.heading = Despre
+# Under the text. {date} is the day this version was published.
+about.version = Versiunea {version}, publicată la {date}
+# The same where the day is not known.
+about.version_only = Versiunea {version}
+about.failed = about.md nu a putut fi încărcat.
+news.heading = Noutăți
+news.failed = news.md nu a putut fi încărcat.
+
+
+# === Settings ===
+
+set.heading = Setări
+
+# --- Graphics
+set.graphics = Grafică
+set.quality = Calitatea imaginii
+# The four places of the slider, their names side by side over it.
+set.low = Redusă
+set.medium = Medie
+set.high = Înaltă
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Redusă
+set.medium_short = Medie
+set.high_short = Înaltă
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Memorie folosită: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Calitate: {level}. Scena va fi reconstruită când apeși „Gata”.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Se reconstruiește scena, calitate: {level}…
+set.quality_built = Calitatea imaginii: {level}. Scena a fost reconstruită.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Faruri realiste – trenul tău
+set.beam_others = Faruri realiste – alte trenuri
+
+# --- Audio
+set.audio = Audio
+set.sound = Sunet
+set.music = Muzica din meniuri
+# The sliders beside those two, as they are read out.
+set.sound_volume = Volum principal
+set.music_volume = Volumul muzicii
+
+# --- Display: what is shown over the picture and in it
+set.display = Afișare
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Limba
+set.language_auto = Automat
+# Small, under it, when another language is chosen during a run.
+set.language_later = Se aplică la următoarea încărcare a paginii.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = HUD standard
+set.high_vis = HUD de mare vizibilitate
+set.clock = Ora și data
+# Green strips on the track that show where the train is to stop.
+set.stops = Zone de oprire
+# Boards with names in the picture.
+set.names_stations = Numele stațiilor
+set.names_landmarks = Numele clădirilor emblematice
+set.names_parks = Numele parcurilor și cimitirelor
+set.names_water = Numele apelor
+set.names_towers = Numele cabinelor de macazuri
+
+# --- Simulation
+set.simulation = Simulare
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Traficul trenurilor 'L'
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Redus
+set.traffic_medium = Mediu
+set.traffic_real = Realist
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Schimbarea are efect treptat, în câteva minute, nu imediat.
+set.traffic_waits = Trafic: {level}. Trenurile 'L' vor fi redistribuite când apeși „Gata”.
+set.traffic_none = În cursele libere nu circulă alte trenuri: opțiunea e pentru cursele din orar și pentru cameră.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Trafic: {level}. Trenurile 'L' au fost redistribuite.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Clădiri
+set.stood = De ce credem că acolo se afla o clădire
+set.stood_records = Datată după registre publice
+set.stood_district = Cartier deja construit
+set.stood_photographs = Vizibilă în fotografii aeriene de epocă
+set.stood_map = Pe o hartă de epocă
+set.stood_written = Surse scrise
+set.stood_assumed = Presupusă
+set.shape = Pe ce se bazează forma ei
+set.shape_outline = Conturul de azi
+set.shape_records = Tipul, după registre publice
+set.shape_measured = Măsurată pe fotografii aeriene
+set.shape_photographs = Fotografii
+set.shape_drawings = Desene
+set.shape_descriptions = Descrieri
+set.shape_rebuilt = Reconstituiri
+
+# The two buttons at the foot of the panel.
+set.show_all = Arată toate clădirile
+set.done = Gata
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Anulează
+pick.done = Gata
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = A apărut versiunea {new} (aceasta este {old}).
+update.refresh = Reîncarcă
+# The cross that puts the bar away (read out).
+update.later = Nu acum
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} cadre/s, cel mai lung {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = pagina {page} ms, placa video {card} ms
+rate.work_page = pagina {page} ms, placa video: necunoscut
+# {size} is the picture's width and height.
+rate.drawn = apeluri de desenare: {n}, triunghiuri: {m} mil., {size}

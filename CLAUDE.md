@@ -27,6 +27,12 @@
 - **Words in the page:** short. A train's description in the chooser says what the train is, what it does and a quirk
   or two, in a sentence or two (about 100 characters, as the Electroliner's is); no explanatory paragraphs in
   Settings or the menus. The project owner has asked for this more than once.
+- **Languages:** every version is translated into the languages of `languages.txt`, as a fixed step before it is published. No word the page shows
+  stands in the code: a new one gets a label and a note in `lang/english/labels.txt`, and the code asks for it by the label (`T('hud.power')`).
+  Then `python3 tools/languages.py status` says what is new or has changed. Only that is translated (`status --todo SLUG` writes it out,
+  `fill SLUG FILE` puts it in); a wording marked as changed by hand is the owner's and is left alone; the translated `about.md`, `news.md` and `help.md`
+  are made anew where their English has changed (until then the page shows the English one). Last `made SLUG ...` and `build`; `lang/` and `web/lang/` are
+  committed. (The project owner asked for this on 29 December 2026: "it should be part of any update to the game".)
 - **Driving views:** the camera is where the driver sits, inside the cab, and every new cab's view is rendered and
   looked at before it is published.
 

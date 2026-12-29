@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = English
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = en
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 12
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = .
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} a.m.
+time.pm = {time} p.m.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}a
+time.pm_card = {time}p
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = a.m.
+time.pm_alone = p.m.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee simulator
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Start
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Settings
+title.help = Help
+title.news = News
+title.about = About
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = News, not read yet
+# Small, at the foot. {version} is 0.3.11.
+title.version = version {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Sound on/off
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Loading…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Downloading the simulator…
+loading.start = Starting the simulator…
+loading.landmarks = Building the landmarks…
+loading.line = Building the line…
+loading.view = Drawing the first view…
+# {error} is the browser's own message.
+loading.failed = The simulator could not be loaded: {error}.
+# The button under that message: back to the chooser.
+loading.back = Back to the menu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = This needs WebGL 2.
+loading.no_maps = Could not load maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Back to the title screen
+menu.back_run = Back to the run
+menu.back_camera = Back to the camera
+menu.settings = Settings
+menu.about = About
+# Heading over the list of trains.
+menu.train = Train to drive
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = More trains
+menu.more_read = More trains below: scroll down
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = version {version} · the track built runs {from} to {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Route
+menu.timetable = Timetable of 5 June 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Freight jobs (times assumed)
+# The station to start from, and the one to run to.
+menu.from = From
+menu.to = To
+menu.date = Date
+menu.time = Time
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — choose on the map or here —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Free run — any stations, any time
+menu.free_only = Free runs only: the timetable could not be loaded (reload the page to try again)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · No. {n} · {from} to {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · No. {n} {kind} · {from} to {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · No. {n}, {name} · {from} to {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = limited
+menu.kind_express = express
+menu.kind_local = local
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Field shunts connected (the test of 21 December 1950: about 105 mph on the level)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Fitted to 801-802 at the overhaul finished on 21 December 1950; that afternoon the train passed 111 mph. Disconnected again at once.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = winter
+season.spring = spring
+season.summer = summer
+season.fall = fall
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = Central Standard Time
+zone.daylight = Central Daylight Time
+zone.war = Central War Time
+menu.sun = sunrise {rise} · sunset {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Start the run
+menu.start_camera = Start here
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Show the whole line
+menu.show_run = Show the run chosen
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Choose where to start.
+menu.hint_to = Now choose where to run to.
+menu.hint_camera = Choose a station to start from, on the map or in the list: the view begins over its track. Your own train stays in the shed; the timetable trains run.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = No. {n} runs on Sundays only.
+menu.not_sunday = No. {n} does not run on Sundays.
+menu.not_weekend = No. {n} does not run on Saturdays or Sundays.
+menu.only_saturday = No. {n} runs on Saturdays only.
+menu.only_weekend = No. {n} runs on Saturdays and Sundays only.
+menu.only_daylight = No. {n} runs only while Daylight Saving Time is in force.
+menu.not_daylight = No. {n} does not run during Daylight Saving Time.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Steel coaches, 700 series
+# {n} is 459, 458, 455 or 453.
+train.loco = Locomotive {n}
+train.camera = Free camera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.
+train.coach_about = The standard cars of 1928–30 on every other train: limiteds, expresses and locals.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Steeple-cab freight locomotive of 1941, from the Oregon Electric. Works the Racine turn: slow to start, slower to stop.
+# Great Lakes: the naval station of that name.
+train.458_about = Twin of 459 with a cab at each end. Heads the Great Lakes coal train: some 1,700 tons at 25 miles an hour.
+train.455_about = Trolley-battery locomotive of 1927: it runs off its batteries where there is no wire. Works the Skokie Valley local freight.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = A 50-ton General Electric steeple cab, one of the crews' "pups". Works the Zion way freight: a few cars and a caboose.
+train.cta_about = Rush-hour train of 4000-series cars: from Wilmette through Evanston, then express to the Loop and round it.
+train.camera_about = No train of your own: walk or fly anywhere along the line, at any hour, while the timetable trains run.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Starting the simulator on the {route}…
+map.follow = the stations, maps and timetable follow in a moment
+# After the names of the two ends of the run.
+map.start = {station} — start
+map.destination = {station} — destination
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = train
+map.you = you
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Schematic: click a stop to start from, another to run to.
+map.tap = Schematic: tap a stop to start from, another to run to.
+map.click_camera = Schematic: click a station to start there.
+map.tap_camera = Schematic: tap a station to start there.
+map.stops = Schematic: this train's stops.
+map.wheel = Wheel to zoom, drag to move.
+map.pinch = Pinch to zoom, drag to move.
+map.north = {from} to {to}, {n} miles northbound.
+map.south = {from} to {to}, {n} miles southbound.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Streets and buildings © OpenStreetMap contributors.
+map.credit_both = Streets and buildings © OpenStreetMap contributors and Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = wheel to zoom · drag to move · M to close
+map.run_pinch = pinch to zoom · drag to move
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Space
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = power
+keys.brake = brake
+# The emergency brake.
+keys.emergency = emergency
+keys.horn = horn or whistle
+keys.bell = bell
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = change ends (at a stand)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = camera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = fly the camera
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = right-drag look ({key} ahead)
+keys.map = map
+keys.sound = sound
+# Begins the run again.
+keys.restart = restart
+keys.menu = menu
+keys.card = timetable card
+keys.settings = settings
+keys.about = about
+keys.full_screen = full screen
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = move
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = down, up
+# Held down, the camera moves faster.
+keys.faster = faster
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = right-drag look ({key} along the line)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = right-drag look
+keys.focus = focus train
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = orbit train
+keys.orbit_off = stop orbiting
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = around
+keys.under_over = under, over
+keys.closer_farther = closer, farther
+keys.look_orbit = right-drag around
+# Takes the free camera back to the station it started from.
+keys.back_station = back to the station
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = home
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = back to driving
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Power
+pad.brake = Brake
+pad.emergency = Emergency brake
+pad.horn = Horn or whistle
+pad.bell = Bell
+pad.camera = Camera
+pad.fly = Fly the camera
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Focus on the train
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Orbit the train
+pad.ends = Change ends
+pad.map = Map
+pad.sound = Sound
+pad.restart = Restart
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Home position
+pad.menu = Menu
+pad.card = Timetable card
+pad.settings = Settings
+pad.about = About
+pad.full_screen = Full screen
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Forward
+pad.back = Back
+pad.left = Left
+pad.right = Right
+pad.up = Up
+pad.down = Down
+pad.faster = Faster
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = power
+pad.brake_word = brake
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Help
+# Headings over the two lists of keys or buttons.
+help.train = Driving a train
+help.camera = The free camera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = In any view but the cab, B lets you fly the camera beside the moving train, which keeps its power or brake. It starts in orbit around the cab: A and D go around, Q and E under and over, W and S closer and farther. C changes between orbit and free flight, which has the free camera’s keys; there V looks at the cab. R takes it home, B drives again.
+help.note_pad = A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, which keeps its power or brake. It starts in orbit around the cab. The planet button changes between orbit and free flight; there the train button looks at the cab. The house takes it home. Press the four arrows again to drive.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Paused
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = power {n}%
+hud.brake = brake {n}%
+hud.coasting = coasting
+hud.emergency = EMERGENCY
+hud.stopped = Stopped at {station}
+hud.arrived = Arrived at {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} of {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = grade {n}%
+hud.next_stop = next stop {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = next stop {distance}
+hud.track_end = end of the track built so far
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = stops made: {n}
+hud.bound_for = for {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = run complete — Esc for the menu
+hud.complete_turning = run complete — changing ends in {n} s for {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = restricted to {n} mph
+hud.limit_over = OVER SPEED: restricted to {n} mph
+hud.limit_none = no speed restriction
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} in {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = signal in {distance}: clear
+hud.signal_caution = signal in {distance}: caution: train two blocks ahead
+hud.signal_stop = signal in {distance}: STOP: train in the block ahead
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} sections
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = cab
+cam.behind = behind
+cam.lineside = lineside
+cam.front = front
+cam.broadside = broadside
+cam.overhead = overhead
+cam.front_seat = front seat
+cam.lounge = tavern-lounge
+cam.own = your own
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = to {station}
+bar.near = near {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = clear
+hv.caution = caution: train two blocks ahead
+hv.stop = stop: train in the block ahead
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = restricted to {n} mph ahead
+hv.limit_now = in force now
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ORDER
+# What {train} is in the orders: No. 420.
+order.train = No. {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Take the passing track in {distance} and wait there. {train} is to pass you.
+order.siding_here = Take the passing track here and wait in it. {train} is to pass you.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = In the clear. Wait here for {train} to pass.
+order.proceed = {train} has gone by. Proceed when the signal clears.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Main line clear. Leave the yard at 10 mph: main line in {distance}.
+order.leave_yard_now = Main line clear. Leave the yard at 10 mph.
+order.hold_train = Hold in the yard. {train} is due on the main line.
+order.hold = Hold in the yard. The main line is not clear.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Yard switch in {distance}. Come down to 10 mph for it.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Run on past the crossover: {distance} more, then stop.
+order.crossover_stop = Clear of the crossover. Stop here.
+order.back = Back through the crossover (power backs the train): {distance} more, then stop.
+order.back_stop = Clear of the switch. Stop here.
+order.yard_track = Into the yard track at 10 mph. Stop in {distance}.
+order.yard_track_stop = Stop here: the yard track.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = take the passing track in {distance} and wait there: {train} is to pass you
+hud.order_wait = in the clear: wait on the passing track for {train}
+hud.order_proceed = {train} has gone by: proceed when the signal clears
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = TURNING THE TRAIN
+turn.south = running south into the centre track
+turn.walk = the motorman is walking through to the other cab
+# The road: the way set and clear for the train.
+turn.wait = in the other cab; waiting for the road to the northbound platform
+turn.north = coming up to the northbound platform: the train is yours when it stops
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Timetable
+card.show = Show the timetable card
+card.hide = Put the timetable card away
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Train No. {n} — {what}
+card.limited = Limited
+card.express = Express
+card.local = Local
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Free run — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STATION
+card.due = DUE
+card.actual = ACTUAL
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = AHEAD
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = left
+card.leaves_in = leaves in {time}
+card.due_out = due out
+# A station where the train has stopped.
+card.on_time = on time
+card.late = {time} late
+card.early = {time} early
+# A station still to come: time still to go; time since it was due.
+card.in = in {time}
+card.overdue = {time} overdue
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = here
+card.stopped = stopped
+card.passed = passed
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = North-South service, Aug. 1, 1949
+card.timetable = Timetable G-54
+card.no_timetable = No timetable
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Close
+about.heading = About
+# Under the text. {date} is the day this version was published.
+about.version = Version {version}, published {date}
+# The same where the day is not known.
+about.version_only = Version {version}
+about.failed = about.md could not be loaded.
+news.heading = News
+news.failed = news.md could not be loaded.
+
+
+# === Settings ===
+
+set.heading = Settings
+
+# --- Graphics
+set.graphics = Graphics
+set.quality = Render quality
+# The four places of the slider, their names side by side over it.
+set.low = Low
+set.medium = Medium
+set.high = High
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Low
+set.medium_short = Med
+set.high_short = High
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Held now: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = The scene is built again at {level} when you press Done.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Building the scene again at {level} quality…
+set.quality_built = Render quality: {level}. The scene is rebuilt.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Realistic headlights - your train
+set.beam_others = Realistic headlights - other trains
+
+# --- Audio
+set.audio = Audio
+set.sound = Sound
+set.music = Menu music
+# The sliders beside those two, as they are read out.
+set.sound_volume = Main volume
+set.music_volume = Music volume
+
+# --- Display: what is shown over the picture and in it
+set.display = Display
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Language
+set.language_auto = Automatic
+# Small, under it, when another language is chosen during a run.
+set.language_later = It takes effect the next time the page is loaded.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Standard HUD
+set.high_vis = High-vis HUD
+set.clock = Time and date
+# Green strips on the track that show where the train is to stop.
+set.stops = Stop areas
+# Boards with names in the picture.
+set.names_stations = Station names
+set.names_landmarks = Landmark names
+set.names_parks = Park and cemetery names
+set.names_water = Water names
+set.names_towers = Switch tower names
+
+# --- Simulation
+set.simulation = Simulation
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = 'L' train traffic
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Low
+set.traffic_medium = Medium
+set.traffic_real = Realistic
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = A change takes effect over the next few minutes, not at once.
+set.traffic_waits = The 'L' trains are set out afresh at {level} traffic when you press Done.
+set.traffic_none = No other trains run in a free run: this is for timetable runs and the camera.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = 'L' trains set out afresh at {level} traffic.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Buildings
+set.stood = Why we take it that a building stood there
+set.stood_records = Dated by public records
+set.stood_district = Its district was built up
+set.stood_photographs = Seen on period air photographs
+set.stood_map = On a period map
+set.stood_written = Written sources
+set.stood_assumed = Assumed
+set.shape = What its shape rests on
+set.shape_outline = Today's outline
+set.shape_records = Type from public records
+set.shape_measured = Measured on air photographs
+set.shape_photographs = Photographs
+set.shape_drawings = Drawings
+set.shape_descriptions = Descriptions
+set.shape_rebuilt = Reconstructions
+
+# The two buttons at the foot of the panel.
+set.show_all = Show every building
+set.done = Done
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Cancel
+pick.done = Done
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Version {new} is out (this is {old}).
+update.refresh = Refresh
+# The cross that puts the bar away (read out).
+update.later = Not now
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} frames a second, the longest {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = page {page} ms, graphics {card} ms
+rate.work_page = page {page} ms, graphics not told
+# {size} is the picture's width and height.
+rate.drawn = {n} draws, {m} M triangles, {size}

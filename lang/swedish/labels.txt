@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Svenska
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = sv
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = fot
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} fot
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} fm
+time.pm = {time} em
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}f
+time.pm_card = {time}e
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = fm
+time.pm_alone = em
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee-simulator
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Starta
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Alternativ
+title.help = Hjälp
+title.news = Nyheter
+title.about = Om
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Nyheter, inte lästa än
+# Small, at the foot. {version} is 0.3.11.
+title.version = version {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Ljud på/av
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Läser in …
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Hämtar simulatorn …
+loading.start = Startar simulatorn …
+loading.landmarks = Bygger landmärkena …
+loading.line = Bygger sträckan …
+loading.view = Ritar den första bilden …
+# {error} is the browser's own message.
+loading.failed = Simulatorn kunde inte läsas in: {error}.
+# The button under that message: back to the chooser.
+loading.back = Tillbaka till menyn
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Simulatorn kräver WebGL 2.
+loading.no_maps = Kunde inte läsa in maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Tillbaka till startskärmen
+menu.back_run = Tillbaka till körningen
+menu.back_camera = Tillbaka till kameran
+menu.settings = Alternativ
+menu.about = Om
+# Heading over the list of trains.
+menu.train = Välj tåg
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Fler tåg
+menu.more_read = Fler tåg längre ner: rulla nedåt
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = version {version} · sträckan är byggd från {from} till {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Sträcka
+menu.timetable = Tidtabell från 5 juni 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Godståg (antagna tider)
+# The station to start from, and the one to run to.
+menu.from = Från
+menu.to = Till
+menu.date = Datum
+menu.time = Tid
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – välj på kartan eller här –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Fri körning – välj själv stationer och tid
+menu.free_only = Bara fri körning: tidtabellen kunde inte läsas in (ladda om sidan för att försöka igen)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · tåg {n} · {from} till {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} {n} · {from} till {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · tåg {n}, {name} · {from} till {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = expresståg
+menu.kind_express = snälltåg
+menu.kind_local = lokaltåg
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Fältförsvagning inkopplad (provet den 21 december 1950: omkring 105 mph på plan bana)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Monterad på 801-802 vid revisionen som blev klar den 21 december 1950; samma eftermiddag kom tåget över 111 mph. Genast bortkopplad igen.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date} kl. {time}
+season.winter = vinter
+season.spring = vår
+season.summer = sommar
+season.fall = höst
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = normaltid i Chicago
+zone.daylight = sommartid i Chicago
+zone.war = krigstid i Chicago
+menu.sun = soluppgång {rise} · solnedgång {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Starta körningen
+menu.start_camera = Starta här
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Visa hela sträckan
+menu.show_run = Visa den valda körningen
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Välj var du vill starta.
+menu.hint_to = Välj nu vart du vill köra.
+menu.hint_camera = Välj en station att starta från, på kartan eller i listan: du börjar ovanför spåret där. Ditt eget tåg står kvar i vagnhallen medan tidtabellens tåg går.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Tågen går bara åt ett håll runt The Loop: norrut längs Wabash och Lake, söderut längs Wells och Van Buren. Välj stationer på den sida som passar riktningen.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Tåg {n} går bara på söndagar.
+menu.not_sunday = Tåg {n} går inte på söndagar.
+menu.not_weekend = Tåg {n} går inte på lördagar och söndagar.
+menu.only_saturday = Tåg {n} går bara på lördagar.
+menu.only_weekend = Tåg {n} går bara på lördagar och söndagar.
+menu.only_daylight = Tåg {n} går bara när det är sommartid.
+menu.not_daylight = Tåg {n} går inte när det är sommartid.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Stålvagnar, 700-serien
+# {n} is 459, 458, 455 or 453.
+train.loco = Lok {n}
+train.camera = Fri kamera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = De ledade strömlinjetågen från 1941: fem turer om dagen åt vardera hållet mellan Chicago och Milwaukee.
+train.coach_about = Standardvagnarna från 1928–30 i alla andra tåg: expresståg, snälltåg och lokaltåg.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Godslok från 1941 med hytten i mitten, från Oregon Electric. Kör gods till Racine och tillbaka: trögt att få i gång, trögare att stanna.
+# Great Lakes: the naval station of that name.
+train.458_about = Tvilling till 459, men med en hytt i varje ände. Drar koltåget till Great Lakes: omkring 1 700 ton med 25 miles i timmen.
+train.455_about = Lok från 1927 för kontaktledning och batteri: går på batterierna där ledning saknas. Drar lokalgodståget på Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = 50-tonslok från General Electric med hytten i mitten, en av personalens ”valpar”. Kör lokalgods till Zion: ett par vagnar och en konduktörsvagn.
+train.cta_about = Rusningståg med vagnar i 4000-serien: från Wilmette genom Evanston, därefter som express till The Loop och hela varvet runt.
+train.camera_about = Inget eget tåg: gå eller flyg var du vill längs banan, när som helst på dygnet, medan tidtabellens tåg går.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Startar simulatorn på {route} …
+map.follow = stationer, kartor och tidtabell kommer om ett ögonblick
+# After the names of the two ends of the run.
+map.start = {station} – start
+map.destination = {station} – mål
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = tåg
+map.you = du är här
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Schematisk karta: klicka på ett stopp att starta från och ett annat att köra till.
+map.tap = Schematisk karta: tryck på ett stopp att starta från och ett annat att köra till.
+map.click_camera = Schematisk karta: klicka på en station för att starta där.
+map.tap_camera = Schematisk karta: tryck på en station för att starta där.
+map.stops = Schematisk karta: tågets stopp.
+map.wheel = Zooma med hjulet, dra för att flytta.
+map.pinch = Nyp för att zooma, dra för att flytta.
+map.north = {from} till {to}, {n} miles norrut.
+map.south = {from} till {to}, {n} miles söderut.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Gator och byggnader © OpenStreetMaps bidragsgivare.
+map.credit_both = Gator och byggnader © OpenStreetMaps bidragsgivare och Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = zooma med hjulet · dra för att flytta · stäng med M
+map.run_pinch = nyp för att zooma · dra för att flytta
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Mellanslag
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = pådrag
+keys.brake = broms
+# The emergency brake.
+keys.emergency = nödbroms
+keys.horn = tyfon eller vissla
+keys.bell = ringklocka
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = byt hytt (när tåget står)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = kamera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = flyg med kameran
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = högerdra: titta runt ({key} framåt)
+keys.map = karta
+keys.sound = ljud
+# Begins the run again.
+keys.restart = börja om
+keys.menu = meny
+keys.card = tidtabell
+keys.settings = alternativ
+keys.about = om spelet
+keys.full_screen = helskärm
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = flytta
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = ner, upp
+# Held down, the camera moves faster.
+keys.faster = snabbare
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = högerdra: titta runt ({key} längs banan)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = högerdra: titta runt
+keys.focus = fokus på tåget
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = kretsa kring tåget
+keys.orbit_off = sluta kretsa
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = runt
+keys.under_over = under, över
+keys.closer_farther = närmare, längre bort
+keys.look_orbit = högerdra: runt tåget
+# Takes the free camera back to the station it started from.
+keys.back_station = tillbaka till stationen
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = startläge
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = kör tåget igen
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Pådrag
+pad.brake = Broms
+pad.emergency = Nödbroms
+pad.horn = Tyfon eller vissla
+pad.bell = Ringklocka
+pad.camera = Kamera
+pad.fly = Flyg med kameran
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Fokus på tåget
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Kretsa kring tåget
+pad.ends = Byt hytt
+pad.map = Karta
+pad.sound = Ljud
+pad.restart = Börja om
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Startläge
+pad.menu = Meny
+pad.card = Tidtabell
+pad.settings = Alternativ
+pad.about = Om spelet
+pad.full_screen = Helskärm
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Framåt
+pad.back = Bakåt
+pad.left = Vänster
+pad.right = Höger
+pad.up = Upp
+pad.down = Ner
+pad.faster = Snabbare
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = pådrag
+pad.brake_word = broms
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Hjälp
+# Headings over the two lists of keys or buttons.
+help.train = När du kör tåg
+help.camera = Den fria kameran
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = I alla kameravinklar utom förarhytten kan du med B flyga med kameran bredvid tåget medan det rullar vidare med samma pådrag eller broms. Kameran börjar med att kretsa kring förarhytten: A och D runt, Q och E under och över, W och S närmare och längre bort. C växlar mellan att kretsa och att flyga fritt; i fri flygning gäller den fria kamerans tangenter, och V riktar kameran mot förarhytten. R tar den tillbaka till startläget, och med B kör du igen.
+help.note_pad = Dra ett finger över bilden för att titta runt; två tryck tittar framåt igen. I alla kameravinklar utom förarhytten kan du med de fyra pilarna flyga med kameran bredvid tåget medan det rullar vidare med samma pådrag eller broms. Kameran börjar med att kretsa kring förarhytten. Planetknappen växlar mellan att kretsa och att flyga fritt; i fri flygning riktar tågknappen kameran mot förarhytten. Huset tar den tillbaka till startläget. Tryck på de fyra pilarna igen för att köra.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Paus
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = pådrag {n} %
+hud.brake = broms {n} %
+hud.coasting = frirullning
+hud.emergency = NÖDBROMS
+hud.stopped = Står vid {station}
+hud.arrived = Framme vid {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} av {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = lutning {n} %
+hud.next_stop = nästa stopp {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = nästa stopp om {distance}
+hud.track_end = här slutar den byggda sträckan
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = avklarade stopp: {n}
+hud.bound_for = mot {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = körningen är klar – Esc för menyn
+hud.complete_turning = körningen är klar – vänder om {n} s mot {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = högst {n} mph
+hud.limit_over = FÖR FORT: högst {n} mph
+hud.limit_none = ingen hastighetsgräns
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} om {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = signal om {distance}: kör
+hud.signal_caution = signal om {distance}: varsamhet – tåg två block fram
+hud.signal_stop = signal om {distance}: STOPP – tåg i nästa block
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} sektioner
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = förarhytt
+cam.behind = bakifrån
+cam.lineside = vid banan
+cam.front = framifrån
+cam.broadside = från sidan
+cam.overhead = uppifrån
+cam.front_seat = främsta sätet
+cam.lounge = barvagn
+cam.own = egen kamera
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = mot {station}
+bar.near = nära {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = kör
+hv.caution = varsamhet: tåg två block fram
+hv.stop = stopp: tåg i nästa block
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = högst {n} mph längre fram
+hv.limit_now = gäller nu
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ORDER
+# What {train} is in the orders: No. 420.
+order.train = tåg {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Kör in på förbigångsspåret om {distance} och vänta där medan {train} kör förbi dig.
+order.siding_here = Kör in på förbigångsspåret här och vänta medan {train} kör förbi dig.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Du står hinderfritt. Vänta här tills {train} har kört förbi.
+order.proceed = Nu har {train} kört förbi. Kör vidare när signalen visar kör.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Huvudspåret är fritt. Kör ut från bangården i 10 mph; det är {distance} till huvudspåret.
+order.leave_yard_now = Huvudspåret är fritt. Kör ut från bangården i 10 mph.
+order.hold_train = Vänta på bangården. På huvudspåret kommer {train}.
+order.hold = Vänta på bangården. Huvudspåret är inte fritt.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Växeln till bangården om {distance}. Sänk farten till 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Kör förbi växelförbindelsen: {distance} till, och stanna sedan.
+order.crossover_stop = Du är förbi växelförbindelsen. Stanna här.
+order.back = Backa genom växelförbindelsen (pådrag får tåget att backa): {distance} till, och stanna sedan.
+order.back_stop = Du är förbi växeln. Stanna här.
+order.yard_track = Kör in på bangårdsspåret i 10 mph. Stanna om {distance}.
+order.yard_track_stop = Stanna här: du är på bangårdsspåret.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = kör in på förbigångsspåret om {distance} och vänta där medan {train} kör förbi dig
+hud.order_wait = hinderfritt: vänta på förbigångsspåret tills {train} har kört förbi
+hud.order_proceed = {train} har kört förbi: kör vidare när signalen visar kör
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = TÅGET VÄNDER
+turn.south = kör söderut in på mittspåret
+turn.walk = föraren går genom tåget till den andra hytten
+# The road: the way set and clear for the train.
+turn.wait = i den andra hytten; väntar på klar väg till norrgående plattform
+turn.north = kör fram till norrgående plattform: tåget är ditt när det stannar
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Tidtabell
+card.show = Visa tidtabellen
+card.hide = Lägg undan tidtabellen
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Tåg {n} – {what}
+card.limited = Expresståg
+card.express = Snälltåg
+card.local = Lokaltåg
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Fri körning – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STATION
+card.due = PLANERAD
+card.actual = VERKLIG
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = AVSTÅND
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = avgått
+card.leaves_in = avgår om {time}
+card.due_out = ska avgå
+# A station where the train has stopped.
+card.on_time = i tid
+card.late = {time} för sent
+card.early = {time} för tidigt
+# A station still to come: time still to go; time since it was due.
+card.in = om {time}
+card.overdue = {time} över tiden
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = här
+card.stopped = stannat
+card.passed = passerad
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Nord–syd-linjen, 1 aug. 1949
+card.timetable = Tidtabell G-54
+card.no_timetable = Utan tidtabell
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Stäng
+about.heading = Om spelet
+# Under the text. {date} is the day this version was published.
+about.version = Version {version}, utgiven {date}
+# The same where the day is not known.
+about.version_only = Version {version}
+about.failed = Kunde inte läsa in about.md.
+news.heading = Nyheter
+news.failed = Kunde inte läsa in news.md.
+
+
+# === Settings ===
+
+set.heading = Alternativ
+
+# --- Graphics
+set.graphics = Grafik
+set.quality = Bildkvalitet
+# The four places of the slider, their names side by side over it.
+set.low = Låg
+set.medium = Medel
+set.high = Hög
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Låg
+set.medium_short = Medel
+set.high_short = Hög
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Använder nu: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Scenen byggs om med kvaliteten {level} när du trycker på Klar.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Bygger om scenen med kvaliteten {level} …
+set.quality_built = Bildkvalitet: {level}. Scenen är ombyggd.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Realistiska strålkastare – ditt tåg
+set.beam_others = Realistiska strålkastare – andra tåg
+
+# --- Audio
+set.audio = Ljud
+set.sound = Allt ljud
+set.music = Menymusik
+# The sliders beside those two, as they are read out.
+set.sound_volume = Huvudvolym
+set.music_volume = Musikvolym
+
+# --- Display: what is shown over the picture and in it
+set.display = Visning
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Språk
+set.language_auto = Automatiskt
+# Small, under it, when another language is chosen during a run.
+set.language_later = Börjar gälla nästa gång sidan läses in.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Standard-HUD
+set.high_vis = HUD med stora siffror
+set.clock = Tid och datum
+# Green strips on the track that show where the train is to stop.
+set.stops = Stoppområden
+# Boards with names in the picture.
+set.names_stations = Stationsnamn
+set.names_landmarks = Namn på landmärken
+set.names_parks = Namn på parker och kyrkogårdar
+set.names_water = Namn på sjöar och floder
+set.names_towers = Namn på ställverk
+
+# --- Simulation
+set.simulation = Simulering
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Trafik med 'L'-tåg
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Låg
+set.traffic_medium = Medel
+set.traffic_real = Realistisk
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = En ändring slår igenom under de närmaste minuterna, inte genast.
+set.traffic_waits = 'L'-tågen sätts ut på nytt när du trycker på Klar (trafik: {level}).
+set.traffic_none = Vid fri körning går inga andra tåg: trafiken gäller kameran och körningar enligt tidtabellen.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = 'L'-tågen är utsatta på nytt (trafik: {level}).
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Byggnader
+set.stood = Varför vi tror att det stod en byggnad där
+set.stood_records = Daterad i offentliga register
+set.stood_district = Kvarteret var bebyggt
+set.stood_photographs = Syns på dåtida flygfoton
+set.stood_map = Finns på en dåtida karta
+set.stood_written = Skriftliga källor
+set.stood_assumed = Antagen
+set.shape = Vad dess form bygger på
+set.shape_outline = Dagens kontur
+set.shape_records = Typ från offentliga register
+set.shape_measured = Uppmätt på flygfoton
+set.shape_photographs = Fotografier
+set.shape_drawings = Ritningar
+set.shape_descriptions = Beskrivningar
+set.shape_rebuilt = Rekonstruktioner
+
+# The two buttons at the foot of the panel.
+set.show_all = Visa alla byggnader
+set.done = Klar
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Avbryt
+pick.done = Klar
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Version {new} är ute (det här är {old}).
+update.refresh = Uppdatera
+# The cross that puts the bar away (read out).
+update.later = Inte nu
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} bilder i sekunden, den längsta {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = sida {page} ms, grafik {card} ms
+rate.work_page = sida {page} ms, grafik okänd
+# {size} is the picture's width and height.
+rate.drawn = {n} ritanrop, {m} milj. trianglar, {size}

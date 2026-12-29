@@ -445,6 +445,11 @@ static Mesh build_body(int i, bool polesUp) {
             if (a > b) { double t = a; a = b; b = t; }
             if (side < 0) strokes(mb, S, hint, w, script, a, b, h0, h1, th, WHITE); else strokes(mb, S, hint, w, script, b, a, h0, h1, th, WHITE);
         };
+        // the railroad's name along a side: where its three words stand on the left side; on the right the first stands where the last does there (until 0.3.13 it read LINE SHORE NORTH)
+        auto name = [&](const double (&at)[3][2]) {
+            const char* const w[3] = {"NORTH", "SHORE", "LINE"}; const double both = at[0][0] + at[2][1];
+            for (int k = 0; k < 3; k++) word(w[k], false, side < 0 ? at[k][0] : both - at[k][1], side < 0 ? at[k][1] : both - at[k][0], 2.89, 3.13, 0.038);
+        };
         if (endCar) {
             bool cabDoor = (i == 0) == (side > 0);                       // the motorman's door is on one side only
             if (cabDoor) {
@@ -474,13 +479,11 @@ static Mesh build_body(int i, bool polesUp) {
             word(i == 0 ? "802" : "801", false, M(9.87), M(10.30), 2.93, 3.10, 0.022);
         } else if (i == 1) {
             for (int k = 0; k < 10; k++) window(14.27 + k * 0.893, 14.99 + k * 0.893, WIN_Y0, WIN_Y1, glass);
-            word("NORTH", false, 16.75, 17.85, 2.89, 3.13, 0.038); word("SHORE", false, 18.30, 19.34, 2.89, 3.13, 0.038);
-            word("LINE", false, 19.82, 20.53, 2.89, 3.13, 0.038);
+            name({{16.75, 17.85}, {18.30, 19.34}, {19.82, 20.53}});
             out = 0.012; flash(mb, S, hint, 16.40, 14.16, 3.0, 2, WHITE); flash(mb, S, hint, 20.85, 23.10, 3.0, 2, WHITE);
         } else {
             window(24.45, 25.46, WIN_Y0, WIN_Y1, glass); window(26.65, 27.65, WIN_Y0, WIN_Y1, glass); window(28.83, 29.84, WIN_Y0, WIN_Y1, glass);
-            word("NORTH", false, 26.94, 28.04, 2.89, 3.13, 0.038); word("SHORE", false, 28.48, 29.53, 2.89, 3.13, 0.038);
-            word("LINE", false, 30.00, 30.74, 2.89, 3.13, 0.038);
+            name({{26.94, 28.04}, {28.48, 29.53}, {30.00, 30.74}});
             out = 0.012; flash(mb, S, hint, 26.60, 24.30, 3.0, 2, WHITE); flash(mb, S, hint, 31.00, 33.30, 3.0, 2, WHITE);
         }
     }
