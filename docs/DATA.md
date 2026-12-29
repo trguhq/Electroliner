@@ -14321,6 +14321,12 @@ North Shore Line's name and badge; the name boards over landmarks, parks, waters
 **Left for the publish:** the chooser's picture of the 'L' train (`web/train_cta.png`) was rendered with the disc on the cars and has to be made
 again (`CTAPIC` in `tools/shot.cpp` is its view). Nothing in the generated scene or route data is touched, and no generator has to be run for this.
 
+**Left as they are, at the owner's word (29 December 2026).** The game's own name, the web address and the script on the train
+are kept. Also left: the North Shore Line's name and badge on its trains, "CTA" and the makers' names in the page's own words
+(the chooser, a locomotive's description), and every name board over a landmark, park, water or tower, which names a real place
+for what it is. The project is for non-commercial use only (CC BY-NC-SA 4.0). The names taken off the things drawn in the
+world stay off: the owner would rather avoid the question than argue it.
+
 ## Sidings and passing tracks as on the period photographs (29 December 2026)
 
 The owner: "see if you can figure out where crossovers and sidings etc. actually were because it doesn't make good sense right now
