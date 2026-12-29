@@ -2,6 +2,7 @@
 'use strict';
 // Every file is asked for by version, so a browser never pairs a new page with an old script, program or map.
 const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') || Date.now());
+const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script's own version (index.html's stamp)
 (async function () {
   const canvas = document.getElementById('view');
   const fail = (msg) => { for (const id of ['loading', 'title']) { const l = document.getElementById(id); if (l) l.remove(); } const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
@@ -386,7 +387,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const $ = (id) => document.getElementById(id);
   let maps = null, version = '';
   try { maps = await (await fetch('maps.json' + VQ)).json(); } catch (e) { return fail('Could not load maps.json: ' + e.message); }
-  try { version = (await (await fetch('version.txt' + VQ)).text()).trim(); } catch (e) { /* shown blank */ }
+  // (the version shown is the one that runs: the site's version.txt says a newer one's to a page that the browser kept from before it)
+  try { version = OWN || (await (await fetch('version.txt' + VQ)).text()).trim(); } catch (e) { /* shown blank */ }
   // (the timetable is fetched again, fresh, if it fails: a phone on a weak connection was left with free runs only, and nothing
   // said why; if it cannot be had at all, the menu says so)
   let timetable = { trains: [] }, ttMissing = true;
@@ -999,7 +1001,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     flush(); return out.join('');
   };
   let aboutLoaded = false;
-  // The version (from version.txt, so it follows each release) and the day it was published: the moment of the version
+  // The version and the day it was published: the moment of the version
   // bump, stamped on index.html by tools/bump_version.py, written as the reader's own date.
   const PUBLISHED = (document.getElementById('loading') || { dataset: {} }).dataset.published || '';      // (read now: the loading screen is not always there)
   const publishedOn = () => {
@@ -1063,7 +1065,6 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // focus back, if six hours have passed since it last asked; and once a day while it stays in view. It never asks while
   // the tab is hidden or out of focus, and keeps no timer running then. Times are read off the clock, not counted by the
   // timer, so a computer or phone that slept is seen to have been away. A failed request is tried again after ten minutes.
-  const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script's own version (index.html's stamp)
   const UPD_BACK = 6 * 3600e3, UPD_DAY = 24 * 3600e3, UPD_RETRY = 600e3, UPD_TICK = 1800e3;
   const upd = { at: 0, retry: 0, busy: false, timer: 0 };
   const verNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -1396,7 +1397,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
     const phone = touchy && Math.min(W, H) < 600;                                 // (a phone: no timetable card over the picture)
     mscale = touchy ? Math.min(1, W / (phone ? 780 : 1040), H / (phone ? 420 : 560)) : 1;
-    document.body.classList.toggle('phone', phone);
+    document.body.classList.toggle('phone', phone); document.body.classList.toggle('narrow', phone && W < 720);
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -1826,11 +1827,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
       const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .offorbit').forEach((x) => x.removeAttribute('class')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
-      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus|orbit)$/.test(b.id)))
+      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus|orbit|card)$/.test(b.id)))
         .map((b) => '<span>' + b.querySelector('svg').outerHTML + b.getAttribute('aria-label') + '</span>').join('');
       body.innerHTML = touchy
-        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, with the free camera’s buttons; the train keeps its power or brake. The train button looks at the cab, the planet button orbits it with the same arrows. Press the four arrows again to drive.</div>'
-        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div><div class="note">In any view but the cab, B lets you fly the camera beside the moving train, with the free camera’s keys; the train keeps its power or brake. V looks at the cab. C orbits it: A and D go around, Q and E under and over, W and S closer and farther. R goes back to the train, B drives again.</div>';
+        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, which keeps its power or brake. It starts in orbit around the cab. The planet button changes between orbit and free flight; there the train button looks at the cab. The house takes it home. Press the four arrows again to drive.</div>'
+        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div><div class="note">In any view but the cab, B lets you fly the camera beside the moving train, which keeps its power or brake. It starts in orbit around the cab: A and D go around, Q and E under and over, W and S closer and farther. C changes between orbit and free flight, which has the free camera’s keys; there V looks at the cab. R takes it home, B drives again.</div>';
     }
     showDlg('helpdlg'); helpFetch();
   };

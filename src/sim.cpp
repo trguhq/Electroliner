@@ -2391,7 +2391,7 @@ static void free_cam_step(double dt) {
 // A view of the player's own (0.3.12; the owner: "a flying camera mode like the free camera, except that it would be bound to the moving location of the train like the cameras are"). The free
 // camera's keys move it, but it is tied to the moving train as the other views are and keeps the place it is given beside it. While it is flown the driving keys do nothing and the train keeps the
 // power or the brake it has; flown no longer, the train is driven again from where the eye was left, and that view is one more in the camera key's round, before the cab. It is begun from any view
-// but the cab (the owner: "don't offer the flying camera in the main driver camera, just the rest").
+// but the cab (the owner: "don't offer the flying camera in the main driver camera, just the rest"), the first time in its home, going round the driver ("have orbit be the default mode").
 // Its place is kept by the track the train runs on: the point of it nearest to the eye, and the way from there. So over the caboose it goes with the caboose, and behind the train it follows the
 // track round the curves. The way the track runs is taken over a length that grows with the eye's distance: a short curve does not fling a far eye about.
 static const double FLY_REACH = 300, FLY_HIGH = 400, FLY_FLOOR = 1.5;      // m: how far from the train it may be, level and above the rails; how high above the ground at the least
@@ -2455,20 +2455,16 @@ static void orbit_step(double dt) {
     const V3 v = g->freeVel; if (length(v) < 1e-4) { g->freeVel = {0, 0, 0}; return; }
     V3 eye, dir; const double lift = g->flyLift; g->flyLift = 0; fly_view(eye, dir); g->flyLift = lift; g->flyRound = m_clamp(g->flyRound * m_exp(-v.z * dt), ORBIT_NEAR, m_max(FLY_REACH, g->flyRound)); orbit_set(dir); orbit_turn(-v.x * dt, -v.y * dt);
 }
-static void fly_home() {                      // back to where it starts from: behind the train
-    V3 eye, look; view_of(CAM_CHASE, eye, look);
-    g->flyAt = -train_len(); fly_put(eye, normalize(look - eye)); g->freeVel = {0, 0, 0}; g->lookYaw = g->lookPitch = 0;
+static const V3 FLY_HOME = {-34, 13, -4.5};      // m from the driver's place: along the track, up, to the right (so over the other track, clear of the gantries below and of the power line's towers beside, and over the street downtown)
+static void fly_home() {                      // to where it starts from, going round the driver: behind the cab and above it, looking the way the train runs
+    g->flyRound = length(FLY_HOME); g->flyDir = FLY_HOME * (-1 / g->flyRound); g->flyAt = g->flyLift = 0; g->flyHas = true; g->flyP = drivers_eye(); g->freeVel = {0, 0, 0}; g->lookYaw = g->lookPitch = 0;
 }
 static void fly(bool on) {
     for (bool& k : g->camKey) k = false; g->freeVel = {0, 0, 0}; g->keyPower = g->keyBrake = g->keyHorn = false;
-    if (on) {      // from the view there is, or from inside the train from where it was left, the first time from behind the train
-        V3 eye, look;
-        if (g->camera == CAM_FLY) { if (!g->flyRound) { fly_view(eye, look); fly_put(eye, free_look(look)); } }
-        else {
-            if (!view_inside()) { view_place(eye, look); fly_put(eye, free_look(normalize(look - eye))); } else if (!g->flyHas) fly_home();
-            g->camera = CAM_FLY; g->flyP = fly_place();
-        }
-        g->lookYaw = g->lookPitch = 0;
+    if (on) {      // from where it was left, the first time from its home
+        if (!g->flyHas) fly_home();
+        if (g->camera == CAM_FLY && !g->flyRound) { V3 eye, look; fly_view(eye, look); fly_put(eye, free_look(look)); }      // (the free look it was left with is its own now)
+        g->camera = CAM_FLY; g->flyP = fly_place(); g->lookYaw = g->lookPitch = 0;
     }
     g->flying = on;
 }

@@ -350,6 +350,59 @@ window.ElSound = (() => {
       },
       kill() { sing.gain.setTargetAtTime(0, ctx.currentTime, 0.05); for (const p of places.values()) stop(p); places.clear(); hum.kill(); setTimeout(() => sing.disconnect(), 700); } };
   }
+  // The air compressor under a car's floor, which fills the reservoir the brakes and the horn draw on: two cylinders that take turns
+  // on one crank, a motor geared to it (0.3.13; until then a row of equal hard blows, "a quiet machinegun"). Shaped after a recording
+  // the owner sent, made in the cab of Electroliner 801-802 at a stand ("a lower sound not a thudding more of a wisha-wack"; docs/DATA.md has
+  // what was measured): 7.34 strokes a second, two and two alike, the first a long rush of air about 300 Hz, the second a short one
+  // about 420 with a snap to it, a soft push at 50 Hz under each. PUMP: for each band of pitch, one turn of the crank in 32 steps,
+  // so many times 1.5 dB under the loudest ('0' to '9', then 'a' to 'l'). It is noise in those bands and three tones that keep step with
+  // the crank (the push, and one each of the motor and the gears), made once, sixteen turns that run round; faster or slower, all of it goes together.
+  const PUMP = [
+    [40, 80, '45421133345554443311111355543233'], [80, 125, '45544445555555555433333355555443'], [125, 177, '44555565577666544455554445566655'],
+    [177, 250, '77668887888778876557877779999a98'], [250, 354, '6554333579aabbba8777776789aaa987'], [354, 500, 'a889bccbbbccdc975579a999abccdeec'],
+    [500, 707, 'geeffhhhhiiijlligedeeeefgiihhiji'], [707, 2000, 'qppopprrqpqrrrqpommnnoonnnoprssr'], [3000, 6000, 'ihhhjkkkklnnmmljgffgghhhijkllllk']];
+  const PUMP_RATE = 22050, PUMP_TURN = 6008, PUMP_TURNS = 16;      // (samples a second, in a turn; 0.2725 s)
+  let pumpBuf = null;
+  async function pumpMake() {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, len = PUMP_TURN * PUMP_TURNS, T = PUMP_TURN / PUMP_RATE, oc = new OC(1, 2 * len, PUMP_RATE);
+    const nb = oc.createBuffer(1, len, PUMP_RATE), nd = nb.getChannelData(0); for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
+    const src = oc.createBufferSource(); src.buffer = nb; src.loop = true; src.start();
+    const hit = Array.from({ length: 2 * PUMP_TURNS }, () => 0.88 + 0.24 * Math.random());      // (no two strokes quite alike)
+    const shaped = (from, steps, level) => {      // `from` through the band's rise and fall, to be `level` where the table has 0
+      const c = new Float32Array(64 * PUMP_TURNS + 1), g = oc.createGain();
+      for (let i = 0; i < c.length; i++) c[i] = level * Math.pow(10, -0.075 * parseInt(steps[i % 32], 36)) * hit[(i % (32 * PUMP_TURNS)) / 16 | 0];
+      g.gain.setValueCurveAtTime(c, 0, 2 * len / PUMP_RATE); from.connect(g); g.connect(oc.destination);
+    };
+    const tone = (turns, steps, level) => { const o = oc.createOscillator(); o.frequency.value = turns / T; o.start(); shaped(o, steps, level * Math.SQRT2); };
+    PUMP.forEach(([lo, hi, steps], k) => {
+      const f = Math.sqrt(lo * hi), a = oc.createBiquadFilter(), b = oc.createBiquadFilter(); a.type = b.type = 'bandpass'; a.frequency.value = b.frequency.value = f; a.Q.value = b.Q.value = 1.1 * f / (hi - lo); src.connect(a); a.connect(b);
+      const w = Math.sqrt((1 / 3) / (PUMP_RATE / 2) * (hi - lo) / 1.1 * Math.PI / 4);      // (as strong as such noise comes through the two filters)
+      shaped(b, steps, 0.1 * (k === 0 ? 0.74 : 1) / w);
+      if (k === 0) tone(14, steps, 0.067); if (k === 3) tone(50, steps, 0.042); if (k === 5) tone(119, steps, 0.028);
+    });
+    const all = await oc.startRendering(), out = ctx.createBuffer(1, len, PUMP_RATE); out.getChannelData(0).set(all.getChannelData(0).subarray(len)); pumpBuf = out;      // (the second time round, when the filters have settled: so it closes on itself)
+  }
+  // Its governor cuts it in when the reservoir has fallen to 85 lb and out at 100: the recorded run took 33 s. Each full brake application
+  // draws 7 lb, the horn 1.2 a second, and 3 a minute leak away, so that at a stand it is heard after most stops and then every five minutes or so
+  // (ASSUMED, all but the 33 s). Every car has its own ("each one turns off and on independently"); the nearest is heard.
+  const PUMP_LOUD = 0.14;      // (in the cab at a stand: some 11 dB under the running noise at 5 mph, as heard)
+  const AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2;
+  function pumpVoice(dest) {
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(dest); let s = null, r = 1, air = AIR_IN + 3 * Math.random(), on = false, own = 0.975 + 0.05 * Math.random();
+    return {
+      // used: the air drawn since the last frame, lb; kind: 0 Electroliner, else a car whose compressor turns 179 a minute against 220 (type D-3-F); gain: how loud, 0: out of hearing
+      set(used, kind, gain, dop, now, dt) {
+        air = Math.max(air - used - AIR_LEAK * dt + (on ? AIR_FILL * dt : 0), 60); if (air < AIR_IN) on = true; else if (air > AIR_OUT) on = false;
+        const want = on && gain > 0.0005 && pumpBuf; r = own * (kind ? 0.814 : 1) * dop;
+        if (want && !s) {      // the motor takes hold: a thump, and up to speed within two or three strokes
+          s = ctx.createBufferSource(); s.buffer = pumpBuf; s.loop = true; s.connect(out); s.playbackRate.setValueAtTime(0.35 * r, now); s.playbackRate.linearRampToValueAtTime(r, now + 0.35); s.start(now, Math.random() * pumpBuf.duration); s.up = now + 0.4;
+          strike(out, 50, 1, 0.3, 0.2, 0.16, now);
+        } else if (!want && s) { const t = now, o = s; s = null; o.playbackRate.cancelScheduledValues(t); o.playbackRate.setTargetAtTime(0.25 * r, t, 0.15); o.stop(t + 0.7); o.onended = () => o.disconnect(); }
+        else if (s && now > s.up) tgt(s.playbackRate, r, 0.1);
+        tgt(out.gain, want ? gain : 0, want ? 0.04 : 0.12);
+      },
+      kill() { out.gain.setTargetAtTime(0, ctx.currentTime, 0.05); if (s) s.stop(ctx.currentTime + 0.4); setTimeout(() => out.disconnect(), 600); } };
+  }
   function noiseVoice(dest, type, f, q) {
     const s = noiseSrc(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
     flt.type = type; flt.frequency.value = f; flt.Q.value = q; g.gain.value = 0; s.connect(flt); flt.connect(g); g.connect(dest);
@@ -385,6 +438,7 @@ window.ElSound = (() => {
     // (the motors' tones, their partials' strengths as measured: 0, -9, -12, -11 and -12 dB the gears', -3 and -13 the armatures')
     waves = [[0.64, 0.22, 0.16, 0.19, 0.16], [0.47, 0.15]].map((a) => ctx.createPeriodicWave(new Float32Array(a.length + 1), new Float32Array([0, ...a]), { disableNormalization: true }));
     oneBuf = ctx.createBuffer(1, 4096, ctx.sampleRate); oneBuf.getChannelData(0).fill(1);      // (the joints' exciter: jointVoice)
+    pumpMake().catch(() => {});
     try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
     out = ctx.createGain(); out.gain.value = vol; out.connect(ctx.destination);      // the main volume, after everything
@@ -402,7 +456,7 @@ window.ElSound = (() => {
     own = { motor: motorVoice(ownBus, master), squeal: fm(ownBus), flange: squealVoice(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
-            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
+            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), pump: pumpVoice(ownBus), run: 0, brake: 0, bellAt: 0 };
     ElSound.ctx = ctx; ElSound.master = master; ElSound.music = music; ElSound.panning = panning;
   }
 
@@ -461,14 +515,13 @@ window.ElSound = (() => {
         own.joint.hit(now, g1, p1, v, inside, steel, 1, 0, false); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1, v, inside, steel, 1, 0, true); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
+    own.pump.set(Math.max(br - own.brake, 0) * AIR_STOP + (h[HORN] > 0.5 ? AIR_HORN * dt : 0), kind, h[OWN_DIST] < 1e5 ? PUMP_LOUD * (inside ? 1 : 1.5) : 0, 1, now, dt);
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
     if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
     tgt(own.grind.g.gain, 0.05 * br * clamp(v / 9, 0, 1));
     const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
     own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
     own.flange.set(h[CURVE], v, inside, 1, 1, now);
-    // the air compressor under the floor, cutting in for a quarter of a minute now and then: mostly noticed at a stand
-    if ((now % 47) < 13 && now >= own.pumpAt) { own.pumpAt = now + 0.115; strike(ownBus, 61, 1.5, 2.2, 0.045 * (inside ? 1 : 0.6), 0.1, now); }
     own.horn.set(h[HORN] > 0.5, kind, 1, 0.3);
     if (h[BELL] > 0.5 && now >= own.bellAt) { own.bellAt = now + 0.46; strike(ownBus, 520, 1.41, 5, 0.32, 0.95, now); strike(ownBus, 1297, 1.19, 2, 0.08, 0.5, now); }
 
@@ -481,7 +534,7 @@ window.ElSound = (() => {
       if (!e) {
         e = { k, pan: placer(0.9, panning === 'HRTF' ? 'equalpower' : panning), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6, d };      // (HRTF given below to the nearest few)
         e.pan.connect(outBus);
-        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan, outBus); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
+        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan, outBus); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pump = pumpVoice(e.pan); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
         if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest; its reverberation, shared by all the churches, is not placed
           const g = ctx.createGain(); g.gain.value = 1; g.connect(e.pan);
@@ -506,6 +559,7 @@ window.ElSound = (() => {
         e.run += tv * dt;
         // (after 0.2.63: its joints as the driven train's, by the parts that carry: the knock, and the thud of its trucks through the ground)
         if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.35, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d, false); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d, true); } }
+        e.pump.set(tv < 0.2 && e.went ? AIR_STOP : 0, ekind, d < 150 ? PUMP_LOUD * 1.5 * g : 0, dop, now, dt); if (tv < 0.2) e.went = false; else if (tv > 2) e.went = true;      // (its brakes' air: a stop's, as it comes to a stand)
         e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
         if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
@@ -531,7 +585,7 @@ window.ElSound = (() => {
     }
     if (own.frog && now > own.frog.last + 20) { own.frog.kill(); own.frog = null; }
     for (const [id, e] of ext) if (!live.has(id)) {
-      for (const key of ['roll', 'motor', 'rumble', 'horn', 'joint', 'frog', 'squeal', 'tone', 'church']) if (e[key]) e[key].kill();
+      for (const key of ['roll', 'motor', 'rumble', 'horn', 'joint', 'pump', 'frog', 'squeal', 'tone', 'church']) if (e[key]) e[key].kill();
       setTimeout(() => e.pan.disconnect(), e.k === 4 ? 6500 : 1400); ext.delete(id);      // (a church's reverberation dies away for some seconds)
     }
     // HRTF placing is costly (each such panner convolves, and twice over while the way to its source changes, as it does for
