@@ -60,6 +60,8 @@ int traffic_siren(const Traffic& t, int i);              // 0, or a vehicle out 
 double traffic_car_speed(const Traffic& t, int i);
 void traffic_car_state(const Traffic& t, int i, double clock, double* out);      // for the tools: what a vehicle is doing and what is ahead of it
 int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap);      // for the tools and the tests: where vehicles wait for our trains, at every place a street crosses our tracks (ten figures each: src/traffic.cpp)
+int traffic_tool_tracks(const World& w, const Traffic& t, int path, double d0, double* out, int cap);      // for the tools and the tests: the tracks as drawn that a street crosses about its crossing of ours (six figures each: src/traffic.cpp)
+double traffic_tool_clear(const World& w, const Traffic& t, int path, int dir, double d0, double stop, double len);      // ... and how near the middle of a side track vehicles standing there come
 int traffic_tool_rails(const Traffic& t, double* out, int cap);      // for the tools: where streets with traffic cross our tracks on the level without gates (seven figures each: src/traffic.cpp)
 const Mesh& traffic_mesh(const Traffic& t, int i);
 bool traffic_is_bus(const Traffic& t, int i);

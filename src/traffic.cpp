@@ -33,6 +33,10 @@ struct TPath {
     int nmove; double moveD[12]; float moveArc[12], moveZ[12]; signed char moveLeg[12]; bool moveFirst[12];
     float railZ[4];                                               // how far along the street, either way from that place, a vehicle standing is on the crossing: 8 m where the street crosses square (clear of the track street's kerbs), more on the slant
     float railOff[4], railCos[4];                                 // (for the tools) how far along the street the mapped point before that place lies from it; how nearly the street runs along the line there (1: along it)
+    // (not yet published) Other tracks beside ours ("other tracks beside ours at a level crossing", below). xtD, xtZ: stretches of the street about a crossing of ours where nobody stands for the
+    // tracks as drawn that are not ours: their middle and how far they reach either way. grpLo, grpHi: the ends along the street of a crossing of ours taken with the other tracks that are of one
+    // crossing with it; crossG, railG, moveG: which of those each gated crossing, each crossing without gates and each crossing of a track that trains are run on belongs to (-1: none)
+    int nxt; double xtD[10]; float xtZ[10]; int ngrp; double grpLo[4], grpHi[4]; signed char crossG[6], railG[4], moveG[12];
     int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
     int car0[2], ncar[2];                                         // its cars, each way
     double s0, s1;                                                // the stretch of our line it runs beside
@@ -978,6 +982,91 @@ bool traffic_car_near(const Traffic& t, int i, V3 at, double reach) {
     return x * x + z * z < r * r;
 }
 
+// ---- other tracks beside ours at a level crossing (not yet published) ----
+// The owner, 29 December 2026: "where there are additional tracks next to us like c&nw there should be at least a cross buck on the other side and cars should stop there rather than park on
+// the tracks." A street knew of our own two tracks (its gates, or the 8 m either way of a crossing without gates) and of the tracks that trains are run on (a yard move's, a course of the
+// Chicago & North Western's); every other track as drawn was plain street to it. So a vehicle held at our gate stood on the siding or the yard track behind the arm, the next in the queue on
+// the track behind that, and at the C&NW's beside ours a car stood between the two railroads where a longer vehicle already waited short of theirs.
+// One rule now, for every street and every track as drawn (world_tracks_across: another railroad's, a siding, a yard's; on the ground, at the street's own level):
+//  - Each such track the street crosses within XT_REACH of a crossing of ours is a stretch of the street where nobody stands: XT_HALF either way of its middle where the street crosses
+//    square, more on the slant, as at a yard track that trains are run on. Two stretches (the crossing's own among them) that leave less between them than the longest vehicle and a
+//    metre are one: nobody stands between two tracks unless the whole of a tractor and semi-trailer stands clear there. The queue's rule is as it was (clearOf: nobody starts across
+//    unless there is room to stand clear beyond), now over these stretches too.
+//  - Tracks whose middles lie within XT_GROUP of the next along the street are one crossing with ours. A vehicle that waits for a train on any track of it (our gates or lights, a train
+//    of ours near a crossing without gates, a yard move, a train of the C&NW's) stands a metre short of the first stretch on its side, outside every track, for as long as its front is
+//    short of that. One that is among the tracks already goes by the rules there were.
+//  - A street that crosses only our own tracks has none of this (tracks_beside finds nothing), and is as it was to the last figure.
+// XT_GROUP is the figure of today's manual (MUTCD, 11th edition, section 8A.08: tracks 100 ft or less apart along the highway, between the inside rails, "should be treated as one
+// individual grade crossing"), ASSUMED to be the sense of 1950 too. The signs by the same rule: build_crossing (src/world.cpp); the gates' masts clear of such tracks: signal_stand.
+const double XT_GROUP = 32.0;      // tracks whose middles lie no further apart than this along a street are one crossing with one another: 100 ft between the nearer rails (the figure of today's manual, docs/DATA.md)
+const double XT_HALF = 5.5;        // how much of the street either way from such a track's middle is its crossing where the street crosses square: a yard track's figure (more on the slant, as there)
+const double XT_REACH = 150.0;     // how far along the street from the middle of our tracks they are looked for
+// (the longest vehicle is the tractor and semi-trailer, V_SEMI: 14.8 m)
+struct XTrack { double d; float z, cs, y; int id, piece, kind; };      // where along the street its middle is crossed; half of its crossing along the street; the cosine of the angle; the rails' height; which track (world_tracks_across)
+// the tracks as drawn that street p crosses at its own level within XT_REACH along it of d0, in order along the street (not where the street is on a bridge)
+static int tracks_about(const RouteData& rd, const Traffic& t, const SceneData& sc, const TPath& p, double d0, XTrack* out, int cap) {
+    static V3 P[160]; static double o[6 * 48]; int n = 0; const float* q = sc.ppts + p.first * 3; const double a = m_max(0.0, d0 - XT_REACH), b = m_min(p.len, d0 + XT_REACH);
+    if (p.n < 2 || b - a < 1) return 0;
+    auto at = [&](double d) {
+        int lo = 0, hi = p.n - 1; while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= d) lo = m; else hi = m; }
+        const double seg = t.cum[p.first + hi] - t.cum[p.first + lo], u = seg > 1e-6 ? m_clamp((d - t.cum[p.first + lo]) / seg, 0, 1) : 0; const float* f = q + lo * 3;
+        return V3{f[0] + (f[3] - f[0]) * u, f[2] > 0.5 || f[5] > 0.5 ? 1e6 : t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u, f[1] + (f[4] - f[1]) * u};
+    };
+    P[n++] = at(a);
+    for (int k = 0; k < p.n && n < 158; k++) { const double d = t.cum[p.first + k]; if (d > a + 0.01 && d < b - 0.01) P[n++] = V3{q[k * 3], q[k * 3 + 2] > 0.5 ? 1e6 : (double)t.h[p.first + k], q[k * 3 + 1]}; }
+    P[n++] = at(b);
+    const int m = world_tracks_across(rd, P, n, 1.5, o, cap < 48 ? cap : 48);
+    for (int i = 0; i < m; i++) { const double cs = o[i * 6 + 2]; out[i] = XTrack{a + o[i * 6], (float)((XT_HALF + 1.7 * cs) / m_sqrt(m_max(1 - cs * cs, 0.05))), (float)cs, (float)o[i * 6 + 1], (int)o[i * 6 + 3], (int)o[i * 6 + 4], (int)o[i * 6 + 5]}; }
+    return m;
+}
+// Of those, x[i0..i1] are one crossing with our own tracks, whose middle is at d0: each no further than XT_GROUP along the street from the one before it, going out from there either way
+static void tracks_group(const XTrack* x, int n, double d0, int& i0, int& i1) {
+    int up = 0; while (up < n && x[up].d < d0) up++;
+    i0 = up; i1 = up - 1; double prev = d0;
+    for (int i = up; i < n && x[i].d - prev <= XT_GROUP; i++) { i1 = i; prev = x[i].d; }
+    prev = d0;
+    for (int i = up - 1; i >= 0 && prev - x[i].d <= XT_GROUP; i--) { i0 = i; prev = x[i].d; }
+}
+// The zones of a street: about each crossing of our own tracks, every other track as drawn that the street crosses on the level within XT_REACH, and what is one crossing with ours
+static void tracks_beside(const RouteData& rd, const Traffic& t, const SceneData& sc, TPath& p) {
+    p.nxt = 0; p.ngrp = 0;
+    for (int k = 0; k < 6; k++) p.crossG[k] = -1;
+    for (int k = 0; k < 4; k++) p.railG[k] = -1;
+    for (int k = 0; k < 12; k++) p.moveG[k] = -1;
+    if (WORLD_XT_OLD) return;
+    for (int own = 0; own < p.ncross + p.nrail; own++) {
+        const bool gated = own < p.ncross; const int k = gated ? own : own - p.ncross;
+        const double d0 = gated ? p.crossD[k] : p.railD[k];
+        const double a0 = d0 - (gated ? m_max(8.0, p.gate[k][0] + 0.5) : (double)p.railZ[k]), a1 = d0 + (gated ? m_max(8.0, p.gate[k][1] + 0.5) : (double)p.railZ[k]);      // the crossing's own stretch (traffic_step)
+        XTrack x[48]; const int n = tracks_about(rd, t, sc, p, d0, x, 48); int i0, i1; tracks_group(x, n, d0, i0, i1);
+        // the other tracks' stretches, in order; those that overlap, or leave less between them than the longest vehicle needs to stand clear (its length and a metre), are one stretch
+        double lo[49], hi[49]; int m = 0; double glo = a0, ghi = a1;
+        for (int i = 0; i <= n; i++) {
+            double l, h;
+            if (i < n) { if (x[i].id < 10) continue; l = x[i].d - x[i].z; h = x[i].d + x[i].z; if (i >= i0 && i <= i1) { glo = m_min(glo, l); ghi = m_max(ghi, h); } }
+            else { l = a0; h = a1; }                                      // (our own, taken with them)
+            int at = m++; for (; at > 0 && lo[at - 1] > l; at--) { lo[at] = lo[at - 1]; hi[at] = hi[at - 1]; }
+            lo[at] = l; hi[at] = h;
+        }
+        if (m < 2) continue;                                              // (no other track about: the street is as it was)
+        int q = 0;
+        for (int i = 1; i < m; i++) { if (lo[i] - hi[q] < 2 * V_HALF[V_SEMI] + 1) hi[q] = m_max(hi[q], hi[i]); else { q++; lo[q] = lo[i]; hi[q] = hi[i]; } }
+        m = q + 1;
+        for (int i = 0; i < m; i++) {                                     // what of each lies outside the crossing's own stretch
+            const double part[2][2] = {{lo[i], m_min(hi[i], a0)}, {m_max(lo[i], a1), hi[i]}};
+            for (const auto& s : part) {
+                if (s[1] - s[0] < 0.05) continue;
+                bool have = false; for (int o = 0; o < p.nxt && !have; o++) have = m_abs(p.xtD[o] - (s[0] + s[1]) / 2) < 0.5 && m_abs(p.xtZ[o] - (s[1] - s[0]) / 2) < 0.5;
+                if (!have && p.nxt < 10) { p.xtD[p.nxt] = (s[0] + s[1]) / 2; p.xtZ[p.nxt++] = (float)((s[1] - s[0]) / 2); }
+            }
+        }
+        if ((glo < a0 - 0.05 || ghi > a1 + 0.05) && p.ngrp < 4) {         // other tracks are of one crossing with it, beyond its own stretch
+            // (an end with no other track beyond the crossing's own stretch is no end to wait at: there a vehicle stands where it always did)
+            const int g = p.ngrp++; p.grpLo[g] = glo < a0 - 0.05 ? glo : -1e18; p.grpHi[g] = ghi > a1 + 0.05 ? ghi : 1e18; (gated ? p.crossG[k] : p.railG[k]) = (signed char)g;
+            for (int o = 0; o < p.nmove; o++) if (p.moveD[o] > glo && p.moveD[o] < ghi) p.moveG[o] = (signed char)g;
+        }
+    }
+}
 bool TRAFFIC_OLD_RAILS = false;     // for the tools: the ungated crossings of our tracks as they were found up to 0.2.79 (at the mapped point before each; none where a street crosses at under 53 degrees)
 static const double TRAFFIC_RAIL_ALONG = 0.94;      // a street within 20 degrees of the line runs along it: it does not cross the tracks where its mapped line wanders over their middle
 Traffic* traffic_create(const World& w) {
@@ -1174,6 +1263,7 @@ Traffic* traffic_create(const World& w) {
                 cnw_street(crs[x], arc[x]);
             }
         }
+        tracks_beside(rd, *t, sc, p);
         // its controls
         p.ctl0 = ci; p.nctl = 0;
         while (ci < sc.ntctls && sc.tctls[ci].path < i) ci++;
@@ -1309,17 +1399,27 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 // sit there.) Once committed (within stopping distance of the tracks) it keeps going.
                 // (0.2.22: "on the crossing" is between its two gates, wherever they stand, and at least the 8 m each way from
                 // its middle that it was for every crossing: at a slanting one the arms are further out than that)
-                double zc[18], zin[18], zout[18], gin[18]; int nz = 0;
+                double zc[30], zin[30], zout[30], gin[30]; int nz = 0;
                 const int di = c.dir > 0 ? 0 : 1;
                 for (int k = 0; k < p.ncross; k++) { zc[nz] = (p.crossD[k] - c.d) * c.dir; gin[nz] = p.gate[k][di]; zin[nz] = m_max(8.0, p.gate[k][di] + 0.5); zout[nz++] = m_max(8.0, p.gate[k][1 - di] + 0.5); }
                 for (int k = 0; k < p.nrail; k++) { zc[nz] = (p.railD[k] - c.d) * c.dir; gin[nz] = p.railZ[k]; zin[nz] = p.railZ[k]; zout[nz++] = p.railZ[k]; }
-                const int zm0 = nz; bool zcnw[18] = {};
+                const int zm0 = nz; bool zcnw[30] = {};
                 for (int k = 0; k < p.nmove && nz < 18; k++) if (p.moveFirst[k]) { zc[nz] = (p.moveD[k] - c.d) * c.dir; gin[nz] = p.moveZ[k]; zin[nz] = p.moveZ[k]; zcnw[nz] = p.moveLeg[k] >= CNW_LEG0; zout[nz++] = p.moveZ[k]; }      // (a yard track's crossing: nobody stands on that either)
+                // (not yet published) ... nor on any other track as drawn beside a crossing of ours, nor between two tracks that leave the longest vehicle no room to stand clear (tracks_beside); held to as before a track of the C&NW's
+                for (int k = 0; k < p.nxt && nz < 30; k++) { zc[nz] = (p.xtD[k] - c.d) * c.dir; gin[nz] = zin[nz] = zout[nz] = p.xtZ[k]; zcnw[nz++] = true; }
+                // How far ahead the near end lies of crossing g taken with the other tracks that are of one crossing with it (XT_GROUP): a vehicle that waits for a train on any track of it, ours or
+                // another railroad's, and whose front is still short of that end, stands a metre short of it, outside every track of the crossing. (1e9: none, or its front is beyond that end)
+                auto outside = [&](int g) { if (g < 0) return 1e9; const double e = ((c.dir > 0 ? p.grpLo[g] : p.grpHi[g]) - c.d) * c.dir; return e > half + 0.3 ? e - 1 - half : 1e9; };
                 auto clearOf = [&](double fs) {                      // fs: how far it may go before it must stand; less, if it would stand on a crossing there
                     // (not yet published: before a track of the C&NW's it is held to this for as long as its front is short of the crossing. A
                     // vehicle drawn up at the place this gives, a metre short, is at the very edge of the test above, and with a queue
                     // standing beyond the track, at a gate of ours 6 m further on, it then went on and stood on their track behind it.)
-                    for (int z = 0; z < nz; z++) if ((zcnw[z] ? zc[z] > zin[z] + half + 0.3 : zc[z] > zin[z] + 1 + half) && fs + half > zc[z] - zin[z] && fs - half < zc[z] + zout[z]) fs = m_min(fs, zc[z] - zin[z] - 1 - half);
+                    // (not yet published: where the street has other tracks' stretches the place found is tried again, until it lies in none: short of one stretch it may lie in the one before)
+                    for (int pass = 0; pass < (p.nxt ? 6 : 1); pass++) {
+                        const double was = fs;
+                        for (int z = 0; z < nz; z++) if ((zcnw[z] ? zc[z] > zin[z] + half + 0.3 : zc[z] > zin[z] + 1 + half) && fs + half > zc[z] - zin[z] && fs - half < zc[z] + zout[z]) fs = m_min(fs, zc[z] - zin[z] - 1 - half);
+                        if (fs == was) break;
+                    }
                     return fs;
                 };
                 // And a vehicle that is on the tracks all the same gets off them, whatever the signal, sign or
@@ -1339,10 +1439,20 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     const double arm = p.gate[k][di];
                     if (TRAFFIC_OLD_STOP ? toTrack < 7 : toTrack - half < arm - 0.5) continue;        // its front past the arm already: on the tracks, or past them: clear off
                     double dist = TRAFFIC_OLD_STOP ? toTrack - 13 - half : toTrack - arm - 1.5 - half;        // to where it stands
+                    // (not yet published) Where other tracks are of one crossing with ours it stands outside all of them (`outside`). One that is among them already when the lights begin, and
+                    // could not stand at the arm clear of every track, goes on over while the arms have not begun to come down (3 s), as one does that is on the tracks; after that it stands at the arm.
+                    {   const double out = outside(p.crossG[k]); bool among = false;
+                        if (out < 1e8) dist = m_min(dist, out);
+                        else if (p.crossG[k] >= 0 && x.gate <= 0.02) for (int z = zm0; z < nz && !among; z++) among = zcnw[z] && dist + half > zc[z] - zin[z] && dist - half < zc[z] + zout[z];
+                        if (among) continue; }
                     // (not yet published) ... but not on the Chicago & North Western's track, where that runs through the crossing outside our own tracks
                     // and the arm stands between the two railroads (the Skokie Valley: 19 m from our track, the arm 3 to 5 m short of theirs): then
                     // it stands clear of their track, short of it.
-                    for (int z = zm0; z < nz; z++) if (zcnw[z] && zc[z] > zin[z] + half + 0.3 && dist + half > zc[z] - zin[z] && dist - half < zc[z] + zout[z]) dist = m_min(dist, zc[z] - zin[z] - 1 - half);
+                    for (int pass = 0; pass < (p.nxt ? 6 : 1); pass++) {      // (as clearOf: until it lies in none)
+                        const double was = dist;
+                        for (int z = zm0; z < nz; z++) if (zcnw[z] && zc[z] > zin[z] + half + 0.3 && dist + half > zc[z] - zin[z] && dist - half < zc[z] + zout[z]) dist = m_min(dist, zc[z] - zin[z] - 1 - half);
+                        if (dist == was) break;
+                    }
                     double v = m_sqrt(2 * 2.4 * m_max(dist, 0));
                     if (c.v <= v + 1.5) { limit = m_min(limit, v); rails = m_min(rails, v); }     // stop at the line if we still can
                     else if (x.gate > 0.15) hard = true;             // too late for the line, but the gate is coming down: stop short of it anyway
@@ -1352,7 +1462,12 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     if (toTrack < p.railZ[k] - 2 || toTrack > 120) continue;
                     bool train = false;
                     for (int j = 0; j < nspans; j++) if (p.railS[k] > spans[j * 2] && p.railS[k] < spans[j * 2 + 1]) train = true;
-                    if (train) { double v = m_sqrt(2 * 2.6 * m_max(toTrack - (p.railZ[k] + 1) - half, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
+                    if (train) {
+                        double stop = toTrack - (p.railZ[k] + 1) - half;
+                        // (not yet published: outside every track that is of one crossing with ours, and on no other track's stretch that it is still short of)
+                        if (p.nxt) { stop = m_min(stop, outside(p.railG[k])); for (int pass = 0; pass < 6; pass++) { const double was = stop; for (int z = zm0; z < nz; z++) if (zcnw[z] && zc[z] > zin[z] + half + 0.3 && stop + half > zc[z] - zin[z] && stop - half < zc[z] + zout[z]) stop = m_min(stop, zc[z] - zin[z] - 1 - half); if (stop == was) break; } }
+                        double v = m_sqrt(2 * 2.6 * m_max(stop, 0)); limit = m_min(limit, v); rails = m_min(rails, v);
+                    }
                 }
                 for (int k = 0; k < p.nmove && t.nmv; k++) {         // (after 0.2.82) a train on a yard track's crossing, or about to be
                     double toTrack = (p.moveD[k] - c.d) * c.dir;
@@ -1360,7 +1475,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     bool train = false;
                     for (int j = 0; j < t.nmv; j++) if (t.mvLeg[j] == p.moveLeg[k] && p.moveArc[k] > t.mvA[j] && p.moveArc[k] < t.mvB[j]) train = true;
                     // (not yet published: for a train of the C&NW's it does not wait standing on a crossing of ours that it has still to come to, but before that)
-                    if (train) { double stop = toTrack - (p.moveZ[k] + 1) - half; if (p.moveLeg[k] >= CNW_LEG0) stop = clearOf(stop); double v = m_sqrt(2 * 2.6 * m_max(stop, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
+                    if (train) { double stop = toTrack - (p.moveZ[k] + 1) - half; stop = m_min(stop, outside(p.moveG[k])); if (p.moveLeg[k] >= CNW_LEG0 || p.moveG[k] >= 0) stop = clearOf(stop); double v = m_sqrt(2 * 2.6 * m_max(stop, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }      // (not yet published: outside every track of the crossing it is of, `outside`)
                 }
                 for (int k = 0; k < p.nctl; k++) {                   // the next signal or stop sign
                     const SceneTCtl& tc = sc.tctls[p.ctl0 + k];
@@ -1569,10 +1684,13 @@ int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
                     const double u = m_clamp((l0 - mid) / (l0 - l1), 0, 1), d = t.cum[a] + (t.cum[b] - t.cum[a]) * u, sx = t.s[a] + (s1 - t.s[a]) * u, y = t.h[a] + (t.h[b] - t.h[a]) * u;
                     if (m_abs(y - route_frame(rd, sx).p.y) < 1.5) for (int dir = 1; dir >= -1 && n < cap; dir -= 2) {
                         double* o = out + n++ * 10; o[0] = i; o[1] = dir; o[2] = d; o[3] = sx; o[4] = 0; o[5] = -1; o[6] = o[7] = 0; o[8] = m_abs(s1 - t.s[a]) / m_max((double)(t.cum[b] - t.cum[a]), 1e-6); o[9] = p.kind;
-                        double best = 45, stop = 0;                      // how far short of its crossing's middle, as it has it, the front stands
-                        for (int c = 0; c < p.ncross; c++) if (m_abs(p.crossD[c] - d) < best) { best = m_abs(p.crossD[c] - d); o[4] = 1; o[5] = p.crossI[c]; stop = (d - p.crossD[c]) * dir + p.gate[c][dir > 0 ? 0 : 1] + 1.5; }
-                        if (o[4] == 0) for (int c = 0; c < p.nrail; c++) if (m_abs(p.railD[c] - d) < best) { best = m_abs(p.railD[c] - d); o[4] = 2; stop = (d - p.railD[c]) * dir + p.railZ[c] + 1; }
+                        double best = 45, stop = 0; int grp = -1;        // how far short of its crossing's middle, as it has it, the front stands
+                        for (int c = 0; c < p.ncross; c++) if (m_abs(p.crossD[c] - d) < best) { best = m_abs(p.crossD[c] - d); o[4] = 1; o[5] = p.crossI[c]; stop = (d - p.crossD[c]) * dir + p.gate[c][dir > 0 ? 0 : 1] + 1.5; grp = p.crossG[c]; }
+                        if (o[4] == 0) for (int c = 0; c < p.nrail; c++) if (m_abs(p.railD[c] - d) < best) { best = m_abs(p.railD[c] - d); o[4] = 2; stop = (d - p.railD[c]) * dir + p.railZ[c] + 1; grp = p.railG[c]; }
                         if (o[4] == 0) continue;
+                        // (not yet published) ... outside every track that is of one crossing with ours, and where the longest vehicle stands on no other track's stretch (traffic_step)
+                        if (grp >= 0 && m_abs(dir > 0 ? p.grpLo[grp] : p.grpHi[grp]) < 1e17) stop = m_max(stop, (d - (dir > 0 ? p.grpLo[grp] : p.grpHi[grp])) * dir + 1);
+                        for (int pass = 0; pass < 6; pass++) { const double was = stop; for (int k = 0; k < p.nxt; k++) { const double zc = (p.xtD[k] - d) * dir; if (-stop > zc - p.xtZ[k] && -stop - 2 * V_HALF[V_SEMI] < zc + p.xtZ[k]) stop = p.xtZ[k] - zc + 1; } if (stop == was) break; }
                         o[6] = stop; o[7] = 1e9;
                         for (int m = 0; m <= 14; m++) {
                             V3 f; V3 at = path_point(t, sc, p, d - dir * (stop + m), dir, f); at = at + V3{-f.z, 0, f.x} * 1.7; double ss, ll; route_locate(rd, at.x, at.z, ss, ll);
@@ -1585,6 +1703,20 @@ int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
         }
     }
     return n;
+}
+// For the tools and the tests: the tracks as drawn that a street crosses about the place d0 along it where it crosses our own (a way of traffic_tool_waits: its figures 0 and 2). out, six figures
+// each, in order along the street: how far beyond d0 its middle is crossed (negative: before it, going up the street), how much of the street either way is its crossing, how nearly the street runs
+// along it (the cosine), which track (0 ours, 1.. the route's others, 10 + its chain a side track), its flags in the table of side tracks (src/scene.h), whether it is of one crossing with ours (1)
+int traffic_tool_tracks(const World& w, const Traffic& t, int path, double d0, double* out, int cap) {
+    XTrack x[48]; const int n = tracks_about(*w.route, t, *t.sc, t.paths[path], d0, x, 48); int i0, i1, m = 0; tracks_group(x, n, d0, i0, i1);
+    for (int i = 0; i < n && m < cap; i++) { double* o = out + m++ * 6; o[0] = x[i].d - d0; o[1] = x[i].z; o[2] = x[i].cs; o[3] = x[i].id; o[4] = x[i].kind; o[5] = i >= i0 && i <= i1; }
+    return m;
+}
+// ... and how near the middle of a side track as drawn `len` metres of vehicles come that stand on that street going `dir` with the first one's front `stop` short of d0 (1e9: none about)
+double traffic_tool_clear(const World& w, const Traffic& t, int path, int dir, double d0, double stop, double len) {
+    const TPath& p = t.paths[path]; V3 P[40]; int n = 0;
+    for (double m = 0; m <= len + 1e-6 && n < 40; m += 1) { V3 f; V3 at = path_point(t, *t.sc, p, d0 - dir * (stop + m), dir, f); P[n++] = at + V3{-f.z, 0, f.x} * 1.7; }
+    return world_tracks_clear(*w.route, P, n, 1.5);
 }
 // where a vehicle is when it is d along its street (car_place), and where it is now (traffic_car)
 static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double d, V3& fwd) {
