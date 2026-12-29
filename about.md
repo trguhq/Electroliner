@@ -10,8 +10,8 @@ as possible. The point here is to approximate the experience of the train, not m
 Free to play, free to modify for your own non-commercial purposes (subject to Creative Commons
 [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license), always free. For the love of the Electroliner.
 
-Any trademarks or business names are present for education and historical documentation only and do not imply any relationship
-with modern-day trademark holders.
+Any trademarks or business names do not imply any relationship with modern-day trademark holders. Not affiliated
+with the Illinois Railway Museum.
 
 Suggestions/fixes may be submitted to suggest@electroliner.dev
 
