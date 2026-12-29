@@ -46,7 +46,7 @@ GAP_MAX = 35.0       # the longest gap in a track that a course runs across (see
 EDGE = 600.0         # an end that meets nothing this far from our lines is an edge of the map
 MIN_COURSE = 1500.0  # shorter than this is not a course
 OSM_NEAR = 2.5       # a point of the table within this of the map's track is on it
-SKOKIE_LAT = (-45.0, -10.0); SKOKIE_MIN = 2000.0
+SKOKIE_LAT = (-45.0, -10.0); SKOKIE_MIN = 2000.0      # the band is widened to the widest the branch is laid at (below)
 WIRED = 16384        # a track with the North Shore's overhead (tools/nsl_branches.py)
 LINES = ['new', 'skokie', 'shore']
 
@@ -109,9 +109,16 @@ def main():
         for c, (a, b) in enumerate(chains):
             if label[c] is None and (d[a:b] < OSM_NEAR).mean() >= 0.75: label[c] = lb
     # ---- the Skokie branch, by the rule it is laid by
+    # (the branch does not lie one distance from us all the way: at Northfield it swings out to 68 m, round the yards that stood between
+    # the two railroads. How far out it goes is taken from the file it is laid from, data/cnw_skokie_1950.json, with 7 m to spare)
+    sk_lo, sk_far = SKOKIE_LAT[0], 50.0
+    skp = os.path.join(ROOT, 'data/cnw_skokie_1950.json')
+    if os.path.exists(skp):
+        out = max(abs(float(o)) for _, o in json.load(open(skp))['offsets'])
+        sk_lo = min(sk_lo, -(out + 7.0)); sk_far = max(sk_far, out + 12.0)
     for c, (a, b) in enumerate(chains):
         if label[c] is not None or clen(c) < SKOKIE_MIN or (kind[a:b] & WIRED).any(): continue
-        ok = (lat[a:b] >= SKOKIE_LAT[0]) & (lat[a:b] <= SKOKIE_LAT[1]) & (dl[a:b] < 50.0) & (kl[a:b] * STEP > meta['howard'])
+        ok = (lat[a:b] >= sk_lo) & (lat[a:b] <= SKOKIE_LAT[1]) & (dl[a:b] < sk_far) & (kl[a:b] * STEP > meta['howard'])
         if ok.mean() >= 0.9: label[c] = 'skokie'
     alltree = cKDTree(XZ); grew = True
     while grew:          # ... and the track that runs on from an end of it (the C&NW's own line from south of Oakton Street)

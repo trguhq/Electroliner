@@ -14341,15 +14341,15 @@ photographed main tracks, laid from the model's (the photographs themselves lie 
 | Dempster Street layover tracks (21.50-21.65) | nothing | three or more stubs fanning off the northbound main east of it, 3 to 12 m out, up to the station (1938); the map: "Rapid Transit Terminal Tracks: r. 1951" | a ladder off the northbound main at s 34,600 and three stubs 4.2, 8.4 and 12.6 m out to bumping posts at 34,838, 14 m short of the platforms as the photograph has them (`data/dempster_layover_1950.json`); bare, no cars | sure that they were there in 1938; that they lay in June 1950 is the map's date; three tracks and their spacing ASSUMED |
 | Lake Avenue (24.00) | a spur by rule off the northbound main at 38,670, 10 m short of the siding's south switch at 38,680, across Wilmette Avenue | not looked for (a stub by rule from the map's name and place) | the stub leaves the siding's south end where the siding has reached its 11 m, and ends 10 m short of Wilmette Avenue: one switch in the main, not two | ASSUMED (a rule, as before) |
 | Chicago & North Western, Dempster Street to Lake-Cook Road (21.7-29.4) | one track at an ASSUMED 19 m from our northbound track, straight through Northfield's yards, and on between the New Line's two tracks to the county line | its bed 24.5 m (+-1) from the middle of our two tracks all the way, but at Northfield, where it swings 65 to 70 m west round the lumber and coal yards and the oil tanks (1938) | 26.5 m from our northbound track; at Northfield out to 68 m (25.2 to 26.45 mi); it ends on the first of the New Line's tracks it meets, at 29.43 mi (`data/cnw_skokie_1950.json`) | sure at Northfield; the 26.5 m to 2 m; one track for its two, and where the branch joined the New Line, ASSUMED |
-| Northfield (25.7-26.0) | passing track 41,345 to 41,810; team tracks 3 and 4 south to 41,470; a piece of today's map's siding from the northbound main across the southbound to a dead end west of it | a team yard east of the main from about 25.70 mi to just south of Willow Road, its ladder at the north end; the platforms south of Willow Road (1938) | the passing track ends at 41,760, 32 m short of the platforms; track 3 carried 110 m further south (to 41,360), track 4 off track 3; the map's siding begins at the southbound main (41,540 to 41,649, west of it, beside the photographed lumber yard) | the yard likely (single switches are not resolved); which stub is which ASSUMED |
+| Northfield (25.7-26.0) | passing track 41,345 to 41,810; team tracks 3 and 4 south to 41,470; a piece of today's map's siding from the northbound main across the southbound to a dead end west of it | a team yard east of the main from about 25.70 mi to just south of Willow Road, its ladder at the north end; the platforms south of Willow Road (1938) | the passing track ends at 41,750, 28 m short of the platforms as built (41,778 on); track 3 carried 110 m further south (to 41,360), track 4 off track 3; the map's siding begins at the southbound main (41,540 to 41,649, west of it, beside the photographed lumber yard) | the yard likely (single switches are not resolved); which stub is which ASSUMED |
 | Deerpath team track (36.70-37.03) | nothing | a straight pale track 10 to 14 m east of the northbound track, beyond the first tower line, from 36.70 mi to about 37.01 mi (1946) | off the northbound main at 59,602 by a switch that trails, 11 m out (the first of the power company's "two more tracks" beyond its towers), 440 m south to a bumping post (`data/deerpath_team_track_1950.json`) | likely (that it is a track and not the drive beside it rests on its straightness and the map) |
 | Great Lakes, east (41.15-41.86) | nothing | a track off the northbound main at 41.17 mi, 15 m out between the two railroads, back to the northbound main at 41.86 mi; a second beside it at 41.27 to 41.48 mi, cars on both (1946, 1961) | `gl_interchange`, 1,140 m, joined at both ends, 15 m out; `gl_interchange_2`, a loop of 410 m 4.5 m beyond it, with two to six cars (`data/great_lakes_tracks_1950.json`) | sure; the south turnout laid 17 m south of the photographed one, between two of the model's towers |
-| Great Lakes, west (41.66-42.02) | nothing | a track off the southbound main at 41.66 mi, 8 to 14 m out, to the station building (1946, 1961) | `downeys_storage`, 580 m, 9 to 12 m west of the southbound track, behind the west platform to a post at the building | sure |
+| Great Lakes, west (41.66-42.02) | nothing | a track off the southbound main at 41.66 mi, 8 to 14 m out, to the station building (1946, 1961) | `downeys_storage`, 555 m, 9 to 12 m west of the southbound track, to a post at 42.00 mi (67,592): the nearer end of the photographs' "about 42.0 to 42.02 mi", 7 m short of the lot of cars the station is given south of its building (a stand-in, ASSUMED) | sure; its last 30 m ASSUMED |
 | Edison Court yard, west (45.32-45.59) | nothing | a ladder off the southbound main at 45.31 mi and four tracks off it to Glen Rock Avenue; two tracks on north of the street, cars on the nearer to 45.57 mi (1946) | ladder and four tracks 4.5 to 15.8 m from the southbound track; the first and third run on across the avenue to posts at 73,370, short of a row of small buildings (`data/edison_court_yard_1950.json`) | sure in kind; which two run on, and their north ends, ASSUMED |
 | Edison Court, east (45.76-46.02) | nothing | a paler bed 6 to 12 m east of the northbound track from a dark roof at 45.75 mi to about 45.98 mi (1946) | `ec_team_east`, 410 m, 11 m out (behind the model's towers), a switch that trails at 74,060 | likely; its switch ASSUMED |
 | Zion, east passing track (52.05-52.19) | 83,760 to 83,995, 4.3 m out | a thin track 7.5 m east of the northbound track from the station north (1946) | 83,770 to 83,995, 7.5 m out, joined at both ends | likely; its south switch is the model's (the track ran on beside the station) |
 | Zion, west (52.05-52.19) | nothing | a track 9 m west of the southbound track from the station to at least 52.11 mi, and a spur curving off it north-west to a lumber yard, cars on it (1946) | `zion_west`, 145 m, from a switch 25 m north of the west platform; `zion_lumber`, 145 m, with a car or two (`data/zion_tracks_1950.json`) | sure; the switch on the main ASSUMED (the track left the main south of the station, over Shiloh Boulevard) |
-| Winthrop Harbor (53.98-54.05) | 86,925 to 87,105 | from 9th Street (86,810) to a switch at 86,970 to 87,000, 5.5 to 7 m out (1946, 1961) | 86,870 to 86,990, 6.5 m out: the switch as photographed; the dead end north of the model's stand-in house, behind the platform's north end | likely; 60 m shorter than photographed, because of the model's station |
+| Winthrop Harbor (53.98-54.05) | 86,925 to 87,105 | from 9th Street (86,810) to a switch at 86,970 to 87,000, 5.5 to 7 m out (1946, 1961) | 86,875 to 86,995, 6.5 m out: the switch as photographed; the dead end north of the model's stand-in house, behind the platform's north end | likely; 60 m shorter than photographed, because of the model's station |
 | Quarry tracks north of Racine (72.52-72.79) | nothing | two beds east of the main 8 to 10 and 15 to 18 m out to Green Bay Road, joined to the northbound main at the south (1956) | `quarry_tail` (440 m, 9.5 m out) and `quarry_scale` (310 m, 15.5 m out) (`data/racine_quarry_1950.json`) | sure in 1956; that they stood so in 1950 is the map's dates |
 | Four Mile (75.55-75.77) | 121,735 to 122,130, 4.3 m out | from a dead end just north of the station to a switch at 121,930 to 121,950, 7.3 m out (1956) | 121,580 to 121,940, 7.3 m out | sure |
 | Six Mile (77.65-77.78) | 125,060 to 125,310, its switch at the south end | dead at Six Mile Road, 11 m out closing to 6, joined to the southbound main at its NORTH end at 125,160 to 125,180 (1956) | 124,970 to 125,170, 8 m out, behind the west platform, joined at its north end | likely (the map as read says the south end; the photograph is taken) |
@@ -14368,12 +14368,17 @@ as one dark band and neither shows nor rules out a crossover. Not drawn: the thi
 - two switches in one main track stand at least 30 m apart: a crossover's end is not in a passing track's turnout, nor within 30 m
   of its points or of any other switch in that main (the freight tracks', the junctions', today's map's, read from the side tracks as
   last built). So the Four Mile crossover lies just north of the passing track's switch (121,900), Six Mile's just north of the
-  turned track's (125,200), Northfield's 20 m further north (41,570);
+  turned track's (125,200), Northfield's 40 m further south (41,510: between the passing track's two turnouts, 30 m from the switch
+  of the map's siding in the southbound main);
 - a passing track runs beside a platform only behind it, 6.3 m or more from its main (Winthrop Harbor, Six Mile).
-A crossover keeps the place it had while these allow it. The platforms are the scene's as last built and, where
-`data/stations_1950.json` gives a station (the stations laid from the same photographs: its own section), that file's. So the
-Sheridan Elms crossover moves 140 m north (56,305), off the station's photographed place, and Downey's is set by hand south of the
-platforms the photograph has (67,430 to 67,500; the map draws it at the station, on a sheet whose scale along the line is unsure).
+A crossover keeps the place it had while these allow it; where a street or a platform has come a few metres nearer (a scene built
+on a line laid again), it takes the nearest clear place within 40 m of where it lay, and so keeps its side of the street or the
+station (Briergate's: 5 m north, to 51,815, Deerfield Road being drawn at 51,780). The platforms are the ones the scene's builder
+wrote when it last ran (`build/scene_map.json`, 'platforms': each station placed from its record in `data/stations_1950.json` where
+it has one, and moved clear of its street as that builder does it); without that list, the stations by their kinds and that file.
+So the Sheridan Elms crossover moves 140 m north (56,305), off the station's photographed place, and Downey's is set by hand south
+of the platforms the photograph has and the scene builds (67,420 to 67,490, the platforms from 67,538; the map draws it at the
+station, on a sheet whose scale along the line is unsure).
 `tools/freight_tracks.py --check` now also refuses two switches in one main less than 20 m apart.
 
 **The distance of a passing track from its main** is the photograph's where one was measured (Zion 7.5 m, Winthrop Harbor 6.5,
@@ -14399,7 +14404,8 @@ crossing the strip, is laid between two towers. So marked: the Deerpath team tra
 Court's east track. By that test none of the 167 strip towers of the scene as last built outside the re-laid stretches is barred.
 
 **For the trains the computer runs.** The trains' list (`src/gen/passing.cpp`) still has eleven tracks, four of them joined at both
-ends, in the same order. Northfield's is 50 m shorter (a train of 170 m still runs in); Zion's lies further out with longer
+ends, in the same order. Northfield's is 60 m shorter (405 m, 185 m of it clear of both turnouts: a train of 160 m still runs
+in); Zion's lies further out with longer
 turnouts, 85 m between them: a passenger train of three cars still runs in where one of five did, and the Zion way freight (79 m
 at most by its list of cars, standing where its job has it, its middle at 52.12 mi) is inside the 95 m the engine counts as clear
 with 4.6 m to spare at its south end; Winthrop Harbor's stub is 120 m (a two-car train, where it took five); Four Mile's and Oak
@@ -14411,15 +14417,35 @@ on it is not one a train backs into. The cars' places on Winthrop Harbor's and S
 moves in and out of the yards use none of the tracks changed; the crossover the Racine move backs through (21st Street, 111,920)
 keeps its place.
 
-**What the regenerated side tracks changed** (`src/gen/branches.cpp`, not committed): 1,317 tracks, 594.9 km, 78,072 points, where
+**What the regenerated side tracks changed** (`src/gen/branches.cpp`, not committed): 1,317 tracks, 594.9 km, 78,068 points, where
 there were 1,297, 589.7 km and 77,391. Compared track for track: 21 gone and 41 new, every one of them named above; none south of
 27,660 m. `src/freight_cuts.h` is written again (38 cuts for 33: it had also not been written since the line was moved).
 
-**What the next scene build will change for these tracks.** One building of the scene as last built stands within 5.5 m of new
-track (16 m square, 27 m west of the line at Glen Rock Avenue, 45.43 mi) and will go; trees and whatever else the builder keeps
-off any track give way along 5.9 km of new track. Until the stations are placed from `data/stations_1950.json` the scene's
-Dempster Street platform stands across the layover tracks (the check says so), Deerpath's old platform begins 9 m beyond the
-team track's switch, and Downey's crossover lies south of a station that is still drawn north of Buckley Road.
+**After the stations were placed from their records** (the same day: the line, the stations and the scene as merged, the plan
+made again against the platforms the scene's builder wrote).
+- *Moved for the built platforms and streets:* Northfield's passing track ends at 41,750 (the platforms begin at 41,778); Winthrop
+  Harbor's stub is 86,875 to 86,995 (its turnout began half a metre inside the 20 m from the platform's end); Downey's crossover
+  67,420 (the platforms begin at 67,538); Northfield's crossover 41,510 and Briergate's 51,815, by the rules above. Tenth Street's
+  and Oak Creek's keep their places. The plan's dry run then reports no track or crossover out of place.
+- *Downey's storage track* ended in the lot of cars the station is given south of its building (a stand-in, by the stations'
+  rule): its post is set at 42.00 mi (67,592), the nearer end of what the photographs give, 7 m short of the lot.
+- *Every side track against every station's ground* (platforms, house, shelter and lot, with the margins of
+  `tools/stations_1950.py`, for the 59 stations north of Howard Street as built): no track on any of it.
+- *The signals* are not the track plan's: `tools/build_scene.py` places them where `data/cera107_track.json` has them, scaled off
+  the maps to some 20 m, and each mast stands 2.9 m outside its own track, where a platform lies. So five stood on platforms as
+  the photographs place them. That builder now sets a signal whose place falls on the platform of its own side just beyond the
+  nearer end of that platform (4 m beyond, or 2 m where a street on the level begins nearer; beyond the other end where neither
+  is clear): 136 from 34,907 to 34,843.6 and 137 from 34,933 to 34,975.6 (Dempster Street), 224 from 49,032 to 49,005.3
+  (Woodridge), 364 from 71,545 to 71,522.5 and 365 from 71,586 to 71,631.5 (Tenth Street). ASSUMED, as every signal's place is.
+- *The scene built on all this* (built once to check it; its generated files are not committed) differs from the one before it in four things: the building
+  within 5.5 m of new track is gone (16 m square, 27 m west of the line at Glen Rock Avenue, 45.43 mi); the first tower of the
+  power company's strip (34,834, where today's map has one) is left out, the layover stubs lying where it stands today;
+  Northfield's tower at 41,653 stands 6 m further south, clear of the passing track's north turnout; and a tower stands again at
+  41,500, which the siding drawn across our tracks had barred.
+- *The C&NW's own trains* (`tools/build_cnw_paths.py`) know the Skokie branch by its lying beside our line: within 45 m of it,
+  which the swing at Northfield (68 m) broke, so that the branch had no trains. The band is now taken from the file the branch is
+  laid from (`data/cnw_skokie_1950.json`, its widest place and 7 m): 14 courses again, the two over the branch 32.5 km each,
+  stepping 5.2 m onto the New Line's other track where the branch ends on it.
 
 **Left.**
 - Kostner Avenue's Switching Lead, siding and team track; Kellys Siding; the Skokie Shops' yard, which is today's and not 1938's,
