@@ -122,6 +122,7 @@ bool world_wet(const RouteData& rd, double x, double z);                 // does
 struct World; void world_stand_ready(const World& w, double a, double b);      // make that ground ready from a to b along the line, before its sections are built (the stations' mesh); world_stand_done: let it go again
 void world_stand_done(const World& w);
 extern bool WORLD_STAND_OLD;                                             // (for the tools: things stood on the land as surveyed, as up to 0.3.0)
+extern bool WORLD_BED_OLD;                                               // (for the tools: other railroads' tracks ride over the ground and their banks stand on the land as surveyed, as up to 0.3.13)
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,
 // src/world.cpp): from s0 to s1 along the line, its edge by the track `in` and its back edge `out` metres right of our
 // track (negative: left), its top h above the rail; side +1 right of our track, -1 left of the other; high: a wooden
