@@ -356,9 +356,7 @@ const Col OL = K(0.60, 0.575, 0.53), OL_L = K(0.655, 0.63, 0.585), OL_D = K(0.50
 // eaves, INSURANCE on the wall under the parapet. Lumbermens Mutual Casualty, of the Kemper group, bought the building on 30
 // November 1948 and renamed it; when the sign went up is not found [in place by June 1950: ASSUMED]. Not lit here after dark:
 // no source for its lighting.
-// NOT DRAWN since 29 December 2026 (the owner's rule: no name that is still someone's today; docs/DATA.md, "Names and emblems
-// still in use taken off"): the frame goes with the letters, so nothing stands empty on the roof.
-const bool O_KEMPER_SIGN = false;
+const bool O_KEMPER_SIGN = true;
 
 // the wings' top on a face: three storeys' windows in one tall opening to each bay between the piers, a balcony's band at
 // their sills, a lintel over them, and the attic: the piers carried up as finials, a darker panel between them

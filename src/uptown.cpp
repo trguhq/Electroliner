@@ -600,8 +600,7 @@ void a_marquee(MeshBuilder& mb, double uc) {
         for (double a = uc - hw + 0.5; a < uc + hw - 0.3; a += 0.7)
             for (double b = v0 + 0.6; b < v0 + out - 0.3; b += 0.7) face(mb, P(a - 0.07, b - 0.07, y0 - 0.02), P(a + 0.07, b - 0.07, y0 - 0.02), P(a + 0.07, b + 0.07, y0 - 0.02), P(a - 0.07, b + 0.07, y0 - 0.02), BULB, UP * -1.0);
     }
-    // the crest on its front: a scrolled shield, plain (the ballroom's name stood on it in lights; the name is still in use and is
-    // not lettered: docs/DATA.md, "Names and emblems still in use taken off")
+    // the crest on its front: ARAGON in lights on a scrolled shield
     const double X[] = {-1.0, -1.0, -0.8, -0.55, -0.3, 0.0}, Y[] = {0.0, 0.55, 0.75, 0.85, 1.05, 1.15};
     double ss[16], yy[16]; int k = 0; const double cw = 2.6, cy = y1;
     ss[k] = hw; yy[k] = cy; k++;
@@ -610,9 +609,9 @@ void a_marquee(MeshBuilder& mb, double uc) {
     const Wall cr = wall(uc + hw, v0 + out - 0.5, uc - hw, v0 + out - 0.5);
     fan(mb, cr, ss, yy, k, 0.06, K(0.55, 0.15, 0.12));
     fan(mb, cr, ss, yy, k, -0.06, K(0.55, 0.15, 0.12));
+    if (CLOSE) { letters(mb, cr, hw, cy + 0.55, "ARAGON", 0.62, 0.11, 1.5, BULB, 0.08); letters(mb, wall(uc - hw, v0 + out - 0.5, uc + hw, v0 + out - 0.5), hw, cy + 0.55, "ARAGON", 0.62, 0.11, 1.5, BULB, 0.08); }
 }
-// the vertical sign: a tall blade standing out of the front, a word down both faces in bulbs, a scrolled crown over it (the word
-// was the ballroom's name; BALLROOM stands in its place)
+// the vertical sign: a tall blade standing out of the front, ARAGON down both faces in bulbs, a scrolled crown over it
 const double SIGN_Y0 = 6.1, SIGN_Y1 = 21.2, SIGN_TOP = 24.7;
 void a_sign(MeshBuilder& mb, double uc) {
     const double t = 0.32, out0 = AV + 0.1, out1 = AV + 2.9, y0 = SIGN_Y0, y1 = SIGN_Y1;
@@ -635,8 +634,8 @@ void a_sign(MeshBuilder& mb, double uc) {
         fan(mb, f, sb, yb, kb, 0, scale(A_TERRA, 0.85));
         if (!CLOSE) { rect(mb, f, 0.4, L - 0.4, y0 + 0.8, y1 - 0.6, 0.02, rgb(0.85, 0.80, 0.66, 0.0)); continue; }
         // the letters, one under another, reading from the top
-        const char* name[8] = {"B", "A", "L", "L", "R", "O", "O", "M"};
-        for (int i = 0; i < 8; i++) letters(mb, f, L / 2, y1 - 1.185 - i * 1.826, name[i], 1.42, 0.21, 1.5, BULB, 0.04);      // (eight letters in the height the six had)
+        const char* name[6] = {"A", "R", "A", "G", "O", "N"};
+        for (int i = 0; i < 6; i++) letters(mb, f, L / 2, y1 - 1.45 - i * 2.45, name[i], 1.95, 0.29, 1.5, BULB, 0.04);
         // a border of bulbs and a line of red neon inside it
         for (double y = y0 + 0.3; y < y1 - 0.1; y += 0.5) { rect(mb, f, 0.12, 0.24, y, y + 0.12, 0.03, BULB); rect(mb, f, L - 0.24, L - 0.12, y, y + 0.12, 0.03, BULB); }
         rect(mb, f, 0.42, 0.5, y0 + 0.5, y1 - 0.3, 0.03, NEONRED); rect(mb, f, L - 0.5, L - 0.42, y0 + 0.5, y1 - 0.3, 0.03, NEONRED);
@@ -1162,7 +1161,7 @@ void flats_front(MeshBuilder& mb, const Wall& w, int bays, int seed, bool shopsi
     for (int i = 0; i < bays; i++) {
         const double a = i * bw + pw / 2, b = (i + 1) * bw - pw / 2;
         block(mb, w, a, b, OF_G - 0.7, OF_G - 0.05, 0, 0.1, i % 3 == 1 ? K(0.62, 0.15, 0.12) : K(0.14, 0.15, 0.17));
-        if (CLOSE && shopsign && i == 1) letters(mb, w, (a + b) / 2, OF_G - 0.37, "RESTAURANT", 0.35, 0.07, 1.4, K(0.88, 0.86, 0.76), 0.12);      // (a restaurant's sign, without its name)
+        if (CLOSE && shopsign && i == 1) letters(mb, w, (a + b) / 2, OF_G - 0.37, "PETER PAN", 0.42, 0.08, 1.4, K(0.88, 0.86, 0.76), 0.12);
     }
     block(mb, w, 0, L, OF_G - 0.05, OF_G + 0.35, 0, 0.12, R_TC);
     block(mb, w, 0, L, OF_2 + 0.25, OF_2 + 0.5, 0, 0.1, R_TC);
@@ -1256,8 +1255,7 @@ void frontispiece(MeshBuilder& mb) {
     }
 }
 // the marquee of about 1940 (the 1942 photograph): a box over the walk with boards on its front and ends, lit, a scrolled
-// crest along its top with the B&K medallion and a word in lights, bulbs under it (the house's name, which is still in use and
-// is not lettered: THEATRE stands in its place)
+// crest along its top with the B&K medallion and RIVIERA in lights, bulbs under it
 void r_marquee(MeshBuilder& mb) {
     const double v0 = PAV_V0 + 0.5, v1 = RS - 0.5, out = 5.2, y0 = 4.4, y1 = 7.0, u0 = PAV_U, u1 = PAV_U + out;
     box(mb, u0, u1, v0, v1, y0, y1, K(0.36, 0.20, 0.15), K(0.30, 0.18, 0.14));
@@ -1275,7 +1273,7 @@ void r_marquee(MeshBuilder& mb) {
         for (double a = u0 + 0.6; a < u1 - 0.3; a += 0.65)
             for (double b = v0 + 0.5; b < v1 - 0.3; b += 0.65) face(mb, P(a - 0.07, b - 0.07, y0 - 0.02), P(a + 0.07, b - 0.07, y0 - 0.02), P(a + 0.07, b + 0.07, y0 - 0.02), P(a - 0.07, b + 0.07, y0 - 0.02), BULB, UP * -1.0);
     }
-    // the crest along the front's top and over the ends: scrolls rising to the medallion; THEATRE in bulbs on its face
+    // the crest along the front's top and over the ends: scrolls rising to the medallion; RIVIERA in bulbs on its face
     const Col CREST = K(0.80, 0.74, 0.58);
     auto crest = [&](const Wall& w, double len, double hgt, bool medal) {
         const int n = 14; double ss[2 * n + 4], yy[2 * n + 4]; int k = 0;
@@ -1289,7 +1287,7 @@ void r_marquee(MeshBuilder& mb) {
         fan(mb, w, ss, yy, k, -0.25, scale(CREST, 0.85));
         if (!CLOSE) return;
         rect(mb, w, len * 0.12, len * 0.88, y1 + 0.05, y1 + hgt * 0.72, 0.03, K(0.30, 0.10, 0.09));
-        letters(mb, w, len / 2, y1 + hgt * 0.39, "THEATRE", hgt * 0.42, 0.10, 1.4, BULB, 0.06);
+        letters(mb, w, len / 2, y1 + hgt * 0.39, "RIVIERA", hgt * 0.46, 0.11, 1.4, BULB, 0.06);
         if (medal) for (int i = 0; i < 12; i++) {
             const double a0 = 2 * PI * i / 12, a1 = 2 * PI * (i + 1) / 12, r = 0.48, cy = y1 + hgt * 0.92;
             tri(mb, w.W(len / 2, cy, 0.05), w.W(len / 2 + r * m_cos(a0), cy + r * m_sin(a0), 0.05), w.W(len / 2 + r * m_cos(a1), cy + r * m_sin(a1), 0.05), K(0.62, 0.52, 0.30), w.n);
@@ -1349,7 +1347,7 @@ void riviera(MeshBuilder& mb) {
         block(mb, n, b0, b1, 1.6, 5.4, 0, 0.16, K(0.86, 0.85, 0.80));
         const Col POSTERS[4] = {K(0.30, 0.34, 0.45), K(0.62, 0.48, 0.30), K(0.36, 0.30, 0.42), K(0.55, 0.20, 0.16)};
         for (int i = 0; i < 4; i++) rect(mb, n, b0 + 0.4 + i * 3.05, b0 + 0.4 + i * 3.05 + 2.6, 2.0, 4.8, 0.17, POSTERS[i]);
-        letters(mb, n, (b0 + b1) / 2, 5.1, "THEATRE", 0.38, 0.07, 1.4, K(0.15, 0.13, 0.12), 0.17);      // (the board was the theatre across the street's, and named it)
+        letters(mb, n, (b0 + b1) / 2, 5.1, "UPTOWN THEATER", 0.38, 0.07, 1.4, K(0.15, 0.13, 0.12), 0.17);
         // its east wall over the Riviera Building's roof; the west wall on the alley; the roof
         const Wall e = wall(RX, RNN, RX, STAGE_V);
         plain_wall(mb, e, 0, e.len, OF_P - 0.4, STAGE_H, 0, R_COMMON);

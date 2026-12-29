@@ -18,13 +18,6 @@
 // is scaled from a photograph by its 33 in wheels. Paint and lettering are each road's scheme of about 1950 in outline;
 // the car numbers are made up within plausible series. Lettering and heralds are strokes and outlines (no textures).
 //
-// What is lettered (the owner's rule of 29 December 2026: no name or emblem that is still someone's today is drawn). Nearly
-// every one of these railroads' names, initials and heralds is held today by a successor or an association, so a car of
-// such a road keeps its colours, its number and its small stencils of weights and sizes, and carries no owner's name,
-// initials, slogan or herald; it is not lettered as another road's either. The paint tables still record each scheme of
-// about 1950, and each row says what of it is not drawn (`off`; as_drawn() applies it, the one place). docs/DATA.md,
-// "Names and emblems still in use taken off", has the list and its basis.
-//
 // Forms. A car is built four times (freight.h): close, with ladders, brake gear, door corrugations, roof seams and the
 // small stencilled lines; near, the same without the small work; mid, its main shapes and flat wheels; far, a block. The
 // simulator picks one by the car's distance from the eye, so a yard of a hundred cars costs a few thousand triangles.
@@ -152,14 +145,12 @@ void stroke(MB& mb, const Sheet& S, double u0, double v0, double u1, double v1, 
     qf(mb, S.at(u0 - eu - hu, v0 - ev - hv), S.at(u1 + eu - hu, v1 + ev - hv), S.at(u1 + eu + hu, v1 + ev + hv), S.at(u0 - eu + hu, v0 - ev + hv), c, S.out((v0 + v1) / 2));
 }
 double text_width(const char* s, double h, double gap) {
-    if (!s) return 0;
     const double u = h / 6; double W = -gap * u, w;
     for (const char* p = s; *p; p++) { glyph(*p, w); W += (w + gap) * u; }
     return W;
 }
 // a line of lettering h high with its foot at (u, v): align 0 centred there, -1 beginning, +1 ending; rot turns it about that point
 void text(MB& mb, const Sheet& S, const char* s, double u, double v, double h, Col c, int align = 0, double rot = 0, double weight = 0.15, double gap = 1.5) {
-    if (!s) return;                                                              // (a line this car does not carry)
     const double g = h / 6, th = h * weight, W = text_width(s, h, gap), cr = m_cos(rot), sr = m_sin(rot);
     double pen = align == 0 ? -W / 2 : align < 0 ? 0 : -W, w;
     for (const char* p = s; *p; p++) {
@@ -189,7 +180,6 @@ void outline(MB& mb, const Sheet& S, double u, double v, const double (*pt)[2], 
 }
 // what lettering comes to at a distance: a pale patch the size of the line
 void smudge(MB& mb, const Sheet& S, const char* s, double u, double v, double h, Col body, Col ink, int align = 0) {
-    if (!s) return;                                                              // (no line, no patch)
     const double w = text_width(s, h, 1.5), a = align == 0 ? u - w / 2 : align < 0 ? u : u - w;
     qf(mb, S.at(a, v + h * 0.12), S.at(a + w, v + h * 0.12), S.at(a + w, v + h * 0.88), S.at(a, v + h * 0.88), mixc(body, ink, 0.42), S.out(v + h / 2));
 }
@@ -379,46 +369,34 @@ struct Liv {
     const char* road; const char* mark; const char* num; const char* name;        // name: spelled out above the marks, or 0
     C3 body, roof, ends, ink; int herald; const char* s1; const char* s2;      // two lines of slogan to the right, or 0
     int load;                                                                    // an open car's: 0 empty, 1 coal, 2 gravel, 3 scrap, 4 lumber
-    int off;                                                                     // what of the scheme is not drawn (below)
 };
-// What of a road's scheme is still someone's today and is therefore not drawn: its owner's initials, name and slogan
-// (OFF_NAME), its herald (OFF_HERALD); HELD: both. 0: the road is gone and nobody holds its name, and the car is lettered
-// in full. A road whose standing could not be established is treated as held. The car's number and data stencils are
-// nobody's and always stay.
-enum { OFF_NAME = 1, OFF_HERALD = 2, HELD = OFF_NAME | OFF_HERALD };
-inline Liv as_drawn(const Liv& L) {
-    Liv d = L;
-    if (L.off & OFF_NAME) d.mark = d.name = d.s1 = d.s2 = 0;
-    if (L.off & OFF_HERALD) d.herald = H_NONE;
-    return d;
-}
 const C3 BLACK = {0.105f, 0.10f, 0.10f}, WHITE = {0.90f, 0.89f, 0.85f}, UNDER = {0.135f, 0.125f, 0.115f};
 const C3 RED_CNW = {0.40f, 0.165f, 0.12f}, RED_MILW = {0.43f, 0.20f, 0.13f}, RED_PRR = {0.48f, 0.205f, 0.14f}, RED_NYC = {0.43f, 0.18f, 0.135f};
 const C3 BROWN_SF = {0.355f, 0.175f, 0.135f}, RED_CBQ = {0.46f, 0.19f, 0.14f}, RED_IC = {0.405f, 0.17f, 0.125f}, RED_SOO = {0.41f, 0.175f, 0.125f}, RED_UP = {0.43f, 0.185f, 0.13f};
 const C3 YEL_UP = {0.92f, 0.76f, 0.22f}, ROOF_DK = {0.21f, 0.15f, 0.125f};
 const Liv BOX[] = {
-    {"Chicago & North Western", "C&NW", "71258", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, "ROUTE OF THE 400", "STREAMLINERS", 0, HELD},
-    {"Milwaukee Road", "MILW", "20416", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_MILW, "ROUTE OF THE", "HIAWATHAS", 0, HELD},
-    {"Elgin, Joliet & Eastern", "EJ&E", "60215", 0, RED_NYC, ROOF_DK, RED_NYC, WHITE, H_EJE, "CHICAGO OUTER BELT", 0, 0, HELD},
-    {"Soo Line", "SOO", "44236", 0, RED_SOO, RED_SOO, RED_SOO, WHITE, H_SOO, 0, 0, 0, HELD},
-    {"Pennsylvania", "PRR", "57312", "PENNSYLVANIA", RED_PRR, RED_PRR, RED_PRR, WHITE, H_PRR, 0, 0, 0, HELD},
-    {"New York Central", "NYC", "159873", 0, RED_NYC, RED_NYC, RED_NYC, WHITE, H_NYC, 0, 0, 0, HELD},
-    {"Santa Fe", "ATSF", "139762", 0, BROWN_SF, ROOF_DK, BROWN_SF, WHITE, H_ATSF, "THE CHIEF", "WEST", 0, HELD},
-    {"Burlington", "CB&Q", "34718", 0, RED_CBQ, RED_CBQ, RED_CBQ, WHITE, H_CBQ, "EVERYWHERE WEST", 0, 0, HELD},
-    {"Illinois Central", "IC", "17254", 0, RED_IC, ROOF_DK, RED_IC, WHITE, H_IC, "MAIN LINE OF", "MID-AMERICA", 0, HELD},
-    {"Union Pacific", "UP", "187250", "UNION PACIFIC", RED_UP, RED_UP, RED_UP, YEL_UP, H_NONE, "ROAD OF THE", "STREAMLINERS", 0, HELD},
+    {"Chicago & North Western", "C&NW", "71258", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, "ROUTE OF THE 400", "STREAMLINERS", 0},
+    {"Milwaukee Road", "MILW", "20416", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_MILW, "ROUTE OF THE", "HIAWATHAS", 0},
+    {"Elgin, Joliet & Eastern", "EJ&E", "60215", 0, RED_NYC, ROOF_DK, RED_NYC, WHITE, H_EJE, "CHICAGO OUTER BELT", 0, 0},
+    {"Soo Line", "SOO", "44236", 0, RED_SOO, RED_SOO, RED_SOO, WHITE, H_SOO, 0, 0, 0},
+    {"Pennsylvania", "PRR", "57312", "PENNSYLVANIA", RED_PRR, RED_PRR, RED_PRR, WHITE, H_PRR, 0, 0, 0},
+    {"New York Central", "NYC", "159873", 0, RED_NYC, RED_NYC, RED_NYC, WHITE, H_NYC, 0, 0, 0},
+    {"Santa Fe", "ATSF", "139762", 0, BROWN_SF, ROOF_DK, BROWN_SF, WHITE, H_ATSF, "THE CHIEF", "WEST", 0},
+    {"Burlington", "CB&Q", "34718", 0, RED_CBQ, RED_CBQ, RED_CBQ, WHITE, H_CBQ, "EVERYWHERE WEST", 0, 0},
+    {"Illinois Central", "IC", "17254", 0, RED_IC, ROOF_DK, RED_IC, WHITE, H_IC, "MAIN LINE OF", "MID-AMERICA", 0},
+    {"Union Pacific", "UP", "187250", "UNION PACIFIC", RED_UP, RED_UP, RED_UP, YEL_UP, H_NONE, "ROAD OF THE", "STREAMLINERS", 0},
 };
 const Liv AUTO[] = {
-    {"Chicago & North Western", "C&NW", "58402", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, "ROUTE OF THE 400", "STREAMLINERS", 0, HELD},
-    {"Grand Trunk Western", "GTW", "591134", 0, RED_NYC, ROOF_DK, RED_NYC, WHITE, H_GTW, 0, 0, 0, HELD},
-    {"Milwaukee Road", "MILW", "13441", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_MILW, "ROUTE OF THE", "HIAWATHAS", 0, HELD},
-    {"New York Central", "NYC", "64120", 0, RED_NYC, RED_NYC, RED_NYC, WHITE, H_NYC, 0, 0, 0, HELD},
+    {"Chicago & North Western", "C&NW", "58402", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, "ROUTE OF THE 400", "STREAMLINERS", 0},
+    {"Grand Trunk Western", "GTW", "591134", 0, RED_NYC, ROOF_DK, RED_NYC, WHITE, H_GTW, 0, 0, 0},
+    {"Milwaukee Road", "MILW", "13441", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_MILW, "ROUTE OF THE", "HIAWATHAS", 0},
+    {"New York Central", "NYC", "64120", 0, RED_NYC, RED_NYC, RED_NYC, WHITE, H_NYC, 0, 0, 0},
 };
 const C3 YEL_NWX = {0.89f, 0.70f, 0.20f}, ORG_URTX = {0.90f, 0.56f, 0.16f}, ORG_PFE = {0.92f, 0.50f, 0.13f}, RED_REEF = {0.40f, 0.17f, 0.125f};
 const Liv REEFER[] = {
-    {"North Western Refrigerator Line", "NWX", "8214", "NORTH WESTERN REFRIGERATOR LINE", YEL_NWX, RED_REEF, RED_REEF, BLACK, H_CNW, 0, 0, 0, OFF_HERALD},
-    {"Union Refrigerator Transit (Milwaukee Road)", "URTX", "37146", "UNION REFRIGERATOR TRANSIT LINES", ORG_URTX, RED_REEF, RED_REEF, BLACK, H_MILW, 0, 0, 0, OFF_HERALD},
-    {"Pacific Fruit Express", "PFE", "45702", "PACIFIC FRUIT EXPRESS", ORG_PFE, RED_REEF, RED_REEF, BLACK, H_SP, 0, 0, 0, HELD},
+    {"North Western Refrigerator Line", "NWX", "8214", "NORTH WESTERN REFRIGERATOR LINE", YEL_NWX, RED_REEF, RED_REEF, BLACK, H_CNW, 0, 0, 0},
+    {"Union Refrigerator Transit (Milwaukee Road)", "URTX", "37146", "UNION REFRIGERATOR TRANSIT LINES", ORG_URTX, RED_REEF, RED_REEF, BLACK, H_MILW, 0, 0, 0},
+    {"Pacific Fruit Express", "PFE", "45702", "PACIFIC FRUIT EXPRESS", ORG_PFE, RED_REEF, RED_REEF, BLACK, H_SP, 0, 0, 0},
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -561,7 +539,7 @@ void house(MB& mb, const House& H, const Liv& L, int lod) {
         const double ul = (-hb + H.d0) / 2 - (reefer ? 0.0 : 0.05), ur = (H.d1 + (autoc ? leaf : H.d1 - H.d0) + hb) / 2 > hb - 1.9 ? (H.d1 + hb) / 2 : (H.d1 + hb) / 2, ym = H.sill + (reefer ? 1.78 : 2.02);
         text(mb, S, L.mark, ul, ym, 0.23, ink, 0, 0, 0.16); text(mb, S, L.num, ul, ym - 0.39, 0.23, ink, 0, 0, 0.16);
         if (L.name) { const double h = reefer ? 0.145 : 0.20; text(mb, S, L.name, ul, reefer ? H.eave - 0.40 : ym + 0.48, h, ink, 0, 0, 0.16, 1.2); }
-        if (!reefer) { const double yt = L.mark ? ym + 0.335 : ym - 0.055; stroke(mb, S, ul - 0.75, yt, ul + 0.75, yt, 0.025, ink, true); stroke(mb, S, ul - 0.75, ym - 0.495, ul + 0.75, ym - 0.495, 0.025, ink, true); }      // (the rules, close over and under the number where no initials stand above it)
+        if (!reefer) { stroke(mb, S, ul - 0.75, ym + 0.335, ul + 0.75, ym + 0.335, 0.025, ink, true); stroke(mb, S, ul - 0.75, ym - 0.495, ul + 0.75, ym - 0.495, 0.025, ink, true); }
         herald(mb, S, L.herald, ur, H.sill + (reefer ? 1.85 : 2.28), reefer ? 0.46 : 0.50, ink, close);
         if (L.s1) text(mb, S, L.s1, ur, H.sill + 1.30, 0.15, ink, 0, 0, 0.16, 1.2);
         if (L.s2) text(mb, S, L.s2, ur, H.sill + 1.05, 0.15, ink, 0, 0, 0.16, 1.2);
@@ -580,28 +558,28 @@ void house(MB& mb, const House& H, const Liv& L, int lod) {
 const C3 COAL = {0.075f, 0.075f, 0.082f}, GRAVEL = {0.60f, 0.57f, 0.50f}, SCRAP = {0.33f, 0.21f, 0.15f}, DECK = {0.40f, 0.35f, 0.29f}, LUMBER = {0.80f, 0.68f, 0.46f};
 const C3 BLK_CAR = {0.165f, 0.16f, 0.155f}, BLK_TANK = {0.115f, 0.11f, 0.105f};
 const Liv HOPPER[] = {
-    {"Chicago & Illinois Midland", "C&IM", "6124", "CHICAGO & ILLINOIS MIDLAND", BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_NONE, 0, 0, 1, 0},
-    {"Illinois Central", "IC", "216450", 0, BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_IC, 0, 0, 1, HELD},
-    {"Chicago & North Western", "C&NW", "66318", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, 0, 0, 0, HELD},
-    {"Pennsylvania", "PRR", "253917", 0, RED_PRR, RED_PRR, RED_PRR, WHITE, H_PRR, 0, 0, 1, HELD},
-    {"Chicago & Eastern Illinois", "C&EI", "95107", "CHICAGO & EASTERN ILLINOIS", BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
+    {"Chicago & Illinois Midland", "C&IM", "6124", "CHICAGO & ILLINOIS MIDLAND", BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_NONE, 0, 0, 1},
+    {"Illinois Central", "IC", "216450", 0, BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_IC, 0, 0, 1},
+    {"Chicago & North Western", "C&NW", "66318", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, 0, 0, 0},
+    {"Pennsylvania", "PRR", "253917", 0, RED_PRR, RED_PRR, RED_PRR, WHITE, H_PRR, 0, 0, 1},
+    {"Chicago & Eastern Illinois", "C&EI", "95107", "CHICAGO & EASTERN ILLINOIS", BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_NONE, 0, 0, 0},
 };
 const Liv GONDOLA[] = {
-    {"Elgin, Joliet & Eastern", "EJ&E", "32418", 0, BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_EJE, 0, 0, 3, HELD},
-    {"Pennsylvania", "PRR", "357620", 0, RED_PRR, RED_PRR, RED_PRR, WHITE, H_PRR, 0, 0, 0, HELD},
-    {"Chicago & North Western", "C&NW", "92114", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, 0, 0, 2, HELD},
-    {"Milwaukee Road", "MILW", "83250", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_MILW, 0, 0, 0, HELD},
+    {"Elgin, Joliet & Eastern", "EJ&E", "32418", 0, BLK_CAR, BLK_CAR, BLK_CAR, WHITE, H_EJE, 0, 0, 3},
+    {"Pennsylvania", "PRR", "357620", 0, RED_PRR, RED_PRR, RED_PRR, WHITE, H_PRR, 0, 0, 0},
+    {"Chicago & North Western", "C&NW", "92114", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_CNW, 0, 0, 2},
+    {"Milwaukee Road", "MILW", "83250", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_MILW, 0, 0, 0},
 };
 const Liv TANK[] = {
-    {"Union Tank Car", "UTLX", "12847", 0, BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
-    {"General American", "GATX", "30462", 0, BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
-    {"Sinclair", "SDRX", "6145", "SINCLAIR", BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
-    {"Cities Service", "CSOX", "2271", "CITIES SERVICE", BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
+    {"Union Tank Car", "UTLX", "12847", 0, BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0},
+    {"General American", "GATX", "30462", 0, BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0},
+    {"Sinclair", "SDRX", "6145", "SINCLAIR", BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0},
+    {"Cities Service", "CSOX", "2271", "CITIES SERVICE", BLK_TANK, BLK_TANK, BLK_TANK, WHITE, H_NONE, 0, 0, 0},
 };
 const Liv FLAT[] = {
-    {"Milwaukee Road", "MILW", "64318", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
-    {"Chicago & North Western", "C&NW", "44772", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_NONE, 0, 0, 4, OFF_NAME},
-    {"Soo Line", "SOO", "5217", 0, RED_SOO, RED_SOO, RED_SOO, WHITE, H_NONE, 0, 0, 0, OFF_NAME},
+    {"Milwaukee Road", "MILW", "64318", 0, RED_MILW, RED_MILW, RED_MILW, WHITE, H_NONE, 0, 0, 0},
+    {"Chicago & North Western", "C&NW", "44772", 0, RED_CNW, RED_CNW, RED_CNW, WHITE, H_NONE, 0, 0, 4},
+    {"Soo Line", "SOO", "5217", 0, RED_SOO, RED_SOO, RED_SOO, WHITE, H_NONE, 0, 0, 0},
 };
 // a heap in an open car: a ridge along the middle, lumpy, falling to the sides and the ends
 void heap(MB& mb, double hw, double hl, double rim, double crest, int n, Col c, int seed) {
@@ -689,7 +667,7 @@ void hopper(MB& mb, const Liv& L, int lod) {
     for (int sd = -1; sd <= 1; sd += 2) {
         const Sheet S = side_sheet(sd, W + 0.010, 0, 0); const double um = -3.05, ym = 2.86;
         open_marks(mb, S, L, um, ym, 0.23, close, "CAPY 100000", "LD LMT 126300", "LT WT 42700", true);
-        { const double yt = L.mark ? ym + 0.33 : ym - 0.04; stroke(mb, S, um - 0.72, yt, um + 0.72, yt, 0.025, ink, true); } stroke(mb, S, um - 0.72, ym - 0.47, um + 0.72, ym - 0.47, 0.025, ink, true);
+        stroke(mb, S, um - 0.72, ym + 0.33, um + 0.72, ym + 0.33, 0.025, ink, true); stroke(mb, S, um - 0.72, ym - 0.47, um + 0.72, ym - 0.47, 0.025, ink, true);
         if (L.name) text(mb, S, L.name, 1.55, 2.90, 0.15, ink, 0, 0, 0.16, 1.2); else herald(mb, S, L.herald, 2.5, 2.80, 0.36, ink, close);
         if (close) { text(mb, S, "IL 33-0 IW 9-5", 2.4, 2.16, 0.062, ink, 0, 0, 0.15, 1.3); text(mb, S, "CU FT 2145", 2.4, 2.05, 0.062, ink, 0, 0, 0.15, 1.3); }
     }
@@ -2002,15 +1980,14 @@ double freight_truck_centres(int kind) { return KINDS[kind].truckC; }
 int freight_liveries(int kind) { return KINDS[kind].liveries; }
 const char* freight_livery_name(int kind, int livery) { const Liv* l = livery_of(kind, livery); return l ? l->road : "North Shore Line"; }
 void freight_build(MeshBuilder& mb, int kind, int livery, int lod) {
-    const Liv* own = livery_of(kind, livery); const Liv L = own ? as_drawn(*own) : Liv{};      // (a car's paint, less what is not drawn of it)
     switch (kind) {
-    case FR_BOX: house(mb, H_BOX, L, lod); break;
-    case FR_AUTO: house(mb, H_AUTO, L, lod); break;
-    case FR_REEFER: house(mb, H_REEF, L, lod); break;
-    case FR_HOPPER: hopper(mb, L, lod); break;
-    case FR_GONDOLA: gondola(mb, L, lod); break;
-    case FR_TANK: tank(mb, L, lod); break;
-    case FR_FLAT: flat(mb, L, lod); break;
+    case FR_BOX: house(mb, H_BOX, BOX[livery], lod); break;
+    case FR_AUTO: house(mb, H_AUTO, AUTO[livery], lod); break;
+    case FR_REEFER: house(mb, H_REEF, REEFER[livery], lod); break;
+    case FR_HOPPER: hopper(mb, HOPPER[livery], lod); break;
+    case FR_GONDOLA: gondola(mb, GONDOLA[livery], lod); break;
+    case FR_TANK: tank(mb, TANK[livery], lod); break;
+    case FR_FLAT: flat(mb, FLAT[livery], lod); break;
     case FR_LOCO_459: oe_loco(mb, lod, false); break;
     case FR_LOCO_458: oe_loco(mb, lod, true); break;
     case FR_LOCO_455: steeple(mb, ST_455, livery ? "456" : "455", lod); break;

@@ -1109,14 +1109,14 @@ void u_front(MeshBuilder& mb) {
     rect(mb, w, hs[0].s1, hs[1].s0, FY, 0.6, 0.06, U_GRANITE);
 }
 // the marquee of 1925, still there in 1951 (the photograph of October 1951 under it): boards on its face and its slanting ends,
-// bulbs all round, and over its middle a crest with a word in lights under a round medallion (the house's name; here THEATRE)
+// bulbs all round, and over its middle a crest with UPTOWN in lights under a round medallion
 void u_marquee(MeshBuilder& mb) {
     const Wall w = wall(UB, UN, UB, ULS); const double L = w.len;
     const Marquee m = marquee(mb, w, 0.3, 3.4, L - 3.4, L - 0.3, UM_OUT, UM0, UM1, K(0.80, 0.76, 0.66), K(0.88, 0.86, 0.80));
     const double fl = m.front.len, y0 = UM0, y1 = UM1;
     rect(mb, m.front, 0.3, fl - 0.3, y0 + 0.4, y1 - 0.35, 0.02, BOARD);
     rect(mb, m.end0, 0.3, m.end0.len - 0.3, y0 + 0.4, y1 - 0.35, 0.02, BOARD); rect(mb, m.end1, 0.3, m.end1.len - 0.3, y0 + 0.4, y1 - 0.35, 0.02, BOARD);
-    // the crest: a frame over the middle of the face with THEATRE in lights (the house's name stood there), a medallion on it
+    // the crest: a frame over the middle of the face with UPTOWN in lights, a medallion on it
     const Wall cr = wall_on(w, L / 2 - 3.4, UM_OUT - 0.35, L / 2 + 3.4, UM_OUT - 0.35);
     const double X[] = {0.0, 0.0, 0.25, 0.6, 1.0}, Y[] = {0.0, 1.2, 1.45, 1.55, 1.7};
     double s_[16], y_[16]; int k = 0; const double cl = cr.len;
@@ -1126,13 +1126,13 @@ void u_marquee(MeshBuilder& mb) {
     fan(mb, cr, s_, y_, k, 0, K(0.42, 0.14, 0.11));
     if (!CLOSE) return;
     fan(mb, Wall{cr.o + cr.t * cl + cr.n * -0.2, cr.t * -1.0, cr.n * -1.0, cl}, s_, y_, k, 0, K(0.42, 0.14, 0.11));      // (its back)
-    letters(mb, cr, cl / 2, y1 + 0.72, "THEATRE", 0.82, 0.14, 1.5, BULB, 0.04);      // (the house's name is not lettered on any of its signs: docs/DATA.md, "Names and emblems still in use taken off")
+    letters(mb, cr, cl / 2, y1 + 0.72, "UPTOWN", 0.95, 0.16, 1.5, BULB, 0.04);
     bulbs(mb, cr, 0.25, y1 + 0.15, cl - 0.25, y1 + 0.15, 0.4, 0.05, 0.03, BULB);
     for (int i = 0; i < 12; i++) {
         const double a0 = 2 * PI * i / 12, a1 = 2 * PI * (i + 1) / 12, r = 0.55, cy = y1 + 2.0;
         tri(mb, cr.W(cl / 2, cy, 0.02), cr.W(cl / 2 + r * m_cos(a0), cy + r * m_sin(a0), 0.02), cr.W(cl / 2 + r * m_cos(a1), cy + r * m_sin(a1), 0.02), K(0.70, 0.58, 0.32), cr.n);
     }
-    letters(mb, m.front, fl / 2, y1 - 0.95, "BALABAN AND KATZ THEATRE", 0.48, 0.08, 1.4, INK, 0.035);
+    letters(mb, m.front, fl / 2, y1 - 0.95, "BALABAN AND KATZ UPTOWN", 0.48, 0.08, 1.4, INK, 0.035);
     letters(mb, m.front, fl / 2, y0 + 1.15, "TWO BIG FEATURES", 0.48, 0.08, 1.4, INK, 0.035);
     for (int e = 0; e < 2; e++) {
         const Wall& f = e ? m.end1 : m.end0;
@@ -1141,35 +1141,34 @@ void u_marquee(MeshBuilder& mb) {
     }
     for (int e = 0; e < 2; e++) { const double s = e ? L - 3.0 : 3.0; strut(mb, w.W(s, y1 - 0.1, UM_OUT - 0.5), w.W(s, y1 + 3.6, 0.4), 0.04, IRON); }
 }
-// Cut-out letters lit by bulbs, one under another on a steel frame at the front's north corner (never a blade sign:
+// UPTOWN in cut-out letters lit by bulbs, one under another on a steel frame at the front's north corner (never a blade sign:
 // historictheatres.org; the photographs of 1925, 1942 and 1957), reading from the north and from the south; the frame braced
-// back over the tower to the roof. They spelled the house's name; THEATRE stands here in its place.
+// back over the tower to the roof
 void u_vsign(MeshBuilder& mb) {
     const double vc = UN + 0.9, u0 = UB + 0.45, u1 = UB + 3.25, ybot = 10.4, ytop = 33.2;
     if (!CLOSE) { box(mb, u0, u1, vc - 0.15, vc + 0.15, 12.0, 32.4, LIT_SIGN, LIT_SIGN); return; }
     for (int i = 0; i < 2; i++) { const double u = i ? u1 : u0; box(mb, u - 0.08, u + 0.08, vc - 0.08, vc + 0.08, ybot, ytop, U_STEEL, U_STEEL); }
     for (double y = ybot + 0.6; y < ytop; y += 2.2) box(mb, u0, u1, vc - 0.05, vc + 0.05, y, y + 0.1, U_STEEL, U_STEEL);
     box(mb, UB + 0.35, u0, vc - 0.1, vc + 0.1, ybot + 0.4, ybot + 0.6, U_STEEL, U_STEEL);
-    const char* name[7] = {"T", "H", "E", "A", "T", "R", "E"};
-    for (int i = 0; i < 7; i++) {
-        const double y = ytop - 2.0 - i * 2.86;                                                             // (seven letters in the height the six had)
+    const char* name[6] = {"U", "P", "T", "O", "W", "N"};
+    for (int i = 0; i < 6; i++) {
+        const double y = ytop - 2.2 - i * 3.35;
         for (int e = 0; e < 2; e++) {
             const Wall f = e ? wall(u1, vc + 0.08, u0, vc + 0.08) : wall(u0, vc - 0.08, u1, vc - 0.08);      // the south face, the north
-            sign_letters(mb, f, f.len / 2, y, name[i], 2.45, 0.40, 1.5, BULB, 0.03);
+            sign_letters(mb, f, f.len / 2, y, name[i], 2.85, 0.46, 1.5, BULB, 0.03);
         }
     }
     strut(mb, P(u1, vc, ytop), P(UB - 5.0, vc, U_GL), 0.1, U_STEEL);
     strut(mb, P(u0, vc, ytop), P(UB - 2.5, vc, U_GL), 0.08, U_STEEL);
     strut(mb, P(u1, vc, ytop - 6.0), P(UB - 5.0, vc, U_GL), 0.07, U_STEEL);
 }
-// the sign on the Grande Lobby's roof, facing south (the photographs of 1925 and 1942; its frame stood empty by 1958): big letters
-// lit by bulbs on a steel frame, braced back across the roof. It read the house's name over THEATRE; here THEATRE alone, along
-// the top of the frame where the name stood
+// the UPTOWN THEATRE sign on the Grande Lobby's roof, facing south (the photographs of 1925 and 1942; its frame stood empty by 1958):
+// big letters lit by bulbs on a steel frame, braced back across the roof
 void u_roofsign(MeshBuilder& mb) {
     const double v = ULS - 1.5, ua = 15.0, ub = 41.0, y0 = U_GL - 0.5, y1 = 32.6;
     if (!CLOSE) {
         const Wall f = wall(ub, v + 0.2, ua, v + 0.2);
-        rect(mb, f, 1.6, f.len - 1.6, 28.4, 32.2, 0, LIT_SIGN);                                             // (the one line of letters)
+        rect(mb, f, 0, f.len, 26.0, 32.2, 0, LIT_SIGN);
         return;
     }
     const int np = 10;
@@ -1180,7 +1179,8 @@ void u_roofsign(MeshBuilder& mb) {
     }
     for (int k = 0; k < 4; k++) { const double y = y0 + 1.2 + k * (y1 - y0 - 1.4) / 3; box(mb, ua, ub, v - 0.05, v + 0.05, y, y + 0.1, U_STEEL, U_STEEL); }
     const Wall f = wall(ub, v + 0.15, ua, v + 0.15);                // the letters' face: south
-    sign_letters(mb, f, f.len / 2, 30.3, "THEATRE", 3.7, 0.5, 1.5, BULB, 0.04);
+    sign_letters(mb, f, f.len / 2, 30.3, "UPTOWN", 3.7, 0.5, 1.5, BULB, 0.04);
+    sign_letters(mb, f, f.len / 2, 26.3, "THEATRE", 2.9, 0.42, 1.5, BULB, 0.04);
 }
 // a wall of the auditorium or the stage on Lawrence or Magnolia: a smooth rusticated base of terra cotta (11 ft), a band of it set
 // with bulbs, buff brick in a diaper over that, a band of terra cotta and the cornice (NR); `hs` the openings in it
@@ -1214,7 +1214,7 @@ void u_lawrence(MeshBuilder& mb) {
     const Marquee m = marquee(mb, w, 0.7, 1.5, L - 1.5, L - 0.7, 2.6, 3.6, 5.3, K(0.80, 0.76, 0.66), K(0.88, 0.86, 0.80));
     rect(mb, m.front, 0.25, m.front.len - 0.25, 3.9, 5.0, 0.02, BOARD);
     if (!CLOSE) return;
-    letters(mb, m.front, m.front.len / 2, 4.45, "THEATRE", 0.7, 0.12, 1.5, INK, 0.035);
+    letters(mb, m.front, m.front.len / 2, 4.45, "UPTOWN", 0.7, 0.12, 1.5, INK, 0.035);
     rect(mb, w, c - r, c + r, 9.7, 10.1, -0.25, U_TC);                 // the floor between the studio's two storeys
     arch_band(mb, w, c, ys, r, r + 0.55, 0.12, scale(U_TC, 1.03), 12);
     for (int e = -1; e <= 1; e += 2) block(mb, w, c + e * (r + 0.27) - 0.27, c + e * (r + 0.27) + 0.27, y0, ys, 0, 0.12, scale(U_TC, 1.03));

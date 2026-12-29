@@ -8,8 +8,8 @@
 // (and three of the Chicago & North Western's, which run in its own trains on its own tracks, src/cnw.h: the F7A and F7B diesels
 // of 1949-50, whose paints are the numbers of their sets, and one of the road's wooden way cars)
 enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_LOCO_459, FR_LOCO_458, FR_LOCO_455, FR_LOCO_PUP, FR_F7A, FR_F7B, FR_CNW_CABOOSE, FR_KINDS };
-// close: everything, with the small stencilling; near: the car in full with its number (and, of the few roads that are
-// gone with nobody holding their names, its owner's initials); mid: its main shapes; far: a block of its colour on two trucks
+// close: everything, with the small stencilling; near: the car in full with its reporting marks and herald; mid: its
+// main shapes; far: a block of its colour on two trucks
 enum { FR_CLOSE, FR_NEAR, FR_MID, FR_FAR, FR_LODS };
 const int FR_MAX_LIVERIES = 12;
 
