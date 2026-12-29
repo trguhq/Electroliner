@@ -15189,3 +15189,88 @@ first point pulls gently, the last point at a stand opens the breaker and off cl
 in the simulator the keys work it, the display's figures follow, and with the switch off the lever drives as before.
 **Not done:** the handles in the cab do not move; no sound of the points or of the brake's air yet (in hand); the 4000s'
 and the locomotives' own handles and valves are stand-ins until their equipment is found.
+
+## The controller's and the brake valve's sounds (29 December 2026; not yet published)
+
+The owner, of the controller with its points and the brake valve (`src/control.h`): "will motor sound be affected by the stage
+of the throttle?", and then "parallel task to add the sound effects appropriate to it". Until now the driven train's contactors
+clacked as every other train's still do, by its speed and not by what its controller did, and one hiss at 3.4 kHz stood for air
+let into the brake cylinders or out of them alike. **Nobody has listened to any of this: it was made and set by measure alone.**
+
+**What the two recordings have** (the owner's, not in the repository; levels A-weighted unless said):
+
+| | when | what |
+|---|---|---|
+| the bang, in the recording the motors were shaped after | 11.16 s of it, at a stand, three to five seconds before the train moves | there within a hundredth of a second; most of it in the octaves about 500 Hz and 1 kHz (3 to 9 dB over each of the others from 250 Hz to 4 kHz); 10 dB down after 0.11 s, 20 after 0.24, gone in 0.3; a hiss above 2 kHz begins 0.04 s before it; its loudest tenth of a second -15.3 dB(A), where that train at speed is -16.2 to -14.3, and 24 dB over the noise at a stand |
+| a second, weaker | 50.08 s, under way | 0.18 s; 13 dB over the running noise above 2.5 kHz, 2.6 dB over the whole |
+| three steady hisses, in the recording from the cab of 801-802 | 195.7-196.8, 197.2-198.75, 199.2-200.6 s | each begun and ended within a tenth of a second and level between; most in the octave about 2 kHz, 6 dB less in the one below, 9 in the one above; -23 to -25.5 dB(A): 12 dB over the compressor, 2 to 4 under the horn |
+| thirteen short blasts, the same recording | 101.7, 113.2, 134.6, 202.5, 232.8, 257.85, 289.0, 341.0, 367.05, 382.8, 396.7, 404.1, 406.7 s | 0.2 to 0.35 s each (within 10 dB of their loudest for 0.08 to 0.25 s); as much in every octave from 250 Hz to 8 kHz; their loudest hundredth of a second as loud as the horn's |
+
+The first recording was searched from end to end for anything more than 8 dB over what surrounds it, by hundredths of a second
+in two bands (1 to 9 and 2.5 to 9 kHz): those two bangs are all there is. It was made under a train of today, not on the North
+Shore. In the cab's recording nothing could be told to be a brake application or a release by its spectrum for certain: the
+hisses and the blasts are **taken** for the brake valve's air (a hiss while it lets air in, a spit of air from its exhaust as the
+handle is moved), and may be something else (the sanders, a door, the wiper).
+
+**What the simulator tells** (`src/sound.cpp`, `control_heard`; five floats more at the end of the frame, 507 in all):
+
+| slot | what |
+|---|---|
+| `SND_POINTS` | a count that goes up by one each time the motors' circuit changes (it runs round at 4096); -1 while no controller is at work (the computer has the train) |
+| `SND_POINT_HOW` | how heavy the newest change was: 1 one unit switch (a point within a grouping, the field tap); 2 several at once (the first point, a change of grouping); 3 all open together (the controller thrown off); 4 the line breaker opened |
+| `SND_POINT_ARC` | the motors' current that was broken (1: the current the points are taken at; 2 for the breaker) |
+| `SND_AIR_IN`, `SND_AIR_OUT` | how fast the brake cylinder fills, or empties, in full service applications a second |
+
+A new run's or a change of ends' brake set on (the cylinder jumping) is not air, and the controller put to off with it is no
+switch's work.
+
+**What the page makes of it** (`web/sound.js`; noise through filters, and the struck tones the clacks always were):
+
+- `switchVoice`, the unit switches: a blow of noise about 950 Hz behind a gain that the blow opens, dying away in 0.03 s for one
+  switch and 0.1 s for the breaker (the recording's bang); 0.04 s before it a puff of air above 2.4 kHz (the switches are closed
+  by air: electro-pneumatic, as Westinghouse unit switch control was); under it the armature's thump (`clack`, 45 to 100 Hz and
+  its knock, a little stronger than the old clacks' was); for a change of grouping a second blow 0.085 s after the first; when
+  current is broken a short crack about 1.9 kHz, stronger with the current. A switch let go by its spring (a point dropped) is
+  lighter than one driven home, and blows that crowd count for less each. In the cab all of it is heard through the floor
+  (below 1.7 kHz). The driven train's old clacks by speed are silent while its controller's points are told.
+- `airVoice`, the brake's air: filling, a hiss about 2 kHz that is there and gone at once, louder and a little higher the
+  faster the cylinder fills; emptying, a broader, lower blow (1.2 kHz falling to 650 Hz) that falls with the pressure left and
+  dies away after it, with a short spit of air at its start; an emergency application, one sharp blow there in a hundredth of
+  a second and dying away in a second. It replaces the hiss at 3.4 kHz.
+- From outside both are heard from the train, without the floor between, and fainter.
+
+**Levels, by measure** (a run of a minute in the Electroliner's cab rendered offline through `web/sound.js`, each voice alone;
+the loudest tenth of a second, dB(A)). The motors alone at full load: -48 at 8 to 15 mph, -45 at 18, -44 at 21 to 25, -42 at
+30. Against them:
+
+| | in the cab | 8 m beside the train |
+|---|---|---|
+| a point taken (one switch) | -45.5 to -47.5 | -54 |
+| the first point, a change of grouping | -43.5, -44 | -52, -53 |
+| thrown off at the full current | -41.4 | -48 |
+| the line breaker | -36.4 to -37.1 | |
+| the cylinder filling (the Electroliner's 1.4 s) | -41.4 (the old hiss: -38.9) | -53 |
+| emptying | -41.5, falling | -53 |
+| an emergency application | -34.8 (the old: -43.3) | -46 |
+
+For comparison: the compressor -50 and the old clacks -60 in the same run (the clacks had nothing above 500 Hz); the horn -24
+and everything together at 30 mph -33 to -35. So a point taken is about as loud as the motors at full load are through the
+notching (up to 2 dB over them at 8 to 15 mph, level with them at 18, under them above) and 4 dB under them at full parallel. At a start, where the
+motors are still all but silent, it stands by itself; from about 10 mph it sinks into the running noise, which in the clack's
+own band (400 Hz to 2.5 kHz) is by then as strong as the clack: in the rendering of everything together the points cannot be
+picked out above 13 mph, the change of grouping and the throwing off only just. That is the price of holding a point to the
+motors' level; `SWITCH_LOUD` is the one figure to raise if they are wanted louder. The breaker is 12 dB under the horn. The
+air while the cylinder fills is 9 dB over the compressor where the recording has 12, and stands 12 dB over the running noise
+in its own band at 34 mph.
+
+**ASSUMED:** that the first recording's bang is a unit switch or a line switch at all; which switches work on which point (one
+for a point, several for the first point and a change of grouping), and so the four weights and their strengths against one
+another; that a point is a quarter as long as the recorded bang; the arc's crack; that the recording's hisses and blasts are the
+brake valve's; the exhaust's pitch and its dying away; every level (all kept under what the recordings have); that the coaches,
+the 'L' cars and the locomotives sound as the Electroliner does. In the coach and lounge views the valve's air is heard as in
+the cab: left so.
+
+**How it was measured:** the frames of four short runs (by the lever; by hand; the points taken too fast, for the breaker; from
+8 m beside the train) written out from the native build and rendered through `web/sound.js` in an offline audio context, each
+voice alone and all together, and the stretches weighed as the ear's A curve does. A frame of the old length (502) still plays as
+before.

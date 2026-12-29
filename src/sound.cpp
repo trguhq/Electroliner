@@ -125,6 +125,52 @@ static void wheels_knock(const Wheels& w, int id, double v, V3 ear, double dt, c
     }
 }
 
+// ---- the unit switches and the brake's air ----
+// What the controller and the brake valve (control.h) give to hear, told from how they stand now against the frame before: each
+// change of the motors' circuit is a blow of the unit switches under the floor, and the brake cylinder's filling and emptying
+// is air. How heavy a change is: one switch for a point within a grouping (and for the field tap, one switch more); several at
+// once for the first point (the line switches with the first of the group) and for a change of grouping; all of them open
+// together when the controller is thrown off, with the arc of the current they break; and the line breaker's opening, the
+// heaviest. ASSUMED: which switches work on which point (docs/DATA.md, "The controller's and the brake valve's sounds").
+static int switch_weight(int kind, int from, int to) {
+    if (to <= 0) return SND_SW_OFF;
+    int most = SND_SW_ONE;
+    for (int p = from < to ? from : to; p < (from < to ? to : from); p++) {      // (every step between the two)
+        const int a = control_circuit(kind, p), b = control_circuit(kind, p + 1);
+        if (a == CTL_OFF || (a != b && a != CTL_FIELD_TAP && b != CTL_FIELD_TAP)) most = SND_SW_SEVERAL;
+    }
+    return most;
+}
+struct Worked { bool live, tripped, air; int kind, point, count, how; double amps, arc, cyl, rate; };      // (as the frame before had them; live, air: there was one)
+static Worked worked;
+static void control_heard(const Sim& S, float* o, double dt) {
+    Worked& w = worked; const Train& t = S.train; const Control& c = S.ctl;
+    // (the brake cylinder: its own with the controller's valve, else as the lever has the brake. A jump of it is a new run's or a
+    // change of ends' brake set on, not air let in, and the controller put to off with it no switch's work)
+    const double cyl = t.ctl ? m_clamp(c.cyl, 0, 1) : t.emergency ? 1 : m_max(-t.lever, 0.0);
+    const bool jump = !w.air || m_abs(cyl - w.cyl) >= 0.5;
+    // the points
+    if (!t.ctl || c.kind < 0) { w.live = false; o[SND_POINTS] = -1; }
+    else {
+        if (w.live && w.kind == c.kind && !jump) {
+            int n = 0;
+            if (c.tripped && !w.tripped) { n = 1; w.how = SND_SW_BREAKER; w.arc = 2; }      // (it opens above TRIP, 1.8: control.cpp)
+            else if (c.point != w.point) { n = c.point < w.point ? 1 : c.point - w.point > 4 ? 4 : c.point - w.point; w.how = switch_weight(c.kind, w.point, c.point); w.arc = c.point < w.point ? w.amps : 0; }
+            w.count = (w.count + n) % SND_POINTS_WRAP;
+        }
+        w.live = true; w.kind = c.kind; w.point = c.point; w.tripped = c.tripped; w.amps = c.amps;
+        o[SND_POINTS] = (float)w.count; o[SND_POINT_HOW] = (float)w.how; o[SND_POINT_ARC] = (float)w.arc;
+    }
+    // the air
+    if (S.freeCam) { w.air = false; w.rate = 0; return; }
+    if (dt > 1e-4) {
+        const double r = jump ? 0 : (cyl - w.cyl) / dt;
+        w.rate += (m_clamp(r, -3.0, 3.0) - w.rate) * m_min(dt / 0.05, 1.0);
+        w.cyl = cyl; w.air = true;
+    }
+    o[SND_AIR_IN] = (float)m_max(w.rate, 0.0); o[SND_AIR_OUT] = (float)m_max(-w.rate, 0.0);
+}
+
 void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     const RouteData& rd = *S.world.route; const SceneData& sc = *S.world.scene; const Train& t = S.train;
     float* o = S.snd; stamp++;
@@ -165,6 +211,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     o[SND_INSIDE] = inside ? 1 : 0; o[SND_HORN] = S.keyHorn ? 1 : 0; o[SND_BELL] = S.bell && !S.ctaCars ? 1 : 0;
     { const bool el = inside && S.camera == CAM_CAB && !S.coachCars && !S.ctaCars && !S.freight;      // (in the Electroliner's cab: the SIGNAL button's buzzer, and the fan)
       o[SND_BUZZER] = el && (S.buzzer || S.buzzFor > 0) ? 1 : 0; o[SND_FAN] = el ? (float)S.fanSpin : 0; }
+    control_heard(S, o, dt);
     o[SND_KIND] = S.ctaCars ? 2 : S.coachCars || S.freight ? 1 : 0;      // (a freight makes the steel cars' sound for now)
     o[SND_OWN_DIST] = (float)(inside ? 0 : od);
     if (S.freeCam) { o[SND_SPEED] = o[SND_POWER] = o[SND_BRAKE] = o[SND_HORN] = o[SND_BELL] = 0; o[SND_OWN_DIST] = 1e6f; }      // (the free camera: no train of the player's to hear)

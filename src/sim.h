@@ -34,7 +34,14 @@ enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8, SND_F
 // motor car's 1. A place is a motor truck of an Electroliner, a motor car, or a locomotive. The player's train's come first, then
 // the nearest moving trains', each whole; a train whose places are not told is heard from one place, its own.
 const int SND_MAX = 24, SND_W = 9, SND_KNOCKS = SND_HEAD + SND_MAX * SND_W, SND_KNOCK_MAX = 24;
-const int SND_MOTORS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX, SND_MOTOR_MAX = 32, SND_MOTOR_W = 6, SND_CAB = SND_MOTORS + 1 + SND_MOTOR_W * SND_MOTOR_MAX, SND_BUZZER = SND_CAB, SND_FAN = SND_CAB + 1, SND_FLOATS = SND_CAB + 2;      // SND_BUZZER: the signal's buzzer in the cab is sounding; SND_FAN: the cab's fan, 0 at rest to 1 at speed      // (web/sound.js has the same)
+const int SND_MOTORS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX, SND_MOTOR_MAX = 32, SND_MOTOR_W = 6, SND_CAB = SND_MOTORS + 1 + SND_MOTOR_W * SND_MOTOR_MAX, SND_BUZZER = SND_CAB, SND_FAN = SND_CAB + 1;      // SND_BUZZER: the signal's buzzer in the cab is sounding; SND_FAN: the cab's fan, 0 at rest to 1 at speed      // (web/sound.js has the same)
+// The driven train's controller and brake valve (control.h; sound.cpp, "the unit switches and the brake's air"). POINTS: a count that
+// goes up by one each time the motors' circuit is changed, a point taken or dropped (it runs round at SND_POINTS_WRAP; -1: no
+// controller is at work, the computer has the train). POINT_HOW: how heavy the newest of them was (SND_SW_*). POINT_ARC: the motors'
+// current that was broken, when it opened the circuit (1: the current the points are taken at). AIR_IN, AIR_OUT: how fast the brake
+// cylinder is filling, or emptying, in full service applications a second.
+const int SND_POINTS = SND_CAB + 2, SND_POINT_HOW = SND_CAB + 3, SND_POINT_ARC = SND_CAB + 4, SND_AIR_IN = SND_CAB + 5, SND_AIR_OUT = SND_CAB + 6, SND_FLOATS = SND_CAB + 7, SND_POINTS_WRAP = 4096;
+enum { SND_SW_ONE = 1, SND_SW_SEVERAL = 2, SND_SW_OFF = 3, SND_SW_BREAKER = 4 };      // one unit switch; several at once (the first point, a change of grouping); all open, the controller thrown off; the line breaker opened
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing {
