@@ -13,6 +13,7 @@
 'use strict';
 window.ElSound = (() => {
   const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W, MOTORS = KNOCKS + 1 + 3 * 24, MOTOR_W = 6, BUZZER = MOTORS + 1 + MOTOR_W * 32, FAN = BUZZER + 1;      // (SND_HEAD, SND_W, SND_KNOCKS, SND_MOTORS, SND_MOTOR_W in src/sim.h)
+  const POINTS = FAN + 1, POINT_HOW = FAN + 2, POINT_ARC = FAN + 3, CYL_IN = FAN + 4, CYL_OUT = FAN + 5, POINTS_WRAP = 4096;      // (SND_POINTS .. SND_AIR_OUT: the controller's points and the brake's air)
   const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
@@ -368,7 +369,8 @@ window.ElSound = (() => {
     return {
       // v: m/s; pw: the power called for, 0..1; kind: 0 Electroliner, 1 steel coaches, 2 'L' cars; gain: its contactors' and hum's,
       // for distance; dop: their Doppler factor; the tones' places are in `spots` (placesOf, before)
-      set(v, pw, kind, inside, gain, dop, now, dt) {
+      // told: its unit switches are heard from the controller's own points (switchVoice): none of the clacks here
+      set(v, pw, kind, inside, gain, dop, now, dt, told) {
         gain *= QUIET;
         const base = kind === 2 ? 9 : kind === 1 ? 11.5 : 13, N = 10, step = base / N;
         while (pos < 3 && pw > UP[pos]) pos++;
@@ -376,12 +378,12 @@ window.ElSound = (() => {
         const top = [0, 3, 5, N][pos];
         const want = Math.min(top, 1 + Math.floor(v / step));
         if (want < notch) {
-          if (want === 0) clack(dest, gain * (inside ? 0.075 : 0.11), now, 0.8 * dop, true);
+          if (want === 0 && !told) clack(dest, gain * (inside ? 0.075 : 0.11), now, 0.8 * dop, true);
           notch = want; at = now + 0.4;
         } else if (want > notch && now >= at) {
           notch++; surge = 1; at = now + (want - notch >= 2 ? 0.3 : 0.5);
-          clack(dest, gain * (inside ? 0.05 : 0.08), now, dop * (0.94 + 0.12 * Math.random()), notch === 1);
-          if (notch === 6) clack(dest, gain * (inside ? 0.05 : 0.08), now + 0.13, dop * 0.9, true);      // series to parallel: two together
+          if (!told) clack(dest, gain * (inside ? 0.05 : 0.08), now, dop * (0.94 + 0.12 * Math.random()), notch === 1);
+          if (notch === 6 && !told) clack(dest, gain * (inside ? 0.05 : 0.08), now + 0.13, dop * 0.9, true);      // series to parallel: two together
         }
         surge *= Math.exp(-dt / 0.7);
         const drive = notch > 0 ? pw * (0.85 + 0.3 * surge) : 0, eff = drive * (v < base ? 1 : Math.pow(base / v, 0.6));
@@ -401,6 +403,73 @@ window.ElSound = (() => {
         hum.set((6.1 * v + 34) * dop, 0.5, 1 + 3.5 * drive, (0.4 + 0.3 * clamp((6 - v) / 4, 0, 1)) * (inside ? 0.6 : 1) * (0.13 * drive * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll) * gain, 0.08);
       },
       kill() { sing.gain.setTargetAtTime(0, ctx.currentTime, 0.05); for (const p of places.values()) stop(p); places.clear(); hum.kill(); setTimeout(() => sing.disconnect(), 700); } };
+  }
+  // The unit switches of the driven train (after 0.3.26): the contactors under the floor that the controller works, each closed
+  // by air let in behind a piston and opened by a spring. The simulator tells each change of the motors' circuit (src/sound.cpp,
+  // "the unit switches and the brake's air"): one switch for a point, several together for the first point and for a change of
+  // grouping, all of them open at once when the controller is thrown off, and the line breaker. Until now the driven train's
+  // clacks came as every other train's still do, by its speed (motorVoice, "Notching").
+  // Shaped after the one clear bang of the recording the motors were shaped after (docs/DATA.md, "The controller's and the brake
+  // valve's sounds"): it is there within a hundredth of a second, most of it from 350 Hz to 1.4 kHz, 10 dB down in 0.11 s and gone
+  // in 0.3; a hiss above 2 kHz comes 0.04 s before it (taken for the valve's air); and its loudest tenth of a second is as loud as
+  // that train is at speed. So a blow is noise in that band behind a gain that the blow opens (no nodes made for it), the
+  // puff of air before it, and under it the armature's thump as the clacks always had it (clack). The arc of the current broken
+  // is a shorter, brighter crack with it. In the cab all of it comes through the floor. SW: for each weight the blow's strength,
+  // the time it dies away in, the thump's strength and pitch, a second blow so long after (0: none). ASSUMED: all four against
+  // one another; that a point within a grouping is one light blow of a quarter of the bang's length.
+  const SW = [null, [0.5, 0.028, 0.5, 1, 0], [0.5, 0.034, 0.75, 0.9, 0.085], [0.58, 0.045, 1, 0.8, 0], [0.82, 0.095, 1.7, 0.62, 0]];
+  const SWITCH_LOUD = 0.26, SWITCH_THUMP = 0.1, SWITCH_OUT = 0.7;      // (OUT: from outside against the cab's, before the distance)
+  function switchVoice(dest) {
+    const lid = ctx.createBiquadFilter(); lid.type = 'lowpass'; lid.frequency.value = 1700; lid.Q.value = 0.5; lid.connect(dest);
+    const blow = noiseVoice(lid, 'bandpass', 950, 0.7), snap = noiseVoice(lid, 'bandpass', 1900, 1.2), air = noiseVoice(lid, 'highpass', 2400, 0.7);
+    let cut = 1700, last = 0, ringing = 0;
+    const open = (p, level, t, rise, fall) => { p.g.gain.setTargetAtTime(level, t, rise); p.g.gain.setTargetAtTime(0, t + 3 * rise, fall); };
+    return {
+      // at: when; how: its weight (SND_SW_*: 1 one switch .. 4 the line breaker); arc: the current broken (1: the current the points
+      // are taken at; 0: the switch closed); gain: how loud; dop: Doppler
+      hit(at, how, arc, gain, inside, dop) {
+        const k = SW[how]; if (!k || gain < 0.002) return;
+        const t = Math.max(at, ctx.currentTime) + 0.045;      // (the air goes in first)
+        const c = inside ? 1700 : 5200; if (c !== cut) { cut = c; lid.frequency.setValueAtTime(c, ctx.currentTime); }
+        // blows that crowd, as when the lever is eased off through the points, count for less each (as the frogs' do)
+        ringing *= Math.exp(-Math.max(t - last, 0) / 0.25); let g = k[0] * (how === 1 && arc > 0 ? 0.6 : 1);      // (a switch let go by its spring: lighter than one driven home)
+        { const e = g * g; g *= Math.sqrt(e / (e + ringing)); ringing += e; } last = t;
+        g *= gain * (inside ? 1 : SWITCH_OUT) * (0.9 + 0.2 * Math.random());
+        const p = dop * (0.93 + 0.14 * Math.random());
+        blow.flt.frequency.setValueAtTime(950 * p, t - 0.04);
+        open(air, 0.2 * SWITCH_LOUD * g, t - 0.04, 0.004, 0.016);
+        open(blow, SWITCH_LOUD * g, t, 0.0015, k[1]); if (k[4]) open(blow, SWITCH_LOUD * g * 0.8, t + k[4], 0.0015, k[1]);
+        clack(lid, SWITCH_THUMP * g * k[2] / k[0], t, k[3] * p, how > 1); if (k[4]) clack(lid, SWITCH_THUMP * g * 0.8 * k[2] / k[0], t + k[4], 0.9 * k[3] * p, true);
+        if (arc > 0 && how >= 3) { const a = SWITCH_LOUD * g * clamp(arc, 0, 2) / k[0]; open(snap, 0.6 * a, t + 0.004, 0.001, 0.012); open(air, 0.4 * a, t + 0.004, 0.001, 0.03 + 0.03 * (how - 3)); }
+      } };
+  }
+  // The brake's air in the driven train (after 0.3.26; until then one hiss at 3.4 kHz for air let in or out alike, by how fast the
+  // brake changed). The simulator tells how fast the brake cylinder fills and empties (src/sound.cpp):
+  //  - filling: a hiss that is there at once and stops at once, louder and a little higher the faster the air goes in. In the
+  //    owner's recording from the cab of 801-802 three steady hisses (3:15 to 3:21 of it, 1.1 to 1.6 s each, begun and ended within
+  //    a tenth of a second) are taken for the brake valve letting air in: most of it in the octave about 2 kHz, 6 dB less in the
+  //    one below and 9 in the one above.
+  //  - emptying: a lower, broader blow that falls with the pressure left in the cylinder and dies away after it, and at its start
+  //    the valve's own short spit of air: the recording has thirteen sharp blasts, 0.2 to 0.35 s each, as much in every octave from
+  //    250 Hz to 8 kHz, taken for the valve's exhaust as its handle is moved.
+  //  - an emergency application: one sharp, loud blow of that air, there in a hundredth of a second and dying away in a second.
+  // ASSUMED: which of the recording's sounds are the brake's (nobody has listened: told by their spectra alone), the exhaust's
+  // pitch and its dying away, and every level: all of it is kept well under what the recording has (docs/DATA.md).
+  const AIR_LOUD = 0.062, AIR_EXHAUST = 0.07, AIR_SPIT = 0.03, AIR_EMERGENCY = 0.1, AIR_OUTSIDE = 0.6;
+  function airVoice(dest) {
+    const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 2600; low.Q.value = 0.5; low.connect(dest);
+    const into = noiseVoice(dest, 'bandpass', 2000, 1.1), out = noiseVoice(low, 'bandpass', 1200, 0.6), spit = noiseVoice(dest, 'bandpass', 1400, 0.35);
+    let was = 0, em = null, spat = 0;
+    return {
+      // fill, empty: full service applications a second; cyl: the brake cylinder, 0 to 1; emergency: the emergency brake is on
+      set(fill, empty, cyl, emergency, inside, now) {
+        const k = inside ? 1 : AIR_OUTSIDE, f = clamp(fill / 0.7, 0, 1.5), e = clamp(empty / 0.55, 0, 1.5), p = Math.sqrt(clamp(cyl, 0, 1));
+        tgt(into.g.gain, AIR_LOUD * k * Math.pow(f, 0.7), 0.03); tgt(into.flt.frequency, 1800 + 400 * f, 0.1);
+        tgt(out.g.gain, AIR_EXHAUST * k * Math.pow(e, 0.7) * (0.25 + 0.75 * p), e > 0.02 ? 0.04 : 0.3); tgt(out.flt.frequency, 650 + 550 * p, 0.15);
+        if (e > 0.1 && was <= 0.1 && now > spat) { spat = now + 0.3; spit.g.gain.setTargetAtTime(AIR_SPIT * k * (0.5 + 0.5 * p), now, 0.004); spit.g.gain.setTargetAtTime(0, now + 0.03, 0.06); }
+        if (emergency && em === false) { spat = now + 1.5; spit.g.gain.setTargetAtTime(AIR_EMERGENCY * k, now, 0.004); spit.g.gain.setTargetAtTime(0, now + 0.12, 0.3); }
+        was = e; em = emergency;
+      } };
   }
   // The air compressor under a car's floor, which fills the reservoir the brakes and the horn draw on: two cylinders that take turns
   // on one crank, a motor geared to it (0.3.13; until then a row of equal hard blows, "a quiet machinegun"). Shaped after a recording
@@ -555,7 +624,7 @@ window.ElSound = (() => {
     own = { motor: motorVoice(ownBus, master), squeal: fm(ownBus), flange: squealVoice(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
-            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), pump: pumpVoice(ownBus), bell: bellVoice(ownBus), buzz: buzzVoice(ownBus), fan: fanVoice(ownBus), run: 0, brake: 0, bellAt: 0 };
+            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), pump: pumpVoice(ownBus), bell: bellVoice(ownBus), buzz: buzzVoice(ownBus), fan: fanVoice(ownBus), sw: switchVoice(ownBus), air: airVoice(ownBus), points: -1, run: 0, brake: 0, bellAt: 0 };
     ElSound.ctx = ctx; ElSound.master = master; ElSound.music = music; ElSound.panning = panning;
   }
 
@@ -574,7 +643,14 @@ window.ElSound = (() => {
     // traction motors and gears: the pitch is the speed, the loudness and the edge are the power taken
     const roll = clamp(v / 3, 0, 1);
     placesOf(h, 0, inside, 14, 900, 0, 0, 1, 0);
-    own.motor.set(v, h[EMERGENCY] > 0.5 ? 0 : pw, kind, inside, 1, 1, now, dt);
+    // (its unit switches: each change of the motors' circuit as the controller made it, where the report has them: switchVoice)
+    const told = h.length > CYL_OUT, points = told ? h[POINTS] | 0 : -1;
+    own.motor.set(v, h[EMERGENCY] > 0.5 ? 0 : pw, kind, inside, 1, 1, now, dt, points >= 0);
+    if (points >= 0 && own.points >= 0 && points !== own.points) {
+      const n = Math.min((points - own.points + POINTS_WRAP) % POINTS_WRAP, 4), how = h[POINT_HOW] | 0;
+      for (let i = 0; i < n; i++) own.sw.hit(now + 0.05 * i, i === n - 1 ? how : 1, i === n - 1 ? h[POINT_ARC] : 0, 1, inside, 1);      // (several in one frame: the newest as told, those before it one switch each)
+    }
+    own.points = points;
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
     tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
     // (0.2.6: the low rumble is a voice of its own, rumbleVoice: on any track, more and hollower on a steel span. The old
@@ -616,7 +692,8 @@ window.ElSound = (() => {
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
     own.pump.set(Math.max(br - own.brake, 0) * AIR_STOP + (h[HORN] > 0.5 ? AIR_HORN * dt : 0), kind, h[OWN_DIST] < 1e5 ? PUMP_LOUD * (inside ? 1 : 1.5) : 0, 1, now, dt);
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
-    if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
+    if (told) { own.air.set(h[CYL_IN], h[CYL_OUT], br, h[EMERGENCY] > 0.5, inside, now); tgt(own.hiss.g.gain, 0, 0.1); }      // (the cylinder's filling and emptying, as the report has them: airVoice)
+    else if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
     tgt(own.grind.g.gain, 0.05 * br * clamp(v / 9, 0, 1));
     const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
     own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);

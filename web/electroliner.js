@@ -1934,7 +1934,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 502),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 + 2 */ menu.open || !!dlg.open || away); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 507),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 + 2 */ menu.open || !!dlg.open || away); }
     hud(); lightShown(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };
