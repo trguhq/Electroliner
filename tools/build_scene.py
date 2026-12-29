@@ -29,7 +29,7 @@ CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
-NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
+NOT_IN_1950 = {'Searle Parkway',      # today's street, across the railroad: no such crossing on the CERA track map. (The street of 1950, which ended short of the railroad, is in data/found_1950.json: a street laid from that file is let by, _found_streets below.)
                'Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur',      # expressways of the 1960s and after, one of them laid on the old roadbed itself
                'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway',
                'West Ryan Road',
@@ -432,7 +432,7 @@ for w in (ways.values() if _BRIDGE_RULES else ()):                      # 1
     if t.get('highway') == 'construction' and t.get('construction') in _MAIN_ROADS and len(w['xz']) >= 2:
         w['tags'] = dict(t, highway=t['construction']); _restored[id(w)] = w; _road_new[id(w)] = w
 _rdw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and not w['tags']['highway'].endswith('_link') and w['tags'].get('area') != 'yes'
-        and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950 and w.get('id') not in WAYS_NOT_IN_1950]
+        and len(w['xz']) >= 2 and (w['tags'].get('name') not in NOT_IN_1950 or id(w) in _found_streets) and w.get('id') not in WAYS_NOT_IN_1950]
 _at = {}                # each node of the streets: the ways there, and which of their points it is
 for w in _rdw:
     for k_, q_ in enumerate(w['xz']): _at.setdefault(_rk(q_), []).append((w, k_))
@@ -785,7 +785,7 @@ for w in list(ways.values()) + _ghosts:
     if id(w) in _dual_drop: continue                                     # the other carriageway of a divided road
     ghost = id(w) in _bridge_gone                                        # (road bridges over water, above: left out, but what was drawn of it before is noted)
     if ghost and id(w) in _no_ghost: continue
-    if t.get('name') in NOT_IN_1950 or w.get('id') in WAYS_NOT_IN_1950: continue
+    if (t.get('name') in NOT_IN_1950 and id(w) not in _found_streets) or w.get('id') in WAYS_NOT_IN_1950: continue      # (a name of NOT_IN_1950 is today's street; one of that name laid from data/found_1950.json is the street as it ran then: Searle Parkway, Skokie, 165 m of it east of Niles Avenue and no crossing)
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     if np.all(np.hypot(*(w['xz'] - VIADUCT_2002).T) < 75): continue    # and the curves of the junction about that roundabout
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
