@@ -15304,8 +15304,9 @@ default to off."
   the cab's: `build_cab`, `src/train.cpp`), the cab's own dials (lit after dark by GAGE LT. or the cab light, as in the
   cab) and the hands where they point (`train_cab_hands`). So the ammeter shows the motors' current and the duplex gauge
   the brake cylinder with the advanced controls, as in the cab.
-- **How.** A last layer of the frame (`sim_frame`, `src/sim.cpp`, after the name boards): an eye 3 m out from the board's
-  middle along its own normal (near enough to head-on: the bezels show 2 mm of their depth at the board's edge), a
+- **How.** A last layer of the frame (`sim_frame`, `src/sim.cpp`, after the name boards): an eye 60 m out from the board's
+  middle along its own normal, which is flat-on to a fiftieth of a pixel (first made from 3 m, where the bezels showed
+  0.8 mm of their depth at the board's edge; the owner: "absolutely straight on", "orthographic that's even better"), a
   picture whose middle lies above the screen's (the projection's elements 8 and 9, which the software renderer did not
   read until now: `src/gfx_soft.cpp`), the board 0.30 of the picture's height and 0.915 of that wide, 1.2% under the top
   edge in the middle. Depth cleared, so it lies over everything; the page's panels lie over it.

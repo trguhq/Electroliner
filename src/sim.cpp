@@ -4311,16 +4311,19 @@ void sim_draw(int w, int h) {
     }
     // The gauge HUD (Settings; the owner, 29 December 2026: "gauge HUD mode for electroliner. render head-on shot of gauges at
     // top of screen as HUD. default to off"). The Electroliner's gauge board as it stands in the cab at this moment (its plate
-    // and bezels, the dials lit as they are there, the hands where they point), seen square-on from GAUGE_HUD_FROM metres off
-    // and drawn over everything in a layer of its own, GAUGE_HUD_SHARE of the picture's height, under its top edge in the middle.
+    // and bezels, the dials lit as they are there, the hands where they point), seen square-on along the board's own normal and
+    // drawn over everything in a layer of its own, GAUGE_HUD_SHARE of the picture's height, under its top edge in the middle.
+    // Flat-on, with no perspective to be seen (the owner, the same day: "absolutely straight on to the gauges and their front
+    // panel", "orthographic that's even better"): the eye stands GAUGE_HUD_FROM = 60 m off, from where the bezels' and the dials'
+    // depth shifts nothing by more than 0.04 mm at the board's edge, a fiftieth of a pixel. (At 3 m, as first made, 0.8 mm.)
     if (gauge_hud_shown() && g->meshes.gaugeBoard.id) {
-        const double GAUGE_HUD_FROM = 3.0, GAUGE_HUD_SHARE = 0.30, GAUGE_HUD_TOP = 0.012;
+        const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_SHARE = 0.30, GAUGE_HUD_TOP = 0.012;
         const Placement p = train_body_placement(t, rd, 0);
         auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
         V3 c, r, u, n; double hw, hh; train_cab_board(c, r, u, n, hw, hh);
-        View hv; hv.r = W(r); hv.u = W(u); hv.b = W(n); hv.eye = p.o + W(c) + hv.b * GAUGE_HUD_FROM; hv.tanW = hv.tanH = 4; hv.nearZ = 0.1; hv.farZ = 100;
+        View hv; hv.r = W(r); hv.u = W(u); hv.b = W(n); hv.eye = p.o + W(c) + hv.b * GAUGE_HUD_FROM; hv.tanW = hv.tanH = 4; hv.nearZ = 0.1; hv.farZ = 200;
         float envHud[ENV_FLOATS]; memcpy(envHud, env, sizeof(env));
-        const double f5 = GAUGE_HUD_SHARE * GAUGE_HUD_FROM / hh, nearH = GAUGE_HUD_FROM - 0.4, farH = GAUGE_HUD_FROM + 0.4;
+        const double f5 = GAUGE_HUD_SHARE * GAUGE_HUD_FROM / hh, nearH = GAUGE_HUD_FROM * 0.9, farH = GAUGE_HUD_FROM * 1.1;      // (wide of the board by a tenth of the way each side: the software renderer keeps a hundredth clear of its near plane)
         envHud[5] = (float)f5; envHud[0] = (float)(f5 * h / w);
         envHud[8] = 0; envHud[9] = (float)-(1 - GAUGE_HUD_SHARE - 2 * GAUGE_HUD_TOP);      // (the board's middle that far above the picture's)
         envHud[10] = (float)((farH + nearH) / (nearH - farH)); envHud[14] = (float)(2 * farH * nearH / (nearH - farH));
