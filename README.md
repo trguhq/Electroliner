@@ -80,10 +80,11 @@ Needs clang with the wasm32 target, wasm-ld, make and python3.
 Pushing to `main` publishes `web/` to GitHub Pages (`.github/workflows/pages.yml`);
 the repository's Pages source must be set to "GitHub Actions".
 
-Keys: `W`/`Up` power, `S`/`Down` brake, `Space` emergency brake, `C` camera,
-`B` colour buildings by confidence rating, `U` hide the buildings that have no year on
-record (today's footprints kept only because their district was built up by 1950), `N` hide the
-reconstructed buildings (generic buildings of the period standing in for ones that are gone), `R` restart.
+Keys: `W`/`Up` power, `S`/`Down` brake, `Space` emergency brake, `C` camera, `B` fly the camera beside
+the moving train (from any view but the cab; `W A S D`, `Q`/`E` and `Shift` then move it), `U` hide the
+buildings that have no year on record (today's footprints kept only because their district was built up by
+1950), `N` hide the reconstructed buildings (generic buildings of the period standing in for ones that are
+gone), `R` restart. The page's own legend and its Help list them all.
 
 ## Layout
 

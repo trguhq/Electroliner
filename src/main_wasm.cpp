@@ -26,7 +26,7 @@ EXPORT(el_consist_cta) void el_consist_cta(int cars) { sim_consist_cta(cars); }
 EXPORT(el_consist_freight) void el_consist_freight(int run) { sim_consist_freight(run); }      // the freight train of that run (web/freight.json lists them in the same order); -1: not a freight
 EXPORT(el_look) void el_look(double yaw, double pitch) { sim_look(yaw, pitch); }
 EXPORT(el_key) void el_key(int key, int down) { sim_key(key, down); }
-EXPORT(el_flying) int el_flying() { return sim_flying() ? 1 : 0; }      // the flying camera is being flown: the keys are the camera's
+EXPORT(el_flying) int el_flying() { return sim_flying(); }      // the flying camera is being flown: the keys are the camera's; 2: round the driver's place
 EXPORT(el_frame) void el_frame(double dt, int w, int h) { sim_frame(dt, w, h); }
 EXPORT(el_hud) const float* el_hud() { return sim_hud(); }
 EXPORT(el_sound) const float* el_sound() { return sim_sound(); }
