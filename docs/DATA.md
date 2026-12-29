@@ -13803,7 +13803,7 @@ the fire department's and the police's own ambulances.
   two thirds at 9, gone by noon; on a Sunday a fifth of it (ASSUMED: the Rogers Park account has delivery every other day since the war, and nothing was
   found on Sundays). On a side street the van keeps to 7.5 m/s and calls at places 55 m apart, six in ten of them: it draws in to the kerb over its last
   11 m (2 m out from its lane), stands 6 to 16 s, and pulls out when nothing is within 22 m behind. While it stands at the kerb what comes up behind goes by
-  it; a broad vehicle (truck or bus) waits. It never calls within 35 m of a crossing of our tracks or a yard's, within 30 m of a signal, a stop sign or the
+  it; a broad vehicle (truck or bus) waits. It never calls within 30 m of a crossing of our tracks or a yard's (measured from its gates), or of a signal, a stop sign or the
   street's end, or on a bridge, nor in the streets our track lies in. At 6 a.m. 412 of the 3,827 vehicles out along the whole line are milk vans; at
   10 a.m. 168 of 5,537, with 152 panel deliveries, 86 walk-in vans, 51 tank trucks, 16 wreckers, 8 ambulances and 253 trailer trucks.
 - **Standing.** About one in ten of the vehicles at the kerbs of the Milwaukee streets our track lies in is a delivery van (panel or walk-in, in a

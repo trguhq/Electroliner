@@ -1358,9 +1358,9 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 }
                 // (not yet published) A milk van on its round keeps a slow pace on a side street and calls at the houses: at places 55 m apart along the
                 // street, six in ten of them, it draws in to the kerb over its last 11 m, stands 6 to 16 s while the milkman is at the doors, and pulls
-                // out again when there is room behind it. While it stands at the kerb the vehicles behind go by it (a broad one waits). Never within 35 m
-                // of a crossing of our tracks or of a yard's, nor within 30 m of a signal, a stop sign or the street's end, nor on a bridge. After the
-                // round's hours it drives home.
+                // out again when there is room behind it. While it stands at the kerb the vehicles behind go by it (a broad one waits). Never within 30 m
+                // of a crossing of our tracks or of a yard's (of its gates, or of where a vehicle standing is on it), nor within 30 m of a signal, a stop
+                // sign or the street's end, nor on a bridge. After the round's hours it drives home.
                 if (c.kind == V_MILK) {
                     const float was = c.aside; bool calling = false;
                     limit = m_min(limit, p.kind >= 2 ? 7.5 : 10.0);
@@ -1373,7 +1373,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                             if (k < 0 || D > p.len - END || ahead > 45) break;
                             if (k == c.served || hash2(pi * 31 + k, 7) > 0.6) continue;
                             bool clear = true;
-                            for (int z = 0; z < nz; z++) if (m_abs(zc[z] - ahead) < 35 + half) clear = false;
+                            for (int z = 0; z < nz; z++) if (ahead > zc[z] ? ahead - zc[z] < zout[z] + 30 + half : zc[z] - ahead < zin[z] + 30 + half) clear = false;      // (clear of the crossing's whole length, wherever its gates stand)
                             for (int j = 0; j < p.nctl; j++) if (m_abs(sc.tctls[p.ctl0 + j].d - D) < 30) clear = false;
                             { int lo = 0, hi = p.n - 1; while (hi - lo > 1) { int mid = (lo + hi) / 2; if (t.cum[p.first + mid] <= D) lo = mid; else hi = mid; }
                               if (sc.ppts[(p.first + lo) * 3 + 2] > 0.5 || sc.ppts[(p.first + hi) * 3 + 2] > 0.5) clear = false; }
