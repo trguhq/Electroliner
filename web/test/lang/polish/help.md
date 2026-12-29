@@ -3,3 +3,6 @@ bez zaplanowanych postojów i bez innych pociągów sterowanych przez komputer. 
 
 Przyspieszaj i hamuj według potrzeby. Zielone pola to miejsca zatrzymania na twojej trasie. Na razie nie musisz się martwić zderzeniami z innymi pociągami:
 przejedziesz przez nie na wylot, tak samo jak przez samochody. Za pominięcie postoju nie ma jeszcze żadnej kary.
+
+Projekt wciąż powstaje, więc każda wersja może mieć usterki i pewnie je ma. Jeśli coś nie działa,
+a strona jest otwarta od dawna, odśwież ją.

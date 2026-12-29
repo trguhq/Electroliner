@@ -3,3 +3,6 @@ ilman aikataulun pysähdyksiä ja ilman muita, tietokoneen ohjaamia junia. Jos t
 
 Kiihdytä ja jarruta tarpeen mukaan. Vihreät alueet ovat reittisi pysähdyspaikat. Törmäyksistä muihin juniin ei tarvitse toistaiseksi välittää:
 ajat suoraan niiden läpi, samoin autojen. Ohi ajetuista pysähdyksistä ei vielä rangaista.
+
+Tämä on keskeneräinen, joten missä tahansa versiossa voi olla vikoja, ja luultavasti onkin. Jos jokin ei toimi
+etkä ole ladannut sivua vähään aikaan, päivitä se.
