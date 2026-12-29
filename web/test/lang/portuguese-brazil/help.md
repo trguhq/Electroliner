@@ -3,3 +3,6 @@ sem paradas programadas nem outros trens controlados pelo computador. Se preferi
 
 Acelere ou freie conforme necessário. As áreas verdes são as paradas da sua rota. Por enquanto você não precisa se preocupar em bater em outros trens:
 você passa através deles e dos automóveis. Também ainda não há penalidade por perder uma parada.
+
+É um trabalho em andamento: qualquer versão pode ter problemas, e provavelmente terá. Se algo der errado
+e você não recarrega a página há algum tempo, recarregue-a.
