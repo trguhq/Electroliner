@@ -12,7 +12,6 @@
 // truck and a wrecker, each in several paints. Half-lengths for spacing and for the lamps.
 enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_PANEL, V_WALKIN, V_MILK, V_AMBULANCE, V_TANK, V_WRECKER, V_KINDS };
 static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3, 2.75, 2.55, 2.06, 3.08, 3.5, 3.0};
-static const double V_LONGEST = 7.4;      // half the longest of them (the tractor and semi-trailer)
 static const double V_LAMP_Y[V_KINDS] = {0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.80, 1.00, 0.96, 0.95, 0.70, 1.00, 0.848, 0.80, 0.64, 0.74, 0.96, 0.896};      // where the models below have their headlamps: how high,
 static const double V_LAMP_X[V_KINDS] = {0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.70, 0.875, 0.84, 0.60, 0.66, 0.875, 0.742, 0.64, 0.66, 0.70, 0.84, 0.784};    // and how far each side of the middle
 // A tractor and semi-trailer bends at its coupling (after 0.2.64; it was one rigid mesh, and swung round a corner like a
@@ -1016,6 +1015,7 @@ bool traffic_car_near(const Traffic& t, int i, V3 at, double reach) {
 const double XT_GROUP = 32.0;      // tracks whose middles lie no further apart than this along a street are one crossing with one another: 100 ft between the nearer rails (the figure of today's manual, docs/DATA.md)
 const double XT_HALF = 5.5;        // how much of the street either way from such a track's middle is its crossing where the street crosses square: a yard track's figure (more on the slant, as there)
 const double XT_REACH = 150.0;     // how far along the street from the middle of our tracks they are looked for
+// (the longest vehicle is the tractor and semi-trailer, V_SEMI: 14.8 m)
 struct XTrack { double d; float z, cs, y; int id, piece, kind; };      // where along the street its middle is crossed; half of its crossing along the street; the cosine of the angle; the rails' height; which track (world_tracks_across)
 // the tracks as drawn that street p crosses at its own level within XT_REACH along it of d0, in order along the street (not where the street is on a bridge)
 static int tracks_about(const RouteData& rd, const Traffic& t, const SceneData& sc, const TPath& p, double d0, XTrack* out, int cap) {
@@ -1064,7 +1064,7 @@ static void tracks_beside(const RouteData& rd, const Traffic& t, const SceneData
         }
         if (m < 2) continue;                                              // (no other track about: the street is as it was)
         int q = 0;
-        for (int i = 1; i < m; i++) { if (lo[i] - hi[q] < 2 * V_LONGEST + 1) hi[q] = m_max(hi[q], hi[i]); else { q++; lo[q] = lo[i]; hi[q] = hi[i]; } }
+        for (int i = 1; i < m; i++) { if (lo[i] - hi[q] < 2 * V_HALF[V_SEMI] + 1) hi[q] = m_max(hi[q], hi[i]); else { q++; lo[q] = lo[i]; hi[q] = hi[i]; } }
         m = q + 1;
         for (int i = 0; i < m; i++) {                                     // what of each lies outside the crossing's own stretch
             const double part[2][2] = {{lo[i], m_min(hi[i], a0)}, {m_max(lo[i], a1), hi[i]}};
@@ -1704,7 +1704,7 @@ int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
                         if (o[4] == 0) continue;
                         // (not yet published) ... outside every track that is of one crossing with ours, and where the longest vehicle stands on no other track's stretch (traffic_step)
                         if (grp >= 0 && m_abs(dir > 0 ? p.grpLo[grp] : p.grpHi[grp]) < 1e17) stop = m_max(stop, (d - (dir > 0 ? p.grpLo[grp] : p.grpHi[grp])) * dir + 1);
-                        for (int pass = 0; pass < 6; pass++) { const double was = stop; for (int k = 0; k < p.nxt; k++) { const double zc = (p.xtD[k] - d) * dir; if (-stop > zc - p.xtZ[k] && -stop - 2 * V_LONGEST < zc + p.xtZ[k]) stop = p.xtZ[k] - zc + 1; } if (stop == was) break; }
+                        for (int pass = 0; pass < 6; pass++) { const double was = stop; for (int k = 0; k < p.nxt; k++) { const double zc = (p.xtD[k] - d) * dir; if (-stop > zc - p.xtZ[k] && -stop - 2 * V_HALF[V_SEMI] < zc + p.xtZ[k]) stop = p.xtZ[k] - zc + 1; } if (stop == was) break; }
                         o[6] = stop; o[7] = 1e9;
                         for (int m = 0; m <= 14; m++) {
                             V3 f; V3 at = path_point(t, sc, p, d - dir * (stop + m), dir, f); at = at + V3{-f.z, 0, f.x} * 1.7; double ss, ll; route_locate(rd, at.x, at.z, ss, ll);
