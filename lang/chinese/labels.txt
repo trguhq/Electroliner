@@ -587,6 +587,8 @@ set.language_later = 下次加载页面时生效。
 # HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
 set.hud = 标准 HUD
 set.high_vis = 大字 HUD
+# A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
+set.gauges = 仪表 HUD（Electroliner）
 set.clock = 时间和日期
 # Green strips on the track that show where the train is to stop.
 set.stops = 停车区域

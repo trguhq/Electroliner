@@ -1060,7 +1060,8 @@ static void nose_passengers(MeshBuilder& mb, Col wallLo, Col wallHi, Col part, C
 // The gauges, for their hands (drawn by the simulator): each one's pivot, the board's own right and up, and the length
 // its hands are drawn to, in the front section's coordinates. 0 ammeter, 1 speedometer, 2 main reservoir, 3 the duplex
 // gauge (brake cylinder and brake pipe).
-static V3 GAUGE_C[4], GAUGE_R, GAUGE_U; static double GAUGE_LEN[4];
+static V3 GAUGE_C[4], GAUGE_R, GAUGE_U, GAUGE_O, GAUGE_N; static double GAUGE_LEN[4];
+void train_cab_board(V3& c, V3& right, V3& up, V3& out, double& halfW, double& halfH) { c = GAUGE_O; right = GAUGE_R; up = GAUGE_U; out = GAUGE_N; halfW = 0.1875; halfH = 0.205; }
 bool train_cab_gauge(int k, V3& c, V3& right, V3& up, double& r) {
     if (k < 0 || k > 3) return false;
     c = GAUGE_C[k]; right = GAUGE_R; up = GAUGE_U; r = 1; return true;       // (the hands are built to their size)
@@ -1246,6 +1247,7 @@ void train_cab_fan(V3& c, V3& r, V3& u, V3& n) { c = CAB_FAN[0]; r = CAB_FAN[1];
 static Mesh build_cab(TrainMeshes& M) {
     Mesh* dials = &M.dials; Mesh* knob = M.cabKnob; Mesh* lamp = M.cabLamp; Mesh* lit = &M.cabLit;
     MeshBuilder mb, gb;          // gb: the dials' faces and their glasses, lit from within after dark
+    MeshBuilder hb;              // the gauge board by itself (its plate, screws and bezels over again), for the gauge HUD
     MeshBuilder kb[2], lb[2], nb;    // the cab light's switch knob and its lamp, each off and on; nb: the cab over again, as its own lamp lights it after dark
     MeshBuilder gk[2], sb[2], ft[2], fb, fz;      // the gauge light's knob, the signal's button, the fan's toggle, each off and on; the fan's blades, and their blur
     const NoseRoom R = nose_room(); const double mid = R.mid;
@@ -1297,7 +1299,7 @@ static Mesh build_cab(TrainMeshes& M) {
         V3 n1 = an * m_cos(YAW) + ar * m_sin(YAW), gr = ar * m_cos(YAW) - an * m_sin(YAW), gn = n1 * m_cos(TIP) - au * m_sin(TIP), gu = au * m_cos(TIP) + n1 * m_sin(TIP);
         const double off = 0.016 + 0.1875 * m_sin(YAW) + 0.205 * m_sin(TIP) * m_cos(YAW);
         const CabFrame G = {A(0.2125, 2.872, off), gr, gu, gn};
-        GAUGE_R = gr; GAUGE_U = gu;
+        GAUGE_R = gr; GAUGE_U = gu; GAUGE_O = G.o; GAUGE_N = gn;
         const double corner[4][2] = {{-0.1875, -0.205}, {0.160, -0.190}, {0.1875, 0.205}, {-0.1875, 0.205}}, rad[4] = {0.045, 0.05, 0.06, 0.045};
         const double inner[4][2] = {{-0.1795, -0.197}, {0.153, -0.182}, {0.1795, 0.197}, {-0.1795, 0.197}}, rad2[4] = {0.037, 0.042, 0.052, 0.037};
         double pt[40][2], pi[40][2]; int n = cab_round4(pt, corner, rad, 5), ni = cab_round4(pi, inner, rad2, 5);
@@ -1310,6 +1312,13 @@ static Mesh build_cab(TrainMeshes& M) {
         const double sc[8][2] = {{-0.172, 0.190}, {0.006, 0.193}, {0.168, 0.176}, {-0.178, 0.0}, {0.172, -0.004}, {-0.166, -0.188}, {0.0, -0.186}, {0.140, -0.174}};
         for (int k = 0; k < 8; k++) cab_screw(mb, G.at(sc[k][0], sc[k][1]), G.r, G.u, 0.0058, scale(board, 0.94), 0.9 * k, 8);
         for (int k = 0; k < 4; k++) cab_gauge(mb, gb, G.moved(gauge[k][0], gauge[k][1]), k, gauge[k][2]);
+        {   // the same board for the gauge HUD: the plate, its screws and the bezels (the dials and the hands are the cab's own)
+            MeshBuilder none;
+            cab_plate_holes(hb, G, pt, n, hole, 0.007, -0.004, board);
+            cab_slab(hb, G, pt, n, -0.004, 0, 0.0012, board, scale(board, 1.12), scale(board, 0.78), scale(board, 0.6), false);
+            for (int k = 0; k < 8; k++) cab_screw(hb, G.at(sc[k][0], sc[k][1]), G.r, G.u, 0.0058, scale(board, 0.94), 0.9 * k, 8);
+            for (int k = 0; k < 4; k++) cab_gauge(hb, none, G.moved(gauge[k][0], gauge[k][1]), k, gauge[k][2]);
+        }
         {   // the train telephone's box stands on the board's housing (801 has it): black, with its yellow label
             const CabFrame T = G.moved(-0.030, 0.213, -0.004);
             cab_rbox(mb, T, 0, 0.234, 0, 0.190, 0, 0.085, 0.014, 0.004, rgb(0.07, 0.07, 0.075), 0.75, 0.42, &R.wr[0]);
@@ -1647,6 +1656,7 @@ static Mesh build_cab(TrainMeshes& M) {
     M.fanBlades = fb.finish(); M.fanBlur = fz.finish();
     *lit = nb.finish();
     *dials = gb.finish();
+    cab_daylight(hb); M.gaugeBoard = hb.finish();
     return mb.finish();
 }
 // A gauge's hand, of length 1 up its own y from the pivot, to be scaled by the length the gauge gives: 0 the ammeter's black

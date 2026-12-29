@@ -83,7 +83,7 @@ void train_step(Train& t, const RouteData& rd, double dt);
 // the track under the train, `behind` metres back from its front, facing the way it runs
 Frame train_frame(const Train& t, const RouteData& rd, double behind);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, needle[4], cabKnob[2], cabLamp[2], cabLit, gageKnob[2], signalBtn[2], fanTog[2], fanBlades, fanBlur, headGlow, tailGlow, pole; int headHalo; };      // cabKnob, cabLamp: the cab light's switch knob and the cab's lamp, each with the light off and on (train_cab_switch); cabLit: the cab as its own lamp lights it, drawn in place of `cab` after dark while the light is on      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, gaugeBoard, needle[4], cabKnob[2], cabLamp[2], cabLit, gageKnob[2], signalBtn[2], fanTog[2], fanBlades, fanBlur, headGlow, tailGlow, pole; int headHalo; };      // cabKnob, cabLamp: the cab light's switch knob and the cab's lamp, each with the light off and on (train_cab_switch); cabLit: the cab as its own lamp lights it, drawn in place of `cab` after dark while the light is on      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
 const double TRAIN_POLE_LEN = 4.25;    // ASSUMED: from its base to the shoe, about 14 ft
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
@@ -105,6 +105,9 @@ V3 train_headlamp();                    // the headlight's lamp, in the leading 
 // board's right and up, and the scale its hands are drawn at (1: they are built to their size), in the front section's own
 // coordinates.
 bool train_cab_gauge(int k, V3& c, V3& right, V3& up, double& r);
+// The gauge board itself, for the gauge HUD (sim.cpp): its middle, its own right, up and out, and half its width and height.
+// TrainMeshes::gaugeBoard is its plate, screws and bezels by themselves, in the car's frame as the cab is.
+void train_cab_board(V3& c, V3& right, V3& up, V3& out, double& halfW, double& halfH);
 // The hands as they stand for what the train is doing (amperes, miles an hour, the brake applied 0..1): each is on gauge
 // `gauge`, is drawn with needle[mesh] (the ammeter's pointer, the speedometer's, an air gauge's black hand, its red one),
 // turned `a` radians clockwise from straight up, `lift` metres clear of the dial. Returns how many (at most 8).

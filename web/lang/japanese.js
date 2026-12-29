@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "次にページを読み込んだときに切り替わります。",
   "set.hud": "標準HUD",
   "set.high_vis": "大型表示HUD",
+  "set.gauges": "計器HUD（Electroliner）",
   "set.clock": "時刻と日付",
   "set.stops": "停止位置",
   "set.names_stations": "駅名",

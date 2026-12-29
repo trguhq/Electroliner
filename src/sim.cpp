@@ -2230,6 +2230,9 @@ static void build_head_beam() {
 // lighting the track well for some tens of metres and showing poles and bridges a couple of hundred metres off, without
 // flooding the country to either side or turning what is close to white. All the trains' lights are of the one form.
 static int BEAM_MODE = 0;                                // 1: the driven train's own (self), 2: the other trains' (other)
+static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the end of sim_frame
+void sim_gauge_hud(bool on) { GAUGE_HUD = on; }
+static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight; }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 void sim_traffic(int level) { cta_traffic(level); }
 const double BEAM_AIM = 40;                              // ASSUMED: the beam's middle meets the rails this far ahead of the lamp, m
@@ -2977,6 +2980,7 @@ void sim_step(double dt) {
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
       H[HUD_CTL_AMPS] = on ? (float)c.amps : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
       H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.step : c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
+    H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn; H[HUD_WRONG] = route_wrong ? 1 : 0;
     g->limitClock -= dt;
@@ -4304,6 +4308,35 @@ void sim_draw(int w, int h) {
             // square to the camera: in the plane of the picture, upright in it, wherever it stands in the picture
             draw(v, pl_get(pk[k].i, lv, g->clock), Placement{o, v.r * S, v.u * S, v.b * S}, true, DRAW_GLOW | DRAW_FAR | DRAW_TOP);
         }
+    }
+    // The gauge HUD (Settings; the owner, 29 December 2026: "gauge HUD mode for electroliner. render head-on shot of gauges at
+    // top of screen as HUD. default to off"). The Electroliner's gauge board as it stands in the cab at this moment (its plate
+    // and bezels, the dials lit as they are there, the hands where they point), seen square-on from GAUGE_HUD_FROM metres off
+    // and drawn over everything in a layer of its own, GAUGE_HUD_SHARE of the picture's height, under its top edge in the middle.
+    if (gauge_hud_shown() && g->meshes.gaugeBoard.id) {
+        const double GAUGE_HUD_FROM = 3.0, GAUGE_HUD_SHARE = 0.30, GAUGE_HUD_TOP = 0.012;
+        const Placement p = train_body_placement(t, rd, 0);
+        auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
+        V3 c, r, u, n; double hw, hh; train_cab_board(c, r, u, n, hw, hh);
+        View hv; hv.r = W(r); hv.u = W(u); hv.b = W(n); hv.eye = p.o + W(c) + hv.b * GAUGE_HUD_FROM; hv.tanW = hv.tanH = 4; hv.nearZ = 0.1; hv.farZ = 100;
+        float envHud[ENV_FLOATS]; memcpy(envHud, env, sizeof(env));
+        const double f5 = GAUGE_HUD_SHARE * GAUGE_HUD_FROM / hh, nearH = GAUGE_HUD_FROM - 0.4, farH = GAUGE_HUD_FROM + 0.4;
+        envHud[5] = (float)f5; envHud[0] = (float)(f5 * h / w);
+        envHud[8] = 0; envHud[9] = (float)-(1 - GAUGE_HUD_SHARE - 2 * GAUGE_HUD_TOP);      // (the board's middle that far above the picture's)
+        envHud[10] = (float)((farH + nearH) / (nearH - farH)); envHud[14] = (float)(2 * farH * nearH / (nearH - farH));
+        gfx_layer(envHud);
+        const int cabF = g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM, dialF = g->gaugeLight || g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM;
+        draw(hv, g->meshes.gaugeBoard, p, false, cabF); draw(hv, g->meshes.dials, p, false, dialF);
+        double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
+        double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
+        if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }
+        CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, hand);
+        for (int k = 0; k < nh; k++) {
+            V3 gc, gr, gu; double rad; if (!train_cab_gauge(hand[k].gauge, gc, gr, gu, rad)) continue;
+            const double a = hand[k].a; const V3 gn = cross(gr, gu), d = gu * m_cos(a) + gr * m_sin(a), s2 = gr * m_cos(a) - gu * m_sin(a);
+            draw(hv, g->meshes.needle[hand[k].mesh], Placement{p.o + W(gc + gn * hand[k].lift), W(s2) * rad, W(d) * rad, W(gn) * rad}, false, dialF);
+        }
+        draw(hv, g->meshes.dials, p, true, dialF);       // (the dials' glasses)
     }
     gfx_end();
 }

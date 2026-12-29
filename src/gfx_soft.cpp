@@ -105,7 +105,7 @@ static void raster(const SV* p, int flags) {
     float sx[3], sy[3], sz[3], iw[3];
     for (int i = 0; i < 3; i++) {
         float cw = -p[i].z;
-        float cx = env[0] * p[i].x, cy = env[5] * p[i].y, cz = env[10] * p[i].z + env[14];
+        float cx = env[0] * p[i].x + env[8] * p[i].z, cy = env[5] * p[i].y + env[9] * p[i].z, cz = env[10] * p[i].z + env[14];      // (8, 9: a picture whose middle is off the screen's, as the gauge HUD's is)
         iw[i] = 1 / cw;
         sx[i] = (cx * iw[i] * 0.5f + 0.5f) * W; sy[i] = (0.5f - cy * iw[i] * 0.5f) * H; sz[i] = cz * iw[i];
         if (p[i].zd != p[i].z) { sz[i] = (env[10] * p[i].zd + env[14]) / -p[i].zd; if (sz[i] < -0.9999f) sz[i] = -0.9999f; }      // (a halo's corner: its depth is that of a place nearer the eye)

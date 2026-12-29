@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Se aplică la următoarea încărcare a paginii.",
   "set.hud": "HUD standard",
   "set.high_vis": "HUD de mare vizibilitate",
+  "set.gauges": "HUD cu aparate de bord (Electroliner)",
   "set.clock": "Ora și data",
   "set.stops": "Zone de oprire",
   "set.names_stations": "Numele stațiilor",

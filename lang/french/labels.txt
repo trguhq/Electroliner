@@ -587,6 +587,8 @@ set.language_later = Prendra effet au prochain chargement de la page.
 # HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
 set.hud = ATH standard
 set.high_vis = ATH haute visibilité
+# A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
+set.gauges = ATH des cadrans (Electroliner)
 set.clock = Heure et date
 # Green strips on the track that show where the train is to stop.
 set.stops = Zones d’arrêt

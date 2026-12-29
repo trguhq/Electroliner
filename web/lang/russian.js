@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Изменится при следующей загрузке страницы.",
   "set.hud": "Стандартный HUD",
   "set.high_vis": "HUD с крупными цифрами",
+  "set.gauges": "HUD с приборами (Electroliner)",
   "set.clock": "Время и дата",
   "set.stops": "Места остановки",
   "set.names_stations": "Названия станций",

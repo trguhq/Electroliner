@@ -15293,3 +15293,35 @@ before.
   timetable card). The page now gives the readout the width left between the blocks (`--hw`, `layout()` in
   `web/electroliner.js`), and what does not fit beside the speed goes under it. Only with the advanced controls on a
   phone; nothing else moves.
+
+### The gauge HUD (29 December 2026; after 0.3.28, not yet built into the page)
+
+The owner, 29 December: "gauge HUD mode for electroliner. render head-on shot of gauges at top of screen as HUD.
+default to off."
+
+- **What is drawn.** The Electroliner's gauge board as it stands in the cab at that moment, not a picture of it: the
+  plate with its screws and the four bezels (a mesh of their own, `TrainMeshes::gaugeBoard`, made by the same calls as
+  the cab's: `build_cab`, `src/train.cpp`), the cab's own dials (lit after dark by GAGE LT. or the cab light, as in the
+  cab) and the hands where they point (`train_cab_hands`). So the ammeter shows the motors' current and the duplex gauge
+  the brake cylinder with the advanced controls, as in the cab.
+- **How.** A last layer of the frame (`sim_frame`, `src/sim.cpp`, after the name boards): an eye 3 m out from the board's
+  middle along its own normal (near enough to head-on: the bezels show 2 mm of their depth at the board's edge), a
+  picture whose middle lies above the screen's (the projection's elements 8 and 9, which the software renderer did not
+  read until now: `src/gfx_soft.cpp`), the board 0.30 of the picture's height and 0.915 of that wide, 1.2% under the top
+  edge in the middle. Depth cleared, so it lies over everything; the page's panels lie over it.
+- **When.** With the switch on (Settings, Display, "Gauge HUD (Electroliner)"; kept in the browser; off unless
+  switched on) and the Electroliner driven, from every view, the flown camera's too; not for the other trains (they
+  have no gauge models) nor the free camera. The page is told (`HUD_GAUGES`) and keeps its notice bar clear: under the
+  board on a desk, ending short of it on a phone.
+- **Not done.** No gauges for the coaches, the 'L' cars or the locomotives. On a desk window under about 1,100 px wide
+  the timetable card, when out, covers part of the board. Seen in the render tool (day, night, from outside); not yet in
+  a browser.
+
+### The breaker's sign in the readout (29 December 2026; after 0.3.28)
+
+The owner, 29 December: "we need a better way to deal with the breaker being tripped. a breaker icon above the bars
+in the hud and like the throttle bar turn red or something". While the line breaker is open (`HUD_CTL_TRIPPED`) the
+readout shows an open switch with a flash over it beside the speed, above the bars; the controller's bar is red and as
+long as the controller's handle still stands from off (`HUD_CTL_HANDLE` of `HUD_CTL_HANDLES`), so that it runs down to
+nothing as the handle is brought back, and at off the breaker closes and the sign goes; sign and bar pulse together; the
+bar's name reads "breaker open" as before. With the advanced controls only: the lever never opens the breaker.

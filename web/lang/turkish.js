@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Sayfa bir daha yüklendiğinde geçerli olur.",
   "set.hud": "Standart HUD",
   "set.high_vis": "Yüksek görünürlüklü HUD",
+  "set.gauges": "Gösterge HUD’u (Electroliner)",
   "set.clock": "Saat ve tarih",
   "set.stops": "Duruş alanları",
   "set.names_stations": "İstasyon adları",

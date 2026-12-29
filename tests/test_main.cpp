@@ -829,6 +829,19 @@ static void test_branches() {
 // point is taken and each position of the valve; a point taken too soon opens the breaker.
 // The last southbound signal before the 'L' at Howard Street answers for the railroad's own track only: a North Shore train
 // far down the 'L' does not hold it at red; one between it and Howard Street does.
+// The gauge HUD (Settings): off unless switched on, and the Electroliner's only; the page is told when it is in the picture.
+static void test_gauge_hud() {
+    sim_init(); Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1); sim_step(0.05);
+    CHECK(s.hud[HUD_GAUGES] == 0, "the gauge HUD is off until it is switched on");
+    sim_gauge_hud(true); sim_step(0.05);
+    V3 c, r, u, n; double hw, hh; train_cab_board(c, r, u, n, hw, hh);
+    CHECK(s.hud[HUD_GAUGES] == 1 && s.meshes.gaugeBoard.id != 0 && s.meshes.gaugeBoard.nOpaque > 0, "switched on, the Electroliner's gauge board is in the picture");
+    CHECK(m_abs(dot(r, u)) < 1e-9 && m_abs(dot(cross(r, u), n) - 1) < 1e-9 && hw > 0.15 && hh > 0.15, "the board's frame is square and its own (%.3f by %.3f m)", 2 * hw, 2 * hh);
+    sim_consist(4); sim_configure(3, 0, 1950, 157, 9 * 3600, 1); sim_step(0.05);
+    CHECK(s.hud[HUD_GAUGES] == 0, "a train of coaches has no gauge HUD");
+    sim_gauge_hud(false); sim_consist(0);
+}
 static void test_last_signal() {
     sim_init(); Sim& s = sim_get();
     sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
@@ -1090,7 +1103,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_last_signal(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_last_signal(); test_gauge_hud(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

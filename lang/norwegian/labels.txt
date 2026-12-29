@@ -587,6 +587,8 @@ set.language_later = Trer i kraft neste gang siden lastes inn.
 # HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
 set.hud = Standard-HUD
 set.high_vis = HUD med store tall
+# A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
+set.gauges = HUD med instrumenter (Electroliner)
 set.clock = Klokkeslett og dato
 # Green strips on the track that show where the train is to stop.
 set.stops = Stoppområder
