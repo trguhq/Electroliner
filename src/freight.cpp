@@ -1438,16 +1438,17 @@ void steeple_inside(MB& mb, const Steeple& T) {
 // Paint: the road's freight scheme of 1947, as its F3s were delivered and its F7s after them, from the same maker's
 // drawing of F3 4061: dark green over the nose and round the cab's windows and behind the grilles, a yellow band
 // through the portholes that widens to take the whole nose and the cab's side, black roof, lower side panels, pilot and
-// running gear, a fine yellow line along the eaves and over the cab's front; the number on the cab's side in black, in
-// lit boards on the nose, and small at the rear.
-// LEFT OFF, by the owner's rule of 29 December 2026 (no name or mark that is still someone's today is lettered or drawn
-// in the game; the road's are the Union Pacific's now): CHICAGO AND NORTH WESTERN in yellow along the A unit's lower
-// panel, and the ball and bar on the B unit's panel and on the nose. Those panels are plain. So are a builder's plates.
-// ASSUMED: that an F7 of June 1950 was so painted in every particular; the stainless grilles of the builder left
-// bright; a headlight in the nose door and the oscillating signal light above it (as the drawing has the F3's); no
-// dynamic brake, no steam generator; which numbers ran together; the shape of the grey and red "wings" either side of
-// the headlight (from the same drawing's front view). The cab's inside is ASSUMED throughout (two seats, a control stand, the engine room's
-// bulkhead with its door, a lamp).
+// running gear, a fine yellow line along the eaves and over the cab's front, CHICAGO AND NORTH WESTERN in yellow on
+// the A unit's lower panel and the ball and bar ("Chicago and North Western System": so it read from 1944 to 1957) on
+// the B unit's and on the nose, the number on the cab's side in black, in lit boards on the nose, and small at the rear.
+// (The owner, 29 December 2026: railroads' names and emblems on trains stay in the game. Not lettered: a builder's
+// plate, or the locomotive builder's or the engine maker's name anywhere.)
+// ASSUMED: that an F7 of June 1950 was so painted and lettered in every particular; the stainless grilles of the
+// builder left bright; a headlight in the nose door and the oscillating signal light above it (as the drawing has the
+// F3's); no dynamic brake, no steam generator; which numbers ran together; the shape of the grey and red "wings" either
+// side of the headlight (from the same drawing's front view). The lettering is the stroke alphabet drawn out wide, not
+// the road's own roman. The cab's inside is ASSUMED throughout (two seats, a control stand, the engine room's bulkhead
+// with its door, a lamp).
 const C3 CN_YEL = {0.93f, 0.65f, 0.10f}, CN_GRN = {0.070f, 0.175f, 0.100f}, CN_BLK = {0.082f, 0.080f, 0.078f}, CN_RED = {0.72f, 0.10f, 0.07f}, CN_STEEL = {0.60f, 0.62f, 0.62f};
 const double F_W = 1.50, F_SILL = 1.40, F_LOW = 2.46, F_BAND = 3.16, F_EAVE = 3.84, F_CROWN = 4.39, F_TC = 9.144, F_R = 0.508, F_WB = 2.743;
 const double FA_HB = 7.42, FA_PULL = 7.72, FB_HB = 7.36, FB_PULL = 7.62, F_FLOOR = 2.28, F_CAB0 = -5.95, F_CAB1 = -3.80;
@@ -1462,6 +1463,37 @@ void disc(MB& mb, V3 c, V3 u, V3 v, double r, int n, Col k, V3 out, double r0 = 
         const double a0 = TAU * i / n, a1 = TAU * (i + 1) / n; const V3 p0 = u * m_cos(a0) + v * m_sin(a0), p1 = u * m_cos(a1) + v * m_sin(a1);
         if (r0 > 0) qf(mb, c + p0 * r0, c + p0 * r, c + p1 * r, c + p1 * r0, k, out); else tf(mb, c, c + p0 * r, c + p1 * r, k, out);
     }
+}
+// lettering drawn out to a given length (the road's wide roman capitals), centred at u
+void text_wide(MB& mb, const Sheet& S, const char* s, double u, double v, double h, double length, Col c, double weight = 0.17) {
+    const double g = h / 6, th = h * weight, k = length / m_max(text_width(s, h, 1.5), 1e-6); double pen = -length / 2, w;
+    for (const char* p = s; *p; p++) {
+        const char* gl = glyph(*p, w); bool have = false; double pu = 0, pv = 0;
+        for (; *gl; gl += (*gl == ' ' ? 1 : 2)) {
+            if (*gl == ' ') { have = false; continue; }
+            const double gu = pen + (gl[0] - 'a') / 2.0 * g * k, gv = (gl[1] - 'a') / 2.0 * g;
+            if (have) stroke(mb, S, u + pu, v + pv, u + gu, v + gv, th, c);
+            pu = gu; pv = gv; have = true;
+        }
+        pen += (w + 1.5) * g * k;
+    }
+}
+// The ball and bar in its colours, as a locomotive carried it: a white ball in a red ring, the black bar across it climbing
+// to the right; the words on it in the close and near forms (the freight cars' is the same emblem stencilled in one colour: herald).
+void cnw_emblem(MB& mb, const Sheet& S, double u, double v, double r, int lod) {
+    const Col white = col(WHITE), red = col(CN_RED), black = rgb(0.06, 0.06, 0.06); const int n = lod == FR_CLOSE ? 20 : 12; const double rot = 0.21, cr = m_cos(rot), sr = m_sin(rot);
+    auto P = [&](double pu, double pv, double lift) { return S.at(u + pu, v + pv) + S.n * lift; };
+    for (int i = 0; i < n; i++) {
+        const double a0 = TAU * i / n, a1 = TAU * (i + 1) / n, c0 = m_cos(a0), s0 = m_sin(a0), c1 = m_cos(a1), s1 = m_sin(a1);
+        tf(mb, P(0, 0, 0), P(r * 0.84 * c0, r * 0.84 * s0, 0), P(r * 0.84 * c1, r * 0.84 * s1, 0), white, S.n);
+        qf(mb, P(r * 0.80 * c0, r * 0.80 * s0, 0.003), P(r * c0, r * s0, 0.003), P(r * c1, r * s1, 0.003), P(r * 0.80 * c1, r * 0.80 * s1, 0.003), red, S.n);
+    }
+    auto B = [&](double a, double b) { return P((a * cr - b * sr) * r, (a * sr + b * cr) * r, 0.006); };
+    qf(mb, B(-1.40, -0.23), B(1.40, -0.23), B(1.40, 0.23), B(-1.40, 0.23), black, S.n);
+    if (lod > FR_NEAR) return;
+    Sheet T = S; T.o = T.o + S.n * 0.009;
+    text(mb, T, "NORTH WESTERN", u + r * 0.03, v - r * 0.13, r * 0.26, white, 0, rot, 0.17, 1.1);
+    if (lod == FR_CLOSE) { text(mb, T, "CHICAGO AND", u - r * 0.10, v + r * 0.36, r * 0.15, black, 0, rot, 0.17, 1.0); text(mb, T, "SYSTEM", u + r * 0.13, v - r * 0.60, r * 0.16, black, 0, rot, 0.17, 1.2); }
 }
 // The Blomberg truck: a cast frame over two journal boxes, a coil spring on each, the bolster on a leaf spring hung from
 // the frame by swing hangers, a brake cylinder at each corner.
@@ -1734,6 +1766,7 @@ void f7(MB& mb, bool cab, int livery, int lod) {
                     qf(mb, at(x0, mid(x0) - hh(x0) + 0.028, 0.020), at(x1, mid(x1) - hh(x1) + 0.028, 0.020), at(x1, mid(x1) + hh(x1) - 0.028, 0.020), at(x0, mid(x0) + hh(x0) - 0.028, 0.020), grey, o);
                 }
             }
+            cnw_emblem(mb, end_sheet(-1, 7.432, 0, 1.98), 0, 0, 0.30, lod);
             const double mz = nose_front(3.30);
             tube_z(mb, 0, 3.30, 0.20, mz - 0.14, mz + 0.30, close ? 14 : 10, grn, 0); disc(mb, V3{0, 3.30, mz - 0.14}, V3{-1, 0, 0}, V3{0, 1, 0}, 0.20, close ? 14 : 10, steel, V3{0, 0, -1}, 0.16); disc(mb, V3{0, 3.30, mz - 0.13}, V3{-1, 0, 0}, V3{0, 1, 0}, 0.16, close ? 14 : 10, lens, V3{0, 0, -1});
             for (int sd = -1; sd <= 1; sd += 2) {
@@ -1769,10 +1802,15 @@ void f7(MB& mb, bool cab, int livery, int lod) {
         }
     } else box(mb, -1.2, 1.2, 0.45, F_SILL, -1.9, 2.05, black, NX | PX | NY);
     for (int e = -1; e <= 1; e += 2) blomberg(mb, e * F_TC / 2, lod, under, tread, wface);
-    // ---- the numbers (the road's name and emblem are left off: see above)
+    // ---- the lettering: the road's name along an A unit's lower panel and its number on the cab's side; the emblem on a B unit's panel
+    // (in the mid form a pale band and a patch for them; in the far form nothing)
     for (int sd = -1; sd <= 1; sd += 2) {
         const Sheet S = side_sheet(sd, W + 0.010, 0, 0);
-        if (cab) { if (near) text(mb, S, number, -sd * -5.22, 2.58, 0.235, black, 0, 0, 0.21, 1.3); else smudge(mb, S, number, -sd * -5.22, 2.58, 0.235, yel, black); }
+        if (cab) {
+            if (near) { text_wide(mb, S, "CHICAGO AND NORTH WESTERN", -sd * 0.28, 1.84, 0.215, 7.9, yel); text(mb, S, number, -sd * -5.22, 2.58, 0.235, black, 0, 0, 0.21, 1.3); }
+            else { qf(mb, S.at(-sd * 0.28 - 3.95, 1.87), S.at(-sd * 0.28 + 3.95, 1.87), S.at(-sd * 0.28 + 3.95, 2.03), S.at(-sd * 0.28 - 3.95, 2.03), mixc(black, yel, 0.42), S.n); smudge(mb, S, number, -sd * -5.22, 2.58, 0.235, yel, black); }
+        } else if (near) cnw_emblem(mb, S, -sd * 0.60, 1.93, 0.40, lod);
+        else qf(mb, S.at(-sd * 0.60 - 0.36, 1.57), S.at(-sd * 0.60 + 0.36, 1.57), S.at(-sd * 0.60 + 0.36, 2.29), S.at(-sd * 0.60 - 0.36, 2.29), rgb(0.62, 0.36, 0.33), S.n);
         if (close) text(mb, S, number, -sd * (hb - 0.75), F_SILL + 0.13, 0.075, yel, 0, 0, 0.16, 1.3);
     }
 }
@@ -1807,12 +1845,10 @@ void f7_inside(MB& mb) {
 // cupola, the cupola hard against the other end with two sashes a side, an arched roof carried out over the end
 // platforms, a door with a light in each end, and truss rods. ESTIMATED from that one photograph by the car's known
 // length and height: the body 30 ft long on platforms of 3 ft, every window's place and size, the cupola 6 ft 8 in by
-// 8 ft. ASSUMED: the other side as this one; the red, a black roof, the number in white on the side (the photograph is
-// too weathered to show any lettering); numbers near the museum car's; cast trucks (the museum's sheet has wooden beam
-// trucks, and such a car of 1915 may have kept arch bars at home); marker lamps at the cupola end's corners, red to the
-// rear; everything inside (stove, desk, long seats and lockers, the cupola's seats, two lamps). LEFT OFF, by the
-// owner's rule of 29 December 2026 (no name or mark still in use today): the road's initials, which such a car carried
-// over its number.
+// 8 ft. ASSUMED: the other side as this one; the red, a black roof, white lettering (C.&N.W. over the number: the
+// photograph is too weathered to show any); numbers near the museum car's; cast trucks (the museum's sheet has wooden
+// beam trucks, and such a car of 1915 may have kept arch bars at home); marker lamps at the cupola end's corners, red
+// to the rear; everything inside (stove, desk, long seats and lockers, the cupola's seats, two lamps).
 const double WC_BH = 4.57, WC_HB = 5.47, WC_W = 1.38, WC_FLOOR = 1.17, WC_SILL = 1.04, WC_EAVE = 3.28, WC_RISE = 0.26, WC_TC = 7.3, WC_PULL = 5.84;
 const double WC_CZ = 3.42, WC_CL = 1.02, WC_CW = 1.22, WC_CE = 4.24, WC_CR = 0.18;
 const Win WC_SIDE[3] = {{-3.75, -3.19, 2.15, 2.95}, {-2.28, -1.72, 2.15, 2.95}, {1.55, 2.11, 2.15, 2.95}};      // along the car (the cupola end at +z)
@@ -1925,8 +1961,8 @@ void way_car(MB& mb, int livery, int lod) {
     for (int e = -1; e <= 1; e += 2) { truck(mb, e * WC_TC / 2, lod, under, tread, wface); coupler(mb, e, hb, WC_PULL, lod, rust); }
     for (int sd = -1; sd <= 1; sd += 2) {
         const Sheet S = side_sheet(sd, W + 0.012, 0, 0);
-        if (near) { text(mb, S, WC_NUMBERS[livery % 3], -sd * -0.05, 2.38, 0.23, ink, 0, 0, 0.16, 1.5); if (close) text(mb, S, "WT 36500", -sd * -3.6, 1.28, 0.055, ink, 0, 0, 0.15, 1.3); }
-        else smudge(mb, S, WC_NUMBERS[livery % 3], -sd * -0.05, 2.38, 0.23, body, ink);
+        if (near) { text(mb, S, "C.&N.W.", -sd * -0.05, 2.58, 0.21, ink, 0, 0, 0.16, 1.5); text(mb, S, WC_NUMBERS[livery % 3], -sd * -0.05, 2.20, 0.21, ink, 0, 0, 0.16, 1.5); if (close) text(mb, S, "WT 36500", -sd * -3.6, 1.28, 0.055, ink, 0, 0, 0.15, 1.3); }
+        else { smudge(mb, S, "C.&N.W.", -sd * -0.05, 2.58, 0.21, body, ink); smudge(mb, S, WC_NUMBERS[livery % 3], -sd * -0.05, 2.20, 0.21, body, ink); }
     }
 }
 void way_car_inside(MB& mb) {
