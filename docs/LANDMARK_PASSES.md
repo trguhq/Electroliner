@@ -10,19 +10,19 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 
 | Landmark | Made by | Model | Its lines | Record's lines | File of the record |
 |---|---|---|---|---|---|
-| Broadway Armory (built as the Chicago Arena ice rink) | **A** | `src/armory.cpp` (its own model) | A 100% | A 66%, B 34% | `data/prominent.json` |
+| Broadway Armory (built as the Chicago Arena ice rink) | **A** | `src/armory.cpp` (its own model) | A 99%, B 1% | A 66%, B 34% | `data/prominent.json` |
 | Belmont-Sheffield Trust and Savings Bank Building | **A** | `src/belmont.cpp` (its own model) | A 100% | A 73%, B 27% | `data/prominent.json` |
 | Vic Theatre (Victoria Theatre) | **A** | `src/belmont.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent.json` |
 | Belle Shore Apartment Hotel | **A** | `src/bryn_mawr.cpp` (its own model) | A 100% | A 52%, B 48% | `data/prominent.json` |
 | Bryn Mawr Apartment Hotel | **A** | `src/bryn_mawr.cpp` (its own model) | A 100% | A 63%, B 37% | `data/prominent.json` |
-| North Shore Line Edison Court station, Waukegan | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 100% | `data/stations.json` |
+| North Shore Line Edison Court station, Waukegan | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 98%, B 2% | `data/stations.json` |
 | North Shore Line Kenosha station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 43%, B 57% | `data/prominent_wis.json` |
 | North Shore Line Milwaukee terminal (6th and Michigan) | **A** | `src/depot.cpp` (the terminal) | A 96%, B 4% | A 47%, B 53% | `data/prominent_wis.json` |
-| North Shore Line North Chicago Junction station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 100% | `data/stations.json` |
+| North Shore Line North Chicago Junction station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 98%, B 2% | `data/stations.json` |
 | North Shore Line Racine station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 31%, B 69% | `data/prominent_wis.json` |
-| North Shore Line Zion station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 100% | `data/stations.json` |
-| Edgewater Beach Hotel (1916 main building and 1924 tower building) | **A** | `src/edgewater_nash.cpp` (its own model) | A 100% | A 67%, B 33% | `data/demolished.json` |
-| Nash Motors (Nash-Kelvinator) main plant | **A** | `src/edgewater_nash.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent_wis.json` |
+| North Shore Line Zion station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 98%, B 2% | `data/stations.json` |
+| Edgewater Beach Hotel (1916 main building and 1924 tower building) | **A** | `src/edgewater_nash.cpp` (its own model) | A 98%, B 2% | A 67%, B 33% | `data/demolished.json` |
+| Nash Motors (Nash-Kelvinator) main plant | **A** | `src/edgewater_nash.cpp` (its own model) | A 98%, B 2% | A 71%, B 29% | `data/prominent_wis.json` |
 | Baha'i House of Worship, Wilmette | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Calvary Cemetery gate | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Calvary station house (closed 1931) | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
@@ -33,7 +33,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 7%, B 93% | `data/prominent_wis.json` |
 | Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
 | Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
-| North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 100% | A 72%, B 28% | `data/prominent_wis.json` |
+| North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 99%, B 1% | A 72%, B 28% | `data/prominent_wis.json` |
 | Howard Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
 | Norshore Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/prominent.json` |
 | Chicago Board of Trade Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 58%, B 42% | `data/skyline.json` |
@@ -52,16 +52,16 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Merchandise Mart | **A** | `src/mart.cpp` (its own model) | A 96%, B 4% | A 41%, B 59% | `data/prominent.json` |
 | Palmolive Building | **A** | `src/michigan_towers.cpp` (its own model) | A 99%, B 1% | A 68%, B 32% | `data/skyline.json` |
 | Tribune Tower | **A** | `src/michigan_towers.cpp` (its own model) | A 99%, B 1% | A 60%, B 40% | `data/skyline.json` |
-| Great Lakes recruit camps | **A** | `src/navy_camps.cpp` (its own model) | A 100% | A 98%, B 2% | `data/prominent.json` |
-| Oscar Mayer & Co. packing plant | **A** | `src/oscar_mayer.cpp` (its own model) | A 100% | A 74%, B 26% | `data/demolished.json` |
+| Great Lakes recruit camps | **A** | `src/navy_camps.cpp` (its own model) | A 98%, B 2% | A 98%, B 2% | `data/prominent.json` |
+| Oscar Mayer & Co. packing plant | **A** | `src/oscar_mayer.cpp` (its own model) | A 99%, B 1% | A 74%, B 26% | `data/demolished.json` |
 | Pure Oil Building (built as Jewelers Building) | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 67%, B 33% | `data/skyline.json` |
 | Wrigley Building | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 99%, B 1% | `data/skyline.json` |
 | Continental Companies Building (built as Straus Building) | **A** | `src/straus.cpp` (its own model) | A 98%, B 2% | A 49%, B 51% | `data/skyline.json` |
-| Granada Theatre | **A** | `src/theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/demolished.json` |
-| Uptown Theatre | **A** | `src/theatres.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent.json` |
-| Aragon Ballroom | **A** | `src/uptown.cpp` (its own model) | A 100% | A 53%, B 47% | `data/prominent.json` |
-| Riviera Theatre | **A** | `src/uptown.cpp` (its own model) | A 100% | A 70%, B 30% | `data/prominent.json` |
-| Uptown National Bank Building (built as Sheridan Trust and Savings Bank) | **A** | `src/uptown.cpp` (its own model) | A 100% | A 52%, B 48% | `data/prominent.json` |
+| Granada Theatre | **A** | `src/theatres.cpp` (its own model) | A 99%, B 1% | A 75%, B 25% | `data/demolished.json` |
+| Uptown Theatre | **A** | `src/theatres.cpp` (its own model) | A 99%, B 1% | A 71%, B 29% | `data/prominent.json` |
+| Aragon Ballroom | **A** | `src/uptown.cpp` (its own model) | A 99%, B 1% | A 53%, B 47% | `data/prominent.json` |
+| Riviera Theatre | **A** | `src/uptown.cpp` (its own model) | A 99%, B 1% | A 70%, B 30% | `data/prominent.json` |
+| Uptown National Bank Building (built as Sheridan Trust and Savings Bank) | **A** | `src/uptown.cpp` (its own model) | A 99%, B 1% | A 52%, B 48% | `data/prominent.json` |
 | Cities Service oil tank, Briergate (northern) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/stations.json` |
 | Cities Service oil tank, Briergate (southern) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/stations.json` |
 | Fort Sheridan Water Tower | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
@@ -73,7 +73,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Town of Lake Water Tower and Municipal Building | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 49%, B 51% | `data/prominent_wis.json` |
 | Sheridan Plaza Hotel | **A** | `src/wilson.cpp` (its own model) | A 100% | A 61%, B 39% | `data/prominent.json` |
 | Wilson Shops and Lower Wilson yard | **A** | `src/wilson.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
-| Wrigley Field | **A** | `src/wrigley.cpp` (the ballpark) | A 100% | A 26%, B 74% | `data/prominent.json` |
+| Wrigley Field | **A** | `src/wrigley.cpp` (the ballpark) | A 99%, B 1% | A 26%, B 74% | `data/prominent.json` |
 | Basilica of St. Josaphat | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent_wis.json` |
 | Madonna della Strada Chapel, Loyola University | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | A 39%, B 61% | `data/prominent.json` |
 | St. Ignatius Church | **A+B** | `src/church.cpp` (a church, modelled in full) | A 68%, B 32% | B 100% | `data/prominent.json` |
@@ -92,6 +92,9 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | American Furniture Mart | **B** | `src/mather_furniture.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | Mather Tower (later Lincoln Tower) | **B** | `src/mather_furniture.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | McJunkin Building | **B** | `src/mcjunkin.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
+| Church of the Gesu (Marquette University) | **B** | `src/milwaukee_towers2.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Hotel Schroeder | **B** | `src/milwaukee_towers2.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Milwaukee Gas Light Building (Wisconsin Gas Building since 1966) | **B** | `src/milwaukee_towers2.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
 | Civic Opera Building (called Kemper Insurance Building from 1949) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | Morrison Hotel (tower) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | North Side Sewage Treatment Works - Pump and Blower House | **B** | `src/sewage_works.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
@@ -167,7 +170,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Chicago Mercantile Exchange Building (1927) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Chicago Stock Exchange Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Chicago and North Western Terminal (head house) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
-| Church of the Gesu (Marquette University) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | City Hall Square Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Columbus Memorial Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Dearborn Station train shed | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
@@ -184,7 +186,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Holy Name Cathedral | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Horlick Malted Milk Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Hotel LaSalle | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
-| Hotel Schroeder | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Hotel Sherman (Sherman House, 1911 building and 1925 annex) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Hotel Waukegan | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | J. I. Case Co. main works | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
@@ -227,7 +228,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Unity Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Waukegan Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Waukegan Generating Station (Public Service Co. of Northern Illinois) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
-| Wisconsin Gas Building (Milwaukee Gas Light Co.) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Telephone Company Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Tower (Mariner Tower until 1939) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Zion Hotel (Elijah Hospice) | **B** | from its record's tiers | A 3%, B 97% | A 3%, B 97% | `data/prominent_north.json` |
