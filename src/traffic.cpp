@@ -482,7 +482,7 @@ static const Paint PANEL_PAINTS[] = {
     {"plain grey", nullptr, nullptr, {{118, 120, 116, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
     {"Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {222, 186, 62, 255}, {0, 0, 0, 255}}, {6, 6, 6, 6, 6}, MARK_DIAMOND},
     {"Marshall Field & Company", "MARSHALL FIELD", "& COMPANY", {{18, 50, 34, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {206, 170, 78, 255}, {0, 0, 0, 255}}, {6, 5, 0, 0, 0}, 0},
-    {"Chicago Daily News", "CHICAGO DAILY NEWS", nullptr, {{52, 128, 46, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {236, 232, 210, 255}, {0, 0, 0, 255}}, {4, 2, 0, 0, 0}, 0},
+    {"Chicago Sun-Times", "CHICAGO SUN-TIMES", nullptr, {{52, 128, 46, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {236, 232, 210, 255}, {0, 0, 0, 255}}, {4, 2, 0, 0, 0}, 0},
     {"Ed. Schuster & Co.", "SCHUSTER'S", nullptr, {{28, 40, 92, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {232, 222, 184, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0}};
 // A walk-in van. Colours: the body, the roof, -, the lettering.
 static const Paint WALKIN_PAINTS[] = {

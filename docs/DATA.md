@@ -13711,8 +13711,8 @@ Each is the form of a real type; its measures are to that type's general size an
   until 1986, driven standing (Wikipedia, "Divco"); in an insulated milk body and a plain one (Mac's Motor City Garage, "America's milk and bread truck"), on a
   wheelbase of 100 3/4 in (Hagerty, "Divco defined the delivery van"). A short narrow bonnet between two round mudguards, an upright windscreen right across
   a tall narrow body, a folding door each side at the front, closed sides and back.
-- **Ambulance** (6.2 m, 412): the long limousine-style car of the professional-car builders. Henney of Freeport, Illinois, built 1,941 hearses and
-  ambulances in 1948, its ambulance on the Packard chassis of 156 in (a Packard photograph's caption, Detroit Public Library); Superior, Miller, Meteor and
+- **Ambulance** (6.2 m, 412): the long limousine-style car of the professional-car builders. Henney of Freeport, Illinois, built 1,941 professional cars
+  in 1948, most of them hearses and ambulances, its ambulance on the Packard chassis of 156 in (a Packard photograph's caption, Detroit Public Library); Superior, Miller, Meteor and
   S&S built on the Cadillac's. In Chicago in 1950 the fire department had about twelve ambulances (Cadillacs, Packards, Pontiacs), the police had had ten
   Mercury ambulances since 1947 besides their patrol wagons, and private firms and undertakers' combination cars did the rest ("Dying in style: Chicago's
   Cadillac fire ambulances", chicagoandcookcountycemeteries.com). The sedan's front, a high roof carried level to the back and rounded down to a door, pale
@@ -13736,7 +13736,8 @@ and the ambulance's red lamp flashes as the police car's does.
 
 A firm's name is drawn on both sides in the stroke alphabet of the trains' lettering (`src/lettering.h`), in its own mesh: 90 to 650 triangles, drawn only
 within 70 m of the eye. Beyond that each line is one band of the tone that the strokes and the paint between them make together (4 or 8 triangles), as the
-freight cars' stencilling goes over into pale patches: at 70 m a letter is under five pixels high and its strokes under one.
+freight cars' stencilling goes over into pale patches: at 70 m a van's letters are two to four pixels high on a screen 1080 high, and their strokes half a
+pixel wide.
 
 ### The paints, and what each rests on
 
@@ -13746,9 +13747,10 @@ not found in a source it is ASSUMED and said so; where the layout on the vehicle
 - **Panel delivery.** Three plain ones (black, blue, grey; tradesmen's, the commonest). *Railway Express Agency*, everywhere: dark green with the red
   diamond (the company's trucks went to deep green with red in 1921 and the red diamond followed: american-rails.com; a maker's model of a 1941-46 truck in
   "dark green"); the name in yellow (ASSUMED) and the diamond on the doors (ASSUMED where). *Marshall Field & Company*, Chicago and the North Shore (stores in
-  Evanston and Lake Forest): dark green with gold lettering, ASSUMED from the store's own green; no description of its trucks' paint was found. *Chicago Daily
-  News*, Chicago and the nearer suburbs: "a fleet of shiny, grass-green news trucks" (Time, on the Chicago Sun's first night, December 1941); the lettering's
-  colour ASSUMED. *Schuster's* (Ed. Schuster & Co., Milwaukee's three-store department store; its delivery wagons are on a postcard of 1908, Urban
+  Evanston and Lake Forest): dark green with gold lettering, ASSUMED from the store's own green; no description of its trucks' paint was found. *Chicago
+  Sun-Times*, Chicago and the nearer suburbs: grass green, the colour of the Chicago Sun's trucks on its first night ("a fleet of shiny, grass-green news
+  trucks", Time, 15 December 1941); the Sun and the Times were one paper from 1948, and that its trucks were still green in 1950, and the lettering's
+  colour, are ASSUMED. *Schuster's* (Ed. Schuster & Co., Milwaukee's three-store department store; its delivery wagons are on a postcard of 1908, Urban
   Milwaukee): dark blue with cream lettering, both ASSUMED.
 - **Walk-in van.** One plain cream. *Jewel Tea Co.* (the Barrington firm's home routes; remembered at the door in Milwaukee too): brown with yellow
   lettering, ASSUMED from general recollection, no source found. *Wonder Bread* (Continental Baking Co.), Chicago and the North Shore: white, the name in
