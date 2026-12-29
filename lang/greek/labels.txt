@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Ελληνικά
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = el
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = μίλια
+unit.ft = πόδια
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} μίλια
+unit.feet = {n} πόδια
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} π.μ.
+time.pm = {time} μ.μ.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}π
+time.pm_card = {time}μ
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = π.μ.
+time.pm_alone = μ.μ.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Προσομοιωτής της Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Έναρξη
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Ρυθμίσεις
+title.help = Βοήθεια
+title.news = Νέα
+title.about = Σχετικά
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Νέα, αδιάβαστα ακόμη
+# Small, at the foot. {version} is 0.3.11.
+title.version = έκδοση {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Άνοιγμα/κλείσιμο ήχου
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Φόρτωση…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Γίνεται λήψη του προσομοιωτή…
+loading.start = Ο προσομοιωτής ξεκινά…
+loading.landmarks = Χτίζονται τα τοπόσημα…
+loading.line = Χτίζεται η γραμμή…
+loading.view = Σχεδιάζεται η πρώτη εικόνα…
+# {error} is the browser's own message.
+loading.failed = Δεν ήταν δυνατή η φόρτωση του προσομοιωτή: {error}.
+# The button under that message: back to the chooser.
+loading.back = Πίσω στο μενού
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Η σελίδα χρειάζεται WebGL 2.
+loading.no_maps = Δεν ήταν δυνατή η φόρτωση του maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Πίσω στην αρχική οθόνη
+menu.back_run = Πίσω στη διαδρομή
+menu.back_camera = Πίσω στην κάμερα
+menu.settings = Ρυθμίσεις
+menu.about = Σχετικά
+# Heading over the list of trains.
+menu.train = Επιλογή τρένου
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Κι άλλα τρένα
+menu.more_read = Κι άλλα τρένα παρακάτω: κυλήστε προς τα κάτω
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = έκδοση {version} · έτοιμη γραμμή: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Γραμμή
+menu.timetable = Δρομολόγια της 5ης Ιουνίου 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Εμπορικά δρομολόγια (ώρες κατ’ εκτίμηση)
+# The station to start from, and the one to run to.
+menu.from = Από
+menu.to = Προς
+menu.date = Ημερομηνία
+menu.time = Ώρα
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — επιλέξτε στον χάρτη ή εδώ —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Ελεύθερη διαδρομή — σταθμοί και ώρα της επιλογής σας
+menu.free_only = Μόνο ελεύθερες διαδρομές: δεν ήταν δυνατή η φόρτωση των δρομολογίων (φορτώστε ξανά τη σελίδα για νέα προσπάθεια)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · Αρ. {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · Αρ. {n}, {kind} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · Αρ. {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = υπερταχεία
+menu.kind_express = ταχεία
+menu.kind_local = τοπικό
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Εξασθένηση πεδίου συνδεδεμένη (η δοκιμή της 21ης Δεκεμβρίου 1950: περίπου 105 mph σε επίπεδη γραμμή)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Τοποθετήθηκε στο 801-802 στη γενική επισκευή που τελείωσε στις 21 Δεκεμβρίου 1950· το ίδιο απόγευμα το τρένο ξεπέρασε τα 111 mph. Αποσυνδέθηκε αμέσως μετά.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = χειμώνας
+season.spring = άνοιξη
+season.summer = καλοκαίρι
+season.fall = φθινόπωρο
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = κεντρική χειμερινή ώρα
+zone.daylight = κεντρική θερινή ώρα
+zone.war = κεντρική πολεμική ώρα
+menu.sun = ανατολή {rise} · δύση {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Έναρξη διαδρομής
+menu.start_camera = Έναρξη από εδώ
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Προβολή όλης της γραμμής
+menu.show_run = Προβολή της επιλεγμένης διαδρομής
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Επιλέξτε από πού θα ξεκινήσετε.
+menu.hint_to = Τώρα επιλέξτε ως πού θα πάτε.
+menu.hint_camera = Επιλέξτε σταθμό εκκίνησης, στον χάρτη ή στη λίστα: η εικόνα αρχίζει πάνω από τις ράγες του. Το δικό σας τρένο μένει στο αμαξοστάσιο· τα τρένα των δρομολογίων κυκλοφορούν.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Στο Loop τα τρένα κινούνται μόνο προς μία κατεύθυνση: προς βορρά από Wabash και Lake, προς νότο από Wells και Van Buren. Επιλέξτε σταθμούς στην πλευρά που ταιριάζει στην κατεύθυνση.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Το τρένο {n} κυκλοφορεί μόνο Κυριακές.
+menu.not_sunday = Το τρένο {n} δεν κυκλοφορεί Κυριακές.
+menu.not_weekend = Το τρένο {n} δεν κυκλοφορεί Σάββατα και Κυριακές.
+menu.only_saturday = Το τρένο {n} κυκλοφορεί μόνο Σάββατα.
+menu.only_weekend = Το τρένο {n} κυκλοφορεί μόνο Σάββατα και Κυριακές.
+menu.only_daylight = Το τρένο {n} κυκλοφορεί μόνο όσο ισχύει η θερινή ώρα.
+menu.not_daylight = Το τρένο {n} δεν κυκλοφορεί όσο ισχύει η θερινή ώρα.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Χαλύβδινα βαγόνια, σειρά 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Ηλεκτράμαξα {n}
+train.camera = Ελεύθερη κάμερα
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Τα αρθρωτά αεροδυναμικά τρένα του 1941: πέντε δρομολόγια την ημέρα προς κάθε κατεύθυνση, ανάμεσα στο Σικάγο και το Μιλγουόκι.
+train.coach_about = Τα τυπικά βαγόνια του 1928–30, σε όλα τα άλλα τρένα: υπερταχείες, ταχείες και τοπικά.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Εμπορική ηλεκτράμαξα του 1941 με την καμπίνα στη μέση, από την Oregon Electric. Κάνει το πήγαινε-έλα στο Racine: αργεί να ξεκινήσει κι ακόμη πιο πολύ να σταματήσει.
+# Great Lakes: the naval station of that name.
+train.458_about = Δίδυμη της 459, με καμπίνα σε κάθε άκρο. Σέρνει το τρένο με το κάρβουνο για το Great Lakes: κάπου 1.700 τόνους με 25 μίλια την ώρα.
+train.455_about = Ηλεκτράμαξα του 1927 με εναέριο σύρμα και μπαταρίες: όπου δεν υπάρχει σύρμα, κινείται με τις μπαταρίες. Κάνει το τοπικό εμπορικό της Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = General Electric 50 τόνων με την καμπίνα στη μέση, ένα από τα «κουτάβια» των πληρωμάτων. Κάνει το εμπορικό του Zion, με στάσεις καθ’ οδόν: λίγα βαγόνια και μια σκευοφόρος.
+train.cta_about = Τρένο ωρών αιχμής με βαγόνια της σειράς 4000: από το Wilmette μέσω Evanston, μετά ταχεία ως το Loop και γύρω του.
+train.camera_about = Χωρίς δικό σας τρένο: περπατήστε ή πετάξτε παντού κατά μήκος της γραμμής, όποια ώρα θέλετε, ενώ κυκλοφορούν τα τρένα των δρομολογίων.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Ο προσομοιωτής ξεκινά στη γραμμή {route}…
+map.follow = οι σταθμοί, οι χάρτες και τα δρομολόγια έρχονται σε λίγο
+# After the names of the two ends of the run.
+map.start = {station} — αφετηρία
+map.destination = {station} — προορισμός
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = τρένο
+map.you = εσείς
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Σχεδιάγραμμα: κάντε κλικ στην αφετηρία και μετά στον προορισμό.
+map.tap = Σχεδιάγραμμα: πατήστε την αφετηρία και μετά τον προορισμό.
+map.click_camera = Σχεδιάγραμμα: κάντε κλικ σε έναν σταθμό για να ξεκινήσετε εκεί.
+map.tap_camera = Σχεδιάγραμμα: πατήστε έναν σταθμό για να ξεκινήσετε εκεί.
+map.stops = Σχεδιάγραμμα: οι στάσεις αυτού του τρένου.
+map.wheel = Ροδέλα για ζουμ, σύρσιμο για μετακίνηση.
+map.pinch = Δύο δάχτυλα για ζουμ, σύρσιμο για μετακίνηση.
+map.north = {from} – {to}, {n} μίλια προς βορρά.
+map.south = {from} – {to}, {n} μίλια προς νότο.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Δρόμοι και κτίρια © συνεισφέροντες του OpenStreetMap.
+map.credit_both = Δρόμοι και κτίρια © συνεισφέροντες του OpenStreetMap και Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = ροδέλα: ζουμ · σύρσιμο: μετακίνηση · M: κλείσιμο
+map.run_pinch = δύο δάχτυλα: ζουμ · σύρσιμο: μετακίνηση
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Space
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = ισχύς
+keys.brake = φρένο
+# The emergency brake.
+keys.emergency = φρένο ανάγκης
+keys.horn = κόρνα ή σφυρίχτρα
+keys.bell = καμπάνα
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = αλλαγή καμπίνας (σε στάση)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = κάμερα
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = πτήση κάμερας
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = δεξί κλικ: ματιά γύρω ({key} μπροστά)
+keys.map = χάρτης
+keys.sound = ήχος
+# Begins the run again.
+keys.restart = επανεκκίνηση
+keys.menu = μενού
+keys.card = κάρτα δρομολογίου
+keys.settings = ρυθμίσεις
+keys.about = σχετικά
+keys.full_screen = πλήρης οθόνη
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = κίνηση
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = κάτω, πάνω
+# Held down, the camera moves faster.
+keys.faster = πιο γρήγορα
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = δεξί κλικ: ματιά γύρω ({key} κατά μήκος της γραμμής)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = δεξί κλικ: ματιά γύρω
+keys.focus = εστίαση στο τρένο
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = τροχιά γύρω από το τρένο
+keys.orbit_off = έξοδος από την τροχιά
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = γύρω
+keys.under_over = από κάτω, από πάνω
+keys.closer_farther = πιο κοντά, πιο μακριά
+keys.look_orbit = δεξί κλικ: περιστροφή γύρω
+# Takes the free camera back to the station it started from.
+keys.back_station = πίσω στον σταθμό
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = αρχική θέση
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = πίσω στην οδήγηση
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Ισχύς
+pad.brake = Φρένο
+pad.emergency = Φρένο ανάγκης
+pad.horn = Κόρνα ή σφυρίχτρα
+pad.bell = Καμπάνα
+pad.camera = Κάμερα
+pad.fly = Πτήση κάμερας
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Εστίαση στο τρένο
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Τροχιά γύρω από το τρένο
+pad.ends = Αλλαγή καμπίνας
+pad.map = Χάρτης
+pad.sound = Ήχος
+pad.restart = Επανεκκίνηση
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Αρχική θέση
+pad.menu = Μενού
+pad.card = Κάρτα δρομολογίου
+pad.settings = Ρυθμίσεις
+pad.about = Σχετικά
+pad.full_screen = Πλήρης οθόνη
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Μπροστά
+pad.back = Πίσω
+pad.left = Αριστερά
+pad.right = Δεξιά
+pad.up = Πάνω
+pad.down = Κάτω
+pad.faster = Πιο γρήγορα
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = ισχύς
+pad.brake_word = φρένο
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Βοήθεια
+# Headings over the two lists of keys or buttons.
+help.train = Οδήγηση τρένου
+help.camera = Η ελεύθερη κάμερα
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = Σε κάθε προβολή εκτός από την καμπίνα, το B σάς αφήνει να πετάξετε με την κάμερα δίπλα στο τρένο που κινείται, με τα πλήκτρα της ελεύθερης κάμερας· το τρένο κρατά την ισχύ ή το φρένο του. Το V στρέφει την κάμερα στην καμπίνα. Το C τη βάζει σε τροχιά γύρω της: A και D γύρω, Q και E από κάτω και από πάνω, W και S πιο κοντά και πιο μακριά. Το R γυρίζει στο τρένο, το B σάς ξαναδίνει την οδήγηση.
+help.note_pad = Σύρετε το δάχτυλο πάνω στην εικόνα για να στρέψετε τη ματιά σας· με δύο πατήματα κοιτάτε ξανά μπροστά. Σε κάθε προβολή εκτός από την καμπίνα, το κουμπί με τα τέσσερα βέλη σάς αφήνει να πετάξετε με την κάμερα δίπλα στο τρένο που κινείται, με τα κουμπιά της ελεύθερης κάμερας· το τρένο κρατά την ισχύ ή το φρένο του. Το κουμπί του τρένου στρέφει την κάμερα στην καμπίνα, το κουμπί του πλανήτη τη βάζει σε τροχιά γύρω της, με τα ίδια βέλη. Πατήστε ξανά τα τέσσερα βέλη για να οδηγήσετε.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Παύση
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = ισχύς {n}%
+hud.brake = φρένο {n}%
+hud.coasting = ελεύθερη κύλιση
+hud.emergency = ΦΡΕΝΟ ΑΝΑΓΚΗΣ
+hud.stopped = Στάση: {station}
+hud.arrived = Άφιξη: {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} από {whole} μίλια
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = κλίση {n}%
+hud.next_stop = επόμενη στάση: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = επόμενη στάση σε {distance}
+hud.track_end = τέλος της γραμμής που έχει χτιστεί ως τώρα
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = στάσεις που έγιναν: {n}
+hud.bound_for = προς {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = τέλος διαδρομής — Esc για το μενού
+hud.complete_turning = τέλος διαδρομής — αλλαγή καμπίνας σε {n} δευτ., προς {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = όριο {n} mph
+hud.limit_over = ΥΠΕΡΒΑΣΗ ΤΑΧΥΤΗΤΑΣ: όριο {n} mph
+hud.limit_none = χωρίς όριο ταχύτητας
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} σε {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = σήμα σε {distance}: ελεύθερο
+hud.signal_caution = σήμα σε {distance}: προσοχή, τρένο δύο τμήματα μπροστά
+hud.signal_stop = σήμα σε {distance}: ΣΤΟΠ, τρένο στο επόμενο τμήμα
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} κομμάτια
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = καμπίνα
+cam.behind = από πίσω
+cam.lineside = δίπλα στη γραμμή
+cam.front = από μπροστά
+cam.broadside = από το πλάι
+cam.overhead = από ψηλά
+cam.front_seat = μπροστινό κάθισμα
+cam.lounge = βαγόνι-μπαρ
+cam.own = δική σας
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = προς {station}
+bar.near = κοντά στον σταθμό {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = ελεύθερο
+hv.caution = προσοχή: τρένο σε 2 τμήματα
+hv.stop = στοπ: τρένο στο επόμενο τμήμα
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = όριο {n} mph πιο μπροστά
+hv.limit_now = ισχύει τώρα
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ΕΝΤΟΛΗ
+# What {train} is in the orders: No. 420.
+order.train = τρένο {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Μπείτε στην παρακαμπτήρια γραμμή σε {distance} και περιμένετε εκεί. Το {train} θα σας προσπεράσει.
+order.siding_here = Μπείτε εδώ στην παρακαμπτήρια γραμμή και περιμένετε. Το {train} θα σας προσπεράσει.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Είστε εκτός κύριας γραμμής. Περιμένετε εδώ να περάσει το {train}.
+order.proceed = Το {train} πέρασε. Προχωρήστε όταν το σήμα δείξει ελεύθερο.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Κύρια γραμμή ελεύθερη. Βγείτε από τον σταθμό διαλογής με 10 mph: κύρια γραμμή σε {distance}.
+order.leave_yard_now = Κύρια γραμμή ελεύθερη. Βγείτε από τον σταθμό διαλογής με 10 mph.
+order.hold_train = Μείνετε στον σταθμό διαλογής. Το {train} αναμένεται στην κύρια γραμμή.
+order.hold = Μείνετε στον σταθμό διαλογής. Η κύρια γραμμή δεν είναι ελεύθερη.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Κλειδί του σταθμού διαλογής σε {distance}. Κόψτε στα 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Περάστε τη διαγώνια σύνδεση: ακόμη {distance} και σταματήστε.
+order.crossover_stop = Περάσατε τη διαγώνια σύνδεση. Σταματήστε εδώ.
+order.back = Κάντε όπισθεν από τη διαγώνια σύνδεση (η ισχύς κινεί το τρένο προς τα πίσω): ακόμη {distance} και σταματήστε.
+order.back_stop = Περάσατε το κλειδί. Σταματήστε εδώ.
+order.yard_track = Μπείτε στη γραμμή διαλογής με 10 mph. Σταματήστε σε {distance}.
+order.yard_track_stop = Σταματήστε εδώ: γραμμή διαλογής.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = μπείτε στην παρακαμπτήρια γραμμή σε {distance} και περιμένετε εκεί: το {train} θα σας προσπεράσει
+hud.order_wait = εκτός κύριας γραμμής: περιμένετε στην παρακαμπτήρια να περάσει το {train}
+hud.order_proceed = το {train} πέρασε: προχωρήστε όταν το σήμα δείξει ελεύθερο
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = ΑΛΛΑΓΗ ΚΑΤΕΥΘΥΝΣΗΣ
+turn.south = κίνηση προς νότο, στη μεσαία γραμμή
+turn.walk = ο μηχανοδηγός πηγαίνει με τα πόδια στην άλλη καμπίνα
+# The road: the way set and clear for the train.
+turn.wait = στην άλλη καμπίνα· αναμονή για ελεύθερη γραμμή προς την αποβάθρα για βορρά
+turn.north = άφιξη στην αποβάθρα για βορρά: το τρένο είναι δικό σας μόλις σταματήσει
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Δρομολόγιο
+card.show = Εμφάνιση της κάρτας δρομολογίου
+card.hide = Απόκρυψη της κάρτας δρομολογίου
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Τρένο {n} — {what}
+card.limited = Υπερταχεία
+card.express = Ταχεία
+card.local = Τοπικό
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Ελεύθερη διαδρομή — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = ΣΤΑΘΜΟΣ
+card.due = ΩΡΑ
+card.actual = ΠΡΑΓΜΑΤΙΚΑ
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = ΑΠΟΣΤΑΣΗ
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = έφυγε
+card.leaves_in = φεύγει σε {time}
+card.due_out = ώρα να φύγει
+# A station where the train has stopped.
+card.on_time = στην ώρα
+card.late = άργησε {time}
+card.early = νωρίτερα {time}
+# A station still to come: time still to go; time since it was due.
+card.in = σε {time}
+card.overdue = αργεί {time}
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = εδώ
+card.stopped = σταμάτησε
+card.passed = πέρασε
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Δρομολόγια Βορρά–Νότου, 1 Αυγούστου 1949
+card.timetable = Πίνακας δρομολογίων G-54
+card.no_timetable = Χωρίς δρομολόγιο
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Κλείσιμο
+about.heading = Σχετικά
+# Under the text. {date} is the day this version was published.
+about.version = Έκδοση {version}, δημοσίευση: {date}
+# The same where the day is not known.
+about.version_only = Έκδοση {version}
+about.failed = Δεν ήταν δυνατή η φόρτωση του about.md.
+news.heading = Νέα
+news.failed = Δεν ήταν δυνατή η φόρτωση του news.md.
+
+
+# === Settings ===
+
+set.heading = Ρυθμίσεις
+
+# --- Graphics
+set.graphics = Γραφικά
+set.quality = Ποιότητα γραφικών
+# The four places of the slider, their names side by side over it.
+set.low = Χαμηλή
+set.medium = Μεσαία
+set.high = Υψηλή
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Χαμηλή
+set.medium_short = Μεσαία
+set.high_short = Υψηλή
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Μνήμη σε χρήση: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Η σκηνή θα ξαναχτιστεί σε ποιότητα {level} όταν πατήσετε «Τέλος».
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Η σκηνή ξαναχτίζεται σε ποιότητα {level}…
+set.quality_built = Ποιότητα γραφικών: {level}. Η σκηνή ξαναχτίστηκε.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Ρεαλιστικοί προβολείς: το τρένο σας
+set.beam_others = Ρεαλιστικοί προβολείς: άλλα τρένα
+
+# --- Audio
+set.audio = Ήχος
+set.sound = Γενικός ήχος
+set.music = Μουσική του μενού
+# The sliders beside those two, as they are read out.
+set.sound_volume = Γενική ένταση
+set.music_volume = Ένταση μουσικής
+
+# --- Display: what is shown over the picture and in it
+set.display = Εμφάνιση
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Γλώσσα
+set.language_auto = Αυτόματα
+# Small, under it, when another language is chosen during a run.
+set.language_later = Θα ισχύσει την επόμενη φορά που θα φορτωθεί η σελίδα.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Κανονικό HUD
+set.high_vis = HUD υψηλής ορατότητας
+set.clock = Ώρα και ημερομηνία
+# Green strips on the track that show where the train is to stop.
+set.stops = Ζώνες στάσης
+# Boards with names in the picture.
+set.names_stations = Ονόματα σταθμών
+set.names_landmarks = Ονόματα τοποσήμων
+set.names_parks = Ονόματα πάρκων και νεκροταφείων
+set.names_water = Ονόματα λιμνών και ποταμών
+set.names_towers = Ονόματα κλειδουχείων
+
+# --- Simulation
+set.simulation = Προσομοίωση
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Κίνηση τρένων του 'L'
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Χαμηλή
+set.traffic_medium = Μέτρια
+set.traffic_real = Ρεαλιστική
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Η αλλαγή γίνεται σταδιακά, μέσα στα επόμενα λεπτά, όχι αμέσως.
+set.traffic_waits = Τα τρένα του 'L' θα τοποθετηθούν ξανά με κίνηση {level} όταν πατήσετε «Τέλος».
+set.traffic_none = Στην ελεύθερη διαδρομή δεν κυκλοφορούν άλλα τρένα: αυτό αφορά τις διαδρομές με δρομολόγιο και την κάμερα.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Τα τρένα του 'L' τοποθετήθηκαν ξανά με κίνηση {level}.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Κτίρια
+set.stood = Γιατί θεωρούμε ότι υπήρχε εκεί κτίριο
+set.stood_records = Χρονολόγηση από δημόσια αρχεία
+set.stood_district = Η περιοχή ήταν ήδη χτισμένη
+set.stood_photographs = Φαίνεται σε αεροφωτογραφίες της εποχής
+set.stood_map = Υπάρχει σε χάρτη της εποχής
+set.stood_written = Γραπτές πηγές
+set.stood_assumed = Υπόθεση
+set.shape = Σε τι βασίζεται η μορφή του
+set.shape_outline = Σημερινό περίγραμμα
+set.shape_records = Τύπος από δημόσια αρχεία
+set.shape_measured = Μετρήσεις σε αεροφωτογραφίες
+set.shape_photographs = Φωτογραφίες
+set.shape_drawings = Σχέδια
+set.shape_descriptions = Περιγραφές
+set.shape_rebuilt = Αναπαραστάσεις
+
+# The two buttons at the foot of the panel.
+set.show_all = Εμφάνιση όλων των κτιρίων
+set.done = Τέλος
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Άκυρο
+pick.done = Τέλος
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Κυκλοφόρησε η έκδοση {new} (αυτή είναι η {old}).
+update.refresh = Ανανέωση
+# The cross that puts the bar away (read out).
+update.later = Όχι τώρα
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} καρέ το δευτερόλεπτο, το πιο αργό {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = σελίδα {page} ms, κάρτα γραφικών {card} ms
+rate.work_page = σελίδα {page} ms, κάρτα γραφικών χωρίς στοιχεία
+# {size} is the picture's width and height.
+rate.drawn = {n} σχεδιάσεις, {m} εκατ. τρίγωνα, {size}

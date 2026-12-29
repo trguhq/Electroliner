@@ -1,7 +1,32 @@
 // Made by tools/languages.py from languages.txt and lang/: do not edit.
 window.ElLanguages = {
  list: [
-  {"slug": "english", "name": "English", "codes": ["en"], "hash": ""}
+  {"slug": "chinese", "name": "简体中文", "codes": ["zh-Hans", "zh-CN", "zh-SG", "zh-MY", "zh"], "hash": "c2e8f11f"},
+  {"slug": "chinese-traditional", "name": "繁體中文", "codes": ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"], "hash": "1ad7f393"},
+  {"slug": "czech", "name": "Čeština", "codes": ["cs"], "hash": "2bd05cf8"},
+  {"slug": "danish", "name": "Dansk", "codes": ["da"], "hash": "1d2d0bb1"},
+  {"slug": "dutch", "name": "Nederlands", "codes": ["nl"], "hash": "23a0b313"},
+  {"slug": "english", "name": "English", "codes": ["en"], "hash": ""},
+  {"slug": "finnish", "name": "Suomi", "codes": ["fi"], "hash": "6af47fdf"},
+  {"slug": "french", "name": "Français", "codes": ["fr"], "hash": "c5c4b1a8"},
+  {"slug": "german", "name": "Deutsch", "codes": ["de"], "hash": "573600d1"},
+  {"slug": "greek", "name": "Ελληνικά", "codes": ["el"], "hash": "1bbd2a06"},
+  {"slug": "hungarian", "name": "Magyar", "codes": ["hu"], "hash": "aa8f4bcc"},
+  {"slug": "icelandic", "name": "Íslenska", "codes": ["is"], "hash": "84aa2f74"},
+  {"slug": "italian", "name": "Italiano", "codes": ["it"], "hash": "c533613c"},
+  {"slug": "japanese", "name": "日本語", "codes": ["ja"], "hash": "71d2611d"},
+  {"slug": "korean", "name": "한국어", "codes": ["ko"], "hash": "3c625eb5"},
+  {"slug": "norwegian", "name": "Norsk bokmål", "codes": ["nb", "no", "nn"], "hash": "017feeb6"},
+  {"slug": "polish", "name": "Polski", "codes": ["pl"], "hash": "a78e7ee7"},
+  {"slug": "portuguese-brazil", "name": "Português (Brasil)", "codes": ["pt-BR", "pt"], "hash": "ccaf32ea"},
+  {"slug": "portuguese-portugal", "name": "Português (Portugal)", "codes": ["pt-PT", "pt-AO", "pt-MZ", "pt-CV", "pt-GW", "pt-ST", "pt-TL", "pt-MO"], "hash": "7a17b817"},
+  {"slug": "romanian", "name": "Română", "codes": ["ro"], "hash": "e02ad28d"},
+  {"slug": "russian", "name": "Русский", "codes": ["ru"], "hash": "287c884c"},
+  {"slug": "spanish", "name": "Español", "codes": ["es"], "hash": "bdc9f9be"},
+  {"slug": "swedish", "name": "Svenska", "codes": ["sv"], "hash": "dfade186"},
+  {"slug": "turkish", "name": "Türkçe", "codes": ["tr"], "hash": "cf194b98"},
+  {"slug": "ukrainian", "name": "Українська", "codes": ["uk"], "hash": "9eaa42c2"},
+  {"slug": "vietnamese", "name": "Tiếng Việt", "codes": ["vi"], "hash": "cc37aa18"}
  ],
  english: {
  "clock": 12,

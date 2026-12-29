@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Suomi
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = fi
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} Mt
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} ap.
+time.pm = {time} ip.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}ap
+time.pm_card = {time}ip
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = ap.
+time.pm_alone = ip.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee -simulaattori
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Aloita
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Asetukset
+title.help = Ohje
+title.news = Uutiset
+title.about = Tietoja
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Lukemattomia uutisia
+# Small, at the foot. {version} is 0.3.11.
+title.version = versio {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Ääni päälle/pois
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Ladataan…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Ladataan simulaattoria…
+loading.start = Käynnistetään simulaattoria…
+loading.landmarks = Rakennetaan maamerkkejä…
+loading.line = Rakennetaan rataa…
+loading.view = Piirretään ensimmäistä näkymää…
+# {error} is the browser's own message.
+loading.failed = Simulaattoria ei voitu ladata: {error}.
+# The button under that message: back to the chooser.
+loading.back = Takaisin valikkoon
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Tähän tarvitaan WebGL 2.
+loading.no_maps = Tiedostoa maps.json ei voitu ladata: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Takaisin alkunäyttöön
+menu.back_run = Takaisin ajoon
+menu.back_camera = Takaisin kameraan
+menu.settings = Asetukset
+menu.about = Tietoja
+# Heading over the list of trains.
+menu.train = Valitse juna
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Lisää junia
+menu.more_read = Alempana on lisää junia: vieritä alaspäin
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = versio {version} · rakennettu rata: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Reitti
+menu.timetable = Aikataulu 5.6.1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Tavarajunat (ajat arvioituja)
+# The station to start from, and the one to run to.
+menu.from = Mistä
+menu.to = Mihin
+menu.date = Päivä
+menu.time = Kellonaika
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – valitse kartalta tai tästä –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Vapaa ajo – mistä vain, milloin vain
+menu.free_only = Vain vapaa ajo: aikataulua ei voitu ladata (yritä uudelleen lataamalla sivu uudestaan)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · juna {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} {n} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · juna {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = kiitojuna
+menu.kind_express = pikajuna
+menu.kind_local = paikallisjuna
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Kentänheikennys kytkettynä (koe 21.12.1950: tasaisella noin 105 mph)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Asennettiin junaan 801-802 täyskorjauksessa, joka valmistui 21.12.1950; samana iltapäivänä juna kulki yli 111 mph. Kytkettiin saman tien irti.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date} klo {time}
+season.winter = talvi
+season.spring = kevät
+season.summer = kesä
+season.fall = syksy
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = Chicagon normaaliaika
+zone.daylight = Chicagon kesäaika
+zone.war = Chicagon sota-ajan kesäaika
+menu.sun = auringonnousu {rise} · auringonlasku {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Lähde ajamaan
+menu.start_camera = Aloita tästä
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Näytä koko rata
+menu.show_run = Näytä valittu ajo
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Valitse, mistä lähdet.
+menu.hint_to = Valitse nyt, minne ajat.
+menu.hint_camera = Valitse asema kartalta tai luettelosta: näkymä alkaa siellä raiteen yläpuolelta. Oma junasi jää varikolle, mutta aikataulun junat kulkevat.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Junat kiertävät Loopia vain yhteen suuntaan: pohjoiseen katuja Wabash ja Lake pitkin, etelään katuja Wells ja Van Buren pitkin. Valitse asemat siltä puolelta, joka sopii ajosuuntaan.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Juna {n} kulkee vain sunnuntaisin.
+menu.not_sunday = Juna {n} ei kulje sunnuntaisin.
+menu.not_weekend = Juna {n} ei kulje lauantaisin eikä sunnuntaisin.
+menu.only_saturday = Juna {n} kulkee vain lauantaisin.
+menu.only_weekend = Juna {n} kulkee vain lauantaisin ja sunnuntaisin.
+menu.only_daylight = Juna {n} kulkee vain kesäajan ollessa voimassa.
+menu.not_daylight = Juna {n} ei kulje kesäajan ollessa voimassa.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Teräsvaunut, sarja 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Veturi {n}
+train.camera = Vapaa kamera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Vuoden 1941 virtaviivaiset niveljunat: viisi edestakaista vuoroa päivässä Chicagosta Milwaukeehen.
+train.coach_about = Vuosien 1928–30 vakiovaunut kaikissa muissa junissa: kiito-, pika- ja paikallisjunissa.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Tavaraveturi vuodelta 1941, ohjaamo keskellä, ostettu Oregon Electriciltä. Vetää tavarajunan Racineen ja takaisin: hidas lähtemään, vielä hitaampi pysähtymään.
+# Great Lakes: the naval station of that name.
+train.458_about = Veturin 459 sisar, ohjaamo kummassakin päässä. Vetää Great Lakesin hiilijunaa: noin 1 700 tonnia, nopeus 25 mph.
+train.455_about = Ajolanka- ja akkuveturi vuodelta 1927: kulkee akuillaan siellä, missä ajolankaa ei ole. Vetää Skokie Valleyn paikallista tavarajunaa.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = General Electricin 50 tonnin veturi, ohjaamo keskellä, miehistön kielellä ”pentu”. Vetää Zionin paikallista tavarajunaa: muutama vaunu ja jarruvaunu.
+train.cta_about = Ruuhkajuna 4000-sarjan vaunuista: Wilmettestä Evanstonin läpi, sitten pikajunana Loopille ja sen ympäri.
+train.camera_about = Ei omaa junaa: kävele tai lennä radan varrella missä ja milloin vain, samalla kun aikataulun junat kulkevat.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Käynnistetään simulaattoria: {route}…
+map.follow = asemat, kartat ja aikataulu tulevat aivan kohta
+# After the names of the two ends of the run.
+map.start = {station} – lähtö
+map.destination = {station} – määränpää
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = juna
+map.you = sinä
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Ratakaavio: napsauta ensin lähtöasemaa, sitten määränpäätä.
+map.tap = Ratakaavio: napauta ensin lähtöasemaa, sitten määränpäätä.
+map.click_camera = Ratakaavio: napsauta asemaa, josta haluat aloittaa.
+map.tap_camera = Ratakaavio: napauta asemaa, josta haluat aloittaa.
+map.stops = Ratakaavio: tämän junan pysähdykset.
+map.wheel = Zoomaa rullalla, siirrä vetämällä.
+map.pinch = Zoomaa nipistämällä, siirrä vetämällä.
+map.north = {from} – {to}, {n} mailia pohjoiseen.
+map.south = {from} – {to}, {n} mailia etelään.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Kadut ja rakennukset © OpenStreetMapin tekijät.
+map.credit_both = Kadut ja rakennukset © OpenStreetMapin tekijät ja Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = rulla: zoomaa · veto: siirrä · M: sulje
+map.run_pinch = nipistys: zoomaa · veto: siirrä
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Välilyönti
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = teho
+keys.brake = jarru
+# The emergency brake.
+keys.emergency = hätäjarru
+keys.horn = torvi tai pilli
+keys.bell = soittokello
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = ohjaamon vaihto (paikallaan)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = kamera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = kameralento
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = hiiren oikea: katsele ({key}: eteen)
+keys.map = kartta
+keys.sound = ääni
+# Begins the run again.
+keys.restart = aloita alusta
+keys.menu = valikko
+keys.card = aikataulu
+keys.settings = asetukset
+keys.about = tietoja
+keys.full_screen = koko näyttö
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = liiku
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = alas, ylös
+# Held down, the camera moves faster.
+keys.faster = nopeammin
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = hiiren oikea: katsele ({key}: radan suuntaan)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = hiiren oikea: katsele
+keys.focus = katse junaan
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = kierrä junaa
+keys.orbit_off = lopeta kierto
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = ympäri
+keys.under_over = alemmas, ylemmäs
+keys.closer_farther = lähemmäs, kauemmas
+keys.look_orbit = hiiren oikea: kierrä
+# Takes the free camera back to the station it started from.
+keys.back_station = takaisin asemalle
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = alkuasento
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = takaisin ajamaan
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Teho
+pad.brake = Jarru
+pad.emergency = Hätäjarru
+pad.horn = Torvi tai pilli
+pad.bell = Soittokello
+pad.camera = Kamera
+pad.fly = Kameralento
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Katse junaan
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Kierrä junaa
+pad.ends = Ohjaamon vaihto
+pad.map = Kartta
+pad.sound = Ääni
+pad.restart = Aloita alusta
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Alkuasento
+pad.menu = Valikko
+pad.card = Aikataulu
+pad.settings = Asetukset
+pad.about = Tietoja
+pad.full_screen = Koko näyttö
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Eteen
+pad.back = Taakse
+pad.left = Vasemmalle
+pad.right = Oikealle
+pad.up = Ylös
+pad.down = Alas
+pad.faster = Nopeammin
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = teho
+pad.brake_word = jarru
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Ohje
+# Headings over the two lists of keys or buttons.
+help.train = Junan ajaminen
+help.camera = Vapaa kamera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = Muissa näkymissä kuin ohjaamossa B aloittaa kameralennon: lennätät kameraa kulkevan junan vieressä vapaan kameran näppäimillä, ja juna säilyttää tehonsa tai jarrutuksensa. V kääntää katseen ohjaamoon. C panee kameran kiertämään sitä: A ja D ympäri, Q ja E alemmas ja ylemmäs, W ja S lähemmäs ja kauemmas. R palaa junan luo, B:llä ajat taas itse.
+help.note_pad = Vedä sormea kuvan poikki, kun haluat katsella ympärillesi; kaksoisnapautus kääntää katseen taas eteen. Muissa näkymissä kuin ohjaamossa neljä nuolta aloittaa kameralennon: lennätät kameraa kulkevan junan vieressä vapaan kameran painikkeilla, ja juna säilyttää tehonsa tai jarrutuksensa. Junapainike kääntää katseen ohjaamoon, planeettapainike panee kameran kiertämään sitä samoilla nuolilla. Kun haluat taas ajaa, napauta neljää nuolta uudelleen.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Tauko
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = teho {n} %
+hud.brake = jarru {n} %
+hud.coasting = rullaus
+hud.emergency = HÄTÄJARRUTUS
+hud.stopped = Pysähdyksissä: {station}
+hud.arrived = Perillä: {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} / {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = kaltevuus {n} %
+hud.next_stop = seuraava pysähdys: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = seuraava pysähdys {distance} päässä
+hud.track_end = tähän asti rakennetun radan pää
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = pysähdyksiä tehty: {n}
+hud.bound_for = määränpää: {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = ajo päättynyt – Esc: valikko
+hud.complete_turning = ajo päättynyt – ohjaamon vaihto {n} s kuluttua, uusi määränpää: {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = enintään {n} mph
+hud.limit_over = YLINOPEUS: enintään {n} mph
+hud.limit_none = ei nopeusrajoitusta
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {distance} päässä {n}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = opastin {distance} päässä: aja
+hud.signal_caution = opastin {distance} päässä: varo – juna kahden suojavälin päässä
+hud.signal_stop = opastin {distance} päässä: SEIS – juna seuraavalla suojavälillä
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} rataosaa
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = ohjaamo
+cam.behind = takaa
+cam.lineside = radan varrelta
+cam.front = edestä
+cam.broadside = sivulta
+cam.overhead = ylhäältä
+cam.front_seat = etuistuin
+cam.lounge = baarivaunu
+cam.own = oma näkymä
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = määränpää: {station}
+bar.near = lähellä: {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = aja
+hv.caution = varo: juna 2 suojavälin päässä
+hv.stop = seis: juna edessä suojavälillä
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = sitten enintään {n} mph
+hv.limit_now = voimassa nyt
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = MÄÄRÄYS
+# What {train} is in the orders: No. 420.
+order.train = Juna {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Aja {distance} päässä ohitusraiteelle ja odota siellä. {train} ohittaa sinut.
+order.siding_here = Aja tästä ohitusraiteelle ja odota siellä. {train} ohittaa sinut.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Olet poissa pääraiteelta. Odota tässä. {train} ohittaa sinut.
+order.proceed = {train} on ohittanut sinut. Jatka, kun opastin näyttää ”aja”.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Pääraide vapaa. Aja ulos ratapihalta nopeudella 10 mph: pääraide {distance} päässä.
+order.leave_yard_now = Pääraide vapaa. Aja ulos ratapihalta nopeudella 10 mph.
+order.hold_train = Odota ratapihalla. {train} on tulossa pääraidetta pitkin.
+order.hold = Odota ratapihalla. Pääraide ei ole vapaa.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Ratapihan vaihde {distance} päässä. Hidasta sitä varten nopeuteen 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Aja raiteenvaihtopaikan ohi: vielä {distance}, sitten pysähdy.
+order.crossover_stop = Raiteenvaihtopaikka ohitettu. Pysähdy tähän.
+order.back = Peruuta raiteenvaihtopaikan läpi (teho vie junaa nyt taaksepäin): vielä {distance}, sitten pysähdy.
+order.back_stop = Vaihde ohitettu. Pysähdy tähän.
+order.yard_track = Aja ratapihan raiteelle nopeudella 10 mph. Pysähdy {distance} päässä.
+order.yard_track_stop = Pysähdy tähän: olet ratapihan raiteella.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = {train} ohittaa sinut: aja {distance} päässä ohitusraiteelle ja odota siellä
+hud.order_wait = {train} ohittaa sinut: olet poissa pääraiteelta, odota ohitusraiteella
+hud.order_proceed = {train} on ohittanut sinut: jatka, kun opastin näyttää ”aja”
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = JUNA KÄÄNTYY
+turn.south = ajetaan etelään keskiraiteelle
+turn.walk = kuljettaja kävelee junan läpi toiseen ohjaamoon
+# The road: the way set and clear for the train.
+turn.wait = toisessa ohjaamossa; odotetaan kulkutietä pohjoisen suunnan laiturille
+turn.north = tullaan pohjoisen suunnan laiturille: kun juna pysähtyy, se on sinun
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Aikataulu
+card.show = Näytä aikataulu
+card.hide = Piilota aikataulu
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Juna {n} – {what}
+card.limited = Kiitojuna
+card.express = Pikajuna
+card.local = Paikallisjuna
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Vapaa ajo – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = ASEMA
+card.due = AIKA
+card.actual = TOTEUMA
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = MATKAA
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = lähti
+card.leaves_in = lähtöön {time}
+card.due_out = lähde nyt!
+# A station where the train has stopped.
+card.on_time = ajallaan
+card.late = +{time}
+card.early = −{time}
+# A station still to come: time still to go; time since it was due.
+card.in = vielä {time}
+card.overdue = {time} myöhässä
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = tässä
+card.stopped = pysähtyi
+card.passed = ohitettu
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Pohjois-eteläliikenne, 1.8.1949
+card.timetable = Aikataulu G-54
+card.no_timetable = Ei aikataulua
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Sulje
+about.heading = Tietoja
+# Under the text. {date} is the day this version was published.
+about.version = Versio {version}, julkaistu {date}
+# The same where the day is not known.
+about.version_only = Versio {version}
+about.failed = Tiedostoa about.md ei voitu ladata.
+news.heading = Uutiset
+news.failed = Tiedostoa news.md ei voitu ladata.
+
+
+# === Settings ===
+
+set.heading = Asetukset
+
+# --- Graphics
+set.graphics = Grafiikka
+set.quality = Grafiikan laatu
+# The four places of the slider, their names side by side over it.
+set.low = Matala
+set.medium = Keskitaso
+set.high = Korkea
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Matala
+set.medium_short = Keski
+set.high_short = Korkea
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Muistia käytössä: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Maisema rakennetaan uudelleen, kun painat ”Valmis” (laatu: {level}).
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Rakennetaan maisemaa uudelleen (laatu: {level})…
+set.quality_built = Grafiikan laatu: {level}. Maisema on rakennettu uudelleen.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Realistiset ajovalot – oma juna
+set.beam_others = Realistiset ajovalot – muut junat
+
+# --- Audio
+set.audio = Ääni
+set.sound = Äänet
+set.music = Valikkomusiikki
+# The sliders beside those two, as they are read out.
+set.sound_volume = Yleinen äänenvoimakkuus
+set.music_volume = Musiikin voimakkuus
+
+# --- Display: what is shown over the picture and in it
+set.display = Näyttö
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Kieli
+set.language_auto = Automaattinen
+# Small, under it, when another language is chosen during a run.
+set.language_later = Tulee voimaan, kun sivu ladataan seuraavan kerran.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Vakio-HUD
+set.high_vis = Suuri HUD
+set.clock = Kellonaika ja päivä
+# Green strips on the track that show where the train is to stop.
+set.stops = Pysähdysalueet
+# Boards with names in the picture.
+set.names_stations = Asemien nimet
+set.names_landmarks = Maamerkkien nimet
+set.names_parks = Puistojen ja hautausmaiden nimet
+set.names_water = Vesistöjen nimet
+set.names_towers = Asetinlaitetornien nimet
+
+# --- Simulation
+set.simulation = Simulaatio
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = 'L'-junien määrä
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Vähäinen
+set.traffic_medium = Kohtalainen
+set.traffic_real = Realistinen
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Muutos näkyy vähitellen seuraavien minuuttien aikana, ei heti.
+set.traffic_waits = 'L'-junat sijoitetaan uudelleen, kun painat ”Valmis” (määrä: {level}).
+set.traffic_none = Vapaassa ajossa ei kulje muita junia: tämä koskee aikataulun mukaisia ajoja ja vapaata kameraa.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = 'L'-junat sijoitettu uudelleen (määrä: {level}).
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Rakennukset
+set.stood = Miksi oletamme, että paikalla oli rakennus
+set.stood_records = Rakennusvuosi virallisista rekistereistä
+set.stood_district = Alue oli jo rakennettu
+set.stood_photographs = Näkyy aikakauden ilmakuvissa
+set.stood_map = Näkyy aikakauden kartassa
+set.stood_written = Kirjalliset lähteet
+set.stood_assumed = Oletettu
+set.shape = Mihin sen muoto perustuu
+set.shape_outline = Nykyinen pohjamuoto
+set.shape_records = Tyyppi virallisista rekistereistä
+set.shape_measured = Mitattu ilmakuvista
+set.shape_photographs = Valokuvat
+set.shape_drawings = Piirustukset
+set.shape_descriptions = Kuvaukset
+set.shape_rebuilt = Rekonstruktiot
+
+# The two buttons at the foot of the panel.
+set.show_all = Näytä kaikki rakennukset
+set.done = Valmis
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Peruuta
+pick.done = Valmis
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Versio {new} on ilmestynyt (sinulla on {old}).
+update.refresh = Päivitä
+# The cross that puts the bar away (read out).
+update.later = Ei nyt
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} kuvaa sekunnissa, pisin {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = sivu {page} ms, näytönohjain {card} ms
+rate.work_page = sivu {page} ms, näytönohjain: ei tietoa
+# {size} is the picture's width and height.
+rate.drawn = {n} piirtokutsua, {m} milj. kolmiota, {size}

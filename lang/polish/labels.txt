@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Polski
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = pl
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} AM
+time.pm = {time} PM
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}a
+time.pm_card = {time}p
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = AM
+time.pm_alone = PM
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Symulator kolei Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Start
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Ustawienia
+title.help = Pomoc
+title.news = Nowości
+title.about = O grze
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Nowości, jeszcze nieprzeczytane
+# Small, at the foot. {version} is 0.3.11.
+title.version = wersja {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Włącz/wyłącz dźwięk
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Wczytywanie…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Pobieranie symulatora…
+loading.start = Uruchamianie symulatora…
+loading.landmarks = Stawianie znanych budowli…
+loading.line = Budowanie linii…
+loading.view = Rysowanie pierwszego widoku…
+# {error} is the browser's own message.
+loading.failed = Nie udało się wczytać symulatora: {error}.
+# The button under that message: back to the chooser.
+loading.back = Wróć do menu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Do działania potrzebny jest WebGL 2.
+loading.no_maps = Nie udało się wczytać pliku maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Wróć na ekran tytułowy
+menu.back_run = Wróć do jazdy
+menu.back_camera = Wróć do kamery
+menu.settings = Ustawienia
+menu.about = O grze
+# Heading over the list of trains.
+menu.train = Wybierz pociąg
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Więcej pociągów
+menu.more_read = Niżej jest więcej pociągów: przewiń w dół
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = wersja {version} · zbudowany odcinek: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Trasa
+menu.timetable = Rozkład jazdy z 5 czerwca 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Pociągi towarowe (godziny szacunkowe)
+# The station to start from, and the one to run to.
+menu.from = Skąd
+menu.to = Dokąd
+menu.date = Data
+menu.time = Godzina
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – wybierz na mapie lub tutaj –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Jazda swobodna – dowolne stacje, dowolna pora
+menu.free_only = Tylko jazda swobodna: nie udało się wczytać rozkładu jazdy (odśwież stronę, aby spróbować ponownie)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · nr {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} nr {n} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · nr {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = ekspres
+menu.kind_express = pospieszny
+menu.kind_local = osobowy
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Boczniki pola silników podłączone (próba z 21 grudnia 1950: ok. 105 mph na poziomym torze)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Założone w składzie 801-802 podczas naprawy ukończonej 21 grudnia 1950; tego samego popołudnia pociąg przekroczył 111 mph. Zaraz potem je odłączono.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = zima
+season.spring = wiosna
+season.summer = lato
+season.fall = jesień
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = czas centralny standardowy
+zone.daylight = czas centralny letni
+zone.war = czas centralny wojenny
+menu.sun = wschód słońca {rise} · zachód {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Rozpocznij jazdę
+menu.start_camera = Zacznij tutaj
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Pokaż całą linię
+menu.show_run = Pokaż wybrany odcinek
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Wybierz, skąd ruszasz.
+menu.hint_to = Teraz wybierz, dokąd jedziesz.
+menu.hint_camera = Wybierz stację początkową na mapie lub z listy: widok zacznie się nad jej torem. Twój pociąg zostaje w zajezdni, a pociągi z rozkładu kursują.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Po pętli Loop pociągi jeżdżą tylko w jedną stronę: na północ przez Wabash i Lake, na południe przez Wells i Van Buren. Wybierz stacje po stronie zgodnej z kierunkiem jazdy.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Pociąg nr {n} kursuje tylko w niedziele.
+menu.not_sunday = Pociąg nr {n} nie kursuje w niedziele.
+menu.not_weekend = Pociąg nr {n} nie kursuje w soboty i niedziele.
+menu.only_saturday = Pociąg nr {n} kursuje tylko w soboty.
+menu.only_weekend = Pociąg nr {n} kursuje tylko w soboty i niedziele.
+menu.only_daylight = Pociąg nr {n} kursuje tylko wtedy, gdy obowiązuje czas letni.
+menu.not_daylight = Pociąg nr {n} nie kursuje, gdy obowiązuje czas letni.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Stalowe wagony serii 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Lokomotywa {n}
+train.camera = Swobodna kamera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Przegubowe, opływowe składy z 1941 roku: pięć kursów dziennie w każdą stronę między Chicago a Milwaukee.
+train.coach_about = Typowe wagony z lat 1928–30 we wszystkich innych pociągach: ekspresach, pospiesznych i osobowych.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Lokomotywa towarowa z kabiną pośrodku, z 1941 roku, dawniej na Oregon Electric. Jeździ do Racine i z powrotem: ciężko rusza, jeszcze ciężej staje.
+# Great Lakes: the naval station of that name.
+train.458_about = Bliźniaczka 459, ale z kabiną na każdym końcu. Ciągnie pociąg z węglem dla bazy Great Lakes: jakieś 1700 ton przy 25 mph.
+train.455_about = Lokomotywa sieciowo-akumulatorowa z 1927 roku: tam, gdzie nie ma sieci, jedzie na akumulatorach. Prowadzi lokalny pociąg towarowy na Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = 50-tonowy „szczeniak”, jak mówią załogi: lokomotywa General Electric z kabiną pośrodku. Prowadzi pociąg zdawczy do Zion: kilka wagonów i brankard.
+train.cta_about = Pociąg godzin szczytu z wagonów serii 4000: z Wilmette przez Evanston, potem bez zatrzymań do pętli Loop i dookoła niej.
+train.camera_about = Bez własnego pociągu: chodź lub lataj wzdłuż całej linii o dowolnej porze, a wokół kursują pociągi z rozkładu.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Uruchamianie symulatora na trasie {route}…
+map.follow = stacje, mapy i rozkład jazdy pojawią się za chwilę
+# After the names of the two ends of the run.
+map.start = {station} – start
+map.destination = {station} – cel
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = pociąg
+map.you = tu jesteś
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Schemat: kliknij stację początkową, potem końcową.
+map.tap = Schemat: dotknij stacji początkowej, potem końcowej.
+map.click_camera = Schemat: kliknij stację, na której chcesz zacząć.
+map.tap_camera = Schemat: dotknij stacji, na której chcesz zacząć.
+map.stops = Schemat: postoje tego pociągu.
+map.wheel = Kółkiem zbliżasz i oddalasz, przeciąganiem przesuwasz.
+map.pinch = Dwoma palcami zbliżasz, jednym przesuwasz.
+map.north = {from} – {to}, {n} mi na północ.
+map.south = {from} – {to}, {n} mi na południe.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Ulice i budynki © współtwórcy OpenStreetMap.
+map.credit_both = Ulice i budynki © współtwórcy OpenStreetMap oraz Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = kółko: powiększenie · przeciąganie: przesuwanie · M: zamknij
+map.run_pinch = dwa palce: powiększenie · przeciąganie: przesuwanie
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Spacja
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = moc
+keys.brake = hamulec
+# The emergency brake.
+keys.emergency = hamowanie nagłe
+keys.horn = syrena/gwizdawka
+keys.bell = dzwon
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = zmiana kabiny (postój)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = kamera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = lot kamery
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = prawy przycisk: widok ({key} wprost)
+keys.map = mapa
+keys.sound = dźwięk
+# Begins the run again.
+keys.restart = od nowa
+keys.menu = menu
+keys.card = rozkład jazdy
+keys.settings = ustawienia
+keys.about = o grze
+keys.full_screen = pełny ekran
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = ruch
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = w dół, w górę
+# Held down, the camera moves faster.
+keys.faster = szybciej
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = prawy przycisk: widok ({key} wzdłuż linii)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = prawy przycisk: widok
+keys.focus = widok na pociąg
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = orbita
+keys.orbit_off = koniec orbity
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = dookoła
+keys.under_over = dołem, górą
+keys.closer_farther = bliżej, dalej
+keys.look_orbit = prawy przycisk: dookoła
+# Takes the free camera back to the station it started from.
+keys.back_station = powrót na stację
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = pozycja początkowa
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = powrót do jazdy
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Moc
+pad.brake = Hamulec
+pad.emergency = Hamowanie nagłe
+pad.horn = Syrena lub gwizdawka
+pad.bell = Dzwon
+pad.camera = Kamera
+pad.fly = Lot kamery
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Widok na pociąg
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Orbita wokół pociągu
+pad.ends = Zmiana kabiny
+pad.map = Mapa
+pad.sound = Dźwięk
+pad.restart = Od nowa
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Pozycja początkowa
+pad.menu = Menu
+pad.card = Rozkład jazdy
+pad.settings = Ustawienia
+pad.about = O grze
+pad.full_screen = Pełny ekran
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Do przodu
+pad.back = Do tyłu
+pad.left = W lewo
+pad.right = W prawo
+pad.up = W górę
+pad.down = W dół
+pad.faster = Szybciej
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = moc
+pad.brake_word = hamulec
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Pomoc
+# Headings over the two lists of keys or buttons.
+help.train = Prowadzenie pociągu
+help.camera = Swobodna kamera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = W każdym widoku poza kabiną klawisz B pozwala latać kamerą obok jadącego pociągu, klawiszami swobodnej kamery; pociąg utrzymuje ustawioną moc lub hamowanie. V kieruje kamerę na kabinę. C wprowadza ją na orbitę: A i D prowadzą dookoła, Q i E dołem i górą, W i S bliżej i dalej. R wraca do pociągu, B do jazdy.
+help.note_pad = Przeciągnięcie palcem po obrazie obraca widok; dwa stuknięcia znów ustawiają go na wprost. W każdym widoku poza kabiną przycisk z czterema strzałkami pozwala latać kamerą obok jadącego pociągu, przyciskami swobodnej kamery; pociąg utrzymuje ustawioną moc lub hamowanie. Przycisk z pociągiem kieruje kamerę na kabinę, przycisk z planetą wprowadza ją na orbitę, sterowaną tymi samymi strzałkami. Naciśnij cztery strzałki jeszcze raz, aby wrócić do jazdy.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Pauza
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = moc {n}%
+hud.brake = hamulec {n}%
+hud.coasting = wybieg
+hud.emergency = HAMOWANIE NAGŁE
+hud.stopped = Postój: {station}
+hud.arrived = U celu: {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} z {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = pochylenie {n}%
+hud.next_stop = następny postój: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = następny postój za {distance}
+hud.track_end = koniec zbudowanego dotąd odcinka
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = zaliczone postoje: {n}
+hud.bound_for = kierunek: {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = koniec jazdy – Esc: menu
+hud.complete_turning = koniec jazdy – zmiana kabiny za {n} s, kierunek: {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = ograniczenie do {n} mph
+hud.limit_over = ZA SZYBKO: ograniczenie do {n} mph
+hud.limit_none = bez ograniczenia prędkości
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} za {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = semafor za {distance}: wolna droga
+hud.signal_caution = semafor za {distance}: uwaga, pociąg dwa odstępy dalej
+hud.signal_stop = semafor za {distance}: STÓJ, pociąg na następnym odstępie
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = sekcje: {n}
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = kabina
+cam.behind = z tyłu
+cam.lineside = przy torze
+cam.front = z przodu
+cam.broadside = z boku
+cam.overhead = z góry
+cam.front_seat = przedni fotel
+cam.lounge = wagon barowy
+cam.own = własna
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = kierunek: {station}
+bar.near = w pobliżu: {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = wolna droga
+hv.caution = uwaga: pociąg dwa odstępy dalej
+hv.stop = stój: pociąg na następnym odstępie
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = dalej ograniczenie do {n} mph
+hv.limit_now = teraz obowiązuje
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ROZKAZ
+# What {train} is in the orders: No. 420.
+order.train = nr {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Za {distance} zjedź na tor boczny i tam czekaj. Wyprzedzi cię pociąg {train}.
+order.siding_here = Tutaj zjedź na tor boczny i na nim czekaj. Wyprzedzi cię pociąg {train}.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Tor główny zwolniony. Przepuść tu pociąg {train}.
+order.proceed = Pociąg {train} przejechał. Ruszaj, gdy semafor wskaże wolną drogę.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Tor główny wolny. Wyjedź ze stacji towarowej z prędkością 10 mph: tor główny za {distance}.
+order.leave_yard_now = Tor główny wolny. Wyjedź ze stacji towarowej z prędkością 10 mph.
+order.hold_train = Czekaj na stacji towarowej. Torem głównym pojedzie pociąg {train}.
+order.hold = Czekaj na stacji towarowej. Tor główny jest zajęty.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Zwrotnica stacji towarowej za {distance}. Zwolnij przed nią do 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Miń przejście rozjazdowe: jeszcze {distance}, potem stań.
+order.crossover_stop = Przejście rozjazdowe minięte. Stań tutaj.
+order.back = Cofaj przez przejście rozjazdowe (moc cofa teraz pociąg): jeszcze {distance}, potem stań.
+order.back_stop = Zwrotnica minięta. Stań tutaj.
+order.yard_track = Wjedź na tor stacji towarowej z prędkością 10 mph. Stań za {distance}.
+order.yard_track_stop = Stań tutaj: to tor stacji towarowej.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = za {distance} zjedź na tor boczny i tam czekaj: wyprzedzi cię pociąg {train}
+hud.order_wait = tor główny zwolniony: na torze bocznym przepuść pociąg {train}
+hud.order_proceed = pociąg {train} przejechał: ruszaj, gdy semafor wskaże wolną drogę
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = ZMIANA KIERUNKU
+turn.south = przejazd na południe na tor środkowy
+turn.walk = maszynista przechodzi do drugiej kabiny
+# The road: the way set and clear for the train.
+turn.wait = w drugiej kabinie; czeka na wolną drogę do peronu w kierunku północnym
+turn.north = wjazd na peron w kierunku północnym: po zatrzymaniu pociąg jest twój
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Rozkład jazdy
+card.show = Pokaż kartę rozkładu jazdy
+card.hide = Schowaj kartę rozkładu jazdy
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Pociąg nr {n} – {what}
+card.limited = Ekspres
+card.express = Pospieszny
+card.local = Osobowy
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Jazda swobodna – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STACJA
+card.due = PLAN
+card.actual = WYKONANIE
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = ODLEGŁOŚĆ
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = odjechał
+card.leaves_in = odjazd za {time}
+card.due_out = pora odjazdu
+# A station where the train has stopped.
+card.on_time = planowo
+card.late = opóźn. {time}
+card.early = {time} przed czasem
+# A station still to come: time still to go; time since it was due.
+card.in = za {time}
+card.overdue = {time} po czasie
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = tutaj
+card.stopped = był postój
+card.passed = minięta
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Linia North-South, 1 sierpnia 1949
+card.timetable = Rozkład jazdy G-54
+card.no_timetable = Bez rozkładu jazdy
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Zamknij
+about.heading = O grze
+# Under the text. {date} is the day this version was published.
+about.version = Wersja {version}, opublikowana {date}
+# The same where the day is not known.
+about.version_only = Wersja {version}
+about.failed = Nie udało się wczytać pliku about.md.
+news.heading = Nowości
+news.failed = Nie udało się wczytać pliku news.md.
+
+
+# === Settings ===
+
+set.heading = Ustawienia
+
+# --- Graphics
+set.graphics = Grafika
+set.quality = Jakość renderowania
+# The four places of the slider, their names side by side over it.
+set.low = Niska
+set.medium = Średnia
+set.high = Wysoka
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Niska
+set.medium_short = Śred.
+set.high_short = Wysoka
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Zajęta pamięć: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Po naciśnięciu „Gotowe” scena zostanie zbudowana od nowa. Jakość: {level}.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Budowanie sceny od nowa, jakość: {level}…
+set.quality_built = Jakość renderowania: {level}. Scena zbudowana od nowa.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Realistyczne reflektory – twój pociąg
+set.beam_others = Realistyczne reflektory – inne pociągi
+
+# --- Audio
+set.audio = Audio
+set.sound = Dźwięk
+set.music = Muzyka w menu
+# The sliders beside those two, as they are read out.
+set.sound_volume = Głośność ogólna
+set.music_volume = Głośność muzyki
+
+# --- Display: what is shown over the picture and in it
+set.display = Wyświetlanie
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Język
+set.language_auto = Automatycznie
+# Small, under it, when another language is chosen during a run.
+set.language_later = Zmiana zadziała po ponownym wczytaniu strony.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Standardowy HUD
+set.high_vis = HUD z dużymi cyframi
+set.clock = Godzina i data
+# Green strips on the track that show where the train is to stop.
+set.stops = Miejsca zatrzymania
+# Boards with names in the picture.
+set.names_stations = Nazwy stacji
+set.names_landmarks = Nazwy znanych budowli
+set.names_parks = Nazwy parków i cmentarzy
+set.names_water = Nazwy wód
+set.names_towers = Nazwy nastawni
+
+# --- Simulation
+set.simulation = Symulacja
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Ruch pociągów „L”
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Mały
+set.traffic_medium = Średni
+set.traffic_real = Realistyczny
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Zmiana następuje stopniowo w ciągu kilku minut, nie od razu.
+set.traffic_waits = Po naciśnięciu „Gotowe” pociągi „L” zostaną rozstawione od nowa. Ruch: {level}.
+set.traffic_none = W jeździe swobodnej nie ma innych pociągów: to ustawienie dotyczy jazdy według rozkładu i swobodnej kamery.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Pociągi „L” rozstawione od nowa. Ruch: {level}.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Budynki
+set.stood = Dlaczego przyjmujemy, że budynek tam stał
+set.stood_records = Datowany według rejestrów publicznych
+set.stood_district = Jego okolica była zabudowana
+set.stood_photographs = Widoczny na zdjęciach lotniczych z epoki
+set.stood_map = Na mapie z epoki
+set.stood_written = Źródła pisane
+set.stood_assumed = Przypuszczenie
+set.shape = Na czym opiera się jego kształt
+set.shape_outline = Dzisiejszy obrys
+set.shape_records = Typ z rejestrów publicznych
+set.shape_measured = Pomiar na zdjęciach lotniczych
+set.shape_photographs = Zdjęcia
+set.shape_drawings = Rysunki
+set.shape_descriptions = Opisy
+set.shape_rebuilt = Rekonstrukcje
+
+# The two buttons at the foot of the panel.
+set.show_all = Pokaż wszystkie budynki
+set.done = Gotowe
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Anuluj
+pick.done = Gotowe
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Wyszła wersja {new} (ta to {old}).
+update.refresh = Odśwież
+# The cross that puts the bar away (read out).
+update.later = Nie teraz
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} kl./s, najdłuższa klatka {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = strona {page} ms, grafika {card} ms
+rate.work_page = strona {page} ms, grafika: brak danych
+# {size} is the picture's width and height.
+rate.drawn = wywołania: {n}, trójkąty: {m} mln, {size}

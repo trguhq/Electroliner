@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Tiếng Việt
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = vi
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} SA
+time.pm = {time} CH
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}SA
+time.pm_card = {time}CH
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = SA
+time.pm_alone = CH
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Mô phỏng đường sắt Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Bắt đầu
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Cài đặt
+title.help = Trợ giúp
+title.news = Tin tức
+title.about = Giới thiệu
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Tin tức, có tin chưa đọc
+# Small, at the foot. {version} is 0.3.11.
+title.version = phiên bản {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Bật/tắt âm thanh
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Đang tải…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Đang tải trình mô phỏng…
+loading.start = Đang khởi động trình mô phỏng…
+loading.landmarks = Đang dựng các công trình nổi bật…
+loading.line = Đang đặt đường ray…
+loading.view = Đang vẽ khung cảnh đầu tiên…
+# {error} is the browser's own message.
+loading.failed = Không tải được trình mô phỏng: {error}.
+# The button under that message: back to the chooser.
+loading.back = Về menu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Cần có WebGL 2.
+loading.no_maps = Không tải được maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Về màn hình chính
+menu.back_run = Quay lại lái tàu
+menu.back_camera = Quay lại camera
+menu.settings = Cài đặt
+menu.about = Giới thiệu
+# Heading over the list of trains.
+menu.train = Chọn tàu để lái
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Xem thêm tàu
+menu.more_read = Còn tàu ở bên dưới: cuộn xuống
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = phiên bản {version} · đường ray đã dựng: {from} đến {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Tuyến
+menu.timetable = Bảng giờ tàu ngày 5/6/1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Chuyến tàu hàng (giờ phỏng đoán)
+# The station to start from, and the one to run to.
+menu.from = Ga đi
+menu.to = Ga đến
+menu.date = Ngày
+menu.time = Giờ
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — chọn trên bản đồ hoặc tại đây —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Chạy tự do — ga nào, giờ nào cũng được
+menu.free_only = Chỉ chạy tự do được: không tải được bảng giờ tàu (hãy tải lại trang)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · Tàu {n} · {from} → {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · Tàu {kind} {n} · {from} → {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · Tàu {n}, {name} · {from} → {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = tốc hành
+menu.kind_express = nhanh
+menu.kind_local = thường
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Giảm yếu từ trường (chạy thử ngày 21/12/1950: khoảng 105 mph trên đường bằng)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Được lắp cho đoàn tàu 801-802 trong đợt đại tu xong ngày 21/12/1950; ngay chiều hôm đó tàu vượt 111 mph. Liền sau đó lại bị ngắt.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = mùa đông
+season.spring = mùa xuân
+season.summer = mùa hè
+season.fall = mùa thu
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = Giờ chuẩn miền Trung (Mỹ)
+zone.daylight = Giờ mùa hè miền Trung (Mỹ)
+zone.war = Giờ thời chiến miền Trung (Mỹ)
+menu.sun = mặt trời mọc {rise} · lặn {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Khởi hành
+menu.start_camera = Bắt đầu tại đây
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Xem toàn tuyến
+menu.show_run = Xem chặng đã chọn
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Hãy chọn ga đi.
+menu.hint_to = Tiếp theo, hãy chọn ga đến.
+menu.hint_camera = Chọn ga bắt đầu trên bản đồ hoặc trong danh sách: góc nhìn sẽ mở ra ngay trên đường ray của ga đó. Tàu của bạn nằm lại trong xưởng, các tàu theo bảng giờ vẫn chạy.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Tàu chỉ chạy quanh Loop theo một chiều: đi hướng bắc qua Wabash và Lake, đi hướng nam qua Wells và Van Buren. Hãy chọn ga ở phía hợp với hướng đi.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Tàu {n} chỉ chạy Chủ Nhật.
+menu.not_sunday = Tàu {n} không chạy Chủ Nhật.
+menu.not_weekend = Tàu {n} không chạy thứ Bảy và Chủ Nhật.
+menu.only_saturday = Tàu {n} chỉ chạy thứ Bảy.
+menu.only_weekend = Tàu {n} chỉ chạy thứ Bảy và Chủ Nhật.
+menu.only_daylight = Tàu {n} chỉ chạy trong thời gian áp dụng giờ mùa hè.
+menu.not_daylight = Tàu {n} không chạy trong thời gian áp dụng giờ mùa hè.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Toa khách thép, loạt 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Đầu máy {n}
+train.camera = Camera tự do
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Đoàn tàu khớp nối dáng khí động học ra đời năm 1941: mỗi ngày năm chuyến khứ hồi Chicago – Milwaukee.
+train.coach_about = Toa tiêu chuẩn đóng năm 1928–1930, chạy mọi chuyến còn lại: tốc hành, nhanh và thường.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Đầu máy chở hàng đời 1941, buồng lái ở giữa, mua lại của Oregon Electric. Kéo chuyến khứ hồi Racine (Racine turn): lấy đà chậm, dừng còn chậm hơn.
+# Great Lakes: the naval station of that name.
+train.458_about = Anh em sinh đôi của 459, mỗi đầu một buồng lái. Kéo tàu than Great Lakes: khoảng 1.700 tấn, tốc độ 25 dặm/giờ.
+train.455_about = Đầu máy đời 1927 chạy bằng cả dây điện trên không lẫn ắc quy: nơi không có dây thì dùng ắc quy. Kéo tàu hàng địa phương Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = Đầu máy 50 tấn của General Electric, buồng lái ở giữa, được các tổ lái gọi là “pup” (chó con). Kéo tàu hàng dọc đường Zion: vài toa hàng và một toa trưởng tàu.
+train.cta_about = Tàu giờ cao điểm gồm các toa loạt 4000: từ Wilmette qua Evanston, rồi chạy tốc hành vào Loop và đi trọn một vòng.
+train.camera_about = Không lái tàu: đi bộ hoặc bay tới bất cứ đâu dọc tuyến, vào bất cứ giờ nào, trong khi các tàu theo bảng giờ vẫn chạy.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Đang khởi động trình mô phỏng trên {route}…
+map.follow = ga, bản đồ và bảng giờ tàu sẽ hiện ra ngay
+# After the names of the two ends of the run.
+map.start = {station} — ga đi
+map.destination = {station} — ga đến
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = tàu
+map.you = bạn ở đây
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Sơ đồ: nhấp vào ga đi, rồi nhấp vào ga đến.
+map.tap = Sơ đồ: chạm vào ga đi, rồi chạm vào ga đến.
+map.click_camera = Sơ đồ: nhấp vào một ga để bắt đầu từ đó.
+map.tap_camera = Sơ đồ: chạm vào một ga để bắt đầu từ đó.
+map.stops = Sơ đồ: các ga tàu này dừng.
+map.wheel = Lăn chuột để thu phóng, kéo để di chuyển.
+map.pinch = Chụm hai ngón để thu phóng, kéo để di chuyển.
+map.north = {from} đến {to}, {n} dặm theo hướng bắc.
+map.south = {from} đến {to}, {n} dặm theo hướng nam.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Đường phố và nhà cửa © những người đóng góp vào OpenStreetMap.
+map.credit_both = Đường phố và nhà cửa © Microsoft và những người đóng góp vào OpenStreetMap.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = lăn chuột để thu phóng · kéo để di chuyển · M để đóng
+map.run_pinch = chụm để thu phóng · kéo để di chuyển
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Space
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = tăng tốc
+keys.brake = phanh
+# The emergency brake.
+keys.emergency = phanh khẩn cấp
+keys.horn = còi
+keys.bell = chuông
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = đổi buồng lái (khi tàu đứng)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = góc nhìn
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = camera bay
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = kéo chuột phải: nhìn ({key} thẳng)
+keys.map = bản đồ
+keys.sound = âm thanh
+# Begins the run again.
+keys.restart = chạy lại
+keys.menu = menu
+keys.card = giờ tàu
+keys.settings = cài đặt
+keys.about = giới thiệu
+keys.full_screen = toàn màn hình
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = di chuyển
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = xuống, lên
+# Held down, the camera moves faster.
+keys.faster = nhanh
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = kéo chuột phải: nhìn ({key} dọc tuyến)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = kéo chuột phải: nhìn
+keys.focus = nhìn tàu
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = quay quanh
+keys.orbit_off = ngừng quay quanh
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = đi quanh
+keys.under_over = xuống, lên
+keys.closer_farther = lại gần, ra xa
+keys.look_orbit = kéo chuột phải: đi quanh
+# Takes the free camera back to the station it started from.
+keys.back_station = về lại ga
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = vị trí đầu
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = lái tiếp
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Tăng tốc
+pad.brake = Phanh
+pad.emergency = Phanh khẩn cấp
+pad.horn = Còi
+pad.bell = Chuông
+pad.camera = Đổi góc nhìn
+pad.fly = Camera bay
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Nhìn vào tàu
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Quay quanh tàu
+pad.ends = Đổi buồng lái
+pad.map = Bản đồ
+pad.sound = Âm thanh
+pad.restart = Chạy lại
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Về vị trí đầu
+pad.menu = Menu
+pad.card = Bảng giờ tàu
+pad.settings = Cài đặt
+pad.about = Giới thiệu
+pad.full_screen = Toàn màn hình
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Tiến
+pad.back = Lùi
+pad.left = Sang trái
+pad.right = Sang phải
+pad.up = Lên
+pad.down = Xuống
+pad.faster = Nhanh hơn
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = tăng tốc
+pad.brake_word = phanh
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Trợ giúp
+# Headings over the two lists of keys or buttons.
+help.train = Lái tàu
+help.camera = Camera tự do
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = Ở mọi góc nhìn trừ buồng lái, nhấn B để cho camera bay cạnh đoàn tàu đang chạy, dùng các phím của camera tự do; tàu giữ nguyên mức tăng tốc hoặc phanh. V nhìn vào buồng lái. C quay quanh buồng lái: A và D vòng sang trái, sang phải, Q và E xuống, lên, W và S lại gần, ra xa. R đưa camera về lại bên tàu, nhấn B lần nữa để lái tiếp.
+help.note_pad = Vuốt ngón tay trên hình để xoay góc nhìn; chạm hai lần để nhìn thẳng trở lại. Ở mọi góc nhìn trừ buồng lái, nút bốn mũi tên cho camera bay cạnh đoàn tàu đang chạy, dùng các nút của camera tự do; tàu giữ nguyên mức tăng tốc hoặc phanh. Nút hình tàu nhìn vào buồng lái, nút hình hành tinh quay quanh buồng lái bằng chính các mũi tên đó. Nhấn lại nút bốn mũi tên để lái tiếp.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Tạm dừng
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = tăng tốc {n}%
+hud.brake = phanh {n}%
+hud.coasting = chạy đà
+hud.emergency = PHANH KHẨN CẤP
+hud.stopped = Dừng tại {station}
+hud.arrived = Đã đến {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} / {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = độ dốc {n}%
+hud.next_stop = ga tiếp theo: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = ga tiếp theo: {distance}
+hud.track_end = hết đoạn đường ray đã dựng
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = số ga đã dừng: {n}
+hud.bound_for = đi {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = hết chuyến — nhấn Esc để về menu
+hud.complete_turning = hết chuyến — {n} giây nữa đổi buồng lái, đi {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = giới hạn {n} mph
+hud.limit_over = QUÁ TỐC ĐỘ: giới hạn {n} mph
+hud.limit_none = không giới hạn tốc độ
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} sau {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = tín hiệu sau {distance}: đường thông
+hud.signal_caution = tín hiệu sau {distance}: chú ý, có tàu cách hai phân khu
+hud.signal_stop = tín hiệu sau {distance}: DỪNG, có tàu ở phân khu trước
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} phân đoạn
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = buồng lái
+cam.behind = phía sau
+cam.lineside = cạnh đường ray
+cam.front = đầu tàu
+cam.broadside = bên hông
+cam.overhead = trên cao
+cam.front_seat = ghế đầu
+cam.lounge = toa quầy bar
+cam.own = tự chọn
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = đi {station}
+bar.near = gần {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = đường thông
+hv.caution = chú ý: có tàu cách hai phân khu
+hv.stop = dừng: có tàu ở phân khu trước
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = phía trước giới hạn {n} mph
+hv.limit_now = đang áp dụng
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = LỆNH
+# What {train} is in the orders: No. 420.
+order.train = Tàu {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Vào đường tránh sau {distance} và chờ ở đó. {train} sẽ vượt qua.
+order.siding_here = Vào đường tránh tại đây và chờ. {train} sẽ vượt qua.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Đã vào hẳn đường tránh. Chờ tại đây cho {train} đi qua.
+order.proceed = {train} đã đi qua. Chạy tiếp khi tín hiệu báo đường thông.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Đường chính đã thông. Rời bãi tàu ở tốc độ 10 mph: còn {distance} đến đường chính.
+order.leave_yard_now = Đường chính đã thông. Rời bãi tàu ở tốc độ 10 mph.
+order.hold_train = Chờ trong bãi tàu. {train} sắp chạy qua trên đường chính.
+order.hold = Chờ trong bãi tàu. Đường chính chưa thông.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Ghi vào bãi tàu sau {distance}. Giảm xuống 10 mph để qua ghi.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Chạy qua khỏi đường nối chéo: thêm {distance} nữa rồi dừng.
+order.crossover_stop = Đã qua khỏi đường nối chéo. Dừng tại đây.
+order.back = Lùi qua đường nối chéo (tăng tốc sẽ làm tàu lùi): thêm {distance} nữa rồi dừng.
+order.back_stop = Đã qua khỏi ghi. Dừng tại đây.
+order.yard_track = Vào đường trong bãi tàu ở tốc độ 10 mph. Dừng sau {distance}.
+order.yard_track_stop = Đã vào đường trong bãi tàu. Dừng tại đây.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = vào đường tránh sau {distance} và chờ ở đó: {train} sẽ vượt qua
+hud.order_wait = đã vào hẳn đường tránh: chờ {train} đi qua
+hud.order_proceed = {train} đã đi qua: chạy tiếp khi tín hiệu báo đường thông
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = TÀU ĐANG QUAY ĐẦU
+turn.south = chạy về hướng nam vào đường giữa
+turn.walk = lái tàu đang đi bộ sang buồng lái đầu kia
+# The road: the way set and clear for the train.
+turn.wait = đã ở buồng lái đầu kia; chờ mở đường vào sân ga hướng bắc
+turn.north = đang vào sân ga hướng bắc: khi tàu dừng, bạn lái tiếp
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Bảng giờ tàu
+card.show = Hiện bảng giờ tàu
+card.hide = Cất bảng giờ tàu
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Tàu {n} — {what}
+card.limited = Tốc hành
+card.express = Nhanh
+card.local = Thường
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Chạy tự do — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = GA
+card.due = DỰ KIẾN
+card.actual = THỰC TẾ
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = CÒN CÁCH
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = đã rời ga
+card.leaves_in = đi sau {time}
+card.due_out = đến giờ đi
+# A station where the train has stopped.
+card.on_time = đúng giờ
+card.late = trễ {time}
+card.early = sớm {time}
+# A station still to come: time still to go; time since it was due.
+card.in = sau {time}
+card.overdue = quá {time}
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = tại đây
+card.stopped = đã dừng
+card.passed = đã qua
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Tuyến Bắc – Nam, 1/8/1949
+card.timetable = Bảng giờ tàu G-54
+card.no_timetable = Không có bảng giờ tàu
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Đóng
+about.heading = Giới thiệu
+# Under the text. {date} is the day this version was published.
+about.version = Phiên bản {version}, phát hành ngày {date}
+# The same where the day is not known.
+about.version_only = Phiên bản {version}
+about.failed = Không tải được about.md.
+news.heading = Tin tức
+news.failed = Không tải được news.md.
+
+
+# === Settings ===
+
+set.heading = Cài đặt
+
+# --- Graphics
+set.graphics = Đồ họa
+set.quality = Chất lượng hình ảnh
+# The four places of the slider, their names side by side over it.
+set.low = Thấp
+set.medium = Trung bình
+set.high = Cao
+set.ultra = Tối đa
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Thấp
+set.medium_short = Vừa
+set.high_short = Cao
+set.ultra_short = Tối đa
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Bộ nhớ đang dùng: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Khung cảnh sẽ được dựng lại ở mức {level} khi bạn nhấn “Xong”.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Đang dựng lại khung cảnh ở mức {level}…
+set.quality_built = Chất lượng hình ảnh: {level}. Đã dựng lại khung cảnh.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Đèn pha chân thực – tàu của bạn
+set.beam_others = Đèn pha chân thực – các tàu khác
+
+# --- Audio
+set.audio = Âm thanh
+set.sound = Bật âm thanh
+set.music = Nhạc trong menu
+# The sliders beside those two, as they are read out.
+set.sound_volume = Âm lượng chung
+set.music_volume = Âm lượng nhạc
+
+# --- Display: what is shown over the picture and in it
+set.display = Hiển thị
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Ngôn ngữ
+set.language_auto = Tự động
+# Small, under it, when another language is chosen during a run.
+set.language_later = Có hiệu lực vào lần tải trang tới.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = HUD tiêu chuẩn
+set.high_vis = HUD chữ lớn
+set.clock = Giờ và ngày
+# Green strips on the track that show where the train is to stop.
+set.stops = Vị trí dừng tàu
+# Boards with names in the picture.
+set.names_stations = Tên ga
+set.names_landmarks = Tên công trình nổi bật
+set.names_parks = Tên công viên và nghĩa trang
+set.names_water = Tên sông hồ
+set.names_towers = Tên tháp tín hiệu
+
+# --- Simulation
+set.simulation = Mô phỏng
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Mật độ tàu “L”
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Thấp
+set.traffic_medium = Trung bình
+set.traffic_real = Như thật
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Thay đổi có hiệu lực dần trong vài phút tới, không phải ngay lập tức.
+set.traffic_waits = Tàu “L” sẽ được bố trí lại ở mật độ {level} khi bạn nhấn “Xong”.
+set.traffic_none = Khi chạy tự do không có tàu nào khác: mục này dành cho chuyến theo bảng giờ và camera tự do.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Đã bố trí lại tàu “L” ở mật độ {level}.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Tòa nhà
+set.stood = Căn cứ cho rằng tòa nhà từng ở đó
+set.stood_records = Năm xây trong hồ sơ công
+set.stood_district = Khu vực khi đó đã xây kín
+set.stood_photographs = Thấy trên không ảnh thời đó
+set.stood_map = Có trên bản đồ thời đó
+set.stood_written = Tài liệu viết
+set.stood_assumed = Phỏng đoán
+set.shape = Căn cứ dựng hình dáng tòa nhà
+set.shape_outline = Đường bao ngày nay
+set.shape_records = Loại nhà trong hồ sơ công
+set.shape_measured = Đo trên không ảnh
+set.shape_photographs = Ảnh chụp
+set.shape_drawings = Bản vẽ
+set.shape_descriptions = Mô tả bằng lời
+set.shape_rebuilt = Phục dựng phỏng đoán
+
+# The two buttons at the foot of the panel.
+set.show_all = Hiện mọi tòa nhà
+set.done = Xong
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Hủy
+pick.done = Xong
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Đã có phiên bản {new} (đang dùng {old}).
+update.refresh = Tải lại
+# The cross that puts the bar away (read out).
+update.later = Để sau
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} khung hình/giây, lâu nhất {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = trang {page} ms, đồ họa {card} ms
+rate.work_page = trang {page} ms, đồ họa không rõ
+# {size} is the picture's width and height.
+rate.drawn = {n} lượt vẽ, {m} triệu tam giác, {size}

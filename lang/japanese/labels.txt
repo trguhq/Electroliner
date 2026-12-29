@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = 日本語
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = ja
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = .
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = 午前{time}
+time.pm = 午後{time}
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = 午前{time}
+time.pm_card = 午後{time}
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = 午前
+time.pm_alone = 午後
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee シミュレーター
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = スタート
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = 設定
+title.help = ヘルプ
+title.news = お知らせ
+title.about = 概要
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = お知らせ（未読あり）
+# Small, at the foot. {version} is 0.3.11.
+title.version = バージョン {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = サウンドのオン/オフ
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = 読み込み中…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = シミュレーターをダウンロード中…
+loading.start = シミュレーターを起動中…
+loading.landmarks = ランドマークを建設中…
+loading.line = 路線を敷設中…
+loading.view = 最初の景色を描画中…
+# {error} is the browser's own message.
+loading.failed = シミュレーターを読み込めませんでした（{error}）。
+# The button under that message: back to the chooser.
+loading.back = メニューに戻る
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = WebGL 2 が必要です。
+loading.no_maps = maps.json を読み込めませんでした（{error}）
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = タイトル画面に戻る
+menu.back_run = 運転に戻る
+menu.back_camera = カメラに戻る
+menu.settings = 設定
+menu.about = 概要
+# Heading over the list of trains.
+menu.train = 運転する列車
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = ほかの列車
+menu.more_read = ほかの列車は下にあります：下へスクロール
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = バージョン {version} · 制作済みの線路：{from}〜{to}
+
+# The names of the fields, small, in capitals.
+menu.route = 路線
+menu.timetable = 1949年6月5日の時刻表
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = 貨物列車の運用（時刻は推定）
+# The station to start from, and the one to run to.
+menu.from = 出発駅
+menu.to = 到着駅
+menu.date = 日付
+menu.time = 時刻
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — 地図かここで選択 —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = フリー運転（駅も時刻も自由）
+menu.free_only = フリー運転のみ：時刻表を読み込めませんでした（ページを再読み込みしてください）
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · {n}列車 · {from} → {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {n}列車 {kind} · {from} → {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · {n}列車 {name} · {from} → {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = 特急
+menu.kind_express = 急行
+menu.kind_local = 普通
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = 弱め界磁を使う（1950年12月21日の試験：平坦線で約105 mph）
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = 1950年12月21日に終わったオーバーホールで 801-802 に取り付けられ、その日の午後に 111 mph を突破しました。直後に外されています。
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date} {time}
+season.winter = 冬
+season.spring = 春
+season.summer = 夏
+season.fall = 秋
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = 中部標準時
+zone.daylight = 中部夏時間
+zone.war = 中部戦時時間
+menu.sun = 日の出 {rise} · 日の入り {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = 運転開始
+menu.start_camera = ここから開始
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = 路線全体を表示
+menu.show_run = 選んだ区間を表示
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = 出発駅を選んでください。
+menu.hint_to = 次に到着駅を選んでください。
+menu.hint_camera = 開始する駅を地図か一覧で選んでください。視点はその駅の線路の上から始まります。自分の列車は車庫に入ったままで、時刻表の列車が走ります。
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Loop は一方通行です。北行きは Wabash と Lake、南行きは Wells と Van Buren を通ります。進む向きに合う側の駅を選んでください。
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = {n}列車は日曜日のみ運転します。
+menu.not_sunday = {n}列車は日曜日は運休です。
+menu.not_weekend = {n}列車は土曜・日曜は運休です。
+menu.only_saturday = {n}列車は土曜日のみ運転します。
+menu.only_weekend = {n}列車は土曜・日曜のみ運転します。
+menu.only_daylight = {n}列車は夏時間の期間のみ運転します。
+menu.not_daylight = {n}列車は夏時間の期間は運休です。
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = 鋼製電車 700形
+# {n} is 459, 458, 455 or 453.
+train.loco = {n}号機関車
+train.camera = フリーカメラ
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = 1941年登場の連接式流線形電車。シカゴ〜ミルウォーキー間を1日5往復。
+train.coach_about = 1928〜30年製の標準車。Electroliner 以外の特急・急行・普通は、すべてこの電車。
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Oregon Electric から来た1941年製の凸型電気機関車。Racine 往復の貨物「Racine turn」を担当。動き出しは遅く、止まるのはもっと遅い。
+# Great Lakes: the naval station of that name.
+train.458_about = 459の兄弟機で、運転台は両端にある。約1,700トンの Great Lakes 石炭列車を時速25マイルで牽く。
+train.455_about = 1927年製の架線・蓄電池両用機関車。架線のない所では蓄電池で走る。Skokie Valley の区間貨物を担当。
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = General Electric 製の50トン凸型機。乗務員からの愛称は「pup（子犬）」。Zion の区間貨物で、貨車数両と車掌車を牽く。
+train.cta_about = 4000形のラッシュ時列車。Wilmette から Evanston を通り、その先は急行運転で Loop へ向かい、一周する。
+train.camera_about = 自分の列車はなし。時刻表の列車が走る沿線を、好きな時刻に、歩いても飛んでもどこへでも。
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = {route} のシミュレーターを起動中…
+map.follow = 駅・地図・時刻表はまもなく表示されます
+# After the names of the two ends of the run.
+map.start = {station}（出発）
+map.destination = {station}（到着）
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = 列車
+map.you = 現在地
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = 略図：出発駅、到着駅の順にクリックしてください。
+map.tap = 略図：出発駅、到着駅の順にタップしてください。
+map.click_camera = 略図：駅をクリックすると、そこから始まります。
+map.tap_camera = 略図：駅をタップすると、そこから始まります。
+map.stops = 略図：この列車の停車駅。
+map.wheel = ホイールで拡大・縮小、ドラッグで移動。
+map.pinch = ピンチで拡大・縮小、ドラッグで移動。
+map.north = {from} → {to}、北行き {n}マイル。
+map.south = {from} → {to}、南行き {n}マイル。
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = 道路と建物 © OpenStreetMap の協力者。
+map.credit_both = 道路と建物 © OpenStreetMap の協力者、Microsoft。
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = ホイールで拡大・縮小 · ドラッグで移動 · M で閉じる
+map.run_pinch = ピンチで拡大・縮小 · ドラッグで移動
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Space
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = 力行
+keys.brake = ブレーキ
+# The emergency brake.
+keys.emergency = 非常ブレーキ
+keys.horn = 警笛
+keys.bell = ベル
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = エンド交換（停車中のみ）
+# Goes from one camera to the next (the views are named further down).
+keys.camera = 視点
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = カメラ飛行
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = 右ドラッグで見回す（{key} 正面）
+keys.map = 地図
+keys.sound = サウンド
+# Begins the run again.
+keys.restart = やり直す
+keys.menu = メニュー
+keys.card = 運転時刻表
+keys.settings = 設定
+keys.about = 概要
+keys.full_screen = 全画面
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = 移動
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = 下降、上昇
+# Held down, the camera moves faster.
+keys.faster = 高速移動
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = 右ドラッグで見回す（{key} 線路の向き）
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = 右ドラッグで見回す
+keys.focus = 列車を見る
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = 周回
+keys.orbit_off = 周回をやめる
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = 回る
+keys.under_over = 下へ、上へ
+keys.closer_farther = 近づく、離れる
+keys.look_orbit = 右ドラッグで回り込む
+# Takes the free camera back to the station it started from.
+keys.back_station = 駅に戻る
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = 初期位置
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = 運転に戻る
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = 力行
+pad.brake = ブレーキ
+pad.emergency = 非常ブレーキ
+pad.horn = 警笛
+pad.bell = ベル
+pad.camera = 視点切替
+pad.fly = カメラを飛ばす
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = 列車を見る
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = 列車を周回
+pad.ends = エンド交換
+pad.map = 地図
+pad.sound = サウンド
+pad.restart = やり直す
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = 初期位置に戻る
+pad.menu = メニュー
+pad.card = 運転時刻表
+pad.settings = 設定
+pad.about = 概要
+pad.full_screen = 全画面
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = 前進
+pad.back = 後退
+pad.left = 左へ
+pad.right = 右へ
+pad.up = 上昇
+pad.down = 下降
+pad.faster = 高速移動
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = 力行
+pad.brake_word = ブレーキ
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = ヘルプ
+# Headings over the two lists of keys or buttons.
+help.train = 列車の運転
+help.camera = フリーカメラ
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = 運転台以外の視点では、B で走行中の列車のそばにカメラを飛ばせます。操作キーはフリーカメラと同じで、列車の力行やブレーキはそのまま保たれます。V で運転台のほうを向きます。C で運転台のまわりを周回し、A と D で左右に、Q と E で下と上に回り、W と S で近づいたり離れたりします。R で列車のそばに戻り、もう一度 B を押すと運転に戻ります。
+help.note_pad = 画面を指でなぞると視点が動き、2回タップすると正面に戻ります。運転台以外の視点では、四方向の矢印のボタンで走行中の列車のそばにカメラを飛ばせます。操作ボタンはフリーカメラと同じで、列車の力行やブレーキはそのまま保たれます。列車のボタンで運転台のほうを向き、惑星のボタンを押すと、同じ矢印で運転台のまわりを周回します。もう一度四方向の矢印を押すと運転に戻ります。
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = 一時停止中
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = 力行 {n}%
+hud.brake = ブレーキ {n}%
+hud.coasting = 惰行
+hud.emergency = 非常ブレーキ
+hud.stopped = {station} に停車中
+hud.arrived = {station} に到着
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} / {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = 勾配 {n}%
+hud.next_stop = 次は {station}、あと {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = 次の停車駅まで {distance}
+hud.track_end = 制作済みの線路の終端
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = 停車済み {n}駅
+hud.bound_for = {station} 行き
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = 運転終了 — Esc でメニューへ
+hud.complete_turning = 運転終了 — {n}秒後にエンド交換、{station} 行き
+# The speed allowed. {n} is miles an hour.
+hud.limit = 制限 {n} mph
+hud.limit_over = 速度超過：制限 {n} mph
+hud.limit_none = 速度制限なし
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {distance} 先で制限 {n}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = 信号まで {distance}：進行
+hud.signal_caution = 信号まで {distance}：注意（2閉塞先に列車）
+hud.signal_stop = 信号まで {distance}：停止（次の閉塞に列車）
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n}区画
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = 運転台
+cam.behind = 後方
+cam.lineside = 沿線
+cam.front = 先頭
+cam.broadside = 真横
+cam.overhead = 上空
+cam.front_seat = 最前列の席
+cam.lounge = バーラウンジ
+cam.own = 自由視点
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = {station} 行き
+bar.near = {station} 付近
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = 進行
+hv.caution = 注意：2閉塞先に列車
+hv.stop = 停止：次の閉塞に列車
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = この先、制限 {n} mph
+hv.limit_now = 現在の制限速度
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = 指令
+# What {train} is in the orders: No. 420.
+order.train = {n}列車
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = {distance} 先の待避線に入って待ってください。{train}を先に通します。
+order.siding_here = ここで待避線に入って待ってください。{train}を先に通します。
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = 待避完了。{train}が通過するまでここで待ってください。
+order.proceed = {train}が通過しました。信号が進行になったら発車してください。
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = 本線は開通しています。10 mph でヤードを出てください。本線まで {distance}。
+order.leave_yard_now = 本線は開通しています。10 mph でヤードを出てください。
+order.hold_train = ヤードで待機してください。まもなく本線を{train}が通ります。
+order.hold = ヤードで待機してください。本線が空いていません。
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = {distance} 先にヤードへのポイントがあります。10 mph まで減速してください。
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = 渡り線を通り過ぎて、あと {distance} 進んだら停車してください。
+order.crossover_stop = 渡り線を過ぎました。ここで停車してください。
+order.back = 渡り線を通ってバックし（力行で後退します）、あと {distance} 進んだら停車してください。
+order.back_stop = ポイントを過ぎました。ここで停車してください。
+order.yard_track = 10 mph でヤードの線路に入ってください。停止位置まで {distance}。
+order.yard_track_stop = ヤードの線路に入りました。ここで停車してください。
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = {distance} 先の待避線に入って待機：{train}を先に通します
+hud.order_wait = 待避完了：待避線で{train}の通過を待ってください
+hud.order_proceed = {train}が通過しました：信号が進行になったら発車してください
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = 折り返し中
+turn.south = 南へ進んで中線に入ります
+turn.walk = 運転士が反対側の運転台へ移動しています
+# The road: the way set and clear for the train.
+turn.wait = 反対側の運転台で、北行きホームへの進路の開通を待っています
+turn.north = 北行きホームに入ります。停車したら運転を引き継いでください
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = 時刻表
+card.show = 運転時刻表を表示
+card.hide = 運転時刻表をしまう
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = {n}列車 — {what}
+card.limited = 特急
+card.express = 急行
+card.local = 普通
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = フリー運転 — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = 駅
+card.due = 定刻
+card.actual = 実績
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = 残り距離
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = 発車済み
+card.leaves_in = 発車まで{time}
+card.due_out = 発車時刻
+# A station where the train has stopped.
+card.on_time = 定時
+card.late = {time}遅れ
+card.early = {time}早着
+# A station still to come: time still to go; time since it was due.
+card.in = あと{time}
+card.overdue = {time}超過
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = 停車中
+card.stopped = 停車済み
+card.passed = 通過
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = 南北系統 1949年8月1日
+card.timetable = 時刻表 G-54
+card.no_timetable = 時刻表なし
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = 閉じる
+about.heading = 概要
+# Under the text. {date} is the day this version was published.
+about.version = バージョン {version}（{date}公開）
+# The same where the day is not known.
+about.version_only = バージョン {version}
+about.failed = about.md を読み込めませんでした。
+news.heading = お知らせ
+news.failed = news.md を読み込めませんでした。
+
+
+# === Settings ===
+
+set.heading = 設定
+
+# --- Graphics
+set.graphics = グラフィック
+set.quality = 描画品質
+# The four places of the slider, their names side by side over it.
+set.low = 低
+set.medium = 中
+set.high = 高
+set.ultra = 最高
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = 低
+set.medium_short = 中
+set.high_short = 高
+set.ultra_short = 最高
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = 使用中のメモリ：{size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = 「完了」を押すと、描画品質「{level}」で景色を作り直します。
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = 描画品質「{level}」で景色を作り直しています…
+set.quality_built = 描画品質：{level}。景色を作り直しました。
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = リアルな前照灯（自分の列車）
+set.beam_others = リアルな前照灯（ほかの列車）
+
+# --- Audio
+set.audio = オーディオ
+set.sound = サウンド
+set.music = メニューの音楽
+# The sliders beside those two, as they are read out.
+set.sound_volume = 全体の音量
+set.music_volume = 音楽の音量
+
+# --- Display: what is shown over the picture and in it
+set.display = 表示
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = 言語
+set.language_auto = 自動
+# Small, under it, when another language is chosen during a run.
+set.language_later = 次にページを読み込んだときに切り替わります。
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = 標準HUD
+set.high_vis = 大型表示HUD
+set.clock = 時刻と日付
+# Green strips on the track that show where the train is to stop.
+set.stops = 停止位置
+# Boards with names in the picture.
+set.names_stations = 駅名
+set.names_landmarks = ランドマーク名
+set.names_parks = 公園・墓地の名前
+set.names_water = 湖・川の名前
+set.names_towers = 信号扱所の名前
+
+# --- Simulation
+set.simulation = シミュレーション
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = 「L」の列車本数
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = 少なめ
+set.traffic_medium = 中くらい
+set.traffic_real = 実際どおり
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = 変更はすぐにではなく、数分かけて反映されます。
+set.traffic_waits = 「完了」を押すと、「L」の列車を本数「{level}」で配置し直します。
+set.traffic_none = フリー運転ではほかの列車は走りません。時刻表の列車の運転とフリーカメラのための設定です。
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = 「L」の列車を本数「{level}」で配置し直しました。
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = 建物
+set.stood = 建物があったと判断した根拠
+set.stood_records = 公的記録の建築年
+set.stood_district = 当時すでに市街地だった地区
+set.stood_photographs = 当時の航空写真
+set.stood_map = 当時の地図
+set.stood_written = 文献
+set.stood_assumed = 推定
+set.shape = 建物の形の根拠
+set.shape_outline = 現在の輪郭
+set.shape_records = 公的記録の建物種別
+set.shape_measured = 航空写真での計測
+set.shape_photographs = 写真
+set.shape_drawings = 図面
+set.shape_descriptions = 文章の記述
+set.shape_rebuilt = 推定復元
+
+# The two buttons at the foot of the panel.
+set.show_all = すべての建物を表示
+set.done = 完了
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = キャンセル
+pick.done = 完了
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = バージョン {new} が公開されました（現在は {old}）。
+update.refresh = 更新
+# The cross that puts the bar away (read out).
+update.later = あとで
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = 毎秒 {n} フレーム、最長 {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = ページ {page} ms、グラフィック {card} ms
+rate.work_page = ページ {page} ms、グラフィックは不明
+# {size} is the picture's width and height.
+rate.drawn = 描画 {n} 回、三角形 {m} M、{size}

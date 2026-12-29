@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Magyar
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = hu
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = de. {time}
+time.pm = du. {time}
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = de.{time}
+time.pm_card = du.{time}
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = de.
+time.pm_alone = du.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = A Chicago North Shore & Milwaukee szimulátora
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Indítás
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Beállítások
+title.help = Súgó
+title.news = Hírek
+title.about = Névjegy
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Olvasatlan hírek
+# Small, at the foot. {version} is 0.3.11.
+title.version = verzió: {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Hang be/ki
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Betöltés…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = A szimulátor letöltése…
+loading.start = A szimulátor indítása…
+loading.landmarks = A nevezetes épületek felépítése…
+loading.line = A pálya megépítése…
+loading.view = Az első kép kirajzolása…
+# {error} is the browser's own message.
+loading.failed = A szimulátort nem sikerült betölteni: {error}.
+# The button under that message: back to the chooser.
+loading.back = Vissza a menübe
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Ehhez WebGL 2 szükséges.
+loading.no_maps = A maps.json nem tölthető be: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Vissza a címképernyőre
+menu.back_run = Vissza a vezetéshez
+menu.back_camera = Vissza a kamerához
+menu.settings = Beállítások
+menu.about = Névjegy
+# Heading over the list of trains.
+menu.train = Válassz vonatot
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = További vonatok
+menu.more_read = Lejjebb további vonatok vannak: görgess lefelé
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = verzió: {version} · megépített pálya: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Útvonal
+menu.timetable = Az 1949. június 5-i menetrend
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Tehervonatok (becsült időkkel)
+# The station to start from, and the one to run to.
+menu.from = Honnan
+menu.to = Hová
+menu.date = Dátum
+menu.time = Időpont
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – válassz a térképen vagy itt –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Szabad vezetés – bárhol, bármikor
+menu.free_only = Csak szabad vezetés: a menetrendet nem sikerült betölteni (az oldal újratöltésével megpróbálhatod még egyszer)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · {n}. sz. vonat · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {n}. sz. {kind} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · {n}. sz. vonat, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = expresszvonat
+menu.kind_express = gyorsvonat
+menu.kind_local = személyvonat
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Mezőgyengítés bekötve (az 1950. december 21-i próba: sík pályán kb. 105 mph)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Az 1950. december 21-én befejezett főjavításkor került a 801-802 jelű vonatba, amely még aznap délután túllépte a 111 mph-t. Utána rögtön ki is kötötték.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = tél
+season.spring = tavasz
+season.summer = nyár
+season.fall = ősz
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = chicagói téli időszámítás
+zone.daylight = chicagói nyári időszámítás
+zone.war = chicagói háborús időszámítás
+menu.sun = napkelte {rise} · napnyugta {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Indulás
+menu.start_camera = Kezdés itt
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = A teljes vonal mutatása
+menu.show_run = A választott út mutatása
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Válaszd ki, honnan indulsz.
+menu.hint_to = Most válaszd ki, hová mész.
+menu.hint_camera = Válassz egy állomást a térképen vagy a listából: a nézet az ottani vágány fölött kezdődik. A saját vonatod a kocsiszínben marad, de a menetrend vonatai közlekednek.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = A Loop körül csak egy irányban járnak a vonatok: észak felé a Wabash és a Lake, dél felé a Wells és a Van Buren mentén. Válassz olyan állomásokat, amelyek a menetirány szerinti oldalon vannak.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = {n}. sz. vonat: csak vasárnap közlekedik.
+menu.not_sunday = {n}. sz. vonat: vasárnap nem közlekedik.
+menu.not_weekend = {n}. sz. vonat: szombaton és vasárnap nem közlekedik.
+menu.only_saturday = {n}. sz. vonat: csak szombaton közlekedik.
+menu.only_weekend = {n}. sz. vonat: csak szombaton és vasárnap közlekedik.
+menu.only_daylight = {n}. sz. vonat: csak a nyári időszámítás idején közlekedik.
+menu.not_daylight = {n}. sz. vonat: a nyári időszámítás idején nem közlekedik.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Acélkocsik, 700-as sorozat
+# {n} is 459, 458, 455 or 453.
+train.loco = {n}. sz. mozdony
+train.camera = Szabad kamera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Az 1941-es áramvonalas csuklós vonatok: naponta ötször Chicagóból Milwaukee-ba és vissza.
+train.coach_about = Az 1928–30-as szabványkocsik, minden más vonatban: expressz-, gyors- és személyvonatokban.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = 1941-es tehermozdony középen lévő vezetőállással, az Oregon Electrictől. A Racine-ba és vissza járó tehervonatot viszi: lassan indul, és még lassabban áll meg.
+# Great Lakes: the naval station of that name.
+train.458_about = A 459-es ikertestvére, mindkét végén vezetőállással. A Great Lakes-i szénvonatot húzza: mintegy 1700 tonnát 25 mph-val.
+train.455_about = Felsővezetékes és akkumulátoros mozdony 1927-ből: ahol nincs vezeték, akkumulátorról jár. A Skokie Valley tolatós tehervonatát viszi.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = 50 tonnás General Electric mozdony középen lévő vezetőállással, a személyzet egyik „kölyke”. A zioni tolatós tehervonatot viszi: néhány kocsi és egy kalauzkocsi.
+train.cta_about = Csúcsidei vonat a 4000-es sorozat kocsijaiból: Wilmette-ből Evanstonon át, majd gyorsvonatként a Loophoz és körbe rajta.
+train.camera_about = Saját vonat nélkül: sétálj vagy repülj a vonal mentén, ahol és amikor csak akarsz, miközben a menetrend vonatai járnak.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = A szimulátor indítása: {route}…
+map.follow = mindjárt jönnek az állomások, a térképek és a menetrend
+# After the names of the two ends of the run.
+map.start = {station} – indulás
+map.destination = {station} – érkezés
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = vonat
+map.you = te
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Vonalvázlat: kattints az induló-, majd a célállomásra.
+map.tap = Vonalvázlat: koppints az induló-, majd a célállomásra.
+map.click_camera = Vonalvázlat: kattints arra az állomásra, ahol kezdenél.
+map.tap_camera = Vonalvázlat: koppints arra az állomásra, ahol kezdenél.
+map.stops = Vonalvázlat: ennek a vonatnak a megállói.
+map.wheel = Nagyítás görgővel, mozgatás húzással.
+map.pinch = Nagyítás két ujjal, mozgatás húzással.
+map.north = {from} – {to}, {n} mérföld északi irányban.
+map.south = {from} – {to}, {n} mérföld déli irányban.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Utcák és épületek: © OpenStreetMap közreműködők.
+map.credit_both = Utcák és épületek: © OpenStreetMap közreműködők és Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = görgő: nagyítás · húzás: mozgatás · M: bezárás
+map.run_pinch = két ujj: nagyítás · húzás: mozgatás
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Szóköz
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = menet
+keys.brake = fék
+# The emergency brake.
+keys.emergency = vészfék
+keys.horn = kürt vagy síp
+keys.bell = harang
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = vezetőállás-csere (állva)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = kamera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = kamerarepülés
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = jobb egérgomb: körülnézés ({key}: előre)
+keys.map = térkép
+keys.sound = hang
+# Begins the run again.
+keys.restart = újrakezdés
+keys.menu = menü
+keys.card = menetrend
+keys.settings = beállítások
+keys.about = névjegy
+keys.full_screen = teljes képernyő
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = mozgás
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = le, fel
+# Held down, the camera moves faster.
+keys.faster = gyorsabban
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = jobb egérgomb: körülnézés ({key}: a vonal mentén)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = jobb egérgomb: körülnézés
+keys.focus = fókusz a vonatra
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = keringés a vonat körül
+keys.orbit_off = keringés vége
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = körbe
+keys.under_over = alá, fölé
+keys.closer_farther = közelebb, távolabb
+keys.look_orbit = jobb egérgomb: körbe
+# Takes the free camera back to the station it started from.
+keys.back_station = vissza az állomáshoz
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = alaphelyzet
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = vissza a vezetéshez
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Menet
+pad.brake = Fék
+pad.emergency = Vészfék
+pad.horn = Kürt vagy síp
+pad.bell = Harang
+pad.camera = Kamera
+pad.fly = Kamerarepülés
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Fókusz a vonatra
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Keringés a vonat körül
+pad.ends = Vezetőállás-csere
+pad.map = Térkép
+pad.sound = Hang
+pad.restart = Újrakezdés
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Alaphelyzet
+pad.menu = Menü
+pad.card = Menetrend
+pad.settings = Beállítások
+pad.about = Névjegy
+pad.full_screen = Teljes képernyő
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Előre
+pad.back = Hátra
+pad.left = Balra
+pad.right = Jobbra
+pad.up = Fel
+pad.down = Le
+pad.faster = Gyorsabban
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = menet
+pad.brake_word = fék
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Súgó
+# Headings over the two lists of keys or buttons.
+help.train = Vonatvezetés
+help.camera = A szabad kamera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = A vezetőállás kivételével bármelyik nézetben a B billentyűvel kezdődik a kamerarepülés: a szabad kamera billentyűivel repülsz a haladó vonat mellett, a vonat pedig tartja a menet- vagy fékállását. V: a kamera a vezetőállásra néz. C: a kamera a vezetőállás körül kering; ekkor A és D körbe, Q és E alá és fölé, W és S közelebb és távolabb visz. R: vissza a vonathoz. B: újra te vezetsz.
+help.note_pad = Húzd végig az ujjad a képen, ha körül akarsz nézni; két koppintásra a kép újra előre néz. A vezetőállás kivételével bármelyik nézetben a négy nyíllal kezdődik a kamerarepülés: a szabad kamera gombjaival repülsz a haladó vonat mellett, a vonat pedig tartja a menet- vagy fékállását. A vonatos gombra a kamera a vezetőállásra néz, a bolygósra ugyanazokkal a nyilakkal kering körülötte. Ha újra vezetni akarsz, koppints még egyszer a négy nyílra.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Szünet
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = menet {n}%
+hud.brake = fék {n}%
+hud.coasting = gurulás
+hud.emergency = VÉSZFÉK
+hud.stopped = Megállás: {station}
+hud.arrived = Megérkezés: {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} / {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = emelkedés {n}%
+hud.next_stop = következő megálló: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = következő megálló {distance} múlva
+hud.track_end = az eddig megépített pálya vége
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = eddigi megállások: {n}
+hud.bound_for = célállomás: {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = az út véget ért – Esc: menü
+hud.complete_turning = az út véget ért – vezetőállás-csere {n} s múlva, új cél: {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = legfeljebb {n} mph
+hud.limit_over = TÚL GYORS: legfeljebb {n} mph
+hud.limit_none = nincs sebességkorlátozás
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {distance} múlva {n}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = jelző {distance} múlva: szabad
+hud.signal_caution = jelző {distance} múlva: óvatosan – vonat a második térközben
+hud.signal_stop = jelző {distance} múlva: MEGÁLLJ – vonat a következő térközben
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} szakasz
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = vezetőállás
+cam.behind = hátulról
+cam.lineside = a pálya mellől
+cam.front = elölről
+cam.broadside = oldalról
+cam.overhead = felülről
+cam.front_seat = első ülés
+cam.lounge = bárkocsi
+cam.own = saját nézet
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = célállomás: {station}
+bar.near = közelben: {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = szabad
+hv.caution = óvatosan: vonat a 2. térközben
+hv.stop = megállj: vonat a térközben
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = onnan legfeljebb {n} mph
+hv.limit_now = most érvényes
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = UTASÍTÁS
+# What {train} is in the orders: No. 420.
+order.train = {n}. sz. vonat
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = {distance} múlva állj be a kitérővágányra, és várj ott. Megelőz: {train}.
+order.siding_here = Itt állj be a kitérővágányra, és várj ott. Megelőz: {train}.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = A fővágány felszabadult. Várj itt, amíg elhalad: {train}.
+order.proceed = Elhaladt: {train}. Indulj tovább, ha a jelző szabadot mutat.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = A fővágány szabad. Hagyd el a teherpályaudvart 10 mph-val: fővágány {distance} múlva.
+order.leave_yard_now = A fővágány szabad. Hagyd el a teherpályaudvart 10 mph-val.
+order.hold_train = Várj a teherpályaudvaron. A fővágányon jön: {train}.
+order.hold = Várj a teherpályaudvaron. A fővágány foglalt.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = {distance} múlva váltó a teherpályaudvarra. Addig lassíts 10 mph-ra.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Haladj túl a vágánykapcsolaton: még {distance}, aztán állj meg.
+order.crossover_stop = Túl vagy a vágánykapcsolaton. Állj meg itt.
+order.back = Tolass vissza a vágánykapcsolaton át (a „menet” most hátrafelé viszi a vonatot): még {distance}, aztán állj meg.
+order.back_stop = Túl vagy a váltón. Állj meg itt.
+order.yard_track = Járj be 10 mph-val a tárolóvágányra. Megállás {distance} múlva.
+order.yard_track_stop = Állj meg itt: ez a tárolóvágány.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = {distance} múlva állj be a kitérővágányra, és várj ott; megelőz: {train}
+hud.order_wait = a fővágány felszabadult; várj a kitérővágányon, amíg elhalad: {train}
+hud.order_proceed = elhaladt: {train}; indulj tovább, ha a jelző szabadot mutat
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = A VONAT FORDUL
+turn.south = dél felé, be a középső vágányra
+turn.walk = a vezető átsétál a másik vezetőállásba
+# The road: the way set and clear for the train.
+turn.wait = a másik vezetőállásban; vágányútra vár az északi irányú peronhoz
+turn.north = beállás az északi irányú peronhoz: ha megállt, tiéd a vonat
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Menetrend
+card.show = A menetrend megjelenítése
+card.hide = A menetrend elrejtése
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = {n}. sz. vonat – {what}
+card.limited = Expresszvonat
+card.express = Gyorsvonat
+card.local = Személyvonat
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Szabad vezetés – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = ÁLLOMÁS
+card.due = TERV
+card.actual = TÉNY
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = TÁVOLSÁG
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = elindult
+card.leaves_in = indulás {time} múlva
+card.due_out = indulj!
+# A station where the train has stopped.
+card.on_time = pontos
+card.late = {time} késés
+card.early = {time} sietés
+# A station still to come: time still to go; time since it was due.
+card.in = {time} múlva
+card.overdue = {time} óta késik
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = itt
+card.stopped = megállt
+card.passed = áthaladt
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Észak–déli forgalom, 1949. aug. 1.
+card.timetable = G-54 sz. menetrend
+card.no_timetable = Menetrend nélkül
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Bezárás
+about.heading = Névjegy
+# Under the text. {date} is the day this version was published.
+about.version = Verzió: {version}, megjelent: {date}
+# The same where the day is not known.
+about.version_only = Verzió: {version}
+about.failed = Az about.md nem tölthető be.
+news.heading = Hírek
+news.failed = A news.md nem tölthető be.
+
+
+# === Settings ===
+
+set.heading = Beállítások
+
+# --- Graphics
+set.graphics = Grafika
+set.quality = Képminőség
+# The four places of the slider, their names side by side over it.
+set.low = Alacsony
+set.medium = Közepes
+set.high = Magas
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Alacs.
+set.medium_short = Közép
+set.high_short = Magas
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Lefoglalt memória: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = A „Kész” gombra a jelenet újraépül (minőség: {level}).
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = A jelenet újraépítése (minőség: {level})…
+set.quality_built = Képminőség: {level}. A jelenet újraépült.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Valósághű fényszórók – saját vonat
+set.beam_others = Valósághű fényszórók – többi vonat
+
+# --- Audio
+set.audio = Audió
+set.sound = Hang
+set.music = Menüzene
+# The sliders beside those two, as they are read out.
+set.sound_volume = Fő hangerő
+set.music_volume = Zene hangereje
+
+# --- Display: what is shown over the picture and in it
+set.display = Megjelenítés
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Nyelv
+set.language_auto = Automatikus
+# Small, under it, when another language is chosen during a run.
+set.language_later = Az oldal következő betöltésekor lép életbe.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Normál HUD
+set.high_vis = Nagybetűs HUD
+set.clock = Idő és dátum
+# Green strips on the track that show where the train is to stop.
+set.stops = Megállási zónák
+# Boards with names in the picture.
+set.names_stations = Állomások neve
+set.names_landmarks = Nevezetes épületek neve
+set.names_parks = Parkok és temetők neve
+set.names_water = Vizek neve
+set.names_towers = Váltóállító tornyok neve
+
+# --- Simulation
+set.simulation = Szimuláció
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Az 'L' vonatforgalma
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Gyér
+set.traffic_medium = Közepes
+set.traffic_real = Valósághű
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = A változás nem azonnal, hanem a következő percekben, fokozatosan érvényesül.
+set.traffic_waits = A „Kész” gombra az 'L' vonatai újra eloszlanak (forgalom: {level}).
+set.traffic_none = Szabad vezetéskor nincs más vonat: ez a menetrend szerinti utakra és a szabad kamerára vonatkozik.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Az 'L' vonatai újra elosztva (forgalom: {level}).
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Épületek
+set.stood = Miből gondoljuk, hogy ott épület állt
+set.stood_records = Építési év hivatalos nyilvántartásból
+set.stood_district = A környék már be volt építve
+set.stood_photographs = Korabeli légi fotón látszik
+set.stood_map = Korabeli térképen szerepel
+set.stood_written = Írott források
+set.stood_assumed = Feltételezés
+set.shape = Mire alapozzuk az alakját
+set.shape_outline = Mai alaprajz
+set.shape_records = Típus hivatalos nyilvántartásból
+set.shape_measured = Légi fotón mérve
+set.shape_photographs = Fényképek
+set.shape_drawings = Rajzok
+set.shape_descriptions = Leírások
+set.shape_rebuilt = Rekonstrukciók
+
+# The two buttons at the foot of the panel.
+set.show_all = Minden épület mutatása
+set.done = Kész
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Mégse
+pick.done = Kész
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Megjelent az új verzió: {new} (a mostani: {old}).
+update.refresh = Frissítés
+# The cross that puts the bar away (read out).
+update.later = Most nem
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} képkocka másodpercenként, a leghosszabb {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = oldal {page} ms, grafika {card} ms
+rate.work_page = oldal {page} ms, grafika: nincs adat
+# {size} is the picture's width and height.
+rate.drawn = {n} rajzolás, {m} M háromszög, {size}

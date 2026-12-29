@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Čeština
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = cs
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} dop.
+time.pm = {time} odp.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}d
+time.pm_card = {time}o
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = dop.
+time.pm_alone = odp.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Simulátor dráhy Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Start
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Nastavení
+title.help = Nápověda
+title.news = Novinky
+title.about = O hře
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Novinky, zatím nepřečtené
+# Small, at the foot. {version} is 0.3.11.
+title.version = verze {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Zapnout/vypnout zvuk
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Načítání…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Stahování simulátoru…
+loading.start = Spouštění simulátoru…
+loading.landmarks = Stavba význačných budov…
+loading.line = Stavba trati…
+loading.view = Vykreslování prvního pohledu…
+# {error} is the browser's own message.
+loading.failed = Simulátor se nepodařilo načíst: {error}.
+# The button under that message: back to the chooser.
+loading.back = Zpět do menu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Je potřeba WebGL 2.
+loading.no_maps = Soubor maps.json se nepodařilo načíst: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Zpět na úvodní obrazovku
+menu.back_run = Zpět k jízdě
+menu.back_camera = Zpět ke kameře
+menu.settings = Nastavení
+menu.about = O hře
+# Heading over the list of trains.
+menu.train = Vyberte vlak
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Další vlaky
+menu.more_read = Níže jsou další vlaky: posuňte se dolů
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = verze {version} · postavený úsek: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Trasa
+menu.timetable = Jízdní řád z 5. června 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Nákladní vlaky (časy odhadnuté)
+# The station to start from, and the one to run to.
+menu.from = Odkud
+menu.to = Kam
+menu.date = Datum
+menu.time = Čas
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – vyberte na mapě nebo zde –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Volná jízda – libovolné stanice, libovolný čas
+menu.free_only = Jen volná jízda: jízdní řád se nepodařilo načíst (zkuste stránku načíst znovu)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · č. {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} č. {n} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · č. {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = expres
+menu.kind_express = rychlík
+menu.kind_local = osobní vlak
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Zapojené šuntování motorů (zkouška 21. prosince 1950: na rovině asi 105 mph)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Soupravě 801-802 ho namontovali při opravě dokončené 21. prosince 1950; téhož odpoledne překonala 111 mph. Hned nato ho zase odpojili.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = zima
+season.spring = jaro
+season.summer = léto
+season.fall = podzim
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = centrální standardní čas
+zone.daylight = centrální letní čas
+zone.war = centrální válečný čas
+menu.sun = východ slunce {rise} · západ {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Zahájit jízdu
+menu.start_camera = Začít zde
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Zobrazit celou trať
+menu.show_run = Zobrazit zvolený úsek
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Vyberte, odkud pojedete.
+menu.hint_to = Teď vyberte, kam pojedete.
+menu.hint_camera = Vyberte výchozí stanici na mapě nebo v seznamu: pohled začne nad její kolejí. Váš vlak zůstane v depu, vlaky podle jízdního řádu jezdí.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Po okruhu Loop jezdí vlaky jen jedním směrem: na sever přes Wabash a Lake, na jih přes Wells a Van Buren. Vyberte stanice na straně, která odpovídá směru jízdy.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Vlak č. {n} jezdí jen v neděli.
+menu.not_sunday = Vlak č. {n} v neděli nejezdí.
+menu.not_weekend = Vlak č. {n} nejezdí v sobotu ani v neděli.
+menu.only_saturday = Vlak č. {n} jezdí jen v sobotu.
+menu.only_weekend = Vlak č. {n} jezdí jen v sobotu a v neděli.
+menu.only_daylight = Vlak č. {n} jezdí, jen když platí letní čas.
+menu.not_daylight = Vlak č. {n} nejezdí, když platí letní čas.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Ocelové vozy řady 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Lokomotiva {n}
+train.camera = Volná kamera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Kloubové aerodynamické jednotky z roku 1941: pět spojů denně v každém směru mezi Chicagem a Milwaukee.
+train.coach_about = Běžné vozy z let 1928–30 na všech ostatních vlacích: expresech, rychlících i osobních.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Nákladní lokomotiva s kabinou uprostřed z roku 1941, dříve na dráze Oregon Electric. Jezdí do Racine a zpět: pomalu se rozjíždí, ještě pomaleji zastavuje.
+# Great Lakes: the naval station of that name.
+train.458_about = Dvojče lokomotivy 459, ale s kabinou na každém konci. Vozí uhlí pro základnu Great Lakes: asi 1700 tun rychlostí 25 mph.
+train.455_about = Lokomotiva na trolej i akumulátory z roku 1927: kde není trolej, jede na akumulátory. Vozí místní nákladní vlak na trati Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = Padesátitunové „štěně“, jak říkali vlakaři: lokomotiva General Electric s kabinou uprostřed. Vozí manipulační vlak do Zion: pár vozů a služební vůz.
+train.cta_about = Vlak dopravní špičky z vozů řady 4000: z Wilmette přes Evanston, pak bez zastavení k okruhu Loop a po něm dokola.
+train.camera_about = Bez vlastního vlaku: choďte nebo létejte kdekoli podél trati v kteroukoli hodinu, zatímco vlaky jezdí podle jízdního řádu.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Spouštění simulátoru na trase {route}…
+map.follow = stanice, mapy a jízdní řád se objeví za okamžik
+# After the names of the two ends of the run.
+map.start = {station} – start
+map.destination = {station} – cíl
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = vlak
+map.you = jste zde
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Schéma: klikněte na výchozí stanici, pak na cílovou.
+map.tap = Schéma: klepněte na výchozí stanici, pak na cílovou.
+map.click_camera = Schéma: klikněte na stanici, kde chcete začít.
+map.tap_camera = Schéma: klepněte na stanici, kde chcete začít.
+map.stops = Schéma: zastávky tohoto vlaku.
+map.wheel = Kolečkem přiblížíte, tažením posunete.
+map.pinch = Dvěma prsty přiblížíte, tažením posunete.
+map.north = {from} – {to}, {n} mi na sever.
+map.south = {from} – {to}, {n} mi na jih.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Ulice a budovy © přispěvatelé OpenStreetMap.
+map.credit_both = Ulice a budovy © přispěvatelé OpenStreetMap a Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = kolečko: přiblížení · tažení: posun · M: zavřít
+map.run_pinch = dva prsty: přiblížení · tažení: posun
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Mezerník
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = výkon
+keys.brake = brzda
+# The emergency brake.
+keys.emergency = rychlobrzda
+keys.horn = houkačka/píšťala
+keys.bell = zvon
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = změna kabiny (při stání)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = kamera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = let kamery
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = pravé tlačítko: pohled ({key} vpřed)
+keys.map = mapa
+keys.sound = zvuk
+# Begins the run again.
+keys.restart = od začátku
+keys.menu = menu
+keys.card = jízdní řád
+keys.settings = nastavení
+keys.about = o hře
+keys.full_screen = celá obrazovka
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = pohyb
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = dolů, nahoru
+# Held down, the camera moves faster.
+keys.faster = rychleji
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = pravé tlačítko: pohled ({key} podél trati)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = pravé tlačítko: pohled
+keys.focus = pohled na vlak
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = oblet vlaku
+keys.orbit_off = konec obletu
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = dokola
+keys.under_over = spodem, vrchem
+keys.closer_farther = blíž, dál
+keys.look_orbit = pravé tlačítko: dokola
+# Takes the free camera back to the station it started from.
+keys.back_station = zpět ke stanici
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = výchozí poloha
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = zpět k řízení
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Výkon
+pad.brake = Brzda
+pad.emergency = Rychlobrzda
+pad.horn = Houkačka nebo píšťala
+pad.bell = Zvon
+pad.camera = Kamera
+pad.fly = Let kamery
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Pohled na vlak
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Oblet vlaku
+pad.ends = Změna kabiny
+pad.map = Mapa
+pad.sound = Zvuk
+pad.restart = Od začátku
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Výchozí poloha
+pad.menu = Menu
+pad.card = Jízdní řád
+pad.settings = Nastavení
+pad.about = O hře
+pad.full_screen = Celá obrazovka
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Vpřed
+pad.back = Vzad
+pad.left = Vlevo
+pad.right = Vpravo
+pad.up = Nahoru
+pad.down = Dolů
+pad.faster = Rychleji
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = výkon
+pad.brake_word = brzda
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Nápověda
+# Headings over the two lists of keys or buttons.
+help.train = Řízení vlaku
+help.camera = Volná kamera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = V každém pohledu kromě kabiny můžete klávesou B létat s kamerou vedle jedoucího vlaku, klávesami volné kamery; vlak si drží nastavený výkon nebo brzdu. V namíří kameru na kabinu. C ji oblétává: A a D dokola, Q a E spodem a vrchem, W a S blíž a dál. R se vrátí k vlaku, B k řízení.
+help.note_pad = Tažením prstu po obrazu otáčíte pohled; dvojím klepnutím se opět díváte vpřed. V každém pohledu kromě kabiny můžete tlačítkem se čtyřmi šipkami létat s kamerou vedle jedoucího vlaku, tlačítky volné kamery; vlak si drží nastavený výkon nebo brzdu. Tlačítko s vlakem namíří kameru na kabinu, tlačítko s planetou ji oblétává pomocí stejných šipek. Dalším stisknutím čtyř šipek se vrátíte k řízení.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Pauza
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = výkon {n} %
+hud.brake = brzda {n} %
+hud.coasting = výběh
+hud.emergency = RYCHLOBRZDA
+hud.stopped = Zastaveno: {station}
+hud.arrived = V cíli: {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} z {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = sklon {n} %
+hud.next_stop = příští zastávka: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = příští zastávka za {distance}
+hud.track_end = konec dosud postavené trati
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = počet zastavení: {n}
+hud.bound_for = směr {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = konec jízdy – Esc: menu
+hud.complete_turning = konec jízdy – změna kabiny za {n} s, směr {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = omezení na {n} mph
+hud.limit_over = PŘÍLIŠ RYCHLE: omezení na {n} mph
+hud.limit_none = bez omezení rychlosti
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} za {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = návěstidlo za {distance}: volno
+hud.signal_caution = návěstidlo za {distance}: výstraha, vlak o dva oddíly dál
+hud.signal_stop = návěstidlo za {distance}: STŮJ, vlak v dalším oddílu
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = úseky: {n}
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = kabina
+cam.behind = zezadu
+cam.lineside = u trati
+cam.front = zepředu
+cam.broadside = z boku
+cam.overhead = shora
+cam.front_seat = přední sedadlo
+cam.lounge = barový vůz
+cam.own = vlastní
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = směr {station}
+bar.near = poblíž stanice {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = volno
+hv.caution = výstraha: vlak o dva oddíly dál
+hv.stop = stůj: vlak v dalším oddílu
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = dále omezení na {n} mph
+hv.limit_now = právě platí
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ROZKAZ
+# What {train} is in the orders: No. 420.
+order.train = č. {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Za {distance} najeďte na předjízdnou kolej a čekejte tam. Předjede vás vlak {train}.
+order.siding_here = Zde najeďte na předjízdnou kolej a čekejte na ní. Předjede vás vlak {train}.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Hlavní kolej je uvolněná. Počkejte zde, až projede vlak {train}.
+order.proceed = Vlak {train} projel. Jeďte, až návěstidlo ukáže volno.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Hlavní kolej je volná. Vyjeďte z nákladového nádraží rychlostí 10 mph: hlavní kolej za {distance}.
+order.leave_yard_now = Hlavní kolej je volná. Vyjeďte z nákladového nádraží rychlostí 10 mph.
+order.hold_train = Čekejte na nákladovém nádraží. Po hlavní koleji pojede vlak {train}.
+order.hold = Čekejte na nákladovém nádraží. Hlavní kolej není volná.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Výhybka nákladového nádraží za {distance}. Zpomalte před ní na 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Přejeďte za kolejovou spojku: ještě {distance}, pak zastavte.
+order.crossover_stop = Kolejová spojka je za vámi. Zastavte zde.
+order.back = Couvejte přes kolejovou spojku (výkon teď pohání vlak vzad): ještě {distance}, pak zastavte.
+order.back_stop = Výhybka je za vámi. Zastavte zde.
+order.yard_track = Vjeďte na kolej nákladového nádraží rychlostí 10 mph. Zastavte za {distance}.
+order.yard_track_stop = Zastavte zde: kolej nákladového nádraží.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = za {distance} najeďte na předjízdnou kolej a čekejte tam: předjede vás vlak {train}
+hud.order_wait = hlavní kolej je uvolněná: na předjízdné koleji počkejte, až projede vlak {train}
+hud.order_proceed = vlak {train} projel: jeďte, až návěstidlo ukáže volno
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = OBRAT VLAKU
+turn.south = jízda na jih na střední kolej
+turn.walk = strojvedoucí přechází do druhé kabiny
+# The road: the way set and clear for the train.
+turn.wait = v druhé kabině; čeká na jízdní cestu k nástupišti směr sever
+turn.north = příjezd k nástupišti směr sever: až vlak zastaví, je váš
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Jízdní řád
+card.show = Zobrazit kartu s jízdním řádem
+card.hide = Skrýt kartu s jízdním řádem
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Vlak č. {n} – {what}
+card.limited = Expres
+card.express = Rychlík
+card.local = Osobní vlak
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Volná jízda – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STANICE
+card.due = PLÁN
+card.actual = SKUTEČNOST
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = VZDÁLENOST
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = odjel
+card.leaves_in = odjezd za {time}
+card.due_out = má odjet
+# A station where the train has stopped.
+card.on_time = včas
+card.late = zpožd. {time}
+card.early = náskok {time}
+# A station still to come: time still to go; time since it was due.
+card.in = za {time}
+card.overdue = {time} po čase
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = zde
+card.stopped = zastaveno
+card.passed = projeto
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Linka North-South, 1. srpna 1949
+card.timetable = Jízdní řád G-54
+card.no_timetable = Bez jízdního řádu
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Zavřít
+about.heading = O hře
+# Under the text. {date} is the day this version was published.
+about.version = Verze {version}, vydaná {date}
+# The same where the day is not known.
+about.version_only = Verze {version}
+about.failed = Soubor about.md se nepodařilo načíst.
+news.heading = Novinky
+news.failed = Soubor news.md se nepodařilo načíst.
+
+
+# === Settings ===
+
+set.heading = Nastavení
+
+# --- Graphics
+set.graphics = Grafika
+set.quality = Kvalita vykreslování
+# The four places of the slider, their names side by side over it.
+set.low = Nízká
+set.medium = Střední
+set.high = Vysoká
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Nízká
+set.medium_short = Střed.
+set.high_short = Vysoká
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Využitá paměť: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Po stisknutí „Hotovo“ se scéna postaví znovu. Kvalita: {level}.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Scéna se staví znovu, kvalita: {level}…
+set.quality_built = Kvalita vykreslování: {level}. Scéna je znovu postavená.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Realistické světlomety – váš vlak
+set.beam_others = Realistické světlomety – ostatní vlaky
+
+# --- Audio
+set.audio = Audio
+set.sound = Zvuk
+set.music = Hudba v menu
+# The sliders beside those two, as they are read out.
+set.sound_volume = Celková hlasitost
+set.music_volume = Hlasitost hudby
+
+# --- Display: what is shown over the picture and in it
+set.display = Zobrazení
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Jazyk
+set.language_auto = Automaticky
+# Small, under it, when another language is chosen during a run.
+set.language_later = Projeví se při příštím načtení stránky.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Standardní HUD
+set.high_vis = HUD s velkými číslicemi
+set.clock = Čas a datum
+# Green strips on the track that show where the train is to stop.
+set.stops = Místa zastavení
+# Boards with names in the picture.
+set.names_stations = Názvy stanic
+set.names_landmarks = Názvy význačných budov
+set.names_parks = Názvy parků a hřbitovů
+set.names_water = Názvy vodních ploch
+set.names_towers = Názvy stavědel
+
+# --- Simulation
+set.simulation = Simulace
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Provoz vlaků „L“
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Slabý
+set.traffic_medium = Střední
+set.traffic_real = Realistický
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Změna se projeví postupně během několika minut, ne hned.
+set.traffic_waits = Po stisknutí „Hotovo“ se vlaky „L“ rozmístí znovu. Provoz: {level}.
+set.traffic_none = Při volné jízdě žádné další vlaky nejezdí: nastavení platí pro jízdy podle jízdního řádu a pro kameru.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Vlaky „L“ jsou znovu rozmístěné. Provoz: {level}.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Budovy
+set.stood = Z čeho usuzujeme, že tam budova stála
+set.stood_records = Datovaná podle veřejných záznamů
+set.stood_district = Její okolí bylo zastavěné
+set.stood_photographs = Viditelná na dobových leteckých snímcích
+set.stood_map = Na dobové mapě
+set.stood_written = Písemné prameny
+set.stood_assumed = Předpoklad
+set.shape = Z čeho vychází její tvar
+set.shape_outline = Dnešní půdorys
+set.shape_records = Typ podle veřejných záznamů
+set.shape_measured = Změřeno na leteckých snímcích
+set.shape_photographs = Fotografie
+set.shape_drawings = Výkresy
+set.shape_descriptions = Popisy
+set.shape_rebuilt = Rekonstrukce
+
+# The two buttons at the foot of the panel.
+set.show_all = Zobrazit všechny budovy
+set.done = Hotovo
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Zrušit
+pick.done = Hotovo
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Vyšla verze {new} (tato je {old}).
+update.refresh = Obnovit
+# The cross that puts the bar away (read out).
+update.later = Teď ne
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} snímků/s, nejdelší snímek {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = stránka {page} ms, grafika {card} ms
+rate.work_page = stránka {page} ms, grafika neuvedena
+# {size} is the picture's width and height.
+rate.drawn = volání: {n}, trojúhelníky: {m} mil., {size}

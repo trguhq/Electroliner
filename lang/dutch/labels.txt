@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Nederlands
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = nl
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = ft
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} ft
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} v.m.
+time.pm = {time} n.m.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}v
+time.pm_card = {time}n
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = v.m.
+time.pm_alone = n.m.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Simulator van de Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Start
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Opties
+title.help = Help
+title.news = Nieuws
+title.about = Info
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Nieuws, nog niet gelezen
+# Small, at the foot. {version} is 0.3.11.
+title.version = versie {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Geluid aan/uit
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Laden…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Simulator downloaden…
+loading.start = Simulator starten…
+loading.landmarks = Herkenningspunten bouwen…
+loading.line = Spoorlijn aanleggen…
+loading.view = Eerste beeld tekenen…
+# {error} is the browser's own message.
+loading.failed = De simulator kon niet worden geladen: {error}.
+# The button under that message: back to the chooser.
+loading.back = Terug naar het menu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Hiervoor is WebGL 2 nodig.
+loading.no_maps = maps.json kon niet worden geladen: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Terug naar titelscherm
+menu.back_run = Terug naar de rit
+menu.back_camera = Terug naar de camera
+menu.settings = Opties
+menu.about = Info
+# Heading over the list of trains.
+menu.train = Kies een trein
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Meer treinen
+menu.more_read = Hieronder staan meer treinen: scrol omlaag
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = versie {version} · aangelegd spoor: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Traject
+menu.timetable = Dienstregeling van 5 juni 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Goederentreinen (tijden geschat)
+# The station to start from, and the one to run to.
+menu.from = Van
+menu.to = Naar
+menu.date = Datum
+menu.time = Tijd
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = – kies op de kaart of hier –
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Vrije rit – elk station, elk tijdstip
+menu.free_only = Alleen vrije ritten: de dienstregeling kon niet worden geladen (laad de pagina opnieuw om het nog eens te proberen)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · trein {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · {kind} {n} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · trein {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = exprestrein
+menu.kind_express = sneltrein
+menu.kind_local = stoptrein
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Veldverzwakking aangesloten (de proef van 21 december 1950: zo’n 105 mph op vlak spoor)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Ingebouwd in de 801-802 bij de revisie die op 21 december 1950 klaar was; diezelfde middag reed de trein harder dan 111 mph. Meteen daarna weer losgekoppeld.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time} uur
+season.winter = winter
+season.spring = lente
+season.summer = zomer
+season.fall = herfst
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = standaardtijd van Chicago
+zone.daylight = zomertijd van Chicago
+zone.war = oorlogstijd van Chicago
+menu.sun = zon op {rise} · zon onder {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Rit starten
+menu.start_camera = Hier beginnen
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Hele lijn tonen
+menu.show_run = Gekozen rit tonen
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Kies waar je wilt beginnen.
+menu.hint_to = Kies nu waar je naartoe wilt.
+menu.hint_camera = Kies een station op de kaart of in de lijst: daar begin je boven het spoor. Je eigen trein blijft in de remise; de treinen van de dienstregeling rijden wel.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Rond de Loop rijden de treinen maar in één richting: naar het noorden via Wabash en Lake, naar het zuiden via Wells en Van Buren. Kies stations aan de kant die bij de rijrichting past.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = Trein {n} rijdt alleen op zondag.
+menu.not_sunday = Trein {n} rijdt niet op zondag.
+menu.not_weekend = Trein {n} rijdt niet op zaterdag en zondag.
+menu.only_saturday = Trein {n} rijdt alleen op zaterdag.
+menu.only_weekend = Trein {n} rijdt alleen op zaterdag en zondag.
+menu.only_daylight = Trein {n} rijdt alleen zolang de zomertijd geldt.
+menu.not_daylight = Trein {n} rijdt niet zolang de zomertijd geldt.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Stalen rijtuigen, serie 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Locomotief {n}
+train.camera = Vrije camera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = De gelede stroomlijntreinen uit 1941: vijf keer per dag van Chicago naar Milwaukee en terug.
+train.coach_about = De standaardrijtuigen uit 1928–30, voor alle andere treinen: expres-, snel- en stoptreinen.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Goederenlocomotief uit 1941 met middencabine, afkomstig van de Oregon Electric. Rijdt de goederentrein naar Racine en terug: komt traag op gang en nog trager tot stilstand.
+# Great Lakes: the naval station of that name.
+train.458_about = Zusje van de 459, met aan elk uiteinde een cabine. Trekt de kolentrein naar Great Lakes: zo’n 1700 ton met 25 mph.
+train.455_about = Bovenleiding- en acculocomotief uit 1927: waar geen draad hangt, rijdt hij op zijn accu’s. Trekt de buurtgoederentrein door de Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = Loc van 50 ton van General Electric met middencabine, een van de ‘pups’ van het personeel. Trekt de buurtgoederentrein naar Zion: een paar wagens en een conducteurswagen.
+train.cta_about = Spitstrein met rijtuigen uit de serie 4000: van Wilmette door Evanston, dan als sneltrein naar de Loop en eromheen.
+train.camera_about = Geen eigen trein: loop of vlieg langs de lijn, waar en wanneer je maar wilt, terwijl de treinen van de dienstregeling rijden.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Simulator starten op de {route}…
+map.follow = stations, kaarten en dienstregeling volgen zo
+# After the names of the two ends of the run.
+map.start = {station} – start
+map.destination = {station} – bestemming
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = trein
+map.you = jij
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Lijnschema: klik op je beginpunt en dan op je bestemming.
+map.tap = Lijnschema: tik op je beginpunt en dan op je bestemming.
+map.click_camera = Lijnschema: klik op een station om daar te beginnen.
+map.tap_camera = Lijnschema: tik op een station om daar te beginnen.
+map.stops = Lijnschema: de stops van deze trein.
+map.wheel = Scrol om te zoomen, sleep om te verschuiven.
+map.pinch = Knijp om te zoomen, sleep om te verschuiven.
+map.north = {from} – {to}, {n} mijl naar het noorden.
+map.south = {from} – {to}, {n} mijl naar het zuiden.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Straten en gebouwen © OpenStreetMap-bijdragers.
+map.credit_both = Straten en gebouwen © OpenStreetMap-bijdragers en Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = scrollen: zoomen · slepen: verschuiven · M: sluiten
+map.run_pinch = knijpen: zoomen · slepen: verschuiven
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Spatie
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = tractie
+keys.brake = rem
+# The emergency brake.
+keys.emergency = noodrem
+keys.horn = hoorn of fluit
+keys.bell = bel
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = van cabine wisselen (bij stilstand)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = camera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = cameravlucht
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = rechtermuisknop: rondkijken ({key}: vooruit)
+keys.map = kaart
+keys.sound = geluid
+# Begins the run again.
+keys.restart = opnieuw
+keys.menu = menu
+keys.card = dienstregeling
+keys.settings = opties
+keys.about = info
+keys.full_screen = volledig scherm
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = bewegen
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = omlaag, omhoog
+# Held down, the camera moves faster.
+keys.faster = sneller
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = rechtermuisknop: rondkijken ({key}: langs de lijn)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = rechtermuisknop: rondkijken
+keys.focus = kijk naar de trein
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = draai om de trein
+keys.orbit_off = stop met draaien
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = eromheen
+keys.under_over = lager, hoger
+keys.closer_farther = dichterbij, verder weg
+keys.look_orbit = rechtermuisknop: eromheen
+# Takes the free camera back to the station it started from.
+keys.back_station = terug naar het station
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = beginpositie
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = weer zelf rijden
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Tractie
+pad.brake = Rem
+pad.emergency = Noodrem
+pad.horn = Hoorn of fluit
+pad.bell = Bel
+pad.camera = Camera
+pad.fly = Cameravlucht
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Kijk naar de trein
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Draai om de trein
+pad.ends = Van cabine wisselen
+pad.map = Kaart
+pad.sound = Geluid
+pad.restart = Opnieuw
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Beginpositie
+pad.menu = Menu
+pad.card = Dienstregeling
+pad.settings = Opties
+pad.about = Info
+pad.full_screen = Volledig scherm
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Vooruit
+pad.back = Achteruit
+pad.left = Links
+pad.right = Rechts
+pad.up = Omhoog
+pad.down = Omlaag
+pad.faster = Sneller
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = tractie
+pad.brake_word = rem
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Help
+# Headings over the two lists of keys or buttons.
+help.train = Een trein besturen
+help.camera = De vrije camera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = In elk beeld behalve dat uit de cabine begin je met B een cameravlucht: je vliegt met de toetsen van de vrije camera naast de rijdende trein, die zijn tractie- of remstand houdt. V kijkt naar de cabine. C draait eromheen: A en D rondom, Q en E lager en hoger, W en S dichterbij en verder weg. R gaat terug naar de trein, met B rijd je weer zelf.
+help.note_pad = Veeg met een vinger over het beeld om rond te kijken; tik twee keer om weer vooruit te kijken. In elk beeld behalve dat uit de cabine begin je met de vier pijlen een cameravlucht: je vliegt met de knoppen van de vrije camera naast de rijdende trein, die zijn tractie- of remstand houdt. De knop met de trein kijkt naar de cabine, die met de planeet draait er met dezelfde pijlen omheen. Tik nog eens op de vier pijlen om weer te rijden.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Pauze
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = tractie {n}%
+hud.brake = rem {n}%
+hud.coasting = uitrollen
+hud.emergency = NOODREM
+hud.stopped = Gestopt: {station}
+hud.arrived = Aangekomen: {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} van {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = helling {n}%
+hud.next_stop = volgende stop: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = volgende stop over {distance}
+hud.track_end = einde van het tot nu toe gelegde spoor
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = stops gemaakt: {n}
+hud.bound_for = naar {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = rit voltooid – Esc voor het menu
+hud.complete_turning = rit voltooid – over {n} s van cabine wisselen, dan naar {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = maximaal {n} mph
+hud.limit_over = TE SNEL: maximaal {n} mph
+hud.limit_none = geen snelheidsbeperking
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} over {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = sein over {distance}: veilig
+hud.signal_caution = sein over {distance}: let op – trein twee blokken verder
+hud.signal_stop = sein over {distance}: STOP – trein in het volgende blok
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} secties
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = cabine
+cam.behind = van achteren
+cam.lineside = langs de lijn
+cam.front = van voren
+cam.broadside = van opzij
+cam.overhead = van boven
+cam.front_seat = zitplaats voorin
+cam.lounge = barrijtuig
+cam.own = eigen beeld
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = naar {station}
+bar.near = bij {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = veilig
+hv.caution = let op: trein twee blokken verder
+hv.stop = stop: trein in het volgende blok
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = daarna maximaal {n} mph
+hv.limit_now = geldt nu
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = OPDRACHT
+# What {train} is in the orders: No. 420.
+order.train = Trein {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Rijd over {distance} het inhaalspoor in en wacht daar. {train} haalt je in.
+order.siding_here = Rijd hier het inhaalspoor in en wacht daar. {train} haalt je in.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Je staat vrij van het hoofdspoor. Wacht hier. {train} moet er nog langs.
+order.proceed = {train} is voorbij. Rijd verder zodra het sein veilig toont.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Hoofdspoor vrij. Verlaat het emplacement met 10 mph: hoofdspoor over {distance}.
+order.leave_yard_now = Hoofdspoor vrij. Verlaat het emplacement met 10 mph.
+order.hold_train = Wacht op het emplacement. {train} komt eraan op het hoofdspoor.
+order.hold = Wacht op het emplacement. Het hoofdspoor is niet vrij.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Wissel naar het emplacement over {distance}. Rem daarvoor af tot 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Rijd door tot voorbij de overloopwissel: nog {distance}, dan stoppen.
+order.crossover_stop = Voorbij de overloopwissel. Stop hier.
+order.back = Rijd achteruit door de overloopwissel (met tractie gaat de trein achteruit): nog {distance}, dan stoppen.
+order.back_stop = Vrij van de wissel. Stop hier.
+order.yard_track = Rijd met 10 mph het opstelspoor in. Stop over {distance}.
+order.yard_track_stop = Stop hier: je staat op het opstelspoor.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = {train} haalt je in: rijd over {distance} het inhaalspoor in en wacht daar
+hud.order_wait = {train} moet er nog langs: je staat vrij, wacht op het inhaalspoor
+hud.order_proceed = {train} is voorbij: rijd verder zodra het sein veilig toont
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = DE TREIN KEERT
+turn.south = naar het zuiden, het middenspoor in
+turn.walk = de machinist loopt door de trein naar de andere cabine
+# The road: the way set and clear for the train.
+turn.wait = in de andere cabine; wachten op de rijweg naar het perron richting noorden
+turn.north = aankomst aan het perron richting noorden: staat de trein stil, dan is hij van jou
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Dienstregeling
+card.show = Dienstregeling tonen
+card.hide = Dienstregeling verbergen
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Trein {n} – {what}
+card.limited = Exprestrein
+card.express = Sneltrein
+card.local = Stoptrein
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Vrije rit – {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = STATION
+card.due = GEPLAND
+card.actual = WERKELIJK
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = AFSTAND
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = vertrokken
+card.leaves_in = vertrek over {time}
+card.due_out = vertrekken!
+# A station where the train has stopped.
+card.on_time = op tijd
+card.late = +{time}
+card.early = −{time}
+# A station still to come: time still to go; time since it was due.
+card.in = over {time}
+card.overdue = {time} vertraagd
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = hier
+card.stopped = gestopt
+card.passed = voorbij
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Noord-zuidverkeer, 1 augustus 1949
+card.timetable = Dienstregeling G-54
+card.no_timetable = Zonder dienstregeling
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Sluiten
+about.heading = Info
+# Under the text. {date} is the day this version was published.
+about.version = Versie {version}, uitgebracht op {date}
+# The same where the day is not known.
+about.version_only = Versie {version}
+about.failed = about.md kon niet worden geladen.
+news.heading = Nieuws
+news.failed = news.md kon niet worden geladen.
+
+
+# === Settings ===
+
+set.heading = Opties
+
+# --- Graphics
+set.graphics = Beeld
+set.quality = Beeldkwaliteit
+# The four places of the slider, their names side by side over it.
+set.low = Laag
+set.medium = Gemiddeld
+set.high = Hoog
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Laag
+set.medium_short = Gem.
+set.high_short = Hoog
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Nu in gebruik: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = Met ‘Klaar’ wordt de scène opnieuw opgebouwd (kwaliteit: {level}).
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Scène wordt opnieuw opgebouwd (kwaliteit: {level})…
+set.quality_built = Beeldkwaliteit: {level}. De scène is opnieuw opgebouwd.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Realistische koplampen – je eigen trein
+set.beam_others = Realistische koplampen – andere treinen
+
+# --- Audio
+set.audio = Audio
+set.sound = Geluid
+set.music = Menumuziek
+# The sliders beside those two, as they are read out.
+set.sound_volume = Hoofdvolume
+set.music_volume = Muziekvolume
+
+# --- Display: what is shown over the picture and in it
+set.display = Weergave
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Taal
+set.language_auto = Automatisch
+# Small, under it, when another language is chosen during a run.
+set.language_later = Gaat in zodra de pagina opnieuw wordt geladen.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Standaard-HUD
+set.high_vis = Grote HUD
+set.clock = Tijd en datum
+# Green strips on the track that show where the train is to stop.
+set.stops = Stopzones
+# Boards with names in the picture.
+set.names_stations = Stationsnamen
+set.names_landmarks = Namen van herkenningspunten
+set.names_parks = Namen van parken en begraafplaatsen
+set.names_water = Namen van wateren
+set.names_towers = Namen van seinhuizen
+
+# --- Simulation
+set.simulation = Simulatie
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Treinverkeer op de 'L'
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Weinig
+set.traffic_medium = Gemiddeld
+set.traffic_real = Realistisch
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Een wijziging werkt in de komende minuten geleidelijk door, niet meteen.
+set.traffic_waits = Met ‘Klaar’ worden de treinen van de 'L' opnieuw verdeeld (verkeer: {level}).
+set.traffic_none = In een vrije rit rijden geen andere treinen: dit geldt voor ritten volgens de dienstregeling en voor de vrije camera.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Treinen van de 'L' opnieuw verdeeld (verkeer: {level}).
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Gebouwen
+set.stood = Waarom we aannemen dat een gebouw er stond
+set.stood_records = Bouwjaar uit openbare registers
+set.stood_district = De wijk was al bebouwd
+set.stood_photographs = Te zien op luchtfoto’s uit die tijd
+set.stood_map = Op een kaart uit die tijd
+set.stood_written = Geschreven bronnen
+set.stood_assumed = Aangenomen
+set.shape = Waar de vorm op berust
+set.shape_outline = Huidige plattegrond
+set.shape_records = Type uit openbare registers
+set.shape_measured = Gemeten op luchtfoto’s
+set.shape_photographs = Foto’s
+set.shape_drawings = Tekeningen
+set.shape_descriptions = Beschrijvingen
+set.shape_rebuilt = Reconstructies
+
+# The two buttons at the foot of the panel.
+set.show_all = Alle gebouwen tonen
+set.done = Klaar
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Annuleren
+pick.done = Klaar
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Versie {new} is uit (je hebt nu {old}).
+update.refresh = Vernieuwen
+# The cross that puts the bar away (read out).
+update.later = Niet nu
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} beelden per seconde, het langste {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = pagina {page} ms, grafische kaart {card} ms
+rate.work_page = pagina {page} ms, grafische kaart onbekend
+# {size} is the picture's width and height.
+rate.drawn = {n} tekenopdrachten, {m} mln. driehoeken, {size}
