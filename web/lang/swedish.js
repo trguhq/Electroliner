@@ -16,7 +16,6 @@ window.ElWords = {
   "time.pm_card": "{time}e",
   "time.am_alone": "fm",
   "time.pm_alone": "em",
-  "title.simulator": "Chicago North Shore & Milwaukee-simulator",
   "title.start": "Starta",
   "title.settings": "Alternativ",
   "title.help": "Hjälp",

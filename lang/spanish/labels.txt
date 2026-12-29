@@ -57,8 +57,6 @@ time.pm_alone = p. m.
 
 # === The title screen ===
 
-# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
-title.simulator = Simulador del Chicago North Shore & Milwaukee
 # The large button: goes on to the chooser of trains, routes and times.
 title.start = Empezar
 # Four buttons side by side, each with an icon: short words, best under 11 letters.

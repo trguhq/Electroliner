@@ -16,7 +16,6 @@ window.ElWords = {
   "time.pm_card": "{time}μ",
   "time.am_alone": "π.μ.",
   "time.pm_alone": "μ.μ.",
-  "title.simulator": "Προσομοιωτής της Chicago North Shore & Milwaukee",
   "title.start": "Έναρξη",
   "title.settings": "Ρυθμίσεις",
   "title.help": "Βοήθεια",

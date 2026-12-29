@@ -11115,6 +11115,9 @@ the regular route selection", and that one "can't click on "Route" in camera rou
 
 ## The title screen's "Electroliner" in the cars' own script (0.2.72)
 
+*(Taken off the page on 29 December 2026 at the owner's word: see "The title in plain capitals" at the end. The picture
+and `tools/title_script.py` are out of the repository; what follows is how it was made.)*
+
 What the owner asked for (23 December 2026): "on the title screen... Electroliner should be in the script from the side of
 the car. Feel free to also search the web for more examples of it. you have strokes for it, render your own bitmap for the
 title screen." And, while it was being made: "load screen "electroliner" should be the same font".
@@ -14384,10 +14387,34 @@ made again against the platforms the scene's builder wrote).
 - Oak Creek: this survey has a white platform at 82.34 mi where the third track ends; the stations' survey has the platforms
   north of the road at 82.38 mi, as drawn. Not settled.
 
-## A title in plain capitals, tried and put back (29 December 2026)
+## The title in plain capitals: "Electroliner Simulator 1950" (29 December 2026)
 
-The owner thought of renaming the game "Electroliner Simulator 1950" in plain capitals, without the cars' script, and
-chose a three-line form from renders; the same day: "We want to put the Electroliner name and logo back". So the page is
-as it was: the name in the cars' script on the loading screen, the title screen and the chooser, with the railroad's
-line under it. The trial never left this machine. (It set the title in Jost, an openly licensed geometric face, as
-outlines in an SVG; neither the font nor the tool is in the repository.)
+The owner, 29 December 2026: change the title to "Electroliner Simulator" and take the logo branding off; then, of the
+forms rendered for them, "c: but Full title Electroliner Simulator 1950", "on 3 lines", and of three ways to set the year
+"c2:" (the year between two thin rules). And: "remove the chicago north shore & milwaukee too".
+
+The same day the owner had it put back ("We want to put the Electroliner name and logo back"), doubting that the name
+was anyone's mark; the Patent Office's own status page was then read (serial 87228054: ELECTROLINER, the Illinois Railway
+Museum, registered 2017 for museum and educational services about railroads, live), and the owner: "nah go ahead. change
+it to Electroliner Simulator 1950". So the change stands as first built.
+
+- **The form.** Three lines of capitals in one block: ELECTROLINER heavy; SIMULATOR light, its letters spread to the
+  first line's width; 1950 in light figures in the middle between two rules. The type is Jost, a geometric face in the
+  manner of the 1920s to 40s, published by its authors under the SIL Open Font License
+  (`tools/fonts/Jost-wght.ttf`, licence beside it in `tools/fonts/Jost-OFL.txt`; fetched from the Google Fonts
+  repository). Simulator titles share no one typeface; what they share is a plain sans-serif with the word SIMULATOR on
+  a line of its own, and that is all this takes from them.
+- **How it is made.** `python3 tools/title_words.py` writes `web/title.svg` (8 KB): the letters' outlines themselves,
+  with the type's own pair kerning, so the page fetches no font and the title is sharp at any size. `--check` says
+  whether the file is what the tool makes. Sizes, weights and gaps are the constants at the tool's head.
+- **Where it shows.** The loading screen and the title screen (`#loading h1`, `#title h1`); the headings keep the words
+  for a screen reader. The page's `<title>` is the full name too. The cars' script is no longer in the page.
+- **The chooser's corner.** The owner first said to take the heading off the train chooser ("it's not needed"), then "Or
+  have the new title there", and was shown both. As built for the test page: on a desk the corner carries the title
+  (168 px wide, beside the sound button); on a phone, where its two lower lines would be 5 px tall, there is no heading
+  and the sound button ends the row of buttons. This is a proposal until the owner says which they want.
+- **The railroad's line is gone** from under the title on all three screens ("Chicago North Shore & Milwaukee
+  simulator" / "... Railroad"), and with it the label `title.simulator` from every language's file. The title itself
+  is a name and is not translated.
+- **The game's own lettering is untouched**: the script on the cars' sides in the 3D scene is as it was.
+
