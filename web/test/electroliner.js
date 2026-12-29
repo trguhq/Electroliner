@@ -321,6 +321,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // the headlights of the other trains do the same, the nearest three. Each choice is kept in the browser ('electroliner.beam'
   // and 'electroliner.beamOther', '1' or '0') and both are put to the simulator as one mask (el_beam: 1 self, 2 other), which
   // sends the lights with each frame that has any; a change takes effect at the next frame, nothing is rebuilt.
+  const adv = { on: false };      // the advanced controls (Settings; kept in the browser, 'electroliner.advanced'): see ADVKEYS below
+  try { adv.on = localStorage.getItem('electroliner.advanced') === '1'; } catch (x) {}
   const beam = { self: true, other: true };      // (both on unless switched off: the owner, 23 December 2026, after trying them: "make dynamic headlights the default to on for both self and other"; they were off by default in 0.2.74)
   try { beam.self = localStorage.getItem('electroliner.beam') !== '0'; beam.other = localStorage.getItem('electroliner.beamOther') !== '0'; } catch (x) {}
   if (beam.self || beam.other) withBeam();
@@ -1305,6 +1307,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">' + TH('set.simulation') + '</div><div class="lbl">' + TH('set.traffic') + '</div>'
       + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-l="${i}">${safe(n)}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="' + TH('set.traffic') + '"></div><div class="tnow"></div>';
+    h += '<div class="opt" data-adv="1"><span>' + TH('set.advanced') + '</span><i class="sw"></i></div>';
     h += '<div class="grp">' + TH('set.buildings') + '</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
       h += `<div class="grp">${safe(grp)}</div>`;
@@ -1328,6 +1331,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       ss.oninput = () => S.setVolume(lev(ss), false); ss.onchange = () => S.setVolume(lev(ss));
       ms.oninput = () => S.setMusicVolume(lev(ms), false); ms.onchange = () => S.setMusicVolume(lev(ms));
     }
+    body.querySelectorAll('.opt[data-adv]').forEach((o) => { o.onclick = () => { if (settled()) setAdvanced(!adv.on); }; o.classList.toggle('on', adv.on); });
     body.querySelectorAll('.opt[data-beam]').forEach((o) => { o.onclick = () => { if (settled()) setBeam(o.dataset.beam, !beam[o.dataset.beam]); }; o.classList.toggle('on', beam[o.dataset.beam]); });
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
@@ -1354,7 +1358,17 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R (or Home) takes it back to where it starts from, over its station or behind the train, V turns it to the driver's place in the cab, C sends it round that
   const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, Home: 5, KeyU: 7, KeyB: 19, KeyV: 20, KeyC: 21 };
   const flying = () => (run && !run.cam && wasm && wasm.el_flying ? wasm.el_flying() : 0), camKeys = () => !!run && (!!run.cam || flying() > 0);      // (flying: 2 while it goes round the driver)
-  const keymap = () => (camKeys() ? CAMKEYS : KEYS);
+  // The advanced controls (Settings; the owner, 29 December 2026): the controller is worked a point at a time and the brake valve a
+  // position at a time (src/control.h). W and S, or the up and down arrows, are then the controller's; D or the right arrow
+  // moves the brake valve toward application, A or the left arrow toward release (src/sim.h, KEY_BRAKE_APPLY, KEY_BRAKE_RELEASE).
+  const ADVKEYS = Object.assign({}, KEYS, { KeyD: 23, ArrowRight: 23, KeyA: 24, ArrowLeft: 24 });
+  const keymap = () => (camKeys() ? CAMKEYS : adv.on ? ADVKEYS : KEYS);
+  const setAdvanced = (on) => {
+    adv.on = !!on; try { localStorage.setItem('electroliner.advanced', adv.on ? '1' : '0'); } catch (x) {}
+    document.body.classList.toggle('adv', adv.on); toSim('el_advanced', adv.on ? 1 : 0); if (typeof layout === 'function') layout();
+    $('settings').querySelectorAll('.opt[data-adv]').forEach((o) => o.classList.toggle('on', adv.on));
+  };
+  document.body.classList.toggle('adv', adv.on); toSim('el_advanced', adv.on ? 1 : 0);
   // what the page shows while the camera is flown: the camera's keys and buttons in place of the train's; and in the cab, from where it cannot be, nothing of it
   const flyShow = () => {
     const how = flying(), on = how > 0, is = document.body.classList; is.toggle('cab', !!(run && !run.cam) && f32[(wasm.el_hud() >> 2) + 7] === 0); is.toggle('orbit', how === 2); $('padorbit').classList.toggle('lit', how === 2);
@@ -1489,7 +1503,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
     // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
     const ps = Math.round(Math.max(44, Math.min(56, (W - 578) / 4))); $('pad').style.setProperty('--ps', ps + 'px');
-    $('hud').style.setProperty('--hx', Math.round((14 + 4 * (ps + 8) - 8 + W - 244) / 2) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
+    $('hud').style.setProperty('--hx', Math.round((14 + 4 * (ps + 8) - 8 + W - (document.body.classList.contains('adv') ? 314 : 244)) / 2) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -1769,7 +1783,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 27);       // HUD_COUNT (src/sim.h)
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 39);       // HUD_COUNT (src/sim.h)
     orderNotice(h);
     if (run && run.cam) {
       let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
@@ -1789,8 +1803,21 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const lever = h[4];
     $('state').textContent = h[9] ? T('hud.emergency') : lever > 0.01 ? T('hud.power', { n: Math.round(lever * 100) }) : lever < -0.01 ? T('hud.brake', { n: Math.round(-lever * 100) }) : T('hud.coasting');
     const bar = $('leverbar');
+    if (h[27] > 0) {
+      // (the advanced controls: the motors' circuit and the point the controller is on, of how many, then the brake valve's
+      // position; the upper bar is the controller's, green on a point that may be run on and amber on one with resistance in,
+      // the lower one the brake cylinder's. 28 the point, 29 the points, 32 the circuit, 33 a running point, 35 the breaker
+      // open, 36 the valve's kind, 37 its position, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
+      const circuit = T(['hud.ctl_off', 'hud.ctl_series', 'hud.ctl_series_parallel', 'hud.ctl_parallel', 'hud.ctl_tap'][h[32] | 0] || 'hud.ctl_off');
+      const power = h[35] > 0 ? T('hud.breaker') : h[28] > 0 ? T('hud.ctl', { circuit, n: h[28] | 0, of: h[29] | 0 }) : circuit;
+      const brake = h[9] ? T('hud.emergency') : h[36] > 0 ? T(['hud.bv_release', 'hud.bv_lap', 'hud.bv_service'][Math.min(2, h[37] | 0)]) : T('hud.bv_step', { n: Math.min(8, h[37] | 0) });
+      $('state').textContent = power + ' · ' + brake;
+      bar.style.left = '0'; bar.style.width = (h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = h[33] > 0 ? '#5fae6b' : '#d8a13a';
+      $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
+    } else {
     bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
+    }
     $('pos').textContent = T('hud.place', { at: num(h[1] / 1609.344, 2), whole: num(h[2] / 1609.344, 2) });
     $('grade').textContent = T('hud.grade', { n: (h[3] * 100 >= 0 ? '+' : '') + num(h[3] * 100, 1) });
     // the next stop of the run's own timetable (the simulator skips the stations it does not call at), by name
@@ -1806,7 +1833,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     } else sig.textContent = '';
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
-      $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');
+      if (!(h[27] > 0) || arrived) $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');      // (with the advanced controls the controller and the valve are shown at a stand too: the card and the High-vis HUD say where it stands)
       $('next').textContent = arrived ? T('hud.complete') : nextStop() + ' · ' + (h[11] > 0 ? T('hud.stops_made', { n: h[11] | 0 }) : T('hud.bound_for', { station: STATIONS[h[12] - 1] }));
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open && !flying()) {      // (not while the camera is flown: the run set up puts the view back in the cab)
@@ -1934,7 +1961,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 502),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 + 2 */ menu.open || !!dlg.open || away); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 507),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 + 2 + 5 (the last five: the controller's points and the brake's air, src/sim.h) */ menu.open || !!dlg.open || away); }
     hud(); lightShown(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };
