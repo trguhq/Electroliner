@@ -93,7 +93,7 @@
   #helpdlg .pads span { display: flex; align-items: center; gap: 9px; }
   #helpdlg .pads svg { flex: none; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; fill: none; stroke: #e8eaec; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #helpdlg .note { margin: 12px 0 2px; color: #9aa3ab; font-size: 13px; }
-  #titlever { position: absolute; left: 0; right: 0; bottom: max(9px, env(safe-area-inset-bottom)); text-align: center; color: #6f7880; font-size: 12px; pointer-events: none; }
+  #titlever { position: absolute; left: 0; right: 0; bottom: calc(max(9px, env(safe-area-inset-bottom)) - 9px); width: fit-content; margin: 0 auto; padding: 14px 18px 9px; color: #6f7880; font-size: 12px; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }      /* (a click changes the title song: electroliner.js, titleSong) */
   @media (orientation: landscape) and (max-height: 560px) {      /* a phone held sideways, a low window: the picture beside the words */
     #title .in { flex-direction: row; gap: clamp(16px, 4vw, 44px); }
     #title .art { width: min(40vw, 416px, 120vh); }
@@ -489,6 +489,7 @@
 <script src="phonograph.js?v=0.3.12"></script>
 <script src="title_music.js?v=0.3.12"></script>
 <script src="menu_music.js?v=0.3.12"></script>
+<script src="daisy_music.js?v=0.3.12"></script>
 <script src="sound.js?v=0.3.12"></script>
 <script src="electroliner.js?v=0.3.12"></script>
 </body>

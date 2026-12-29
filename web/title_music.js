@@ -1,14 +1,16 @@
-// The page's music before a run: two tunes, played by a small dance band made here, heard as from a phonograph.
+// The page's music before a run: three tunes, played by a small dance band made here, heard as from a phonograph.
 //  - 'title', the title screen's: "Chicago (That Toddling Town)", words and music by Fred Fisher, published in 1922 by
 //    Fred Fisher Inc., New York: in the public domain (docs/DATA.md, "The title screen's music", has the sources). The
 //    tune, its harmony and its words are transcribed below from the 1922 print and from nothing later; the arrangement
 //    for a small dance band is made here, and so is the singer.
+//  - 'daisy', the title screen's other song, once its version has been clicked: "Daisy Bell" of 1892, sung by a man and then
+//    by a man and a woman. It is in web/daisy_music.js.
 //  - 'menu', the chooser's and the panels': "It Had to Be You" of 1924, played and not sung. It is in web/menu_music.js,
-//    which hands it to this file's player with titleMusic.tune().
-// Nothing is a recording. Both go through web/phonograph.js, which makes of them the sound of a 78 rpm record.
+//    which hands it to this file's player with titleMusic.tune(), as the other does.
+// Nothing is a recording. All go through web/phonograph.js, which makes of them the sound of a 78 rpm record.
 //
 // How the page uses it (web/electroliner.js, titleTune, is where all of it is asked):
-//   titleMusic.play('title');  // or 'menu': the tune wanted now. First in the handler of the first touch, click or key
+//   titleMusic.play('title');  // or 'daisy' or 'menu': the tune wanted now. First in the handler of the first touch, click or key
 //                              // (a browser allows no sound before one), then whenever the screen in sight changes, and
 //                              // when the page's sound is switched back on. With nothing playing it makes or resumes
 //                              // the page's one AudioContext through ElSound.start(), sets the needle down and plays:
@@ -21,7 +23,7 @@
 //                              // titleMusic.play(null, seconds)). Fades over that many seconds, the record's surface
 //                              // with the music, then stops and disconnects every node it made.
 //   titleMusic.playing         // true between a play that began the music and the next stop, whichever tune it is
-//   titleMusic.now             // the tune wanted now ('title', 'menu'), or null
+//   titleMusic.now             // the tune wanted now ('title', 'daisy', 'menu'), or null
 //   titleMusic.start()         // as it was before there were two: play('title')
 // It needs web/sound.js, web/music.js and web/phonograph.js loaded, and neither the simulator nor a run. Its sound goes
 // in at ElSound.music, which the sound switch (ElSound.toggle, the Q key's) shuts whether or not the simulator is there.
@@ -176,7 +178,7 @@ window.titleMusic = (() => {
   function score() {
     if (piece) return piece;
     const band = [], sung = [];
-    if (opts.notes) { const notes = opts.notes.map((n) => Object.assign({ hz: hz(n.m), beat: 0, long: true }, n)); piece = { band, notes, tracks: sing(notes), lead: notes.map((n) => ({ t: n.t0, d: n.t1 - n.t0 })) }; return piece; }      // (a render of test syllables)
+    if (opts.notes) { const notes = opts.notes.map((n) => Object.assign({ hz: hz(n.m), beat: 0, long: true }, n)); piece = { band, singers: [singer(opts.who || MAN, notes)], lead: notes.map((n) => ({ t: n.t0, d: n.t1 - n.t0 })) }; return piece; }      // (a render of test syllables)
     const note = (i, p, d, m, v, art) => band.push({ t: tsec(p), d: Math.max(0.05, (tsec(p + d) - tsec(p)) * art), m, i, v });
     const line = (i, bar, str, v, art) => { const ev = parse(str, bar * BAR); ev.forEach((e, k) => note(i, e.p, e.d, e.m, v, k === ev.length - 1 ? Math.min(art, 0.8) : art)); };
     const lines = (i, bar0, obj, v, art) => { for (const k in obj) line(i, bar0 + (+k) - 1, obj[k], v, art); };
@@ -211,7 +213,7 @@ window.titleMusic = (() => {
     const notes = sung.map((e) => ({ t0: tsec(e.p), t1: tsec(e.p + e.d), hz: hz(e.m - 12), m: e.m - 12, ph: e.ph, text: e.text, beat: (e.p % BAR) / TQ, long: e.d >= 9 }));
     // the melody: the singer's, and the clarinet's in the introduction and the verse
     const lead = notes.map((e) => ({ t: e.t0, d: e.t1 - e.t0 })).concat(band.filter((e) => e.i === 'clar' && (e.t < tsec(4 * BAR) || (e.t >= tsec(36 * BAR - TQ * 4) && e.t < tsec(52 * BAR))))).sort((a, b) => a.t - b.t);
-    piece = { band, notes, tracks: sing(notes), lead };
+    piece = { band, singers: [singer(MAN, notes)], lead };
     return piece;
   }
 
@@ -267,21 +269,56 @@ window.titleMusic = (() => {
   // how long each consonant takes before its vowel, and after it (s); pressed for time, down to 45 per cent of this
   const ONSET = { P: 0.085, T: 0.09, K: 0.095, B: 0.06, D: 0.06, G: 0.065, DX: 0.03, S: 0.095, SH: 0.1, F: 0.08, TH: 0.075, Z: 0.065, V: 0.055, DH: 0.05, HH: 0.065,
                   CH: 0.105, JH: 0.08, M: 0.07, N: 0.065, W: 0.075, Y: 0.07, R: 0.075, L: 0.06 };
-  const CODA = { P: 0.07, T: 0.07, K: 0.075, TQ: 0.05, D: 0.06, DQ: 0.05, G: 0.06, S: 0.09, SH: 0.09, F: 0.085, TH: 0.07, Z: 0.07, V: 0.06, DH: 0.055, CH: 0.105,
+  const CODA = { P: 0.07, T: 0.07, K: 0.075, TQ: 0.05, D: 0.06, DQ: 0.05, G: 0.06, S: 0.09, SH: 0.09, F: 0.085, TH: 0.07, Z: 0.07, V: 0.06, DH: 0.055, CH: 0.105, JH: 0.12,
                  M: 0.08, N: 0.075, NG: 0.08, L: 0.075, R: 0.085 };
   const VOT = { P: 0.03, T: 0.04, K: 0.048 }, BURST = { P: 0.008, T: 0.014, K: 0.02, B: 0.007, D: 0.01, G: 0.014 };
   const PLACE = { M: 'B', N: 'D', NG: 'G' };
   const ASP = 0.23, HISS_LEVEL = 0.5, BAR_HUM = 0.3, MURMUR = 0.8;      // breath, hiss, the hum behind b d g, the murmur of m n ng: against a vowel's 1 (set by measurement: docs/DATA.md)
   const AIR = 0.15;                        // the breath that stays in a sung vowel, against the breath of an h (ASSUMED)
-  const VIB = 30;                          // cents each way, on a held note
+  // How the words are said. PLAIN is all of the above: "Chicago", whose words go by fast. CLEAR is for a slow song, where there
+  // is time to say them with care ("Daisy Bell"):
+  //  - LEAN: beside a hiss the second formant stands where the vowel draws it, as in speech: at a place of the hiss's own [Hz
+  //    for the man], and from there this fraction of the way to the vowel's (the "locus equations" of the phoneticians: the
+  //    figures are ASSUMED, of their order). In PLAIN it stands at Klatt's one figure for every vowel; before "ee" that makes it
+  //    climb from low down as it does out of an m or a w, and "Daisy" was heard as "Day me", "seat" as "sweet".
+  //  - longer consonants, with more breath after p, t and k (VOT, ASP), and more hiss and less voice in z, v and the th of "the"
+  //    (BUZZ: the voice in them, against the vowel; RUB: their hiss, against the table's);
+  //  - d let go more softly, with more of the voice behind it (HUM), so that "do" is not "too";
+  //  - EY nearer an "ee" than Klatt's, which held for a whole bar is an "eh" (between his and what is measured of men today).
+  // Set by asking a speech recognizer what it heard (docs/DATA.md), none by ear.
+  const PLAIN = { ONSET, CODA, VOT, HISS, LEAN: null, BUZZ: { Z: 0.3, V: 0.25, DH: 0.22 }, RUB: 0.5, HUM: BAR_HUM, ASP };
+  const CLEAR = {
+    ONSET: { ...ONSET, P: 0.115, T: 0.125, K: 0.13, B: 0.075, D: 0.075, G: 0.08, S: 0.125, SH: 0.13, F: 0.11, TH: 0.1, Z: 0.1, V: 0.08, DH: 0.065, HH: 0.09,
+             CH: 0.13, JH: 0.11, M: 0.09, N: 0.085, W: 0.09, Y: 0.085, R: 0.09, L: 0.08 },
+    CODA: { ...CODA, P: 0.09, T: 0.1, K: 0.1, D: 0.075, S: 0.12, SH: 0.12, F: 0.115, Z: 0.1, V: 0.08, JH: 0.15, M: 0.1, N: 0.095, L: 0.095, R: 0.1 },
+    VOT: { P: 0.05, T: 0.062, K: 0.068 }, HISS: { ...HISS, D: { ...HISS.D, g: 1 } },
+    LEAN: { S: [1800, 0.42], Z: [1800, 0.42], SH: [1900, 0.35], CH: [1900, 0.35], JH: [1900, 0.35], TH: [1450, 0.45], DH: [1450, 0.45], F: [900, 0.8], V: [900, 0.8] },
+    BUZZ: { Z: 0.2, V: 0.22, DH: 0.2 }, RUB: 0.7, HUM: 0.55, ASP: 0.35 };
+  // Whose voice it is. The man's is the one described above. The woman's (she sings in "Daisy Bell", web/daisy_music.js) has the
+  // vowels of the 28 women in the same table of Peterson and Barney; the rest of hers is the man's made smaller, as those
+  // vowels are to his: a shorter throat and mouth, every formant a sixth higher (ASSUMED, with the two below). Where the note
+  // is above the first formant of its vowel she opens her mouth until the formant stands at the note, as trained sopranos do
+  // (Sundberg, "Formant technique in a professional female singer", Acustica 32, 1975: recalled). Her pulse opens for longer
+  // and shuts more gently. size: how much higher her formants stand; pulse: for how much of the period the vocal folds open,
+  // and shut; vib, vibRate: cents each way on a held note, and times a second; turn: s, the round of the pitch's slow wander.
+  const scaled = (f, k) => (k === 1 ? f : f && [f[0] * (1 + (k - 1) * 0.9), f[1] * k, f[2] * k, f[3] * 1.15, f[4] * 1.15, f[5] * 1.15]);
+  const MAN = { VOW, DIPH, CON, F45, say: PLAIN, size: 1, pulse: [0.40, 0.16], vib: 30, vibRate: 5.6, turn: 11 };
+  const WOMAN = (() => {
+    const size = 1.17, all = (tab) => Object.fromEntries(Object.entries(tab).map(([n, f]) => [n, f && f[0].length ? f.map((x) => scaled(x, size)) : scaled(f, size)]));
+    const hers = { IY: [310, 2790, 3310], IH: [430, 2480, 3070], EH: [610, 2330, 2990], AE: [860, 2050, 2850], AA: [850, 1220, 2810],
+                   AO: [590, 920, 2710], UH: [470, 1160, 2680], UW: [370, 950, 2670], AH: [760, 1400, 2780], ER: [500, 1640, 1960] };
+    const v = all(VOW); for (const n in hers) v[n].splice(0, 3, ...hers[n]);
+    return { VOW: v, DIPH: all(DIPH), CON: all(CON), F45: F45.map(([f, b]) => [f * size, b * 1.15]), say: PLAIN, size, pulse: [0.44, 0.20], vib: 38, vibRate: 6, turn: 13, opens: true };
+  })();
+  const clearly = (who) => ({ ...who, say: CLEAR, DIPH: { ...who.DIPH, EY: [[470, 1950, 2600, 70, 100, 200], [330, 2150, 2750, 60, 100, 200]].map((f) => scaled(f, who.size)) } });
 
   // The glottal pulse: the flow through the vocal folds opening over 40 per cent of the period and closing over 16
   // (Rosenberg's pulse, "Effect of glottal pulse shape on the quality of natural vowels", J. Acoust. Soc. Am. 49,
   // 1971), as the lips radiate it (its slope): harmonics falling 6 dB an octave.
-  const NH = 64; let glot = null;
-  function glottis() {
-    if (glot) return glot;
-    const N = 2048, x = new Float64Array(N), Tp = 0.40 * N, Tn = 0.16 * N;
+  const NH = 64;
+  function glottis(who) {
+    if (who.glot) return who.glot;
+    const N = 2048, x = new Float64Array(N), Tp = who.pulse[0] * N, Tn = who.pulse[1] * N;
     for (let n = 0; n < N; n++) x[n] = n < Tp ? 3 * (n / Tp) ** 2 - 2 * (n / Tp) ** 3 : n < Tp + Tn ? 1 - ((n - Tp) / Tn) ** 2 : 0;
     const re = new Float32Array(NH + 1), im = new Float32Array(NH + 1), amp = new Float64Array(NH + 1);
     for (let k = 1; k <= NH; k++) {
@@ -289,11 +326,11 @@ window.titleMusic = (() => {
       for (let n = 0; n < N; n++) { const d = x[n] - x[(n + N - 1) % N], w = 2 * Math.PI * k * n / N; a += d * Math.cos(w); b += d * Math.sin(w); }
       re[k] = a; im[k] = b; amp[k] = Math.hypot(a, b);
     }
-    glot = { re, im, amp }; return glot;
+    who.glot = { re, im, amp }; return who.glot;
   }
   // how loud a vowel comes out at a pitch: the harmonics through the five resonators (used to even the notes out)
-  const tract = (f, v) => { let g = 1; for (let k = 0; k < 5; k++) { const F = k < 3 ? v[k] : F45[k - 3][0], B = k < 3 ? v[k + 3] : F45[k - 3][1], r = f / F; g /= Math.sqrt((1 - r * r) ** 2 + (r * B / F) ** 2); } return g; };
-  function loud(f0, v) { const a = glottis().amp; let e = 0; for (let k = 1; k <= NH && k * f0 < 6000; k++) e += (a[k] * tract(k * f0, v)) ** 2; return Math.sqrt(e) / a[1]; }
+  const tract = (f, v, F45) => { let g = 1; for (let k = 0; k < 5; k++) { const F = k < 3 ? v[k] : F45[k - 3][0], B = k < 3 ? v[k + 3] : F45[k - 3][1], r = f / F; g /= Math.sqrt((1 - r * r) ** 2 + (r * B / F) ** 2); } return g; };
+  function loud(f0, v, who) { const a = glottis(who).amp; let e = 0; for (let k = 1; k <= NH && k * f0 < 6000; k++) e += (a[k] * tract(k * f0, v, who.F45)) ** 2; return Math.sqrt(e) / a[1]; }
   const LOUD_REF = 3.2;
 
   // sing(notes): the singer's every movement for the whole piece, as tracks of [time, value] joined by straight lines:
@@ -301,7 +338,8 @@ window.titleMusic = (() => {
   // each (Q1-Q3, in dB as a Web Audio low-pass takes it); the hiss's bands a2-a6 and ab.
   const TRACKS = ['f0', 'vib', 'av', 'ah', 'an', 'F1', 'F2', 'F3', 'Q1', 'Q2', 'Q3', 'a2', 'a3', 'a4', 'a5', 'a6', 'ab'];
   const qdb = (f, b) => 20 * Math.log10(f / b);
-  function sing(notes) {
+  function sing(notes, who) {
+    const { VOW, DIPH, CON } = who, { ONSET, CODA, VOT, HISS, LEAN, BUZZ, RUB, HUM, ASP } = who.say, BACK = 1500 * who.size;      // (BACK: a vowel whose second formant stands under this is a back one)
     const T = {}; for (const n of TRACKS) T[n] = [];
     const rest = VOW.AX;
     const start = { f0: notes[0].hz, vib: 0, av: 0, ah: 0, an: 0, F1: rest[0], F2: rest[1], F3: rest[2], Q1: qdb(rest[0], rest[3]), Q2: qdb(rest[1], rest[4]), Q3: qdb(rest[2], rest[5]), a2: 0, a3: 0, a4: 0, a5: 0, a6: 0, ab: 0 };
@@ -317,7 +355,10 @@ window.titleMusic = (() => {
     const mix = (loc, v, k) => loc.map((x, j) => j < 3 ? x + k * (v[j] - x) : x);
     const wide = (v, b1) => [v[0], v[1], v[2], b1, v[4], v[5]];
     // where a stop's formants point: Klatt's are for a front vowel; before or after a back one a k or g is made farther back
-    const locus = (c, v) => { const base = c === 'TQ' ? 'T' : c === 'DQ' ? 'D' : c; return (base === 'K' || base === 'G') && v[1] < 1500 ? [CON[base][0], clamp(v[1] + 450, 1250, 1700), 2300, CON[base][3], CON[base][4], CON[base][5]] : CON[base]; };
+    const locus = (c, v) => { const base = c === 'TQ' ? 'T' : c === 'DQ' ? 'D' : c; return (base === 'K' || base === 'G') && v[1] < BACK ? [CON[base][0], clamp(v[1] + 450 * who.size, 1250 * who.size, 1700 * who.size), 2300 * who.size, CON[base][3], CON[base][4], CON[base][5]] : CON[base]; };
+
+    // where the formants stand in a hiss beside a vowel
+    const beside = (c, v) => { const f = CON[c], l = LEAN && LEAN[c]; return l ? [f[0], l[0] * who.size + l[1] * (v[1] - l[0] * who.size), f[2] + l[1] * (v[2] - f[2]), f[3], f[4], f[5]] : f; };
 
     const syl = notes.map((n) => { const k = n.ph.findIndex((x) => VOW[x] || DIPH[x]); return { n, on: n.ph.slice(0, k), nuc: n.ph[k], co: n.ph.slice(k + 1) }; });
     const sum = (list, tab) => list.reduce((a, c) => a + tab[c], 0);
@@ -326,6 +367,7 @@ window.titleMusic = (() => {
       s.legato = !!nx && nx.n.t0 - s.n.t1 < 0.08;      // the next syllable follows at once
       s.first = !pv || !pv.legato;                     // the first of a phrase
       s.v1 = DIPH[s.nuc] ? DIPH[s.nuc][0] : VOW[s.nuc]; s.v2 = DIPH[s.nuc] ? DIPH[s.nuc][1] : s.v1;
+      if (who.opens) { const mouth = (v) => [Math.max(v[0], s.n.hz), ...v.slice(1)]; s.v1 = mouth(s.v1); s.v2 = mouth(s.v2); }
     });
     // time: the vowel begins on the note; the consonants before it are taken from the end of the note before
     syl.forEach((s, i) => {
@@ -346,7 +388,7 @@ window.titleMusic = (() => {
     const before = (c, a, b, nextF, L, afterS) => {
       const d = b - a;
       if (c === 'P' || c === 'T' || c === 'K') {
-        const vot = afterS ? 0.012 : Math.min(VOT[c], 0.5 * d), rel = b - vot, loc = locus(c, nextF), back = c === 'K' && nextF[1] < 1500;
+        const vot = afterS ? 0.012 : Math.min(VOT[c], 0.5 * d), rel = b - vot, loc = locus(c, nextF), back = c === 'K' && nextF[1] < BACK;
         go('av', a, a + 0.012, 0); go('an', a, a + 0.012, 0); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
         form(a, a + Math.min(0.03, d / 2), mix(loc, nextF, 0.25));
         hiss(rel, rel + 0.002, back ? HISS.KB : HISS[c], afterS ? 0.6 * L : L); hiss(rel + 0.6 * BURST[c], rel + BURST[c] + 0.008, null, 0);
@@ -356,9 +398,9 @@ window.titleMusic = (() => {
       }
       if (c === 'B' || c === 'D' || c === 'G') {
         const rel = b - 0.006, loc = locus(c, nextF);
-        go('av', a, a + 0.012, 0); go('an', a + 0.004, a + 0.016, BAR_HUM * L); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
+        go('av', a, a + 0.012, 0); go('an', a + 0.004, a + 0.016, HUM * L); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
         form(a, a + Math.min(0.03, d / 2), mix(loc, nextF, 0.2));
-        hiss(rel, rel + 0.002, c === 'G' && nextF[1] < 1500 ? HISS.KB : HISS[c], 0.45 * L); hiss(rel + 0.5 * BURST[c], rel + BURST[c] + 0.004, null, 0);
+        hiss(rel, rel + 0.002, c === 'G' && nextF[1] < BACK ? HISS.KB : HISS[c], 0.45 * L); hiss(rel + 0.5 * BURST[c], rel + BURST[c] + 0.004, null, 0);
         go('an', rel, rel + 0.012, 0);
         voiced = false; return { tF: 0.045, tF1: 0.02, tA: 0.015 };
       }
@@ -368,15 +410,14 @@ window.titleMusic = (() => {
       }
       if (c === 'S' || c === 'SH' || c === 'F' || c === 'TH') {
         go('av', a, a + 0.015, 0); go('an', a, a + 0.015, 0); go('ah', a, a + 0.01, 0);
-        form(a + 0.01, a + 0.035, CON[c]);
+        form(a + 0.01, a + 0.035, beside(c, nextF));
         hiss(a + 0.004, a + 0.024, HISS[c], L); hiss(b - 0.02, b + 0.004, null, 0);
         voiced = false; return { tF: 0.04, tA: 0.022 };
       }
       if (c === 'Z' || c === 'V' || c === 'DH') {
-        const lv = c === 'Z' ? 0.3 : c === 'V' ? 0.25 : 0.22;
-        go('av', a, a + 0.015, lv * L); go('an', a, a + 0.015, 0.12 * L); go('ah', a, a + 0.01, 0);
-        form(a, a + 0.025, CON[c]);
-        hiss(a + 0.004, a + 0.02, HISS[c], 0.5 * L); hiss(b - 0.015, b + 0.004, null, 0);
+        go('av', a, a + 0.015, BUZZ[c] * L); go('an', a, a + 0.015, 0.12 * L); go('ah', a, a + 0.01, 0);
+        form(a, a + 0.025, beside(c, nextF));
+        hiss(a + 0.004, a + 0.02, HISS[c], RUB * L); hiss(b - 0.015, b + 0.004, null, 0);
         go('an', b - 0.01, b + 0.01, 0);
         voiced = true; return { tF: 0.035, tA: 0.015 };
       }
@@ -389,8 +430,8 @@ window.titleMusic = (() => {
       if (c === 'CH' || c === 'JH') {
         const rel = a + (c === 'CH' ? 0.42 : 0.5) * d;
         go('av', a, a + 0.012, 0); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
-        if (c === 'JH') { go('an', a + 0.004, a + 0.016, BAR_HUM * L); go('an', rel, rel + 0.012, 0); } else go('an', a, a + 0.012, 0);
-        form(a, a + 0.03, CON[c]);
+        if (c === 'JH') { go('an', a + 0.004, a + 0.016, HUM * L); go('an', rel, rel + 0.012, 0); } else go('an', a, a + 0.012, 0);
+        form(a, a + 0.03, beside(c, nextF));
         hiss(rel, rel + 0.004, HISS[c], (c === 'CH' ? 1 : 0.7) * L); hiss(b - 0.025, b + 0.004, null, 0);
         voiced = false; return { tF: 0.04, tA: 0.02 };
       }
@@ -414,7 +455,7 @@ window.titleMusic = (() => {
         form(a, a + ap, mix(loc, lastF, 0.45)); go('av', a + ap - 0.006, a + ap + 0.008, 0); go('an', a + ap - 0.006, a + ap + 0.008, 0);
         if (c !== 'TQ') {      // let go: a small burst and a breath (before a pause, after the tongue has held a moment)
           const rel = pause ? a + ap + 0.055 : b - 0.022;
-          hiss(rel, rel + 0.002, c === 'K' && lastF[1] < 1500 ? HISS.KB : HISS[c], 0.55 * L); hiss(rel + 0.008, rel + 0.02, null, 0);
+          hiss(rel, rel + 0.002, c === 'K' && lastF[1] < BACK ? HISS.KB : HISS[c], 0.55 * L); hiss(rel + 0.008, rel + 0.02, null, 0);
           go('ah', rel + 0.002, rel + 0.008, 0.4 * ASP * L); go('ah', rel + 0.014, b + 0.006, 0);
         }
         voiced = false; return;
@@ -422,20 +463,26 @@ window.titleMusic = (() => {
       if (c === 'D' || c === 'DQ' || c === 'G') {
         const ap = Math.min(0.03, 0.4 * d), loc = locus(c, lastF);
         form(a, a + ap, mix(loc, lastF, 0.45)); go('av', a + ap - 0.006, a + ap + 0.008, 0);
-        go('an', a + ap, a + ap + 0.012, BAR_HUM * L); go('an', b - 0.014, b, 0);
+        go('an', a + ap, a + ap + 0.012, HUM * L); go('an', b - 0.014, b, 0);
         if (c !== 'DQ' && pause) { hiss(b, b + 0.002, HISS[c], 0.3 * L); hiss(b + 0.006, b + 0.014, null, 0); }
         voiced = false; return;
       }
       if (c === 'S' || c === 'SH' || c === 'F' || c === 'TH' || c === 'CH') {
-        form(a, a + 0.03, CON[c]); go('av', a, a + 0.02, 0); go('an', a, a + 0.02, 0);
+        form(a, a + 0.03, beside(c, lastF)); go('av', a, a + 0.02, 0); go('an', a, a + 0.02, 0);
         const on = c === 'CH' ? a + 0.4 * d : a + 0.008;
         hiss(on, on + (c === 'CH' ? 0.004 : 0.02), HISS[c], L); hiss(b - 0.025, b, null, 0);
         voiced = false; return;
       }
+      if (c === 'JH') {        // the tongue shuts, the voice hums on behind it, and it is let go into a short hiss ("marriage")
+        const ap = Math.min(0.03, 0.25 * d), rel = a + 0.45 * d;
+        form(a, a + ap, beside(c, lastF)); go('av', a + ap - 0.006, a + ap + 0.008, 0);
+        go('an', a + ap, a + ap + 0.012, HUM * L); go('an', rel, rel + 0.012, 0);
+        hiss(rel, rel + 0.004, HISS[c], 0.7 * L); hiss(b - 0.025, b, null, 0);
+        voiced = false; return;
+      }
       if (c === 'Z' || c === 'V' || c === 'DH') {
-        const lv = c === 'Z' ? 0.3 : c === 'V' ? 0.25 : 0.22;
-        form(a, a + 0.03, CON[c]); go('av', a, a + 0.02, lv * L); go('an', a, a + 0.02, 0.12 * L);
-        hiss(a + 0.008, a + 0.025, HISS[c], 0.5 * L); hiss(b - 0.02, b, null, 0);
+        form(a, a + 0.03, beside(c, lastF)); go('av', a, a + 0.02, BUZZ[c] * L); go('an', a, a + 0.02, 0.12 * L);
+        hiss(a + 0.008, a + 0.025, HISS[c], RUB * L); hiss(b - 0.02, b, null, 0);
         voiced = true; return;
       }
       if (c === 'M' || c === 'N' || c === 'NG') {
@@ -452,7 +499,7 @@ window.titleMusic = (() => {
       const n = s.n, t0 = n.t0;
       // loudness: the beat's weight, and the note evened against what the vowel gives at this pitch
       const accent = n.long ? 1 : n.beat === 0 ? 0.97 : 0.9;
-      const L = accent * clamp(Math.pow(LOUD_REF / loud(n.hz, s.v1), 0.75), 0.45, 1.6);
+      const L = (n.v || 1) * accent * clamp(Math.pow(LOUD_REF / loud(n.hz, s.v1, who), 0.75), 0.45, 1.6);
       // pitch: a little slide from the note before; a phrase's first note comes up from just under
       const onDur = s.sOn * sum(s.on, ONSET);
       if (s.first) { go('f0', t0 - onDur - 0.05, t0 - onDur - 0.04, n.hz * Math.pow(2, -35 / 1200)); go('f0', t0 - 0.02, t0 + 0.05, n.hz); }
@@ -477,7 +524,7 @@ window.titleMusic = (() => {
       if (DIPH[s.nuc]) { const gl = clamp(0.45 * dur, 0.05, 0.17); form(s.vEnd - gl, s.vEnd - 0.004, s.v2); }
       // vibrato comes in after the note has begun
       const held = (s.legato ? syl[i + 1].n.t0 : n.t1) - t0;
-      if (held >= 0.4) { go('vib', t0 + 0.16, t0 + Math.min(0.5, 0.55 * held), held > 1 ? 1.2 * VIB : VIB); go('vib', t0 + held - 0.07, t0 + held - 0.01, 0); }
+      if (held >= 0.4) { go('vib', t0 + 0.16, t0 + Math.min(0.5, 0.55 * held), held > 1 ? 1.2 * who.vib : who.vib); go('vib', t0 + held - 0.07, t0 + held - 0.01, 0); }
       go('ah', s.vEnd - 0.012, s.vEnd, 0);
       // the consonants after it
       a = s.vEnd;
@@ -493,6 +540,7 @@ window.titleMusic = (() => {
     T.syl = syl.map((s) => ({ t0: s.n.t0, vEnd: s.vEnd, cEnd: s.cEnd, on: s.sOn * sum(s.on, ONSET), text: s.n.text, hz: s.n.hz, m: s.n.m, nuc: s.nuc, v1: s.v1, v2: s.v2 }));
     return T;
   }
+  const singer = (who, notes) => ({ who, notes, tracks: sing(notes, who) });
   // a track's value at a time
   const at = (tr, t) => { let lo = 0, hi = tr.length - 1; if (t <= tr[0][0]) return tr[0][1]; if (t >= tr[hi][0]) return tr[hi][1]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tr[m][0] <= t) lo = m; else hi = m; } const a = tr[lo], b = tr[hi]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); };
 
@@ -529,11 +577,12 @@ window.titleMusic = (() => {
 
   // ---------------------------------------------------------------------------------------------------------------
   // The tunes: 'title' is "Chicago", above. Another is added by its own file with tune(name, make): make(notation) is
-  // called when the tune is first wanted and gives { level, bar (s), loop (s), piece() }; piece() gives { band: the
-  // band's notes, as score() gives them, tracks: a singer's, or null, notes: what he sings, lead: the melody's notes, { t, d },
-  // whoever has it }.
+  // called when the tune is first wanted and gives { level, bar (s), beats (to a bar: 4 if not said), long (beats: a note longer
+  // than this ends a phrase; 2.5 if not said), loop (s), piece() }; piece() gives { band: the band's notes, as score() gives
+  // them, singers: a list, or none, each made by singer(whose voice, the notes, as score() gives them; v: how loud, 1 if not said),
+  // lead: the melody's notes, { t, d }, whoever has it }.
   const tunes = { title: { level: LEVEL, bar: 4 * BEAT, loop: LOOP, piece: score } };
-  const notation = { TQ, BAR, ticks, midi, hz, parse, clock };
+  const notation = { TQ, BAR, ticks, midi, hz, parse, clock, singer, MAN, WOMAN, clearly };
   const tuneOf = (name) => { const T = tunes[name]; if (T && T.make) { Object.assign(T, T.make(notation)); T.make = null; } return T && T.piece ? T : null; };
   const place = {};                        // where each tune is to be taken up: seconds into it, the start of a bar
 
@@ -543,15 +592,15 @@ window.titleMusic = (() => {
   // next (`after`), and a tune left in the middle of a phrase of its melody is taken up from the bar that phrase began in
   // (barOf). Until 0.3.6 the menus' tune began with the trumpet's last note of the round before, and "Chicago" taken up again
   // with the end of a word (the owner, 28 December 2026: "at the start of any song playing there's a stray note").
-  const phrases = (line, loop, beat) => {
-    const n = line.length, begins = (k) => { const b = line[k], a = line[(k + n - 1) % n], from = a.t + a.d - (k ? 0 : loop); return b.t - from > 0.5 * beat || a.d > 2.5 * beat; };
+  const phrases = (line, loop, beat, long) => {
+    const n = line.length, begins = (k) => { const b = line[k], a = line[(k + n - 1) % n], from = a.t + a.d - (k ? 0 : loop); return b.t - from > 0.5 * beat || a.d > long * beat; };
     return { starts: line.filter((e, k) => begins(k)).map((e) => e.t), after(t) { for (let k = 0; k < n; k++) if (line[k].t >= t - 1e-6 && begins(k)) return line[k].t; return loop; } };
   };
   function phrased(T) {                    // a tune's lines: its melody's, each melody instrument's and the singer's (worked out when first asked for)
     if (T.lines) return T.lines;
-    const pc = T.piece(), by = (l) => phrases(l, T.loop, T.bar / 4), L = { lead: by(pc.lead) };
+    const pc = T.piece(), by = (l) => phrases(l, T.loop, T.bar / (T.beats || 4), T.long || 2.5), L = { lead: by(pc.lead) };
     for (const i of ['clar', 'trpt']) { const l = pc.band.filter((e) => e.i === i); if (l.length) L[i] = by(l); }
-    if (pc.tracks) L.voice = by(pc.notes.map((e) => ({ t: e.t0, d: e.t1 - e.t0 })));
+    L.singers = (pc.singers || []).map((V) => by(V.notes.map((e) => ({ t: e.t0, d: e.t1 - e.t0 }))));
     return T.lines = L;
   }
 
@@ -560,7 +609,7 @@ window.titleMusic = (() => {
   // tune, or two while one fades into the other; everything made is kept, so that stopping can stop and disconnect all
   // of it.
   let deck = null;
-  const opts = { voice: 1, band: 1, direct: false, notes: null, whisper: false, only: null, phono: true, surface: 1, needle: true, clean: false, small: undefined };      // (for renders that measure: one part alone; past the engine's compressor; test syllables; the pulses changed for noise, which shows the resonators' peaks exactly; one instrument of the band; without the phonograph, its surface or its needle, or with its filters alone; the tuba as on a phone or not)
+  const opts = { voice: 1, solo: undefined, who: null, band: 1, direct: false, notes: null, whisper: false, only: null, phono: true, surface: 1, needle: true, clean: false, small: undefined };      // (for renders that measure: one part alone, or one singer of two, by number; whose voice says the test syllables; past the engine's compressor; test syllables; the pulses changed for noise, which shows the resonators' peaks exactly; one instrument of the band; without the phonograph, its surface or its needle, or with its filters alone; the tuba as on a phone or not)
   // with no phonograph (its file not loaded, or a render that wants none): straight through
   const plain = (ctx, dest) => {
     const g = ctx.createGain(); g.connect(dest);
@@ -606,14 +655,13 @@ window.titleMusic = (() => {
     const noise = mk(ctx.createBufferSource()); noise.buffer = buf.noise; noise.loop = true; src(noise);
     const pc = T.piece(), lines = phrased(T);
 
-    // the singer, where the tune has one
-    let voiceBus = null;
-    if (pc.tracks) {
-      voiceBus = gain(MIX.voice * opts.voice); voiceBus.connect(hp);
-      const g = glottis(), P = {};
+    // the singers, where the tune has any: each a chain of his or her own
+    S.singers = (pc.singers || []).map((V, nth) => {
+      const { VOW, F45 } = V.who, full = MIX.voice * opts.voice * (opts.solo === undefined || opts.solo === nth ? 1 : 0), voiceBus = gain(full); voiceBus.connect(hp);
+      const g = glottis(V.who), P = {};
       const voice = mk(ctx.createOscillator()); voice.setPeriodicWave(ctx.createPeriodicWave(g.re, g.im)); P.f0 = voice.frequency;
-      const vib = mk(ctx.createOscillator()); vib.frequency.value = 5.6; const vibG = gain(0); vib.connect(vibG); vibG.connect(voice.detune); P.vib = vibG.gain;
-      const wander = mk(ctx.createBufferSource()); wander.buffer = buf.wander; wander.loop = true; wander.playbackRate.value = 1024 / (ctx.sampleRate * 11);
+      const vib = mk(ctx.createOscillator()); vib.frequency.value = V.who.vibRate; const vibG = gain(0); vib.connect(vibG); vibG.connect(voice.detune); P.vib = vibG.gain;
+      const wander = mk(ctx.createBufferSource()); wander.buffer = buf.wander; wander.loop = true; wander.playbackRate.value = 1024 / (ctx.sampleRate * V.who.turn);
       const wanderG = gain(5); wander.connect(wanderG); wanderG.connect(voice.detune);
       const av = gain(0), ah = gain(0), an = gain(0); P.av = av.gain; P.ah = ah.gain; P.an = an.gain;
       const breath = biq('highpass', 900, -3); noise.connect(breath); breath.connect(ah); (opts.whisper ? noise : voice).connect(av);
@@ -627,7 +675,7 @@ window.titleMusic = (() => {
       // The formants above the fifth are not made, but a real tract has them, and together they lift what is below them:
       // by about 1 dB at 1 kHz, 6 at 2.3 kHz and 11 at 3 kHz for a tract 17.5 cm long (the "higher-pole correction" of
       // Fant's theory, worked out here from formants at 5.5, 6.5, 7.5 kHz and on). A shelf stands in for it.
-      const upper = biq('highshelf', 2600, undefined, 12); prev.connect(upper); upper.connect(voiceBus);
+      const upper = biq('highshelf', 2600 * V.who.size, undefined, 12); prev.connect(upper); upper.connect(voiceBus);
       const hum = biq('lowpass', 300, 2); voice.connect(hum); hum.connect(an); an.connect(voiceBus);
       for (const k of BANDS) {
         const gk = gain(0); P['a' + k] = gk.gain;
@@ -635,8 +683,8 @@ window.titleMusic = (() => {
         noise.connect(f); f.connect(gk); gk.connect(voiceBus);
       }
       src(voice); src(vib); src(wander);
-      S.P = P;
-    }
+      return { P, tracks: V.tracks, bus: voiceBus.gain, full, line: lines.singers[nth], idx: {}, loop: {} };
+    });
 
     // the band: each instrument's notes into its own place between left and right
     const specs = band(D.small); S.inst = {};
@@ -652,28 +700,28 @@ window.titleMusic = (() => {
     // where it begins
     const now = ctx.currentTime;
     S.pc = pc; S.t0 = now + lead; S.base = S.t0 - from; S.done = from; S.loop = Math.floor(from / T.loop);
-    if (pc.tracks) for (const name of TRACKS) { const tr = pc.tracks[name]; let k = 0; while (k < tr.length && tr[k][0] <= from) k++; S.idx[name] = k; S.P[name].setValueAtTime(at(tr, from), now); }
+    for (const V of S.singers) for (const name of TRACKS) { const tr = V.tracks[name]; let k = 0; while (k < tr.length && tr[k][0] <= from) k++; V.idx[name] = k; V.loop[name] = 0; V.P[name].setValueAtTime(at(tr, from), now); }
     { let k = 0; while (k < pc.band.length && pc.band[k].t < from) k++; S.idx.band = k; }
     S.hush = {}; for (const i of ['clar', 'trpt']) S.hush[i] = lines[i] ? lines[i].after(from) : 0;
-    if (voiceBus) {                          // (let through a little before his note: its first consonant)
-      const t = lines.voice.after(from) - 0.15, g = voiceBus.gain;
-      S.waits = () => { const at = ctx.currentTime; if (S.done >= t) return; g.cancelScheduledValues(at); g.setValueAtTime(0, at); g.setValueAtTime(MIX.voice * opts.voice, S.base + t); };
-      S.waits();
+    for (const V of S.singers) {             // (let through a little before the note: its first consonant)
+      const t = V.line.after(from) - 0.15, g = V.bus;
+      V.waits = () => { const at = ctx.currentTime; if (S.done >= t) return; g.cancelScheduledValues(at); g.setValueAtTime(0, at); g.setValueAtTime(V.full, S.base + t); };
+      V.waits();
     }
-    S.bandLoop = 0; S.trLoop = {}; for (const name of TRACKS) S.trLoop[name] = 0;
+    S.bandLoop = 0;
     S.f = { t0: now, t1: now, v0: 0, v1: 0 }; S.out.gain.setValueAtTime(0, now); ramp(S, T.level, S.t0, S.t0 + rise);
     return S;
   }
   // set everything due before `to` (seconds into the playing, all rounds counted)
   function fill(S, to) {
     const ctx = S.ctx, now = ctx.currentTime, pc = S.pc, L = S.T.loop;
-    if (pc.tracks) for (const name of TRACKS) {
-      const tr = pc.tracks[name], p = S.P[name];
+    for (const V of S.singers) for (const name of TRACKS) {
+      const tr = V.tracks[name], p = V.P[name];
       for (;;) {
-        if (S.idx[name] >= tr.length) { S.idx[name] = 0; S.trLoop[name]++; }
-        const e = tr[S.idx[name]], t = S.trLoop[name] * L + e[0];
+        if (V.idx[name] >= tr.length) { V.idx[name] = 0; V.loop[name]++; }
+        const e = tr[V.idx[name]], t = V.loop[name] * L + e[0];
         if (t >= to) break;
-        p.linearRampToValueAtTime(e[1], S.base + t); S.idx[name]++;
+        p.linearRampToValueAtTime(e[1], S.base + t); V.idx[name]++;
       }
     }
     for (; pc.band.length;) {
@@ -699,7 +747,7 @@ window.titleMusic = (() => {
     if (S.freed) return;
     for (const v of S.live) for (const n of [v.car, v.mod, v.dev, v.amp, v.lfo]) if (n) { try { n.disconnect(); } catch (x) {} }
     for (const n of S.nodes) { try { n.disconnect(); } catch (x) {} }
-    S.live = []; S.nodes = []; S.sources = []; S.P = {}; S.inst = {}; S.freed = true;
+    S.live = []; S.nodes = []; S.sources = []; S.singers = []; S.inst = {}; S.freed = true;
   }
   // the timer's step: everything due up to AHEAD seconds from now, for each tune on the deck
   function tick(D) {
@@ -711,14 +759,13 @@ window.titleMusic = (() => {
     const hidden = typeof document !== 'undefined' && document.hidden && !D.offline;
     if (hidden) { if (!D.hidden) { D.hidden = true; D.phono.shut(true); } return; }      // a page out of sight is silent, as the simulator's is
     for (const k in D.S) {
-      const S = D.S[k], pc = S.pc;
+      const S = D.S[k];
       // The timer was held up, or the page was out of sight with the audio's clock running on: take it up again from where
       // it stood. (Where the page suspends the audio while it is out of sight, the clock stood still and what was set
       // is still to come: nothing to take up.)
       if (now > S.t0 && now > S.base + S.done + 0.02) {
         S.base = now + 0.1 - S.done;
-        if (pc.tracks) for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * S.T.loop), now); }
-        if (S.waits) S.waits();
+        for (const V of S.singers) { for (const name of TRACKS) { const p = V.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(V.tracks[name], S.done - S.loop * S.T.loop), now); } V.waits(); }
       }
       fill(S, now + AHEAD - S.base);
       if (S.live.length) S.live = S.live.filter((v) => v.stop > now);      // (a note that has ended has disconnected itself: ElMusic.fm)
