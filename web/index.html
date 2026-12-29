@@ -383,7 +383,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote">Paused</div>
-<div id="loading" data-published="2026-12-29T05:07:11Z" data-wasm-bytes="31559341"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T05:51:21Z" data-wasm-bytes="31559341"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -399,7 +399,7 @@
 <kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyQ">Q</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> restart &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
 <kbd data-key="KeyT">T</kbd> timetable card &nbsp; <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfull">F</kbd> full screen</span></span><span class="hcam"><span class="offorbit"><kbd data-key="KeyW" data-hold>W</kbd><kbd data-key="KeyA" data-hold>A</kbd><kbd data-key="KeyS" data-hold>S</kbd><kbd data-key="KeyD" data-hold>D</kbd> move &nbsp; <kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> down, up</span><span class="onorbit"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="KeyD" data-hold>D</kbd> around &nbsp; <kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> under, over &nbsp; <kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="KeyS" data-hold>S</kbd> closer, farther</span> &nbsp; <kbd data-key="ShiftLeft" data-hold>Shift</kbd> faster<br>
 <span class="offorbit">right-drag look <span class="onfree">(<kbd data-key="KeyV">V</kbd> along the line)</span><span class="onfly">&nbsp; <kbd data-key="KeyV">V</kbd> focus train &nbsp; <kbd data-key="KeyC">C</kbd> orbit train</span></span><span class="onorbit">right-drag around &nbsp; <kbd data-key="KeyC">C</kbd> stop orbiting</span><span class="onfly"> &nbsp; <kbd data-key="KeyB">B</kbd> back to driving</span><br>
-<kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyZ">Z</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> back to the <span class="onfree">station</span><span class="onfly">train</span> &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
+<kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyZ">Z</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> <span class="onfree">back to the station</span><span class="onfly">home</span> &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
 <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfullc">F</kbd> full screen</span></span></div>
 <div id="clock"></div>
 <div id="sheet" class="hidden"><button class="x" id="sheetx" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
@@ -465,7 +465,8 @@
   <button class="sm tr" data-key="KeyX" style="left:66px;bottom:14px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
   <button class="sm" data-key="KeyM" style="left:118px;bottom:14px" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
   <button class="sm tr" id="padsound" data-key="KeyQ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
-  <button class="sm" data-key="KeyR" style="left:66px;bottom:66px" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
+  <button class="sm cm" id="padhome" data-key="KeyR" style="left:66px;bottom:66px" aria-label="Home position"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4.5l8 7M6.2 9.8V19h11.6V9.8M10 19v-5h4v5"/></svg></button>
+  <button class="sm tr" data-key="KeyR" style="left:66px;bottom:66px" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
   <button class="sm" data-key="Escape" style="left:118px;bottom:66px" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <!-- the free camera: a cross of arrows to move it (right hand) with a switch for speed in its middle; up and down for the left hand, side by side under the clock and over the small buttons (the owner, 23 December 2026; side by side because a phone on its side has room for one row there and not two) -->
   <button class="mid cm" data-key="KeyW" data-hold style="right:82px;bottom:150px" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -482,13 +483,13 @@
   <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
 </div>
-<script src="music_hymns.js?v=0.3.11"></script>
-<script src="music_orch.js?v=0.3.11"></script>
-<script src="music.js?v=0.3.11"></script>
-<script src="phonograph.js?v=0.3.11"></script>
-<script src="title_music.js?v=0.3.11"></script>
-<script src="menu_music.js?v=0.3.11"></script>
-<script src="sound.js?v=0.3.11"></script>
-<script src="electroliner.js?v=0.3.11"></script>
+<script src="music_hymns.js?v=0.3.12"></script>
+<script src="music_orch.js?v=0.3.12"></script>
+<script src="music.js?v=0.3.12"></script>
+<script src="phonograph.js?v=0.3.12"></script>
+<script src="title_music.js?v=0.3.12"></script>
+<script src="menu_music.js?v=0.3.12"></script>
+<script src="sound.js?v=0.3.12"></script>
+<script src="electroliner.js?v=0.3.12"></script>
 </body>
 </html>
