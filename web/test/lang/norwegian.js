@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Kjør inn på skiftesporet i 10 mph. Stopp om {distance}.",
   "order.yard_track_stop": "Stopp her: Du er på skiftesporet.",
   "order.wrong_heading": "FEIL RETNING",
-  "order.wrong_way": "{station} ligger bak deg. Stans, brems og bytt førerrom.",
+  "order.wrong_way": "Dette sporet kjøres i den andre retningen. Stans, brems og bytt førerrom.",
   "hud.order_siding": "kjør inn på forbikjøringssporet om {distance} og vent der mens {train} kjører forbi",
   "hud.order_wait": "klar av hovedsporet: vent på forbikjøringssporet til {train} har kjørt forbi",
   "hud.order_proceed": "{train} har kjørt forbi: kjør videre når signalet viser kjør",

@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Entra en la vía del patio a 10 mph. Detente dentro de {distance}.",
   "order.yard_track_stop": "Detente aquí: vía del patio.",
   "order.wrong_heading": "SENTIDO CONTRARIO",
-  "order.wrong_way": "{station} queda detrás. Deténgase, frene y cambie de cabina.",
+  "order.wrong_way": "Esta vía se recorre en el otro sentido. Deténgase, frene y cambie de cabina.",
   "hud.order_siding": "dentro de {distance}, toma el apartadero y espera allí: deja pasar al tren {train}",
   "hud.order_wait": "vía principal despejada: espera aquí a que pase el tren {train}",
   "hud.order_proceed": "el tren {train} ya ha pasado: continúa cuando la señal dé vía libre",

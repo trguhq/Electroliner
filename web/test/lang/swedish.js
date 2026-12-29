@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Kör in på bangårdsspåret i 10 mph. Stanna om {distance}.",
   "order.yard_track_stop": "Stanna här: du är på bangårdsspåret.",
   "order.wrong_heading": "FEL RIKTNING",
-  "order.wrong_way": "{station} ligger bakom dig. Stanna, bromsa och byt hytt.",
+  "order.wrong_way": "Det här spåret körs åt andra hållet. Stanna, bromsa och byt hytt.",
   "hud.order_siding": "kör in på förbigångsspåret om {distance} och vänta där medan {train} kör förbi dig",
   "hud.order_wait": "hinderfritt: vänta på förbigångsspåret tills {train} har kört förbi",
   "hud.order_proceed": "{train} har kört förbi: kör vidare när signalen visar kör",

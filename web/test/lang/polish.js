@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Wjedź na tor stacji towarowej z prędkością 10 mph. Stań za {distance}.",
   "order.yard_track_stop": "Stań tutaj: to tor stacji towarowej.",
   "order.wrong_heading": "ZŁY KIERUNEK",
-  "order.wrong_way": "{station} jest za tobą. Zatrzymaj się, zahamuj i zmień kabinę.",
+  "order.wrong_way": "Po tym torze jeździ się w przeciwnym kierunku. Zatrzymaj się, zahamuj i zmień kabinę.",
   "hud.order_siding": "za {distance} zjedź na tor boczny i tam czekaj: wyprzedzi cię pociąg {train}",
   "hud.order_wait": "tor główny zwolniony: na torze bocznym przepuść pociąg {train}",
   "hud.order_proceed": "pociąg {train} przejechał: ruszaj, gdy semafor wskaże wolną drogę",

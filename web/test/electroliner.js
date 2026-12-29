@@ -1743,18 +1743,11 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // while the order does, flashes a few times when it comes and at each change, takes no clicks, and "proceed" goes after
   // twenty seconds.
   const ordEl = { st: 0, t: 0, txt: '', head: '' };
-  // The wrong way (0.3.24; the owner, 29 December 2026: "when the person is going the wrong way on the track a message should appear
-  // like the orders"): the ends can be changed anywhere at a stand, and the train then runs back the way it came, on the other track.
-  // That is the wrong way when the place the run is for lies behind it: the notice says so until the ends are changed again (or the
-  // run is set anew). The way the run began is read from the simulator a few frames after the run is set, not reckoned here (a train
-  // of the 'L' may begin round the Loop the other way).
-  const wrongWay = (h) => {
-    if (!run || run.cam || !run.cfg) return null;
-    if (run.wayCfg !== run.cfg) { run.wayCfg = run.cfg; run.wayN = 0; run.way0 = 0; }
-    if (!run.way0) { if (++run.wayN >= 8 && !(h[24] > 0)) run.way0 = h[14]; return null; }
-    if (h[24] > 0 || h[14] === run.way0) return null;
-    const d = ST[run.cfg[1]]; return d && (d.s - h[1]) * h[14] < -30 ? d : null;      // (the run's two places are numbered as the stops of the train chosen are: ST)
-  };
+  // The wrong way (0.3.24, and by the track from 0.3.25; the owner, 29 December 2026: "when the person is going the wrong way on the
+  // track a message should appear like the orders", "even just facing the wrong way ... until they are facing the right way"): after
+  // a change of ends out on the line the train stands on the same track and faces against the way that track is run (the
+  // simulator says so: its HUD_WRONG). The notice is up, at a stand as well as moving, until the ends are changed again.
+  const wrongWay = (h) => !!run && !run.cam && h[26] > 0;
   const orderNotice = (h) => {
     const wrong = wrongWay(h);
     const st = run && !run.cam && !menu.open && !dlg.open && !(h[24] > 0) ? (h[21] | 0) || (wrong ? 100 : 0) : 0, o = $('order');
@@ -1764,7 +1757,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (!show) return;
     const head = T(st === 100 ? 'order.wrong_heading' : 'order.heading'); if (head !== ordEl.head) { ordEl.head = head; o.querySelector('b').textContent = head; }
     const d = h[22];
-    const txt = st === 100 ? T('order.wrong_way', { station: STATIONS[run.cfg[1]] }) : T(st === 1 ? (d > 1 ? 'order.siding' : 'order.siding_here')
+    const txt = st === 100 ? T('order.wrong_way') : T(st === 1 ? (d > 1 ? 'order.siding' : 'order.siding_here')
       : st === 2 ? 'order.wait' : st === 3 ? 'order.proceed'
       // (after 0.2.82) a freight on its yard's tracks (src/sim.cpp, player_move_notice): out of the yard, and into it at the end of the run
       : st === 4 ? (d > 1 ? 'order.leave_yard' : 'order.leave_yard_now')
@@ -1776,7 +1769,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 26);       // HUD_COUNT (src/sim.h)
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 27);       // HUD_COUNT (src/sim.h)
     orderNotice(h);
     if (run && run.cam) {
       let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
