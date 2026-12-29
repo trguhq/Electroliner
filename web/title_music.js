@@ -176,7 +176,7 @@ window.titleMusic = (() => {
   function score() {
     if (piece) return piece;
     const band = [], sung = [];
-    if (opts.notes) { const notes = opts.notes.map((n) => Object.assign({ hz: hz(n.m), beat: 0, long: true }, n)); piece = { band, notes, tracks: sing(notes) }; return piece; }      // (a render of test syllables)
+    if (opts.notes) { const notes = opts.notes.map((n) => Object.assign({ hz: hz(n.m), beat: 0, long: true }, n)); piece = { band, notes, tracks: sing(notes), lead: notes.map((n) => ({ t: n.t0, d: n.t1 - n.t0 })) }; return piece; }      // (a render of test syllables)
     const note = (i, p, d, m, v, art) => band.push({ t: tsec(p), d: Math.max(0.05, (tsec(p + d) - tsec(p)) * art), m, i, v });
     const line = (i, bar, str, v, art) => { const ev = parse(str, bar * BAR); ev.forEach((e, k) => note(i, e.p, e.d, e.m, v, k === ev.length - 1 ? Math.min(art, 0.8) : art)); };
     const lines = (i, bar0, obj, v, art) => { for (const k in obj) line(i, bar0 + (+k) - 1, obj[k], v, art); };
@@ -209,7 +209,9 @@ window.titleMusic = (() => {
     for (const e of chorus) if (e.p >= 16 * BAR - TQ) sung.push(Object.assign({}, e, { p: e.p + 36 * BAR }));
     band.sort((a, b) => a.t - b.t);
     const notes = sung.map((e) => ({ t0: tsec(e.p), t1: tsec(e.p + e.d), hz: hz(e.m - 12), m: e.m - 12, ph: e.ph, text: e.text, beat: (e.p % BAR) / TQ, long: e.d >= 9 }));
-    piece = { band, notes, tracks: sing(notes) };
+    // the melody: the singer's, and the clarinet's in the introduction and the verse
+    const lead = notes.map((e) => ({ t: e.t0, d: e.t1 - e.t0 })).concat(band.filter((e) => e.i === 'clar' && (e.t < tsec(4 * BAR) || (e.t >= tsec(36 * BAR - TQ * 4) && e.t < tsec(52 * BAR))))).sort((a, b) => a.t - b.t);
+    piece = { band, notes, tracks: sing(notes), lead };
     return piece;
   }
 
@@ -528,11 +530,30 @@ window.titleMusic = (() => {
   // ---------------------------------------------------------------------------------------------------------------
   // The tunes: 'title' is "Chicago", above. Another is added by its own file with tune(name, make): make(notation) is
   // called when the tune is first wanted and gives { level, bar (s), loop (s), piece() }; piece() gives { band: the
-  // band's notes, as score() gives them, tracks: a singer's, or null }.
+  // band's notes, as score() gives them, tracks: a singer's, or null, notes: what he sings, lead: the melody's notes, { t, d },
+  // whoever has it }.
   const tunes = { title: { level: LEVEL, bar: 4 * BEAT, loop: LOOP, piece: score } };
   const notation = { TQ, BAR, ticks, midi, hz, parse, clock };
   const tuneOf = (name) => { const T = tunes[name]; if (T && T.make) { Object.assign(T, T.make(notation)); T.make = null; } return T && T.piece ? T : null; };
-  const place = {};                        // where each tune was last left: seconds into it, the start of a bar
+  const place = {};                        // where each tune is to be taken up: seconds into it, the start of a bar
+
+  // Phrases. A line of notes ({ t, d }, in order, going round every `loop` seconds) is broken where whoever plays or sings it
+  // rests for half a beat or more, and after a long note. begins(k): does note k begin a phrase?
+  // No playing of a tune begins on the end of one: whoever is in the middle of a phrase where it begins keeps silent until his
+  // next (`after`), and a tune left in the middle of a phrase of its melody is taken up from the bar that phrase began in
+  // (barOf). Until 0.3.6 the menus' tune began with the trumpet's last note of the round before, and "Chicago" taken up again
+  // with the end of a word (the owner, 28 December 2026: "at the start of any song playing there's a stray note").
+  const phrases = (line, loop, beat) => {
+    const n = line.length, begins = (k) => { const b = line[k], a = line[(k + n - 1) % n], from = a.t + a.d - (k ? 0 : loop); return b.t - from > 0.5 * beat || a.d > 2.5 * beat; };
+    return { starts: line.filter((e, k) => begins(k)).map((e) => e.t), after(t) { for (let k = 0; k < n; k++) if (line[k].t >= t - 1e-6 && begins(k)) return line[k].t; return loop; } };
+  };
+  function phrased(T) {                    // a tune's lines: its melody's, each melody instrument's and the singer's (worked out when first asked for)
+    if (T.lines) return T.lines;
+    const pc = T.piece(), by = (l) => phrases(l, T.loop, T.bar / 4), L = { lead: by(pc.lead) };
+    for (const i of ['clar', 'trpt']) { const l = pc.band.filter((e) => e.i === i); if (l.length) L[i] = by(l); }
+    if (pc.tracks) L.voice = by(pc.notes.map((e) => ({ t: e.t0, d: e.t1 - e.t0 })));
+    return T.lines = L;
+  }
 
   // ---------------------------------------------------------------------------------------------------------------
   // Playing. A deck is one phonograph (web/phonograph.js) from the needle's setting down to its stopping, and on it one
@@ -558,9 +579,11 @@ window.titleMusic = (() => {
     g.cancelScheduledValues(now); g.setValueAtTime(v0, now); if (t0 > now) g.setValueAtTime(v0, t0); g.linearRampToValueAtTime(v1, t1);
     S.f = { t0, t1, v0, v1 };
   }
-  // where in its tune a playing is, in seconds from the top; and the start of the bar that holds a place
+  // where in its tune a playing is, in seconds from the top; and where it is taken up again: the start of the bar in which the
+  // phrase of the melody that holds the place began, or of the bar before where it began with the bar (its first consonant
+  // comes ahead of it)
   const where = (S, now) => { const t = Math.min(now - S.base, S.done), L = S.T.loop; return now <= S.t0 ? S.from : t - Math.floor(t / L) * L; };
-  const barOf = (T, t) => Math.floor(t / T.bar + 1e-6) * T.bar;
+  const barOf = (T, t) => { let p = 0; for (const b of phrased(T).lead.starts) if (b <= t + 1e-6) p = b; return Math.max(0, Math.floor((p - 0.2) / T.bar)) * T.bar; };
 
   // One tune begun on the deck D: `from` seconds into it, its first sound `lead` seconds from now, up to its level in
   // `rise` seconds.
@@ -581,11 +604,12 @@ window.titleMusic = (() => {
     const bandBus = gain(opts.band); bandBus.connect(hp);
     const buf = buffers(ctx);
     const noise = mk(ctx.createBufferSource()); noise.buffer = buf.noise; noise.loop = true; src(noise);
-    const pc = T.piece();
+    const pc = T.piece(), lines = phrased(T);
 
     // the singer, where the tune has one
+    let voiceBus = null;
     if (pc.tracks) {
-      const voiceBus = gain(MIX.voice * opts.voice); voiceBus.connect(hp);
+      voiceBus = gain(MIX.voice * opts.voice); voiceBus.connect(hp);
       const g = glottis(), P = {};
       const voice = mk(ctx.createOscillator()); voice.setPeriodicWave(ctx.createPeriodicWave(g.re, g.im)); P.f0 = voice.frequency;
       const vib = mk(ctx.createOscillator()); vib.frequency.value = 5.6; const vibG = gain(0); vib.connect(vibG); vibG.connect(voice.detune); P.vib = vibG.gain;
@@ -630,6 +654,12 @@ window.titleMusic = (() => {
     S.pc = pc; S.t0 = now + lead; S.base = S.t0 - from; S.done = from; S.loop = Math.floor(from / T.loop);
     if (pc.tracks) for (const name of TRACKS) { const tr = pc.tracks[name]; let k = 0; while (k < tr.length && tr[k][0] <= from) k++; S.idx[name] = k; S.P[name].setValueAtTime(at(tr, from), now); }
     { let k = 0; while (k < pc.band.length && pc.band[k].t < from) k++; S.idx.band = k; }
+    S.hush = {}; for (const i of ['clar', 'trpt']) S.hush[i] = lines[i] ? lines[i].after(from) : 0;
+    if (voiceBus) {                          // (let through a little before his note: its first consonant)
+      const t = lines.voice.after(from) - 0.15, g = voiceBus.gain;
+      S.waits = () => { const at = ctx.currentTime; if (S.done >= t) return; g.cancelScheduledValues(at); g.setValueAtTime(0, at); g.setValueAtTime(MIX.voice * opts.voice, S.base + t); };
+      S.waits();
+    }
     S.bandLoop = 0; S.trLoop = {}; for (const name of TRACKS) S.trLoop[name] = 0;
     S.f = { t0: now, t1: now, v0: 0, v1: 0 }; S.out.gain.setValueAtTime(0, now); ramp(S, T.level, S.t0, S.t0 + rise);
     return S;
@@ -651,6 +681,7 @@ window.titleMusic = (() => {
       const e = pc.band[S.idx.band], t = S.bandLoop * L + e.t;
       if (t >= to) break;
       S.idx.band++;
+      if (S.bandLoop === 0 && e.t < S.hush[e.i] - 1e-6) continue;
       const when = Math.max(S.base + t, now);
       if (e.i === 'brush') { S.brush.setValueAtTime(0, when); S.brush.linearRampToValueAtTime(opts.only ? 0 : S.brushMix * e.v, when + 0.004); S.brush.setTargetAtTime(0, when + 0.004, 0.03); continue; }
       const inst = S.inst[e.i], f = hz(e.m);
@@ -687,6 +718,7 @@ window.titleMusic = (() => {
       if (now > S.t0 && now > S.base + S.done + 0.02) {
         S.base = now + 0.1 - S.done;
         if (pc.tracks) for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * S.T.loop), now); }
+        if (S.waits) S.waits();
       }
       fill(S, now + AHEAD - S.base);
       if (S.live.length) S.live = S.live.filter((v) => v.stop > now);      // (a note that has ended has disconnected itself: ElMusic.fm)

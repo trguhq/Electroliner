@@ -10919,8 +10919,11 @@ when a panel opens or shuts); two `<script>` lines in `web/index.html`; `tools/b
   music, as before; a run's loading fades whatever plays in 1.5 s and the sound switch in 0.3 s, as before, the
   record's surface with the music; switched on again, the tune of the screen in sight.
   - *Each tune holds its place.* The one that fades out goes on being played under the other until its fade is done,
-    and is then put away with its place: the start of the bar at which its fading began. Asked for again it begins
-    there (the first time, from the top, with the needle set down). The same after the sound has been off.
+    and is then put away with its place: the bar in which the phrase of the melody it was in began. Asked for again it
+    begins there (the first time, from the top, with the needle set down). The same after the sound has been off.
+  - *No playing begins on the end of a phrase* (0.3.7; `phrases` in `web/title_music.js`). Whoever is in the middle of
+    one where a playing begins keeps silent until his next: an instrument's line is broken where it rests for half a
+    beat, and after a long note. The melody comes in within a bar everywhere (looked at for every bar of both tunes).
   - *A fade can be turned round.* A tune asked for again while still fading out comes back up from where it has got
     to, in the time that takes, and the other goes down likewise: so a quick in and out of Settings makes no new
     playing and the two are never both up (their two levels, each as a fraction of its own, never add to more than
@@ -10948,9 +10951,13 @@ when a panel opens or shuts); two `<script>` lines in `web/index.html`; `tools/b
     goes into the horn's filters beside the music. Alone it is at -65.6 dB (full scale 1), its pops 23 dB over that:
     **28.9 dB under "Chicago"'s average and 25.4 dB under the menus' tune's**, the pops 6 dB under "Chicago"'s
     average. It fades out with the music and stops with it; nothing of it can sound over a run;
-  - *the needle set down* when the phonograph starts on a tune at its top: a thump and a short scrape, a third as
-    high as the music's peaks, and the tune 0.75 s after it. A tune taken up at a place it was left has no thump: the
-    surface comes up with it.
+  - *the needle set down* when the phonograph starts on a tune at its top: a soft scrape and two ticks, 16 to 20 dB
+    under the music, and the tune 0.75 s after it. A tune taken up at a place it was left has none: the surface comes
+    up with it. **There was a thump until 0.3.6, and it was a note** (the owner, 28 December: "at the start of any song
+    playing there's a stray note"): a sine of 210 Hz that died away in a fiftieth of a second, as loud as the tuba. The
+    horn gives no bass, so nothing of a thump was left but its pitch. The menus' tune had a second one: its round
+    begins with the pick-up bar, on whose first beat the trumpet plays the last note of the round before, and it played
+    it at the very start too, with no round before.
   - The tuba is made everywhere as it was on a phone (more of its octave and twelfth): through the horn, as through
     a small loudspeaker, those carry it.
 - **Why the top is at 6 kHz and not 4 or 5.** The singer's s is a hiss at 5.6 kHz. With the band stopped at 5 kHz
@@ -13386,15 +13393,16 @@ Quick tests: 277,692 checks, none failed. The two long drives fail the same seve
 Every section of both lines builds the same at once and step by step, at Ultra and at Low. In the scene's data only the streets of the ten places changed, with 30 trees near them; no building did. No section south of Howard Street changed but for the corners of streets that bend (61 of the 134). The whole line both ways, 563,000 frames: two over 16 ms (22 ms at 8.6 mi, 17 ms at 90.8 mi), the
 program's own time only. The page was driven in a browser at 44.1, 49.1, 63.2, 69.9 and 85.1 mi. Not tried: a real iPhone.
 
-## Culverts where a creek or a ditch passes under the line (0.3.4)
+## Culverts where a deep ravine passes under the line (0.3.4, 0.3.7)
 
-The owner, 28 December, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too". It is Wilson Park Creek. The photograph of 1951 has it as an open ditch that comes from the north-west, passes under South 6th Street and then on the slant under the tracks. The game's ground, today's survey, has the hollow on both sides, but the game built something under the line only where today's map has a bridge.
+The owner, 28 December, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too". It is Wilson Park Creek. The photograph of 1951 has it as an open ditch that comes from the north-west, passes under South 6th Street and then on the slant under the tracks, and runs on east between the fields. The game's ground, today's survey, has the hollow on both sides, but the game built something under the line only where today's map has a bridge.
+Version 0.3.4 put culverts at 28 places. The same evening: "you've put the culverts too many places. only a dramatic ravine like that one i mentioned should get them. and everything should get one on that. and farmland should probably fence around it or avoid it", and "the road the other way" was not right yet.
 
-- **Where.** 28 places north of Howard Street, in `data/culverts_1950.json` with what each one rests on: a hollow in the drawn ground on both sides of our bank, held against today's map of streams, the period air photographs and the railroad's own chart of January 1963. 24 are borne out by at least one of these. The end walls themselves are to be seen on the photographs at eight: 49.90, 66.21 (one side), 72.10 (one side), 72.51 (one side), 74.31, 74.34, 83.88 (one side) and 87.88 mi.
-  Four are ASSUMED from the hollow alone (40.54, 66.30, 74.17 and 74.94 mi): without a culvert each would be a pond. Left out: hollows that are a street's, the river's own bank, a ditch along the track, and any higher than the rails.
-- **What.** One form for all (`culvert_mouth`, `culverts_find`, `build_culverts`, src/world.cpp; the places from `tools/build_culverts.py`): a concrete end wall with its opening and two wings on each side of the tracks. It stands on the ground as drawn, where the hollow is lowest, at the foot of the bank but inside the railroad's fence; at the water's edge where water is drawn (the Waukegan River, 46.12 mi). The fill over the pipe and behind the wings has the colour and the light of the ground it runs into. At 74.31 and 74.34 mi, where the photograph shows all four walls, three of the game's stand within 10 m of them; the fourth, on the west side at 74.31, stands 21 m south of its place, where today's ground has the hollow.
-- **The roads beside the track.** Where the same hollow comes to a road beside the line, that side of the road has a wall too: South 6th Street at 88.38 mi on both sides, one side of the road at 64.66 and of South 6th Street at 87.88 mi. At 73.82 and 86.92 mi the photographs have the stream under the roads as well, but the ground there is less than 0.8 m below them, too little to draw.
-- **Doubts.** The sizes are ASSUMED throughout, from the height of the bank: 0.8 by 0.5 m to 3.2 by 2.2 m. Concrete is ASSUMED. No water is drawn in the small creeks; they are ditches of grass.
+- **Where.** A ravine is measured on the ground as drawn: how far its floor lies below the lower of its two shoulders, the mean from 10 to 50 m out from the track, on the shallower side. At 88.38 mi that is 2.8 m; a culvert stands where it is 2.6 m or more. Eight are left: 46.12 (the Waukegan River), 55.72, 65.13, 65.52, 66.63, 71.77, 71.98 and 88.38 mi. The other twenty, 0.3 to 2.5 m deep, are out; they stand under `shallow` in `data/culverts_1950.json` with their depths (the nearest to the line drawn are 65.78 mi, 2.5 m, and 87.88 mi, 2.4 m). What each rests on is in the file: the period air photographs, today's map of streams, the railroad's own chart of January 1963.
+- **What crosses one.** Each ravine's course is in the file too, its floor followed outward on both sides as far as it is a metre deep, to 50 to 390 m from the track, with how far its banks reach. Every street that crosses a course has a culvert of its own, an opening on both sides: South 6th Street at 88.38 mi, a street over the Waukegan River 180 m west of the line, and a lane 330 m east of it at 55.72 mi. And it crosses level: a street took its level from the ground under it and sank into the ravine (6th Street by 1.8 m; "the road the other way"). Now it goes over from rim to rim as a string drawn tight would, on its own bank (`gullies`, `gully_hold`, src/world.cpp), and its traffic with it.
+- **What.** One form for all (`culvert_mouth`, `culverts_find`, `build_culverts`, src/world.cpp; the table from `tools/build_culverts.py`): a concrete end wall with its opening and two wings on each side of the way. It stands on the ground as drawn, where the hollow is lowest, at the foot of the bank but inside the railroad's fence; at the water's edge where water is drawn. The fill over the pipe and behind the wings has the colour and the light of the ground it runs into.
+- **The fields.** No crop stands between a ravine's banks but for the woods in it (`tools/trace_fields.py`): the ground there is rough grass, and the fields on both sides end at it with their fences, as the photographs have them. At 88.38 mi the tracer had taken the ditch's dark banks and a yard of old cars for a wood; it is gone. At 65.13 and 55.72 mi the ground about the creek is pasture, as in 1956, where corn and oats stood.
+- **Doubts.** The sizes are ASSUMED throughout, from the height of the bank: 1.6 by 1.0 m to 3.2 by 2.2 m. Concrete is ASSUMED. No water is drawn in the small creeks; they are ditches of grass. The twenty shallow ones stop at the railroad's bank again, as they did until 0.3.3.
 
 ## Traffic under the 6th Street viaduct stays on the ground (0.3.4)
 
@@ -13445,7 +13453,7 @@ Later runs, the tests and the tools set a run up in one call as before.
 
 **The same world.** What stands after a start is the same to the last vertex as in 0.3.4, on both lines, at Ultra and at Low, for a run and for the free camera. Two things less are made: the section and the nine tiles that were left over from a run nobody had asked for, which the simulator set up for itself before the first one; and, at Low, a few landmarks near the free camera's first stop, left over in the same way.
 
-## Jerky though the counter says 60 (28 December 2026; not settled)
+## Jerky though the counter says 60 (28 December 2026; it was not the game)
 
 The owner, in Chrome on a Mac, driving south between 16 and 13.7 miles north of Racine (86.7 to 84.4 mi): "so it says 60 fps but i am seeing stuttering"; "it's something you did in that patch"; "IT is very jerky. Not just the ties." The ` key's box said 60.0 frames a second, the longest 17.5 ms, 2.9 ms for the page and 3.0 ms for the graphics card.
 
@@ -13490,7 +13498,18 @@ The real run, jerky at the same place, is not the same as the clip of it: the cl
 
 **The third test: a watch beside the game.** `web/test/` is now the game itself as it is live, with a watch in its `index.html`: for each second it counts how often the picture stood still for a turn of the screen. When that goes on for three seconds it turns things off one at a time for a few seconds (the sound, the displays, half the resolution, no building ahead, nothing drawn; the work a frame ahead, or 5 ms later), and shows a table of what stopped it. The ` key shows the table at any time.
 
+**What it was.** The owner, the same night: another program's launcher had been open on the computer; with it closed "the stuttering is gone". So a program beside the browser took its turns at the screen, which fits all of the above: no version to blame, no load, coming and going. The watch and the old versions are out of `web/test/` again.
+
 ## Checks of 0.3.5 as a whole
 
 Quick tests: 277,728 checks, none failed. The two long drives fail the same seven checks as before, for they end at their time limits. Every section of both lines builds the same at once and step by step, at Ultra and at Low. Twenty views drawn by the page's old and new code in a browser are the same, but for a light a few points wide that differs from one start of the same version to the next. The loading bar was recorded on a fast connection and on one of 60 Mbit/s, for starts at Roosevelt Road and at Howard Street.
 Not tried: a real graphics card, a real iPhone.
+
+## Checks of 0.3.7 as a whole
+
+Quick tests: 277,778 checks, none failed. Every stretch with a ravine was driven both ways, Edison Court to Harrison Street, 705,240 checks with no failure; the two long drives were not run. Against 0.3.6 no section south of Howard Street differs and none on the Evanston line. North of it the fields and their fences are new at the ravines (46.1, 55.5 to 55.9, 65.1 to 65.6, 66.8, 71.7 to 71.8 and 88.2 to 88.6 mi: 405 of the fields' edges gone, 449 new); elsewhere a field's shade, the side its gate is on and the tint of its posts go by running numbers, and those have shifted.
+The page was driven in a browser from Milwaukee south past 88.38 mi with no error, and its songs recorded through five starts. Nobody has heard them yet. Not tried: a real graphics card, a real iPhone.
+Seen and left: east of the track at 88.4 mi, 160 m out, today's street is drawn as far as the ravine; in 1951 there was a dirt path along a field's edge.
+
+- **The drive over a stretch** (`make segment FROM=18 TO=19`) numbers the stops of all the line's trains, the stops round the Loop with them: 0 Roosevelt Road, 13 Belmont, 14 Wilson, 15 Howard Street, 16 Dempster Street, 17 North Chicago Junction, 18 Edison Court, 19 Zion, 20 Kenosha, 21 Racine, 22 Harrison Street, 26 Milwaukee. It prints their names now: four drives for this version were first made with wrong numbers, far south of the ravines, and looked as good as the right ones.
+- **The test copy** (`web/test/`) is `web/` file by file, with one line more in its `index.html`, which asks search engines to leave it out.

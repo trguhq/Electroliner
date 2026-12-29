@@ -2430,10 +2430,48 @@ static void landings(const World& w) {
             L.fall = (L.y - LAND[to].y) / best; L.reach = best; L.facing = true;
         }
 }
-// the level a street is held up to near a bridge's landing; far from any, a level below all ground
+// ---- A street across a ravine ----
+// (0.3.7; the owner, 28 December 2026, at 88.38 mi: "that ravine has a culvert but [...] the road the other way" is not fixed, "everything should get one on that") A street takes its level
+// from the ground under it, and where one came to a ravine (RAVINE: the course of each that has a culvert) it went down into it and up the other side. It goes over from rim to rim as a
+// string drawn tight would, on a bank of its own, and the ravine passes under it in a culvert (culverts_find).
+struct GullyWay { int road, big; double x, z, ux, uz, a0, a1, y0, y1, half; };      // the street; where the floor's course crosses its middle line; the way it goes there; its rims, so far along that way, and their levels; half its width
+const int GULLY_MAX = 32, GULLY_N = 20; const double GULLY_REACH = 2.0 * GULLY_N, GULLY_LEAST = 0.8;      // m: how far to each side a rim is looked for, every two metres; how deep the ravine must be under the street
+static GullyWay GULLY[GULLY_MAX]; static int NGULLY = 0, GULLY_GEN = -1; static const SceneData* GULLY_FOR = nullptr;
+static void gullies(const World& w) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route; GULLY_FOR = &sc; GULLY_GEN = LINE_GEN; NGULLY = 0;
+    for (int c = 0; c < NCULVERTS; c++) {
+        double s, lat; route_locate(rd, CULVERTS[c].x, CULVERTS[c].z, s, lat); if (m_abs(lat) > 6) continue; const int at = (int)(s / SECTION_LEN);
+        for (int k = at < 3 ? 0 : at - 3; k <= at + 3 && k < sc.nsec; k++) for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+            const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK)) || road.n < 2) continue;
+            const float* q = sc.rpts + road.first * 2;
+            for (int i = 0; i + 1 < road.n; i++) for (int sd = 0; sd < 2; sd++) for (int j = 0; j + 1 < CULVERTS[c].n[sd] && NGULLY < GULLY_MAX; j++) {
+                const float* e = RAVINE + (CULVERTS[c].from[sd] + j) * 2; const double dx = q[i * 2 + 2] - q[i * 2], dz = q[i * 2 + 3] - q[i * 2 + 1], ex = e[2] - e[0], ez = e[3] - e[1], det = dx * ez - dz * ex, L = m_sqrt(dx * dx + dz * dz);
+                if (m_abs(det) < 1e-6 || L < 0.01) continue;
+                const double t = ((e[0] - q[i * 2]) * ez - (e[1] - q[i * 2 + 1]) * ex) / det, u = ((e[0] - q[i * 2]) * dz - (e[1] - q[i * 2 + 1]) * dx) / det; if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
+                GullyWay G{r, CULVERTS[c].big, q[i * 2] + dx * t, q[i * 2 + 1] + dz * t, dx / L, dz / L, 0, 0, 0, 0, road.width / 2}; const int N = GULLY_N; double g[2 * GULLY_N + 1];
+                for (int b = -N; b <= N; b++) g[b + N] = world_ground(rd, G.x + G.ux * b * 2, G.z + G.uz * b * 2);
+                double best = -1e9;                                 // the string over the ravine: the highest line at its middle between a point of the ground on each side
+                for (int a = -N; a < 0; a++) for (int b = 1; b <= N; b++) { const double y = g[a + N] + (g[b + N] - g[a + N]) * -a / (b - a); if (y > best + 1e-6) { best = y; G.a0 = a * 2; G.a1 = b * 2; G.y0 = g[a + N]; G.y1 = g[b + N]; } }
+                if (best - g[N] < GULLY_LEAST) G.y0 = G.y1 = -1e9, G.a0 = -20, G.a1 = 20;      // (the street's own bank stands in the survey: nothing to hold, but the ravine passes under it all the same)
+                GULLY[NGULLY++] = G;
+            }
+        }
+    }
+}
+// the level a street is carried at over a ravine; anywhere else, a level below all ground
+static double gully_hold(const World& w, double x, double z) {
+    if (GULLY_FOR != w.scene || GULLY_GEN != LINE_GEN) gullies(w);
+    double y = -1e9;
+    for (int i = 0; i < NGULLY; i++) {
+        const GullyWay& G = GULLY[i]; const double dx = x - G.x, dz = z - G.z; if (m_abs(dx) > GULLY_REACH || m_abs(dz) > GULLY_REACH) continue;
+        const double a = dx * G.ux + dz * G.uz; if (a >= G.a0 && a <= G.a1 && m_abs(dx * G.uz - dz * G.ux) < G.half + 3) y = m_max(y, G.y0 + (G.y1 - G.y0) * (a - G.a0) / (G.a1 - G.a0));
+    }
+    return y;
+}
+// the level a street is held up to near a bridge's landing, or over a ravine; far from any, a level below all ground
 static double landing_hold(const World& w, double x, double z) {
     if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w);
-    double y = -1e9;
+    double y = gully_hold(w, x, z);
     for (int i = 0; i < NLAND; i++) {
         double dx = x - LAND[i].x, dz = z - LAND[i].z;
         if (dx > 90 || dx < -90 || dz > 90 || dz < -90) continue;
@@ -3784,7 +3822,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
                     break;
                 }
         }
-    for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
+    for (int i = 0; i < pts.n; i++) pts[i].y = m_max(world_ground(rd, pts[i].x, pts[i].z), road.kind <= 3 ? gully_hold(w, pts[i].x, pts[i].z) : -1e9);
     if (road.kind >= ROAD_WATER) return true;
     if (bridge && !overTrack) {                         // any other bridge: straight from one end to the other
         const double h0 = m_max(pts[0].y, landing_hold(w, pts[0].x, pts[0].z)), h1 = m_max(pts[pts.n - 1].y, landing_hold(w, pts[pts.n - 1].x, pts[pts.n - 1].z));      // (each end where the street that meets it is held)
@@ -5378,10 +5416,10 @@ static void tbox(MeshBuilder& mb, V3 c, V3 t, V3 r, double ht, double hr, double
     mb.quad(p[1] + up, p[2] + up, p[3] + up, p[0] + up, col);
 }
 // ---- Culverts ----
-// (0.3.4; the owner, 28 December 2026, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too")
-// The survey has a creek's ditch on both sides of our bank, and nothing let the water through. Where CULVERTS has one a concrete culvert runs through the bank: on each side an end
-// wall with its opening and two wings, and earth over the pipe behind it as far as the bank does not cover it; and so on the sides of a road beside the track where the same ditch
-// comes up to it. All of it is found on the ground as it is drawn: along the way the lowest line of the hollow, and out from the way the foot of the bank.
+// (0.3.4; the owner, 28 December 2026, at 88.38 mi: "what is the ditch under the track and why are there no bridges/culverts/whatever there? the roads next to the tracks too";
+// 0.3.7: "only a dramatic ravine like that one i mentioned should get them. and everything should get one on that") Where a ravine as deep as that one comes to our bank (CULVERTS) a
+// concrete culvert runs through it: on each side an end wall with its opening and two wings, and earth over the pipe behind it as far as the bank does not cover it; and so under every
+// street that crosses the same ravine. All of it is found on the ground as it is drawn: along the way the lowest line of the hollow, and out from the way the foot of the bank.
 struct CulvertMouth { V3 o, out, along; double h, w, top, d, edge; bool road; };      // o: the middle of the opening's floor, d out from the way's middle; out: away from the way; top: the way's own level; edge: where its bank begins
 static Vec<CulvertMouth> CMOUTHS;
 // the ground beside a way, d out from its middle: as drawn; under drawn water half a metre below its surface (the mouth stands at the water's edge, with water in it); and a road's own bank,
@@ -5389,9 +5427,8 @@ static Vec<CulvertMouth> CMOUTHS;
 static double culvert_ground(const RouteData& rd, int idx, double x, double z, bool road, double top, double edge, double d) {
     const double g = stand_from(rd, x, z, idx) + m_max(0.0, stand_wet(rd, idx, x, z) - 0.5); return road ? m_max(g, top - m_max(0.0, d - edge) / 1.5) : g;
 }
-// one side of a way (sd 1: its right, -1: its left) whose bank begins edge out from its middle, and no further out than reach, looked for from a0 to a1 along it (b0, b1: how far along it the
-// section's own ground goes)
-template <class F> static bool culvert_mouth(const RouteData& rd, int idx, F way, double sd, double edge, double reach, double a0, double a1, double b0, double b1, bool big, bool road, CulvertMouth& M) {
+// one side of a way (sd 1: its right, -1: its left) whose bank begins edge out from its middle, and no further out than reach, looked for from a0 to a1 along it
+template <class F> static bool culvert_mouth(const RouteData& rd, int idx, F way, double sd, double edge, double reach, double a0, double a1, bool big, bool road, CulvertMouth& M) {
     V3 o, t; double top, low = 1e9, la = 0; const double least = road ? 0.8 : 1.2;
     auto ground = [&](double a, double d) { way(a, o, t, top); const V3 r = {-t.z, 0, t.x}; return culvert_ground(rd, idx, o.x + r.x * sd * d, o.z + r.z * sd * d, road, top, edge, d); };
     auto land = [&](double a, double d) { way(a, o, t, top); return culvert_ground(rd, idx, o.x - t.z * sd * d, o.z + t.x * sd * d, false, top, edge, d); };      // (without the road's own bank)
@@ -5409,10 +5446,6 @@ template <class F> static bool culvert_mouth(const RouteData& rd, int idx, F way
     size(); const double half = M.w / 2 + 0.4 + 0.27 * M.h;      // the wall's ends clear of a bank that lies askew: up to 3.5 m further out, if that clears them
     auto cover = [&](double q) { const double l = ground(la - half, q + 0.1), r = ground(la + half, q + 0.1); return m_max(l, r) - ground(la, q); };
     if (cover(d) > 0.5 * M.h) for (double q = d + 0.25; q < m_min(d + 3.5, reach); q += 0.25) if (cover(q) <= 0.5 * M.h) { d = q; floor = ground(la, d); deep = top - floor; size(); break; }
-    if (road) {                                                      // a hollow there, and not land that lies low all along the road
-        double e0 = -1e9, e1 = -1e9; for (double q = 8; q <= 20; q += 4) { if (la - q > b0) e0 = m_max(e0, ground(la - q, d)); if (la + q < b1) e1 = m_max(e1, ground(la + q, d)); }
-        if (m_min(e0 < -1e8 ? 1e9 : e0, e1 < -1e8 ? 1e9 : e1) - floor < 0.5) return false;
-    }
     M.road = road; ground(la, d); M.top = top; M.out = V3{-t.z, 0, t.x} * sd; M.along = t; M.o = o + M.out * d; M.o.y = floor; M.d = d; M.edge = edge;
     return true;
 }
@@ -5427,27 +5460,16 @@ static void culverts_find(const World& w, int idx) {
         const double lo = m_max(-26, s0 - 7 - at), hi = m_min(26, s0 + SECTION_LEN + 7 - at); CulvertMouth m[2];
         auto reach = [&](int side, double edge) { const double own = fields_railroad(at, side); return own > 0 ? m_clamp(own - 3.0, edge + 3, edge + 22) : edge + 22; };      // (within the railroad's own fence)
         const double left = 3.8 - route_left(rd, at);
-        if (!culvert_mouth(rd, idx, ours, 1, 3.8, reach(1, 3.8), lo, hi, lo, hi, C.big, false, m[0]) || !culvert_mouth(rd, idx, ours, -1, left, reach(-1, left), lo, hi, lo, hi, C.big, false, m[1])) continue;
+        if (!culvert_mouth(rd, idx, ours, 1, 3.8, reach(1, 3.8), lo, hi, C.big, false, m[0]) || !culvert_mouth(rd, idx, ours, -1, left, reach(-1, left), lo, hi, C.big, false, m[1])) continue;
         m[0].h = m[1].h = m_min(m[0].h, m[1].h); m[0].w = m[1].w = m_min(m[0].w, m[1].w); CMOUTHS.push(m[0]); CMOUTHS.push(m[1]);
-        // the roads beside the track, up to 60 m from a mouth: where the ditch comes to them
-        for (int sec = idx > 0 ? idx - 1 : 0; sec <= idx + 1 && sec < sc.nsec; sec++) for (int r = sc.roadSec[sec]; r < sc.roadSec[sec + 1]; r++) {
-            const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK)) || road.n < 2) continue;
-            const float* q = sc.rpts + road.first * 2; double best = 60, ba = 0, len = 0; V3 bt = {0, 0, 1}, bp = {0, 0, 0};
-            for (int k = 0; k + 1 < road.n; k++) {
-                const double dx = q[k * 2 + 2] - q[k * 2], dz = q[k * 2 + 3] - q[k * 2 + 1], L = m_sqrt(dx * dx + dz * dz); if (L < 0.01) continue;
-                for (const CulvertMouth& e : m) { const double u = m_clamp(((e.o.x - q[k * 2]) * dx + (e.o.z - q[k * 2 + 1]) * dz) / L, 0, L), px = q[k * 2] + dx * u / L, pz = q[k * 2 + 1] + dz * u / L, d = m_sqrt((px - e.o.x) * (px - e.o.x) + (pz - e.o.z) * (pz - e.o.z)); if (d < best) { best = d; ba = len + u; bt = V3{dx / L, 0, dz / L}; bp = V3{px, 0, pz}; } }
-                len += L;
-            }
-            if (best >= 60 || best < road.width / 2 + 3) continue;
-            double rs, rl; route_locate(rd, bp.x, bp.z, rs, rl); const Frame f = route_frame(rd, rs); if (m_abs(bt.x * f.t.x + bt.z * f.t.z) < 0.7 || rs < s0 - 9 || rs >= s0 + SECTION_LEN + 9) continue;      // (a road beside the track, not one that goes across)
-            auto way = [&](double a, V3& o, V3& t, double& top) {
-                double at2 = ba + a, g = 0; int k = 0; double L = 0, dx = 0, dz = 0;
-                for (; k + 1 < road.n; k++) { dx = q[k * 2 + 2] - q[k * 2]; dz = q[k * 2 + 3] - q[k * 2 + 1]; L = m_sqrt(dx * dx + dz * dz); if (at2 <= g + L || k + 2 >= road.n) break; g += L; }
-                const double u = L > 0 ? (at2 - g) / L : 0; o = V3{q[k * 2] + dx * u, 0, q[k * 2 + 1] + dz * u}; t = L > 0 ? V3{dx / L, 0, dz / L} : V3{0, 0, 1}; top = road_level(w, r, q[k * 2] + dx * m_clamp(u, 0, 1), q[k * 2 + 1] + dz * m_clamp(u, 0, 1));      // (straight on past its ends)
-            };
-            const double b0 = s0 - 9 - rs, b1 = s0 + SECTION_LEN + 9 - rs, turned = bt.x * f.t.x + bt.z * f.t.z < 0 ? -1 : 1, c0 = turned > 0 ? b0 : -b1, c1 = turned > 0 ? b1 : -b0, r0 = m_max(-16, m_max(-ba, c0)), r1 = m_min(16, m_min(len - ba, c1));
-            CulvertMouth M; if (r1 - r0 > 6) for (int sd = -1; sd <= 1; sd += 2) { const double e = road.width / 2 + street_edge(road.flags).out; if (culvert_mouth(rd, idx, way, sd, e, e + 6, r0, r1, c0, c1, C.big, true, M)) CMOUTHS.push(M); }
-        }
+    }
+    // the streets that go over such a ravine (gullies): one under each, on both of its sides, where the street lies in this section
+    if (GULLY_FOR != w.scene || GULLY_GEN != LINE_GEN) gullies(w);
+    for (int i = 0; i < NGULLY; i++) {
+        const GullyWay& G = GULLY[i]; double rs, rl; route_locate(rd, G.x, G.z, rs, rl); if (rs < s0 || rs >= s0 + SECTION_LEN) continue;
+        auto way = [&](double a, V3& o, V3& t, double& top) { o = V3{G.x + G.ux * a, 0, G.z + G.uz * a}; t = V3{G.ux, 0, G.uz}; top = road_level(w, G.road, o.x, o.z); };
+        CulvertMouth M; const double e = G.half + street_edge(sc.roads[G.road].flags).out;
+        for (int sd = -1; sd <= 1; sd += 2) if (culvert_mouth(rd, idx, way, sd, e, e + 10, m_max(G.a0, -12.0), m_min(G.a1, 12.0), G.big, true, M)) CMOUTHS.push(M);
     }
 }
 static void build_culverts(MeshBuilder& mb, const World& w, int idx, V3 anchor) {

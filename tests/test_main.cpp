@@ -471,24 +471,52 @@ static void test_by_pieces() {
     }
     sim_other_trains(false); sim_quality(3); printf("set up by pieces as at once: %d sections\n", sections);
 }
-// The creeks and ditches that pass under the line (data/culverts_1950.json): each has a mouth on both sides of the tracks, on the ground as it is drawn (or half a metre under
-// drawn water), its wall no higher than the way over it, clear of the rails. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi).
+// The deep ravines that pass under the line (data/culverts_1950.json): each has a mouth on both sides of the tracks, on the ground as it is drawn (or half a metre under drawn water), its
+// wall no higher than the way over it, clear of the rails. Until 0.3.3 a ditch ended at the bank (Wilson Park Creek, 88.38 mi); from 0.3.4 to 0.3.6 every shallow one had a culvert too, and
+// a street that came to such a ravine went down into it: it crosses level now, with a culvert of its own. And no crop stands in one.
 static void test_culverts() {
-    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; static double o[8 * 200]; int mouths = 0, roads = 0, less = 0, off = 0, high = 0, near = 0; double where = 0;
+    sim_init(); const World& w = sim_get().world; const RouteData& rd = *w.route; const SceneData& sc = *w.scene; static double o[8 * 200]; int mouths = 0, less = 0, off = 0, high = 0, near = 0, shallow = 0, streets = 0, sag = 0, bare = 0, crops = 0; double where = 0;
     for (int c = 0; c < NCULVERTS; c++) {
-        double s, lat; route_locate(rd, CULVERTS[c].x, CULVERTS[c].z, s, lat); CHECK(fabs(lat) < 3, "culvert %d lies %.1f m from our track", c, lat);
+        const CulvertAt& C = CULVERTS[c]; double s, lat; route_locate(rd, C.x, C.z, s, lat); CHECK(fabs(lat) < 3, "culvert %d lies %.1f m from our track", c, lat);
         const double s0 = floor(s / 200) * 200; const int n = world_culverts(w, s0, s0 + 200, o, 200); int side[2] = {0, 0};
         for (int i = 0; i < n; i++) {
-            const double* q = o + i * 8; if (fabs(q[0] - s) > 27 + (q[6] > 0 ? 60 : 0)) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1]; const double g = world_stand(rd, p.x, p.z), wall = q[2] + 1.1 * q[3] + 0.34; mouths++;
+            const double* q = o + i * 8; if (fabs(q[0] - s) > 27 && q[6] == 0) continue; const Frame f = route_frame(rd, q[0]); const V3 p = f.p + f.r * q[1]; const double g = world_stand(rd, p.x, p.z), wall = q[2] + 1.1 * q[3] + 0.34; mouths++;
             if (q[2] < g - 0.06 || (q[2] > g + 0.06 && !world_wet(rd, p.x, p.z))) { off++; where = q[0]; }
             if (wall > q[5] + 0.05) { high++; where = q[0]; }
-            if (q[6] > 0) { roads++; continue; }
+            if (q[6] > 0) continue;
             side[q[1] > 0]++; if (q[1] > 0 ? q[1] < 3.8 : q[1] > route_left(rd, q[0]) - 3.8) { near++; where = q[0]; }
         }
         if (!side[0] || !side[1]) { less++; where = s; }
+        for (int sd = 0; sd < 2; sd++) {
+            // how deep it lies 12 to 45 m out, below the lower of the two shoulders 8 to 44 m to its sides
+            const float* e = RAVINE + C.from[sd] * 2; double deep = 0; int at = 0;
+            for (int i = 0; i + 1 < C.n[sd]; i++) {
+                const double dx = e[i * 2 + 2] - e[i * 2], dz = e[i * 2 + 3] - e[i * 2 + 1], L = sqrt(dx * dx + dz * dz);
+                for (double a = 0; a < L; a += 5) {
+                    const double x = e[i * 2] + dx * a / L, z = e[i * 2 + 1] + dz * a / L; double s1, l1; route_locate(rd, x, z, s1, l1); const int f = field_at(x, z);
+                    if (f && field_crop(f) != CROP_WOODS && !(i + 2 == C.n[sd] && a > L - 10)) { crops++; where = s1; }      // (its last metres apart: the fields close again where it ends)
+                    if (fabs(l1) < 12 || fabs(l1) > 45) continue; double low = 1e9, up[2] = {-1e9, -1e9};
+                    for (double v = -44; v <= 44; v += 2) { const double g = world_ground(rd, x - dz * v / L, z + dx * v / L); if (fabs(v) <= 6) low = fmin(low, g); if (fabs(v) >= 8) up[v > 0] = fmax(up[v > 0], g); }
+                    deep += fmin(up[0], up[1]) - low; at++;
+                }
+                // the streets that cross it: level, and with a mouth on each side
+                for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {
+                    const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) continue; const float* q = sc.rpts + road.first * 2;
+                    for (int k = 0; k + 1 < road.n; k++) {
+                        const double ux = q[k * 2 + 2] - q[k * 2], uz = q[k * 2 + 3] - q[k * 2 + 1], det = ux * dz - uz * dx, W = sqrt(ux * ux + uz * uz); if (fabs(det) < 1e-6) continue;
+                        const double t = ((e[i * 2] - q[k * 2]) * dz - (e[i * 2 + 1] - q[k * 2 + 1]) * dx) / det, u = ((e[i * 2] - q[k * 2]) * uz - (e[i * 2 + 1] - q[k * 2 + 1]) * ux) / det; if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
+                        const double x = q[k * 2] + ux * t, z = q[k * 2 + 1] + uz * t; double rim[2] = {-1e9, -1e9}, low = world_ground(rd, x, z); for (double v = 2; v <= 40; v += 2) for (int d = 0; d < 2; d++) rim[d] = fmax(rim[d], world_ground(rd, x + ux / W * (d ? v : -v), z + uz / W * (d ? v : -v)));
+                        if (fmin(rim[0], rim[1]) - low < 1.5) continue;      // (no more than a dip there)
+                        streets++; const double y = world_road_ground(w, x, z, true); if (y < fmin(rim[0], rim[1]) - 0.6) { sag++; where = s; printf("a street sinks into the ravine at %.2f mi: %.2f, its rims %.2f and %.2f\n", s / 1609.344, y, rim[0], rim[1]); }
+                        double rs, rl; route_locate(rd, x, z, rs, rl); const double a0 = floor(rs / 200) * 200; const int m = world_culverts(w, a0, a0 + 200, o, 200); int two = 0; for (int j = 0; j < m; j++) if (o[j * 8 + 6] > 0 && fabs(o[j * 8] - rs) < 25 && fabs(o[j * 8 + 1] - rl) < 25) two++; if (two < 2) { bare++; where = rs; }
+                    }
+                }
+            }
+            if (at && deep / at < 2.0) { shallow++; where = s; }
+        }
     }
-    CHECK(NCULVERTS > 20 && !less && !off && !high && !near, "%d culverts: %d without a mouth on each side, %d mouths off the ground, %d walls higher than the way, %d by the rails (the last at %.2f mi)", NCULVERTS, less, off, high, near, where / 1609.344);
-    printf("culverts: %d, with %d mouths, %d of them beside a road\n", NCULVERTS, mouths, roads);
+    CHECK(NCULVERTS > 0 && !less && !off && !high && !near && !shallow && !sag && !bare && !crops, "%d culverts: %d without a mouth on each side, %d mouths off the ground, %d walls higher than the way, %d by the rails, %d at a shallow ditch; streets over a ravine: %d sink into it, %d without a culvert; %d places with a crop in one (the last at %.2f mi)", NCULVERTS, less, off, high, near, shallow, sag, bare, crops, where / 1609.344);
+    printf("culverts: %d, with %d mouths; streets over a deep ravine: %d\n", NCULVERTS, mouths, streets);
 }
 // Road vehicles that cross under the 6th Street viaduct in Milwaukee (93.0 to 93.6 mi) stay on the ground. Until 0.3.3 a street there took the viaduct's deck for its own level, and its
 // traffic climbed 9 m into the air and drove across our bridge.
@@ -707,12 +735,12 @@ static void test_segment(int from, int to) {
     sim_configure(from, to, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     double start = tr.s, t = 0, vmax = 0;
-    double marks[MAX_STOPS]; int nm = 0;
+    double marks[MAX_STOPS]; const char* names[MAX_STOPS]; int nm = 0;
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
-        int k = s.world.scene->stations[i].kind;
-        if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = s.world.scene->stations[i].s;
-        if (coaches && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = s.world.scene->stations[i].s;
-        if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;
+        const SceneStation& st = s.world.scene->stations[i]; const int k = st.kind; names[nm] = st.name;
+        if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = st.s;
+        else if (coaches && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = st.s;
+        else if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = st.s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
     double target = marks[to] - (tr.dir < 0 ? 40 : 0);
@@ -742,7 +770,7 @@ static void test_segment(int from, int to) {
         if (left < 0.5 && tr.v == 0) break;
     }
     CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == to + 1 && s.stopsMade == 1, "arrival: %.0f m from the mark, at stop %d, stops made %d", tr.s - target, s.stoppedAt, s.stopsMade);
-    printf("segment %d to %d: %.0f m in %.0f s, top speed %.0f mph\n", from, to, fabs(tr.s - start), t, vmax / 0.44704);
+    printf("segment %d to %d, %s (%.2f mi) to %s (%.2f mi): %.0f m in %.0f s, top speed %.0f mph\n", from, to, names[from], marks[from] / 1609.344, names[to], marks[to] / 1609.344, fabs(tr.s - start), t, vmax / 0.44704);
 }
 
 // Block signals and another train on our track: red at the signal behind it, yellow at the one before that

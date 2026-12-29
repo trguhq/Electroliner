@@ -126,7 +126,7 @@ if (window.titleMusic) window.titleMusic.tune('menu', (N) => {
       if (TURN[k]) line(TURNS_IT[c], bar, TURN[k], 0.6);
     }
     band.sort((a, b) => a.t - b.t); tune.sort((a, b) => a.t0 - b.t0);
-    made = { band, tracks: null, tune };
+    made = { band, tracks: null, tune, lead: tune.map((e) => ({ t: e.t0, d: e.t1 - e.t0 })) };
     return made;
   }
   return { level: LEVEL, bar: 4 * BEAT, loop: LOOP, piece };

@@ -160,9 +160,10 @@ double world_track_distance(const RouteData& rd, double x, double z, double y, d
 // the bench cut or filled for a low platform at s on that side: where its edge lies (m right of our track); false: none there
 bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
-// a creek, a ditch or a ravine passes under our bank there (src/gen/culverts.cpp, made by tools/build_culverts.py): its place on the track; big: a mapped stream, or a small bridge on the period's photographs or chart
-struct CulvertAt { float x, z; int big; };
-extern const CulvertAt CULVERTS[]; extern const int NCULVERTS;
+// a deep ravine passes under our bank there (src/gen/culverts.cpp, made by tools/build_culverts.py): its place on the track; big: a mapped stream, or a small bridge on the period's
+// photographs or chart; its floor's course away from the track, right of it and left of it: from, n points of RAVINE (x, z)
+struct CulvertAt { float x, z; int big; int from[2], n[2]; };
+extern const CulvertAt CULVERTS[]; extern const int NCULVERTS; extern const float RAVINE[];
 int world_culverts(const World& w, double s0, double s1, double* out, int cap);      // (for the tests) their mouths as drawn between s0 and s1: 8 numbers each: s, lat, the floor's height, the opening's height and width, the way's level over it, 1 under a road, how far out from its middle
 double world_crossing_place(const SceneCrossing& c, V3& way);      // where along the line the street of a gated crossing meets it, as drawn, and its way there
 bool world_in_roadway(const SceneData& sc, int sec, double x, double z);      // whether a place in or beside that section lies in the roadway of a street

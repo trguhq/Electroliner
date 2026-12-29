@@ -8,7 +8,7 @@ The line is taken in stretches (STRETCHES), each from one crossroad to another a
 they meet at, so no field lies in both. The country is laid out square to the survey's roads, and so are its fields. The photograph is turned square to
 them, stretch by stretch, and
   1. what is no field is taken out: the railroads, the roads the photograph shows, water, yards, parks and burial grounds, the ground about buildings,
-     and whatever was seen by eye to be something else (data/fields_seen.json: golf courses, prairie, pits, town lots);
+     the deep ravines that pass under the line (data/culverts_1950.json) but for the woods in them, and whatever was seen by eye to be something else (data/fields_seen.json: golf courses, prairie, pits, town lots);
   2. woods, orchards and tree-lined creeks are told by their crowns and shadows (dark, and rough both ways: a strip-farmed field is rough one way only);
   3. each block of the rest is cut in two where the photograph changes most from one side to the other for most of the way across, and so on
      (cut), and neighbours are joined again unless a sharp boundary lies between them with the same side the darker all along (joined): bare soil
@@ -266,6 +266,12 @@ def world():
         ar = [(int(k), ap[int(f):int(f) + int(n)]) for f, n, k in re.findall(r'\{(\d+),(\d+),(\d+),', re.search(r'SceneArea\s+areas\[\]\s*=\s*\{(.*?)\};', t, re.S).group(1))]
         _SCENE.append((scene(), np.load(os.path.join(ROOT, 'build/route_line.npy')), right_of_way(), ar))
     return _SCENE[0]
+def ravines():
+    """the deep ravines that pass under the line (data/culverts_1950.json), as four-cornered pieces from bank to bank, by the course each is on"""
+    for c in json.load(open(os.path.join(ROOT, 'data/culverts_1950.json')))['culverts']:
+        for side in c['course']:
+            q = np.array(side, float); p = q[:, :2]; t = np.gradient(p, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; w = np.stack([-t[:, 1], t[:, 0]], 1); a, b = p + w * q[:, 2:3], p - w * q[:, 3:4]
+            yield p, [np.array([a[i], a[i + 1], b[i + 1], b[i]]) for i in range(len(p) - 1)]
 def seen_by_eye(): p = os.path.join(ROOT, 'data/fields_seen.json'); return json.load(open(p)) if os.path.exists(p) else {}
 def name_of(st): return '%.3f' % st[0]
 def trace(st):
@@ -337,6 +343,11 @@ def trace(st):
     if 'woods' in eye: wood |= eye['woods'] & allok
     wood = nd.binary_opening(nd.binary_closing(wood, iterations=6), iterations=7) & allok
     l, n = nd.label(wood); s = np.bincount(l.ravel()); marked = np.bincount(l.ravel(), eye['woods'].ravel(), n + 1) > s / 2 if 'woods' in eye else np.zeros(n + 1, bool); wood &= (s > np.where(marked, 500, 4000) / P / P)[l]      # (one marked by eye counts though it is small: a stream's wooded banks, cut into pieces by the water)
+    # No crop stands in a deep ravine (the owner, 28 December 2026: "farmland should probably fence around it or avoid it"): the ground between its banks is no field, but for the woods in it
+    gully = np.zeros((NV, NU), bool)
+    for p_, pieces_ in ravines():
+        if near(p_, 0).any(): gully |= np.logical_or.reduce([poly(q) for q in pieces_])
+    gully = nd.binary_closing(gully, iterations=2) & ~wood; allok &= ~gully; off_roads |= gully; home &= ~gully; lot[gully] = 0
     wild = eye.get('wild', np.zeros((NV, NU), bool)) & ~off_roads & (lot == 0) & ~wood; allok &= ~wild; home &= ~wild
     h, n = nd.label(allok & ~wood); s = np.bincount(h.ravel()); rim = nd.grey_dilation(h, size=3); rim[(h > 0) | (rim == 0)] = 0; shut = np.bincount(rim.ravel(), wood.ravel(), n + 1) > 0.6 * np.bincount(rim.ravel(), minlength=n + 1); wood |= allok & ~wood & ((s < 3000 / P / P) & shut)[h]; ok = allok & ~wood      # (a clearing in a wood too small for a field)
     lab = np.zeros((NV, NU), np.int64); nxt = [0]; comp, nc = nd.label(ok)
