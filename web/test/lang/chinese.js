@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "以 10 mph 驶入车场股道，{distance} 后停车。",
   "order.yard_track_stop": "已进入车场股道。在此停车。",
   "order.wrong_heading": "方向错误",
-  "order.wrong_way": "{station} 在您后方。请停车、制动并换端。",
+  "order.wrong_way": "这条轨道的行车方向相反。请停车、制动并换端。",
   "hud.order_siding": "前方 {distance} 处进入待避线等候：让 {train}先行通过",
   "hud.order_wait": "已全部进入待避线：等候 {train}通过",
   "hud.order_proceed": "{train}已通过：信号开放后即可开车",

@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Aja ratapihan raiteelle nopeudella 10 mph. Pysähdy {distance} päässä.",
   "order.yard_track_stop": "Pysähdy tähän: olet ratapihan raiteella.",
   "order.wrong_heading": "VÄÄRÄ SUUNTA",
-  "order.wrong_way": "{station} on takanasi. Pysähdy, jarruta ja vaihda ohjaamoa.",
+  "order.wrong_way": "Tätä raidetta ajetaan toiseen suuntaan. Pysähdy, jarruta ja vaihda ohjaamoa.",
   "hud.order_siding": "{train} ohittaa sinut: aja {distance} päässä ohitusraiteelle ja odota siellä",
   "hud.order_wait": "{train} ohittaa sinut: olet poissa pääraiteelta, odota ohitusraiteella",
   "hud.order_proceed": "{train} on ohittanut sinut: jatka, kun opastin näyttää ”aja”",
