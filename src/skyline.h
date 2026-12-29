@@ -157,7 +157,8 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_FIELD_BUILDING, MODEL_ONE_LASALLE, MODEL_FOREMAN, MODEL_BANKERS,
        MODEL_CIVIC_OPERA, MODEL_MORRISON, MODEL_MATHER, MODEL_FURNITURE_MART,
        MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS,
-       MODEL_NILES_HIGH, MODEL_SEARLE };
+       MODEL_NILES_HIGH, MODEL_SEARLE,
+       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -222,6 +223,8 @@ void mcjunkin_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, 
 void sewage_works_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/skokie.cpp: Niles Township High School (1938) with its athletic field, and G. D. Searle & Co.'s laboratories (1942), Skokie
 void skokie_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/milwaukee_towers2.cpp: the Hotel Schroeder, the Milwaukee Gas Light Company's building and the Church of the Gesu, Milwaukee
+void milwaukee_towers2_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // The ground model's height at a point of the world (metres east and south, as a tier's x and z), for a landmark whose parts
 // stand far apart on ground that is not level (a school's playing field 200 m from its building): set by the simulator before
 // the landmarks are made (sim.cpp, landmark_place); null where there is no ground to ask, and a model then stands level
