@@ -1296,8 +1296,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19 };      // 10: horn or whistle, while held; 11: the bell, on and off
-  // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R takes it back to its station, or to the train, V turns it to the driver's place in the cab, C sends it round that
-  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7, KeyB: 19, KeyV: 20, KeyC: 21 };
+  // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R (or Home) takes it back to where it starts from, over its station or behind the train, V turns it to the driver's place in the cab, C sends it round that
+  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, Home: 5, KeyU: 7, KeyB: 19, KeyV: 20, KeyC: 21 };
   const flying = () => (run && !run.cam && wasm && wasm.el_flying ? wasm.el_flying() : 0), camKeys = () => !!run && (!!run.cam || flying() > 0);      // (flying: 2 while it goes round the driver)
   const keymap = () => (camKeys() ? CAMKEYS : KEYS);
   // what the page shows while the camera is flown: the camera's keys and buttons in place of the train's; and in the cab, from where it cannot be, nothing of it
@@ -1356,7 +1356,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }
     if (e.code === 'KeyR' && run && run.free && !e.repeat && !flying()) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
     const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
-    if ((e.code === 'KeyB' || e.code === 'KeyR' || e.code === 'KeyC') && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
+    if (/^(KeyB|KeyR|KeyC|Home)$/.test(e.code) && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
   });
   addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
