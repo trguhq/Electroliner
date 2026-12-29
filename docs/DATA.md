@@ -15187,10 +15187,10 @@ base speed, where it is as it was.
 time it always did and never takes a point above 1.75; by hand the valve's positions fill, hold and empty the cylinder, the
 first point pulls gently, the last point at a stand opens the breaker and off closes it (the 4000s' equipment waits instead);
 in the simulator the keys work it, the display's figures follow, and with the switch off the lever drives as before.
-**Not done:** the handles in the cab do not move; no sound of the points or of the brake's air yet (in hand); the 4000s'
+**Not done:** the handles in the cab do not move; the 4000s'
 and the locomotives' own handles and valves are stand-ins until their equipment is found.
 
-## The controller's and the brake valve's sounds (29 December 2026; not yet published)
+## The controller's and the brake valve's sounds (29 December 2026; 0.3.27)
 
 The owner, of the controller with its points and the brake valve (`src/control.h`): "will motor sound be affected by the stage
 of the throttle?", and then "parallel task to add the sound effects appropriate to it". Until now the driven train's contactors
