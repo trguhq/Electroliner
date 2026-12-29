@@ -373,8 +373,14 @@ void g_band(MeshBuilder& mb, const Wall& w, double s0, double s1, double y, doub
     const double st = (s1 - s0) / n, ya = y - below + 0.2, yb = m_min(y + above - 0.35, ya + 0.95); const Col c = mixc(GTRIM, g_brick(y), 0.55);
     for (int i = 0; i < n; i++) wtri(mb, w, s0 + i * st + 0.1, ya, s0 + (i + 0.5) * st, yb, s0 + (i + 1) * st - 0.1, ya, 0.13, c);
 }
-void g_wall(MeshBuilder& mb, const Wall& w, double a0, double len, double y0, double y1, int axis, double at, int out) {
+void g_wall(MeshBuilder& mb, const Wall& w0, double a0, double len, double y0, double y1, int axis, double at, int out) {
     (void)out;
+    // the nineteenth storey's stage over the corner blocks: what of these walls stands behind a chamfer is not drawn (g_chamfer)
+    Wall w = w0;
+    if (near(y0, G_R16) && near(y1, G_R19)) {
+        if (axis == 1) return;
+        if (a0 < 0) len = 2.5; else { w.o = w0.W(2.5, 0); a0 += 2.5; len -= 2.5; }
+    }
     // the entrance block's front: the portal, its grilles, the company's name
     if (axis == 1 && near(at, 17.5)) {
         rect(mb, w, 0, len, y0, 0.2, 0, scale(GSTONE, 0.9));
@@ -659,7 +665,7 @@ void schroeder(MeshBuilder& mb) {
     // the towers' raised corners
     for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 4; k++) {
         const double u = k & 1 ? 11.0 - 0.75 : -5.1 + 0.75, v = e * ((k & 2 ? 25.3 - 0.75 : 13.1 + 0.75));
-        box(mb, u - 0.85, u + 0.85, v - 0.85, v + 0.85, S_TOW + 0.3, S_TOW + 1.7, SSTONE, scale(SSTONE, 1.04));
+        box(mb, u - 0.85, u + 0.85, v - 0.85, v + 0.85, S_TOW, S_TOW + 1.7, SSTONE, scale(SSTONE, 1.04));
     }
     // the flagpole on the base's roof over the 5th Street entrance (the photograph of 1964)
     const double y[3] = {S_EB, S_EB + 15.0, S_EB + 15.3}, r[3] = {0.16, 0.07, 0.0};
@@ -963,12 +969,12 @@ void gesu(MeshBuilder& mb) {
         tri(mb, we.W(0, Q_TREAVE, 0), we.W(L, Q_TREAVE, 0), we.W(m, Q_TRRIDGE + 0.5, 0), QST, we.n);
         if (CLOSE) { rect(mb, we, m - 0.4, m + 0.4, 25.0, 27.4, 0.05, QLOUV); wtri(mb, we, m - 0.4, 27.4, m + 0.4, 27.4, m, 28.1, 0.05, QLOUV); }
         for (int k = 0; k < 2; k++) q_buttress(mb, we, k ? L - 0.6 : 0.6, 1.2, 1.0, FY, Q_TREAVE - 1.5);
-        q_cross(mb, e * (Q_TRU + 0.1), (Q_TR0 + Q_TR1) / 2, Q_TRRIDGE + 0.5, 1.3);
+        q_cross(mb, e * Q_TRU, (Q_TR0 + Q_TR1) / 2, Q_TRRIDGE + 0.5, 1.3);
         const Wall wn = wall_out(e * Q_AISLE, Q_TR0, e * Q_TRU, Q_TR0, 0, -1), ws = wall_out(e * Q_NAVE, Q_TR1, e * Q_TRU, Q_TR1, 0, 1);
         rect(mb, wn, 0, wn.len, FY, 3.2, 0, scale(QST, 0.93));
         q_bay(mb, wn, 0, wn.len, 3.2, Q_TREAVE, wn.len / 2, 0.8, 6.0, 15.0, 0.35, QST, 0, 95 + e);
         rect(mb, wall_out(e * Q_NAVE, Q_TR0, e * Q_AISLE, Q_TR0, 0, -1), 0, Q_AISLE - Q_NAVE, Q_AWALL, Q_TREAVE, 0, QST);
-        rect(mb, ws, 0, ws.len, 9.0, Q_TREAVE, 0, QST);
+        rect(mb, ws, 0, ws.len, FY, Q_TREAVE, 0, QST);
         for (int k = 0; k < 2; k++) {                           // the roof's two slopes on this arm, from the nave's roof out
             const double ve = k ? Q_TR1 + 0.3 : Q_TR0 - 0.3;
             face(mb, P(0, ve, Q_TREAVE - 0.4), P(e * Q_TRU, ve, Q_TREAVE - 0.4), P(e * Q_TRU, (Q_TR0 + Q_TR1) / 2, Q_TRRIDGE), P(0, (Q_TR0 + Q_TR1) / 2, Q_TRRIDGE), QSL, H(0, k ? 1 : -1) + UP);
