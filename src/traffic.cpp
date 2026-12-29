@@ -941,13 +941,13 @@ static Demand demands(double clock, int weekday) {
 // (not yet published) The new kinds take their slots from the sedans', after all the others, so that every truck, bus, police car and fire engine there was is
 // still the same vehicle in the same slot. Shares ASSUMED, to the registrations of 1950 (a truck to every five cars in the country: with these a little
 // under a fifth of a town's main-street traffic is trucks, where it was 13.5 in the hundred): a panel delivery in three slots of a hundred on a town's main
-// streets and two on its side streets, a walk-in van in one and a half, a tank truck in one on the main roads, a wrecker in one of four hundred, an ambulance
-// in one of seven hundred. milk (if given): the slot is a milk van's on its morning round, by this share of the round, and a sedan's otherwise (0: never):
+// streets and two on its side streets, a walk-in van in one and a half, a tank truck in one on the main roads, a wrecker in one of two hundred, an ambulance
+// in one of three hundred and thirty in town and six hundred and twenty outside (0.3.19: both doubled). milk (if given): the slot is a milk van's on its morning round, by this share of the round, and a sedan's otherwise (0: never):
 // one slot in ten of a town's side streets, one in fifty of its main streets.
 static int vehicle_kind(const TPath& p, double r, double r2, float* milk = nullptr) {
     bool main = p.kind <= 1, town = p.density > 90;
     double bus = main && town ? 0.07 : 0, semi = main ? (town ? 0.04 : 0.08) : 0.0, dump = 0.025, pickup = town ? 0.07 : 0.18, police = 0.015, fire = 0.002;      // (0.2.7: fire engines on a call were twice as common, in town and out)
-    const double panel = town ? (main ? 0.030 : 0.020) : 0.010, walkin = town ? 0.015 : 0.004, tank = main ? 0.010 : 0.003, wrecker = 0.0025, ambulance = town ? 0.0015 : 0.0008;
+    const double panel = town ? (main ? 0.030 : 0.020) : 0.010, walkin = town ? 0.015 : 0.004, tank = main ? 0.010 : 0.003, wrecker = 0.005, ambulance = town ? 0.003 : 0.0016;      // (0.3.19: twice what they were, at the owner's word: none had been seen)
     const double round = p.street ? 0 : main ? (town ? 0.02 : 0.008) : (town ? 0.10 : 0.03);
     if (milk) *milk = 0;
     double x = r;
