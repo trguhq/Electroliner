@@ -86,21 +86,39 @@ def turned(im):
     d = np.hypot(xx - yy, 2 * xy); t = (np.degrees(0.5 * np.arctan2(2 * xy, xx - yy)) + 45) % 90 - 45; m = ok & (d > 0.75 * (xx + yy)) & (d > np.percentile(d[ok], 70)) & (np.abs(t) < 6)
     h = nd.gaussian_filter1d(np.histogram(t[m], np.arange(-6, 6.05, 0.1), weights=np.minimum(d[m], np.percentile(d[ok], 95)))[0], 2.5); i = int(h[10:-10].argmax()) + 10; return -6 + 0.1 * (i + .5), h[i] / max(np.median(h), 1e-9)
 def tracks():
-    """the side tracks' points, and which follows which"""
-    return np.array([[float(r[0]), float(r[1]), float(r[2])] for r in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, -?[\d.]+f, (-?\d+), -?\d+, \d+\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+    """the side tracks' points, which follows which, and each one's kind (src/scene.h)"""
+    return np.array([[float(r[0]), float(r[1]), float(r[2]), float(r[3])] for r in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, -?[\d.]+f, (-?\d+), -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+OWN = 16384 | 262144 | 524288 | 1048576 | 8388608 | 16777216      # the kinds of track that are the railroad's own wherever they lie: its other lines, its yards, the sidings laid from its plans (as rail_other of src/world.cpp tells them)
+OWN_FAR = 26.0                                              # such a track no further than this from ours lies within the railroad's fence (a yard's further tracks do not: the fence stops at a yard, as it did)
+ALONG = 0.94                                                # a track runs alongside ours where it lies within 20 degrees of our way (one that crosses does not)
+CLEAR = 4.0; CLEAR_OWN = 3.3                                # the fence keeps this far from the middle of another railroad's track, and that far from the railroad's own outermost
+def alongside():
+    """the side tracks sampled every 2 m as they lie by our line: the station of the line each is nearest (its number), how far to the side (left negative),
+    how far off, whether it is the railroad's own, and whether it runs alongside"""
+    L = np.load(os.path.join(ROOT, 'build/route_line.npy'))[:, [0, -1]]; g = np.gradient(L, axis=0); g /= np.hypot(*g.T)[:, None]; t = tracks(); Q, own, way = [], [], []
+    for a, n in enumerate(t[:, 2]):
+        if n < 0: continue
+        q = dens(t[[a, int(n)], :2]); v = t[int(n), :2] - t[a, :2]; Q.append(q); own.append(np.full(len(q), (int(t[a, 3]) & OWN) > 0)); way.append(np.tile(v / max(np.hypot(*v), 1e-9), (len(q), 1)))
+    q = np.vstack(Q); own = np.concatenate(own); way = np.vstack(way); k = cKDTree(L).query(q)[1]; v = q - L[k]; lat = v[:, 1] * g[k, 0] - v[:, 0] * g[k, 1]
+    return k, lat, np.hypot(*v.T), own, np.abs((way * g[k]).sum(1)) > ALONG
 BUILT = 1.2                                                 # houses of the scene to the hectare: ground marked as town with fewer is open ground
 OURS = 14.0                                                 # a side track no further than this from ours lies on the railroad's own land, within its fence
 def right_of_way():
     """the railroad's own land each side of our track every 25 m along it, metres from the track (left, right): 50 feet from the middle of its
     two tracks [ASSUMED: a right of way of 100 feet], and more where a high bank or a deep cut needs it, or a siding, whose middle lies
-    5.5 m within it; the fence stands on its edge"""
+    5.5 m within it; the fence stands on its edge. A siding is a track within OURS of ours, or one of the railroad's own (OWN) within OWN_FAR.
+    Where another railroad's track runs alongside, the edge keeps CLEAR of it, if that leaves CLEAR_OWN to the railroad's own outermost
+    track [ASSUMED: the fence between two railroads stood on the line between their lands; the owner asked for it there, 29 December 2026]"""
     t = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
     def nums(name): m = re.search(r'\b' + name + r'\[\]\s*=\s*\{', t); return np.array([float(v) for v in t[m.end():t.index('}', m.end())].split(',') if v.strip()])
     y = nums('pts').reshape(-1, 3)[:, 1]; d = np.abs(nums('ground').reshape(len(y), -1) - y[:, None])              # (eight heights across: 40, 25, 14 and 8 m each side)
     W = np.stack([np.maximum(17.5, 11 + 1.6 * d[:, :3].max(1)), np.maximum(13.5, 7 + 1.6 * d[:, 5:].max(1))], 1).clip(0, 26)
-    L = np.load(os.path.join(ROOT, 'build/route_line.npy')); g = np.gradient(L, axis=0); g /= np.hypot(*g.T)[:, None]; t = tracks(); q = np.vstack([dens(t[[a, int(n)], :2]) for a, n in enumerate(t[:, 2]) if n >= 0]); k = cKDTree(L).query(q)[1]; lat = (q - L[k])[:, 1] * g[k, 0] - (q - L[k])[:, 0] * g[k, 1]
-    m = (np.abs(lat) > 4.5) & (np.abs(lat) <= OURS) & (np.hypot(*(q - L[k]).T) <= OURS + 1) & (k < len(W)); np.maximum.at(W, (k[m], (lat[m] > 0).astype(int)), np.abs(lat[m]) + 5.5)
-    W = nd.gaussian_filter1d(nd.maximum_filter1d(W, 21, axis=0), 8, axis=0); return W[::5]
+    k, lat, far, own, along = alongside(); reach = np.where(own, OWN_FAR, OURS); side = (lat > 0).astype(int)
+    m = (np.abs(lat) > 4.5) & (np.abs(lat) <= reach) & (far <= reach + 1) & (k < len(W)); np.maximum.at(W, (k[m], side[m]), np.abs(lat[m]) + 5.5)
+    outer = np.zeros_like(W); outer[:, 0] = 3.96; np.maximum.at(outer, (k[m], side[m]), np.abs(lat[m])); W = nd.maximum_filter1d(W, 21, axis=0); outer = nd.maximum_filter1d(outer, 21, axis=0)
+    x = ~own & along & (np.abs(lat) > OURS) & (far < 60) & (k < len(W)); near = np.full_like(W, 1e9); np.minimum.at(near, (k[x], side[x]), np.abs(lat[x])); near = nd.minimum_filter1d(near, 21, axis=0)
+    W = np.where(near - CLEAR >= outer + CLEAR_OWN, np.minimum(W, near - CLEAR), W)
+    W = nd.gaussian_filter1d(W, 8, axis=0); return W[::5]
 def scene():
     s = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read()
     def nums(n): v = np.array([float(x) for x in re.findall(r'-?\d+\.?\d*', re.search(r'float\s+' + n + r'\[\]\s*=\s*\{(.*?)\};', s, re.S).group(1))]); return v[:len(v) // 2 * 2].reshape(-1, 2)

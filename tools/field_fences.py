@@ -14,6 +14,7 @@ navy's camps, which have theirs. A fence is broken where a street, a lane, a pat
 is fenced has a gate, 14 feet, near a corner: on a street, or else to the farmyard, or to the next field."""
 import json, os, re, sys, math, collections
 import numpy as np
+from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trace_fields as TF, farmsteads
@@ -128,7 +129,7 @@ def main():
     mark |= join
     # The railroad's own fence, on the edge of its land each side: all along where farm land or woods lie within 9 m of it, or across a street that runs beside it, and on across any other ground between two such stretches that is no longer than BRIDGE, a
     # town apart; broken where something is in its way (not by a ditch, which it spans), and its ends brought to the farm fences that come up to it there
-    BRIDGE = 300.0; c0 = int(row[0] / 5); cs = np.arange(c0, min(len(R) - 1, c0 + 5 * (len(row) - 2))); Wd = np.array(row[1:]); kk = (cs * 5 - row[0]) / 25; jj = np.minimum(kk.astype(int), len(Wd) - 2); wd = Wd[jj] + (Wd[jj + 1] - Wd[jj]) * (kk - jj)[:, None]; nn = np.stack([-g[:, 1], g[:, 0]], 1); rail_runs = []; rw = collections.Counter()
+    BRIDGE = 300.0; NEIGHBOUR = 60.0; a_k, a_lat, a_far, a_own, a_along = TF.alongside(); beside_rr = {}; c0 = int(row[0] / 5); cs = np.arange(c0, min(len(R) - 1, c0 + 5 * (len(row) - 2))); Wd = np.array(row[1:]); kk = (cs * 5 - row[0]) / 25; jj = np.minimum(kk.astype(int), len(Wd) - 2); wd = Wd[jj] + (Wd[jj + 1] - Wd[jj]) * (kk - jj)[:, None]; nn = np.stack([-g[:, 1], g[:, 0]], 1); rail_runs = []; rw = collections.Counter()
     ends = np.concatenate([np.stack([sa, la], 1)[(join & 32) > 0], np.stack([sb, lb], 1)[(join & 64) > 0]]); land = ~np.isin(crop, ('none', 'street', 'slab')); st_s, st_l, _ = beside(st); X = E + np.array([.00137, .00071, .00137, .00071])
     def field_at(P):
         o = np.argsort(P[:, 1]); z = P[o, 1]; x = P[o, 0]; best = np.full(len(P), 1e30); f_ = np.zeros(len(P), int); lo = np.searchsorted(z, np.minimum(X[:, 1], X[:, 3])); hi = np.searchsorted(z, np.maximum(X[:, 1], X[:, 3]))
@@ -141,6 +142,11 @@ def main():
         for o in (3.0, 4.5, 6.0, 9.0): farm |= land[field_at(R[cs] + nn[cs] * (sg * (wd[:, side] + o))[:, None])]
         k_ = np.round(st_s / 5).astype(int) - c0; ok_ = (st_l * sg > 0) & (k_ >= 0) & (k_ < len(cs)); k_ = k_[ok_]; o_ = np.abs(st_l[ok_]) - wd[k_, side]; by = np.full(len(cs), -99.0); ok_ = (o_ > -4) & (o_ < 20); np.maximum.at(by, k_[ok_], o_[ok_])
         for o in (7.0, 10.0, 13.0): farm |= (by > -99) & land[field_at(R[cs] + nn[cs] * (sg * (wd[:, side] + by + o))[:, None])]        # a street along the edge of the railroad's land: what lies across it
+        # and all along where another railroad's track runs beside ours, no further than NEIGHBOUR beyond the edge, for 150 m or more: the fence stands between the two [ASSUMED; the owner, 29 December 2026:
+        # "it's missing everywhere there is a c&nw track parallel to us"]
+        o_ = np.abs(a_lat) - wd[np.clip(a_k - c0, 0, len(cs) - 1), side]; ok_ = ~a_own & a_along & (a_lat * sg > 0) & (a_k >= c0) & (a_k < c0 + len(cs)) & (o_ > 0) & (o_ <= NEIGHBOUR) & (a_far < NEIGHBOUR + 40); nb = np.zeros(len(cs), bool); nb[a_k[ok_] - c0] = True
+        nb = nd.binary_opening(nd.binary_closing(np.pad(nb, 12), np.ones(11)), np.ones(30))[12:-12]; land_ = farm.copy(); farm |= nb; beside_rr[side] = nb
+        farm0 = farm.copy()
         x = np.flatnonzero(np.diff(np.concatenate([[0], (~farm).astype(int), [0]]))).reshape(-1, 2)
         for p, q in x:
             if p > 0 and q < len(cs) and (q - p) * 5 <= BRIDGE: farm[p:q] = True
@@ -163,11 +169,16 @@ def main():
             if q - p >= 8: rail_runs.append((sg, round(p * 10), round(q * 10)))
         if 'check' in sys.argv:                                                  # every break in it, and what it is for
             mine = [x for x in rail_runs if x[0] == sg]
+            for w_ in [x for x in sys.argv if x.startswith('near=')]:            # (near=S0,S1: every 25 m of the line between two places, the land's width, whether farm land was found beside it, and what is in the way)
+                n0, n1 = (float(v) for v in w_[5:].split(','))
+                for s_ in np.arange(n0, n1, 25.0):
+                    h = (at_s >= s_) & (at_s < s_ + 25)
+                    if h.any(): print('    %s %7.0f m (%.2f mi): land %.1f m, farm land beside %s, with the gaps closed %s, in the way: %s' % ('left ' if sg < 0 else 'right', s_, s_ / 1609.344, wd[i_[h][0], side], 'another railroad' if beside_rr[side][i_[h]].any() and not land_[i_[h]].any() else 'yes' if farm0[i_[h]].any() else 'no ', 'yes' if farm[i_[h]].any() else 'no ', ', '.join(sorted(set(OBST[k_ - 1][0] for k_ in what[h].tolist() if k_))) or '-'))
             for (_, _, a), (_, b, _) in zip(mine[:-1], mine[1:]):
                 h = (u * S + cs[0] * 5 >= a / 10) & (u * S + cs[0] * 5 < b / 10); c = collections.Counter(OBST[k_ - 1][0] if k_ else ('no farm land' if not fm else 'open') for k_, fm in zip(what[h].tolist(), farm[i_][h].tolist()))
                 print('  break %s %.3f mi, %4.0f m: %s' % ('left ' if sg < 0 else 'right', a / 16093.44, (b - a) / 10, ', '.join('%s %.0f' % (k_, v * S) for k_, v in c.most_common(4))))
-    rail_runs.sort(key=lambda x: (x[1], x[0])); nb = sum(1 for sg in (-1, 1) for a, b in zip([x for x in rail_runs if x[0] == sg][:-1], [x for x in rail_runs if x[0] == sg][1:]))
-    print('the railroad\'s fence %.1f km in %d stretches, %d breaks; in its way, metres: %s' % (sum(b - a for _, a, b in rail_runs) / 10000, len(rail_runs), nb, {a: round(b * S) for a, b in rw.most_common() if b}))
+    rail_runs.sort(key=lambda x: (x[1], x[0])); nbk = sum(1 for sg in (-1, 1) for a, b in zip([x for x in rail_runs if x[0] == sg][:-1], [x for x in rail_runs if x[0] == sg][1:]))
+    print('the railroad\'s fence %.1f km in %d stretches, %d breaks (beside another railroad\'s track: %.1f km left, %.1f km right); in its way, metres: %s' % (sum(b - a for _, a, b in rail_runs) / 10000, len(rail_runs), nbk, beside_rr[0].sum() * 5 / 1000, beside_rr[1].sum() * 5 / 1000, {a: round(b * S) for a, b in rw.most_common() if b}))
     rows = [(i, round(a * 10), round(b * 10) | (32768 if g_ else 0)) for i in sorted(gaps) if f[i] for a, b, g_ in gaps[i]]; assert max(x[2] & 32767 for x in rows) < 32768 and L.max() < 3276
     with open(os.path.join(ROOT, 'src/gen/fences.cpp'), 'w') as o:
         o.write('// made by tools/field_fences.py from data/fields_1950.json: do not edit\n#include "../fields.h"\nextern const int FENCED_EDGES; const int FENCED_EDGES = %d;      // the fields they were made for: as many edges, and these places (the tests ask)\nextern const unsigned FENCED_FOR; const unsigned FENCED_FOR = %du;\n' % (N, int((np.arange(1, N + 1) * (np.round(E * 10).astype(np.int64) @ np.array([1, 3, 5, 7]))).sum()) % 2 ** 32))
