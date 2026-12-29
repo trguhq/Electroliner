@@ -1,2 +1,2 @@
 # 29. desember 2026
-Versjonene 0.3.x har fått åkrer og gårder og nye lyder til togene. Det er fortsatt en del grafikkfeil som må rettes. Dialogbokser og hjelpen på skjermen er nå oversatt.
+Versjonene 0.3.x har fått åkrer og gårder og nye lyder til togene. Dialogbokser og hjelpen på skjermen er nå oversatt. Sporets linjeføring er forbedret, slik at den stemmer med 1950. Mer detaljerte modeller av kjente bygninger og flere kjøretøy på veiene. Ny flygende følgekamera-modus, som i utgangspunktet kretser rundt lokførerens plass. Det er fortsatt en del grafikkfeil som må rettes.
