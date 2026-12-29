@@ -494,7 +494,6 @@ A street the line stands 2.5 m or more above is bridged, not ramped up to a leve
   the brown and orange paint, "RAPID TRANSIT on the letter board" of some cars and "their early
   red disc herald" on the sides; the placing, sizes, colours and what the disc carried are
   ASSUMED.
-  (The disc and the letters are no longer drawn, since 29 December 2026: see "Names and emblems still in use taken off (29 December 2026)".)
 
 ## Milwaukee: the ground cleared for the freeways
 
@@ -2625,7 +2624,6 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   mast with a yardarm and pennants; the field with its skinned infield, mound, bases, plate and foul lines to the
   poles; and the marquee of 1934 at Clark and Addison, blue in 1950 ("WRIGLEY FIELD / HOME OF CHICAGO CUBS"). No light
   towers (1988).
-  (Those words are no longer drawn, since 29 December 2026: a plain square board, BALL PARK / BASEBALL TODAY; see "Names and emblems still in use taken off (29 December 2026)".)
 - The plan is today's, which is that of 1950: today's streets fit the 1938 Cook County air photograph to a few metres,
   and its grandstand to today's roof. From OpenStreetMap: the field to its walls (relation 2083717), the pitcher's mound
   (way 98236771), the grandstand roof (way 1265638386), the flagpole over the scoreboard (node 1136462937). Home plate
@@ -2986,7 +2984,6 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   - *The entrance* on Lawrence, 4.2 m west of the front's middle: the marquee of the c. 1935 photograph (BEST DANCE MUSIC
     IN AMERICA, DANCING on its ends, an ARAGON crest in lights) and over it the blade sign, ARAGON down both faces in
     bulbs inside a line of red neon, 6.1 m to 24.7 m with its scrolled crown.
-    (The name is no longer drawn, since 29 December 2026: the crest is plain and the blade reads BALLROOM; see "Names and emblems still in use taken off (29 December 2026)".)
   - *The west wall* on the alley against the 'L' and *the north wall*: common brick between piers, the ballroom's exits
     with fire escapes, small windows. *The roof*: a low vault behind the parapets.
   - *After dark* the sign, the marquee and the shops light at dusk, and the art glass of the pavilions and the aediculae
@@ -3027,12 +3024,10 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   - *The Riviera Building* at the corner: three storeys of red brick with cream bands, Chicago windows, shops under
     signboards (PETER PAN on one, from the photographs of 1942 and 1957), a cornice with modillions and a parapet with
     finials, its Racine front bending out where Racine meets Broadway.
-    (That signboard reads RESTAURANT since 29 December 2026: see "Names and emblems still in use taken off (29 December 2026)".)
   - *The entrance* on Racine south of it: the frontispiece of brick and cream terra cotta, the great arched window, quoins
     and a curved parapet with urns, and under it the marquee of about 1940 with the B&K crest and RIVIERA in lights (TWO
     FIRST RUN FEATURES and B AND K AIR CONDITIONED, the slogans of the 1942 photograph; 2 BIG FEATURES on its ends), the
     doors and poster cases.
-    (The house's name is no longer drawn, since 29 December 2026: the crest reads THEATRE; see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark* the marquee's bulbs and boards, the lobby's arched window and the shops light, and the flats one by one.
     No vertical sign: the one of the 1920s is gone in the 1942 photograph.
   - The record now stands on the theatre's own plan (4746-4760 N. Racine, 41.96873, -87.66010; it was 41.9685, -87.6599):
@@ -3301,7 +3296,6 @@ stadium (McGaw Hall of 1952, the fieldhouse, the football building of 1997 and t
     258 ft round their outer edges; 117 by 93 ft).
   - *The field*: the cinder track round the gridiron, its straightaway along the west side into the open north end, the
     goal posts on the end lines; a sign NORTHWESTERN UNIVERSITY / DYCHE STADIUM facing Central Street.
-    (Its first line is no longer drawn, since 29 December 2026: DYCHE STADIUM alone; see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark*: no lights. The stadium had no permanent lights until long after 1950 (temporary ones for night games in
     1943 and 1944 only, HIBS).
   - ESTIMATED: the plans of the grandstands' arcs, fitted to the 1938-39 air photograph; every height not cited (the
@@ -3717,7 +3711,6 @@ centres, with `"model"` blocks (the street grid 1.6 and 0.8 degrees off the fram
   - *The roof sign,* UPTOWN THEATRE in letters lit by bulbs on a steel frame on the Grande Lobby's roof, facing south (1925,
     1942); from behind, its frame and the letters' sheet-metal backs (as the photograph of 1942 from the north shows them), unlit.
     The vertical letters likewise have their backs between their two lit faces.
-    (The house's name is no longer drawn on any of these, since 29 December 2026: each reads THEATRE; see "Names and emblems still in use taken off (29 December 2026)".)
   - *The rest:* the Grande Lobby block, its south side over the shops on Broadway a lattice of cream terra cotta (1925); the
     stage's back wall and the exit lobby's front on Lawrence, the auditorium's and the stage's walls on Magnolia (the
     rustication and its row of bulbs on Lawrence, buff brick in a diaper, the bands and the cornice; the dressing rooms'
@@ -4069,7 +4062,6 @@ chimneys and the windows two storeys to a pane).
   St.; calumet412.tumblr.com): OSCAR / MAYER / & CO. in white on the dark-painted ground storey under four gooseneck lamps,
   oriel windows over it. (4) The Wienermobile at the plant, 1936: a two-storey building with white trim and a fire escape, a
   tall building with round-arched windows and a painted sign, two chimneys.
-  (The firm's name is no longer drawn in any of the three places, since 29 December 2026: MEAT PACKING CO.; see "Names and emblems still in use taken off (29 December 2026)".)
 - **Modelled** (metres from the plan's centre, u east along the street grid, v south): the plant from Sedgwick Street's
   line (u -40.8) to the 'L''s right of way (u 40.8, a metre clear of its structure) and from Scott Street's line (v 33) to
   Goethe Street's (v -33), less the corner on Sedgwick by Goethe, where houses stood (left to the scene).
@@ -4353,7 +4345,6 @@ brighter just over the setbacks the lamps stood on.
     the stone and pairs in recessed strips with carved dark spandrels; the setbacks' parapets with stepped Art Deco blocks; the
     attic's carved panels and the hooded figures at the top's corners; the roof in seams; the stepped pedestal and Ceres, a
     fluted figure flaring at the hem, the sheaf (west) and the bag (east).
-    (The carved name is drawn as BOARD OF TRADE since 29 December 2026: see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark:* the offices light one by one (about a fifth of them; the trading room, empty after the close, few), the shops,
     the entrance's lamps and the clock's dial at dusk; the setbacks floodlit upward (the deep setback over the base, the
     tower's faces over the wings and beside them, the three upper stages) and Ceres lit, by the skyline's rule: floodlit if the
@@ -4672,7 +4663,6 @@ temples as boxes and domes), lit after dark as close to.
   - *The sign*: the old record's note ("About 1950 a large PURE OIL sign") is all that was found; no photograph or text of it.
     Drawn [ASSUMED: its form, size and place]: PURE OIL in letters 4 m high on a steel frame on the main block's roof behind the
     Wacker Drive balustrade, facing the river, lit with bulbs after dark; from behind, the letters' plain backs. `SIGN` turns it off.
-    (It is no longer drawn, letters and frame, since 29 December 2026: `SIGN` is off; see "Names and emblems still in use taken off (29 December 2026)".)
   - ESTIMATED: the tower's plan (its base 28.7 m square, the shaft 21.9 m, the drum 17 m and the dome 14.6 m across) and its
     stages' heights, from the elevation; the temples' size and place (6.1 m square, centred 3.9 m in from both faces); the corner
     piers of the belvedere (3.5 m square); the bays on Wabash Avenue and Holden Court (six, against the sourced seven on the main
@@ -4941,8 +4931,6 @@ trains.
     the front, a crest of scrolled lozenges along its face, globe lamps on posts, bulbs round its edge and in rows under its
     coffered soffit. Standing on it, where VICTORIA stood in 1922, THE VIC in bulbs on a dark red panel over a board with the
     programme (TWO FEATURES, MATINEE DAILY).
-    (The name is no longer drawn, since 29 December 2026: THEATRE on the panel, and THEATRE alone on the frieze of the board to
-    the trains, as it read in 1939; see "Names and emblems still in use taken off (29 December 2026)".)
   - *The sides:* the front's terra cotta turning the corners; common brick with piers along the auditorium, two exits under
     iron hoods and the balcony's exit to a fire escape on each side, the front block's windows in two rows; the stage house's
     sides, the loading door on the alley; on the north face, over the shops at the corner, the old painted sign (PHOTO PLAYS,
@@ -6449,8 +6437,6 @@ gauges and the fuse boxes; one of the left side with the fan; one of the gauges 
   switches' colours (one porcelain cover, four of bronze) are 802's; the fuse boxes with their covers on and their gold
   lettering, the long fuse in its clips, the train telephone's box with its yellow label (TRANPHONE, as it is spelt
   there), the fan and the heat and light bus switch with its wooden handle are 801's (802's fuses stand uncovered).
-  (The label reads TELEPHONE since 29 December 2026, and the makers' names and the air gauges' triangle are no longer drawn on the dials or
-  the controller: see "Names and emblems still in use taken off (29 December 2026)".)
 - **Left out.** The loose cables and tags of the museum's time, 801's blower and the red box by the door, the windscreen's
   wiper, the front passenger seat, the trailing end's cab. The controller's handle and the switches do not move. The brake
   valve's handle is off, as in every photograph (it was the motorman's own).
@@ -7251,7 +7237,6 @@ masses and a pane to every three storeys of a bay, no ornament.
     the two masts are drawn with their antennas centred at those heights (204.2 and 190.5 m). The sign is drawn from a
     photograph that shows the masts (so later than autumn 1948) and was published with the Tribune's article of 10
     January 1959; Wikipedia has the sign "during the 1950s and 1960s". `O_KEMPER_SIGN` in the source turns it off.
-    (It is no longer drawn, letters and frame, since 29 December 2026: `O_KEMPER_SIGN` is off; see "Names and emblems still in use taken off (29 December 2026)".)
   - *After dark:* the colonnade's lanterns and the lobbies from dusk ("light will flash from the fifty-five massive
     lanterns and lamps which sway and gleam along the 365 feet of the colonnade", Tribune, 4 November 1929), the offices
     one by one (about a fifth), a red lamp on each mast. No floodlighting was found, and none is drawn; the sign is not
@@ -11759,8 +11744,6 @@ lines (North Western Refrigerator Line, Union Refrigerator Transit, Pacific Frui
 - **Stencilling.** Reporting marks, numbers, the road's name or slogan and its herald are strokes and outlines on the
   side (the alphabet of `src/lettering.h`), wrapped round a tank car's tank; the close form adds the capacity, load
   limit and light weight lines and the dimensions. No textures.
-  (Since 29 December 2026 the roads' names, initials, slogans and heralds are no longer drawn, but for the few that are gone
-  with nobody holding them; numbers and data stay: see "Names and emblems still in use taken off (29 December 2026)".)
 - **Four forms** by distance from the eye (`freight_form` in `src/sim.cpp`): close, within 28 m, 2,400 to 5,000
   triangles; near, to 95 m, 1,300 to 2,300; mid, to 380 m, 70 to 220 (the lettering a pale patch); far, 18 to 36. The
   distances are 0.85 of these at Medium and 0.7 at Low. One mesh for each kind, paint and form is made the first time
@@ -13860,7 +13843,13 @@ sort it is.
 
 **REAL: seven paints with the names of five firms that ran such vehicles here about 1950 and are gone**, plainly lettered. (Nine firms were named at
 first. The check of 29 December 2026 found one of the nine names still in use, two not shown to be gone and one held by another firm for another grocery
-good: those four paints are among the AFTER ones now, without their names. See "Names and emblems still in use taken off (29 December 2026)".)
+good: those four paints are among the AFTER ones now, without their names.)
+
+**Only the road vehicles.** For a few hours on 29 December 2026 the names still in use were also taken off the signs on
+buildings, the freight cars, the 'L' cars and the cab's gauges. The owner had not asked for that and had it undone: period
+lettering on the things of 1950 is part of showing them as they were, and the project is for non-commercial use only
+(CC BY-NC-SA 4.0). What the owner did not want was the new trucks and vans lettered with brands still in use, and that is all
+that was kept. The check's findings (which names are still held, and by whom) are not in the repository.
 
 - *Railway Express Agency* (panel delivery everywhere, and a trailer truck): dark green (the company's trucks went to deep green with red in 1921:
   american-rails.com; a maker's model of a 1941-46 truck in "dark green"); the name in yellow (ASSUMED) and a plain red diamond with nothing lettered in
@@ -13951,12 +13940,14 @@ The owner, 29 December 2026: "Design F7A/B units for C&NW. Add AI trains with F7
 intervals and lengths with C&NW caboose." The model had the C&NW's tracks (side tracks, `src/gen/branches.cpp`) and
 nothing on them.
 
-**No name or emblem on them.** The owner's rule of the same day: no name or mark that is still someone's today is
-lettered or drawn in the game, and the C&NW's name, initials and "ball and bar" are the Union Pacific's now. So the
-three models keep the road's paint and carry numbers only. Left blank: CHICAGO AND NORTH WESTERN along the F7A's lower
-side panel; the ball and bar on the F7B's panel and on the F7A's nose; the initials over the way car's number; a
-builder's plate. (The freight cars these trains haul are the existing ones of `src/freight.cpp`, with whatever those
-carry.)
+**What is lettered on them.** The owner, the same day: railroads' names and emblems on trains stay in the game (the
+ban on marks still in use is for road vehicles' real firms). So the three carry what the prototype did, in the manner
+of the freight cars' road names and heralds: on the F7A, CHICAGO AND NORTH WESTERN in yellow along the lower side
+panel, the ball and bar on the nose under the headlight, the number on the cab's side, in the lit boards and small at
+the rear; on the F7B the ball and bar on the lower panel and its number small at the ends; on the way car C.&N.W. over
+its number. The words of the emblem and the lettering are drawn in the close and near forms; the mid form has a pale
+band or patch for them; the far form nothing. Not lettered anywhere: a builder's plate, the locomotive builder's or
+the engine maker's name. (For an hour on 29 December they were blank, numbers only: commit c209ba7.)
 
 **The F7A and F7B** (`f7` in `src/freight.cpp`; kinds `FR_F7A`, `FR_F7B`).
 - *What they were.* Electro-Motive's 1,500 hp freight unit. The road's first came in sets of three of one number
@@ -13973,12 +13964,15 @@ carry.)
 - *Paint.* The road's freight scheme of 1947, from the same announcement's drawing of F3 4061 as delivered: dark green
   over the nose, round the cab's windows and behind the grilles; a yellow band through the portholes that widens to
   take the whole nose and the cab's side; black roof, lower panels, pilot and running gear; a fine yellow line along
-  the eaves and over the cab's front; grey "wings" edged in red either side of the headlight; the number in black on
-  the cab's side, in lit boards on the nose's flanks, small in yellow at the rear. ASSUMED: that the F7s of 1949-50
+  the eaves and over the cab's front; grey "wings" edged in red either side of the headlight; the road's name in
+  yellow on the A unit's lower panel and its emblem ("Chicago and North Western System", as it read from 1944 to 1957:
+  a white ball in a red ring, the black bar across it) on the nose and on the B unit's panel; the number in black on
+  the cab's side, in lit boards on the nose's flanks, small in yellow at the rear. The lettering is the stroke
+  alphabet drawn out wide, not the road's own roman. ASSUMED: that the F7s of 1949-50
   wore it unchanged (a dealer's note on a model of 4072-A calls it "the original black/yellow/green scheme", still to be
   seen in the late 1960s); the builder's stainless grilles left bright; a headlight in the nose door with the
   oscillating signal light above it; no dynamic brake, no steam generator.
-- *Detail.* Close form 4,060 triangles (B unit 2,990), near 2,400 (1,650), mid 310 (120), far 48 (30). The cab is seen
+- *Detail.* Close form 4,870 triangles (B unit 3,700), near 3,000 (1,960), mid 310 (120), far 48 (30). The cab is seen
   into through clear glass and is lit after dark (ASSUMED inside: two seats, a control stand, the engine room's
   bulkhead and door); the number boards' figures and both lamps' lenses are lamps; the leading unit shows a headlight's
   glow and, with "Realistic headlights - other trains", a beam.
@@ -13990,8 +13984,9 @@ wide, 14 ft 6 in high, a wooden body and a cupola "offset towards one end"; its 
 boards, two windows towards one end of the side and one near the cupola, the cupola hard against the other end, an arched
 roof carried over the end platforms, truss rods. ESTIMATED from that one photograph by the known length and height: the
 body 30 ft on platforms of 3 ft, each window's place and size, the cupola. ASSUMED: the other side as this one; a black
-roof; the number in white; numbers 10494, 10527 and 10436; cast trucks (the sheet has wooden-beam trucks); markers at
-the cupola end, red to the rear; everything inside. 2,970 / 1,870 / 150 / 36 triangles. Glass in the windows, a lit
+roof; C.&N.W. over the number in white (the photograph is too weathered to show any lettering); numbers 10494, 10527
+and 10436; cast trucks (the sheet has wooden-beam trucks); markers at
+the cupola end, red to the rear; everything inside. 3,080 / 1,980 / 150 / 36 triangles. Glass in the windows, a lit
 inside after dark, the markers' red glow on the rear of a train.
 
 **Whose tracks, and the courses** (`tools/build_cnw_paths.py`, `src/gen/cnw_paths.cpp`). The table of side tracks does
@@ -14060,7 +14055,7 @@ the passenger trains and the freight of the towns along it.
 - **Cost.** A vehicle is drawn in the form its distance asks for, as the standing cars are; beyond 440 m six vehicles'
   far forms are one mesh (a "rake", made when wanted and let go with its train). A train of 3 units, 102 cars and a way
   car beside our line at 30.3 mi, its head 15 m from the eye: the frame 948,289 triangles in 228 draws without it,
-  964,537 in 282 with it (16,040 triangles and 48 draws for the vehicles; before the rakes the same train was 106
+  966,251 in 282 with it (17,754 triangles and 48 draws for the vehicles; before the rakes the same train was 106
   draws). Passing its cars from our cab, 16 m off: 21,258 triangles in 44 draws.
 - **Checked** (`tools/shot.cpp`): `CNWPLAN=157` lists the courses and the day's trains; `CNWDAY=1` runs two days of them
   with a train of ours each way every 45 minutes (168 trains, at most 4 out at once, no two within 3 m of each other,
@@ -14250,84 +14245,6 @@ Gone from the scene's list of gated crossings: North Green Bay Road, Northwester
 
 **Checks made here.** Two builds of the route. Plots of the rails, the roadbed and today's ground for every stretch, and the section the world will draw at 55 stations. Renders from fixed cameras before and after, from the cab both ways, from the side and from above; the street bridges were previewed by writing the new list of them into a scratch copy of the scene's table (the scene itself was not built, and its streets in those pictures are the old ones). For the four things put right: the side tracks built twice, the North Western's paths once, the scene once, the two stretches of fields once; every street bridge rendered with the engine as it was and as it is; the four places from the first build's cameras and from the cab, the side and above. No tests were run.
 
-## Names and emblems still in use taken off (29 December 2026)
-
-**Asked** (the owner, 29 December 2026): "we should not use any still-existing trademarks at all in the game", "don't include like logos from
-companies"; of the trains' names, "if the train names are abandoned yes"; and "If the trademark is still active just make it similar to the correct
-appearance without the trademark."
-
-**The rule.** A name or emblem that somebody holds or trades under today is not lettered or drawn on anything in the world. The thing keeps its
-colours of 1950, its layout and its plain shapes, with a plain word of its trade, or nothing, where the name was. A firm or railroad that is gone, with
-nobody holding its name, keeps its name in plain lettering. A name whose standing could not be established is treated as held. A railroad's car whose
-name comes off is not lettered as some other railroad's.
-
-**The basis** is a check made that day of every lettered string and every drawn emblem in the program (369 names, 27 shapes): each was looked up in the
-United States trademark register, live and dead records, by its words, and where it mattered on the successor's own pages. Its papers (REPORT.md,
-marks.json, trains.md, nine.md) are not in the repository. It is a check of facts, not legal advice. Its limits: the register is the United States'
-only; an emblem without words cannot be found in it by name; a name can be protected by use without being registered.
-
-**What was changed.** Buildings (their sources are in each building's own section above):
-
-| Where | It read or showed | It now reads or shows |
-|---|---|---|
-| Civic Opera Building, over the river front | KEMPER on a frame at the eaves, INSURANCE on the wall under the parapet | nothing: letters and frame are gone (`O_KEMPER_SIGN` off). That the sign was up by June 1950 was ASSUMED in any case |
-| Packing plant on Sedgwick Street | OSCAR / MAYER / & CO. painted on the Sedgwick front; OSCAR MAYER & CO. in raised letters on Scott Street and on the board over the dock | MEAT / PACKING / CO.; MEAT PACKING CO. (the same letters, places and sizes) |
-| Pure Oil Building, on the roof | PURE OIL in bulbs on a steel frame (form and place ASSUMED: no photograph) | nothing: letters and frame are gone (`SIGN` off) |
-| The ball park's marquee at Clark and Addison | WRIGLEY FIELD on a blue board over HOME OF CHICAGO CUBS on a pale one, the blue board a little the wider | BALL PARK over BASEBALL TODAY on a plain square board of one width, the same blue over the same pale board. The real marquee's curved top, which is itself registered, was never modelled |
-| Vic Theatre | THE VIC in bulbs over the canopy; THE VIC THEATRE on the frieze of the board to the trains | THEATRE; THEATRE (as the frieze read in 1939). Its boards TWO FEATURES, MATINEE DAILY and the rest stay |
-| Riviera Theatre, the marquee's crest (front and both ends) | RIVIERA in bulbs | THEATRE |
-| Aragon Ballroom | ARAGON in lights on the marquee's crest and in bulbs down both faces of the blade sign | the crest plain; BALLROOM down the blade (eight letters in the height of the six). DANCING and BEST DANCE MUSIC IN AMERICA stay |
-| Board of Trade Building, carved over the tall windows | CHICAGO BOARD OF TRADE between the bulls' heads | BOARD OF TRADE |
-| Dyche Stadium, the board to Central Street | NORTHWESTERN UNIVERSITY over DYCHE STADIUM | DYCHE STADIUM alone, a little larger (a name no longer used) |
-| Uptown Theatre (standing not established: closed since 1981, a reopening planned) | UPTOWN on the marquee's crest; BALABAN AND KATZ UPTOWN on its front; U-P-T-O-W-N in the vertical letters; UPTOWN over THEATRE on the roof sign; UPTOWN on the Lawrence Avenue marquee; UPTOWN THEATER over the billboard on the Riviera's stage house | THEATRE on the crest; BALABAN AND KATZ THEATRE; T-H-E-A-T-R-E (seven letters in the height of the six); THEATRE alone along the top of the roof sign's frame; THEATRE; THEATRE |
-| A shop in the Riviera Building (standing not established) | PETER PAN | RESTAURANT |
-
-Trains and their cabs:
-
-- **Freight cars** (`src/freight.cpp`). Of the 33 paints, 30 lost their owner's initials, spelled-out name, slogan and herald: the cars of the
-  Chicago & North Western, the Milwaukee Road, the Elgin, Joliet & Eastern, the Soo Line, the Pennsylvania, the New York Central, the Santa Fe, the
-  Burlington, the Illinois Central, the Union Pacific and the Grand Trunk Western (each name held today by a successor railroad or, the Milwaukee
-  Road's, by its historical association); the four tank cars (two leasing companies' and two oil companies', all of them names held today); and, their standing not
-  established, the Pacific Fruit Express refrigerator car (with the Southern Pacific's ring on it, which is held) and the Chicago & Eastern Illinois
-  hopper. Such a car keeps its colours, its number where it was (between its two rules on a box car or a hopper) and its small stencils of capacity,
-  weights and sizes; a refrigerator car keeps REFRIGERATOR, an automobile car AUTOMOBILE. The two refrigerator lines whose names are gone, North
-  Western Refrigerator Line and Union Refrigerator Transit Lines, keep their names and initials and lose the railroad's herald each carried. The far
-  forms' pale patches go with the lettering they stood for: one patch, the number's, where there were two or three. The kinds of car, how many there
-  are and their colours are as they were. The paint tables still record each road's scheme of about 1950, and a field of each row (`off`) says what
-  of it is not drawn; `as_drawn()` applies it in one place.
-- **The 'L' cars** (`src/cta.cpp`): the red disc ringed in cream and the letters CTA in it are gone. RAPID TRANSIT on the newer cars' letterboards
-  and the car numbers stay, which is how the cars were lettered before the disc was added.
-- **The Electroliner's cab** (`src/train.cpp`): the maker's name is gone from the ammeter, from the speedometer (the plain ring between its two
-  words stays) and from the controller's cap; the air brake maker's name and its triangle with a letter are gone from the two air gauges. AMPERES,
-  MPH, MAIN RES., RED-CYLINDER and BLACK-BRAKE PIPE stay. The train telephone's label read TRANPHONE (a name whose maker was not identified); it
-  reads TELEPHONE.
-
-Road vehicles (`src/traffic.cpp`): four paints that carried a firm's name carry a plain word of the trade in the same colours, and are "AFTER"
-paints as twenty-three already were.
-
-| Vehicle and where it runs | It read | It now reads | What the check found | The colours (all ASSUMED), and the firm's source |
-|---|---|---|---|---|
-| Walk-in van, Milwaukee | OMAR / BAKERIES | BAKERY / HOUSE TO HOUSE | the bakery's own registrations lapsed in 1995, but the word is another firm's live mark for coffee | cream, red roof and words; Omar Baking Co., whose "Omar man" called at the door (hhhistory.com) |
-| Milk van, Chicago and the North Shore | HAWTHORN-MELLODY / FARMS DAIRY | DAIRY FARMS / PASTEURIZED MILK | not shown to be gone: a dairy co-operative trading today registered the name again in 2004 (lapsed 2010) | white, blue words; a photograph of the 1950s has its milkman in Highland Park (Loyola University Chicago) |
-| Milk van, Milwaukee | GOLDEN GUERNSEY / DAIRY CO-OPERATIVE | MILK / DAIRY CO-OPERATIVE | a live certification mark for milk | golden yellow, brown words; 2206 N. 30th Street, its trucks photographed in 1936 (Wisconsin Historical Society) |
-| Milk van, Racine | PROGRESSIVE / DAIRY | DAIRY / HOME DELIVERY | the firm's end not established; the words are in use in dairying by others | white, green words; Lathrop Avenue, "wholesale, retail, home delivery" in an advertisement of 1960 |
-
-**Kept, as gone with nobody holding the name, or as plain words:** CHICAGO NORTH SHORE & MILWAUKEE RAILROAD; RAPID TRANSIT; FAST ELECTRIC FREIGHT
-SERVICE; the Chicago & Illinois Midland hopper in full; the two refrigerator lines' names; on buildings BALABAN & KATZ and B AND K, GRANADA, HOWARD,
-NORSHORE, MORRISON HOTEL, UPTOWN NATIONAL BANK and its LOANS sign, BELMONT-SHEFFIELD TRUST AND SAVINGS BANK, HOTEL MONTFIELD, BRYN MAWR HOTEL, BELLE
-SHORE APT HOTEL, SHERIDAN PLAZA, SHIP RESTAURANT, MCJUNKIN, G. D. SEARLE & CO. (every register record of the name is dead), and the buildings' own names
-that are plain words (PITTSFIELD BUILDING, CARBIDE AND CARBON BUILDING, ONE LA SALLE STREET BUILDING, the Civic Opera's, FIRST METHODIST CHURCH and
-the rest); on vehicles Railway Express Agency with its plain red diamond, Schuster's, Bowman, Wanzer and Spector. The Chicago & North Western's
-diesels and way car were built with numbers only.
-
-**Not decided, and not touched here:** the game's own name and the script on the train; TRAVEL THE ELECTROLINER ROUTE on locomotives 458 and 459; the
-North Shore Line's name and badge; the name boards over landmarks, parks, waters and towers, and every place name; the words of the page.
-
-**Also put right:** the stadium's board read backwards from Central Street (its letters were drawn towards the reader's left); it reads the right way.
-
-**Left for the publish:** the chooser's picture of the 'L' train (`web/train_cta.png`) was rendered with the disc on the cars and has to be made
-again (`CTAPIC` in `tools/shot.cpp` is its view). Nothing in the generated scene or route data is touched, and no generator has to be run for this.
-
 ## Sidings and passing tracks as on the period photographs (29 December 2026)
 
 The owner: "see if you can figure out where crossovers and sidings etc. actually were because it doesn't make good sense right now
@@ -14348,15 +14265,15 @@ photographed main tracks, laid from the model's (the photographs themselves lie 
 | Dempster Street layover tracks (21.50-21.65) | nothing | three or more stubs fanning off the northbound main east of it, 3 to 12 m out, up to the station (1938); the map: "Rapid Transit Terminal Tracks: r. 1951" | a ladder off the northbound main at s 34,600 and three stubs 4.2, 8.4 and 12.6 m out to bumping posts at 34,838, 14 m short of the platforms as the photograph has them (`data/dempster_layover_1950.json`); bare, no cars | sure that they were there in 1938; that they lay in June 1950 is the map's date; three tracks and their spacing ASSUMED |
 | Lake Avenue (24.00) | a spur by rule off the northbound main at 38,670, 10 m short of the siding's south switch at 38,680, across Wilmette Avenue | not looked for (a stub by rule from the map's name and place) | the stub leaves the siding's south end where the siding has reached its 11 m, and ends 10 m short of Wilmette Avenue: one switch in the main, not two | ASSUMED (a rule, as before) |
 | Chicago & North Western, Dempster Street to Lake-Cook Road (21.7-29.4) | one track at an ASSUMED 19 m from our northbound track, straight through Northfield's yards, and on between the New Line's two tracks to the county line | its bed 24.5 m (+-1) from the middle of our two tracks all the way, but at Northfield, where it swings 65 to 70 m west round the lumber and coal yards and the oil tanks (1938) | 26.5 m from our northbound track; at Northfield out to 68 m (25.2 to 26.45 mi); it ends on the first of the New Line's tracks it meets, at 29.43 mi (`data/cnw_skokie_1950.json`) | sure at Northfield; the 26.5 m to 2 m; one track for its two, and where the branch joined the New Line, ASSUMED |
-| Northfield (25.7-26.0) | passing track 41,345 to 41,810; team tracks 3 and 4 south to 41,470; a piece of today's map's siding from the northbound main across the southbound to a dead end west of it | a team yard east of the main from about 25.70 mi to just south of Willow Road, its ladder at the north end; the platforms south of Willow Road (1938) | the passing track ends at 41,760, 32 m short of the platforms; track 3 carried 110 m further south (to 41,360), track 4 off track 3; the map's siding begins at the southbound main (41,540 to 41,649, west of it, beside the photographed lumber yard) | the yard likely (single switches are not resolved); which stub is which ASSUMED |
+| Northfield (25.7-26.0) | passing track 41,345 to 41,810; team tracks 3 and 4 south to 41,470; a piece of today's map's siding from the northbound main across the southbound to a dead end west of it | a team yard east of the main from about 25.70 mi to just south of Willow Road, its ladder at the north end; the platforms south of Willow Road (1938) | the passing track ends at 41,750, 28 m short of the platforms as built (41,778 on); track 3 carried 110 m further south (to 41,360), track 4 off track 3; the map's siding begins at the southbound main (41,540 to 41,649, west of it, beside the photographed lumber yard) | the yard likely (single switches are not resolved); which stub is which ASSUMED |
 | Deerpath team track (36.70-37.03) | nothing | a straight pale track 10 to 14 m east of the northbound track, beyond the first tower line, from 36.70 mi to about 37.01 mi (1946) | off the northbound main at 59,602 by a switch that trails, 11 m out (the first of the power company's "two more tracks" beyond its towers), 440 m south to a bumping post (`data/deerpath_team_track_1950.json`) | likely (that it is a track and not the drive beside it rests on its straightness and the map) |
 | Great Lakes, east (41.15-41.86) | nothing | a track off the northbound main at 41.17 mi, 15 m out between the two railroads, back to the northbound main at 41.86 mi; a second beside it at 41.27 to 41.48 mi, cars on both (1946, 1961) | `gl_interchange`, 1,140 m, joined at both ends, 15 m out; `gl_interchange_2`, a loop of 410 m 4.5 m beyond it, with two to six cars (`data/great_lakes_tracks_1950.json`) | sure; the south turnout laid 17 m south of the photographed one, between two of the model's towers |
-| Great Lakes, west (41.66-42.02) | nothing | a track off the southbound main at 41.66 mi, 8 to 14 m out, to the station building (1946, 1961) | `downeys_storage`, 580 m, 9 to 12 m west of the southbound track, behind the west platform to a post at the building | sure |
+| Great Lakes, west (41.66-42.02) | nothing | a track off the southbound main at 41.66 mi, 8 to 14 m out, to the station building (1946, 1961) | `downeys_storage`, 555 m, 9 to 12 m west of the southbound track, to a post at 42.00 mi (67,592): the nearer end of the photographs' "about 42.0 to 42.02 mi", 7 m short of the lot of cars the station is given south of its building (a stand-in, ASSUMED) | sure; its last 30 m ASSUMED |
 | Edison Court yard, west (45.32-45.59) | nothing | a ladder off the southbound main at 45.31 mi and four tracks off it to Glen Rock Avenue; two tracks on north of the street, cars on the nearer to 45.57 mi (1946) | ladder and four tracks 4.5 to 15.8 m from the southbound track; the first and third run on across the avenue to posts at 73,370, short of a row of small buildings (`data/edison_court_yard_1950.json`) | sure in kind; which two run on, and their north ends, ASSUMED |
 | Edison Court, east (45.76-46.02) | nothing | a paler bed 6 to 12 m east of the northbound track from a dark roof at 45.75 mi to about 45.98 mi (1946) | `ec_team_east`, 410 m, 11 m out (behind the model's towers), a switch that trails at 74,060 | likely; its switch ASSUMED |
 | Zion, east passing track (52.05-52.19) | 83,760 to 83,995, 4.3 m out | a thin track 7.5 m east of the northbound track from the station north (1946) | 83,770 to 83,995, 7.5 m out, joined at both ends | likely; its south switch is the model's (the track ran on beside the station) |
 | Zion, west (52.05-52.19) | nothing | a track 9 m west of the southbound track from the station to at least 52.11 mi, and a spur curving off it north-west to a lumber yard, cars on it (1946) | `zion_west`, 145 m, from a switch 25 m north of the west platform; `zion_lumber`, 145 m, with a car or two (`data/zion_tracks_1950.json`) | sure; the switch on the main ASSUMED (the track left the main south of the station, over Shiloh Boulevard) |
-| Winthrop Harbor (53.98-54.05) | 86,925 to 87,105 | from 9th Street (86,810) to a switch at 86,970 to 87,000, 5.5 to 7 m out (1946, 1961) | 86,870 to 86,990, 6.5 m out: the switch as photographed; the dead end north of the model's stand-in house, behind the platform's north end | likely; 60 m shorter than photographed, because of the model's station |
+| Winthrop Harbor (53.98-54.05) | 86,925 to 87,105 | from 9th Street (86,810) to a switch at 86,970 to 87,000, 5.5 to 7 m out (1946, 1961) | 86,875 to 86,995, 6.5 m out: the switch as photographed; the dead end north of the model's stand-in house, behind the platform's north end | likely; 60 m shorter than photographed, because of the model's station |
 | Quarry tracks north of Racine (72.52-72.79) | nothing | two beds east of the main 8 to 10 and 15 to 18 m out to Green Bay Road, joined to the northbound main at the south (1956) | `quarry_tail` (440 m, 9.5 m out) and `quarry_scale` (310 m, 15.5 m out) (`data/racine_quarry_1950.json`) | sure in 1956; that they stood so in 1950 is the map's dates |
 | Four Mile (75.55-75.77) | 121,735 to 122,130, 4.3 m out | from a dead end just north of the station to a switch at 121,930 to 121,950, 7.3 m out (1956) | 121,580 to 121,940, 7.3 m out | sure |
 | Six Mile (77.65-77.78) | 125,060 to 125,310, its switch at the south end | dead at Six Mile Road, 11 m out closing to 6, joined to the southbound main at its NORTH end at 125,160 to 125,180 (1956) | 124,970 to 125,170, 8 m out, behind the west platform, joined at its north end | likely (the map as read says the south end; the photograph is taken) |
@@ -14375,12 +14292,17 @@ as one dark band and neither shows nor rules out a crossover. Not drawn: the thi
 - two switches in one main track stand at least 30 m apart: a crossover's end is not in a passing track's turnout, nor within 30 m
   of its points or of any other switch in that main (the freight tracks', the junctions', today's map's, read from the side tracks as
   last built). So the Four Mile crossover lies just north of the passing track's switch (121,900), Six Mile's just north of the
-  turned track's (125,200), Northfield's 20 m further north (41,570);
+  turned track's (125,200), Northfield's 40 m further south (41,510: between the passing track's two turnouts, 30 m from the switch
+  of the map's siding in the southbound main);
 - a passing track runs beside a platform only behind it, 6.3 m or more from its main (Winthrop Harbor, Six Mile).
-A crossover keeps the place it had while these allow it. The platforms are the scene's as last built and, where
-`data/stations_1950.json` gives a station (the stations laid from the same photographs: its own section), that file's. So the
-Sheridan Elms crossover moves 140 m north (56,305), off the station's photographed place, and Downey's is set by hand south of the
-platforms the photograph has (67,430 to 67,500; the map draws it at the station, on a sheet whose scale along the line is unsure).
+A crossover keeps the place it had while these allow it; where a street or a platform has come a few metres nearer (a scene built
+on a line laid again), it takes the nearest clear place within 40 m of where it lay, and so keeps its side of the street or the
+station (Briergate's: 5 m north, to 51,815, Deerfield Road being drawn at 51,780). The platforms are the ones the scene's builder
+wrote when it last ran (`build/scene_map.json`, 'platforms': each station placed from its record in `data/stations_1950.json` where
+it has one, and moved clear of its street as that builder does it); without that list, the stations by their kinds and that file.
+So the Sheridan Elms crossover moves 140 m north (56,305), off the station's photographed place, and Downey's is set by hand south
+of the platforms the photograph has and the scene builds (67,420 to 67,490, the platforms from 67,538; the map draws it at the
+station, on a sheet whose scale along the line is unsure).
 `tools/freight_tracks.py --check` now also refuses two switches in one main less than 20 m apart.
 
 **The distance of a passing track from its main** is the photograph's where one was measured (Zion 7.5 m, Winthrop Harbor 6.5,
@@ -14406,7 +14328,8 @@ crossing the strip, is laid between two towers. So marked: the Deerpath team tra
 Court's east track. By that test none of the 167 strip towers of the scene as last built outside the re-laid stretches is barred.
 
 **For the trains the computer runs.** The trains' list (`src/gen/passing.cpp`) still has eleven tracks, four of them joined at both
-ends, in the same order. Northfield's is 50 m shorter (a train of 170 m still runs in); Zion's lies further out with longer
+ends, in the same order. Northfield's is 60 m shorter (405 m, 185 m of it clear of both turnouts: a train of 160 m still runs
+in); Zion's lies further out with longer
 turnouts, 85 m between them: a passenger train of three cars still runs in where one of five did, and the Zion way freight (79 m
 at most by its list of cars, standing where its job has it, its middle at 52.12 mi) is inside the 95 m the engine counts as clear
 with 4.6 m to spare at its south end; Winthrop Harbor's stub is 120 m (a two-car train, where it took five); Four Mile's and Oak
@@ -14418,15 +14341,35 @@ on it is not one a train backs into. The cars' places on Winthrop Harbor's and S
 moves in and out of the yards use none of the tracks changed; the crossover the Racine move backs through (21st Street, 111,920)
 keeps its place.
 
-**What the regenerated side tracks changed** (`src/gen/branches.cpp`, not committed): 1,317 tracks, 594.9 km, 78,072 points, where
+**What the regenerated side tracks changed** (`src/gen/branches.cpp`, not committed): 1,317 tracks, 594.9 km, 78,068 points, where
 there were 1,297, 589.7 km and 77,391. Compared track for track: 21 gone and 41 new, every one of them named above; none south of
 27,660 m. `src/freight_cuts.h` is written again (38 cuts for 33: it had also not been written since the line was moved).
 
-**What the next scene build will change for these tracks.** One building of the scene as last built stands within 5.5 m of new
-track (16 m square, 27 m west of the line at Glen Rock Avenue, 45.43 mi) and will go; trees and whatever else the builder keeps
-off any track give way along 5.9 km of new track. Until the stations are placed from `data/stations_1950.json` the scene's
-Dempster Street platform stands across the layover tracks (the check says so), Deerpath's old platform begins 9 m beyond the
-team track's switch, and Downey's crossover lies south of a station that is still drawn north of Buckley Road.
+**After the stations were placed from their records** (the same day: the line, the stations and the scene as merged, the plan
+made again against the platforms the scene's builder wrote).
+- *Moved for the built platforms and streets:* Northfield's passing track ends at 41,750 (the platforms begin at 41,778); Winthrop
+  Harbor's stub is 86,875 to 86,995 (its turnout began half a metre inside the 20 m from the platform's end); Downey's crossover
+  67,420 (the platforms begin at 67,538); Northfield's crossover 41,510 and Briergate's 51,815, by the rules above. Tenth Street's
+  and Oak Creek's keep their places. The plan's dry run then reports no track or crossover out of place.
+- *Downey's storage track* ended in the lot of cars the station is given south of its building (a stand-in, by the stations'
+  rule): its post is set at 42.00 mi (67,592), the nearer end of what the photographs give, 7 m short of the lot.
+- *Every side track against every station's ground* (platforms, house, shelter and lot, with the margins of
+  `tools/stations_1950.py`, for the 59 stations north of Howard Street as built): no track on any of it.
+- *The signals* are not the track plan's: `tools/build_scene.py` places them where `data/cera107_track.json` has them, scaled off
+  the maps to some 20 m, and each mast stands 2.9 m outside its own track, where a platform lies. So five stood on platforms as
+  the photographs place them. That builder now sets a signal whose place falls on the platform of its own side just beyond the
+  nearer end of that platform (4 m beyond, or 2 m where a street on the level begins nearer; beyond the other end where neither
+  is clear): 136 from 34,907 to 34,843.6 and 137 from 34,933 to 34,975.6 (Dempster Street), 224 from 49,032 to 49,005.3
+  (Woodridge), 364 from 71,545 to 71,522.5 and 365 from 71,586 to 71,631.5 (Tenth Street). ASSUMED, as every signal's place is.
+- *The scene built on all this* (built once to check it; its generated files are not committed) differs from the one before it in four things: the building
+  within 5.5 m of new track is gone (16 m square, 27 m west of the line at Glen Rock Avenue, 45.43 mi); the first tower of the
+  power company's strip (34,834, where today's map has one) is left out, the layover stubs lying where it stands today;
+  Northfield's tower at 41,653 stands 6 m further south, clear of the passing track's north turnout; and a tower stands again at
+  41,500, which the siding drawn across our tracks had barred.
+- *The C&NW's own trains* (`tools/build_cnw_paths.py`) know the Skokie branch by its lying beside our line: within 45 m of it,
+  which the swing at Northfield (68 m) broke, so that the branch had no trains. The band is now taken from the file the branch is
+  laid from (`data/cnw_skokie_1950.json`, its widest place and 7 m): 14 courses again, the two over the branch 32.5 km each,
+  stepping 5.2 m onto the New Line's other track where the branch ends on it.
 
 **Left.**
 - Kostner Avenue's Switching Lead, siding and team track; Kellys Siding; the Skokie Shops' yard, which is today's and not 1938's,

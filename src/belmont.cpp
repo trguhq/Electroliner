@@ -566,7 +566,7 @@ void v_front(MeshBuilder& mb) {
 // The canopy of 1912 over the doors (the drawing of the front; still there in a photograph of the 1970s, its ornamental crest along
 // its face): a flat roof on rods from the front, bulbs round its edge and in its soffit; and standing on it, as in the photograph of
 // 1922 (VICTORIA then), the name in bulbs over a board for the programme [ASSUMED for 1950: THE VIC, and the board's words, those
-// of the theatre's board to the 'L' in 1939]. Drawn with THEATRE where the name stood (the name is still in use).
+// of the theatre's board to the 'L' in 1939]
 void v_canopy(MeshBuilder& mb) {
     const Wall w = wall(VW, VS, VW, VN); const double L = w.len;
     const double a = 2.9, b = L - 2.9, out = 3.0, y0 = 4.65, y1 = 5.2;
@@ -586,7 +586,7 @@ void v_canopy(MeshBuilder& mb) {
     block(mb, sg, c - 2.7, c + 2.7, y1 + 1.25, y1 + 1.32, -0.1, 0.04, BRONZE);
     block(mb, sg, c - 2.1, c + 2.1, y1 + 2.35, y1 + 2.43, -0.1, 0.04, BRONZE);
     for (int e = -1; e <= 1; e += 2) { block(mb, sg, c + e * 2.6 - 0.05, c + e * 2.6 + 0.05, y1, y1 + 1.3, -0.1, 0.04, BRONZE); block(mb, sg, c + e * 2.0 - 0.05, c + e * 2.0 + 0.05, y1 + 1.3, y1 + 2.4, -0.1, 0.04, BRONZE); }
-    letters(mb, sg, c, y1 + 1.83, "THEATRE", 0.62, 0.115, 1.5, BULB, 0.03);      // (the house's own name is still in use and is not lettered: docs/DATA.md, "Names and emblems still in use taken off")
+    letters(mb, sg, c, y1 + 1.83, "THE VIC", 0.72, 0.13, 1.5, BULB, 0.03);
     bulbs(mb, sg, c - 1.85, y1 + 1.42, c + 1.85, y1 + 1.42, 0.3, 0.035, 0.03, BULB);
     bulbs(mb, sg, c - 1.85, y1 + 2.24, c + 1.85, y1 + 2.24, 0.3, 0.035, 0.03, BULB);
     letters(mb, sg, c, y1 + 0.86, "TWO FEATURES", 0.4, 0.07, 1.4, INK, 0.02);
@@ -706,7 +706,7 @@ void v_side(MeshBuilder& mb, bool south) {
 }
 
 // The back, to the 'L': the stage house's face between its corner towers, to the battlements; on it the stone frame of the board
-// that spoke to the trains, THE VIC THEATRE in raised letters on its frieze (the photograph of about 1960; THEATRE in 1939, and so here), a
+// that spoke to the trains, THE VIC THEATRE in raised letters on its frieze (the photograph of about 1960; THEATRE in 1939), a
 // corbelled false oriel either side ("got up in imitation of an ancient German castle"), lamps on goosenecks under it. The board
 // as the theatre had it painted in 1939 [ASSUMED still so in 1950: a car dealer's in 1957]; lit after dark by its lamps
 void v_back(MeshBuilder& mb) {
@@ -730,7 +730,7 @@ void v_back(MeshBuilder& mb) {
     block(mb, w, sb - hb - 0.3, sb + hb + 0.3, 14.6, 14.9, 0, 0.18, V_STONE);
     for (int e = -1; e <= 1; e += 2) block(mb, w, sb + e * (hb + 0.15) - 0.15, sb + e * (hb + 0.15) + 0.15, 10.4, 14.6, 0, 0.18, V_STONE, false);
     for (int e = -1; e <= 1; e += 2) face(mb, w.W(sb + e * (hb + 0.3), 14.9, 0), w.W(sb + e * (hb + 0.3), 15.9, 0), w.W(sb + e * (hb + 0.3), 15.9, 0.18), w.W(sb + e * (hb + 0.3), 14.9, 0.18), scale(V_STONE, 0.86), w.t * (double)e);
-    letters(mb, w, sb, 15.4, "THEATRE", 0.56, 0.11, 3.2, K(0.30, 0.28, 0.25), 0.22);      // (as the frieze read in 1939, without the house's name)
+    letters(mb, w, sb, 15.4, "THE VIC THEATRE", 0.56, 0.11, 1.6, K(0.30, 0.28, 0.25), 0.22);
     for (int e = -1; e <= 1; e += 2) block(mb, w, sb + e * (hb - 0.05) - 0.1, sb + e * (hb - 0.05) + 0.1, 15.32, 15.48, 0.18, 0.22, K(0.30, 0.28, 0.25), false);
     block(mb, w, sb - hb - 0.45, sb + hb + 0.45, 15.9, 16.08, 0, 0.26, scale(V_STONE, 1.03));
     block(mb, w, sb - hb - 0.55, sb + hb + 0.55, 16.08, 16.3, 0, 0.36, scale(V_STONE, 1.06));

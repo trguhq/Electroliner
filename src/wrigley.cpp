@@ -417,16 +417,13 @@ void marquee(MeshBuilder& mb, bool close) {
     P2 f = unit(sub(CORNER, m)), rr = {-f.z, f.x};                                   // f towards the corner of Clark and Addison
     V3 F = {f.x, 0, f.z}, Rr = {rr.x, 0, rr.z};
     for (int k = -1; k <= 1; k += 2) post(mb, add(m, mul(rr, k * 3.0)), 0.35, FOOT, 4.4, STEEL);
-    // (Not the marquee as it was: the park's name and the club's are still in use, and so is the marquee's own form, the
-    // board with a curved top. A plain square board of the same blue over the board for the day's game, in plain words:
-    // docs/DATA.md, "Names and emblems still in use taken off".)
-    slab(mb, at(m, 6.75), Rr * 4.6, UP * 1.15, F * 0.30, MARQUEE);                     // white on blue
+    slab(mb, at(m, 6.75), Rr * 4.8, UP * 1.15, F * 0.35, MARQUEE);                     // the name, white on blue
     slab(mb, at(m, 4.95), Rr * 4.6, UP * 0.65, F * 0.30, PLATE);                       // the board for the day's game
     if (!close) return;
     for (int side = -1; side <= 1; side += 2) {
-        V3 o = at(m, 0) + F * (0.32 * side), r = Rr * -(double)side;              // reading the right way from either side
-        text(mb, o + UP * 6.75, r, UP, "BALL PARK", 0.8, 0.13, 1.5, PLATE);
-        text(mb, o + UP * 4.95, r, UP, "BASEBALL TODAY", 0.46, 0.08, 1.6, rgb(0.10, 0.12, 0.16));
+        V3 o = at(m, 0) + F * (0.37 * side), r = Rr * -(double)side;              // reading the right way from either side
+        text(mb, o + UP * 6.75, r, UP, "WRIGLEY FIELD", 0.8, 0.13, 1.5, PLATE);
+        text(mb, o + F * (-0.05 * side) + UP * 4.95, r, UP, "HOME OF CHICAGO CUBS", 0.46, 0.08, 1.6, rgb(0.10, 0.12, 0.16));
     }
 }
 }
