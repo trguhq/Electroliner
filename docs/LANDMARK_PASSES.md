@@ -4,15 +4,12 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-216 landmarks: ? 3, A 99, A+B 28, B 86.
+216 landmarks: A 99, A+B 28, B 89.
 
 ## Modelled in their own code
 
 | Landmark | Made by | Model | Its lines | Record's lines | File of the record |
 |---|---|---|---|---|---|
-| Milwaukee City Hall | **?** | `src/milwaukee_towers1.cpp` (its own model) |  | B 33% | `data/prominent_wis.json` |
-| Wisconsin Telephone Company Building | **?** | `src/milwaukee_towers1.cpp` (its own model) |  | B 30% | `data/prominent_wis.json` |
-| Wisconsin Tower (Mariner Tower until 1939) | **?** | `src/milwaukee_towers1.cpp` (its own model) |  | B 48% | `data/prominent_wis.json` |
 | Broadway Armory (built as the Chicago Arena ice rink) | **A** | `src/armory.cpp` (its own model) | A 99%, B 1% | A 66%, B 34% | `data/prominent.json` |
 | Belmont-Sheffield Trust and Savings Bank Building | **A** | `src/belmont.cpp` (its own model) | A 100% | A 73%, B 27% | `data/prominent.json` |
 | Vic Theatre (Victoria Theatre) | **A** | `src/belmont.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent.json` |
@@ -96,6 +93,9 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | American Furniture Mart | **B** | `src/mather_furniture.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | Mather Tower (later Lincoln Tower) | **B** | `src/mather_furniture.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | McJunkin Building | **B** | `src/mcjunkin.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
+| Milwaukee City Hall | **B** | `src/milwaukee_towers1.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Wisconsin Telephone Company Building | **B** | `src/milwaukee_towers1.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Wisconsin Tower (Mariner Tower until 1939) | **B** | `src/milwaukee_towers1.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
 | Civic Opera Building (called Kemper Insurance Building from 1949) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | Morrison Hotel (tower) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | North Side Sewage Treatment Works - Pump and Blower House | **B** | `src/sewage_works.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
