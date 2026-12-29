@@ -252,6 +252,8 @@ static int run(Sim& s) {
                 for (double o : {-hw + 0.2, -hw / 2, 0.0, hw / 2, hw - 0.2}) p = fmax(p, ground(c.x + nx * o, c.z + nz * o) - c.y - lift);
                 for (double o : {-hw - 2.2, -hw - 1.7, -hw - 1.2, hw + 1.2, hw + 1.7, hw + 2.2}) wk = fmax(wk, ground(c.x + nx * o, c.z + nz * o) - c.y - 0.16);
                 double cs, cl; route_locate(rd, c.x, c.z, cs, cl); double* z = by[fabs(cl) < 100 ? 0 : fabs(cl) < 250 ? 1 : fabs(cl) < 480 ? 2 : 3]; z[0] += L / m; if (p > 0.01) z[1] += L / m; if (wk > 0.01) z[2] += L / m;
+                if (getenv("BURIED_SHOW") && atoi(getenv("BURIED_SHOW")) == r) {      /* (BURIED_SHOW=street: that street place by place: its roadway's level, and the ground as drawn over it at its left edge, its middle and its right edge, and 12 and 20 m out either side) */
+                    printf("  s %.0f %+.0f m: roadway %.2f; the ground over it", cs, cl, c.y + lift); for (double o : {-hw - 20, -hw - 12, -hw + 0.2, 0.0, hw - 0.2, hw + 12, hw + 20}) printf(" %+.2f", ground(c.x + nx * o, c.z + nz * o) - c.y - lift); printf("\n"); }
                 all += L / m; if (p > 0.01) w0 += L / m; if (wk > 0.01) k0 += L / m; if (fmax(p, wk) > deep) { deep = fmax(p, wk); at = c; }
             }
         }
@@ -1230,6 +1232,14 @@ int main(int argc, char** argv) {
             const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || road.n < 2 || (road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK)) || !world_street_drawn(s.world, r, q, br, ov) || q.n < 2) continue;
             double g = 0; V3 at = q[0]; for (int i = 0, j = 1; j < q.n; j++) { const double l = hypot(q[j].x - q[i].x, q[j].z - q[i].z); if (l < 4) continue; if (fabs(q[j].y - q[i].y) / l > g) { g = fabs(q[j].y - q[i].y) / l; at = q[i]; } i = j; }
             double ss, ll; route_locate(rd, at.x, at.z, ss, ll); printf("street %d f%d %.2f %.2f %.4f %.1f %.1f %.2f %.0f\n", r, road.flags, q[0].y, q[q.n - 1].y, g, at.x, at.z, ss / 1609.344, ll);
+        }
+        return 0;
+    }
+    if (getenv("STREETLEVELS")) {   /* every street as drawn, point by point (for comparing two builds of the engine, street by street): "street r n", then "x z y" for each point */
+        const SceneData& sc = *s.world.scene; const int total = sc.roadSec[sc.nsec]; static Vec<V3> q; bool br = false, ov = false;
+        for (int r = 0; r < total; r++) {
+            const SceneRoad& road = sc.roads[r]; if (road.kind > 3 || road.n < 2 || (road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK)) || !world_street_drawn(s.world, r, q, br, ov) || q.n < 2) continue;
+            printf("street %d %d\n", r, q.n); for (int i = 0; i < q.n; i++) printf("%.1f %.1f %.3f\n", q[i].x, q[i].z, q[i].y);
         }
         return 0;
     }
