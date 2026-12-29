@@ -16,8 +16,10 @@
 //     through freights of its main routes first, and the New Line was one of those: a set of three there is likely
 //     on some trains and a stretch on all of them. On the Skokie branch and on a way freight of the lake line a pair
 //     of F7s is a stretch: those trains more likely had steam.
-//   - how many trains: nine each way in the twenty-four hours over the New Line beside ours, three each way over the
-//     Skokie branch (which go on over the New Line north of Valley, so that twelve each way pass in Wisconsin), two
+//   - how many trains: eighteen each way in the twenty-four hours over the New Line beside ours (nine until
+//     0.3.26; the owner asked for more if it is realistic, and for the road's freight main between Proviso and
+//     Butler that many is still believable: no count of the time has been found), three each way over the Skokie
+//     branch (which go on over the New Line north of Valley, so that twenty-one each way pass in Wisconsin), two
 //     way freights each way over the lake line. The times are the same every day, spread over the day and the night;
 //   - how long: a time freight 60 to 105 cars, a drag of coal and ore empties 75 to 110, a Skokie branch train 25 to
 //     55, a way freight 10 to 28; and how fast: 40 to 45 mph, 30 to 33, 28 to 32, 30;
@@ -184,7 +186,7 @@ void plan() {
         // a New Line course that no Skokie branch course runs onto carries those trains too (Wisconsin)
         bool joined = false;
         for (int z = 0; z < CNW_NZONES; z++) { const CnwZone& Z = CNW_ZONES[z]; if (Z.same && ((Z.c == c && CNW_COURSES[Z.d].line == 1) || (Z.d == c && CNW_COURSES[Z.c].line == 1))) joined = true; }
-        const int n = C.line == 0 ? (joined ? 9 : 12) : C.line == 1 ? 3 : 2;
+        const int n = C.line == 0 ? (joined ? 18 : 21) : C.line == 1 ? 3 : 2;
         const double phase[3][2] = {{0.61, 0.13}, {0.80, 0.35}, {0.29, 0.72}};      // (the way freights out of Chicago in the morning and at night, back in the afternoon and before dawn)
         for (int k = 0; k < n && NTRIPS < 192; k++) {
             Trip& t = TRIPS[NTRIPS++]; t.course = (short)c;

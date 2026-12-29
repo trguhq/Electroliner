@@ -14057,6 +14057,14 @@ the passenger trains and the freight of the towns along it.
 - **How many (ASSUMED).** Nine each way in the twenty-four hours over the New Line beside ours; three each way over the
   Skokie branch, which go on over the New Line north of Valley (so twelve each way pass in Wisconsin); two way freights
   each way on the lake line. 84 trains a day in all, at the same times every day, by day and night.
+  **From 0.3.26: eighteen each way over the New Line** (twenty-one in Wisconsin), 138 runs a day over the fourteen
+  stretches of track in all. The owner, 29 December 2026: "ive only seen one freight train how often are they?", "i think
+  the c&nw should run more often if it's realistic". Nine each way put a train past any one place about every 80
+  minutes; eighteen puts one past about every 40, and every 34 in Wisconsin. No count of the New Line's freights in 1950
+  was found (two searches; the sources give the line's history, not its traffic), so the figure is still ASSUMED: it is
+  what a road's double-track freight main between its Chicago yard and Milwaukee can be believed to have carried. The
+  Skokie branch (three each way) and the lake line (two way freights each way) are as they were: the lake line was the
+  passenger line, and its passenger and suburban trains, which were most of what ran there, are not modelled.
 - **How long and how fast (ASSUMED).** A time freight: a set of three and 60 to 105 cars at 40 to 45 mph; a drag: a set
   of three and 75 to 110 cars at 30 to 33; a Skokie branch train: a pair and 25 to 55 cars at 28 to 32; a way freight: a
   pair and 10 to 28 cars at 30. The cars are the kinds and paints of `src/freight.cpp` in shares fitted to each train,
