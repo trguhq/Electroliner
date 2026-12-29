@@ -2,7 +2,7 @@
 // record on a talking machine of the 1920s, not as clean synthesis. Nothing is a recording: the band is narrowed and
 // coloured by filters, the turntable's unsteadiness is a delay that swings, and the record's surface is noise made here.
 //   const P = ElPhonograph.open(ctx, dest);    // the chain, standing: P.inp is where the music goes in
-//   P.start(needle);                           // the surface begins to sound: with the needle set down (a thump, the
+//   P.start(needle);                           // the surface begins to sound: with the needle set down (a scrape, the
 //                                              // run-in groove; the music should begin P.LEAD seconds on), or faded in
 //   P.shut(yes);                               // silent while the page is out of sight, and back
 //   P.cut();                                   // silent in a thirtieth of a second (another is about to take its place)
@@ -59,16 +59,19 @@ window.ElPhonograph = (() => {
     }
     surf = b; return b;
   }
-  // The needle set down: a thump, a scrape that dies away in a fifth of a second, two ticks; in the surface's units.
+  // The needle set down: a soft scrape that dies away in a fifth of a second and two ticks no louder than the crackle's; in
+  // the surface's units. Noise alone: until 0.3.6 there was a thump under it, a sine of 210 Hz as loud as the band, and through
+  // the horn, which gives no bass, that was heard as a low note before every tune (the owner, 28 December 2026: "at the start
+  // of any song playing there's a stray note").
   let drop = null;
   function needle(ctx) {
     if (drop && drop.sampleRate === ctx.sampleRate) return drop;
     const sr = ctx.sampleRate, n = Math.floor(0.4 * sr), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), r = rng(1924);
     for (let i = 0; i < n; i++) {
       const t = i / sr;
-      d[i] = 54 * Math.exp(-t / 0.022) * Math.sin(2 * Math.PI * 210 * t) + 13 * Math.exp(-t / 0.05) * (r() * 2 - 1);
+      d[i] = 13 * (1 - Math.exp(-t / 0.006)) * Math.exp(-t / 0.05) * (r() * 2 - 1);
     }
-    for (const [t, a] of [[0.06, 35], [0.13, -22]]) d[Math.floor(t * sr)] += a * Math.sqrt(sr / 48000);
+    for (const [t, a] of [[0.06, 16], [0.13, -11]]) d[Math.floor(t * sr)] += a * Math.sqrt(sr / 48000);
     drop = b; return b;
   }
   // The curve of the saturation, for what comes in between -1 and 1: tanh, set off centre by BIAS, with a slope of 1

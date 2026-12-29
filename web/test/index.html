@@ -2,55 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex"><script>
-// The test copy only. The game is as it is played; beside it a count is kept of the turns of the screen that get no new picture (each frame changes a point of the page, and the browser says when
-// that was shown). When frames are lost for some seconds on end, a few things are switched off in turn, three seconds each, to see which of them stops it. The ` key shows the table. Nothing leaves the page.
-(() => {
-  const raf = window.requestAnimationFrame.bind(window), P = WebGL2RenderingContext.prototype, draw = P.drawElements, real = window.devicePixelRatio || 1, shown = new Map(), ch = new MessageChannel(), $ = (s) => document.querySelector(s);
-  const now = { half: false, ahead: false, late: 0, skip: false }; let gl = null, sound = null, n = 0, done = 1, t0 = 0, next = null, busy = false, sets = 0, lastSet = -1e9, open = false, note = '';
-  const T = [], B = [], secs = [], tries = []; let worst = { lost: 0, pat: '' };
-  const mark = document.createElement('div'), box = document.createElement('div'), css = document.createElement('style'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  mark.style.cssText = 'position:fixed;left:2px;bottom:0;z-index:90;font:9px/9px monospace;color:#777;pointer-events:none';
-  box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:91;padding:18px 22px;background:#101418;color:#e8edf0;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;border-radius:8px;border:1px solid #39424a;display:none';
-  Object.defineProperty(window, 'devicePixelRatio', { get: () => (now.half ? 1 : real), configurable: true }); P.drawElements = function (...a) { if (!now.skip) draw.apply(this, a); };
-  const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(...a) { super(...a); sound = this; } };
-  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.renderTime) shown.set(+e.identifier, e.renderTime); }).observe({ type: 'element', buffered: true }); } catch (e) { note = 'this browser does not say when a frame was shown'; }
-  const work = (f, t) => {
-    const a = performance.now(); f(t); if (now.ahead) { gl = gl || $('#view').getContext('webgl2'); gl.flush(); } T[n] = t; B[n] = performance.now() - a;
-    if (!t0) { t0 = t; document.body.append(mark, box); document.head.append(css); } const p = document.createElement('p'); p.setAttribute('elementtiming', String(n++)); p.textContent = '.'; mark.replaceChildren(p); if (n - done >= 100) second();
-  };
-  ch.port1.onmessage = () => { const [f, t] = next; work(f, t); };
-  window.requestAnimationFrame = (f) => (f.name !== 'frame' ? raf(f) : raf((t) => { if (now.late) { const e = performance.now() + now.late; while (performance.now() < e); } if (now.ahead) { next = [f, t]; ch.port2.postMessage(0); } else work(f, t); }));
-  const lostIn = (a, b) => { let lost = 0, all = 0, pat = ''; const g = []; for (let i = Math.max(1, b - 90); i < b; i++) if (T[i] !== undefined && T[i - 1] !== undefined) g.push(T[i] - T[i - 1]); g.sort((x, y) => x - y); const beat = g.length ? g[g.length >> 1] : 16.7; for (let i = a; i < b; i++) { const x = shown.get(i), y = shown.get(i - 1); if (x === undefined || y === undefined) { pat += ' '; continue; } all++; const l = x - y > 1.5 * beat; if (l) lost++; pat += l ? '|' : x - y < 0.4 * beat ? 'x' : '.'; } return { lost, all, pat }; };
-  // sixty frames at a time, some while after they were made (what the browser says of them comes later)
-  const mile = () => { const w = window.electroliner && window.electroliner.wasm; return w ? new Float32Array(w.memory.buffer, w.el_hud(), 26)[1] / 1609.344 : 0; };
-  const second = () => {
-    const r = lostIn(done, done + 60); let page = 0; for (let i = done; i < done + 60; i++) { page += B[i] / 60; shown.delete(i - 2); delete T[i - 200]; delete B[i - 200]; }
-    secs.push({ lost: r.lost, all: r.all, page, mile: mile(), t: (T[done] - t0) / 1000, busy }); if (!busy && r.lost > worst.lost) worst = { ...r, t: secs[secs.length - 1].t, mile: mile() }; done += 60;
-    const k = secs.slice(-3); if (!busy && sets < 3 && k.length === 3 && k.every((x) => x.lost >= 4) && performance.now() - lastSet > 90000) tryAll(); if (open) table();
-  };
-  const share = async (ms) => { await wait(500); const a = n; await wait(ms); const b = n; await wait(500); const r = lostIn(a + 1, b); return r.all ? 100 * r.lost / r.all : 0; };
-  const tryAll = async () => {
-    busy = true; sets++; const w = window.electroliner.wasm, out = { t: (performance.now() - t0) / 1000, mile: mile(), rows: [] }; tries.push(out); say('The picture is standing still now and then. Trying a few things for a minute: the sound and the picture will change by themselves.');
-    const things = [['sound off', () => sound && sound.suspend(), () => sound && sound.resume()], ['a frame ahead', () => { now.ahead = true; }, () => { now.ahead = false; }], ['work 5 ms later', () => { now.late = 5; }, () => { now.late = 0; }],
-      ['no displays', () => { css.textContent = '#hud,#hv,#sheet,#sheettab,#help,#clock{display:none!important}'; }, () => { css.textContent = ''; }], ['half resolution', () => { now.half = true; }, () => { now.half = false; }], ['nothing built ahead', () => w.el_test && w.el_test(1), () => w.el_test && w.el_test(0)], ['nothing drawn', () => { now.skip = true; }, () => { now.skip = false; }]];
-    for (const [name, on, off] of things) { const before = await share(1800); try { on(); } catch (e) {} const during = await share(2500); try { off(); } catch (e) {} out.rows.push([name, before, during]); }
-    out.rows.push(['at the end, as it is', await share(1800), null]); busy = false; lastSet = performance.now(); show(true);
-  };
-  const say = (t) => { box.style.display = 'block'; box.style.top = '40px'; box.style.transform = 'translateX(-50%)'; box.textContent = t; open = false; };
-  const show = (v) => { open = v; box.style.display = v ? 'block' : 'none'; box.style.top = '50%'; box.style.transform = 'translate(-50%,-50%)'; if (v) table(); };
-  const two = (x) => String(Math.floor(x)).padStart(2, '0');
-  const table = () => {
-    let s = 'How often a second the picture stood still for a turn of the screen (9: nine times or more). The ` key puts this away.\n\n';
-    for (let i = 0; i < secs.length; i += 60) { const r = secs.slice(i, i + 60); s += two(i / 60) + ' min  ' + r[0].mile.toFixed(1) + ' mi  ' + r.map((x) => (x.all < 30 ? ' ' : x.busy ? '~' : x.lost ? Math.min(9, x.lost) : '.')).join('') + '\n'; }
-    if (worst.lost) s += '\nworst second, ' + two(worst.t / 60) + ':' + two(worst.t % 60) + ' at ' + worst.mile.toFixed(1) + ' mi:  ' + worst.pat + '\n';
-    for (const o of tries) { s += '\n' + two(o.t / 60) + ':' + two(o.t % 60) + ', ' + o.mile.toFixed(1) + ' mi: stood still in 100 frames   before   with it\n'; for (const [a, b, c] of o.rows) s += '  ' + a.padEnd(36) + b.toFixed(0).padStart(6) + (c === null ? '' : c.toFixed(0).padStart(10)) + '\n'; }
-    const c = sound; s += '\n' + (c ? 'sound ' + c.state + ' ' + c.sampleRate + ' Hz, block ' + (1000 * (c.baseLatency || 0)).toFixed(1) + ' ms, out ' + (1000 * (c.outputLatency || 0)).toFixed(0) + ' ms' : 'no sound') + '; page ' + (secs.length ? (secs.reduce((a, x) => a + x.page, 0) / secs.length).toFixed(1) : '-') + ' ms; ' + ($('#view') ? $('#view').width + ' x ' + $('#view').height : '') + (note ? '; ' + note : ''); box.textContent = s;
-  };
-  addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && !busy) show(!open); });
-  window.__watch = { secs, tries, worst: () => worst, now, show, force: () => tryAll() };
-})();
-</script>
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Electroliner</title>
@@ -425,7 +377,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote">Paused</div>
-<div id="loading" data-published="2026-12-28T21:46:31Z" data-wasm-bytes="31526263"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T00:13:01Z" data-wasm-bytes="31525341"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -523,13 +475,13 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
   <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
 </div>
-<script src="music_hymns.js?v=0.3.6"></script>
-<script src="music_orch.js?v=0.3.6"></script>
-<script src="music.js?v=0.3.6"></script>
-<script src="phonograph.js?v=0.3.6"></script>
-<script src="title_music.js?v=0.3.6"></script>
-<script src="menu_music.js?v=0.3.6"></script>
-<script src="sound.js?v=0.3.6"></script>
-<script src="electroliner.js?v=0.3.6"></script>
+<script src="music_hymns.js?v=0.3.7"></script>
+<script src="music_orch.js?v=0.3.7"></script>
+<script src="music.js?v=0.3.7"></script>
+<script src="phonograph.js?v=0.3.7"></script>
+<script src="title_music.js?v=0.3.7"></script>
+<script src="menu_music.js?v=0.3.7"></script>
+<script src="sound.js?v=0.3.7"></script>
+<script src="electroliner.js?v=0.3.7"></script>
 </body>
 </html>
