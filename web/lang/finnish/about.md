@@ -1,13 +1,10 @@
 Chicago North Shore & Milwaukee Railroad -simulaattori, pääosassa Electroliner.
 
-Tämä on keskeneräinen, joten missä tahansa versiossa voi olla vikoja, ja luultavasti onkin. Jos jokin ei toimi
-etkä ole ladannut sivua vähään aikaan, päivitä se.
-
 Toteutuksessa on käytetty generatiivista tekoälyä. Rakennukset on rekonstruoitu virallisista rekistereistä, valokuvista ja ilmakuvista
 vaihtelevalla tarkkuudella (tai epätarkkuudella). Maamerkkien nykyiset mallit ovat väliaikaisia, ja niitä parannetaan
-mahdollisuuksien mukaan. Tarkoitus on päästä lähelle junamatkan tunnelmaa, ei tehdä täydellistä mallia.
+mahdollisuuksien mukaan.
 
-Ilmainen pelata, vapaasti muokattavissa omiin ei-kaupallisiin tarkoituksiin (Creative Commons -lisenssin [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ehdoin), aina ilmainen. Rakkaudesta Electrolineriin.
+Ilmainen pelata, vapaasti muokattavissa omiin ei-kaupallisiin tarkoituksiin (Creative Commons -lisenssin [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ehdoin), aina ilmainen.
 
 Tavaramerkit ja yritysten nimet eivät merkitse minkäänlaista yhteyttä tavaramerkkien nykyisiin haltijoihin. Ei yhteyttä Illinois Railway Museumiin.
 

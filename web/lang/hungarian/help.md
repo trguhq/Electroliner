@@ -3,3 +3,6 @@ kötött megállók és a számítógép által vezetett többi vonat nélkül. 
 
 Gyorsíts és fékezz, ahogy kell. A zöld területek az útvonalad megállói. Egyelőre nem kell attól tartanod, hogy más vonatoknak ütközöl:
 egyszerűen áthaladsz rajtuk, és az autókon is. A kihagyott megállókért egyelőre nem jár büntetés.
+
+Még készül, ezért bármelyik verzióban lehetnek hibák, és valószínűleg vannak is. Ha valami nem működik,
+és régen töltötted be az oldalt, frissítsd.

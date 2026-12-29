@@ -3,3 +3,6 @@ không có ga dừng theo lịch, cũng không có tàu nào khác do máy tính
 
 Tăng tốc hoặc phanh khi cần. Các vùng màu xanh lá là chỗ dừng trên tuyến của bạn. Hiện giờ bạn chưa phải lo đâm vào tàu khác,
 bạn sẽ đi xuyên qua chúng và cả ô tô. Bỏ lỡ ga dừng cũng chưa bị phạt.
+
+Sản phẩm vẫn đang được xây dựng nên phiên bản nào cũng có thể có lỗi, và nhiều khả năng là có. Hãy tải lại trang
+nếu bạn gặp trục trặc và đã lâu chưa tải lại.

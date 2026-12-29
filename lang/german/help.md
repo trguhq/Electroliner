@@ -3,3 +3,6 @@ unterwegs, ohne planmäßige Halte und ohne andere, vom Computer gesteuerte Züg
 
 Beschleunige und bremse nach Bedarf. Die grünen Flächen sind die Halte auf deiner Strecke. Über Zusammenstöße mit anderen Zügen musst du dir zurzeit keine Gedanken
 machen: Du fährst einfach durch sie hindurch, auch durch Autos. Wer einen Halt verpasst, wird dafür bisher nicht bestraft.
+
+In Arbeit: Jede Version kann Fehler haben, und wahrscheinlich hat sie auch welche. Lade die Seite neu,
+wenn etwas nicht klappt und du sie länger nicht geladen hast.
