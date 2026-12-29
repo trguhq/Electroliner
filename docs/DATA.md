@@ -13655,5 +13655,9 @@ The owner: "could you generate translations of the .md files to localize it with
 
 The owner: "it's saying there is new news every time i reload version 0.3.12 after i've clicked on the news". Here, on the test page itself too, it stayed off once the news was read; so the browser had not kept the note of it (a private window, or one inside another program, forgets). Where there is no note there is now no light: the page notes the news as it stands on the first visit, and lights it when they have changed since. It goes by the English text, so another language does not light it. The results the test page of 28 December had left in browsers are swept out on loading.
 
+## The Electroliner's name on its right side (0.3.13)
+
+Seen with the flying camera: on the right side of the two middle sections the words stood in the left side's places and read LINE SHORE NORTH, ever since the train was drawn after the coloured side elevation. The three now change places on that side (`src/train.cpp`, `name`).
+
 ## Checks of 0.3.13
 
