@@ -102,6 +102,7 @@ menu.back_title = Aftur á upphafsskjáinn
 menu.back_run = Aftur í ferðina
 menu.back_camera = Aftur í myndavélina
 menu.settings = Stillingar
+menu.help = Hjálp
 menu.about = Um
 # Heading over the list of trains.
 menu.train = Veldu lest
@@ -257,6 +258,8 @@ keys.restart = byrja aftur
 keys.menu = valmynd
 keys.card = tímaáætlun
 keys.settings = stillingar
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = hjálp
 keys.about = um leikinn
 keys.full_screen = allur skjárinn
 # While you move a camera instead of a train. The four letters W A S D:
@@ -310,6 +313,8 @@ pad.home = Upphafsstaða
 pad.menu = Valmynd
 pad.card = Tímaáætlun
 pad.settings = Stillingar
+# A question mark in a ring: it opens Help.
+pad.help = Hjálp
 pad.about = Um leikinn
 pad.full_screen = Allur skjárinn
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

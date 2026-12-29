@@ -98,6 +98,7 @@ menu.back_title = 타이틀 화면으로
 menu.back_run = 운전으로 돌아가기
 menu.back_camera = 카메라로 돌아가기
 menu.settings = 설정
+menu.help = 도움말
 menu.about = 정보
 # Heading over the list of trains.
 menu.train = 운전할 열차
@@ -253,6 +254,8 @@ keys.restart = 다시 시작
 keys.menu = 메뉴
 keys.card = 시각표
 keys.settings = 설정
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = 도움말
 keys.about = 정보
 keys.full_screen = 전체 화면
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = 처음 위치로
 pad.menu = 메뉴
 pad.card = 시각표
 pad.settings = 설정
+# A question mark in a ring: it opens Help.
+pad.help = 도움말
 pad.about = 정보
 pad.full_screen = 전체 화면
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

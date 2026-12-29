@@ -97,7 +97,9 @@ loading.no_maps = Could not load maps.json: {error}
 menu.back_title = Back to the title screen
 menu.back_run = Back to the run
 menu.back_camera = Back to the camera
+# Three buttons side by side in a narrow column, each with an icon: short words. Help opens the same screen as the title screen's Help.
 menu.settings = Settings
+menu.help = Help
 menu.about = About
 # Heading over the list of trains.
 menu.train = Train to drive
@@ -231,7 +233,7 @@ map.run_pinch = pinch to zoom · drag to move
 key.space = Space
 key.esc = Esc
 key.shift = Shift
-# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+# Each stands after the picture of its key, in small type, in lines and in three columns side by side: the shorter the better, no capitals.
 keys.power = power
 keys.brake = brake
 # The emergency brake.
@@ -253,6 +255,8 @@ keys.restart = restart
 keys.menu = menu
 keys.card = timetable card
 keys.settings = settings
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = help
 keys.about = about
 keys.full_screen = full screen
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +310,8 @@ pad.home = Home position
 pad.menu = Menu
 pad.card = Timetable card
 pad.settings = Settings
+# A question mark in a ring: it opens Help.
+pad.help = Help
 pad.about = About
 pad.full_screen = Full screen
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

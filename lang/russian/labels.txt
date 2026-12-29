@@ -98,6 +98,7 @@ menu.back_title = На титульный экран
 menu.back_run = Назад к поездке
 menu.back_camera = Назад к камере
 menu.settings = Настройки
+menu.help = Справка
 menu.about = Об игре
 # Heading over the list of trains.
 menu.train = Выберите поезд
@@ -253,6 +254,8 @@ keys.restart = заново
 keys.menu = меню
 keys.card = расписание
 keys.settings = настройки
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = справка
 keys.about = об игре
 keys.full_screen = весь экран
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Исходное положение
 pad.menu = Меню
 pad.card = Расписание
 pad.settings = Настройки
+# A question mark in a ring: it opens Help.
+pad.help = Справка
 pad.about = Об игре
 pad.full_screen = На весь экран
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

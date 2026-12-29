@@ -98,6 +98,7 @@ menu.back_title = Takaisin alkunäyttöön
 menu.back_run = Takaisin ajoon
 menu.back_camera = Takaisin kameraan
 menu.settings = Asetukset
+menu.help = Ohje
 menu.about = Tietoja
 # Heading over the list of trains.
 menu.train = Valitse juna
@@ -253,6 +254,8 @@ keys.restart = aloita alusta
 keys.menu = valikko
 keys.card = aikataulu
 keys.settings = asetukset
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = ohje
 keys.about = tietoja
 keys.full_screen = koko näyttö
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Alkuasento
 pad.menu = Valikko
 pad.card = Aikataulu
 pad.settings = Asetukset
+# A question mark in a ring: it opens Help.
+pad.help = Ohje
 pad.about = Tietoja
 pad.full_screen = Koko näyttö
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

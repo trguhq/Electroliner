@@ -98,6 +98,7 @@ menu.back_title = Về màn hình chính
 menu.back_run = Quay lại lái tàu
 menu.back_camera = Quay lại camera
 menu.settings = Cài đặt
+menu.help = Trợ giúp
 menu.about = Giới thiệu
 # Heading over the list of trains.
 menu.train = Chọn tàu để lái
@@ -253,6 +254,8 @@ keys.restart = chạy lại
 keys.menu = menu
 keys.card = giờ tàu
 keys.settings = cài đặt
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = trợ giúp
 keys.about = giới thiệu
 keys.full_screen = toàn màn hình
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Về vị trí đầu
 pad.menu = Menu
 pad.card = Bảng giờ tàu
 pad.settings = Cài đặt
+# A question mark in a ring: it opens Help.
+pad.help = Trợ giúp
 pad.about = Giới thiệu
 pad.full_screen = Toàn màn hình
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

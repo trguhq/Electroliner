@@ -98,6 +98,7 @@ menu.back_title = Înapoi la ecranul de start
 menu.back_run = Înapoi la cursă
 menu.back_camera = Înapoi la cameră
 menu.settings = Setări
+menu.help = Ajutor
 menu.about = Despre
 # Heading over the list of trains.
 menu.train = Trenul de condus
@@ -253,6 +254,8 @@ keys.restart = de la capăt
 keys.menu = meniu
 keys.card = fișa cu orarul
 keys.settings = setări
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = ajutor
 keys.about = despre
 keys.full_screen = ecran complet
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Poziția inițială
 pad.menu = Meniu
 pad.card = Fișa cu orarul
 pad.settings = Setări
+# A question mark in a ring: it opens Help.
+pad.help = Ajutor
 pad.about = Despre
 pad.full_screen = Ecran complet
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

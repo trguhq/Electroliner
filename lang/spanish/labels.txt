@@ -98,6 +98,7 @@ menu.back_title = Volver a la pantalla de inicio
 menu.back_run = Volver al viaje
 menu.back_camera = Volver a la cámara
 menu.settings = Ajustes
+menu.help = Ayuda
 menu.about = Acerca de
 # Heading over the list of trains.
 menu.train = Tren para conducir
@@ -253,6 +254,8 @@ keys.restart = reiniciar
 keys.menu = menú
 keys.card = horario
 keys.settings = ajustes
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = ayuda
 keys.about = acerca de
 keys.full_screen = pantalla completa
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Posición inicial
 pad.menu = Menú
 pad.card = Hoja de horario
 pad.settings = Ajustes
+# A question mark in a ring: it opens Help.
+pad.help = Ayuda
 pad.about = Acerca de
 pad.full_screen = Pantalla completa
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

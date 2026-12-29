@@ -98,6 +98,7 @@ menu.back_title = Açılış ekranına dön
 menu.back_run = Sefere dön
 menu.back_camera = Kameraya dön
 menu.settings = Ayarlar
+menu.help = Yardım
 menu.about = Hakkında
 # Heading over the list of trains.
 menu.train = Sürülecek tren
@@ -253,6 +254,8 @@ keys.restart = baştan başla
 keys.menu = menü
 keys.card = tarife kartı
 keys.settings = ayarlar
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = yardım
 keys.about = hakkında
 keys.full_screen = tam ekran
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Başlangıç konumu
 pad.menu = Menü
 pad.card = Tarife kartı
 pad.settings = Ayarlar
+# A question mark in a ring: it opens Help.
+pad.help = Yardım
 pad.about = Hakkında
 pad.full_screen = Tam ekran
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

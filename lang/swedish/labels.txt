@@ -98,6 +98,7 @@ menu.back_title = Tillbaka till startskärmen
 menu.back_run = Tillbaka till körningen
 menu.back_camera = Tillbaka till kameran
 menu.settings = Alternativ
+menu.help = Hjälp
 menu.about = Om
 # Heading over the list of trains.
 menu.train = Välj tåg
@@ -253,6 +254,8 @@ keys.restart = börja om
 keys.menu = meny
 keys.card = tidtabell
 keys.settings = alternativ
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = hjälp
 keys.about = om spelet
 keys.full_screen = helskärm
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Startläge
 pad.menu = Meny
 pad.card = Tidtabell
 pad.settings = Alternativ
+# A question mark in a ring: it opens Help.
+pad.help = Hjälp
 pad.about = Om spelet
 pad.full_screen = Helskärm
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

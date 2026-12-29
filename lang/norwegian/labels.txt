@@ -98,6 +98,7 @@ menu.back_title = Tilbake til startskjermen
 menu.back_run = Tilbake til turen
 menu.back_camera = Tilbake til kameraet
 menu.settings = Oppsett
+menu.help = Hjelp
 menu.about = Om
 # Heading over the list of trains.
 menu.train = Velg tog
@@ -253,6 +254,8 @@ keys.restart = start på nytt
 keys.menu = meny
 keys.card = rutetabell
 keys.settings = oppsett
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = hjelp
 keys.about = om spillet
 keys.full_screen = fullskjerm
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Startposisjon
 pad.menu = Meny
 pad.card = Rutetabell
 pad.settings = Oppsett
+# A question mark in a ring: it opens Help.
+pad.help = Hjelp
 pad.about = Om spillet
 pad.full_screen = Fullskjerm
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

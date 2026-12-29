@@ -98,6 +98,7 @@ menu.back_title = 回到標題畫面
 menu.back_run = 回到駕駛
 menu.back_camera = 回到自由鏡頭
 menu.settings = 設定
+menu.help = 說明
 menu.about = 關於
 # Heading over the list of trains.
 menu.train = 選擇列車
@@ -253,6 +254,8 @@ keys.restart = 重新開始
 keys.menu = 選單
 keys.card = 時刻表
 keys.settings = 設定
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = 說明
 keys.about = 關於
 keys.full_screen = 全螢幕
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = 回到初始位置
 pad.menu = 選單
 pad.card = 時刻表
 pad.settings = 設定
+# A question mark in a ring: it opens Help.
+pad.help = 說明
 pad.about = 關於
 pad.full_screen = 全螢幕
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

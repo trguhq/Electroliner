@@ -98,6 +98,7 @@ menu.back_title = Vissza a címképernyőre
 menu.back_run = Vissza a vezetéshez
 menu.back_camera = Vissza a kamerához
 menu.settings = Beállítások
+menu.help = Súgó
 menu.about = Névjegy
 # Heading over the list of trains.
 menu.train = Válassz vonatot
@@ -253,6 +254,8 @@ keys.restart = újrakezdés
 keys.menu = menü
 keys.card = menetrend
 keys.settings = beállítások
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = súgó
 keys.about = névjegy
 keys.full_screen = teljes képernyő
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Alaphelyzet
 pad.menu = Menü
 pad.card = Menetrend
 pad.settings = Beállítások
+# A question mark in a ring: it opens Help.
+pad.help = Súgó
 pad.about = Névjegy
 pad.full_screen = Teljes képernyő
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

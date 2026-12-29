@@ -98,6 +98,7 @@ menu.back_title = Terug naar titelscherm
 menu.back_run = Terug naar de rit
 menu.back_camera = Terug naar de camera
 menu.settings = Opties
+menu.help = Help
 menu.about = Info
 # Heading over the list of trains.
 menu.train = Kies een trein
@@ -253,6 +254,8 @@ keys.restart = opnieuw
 keys.menu = menu
 keys.card = dienstregeling
 keys.settings = opties
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = help
 keys.about = info
 keys.full_screen = volledig scherm
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Beginpositie
 pad.menu = Menu
 pad.card = Dienstregeling
 pad.settings = Opties
+# A question mark in a ring: it opens Help.
+pad.help = Help
 pad.about = Info
 pad.full_screen = Volledig scherm
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

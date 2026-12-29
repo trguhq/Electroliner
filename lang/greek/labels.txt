@@ -98,6 +98,7 @@ menu.back_title = Πίσω στην αρχική οθόνη
 menu.back_run = Πίσω στη διαδρομή
 menu.back_camera = Πίσω στην κάμερα
 menu.settings = Ρυθμίσεις
+menu.help = Βοήθεια
 menu.about = Σχετικά
 # Heading over the list of trains.
 menu.train = Επιλογή τρένου
@@ -253,6 +254,8 @@ keys.restart = επανεκκίνηση
 keys.menu = μενού
 keys.card = κάρτα δρομολογίου
 keys.settings = ρυθμίσεις
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = βοήθεια
 keys.about = σχετικά
 keys.full_screen = πλήρης οθόνη
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Αρχική θέση
 pad.menu = Μενού
 pad.card = Κάρτα δρομολογίου
 pad.settings = Ρυθμίσεις
+# A question mark in a ring: it opens Help.
+pad.help = Βοήθεια
 pad.about = Σχετικά
 pad.full_screen = Πλήρης οθόνη
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

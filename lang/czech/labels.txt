@@ -98,6 +98,7 @@ menu.back_title = Zpět na úvodní obrazovku
 menu.back_run = Zpět k jízdě
 menu.back_camera = Zpět ke kameře
 menu.settings = Nastavení
+menu.help = Nápověda
 menu.about = O hře
 # Heading over the list of trains.
 menu.train = Vyberte vlak
@@ -253,6 +254,8 @@ keys.restart = od začátku
 keys.menu = menu
 keys.card = jízdní řád
 keys.settings = nastavení
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = nápověda
 keys.about = o hře
 keys.full_screen = celá obrazovka
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = Výchozí poloha
 pad.menu = Menu
 pad.card = Jízdní řád
 pad.settings = Nastavení
+# A question mark in a ring: it opens Help.
+pad.help = Nápověda
 pad.about = O hře
 pad.full_screen = Celá obrazovka
 # The camera's own: it goes forward, back, left, right, up, down, and faster.

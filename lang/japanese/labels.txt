@@ -98,6 +98,7 @@ menu.back_title = タイトル画面に戻る
 menu.back_run = 運転に戻る
 menu.back_camera = カメラに戻る
 menu.settings = 設定
+menu.help = ヘルプ
 menu.about = 概要
 # Heading over the list of trains.
 menu.train = 運転する列車
@@ -253,6 +254,8 @@ keys.restart = やり直す
 keys.menu = メニュー
 keys.card = 運転時刻表
 keys.settings = 設定
+# After the picture of the question mark key: it opens Help, the screen that explains the game and lists these keys.
+keys.help = ヘルプ
 keys.about = 概要
 keys.full_screen = 全画面
 # While you move a camera instead of a train. The four letters W A S D:
@@ -306,6 +309,8 @@ pad.home = 初期位置に戻る
 pad.menu = メニュー
 pad.card = 運転時刻表
 pad.settings = 設定
+# A question mark in a ring: it opens Help.
+pad.help = ヘルプ
 pad.about = 概要
 pad.full_screen = 全画面
 # The camera's own: it goes forward, back, left, right, up, down, and faster.
