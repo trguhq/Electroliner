@@ -13745,6 +13745,25 @@ it: Northfield's team yard 12.7 m, the Racine interchange 14.9 m, the Nash sidin
 Where a re-laid corner turns a little more than it did, that tool now draws the curve on the largest radius that fits and says so
 (the West Line's south switch: 478 m for 600 m).
 
+**What is made again after the line or the side tracks have moved** (the first test copy of 0.3.14 went up without three of
+these: no farm fences, two culverts 13 and 19 m off the track, a kink on the Mundelein connection; the quick check found
+all three):
+
+1. `tools/build_route.py`, `tools/freight_design.py`, `tools/build_branches.py`, `tools/build_freight_moves.py`,
+   `tools/build_cnw_paths.py`, `tools/build_scene.py`, `tools/build_timetable.py`, in that order;
+2. `tools/trace_fields.py` (the stretches whose streets changed traced again first, then the joining run),
+   `tools/build_culverts.py` (the culverts' places on the track), `make towers` (the switch towers against the tracks as
+   drawn), `tools/field_fences.py` (last: it reads the fields, the streets, the farms and the side tracks);
+3. `make maps`, `make freightjson`, then the native programs and `./build/test quick` BEFORE the web build is published
+   anywhere. `tools/farmsteads.py` and `tools/navy_camps.py` came out unchanged by a moved line.
+
+**The Mundelein branch's single track at Lake Bluff.** It lies beside our track as a third track and left it by distances
+along OUR line; with our curve on the photographed roadbed (it begins about 70 m sooner) the track followed the curve
+round and swung back, a kink of 14 degrees in the Lake Bluff to Mundelein course. `tools/nsl_branches.py` now takes it
+off our track at `beside_to` (64,300 m, where our line begins to turn) on one cubic curve to its mapped line, which it
+is on from `free` (64,450 m); the course's sharpest turn is 0.127 again (the limit is 0.16). East of there the mapped
+line lies up to 18 m south of the roadbed the photograph shows: left, with the rest of the Shore Line's tracks.
+
 ## Niles Township High School, St. Peter's Church and the Searle laboratories modelled (not yet published)
 
 The owner: "more detailed landmark models (high school near oakton street, church near there, searle headquarters)". Three landmarks of Niles Center (Skokie) west of the Skokie Valley line between Oakton and Main Streets, until now drawn as boxes from their records' tiers, are modelled as they stood in June 1950. The school and the Searle building are `src/skokie.cpp` (`skokie_model`; the kinds `niles_high` and `searle`); the church is the ninth in `data/churches.json`, built by `src/church.cpp` as the others are. Each record in `data/prominent.json` was written again from the sources below. Triangles close to and far off: the school 7,956 and 1,608; Searle 5,806 and 206; the church 3,647 and 299 (seen into, with its inside: 7,598). All three are placed by latitude and longitude; nothing is measured along the line.

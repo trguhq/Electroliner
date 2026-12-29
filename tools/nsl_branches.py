@@ -144,12 +144,18 @@ def add(runs, env):
     # ---- the branch's single track east of Green Bay Junction ----
     sg = J['single']; cs = centre('branch_single'); a, lat = ours.locate(cs)
     if a[0] > a[-1]: cs = cs[::-1]; a, lat = ours.locate(cs)
-    first_far = int(np.argmax(np.abs(lat) > 12)); a[first_far:] = np.maximum.accumulate(np.maximum(a[first_far:], sg['free'] + 1))      # (beyond where it leaves us our line's foot wanders back: it is simply free)
-    w = 1 - _smoothstep((a - sg['beside_to']) / (sg['free'] - sg['beside_to'])); w[first_far + 40:] = 0
-    q = np.where((w > 0)[:, None], ours.at(a, lat * (1 - w) + G * w), cs); q = q[np.nonzero(w < 0.9999)[0][0] - 1:]
+    # It lies beside our track on the right as a third track, leaves it at `beside_to`, where our line begins its curve to the north, and
+    # is on its own mapped line from `free`: one curve from the one heading to the other between them (a cubic, as the East Line's at
+    # North Chicago Junction). (Until 0.3.13 it was carried beside our line, by distances along OUR line, through the stretch where the
+    # two part; when our curve was laid on the photographed roadbed it followed that curve round and swung back: a kink of 14 degrees.)
+    i0 = int(np.argmax((a >= sg['free']) & (np.abs(lat) > G)))
+    P0 = ours.at(np.array([float(sg['beside_to'])]), np.array([G]))[0]; t0_ = np.asarray(ours.t[int(sg['beside_to'])], float)
+    t1_ = cs[min(i0 + 2, len(cs) - 1)] - cs[max(i0 - 2, 0)]; t1_ = t1_ / np.linalg.norm(t1_)
+    L_ = float(np.linalg.norm(cs[i0] - P0)); u_ = np.linspace(0, 1, max(4, int(L_ / 6.0)))[:-1, None]
+    lead = (2 * u_**3 - 3 * u_**2 + 1) * P0[None, :] + (u_**3 - 2 * u_**2 + u_) * L_ * t0_[None, :] + (-2 * u_**3 + 3 * u_**2) * cs[i0][None, :] + (u_**3 - u_**2) * L_ * t1_[None, :]
     s3 = np.arange(sg['turnout'], sg['beside_to'], 6.0)
     third = ours.at(s3, G * _smoothstep((s3 - sg['turnout']) / 75.0))
-    q = _resample(np.vstack([third, q]), PITCH)
+    q = _resample(np.vstack([third, lead, cs[i0:]]), PITCH)
     at, _ = through_ref.locate(q); a_on = float(at[-1]); dirn = 1.0 if at[-1] > at[-30] else -1.0
     q, e = _join(q, through_ref, -G / 2, a_on - dirn * sg['shore_over'], a_on - dirn * 6.0)
     T['single'] = q; joined['single'] = (True, True)

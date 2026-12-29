@@ -488,8 +488,8 @@
   },
   "single": {
    "turnout": 63690,
-   "beside_to": 64380,
-   "free": 64540,
+   "beside_to": 64300,
+   "free": 64450,
    "shore_over": 160
   },
   "south_upton_tower": {
