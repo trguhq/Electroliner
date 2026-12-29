@@ -256,124 +256,173 @@
   "year": 1875,
   "demolished": null,
   "height_ft_cited": 210,
-  "height_m": 21.3,
+  "height_m": 27.15,
   "top_m": 64.0,
   "floors": 2,
   "storeys": 2,
   "plan": {
-   "ew_m": 72,
-   "ns_m": 40,
+   "ew_m": 67,
+   "ns_m": 35,
    "shape": "Latin cross, long axis east-west, entrance front on State St (west)",
-   "note": "233 ft long, 126 ft wide (at the transept), 70 ft high, spire 210 ft (all sourced: NR nomination). OSM footprint 72 x 42 m agrees."
+   "note": "By the lidar surface of 2022: 66.8 m from the State Street front to the apse's east face, 25.0 m over the aisles, 34.6 m across the transept. In print: 233 ft long (218 ft before the sanctuary was moved east in 1914-15), 102 ft and 126 ft wide, 70 ft high inside, spire 210 ft (the National Register nomination; the parish's centennial book of 1949): the widths in print are not reached by the walls as they stand."
   },
-  "description": "Gothic Revival cathedral (Patrick C. Keely) of rusticated cream-yellow Lemont limestone with a slate gable roof. A single buttressed bell tower with louvred lancets and corner pinnacles carries an octagonal spire to 210 ft; the OSM footprint shows the tower projection at the south-west corner of the State Street front [tower corner inferred from footprint, not from a photograph]. Described from the NR nomination. About 670 m east of the track - beyond the 600 m limit, included because the spire stood clear above the low Near North Side roofs in 1950.",
+  "description": "Gothic Revival cathedral (Patrick C. Keely, 1874-75; rebuilt in stone outside 1890-93 by Willett & Pashley; the sanctuary moved 15 ft east in 1914-15 by Henry J. Schlacks) of rock-faced Lemont limestone under slate roofs. A nave of five aisle bays with a low clerestory, a transept as high as the nave with a rose over six lancets in each end, a three-sided apse. On State Street the great doorway under a gable, three lancets either side of its finial, a rose window in a moulded ring, a stair turret at the north corner of the gable and a low gabled bay beyond it. The bell tower stands at the south-west corner, at State and Superior Streets: corner piers stepping in, a two-light window (west) and a door (south), paired lancets, a blind arch about a round light, a round light, a louvred belfry, a gable with a round opening over each face between four pinnacles, and an eight-sided slated spire with four lucarnes to a ball and cross 210 ft up. In 1950 the exterior was that of 1893 and 1915: the bronze doors, the present glass, the enlarged sacristy and the south-east chapel came in 1968-69. Behind the apse the six-storey rectory of 1929 (Joseph W. McCarthy). About 670 m east of the track at Chicago Avenue: beyond the scene's reach, kept because the spire stood clear over the low Near North Side roofs in 1950.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 13,
-    "ew_m": 67,
-    "ns_m": 31,
-    "offset_east_m": -3.5,
-    "offset_south_m": -0.5,
+    "to_m": 11.4,
+    "ew_m": 26.4,
+    "ns_m": 25.0,
+    "offset_east_m": -22.0,
+    "offset_south_m": 1.0,
     "shape": "box",
-    "note": "the aisles to their eaves, the whole body 67 m long from the State Street front [the State Geological Survey's lidar surface model of 2022]"
+    "note": "the aisles under their lean-to roofs, from the State Street front to the transept's angle bays [measured: the State Geological Survey's lidar surface of 2022]"
    },
    {
-    "from_m": 13,
-    "to_m": 20.5,
-    "ew_m": 67,
-    "ns_m": 14,
-    "offset_east_m": -3.5,
-    "offset_south_m": 0,
+    "from_m": 11.4,
+    "to_m": 18.8,
+    "ew_m": 61.2,
+    "ns_m": 14.8,
+    "offset_east_m": -4.6,
+    "offset_south_m": 1.0,
     "shape": "box",
-    "note": "the nave over the aisles [clerestory height estimated]"
+    "note": "the nave and the choir over the aisles: eaves 18.8 m [lidar]"
    },
    {
-    "from_m": 20.5,
-    "to_m": 26.5,
-    "ew_m": 67,
-    "ns_m": 14,
-    "offset_east_m": -3.5,
-    "offset_south_m": 0,
+    "from_m": 18.8,
+    "to_m": 27.15,
+    "ew_m": 61.2,
+    "ns_m": 14.8,
+    "offset_east_m": -4.6,
+    "offset_south_m": 1.0,
     "shape": "gable",
-    "note": "the nave's roof, its ridge 26.5 m over the street [lidar; the '70 ft high' cited is the vault inside]"
+    "note": "their roof, the ridge 27.15 m over the sidewalk [lidar; the 70 ft on record is the vault inside]"
    },
    {
     "from_m": 0,
-    "to_m": 20.5,
-    "ew_m": 13,
-    "ns_m": 38,
-    "offset_east_m": 2,
-    "offset_south_m": -2,
+    "to_m": 11.4,
+    "ew_m": 25.1,
+    "ns_m": 32.4,
+    "offset_east_m": 3.75,
+    "offset_south_m": 1.0,
     "shape": "box",
-    "note": "the transept, 126 ft across (sourced) [place: lidar]"
+    "note": "the bays in the transept's four angles, as high as the aisles [the western two measured on the lidar; the eastern two from the photograph of 1 September 1914, ASSUMED alike north and south and standing in 1950]"
    },
    {
-    "from_m": 20.5,
-    "to_m": 26.5,
-    "ew_m": 13,
-    "ns_m": 38,
-    "offset_east_m": 2,
-    "offset_south_m": -2,
+    "from_m": 0,
+    "to_m": 18.8,
+    "ew_m": 14.9,
+    "ns_m": 34.6,
+    "offset_east_m": 3.75,
+    "offset_south_m": 1.0,
+    "shape": "box",
+    "note": "the transept, 14.9 m wide and 34.6 m across [lidar; the 126 ft on record is not reached]"
+   },
+   {
+    "from_m": 18.8,
+    "to_m": 27.15,
+    "ew_m": 14.9,
+    "ns_m": 34.6,
+    "offset_east_m": 3.75,
+    "offset_south_m": 1.0,
     "shape": "gable",
-    "note": "the transept's roof"
+    "note": "the transept's roof, its ridge as high as the nave's [lidar]"
    },
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 12,
-    "ns_m": 12,
-    "offset_east_m": 30,
-    "offset_south_m": 0,
+    "to_m": 18.8,
+    "ew_m": 5.6,
+    "ns_m": 14.8,
+    "offset_east_m": 28.8,
+    "offset_south_m": 1.0,
     "shape": "box",
-    "note": "the chancel at the east end [lidar]"
+    "note": "the choir's three-sided end [lidar; the photograph of 1914]"
    },
    {
     "from_m": 0,
-    "to_m": 40,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -33.5,
+    "to_m": 4.3,
+    "ew_m": 19.7,
+    "ns_m": 25.0,
+    "offset_east_m": 26.15,
+    "offset_south_m": 1.0,
+    "shape": "box",
+    "note": "the low sacristy round the choir's foot under a lean-to roof [eaves and roof from the photographs of 1914; its extent in 1950 ASSUMED: the sacristy and chapel of 1968-69 stand there now]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 31.3,
+    "ew_m": 6.5,
+    "ns_m": 6.5,
+    "offset_east_m": -32.7,
     "offset_south_m": 10.5,
     "shape": "box",
-    "note": "the bell tower at the south-west corner, on State Street [lidar and the orthophotograph: the record had it at the north-west]"
+    "note": "the bell tower at the south-west corner, 6.5 m square [lidar], its cornice 31.3 m up [ESTIMATED: the photographs of 1913-14 scaled by the measured ridge]"
    },
    {
-    "from_m": 40,
-    "to_m": 64,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -33.5,
+    "from_m": 31.3,
+    "to_m": 64.0,
+    "ew_m": 5.5,
+    "ns_m": 5.5,
+    "offset_east_m": -32.7,
     "offset_south_m": 10.5,
     "shape": "spire",
-    "note": "the octagonal spire to 210 ft (sourced; 63.2 m by the lidar)"
+    "note": "the eight-sided slated spire, its cross's head at the 210 ft on record (63.2 m by the lidar)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 21.3,
+    "ew_m": 12.4,
+    "ns_m": 42.0,
+    "offset_east_m": 42.4,
+    "offset_south_m": 0.3,
+    "shape": "box",
+    "note": "the rectory of 1929 behind the apse, six storeys [lidar: 21.3 m to its roof; 138 ft long on record]"
    }
   ],
   "colours": {
    "walls": [
-    0.8,
-    0.75,
-    0.58
+    0.63,
+    0.59,
+    0.48
    ],
    "crown": [
-    0.3,
-    0.31,
-    0.33
+    0.21,
+    0.22,
+    0.25
    ],
-   "note": "Lemont limestone weathers to a warm yellow-cream; slate roof dark grey."
+   "note": "Lemont limestone is cream-yellow when cut and was so again after the cleaning of today; drawn a sooted buff for 1950 [ASSUMED: last cleaned in 1915, and the photographs of 1949-50 show it pale in the sun but greyer than today], its dressed courses lighter. Roofs and spire dark slate with pale ridge rolls (the air photograph in the centennial book of 1949; a tinted postcard of 1941 has the spire green, which no photograph bears out)."
   },
-  "lit_at_night": "Not floodlit as far as known.",
+  "lit_at_night": "Not floodlit as far as known; its stained glass shows lit from within.",
   "distance_from_track_m": 670,
   "side": "east",
   "route_chainage_m": 3965,
   "sources": [
    "https://archive.org/download/NationalRegisterNominationsForChicago/HolyNameCathedralNrNom_djvu.txt",
+   "https://archive.org/details/100yearshistoryo00cath",
+   "https://commons.wikimedia.org/wiki/File:Holy_Name_Cathedral,_Chicago,_between_1913_and_1914_(NBY_851).jpg",
+   "https://commons.wikimedia.org/wiki/File:Holy_Name_Cathedral,_Chicago,_between_1913_and_1914_(NBY_787).jpg",
+   "https://commons.wikimedia.org/wiki/File:Holy_Name_Cathedral,_Chicago,_1913_(NBY_834).jpg",
+   "https://commons.wikimedia.org/wiki/File:Chicago_cityscape_in_1950_(3551912627).jpg",
+   "https://archive.org/details/nby_1BH1456",
+   "https://holynamecathedral.org/history-of-the-cathedral/1871-1904/",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer",
+   "https://commons.wikimedia.org/wiki/Category:Exterior_of_Holy_Name_Cathedral_(Chicago)",
    "https://www.openstreetmap.org/way/75684994"
   ],
   "confidence": 4,
   "height_ft_cited_m": 64.0,
-  "notes": "",
-  "review": "Reviewed December 2026: the tower was on the wrong side of the front (north-west) and stood clear of the nave's west end; the State Geological Survey's lidar surface model of 2022 and the orthophotograph put it at the south-west corner, as every photograph of the State Street front shows. The body is redrawn from the survey: 67 m long, ridge 26.5 m (the record had 21.3), gabled nave and transept."
+  "notes": "MEASURED (lidar of 2022): the plan, the eaves and ridges, the tower's place and width, the turret's and the north-west bay's roofs. ESTIMATED from the photographs of 1913-14 against those: every level of the tower and spire between the ground and the cross (cornice 31.3 m, gables 37.1 m, pinnacles 38.6 m, lucarnes 38.8 to 44.5 m, the spire's point 60.6 m), the windows' sizes, the fronts' levels. ASSUMED: the bays east of the transept alike on both sides and standing in 1950; the low sacristy's extent; a glazed window in the apse's east face; the stone's tone; that the glass shows lit of an evening. Left out: the school and convent north of the cathedral (beyond the scene's reach here), the carving (crockets, capitals, the tympanum), the inside.",
+  "review": "December 2026: modelled in its own right (src/holy_name.cpp) as it stood about 1950. The record before had the walls a clean cream, the body 31 m wide (it is 25 m), a chancel box for the apse and no rectory; an earlier review had moved the tower to the south-west corner.",
+  "model": {
+   "kind": "holy_name",
+   "plan_m": [
+    97.0,
+    44.0
+   ],
+   "grid_deg": 1.28,
+   "note": "src/holy_name.cpp: the cathedral as it stood about 1950 and the rectory of 1929 behind its apse. Plan and roof heights measured on Cook County's lidar surface of 2022 (ISGS), in the building's own frame (its axis 1.28 degrees north of the map's east, the nave's axis 1.0 m south of this record's point); the fronts, the tower's stages, the spire and the windows from Percy Sloan's photographs of 1913-14 (Newberry Library); the east end from the photographs of 1 September 1914 in the parish's centennial book (1949); roofs, spire and stone by that book's air photograph and a view of 1950."
+  },
+  "belfry_m": 27.3
  },
  {
   "rank": 4,
