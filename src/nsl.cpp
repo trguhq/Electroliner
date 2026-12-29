@@ -115,7 +115,7 @@ static int side_openings(int type, Opening* op, double hs, bool rightSide) {
     }
     return n;
 }
-static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside) {
+static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside, MeshBuilder* keep = nullptr) {      // keep: the inside is handed over as it is built, and no mesh is made (nsl_inside_builder)
     MeshBuilder mb, in;
     const Col green = rgb(0.17, 0.33, 0.23), grey = rgb(0.72, 0.73, 0.70), red = rgb(0.66, 0.11, 0.09), roofc = rgb(0.37, 0.38, 0.39), dark = rgb(0.09, 0.09, 0.10), iron = rgb(0.15, 0.15, 0.16), gold = rgb(0.86, 0.74, 0.36);
     const Col glassc = rgb(0.55, 0.62, 0.62, 0.30);
@@ -293,6 +293,7 @@ static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside) 
         }
         bx(in, V3{-iw, FLOOR, -h + 11.0}, V3{0.20, cy, zr - 0.1}, rgb(0.66, 0.67, 0.66));                            // the kitchen, with a passage past it
     }
+    if (keep) { *keep = in; mb.clear(); return; }
     shell = mb.finish(); inside = in.finish();
 }
 static void halo(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
@@ -1185,6 +1186,8 @@ Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, in
 // The raised (rear) pole of a car of this type: its base and resting place in the car's own
 // coordinates, and how far its base is behind the car's middle. The dining car has none.
 V3 nsl_headlamp() { return V3{0, BELT - 0.24, -CAR_L / 2 - 0.26}; }      // (where end_glow puts the lamp's glow)
+// (the bulkhead between the leading platform and the body: the platform's light is the motorman's, src/sim.cpp, "The cab light")
+double nsl_inside_builder(int type, MeshBuilder& in) { Mesh none; car_meshes(type < 4 ? 0 : type - 3, "741", none, none, &in); return -CAR_L / 2 + PLATFORM; }
 bool nsl_pole(int type, V3& base, V3& rest, double& behindMid) {
     if (type == 5) return false;
     const double h = CAR_L / 2;

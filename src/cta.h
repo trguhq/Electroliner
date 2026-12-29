@@ -68,6 +68,10 @@ struct Cta {
 const double CTA_POLE_LEN = 4.2;     // ASSUMED
 bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid);
 V3 cta_headlamp();                      // midway between a leading car's two lamps, in the car's own coordinates (their light goes out along -z)
+// The inside of a car of type `type` as it is built, not yet a mesh (the simulator cuts the motorman's end off it for the cab
+// light: src/sim.cpp): added to `in`, which is to be empty. Returns where the bulkhead behind the leading vestibule stands, in
+// the car's own coordinates (z; the car's front is at -z).
+double cta_inside_builder(int type, MeshBuilder& in);
 void cta_init(Cta& c, const RouteData& rd, const SceneData& sc);
 void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on);     // weekday 0 Sunday; fills the line as it would stand at that hour
 // The same in parts: begun, and then so many seconds more of the service that fills it (CTA_FILL in all), until it says true. Nothing else may be asked of the trains in between.

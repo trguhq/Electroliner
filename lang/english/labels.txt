@@ -242,6 +242,8 @@ keys.horn = horn or whistle
 keys.bell = bell
 # The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
 keys.ends = change ends (at a stand)
+# The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
+keys.cab_light = cab light
 # Goes from one camera to the next (the views are named further down).
 keys.camera = camera
 # Flies the camera beside the moving train; there in every view but the cab.
@@ -295,6 +297,8 @@ pad.brake = Brake
 pad.emergency = Emergency brake
 pad.horn = Horn or whistle
 pad.bell = Bell
+# A light bulb: the lamp in the driver's cab, on and off.
+pad.cab_light = Cab light
 pad.camera = Camera
 pad.fly = Fly the camera
 # While the camera flies: it looks at the driver's place in the cab.
