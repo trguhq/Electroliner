@@ -10,91 +10,138 @@
   "coord_basis": "OSM building way 66709384 (bbox centre); tower is OSM way 593478605 at 43.04135, -87.90965 (south end)",
   "year": 1895,
   "demolished": null,
-  "height_m": 38,
+  "height_m": 37.3,
   "top_m": 107.6,
   "storeys": 8,
   "plan": {
-   "ew_m": 42,
-   "ns_m": 98,
-   "shape": "long wedge-shaped block, N-S, with the tower at the narrow south end",
-   "note": "plan from OSM bbox (42 x 98 m; tower 20 x 19 m). Top 353 ft / 107.6 m sourced (Wikipedia, OSM tag). Body 8 storeys (Wikipedia); body eaves/ridge heights and the levels of the tower stages ESTIMATED."
+   "ew_m": 36.0,
+   "ns_m": 98.0,
+   "shape": "a wedge on the whole block between Market Street (east), Kilbourn Avenue (north), Water Street (west, askew with the river) and Wells Street: the east and north walls on the street grid (4.5 degrees off the compass), the west wall 14.7 degrees askew, the tower in the point at the south, turned 4.5 degrees further; the middle three bays of the long fronts and the northern three (the north pavilion, its west bays curved) stepped out",
+   "note": "The fronts from the National Historic Landmark nomination (2005): south 57 ft 6 in (17.5 m) and three bays, east 315 ft 4 1/2 in and west 327 ft 9 in, each of nineteen bays with the tower's, north 112 ft 1 3/4 in (34.2 m) and six bays; set out on OpenStreetMap's outline (way 66709384; the tower way 593478605), which agrees with them to a few decimetres. 393 ft from the sidewalk to the top of the flagpole (the nomination), 353 ft to the lantern's top (Wikipedia, OpenStreetMap). Every other height ESTIMATED, measured on the nomination's photographs of January 2004 (their verticals parallel) and scaled on the 353 ft: the sandstone base's cornice 11.6 m, the main cornice 37.3 m, the flat roof 45 m, the north pavilion's roof 52.5 m and its lantern 63 m; in the tower the bell chamber's floor 49 m, the 12th floor's balcony 67.5 m, the clocks' centres 76.4 m, the roof's eaves 81.2 m, the cupola's gallery 98.9 m. The bays' widths from the outline (3 + 5 + 3 + 5 + 3 on each long front)."
   },
-  "description": "Flemish Renaissance Revival, completed 23 Dec 1895; tallest building in Milwaukee until 1973. Eight-storey body on a granite base with buff-tan pressed brick and terra cotta above (by 1950 soot-darkened), steep gabled roofs. Square tower at the south end with four clock faces flanked by four corner turrets, an open belfry stage and a copper-clad spire; the upper part of the tower was rebuilt after a fire in October 1929, so the 1950 outline is the present one. The dominant skyline object to the north-east from the 6th Street viaduct, 0.9 km from the terminal.",
+  "description": "Henry C. Koch & Co., 1893-95, German (Flemish) Renaissance Revival: the tallest building in Milwaukee until 1973. Eight storeys and an attic on 2,584 piles: gray granite, Berea sandstone to a cornice between the 2nd and 3rd floors (round arches over the first two floors' windows), five storeys of pink-brown St. Louis pressed brick and terra cotta (four of them in arcades between piers, the 7th in threes between column mullions), a deep cornice, steep slate roofs with a Flemish gable to every bay and larger ones on the pavilions, a flat roof with the atrium's skylight, a hipped roof and lantern on the north pavilion. The tower: polygonal corner piers, the porte-cochere's one massive arch a side, three recessed bays, the 8th-floor balcony, the dragon frieze, the open bell chamber (the 11-ton bell Solomon Juneau), the 12th floor's balcony between four round corner turrets, a clock in a Flemish gable on each side, the copper roof drawn in to a round cupola with balustrade and lantern, the flagpole. As it stood in 1950: the two large central gables truncated (cut down in the 1920s, rebuilt in the 1970s); the cast-iron cresting still on the ridges (it fell in the 1950s); the steel chimney gone (scrap in 1943); the tower's roof copper (since 1923, renewed after the fire of October 1929) and its pinnacles sheathed in copper (1928); the black steel clock dials with back-lit hour marks of 1929-30; the fire escape of 1914 on the east front; the lighted sign of 1906 on the tower's south face. 0.9 km north-east of the terminal: the dominant thing on the skyline from the 6th Street viaduct. Modelled in full (src/milwaukee_towers1.cpp).",
   "side_of_track": "east",
   "distance_m": 880,
   "confidence": 4,
   "sources": [
+   "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/73000085_text (National Historic Landmark nomination, 2005: the fronts, materials, the tower stage by stage, the changes and their years)",
+   "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/73000085_photos (its photographs of October 2003 and January 2004, measured)",
+   "https://www.wisconsinhistory.org/Records/Image/IM5469 (photograph of 1925, the sign reading SINFONIETTA / CONCERT TONIGHT; beside it the Society's photographs of 1925, HELP PREVENT FIRES, and of 1935, WELCOME: where the sign hung and the black dials)",
+   "https://milwaukeehistory.net/letters/ (the Milwaukee County Historical Society on the sign's letters: put up in 1906 by the city electrician, wood letters 42 in high, each lit by fifteen 25-watt bulbs, generally WELCOME and the convention in town, dismantled in 1988; read as a web search quoted it on 29 December 2026: the page itself no longer answered)",
+   "https://sah-archipedia.org/buildings/WI-01-MI1 (Buildings of Wisconsin: the materials)",
    "https://en.wikipedia.org/wiki/Milwaukee_City_Hall",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
    "https://www.openstreetmap.org/way/66709384",
-   "https://www.openstreetmap.org/way/593478605"
+   "https://www.openstreetmap.org/way/593478605",
+   "Esri World Imagery (the orthophotograph: the roofs, the skylight, the north pavilion)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer (the county's air photograph of 1951)"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 38,
-    "ew_m": 34,
-    "ns_m": 78,
-    "offset_east_m": 0,
-    "offset_south_m": -10,
+    "to_m": 37.3,
+    "ew_m": 34.0,
+    "ns_m": 40.0,
+    "offset_east_m": -3.7,
+    "offset_south_m": -27.8,
     "shape": "box",
-    "note": "eight-storey body north of the tower (8 storeys sourced; eaves height [estimated])"
-   },
-   {
-    "from_m": 38,
-    "to_m": 46,
-    "ew_m": 34,
-    "ns_m": 78,
-    "offset_east_m": 0,
-    "offset_south_m": -10,
-    "shape": "pyramid",
-    "note": "steep roofs and gables, modelled as a hipped solid [estimated]"
+    "note": "the northern half of the wedge, with the north pavilion, to the main cornice [height estimated]; the model draws the true outline"
    },
    {
     "from_m": 0,
-    "to_m": 62,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": 0,
-    "offset_south_m": 40,
+    "to_m": 37.3,
+    "ew_m": 24.0,
+    "ns_m": 42.0,
+    "offset_east_m": 5.9,
+    "offset_south_m": 11.6,
     "shape": "box",
-    "note": "tower shaft to the clock stage; 20 x 19 m in OSM; level [estimated]"
+    "note": "the southern half, narrowing to the tower [the same]"
    },
    {
-    "from_m": 62,
-    "to_m": 78,
-    "ew_m": 14,
-    "ns_m": 14,
-    "offset_east_m": 0,
-    "offset_south_m": 40,
-    "shape": "octagon",
-    "note": "clock/belfry stage with corner turrets [estimated]"
+    "from_m": 0,
+    "to_m": 67.5,
+    "ew_m": 17.5,
+    "ns_m": 16.8,
+    "offset_east_m": 11.3,
+    "offset_south_m": 39.4,
+    "shape": "box",
+    "note": "the tower to the 12th floor's balcony (57 ft 6 in wide, sourced; the level estimated)"
    },
    {
-    "from_m": 78,
-    "to_m": 107.6,
-    "ew_m": 12,
-    "ns_m": 12,
-    "offset_east_m": 0,
-    "offset_south_m": 40,
+    "from_m": 37.3,
+    "to_m": 45.0,
+    "ew_m": 26.0,
+    "ns_m": 62.0,
+    "offset_east_m": 0.5,
+    "offset_south_m": -0.0,
+    "shape": "mansard",
+    "note": "the slate roofs to the flat roof [estimated]"
+   },
+   {
+    "from_m": 37.3,
+    "to_m": 52.5,
+    "ew_m": 34.0,
+    "ns_m": 17.7,
+    "offset_east_m": -4.4,
+    "offset_south_m": -38.8,
+    "shape": "hip",
+    "note": "the north pavilion's hipped roof [estimated]"
+   },
+   {
+    "from_m": 52.5,
+    "to_m": 63.0,
+    "ew_m": 4.4,
+    "ns_m": 4.4,
+    "offset_east_m": -4.4,
+    "offset_south_m": -38.8,
     "shape": "spire",
-    "note": "copper-clad spire to 353 ft (sourced)"
+    "note": "its lantern [estimated]"
+   },
+   {
+    "from_m": 67.5,
+    "to_m": 81.2,
+    "ew_m": 13.0,
+    "ns_m": 13.0,
+    "offset_east_m": 11.3,
+    "offset_south_m": 39.4,
+    "shape": "box",
+    "note": "the clock stage [estimated]"
+   },
+   {
+    "from_m": 81.2,
+    "to_m": 107.6,
+    "ew_m": 13.5,
+    "ns_m": 13.5,
+    "offset_east_m": 11.3,
+    "offset_south_m": 39.4,
+    "shape": "spire",
+    "note": "the copper roof, the cupola and its lantern to 353 ft (sourced); the flagpole stands on to 393 ft (119.8 m, sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.68,
-    0.6,
-    0.47
+    0.4,
+    0.285,
+    0.24
    ],
    "crown": [
+    0.31,
     0.4,
-    0.55,
-    0.48
+    0.35
    ],
-   "note": "Buff-tan brick and terra cotta over granite (general references; Wikipedia gives only \"copper-clad spire\"); crown = weathered copper. Not from a 1950 photograph."
+   "note": "Pink-brown St. Louis pressed brick and terra cotta of its colour over Berea sandstone and gray granite (the nomination), darkened for the soot of 1950 [the amount ASSUMED]; slate roofs; the tower's roof copper of 1923 and 1929-30, shown part weathered [ASSUMED]. Not from a colour photograph of 1950."
   },
-  "lit_at_night": "Not known for 1950. (Wikipedia: the tower once carried lighted sign letters on three sides, removed 1988; dates of use not checked.)"
+  "lit_at_night": "The clock dials: black steel with the hour marks cut through and lit from behind since the rebuilding after the fire of 1929 (the nomination). The sign on the tower's south face: wood letters each with fifteen 25-watt bulbs (the Milwaukee County Historical Society), WELCOME in the photograph of 1935; the word on a given night of 1950 ASSUMED. The offices' windows one by one, few of an evening; the Common Council's chamber as one room. No floodlighting found on record and none shown.",
+  "model": {
+   "kind": "mke_city_hall",
+   "plan_m": [
+    36.0,
+    98.0
+   ],
+   "grid_deg": 4.5,
+   "note": "src/milwaukee_towers1.cpp: the National Historic Landmark nomination and its photographs, OpenStreetMap's outline, the orthophotograph, the Wisconsin Historical Society's photographs of 1925 and 1935"
+  },
+  "belfry_m": 53.0,
+  "notes": "Standing. Left out as later than 1950 or gone by then: the central gables as rebuilt in the 1970s, the steel chimney (to 1943), the tunnel and the Municipal Building across Market Street (1950s), the concrete flower bed south of the tower. Not modelled: the statue and fountain in the square south of the tower, the flag. The sign's frame of three lines is drawn with the one word WELCOME on its middle line."
  },
  {
   "rank": 2,
@@ -364,76 +411,101 @@
   "top_m": 85.4,
   "storeys": 22,
   "plan": {
-   "ew_m": 20,
-   "ns_m": 46,
-   "shape": "slender slab, long axis N-S, stepped top with a steel mast",
-   "note": "plan from OSM bbox. 280 ft / 85.4 m to the top of the rooftop steel tower, which is about 35 ft of that (Wikipedia), so roof about 245 ft / 74.7 m. Setback levels ESTIMATED."
+   "ew_m": 20.6,
+   "ns_m": 45.7,
+   "shape": "a tower 20.6 m (Wisconsin Avenue, the south side) by 20.7 m (6th Street, the east side) on the corner, the corners cut off through the 18th to the 20th floors, the 21st floor set in and the 22nd a smaller block with the mast; behind it along 6th Street a wing of two storeys, 24.9 m long",
+   "note": "OpenStreetMap's outline (way 397811675) 20.6 by 45.7 m, its east side broken 20.7 m from Wisconsin Avenue: the tower is the south part only (the orthophotograph; the county's air photograph of 1951 shows the tower and the low wing as today). The record until now took the whole lot for the tower, a slab 46 m long. 280 ft / 85.4 m to the top of the steel mast, about 35 ft of it the mast (Wikipedia, from the residents' handbook), so the roof about 245 ft / 74.7 m; 'the chamfered corners of the eighteenth, nineteenth, and twentieth floors, and inset two top floors' (the State's inventory). The storeys' heights ESTIMATED: the two of polished stone to 9.0 m, eighteen of 3.3 m to 68.4 m, the 21st floor to 71.7 m, the 22nd (the machinery) to 74.7 m."
   },
-  "description": "Art Deco office tower of 1929-30 at 6th and Wisconsin, one block north of the terminal, 22 storeys. Light stone-coloured shaft with stepped upper floors and a steel mast on the roof that was built glazed as an aircraft beacon. With the Schroeder it frames the view up 6th Street from the viaduct.",
+  "description": "Weary & Alford of Chicago, 1929-30, for John W. Mariner: Art Deco, steel frame, 22 storeys, the tallest building put up in Milwaukee in the 1920s; the Mariner Tower until 1939. Smooth Bedford limestone over two storeys of polished stone with low-relief cast metal ornament by the architects; seven bays a face, the piers set a little forward of the spandrels and running up unbroken, no cornice: the piers end as fins over the parapets; the corners cut off at the 18th to 20th floors and the two top floors set in. On the roof a 35 ft steel mast, 'originally enclosed in glass and used as an airplane beacon' and lit at night. The west side, on the lot line, has its three middle bays blank. One block north of the terminal at 6th Street and Wisconsin Avenue: with the Schroeder it frames the view up 6th Street. Modelled in full (src/milwaukee_towers1.cpp).",
   "side_of_track": "west",
   "distance_m": 220,
   "confidence": 4,
   "sources": [
-   "https://en.wikipedia.org/wiki/Wisconsin_Tower",
+   "https://www.wisconsinhistory.org/Records/Property/HI41849 (the State's Architecture and History Inventory: the description, the storeys, the materials; photographs of about 1984 and later)",
+   "https://en.wikipedia.org/wiki/Wisconsin_Tower (280 ft, the mast's 35 ft and its glass, the name; from the residents' handbook of 2007)",
+   "https://milwaukeenotebook.com/2017/02/19/milwaukees-airship-port/ (the mast: decorative, encased in glass and lit at night; no airship mooring)",
+   "https://commons.wikimedia.org/wiki/File:Milwaukee_July_2023_011_(Wisconsin_Tower).jpg (photograph of 2023 from 6th Street: the bays, the top, the mast)",
    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
-   "https://www.openstreetmap.org/way/397811675"
+   "https://www.openstreetmap.org/way/397811675",
+   "Esri World Imagery (the orthophotograph: the tower's plan, the set-in floors, the low wing)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer (the county's air photograph of 1951: the same)"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 62,
+    "to_m": 9.0,
     "ew_m": 20,
     "ns_m": 46,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "shaft [setback level estimated]"
+    "note": "the lot: the tower's two storeys of polished stone on the corner and the two-storey wing behind it along 6th Street (the outline is 20.6 by 45.7 m; the box is kept as it was, so that the scene clears the same ground) [height estimated]"
    },
    {
-    "from_m": 62,
-    "to_m": 70,
-    "ew_m": 17,
-    "ns_m": 36,
+    "from_m": 9.0,
+    "to_m": 68.4,
+    "ew_m": 20.6,
+    "ns_m": 20.7,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": 12.5,
     "shape": "box",
-    "note": "first setback [estimated]"
+    "note": "the shaft, the 3rd to the 20th floors; the corners cut off through the top three (sourced) [heights estimated]"
    },
    {
-    "from_m": 70,
+    "from_m": 68.4,
+    "to_m": 71.7,
+    "ew_m": 18.0,
+    "ns_m": 18.1,
+    "offset_east_m": 0,
+    "offset_south_m": 12.5,
+    "shape": "box",
+    "note": "the 21st floor, set in (sourced) [estimated]"
+   },
+   {
+    "from_m": 71.7,
     "to_m": 74.7,
-    "ew_m": 12,
-    "ns_m": 20,
+    "ew_m": 12.6,
+    "ns_m": 12.2,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": 11.7,
     "shape": "box",
-    "note": "penthouse to the roof at about 245 ft"
+    "note": "the 22nd floor, the machinery's, to the roof at about 245 ft"
    },
    {
     "from_m": 74.7,
     "to_m": 85.4,
-    "ew_m": 4,
-    "ns_m": 4,
+    "ew_m": 2.3,
+    "ns_m": 2.3,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": 11.7,
     "shape": "spire",
-    "note": "steel beacon mast, about 35 ft (sourced), to 280 ft"
+    "note": "the steel mast, about 35 ft (sourced), to 280 ft"
    }
   ],
   "colours": {
    "walls": [
-    0.76,
-    0.73,
-    0.66
+    0.6,
+    0.575,
+    0.52
    ],
    "crown": [
-    0.55,
-    0.56,
-    0.56
+    0.19,
+    0.2,
+    0.21
    ],
-   "note": "Light grey-buff stone/terra cotta (Wikipedia names Bedford stone only for the architects' similar buildings); mast grey steel."
+   "note": "'Upper floors wrapped in smooth Bedford limestone', the first two floors polished stone (the State's inventory calls it granite in one place and marble in another; shown dark) with cast metal ornament; the mast dark steel and glass. The limestone darkened a little for the soot of 1950 [ASSUMED]."
   },
-  "lit_at_night": "Not verified for 1950. The rooftop mast was built as a glazed aircraft beacon (Wikipedia)."
+  "lit_at_night": "The mast, 'originally enclosed in glass and used as an airplane beacon', 'illuminated at night': shown glazed and lit from within once it is dark, by the rule the skyline's tops follow (lit if the research says it ever was); whether it still had its glass and its light in 1950 is not verified [ASSUMED]. The shop windows from dusk, the offices one by one.",
+  "model": {
+   "kind": "wis_tower",
+   "plan_m": [
+    20.6,
+    45.7
+   ],
+   "grid_deg": 0.0,
+   "note": "src/milwaukee_towers1.cpp: the State's inventory, photographs of about 1984 and 2023, OpenStreetMap's outline, the orthophotograph, the county's air photograph of 1951"
+  },
+  "notes": "Standing (condominiums since 2005). Left out as later than 1950: the second, taller antenna mast on the roof, the balconies in the cut corners (2005), the glass canopy and the hotel's sign. The entrance is put in the middle bay of the Wisconsin Avenue front and the wing given shop fronts along 6th Street [ASSUMED]; windows in the cut corners ASSUMED."
  },
  {
   "rank": 5,
@@ -1910,72 +1982,128 @@
   "lat": 43.03935,
   "lon": -87.90748,
   "coord_basis": "OSM building way 588834826 (bbox centre)",
-  "year": 1924,
+  "year": 1929,
   "demolished": null,
-  "height_m": 65,
+  "height_m": 71.5,
   "top_m": 95.4,
-  "storeys": 19,
+  "storeys": 18,
   "plan": {
-   "ew_m": 39,
-   "ns_m": 39,
-   "shape": "square block with a set-back Gothic top",
-   "note": "plan from OSM bbox. 313 ft / 95.4 m and 19 storeys (Wikipedia: begun 1918, completed 1924; other accounts add upper floors to 1930 - not checked). OSM tags the height as 65 (m), taken here as the main roof: the massing of the top is ESTIMATED."
+   "ew_m": 37.3,
+   "ns_m": 36.0,
+   "shape": "a U open to the east round a light court: a bar 13.5 m deep on Broadway (the west side, the main front), a wing 11.4 m wide along the north and the south lot lines; over the five middle bays of the front a tower of two storeys, 22 m long and 12.5 m deep, under a steep copper hip roof",
+   "note": "OpenStreetMap's outline (way 588834826) 37.3 m east-west by 36.0 m on Broadway. The U, the court and the tower's plan ESTIMATED from the orthophotograph (Esri World Imagery); the county's air photograph of 1951 shows the same U. 'The main block is sixteen stories and from this rises a two story tower with a steeply pitched copper clad hip roof. It was erected in three phases: floors 1-8 in 1916, floors 9-13 in 1923 and floors 14-18 in 1929' (the National Register's East Side Commercial Historic District nomination, 1986). 313 ft / 95.4 m (the Council on Tall Buildings; Wikipedia; a copy of Wikipedia gives 213 ft and OpenStreetMap 65 m: eighteen storeys of a telephone exchange in 65 m would be 3.6 m each, where the Bell companies' exchanges of the 1920s have 4.5 to 5 m, and the State's photograph of about 1984 measures about 75 m to the main parapet, so the 313 ft is kept). The storeys' heights ESTIMATED: the base's two to 9.5 m, fourteen of 4.43 m to the main roof at 71.5 m, the tower's eaves 81.3 m, the ridge 89.6 m, the lantern and finial to 95.4 m."
   },
-  "description": "Eschweiler & Eschweiler, neo-Gothic, steel frame: second tallest building in the city in 1950 after City Hall. 1.0 km east of the terminal among the east-side office blocks.",
+  "description": "Alexander C. Eschweiler (George A. Fuller Co., contractor), built in three stages, 1916, 1923 and 1929: eighteen storeys, the second tallest building in the city in 1950 after City Hall. Russet-orange pressed brick trimmed with terra cotta in a French Gothic dress: paired windows in recessed strips under label mouldings; from the 9th floor the end bays' wall stands back between chamfered brick piers that end in lanterns with pressed-metal domes; smaller lanterns at the tower's four corners; a copper lantern on its roof; segmental bays with round-headed windows on the tower's north and south faces (the tower's first Gothic balustrade, Flemish gable and lanterns were replaced 'shortly after the upper floors were completed': the form of 1950 is today's). In 1950 the first two floors still had their front of carved limestone with three arched entries (replaced with plain dark maroon marble 'in the 1950s'), and the annex north of it (740 North Broadway, 1953) did not exist. 1.0 km east of the terminal, among the east-side office blocks. Modelled in full (src/milwaukee_towers1.cpp).",
   "side_of_track": "east",
   "distance_m": 940,
-  "confidence": 3,
+  "confidence": 4,
   "sources": [
+   "https://npgallery.nps.gov/GetAsset/5d4e7e09-cc0e-4552-bdc1-53845f7f5e34 (National Register nomination, East Side Commercial Historic District, 1986: building 26, described storey by storey; the three stages; the changes)",
+   "https://www.wisconsinhistory.org/Records/Property/HI68914 (the State's Architecture and History Inventory: Eschweiler, the George A. Fuller Co.; its photograph of about 1984)",
+   "https://www.wisconsinhistory.org/Records/Property/HI113160 (the annex of 1953)",
    "https://en.wikipedia.org/wiki/AT%26T_Center_(Milwaukee)",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
-   "https://www.openstreetmap.org/way/588834826"
+   "https://www.skyscrapercenter.com/building/att-center/16655 (313 ft)",
+   "https://commons.wikimedia.org/wiki/File:AT%26T_Center_IMG_7048_(1).jpg (photograph of 2024: the south face, the tower, the lanterns)",
+   "https://www.openstreetmap.org/way/588834826",
+   "Esri World Imagery (the orthophotograph: the U, the court, the tower's roof)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer (the county's air photograph of 1951)"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 65,
-    "ew_m": 39,
-    "ns_m": 39,
-    "offset_east_m": 0,
+    "to_m": 71.5,
+    "ew_m": 13.5,
+    "ns_m": 36.0,
+    "offset_east_m": -11.9,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "main block (OSM height tag 65) [estimated]"
+    "note": "the bar on Broadway: sixteen storeys (sourced) [height estimated]"
    },
    {
-    "from_m": 65,
-    "to_m": 85,
-    "ew_m": 22,
-    "ns_m": 22,
-    "offset_east_m": 0,
+    "from_m": 0,
+    "to_m": 71.5,
+    "ew_m": 23.8,
+    "ns_m": 11.4,
+    "offset_east_m": 6.75,
+    "offset_south_m": -12.3,
+    "shape": "box",
+    "note": "the north wing [plan estimated from the orthophotograph]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 71.5,
+    "ew_m": 23.8,
+    "ns_m": 11.4,
+    "offset_east_m": 6.75,
+    "offset_south_m": 12.3,
+    "shape": "box",
+    "note": "the south wing [the same]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9.5,
+    "ew_m": 23.8,
+    "ns_m": 13.2,
+    "offset_east_m": 6.75,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "set-back upper storeys [estimated]"
+    "note": "the light court, built over to the base's height [assumed]"
    },
    {
-    "from_m": 85,
+    "from_m": 71.5,
+    "to_m": 81.3,
+    "ew_m": 12.5,
+    "ns_m": 22.0,
+    "offset_east_m": -12.4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the tower's two storeys (sourced) [plan and height estimated]"
+   },
+   {
+    "from_m": 81.3,
+    "to_m": 89.6,
+    "ew_m": 13.2,
+    "ns_m": 22.7,
+    "offset_east_m": -12.4,
+    "offset_south_m": 0,
+    "shape": "hip",
+    "note": "its steep copper hip roof [estimated]"
+   },
+   {
+    "from_m": 89.6,
     "to_m": 95.4,
-    "ew_m": 12,
-    "ns_m": 12,
-    "offset_east_m": 0,
+    "ew_m": 2.4,
+    "ns_m": 2.4,
+    "offset_east_m": -12.4,
     "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "Gothic crown to 313 ft (sourced)"
+    "shape": "spire",
+    "note": "the copper lantern and its finial to 313 ft (sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.74,
-    0.72,
-    0.66
+    0.44,
+    0.305,
+    0.22
    ],
    "crown": [
-    0.62,
-    0.62,
-    0.6
+    0.27,
+    0.35,
+    0.3
    ],
-   "note": "ESTIMATED light grey stone / terra cotta; no colour in the sources read."
+   "note": "'Russet-orange pressed brick ... trimmed with terra cotta' (the nomination; the photograph of 2024), darkened for the soot of 1950 [the amount ASSUMED]; carved limestone on the first two floors of the front (to the 1950s); the tower's roof and its lantern copper of 1929-30, shown dark [ASSUMED]; common brick to the court and the wings' east ends [ASSUMED]."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "No floodlighting found on record and none shown. The windows one by one; more of them than in an office block, the operators' rooms of an exchange being worked through the night [the share ASSUMED].",
+  "model": {
+   "kind": "wis_telephone",
+   "plan_m": [
+    37.3,
+    36.0
+   ],
+   "grid_deg": 4.4,
+   "note": "src/milwaukee_towers1.cpp: the National Register nomination's description, the State's photograph of about 1984 and one of 2024, OpenStreetMap's outline, the orthophotograph, the county's air photograph of 1951"
+  },
+  "notes": "Standing (the AT&T Center). Left out as later than 1950: the annex of 1953 north of it, the dark marble on the first two floors. The form of the limestone front of 1916 (three arched entries in the middle bays under gables, tall windows in the others), the windows of the court and of the wings' east ends, and the roof's penthouses are ASSUMED."
  },
  {
   "rank": 22,
