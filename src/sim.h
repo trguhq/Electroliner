@@ -5,6 +5,7 @@
 #include "cta.h"
 #include "nsl.h"
 #include "branch.h"
+#include "cnw.h"
 #include "skyline.h"
 #include "ev_stations.h"
 
@@ -104,6 +105,8 @@ struct Sim {
     V3 skyAnchor;
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
     Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
+    Cnw cnw;                        // the Chicago & North Western's freight trains on its own tracks (src/cnw.h)
+    struct CnwGate { signed char n; short course[3]; float arc[3]; } cnwGate[MAX_CROSSINGS];      // where the C&NW's track runs through a crossing of ours beside our tracks (n -1: not yet looked for)
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
     Vec<MeshPart> stationParts, stationLightParts;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h; quality.h, stationNear)
     Mesh sky, sigMast, sigArm, sigLamp, sigPlain, wigMast, wigBanner, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];

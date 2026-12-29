@@ -8,6 +8,7 @@
 #include "sim.h"
 #include "freight.h"
 #include "freight_run.h"
+#include "cnw.h"
 #include "skyline.h"
 
 const double SOUND_C = 343.0;                   // m/s, the speed of sound
@@ -82,7 +83,7 @@ static Wheels::Car car_at(const Placement& p, double truckC, double pull) { retu
 const double PULL_LOCO = 1.6; const int LOCO_COUNTS = 3;
 static double truck_pull(int truck) { return truck == TRAIN_TRUCKS / 2 ? 0 : 1; }
 static double coach_pull(int type) { return type == 5 ? 0 : 1; }
-static double freight_pull(int kind) { return kind >= FR_LOCO_459 ? PULL_LOCO : 0; }
+static double freight_pull(int kind) { return freight_is_loco(kind) ? PULL_LOCO : 0; }
 const double MOTOR_REACH = 150.0;               // m: nearer than this a moving train's motors are heard each from its own place
 struct MotorSet { int id, n; double near; struct { V3 p; float pull; int k; double half; } at[12]; };
 static MotorSet motors_of(const Wheels& w, int id, V3 ear) {
@@ -214,6 +215,16 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
         const int n = branch_car_count(S.branches, k); int type;
         if (!n || length(branch_train_point(S.branches, k) - ear) > 900 + n * NSL_CAR_L) continue;
         train(200 + k, n, 900, m_abs(S.branches.trains[k].v), 0, n, [&](int i) { const Placement p = branch_car_placement(S.branches, k, i, &type); return car_at(p, NSL_TRUCK_C, coach_pull(type)); });
+    }
+    // The Chicago & North Western's freights (src/cnw.h): what a North Shore freight gives, wheels and the motors under its
+    // locomotives, and its horn for a street. A long train is heard from the eighty of its vehicles nearest the ear.
+    for (int k = 0; k < CNW_MAX_TRAINS; k++) {
+        const int n = cnw_cars(S.cnw, k); V3 fr, re;
+        if (!n || !cnw_ends(S.cnw, k, &fr, &re)) continue;
+        { const V3 e = re - fr; const double l2 = dot(e, e), u = l2 > 1e-6 ? m_clamp(dot(ear - fr, e) / l2, 0.0, 1.0) : 0; if (length(fr + e * u - ear) > 1300) continue; }
+        int first = 0; const int take = n < 80 ? n : 80;
+        if (n > take) { int best = 0; double bd = 1e30; for (int i = 0; i < n; i += 8) { const double d = length(cnw_car(S.cnw, k, i, nullptr, nullptr).o - ear); if (d < bd) { bd = d; best = i; } } first = best - take / 2; if (first < 0) first = 0; if (first > n - take) first = n - take; }
+        train(400 + k, take, 900, m_abs(S.cnw.trains[k].v), cnw_whistling(S.cnw, k) ? SND_F_HORN | SND_F_HORN_TYPE : 0, LOCO_COUNTS, [&](int i) { int kind, liv, which; const Placement p = cnw_car(S.cnw, k, first + i, &kind, &liv, &which); return car_at(p, S.cnw.trains[k].cars[which].truckC, freight_pull(kind)); });
     }
     for (int k = 0; k < CTA_MAX_TRAINS && S.ctaOn; k++) {
         const CtaTrain& c = S.cta.trains[k]; const int n = c.live ? cta_car_count(S.cta, k) : 0; int type;

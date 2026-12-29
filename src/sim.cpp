@@ -1481,6 +1481,15 @@ static void crossings_step(double dt) {
             const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
             on = nsl_move_near(g->nsl, k, f.p + f.r * (sb / 2), 13.0, 25.0);
         }
+        if (!on) {      // (not yet published) the Chicago & North Western's track through the same crossing, beside ours: its trains bring the gates down too (ASSUMED: one set of gates for both roads' tracks, where theirs is within 26 m of the middle of ours)
+            Sim::CnwGate& q = g->cnwGate[i];
+            if (q.n < 0) {
+                const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
+                int cs[3]; double ar[3]; q.n = (signed char)cnw_passes(f.p + f.r * (sb / 2), 26.0, cs, ar, 3);
+                for (int k = 0; k < q.n; k++) { q.course[k] = (short)cs[k]; q.arc[k] = (float)ar[k]; }
+            }
+            for (int k = 0; k < q.n && !on; k++) on = cnw_on(g->cnw, q.course[k], q.arc[k], 25.0);
+        }
         if (on && !c.active) c.since = g->time;
         c.active = on;
         if (g->crossNew) c.gate = on;                    // (a run begins with the gates as the trains have them: the player's in the first step, the others in the second)
@@ -2009,6 +2018,7 @@ static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds
     }
 }
 static int freight_meshes_held();
+static void cnw_rakes_free(int k);
 int sim_mesh_count() {
     int n = world_mesh_count(g->world) + freight_meshes_held();
     if (!quality().landmarksHeld) for (int b = 0; b < g->nsky; b++) n += (g->skyNear[b].id != 0) + (g->skySee[b].id != 0) + (g->skyIn[b].id != 0);
@@ -2118,6 +2128,7 @@ static void run_piece() {
     nsl_reset(g->nsl, *g->world.route, g->clock, day, g->dstHours > 0, g->ctaOn);
     cta_tell_others(true);
     g->branches = Branches{}; g->branches.lastClock = -1;
+    { const bool only = g->cnw.only; cnw_reset(g->cnw); g->cnw.only = only; for (auto& q : g->cnwGate) q.n = -1; for (int k = 0; k < CNW_MAX_TRAINS; k++) cnw_rakes_free(k); }
     traffic_reset(*g->traffic, g->clock, day);
     JOB.job = 0;
 }
@@ -2595,11 +2606,15 @@ void sim_step(double dt) {
             for (int q = 0; q < n; q++) { spans[ns * 2] = sp[q][0] - 10; spans[ns * 2 + 1] = sp[q][1] + 10; ns++; }
         }
         {   // (after 0.2.82) the trains on the yards' tracks, for the streets that cross those tracks
-            int ml[8], nm = 0; double ma[8], mb[8];
+            int ml[24], nm = 0; double ma[24], mb[24];
             if (g->mv && !g->freeCam) { ml[nm] = move_leg(); ma[nm] = g->mvArc - train_len() - 10; mb[nm] = g->mvArc + (m_abs(t.v) > 0.2 ? m_max(m_abs(t.v) * 20, 30.0) : 0.0); nm++; }
             for (int k = 0; k < NSL_MAX_TRAINS && nm < 8; k++) {
                 const NslTrain& o = g->nsl.trains[k]; if (!g->nsl.on || !o.live || !o.move) continue;
                 ml[nm] = o.leg - 1; ma[nm] = o.arc - nsl_length(g->nsl, k) - 10; mb[nm] = o.arc + (o.yard == 2 || o.yard == 3 ? m_max(o.v * 20, 30.0) : 0.0); nm++;
+            }
+            {   // (not yet published) ... and the Chicago & North Western's freights on its own tracks (src/cnw.h): what each has of its course, or will have in 20 s
+                int cc[CNW_MAX_TRAINS]; double ca[CNW_MAX_TRAINS], cb[CNW_MAX_TRAINS]; const int n = cnw_holds(g->cnw, 20.0, cc, ca, cb, CNW_MAX_TRAINS);
+                for (int q = 0; q < n && nm < 24; q++) { ml[nm] = CNW_LEG0 + cc[q]; ma[nm] = ca[q]; mb[nm] = cb[q]; nm++; }
             }
             traffic_moves(*g->traffic, ml, ma, mb, nm);
         }
@@ -2610,6 +2625,12 @@ void sim_step(double dt) {
     nsl_tell_player();
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0); lap(1);
     { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); if (g->mv) { pf.p = fm_point(move_leg(), g->mvArc); pb.p = fm_point(move_leg(), g->mvArc - train_len()); } g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
+    {   // the Chicago & North Western's freights on its own tracks (src/cnw.h). They wait for every train of ours where the two railroads cross on the level.
+        static CnwOther ot[NSL_MAX_TRAINS + 1]; int no = 0;
+        if (!g->freeCam && !g->mv) ot[no++] = CnwOther{t.s, t.dir, m_abs(t.v), train_len()};
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) ot[no++] = CnwOther{f, d, m_abs(v), l}; }
+        g->cnw.on = g->nsl.on || g->cnw.only; cnw_step(g->cnw, g->clock, g->dayOfYear, ot, no);
+    }
     fly_step(dt);
     lap(2); world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
     if (g->freeCam) world_eye(g->world, g->freeEye, 1);
@@ -2846,6 +2867,31 @@ static const Mesh* freight_glow(int kind) {
     if (!m.id && !FGLOW_TRIED[kind]) { FGLOW_TRIED[kind] = true; MeshBuilder mb; if (freight_build_glow(mb, kind)) m = mb.finish(); }
     return m.id ? &m : nullptr;
 }
+// A length of one of the Chicago & North Western's trains seen from far off (src/cnw.h): CNW_RAKE vehicles' far forms in one
+// mesh, laid out straight about the middle of the length, so that a train of a hundred cars a kilometre away is a score of
+// draws and not a hundred. (Six cars are 85 m: on the sharpest curve those trains take, a rake drawn straight stands a
+// metre off the rails at its middle, at more than 380 m from the eye.) Made when it is first wanted and let go when its
+// train is gone or is another.
+const int CNW_RAKE = 6, CNW_RAKES = (CNW_MAX_CARS + CNW_RAKE - 1) / CNW_RAKE;
+struct CnwRake { Mesh m; int made; };
+static CnwRake CRAKE[CNW_MAX_TRAINS][CNW_RAKES]; static bool CRAKE_ANY[CNW_MAX_TRAINS];
+static void cnw_rakes_free(int k) { for (CnwRake& r : CRAKE[k]) { if (r.m.id) mesh_free(r.m); r.m = Mesh{}; r.made = 0; } CRAKE_ANY[k] = false; }
+static const Mesh& cnw_rake(int k, int r) {
+    const CnwTrain& t = g->cnw.trains[k]; CnwRake& R = CRAKE[k][r];
+    if (R.m.id && R.made == t.made) return R.m;
+    if (R.m.id) mesh_free(R.m);
+    const int a = r * CNW_RAKE, b = a + CNW_RAKE < t.n ? a + CNW_RAKE : t.n; const double mid = (t.cars[a].mid + t.cars[b - 1].mid) * 0.5;
+    MeshBuilder all;
+    for (int i = a; i < b; i++) {
+        const FreightCar& c = t.cars[i]; MeshBuilder one; freight_build(one, c.kind, c.livery, FR_FAR);
+        const u32 base = (u32)all.v.n; const double f = c.turned ? -1.0 : 1.0, dz = c.mid - mid;      // (-z is forward: a vehicle further back stands at +z)
+        for (int q = 0; q < one.v.n; q++) { const Vertex& w = one.v[q]; all.vert(V3{f * w.p[0], w.p[1], f * w.p[2] + dz}, V3{f * w.n[0], w.n[1], f * w.n[2]}, Col{w.c[0], w.c[1], w.c[2], w.c[3]}); }
+        for (int q = 0; q + 2 < one.io.n; q += 3) all.tri(base + one.io[q], base + one.io[q + 1], base + one.io[q + 2]);
+        one.v.release(); one.io.release(); one.ib.release();
+    }
+    R.m = all.finish(); R.made = t.made; CRAKE_ANY[k] = true;
+    return R.m;
+}
 // The freight vehicles' meshes now held: each form of each kind is built when it is first drawn and kept (no more than
 // the tables hold), and a stand of cars' far form is built with the stand and freed with it. They come as the train
 // moves, so the count of meshes that come and go (sim_mesh_count, which the drives check for leaks) takes them in.
@@ -2856,6 +2902,7 @@ static int freight_meshes_held() {
     for (Mesh& m : FINSIDE) n += m.id != 0;
     for (Mesh& m : FGLOW) n += m.id != 0;
     for (int i = 0; i < NFGROUP; i++) n += FGROUP[i].far.id != 0;
+    for (auto& a : CRAKE) for (CnwRake& r : a) n += r.m.id != 0;
     return n;
 }
 void sim_freight_clear() { NFCARS = NFIXED; }
@@ -3081,6 +3128,11 @@ static void beams_collect(const View& v, float* env, Beams& bm) {
             if (branch_car_count(g->branches, k) && length(branch_train_point(g->branches, k) - v.eye) < look + 70) add(branch_car_placement(g->branches, k, 0, &type), nsl_headlamp(), -1);      // (+70: that point is the train's middle)
         for (int k = 0; BEAM_CTA && k < CTA_MAX_TRAINS; k++)
             if (cta_car_count(g->cta, k) && length(cta_train_point(g->cta, rd, k) - v.eye) < look) add(cta_car_placement(g->cta, rd, k, 0, &type), cta_headlamp(), -1);
+        for (int k = 0; k < CNW_MAX_TRAINS; k++) {          // the Chicago & North Western's diesels: the leading unit's headlight, while it is on the map
+            int kind, livery, which; V3 lamp; if (!cnw_cars(g->cnw, k)) continue;
+            const Placement p = cnw_car(g->cnw, k, 0, &kind, &livery, &which);
+            if (which == 0 && length(p.o - v.eye) < look + 30 && freight_headlamp(kind, lamp)) add(p, lamp, -1);
+        }
         const double out = nc > BEAM_OTHERS ? c[BEAM_OTHERS].d : 1e9;        // the nearest train left without a light
         for (int i = 0; i < nc && i < BEAM_OTHERS && bm.n < BEAM_MAX; i++) {
             const double w = (1 - smooth(BEAM_OTHER_NEAR, BEAM_OTHER_FAR, c[i].d)) * m_clamp((out - c[i].d) / BEAM_OTHER_MARGIN, 0, 1);
@@ -3501,6 +3553,27 @@ void sim_draw(int w, int h) {
         if (!cars || length(branch_train_point(g->branches, k) - eye) > Q.trains) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = branch_car_placement(g->branches, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false); }
     }
+    for (int k = 0; k < CNW_MAX_TRAINS; k++) {                       // the Chicago & North Western's freights (src/cnw.h): each vehicle in the form its own distance asks for
+        const int n = cnw_cars(g->cnw, k); V3 fr, re;
+        if (!n) { if (CRAKE_ANY[k]) cnw_rakes_free(k); continue; }
+        if (!cnw_ends(g->cnw, k, &fr, &re) || m_min(length(fr - eye), length(re - eye)) > Q.trains + length(fr - re)) continue;
+        const CnwTrain& ct = g->cnw.trains[k]; const double farFrom = 380 * freight_reach() + 60;
+        for (int c = 0; c < n; c++) {
+            int kind, livery, which; const Placement p = cnw_car(g->cnw, k, c, &kind, &livery, &which);
+            // a whole rake of it far off, all of it on the map: one mesh, set on the line between its first and last vehicles
+            if (which % CNW_RAKE == 0 && c + CNW_RAKE <= n && which + CNW_RAKE <= ct.n) {
+                const Placement pl = cnw_car(g->cnw, k, c + CNW_RAKE - 1, nullptr, nullptr); const V3 mid = (p.o + pl.o) * 0.5; const double d = length(mid - eye);
+                if (d > farFrom) {
+                    if (d < Q.trains + 50) { const V3 fwd = normalize(p.o - pl.o); Placement rp; rp.o = mid; rp.x = normalize(cross(fwd, V3{0, 1, 0})); rp.y = cross(rp.x, fwd); rp.z = fwd * -1.0; draw(v, cnw_rake(k, which / CNW_RAKE), rp, false); }
+                    c += CNW_RAKE - 1; continue;
+                }
+            }
+            const double d = length(p.o - eye); if (d > Q.trains) continue;
+            const int form = freight_form(d);
+            if (form <= FR_NEAR && freight_seen_into(kind)) draw(v, freight_inside(kind), p, false, DRAW_INDOOR | DRAW_SHADE);
+            draw(v, freight_mesh(kind, livery, form), p, false);
+        }
+    }
     if (FSTAND_LINE != LINE) freight_stand_line();
     {                                                                // freight cars standing in the yards and on the sidings
         auto one = [&](const StandCar& c) {
@@ -3576,6 +3649,18 @@ void sim_draw(int w, int h) {
             if (away < Q.trainGlass) draw(v, g->nsl.car[type], p, true);
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
+        }
+    }
+    for (int k = 0; k < CNW_MAX_TRAINS; k++) {                       // the Chicago & North Western's: the glass of the cabs and of the way car, the leading unit's headlight, the way car's markers
+        const int n = cnw_cars(g->cnw, k); if (!n) continue;
+        const int total = g->cnw.trains[k].n;
+        for (int c = 0; c < n; c++) {
+            if (c == 3 && n > 4) c = n - 1;                          // (the locomotives are its first vehicles and the way car its last: the cars between have no glass)
+            int kind, livery, which; const Placement p = cnw_car(g->cnw, k, c, &kind, &livery, &which);
+            if (!freight_seen_into(kind)) continue;
+            const double d = length(p.o - eye);
+            if (d < Q.trainGlass) { const int form = freight_form(d); if (form <= FR_NEAR) draw(v, freight_mesh(kind, livery, form), p, true); }
+            if (d < Q.trainGlow && (which == 0 || which == total - 1)) { const Mesh* gl = freight_glow(kind); if (gl) draw(v, *gl, p, true, DRAW_GLOW | DRAW_FAR); }
         }
     }
     for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, Q.trainGlass, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }

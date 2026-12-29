@@ -5,7 +5,9 @@
 
 // (the last four are not cars: the North Shore's freight locomotives, kept with the cars so that they stand and are drawn as
 // they are: 459 and 458 from the Oregon Electric, the trolley-battery pair 455 and 456, and the steeple cabs 452-454 and 457)
-enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_LOCO_459, FR_LOCO_458, FR_LOCO_455, FR_LOCO_PUP, FR_KINDS };
+// (and three of the Chicago & North Western's, which run in its own trains on its own tracks, src/cnw.h: the F7A and F7B diesels
+// of 1949-50, whose paints are the numbers of their sets, and one of the road's wooden way cars)
+enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_LOCO_459, FR_LOCO_458, FR_LOCO_455, FR_LOCO_PUP, FR_F7A, FR_F7B, FR_CNW_CABOOSE, FR_KINDS };
 // close: everything, with the small stencilling; near: the car in full with its reporting marks and herald; mid: its
 // main shapes; far: a block of its colour on two trucks
 enum { FR_CLOSE, FR_NEAR, FR_MID, FR_FAR, FR_LODS };
@@ -23,6 +25,7 @@ void freight_build(MeshBuilder& mb, int kind, int livery, int lod);
 // other kinds, which freight_seen_into() says are not seen into.
 void freight_build_inside(MeshBuilder& mb, int kind, int livery);
 bool freight_seen_into(int kind);
+bool freight_is_loco(int kind);                  // a locomotive (the others are cars and cabooses)
 // A locomotive as it runs in a train: the pole it is running on left out, for the simulator to draw raised to the wire.
 // freight_pole: that pole's base and the hook it rests on in the locomotive's own coordinates, and how far the base is
 // behind the locomotive's middle (false: the kind has none). freight_headlamp: the headlight of its leading (A) end.

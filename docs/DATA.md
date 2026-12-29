@@ -13681,3 +13681,133 @@ Asked: "if you click on the version on the title page it will switch to bicycle 
 ## Checks of 0.3.13
 
 Quick tests of the program: none failed. Track, ground, scene and the streaming of the world are as in 0.3.9, so no stretch was driven. In a browser: the page in English on a desk and on phones of three sizes, held both ways, with and without a full-screen button, in the cab, outside, in orbit and flying free; the menus in all 26 languages on a desk and on a phone both ways, a run in German and in Greek; the news light on a first visit, after the news changed, after reading them, in another language and where the browser keeps nothing; a train parked at Roosevelt Road for 80 seconds, its compressor cutting in and out; the version clicked on a desk and on a phone. No page errors. Not tried: a real graphics card, a real iPhone, Safari and Firefox.
+
+## The Chicago & North Western's freight trains: F7 diesels, a way car, and trains on its own tracks (not yet published)
+
+The owner, 29 December 2026: "Design F7A/B units for C&NW. Add AI trains with F7 units on C&NW tracks at realistic
+intervals and lengths with C&NW caboose." The model had the C&NW's tracks (side tracks, `src/gen/branches.cpp`) and
+nothing on them.
+
+**No name or emblem on them.** The owner's rule of the same day: no name or mark that is still someone's today is
+lettered or drawn in the game, and the C&NW's name, initials and "ball and bar" are the Union Pacific's now. So the
+three models keep the road's paint and carry numbers only. Left blank: CHICAGO AND NORTH WESTERN along the F7A's lower
+side panel; the ball and bar on the F7B's panel and on the F7A's nose; the initials over the way car's number; a
+builder's plate. (The freight cars these trains haul are the existing ones of `src/freight.cpp`, with whatever those
+carry.)
+
+**The F7A and F7B** (`f7` in `src/freight.cpp`; kinds `FR_F7A`, `FR_F7B`).
+- *What they were.* Electro-Motive's 1,500 hp freight unit. The road's first came in sets of three of one number
+  (4067 to 4084: an A unit, a B unit, and a second cab unit lettered C; March to December 1949) and of two (4085 to
+  4102, A and C, December 1949 to April 1950): thedieselshop.us's roster of the road, and the Illinois Railway
+  Museum's roster pages (its 411 was built as 4082-C in November 1949). Modelled: sets 4072, 4076, 4080 and 4083 with
+  their B units, and the pairs 4089 and 4097.
+- *Dimensions.* 50 ft 8 in over the couplers (the B unit 50 ft), truck centres 30 ft, trucks of 9 ft wheelbase on 40 in
+  wheels, 15 ft over the fans, 10 ft 8 in wide (the museum's sheet; the builder's well-known figures). ESTIMATED,
+  everything else: the heights of the body's bands and the places of doors, windows, portholes (two on an A unit with
+  four louvres between, three on a B unit), fans and stacks are measured off a model maker's side elevations of an
+  early F7A and F7B (Athearn's announcement of January 2023, by the wheelbase); the nose and the cab's front are shaped
+  by eye to those elevations. The builder's drawings were not seen.
+- *Paint.* The road's freight scheme of 1947, from the same announcement's drawing of F3 4061 as delivered: dark green
+  over the nose, round the cab's windows and behind the grilles; a yellow band through the portholes that widens to
+  take the whole nose and the cab's side; black roof, lower panels, pilot and running gear; a fine yellow line along
+  the eaves and over the cab's front; grey "wings" edged in red either side of the headlight; the number in black on
+  the cab's side, in lit boards on the nose's flanks, small in yellow at the rear. ASSUMED: that the F7s of 1949-50
+  wore it unchanged (a dealer's note on a model of 4072-A calls it "the original black/yellow/green scheme", still to be
+  seen in the late 1960s); the builder's stainless grilles left bright; a headlight in the nose door with the
+  oscillating signal light above it; no dynamic brake, no steam generator.
+- *Detail.* Close form 4,060 triangles (B unit 2,990), near 2,400 (1,650), mid 310 (120), far 48 (30). The cab is seen
+  into through clear glass and is lit after dark (ASSUMED inside: two seats, a control stand, the engine room's
+  bulkhead and door); the number boards' figures and both lamps' lenses are lamps; the leading unit shows a headlight's
+  glow and, with "Realistic headlights - other trains", a beam.
+
+**The way car** (`way_car`; kind `FR_CNW_CABOOSE`). The road's name for a caboose. In 1949 they were wooden cars,
+"painted red"; steel cars were first ordered in 1955 (the C&NW Historical Society's answers to questions). Modelled on
+No. 10494, built by the road in 1915 and kept at the Illinois Railway Museum: its sheet gives 38 ft 4 in long, 9 ft 3 in
+wide, 14 ft 6 in high, a wooden body and a cupola "offset towards one end"; its photograph shows upright tongue-and-groove
+boards, two windows towards one end of the side and one near the cupola, the cupola hard against the other end, an arched
+roof carried over the end platforms, truss rods. ESTIMATED from that one photograph by the known length and height: the
+body 30 ft on platforms of 3 ft, each window's place and size, the cupola. ASSUMED: the other side as this one; a black
+roof; the number in white; numbers 10494, 10527 and 10436; cast trucks (the sheet has wooden-beam trucks); markers at
+the cupola end, red to the rear; everything inside. 2,970 / 1,870 / 150 / 36 triangles. Glass in the windows, a lit
+inside after dark, the markers' red glow on the rear of a train.
+
+**Whose tracks, and the courses** (`tools/build_cnw_paths.py`, `src/gen/cnw_paths.cpp`). The table of side tracks does
+not say whose a track is, and the main line was being surveyed again while this was made, so nothing here is a
+position: the tool names the C&NW's running tracks among the table's by rule and strings them into courses, each from
+one edge of the map to another, written as runs of the table's own points.
+- The New Line and the old main line by the lake: the table's lengths that lie on the map's running tracks named
+  "Milwaukee Subdivision" and "Kenosha Subdivision" (not yard tracks, sidings, spurs or crossovers), from the extracts
+  `tools/build_branches.py` reads. The Skokie branch, which the map no longer has: a track two kilometres long or more
+  that keeps 10 to 45 m to the left of our line and has no overhead (as that builder lays it), and what runs on from
+  its end (the C&NW's own line laid from south of Oakton Street).
+- The tracks are a graph: a track's points in order; tracks sharing an end point; a step sideways of up to 9 m from a
+  track's end to the track beside it; a gap of up to 35 m between two ends in line. An end that meets nothing, is not a
+  second track's stub and lies 600 m or more from both our lines is an edge of the map. Between every two edges that a
+  train can run between without turning, the shortest way is one course and the shortest way that keeps off it is the
+  other. The C&NW ran left-handed on double track ("signaled for normal left hand operation": chicagorailfan.com on
+  the New Line), so each course takes the trains for which it is the left-hand track; the tool prints, for each, that
+  the other track is 3.9 to 4.9 m to its right at three places.
+- As the tracks are now: 14 courses, 216 km: the New Line beside ours from the county line to South Upton (two tracks,
+  19.6 km each way: 28.4 to 39.4 mi), the Skokie branch from south of Oakton Street running on over the New Line beyond
+  Valley (32.4 km: one track for 15.8 km), the lake line at Howard Street and beside the Evanston line (16.9 km), at
+  North Chicago (10.8 km) and from Kenosha to Racine (14.1 km: one track for 10.2), the New Line across ours at 81.9 mi
+  (one track, 10.7 km) and in Milwaukee (3.5 km). Not run: the connection from Tower KO to Lake Bluff (it crosses our
+  line on the level at South Upton), the branch to Harvard at Kenosha, the passenger terminal's approaches in Chicago.
+- The simulator checks the table against the tracks it has (their number, each course's first point and its length)
+  and runs no train if they differ: **run `python3 tools/build_cnw_paths.py` after every run of
+  `tools/build_branches.py`** (2.4 s; it reads `src/gen/branches.cpp`, the same map extracts and `build/route_*`).
+- Three things in the tracks as laid that the courses run across, for whoever lays them next: at Valley the Skokie
+  branch's one track ends between the New Line's two with no switch drawn (a step of 3.3 to 3.5 m, eased over 90 m);
+  north of Tower KO today's map has the second track only in two lengths (two steps onto the other track and off it,
+  so that 570 m is one track for both ways); and each of the lake line's two tracks has a gap of 21 m in the table
+  beside the Evanston line 1.7 km north of Howard Street, where the main line's reach ends.
+
+**The trains** (`src/cnw.h`, `src/cnw.cpp`). No employees' timetable or dispatcher's sheet of 1950 was found, so the
+service is ASSUMED, on what is known of the lines: the New Line was the road's through freight route between Proviso
+and Milwaukee, double track throughout until 1960; the Skokie branch a secondary line by 1950; the lake line carried
+the passenger trains and the freight of the towns along it.
+- **F7s in June 1950: how far a stretch.** The road was far from dieselized (its last steam ran in 1956) and most
+  freights still had 2-8-2s. Sets of F3s (1947) and F7s worked the through freights of the main routes first; on the
+  New Line a set of three is likely on some trains and a stretch on every one. On the Skokie branch and on a way freight
+  of the lake line a pair of F7s is a stretch: those trains more likely had steam. Steam is not modelled.
+- **How many (ASSUMED).** Nine each way in the twenty-four hours over the New Line beside ours; three each way over the
+  Skokie branch, which go on over the New Line north of Valley (so twelve each way pass in Wisconsin); two way freights
+  each way on the lake line. 84 trains a day in all, at the same times every day, by day and night.
+- **How long and how fast (ASSUMED).** A time freight: a set of three and 60 to 105 cars at 40 to 45 mph; a drag: a set
+  of three and 75 to 110 cars at 30 to 33; a Skokie branch train: a pair and 25 to 55 cars at 28 to 32; a way freight: a
+  pair and 10 to 28 cars at 30. The cars are the kinds and paints of `src/freight.cpp` in shares fitted to each train,
+  cars of a kind riding together, three house cars in ten the road's own; a different train every day. A way car at
+  the rear, its cupola end last.
+- **How they run.** A train comes onto the map at its edge at its time, runs its course and leaves at the other edge;
+  only the vehicles on the map are there. Each stands on the course by its two truck centres. The day is planned once
+  so that no two trains are due on track their courses have in common within four minutes of each other, and a train
+  coming to such track while another is on it stands short of it. Where a course crosses our own line on the level
+  (the model has one such place, at 81.9 mi; whether it was a bridge is the survey's question) the C&NW's train
+  stands 35 m short while a train of ours is on the crossing or could be there before it is clear.
+- **Streets.** Where a street with traffic crosses a course on the level (74 places) vehicles wait for a train that is
+  on the crossing or will be in 20 s, and nobody stands on the track: the rule for yard tracks (`src/traffic.cpp`),
+  the courses told to it as further legs. Where the C&NW's track runs through a gated crossing of ours within 26 m
+  of our tracks' middle, our gates come down and the bells ring for its trains too (ASSUMED: one set of gates for
+  both roads). Two faults found and cured there: a vehicle held at our gate stood with its tail on the C&NW's track,
+  3 to 5 m behind the arm, and one queued behind it stood on that track outright; both now stand clear of it, short
+  of it. The trains sound their horn for these streets.
+- **Sound.** What a North Shore freight gives: wheels, joints and frogs, the motors' note from the locomotives, the horn
+  (the Electroliner's air horn's voice). A diesel's own engine note is not made: it wants a new voice in
+  `web/sound.js`, which could not be judged here by ear.
+- **Cost.** A vehicle is drawn in the form its distance asks for, as the standing cars are; beyond 440 m six vehicles'
+  far forms are one mesh (a "rake", made when wanted and let go with its train). A train of 3 units, 102 cars and a way
+  car beside our line at 30.3 mi, its head 15 m from the eye: the frame 948,289 triangles in 228 draws without it,
+  964,537 in 282 with it (16,040 triangles and 48 draws for the vehicles; before the rakes the same train was 106
+  draws). Passing its cars from our cab, 16 m off: 21,258 triangles in 44 draws.
+- **Checked** (`tools/shot.cpp`): `CNWPLAN=157` lists the courses and the day's trains; `CNWDAY=1` runs two days of them
+  with a train of ours each way every 45 minutes (168 trains, at most 4 out at once, no two within 3 m of each other,
+  none on the crossing with a train of ours, 2,410 train-seconds slowing for one); `CNWSTREETS="hour,s,seconds;trip,
+  metres"` runs trains through the road traffic (six runs of five to seven minutes by day and at the evening peak: no
+  vehicle within a train, 10 to 20 standing for each). `CNW_PLACE="trip,metres"` with `SPOTS` or `SPOTW` puts a train
+  where a picture wants it.
+- **Not done, or not right yet.** No steam. No passenger trains on the lake line (the "400"s and the suburban trains,
+  which were most of what ran there). Nothing stands in the C&NW's yards. A train's times are not carried from one
+  stretch of a line to the next (a train seen at North Chicago is not the one seen at Kenosha later). The trains do
+  not slow for curves. A train comes onto the map whole cars at a time at the track's end, which south of Oakton Street
+  is 700 m from our line and elsewhere 1,150 to 1,500 m. The crossings of streets with the C&NW's tracks have no
+  crossbucks or planking of their own where the scene does not draw them.

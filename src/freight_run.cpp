@@ -76,8 +76,8 @@ const int NPOINTS = (int)(sizeof POINTS / sizeof POINTS[0]);
 // the last from CERA Bulletin 107, the others not found), a car empty and what it carries full (box 21 + 45 t and the
 // like), a caboose 18 t. LOAD: how full a job's cars are on the whole (coal north full, its empties home empty, the
 // rest half and half).
-const float TARE[FR_KINDS] = {21000, 24000, 26000, 20000, 22000, 19000, 20000, 18000, 90700, 90700, 59000, 45400};
-const float CARRY[FR_KINDS] = {45000, 36000, 36000, 50000, 45000, 36000, 45000, 0, 0, 0, 0, 0};
+const float TARE[FR_KINDS] = {21000, 24000, 26000, 20000, 22000, 19000, 20000, 18000, 90700, 90700, 59000, 45400, 104300, 104300, 16500};      // (the last three: the C&NW's F7A, F7B and way car, src/cnw.h)
+const float CARRY[FR_KINDS] = {45000, 36000, 36000, 50000, 45000, 36000, 45000, 0, 0, 0, 0, 0, 0, 0, 0};
 const float LOAD[] = {0.55f, 0.55f, 0.55f, 0.55f, 0.5f, 0.5f, 1.0f, 0.0f};
 const char GENERAL_N[] = "a0a1a2a3a0a1b0b1b2b3b4b5b6b7b8b9r0r1g0g1t0t1f0h0h2";
 const char GENERAL_S[] = "b0b1b2b3b4b5b6b7b8b9a0a1r0r1r2g2g3t2t3f1f2h1";
@@ -154,7 +154,7 @@ bool freight_run_takes(int run, double from, double to) {
 const char* freight_run_name(int run) { return RUNS[run].name; }
 double freight_run_mass(int run, double* locos) {
     ready(run); double all = 0, loco = 0;
-    for (int k = 0; k < NCARS[run]; k++) { const int kind = CARS[run][k].kind; const double m = TARE[kind] + LOAD[run] * CARRY[kind]; all += m; if (kind >= FR_LOCO_459) loco += m; }
+    for (int k = 0; k < NCARS[run]; k++) { const int kind = CARS[run][k].kind; const double m = TARE[kind] + LOAD[run] * CARRY[kind]; all += m; if (freight_is_loco(kind)) loco += m; }
     if (locos) *locos = loco;
     return all;
 }
