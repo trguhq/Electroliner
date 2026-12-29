@@ -3,6 +3,7 @@
 #include "line.h"
 #include "tower18.h"
 #include "switch_tower.h"
+#include "switch_stand.h"
 #include "fields.h"
 #include "farm.h"
 #include "navy_camps.h"
@@ -7061,6 +7062,188 @@ static int bumper_form(const RouteData& rd, int ei, bool tail, bool onSteel, dou
     // of wheel stops on the rails, which read as no bumper at all; the owner, 25 December 2026)
     return BUMP_TIMBER;
 }
+// ---- What stands at a switch ----
+// Every switch has what throws its points beside it (the owner, 29 December 2026; src/switch_stand.cpp draws the five
+// forms, docs/DATA.md has the sources). One rule for every track:
+//  - A switch is where a side track's end lies on another track and leaves it gradually: on it within SW_ON at its end,
+//    more than SW_ON off it only after SW_LEAST or more along. (An end that leaves at once is the same track going on, or a
+//    track met at an angle; an end that never leaves is one track drawn twice.) Two ends that make one switch (a track
+//    that divides into two) give one stand: of those whose stands would be within SW_SAME, the first in the list.
+//  - The head block lies SW_BACK before the tracks stand SW_ON apart: about where the points begin; beside our line it
+//    keeps SW_POLE along the track from the overhead's poles and bridge legs and from the signals.
+//  - The stand is on the side away from where the track goes; if another track, a platform or a high-tension tower's legs
+//    (within SW_TOWER of its middle) are in its way there, on the other side; if that is taken too, a low throw half way to the next track where there is room for one; else none. A
+//    machine or a crank is low and near and stands on either side.
+//  - The form: worked from a tower within its reach (SW_TOWERS: by power or by hand), in a running track only; else thrown
+//    by hand: a high stand in a running track on the ground (a main track of ours, another line's or railroad's own track, a
+//    track over SW_THROUGH long that is no yard track), with the push-button indicator where the block signals of 1938
+//    were (Howard Street to within half a mile of North Chicago Junction, main tracks only); a low stand with its lamp at a
+//    switch within SW_BESIDE of a running track of ours, in the wired yard at Harrison Street (as it was drawn there), and in
+//    a running track on the 'L' (south of Howard Street and on the Evanston line; ASSUMED: no photograph found); a ground
+//    throw at every other switch.
+//  - None where the track lies in a street's paving (a tongue switch, thrown with a bar), and none in a lean section.
+const double SW_ON = 0.30, SW_LEAST = 1.5, SW_BACK = 6.0, SW_SAME = 7.0, SW_THROUGH = 1200.0, SW_BESIDE = 9.0, SW_POLE = 2.4, SW_TOWER = 5.5;
+const double SW_BLOCK_1938_END = 41100.0;      // beyond Howard Street: where the automatic signals of 1938 ended, about half a mile short of North Chicago Junction
+enum { SWT_NONE = 0, SWT_POWER, SWT_HAND };
+struct SwTower { const char* name; int works; double reach; };
+// what each tower worked and how far from it [power at Tower 8, Tower 18, Howard, North Water, South Upton and Skokie
+// Junction, levers and pipes at Wilson and Dempster Street: Railway Signaling 1926 and 1935, chicago-l.org; Kenosha, Racine
+// and Ryan guarded crossings of other railroads and worked no switch of ours; every other tower's plant and every reach ASSUMED]
+static const SwTower SW_TOWERS[] = {
+    {"Wilson", SWT_HAND, 230}, {"Dempster", SWT_HAND, 260}, {"Kenosha", SWT_NONE, 0}, {"Racine", SWT_NONE, 0}, {"Ryan", SWT_NONE, 0},
+    {"Howard", SWT_POWER, 380}, {"South Upton", SWT_POWER, 450}, {"Tower KO", SWT_POWER, 260}, {"", SWT_POWER, 200}};
+static const SwTower& sw_tower(const char* name) {
+    for (const SwTower& t : SW_TOWERS) { int k = 0; while (t.name[k] && t.name[k] == name[k]) k++; if (!t.name[k]) return t; }
+    return SW_TOWERS[0];
+}
+struct NearTrack { double d; int id, piece; V3 c, dir; };      // the nearest track's middle line: how far, whose (TrackSeg::id), its piece, the place on it and its way
+// the nearest middle line to w within `reach` at about its height, but for the track `skip`; only: of that track alone (-1: any)
+static NearTrack track_nearest(V3 w, double reach, int skip, int only = -1, int skip2 = -1) {
+    NearTrack o; o.d = reach; o.id = -1; o.piece = -1; o.c = w; o.dir = V3{0, 0, 1};
+    tracks_scan(w.x, w.z, reach, [&](const TrackSeg& g) {
+        if (g.id == skip || g.id == skip2 || (only >= 0 && g.id != only)) return;
+        const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz; if (l2 < 1e-6) return;
+        const double v = m_clamp(((w.x - g.ax) * dx + (w.z - g.az) * dz) / l2, 0, 1), ex = g.ax + dx * v - w.x, ez = g.az + dz * v - w.z, y = g.ay + (g.by - g.ay) * v, d = m_sqrt(ex * ex + ez * ez);
+        if (d < o.d && m_abs(y - w.y) < 1.5) { o.d = d; o.id = g.id; o.piece = g.piece; o.c = V3{g.ax + dx * v, y, g.az + dz * v}; const double l = m_sqrt(l2); o.dir = V3{dx / l, 0, dz / l}; }
+    });
+    return o;
+}
+// the place x metres along a side track from its end ei (tail: its last point), on the straight lines from point to point, and its way there
+static bool chain_along(const RouteData& rd, int ei, bool tail, double x, V3& p, V3& dir) {
+    for (int k = ei;;) {
+        const int nk = tail ? chain_prev(k) : BRANCH_RAILS[k].next; if (nk < 0) return false;
+        const SceneRail& a = BRANCH_RAILS[k]; const SceneRail& b = BRANCH_RAILS[nk];
+        const double dx = b.x - a.x, dz = b.z - a.z, l = m_sqrt(dx * dx + dz * dz);
+        if (x <= l && l > 1e-6) { const double u = x / l, ya = branch_height(rd, a), yb = branch_height(rd, b); p = V3{a.x + dx * u, ya + (yb - ya) * u, a.z + dz * u}; dir = V3{dx / l, 0, dz / l}; return true; }
+        x -= l; k = nk;
+    }
+}
+static double chain_length(int chain) {
+    static float* LEN = nullptr; static int OF = -1, OFG = -1, NCH = 0;
+    if (OF != NBRANCH_RAILS || OFG != LINE_GEN) {
+        if (LEN) el_free(LEN);
+        OF = NBRANCH_RAILS; OFG = LINE_GEN; NCH = 0; for (int i = 0; i < NBRANCH_RAILS; i++) if (CHAIN_OF[i] >= NCH) NCH = CHAIN_OF[i] + 1;
+        LEN = (float*)el_alloc(sizeof(float) * (usize)(NCH + 1)); for (int c = 0; c <= NCH; c++) LEN[c] = 0;
+        for (int i = 0; i < NBRANCH_RAILS; i++) { const SceneRail& a = BRANCH_RAILS[i]; if (a.next < 0) continue; const SceneRail& b = BRANCH_RAILS[a.next]; LEN[CHAIN_OF[i]] += (float)m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z)); }
+    }
+    return chain >= 0 && chain < NCH ? LEN[chain] : 0;
+}
+// what stands at the switch the end ei of a side track makes, if it makes one (sw.o in the world, not yet from an anchor)
+static bool switch_find(const World& w, int ei, bool tail, SwitchStand& sw) {
+    const RouteData& rd = *w.route; const SceneRail& e = BRANCH_RAILS[ei]; if (e.kind & 256) return false;
+    const int self = 10 + CHAIN_OF[ei]; V3 p, dir;
+    if (!chain_along(rd, ei, tail, 0.3, p, dir) || track_nearest(p, 3.0, self).d > SW_ON) return false;
+    double X = -1;
+    for (double x = 0.5; x <= 42.0 && X < 0; x += 0.5) { if (!chain_along(rd, ei, tail, x, p, dir)) break; if (track_nearest(p, 3.0, self).d > SW_ON) X = x; }
+    double xs = m_max(0.6, X - SW_BACK);
+    if (X < SW_LEAST || !chain_along(rd, ei, tail, xs, p, dir)) return false;
+    NearTrack par = track_nearest(p, 3.0, self); if (par.id < 0) return false;
+    V3 t = par.dir; if (dot(t, dir) < 0) t = t * -1.0;
+    {   // beside our line the head block keeps SW_POLE along the track from the overhead's poles and bridge legs and from the signals
+        double s0, l0; route_locate(rd, par.c.x, par.c.z, s0, l0);
+        if (s0 > 1 && s0 < route_length(rd) - 1 && l0 > route_left(rd, s0) - SW_BESIDE && l0 < SW_BESIDE) {
+            double near = 1e9;                                                  // the nearest of them: how far along the line (signed)
+            for (int k = wire_index(s0 - SW_POLE); k < NWIRE && WIRE_S[k] < s0 + SW_POLE; k++) if (m_abs(WIRE_S[k] - s0) < m_abs(near)) near = WIRE_S[k] - s0;
+            for (int k = 0; k < w.scene->nsignals; k++) { const double d = w.scene->signals[k].s - s0; if (m_abs(d) < SW_POLE && m_abs(d) < m_abs(near)) near = d; }
+            if (m_abs(near) < SW_POLE) {
+                const double way = dot(t, route_frame(rd, s0).t) >= 0 ? 1.0 : -1.0;      // along the side track is this way along the line
+                const double back = xs + way * (near - SW_POLE), on = xs + way * (near + SW_POLE);      // the two places SW_POLE from it, along the side track
+                const double lo = 0.4, hi = m_max(lo, X - 1.0); const bool okB = back >= lo && back <= hi, okO = on >= lo && on <= hi;
+                if (okB || okO) {
+                    xs = okB && (!okO || m_abs(back - xs) <= m_abs(on - xs)) ? back : on;
+                    if (!chain_along(rd, ei, tail, xs, p, dir)) return false;
+                    par = track_nearest(p, 3.0, self); if (par.id < 0) return false;
+                    t = par.dir; if (dot(t, dir) < 0) t = t * -1.0;
+                }
+            }
+        }
+    }
+    const V3 r = cross(t, V3{0, 1, 0});
+    V3 pX, dX; if (!chain_along(rd, ei, tail, X + 3.0, pX, dX) && !chain_along(rd, ei, tail, X, pX, dX)) return false;
+    const NearTrack px = track_nearest(pX, 8.0, self, par.id);
+    const double bend = dot(pX - (px.id >= 0 ? px.c : par.c), r) >= 0 ? 1.0 : -1.0;       // the side the track goes off to
+    double s, lat; route_locate(rd, par.c.x, par.c.z, s, lat);
+    const bool byLine = s > 1 && s < route_length(rd) - 1 && lat > route_left(rd, s) - SW_BESIDE && lat < SW_BESIDE;
+    if (byLine && world_track_paved(s)) return false;
+    auto running = [&](int id, int piece) {                               // a running track: no siding, no yard track
+        if (id < 10) return true;
+        const int kind = BRANCH_RAILS[piece >= 0 ? piece : ei].kind;
+        if (kind & (4 | YARD_WIRED | YARD_GRADED)) return false;
+        return (kind & (16384 | 524288 | 1048576)) != 0 || chain_length(id - 10) > SW_THROUGH;
+    };
+    const bool run = running(par.id, par.piece) || running(self, ei);
+    const bool wired = ((e.kind | (par.piece >= 0 ? BRANCH_RAILS[par.piece].kind : 0)) & YARD_WIRED) != 0;
+    const bool el = LINE == LINE_EVANSTON || s < ROUTE_HOWARD + 400 || (e.kind & 1);
+    sw.form = SWS_NONE; sw.indicator = false; sw.pipe = 1;
+    if (run) {                                                             // within a tower's reach?
+        double best = 1e18; int works = SWT_NONE; V3 at = {0, 0, 0};
+        auto tower = [&](const char* name, double x, double z) {
+            const SwTower& tw = sw_tower(name); const double d2 = (x - par.c.x) * (x - par.c.x) + (z - par.c.z) * (z - par.c.z);
+            if (d2 < tw.reach * tw.reach && d2 < best) { best = d2; works = tw.works; at = V3{x, 0, z}; }
+        };
+        for (int k = 0; k < NSWITCH_TOWERS; k++) tower(SWITCH_TOWERS[k].name, SWITCH_TOWERS[k].x, SWITCH_TOWERS[k].z);
+        tower("Tower 18", TOWER18[0], TOWER18[1]);
+        if (works == SWT_POWER) sw.form = SWS_MACHINE;
+        if (works == SWT_HAND) { sw.form = SWS_CRANK; sw.pipe = dot(at - V3{par.c.x, 0, par.c.z}, t) >= 0 ? 1.0 : -1.0; }
+    }
+    if (sw.form == SWS_NONE) sw.form = wired ? SWS_LOW : run ? (el ? SWS_LOW : SWS_HIGH) : byLine && !el ? SWS_LOW : SWS_THROW;
+    const bool low = sw.form == SWS_MACHINE || sw.form == SWS_CRANK;
+    const double reach = low ? 1.55 : el ? 1.80 : 2.30, clear = sw.form == SWS_HIGH ? 2.15 : low ? 1.75 : 1.90;
+    const StationPlat* plats; const int nplats = world_platforms(&plats);
+    auto free_at = [&](V3 q) {
+        if (track_nearest(V3{q.x, par.c.y, q.z}, clear, self, -1, par.id).id >= 0) return false;
+        for (int k = 0; k < w.scene->ntowers; k++) { const SceneTower& tw = w.scene->towers[k]; if ((tw.x - q.x) * (tw.x - q.x) + (tw.z - q.z) * (tw.z - q.z) < SW_TOWER * SW_TOWER) return false; }      // within a high-tension tower's legs
+        double qs, ql; route_locate(rd, q.x, q.z, qs, ql);
+        for (int k = 0; k < nplats; k++) { const StationPlat& pl = plats[k]; if (qs > pl.s0 - 1.5 && qs < pl.s1 + 1.5 && ql > m_min(pl.in, pl.out) - 0.6 && ql < m_max(pl.in, pl.out) + 0.6) return false; }
+        return true;
+    };
+    double side = 0, out = reach;
+    for (int k = 0; k < 2 && side == 0; k++) { const double sd = k ? bend : -bend; if (free_at(par.c + r * (sd * reach))) side = sd; }
+    if (side == 0 && !low) {                                               // between two tracks: a low throw, where they stand far enough apart
+        for (int k = 0; k < 2 && side == 0; k++) {
+            const double sd = k ? bend : -bend; const V3 q = par.c + r * (sd * 3.0);
+            const NearTrack n = track_nearest(V3{q.x, par.c.y, q.z}, 3.5, self, -1, par.id); if (n.id < 0) continue;
+            const double gap = dot(n.c - par.c, r) * sd;
+            if (gap >= 3.5 && gap < 6.6) { side = sd; out = gap / 2; sw.form = SWS_THROW; sw.indicator = false; }
+        }
+    }
+    if (side == 0) return false;
+    sw.indicator = sw.form == SWS_HIGH && par.id < 10 && LINE != LINE_EVANSTON && s > ROUTE_HOWARD + 400 && s < ROUTE_HOWARD + SW_BLOCK_1938_END;
+    if (sw.indicator && !free_at(par.c + r * (side * (out + 0.95)) + t * 0.95)) sw.indicator = false;
+    sw.o = par.c; sw.t = t; sw.out = r * side; sw.reach = out;
+    return true;
+}
+void (*WORLD_SWITCH_SEEN)(V3 at, int form, bool indicator, int end) = nullptr;
+static void build_switch_stands(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    if (LEAN) return;
+    static int* ENDS = nullptr; static int NENDS = 0, OF = -1, OFG = -1;      // every end of a side track that is no dead end: its point twice over, and 1 if it is the track's last
+    if (OF != NBRANCH_RAILS || OFG != LINE_GEN) {
+        if (ENDS) el_free(ENDS);
+        OF = NBRANCH_RAILS; OFG = LINE_GEN; NENDS = 0; int cap = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass) { ENDS = (int*)el_alloc(sizeof(int) * (usize)(cap + 1)); }
+            for (int i = 0; i < NBRANCH_RAILS; i++) {
+                const SceneRail& a = BRANCH_RAILS[i]; if (a.kind & 256) continue;
+                const int pv = chain_prev(i);
+                if (pv < 0 && a.next >= 0) { if (pass) ENDS[NENDS++] = i * 2; else cap++; }
+                if (a.next < 0 && pv >= 0) { if (pass) ENDS[NENDS++] = i * 2 + 1; else cap++; }
+            }
+        }
+    }
+    for (int a = 0; a < NENDS; a++) {
+        const int ei = ENDS[a] >> 1; if (rail_sec(ei) != idx) continue;
+        SwitchStand sw; if (!switch_find(w, ei, (ENDS[a] & 1) != 0, sw)) continue;
+        bool twice = false;
+        for (int b = 0; b < a && !twice; b++) {
+            const int ej = ENDS[b] >> 1; const double dx = BRANCH_RAILS[ej].x - BRANCH_RAILS[ei].x, dz = BRANCH_RAILS[ej].z - BRANCH_RAILS[ei].z;
+            if (dx * dx + dz * dz > 60.0 * 60.0) continue;
+            SwitchStand o; if (switch_find(w, ej, (ENDS[b] & 1) != 0, o)) { const V3 d = o.o - sw.o; twice = d.x * d.x + d.z * d.z < SW_SAME * SW_SAME; }
+        }
+        if (twice) continue;
+        if (WORLD_SWITCH_SEEN) WORLD_SWITCH_SEEN(sw.o + sw.out * sw.reach, sw.form, sw.indicator, ei);
+        sw.o = sw.o - anchor; switch_stand(mb, sw);
+    }
+}
 // Tower 18, the interlocking tower inside the junction at Lake and Wells Streets (taken down in 1969: it stood where the
 // eastbound Lake Street track was then carried through). A two-storey frame building with a hipped roof, a band of
 // windows all round its upper floor, a door at track level and an outside stair to the upper floor (chicago-l.org, Tower
@@ -7101,6 +7284,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         build_junctions_steel(mb, w, idx, anchor);
         tower18_build(mb, nb, fb, idx, anchor, SE.snow);
         switch_towers_build(mb, nb, fb, *w.route, idx, anchor, SE.snow);      // every other switch tower, each from its row of settings (src/switch_tower.cpp)
+        build_switch_stands(mb, w, idx, anchor);                                // what stands at each switch (switch_find)
     }
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
@@ -9629,6 +9813,13 @@ static void build_tile(World& w, int ti, int tj) {
 }
 // (the tools' audit of the water: world.h)
 void (*WORLD_AUDIT_MESH)(int kind, int which) = nullptr; void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands) = nullptr;
+// the tools' list of what stands at each switch from `from` to `to` along the line (tools/shot.cpp, SWITCHES): each is told to WORLD_SWITCH_SEEN
+void world_switches(World& w, double from, double to) {
+    for (int idx = 0; idx < w.nsections; idx++) {
+        if ((idx + 1) * SECTION_LEN <= from || idx * SECTION_LEN >= to) continue;
+        LEAN = false; MeshBuilder mb; tracks_near_build(w, idx); build_switch_stands(mb, w, idx, route_frame(*w.route, idx * SECTION_LEN).p);
+    }
+}
 void world_audit(World& w, double from, double to) {
     const RouteData& rd = *w.route;
     for (int idx = 0; idx < w.nsections; idx++) {

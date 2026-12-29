@@ -12,9 +12,9 @@
 // Plans from the Milwaukee County air photograph of 1951 (shadows give the heights: the sun stood about 28 degrees up in the
 // east); the look from photographs of 1947-1953 on The Trolley Dodger and Don's Depot. Heights, colours and every detail not
 // in those photographs ESTIMATED; see docs/DATA.md. The yard's tracks, their wire and spans are the world's (tools/
-// harrison_yard.py, src/world.cpp); this file adds the buildings and, close to, a switch stand at each of the yard's switches.
+// harrison_yard.py, src/world.cpp), and so is the stand at each of its switches; this file adds the buildings.
 // Detail is geometry and vertex colour only. After dark the shop's windows and doors glow from lamps inside (an opaque
-// vertex's alpha is a lamp's threshold, gfx.h) and each switch stand shows its lamp.
+// vertex's alpha is a lamp's threshold, gfx.h).
 #include "skyline.h"
 #include "lettering.h"
 #include "world.h"
@@ -606,40 +606,8 @@ void west_buildings(MeshBuilder& mb, double share) {
     for (int k = 0; k < 6; k++) { const double v = v1 + 4.0 + k * 4.8; box(mb, u0 + 1.0, u0 + 2.4, v, v + 1.0, dock, dock + 1.1 + 0.3 * hash2(k, 3), K(0.42, 0.36, 0.28), K(0.48, 0.42, 0.33)); }      // freight on the dock
 }
 
-// ---- switch stands ----
-// at the points of every switch in the yard (each of its tracks' first point lies on the track it leaves): a ground throw on
-// its long head-block timbers beside the points, the side away from where the track goes, with its target and its lamp (lit
-// after dark) [the stands' form from photographs of the yard's ladder, 1948-1950s; their places follow the tracks]
-void switch_stands(MeshBuilder& mb) {
-    for (int i = 0; i < NBRANCH_RAILS; i++) {
-        const SceneRail& p = BRANCH_RAILS[i];
-        if (!(p.kind & 262144) || p.next < 0 || (i > 0 && BRANCH_RAILS[i - 1].next == i)) continue;      // the first point of a yard track
-        int k = i, st = 0;
-        while (st < 2 && BRANCH_RAILS[k].next >= 0) { k = BRANCH_RAILS[k].next; st++; }
-        const SceneRail& q = BRANCH_RAILS[p.next]; const SceneRail& r = BRANCH_RAILS[k];
-        V3 t = normalize(V3{q.x - p.x, 0, q.z - p.z}); const V3 side = cross(t, UP);
-        const double bend = dot(V3{r.x - p.x, 0, r.z - p.z}, side);                  // which way the track draws off
-        const V3 at = V3{p.x, p.y, p.z} + t * 1.6 + side * (bend > 0 ? -2.3 : 2.3);
-        const V3 o = V3{at.x - WX, at.y - WG, at.z - WZ};
-        const V3 sd = side * (bend > 0 ? -1.0 : 1.0);
-        auto bx = [&](V3 c, double hx, double hz, double y0, double y1, Col col) {
-            const V3 ax = t * hx, az = sd * hz;
-            const V3 a = c + ax * -1.0 + az * -1.0, b2 = c + ax + az * -1.0, c2 = c + ax + az, d = c + ax * -1.0 + az;
-            const V3 lo = {0, y0, 0}, hi = {0, y1, 0};
-            face(mb, a + lo, b2 + lo, b2 + hi, a + hi, col, az * -1.0); face(mb, d + lo, c2 + lo, c2 + hi, d + hi, col, az);
-            face(mb, a + lo, d + lo, d + hi, a + hi, scale(col, 0.85), ax * -1.0); face(mb, b2 + lo, c2 + lo, c2 + hi, b2 + hi, scale(col, 0.85), ax);
-            face(mb, a + hi, b2 + hi, c2 + hi, d + hi, scale(col, 1.1), UP);
-        };
-        bx(o + sd * -0.9, 0.18, 1.9, -0.32, -0.12, K(0.24, 0.19, 0.14));                     // the head-block timbers
-        bx(o + t * 0.6 + sd * -0.9, 0.18, 1.9, -0.32, -0.12, K(0.24, 0.19, 0.14));
-        bx(o, 0.22, 0.22, -0.12, 0.25, K(0.16, 0.16, 0.17));                                  // the stand
-        bx(o, 0.03, 0.03, 0.25, 1.05, K(0.16, 0.16, 0.17));                                   // its spindle
-        bx(o + V3{0, 0, 0}, 0.02, 0.24, 0.80, 1.00, K(0.62, 0.10, 0.08));                    // the target, red across the track
-        bx(o + t * 0.02, 0.24, 0.02, 0.80, 1.00, K(0.15, 0.40, 0.20));                       // ... and green along it
-        bx(o, 0.07, 0.07, 1.05, 1.22, K(0.95, 0.85, 0.55, 0.0));                             // its lamp
-        bx(o + sd * 0.35, 0.03, 0.35, 0.18, 0.24, K(0.16, 0.16, 0.17));                      // the throw lever, down
-    }
-}
+// (The stand at each of the yard's switches is the world's now, as every switch's is: src/world.cpp, switch_find, draws the
+// low stand with its target and lamp that stood here, by src/switch_stand.cpp.)
 // the yard rails' height near (x, z) over the anchor's ground (none within reach: `def`)
 double rails_at(double x0, double x1, double z0, double z1, double def, bool lowest = false) {
     double sy = 0, lo = 1e9; int n = 0;
@@ -682,5 +650,4 @@ void harrison_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, 
     material_yard(mb, fls - 0.5);
     north_building(mb, share * 0.6);
     west_buildings(mb, share * 0.6);
-    if (close) switch_stands(mb);
 }

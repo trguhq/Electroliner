@@ -774,6 +774,43 @@ def split_at_runs(p):
             nxt += [np.vstack([q[:i + 1], [m]]), np.vstack([[m], q[i + 1:]])]
         out = nxt
     return [q for q in out if len(q) >= 2 and np.linalg.norm(q[-1] - q[0]) > 0.5]
+# A street does not end on the track. Today's map has streets that run on into a street since laid on our roadbed (the cross
+# streets of 30th Avenue, Kenosha): that street is left out below, and what is left of the other ended in the middle of the
+# tracks (the owner, 29 December 2026: "road goes halfway across tracks", at 60.45 mi after the line was laid on the
+# photographed roadbed). Where a street's end lies within RAIL_ON of our line and no other street that is kept carries on
+# from it, the street is cut back to RAIL_END from the line: a dead end at the railroad's fence, as in 1950; one that is
+# wholly within RAIL_END goes. North of Howard and short of the Milwaukee streets, as the roadbed rule below (the same test of
+# "laid on the roadbed", here for a way as a whole). Bridges and tunnels are not touched.
+RAIL_ON = 6.6; RAIL_END = 11.0
+def _rail_own(s_): return bool(HOWARD + 300 < s_ < min(meta['street0'] - 150, SPLIT) or (meta.get('cta_end') and s_ > meta['cta_end'] + 30 and not in_line_street(s_, 30)))
+def _on_bed(w_):
+    p_ = w_['xz']; q_ = np.vstack([p_[i_] + (p_[i_ + 1] - p_[i_]) * t_ for i_ in range(len(p_) - 1) for t_ in (0, 0.5)] + [p_[-1]]); s_, d_ = locate(q_); on_ = d_ < 8.0
+    return bool(d_.min() < 40 and _rail_own(float(np.median(s_))) and on_.mean() > 0.6 and s_[on_].max() - s_[on_].min() > 40)
+_rail_gone = set(); rail_cut = 0
+_rk_ = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('area') != 'yes' and len(w['xz']) >= 2
+        and not ((w['tags'].get('name') in NOT_IN_1950 and id(w) not in _found_streets) or w.get('id') in WAYS_NOT_IN_1950)]
+_rk_ = [w for w in _rk_ if locate(w['xz'])[1].min() < 60 and not _on_bed(w)]
+if _rk_:
+    _rt = cKDTree(np.vstack([w['xz'] for w in _rk_])); _rw = np.concatenate([np.full(len(w['xz']), i_) for i_, w in enumerate(_rk_)])
+    for i_, w in enumerate(_rk_):
+        if w['tags'].get('bridge') not in (None, 'no') or w['tags'].get('tunnel') not in (None, 'no') or ROADS[w['tags']['highway']][0] > 3: continue
+        for end_ in (0, -1):
+            p_ = w['xz']
+            if id(w) in _rail_gone or len(p_) < 2: break
+            es_, ed_ = locate(p_[end_])
+            if ed_[0] > RAIL_ON or not _rail_own(float(es_[0])): continue
+            if any(_rw[j_] != i_ for j_ in _rt.query_ball_point(p_[end_], 3.5)): continue      # another street carries on from here
+            q_ = p_[::-1] if end_ == 0 else p_                                               # (the end last)
+            keep_ = None
+            for k_ in range(len(q_) - 1, 0, -1):                                              # back from the end to where it stands RAIL_END from the line
+                a_, b_ = q_[k_ - 1], q_[k_]; smp_ = a_ + (b_ - a_) * np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 0.5) + 1))[:, None]
+                far_ = np.flatnonzero(locate(smp_)[1] >= RAIL_END)
+                if len(far_): keep_ = np.vstack([q_[:k_], smp_[far_[-1]]]) if far_[-1] > 0 else q_[:k_]; break
+            rail_cut += 1
+            if keep_ is None or len(keep_) < 2 or np.linalg.norm(np.diff(keep_, axis=0), axis=1).sum() < 6.0: _rail_gone.add(id(w)); print('  a street that ended on the track, all of it within %.0f m of the line: left out (%s, %.2f mi)' % (RAIL_END, w['tags'].get('name'), es_[0] / 1609.344)); break
+            w['xz'] = keep_[::-1].copy() if end_ == 0 else keep_
+            print('  a street that ended on the track cut back to the railroad\'s fence: %s, %.2f mi' % (w['tags'].get('name'), es_[0] / 1609.344))
+print('streets that ended on the track: %d cut back or left out' % rail_cut)
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
 _new_pieces = {}        # id(points): points, the road pieces of the ways restored, moved or made for the bridges over water
@@ -786,6 +823,7 @@ for w in list(ways.values()) + _ghosts:
     ghost = id(w) in _bridge_gone                                        # (road bridges over water, above: left out, but what was drawn of it before is noted)
     if ghost and id(w) in _no_ghost: continue
     if (t.get('name') in NOT_IN_1950 and id(w) not in _found_streets) or w.get('id') in WAYS_NOT_IN_1950: continue      # (a name of NOT_IN_1950 is today's street; one of that name laid from data/found_1950.json is the street as it ran then: Searle Parkway, Skokie, 165 m of it east of Niles Avenue and no crossing)
+    if id(w) in _rail_gone: continue                                     # ended on the track, and nothing of it beyond the railroad's fence (above)
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     if np.all(np.hypot(*(w['xz'] - VIADUCT_2002).T) < 75): continue    # and the curves of the junction about that roundabout
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])

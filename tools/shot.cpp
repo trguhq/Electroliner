@@ -182,6 +182,18 @@ static double ground(double x, double z) {
     }
     return y;
 }
+// SWITCHES=a,b: what stands at each switch from a to b metres along the line (src/world.cpp, switch_find): a row a stand, and how many of each form
+static const RouteData* SW_RD = nullptr; static int SW_N[8]; static bool SW_TELL = true;
+static void switch_seen(V3 at, int form, bool ind, int end) {
+    static const char* nm[8] = {"none", "high stand", "low stand", "ground throw", "machine", "crank", "", ""};
+    double ss, ll; route_locate(*SW_RD, at.x, at.z, ss, ll); SW_N[form & 7]++; if (ind) SW_N[7]++;
+    if (SW_TELL) printf("switch %.3f mi (s %.1f) %+.1f m: %s%s (end %d, x %.1f z %.1f)\n", ss / 1609.344, ss, ll, nm[form & 7], ind ? " with indicator" : "", end, at.x, at.z);
+}
+static int switches(Sim& s) {
+    double a = 0, b = 0; sscanf(getenv("SWITCHES"), "%lf,%lf", &a, &b); SW_RD = s.world.route; SW_TELL = !getenv("SWITCHES_COUNT"); WORLD_SWITCH_SEEN = switch_seen; world_switches(s.world, a, b); WORLD_SWITCH_SEEN = nullptr;
+    printf("stands from %.0f to %.0f m: %d high (%d with the indicator), %d low, %d ground throws, %d machines, %d cranks\n", a, b, SW_N[1], SW_N[7], SW_N[2], SW_N[3], SW_N[4], SW_N[5]);
+    return 0;
+}
 // STANDOFF=s0,s1[,least]: how far the ground as asked for (world_stand: what fences, walls, poles and trees are stood on) lies over the ground as drawn, which is cut down to the streets
 // and the other tracks: the railroad's fence, post by post; the farms' fences; the walls behind the platforms; the strip itself on a net of 5 m, and the wide ground beyond it on one of 20 m. Each run of `least` metres (0.3) or more is listed
 static int standoff(Sim& s) {
@@ -1236,6 +1248,7 @@ int main(int argc, char** argv) {
     }
     if (getenv("BURIED")) return rb::run(s);
     if (getenv("STANDOFF")) return rb::standoff(s);
+    if (getenv("SWITCHES")) return rb::switches(s);
     if (getenv("INWATER")) return rb::inwater(s);
     if (getenv("STREETGRADES")) {   /* every street as drawn: its number, its ends' levels, its steepest piece (over 4 m or more) and where that is */
         const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; const int total = sc.roadSec[sc.nsec]; static Vec<V3> q; bool br = false, ov = false;

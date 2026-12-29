@@ -102,6 +102,10 @@ const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern con
 // coordinates, with its corners' colours. world_audit builds every section's ground and water and every tile of far ground
 // within reach of the track once, for that, and keeps none of it.
 extern void (*WORLD_AUDIT_TRI)(V3 a, V3 b, V3 c, Col ca, Col cb, Col cc, int kind);
+// (the tools' list of the switch stands, tools/shot.cpp SWITCHES) While WORLD_SWITCH_SEEN is set, each stand a section builds is told to it:
+// where it stands, its form (switch_stand.h), whether it has the indicator, and the side track's end that makes the switch.
+extern void (*WORLD_SWITCH_SEEN)(V3 at, int form, bool indicator, int end);
+struct World; void world_switches(World& w, double from, double to);
 // (`from` and `to`: only what lies beside this much of the line; the farm land's check, tools/shot.cpp FIELDCHECK, asks for
 // a stretch, for word of each mesh as it begins, tiles as well as sections, and for the rows of its crops)
 void world_audit(World& w, double from = -1e30, double to = 1e30);

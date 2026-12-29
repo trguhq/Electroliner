@@ -14602,3 +14602,81 @@ The owner, riding north in the cab on the test page: "dig out street under bridg
 **Tool modes** (`tools/shot.cpp`): `STREETLEVELS=1`, every street as drawn, point by point, for comparing two builds of the engine; `BURIED_SHOW=street` with `BURIED`, that street place by place against the ground as drawn over it.
 
 **What the publish needs.** Nothing to generate: the change is in the engine alone and follows the spans and the scene's streets as they are built. To look at after the scene is built again: Northwestern Avenue from the cab both ways (no wall across the street, no ground through the roadway), and `STREETGRADES=1` for any street near a bridge steeper than 15 per cent. To drive: Racine to Harrison Street (the street's level under the bridge is the same as before; its cut is longer), and the quick tests. No tests were run here.
+
+## What stands at a switch (29 December 2026; on the work branch, not yet published)
+
+The owner asked whether every switch of the North Shore Line should have a machine, a handle or an indicator beside it, and
+said: "if switch stands are appropriate, yes". Until now only the yard at Harrison Street had stands (src/harrison.cpp).
+Every switch now has what throws its points, by one rule for every track (src/world.cpp, `switch_find`; the forms are
+drawn by src/switch_stand.cpp). Nothing is listed by hand.
+
+**What was found (research of 29 December; all read on the web, no rule book or employee timetable found):**
+- *Railway Signaling*, June 1938, "North Shore Installs Automatics" (Howard Street to North Chicago): "Each main-line
+  hand-throw switch in the territory is equipped with a Union push button light-type indicator. When a trainman desires to
+  operate one of these switches, he pushes the button and if the track in approach to the switch is unoccupied, the
+  indicator lens will be illuminated." Fifty-five of them, on crossovers and turnouts. Its photograph (p. 343): a column
+  stand with a domed base on two long head-block timbers, a circuit controller's box on the same timbers, and the indicator,
+  a small lamp unit on a pipe post on a concrete block. About half a mile at North Chicago Junction was left unsignalled.
+  https://jonroma.net/media/signaling/railway-signaling/1938/North%20Shore%20Installs%20Automatics.pdf
+- Photographs: North Chicago Junction (1955 or earlier, and June 1961) and the Racine quarry siding (19 April 1959): a high
+  stand with a ground lever, a red arrow-shaped vane (pointed one end, fish-tailed the other) before a dark round disc at
+  about 2.1 m and a four-lens lamp at about 2.7 m (heights scaled from a man standing by: ESTIMATED), red and green lenses.
+  Highwood yard, 15 April 1950: a low ground throw on two long timbers, no target and no lamp. A low stand with a lamp,
+  about 1 m, beside the main at North Chicago Junction. (The Trolley Dodger: misc211, aac524, misc199, aac975.)
+- *Railway Signaling*, August 1926, "North Shore Line Installs Two Electric Interlockers": at South Upton and at Skokie
+  Junction "Switches and derails are operated by Union Style-M, 110-volt d.c. machines"; at Dempster Street a "24-lever ...
+  mechanical plant ... to handle a double-track junction and two crossovers".
+  https://jonroma.net/media/signaling/railway-signaling/1926/North%20Shore%20Line%20Installs%20Two%20Electric%20Interlockers.pdf
+- The 'L': *Railway Signaling*, February 1935 (Tower 8: electro-pneumatic switch-and-lock movements, dwarf signals);
+  chicago-l.org (Tower 18 electro-pneumatic, "the pneumatic switch cylinder at trackside just to the left of the points";
+  Howard electro-pneumatic from 1923; Wilson mechanical, "long rods without power assistance"; North Water all-electric).
+  https://jonroma.net/media/signaling/railway-signaling/1935/New%20Interlocking%20in%20the%20Chicago%20Loop.pdf
+  https://www.chicago-l.org/operations/towers/tower18.html https://chicago-l.org/operations/towers/wilson.html
+  https://www.chicago-l.org/operations/towers/north_water.html https://www.chicago-l.org/operations/yards/howard.html
+- Fan lists (unverified) have Kenosha an automatic interlocking from 1947 and Racine and Ryan towers at crossings of other
+  railroads: https://www.chicagorailfan.com/towercnn.html https://www.chicagorailfan.com/towercmr.html
+- Not found: spring switches, electric locks, the stands' maker, whether the lamps were lit in 1950 and which colour was
+  the normal one, the form of a hand-thrown switch's stand on the 'L' about 1950, what the Racine and Ryan towers worked.
+
+**The rule.**
+- A switch is where a side track's end lies on another track (within 0.3 m) and leaves it gradually (0.3 m off only after
+  1.5 m or more). An end that leaves at once is the same track going on, or a track met at an angle; one that never leaves
+  is a track drawn twice. Where two ends make one switch, one stand.
+- The head block lies 6 m before the tracks stand 0.3 m apart (about where the points begin); beside our line it keeps
+  2.4 m along the track from the overhead's poles and bridge legs and from the signals.
+- The stand is on the side away from where the track goes; if another track, a platform or a high-tension tower's legs are
+  in the way, on the other side; if both are taken, a low throw half way to the next track where the tracks stand 3.5 m
+  apart or more; else none. A machine or crank is low and near (1.55 m out).
+- The form: within a tower's reach, a running track's switch is worked from it: a machine (Tower 8, Tower 18, Howard,
+  North Water, South Upton, Skokie Junction: sourced; every other 'L' tower: ASSUMED) or a crank and pipe (Wilson, Dempster
+  Street: "mechanical" sourced, the pipe ASSUMED); Kenosha, Racine and Ryan work none. Each tower's reach (200 to 450 m) is
+  ASSUMED. Else by hand: a high stand in a running track on the ground (a main track of ours, another line's or railroad's
+  own track, a track over 1,200 m long that is no yard track), with the indicator and the circuit controller on our main
+  tracks from Howard Street to half a mile short of North Chicago Junction; a low stand with target and lamp at a switch
+  within 9 m of our running tracks, in the yard at Harrison Street (as drawn there before, now by this rule), and in a
+  running track on the 'L' (south of Howard Street and on the Evanston line; ASSUMED); a ground throw at every other.
+- None where our track lies in a street's paving (Milwaukee: a tongue switch thrown with a bar), and none in a lean section.
+- Lamps: green lenses along the track and red to the sides, lit after dark (ASSUMED: lit, and which colour is normal).
+
+**What it gives** on the main line (`SWITCHES=0,160000 ./build/shot DIR zzzz` lists every one, `SWITCHES_COUNT=1` only the
+count): 172 high stands, 54 of them with the indicator (the article counted 55), 101 low stands, 611 ground throws, 68
+machines, 5 cranks. South of Howard Street: 59 machines, 2 cranks, 75 low stands, 385 ground throws (most of these far
+from our line, in other railroads' yards).
+
+**Left.** Looked at in a dozen places, not at every stand. The high stand's place can differ from the true points by a
+few metres. An indicator is left out where a high-tension tower's legs stand in its place. Not counted on the Evanston
+line. A hand-thrown switch between two running tracks 3.96 m apart gets a low throw, which may not be what stood there.
+
+## A street does not end on the track (29 December 2026; on the work branch, not yet published)
+
+The owner, riding 0.3.16: "14.75 or so road goes halfway across tracks" (14.75 mi from Edison Court: 60.45 mi, 0.3 mi south
+of Kenosha's station). 67th Street's stub from the east ended on the southbound track. Today's map has it run on into
+30th Avenue, which lies on our roadbed and is left out as laid since the line closed; until the line was moved onto the
+photographed roadbed (0.3.15) the stub's end fell short of the track as it then lay.
+The rule (tools/build_scene.py, before the streets are laid): where a street's end lies within 6.6 m of our line and no
+other street that is kept carries on from it, the street is cut back to 11 m from the line, a dead end at the railroad's
+fence as in 1950; one wholly within 11 m goes. North of Howard Street and short of the Milwaukee streets; bridges and
+tunnels are not touched. It cut two: 67th Street (60.45 mi) and a nameless piece at 42.33 mi. A check over the finished
+scene (every street end on the track bed with nothing carrying on) finds no street left between Howard Street and
+Milwaukee; a paved yard 28 m wide at 46.11 mi, not a street, ends 5.8 m east of the line and is left.
+The Evanston line's scene was not rebuilt.
