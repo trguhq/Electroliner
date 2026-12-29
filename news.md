@@ -5,7 +5,7 @@ Version 0.3.x series includes:
 * new sounds for the trains
 * localization to dialogs and OSD help
 * track alignment improved to be accurate to 1950
-* detailed landmark models
+* additional detailed landmark models
 * additional road vehicles
 * flying chase camera mode that defaults to orbit the train motorman's position
 * clickable knobs and switches in Electroliner cab (not throttle or brake yet)
