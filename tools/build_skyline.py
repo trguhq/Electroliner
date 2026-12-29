@@ -143,7 +143,13 @@ for bi, b in enumerate(data):
         rows.append((x + ox, z + oz, 0.0, top, e1 - e0, s1 - s0, SHAPES['campus'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))
         continue
     if 'Milwaukee terminal' in b['name']: moved = 0.0      # the head house stands across the end of the stub tracks, at the bumpers (the 1951 air photograph): not pushed aside
-    elif (b.get('depot') or {}).get('style'): moved = 0.0  # a station placed against its platform (its canopy reaches to the platform's edge): not pushed aside
+    elif (b.get('depot') or {}).get('style'):
+        # a station placed against its platform (its canopy reaches to the platform's edge): not pushed aside. It stands as far from our track as it
+        # was placed ("from_track_m": its middle, metres to the right of the northbound track), wherever the line is re-laid: its place was worked out
+        # from the line, and when that moved 11 m at Racine the depot stood on the tracks (the owner, 29 December 2026)
+        moved = 0.0; ft = b['depot'].get('from_track_m')
+        if ft is not None:
+            q = np.array([x, z]); kc = int(((q - line) ** 2).sum(1).argmin()); x, z = (line[kc] + tan[kc] * float((q - line[kc]) @ tan[kc]) + rgt[kc] * float(ft)).tolist()
     else: x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
     if moved > 0.5: print('  moved %.0f m clear of the tracks: %s' % (moved, b['name'][:50]))
     walls = col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])); crown = col(b.get('colours', {}).get('crown', b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])))

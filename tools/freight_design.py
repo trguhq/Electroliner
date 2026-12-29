@@ -18,6 +18,12 @@ A track's design is a list of corners. Each is a place and, for an inner corner,
     ["sl", s, lat]                 s metres along our line, lat metres to the right of our northbound track
     ["sl", s, "sb", d]             the same, d metres to the right of our southbound track
     ["on", "<track>", along]       the point `along` metres from the start of a track already drawn (negative: from its end)
+    ["meet", "<track>", lat]       where a track already drawn (another railroad's, fixed on the map) passes lat metres to the right of our
+    ["meet", "<track>", "sb", d]   northbound track, or d metres to the right of our southbound; with one more number, the point that many
+                                   metres further along that track (negative: back towards its start). For a track of ours that runs beside
+                                   our line and turns off along another railroad's: measured so, it keeps its distance from our line when the
+                                   line is re-laid (a length along the other's track, "on", does not: Racine's interchange slewed across the
+                                   southbound main when the line moved 10 m west, 29 December 2026)
     ["off", "<track>", along, d]   the same, d metres to its right
     ["xz", x, z]                   world metres (x east, z south)
     ["ll", lat, lon]
@@ -53,6 +59,12 @@ class Line:
     def dir(self, s):
         k = s / self.STEP; i = int(k); u = k - i; t = self.tan[i] * (1 - u) + self.tan[i + 1] * u
         return t / np.linalg.norm(t)
+    def where(self, p):
+        """a world point as s along our line and lat to the right of the northbound track"""
+        if not hasattr(self, '_tree'):
+            from scipy.spatial import cKDTree
+            self._tree = cKDTree(self.line)
+        i = int(self._tree.query(p)[1]); v = np.asarray(p, float) - self.line[i]; return i * self.STEP + float(v @ self.tan[i]), float(v @ self.right[i])
     def proj(self, lat, lon): return np.array([math.radians(lon - self.meta['lon0']) * self.meta['RN'] * self.cos, -math.radians(lat - self.meta['lat0']) * self.meta['RM']])
     def unproj(self, p): return (self.meta['lat0'] + math.degrees(-p[1] / self.meta['RM']), self.meta['lon0'] + math.degrees(p[0] / (self.meta['RN'] * self.cos)))
 
@@ -104,6 +116,13 @@ def corner(L, done, c):
     if k == 'sl': return L.at(c[1], L.sb(c[1]) + c[3]) if c[2] == 'sb' else L.at(c[1], c[2])
     if k == 'on': return at_along(done[c[1]], c[2])[0]
     if k == 'off': p, t = at_along(done[c[1]], c[2]); return p + np.array([-t[1], t[0]]) * c[3]
+    if k == 'meet':
+        q = done[c[1]]; sb = c[2] == 'sb'; want = float(c[3] if sb else c[2]); more = float(c[4] if sb and len(c) > 4 else c[3] if not sb and len(c) > 3 else 0.0)
+        w = [L.where(v) for v in q]; f = np.array([lat - (L.sb(s) if sb else 0.0) - want for s, lat in w]); far = np.array([abs(lat) for s, lat in w]); a = arc_len(q)
+        x = [j for j in range(len(q) - 1) if f[j] * f[j + 1] <= 0 and max(far[j], far[j + 1]) < 60]
+        if not x: raise ValueError('%s does not pass %.2f m beside our %s track' % (c[1], want, 'southbound' if sb else 'northbound'))
+        j = min(x, key=lambda j: far[j]); u = f[j] / (f[j] - f[j + 1]) if f[j] != f[j + 1] else 0.0
+        return at_along(q, max(a[j] + (a[j + 1] - a[j]) * u + more, 0.0))[0]
     if k == 'xz': return np.array(c[1:3], float)
     if k == 'll': return L.proj(c[1], c[2])
     raise ValueError(k)
@@ -132,8 +151,18 @@ def draw(L, place, done=None):
         done[t['name']] = fillet(V, R)
     return done
 
+FOUL = 3.3; LEAD = 90.0     # nearer than FOUL to a main track's middle a train on it is struck; a turnout has cleared it LEAD along the track from its switch (either end of a track is one, or a stub's end)
+def foul(L, p):
+    """where a drawn track runs along one of our main tracks within FOUL of its middle, away from the switch it leaves or joins it by: the faults, in words"""
+    w = np.array([L.where(q) for q in p]); a = arc_len(p); d = np.gradient(p, axis=0); d /= np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+    along = np.array([abs(float(d[i] @ L.dir(min(max(w[i, 0], 0.0), (len(L.line) - 2) * L.STEP)))) > 0.94 for i in range(len(p))]); out = []
+    for name, off in (('northbound', w[:, 1]), ('southbound', w[:, 1] - np.array([L.sb(min(max(s, 0.0), (len(L.line) - 2) * L.STEP)) for s in w[:, 0]]))):
+        bad = along & (np.abs(off) < FOUL) & (a > LEAD) & (a < a[-1] - LEAD)
+        if bad.any(): i = np.flatnonzero(bad); out.append('runs within %.1f m of the %s main for %.0f m, about s = %.0f to %.0f m, away from its switch' % (float(np.abs(off[i]).min()), name, len(i) * float(a[-1]) / max(len(p) - 1, 1), w[i, 0].min(), w[i, 0].max()))
+    return out
+
 def main():
-    L = Line(); check = '--check' in sys.argv
+    L = Line(); check = '--check' in sys.argv; faults = []
     for f in PLACES:
         fn = os.path.join(ROOT, f)
         if not os.path.exists(fn): continue
@@ -148,10 +177,14 @@ def main():
         g = place.get('ground')
         if g and g.get('poly_design'): g['poly'] = [[round(v, 7) for v in L.unproj(corner(L, done, list(c)))] for c in g['poly_design']]
         print('%-38s %2d tracks drawn, %5.0f m; the points on file were within %.2f m of these' % (f, n, sum(arc_len(done[t['name']])[-1] for t in place['tracks'] if 'design' in t or 'parallel' in t), worst))
+        for t in place['tracks']:                              # a track that runs along ours keeps clear of both main tracks, but for the turnout it leaves one by
+            if 'design' not in t and 'parallel' not in t: continue
+            for q in foul(L, done[t['name']]): print('error: %s, %s: %s' % (f, t['name'], q)); faults.append(q)
         for q in NOTES: print('    ' + q)
         del NOTES[:]
         if not check:
             with open(fn, 'w') as o: json.dump(place, o, indent=1); o.write('\n')
+    if faults: sys.exit('%d designed tracks foul a main track: the design leans on a place that the line has moved away from (see "meet" above)' % len(faults))
 
 if __name__ == '__main__':
     main()

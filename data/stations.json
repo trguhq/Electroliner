@@ -39,6 +39,7 @@
   "depot": {
    "front": "north",
    "style": "zion",
+   "from_track_m": 9.0,
    "board": "ZION"
   }
  },
@@ -80,6 +81,7 @@
   "depot": {
    "front": "north",
    "style": "edison",
+   "from_track_m": 8.8,
    "board": "EDISON COURT"
   }
  },
@@ -120,6 +122,7 @@
   "depot": {
    "front": "north",
    "style": "ncj",
+   "from_track_m": 8.5,
    "board": "NORTH CHICAGO JCT."
   }
  },

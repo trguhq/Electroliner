@@ -13749,11 +13749,15 @@ Where a re-laid corner turns a little more than it did, that tool now draws the 
 these: no farm fences, two culverts 13 and 19 m off the track, a kink on the Mundelein connection; the quick check found
 all three):
 
-1. `tools/build_route.py`, `tools/freight_design.py`, `tools/build_branches.py`, `tools/build_freight_moves.py`,
-   `tools/build_cnw_paths.py`, `tools/build_scene.py`, `tools/build_timetable.py`, in that order;
-2. `tools/trace_fields.py` (the stretches whose streets changed traced again first, then the joining run),
-   `tools/build_culverts.py` (the culverts' places on the track), `make towers` (the switch towers against the tracks as
-   drawn), `tools/field_fences.py` (last: it reads the fields, the streets, the farms and the side tracks);
+1. `tools/build_route.py`, `tools/freight_design.py` (it stops if a designed track runs in a main track), `tools/build_skyline.py`
+   (no landmark on the tracks; the depots at their distance from the track), `tools/build_branches.py`,
+   `tools/build_freight_moves.py`, `tools/build_cnw_paths.py`, `tools/build_scene.py`, `tools/build_timetable.py`,
+   `tools/build_placards.py`, in that order;
+2. `tools/trace_fields.py trace` for EVERY stretch of fields the moved line or a moved side track passes through (not only
+   those whose streets changed: the second test copy, 0.3.15, had the track through fields, fences beside their fields and
+   trees in the track on nine stretches), then `tools/trace_fields.py` (the joining run), `tools/build_culverts.py` (the
+   culverts' places on the track), `make towers` (the switch towers against the tracks as drawn), `tools/field_fences.py`
+   (last: it reads the fields, the streets, the farms and the side tracks);
 3. `make maps`, `make freightjson`, then the native programs and `./build/test quick` BEFORE the web build is published
    anywhere. `tools/farmsteads.py` and `tools/navy_camps.py` came out unchanged by a moved line.
 
@@ -14437,3 +14441,60 @@ it to Electroliner Simulator 1950". So the change stands as first built.
   is a name and is not translated.
 - **The game's own lettering is untouched**: the script on the cars' sides in the 3D scene is as it was.
 
+
+## What leaned on the line as it lay before: fields, fences, depots, Racine's interchange (29 December 2026)
+
+Version 0.3.15 on the test page had the main line re-laid on eleven stretches (above, "The line on the photographed roadbed") and the
+owner, riding it, found what had not been made again or had been tied to the old place: the track cut through fields at the Lake
+Bluff junction and the fields' fences stood shifted to the side near Birch; trees stood in the track north of Racine; Kenosha's and
+Racine's depots stood on the rails; Racine's interchange was "messed up, cramped, twisted"; and the railroad's own fence was missing
+wherever the Chicago & North Western's track runs beside ours. All of one cause, cured each by its rule:
+
+- **Fields.** After the move only two stretches of fields had been traced again (28.820 and 32.730). The fields are bounded by our
+  own land and by every track, and the woods are fields, so a track that moves runs through a field, a fence or a wood until its
+  stretch is traced again. All 37 stretches were traced again (`tools/trace_fields.py trace`, three at a time, nine minutes), the two
+  about Racine once more after its tracks were re-laid, then the join, the culverts, the towers and the fences. 9,045 fields; the
+  farm fences that a track stood in the way of: 522 m before, none now; our own track: 120 m before, none now. The list of what is
+  made again after the line has moved (above) says so now: every stretch of fields, not only those whose streets changed.
+- **The railroad's own fence beside another railroad** (ASSUMED; the owner: "it's missing everywhere there is a c&nw track parallel
+  to us"). The fence stood only where farm land or woods lie within 9 m of the edge of the railroad's land, so not where another
+  railroad's bed lies beyond it. Now also all along where another railroad's track runs beside ours within 60 m of that edge for
+  150 m or more (`NEIGHBOUR`, `tools/field_fences.py`): 28.2 km on the left going north and 5.4 km on the right. Whether a fence stood
+  between two railroads that ran side by side no source here says; where their lands met it was the line between them.
+- **The railroad's own land** (`right_of_way`, `tools/trace_fields.py`). A siding counted as within the fence only if it lay within
+  14 m of our track, whoever's it was; the sidings laid from the photographs lie at 15 to 19.5 m, so the fence line ran through them
+  and was broken by them (the owner: "no fence on right 2.0 north" of the Lake Bluff junction: the sidings south of Downey's). Now a
+  track that is the railroad's own by its kind (its other lines, its yards, the tracks laid from its plans: `OWN`, as `rail_other`
+  of `src/world.cpp` tells them) lies within the fence out to 26 m, and where another railroad's track runs alongside (within 20
+  degrees of our way) the edge keeps 4 m from its middle, if that leaves 3.3 m to our own outermost track. Before that the C&NW's
+  track lay inside "our land" for 2.7 km north of Northbrook (15 m off, the fence drawn beyond it). The land's width changed on
+  11.2 km of the left side and 4.7 km of the right, nowhere south of Dempster Street. The railroad's fence: 170.0 km in 182
+  stretches (137.7 km in 165); a side track in its way on 1,145 m (7,580 m). `python3 tools/field_fences.py check near=S0,S1`
+  says for every 25 m between two places how wide the land is, what was found beside it and what is in the fence's way.
+- **Depots** (`tools/build_skyline.py`). The landmarks' table had not been made again: its rule that no landmark stands on the
+  tracks would have moved Kenosha's depot, and it did when run (8 m clear: the depot's edge is 7.3 m from our track; it was 8.5).
+  The depots that stand against their platforms (Racine, Zion, Edison Court, North Chicago Junction) are not pushed aside by that
+  rule and were placed by a map position worked out from the line: each now carries `from_track_m` in its record (its middle, metres
+  to the right of the northbound track: -12.8, 9.0, 8.8, 8.5) and stands that far from the track wherever the line is laid.
+  Kenosha's depot is pinned by today's outline of the building (its east wall) and its width is an estimate, so it and the fitted
+  line cannot both be right to the metre: on the photograph of 1956 the roadbed at the depot reads about 2.4 m west of the fitted
+  line and the roof's west edge lies on the fitted northbound track. Left as it is; NOT settled.
+- **Racine's interchange** (`data/racine_interchange_1950.json`, `tools/freight_design.py`). Both interchange tracks were drawn as
+  a straight from a point measured along the Milwaukee Road's track ("on", 321.1 m from its west end: where it met the line 8 m
+  west of our southbound track as the line lay then) to a point beside our line. With our line 10 m further west the straight ran
+  from 7.5 m to 0.5 m west of the northbound track: along and across the southbound main for 142 m. A new corner, "meet": where a
+  track already drawn passes so many metres beside one of our tracks (and, with one more number, the point so far along it from
+  there). The two tracks are measured so now and lie 8.2 to 9.0 m and 7.6 to 8.1 m from the southbound track. The tool now refuses
+  (exit 1, lines beginning "error:") a designed track that runs along a main track within 3.3 m of its middle more than 90 m from
+  either of its own ends; Racine's design as it was fails it on both tracks, every place's design passes. Of the other places only
+  the Nash plant's west siding, Pettibone's west line and Oakton's interchange have fixed corners: the first now converges on our
+  line by 7 m in 680 m (it runs to the plant, which did not move), the others lie where the line did not move.
+- **What the planner did not catch.** `tools/freight_tracks.py --check` and `tools/cera_tracks.py` passed the slewed interchange,
+  and the quick check passed with a depot on the rails: neither asks whether a building stands in a track or a siding runs in a
+  main. The first is the new check above; a measure of every building of the scene against every track found two north of Howard
+  Street within 3 m of a side track's middle (42.86 and 92.97 mi), neither on a main track: NOT acted on.
+- **Found and left for the owner's word.** The re-laid stretches have small bends the old line had not, artefacts of the fit: at
+  South Upton and Lake Bluff six reversals of curve where there were two (bends of 0.5 to 2.9 degrees on radii of 2,000 to 5,500 m
+  between the two real curves), on the approach to Pettibone three for one, at Harrison Street three for one. A metre or two of
+  weave over a few hundred metres; a clean set of straights and curves through the same places would take them out and means the
+  whole chain again.
