@@ -378,6 +378,11 @@ hud.bv_service = 常用
 hud.bv_step = ブレーキ {n}/8
 # The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
 hud.breaker = 遮断器開放：主幹制御器を切に
+# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+hud.bar_throttle = 力行
+hud.bar_brake = ブレーキ
+# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
+hud.bar_breaker = 遮断器開放
 hud.stopped = {station} に停車中
 hud.arrived = {station} に到着
 # How far along the line the train is: 12.34 of 88.90 mi.

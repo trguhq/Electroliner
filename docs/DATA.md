@@ -15274,3 +15274,22 @@ the cab: left so.
 8 m beside the train) written out from the native build and rendered through `web/sound.js` in an offline audio context, each
 voice alone and all together, and the stretches weighed as the ear's A curve does. A frame of the old length (502) still plays as
 before.
+
+### A church first heard, and the phone's readout with the advanced controls (29 December 2026; 0.3.28)
+
+- **A church's first notes.** The owner, 29 December: "if there is christmas music playing when the game starts it will
+  play a couple of extraneous notes at full volume like the intro music used to". A church's bells and music each go
+  through a level set by its distance. The levels began at full (1) and were eased to their true value with a time
+  constant of 0.2 s, so the notes that fell in the first half second after a church was first heard (at the start of a
+  run, in the middle of a piece) were given at up to full level: for the music at 400 m that is 38 dB over (the level
+  there is 0.012). Measured by rendering three churches first heard a minute into a carol (`web/music.js`, the page's
+  own code, in an offline audio context): the loudest tenth of a second of the first two seconds stood 6.0 and 12.1 dB
+  over the piece's later mean at 400 m where the same churches at 120 m gave 3.4 and 5.3 (their first notes came after
+  0.5 s; an earlier one would have been worse). Now the levels of a church first heard are set outright, and eased only
+  afterwards: 3.3 and 4.1 dB at both distances, which is the music's own rise and fall. Nobody has listened.
+- **The readout between the phone's button blocks.** With the advanced controls the right-hand block is a column wider
+  (314 px against 244), and on a phone under about 745 px wide the readout (212 px with the controller's and the
+  brake's state beside the speed) lay over the buttons on both sides of it (at 667 px: change ends, full screen and the
+  timetable card). The page now gives the readout the width left between the blocks (`--hw`, `layout()` in
+  `web/electroliner.js`), and what does not fit beside the speed goes under it. Only with the advanced controls on a
+  phone; nothing else moves.

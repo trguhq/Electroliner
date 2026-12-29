@@ -378,6 +378,11 @@ hud.bv_service = торможение
 hud.bv_step = тормоз {n}/8
 # The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
 hud.breaker = выключатель отключён: контроллер на ноль
+# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+hud.bar_throttle = тяга
+hud.bar_brake = тормоз
+# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
+hud.bar_breaker = выключатель отключён
 hud.stopped = Стоянка: {station}
 hud.arrived = Вы прибыли: {station}
 # How far along the line the train is: 12.34 of 88.90 mi.

@@ -382,6 +382,11 @@ hud.bv_service = hemlun
 hud.bv_step = hemill {n}/8
 # The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
 hud.breaker = aðalrofi opinn: stýrið á núll
+# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+hud.bar_throttle = afl
+hud.bar_brake = bremsa
+# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
+hud.bar_breaker = aðalrofi opinn
 hud.stopped = Stendur við {station}
 hud.arrived = Komin til {station}
 # How far along the line the train is: 12.34 of 88.90 mi.

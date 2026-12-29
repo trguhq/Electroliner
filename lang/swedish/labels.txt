@@ -378,6 +378,11 @@ hud.bv_service = bromsning
 hud.bv_step = broms {n}/8
 # The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
 hud.breaker = huvudbrytaren utlöst: körkontrollern till noll
+# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+hud.bar_throttle = pådrag
+hud.bar_brake = broms
+# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
+hud.bar_breaker = huvudbrytaren utlöst
 hud.stopped = Står vid {station}
 hud.arrived = Framme vid {station}
 # How far along the line the train is: 12.34 of 88.90 mi.

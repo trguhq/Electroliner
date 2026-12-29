@@ -378,6 +378,11 @@ hud.bv_service = bremsen
 hud.bv_step = Bremse {n}/8
 # The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
 hud.breaker = Hauptschalter offen: Fahrschalter auf null
+# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+hud.bar_throttle = Fahren
+hud.bar_brake = Bremse
+# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
+hud.bar_breaker = Hauptschalter offen
 hud.stopped = Halt: {station}
 hud.arrived = Ziel erreicht: {station}
 # How far along the line the train is: 12.34 of 88.90 mi.

@@ -378,6 +378,11 @@ hud.bv_service = servis
 hud.bv_step = fren {n}/8
 # The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
 hud.breaker = kesici açık: kontrolör sıfıra
+# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+hud.bar_throttle = güç
+hud.bar_brake = fren
+# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
+hud.bar_breaker = kesici açık
 hud.stopped = {station} istasyonunda duruyor
 hud.arrived = {station} istasyonuna varıldı
 # How far along the line the train is: 12.34 of 88.90 mi.
