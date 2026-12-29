@@ -19,15 +19,17 @@ WASM     := $(CORE) src/platform_wasm.cpp src/main_wasm.cpp
 WASMOBJ  := $(patsubst %.cpp,build/wasm/%.o,$(WASM))
 NATIVEOBJ := $(patsubst %.cpp,build/native/%.o,$(NATIVE))
 
-all: web/electroliner.wasm web/version.txt web/about.md web/news.md
+TEXTS    := $(patsubst %,web/%,$(wildcard about.md news.md help.md))
+
+all: web/electroliner.wasm web/version.txt $(TEXTS)
 
 # the version shown on the start screen; `make bump` before every push
 web/version.txt: VERSION
 	cp VERSION $@
 
-# the About page shows the about.md at the top of the repository, the News page the news.md; the site is served from web/. Copied every time
+# the About page shows the about.md at the top of the repository, News the news.md, Help the help.md (each if it is there); the site is served from web/. Copied every time
 # (it is edited on GitHub, and on a fresh checkout both files bear the same time, so make could take the copy as current)
-web/about.md web/news.md:
+web/about.md web/news.md web/help.md:
 	cp $(notdir $@) $@
 
 bump:
@@ -101,4 +103,4 @@ clean:
 	rm -rf build/wasm build/test build/shot build/shots
 
 .PHONY: check
-.PHONY: all test shots serve route towers clean bump maps web/about.md web/news.md
+.PHONY: all test shots serve route towers clean bump maps web/about.md web/news.md web/help.md
