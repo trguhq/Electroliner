@@ -1,4 +1,4 @@
-# Electroliner
+# Electroliner Simulator: 1950
 
 A simulator of the North Shore Line (Chicago North Shore and Milwaukee Railroad)
 Electroliner as it ran around 1950. The aim is the whole run, Chicago to Milwaukee,
