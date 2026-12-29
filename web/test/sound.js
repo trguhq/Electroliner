@@ -13,7 +13,7 @@
 'use strict';
 window.ElSound = (() => {
   const HEAD = 18, W = 9, KNOCKS = HEAD + 24 * W, MOTORS = KNOCKS + 1 + 3 * 24, MOTOR_W = 6, BUZZER = MOTORS + 1 + MOTOR_W * 32, FAN = BUZZER + 1;      // (SND_HEAD, SND_W, SND_KNOCKS, SND_MOTORS, SND_MOTOR_W in src/sim.h)
-  const POINTS = FAN + 1, POINT_HOW = FAN + 2, POINT_ARC = FAN + 3, CYL_IN = FAN + 4, CYL_OUT = FAN + 5, POINTS_WRAP = 4096;      // (SND_POINTS .. SND_AIR_OUT: the controller's points and the brake's air)
+  const POINTS = FAN + 1, POINT_HOW = FAN + 2, POINT_ARC = FAN + 3, CYL_IN = FAN + 4, CYL_OUT = FAN + 5, PUMP_ON = FAN + 6, POINTS_WRAP = 4096;      // (SND_POINTS .. SND_AIR_OUT: the controller's points and the brake's air)
   const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
@@ -512,8 +512,10 @@ window.ElSound = (() => {
     const out = ctx.createGain(); out.gain.value = 0; out.connect(dest); let s = null, r = 1, air = AIR_IN + 3 * Math.random(), on = false, own = 0.975 + 0.05 * Math.random();
     return {
       // used: the air drawn since the last frame, lb; kind: 0 Electroliner, else a car whose compressor turns 179 a minute against 220 (type D-3-F); gain: how loud, 0: out of hearing
-      set(used, kind, gain, dop, now, dt) {
-        air = Math.max(air - used - AIR_LEAK * dt + (on ? AIR_FILL * dt : 0), 60); if (air < AIR_IN) on = true; else if (air > AIR_OUT) on = false;
+      // run: for the driven train, whether its compressor runs (SND_PUMP: its reservoir and governor are the simulator's, which the cab's gauge shows); else by this voice's own
+      set(used, kind, gain, dop, now, dt, run) {
+        if (run !== undefined) on = run;
+        else { air = Math.max(air - used - AIR_LEAK * dt + (on ? AIR_FILL * dt : 0), 60); if (air < AIR_IN) on = true; else if (air > AIR_OUT) on = false; }
         const want = on && gain > 0.0005 && pumpBuf; r = own * (kind ? 0.814 : 1) * dop;
         if (want && !s) {      // the motor takes hold: a thump, and up to speed within two or three strokes
           s = ctx.createBufferSource(); s.buffer = pumpBuf; s.loop = true; s.connect(out); s.playbackRate.setValueAtTime(0.35 * r, now); s.playbackRate.linearRampToValueAtTime(r, now + 0.35); s.start(now, Math.random() * pumpBuf.duration); s.up = now + 0.4;
@@ -690,7 +692,7 @@ window.ElSound = (() => {
         own.joint.hit(now, g1, p1, v, inside, steel, 1, 0, false); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1, v, inside, steel, 1, 0, true); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
-    own.pump.set(Math.max(br - own.brake, 0) * AIR_STOP + (h[HORN] > 0.5 ? AIR_HORN * dt : 0), kind, h[OWN_DIST] < 1e5 ? PUMP_LOUD * (inside ? 1 : 1.5) : 0, 1, now, dt);
+    own.pump.set(Math.max(br - own.brake, 0) * AIR_STOP + (h[HORN] > 0.5 ? AIR_HORN * dt : 0), kind, h[OWN_DIST] < 1e5 ? PUMP_LOUD * (inside ? 1 : 1.5) : 0, 1, now, dt, h.length > PUMP_ON ? h[PUMP_ON] > 0.5 : undefined);
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
     if (told) { own.air.set(h[CYL_IN], h[CYL_OUT], br, h[EMERGENCY] > 0.5, inside, now); tgt(own.hiss.g.gain, 0, 0.1); }      // (the cylinder's filling and emptying, as the report has them: airVoice)
     else if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
