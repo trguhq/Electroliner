@@ -9,6 +9,8 @@ verbessert. Es geht hier darum, dem Erlebnis der Zugfahrt nahezukommen, nicht um
 
 Kostenlos spielbar, für eigene nicht kommerzielle Zwecke frei veränderbar (unter der Creative-Commons-Lizenz [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), für immer kostenlos. Aus Liebe zum Electroliner.
 
+Marken und Firmennamen bedeuten keinerlei Verbindung zu den heutigen Markeninhabern. Nicht mit dem Illinois Railway Museum verbunden.
+
 Vorschläge und Korrekturen bitte an suggest@electroliner.dev
 
 [Quellcode](https://github.com/trguhq/Electroliner)

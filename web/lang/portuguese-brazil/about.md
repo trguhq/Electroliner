@@ -9,6 +9,8 @@ na medida do possível. A ideia aqui é chegar perto da experiência do trem, n�
 
 Grátis para jogar, livre para modificar para seus próprios fins não comerciais (conforme a licença Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), sempre grátis. Por amor ao Electroliner.
 
+As marcas e os nomes comerciais que aparecem não implicam nenhuma relação com os atuais titulares dessas marcas. Sem afiliação com o Illinois Railway Museum.
+
 Sugestões e correções podem ser enviadas para suggest@electroliner.dev
 
 [Código-fonte](https://github.com/trguhq/Electroliner)

@@ -9,6 +9,8 @@ Electroliner が主役の、Chicago North Shore & Milwaukee Railroad シミュ�
 
 無料で遊べて、自分の非営利の用途に合わせて自由に改変でき（クリエイティブ・コモンズ [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ライセンスに従います）、ずっと無料です。Electroliner への愛を込めて。
 
+登場する商標や企業名は、現在の商標権者とのいかなる関係も意味しません。Illinois Railway Museum とは無関係です。
+
 ご提案や修正は suggest@electroliner.dev までお寄せください。
 
 [ソースコード](https://github.com/trguhq/Electroliner)

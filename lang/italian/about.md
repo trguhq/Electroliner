@@ -9,6 +9,8 @@ per quanto possibile. Lo scopo è avvicinarsi all’esperienza del treno, non cr
 
 Gratuito, liberamente modificabile per i tuoi scopi non commerciali (secondo la licenza Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), gratuito per sempre. Per amore dell’Electroliner.
 
+I marchi e i nomi commerciali presenti non implicano alcun rapporto con gli attuali titolari dei marchi. Nessuna affiliazione con l’Illinois Railway Museum.
+
 Puoi inviare suggerimenti e correzioni a suggest@electroliner.dev
 
 [Codice sorgente](https://github.com/trguhq/Electroliner)

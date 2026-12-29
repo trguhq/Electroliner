@@ -9,6 +9,8 @@ hen ad vejen. Meningen er at komme tæt på oplevelsen af toget, ikke at lave en
 
 Gratis at spille, frit at ændre til eget ikke-kommercielt brug (på vilkårene i Creative Commons-licensen [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), altid gratis. Af kærlighed til Electroliner.
 
+Varemærker og firmanavne indebærer ingen forbindelse til nutidens varemærkeindehavere. Ikke tilknyttet Illinois Railway Museum.
+
 Forslag og rettelser kan sendes til suggest@electroliner.dev
 
 [Kildekode](https://github.com/trguhq/Electroliner)

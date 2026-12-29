@@ -9,6 +9,8 @@ Electroliner가 주인공인 Chicago North Shore & Milwaukee Railroad 시뮬레�
 
 무료로 즐길 수 있고, 각자의 비영리 목적에 맞게 자유롭게 고칠 수 있으며(크리에이티브 커먼즈 [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 라이선스 조건에 따름), 언제나 무료입니다. Electroliner를 사랑하는 마음으로.
 
+등장하는 상표와 상호는 오늘날의 상표권자와 어떠한 관계도 뜻하지 않습니다. Illinois Railway Museum과는 관련이 없습니다.
+
 제안이나 수정 사항 보내실 곳: suggest@electroliner.dev
 
 [소스 코드](https://github.com/trguhq/Electroliner)

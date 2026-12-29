@@ -9,6 +9,8 @@ pe cât posibil. Scopul este să redea cât mai aproape experiența trenului, nu
 
 Gratuit, liber de modificat pentru uzul tău necomercial (în condițiile licenței Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), gratuit pentru totdeauna. Din dragoste pentru Electroliner.
 
+Mărcile și denumirile comerciale care apar nu implică nicio legătură cu titularii actuali ai mărcilor. Fără afiliere cu Illinois Railway Museum.
+
 Poți trimite sugestii și corecturi la suggest@electroliner.dev
 
 [Cod sursă](https://github.com/trguhq/Electroliner)

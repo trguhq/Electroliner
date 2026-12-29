@@ -9,6 +9,8 @@ elden geldikçe iyileştirilecektir. Buradaki amaç kusursuz bir model yapmak de
 
 Oynaması ücretsiz, ticari olmayan kendi amaçlarınız için değiştirmesi serbest (Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) lisansına uymak koşuluyla), her zaman ücretsiz. Electroliner aşkına.
 
+Geçen ticari markalar ve işletme adları, günümüzdeki marka sahipleriyle herhangi bir ilişki anlamına gelmez. Illinois Railway Museum ile bağlantılı değildir.
+
 Önerilerinizi ve düzeltmelerinizi suggest@electroliner.dev adresine gönderebilirsiniz.
 
 [Kaynak kodu](https://github.com/trguhq/Electroliner)

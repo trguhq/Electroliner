@@ -9,6 +9,8 @@
 
 免費遊玩，可依自己的非商業需要自由修改（須遵守創用 CC [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 授權條款），永遠免費。獻給我們深愛的 Electroliner。
 
+出現的商標與商號並不表示與現今的商標持有人有任何關係。與 Illinois Railway Museum 無關聯。
+
 建議與修正請寄至 suggest@electroliner.dev
 
 [原始碼](https://github.com/trguhq/Electroliner)

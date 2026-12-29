@@ -9,6 +9,8 @@ verbeterd. Het gaat er hier om de beleving van de trein te benaderen, niet om ee
 
 Gratis te spelen, vrij aan te passen voor eigen niet-commercieel gebruik (onder de Creative Commons-licentie [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), altijd gratis. Uit liefde voor de Electroliner.
 
+Merken en bedrijfsnamen houden geen enkele band in met de huidige merkhouders. Niet verbonden aan het Illinois Railway Museum.
+
 Suggesties en verbeteringen zijn welkom op suggest@electroliner.dev
 
 [Broncode](https://github.com/trguhq/Electroliner)

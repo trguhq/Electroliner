@@ -9,6 +9,8 @@
 
 Гра безкоштовна, її можна змінювати для власних некомерційних потреб (за умовами ліцензії Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), і вона завжди буде безкоштовною. З любові до Electroliner.
 
+Торговельні марки та назви компаній не означають жодного зв’язку з нинішніми власниками цих марок. Гра не пов’язана з Illinois Railway Museum.
+
 Пропозиції та виправлення можна надсилати на suggest@electroliner.dev
 
 [Вихідний код](https://github.com/trguhq/Electroliner)
