@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Projeví se při příštím načtení stránky.",
   "set.hud": "Standardní HUD",
   "set.high_vis": "HUD s velkými číslicemi",
+  "set.gauges": "HUD s přístroji (Electroliner)",
   "set.clock": "Čas a datum",
   "set.stops": "Místa zastavení",
   "set.names_stations": "Názvy stanic",

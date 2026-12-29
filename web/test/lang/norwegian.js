@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Trer i kraft neste gang siden lastes inn.",
   "set.hud": "Standard-HUD",
   "set.high_vis": "HUD med store tall",
+  "set.gauges": "HUD med instrumenter (Electroliner)",
   "set.clock": "Klokkeslett og dato",
   "set.stops": "Stoppområder",
   "set.names_stations": "Stasjonsnavn",

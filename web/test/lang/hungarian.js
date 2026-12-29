@@ -338,6 +338,7 @@ window.ElWords = {
   "set.language_later": "Az oldal következő betöltésekor lép életbe.",
   "set.hud": "Normál HUD",
   "set.high_vis": "Nagybetűs HUD",
+  "set.gauges": "Műszeres HUD (Electroliner)",
   "set.clock": "Idő és dátum",
   "set.stops": "Megállási zónák",
   "set.names_stations": "Állomások neve",

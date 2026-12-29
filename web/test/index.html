@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=ae3978bf"></script>
+<script src="lang/languages.js?v=0e9e6646"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -32,6 +32,11 @@
   #brake2 { height: 6px; background: #2b3035; border-radius: 3px; margin: -2px 0 6px; position: relative; } #brake2 i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #d9694a; }
   body.adv #lever u { display: none; } body.adv #bars { display: grid; grid-template-columns: auto minmax(56px, 1fr); column-gap: 8px; align-items: center; margin: 4px 0 2px; }
   body.adv #lever, body.adv #brake2 { margin: 5px 0; } #bars .lab { font-size: 12px; line-height: 1; color: #9aa3ab; white-space: nowrap; } #bars .lab.trip { color: #f08a6a; }
+  /* the line breaker open (too much current was taken): an open switch with a flash over it, above the bars, and the controller's bar red for as far as the
+     controller still stands from off, where the breaker closes again (the owner, 29 December 2026: "a breaker icon above the bars in the hud and like the
+     throttle bar turn red") */
+  #trip { width: 30px; height: 30px; align-self: center; flex: none; fill: none; stroke: #ff6a4d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: trip 0.9s ease-in-out infinite; }
+  #trip .f, #trip circle { fill: #ff6a4d; stroke: none; } #trip:not(.on) { display: none; } #leverbar.trip { animation: trip 0.9s ease-in-out infinite; } @keyframes trip { 50% { opacity: .35; } }
   #hud.slim .row.dim, #hud.slim #state { display: none; }
   #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
@@ -339,6 +344,10 @@
   #update.on ~ #order { top: 64px; }
   body.phone #order { left: 8px; right: auto; top: 8px; margin: 0; max-width: calc(100% - 290px); font-size: 16px; }
   body.phone #update.on ~ #order { top: 74px; }
+  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, 0.30 of its height and 0.915 of that wide
+     (src/sim.cpp, GAUGE_HUD_SHARE): the notice bar goes under it, and on a phone ends short of it */
+  body.gauges:not(.phone) #order { top: calc(31.2vh + 12px); }
+  body.phone.gauges #order { max-width: min(calc(100% - 290px), calc(50% - 0.14 * var(--sh, 100vh) - 14px)); }
   body.phone #update .re { padding: 10px 18px; font-size: 17px; }
   body.phone #update .x { width: 40px; height: 40px; font-size: 28px; }
   #pick { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 50; }
@@ -440,11 +449,11 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-29T22:29:55Z" data-wasm-bytes="32614297"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T22:46:11Z" data-wasm-bytes="32618620"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
-  <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><span id="state" class="dim"></span></div>
+  <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="state" class="dim"></span></div>
   <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div>
   <span class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div></div>
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
@@ -547,14 +556,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.28"></script>
-<script src="music_orch.js?v=0.3.28"></script>
-<script src="music.js?v=0.3.28"></script>
-<script src="phonograph.js?v=0.3.28"></script>
-<script src="title_music.js?v=0.3.28"></script>
-<script src="menu_music.js?v=0.3.28"></script>
-<script src="daisy_music.js?v=0.3.28"></script>
-<script src="sound.js?v=0.3.28"></script>
-<script src="electroliner.js?v=0.3.28"></script>
+<script src="music_hymns.js?v=0.3.29"></script>
+<script src="music_orch.js?v=0.3.29"></script>
+<script src="music.js?v=0.3.29"></script>
+<script src="phonograph.js?v=0.3.29"></script>
+<script src="title_music.js?v=0.3.29"></script>
+<script src="menu_music.js?v=0.3.29"></script>
+<script src="daisy_music.js?v=0.3.29"></script>
+<script src="sound.js?v=0.3.29"></script>
+<script src="electroliner.js?v=0.3.29"></script>
 </body>
 </html>
