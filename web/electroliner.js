@@ -1488,7 +1488,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     document.body.classList.toggle('phone', phone); document.body.classList.toggle('narrow', phone && W < 720);
     // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
     // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
-    $('pad').style.setProperty('--ps', Math.round(Math.max(44, Math.min(56, (W - 578) / 4))) + 'px');
+    const ps = Math.round(Math.max(44, Math.min(56, (W - 578) / 4))); $('pad').style.setProperty('--ps', ps + 'px');
+    $('hud').style.setProperty('--hx', Math.round((14 + 4 * (ps + 8) - 8 + W - 244) / 2) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -1714,7 +1715,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
     const helpOn = getComputedStyle(help).display !== 'none';
     let right = edge, limit = helpOn ? stageH - 16 - help.offsetHeight - 14 : stageH - (touch ? 250 : 16);      // the help box stands 16 px off the foot
-    const hand = touch ? [...document.querySelectorAll('#pad .go, #pad .emg, #pad [data-key="KeyH"], #padbell, #pad .cm[data-key="KeyA"]')].filter((b) => b.offsetParent !== null) : [];
+    const hand = touch ? [...document.querySelectorAll('#pad .go, #pad .emg, #pad [data-key="KeyH"], #padbell, #padends, #pad .cm[data-key="KeyA"]')].filter((b) => b.offsetParent !== null) : [];
     const phoneHv = hv && document.body.classList.contains('phone');
     if (hand.length && (limit - top < 120 || phoneHv)) {
       const hud = $('hud');
@@ -1741,15 +1742,29 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // owner (24 December 2026): "you can't pack the high vis HUD with text. Put a text field (as update notice?)". It stands
   // while the order does, flashes a few times when it comes and at each change, takes no clicks, and "proceed" goes after
   // twenty seconds.
-  const ordEl = { st: 0, t: 0, txt: '' };
+  const ordEl = { st: 0, t: 0, txt: '', head: '' };
+  // The wrong way (0.3.24; the owner, 29 December 2026: "when the person is going the wrong way on the track a message should appear
+  // like the orders"): the ends can be changed anywhere at a stand, and the train then runs back the way it came, on the other track.
+  // That is the wrong way when the place the run is for lies behind it: the notice says so until the ends are changed again (or the
+  // run is set anew). The way the run began is read from the simulator a few frames after the run is set, not reckoned here (a train
+  // of the 'L' may begin round the Loop the other way).
+  const wrongWay = (h) => {
+    if (!run || run.cam || !run.cfg) return null;
+    if (run.wayCfg !== run.cfg) { run.wayCfg = run.cfg; run.wayN = 0; run.way0 = 0; }
+    if (!run.way0) { if (++run.wayN >= 8 && !(h[24] > 0)) run.way0 = h[14]; return null; }
+    if (h[24] > 0 || h[14] === run.way0) return null;
+    const d = ST[run.cfg[1]]; return d && (d.s - h[1]) * h[14] < -30 ? d : null;      // (the run's two places are numbered as the stops of the train chosen are: ST)
+  };
   const orderNotice = (h) => {
-    const st = run && !run.cam && !menu.open && !dlg.open && !(h[24] > 0) ? h[21] | 0 : 0, o = $('order');
+    const wrong = wrongWay(h);
+    const st = run && !run.cam && !menu.open && !dlg.open && !(h[24] > 0) ? (h[21] | 0) || (wrong ? 100 : 0) : 0, o = $('order');
     if (st !== ordEl.st) { ordEl.st = st; ordEl.t = performance.now(); o.classList.remove('new'); if (st) { void o.offsetWidth; o.classList.add('new'); } }
     const show = st === 1 || st === 2 || (st === 3 && performance.now() - ordEl.t < 20000) || st >= 4;
     o.classList.toggle('on', show);
     if (!show) return;
+    const head = T(st === 100 ? 'order.wrong_heading' : 'order.heading'); if (head !== ordEl.head) { ordEl.head = head; o.querySelector('b').textContent = head; }
     const d = h[22];
-    const txt = T(st === 1 ? (d > 1 ? 'order.siding' : 'order.siding_here')
+    const txt = st === 100 ? T('order.wrong_way', { station: STATIONS[run.cfg[1]] }) : T(st === 1 ? (d > 1 ? 'order.siding' : 'order.siding_here')
       : st === 2 ? 'order.wait' : st === 3 ? 'order.proceed'
       // (after 0.2.82) a freight on its yard's tracks (src/sim.cpp, player_move_notice): out of the yard, and into it at the end of the run
       : st === 4 ? (d > 1 ? 'order.leave_yard' : 'order.leave_yard_now')

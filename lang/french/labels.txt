@@ -434,6 +434,10 @@ order.back = Reculez par la voie de liaison (la traction fait reculer le train)�
 order.back_stop = Aiguille dégagée. Arrêtez-vous ici.
 order.yard_track = Entrez sur la voie du triage à 10 mph. Arrêt dans {distance}.
 order.yard_track_stop = Arrêtez-vous ici : voie du triage.
+# The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
+# is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
+order.wrong_heading = MAUVAIS SENS
+order.wrong_way = {station} est derrière vous. Arrêtez-vous, serrez le frein et changez de cabine.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = dans {distance}, garez-vous sur la voie d’évitement et attendez : le train {train} doit vous dépasser
 hud.order_wait = voie principale dégagée : attendez ici le passage du train {train}

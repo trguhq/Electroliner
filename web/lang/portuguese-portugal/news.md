@@ -1,2 +1,13 @@
 # 29 de dezembro de 2026
-As versões 0.3.x trazem campos agrícolas e novos sons para os comboios. Os menus e a ajuda no ecrã passaram a estar traduzidos em vários idiomas. O traçado da via foi melhorado para corresponder ao de 1950. Modelos mais detalhados dos edifícios emblemáticos e mais veículos rodoviários. Novo modo de câmara voadora de perseguição que, por predefinição, orbita a posição do maquinista. Ainda há vários artefactos visuais por resolver.
+
+A série 0.3.x inclui:
+* campos agrícolas
+* novos sons para os comboios
+* tradução dos menus e da ajuda no ecrã
+* traçado da via melhorado para corresponder ao de 1950
+* mais modelos detalhados de edifícios emblemáticos
+* mais veículos rodoviários
+* modo de câmara voadora de perseguição que, por predefinição, orbita a posição do maquinista
+* botões e interruptores clicáveis na cabina do Electroliner (ainda não o manípulo de tração nem o freio)
+
+Ainda há vários artefactos visuais por resolver.

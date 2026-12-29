@@ -2578,9 +2578,6 @@ static void turn_step(double dt) {
         bool busy = false;
         for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l) && d > 0 && f > ROOSEVELT_POCKET[0] && f - l < ROOSEVELT_POCKET[4] + 120) busy = true; }
         if (g->turnT > 5 && !busy) { g->turn = 4; g->turnT = 0; }
-    } else if (g->turn == 5) {                        // anywhere else: the walk through the train, and the other cab
-        t.lever = -1;
-        if (g->turnT > 6) { g->turn = 0; change_ends(true); }
     } else if (g->turn == 4) {                        // north over the switch to the northbound platform
         double mark[MAX_STOPS]; int n = station_marks(mark); double stop = g->southEnd + 72;
         for (int i = 0; i < n; i++) if (m_abs(mark[i] - (g->southEnd + 60)) < 30) stop = mark[i];
@@ -2592,11 +2589,15 @@ static bool change_ends(bool walked) {
     Train& t = g->train; const RouteData& rd = *g->world.route;
     if (m_abs(t.v) > 0.05 || g->loopTurned || g->turn) return false;
     if (g->freight) return false;                                             // (a freight is driven from its head end only: its locomotive is not run round its train)
+    // (0.3.24, the owner, 29 December 2026: "make change ends work to simply switch the cabs if the train is stopped and braked",
+    // "if it is at one of those stops, it should do the automatic reverse". So: only at a stand with the brake applied; at
+    // Roosevelt Road's end of the line the turn on the centre track as before; anywhere else the other cab at once. Until
+    // 0.3.23 it needed no brake, and anywhere else the motorman first walked through the train, six seconds, stage 5.)
+    if (!walked && !(t.lever < -0.05 || t.emergency)) return false;
     if (!walked && at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }
     double ns = t.s - t.dir * train_len();
     if (ns < 40 || ns > route_length(rd) - 40) return false;
     if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
-    if (!walked) { g->turn = 5; g->turnT = 0; return true; }                 // (first the motorman walks through the train: six seconds at a stand)
     t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir;
     // at the Milwaukee terminal the train stands on the track it came up: it goes back down it to the crossover on the viaduct
     route_turned = t.dir < 0 && t.s - train_len() > ROUTE_STREET0 + TERMINAL_XO_B;

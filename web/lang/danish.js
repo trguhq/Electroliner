@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Fri af sporskiftet. Stop her.",
   "order.yard_track": "Kør ind på rangersporet med 10 mph. Stop om {distance}.",
   "order.yard_track_stop": "Stop her: Du er på rangersporet.",
+  "order.wrong_heading": "FORKERT RETNING",
+  "order.wrong_way": "{station} ligger bag dig. Stands, brems og skift førerrum.",
   "hud.order_siding": "kør ind på overhalingssporet om {distance}, og vent der, mens {train} overhaler dig",
   "hud.order_wait": "fri af hovedsporet: vent på overhalingssporet, til {train} er kørt forbi",
   "hud.order_proceed": "{train} er kørt forbi: kør videre, når signalet viser kør",

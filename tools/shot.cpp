@@ -2860,7 +2860,7 @@ int main(int argc, char** argv) {
             const int base = soft_live_meshes() - sim_mesh_count(), l0 = sim_cab_light();
             sim_draw(W, H); const int held1 = soft_live_meshes() - sim_mesh_count();
             sim_key(KEY_CAB_LIGHT, 1); sim_key(KEY_CAB_LIGHT, 0); const int l1 = sim_cab_light(); sim_draw(W, H); const int held2 = soft_live_meshes() - sim_mesh_count();
-            s.train.v = 0; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0); for (int k = 0; k < 80; k++) { sim_step(0.1); s.train.v = 0; } const int l2 = sim_cab_light();
+            s.train.v = 0; s.train.lever = -1; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0); for (int k = 0; k < 80; k++) { sim_step(0.1); s.train.v = 0; } const int l2 = sim_cab_light();
             printf("%s: the light %s as the run begins, %s after the key, %s after the ends are changed%s; meshes not of the count: %d before the first picture from the cab, %d after it, %d with the light on\n", T.name, l0 ? "ON" : "off", l1 ? "on" : "OFF", l2 ? "ON" : "off", T.freight >= 0 ? " (a freight's are not)" : "", base, held1, held2);
         }
         sim_consist(0); sim_consist_cta(0); sim_consist_freight(-1); sim_configure(0, 3, 1950, 157, 22 * 3600, 1); s.train.s = 32187; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, s.train.s, 0); sim_step(0.001);

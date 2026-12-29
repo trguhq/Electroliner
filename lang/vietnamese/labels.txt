@@ -434,6 +434,10 @@ order.back = Lùi qua đường nối chéo (tăng tốc sẽ làm tàu lùi): t
 order.back_stop = Đã qua khỏi ghi. Dừng tại đây.
 order.yard_track = Vào đường trong bãi tàu ở tốc độ 10 mph. Dừng sau {distance}.
 order.yard_track_stop = Đã vào đường trong bãi tàu. Dừng tại đây.
+# The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
+# is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
+order.wrong_heading = SAI HƯỚNG
+order.wrong_way = {station} ở phía sau bạn. Hãy dừng tàu, hãm phanh và đổi buồng lái.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = vào đường tránh sau {distance} và chờ ở đó: {train} sẽ vượt qua
 hud.order_wait = đã vào hẳn đường tránh: chờ {train} đi qua

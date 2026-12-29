@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Weiche geräumt. Hier halten.",
   "order.yard_track": "Mit 10 mph ins Rangiergleis einfahren. Halt in {distance}.",
   "order.yard_track_stop": "Hier halten: Rangiergleis erreicht.",
+  "order.wrong_heading": "FALSCHE RICHTUNG",
+  "order.wrong_way": "{station} liegt hinter Ihnen. Anhalten, bremsen und den Führerstand wechseln.",
   "hud.order_siding": "in {distance} ins Überholgleis einfahren und dort warten: {train} überholt dich",
   "hud.order_wait": "Hauptgleis geräumt: im Überholgleis warten, bis {train} vorbei ist",
   "hud.order_proceed": "{train} ist vorbei: weiterfahren, sobald das Signal Fahrt zeigt",

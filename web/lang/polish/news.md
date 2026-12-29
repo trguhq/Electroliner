@@ -1,2 +1,13 @@
 # 29 grudnia 2026
-W wersjach 0.3.x doszły pola uprawne i nowe dźwięki pociągów. Dodano tłumaczenie okien dialogowych i pomocy wyświetlanej na ekranie. Przebieg toru został poprawiony, tak aby odpowiadał stanowi z 1950 roku. Dokładniejsze modele charakterystycznych budynków i kolejne pojazdy drogowe. Nowy tryb latającej kamery podążającej za pociągiem, która domyślnie krąży wokół stanowiska motorniczego. Wciąż zostało sporo usterek graficznych do usunięcia.
+
+Seria wersji 0.3.x zawiera:
+* pola uprawne
+* nowe dźwięki pociągów
+* tłumaczenie okien dialogowych i pomocy wyświetlanej na ekranie
+* poprawiony przebieg toru, odpowiadający stanowi z 1950 roku
+* kolejne dokładne modele charakterystycznych budynków
+* kolejne pojazdy drogowe
+* tryb latającej kamery podążającej za pociągiem, która domyślnie krąży wokół stanowiska motorniczego
+* klikalne pokrętła i przełączniki w kabinie Electrolinera (nastawnik jazdy i hamulec jeszcze nie)
+
+Wciąż zostało sporo usterek graficznych do usunięcia.

@@ -434,6 +434,10 @@ order.back = Rijd achteruit door de overloopwissel (met tractie gaat de trein ac
 order.back_stop = Vrij van de wissel. Stop hier.
 order.yard_track = Rijd met 10 mph het opstelspoor in. Stop over {distance}.
 order.yard_track_stop = Stop hier: je staat op het opstelspoor.
+# The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
+# is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
+order.wrong_heading = VERKEERDE RICHTING
+order.wrong_way = {station} ligt achter u. Stop, rem en wissel van cabine.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = {train} haalt je in: rijd over {distance} het inhaalspoor in en wacht daar
 hud.order_wait = {train} moet er nog langs: je staat vrij, wacht op het inhaalspoor

@@ -819,6 +819,26 @@ static void test_branches() {
     CHECK(jump < 24 && carGap < 0.8, "no train moves more than %.1f m in a second; cars keep their spacing within %.2f m", jump, carGap);
     printf("branch trains: most out at once %d, fastest %.1f m/s\n", most, jump);
 }
+// Changing ends anywhere but at the end of the line (from 0.3.24): at a stand with the brake applied the motorman is in the
+// other cab at once, the train where it stood; with the brake off, or moving, nothing happens.
+static void test_change_ends() {
+    sim_init();
+    Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
+    const RouteData& rd = *s.world.route;
+    s.train.s = s.southEnd + 3000; s.train.dir = -1; s.train.v = 0; s.train.lever = 0; sim_step(0.05); s.train.v = 0;
+    const double front = s.train.s, len = TRAIN_LENGTH;
+    const V3 pa = train_frame(s.train, rd, 0).p, pb = train_frame(s.train, rd, len).p;
+    sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
+    CHECK(s.train.dir < 0 && !s.turn, "with the brake off the ends are not changed (dir %d, stage %d)", s.train.dir, s.turn);
+    s.train.lever = -1; s.train.v = 3; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
+    CHECK(s.train.dir < 0 && !s.turn, "nor while the train moves (dir %d, stage %d)", s.train.dir, s.turn);
+    s.train.v = 0; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
+    const V3 a = train_frame(s.train, rd, 0).p, b = train_frame(s.train, rd, len).p;
+    CHECK(s.train.dir > 0 && !s.turn && m_abs(s.train.s - (front + len)) < 0.01, "at a stand with the brake on the other cab is the front at once: dir %d, stage %d, front at %.1f (the rear was at %.1f)", s.train.dir, s.turn, s.train.s, front + len);
+    CHECK(length(a - pb) < 6 && length(b - pa) < 6, "and the train stands where it stood, on the track beside (its ends %.1f and %.1f m from where they were)", length(a - pb), length(b - pa));
+    CHECK(s.train.lever == -1 && sim_cab_state() == 2, "in the other cab the brake is on, the gauges lit and the cab light out (lever %.1f, state %d)", s.train.lever, sim_cab_state());
+}
 static void test_roosevelt_turn() {
     sim_init();
     Sim& s = sim_get();
@@ -963,7 +983,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

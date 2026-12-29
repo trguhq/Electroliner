@@ -15059,3 +15059,32 @@ run's screens (menu, map, sound, the card), the middle row the page's (Settings,
 With the camera flown only the top row changes (home, the arrows where they were, focus, orbit) and the camera's up and down
 stand over the block; the free camera has home alone in that row. Nothing stands above the block any more (0.3.22 had the
 arrows or the cab light alone in a fourth row). Seen in phone emulation at 852 by 393 and 667 by 375; not on a real phone.
+
+**Change ends on the right (0.3.24).** The owner, the same day: "reverse arrows should be on the right with the train controls but
+those should be 2x2 instead of 1x3". The train's own small buttons are a square of four beside power and brake: bell and horn
+over change ends and the emergency brake (bell and change ends 182 px from the right edge, horn and emergency 112 as before).
+The left block's top row is camera, cab light or arrows, restart. The speed readout on a phone stands midway between the two
+groups (`--hx`, set in `layout`), and the card when out stands left of the square, as it did of the column. Measured in
+emulation at 852 by 393, 932 by 430 and 667 by 375: nothing of the pad under the readout, the high-vis display or the square;
+on the 667 the open card still lies over the full-screen button and 4 px of restart. Not seen on a real phone.
+
+**Changing ends at once (0.3.24).** The owner, 29 December 2026: "make change ends work to simply switch the cabs if the train
+is stopped and braked", "if it is at one of those stops, it should do the automatic reverse". The key X and the button work only
+at a stand with the brake applied (they needed no brake before). At Roosevelt Road's end of the line they begin the turn on the
+centre track as they did; at the Milwaukee terminal the train goes back down the track it came up to the crossover, as it did;
+anywhere else the motorman is in the other cab at once (he walked through the train for six seconds first, with the brake held
+on). A freight is still not turned. Quick check: `test_change_ends`. (For an hour that day the button, the key and the
+legend's line were to come out altogether; the owner took that back before it was built.)
+
+**The wrong way (0.3.24).** The owner, 29 December 2026: "when the person is going the wrong way on the track a message should
+appear like the orders", "if the user is even just facing the wrong way, the message will display, until they are facing the
+right way". With the ends changed the train faces back the way it came (on the other track: a train is always on the track of
+the way it faces). That is the wrong way when the place the run is for lies behind it, more than 30 m: the orders' bar then
+says WRONG WAY and "{station} is behind you. Stop, brake and change ends.", at a stand as well as moving, until the train
+faces that place again or the run is set anew (`wrongWay` in web/electroliner.js; the way a run began is read from the
+simulator a few frames after it is set). An order of the dispatcher's comes before it. Tried in the built page on a desk
+and in phone emulation: up after the ends are changed at the start of a run, gone when they are changed back. Not changed:
+after a change of ends the simulator's own "bound for" is the far end of the line that way, not the run's place.
+
+**The trolley poles** need nothing: every train is drawn from its front as it now faces, with the trailing pole of each
+pair up under the wire, so when the ends are changed the poles that are up are the other ones.

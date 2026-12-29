@@ -434,6 +434,10 @@ order.back = Couvejte přes kolejovou spojku (výkon teď pohání vlak vzad): j
 order.back_stop = Výhybka je za vámi. Zastavte zde.
 order.yard_track = Vjeďte na kolej nákladového nádraží rychlostí 10 mph. Zastavte za {distance}.
 order.yard_track_stop = Zastavte zde: kolej nákladového nádraží.
+# The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
+# is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
+order.wrong_heading = ŠPATNÝ SMĚR
+order.wrong_way = {station} je za vámi. Zastavte, zabrzděte a změňte kabinu.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = za {distance} najeďte na předjízdnou kolej a čekejte tam: předjede vás vlak {train}
 hud.order_wait = hlavní kolej je uvolněná: na předjízdné koleji počkejte, až projede vlak {train}

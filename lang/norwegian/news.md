@@ -1,2 +1,13 @@
 # 29. desember 2026
-Versjonene 0.3.x har fått åkrer og gårder og nye lyder til togene. Dialogbokser og hjelpen på skjermen er nå oversatt. Sporets linjeføring er forbedret, slik at den stemmer med 1950. Mer detaljerte modeller av kjente bygninger og flere kjøretøy på veiene. Ny flygende følgekamera-modus, som i utgangspunktet kretser rundt lokførerens plass. Det er fortsatt en del grafikkfeil som må rettes.
+
+Versjonene 0.3.x inneholder:
+* åkrer og gårder
+* nye lyder til togene
+* oversettelse av dialogbokser og hjelpen på skjermen
+* forbedret linjeføring av sporet, slik at den stemmer med 1950
+* flere detaljerte modeller av kjente bygninger
+* flere kjøretøy på veiene
+* flygende følgekamera-modus, som i utgangspunktet kretser rundt lokførerens plass
+* knapper og brytere i førerrommet på Electroliner som kan klikkes på (ennå ikke kjørekontroller eller brems)
+
+Det er fortsatt en del grafikkfeil som må rettes.

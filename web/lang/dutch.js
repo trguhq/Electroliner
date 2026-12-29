@@ -245,6 +245,8 @@ window.ElWords = {
   "order.back_stop": "Vrij van de wissel. Stop hier.",
   "order.yard_track": "Rijd met 10 mph het opstelspoor in. Stop over {distance}.",
   "order.yard_track_stop": "Stop hier: je staat op het opstelspoor.",
+  "order.wrong_heading": "VERKEERDE RICHTING",
+  "order.wrong_way": "{station} ligt achter u. Stop, rem en wissel van cabine.",
   "hud.order_siding": "{train} haalt je in: rijd over {distance} het inhaalspoor in en wacht daar",
   "hud.order_wait": "{train} moet er nog langs: je staat vrij, wacht op het inhaalspoor",
   "hud.order_proceed": "{train} is voorbij: rijd verder zodra het sein veilig toont",

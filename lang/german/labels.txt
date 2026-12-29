@@ -434,6 +434,10 @@ order.back = Durch die Gleisverbindung zurücksetzen („Fahren“ bewegt den Zu
 order.back_stop = Weiche geräumt. Hier halten.
 order.yard_track = Mit 10 mph ins Rangiergleis einfahren. Halt in {distance}.
 order.yard_track_stop = Hier halten: Rangiergleis erreicht.
+# The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
+# is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
+order.wrong_heading = FALSCHE RICHTUNG
+order.wrong_way = {station} liegt hinter Ihnen. Anhalten, bremsen und den Führerstand wechseln.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = in {distance} ins Überholgleis einfahren und dort warten: {train} überholt dich
 hud.order_wait = Hauptgleis geräumt: im Überholgleis warten, bis {train} vorbei ist
