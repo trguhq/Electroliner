@@ -11,3 +11,8 @@ long soft_draw_calls(); long soft_triangles_sent(); long soft_vertices_sent(); l
 // The page's backend cuts off what lies beyond the projection's far plane; this one does not unless told to (the tools'
 // comparisons of what the page would show: with it off, a thing 20 km away still covers its pixels, in the haze's colour).
 void soft_far_clip(bool on);
+// (the tools' search for Z-fighting: tools/shot.cpp, ZFIGHT) soft_zfight(k), k > 0: from the next frame on every pixel is marked where two opaque
+// faces of different lit colours lie within k times what 24 bits of depth can tell apart at that distance (never less than 2 mm); the marks,
+// one byte a pixel, top row first, of the last frame
+// (any: of whatever colours, which finds a thing laid twice in one place)
+void soft_zfight(double k, bool any = false); const u8* soft_zfight_marks();

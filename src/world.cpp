@@ -2280,6 +2280,28 @@ double world_over_level(const World& w, int i) {
     double a = grid_height(rd, c.x + o.ux * (t1 + 34), c.z + o.uz * (t1 + 34)), b = grid_height(rd, c.x + o.ux * (t0 - 34), c.z + o.uz * (t0 - 34));
     return m_max(c.y + 5.4, (a + b) / 2 + 0.2);
 }
+bool world_over_edge(const World& w, int i, int side, V3& at, V3& along) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const SceneOver& ov = sc.overs[i]; const Frame f = route_frame(rd, ov.s);
+    const int idx = (int)(ov.s / SECTION_LEN); double best = 40; bool found = false;
+    for (int k = idx - 1; k <= idx + 1; k++) {
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+            const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+            if (road.kind > 3) continue;
+            for (int j = 0; j + 1 < road.n; j++) {                                // the piece of the street that passes over our track
+                const V3 a = {q[j * 2], 0, q[j * 2 + 1]}, b = {q[j * 2 + 2], 0, q[j * 2 + 3]};
+                const double la = (a.x - f.p.x) * f.r.x + (a.z - f.p.z) * f.r.z, lb = (b.x - f.p.x) * f.r.x + (b.z - f.p.z) * f.r.z;
+                if ((la < 0) == (lb < 0) || m_abs(la - lb) < 1e-6) continue;
+                const V3 c = a + (b - a) * (la / (la - lb)); const double off = m_abs((c.x - f.p.x) * f.t.x + (c.z - f.p.z) * f.t.z);
+                if (off >= best) continue;
+                V3 d = normalize(b - a); if (d.x * f.r.x + d.z * f.r.z < 0) d = d * -1.0;
+                V3 n = {-d.z, 0, d.x}; if ((n.x * f.t.x + n.z * f.t.z) * side < 0) n = n * -1.0;
+                best = off; found = true; along = d; at = c + n * ((road.width + 3.6) / 2); at.y = world_over_level(w, i) + (road.kind <= 1 ? 0.15 : 0.13);
+            }
+        }
+    }
+    return found;
+}
 bool WORLD_NO_XING = false;      // (for comparing: streets as they were before 0.2.17)
 // level crossings (see further on): level with the rails to X_HALF from a track's centre line; the approaches' length;
 // half the gauge, the flangeway's and the rail head's width; a street's walks beyond its edge
@@ -3335,6 +3357,55 @@ static void piece_joints(const World& w, int idx, int r, V3 J[2]) {
                 }
             }
         if (best > (ends == 1 ? -0.2 : 0.55)) J[e] = way;      // (a bend of 56 degrees at most where others end there too; round a corner where the two are alone)
+    }
+}
+// (not yet published) The same for a street on its bridge over the line. Such a street comes in three pieces or more, the
+// span and what leads up to it from either side, all three laid as deck where they stand over the cut (road_points_make),
+// each with its walks on it, its fascia and its parapet; and each ended square to itself. Ridge Avenue's three bend by 1.0
+// and 1.8 degrees where they meet, over the platforms of the station below: a slit 14 and 26 cm wide at one edge of the
+// deck with the sky through it, the other piece's edge standing as far out past the first's on the other side, and the
+// fascia and the parapet in two slabs with a step between them (the owner, 29 December 2026, from the cab: "doubled
+// models"). Now two pieces that are both laid over the track, alike in kind and width, with no third street ending there,
+// end on one edge, as the streets on the ground do.
+// whether road_points_make lays a street as one over the track (its overTrack), found without laying it
+static bool road_over_track(const World& w, const SceneRoad& road) {
+    const float* q = w.scene->rpts + road.first * 2; int total = 0;
+    for (int i = 0; i + 1 < road.n; i++) { const double dx = q[i * 2 + 2] - q[i * 2], dz = q[i * 2 + 3] - q[i * 2 + 1]; total += (int)(m_sqrt(dx * dx + dz * dz) / 5) + 1 + (i ? 0 : 1); }
+    if (total < 2) return false;
+    int at = 0;
+    for (int i = 0; i + 1 < road.n; i++) {
+        const double ax = q[i * 2], az = q[i * 2 + 1], bx = q[i * 2 + 2], bz = q[i * 2 + 3]; const int n = (int)(m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)) / 5) + 1;
+        for (int k = i ? 1 : 0; k <= n; k++, at++) {
+            const double x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n;
+            if ((at == total / 2 && near_over(w, x, z, 80)) || (at % 2 == 0 && near_over(w, x, z, 25))) return true;
+        }
+    }
+    return false;
+}
+static void deck_joints(const World& w, int idx, int r, V3 J[2]) {      // (for a street that is laid over the track: the caller's)
+    const SceneData& sc = *w.scene; const SceneRoad& road = sc.roads[r]; J[0] = J[1] = V3{0, 0, 0};
+    if (road.kind > 3 || road.n < 2 || (road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) return;
+    auto end_of = [&](const SceneRoad& o, int e, V3& q, V3& in) {            // (as piece_joints has it)
+        const float* f = sc.rpts + (o.first + (e ? o.n - 1 : 0)) * 2; const float* g = sc.rpts + (o.first + (e ? o.n - 2 : 1)) * 2;
+        q = V3{f[0], 0, f[1]}; const V3 b = {g[0], 0, g[1]}; in = q + (b - q) * (1.0 / ((int)(length(b - q) / 5) + 1));
+    };
+    for (int e = 0; e < 2; e++) {
+        V3 q, in; end_of(road, e, q, in); int ends = 0, other = -1, oe = 0;
+        for (int k = idx < 2 ? 0 : idx - 2; k <= idx + 2 && k < sc.nsec; k++)
+            for (int j = sc.roadSec[k]; j < sc.roadSec[k + 1]; j++) {
+                const SceneRoad& o = sc.roads[j];
+                if (j == r || o.kind > 3 || o.n < 2) continue;
+                for (int e2 = 0; e2 < 2; e2++) {
+                    const float* f = sc.rpts + (o.first + (e2 ? o.n - 1 : 0)) * 2;
+                    if (m_abs(f[0] - q.x) > 0.1 || m_abs(f[1] - q.z) > 0.1) continue;
+                    ends++; other = j; oe = e2;
+                }
+            }
+        if (ends != 1) continue;
+        const SceneRoad& o = sc.roads[other];
+        if (o.kind != road.kind || m_abs(o.width - road.width) >= 0.05 || (o.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK)) || !road_over_track(w, o)) continue;
+        V3 q2, in2; end_of(o, oe, q2, in2);
+        if (-dot(normalize(in - q), normalize(in2 - q2)) > 0.5) J[e] = e ? in2 - in : in - in2;      // (a bend of 60 degrees at most)
     }
 }
 // a street's roadway, but where the whole width of it lies in the roadway of one it gives way to: that one's surface is the crossing's
@@ -4705,7 +4776,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         const Col c = roadway_colour(road, r);
         if (!bridge && !overTrack) carriages_gather(w, idx, r); else CARRIAGES_NEAR.n = 0;
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
-        V3 joints[2] = {}; if (!bridge && !overTrack) piece_joints(w, idx, r, joints);
+        V3 joints[2] = {}; if (!bridge && !overTrack) piece_joints(w, idx, r, joints); else if (overTrack && road.kind <= 3) deck_joints(w, idx, r, joints);
         auto emit = [&](const V3* P, int n, const double* D) {
             if (n < 2) return;
             const bool deck = bridge || overTrack;
@@ -4718,7 +4789,9 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             if (deck) {
                 bool meet = false; for (int k = 0; k < RIBBON_CLIP.n; k++) meet = meet || RIBBON_CLIP[k].slant;
                 if (meet) { carriages_gather(w, idx, r); RIBBON_GAPS = true; }      // (the streets that come onto its deck: its parapet stands aside for them)
+                if (overTrack) { RIBBON_ENDS[0] = PIECE_ENDS[0]; RIBBON_ENDS[1] = PIECE_ENDS[1]; }      // (on one edge with the piece it goes on in: deck_joints)
                 ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, D, true, CONCRETE);
+                RIBBON_ENDS[0] = RIBBON_ENDS[1] = V3{0, 0, 0};
                 if (meet) { RIBBON_GAPS = false; CARRIAGES_NEAR.n = 0; }
             }
             else road_ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor);
@@ -8741,7 +8814,9 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
                     if (!near || !road_points(w, road, pts, drop, bridge, over) || !over) continue;
                     MeshBuilder dry;                                              // (laid for its notes only: the same banks build_roads lays)
                     ribbon_clips(w, pts.d, pts.n);
+                    deck_joints(w, k, r, RIBBON_ENDS);                            // (its ends as build_roads lays them)
                     ribbon(dry, pts.d, pts.n, road.width + 3.6, road.kind <= 1 ? 0.15 : 0.13, Col{}, anchor, drop.d, true, Col{});
+                    RIBBON_ENDS[0] = RIBBON_ENDS[1] = V3{0, 0, 0};
                     dry.v.release(); dry.io.release(); dry.ib.release();
                     for (int x = 0; x < RIBBON_CUTS.n; x++) if (RIBBON_CUTS[x].id == o * 2 + e) { cuts.push(RIBBON_CUTS[x]); cutRoad.push(r); }
                     for (int j = 0; j < pts.n; j++) {

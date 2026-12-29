@@ -21,6 +21,16 @@ long soft_live_bytes() { return liveBytes; }
 long soft_bytes_handed() { return handed; }
 static bool farClip;
 void soft_far_clip(bool on) { farClip = on; }
+// (for the tools: tools/shot.cpp, ZFIGHT) Where two opaque faces of different colours lie on one another. A graphics card
+// keeps 24 bits of depth, which at the distance d from the eye tells faces apart that lie d * d / (near * 2^24) apart along the
+// line of sight (a third of a millimetre at 100 m from the cab, 3 mm at 300 m, 4 cm at 1 km); two faces nearer one another
+// than that take turns from pixel to pixel and from frame to frame. This backend's floats are finer, so its pictures do not
+// show it. With soft_zfight(k) on, every pixel is marked whose nearest face has another within k times that (and never less
+// than 2 mm) before or behind it whose lit colour is another: soft_zfight_marks(), one byte a pixel. (any: whatever its
+// colour, which shows a thing laid twice in one place; the lines along which two faces cross are marked with them.)
+static float zfK; static bool zfAny; static float* zfW; static float* zfC; static u8* zfM;
+void soft_zfight(double k, bool any) { zfK = (float)k; zfAny = any; }
+const u8* soft_zfight_marks() { return zfM; }
 
 int gfx_mesh_room(int nv, int ni) {
     int id = -1;
@@ -63,6 +73,11 @@ void gfx_begin(int w, int h, const float* e) {
     if (w != W || h != H) {
         W = w; H = h;
         color = (u8*)realloc(color, (size_t)(W * H * 4)); depth = (float*)realloc(depth, sizeof(float) * (size_t)(W * H));
+        if (zfW) { free(zfW); free(zfC); free(zfM); zfW = nullptr; }
+    }
+    if (zfK > 0) {
+        if (!zfW) { zfW = (float*)malloc(sizeof(float) * (size_t)(W * H)); zfC = (float*)malloc(sizeof(float) * 3 * (size_t)(W * H)); zfM = (u8*)malloc((size_t)(W * H)); }
+        for (int i = 0; i < W * H; i++) { zfW[i] = 1e30f; zfM[i] = 0; }
     }
     memcpy(env, e, sizeof(env));
     for (int i = 0; i < W * H; i++) {
@@ -74,6 +89,7 @@ void gfx_begin(int w, int h, const float* e) {
 void gfx_layer(const float* e) {
     memcpy(env, e, sizeof(float) * 16);
     for (int i = 0; i < W * H; i++) depth[i] = 1e30f;
+    if (zfK > 0 && zfW) for (int i = 0; i < W * H; i++) zfW[i] = 1e30f;
 }
 void gfx_end() {}
 
@@ -110,6 +126,14 @@ static void raster(const SV* p, int flags) {
             if (w0 < 0 || w1 < 0 || w2 < 0) continue;
             float z = w0 * sz[0] + w1 * sz[1] + w2 * sz[2];
             float* dp = &depth[y * W + x];
+            if (zfK > 0 && !sky && !blend && !(flags & (DRAW_TOP | DRAW_GLOW | DRAW_MELT))) {      // (the tools' search for faces lying on one another: above)
+                const float u0 = w0 * iw[0], u1 = w1 * iw[1], u2 = w2 * iw[2], us = 1 / (u0 + u1 + u2), vw = us;      // how far off along the view's axis
+                const float c3[3] = {(u0 * p[0].r + u1 * p[1].r + u2 * p[2].r) * us, (u0 * p[0].g + u1 * p[1].g + u2 * p[2].g) * us, (u0 * p[0].b + u1 * p[1].b + u2 * p[2].b) * us};
+                const int i = y * W + x; const float nearP = env[14] / (env[10] - 1), fine = zfK * vw * vw / (nearP * 16777216.0f), tol = fine > 0.002f ? fine : 0.002f;
+                const bool by = fabsf(vw - zfW[i]) < tol, other = fabsf(c3[0] - zfC[i * 3]) + fabsf(c3[1] - zfC[i * 3 + 1]) + fabsf(c3[2] - zfC[i * 3 + 2]) > 0.09f || zfAny;
+                if (z < *dp) { zfM[i] = by ? (zfM[i] || other) : 0; zfW[i] = vw; for (int c = 0; c < 3; c++) zfC[i * 3 + c] = c3[c]; }
+                else if (by && other) zfM[i] = 1;
+            }
             if (!sky && !(flags & DRAW_TOP)) {
                 if (blend) { if (z - ((flags & DRAW_GLOW) ? 0 : 3e-6f) > *dp) continue; }      // decals win ties
                 else { if (z >= *dp) continue; *dp = z; }
