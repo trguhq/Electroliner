@@ -348,13 +348,16 @@ static double run_profile(double u) {                      // distance run, 0..1
 // (no train is within 18 minutes ahead of an Electroliner north of Howard): it comes of the
 // player's train gaining on its time.
 //
-// (After 0.2.99.) Running ahead was no way out where there is no such track to reach: the train kept to the restrictions
-// and to 80 mph, and of 38 southbound runs of an Electroliner from Milwaukee at the limits, one begun every half hour of the
-// day, 27 trains were run into. North of the 'L' now (NSL_SIGHT and what goes by it, below):
-//   A train that cannot be in the clear in a passing track before the player's is upon it is taken off the line, as if it had
-//   been held at a station further on, while it is out of the sight of the player's train: beyond NSL_SIGHT, where no train is drawn.
-//   One already in sight runs ahead, faster than the player's train whatever that makes, until it is out of sight, and is taken off there.
-//   None is sent out from a station on the way in front of the player's train coming up behind: it waits until that has gone by.
+// (0.3.0 to 0.3.18.) Driven at the limits without a stop, a southbound Electroliner ran into 27 trains in 38 runs, and from 0.3.0 a
+// train it would catch that had no passing track to reach in time was taken off the line out of sight, one in sight ran away
+// ahead of it, and none was sent out of a station in front of it.
+// (0.3.19; the owner, 29 December 2026: "was there only a scheduled train in the way before because I was racing at full speed the
+// whole time? i dont know that we should delete trains if there was supposed to be enough time for them to run their route",
+// "Put the trains back".) It was: see the first lines of this note. North of the 'L' now:
+//   Every train keeps its run. One the player's train gains on makes for a passing track only if it can stand clear in it in time
+//   (`makes`, below); with none to reach it goes on by its timetable, calling where it calls, and the train that runs early comes
+//   up behind it by the signals. None is taken off the line for the player's train, and none runs away from it.
+//   Only this is kept: none is put, as a run begins or at its station, where the player's train itself stands.
 static const int TT_MAX = 512;
 // (the trains run, the public timetable's and the freights': made by run_tables, below)
 static TtTrain* RUN_TRAINS = nullptr; static TtStop* RUN_STOPS = nullptr; static float* RUN_STAND = nullptr;
@@ -362,7 +365,6 @@ static int RUN_N = 0, RUN_PUBLIC = 0, RUN_PUBLIC_STOPS = 0, RUN_FOR_N = -1; stat
 static float TT_DELAY[TT_MAX]; static double NSL_LAST_CLOCK = -1, PL_FRONT = 0, PL_LEN = 0, PL_V = 0; static int PL_DIR = 0;
 static unsigned char TT_MODE[TT_MAX];     // 0 to its timetable; 1 making for a passing track or the end of its run; 2 standing in the passing track; 3 its run over early; 4 backing into a passing track joined at one end
 static bool TT_ASIDE[TT_MAX];             // takes the passing track where it comes to one
-const double NSL_SIGHT = 3600;             // m: other trains are drawn to 3500 at most (Quality::trains)
 static double TT_POS[TT_MAX]; static float TT_V[TT_MAX]; static signed char TT_SID[TT_MAX];      // which passing track it is making for (-1: none, the end of its run)
 // The CTA's trains (after 0.2.63). On the 'L' a train of ours shares its track with the Ravenswood's and the Evanston Express's
 // trains and is crossed by others at the junctions. It asks what is ahead (Nsl.room: 30 m short of a car on its track, 35 m
@@ -910,11 +912,11 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 if (TT_DELAY[i] > 1800) TT_MODE[i] = 3;
                 k--; n.live = false; break;
             }
-            // A passenger train is not sent out from a station on the way in front of the player's train coming up behind it: it waits, late
-            // by as long, until that train has gone by (half an hour late, it is not run that day). And as a run begins none is put where the player's train stands
+            // A passenger train is not sent out from a station into the player's train standing there: it waits, late by as long, until
+            // that train has gone (half an hour late, it is not run that day). And as a run begins none is put where the player's train stands
             if (fr < 0 && !cta && mode == 0 && !wasOut && PL_DIR == T.dir && PL_LEN > 0) {
                 const double gap = (n.s - T.dir * len - PL_FRONT) * T.dir;
-                if (gap > -(PL_LEN + len + 60) && gap < (NSL_PLACING ? 60.0 : PL_V > 1 ? m_max(NSL_SIGHT, PL_V * 300) : 0.0)) {
+                if (gap > -(PL_LEN + len + 60) && gap < (NSL_PLACING ? 60.0 : 0.0)) {      // (0.3.19: only where that train stands; it was anywhere within sight ahead of it)
                     if (NSL_PLACING) TT_MODE[i] = 3; else if (t >= st[0].t) TT_DELAY[i] += (float)dt;
                     if (TT_DELAY[i] > 1800) TT_MODE[i] = 3;
                     k--; n.live = false; break;
@@ -929,7 +931,6 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 const double run = ((stub ? far + T.dir * (len + 20) : far) - front) * T.dir, mine = run / (0.9 * top) + top / (2 * a) + 20 + (stub ? (len + 60) / 5.0 + 20 : 0);
                 return mine < ((near - PL_FRONT) * T.dir - 600) / m_max(PL_V, 30.0);
             };
-            bool offNow = false;                           // taken off here, unseen
             TT_OUT[i] = true;
             bool frozen = false;
             if (mode == 0) {
@@ -995,10 +996,11 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     double gap = (n.s - T.dir * len - PL_FRONT) * T.dir;                                // from its front to my rear
                     // (ten minutes before it would be caught, so that it is inside and standing in good time)
                     if (gap > 0 && gap < 14000 && PL_V > mine + 1.5 && gap / (PL_V - mine) < 600) {
-                        TT_MODE[i] = 1; TT_POS[i] = n.s; TT_V[i] = (float)mine; mode = 1; TT_SID[i] = -1;
-                        if (timed) TT_POS[i] -= T.dir * mine * dt;      // (it runs on from where it was a step ago: it had moved this step's distance twice, once by its timetable and once below)
-                        if (!n.electro) TT_SID[i] = (signed char)siding_ahead(T.dir, n.s, st[T.n - 1].s + T.dir * len / 2, 450, len, false, i);       // the first passing track far enough ahead to stop in, if it comes before the end of my run
-                        if (!cta && !makes(TT_SID[i], n.s)) { TT_SID[i] = -1; offNow = gap > NSL_SIGHT; }
+                        const int sid = n.electro ? -1 : siding_ahead(T.dir, n.s, st[T.n - 1].s + T.dir * len / 2, 450, len, false, i);       // the first passing track far enough ahead to stop in, if it comes before the end of my run
+                        if (cta || makes(sid, n.s)) {                   // (north of the 'L' with no track it can be clear in in time, it keeps its run: 0.3.19)
+                            TT_MODE[i] = 1; TT_POS[i] = n.s; TT_V[i] = (float)mine; mode = 1; TT_SID[i] = (signed char)sid;
+                            if (timed) TT_POS[i] -= T.dir * mine * dt;      // (it runs on from where it was a step ago: it had moved this step's distance twice, once by its timetable and once below)
+                        }
                     }
                 }
                 // (After 0.2.64.) Coming out of a passing track it keeps the figure for its turnouts, and it starts from a
@@ -1021,12 +1023,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     }
                 } else if (mode == 0 && !frozen) TT_HV[i] = -1;
             }
-            if (offNow) { TT_MODE[i] = 3; k--; n.live = false; break; }
             if (mode == 1 || mode == 4) {
-                if (!cta && mode == 1 && TT_SID[i] >= 0) {      // (the player's train has come on faster than was reckoned: not in there after all, unless it is as good as at the switch)
-                    const double near = T.dir > 0 ? SIDING[TT_SID[i]][0] : SIDING[TT_SID[i]][1];
-                    if ((TT_POS[i] - near) * T.dir < -300 && !makes(TT_SID[i], TT_POS[i])) { TT_SID[i] = -1; TT_ASIDE[i] = false; }
-                }
                 double end = st[T.n - 1].s + T.dir * len / 2, dest = end; const int q = TT_SID[i]; const bool siding = q >= 0, stub = siding && SIDING_ENDS[q] != 3;
                 if (siding) {
                     const double far = T.dir > 0 ? SIDING[q][1] : SIDING[q][0];
@@ -1035,19 +1032,17 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 }
                 const int go = mode == 4 ? -T.dir : T.dir;
                 double behind = (TT_POS[i] - T.dir * len - PL_FRONT) * T.dir;                         // the player's front behind my rear
-                const bool chased = !cta && !siding && mode == 1 && PL_DIR == T.dir && PL_LEN > 0 && behind > -(PL_LEN + len + 60);      // with nowhere to go, the player's train behind it
                 double left = (dest - TT_POS[i]) * go;
-                if (chased && (behind > NSL_SIGHT || left < 5)) { TT_MODE[i] = 3; k--; n.live = false; break; }      // out of sight, or at the end of its run: taken off
-                double want = mode == 4 ? 5.0 : chased ? m_max(PL_V + 6.0, 26.0) : behind < 1800 ? m_clamp(PL_V + 3.0, 16.0, 35.8) : cta ? 26.0 : 30.0;      // at a limited's pace, faster only with the player close behind; backing at 11 mph
-                if (fr >= 0 && !chased) { double a, top; freight_run_perf(fr, &a, &top); want = m_min(want, top); }                       // (a freight: no faster than a freight runs)
+                double want = mode == 4 ? 5.0 : behind < 1800 ? m_clamp(PL_V + 3.0, 16.0, 35.8) : cta ? 26.0 : 30.0;      // at a limited's pace, faster only with the player close behind; backing at 11 mph
+                if (fr >= 0) { double a, top; freight_run_perf(fr, &a, &top); want = m_min(want, top); }                       // (a freight: no faster than a freight runs)
                 if (cta && go == T.dir) { const double room = c.room(T.dir, TT_POS[i], len, TT_V[i], 700.0); if (room < left) { left = room; n.wait = true; } }      // (and no nearer a CTA train ahead than any other of ours comes)
-                double vmax = chased ? want : m_min(want, m_sqrt(m_max(2 * 0.9 * (left - 0.3), 0.0)));      // (chased, it does not come down to a stand at the end of its run in front of that train)
+                double vmax = m_min(want, m_sqrt(m_max(2 * 0.9 * (left - 0.3), 0.0)));
                 if (timed) {      // (after 0.2.64) no more than the restrictions let the whole train make, braking for each lower one ahead; and through the turnouts of the passing track it takes
-                    if (go == T.dir && !chased) vmax = m_min(vmax, limit_line_cap(rd, TT_POS[i], len, T.dir, TT_V[i], LIM_NSL, 0.9, dt));
-                    else if (!chased) vmax = m_min(vmax, limit_line_over(rd, TT_POS[i] - T.dir * (len + 40), TT_POS[i], T.dir, LIM_NSL));
+                    if (go == T.dir) vmax = m_min(vmax, limit_line_cap(rd, TT_POS[i], len, T.dir, TT_V[i], LIM_NSL, 0.9, dt));
+                    else vmax = m_min(vmax, limit_line_over(rd, TT_POS[i] - T.dir * (len + 40), TT_POS[i], T.dir, LIM_NSL));
                     if (siding && (!stub || mode == 4)) vmax = m_min(vmax, go == T.dir ? siding_cap(q, TT_POS[i], len, T.dir, TT_V[i], dt) : limit_named("North Shore", "passing track"));
                 }
-                if (TT_V[i] < vmax) TT_V[i] = (float)m_min(vmax, TT_V[i] + (chased ? (behind < 900 ? 1.6 : 0.9) : fr >= 0 ? 0.25 : 0.7) * dt); else TT_V[i] = (float)m_max(vmax, TT_V[i] - 1.1 * dt);
+                if (TT_V[i] < vmax) TT_V[i] = (float)m_min(vmax, TT_V[i] + (fr >= 0 ? 0.25 : 0.7) * dt); else TT_V[i] = (float)m_max(vmax, TT_V[i] - 1.1 * dt);
                 TT_POS[i] += go * TT_V[i] * dt;
                 TT_ASIDE[i] = siding && (!stub || mode == 4);
                 n.s = TT_POS[i]; n.v = TT_V[i]; n.vr = TT_V[i]; n.stop = 1e9;

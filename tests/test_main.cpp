@@ -534,26 +534,47 @@ static void test_under_the_viaduct() {
     CHECK(seen > 50 && most < 1.5, "under the 6th Street viaduct: a vehicle %.1f m over the ground at %.2f mi (%d sightings)", most, where / 1609.344, seen);
     printf("vehicles across the 6th Street viaduct's line: %d sightings, %.1f m over the ground at most\n", seen, most); WORLD_NO_BUILD = false;
 }
-// The player's Electroliner gains on the computer's trains ahead of it on its own track: none of them may be run into, nor come upon within 60 m, whatever
-// it does (src/nsl.cpp). Quarter-hour runs at the limits that ended in one before 0.3.0: a local at North Chicago, limiteds and an Electroliner before Howard.
+// The computer's trains ahead of the player's Electroliner on its own track keep their runs (src/nsl.cpp; the owner, 29 December 2026: "it's fine
+// if a flat out run catches up but a timetable run doesn't"). Kept to its timetable (its front where the timetable has it, between each stop and
+// the next, from Milwaukee to Howard Street) a southbound Electroliner comes upon no train within 60 m: Nos. 800 and 804. And at the limits,
+// braking for nobody, the trains ahead are still there to be come upon: four quarter-hour runs that ended in one before 0.3.0 (from 0.3.0 to
+// 0.3.19 they were taken off the line for the player's train, and none was met).
 static void test_out_of_the_way() {
+    WORLD_NO_BUILD = true; sim_init(); sim_other_trains(true); Sim& s = sim_get(); const RouteData& rd = *s.world.route; int ahead = 0, kept = 0, flat = 0;
+    auto watch = [&](double front, double& nearest, int& who) {
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) {
+            double f, fv, len; int d; if (!nsl_train(s.nsl, k, f, d, fv, len) || d > 0 || s.nsl.trains[k].clear || s.nsl.trains[k].aside) continue;
+            const double before = front - (f + len), behind = f - (front + TRAIN_LENGTH), gap = fmax(before, behind);      // from my front to its rear; from its front to my rear
+            if (before > 0 && before < 3500) ahead++;
+            if ((gap < 0 || before > 0) && gap < nearest) { nearest = gap; who = s.nsl.trains[k].no; }
+        }
+    };
+    const int TIMED[] = {800, 804};
+    for (int no : TIMED) {
+        const TtTrain* T = nullptr; for (int i = 0; i < TT_NTRAINS; i++) if (TT_TRAINS[i].no == no && TT_TRAINS[i].dir < 0) T = &TT_TRAINS[i];
+        CHECK(T != nullptr, "No. %d is not in the timetable", no); if (!T) continue;
+        const TtStop* st = TT_STOPS + T->first; sim_player_train(no); sim_configure(26, 0, 1950, 157, st[0].t, 1); double nearest = 1e9; int who = 0, leg = 0; double front = st[0].s;
+        for (double t = st[0].t; front > ROUTE_HOWARD + 400 && leg + 1 < T->n; t += 1.0) {
+            while (leg + 2 < T->n && t >= st[leg + 1].t) leg++;
+            const double u = fmin(fmax((t - st[leg].t) / fmax(st[leg + 1].t - st[leg].t, 1), 0.0), 1.0), was = front; front = st[leg].s + (st[leg + 1].s - st[leg].s) * u;
+            sim_step(1.0); s.train.s = front; s.train.v = front - was; s.train.dir = -1; watch(front, nearest, who);
+            if (u >= 1 && leg + 2 >= T->n) break;
+        }
+        CHECK(nearest > 60, "No. %d kept to its timetable: No. %d on its own track, %.0f m away at the nearest", no, who, nearest); kept += nearest < 60;
+        CHECK(front < ROUTE_HOWARD + 3000, "No. %d by its timetable reached only mile %.1f", no, front / 1609.344);
+    }
+    sim_player_train(0);
     const struct { double mile, hour; } RUNS[] = {{56, 16.475}, {36, 7.28}, {36, 11.285}, {36, 12.29}};      // (southbound: only one passing track on the whole way)
-    WORLD_NO_BUILD = true; sim_init(); sim_other_trains(true); Sim& s = sim_get(); const RouteData& rd = *s.world.route; int met = 0, ahead = 0;
     for (const auto& run : RUNS) {
         sim_configure(26, 0, 1950, 157, run.hour * 3600, 1); s.train.s = run.mile * 1609.344; s.train.dir = -1; s.train.v = 0; double nearest = 1e9; int who = 0;
         for (double t = 0; t < 960 && s.train.s > ROUTE_HOWARD + 400; t += 0.5) {
-            const double v = fmin(fmin(sim_limit_at(s.train.s, -1), 40) * 0.95, t * 0.6), front = s.train.s - v * 0.5; sim_step(0.5); s.train.s = front; s.train.v = -v; s.train.dir = -1;
-            for (int k = 0; k < NSL_MAX_TRAINS; k++) {
-                double f, fv, len; int d; if (!nsl_train(s.nsl, k, f, d, fv, len) || d > 0 || s.nsl.trains[k].clear || s.nsl.trains[k].aside) continue;
-                const double before = front - (f + len), behind = f - (front + TRAIN_LENGTH), gap = fmax(before, behind);      // from my front to its rear; from its front to my rear
-                if (before > 0 && before < 3500) ahead++;
-                if ((gap < 0 || before > 0) && gap < nearest) { nearest = gap; who = s.nsl.trains[k].no; }
-            }
+            const double v = fmin(fmin(sim_limit_at(s.train.s, -1), 40) * 0.95, t * 0.6), front = s.train.s - v * 0.5; sim_step(0.5); s.train.s = front; s.train.v = -v; s.train.dir = -1; watch(front, nearest, who);
         }
-        CHECK(nearest > 60, "southbound from mile %.0f at %.2f h: No. %d on the player's own track, %.0f m away at the nearest", run.mile, run.hour, who, nearest); met += nearest < 60;
+        flat += nearest < 60;
         CHECK(s.train.s < (run.mile - 14) * 1609.344, "southbound from mile %.0f: reached only mile %.1f", run.mile, s.train.s / 1609.344);
     }
-    printf("trains on the player's track: %d runs, %d met, one in sight ahead for %.0f s\n", (int)(sizeof RUNS / sizeof *RUNS), met, ahead * 0.5);
+    CHECK(flat >= 1, "at the limits no train was come upon in %d runs: are trains taken off the line for the player's again?", (int)(sizeof RUNS / sizeof *RUNS));
+    printf("trains on the player's track: kept to the timetable %d runs, %d met; at the limits %d runs, %d met; one in sight ahead for %.0f s\n", (int)(sizeof TIMED / sizeof *TIMED), kept, (int)(sizeof RUNS / sizeof *RUNS), flat, ahead * 0.5);
     WORLD_NO_BUILD = false; (void)rd;
 }
 // A short run for the quick check: out of the first station and a kilometre up the line,

@@ -14736,3 +14736,13 @@ The owner, 29 December: "on some big buildings like some of those at the navy ba
 ## The legend's word for B while the camera flies (0.3.19)
 
 The owner, 29 December: "\"b\" is not back to driving it is exit fly mode". The label `keys.back_driving` reads "exit fly mode" (the train is driven all the while), and so in the 25 languages.
+
+## The trains put back: none is taken off the line for the player's train (0.3.20)
+
+The owner, 29 December: "was there only a scheduled train in the way before because I was racing at full speed the whole time? i dont know that we should delete trains if there was supposed to be enough time for them to run their route", then "Put the trains back" and "it's fine if a flat out run catches up but a timetable run doesn't".
+
+- **It was.** By the timetable as modelled a southbound Electroliner is never within 18 minutes of the train ahead north of Howard, a northbound one never within 4 ("Passing tracks, overtaking ...", 0.1.76). The count that led to the rule of 0.3.0 ("No slower train in the player's way") drove the Electroliner at 95% of the limits without a stop, braking for nobody.
+- **The rule of 0.3.0 is undone** (`src/nsl.cpp`): no train is taken off the line because the player's train gains on it, none runs away ahead of it faster than it may, and none is held at a station because the player's train is coming up behind. A train gained on still makes for a passing track where it can stand clear in it in time; with none to reach it keeps its timetable and its calls, and the train that runs early comes up behind it by the signals. Kept: none is put where the player's train itself stands, as a run begins or at its station. South of Howard Street nothing is changed.
+- **Counted** (`RUNSINTO`, an Electroliner from Milwaukee at every hour from 6 to 23, 18 runs): at the limits 10 trains come upon (0 from 0.3.0 to 0.3.18); at 0.62 of the limits, which is about what its timetable comes to, none, and one in sight ahead. Northbound from Howard at the limits, 4.
+- **The quick test** (`test_out_of_the_way`) now asks both: Electroliners Nos. 800 and 804 carried from Milwaukee to Howard Street exactly as their timetable has them come upon no train within 60 m; and of four quarter-hour runs at the limits three end in a train (the trains are there).
+- **Not done:** nothing makes the player's train obey a red signal, so one driven past it can still run into the train ahead. A run begun at any other place and hour than a timetable train's is an extra train on the line and can find one close ahead at once (from mile 56 at 16:28 a local, at 0.62 of the limits). Northbound runs kept to the timetable were not made.
