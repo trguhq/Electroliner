@@ -176,22 +176,22 @@ window.ElSound = (() => {
       // at: when; g: the blow's strength; p: this joint's own pitch (about 1); v: m/s; steel: on a steel span, 0..1;
       // dop: Doppler; far: metres off (another train's). second: the truck's second axle on the same joint: the parts
       // are left as the first set them and the pulse is a quarter longer, so duller (the "thunk" of "ka-thunk").
-      // ring: so many times the ring (a frog's: frogVoice)
-      hit(at, g, p, v, inside, steel, dop, far, second, ring = 1) {
+      // ring: so many times the ring (a frog's: frogVoice), and rq its damping
+      hit(at, g, p, v, inside, steel, dop, far, second, ring = 1, rq = 6) {
         if (g < 0.004) return;
         const t = Math.max(at, ctx.currentTime + J_LEAD, busy + 0.002), u = clamp(v / 36, 0, 1);
         if (second) { /* as the first left them */ }
         else if (full) {
           const lo = small ? 0.3 : 1, md = small ? 1.5 : 1;      // (a small loudspeaker: little spent on what it cannot give, more on the octave above)
           const c = inside ? 900 : 3600; if (c !== cut) { cut = c; out.frequency.setValueAtTime(c, t); }
-          set(P.tick, 1000, 5, inside ? 0.024 : 0.04, t, p); set(P.ring, 430, 6, (inside ? 0.04 : 0.11) * ring, t, p);
+          set(P.tick, 1000, 5, inside ? 0.024 : 0.04, t, p); set(P.ring, 430, rq, (inside ? 0.04 : 0.11) * ring, t, p);
           set(P.knock, 135 + 30 * u, 2.4, (inside ? 0.135 : 0.22) * (small ? 1.2 : 1), t, p);
           set(P.truck, 82 + 8 * u, 4.2 - 1.4 * u, (inside ? 0.21 : 0.20) * (small ? 0.75 : 1), t); set(P.frame, 2.07 * (82 + 8 * u), 7 - 2 * u, (inside ? 0.07 : 0.08) * md, t);
           set(P.body, 46 + 6 * u, 4.8 - 2 * u, (inside ? 0.15 : 0.05) * lo, t);
           set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.06) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.04) * steel, t);
         } else {
           // (what is bright in it is lost first with distance; the ground's part carries)
-          set(P.tick, 1000, 5, 0.07 / (1 + far / 40), t, p * dop); set(P.ring, 430, 6, 0.19 * ring / (1 + far / 60), t, p * dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, p * dop);
+          set(P.tick, 1000, 5, 0.07 / (1 + far / 40), t, p * dop); set(P.ring, 430, rq, 0.19 * ring / (1 + far / 60), t, p * dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, p * dop);
           set(P.ground, 72, 3.8 - u, 0.30 * (small ? 0.75 : 1), t, dop);
         }
         const k = (1 - 0.2 * u) * (second ? 1.25 : 1);      // (the pulse shorter or longer, and as much in it)
@@ -208,16 +208,62 @@ window.ElSound = (() => {
   // with partials about 1600, 5400 and 7400 (in the recording 1900, 3500, 4200, 5500 and 7800), over in a twentieth of
   // a second. (The report says when each axle strikes one: src/sound.cpp.)
   const FROG = 3.7, CLANK = 0.15;                // how much harder than a joint; and the clank against that (0.3.9: 3 dB up from 2.6; the owner: "the switch knock a bit louder")
+  // From outside (0.3.18; the owner: "very strange and hollow outside the train but sounds better inside", "much too loud it
+  // doesn't like trail off in the distance its way louder than everything else"). Measured against the recording, the knock
+  // heard from the lineside was a note: nearly all of it the ring at 260 Hz, gone in 15 ms, with 20 to 40 dB less than the
+  // recording has from 350 Hz to 3 kHz; and it stood 14 to 18 dB over the rest of the train (11 in the cab), at any distance.
+  // The recording's knock is broad and long: about as much in each band from 130 to 350 Hz, 11 dB less by 500 Hz and falling
+  // from there to 30 dB less at 8 kHz, each band taking 30 to 130 ms to fall 10 dB. So from outside the blow is now mostly a
+  // crash: noise of that shape (frogNoise), dying away in CRASH_FALL; the struck parts under it are softer (OUT) and the ring
+  // is broad and no longer leads. One blow is a point of sound, where a train's running noise comes from its whole length:
+  // it falls off faster than the train does (by the distance to the power 0.75 more, from 22 m), its bright part first,
+  // and is nothing by the report's reach (KNOCK_REACH in src/sound.cpp), where it used to stop at a fifth of its full
+  // strength. In the cab nothing is changed. The figures: docs/DATA.md, "The switch knock from outside".
+  const OUT = 0.19, CRASH = 0.16, CRASH_FALL = 0.055, KNOCK_NEAR = 22, KNOCK_REACH = 120;
+  const knockFar = (d) => Math.pow(KNOCK_NEAR / Math.max(d, KNOCK_NEAR), 0.75) * clamp((KNOCK_REACH - d) / 45, 0, 1);
+  let frogBuf = null;
+  // a second and a half of noise with the spectrum of the recording's knock, fitted to it band by band (to 1.4 dB on the
+  // whole, 3 at worst): a hump at 260 Hz and a broad low part about 135 Hz; of unit loudness
+  function frogNoise() {
+    if (frogBuf) return frogBuf;
+    const sr = ctx.sampleRate, n = Math.floor(sr * 1.5), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    const band = (f0, q) => { const w = 2 * Math.PI * f0 / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al; return { b: al / a0, a1: -2 * Math.cos(w) / a0, a2: (1 - al) / a0, x1: 0, x2: 0, y1: 0, y2: 0 }; };
+    const pass = (k, x) => { const y = k.b * (x - k.x2) - k.a1 * k.y1 - k.a2 * k.y2; k.x2 = k.x1; k.x1 = x; k.y2 = k.y1; k.y1 = y; return y; };
+    const hump = band(260, 3.6), low = band(135, 0.8), ah = Math.exp(-2 * Math.PI * 6000 / sr), al = Math.exp(-2 * Math.PI * 250 / sr);
+    let h = 0, l = 0, e = 0;
+    for (let i = 0; i < n; i++) { h = (1 - ah) * pass(hump, Math.random() * 2 - 1) + ah * h; l = (1 - al) * pass(low, Math.random() * 2 - 1) + al * l; d[i] = h + 0.911 * l; e += d[i] * d[i]; }
+    const k = 1 / Math.sqrt(e / n); for (let i = 0; i < n; i++) d[i] *= k;
+    return frogBuf = buf;
+  }
   function frogVoice(dest, full) {
-    const blow = jointVoice(dest, full); let ringing = 0;
-    return { last: 0, kill: blow.kill,
-      // as a joint's blow; clank: with the ring of the casting (from the lineside and near by: no car's floor or wall lets it in)
-      hit(at, g, v, inside, steel, dop, far, clank) {
+    const blow = jointVoice(dest, full); let ringing = 0, crash = null;
+    // the crash: the noise runs on behind a gain that each blow opens (so a blow makes no nodes, as in jointVoice); made
+    // when the frog is first heard from outside
+    const crashOf = () => {
+      const src = ctx.createBufferSource(), g = ctx.createGain(), lid = ctx.createBiquadFilter();
+      src.buffer = frogNoise(); src.loop = true; g.gain.value = 0; lid.type = 'lowpass'; lid.frequency.value = 9000; lid.Q.value = 0.5;
+      src.connect(g); g.connect(lid); lid.connect(dest); src.start(0, Math.random() * 1.4);
+      return { src, g, lid, fc: 9000, at: -1, lv: 0 };
+    };
+    return { last: 0,
+      kill() { blow.kill(); if (crash) { const c = crash; crash = null; c.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); c.src.stop(ctx.currentTime + 0.6); setTimeout(() => c.lid.disconnect(), 800); } },
+      // as a joint's blow; out: heard from outside the train (the lineside, a view of the train, another train's): the crash
+      // and the casting's ring with it, which no car's floor or wall lets in
+      hit(at, g, v, inside, steel, dop, far, out) {
         // blows that crowd, as over a junction's many crossings, count for less each, by what of those before still rings (they ran together to 1.08 of full scale at Lake and Wells)
         ringing *= Math.exp(-Math.max(at - this.last, 0) / 0.12); { const k = g * g; if (k > 0) g *= Math.sqrt(k / (k + ringing)); ringing += g * g; }
         this.last = at; g *= FROG * (0.9 + 0.2 * Math.random());
-        blow.hit(at, g, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 4 : 2.3);      // (another train's ring is the stronger as it is)
-        if (clank && far < 60) strike(dest, 3510 * (0.97 + 0.06 * Math.random()) * dop, 0.54, 1.3, CLANK * g / (1 + far / 30), 0.055, at);
+        if (!out) { blow.hit(at, g, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 4 : 2.3); return; }
+        g *= knockFar(far); if (g < 0.004) return;
+        blow.hit(at, g * OUT, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 1.6 : 1.0, 2.6);
+        if (!crash) crash = crashOf();
+        const t = Math.max(at, ctx.currentTime + J_LEAD), lv = CRASH * g, c = crash;
+        // (a softer blow in the tail of a harder one is covered by it, and leaves it be)
+        if (lv > c.lv * Math.exp(-Math.max(t - c.at, 0) / CRASH_FALL)) {
+          const fc = 9000 / (1 + Math.max(far - KNOCK_NEAR, 0) / 40); if (Math.abs(fc - c.fc) > 0.05 * c.fc) { c.fc = fc; c.lid.frequency.setValueAtTime(fc, t); }
+          c.g.gain.setTargetAtTime(lv, t, 0.0012); c.g.gain.setTargetAtTime(0, t + 0.005, CRASH_FALL); c.at = t; c.lv = lv;
+        }
+        if (far < 90) strike(dest, 3510 * (0.97 + 0.06 * Math.random()) * dop, 0.54, 1.3, CLANK * g / (1 + far / 30), 0.055, at);
       } };
   }
   // The squeal of wheels on a sharp curve. A truck holds its two axles square, so on a curve its wheels point a little off
@@ -581,7 +627,7 @@ window.ElSound = (() => {
       // the driven train's from within: through the floor from the truck beneath, and fainter from those behind; from outside, and
       // another train's, held nearer than 22 m to what it is from there (the joints' from 17): from beside the frog it went over full scale
       if (!id) e.frog.hit(at, force(v) * (inside ? Math.min(1, 1.5 / (1 + d / 6)) : distGain(Math.max(d, 22), 14, 900) / Math.max(og, 1e-4)), v, inside, steel, 1, d, !inside);
-      else e.frog.hit(at, force(e.pv) * distGain(Math.max(d, 22), 16, 800), e.pv, false, 0, 1, d, !inside);
+      else e.frog.hit(at, force(e.pv) * distGain(Math.max(d, 22), 16, 800), e.pv, false, 0, 1, d, true);      // (from within the car too: the car's walls take the bright part, as of all that is outside)
     }
     if (own.frog && now > own.frog.last + 20) { own.frog.kill(); own.frog = null; }
     for (const [id, e] of ext) if (!live.has(id)) {
