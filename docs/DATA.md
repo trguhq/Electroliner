@@ -14863,3 +14863,61 @@ On a track: 11 of the 40 ways; among the tracks: 9; now none of either. (The fig
 **Not right yet, or left.** Glen Rock Avenue's west gate (above). A street's crossing of another railroad's track that is not laid as part of a crossing of ours (Old Deerfield Road and the C&NW 70 m off, and every such street further from our line) has no crossbuck and no paving between the rails, as before; its vehicles keep off the track all the same where it lies within 150 m of our crossing along the street. A vehicle that is among the tracks when a train is announced and has not passed the arm in three seconds stands at the arm with its tail where it is. Whether one set of protection or two was usual in 1950 where two railroads' tracks lay 60 to 90 ft apart was not found in a source of the time. The figures are along the streets as mapped today.
 
 Sources: [MUTCD 11th edition, Part 8](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part8.pdf) (sections 8A.08, 8B.03); [MUTCD 2003, chapter 8B](https://mutcd.fhwa.dot.gov/HTM/2003/part8/part8b.htm); [Minnesota Rules 8830.0500](https://revisor.mn.gov/rules/pdf/8830.0500/2014-01-18%2009:53:14+00:00); [Louisville, Evansville & St. Louis Consolidated Railroad v. Lee, 47 Ill. App. 384 (1893)](https://static.case.law/ill-app/47/cases/0384-01.json).
+
+## The phone's pad: the four arrows over the camera's button, larger buttons on the left (0.3.22)
+
+The owner, 29 December 2026: "the 4-arrow should appear next to the camera (above it?) it needs to catch the user's eye somehow.
+can we make the left side phone buttons bigger without interfering with the free fly up/down when they are active?"
+
+- **A grid.** The left-hand buttons no longer carry their places in pixels: each has its column and row from the corner
+  (`style="--c:0;--r:2"`, class `l`), and one size for all, `--ps` (`web/index.html`, `#pad .l`), 8 px apart.
+- **The size** is set from the screen's long side W by the page (`web/electroliner.js`, `layout`): (W − 578) / 4, never under 44 px
+  (what it was everywhere) nor over 56. Four columns must end short of the timetable card when it is out, which on a phone stands
+  532 px from the right edge, and of the readout in the middle. So 56 px from 802 px of width, 44 px up to 754. Measured in the page:
+  at 852 by 393 the four columns end at 262 px, the card begins at 320 and the readout at 345; at 932 by 430 at 262, 400 and 385;
+  at 667 by 375 everything is 44 px and ends at 214 as before. The right-hand buttons are as they were. A tablet has 56 px.
+- **The four arrows** (the flying camera) stand over the camera's button, fourth row, first column: where the cab light's button
+  stands in the cab. The two share the place: the arrows are not offered in the cab, and the cab light's button is shown in the cab
+  only (from outside the driven train does not show its switch; the key L works in every view as before). So on leaving the cab's
+  view the lamp over the camera's button becomes the arrows.
+- **While the camera is flown** the arrows keep their place, lit, and the camera's up and down stand beside them, one column to the
+  right of where the free camera has them (which has no arrows and keeps them at the edge). Nothing lies over them at any size tried.
+- **The card's button** has the place the arrows had (first row, fourth), on every phone; where there is no full-screen button it
+  used to take that one's place, a rule that is gone.
+- **The cue.** Until the camera has once been flown (remembered in the browser as `el-flown`) the arrows' button is ringed in the
+  notices' amber, and the ring beats four times, 1.4 s each, whenever the button comes up.
+- **Checked** in Chromium's phone emulation at 852 by 393, 667 by 375 and 932 by 430: every button's rectangle in the cab's view, an
+  outside view, with the camera flown and with the card out, and pictures of each. On the 667 the card when out still lies over the
+  full-screen button (before this it lay over its own button too).
+- **Not known.** Not seen on a real phone. 56 px is a choice, not a limit: the largest screens have room for more.
+
+## The switch knock from outside, as the camera hears it (0.3.22)
+
+The owner, 29 December 2026, of 0.3.21: "the switch sound is a bit loud from outside the train still... it should sound more like
+heavy carriages hitting them a bit... a little lower... softer", then "its just much louder than the other sounds from the train",
+"OUTSIDE the train it is", "in the camera".
+
+- **What was wrong with the figures of 0.3.18.** The level had been set with the Electroliner at 45 mph over one switch: there the
+  blows' loudest 50 ms stood 9 to 12 dB(A) over the rest of the train. The camera mostly hears something else: slow trains over many
+  frogs. With the ear fixed 14 m beside Tower 18's junction at five in the afternoon (a new scene for the tools: 792 blows of passing
+  trains in four minutes, a dozen a second at times, most of them at 10 to 15 mph), the blows' loudest instants stood **16 to 19 dB
+  over everything else heard there**, and over a quarter of a minute the blows together were 5.6 dB more than all the rest. A blow was
+  still a third as hard at a walk as at full speed (`force`: never under 0.35), where a train's rolling noise has all but gone.
+- **By the speed** (`forceOut` in `web/sound.js`): from outside a blow's strength is in proportion to the train's speed below 14 m/s
+  (31 mph), down to an eighth, as the wheel's drop is. At 45 mph it is what it was. In the cab `force` is unchanged.
+- **Lower and softer.** The crash is 7 dB weaker (`CRASH` 0.07 from 0.16), a fifth lower (the noise is played at 0.8 of its speed, so
+  its hump is at 208 Hz and its low part at 108), has no top (`CRASH_TOP` 3200 Hz where it had 9000, falling with distance as before),
+  comes up in 4 ms where it struck in one, and dies away in 75 ms (55). The struck parts under it, the weight coming down, are 3 dB
+  stronger and deeper (`OUT` 0.27 from 0.19; pitch 0.52 where the cab has 0.6) and their ring no longer leads. The casting's clank at
+  3.5 kHz is a fifth of what it was.
+- **Measured** (the blows' loudest 50 ms against the rest, dB(A); before in brackets):
+  - beside Tower 18's junction, a quarter of a minute of slow trains: **+1.8** (+15.9); the blows together 6.7 dB under the rest (5.6 over);
+  - the Electroliner at 45 mph over one switch, from an outside view beside it +2.0 (+10.7), 15 m off +3.6 (+12.4), 40 m +0.6 (+8.7),
+    80 m −5.0 (+3.3);
+  - another train's at 45 mph: 15 m +0.5 (+9.3), 40 m −2.1 (+6.0), 80 m −7.5 (+0.4);
+  - in the cab: the same to the sample (peak 0.650).
+  The whole sound at the junction: peak 0.083 where it was 0.217.
+- **Not known.** Nobody has listened to it: the figures say the blows now sit in with the train's other sounds, not that they sound like
+  heavy cars. A-weighted levels count the low thump for little, so on large loudspeakers it may seem stronger than the figures say.
+  If it is now too faint, `OUT` and `CRASH` together are the level; `forceOut`'s 14 m/s is how soon a slowing train's blows fade.
+
