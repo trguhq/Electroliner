@@ -1503,7 +1503,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
     // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
     const ps = Math.round(Math.max(44, Math.min(56, (W - 578) / 4))); $('pad').style.setProperty('--ps', ps + 'px');
-    $('hud').style.setProperty('--hx', Math.round((14 + 4 * (ps + 8) - 8 + W - (document.body.classList.contains('adv') ? 314 : 244)) / 2) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
+    const padL = 14 + 4 * (ps + 8) - 8, padR = W - (document.body.classList.contains('adv') ? 314 : 244);
+    $('hud').style.setProperty('--hx', Math.round((padL + padR) / 2) + 'px'); $('hud').style.setProperty('--hw', Math.max(120, padR - padL - 6) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -1804,14 +1805,12 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     $('state').textContent = h[9] ? T('hud.emergency') : lever > 0.01 ? T('hud.power', { n: Math.round(lever * 100) }) : lever < -0.01 ? T('hud.brake', { n: Math.round(-lever * 100) }) : T('hud.coasting');
     const bar = $('leverbar');
     if (h[27] > 0) {
-      // (the advanced controls: the motors' circuit and the point the controller is on, of how many, then the brake valve's
-      // position; the upper bar is the controller's, green on a point that may be run on and amber on one with resistance in,
-      // the lower one the brake cylinder's. 28 the point, 29 the points, 32 the circuit, 33 a running point, 35 the breaker
-      // open, 36 the valve's kind, 37 its position, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
-      const circuit = T(['hud.ctl_off', 'hud.ctl_series', 'hud.ctl_series_parallel', 'hud.ctl_parallel', 'hud.ctl_tap'][h[32] | 0] || 'hud.ctl_off');
-      const power = h[35] > 0 ? T('hud.breaker') : h[28] > 0 ? T('hud.ctl', { circuit, n: h[28] | 0, of: h[29] | 0 }) : circuit;
-      const brake = h[9] ? T('hud.emergency') : h[36] > 0 ? T(['hud.bv_release', 'hud.bv_lap', 'hud.bv_service'][Math.min(2, h[37] | 0)]) : T('hud.bv_step', { n: Math.min(8, h[37] | 0) });
-      $('state').textContent = power + ' · ' + brake;
+      // (the advanced controls: two bars, each with its name before it and no other words. The upper one is the controller's:
+      // the point it is on of how many, green on a point that may be run on and amber on one with resistance in; its name
+      // gives way to "breaker open" while the line breaker is open. The lower one is the brake cylinder's. 28 the point, 29
+      // the points, 33 a running point, 35 the breaker open, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
+      const lab = $('leverlab'), name = T(h[35] > 0 ? 'hud.bar_breaker' : 'hud.bar_throttle');
+      if (lab.textContent !== name) { lab.textContent = name; lab.classList.toggle('trip', h[35] > 0); }
       bar.style.left = '0'; bar.style.width = (h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = h[33] > 0 ? '#5fae6b' : '#d8a13a';
       $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
     } else {
@@ -1833,7 +1832,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     } else sig.textContent = '';
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
-      if (!(h[27] > 0) || arrived) $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');      // (with the advanced controls the controller and the valve are shown at a stand too: the card and the High-vis HUD say where it stands)
+      $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');
       $('next').textContent = arrived ? T('hud.complete') : nextStop() + ' · ' + (h[11] > 0 ? T('hud.stops_made', { n: h[11] | 0 }) : T('hud.bound_for', { station: STATIONS[h[12] - 1] }));
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open && !flying()) {      // (not while the camera is flown: the run set up puts the view back in the cab)

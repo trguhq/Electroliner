@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=59dd0a8f"></script>
+<script src="lang/languages.js?v=ae3978bf"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -25,10 +25,13 @@
   /* while the High-vis HUD is up (it has the next stop, the signal and the limit) this readout is only the speed, in that
      HUD's figures' size, and the power and brake bar; with it off, the whole readout as before */
   #hud.slim { min-width: 170px; }
-  /* the advanced controls (Settings): the controller's bar and under it the brake cylinder's; what belongs to one way of driving only */
+  /* the advanced controls (Settings): the controller's bar and under it the brake cylinder's, each with its name before it and
+     nothing else (the owner, 29 December 2026: "just the two bars and make a brake: throttle: label on them at most save space
+     horizontally"); what belongs to one way of driving only */
   body:not(.adv) .advon, body.adv .advoff { display: none !important; }
   #brake2 { height: 6px; background: #2b3035; border-radius: 3px; margin: -2px 0 6px; position: relative; } #brake2 i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #d9694a; }
-  body.adv #lever u { display: none; } body.adv #hud.slim { min-width: 230px; } body.adv #hud.slim #state { display: inline; font-size: 12px; white-space: nowrap; align-self: flex-end; padding-bottom: 5px; }
+  body.adv #lever u { display: none; } body.adv #bars { display: grid; grid-template-columns: auto minmax(56px, 1fr); column-gap: 8px; align-items: center; margin: 4px 0 2px; }
+  body.adv #lever, body.adv #brake2 { margin: 5px 0; } #bars .lab { font-size: 12px; line-height: 1; color: #9aa3ab; white-space: nowrap; } #bars .lab.trip { color: #f08a6a; }
   #hud.slim .row.dim, #hud.slim #state { display: none; }
   #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
@@ -362,6 +365,12 @@
   body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
   body.phone #hud { left: var(--hx, max(50%, 357px)); } body.narrow #hud:not(.slim) { left: var(--hx, 336px); transform: translateX(-50%) scale(.67); }      /* (clear of the pad's four columns on the narrowest phone, and at its full size of the camera's arrows) */
   body.phone #hud { left: var(--hx, max(50%, 357px)); }      /* (--hx: midway between the pad's four columns on the left and the train's square of four on the right: electroliner.js, layout) */
+  /* with the advanced controls the right-hand block is a column wider: the readout is no wider than what is left between the
+     blocks (--hw, on the screen: electroliner.js, layout), and what does not fit in a line goes under it */
+  body.phone.adv #hud { box-sizing: border-box; max-width: calc(var(--hw, 600px) / .82); min-width: min(278px, calc(var(--hw, 600px) / .82)); }
+  body.phone.adv #hud.slim { min-width: min(198px, calc(var(--hw, 600px) / .82)); }
+  body.narrow.adv #hud:not(.slim) { max-width: calc(var(--hw, 600px) / .67); min-width: min(278px, calc(var(--hw, 600px) / .67)); }
+  body.phone.adv #hud .row { flex-wrap: wrap; gap: 0 16px; }
   body.phone #sheet { transform: scale(.62); }       /* on a phone the card is small, and starts put away: the pad's card button shows it */
   body.touch #clock { left: 8px; top: 8px; }
   #pad button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; }
@@ -431,13 +440,13 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-29T21:57:09Z" data-wasm-bytes="32614297"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T22:29:55Z" data-wasm-bytes="32614297"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
   <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><span id="state" class="dim"></span></div>
-  <div id="lever"><u></u><i id="leverbar"></i></div>
-  <div id="brake2" class="advon"><i id="brakebar"></i></div>
+  <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div>
+  <span class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div></div>
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
@@ -538,14 +547,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.27"></script>
-<script src="music_orch.js?v=0.3.27"></script>
-<script src="music.js?v=0.3.27"></script>
-<script src="phonograph.js?v=0.3.27"></script>
-<script src="title_music.js?v=0.3.27"></script>
-<script src="menu_music.js?v=0.3.27"></script>
-<script src="daisy_music.js?v=0.3.27"></script>
-<script src="sound.js?v=0.3.27"></script>
-<script src="electroliner.js?v=0.3.27"></script>
+<script src="music_hymns.js?v=0.3.28"></script>
+<script src="music_orch.js?v=0.3.28"></script>
+<script src="music.js?v=0.3.28"></script>
+<script src="phonograph.js?v=0.3.28"></script>
+<script src="title_music.js?v=0.3.28"></script>
+<script src="menu_music.js?v=0.3.28"></script>
+<script src="daisy_music.js?v=0.3.28"></script>
+<script src="sound.js?v=0.3.28"></script>
+<script src="electroliner.js?v=0.3.28"></script>
 </body>
 </html>
