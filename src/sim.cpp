@@ -2332,7 +2332,8 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // A CTA train round the Loop: one that starts on Wells or Van Buren goes down them first (and
     // round by Wabash and Lake before going north), whatever lies beyond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
-    g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = false; g->cabLight = false;      // (the cab is dark when a run begins)
+    g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = g->keyBell = false; g->bellFor = 0; g->cabLight = false;      // (the cab is dark when a run begins)
+    g->gaugeLight = true; g->fan = g->buzzer = false; g->buzzFor = g->fanSpin = 0;      // (its gauges lit, its fan still: the owner, 29 December 2026, "gage lights default to on, cab lights default to off")
     route_turned = false; route_pocket = 0;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
@@ -2603,6 +2604,7 @@ static bool change_ends(bool walked) {
     if (n > 0 && (mark[g->to] - t.s) * t.dir < 0) { int far = t.dir > 0 ? n - 1 : 0; g->from = g->to; g->to = far; }
     if (!g->flying) { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      // (the flying camera stays where it is: fly_step)
     g->cabLight = false;                                                   // (the other cab's light is out, as every cab's is when a run begins)
+    g->gaugeLight = true; g->fan = g->buzzer = false; g->buzzFor = g->fanSpin = 0;      // (and its gauges lit, its fan still)
     g->wasMoving = false; world_update(g->world, t.s, 0);
     return true;
 }
@@ -2736,7 +2738,7 @@ static void fly_home() {                      // to where it starts from, going 
     g->flyRound = length(FLY_HOME); g->flyDir = FLY_HOME * (-1 / g->flyRound); g->flyAt = g->flyLift = 0; g->flyHas = true; g->flyP = drivers_eye(); g->freeVel = {0, 0, 0}; g->lookYaw = g->lookPitch = 0;
 }
 static void fly(bool on) {
-    for (bool& k : g->camKey) k = false; g->freeVel = {0, 0, 0}; g->keyPower = g->keyBrake = g->keyHorn = false;
+    for (bool& k : g->camKey) k = false; g->freeVel = {0, 0, 0}; g->keyPower = g->keyBrake = g->keyHorn = g->keyBell = false; g->buzzer = false;
     if (on) {      // from where it was left, the first time from its home
         if (!g->flyHas) fly_home();
         if (g->camera == CAM_FLY && !g->flyRound) { V3 eye, look; fly_view(eye, look); fly_put(eye, free_look(look)); }      // (the free look it was left with is its own now)
@@ -2783,6 +2785,10 @@ void sim_key(int key, int down) {
     if (!cam && key == KEY_POWER) g->keyPower = down != 0;
     if (!cam && key == KEY_BRAKE) g->keyBrake = down != 0;
     if (!cam && key == KEY_HORN) g->keyHorn = down != 0;
+    // (the bell rings while its key or button is held, and for a touch of it 0.45 s: an air ringer under the floor, which strikes
+    // for as long as its valve is open. Until 0.3.22 the key turned an automatic bell on and off. The owner's recording from
+    // the cab has the bell in bursts, the one pointed out a second long with eight uneven strokes: docs/DATA.md.)
+    if (!cam && key == KEY_BELL) { g->keyBell = down != 0; if (down) { g->bellFor = 0.45; g->bell = true; } }
     if (!down) return;
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
     if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
@@ -2797,7 +2803,6 @@ void sim_key(int key, int down) {
         g->camera = (g->camera + 1) % (g->flyHas ? CAM_COUNT + 1 : CAM_COUNT); g->lookYaw = g->lookPitch = 0; g->world.dir = g->train.dir;
     }
     if (key == KEY_ENDS) change_ends();
-    if (key == KEY_BELL) g->bell = !g->bell;
     if (key == KEY_CAB_LIGHT) g->cabLight = !g->cabLight;
 }
 
@@ -2810,7 +2815,9 @@ static void nsl_tell_player() {
     nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
 }
 double SIM_STEP_MS[SIM_STEP_PARTS];      // (the tools, which give a clock: WORLD_CLOCK. What each part of the last step took, ms: the CTA's trains, ours, the branches', the road vehicles, the world, the rest)
+static void cab_step(double dt);
 void sim_step(double dt) {
+    cab_step(dt);
     Train& t = g->train; double lapT = WORLD_CLOCK ? WORLD_CLOCK() : 0; if (WORLD_CLOCK) for (double& k : SIM_STEP_MS) k = 0;
     auto lap = [&](int k) { if (!WORLD_CLOCK) return; const double n = WORLD_CLOCK(); SIM_STEP_MS[k] += n - lapT; lapT = n; };
     if (g->freeCam) free_cam_step(dt);                  // (no train of the player's: the camera goes where it is sent)
@@ -3195,28 +3202,45 @@ int sim_cab_light() { return g->cabLight ? 1 : 0; }
 // tap on it. The mark is the switch with the plate that names it under it; no more is asked than that the click is on it.
 static struct { bool cab; V3 eye, r, u, f; double fl; int w, h; Placement p; } TAP;
 int sim_over(double x, double y, double reach) {
-    V3 c, tag; double r;
-    if (!TAP.cab || g->freeCam || g->flying || g->camera != CAM_CAB || g->coachCars || g->ctaCars || g->freight || !train_cab_switch(c, r, tag)) return 0;
-    double at[2][2], px = 0;
-    for (int k = 0; k < 2; k++) {
-        const V3 q = k ? tag : c, d = TAP.p.o + TAP.p.x * q.x + TAP.p.y * q.y + TAP.p.z * q.z - TAP.eye; const double z = dot(d, TAP.f);
-        if (z < 0.05) return 0;                                                  // (behind the eye)
-        const double m = TAP.fl * TAP.h / 2 / z;                                // pixels to the metre there
-        at[k][0] = TAP.w / 2.0 + dot(d, TAP.r) * m; at[k][1] = TAP.h / 2.0 - dot(d, TAP.u) * m; if (!k) px = m;
+    if (!TAP.cab || g->freeCam || g->flying || g->camera != CAM_CAB || g->coachCars || g->ctaCars || g->freight) return 0;
+    // on a control's handle or on its lettering (so far round each as train_cab_control says), or within `reach` of either;
+    // of two that a finger's reach covers, the one it is nearer to
+    reach = m_max(reach, 0.0); int best = 0; double bestD = 1e30;
+    for (int which = 1; which <= CAB_CTLS; which++) {
+        V3 c, tag; double r, tr; if (!train_cab_control(which, c, r, tag, tr)) continue;
+        for (int k = 0; k < 2; k++) {
+            const V3 q = k ? tag : c, d = TAP.p.o + TAP.p.x * q.x + TAP.p.y * q.y + TAP.p.z * q.z - TAP.eye; const double z = dot(d, TAP.f);
+            if (z < 0.05) continue;                                               // (behind the eye)
+            const double m = TAP.fl * TAP.h / 2 / z, ax = TAP.w / 2.0 + dot(d, TAP.r) * m, ay = TAP.h / 2.0 - dot(d, TAP.u) * m;      // m: pixels to the metre there
+            if (ax < 0 || ax > TAP.w || ay < 0 || ay > TAP.h) continue;          // (not in the picture)
+            const double dx = x - ax, dy = y - ay, within = (k ? tr : r) * m, far = m_sqrt(dx * dx + dy * dy) - within;
+            if (far <= reach && far < bestD) { bestD = far; best = which; }
+        }
     }
-    if (at[0][0] < 0 || at[0][0] > TAP.w || at[0][1] < 0 || at[0][1] > TAP.h) return 0;      // (the switch is not in the picture)
-    // on the switch's cover (and a tenth of its radius round it) or on its plate (2.2 cm about its middle), or within `reach` of either
-    reach = m_max(reach, 0.0);
-    for (int k = 0; k < 2; k++) {
-        const double dx = x - at[k][0], dy = y - at[k][1], within = (k ? 0.022 : r * 1.1) * px + reach;
-        if (dx * dx + dy * dy <= within * within) return 1;
-    }
-    return 0;
+    return best;
 }
+// A click or a tap: the cab light's switch and the gauge light's turn, the fan's toggle is thrown. (The SIGNAL button is
+// worked by sim_press, as long as it is held.)
 int sim_tap(double x, double y, double reach) {
     const int what = sim_over(x, y, reach);
-    if (what == 1) g->cabLight = !g->cabLight;
+    if (what == CAB_CTL_LIGHT) g->cabLight = !g->cabLight;
+    if (what == CAB_CTL_GAUGE) g->gaugeLight = !g->gaugeLight;
+    if (what == CAB_CTL_FAN) g->fan = !g->fan;
     return what;
+}
+int sim_press(double x, double y, double reach) {
+    if (sim_over(x, y, reach) != CAB_CTL_SIGNAL) return 0;
+    g->buzzer = true; g->buzzFor = 0.25; return CAB_CTL_SIGNAL;
+}
+void sim_release() { g->buzzer = false; }
+int sim_cab_state() { return (g->cabLight ? 1 : 0) | (g->gaugeLight ? 2 : 0) | (g->fan ? 4 : 0) | (g->buzzer || g->buzzFor > 0 ? 8 : 0); }
+// each frame: the bell's and the buzzer's least sounding runs out; the fan comes up to speed in a second or two and runs down in five
+static void cab_step(double dt) {
+    g->bellFor = m_max(0.0, g->bellFor - dt); g->bell = g->keyBell || g->bellFor > 0;
+    g->buzzFor = m_max(0.0, g->buzzFor - dt);
+    if (g->freeCam || g->flying || g->camera != CAM_CAB) g->buzzer = false;      // (the button is let go when the eye leaves the seat)
+    g->fanSpin += ((g->fan ? 1.0 : 0.0) - g->fanSpin) * m_min(1.0, dt * (g->fan ? 1.8 : 0.6)); if (!g->fan && g->fanSpin < 0.004) g->fanSpin = 0;
+    g->fanTurn += g->fanSpin * 2 * PI * 17 * dt; if (g->fanTurn > 2 * PI) g->fanTurn -= 2 * PI * (int)(g->fanTurn / (2 * PI));      // (17 turns a second at speed, ASSUMED)
 }
 // The freight vehicles' meshes now held: each form of each kind is built when it is first drawn and kept (no more than
 // the tables hold), and a stand of cars' far form is built with the stand and freed with it. They come as the train
@@ -4096,6 +4120,12 @@ void sim_draw(int w, int h) {
         float envCar[ENV_FLOATS];
         memcpy(envCar, env, sizeof(env));
         const bool cabByLamp = g->cabLight && lampsOn && g->light[4] + 0.5f * g->light[1] < 0.52f;      // (the lamplight indoors: 0.52 of green, both backends)
+        const int dialF = g->gaugeLight || g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM;      // (the gauges by their own lamps, GAGE LT., or by the cab's)
+        auto fan_placement = [&](const Placement& p) {      // the fan's blades: about its shaft, so far round
+            V3 c, r, u, n; train_cab_fan(c, r, u, n); const double ca = m_cos(g->fanTurn), sa = m_sin(g->fanTurn);
+            auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
+            return Placement{p.o + W(c), W(r * ca + u * sa), W(u * ca - r * sa), W(n)};
+        };
         const double nearC = 0.10, farC = 300;
         envCar[10] = (float)((farC + nearC) / (nearC - farC)); envCar[14] = (float)(2 * farC * nearC / (nearC - farC));
         gfx_layer(envCar);
@@ -4119,7 +4149,10 @@ void sim_draw(int w, int h) {
             draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
             // (the cab: dark after dark until its light is switched on, then lit by it; the knob of the switch as it stands, and the lamp burning once lamps burn: by day the switch's place is all that shows of it)
             // (cabByLamp: its lamp is what lights it, once the daylight in it is less than the lamp's: the cab as the lamp lights it is drawn then)
-            if (i == 0) { const int on = g->cabLight ? 1 : 0, cabF = on ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM; draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, false, cabF); draw(v, g->meshes.cabKnob[on], p, false, cabF); draw(v, g->meshes.cabLamp[on && lampsOn ? 1 : 0], p, false, cabF); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials are lit after dark
+            if (i == 0) { const int on = g->cabLight ? 1 : 0, cabF = on ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM; draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, false, cabF); draw(v, g->meshes.cabKnob[on], p, false, cabF); draw(v, g->meshes.cabLamp[on && lampsOn ? 1 : 0], p, false, cabF); draw(v, g->meshes.dials, p, false, dialF);       // the dials are lit after dark while their own lamps are switched on (or the cab's is)
+                // (the other working controls as they stand: the gauge light's knob, the SIGNAL button, the fan's toggle; and the fan's blades, turned about its shaft)
+                draw(v, g->meshes.gageKnob[g->gaugeLight ? 1 : 0], p, false, cabF); draw(v, g->meshes.signalBtn[g->buzzer ? 1 : 0], p, false, cabF); draw(v, g->meshes.fanTog[g->fan ? 1 : 0], p, false, cabF);
+                if (g->fanSpin < 0.55) draw(v, g->meshes.fanBlades, fan_placement(p), false, cabF); }
             if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
@@ -4130,14 +4163,15 @@ void sim_draw(int w, int h) {
                     V3 n = cross(r, u), d = u * m_cos(h.a) + r * m_sin(h.a), s2 = r * m_cos(h.a) - u * m_sin(h.a);
                     auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
                     Placement np = {p.o + W(c + n * h.lift), W(s2) * rad, W(d) * rad, W(n) * rad};
-                    draw(v, g->meshes.needle[h.mesh], np, false, DRAW_INDOOR | DRAW_DIM);
+                    draw(v, g->meshes.needle[h.mesh], np, false, dialF);
                 }
             }
         }
         for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars && !g->freight; i--) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) { draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, true, g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM); draw(v, g->meshes.dials, p, true, DRAW_INDOOR | DRAW_DIM); }       // (the dials' glasses)
+            if (i == 0) { draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, true, g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM); draw(v, g->meshes.dials, p, true, dialF);       // (the dials' glasses)
+                if (g->fanSpin >= 0.2) draw(v, g->meshes.fanBlur, fan_placement(p), true, g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM); }      // (the fan at speed)
         }
     }
     if (g->placards) {           // names in the picture (Settings): drawn last and over everything, the cab too; only the page's panels lie over them

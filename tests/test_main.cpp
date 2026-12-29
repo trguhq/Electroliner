@@ -671,12 +671,17 @@ static void test_sound() {
     CHECK(heardFor > 100 && nearest < 12, "the crossing's bell is heard on the way to it and past it: %d frames, nearest %.0f m", heardFor, nearest);
     CHECK(up > 1.04 && up < 1.12 && down > 0.88 && down < 0.96, "its pitch is raised coming up to it and lowered going away (%.3f, %.3f at %.0f m/s)", up, down, m_abs(s.train.v));
     CHECK(ahead > 20 && behind > 5 && sideAt > 0.5 && notUnit == 0, "it is heard ahead coming up to it, from the right going by and behind going away (%d frames ahead, %d behind, %.2f to the right at the nearest, %d off a unit vector)", ahead, behind, sideAt, notUnit);
-    sim_key(KEY_HORN, 1); sim_key(KEY_BELL, 1); sim_key(KEY_BELL, 0);
+    // (the bell rings while its key is held, as the horn sounds, and a touch of the key rings it 0.45 s: from 0.3.23; the key turned it on and off before)
+    sim_key(KEY_HORN, 1); sim_key(KEY_BELL, 1);
     sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, V3{0, 1, 0}, 0.05);
-    CHECK(sim_sound()[SND_HORN] == 1 && sim_sound()[SND_BELL] == 1, "the horn sounds while its key is held, and the bell rings once its key is struck");
-    sim_key(KEY_HORN, 0); sim_key(KEY_BELL, 1);
+    CHECK(sim_sound()[SND_HORN] == 1 && sim_sound()[SND_BELL] == 1, "the horn sounds and the bell rings while their keys are held");
+    sim_key(KEY_HORN, 0); sim_key(KEY_BELL, 0); sim_step(0.2);
     sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, V3{0, 1, 0}, 0.05);
-    CHECK(sim_sound()[SND_HORN] == 0 && sim_sound()[SND_BELL] == 0, "and both stop");
+    const bool rungOn = sim_sound()[SND_BELL] == 1 && sim_sound()[SND_HORN] == 0;
+    sim_step(0.2); sim_step(0.2);
+    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, V3{0, 1, 0}, 0.05);
+    CHECK(rungOn && sim_sound()[SND_HORN] == 0 && sim_sound()[SND_BELL] == 0, "the horn stops with its key, the bell 0.45 s after a touch of its key");
+    CHECK(sim_cab_state() == 2, "the Electroliner's cab as a run begins: the gauges' lamps lit, the cab light out, the fan still, the SIGNAL button out (%d)", sim_cab_state());
     // over a crossover (24.24 mi) each axle knocks once, on the one frog in its way; on the plain track beyond none does; and the
     // Loop's corner, not the switch, is a curve for the wheels to squeal on
     s.train.s = 24.2 * 1609.344; s.train.v = 12; world_update(s.world, s.train.s, 0);

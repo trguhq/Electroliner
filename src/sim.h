@@ -32,7 +32,7 @@ enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8, SND_F
 // motor car's 1. A place is a motor truck of an Electroliner, a motor car, or a locomotive. The player's train's come first, then
 // the nearest moving trains', each whole; a train whose places are not told is heard from one place, its own.
 const int SND_MAX = 24, SND_W = 9, SND_KNOCKS = SND_HEAD + SND_MAX * SND_W, SND_KNOCK_MAX = 24;
-const int SND_MOTORS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX, SND_MOTOR_MAX = 32, SND_MOTOR_W = 6, SND_FLOATS = SND_MOTORS + 1 + SND_MOTOR_W * SND_MOTOR_MAX;      // (web/sound.js has the same)
+const int SND_MOTORS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX, SND_MOTOR_MAX = 32, SND_MOTOR_W = 6, SND_CAB = SND_MOTORS + 1 + SND_MOTOR_W * SND_MOTOR_MAX, SND_BUZZER = SND_CAB, SND_FAN = SND_CAB + 1, SND_FLOATS = SND_CAB + 2;      // SND_BUZZER: the signal's buzzer in the cab is sounding; SND_FAN: the cab's fan, 0 at rest to 1 at speed      // (web/sound.js has the same)
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing {
@@ -144,6 +144,9 @@ struct Sim {
     bool keyPower, keyBrake;
     double leverDead;               // where the handle rests inside the dead band at off, -LEVER_DEAD .. +LEVER_DEAD
     bool keyHorn, bell;             // the horn or whistle held open; the bell ringing
+    bool keyBell; double bellFor;   // the bell's key or button held (it rings while it is, and a touch of it rings for the least time, bellFor seconds more)
+    bool gaugeLight, fan, buzzer;   // the Electroliner's cab: the gauges' lamps (lit when a run begins), the fan's switch, the SIGNAL button held in (sim_tap, sim_press)
+    double buzzFor, fanSpin, fanTurn;      // the buzzer's least sounding still to run, s; the fan's speed, 0 to 1, and how far round its blades are, radians
     bool cabLight;                  // the light in the cab the train is driven from: out when a run begins and in the other cab after a change of ends (KEY_CAB_LIGHT, sim_tap)
     float snd[SND_FLOATS]; double frameDt;
     double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points
@@ -185,6 +188,9 @@ int sim_cab_light();             // is the cab light on (KEY_CAB_LIGHT turns it 
 // cab light's switch in the Electroliner's cab (only from the motorman's seat, and only when the switch is in the picture).
 // sim_over: what a click there would work, without working it (for the mouse's pointer).
 int sim_tap(double x, double y, double reach);
+int sim_press(double x, double y, double reach);      // a button of the mouse or a finger put down there: 3 if on the SIGNAL button, which sounds its buzzer until sim_release (and for a quarter of a second at the least)
+void sim_release();
+int sim_cab_state();            // the cab's switches as they stand: 1 the cab light on, 2 the gauges' lamps, 4 the fan's switch, 8 the buzzer sounding
 int sim_over(double x, double y, double reach);
 void sim_other_trains(bool on);
 // Freight cars standing where they are put (src/freight.h: kind and livery), drawn in the form their distance from the eye

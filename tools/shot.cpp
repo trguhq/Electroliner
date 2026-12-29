@@ -2865,7 +2865,7 @@ int main(int argc, char** argv) {
         }
         sim_consist(0); sim_consist_cta(0); sim_consist_freight(-1); sim_configure(0, 3, 1950, 157, 22 * 3600, 1); s.train.s = 32187; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, s.train.s, 0); sim_step(0.001);
         sim_look(28 * 3.14159265 / 180, 24 * 3.14159265 / 180); sim_draw(W, H);
-        int x0 = W, x1 = -1, y0 = H, y1 = -1; for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, 0)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        int x0 = W, x1 = -1, y0 = H, y1 = -1; for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, 0) == CAB_CTL_LIGHT) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         printf("the Electroliner's switch, the view turned 28 degrees right and 24 up, %d by %d: x %d to %d, y %d to %d\n", W, H, x0, x1, y0, y1);
         const int a = sim_tap((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0), la = sim_cab_light(), b = sim_tap(W * 0.2, H * 0.8, 20), lb = sim_cab_light(), c = sim_tap((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0), lc = sim_cab_light();
         printf("a tap on it: %d, the light %s; a tap on the window: %d, the light %s; a tap on it again: %d, the light %s\n", a, la ? "on" : "off", b, lb ? "on" : "off", c, lc ? "on" : "off");
@@ -2902,11 +2902,14 @@ int main(int argc, char** argv) {
             }
             sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
             if (getenv("CAB_LIGHT")) s.cabLight = atoi(getenv("CAB_LIGHT")) != 0;      /* CAB_LIGHT=1: the cab light on (it is off when a run begins); also with SPOTS and SPOTS_CAM */
+            if (getenv("CAB_GAGE")) s.gaugeLight = atoi(getenv("CAB_GAGE")) != 0;      /* CAB_GAGE=0: the gauges' lamps off (they are lit when a run begins); CAB_FAN=speed,turn: the fan switched on, at that speed (0 to 1) and so far round (degrees); CAB_BUZZ=1: the SIGNAL button held in */
+            if (getenv("CAB_FAN")) { double sp = 1, tn = 0; sscanf(getenv("CAB_FAN"), "%lf,%lf", &sp, &tn); s.fan = sp > 0; s.fanSpin = sp; s.fanTurn = tn * 3.14159265 / 180; }
+            if (getenv("CAB_BUZZ")) s.buzzer = atoi(getenv("CAB_BUZZ")) != 0;
             sim_draw(W, H);
             if (getenv("CAB_TAP")) {      /* CAB_TAP=reach: where in this picture a click turns the cab light's switch (sim_tap), with that reach in pixels: the box of the pixels that do */
                 const double reach = atof(getenv("CAB_TAP")); int x0 = W, x1 = -1, y0 = H, y1 = -1; long hits = 0;
-                for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, reach)) { hits++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-                if (hits) printf("%s: a click turns the cab light's switch at x %d to %d, y %d to %d (%ld pixels of %d by %d, reach %.0f)\n", name, x0, x1, y0, y1, hits, W, H, reach); else printf("%s: no click turns the cab light's switch\n", name);
+                for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, reach) == (getenv("CAB_CTL") ? atoi(getenv("CAB_CTL")) : CAB_CTL_LIGHT)) { hits++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                if (hits) printf("%s: a click works control %s at x %d to %d, y %d to %d (%ld pixels of %d by %d, reach %.0f)\n", name, getenv("CAB_CTL") ? getenv("CAB_CTL") : "1", x0, x1, y0, y1, hits, W, H, reach); else printf("%s: no click works control %s\n", name, getenv("CAB_CTL") ? getenv("CAB_CTL") : "1");
             }
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;

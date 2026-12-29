@@ -1226,11 +1226,24 @@ static void cab_tag(MeshBuilder& mb, const CabFrame& F, double w, const char* a,
 // (lamp[0], lamp[1]): a small bowl of frosted glass on a cream base on the ceiling, ahead of the hatch and to the left, over
 // the controller. ASSUMED throughout: the photographs do not show where the cab's lamp is, or what it is. The simulator
 // draws the one or the other of each, and after dark lights the whole cab by it when it is on (src/sim.cpp).
-static V3 CAB_SWITCH_C, CAB_SWITCH_PLATE; static double CAB_SWITCH_R;
-bool train_cab_switch(V3& c, double& r, V3& plate) { c = CAB_SWITCH_C; r = CAB_SWITCH_R; plate = CAB_SWITCH_PLATE; return r > 0; }
-static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
+// The other controls that work (the owner, 29 December 2026: the SIGNAL button's buzzer, "add the gage lt. to work", "and
+// fan toggle switch", "the physical switches"; "gage lights default to on, cab lights default to off"): the snap switch
+// lettered GAGE LT. (its knob as the cab light's: the photographs' position taken as off, ASSUMED), the push button lettered
+// SIGNAL (out, and pushed in 2.5 mm) and the toggle of the box lettered FAN on the post (down off, up on, ASSUMED: the
+// photographs have it up). The fan's four blades are a mesh of their own about the shaft, turned by the simulator, and a
+// thin dark disc stands for them at speed.
+struct CabCtl { V3 c, plate; double r, plateR; };
+static CabCtl CAB_CTL[CAB_CTLS + 1]; static V3 CAB_FAN[4];
+bool train_cab_control(int which, V3& c, double& r, V3& plate, double& plateR) {
+    if (which < 1 || which > CAB_CTLS) return false;
+    const CabCtl& k = CAB_CTL[which]; c = k.c; r = k.r; plate = k.plate; plateR = k.plateR; return r > 0;
+}
+void train_cab_fan(V3& c, V3& r, V3& u, V3& n) { c = CAB_FAN[0]; r = CAB_FAN[1]; u = CAB_FAN[2]; n = CAB_FAN[3]; }
+static Mesh build_cab(TrainMeshes& M) {
+    Mesh* dials = &M.dials; Mesh* knob = M.cabKnob; Mesh* lamp = M.cabLamp; Mesh* lit = &M.cabLit;
     MeshBuilder mb, gb;          // gb: the dials' faces and their glasses, lit from within after dark
     MeshBuilder kb[2], lb[2], nb;    // the cab light's switch knob and its lamp, each off and on; nb: the cab over again, as its own lamp lights it after dark
+    MeshBuilder gk[2], sb[2], ft[2], fb, fz;      // the gauge light's knob, the signal's button, the fan's toggle, each off and on; the fan's blades, and their blur
     const NoseRoom R = nose_room(); const double mid = R.mid;
     const Col cream = rgb(0.80, 0.77, 0.65), creamHi = rgb(0.87, 0.84, 0.73), dark = rgb(0.10, 0.10, 0.11), black = rgb(0.045, 0.045, 0.05);
     const Col alu = rgb(0.72, 0.72, 0.71), white = rgb(0.90, 0.89, 0.84), floorc = rgb(0.17, 0.17, 0.17), rubber = rgb(0.06, 0.06, 0.06), brass = rgb(0.62, 0.50, 0.26), ink = rgb(0.06, 0.06, 0.06);
@@ -1348,11 +1361,15 @@ static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
         for (int k = 0; k < 4; k++) cab_screw(mb, P.at(cs4[k][0], cs4[k][1]), P.r, P.u, 0.0045, rgb(0.5, 0.5, 0.48), 0.8 * k);
         // five rotary snap switches (blower, heater and blower, cab light; gauge light, headlight dimmer) and the signal's push button
         const double sw[5][5] = {{0.058, 0.186, 0.0545, 0, 0.35}, {0.173, 0.186, 0.0545, 1, 1.75}, {0.289, 0.186, 0.0545, 1, 1.45}, {0.072, 0.062, 0.052, 1, 2.2}, {0.272, 0.060, 0.057, 1, 0.25}};
-        for (int k = 0; k < 5; k++) cab_snap(mb, P.moved(sw[k][0], sw[k][1]), sw[k][2], sw[k][3] ? bronze : porcelain, k == 3 ? rgb(0.09, 0.09, 0.09) : porcelain, sw[k][4], k == 2 ? 1 : 3);
+        for (int k = 0; k < 5; k++) cab_snap(mb, P.moved(sw[k][0], sw[k][1]), sw[k][2], sw[k][3] ? bronze : porcelain, k == 3 ? rgb(0.09, 0.09, 0.09) : porcelain, sw[k][4], k == 2 || k == 3 ? 1 : 3);
         for (int on = 0; on < 2; on++) cab_snap(kb[on], P.moved(sw[2][0], sw[2][1]), sw[2][2], bronze, porcelain, sw[2][4] - on * PI / 2, 2);      // the cab light's knob: off as it was drawn, on a quarter turn clockwise
-        CAB_SWITCH_C = P.at(sw[2][0], sw[2][1], 0.03); CAB_SWITCH_R = sw[2][2]; CAB_SWITCH_PLATE = P.at(0.289, 0.122, 0.002);      // (the plate: cab_tag, below)
+        for (int on = 0; on < 2; on++) cab_snap(gk[on], P.moved(sw[3][0], sw[3][1]), sw[3][2], bronze, rgb(0.09, 0.09, 0.09), sw[3][4] - on * PI / 2, 2);      // the gauge light's knob, likewise
+        CAB_CTL[CAB_CTL_LIGHT] = {P.at(sw[2][0], sw[2][1], 0.03), P.at(0.289, 0.122, 0.002), sw[2][2] * 1.1, 0.022};      // (the plates: cab_tag, below)
+        CAB_CTL[CAB_CTL_GAUGE] = {P.at(sw[3][0], sw[3][1], 0.03), P.at(0.072, 0.0035, 0.002), sw[3][2] * 1.1, 0.022};
+        CAB_CTL[CAB_CTL_SIGNAL] = {P.at(0.172, 0.062, 0.010), P.at(0.172, 0.012, 0.002), 0.030, 0.020};
         { double pt[24][2]; int n = cab_rrect(pt, -0.0195, -0.040, 0.0195, 0.040, 0.019, 4); cab_slab(mb, P.moved(0.172, 0.062), pt, n, 0, 0.006, 0.002, rgb(0.07, 0.07, 0.075), rgb(0.16, 0.16, 0.17), rgb(0.05, 0.05, 0.05), rgb(0.03, 0.03, 0.03));
-          const double pr[][2] = {{0.011, 0.006}, {0.010, 0.009}, {0.0075, 0.009}, {0.0068, 0.012}, {0, 0.0128}}; const Col cs[] = {rgb(0.10, 0.10, 0.10), rgb(0.14, 0.14, 0.14), rgb(0.03, 0.03, 0.03), rgb(0.10, 0.10, 0.10), rgb(0.13, 0.13, 0.13)}; cab_lathe(mb, P.at(0.172, 0.062), P.r, P.u, P.n, pr, cs, 5, 12); }
+          const double pr[][2] = {{0.011, 0.006}, {0.010, 0.009}, {0.0075, 0.009}, {0.0075, 0.0085}}; const Col cs[] = {rgb(0.10, 0.10, 0.10), rgb(0.14, 0.14, 0.14), rgb(0.03, 0.03, 0.03), rgb(0.02, 0.02, 0.02)}; cab_lathe(mb, P.at(0.172, 0.062), P.r, P.u, P.n, pr, cs, 4, 12);      // the collar; the button in it, out and pushed in
+          for (int on = 0; on < 2; on++) { const double in = on ? 0.0025 : 0; const double pb[][2] = {{0.0075, 0.0085}, {0.0068, 0.012 - in}, {0, 0.0128 - in}}; const Col cb[] = {rgb(0.03, 0.03, 0.03), rgb(0.10, 0.10, 0.10), rgb(0.13, 0.13, 0.13)}; cab_lathe(sb[on], P.at(0.172, 0.062), P.r, P.u, P.n, pb, cb, 3, 12); } }
         cab_tag(mb, P.moved(0.058, 0.122), 0.050, "BLOWER"); cab_tag(mb, P.moved(0.173, 0.117), 0.050, "HEATER &", "BLOWER"); cab_tag(mb, P.moved(0.289, 0.122), 0.050, "CAB LT.");
         cab_tag(mb, P.moved(0.072, 0.0035), 0.052, "GAGE LT."); cab_tag(mb, P.moved(0.172, 0.012), 0.046, "SIGNAL"); cab_tag(mb, P.moved(0.272, -0.0055), 0.074, "HDLT. DIMMER");
         // the signal's buzzer in its cast box; the box of small fuses; the cab heater's fuse box; lettered as the photographs show
@@ -1384,7 +1401,11 @@ static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
             cab_text(mb, Bx.at(k ? 0 : -0.008, 0.017, 0.0566), Bx.r, Bx.u, k ? "MARKERS" : "FAN", k ? 0.0105 : 0.015, k ? 0.0015 : 0.0021, ink);
             if (!k) cab_disc(mb, Bx.at(0.030, 0.0245, 0.0566), Bx.r, Bx.u, 0.0055, rgb(0.40, 0.42, 0.30), 8);
             cab_rbox(mb, Bx, -0.012, 0.012, -0.024, -0.004, 0.056, 0.058, 0.002, 0.0005, alu, 0.8, 0.7);                           // the toggle's plate, and the toggle
-            cab_cyl(mb, Bx.at(0, -0.014, 0.058), Bx.at(-0.006, k ? -0.020 : -0.008, 0.074), 0.0035, 0.0028, rgb(0.80, 0.80, 0.78), 6);
+            if (k) cab_cyl(mb, Bx.at(0, -0.014, 0.058), Bx.at(-0.006, -0.020, 0.074), 0.0035, 0.0028, rgb(0.80, 0.80, 0.78), 6);
+            else {      // the fan's: down (off) and up (on, as the photographs have it)
+                for (int on = 0; on < 2; on++) cab_cyl(ft[on], Bx.at(0, -0.014, 0.058), Bx.at(-0.006, on ? -0.008 : -0.020, 0.074), 0.0035, 0.0028, rgb(0.80, 0.80, 0.78), 6);
+                CAB_CTL[CAB_CTL_FAN] = {Bx.at(0, -0.014, 0.066), Bx.at(0, 0.017, 0.0566), 0.026, 0.030};
+            }
         }
         const CabFrame M = {A(0.150, 2.215, 0.055), ar, au, an};
         cab_rbox(mb, M, -0.045, 0.045, -0.040, 0.040, -0.030, 0.012, 0.008, 0.003, creamHi, 0.82, 0.6);
@@ -1544,9 +1565,16 @@ static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
         for (int j = 0; j < 8; j++) { double a = 2 * PI * (j + 0.5) / 8; V3 d = Ff.r * m_cos(a) + Ff.u * m_sin(a), t = Ff.u * m_cos(a) - Ff.r * m_sin(a);
             for (int k = 0; k < 5; k++) mb.quad(fc + d * ring[k][0] + Ff.n * ring[k][1] - t * 0.0016, fc + d * ring[k][0] + Ff.n * ring[k][1] + t * 0.0016, fc + d * ring[k + 1][0] + Ff.n * ring[k + 1][1] + t * 0.0016, fc + d * ring[k + 1][0] + Ff.n * ring[k + 1][1] - t * 0.0016, wire);
             mb.quad(fc + d * 0.125 - t * 0.0016, fc + d * 0.125 + t * 0.0016, fc + d * 0.085 + Ff.n * -0.055 + t * 0.0016, fc + d * 0.085 + Ff.n * -0.055 - t * 0.0016, wire); }
-        for (int k = 0; k < 4; k++) { double a = 2 * PI * k / 4 + 0.4; V3 d = Ff.r * m_cos(a) + Ff.u * m_sin(a), t = Ff.u * m_cos(a) - Ff.r * m_sin(a);
-            V3 q0 = fc + d * 0.022 + Ff.n * 0.006, q1 = fc + d * 0.085 - t * 0.050 - Ff.n * 0.010, q2 = fc + d * 0.112 - t * 0.012 + Ff.n * 0.002, q3 = fc + d * 0.090 + t * 0.040 + Ff.n * 0.020;
-            cab_quad4(mb, q0, q1, q2, q3, rgb(0.10, 0.09, 0.08), rgb(0.07, 0.065, 0.06), rgb(0.12, 0.11, 0.10), rgb(0.16, 0.15, 0.13)); }
+        // (the blades: about the shaft, in the fan's own right, up and forward, for the simulator to turn; seen from both sides.
+        // At speed a thin dark disc is drawn in their place, a third opaque.)
+        CAB_FAN[0] = fc; CAB_FAN[1] = Ff.r; CAB_FAN[2] = Ff.u; CAB_FAN[3] = Ff.n;
+        { const V3 X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1}, O = {0, 0, 0};
+          for (int k = 0; k < 4; k++) { double a = 2 * PI * k / 4 + 0.4; V3 d = X * m_cos(a) + Y * m_sin(a), t = Y * m_cos(a) - X * m_sin(a);
+            V3 q0 = O + d * 0.022 + Z * 0.006, q1 = O + d * 0.085 - t * 0.050 - Z * 0.010, q2 = O + d * 0.112 - t * 0.012 + Z * 0.002, q3 = O + d * 0.090 + t * 0.040 + Z * 0.020;
+            cab_quad4(fb, q0, q1, q2, q3, rgb(0.10, 0.09, 0.08), rgb(0.07, 0.065, 0.06), rgb(0.12, 0.11, 0.10), rgb(0.16, 0.15, 0.13));
+            cab_quad4(fb, q3, q2, q1, q0, rgb(0.13, 0.12, 0.10), rgb(0.10, 0.09, 0.08), rgb(0.06, 0.055, 0.05), rgb(0.08, 0.075, 0.07)); }
+          const double pz[][2] = {{0.112, 0.004}, {0.070, 0.004}, {0.022, 0.004}}; const Col cz[] = {rgb(0.10, 0.09, 0.08, 0.20), rgb(0.10, 0.09, 0.08, 0.34), rgb(0.10, 0.09, 0.08, 0.50)};
+          cab_lathe(fz, O, X, Y, Z, pz, cz, 3, 24, 0, true); }
         cab_cyl(mb, fc - Ff.n * 0.105, fc - Ff.n * 0.018, 0.038, 0.046, rgb(0.11, 0.10, 0.09), 12); cab_cyl(mb, fc - Ff.n * 0.018, fc + Ff.n * 0.012, 0.024, 0.020, rgb(0.14, 0.13, 0.11), 10);
         cab_disc(mb, Ff.at(0, 0, 0.0565), Ff.r, Ff.u, 0.021, rgb(0.60, 0.50, 0.24), 12); cab_disc(mb, Ff.at(0, 0, 0.0570), Ff.r, Ff.u, 0.013, rgb(0.10, 0.09, 0.08), 10);
         const V3 arm[4] = {fc - Ff.n * 0.10, fc - Ff.n * 0.13 - up * 0.10, C(0.36, 2.00, 0.10), C(0.36, 1.94, 0.012)}; cab_pipe(mb, arm, 4, 0.009, 0.04, rgb(0.11, 0.10, 0.09), 6);
@@ -1597,7 +1625,7 @@ static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
         struct Lit { V3 c, n; double a; } win[3]; V3 dg[4]; cab_taper_glass(mid, 1, 1.32, 1.74, dg);
         win[0] = {(R.pc.g[0] + R.pc.g[1] + R.pc.g[2] + R.pc.g[3]) * 0.25, R.pc.n, 0.41}; win[1] = {(R.pr[0].g[0] + R.pr[0].g[1] + R.pr[0].g[2] + R.pr[0].g[3]) * 0.25, R.pr[0].n, 0.42};
         win[2] = {(dg[0] + dg[1] + dg[2] + dg[3]) * 0.25, R.wt[0].n, 0.25};
-        MeshBuilder* all[5] = {&mb, &kb[0], &kb[1], &lb[0], &lb[1]};
+        MeshBuilder* all[11] = {&mb, &kb[0], &kb[1], &lb[0], &lb[1], &gk[0], &gk[1], &sb[0], &sb[1], &ft[0], &ft[1]};
         for (MeshBuilder* b : all) for (int i = 0; i < b->v.n; i++) {
             Vertex& v = b->v[i]; if (v.c[3] != 255) continue;
             V3 p = {v.p[0], v.p[1], v.p[2]}, n = normalize(V3{v.n[0], v.n[1], v.n[2]}); double e = 0;
@@ -1611,6 +1639,8 @@ static Mesh build_cab(Mesh* dials, Mesh* knob, Mesh* lamp, Mesh* lit) {
     }
     cab_daylight(mb); cab_daylight(gb); cab_daylight(nb);
     for (int on = 0; on < 2; on++) { cab_daylight(kb[on]); cab_daylight(lb[on]); knob[on] = kb[on].finish(); lamp[on] = lb[on].finish(); }
+    for (int on = 0; on < 2; on++) { cab_daylight(gk[on]); cab_daylight(sb[on]); cab_daylight(ft[on]); M.gageKnob[on] = gk[on].finish(); M.signalBtn[on] = sb[on].finish(); M.fanTog[on] = ft[on].finish(); }
+    M.fanBlades = fb.finish(); M.fanBlur = fz.finish();
     *lit = nb.finish();
     *dials = gb.finish();
     return mb.finish();
@@ -1973,7 +2003,7 @@ void train_build(TrainMeshes& m) {
     m.pole = train_pole_mesh(TRAIN_POLE_LEN, IRON);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); m.interior[i] = build_interior(i); }
     m.interiorIn = build_interior(0, true);
-    m.cab = build_cab(&m.dials, m.cabKnob, m.cabLamp, &m.cabLit);
+    m.cab = build_cab(m);
     for (int k = 0; k < 4; k++) m.needle[k] = build_needle(k);
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;

@@ -14957,6 +14957,8 @@ The owner, 29 December 2026: "where are the new models for milwaukee's talest bu
 
 **Seen.** Each from two sides, from above, from the cab (the viaduct for City Hall and the Telephone Building, of which only the tops show over the roofs between; the terminal for the Wisconsin Tower), after dark, and before and after from one camera; the far forms looked at by building them in place of the near ones. The renderer's check for faces lying on one another (`ZFIGHT=1`) found the recesses' heads and sills where storeys stand on storeys and under roofs, the turrets' tops and the two-sided cresting, which were put right; what it still marks in those views is in the scene's other buildings. No tests were run (helpers run none).
 
+**The ordinary rail joints were left exactly as they were**, at the owner's word (29 December 2026: "the oridinary sound is fine", "the switches were messed up"): a change to them begun for 0.3.22 was taken out before the build.
+
 ## The stars a tenth smaller (0.3.22)
 
 The owner, 29 December 2026: "can you easily make the stars just a bit smaller like maybe 10%?" Every star's and planet's drawn size is
@@ -15003,3 +15005,57 @@ The owner asked for Milwaukee's six tallest buildings of 1950 as detailed models
 **What the next scene build will change** (none was run): round the hotel it will clear a strip 6 m deep along Wisconsin Avenue that the old square did not cover, and give back 8 m along the west side and 6 m at the south; round the church it will clear the transept's ends (2.6 m each side) and 10 m at the front for the vestibule and the towers, and give back the 44 m behind the apse that the old block covered, where the air photographs of 1951 and 1956 have another building (today's parish centre is later); the Gas Light Building stands beyond the scene's reach.
 
 **Not right yet.** From the train the hotel is seen over a six-storey block that the scene has south of the alley, between the terminal and the hotel, on the ground of today's parking structure of 1975 (OpenStreetMap way 53814098); the air photographs of 1951 and 1956 have a car park there and one building at the lot's east end. The block hides the hotel's lower half and its south base from the terminal; it is the scene's and was not touched. The Gas Light Building shows from the train only as its top steps over the roofs east of the river, from the north end of the viaduct, 1.4 km off. Marquette's Johnston Hall and Marquette Hall beside the church are the scene's plain blocks. The z-fight check marks single points at window corners on all three (a pane's rail meeting its reveal), no areas.
+
+## The cab's switches, and the horn, bell and buzzer after the owner's recording (0.3.23)
+
+The owner, 29 December 2026, of the recording made in the cab of 801-802 (the one the compressor was shaped after): "1:27 ... is
+the buzzer", "horn at 4:35. again 5:25. 5:32 bell", "make all the sounds sound like the compressor video examples", "automatic
+bell or what? manual? you tell me"; the buzzer is the button lettered SIGNAL; "add the gage lt. to work", "and fan toggle switch",
+"the physical switches" (no key and no button of the page for them); "gage lights default to on, cab lights default to off"; "make
+the compressor a little bit louder too". The recording itself is the owner's and is not in the repository.
+
+**What the recording has** (times in seconds of it; levels A-weighted, against the horn):
+
+| | when | what |
+|---|---|---|
+| buzzer | 86.99-87.85, 87.95-88.32, 88.44-88.85 | three pushes; an armature striking 63.2 times a second, its harmonics strongest about 565, 950 and 1330 Hz; about 8 dB under the horn |
+| horn | 275.35-277.20, 278.08-279.91; 322.0-325.85 | one note, 156 Hz (159 the second time), the 2nd harmonic 1 to 3 dB under the 1st, then 8, 11 and 17 dB, the rest 22 to 30 dB down |
+| bell | 330.8-331.85, ringing away to about 333 | about eight strokes, 0.07 to 0.23 s apart, no two gaps alike; partials 1114, 1669, 2272, 2923, 3607, 4344 Hz at 13, 15, 3, 8, 7, 15 dB under a thump at 75 Hz; about 8 dB under the horn |
+
+**The bell.** Eight strokes a second is no hand's or foot's work and no steady automatic bell's either: it is a ringer that
+strikes for as long as its valve is open, and here it was opened for a second. So the bell rings **while its key (G) or the phone's
+bell button is held**, and a touch of it rings 0.45 s. Until 0.3.22 the key turned an automatic bell on and off (one stroke every
+0.46 s, a struck FM voice at 520 Hz, ASSUMED). Looked for and not found in the recording: a long, even ringing. (Short runs of
+strokes at 2.3 kHz elsewhere in it, up to 8 s long, turned out on their spectra to be other things than the bell.) Every North
+Shore train's bell is this one now; for the steel coaches and the locomotives that is ASSUMED.
+
+**The horn** of the Electroliner is that one note with those harmonics (it was two FM notes at 311 and 370 Hz, ASSUMED); as loud
+as before by the A-weighted measure (-24.4 dB(A) in the test scene). The coaches' and the 'L' cars' whistles are untouched. **The
+buzzer** sounds while the SIGNAL button is held, and a quarter of a second at the least. In the test scene the bell stands 7 dB
+and the buzzer 9 dB under the horn. **The compressor** is 3 dB louder (`PUMP_LOUD` 0.14 to 0.2).
+
+**The switches** (the Electroliner's cab only; a click, or a tap within 20 px, on the thing or on its lettering; `sim_over`,
+`sim_tap`, `sim_press`, `train_cab_control`): CAB LT. as before; GAGE LT. turns the gauges' lamps, lit when a run begins and in
+the other cab after a change of ends (with them out the dials are as dark as the cab, unless the cab's own lamp is on); the
+toggle of the box lettered FAN starts the fan, whose blades are a mesh of their own turned about the shaft, a thin dark disc
+standing for them at speed, with a hum; SIGNAL is pushed in while held. ASSUMED: which position of the GAGE LT. knob is off (the
+photographs', as for the cab light), that the fan's toggle is up for on (the photographs have it up), the fan's 17 turns a
+second and its sound (no recording), and what the buzzer was for: taken as the conductor's signal to the motorman, which the
+button in the cab answers. Nobody but the measuring tools has heard any of this yet.
+
+**How it was measured:** a scene at a stand in the cab (502 floats a frame; two more than before, `SND_BUZZER` and `SND_FAN` at
+the end of the frame) rendered through `web/sound.js` in an offline audio context, the published file beside the new one, and
+the same stretches of the recording.
+
+**Found in the page test:** on a desk the timetable card lies over the board when the view is turned up to it, and a click on
+the card is the card's: T puts the card away. On a phone the pad's buttons do the same for whatever is turned under them.
+
+## The phone's left-hand buttons, four wide and three tall (0.3.23)
+
+The owner, 29 December 2026: "lay the left buttons out better, 4 wide 3 tall probably?", "the most logical grouping by type of
+activity that also accommodates the other free-fly and camera modes". Twelve places, by what they are for: the bottom row the
+run's screens (menu, map, sound, the card), the middle row the page's (Settings, Help, About, full screen), the top row the view
+(camera; beside it the cab light in the cab or, in every other view, the four arrows that fly the camera; change ends; restart).
+With the camera flown only the top row changes (home, the arrows where they were, focus, orbit) and the camera's up and down
+stand over the block; the free camera has home alone in that row. Nothing stands above the block any more (0.3.22 had the
+arrows or the cab light alone in a fourth row). Seen in phone emulation at 852 by 393 and 667 by 375; not on a real phone.

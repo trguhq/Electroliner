@@ -1508,7 +1508,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
       b.addEventListener('contextmenu', (e) => e.preventDefault());
     });
-    $('padbell').addEventListener('pointerdown', () => $('padbell').classList.toggle('lit'));
     const soundLit = () => { for (const id of ['padsound', 'padsoundc']) $(id).classList.toggle('lit', !!sound && sound.isOn()); }; soundLit();
     for (const id of ['padsound', 'padsoundc']) $(id).addEventListener('pointerup', () => setTimeout(soundLit, 0));
     // The lists, the date and the time are chosen from a panel of the page's own (#pick), which is turned with the page: the
@@ -1593,6 +1592,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
   canvas.addEventListener('pointercancel', () => { look.drag = null; });
   canvas.addEventListener('dblclick', () => { if (touchy && performance.now() - tap.hit > 900) { look.yaw = look.pitch = 0; if (flying()) wasm.el_key(20, 1); wasm.el_look(0, 0); } });       // two taps: look ahead again (the flying camera: at the train); not two taps on the cab light's switch, on and off again
+  // (0.3.23: the Electroliner's cab has three more controls that work, by a click or a tap on the thing itself and by nothing
+  // else: the switch lettered GAGE LT. (the gauges' lamps, lit when a run begins), the toggle of the box lettered FAN, and the
+  // push button lettered SIGNAL, whose buzzer sounds for as long as it is held. el_tap, el_over and el_press say which.)
   // The cab light (out when a run begins; src/sim.cpp, "The cab light") has three handles, all one switch: the key L, the pad's
   // lamp button, and in the Electroliner's cab the switch itself, lettered CAB LT. on the black board over the motorman's
   // window: a click or a tap on it turns it. Where the switch is in the picture is the simulator's to say (el_tap; el_over
@@ -1604,8 +1606,15 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     return [(px - lx) * k, (py - ly) * k, k];
   };
   const inCab = () => !!run && !run.cam && !!wasm && !loadingUp() && !menu.open && !dlg.open;
-  const tap = { id: -1, x: 0, y: 0, t: 0, hit: 0 };
-  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0) { tap.id = e.pointerId; tap.x = e.clientX; tap.y = e.clientY; tap.t = performance.now(); } });
+  const tap = { id: -1, x: 0, y: 0, t: 0, hit: 0, held: false };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    tap.id = e.pointerId; tap.x = e.clientX; tap.y = e.clientY; tap.t = performance.now();
+    // (the push button lettered SIGNAL is not turned but held: its buzzer sounds from the press until the button or finger is lifted)
+    if (inCab() && wasm.el_press) { const [x, y, k] = viewPx(e); if (wasm.el_press(x, y, (e.pointerType === 'mouse' ? 3 : 20) * k)) { tap.held = true; tap.hit = performance.now(); } }
+  });
+  const letGo = (e) => { if (tap.held && e.pointerId === tap.id) { tap.held = false; if (wasm && wasm.el_release) wasm.el_release(); } };
+  canvas.addEventListener('pointerup', letGo); canvas.addEventListener('pointercancel', letGo);
   canvas.addEventListener('pointerup', (e) => {
     if (e.pointerId !== tap.id) return;
     tap.id = -1;
@@ -1917,7 +1926,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
     wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); const then = last; last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 500),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 */ menu.open || !!dlg.open || away); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 502),      /* SND_FLOATS: 18 + 24 x 9 + 1 + 24 x 3 + 1 + 32 x 6 + 2 */ menu.open || !!dlg.open || away); }
     hud(); lightShown(); if (rate.on || asked) rateEnd(asked, now, t0, then);
     requestAnimationFrame(frame);
   };

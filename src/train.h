@@ -79,7 +79,7 @@ void train_step(Train& t, const RouteData& rd, double dt);
 // the track under the train, `behind` metres back from its front, facing the way it runs
 Frame train_frame(const Train& t, const RouteData& rd, double behind);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, needle[4], cabKnob[2], cabLamp[2], cabLit, headGlow, tailGlow, pole; int headHalo; };      // cabKnob, cabLamp: the cab light's switch knob and the cab's lamp, each with the light off and on (train_cab_switch); cabLit: the cab as its own lamp lights it, drawn in place of `cab` after dark while the light is on      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, needle[4], cabKnob[2], cabLamp[2], cabLit, gageKnob[2], signalBtn[2], fanTog[2], fanBlades, fanBlur, headGlow, tailGlow, pole; int headHalo; };      // cabKnob, cabLamp: the cab light's switch knob and the cab's lamp, each with the light off and on (train_cab_switch); cabLit: the cab as its own lamp lights it, drawn in place of `cab` after dark while the light is on      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
 const double TRAIN_POLE_LEN = 4.25;    // ASSUMED: from its base to the shoe, about 14 ft
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
@@ -106,7 +106,13 @@ bool train_cab_gauge(int k, V3& c, V3& right, V3& up, double& r);
 // turned `a` radians clockwise from straight up, `lift` metres clear of the dial. Returns how many (at most 8).
 struct CabHand { int gauge, mesh; double a, lift; };
 int train_cab_hands(double amps, double mph, double brake, CabHand* out);
-// The cab light's switch (the rotary snap switch lettered CAB LT. on the black board): the middle of its knob, its cover's
-// radius and the middle of the plate under it that names it, in the front section's own coordinates. A click on it turns it
-// (sim_tap).
-bool train_cab_switch(V3& c, double& r, V3& plate);
+// The cab's working controls, clicked or tapped in the picture (sim_over, sim_tap): the rotary snap switches lettered CAB LT.
+// and GAGE LT. on the black board, the push button lettered SIGNAL between them, and the toggle in the box lettered FAN on
+// the post. Of each: the middle of its handle and how far round it a click counts, and the middle of its lettering and how
+// far round that, in the front section's own coordinates. gageKnob, signalBtn, fanTog (TrainMeshes): the handle as it stands
+// off (0) and on (1); cabKnob is the cab light's.
+enum { CAB_CTL_LIGHT = 1, CAB_CTL_GAUGE = 2, CAB_CTL_SIGNAL = 3, CAB_CTL_FAN = 4, CAB_CTLS = 4 };
+bool train_cab_control(int which, V3& c, double& r, V3& plate, double& plateR);
+// The fan's blades (fanBlades, and fanBlur: what is seen of them at speed) are made about its shaft: where the shaft's
+// middle is, and the fan's own right, up and forward (the way it blows), in the front section's coordinates.
+void train_cab_fan(V3& c, V3& r, V3& u, V3& n);

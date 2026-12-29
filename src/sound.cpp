@@ -159,6 +159,8 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     o[SND_N] = 0; o[SND_SPEED] = (float)v;
     o[SND_POWER] = (float)(t.emergency ? 0 : m_max(t.lever, 0.0)); o[SND_BRAKE] = (float)(t.emergency ? 1 : m_max(-t.lever, 0.0));
     o[SND_INSIDE] = inside ? 1 : 0; o[SND_HORN] = S.keyHorn ? 1 : 0; o[SND_BELL] = S.bell && !S.ctaCars ? 1 : 0;
+    { const bool el = inside && S.camera == CAM_CAB && !S.coachCars && !S.ctaCars && !S.freight;      // (in the Electroliner's cab: the SIGNAL button's buzzer, and the fan)
+      o[SND_BUZZER] = el && (S.buzzer || S.buzzFor > 0) ? 1 : 0; o[SND_FAN] = el ? (float)S.fanSpin : 0; }
     o[SND_KIND] = S.ctaCars ? 2 : S.coachCars || S.freight ? 1 : 0;      // (a freight makes the steel cars' sound for now)
     o[SND_OWN_DIST] = (float)(inside ? 0 : od);
     if (S.freeCam) { o[SND_SPEED] = o[SND_POWER] = o[SND_BRAKE] = o[SND_HORN] = o[SND_BELL] = 0; o[SND_OWN_DIST] = 1e6f; }      // (the free camera: no train of the player's to hear)
