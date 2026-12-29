@@ -845,6 +845,26 @@ static void test_gauge_hud() {
     CHECK(s.hud[HUD_GAUGES] == 0, "a train of coaches has no gauge HUD");
     sim_gauge_hud(false); sim_consist(0);
 }
+// The main reservoir (0.3.31): brake applications draw it down, the governor cuts the compressor in at 85 lb and out at 100,
+// the cab's gauge follows it and the sound is told when the compressor runs.
+static void test_reservoir() {
+    sim_init(); Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1); sim_step(0.05);
+    CHECK(s.air > 92 && s.air <= 93 && !s.pumpOn && s.snd[SND_PUMP] == 0, "a run begins with the reservoir at 93 lb and the compressor still (%.1f)", s.air);
+    CabHand h0[8], h1[8]; train_cab_hands(0, 0, 1, s.air, h0);
+    const double before = s.air; int applied = 0;
+    for (int k = 0; k < 4 && !s.pumpOn; k++) {      // brake off, then full on: each application draws on the reservoir
+        s.train.lever = 0; s.train.v = 0; for (int i = 0; i < 100; i++) sim_step(0.05);
+        s.train.lever = -1; for (int i = 0; i < 100; i++) sim_step(0.05); applied++;
+    }
+    CHECK(s.pumpOn && applied == 2 && s.air < before - 6, "two full applications bring it under 85 lb and the compressor in (%d applications, %.1f lb)", applied, s.air);
+    sim_frame(0.05, 320, 180); CHECK(s.snd[SND_PUMP] == 1, "and the sound is told the compressor runs");
+    train_cab_hands(0, 0, 1, s.air, h1); CHECK(h1[2].a < h0[2].a - 0.05 && h1[0].a == h0[0].a, "the main reservoir gauge's hand has come down with it");
+    double top = 0; int steps = 0; for (; steps < 2400 && s.pumpOn; steps++) { sim_step(0.05); if (s.air > top) top = s.air; }
+    CHECK(!s.pumpOn && top > 100 && top < 100.2 && steps * 0.05 > 25 && steps * 0.05 < 60, "the governor cuts it out at 100 lb, %.0f s on (%.1f lb)", steps * 0.05, top);
+    const double held = s.air; for (int i = 0; i < 1200; i++) sim_step(0.05);
+    CHECK(s.air < held - 2 && s.air > held - 4 && !s.pumpOn, "standing a minute with the brake on it leaks 3 lb (%.1f)", held - s.air);
+}
 static void test_last_signal() {
     sim_init(); Sim& s = sim_get();
     sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
@@ -1106,7 +1126,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_last_signal(); test_gauge_hud(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

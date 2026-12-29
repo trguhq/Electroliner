@@ -1082,9 +1082,9 @@ static double gauge_angle(int k, double v) {
     }
     return (-135 + 270 * m_clamp(v, 0, k == 2 ? 200 : 160) / (k == 2 ? 200 : 160)) * DEG;
 }
-int train_cab_hands(double amps, double mph, double brake, CabHand* out) {
-    // ASSUMED pressures: the main reservoir steady at 95 lb; the brake pipe at 70 lb, drawn down with the brake; the cylinders up to 55 lb
-    out[0] = {0, 0, gauge_angle(0, amps), 0.0030}; out[1] = {1, 1, gauge_angle(1, mph), 0.0030}; out[2] = {2, 2, gauge_angle(2, 95), 0.0030};
+int train_cab_hands(double amps, double mph, double brake, double reservoir, CabHand* out) {
+    // ASSUMED pressures: the brake pipe at 70 lb, drawn down with the brake; the cylinders up to 55 lb. The main reservoir is the simulator's (sim.cpp, AIR_)
+    out[0] = {0, 0, gauge_angle(0, amps), 0.0030}; out[1] = {1, 1, gauge_angle(1, mph), 0.0030}; out[2] = {2, 2, gauge_angle(2, reservoir), 0.0030};
     out[3] = {3, 3, gauge_angle(3, 55 * brake), 0.0026}; out[4] = {3, 2, gauge_angle(3, 70 - 22 * brake), 0.0048};
     return 5;
 }

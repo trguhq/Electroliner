@@ -15346,3 +15346,23 @@ bezels of 92, 89 and twice 77.5 mm, and no two centres on one line. Seen square-
 - **A black border** round the plate, 10 mm wide (the owner, the same day: "give the gauge HUD a black border"): a black
   plate behind it, set behind the dials (they lie 12.5 mm down their throats; nearer, it showed through the plate's holes
   in front of them and the dials were black).
+
+### The main reservoir and its gauge (29 December 2026; after 0.3.30)
+
+The owner, 29 December, of the lower left gauge of the Electroliner's board: "does the lower left gauge do anything?",
+"should the air gauge move?", "model this so the gauge displays it". It is the main reservoir's, and its hand stood at
+95 lb. The compressor's governor and the air it answers to were already modelled, but in the page's sound only
+(`web/sound.js`, `pumpVoice`), where the picture could not see them.
+
+- **The driven train's reservoir is the simulator's now** (`Sim::air`, `pumpOn`; `AIR_` in `src/sim.cpp`), with the
+  figures the sound had: the governor cuts the compressor in at 85 lb and out at 100; it fills at 0.45 lb a second (the
+  33 s of the recorded run); a full brake application draws 7 lb (by how far the brake cylinder rises), the horn 1.2 a
+  second, and 3 a minute leak away; a run begins at 93 lb. All but the 33 s ASSUMED.
+- **The gauge shows it** (`train_cab_hands`, in the cab and in the gauge HUD): the hand comes down a step with each
+  application and climbs for half a minute while the compressor runs.
+- **The sound follows it** (`SND_PUMP`): the driven train's compressor is heard exactly while the gauge climbs. Other
+  trains' compressors keep their own governors in the sound, as before.
+- Quick test `test_reservoir`: two full applications bring it under 85 lb and the compressor in; it cuts out at 100 lb
+  after about 35 s; a minute's standing leaks 3 lb. A change of ends leaves the reservoir as it is.
+- Not done: the brakes do not weaken when the reservoir is low (it cannot fall under 60 lb); the brake pipe and cylinder
+  hands of the duplex gauge are as they were.

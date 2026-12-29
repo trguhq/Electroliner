@@ -2230,6 +2230,12 @@ static void build_head_beam() {
 // lighting the track well for some tens of metres and showing poles and bridges a couple of hundred metres off, without
 // flooding the country to either side or turning what is close to white. All the trains' lights are of the one form.
 static int BEAM_MODE = 0;                                // 1: the driven train's own (self), 2: the other trains' (other)
+// The driven train's main reservoir and its compressor's governor (until 0.3.30 the page's sound kept these to itself, web/sound.js,
+// and the cab's main reservoir gauge stood at 95 lb; the owner, 29 December 2026, of that gauge: "should the air gauge move?",
+// "model this so the gauge displays it"). The governor cuts the compressor in when the reservoir has fallen to 85 lb and out at 100;
+// the recorded run of the Electroliner's took 33 s, which is the filling rate. ASSUMED, all but that: a full brake application draws
+// 7 lb, the horn 1.2 a second, and 3 a minute leak away; a run begins at 93. The gauge shows g->air and the sound is told g->pumpOn.
+const double AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2, AIR_START = 93, AIR_LEAST = 60;
 static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the end of sim_frame
 void sim_gauge_hud(bool on) { GAUGE_HUD = on; }
 static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight; }      // (the Electroliner's, whatever the view)
@@ -2347,6 +2353,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // round by Wabash and Lake before going north), whatever lies beyond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
     g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = g->keyBell = false; g->bellFor = 0; g->cabLight = false;      // (the cab is dark when a run begins)
+    g->air = AIR_START; g->airCyl = 1; g->pumpOn = false;
     g->gaugeLight = true; g->fan = g->buzzer = false; g->buzzFor = g->fanSpin = 0;      // (its gauges lit, its fan still: the owner, 29 December 2026, "gage lights default to on, cab lights default to off")
     route_turned = false; route_pocket = 0; route_wrong = false;
     station_marks(mark);
@@ -2895,6 +2902,11 @@ void sim_step(double dt) {
         double h = left > 1.0 / 120 ? 1.0 / 120 : left;
         if (eng) { control_step(g->ctl, t.v, t.lever, t.emergency, h); t.ctlEffort = g->ctl.effort; t.ctlDecel = g->ctl.decel; }
         train_step(t, rd, h);
+        {   // the main reservoir: what the brake and the horn draw, what leaks away, what the compressor puts back while its governor has it running
+            const double cyl = t.emergency ? 1 : eng ? m_clamp(g->ctl.cyl, 0, 1) : m_clamp(-t.lever, 0, 1);
+            g->air = m_max(g->air - m_max(cyl - g->airCyl, 0.0) * AIR_STOP - (g->keyHorn ? AIR_HORN * h : 0) - AIR_LEAK * h + (g->pumpOn ? AIR_FILL * h : 0), AIR_LEAST);
+            g->airCyl = cyl; if (g->air < AIR_IN) g->pumpOn = true; else if (g->air > AIR_OUT) g->pumpOn = false;
+        }
         left -= h;
     }
     if (eng && g->ctl.advanced) { t.lever = g->ctl.effort > 0 ? m_clamp(g->ctl.effort / train_start_effort(), 0.02, 1) : -m_clamp(g->ctl.cyl, 0, 1); g->ctlLever = t.lever; }
@@ -4228,7 +4240,7 @@ void sim_draw(int w, int h) {
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
                 if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }      // (the motors' own current and the brake cylinder: control.h)
-                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, hand);
+                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, g->air, hand);
                 for (int k = 0; k < nh; k++) {
                     const CabHand& h = hand[k];
                     V3 c, r, u; double rad; if (!train_cab_gauge(h.gauge, c, r, u, rad)) continue;
@@ -4336,7 +4348,7 @@ void sim_draw(int w, int h) {
         double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
         double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
         if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }
-        CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, hand);
+        CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, g->air, hand);
         for (int k = 0; k < nh; k++) {
             const double a = hand[k].a; const V3 piv = train_hud_gauge(hand[k].gauge);
             draw(hv, g->meshes.hudNeedle[hand[k].mesh], Placement{p.o + p.x * piv.x + p.y * piv.y + p.z * (piv.z + hand[k].lift), p.x * m_cos(a) - p.y * m_sin(a), p.y * m_cos(a) + p.x * m_sin(a), p.z}, false, dialF);

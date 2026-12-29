@@ -40,7 +40,7 @@ const int SND_MOTORS = SND_KNOCKS + 1 + 3 * SND_KNOCK_MAX, SND_MOTOR_MAX = 32, S
 // controller is at work, the computer has the train). POINT_HOW: how heavy the newest of them was (SND_SW_*). POINT_ARC: the motors'
 // current that was broken, when it opened the circuit (1: the current the points are taken at). AIR_IN, AIR_OUT: how fast the brake
 // cylinder is filling, or emptying, in full service applications a second.
-const int SND_POINTS = SND_CAB + 2, SND_POINT_HOW = SND_CAB + 3, SND_POINT_ARC = SND_CAB + 4, SND_AIR_IN = SND_CAB + 5, SND_AIR_OUT = SND_CAB + 6, SND_FLOATS = SND_CAB + 7, SND_POINTS_WRAP = 4096;
+const int SND_POINTS = SND_CAB + 2, SND_POINT_HOW = SND_CAB + 3, SND_POINT_ARC = SND_CAB + 4, SND_AIR_IN = SND_CAB + 5, SND_AIR_OUT = SND_CAB + 6, SND_PUMP = SND_CAB + 7, SND_FLOATS = SND_CAB + 8, SND_POINTS_WRAP = 4096;      // SND_PUMP: the driven train's compressor is running (its governor is the simulator's, so that the gauge and the sound are one)
 enum { SND_SW_ONE = 1, SND_SW_SEVERAL = 2, SND_SW_OFF = 3, SND_SW_BREAKER = 4 };      // one unit switch; several at once (the first point, a change of grouping); all open, the controller thrown off; the line breaker opened
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
@@ -155,6 +155,7 @@ struct Sim {
     double leverDead;               // where the handle rests inside the dead band at off, -LEVER_DEAD .. +LEVER_DEAD
     bool keyHorn, bell;             // the horn or whistle held open; the bell ringing
     bool keyBell; double bellFor;   // the bell's key or button held (it rings while it is, and a touch of it rings for the least time, bellFor seconds more)
+    double air, airCyl; bool pumpOn;      // the driven train's main reservoir, lb to the square inch; the brake cylinder as it stood a step ago (what an application draws); its compressor running (the governor's: AIR_ in sim.cpp)
     bool gaugeLight, fan, buzzer;   // the Electroliner's cab: the gauges' lamps (lit when a run begins), the fan's switch, the SIGNAL button held in (sim_tap, sim_press)
     double buzzFor, fanSpin, fanTurn;      // the buzzer's least sounding still to run, s; the fan's speed, 0 to 1, and how far round its blades are, radians
     bool cabLight;                  // the light in the cab the train is driven from: out when a run begins and in the other cab after a change of ends (KEY_CAB_LIGHT, sim_tap)
