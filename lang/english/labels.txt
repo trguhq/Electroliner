@@ -244,7 +244,7 @@ keys.bell = bell
 keys.ends = change ends (at a stand)
 # Goes from one camera to the next (the views are named further down).
 keys.camera = camera
-# Leaves the cab with the camera and flies it beside the moving train.
+# Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = fly the camera
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
 keys.look = right-drag look ({key} ahead)
@@ -263,9 +263,11 @@ keys.move = move
 keys.down_up = down, up
 # Held down, the camera moves faster.
 keys.faster = faster
-# As keys.look; V turns the view along the line, or with the camera beside the train, at the train.
+# As keys.look, with the free camera: V turns the view along the line.
 keys.look_line = right-drag look ({key} along the line)
-keys.look_train = right-drag look ({key} at the train)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = right-drag look
+keys.focus = focus train
 # Takes the camera back to where it started, or to the train.
 keys.back_station = back to the station
 keys.back_train = back to the train
@@ -283,6 +285,8 @@ pad.horn = Horn or whistle
 pad.bell = Bell
 pad.camera = Camera
 pad.fly = Fly the camera
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Focus on the train
 pad.ends = Change ends
 pad.map = Map
 pad.sound = Sound
@@ -312,8 +316,8 @@ help.heading = Help
 help.train = Driving a train
 help.camera = The free camera
 # A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
-help.note_keys = While you fly the camera it has the free camera’s keys and the train keeps its power or brake. V looks at the train, R goes back to it, B drives again.
-help.note_pad = A finger drawn across the picture turns the view; two taps look ahead again. While you fly the camera it has the free camera’s buttons and the train keeps its power or brake; press the four arrows again to drive.
+help.note_keys = In any view but the cab, B lets you fly the camera beside the moving train, with the free camera’s keys; the train keeps its power or brake. V looks at the cab, R goes back to the train, B drives again.
+help.note_pad = A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, with the free camera’s buttons; the train keeps its power or brake. The train button looks at the cab. Press the four arrows again to drive.
 
 
 # === During a run: the box at the foot of the screen ===
