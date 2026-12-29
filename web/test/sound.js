@@ -219,7 +219,13 @@ window.ElSound = (() => {
   // it falls off faster than the train does (by the distance to the power 0.75 more, from 22 m), its bright part first,
   // and is nothing by the report's reach (KNOCK_REACH in src/sound.cpp), where it used to stop at a fifth of its full
   // strength. In the cab nothing is changed. The figures: docs/DATA.md, "The switch knock from outside".
-  const OUT = 0.19, CRASH = 0.16, CRASH_FALL = 0.055, KNOCK_NEAR = 22, KNOCK_REACH = 120;
+  // Softer and lower (0.3.22; the owner: "the switch sound is a bit loud from outside the train still... it should sound more
+  // like heavy carriages hitting them a bit... a little lower... softer"): from outside the blow is now more the weight coming
+  // down than a crash. The crash is weaker, a fifth lower (the noise played slower: CRASH_DEEP), without its top (CRASH_TOP, where
+  // it had 9 kHz) and comes up in CRASH_RISE where it struck in a thousandth of a second, and dies away a little longer; the
+  // struck parts under it are stronger and deeper (OUT, OUT_PITCH, where the cab hears 0.6), and the casting's clank is a fifth.
+  // With forceOut (below) the blows stand about 2 dB over the rest of what is heard beside a junction where they stood 16.
+  const OUT = 0.27, OUT_PITCH = 0.52, CRASH = 0.07, CRASH_RISE = 0.004, CRASH_FALL = 0.075, CRASH_TOP = 3200, CRASH_DEEP = 0.8, CLANK_OUT = 0.2, KNOCK_NEAR = 22, KNOCK_REACH = 120;
   const knockFar = (d) => Math.pow(KNOCK_NEAR / Math.max(d, KNOCK_NEAR), 0.75) * clamp((KNOCK_REACH - d) / 45, 0, 1);
   let frogBuf = null;
   // a second and a half of noise with the spectrum of the recording's knock, fitted to it band by band (to 1.4 dB on the
@@ -241,9 +247,9 @@ window.ElSound = (() => {
     // when the frog is first heard from outside
     const crashOf = () => {
       const src = ctx.createBufferSource(), g = ctx.createGain(), lid = ctx.createBiquadFilter();
-      src.buffer = frogNoise(); src.loop = true; g.gain.value = 0; lid.type = 'lowpass'; lid.frequency.value = 9000; lid.Q.value = 0.5;
+      src.buffer = frogNoise(); src.loop = true; src.playbackRate.value = CRASH_DEEP; g.gain.value = 0; lid.type = 'lowpass'; lid.frequency.value = CRASH_TOP; lid.Q.value = 0.5;
       src.connect(g); g.connect(lid); lid.connect(dest); src.start(0, Math.random() * 1.4);
-      return { src, g, lid, fc: 9000, at: -1, lv: 0 };
+      return { src, g, lid, fc: CRASH_TOP, at: -1, lv: 0 };
     };
     return { last: 0,
       kill() { blow.kill(); if (crash) { const c = crash; crash = null; c.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); c.src.stop(ctx.currentTime + 0.6); setTimeout(() => c.lid.disconnect(), 800); } },
@@ -255,15 +261,15 @@ window.ElSound = (() => {
         this.last = at; g *= FROG * (0.9 + 0.2 * Math.random());
         if (!out) { blow.hit(at, g, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 4 : 2.3); return; }
         g *= knockFar(far); if (g < 0.004) return;
-        blow.hit(at, g * OUT, 0.6 * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 1.6 : 1.0, 2.6);
+        blow.hit(at, g * OUT, OUT_PITCH * (0.97 + 0.06 * Math.random()), v, inside, steel, dop, far, false, full ? 1.0 : 0.7, 2.6);
         if (!crash) crash = crashOf();
         const t = Math.max(at, ctx.currentTime + J_LEAD), lv = CRASH * g, c = crash;
         // (a softer blow in the tail of a harder one is covered by it, and leaves it be)
         if (lv > c.lv * Math.exp(-Math.max(t - c.at, 0) / CRASH_FALL)) {
-          const fc = 9000 / (1 + Math.max(far - KNOCK_NEAR, 0) / 40); if (Math.abs(fc - c.fc) > 0.05 * c.fc) { c.fc = fc; c.lid.frequency.setValueAtTime(fc, t); }
-          c.g.gain.setTargetAtTime(lv, t, 0.0012); c.g.gain.setTargetAtTime(0, t + 0.005, CRASH_FALL); c.at = t; c.lv = lv;
+          const fc = CRASH_TOP / (1 + Math.max(far - KNOCK_NEAR, 0) / 40); if (Math.abs(fc - c.fc) > 0.05 * c.fc) { c.fc = fc; c.lid.frequency.setValueAtTime(fc, t); }
+          c.g.gain.setTargetAtTime(lv, t, CRASH_RISE); c.g.gain.setTargetAtTime(0, t + 3 * CRASH_RISE, CRASH_FALL); c.at = t; c.lv = lv;
         }
-        if (far < 90) strike(dest, 3510 * (0.97 + 0.06 * Math.random()) * dop, 0.54, 1.3, CLANK * g / (1 + far / 30), 0.055, at);
+        if (far < 90) strike(dest, 3510 * (0.97 + 0.06 * Math.random()) * dop, 0.54, 1.3, CLANK * CLANK_OUT * g / (1 + far / 30), 0.055, at);
       } };
   }
   // The squeal of wheels on a sharp curve. A truck holds its two axles square, so on a curve its wheels point a little off
@@ -620,14 +626,20 @@ window.ElSound = (() => {
     }
     // wheels over the gaps of switches and crossings: each axle of each train, as it strikes one
     const force = (v) => clamp(v / 7, 0.35, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1));      // (as a joint's)
+    // From outside a slow train's blows fall away with its speed as the rest of its noise does (0.3.22; the owner, of the camera: "its
+    // just much louder than the other sounds from the train"). Beside Tower 18's junction, where trains go over many frogs at
+    // 10 to 15 mph, the blows' loudest instants stood 16 to 19 dB over everything else heard there (measured; at 45 mph over one
+    // switch, where the level had been set, 9 to 12): a blow was still a third as hard at a walk as at full speed, where a train's
+    // rolling noise is hardly heard at all. So: in proportion to the speed below 14 m/s (31 mph), as the wheel's drop is.
+    const forceOut = (v) => clamp(v / 14, 0.12, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1));
     for (let i = 0, kn = h[KNOCKS] | 0; i < kn; i++) {
       const q = KNOCKS + 1 + 3 * i, id = h[q] | 0, at = now + J_LEAD + h[q + 1], d = h[q + 2], e = id ? ext.get(id) : own;
       if (!e) continue;
       if (!e.frog) e.frog = frogVoice(id ? e.pan : ownBus, !id);
       // the driven train's from within: through the floor from the truck beneath, and fainter from those behind; from outside, and
       // another train's, held nearer than 22 m to what it is from there (the joints' from 17): from beside the frog it went over full scale
-      if (!id) e.frog.hit(at, force(v) * (inside ? Math.min(1, 1.5 / (1 + d / 6)) : distGain(Math.max(d, 22), 14, 900) / Math.max(og, 1e-4)), v, inside, steel, 1, d, !inside);
-      else e.frog.hit(at, force(e.pv) * distGain(Math.max(d, 22), 16, 800), e.pv, false, 0, 1, d, true);      // (from within the car too: the car's walls take the bright part, as of all that is outside)
+      if (!id) e.frog.hit(at, inside ? force(v) * Math.min(1, 1.5 / (1 + d / 6)) : forceOut(v) * distGain(Math.max(d, 22), 14, 900) / Math.max(og, 1e-4), v, inside, steel, 1, d, !inside);
+      else e.frog.hit(at, forceOut(e.pv) * distGain(Math.max(d, 22), 16, 800), e.pv, false, 0, 1, d, true);      // (from within the car too: the car's walls take the bright part, as of all that is outside)
     }
     if (own.frog && now > own.frog.last + 20) { own.frog.kill(); own.frog = null; }
     for (const [id, e] of ext) if (!live.has(id)) {
