@@ -2312,6 +2312,7 @@ struct XSpot { double s, slope, half; float cx, cz; int road; float ux, uz; };  
 static Vec<XSpot> XSPOTS;
 // bring a street's own grade g up to the rails at a grade crossing, and up to the
 // deck where it bridges the track
+static double over_slant_hold(const World& w, int i, double x, double z);
 static double road_adjust(const World& w, double x, double z, double g, bool crossings = true) {
     const RouteData& rd = *w.route;
     // At a level crossing: any street's (0.2.17: it was the gated ones only, and every street within 40 m of one was raised;
@@ -2370,9 +2371,11 @@ static double road_adjust(const World& w, double x, double z, double g, bool cro
         double t = (x - c.x) * ux + (z - c.z) * uz, p = m_abs((x - c.x) * uz - (z - c.z) * ux);
         double out = t < t0 + 26 ? t0 + 26 - t : t > t1 - 26 ? t - (t1 - 26) : 0;
         d = m_sqrt(out * out + p * p);
-        if (d > 75) continue;
+        const double hold = over_slant_hold(w, i, x, z);      // (a street that slants through the bridge is over the tracks far beyond that: level there too)
+        if (d > 75 && hold <= 0) continue;
         double k = 1 - m_clamp((d - 26) / 45, 0, 1);
         k = k * k * (3 - 2 * k);
+        if (hold > k) k = hold;
         double deck = world_over_level(w, i);
         if (deck > g) g = g + (deck - g) * k;
     }
@@ -2642,12 +2645,15 @@ static double tender_floor(double x, double z) {
 // The planes a street's fill is cut on: the faces of the closed abutments of the bridge that carries it over the line.
 // ribbon cuts every bank it lays on them (and carries the bank on to them where it would stop short), and notes where
 // each bank meets each plane: the abutment's wing is built up to that line (street_abutments).
-struct ClipPlane { V3 c, n, m; int id; };    // a point of it; the level way into the fill; the middle of the bridge (a plane cuts only the fill on its own side of that); which abutment (bridge * 2 + end)
+const double SLANT_MOST = 0.5;        // a street within 30 degrees of the track's own way (the sine of it) is parted on the abutments' faces (ribbon)
+struct ClipPlane { V3 c, n, m; int id; bool slant = false; V3 at = {}, way = {}; double a0 = 0, a1 = 0; };    // a point of it; the level way into the fill; the middle of the bridge (a plane cuts only the fill on its own side of that); which abutment (bridge * 2 + end); slant: a street slants through that bridge, over the tracks from a0 to a1 along the line (way) from at
 struct BankCut { int id, side; V3 hi, lo; };  // side: 0 the street's left bank, 1 its right; where the bank's top and foot meet the plane
 static Vec<ClipPlane> RIBBON_CLIP; static Vec<BankCut> RIBBON_CUTS;
 static Col RIBBON_BANK; static bool RIBBON_BANK_SET = false;      // the colour of a fill's banks, where the caller gives it (the land's own there)
 static Col bankc();
 static V3 RIBBON_ENDS[2];      // the way the first and the last edge across a ribbon lie square to, where it is not the ribbon's own there (0: its own)
+static bool RIBBON_GAPS = false;      // a deck's parapet stands aside where another street comes onto the deck (the streets about it gathered by the caller: carriages_gather)
+static int carriage_spans(V3 a, V3 b, double out[][2], int most, double grow, bool greater, double level);
 static bool given(V3 d) { return d.x != 0 || d.z != 0; }
 static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lift, Col c, V3 anchor, const double* drop, bool parapet, Col sidec) {
     // Where a street stands well up on fill (drop over 1.2 m: the approach to a bridge, a ramp up to
@@ -2677,13 +2683,14 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
     Col bank = RIBBON_BANK_SET ? RIBBON_BANK : bankc();
     // One piece of a bank (its top edge at a and b, its foot below them at fb and fa), cut on the faces of the bridge's closed
     // abutments (RIBBON_CLIP: the caller's), where it meets each noted for the abutment's wing.
-    auto bank_piece = [&](V3 a, V3 b, V3 fb, V3 fa, int side, V3 ref) {
+    auto bank_piece = [&](V3 a, V3 b, V3 fb, V3 fa, int side, V3 ref, const ClipPlane* only = nullptr) {      // (only: cut on that face alone, whichever side of the bridge's middle the piece lies)
         V3 poly[10] = {a, b, fb, fa}; int np = 4;
         const V3 nrm = normalize(cross(b - a, fa - a));
         for (int c = 0; c < RIBBON_CLIP.n && np >= 3; c++) {
             const ClipPlane& cp = RIBBON_CLIP[c];
-            if ((ref.x - cp.c.x) * (ref.x - cp.c.x) + (ref.z - cp.c.z) * (ref.z - cp.c.z) > 70.0 * 70.0) continue;
-            if ((ref.x - cp.m.x) * (cp.c.x - cp.m.x) + (ref.z - cp.m.z) * (cp.c.z - cp.m.z) <= 0) continue;      // (the fill beyond the bridge's other end)
+            if (only && &cp != only) continue;
+            if (!only && (ref.x - cp.c.x) * (ref.x - cp.c.x) + (ref.z - cp.c.z) * (ref.z - cp.c.z) > 70.0 * 70.0) continue;
+            if (!only && (ref.x - cp.m.x) * (cp.c.x - cp.m.x) + (ref.z - cp.m.z) * (cp.c.z - cp.m.z) <= 0) continue;      // (the fill beyond the bridge's other end)
             V3 q[10]; int nq = 0, nx = 0; V3 x[2];
             for (int k = 0; k < np; k++) {
                 V3 u = poly[k], v = poly[(k + 1) % np];
@@ -2699,6 +2706,57 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
         for (int k = 1; k < np; k++) mb.vert(poly[k] - anchor, nrm, bank);
         for (int k = 1; k + 1 < np; k++) mb.tri(v0, v0 + (u32)k, v0 + (u32)k + 1);
     };
+    // A street that runs more along the line than across it (within SLANT_MOST of the track's own way) lies over the tracks for
+    // far longer than its middle line does: Howell Avenue, Oak Creek, comes through the corner of Rawson Avenue's bridge at 22
+    // degrees to the line (85.13 mi), and its 18.6 m of deck and walks are over the roadbed for 91 m of the street, 27 m of
+    // that with the middle line between the abutments. Such a street is parted on the abutments' faces themselves, piece by
+    // piece: what lies between the two faces is deck (soffit, fascia and parapet along the street's own edges), what lies
+    // beyond either is the fill with its banks. (Its fill had hung out over the rails as a bare sheet, 8 m of it over the track.)
+    // A street that crosses more squarely is laid as it was: its deck's ends square to it, the abutment's seat taking up the slant.
+    auto slanting = [&](int i, const ClipPlane*& A, const ClipPlane*& B) {      // do the faces of one bridge's abutments part the piece from p[i-1] to p[i]?
+        if (!drop || i < 1) return false;
+        V3 dv = p[i] - p[i - 1]; dv.y = 0; if (dv.x * dv.x + dv.z * dv.z < 1e-6) return false; dv = normalize(dv);
+        for (int c = 0; c + 1 < RIBBON_CLIP.n; c += 2) {
+            const ClipPlane& ca = RIBBON_CLIP[c], & cb = RIBBON_CLIP[c + 1];
+            const double across = m_abs(dv.x * ca.n.x + dv.z * ca.n.z);
+            if (ca.id / 2 != cb.id / 2 || !ca.slant || across >= SLANT_MOST || across < 0.1) continue;      // (not a street that runs beside the line: one stood within the faces of Green Bay Road's bridge at Lake Bluff, on the rim of the cut)
+            const V3 ref = (p[i - 1] + p[i]) * 0.5; const double al = (ref.x - ca.at.x) * ca.way.x + (ref.z - ca.at.z) * ca.way.z;
+            if (al < ca.a0 - 3 || al > ca.a1 + 3) continue;
+            A = &ca; B = &cb; return true;
+        }
+        return false;
+    };
+    auto side_of = [](const ClipPlane& cp, V3 q) { return (q.x - cp.c.x) * cp.n.x + (q.z - cp.c.z) * cp.n.z; };      // (over 0: in the fill beyond that face)
+    auto part = [&](const V3* in, int ni, const ClipPlane& cp, bool fill, V3* o) {      // the part of a flat piece beyond a face (fill), or on the tracks' side of it
+        int m = 0;
+        for (int k = 0; k < ni; k++) {
+            V3 u = in[k], v = in[(k + 1) % ni]; double du = side_of(cp, u), dv = side_of(cp, v); if (!fill) du = -du, dv = -dv;
+            if (du >= 0) o[m++] = u;
+            if ((du >= 0) != (dv >= 0)) o[m++] = u + (v - u) * (du / (du - dv));
+        }
+        return m;
+    };
+    auto flat = [&](const V3* q, int m, V3 off, V3 nrm, Col col, bool turned) {
+        if (m < 3) return;
+        u32 v0 = mb.vert(q[0] + off - anchor, nrm, col);
+        for (int k = 1; k < m; k++) mb.vert(q[k] + off - anchor, nrm, col);
+        for (int k = 1; k + 1 < m; k++) { if (turned) mb.tri(v0, v0 + (u32)k + 1, v0 + (u32)k); else mb.tri(v0, v0 + (u32)k, v0 + (u32)k + 1); }
+    };
+    // A deck's fascia along one edge from e0 to e1 (dn0, dn1: how far down at each) with the parapet on it (upv). Where two streets meet on
+    // a bridge (Howell and Rawson Avenues, whose corner is on the deck) the parapet of each stands aside for the other's roadway and walks:
+    // it had run straight across them.
+    auto fascia = [&](V3 e0, V3 e1, V3 dn0, V3 dn1, V3 upv, V3 nrm, bool right) {
+        auto f4 = [&](V3 a, V3 b, V3 c, V3 d) { if (right) face4(mb, b - anchor, a - anchor, d - anchor, c - anchor, nrm, sidec); else face4(mb, a - anchor, b - anchor, c - anchor, d - anchor, nrm, sidec); };
+        double gap[8][2]; const int ng = RIBBON_GAPS && upv.y > 0 ? carriage_spans(e0, e1, gap, 8, 1.7, false, 1e30) : 0;
+        if (!ng) { f4(e0 + dn0, e1 + dn1, e1 + upv, e0 + upv); return; }
+        f4(e0 + dn0, e1 + dn1, e1, e0);
+        double from = 0;
+        for (int k = 0; k <= ng; k++) {
+            const double to = k < ng ? gap[k][0] : 1;
+            if (to - from > 1e-4) { const V3 a = e0 + (e1 - e0) * from, b = e0 + (e1 - e0) * to; f4(a, b, b + upv, a + upv); }
+            if (k < ng) from = gap[k][1];
+        }
+    };
     u32 prev = 0; V3 pl = {}, pr = {}, prv = {};
     for (int i = 0; i < n; i++) {
         V3 d = p[i < n - 1 ? i + 1 : i] - p[i > 0 ? i - 1 : i]; d.y = 0;
@@ -2707,21 +2765,55 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
         V3 l = p[i] - r * (width / 2), rr = p[i] + r * (width / 2);
         l.y += lift; rr.y += lift;
         u32 a = mb.vert(l - anchor, V3{0, 1, 0}, c); mb.vert(rr - anchor, V3{0, 1, 0}, c);
-        if (i) { mb.tri(prev, a, a + 1); mb.tri(prev, a + 1, prev + 1); }
+        // the piece of a slanting street that lies between the two faces: its deck (over[], nover)
+        const ClipPlane* fa = nullptr; const ClipPlane* fb = nullptr; V3 over[10]; int nover = 0;
+        if (slanting(i, fa, fb)) {
+            const V3 q[4] = {pl, l, rr, pr}; V3 t[10];
+            nover = part(t, part(q, 4, *fa, false, t), *fb, false, over);
+            if (nover < 3) nover = 0;
+        }
+        if (i && !nover) { mb.tri(prev, a, a + 1); mb.tri(prev, a + 1, prev + 1); }
+        if (nover) {
+            const V3 q[4] = {pl, l, rr, pr}, dk = {0, -0.9, 0}, upk = {0, parapet ? 1.0 : 0.0, 0}; V3 t[10];
+            const bool sloped = !isDeck(i) && !isDeck(i - 1);
+            flat(over, nover, V3{0, 0, 0}, V3{0, 1, 0}, c, false);
+            if (parapet) flat(over, nover, dk, V3{0, -1, 0}, scale(sidec, 0.6), true);
+            for (int e = 0; e < 2; e++) { const int m = part(q, 4, *(e ? fb : fa), true, t); flat(t, m, V3{0, 0, 0}, V3{0, 1, 0}, c, false); }      // (the fill's top, beyond each face)
+            for (int sd = 0; sd < 2; sd++) {                                      // the fascia, and the parapet on it, along as much of each edge as lies between the faces
+                const V3 e0 = sd ? pr : pl, e1 = sd ? rr : l; double t0 = 0, t1 = 1;
+                for (int e = 0; e < 2; e++) {
+                    const double u = side_of(*(e ? fb : fa), e0), v = side_of(*(e ? fb : fa), e1);
+                    if (u >= 0 && v >= 0) { t1 = -1; break; }
+                    if (u >= 0) t0 = m_max(t0, u / (u - v)); else if (v >= 0) t1 = m_min(t1, u / (u - v));
+                }
+                if (t1 - t0 < 1e-4) continue;
+                const V3 x0 = e0 + (e1 - e0) * t0, x1 = e0 + (e1 - e0) * t1;
+                fascia(x0, x1, dk, dk, upk, sd ? r : r * -1.0, sd == 1);
+            }
+            if (sloped) {                                                         // its banks, cut on each face
+                const double o0 = out(i - 1), o1 = out(i); const V3 d0 = {0, -drop[i - 1], 0}, d1 = {0, -drop[i], 0}, ref = (p[i - 1] + p[i]) * 0.5;
+                for (int e = 0; e < 2; e++) {                                     // (a bank hangs from the street's edge: none beyond a face that the edge itself does not pass)
+                    const ClipPlane* f = e ? fb : fa;
+                    if (side_of(*f, pl) >= 0 || side_of(*f, l) >= 0) bank_piece(pl, l, l + d1 - r * o1, pl + d0 - prv * o0, 0, ref, f);
+                    if (side_of(*f, pr) >= 0 || side_of(*f, rr) >= 0) bank_piece(rr, pr, pr + d0 + prv * o0, rr + d1 + r * o1, 1, ref, f);
+                }
+            }
+        }
         if (i && drop && (drop[i] > 0.02 || drop[i - 1] > 0.02)) {
             double o0 = out(i - 1), o1 = out(i);
             bool sloped = !isDeck(i) && !isDeck(i - 1);
             // (where a deck ends, its fascia runs on at its own depth to the end: the fill or the ground takes over there)
             V3 up = {0, parapet && !sloped ? 1.0 : 0.0, 0}, d0 = {0, -(sloped ? drop[i - 1] : 0.9), 0}, d1 = {0, -(sloped ? drop[i] : 0.9), 0};
-            if (sloped) {
+            if (nover) {                                                          // (laid above, parted on the faces)
+            } else if (sloped) {
                 const V3 ref = (p[i - 1] + p[i]) * 0.5;
                 bank_piece(pl, l, l + d1 - r * o1, pl + d0 - prv * o0, 0, ref);
                 bank_piece(rr, pr, pr + d0 + prv * o0, rr + d1 + r * o1, 1, ref);
             } else {                                                              // (their faces turned outward: they had been lit from within the deck)
-                face4(mb, pl + d0 - anchor, l + d1 - anchor, l + up - anchor, pl + up - anchor, r * -1.0, sidec);
-                face4(mb, rr + d1 - anchor, pr + d0 - anchor, pr + up - anchor, rr + up - anchor, r, sidec);
+                fascia(pl, l, d0, d1, up, r * -1.0, false);
+                fascia(pr, rr, d0, d1, up, r, true);
             }
-            if (parapet && !sloped) face4(mb, pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, V3{0, -1, 0}, scale(sidec, 0.6));
+            if (parapet && !sloped && !nover) face4(mb, pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, V3{0, -1, 0}, scale(sidec, 0.6));
             // Where a deck ends on a closed abutment, on the slant, the fill's bank on one side would stop short of the
             // abutment's face: the bank as it is at the deck's end is carried on toward the track, to be cut on that face.
             if (isDeck(i) != isDeck(i - 1) && RIBBON_CLIP.n) {
@@ -2729,7 +2821,7 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
                 const V3 el = fillHere ? l : pl, er = fillHere ? rr : pr, rx = fillHere ? r : prv;
                 const double dk = fillHere ? drop[i] : drop[i - 1], ok = fillHere ? o1 : o0;
                 if (dk > 0.3) {
-                    V3 v = (fillHere ? p[i - 1] - p[i] : p[i] - p[i - 1]); v.y = 0; v = normalize(v) * 14.0;
+                    V3 v = (fillHere ? p[i - 1] - p[i] : p[i] - p[i - 1]); v.y = 0; v = normalize(v) * (fa ? 70.0 : 14.0);      // (a slanting street's edge is that much longer in coming to the face)
                     const V3 dn = {0, -dk, 0};
                     const V3 ref = fillHere ? p[i] + (p[i] - p[i - 1]) * 0.05 : p[i - 1] + (p[i - 1] - p[i]) * 0.05;
                     if (fillHere) { bank_piece(el + v, el, el + dn - rx * ok, el + v + dn - rx * ok, 0, ref); bank_piece(er, er + v, er + v + dn + rx * ok, er + dn + rx * ok, 1, ref); }
@@ -2741,6 +2833,7 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
     }
 }
 const double STREET_ABUT_R = 6.4;     // faces of a street bridge's abutments, clear of the platforms
+const double OVER_ACROSS = 20;        // a street's point belongs to a bridge within this of its middle line
 const double OVER_DEEP = 7.5;         // a street bridge's deck this far over the rails: the line lies in a deep cutting (over_geo)
 // A street bridge spans every track beneath it: ours, and the other railways and sidings that
 // run alongside (the C&NW beside the Skokie Valley line, yard tracks). Per bridge, the extra
@@ -2761,7 +2854,7 @@ static double street_abut_l(const World& w, double s) { int i = over_at(w, s); d
 // closes whatever fill the street still stands on): so the bridges of 1925 over the cut west of Howard
 // Street were built (Asbury Avenue, in photographs of 1925 and the 1960s: three spans on two piers, the grass slopes
 // under the end spans), and so the highway bridges of the Winnetka grade separation of 1938-43. docs/DATA.md.
-struct OverGeo { V3 c, u, t, r; double deck, ur, tAb[2], tEnd[2]; bool cut[2]; };
+struct OverGeo { V3 c, u, t, r; double deck, ur, tAb[2], tEnd[2]; bool cut[2]; bool slant; double al[2], lt[2]; };      // (slant, al, lt: over_slant_hold)
 static OverGeo OVER_GEO[MAX_OVERS]; static const SceneData* OVER_GEO_FOR = nullptr; static int OVER_GEO_GEN = -1;
 // The ground about a street bridge is judged as it is drawn: the survey's, cut down to the other tracks that lie beside
 // ours there (as build_terrain cuts it). Where today's road stands on a bank across a line since lifted (Green Bay Road at
@@ -2773,6 +2866,7 @@ static const OverGeo& over_geo(const World& w, int i) {
     if (OVER_GEO_FOR != w.scene || OVER_GEO_GEN != LINE_GEN) {
         OVER_GEO_FOR = w.scene; OVER_GEO_GEN = LINE_GEN;
         const RouteData& rd = *w.route;
+        for (int o = 0; o < MAX_OVERS; o++) OVER_GEO[o].slant = false;
         OVER_TRACK_CUTS.n = 0;
         for (int o = 0, last = -9; o < w.scene->novers && o < MAX_OVERS; o++) {
             const int sec = (int)(w.scene->overs[o].s / SECTION_LEN);
@@ -2835,9 +2929,45 @@ static const OverGeo& over_geo(const World& w, int i) {
                     g.tEnd[e] = g.tAb[e] + sg * d;
                 }
             }
+            // A street that comes through the bridge on a long slant (within SLANT_MOST of the track's way: ribbon): from where to where along
+            // the track, and how far out beyond the abutments' faces, its middle line runs while any of its width is over the tracks.
+            {
+                const SceneData& sc = *w.scene; const int sec = (int)(ov.s / SECTION_LEN); bool any = false; double a0 = 1e30, a1 = -1e30, l0 = 1e30, l1 = -1e30;
+                const double f0 = m_min(g.tEnd[0] * g.ur, g.tEnd[1] * g.ur), f1 = m_max(g.tEnd[0] * g.ur, g.tEnd[1] * g.ur);
+                for (int k = sec - 1; k <= sec + 1; k++) {
+                    if (k < 0 || k >= sc.nsec) continue;
+                    for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+                        const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+                        if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK))) continue;
+                        for (int j = 0; j + 1 < road.n; j++) {
+                            const V3 a = {q[j * 2], 0, q[j * 2 + 1]}, b = {q[j * 2 + 2], 0, q[j * 2 + 3]};
+                            const double la = (a.x - g.c.x) * g.r.x + (a.z - g.c.z) * g.r.z, lb = (b.x - g.c.x) * g.r.x + (b.z - g.c.z) * g.r.z;
+                            if ((la < 0) == (lb < 0) || m_abs(la - lb) < 1e-6) continue;
+                            const V3 x = a + (b - a) * (la / (la - lb)), d = normalize(V3{b.x - a.x, 0, b.z - a.z});
+                            const double al = (x.x - g.c.x) * g.t.x + (x.z - g.c.z) * g.t.z, dr = dot(d, g.r), dt = dot(d, g.t);
+                            if (m_abs(al * g.ur) > OVER_ACROSS || m_abs(dr) >= SLANT_MOST || m_abs(dr) < 0.1) continue;      // (not on this bridge; not slanting; along the line, not across it)
+                            const double h = (road.width / 2 + 1.8) * m_abs(dt), e0 = al + (f0 - h) * dt / dr, e1 = al + (f1 + h) * dt / dr;
+                            any = true; a0 = m_min(a0, m_min(e0, e1)); a1 = m_max(a1, m_max(e0, e1)); l0 = m_min(l0, f0 - h); l1 = m_max(l1, f1 + h);
+                        }
+                    }
+                }
+                g.al[0] = a0; g.al[1] = a1; g.lt[0] = l0; g.lt[1] = l1; g.slant = any;
+            }
         }
     }
     return OVER_GEO[i];
+}
+// How far a street is held up to the deck at a place because a slanting street lies over the tracks there (0 to 1): all the way within the
+// stretch where that street's width is over them, less and less to nothing 45 m beyond it. (Howell Avenue, Oak Creek, 85.13 mi: its 18.6 m
+// lie over the roadbed from 51 m south of where its middle crosses the line to 40 m north, and the rule for a street that crosses squarely
+// had it coming down from 21 m on: its deck 2 m over the rails at the edge of the tracks.)
+static double over_slant_hold(const World& w, int i, double x, double z) {
+    if (i >= MAX_OVERS) return 0;
+    const OverGeo& g = over_geo(w, i); if (!g.slant) return 0;
+    const double a = (x - g.c.x) * g.t.x + (z - g.c.z) * g.t.z, l = (x - g.c.x) * g.r.x + (z - g.c.z) * g.r.z;
+    const double da = a < g.al[0] ? g.al[0] - a : a > g.al[1] ? a - g.al[1] : 0, dl = l < g.lt[0] ? g.lt[0] - l : l > g.lt[1] ? l - g.lt[1] : 0;
+    double k = 1 - m_clamp(m_sqrt(da * da + dl * dl) / 45, 0, 1);
+    return k * k * (3 - 2 * k);
 }
 static double over_ground(const World& w, double x, double z) {
     if (w.scene->novers > 0) over_geo(w, 0);                                      // (the cuts are gathered with the bridges)
@@ -2846,7 +2976,6 @@ static double over_ground(const World& w, double x, double z) {
 // How far along a street bridge a point lies: by its distance from our track, in metres of the bridge's own line (the
 // deck's ends and the abutments' faces are planes parallel to the track; a street that bends keeps to them).
 static double over_t(const OverGeo& g, V3 p) { return ((p.x - g.c.x) * g.r.x + (p.z - g.c.z) * g.r.z) / g.ur; }
-const double OVER_ACROSS = 20;        // a street's point belongs to a bridge within this of its middle line
 // the bridge whose deck a point of a street lies on (between its ends, near its middle line), or -1; and how far along it
 static int over_deck_at(const World& w, V3 p, double* tOut = nullptr) {
     for (int i = 0; i < w.scene->novers && i < MAX_OVERS; i++) {
@@ -2870,7 +2999,7 @@ static void ribbon_clips(const World& w, const V3* p, int n) {
         const OverGeo& g = over_geo(w, i);
         for (int e = 0; e < 2; e++) {
             V3 c = g.c + g.u * g.tEnd[e], nn = g.r * (dot(g.u * g.tEnd[e], g.r) > 0 ? 1.0 : -1.0);
-            RIBBON_CLIP.push(ClipPlane{c, nn, g.c + g.u * ((g.tEnd[0] + g.tEnd[1]) / 2), i * 2 + e});
+            RIBBON_CLIP.push(ClipPlane{c, nn, g.c + g.u * ((g.tEnd[0] + g.tEnd[1]) / 2), i * 2 + e, g.slant, g.c, g.t, g.slant ? g.al[0] : 0, g.slant ? g.al[1] : 0});
         }
     }
 }
@@ -4586,7 +4715,12 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                 double ms, ml; route_locate(*w.route, P[n / 2].x, P[n / 2].z, ms, ml);
                 RIBBON_BANK = ground_colour(P[n / 2].x, P[n / 2].z, ms, 0.5, 0.5, 0.25); RIBBON_BANK_SET = true;
             }
-            if (deck) ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, D, true, CONCRETE);
+            if (deck) {
+                bool meet = false; for (int k = 0; k < RIBBON_CLIP.n; k++) meet = meet || RIBBON_CLIP[k].slant;
+                if (meet) { carriages_gather(w, idx, r); RIBBON_GAPS = true; }      // (the streets that come onto its deck: its parapet stands aside for them)
+                ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, D, true, CONCRETE);
+                if (meet) { RIBBON_GAPS = false; CARRIAGES_NEAR.n = 0; }
+            }
             else road_ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor);
             RIBBON_CLIP.n = 0; RIBBON_BANK_SET = false;
             // (P is a stretch of pts, whose places by the line road_points noted, or in Milwaukee a piece cut at a kerb, with none)
@@ -8590,7 +8724,7 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
         // the closed abutments: the fill's banks as ribbon lays them, cut on each wall's face
         for (int e = 0; e < 2; e++) {
             const V3 C = g.c + g.u * g.tEnd[e], nIn = g.r * (dot(g.u * g.tEnd[e], g.r) > 0 ? 1.0 : -1.0), outv = nIn * -1.0;
-            static Vec<BankCut> cuts; cuts.n = 0;
+            static Vec<BankCut> cuts; static Vec<int> cutRoad; cuts.n = 0; cutRoad.n = 0;
             double roadY = g.deck; V3 X = C; const V3 dRoad = g.u * (e ? 1.0 : -1.0); bool have = false;
             for (int k = idx - 1; k <= idx + 1; k++) {
                 if (k < 0 || k >= sc.nsec) continue;
@@ -8609,7 +8743,7 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
                     ribbon_clips(w, pts.d, pts.n);
                     ribbon(dry, pts.d, pts.n, road.width + 3.6, road.kind <= 1 ? 0.15 : 0.13, Col{}, anchor, drop.d, true, Col{});
                     dry.v.release(); dry.io.release(); dry.ib.release();
-                    for (int x = 0; x < RIBBON_CUTS.n; x++) if (RIBBON_CUTS[x].id == o * 2 + e) cuts.push(RIBBON_CUTS[x]);
+                    for (int x = 0; x < RIBBON_CUTS.n; x++) if (RIBBON_CUTS[x].id == o * 2 + e) { cuts.push(RIBBON_CUTS[x]); cutRoad.push(r); }
                     for (int j = 0; j < pts.n; j++) {
                         double tj = over_t(g, pts[j]);
                         if (m_abs(tj - g.tEnd[e]) < 0.06 && m_abs((pts[j].x - g.c.x) * g.u.z - (pts[j].z - g.c.z) * g.u.x) < OVER_ACROSS) { roadY = pts[j].y + (road.kind <= 1 ? 0.15 : 0.13); X = pts[j]; have = true; }
@@ -8628,6 +8762,21 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
                 if (!has[bc.side] || bc.hi.y > hi[bc.side].y) hi[bc.side] = bc.hi;
                 if (!has[bc.side] || bc.lo.y < lo[bc.side].y) lo[bc.side] = bc.lo;
                 has[bc.side] = true;
+            }
+            // (Where two streets meet on the bridge and one of them slants through it, the banks of both end on this wall, far apart along the
+            // track: Howell Avenue's west bank 60 m north of Rawson Avenue's south one. The wall runs from the first bank's top to the last's, and
+            // each wing follows its own bank down.)
+            bool several = false; for (int x = 1; x < cuts.n && g.slant; x++) if (cutRoad[x] != cutRoad[0]) several = true;
+            if (several) {
+                double first = 1e30, last = -1e30;
+                for (int x = 0; x < cuts.n; x++) {
+                    V3 h = cuts[x].hi, l = cuts[x].lo;
+                    for (int y = 0; y < cuts.n; y++) if (cutRoad[y] == cutRoad[x] && cuts[y].side == cuts[x].side) { if (cuts[y].hi.y > h.y) h = cuts[y].hi; if (cuts[y].lo.y < l.y) l = cuts[y].lo; }
+                    const double q = along(h);
+                    if (q < first) { first = q; hi[0] = h; lo[0] = l; }
+                    if (q > last) { last = q; hi[1] = h; lo[1] = l; }
+                }
+                has[0] = has[1] = true;
             }
             // the deck's two corners on the wall: where the street's edges meet it (the banks' tops; or, with no bank, by the street's own line)
             const double ctn = dot(dRoad, g.t) / m_max(0.3, m_abs(dot(dRoad, g.r)));      // (how much further along the track for each metre across it)
@@ -8650,7 +8799,7 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
             face4(mb, Q(qa, SEAT, bot), Q(qb, SEAT, bot), Q(qb, SEAT, seatY), Q(qa, SEAT, seatY), outv, conc);
             face4(mb, Q(qa, SEAT, seatY), Q(qb, SEAT, seatY), Q(qb, -BACK, seatY), Q(qa, -BACK, seatY), up, cope);
             // the deck's soffit carried to the wall (the deck's own ends square to the street)
-            { const double back = halfT * m_abs(ctn) * 2 + 1;
+            if (!several) { const double back = halfT * m_abs(ctn) * 2 + 1;      // (a slanting street's deck is cut on the wall itself, its own soffit with it)
               face4(mb, Q(qa, 0, seatY + 0.016), Q(qb, 0, seatY + 0.016), Q(qb, -back, seatY + 0.016), Q(qa, -back, seatY + 0.016), up * -1.0, dark); }
             for (int sd = 0; sd < 2; sd++) {
                 const double sg = qc[sd] <= qc[1 - sd] ? -1 : 1, q0 = qc[sd], q1 = q0 + sg * 0.9, top = roadY + 1.15;
