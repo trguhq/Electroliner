@@ -10,6 +10,8 @@
 #   make towers  set out the switch towers (src/gen/switch_towers.cpp) from data/switch_towers*.json, and check each stands
 #                clear of every track (tools/check_switch_towers.py: run it after any change to the tracks)
 #   make route   rebuild the route table from map and elevation data (add FETCH=1 to download)
+#   make languages   the page's words in every language: lang/ and languages.txt made into what the page loads (every `make` does it).
+#                What each language still wants: python3 tools/languages.py status
 CXX      := clang++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -fno-exceptions -fno-rtti
 CORE     := src/mesh.cpp src/quality.cpp src/route.cpp src/world.cpp src/buildings.cpp src/traffic.cpp src/train.cpp src/limits.cpp src/cta.cpp src/nsl.cpp src/gen/timetable.cpp src/sim.cpp src/sound.cpp src/branch.cpp src/freight.cpp src/freight_run.cpp src/freight_move.cpp src/gen/freight_moves.cpp src/gen/nsl_courses.cpp src/gen/route_howard_dempster.cpp src/gen/scene_howard_dempster.cpp src/gen/stars.cpp src/gen/branches.cpp src/gen/junctions.cpp src/gen/cta_paths.cpp src/gen/passing.cpp src/gen/old_stations.cpp src/skyline.cpp src/gen/skyline.cpp src/gen/placards.cpp src/wrigley.cpp src/depot.cpp src/gasholder.cpp src/watertower.cpp src/church.cpp src/uptown.cpp src/loyola.cpp src/line.cpp src/gen/line_evanston.cpp src/gen/route_evanston.cpp src/gen/scene_evanston.cpp src/gen/timetable_evanston.cpp src/ev_stations.cpp src/evanston.cpp src/mart.cpp src/loop_towers.cpp src/theatres.cpp src/edgewater_nash.cpp src/oscar_mayer.cpp src/field_gardens.cpp src/bryn_mawr.cpp src/river_towers.cpp src/michigan_towers.cpp src/lasalle_towers.cpp src/straus.cpp src/belmont.cpp src/wilson.cpp src/harrison.cpp src/howard_theatres.cpp src/armory.cpp src/field_onelasalle.cpp src/foreman_bankers.cpp src/opera_morrison.cpp src/mather_furniture.cpp src/dexter_isabella.cpp src/mcjunkin.cpp src/sewage_works.cpp src/tower18.cpp src/switch_tower.cpp src/gen/switch_towers.cpp src/fields.cpp src/gen/fields.cpp src/gen/fences.cpp src/farm.cpp src/navy_camps.cpp src/gen/navy_camps.cpp src/gen/culverts.cpp src/gen/farms.cpp
@@ -21,7 +23,7 @@ NATIVEOBJ := $(patsubst %.cpp,build/native/%.o,$(NATIVE))
 
 TEXTS    := $(patsubst %,web/%,$(wildcard about.md news.md help.md))
 
-all: web/electroliner.wasm web/version.txt $(TEXTS)
+all: web/electroliner.wasm web/version.txt $(TEXTS) languages
 
 # the version shown on the start screen; `make bump` before every push
 web/version.txt: VERSION
@@ -31,6 +33,11 @@ web/version.txt: VERSION
 # (it is edited on GitHub, and on a fresh checkout both files bear the same time, so make could take the copy as current)
 web/about.md web/news.md web/help.md:
 	cp $(notdir $@) $@
+
+# the page's words (lang/<language>/labels.txt and the translated texts there) into web/lang/ and, for the English, web/index.html. Every
+# time, as the texts above; after the program, whose size is written into web/index.html too (`make -j` would do both at once)
+languages: | web/electroliner.wasm
+	python3 tools/languages.py build
 
 bump:
 	python3 tools/bump_version.py
@@ -103,4 +110,4 @@ clean:
 	rm -rf build/wasm build/test build/shot build/shots
 
 .PHONY: check
-.PHONY: all test shots serve route towers clean bump maps web/about.md web/news.md web/help.md
+.PHONY: all test shots serve route towers clean bump maps languages web/about.md web/news.md web/help.md

@@ -4,6 +4,7 @@
 const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') || Date.now());
 const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script's own version (index.html's stamp)
 (async function () {
+  const { T, TH, num, safe } = Words;      // every word the page shows, by its label, in the reader's language (web/words.js; the words themselves are in lang/). TH and safe: for what is put together as HTML
   const canvas = document.getElementById('view');
   const fail = (msg) => { for (const id of ['loading', 'title']) { const l = document.getElementById(id); if (l) l.remove(); } const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
   // The loading screen (index.html) goes up when the first run is begun, which is when the simulator is fetched and
@@ -29,7 +30,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   };
   const painted = (set) => new Promise((ok) => requestAnimationFrame(() => { if (set) set(); setTimeout(ok, 0); }));        // (so that the screen shows a step before a long one blocks; set: what sets it, called as the frame begins)
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });      // (a computer with two graphics chips is asked for the faster)
-  if (!gl) return fail('This needs WebGL 2.');
+  if (!gl) return fail(T('loading.no_webgl'));
 
   // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
   // The program is made in two forms from the one text. The plain one draws every frame by day, and every frame at all unless
@@ -303,7 +304,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The North Shore's trains keep their timetable at every level. Kept in the browser ('electroliner.traffic': 0, 1, 2)
   // and put to the simulator (el_traffic) before it starts and at any time after: trains are sent out at the new
   // intervals from then on, and a run begun afterwards starts with the lines filled at them. Nothing is rebuilt.
-  const TRAFFIC = ['Low', 'Medium', 'Realistic'];
+  const TRAFFIC = [T('set.traffic_low'), T('set.traffic_medium'), T('set.traffic_real')];
   let traffic = 1;
   try { const t = parseInt(localStorage.getItem('electroliner.traffic'), 10); if (t >= 0 && t <= 2) traffic = t; } catch (x) {}
   toSim('el_traffic', traffic, true);
@@ -324,7 +325,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       for (;;) {
         const { done, value } = await reader.read(); if (done) break;
         parts.push(value); got += value.length;
-        loading(total ? 0.3 * Math.min(got / total, 1) : 0, 'Downloading the simulator…');
+        loading(total ? 0.3 * Math.min(got / total, 1) : 0, T('loading.download'));
       }
       bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
     } else bytes = await res.arrayBuffer();
@@ -350,12 +351,12 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (!wasmBytes) { lineNow = id; return; }
     for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
     meshes.clear(); stats.meshes = 0; stats.meshBytes = 0;
-    if (loading(0.3, 'Starting the simulator…')) await painted();
+    if (loading(0.3, T('loading.start'))) await painted();
     const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
     if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
     wasm = fresh; memory = wasm.memory; f32 = u8 = null;
     if (id && wasm.el_line) wasm.el_line(id);
-    settingsToSim(true); await byPieces(() => wasm.el_init(), 0.32, 0.42, 'Building the landmarks…'); settingsToSim(false); lineNow = id;
+    settingsToSim(true); await byPieces(() => wasm.el_init(), 0.32, 0.42, T('loading.landmarks')); settingsToSim(false); lineNow = id;
     if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
   };
   // The first run begun: the loading screen goes up, and the simulator is fetched and started on the line chosen (bringSim),
@@ -366,19 +367,19 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   let titleTune = () => {};                             // (and the title screen's music told what to do)
   const bringSim = async () => {
     if (loadingUp()) return false;
-    loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(0, 'Downloading the simulator…'); await painted();
+    loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(0, T('loading.download')); await painted();
     try { wasmBytes = await fetchSim(); await restartOn(lineNow); } catch (e) { return loadFailed(e); }
     return true;
   };
   const loadFailed = (e) => {
     console.error(e); wasm = wasmBytes = null;
-    loading(0, 'The simulator could not be loaded: ' + e.message + '.'); loadEl.classList.add('failed'); document.getElementById('loadback').focus();
+    loading(0, T('loading.failed', { error: e.message })); loadEl.classList.add('failed'); document.getElementById('loadback').focus();
     return false;
   };
   const setUpRun = async (job) => {
     if (!loadingUp()) { job(); return true; }
-    try { await byPieces(job, 0.42, 0.97, 'Building the line…'); } catch (e) { return loadFailed(e); }
-    loading(0.98, 'Drawing the first view…'); simArrived();
+    try { await byPieces(job, 0.42, 0.97, T('loading.line')); } catch (e) { return loadFailed(e); }
+    loading(0.98, T('loading.view')); simArrived();
     return true;
   };
   document.getElementById('loadback').onclick = () => { loadEl.classList.remove('on', 'failed'); document.getElementById('start').focus(); titleTune(); };
@@ -386,7 +387,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // ---- the start screen: where from, where to, and when ----
   const $ = (id) => document.getElementById(id);
   let maps = null, version = '';
-  try { maps = await (await fetch('maps.json' + VQ)).json(); } catch (e) { return fail('Could not load maps.json: ' + e.message); }
+  try { maps = await (await fetch('maps.json' + VQ)).json(); } catch (e) { return fail(T('loading.no_maps', { error: e.message })); }
   // (the version shown is the one that runs: the site's version.txt says a newer one's to a page that the browser kept from before it)
   try { version = OWN || (await (await fetch('version.txt' + VQ)).text()).trim(); } catch (e) { /* shown blank */ }
   // (the timetable is fetched again, fresh, if it fails: a phone on a weak connection was left with free runs only, and nothing
@@ -410,17 +411,17 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
   const EVL = maps.lines && maps.lines.evanston ? 1 : 0;      // the Evanston line's id, if this page has it
   const TRAINS = [
-    { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
-    { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
+    { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: T('train.electroliner_about'), kinds: ['electroliner'], cars: () => 0 },
+    { id: 'coach', name: T('train.coach'), img: 'train_coach.png', about: T('train.coach_about'), kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
     // The freight locomotives, each a train to drive like the others: its own jobs are its timetable (freight.json names the
     // locomotive at the head of each), and on a free run it has the train of the first of them. (The owner, 24 December
     // 2026: locomotives to pick from, not a "freight" entry; the description says what they do.)
-    { id: 'loco459', loco: '459', run: 0, name: 'Locomotive 459', img: 'train_loco459.png', about: 'Steeple-cab freight locomotive of 1941, from the Oregon Electric. Works the Racine turn: slow to start, slower to stop.' },
-    { id: 'loco458', loco: '458', run: 6, name: 'Locomotive 458', img: 'train_loco458.png', about: 'Twin of 459 with a cab at each end. Heads the Great Lakes coal train: some 1,700 tons at 25 miles an hour.' },
-    { id: 'loco455', loco: '455', run: 2, name: 'Locomotive 455', img: 'train_loco455.png', about: 'Trolley-battery locomotive of 1927: it runs off its batteries where there is no wire. Works the Skokie Valley local freight.' },
-    { id: 'loco453', loco: 'pup', run: 4, name: 'Locomotive 453', img: 'train_loco453.png', about: 'A 50-ton General Electric steeple cab, one of the crews\' "pups". Works the Zion way freight: a few cars and a caboose.' },
-    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush-hour train of 4000-series cars: from Wilmette through Evanston, then express to the Loop and round it.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
-    { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: walk or fly anywhere along the line, at any hour, while the timetable trains run.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
+    { id: 'loco459', loco: '459', run: 0, name: T('train.loco', { n: 459 }), img: 'train_loco459.png', about: T('train.459_about') },
+    { id: 'loco458', loco: '458', run: 6, name: T('train.loco', { n: 458 }), img: 'train_loco458.png', about: T('train.458_about') },
+    { id: 'loco455', loco: '455', run: 2, name: T('train.loco', { n: 455 }), img: 'train_loco455.png', about: T('train.455_about') },
+    { id: 'loco453', loco: 'pup', run: 4, name: T('train.loco', { n: 453 }), img: 'train_loco453.png', about: T('train.453_about') },
+    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: T('train.cta_about'), kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
+    { id: 'camera', name: T('train.camera'), img: 'camera.svg', about: T('train.camera_about'), kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
   ];
   for (const k of TRAINS) if (k.loco) { k.kinds = ['freight']; k.cars = () => 0; const first = k.run; k.freight = (tr) => (tr && tr.run >= 0 ? tr.run : first); }
   for (const k of TRAINS) k.lines = k.lines || [0];
@@ -475,7 +476,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   };
   const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
   const title = { open: true };                         // the title screen, up from the first paint (index.html): over the chooser, which counts as open under it
-  const showVersion = () => { $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name; };
+  const showVersion = () => { $('ver').textContent = T('menu.version', { version, from: ALLSTOPS[0].name, to: ALLSTOPS[ALLSTOPS.length - 1].name }); };
   showVersion();
   for (const id of ['from', 'to']) {
     const sel = $(id);
@@ -486,9 +487,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const lastSunday = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0)); return d.getUTCDate() - d.getUTCDay(); };
   const zoneOf = (y, m, d) => {
     const n = y * 10000 + (m + 1) * 100 + d;
-    if (n >= 19420209 && n <= 19450930) return { dst: 1, name: 'Central War Time' };
+    if (n >= 19420209 && n <= 19450930) return { dst: 1, name: T('zone.war') };
     const start = 400 + lastSunday(y, 3), end = (y >= 1955 ? 1000 + lastSunday(y, 9) : 900 + lastSunday(y, 8)), md = (m + 1) * 100 + d;
-    return md >= start && md < end ? { dst: 1, name: 'Central Daylight Time' } : { dst: 0, name: 'Central Standard Time' };
+    return md >= start && md < end ? { dst: 1, name: T('zone.daylight') } : { dst: 0, name: T('zone.standard') };
   };
   const when = () => {
     const [y, m, d] = ($('date').value || '1950-06-06').split('-').map(Number), [hh, mm] = ($('time').value || '09:00').split(':').map(Number);
@@ -499,10 +500,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const noon = 12 + zone.dst - (-87.72 + 90) / 15 - eot / 60, H = Math.acos((Math.sin(-0.833 * R) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / R / 15;
     return { y, m, d, date, doy, seconds: hh * 3600 + mm * 60, zone, rise: noon - H, set: noon + H };
   };
-  const hm = (h) => { const t = Math.round(h * 60); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-  const clock12 = (sec) => { const t = Math.floor(sec / 60) % 1440, h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); };
-  const longDate = (() => { let at = NaN, text = ''; return (date) => { if (+date !== at) { at = +date; text = date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } return text; }; })();      // (the last one kept: every frame asks for the run's, and putting a date into words takes a third of a millisecond)
-  const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
+  const clockTime = Words.time, longDate = Words.day;      // a time of day from its seconds since midnight, a date in words: as the page's language has them
+  // A line of words that has no room for more, in a language whose words are longer than the English, for which the page was laid out: its type is set smaller, by as little as will do and by a
+  // quarter at the most; true if even so it is too long. (English is set as it always was.)
+  const snug = (box, els) => {
+    if (document.documentElement.lang === 'en') return false;
+    for (const e of els) e.style.fontSize = '';
+    for (let size = parseFloat(getComputedStyle(els[0]).fontSize), least = size * 0.75; box.scrollWidth > box.clientWidth && size > least;) { size -= 0.5; for (const e of els) e.style.fontSize = size + 'px'; }
+    return box.scrollWidth > box.clientWidth;
+  };
+  const seasonOf = (m) => T(['season.winter', 'season.spring', 'season.summer', 'season.fall'][Math.floor(m % 12 / 3)]);
+  const KINDS = { limited: ['menu.kind_limited', 'card.limited'], express: ['menu.kind_express', 'card.express'], local: ['menu.kind_local', 'card.local'] }, kindName = (k, card) => (KINDS[k] ? T(KINDS[k][card ? 1 : 0]) : k);      // a kind of train in the list of runs, or as the timetable card heads it; the Evanston Express by its name
+  const inMiles = (m) => T('unit.miles', { n: num(m / 1609.344, 2) }), farOff = (m) => (m < 304.8 ? T('unit.feet', { n: Math.max(0, Math.round(m / 0.3048 / 10) * 10) }) : inMiles(m));      // how far, from metres: in miles; in feet within a thousand of them
   let resetLook = null;                                 // set where the free look lives
   let afterRestart = () => {};                          // what is put to the simulator again once it is started afresh on another line
   let run = null;                                       // the run in progress: its date, for the clock
@@ -621,22 +630,22 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local)));
     if (kind.loco) ST = FREIGHT_ST;
     // (the freight jobs are in no public timetable, and their times are this model's own: the list is not headed as the timetable's)
-    { const lab = document.querySelector('#schedrow label'); if (lab) { if (!lab.dataset.tt) lab.dataset.tt = lab.textContent; lab.textContent = kind.loco ? 'Freight jobs (times assumed)' : lab.dataset.tt; } }
+    { const lab = document.querySelector('#schedrow label'); if (lab) lab.textContent = T(kind.loco ? 'menu.jobs' : 'menu.timetable'); }
     STATIONS = ST.map((s) => s.name);
     document.body.classList.toggle('camchoice', !!kind.camera);
     // On a phone or tablet the whole run is chosen to begin with, so that Start is live at once (it stood grey until
     // two stations had been picked, which is fiddly with a finger); either end can still be changed.
     if (touchy && ST.length > 1) { menu.from = 0; menu.to = kind.camera ? -1 : ST.length - 1; menu.whole = !!kind.camera; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
-    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
+    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">' + TH('menu.choose') + '</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
     SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).concat(kind.loco ? freight.trains.filter((tr) => tr.loco === kind.loco) : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
       let t0 = -1;
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
       return stops.length >= 2 ? { tr, stops } : null;
     }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
-    $('sched').innerHTML = '<option value="-1">' + (ttMissing ? 'Free runs only: the timetable could not be loaded (reload the page to try again)' : 'Free run — any stations, any time') + '</option>' + SCHED.map((sc, k) => {
+    $('sched').innerHTML = '<option value="-1">' + TH(ttMissing ? 'menu.free_only' : 'menu.free_run') + '</option>' + SCHED.map((sc, k) => {
       const a = sc.stops[0], b = sc.stops[sc.stops.length - 1];
-      return `<option value="${k}">${clock12(a.t)} · No. ${sc.tr.no}${sc.tr.name ? ', ' + sc.tr.name : kind.id === 'electroliner' ? '' : ' ' + sc.tr.kind} · ${a.name} to ${b.name}</option>`;
+      return `<option value="${k}">${TH(sc.tr.name ? 'menu.entry_name' : kind.id === 'electroliner' ? 'menu.entry' : 'menu.entry_kind', { time: clockTime(a.t), n: sc.tr.no, name: sc.tr.name, kind: kindName(sc.tr.kind), from: a.name, to: b.name })}</option>`;
     }).join('');
     $('sched').value = -1;
     for (const b of document.querySelectorAll('.train')) b.classList.toggle('on', b.dataset.id === kind.id);
@@ -647,18 +656,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const k = menu.kind; $('line').innerHTML = k.lines.map((id) => `<option value="${id}">${ROUTE_NAME(id)}</option>`).join('');
     $('line').value = lineNow; $('line').disabled = k.lines.length < 2 || switching;
   };
-  const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not
+  const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not (the label that says so)
     const dow = t.date.getUTCDay(), tr = sc.tr;
-    if (tr.days === 'sun' && dow !== 0) return 'runs on Sundays only';
-    if (tr.days === 'xsun' && dow === 0) return 'does not run on Sundays';
-    if (tr.days === 'xsat_sun' && (dow === 0 || dow === 6)) return 'does not run on Saturdays or Sundays';
-    if (tr.days === 'sat' && dow !== 6) return 'runs on Saturdays only';
-    if (tr.days === 'sat_sun' && dow !== 0 && dow !== 6) return 'runs on Saturdays and Sundays only';
-    if (tr.season === 'dst' && !t.zone.dst) return 'runs only while Daylight Saving Time is in force';
-    if (tr.season === 'cst' && t.zone.dst) return 'does not run during Daylight Saving Time';
+    if (tr.days === 'sun' && dow !== 0) return 'menu.only_sunday';
+    if (tr.days === 'xsun' && dow === 0) return 'menu.not_sunday';
+    if (tr.days === 'xsat_sun' && (dow === 0 || dow === 6)) return 'menu.not_weekend';
+    if (tr.days === 'sat' && dow !== 6) return 'menu.only_saturday';
+    if (tr.days === 'sat_sun' && dow !== 0 && dow !== 6) return 'menu.only_weekend';
+    if (tr.season === 'dst' && !t.zone.dst) return 'menu.only_daylight';
+    if (tr.season === 'cst' && t.zone.dst) return 'menu.not_daylight';
     return '';
   };
-  $('trainlist').innerHTML = TRAINS.map((k) => `<button class="train" data-id="${k.id}"><img src="${k.img}${VQ}" alt=""><b>${k.name}</b><span>${k.about}</span></button>`).join('');
+  $('trainlist').innerHTML = TRAINS.map((k) => `<button class="train" data-id="${k.id}"><img src="${k.img}${VQ}" alt=""><b>${safe(k.name)}</b><span>${safe(k.about)}</span></button>`).join('');
   // The trains column says when more of it lies below (index.html, #morecue): a phone draws no scroll bar until the list is
   // touched. Looked at again whenever the column scrolls, is shown, or changes size.
   {
@@ -680,9 +689,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const switchLine = async (id) => {                   // the simulator started afresh on the other route; false if it could not be
     if (switching) return false;
     switching = true; document.body.style.cursor = 'progress';
-    menu.switching = id ? 'the Shore Line Route' : 'the Skokie Valley Route';
+    menu.switching = ROUTE_NAME(id);
     for (const x of ['from', 'to', 'sched', 'start', 'line']) $(x).disabled = true;
-    if (wasm) $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…';
+    if (wasm) $('ver').textContent = T('map.starting', { route: menu.switching });
     drawMap(); await painted();
     const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const x of ['from', 'to', 'sched', 'line']) $(x).disabled = false; };
     try { await useLine(id); } catch (e) { console.error(e); showVersion(); done(); return false; }
@@ -708,7 +717,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       const st = menu.train.stops; menu.from = st[0].i; menu.to = st[st.length - 1].i; menu.whole = false;
       const t0 = st[0].t - 60 - (menu.train.tr.lead || 0); $('time').value = String(Math.floor(t0 / 3600)).padStart(2, '0') + ':' + String(Math.floor(t0 / 60) % 60).padStart(2, '0');
       // move the date on to the next day the train runs, where a day of the week is all that stands in the way
-      for (let n = 0; n < 7 && /Sunday|Saturday/.test(runsOn(menu.train, when())); n++) { const d = new Date(when().date.getTime() + 864e5); $('date').value = d.toISOString().slice(0, 10); }
+      for (let n = 0; n < 7 && /sunday|saturday|weekend/.test(runsOn(menu.train, when())); n++) { const d = new Date(when().date.getTime() + 864e5); $('date').value = d.toISOString().slice(0, 10); }
     }
     refresh();
   };
@@ -727,7 +736,13 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // the words at the foot of a map: on one line where that fits, else a line to each part, the last lowest (a phone's map is narrow)
   const foot = (c, w, h, parts) => {
     c.font = '12px system-ui, sans-serif';
-    const lines = c.measureText(parts.join(' ')).width <= w - 16 ? [parts.join(' ')] : parts;
+    // (one too long even in the smallest type is broken near its middle; an English one stands as it always did)
+    const broken = (t) => {
+      if (document.documentElement.lang === 'en' || c.measureText(t).width * 9.5 / 12 <= w - 12) return [t];
+      const m = t.length >> 1; let at = -1; for (let i = t.indexOf(' '); i >= 0; i = t.indexOf(' ', i + 1)) if (Math.abs(i - m) < Math.abs(at - m)) at = i;
+      return at < 0 ? [t.slice(0, m), t.slice(m)] : [t.slice(0, at), t.slice(at + 1)];
+    };
+    const lines = (c.measureText(parts.join(' ')).width <= w - 16 ? [parts.join(' ')] : parts).flatMap(broken);
     c.fillStyle = 'rgba(236,230,214,.82)'; c.fillRect(0, h - 21 - (lines.length - 1) * 15, w, 21 + (lines.length - 1) * 15);      // (a pale band, so that the words read over the map)
     lines.forEach((t, i) => { const size = Math.max(9.5, Math.min(12, 12 * (w - 12) / Math.max(c.measureText(t).width, 1))); label(c, t, w / 2, h - 12 - (lines.length - 1 - i) * 15, 'center', size, '#4d463a', false); c.font = '12px system-ui, sans-serif'; });
   };
@@ -757,9 +772,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       if (!shown(i)) return;
       const end = i === from || i === to;
       dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
-      label(c, st.name + (i === from ? ' — start' : i === to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
+      label(c, i === from ? T('map.start', { station: st.name }) : i === to ? T('map.destination', { station: st.name }) : st.name, X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
     });
-    if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, run && run.cam ? 'you' : 'train', X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
+    if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, T(run && run.cam ? 'map.you' : 'map.train'), X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
   };
   const trackAt = (s) => {
     const t = M.route.track; let i = 0;
@@ -787,8 +802,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const pad = 22;
     if (menu.switching) {                               // the simulator being started afresh on another line
       c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
-      label(c, 'Starting the simulator on ' + menu.switching + '…', w / 2, h / 2 - 10, 'center', 16, '#33200f', true);
-      label(c, 'the stations, maps and timetable follow in a moment', w / 2, h / 2 + 14, 'center', 12, '#5a5244', false);
+      label(c, T('map.starting', { route: menu.switching }), w / 2, h / 2 - 10, 'center', 16, '#33200f', true);
+      label(c, T('map.follow'), w / 2, h / 2 + 14, 'center', 12, '#5a5244', false);
       return;
     }
     if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
@@ -830,14 +845,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
         const x = ox + at[0] * k, y = oy + at[1] * k; dot(c, x, y, 8, '#c2532f', '#c2532f');
         if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', 13, '#7a2c14', true); }
       }
-      foot(c, w, h, ['Schematic: ' + (menu.train ? "this train's stops." : (touchy ? 'tap' : 'click') + (menu.kind.camera ? ' a station to start there.' : ' a stop to start from, another to run to.')), touchy ? 'Pinch to zoom, drag to move.' : 'Wheel to zoom, drag to move.']);
+      foot(c, w, h, [T(menu.train ? 'map.stops' : menu.kind.camera ? (touchy ? 'map.tap_camera' : 'map.click_camera') : touchy ? 'map.tap' : 'map.click'), T(touchy ? 'map.pinch' : 'map.wheel')]);
     } else {                                            // the run chosen, on the map of the track built
       const a = ST[menu.from], b = ST[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
       const u = mview.run, key = lineNow + ':' + menu.from + ':' + menu.to; if (mview.rkey !== key) { mview.rkey = key; u.z = 1; u.dx = u.dy = 0; }      // (another run: its own fit again)
       u.top = Math.max(3, 8 / v.k); mvFix(u, w, h);
       const kz = v.k * u.z; paintRoute(c, w, h, v.cx - u.dx / kz, v.cy - u.dy / kz, kz, menu.from, menu.to, null);
-      const miles = (Math.abs(b.s - a.s) / 1609.344).toFixed(1);
-      foot(c, w, h, [a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '.', 'Streets and buildings © OpenStreetMap contributors' + (lineNow ? ' and Microsoft.' : '.')]);
+      const miles = num(Math.abs(b.s - a.s) / 1609.344, 1);
+      foot(c, w, h, [T(b.s > a.s ? 'map.north' : 'map.south', { from: a.name, to: b.name, n: miles }), T(lineNow ? 'map.credit_both' : 'map.credit')]);
     }
   };
   // ---- the map during a run (M): opens on the stretch between the stops either side of
@@ -847,7 +862,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (!rmap.open) return;
     const pr = prepare($('runmapc')); if (!pr) return;
     paintRoute(pr.c, pr.w, pr.h, rmap.cx, rmap.cy, rmap.k, rmap.from, rmap.to, rmap.s);
-    label(pr.c, touchy ? 'pinch to zoom · drag to move' : 'wheel to zoom · drag to move · M to close', pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
+    label(pr.c, touchy ? T('map.run_pinch') : inCaps(T('map.run_wheel')), pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
   };
   const openRunMap = (open) => {
     rmap.open = open; $('runmap').classList.toggle('hidden', !open);
@@ -871,24 +886,24 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   addEventListener('resize', drawRunMap);
   const refresh = () => {
     $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
-    const bk = $('backbtn'), bt = !run ? 'Back to the title screen' : run.cam ? 'Back to the camera' : 'Back to the run';      // (no run before the first is begun, or once another route is chosen)
+    const bk = $('backbtn'), bt = T(!run ? 'menu.back_title' : run.cam ? 'menu.back_camera' : 'menu.back_run');      // (no run before the first is begun, or once another route is chosen)
     bk.title = bt; bk.setAttribute('aria-label', bt); bk.lastChild.textContent = bt;
     $('from').value = menu.from; $('to').value = menu.to;
     const cam = !!(menu.kind && menu.kind.camera);
     const ready = menu.from >= 0 && (cam || menu.to >= 0);
     const sc = menu.train, why = sc ? runsOn(sc, when()) : '';
     const wrongWay = !cam && ready && wrongWayRun(menu.from, menu.to);
-    $('start').textContent = cam ? 'Start here' : 'Start the run';
+    $('start').textContent = T(cam ? 'menu.start_camera' : 'menu.start');
     $('start').disabled = !ready || !!why || wrongWay;
     $('from').disabled = $('to').disabled = $('time').disabled = !!sc;
-    $('whole').textContent = menu.whole ? (ready ? 'Show the run chosen' : 'Show the whole line') : 'Show the whole line';
+    $('whole').textContent = T(menu.whole && ready ? 'menu.show_run' : 'menu.show_whole');
     $('whole').disabled = !ready;
-    $('hint').textContent = cam ? 'Choose a station to start from, on the map or in the list: the view begins over its track. Your own train stays in the shed; the timetable trains run.' : wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
+    $('hint').textContent = cam ? T('menu.hint_camera') : wrongWay ? T('menu.hint_loop') : why ? T(why, { n: sc.tr.no }) : menu.from < 0 ? T('menu.hint_from') : menu.to < 0 ? T('menu.hint_to') : '';
     const t = when();
-    let lines = longDate(t.date) + ', ' + clock12(t.seconds) + '<br>' + seasonOf(t.m) + ' · ' + t.zone.name + '<br>sunrise ' + hm(t.rise) + ' a.m. · sunset ' + hm(t.set - 12) + ' p.m.';
+    let lines = TH('menu.when', { date: longDate(t.date), time: clockTime(t.seconds) }) + '<br>' + safe(seasonOf(t.m) + ' · ' + t.zone.name) + '<br>' + TH('menu.sun', { rise: clockTime(Math.round(t.rise * 60) * 60), set: clockTime(Math.round(t.set * 60) * 60) });
     // (The list of the chosen train's stops and times that stood here under the timetable is gone: there was no room for
     // it, and the From field lay over it. The owner, 23 December 2026. The run's own card shows them once it begins.)
-    $('info').innerHTML = lines;
+    $('info').innerHTML = lines; $('info').style.whiteSpace = ''; if (snug($('info'), [$('info')])) $('info').style.whiteSpace = 'normal';
     drawMap();
   };
   $('date').onchange = $('time').onchange = refresh;
@@ -953,7 +968,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     if (!(await setUpRun(() => wasm.el_configure(...cfg)))) return;
     if (resetLook) resetLook();
-    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
+    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, cta: menu.kind.id === 'cta', what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : kindName(menu.train.tr.kind, true)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
     setView(null); openMenu(false);
   };
@@ -1007,53 +1022,54 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const publishedOn = () => {
     const d = new Date(PUBLISHED);
     if (isNaN(d)) return '';
-    try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d.toDateString(); }
+    return Words.date(d);
   };
-  const verLine = () => { const on = publishedOn(); return version ? '<p class="ver">Version ' + version + (on ? ', published ' + on : '') + '</p>' : ''; };
+  const verLine = () => { const on = publishedOn(); return version ? '<p class="ver">' + TH(on ? 'about.version' : 'about.version_only', { version, date: on }) + '</p>' : ''; };
+  // a text as Words.text gives it: the language's own, or the English one, which in a page of another language is marked as English (it is read out and set in capitals as such)
+  const mdOf = (t) => (t.lang === document.documentElement.lang ? md(t.text) : `<div lang="${t.lang}">${md(t.text)}</div>`);
   const openAbout = () => {
     showDlg('about');
     if (aboutLoaded) return;
-    const body = $('about').querySelector('.body'); body.innerHTML = '<p>Loading…</p>';
-    fetch('about.md' + VQ).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then((t) => { body.innerHTML = md(t) + verLine(); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>about.md could not be loaded.</p>' + verLine(); });
+    const body = $('about').querySelector('.body'); body.innerHTML = '<p>' + TH('loading.loading') + '</p>';
+    Words.text('about.md', VQ).then((t) => { body.innerHTML = mdOf(t) + verLine(); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>' + TH('about.failed') + '</p>' + verLine(); });
   };
   // News: news.md, as About shows about.md. The button on the title screen has a small light on it while there is something in
   // it that has not been read: what it says is held against what it said when News was last opened, which the browser keeps
   // (as a number made from the words). It is asked for afresh each time, with no version in its address, for it may change
   // between versions.
   const news = { text: null, at: -1e9 };
-  const newsMark = (t) => { let h = 5381; for (const c of t.replace(/\s+/g, ' ').trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+  const newsMark = (t) => { let h = 5381; for (const c of t.text.replace(/\s+/g, ' ').trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
   const newsShown = () => {
     let read = null; try { read = localStorage.getItem('el-news'); } catch (e) {}
     const fresh = !!news.text && read !== newsMark(news.text), b = $('titlenews');
-    b.classList.toggle('fresh', fresh); if (fresh) b.setAttribute('aria-label', 'News, not read yet'); else b.removeAttribute('aria-label');
+    b.classList.toggle('fresh', fresh); if (fresh) b.setAttribute('aria-label', T('title.news_unread')); else b.removeAttribute('aria-label');
   };
-  const newsFetch = () => { news.at = performance.now(); return fetch('news.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => { news.text = t; newsShown(); return t; }); };
+  const newsFetch = () => { news.at = performance.now(); return Words.text('news.md', '', { cache: 'no-cache' }).then((t) => { news.text = t; newsShown(); return t; }); };
   const openNews = () => {
-    const body = $('news').querySelector('.body'), read = (t) => { body.innerHTML = md(t); try { localStorage.setItem('el-news', newsMark(t)); } catch (e) {} newsShown(); };
-    showDlg('news'); if (news.text) read(news.text); else body.innerHTML = '<p>Loading…</p>';
-    newsFetch().then((t) => { if (dlg.open === 'news') read(t); }).catch(() => { if (!news.text) body.innerHTML = '<p>news.md could not be loaded.</p>'; });
+    const body = $('news').querySelector('.body'), read = (t) => { body.innerHTML = mdOf(t); try { localStorage.setItem('el-news', newsMark(t)); } catch (e) {} newsShown(); };
+    showDlg('news'); if (news.text) read(news.text); else body.innerHTML = '<p>' + TH('loading.loading') + '</p>';
+    newsFetch().then((t) => { if (dlg.open === 'news') read(t); }).catch(() => { if (!news.text) body.innerHTML = '<p>' + TH('news.failed') + '</p>'; });
   };
   const SOURCES = [
-    ['Why we take it that a building stood there', [
-      [0x0001, 'Dated by public records', 'the assessor dates it to 1950 or before'],
-      [0x0002, 'Its district was built up', 'no record of its own: its district was built up by 1950'],
-      [0x0004, 'Seen on period air photographs', 'a building, or a built-up block, shows on a photograph of the time'],
-      [0x0008, 'On a period map', 'a period map or plan shows it'],
-      [0x0010, 'Written sources', 'histories, registers, encyclopedias'],
-      [0x0020, 'Assumed', 'from its surroundings, with nothing direct'],
+    [T('set.stood'), [
+      [0x0001, T('set.stood_records'), 'the assessor dates it to 1950 or before'],
+      [0x0002, T('set.stood_district'), 'no record of its own: its district was built up by 1950'],
+      [0x0004, T('set.stood_photographs'), 'a building, or a built-up block, shows on a photograph of the time'],
+      [0x0008, T('set.stood_map'), 'a period map or plan shows it'],
+      [0x0010, T('set.stood_written'), 'histories, registers, encyclopedias'],
+      [0x0020, T('set.stood_assumed'), 'from its surroundings, with nothing direct'],
     ]],
-    ['What its shape rests on', [
-      [0x0100, "Today's outline", "it still stands, or today's building on the lot lends its outline"],
-      [0x0200, 'Type from public records', 'kind, storeys or walls from a record'],
-      [0x0400, 'Measured on air photographs', 'outline or place measured on a period air photograph or map'],
-      [0x0800, 'Photographs', 'modelled with the help of photographs'],
-      [0x1000, 'Drawings', 'modelled from architectural drawings or surveys'],
-      [0x2000, 'Descriptions', 'built by hand from cited heights, storeys and descriptions'],
-      [0x8000, 'Reconstructions', 'a stand-in of its period and district for a building that is gone'],
+    [T('set.shape'), [
+      [0x0100, T('set.shape_outline'), "it still stands, or today's building on the lot lends its outline"],
+      [0x0200, T('set.shape_records'), 'kind, storeys or walls from a record'],
+      [0x0400, T('set.shape_measured'), 'outline or place measured on a period air photograph or map'],
+      [0x0800, T('set.shape_photographs'), 'modelled with the help of photographs'],
+      [0x1000, T('set.shape_drawings'), 'modelled from architectural drawings or surveys'],
+      [0x2000, T('set.shape_descriptions'), 'built by hand from cited heights, storeys and descriptions'],
+      [0x8000, T('set.shape_rebuilt'), 'a stand-in of its period and district for a building that is gone'],
     ]],
   ];
-  const QUALITY = [['Low', 'Low', 0], ['Medium', 'Med', 0], ['High', 'High', 0], ['Ultra', 'Ultra', 0]].map((q, i) => [q[0], q[1], QUALITY_MB[i]]);
+  const QUALITY = [['set.low', 'set.low_short'], ['set.medium', 'set.medium_short'], ['set.high', 'set.high_short'], ['set.ultra', 'set.ultra_short']].map((q, i) => [T(q[0]), T(q[1]), T('unit.megabytes', { n: QUALITY_MB[i] })]);
   // A notice in the middle of the picture, for what the user must not miss (it turns with the page; index.html, #toast):
   // it stays until told otherwise, or for `ms` thousandths of a second.
   let toastT = 0;
@@ -1080,7 +1096,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     upd.at = Date.now(); upd.retry = 0;
     if (!verNewer(v, mine)) return;
     const o = $('update');
-    o.querySelector('.msg').textContent = 'Version ' + v + ' is out (this is ' + mine + ').';
+    o.querySelector('.msg').textContent = T('update.out', { new: v, old: mine });
     o.classList.add('on');
   };
   const updDue = (gap) => { const now = Date.now(); return upd.retry ? now >= upd.retry : now - upd.at >= gap; };
@@ -1107,7 +1123,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const qualityWaits = () => !!(wasm && wasm.el_quality) && dlg.open === 'settings' && quality !== qualityAtOpen;
   const showHeld = (text) => {           // the dim line under the slider: what is held now (nothing to say until there is a simulator)
     const o = $('settings').querySelector('.qnow'); if (!o) return;
-    o.textContent = text || (qualityWaits() ? 'The scene is built again at ' + QUALITY[quality][0] + ' when you press Done.' : 'Held now: ' + (wasm && memory ? Math.round(heldBytes() / 1048576) + ' MB' : '\u2013'));
+    o.textContent = text || (qualityWaits() ? T('set.quality_waits', { level: QUALITY[quality][0] }) : T('set.held', { size: wasm && memory ? T('unit.megabytes', { n: Math.round(heldBytes() / 1048576) }) : '\u2013' }));
   };
   const showQuality = (q) => {
     const o = $('settings').querySelector('.qual'); if (!o) return;
@@ -1123,14 +1139,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const trafficWaits = () => !!wasm && dlg.open === 'settings' && traffic !== trafficAtOpen;
   const showTrafficNote = () => {
     const o = $('settings').querySelector('.tnow'); if (!o) return;
-    o.textContent = !wasm ? '' : !wasm.el_traffic_refill ? 'A change takes effect over the next few minutes, not at once.'
-      : !trafficWaits() ? '' : othersOn ? "The 'L' trains are set out afresh at " + TRAFFIC[traffic] + ' traffic when you press Done.' : "No other trains run in a free run: this is for timetable runs and the camera.";
+    o.textContent = !wasm ? '' : !wasm.el_traffic_refill ? T('set.traffic_slowly')
+      : !trafficWaits() ? '' : othersOn ? T('set.traffic_waits', { level: TRAFFIC[traffic] }) : T('set.traffic_none');
   };
   const showTraffic = (t) => {
     showTrafficNote();
     const o = $('settings').querySelector('.qual.traf'); if (!o) return;
     o.querySelector('input').value = t;
-    o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.t === t));
+    o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.l === t));
   };
   const setTraffic = (t) => {
     traffic = Math.max(0, Math.min(2, t | 0));
@@ -1159,13 +1175,13 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // new trains before going back to in-game screen"): this runs in the same turn that takes the panel down, so nothing
     // is painted between, and the first picture after Settings has the new trains in it.
     let said = '';
-    if (wasm && wasm.el_traffic_refill && traffic !== trafficAtOpen) { try { if (wasm.el_traffic_refill()) said = " 'L' trains set out afresh at " + TRAFFIC[traffic] + ' traffic.'; } catch (x) {} }
+    if (wasm && wasm.el_traffic_refill && traffic !== trafficAtOpen) { try { if (wasm.el_traffic_refill()) said = T('set.traffic_done', { level: TRAFFIC[traffic] }); } catch (x) {} }
     trafficAtOpen = traffic;
-    if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) { if (said) toast(said.trim(), 2400); return; }
+    if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) { if (said) toast(said, 2400); return; }
     // the scene is built again to the new level: said first and painted, then done (the page stands still while it is)
     const name = QUALITY[quality][0]; qualityBusy = true; qualityAtOpen = quality;
-    toast('Building the scene again at ' + name + ' quality\u2026'); document.body.style.cursor = 'progress';
-    const go = () => { try { wasm.el_quality(quality); } finally { qualityBusy = false; document.body.style.cursor = ''; toast('Render quality: ' + name + '. The scene is rebuilt.' + said, 2400); } };
+    toast(T('set.quality_building', { level: name })); document.body.style.cursor = 'progress';
+    const go = () => { try { wasm.el_quality(quality); } finally { qualityBusy = false; document.body.style.cursor = ''; toast(T('set.quality_built', { level: name }) + (said && ' ' + said), 2400); } };
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30)));
   };
   setInterval(() => { if (dlg.open === 'settings' && !qualityBusy) showHeld(); }, 500);
@@ -1201,15 +1217,15 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
-    ['hud', 'Standard HUD', 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them; while the High-vis HUD is up, only the speed and the power and brake bar (the controls, the phone\'s pad and the help stay)'],
-    ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
-    ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
-    ['stops', 'Stop areas', "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
-    ['st', 'Station names', 'a name board over the track at each station'],
-    ['lm', 'Landmark names', 'the names of the landmark buildings in view, over their roofs'],
-    ['pk', 'Park and cemetery names', 'the names of the larger parks and cemeteries by the line, on green boards over their grounds'],
-    ['wa', 'Water names', 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
-    ['sw', 'Switch tower names', 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
+    ['hud', T('set.hud'), 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them; while the High-vis HUD is up, only the speed and the power and brake bar (the controls, the phone\'s pad and the help stay)'],
+    ['hv', T('set.high_vis'), 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
+    ['clock', T('set.clock'), 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
+    ['stops', T('set.stops'), "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
+    ['st', T('set.names_stations'), 'a name board over the track at each station'],
+    ['lm', T('set.names_landmarks'), 'the names of the landmark buildings in view, over their roofs'],
+    ['pk', T('set.names_parks'), 'the names of the larger parks and cemeteries by the line, on green boards over their grounds'],
+    ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
+    ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
   ];
   const viewOn = (k) => (k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   const setView = (k) => {
@@ -1238,25 +1254,27 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // measured and rounded up; docs/DATA.md). The labels are set out over the travel of the slider's thumb (index.html).
     // The group is headed Graphics (the owner, 23 December 2026), the slider keeps its own name on a line over it, and under
     // it come the two switches of the dynamic lights.
-    let h = '<div class="grp">Graphics</div><div class="lbl">Render quality</div>';
-    h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
-      + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
-    h += '<div class="opt" data-beam="self"><span>Realistic headlights - your train<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. It casts no shadows</small></span><i class="sw"></i></div>';
-    h += '<div class="opt" data-beam="other"><span>Realistic headlights - other trains<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains</small></span><i class="sw"></i></div>';
+    let h = '<div class="grp">' + TH('set.graphics') + '</div><div class="lbl">' + TH('set.quality') + '</div>';
+    h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${safe(q[0])}</b><i>${safe(q[1])}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="' + TH('set.quality') + '">'
+      + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${safe(q[2])}</span>`).join('') + '</div></div><div class="qnow"></div>';
+    h += '<div class="opt" data-beam="self"><span>' + TH('set.beam_own') + '<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. It casts no shadows</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-beam="other"><span>' + TH('set.beam_others') + '<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains</small></span><i class="sw"></i></div>';
     // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:
     // "enable/disable tick box ... with volume slider for both main volume and music volume"). A slider's place is the
     // square root of the level it sets, so that its middle is about half as loud and not nearly full.
-    h += '<div class="grp">Audio</div>'
-      + '<div class="aud" data-audio="sound"><label><input type="checkbox"><span>Sound<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Main volume"></div>'
-      + '<div class="aud" data-audio="music"><label><input type="checkbox"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Music volume"></div>';
-    h += '<div class="grp">Display</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
-    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
-    h += '<div class="grp">Simulation</div><div class="lbl">\'L\' train traffic</div>'
-      + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-t="${i}">${n}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="\'L\' train traffic"></div><div class="tnow"></div>';
-    h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
+    h += '<div class="grp">' + TH('set.audio') + '</div>'
+      + '<div class="aud" data-audio="sound"><label><input type="checkbox"><span>' + TH('set.sound') + '<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span></label><input type="range" min="0" max="100" step="1" aria-label="' + TH('set.sound_volume') + '"></div>'
+      + '<div class="aud" data-audio="music"><label><input type="checkbox"><span>' + TH('set.music') + '<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span></label><input type="range" min="0" max="100" step="1" aria-label="' + TH('set.music_volume') + '"></div>';
+    h += '<div class="grp">' + TH('set.display') + '</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
+    // The language: the one the browser asks for, or one of those there are, each by its own name (web/words.js; languages.txt)
+    h += '<div class="lang"><label for="lang">' + TH('set.language') + '</label><select id="lang" autocomplete="off"><option value="">' + TH('set.language_auto') + '</option>' + Words.list.map((l) => `<option value="${l.slug}">${safe(l.name)}</option>`).join('') + '</select></div><div class="lnow"></div>';
+    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
+    h += '<div class="grp">' + TH('set.simulation') + '</div><div class="lbl">' + TH('set.traffic') + '</div>'
+      + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-l="${i}">${safe(n)}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="' + TH('set.traffic') + '"></div><div class="tnow"></div>';
+    h += '<div class="grp">' + TH('set.buildings') + '</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
-      h += `<div class="grp">${grp}</div>`;
-      for (const [bit, name, what] of opts) h += `<div class="opt" data-bit="${bit}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+      h += `<div class="grp">${safe(grp)}</div>`;
+      for (const [bit, name, what] of opts) h += `<div class="opt" data-bit="${bit}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
     }
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
@@ -1284,8 +1302,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     showQuality(quality); showHeld();
     const tin = body.querySelector('.qual.traf input');
     tin.oninput = () => showTraffic(+tin.value); tin.onchange = () => setTraffic(+tin.value);
-    body.querySelectorAll('.qual.traf .qt span').forEach((o) => { o.onclick = () => { if (settled()) setTraffic(+o.dataset.t); }; });
+    body.querySelectorAll('.qual.traf .qt span').forEach((o) => { o.onclick = () => { if (settled()) setTraffic(+o.dataset.l); }; });
     showTraffic(traffic);
+    // another language: the page is loaded again for it at once, but not over a run, which is kept: a line under the list then says when it comes
+    $('lang').value = Words.chosen(); $('lang').onchange = () => { const other = Words.choose($('lang').value); if (other && !run) location.reload(); else body.querySelector('.lnow').textContent = other ? T('set.language_later') : ''; };
     $('settings').querySelector('.all').onclick = () => { if (settled()) setHide(0); };
     $('settings').querySelector('.ok').onclick = () => { if (settled()) showDlg(null); };
     setHide(hideSrc); setView(null);
@@ -1381,6 +1401,28 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) sendKey(code, 'keyup'); };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   });
+  // The letters printed on the reader's own keyboard. A key does what it does by its place (e.code), whatever is printed on it: where an American keyboard has W A S D, a French
+  // one has Z Q S D. So the legend, Help and the map's line show what is printed there: as the browser says (Chrome and Edge); else as its language makes likely, put right
+  // by the first key pressed that gives another letter.
+  const BOARDS = [{}, { KeyQ: 'A', KeyA: 'Q', KeyW: 'Z', KeyZ: 'W', KeyM: ',' }, { KeyY: 'Z', KeyZ: 'Y' }];      // what is otherwise than on an American one: nothing, a French or Belgian one, a German, Czech or Hungarian one
+  let board = BOARDS[/^(fr(-(fr|be|mc))?|nl-be)$/i.test(navigator.language) ? 1 : /^(de|cs|hu|sk|hr|sl|fr-ch|fr-lu)\b/i.test(navigator.language) ? 2 : 0];
+  const capOf = (letter) => board['Key' + letter] || letter;
+  const inCaps = (text) => text.replace(/(^|[^A-Za-z\u00c0-\u024f0-9])([A-Z])(?![A-Za-z\u00c0-\u024f0-9])/g, (all, before, letter) => (before ? before + capOf(letter) : all));      // the letters that stand alone in a text (one that begins it is a word: "V" in Czech, "I" in Danish)
+  const capsShown = () => {
+    for (const b of document.querySelectorAll('#help kbd')) { const k = /^Key([A-Z])$/.exec(b.dataset.key || b.dataset.cap); if (k) b.textContent = capOf(k[1]); }
+    $('helpdlg').querySelector('.ctl').textContent = ''; if (dlg.open === 'helpdlg') openHelp();      // (Help is made from the legend when it is opened)
+  };
+  capsShown();
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => {
+    if (!m.size) return;
+    board = {}; for (const a of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const c = (m.get('Key' + a) || a).toUpperCase(); if (/^[!-~]$/.test(c) && c !== a) board['Key' + a] = c; }
+    capsShown();
+  }).catch(() => {});
+  addEventListener('keydown', (e) => {
+    const k = /^Key([A-Z])$/.exec(e.code), c = String(e.key).toUpperCase();
+    if (!k || !/^[A-Z,.;']$/.test(c) || c === capOf(k[1]) || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.getModifierState('CapsLock')) return;
+    board = BOARDS.find((x) => (x[e.code] || k[1]) === c) || { ...board, [e.code]: c }; capsShown();
+  });
   // ---- phones and tablets ----
   // A control pad of icons stands in for the keys (each button sends its key, so everything else is as on a keyboard), a
   // finger on the picture turns the view, and a phone held upright has the whole page turned on its side: the picture is
@@ -1449,23 +1491,25 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     pick.querySelector('.ok').onclick = () => { const f = pickDone; closePick(); if (f) f(); };
     pick.addEventListener('click', (e) => { if (e.target === pick) closePick(); });
     const fire = (el) => el.dispatchEvent(new Event('change'));
-    for (const id of ['line', 'sched', 'from', 'to']) {      // (the Route list too: it was left out, and with the lists' own touches switched off in the page's style a tap on it did nothing)
+    for (const id of ['line', 'sched', 'from', 'to', 'lang']) {      // (the Route list too: it was left out, and with the lists' own touches switched off in the page's style a tap on it did nothing)
       const sel = $(id); sel.tabIndex = -1;
       sel.parentElement.addEventListener('click', () => {
-        if (sel.disabled) return;
+        if (sel.disabled || (id === 'lang' && !settled())) return;
         const items = [...sel.options].filter((o) => !o.disabled).map((o) => ({ label: o.textContent, value: o.value }));
         openPick(sel.parentElement.querySelector('label').textContent, [{ items, value: sel.value }], ([v]) => { sel.value = v; fire(sel); });
       });
     }
-    const two = (n) => String(n).padStart(2, '0'), MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const two = (n) => String(n).padStart(2, '0');
     $('date').tabIndex = $('time').tabIndex = -1;
     $('date').parentElement.addEventListener('click', () => {
       const el = $('date'); if (el.disabled) return;
       const [y, m, d] = (el.value || '1950-06-06').split('-').map(Number);
-      openPick('Date', [
-        { items: MONTHS.map((n, i) => ({ label: n, value: i + 1 })), value: m },
-        { items: Array.from({ length: 31 }, (x, i) => ({ label: String(i + 1), value: i + 1 })), value: d },
-        { items: Array.from({ length: 23 }, (x, i) => ({ label: String(1941 + i), value: 1941 + i })), value: y }], ([mm, dd, yy]) => {
+      const cols = {
+        month: { items: Array.from({ length: 12 }, (x, i) => ({ label: Words.month(i + 1), value: i + 1 })), value: m },
+        day: { items: Array.from({ length: 31 }, (x, i) => ({ label: String(i + 1), value: i + 1 })), value: d },
+        year: { items: Array.from({ length: 23 }, (x, i) => ({ label: String(1941 + i), value: 1941 + i })), value: y } }, order = Words.dateOrder();      // (as the language writes a date)
+      openPick(T('menu.date'), order.map((k) => cols[k]), (picked) => {
+        let [mm, dd, yy] = ['month', 'day', 'year'].map((k) => picked[order.indexOf(k)]);
         dd = Math.min(+dd, new Date(Date.UTC(+yy, +mm, 0)).getUTCDate());                       // (the 31st of a short month: its last day)
         let v = `${yy}-${two(mm)}-${two(dd)}`; if (v < el.min) v = el.min; if (v > el.max) v = el.max;
         el.value = v; fire(el);
@@ -1475,8 +1519,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       const el = $('time'); if (el.disabled) return;
       const [hh, mi] = (el.value || '09:00').split(':').map(Number);
       const mins = Array.from({ length: 12 }, (x, i) => i * 5); if (mi % 5) { mins.push(mi); mins.sort((a, b) => a - b); }
-      openPick('Time', [
-        { items: Array.from({ length: 24 }, (x, i) => ({ label: (i % 12 || 12) + (i < 12 ? ' a.m.' : ' p.m.'), value: i })), value: hh },
+      openPick(T('menu.time'), [
+        { items: Array.from({ length: 24 }, (x, i) => ({ label: Words.hour(i), value: i })), value: hh },
         { items: mins.map((n) => ({ label: ':' + two(n), value: n })), value: mi }], ([h2, m2]) => { el.value = two(h2) + ':' + two(m2); fire(el); });
     });
     // going full screen and asking for a level picture, where the browser allows either (it may not: the turn above covers that)
@@ -1528,10 +1572,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (due) placeCard(on ? hv : null);
     if (!on) return;
     if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
-    const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), 'ft'] : [(m / 1609.344).toFixed(2), 'mi']);
+    const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), T('unit.ft')] : [num(m / 1609.344, 2), T('unit.mi')]);
     {   // the time, and the day under it (the time-and-date bar is not shown with the panel)
-      const t = clock12(h[13]), sp = t.lastIndexOf(' '), mins = Math.floor(h[13] / 60);
-      $('hvtmd').textContent = sp > 0 ? t.slice(0, sp) : t; $('hvtmu').textContent = sp > 0 ? t.slice(sp + 1) : '';
+      const [t, half] = Words.timeParts(h[13]), mins = Math.floor(h[13] / 60);
+      $('hvtmd').textContent = t; $('hvtmu').textContent = half;
       $('hvtmt').textContent = run && run.date ? longDate(run.date) : '';
       if (mins !== hvEl.mins) {
         hvEl.mins = mins;
@@ -1548,7 +1592,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (sgOk) {
       const [n, u] = dist(h[17]), col = ['#3ddc6a', '#f2c230', '#ff3b24'];
       $('hvsgd').textContent = n; $('hvsgu').textContent = u;
-      const t = $('hvsgt'); t.textContent = ['clear', 'caution: train two blocks ahead', 'stop: train in the block ahead'][a]; t.style.color = col[a];
+      const t = $('hvsgt'); t.textContent = T(['hv.clear', 'hv.caution', 'hv.stop'][a]); t.style.color = col[a];
       hvEl.lens.forEach((c, k) => { c.style.fill = k === a ? col[k] : ''; });
       hvEl.halo.forEach((c, k) => { c.style.opacity = k === a ? '.38' : ''; });
     }
@@ -1556,8 +1600,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     $('hvlm').classList.toggle('hidden', !lmOk);
     if (lmOk) {
       $('hvlmf').textContent = Math.round((nxt ? h[19] : h[18]) / 0.44704);
-      if (nxt) { const [n, u] = dist(h[20]); $('hvlmd').textContent = n; $('hvlmu').textContent = u; $('hvlmt').textContent = 'restricted to ' + Math.round(h[19] / 0.44704) + ' mph ahead'; }
-      else { $('hvlmd').textContent = Math.round(h[18] / 0.44704); $('hvlmu').textContent = 'mph'; $('hvlmt').textContent = 'in force now'; }
+      if (nxt) { const [n, u] = dist(h[20]); $('hvlmd').textContent = n; $('hvlmu').textContent = u; $('hvlmt').textContent = T('hv.limit_ahead', { n: Math.round(h[19] / 0.44704) }); }
+      else { $('hvlmd').textContent = Math.round(h[18] / 0.44704); $('hvlmu').textContent = T('unit.mph'); $('hvlmt').textContent = T('hv.limit_now'); }
       $('hvlmt').style.color = over ? '#ff5a3c' : '';
     }
     // on a phone or tablet the panel is scaled to stand clear above the pad's buttons: on a tablet (upper left) above the
@@ -1599,13 +1643,13 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
   };
-  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge', 'your own'];
+  const CAMS = ['cam.cab', 'cam.behind', 'cam.lineside', 'cam.front', 'cam.broadside', 'cam.overhead', 'cam.front_seat', 'cam.lounge', 'cam.own'];
   // A free run has no timetable, but its card too: the run's stations in the order it reaches them, how far ahead each
   // lies, and where it stopped (a phone's menu starts with a free run, and the pad's card button showed nothing)
   function freeCard(cfg) {
     const a = cfg[0], b = cfg[1], d = b >= a ? 1 : -1, stops = [];
     for (let i = a; d > 0 ? i <= b : i >= b; i += d) if (STATIONS[i] && ST[i]) stops.push({ i, name: STATIONS[i], s: ST[i].s, stopped: false });
-    return { dir: d, stops, tick: 0, html: '', what: menu.kind ? menu.kind.name : '' };
+    return { dir: d, stops, tick: 0, html: '', cta: !!menu.kind && menu.kind.id === 'cta', what: menu.kind ? menu.kind.name : '' };
   }
   // A dispatcher's order (into the passing track and wait: a better train is to go by), as a notice of its own at the top of
   // the view, made as the update notice is. The small HUD's line for it is hidden while the High-vis HUD is up (the default),
@@ -1620,16 +1664,16 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const show = st === 1 || st === 2 || (st === 3 && performance.now() - ordEl.t < 20000) || st >= 4;
     o.classList.toggle('on', show);
     if (!show) return;
-    const no = 'No. ' + (h[23] | 0), d = h[22], far = d < 304.8 ? Math.max(0, Math.round(d / 0.3048 / 10) * 10) + ' ft' : (d / 1609.344).toFixed(2) + ' mi';
-    const txt = st === 1 ? (d > 1 ? 'Take the passing track in ' + far + ' and wait there. ' : 'Take the passing track here and wait in it. ') + no + ' is to pass you.'
-      : st === 2 ? 'In the clear. Wait here for ' + no + ' to pass.' : st === 3 ? no + ' has gone by. Proceed when the signal clears.'
+    const d = h[22];
+    const txt = T(st === 1 ? (d > 1 ? 'order.siding' : 'order.siding_here')
+      : st === 2 ? 'order.wait' : st === 3 ? 'order.proceed'
       // (after 0.2.82) a freight on its yard's tracks (src/sim.cpp, player_move_notice): out of the yard, and into it at the end of the run
-      : st === 4 ? 'Main line clear. Leave the yard at 10 mph' + (d > 1 ? ': main line in ' + far + '.' : '.')
-      : st === 5 ? 'Hold in the yard. ' + (h[23] > 0 ? no + ' is due on the main line.' : 'The main line is not clear.')
-      : st === 6 ? 'Yard switch in ' + far + '. Come down to 10 mph for it.'
-      : st === 7 ? (d > 1 ? 'Run on past the crossover: ' + far + ' more, then stop.' : 'Clear of the crossover. Stop here.')
-      : st === 8 ? (d > 1 ? 'Back through the crossover (power backs the train): ' + far + ' more, then stop.' : 'Clear of the switch. Stop here.')
-      : (d > 45 ? 'Into the yard track at 10 mph. Stop in ' + far + '.' : 'Stop here: the yard track.');
+      : st === 4 ? (d > 1 ? 'order.leave_yard' : 'order.leave_yard_now')
+      : st === 5 ? (h[23] > 0 ? 'order.hold_train' : 'order.hold')
+      : st === 6 ? 'order.yard_switch'
+      : st === 7 ? (d > 1 ? 'order.crossover' : 'order.crossover_stop')
+      : st === 8 ? (d > 1 ? 'order.back' : 'order.back_stop')
+      : (d > 45 ? 'order.yard_track' : 'order.yard_track_stop'), { train: T('order.train', { n: h[23] | 0 }), distance: farOff(d) });
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
@@ -1638,7 +1682,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (run && run.cam) {
       let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
       $('clock').classList.toggle('hidden', !(view.clock || view.hv));
-      $('clock').textContent = clock12(h[13]) + ' · ' + longDate(run.date) + ' · near ' + near.name;
+      $('clock').textContent = clockTime(h[13]) + ' · ' + longDate(run.date) + ' · ' + T('bar.near', { station: near.name });
       rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;
       if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
       return;
@@ -1649,38 +1693,36 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const over = lim > 0 && mph > lim + 1;
     $('mph').style.color = over ? '#ff5a3c' : '';
     $('limit').style.color = over ? '#ff5a3c' : '';
-    $('limit').textContent = (over ? 'OVER SPEED: ' : '') + (lim > 0 ? 'restricted to ' + Math.round(lim) + ' mph' : 'no speed restriction') + (h[19] > 0 ? ' · ' + Math.round(h[19] / 0.44704) + ' in ' + (h[20] / 1609.344).toFixed(2) + ' mi' : '');
+    $('limit').textContent = T(over ? 'hud.limit_over' : lim > 0 ? 'hud.limit' : 'hud.limit_none', { n: Math.round(lim) }) + (h[19] > 0 ? ' · ' + T('hud.limit_next', { n: Math.round(h[19] / 0.44704), distance: inMiles(h[20]) }) : '');
     const lever = h[4];
-    $('state').textContent = h[9] ? 'EMERGENCY' : lever > 0.01 ? 'power ' + Math.round(lever * 100) + '%' : lever < -0.01 ? 'brake ' + Math.round(-lever * 100) + '%' : 'coasting';
+    $('state').textContent = h[9] ? T('hud.emergency') : lever > 0.01 ? T('hud.power', { n: Math.round(lever * 100) }) : lever < -0.01 ? T('hud.brake', { n: Math.round(-lever * 100) }) : T('hud.coasting');
     const bar = $('leverbar');
     bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
-    $('pos').textContent = (h[1] / 1609.344).toFixed(2) + ' of ' + (h[2] / 1609.344).toFixed(2) + ' mi';
-    $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
+    $('pos').textContent = T('hud.place', { at: num(h[1] / 1609.344, 2), whole: num(h[2] / 1609.344, 2) });
+    $('grade').textContent = T('hud.grade', { n: (h[3] * 100 >= 0 ? '+' : '') + num(h[3] * 100, 1) });
     // the next stop of the run's own timetable (the simulator skips the stations it does not call at), by name
-    const nextStop = () => h[8] >= 0 ? 'next stop ' + ((h[25] | 0) > 0 && STATIONS[(h[25] | 0) - 1] ? STATIONS[(h[25] | 0) - 1] + ', ' : '') + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
+    const nextStop = () => { const station = STATIONS[(h[25] | 0) - 1]; return h[8] >= 0 ? T(station ? 'hud.next_stop' : 'hud.next_stop_unnamed', { station, distance: inMiles(h[8]) }) : T('hud.track_end'); };
     $('next').textContent = nextStop();
     const sig = $('sig');
-    if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">TURNING THE TRAIN</b> ' + (h[24] === 1 ? 'running south into the centre track' : (h[24] === 2 || h[24] === 5) ? 'the motorman is walking through to the other cab' : h[24] === 3 ? 'in the other cab; waiting for the road to the northbound platform' : 'coming up to the northbound platform: the train is yours when it stops');
+    if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">' + TH('turn.heading') + '</b> ' + TH(h[24] === 1 ? 'turn.south' : (h[24] === 2 || h[24] === 5) ? 'turn.walk' : h[24] === 3 ? 'turn.wait' : 'turn.north');
     else if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
-      const no = 'No. ' + (h[23] | 0);
-      sig.innerHTML = '<b style="color:#f2c230">ORDER</b> ' + (h[21] === 1 ? 'take the passing track in ' + (h[22] / 1609.344).toFixed(2) + ' mi and wait there: ' + no + ' is to pass you'
-        : h[21] === 2 ? 'in the clear: wait on the passing track for ' + no : no + ' has gone by: proceed when the signal clears');
+      sig.innerHTML = '<b style="color:#f2c230">' + TH('order.heading') + '</b> ' + TH(h[21] === 1 ? 'hud.order_siding' : h[21] === 2 ? 'hud.order_wait' : 'hud.order_proceed', { train: T('order.train', { n: h[23] | 0 }), distance: inMiles(h[22]) });
     } else if (h[16] >= 0) {
-      const a = h[16] | 0, name = ['clear', 'caution: train two blocks ahead', 'STOP: train in the block ahead'][a];
-      sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>signal in ' + (h[17] / 1609.344).toFixed(2) + ' mi: ' + name;
+      const a = h[16] | 0;
+      sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>' + TH(['hud.signal_clear', 'hud.signal_caution', 'hud.signal_stop'][a], { distance: inMiles(h[17]) });
     } else sig.textContent = '';
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
-      $('state').textContent = (arrived ? 'Arrived at ' : 'Stopped at ') + STATIONS[h[10] - 1] + (h[11] > 0 ? ' ✓' : '');
-      $('next').textContent = arrived ? 'run complete — Esc for the menu' : nextStop() + (h[11] > 0 ? ' · stops made: ' + (h[11] | 0) : ' · for ' + STATIONS[h[12] - 1]);
+      $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');
+      $('next').textContent = arrived ? T('hud.complete') : nextStop() + ' · ' + (h[11] > 0 ? T('hud.stops_made', { n: h[11] | 0 }) : T('hud.bound_for', { station: STATIONS[h[12] - 1] }));
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open && !flying()) {      // (not while the camera is flown: the run set up puts the view back in the cab)
         const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);
         if (!wrong) {
           run.turn = run.turn || performance.now();
           const wait = 12 - (performance.now() - run.turn) / 1000;
-          $('next').textContent = 'run complete — changing ends in ' + Math.max(0, Math.ceil(wait)) + ' s for ' + STATIONS[back[1]];
+          $('next').textContent = T('hud.complete_turning', { n: Math.max(0, Math.ceil(wait)), station: STATIONS[back[1]] });
           if (wait <= 0) {
             run.cfg = [back[0], back[1], run.cfg[2], run.cfg[3], h[13], run.cfg[5]];
             wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.free = freeCard(run.cfg); run.turn = 0;
@@ -1701,31 +1743,31 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       const left = sh.stops[0].t - now, moving = Math.abs(h[0]) > 0.05 || !h[10];
       const rows = sh.stops.map((st, k) => {
         let note = '', cls = 'dim';
-        if (k === 0) { note = moving || left <= 0 ? 'left' : 'leaves in ' + mmss(left); if (!moving && left <= 0) { note = 'due out'; cls = 'late'; } }
-        else if (st.at != null) { const d = st.at - st.t; note = Math.abs(d) < 30 ? 'on time' : mmss(d) + (d > 0 ? ' late' : ' early'); cls = d >= 30 ? 'late' : 'ok'; }
-        else { const d = st.t - now; note = d >= 0 ? 'in ' + mmss(d) : mmss(d) + ' overdue'; cls = d >= 0 ? 'dim' : 'late'; }
-        return `<div class="r"><span>${st.name}</span><span>${clock12(st.t).replace(' a.m.', 'a').replace(' p.m.', 'p')}</span><span class="${cls}">${note}</span></div>`;
+        if (k === 0) { note = moving || left <= 0 ? T('card.left') : T('card.leaves_in', { time: mmss(left) }); if (!moving && left <= 0) { note = T('card.due_out'); cls = 'late'; } }
+        else if (st.at != null) { const d = st.at - st.t; note = Math.abs(d) < 30 ? T('card.on_time') : T(d > 0 ? 'card.late' : 'card.early', { time: mmss(d) }); cls = d >= 30 ? 'late' : 'ok'; }
+        else { const d = st.t - now; note = T(d >= 0 ? 'card.in' : 'card.overdue', { time: mmss(d) }); cls = d >= 0 ? 'dim' : 'late'; }
+        return `<div class="r"><span>${st.name}</span><span>${safe(clockTime(st.t, 1))}</span><span class="${cls}">${safe(note)}</span></div>`;
       }).join('');
-      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">' + (sh.what === 'Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">' + (sh.what === 'Evanston Express' ? 'North-South service, Aug. 1, 1949' : 'Timetable G-54') + ' · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheetbody').innerHTML = sh.html; }
+      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co" lang="en">' + (sh.cta ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">' + TH('card.train', { n: sh.no, what: sh.what || 'Electroliner' }) + '</div><div class="h"><span>' + TH('card.station') + '</span><span>' + TH('card.due') + '</span><span>' + TH('card.actual') + '</span></div>' + rows + '<div class="f">' + TH(sh.cta ? 'card.service' : 'card.timetable') + ' · ' + (run ? safe(longDate(run.date)) : '') + '</div>'; $('sheetbody').innerHTML = sh.html; }
     }
     if (fr) {
       if (h[10]) { const st = fr.stops.find((x) => x.i === h[10] - 1); if (st) st.stopped = true; }
       if (++fr.tick % 10 === 1 || !fr.html) {
         const rows = fr.stops.map((st) => {
           // (the place the simulator gives as next: by its own figure, which for a freight's yard is as far as where the train is to stand in it)
-          const ahead = h[25] > 0 && st.i === h[25] - 1 && h[8] > 0 ? h[8] : (st.s - h[1]) * fr.dir; let note = (Math.max(0, ahead) / 1609.344).toFixed(2) + ' mi', cls = 'dim';
-          if (h[10] && st.i === h[10] - 1) { note = 'here'; cls = 'ok'; } else if (st.stopped) { note = 'stopped'; cls = 'ok'; } else if (ahead < -30) note = 'passed';
-          return `<div class="r"><span>${st.name}</span><span></span><span class="${cls}">${note}</span></div>`;
+          const ahead = h[25] > 0 && st.i === h[25] - 1 && h[8] > 0 ? h[8] : (st.s - h[1]) * fr.dir; let note = inMiles(Math.max(0, ahead)), cls = 'dim';
+          if (h[10] && st.i === h[10] - 1) { note = T('card.here'); cls = 'ok'; } else if (st.stopped) { note = T('card.stopped'); cls = 'ok'; } else if (ahead < -30) note = T('card.passed');
+          return `<div class="r"><span>${st.name}</span><span></span><span class="${cls}">${safe(note)}</span></div>`;
         }).join('');
-        fr.html = '<div class="co">' + (fr.what === 'CTA Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Free run — ' + (fr.what || 'Electroliner') +
-          '</div><div class="h"><span>STATION</span><span></span><span>AHEAD</span></div>' + rows + '<div class="f">No timetable · ' + (run ? longDate(run.date) : '') + '</div>';
+        fr.html = '<div class="co" lang="en">' + (fr.cta ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">' + TH('card.free_run', { what: fr.what || 'Electroliner' }) +
+          '</div><div class="h"><span>' + TH('card.station') + '</span><span></span><span>' + TH('card.ahead') + '</span></div>' + rows + '<div class="f">' + TH('card.no_timetable') + ' · ' + (run ? safe(longDate(run.date)) : '') + '</div>';
         $('sheetbody').innerHTML = fr.html;
       }
     }
-    $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
+    $('cam').textContent = T(CAMS[h[7] | 0]) + ' · ' + T('hud.sections', { n: h[6] | 0 });
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
     if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
-    $('clock').textContent = clock12(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · to ' + STATIONS[h[12] - 1];
+    $('clock').textContent = clockTime(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · ' + T('bar.to', { station: STATIONS[h[12] - 1] });
   };
 
   let last = performance.now();
@@ -1788,9 +1830,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (q) { gl.endQuery(rate.ext.TIME_ELAPSED_EXT); rate.ask.push(q); }
     while (rate.ask.length && gl.getQueryParameter(rate.ask[0], gl.QUERY_RESULT_AVAILABLE)) { const d = rate.ask.shift(); if (!gl.getParameter(rate.ext.GPU_DISJOINT_EXT)) rate.card.push(gl.getQueryParameter(d, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(d); }
     rate.gaps.push(now - then); rate.page.push(performance.now() - t0); if (now - rate.shown < 1000) return; rate.shown = now;
-    const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), n = (x) => x.toFixed(1);
-    rate.el.textContent = n(1000 / mean(rate.gaps)) + ' frames a second, the longest ' + n(Math.max(...rate.gaps)) + ' ms\npage ' + n(mean(rate.page)) + ' ms, graphics ' + (rate.card.length ? n(mean(rate.card)) + ' ms' : 'not told') + '\n' + stats.draws + ' draws, ' + (stats.tris / 1e6).toFixed(2) + ' M triangles, '
-      + canvas.width + ' x ' + canvas.height + '\n' + rate.name;
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), n = (x) => num(x, 1), page = n(mean(rate.page));
+    rate.el.textContent = T('rate.frames', { n: n(1000 / mean(rate.gaps)), ms: n(Math.max(...rate.gaps)) }) + '\n' + (rate.card.length ? T('rate.work', { page, card: n(mean(rate.card)) }) : T('rate.work_page', { page })) + '\n'
+      + T('rate.drawn', { n: stats.draws, m: num(stats.tris / 1e6, 2), size: canvas.width + ' x ' + canvas.height }) + '\n' + rate.name;
     rate.gaps = []; rate.page = []; rate.card = [];
   };
   const frame = (now) => {
@@ -1822,16 +1864,16 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // none), and under it the controls: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
   // camera, copied from there when first asked for, so that there is one text; the copies are not buttons), or, where a pad
   // stands in for the keys, the pad's own buttons with their names
-  const helpFetch = () => fetch('help.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => { $('helpdlg').querySelector('.md').innerHTML = md(t); }).catch(() => {});
+  const helpFetch = () => Words.text('help.md', '', { cache: 'no-cache' }).then((t) => { $('helpdlg').querySelector('.md').innerHTML = mdOf(t); }).catch(() => {});
   const openHelp = () => {
     const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
       const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly, .onorbit').forEach((x) => x.remove()); c.querySelectorAll('.onfree, .offcab, .offorbit').forEach((x) => x.removeAttribute('class')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
       const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(not === 'tr' && /^pad(fly|focus|orbit|card)$/.test(b.id)))
-        .map((b) => '<span>' + b.querySelector('svg').outerHTML + b.getAttribute('aria-label') + '</span>').join('');
+        .map((b) => '<span>' + b.querySelector('svg').outerHTML + safe(b.getAttribute('aria-label')) + '</span>').join('');
       body.innerHTML = touchy
-        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again. In any view but the cab the four arrows let you fly the camera beside the moving train, which keeps its power or brake. It starts in orbit around the cab. The planet button changes between orbit and free flight; there the train button looks at the cab. The house takes it home. Press the four arrows again to drive.</div>'
-        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div><div class="note">In any view but the cab, B lets you fly the camera beside the moving train, which keeps its power or brake. It starts in orbit around the cab: A and D go around, Q and E under and over, W and S closer and farther. C changes between orbit and free flight, which has the free camera’s keys; there V looks at the cab. R takes it home, B drives again.</div>';
+        ? '<div class="grp">' + TH('help.train') + '</div><div class="pads">' + pads('cm') + '</div><div class="grp">' + TH('help.camera') + '</div><div class="pads">' + pads('tr') + '</div><div class="note">' + TH('help.note_pad') + '</div>'
+        : '<div class="grp">' + TH('help.train') + '</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">' + TH('help.camera') + '</div><div class="keys">' + keys('.hcam') + '</div><div class="note">' + inCaps(TH('help.note_keys')) + '</div>';
     }
     showDlg('helpdlg'); helpFetch();
   };
@@ -1856,8 +1898,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   soundShown();
   $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout; $('titlenews').onclick = openNews;
   newsFetch().catch(() => {}); helpFetch();
-  $('titlever').textContent = version ? 'version ' + version : '';
+  $('titlever').textContent = version ? T('title.version', { version }) : '';
   { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it
+  const titleSnug = () => { const row = document.querySelector('#title .row'); if (title.open) snug(row, [...row.children]); }; titleSnug(); addEventListener('resize', titleSnug);
   for (const b of document.querySelectorAll('#title button')) b.disabled = false;
   if (!touchy) $('titlestart').focus();
 })();

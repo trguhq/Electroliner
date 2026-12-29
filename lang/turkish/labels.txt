@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Türkçe
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = tr
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mil
+unit.ft = fit
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mil
+unit.feet = {n} fit
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = ÖÖ {time}
+time.pm = ÖS {time}
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}öö
+time.pm_card = {time}ös
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = ÖÖ
+time.pm_alone = ÖS
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Chicago North Shore & Milwaukee simülatörü
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Başla
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Ayarlar
+title.help = Yardım
+title.news = Yenilikler
+title.about = Hakkında
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Yenilikler, henüz okunmadı
+# Small, at the foot. {version} is 0.3.11.
+title.version = sürüm {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Sesi aç/kapat
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Yükleniyor…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Simülatör indiriliyor…
+loading.start = Simülatör başlatılıyor…
+loading.landmarks = Simge yapılar kuruluyor…
+loading.line = Hat kuruluyor…
+loading.view = İlk görüntü çiziliyor…
+# {error} is the browser's own message.
+loading.failed = Simülatör yüklenemedi: {error}.
+# The button under that message: back to the chooser.
+loading.back = Menüye dön
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Bu sayfa için WebGL 2 gerekli.
+loading.no_maps = maps.json yüklenemedi: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Açılış ekranına dön
+menu.back_run = Sefere dön
+menu.back_camera = Kameraya dön
+menu.settings = Ayarlar
+menu.about = Hakkında
+# Heading over the list of trains.
+menu.train = Sürülecek tren
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Diğer trenler
+menu.more_read = Aşağıda başka trenler var: aşağı kaydırın
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = sürüm {version} · hazır hat: {from} – {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Güzergâh
+menu.timetable = 5 Haziran 1949 tarifesi
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Yük seferleri (saatler tahminî)
+# The station to start from, and the one to run to.
+menu.from = Nereden
+menu.to = Nereye
+menu.date = Tarih
+menu.time = Saat
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — haritadan veya buradan seçin —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Serbest sürüş — istasyon ve saat size kalmış
+menu.free_only = Yalnızca serbest sürüş: tarife yüklenemedi (yeniden denemek için sayfayı yenileyin)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · No. {n} · {from} – {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · No. {n} {kind} · {from} – {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · No. {n}, {name} · {from} – {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = süper ekspres
+menu.kind_express = ekspres
+menu.kind_local = yerel
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Alan zayıflatma bağlı (21 Aralık 1950 denemesi: eğimsiz yolda yaklaşık 105 mph)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = 801-802’ye 21 Aralık 1950’de biten revizyonda takıldı; o öğleden sonra tren 111 mph’yi geçti. Hemen ardından yine devreden çıkarıldı.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = kış
+season.spring = ilkbahar
+season.summer = yaz
+season.fall = sonbahar
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = merkezi standart saat
+zone.daylight = merkezi yaz saati
+zone.war = merkezi savaş saati
+menu.sun = gün doğumu {rise} · gün batımı {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Sefere başla
+menu.start_camera = Buradan başla
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Tüm hattı göster
+menu.show_run = Seçilen seferi göster
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Nereden başlayacağınızı seçin.
+menu.hint_to = Şimdi nereye gideceğinizi seçin.
+menu.hint_camera = Haritadan veya listeden başlangıç istasyonunu seçin: görüntü o istasyonun raylarının üzerinde başlar. Sizin treniniz depoda kalır; tarifeli trenler çalışır.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = Trenler Loop’u tek yönde döner: kuzeye Wabash ve Lake üzerinden, güneye Wells ve Van Buren üzerinden. Gideceğiniz yöne uyan taraftaki istasyonları seçin.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = {n} numaralı tren yalnızca pazar günleri çalışır.
+menu.not_sunday = {n} numaralı tren pazar günleri çalışmaz.
+menu.not_weekend = {n} numaralı tren cumartesi ve pazar günleri çalışmaz.
+menu.only_saturday = {n} numaralı tren yalnızca cumartesi günleri çalışır.
+menu.only_weekend = {n} numaralı tren yalnızca cumartesi ve pazar günleri çalışır.
+menu.only_daylight = {n} numaralı tren yalnızca yaz saati uygulanırken çalışır.
+menu.not_daylight = {n} numaralı tren yaz saati uygulanırken çalışmaz.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Çelik vagonlar, 700 serisi
+# {n} is 459, 458, 455 or 453.
+train.loco = Lokomotif {n}
+train.camera = Serbest kamera
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = 1941’in mafsallı, aerodinamik trenleri: Chicago ile Milwaukee arasında her yönde günde beş sefer.
+train.coach_about = Diğer bütün trenlerin 1928–30 yapımı standart vagonları: süper ekspres, ekspres ve yerel seferler.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Oregon Electric’ten gelen, 1941 yapımı, ortadan kabinli yük lokomotifi. Racine’e gidip dönen yük trenini çeker: zor kalkar, daha da zor durur.
+# Great Lakes: the naval station of that name.
+train.458_about = 459’un ikizi, iki ucunda da kabin var. Great Lakes kömür trenini çeker: saatte 25 mil hızla 1.700 ton kadar yük.
+train.455_about = 1927 yapımı, hem havai hatla hem aküyle çalışan lokomotif: tel olmayan yerde aküyle gider. Skokie Valley’nin yerel yük trenini çeker.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = 50 tonluk, ortadan kabinli bir General Electric; personelin “enik” dediği lokomotiflerden. Yol boyu dura kalka giden Zion yük trenini çeker: birkaç vagon ve bir furgon.
+train.cta_about = Yoğun saatlerin treni, 4000 serisi vagonlardan: Wilmette’ten Evanston üzerinden, sonra ekspres olarak Loop’a, orada da bir tur.
+train.camera_about = Kendi treniniz yok: tarifeli trenler çalışırken, günün her saatinde, hat boyunca istediğiniz yerde yürüyün veya uçun.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Simülatör şu güzergâhta başlatılıyor: {route}…
+map.follow = istasyonlar, haritalar ve tarife birazdan geliyor
+# After the names of the two ends of the run.
+map.start = {station} — kalkış
+map.destination = {station} — varış
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = tren
+map.you = siz
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Şema: önce kalkış, sonra varış durağına tıklayın.
+map.tap = Şema: önce kalkış, sonra varış durağına dokunun.
+map.click_camera = Şema: başlamak istediğiniz istasyona tıklayın.
+map.tap_camera = Şema: başlamak istediğiniz istasyona dokunun.
+map.stops = Şema: bu trenin durakları.
+map.wheel = Tekerlekle yakınlaştırın, sürükleyerek kaydırın.
+map.pinch = İki parmakla yakınlaştırın, sürükleyerek kaydırın.
+map.north = {from} – {to}, kuzeye {n} mil.
+map.south = {from} – {to}, güneye {n} mil.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Sokaklar ve binalar © OpenStreetMap’e katkıda bulunanlar.
+map.credit_both = Sokaklar ve binalar © OpenStreetMap’e katkıda bulunanlar ve Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = tekerlek: yakınlaştır · sürükle: kaydır · M: kapat
+map.run_pinch = iki parmak: yakınlaştır · sürükle: kaydır
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Boşluk
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = güç
+keys.brake = fren
+# The emergency brake.
+keys.emergency = imdat freni
+keys.horn = korna veya düdük
+keys.bell = çan
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = kabin değiştir (dururken)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = kamera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = kamerayı uçur
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = sağ tuşla çevreye bak ({key} ileri)
+keys.map = harita
+keys.sound = ses
+# Begins the run again.
+keys.restart = baştan başla
+keys.menu = menü
+keys.card = tarife kartı
+keys.settings = ayarlar
+keys.about = hakkında
+keys.full_screen = tam ekran
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = hareket
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = alçal, yüksel
+# Held down, the camera moves faster.
+keys.faster = daha hızlı
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = sağ tuşla çevreye bak ({key} hat boyunca)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = sağ tuşla çevreye bak
+keys.focus = trene odaklan
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = trenin çevresinde dön
+keys.orbit_off = dönmeyi bırak
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = çevresinde
+keys.under_over = altından, üstünden
+keys.closer_farther = yaklaş, uzaklaş
+keys.look_orbit = sağ tuşla çevresinde dön
+# Takes the free camera back to the station it started from.
+keys.back_station = istasyona dön
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = başlangıç konumu
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = sürüşe dön
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Güç
+pad.brake = Fren
+pad.emergency = İmdat freni
+pad.horn = Korna veya düdük
+pad.bell = Çan
+pad.camera = Kamera
+pad.fly = Kamerayı uçur
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Trene odaklan
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Trenin çevresinde dön
+pad.ends = Kabin değiştir
+pad.map = Harita
+pad.sound = Ses
+pad.restart = Baştan başla
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Başlangıç konumu
+pad.menu = Menü
+pad.card = Tarife kartı
+pad.settings = Ayarlar
+pad.about = Hakkında
+pad.full_screen = Tam ekran
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = İleri
+pad.back = Geri
+pad.left = Sol
+pad.right = Sağ
+pad.up = Yukarı
+pad.down = Aşağı
+pad.faster = Daha hızlı
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = güç
+pad.brake_word = fren
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Yardım
+# Headings over the two lists of keys or buttons.
+help.train = Tren sürme
+help.camera = Serbest kamera
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = Kabin dışındaki bütün görünümlerde B ile kamerayı hareket hâlindeki trenin yanında uçurabilirsiniz; trenin gücü veya freni olduğu gibi kalır. Kamera başlangıçta kabinin çevresinde bir yörüngede döner: A ve D yanlara, Q ve E alta ve üste, W ve S yakına ve uzağa. C, yörünge ile serbest uçuş arasında geçiş yapar; serbest uçuşta serbest kameranın tuşları geçerlidir, V ile de kabine bakarsınız. R kamerayı başlangıç konumuna götürür, B ile yeniden sürersiniz.
+help.note_pad = Parmağınızı görüntüde sürükleyerek çevrenize bakın; iki kez dokununca yeniden ileriye bakarsınız. Kabin dışındaki bütün görünümlerde dört oklu düğmeyle kamerayı hareket hâlindeki trenin yanında uçurabilirsiniz; trenin gücü veya freni olduğu gibi kalır. Kamera başlangıçta kabinin çevresinde bir yörüngede döner. Gezegen düğmesi yörünge ile serbest uçuş arasında geçiş yapar; serbest uçuşta tren düğmesiyle kabine bakarsınız. Ev düğmesi kamerayı başlangıç konumuna götürür. Yeniden sürmek için dört oklu düğmeye bir daha basın.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Duraklatıldı
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = güç %{n}
+hud.brake = fren %{n}
+hud.coasting = boşta gidiyor
+hud.emergency = İMDAT FRENİ
+hud.stopped = {station} istasyonunda duruyor
+hud.arrived = {station} istasyonuna varıldı
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} / {whole} mil
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = eğim %{n}
+hud.next_stop = sonraki durak: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = sonraki durak {distance} ileride
+hud.track_end = şimdiye dek kurulan hattın sonu
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = yapılan duruş: {n}
+hud.bound_for = varış: {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = sefer tamamlandı — menü için Esc
+hud.complete_turning = sefer tamamlandı — {n} sn sonra kabin değişimi, yön: {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = hız sınırı {n} mph
+hud.limit_over = HIZ AŞIMI: hız sınırı {n} mph
+hud.limit_none = hız kısıtlaması yok
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {distance} sonra {n}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = sinyale {distance}: yol açık
+hud.signal_caution = sinyale {distance}: dikkat, iki blok ileride tren var
+hud.signal_stop = sinyale {distance}: DUR, öndeki blokta tren var
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} bölüm
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = kabin
+cam.behind = arkadan
+cam.lineside = hat kenarı
+cam.front = önden
+cam.broadside = yandan
+cam.overhead = tepeden
+cam.front_seat = ön koltuk
+cam.lounge = bar vagonu
+cam.own = sizin açınız
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = yön: {station}
+bar.near = {station} yakını
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = yol açık
+hv.caution = dikkat: iki blok ileride tren var
+hv.stop = dur: öndeki blokta tren var
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = ileride hız sınırı {n} mph
+hv.limit_now = şu anda geçerli
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = EMİR
+# What {train} is in the orders: No. 420.
+order.train = {n} numaralı tren
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = {distance} sonra yan hatta girin ve orada bekleyin. {train} sizi geçecek.
+order.siding_here = Buradan yan hatta girin ve orada bekleyin. {train} sizi geçecek.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Ana hattın dışındasınız. {train} geçene kadar burada bekleyin.
+order.proceed = {train} geçti. Sinyal yol verince ilerleyin.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Ana hat açık. Manevra sahasından 10 mph ile çıkın: ana hat {distance} ileride.
+order.leave_yard_now = Ana hat açık. Manevra sahasından 10 mph ile çıkın.
+order.hold_train = Manevra sahasında bekleyin. {train} ana hattan geçmek üzere.
+order.hold = Manevra sahasında bekleyin. Ana hat açık değil.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Saha makası {distance} ileride. Hızı 10 mph’ye düşürün.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Geçiş makasını geçin: {distance} daha gidip durun.
+order.crossover_stop = Geçiş makasını geçtiniz. Burada durun.
+order.back = Geçiş makasından geri gidin (güç treni geriye sürer): {distance} daha gidip durun.
+order.back_stop = Makası geçtiniz. Burada durun.
+order.yard_track = Saha yoluna 10 mph ile girin. {distance} sonra durun.
+order.yard_track_stop = Burada durun: saha yolu.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = {distance} sonra yan hatta girip orada bekleyin: {train} sizi geçecek
+hud.order_wait = ana hattın dışındasınız: yan hatta bekleyin, {train} geçecek
+hud.order_proceed = {train} geçti: sinyal yol verince ilerleyin
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = TREN YÖN DEĞİŞTİRİYOR
+turn.south = güneye, orta hatta gidiyor
+turn.walk = makinist yürüyerek öbür kabine geçiyor
+# The road: the way set and clear for the train.
+turn.wait = öbür kabinde; kuzey yönü peronuna yolun açılması bekleniyor
+turn.north = kuzey yönü peronuna yanaşıyor: durunca tren sizin
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Tarife
+card.show = Tarife kartını göster
+card.hide = Tarife kartını kaldır
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Tren No. {n} — {what}
+card.limited = Süper ekspres
+card.express = Ekspres
+card.local = Yerel
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Serbest sürüş — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = İSTASYON
+card.due = SAAT
+card.actual = DURUM
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = KALAN
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = kalktı
+card.leaves_in = kalkışa {time}
+card.due_out = kalkış vakti
+# A station where the train has stopped.
+card.on_time = vaktinde
+card.late = {time} geç
+card.early = {time} erken
+# A station still to come: time still to go; time since it was due.
+card.in = {time} kaldı
+card.overdue = {time} gecikti
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = burada
+card.stopped = durdu
+card.passed = geçti
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Kuzey–Güney seferleri, 1 Ağustos 1949
+card.timetable = Tarife G-54
+card.no_timetable = Tarifesiz
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Kapat
+about.heading = Hakkında
+# Under the text. {date} is the day this version was published.
+about.version = Sürüm {version}, yayın tarihi: {date}
+# The same where the day is not known.
+about.version_only = Sürüm {version}
+about.failed = about.md yüklenemedi.
+news.heading = Yenilikler
+news.failed = news.md yüklenemedi.
+
+
+# === Settings ===
+
+set.heading = Ayarlar
+
+# --- Graphics
+set.graphics = Grafik
+set.quality = Grafik kalitesi
+# The four places of the slider, their names side by side over it.
+set.low = Düşük
+set.medium = Orta
+set.high = Yüksek
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Düşük
+set.medium_short = Orta
+set.high_short = Yüksek
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Kullanılan bellek: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = “Bitti” düğmesine basınca sahne {level} kalitede yeniden kurulur.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Sahne {level} kalitede yeniden kuruluyor…
+set.quality_built = Grafik kalitesi: {level}. Sahne yeniden kuruldu.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Gerçekçi farlar: sizin treniniz
+set.beam_others = Gerçekçi farlar: diğer trenler
+
+# --- Audio
+set.audio = Ses
+set.sound = Tüm sesler
+set.music = Menü müziği
+# The sliders beside those two, as they are read out.
+set.sound_volume = Ana ses düzeyi
+set.music_volume = Müzik düzeyi
+
+# --- Display: what is shown over the picture and in it
+set.display = Görünüm
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Dil
+set.language_auto = Otomatik
+# Small, under it, when another language is chosen during a run.
+set.language_later = Sayfa bir daha yüklendiğinde geçerli olur.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = Standart HUD
+set.high_vis = Yüksek görünürlüklü HUD
+set.clock = Saat ve tarih
+# Green strips on the track that show where the train is to stop.
+set.stops = Duruş alanları
+# Boards with names in the picture.
+set.names_stations = İstasyon adları
+set.names_landmarks = Simge yapı adları
+set.names_parks = Park ve mezarlık adları
+set.names_water = Göl ve nehir adları
+set.names_towers = Makas kulesi adları
+
+# --- Simulation
+set.simulation = Simülasyon
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = 'L' tren trafiği
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Az
+set.traffic_medium = Orta
+set.traffic_real = Gerçekçi
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = Değişiklik hemen değil, birkaç dakika içinde yavaş yavaş etkisini gösterir.
+set.traffic_waits = “Bitti” düğmesine basınca 'L' trenleri yeniden dizilir. Trafik: {level}.
+set.traffic_none = Serbest sürüşte başka tren çalışmaz: bu ayar tarifeli seferler ve kamera içindir.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = 'L' trenleri yeniden dizildi. Trafik: {level}.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Binalar
+set.stood = Orada bir bina olduğunu nereden biliyoruz
+set.stood_records = Resmî kayıtlardaki tarih
+set.stood_district = Semt o zaman yapılaşmıştı
+set.stood_photographs = Dönemin hava fotoğraflarında görünüyor
+set.stood_map = Dönemin bir haritasında var
+set.stood_written = Yazılı kaynaklar
+set.stood_assumed = Varsayım
+set.shape = Biçimi neye dayanıyor
+set.shape_outline = Bugünkü dış hatları
+set.shape_records = Resmî kayıtlardaki yapı türü
+set.shape_measured = Hava fotoğraflarından ölçüldü
+set.shape_photographs = Fotoğraflar
+set.shape_drawings = Çizimler
+set.shape_descriptions = Betimlemeler
+set.shape_rebuilt = Canlandırmalar
+
+# The two buttons at the foot of the panel.
+set.show_all = Tüm binaları göster
+set.done = Bitti
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = İptal
+pick.done = Bitti
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = {new} sürümü çıktı (bu sürüm: {old}).
+update.refresh = Yenile
+# The cross that puts the bar away (read out).
+update.later = Şimdi değil
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = saniyede {n} kare, en uzunu {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = sayfa {page} ms, ekran kartı {card} ms
+rate.work_page = sayfa {page} ms, ekran kartı bilgisi yok
+# {size} is the picture's width and height.
+rate.drawn = {n} çizim, {m} milyon üçgen, {size}

@@ -91,6 +91,7 @@ gone), `R` restart. The page's own legend and its Help list them all.
     src/            simulator, shared by the browser and native builds
     src/gen/        generated route table
     web/            browser host (WebGL 2) and the built .wasm
+    lang/           the page's words and texts, a folder to a language (languages.txt lists them)
     tools/          route builder, PNG render tool
     tests/          native tests
     data/raw/       source data as downloaded

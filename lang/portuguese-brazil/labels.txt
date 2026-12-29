@@ -1,0 +1,615 @@
+# Every word the page shows or reads out, in English: a label to a line, its name, " = " and its text.
+#
+# To change a wording, change what stands after the " = " and leave the name before it as it is. The text is taken as it
+# is typed: no quotes round it, no codes in it. A line that begins with # is a note and is never shown. Blank lines and
+# the order of the lines do not matter.
+#
+# Words in braces, {station}, are filled in by the page. Keep them exactly as they are; where they stand in the text is free.
+#
+# For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
+# - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
+# - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+#   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
+# - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
+#   words are set smaller or on a second line where there is little room; a note says where that is.
+# - {n} is always a figure, and may be any number: choose a wording that is right for one as for many ("stops made: {n}").
+# - A label left out, or one whose words in braces are not those of the English, is shown in English.
+
+
+# === This language ===
+
+# What this language calls itself, as the list in Settings shows it.
+language = Português (Brasil)
+# What a browser calls it; several with spaces between them, the most particular first (pt-BR pt, or zh-Hant zh-TW zh-HK zh-MO,
+# or nb no nn). Dates are written as the first of them has it.
+codes = pt-BR pt
+# The clock: 12 (9:05 a.m.) or 24 (09:05).
+clock = 24
+# What stands before the parts of a mile: a point (0.82) or a comma (0,82).
+decimal = ,
+
+
+# === Units and the time of day ===
+
+# Miles, feet and miles an hour in every language, as the railroad had them: translate the short names, the figures stay.
+# After large figures standing by themselves:
+unit.mph = mph
+unit.mi = mi
+unit.ft = pés
+# A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
+unit.miles = {n} mi
+unit.feet = {n} pés
+# Megabytes of memory, in Settings.
+unit.megabytes = {n} MB
+
+# The time of day where the clock has 12 hours; with clock = 24 these six are never seen.
+# {time} is 9:05 (in the list of hours on a phone only the hour, 9).
+time.am = {time} a.m.
+time.pm = {time} p.m.
+# The same on the timetable card, as short as it can be: 9:05a.
+time.am_card = {time}a
+time.pm_card = {time}p
+# The same standing alone, small, after the large figures of the time.
+time.am_alone = a.m.
+time.pm_alone = p.m.
+
+
+# === The title screen ===
+
+# Under the name "Electroliner". The railroad's name stays as it is, Chicago North Shore & Milwaukee; the rest is translated.
+title.simulator = Simulador da Chicago North Shore & Milwaukee
+# The large button: goes on to the chooser of trains, routes and times.
+title.start = Iniciar
+# Four buttons side by side, each with an icon: short words, best under 11 letters.
+title.settings = Ajustes
+title.help = Ajuda
+title.news = Novidades
+title.about = Sobre
+# Read out by a screen reader in place of "News" while there is news not read yet.
+title.news_unread = Novidades, ainda não lidas
+# Small, at the foot. {version} is 0.3.11.
+title.version = versão {version}
+# The round button with a loudspeaker, on the title screen, in the chooser and on every panel (read out, and shown under the pointer).
+sound.switch = Ligar/desligar o som
+
+
+# === The loading screen ===
+
+# The first, before anything else is known; also on the About and News panels while their text comes.
+loading.loading = Carregando…
+# What is being done, one after the other, small under the bar: best under 45 letters.
+loading.download = Baixando o simulador…
+loading.start = Iniciando o simulador…
+loading.landmarks = Construindo os pontos de referência…
+loading.line = Construindo a linha…
+loading.view = Desenhando a primeira vista…
+# {error} is the browser's own message.
+loading.failed = Não foi possível carregar o simulador: {error}.
+# The button under that message: back to the chooser.
+loading.back = Voltar ao menu
+# In place of the whole page, where the browser is too old (WebGL 2 is the name of what it lacks) or a file does not come.
+loading.no_webgl = Esta página precisa do WebGL 2.
+loading.no_maps = Não foi possível carregar maps.json: {error}
+
+
+# === The chooser (the menu): trains on the left, route and times in the middle, map on the right ===
+
+# The back button, by where it goes: to the title screen, to the train's run in progress, or to the free camera left flying.
+menu.back_title = Voltar à tela inicial
+menu.back_run = Voltar à viagem
+menu.back_camera = Voltar à câmera
+menu.settings = Ajustes
+menu.about = Sobre
+# Heading over the list of trains.
+menu.train = Trem para conduzir
+# A small button at the foot of the list when more trains lie below; the second is what is read out for it.
+menu.more = Mais trens
+menu.more_read = Mais trens abaixo: role para baixo
+# Small, at the foot of the list. {from} and {to} are the two ends of the track.
+menu.version = versão {version} · trecho construído: {from} a {to}
+
+# The names of the fields, small, in capitals.
+menu.route = Rota
+menu.timetable = Horário de 5 de junho de 1949
+# In place of the timetable for a freight locomotive: its jobs, whose times are guesses.
+menu.jobs = Serviços de carga (horários estimados)
+# The station to start from, and the one to run to.
+menu.from = Origem
+menu.to = Destino
+menu.date = Data
+menu.time = Hora
+
+# The first entry in the lists of stations, until one is chosen.
+menu.choose = — escolha no mapa ou aqui —
+# The first entry in the list of runs: a run without a timetable, alone on the line.
+menu.free_run = Viagem livre — qualquer estação, qualquer hora
+menu.free_only = Só viagens livres: não foi possível carregar o horário (recarregue a página para tentar de novo)
+# The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
+menu.entry = {time} · nº {n} · {from} a {to}
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+menu.entry_kind = {time} · nº {n} {kind} · {from} a {to}
+# The same with a train's own name: No. 951, Racine turn.
+menu.entry_name = {time} · nº {n}, {name} · {from} a {to}
+# Kinds of train: few stops at the principal stations; some stops; every stop.
+menu.kind_limited = rápido
+menu.kind_express = expresso
+menu.kind_local = parador
+
+# A box to tick, for the Electroliner only. Field shunts: a switch that weakens the motors' magnetic field, for a higher speed.
+menu.shunts = Enfraquecimento de campo ligado (o teste de 21 de dezembro de 1950: cerca de 105 mph no plano)
+# Shown when the pointer rests on it. 801-802 is the number of the train.
+menu.shunts_about = Instalado no 801-802 na revisão concluída em 21 de dezembro de 1950; naquela tarde o trem passou de 111 mph. Foi desligado logo em seguida.
+
+# Three lines about the time chosen: the date and the time of day; the season and the kind of time in force; the sun.
+menu.when = {date}, {time}
+season.winter = inverno
+season.spring = primavera
+season.summer = verão
+season.fall = outono
+# Chicago's time: in winter, in summer, and all year from 1942 to 1945.
+zone.standard = horário padrão central
+zone.daylight = horário de verão central
+zone.war = horário de guerra central
+menu.sun = nascer do sol {rise} · pôr do sol {set}
+
+# The large button at the foot: for a train, and for the free camera.
+menu.start = Iniciar viagem
+menu.start_camera = Começar aqui
+# The button that changes the map between the whole line and the run chosen.
+menu.show_whole = Mostrar a linha toda
+menu.show_run = Mostrar a viagem escolhida
+
+# What to do next, or why the run cannot be started: a line or two over the fields.
+menu.hint_from = Escolha de onde partir.
+menu.hint_to = Agora escolha para onde ir.
+menu.hint_camera = Escolha a estação onde começar, no mapa ou na lista: a vista começa sobre os trilhos. Seu trem fica no depósito; os trens do horário circulam normalmente.
+# Wabash, Lake, Wells and Van Buren are the four streets the Loop runs over.
+menu.hint_loop = No Loop os trens circulam em um só sentido: para o norte por Wabash e Lake, para o sul por Wells e Van Buren. Escolha estações do lado certo para o seu sentido.
+# The train chosen does not run on the date chosen. {n} is its number.
+menu.only_sunday = O trem {n} só circula aos domingos.
+menu.not_sunday = O trem {n} não circula aos domingos.
+menu.not_weekend = O trem {n} não circula aos sábados nem aos domingos.
+menu.only_saturday = O trem {n} só circula aos sábados.
+menu.only_weekend = O trem {n} só circula aos sábados e domingos.
+menu.only_daylight = O trem {n} só circula durante o horário de verão.
+menu.not_daylight = O trem {n} não circula durante o horário de verão.
+
+
+# === The trains in the chooser ===
+
+# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+train.coach = Carros de aço, série 700
+# {n} is 459, 458, 455 or 453.
+train.loco = Locomotiva {n}
+train.camera = Câmera livre
+# What it is, what it does and a quirk or two, small, under the picture and the name: a sentence or two, no longer than
+# they are here if it can be done (the column is 200 pixels wide).
+train.electroliner_about = Os trens articulados e aerodinâmicos de 1941: cinco viagens por dia em cada sentido, entre Chicago e Milwaukee.
+train.coach_about = Os carros padrão de 1928–30, em todos os outros trens: rápidos, expressos e paradores.
+# Steeple cab: a locomotive with its cab in the middle and a low hood at each end. "Racine turn": a freight to Racine and back.
+train.459_about = Locomotiva de carga de 1941, de cabine central, vinda da Oregon Electric. Faz a ida e volta a Racine: demora a arrancar e mais ainda a parar.
+# Great Lakes: the naval station of that name.
+train.458_about = Gêmea da 459, com uma cabine em cada ponta. Puxa o trem de carvão para Great Lakes: umas 1.700 toneladas a 25 mph.
+train.455_about = Locomotiva de 1927, de rede aérea e baterias: onde não há fio, roda com as baterias. Faz o cargueiro local da Skokie Valley.
+# Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
+train.453_about = General Electric de 50 toneladas e cabine central, um dos “filhotes” das equipes. Faz o cargueiro parador de Zion: poucos vagões e um caboose.
+train.cta_about = Trem da hora do rush, com carros da série 4000: de Wilmette por Evanston, depois expresso até o Loop e em volta dele.
+train.camera_about = Sem trem próprio: ande ou voe por toda a linha, a qualquer hora, enquanto os trens do horário circulam.
+
+
+# === The maps ===
+
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+map.starting = Iniciando o simulador na {route}…
+map.follow = as estações, os mapas e o horário vêm em instantes
+# After the names of the two ends of the run.
+map.start = {station} — origem
+map.destination = {station} — destino
+# Beside the dot that shows where the train is, or where you are with the free camera.
+map.train = trem
+map.you = você
+# Along the foot of the map, in small type. "Click" with a mouse, "tap" with a finger.
+map.click = Esquema: clique na parada de origem e depois na de destino.
+map.tap = Esquema: toque na parada de origem e depois na de destino.
+map.click_camera = Esquema: clique em uma estação para começar nela.
+map.tap_camera = Esquema: toque em uma estação para começar nela.
+map.stops = Esquema: as paradas deste trem.
+map.wheel = Use a roda do mouse para o zoom e arraste para mover.
+map.pinch = Use dois dedos para o zoom e arraste para mover.
+map.north = {from} a {to}: {n} milhas, sentido norte.
+map.south = {from} a {to}: {n} milhas, sentido sul.
+# Whose the map is. OpenStreetMap and Microsoft are names.
+map.credit = Ruas e construções © colaboradores do OpenStreetMap.
+map.credit_both = Ruas e construções © colaboradores do OpenStreetMap e Microsoft.
+# The same along the foot of the map during a run. M is the key that closes it.
+map.run_wheel = roda: zoom · arrastar: mover · M: fechar
+map.run_pinch = dois dedos: zoom · arrastar: mover
+
+
+# === The keys: the legend at the foot of the screen during a run on a desktop, and the same lines in Help ===
+
+# The keys that bear a word: as they are marked on the keyboards of your country.
+key.space = Espaço
+key.esc = Esc
+key.shift = Shift
+# Each stands after the picture of its key, in small type in a box 420 pixels wide: the shorter the better, no capitals.
+keys.power = tração
+keys.brake = freio
+# The emergency brake.
+keys.emergency = emergência
+keys.horn = buzina ou apito
+keys.bell = sino
+# The driver walks to the cab at the other end, to drive back the other way; only while the train stands still.
+keys.ends = trocar de cabine (parado)
+# Goes from one camera to the next (the views are named further down).
+keys.camera = câmera
+# Flies the camera beside the moving train; there in every view but the cab.
+keys.fly = voar com a câmera
+# To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
+keys.look = botão direito: olhar ({key} em frente)
+keys.map = mapa
+keys.sound = som
+# Begins the run again.
+keys.restart = reiniciar
+keys.menu = menu
+keys.card = cartão de horários
+keys.settings = ajustes
+keys.about = sobre
+keys.full_screen = tela cheia
+# While you move a camera instead of a train. The four letters W A S D:
+keys.move = mover
+# Two keys, in this order: the first takes the camera down, the second up.
+keys.down_up = descer, subir
+# Held down, the camera moves faster.
+keys.faster = mais rápido
+# As keys.look, with the free camera: V turns the view along the line.
+keys.look_line = botão direito: olhar ({key} ao longo da linha)
+# The same while the camera flies beside the train, without a key; and what V does then: the camera stays where it is and looks at the driver's place in the cab.
+keys.look_flying = botão direito: olhar
+keys.focus = focar o trem
+# Then the camera circles the driver's place like a planet its sun, always looking at it, until the same key is pressed again (the second).
+keys.orbit = orbitar o trem
+keys.orbit_off = sair da órbita
+# While it does, what the keys do: two keys take it around to the left and right, two under and over (in this order), two closer
+# and farther (in this order); and what dragging with the right mouse button does then.
+keys.around = em volta
+keys.under_over = por baixo, por cima
+keys.closer_farther = aproximar, afastar
+keys.look_orbit = botão direito: girar em volta
+# Takes the free camera back to the station it started from.
+keys.back_station = voltar à estação
+# The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
+keys.home = posição inicial
+# Ends the flight of the camera: you drive the train again.
+keys.back_driving = voltar a conduzir
+
+
+# === The round buttons on a phone or tablet ===
+
+# The buttons show icons. These are their names, as Help lists them and as a screen reader reads them out.
+pad.power = Tração
+pad.brake = Freio
+pad.emergency = Freio de emergência
+pad.horn = Buzina ou apito
+pad.bell = Sino
+pad.camera = Câmera
+pad.fly = Voar com a câmera
+# While the camera flies: it looks at the driver's place in the cab.
+pad.focus = Focar o trem
+# While the camera flies: it circles the driver's place, always looking at it (the button shows a planet with its orbit).
+pad.orbit = Orbitar o trem
+pad.ends = Trocar de cabine
+pad.map = Mapa
+pad.sound = Som
+pad.restart = Reiniciar
+# For a camera, in place of Restart: it goes back to its first place and direction (the button shows a house).
+pad.home = Posição inicial
+pad.menu = Menu
+pad.card = Cartão de horários
+pad.settings = Ajustes
+pad.about = Sobre
+pad.full_screen = Tela cheia
+# The camera's own: it goes forward, back, left, right, up, down, and faster.
+pad.forward = Avançar
+pad.back = Recuar
+pad.left = Esquerda
+pad.right = Direita
+pad.up = Subir
+pad.down = Descer
+pad.faster = Mais rápido
+# The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
+pad.power_word = tração
+pad.brake_word = freio
+
+
+# === Help (under the text of help.md) ===
+
+help.heading = Ajuda
+# Headings over the two lists of keys or buttons.
+help.train = Conduzir um trem
+help.camera = A câmera livre
+# A note under the lists: on a desktop (V, R and B are keys), and on a phone or tablet.
+help.note_keys = Em qualquer vista que não seja a da cabine, B permite voar com a câmera ao lado do trem em movimento, que mantém a tração ou o freio. A câmera começa em órbita em torno da cabine: A e D giram em volta, Q e E passam por baixo e por cima, W e S aproximam e afastam. C alterna entre a órbita e o voo livre, que usa as teclas da câmera livre; no voo livre, V olha para a cabine. R leva a câmera à posição inicial, B volta a conduzir.
+help.note_pad = Arraste um dedo pela imagem para girar a vista; dois toques voltam a olhar em frente. Em qualquer vista que não seja a da cabine, o botão das quatro setas permite voar com a câmera ao lado do trem em movimento, que mantém a tração ou o freio. A câmera começa em órbita em torno da cabine. O botão do planeta alterna entre a órbita e o voo livre; no voo livre, o botão do trem olha para a cabine. A casa leva a câmera à posição inicial. Toque de novo nas quatro setas para conduzir.
+
+
+# === During a run: the box at the foot of the screen ===
+
+# In the middle of the picture, while the run stands still because something else has come in front of the page.
+hud.paused = Em pausa
+# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
+hud.power = tração {n}%
+hud.brake = freio {n}%
+hud.coasting = por inércia
+hud.emergency = EMERGÊNCIA
+hud.stopped = Parado em {station}
+hud.arrived = Chegou a {station}
+# How far along the line the train is: 12.34 of 88.90 mi.
+hud.place = {at} de {whole} mi
+# How steep the track is, up (+) or down (-): grade +0.5%.
+hud.grade = inclinação {n}%
+hud.next_stop = próxima parada: {station}, {distance}
+# The same where the stop's name is not known.
+hud.next_stop_unnamed = próxima parada a {distance}
+hud.track_end = fim do trecho construído até agora
+# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
+hud.stops_made = paradas feitas: {n}
+hud.bound_for = destino: {station}
+# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
+hud.complete = viagem concluída — Esc para o menu
+hud.complete_turning = viagem concluída — troca de cabine em {n} s, destino: {station}
+# The speed allowed. {n} is miles an hour.
+hud.limit = limite de {n} mph
+hud.limit_over = EXCESSO DE VELOCIDADE: limite de {n} mph
+hud.limit_none = sem restrição de velocidade
+# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
+hud.limit_next = {n} em {distance}
+# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
+hud.signal_clear = sinal a {distance}: via livre
+hud.signal_caution = sinal a {distance}: atenção, trem a dois blocos
+hud.signal_stop = sinal a {distance}: PARE, trem no próximo bloco
+# How many pieces of the line and its surroundings are built round the train at the moment, always several.
+hud.sections = {n} trechos
+
+# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
+# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
+cam.cab = cabine
+cam.behind = atrás
+cam.lineside = beira da linha
+cam.front = frente
+cam.broadside = lateral
+cam.overhead = de cima
+cam.front_seat = banco da frente
+cam.lounge = carro-bar
+cam.own = sua câmera
+
+# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
+bar.to = para {station}
+bar.near = perto de {station}
+
+
+# === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
+
+# What the next signal shows. The figures beside it are how far off it is.
+hv.clear = via livre
+hv.caution = atenção: trem a dois blocos
+hv.stop = pare: trem no próximo bloco
+# Under the distance to the next speed restriction; and under the restriction in force where no other follows.
+hv.limit_ahead = limite de {n} mph à frente
+hv.limit_now = em vigor agora
+
+
+# === During a run: orders from the dispatcher (a yellow notice at the top) ===
+
+# Before the order, in capitals.
+order.heading = ORDEM
+# What {train} is in the orders: No. 420.
+order.train = trem {n}
+# The passing track (siding): a second track where a train waits while another goes by.
+order.siding = Entre no desvio a {distance} e espere lá. O {train} vai ultrapassar o seu.
+order.siding_here = Entre aqui no desvio e espere nele. O {train} vai ultrapassar o seu.
+# In the clear: the train stands wholly on the passing track, out of the other's way.
+order.wait = Trem todo no desvio. Espere aqui a passagem do {train}.
+order.proceed = O {train} já passou. Prossiga quando o sinal abrir.
+# For a freight train, in and out of its yard. The main line is the track the other trains run on.
+order.leave_yard = Linha principal livre. Saia do pátio a 10 mph: linha principal a {distance}.
+order.leave_yard_now = Linha principal livre. Saia do pátio a 10 mph.
+order.hold_train = Aguarde no pátio. O {train} está para passar na linha principal.
+order.hold = Aguarde no pátio. A linha principal não está livre.
+# The switch where the track into the yard leaves the main line.
+order.yard_switch = Chave do pátio a {distance}. Reduza para 10 mph.
+# The crossover: a short track from one main track to the other. The train runs past it, stops, and backs through it
+# (while it does, the control for power drives it backward).
+order.crossover = Passe do travessão: siga mais {distance} e pare.
+order.crossover_stop = Já passou do travessão. Pare aqui.
+order.back = Recue pelo travessão (a tração leva o trem para trás): mais {distance} e pare.
+order.back_stop = Já passou da chave. Pare aqui.
+order.yard_track = Entre na via do pátio a 10 mph. Pare daqui a {distance}.
+order.yard_track_stop = Pare aqui: é a via do pátio.
+# The first three once more in the box at the foot of the screen, after the word ORDER.
+hud.order_siding = entre no desvio a {distance} e espere lá: o {train} vai ultrapassar o seu
+hud.order_wait = trem todo no desvio: espere a passagem do {train}
+hud.order_proceed = o {train} já passou: prossiga quando o sinal abrir
+
+# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
+# Road, the south end of the line, the train also goes over to the other track by itself.
+turn.heading = INVERTENDO O SENTIDO
+turn.south = seguindo para o sul até a via central
+turn.walk = o maquinista está indo para a outra cabine
+# The road: the way set and clear for the train.
+turn.wait = na outra cabine; aguardando via livre para a plataforma sentido norte
+turn.north = chegando à plataforma sentido norte: o trem é seu assim que parar
+
+
+# === During a run: the timetable card (typewriter type on cream paper, upper right) ===
+
+# The tab that stands in its place while it is put away; then the two buttons as they are read out.
+card.tab = Horário
+card.show = Mostrar o cartão de horários
+card.hide = Guardar o cartão de horários
+# Its heading. {what} is the train: Electroliner, one of the three below, or a freight's name (Racine turn).
+card.train = Trem nº {n} — {what}
+card.limited = Rápido
+card.express = Expresso
+card.local = Parador
+# The same for a run without a timetable. {what} is the train's name in the chooser.
+card.free_run = Viagem livre — {what}
+# Headings of the columns, in capitals: the station; the time it is due there (8 letters at most); how it went (12 at most).
+card.station = ESTAÇÃO
+card.due = PREVISTO
+card.actual = REAL
+# For a run without a timetable, in place of "actual": how far ahead the station lies (12 letters at most).
+card.ahead = À FRENTE
+# The last column, a line for each station, about 11 letters wide, else on two lines. {time} is minutes and seconds, 3:20.
+# The first station: gone from; time still to go; it should have gone.
+card.left = partiu
+card.leaves_in = parte em {time}
+card.due_out = partir já
+# A station where the train has stopped.
+card.on_time = no horário
+card.late = atraso {time}
+card.early = {time} antes
+# A station still to come: time still to go; time since it was due.
+card.in = em {time}
+card.overdue = atrasado {time}
+# A run without a timetable: the train stands there; it stopped there; it went by.
+card.here = aqui
+card.stopped = parou
+card.passed = passou
+# At the foot of the card: which timetable it is. The first is that of the 'L' trains; G-54 is the number of the second.
+card.service = Serviço Norte-Sul, 1º de agosto de 1949
+card.timetable = Horário G-54
+card.no_timetable = Sem horário
+
+
+# === Panels ===
+
+# The round button with a cross, on every panel (read out).
+panel.close = Fechar
+about.heading = Sobre
+# Under the text. {date} is the day this version was published.
+about.version = Versão {version}, publicada em {date}
+# The same where the day is not known.
+about.version_only = Versão {version}
+about.failed = Não foi possível carregar about.md.
+news.heading = Novidades
+news.failed = Não foi possível carregar news.md.
+
+
+# === Settings ===
+
+set.heading = Ajustes
+
+# --- Graphics
+set.graphics = Gráficos
+set.quality = Qualidade gráfica
+# The four places of the slider, their names side by side over it.
+set.low = Baixa
+set.medium = Média
+set.high = Alta
+set.ultra = Ultra
+# The same where the page is narrow (a phone held upright): 6 letters at most.
+set.low_short = Baixa
+set.medium_short = Média
+set.high_short = Alta
+set.ultra_short = Ultra
+# Small, under the slider: the memory in use. {size} is 512 MB.
+set.held = Memória em uso: {size}
+# In its place when another level has been chosen. {level} is one of the four names above; Done is the button at the foot of the panel.
+set.quality_waits = A cena será refeita na qualidade {level} ao pressionar Concluir.
+# Notices in the middle of the picture, while that is done and after it.
+set.quality_building = Refazendo a cena na qualidade {level}…
+set.quality_built = Qualidade gráfica: {level}. A cena foi refeita.
+# Two switches: after dark, headlights that light what stands before them.
+set.beam_own = Faróis realistas: seu trem
+set.beam_others = Faróis realistas: outros trens
+
+# --- Audio
+set.audio = Áudio
+set.sound = Som
+set.music = Música do menu
+# The sliders beside those two, as they are read out.
+set.sound_volume = Volume geral
+set.music_volume = Volume da música
+
+# --- Display: what is shown over the picture and in it
+set.display = Exibição
+# The list of languages: its name, and its first entry (the language the browser asks for).
+set.language = Idioma
+set.language_auto = Automático
+# Small, under it, when another language is chosen during a run.
+set.language_later = Vale a partir da próxima vez que a página for carregada.
+# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
+set.hud = HUD padrão
+set.high_vis = HUD de alta visibilidade
+set.clock = Hora e data
+# Green strips on the track that show where the train is to stop.
+set.stops = Áreas de parada
+# Boards with names in the picture.
+set.names_stations = Nomes das estações
+set.names_landmarks = Nomes dos pontos de referência
+set.names_parks = Nomes de parques e cemitérios
+set.names_water = Nomes de rios e lagos
+set.names_towers = Nomes das cabines de sinalização
+
+# --- Simulation
+set.simulation = Simulação
+# How many of the other trains there are on Chicago's elevated railway.
+set.traffic = Tráfego de trens do 'L'
+# The three places of the slider. "Realistic": as many as in 1950.
+set.traffic_low = Baixo
+set.traffic_medium = Médio
+set.traffic_real = Realista
+# Small, under the slider, one of these. {level} is one of the three names above.
+set.traffic_slowly = A mudança ocorre aos poucos, nos próximos minutos, não de uma vez.
+set.traffic_waits = Os trens do 'L' serão redistribuídos com tráfego {level} ao pressionar Concluir.
+set.traffic_none = Na viagem livre não circulam outros trens: isto vale para as viagens com horário e para a câmera.
+# A notice in the middle of the picture, once that is done.
+set.traffic_done = Trens do 'L' redistribuídos com tráfego {level}.
+
+# --- Buildings: which are drawn, by how we know of them
+set.buildings = Construções
+set.stood = Por que acreditamos que havia ali uma construção
+set.stood_records = Datada por registros públicos
+set.stood_district = Bairro já edificado na época
+set.stood_photographs = Aparece em fotos aéreas da época
+set.stood_map = Aparece em um mapa da época
+set.stood_written = Fontes escritas
+set.stood_assumed = Suposição
+set.shape = Em que se baseia a forma
+set.shape_outline = Contorno atual
+set.shape_records = Tipo segundo registros públicos
+set.shape_measured = Medidas tiradas de fotos aéreas
+set.shape_photographs = Fotografias
+set.shape_drawings = Desenhos
+set.shape_descriptions = Descrições
+set.shape_rebuilt = Reconstituições
+
+# The two buttons at the foot of the panel.
+set.show_all = Mostrar todas as construções
+set.done = Concluir
+
+
+# === Lists on a phone or tablet (a date, a time) ===
+
+pick.cancel = Cancelar
+pick.done = Concluir
+
+
+# === A newer version is on the site (a bar at the top) ===
+
+update.out = Saiu a versão {new} (esta é a {old}).
+update.refresh = Atualizar
+# The cross that puts the bar away (read out).
+update.later = Agora não
+
+
+# === The frame counter (a hidden key, for finding out why a picture is slow) ===
+
+rate.frames = {n} quadros por segundo, o mais longo {ms} ms
+# Milliseconds the page and the graphics card took for a frame; the second where the browser does not say what the card took.
+rate.work = página {page} ms, placa de vídeo {card} ms
+rate.work_page = página {page} ms, placa de vídeo sem dados
+# {size} is the picture's width and height.
+rate.drawn = {n} chamadas de desenho, {m} M de triângulos, {size}
