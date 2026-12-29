@@ -1,0 +1,26 @@
+# The languages the page and its texts are translated into with every version, one to a line.
+English
+French
+Spanish
+Italian
+Portuguese
+German
+Greek
+Polish
+Ukrainian
+Czech
+Hungarian
+Romanian
+Turkish
+Russian
+Finnish
+Swedish
+Norwegian
+Icelandic
+Danish
+Dutch
+Japanese
+Chinese
+Chinese (traditional)
+Korean
+Vietnamese
