@@ -96,6 +96,9 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Milwaukee City Hall | **B** | `src/milwaukee_towers1.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Telephone Company Building | **B** | `src/milwaukee_towers1.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
 | Wisconsin Tower (Mariner Tower until 1939) | **B** | `src/milwaukee_towers1.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Church of the Gesu (Marquette University) | **B** | `src/milwaukee_towers2.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Hotel Schroeder | **B** | `src/milwaukee_towers2.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
+| Milwaukee Gas Light Building (Wisconsin Gas Building since 1966) | **B** | `src/milwaukee_towers2.cpp` (its own model) | B 100% | B 100% | `data/prominent_wis.json` |
 | Civic Opera Building (called Kemper Insurance Building from 1949) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | Morrison Hotel (tower) | **B** | `src/opera_morrison.cpp` (its own model) | B 100% | B 100% | `data/skyline.json` |
 | North Side Sewage Treatment Works - Pump and Blower House | **B** | `src/sewage_works.cpp` (its own model) | B 100% | B 100% | `data/prominent.json` |
@@ -227,5 +230,4 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Unity Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Waukegan Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Waukegan Generating Station (Public Service Co. of Northern Illinois) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
-| Wisconsin Gas Building (Milwaukee Gas Light Co.) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Zion Hotel (Elijah Hospice) | **B** | from its record's tiers | A 3%, B 97% | A 3%, B 97% | `data/prominent_north.json` |
