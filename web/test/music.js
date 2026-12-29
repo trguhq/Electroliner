@@ -333,12 +333,17 @@ window.ElMusic = (() => {
         const gt = clock + offset;
         // the ctx time that game time gt corresponds to, kept steady from frame to frame
         const b = now - gt;
-        if (base === null || Math.abs(b - base) > 0.5) { base = b; done = gt; }
+        const first = base === null;
+        if (first || Math.abs(b - base) > 0.5) { base = b; done = gt; }
         else base += (b - base) * 0.02;
         const gb = Math.pow(70 / (70 + d), 1.15), gm = Math.pow(30 / (30 + d), 1.3) * Math.exp(-d / 420);
-        bellG.gain.setTargetAtTime(gb * 1.3, now, 0.1); bellSend.gain.setTargetAtTime(0.2 * gb, now, 0.1);
-        air.frequency.setTargetAtTime(clamp(10000 / (1 + d / 350), 1200, 10000), now, 0.2);
-        musIn.gain.setTargetAtTime(gm * 1.1, now, 0.2);       // (the bells outdoors carry; the music is inside, through the walls)
+        // A church first heard is at once as loud as it is from here. (Until 0.3.27 its levels began at full and came down to
+        // that over half a second, so that the first notes of a piece under way when a run began were as loud as if one stood
+        // at the organ: 12 dB over the rest at 400 m in a measured case, and up to 38 dB by the figures.)
+        const set = (p, v, tc) => { if (first) p.setValueAtTime(v, now); else p.setTargetAtTime(v, now, tc); };
+        set(bellG.gain, gb * 1.3, 0.1); set(bellSend.gain, 0.2 * gb, 0.1);
+        set(air.frequency, clamp(10000 / (1 + d / 350), 1200, 10000), 0.2);
+        set(musIn.gain, gm * 1.1, 0.2);       // (the bells outdoors carry; the music is inside, through the walls)
         const from = done, to = gt + 0.3;
         if (to <= from) return;
         done = to;
