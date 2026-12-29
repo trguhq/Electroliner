@@ -24,6 +24,8 @@ How a track is laid:
   - it is handed over as an explicit run with its heights given in full (as the Wilson yard's are): kind "yard" lies in a
     yard's bed (flag 4), "graded": true has the ground brought to it, cut or filled (flag 8388608, src/world.cpp
     yard_grade: for a yard on ground that has changed since), kind "main" is plain running track. No overhead is drawn.
+  - "beyond_towers": true: east of the line it runs behind the power company's towers of the strip beside our east track (BEHIND_TOWERS m or more
+    from our northbound track) and is no bar to a tower there (in_bed_points, for tools/build_scene.py), as our passing tracks of the Skokie Valley are not.
   - "spans": [[from, to], ...] (metres along it from its first point): there it is carried on a deck girder span (flag 1,
     as a track on steel is drawn: over a street that passes under it in a cutting), with a bent (flag 2) at each
     distance in "bents".
@@ -37,11 +39,15 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACES = ['data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json', 'data/racine_interchange_1950.json',
-          'data/northfield_team_yard_1950.json', 'data/nash_sidings_1950.json', 'data/freight_spurs_1950.json']
+          'data/northfield_team_yard_1950.json', 'data/nash_sidings_1950.json', 'data/freight_spurs_1950.json',
+          # the side tracks the period air photographs have and the model lacked (29 December 2026)
+          'data/dempster_layover_1950.json', 'data/deerpath_team_track_1950.json', 'data/great_lakes_tracks_1950.json',
+          'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json']
 YARD, GRADED, STEEL, BENT = 4, 8388608, 1, 2
 LEVELLED = 16777216      # the ground is cut down to this track's bed (src/world.cpp: track_cut): on every track laid here, which is drawn at the height given
 LOOSE = ('bumper', 'open', 'handover')
 SNAP_EASE, LEVEL_EASE, EXISTING_REACH = 20.0, 60.0, 12.0
+BEHIND_TOWERS = 10.4     # a track this far east of our northbound track is clear of the power company's towers of the strip (5.6 m out, 2.9 m to each side, and 1.9 m for a car's side: tools/cera_tracks.py, tower_blocked)
 
 
 def places(root=ROOT):
@@ -175,7 +181,10 @@ def in_bed_points(root=ROOT, pitch=1.0):
     for i in info.values():
         q = i['points']; a = _arc(q); t = np.arange(0, a[-1] + pitch / 2, pitch); p = np.stack([np.interp(t, a, q[:, 0]), np.interp(t, a, q[:, 1])], axis=1)
         s, lat, k = own.locate(p); sb = env['tracks'][k, 3]
-        pts.append(p[(lat > np.minimum(sb, 0.0) - 1.0) & (lat < 1.0)])
+        # ... nor is a track marked "beyond_towers" where it runs behind the strip (BEHIND_TOWERS m or more east of our northbound track: the Deerpath
+        # team track, the interchange track at Great Lakes, Edison Court's east track), as our own passing tracks of the Skokie Valley do: the towers stand
+        # 2.7 to 8.5 m from that track and the side track's cars pass 1 m clear of them. Its turnout, crossing the strip, is a bar to a tower as any track is.
+        pts.append(p[((lat > np.minimum(sb, 0.0) - 1.0) & (lat < 1.0)) | ((lat >= BEHIND_TOWERS) if i['track'].get('beyond_towers') else False)])
     return np.vstack(pts) if pts else np.empty((0, 2))
 
 # ---- the cars standing on these tracks ----
@@ -277,8 +286,30 @@ def check(root=ROOT, only=None):
     hit = platform_clash(root, env, own, {nm: info[nm] for nm in names})
     for st, nm, n, s0, s1, l0, l1 in hit: print("  ** %s runs through a platform of %s: %d points, s %.0f to %.0f, %.1f to %.1f m from our northbound track **" % (nm, st, n, s0, s1, l0, l1))
     if not hit: print("none of these tracks within 1.3 m of a station's platform")
+    # no two switches on top of one another in a main track: these tracks' own, and the passing tracks' and crossovers' as laid (tools/cera_tracks.py).
+    # (Until 29 December 2026 a spur by rule left the northbound main 10 m short of the Lake Avenue siding's south switch.)
+    sw = switches(root, env, own, {nm: info[nm] for nm in info})
+    close = [(a_, b_) for i_, a_ in enumerate(sw) for b_ in sw[i_ + 1:] if a_[1] == b_[1] and a_[2] != b_[2] and abs(a_[0] - b_[0]) < SWITCH_GAP]
+    for a_, b_ in close: print('  ** two switches in the %s main %.0f m apart: %s at s %.0f, %s at s %.0f **' % ({'N': 'northbound', 'S': 'southbound'}[a_[1]], abs(a_[0] - b_[0]), a_[2], a_[0], b_[2], b_[0]))
+    if not close: print('no two switches in one main track within %.0f m of one another (%d switches: these tracks\' and the passing tracks\' and crossovers\')' % (SWITCH_GAP, len(sw)))
     for r in rep: print(r)
     return info
+
+SWITCH_GAP = 20.0        # the least between two switches' points in one main track (the plan of the passing tracks and crossovers keeps 30 m: tools/cera_tracks.py)
+def switches(root, env, own, info):
+    """every switch in one of our two main tracks: (s, 'N' or 'S', whose), from these tracks' ends and the passing tracks and crossovers as laid"""
+    out = []
+    for nm, i in info.items():
+        for e, key in ((0, 'from'), (-1, 'to')):
+            if i['track'][key] in ('northbound main', 'southbound main'): out.append((float(own.locate(i['points'][e])[0][0]), 'N' if i['track'][key][0] == 'n' else 'S', nm))
+    fn = os.path.join(root, 'data/cera107_laid.json')
+    if os.path.exists(fn):
+        d = json.load(open(fn))
+        for name, a, b, side, ends, why, off, turn in d['passing']:
+            for e, at in (('S', a), ('N', b)):
+                if e in ends: out.append((float(at), 'N' if side > 0 else 'S', name))
+        for name, s0 in d['crossovers']: out += [(float(s0), 'S', name), (float(s0) + 70.0, 'N', name)]
+    return sorted(out)
 
 def platform_clash(root, env, own, info):
     """the tracks that come within 1.3 m of a platform of one of our stations (the platforms as src/world.cpp lays them, by the

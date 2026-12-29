@@ -2880,11 +2880,11 @@ static int freight_form(double away) {
 // computer-run train backs into (nsl_siding_block).
 struct StubCut { double mile; const char* cars; int nmin, nmax; };       // nmax 0: those cars, always
 static const StubCut STUB_CUTS[] = {
-    {54.06, "h2h4h0b3b0b1g2t1", 0, 3},            // Winthrop Harbor
+    {54.02, "h2h4h0b3b0b1g2t1", 0, 3},            // Winthrop Harbor (the track as the photographs of 1946 and 1961 have it: 53.98 to 54.05 mi)
     {61.55, "a0a1b1a3", 0, 0},                    // 51st Street, Kenosha: beside the Nash plant
     {70.61, "b1b0b4b5r1r0b7b2t0b1", 2, 4},        // Racine
     {75.76, "g2g3h4h2f1f0b0b8g2", 1, 4},          // Four Mile Road
-    {77.78, "h0h1h4h3h0g0g2f0f2b1", 2, 5},        // Six Mile Road
+    {77.70, "h0h1h4h3h0g0g2f0f2b1", 2, 5},        // Six Mile Road (the track as the photograph of 1956 has it: dead at the road, 77.65 to 77.78 mi)
     {80.96, "t1t0t3b7b6h2t2", 0, 3},              // Oakwood Road
     {82.28, "b3b0b9h3h1t2g1r2b5", 1, 4},          // Oak Creek
 };

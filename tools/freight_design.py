@@ -21,16 +21,22 @@ A track's design is a list of corners. Each is a place and, for an inner corner,
     ["off", "<track>", along, d]   the same, d metres to its right
     ["xz", x, z]                   world metres (x east, z south)
     ["ll", lat, lon]
+    ["run", s0, s1, lat0, lat1]    a length beside our line, following its curves: a point every 5 m from s0 to s1 (either way), lat0 metres to
+    ["run", s0, s1, "sb", d0, d1]  the right of our northbound track at s0 and lat1 at s1 (or d0, d1 to the right of our southbound track)
 A track may instead be "parallel": ["<track>", d], d metres to the right of a track already drawn for its whole length.
 A corner may carry "r": radius. The track runs straight from corner to corner and round each inner one on that radius, so a
-turnout is drawn by putting the first inner corner a little way along the track it leaves.
+turnout is drawn by putting the first inner corner a little way along the track it leaves. (A "run" is for a track that keeps
+beside a curve of ours for some way: corners 300 m apart would cut the curve's chord, up to several metres inside it.)
 """
 import json, math, os, sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACES = ['data/nash_sidings_1950.json', 'data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json',
-          'data/racine_interchange_1950.json', 'data/northfield_team_yard_1950.json', 'data/freight_spurs_1950.json']
+          'data/racine_interchange_1950.json', 'data/northfield_team_yard_1950.json', 'data/freight_spurs_1950.json',
+          # the side tracks the period air photographs have and the model lacked (29 December 2026; docs/DATA.md, "Sidings and passing tracks as on the period photographs")
+          'data/dempster_layover_1950.json', 'data/deerpath_team_track_1950.json', 'data/great_lakes_tracks_1950.json',
+          'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json']
 
 
 class Line:
@@ -116,6 +122,12 @@ def draw(L, place, done=None):
         for c in t['design']:
             c = list(c); r = 0.0
             if isinstance(c[-1], dict): r = float(c[-1].get('r', 0)); c = c[:-1]
+            if c[0] == 'run':                               # beside our line, following it: a corner every 5 m, none of them rounded
+                sb = c[3] == 'sb'; s0, s1 = float(c[1]), float(c[2]); l0, l1 = (float(c[4]), float(c[5])) if sb else (float(c[3]), float(c[4]))
+                n = max(1, int(round(abs(s1 - s0) / 5.0)))
+                for j in range(n + 1):
+                    u = j / n; s = s0 + (s1 - s0) * u; V.append(L.at(s, (L.sb(s) if sb else 0.0) + l0 + (l1 - l0) * u)); R.append(0.0)
+                continue
             V.append(corner(L, done, c)); R.append(r)
         done[t['name']] = fillet(V, R)
     return done
