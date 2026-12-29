@@ -1,5 +1,6 @@
 #include "skyline.h"
 
+double (*skyline_ground_at)(double x, double z) = nullptr;      // (skyline.h)
 V3 skyline_centre() {
     V3 c = {0, SKYLINE_GROUND, 0};
     for (int i = 0; i < NSKYLINE; i++) { c.x += SKYLINE[i].x / NSKYLINE; c.z += SKYLINE[i].z / NSKYLINE; }
@@ -76,6 +77,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_MCJUNKIN) mcjunkin_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_SEWAGE_WORKS) sewage_works_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_NAVY_CAMPS) navy_camps_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_NILES_HIGH || md.kind == MODEL_SEARLE) skokie_model(mb, t, md, mc, close, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;

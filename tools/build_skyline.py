@@ -18,7 +18,8 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'howard_theatre': 33, 'norshore': 34, 'broadway_armory': 35,
               'field_building': 36, 'one_lasalle': 37, 'foreman': 38, 'bankers': 39,
               'civic_opera': 40, 'morrison': 41, 'mather': 42, 'furniture_mart': 43,
-              'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47, 'navy_camps': 48}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+              'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47, 'navy_camps': 48,
+              'niles_high': 49, 'searle': 50}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
 # the ridge runs along the tier's longer side (gable_across: along the shorter, as over a portico's pediment); a mansard's sides rise steeply to a flat top
@@ -213,7 +214,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     # windows, annex, clocks, colours, and the kind of its interior, altar and glass
     STYLE_C = {'gothic': 0, 'romanesque': 1, 'classical': 2, 'deco': 3}; TOP_C = {'spire': 0, 'onion': 1, 'pyramid': 2, 'crown': 3, 'cap': 4, 'tile': 5, 'cupola': 6, 'cross': 7}
     INT_C = {'hall': 0, 'basilica': 1, 'open': 2}; ALT_C = {'gothic': 0, 'baroque': 1, 'baldachin': 2, 'fresco': 3}; GL_C = {'rich': 0, 'munich': 1, 'light': 2}
-    PLAN_C = {'square': 0, 'octagon': 1, 'round': 2}; FACE_C = {'plain': 0, 'slits': 1, 'window': 2, 'louvre': 3, 'clock': 4, 'arcade': 5, 'round': 6, 'open': 7}
+    PLAN_C = {'square': 0, 'octagon': 1, 'round': 2}; FACE_C = {'plain': 0, 'slits': 1, 'window': 2, 'louvre': 3, 'clock': 4, 'arcade': 5, 'round': 6, 'open': 7, 'rose': 8}
     CORNER_C = {'none': 0, 'pilaster': 1, 'buttress': 2, 'piers': 3, 'pinnacles': 4}; CROWN_C = {'none': 0, 'string': 1, 'cornice': 2, 'heavy': 3, 'parapet': 4, 'gablets': 5}
     TONE_C = {'wall': 0, 'trim': 1, 'top': 2}; TOPS_C = {'flat': 0, 'spire': 1, 'pyramid': 2, 'bell': 3, 'dome': 4, 'crown': 5, 'gable': 6}
     cms = []
@@ -245,7 +246,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             at = [list(t['at']) for t in gr[:2]] + [[0, 0], [0, 0]]
             tw = {'at': [t['at'] for t in gr[:2]], 'w': max([t['w'] for t in gr] or [0]), 'shaft': max([sum(sg['h'] for sg in t['stages']) for t in gr] or [0])}
         po = fc.get('porch') or {}; gw = fc.get('window') or {}; ax2 = m.get('annex2') or {}
-        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %.2ff' % (
+        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %.2ff,  %.2ff, %.2ff' % (
             towers_c, po.get('d', 0), po.get('h', 0), po.get('w', 0), int(po.get('arches', 0)), {'': 0, 'screen': 1, 'gabled': 2}[po.get('kind', '')], int(fc.get('portal_gables', 0)),
             gw.get('w', 0), gw.get('h', 0), gw.get('sill', 0), int(gw.get('lights', 3)), 1 if fc.get('niche') else 0,
             bd.get('parapet', 0), 1 if bd.get('statues') else 0,
@@ -253,7 +254,8 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             dm.get('podium', 0), dm.get('attic', 0), int(dm.get('clocks', 0)),
             1 if fc.get('antis') else 0, fc.get('segmental', 0),
             {'vault': 0, 'coved': 1}[m.get('ceiling', 'vault')], {'polygon': 0, 'round': 1}[ap.get('kind', 'polygon')], fc.get('gable_w', 0), 1 if ax.get('mirror') else 0, fc.get('portico_w', 0),
-            (ax2.get('u') or [0, 0])[0], (ax2.get('u') or [0, 0])[1], (ax2.get('v') or [0, 0])[0], (ax2.get('v') or [0, 0])[1], ax2.get('h', 0), ap.get('len', 0))
+            (ax2.get('u') or [0, 0])[0], (ax2.get('u') or [0, 0])[1], (ax2.get('v') or [0, 0])[0], (ax2.get('v') or [0, 0])[1], ax2.get('h', 0), ap.get('len', 0),
+            tr.get('eave', 0), tr.get('rise', 0))
         cms.append('  {%d, %.4ff, %.4ff, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff,  %d, {%.2ff, %.2ff}, {%.2ff, %.2ff}, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d,'
                    '  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %.2ff, %.2ff,  %d, %.2ff, %.2ff, %.2ff, %d, %d,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %d,'
                    '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,\n     %s},  // %s\n' % (
