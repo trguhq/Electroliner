@@ -1359,6 +1359,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const flyShow = () => {
     const how = flying(), on = how > 0, is = document.body.classList; is.toggle('cab', !!(run && !run.cam) && f32[(wasm.el_hud() >> 2) + 7] === 0); is.toggle('orbit', how === 2); $('padorbit').classList.toggle('lit', how === 2);
     if (on === is.contains('fly')) return; is.toggle('fly', on); $('padfly').classList.toggle('lit', on); $('padfast').classList.remove('lit');
+    if (on && !is.contains('flown')) { is.add('flown'); try { localStorage.setItem('el-flown', '1'); } catch (e) {} }      // (the arrows' button is ringed until the camera has once been flown: index.html, flycue)
   };
   addEventListener('blur', () => { if (camKeys()) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
   const sound = window.ElSound;
@@ -1435,6 +1436,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     } catch (x) {}
   };
   if (!fsCan) document.body.classList.add('nofs');
+  try { if (localStorage.getItem('el-flown')) document.body.classList.add('flown'); } catch (e) {}
   addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && fsCan && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) toggleFull(); });
   $('helpfull').addEventListener('click', toggleFull); $('helpfullc').addEventListener('click', toggleFull); $('padfull').addEventListener('click', toggleFull); $('fullbtn').addEventListener('click', toggleFull);
   // The keys in the help are buttons too: each sends its key, a held one (power, brake, horn) for as long as it is held
@@ -1484,6 +1486,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const phone = touchy && Math.min(W, H) < 600;                                 // (a phone: no timetable card over the picture)
     mscale = touchy ? Math.min(1, W / (phone ? 780 : 1040), H / (phone ? 420 : 560)) : 1;
     document.body.classList.toggle('phone', phone); document.body.classList.toggle('narrow', phone && W < 720);
+    // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
+    // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
+    $('pad').style.setProperty('--ps', Math.round(Math.max(44, Math.min(56, (W - 578) / 4))) + 'px');
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
