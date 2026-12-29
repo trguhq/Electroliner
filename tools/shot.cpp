@@ -1072,6 +1072,19 @@ int main(int argc, char** argv) {
             }
             printf("%s,%.1f,%.2f,%d,%s,%.1f,%.1f,%.2f,%.2f,%.2f,%d,%d,%.2f,%.2f,%.0f,%d,%d\n", st.name, st.s, st.s / 1609.344, st.kind, p.side > 0 ? "E" : "W", p.s0, p.s1, bmin, bmax, bury, solid, timber, open, wall, bridge, track, sim_platform_way(s.world, p));
         }
+        /* a station placed from its record (data/stations_1950.json, src/scene.h): each platform as built against the stretch its record gives it. The scene builder
+           keeps a recorded platform clear of streets and bridges and works out where the trains stand from it; where the engine still has to cut one short (a bridge
+           on the slant, a side track across its end) the two differ, and a train may be told to stand beyond the platform's end: a line here says where to look */
+        for (int i = 0; i < sc.nstations; i++) {
+            const SceneStation& st = sc.stations[i]; if (!station_recorded(st)) continue;
+            for (int side = 1; side >= -1; side -= 2) {
+                const StationSpan& sp = side > 0 ? st.east : st.west; if (sp.b <= sp.a) continue;
+                double a = 0, b = 0; for (int k = 0; k < n; k++) if (PL[k].station == i && PL[k].side == side) { a = PL[k].s0; b = PL[k].s1; }
+                const double mk = st.kind == STATION_CUT || st.kind == STATION_GRADE ? 0 : side > 0 ? st.s : st.south;      /* (no train stands at a closed station) */
+                if (m_abs(a - sp.a) > 0.5 || m_abs(b - sp.b) > 0.5 || (mk > 0 && (mk < a || mk > b)))
+                    printf("record,%s,%s,record %.1f-%.1f,built %.1f-%.1f,the front of a train at %.1f%s\n", st.name, side > 0 ? "E" : "W", sp.a, sp.b, a, b, mk, mk > 0 && (mk < a || mk > b) ? " NOT ON IT" : "");
+            }
+        }
         printf("# the 'L''s stations (on the structure or the walled fill; their platforms stand on it): the rail over the ground 6.5 m to the right and to the left of the outer tracks at the station's middle; and where a station house stands out on posts with a stair each end (the Loop's and the two-track stations'), how far each stair's foot is drawn over (+) or under (-) the ground there\n");
         for (int i = 0; i < sc.nstations; i++) {
             const SceneStation& st = sc.stations[i]; if (st.kind != STATION_L && st.kind != STATION_L_STOP && st.kind != STATION_ALT_STOP && st.kind != STATION_TERMINAL) continue;
@@ -1113,8 +1126,12 @@ int main(int argc, char** argv) {
         for (int i = 0; i < sc.nstations; i++) {
             const SceneStation& st = sc.stations[i]; if (st.kind != STATION_STOP && st.kind != STATION_LOCAL) continue;
             Frame fh = route_frame(rd, st.s - 45); if (skyline_depot_near(fh.p.x, fh.p.z, 90)) continue;
-            const double hx = st.kind == STATION_LOCAL ? 3.2 : 2.2, hz = st.kind == STATION_LOCAL ? 6.0 : 3.2; double g0 = 1e9, g1 = -1e9;
-            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { V3 q = fh.p + fh.r * (9.0 + a * hx) + fh.t * (b * hz); double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
+            double hx = st.kind == STATION_LOCAL ? 3.2 : 2.2, hz = st.kind == STATION_LOCAL ? 6.0 : 3.2, lat = 9.0; double g0 = 1e9, g1 = -1e9;
+            if (st.house.b > st.house.a) {      // (a station placed from its record, src/scene.h: its house where the photograph has it)
+                const double deep = m_max((double)st.house.w, 3.0), d = m_max((double)st.house.d, 4.5);
+                fh = route_frame(rd, (st.house.a + st.house.b) / 2); hx = deep / 2; hz = (st.house.b - st.house.a) / 2; lat = st.side < 0 ? -(TRACK_SPACING + d + hx) : d + hx;
+            }
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { V3 q = fh.p + fh.r * (lat + a * hx) + fh.t * (b * hz); double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
             printf("house,%s,%.2f,%.2f,%.2f\n", st.name, st.s / 1609.344, g0, g1);
         }
         return 0;

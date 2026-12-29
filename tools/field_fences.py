@@ -64,8 +64,13 @@ def main():
     solid('parking lot', near([np.array([[x + u * a * h - v * b * w_, z + v * a * h + u * b * w_] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]) for x, z, u, v, h, w_ in table(s_, 'SceneLot lots', 6)]), 0.6)
     # beside a wayside station its stand-in lot of cars (src/sim.cpp, build_stations), and the landmarks, which have tables of their own
     k_ = lambda q: int(q / 5); pt = lambda q, l_: R[k_(q)] + g[k_(q)] * (q % 5) + np.array([-g[k_(q)][1], g[k_(q)][0]]) * l_
-    st_ = [float(a) for a, b in re.findall(r'\{([\d.]+), (\d+), "[^"]*"\}', re.search(r'SceneStation stations\[\]\s*=\s*\{(.*?)\};', s_, re.S).group(1)) if float(a) > 27500 and int(b) in (3, 7)]
-    solid('station lot', [np.array([pt(q - 76, 14), pt(q - 14, 14), pt(q - 14, 37), pt(q - 76, 37)]) for q in st_], 0.3)
+    # (29 December 2026: a station placed from its record, data/stations_1950.json, has its house, its shelter and its lot where the
+    # photographs have them: tools/stations_1950.py gives the ground they take up; the others as before)
+    import stations_1950 as S50
+    rows_ = [r_ for r_ in S50.parse_rows(s_) if r_['s'] > 27500]
+    st_ = [r_['s'] for r_ in rows_ if r_['kind'] in (3, 7) and not r_['record']]
+    solid('station lot', [np.array([pt(q - 76, 14), pt(q - 14, 14), pt(q - 14, 37), pt(q - 76, 37)]) for q in st_] +
+                         [np.array([pt(a_, la_), pt(b_, la_), pt(b_, lb_), pt(a_, lb_)]) for r_ in rows_ for a_, b_, la_, lb_ in S50.footprints(r_)], 0.3)
     sky = table(open(os.path.join(ROOT, 'src/gen/skyline.cpp')).read(), 'SkyTier SKYLINE', 6); solid('landmark', [np.array([[x - e / 2, z - n_ / 2], [x + e / 2, z - n_ / 2], [x + e / 2, z + n_ / 2], [x - e / 2, z + n_ / 2]]) for x, z, _, _, e, n_ in sky if z < 200], 1.2)
     fl = table(open(os.path.join(ROOT, 'src/gen/navy_camps.cpp')).read(), 'float CAMP_FENCE', 4); OBST.append(('the navy\'s fence', np.vstack([line(q.reshape(2, 2)) for q in fl]), 3.0, None))
     OBST = [o + (cKDTree(o[1]),) for o in OBST]

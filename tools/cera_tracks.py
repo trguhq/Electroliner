@@ -99,7 +99,11 @@ def avoid_list(ROOT):
     the scene places them from the route's line, which these tracks do not change"""
     m = json.load(open(os.path.join(ROOT, 'build/scene_map.json')))
     out = [(c[0] - 12.0, c[0] + 12.0) for c in m['cross']]
-    out += [(s + PLATFORMS[k][0] - 3, s + PLATFORMS[k][1] + 3) for s, k, n in m['stations'] if k in PLATFORMS]
+    # (29 December 2026: the scene builder writes where each station's platforms lie, 'platforms' in the order of 'stations'; a
+    # station placed from its record, data/stations_1950.json, has them where the photographs do, not by its kind)
+    pl = m.get('platforms')
+    if pl: out += [(e[0] - 3, e[1] + 3) for (s, k, n), e in zip(m['stations'], pl) if e and k in PLATFORMS]
+    else: out += [(s + PLATFORMS[k][0] - 3, s + PLATFORMS[k][1] + 3) for s, k, n in m['stations'] if k in PLATFORMS]
     return out
 
 LAID = 'data/cera107_laid.json'

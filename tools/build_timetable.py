@@ -23,6 +23,11 @@ MID = {2: -55.0, 3: -43.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: -43.0, 8: -32.0, 9: -25.0,
 place = {}
 for s, k, name in sm['stations']:
     if k in MID and s < LAST: place.setdefault(name, s + MID[k])
+# (29 December 2026) A station placed from its record (data/stations_1950.json) has its platforms where the period photographs
+# have them, shorter than its kind's and at a staggered halt one each side of the street: the scene builder writes where the
+# middle of a train stands at each, northbound and southbound ('stops' of the scene map; tools/stations_1950.py)
+REC = {n: v for n, v in sm.get('stops', {}).items() if n in place} if not LINE else {}
+def stand(name, d): return REC[name][0 if d > 0 else 1] if name in REC else place[name]
 # The Shore Line's trains through Evanston and on north (a line with the North Shore's own line beyond its 'L': tools/build_line.py's
 # 'cta_end'). The folder gives their times at Howard Street and North Chicago Junction only; their stops between are train 513's
 # (the folder of 5 June 1949, p. 5: Howard 6.13, Church St. 6.18, Foster 6.19, Noyes 6.20, Central 6.21, Linden 6.24, Wilmette Ave.
@@ -59,7 +64,7 @@ for tr in tt['trains']:
         if st['station'] not in place: missing.add(st['station']); continue
         t = sec(st['time'])
         while last is not None and t < last: t += 86400              # past midnight
-        last = t; seq.append((place[st['station']], t, st['station']))
+        last = t; seq.append((stand(st['station'], d), t, st['station']))
     runs = [[]]
     for a in seq:
         if runs[-1]:

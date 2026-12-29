@@ -27,7 +27,27 @@ struct SceneBuilding { int first, n; unsigned char type, levels, material, confi
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
 enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL, STATION_HALT, STATION_STREET, STATION_TERMINAL };   // HALT: low platforms and a shelter (the Wisconsin locals); STREET: a car stop in the street; TERMINAL: the Milwaukee terminal;   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
-struct SceneStation { double s; int kind; const char* name; };
+// A station as the period air photographs have it (data/stations_1950.json, tools/stations_1950.py, tools/build_scene.py; 29 December
+// 2026). A stretch of the line: from a to b along it (b > a: there is one); d: how far its side towards the track stands from the
+// middle of the nearer track, w: how deep it is behind that (both zero: as its kind draws it).
+struct StationSpan { double a = 0, b = 0; float d = 0, w = 0; };
+// s: where the front of a northbound train stands (an 'L' station: the near end of its platform). The fields after the name are
+// zero for a station placed by its kind's rule (src/world.cpp plats_init, src/sim.cpp build_stations), and the generated rows leave
+// them out. With a record (east or west has a stretch): its platforms are those two and no others, each from where to where the
+// photograph has it: east of the tracks the northbound trains', west of them the southbound trains'; south: where the front of a
+// southbound train stands; house: the station house, on the side `side` (+1 east of the tracks, -1 west; the stand-in house
+// stands on that side where no house is given); shelter: an open-fronted shed at the back of the platform on the side
+// `shelterSide`; canopy: a roof on posts over the platform on the house's side; lot: a lot of cars on the house's side.
+// form: STATION_STAGGERED the two platforms lie either side of the street, each before it for its trains; STATION_TWO_ROOFS
+// the house's stretch is two buildings end to end; STATION_LOT_SEEN the lot is on the photograph (not the stand-in every
+// wayside station has): it lies there whatever the fields' table has on that ground.
+enum { STATION_STAGGERED = 1, STATION_TWO_ROOFS = 2, STATION_LOT_SEEN = 4 };
+struct SceneStation { double s; int kind; const char* name;
+                      double south = 0; StationSpan east = {}, west = {}, house = {}, shelter = {}, canopy = {}, lot = {}; int side = 0, shelterSide = 0, form = 0; };
+inline bool station_recorded(const SceneStation& st) { return st.east.b > st.east.a || st.west.b > st.west.a; }
+// where the front of a southbound train stands at a station north of Howard Street: 40 m short of the northbound train's place,
+// or where its record has it (a short platform, or the southbound one of a staggered pair)
+inline double station_south(const SceneStation& st) { return st.south > 0 ? st.south : st.s - 40; }
 // a signal of the line north of Howard Street, each for one direction (CERA Bulletin 107's track maps, data/cera107_track.json): dir +1 governs
 // northbound trains and stands on the right of their track, -1 southbound; kind: an automatic block signal (one three-light head, a number
 // plate), an interlocking home or absolute signal (two heads), a manual-block signal at a tower (two heads), an approach signal to an
