@@ -13685,16 +13685,18 @@ Quick tests of the program: none failed. Track, ground, scene and the streaming 
 ## Delivery vans, milk vans, an ambulance, tank trucks, a wrecker; the trailer trucks' paints (not yet published)
 
 Asked (29 December 2026): "vehicles delivery van, milk van, ambulance, tank truck (multiple liveries), additional liveries of tractor trailer, in same late 1940s
-style as the other vehicles", and then "add a wrecker to types of vehicles. tow truck."
+style as the other vehicles", and then "add a wrecker to types of vehicles. tow truck." And on the paints, the same day, after the first set had been made
+with the names of firms of 1950: no name that is still in use may be on a vehicle ("just eliminate any that are still in use"); and for those, "if the
+trademark is still active just make it similar to the correct appearance without the trademark."
 
 **What there was.** Twelve kinds (0.2.64): sedans in six colours, a pickup, a tractor and semi-trailer, a dump truck, a bus, a police car, a fire engine. No
-vehicle carried a name, and every trailer truck was the same aluminium van with a red band behind a red tractor.
+vehicle carried a word, and every trailer truck was the same aluminium van with a red band behind a red tractor.
 
-**What was done** (`src/traffic.cpp`; one line of `src/sim.cpp` draws the names; three of `src/world.cpp` stand vans at kerbs). Six kinds more, built as the
-others are (sections across the body, mudguards standing out, glass and lamps as faces, the trucks' own front where the type has one), each in the paints of
-firms that ran such vehicles here about 1950, and nine paints for the trailer truck besides the plain one. Which paint a vehicle wears goes by where its street
-lies, as the buses' companies do, in five regions by latitude: Chicago south of Howard Street; Evanston to the state line; Kenosha (to 42.66 N); Racine (to
-42.84 N); Oak Creek and Milwaukee.
+**What was done** (`src/traffic.cpp`; one line of `src/sim.cpp` draws the words; three of `src/world.cpp` stand vans at kerbs). Six kinds more, built as the
+others are (sections across the body, mudguards standing out, glass and lamps as faces, the trucks' own front where the type has one), each in several
+paints, and ten paints for the trailer truck besides the plain one. Which paint a vehicle wears goes by where its street lies, as the buses' companies
+do, in five regions by latitude: Chicago south of Howard Street; Evanston to the state line; Kenosha (to 42.66 N); Racine (to 42.84 N); Oak Creek and
+Milwaukee.
 
 ### The types
 
@@ -13716,8 +13718,7 @@ Each is the form of a real type; its measures are to that type's general size an
   S&S built on the Cadillac's. In Chicago in 1950 the fire department had about twelve ambulances (Cadillacs, Packards, Pontiacs), the police had had ten
   Mercury ambulances since 1947 besides their patrol wagons, and private firms and undertakers' combination cars did the rest ("Dying in style: Chicago's
   Cadillac fire ambulances", chicagoandcookcountycemeteries.com). The sedan's front, a high roof carried level to the back and rounded down to a door, pale
-  (frosted) windows behind the driver's, a red lamp and a siren on the roof. Two paints, white and grey, both lettered AMBULANCE and no firm's name: ASSUMED
-  (the one colour found for a Chicago firm, Mercy Ambulance Service's pale blue Cadillacs, is remembered from later years).
+  (frosted) windows behind the driver's, a red lamp and a siren on the roof. Two paints, white and grey, both lettered AMBULANCE and no firm's name: ASSUMED.
 - **Tank truck** (7.0 m, 550): a two-ton truck with an oval tank of about 1,300 gallons in three compartments (the Henry Ford's Dodge tank truck of 1939 holds
   1,175): dished heads, a lid to each compartment, a plate along each side, a cabinet for the faucets across the back. Heil of Milwaukee was a chief
   builder of such tanks (its first all-welded petroleum tank truck in 1930, Bulk Transporter's history of the company) and of milk tanks (tin-lined steel
@@ -13732,61 +13733,74 @@ Against the kinds there were: sedan 386 triangles, pickup 470, dump truck 530, f
 same in every paint; 686 with the express company's diamond). The headlamps' glow, the beams and the tail lamps are drawn for the new kinds as for the others,
 and the ambulance's red lamp flashes as the police car's does.
 
-### The names
+### The words on the sides
 
-A firm's name is drawn on both sides in the stroke alphabet of the trains' lettering (`src/lettering.h`), in its own mesh: 90 to 650 triangles, drawn only
-within 70 m of the eye. Beyond that each line is one band of the tone that the strokes and the paint between them make together (4 or 8 triangles), as the
-freight cars' stencilling goes over into pale patches: at 70 m a van's letters are two to four pixels high on a screen 1080 high, and their strokes half a
-pixel wide.
+A vehicle's words are drawn on both sides in the stroke alphabet of the trains' lettering (`src/lettering.h`), in a mesh of their own: 40 to 650 triangles,
+drawn only within 70 m of the eye. Beyond that each line is one band of the tone that the strokes and the paint between them make together (4 or 8
+triangles), as the freight cars' stencilling goes over into pale patches: at 70 m a van's letters are two to four pixels high on a screen 1080 high, and
+their strokes half a pixel wide. So no lettering is drawn far off at all.
 
-### The paints, and what each rests on
+### The paints: three sorts
 
-Wording is the firm's name as it stood about 1950, plainly lettered, no emblem but the express company's diamond and the bakery's balloons. Where a colour was
-not found in a source it is ASSUMED and said so; where the layout on the vehicle is a guess, that too.
+No maker's name is on any vehicle, and no emblem, device or slogan of any firm. In the table of paints (`src/traffic.cpp`) each paint's own name says which
+sort it is.
 
-- **Panel delivery.** Three plain ones (black, blue, grey; tradesmen's, the commonest). *Railway Express Agency*, everywhere: dark green with the red
-  diamond (the company's trucks went to deep green with red in 1921 and the red diamond followed: american-rails.com; a maker's model of a 1941-46 truck in
-  "dark green"); the name in yellow (ASSUMED) and the diamond on the doors (ASSUMED where). *Marshall Field & Company*, Chicago and the North Shore (stores in
-  Evanston and Lake Forest): dark green with gold lettering, ASSUMED from the store's own green; no description of its trucks' paint was found. *Chicago
-  Sun-Times*, Chicago and the nearer suburbs: grass green, the colour of the Chicago Sun's trucks on its first night ("a fleet of shiny, grass-green news
-  trucks", Time, 15 December 1941); the Sun and the Times were one paper from 1948, and that its trucks were still green in 1950, and the lettering's
-  colour, are ASSUMED. *Schuster's* (Ed. Schuster & Co., Milwaukee's three-store department store; its delivery wagons are on a postcard of 1908, Urban
-  Milwaukee): dark blue with cream lettering, both ASSUMED.
-- **Walk-in van.** One plain cream. *Jewel Tea Co.* (the Barrington firm's home routes; remembered at the door in Milwaukee too): brown with yellow
-  lettering, ASSUMED from general recollection, no source found. *Wonder Bread* (Continental Baking Co.), Chicago and the North Shore: white, the name in
-  red, three balloons red, yellow and blue: general knowledge of the brand, no source fetched; that the Chicago bakery's vans were Metros is ASSUMED. *Omar*
-  (Omar Baking Co., whose "Omar man" called at the door in Milwaukee: hhhistory.com), Milwaukee: cream with a red roof and red lettering, ASSUMED.
-- **Milk van.** One plain cream (the only one in Kenosha: no dairy of the town was found by name). *Bowman Dairy Co.*, the largest in Chicago and its
-  suburbs, with barns on Columbia Avenue in Rogers Park: white (its wagons were "immaculate white ... washed daily and repainted often", Rogers Park/West
-  Ridge Historical Society, "The milk business in Rogers Park"); red lettering ASSUMED. *Borden's*, Chicago and Milwaukee (the Gridley Dairy became part of
-  Borden in 1942, Milwaukee Public Library): yellow with red lettering, as models of the 1950s have it; whether so in 1950 is ASSUMED. *Sidney Wanzer & Sons*,
-  Chicago (a north-side depot on Lawrence Avenue between Ravenswood and Wolcott): cream with a green roof and lettering, ASSUMED. *Hawthorn-Mellody Farms
-  Dairy*, the North Shore above all (a photograph of the 1950s has its milkman in Highland Park: Loyola University Chicago): white with blue lettering,
-  ASSUMED. *Golden Guernsey Dairy Co-operative*, Milwaukee (2206 N. 30th Street; its trucks photographed in 1936: Wisconsin Historical Society): golden
-  yellow with brown lettering, ASSUMED from the name. *Progressive Dairy Co.*, Racine (Lathrop Avenue; "wholesale, retail, home delivery" in an
-  advertisement of 1960): white with green lettering, ASSUMED.
-- **Tank truck.** The companies' own colours of the time, laid out on a tank by guess (ASSUMED) except where said. *Standard Oil Company* (Indiana), the
-  commonest everywhere: white with a red stripe and blue lettering. *Sinclair*: green with a white band lettered in red (a maker's model of a Sinclair
-  wrecker of 1941-46 is "red and green"). *Shell*: yellow tank, red cab and lettering. *Texaco*: red with white lettering ("the distinctive Texaco red, with
-  white raised lettering", the company's magazine of 1935, quoted by texacotankerproject.com). *Phillips 66*: orange with black (a maker's model of a 1941-46
-  tank truck is orange). *Cities Service*: white and green. *Pure Oil Company* (of Chicago), mostly in Chicago: dark blue with white lettering. *Mobilgas*
-  (Socony-Vacuum, whose Wisconsin division was Wadhams), mostly in Wisconsin: red with a white band lettered in blue. Milk tanks: *Bowman Dairy Company*
-  (Illinois) and *Borden's*.
-- **Wrecker.** No particular garage's truck was found for any town on the line, so none is named: a garage's in dark blue lettered DAY & NIGHT TOWING, and
-  three service stations' in their oil companies' colours, the company's name on the doors and SERVICE along the body (Standard, Sinclair, Texaco). All
-  ASSUMED but the colours' source above.
-- **Tractor and semi-trailer.** The plain one as it was, still three in ten. *Spector Motor Service* of Chicago (principal place of business in Illinois:
-  Spector Motor Service v. O'Connor, 1951; it bought the Roosevelt Cartage Co. in 1950 with its Chicago to Milwaukee authority): aluminium with red band and
-  lettering, ASSUMED. *A&P Food Stores* (The Great Atlantic & Pacific Tea Co.): red with gold lettering, ASSUMED. *Armour and Company*: yellow with dark
-  lettering (a maker's model in "Armour yellow, black"), a dark blue tractor ASSUMED. *Allied Van Lines*: orange with black lettering. *Aero Mayflower
-  Transit Co.*: yellow with a green band, green tractor and lettering. Both as generally known; no source fetched. *Schlitz* ("The beer that made Milwaukee
-  famous") and *Pabst Blue Ribbon*, most of them in Wisconsin: cream with brown, and white with blue: ASSUMED. *Railway Express Agency*: dark green with
-  the diamond (a toy trailer truck of 1940 has it with two).
+**REAL: eleven paints with the names of nine firms that ran such vehicles here about 1950 and are gone**, plainly lettered. (Whether each name is truly out of use
+was still being checked when this was written; one that proves to be in use comes off as the others did.)
 
-**Looked for and left out:** United Parcel Service (its brown cars served department stores in some cities, but nothing found says it delivered in
-Chicago before its common-carrier service of 1953); the North Shore Line's own Merchandise Despatch trucks (the service ended in 1947); Keeshin (recollections
-of its colours disagree, and the company was in other hands by 1950); laundries (no firm's van was found for any town); a fuel-oil dealer's tank truck;
-the fire department's and the police's own ambulances.
+- *Railway Express Agency* (panel delivery everywhere, and a trailer truck): dark green (the company's trucks went to deep green with red in 1921:
+  american-rails.com; a maker's model of a 1941-46 truck in "dark green"); the name in yellow (ASSUMED) and a plain red diamond with nothing lettered in
+  it, on the doors and on the trailer (ASSUMED where).
+- *Schuster's* (Ed. Schuster & Co., Milwaukee's three-store department store; its delivery wagons are on a postcard of 1908, Urban Milwaukee), a panel
+  delivery in Milwaukee: dark blue with cream lettering, both ASSUMED.
+- *Omar* (Omar Baking Co., whose "Omar man" called at the door in Milwaukee: hhhistory.com), a walk-in van in Milwaukee: cream with a red roof and red
+  lettering, ASSUMED.
+- *Bowman Dairy Co.*, the largest in Chicago and its suburbs, with barns on Columbia Avenue in Rogers Park (a milk van, and a milk tank in bright metal):
+  white (its wagons were "immaculate white ... washed daily and repainted often", Rogers Park/West Ridge Historical Society, "The milk business in Rogers
+  Park"); red lettering ASSUMED.
+- *Sidney Wanzer & Sons*, Chicago (a north-side depot on Lawrence Avenue between Ravenswood and Wolcott): cream with a green roof and lettering, ASSUMED.
+- *Hawthorn-Mellody Farms Dairy*, the North Shore above all (a photograph of the 1950s has its milkman in Highland Park: Loyola University Chicago):
+  white with blue lettering, ASSUMED.
+- *Golden Guernsey Dairy Co-operative*, Milwaukee (2206 N. 30th Street; its trucks photographed in 1936: Wisconsin Historical Society): golden yellow
+  with brown lettering, ASSUMED from the name.
+- *Progressive Dairy Co.*, Racine (Lathrop Avenue; "wholesale, retail, home delivery" in an advertisement of 1960): white with green lettering, ASSUMED.
+- *Spector Motor Service* of Chicago (principal place of business in Illinois: Spector Motor Service v. O'Connor, 1951; it bought a Chicago cartage firm in
+  1950 with its Chicago to Milwaukee authority), a trailer truck: aluminium with red band and lettering, ASSUMED.
+
+**AFTER: twenty-three paints in the colours of the time of firms whose names are still in use, without the names.** The firm is not named on the vehicle or
+here. Where its name stood there is a plain trade word, and its slogan and emblem are left off. The colours are as they were found or are generally
+known for the firm's vehicles of the time, their layout on the vehicle a guess (ASSUMED), and three marked below are ASSUMED altogether.
+
+- Panel delivery: a department store's dark green with gold words (ASSUMED from the store's own green), DEPARTMENT STORE / DELIVERY; a newspaper's
+  grass green (a news magazine of December 1941 on the paper's trucks; that they were still so in 1950 ASSUMED), NEWSPAPER DELIVERY.
+- Walk-in van: a home-route grocer's brown with yellow words (ASSUMED), GROCERIES / HOME DELIVERY; a bakery's white with red words, BREAD / FRESH DAILY
+  (its balloons left off).
+- Milk van, and a milk tank with the same cab: a dairy's yellow with red words, MILK / GRADE A.
+- Tank truck, eight oil companies' colours: white with a red stripe and blue words; green with a white band and red words; a yellow tank behind a red
+  cab; red with white words; orange with black; a white tank behind a green cab; dark blue with white words; red with a white band and blue words (this
+  one mostly in Wisconsin). Their words: GASOLINE, GASOLINE - MOTOR OILS, MOTOR OILS, PETROLEUM PRODUCTS, FUEL OIL - KEROSENE.
+- Wrecker, three service stations' colours (white with a red crane and blue words; green with a red crane; red): SERVICE, GARAGE or TOWING on the doors,
+  24 HOUR TOWING, WRECKER SERVICE or 24 HOUR SERVICE along the body.
+- Trailer truck: a grocery chain's red with gold words, FOOD STORES / WAREHOUSE DELIVERY; a meat packer's yellow with dark words behind a dark blue
+  tractor (the tractor ASSUMED), MEAT PACKERS / PROVISIONS; a van line's orange with black words, MOVING AND STORAGE / LOCAL AND LONG DISTANCE; another's
+  yellow with a green band, HOUSEHOLD MOVING / LONG DISTANCE; two Milwaukee breweries' (cream with brown, white with blue: both ASSUMED), LAGER BEER /
+  BOTTLED AND DRAFT and BEER / BREWERY DELIVERY, most of them in Wisconsin.
+
+**MADE UP: paints that are no firm's**, each a scheme of the time with a trade word, and the plain ones.
+
+- Panel delivery: plain black, blue and grey (tradesmen's, the commonest); LAUNDRY / DRY CLEANING in pale blue; GROCER / DELIVERY in maroon; HARDWARE /
+  PAINTS AND TOOLS in tan.
+- Walk-in van: plain cream; BAKERY / BREAD AND CAKES, white with a blue roof; LAUNDRY / CLEANERS in pale green.
+- Milk van: plain cream; DAIRY / MILK AND CREAM, white with a red roof (the commonest in Kenosha, where no dairy of 1950 was found by name).
+- Ambulance: white, and grey, lettered AMBULANCE.
+- Tank truck: GASOLINE on an aluminium tank behind a blue cab; FUEL OIL in black with cream words (a coal and oil dealer's).
+- Wrecker: dark blue with yellow words, GARAGE on the doors and DAY & NIGHT TOWING along the body. (No garage of any town on the line was found by name,
+  and none is invented: a made-up garage could be taken for a real one.)
+- Trailer truck: the plain one as it was, still about one in four; MOTOR FREIGHT / DAILY SERVICE, aluminium with a blue band; FAST FREIGHT / OVERNIGHT
+  in pale green.
+
+**Left out:** firms' own letter forms and emblems; any laundry, garage or truck line by name that could not be shown to be gone; the fire department's
+and the police's own ambulances.
 
 ### Where and when they run
 
@@ -13807,7 +13821,7 @@ the fire department's and the police's own ambulances.
   street's end, or on a bridge, nor in the streets our track lies in. At 6 a.m. 412 of the 3,827 vehicles out along the whole line are milk vans; at
   10 a.m. 168 of 5,537, with 152 panel deliveries, 86 walk-in vans, 51 tank trucks, 16 wreckers, 8 ambulances and 253 trailer trucks.
 - **Standing.** About one in ten of the vehicles at the kerbs of the Milwaukee streets our track lies in is a delivery van (panel or walk-in, in a
-  Milwaukee paint or plain), never two within three places: some ninety along those streets. They are part of the sections' meshes there, so they come with
+  paint met in Milwaukee), never two within three places: some ninety along those streets. They are part of the sections' meshes there, so they come with
   the program and need no scene build. There is nowhere to stand a wrecker or a tank truck: the scene has no garages, filling stations or oil depots of its
   own (the three oil tanks north of Willow Road are scenery without a road), and the parking lots keep their cars.
 
@@ -13817,7 +13831,6 @@ pickup, the dump truck, the bus, the police car and the fire engine; the plain t
 **For the tools** (`tools/shot.cpp`): VEHLIST (kinds, paints and triangles), VEHSTREETS (straight open streets), VEHFIND (where a kind is out at an hour),
 VEHROW with VEHCAM (vehicles set standing in a row on a street and pictured).
 
-**Not right yet, or left out:** most colours above are ASSUMED, as marked; the lettering is one plain stroke alphabet, not the firms' own letter forms
-(Bowman's and Borden's script, Schlitz's, the oil companies' emblems); the names are not on the vehicles' backs or fronts; the ambulance has no cross
-and no firm; a milk van stands with its wheels on the roadway's edge and nobody gets out; no van calls at a shop; nothing waits behind a van that is drawing
-in except by the common rule; the tank trucks go nowhere in particular.
+**Not right yet, or left out:** most colours above are ASSUMED, as marked; the lettering is one plain stroke alphabet; the words are not on the vehicles'
+backs or fronts; the ambulance has no cross; a milk van stands with its wheels on the roadway's edge and nobody gets out; no van calls at a shop; nothing
+waits behind a van that is drawing in except by the common rule; the tank trucks go nowhere in particular.

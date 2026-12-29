@@ -7,7 +7,7 @@
 
 // Vehicles: six colours of sedan, then a pickup, a tractor and semi-trailer, a dump truck, a
 // city bus, a police car and a fire engine; and (not yet published) a panel delivery, a walk-in van, a milk van, an ambulance, a tank
-// truck and a wrecker, each in the paints of firms that ran them. Half-lengths for spacing and for the lamps.
+// truck and a wrecker, each in several paints. Half-lengths for spacing and for the lamps.
 enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_PANEL, V_WALKIN, V_MILK, V_AMBULANCE, V_TANK, V_WRECKER, V_KINDS };
 static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3, 2.75, 2.55, 2.06, 3.08, 3.5, 3.0};
 static const double V_LAMP_Y[V_KINDS] = {0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.80, 1.00, 0.96, 0.95, 0.70, 1.00, 0.848, 0.80, 0.64, 0.74, 0.96, 0.896};      // where the models below have their headlamps: how high,
@@ -450,84 +450,101 @@ static void vehicle_build(MeshBuilder& mb, int kind, Col tractor = rgb(0.62, 0.1
 }
 static Mesh vehicle_mesh(int kind) { MeshBuilder mb; vehicle_build(mb, kind); return mb.finish(); }
 
-// ---- (not yet published) More kinds for the streets of 1950, each in the paints of firms that ran them: two delivery vans, a milk van, an ambulance, a tank
-// truck and a wrecker; and paints for the tractor and semi-trailer. docs/DATA.md, "Delivery vans, milk vans, an ambulance, tank trucks, a wrecker; the trailer
-// trucks' paints", has the prototypes, each paint's sources, and what is ASSUMED. ----
+// ---- (not yet published) More kinds for the streets of 1950, each in several paints: two delivery vans, a milk van, an ambulance, a tank truck and a
+// wrecker; and paints for the tractor and semi-trailer. Three sorts of paint (the owner, 29 December 2026: no name that is still in use; where a name is
+// still in use, "similar to the correct appearance without the trademark"):
+//   REAL     a firm that ran such vehicles here about 1950 and is gone: its name plainly lettered, no emblem;
+//   AFTER    the colours of the time of a firm whose name is still in use, without its name, slogan or emblem: a plain trade word where the name was;
+//   MADE UP  a colour scheme that is no firm's, with a plain trade word.
+// No maker's name is on any vehicle. docs/DATA.md, "Delivery vans, milk vans, an ambulance, tank trucks, a wrecker; the trailer trucks' paints", has the
+// types, each paint's sources, and what is ASSUMED. ----
 // Where a street lies, for whose vans run on it: by its latitude, as the buses' companies are (bus_livery_of).
 enum { RG_CHICAGO, RG_SHORE, RG_KENOSHA, RG_RACINE, RG_MILWAUKEE, RG_N };      // Chicago south of Howard Street; Evanston to the state line; Kenosha; Racine; Oak Creek and Milwaukee
 static int region_of(const RouteData& rd, double z) {
     const double lat = rd.lat0 - z / 6364052.2 * (180.0 / PI);
     return lat < 42.0195 ? RG_CHICAGO : lat < 42.4919 ? RG_SHORE : lat < 42.66 ? RG_KENOSHA : lat < 42.84 ? RG_RACINE : RG_MILWAUKEE;
 }
-// A paint: the firm's name in one or two lines (a the greater), up to five colours whose use is each kind's own, how often it is met among its kind in each
-// region (0: never there), and what else it has of its own (mark).
+// A paint: what it is called (for the tools), its words in one or two lines (a the greater), up to five colours whose use is each kind's own, how often it
+// is met among its kind in each region (0: never there), and what else it has of its own (mark).
 struct Paint { const char* name; const char* a; const char* b; Col c[5]; unsigned char w[RG_N]; int mark; };
-enum { MARK_DIAMOND = 1, MARK_BALLOONS = 2, MARK_MILK = 4 };
+enum { MARK_DIAMOND = 1, MARK_MILK = 4 };      // (the diamond: a plain red one, nothing lettered in it)
 // A tractor and semi-trailer. Colours: the tractor, the trailer's sides, the band along them, the lettering, the roof. The first is the truck as it was
-// (aluminium, a band of the tractor's red, no name): still the commonest.
+// (aluminium, a band of the tractor's red, no words): still the commonest.
 static const Paint SEMI_PAINTS[] = {
     {"plain aluminium", nullptr, nullptr, {{158, 41, 26, 255}, {184, 186, 189, 255}, {158, 41, 26, 255}, {0, 0, 0, 255}, {184, 186, 189, 255}}, {10, 10, 10, 10, 10}, 0},
-    {"Spector Motor Service", "SPECTOR", "MOTOR SERVICE", {{158, 30, 24, 255}, {184, 186, 189, 255}, {158, 30, 24, 255}, {150, 26, 22, 255}, {184, 186, 189, 255}}, {4, 3, 3, 3, 3}, 0},
-    {"The Great Atlantic & Pacific Tea Co.", "A&P", "FOOD STORES", {{150, 26, 22, 255}, {156, 28, 24, 255}, {156, 28, 24, 255}, {222, 184, 84, 255}, {176, 178, 180, 255}}, {3, 3, 2, 2, 3}, 0},
-    {"Armour and Company", "ARMOUR", "AND COMPANY", {{28, 36, 70, 255}, {236, 188, 44, 255}, {236, 188, 44, 255}, {22, 24, 40, 255}, {184, 186, 189, 255}}, {3, 2, 1, 1, 2}, 0},
-    {"Allied Van Lines", "ALLIED", "VAN LINES", {{226, 112, 28, 255}, {232, 118, 30, 255}, {232, 118, 30, 255}, {20, 20, 22, 255}, {184, 186, 189, 255}}, {3, 3, 2, 2, 3}, 0},
-    {"Aero Mayflower Transit Co.", "MAYFLOWER", "AERO MAYFLOWER TRANSIT CO.", {{26, 84, 50, 255}, {236, 198, 56, 255}, {26, 84, 50, 255}, {26, 84, 50, 255}, {184, 186, 189, 255}}, {3, 3, 2, 2, 2}, 0},
-    {"Jos. Schlitz Brewing Co.", "SCHLITZ", "THE BEER THAT MADE MILWAUKEE FAMOUS", {{92, 50, 26, 255}, {234, 224, 186, 255}, {92, 50, 26, 255}, {92, 50, 26, 255}, {184, 186, 189, 255}}, {2, 2, 3, 3, 5}, 0},
-    {"Pabst Brewing Co.", "PABST", "BLUE RIBBON", {{26, 50, 132, 255}, {236, 236, 230, 255}, {26, 50, 132, 255}, {26, 50, 132, 255}, {184, 186, 189, 255}}, {2, 2, 3, 3, 5}, 0},
-    {"Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {26, 62, 36, 255}, {26, 62, 36, 255}, {222, 186, 62, 255}, {150, 152, 154, 255}}, {2, 2, 1, 1, 2}, MARK_DIAMOND}};
+    {"REAL: Spector Motor Service", "SPECTOR", "MOTOR SERVICE", {{158, 30, 24, 255}, {184, 186, 189, 255}, {158, 30, 24, 255}, {150, 26, 22, 255}, {184, 186, 189, 255}}, {4, 3, 3, 3, 3}, 0},
+    {"REAL: Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {26, 62, 36, 255}, {26, 62, 36, 255}, {222, 186, 62, 255}, {150, 152, 154, 255}}, {2, 2, 1, 1, 2}, MARK_DIAMOND},
+    {"AFTER a grocery chain's: red, gold words", "FOOD STORES", "WAREHOUSE DELIVERY", {{150, 26, 22, 255}, {156, 28, 24, 255}, {156, 28, 24, 255}, {222, 184, 84, 255}, {176, 178, 180, 255}}, {3, 3, 2, 2, 3}, 0},
+    {"AFTER a meat packer's: yellow, dark words", "MEAT PACKERS", "PROVISIONS", {{28, 36, 70, 255}, {236, 188, 44, 255}, {236, 188, 44, 255}, {22, 24, 40, 255}, {184, 186, 189, 255}}, {3, 2, 1, 1, 2}, 0},
+    {"AFTER a van line's: orange, black words", "MOVING AND STORAGE", "LOCAL AND LONG DISTANCE", {{226, 112, 28, 255}, {232, 118, 30, 255}, {232, 118, 30, 255}, {20, 20, 22, 255}, {184, 186, 189, 255}}, {3, 3, 2, 2, 3}, 0},
+    {"AFTER a van line's: yellow, green band", "HOUSEHOLD MOVING", "LONG DISTANCE", {{26, 84, 50, 255}, {236, 198, 56, 255}, {26, 84, 50, 255}, {26, 84, 50, 255}, {184, 186, 189, 255}}, {3, 3, 2, 2, 2}, 0},
+    {"AFTER a brewery's: cream, brown band (colours ASSUMED)", "LAGER BEER", "BOTTLED AND DRAFT", {{92, 50, 26, 255}, {234, 224, 186, 255}, {92, 50, 26, 255}, {92, 50, 26, 255}, {184, 186, 189, 255}}, {2, 2, 3, 3, 5}, 0},
+    {"AFTER a brewery's: white, blue band (colours ASSUMED)", "BEER", "BREWERY DELIVERY", {{26, 50, 132, 255}, {236, 236, 230, 255}, {26, 50, 132, 255}, {26, 50, 132, 255}, {184, 186, 189, 255}}, {2, 2, 3, 3, 5}, 0},
+    {"MADE UP: motor freight, aluminium and blue", "MOTOR FREIGHT", "DAILY SERVICE", {{26, 50, 120, 255}, {184, 186, 189, 255}, {26, 50, 120, 255}, {26, 50, 120, 255}, {184, 186, 189, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"MADE UP: fast freight, pale green", "FAST FREIGHT", "OVERNIGHT", {{24, 78, 46, 255}, {160, 192, 160, 255}, {24, 78, 46, 255}, {24, 78, 46, 255}, {184, 186, 189, 255}}, {3, 3, 3, 3, 3}, 0}};
 // A panel delivery. Colours: the body, -, -, the lettering.
 static const Paint PANEL_PAINTS[] = {
-    {"plain black", nullptr, nullptr, {{24, 24, 26, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 6, 6, 5}, 0},
-    {"plain blue", nullptr, nullptr, {{30, 42, 80, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
-    {"plain grey", nullptr, nullptr, {{118, 120, 116, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
-    {"Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {222, 186, 62, 255}, {0, 0, 0, 255}}, {6, 6, 6, 6, 6}, MARK_DIAMOND},
-    {"Marshall Field & Company", "MARSHALL FIELD", "& COMPANY", {{18, 50, 34, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {206, 170, 78, 255}, {0, 0, 0, 255}}, {6, 5, 0, 0, 0}, 0},
-    {"Chicago Sun-Times", "CHICAGO SUN-TIMES", nullptr, {{52, 128, 46, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {236, 232, 210, 255}, {0, 0, 0, 255}}, {4, 2, 0, 0, 0}, 0},
-    {"Ed. Schuster & Co.", "SCHUSTER'S", nullptr, {{28, 40, 92, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {232, 222, 184, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0}};
+    {"plain black", nullptr, nullptr, {{24, 24, 26, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 5, 5, 5}, 0},
+    {"plain blue", nullptr, nullptr, {{30, 42, 80, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"plain grey", nullptr, nullptr, {{118, 120, 116, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"REAL: Railway Express Agency", "RAILWAY EXPRESS", "AGENCY", {{26, 62, 36, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {222, 186, 62, 255}, {0, 0, 0, 255}}, {6, 6, 6, 6, 6}, MARK_DIAMOND},
+    {"REAL: Ed. Schuster & Co.", "SCHUSTER'S", nullptr, {{28, 40, 92, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {232, 222, 184, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
+    {"AFTER a department store's: dark green, gold words (colours ASSUMED)", "DEPARTMENT STORE", "DELIVERY", {{18, 50, 34, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {206, 170, 78, 255}, {0, 0, 0, 255}}, {5, 4, 1, 1, 1}, 0},
+    {"AFTER a newspaper's: grass green", "NEWSPAPER DELIVERY", nullptr, {{52, 128, 46, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {236, 232, 210, 255}, {0, 0, 0, 255}}, {4, 2, 1, 1, 1}, 0},
+    {"MADE UP: laundry, pale blue", "LAUNDRY", "DRY CLEANING", {{150, 178, 196, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {26, 44, 96, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
+    {"MADE UP: grocer, maroon", "GROCER", "DELIVERY", {{110, 28, 34, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {232, 222, 184, 255}, {0, 0, 0, 255}}, {3, 3, 4, 4, 3}, 0},
+    {"MADE UP: hardware, tan", "HARDWARE", "PAINTS AND TOOLS", {{196, 170, 120, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {70, 40, 22, 255}, {0, 0, 0, 255}}, {2, 2, 3, 3, 2}, 0}};
 // A walk-in van. Colours: the body, the roof, -, the lettering.
 static const Paint WALKIN_PAINTS[] = {
-    {"plain cream", nullptr, nullptr, {{222, 214, 188, 255}, {222, 214, 188, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 7, 7, 5}, 0},
-    {"Jewel Tea Co.", "JEWEL TEA CO.", nullptr, {{78, 46, 26, 255}, {78, 46, 26, 255}, {0, 0, 0, 255}, {230, 198, 100, 255}, {0, 0, 0, 255}}, {5, 5, 2, 2, 3}, 0},
-    {"Wonder Bread (Continental Baking Co.)", "WONDER BREAD", nullptr, {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {196, 28, 26, 255}, {0, 0, 0, 255}}, {4, 3, 0, 0, 0}, MARK_BALLOONS},
-    {"Omar Baking Co.", "OMAR", "BAKERIES", {{232, 220, 176, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 5}, 0}};
+    {"plain cream", nullptr, nullptr, {{222, 214, 188, 255}, {222, 214, 188, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 5, 5, 5}, 0},
+    {"REAL: Omar Baking Co.", "OMAR", "BAKERIES", {{232, 220, 176, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 5}, 0},
+    {"AFTER a home-route grocer's: brown, yellow words (colours ASSUMED)", "GROCERIES", "HOME DELIVERY", {{78, 46, 26, 255}, {78, 46, 26, 255}, {0, 0, 0, 255}, {230, 198, 100, 255}, {0, 0, 0, 255}}, {5, 5, 2, 2, 3}, 0},
+    {"AFTER a bakery's: white, red words", "BREAD", "FRESH DAILY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {196, 28, 26, 255}, {0, 0, 0, 255}}, {4, 3, 2, 2, 2}, 0},
+    {"MADE UP: bakery, white with a blue roof", "BAKERY", "BREAD AND CAKES", {{238, 236, 226, 255}, {60, 92, 150, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {2, 2, 3, 3, 2}, 0},
+    {"MADE UP: laundry, pale green", "LAUNDRY", "CLEANERS", {{176, 204, 176, 255}, {176, 204, 176, 255}, {0, 0, 0, 255}, {24, 78, 46, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0}};
 // A milk van. Colours: the body, the roof, -, the lettering.
 static const Paint MILK_PAINTS[] = {
-    {"plain cream", nullptr, nullptr, {{232, 224, 196, 255}, {232, 224, 196, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {2, 2, 6, 2, 2}, 0},
-    {"Bowman Dairy Co.", "BOWMAN", "DAIRY COMPANY", {{240, 240, 234, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}, {184, 28, 26, 255}, {0, 0, 0, 255}}, {8, 7, 0, 0, 0}, 0},
-    {"The Borden Co.", "BORDEN'S", nullptr, {{238, 204, 92, 255}, {238, 204, 92, 255}, {0, 0, 0, 255}, {190, 30, 26, 255}, {0, 0, 0, 255}}, {5, 3, 0, 0, 5}, 0},
-    {"Sidney Wanzer & Sons", "WANZER", "SIDNEY WANZER & SONS", {{234, 226, 196, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}}, {4, 1, 0, 0, 0}, 0},
-    {"Hawthorn-Mellody Farms Dairy", "HAWTHORN-MELLODY", "FARMS DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {3, 6, 0, 0, 0}, 0},
-    {"Golden Guernsey Dairy Co-operative", "GOLDEN GUERNSEY", "DAIRY CO-OPERATIVE", {{232, 184, 66, 255}, {232, 184, 66, 255}, {0, 0, 0, 255}, {84, 44, 22, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
-    {"Progressive Dairy Co.", "PROGRESSIVE", "DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {28, 96, 56, 255}, {0, 0, 0, 255}}, {0, 0, 0, 7, 0}, 0}};
-// An ambulance. Colours: the body, -, -, the lettering.
+    {"plain cream", nullptr, nullptr, {{232, 224, 196, 255}, {232, 224, 196, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {2, 2, 4, 2, 2}, 0},
+    {"REAL: Bowman Dairy Co.", "BOWMAN", "DAIRY COMPANY", {{240, 240, 234, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}, {184, 28, 26, 255}, {0, 0, 0, 255}}, {8, 7, 0, 0, 0}, 0},
+    {"REAL: Sidney Wanzer & Sons", "WANZER", "SIDNEY WANZER & SONS", {{234, 226, 196, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}}, {4, 1, 0, 0, 0}, 0},
+    {"REAL: Hawthorn-Mellody Farms Dairy", "HAWTHORN-MELLODY", "FARMS DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {3, 6, 0, 0, 0}, 0},
+    {"REAL: Golden Guernsey Dairy Co-operative", "GOLDEN GUERNSEY", "DAIRY CO-OPERATIVE", {{232, 184, 66, 255}, {232, 184, 66, 255}, {0, 0, 0, 255}, {84, 44, 22, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
+    {"REAL: Progressive Dairy Co.", "PROGRESSIVE", "DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {28, 96, 56, 255}, {0, 0, 0, 255}}, {0, 0, 0, 7, 0}, 0},
+    {"AFTER a dairy's: yellow, red words", "MILK", "GRADE A", {{238, 204, 92, 255}, {238, 204, 92, 255}, {0, 0, 0, 255}, {190, 30, 26, 255}, {0, 0, 0, 255}}, {5, 3, 2, 1, 5}, 0},
+    {"MADE UP: dairy, white with a red roof", "DAIRY", "MILK AND CREAM", {{240, 240, 234, 255}, {170, 34, 30, 255}, {0, 0, 0, 255}, {170, 34, 30, 255}, {0, 0, 0, 255}}, {1, 1, 4, 2, 2}, 0}};
+// An ambulance. Colours: the body, -, -, the lettering. (Both made up: no firm's.)
 static const Paint AMBULANCE_PAINTS[] = {
     {"white", "AMBULANCE", nullptr, {{236, 236, 228, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {184, 28, 26, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
     {"grey", "AMBULANCE", nullptr, {{92, 96, 102, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {214, 214, 208, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0}};
-// A tank truck. Colours: the cab, the tank, the stripe along its lower side, the band at its waist where the name is, the lettering.
+// A tank truck. Colours: the cab, the tank, the stripe along its lower side, the band at its waist where the words are, the lettering. Every oil company
+// of 1950 here is a name still in use: eight paints after their colours of the time, each with a trade word where the name was, and two that are no firm's.
 static const Paint TANK_PAINTS[] = {
-    {"Standard Oil Co. (Indiana)", "STANDARD OIL COMPANY", nullptr, {{236, 236, 230, 255}, {236, 236, 230, 255}, {190, 28, 24, 255}, {236, 236, 230, 255}, {26, 50, 132, 255}}, {8, 8, 8, 8, 8}, 0},
-    {"Sinclair Refining Co.", "SINCLAIR", nullptr, {{22, 80, 44, 255}, {22, 80, 44, 255}, {22, 80, 44, 255}, {236, 236, 226, 255}, {190, 28, 24, 255}}, {5, 5, 4, 4, 4}, 0},
-    {"Shell Oil Co.", "SHELL", nullptr, {{196, 28, 22, 255}, {242, 198, 34, 255}, {242, 198, 34, 255}, {242, 198, 34, 255}, {196, 28, 22, 255}}, {4, 4, 3, 3, 3}, 0},
-    {"The Texas Co.", "TEXACO", nullptr, {{192, 22, 20, 255}, {192, 22, 20, 255}, {192, 22, 20, 255}, {192, 22, 20, 255}, {240, 240, 234, 255}}, {4, 4, 4, 4, 4}, 0},
-    {"Phillips Petroleum Co.", "PHILLIPS 66", nullptr, {{228, 108, 22, 255}, {228, 108, 22, 255}, {20, 20, 22, 255}, {228, 108, 22, 255}, {20, 20, 22, 255}}, {3, 3, 3, 3, 3}, 0},
-    {"Cities Service Oil Co.", "CITIES SERVICE", nullptr, {{16, 78, 48, 255}, {236, 236, 228, 255}, {16, 78, 48, 255}, {236, 236, 228, 255}, {16, 78, 48, 255}}, {3, 3, 2, 2, 3}, 0},
-    {"The Pure Oil Co.", "PURE OIL COMPANY", nullptr, {{22, 42, 108, 255}, {22, 42, 108, 255}, {22, 42, 108, 255}, {22, 42, 108, 255}, {238, 238, 232, 255}}, {4, 3, 1, 1, 1}, 0},
-    {"Socony-Vacuum Oil Co. (Wadhams Division)", "MOBILGAS", nullptr, {{200, 26, 22, 255}, {200, 26, 22, 255}, {200, 26, 22, 255}, {238, 238, 232, 255}, {26, 46, 120, 255}}, {1, 1, 4, 4, 6}, 0},
-    {"Bowman Dairy Co. (milk)", "BOWMAN DAIRY COMPANY", nullptr, {{240, 240, 234, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {184, 28, 26, 255}}, {3, 3, 0, 0, 0}, MARK_MILK},
-    {"The Borden Co. (milk)", "BORDEN'S", nullptr, {{238, 204, 92, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {190, 30, 26, 255}}, {1, 1, 0, 0, 3}, MARK_MILK}};
-// A wrecker. Colours: the cab and body, the crane, -, the lettering. a: on the doors; b: along the body.
+    {"AFTER an oil company's: white, red stripe, blue words", "GASOLINE - MOTOR OILS", nullptr, {{236, 236, 230, 255}, {236, 236, 230, 255}, {190, 28, 24, 255}, {236, 236, 230, 255}, {26, 50, 132, 255}}, {8, 8, 8, 8, 8}, 0},
+    {"AFTER an oil company's: green, white band, red words", "GASOLINE", nullptr, {{22, 80, 44, 255}, {22, 80, 44, 255}, {22, 80, 44, 255}, {236, 236, 226, 255}, {190, 28, 24, 255}}, {5, 5, 4, 4, 4}, 0},
+    {"AFTER an oil company's: yellow tank, red cab", "GASOLINE", nullptr, {{196, 28, 22, 255}, {242, 198, 34, 255}, {242, 198, 34, 255}, {242, 198, 34, 255}, {196, 28, 22, 255}}, {4, 4, 3, 3, 3}, 0},
+    {"AFTER an oil company's: red, white words", "PETROLEUM PRODUCTS", nullptr, {{192, 22, 20, 255}, {192, 22, 20, 255}, {192, 22, 20, 255}, {192, 22, 20, 255}, {240, 240, 234, 255}}, {4, 4, 4, 4, 4}, 0},
+    {"AFTER an oil company's: orange, black words", "GASOLINE", nullptr, {{228, 108, 22, 255}, {228, 108, 22, 255}, {20, 20, 22, 255}, {228, 108, 22, 255}, {20, 20, 22, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"AFTER an oil company's: white tank, green cab", "MOTOR OILS", nullptr, {{16, 78, 48, 255}, {236, 236, 228, 255}, {16, 78, 48, 255}, {236, 236, 228, 255}, {16, 78, 48, 255}}, {3, 3, 2, 2, 3}, 0},
+    {"AFTER an oil company's: dark blue, white words", "FUEL OIL - KEROSENE", nullptr, {{22, 42, 108, 255}, {22, 42, 108, 255}, {22, 42, 108, 255}, {22, 42, 108, 255}, {238, 238, 232, 255}}, {4, 3, 1, 1, 1}, 0},
+    {"AFTER an oil company's: red, white band, blue words", "GASOLINE", nullptr, {{200, 26, 22, 255}, {200, 26, 22, 255}, {200, 26, 22, 255}, {238, 238, 232, 255}, {26, 46, 120, 255}}, {1, 1, 4, 4, 6}, 0},
+    {"MADE UP: gasoline, aluminium tank and blue cab", "GASOLINE", nullptr, {{28, 44, 96, 255}, {190, 194, 198, 255}, {28, 44, 96, 255}, {190, 194, 198, 255}, {28, 44, 96, 255}}, {2, 2, 3, 3, 2}, 0},
+    {"MADE UP: fuel oil, black", "FUEL OIL", nullptr, {{28, 28, 30, 255}, {30, 30, 32, 255}, {30, 30, 32, 255}, {30, 30, 32, 255}, {232, 222, 184, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"REAL: Bowman Dairy Co. (milk)", "BOWMAN DAIRY COMPANY", nullptr, {{240, 240, 234, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {184, 28, 26, 255}}, {3, 3, 0, 0, 0}, MARK_MILK},
+    {"AFTER a dairy's milk tank: yellow cab, bright tank", "MILK", nullptr, {{238, 204, 92, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {204, 208, 212, 255}, {190, 30, 26, 255}}, {1, 1, 2, 2, 3}, MARK_MILK}};
+// A wrecker. Colours: the cab and body, the crane, -, the lettering. a: on the doors; b: along the body. (No garage's or station's name: one made up, three
+// after the colours of oil companies' service stations.)
 static const Paint WRECKER_PAINTS[] = {
-    {"a garage's, blue", nullptr, "DAY & NIGHT TOWING", {{28, 40, 92, 255}, {28, 40, 92, 255}, {0, 0, 0, 255}, {232, 200, 80, 255}, {0, 0, 0, 255}}, {4, 4, 4, 4, 4}, 0},
-    {"a Standard Service station's", "STANDARD", "SERVICE", {{236, 236, 230, 255}, {190, 28, 24, 255}, {0, 0, 0, 255}, {26, 50, 132, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
-    {"a Sinclair station's", "SINCLAIR", "SERVICE", {{22, 80, 44, 255}, {190, 28, 24, 255}, {0, 0, 0, 255}, {236, 236, 226, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0},
-    {"a Texaco station's", "TEXACO", "SERVICE", {{192, 22, 20, 255}, {192, 22, 20, 255}, {0, 0, 0, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0}};
+    {"MADE UP: blue, yellow words", "GARAGE", "DAY & NIGHT TOWING", {{28, 40, 92, 255}, {28, 40, 92, 255}, {0, 0, 0, 255}, {232, 200, 80, 255}, {0, 0, 0, 255}}, {4, 4, 4, 4, 4}, 0},
+    {"AFTER a station's: white, red crane, blue words", "SERVICE", "24 HOUR TOWING", {{236, 236, 230, 255}, {190, 28, 24, 255}, {0, 0, 0, 255}, {26, 50, 132, 255}, {0, 0, 0, 255}}, {3, 3, 3, 3, 3}, 0},
+    {"AFTER a station's: green, red crane, white words", "GARAGE", "WRECKER SERVICE", {{22, 80, 44, 255}, {190, 28, 24, 255}, {0, 0, 0, 255}, {236, 236, 226, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0},
+    {"AFTER a station's: red, white words", "TOWING", "24 HOUR SERVICE", {{192, 22, 20, 255}, {192, 22, 20, 255}, {0, 0, 0, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}}, {2, 2, 2, 2, 2}, 0}};
 static int text_len(const char* q) { int n = 0; while (q && q[n]) n++; return n; }
 static Col tone(Col a, Col b, double t) { return Col{(u8)(a.r + (b.r - a.r) * t + 0.5), (u8)(a.g + (b.g - a.g) * t + 0.5), (u8)(a.b + (b.b - a.b) * t + 0.5), 255}; }
 static double text_width(const char* text, double h, double gap) { const double u = h / 6; double W = -gap * u, w; for (const char* q = text; *q; q++) { glyph(*q, w); W += (w + gap) * u; } return W; }
-// What a painted vehicle is built into: its body; the firm's name in strokes; the same as bands, one for each line, of the tone that the strokes and the paint
-// between them make from far off (as the freight cars' stencilling goes over into pale patches); and a semi's trailer. The names may be left out.
+// What a painted vehicle is built into: its body; its words in strokes; the same as bands, one for each line, of the tone that the strokes and the paint
+// between them make from far off (as the freight cars' stencilling goes over into pale patches); and a semi's trailer. The words may be left out.
 struct Out { MeshBuilder* body; MeshBuilder* strokes; MeshBuilder* bands; MeshBuilder* trailer; };
-// A line of a name on both sides of a body whose sides stand upright at half-width x: h high (less, if it would be longer than `room`), about the height ym,
+// A line of words on both sides of a body whose sides stand upright at half-width x: h high (less, if it would be longer than `room`), about the height ym,
 // centred on zc along the body.
 static void name_line(const Out& o, double x, const char* text, double zc, double ym, double h, double room, Col letter, Col ground, double gap = 1.3) {
     if (!text || !*text) return;
@@ -558,7 +575,7 @@ static void shades(Col body, Col roof, int L, Col* band) {                      
 static const Col V_RED = {180, 22, 18, 255};
 // A panel delivery of about 1948 (the makers' one-ton panels and the express companies' bodies on such a chassis: the size of a Chevrolet 3800, on a
 // wheelbase of 131 in here): the trucks' front (truck_front), and behind it a closed body as wide as the cab with its roof a little higher, two doors with a
-// window each at the back, the rear mudguards standing out. The name along the body above the mudguards.
+// window each at the back, the rear mudguards standing out. Its words along the body above the mudguards.
 static void panel_build(const Out& o, const Paint& p) {
     MeshBuilder& mb = *o.body;
     const double hl = V_HALF[V_PANEL], k = 1.06, zn = -hl + 0.13 * k; const Col c = p.c[0];
@@ -581,7 +598,7 @@ static void panel_build(const Out& o, const Paint& p) {
         mudguard(mb, sx, xs - 0.02, xs + 0.075, rr, 5, 0.38, 0.06, c);
         wheel(mb, zr, 0.40, sx, xs + 0.085);
         tail_lamp(mb, sx * 0.72, 0.72, ze + 0.004, 0.05);
-        if (p.mark & MARK_DIAMOND) { const double x = sx * (xs + 0.014), zc = zn + 2.19 * k; faceq(mb, V3{x, 0.88, zc - 0.20}, V3{x, 0.68, zc}, V3{x, 0.88, zc + 0.20}, V3{x, 1.08, zc}, V_RED, V3{(double)sx, 0, 0}); }      // the express company's red diamond, on the doors
+        if (p.mark & MARK_DIAMOND) { const double x = sx * (xs + 0.014), zc = zn + 2.19 * k; faceq(mb, V3{x, 0.88, zc - 0.20}, V3{x, 0.68, zc}, V3{x, 0.88, zc + 0.20}, V3{x, 1.08, zc}, V_RED, V3{(double)sx, 0, 0}); }      // a plain red diamond on the doors (the express agency's; nothing lettered in it)
     }
     bumper(mb, 0.90, 0.42, 0.54, hl, 1, V_CHROME);
     box(mb, V3{-0.45, 0.30, zb}, V3{0.45, 0.47, ze - 0.10}, V_DARK);
@@ -618,10 +635,6 @@ static void walkin_build(const Out& o, const Paint& p) {
         patch(mb, sx, 0.988, 0.42, -1.58, 0.52, 0, PI, 6, V_DARK);                 // the front wheel's arch
         wheel(mb, -1.58, 0.40, sx, 0.995); wheel(mb, 1.25, 0.40, sx, 0.93);
         head_lamp(mb, sx * 0.64, 0.80, -2.486, 0.085); tail_lamp(mb, sx * 0.78, 0.80, 2.474, 0.05);
-        if (p.mark & MARK_BALLOONS) {                                               // the bakery's three balloons, under its name
-            static const Col BL[3] = {{200, 30, 28, 255}, {240, 198, 40, 255}, {40, 70, 160, 255}};
-            for (int j = 0; j < 3; j++) patch(mb, sx, 0.992, 1.12, 0.63 + 0.42 * (j - 1), 0.13, 0, 2 * PI, 9, BL[j]);
-        }
     }
     bumper(mb, 0.86, 0.40, 0.52, -hl, -1, V_CHROME); bumper(mb, 0.88, 0.42, 0.54, hl, 1, V_CHROME);
     box(mb, V3{-0.50, 0.26, -2.20}, V3{0.50, 0.44, 2.30}, V_DARK);
@@ -631,7 +644,7 @@ static void walkin_build(const Out& o, const Paint& p) {
 }
 // A milk van: the Divco Model U of 1937 on (the dairies' stand-up delivery truck, here the insulated milk body, on the wheelbase of 100 3/4 in): a short
 // snub bonnet between two round mudguards, an upright windscreen in two panes right across a tall narrow body, a folding door each side at the front, where
-// the driver stands, the sides and the back closed, the roof rising from above the windscreen. The dairy's name on the sides.
+// the driver stands, the sides and the back closed, the roof rising from above the windscreen. Its words on the sides.
 static void milk_build(const Out& o, const Paint& p) {
     MeshBuilder& mb = *o.body; const double hl = V_HALF[V_MILK];
     static const double B[][11] = {
@@ -706,8 +719,7 @@ static void ambulance_build(const Out& o, const Paint& p) {
 }
 // A tank truck: a two-ton truck of 1946-50 with a tank of about 1,300 gallons in three compartments, of the kind the Heil Co. of Milwaukee and others built
 // for the oil companies' local deliveries: an oval tank with dished heads, a lid for each compartment on top, a plate along each side over the wheels, a
-// cabinet for the faucets and the hose across the back. The company's name along the tank's waist. (mark MARK_MILK: a dairy's milk tank, bright metal,
-// one lid.)
+// cabinet for the faucets and the hose across the back. Its words along the tank's waist. (mark MARK_MILK: a dairy's milk tank, bright metal, one lid.)
 static void tank_build(const Out& o, const Paint& p) {
     MeshBuilder& mb = *o.body; const double hl = V_HALF[V_TANK], k = 1.2, zn = -hl + 0.13 * k; const Col cab = p.c[0], tank = p.c[1];
     const double zb = truck_front(mb, zn, k, cab, 0.48, false, 0), z0 = zb + 0.16, z1 = hl - 0.42, ym = 1.64;
@@ -741,8 +753,8 @@ static void tank_build(const Out& o, const Paint& p) {
 }
 // A wrecker: a ton-and-a-half truck of 1946-50 with a twin-boom crane of the Ernest Holmes Co. of Chattanooga's kind (its W-35, made from 1931 until the
 // 525 replaced it in 1950) on a panel body: a mast behind the cab with the winch at its foot, two booms from the mast's foot up over the back, each with
-// its stay and its cable down to the sling that hangs across the tail, the body's sides flat over double wheels. The station's name on the doors, the
-// service along the body.
+// its stay and its cable down to the sling that hangs across the tail, the body's sides flat over double wheels. A word on the doors, its service along
+// the body.
 static void wrecker_build(const Out& o, const Paint& p) {
     MeshBuilder& mb = *o.body; const double hl = V_HALF[V_WRECKER], k = 1.12, zn = -hl + 0.13 * k; const Col c = p.c[0], crane = p.c[1], steel = {58, 58, 60, 255};
     const double zb = truck_front(mb, zn, k, c, 0.44, false, 0), z0 = zb + 0.08, z1 = hl - 0.30, zr = 1.80, xs = 1.04;
@@ -769,8 +781,8 @@ static void wrecker_build(const Out& o, const Paint& p) {
 // The semi's trailer: a van of aluminium sheet, its front corners rounded off in plan, a band of the tractor's colour
 // along it. Built about its kingpin (the origin; -z forward): z0 is where the vehicle's middle lies in that frame, and the
 // figures are the ones it had as part of the one mesh, measured from that middle, so that straight behind its tractor it
-// stands exactly where it did. (not yet published) In a firm's paint: its sides, the band and the roof in the paint's colours, the firm's name along the
-// sides above the band (the first paint is the plain one, as it was).
+// stands exactly where it did. (not yet published) In a paint: its sides, the band and the roof in the paint's colours, its words along the sides above
+// the band (the first paint is the plain one, as it was).
 static void trailer_build(const Out& o, const Paint& p) {
     MeshBuilder& mb = *o.trailer;
     const Col c = p.c[2], alu = p.c[1], roof = p.c[4];
@@ -832,7 +844,7 @@ static void painted_build(int kind, const Paint& p, const Out& o) {
     else if (kind == V_TANK) tank_build(o, p);
     else if (kind == V_WRECKER) wrecker_build(o, p);
 }
-// a standing delivery van as part of a larger mesh (a kerb's): at o, facing fwd, a panel delivery or a walk-in van in a paint of the town it stands in
+// a standing delivery van as part of a larger mesh (a kerb's): at o, facing fwd, a panel delivery or a walk-in van in a paint met where it stands
 void van_emit(MeshBuilder& mb, V3 o, V3 fwd, int pick, double z) {
     const int kind = hash2(pick, 311) < 0.6 ? V_PANEL : V_WALKIN, region = region_of(line_route(), z);
     int n; const Paint* p = paints_of(kind, n);
@@ -1195,7 +1207,7 @@ Traffic* traffic_create(const World& w) {
     for (int k = 0; k < V_KINDS; k++) {
         int np; const Paint* pp = paints_of(k, np);
         t->mesh[k] = np ? Mesh{} : vehicle_mesh(k); t->glow[k] = vehicle_glow(k, k == V_SEMI ? 1 : 0); t->beacon[k] = k == V_POLICE || k == V_FIRE || k == V_AMBULANCE ? beacon_glow() : Mesh{};
-        for (int j = 0; j < np; j++) {                                              // a kind with paints: its body, its name near by and from far off, and a semi's trailer, in each
+        for (int j = 0; j < np; j++) {                                              // a kind with paints: its body, its words near by and from far off, and a semi's trailer, in each
             MeshBuilder body, strokes, bands, trailer; const int at = paint_slot(k, j);
             painted_build(k, pp[j], Out{&body, &strokes, &bands, &trailer});
             t->painted[at] = body.finish(); t->strokes[at] = strokes.finish(); t->bands[at] = bands.finish(); t->trailers[at] = trailer.finish();
@@ -1470,7 +1482,7 @@ const Mesh& traffic_mesh(const Traffic& t, int i) {
     return t.bus[l];
 }
 bool traffic_is_bus(const Traffic& t, int i) { return t.cars[i].kind == V_BUS; }
-// (not yet published) The firm's name on a vehicle's sides, or on its trailer's: strokes within 70 m of the eye, where a letter is some pixels high; beyond, one
+// (not yet published) The words on a vehicle's sides, or on its trailer's: strokes within 70 m of the eye, where a letter is some pixels high; beyond, one
 // band for each line (a letter is then under four pixels and its strokes under one: they would only glitter).
 const double LETTERING_NEAR = 70;
 const Mesh* traffic_lettering(const Traffic& t, int i, double away, bool* trailer) {

@@ -76,8 +76,8 @@ bool traffic_trailer(const Traffic& t, int i, V3 pos, V3 fwd, bool tilted, Place
 const Mesh& traffic_trailer_mesh(const Traffic& t, bool glow, int i = -1);      // (i: whose trailer, for its paint)
 int traffic_tool_semi(Traffic& t, int path, int dir, double d);      // for the tools: a semi alone on a street
 // (not yet published) The kinds of 1950's streets added to the first twelve (src/traffic.cpp: two delivery vans, a milk van, an ambulance, a tank truck, a wrecker),
-// each in the paints of firms that ran them, and the trailer trucks' paints. traffic_lettering: what is drawn over vehicle i's body, or over its trailer (*trailer
-// true: at the trailer's place): the firm's name in strokes while the eye is near (`away` metres off), each line as one band of its tone beyond; nullptr: none.
+// each in several paints, and the trailer trucks' paints. traffic_lettering: what is drawn over vehicle i's body, or over its trailer (*trailer
+// true: at the trailer's place): its words in strokes while the eye is near (`away` metres off), each line as one band of its tone beyond; nullptr: none.
 const Mesh* traffic_lettering(const Traffic& t, int i, double away, bool* trailer);
 // For the tools: how many kinds there are and a kind's name; how many paints a kind has (0: it has none of its own) and a paint's name; the triangles of a kind
 // in a paint (part 0 its body, or a semi's tractor; 1 its lettering in strokes; 2 in bands; 3 a semi's trailer); a vehicle's kind and paint; and a vehicle of a

@@ -3371,7 +3371,7 @@ void sim_draw(int w, int h) {
         const Placement vp = {pos, right, cross(right, tilt), tilt * -1.0};
         draw(v, traffic_mesh(*g->traffic, i), vp, false);
         Placement tp; const bool semi = traffic_trailer(*g->traffic, i, pos, fwd, true, tp); if (semi) draw(v, traffic_trailer_mesh(*g->traffic, false, i), tp, false);      // a semi's trailer, turned about its coupling
-        bool onTrailer; if (const Mesh* name = traffic_lettering(*g->traffic, i, length(pos - eye), &onTrailer)) draw(v, *name, onTrailer && semi ? tp : vp, false);      // its firm's name, on its sides or its trailer's
+        bool onTrailer; if (const Mesh* name = traffic_lettering(*g->traffic, i, length(pos - eye), &onTrailer)) draw(v, *name, onTrailer && semi ? tp : vp, false);      // its words, on its sides or its trailer's
     }
     SIM_DRAW_PART = 6;
     struct Item { const Mesh* m; Placement p; double d; };
