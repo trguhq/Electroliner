@@ -7,7 +7,9 @@ Réalisé avec l’aide de l’IA générative. Les bâtiments sont reconstitué
 vues aériennes, à des degrés divers d’(in)exactitude. Les modèles actuels des monuments sont provisoires et seront améliorés
 autant que possible. Le but est de s’approcher de l’expérience du train, pas de réaliser un modèle parfait.
 
-Gratuit, librement modifiable pour votre propre usage (selon la licence GPL), et gratuit pour toujours. Par amour de l’Electroliner.
+Gratuit, librement modifiable pour votre propre usage non commercial (selon la licence Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), et gratuit pour toujours. Par amour de l’Electroliner.
+
+Les marques et noms commerciaux qui apparaissent n’impliquent aucun lien avec les titulaires actuels de ces marques. Sans affiliation avec l’Illinois Railway Museum.
 
 Vous pouvez envoyer vos suggestions et corrections à suggest@electroliner.dev
 

@@ -7,7 +7,9 @@ Feito com o uso de IA generativa. As construções foram reconstituídas a parti
 com graus variados de (im)precisão. Os modelos atuais dos pontos de referência são provisórios e serão melhorados
 na medida do possível. A ideia aqui é chegar perto da experiência do trem, não fazer um modelo perfeito.
 
-Grátis para jogar, livre para modificar para seus próprios fins (conforme a licença GPL), sempre grátis. Por amor ao Electroliner.
+Grátis para jogar, livre para modificar para seus próprios fins não comerciais (conforme a licença Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), sempre grátis. Por amor ao Electroliner.
+
+As marcas e os nomes comerciais que aparecem não implicam nenhuma relação com os atuais titulares dessas marcas. Sem afiliação com o Illinois Railway Museum.
 
 Sugestões e correções podem ser enviadas para suggest@electroliner.dev
 

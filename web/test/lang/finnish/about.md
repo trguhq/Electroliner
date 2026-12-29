@@ -7,7 +7,9 @@ Toteutuksessa on käytetty generatiivista tekoälyä. Rakennukset on rekonstruoi
 vaihtelevalla tarkkuudella (tai epätarkkuudella). Maamerkkien nykyiset mallit ovat väliaikaisia, ja niitä parannetaan
 mahdollisuuksien mukaan. Tarkoitus on päästä lähelle junamatkan tunnelmaa, ei tehdä täydellistä mallia.
 
-Ilmainen pelata, vapaasti muokattavissa omiin tarkoituksiin (GPL-lisenssin ehdoin), aina ilmainen. Rakkaudesta Electrolineriin.
+Ilmainen pelata, vapaasti muokattavissa omiin ei-kaupallisiin tarkoituksiin (Creative Commons -lisenssin [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ehdoin), aina ilmainen. Rakkaudesta Electrolineriin.
+
+Tavaramerkit ja yritysten nimet eivät merkitse minkäänlaista yhteyttä tavaramerkkien nykyisiin haltijoihin. Ei yhteyttä Illinois Railway Museumiin.
 
 Ehdotukset ja korjaukset voi lähettää osoitteeseen suggest@electroliner.dev
 

@@ -7,7 +7,9 @@ Det er brukt generativ KI. Bygningene er rekonstruert ut fra offentlige registre
 varierende grad av (u)nøyaktighet. Modellene av landemerkene er foreløpige og blir bedre etter hvert som det
 lar seg gjøre. Poenget er å komme nær opplevelsen av toget, ikke å lage en perfekt modell.
 
-Gratis å spille, fritt å endre til eget bruk (på vilkårene i GPL-lisensen), alltid gratis. Av kjærlighet til Electroliner.
+Gratis å spille, fritt å endre til eget ikke-kommersielt bruk (på vilkårene i Creative Commons-lisensen [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), alltid gratis. Av kjærlighet til Electroliner.
+
+Varemerker og firmanavn innebærer ingen forbindelse med dagens varemerkeinnehavere. Ikke tilknyttet Illinois Railway Museum.
 
 Forslag og rettelser kan sendes til suggest@electroliner.dev
 

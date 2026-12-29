@@ -16,7 +16,6 @@ window.ElWords = {
   "time.pm_card": "午後{time}",
   "time.am_alone": "午前",
   "time.pm_alone": "午後",
-  "title.simulator": "Chicago North Shore & Milwaukee シミュレーター",
   "title.start": "スタート",
   "title.settings": "設定",
   "title.help": "ヘルプ",
