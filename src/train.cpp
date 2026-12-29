@@ -1137,8 +1137,7 @@ static void cab_gauge(MeshBuilder& mb, MeshBuilder& gb, const CabFrame& F, int k
         for (int v = 200; v <= 600; v += 200) label(gauge_angle(0, v), ra - 0.20 * R, cab_num(v, buf), 0.122 * R, 0.0012, ink);
         for (int v = 100; v <= 700; v += 200) label(gauge_angle(0, v), ra + 0.105 * R, cab_num(v, buf), 0.050 * R, 0.00045, ink);
         label(gauge_angle(0, 0) + 2 * DEG, ra - 0.135 * R, "0", 0.050 * R, 0.00045, ink); label(gauge_angle(0, 800) - 3 * DEG, ra - 0.135 * R, "800", 0.050 * R, 0.00045, ink);
-        words(0, 0.17 * R, "AMPERES", 0.074 * R, 0.0006, ink);
-        words(0, 0.90 * R, "WESTINGHOUSE", 0.030 * R, 0.00028, rgb(0.25, 0.25, 0.25));
+        words(0, 0.17 * R, "AMPERES", 0.074 * R, 0.0006, ink);      // (no maker's name on any instrument: docs/DATA.md, "Names and emblems still in use taken off")
         for (int sd = -1; sd <= 1; sd += 2) for (int k = 0; k < 2; k++) gb.quad(D.at(sd * 0.50 * R - 0.17 * R, (-0.02 - 0.12 * k) * R, Z1), D.at(sd * 0.50 * R + 0.17 * R, (-0.02 - 0.12 * k) * R, Z1), D.at(sd * 0.50 * R + 0.17 * R, (-0.005 - 0.12 * k) * R, Z1), D.at(sd * 0.50 * R - 0.17 * R, (-0.005 - 0.12 * k) * R, Z1), rgb(0.55, 0.54, 0.50));     // the maker's small print
         stud(-0.55 * R, -0.42 * R, 0.055 * R); stud(0.55 * R, -0.42 * R, 0.055 * R);
         {   // the movement's black cover: a dome round the pivot, spreading to the rim below
@@ -1167,8 +1166,7 @@ static void cab_gauge(MeshBuilder& mb, MeshBuilder& gb, const CabFrame& F, int k
             else label(gauge_angle(1, v), 0.655 * R, cab_num(v, buf), 0.068 * R, 0.00045, scale(fig, 0.9));
         }
         words(0, 0.30 * R, "MPH", 0.062 * R, 0.0005, mark, 3.0);
-        { const double rr = 0.072 * R; V3 c = D.at(0, -0.31 * R, Z1); for (int k = 0; k < 12; k++) { double a = 2 * PI * k / 12, b = 2 * PI * (k + 1) / 12; gb.quad(c + (D.r * m_cos(a) + D.u * m_sin(a)) * rr, c + (D.r * m_cos(b) + D.u * m_sin(b)) * rr, c + (D.r * m_cos(b) + D.u * m_sin(b)) * (rr * 0.82), c + (D.r * m_cos(a) + D.u * m_sin(a)) * (rr * 0.82), scale(fig, 0.8)); } }     // the maker's round mark, and his name either side
-        cab_text(gb, D.at(-0.10 * R, -0.325 * R, Z1), D.r, D.u, "GENERAL", 0.030 * R, 0.00028, scale(mark, 0.7), 1); cab_text(gb, D.at(0.10 * R, -0.325 * R, Z1), D.r, D.u, "ELECTRIC", 0.030 * R, 0.00028, scale(mark, 0.7), -1);
+        { const double rr = 0.072 * R; V3 c = D.at(0, -0.31 * R, Z1); for (int k = 0; k < 12; k++) { double a = 2 * PI * k / 12, b = 2 * PI * (k + 1) / 12; gb.quad(c + (D.r * m_cos(a) + D.u * m_sin(a)) * rr, c + (D.r * m_cos(b) + D.u * m_sin(b)) * rr, c + (D.r * m_cos(b) + D.u * m_sin(b)) * (rr * 0.82), c + (D.r * m_cos(a) + D.u * m_sin(a)) * (rr * 0.82), scale(fig, 0.8)); } }     // a plain ring where the maker's mark is (his name is not lettered)
         for (int k = 0; k < 2; k++) { double y = (-0.62 - 0.075 * k) * R, hw = (0.24 - 0.06 * k) * R; gb.quad(D.at(-hw, y, Z1), D.at(hw, y, Z1), D.at(hw, y + 0.012 * R, Z1), D.at(-hw, y + 0.012 * R, Z1), scale(mark, 0.32)); }      // the small print
         GAUGE_LEN[1] = 0.90 * R;
     } else {
@@ -1177,9 +1175,6 @@ static void cab_gauge(MeshBuilder& mb, MeshBuilder& gb, const CabFrame& F, int k
         arc(-135 * DEG, 135 * DEG, r1 - 0.0003, r1 + 0.0003, ink, 36);
         for (int v = 0; v <= top; v += 5) { bool ten = v % 10 == 0; tick(gauge_angle(kind, v), ten ? 0.79 * R : 0.845 * R, r1, ten ? 0.0010 : 0.0006, ink); }
         for (int v = 10; v <= top; v += 20) { if (v > top - 25) v = top; label(gauge_angle(kind, v), 0.60 * R, cab_num(v, buf), 0.122 * R, 0.0010, ink); }
-        words(0, 0.27 * R, "WESTINGHOUSE", 0.066 * R, 0.0005, ink); words(0, 0.155 * R, "AIR BRAKE COMPANY", 0.036 * R, 0.0003, ink);
-        { const double q[3][2] = {{-0.15, -0.20}, {0.15, -0.20}, {0, -0.46}}; for (int k = 0; k < 3; k++) { V3 a = D.at(q[k][0] * R, q[k][1] * R, Z1), b = D.at(q[(k + 1) % 3][0] * R, q[(k + 1) % 3][1] * R, Z1), d = normalize(b - a), t = cross(D.n, d) * 0.0003; gb.quad(a - t, b - t, b + t, a + t, ink); } }      // the maker's triangle
-        words(0, -0.29 * R, "W", 0.07 * R, 0.0004, ink);
         stud(-0.25 * R, 0, 0.045 * R); stud(0.25 * R, 0, 0.045 * R);
         if (kind == 2) words(0, -0.63 * R, "MAIN RES.", 0.05 * R, 0.0004, ink);
         else { words(0, -0.575 * R, "RED-CYLINDER", 0.042 * R, 0.00035, ink); words(0, -0.675 * R, "BLACK-BRAKE PIPE", 0.042 * R, 0.00035, ink); }
@@ -1286,7 +1281,7 @@ static Mesh build_cab(Mesh* dials) {
             cab_rbox(mb, T, 0, 0.234, 0, 0.190, 0, 0.085, 0.014, 0.004, rgb(0.07, 0.07, 0.075), 0.75, 0.42, &R.wr[0]);
             cab_rbox(mb, T, 0.028, 0.214, 0.013, 0.177, 0.085, 0.0865, 0.004, 0.0004, rgb(0.80, 0.66, 0.14), 0.8, 0.8);
             const CabFrame TL = T.moved(0.121, 0, 0.0873);
-            cab_text(mb, TL.at(0, 0.141), T.r, T.u, "TRANPHONE", 0.016, 0.0021, ink); cab_text(mb, TL.at(0, 0.105), T.r, T.u, "600 VOLTS", 0.016, 0.0021, ink);
+            cab_text(mb, TL.at(0, 0.141), T.r, T.u, "TELEPHONE", 0.016, 0.0021, ink); cab_text(mb, TL.at(0, 0.105), T.r, T.u, "600 VOLTS", 0.016, 0.0021, ink);
             mb.quad(TL.at(-0.090, 0.065), TL.at(0.090, 0.065), TL.at(0.090, 0.089), TL.at(-0.090, 0.089), rgb(0.86, 0.85, 0.80));
             cab_text(mb, TL.at(0, 0.0735, 0.0003), T.r, T.u, "PULL HEAT AND LIGHT BUS SWITCH", 0.0068, 0.0008, ink, 0, 1.1);
             cab_text(mb, TL.at(0, 0.031), T.r, T.u, "BEFORE OPENING COVER", 0.0105, 0.0013, ink, 0, 1.1);
@@ -1452,7 +1447,7 @@ static Mesh build_cab(Mesh* dials) {
         n = cab_rrect(pt, -0.153, -0.171, 0.153, 0.171, 0.068, 4);
         cab_slab(mb, Cf, pt, n, top - 0.058, top, 0.018, creamHi, creamHi, scale(cream, 0.9), scale(cream, 0.66));
         const CabFrame Sd = {Cf.at(0, 0.158, 0), ar * -1.0, up, ah};                                                             // its side toward the seat
-        cab_rbox(mb, Sd, -0.055, 0.055, top - 0.255, top - 0.205, 0, 0.0015, 0.003, 0.0005, alu, 0.8, 0.7); cab_text(mb, Sd.at(0, top - 0.048, 0.0138), Sd.r, Sd.u, "WESTINGHOUSE", 0.015, 0.0019, scale(cream, 0.70));
+        cab_rbox(mb, Sd, -0.055, 0.055, top - 0.255, top - 0.205, 0, 0.0015, 0.003, 0.0005, alu, 0.8, 0.7);      // (the plate is blank, and the cap carries no name)
         for (int k = 0; k < 4; k++) cab_screw(mb, Sd.at(k & 1 ? 0.085 : -0.085, k & 2 ? top - 0.14 : 0.10, 0.0005), Sd.r, Sd.u, 0.005, scale(cream, 0.9), 0.6 * k);
         const CabFrame Tp = Cf.moved(0, 0, top);
         { const double pr[][2] = {{0.052, 0}, {0.050, 0.012}, {0.036, 0.022}, {0.030, 0.050}, {0, 0.052}}; const Col cs[] = {scale(creamHi, 0.8), creamHi, scale(creamHi, 0.9), creamHi, creamHi}; cab_lathe(mb, Tp.at(0.020, 0.030), Tp.r, Tp.u, Tp.n, pr, cs, 5, 16); }      // the handle's boss

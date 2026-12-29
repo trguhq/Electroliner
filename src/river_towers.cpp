@@ -885,8 +885,10 @@ const double JB = 14.35, JT = 10.95, JDR = 8.5;
 // the corner temples: centred 3.9 m in from both faces, their base 6.1 m square, the colonnade's 4.6 m
 const double JK_U = JU - 3.9, JK_V = JV - 3.9;
 // Floodlit after dark (the Tribune's photograph of 1929, a photograph of about 1935): the tower from its base up, the belvedere and
-// the dome the brightest. 1950 not verified: lit by the skyline's rule (FLOODLIT). The sign (SIGN): ASSUMED in form and place.
-const bool FLOODLIT = true, SIGN = true;
+// the dome the brightest. 1950 not verified: lit by the skyline's rule (FLOODLIT). The sign (SIGN): ASSUMED in form and place,
+// and NOT DRAWN since 29 December 2026, letters and frame (the owner's rule: no name that is still someone's today;
+// docs/DATA.md, "Names and emblems still in use taken off").
+const bool FLOODLIT = true, SIGN = false;
 const Col J_TC = K(0.635, 0.57, 0.47), J_TCL = K(0.675, 0.61, 0.51), J_LIME = K(0.58, 0.57, 0.54), J_GREEN = K(0.19, 0.29, 0.24),
           J_DOMEC = K(0.50, 0.47, 0.42), J_TAR = K(0.24, 0.23, 0.22), J_BRONZE = K(0.23, 0.19, 0.13), J_SASH = K(0.13, 0.13, 0.13),
           J_STEEL = K(0.20, 0.20, 0.21), J_BULB = rgb(0.98, 0.94, 0.80, 0.03), J_SIGNBACK = K(0.30, 0.30, 0.31);

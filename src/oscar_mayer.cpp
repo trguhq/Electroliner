@@ -307,7 +307,7 @@ void frame_face(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, co
 // The buildings on Scott Street
 // ============================================================================================================================
 // The corner building (A) at Sedgwick and Scott, on the site of the shop of 1888: three storeys. Its front on Sedgwick as in the
-// 1930 photograph, the ground storey painted dark and lettered OSCAR / MAYER / & CO. in white under four gooseneck lamps, the
+// 1930 photograph, the ground storey painted dark and lettered OSCAR / MAYER / & CO. in white (here: MEAT / PACKING / CO.) under four gooseneck lamps, the
 // storeys over it of buff brick with two oriels; its side on Scott Street common brick with rows of windows (1980).
 void corner_building(MeshBuilder& mb) {
     const Wall wf = wall_out(WU, SV, WU, AN, -1, 0);                          // the front on Sedgwick, s from Scott northward
@@ -318,9 +318,11 @@ void corner_building(MeshBuilder& mb) {
         holed(mb, wf, 0, L, 0.55, A_G, h, 4, PAINT);
         window(mb, wf, h[0], 0.25, 1, 2, DOOR, PAINT, IRON, 0.05);
         for (int i = 1; i < 4; i++) window(mb, wf, h[i], 0.2, 2, 2, glass(900 + i, 1, 0.45), PAINT, IRON, 0.05);
-        letters(mb, wf, 6.3, 3.45, "OSCAR", 0.82, 0.16, 1.5, WHITE, 0.03);
-        letters(mb, wf, 6.3, 2.35, "MAYER", 0.82, 0.16, 1.5, WHITE, 0.03);
-        letters(mb, wf, 6.3, 1.25, "& CO.", 0.82, 0.16, 1.5, WHITE, 0.03);
+        // (the firm's name, on three lines, is still in use and is not lettered on the plant: plain words of its trade stand where
+        // it stood, here and on the main block and the wing. docs/DATA.md, "Names and emblems still in use taken off")
+        letters(mb, wf, 6.3, 3.45, "MEAT", 0.82, 0.16, 1.5, WHITE, 0.03);
+        letters(mb, wf, 6.3, 2.35, "PACKING", 0.82, 0.16, 1.5, WHITE, 0.03);
+        letters(mb, wf, 6.3, 1.25, "CO.", 0.82, 0.16, 1.5, WHITE, 0.03);
         if (CLOSE) for (int i = 0; i < 4; i++) {                              // the gooseneck lamps over the name
             const double s = 2.4 + i * 2.6;
             block(mb, wf, s - 0.03, s + 0.03, 4.25, 4.31, 0, 0.62, IRON, true);
@@ -499,7 +501,7 @@ void five_storey(MeshBuilder& mb) {
 }
 
 // The main block (D), the addition of 1913-14 [ESTIMATED date]: six storeys of reinforced concrete. Its face to Scott Street brick
-// piers with a window to each bay and OSCAR MAYER & CO. in raised letters across the third floor's head; its face to the 'L'
+// piers with a window to each bay and OSCAR MAYER & CO. in raised letters (here: MEAT PACKING CO.) across the third floor's head; its face to the 'L'
 // the bare concrete frame with brick panels and small windows over the shipping dock, an enclosed chute coming down it from the
 // fifth floor to the dock's roof; the stair tower at its north-east corner a storey over the roof; a flagpole at its
 // south-west corner (the photograph of about 1943; the flag ASSUMED in 1950).
@@ -523,7 +525,7 @@ void main_block(MeshBuilder& mb) {
             block(mb, ws, x - 0.32, x + 0.32, D_H - 0.35, D_H + 0.35, 0.2, 0.26, STONE, true);
         }
         block(mb, ws, -0.05, L + 0.05, D_H - 0.05, D_H + 0.12, 0, 0.24, scale(BRICK, 1.1));
-        letters(mb, ws, L / 2, D_G + 2 * D_FL + 0.25, "OSCAR MAYER & CO.", 0.95, 0.17, 1.6, STONE, 0.24);
+        letters(mb, ws, L / 2, D_G + 2 * D_FL + 0.25, "MEAT PACKING CO.", 0.95, 0.17, 1.6, STONE, 0.24);
     }
     coping(mb, ws, 0, L, D_PAR - 0.14, CONC);
     // the face to the 'L' over the dock's roof: the concrete frame, six bays to the tower's
@@ -657,7 +659,7 @@ void chute(MeshBuilder& mb) {
 // building of two storeys on Sedgwick
 // ============================================================================================================================
 // The wing (E) out to the 'L': four storeys of concrete frame, wide windows of steel sash between piers capped at the parapet;
-// on the end of it over the dock the board OSCAR MAYER & CO. (the photograph of about 1943)
+// on the end of it over the dock the board OSCAR MAYER & CO. (the photograph of about 1943; here: MEAT PACKING CO.)
 void wing(MeshBuilder& mb) {
     const double fl[5] = {0.55, E_G, E_G + E_FL, E_G + 2 * E_FL, E_H};
     const Wall we = wall_out(EU, DN, EU, NV, 1, 0);                           // its face to the 'L', s from the dock northward
@@ -682,7 +684,7 @@ void wing(MeshBuilder& mb) {
         rect(mb, ws, 0, ws.len, f2 + 0.3, f3 - 0.3, -0.1, BRICK);
         block(mb, ws, 0.25, ws.len - 0.25, b0, b1, 0, 0.1, BOARD);
         block(mb, ws, 0.18, ws.len - 0.18, b1, b1 + 0.1, 0, 0.14, K(0.30, 0.30, 0.29), true);
-        letters(mb, ws, ws.len / 2, (b0 + b1) / 2, "OSCAR MAYER & CO.", 0.46, 0.09, 1.0, INK, 0.11);     // (5.9 m of letters on the 6.6 m board)
+        letters(mb, ws, ws.len / 2, (b0 + b1) / 2, "MEAT PACKING CO.", 0.46, 0.09, 1.0, INK, 0.11);     // (5.3 m of letters on the 6.6 m board)
         coping(mb, ws, 0, ws.len, E_PAR - 0.14, CONC);
     }
     roof(mb, EW, EU, NV, DN, E_H, TAR);

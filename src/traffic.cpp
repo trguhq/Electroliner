@@ -500,7 +500,7 @@ static const Paint PANEL_PAINTS[] = {
 // A walk-in van. Colours: the body, the roof, -, the lettering.
 static const Paint WALKIN_PAINTS[] = {
     {"plain cream", nullptr, nullptr, {{222, 214, 188, 255}, {222, 214, 188, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {5, 5, 5, 5, 5}, 0},
-    {"REAL: Omar Baking Co.", "OMAR", "BAKERIES", {{232, 220, 176, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 5}, 0},
+    {"AFTER a house-to-house bakery's: cream, red roof and words (colours ASSUMED)", "BAKERY", "HOUSE TO HOUSE", {{232, 220, 176, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}, {176, 34, 28, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 5}, 0},
     {"AFTER a home-route grocer's: brown, yellow words (colours ASSUMED)", "GROCERIES", "HOME DELIVERY", {{78, 46, 26, 255}, {78, 46, 26, 255}, {0, 0, 0, 255}, {230, 198, 100, 255}, {0, 0, 0, 255}}, {5, 5, 2, 2, 3}, 0},
     {"AFTER a bakery's: white, red words", "BREAD", "FRESH DAILY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {196, 28, 26, 255}, {0, 0, 0, 255}}, {4, 3, 2, 2, 2}, 0},
     {"MADE UP: bakery, white with a blue roof", "BAKERY", "BREAD AND CAKES", {{238, 236, 226, 255}, {60, 92, 150, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {2, 2, 3, 3, 2}, 0},
@@ -510,9 +510,9 @@ static const Paint MILK_PAINTS[] = {
     {"plain cream", nullptr, nullptr, {{232, 224, 196, 255}, {232, 224, 196, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}, {0, 0, 0, 255}}, {2, 2, 4, 2, 2}, 0},
     {"REAL: Bowman Dairy Co.", "BOWMAN", "DAIRY COMPANY", {{240, 240, 234, 255}, {240, 240, 234, 255}, {0, 0, 0, 255}, {184, 28, 26, 255}, {0, 0, 0, 255}}, {8, 7, 0, 0, 0}, 0},
     {"REAL: Sidney Wanzer & Sons", "WANZER", "SIDNEY WANZER & SONS", {{234, 226, 196, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}, {30, 84, 52, 255}, {0, 0, 0, 255}}, {4, 1, 0, 0, 0}, 0},
-    {"REAL: Hawthorn-Mellody Farms Dairy", "HAWTHORN-MELLODY", "FARMS DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {3, 6, 0, 0, 0}, 0},
-    {"REAL: Golden Guernsey Dairy Co-operative", "GOLDEN GUERNSEY", "DAIRY CO-OPERATIVE", {{232, 184, 66, 255}, {232, 184, 66, 255}, {0, 0, 0, 255}, {84, 44, 22, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
-    {"REAL: Progressive Dairy Co.", "PROGRESSIVE", "DAIRY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {28, 96, 56, 255}, {0, 0, 0, 255}}, {0, 0, 0, 7, 0}, 0},
+    {"AFTER a farms dairy's: white, blue words (colours ASSUMED)", "DAIRY FARMS", "PASTEURIZED MILK", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {30, 46, 108, 255}, {0, 0, 0, 255}}, {3, 6, 0, 0, 0}, 0},
+    {"AFTER a dairy co-operative's: golden yellow, brown words (colours ASSUMED)", "MILK", "DAIRY CO-OPERATIVE", {{232, 184, 66, 255}, {232, 184, 66, 255}, {0, 0, 0, 255}, {84, 44, 22, 255}, {0, 0, 0, 255}}, {0, 0, 0, 0, 6}, 0},
+    {"AFTER a town dairy's: white, green words (colours ASSUMED)", "DAIRY", "HOME DELIVERY", {{238, 236, 226, 255}, {238, 236, 226, 255}, {0, 0, 0, 255}, {28, 96, 56, 255}, {0, 0, 0, 255}}, {0, 0, 0, 7, 0}, 0},
     {"AFTER a dairy's: yellow, red words", "MILK", "GRADE A", {{238, 204, 92, 255}, {238, 204, 92, 255}, {0, 0, 0, 255}, {190, 30, 26, 255}, {0, 0, 0, 255}}, {5, 3, 2, 1, 5}, 0},
     {"MADE UP: dairy, white with a red roof", "DAIRY", "MILK AND CREAM", {{240, 240, 234, 255}, {170, 34, 30, 255}, {0, 0, 0, 255}, {170, 34, 30, 255}, {0, 0, 0, 255}}, {1, 1, 4, 2, 2}, 0}};
 // An ambulance. Colours: the body, -, -, the lettering. (Both made up: no firm's.)
