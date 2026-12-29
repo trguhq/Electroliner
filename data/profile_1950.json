@@ -1,0 +1,104 @@
+{"about": "The North Shore Line's own heights about 1950 where today's ground no longer tells them, Howard Street to Harrison Street, Milwaukee (29 December 2026), and what passed over and under it where neither today's map nor today's ground says so. Read by tools/profile_1950.py, which says how each part is used. Heights are metres above sea level as the elevation survey has them (NAVD88); a rail's height is the top of the rail, 0.55 m over the roadbed. Every height is an estimate good to about a metre: `sure` where the roadbed itself still stands in the ground beside the place, `likely` where it follows from what is left near by or from what had to pass over or under, `ASSUMED` where it is one grade drawn between two such places; `as the line has it` marks the ends, where the line's own height is right and a stretch begins or ends. A stretch's `slopes` are those of its bank and of its cutting (so many metres out to one of height): 1.5 is a railroad's usual bank; 1.75 is the cuttings' own, whose lit slope on the photograph of 1951 is 15 to 20 m wide where they were 9 to 10 m deep. `openings`: where the bank had a bridge, the middle line of what passed under and half the opening's width. The findings are those of the survey of 29 December 2026 (docs/DATA.md, \"The railroad's banks, cuttings and bridges as they were\"), each looked at again on the ground as the line now lies.",
+"stretches": [
+{"name": "Lake Bluff, the cutting under Green Bay Road", "miles": [39.36, 40.15], "what": "cutting", "sure": "likely", "rests_on": "Today's ground keeps the cutting, but the photographed track (Lake County, 1946) lies on a shelf of later fill 3 m above its floor, which survives 15 to 25 m to the right of the track as a trench (206.2 m at 39.53 mi rising to 208.8 m south of the road and falling from 209.4 m north of it): the rails are taken 0.75 m over that floor. Green Bay Road, 215.7 m, leaves a railway with a trolley wire no more than about 210 m under its bridge. The photograph of 1946 has the cutting some 60 m wide with raw slopes and the road unbroken across it; the bulletin's chart has Green Bay Road over the line.", "slopes": {"bank": 1.5, "cut": 1.75}, "right_note": "The cutting's floor was wider than the two tracks: the photograph of 1946 has a second roadbed south of them from 39.58 mi to the bridge (22 m from our track to its far edge), and north of the bridge the floor that is left reaches 12 m out. Under the bridge itself it is taken no wider than the tracks. ASSUMED there.",
+ "right": [[42.279271, -87.86, 3.2], [42.279375, -87.858805, 22.0], [42.279419, -87.855317, 22.0], [42.279413, -87.854715, 3.2], [42.279413, -87.853872, 3.2], [42.279414, -87.85327, 12.0], [42.279397, -87.852067, 12.0], [42.279385, -87.851224, 3.2]],
+ "points": [
+  [42.278425, -87.862878, 205.95, "as the line has it", "north of the Skokie River, on the ground"],
+  [42.279172, -87.86071, 206.9, "likely", "the ground under the track and 0.55 m"],
+  [42.27944, -87.856881, 208.85, "likely", "the floor beside the track, 208.1 m"],
+  [42.279421, -87.855437, 209.5, "likely", "the floor, 208.8 m"],
+  [42.279412, -87.854257, 209.8, "likely", "under Green Bay Road: the summit; the road 5.9 m over the rail"],
+  [42.279413, -87.853029, 209.4, "likely", "the floor, 208.75 m"],
+  [42.279387, -87.851585, 208.7, "likely", "the cutting's end: the ground under the track, 208.1 m"],
+  [42.279521, -87.849675, 208.6, "likely", "on the ground"],
+  [42.28025, -87.848047, 208.7, "as the line has it", "on the ground"]]
+},
+{"name": "Racine, the roadbed under North Green Bay Road's bridge", "miles": [72.77, 72.89], "what": "level", "sure": "sure", "ease": 40.0, "rests_on": "The road crossed on a bridge (the photographs of 1956: its shadow on the tracks, long approach banks; the Geological Survey's map of 1958: a bridge). Today's road lies on a bank across the roadbed, 209.5 to 210.8 m where the rails are 206.7 m: the bank is taken off the roadbed between the bridge's abutments, and the rails are the line's own, found from the ground without it (0.4 m lower than with it).", "slopes": {"bank": 1.5, "cut": 1.5},
+ "points": [
+  [42.747555, -87.828655, 206.46, "as the line has it", ""],
+  [42.748314, -87.829035, 206.66, "as the line has it", "under the bridge"],
+  [42.749074, -87.829413, 206.84, "as the line has it", ""]]
+},
+{"name": "Oak Creek, the bank from Nicholson Road over Puetz Road and Forest Hill Avenue", "miles": [82.4, 83.8], "what": "bank", "sure": "likely", "rests_on": "What is left of the bank: its crest stands at 206.2 m at 82.50 mi, 206.9 m at 82.60 mi and 209.0 m at 82.90 mi, one grade of 4.2 per mille; at 83.13 mi the land itself is at 210.0 to 210.1 m, where that grade carried on at 3.6 per mille passes; and beyond Forest Hill Avenue the crest is 212.9 m at 83.59 mi, 213.5 m at 83.68 mi and level from there. Between, the bank is dug away for 250 m about Puetz Road and from 83.18 to 83.38 mi, and cut down to the street either side of Forest Hill Avenue. The rails are 0.55 m over the crest, as the line has them wherever its bank stands. The photograph of 1951 has girder spans over Puetz Road and Forest Hill Avenue and a bank between.", "slopes": {"bank": 1.5, "cut": 1.5},
+ "points": [
+  [42.878602, -87.892613, 206.2, "as the line has it", "the crossing of Nicholson Road, on the level"],
+  [42.879955, -87.893276, 206.7, "likely", "the crest, 206.2 m"],
+  [42.881308, -87.893941, 207.48, "likely", "the crest, 206.9 m"],
+  [42.885409, -87.89595, 209.53, "likely", "the crest, 209.0 m"],
+  [42.888537, -87.897485, 210.85, "ASSUMED", "the land's own level, 210.0 m, on the grade between the crests either side"],
+  [42.896011, -87.901186, 214.05, "likely", "the crest, 213.5 m"],
+  [42.89766, -87.901993, 214.2, "as the line has it", "the crest, 213.5 to 213.7 m"]],
+ "openings": [
+  {"name": "Oak Creek", "what": "the creek under a steel span", "half": 10.0, "line": [[42.880655, -87.894118], [42.88107, -87.893328]]},
+  {"name": "East Puetz Road", "what": "the road under a girder span (photograph of 1951)", "half": 10.0, "line": [[42.886424, -87.896932], [42.886419, -87.895966]]},
+  {"name": "East Forest Hill Avenue", "what": "the avenue under a girder span (photograph of 1951; the chart: bridge, South Milwaukee Road)", "half": 10.0, "line": [[42.893708, -87.900512], [42.893698, -87.899546]]}]
+},
+{"name": "Oak Creek, the cuttings at Rawson and Howell Avenues and at College Avenue", "miles": [84.32, 86.79], "what": "cutting", "sure": "likely", "rests_on": "The photograph of 1951 (morning sun): from 84.42 to 85.08 mi and from 86.0 to 86.6 mi the east side of the track lies in shadow, 9 to 15 m wide, with a lit slope west of it; Rawson and Howell Avenues cross at their own corner on banks and a bridge, College Avenue on a bridge at the level of the land. The floor is left in today's ground at 84.42 to 84.57 mi (215.7 to 216.1 m), at 84.92 to 85.04 mi (217.8 to 218.1 m) and at 85.95 to 86.02 mi (223.2 to 223.5 m); between them a later fill of 221 to 224 m lies across the first cutting, the corner of the two avenues is filled to 220.5 m, and north of College Avenue the second is filled to the level of the land. The rails are 0.55 m over the floor where it is left; under College Avenue (the street 228.8 m) they are taken as low as a trolley wire asks, 223.0 m.", "slopes": {"bank": 1.5, "cut": 1.75},
+ "points": [
+  [42.904726, -87.905446, 215.86, "as the line has it", "on a low bank"],
+  [42.90608, -87.906107, 216.25, "likely", "the floor, 215.7 m"],
+  [42.908111, -87.907099, 216.7, "likely", "the floor, 216.1 m"],
+  [42.912849, -87.909413, 218.35, "likely", "the floor, 217.8 m"],
+  [42.914542, -87.910239, 218.65, "likely", "the floor, 218.1 m"],
+  [42.91945, -87.912636, 221.05, "likely", "the low bank beyond the avenues, its top 220.5 m"],
+  [42.920804, -87.913297, 221.8, "likely", "the bank, 221.25 m"],
+  [42.922158, -87.913958, 222.5, "likely", "on the ground, 221.9 m"],
+  [42.923512, -87.91462, 223.15, "likely", "on the ground, 222.6 m"],
+  [42.92622, -87.915942, 223.45, "ASSUMED", "between the ground at 85.70 mi and the floor at 86.00 mi: today's land here is graded flat at 223.8 m"],
+  [42.927574, -87.916603, 223.5, "likely", "the floor, 223.2 to 223.5 m: the summit"],
+  [42.930186, -87.91774, 223.0, "likely", "under College Avenue, the street 228.8 m"],
+  [42.933171, -87.918645, 222.5, "ASSUMED", "the cutting filled: one grade from the bridge to the ground beyond it"],
+  [42.938863, -87.919276, 220.05, "as the line has it", "on the ground"]]
+},
+{"name": "Milwaukee, the bank over Layton and Bolivar Avenues and the cutting under the Belt Line, Norwich Street and Howard Avenue", "miles": [87.39, 89.91], "what": "bank, then cutting, then bank", "sure": "likely", "ease": 100.0, "rests_on": "The photograph of 1951 (morning sun). A thin shadow east of the track at 87.42 to 87.62 mi: a cutting of 2 m or so. A shadow west of it, 4 to 9.5 m wide, from 87.62 to 88.82 mi but for a knoll at 88.0 mi: a bank, with Layton Avenue, Wilson Park Creek and Bolivar Avenue under it. From 88.85 to 89.44 mi the east side in shadow up to 21 m wide and a lit west slope of 15 to 20 m: a cutting, with the Chicago & North Western's Belt Line, Norwich Street and Howard Avenue over it at the level of the land. North of that the bank that still stands (its top 207.4 m at 89.44 mi, 206.4 m at 89.61 mi), whole past the end of Holt Avenue to the bridge over the Milwaukee Road. Today the bank south of the hill is dug off to the level of the land and the cutting filled to it (218.2 m at Norwich Street). The heights: Layton Avenue is 203.8 m (bench mark 670 ft on the map of 1958) and a street asks 4.5 m and more under the rail; the knoll at 88.0 mi, 209.3 m, is at the roadbed's level; the bank meets the hill at 209 to 210 m; a railway over ours asks 7 m, the land at the Belt Line being 216.3 m; and the cutting ends on the standing bank.", "slopes": {"bank": 1.5, "cut": 1.75},
+ "points": [
+  [42.947508, -87.919171, 213.8, "as the line has it", "on the ground, 213.7 m"],
+  [42.95057, -87.919133, 211.6, "ASSUMED", "the foot of the cutting, the ground 211.1 m: one grade down through it, 2.4 m deep at most"],
+  [42.952731, -87.919107, 210.4, "ASSUMED", "on the bank"],
+  [42.954892, -87.919081, 209.9, "ASSUMED", "on the bank"],
+  [42.956333, -87.919063, 209.8, "likely", "the knoll, 209.3 m, at the roadbed"],
+  [42.95926, -87.919028, 209.5, "likely", "over Layton Avenue, 5.7 m over the street"],
+  [42.962862, -87.918984, 209.3, "likely", "the bank 6 m high; Wilson Park Creek under it at 88.38 mi"],
+  [42.966509, -87.918939, 209.5, "likely", "over Bolivar Avenue, the street 205.0 m"],
+  [42.968806, -87.918911, 209.3, "likely", "the bank meets the hill"],
+  [42.970562, -87.91889, 208.95, "likely", "under the Belt Line, the land 216.3 m"],
+  [42.972003, -87.918873, 208.7, "likely", "under Norwich Street, the land 218.2 m"],
+  [42.973759, -87.918851, 208.4, "likely", "under Howard Avenue, the land 216.9 m"],
+  [42.97592, -87.918825, 207.95, "likely", ""],
+  [42.977226, -87.918807, 207.75, "likely", "the cutting's end: the bank's top 207.4 m"],
+  [42.979027, -87.918788, 207.25, "likely", "the bank's top 206.8 m"],
+  [42.980468, -87.918773, 206.75, "likely", "the bank's top 206.4 m"],
+  [42.984069, -87.918735, 204.8, "as the line has it", "on the standing bank beyond the Milwaukee Road"]],
+ "openings": [
+  {"name": "West Layton Avenue", "what": "the avenue under the tracks (photograph of 1951; the chart: bridge)", "half": 14.0, "line": [[42.959223, -87.919511], [42.959223, -87.918545]]},
+  {"name": "West Bolivar Avenue", "what": "the avenue under a span (photograph of 1951)", "half": 10.0, "line": [[42.966606, -87.918471], [42.966428, -87.919407]]},
+  {"name": "West Warnimont Avenue", "what": "the avenue under the tracks, as in the line already", "half": 10.0, "line": [[42.979248, -87.918303], [42.979252, -87.919268]]},
+  {"name": "the Milwaukee Road", "what": "its two tracks under our span, on the skew, as in the line already", "half": 15.5, "line": [[42.982477, -87.919031], [42.983062, -87.918467]]}]
+},
+{"name": "Milwaukee, the bank to the bridges at the Kinnickinnic River", "miles": [90.5, 90.8], "what": "bank", "sure": "likely", "ease": 60.0, "rests_on": "The bank's top stands at 196.3 m at 90.50 mi and 195.6 to 195.8 m at 90.56 to 90.60 mi, and the far side of the river at 195.1 to 195.75 m; between Rosedale Avenue and the river the bank is gone (187 m). The photograph of 1951 has bank and spans in one line, with no dip.", "slopes": {"bank": 1.5, "cut": 1.5},
+ "points": [
+  [42.992629, -87.91863, 197.0, "as the line has it", "north of the bridge over the Chicago & North Western, on the bank"],
+  [42.993976, -87.91848, 196.2, "likely", "the bank's top, 195.65 m"],
+  [42.99527, -87.917957, 196.0, "likely", "over the river"],
+  [42.996038, -87.917601, 196.0, "likely", "the ground beyond the river, 195.4 m"],
+  [42.996803, -87.917235, 196.1, "as the line has it", "on the ground"]],
+ "openings": [
+  {"name": "West Rosedale Avenue", "what": "the avenue under the tracks, as in the line already", "half": 10.0, "line": [[42.994532, -87.917828], [42.994453, -87.918789]]},
+  {"name": "the Kinnickinnic River", "what": "the river under a steel span, as in the line already", "half": 28.0, "line": [[42.995432, -87.918391], [42.995143, -87.917506]]}]
+}
+],
+"under": [
+ {"name": "Northwestern Avenue, Racine", "at": [42.753768, -87.831779], "half": 17.0, "sure": "likely", "rests_on": "The photographs of 1956: the track unbroken across the avenue (Wisconsin 38), the road cut off at it, light abutments at the corners. The map of 1958 draws no bank along the railway, and today's ground is level at 207 m: the road dipped under the bridge. The span is long enough for both of today's roadways on the slant (the road crosses at 52 degrees)."},
+ {"name": "West Layton Avenue, Milwaukee", "at": [42.959223, -87.919028], "half": 14.0, "sure": "sure", "rests_on": "The photograph of 1951: the avenue passes under the tracks, the bank's shadow 9 m wide west of them; the bulletin's chart: bridge. The bank is in the ground again (the stretch above), and the bridge would be found from it, but about the nearer of today's two roadways alone: it is given here so that it spans both."}],
+"over": [
+ {"name": "Green Bay Road", "at": [42.27939, -87.85424], "sure": "sure", "rests_on": "Lake Bluff, 39.8 mi: the road crosses the cutting on a bank 4 m high in today's ground, a bridge filled in since; the photograph of 1946 has it unbroken across, and the bulletin's chart has Green Bay Road over the line."},
+ {"name": "West College Avenue", "at": [42.93011, -87.91755], "sure": "sure", "rests_on": "Carried over the line on a bridge already in 1919; the photograph of 1951: a narrow bridge over the cutting."},
+ {"name": "North Green Bay Road", "at": [42.748251, -87.829004], "sure": "sure", "rests_on": "Racine, 72.83 mi. The photographs of 1956: the road crosses on a bridge, its shadow on the tracks, long approach banks. The map of 1958: a bridge."},
+ {"name": "East Rawson Avenue", "at": [42.915775, -87.910841], "sure": "sure", "rests_on": "Oak Creek, 85.12 mi. The photograph of 1951: Rawson and Howell Avenues meet over the line, both on banks, the tracks passing under their corner; the bulletin's chart draws the grade separation. One bridge, Rawson Avenue's, which the world builds on that street where it crosses nearest this place; Howell Avenue, which crosses the line at 22 degrees through the same corner, comes up onto it with the corner. The place given is where Howell Avenue's middle crosses the line, 20 m north of Rawson Avenue's, so that no part of either street within 40 m of it is taken for a level crossing (tools/build_scene.py)."},
+ {"name": "West Norwich Street", "at": [42.972032, -87.918872], "sure": "sure", "rests_on": "Milwaukee, 89.08 mi. The photograph of 1951: the street on a bridge over the cutting, from rim to rim."},
+ {"name": "West Howard Avenue", "at": [42.973769, -87.918851], "sure": "sure", "rests_on": "Milwaukee, 89.20 mi. The photograph of 1951: the avenue on a bridge over the cutting."}],
+"whole": [
+ {"name": "the bank past the end of Holt Avenue, Milwaukee", "from": [42.981323, -87.918764], "to": [42.982088, -87.918756], "sure": "sure", "rests_on": "The photograph of 1951: the bank runs whole from Warnimont Avenue to the bridge over the Milwaukee Road, with no opening and no street under it; the map of 1958 has the street stop at the railway. Today's Holt Avenue was laid through after the bank went."}],
+"railroads": [
+ {"name": "Chicago & North Western, Belt Line", "sure": "sure", "pts": [[42.970546, -87.923309], [42.970546, -87.920339], [42.970546, -87.91889], [42.970546, -87.917441], [42.970546, -87.914471]], "rests_on": "Milwaukee, 88.98 mi. The photograph of 1951: a single track running east and west crosses our cutting on a bridge 0.1 mile south of Norwich Street; the bulletin's chart: railroad bridge over the line; the map of 1958: a railway across. The track is gone from today's map. Traced straight across the photograph, 366 m either way from our line."}]
+}

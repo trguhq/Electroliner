@@ -2656,6 +2656,7 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
     }
 }
 const double STREET_ABUT_R = 6.4;     // faces of a street bridge's abutments, clear of the platforms
+const double OVER_DEEP = 7.5;         // a street bridge's deck this far over the rails: the line lies in a deep cutting (over_geo)
 // A street bridge spans every track beneath it: ours, and the other railways and sidings that
 // run alongside (the C&NW beside the Skokie Valley line, yard tracks). Per bridge, the extra
 // reach on each side, found once from the other tracks within 50 m of our line.
@@ -2732,6 +2733,12 @@ static const OverGeo& over_geo(const World& w, int i) {
                 const double sg = e ? 1 : -1;
                 V3 q = g.c + g.u * (g.tAb[e] + sg * 10);
                 g.cut[e] = g.deck - drawn(q) <= 2.2;
+                // ... or, where the line lies deep (the rails OVER_DEEP or more under the deck), the ground comes up to within a metre of the deck
+                // anywhere within 30 m of the tracks' edge: a railroad's cutting of that depth, its slopes at 1 in 1.75, is still 3 m and more under
+                // the street 10 m out. (Norwich Street and Howard Avenue, Milwaukee, 89.1 and 89.2 mi, over the cutting of 1950, 9 to 10 m deep: the
+                // photograph of 1951 has their bridges from rim to rim. Without this they stood on walls 10 m high at the tracks' edge, the street on
+                // fill across the cutting's slopes.)
+                for (double d = 11; !g.cut[e] && g.deck - g.c.y >= OVER_DEEP && d < 30; d += 1.0) g.cut[e] = g.deck - drawn(g.c + g.u * (g.tAb[e] + sg * d)) <= 1.0;
                 g.tEnd[e] = g.tAb[e];
                 if (g.cut[e]) {                                                    // the cut's rim: where the ground comes up to the deck, or stops rising toward it
                     double d = 2;
