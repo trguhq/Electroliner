@@ -8,5 +8,6 @@ Version 0.3.x series includes:
 * detailed landmark models
 * additional road vehicles
 * flying chase camera mode that defaults to orbit the train motorman's position
+* clickable knobs and switches in Electroliner cab (not throttle or brake yet)
 
 There are still a number of visual artifacts that need to be ironed out.
