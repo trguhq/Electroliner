@@ -1885,20 +1885,22 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The music before a run, if the page has it (web/title_music.js: window.titleMusic with play(which tune), stop(seconds to
   // fade in) and playing). Everything asked of it is asked here. There is music while the title screen or the chooser is up
   // with no run in progress and none loading, the sound is on, and the user has touched the page (a browser lets sound begin
-  // only then): the title screen's own tune ('title') while the title screen is in sight with nothing over it, and the menus'
+  // only then): the title screen's own tune ('title', or 'daisy': titleSong) while the title screen is in sight with nothing over it, and the menus'
   // ('menu') in the chooser and while Settings, Help or About is open over either; the one fades into the other. It is told
   // to stop otherwise, in `fade` seconds where a run is being begun (the chooser's Start), else quickly. It is called
   // wherever one of those changes: the title screen shown or left, a panel opened or shut, the sound switched, a run begun,
   // the loading screen left.
-  let touched = false;
+  let touched = false, titleSong = 'title';
   titleTune = (fade) => {
     const tm = window.titleMusic; if (!tm) return;
     const music = fade == null && touched && menuMusic && (title.open || menu.open || !!dlg.open) && !loadingUp() && !!sound && sound.isOn();      // (over a run as well, since 23 December 2026: the run is held while the menu or a panel is up, and its own sound with it)
-    try { if (music) tm.play(title.open && !dlg.open ? 'title' : 'menu'); else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
+    try { if (music) tm.play(title.open && !dlg.open ? titleSong : 'menu'); else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
   };
   { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)
     for (const ev of ['keydown', 'pointerup', 'click']) addEventListener(ev, first, true); }
   for (const id of ['titlemute', 'menumute']) $(id).onclick = toggleSound;
+  // A click on the version changes the title screen's song from "Chicago" to "Daisy Bell" (web/daisy_music.js) and the next one back; nothing on the page says so. Every visit begins with "Chicago".
+  $('titlever').onclick = () => { titleSong = titleSong === 'title' ? 'daisy' : 'title'; titleTune(); };
   for (const b of document.querySelectorAll('.dlg .ttl .mute')) b.onclick = () => { if (settled()) toggleSound(); };      // (the panels' own; not the tap that opened the panel)
   soundShown();
   $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout; $('titlenews').onclick = openNews;
