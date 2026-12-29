@@ -40,10 +40,12 @@ bool MeshBuilder::pack(int most) {
     u8* out = (u8*)v.d;
     for (; pv < v.n && most > 0; pv++, most--) {
         const Vertex x = v[pv]; GpuVertex o;
-        for (int k = 0; k < 3; k++) { o.p[k] = x.p[k]; if (x.p[k] < b0[k]) b0[k] = x.p[k]; if (x.p[k] > b1[k]) b1[k] = x.p[k]; }
+        const float reach = (float)halo_reach(x);      // (a halo's corner is turned about its lamp as it is drawn)
+        for (int k = 0; k < 3; k++) { o.p[k] = x.p[k]; if (x.p[k] - reach < b0[k]) b0[k] = x.p[k] - reach; if (x.p[k] + reach > b1[k]) b1[k] = x.p[k] + reach; }
         for (int k = 0; k < 4; k++) o.c[k] = x.c[k];
         const float l = m_sqrt(x.n[0] * x.n[0] + x.n[1] * x.n[1] + x.n[2] * x.n[2]);
-        if (l < 1e-6f) o.n[0] = o.n[1] = o.n[2] = o.n[3] = 0;
+        if (x.n[0] >= HALO_MARK) { const int axis = (int)x.n[1]; o.n[0] = (signed char)(axis / 256 - 127); o.n[1] = (signed char)(axis % 256 - 127); o.n[2] = (signed char)((int)x.n[2] - 127); o.n[3] = (signed char)(-1 - (int)(x.n[0] - HALO_MARK)); }      // a halo's corner: its four bytes as halo() made them (gfx.h)
+        else if (l < 1e-6f) o.n[0] = o.n[1] = o.n[2] = o.n[3] = 0;
         else {
             for (int k = 0; k < 3; k++) { const float q = x.n[k] / l * 127.0f; o.n[k] = (signed char)(q < 0 ? q - 0.5f : q + 0.5f); }
             const float q = (l < 4 ? l : 4.0f) / 4 * 127.0f; o.n[3] = (signed char)(q + 0.5f);
@@ -76,7 +78,7 @@ void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& p
     MeshPart cur = {{0, 0, 0}, {0, 0, 0}, 0, 0};
     for (int i = 0; i + 2 < idx.n; i += 3) {
         float lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f};
-        for (int k = 0; k < 3; k++) { const float* q = mb.v[(int)idx[i + k]].p; for (int a = 0; a < 3; a++) { if (q[a] < lo[a]) lo[a] = q[a]; if (q[a] > hi[a]) hi[a] = q[a]; } }
+        for (int k = 0; k < 3; k++) { const Vertex& w = mb.v[(int)idx[i + k]]; const float* q = w.p; const float reach = (float)halo_reach(w); for (int a = 0; a < 3; a++) { if (q[a] - reach < lo[a]) lo[a] = q[a] - reach; if (q[a] + reach > hi[a]) hi[a] = q[a] + reach; } }
         if (cur.count) {
             const float x0 = lo[0] < cur.lo[0] ? lo[0] : cur.lo[0], x1 = hi[0] > cur.hi[0] ? hi[0] : cur.hi[0], z0 = lo[2] < cur.lo[2] ? lo[2] : cur.lo[2], z1 = hi[2] > cur.hi[2] ? hi[2] : cur.hi[2];
             if (x1 - x0 > span || z1 - z0 > span) { parts.push(cur); cur.count = 0; }
@@ -86,6 +88,46 @@ void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& p
         cur.count += 3;
     }
     if (cur.count) parts.push(cur);
+}
+// A lamp's axis in two bytes (gfx.h, halo): the unit vector is brought on to the octahedron |x| + |y| + |z| = 1 and its upper half
+// laid flat on the square by x and y; the lower half is folded out over the square's corners. The backends fold it back.
+static int halo_axis(V3 a) {
+    a = normalize(a);
+    const double s = m_abs(a.x) + m_abs(a.y) + m_abs(a.z); double u = a.x / s, v = a.y / s;
+    if (a.z < 0) { const double fu = (1 - m_abs(v)) * (u < 0 ? -1 : 1), fv = (1 - m_abs(u)) * (v < 0 ? -1 : 1); u = fu; v = fv; }
+    const int bu = (int)m_floor(u * 127 + 0.5), bv = (int)m_floor(v * 127 + 0.5);
+    return (bu + 127) * 256 + bv + 127;
+}
+void halo(MeshBuilder& mb, V3 at, int kind, V3 axis, int sides, int rings, const double* r, const Col* c) {
+    if (rings < 2 || sides < 6 || sides % 2 || HALO_STEPS % sides || kind < 0 || kind >= HALO_KINDS) return;
+    const float packed = (float)halo_axis(axis);
+    auto corner = [&](int step, int ring) {
+        const double far = m_floor(m_clamp(r[ring], 0.0, 126.0 / 64) * 64 + 1e-6);      // (in whole 64ths of a metre, and never further out than asked)
+        return mb.vert(at, V3{HALO_MARK + far, packed, (double)(kind * HALO_STEPS + step)}, c[ring]);
+    };
+    const int in = rings > 2 ? sides / 2 : sides;                     // the corners of the rings within the rim (of the rim itself, where there are none)
+    const u32 mid = corner(0, 0);
+    for (int ring = 1; ring < rings; ring++) { const int n = ring + 1 < rings ? in : sides; for (int k = 0; k < n; k++) corner(k * (HALO_STEPS / n), ring); }
+    for (int k = 0; k < in; k++) {
+        u32 a = mid + 1 + (u32)k, b = mid + 1 + (u32)((k + 1) % in);          // one side of the innermost ring
+        mb.tri(mid, a, b, true);
+        for (int ring = 1; ring + 2 < rings; ring++, a += (u32)in, b += (u32)in) { mb.tri(a, a + (u32)in, b + (u32)in, true); mb.tri(a, b + (u32)in, b, true); }      // out to the next ring of as many corners
+        if (rings > 2) {                                              // and to the rim, of twice as many: three triangles
+            const u32 rim = mid + 1 + (u32)((rings - 2) * in), p = rim + (u32)(2 * k), q = rim + (u32)(2 * k + 1), t = rim + (u32)((2 * k + 2) % sides);
+            mb.tri(a, p, q, true); mb.tri(a, q, b, true); mb.tri(b, q, t, true);
+        }
+    }
+}
+void halo_cored(MeshBuilder& mb, V3 at, int kind, V3 axis, double r, Col col, double strength, double rc, Col core, int sides) {
+    Col rim = col; rim.a = 0;
+    if (rc <= 0 || rc >= r) { Col in = col; in.a = (u8)(strength * 255); const double rr[2] = {0, r}; const Col cc[2] = {in, rim}; halo(mb, at, kind, axis, sides, 2, rr, cc); return; }
+    // the core lies over the glow: at the lamp the two together (the core's own share of it, core.a, is as a rule all), where
+    // the core ends the glow alone
+    const double k = core.a / 255.0, both = 1 - (1 - k) * (1 - strength), w = both > 1e-9 ? k / both : 0;
+    const Col in = {(u8)(core.r * w + col.r * (1 - w) + 0.5), (u8)(core.g * w + col.g * (1 - w) + 0.5), (u8)(core.b * w + col.b * (1 - w) + 0.5), (u8)(both * 255)};
+    Col mid = col; mid.a = (u8)(strength * (1 - rc / r) * 255);
+    const double rr[3] = {0, rc, r}; const Col cc[3] = {in, mid, rim};
+    halo(mb, at, kind, axis, sides, 3, rr, cc);
 }
 void mesh_free(Mesh& m) {
     if (m.id) gfx_mesh_destroy(m.id);

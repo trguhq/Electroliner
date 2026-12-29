@@ -218,4 +218,4 @@ void building_lean(bool on);            // the buildings emitted from now on are
 bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat = nullptr);
 // a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);
-void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength);      // the glow round a lamp after dark (into a lamplight mesh)
+void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength, int kind = HALO_BARE, V3 axis = V3{0, -1, 0});      // the glow round a lamp after dark (into a lamplight mesh); kind, axis: whether it shines all round or one way (gfx.h, halo)

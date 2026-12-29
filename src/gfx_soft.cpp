@@ -6,7 +6,7 @@
 #include "gfx.h"
 #include "gfx_soft.h"
 
-struct SMesh { Vertex* v; u32* idx; int nv, ni; bool used; };
+struct SMesh { Vertex* v; u32* idx; int nv, ni; bool used; signed char* halo; };      // halo: for each vertex 0, or the fourth byte of its normal where it is a corner of a lamp's halo (gfx.h; its v.n then holds the other three as they came)
 static SMesh* meshes; static int nmeshes, live;
 static int W, H; static u8* color; static float* depth;
 static float env[ENV_FLOATS]; static long tris, calls, sent, vsent, liveBytes, handed;
@@ -37,7 +37,7 @@ int gfx_mesh_room(int nv, int ni) {
     for (int i = 0; i < nmeshes; i++) if (!meshes[i].used) { id = i; break; }
     if (id < 0) { meshes = (SMesh*)realloc(meshes, sizeof(SMesh) * (size_t)(nmeshes + 1)); id = nmeshes++; }
     SMesh& m = meshes[id];
-    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv); m.idx = (u32*)malloc(4 * (size_t)ni);
+    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv); m.idx = (u32*)malloc(4 * (size_t)ni); m.halo = (signed char*)calloc((size_t)(nv > 0 ? nv : 1), 1);
     m.nv = nv; m.ni = ni; m.used = true; live++; liveBytes += 20L * nv + 4L * ni;
     return id + 1;
 }
@@ -50,6 +50,8 @@ void gfx_mesh_fill(int id, int v0, const GpuVertex* g, int nv, int i0, const u32
         dl = sqrtf(dl);
         for (int k = 0; k < 3; k++) { x.p[k] = o.p[k]; x.n[k] = dl > 1e-6f ? d[k] / dl * l : 0; }
         for (int k = 0; k < 4; k++) x.c[k] = o.c[k];
+        m.halo[v0 + i] = o.n[3] < 0 ? o.n[3] : 0;
+        if (o.n[3] < 0) for (int k = 0; k < 3; k++) x.n[k] = o.n[k];
     }
     if (ni) memcpy(m.idx + i0, idx, 4 * (size_t)ni);
     handed += 20L * nv + 4L * ni;
@@ -67,7 +69,7 @@ unsigned long long soft_mesh_print(int id) {      // (of its triangles whatever 
 }
 void gfx_mesh_destroy(int id) {
     SMesh& m = meshes[id - 1];
-    free(m.v); free(m.idx); m.used = false; live--; liveBytes -= 20L * m.nv + 4L * m.ni;
+    free(m.v); free(m.idx); free(m.halo); m.used = false; live--; liveBytes -= 20L * m.nv + 4L * m.ni;
 }
 void gfx_begin(int w, int h, const float* e) {
     if (w != W || h != H) {
@@ -93,8 +95,8 @@ void gfx_layer(const float* e) {
 }
 void gfx_end() {}
 
-struct SV { float x, y, z, r, g, b, a, d, ar, ag, ab, nx, ny, nz; };     // view space position, lit colour, distance; and for the beams (gfx.h, ENV_BEAM) the surface's own colour (black where they are not to light it) and its normal in view space
-const int SV_FLOATS = 14;
+struct SV { float x, y, z, r, g, b, a, d, ar, ag, ab, nx, ny, nz, zd; };     // view space position, lit colour, distance; and for the beams (gfx.h, ENV_BEAM) the surface's own colour (black where they are not to light it) and its normal in view space; zd: how far off along the view's axis it is taken to be for its depth (z, but for a lamp's halo: gfx.h)
+const int SV_FLOATS = 15;
 static int beamDraw;       // how many beams light this draw: all there are, or none if the draw is one of those they leave alone
 static inline float sstep(float a, float b, float x) { float t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
@@ -106,6 +108,7 @@ static void raster(const SV* p, int flags) {
         float cx = env[0] * p[i].x, cy = env[5] * p[i].y, cz = env[10] * p[i].z + env[14];
         iw[i] = 1 / cw;
         sx[i] = (cx * iw[i] * 0.5f + 0.5f) * W; sy[i] = (0.5f - cy * iw[i] * 0.5f) * H; sz[i] = cz * iw[i];
+        if (p[i].zd != p[i].z) { sz[i] = (env[10] * p[i].zd + env[14]) / -p[i].zd; if (sz[i] < -0.9999f) sz[i] = -0.9999f; }      // (a halo's corner: its depth is that of a place nearer the eye)
     }
     float area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0]);
     if (area == 0) return;
@@ -191,6 +194,27 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         o.y = xf[1] * v.p[0] + xf[5] * v.p[1] + xf[9] * v.p[2] + xf[13];
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
+        o.zd = o.z;
+        if (m.halo[i] < 0) {      // a corner of a lamp's halo (gfx.h, halo; the page's shader does the same, step for step): off the lamp in the picture's plane, turned to the eye
+            const int code = (int)v.n[2] + 127, kind = code / HALO_STEPS; const float turn = (float)(code - kind * HALO_STEPS) * (6.2831853f / HALO_STEPS);
+            const float reach = (float)(-m.halo[i] - 1) / 64.0f * sqrtf(xf[0] * xf[0] + xf[1] * xf[1] + xf[2] * xf[2]), ox = reach * cosf(turn), oy = reach * sinf(turn);
+            const float away = o.d > 0.001f ? o.d : 0.001f; float shown = 1, lift = (float)HALO_LIFT;
+            if (kind != HALO_BARE) {
+                float a[3] = {v.n[0] / 127.0f, v.n[1] / 127.0f, 0}; a[2] = 1 - fabsf(a[0]) - fabsf(a[1]);      // the lamp's axis, folded back off the square
+                if (a[2] < 0) { const float fx = (1 - fabsf(a[1])) * (a[0] < 0 ? -1.0f : 1.0f), fy = (1 - fabsf(a[0])) * (a[1] < 0 ? -1.0f : 1.0f); a[0] = fx; a[1] = fy; }
+                float e[3] = {xf[0] * a[0] + xf[4] * a[1] + xf[8] * a[2], xf[1] * a[0] + xf[5] * a[1] + xf[9] * a[2], xf[2] * a[0] + xf[6] * a[1] + xf[10] * a[2]};
+                const float el = sqrtf(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), ei = 1 / (el > 1e-6f ? el : 1e-6f); for (float& q : e) q *= ei;
+                const float ca = -(e[0] * o.x + e[1] * o.y + e[2] * o.z) / away;      // the cosine of the angle at the lamp between its axis and the eye
+                if (kind == HALO_BEAM) { shown = sstep(0, (float)HALO_BEAM_COS, ca); const float behind = -(ox * e[0] + oy * e[1]), up = (behind > 0 ? behind : 0) / (ca > 0.001f ? ca : 0.001f), most = (float)HALO_FACE * reach; lift = up < most ? up : most; }
+                else shown = sstep((float)HALO_SHADE_COS, 0, ca);
+            }
+            if (shown > 0) { o.x += ox; o.y += oy; }
+            o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
+            o.zd = o.z * (1 - (lift < 0.5f * away ? lift : 0.5f * away) / (o.d > 0.001f ? o.d : 0.001f));      // (towards the eye, for the depth alone)
+            o.r = v.c[0] / 255.f; o.g = v.c[1] / 255.f; o.b = v.c[2] / 255.f; o.a = v.c[3] / 255.f * shown;
+            o.ar = o.ag = o.ab = o.nx = o.ny = 0; o.nz = 1;
+            continue;
+        }
         float L[3] = {1, 1, 1};
         float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 3.06f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f; const int mark = mark_of(sqrtf(nl2)); const bool strip = lit_seen(sqrtf(nl2)); if (mark || strip) ninv = 1 / sqrtf(nl2); const Col vc = mark_colour(mark, Col{v.c[0], v.c[1], v.c[2], v.c[3]});      // (what lies on a wall, windows: drawn as from near by, whatever the distance)      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
         // a face lit on the side one sees: turned to the eye (the shader's)

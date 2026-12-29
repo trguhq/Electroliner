@@ -2080,24 +2080,17 @@ bool freight_cab_eye(int kind, V3& eye) {
     default: return false;
     }
 }
-static void glow_disc(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
-    const V3 n = {0, 0, c.z < 0 ? -1.0 : 1.0};
-    Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
-    const u32 v = mb.vert(c, n, in);
-    for (int k = 0; k <= 16; k++) { const double a = TAU * k / 16; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
-    for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
-}
 // What its lamps show after dark, as the coaches' are shown (src/nsl.cpp, end_glow): a locomotive's headlight ahead of its
 // A end, a caboose's two red markers behind its B end.
 bool freight_build_glow(MeshBuilder& mb, int kind) {
     V3 lamp;
     if (freight_headlamp(kind, lamp)) {
-        glow_disc(mb, lamp + V3{0, 0, -0.02}, 1.0, rgb(1.0, 0.94, 0.72), 0.85); glow_disc(mb, lamp + V3{0, 0, -0.03}, 0.26, rgb(1.0, 0.98, 0.88), 1.0);
-        if (kind == FR_F7A) { const V3 m = {0, 3.30, nose_front(3.30) - 0.16}; glow_disc(mb, m, 0.55, rgb(1.0, 0.94, 0.72), 0.6); glow_disc(mb, m + V3{0, 0, -0.01}, 0.20, rgb(1.0, 0.98, 0.88), 1.0); }
+        halo_cored(mb, lamp + V3{0, 0, -0.02}, HALO_BEAM, V3{0, 0, -1}, 1.0, rgb(1.0, 0.94, 0.72), 0.85, 0.26, rgb(1.0, 0.98, 0.88));      // (gfx.h, halo: turned to the eye, seen from before the lamp)
+        if (kind == FR_F7A) halo_cored(mb, V3{0, 3.30, nose_front(3.30) - 0.16}, HALO_BEAM, V3{0, 0, -1}, 0.55, rgb(1.0, 0.94, 0.72), 0.6, 0.20, rgb(1.0, 0.98, 0.88), 12);
         return true;
     }
     if (kind != FR_CABOOSE && kind != FR_CNW_CABOOSE) return false;
     const double w = kind == FR_CABOOSE ? CB_W : WC_W, z = kind == FR_CABOOSE ? CB_BH : WC_BH;
-    for (int sd = -1; sd <= 1; sd += 2) { const V3 m = {sd * (w + 0.09), 2.93, z + 0.05}; glow_disc(mb, m, 0.34, rgb(1.0, 0.10, 0.05), 0.75); glow_disc(mb, m + V3{0, 0, 0.01}, 0.10, rgb(1.0, 0.35, 0.25), 1.0); }
+    for (int sd = -1; sd <= 1; sd += 2) halo_cored(mb, V3{sd * (w + 0.09), 2.93, z + 0.05}, HALO_BEAM, V3{0, 0, 1}, 0.34, rgb(1.0, 0.10, 0.05), 0.75, 0.10, rgb(1.0, 0.35, 0.25), 12);
     return true;
 }

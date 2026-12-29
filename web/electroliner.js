@@ -52,6 +52,33 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     out vec3 vAlb, vNrm;
     #endif
     void main() {
+      // A corner of a lamp's halo (src/gfx.h, halo: the figures are the same there, and src/gfx_soft.cpp does the same step for
+      // step): the fourth byte of its normal is below zero. The vertex stands at the lamp; its corner is put off it in the
+      // picture's plane, so that the one face is round from wherever it is seen, and a lamp that shines one way shows none
+      // from behind (by the angle at the lamp between its axis and the eye).
+      if (aNormal.w < 0.0) {
+        int code = int(aNormal.z * 127.0 + 127.5), kind = code / 48;
+        float turn = float(code - kind * 48) * (6.2831853 / 48.0), reach = (floor(0.5 - aNormal.w * 127.0) - 1.0) / 64.0 * length(uMV[0].xyz);
+        vec3 c = (uMV * vec4(aPos, 1.0)).xyz, off = reach * vec3(cos(turn), sin(turn), 0.0); float away = max(length(c), 0.001), shown = 1.0, lift = 0.25;
+        if (kind > 0) {
+          vec3 ax = vec3(aNormal.xy, 1.0 - abs(aNormal.x) - abs(aNormal.y));     // the lamp's axis, folded back off the square
+          if (ax.z < 0.0) ax.xy = (1.0 - abs(ax.yx)) * vec2(ax.x < 0.0 ? -1.0 : 1.0, ax.y < 0.0 ? -1.0 : 1.0);
+          ax = mat3(uMV) * ax; ax /= max(length(ax), 0.000001);
+          float ca = dot(ax, -c) / away;
+          if (kind == 1) { shown = smoothstep(0.0, 0.7071, ca); lift = min(max(-dot(off, ax), 0.0) / max(ca, 0.001), 12.0 * reach); }     // a beam: whole within 45 degrees of its axis, nothing from 90; never behind its lamp's face
+          else shown = smoothstep(-0.5, 0.0, ca);                                // under a shade: whole up to level with it, nothing from 30 degrees above
+        }
+        vec3 p = shown > 0.0 ? c + off : c;
+        // its depth alone is that of a place nearer the eye on the line of sight; its place and its share of the picture's depth
+        // (w) are its own, so that the colours run evenly across the face
+        vec4 q = uProj * vec4(p, 1.0), fore = uProj * vec4(p * (1.0 - min(lift, 0.5 * away) / max(length(p), 0.001)), 1.0);
+        vColor = vec4(aColor.rgb, aColor.a * shown); vLamp = 0.0; vView = p;
+        #ifdef BEAM
+        vAlb = vec3(0.0); vNrm = vec3(0.0, 0.0, 1.0);
+        #endif
+        gl_Position = vec4(q.xy, max(fore.z / fore.w, -0.9999) * q.w, q.w);
+        return;
+      }
       // col: the face's own colour, day: what daylight sees of it; burns: how far it is lit with its lamp, full: how much of the lamp's light it has
       vec3 at = aPos, col = aColor.rgb, day = col; float burns = 1.0, full = 1.0, up = 0.0;
       int mark = int(aNormal.w * 127.0 + 0.5) - 32;
