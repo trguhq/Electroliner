@@ -1295,11 +1295,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const card = { open: !(touchy && Math.min(innerWidth, innerHeight) < 600) };
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
-  // the free camera's (src/sim.h, KEY_CAM_*): held to move it; R takes it back to its station
-  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7 };
-  const keymap = () => (run && run.cam ? CAMKEYS : KEYS);
-  addEventListener('blur', () => { if (run && run.cam) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R takes it back to its station, or to the train, V turns it to the train
+  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7, KeyB: 19, KeyV: 20 };
+  const flying = () => !!(run && !run.cam && wasm && wasm.el_flying && wasm.el_flying()), camKeys = () => !!run && (!!run.cam || flying());
+  const keymap = () => (camKeys() ? CAMKEYS : KEYS);
+  // what the page shows while the camera is flown: the camera's keys and buttons in place of the train's
+  const flyShow = () => { const on = flying(); if (on === document.body.classList.contains('fly')) return; document.body.classList.toggle('fly', on); $('padfly').classList.toggle('lit', on); $('padfast').classList.remove('lit'); };
+  addEventListener('blur', () => { if (camKeys()) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
   const sound = window.ElSound;
   // The page has one sound switch, kept and remembered by sound.js (it needs no simulator and no sound begun): Q in a run (Z
   // with the free camera, whose Q is a move) and on the title screen and in the chooser, the pad's Sound button, and the
@@ -1344,12 +1347,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
     if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
-    if (e.code === (run && run.cam ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { toggleSound(); return; }      // (Q takes the free camera down)
-    if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
+    if (e.code === (camKeys() ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { toggleSound(); return; }      // (Q takes a camera down)
+    if (e.code === 'KeyR' && run && run.sched && !flying()) {       // a scheduled run starts again from its own time
       wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
     }
-    if (e.code === 'KeyR' && run && run.free && !e.repeat) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
+    if (e.code === 'KeyR' && run && run.free && !e.repeat && !flying()) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
     const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
+    if ((e.code === 'KeyB' || e.code === 'KeyR') && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
   });
   addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
@@ -1491,8 +1495,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   });
   canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
   canvas.addEventListener('pointercancel', () => { look.drag = null; });
-  canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
-  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm && !loadingUp()) wasm.el_look(0, 0); } });
+  canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; if (flying()) wasm.el_key(20, 1); wasm.el_look(0, 0); } });       // two taps: look ahead again (the flying camera: at the train)
+  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !camKeys()) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm && !loadingUp()) wasm.el_look(0, 0); } });
 
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
   // timetable, or for a run without one every stop from where it starts to where it is bound.
@@ -1578,11 +1582,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
     const helpOn = getComputedStyle(help).display !== 'none';
     let right = edge, limit = helpOn ? stageH - 16 - help.offsetHeight - 14 : stageH - (touch ? 250 : 16);      // the help box stands 16 px off the foot
-    const go = touch && document.querySelector('#pad .go');
+    const hand = touch ? [...document.querySelectorAll('#pad .go, #pad .emg, #pad [data-key="KeyH"], #padbell, #pad .cm[data-key="KeyA"]')].filter((b) => b.offsetParent !== null) : [];
     const phoneHv = hv && document.body.classList.contains('phone');
-    if (go && go.offsetParent !== null && (limit - top < 120 || phoneHv)) {
+    if (hand.length && (limit - top < 120 || phoneHv)) {
       const hud = $('hud');
-      const leftmost = Math.min(...[...document.querySelectorAll('#pad .go, #pad .emg, #pad [data-key="KeyH"], #padbell')].filter((b) => b.offsetParent !== null).map(stageLeft));
+      const leftmost = Math.min(...hand.map(stageLeft));
       right = Math.max(edge, stageW - leftmost + 8, phoneHv ? edge + hv.offsetWidth * scaleOf(hv) + 8 : 0);
       limit = stageH - 8 - hud.offsetHeight * scaleOf(hud) - 8;
     }
@@ -1591,7 +1595,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
   };
-  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
+  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge', 'your own'];
   // A free run has no timetable, but its card too: the run's stations in the order it reaches them, how far ahead each
   // lies, and where it stopped (a phone's menu starts with a free run, and the pad's card button showed nothing)
   function freeCard(cfg) {
@@ -1635,6 +1639,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
       return;
     }
+    flyShow();
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
     $('mph').textContent = Math.round(mph);
     const over = lim > 0 && mph > lim + 1;
@@ -1666,7 +1671,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       $('state').textContent = (arrived ? 'Arrived at ' : 'Stopped at ') + STATIONS[h[10] - 1] + (h[11] > 0 ? ' ✓' : '');
       $('next').textContent = arrived ? 'run complete — Esc for the menu' : nextStop() + (h[11] > 0 ? ' · stops made: ' + (h[11] | 0) : ' · for ' + STATIONS[h[12] - 1]);
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
-      if (arrived && run && run.cfg && !menu.open) {
+      if (arrived && run && run.cfg && !menu.open && !flying()) {      // (not while the camera is flown: the run set up puts the view back in the cab)
         const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);
         if (!wrong) {
           run.turn = run.turn || performance.now();
@@ -1817,12 +1822,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openHelp = () => {
     const body = $('helpdlg').querySelector('.ctl');
     if (!body.firstChild) {
-      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); return c.innerHTML; };
-      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')))
+      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('.onfly').forEach((x) => x.remove()); c.querySelectorAll('.onfree').forEach((x) => x.removeAttribute('class')); return c.innerHTML; };      // (the free camera's lines; what is other while the camera is flown beside a train is said in the note)
+      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')) && !(b.id === 'padfly' && not === 'tr'))
         .map((b) => '<span>' + b.querySelector('svg').outerHTML + b.getAttribute('aria-label') + '</span>').join('');
       body.innerHTML = touchy
-        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again.</div>'
-        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div>';
+        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again. While you fly the camera it has the free camera’s buttons and the train keeps its power or brake; press the four arrows again to drive.</div>'
+        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div><div class="note">While you fly the camera it has the free camera’s keys and the train keeps its power or brake. V looks at the train, R goes back to it, B drives again.</div>';
     }
     showDlg('helpdlg'); helpFetch();
   };

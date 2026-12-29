@@ -9,8 +9,8 @@
 #include "ev_stations.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11,
-       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18 };      // 12-18: the free camera's (held)      // 9: change ends (the motorman walks to the other cab; only at a stand)
-enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
+       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18, KEY_FLY = 19, KEY_AIM = 20 };      // 9: change ends (the motorman walks to the other cab; only at a stand)      // 12-18: a camera's, held (the free camera's, and the flying one's); 19: the flying camera, on and off; 20: it looks at the train
+enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT, CAM_FLY = CAM_COUNT };      // COACH and LOUNGE are inside the train; FLY, out of the camera key's round, is where the flying camera is or was left
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
        HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_TURN, HUD_NEXT_STOP_NO, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
@@ -141,6 +141,10 @@ struct Sim {
     // freeFwd (level) tilted by freePitch, turned further by the free look; freeS the point of the line nearest it (the world
     // is loaded about that), freeS0 the station it started at; camKey the keys held (KEY_CAM_FWD ..), freeVel its velocity
     bool freeCam; V3 freeEye, freeFwd, freeVel; double freePitch, freeS, freeS0; bool camKey[7];
+    // the flying camera (src/sim.cpp, "the flying camera"): flying, the camera keys move it and the train's do nothing. It has its place by the track the train runs on: flyAt, that far ahead of the
+    // train's front (behind it if negative), and flyOff from there (along, up, to the right), raised by flyLift where the ground is in its way; it looks along flyDir (in the same axes). flyP, flyEye and
+    // flyLook: the track there, the eye and its look in the world, as they last were. flyHas: it has been flown in this run; flyBack: the view there was before it
+    bool flying, flyHas; int flyBack; double flyAt, flyLift; V3 flyOff, flyDir, flyP, flyEye, flyLook;
     float hud[HUD_COUNT];
     bool fieldShunts;               // the Electroliner's field shunts connected
     double limitClock;              // until the speed limits are worked out again
@@ -156,6 +160,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
 void sim_by_pieces(bool on);
 double sim_piece();
 void sim_key(int key, int down);
+bool sim_flying();               // is the flying camera being flown (KEY_FLY): the camera keys are its own, and the train is not driven
 void sim_other_trains(bool on);
 // Freight cars standing where they are put (src/freight.h: kind and livery), drawn in the form their distance from the eye
 // calls for, or in form `lod` if it is not -1 (the tools' pictures of the cars).
