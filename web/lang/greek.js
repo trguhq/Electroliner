@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "δεξί κλικ: περιστροφή γύρω",
   "keys.back_station": "πίσω στον σταθμό",
   "keys.home": "αρχική θέση",
-  "keys.back_driving": "πίσω στην οδήγηση",
+  "keys.back_driving": "τέλος πτήσης κάμερας",
   "pad.power": "Ισχύς",
   "pad.brake": "Φρένο",
   "pad.emergency": "Φρένο ανάγκης",

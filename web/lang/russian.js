@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "правая кнопка: по кругу",
   "keys.back_station": "назад к станции",
   "keys.home": "исходное положение",
-  "keys.back_driving": "к управлению",
+  "keys.back_driving": "выйти из полёта",
   "pad.power": "Тяга",
   "pad.brake": "Тормоз",
   "pad.emergency": "Экстренное торможение",

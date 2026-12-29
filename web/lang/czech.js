@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "pravé tlačítko: dokola",
   "keys.back_station": "zpět ke stanici",
   "keys.home": "výchozí poloha",
-  "keys.back_driving": "zpět k řízení",
+  "keys.back_driving": "ukončit let kamery",
   "pad.power": "Výkon",
   "pad.brake": "Brzda",
   "pad.emergency": "Rychlobrzda",

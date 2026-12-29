@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "jobb egérgomb: körbe",
   "keys.back_station": "vissza az állomáshoz",
   "keys.home": "alaphelyzet",
-  "keys.back_driving": "vissza a vezetéshez",
+  "keys.back_driving": "kilépés a kamerarepülésből",
   "pad.power": "Menet",
   "pad.brake": "Fék",
   "pad.emergency": "Vészfék",

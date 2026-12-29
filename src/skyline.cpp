@@ -8,6 +8,7 @@ V3 skyline_centre() {
 }
 // Each tier is drawn plain, with rows of windows on the larger faces: dark by day, and
 // after dark some of them lit (an opaque vertex's alpha is a lamp's threshold: see gfx.h).
+u8 room_lamp(int room, double share) { return hash2(room * 13 + 7, 4099) < share ? (u8)((0.10 + 0.55 * hash2(room * 5 + 1, 4099)) * 255) : (u8)255; }
 int skyline_count() { int n = 0; for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building + 1 > n) n = SKYLINE[i].building + 1; return n < SKYLINE_MAX ? n : SKYLINE_MAX; }
 bool skyline_ballpark(int b) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b && SKYLINE[i].shape == TIER_BALLPARK) return true; return false; }
 V3 skyline_position(int b) {

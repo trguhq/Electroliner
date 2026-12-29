@@ -283,7 +283,7 @@ keys.back_station = 回到車站
 # The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
 keys.home = 初始位置
 # Ends the flight of the camera: you drive the train again.
-keys.back_driving = 回到駕駛
+keys.back_driving = 結束飛行鏡頭
 
 
 # === The round buttons on a phone or tablet ===

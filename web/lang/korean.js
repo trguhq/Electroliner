@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "우클릭 드래그로 돌기",
   "keys.back_station": "역으로 돌아가기",
   "keys.home": "처음 위치",
-  "keys.back_driving": "운전",
+  "keys.back_driving": "카메라 띄우기 끝내기",
   "pad.power": "동력",
   "pad.brake": "제동",
   "pad.emergency": "비상 제동",

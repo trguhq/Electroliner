@@ -283,7 +283,7 @@ keys.back_station = powrót na stację
 # The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
 keys.home = pozycja początkowa
 # Ends the flight of the camera: you drive the train again.
-keys.back_driving = powrót do jazdy
+keys.back_driving = zakończ lot kamery
 
 
 # === The round buttons on a phone or tablet ===

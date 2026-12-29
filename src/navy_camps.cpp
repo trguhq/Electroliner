@@ -19,7 +19,7 @@
 
 namespace {
 const V3 UP = {0, 1, 0};
-struct Bld { MeshBuilder* mb; V3 c, p, q; int detail, seed; bool snow; double low; };         // c: its middle on the ground; p, q: its two axes on the plan
+struct Bld { MeshBuilder* mb; V3 c, p, q; int detail, seed; bool snow; double low; int room = 0; };      // room: 1 its windows look into one room and light together (a drill hall, a mess hall, a shed)         // c: its middle on the ground; p, q: its two axes on the plan
 V3 at(const Bld& b, double p, double q, double y) { return b.c + b.p * p + b.q * q + UP * y; }
 Col tint(Col c, double k) { return scale(c, k); }
 
@@ -41,7 +41,7 @@ void box(const Bld& b, double p0, double p1, double q0, double q1, double y0, do
 const Col SHINGLE = {208, 200, 183, 255}, BOARDS = {214, 211, 202, 255}, TRIM = {234, 231, 221, 255}, DARK = {74, 72, 68, 255}, FOOT = {146, 143, 136, 255};      // the barracks' siding, the halls', white paint, dark paint, concrete
 const Col ASPHALT = {92, 90, 86, 255}, TAR = {56, 54, 52, 255}, GRAVEL = {158, 155, 146, 255}, STEEL = {66, 62, 60, 255};                                       // roofs: shingled, tarred, gravelled; the stacks
 Col roofed(const Bld& b, Col c) { return b.snow ? rgb(0.84, 0.86, 0.90) : c; }
-Col glass(const Bld& b, int i) { Col c = rgb(0.135, 0.16, 0.18); if (hash2(b.seed * 13 + 7, i) < 0.6) c.a = (u8)(25 + 175 * hash2(b.seed * 5 + 1, i)); return c; }
+Col glass(const Bld& b, int i) { Col c = rgb(0.135, 0.16, 0.18); if (b.room) c.a = room_lamp(b.seed * 3 + 500000, 0.6); else if (hash2(b.seed * 13 + 7, i) < 0.6) c.a = (u8)(25 + 175 * hash2(b.seed * 5 + 1, i)); return c; }
 
 // ---- walls ----
 struct Rows { int n; double sill[2], head[2], w; };                      // a wall's rows of windows: from sill to head, w wide
@@ -213,7 +213,7 @@ void drill(const Bld& b, double L, double W, double l0, double l1, double lw) {
     wall(b, 0, -W, -L, L, -1, 0.3, H, BOARDS, xs, n, &R, 133, true, 0.04);
     int n0 = 0, n1 = 0; double xa[48], xb[48]; for (int i = 0; i < n; i++) if (xs[i] < l0 - 1.4) xa[n0++] = xs[i]; else if (xs[i] > l1 + 1.4) xb[n1++] = xs[i];
     wall(b, 0, W, -L, l0, 1, 0.3, H, BOARDS, xa, n0, &R, 134, true, 0.04); wall(b, 0, W, l0, l1, 1, 2.6, H, BOARDS, nullptr, 0, nullptr, 135, false, 0.04); wall(b, 0, W, l1, L, 1, 0.3, H, BOARDS, xb, n1, &R, 136, true, 0.04);
-    { const double q = W + lw; n = spread(l0, l1, 4.0, x); const Rows LR = {1, {1.0, 0}, {2.3, 0}, 1.5}; wall(b, 0, q, l0, l1, 1, 0.3, 2.85, TRIM, x, n, &LR, 137, true, 0.02);      // the lean-to
+    { const double q = W + lw; n = spread(l0, l1, 4.0, x); const Rows LR = {1, {1.0, 0}, {2.3, 0}, 1.5}; { Bld rooms = b; rooms.room = 0; wall(rooms, 0, q, l0, l1, 1, 0.3, 2.85, TRIM, x, n, &LR, 137, true, 0.02); }      // the lean-to (rooms of its own, each with its lamp)
       for (int s = -1; s <= 1; s += 2) { const double p = s < 0 ? l0 : l1; const V3 v[4] = {at(b, p, W, b.low - 0.3), at(b, p, q, b.low - 0.3), at(b, p, q, 2.85), at(b, p, W, 3.3)}; poly(b, v, 4, tint(TRIM, 0.95), b.p * (double)s); }
       face(b, at(b, l0 - 0.2, W, 3.3), at(b, l1 + 0.2, W, 3.3), at(b, l1 + 0.2, q + 0.25, 2.83), at(b, l0 - 0.2, q + 0.25, 2.83), pale, UP); }
     if (!b.detail) return;
@@ -358,12 +358,12 @@ void camp_building(MeshBuilder& mb, V3 c, const CampRec& r, int i, double low, i
     switch (r.kind) {
     case CAMP_BARRACKS: hplan(b, 15.5, 21.3, 5.03, 5.03, 0, d[0] < 0 ? -1 : 1, true); break;                                         // which side its walk is on
     case CAMP_DISPENSARY: hplan(b, d[0], d[1], d[2], m_min(d[3], d[2]), d[4], d[5] < 0 ? -1 : 1, false); break;                       // the wings' half length, their lines, half width; the bar's half width and line; its front
-    case CAMP_MESS: mess(b, d, d[5], d[6], d[7], d[8], d[9]); break;                                                                 // five lines; from, to, the short one from; the kitchen from, to
+    case CAMP_MESS: { Bld one = b; one.room = 1; mess(one, d, d[5], d[6], d[7], d[8], d[9]); } break;                                                                 // five lines; from, to, the short one from; the kitchen from, to
     case CAMP_GABLE: simple(b, d[0] > 0 ? 1 : 0, d[0] > 0 ? hq : hp, d[0] > 0 ? hp : hq, d[1], d[2], d[3] > 0 ? BOARDS : SHINGLE, d[3] > 1 ? TAR : ASPHALT, true); break;      // its ridge along q?; eaves, slope; its walls and roof
-    case CAMP_DRILL: drill(b, d[0], d[1], d[2], d[3], d[4]); break;                                                                  // half length, half width; the lean-to from, to, how deep
+    case CAMP_DRILL: { Bld one = b; one.room = 1; drill(one, d[0], d[1], d[2], d[3], d[4]); } break;                                                                  // half length, half width; the lean-to from, to, how deep
     case CAMP_HALL: hall(b, d[0], d[1] < 0 ? -1 : 1, d[2] > 0 ? "CAMP MOFFETT" : ""); break;                                          // the front's line and way; its name
     case CAMP_BOILER: boiler(b, hp, hq, d); break;                                                                                   // the three stacks' places
-    case CAMP_ARCH: arched(b, hp, hq); break;
+    case CAMP_ARCH: { Bld one = b; one.room = 1; arched(one, hp, hq); } break;
     case CAMP_SHED: shed(b, hp, hq, d[0], d[1]); break;                                                                              // the corner cut off it
     case CAMP_STORE: store(b, hp, hq); break;
     case CAMP_VENTS: vents(b, hq, hp); break;

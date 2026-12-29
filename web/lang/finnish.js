@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "hiiren oikea: kierrä",
   "keys.back_station": "takaisin asemalle",
   "keys.home": "alkuasento",
-  "keys.back_driving": "takaisin ajamaan",
+  "keys.back_driving": "lopeta kameralento",
   "pad.power": "Teho",
   "pad.brake": "Jarru",
   "pad.emergency": "Hätäjarru",

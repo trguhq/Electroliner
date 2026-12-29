@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "botão direito: rodar à volta",
   "keys.back_station": "voltar à estação",
   "keys.home": "posição inicial",
-  "keys.back_driving": "voltar a conduzir",
+  "keys.back_driving": "sair do voo da câmara",
   "pad.power": "Tração",
   "pad.brake": "Travão",
   "pad.emergency": "Travão de emergência",

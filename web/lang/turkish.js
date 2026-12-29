@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "sağ tuşla çevresinde dön",
   "keys.back_station": "istasyona dön",
   "keys.home": "başlangıç konumu",
-  "keys.back_driving": "sürüşe dön",
+  "keys.back_driving": "kamera uçuşundan çık",
   "pad.power": "Güç",
   "pad.brake": "Fren",
   "pad.emergency": "İmdat freni",

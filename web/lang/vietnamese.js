@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "kéo chuột phải: đi quanh",
   "keys.back_station": "về lại ga",
   "keys.home": "vị trí đầu",
-  "keys.back_driving": "lái tiếp",
+  "keys.back_driving": "thoát camera bay",
   "pad.power": "Tăng tốc",
   "pad.brake": "Phanh",
   "pad.emergency": "Phanh khẩn cấp",

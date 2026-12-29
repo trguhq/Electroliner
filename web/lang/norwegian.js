@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "høyredra: rundt toget",
   "keys.back_station": "tilbake til stasjonen",
   "keys.home": "startposisjon",
-  "keys.back_driving": "kjør toget igjen",
+  "keys.back_driving": "avslutt kameraflyging",
   "pad.power": "Pådrag",
   "pad.brake": "Brems",
   "pad.emergency": "Nødbrems",

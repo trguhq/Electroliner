@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "rechtermuisknop: eromheen",
   "keys.back_station": "terug naar het station",
   "keys.home": "beginpositie",
-  "keys.back_driving": "weer zelf rijden",
+  "keys.back_driving": "cameravlucht stoppen",
   "pad.power": "Tractie",
   "pad.brake": "Rem",
   "pad.emergency": "Noodrem",

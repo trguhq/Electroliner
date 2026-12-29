@@ -287,7 +287,7 @@ keys.back_station = aftur á stöðina
 # The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
 keys.home = upphafsstaða
 # Ends the flight of the camera: you drive the train again.
-keys.back_driving = aka lestinni aftur
+keys.back_driving = hætta myndavélarflugi
 
 
 # === The round buttons on a phone or tablet ===

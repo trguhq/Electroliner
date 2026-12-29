@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "右键拖动环绕",
   "keys.back_station": "返回车站",
   "keys.home": "初始位置",
-  "keys.back_driving": "返回驾驶",
+  "keys.back_driving": "退出飞行镜头",
   "pad.power": "牵引",
   "pad.brake": "制动",
   "pad.emergency": "紧急制动",

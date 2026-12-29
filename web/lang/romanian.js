@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "clic dreapta: rotire",
   "keys.back_station": "înapoi la stație",
   "keys.home": "poziția inițială",
-  "keys.back_driving": "înapoi la condus",
+  "keys.back_driving": "ieși din zborul camerei",
   "pad.power": "Putere",
   "pad.brake": "Frână",
   "pad.emergency": "Frână de urgență",

@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "tasto destro: gira",
   "keys.back_station": "torna alla stazione",
   "keys.home": "posizione iniziale",
-  "keys.back_driving": "torna alla guida",
+  "keys.back_driving": "esci dalla telecamera volante",
   "pad.power": "Trazione",
   "pad.brake": "Freno",
   "pad.emergency": "Freno di emergenza",

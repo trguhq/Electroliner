@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "rechte Maustaste: herum",
   "keys.back_station": "zurück zur Station",
   "keys.home": "Ausgangsposition",
-  "keys.back_driving": "wieder fahren",
+  "keys.back_driving": "Kameraflug beenden",
   "pad.power": "Fahren",
   "pad.brake": "Bremsen",
   "pad.emergency": "Notbremse",

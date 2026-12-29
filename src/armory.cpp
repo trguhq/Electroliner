@@ -242,6 +242,8 @@ Col glass(int i, int j, double share, Col base = Col{30, 34, 38, 255}) {
     return c;
 }
 Col hall_glass(int i, int j, double share) { return glass(i, j, share, Col{40, 45, 47, 255}); }      // (steel sash, much glass: a paler pane)
+// the drill hall is one room, 300 ft by 115: its windows light together (skyline.h, room_lamp; lit every night, ASSUMED: it was in use of an evening)
+Col rink_glass(int i, int j) { Col c = hall_glass(i, j, 0); c.a = room_lamp(977001, 1.0); return c; }
 
 // ============================================================================================================================
 // The head-house: the range along Broadway, the entrance pavilion, the north block
@@ -523,7 +525,7 @@ void hall_walls(MeshBuilder& mb) {
         }
         holed(mb, w, sR, w.len, YRF1, YE, h, nh, COMMON);
         rect(mb, w, 0, sR, FY, YE, 0, COMMON);
-        for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.18, 3, 2, hall_glass(id * 90 + k, 1, 0.18), COMMON, STEEL, 0.04);
+        for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.18, 3, 2, rink_glass(id * 90 + k, 1), COMMON, STEEL, 0.04);
         if (CLOSE) {
             block(mb, w, 0.02, w.len - 0.02, YE - 0.15, YE + 0.1, -0.2, 0.12, STONE);
             for (int k = 1; k < 16; k++) pier(mb, w, VS - vk(k), YRF1);
@@ -546,7 +548,7 @@ void hall_walls(MeshBuilder& mb) {
         holed(mb, w, a0, a1, YAR, YE, h, nh, COMMON);
         holed(mb, w, a1, w.len, FY, YE, h, nh, COMMON);
         for (int k = 0; k < nh; k++)
-            window(mb, w, h[k], 0.2, h[k].y0 > YAR ? 6 : 4, h[k].y0 > YAR ? 5 : 3, hall_glass(id * 90 + 40 + k, 2, h[k].y0 > YAR ? 0.2 : 0.12), COMMON, STEEL, 0.04);
+            window(mb, w, h[k], 0.2, h[k].y0 > YAR ? 6 : 4, h[k].y0 > YAR ? 5 : 3, rink_glass(id * 90 + 40 + k, 2), COMMON, STEEL, 0.04);
         if (CLOSE) {
             block(mb, w, 0.02, w.len - 0.02, YE - 0.15, YE + 0.1, -0.2, 0.12, STONE);
             block(mb, w, 0.02, w.len - 0.02, YAR + 0.35, YAR + 0.55, 0, 0.08, STONE);         // the string course under the clerestory
@@ -572,7 +574,7 @@ void gable(MeshBuilder& mb, const Wall& w, double y0, int n, int id) {
     Hole h[16]; int nh = 0;
     for (int k = 0; k < n && nh < 16; k++) { const double c = L * (k + 0.5) / n; h[nh++] = Hole{c - 0.8, c + 0.8, YE - 1.75, YE - 0.5}; }
     holed(mb, w, 0, L, y0, YE, h, nh, COMMON);
-    for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.18, 3, 2, hall_glass(id * 20 + k, 4, 0.15), COMMON, STEEL, 0.04);
+    for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.18, 3, 2, rink_glass(id * 20 + k, 4), COMMON, STEEL, 0.04);
     face(mb, w.W(0, YE), w.W(L, YE), w.W(L, top), w.W(0, top), COMMON, w.n);
     tri(mb, w.W(0, top), w.W(L, top), w.W(L / 2, apex), COMMON, w.n);
     if (!CLOSE) {                                                // far off: the rakes' coping and the eaves' band

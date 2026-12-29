@@ -283,8 +283,8 @@ keys.look_orbit = right-drag around
 keys.back_station = back to the station
 # The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
 keys.home = home
-# Ends the flight of the camera: you drive the train again.
-keys.back_driving = back to driving
+# Ends the flying of the camera ("fly mode"): the view goes back to where it was. Not "back to driving": the train is driven all the while.
+keys.back_driving = exit fly mode
 
 
 # === The round buttons on a phone or tablet ===

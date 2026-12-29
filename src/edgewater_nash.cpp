@@ -755,7 +755,13 @@ const Col NBRICK = K(0.55, 0.30, 0.22), NBRICK2 = K(0.50, 0.28, 0.21), NCREAM = 
 const double NW_U = -19.0, NE_U = 33.0;                                                             // the walls along the tracks
 int NSEQ = 0;
 // factory windows: steel sash of many lights, `share` of them lit at night (the plant worked two shifts)
-Col fglass(int i, int j, double share) { return glass(i, j, share, Col{46, 52, 55, 255}); }      // (dark enough to light as a pane, gfx.h)
+// One room behind many windows: a shop under its sawtooth roof, a range under its monitor, each floor of a daylight factory.
+// Its windows light and go dark together (skyline.h, room_lamp). N_ROOM: the room the windows being made look into (0: each
+// window a room of its own); N_FLOORS: fglass's j is the storey, a room each.
+int N_ROOM = 0, N_ROOMS = 0, N_LAST = 0; bool N_FLOORS = false;
+struct InRoom { InRoom(bool on, bool floors) { N_ROOM = on ? ++N_ROOMS : 0; N_FLOORS = floors; } ~InRoom() { if (N_ROOM) N_LAST = N_ROOM; N_ROOM = 0; N_FLOORS = false; } };
+struct SameRoom { SameRoom() { N_ROOM = N_LAST; N_FLOORS = false; } ~SameRoom() { N_ROOM = 0; } };      // a wall of the shop made last, drawn apart from it
+Col fglass(int i, int j, double share) { Col c = glass(i, j, share, Col{46, 52, 55, 255}); if (N_ROOM) c.a = room_lamp(700000 + N_ROOM * 64 + (N_FLOORS ? j : 0), share); return c; }      // (dark enough to light as a pane, gfx.h)
 // a wall the train passes close by (within 70 m of the tracks, which run about u = 5): drawn with its sash bars and piers;
 // those farther off have plain panes
 bool rich(const Wall& w) { const V3 m = w.W(w.len / 2, 0); return m_abs(dot(m - C, E) - 5.0) < 70.0; }
@@ -810,6 +816,7 @@ void sawtooth(MeshBuilder& mb, double u0, double u1, double v0, double v1, doubl
 // a sawtooth shop: brick walls with windows round u0..u1 by v0..v1 up to the eaves, the sawtooth roof over it; `walls` which
 // walls to draw (1 north, 2 east, 4 south, 8 west), `door` loading doors on the walls along the tracks
 void shop(MeshBuilder& mb, double u0, double u1, double v0, double v1, double ye, double yr, double share, unsigned walls = 15, int doorW = 0, int doorE = 0) {
+    const InRoom room(true, false);
     const double bay = 7.62, wy0 = 1.8, wy1 = ye - 1.2;
     const P2 in{(u0 + u1) / 2, (v0 + v1) / 2};
     if (walls & 1) { Wall w = wall_ab(P2{u0, v0}, P2{u1, v0}, in); f_wall(mb, w, 0, w.len, ye, bay, wy0, wy1, 0, share, NBRICK); }
@@ -825,6 +832,7 @@ void shop(MeshBuilder& mb, double u0, double u1, double v0, double v1, double ye
 // a long range with a monitor roof: walls to the eaves ye, a low gabled roof to yr and a glazed monitor along its ridge,
 // running east and west from u0 to u1
 void ranged(MeshBuilder& mb, double u0, double u1, double v0, double v1, double ye, double yr, double share, unsigned walls) {
+    const InRoom room(true, false);
     const P2 in{(u0 + u1) / 2, (v0 + v1) / 2}; const double vm = (v0 + v1) / 2, mw = (v1 - v0) * 0.16, ym = yr + 2.6;
     if (walls & 1) { Wall w = wall_ab(P2{u0, v0}, P2{u1, v0}, in); f_wall(mb, w, 0, w.len, ye, 6.1, 1.8, ye - 1.0, 0, share, NBRICK); }
     if (walls & 4) { Wall w = wall_ab(P2{u1, v1}, P2{u0, v1}, in); f_wall(mb, w, 0, w.len, ye, 6.1, 1.8, ye - 1.0, 0, share, NBRICK); }
@@ -850,6 +858,7 @@ void ranged(MeshBuilder& mb, double u0, double u1, double v0, double v1, double 
 // (1 north, 2 east, 4 south, 8 west) have windows, the others are blank; those of `high` stand only from highY up (an
 // adjoining roof hides the rest)
 void storeyed(MeshBuilder& mb, double u0, double u1, double v0, double v1, int ns, double g, double fh, Col wall, double bay, double share, unsigned walls, unsigned high = 0, double highY = 11.0) {
+    const InRoom room(bay > 4.0, true);      // (a daylight factory's floors; the block of narrow bays is offices, a lamp to each window)
     const P2 in{(u0 + u1) / 2, (v0 + v1) / 2}; const double top = g + (ns - 1) * fh;
     const P2 c[4] = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
     for (int i = 0; i < 4; i++) {
@@ -862,15 +871,15 @@ void storeyed(MeshBuilder& mb, double u0, double u1, double v0, double v1, int n
             continue;
         }
         const int nb = (int)m_max(1.0, m_floor(w.len / bay + 0.5)); const double bw = w.len / nb; const int id = NSEQ++;
-        Hole h[160]; int nh = 0;
+        Hole h[160]; int hk[160], nh = 0;                         // (hk: each window's storey, the room it looks into)
         for (int k = 0; k < ns; k++) {
             const double y0 = k == 0 ? 1.2 : g + (k - 1) * fh + 1.0, y1 = k == 0 ? g - 0.8 : g + k * fh - 0.6;
             if (y0 < fromY) continue;
-            for (int j = 0; j < nb && nh < 160; j++) { const double sc = (j + 0.5) * bw; h[nh++] = Hole{sc - bw * 0.40, sc + bw * 0.40, y0, y1}; }
+            for (int j = 0; j < nb && nh < 160; j++) { const double sc = (j + 0.5) * bw; hk[nh] = k; h[nh++] = Hole{sc - bw * 0.40, sc + bw * 0.40, y0, y1}; }
         }
         holed(mb, w, 0, w.len, fromY > 0 ? fromY : FY, top + 1.0, h, nh, wall);
         const bool near = rich(w);
-        for (int j = 0; j < nh; j++) { window(mb, w, h[j], 0.22, 5, 4, fglass(id * 41 + j, j / nb, share), wall, NSASH, near ? 0.045 : 0.0); if (!near) cross_bars(mb, w, h[j], -0.2); }
+        for (int j = 0; j < nh; j++) { window(mb, w, h[j], 0.22, 5, 4, fglass(id * 41 + j, hk[j], share), wall, NSASH, near ? 0.045 : 0.0); if (!near) cross_bars(mb, w, h[j], -0.2); }
         if (near) for (int j = 0; j <= nb; j++) block(mb, w, m_max(0.0, j * bw - 0.4), m_min(w.len, j * bw + 0.4), fromY > 0 ? fromY : FY, top + 1.0, 0, 0.18, scale(wall, 1.04), false);
     }
     const double py[4] = {top + 1.0, top + 1.0, top + 1.5, top + 1.5}, pd[4] = {0, 0.25, 0.25, 0};
@@ -905,7 +914,7 @@ void nash_script(MeshBuilder& mb, V3 o, V3 r, V3 u, V3 n, double len, double ht,
     }
 }
 void nash(MeshBuilder& mb) {
-    const double share = 0.5;
+    const double share = 0.5; N_ROOMS = 0; N_LAST = 0;
     // ---- east of the tracks ----
     // the five-storey block at 52nd Street, the assembly building's north end: concrete piers, steel sash filling each bay
     // [storeys ESTIMATED from the photographs; the two tanks on its roof from the 1920s illustration, ASSUMED still there]
@@ -925,11 +934,12 @@ void nash(MeshBuilder& mb) {
     shop(mb, NE_U, 220.0, 100.0, 215.0, 7.5, 11.0, share, 0x0Au, 6, 0);
     {   // its north wall east of the range along 26th Avenue, where the assembly building no longer covers it
         const P2 in{(NE_U + 220.0) / 2, 157.5}; Wall w = wall_ab(P2{128.0, 100.0}, P2{220.0, 100.0}, in);
-        f_wall(mb, w, 0, w.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
+        const SameRoom same; f_wall(mb, w, 0, w.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
     }
     {   // and its south wall where no shop south of it covers it: from the tracks to the shops along 57th Street (u 33 to 66),
         // and behind the office (u 200 to 220)
         const P2 in{(NE_U + 220.0) / 2, 157.5};
+        const SameRoom same;
         Wall ws = wall_ab(P2{66.0, 215.0}, P2{NE_U, 215.0}, in); f_wall(mb, ws, 0, ws.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
         Wall wo = wall_ab(P2{220.0, 215.0}, P2{200.0, 215.0}, in); f_wall(mb, wo, 0, wo.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
     }

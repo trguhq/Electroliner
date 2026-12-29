@@ -21,6 +21,10 @@ extern const int NSKYLINE_SRC;
 const double SKYLINE_GROUND = 180.6;    // m; the level of the Loop's streets
 const int SKYLINE_MAX = 256;
 int skyline_count();                 // buildings
+// One room behind many windows (a drill hall, a rink, a mess hall, a shop under a sawtooth roof, a factory floor): its windows
+// light and go dark together. The lamp's threshold (gfx.h) for every window of room `room`: about `share` of such rooms are
+// lit after dark, each at its one figure, the others never (255).
+u8 room_lamp(int room, double share);
 V3 skyline_position(int building);   // where one stands, at street level
 Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink = 0, V3 toTrack = V3{0, 0, 0}, Mesh* interior = nullptr);    // interior: a depot's rooms, seen through its windows (drawn with indoor light)
        // toTrack: for a depot, from its centre to the near platform's outer edge    // close: the model for when they stand near (every storey's windows, a street front, cornices)

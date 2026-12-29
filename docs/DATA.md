@@ -14723,3 +14723,16 @@ The owner: "reconsider the speed limits in light of some of the curves that have
 ## Wreckers and ambulances twice as common (0.3.19)
 
 The owner, 29 December: "havent seen any ambulances or wreckers". They were there since 0.3.16 but rare, by shares that were ASSUMED: a wrecker in one slot of four hundred, an ambulance in one of 670 in town and 1,250 outside (a fire engine is one in five hundred, a police car one in 67), and both out less at quiet hours. At the owner's word ("2x") both are doubled: a wrecker one in two hundred, an ambulance one in 330 in town and 620 outside (`vehicle_kind` in `src/traffic.cpp`). Their slots are taken from the sedans' after all the other kinds', so every truck, bus, police car and fire engine is the vehicle it was; some milk vans' rounds fall to other slots. Not counted on a run: how often one is met is not known.
+
+## One room behind many windows (0.3.19)
+
+The owner, 29 December: "on some big buildings like some of those at the navy base and the broadway armory dont you think they look into large open areas single rooms that would be lit together?", "some of the nash buildings too?"
+
+- **Before:** every window of every landmark chose its own lamp (lit or not by a share, each at its own threshold), so a drill hall or a factory floor showed a scatter of lit and dark windows, as a block of flats does.
+- **The rule** (`room_lamp` in `src/skyline.cpp`): the windows of one room share one lamp: about a given share of such rooms are lit after dark, each at one threshold, so its windows come on together and stay alike.
+- **Where:** the Broadway Armory's drill hall (clerestory, tall east windows, gable ends: lit every night, ASSUMED: it was in use of an evening; the head-house, the aisle and the annexes keep a lamp to each window); the Navy's drill halls, mess halls and the arched shed at Great Lakes (six rooms in ten lit, as their windows were; a drill hall's lean-to keeps its own rooms); Nash Motors' plant at Kenosha: each shop under a sawtooth roof and each range under a monitor one room with its roof glazing, each floor of a daylight factory one room (half of them lit, as their windows were); the block of narrow bays, taken for offices, keeps a lamp to each window.
+- **Seen** in night renders of the three from the air before and after. Not done: other halls of the kind (gymnasiums, car barns, the sewage works, other factories, stations' waiting rooms); which of these halls were really lit of a night is ASSUMED throughout.
+
+## The legend's word for B while the camera flies (0.3.19)
+
+The owner, 29 December: "\"b\" is not back to driving it is exit fly mode". The label `keys.back_driving` reads "exit fly mode" (the train is driven all the while), and so in the 25 languages.

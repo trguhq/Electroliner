@@ -151,7 +151,7 @@ window.ElWords = {
   "keys.look_orbit": "右ドラッグで回り込む",
   "keys.back_station": "駅に戻る",
   "keys.home": "初期位置",
-  "keys.back_driving": "運転に戻る",
+  "keys.back_driving": "カメラ飛行を終了",
   "pad.power": "力行",
   "pad.brake": "ブレーキ",
   "pad.emergency": "非常ブレーキ",

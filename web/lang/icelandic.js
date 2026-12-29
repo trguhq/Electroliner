@@ -154,7 +154,7 @@ window.ElWords = {
   "keys.look_orbit": "hægridraga: í kring",
   "keys.back_station": "aftur á stöðina",
   "keys.home": "upphafsstaða",
-  "keys.back_driving": "aka lestinni aftur",
+  "keys.back_driving": "hætta myndavélarflugi",
   "pad.power": "Afl",
   "pad.brake": "Bremsa",
   "pad.emergency": "Neyðarbremsa",

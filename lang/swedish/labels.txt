@@ -283,7 +283,7 @@ keys.back_station = tillbaka till stationen
 # The same key while the camera flies beside the train: back to its first place and direction ("home" as the Home key has it, the starting position; not a house).
 keys.home = startläge
 # Ends the flight of the camera: you drive the train again.
-keys.back_driving = kör tåget igen
+keys.back_driving = avsluta kameraflygning
 
 
 # === The round buttons on a phone or tablet ===
