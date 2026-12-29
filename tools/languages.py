@@ -36,6 +36,8 @@ LINE = re.compile(r'^\s*([a-z][a-z0-9_.]*)\s*=\s*(.*?)\s*$')
 
 
 def say(*what): print('languages:', *what)
+said = {}                                                            # what there is to say of a language's files while the page's are made: each thing once, with all the languages of which it is so
+def tell(slug, what): said.setdefault(what, []).append(slug)
 def path_of(slug, name): return os.path.join(SRC, slug, name)
 def held(text): return set(re.findall(r'\{(\w+)\}', text))          # its words in braces
 def mark_of(text): return hashlib.sha256(text.encode()).hexdigest()[:8]
@@ -161,18 +163,18 @@ def dates_of(slug, settings):
     months, days, date = settings.get('months', '').split(), settings.get('weekdays', '').split(), settings.get('date', '')
     if not (months or days or date): return {}
     if len(months) == 12 and len(days) == 7 and held(date) == {'weekday', 'day', 'month', 'year'}: return {'months': months, 'weekdays': days, 'date': date}
-    say('%s: its own dates want 12 months, 7 weekdays and a date with {weekday}, {day}, {month} and {year}: not used' % slug)
+    tell(slug, 'its own dates want 12 months, 7 weekdays and a date with {weekday}, {day}, {month} and {year}: not used')
     return {}
 
 
 def head_of(slug, own):
     """The settings at the head of a language's labels.txt, each mended if it is not what it should be."""
     s = {'language': own.settings.get('language', ''), 'codes': own.settings.get('codes', '').replace(',', ' ').split()}
-    if not s['language']: say('%s: no `language = ` at the head of its labels.txt: listed by its English name' % slug)
-    if not s['codes']: say('%s: no `codes = ` at the head of its labels.txt: only chosen in Settings, never found by itself' % slug)
+    if not s['language']: tell(slug, 'no `language = ` at the head of its labels.txt: listed by its English name')
+    if not s['codes']: tell(slug, 'no `codes = ` at the head of its labels.txt: only chosen in Settings, never found by itself')
     for k, good, other in (('clock', lambda v: v in ('12', '24'), '24'), ('decimal', lambda v: len(v) == 1 and not v.isalnum(), '.')):
         s[k] = own.settings.get(k, '')
-        if not good(s[k]): say('%s: `%s = %s` at the head of its labels.txt: taken as %s' % (slug, k, s[k], other)); s[k] = other
+        if not good(s[k]): tell(slug, '`%s = %s` at the head of its labels.txt: taken as %s' % (k, s[k], other)); s[k] = other
     s['dates'] = dates_of(slug, own.settings)
     return s
 
@@ -219,30 +221,29 @@ def english_into(page, words):
 def build():
     en, names, rec = labels_of('english'), languages(), made_from()
     if en is None or not en.labels: say('lang/english/labels.txt is not there or has no label: nothing is made'); return
-    for i, line in en.bad: say('english: line %d is not `name = text`, skipped: %s' % (i, line[:60]))
     files, listed, waiting, answers = {}, [], [], {}
     for slug, name in names.items():
         own = labels_of(slug)
         if own is None: waiting.append(slug); continue
         s, texts = head_of(slug, own), []
+        for i, line in own.bad: tell(slug, 'line %d is not `name = text`, skipped: %s' % (i, line[:60]))
         if slug != 'english':
             good, missing, wrong, unknown = sorted_out(own, en)
-            for i, line in own.bad: say('%s: line %d is not `name = text`, skipped: %s' % (slug, i, line[:60]))
-            if missing: say('%s: %d labels missing, in English for now: %s' % (slug, len(missing), some(missing)))
-            if wrong: say('%s: %d labels whose words in braces are not those of the English, in English for now: %s' % (slug, len(wrong), some(wrong)))
-            if unknown: say('%s: %d labels the English has not: %s' % (slug, len(unknown), some(unknown)))
+            for what, which in (('labels missing, in English for now', missing), ('labels whose words in braces are not those of the English, in English for now', wrong), ('labels the English has not', unknown)):
+                if which: tell(slug, '%s (%d): %s' % (what, len(which), some(which)))
             for t in TEXTS:
                 english, text = read(os.path.join(ROOT, t)), read(path_of(slug, t))
                 if english is None or text is None: continue
                 how = state(rec.get(slug, {}).get(t), english, text, text_mark)[0]
                 if how == 'made': texts.append(t); files[slug + '/' + t] = text
-                else: say('%s: the page shows the English %s, for its own %s' % (slug, t, 'was made from an older one' if how == 'stale' else 'is not recorded as made from it (`made %s`)' % slug))
+                else: tell(slug, 'the page shows the English %s: the translated one %s' % (t, 'was made from an older text' if how == 'stale' else 'is not recorded yet (`made`)'))
             files[slug + '.js'] = MARK + 'window.ElWords = ' + words_js(s, good, texts) + ';\n'
         for c in s['codes']:
-            if answers.setdefault(c.lower(), slug) != slug: say('%s: a browser that asks for %s gets %s, which stands before it in the list' % (slug, c, answers[c.lower()]))
+            if answers.setdefault(c.lower(), slug) != slug: tell(slug, 'a browser that asks for %s gets %s, which stands before it in the list' % (c, answers[c.lower()]))
         listed.append({'slug': slug, 'name': s['language'] or name, 'codes': s['codes'], 'hash': mark_of(files[slug + '.js']) if slug != 'english' else ''})
         if slug == 'english': english_words = words_js(s, en.labels)
-    if waiting: say('no labels.txt yet, left out of the page\'s list: ' + ', '.join(waiting))
+    for slug in waiting: tell(slug, 'no labels.txt yet, left out of the page\'s list')
+    for what, slugs in said.items(): say('%s: %s' % ('every one' if len(slugs) == len(listed) - 1 > 1 else ', '.join(slugs), what))
     files['languages.js'] = MARK + 'window.ElLanguages = {\n list: [\n' + ',\n'.join('  ' + js(x) for x in listed) + '\n ],\n english: ' + english_words + '\n};\n'
     for name, text in files.items(): put(os.path.join(OUT, *name.split('/')), text)
     # what an earlier run made and this one did not: a language taken off the list, a text that is no longer the English one's
@@ -268,7 +269,7 @@ def standing(slug, en, rec):
     if own is None: own = Labels('')
     good, missing, wrong, unknown = sorted_out(own, en); how = {k: state(rec.get(k), en.labels[k], own.labels[k]) for k in good}
     stale, new = ([k for k in good if how[k][0] == s] for s in ('stale', 'new'))
-    out = ['%d %s: %s' % (len(which), what, some(which)) for what, which in (
+    out = ['%s (%d): %s' % (what, len(which), some(which)) for what, which in (
         ('settings missing at the head of its labels.txt', [k for k in SETTINGS if k not in own.settings]), ('labels missing', missing),
         ('labels whose English has changed since', [k + (' (changed by hand)' if how[k][1] else '') for k in stale]),
         ('labels whose words in braces are not those of the English', wrong), ('labels the English has not', unknown), ('labels that stand twice (the last counts)', own.twice),
@@ -289,12 +290,12 @@ def status(slugs):
     asked = {k for k in re.findall(r'''["']([a-z]+\.[a-z0-9_]+)["']''', page) if k.split('.')[0] in groups and not re.search(r'\.(md|json|js|txt|png|svg)$', k)}
     print('English: %d labels, %d words' % (len(en.labels), sum(len(v.split()) for v in en.labels.values())))
     for what, which in (('the page asks for and does not find', sorted(asked - set(en.labels))), ('the page does not ask for', [k for k in en.labels if k not in asked]), ('that stand twice (the last counts)', en.twice)):
-        if which: print('  %d labels %s: %s' % (len(which), what, some(which, 40)))
+        if which: print('  labels %s (%d): %s' % (what, len(which), some(which, 40)))
     want, looked = 0, [s for s in names if s != 'english' and (not slugs or s in slugs)]
     for slug in looked:
         if read(path_of(slug, 'labels.txt')) is None: print('%s: no lang/%s/labels.txt yet' % (names[slug], slug)); want += 1; continue
         out, _, hand = standing(slug, en, rec); want += bool(out)
-        print('%s: %s' % (names[slug], 'wants something' if out else 'done') + (' (%d labels changed by hand since they were made)' % len(hand) if hand else ''))
+        print('%s: %s' % (names[slug], 'wants something' if out else 'done') + (' (changed by hand since they were made, and to be left so: %s)' % some(hand) if hand else ''))
         for line in out: print('  ' + line)
     for slug in slugs:
         if slug not in names: print('%s is not in languages.txt' % slug)

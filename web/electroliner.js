@@ -499,6 +499,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     return { y, m, d, date, doy, seconds: hh * 3600 + mm * 60, zone, rise: noon - H, set: noon + H };
   };
   const clockTime = Words.time, longDate = Words.day;      // a time of day from its seconds since midnight, a date in words: as the page's language has them
+  // A line of words that has no room for more, in a language whose words are longer than the English, for which the page was laid out: its type is set smaller, by as little as will do and by a
+  // quarter at the most; true if even so it is too long. (English is set as it always was.)
+  const snug = (box, els) => {
+    if (document.documentElement.lang === 'en') return false;
+    for (const e of els) e.style.fontSize = '';
+    for (let size = parseFloat(getComputedStyle(els[0]).fontSize), least = size * 0.75; box.scrollWidth > box.clientWidth && size > least;) { size -= 0.5; for (const e of els) e.style.fontSize = size + 'px'; }
+    return box.scrollWidth > box.clientWidth;
+  };
   const seasonOf = (m) => T(['season.winter', 'season.spring', 'season.summer', 'season.fall'][Math.floor(m % 12 / 3)]);
   const KINDS = { limited: ['menu.kind_limited', 'card.limited'], express: ['menu.kind_express', 'card.express'], local: ['menu.kind_local', 'card.local'] }, kindName = (k, card) => (KINDS[k] ? T(KINDS[k][card ? 1 : 0]) : k);      // a kind of train in the list of runs, or as the timetable card heads it; the Evanston Express by its name
   const inMiles = (m) => T('unit.miles', { n: num(m / 1609.344, 2) }), farOff = (m) => (m < 304.8 ? T('unit.feet', { n: Math.max(0, Math.round(m / 0.3048 / 10) * 10) }) : inMiles(m));      // how far, from metres: in miles; in feet within a thousand of them
@@ -726,7 +734,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // the words at the foot of a map: on one line where that fits, else a line to each part, the last lowest (a phone's map is narrow)
   const foot = (c, w, h, parts) => {
     c.font = '12px system-ui, sans-serif';
-    const lines = c.measureText(parts.join(' ')).width <= w - 16 ? [parts.join(' ')] : parts;
+    // (one too long even in the smallest type is broken near its middle; an English one stands as it always did)
+    const broken = (t) => {
+      if (document.documentElement.lang === 'en' || c.measureText(t).width * 9.5 / 12 <= w - 12) return [t];
+      const m = t.length >> 1; let at = -1; for (let i = t.indexOf(' '); i >= 0; i = t.indexOf(' ', i + 1)) if (Math.abs(i - m) < Math.abs(at - m)) at = i;
+      return at < 0 ? [t.slice(0, m), t.slice(m)] : [t.slice(0, at), t.slice(at + 1)];
+    };
+    const lines = (c.measureText(parts.join(' ')).width <= w - 16 ? [parts.join(' ')] : parts).flatMap(broken);
     c.fillStyle = 'rgba(236,230,214,.82)'; c.fillRect(0, h - 21 - (lines.length - 1) * 15, w, 21 + (lines.length - 1) * 15);      // (a pale band, so that the words read over the map)
     lines.forEach((t, i) => { const size = Math.max(9.5, Math.min(12, 12 * (w - 12) / Math.max(c.measureText(t).width, 1))); label(c, t, w / 2, h - 12 - (lines.length - 1 - i) * 15, 'center', size, '#4d463a', false); c.font = '12px system-ui, sans-serif'; });
   };
@@ -846,7 +860,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (!rmap.open) return;
     const pr = prepare($('runmapc')); if (!pr) return;
     paintRoute(pr.c, pr.w, pr.h, rmap.cx, rmap.cy, rmap.k, rmap.from, rmap.to, rmap.s);
-    label(pr.c, T(touchy ? 'map.run_pinch' : 'map.run_wheel'), pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
+    label(pr.c, touchy ? T('map.run_pinch') : inCaps(T('map.run_wheel')), pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
   };
   const openRunMap = (open) => {
     rmap.open = open; $('runmap').classList.toggle('hidden', !open);
@@ -887,7 +901,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     let lines = TH('menu.when', { date: longDate(t.date), time: clockTime(t.seconds) }) + '<br>' + safe(seasonOf(t.m) + ' · ' + t.zone.name) + '<br>' + TH('menu.sun', { rise: clockTime(Math.round(t.rise * 60) * 60), set: clockTime(Math.round(t.set * 60) * 60) });
     // (The list of the chosen train's stops and times that stood here under the timetable is gone: there was no room for
     // it, and the From field lay over it. The owner, 23 December 2026. The run's own card shows them once it begins.)
-    $('info').innerHTML = lines;
+    $('info').innerHTML = lines; $('info').style.whiteSpace = ''; if (snug($('info'), [$('info')])) $('info').style.whiteSpace = 'normal';
     drawMap();
   };
   $('date').onchange = $('time').onchange = refresh;
@@ -1386,6 +1400,28 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) sendKey(code, 'keyup'); };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   });
+  // The letters printed on the reader's own keyboard. A key does what it does by its place (e.code), whatever is printed on it: where an American keyboard has W A S D, a French
+  // one has Z Q S D. So the legend, Help and the map's line show what is printed there: as the browser says (Chrome and Edge); else as its language makes likely, put right
+  // by the first key pressed that gives another letter.
+  const BOARDS = [{}, { KeyQ: 'A', KeyA: 'Q', KeyW: 'Z', KeyZ: 'W', KeyM: ',' }, { KeyY: 'Z', KeyZ: 'Y' }];      // what is otherwise than on an American one: nothing, a French or Belgian one, a German, Czech or Hungarian one
+  let board = BOARDS[/^(fr(-(fr|be|mc))?|nl-be)$/i.test(navigator.language) ? 1 : /^(de|cs|hu|sk|hr|sl|fr-ch|fr-lu)\b/i.test(navigator.language) ? 2 : 0];
+  const capOf = (letter) => board['Key' + letter] || letter;
+  const inCaps = (text) => text.replace(/(^|[^A-Za-z\u00c0-\u024f0-9])([A-Z])(?![A-Za-z\u00c0-\u024f0-9])/g, (all, before, letter) => (before ? before + capOf(letter) : all));      // the letters that stand alone in a text (one that begins it is a word: "V" in Czech, "I" in Danish)
+  const capsShown = () => {
+    for (const b of document.querySelectorAll('#help kbd')) { const k = /^Key([A-Z])$/.exec(b.dataset.key || b.dataset.cap); if (k) b.textContent = capOf(k[1]); }
+    $('helpdlg').querySelector('.ctl').textContent = ''; if (dlg.open === 'helpdlg') openHelp();      // (Help is made from the legend when it is opened)
+  };
+  capsShown();
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => {
+    if (!m.size) return;
+    board = {}; for (const a of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const c = (m.get('Key' + a) || a).toUpperCase(); if (/^[!-~]$/.test(c) && c !== a) board['Key' + a] = c; }
+    capsShown();
+  }).catch(() => {});
+  addEventListener('keydown', (e) => {
+    const k = /^Key([A-Z])$/.exec(e.code), c = String(e.key).toUpperCase();
+    if (!k || !/^[A-Z,.;']$/.test(c) || c === capOf(k[1]) || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.getModifierState('CapsLock')) return;
+    board = BOARDS.find((x) => (x[e.code] || k[1]) === c) || { ...board, [e.code]: c }; capsShown();
+  });
   // ---- phones and tablets ----
   // A control pad of icons stands in for the keys (each button sends its key, so everything else is as on a keyboard), a
   // finger on the picture turns the view, and a phone held upright has the whole page turned on its side: the picture is
@@ -1467,10 +1503,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('date').parentElement.addEventListener('click', () => {
       const el = $('date'); if (el.disabled) return;
       const [y, m, d] = (el.value || '1950-06-06').split('-').map(Number);
-      openPick(T('menu.date'), [
-        { items: Array.from({ length: 12 }, (x, i) => ({ label: Words.month(i + 1), value: i + 1 })), value: m },
-        { items: Array.from({ length: 31 }, (x, i) => ({ label: String(i + 1), value: i + 1 })), value: d },
-        { items: Array.from({ length: 23 }, (x, i) => ({ label: String(1941 + i), value: 1941 + i })), value: y }], ([mm, dd, yy]) => {
+      const cols = {
+        month: { items: Array.from({ length: 12 }, (x, i) => ({ label: Words.month(i + 1), value: i + 1 })), value: m },
+        day: { items: Array.from({ length: 31 }, (x, i) => ({ label: String(i + 1), value: i + 1 })), value: d },
+        year: { items: Array.from({ length: 23 }, (x, i) => ({ label: String(1941 + i), value: 1941 + i })), value: y } }, order = Words.dateOrder();      // (as the language writes a date)
+      openPick(T('menu.date'), order.map((k) => cols[k]), (picked) => {
+        let [mm, dd, yy] = ['month', 'day', 'year'].map((k) => picked[order.indexOf(k)]);
         dd = Math.min(+dd, new Date(Date.UTC(+yy, +mm, 0)).getUTCDate());                       // (the 31st of a short month: its last day)
         let v = `${yy}-${two(mm)}-${two(dd)}`; if (v < el.min) v = el.min; if (v > el.max) v = el.max;
         el.value = v; fire(el);
@@ -1834,7 +1872,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         .map((b) => '<span>' + b.querySelector('svg').outerHTML + safe(b.getAttribute('aria-label')) + '</span>').join('');
       body.innerHTML = touchy
         ? '<div class="grp">' + TH('help.train') + '</div><div class="pads">' + pads('cm') + '</div><div class="grp">' + TH('help.camera') + '</div><div class="pads">' + pads('tr') + '</div><div class="note">' + TH('help.note_pad') + '</div>'
-        : '<div class="grp">' + TH('help.train') + '</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">' + TH('help.camera') + '</div><div class="keys">' + keys('.hcam') + '</div><div class="note">' + TH('help.note_keys') + '</div>';
+        : '<div class="grp">' + TH('help.train') + '</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">' + TH('help.camera') + '</div><div class="keys">' + keys('.hcam') + '</div><div class="note">' + inCaps(TH('help.note_keys')) + '</div>';
     }
     showDlg('helpdlg'); helpFetch();
   };
@@ -1861,6 +1899,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   newsFetch().catch(() => {}); helpFetch();
   $('titlever').textContent = version ? T('title.version', { version }) : '';
   { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it
+  const titleSnug = () => { const row = document.querySelector('#title .row'); if (title.open) snug(row, [...row.children]); }; titleSnug(); addEventListener('resize', titleSnug);
   for (const b of document.querySelectorAll('#title button')) b.disabled = false;
   if (!touchy) $('titlestart').focus();
 })();

@@ -57,6 +57,11 @@ window.Words = (() => {
   };
   const day = (() => { let last = NaN, text = ''; return (d) => { if (+d !== last) { last = +d; text = local(d, 'day'); } return text; }; })();      // (the last one kept: every frame asks for the run's, and putting a date into words takes a third of a millisecond)
   const month = (n) => local(new Date(Date.UTC(1950, n - 1, 1)), 'month');
+  const dateOrder = () => {      // which comes first in a date: month, day, year in English
+    const code = own === english ? 'en-US' : lang.codes[0], known = /^(day|month|year)$/;
+    try { if (Intl.DateTimeFormat.supportedLocalesOf(code).length) return new Intl.DateTimeFormat(code).formatToParts(new Date()).map((x) => x.type).filter((x) => known.test(x)); } catch (e) { /* no such code */ }
+    return ['day', 'month', 'year'];
+  };
   const date = (d) => {      // the day of a moment by the reader's own clock; in English as the reader's own English has it
     if (own === english && /^en\b/i.test(navigator.language || '')) return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
     return local(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), 'date');
@@ -82,7 +87,7 @@ window.Words = (() => {
     return { text: await ask(file), lang: 'en' };
   };
 
-  return { T, TH, safe, num, time, timeParts, hour, day, month, date, fill, text,
+  return { T, TH, safe, num, time, timeParts, hour, day, month, date, dateOrder, fill, text,
     // for Settings: the languages by their own names, the one chosen there ('' for the browser's), and the choice of another: true if the page is to be loaded again for it
     list: list.map(({ slug, name }) => ({ slug, name })), chosen: () => (find(kept()) || { slug: '' }).slug,
     choose: (slug) => { try { if (slug) localStorage.setItem('el-lang', slug); else localStorage.removeItem('el-lang'); } catch (e) {} return wanted().slug !== lang.slug; } };
