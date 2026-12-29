@@ -52,7 +52,9 @@ double route_passing_lat(const RouteData& rd, double s, const float* row) {
     if (ends & 2) { double u = m_clamp((b - s) / row[PASS_TURN], 0, 1); e *= u * u * (3 - 2 * u); }
     return main + side * row[PASS_OFF] * e;
 }
+bool route_wrong = false;
 double route_player_northbound(const RouteData& rd, double s) {
+    if (route_wrong) return route_southbound(rd, s);      // (northward on the southbound track)
     if (route_pocket == 2 && s < ROOSEVELT_POCKET[1]) return route_pocket_lat(rd, s, 0);
     return route_aside && route_aside[2] > 0 ? route_passing_lat(rd, s, route_aside) : 0;
 }
@@ -68,6 +70,7 @@ double route_terminal_xo(const RouteData& rd, double s) {
     return route_southbound(rd, s) * (1 - u * u * (3 - 2 * u));
 }
 double route_player_southbound(const RouteData& rd, double s) {
+    if (route_wrong) return 0;                             // (southward on the northbound track: ours)
     if (route_turned && s > ROUTE_STREET0 + TERMINAL_XO_A) return route_terminal_xo(rd, s);
     if (route_pocket == 1 && s < ROOSEVELT_POCKET[1]) return route_pocket_lat(rd, s, route_southbound(rd, s));
     if (route_aside && route_aside[2] < 0) return route_passing_lat(rd, s, route_aside);

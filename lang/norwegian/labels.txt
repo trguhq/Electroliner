@@ -437,7 +437,7 @@ order.yard_track_stop = Stopp her: Du er på skiftesporet.
 # The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = FEIL RETNING
-order.wrong_way = {station} ligger bak deg. Stans, brems og bytt førerrom.
+order.wrong_way = Dette sporet kjøres i den andre retningen. Stans, brems og bytt førerrom.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = kjør inn på forbikjøringssporet om {distance} og vent der mens {train} kjører forbi
 hud.order_wait = klar av hovedsporet: vent på forbikjøringssporet til {train} har kjørt forbi

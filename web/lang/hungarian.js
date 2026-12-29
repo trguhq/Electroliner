@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Járj be 10 mph-val a tárolóvágányra. Megállás {distance} múlva.",
   "order.yard_track_stop": "Állj meg itt: ez a tárolóvágány.",
   "order.wrong_heading": "ROSSZ IRÁNY",
-  "order.wrong_way": "{station} ön mögött van. Álljon meg, fékezzen, és cseréljen vezetőállást.",
+  "order.wrong_way": "Ezen a vágányon az ellenkező irányban közlekednek. Álljon meg, fékezzen, és cseréljen vezetőállást.",
   "hud.order_siding": "{distance} múlva állj be a kitérővágányra, és várj ott; megelőz: {train}",
   "hud.order_wait": "a fővágány felszabadult; várj a kitérővágányon, amíg elhalad: {train}",
   "hud.order_proceed": "elhaladt: {train}; indulj tovább, ha a jelző szabadot mutat",

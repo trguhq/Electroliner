@@ -2901,6 +2901,7 @@ int main(int argc, char** argv) {
                 world_update(s.world, v[0], 0);
             }
             sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
+            if (getenv("CAB_ENDS")) { s.train.v = 0; s.train.lever = -1; for (int k = atoi(getenv("CAB_ENDS")); k > 0; k--) { sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0); } sim_step(0.001); printf("%s: ends changed, front at %.1f facing %d, on the other direction's track: %d\n", name, s.train.s, s.train.dir, route_wrong ? 1 : 0); }      /* CAB_ENDS=n: the ends changed n times where the train stands, before the picture */
             if (getenv("CAB_LIGHT")) s.cabLight = atoi(getenv("CAB_LIGHT")) != 0;      /* CAB_LIGHT=1: the cab light on (it is off when a run begins); also with SPOTS and SPOTS_CAM */
             if (getenv("CAB_GAGE")) s.gaugeLight = atoi(getenv("CAB_GAGE")) != 0;      /* CAB_GAGE=0: the gauges' lamps off (they are lit when a run begins); CAB_FAN=speed,turn: the fan switched on, at that speed (0 to 1) and so far round (degrees); CAB_BUZZ=1: the SIGNAL button held in */
             if (getenv("CAB_FAN")) { double sp = 1, tn = 0; sscanf(getenv("CAB_FAN"), "%lf,%lf", &sp, &tn); s.fan = sp > 0; s.fanSpin = sp; s.fanTurn = tn * 3.14159265 / 180; }
@@ -3399,6 +3400,7 @@ int main(int argc, char** argv) {
                 s.train.s = keep; s.train.v = 0; world_update(s.world, v[0], 0);
             }
             if (getenv("SPOTS_CAM")) { s.camCustom = false; s.camera = !strcmp(getenv("SPOTS_CAM"), "cab") ? CAM_CAB : CAM_COACH; }      /* SPOTS_CAM=cab|coach: from inside the player's train instead (the spot's own camera figures are then not used) */
+            if (getenv("CAB_ENDS")) { s.train.v = 0; s.train.lever = -1; for (int k = atoi(getenv("CAB_ENDS")); k > 0; k--) { sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0); } sim_step(0.001); printf("%s: ends changed, front at %.1f facing %d, on the other direction's track: %d\n", name, s.train.s, s.train.dir, route_wrong ? 1 : 0); }      /* CAB_ENDS=n: the ends changed n times where the train stands, before the picture */
             if (getenv("CAB_LIGHT")) s.cabLight = atoi(getenv("CAB_LIGHT")) != 0;      /* CAB_LIGHT=1: the cab light on (as with CABVIEW) */
             if (getenv("SPOTS_LOOK")) { double yaw = 0, pitch = 0; sscanf(getenv("SPOTS_LOOK"), "%lf,%lf", &yaw, &pitch); sim_look(yaw * 3.14159265 / 180, pitch * 3.14159265 / 180); }      /* SPOTS_LOOK=yaw,pitch: with SPOTS_CAM, the view turned so many degrees right and up */
             sim_step(0.001); sim_draw(W, H);

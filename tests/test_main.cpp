@@ -819,25 +819,44 @@ static void test_branches() {
     CHECK(jump < 24 && carGap < 0.8, "no train moves more than %.1f m in a second; cars keep their spacing within %.2f m", jump, carGap);
     printf("branch trains: most out at once %d, fastest %.1f m/s\n", most, jump);
 }
-// Changing ends anywhere but at the end of the line (from 0.3.24): at a stand with the brake applied the motorman is in the
-// other cab at once, the train where it stood; with the brake off, or moving, nothing happens.
+// Changing ends out on the line (0.3.24, and on the same track from 0.3.25): at a stand with the brake applied the motorman is in
+// the other cab at once and the train stands where it stood, on the same track, facing the other way (route_wrong, which the
+// page is told of); changed again, it is as it was. With the brake off, or moving, nothing happens. On the other direction's
+// track it goes no nearer the Loop than 80 m.
 static void test_change_ends() {
     sim_init();
     Sim& s = sim_get();
     sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
     const RouteData& rd = *s.world.route;
-    s.train.s = s.southEnd + 3000; s.train.dir = -1; s.train.v = 0; s.train.lever = 0; sim_step(0.05); s.train.v = 0;
+    s.train.s = 60000; s.train.dir = -1; s.train.v = 0; s.train.lever = 0; world_update(s.world, s.train.s, 0); sim_step(0.05); s.train.v = 0;
     const double front = s.train.s, len = TRAIN_LENGTH;
     const V3 pa = train_frame(s.train, rd, 0).p, pb = train_frame(s.train, rd, len).p;
     sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
-    CHECK(s.train.dir < 0 && !s.turn, "with the brake off the ends are not changed (dir %d, stage %d)", s.train.dir, s.turn);
+    CHECK(s.train.dir < 0 && !s.turn && !route_wrong, "with the brake off the ends are not changed (dir %d, stage %d)", s.train.dir, s.turn);
     s.train.lever = -1; s.train.v = 3; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
-    CHECK(s.train.dir < 0 && !s.turn, "nor while the train moves (dir %d, stage %d)", s.train.dir, s.turn);
+    CHECK(s.train.dir < 0 && !s.turn && !route_wrong, "nor while the train moves (dir %d, stage %d)", s.train.dir, s.turn);
     s.train.v = 0; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
-    const V3 a = train_frame(s.train, rd, 0).p, b = train_frame(s.train, rd, len).p;
+    V3 a = train_frame(s.train, rd, 0).p, b = train_frame(s.train, rd, len).p;
     CHECK(s.train.dir > 0 && !s.turn && m_abs(s.train.s - (front + len)) < 0.01, "at a stand with the brake on the other cab is the front at once: dir %d, stage %d, front at %.1f (the rear was at %.1f)", s.train.dir, s.turn, s.train.s, front + len);
-    CHECK(length(a - pb) < 6 && length(b - pa) < 6, "and the train stands where it stood, on the track beside (its ends %.1f and %.1f m from where they were)", length(a - pb), length(b - pa));
+    CHECK(route_wrong && length(a - pb) < 0.05 && length(b - pa) < 0.05, "and the train stands where it stood, on the same track (its ends %.2f and %.2f m from where they were; the other track is %.1f m off)", length(a - pb), length(b - pa), m_abs(route_southbound(rd, front)));
     CHECK(s.train.lever == -1 && sim_cab_state() == 2, "in the other cab the brake is on, the gauges lit and the cab light out (lever %.1f, state %d)", s.train.lever, sim_cab_state());
+    sim_step(0.05); s.train.v = 0;
+    CHECK(sim_hud()[HUD_WRONG] == 1, "the page is told the train faces against its track");
+    // it runs that track: after a hundred metres still on the line of the track it stood on
+    s.train.s += 100; const V3 on = train_frame(s.train, rd, 0).p; Frame fr = route_frame(rd, s.train.s);
+    const double lat = dot(on - fr.p, fr.r);
+    CHECK(m_abs(lat - route_southbound(rd, s.train.s)) < 0.05, "a hundred metres on it is on the southbound track still (%.2f m from our track, that track %.2f)", lat, route_southbound(rd, s.train.s));
+    s.train.s -= 100;
+    s.train.lever = -1; s.train.v = 0; sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0);
+    a = train_frame(s.train, rd, 0).p; b = train_frame(s.train, rd, len).p;
+    CHECK(!route_wrong && s.train.dir < 0 && length(a - pa) < 0.05 && length(b - pb) < 0.05, "changed again, it is as it was (dir %d, ends %.2f and %.2f m off)", s.train.dir, length(a - pa), length(b - pb));
+    // toward the Loop on the other direction's track: held 80 m short of where the two ways part
+    if (rd.nalt >= 4) {
+        s.train.s = rd.altS1 + 400; s.train.dir = -1; s.train.v = 0; s.train.lever = -1; world_update(s.world, s.train.s, 0); route_wrong = true;
+        for (int i = 0; i < 2400 && !(s.train.v == 0 && i > 200); i++) { s.train.lever = 0.6; sim_step(0.05); }
+        CHECK(m_abs(s.train.s - (rd.altS1 + 80)) < 1.0 && s.train.v == 0, "on the other track southward it is held short of the Loop: at %.1f, the two lines part at %.1f", s.train.s, rd.altS1);
+        route_wrong = false;
+    }
 }
 static void test_roosevelt_turn() {
     sim_init();

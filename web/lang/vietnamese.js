@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Vào đường trong bãi tàu ở tốc độ 10 mph. Dừng sau {distance}.",
   "order.yard_track_stop": "Đã vào đường trong bãi tàu. Dừng tại đây.",
   "order.wrong_heading": "SAI HƯỚNG",
-  "order.wrong_way": "{station} ở phía sau bạn. Hãy dừng tàu, hãm phanh và đổi buồng lái.",
+  "order.wrong_way": "Đường ray này chạy theo chiều ngược lại. Hãy dừng tàu, hãm phanh và đổi buồng lái.",
   "hud.order_siding": "vào đường tránh sau {distance} và chờ ở đó: {train} sẽ vượt qua",
   "hud.order_wait": "đã vào hẳn đường tránh: chờ {train} đi qua",
   "hud.order_proceed": "{train} đã đi qua: chạy tiếp khi tín hiệu báo đường thông",

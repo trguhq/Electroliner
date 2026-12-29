@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "Saha yoluna 10 mph ile girin. {distance} sonra durun.",
   "order.yard_track_stop": "Burada durun: saha yolu.",
   "order.wrong_heading": "YANLIŞ YÖN",
-  "order.wrong_way": "{station} arkanızda kaldı. Durun, fren yapın ve kabin değiştirin.",
+  "order.wrong_way": "Bu hat ters yönde kullanılır. Durun, fren yapın ve kabin değiştirin.",
   "hud.order_siding": "{distance} sonra yan hatta girip orada bekleyin: {train} sizi geçecek",
   "hud.order_wait": "ana hattın dışındasınız: yan hatta bekleyin, {train} geçecek",
   "hud.order_proceed": "{train} geçti: sinyal yol verince ilerleyin",

@@ -437,7 +437,7 @@ order.yard_track_stop = Fermati qui: binario dello scalo.
 # The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = DIREZIONE SBAGLIATA
-order.wrong_way = {station} è alle sue spalle. Si fermi, freni e cambi cabina.
+order.wrong_way = Questo binario si percorre nell’altro senso. Si fermi, freni e cambi cabina.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = tra {distance} entra nel binario di precedenza e attendi lì: il treno {train} deve superarti
 hud.order_wait = linea principale liberata: attendi qui il passaggio del treno {train}

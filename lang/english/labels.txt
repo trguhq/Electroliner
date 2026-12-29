@@ -435,10 +435,10 @@ order.back = Back through the crossover (power backs the train): {distance} more
 order.back_stop = Clear of the switch. Stop here.
 order.yard_track = Into the yard track at 10 mph. Stop in {distance}.
 order.yard_track_stop = Stop here: the yard track.
-# The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
-# is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
+# The same notice, with its own heading in capitals, when the driver has changed ends out on the line: the train stands on the
+# same track and now faces against the way trains run on it. "Change ends": as the key and the button are called.
 order.wrong_heading = WRONG WAY
-order.wrong_way = {station} is behind you. Stop, brake and change ends.
+order.wrong_way = This track runs the other way. Stop, brake and change ends.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = take the passing track in {distance} and wait there: {train} is to pass you
 hud.order_wait = in the clear: wait on the passing track for {train}

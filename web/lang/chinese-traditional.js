@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "以 10 mph 駛入調車場股道，{distance} 後停車。",
   "order.yard_track_stop": "已進入調車場股道。在此停車。",
   "order.wrong_heading": "方向錯誤",
-  "order.wrong_way": "{station} 在您後方。請停車、煞車並換端。",
+  "order.wrong_way": "這條軌道的行車方向相反。請停車、煞車並換端。",
   "hud.order_siding": "前方 {distance} 處進入待避線等候：讓 {train}先行通過",
   "hud.order_wait": "已全部進入待避線：等候 {train}通過",
   "hud.order_proceed": "{train}已通過：號誌轉為通行後即可開車",

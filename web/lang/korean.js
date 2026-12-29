@@ -246,7 +246,7 @@ window.ElWords = {
   "order.yard_track": "10 mph로 조차장 선로에 들어가 {distance} 더 간 뒤 정차하세요.",
   "order.yard_track_stop": "조차장 선로입니다. 여기서 정차하세요.",
   "order.wrong_heading": "반대 방향",
-  "order.wrong_way": "{station}은(는) 뒤쪽에 있습니다. 정차하고 제동한 뒤 운전실을 교환하십시오.",
+  "order.wrong_way": "이 선로는 반대 방향으로 운행하는 선로입니다. 정차하고 제동한 뒤 운전실을 교환하십시오.",
   "hud.order_siding": "{distance} 앞 대피선으로 들어가 대기: {train}가 먼저 지나갑니다",
   "hud.order_wait": "대피 완료: 대피선에서 {train} 통과 대기",
   "hud.order_proceed": "{train} 통과: 신호가 진행으로 바뀌면 출발",

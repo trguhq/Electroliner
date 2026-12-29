@@ -15088,3 +15088,24 @@ after a change of ends the simulator's own "bound for" is the far end of the lin
 
 **The trolley poles** need nothing: every train is drawn from its front as it now faces, with the trailing pole of each
 pair up under the wire, so when the ends are changed the poles that are up are the other ones.
+
+**The same track at a change of ends (0.3.25).** The owner, 29 December 2026: "when you flip cabs in the middle of the line
+it should stay on the same track and just reverse direction. only at the ends/auto posts should you end up on an opposite
+track", "motorman should change cabs, change the poles, and change the lights, stay on the same track, reverse direction,
+get warning until going the right way". This replaces two things of 0.3.24 above: the train no longer goes over to the other
+track when its ends are changed out on the line, and the WRONG WAY notice no longer goes by the place the run is for.
+- A train's track was always chosen by the way it faces. `route_wrong` (src/route.h) now says that the player's train is on
+  the other direction's track; `route_player_northbound` and `route_player_southbound` answer with that track while it is
+  set, so the train, its cars, its lights and the cab stand where they stood, both ends within 0.05 m (quick check
+  `test_change_ends`). It is set by a change of ends out on the line and cleared by the next one and by a new run.
+- The notice (`HUD_WRONG`, the 27th figure of the display's list; `wrongWay` in web/electroliner.js) is up while it is set,
+  at a stand and moving: "This track runs the other way. Stop, brake and change ends." (26 languages).
+- Where the train still ends on the other track: Roosevelt Road's turn on the centre track and Milwaukee's crossover, as
+  before. Also, not changed: a train of the 'L' driven by the player, and any train within 80 m of the Loop, where the two
+  ways are two separate lines; a train on the other direction's track is held 80 m short of the Loop from either side.
+- The trains whose track it is are told of a first-class train at a stand there and wait behind it (North Shore and 'L');
+  nothing stops the player from running into them. Signals, stations, stop places and speed restrictions are still read
+  by the way the train faces, not by the track it is on: there were no signals for wrong-way running, so this is left.
+- Cabs, lights and poles: the train is drawn from the end that leads, so the headlight, the markers, the raised poles and
+  the driver's cab change with the ends by themselves. Rendered before and after at mile 37.3 and seen in the built page
+  on a desk and in phone emulation (the other main track lies on the right after the change, where it lay on the left).

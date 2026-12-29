@@ -437,7 +437,7 @@ order.yard_track_stop = Зупиніться тут: колія вантажно
 # The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = НЕ В ТОЙ БІК
-order.wrong_way = {station} позаду вас. Зупиніться, загальмуйте і змініть кабіну.
+order.wrong_way = Цією колією поїзди йдуть у протилежний бік. Зупиніться, загальмуйте і змініть кабіну.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = через {distance} заїдьте на обгінну колію й чекайте там: вас обжене поїзд {train}
 hud.order_wait = головну колію звільнено: на обгінній колії пропустіть поїзд {train}

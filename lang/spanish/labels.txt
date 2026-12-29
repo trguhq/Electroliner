@@ -437,7 +437,7 @@ order.yard_track_stop = Detente aquí: vía del patio.
 # The same notice, with its own heading in capitals, when the driver has changed ends short of the place the run is for and
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = SENTIDO CONTRARIO
-order.wrong_way = {station} queda detrás. Deténgase, frene y cambie de cabina.
+order.wrong_way = Esta vía se recorre en el otro sentido. Deténgase, frene y cambie de cabina.
 # The first three once more in the box at the foot of the screen, after the word ORDER.
 hud.order_siding = dentro de {distance}, toma el apartadero y espera allí: deja pasar al tren {train}
 hud.order_wait = vía principal despejada: espera aquí a que pase el tren {train}

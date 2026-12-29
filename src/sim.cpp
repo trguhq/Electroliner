@@ -1359,6 +1359,10 @@ static void nsl_tell_player();
 static void cta_tell_player() {
     if (g->freeCam) { cta_player(g->cta, 0, FREE_PARK_S, 1, 0, 0, g->freeEye); return; }      // (no train in their way; the eye, for where they may come on unseen)
     const Train& t = g->train; const RouteData& rd = *g->world.route;
+    if (route_wrong) {      // (on the other direction's track: told as a train at a stand on that track, as the North Shore's trains are)
+        const double s = t.s - t.dir * train_len(); Frame f = route_frame(rd, s); if (t.dir > 0) f.p = f.p + f.r * route_southbound(rd, s);
+        cta_player(g->cta, t.dir > 0 ? 1 : 0, s, -t.dir, train_len(), 0, f.p); return;
+    }
     Frame f; bool alt = t.dir < 0 && route_alt_frame(rd, t.s, f);
     if (!alt) { f = route_frame(rd, t.s); if (t.dir < 0) f.p = f.p + f.r * route_southbound(rd, t.s); }
     cta_player(g->cta, t.dir > 0 ? 0 : alt ? 4 : 1, t.s, t.dir, train_len(), m_abs(t.v), f.p);
@@ -2334,7 +2338,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
     g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = g->keyBell = false; g->bellFor = 0; g->cabLight = false;      // (the cab is dark when a run begins)
     g->gaugeLight = true; g->fan = g->buzzer = false; g->buzzFor = g->fanSpin = 0;      // (its gauges lit, its fan still: the owner, 29 December 2026, "gage lights default to on, cab lights default to off")
-    route_turned = false; route_pocket = 0;
+    route_turned = false; route_pocket = 0; route_wrong = false;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
@@ -2594,13 +2598,22 @@ static bool change_ends(bool walked) {
     // Roosevelt Road's end of the line the turn on the centre track as before; anywhere else the other cab at once. Until
     // 0.3.23 it needed no brake, and anywhere else the motorman first walked through the train, six seconds, stage 5.)
     if (!walked && !(t.lever < -0.05 || t.emergency)) return false;
-    if (!walked && at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }
+    if (!walked && !route_wrong && at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }      // (a train that came down the northbound track is on the right one for going back: no turn on the centre track)
     double ns = t.s - t.dir * train_len();
     if (ns < 40 || ns > route_length(rd) - 40) return false;
     if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
+    const double was = t.s; const bool wrong = route_wrong;
     t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir;
     // at the Milwaukee terminal the train stands on the track it came up: it goes back down it to the crossover on the viaduct
-    route_turned = t.dir < 0 && t.s - train_len() > ROUTE_STREET0 + TERMINAL_XO_B;
+    route_turned = !wrong && t.dir < 0 && t.s - train_len() > ROUTE_STREET0 + TERMINAL_XO_B;
+    // Out on the line the train stays on the track it stands on and runs it the other way (0.3.25; the owner, 29 December 2026:
+    // "when you flip cabs in the middle of the line it should stay on the same track and just reverse direction. only at the
+    // ends/auto posts should you end up on an opposite track"): route_wrong, until the ends are changed again. Not at the two
+    // ends of the line, which have their own ways back (the centre track at Roosevelt Road: walked; the crossover at Milwaukee:
+    // route_turned), not round the Loop, where the two ways are two lines and it is on the other at once as before, and not a
+    // train of the 'L', whose tracks and ends are the CTA's own (as before).
+    const bool loop = rd.nalt >= 4 && m_max(was, ns) > rd.altS0 - 80 && m_min(was, ns) < rd.altS1 + 80;
+    route_wrong = !wrong && !walked && !route_turned && !loop && !g->ctaCars;
     double mark[MAX_STOPS]; int n = station_marks(mark);
     if (n > 0 && (mark[g->to] - t.s) * t.dir < 0) { int far = t.dir > 0 ? n - 1 : 0; g->from = g->to; g->to = far; }
     if (!g->flying) { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      // (the flying camera stays where it is: fly_step)
@@ -2812,7 +2825,10 @@ void sim_key(int key, int down) {
 static void nsl_tell_player() {
     const Train& t = g->train; double plen = train_len(), h0, h1;
     if (g->mv && !fm_holds(move_leg(), g->mvArc, plen, t.dir > 0 ? 0 : 1, 0, &h0, &h1)) plen = 0;
-    nsl_player(g->nsl, t.s, t.dir, plen, m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
+    // (on the other direction's track, route_wrong: the trains whose track that is are told of a train of the first class at a
+    // stand on it, its end toward them, and wait behind it; the trains of the way it runs have their own track clear)
+    if (route_wrong) nsl_player(g->nsl, t.s - t.dir * train_len(), -t.dir, plen, 0, true, false);
+    else nsl_player(g->nsl, t.s, t.dir, plen, m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
     nsl_player_move(g->mv, g->mv ? move_leg() + 1 : 0, g->mvArc, train_len());
 }
 double SIM_STEP_MS[SIM_STEP_PARTS];      // (the tools, which give a clock: WORLD_CLOCK. What each part of the last step took, ms: the CTA's trains, ours, the branches', the road vehicles, the world, the rest)
@@ -2848,6 +2864,13 @@ void sim_step(double dt) {
     // short of the 'L' tracks beyond Roosevelt Road (one that starts south of it may go on).
     if (route_pocket == 2 && !g->turn && (t.dir < 0 || t.s - train_len() > ROOSEVELT_POCKET[1] + 2)) route_pocket = 0;      // (out of the centre track and clear of its switch)
     if (!g->ctaCars && !g->turn && route_pocket != 1 && t.dir < 0 && before >= g->southEnd && t.s < g->southEnd) { t.s = g->southEnd; t.v = 0; if (t.lever > 0) t.lever = 0; }
+    // A train on the other direction's track (route_wrong) goes no further that way than the Loop: it stops 80 m short of
+    // where the two ways part into two lines, from the north as from the south.
+    if (route_wrong && rd.nalt >= 4) {
+        const double a = rd.altS0 - 80, b = rd.altS1 + 80;
+        if (t.dir > 0 && before <= a && t.s > a) { t.s = a; t.v = 0; if (t.lever > 0) t.lever = 0; }
+        if (t.dir < 0 && before >= b && t.s < b) { t.s = b; t.v = 0; if (t.lever > 0) t.lever = 0; }
+    }
     // A CTA train goes round the Loop the other way about (counterclockwise, on the outer track): having
     // come down Wells and along Van Buren, at Tower 12 it turns north up Wabash instead of going on south.
     if (g->ctaCars && g->loopR > 0 && t.dir < 0 && before >= g->loopA && t.s < g->loopA) {
@@ -2912,7 +2935,7 @@ void sim_step(double dt) {
     H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
-    H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn;
+    H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn; H[HUD_WRONG] = route_wrong ? 1 : 0;
     g->limitClock -= dt;
     if (g->limitClock <= 0 && !g->freeCam) {
         double now, next, dist; speed_limits(rd, t, train_len(), now, next, dist);
@@ -3080,7 +3103,7 @@ void sim_stop_areas(int on) { saOn = on != 0; for (bool& f : saFlag) f = false; 
 void sim_stop_area(int i) { if (i >= 0 && i < MAX_STOPS) { saFlag[i] = true; saSig = -1; } }
 static Frame player_track(const RouteData& rd, double s, int dir) {          // the track the player's train runs on at s, as cta_tell_player has it
     Frame f; if (dir < 0 && route_alt_frame(rd, s, f)) return f;
-    f = route_frame(rd, s); if (dir < 0) f.p = f.p + f.r * route_southbound(rd, s);
+    f = route_frame(rd, s); if ((dir < 0) != route_wrong) f.p = f.p + f.r * route_southbound(rd, s);      // (route_wrong: on the other direction's track)
     return f;
 }
 static void stop_areas_draw(const View& v) {
