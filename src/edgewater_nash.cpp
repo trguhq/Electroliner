@@ -946,7 +946,7 @@ void nash(MeshBuilder& mb) {
         Wall wo = wall_ab(P2{220.0, 215.0}, P2{200.0, 215.0}, in); f_wall(mb, wo, 0, wo.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
     }
     shop(mb, 66.0, 200.0, 215.0, 262.0, 7.5, 11.0, share, 0x0Au, 0, 0);
-    shop(mb, 66.0, 290.0, 262.0, 300.0, 7.5, 11.0, share, 0x0Fu, 0, 0);
+    shop(mb, 66.0, 286.0, 262.0, 300.0, 7.5, 11.0, share, 0x0Fu, 0, 0);      // (its corner 3 m clear of the C&NW track; 290 until 0.3.41, a metre from its middle)
     shop(mb, 66.0, 215.0, 300.0, 340.0, 7.5, 11.0, share, 0x06u, 0, 0);
     shop(mb, 66.0, 160.0, 340.0, 380.0, 7.5, 11.0, share, 0x06u, 0, 0);
     shop(mb, 66.0, 120.0, 380.0, 405.0, 7.5, 11.0, share, 0x06u, 0, 0);

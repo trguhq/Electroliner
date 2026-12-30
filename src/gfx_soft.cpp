@@ -67,6 +67,8 @@ unsigned long long soft_mesh_print(int id) {      // (of its triangles whatever 
     }
     return sum;
 }
+int soft_mesh_corners(int id) { return id ? meshes[id - 1].ni : 0; }      // (for the tests: a mesh's triangles, corner by corner)
+void soft_mesh_corner(int id, int i, float* p) { const SMesh& m = meshes[id - 1]; for (int k = 0; k < 3; k++) p[k] = m.v[m.idx[i]].p[k]; }
 void gfx_mesh_destroy(int id) {
     SMesh& m = meshes[id - 1];
     free(m.v); free(m.idx); free(m.halo); m.used = false; live--; liveBytes -= 20L * m.nv + 4L * m.ni;
