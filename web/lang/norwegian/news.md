@@ -1,6 +1,10 @@
 # 30. desember 2026
 
 Fra og med versjon 0.3.37:
+* forbedringer i brukergrensesnittet
+* røyk fra skorsteinene
+* hundrevis av manglende bygninger langs 'L'-sporene
+* over 100 nye kjente bygninger
 * mer nøyaktig modell av bremsen på Electroliner med avansert betjening
 * bremsen og kjørekontrolleren på Electroliner kan klikkes på og beveger seg
 * mulighet for å vise instrumentene i Electroliner på skjermen

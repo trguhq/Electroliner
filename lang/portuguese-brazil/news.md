@@ -1,6 +1,10 @@
 # 30 de dezembro de 2026
 
 A partir da versão 0.3.37:
+* melhorias na interface
+* fumaça saindo das chaminés
+* centenas de prédios que faltavam ao longo dos trilhos do 'L'
+* mais de 100 novos prédios de destaque
 * modelo mais fiel do freio do Electroliner nos controles avançados
 * freio e acelerador do Electroliner clicáveis e animados
 * opção de ver os instrumentos do Electroliner na tela

@@ -1,6 +1,10 @@
 # 30. prosince 2026
 
 Od verze 0.3.37:
+* vylepšené uživatelské rozhraní
+* kouř z továrních komínů
+* stovky chybějících budov podél tratí „L“
+* více než 100 nových významných budov
 * přesnější model brzdy Electrolineru v pokročilém ovládání
 * na brzdu a jízdní páku Electrolineru lze klikat a obě se pohybují
 * možnost zobrazit přístroje Electrolineru na obrazovce

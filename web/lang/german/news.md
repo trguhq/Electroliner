@@ -1,6 +1,10 @@
 # 30. Dezember 2026
 
 Ab Version 0.3.37:
+* verfeinerte Bedienoberfläche
+* Rauch aus den Schornsteinen
+* Hunderte fehlender Gebäude entlang der 'L'-Gleise
+* über 100 neue markante Bauwerke
 * genaueres Modell der Electroliner-Bremse mit erweiterter Bedienung
 * Bremse und Fahrschalter des Electroliner anklickbar und beweglich
 * Instrumente des Electroliner auf Wunsch am Bildschirm eingeblendet

@@ -1,6 +1,10 @@
 # 30 decembrie 2026
 
 Începând cu versiunea 0.3.37:
+* îmbunătățiri ale interfeței
+* fum din coșurile fabricilor
+* sute de clădiri care lipseau de-a lungul liniilor 'L'
+* peste 100 de clădiri emblematice noi
 * un model mai fidel al frânei Electrolinerului cu comenzile avansate
 * frâna și controlerul de tracțiune ale Electrolinerului, pe care se poate da clic și care se mișcă
 * opțiunea de a vedea pe ecran aparatele de bord ale Electrolinerului

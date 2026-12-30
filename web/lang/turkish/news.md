@@ -1,6 +1,10 @@
 # 30 Aralık 2026
 
 0.3.37 sürümünden itibaren:
+* arayüz iyileştirmeleri
+* bacalardan çıkan duman
+* 'L' hatları boyunca eksik olan yüzlerce bina
+* 100’den fazla yeni simge yapı
 * gelişmiş kumandada Electroliner freninin daha doğru bir modeli
 * Electroliner’ın tıklanabilen ve hareket eden fren ve gaz kolları
 * Electroliner göstergelerini ekranda gösterme seçeneği

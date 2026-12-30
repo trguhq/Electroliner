@@ -1,6 +1,10 @@
 # 30 december 2026
 
 Från och med version 0.3.37:
+* finslipat användargränssnitt
+* rök ur skorstenarna
+* hundratals saknade byggnader längs 'L'-spåren
+* över 100 nya kända byggnader
 * noggrannare modell av Electroliners broms med avancerade reglage
 * Electroliners broms och körkontroll går att klicka på och rör sig
 * möjlighet att visa Electroliners instrument på skärmen
