@@ -2936,6 +2936,7 @@ int main(int argc, char** argv) {
             if (getenv("CAB_GAGE")) s.gaugeLight = atoi(getenv("CAB_GAGE")) != 0;      /* CAB_GAGE=0: the gauges' lamps off (they are lit when a run begins); CAB_FAN=speed,turn: the fan switched on, at that speed (0 to 1) and so far round (degrees); CAB_BUZZ=1: the SIGNAL button held in */
             if (getenv("CAB_FAN")) { double sp = 1, tn = 0; sscanf(getenv("CAB_FAN"), "%lf,%lf", &sp, &tn); s.fan = sp > 0; s.fanSpin = sp; s.fanTurn = tn * 3.14159265 / 180; }
             if (getenv("CAB_BUZZ")) s.buzzer = atoi(getenv("CAB_BUZZ")) != 0;
+            if (getenv("CAB_HANDLES")) { int hd = 0; double pl = 8; sscanf(getenv("CAB_HANDLES"), "%d,%lf", &hd, &pl); s.ctl.handle = hd; s.ctl.place = pl; }      /* CAB_HANDLES=handle,place: the controller's and the brake valve's handles as they would stand (a still picture) */
             sim_draw(W, H);
             if (getenv("CAB_TAP")) {      /* CAB_TAP=reach: where in this picture a click turns the cab light's switch (sim_tap), with that reach in pixels: the box of the pixels that do */
                 const double reach = atof(getenv("CAB_TAP")); int x0 = W, x1 = -1, y0 = H, y1 = -1; long hits = 0;

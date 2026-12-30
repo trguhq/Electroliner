@@ -1247,11 +1247,14 @@ bool train_cab_control(int which, V3& c, double& r, V3& plate, double& plateR) {
     if (which < 1 || which > CAB_CTLS) return false;
     const CabCtl& k = CAB_CTL[which]; c = k.c; r = k.r; plate = k.plate; plateR = k.plateR; return r > 0;
 }
+static V3 CAB_HANDLE[2][4];
+void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n) { const V3* h = CAB_HANDLE[which ? 1 : 0]; c = h[0]; r = h[1]; u = h[2]; n = h[3]; }
 void train_cab_fan(V3& c, V3& r, V3& u, V3& n) { c = CAB_FAN[0]; r = CAB_FAN[1]; u = CAB_FAN[2]; n = CAB_FAN[3]; }
 static Mesh build_cab(TrainMeshes& M) {
     Mesh* dials = &M.dials; Mesh* knob = M.cabKnob; Mesh* lamp = M.cabLamp; Mesh* lit = &M.cabLit;
     MeshBuilder mb, gb;          // gb: the dials' faces and their glasses, lit from within after dark
     MeshBuilder kb[2], lb[2], nb;    // the cab light's switch knob and its lamp, each off and on; nb: the cab over again, as its own lamp lights it after dark
+    MeshBuilder ca, bh;              // the controller's arm and the brake valve's handle, each about its own pivot
     MeshBuilder gk[2], sb[2], ft[2], fb, fz;      // the gauge light's knob, the signal's button, the fan's toggle, each off and on; the fan's blades, and their blur
     const NoseRoom R = nose_room(); const double mid = R.mid;
     const Col cream = rgb(0.80, 0.77, 0.65), creamHi = rgb(0.87, 0.84, 0.73), dark = rgb(0.10, 0.10, 0.11), black = rgb(0.045, 0.045, 0.05);
@@ -1501,9 +1504,12 @@ static Mesh build_cab(TrainMeshes& M) {
         const CabFrame Tp = Cf.moved(0, 0, top);
         { const double pr[][2] = {{0.052, 0}, {0.050, 0.012}, {0.036, 0.022}, {0.030, 0.050}, {0, 0.052}}; const Col cs[] = {scale(creamHi, 0.8), creamHi, scale(creamHi, 0.9), creamHi, creamHi}; cab_lathe(mb, Tp.at(0.020, 0.030), Tp.r, Tp.u, Tp.n, pr, cs, 5, 16); }      // the handle's boss
         cab_shade(mb, CabFrame{Cf.o, ar, ah, up}, -0.14, 0.14, -0.16, 0.16, 0.09, 0.40);
-        { V3 a = Tp.at(0.020, 0.030, 0.036), b = Tp.at(0.150, -0.115, 0.085); cab_cyl(mb, a, b, 0.030, 0.017, creamHi, 10);      // (at off the arm reaches forward and to the right, as 802's stands)
-          cab_cyl(mb, b - up * 0.012, b + up * 0.045, 0.009, 0.008, dark, 8, false);
-          const double pr[][2] = {{0.008, 0.040}, {0.019, 0.048}, {0.026, 0.062}, {0.024, 0.078}, {0.012, 0.090}, {0, 0.092}}; const Col cs[] = {black, rgb(0.08, 0.08, 0.09), rgb(0.13, 0.13, 0.14), rgb(0.10, 0.10, 0.11), rgb(0.07, 0.07, 0.08), black}; cab_lathe(mb, b, Tp.r, Tp.u, up, pr, cs, 6, 14); }      // the arm, and the knob for the hand
+        {   // the arm, and the knob for the hand: a piece of its own, made about the boss's middle and turned with the handle's
+            // place when drawn (sim.cpp). At off it reaches forward and to the right, as 802's stands.
+            CAB_HANDLE[0][0] = Tp.at(0.020, 0.030); CAB_HANDLE[0][1] = Tp.r; CAB_HANDLE[0][2] = Tp.u; CAB_HANDLE[0][3] = up;
+            const V3 X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1}, a = Z * 0.036, b = X * 0.130 + Y * -0.145 + Z * 0.085; cab_cyl(ca, a, b, 0.030, 0.017, creamHi, 10);
+            cab_cyl(ca, b - Z * 0.012, b + Z * 0.045, 0.009, 0.008, dark, 8, false);
+            const double pr[][2] = {{0.008, 0.040}, {0.019, 0.048}, {0.026, 0.062}, {0.024, 0.078}, {0.012, 0.090}, {0, 0.092}}; const Col cs[] = {black, rgb(0.08, 0.08, 0.09), rgb(0.13, 0.13, 0.14), rgb(0.10, 0.10, 0.11), rgb(0.07, 0.07, 0.08), black}; cab_lathe(ca, b, X, Y, Z, pr, cs, 6, 14); }
         { const double pr[][2] = {{0.024, 0}, {0.024, 0.014}, {0.019, 0.020}, {0.019, 0.034}, {0.012, 0.038}, {0, 0.038}}; const Col cs[] = {scale(cream, 0.8), cream, rgb(0.20, 0.19, 0.20), rgb(0.26, 0.25, 0.26), rgb(0.14, 0.14, 0.15), rgb(0.10, 0.10, 0.10)}; cab_lathe(mb, Tp.at(-0.075, 0.040), Tp.r, Tp.u, Tp.n, pr, cs, 6, 14); }      // the reverser's key socket
         for (int k = 0; k < 5; k++) cab_disc(mb, Tp.at(0.085 + 0.012 * (k % 3), 0.075 + 0.012 * (k / 3), 0.0006), Tp.r, Tp.u, 0.003, scale(cream, 0.7), 6);       // the notches' marks cast in the cap
     }
@@ -1524,6 +1530,15 @@ static Mesh build_cab(TrainMeshes& M) {
         { const double pr[][2] = {{0.036, 0.806}, {0.036, 0.832}, {0.027, 0.838}, {0.027, 0.852}}; const Col cs[] = {bkv, bkh, bkv, bkv}; cab_lathe(mb, base, Bf.r, Bf.u, up, pr, cs, 4, 14); }
         { const double pr[][2] = {{0.027, 0.850}, {0.054, 0.858}, {0.050, 0.878}, {0.034, 0.906}, {0.021, 0.906}, {0.019, 0.884}, {0, 0.884}};
           const Col cs[] = {bkv, bkh, rgb(0.11, 0.115, 0.15), bkh, rgb(0.10, 0.10, 0.12), rgb(0.02, 0.02, 0.02), rgb(0.02, 0.02, 0.02)}; cab_lathe(mb, base, Bf.r, Bf.u, up, pr, cs, 7, 8); }      // the handle's socket: eight flats
+        {   // The valve's handle, in its socket: a piece of its own, turned with the handle's place when drawn. No photograph
+            // shows one (the museum's cars stand with the socket empty), so its form is ASSUMED, the usual one of the maker's
+            // motorman's valves: a cast hub on the socket, a flat arm toward the seat, and a turned black grip.
+            CAB_HANDLE[1][0] = Bf.at(0, 0, 0.884); CAB_HANDLE[1][1] = Bf.r; CAB_HANDLE[1][2] = Bf.u; CAB_HANDLE[1][3] = up;
+            const V3 X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1}; const Col brass = rgb(0.50, 0.40, 0.20), brassHi = rgb(0.62, 0.52, 0.28);
+            { const double pr[][2] = {{0.018, 0}, {0.026, 0.004}, {0.026, 0.036}, {0.020, 0.044}, {0, 0.046}}; const Col cs[] = {brass, brassHi, brassHi, brass, brassHi}; cab_lathe(bh, V3{0, 0, 0}, X, Y, Z, pr, cs, 5, 12); }
+            cab_cyl(bh, Z * 0.028, Y * 0.135 + Z * 0.050, 0.013, 0.009, brassHi, 8);
+            cab_cyl(bh, Y * 0.130 + Z * 0.049, Y * 0.215 + Z * 0.062, 0.015, 0.013, rgb(0.07, 0.07, 0.08), 10);
+        }
         const double pp[5][3] = {{-0.052, 0.030, 0.014}, {0.0, 0.052, 0.016}, {0.052, 0.030, 0.013}, {-0.020, -0.042, 0.012}, {0.036, -0.046, 0.012}};
         for (int k = 0; k < 5; k++) {
             cab_cyl(mb, Bf.at(pp[k][0], pp[k][1], 0.0), Bf.at(pp[k][0], pp[k][1], 0.600), pp[k][2], pp[k][2], cream, 8, false);
@@ -1649,6 +1664,10 @@ static Mesh build_cab(TrainMeshes& M) {
     cab_daylight(mb); cab_daylight(gb); cab_daylight(nb);
     for (int on = 0; on < 2; on++) { cab_daylight(kb[on]); cab_daylight(lb[on]); knob[on] = kb[on].finish(); lamp[on] = lb[on].finish(); }
     for (int on = 0; on < 2; on++) { cab_daylight(gk[on]); cab_daylight(sb[on]); cab_daylight(ft[on]); M.gageKnob[on] = gk[on].finish(); M.signalBtn[on] = sb[on].finish(); M.fanTog[on] = ft[on].finish(); }
+    // (the two handles are made about their own pivots, their z upward: lit as the cab is, from above)
+    MeshBuilder* handles[2] = {&ca, &bh};
+    for (MeshBuilder* hb : handles) for (int i = 0; i < hb->v.n; i++) { V3 n = {hb->v[i].n[0], hb->v[i].n[1], hb->v[i].n[2]}; n = normalize(n * 0.38 + V3{0, 0, 0.86}); hb->v[i].n[0] = (float)n.x; hb->v[i].n[1] = (float)n.y; hb->v[i].n[2] = (float)n.z; }
+    M.ctlArm = ca.finish(); M.brakeArm = bh.finish();
     M.fanBlades = fb.finish(); M.fanBlur = fz.finish();
     *lit = nb.finish();
     *dials = gb.finish();

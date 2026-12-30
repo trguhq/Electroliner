@@ -4238,6 +4238,15 @@ void sim_draw(int w, int h) {
             if (i == 0) { const int on = g->cabLight ? 1 : 0, cabF = on ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM; draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, false, cabF); draw(v, g->meshes.cabKnob[on], p, false, cabF); draw(v, g->meshes.cabLamp[on && lampsOn ? 1 : 0], p, false, cabF); draw(v, g->meshes.dials, p, false, dialF);       // the dials are lit after dark while their own lamps are switched on (or the cab's is)
                 // (the other working controls as they stand: the gauge light's knob, the SIGNAL button, the fan's toggle; and the fan's blades, turned about its shaft)
                 draw(v, g->meshes.gageKnob[g->gaugeLight ? 1 : 0], p, false, cabF); draw(v, g->meshes.signalBtn[g->buzzer ? 1 : 0], p, false, cabF); draw(v, g->meshes.fanTog[g->fan ? 1 : 0], p, false, cabF);
+                {   // the controller's arm and the brake valve's handle, turned to where they stand (control.h). ASSUMED: the arm
+                    // sweeps 150 degrees from off to its last place; the brake handle 90 degrees from release to emergency, to the
+                    // motorman's right as the brake goes on
+                    const Control& cc = g->ctl; const int most = control_spec(cc.kind).handle;
+                    const double ang[2] = {-(most > 0 ? (double)cc.handle / most : 0) * 150 * PI / 180, (-5 - (m_clamp(cc.place, HSC_RELEASE, HSC_EMERGENCY) - HSC_RELEASE) / (HSC_EMERGENCY - HSC_RELEASE) * 90) * PI / 180};
+                    auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
+                    for (int k = 0; k < 2; k++) { V3 c, r, u, n; train_cab_handle(k, c, r, u, n); const double cs = m_cos(ang[k]), sn = m_sin(ang[k]);
+                        const Placement hp = {p.o + W(c), W(r * cs + u * sn), W(u * cs - r * sn), W(n)}; draw(v, k ? g->meshes.brakeArm : g->meshes.ctlArm, hp, false, cabF); }
+                }
                 if (g->fanSpin < 0.55) draw(v, g->meshes.fanBlades, fan_placement(p), false, cabF); }
             if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);

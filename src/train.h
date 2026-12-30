@@ -83,7 +83,7 @@ void train_step(Train& t, const RouteData& rd, double dt);
 // the track under the train, `behind` metres back from its front, facing the way it runs
 Frame train_frame(const Train& t, const RouteData& rd, double behind);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, gaugeBoard, hudDials, hudNeedle[4], needle[4], cabKnob[2], cabLamp[2], cabLit, gageKnob[2], signalBtn[2], fanTog[2], fanBlades, fanBlur, headGlow, tailGlow, pole; int headHalo; };      // cabKnob, cabLamp: the cab light's switch knob and the cab's lamp, each with the light off and on (train_cab_switch); cabLit: the cab as its own lamp lights it, drawn in place of `cab` after dark while the light is on      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, gaugeBoard, hudDials, hudNeedle[4], needle[4], cabKnob[2], cabLamp[2], cabLit, gageKnob[2], signalBtn[2], fanTog[2], ctlArm, brakeArm, fanBlades, fanBlur, headGlow, tailGlow, pole; int headHalo; };      // cabKnob, cabLamp: the cab light's switch knob and the cab's lamp, each with the light off and on (train_cab_switch); cabLit: the cab as its own lamp lights it, drawn in place of `cab` after dark while the light is on      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
 const double TRAIN_POLE_LEN = 4.25;    // ASSUMED: from its base to the shoe, about 14 ft
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
@@ -130,3 +130,6 @@ bool train_cab_control(int which, V3& c, double& r, V3& plate, double& plateR);
 // The fan's blades (fanBlades, and fanBlur: what is seen of them at speed) are made about its shaft: where the shaft's
 // middle is, and the fan's own right, up and forward (the way it blows), in the front section's coordinates.
 void train_cab_fan(V3& c, V3& r, V3& u, V3& n);
+// The cab's two handles that turn (TrainMeshes ctlArm, brakeArm): the controller's arm and the brake valve's handle, each
+// made about its own pivot (x along r, y along u, z along n, in the front section's coordinates). which: 0, 1
+void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n);

@@ -15470,3 +15470,11 @@ emergency", "the entry into the self lapping zone should be tap only".
   notch from about 45 mph, as the bulletin says they were designed to ("automatically operated field shunting on the last
   notch of the master controller"). `test_field_shunts` pins it: same 18 points either way, more pull on the last notch at
   80 mph with them, no other notch changed, a run begins without them.
+
+### The Electroliner's cab: the two handles move (30 December 2026; not yet built for the page)
+
+- The controller's arm and knob are a mesh of their own (`ctlArm`), turned about the boss with the handle's place; a handle for
+  the brake valve (`brakeArm`: brass hub, arm, black grip) turns about the valve's top with the handle's travel (`Control::place`).
+  ASSUMED: the brake handle's form and length, both sweeps (controller 150 degrees off to last point; brake 90 degrees, release
+  at the motorman's left to emergency at his right) and the directions. Seen in the render tool at three places
+  (`CAB_HANDLES=handle,place` with `CABVIEW`); not yet in a browser.
