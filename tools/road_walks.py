@@ -109,7 +109,8 @@ def no_walks(roads, blds, line, reach, seen=None, say=print, trace=None):
         sides = [_window(hit[ix, k_], l[ix], WINDOW) for k_ in (0, 1)]; front[ix] = np.maximum((sides[0] + sides[1]) / 2, ONE_SIDE * np.maximum(*sides)); near[ix] = _window(dense[ix], l[ix], WINDOW)
     built = ((front >= FRONT) & (near >= SPARSE)) | ((near >= DENSE) & (front >= FRONT_DENSE)); known |= built
     kn = np.flatnonzero(known); T6 = cKDTree(Q[kn]); isc = (built & (near >= CITY_DENSE))[kn]
-    city = np.zeros(len(Q)); at = Q[::4]; got = T6.query_ball_point(at, 600.0, workers=-1); share = np.array([isc[q].mean() if len(q) > 20 else 0.0 for q in got]); city = np.repeat(share, 4)[:len(Q)] >= CITY
+    city = np.zeros(len(Q)); at = Q[::4]      # (4,000 at a time: the lists of all of them at once took 11 GB)
+    share = np.array([isc[q].mean() if len(q) > 20 else 0.0 for f_ in range(0, len(at), 4000) for q in T6.query_ball_point(at[f_:f_ + 4000], 600.0, workers=-1)]); city = np.repeat(share, 4)[:len(Q)] >= CITY
     state = np.zeros(len(Q), bool)
     for ix in IX:
         v = built[ix].copy(); s = np.concatenate([[0], np.cumsum(l[ix])]); ct = city[ix]; kk = known[ix]

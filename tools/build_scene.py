@@ -836,7 +836,7 @@ def in_walls(pts, deep=0.0):                                         # inside a 
     return m
 _cut_walls = {}
 def off_walls(p_, what=''):                                          # a street's piece without what of it lies in a plan
-    if not WALLS or not any((p_.max(0) > lo_).all() and (p_.min(0) < hi_).all() for lo_, hi_, _, _ in WALLS): return [p_]
+    if not ((p_.max(0) > _WLO).all(1) & (p_.min(0) < _WHI).all(1)).any(): return [p_]
     s_ = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p_[:-1], p_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_)) + 1), endpoint=False)] + [p_[-1:]])
     b_ = in_walls(s_, 0.5)
     if b_.sum() < 3: return [p_]
