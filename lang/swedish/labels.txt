@@ -609,12 +609,15 @@ set.gauges = HUD med instrument (Electroliner)
 set.clock = Tid och datum
 # Green strips on the track that show where the train is to stop.
 set.stops = Stoppområden
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Namn på landmärken
 # Boards with names in the picture.
-set.names_stations = Stationsnamn
-set.names_landmarks = Namn på landmärken
-set.names_parks = Namn på parker och kyrkogårdar
-set.names_water = Namn på sjöar och floder
-set.names_towers = Namn på ställverk
+set.names_stations = Stationer
+set.names_landmarks = Byggnader
+set.names_parks = Parker och kyrkogårdar
+set.names_water = Sjöar och floder
+set.names_towers = Ställverk
 
 # --- Simulation
 set.simulation = Simulering

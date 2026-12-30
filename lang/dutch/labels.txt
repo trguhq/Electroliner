@@ -609,12 +609,15 @@ set.gauges = Meter-HUD (Electroliner)
 set.clock = Tijd en datum
 # Green strips on the track that show where the train is to stop.
 set.stops = Stopzones
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Namen van herkenningspunten
 # Boards with names in the picture.
-set.names_stations = Stationsnamen
-set.names_landmarks = Namen van herkenningspunten
-set.names_parks = Namen van parken en begraafplaatsen
-set.names_water = Namen van wateren
-set.names_towers = Namen van seinhuizen
+set.names_stations = Stations
+set.names_landmarks = Gebouwen
+set.names_parks = Parken en begraafplaatsen
+set.names_water = Wateren
+set.names_towers = Seinhuizen
 
 # --- Simulation
 set.simulation = Simulatie

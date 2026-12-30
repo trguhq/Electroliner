@@ -609,12 +609,15 @@ set.gauges = Instrumenten-HUD (Electroliner)
 set.clock = Uhrzeit und Datum
 # Green strips on the track that show where the train is to stop.
 set.stops = Haltebereiche
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Namen der Landmarken
 # Boards with names in the picture.
-set.names_stations = Stationsnamen
-set.names_landmarks = Namen markanter Bauwerke
-set.names_parks = Namen von Parks und Friedhöfen
-set.names_water = Gewässernamen
-set.names_towers = Stellwerksnamen
+set.names_stations = Stationen
+set.names_landmarks = Gebäude
+set.names_parks = Parks und Friedhöfe
+set.names_water = Gewässer
+set.names_towers = Stellwerke
 
 # --- Simulation
 set.simulation = Simulation

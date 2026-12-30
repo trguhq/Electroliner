@@ -609,12 +609,15 @@ set.gauges = HUD đồng hồ (Electroliner)
 set.clock = Giờ và ngày
 # Green strips on the track that show where the train is to stop.
 set.stops = Vị trí dừng tàu
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Tên địa danh nổi bật
 # Boards with names in the picture.
-set.names_stations = Tên ga
-set.names_landmarks = Tên công trình nổi bật
-set.names_parks = Tên công viên và nghĩa trang
-set.names_water = Tên sông hồ
-set.names_towers = Tên tháp tín hiệu
+set.names_stations = Ga
+set.names_landmarks = Tòa nhà
+set.names_parks = Công viên và nghĩa trang
+set.names_water = Sông hồ
+set.names_towers = Tháp tín hiệu
 
 # --- Simulation
 set.simulation = Mô phỏng

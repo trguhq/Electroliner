@@ -613,12 +613,15 @@ set.gauges = Mælaborð með mælum (Electroliner)
 set.clock = Tími og dagsetning
 # Green strips on the track that show where the train is to stop.
 set.stops = Stöðvunarsvæði
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Nöfn kennileita
 # Boards with names in the picture.
-set.names_stations = Nöfn stöðva
-set.names_landmarks = Nöfn kennileita
-set.names_parks = Nöfn almenningsgarða og kirkjugarða
-set.names_water = Nöfn vatna og áa
-set.names_towers = Nöfn stjórnturna
+set.names_stations = Stöðvar
+set.names_landmarks = Byggingar
+set.names_parks = Almenningsgarðar og kirkjugarðar
+set.names_water = Vötn og ár
+set.names_towers = Stjórnturnar
 
 # --- Simulation
 set.simulation = Hermun

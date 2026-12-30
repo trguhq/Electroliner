@@ -609,12 +609,15 @@ set.gauges = Mittari-HUD (Electroliner)
 set.clock = Kellonaika ja päivä
 # Green strips on the track that show where the train is to stop.
 set.stops = Pysähdysalueet
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Maamerkkien nimet
 # Boards with names in the picture.
-set.names_stations = Asemien nimet
-set.names_landmarks = Maamerkkien nimet
-set.names_parks = Puistojen ja hautausmaiden nimet
-set.names_water = Vesistöjen nimet
-set.names_towers = Asetinlaitetornien nimet
+set.names_stations = Asemat
+set.names_landmarks = Rakennukset
+set.names_parks = Puistot ja hautausmaat
+set.names_water = Vesistöt
+set.names_towers = Asetinlaitetornit
 
 # --- Simulation
 set.simulation = Simulaatio

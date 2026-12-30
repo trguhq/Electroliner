@@ -610,12 +610,14 @@ set.gauges = Gauge HUD (Electroliner)
 set.clock = Time and date
 # Green strips on the track that show where the train is to stop.
 set.stops = Stop areas
-# Boards with names in the picture.
-set.names_stations = Station names
-set.names_landmarks = Landmark names
-set.names_parks = Park and cemetery names
-set.names_water = Water names
-set.names_towers = Switch tower names
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Landmark names
+set.names_landmarks = Building
+set.names_parks = Park and cemetery
+set.names_stations = Station
+set.names_towers = Switch tower
+set.names_water = Water
 
 # --- Simulation
 set.simulation = Simulation

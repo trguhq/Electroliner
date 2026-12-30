@@ -609,12 +609,15 @@ set.gauges = 儀表 HUD（Electroliner）
 set.clock = 時間與日期
 # Green strips on the track that show where the train is to stop.
 set.stops = 停車區域
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = 地標名稱
 # Boards with names in the picture.
-set.names_stations = 車站名稱
-set.names_landmarks = 地標名稱
-set.names_parks = 公園與墓地名稱
-set.names_water = 水域名稱
-set.names_towers = 號誌樓名稱
+set.names_stations = 車站
+set.names_landmarks = 建築物
+set.names_parks = 公園與墓地
+set.names_water = 水域
+set.names_towers = 號誌樓
 
 # --- Simulation
 set.simulation = 模擬

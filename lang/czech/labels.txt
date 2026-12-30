@@ -609,12 +609,15 @@ set.gauges = HUD s přístroji (Electroliner)
 set.clock = Čas a datum
 # Green strips on the track that show where the train is to stop.
 set.stops = Místa zastavení
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Názvy orientačních bodů
 # Boards with names in the picture.
-set.names_stations = Názvy stanic
-set.names_landmarks = Názvy význačných budov
-set.names_parks = Názvy parků a hřbitovů
-set.names_water = Názvy vodních ploch
-set.names_towers = Názvy stavědel
+set.names_stations = Stanice
+set.names_landmarks = Budovy
+set.names_parks = Parky a hřbitovy
+set.names_water = Vodní plochy
+set.names_towers = Stavědla
 
 # --- Simulation
 set.simulation = Simulace

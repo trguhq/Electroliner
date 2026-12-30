@@ -609,12 +609,15 @@ set.gauges = Gösterge HUD’u (Electroliner)
 set.clock = Saat ve tarih
 # Green strips on the track that show where the train is to stop.
 set.stops = Duruş alanları
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Önemli yer adları
 # Boards with names in the picture.
-set.names_stations = İstasyon adları
-set.names_landmarks = Simge yapı adları
-set.names_parks = Park ve mezarlık adları
-set.names_water = Göl ve nehir adları
-set.names_towers = Makas kulesi adları
+set.names_stations = İstasyonlar
+set.names_landmarks = Binalar
+set.names_parks = Parklar ve mezarlıklar
+set.names_water = Göller ve nehirler
+set.names_towers = Makas kuleleri
 
 # --- Simulation
 set.simulation = Simülasyon

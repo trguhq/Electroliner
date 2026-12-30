@@ -609,12 +609,15 @@ set.gauges = HUD із приладами (Electroliner)
 set.clock = Час і дата
 # Green strips on the track that show where the train is to stop.
 set.stops = Місця зупинки
+# Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
+# (the heading says "names", so the switches need not).
+set.names = Назви орієнтирів
 # Boards with names in the picture.
-set.names_stations = Назви станцій
-set.names_landmarks = Назви визначних споруд
-set.names_parks = Назви парків і кладовищ
-set.names_water = Назви водойм
-set.names_towers = Назви постів централізації
+set.names_stations = Станції
+set.names_landmarks = Будівлі
+set.names_parks = Парки і кладовища
+set.names_water = Водойми
+set.names_towers = Пости централізації
 
 # --- Simulation
 set.simulation = Симуляція
