@@ -1259,11 +1259,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ['gauges', T('set.gauges'), "the Electroliner's gauge board as it stands in the cab, seen head-on at the top of the picture, from any view"],
     ['clock', T('set.clock'), 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
     ['stops', T('set.stops'), "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
-    ['st', T('set.names_stations'), 'a name board over the track at each station'],
+  ];
+  // the name boards, under a heading of their own in the same section (the owner, 30 December 2026)
+  const NAMES = [
     ['lm', T('set.names_landmarks'), 'the names of the landmark buildings in view, over their roofs'],
     ['pk', T('set.names_parks'), 'the names of the larger parks and cemeteries by the line, on green boards over their grounds'],
-    ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
+    ['st', T('set.names_stations'), 'a name board over the track at each station'],
     ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
+    ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
   ];
   const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
@@ -1311,7 +1314,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     h += '<div class="grp">' + TH('set.display') + '</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
     // The language: the one the browser asks for, or one of those there are, each by its own name (web/words.js; languages.txt)
     h += '<div class="lang"><label for="lang">' + TH('set.language') + '</label><select id="lang" autocomplete="off"><option value="">' + TH('set.language_auto') + '</option>' + Words.list.map((l) => `<option value="${l.slug}">${safe(l.name)}</option>`).join('') + '</select></div><div class="lnow"></div>';
-    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
+    const viewRow = (cls) => ([k, name, what]) => `<div class="opt${cls}" data-view="${k}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
+    h += VIEWS.map(viewRow('')).join('') + '<div class="sub">' + TH('set.names') + '</div>' + NAMES.map(viewRow(' in')).join('');
     h += '<div class="grp">' + TH('set.simulation') + '</div><div class="lbl">' + TH('set.traffic') + '</div>'
       + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-l="${i}">${safe(n)}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="' + TH('set.traffic') + '"></div><div class="tnow"></div>';
     h += '<div class="opt" data-adv="1"><span>' + TH('set.advanced') + '</span><i class="sw"></i></div>';
