@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "tractie",
   "hud.bar_brake": "rem",
   "hud.bar_breaker": "hoofdschakelaar open",
+  "hud.bar_auto_lap": "aut. afsluiten",
+  "hud.bar_auto_service": "aut. remmen",
   "hud.stopped": "Gestopt: {station}",
   "hud.arrived": "Aangekomen: {station}",
   "hud.place": "{at} van {whole} mi",

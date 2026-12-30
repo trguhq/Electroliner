@@ -218,6 +218,8 @@ window.ElWords = {
   "hud.bar_throttle": "afl",
   "hud.bar_brake": "bremsa",
   "hud.bar_breaker": "aðalrofi opinn",
+  "hud.bar_auto_lap": "sjálfv. lokað",
+  "hud.bar_auto_service": "sjálfv. hemlun",
   "hud.stopped": "Stendur við {station}",
   "hud.arrived": "Komin til {station}",
   "hud.place": "{at} af {whole} mí",

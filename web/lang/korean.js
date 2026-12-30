@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "동력",
   "hud.bar_brake": "제동",
   "hud.bar_breaker": "차단기 열림",
+  "hud.bar_auto_lap": "자동 랩",
+  "hud.bar_auto_service": "자동 상용",
   "hud.stopped": "{station} 정차 중",
   "hud.arrived": "{station} 도착",
   "hud.place": "{at} / {whole} mi",

@@ -1082,10 +1082,12 @@ static double gauge_angle(int k, double v) {
     }
     return (-135 + 270 * m_clamp(v, 0, k == 2 ? 200 : 160) / (k == 2 ? 200 : 160)) * DEG;
 }
-int train_cab_hands(double amps, double mph, double brake, double reservoir, CabHand* out) {
-    // ASSUMED pressures: the brake pipe at 70 lb, drawn down with the brake; the cylinders up to 55 lb. The main reservoir is the simulator's (sim.cpp, AIR_)
+int train_cab_hands(double amps, double mph, double brake, double reservoir, CabHand* out, double pipe) {
+    // ASSUMED pressures: the brake pipe at 70 lb; the cylinders up to 55 lb. The main reservoir is the simulator's (sim.cpp, AIR_).
+    // The brake pipe is the controller engine's where it is modelled (control.h: the Electroliner's stays charged while the
+    // straight air brakes, and falls in automatic service and emergency); elsewhere it is drawn down with the brake.
     out[0] = {0, 0, gauge_angle(0, amps), 0.0030}; out[1] = {1, 1, gauge_angle(1, mph), 0.0030}; out[2] = {2, 2, gauge_angle(2, reservoir), 0.0030};
-    out[3] = {3, 3, gauge_angle(3, 55 * brake), 0.0026}; out[4] = {3, 2, gauge_angle(3, 70 - 22 * brake), 0.0048};
+    out[3] = {3, 3, gauge_angle(3, 55 * brake), 0.0026}; out[4] = {3, 2, gauge_angle(3, pipe >= 0 ? 70 * pipe : 70 - 22 * brake), 0.0048};
     return 5;
 }
 // The cab is glass on three sides: by day it is full of light from the sky, whichever way a surface faces. Each normal is

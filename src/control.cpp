@@ -5,7 +5,13 @@
 
 // ASSUMED throughout but for the names of the equipment and the two counts of points the owner gave (18 and 11).
 //  - Electroliner, HB-XMA1, 18 points: ten in series (nine with resistance, then full series), eight in parallel (seven,
-//    then full parallel). HSC brakes: an electro-pneumatic brake worked by a self-lapping valve, quick to apply.
+//    then full parallel). HSC brakes (KNOWN, CERA Bulletin 107): the engineer's valve has "five positions: release and
+//    running, self-lapping service, automatic lap, automatic service, and emergency"; in the self-lapping zone the straight-air
+//    pipe's pressure goes as the handle's place and works the cylinders through electromagnetic valves, quick to apply; the
+//    automatic positions give "normal automatic air brake operation bypassing the functioning of the straight air system".
+//    ASSUMED: that in the automatic positions the straight air is held as it was (lapped, not let off); the rates; that the
+//    automatic brake lets off by degrees as the pipe is charged again. The field shunts are no point of the controller:
+//    they come in by themselves on the last notch, and only when connected (train_use's fieldShunts, the start menu's box).
 //  - steel coaches, HLF-28A3, 11 points: five in series, five in parallel, and the field tap. AMU brakes: release, lap,
 //    service, emergency.
 //  - 4000-series cars: the twelve steps taken by the equipment itself under a current limit, six in series and six in
@@ -34,6 +40,10 @@ const double START = 0.6;             // the current the first point takes at a 
 const double TAKE_LO = 0.85, TAKE_HI = 1.15;      // a grouping's first point is laid out to be taken at the first and to give the second
 const double TRIP = 1.8;              // the line breaker opens above this (a point taken far too soon)
 const double STEP_T = 0.3;            // s: the least between two points taken by the lever or by the equipment itself
+// the HSC valve's automatic brake (ASSUMED rates): seconds for a full service reduction of the brake pipe, to charge an
+// empty pipe again, and to empty it in emergency
+const double AUTO_T = 3.5, PIPE_CHARGE = 7.0, PIPE_DUMP = 0.6;
+const double HANDLE_T = 2.0;          // s: the HSC valve's handle across its whole self-lapping zone while the key is held (the game's hand: ASSUMED)
 struct Point { double g, r, phi, kf; int circuit; bool running; };
 static Point PT[CTL_MAX_POINTS + 1]; static int NPT = 0;
 static double PHI_TOP = 1, KF_TOP = 1;
@@ -119,7 +129,10 @@ void control_use(Control& c, int kind) {
     c.up = (lo + hi) / 2;
     if (fresh) control_reset(c);
 }
-void control_reset(Control& c) { c.point = c.handle = 0; c.amps = 0; c.tripped = false; c.sinceStep = 0; c.valve = BV_SERVICE; c.step = BRAKE_STEPS; c.cyl = 1; c.effort = 0; c.decel = train_spec().brake; }
+void control_reset(Control& c) {
+    c.point = c.handle = 0; c.amps = 0; c.tripped = false; c.sinceStep = 0; c.valve = BV_SERVICE; c.step = BRAKE_STEPS; c.cyl = 1; c.effort = 0; c.decel = train_spec().brake;
+    c.straight = 1; c.pipe = control_spec(c.kind).brake == BRAKE_SELF ? 1 : -1; c.place = BRAKE_STEPS; c.moving = 0;
+}
 void control_step(Control& c, double v, double lever, bool& emergency, double dt) {
     const CtlSpec& s = control_spec(c.kind); const int P = NPT; v = m_abs(v);
     // ---- the controller
@@ -135,14 +148,28 @@ void control_step(Control& c, double v, double lever, bool& emergency, double dt
     c.effort = emergency ? 0 : point_effort(c.point, v, c.amps);
     // ---- the brake
     const double most = 1;
+    if (s.brake != BRAKE_SELF) c.pipe = -1; else if (c.pipe < 0) c.pipe = 1;      // (the brake pipe is modelled for the HSC valve only)
     if (!c.advanced) {
         const double want = emergency ? most : lever < 0 ? -lever : 0;
         c.cyl = want > c.cyl ? m_min(want, c.cyl + dt / s.applyT) : m_max(want, c.cyl - dt / s.releaseT);
         c.valve = want > 0.02 ? BV_SERVICE : BV_RELEASE; c.step = (int)(m_clamp(want, 0, 1) * BRAKE_STEPS + 0.5);
+        // (the lever is the straight air: the brake pipe stays charged, and only the emergency brake empties it)
+        if (s.brake == BRAKE_SELF) { c.straight = c.cyl; c.place = m_clamp(want, 0, 1) * BRAKE_STEPS; c.moving = 0; c.pipe = emergency ? m_max(0.0, c.pipe - dt / PIPE_DUMP) : m_min(1.0, c.pipe + dt / PIPE_CHARGE); }
     } else if (s.brake == BRAKE_SELF) {
-        if (c.step > BRAKE_STEPS) emergency = true;
-        const double want = emergency ? most : (double)c.step / BRAKE_STEPS;
-        c.cyl = want > c.cyl ? m_min(want, c.cyl + dt / s.applyT) : m_max(want, c.cyl - dt / s.releaseT);
+        if (c.step >= HSC_EMERGENCY) emergency = true;
+        // the handle, moved gradually through its zone while the key is held
+        if (c.moving && c.step <= BRAKE_STEPS) { c.place = m_clamp(c.place + c.moving * dt * BRAKE_STEPS / HANDLE_T, 0, BRAKE_STEPS); c.step = (int)(c.place + 0.5); }
+        // the straight air: as the handle stands in its zone; held as it was in the automatic positions
+        if (emergency) c.straight = m_min(most, c.straight + dt / s.applyT);
+        else if (c.step <= BRAKE_STEPS) { const double want = c.place / BRAKE_STEPS; c.straight = want > c.straight ? m_min(want, c.straight + dt / s.applyT) : m_max(want, c.straight - dt / s.releaseT); }
+        // the brake pipe: emptied by the emergency brake, drawn down in automatic service, held in automatic lap, charged
+        // again in release and running and all through the self-lapping zone
+        if (emergency) c.pipe = m_max(0.0, c.pipe - dt / PIPE_DUMP);
+        else if (c.step == HSC_SERVICE) c.pipe = c.pipe > PIPE_SERVICE ? m_max(PIPE_SERVICE, c.pipe - dt * (1 - PIPE_SERVICE) / AUTO_T) : c.pipe;
+        else if (c.step <= BRAKE_STEPS) c.pipe = m_min(1.0, c.pipe + dt / PIPE_CHARGE);
+        // the cylinders take the stronger of the two: the straight air, and what the brake pipe's reduction calls for
+        const double automatic = m_clamp((1 - c.pipe) / (1 - PIPE_SERVICE), 0, 1);
+        c.cyl = c.straight > automatic ? c.straight : automatic;
     } else {
         if (c.valve == BV_EMERGENCY) emergency = true;
         if (emergency || c.valve == BV_SERVICE) c.cyl = m_min(most, c.cyl + dt / (emergency ? s.applyT * 0.4 : s.applyT));
@@ -156,8 +183,24 @@ void control_notch(Control& c, int d) {
 }
 void control_valve(Control& c, int d, bool& emergency) {
     const CtlSpec& s = control_spec(c.kind);
-    if (s.brake == BRAKE_SELF) { c.step = c.step + d < 0 ? 0 : c.step + d > BRAKE_STEPS + 1 ? BRAKE_STEPS + 1 : c.step + d; if (c.step > BRAKE_STEPS) emergency = true; }
-    else { c.valve = c.valve + d < BV_RELEASE ? BV_RELEASE : c.valve + d > BV_EMERGENCY ? BV_EMERGENCY : c.valve + d; if (c.valve == BV_EMERGENCY) emergency = true; }
+    if (s.brake == BRAKE_SELF) {
+        // in the zone the handle begins to move (control_step) and goes on while the key is held; from full service on, and back
+        // to it, a press is a place: automatic lap, automatic service, emergency
+        const bool full = c.step >= BRAKE_STEPS && c.place > BRAKE_STEPS - 1e-6;
+        if (d > 0 && full) { c.step = c.step + 1 > HSC_EMERGENCY ? HSC_EMERGENCY : c.step + 1; c.place = BRAKE_STEPS; c.moving = 0; }
+        else if (d < 0 && c.step > BRAKE_STEPS) { c.step--; c.place = BRAKE_STEPS; c.moving = 0; }
+        else if (d) { c.moving = d > 0 ? 1 : -1; c.movedFrom = c.place; }
+        if (c.step >= HSC_EMERGENCY) emergency = true;
+    } else { c.valve = c.valve + d < BV_RELEASE ? BV_RELEASE : c.valve + d > BV_EMERGENCY ? BV_EMERGENCY : c.valve + d; if (c.valve == BV_EMERGENCY) emergency = true; }
+}
+void control_valve_let_go(Control& c) {
+    if (c.moving && control_spec(c.kind).brake == BRAKE_SELF && c.step <= BRAKE_STEPS) {
+        const double to = m_clamp(c.movedFrom + c.moving, 0, BRAKE_STEPS);      // (a touch of the key: an eighth)
+        if ((to - c.place) * c.moving > 0) c.place = to;
+        if (m_abs(c.place - m_floor(c.place + 0.5)) < 1e-9) c.place = m_floor(c.place + 0.5);
+        c.step = (int)(c.place + 0.5);
+    }
+    c.moving = 0;
 }
 // the line's current: the motors' own in series, twice it with two circuits side by side (520 A for the full parallel
 // current, the ammeter's scale as it was: ASSUMED)

@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "güç",
   "hud.bar_brake": "fren",
   "hud.bar_breaker": "kesici açık",
+  "hud.bar_auto_lap": "oto. tutma",
+  "hud.bar_auto_service": "oto. servis",
   "hud.stopped": "{station} istasyonunda duruyor",
   "hud.arrived": "{station} istasyonuna varıldı",
   "hud.place": "{at} / {whole} mil",

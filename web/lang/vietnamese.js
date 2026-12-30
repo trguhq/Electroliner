@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "tăng tốc",
   "hud.bar_brake": "phanh",
   "hud.bar_breaker": "máy cắt mở",
+  "hud.bar_auto_lap": "giữ tự động",
+  "hud.bar_auto_service": "hãm tự động",
   "hud.stopped": "Dừng tại {station}",
   "hud.arrived": "Đã đến {station}",
   "hud.place": "{at} / {whole} mi",

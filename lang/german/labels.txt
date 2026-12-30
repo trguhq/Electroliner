@@ -383,6 +383,9 @@ hud.bar_throttle = Fahren
 hud.bar_brake = Bremse
 # In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
 hud.bar_breaker = Hauptschalter offen
+# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
+hud.bar_auto_lap = autom. Abschluss
+hud.bar_auto_service = autom. Bremsen
 hud.stopped = Halt: {station}
 hud.arrived = Ziel erreicht: {station}
 # How far along the line the train is: 12.34 of 88.90 mi.

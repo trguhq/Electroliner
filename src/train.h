@@ -119,7 +119,7 @@ V3 train_hud_gauge(int k);
 // `gauge`, is drawn with needle[mesh] (the ammeter's pointer, the speedometer's, an air gauge's black hand, its red one),
 // turned `a` radians clockwise from straight up, `lift` metres clear of the dial. Returns how many (at most 8).
 struct CabHand { int gauge, mesh; double a, lift; };
-int train_cab_hands(double amps, double mph, double brake, double reservoir, CabHand* out);      // (reservoir: the main reservoir, lb)
+int train_cab_hands(double amps, double mph, double brake, double reservoir, CabHand* out, double pipe = -1);      // (reservoir: the main reservoir, lb; pipe: the brake pipe, 1 charged, or -1: drawn down with the brake)
 // The cab's working controls, clicked or tapped in the picture (sim_over, sim_tap): the rotary snap switches lettered CAB LT.
 // and GAGE LT. on the black board, the push button lettered SIGNAL between them, and the toggle in the box lettered FAN on
 // the post. Of each: the middle of its handle and how far round it a click counts, and the middle of its lettering and how

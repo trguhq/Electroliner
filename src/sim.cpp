@@ -2565,7 +2565,7 @@ void sim_advanced(bool on) {
     Control& c = g->ctl; if (c.advanced == on) return;
     c.advanced = on;
     if (on) { const CtlSpec& cs = control_spec(c.kind); const int P = control_points(c.kind); c.handle = cs.handle >= P ? c.point : c.point == 0 ? 0 : c.point == 1 ? 1 : c.point <= cs.group[0].points ? 2 : 3;
-              c.valve = c.cyl > 0.5 ? BV_SERVICE : c.cyl > 0.02 ? BV_LAP : BV_RELEASE; c.step = (int)(m_clamp(c.cyl, 0, 1) * BRAKE_STEPS + 0.5); g->ctlLever = g->train.lever; }
+              c.valve = c.cyl > 0.5 ? BV_SERVICE : c.cyl > 0.02 ? BV_LAP : BV_RELEASE; c.step = (int)(m_clamp(c.cyl, 0, 1) * BRAKE_STEPS + 0.5); c.straight = c.cyl; c.place = m_clamp(c.cyl, 0, 1) * BRAKE_STEPS; c.moving = 0; g->ctlLever = g->train.lever; }
     g->keyPower = g->keyBrake = false;
 }
 void sim_consist_freight(int run) { g->freight = run < 0 || LINE != LINE_MAIN ? 0 : (run < freight_run_count() ? run : 0) + 1; if (g->freight) g->ctaCars = g->coachCars = 0; }
@@ -2832,6 +2832,7 @@ void sim_key(int key, int down) {
         if (key == KEY_BRAKE_APPLY) control_valve(g->ctl, 1, g->train.emergency);
         if (key == KEY_BRAKE_RELEASE) control_valve(g->ctl, -1, g->train.emergency);
     }
+    if (!down && (key == KEY_BRAKE_APPLY || key == KEY_BRAKE_RELEASE)) control_valve_let_go(g->ctl);      // (the Electroliner's handle stays where it is let go)
     if (!cam && key == KEY_HORN) g->keyHorn = down != 0;
     // (the bell rings while its key or button is held, and for a touch of it 0.45 s: an air ringer under the floor, which strikes
     // for as long as its valve is open. Until 0.3.22 the key turned an automatic bell on and off. The owner's recording from
@@ -2846,7 +2847,7 @@ void sim_key(int key, int down) {
     if (key == KEY_AIM && g->flying) fly_aim();
     if (key == KEY_ORBIT && g->flying) orbit(!g->flyRound);
     if (cam) return;
-    if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; if (g->ctl.advanced) { g->ctl.valve = BV_EMERGENCY; g->ctl.step = BRAKE_STEPS + 1; g->ctl.cyl = 1; g->ctlLever = -1; } }
+    if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; if (g->ctl.advanced) { g->ctl.valve = BV_EMERGENCY; g->ctl.step = HSC_EMERGENCY; g->ctl.place = BRAKE_STEPS; g->ctl.moving = 0; g->ctl.cyl = 1; g->ctlLever = -1; } }
     if (key == KEY_CAMERA) {
         g->camera = (g->camera + 1) % (g->flyHas ? CAM_COUNT + 1 : CAM_COUNT); g->lookYaw = g->lookPitch = 0; g->world.dir = g->train.dir;
     }
@@ -2992,7 +2993,7 @@ void sim_step(double dt) {
       H[HUD_CTL_HANDLE] = on ? (float)c.handle : 0; H[HUD_CTL_HANDLES] = on ? (float)(c.advanced ? cs.handle : control_points(c.kind)) : 0;
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
       H[HUD_CTL_AMPS] = on ? (float)c.amps : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
-      H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.step : c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
+      H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? (c.step <= BRAKE_STEPS ? c.place : (double)c.step) : (double)c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
     H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn; H[HUD_WRONG] = route_wrong ? 1 : 0;
@@ -4241,7 +4242,7 @@ void sim_draw(int w, int h) {
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
                 if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }      // (the motors' own current and the brake cylinder: control.h)
-                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, g->air, hand);
+                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, g->air, hand, t.ctl ? g->ctl.pipe : -1);
                 for (int k = 0; k < nh; k++) {
                     const CabHand& h = hand[k];
                     V3 c, r, u; double rad; if (!train_cab_gauge(h.gauge, c, r, u, rad)) continue;
@@ -4351,7 +4352,7 @@ void sim_draw(int w, int h) {
         double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
         double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
         if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }
-        CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, g->air, hand);
+        CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, g->air, hand, t.ctl ? g->ctl.pipe : -1);
         for (int k = 0; k < nh; k++) {
             const double a = hand[k].a; const V3 piv = train_hud_gauge(hand[k].gauge);
             draw(hv, g->meshes.hudNeedle[hand[k].mesh], Placement{p.o + p.x * piv.x + p.y * piv.y + p.z * (piv.z + hand[k].lift), p.x * m_cos(a) - p.y * m_sin(a), p.y * m_cos(a) + p.x * m_sin(a), p.z}, false, dialF);

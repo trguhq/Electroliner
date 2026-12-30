@@ -15392,3 +15392,39 @@ electroliner or the cab light. it should be 33% bigger on mobile and 15% bigger 
   more); the page says which (`el_gauge_hud` takes the share in thousandths; `gaugeSet`, `web/electroliner.js`), and
   keeps its notice bar clear by the same figure (`--gs`). On a phone 568 px wide the plate reaches 14 px under the
   High-vis HUD's panel; on 667 px and wider it stands clear.
+
+### The Electroliner's brake valve with its five positions; the field shunts (30 December 2026; not yet in a version)
+
+The owner: "make the advanced mode brakes work as they are supposed to in real life. Include the 5 positions"; "Fix the throttle
+so the shunt isn't in unless the user has selected it from the existing start menu selector"; then "forget the 'Realistic' now
+we just need advanced" (the three-step slider is dropped).
+
+- **The valve** (`src/control.h`, `HSC_`; CERA Bulletin 107's words are quoted in "The controller and the brake valve" above).
+  The handle is worked by D or the right arrow toward application and A or the left arrow toward release (the phone's
+  second pair of buttons). From release and running to full service is the self-lapping zone, where the handle's place is
+  the brake (the straight air, quick): as the bulletin has the motorman do, "moving the handle gradually to the right
+  until the desired degree of brake cylinder pressure was obtained, holding this position until decreased pressure was
+  desired, and then gradually releasing by moving the handle back to the left", the handle moves gradually while the key
+  or button is held (the whole zone in 2 s: the game's hand, ASSUMED) and stays where it is let go; a touch moves it an
+  eighth. Held, it stops at full service. From there a press is a place: automatic lap, automatic service, emergency;
+  and a press of the other key a place back. (`Control::place` 0 to 8 in the zone; `Control::step` 9, 10, 11 beyond. The
+  owner, of the first make with eight clicks: "that doesn't sound like the bulletin's instructions for how to brake".)
+- **The brake pipe** is now a pressure of its own (`Control::pipe`): charged at 70 lb; it stays charged while the straight air
+  brakes; automatic service draws it down to 48 lb in 3.5 s and the cylinders fill with it; automatic lap holds it;
+  emergency empties it in 0.6 s; release and running and the whole self-lapping zone charge it again, an empty pipe in 7 s,
+  and the automatic brake lets off as it fills (so after an emergency application by hand the brake stays on about five
+  seconds and is off after seven). The cylinders take the stronger of the straight air and what the pipe's reduction calls
+  for. The cab's duplex gauge shows it: the brake pipe's hand no longer falls with every service application, only in
+  automatic service and emergency. With the one lever (advanced controls off) the brake itself is as it was; only the
+  gauge's pipe hand changed.
+- **ASSUMED:** that in the two automatic positions the straight air is held as it was (the bulletin says only that they
+  bypass it); the three rates and the 48 lb; that the automatic brake lets off by degrees. The game has no straight-air
+  failure, so the two automatic positions work but are never needed: they are the real valve's stand-by.
+- **The readout:** the brake bar's name gives way to "auto lap" or "auto service" while the handle stands there
+  (`hud.bar_auto_lap`, `hud.bar_auto_service`, in the 25 languages); nothing else is added.
+- **The other six trains** are unchanged: a four-position valve (release, lap, service, emergency), ASSUMED.
+- **The field shunts** needed no change: the Electroliner's controller has 18 points and none of them is a field-tap point;
+  connected (the start menu's box, off when the page opens; `sim_field_shunts`), they come in by themselves on the last
+  notch from about 45 mph, as the bulletin says they were designed to ("automatically operated field shunting on the last
+  notch of the master controller"). `test_field_shunts` pins it: same 18 points either way, more pull on the last notch at
+  80 mph with them, no other notch changed, a run begins without them.

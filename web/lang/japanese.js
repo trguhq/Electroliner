@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "力行",
   "hud.bar_brake": "ブレーキ",
   "hud.bar_breaker": "遮断器開放",
+  "hud.bar_auto_lap": "自動重なり",
+  "hud.bar_auto_service": "自動常用",
   "hud.stopped": "{station} に停車中",
   "hud.arrived": "{station} に到着",
   "hud.place": "{at} / {whole} mi",

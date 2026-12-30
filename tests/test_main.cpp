@@ -883,6 +883,30 @@ static void test_last_signal() {
     CHECK(sim_block_aspect(last) == 2, "one between it and Howard Street does (%d)", sim_block_aspect(last));
     o.live = false; s.nsl.on = was;
 }
+// The Electroliner's field shunts (the owner, 30 December 2026: "the shunt isn't in unless the user has selected it from the
+// existing start menu selector"): they are no point of the controller; connected, they come in by themselves on the last
+// notch at speed; and they are connected only by sim_field_shunts, the start menu's box.
+static void test_field_shunts() {
+    double pull[2][2];      // [shunts connected][on the last notch]: the pull at 80 mph
+    for (int sh = 0; sh < 2; sh++) for (int top = 0; top < 2; top++) {
+        train_use(TRAIN_ELECTROLINER, 0, sh != 0); Control c; control_use(c, CTL_ELECTROLINER); c.advanced = true; bool em = false;
+        for (int i = 0; i < 12; i++) { control_valve(c, -1, em); control_valve_let_go(c); }
+        for (int i = 0; i < (top ? 18 : 17); i++) { control_notch(c, 1); control_step(c, 80 * 0.44704, 0, em, 0.5); }
+        for (int i = 0; i < 20; i++) control_step(c, 80 * 0.44704, 0, em, 0.1);
+        CHECK(c.point == (top ? 18 : 17) && !c.tripped && control_points(CTL_ELECTROLINER) == 18 && control_circuit(CTL_ELECTROLINER, 18) == CTL_PARALLEL, "the Electroliner's controller has 18 points with or without the shunts, the last full parallel (on %d)", c.point);
+        pull[sh][top] = c.effort;
+    }
+    CHECK(pull[0][1] > 0 && pull[1][1] > 1.2 * pull[0][1], "with the shunts connected the last notch pulls more at 80 mph (%.0f N against %.0f)", pull[1][1], pull[0][1]);
+    CHECK(pull[1][0] == pull[0][0] && pull[0][0] > 0, "and no other notch is changed (%.0f N against %.0f on the seventeenth)", pull[1][0], pull[0][0]);
+    sim_init(); Sim& s = sim_get(); sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
+    s.train.s = 60000; s.train.dir = 1; s.train.v = 0; world_update(s.world, s.train.s, 0); sim_step(0.05);
+    CHECK(!s.fieldShunts && train_spec().shunted == 0 && m_abs(train_spec().balance - BALANCE_SPEED) < 1e-9, "a run begins without the field shunts (balancing speed %.0f mph)", train_spec().balance / 0.44704);
+    sim_field_shunts(true); sim_step(0.05);
+    CHECK(train_spec().shunted == SHUNT_BALANCE, "the start menu's box connects them (%.0f mph)", train_spec().shunted / 0.44704);
+    sim_field_shunts(false); sim_step(0.05);
+    CHECK(train_spec().shunted == 0, "and takes them out again");
+    train_use(TRAIN_ELECTROLINER, 0);
+}
 static void test_controls() {
     const char* names[CTL_KINDS] = {"the Electroliner", "four steel coaches", "six 4000-series cars", "459", "458", "455", "453"};
     for (int k = 0; k < CTL_KINDS; k++) {
@@ -908,10 +932,45 @@ static void test_controls() {
             control_valve(c, 1, em); CHECK(c.valve == BV_EMERGENCY && em, "%s: the valve's last position is the emergency brake", names[k]);
             em = false; control_valve(c, -1, em); control_valve(c, -1, em); control_valve(c, -1, em); for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
         } else {
-            for (int i = 0; i < 4; i++) control_valve(c, -1, em); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            auto touch = [&](int d) { control_valve(c, d, em); control_valve_let_go(c); };      // (a touch of the key: an eighth)
+            for (int i = 0; i < 4; i++) touch(-1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
             CHECK(c.step == BRAKE_STEPS - 4 && m_abs(c.cyl - 0.5) < 1e-6, "%s: the handle half back is half the brake (%.2f)", names[k], c.cyl);
-            for (int i = 0; i < 5; i++) control_valve(c, 1, em); CHECK(c.step == BRAKE_STEPS + 1 && em, "%s: the handle past full service is the emergency brake", names[k]);
-            em = false; for (int i = 0; i < 12; i++) control_valve(c, -1, em); for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.pipe == 1, "%s: the straight air brakes and the brake pipe stays charged (%.3f)", names[k], c.pipe);
+            // the valve's five positions (CERA Bulletin 107): release and running, self-lapping service, automatic lap, automatic service, emergency
+            for (int i = 0; i < 4; i++) touch(-1);
+            CHECK(c.step == 0 && c.place == 0, "%s: four touches more and the handle is at release and running (%.2f)", names[k], c.place);
+            for (int i = 0; i < 4; i++) touch(1);
+            for (int i = 0; i < 5; i++) control_valve(c, 1, em); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == BRAKE_STEPS && c.place == BRAKE_STEPS && !em && c.cyl > 0.999, "%s: held over, the handle moves gradually and stops at full service (place %d, %.2f)", names[k], c.step, c.place);
+            control_valve_let_go(c); control_valve(c, -1, em); for (int i = 0; i < 30; i++) control_step(c, 0, 0, em, 1.0 / 60); control_valve_let_go(c);
+            CHECK(m_abs(c.place - 6) < 1e-6 && c.step == 6, "%s: held back half a second it comes a quarter of the way back and stays there (%.3f)", names[k], c.place);
+            for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(m_abs(c.cyl - 0.75) < 1e-6, "%s: and the brake is what the handle's place makes it (%.3f)", names[k], c.cyl);
+            control_valve(c, -1, em); for (int i = 0; i < 30; i++) control_step(c, 0, 0, em, 1.0 / 60); control_valve_let_go(c); c.place = 4; c.step = 4;
+            for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            for (int i = 0; i < 4; i++) touch(1);
+            CHECK(c.step == BRAKE_STEPS && !em, "%s: touches bring it to full service and no further (%d)", names[k], c.step);
+            for (int i = 0; i < 4; i++) touch(-1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            for (int i = 0; i < 4; i++) touch(1); touch(1); for (int i = 0; i < 6; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == HSC_LAP && !em, "%s: from full service one press more is automatic lap (%d)", names[k], c.step);
+            touch(-1); for (int i = 0; i < 4; i++) touch(-1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            // (to the automatic positions quickly, the straight air at half: the handle run over and on before the cylinders fill)
+            c.place = BRAKE_STEPS; c.step = BRAKE_STEPS; touch(1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == HSC_LAP && !em && m_abs(c.cyl - 0.5) < 1e-6 && c.pipe == 1, "%s: past the self-lapping zone is automatic lap, which holds the brake as it is (place %d, cylinder %.2f, pipe %.3f)", names[k], c.step, c.cyl, c.pipe);
+            touch(1); for (int i = 0; i < 60; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == HSC_SERVICE && !em && c.pipe < 0.95 && c.pipe > PIPE_SERVICE && m_abs(c.cyl - 0.5) < 1e-6, "%s: automatic service draws the brake pipe down by degrees (pipe %.3f after a second, cylinder %.2f)", names[k], c.pipe, c.cyl);
+            for (int i = 0; i < 240; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(m_abs(c.pipe - PIPE_SERVICE) < 1e-9 && c.cyl > 0.999, "%s: to a full service application (pipe %.3f, cylinder %.2f)", names[k], c.pipe, c.cyl);
+            touch(-1); for (int i = 0; i < 300; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == HSC_LAP && m_abs(c.pipe - PIPE_SERVICE) < 1e-9 && c.cyl > 0.999, "%s: back in automatic lap the pipe and the brake hold (pipe %.3f, cylinder %.2f)", names[k], c.pipe, c.cyl);
+            touch(1); touch(1); CHECK(c.step == HSC_EMERGENCY && em, "%s: the handle's last place is the emergency brake", names[k]);
+            touch(1); for (int i = 0; i < 120; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == HSC_EMERGENCY && c.pipe == 0 && c.cyl > 0.999, "%s: which empties the brake pipe (pipe %.3f)", names[k], c.pipe);
+            em = false; for (int i = 0; i < 14; i++) touch(-1);
+            for (int i = 0; i < 180; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.step == 0 && c.cyl > 0.999 && c.pipe > 0.3 && c.pipe < 0.6, "%s: in release and running the brake stays on while the empty pipe is charged again (cylinder %.2f, pipe %.3f after three seconds)", names[k], c.cyl, c.pipe);
+            for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            CHECK(c.pipe == 1, "%s: and lets off as it fills (pipe %.3f)", names[k], c.pipe);
         }
         CHECK(c.cyl == 0 && !em, "%s: the brake is off again (%.2f)", names[k], c.cyl);
         control_notch(c, 1); for (int i = 0; i < 60; i++) control_step(c, 0, 0, em, 1.0 / 60);
@@ -1126,7 +1185,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_field_shunts(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

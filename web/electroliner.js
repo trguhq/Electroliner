@@ -1382,7 +1382,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (on === is.contains('fly')) return; is.toggle('fly', on); $('padfly').classList.toggle('lit', on); $('padfast').classList.remove('lit');
     if (on && !is.contains('flown')) { is.add('flown'); try { localStorage.setItem('el-flown', '1'); } catch (e) {} }      // (the arrows' button is ringed until the camera has once been flown: index.html, flycue)
   };
-  addEventListener('blur', () => { if (camKeys()) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
+  addEventListener('blur', () => { if (!wasm) return; if (camKeys()) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); wasm.el_key(23, 0); wasm.el_key(24, 0); });      // (a key let go in another window; 23, 24: the brake handle stops where it is)
   const sound = window.ElSound;
   // The page has one sound switch, kept and remembered by sound.js (it needs no simulator and no sound begun): Q in a run (Z
   // with the free camera, whose Q is a move) and on the title screen and in the chooser, the pad's Sound button, and the
@@ -1825,6 +1825,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       // (the breaker open: the bar is red, and as long as the controller's handle still stands from off, 30 of 31: it closes at off)
       bar.style.left = '0'; bar.style.width = (trip ? Math.max(6, h[31] > 0 ? 100 * h[30] / h[31] : 100) : h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = trip ? '#ff5a3c' : h[33] > 0 ? '#5fae6b' : '#d8a13a';
       $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
+      // (the Electroliner's valve, 36 its kind and 37 where its handle stands: past the self-lapping zone, 1 to 8, come automatic
+      // lap, 9, and automatic service, 10, which the bar cannot show, so its name says them: src/control.h, HSC_)
+      const blab = $('brakelab'), bname = T(h[36] === 0 && h[37] === 9 ? 'hud.bar_auto_lap' : h[36] === 0 && h[37] === 10 ? 'hud.bar_auto_service' : 'hud.bar_brake');
+      if (blab.textContent !== bname) blab.textContent = bname;
     } else {
     bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
