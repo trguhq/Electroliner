@@ -251,6 +251,7 @@ extern const Placard PLACARDS[] = {
   {"Portland Cement Association", -7338.7f, -4869.8f, 12.2f, 2, 0},
   {"Public Service Company", -9533.5f, -12422.9f, 8.9f, 2, 0},
   {"Randolph-Wells Building", 3256.3f, 15055.7f, 91.6f, 2, 0},
+  {"Church of God in Christ", 3942.3f, 22036.4f, 12.9f, 2, 0},
   {"Royal Hotel", -20191.5f, -113023.4f, 38.0f, 2, 0},
   {"A. George Schulz Co.", -20174.9f, -112874.5f, 45.6f, 2, 0},
   {"Sears, Roebuck & Co.", 3834.4f, 15921.3f, 45.6f, 2, 0},
@@ -387,4 +388,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 383;
+extern const int NPLACARDS = 384;

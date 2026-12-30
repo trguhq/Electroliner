@@ -46,7 +46,7 @@ for f in ('skyline.json', 'skyline_mke.json', 'prominent.json', 'prominent_north
 import sys; sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import landmarks
 for b in landmarks.load(ROOT):
-    if not b.get('own_file') or b.get('part_of') or b.get('station') or re.match(r'(Loft building|Loft|Works|Hall|Warehouse|Factory|Flats|Stores?), ', b['name']): continue      # (one known by its address alone has none)
+    if not b.get('own_file') or b.get('part_of') or b.get('station') or re.match(r'(Loft building|Loft|Works|Hall|Warehouse|Factory|Flats|Stores?|Garage|Vaulted garages), ', b['name']): continue      # (one known by its address alone has none)
     x, z = proj(float(b['lat']), float(b['lon']))
     if any((x - o[1]) ** 2 + (z - o[2]) ** 2 < 25 ** 2 for o in out): print('  (no board of its own, one stands by it: %s)' % b['name']); continue
     out.append((short(b['name']), x, z, float(b['top_m']), 'kit'))
