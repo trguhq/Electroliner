@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-338 landmarks: A 221, A+B 29, B 88.
+341 landmarks: A 224, A+B 29, B 88.
 
 ## Modelled in their own code
 
@@ -65,6 +65,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Chicago Hardware Foundry | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_hardware_foundry.json` |
 | Chicago Police Headquarters | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/police_headquarters.json` |
 | Chicago Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_theatre.json` |
+| Church of God in Christ (Roberts Temple) | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/roberts_temple.json` |
 | Clifton Substation, Commonwealth Edison | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/clifton_substation.json` |
 | Coca-Cola Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/coca_cola_building.json` |
 | Comiskey Park | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/comiskey_park.json` |
@@ -84,13 +85,13 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | First Baptist Church, parish wing | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/first_baptist_evanston_wing.json` |
 | First Presbyterian Church, parish house | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/first_presbyterian_evanston_house.json` |
 | First Presbyterian Church, rear block | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/first_presbyterian_evanston_rear.json` |
+| Garage, Chicago Avenue at Keeney Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/garage_chicago_avenue_keeney.json` |
 | General Mitchell Field | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mitchell_field_hangars.json` |
 | George Ziegler Candy Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ziegler_candy.json` |
 | Gimbels | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/gimbels.json` |
 | Goldblatt Bros. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/goldblatts_uptown.json` |
 | Goldblatt's | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/goldblatts_state_street.json` |
 | Great Lakes Naval Training Center drill halls | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/great_lakes_drill_halls.json` |
-| Hall, State Street north of 32nd Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/state_street_hall_3100_block.json` |
 | Heil Company, Oklahoma Avenue Plant | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/steel_works_oklahoma_avenue.json` |
 | Heyworth Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/heyworth_building.json` |
 | Hibbard, Spencer, Bartlett & Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/hibbard_spencer_bartlett.json` |
@@ -134,6 +135,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Randolph-Wells Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/randolph_wells_building.json` |
 | Royal Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/royal_hotel.json` |
 | Sears, Roebuck & Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/sears_state_street.json` |
+| Second Baptist Church, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/second_baptist_evanston.json` |
 | Sheridan Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/sheridan_theatre.json` |
 | Snap-on Tools Corporation | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/snap_on_tools.json` |
 | St. Augustine's Home (Little Sisters of the Poor) | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_augustines_home.json` |
@@ -147,6 +149,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Uptown Station | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/uptown_station.json` |
 | Valencia Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/valencia_theatre.json` |
 | Varsity Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/varsity_theatre.json` |
+| Vaulted garages, Chicago Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/vaulted_garages_chicago_avenue.json` |
 | Vilter Manufacturing Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/vilter_manufacturing.json` |
 | W. M. Welch Manufacturing Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/welch_scientific.json` |
 | Washburne Trade School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/washburne_trade_school.json` |
