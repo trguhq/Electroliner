@@ -255,12 +255,23 @@ void doors_band(MeshBuilder& mb, const Wall& w, const KitBand& b) {
         const int n = lou ? (int)((g1 - g0) / 0.4) : 4; for (int q = 1; q < n; q++) { const double y = g0 + (g1 - g0) * q / n; laid(mb, w, a, e, y - 0.03, y + 0.03, b.out, 2, 2, 2, ln); }
     }
 }
+void foot_of(MeshBuilder& mb, double x0, double x1, double z0, double z1, double y, Col c) { face(mb, P(x0, z0, y), P(x1, z0, y), P(x1, z1, y), P(x0, z1, y), c, UP * -1.0); }      // the underside of what stands free
+// a column from its base to what it carries: a plain one (order 0, a post), a round-headed one (1: Doric, Tuscan), 2 Ionic, 3 Corinthian. Its square slab bears against the
+// block over it at y1
 void column(MeshBuilder& mb, double x, double z, double r, double y0, double y1, int order, Col c) {
     const int n = FINE == KIT_CLOSE ? 10 : 6; const double cap = order == 0 ? 0 : order == 1 ? r * 0.7 : order == 2 ? r * 0.9 : r * 2.1;
+    if (order == 1 && FINE == KIT_CLOSE) {
+        const double h = r * 1.16, a = r * 0.3;                     // slab, the round moulding under it, a ring round the neck; at the foot a round moulding on a square one
+        box(mb, x - h, x + h, z - h, z + h, y1 - a, y1, c, c); foot_of(mb, x - h, x + h, z - h, z + h, y1 - a, scale(c, 0.9));
+        drum(mb, x, z, r * 0.88, r * 1.12, n, y1 - r * 0.62, y1 - a, c, false); drum(mb, x, z, r * 0.95, r * 0.95, n, y1 - r * 0.88, y1 - r * 0.76, c, true);
+        drum(mb, x, z, r, r * 0.86, n, y0 + r * 0.5, y1 - r * 0.62, c, false);
+        drum(mb, x, z, r * 1.2, r * 1.08, n, y0 + r * 0.25, y0 + r * 0.5, c, true); box(mb, x - r * 1.25, x + r * 1.25, z - r * 1.25, z + r * 1.25, y0, y0 + r * 0.25, c, c);
+        return;
+    }
     drum(mb, x, z, r, r * 0.86, n, y0 + (FINE == KIT_CLOSE ? r * 0.5 : 0), y1 - cap, c, false);
     if (FINE == KIT_CLOSE) box(mb, x - r * 1.25, x + r * 1.25, z - r * 1.25, z + r * 1.25, y0, y0 + r * 0.5, c, c);
     if (order == 3) { drum(mb, x, z, r * 0.86, r * 1.35, FINE == KIT_CLOSE ? 8 : 4, y1 - cap, y1 - r * 0.35, scale(c, 0.96), false); box(mb, x - r * 1.3, x + r * 1.3, z - r * 1.3, z + r * 1.3, y1 - r * 0.35, y1, c, c); }
-    else if (order) box(mb, x - r * 1.3, x + r * 1.3, z - r * 1.1, z + r * 1.1, y1 - cap, y1, c, c);
+    else if (order) { box(mb, x - r * 1.3, x + r * 1.3, z - r * 1.1, z + r * 1.1, y1 - cap, y1, c, c); if (FINE == KIT_CLOSE) foot_of(mb, x - r * 1.3, x + r * 1.3, z - r * 1.1, z + r * 1.1, y1 - cap, scale(c, 0.9)); }
 }
 void uv_of(const Wall& w, double s, double d, double& u, double& v) { const V3 p = w.W(s, 0, d) - C; u = dot(p, E); v = dot(p, S); }
 void open_band(MeshBuilder& mb, const Wall& w, const KitBand& b, Col wallc) {
@@ -516,7 +527,7 @@ void thing(MeshBuilder& mb, const KitThing& t) {
     case KT_STATUE: if (!far) { const double h = v[3]; drum(mb, v[0], v[1], h * 0.17, h * 0.13, 6, v[2], v[2] + h * 0.8, c, true); drum(mb, v[0], v[1], h * 0.05, h * 0.08, 6, v[2] + h * 0.8, v[2] + h * 0.9, c, false); drum(mb, v[0], v[1], h * 0.08, h * 0.02, 6, v[2] + h * 0.9, v[2] + h, c, true); } break;
     case KT_CROSS: if (!far) { const double h = v[3], q = h * 0.05; box(mb, v[0] - q, v[0] + q, v[1] - q, v[1] + q, v[2], v[2] + h, c, c); box(mb, v[0] - h * 0.28, v[0] + h * 0.28, v[1] - q, v[1] + q, v[2] + h * 0.62, v[2] + h * 0.72, c, c); } break;
     case KT_FLAGPOLE: if (!far) { bar(mb, P(v[0], v[1], v[2]), P(v[0], v[1], v[2] + v[3]), 0.09, c); drum(mb, v[0], v[1], 0.2, 0.02, 5, v[2] + v[3], v[2] + v[3] + 0.3, Col{186, 150, 66, 255}, false); } break;
-    case KT_BOX: box(mb, v[0], v[2], v[1], v[3], v[4] < 0.5 ? -FOOT : v[4], v[5], c, scale(c, 0.7)); break;      // x0, z0, x1, z1, y0, y1
+    case KT_BOX: box(mb, v[0], v[2], v[1], v[3], v[4] < 0.5 ? -FOOT : v[4], v[5], c, scale(c, 0.7)); if (close && v[4] > 0.5) foot_of(mb, v[0], v[2], v[1], v[3], v[4] + 0.012, scale(c, 0.8)); break;      // x0, z0, x1, z1, y0, y1
     case KT_BRIDGE: {                                               // from x, z to x, z, y0, y1, w: a covered way over a street
         const V3 a = P(v[0], v[1], 0), b = P(v[2], v[3], 0); const double L = length(b - a), hw = v[6] / 2; if (L < 0.5) break; const V3 tt = normalize(b - a), q = normalize(cross(tt, UP));
         for (int e = -1; e <= 1; e += 2) { const Wall s = {(e < 0 ? b : a) + q * (hw * e) - UP * 0.0, e < 0 ? tt * -1.0 : tt, q * (double)e, L}; Wall s2 = s; if (dot(cross(s.t, UP), s.n) < 0) { s2.o = s.o + s.t * L; s2.t = s.t * -1.0; }
@@ -534,13 +545,13 @@ void thing(MeshBuilder& mb, const KitThing& t) {
 void kit_model(MeshBuilder& mb, int k, V3 c, double ex, double ez, int fine, double foot) {
     if (k < 0 || k >= NKIT) return;
     const KitBuilding& B = KIT_BUILDING[k];
-    C = c; E = V3{ex, 0, ez}; S = V3{-ez, 0, ex}; FINE = fine == KIT_CLOSE && B.standin ? KIT_CLOSE : fine; SEED = k * 7 + 3; PAL = KIT_PAL + B.pal; FOOT = foot; FID = 0;
+    C = c; E = V3{ex, 0, ez}; S = V3{-ez, 0, ex}; FINE = fine; SEED = k * 7 + 3; PAL = KIT_PAL + B.pal; FOOT = foot; FID = 0;
     for (int i = 0; i < B.nmass; i++) {
         const KitMass& m = KIT_MASS[B.mass + i];
         for (int f = 0; f < m.nface; f++) wall(mb, KIT_FACE[m.face + f], m);
         for (int q = 0; q < m.npoly; q++) {
-            const KitPoly& p = KIT_POLY[m.poly + q]; V3 v[4]; for (int j = 0; j < 4; j++) v[j] = P(p.p[j][0], p.p[j][1], p.p[j][2]);
-            const Col col = p.kind == 1 ? glass(KIT_LOFT, 900 + i, q, 0) : pal(p.col); V3 n = cross(v[1] - v[0], v[2] - v[0]);
+            const KitPoly& p = KIT_POLY[m.poly + q]; if (p.kind == 3 && FINE == KIT_FAR) continue; V3 v[4]; for (int j = 0; j < 4; j++) v[j] = P(p.p[j][0], p.p[j][1], p.p[j][2]);
+            const Col col = p.kind == 1 ? glass(KIT_LOFT, 900 + i, q, 0) : pal(p.col); const V3 n = p.kind == 3 ? UP * -1.0 : cross(v[1] - v[0], v[2] - v[0]);
             // (which way it looks: up, or, an upright one, out from the mass's middle: the generator gives its corners round that way)
             if (length(v[3] - v[2]) < 1e-3) tri(mb, v[0], v[1], v[2], col, n); else face(mb, v[0], v[1], v[2], v[3], col, n);
         }

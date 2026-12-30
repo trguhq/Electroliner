@@ -1,0 +1,69 @@
+{
+ "slug": "first_baptist_evanston_wing",
+ "class": "detailed",
+ "part_of": "first_baptist_evanston",
+ "name": "First Baptist Church, parish wing",
+ "name_today": "Lake Street Church of Evanston",
+ "address": "607 Lake Street, Evanston",
+ "lat": 42.04431,
+ "lon": -87.680872,
+ "turn": -2.0,
+ "coord_basis": "the middle of the church's body on the 2022 lidar surface; OpenStreetMap way 183068850 (its outline takes in the parish wing)",
+ "year": null,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 15.6,
+ "colours": {"stucco": [0.66, 0.62, 0.53], "trim": [0.66, 0.55, 0.38], "slate": [0.27, 0.28, 0.29], "brick": [0.5, 0.33, 0.25]},
+ "masses": [
+  {
+   "id": "wing",
+   "rect": [-25.7, -15.05, -11.0, 13.65],
+   "y0": 0,
+   "y1": 9.6,
+   "wall": "stucco",
+   "roof": {"kind": "gable", "top": 15.6, "ridge": "z", "over": 0.3, "col": "slate"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 4.8, "row": [{"bays": 7, "win": 2}], "w": 0.9, "gap": 0.35, "sill": 1.4, "head": 3.9, "glass": "church"},
+     {"n": 1, "h": 4.8, "row": [{"bays": 7, "win": 2}], "w": 0.9, "gap": 0.35, "sill": 1.2, "head": 3.9, "glass": "church"}
+    ],
+    "E": [{"n": 1, "h": 4.8, "row": [{"wall": 0.8}, {"bays": 1, "bay": 4.0, "win": 0}, {"wall": 18.4}, {"bays": 1, "bay": 4.5, "win": 2}], "w": 0.9, "gap": 0.35, "sill": 1.4, "head": 3.9, "glass": "church"}],
+    "S": [{"n": 1, "h": 4.8, "row": [{"wall": 1.6}, {"bays": 2, "win": 3}, {"wall": 1.6}], "w": 0.8, "gap": 0.3, "sill": 1.2, "head": 3.8, "glass": "church"}],
+    "N": [{"kind": "blank", "n": 1, "h": 9.6}]
+   }
+  },
+  {
+   "id": "porch",
+   "rect": [-11.05, 9.0, -7.2, 13.2],
+   "y0": 0,
+   "y1": 6.0,
+   "wall": "stucco",
+   "roof": {"kind": "gable", "top": 8.6, "ridge": "z", "over": 0.2, "col": "slate"},
+   "faces": {"S": [{"kind": "blank", "n": 1, "h": 6.0}], "E": [{"kind": "blank", "n": 1, "h": 6.0}]}
+  }
+ ],
+ "things": [
+  {"k": "arch", "on": ["wing", "S"], "s": 7.35, "w": 3.4, "y0": 5.4, "y1": 10.4, "form": "pointed", "deep": 0.3, "col": "trim", "fill": "glass"},
+  {"k": "arch", "on": ["porch", "S"], "s": 1.9, "w": 2.0, "y0": 4.0, "y1": 6.6, "form": "pointed", "deep": 0.2, "col": "trim", "fill": "glass"},
+  {"k": "arch", "on": ["porch", "S"], "s": 1.9, "w": 2.0, "y0": 0.6, "y1": 3.2, "form": "flat", "deep": 0.4, "col": "trim", "fill": "door"},
+  {"k": "stack", "x": -24.9, "z": -14.2, "y0": 9.0, "y1": 19.7, "d0": 1.6, "d1": 1.6, "col": "brick", "square": true}
+ ],
+ "description": "The parish wing of the First Baptist Church: a gabled two-storey hall across the church's west end, its gable with a great pointed window on Lake Street and a small gabled porch in the corner, in the same cream-grey stucco with yellow stone dressings.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "https://www.flickr.com/photos/repowers/5193255850 (from the south-east: the tower's face square on, the south side)",
+  "https://www.flickr.com/photos/brulelaker/48080056503 (the front)",
+  "https://www.flickr.com/photos/mbernero/42531962515 (from the south, with the parish wing)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "https://www.lakestreet.org/faq (built 1873)",
+  "https://openhousechicago.org/sites/site/lake-street-church-of-evanston/ (1872-75; stucco-clad brick)",
+  "https://achicagosojourn.blogspot.com/2010/12/lake-street-church-evanston.html (Cass Chapman)",
+  "OpenStreetMap way 183068850"
+ ],
+ "measured": ["14.7 x 28.7 m, eaves 9.6 m, ridge 15.6 m, chimney 19.7 m (lidar)"],
+ "estimated": ["its windows, from the photograph from the south"],
+ "assumed": ["the west side's windows, by rule"],
+ "since_1950": "it stood in 1938 (air photograph); the flat-roofed building north of it did not",
+ "seen": "from the 'L' in front of the church: its long west side and slate roof",
+ "special": ["a part of the church first_baptist_evanston (its .church.json): the same origin and turn"]
+}

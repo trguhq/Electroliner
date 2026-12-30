@@ -39,6 +39,15 @@ for f in ('skyline.json', 'skyline_mke.json', 'prominent.json', 'prominent_north
         top = b.get('top_m') or b.get('height_m') or (float(b['height_ft_cited']) * 0.3048 if b.get('height_ft_cited') else None) or 15.0
         if any((x - o[1]) ** 2 + (z - o[2]) ** 2 < 60 ** 2 for o in out): continue
         out.append((short(b['name']), x, z, float(top), f))
+# the buildings that have a file each (data/kit, data/churches; tools/landmarks.py): one board each, but none on a part of another (a parish house)
+# or on a station, whose board is the station's. In the Loop they stand closer together than the 60 m that tells the lists above apart
+import sys; sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import landmarks
+for b in landmarks.load(ROOT):
+    if not b.get('own_file') or b.get('part_of') or b.get('station'): continue
+    x, z = proj(float(b['lat']), float(b['lon']))
+    if any((x - o[1]) ** 2 + (z - o[2]) ** 2 < 25 ** 2 for o in out): print('  (no board of its own, one stands by it: %s)' % b['name']); continue
+    out.append((short(b['name']), x, z, float(b['top_m']), 'kit'))
 # ---- parks and cemeteries, and water ----
 import glob
 import numpy as np

@@ -1,0 +1,883 @@
+{
+ "slug": "berger_bedding",
+ "class": "detailed",
+ "name": "Berger Bedding Company",
+ "name_today": "Iron Horse Hotel",
+ "address": "500 W Florida Street, Milwaukee",
+ "lat": 43.02761,
+ "lon": -87.91733,
+ "turn": 0,
+ "coord_basis": "walls read off the county's surface model of 2020 (1 ft cells)",
+ "year": 1907,
+ "demolished": null,
+ "storeys": 6,
+ "height_m": 23.9,
+ "colours": {
+  "brick": [0.41, 0.25, 0.2],
+  "stone": [0.65, 0.62, 0.54],
+  "gravel": [0.55, 0.53, 0.49],
+  "tar": [0.2, 0.2, 0.2]
+ },
+ "masses": [
+  {
+   "id": "west",
+   "poly": [
+    [-12.6, -13.5],
+    [-0.4, -14.65],
+    [-0.4, 14.9],
+    [-12.6, 14.9]
+   ],
+   "y0": -4.2,
+   "y1": 23.9,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.35,
+    "col": "tar"
+   },
+   "cornice": {
+    "h": 1.0,
+    "out": 0.22,
+    "col": "brick",
+    "faces": ["S"]
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.0,
+      "head": 3.05,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 2,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.95
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.75,
+      "sill": 0.7,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 2,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.95
+       }
+      ],
+      "course": {
+       "h": 0.35,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 2,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.95
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.45,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 2,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.95
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.2
+     },
+     {
+      "n": 1,
+      "h": 4.75,
+      "sill": 0.65,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.3,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 2,
+        "bay": 4.47,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 2.26
+       }
+      ],
+      "course": {
+       "h": 0.45,
+       "out": 0.18,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 2,
+        "bay": 4.47,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 2.26
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.45,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 2,
+        "bay": 4.47,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 2.26
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8.95
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "bay": 4.5,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 4.9
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.3,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "bay": 4.5,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 4.9
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "east",
+   "poly": [
+    [-0.4, -14.65],
+    [13.4, -15.9],
+    [30.0, -15.9],
+    [30.0, 14.9],
+    [-0.4, 14.9]
+   ],
+   "y0": -4.2,
+   "y1": 23.9,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.35,
+    "col": "gravel"
+   },
+   "cornice": {
+    "h": 1.0,
+    "out": 0.22,
+    "col": "brick",
+    "faces": ["S", "E"]
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.0,
+      "head": 3.05,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "bays": 3,
+        "bay": 4.62,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.75,
+      "sill": 0.7,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "bays": 3,
+        "bay": 4.62,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ],
+      "course": {
+       "h": 0.35,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "bays": 3,
+        "bay": 4.62,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.45,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "bays": 3,
+        "bay": 4.62,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.0,
+      "head": 3.05,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 3,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.75,
+      "sill": 0.7,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 3,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ],
+      "course": {
+       "h": 0.35,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 3,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.45,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 3,
+        "bay": 4.9,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.2
+     },
+     {
+      "n": 1,
+      "h": 4.75,
+      "sill": 0.65,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.3,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 2,
+        "bay": 4.55,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.72
+       },
+       {
+        "bays": 4,
+        "bay": 4.66,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 0.2
+       }
+      ],
+      "course": {
+       "h": 0.45,
+       "out": 0.18,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 2,
+        "bay": 4.55,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.72
+       },
+       {
+        "bays": 4,
+        "bay": 4.66,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 0.2
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.45,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 2,
+        "bay": 4.55,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.72
+       },
+       {
+        "bays": 4,
+        "bay": 4.66,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 0.2
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.2
+     },
+     {
+      "n": 1,
+      "h": 4.75,
+      "sill": 0.65,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 4,
+        "bay": 4.66,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.72
+       },
+       {
+        "bays": 2,
+        "bay": 4.55,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.45,
+       "out": 0.18,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.65,
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "bays": 4,
+        "bay": 4.66,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.72
+       },
+       {
+        "bays": 2,
+        "bay": 4.55,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.82,
+      "sill": 0.35,
+      "head": 2.45,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.28,
+      "row": [
+       {
+        "bays": 4,
+        "bay": 4.66,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.72
+       },
+       {
+        "bays": 2,
+        "bay": 4.55,
+        "win": 3,
+        "w": 0.95,
+        "gap": 0.14
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -11.3,
+   "z": -12.2,
+   "y0": 22.0,
+   "y1": 28.4,
+   "d0": 2.1,
+   "d1": 2.0,
+   "square": true,
+   "col": "brick"
+  },
+  {
+   "k": "box",
+   "rect": [-0.6, -14.2, -0.2, 14.6],
+   "y0": 23.2,
+   "y1": 24.5,
+   "col": "brick"
+  },
+  {
+   "k": "box",
+   "rect": [-0.1, -2.0, 3.9, 2.0],
+   "y0": 23.2,
+   "y1": 25.9,
+   "col": "brick"
+  },
+  {
+   "k": "panel",
+   "on": ["west", "S"],
+   "s0": 4.75,
+   "s1": 6.19,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "S"],
+   "s0": 3.94,
+   "s1": 5.38,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "S"],
+   "s0": 8.6,
+   "s1": 10.04,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "S"],
+   "s0": 13.26,
+   "s1": 14.7,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "S"],
+   "s0": 24.19,
+   "s1": 25.63,
+   "y0": 21.0,
+   "y1": 23.1,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "E"],
+   "s0": 5.03,
+   "s1": 6.47,
+   "y0": 21.0,
+   "y1": 23.1,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "E"],
+   "s0": 15.96,
+   "s1": 17.4,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "E"],
+   "s0": 20.62,
+   "s1": 22.06,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["east", "E"],
+   "s0": 25.28,
+   "s1": 26.72,
+   "y0": 18.65,
+   "y1": 20.75,
+   "out": 0.14,
+   "col": "stone"
+  },
+  {
+   "k": "arch",
+   "on": ["west", "S"],
+   "s": 3.2,
+   "w": 2.4,
+   "y0": 0,
+   "y1": 3.3,
+   "form": "flat",
+   "deep": 0.5,
+   "col": "brick",
+   "fill": "door"
+  },
+  {
+   "k": "arch",
+   "on": ["east", "S"],
+   "s": 2.33,
+   "w": 2.4,
+   "y0": 0,
+   "y1": 3.3,
+   "form": "flat",
+   "deep": 0.5,
+   "col": "brick",
+   "fill": "door"
+  },
+  {
+   "k": "arch",
+   "on": ["east", "S"],
+   "s": 11.65,
+   "w": 3.0,
+   "y0": 0.4,
+   "y1": 3.4,
+   "form": "flat",
+   "deep": 0.5,
+   "col": "brick",
+   "fill": "dark"
+  }
+ ],
+ "description": "Six-storey factory and warehouse block in dark red brick trimmed with white stone, by Buemming & Dick, between Florida Street and the Milwaukee Road's tracks: tall pilasters with angular stone capitals, three windows between each pair, a flat-arched top storey and a square chimney at the north-west corner. The bedding firm closed in 1942; the Molitor Paper Box Company, in the building since 1928, kept it. The ground falls a storey from the street to the tracks at its back.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (walls, roof, chimney)",
+  "https://npgallery.nps.gov/GetAsset/892b4eb1-9184-4be5-a3f1-5105e819d747 (National Register nomination, Florida and Third Industrial Historic District: architects, date, description, tenants)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/836 (air view of 1964 from the north-west: west side, roof)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/9683 and https://content.mpl.org/digital/collection/HstoricPho/id/9613 (about 1960 and the 1950s, from the south: Florida Street front)",
+  "https://commons.wikimedia.org/wiki/File:Milwaukee_August_2022_022_(The_Iron_Horse_Hotel).jpg (north and west sides)",
+  "https://commons.wikimedia.org/wiki/File:Milwaukee_August_2024_083_(The_Iron_Horse_Hotel).jpg (south front)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (roof)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (plan, six storeys and basement, elevators)"
+ ],
+ "measured": [
+  "outline and height over Florida Street 23.9 m: surface model of 2020",
+  "south front: eight bays of three windows grouped 2, 4 and 2, storeys 3.82 m, ground storey 4.75 m to the belt course: photographs of 2024 and about 1960",
+  "north side: eight bays, with a cellar storey above the tracks' level; west side: five windows to a storey and a blank sixth panel: photograph of 2022 and air view of 1964",
+  "elevator house, fire wall between the two parts, dark roof west and light roof east: 1951 and 1964"
+ ],
+ "estimated": [
+  "the 5th Street front (two and four bays): seen edge-on in the photographs, laid out by the same measures as Florida Street",
+  "ground-floor doors"
+ ],
+ "assumed": ["soot-darkened colours"],
+ "since_1950": "the letters THE IRON HORSE HOTEL on the roof, the steel canopy on the south front, the terrace on the west side, all plant on the roof",
+ "seen": "west and north sides from the viaduct, 70 m off; south front when looking back",
+ "special": [
+  "the pavement at the south front is y = 0; at the north wall the ground lies 3.5 to 4.2 m lower, which is why the walls start at -4.2",
+  "the capitals are given as flat panels; they flare outward to the top",
+  "a painted sign ran down the blank south end of the west side by 1964; its wording could not be read and it is left out"
+ ]
+}

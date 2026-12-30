@@ -1,0 +1,236 @@
+{
+ "name": "St. Mary of the Lake Church",
+ "centre_offset_m": [
+  0,
+  0
+ ],
+ "front": 89.2,
+ "style": "romanesque",
+ "body": {
+  "L": 41.9,
+  "W": 23.0,
+  "eave": 10.7,
+  "rise": 4.8,
+  "nave_w": 17.4,
+  "clerestory": 8.3
+ },
+ "apse": {
+  "r": 6.4,
+  "h": 16.2,
+  "kind": "round"
+ },
+ "towers": [
+  {
+   "at": [
+    11.35,
+    17.15
+   ],
+   "w": 6.8,
+   "stages": [
+    {
+     "h": 10.3,
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "crown": "string"
+    },
+    {
+     "h": 7.8,
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "crown": "heavy"
+    },
+    {
+     "h": 4.55,
+     "face": "open",
+     "n": 3,
+     "crown": "heavy"
+    },
+    {
+     "h": 5.05,
+     "face": "open",
+     "n": 3,
+     "crown": "heavy"
+    },
+    {
+     "h": 5.5,
+     "face": "open",
+     "n": 3,
+     "crown": "heavy"
+    },
+    {
+     "h": 6.4,
+     "face": "open",
+     "n": 3,
+     "crown": "heavy"
+    }
+   ],
+   "top": {
+    "kind": "pyramid",
+    "h": 2.4,
+    "w": 7.6,
+    "cross": 2.8
+   }
+  },
+  {
+   "at": [
+    -21.05,
+    -4.75
+   ],
+   "y0": 15.0,
+   "w": 2.4,
+   "stages": [
+    {
+     "h": 9.3,
+     "face": "plain",
+     "crown": "string"
+    }
+   ],
+   "top": {
+    "kind": "flat"
+   }
+  }
+ ],
+ "facade": {
+  "h": 18.9,
+  "gable": 5.2,
+  "rose_r": 2.4,
+  "rose_y": 15.3,
+  "portals": 3,
+  "portico": 0,
+  "porch": {
+   "d": 2.9,
+   "h": 11.2,
+   "w": 17.6,
+   "arches": 5,
+   "kind": "screen"
+  }
+ },
+ "windows": {
+  "bays": 9,
+  "w": 1.1,
+  "h": 3.0,
+  "sill": 2.9,
+  "lights": 1,
+  "arch": "round"
+ },
+ "annex": {
+  "u": [
+   15.95,
+   20.45
+  ],
+  "v": [
+   11.5,
+   14.1
+  ],
+  "h": 8.7,
+  "mirror": true
+ },
+ "annex2": {
+  "u": [
+   -28.45,
+   -20.85
+  ],
+  "v": [
+   -11.7,
+   10.0
+  ],
+  "h": 9.5
+ },
+ "belfry_m": 30.0,
+ "colours": {
+  "walls": [
+   0.71,
+   0.68,
+   0.59
+  ],
+  "trim": [
+   0.77,
+   0.74,
+   0.66
+  ],
+  "roof": [
+   0.5,
+   0.25,
+   0.18
+  ],
+  "top": [
+   0.5,
+   0.25,
+   0.18
+  ],
+  "inside_walls": [
+   0.74,
+   0.65,
+   0.53
+  ],
+  "ceiling": [
+   0.31,
+   0.23,
+   0.17
+  ],
+  "floor": [
+   0.6,
+   0.55,
+   0.47
+  ]
+ },
+ "interior": "basilica",
+ "altar": "baldachin",
+ "glass": "munich",
+ "ceiling": "coved",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:Saint_Mary_of_the_Lake_Church,_Chicago,_1913_(NBY_535).jpg (the front and the campanile new, square on from across Sheridan Road)",
+  "https://commons.wikimedia.org/wiki/Category:Saint_Mary_of_the_Lake_Church_(Chicago) (the campanile in 2016 and 2017, the porch in 2016, the south-east corner)",
+  "http://uptownhistory.compassrose.org/ (two coloured cards from the south-east, the red tiled roofs; a photograph of 1980s worshippers: the inside, its columns, clerestory and rose)",
+  "Cook County lidar surface model, 2022 (Illinois State Geological Survey, IL_Cook_DSM_2022 and IL_Cook_DTM_2022)",
+  "Cook County orthophotograph, 2018 (Illinois State Geological Survey)",
+  "OpenStreetMap way 210381771 (the outline)"
+ ],
+ "notes": "Catholic parish church of 1913-17 on Sheridan Road at Buena Avenue by Henry J. Schlacks, a Roman basilica in pale limestone with red tiled roofs, a five-arched porch, a rose in the gable and a free-standing campanile of the kind of Santa Pudenziana. MEASURED (lidar 2022): nave 41.9 m long, its side walls' eaves 19.0 m and its ridge 23.8 m, the aisles' eaves 10.7 to 11 m, 23 m over all; the apse half round, its roof from 17 to 21 m; the porch 2.9 m before the front, its flat roof at 10.9 m; the campanile 6.8 m square, 1.5 m clear of the south aisle, eaves 39.5 m, roof's point 42.0, top of the cross about 45. FROM THE EARLY PHOTOGRAPH, its camera fitted to those: the campanile's cornices at 10.3 (string), 18.1, 22.7, 27.7 and 33.2 m, three arched openings on every side of its four upper stages (two colonnettes between them in the upper three, solid piers in the lowest); the rose 4.5 m of glass, 5.8 with its frame, its middle at 15.3 m; the porch's five arches 2.3 m wide to 7.7 m, over them a row of small arched lights and a balustrade to 12.2 m. ASSUMED: nine bays along the sides; the north side as the south.",
+ "later": [
+  210381779,
+  210381778
+ ],
+ "record": {
+  "slug": "st_mary_of_the_lake",
+  "class": "detailed",
+  "name": "St. Mary of the Lake Church",
+  "name_today": "Our Lady of the Lake Parish, St. Mary of the Lake Church",
+  "address": "4220 N. Sheridan Road, at Buena Avenue",
+  "lat": 41.958796,
+  "lon": -87.655218,
+  "turn": 0.8,
+  "coord_basis": "the lidar surface of 2022 and OpenStreetMap way 210381771: the middle of the body (nave and aisles)",
+  "year": 1917,
+  "demolished": null,
+  "height_m": 45.0,
+  "description": "A Roman basilica in pale limestone under red tile, by Henry J. Schlacks, 1913-17: a five-arched porch and a rose window to Sheridan Road, and beside it a square campanile of four open arcaded stages under a low tiled roof, 42 m high with a bronze cross.",
+  "since_1950": "the parish building north of the church (one storey, 11 m) and the low link to it; the school behind the apse (three storeys, 14.4 m) stood there already in 1938",
+  "seen": "from the 'L' between Sheridan and Wilson, 140 m to the east: the campanile's arcades and the red nave roof over the flats, from both directions",
+  "measured": [
+   "body, roofs, apse, porch, campanile's place, width and heights: lidar 2022",
+   "campanile's stages, rose, porch: the photograph of about 1917 with a camera fitted to the standing building",
+   "three openings a side in each of four stages, five arches and three doors in the porch: counted"
+  ],
+  "estimated": [
+   "windows' sizes, from the two front windows of the aisles"
+  ],
+  "assumed": [
+   "nine bays on each side",
+   "north side as the south",
+   "colours of 1950 (sooted limestone)"
+  ],
+  "special": [
+   "The porch carries an arcade of small lights (twelve, in threes) and a stone balustrade with its top at 12.2 m over the five arches: the builder's screen has a plain parapet.",
+   "The lowest open stage has three separate arched windows between solid piers, the three above it three arches on two free colonnettes; blind arcading runs under the string at 10.3 m; brackets under every cornice.",
+   "The two side projections by the front (annex) are five-sided chapels with tiled hipped roofs, eaves 7.6 m, 8.9 m at their highest.",
+   "A wall 7 to 8 m high joins the campanile to the south aisle (1.7 m between them): not drawn.",
+   "The gable carries a stone cross of about 2.5 m on its point.",
+   "The rectory stands south of the apse (brick, two storeys and a tiled roof, 12.4 m) and is not in this file."
+  ]
+ },
+ "slug": "st_mary_of_the_lake",
+ "made_by": "B"
+}

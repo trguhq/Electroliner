@@ -1,0 +1,136 @@
+{
+ "slug": "varsity_theatre",
+ "class": "detailed",
+ "name": "Varsity Theatre",
+ "name_today": "the Varsity (closed as a cinema 1984; being made into flats)",
+ "address": "1710 Sherman Avenue, Evanston",
+ "lat": 42.048896,
+ "lon": -87.682321,
+ "turn": -0.7,
+ "coord_basis": "OpenStreetMap way 42708766, checked on the 2022 lidar surface",
+ "year": 1926,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 17.6,
+ "colours": {"brick": [0.5, 0.38, 0.27], "back": [0.52, 0.41, 0.3], "terra": [0.78, 0.75, 0.67], "white": [0.8, 0.79, 0.74], "tile": [0.31, 0.45, 0.34], "tar": [0.4, 0.4, 0.38], "sign": [0.14, 0.13, 0.14], "letters": [0.93, 0.9, 0.8]},
+ "masses": [
+  {
+   "id": "house",
+   "rect": [-20.5, -12.15, 19.1, 12.15],
+   "y0": 0,
+   "y1": 14.2,
+   "wall": "back",
+   "roof": {"kind": "barrel", "top": 17.5, "ridge": "x", "col": "tar"},
+   "faces": {"N": [{"kind": "blank", "n": 1, "h": 14.2}], "S": [{"kind": "blank", "n": 1, "h": 14.2}], "W": [{"kind": "blank", "n": 1, "h": 14.2}], "E": [{"kind": "blank", "n": 1, "h": 14.2}]}
+  },
+  {
+   "id": "rear",
+   "rect": [-25.9, -11.95, -20.5, 12.15],
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "back",
+   "roof": {"kind": "flat", "deck": 8.6, "col": "tar"},
+   "faces": {"W": [{"kind": "blank", "n": 1, "h": 4.4}, {"n": 1, "h": 4.5, "row": [{"bays": 5, "win": 1}], "w": 1.0, "sill": 1.2, "head": 2.9, "glass": "dark"}], "N": [{"kind": "blank", "n": 1, "h": 8.9}], "S": "=N"}
+  },
+  {
+   "id": "front",
+   "rect": [19.1, -12.25, 25.95, 12.25],
+   "y0": 0,
+   "y1": 10.7,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 9.35, "col": "tar"},
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.8,
+      "sill": 0.5,
+      "head": 3.6,
+      "wall": "white",
+      "pier": 0.15,
+      "row": [{"wall": 1.2}, {"bays": 1, "bay": 4.1, "win": 1}, {"wall": 0.55}, {"bays": 1, "bay": 5.3, "win": 1}, {"wall": 0.2}, {"bays": 1, "bay": 5.3, "win": 1}, {"wall": 2.95}, {"bays": 1, "bay": 4.0, "win": 1}, {"wall": 0.9}],
+      "door": [1, 2]
+     },
+     {"kind": "blank", "n": 1, "h": 1.25, "wall": "white", "course": {"h": 0.2, "out": 0.15, "col": "white"}},
+     {
+      "n": 1,
+      "h": 4.75,
+      "row": [
+       {"wall": 7.235},
+       {"bays": 1, "bay": 1.63, "win": 2, "w": 0.72, "gap": 0.19},
+       {"wall": 1.42},
+       {"bays": 1, "bay": 1.63, "win": 2, "w": 0.72, "gap": 0.19},
+       {"wall": 1.47},
+       {"bays": 1, "bay": 1.63, "win": 2, "w": 0.72, "gap": 0.19},
+       {"wall": 1.32},
+       {"bays": 1, "bay": 1.63, "win": 2, "w": 0.72, "gap": 0.19},
+       {"wall": 6.535}
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "rec": 0.2,
+      "glass": "hall"
+     }
+    ],
+    "N": [{"kind": "blank", "n": 1, "h": 5.05}, {"n": 1, "h": 4.0, "row": [{"wall": 4.2}, {"bays": 1, "bay": 1.1, "win": 1}, {"wall": 1.55}], "w": 1.0, "sill": 0.5, "head": 2.5, "glass": "dark"}],
+    "S": [{"kind": "blank", "n": 1, "h": 10.7}],
+    "W": [{"kind": "blank", "n": 1, "h": 10.7}]
+   }
+  },
+  {"id": "pav_s", "rect": [25.3, 5.95, 25.95, 12.25], "y0": 10.7, "y1": 11.3, "wall": "brick", "roof": {"kind": "flat", "deck": 11.3, "col": "terra"}, "cornice": {"h": 0.12, "out": 0.06, "col": "terra"}, "faces": {"*": []}},
+  {"id": "pav_n", "rect": [25.3, -12.25, 25.95, -6.1], "y0": 10.7, "y1": 11.3, "wall": "brick", "roof": {"kind": "flat", "deck": 11.3, "col": "terra"}, "cornice": {"h": 0.12, "out": 0.06, "col": "terra"}, "faces": {"*": []}},
+  {"id": "tiles", "rect": [21.6, -6.6, 25.5, 6.6], "y0": 9.35, "y1": 10.75, "wall": "brick", "roof": {"kind": "gable", "top": 12.75, "ridge": "z", "over": 0.0, "col": "tile"}, "faces": {"*": []}},
+  {"id": "tower_s", "rect": [21.0, 7.6, 25.6, 12.2], "y0": 9.35, "y1": 11.1, "wall": "brick", "roof": {"kind": "hip", "top": 14.7, "ridge": "z", "over": 0.0, "col": "tile"}, "faces": {"*": []}},
+  {"id": "tower_n", "rect": [21.0, -12.1, 25.6, -7.5], "y0": 9.35, "y1": 11.1, "wall": "brick", "roof": {"kind": "hip", "top": 14.7, "ridge": "z", "over": 0.0, "col": "tile"}, "faces": {"*": []}},
+  {"id": "room", "rect": [19.1, -3.0, 22.0, 3.5], "y0": 9.35, "y1": 12.4, "wall": "back", "roof": {"kind": "flat", "deck": 12.2, "col": "tar"}, "faces": {"*": []}}
+ ],
+ "things": [
+  {"k": "arch", "on": ["front", "E"], "s": 3.15, "w": 2.65, "y0": 5.6, "y1": 7.65, "form": "flat", "deep": 0.2, "col": "terra", "fill": "glass"},
+  {"k": "columns", "on": ["front", "E"], "s0": 1.43, "s1": 4.87, "n": 2, "d": 0.38, "y0": 5.1, "y1": 8.95, "out": 0.18, "order": "corinthian", "col": "terra"},
+  {"k": "panel", "on": ["front", "E"], "s0": 1.05, "s1": 5.25, "y0": 8.95, "y1": 9.7, "out": 0.42, "col": "terra"},
+  {"k": "pediment", "on": ["front", "E"], "s0": 1.65, "s1": 4.65, "y": 9.7, "h": 2.9, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["front", "E"], "s0": 2.53, "s1": 3.77, "y0": 9.7, "y1": 12.1, "out": 0.26, "col": "terra"},
+  {"k": "urn", "x": 26.15, "z": 10.85, "y": 9.7, "h": 0.95, "col": "terra"},
+  {"k": "urn", "x": 26.15, "z": 7.35, "y": 9.7, "h": 0.95, "col": "terra"},
+  {"k": "arch", "on": ["front", "E"], "s": 21.65, "w": 2.65, "y0": 5.6, "y1": 7.65, "form": "flat", "deep": 0.2, "col": "terra", "fill": "glass"},
+  {"k": "columns", "on": ["front", "E"], "s0": 19.93, "s1": 23.37, "n": 2, "d": 0.38, "y0": 5.1, "y1": 8.95, "out": 0.18, "order": "corinthian", "col": "terra"},
+  {"k": "panel", "on": ["front", "E"], "s0": 19.55, "s1": 23.75, "y0": 8.95, "y1": 9.7, "out": 0.42, "col": "terra"},
+  {"k": "pediment", "on": ["front", "E"], "s0": 20.15, "s1": 23.15, "y": 9.7, "h": 2.9, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["front", "E"], "s0": 21.03, "s1": 22.27, "y0": 9.7, "y1": 12.1, "out": 0.26, "col": "terra"},
+  {"k": "urn", "x": 26.15, "z": -7.65, "y": 9.7, "h": 0.95, "col": "terra"},
+  {"k": "urn", "x": 26.15, "z": -11.15, "y": 9.7, "h": 0.95, "col": "terra"},
+  {"k": "columns", "on": ["front", "E"], "s0": 6.5, "s1": 18.6, "n": 5, "d": 0.42, "y0": 5.05, "y1": 8.95, "out": 0.05, "order": "corinthian", "col": "terra"},
+  {"k": "panel", "on": ["front", "E"], "s0": 6.15, "s1": 18.95, "y0": 8.95, "y1": 9.8, "out": 0.28, "col": "terra"},
+  {"k": "marquee", "on": ["front", "E"], "s0": 3.7, "s1": 17.4, "y": 3.95, "h": 1.65, "out": 4.3, "col": "sign", "lit": "bulbs"},
+  {"k": "sign", "text": "VARSITY", "form": "roof", "x": 30.2, "z": 3.8, "y": 5.7, "h": 0.95, "face": "E", "col": "letters", "board": "sign", "lit": "neon"},
+  {"k": "sign", "text": "VARSITY", "form": "roof", "x": 28.4, "z": -5.15, "y": 5.9, "h": 0.75, "face": "N", "col": "letters", "board": "sign", "lit": "neon"},
+  {"k": "sign", "text": "VARSITY", "form": "roof", "x": 28.4, "z": 8.6, "y": 5.9, "h": 0.75, "face": "S", "col": "letters", "board": "sign", "lit": "neon"},
+  {"k": "escape", "on": ["house", "N"], "s": 4.0, "w": 5.0, "y0": 3.4, "y1": 9.8, "step": 3.1}
+ ],
+ "description": "Evanston's great picture palace by J. E. O. Pridmore, opened on Christmas Eve 1926 with 2,500 seats: a two-storey front of tan brick and cream terra cotta after a French chateau, two corner pavilions with scrolled gables under steep green-tiled roofs and a strip of the same tile between them, a broad lit marquee; and close behind it the big plain brick auditorium under a low curved roof, which is what one sees from the 'L'. Marshall Field's stands against its south side.",
+ "sources": [
+  "https://cinematreasures.org/theaters/418/photos : no. 322799 (June 1944, the front and north side), 345593 (the front square on), 358814 (1946, its marquee from Fountain Square), 401031 (the back wall, January 2023), 398900 (1960)",
+  "https://www.flickr.com/photos/warrenlemay/54922560093 (the front in colour)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "OpenStreetMap way 42708766",
+  "https://cinematreasures.org/theaters/418 (history)"
+ ],
+ "measured": [
+  "the auditorium 39.6 x 24.3 m, its walls 14.2 m, the crown of its roof 17.4 m; the front block 6.9 m deep with its deck at 9.3 m, the tile strip's crest 12.7 m, the two tiled roofs 14.7 m; the low back part 8.9 m (lidar)",
+  "the front from the square-on photograph (63 pixels to the metre) and the 1944 one (solved on the lidar): shop storey 3.8 m, white band to 5.05 m, window sills 5.55 m, heads 8.55 m, cornice 9.8 m, wall heads 10.65 and 11.2 m, scrolled gables to 12.7 m",
+  "counted: four windows between five pilasters in the middle, one wide window of three lights in each pavilion",
+  "the marquee of 1944: 3.95 to 5.6 m, 13.7 m long, about 4.3 m out"
+ ],
+ "estimated": ["windows in the back part", "the fire escape's size on the north wall"],
+ "assumed": ["the marquee and signs of 1944-46 still there in 1950 (the script sign is on photographs from 1960)"],
+ "since_1950": "the marquee has gone, the ground floor is shops; the inside was cleared in 2023",
+ "later": [183084815, 680354668],
+ "seen": "from the 'L' 105 m west over low buildings: the back wall and the curved roof; from the north its long north wall",
+ "special": [
+  "The scrolled gables are a bell-shaped outline, 3 m wide at the foot and 1.2 m at the head, with an urn 1 m high on each side and one on the top; drawn here as a pediment with a panel in it.",
+  "The auditorium's street gable has a flat, many-sided coping, 14.7 m at the ends and 17.9 m in the middle, with five blind brick panels.",
+  "The marquee's front carried a fan-shaped crest over the name; its two ends stood 1.3 m higher than the front, with the name over the bill.",
+  "Bulbs along the marquee's edges; the terra cotta is modelled all over in low relief."
+ ]
+}

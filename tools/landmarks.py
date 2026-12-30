@@ -17,4 +17,6 @@ def load(root):
     import build_kit
     for i, p in enumerate(build_kit.files(root)):
         r = build_kit.record(json.load(open(p, encoding='utf-8'))); r['model']['number'] = i; out.append(r)
+    import churches      # (and the churches that have a file each, data/churches/*.json)
+    out += [churches.record(json.load(open(p, encoding='utf-8'))) for p in churches.files(root)]
     return out

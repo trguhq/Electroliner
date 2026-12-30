@@ -500,6 +500,10 @@ int main(int argc, char** argv) {
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     if (getenv("OLD_XT")) WORLD_XT_OLD = true;              // level crossings without the rule for other tracks beside ours, as up to 0.3.17 (src/traffic.cpp, signal_stand, build_crossing): for comparing, with XTRACKS and the pictures
     { extern bool TRAFFIC_OLD_RAILS; if (getenv("OLD_RAILS")) TRAFFIC_OLD_RAILS = true; }      // the streets' ungated crossings of our tracks as they were found up to 0.2.79 (src/traffic.cpp): for comparing, with RAILAUDIT, STOPS and the pictures
+    { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);                   // KITCLEAR=1: the scene's buildings inside a new landmark's plan are left out, until the scene is built again
+      if (getenv("KITCLEAR")) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) { double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; if (skyline_in_kit(p[i * 2], p[i * 2 + 1]) >= 0) return true; }
+          for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
+          return skyline_in_kit(x, z) >= 0; }; }
     sim_init();
     Sim& s = sim_get();
     s.settle = true;                         // (a picture is the settled one: where the render quality makes the landmarks' near forms as the eye comes near, all at once)

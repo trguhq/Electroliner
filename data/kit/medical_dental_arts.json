@@ -1,0 +1,151 @@
+{
+ "slug": "medical_dental_arts",
+ "class": "detailed",
+ "name": "Medical and Dental Arts Building",
+ "name_today": "185 North Wabash (MDA City Apartments)",
+ "address": "185 North Wabash Avenue, south-east corner of Lake Street",
+ "lat": 41.8855167,
+ "lon": -87.6258846,
+ "turn": 0.69,
+ "coord_basis": "OpenStreetMap way 147397554: the middle of today's outline (36.6 by 30.6 m)",
+ "year": 1926,
+ "demolished": null,
+ "storeys": 23,
+ "height_m": 82.4,
+ "colours": {"brick": [0.41, 0.235, 0.195], "stone": [0.6, 0.575, 0.51], "metal": [0.17, 0.155, 0.145], "terra": [0.74, 0.71, 0.62], "green": [0.33, 0.46, 0.34], "common": [0.42, 0.25, 0.21]},
+ "masses": [
+  {"id": "main", "poly": [[-18.3, -15.3], [18.3, -15.3], [18.3, 2.2], [1.1, 2.2], [-1.0, 4.4], [-1.0, 15.3], [-18.3, 15.3]], "y0": 0, "y1": 82.4, "wall": "brick", "roof": {"kind": "flat", "deck": 81.4}, "cornice": {"h": 0.4, "out": 0.22, "col": "terra", "faces": ["0", "6"]},
+   "faces": {
+     "0": [
+       {"kind": "shops", "n": 1, "h": 5.95, "row": [{"wall": 0.6}, {"bays": 7}, {"wall": 0.6}], "sill": 0.5, "head": 4.3, "wall": "stone", "pier": 1.35, "course": {"h": 0.5, "out": 0.3, "col": "stone"}},
+       {"n": 3, "h": 3.43, "row": [{"wall": 0.6}, {"bays": 7, "win": "C", "pier": 1.35}, {"wall": 0.6}], "sill": 0.55, "head": 3.05, "rec": 0.3, "wall": "stone", "span": "metal", "piers": {"out": 0.12, "w": 1.35, "col": "stone"}, "arch": "segment", "top_arch": true},
+       {"n": 1, "h": 4.1, "row": [{"wall": 1.0}, {"bays": 1, "bay": 4.85, "win": 2, "w": 1.15, "gap": 0.12}, {"bays": 5, "bay": 4.95, "win": 2, "w": 1.4, "gap": 0.75}, {"bays": 1, "bay": 4.85, "win": 2, "w": 1.35, "gap": 0.75}, {"wall": 0.95}], "sill": 0.95, "head": 2.9, "rec": 0.3, "wall": "stone", "course": {"h": 0.6, "out": 0.35, "col": "stone"}},
+       {"n": 16, "h": 3.38, "row": [{"wall": 1.0}, {"bays": 1, "bay": 4.85, "win": 2, "w": 1.15, "gap": 0.12}, {"bays": 5, "bay": 4.95, "win": 2, "w": 1.4, "gap": 0.75}, {"bays": 1, "bay": 4.85, "win": 2, "w": 1.35, "gap": 0.75}, {"wall": 0.95}], "sill": 0.8, "head": 2.7, "rec": 0.25, "wall": "brick", "piers": {"out": 0.14, "w": 0.75, "col": "brick"}},
+       {"n": 2, "h": 3.45, "row": [{"wall": 1.0}, {"bays": 1, "bay": 4.85, "win": 2, "w": 1.15, "gap": 0.12}, {"bays": 5, "bay": 4.95, "win": "C", "w": 2.9}, {"bays": 1, "bay": 4.85, "win": 2, "w": 1.35, "gap": 0.75}, {"wall": 0.95}], "sill": 0.6, "head": 3.1, "rec": 0.35, "wall": "brick", "span": "green", "arch": "segment", "top_arch": true, "piers": {"out": 0.14, "w": 1.1, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 1.08, "wall": "terra"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 13.0, "wall": "common"},
+       {"n": 20, "h": 3.42, "row": [{"wall": 1.0}, {"bays": 3, "win": 2, "w": 1.35, "gap": 0.75}, {"wall": 1.0}], "sill": 0.8, "head": 2.7, "rec": 0.2, "wall": "common"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 22.4, "wall": "common"},
+       {"n": 17, "h": 3.471, "row": [{"wall": 1.2}, {"bays": 1, "bay": 3.4, "win": 1, "w": 1.35}, {"bays": 2, "bay": 5.6, "win": 3, "w": 1.35, "gap": 0.5}, {"wall": 1.4}], "sill": 0.8, "head": 2.7, "rec": 0.2, "wall": "common"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 82.4, "wall": "common"}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 22.4, "wall": "common"},
+       {"n": 17, "h": 3.471, "row": [{"bays": 2, "win": 2, "w": 1.35, "gap": 0.75}], "sill": 0.8, "head": 2.7, "rec": 0.2, "wall": "common"}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 26.0, "wall": "common"},
+       {"n": 16, "h": 3.463, "row": [{"wall": 1.0}, {"bays": 3, "win": 2, "w": 1.35, "gap": 0.75}, {"wall": 1.0}], "sill": 0.8, "head": 2.7, "rec": 0.2, "wall": "common"}
+     ],
+     "6": [
+       {"kind": "shops", "n": 1, "h": 5.95, "row": [{"wall": 1.3}, {"bays": 1, "bay": 4.0}, {"bays": 4, "bay": 4.95}, {"bays": 1, "bay": 4.0}, {"wall": 1.3}], "sill": 0.5, "head": 4.3, "wall": "stone", "pier": 1.35, "course": {"h": 0.5, "out": 0.3, "col": "stone"}},
+       {"n": 3, "h": 3.43, "row": [{"wall": 1.3}, {"bays": 1, "bay": 4.0, "win": "C", "pier": 1.35}, {"bays": 4, "bay": 4.95, "win": "C", "pier": 1.35}, {"bays": 1, "bay": 4.0, "win": "C", "pier": 1.35}, {"wall": 1.3}], "sill": 0.55, "head": 3.05, "rec": 0.3, "wall": "stone", "span": "metal", "piers": {"out": 0.12, "w": 1.35, "col": "stone"}, "arch": "segment", "top_arch": true},
+       {"n": 1, "h": 4.1, "row": [{"wall": 1.3}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.15, "gap": 0.12}, {"bays": 4, "bay": 4.95, "win": 2, "w": 1.4, "gap": 0.75}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.15, "gap": 0.12}, {"wall": 1.3}], "sill": 0.95, "head": 2.9, "rec": 0.3, "wall": "stone", "course": {"h": 0.6, "out": 0.35, "col": "stone"}},
+       {"n": 16, "h": 3.38, "row": [{"wall": 1.3}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.15, "gap": 0.12}, {"bays": 4, "bay": 4.95, "win": 2, "w": 1.4, "gap": 0.75}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.15, "gap": 0.12}, {"wall": 1.3}], "sill": 0.8, "head": 2.7, "rec": 0.25, "wall": "brick", "piers": {"out": 0.14, "w": 0.75, "col": "brick"}},
+       {"n": 2, "h": 3.45, "row": [{"wall": 1.3}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.15, "gap": 0.12}, {"bays": 4, "bay": 4.95, "win": "C", "w": 2.9}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.15, "gap": 0.12}, {"wall": 1.3}], "sill": 0.6, "head": 3.1, "rec": 0.35, "wall": "brick", "span": "green", "arch": "segment", "top_arch": true, "piers": {"out": 0.14, "w": 1.1, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 1.08, "wall": "terra"}
+     ]
+   }},
+  {"id": "court_floor", "rect": [-1.1, 2.1, 18.2, 15.2], "y0": 0, "y1": 22.9, "wall": "common", "roof": {"kind": "flat", "deck": 22.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 22.9, "wall": "common"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [-11.4, -4.8, -1.0, 14.9], "y0": 81.4, "y1": 87.5, "wall": "common", "roof": {"kind": "flat", "deck": 87.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.1, "wall": "common"}
+     ]
+   }},
+  {"id": "tank_house", "rect": [-8.9, 1.5, -1.2, 9.5], "y0": 87.0, "y1": 90.6, "wall": "common", "roof": {"kind": "flat", "deck": 90.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 3.6, "wall": "common"}
+     ]
+   }},
+  {"id": "north_house", "rect": [-11.5, -10.0, 4.1, -4.7], "y0": 81.4, "y1": 85.3, "wall": "common", "roof": {"kind": "flat", "deck": 85.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 3.9, "wall": "common"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "arch", "on": ["main", "6"], "s": 12.7, "w": 3.4, "y0": 0, "y1": 4.6, "form": "segment", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "canopy", "on": ["main", "6"], "s0": 10.6, "s1": 14.8, "y": 3.7, "out": 2.2, "col": "metal"},
+  {"k": "escape", "on": ["main", "2"], "s": 1.7, "w": 2.6, "y0": 22.5, "y1": 78.0, "step": 3.43},
+  {"k": "flagpole", "x": -17.0, "z": -14.0, "y": 81.4, "h": 9.0},
+  {"k": "panel", "on": ["main", "6"], "s0": 5.88, "s1": 6.33, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 9.22, "s1": 9.67, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 6.33, "s1": 9.22, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 5.83, "s1": 9.72, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 10.83, "s1": 11.28, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 14.18, "s1": 14.62, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 11.28, "s1": 14.18, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 10.78, "s1": 14.68, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 15.78, "s1": 16.23, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 19.12, "s1": 19.57, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 16.23, "s1": 19.12, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 15.73, "s1": 19.62, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 20.73, "s1": 21.18, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 24.07, "s1": 24.52, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 21.18, "s1": 24.07, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "6"], "s0": 20.68, "s1": 24.57, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 6.42, "s1": 6.87, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 9.77, "s1": 10.22, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 6.87, "s1": 9.77, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 6.37, "s1": 10.27, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 11.38, "s1": 11.83, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 14.72, "s1": 15.17, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 11.83, "s1": 14.72, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 11.33, "s1": 15.22, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 16.33, "s1": 16.78, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 19.68, "s1": 20.12, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 16.78, "s1": 19.68, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 16.28, "s1": 20.18, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 21.27, "s1": 21.72, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 24.62, "s1": 25.07, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 21.72, "s1": 24.62, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 21.22, "s1": 25.12, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 26.23, "s1": 26.68, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 29.57, "s1": 30.02, "y0": 74.5, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 26.68, "s1": 29.57, "y0": 80.97, "y1": 81.32, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 26.18, "s1": 30.07, "y0": 73.95, "y1": 74.45, "out": 0.3, "col": "terra"}
+ ],
+ "description": "Burnham Brothers' tall block of doctors' and dentists' offices of 1926, on the inside of the 'L' curve at Lake and Wabash. Dark red-brown brick over a five-storey base of pale stone with wide triple windows and dark metal spandrels; at the top two storeys of wide, slightly pointed bays framed in cream terra cotta, with green terra-cotta panels between them. A light court cuts the back.",
+ "sources": [
+  "http://chicagodesignslinger.blogspot.com/2015/03/mda-city-apartments-medical-and-dental.html (five photographs: both street fronts from the corner, the top bays, the metal spandrels)",
+  "https://commons.wikimedia.org/wiki/File:Chicago_-_North_from_PIttsfield_Building_(4280978477).jpg (colour, about 1970, from the south: the court wall with its two groups of three windows and fire escape, the roof houses)",
+  "https://commons.wikimedia.org/wiki/File:Curve_at_Wabash_Ave._and_Lake_St._-_Union_Elevated_Railroad,_Union_Loop,_Wells,_Van_Buren,_Lake_Streets_and_Wabash_Avenue,_Chicago,_Cook_County,_IL_HAER_ILL,16-CHIG,108-14.tif (the base beside the 'L')",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (roof levels, court, roof houses)"
+ ],
+ "measured": [
+  "roof 81.4 m, parapet 82.3 to 82.6 m, roof houses 85.0, 87.0 and 90.3 m over the Wabash Avenue sidewalk (181.2 m NAVD88; lidar 2022); outline from the map; light court 19.3 by 13 m, its floor at 22.3 m (lidar)",
+  "23 storeys: shops, three storeys of triple windows, one stone storey, sixteen of brick, two storeys of arched bays (counted on the corner photograph)",
+  "Wabash Avenue front six bays: a double window in each corner bay, four pairs between; Lake Street front seven bays, pairs (counted on the corner photograph)",
+  "storey heights 3.43 m, the shop floor 5.95 m, the belt course at 19.7 to 20.3 m (scaled on the corner photograph from the lidar's roof height)"
+ ],
+ "estimated": [
+  "bay widths",
+  "windows of the court from the 1970 view",
+  "windows of the east and south walls"
+ ],
+ "assumed": [
+  "shop fronts, canopy and flagpole",
+  "the parapet as plain as today: its Gothic finials went at an unknown date"
+ ],
+ "since_1950": "roof garden and plant on the penthouses (kept to the brick houses' height)",
+ "later": [231319685, 277422232, 147397542, 124865486],
+ "seen": "north and west fronts from the 'L', which bends round them at Lake and Wabash; the upper part of the court from the south",
+ "special": [
+  "the arched windows at the top are flat ogee arches in cream terra-cotta frames about 0.45 m wide, two storeys high, with a moulded sill below (y 74.3)",
+  "the upper corners of the third-storey triple windows are clipped, not curved"
+ ]
+}

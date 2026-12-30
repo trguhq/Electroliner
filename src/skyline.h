@@ -55,6 +55,8 @@ const StationSpec* station_spec(int style);                  // null for the 192
 extern const SkyDepot SKYLINE_DEPOT[];
 extern const int NSKYLINE_DEPOT;
 const SkyDepot* skyline_depot(int building);                 // null if it is not a depot
+int skyline_in_kit(double x, double z);                    // the building of the kit in whose ground plan (x, z) lies, or -1 (the tests, the render tool)
+bool skyline_kit_station_near(double x, double z, double r); // a station's building of the kit (KIT_STATION) stands within r of (x, z)
 bool skyline_depot_near(double x, double z, double r);       // a depot stands within r of (x, z): that station has a building of its own
 const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   // one of the line's other stations (a depot of style 1 to 4) within r, and where
 // src/depot.cpp: c the tier's centre on its ground (relative to the mesh's anchor); foot how far its plinth goes down
@@ -104,7 +106,7 @@ enum { CC_NONE, CC_PILASTER, CC_BUTTRESS, CC_PIERS, CC_PINNACLES };
 enum { CK_NONE, CK_STRING, CK_CORNICE, CK_HEAVY, CK_PARAPET, CK_GABLETS };
 enum { CT_FLAT, CT_SPIRE, CT_PYRAMID, CT_BELL, CT_DOME, CT_CROWN, CT_GABLE };
 struct SkyChStage { float h, w; unsigned char plan, face, n, corner, crown, tone; float a; };
-struct SkyChTower { float u, v, y0, w; int door, nst; SkyChStage st[8]; int top; float topH, topW, lantH, crossH; int flags; };
+struct SkyChTower { float u, v, y0, w; int door, nst; SkyChStage st[8]; int top; float topH, topW, lantH, crossH; int flags; float turn; };      // turn: degrees about its own middle, from the axis toward the right (45: a tower standing cornerwise)
 const int CH_MAXTOWER = 6;
 struct SkyChurchModel {
     int building; float fx, fz; int style;

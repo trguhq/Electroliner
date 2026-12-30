@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
 # the tall buildings of the Loop; large buildings that stood in 1950 and are gone; prominent buildings along the line
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import landmarks
+import landmarks, churches
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
 SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13, 'gastank': 14}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
@@ -64,9 +64,9 @@ def clear_of_tracks(x, z, tiers, outline=None):
         if push is None or worst < 0.05: break
         x += push[0] * (worst + 0.3); z += push[1] * (worst + 0.3); moved += worst + 0.3
     return x, z, moved
-# The landmark churches modelled in full (data/churches.json, src/church.cpp): one tier of shape "church" in place of the
+# The landmark churches modelled in full (tools/churches.py, src/church.cpp): one tier of shape "church" in place of the
 # record's tiers, at the body's centre and as large as its plan, which the model fills from its particulars
-CHMODEL = {c['name']: c for c in json.load(open(os.path.join(ROOT, 'data/churches.json')))['churches']}
+CHMODEL = churches.models(ROOT)
 def church_plan(m):
     # the plan's extent east and south of the body's centre (the body, apse, transept, towers and portico)
     fb = math.radians(m['front']); a = (math.sin(fb), -math.cos(fb)); n = (-a[1], a[0])      # (n: to the right looking out of the front, x east and z south)
@@ -218,11 +218,12 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     PROTESTANT = re.compile(r'(?i)lutheran|presbyterian|methodist|episcopal|baptist|congregational|moody|unitarian|evangelical')
     chs = []
     for bi, b in enumerate(data):
-        if not CHURCH.search(b.get('name', '')): continue
+        if not CHURCH.search(b.get('name', '')) and not b.get('bells'): continue
+        if (b.get('model') or {}).get('kind') == 'kit' and not b.get('bells'): continue      # (a building of the kit has bells only where its file says so)
         if b['name'] in CHMODEL and CHMODEL[b['name']].get('bells') is False: continue      # (a tower that stood empty)
         top = max(float(t['to_m']) for t in b['tiers'])
         bel = (float(CHMODEL[b['name']]['belfry_m']) if b['name'] in CHMODEL and CHMODEL[b['name']].get('belfry_m')
-               else float(b['belfry_m']) if b.get('belfry_m') else top * 0.6)      # (a landmark modelled in its own right says where its bells hang)
+               else float(b['belfry_m']) if b.get('belfry_m') else float(b['bells']) if b.get('bells') else top * 0.6)      # (a landmark modelled in its own right says where its bells hang)
         cath = 0 if PROTESTANT.search(b['name']) else 1
         chs.append('  {%d, %.1ff, %d, %d},  // %s\n' % (bi, bel, max(0, min(31, int(round((top - 15) / 3)))), cath, b['name'][:60].replace('*/', '')))
     f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
@@ -253,10 +254,10 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             st = t.get('stages') or []; assert 1 <= len(st) <= 8, 'a tower of 1 to 8 stages: ' + m['name']
             tp = t.get('top') or {}
             fl = (1 if tp.get('lucarnes') or tp.get('dormers') else 0) | (2 if tp.get('broach') else 0) | (4 if tp.get('pinnacles') else 0) | (8 if tp.get('across') else 0) | (16 if t.get('clock_lit') else 0)
-            return '{%.2ff, %.2ff, %.2ff, %.2ff, %d, %d, {%s}, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d}' % (
+            return '{%.2ff, %.2ff, %.2ff, %.2ff, %d, %d, {%s}, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d, %.1ff}' % (
                 t['at'][0], t['at'][1], float(t.get('y0', 0)), float(t['w']), int(t.get('door', 0)), len(st), ', '.join(one_stage(sg, 0) for sg in st),
-                TOPS_C[tp.get('kind', 'flat')], float(tp.get('h', 0)), float(tp.get('w', 0)), float(tp.get('lantern', 0)), float(tp.get('cross', 0)), fl)
-        towers_c = '%d, {%s}' % (len(staged), ', '.join(one_tower(t) for t in staged) if staged else '{0, 0, 0, 0, 0, 0, {{0, 0, 0, 0, 0, 0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0}')
+                TOPS_C[tp.get('kind', 'flat')], float(tp.get('h', 0)), float(tp.get('w', 0)), float(tp.get('lantern', 0)), float(tp.get('cross', 0)), fl, float(t.get('turn', 0)))
+        towers_c = '%d, {%s}' % (len(staged), ', '.join(one_tower(t) for t in staged) if staged else '{0, 0, 0, 0, 0, 0, {{0, 0, 0, 0, 0, 0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0, 0}')
         if staged:      # (the old particulars, as far as the rest of the builder asks them: the towers on the ground, the widest one's width)
             gr = [t for t in staged if float(t.get('y0', 0)) < 0.5]
             at = [list(t['at']) for t in gr[:2]] + [[0, 0], [0, 0]]

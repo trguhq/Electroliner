@@ -1,0 +1,106 @@
+{
+ "slug": "lyon_healy_building",
+ "class": "detailed",
+ "name": "Lyon & Healy",
+ "name_today": "DePaul University, Lyon & Healy Building (CDM Center)",
+ "address": "64 East Jackson Boulevard, 243-249 South Wabash Avenue (north-east corner)",
+ "lat": 41.87849,
+ "lon": -87.625605,
+ "turn": 1.18,
+ "coord_basis": "OpenStreetMap way 35601477, the middle of today's outline; heights and the roof's parts from the lidar surface",
+ "year": 1916,
+ "demolished": null,
+ "storeys": 10,
+ "height_m": 38.6,
+ "colours": {"terra": [0.6, 0.59, 0.55], "stone": [0.55, 0.54, 0.5], "common": [0.36, 0.29, 0.24], "paint": [0.17, 0.22, 0.19], "border": [0.62, 0.63, 0.55], "white": [0.8, 0.78, 0.7], "iron": [0.16, 0.16, 0.17], "awning": [0.74, 0.73, 0.68]},
+ "masses": [
+  {"id": "body", "rect": [-26.1, -14.4, 26.1, 14.4], "y0": 0, "y1": 38.6, "wall": "terra", "roof": {"kind": "flat", "deck": 38.0}, "cornice": {"h": 1.4, "out": 1.2, "col": "terra", "faces": ["S", "W"]},
+   "faces": {
+     "S": [
+       {"kind": "shops", "n": 1, "h": 7.3, "row": [{"wall": 0.9}, {"bays": 9, "win": 1, "pier": 1.0}, {"wall": 0.9}], "door": [7], "sill": 0.9, "head": 5.8, "wall": "stone"},
+       {"n": 1, "h": 4.3, "row": [{"wall": 0.9}, {"bays": 9, "win": 3, "w": 1.28, "gap": 0.36}, {"wall": 0.9}], "sill": 0.6, "head": 2.9, "glass": "shop", "wall": "stone", "course": {"h": 1.2, "out": 0.9, "col": "stone"}},
+       {"n": 4, "h": 3.75, "row": [{"wall": 0.9}, {"bays": 1, "win": 2, "w": 1.2, "gap": 1.35, "bay": 5.6}, {"bays": 7, "win": 3, "w": 1.08, "gap": 0.36}, {"bays": 1, "win": 2, "w": 1.2, "gap": 1.35, "bay": 5.6}, {"wall": 0.9}], "sill": 0.25, "head": 2.75, "glass": "office", "course": {"h": 0.8, "out": 0.35, "col": "terra"}},
+       {"n": 3, "h": 3.5, "row": [{"wall": 0.9}, {"bays": 9, "win": 3, "w": 1.1, "gap": 0.27}, {"wall": 0.9}], "sill": 0.45, "head": 2.65, "glass": "office", "rec": 0.35, "piers": {"out": 0.3, "w": 1.35, "col": "terra", "shape": "flat"}, "course": {"h": 0.35, "out": 0.35, "col": "terra"}}
+     ],
+     "W": [
+       {"kind": "shops", "n": 1, "h": 7.3, "row": [{"wall": 0.9}, {"bays": 5, "win": 1, "pier": 1.0}, {"wall": 0.9}], "door": [2], "sill": 0.9, "head": 5.8, "wall": "stone"},
+       {"n": 1, "h": 4.3, "row": [{"wall": 0.9}, {"bays": 5, "win": 3, "w": 1.28, "gap": 0.36}, {"wall": 0.9}], "sill": 0.6, "head": 2.9, "glass": "shop", "wall": "stone", "course": {"h": 1.2, "out": 0.9, "col": "stone"}},
+       {"n": 4, "h": 3.75, "row": [{"wall": 0.9}, {"bays": 1, "win": 2, "w": 1.2, "gap": 1.35, "bay": 5.4}, {"bays": 3, "win": 3, "w": 1.08, "gap": 0.36}, {"bays": 1, "win": 2, "w": 1.2, "gap": 1.35, "bay": 5.4}, {"wall": 0.9}], "sill": 0.25, "head": 2.75, "glass": "office", "course": {"h": 0.8, "out": 0.35, "col": "terra"}},
+       {"n": 3, "h": 3.5, "row": [{"wall": 0.9}, {"bays": 5, "win": 3, "w": 1.1, "gap": 0.27}, {"wall": 0.9}], "sill": 0.45, "head": 2.65, "glass": "office", "rec": 0.35, "piers": {"out": 0.3, "w": 1.35, "col": "terra", "shape": "flat"}, "course": {"h": 0.35, "out": 0.35, "col": "terra"}}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 22.85, "wall": "common"},
+       {"n": 4, "h": 3.5, "row": [{"wall": 3.0}, {"bays": 3, "win": 1, "bay": 10.0, "w": 1.2}, {"wall": 4.6}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 1.75}, {"bays": 1, "win": 1, "bay": 1.1, "w": 1.1}, {"wall": 10.55}], "sill": 1.35, "head": 3.45, "glass": "office", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "common"}
+     ],
+     "E": [
+       {"kind": "blank", "n": 1, "h": 7.3, "wall": "common"},
+       {"n": 1, "h": 4.3, "row": [{"wall": 1.2}, {"bays": 5, "win": 2, "w": 1.3, "gap": 0.9}, {"wall": 1.2}], "sill": 0.7, "head": 2.9, "glass": "office", "wall": "common"},
+       {"n": 4, "h": 3.75, "row": [{"wall": 1.2}, {"bays": 5, "win": 2, "w": 1.3, "gap": 0.9}, {"wall": 1.2}], "sill": 0.4, "head": 2.7, "glass": "office", "wall": "common"},
+       {"n": 3, "h": 3.5, "row": [{"wall": 1.2}, {"bays": 5, "win": 2, "w": 1.3, "gap": 0.9}, {"wall": 1.2}], "sill": 0.6, "head": 2.6, "glass": "office", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "common"}
+     ]
+   }},
+  {"id": "tenth_storey", "poly": [[-14.1, -14.3], [26.0, -14.3], [26.0, -2.6], [7.0, -2.6], [7.0, -7.5], [-14.1, -7.5]], "y0": 37.6, "y1": 43.0, "wall": "common", "roof": {"kind": "flat"},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 0.8},
+       {"n": 1, "h": 4.0, "row": [{"wall": 0.8}, {"bays": 4, "win": 2, "w": 1.3, "gap": 0.7}, {"wall": 0.8}], "sill": 0.9, "head": 2.9, "glass": "office"}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 0.8},
+       {"n": 1, "h": 4.0, "row": [{"wall": 2.6}, {"bays": 1, "win": 1, "w": 0.9}, {"wall": 2.6}], "sill": 1.2, "head": 3.0, "glass": "office"}
+     ]
+   }},
+  {"id": "tank_house", "rect": [16.9, -2.5, 25.4, 2.8], "y0": 37.6, "y1": 56.5, "wall": "common", "roof": {"kind": "flat"}},
+  {"id": "tank_house_shoulder", "rect": [12.9, -2.4, 16.9, 2.7], "y0": 37.6, "y1": 47.2, "wall": "common", "roof": {"kind": "flat"}},
+  {"id": "stair_house", "rect": [19.1, 3.5, 25.4, 8.5], "y0": 37.6, "y1": 43.0, "wall": "common", "roof": {"kind": "flat"}}
+ ],
+ "things": [
+  {"k": "panel", "on": ["body", "N"], "s0": 41.8, "s1": 51.7, "y0": 30.0, "y1": 38.0, "out": 0.02, "col": "border"},
+  {"k": "panel", "on": ["body", "N"], "s0": 42.5, "s1": 51.0, "y0": 30.6, "y1": 37.6, "out": 0.05, "col": "paint"},
+  {"k": "sign", "text": "LYON &", "on": ["body", "N"], "s": 46.75, "y": 35.7, "h": 1.45, "col": "white", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "HEALY", "on": ["body", "N"], "s": 46.75, "y": 33.5, "h": 1.5, "col": "white", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "EVERYTHING", "on": ["body", "N"], "s": 46.75, "y": 32.2, "h": 0.75, "col": "white", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "KNOWN IN MUSIC", "on": ["body", "N"], "s": 46.75, "y": 31.1, "h": 0.58, "col": "white", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "L Y O N  &  H E A L Y", "on": ["body", "S"], "s": 26.0, "y": 6.25, "h": 0.68, "col": "iron", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "LYON & HEALY", "on": ["body", "S"], "s": 26.1, "y": 3.6, "h": 0.62, "col": [0.92, 0.9, 0.82], "lit": "neon", "form": "wall"},
+  {"k": "sign", "text": "LYON & HEALY", "on": ["body", "S"], "s": 3.7, "y": 4.5, "h": 0.38, "col": [0.75, 0.72, 0.6], "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "LYON & HEALY", "on": ["body", "W"], "s": 25.1, "y": 4.5, "h": 0.38, "col": [0.75, 0.72, 0.6], "lit": "no", "form": "wall"},
+  {"k": "canopy", "on": ["body", "S"], "s0": 0.9, "s1": 6.5, "y": 3.3, "out": 1.5, "col": "awning"},
+  {"k": "canopy", "on": ["body", "W"], "s0": 22.3, "s1": 27.9, "y": 3.3, "out": 1.5, "col": "awning"}
+ ],
+ "description": "Marshall & Fox's music store of 1916 at the Jackson corner of Piano Row, ten storeys of grey terra cotta: a rusticated two-storey base with a heavy cornice, four plain storeys, and three more behind tall pilasters. Its pianos, harps and sheet music filled the lower floors and music teachers rented the rest. The brown brick north wall carries a painted sign: LYON & HEALY, EVERYTHING KNOWN IN MUSIC.",
+ "sources": [
+  "https://www.flickr.com/photos/54499054@N00/6812276226 (Wabash front, squared: five bays, windows, pilasters, courses)",
+  "https://www.flickr.com/photos/54499054@N00/53021674082 (Jackson front beside the Steger Building, squared: nine bays)",
+  "https://www.flickr.com/photos/24042045154 (parade of 1951 on Jackson: the base with its shop fronts, letters and signs, squared)",
+  "https://www.flickr.com/photos/21034935280 and https://www.flickr.com/photos/4346040035 (north wall: painted sign, windows, squared)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom.pdf (no. 84: 1916, Marshall & Fox, grey terra cotta, cornice removed)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022"
+ ],
+ "measured": [
+  "parapet 38.6 m, tenth storey at the back 43.0 m, tank house 56.5 and 47.2 m over the sidewalk (lidar)",
+  "52.2 by 28.8 m (today's map)",
+  "Wabash front squared from a photograph: 5 bays of 5.4 m; the end bays have 2 single windows, the others 3, all of them 3 behind the pilasters",
+  "Jackson front: 9 bays of 5.6 m, the same pattern (squared photograph and the picture of 1951)",
+  "base squared from the picture of 1951: shop openings to 5.8 m, raised letters at 6.2-6.9 m, second storey windows 7.9-10.2 m, cornice 10.4-11.6 m",
+  "courses at 25.9-26.8 m and 37 m; storeys of 3.75 m, then 3.5 m",
+  "north wall: painted sign from 0.6 to 10.5 m of the corner and from 30 to 38 m high, one column of windows beside it, another bricked up since"
+ ],
+ "estimated": [
+  "widths of the windows from the squared pictures, 0.1 m"
+ ],
+ "assumed": [
+  "the bracketed main cornice still in place in 1950 (it is gone now, the year is not known); its size by rule",
+  "the painted sign as old as the building and whole in 1950",
+  "north wall east of the sign and the alley wall: windows by rule",
+  "the tank house of 1916 (something dark stands there on the air photograph of 1938)"
+ ],
+ "since_1950": "ground-floor shop fronts rebuilt behind a blue-columned arcade on Wabash, the main cornice taken off",
+ "seen": "the Wabash front from the track beside it, the north wall with the painted sign from Adams Street, the Jackson front from the south",
+ "special": [
+  "the painted sign's letters are condensed: KNOWN IN MUSIC is as wide as HEALY though its letters are half as high; drawn smaller to fit",
+  "the shop windows had scalloped cloth awnings at 3.4 m: the format has none, two are given as canopies"
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "slug": "builders_building",
+ "class": "detailed",
+ "name": "Builders Building",
+ "name_today": "222 North LaSalle",
+ "address": "222 North LaSalle Street, south-west corner of Wacker Drive",
+ "lat": 41.8865129,
+ "lon": -87.6332535,
+ "turn": 0.18,
+ "coord_basis": "OpenStreetMap way 124865436, the middle of today's outline (91.2 by 45.6 m); the building of 1927 is its eastern 58.4 m only",
+ "year": 1927,
+ "demolished": null,
+ "storeys": 22,
+ "height_m": 82.4,
+ "colours": {"terra": [0.66, 0.645, 0.585], "metal": [0.24, 0.25, 0.23], "brick": [0.6, 0.545, 0.44], "common": [0.55, 0.48, 0.38], "iron": [0.17, 0.17, 0.18]},
+ "masses": [
+  {"id": "north", "poly": [[-13.2, -22.8], [45.2, -22.8], [45.2, 2.56], [25.0, 2.56], [25.0, -7.3], [6.0, -7.3], [6.0, 2.56], [-13.2, 2.56]], "y0": 0, "y1": 82.4, "wall": "terra", "roof": {"kind": "flat", "deck": 81.4}, "cornice": {"h": 1.7, "out": 1.1, "col": "terra", "faces": ["0", "1"]},
+   "faces": {
+     "0": [
+       {"kind": "shops", "n": 1, "h": 4.7, "row": [{"bays": 1, "bay": 4.9}, {"bays": 10, "bay": 4.86}, {"bays": 1, "bay": 4.9}], "sill": 0.5, "head": 3.6, "wall": "terra", "pier": 1.1, "course": {"h": 0.5, "out": 0.35, "col": "terra"}},
+       {"n": 2, "h": 4.1, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.5}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.6, "gap": 0.14}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.5}], "sill": 0.55, "head": 3.75, "rec": 0.4, "wall": "terra", "span": "metal", "piers": {"out": 0.12, "w": 1.0, "col": "terra"}},
+       {"n": 1, "h": 3.8, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.8, "head": 2.6, "rec": 0.3, "wall": "terra", "course": {"h": 0.55, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 3.5, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.7, "head": 2.5, "rec": 0.3, "wall": "terra", "course": {"h": 0.55, "out": 0.35, "col": "terra"}},
+       {"n": 12, "h": 3.43, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.75, "head": 2.75, "rec": 0.3, "wall": "terra", "piers": {"out": 0.08, "w": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.95, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 1.1, "head": 3.1, "rec": 0.3, "wall": "terra", "course": {"h": 1.1, "out": 0.5, "col": "terra"}},
+       {"n": 3, "h": 3.27, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.6, "gap": 0.35}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.55, "head": 2.8, "rec": 0.6, "wall": "terra", "span": "metal", "piers": {"out": 0.3, "w": 0.95, "col": "terra", "shape": "round"}, "course": {"h": 0.6, "out": 0.4, "col": "terra"}},
+       {"n": 1, "h": 3.4, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 10, "bay": 4.86, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.7, "head": 2.5, "rec": 0.25, "wall": "terra"}
+     ],
+     "1": [
+       {"kind": "shops", "n": 1, "h": 4.7, "row": [{"bays": 4, "bay": 5.11}, {"bays": 1, "bay": 4.9}], "sill": 0.5, "head": 3.6, "wall": "terra", "pier": 1.1, "course": {"h": 0.5, "out": 0.35, "col": "terra"}},
+       {"n": 2, "h": 4.1, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.6, "gap": 0.14}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.5}], "sill": 0.55, "head": 3.75, "rec": 0.4, "wall": "terra", "span": "metal", "piers": {"out": 0.12, "w": 1.0, "col": "terra"}},
+       {"n": 1, "h": 3.8, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.8, "head": 2.6, "rec": 0.3, "wall": "terra", "course": {"h": 0.55, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 3.5, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.7, "head": 2.5, "rec": 0.3, "wall": "terra", "course": {"h": 0.55, "out": 0.35, "col": "terra"}},
+       {"n": 12, "h": 3.43, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.75, "head": 2.75, "rec": 0.3, "wall": "terra", "piers": {"out": 0.08, "w": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.95, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 1.1, "head": 3.1, "rec": 0.3, "wall": "terra", "course": {"h": 1.1, "out": 0.5, "col": "terra"}},
+       {"n": 3, "h": 3.27, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.6, "gap": 0.35}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.55, "head": 2.8, "rec": 0.6, "wall": "terra", "span": "metal", "piers": {"out": 0.3, "w": 0.95, "col": "terra", "shape": "round"}, "course": {"h": 0.6, "out": 0.4, "col": "terra"}},
+       {"n": 1, "h": 3.4, "row": [{"bays": 4, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}, {"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}], "sill": 0.7, "head": 2.5, "rec": 0.25, "wall": "terra"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 82.4, "wall": "brick"}
+     ],
+     "6": "=2",
+     "3": [
+       {"kind": "blank", "n": 1, "h": 21.49, "wall": "brick"},
+       {"n": 17, "h": 3.43, "row": [{"bays": 2, "bay": 4.9, "win": 2, "w": 1.45, "gap": 0.8}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 21.49, "wall": "brick"},
+       {"n": 17, "h": 3.43, "row": [{"wall": 0.4}, {"bays": 4, "bay": 4.5, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 0.6}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "5": "=3",
+     "7": [
+       {"kind": "blank", "n": 1, "h": 35.21, "wall": "common"},
+       {"n": 13, "h": 3.43, "row": [{"wall": 3.5}, {"bays": 2, "bay": 3.2, "win": 1, "w": 1.45}, {"wall": 15.46}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "common"}
+     ]
+   }},
+  {"id": "south", "poly": [[-13.2, 2.56], [6.0, 2.56], [6.0, 7.7], [25.0, 7.7], [25.0, 2.56], [45.2, 2.56], [45.2, 22.8], [30.0, 22.8], [30.0, 17.0], [17.5, 17.0], [17.5, 22.8], [-13.2, 22.8]], "y0": 0, "y1": 82.4, "wall": "terra", "roof": {"kind": "flat", "deck": 81.4}, "cornice": {"h": 1.7, "out": 1.1, "col": "terra", "faces": ["5"]},
+   "faces": {
+     "5": [
+       {"kind": "shops", "n": 1, "h": 4.7, "row": [{"bays": 1, "bay": 4.9}, {"bays": 3, "bay": 5.11}], "sill": 0.5, "head": 3.6, "wall": "terra", "pier": 1.1, "course": {"h": 0.5, "out": 0.35, "col": "terra"}},
+       {"n": 2, "h": 4.1, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.5}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.6, "gap": 0.14}], "sill": 0.55, "head": 3.75, "rec": 0.4, "wall": "terra", "span": "metal", "piers": {"out": 0.12, "w": 1.0, "col": "terra"}},
+       {"n": 1, "h": 3.8, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}], "sill": 0.8, "head": 2.6, "rec": 0.3, "wall": "terra", "course": {"h": 0.55, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 3.5, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}], "sill": 0.7, "head": 2.5, "rec": 0.3, "wall": "terra", "course": {"h": 0.55, "out": 0.35, "col": "terra"}},
+       {"n": 12, "h": 3.43, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}], "sill": 0.75, "head": 2.75, "rec": 0.3, "wall": "terra", "piers": {"out": 0.08, "w": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.95, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}], "sill": 1.1, "head": 3.1, "rec": 0.3, "wall": "terra", "course": {"h": 1.1, "out": 0.5, "col": "terra"}},
+       {"n": 3, "h": 3.27, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.6, "gap": 0.35}], "sill": 0.55, "head": 2.8, "rec": 0.6, "wall": "terra", "span": "metal", "piers": {"out": 0.3, "w": 0.95, "col": "terra", "shape": "round"}, "course": {"h": 0.6, "out": 0.4, "col": "terra"}},
+       {"n": 1, "h": 3.4, "row": [{"bays": 1, "bay": 4.9, "win": 1, "w": 1.45}, {"bays": 3, "bay": 5.11, "win": 2, "w": 1.45, "gap": 0.85}], "sill": 0.7, "head": 2.5, "rec": 0.25, "wall": "terra"}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 82.4, "wall": "brick"}
+     ],
+     "4": "=0",
+     "1": [
+       {"kind": "blank", "n": 1, "h": 21.49, "wall": "brick"},
+       {"n": 17, "h": 3.43, "row": [{"bays": 1, "win": 2, "w": 1.45, "gap": 0.8}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 21.49, "wall": "brick"},
+       {"n": 17, "h": 3.43, "row": [{"wall": 0.4}, {"bays": 4, "bay": 4.5, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 0.6}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "3": "=1",
+     "6": [
+       {"kind": "blank", "n": 1, "h": 14.63, "wall": "brick"},
+       {"n": 1, "h": 3.43, "row": [{"wall": 0.4}, {"bays": 3, "bay": 4.8, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 0.4}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 6, "h": 3.43, "row": [{"wall": 0.4}, {"bays": 3, "bay": 4.8, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 0.4}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 5, "h": 3.43, "row": [{"wall": 0.4}, {"bays": 3, "bay": 4.8, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 0.4}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 7, "h": 3.43, "row": [{"wall": 0.4}, {"bays": 3, "bay": 4.8, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 0.4}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "7": [
+       {"kind": "blank", "n": 1, "h": 14.63, "wall": "brick"},
+       {"n": 1, "h": 3.43, "row": [{"bays": 1, "win": 1, "w": 1.45}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 6, "h": 3.43, "row": [{"bays": 1, "win": 1, "w": 1.45}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 5, "h": 3.43, "row": [{"bays": 1, "win": 1, "w": 1.45}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 7, "h": 3.43, "row": [{"bays": 1, "win": 1, "w": 1.45}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "9": "=7",
+     "8": [
+       {"kind": "blank", "n": 1, "h": 14.63, "wall": "brick"},
+       {"n": 1, "h": 3.43, "row": [{"bays": 2, "bay": 5.4, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.7}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 6, "h": 3.43, "row": [{"bays": 2, "bay": 5.4, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.7}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 5, "h": 3.43, "row": [{"bays": 2, "bay": 5.4, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.7}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 7, "h": 3.43, "row": [{"bays": 2, "bay": 5.4, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.7}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "10": [
+       {"kind": "blank", "n": 1, "h": 14.63, "wall": "brick"},
+       {"n": 1, "h": 3.43, "row": [{"wall": 0.9}, {"bays": 1, "bay": 3.0, "win": 1, "w": 1.45}, {"bays": 1, "bay": 4.4, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 1, "bay": 4.6, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 3, "bay": 5.5, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.3}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 6, "h": 3.43, "row": [{"wall": 0.9}, {"bays": 1, "bay": 3.0, "win": 1, "w": 1.45}, {"bays": 1, "bay": 4.4, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 1, "bay": 4.6, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 3, "bay": 5.5, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.3}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 5, "h": 3.43, "row": [{"wall": 0.9}, {"bays": 1, "bay": 3.0, "win": 1, "w": 1.45}, {"bays": 1, "bay": 4.4, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 1, "bay": 4.6, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 3, "bay": 5.5, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.3}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"n": 7, "h": 3.43, "row": [{"wall": 0.9}, {"bays": 1, "bay": 3.0, "win": 1, "w": 1.45}, {"bays": 1, "bay": 4.4, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 1, "bay": 4.6, "win": 2, "w": 1.45, "gap": 0.8}, {"bays": 3, "bay": 5.5, "win": 2, "w": 1.45, "gap": 0.8}, {"wall": 1.3}], "sill": 0.85, "head": 2.75, "rec": 0.2, "wall": "brick", "course": {"h": 0.35, "out": 0.12, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "brick"}
+     ],
+     "11": [
+       {"kind": "blank", "n": 1, "h": 82.4, "wall": "common"}
+     ]
+   }},
+  {"id": "court_floor", "rect": [6.0, -7.2, 25.0, 7.6], "y0": 0, "y1": 21.0, "wall": "brick", "roof": {"kind": "flat", "deck": 20.4},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 21.0, "wall": "brick"}
+     ]
+   }},
+  {"id": "tower_sw", "rect": [-13.1, 12.5, -3.4, 22.7], "y0": 81.4, "y1": 90.8, "wall": "brick", "roof": {"kind": "flat", "deck": 90.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 9.4, "wall": "brick"}
+     ],
+     "S": [
+       {"n": 1, "h": 5.0, "row": [{"wall": 1.6}, {"bays": 2, "bay": 4.0, "win": 1, "w": 1.45}], "sill": 1.0, "head": 3.0, "rec": 0.2, "wall": "brick"}
+     ]
+   }},
+  {"id": "house_s", "rect": [-3.4, 12.6, 1.5, 22.65], "y0": 81.4, "y1": 85.8, "wall": "brick", "roof": {"kind": "flat", "deck": 85.4},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.4, "wall": "brick"}
+     ],
+     "S": [
+       {"n": 1, "h": 4.4, "row": [{"bays": 1, "win": 1, "w": 1.45}], "sill": 1.0, "head": 3.0, "rec": 0.2, "wall": "brick"}
+     ]
+   }},
+  {"id": "house_w", "rect": [-13.0, -8.0, 0.5, 12.5], "y0": 81.4, "y1": 85.9, "wall": "brick", "roof": {"kind": "flat", "deck": 85.6},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.5, "wall": "brick"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "stack", "x": -9.0, "z": 14.5, "y0": 90.3, "y1": 95.8, "d0": 1.9, "d1": 1.8, "col": "iron"},
+  {"k": "flagpole", "x": 43.4, "z": -21.0, "y": 81.4, "h": 15.0},
+  {"k": "escape", "on": ["south", "10"], "s": 10.6, "w": 3.8, "y0": 10.5, "y1": 82.0, "step": 3.43},
+  {"k": "arch", "on": ["south", "5"], "s": 17.6, "w": 4.2, "y0": 0, "y1": 4.0, "form": "flat", "deep": 1.2, "col": "terra", "fill": "door"}
+ ],
+ "description": "Graham, Anderson, Probst and White's 22-storey office block of 1927 on the river at LaSalle Street, home of the building trades. White-grey terra cotta, pairs of windows in even rows, a two-storey base, a three-storey row of fluted Ionic columns near the top and a cornice; the back and the west side are plain brick round a light court.",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:Builders_Building,_Chicago_(NBY_416579).jpg (postcard of about 1930 from the north-east: storeys, bays, columns, belts, cornice, flagpole, stack)",
+  "https://commons.wikimedia.org/wiki/File:Builders_Building.jpg (today, from the north-west: which part is of 1927 and which was added)",
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/TrusteesSystemServiceBldg.pdf (p. 24 and 26: the south side in the 1930s with its fire escape, belts and roof houses)",
+  "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages/timesbuilding1928.jpg (about 1928: the plain west wall)",
+  "Cook County air photograph of 1938 (footprint, light court, notch on the alley)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (roof edge)"
+ ],
+ "measured": [
+  "roof edge 81.6 m over the Wacker Drive sidewalk (182.7 m NAVD88; lidar 2022)",
+  "the building of 1927 is 58.4 m long and 45.6 m deep, the eastern part of today's outline (today's photograph and the air photograph of 1938)",
+  "22 storeys: shops, two in one tall window, one, one between belts, twelve plain, one between belts, three behind columns, one under the cornice (counted on the postcard)",
+  "Wacker Drive front: a single window, ten pairs, a single window; LaSalle Street front: a single, seven pairs, a single (counted on the postcard); nine and six columns",
+  "storey heights scaled along the postcard's corner on the roof's 81.6 m",
+  "south wall: a single window, a pair, the fire-escape bay, then pairs; belts below the seventh, twelfth and eighteenth rows from the top (counted on the 1930s photograph)"
+ ],
+ "estimated": [
+  "light court about 19 by 15 m and the notch on the alley 12.5 by 5.8 m (from the 1938 air photograph, 0.6 m a pixel)",
+  "roof houses 85.4, 85.6 and 90.3 m, stack 5.5 m high",
+  "cornice 1.1 m out"
+ ],
+ "assumed": [
+  "the cornice was still whole in 1950 (gone today, date unknown)",
+  "court windows by rule",
+  "the main entrance's place on LaSalle Street"
+ ],
+ "since_1950": "the western third of today's block to Wells Street and the sloping glass storeys over the whole (1980 to 1986); in 1950 low old buildings stood between it and the 'L'",
+ "later": [124865466, 147397549],
+ "seen": "its Wacker Drive front from the Wells Street bridge and the Merchandise Mart platforms, the west wall over the low buildings from the 'L' on Wells Street",
+ "special": [
+  "today's outline (4,116 m2) is too long for 1950: the building ended 32 m short of Wells Street, and the lots to the west held old buildings of about five storeys",
+  "the columns are fluted, with Ionic capitals, three storeys high"
+ ]
+}

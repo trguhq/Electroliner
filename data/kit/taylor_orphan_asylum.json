@@ -1,0 +1,2657 @@
+{
+ "slug": "taylor_orphan_asylum",
+ "class": "detailed",
+ "name": "Taylor Children's Home",
+ "name_today": "gone (Taylor Orphan Asylum)",
+ "address": "Taylor Avenue south of Durand Avenue, Racine",
+ "lat": 42.69491,
+ "lon": -87.81862,
+ "turn": -32.2,
+ "coord_basis": "the fire-insurance map of Racine, 1933, as fitted to the map by the city, and the roofs on the air photograph of 1956, which stand 4 m farther west: the mean of the two, good to 2 or 3 m",
+ "year": 1868,
+ "demolished": null,
+ "storeys": 3,
+ "height_m": 18.4,
+ "colours": {
+  "cream": [0.63, 0.57, 0.44],
+  "stone": [0.58, 0.54, 0.46],
+  "slate": [0.31, 0.31, 0.32],
+  "wood": [0.45, 0.4, 0.33]
+ },
+ "masses": [
+  {
+   "id": "main",
+   "rect": [-8.4, 3.3, 13.7, 19.0],
+   "y0": 0,
+   "y1": 13.4,
+   "wall": "cream",
+   "roof": {
+    "kind": "mansard",
+    "top": 17.5,
+    "over": 0.4,
+    "col": "slate",
+    "dormers": [
+     {
+      "face": "W",
+      "at": [3.1, 12.6],
+      "w": 1.5,
+      "h": 1.9
+     },
+     {
+      "face": "N",
+      "at": [4.2, 18.0],
+      "w": 1.5,
+      "h": 1.9
+     },
+     {
+      "face": "S",
+      "at": [4.2, 18.0],
+      "w": 1.5,
+      "h": 1.9
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.75,
+    "out": 0.55,
+    "col": "wood"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 1.27
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 9.1
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.44
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.07
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 9.05
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.05
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 9.05
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.05
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 1.97
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 16.05
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.24
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.27
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 16.0
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.2
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.25
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 16.0
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.2
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.25
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 1.37
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.25
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 14.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.17
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.2
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 14.5
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.15
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.2
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 14.5
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.15
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 1.57
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.74
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.74
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.67
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.65
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.65
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "front_gable",
+   "rect": [-9.0, 9.3, -3.0, 13.6],
+   "y0": 0,
+   "y1": 14.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 18.4,
+    "over": 0.45,
+    "col": "slate"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.5
+     },
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 0.3,
+      "head": 3.2,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 0.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.8,
+        "win": 1,
+        "w": 0.8
+       },
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 1,
+        "bay": 0.8,
+        "win": 1,
+        "w": 0.8
+       },
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 1,
+        "bay": 0.8,
+        "win": 1,
+        "w": 0.8
+       },
+       {
+        "wall": 0.45
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "turret_l",
+   "rect": [-9.7, 8.0, -8.3, 9.4],
+   "y0": 0,
+   "y1": 16.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "pyramid",
+    "top": 18.6,
+    "over": 0.2,
+    "col": "slate"
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.25,
+    "col": "stone"
+   },
+   "faces": {}
+  },
+  {
+   "id": "turret_r",
+   "rect": [-9.7, 13.5, -8.3, 14.9],
+   "y0": 0,
+   "y1": 16.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "pyramid",
+    "top": 18.6,
+    "over": 0.2,
+    "col": "slate"
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.25,
+    "col": "stone"
+   },
+   "faces": {}
+  },
+  {
+   "id": "side_gable_n",
+   "rect": [-1.9, 2.7, 4.4, 8.0],
+   "y0": 0,
+   "y1": 13.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 18.1,
+    "over": 0.5,
+    "col": "slate"
+   },
+   "faces": {
+    "N": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 2.17
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.07
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.05
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.05
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "side_gable_s",
+   "rect": [-1.9, 14.0, 4.4, 19.6],
+   "y0": 0,
+   "y1": 13.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 18.1,
+    "over": 0.5,
+    "col": "slate"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 2.07
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.17
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 2.05
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.15
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 2.05
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "deck",
+   "rect": [-3.4, 7.2, 8.6, 15.1],
+   "y0": 17.2,
+   "y1": 18.9,
+   "wall": "wood",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.7,
+    "col": "tar"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.3,
+    "col": "wood"
+   },
+   "faces": {}
+  },
+  {
+   "id": "link",
+   "rect": [5.3, -1.4, 13.7, 3.35],
+   "y0": 0,
+   "y1": 12.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 16.6,
+    "over": 0.5,
+    "col": "slate",
+    "dormers": [
+     {
+      "face": "W",
+      "at": [1.8],
+      "w": 1.5,
+      "h": 1.9
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.75,
+    "out": 0.55,
+    "col": "wood",
+    "faces": ["W", "E"]
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 0.77
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 3.07
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 0.75
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.05
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 0.75
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.05
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 0.77
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.87
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 0.75
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.85
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 0.75
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.85
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chapel",
+   "rect": [4.0, -9.4, 15.3, -1.35],
+   "y0": 0,
+   "y1": 12.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 18.0,
+    "over": 0.4,
+    "col": "slate"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "wall": "stone",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 1.05
+       },
+       {
+        "bays": 1,
+        "bay": 1.1,
+        "win": 1,
+        "w": 1.1
+       },
+       {
+        "wall": 1.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.1,
+        "win": 1,
+        "w": 1.1
+       },
+       {
+        "wall": 1.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.1,
+        "win": 1,
+        "w": 1.1
+       },
+       {
+        "wall": 1.1
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.0,
+      "head": 4.0,
+      "arch": "pointed",
+      "glass": "church",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.15
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.6,
+      "arch": "pointed",
+      "glass": "church",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.78
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.85
+       },
+       {
+        "wall": 0.83
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 0.83
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.85
+       },
+       {
+        "wall": 1.93
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12
+     }
+    ]
+   }
+  },
+  {
+   "id": "apse",
+   "poly": [
+    [4.3, -9.35],
+    [7.4, -12.4],
+    [12.0, -12.4],
+    [15.0, -9.35]
+   ],
+   "y0": 0,
+   "y1": 12.8,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.75,
+    "col": "slate"
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.55,
+    "col": "wood",
+    "faces": ["0", "1", "2"]
+   },
+   "faces": {
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12
+     }
+    ],
+    "*": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "wall": "stone",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.0,
+      "head": 4.0,
+      "arch": "pointed",
+      "glass": "church",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.6,
+      "head": 4.4,
+      "arch": "pointed",
+      "glass": "church",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12
+     }
+    ]
+   }
+  },
+  {
+   "id": "wing",
+   "rect": [5.3, 18.95, 13.7, 36.1],
+   "y0": 0,
+   "y1": 12.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 16.6,
+    "over": 0.5,
+    "col": "slate",
+    "dormers": [
+     {
+      "face": "W",
+      "at": [2.2, 8.4, 14.6],
+      "w": 1.5,
+      "h": 1.9
+     },
+     {
+      "face": "E",
+      "at": [2.6, 8.6, 14.6],
+      "w": 1.5,
+      "h": 1.9
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.75,
+    "out": 0.55,
+    "col": "wood",
+    "faces": ["W", "E"]
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 1.57
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.72
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 1.57
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 2.34
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 1.72
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 1.55
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 2.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "apse_roof",
+   "poly": [
+    [4.0, -9.4],
+    [7.2, -12.8],
+    [12.2, -12.8],
+    [15.3, -9.4]
+   ],
+   "y0": 12.6,
+   "y1": 12.9,
+   "wall": "wood",
+   "roof": {
+    "kind": "hip",
+    "ridge": "x",
+    "top": 16.4,
+    "over": 0.0,
+    "col": "slate"
+   },
+   "faces": {}
+  },
+  {
+   "id": "end",
+   "rect": [4.4, 36.0, 13.9, 45.5],
+   "y0": 0,
+   "y1": 12.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "pyramid",
+    "top": 20.5,
+    "over": 0.4,
+    "col": "slate"
+   },
+   "cornice": {
+    "h": 0.75,
+    "out": 0.55,
+    "col": "wood"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 3.67
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 3.67
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 3.65
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.65
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 3.0
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.0
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 3.77
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 3.67
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 3.75
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.65
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 3.75
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.65
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 1.7,
+      "sill": 0.35,
+      "head": 1.35,
+      "glass": "flat",
+      "rec": 0.15,
+      "wall": "stone",
+      "row": [
+       {
+        "wall": 3.67
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 0.45
+       },
+       {
+        "bays": 1,
+        "bay": 0.85,
+        "win": 1,
+        "w": 0.855
+       },
+       {
+        "wall": 3.67
+       }
+      ],
+      "course": {
+       "h": 0.22,
+       "out": 0.12,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.75,
+      "sill": 1.0,
+      "head": 4.1,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 3.65
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.65
+       }
+      ],
+      "course": {
+       "h": 0.2,
+       "out": 0.1,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.3,
+      "head": 3.25,
+      "arch": "round",
+      "glass": "flat",
+      "rec": 0.25,
+      "row": [
+       {
+        "wall": 3.0
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.9,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 3.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_gable_we",
+   "rect": [4.1, 37.9, 14.2, 43.6],
+   "y0": 12.0,
+   "y1": 13.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 18.0,
+    "over": 0.4,
+    "col": "slate"
+   },
+   "faces": {}
+  },
+  {
+   "id": "end_gable_s",
+   "rect": [6.4, 41.0, 12.1, 45.8],
+   "y0": 12.0,
+   "y1": 13.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 18.0,
+    "over": 0.4,
+    "col": "slate"
+   },
+   "faces": {}
+  },
+  {
+   "id": "annex",
+   "rect": [13.6, 9.0, 24.2, 15.7],
+   "y0": 0,
+   "y1": 7.2,
+   "wall": "stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.9,
+    "col": "tar"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 2,
+      "h": 3.4,
+      "sill": 0.9,
+      "head": 2.6,
+      "glass": "flat",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "annex_porch",
+   "rect": [13.6, 15.7, 23.8, 18.3],
+   "y0": 0,
+   "y1": 3.6,
+   "wall": "wood",
+   "roof": {
+    "kind": "flat",
+    "deck": 3.5,
+    "col": "tar"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.9,
+      "head": 2.6,
+      "glass": "flat",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 0.7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -4.0,
+   "z": 9.0,
+   "y0": 13.0,
+   "y1": 22.8,
+   "d0": 1.3,
+   "d1": 1.1700000000000002,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": -4.0,
+   "z": 13.9,
+   "y0": 13.0,
+   "y1": 22.8,
+   "d0": 1.3,
+   "d1": 1.1700000000000002,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": -1.0,
+   "z": 6.2,
+   "y0": 13.0,
+   "y1": 20.6,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": -1.0,
+   "z": 16.1,
+   "y0": 13.0,
+   "y1": 20.6,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": 9.5,
+   "z": 21.5,
+   "y0": 13.0,
+   "y1": 19.6,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": 9.5,
+   "z": 27.0,
+   "y0": 13.0,
+   "y1": 19.6,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": 9.5,
+   "z": 32.5,
+   "y0": 13.0,
+   "y1": 19.6,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": 9.8,
+   "z": 3.6,
+   "y0": 13.0,
+   "y1": 19.6,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": 12.4,
+   "z": 41.2,
+   "y0": 13.0,
+   "y1": 19.4,
+   "d0": 1.15,
+   "d1": 1.035,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": 11.0,
+   "z": -7.5,
+   "y0": 13.0,
+   "y1": 19.0,
+   "d0": 0.8,
+   "d1": 0.7200000000000001,
+   "square": true,
+   "col": "cream"
+  },
+  {
+   "k": "box",
+   "rect": [4.4, -6.8, 5.6, -6.2],
+   "y0": 17.0,
+   "y1": 19.2,
+   "col": "cream"
+  },
+  {
+   "k": "box",
+   "rect": [4.4, -5.0, 5.6, -4.4],
+   "y0": 17.0,
+   "y1": 19.2,
+   "col": "cream"
+  },
+  {
+   "k": "spire",
+   "x": 5.0,
+   "z": -5.6,
+   "y0": 19.1,
+   "y1": 20.3,
+   "d": 2.5,
+   "sides": 4,
+   "col": "slate"
+  },
+  {
+   "k": "cross",
+   "x": 5.0,
+   "z": -5.6,
+   "y": 20.2,
+   "h": 1.6,
+   "col": "iron"
+  },
+  {
+   "k": "finial",
+   "x": -9.0,
+   "z": 8.7,
+   "y": 18.5,
+   "h": 1.4,
+   "col": "stone"
+  },
+  {
+   "k": "finial",
+   "x": -9.0,
+   "z": 14.2,
+   "y": 18.5,
+   "h": 1.4,
+   "col": "stone"
+  },
+  {
+   "k": "flagpole",
+   "x": 2.6,
+   "z": 11.2,
+   "y": 18.7,
+   "h": 9.0,
+   "col": "white"
+  },
+  {
+   "k": "arch",
+   "on": ["front_gable", "W"],
+   "s": 2.15,
+   "w": 2.3,
+   "y0": 1.4,
+   "y1": 6.4,
+   "form": "round",
+   "deep": 0.7,
+   "col": "stone",
+   "fill": "glass"
+  },
+  {
+   "k": "canopy",
+   "on": ["front_gable", "W"],
+   "s0": 0.9,
+   "s1": 3.4,
+   "y": 4.7,
+   "out": 1.6,
+   "col": "wood"
+  },
+  {
+   "k": "box",
+   "rect": [-11.8, 10.0, -9.0, 12.9],
+   "y0": 0,
+   "y1": 1.4,
+   "col": "stone"
+  }
+ ],
+ "description": "Endowed orphanage of 1868 in a grove west of the line, built by Lucas Bradley: a long cream-brick house in the Gothic taste, two tall storeys of round-headed windows over a stone basement and a steep slate roof full of dormers and tall chimneys. In the middle a deep mansard block comes forward with an entrance gable between two slender turrets; to its left stands the chapel, with a bell-cote and a three-sided end, at the far right a gabled pavilion.",
+ "sources": [
+  "https://gis.cityofracine.org/arcgis/rest/services/Sanborn/Sanborn_1933 (fire-insurance map of 1933: the plan)",
+  "https://www.wisconsinhistory.org/Records/Image/IM39995 (photograph of 1888 from the front, left: heights, windows, roofs)",
+  "https://www.wisconsinhistory.org/Records/Image/IM39994 (1890, from the left: chapel, bell-cote, end)",
+  "https://www.wisconsinhistory.org/Records/Image/IM39992 (1890: the long south-west wing and its end pavilion; the print seems to be reversed)",
+  "https://web.s3.wisc.edu/rml-aerial-imagery/ (Wisconsin Historic Aerial Image Finder, Racine County 1956, frame XC-1R-29: still standing)"
+ ],
+ "measured": [
+  "plan: fire map of 1933: long wing 57 by 8.5 m, middle block 15.7 by 22 m, chapel 11.3 m deep with a three-sided end",
+  "heights from the photograph of 1888, a camera fitted to it by the plan (within about half a metre): basement 1.7 m, second floor 7.4, eaves 12.9 to 13.4, front gable 18.3, side gable 18.1, chapel gable 18.0, bell-cote 19.9 and its cross 21.6, mansard's edge 17.5, tall chimneys 22.8 m",
+  "windows, dormers, gables of the front and of the south-west wing: counted on the same photographs"
+ ],
+ "estimated": [
+  "ridge of the end pavilion 20.5 m, chimneys along the wing: photograph of 1890",
+  "the low rear annex: outline from the map, height by eye"
+ ],
+ "assumed": [
+  "the rear like the front",
+  "that turrets, bell-cote, chimneys and flagpole of 1888 still stood in 1950",
+  "colours"
+ ],
+ "since_1950": "all of it is gone (year not found; it stood in 1956)",
+ "seen": "the rear (south-east) side and the chapel's end over the trees, 190 m west of the line",
+ "special": [
+  "it stood in a dense grove of tall trees on every side but the east: trees matter as much as the house for what the train sees",
+  "a railing of iron cresting ran round the deck on the mansard roof; wooden galleries of three storeys stood in the corner of the south-west wing in 1890 and are not on the map of 1933",
+  "an open porch with a flat roof stood before the entrance arch"
+ ]
+}

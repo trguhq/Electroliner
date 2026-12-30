@@ -1,0 +1,207 @@
+{
+ "name": "First Baptist Church, Evanston",
+ "centre_offset_m": [
+  0.0,
+  0.0
+ ],
+ "front": 92.0,
+ "style": "gothic",
+ "body": {
+  "L": 25.4,
+  "W": 17.4,
+  "eave": 9.9,
+  "rise": 12.8,
+  "nave_w": 17.4,
+  "clerestory": 0
+ },
+ "towers": [
+  {
+   "at": [
+    10.25,
+    8.55
+   ],
+   "w": 5.4,
+   "turn": 45,
+   "stages": [
+    {
+     "h": 9.0,
+     "face": "window",
+     "n": 2,
+     "a": 1,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 4.7,
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 7.3,
+     "face": "louvre",
+     "n": 1,
+     "corner": "buttress",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 32.0,
+    "w": 4.8,
+    "cross": 1.0
+   }
+  },
+  {
+   "at": [
+    9.9,
+    -8.55
+   ],
+   "w": 5.2,
+   "stages": [
+    {
+     "h": 5.4,
+     "face": "window",
+     "n": 2,
+     "a": 1,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 8.3,
+     "face": "window",
+     "n": 1,
+     "a": 2,
+     "corner": "buttress",
+     "crown": "string"
+    }
+   ],
+   "top": {
+    "kind": "flat"
+   }
+  }
+ ],
+ "facade": {
+  "h": 9.9,
+  "gable": 12.8,
+  "rose_r": 1.5,
+  "rose_y": 9.7,
+  "portals": 1,
+  "portico": 0
+ },
+ "windows": {
+  "bays": 5,
+  "w": 1.4,
+  "h": 6.0,
+  "sill": 2.6,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "belfry_m": 17,
+ "colours": {
+  "walls": [
+   0.66,
+   0.62,
+   0.53
+  ],
+  "trim": [
+   0.7,
+   0.67,
+   0.58
+  ],
+  "roof": [
+   0.27,
+   0.28,
+   0.29
+  ],
+  "top": [
+   0.36,
+   0.52,
+   0.45
+  ],
+  "inside_walls": [
+   0.82,
+   0.66,
+   0.32
+  ],
+  "ceiling": [
+   0.33,
+   0.23,
+   0.15
+  ],
+  "floor": [
+   0.4,
+   0.27,
+   0.18
+  ]
+ },
+ "interior": "open",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "https://www.flickr.com/photos/repowers/5193255850 (from the south-east: the tower's face square on, the south side)",
+  "https://www.flickr.com/photos/brulelaker/48080056503 (the front)",
+  "https://www.flickr.com/photos/mbernero/42531962515 (from the south, with the parish wing)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "https://www.lakestreet.org/faq (built 1873)",
+  "https://openhousechicago.org/sites/site/lake-street-church-of-evanston/ (1872-75; stucco-clad brick)",
+  "https://achicagosojourn.blogspot.com/2010/12/lake-street-church-evanston.html (Cass Chapman)",
+  "OpenStreetMap way 183068850"
+ ],
+ "notes": "Set out from the lidar surface and four photographs; what each figure rests on is in the record. The south-east tower stands cornerwise: its faces look north-east, south-east, south-west and north-west (\"turn\": 45 in the tower). The spire is eight-sided, springing from behind four copper-capped corner blocks 0.9 m high, very slender (4.8 m wide at the foot, 32 m high). The front has under its gable a deep pointed arch of four orders, 8.3 m wide and 15 m high, round the rose and the door; a small three-cornered window at 18 m; one lancet either side of the door. The parish wing across the west end has its ridge across the church's axis, which the annexes here cannot have: it is in a file of its own, first_baptist_evanston_wing.json, to be drawn with the kit.",
+ "special": [
+  "the parish wing: specs/first_baptist_evanston_wing.json"
+ ],
+ "record": {
+  "slug": "first_baptist_evanston",
+  "class": "detailed",
+  "name": "First Baptist Church, Evanston",
+  "name_today": "Lake Street Church of Evanston",
+  "address": "607 Lake Street, at Chicago Avenue, Evanston",
+  "lat": 42.04431,
+  "lon": -87.680872,
+  "coord_basis": "the middle of the church's body on the 2022 lidar surface; OpenStreetMap way 183068850 (its outline takes in the parish wing)",
+  "year": 1875,
+  "demolished": null,
+  "storeys": 1,
+  "height_m": 54.0,
+  "description": "The oldest public building still used in Evanston, begun in 1873 and finished in 1875 to Cass Chapman's design: a Gothic hall of brick faced with cream-grey stucco under one steep roof, its gabled front with a deep-moulded arch round a rose window towards Chicago Avenue; on the corner of Lake Street a buttressed tower set cornerwise, with louvred belfry windows, and on it a tall eight-sided spire to 54 m, the highest point near this stretch of the 'L'. At the other corner a second tower stops at the first stage. A gabled parish wing stands across its west end.",
+  "sources": [
+   "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+   "https://www.flickr.com/photos/repowers/5193255850 (from the south-east: the tower's face square on, the south side)",
+   "https://www.flickr.com/photos/brulelaker/48080056503 (the front)",
+   "https://www.flickr.com/photos/mbernero/42531962515 (from the south, with the parish wing)",
+   "1938-39 air photograph (IL_Cook_1938_39)",
+   "https://www.lakestreet.org/faq (built 1873)",
+   "https://openhousechicago.org/sites/site/lake-street-church-of-evanston/ (1872-75; stucco-clad brick)",
+   "https://achicagosojourn.blogspot.com/2010/12/lake-street-church-evanston.html (Cass Chapman)",
+   "OpenStreetMap way 183068850"
+  ],
+  "measured": [
+   "the body 25.4 x 17.4 m, eaves 9.9 m, ridge 22.7 m, slope 56 degrees; the spire's highest return 53.5 m, the caps at the tower's corners 21.6 m; the north-east tower 13.7 m (lidar)",
+   "the tower's stages from the south-east photograph, its camera solved on the lidar: strings at 9.0 and 13.7 m, louvres 14.0-19.5 m, parapet 20.6 m, spire from 21.6 m; tower 5.4 m square between its buttresses, 6.0 m over them",
+   "counted: two lancets, a slit, one louvred window on the tower's face; four windows on the south wall 5.0 m apart (a fifth bay is behind the tower)",
+   "the front: rose 3.0 m across at 9.7 m, portal 2.3 m wide to 7.1 m, the great arch 8.3 m wide to 15 m"
+  ],
+  "estimated": [
+   "the cross's head, 54.0 m"
+  ],
+  "assumed": [
+   "the spire's copper already green in 1950",
+   "no clock",
+   "the flat-roofed building north of the parish wing left out: it is not on the 1938 photograph and its year is not known"
+  ],
+  "since_1950": "the flat-roofed school building to the north (after 1938)",
+  "seen": "its spire from far along the 'L', 122 m east of the track; the body over the houses"
+ },
+ "slug": "first_baptist_evanston",
+ "later": [
+  183068859,
+  144827583,
+  245135144
+ ],
+ "made_by": "B"
+}

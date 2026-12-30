@@ -28,7 +28,11 @@ def record(d):
         tiers.append({'from_m': round(m['y0'], 2), 'to_m': round(top, 2), 'ew_m': round(ew, 2), 'ns_m': round(ns, 2), 'offset_east_m': round(cx, 2), 'offset_south_m': round(cz, 2), 'shape': 'box', 'note': m['id']})
     tiers.sort(key=lambda q: q['from_m'])
     x = [s.world(*p) for m in s.masses for p in m['pts']]; big = max(s.masses, key=lambda m: m['area'] * (m['y1'] - m['y0']))
-    r = {k: d[k] for k in ('name', 'name_today', 'address', 'lat', 'lon', 'coord_basis', 'year', 'demolished', 'description', 'sources') if k in d}
+    # ("part_of": a part of another landmark, a church's parish house, which has no name board and no bells of its own; "station": one of the
+    # line's, whose board is the station's; "bells": a tower with bells in it, how high they hang; "later": today's buildings beside it that were not there in
+    # 1950, by their numbers on the map, which tools/build_scene.py leaves out)
+    r = {k: d[k] for k in ('name', 'name_today', 'address', 'lat', 'lon', 'coord_basis', 'year', 'demolished', 'description', 'sources', 'part_of', 'station', 'bells', 'later') if k in d}
+    r['own_file'] = True
     r.update({'rank': int(d.get('rank', 1)), 'made_by': 'B', 'height_m': d.get('height_m') or round(s.top(), 1), 'top_m': round(s.top(), 1), 'floors': d.get('storeys'), 'storeys': d.get('storeys'),
               'plan': {'ew_m': round(max(p[0] for p in x) - min(p[0] for p in x), 1), 'ns_m': round(max(p[1] for p in x) - min(p[1] for p in x), 1), 'shape': d['class'], 'note': 'data/kit/%s.json' % d['slug']},
               'colours': {'walls': [round(v, 3) for v in big['wall']]}, 'tiers': tiers,
@@ -41,6 +45,8 @@ def record(d):
             q = m['pts'][(i + 1) % len(m['pts'])]; n = max(1, int(math.dist(p, q) / 2))
             out += [[round(v, 2) for v in s.world(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)] for k in range(n)]
     r['outline'] = out
+    # its ground plan: the walls of what stands on the ground, for all that the scene keeps off it (tools/build_scene.py, WALLS)
+    r['walls'] = [[[round(v, 2) for v in s.world(*p)] for p in m['pts']] for m in s.masses if m['y0'] < 1.0]
     if d.get('measured') or d.get('estimated') or d.get('assumed'): r['confidence'] = 'measured: %d, estimated: %d, assumed: %d points in its file' % (len(d.get('measured') or []), len(d.get('estimated') or []), len(d.get('assumed') or []))
     return r
 
@@ -90,6 +96,23 @@ def mitre(m, i, out, has):
 THINGS = ['tank', 'stack', 'sign', 'clock', 'marquee', 'canopy', 'arch', 'panel', 'columns', 'pediment', 'rail', 'escape', 'spire', 'dome', 'lantern', 'urn', 'finial', 'statue', 'cross', 'flagpole', 'box', 'bridge', 'platform_canopy']
 
 
+def hangs_over(s, m):
+    """a block that starts over the ground and does not stand on others all round: some of its foot, 0.4 m in from its edge, has nothing under it"""
+    if m['y0'] < 0.6 or m['ring']: return False
+    P = m['pts']; n = len(P); lower = [o for o in s.masses if o is not m and o['y0'] < m['y0'] - 0.1 and o['y1'] > m['y0'] - 0.4]
+    for i in range(n):
+        a, b = P[i], P[(i + 1) % n]; L = math.dist(a, b)
+        if L < 0.8: continue
+        for t in (0.15, 0.5, 0.85):
+            x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            for sg in (1, -1):
+                p = (x - (b[1] - a[1]) / L * 0.4 * sg, z + (b[0] - a[0]) / L * 0.4 * sg)
+                if K.inside(p, P):
+                    if not any(K.inside(p, o['pts']) for o in lower): return True
+                    break
+    return False
+
+
 def add(T, s):
     d = s.d; pal0 = len(T.pal); local = {}
     def colour(c):
@@ -130,6 +153,8 @@ def add(T, s):
         if flat and not m['ring']:
             for a, b, c in triangles(P): T.poly.append(([(*P[a], rf['deck']), (*P[b], rf['deck']), (*P[c], rf['deck'])], colour(rf['col'] if rf['kind'] == 'flat' else K.PALETTE['tar']), 2))
         elif rf['kind'] == 'none': pass
+        if hangs_over(s, m):                                          # a block on columns, on legs or over a walk: its underside, which one sees from below
+            for a, b, c in triangles(P): T.poly.append(([(*P[a], m['y0'] + 0.012), (*P[c], m['y0'] + 0.012), (*P[b], m['y0'] + 0.012)], colour(m['wall']), 3))
         for pts, col in V.roof_faces(m) if rf['kind'] != 'flat' else []:
             # (a face of more than four corners, a barrel's end wall, as a fan of fours from its first)
             for q in ([pts] if len(pts) <= 4 else [[pts[0]] + pts[j:j + 3] for j in range(1, len(pts) - 1, 2)]): T.poly.append((q, colour(col), 1 if tuple(col) == tuple(K.PALETTE['glass']) else 0))
@@ -168,7 +193,7 @@ def add(T, s):
         elif k == 'platform_canopy': v = [*[float(c) for c in r['rect']], g('y'), g('rise', 0.4)]; n = int(r.get('posts', 4) or 0)
         T.thing.append((THINGS.index(k), colour(q['col']), colour(q['board']), lit, form, n, fc, v + [0.0] * (8 - len(v)), txt.upper()))
     assert len(T.mass) - mass0 < 256 and len(T.thing) - thing0 < 256 and len(T.oriel) - oriel0 < 256, 'too many parts: ' + s.slug
-    T.building.append((mass0, thing0, oriel0, pal0, len(T.mass) - mass0, len(T.thing) - thing0, len(T.oriel) - oriel0, 1 if d.get('class') == 'stand-in' else 0, s.slug))
+    T.building.append((mass0, thing0, oriel0, pal0, len(T.mass) - mass0, len(T.thing) - thing0, len(T.oriel) - oriel0, (1 if d.get('class') == 'stand-in' else 0) | (2 if d.get('station') else 0), s.slug))      # (KIT_STANDIN, KIT_STATION)
 
 
 def over_eaves(T, m, colour):

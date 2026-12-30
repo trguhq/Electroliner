@@ -1,0 +1,136 @@
+{
+ "slug": "state_lake",
+ "class": "detailed",
+ "name": "State-Lake Building and Theatre",
+ "name_today": "190 North State Street (ABC 7 / WLS-TV)",
+ "address": "190 North State Street, south-west corner of Lake Street",
+ "lat": 41.8854027,
+ "lon": -87.6284718,
+ "turn": 0.4,
+ "coord_basis": "OpenStreetMap ways 145208573 (offices) and 1177963192 (theatre): the middle of both (50.3 by 54.9 m)",
+ "year": 1919,
+ "demolished": null,
+ "storeys": 12,
+ "height_m": 47.8,
+ "colours": {"terra": [0.7, 0.675, 0.6], "common": [0.46, 0.38, 0.31], "sign_red": [0.62, 0.12, 0.09], "neon": [0.95, 0.3, 0.2]},
+ "masses": [
+  {"id": "offices", "poly": [[-25.1, -27.5], [25.2, -27.5], [25.2, 27.5], [5.15, 27.5], [5.15, -11.4], [-25.1, -11.4]], "y0": 0, "y1": 47.7, "wall": "terra", "roof": {"kind": "flat", "deck": 46.8}, "cornice": {"h": 1.5, "out": 0.85, "col": "terra", "faces": ["0", "1"]},
+   "faces": {
+     "0": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 0.65}, {"bays": 10, "bay": 4.9}, {"wall": 0.65}], "door": [], "sill": 0.5, "head": 4.5, "wall": "terra", "piers": {"out": 0.22, "w": 1.05, "col": "terra"}, "pier": 1.05},
+       {"n": 1, "h": 4.45, "row": [{"wall": 0.65}, {"bays": 10, "bay": 4.9, "win": 3, "w": 1.12, "gap": 0.12}, {"wall": 0.65}], "sill": 0.45, "head": 3.0, "rec": 0.35, "wall": "terra", "piers": {"out": 0.22, "w": 1.05, "col": "terra"}, "course": {"h": 0.75, "out": 0.45, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.65}, {"bays": 10, "bay": 4.9, "win": 2, "w": 1.6, "gap": 0.54}, {"wall": 0.65}], "sill": 0.95, "head": 3.05, "rec": 0.3, "wall": "terra", "course": {"h": 0.5, "out": 0.35, "col": "terra"}},
+       {"n": 8, "h": 3.42, "row": [{"wall": 0.65}, {"bays": 10, "bay": 4.9, "win": 2, "w": 1.6, "gap": 0.54}, {"wall": 0.65}], "sill": 0.7, "head": 2.85, "rec": 0.3, "wall": "terra", "piers": {"out": 0.1, "w": 1.1, "col": "terra"}},
+       {"n": 1, "h": 3.4, "row": [{"wall": 0.65}, {"bays": 10, "bay": 4.9, "win": 2, "w": 1.6, "gap": 0.54}, {"wall": 0.65}], "sill": 0.85, "head": 2.85, "rec": 0.3, "wall": "terra", "piers": {"out": 0.1, "w": 1.1, "col": "terra"}}
+     ],
+     "1": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 0.55}, {"bays": 11, "bay": 4.9}, {"wall": 0.55}], "door": [7], "sill": 0.5, "head": 4.5, "wall": "terra", "piers": {"out": 0.22, "w": 1.05, "col": "terra"}, "pier": 1.05},
+       {"n": 1, "h": 4.45, "row": [{"wall": 0.55}, {"bays": 11, "bay": 4.9, "win": 3, "w": 1.12, "gap": 0.12}, {"wall": 0.55}], "sill": 0.45, "head": 3.0, "rec": 0.35, "wall": "terra", "piers": {"out": 0.22, "w": 1.05, "col": "terra"}, "course": {"h": 0.75, "out": 0.45, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.55}, {"bays": 11, "bay": 4.9, "win": 2, "w": 1.6, "gap": 0.54}, {"wall": 0.55}], "sill": 0.95, "head": 3.05, "rec": 0.3, "wall": "terra", "course": {"h": 0.5, "out": 0.35, "col": "terra"}},
+       {"n": 8, "h": 3.42, "row": [{"wall": 0.55}, {"bays": 11, "bay": 4.9, "win": 2, "w": 1.6, "gap": 0.54}, {"wall": 0.55}], "sill": 0.7, "head": 2.85, "rec": 0.3, "wall": "terra", "piers": {"out": 0.1, "w": 1.1, "col": "terra"}},
+       {"n": 1, "h": 3.4, "row": [{"wall": 0.55}, {"bays": 11, "bay": 4.9, "win": 2, "w": 1.6, "gap": 0.54}, {"wall": 0.55}], "sill": 0.85, "head": 2.85, "rec": 0.3, "wall": "terra", "piers": {"out": 0.1, "w": 1.1, "col": "terra"}}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 7.2, "wall": "common"},
+       {"n": 11, "h": 3.42, "row": [{"wall": 1.6}, {"bays": 3, "win": 2, "w": 1.5, "gap": 0.6}, {"wall": 1.9}], "sill": 0.8, "head": 2.8, "rec": 0.2, "wall": "common"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 20.88, "wall": "common"},
+       {"n": 7, "h": 3.42, "row": [{"wall": 1.0}, {"bays": 7, "win": 2, "w": 1.5, "gap": 0.6}, {"wall": 1.0}], "sill": 0.8, "head": 2.8, "rec": 0.2, "wall": "common"}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 20.88, "wall": "common"},
+       {"n": 7, "h": 3.42, "row": [{"wall": 1.0}, {"bays": 6, "win": 2, "w": 1.5, "gap": 0.6}, {"wall": 1.0}], "sill": 0.8, "head": 2.8, "rec": 0.2, "wall": "common"}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 24.3, "wall": "common"},
+       {"n": 6, "h": 3.42, "row": [{"wall": 3.0}, {"bays": 2, "win": 2, "w": 1.5, "gap": 0.6}, {"wall": 3.0}], "sill": 0.8, "head": 2.8, "rec": 0.2, "wall": "common"}
+     ]
+   }},
+  {"id": "secondary_cornice", "poly": [[-25.05, -27.5], [25.2, -27.5], [25.2, 27.5], [24.9, 27.5], [24.9, -27.2], [-25.05, -27.2]], "y0": 41.0, "y1": 41.45, "wall": "terra", "roof": {"kind": "none"}, "cornice": {"h": 0.45, "out": 0.4, "col": "terra", "faces": ["0", "1"]}},
+  {"id": "theatre", "rect": [-25.0, -11.5, 5.2, 27.4], "y0": 0, "y1": 20.8, "wall": "common", "roof": {"kind": "flat", "deck": 20.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 20.8, "wall": "common"}
+     ]
+   }},
+  {"id": "auditorium_roof", "rect": [-14.4, -5.0, 5.05, 27.2], "y0": 20.0, "y1": 20.5, "wall": "common", "roof": {"kind": "gable", "top": 22.7, "ridge": "x", "over": 0, "col": "tar"},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 0.5, "wall": "common"}
+     ]
+   }},
+  {"id": "stage_house", "rect": [-22.3, -4.8, -17.0, 24.7], "y0": 20.0, "y1": 24.7, "wall": "common", "roof": {"kind": "flat", "deck": 24.4},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.7, "wall": "common"}
+     ]
+   }},
+  {"id": "stage_top", "rect": [-22.5, 6.0, -16.4, 13.2], "y0": 20.0, "y1": 28.0, "wall": "common", "roof": {"kind": "flat", "deck": 27.7},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.0, "wall": "common"}
+     ]
+   }},
+  {"id": "house_w", "rect": [-24.2, -19.8, -14.4, -11.5], "y0": 46.8, "y1": 55.1, "wall": "common", "roof": {"kind": "flat", "deck": 54.8},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.3, "wall": "common"}
+     ]
+   }},
+  {"id": "house_mid", "rect": [-14.4, -19.9, 6.6, -11.6], "y0": 46.8, "y1": 53.4, "wall": "common", "roof": {"kind": "flat", "deck": 53.1},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.6, "wall": "common"}
+     ]
+   }},
+  {"id": "house_e", "rect": [6.6, -19.5, 14.7, -11.2], "y0": 46.8, "y1": 51.8, "wall": "common", "roof": {"kind": "flat", "deck": 51.5},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.0, "wall": "common"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "arch", "on": ["offices", "1"], "s": 17.7, "w": 13.0, "y0": 5.55, "y1": 8.75, "form": "segment", "deep": 0.6, "col": "terra", "fill": "glass"},
+  {"k": "arch", "on": ["offices", "1"], "s": 37.3, "w": 3.5, "y0": 0, "y1": 6.4, "form": "round", "deep": 1.2, "col": "terra", "fill": "door"},
+  {"k": "marquee", "on": ["offices", "1"], "s0": 10.4, "s1": 25.0, "y": 4.0, "h": 2.9, "out": 6.0, "col": "sign_red", "text": "STATE LAKE", "lit": "bulbs"},
+  {"k": "sign", "text": "STATE LAKE", "form": "roof", "x": 28.7, "z": 9.6, "y": 13.4, "h": 1.1, "face": "S", "col": "neon", "lit": "neon"}
+ ],
+ "description": "Rapp and Rapp's vaudeville and picture house of 1919, by 1950 a film theatre, inside a twelve-storey office block faced in white terra cotta. Pairs of windows between plain piers, a top storey between two cornices, fluted pilasters and a broad flat arch below; the marquee and a tall steel sign frame hang over State Street. The 'L' station stands before its Lake Street front.",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:Theatres,_State_Street,_Chicago_(51158083936).jpg (about 1947: the marquee, the sign frame over it, the white front)",
+  "https://commons.wikimedia.org/wiki/File:1949-CM02002_(3552977398).jpg (colour slide, December 1949: red marquee and yellow bulbs)",
+  "https://commons.wikimedia.org/wiki/File:Chicago_Theatre,_Downtown_Chicago,_Illinois_(2519937599).jpg (2003, the whole State Street front: 11 bays, all storeys, both cornices)",
+  "https://commons.wikimedia.org/wiki/File:State_Lake.jpg (from the 'L' platform: 10 bays on Lake Street)",
+  "https://commons.wikimedia.org/wiki/File:Orange-Green-Purple-Pink_Line_platform_at_State-Lake.jpg (squarely on, from the platform: storey height against bay width, window sizes)",
+  "https://commons.wikimedia.org/wiki/File:WLS-TV_WMVP_Studios_%26_Gene_Siskel_Film_Center.jpg (the base: pilasters, the theatre's flat arch over three bays, the entrance arch)",
+  "https://commons.wikimedia.org/wiki/File:State_Lake_Theater_Chicago.jpg (1975: marquee on State Street)",
+  "National Register nomination, Loop Retail Historic District, no. 2; insurance map of 1927 (12 and 13 storeys, the theatre lower behind)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (all roof levels)"
+ ],
+ "measured": [
+  "roof 46.8 m, cornice about 47.7 m, roof houses 51.5, 53.1 and 54.8 m, theatre roof 20.3 to 22.7 m, stage 24.4 and 27.7 m over the State Street sidewalk (180.9 m NAVD88; lidar 2022); wings 20 m (State Street) and 16 m (Lake Street) deep (lidar)",
+  "State Street front 11 bays, Lake Street front 10 bays, two windows in each (counted on the photographs)",
+  "12 storeys: two in the base, one between belts, eight plain, one between the cornices (counted)",
+  "bays of 4.9 m, storeys of 3.42 m, windows 1.6 by 2.15 m, 0.54 m apart (from the square-on photograph, scaled on the front's 54.9 m)",
+  "the theatre's arch spans the third to fifth bays from the south, the office entrance is the eighth (counted)"
+ ],
+ "estimated": [
+  "heights within the base: 5.5 and 4.45 m, the storey between belts 4.05 m",
+  "marquee 14.6 m long, 2.9 m high, 6 m out, 4 m over the walk; the sign frame's letters 1.1 m high with their foot at 13.4 m (from the 1947 view)"
+ ],
+ "assumed": [
+  "back and court windows by rule",
+  "the roof houses as today",
+  "the west wall over the lower neighbours has few windows"
+ ],
+ "since_1950": "television studios inside, satellite and cooling plant on the roof, the news screens on State Street; the marquee and the sign frame are gone",
+ "later": [124873944, 144846553, 1176482809],
+ "seen": "its Lake Street front from trains and from the State-Lake platforms a few metres away, the State Street front from the station and the curve",
+ "special": [
+  "the marquee is wedge-shaped, with the theatre's name and the film also on its north and south sides",
+  "over the marquee an open steel frame about 6 m wide and 7 m high (7.5 to 14.5 m up) stood square to the front, the theatre's name on top and the film's name under it in letters, to be read from the south",
+  "the ground floor pilasters are fluted, with composite capitals at the second storey's head"
+ ]
+}

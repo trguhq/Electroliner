@@ -1,0 +1,104 @@
+{
+ "slug": "commonwealth_avenue_east_works",
+ "class": "stand-in",
+ "part_of": "chicago_hardware_foundry",
+ "name": "Works east of Commonwealth Avenue, North Chicago",
+ "name_today": null,
+ "address": "Commonwealth Avenue, east side, North Chicago",
+ "lat": 42.31684,
+ "lon": -87.845956,
+ "turn": 0.0,
+ "coord_basis": "the 2007 lidar surface and the 1946 air photograph",
+ "year": null,
+ "demolished": "most of it by 2007",
+ "storeys": 3,
+ "height_m": 12.4,
+ "colours": {"brick": [0.44, 0.3, 0.24], "tar": [0.24, 0.24, 0.24]},
+ "masses": [
+  {
+   "id": "tall",
+   "rect": [-40.5, -70.0, -26.5, -4.0],
+   "y0": 0,
+   "y1": 12.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 12.0, "col": "tar"},
+   "faces": {
+    "W": [{"n": 3, "h": 4.0, "row": [{"bays": 13, "win": 1}], "w": 2.4, "sill": 0.9, "head": 3.2, "rec": 0.14, "glass": "loft"}],
+    "E": [{"n": 3, "h": 4.0, "row": [{"bays": 13, "win": 1}], "w": 2.4, "sill": 0.9, "head": 3.2, "rec": 0.14, "glass": "loft"}],
+    "N": [{"n": 3, "h": 4.0, "row": [{"bays": 3, "win": 1}], "w": 2.4, "sill": 0.9, "head": 3.2, "rec": 0.14, "glass": "loft"}],
+    "S": [{"n": 3, "h": 4.0, "row": [{"bays": 3, "win": 1}], "w": 2.4, "sill": 0.9, "head": 3.2, "rec": 0.14, "glass": "loft"}]
+   }
+  },
+  {
+   "id": "machine_hall",
+   "rect": [-39.5, 37.0, 9.0, 58.3],
+   "y0": 0,
+   "y1": 8.4,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 11.8, "ridge": "x", "over": 0.2, "col": "tar"},
+   "faces": {
+    "W": [{"n": 2, "h": 4.1, "row": [{"bays": 4, "win": 1}], "w": 2.4, "sill": 0.9, "head": 3.3, "rec": 0.14, "glass": "loft"}],
+    "S": [{"n": 2, "h": 4.1, "row": [{"bays": 10, "win": 1}], "w": 2.6, "sill": 0.9, "head": 3.3, "rec": 0.14, "glass": "loft"}],
+    "N": [{"n": 2, "h": 4.1, "row": [{"bays": 10, "win": 1}], "w": 2.6, "sill": 0.9, "head": 3.3, "rec": 0.14, "glass": "loft"}],
+    "E": [{"kind": "blank", "n": 1, "h": 8.4}]
+   }
+  },
+  {
+   "id": "west_bay",
+   "rect": [-40.0, 7.0, -17.0, 37.0],
+   "y0": 0,
+   "y1": 3.8,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 6.6, "ridge": "z", "over": 0.2, "col": "tar"},
+   "faces": {"W": [{"n": 1, "h": 3.8, "row": [{"bays": 7, "win": 1}], "w": 2.2, "sill": 0.9, "head": 3.0, "rec": 0.14, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 3.8}]}
+  },
+  {"id": "middle_bay", "rect": [-17.0, 7.0, 9.0, 37.0], "y0": 0, "y1": 5.0, "wall": "brick", "roof": {"kind": "flat", "deck": 4.7, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.0}]}},
+  {
+   "id": "east_bay",
+   "rect": [22.5, 37.0, 47.0, 58.3],
+   "y0": 0,
+   "y1": 7.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 7.3, "col": "tar"},
+   "faces": {
+    "E": [{"n": 2, "h": 3.7, "row": [{"bays": 5, "win": 1}], "w": 2.2, "sill": 0.9, "head": 2.9, "rec": 0.14, "glass": "loft"}],
+    "S": [{"n": 2, "h": 3.7, "row": [{"bays": 6, "win": 1}], "w": 2.2, "sill": 0.9, "head": 2.9, "rec": 0.14, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 7.6}]
+   }
+  },
+  {"id": "link", "rect": [9.0, 37.5, 22.5, 58.0], "y0": 0, "y1": 5.4, "wall": "brick", "roof": {"kind": "flat", "deck": 5.1, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.4}]}},
+  {
+   "id": "shed_a",
+   "rect": [-26.4, -46.0, 33.0, -30.0],
+   "y0": 0,
+   "y1": 4.4,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 7.0, "ridge": "x", "over": 0.2, "col": "tar"},
+   "faces": {
+    "E": [{"n": 1, "h": 4.4, "row": [{"bays": 3, "win": 1}], "w": 2.0, "sill": 0.9, "head": 3.6, "rec": 0.14, "glass": "loft"}],
+    "N": [{"n": 1, "h": 4.4, "row": [{"bays": 12, "win": 1}], "w": 2.2, "sill": 0.9, "head": 3.6, "rec": 0.14, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 4.4}]
+   }
+  },
+  {"id": "shed_b", "rect": [-22.0, -28.0, 10.0, -13.0], "y0": 0, "y1": 4.8, "wall": "brick", "roof": {"kind": "flat", "deck": 4.5, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.8}]}},
+  {
+   "id": "shed_c",
+   "rect": [11.0, -26.0, 29.0, 0.0],
+   "y0": 0,
+   "y1": 4.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 3.9, "col": "tar"},
+   "faces": {"E": [{"n": 1, "h": 4.2, "row": [{"bays": 5, "win": 1}], "w": 2.0, "sill": 0.9, "head": 3.4, "rec": 0.14, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 4.2}]}
+  },
+  {"id": "shed_d", "rect": [-26.4, -12.0, 9.0, 1.0], "y0": 0, "y1": 4.2, "wall": "brick", "roof": {"kind": "flat", "deck": 3.9, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.2}]}}
+ ],
+ "things": [],
+ "description": "The works between Commonwealth Avenue and the North Shore Line's curve, opposite the hardware foundry: a long three-storey brick block on the avenue, a high gabled machine hall to its south and low sheds behind, towards the track.",
+ "sources": ["Lake County lidar surface 2007 (IL_Lake_DSM_2007)", "air photographs 1946 and 1961 (IL_Lake_1946, IL_Lake_1961)"],
+ "measured": ["the machine hall 48.5 x 21.3 m, eaves 8.4, ridge 11.8 m; the bays north of it 4.7-6.6 m; the east bay 7.3 m (2007 lidar)", "the outlines of the rest on the 1946 photograph"],
+ "estimated": ["the block on the avenue about 12 m high, three storeys, from the width of wall and shadow beside it in 1946 and 1961", "the sheds, 4-7 m"],
+ "assumed": ["windows by rule", "its owner is not known: the scan counted it to the hardware foundry, whose own engraving shows only the avenue's west side"],
+ "since_1950": "nothing found",
+ "seen": "from the train on the curve, 60-120 m away: the sheds and the gabled hall in front, the three-storey block over them",
+ "special": ["stands in for the plain blocks traced from the 1946 photograph on the same ground"]
+}

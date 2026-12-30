@@ -1,0 +1,334 @@
+{
+ "slug": "marshall_field_evanston",
+ "class": "detailed",
+ "name": "Marshall Field & Company, Evanston",
+ "name_today": "Evanston Galleria",
+ "address": "Church Street and Sherman Avenue, Evanston (807 Church Street)",
+ "lat": 42.04868,
+ "lon": -87.68243,
+ "turn": -0.7,
+ "coord_basis": "OpenStreetMap way 42708764, checked on the 2022 lidar surface",
+ "year": 1929,
+ "demolished": null,
+ "storeys": 5,
+ "height_m": 25.2,
+ "colours": {"stone": [0.64, 0.61, 0.53], "bronze": [0.27, 0.28, 0.24], "slate": [0.33, 0.35, 0.32], "brick": [0.52, 0.42, 0.32], "copper": [0.36, 0.46, 0.39], "gravel": [0.45, 0.44, 0.42]},
+ "masses": [
+  {
+   "id": "body",
+   "poly": [[-31.1, -8.8], [24.0, -8.8], [24.0, -11.7], [34.55, -11.7], [34.55, 12.5], [-31.1, 12.5]],
+   "y0": 0,
+   "y1": 20.3,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 19.7, "col": "gravel"},
+   "faces": {
+    "4": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.55,
+      "sill": 0.55,
+      "head": 4.4,
+      "wall": "stone",
+      "pier": 0.1,
+      "row": [
+       {"wall": 0.95},
+       {"bays": 1, "bay": 1.9, "win": 1},
+       {"wall": 4.6},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.89},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 5.13},
+       {"bays": 1, "bay": 1.9, "win": 1},
+       {"wall": 0.95}
+      ],
+      "door": [0, 2, 8, 10]
+     },
+     {"kind": "blank", "n": 1, "h": 0.75, "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {
+      "n": 3,
+      "h": 4.05,
+      "row": [
+       {"wall": 1.375},
+       {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05},
+       {"wall": 5.225},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.29},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 5.755},
+       {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05},
+       {"wall": 1.375}
+      ],
+      "sill": 1.6,
+      "head": 3.88,
+      "rec": 0.22,
+      "span": "bronze",
+      "wall": "stone",
+      "glass": "store"
+     },
+     {"kind": "blank", "n": 1, "h": 2.65, "wall": "stone", "course": {"h": 0.5, "out": 0.28, "col": "stone"}}
+    ],
+    "3": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.55,
+      "sill": 0.55,
+      "head": 4.4,
+      "wall": "stone",
+      "pier": 0.1,
+      "row": [
+       {"wall": 0.6},
+       {"bays": 1, "bay": 1.9, "win": 1},
+       {"wall": 1.3},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.95},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 1.95},
+       {"bays": 1, "bay": 3.9, "win": 1},
+       {"wall": 2.2},
+       {"bays": 1, "bay": 1.9, "win": 1},
+       {"wall": 0.7}
+      ],
+      "door": [0, 2, 4]
+     },
+     {"kind": "blank", "n": 1, "h": 0.75, "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {
+      "n": 3,
+      "h": 4.05,
+      "row": [
+       {"wall": 1.025},
+       {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05},
+       {"wall": 1.925},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.35},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.35},
+       {"bays": 1, "bay": 3.5, "win": 3, "w": 1.05, "gap": 0.17},
+       {"wall": 2.825},
+       {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05},
+       {"wall": 1.125}
+      ],
+      "sill": 1.6,
+      "head": 3.88,
+      "rec": 0.22,
+      "span": "bronze",
+      "wall": "stone",
+      "glass": "store"
+     },
+     {"kind": "blank", "n": 1, "h": 2.65, "wall": "stone", "course": {"h": 0.5, "out": 0.28, "col": "stone"}}
+    ],
+    "5": [
+     {"kind": "blank", "n": 1, "h": 5.3, "wall": "stone"},
+     {"n": 3, "h": 4.05, "row": [{"wall": 1.2}, {"bays": 4, "win": 1}, {"wall": 1.2}], "w": 1.2, "sill": 1.6, "head": 3.8, "wall": "stone", "glass": "store"},
+     {"kind": "blank", "n": 1, "h": 2.35, "wall": "stone", "course": {"h": 0.5, "out": 0.2, "col": "stone"}}
+    ],
+    "0": [{"kind": "blank", "n": 1, "h": 5.3}, {"n": 3, "h": 4.05, "row": [{"bays": 9, "win": 1}], "w": 1.6, "sill": 1.4, "head": 3.6, "glass": "store"}],
+    "1": [{"kind": "blank", "n": 1, "h": 20.0}],
+    "2": [{"kind": "blank", "n": 1, "h": 20.0}]
+   }
+  },
+  {"id": "mansard", "rect": [-25.2, -8.3, 28.8, 12.1], "y0": 19.7, "y1": 20.15, "wall": "stone", "roof": {"kind": "mansard", "top": 25.0, "col": "slate"}, "faces": {"*": []}},
+  {"id": "mansard_e", "rect": [18.0, -8.2, 34.1, 10.1], "y0": 19.7, "y1": 20.15, "wall": "stone", "roof": {"kind": "mansard", "top": 25.05, "col": "slate"}, "faces": {"*": []}},
+  {"id": "mansard_w", "rect": [-30.6, -0.8, -14.0, 8.3], "y0": 19.7, "y1": 20.15, "wall": "stone", "roof": {"kind": "mansard", "top": 25.05, "col": "slate"}, "faces": {"*": []}},
+  {"id": "party", "rect": [-31.0, -8.7, 24.1, -0.85], "y0": 19.7, "y1": 24.2, "wall": "brick", "roof": {"kind": "flat", "deck": 23.8, "col": "gravel"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.5}]}},
+  {
+   "id": "stair",
+   "rect": [24.1, -11.6, 28.4, -6.5],
+   "y0": 19.7,
+   "y1": 25.3,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 24.2, "col": "gravel"},
+   "faces": {"N": [{"n": 1, "h": 5.6, "row": [{"wall": 0.4}, {"bays": 1, "bay": 1.3, "win": 1, "w": 1.2}, {"wall": 2.6}], "sill": 1.0, "head": 3.0, "glass": "store"}]}
+  },
+  {
+   "id": "penthouse",
+   "rect": [-30.4, -8.7, 11.5, -0.9],
+   "y0": 23.8,
+   "y1": 28.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 27.5, "col": "gravel"},
+   "cornice": {"h": 0.9, "out": 0.18, "col": "stone"},
+   "faces": {
+    "E": [{"n": 1, "h": 4.3, "row": [{"bays": 1, "win": 1}], "w": 1.3, "sill": 0.9, "head": 3.0, "glass": "dark"}],
+    "N": [{"n": 1, "h": 4.3, "row": [{"bays": 7, "win": 1}], "w": 1.1, "sill": 1.0, "head": 2.6, "glass": "dark"}],
+    "S": "=N",
+    "W": "=E"
+   }
+  },
+  {
+   "id": "ds0",
+   "rect": [-23.2, 10.3, -20.2, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds1",
+   "rect": [-17.41, 10.3, -14.41, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds2",
+   "rect": [-11.62, 10.3, -8.62, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds3",
+   "rect": [-5.83, 10.3, -2.83, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds4",
+   "rect": [-0.04, 10.3, 2.96, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds5",
+   "rect": [5.75, 10.3, 8.75, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds6",
+   "rect": [11.54, 10.3, 14.54, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds7",
+   "rect": [17.33, 10.3, 20.33, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "ds8",
+   "rect": [23.12, 10.3, 26.12, 12.42],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "z", "over": 0.0, "col": "stone"},
+   "faces": {"S": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "de0",
+   "rect": [32.4, 5.25, 34.47, 8.25],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "x", "over": 0.0, "col": "stone"},
+   "faces": {"E": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "de1",
+   "rect": [32.4, -0.6, 34.47, 2.4],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "x", "over": 0.0, "col": "stone"},
+   "faces": {"E": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  },
+  {
+   "id": "de2",
+   "rect": [32.4, -6.45, 34.47, -3.45],
+   "y0": 19.9,
+   "y1": 22.7,
+   "wall": "stone",
+   "roof": {"kind": "gable", "top": 23.75, "ridge": "x", "over": 0.0, "col": "stone"},
+   "faces": {"E": [{"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.45, "sill": 0.25, "head": 2.45, "rec": 0.2, "glass": "store"}]}
+  }
+ ],
+ "things": [
+  {"k": "clock", "on": ["body", "3"], "s": 0.35, "y": 7.0, "d": 1.25, "lit": "yes", "form": "bracket", "col": "bronze"},
+  {"k": "canopy", "on": ["body", "3"], "s0": 8.6, "s1": 14.6, "y": 3.4, "h": 0.55, "out": 3.0, "col": "copper"},
+  {"k": "canopy", "on": ["body", "4"], "s0": 46.93, "s1": 52.93, "y": 3.4, "h": 0.55, "out": 3.0, "col": "copper"},
+  {"k": "canopy", "on": ["body", "4"], "s0": 12.19, "s1": 18.19, "y": 3.4, "h": 0.55, "out": 3.0, "col": "copper"},
+  {"k": "flagpole", "x": 31.5, "z": 1.0, "y": 25.0, "h": 9.0, "col": [0.75, 0.74, 0.7]}
+ ],
+ "description": "Marshall Field's Evanston store by Graham, Anderson, Probst & White, opened in November 1929: four storeys of grey limestone with tall window strips whose panels are of patterned metal, a slate mansard with stone dormers over a row of brackets, and a copper cresting along every roof edge; plain corner bays, copper canopies over the doors, awnings, and on the Sherman Avenue corner the four-faced clock like those on State Street. A long brick penthouse stands on the back of the roof.",
+ "sources": [
+  "https://www.flickr.com/photos/eridony/6155817249 , https://www.flickr.com/photos/stevenm_61/39134380174 , https://www.flickr.com/photos/warrenlemay/54922560073 (both street fronts; the Sherman Avenue front square on)",
+  "https://cinematreasures.org/theaters/418/photos no. 322799 (June 1944, from the north-east: the north side, the penthouse, the clock, the awnings, the dark window panels)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "1938 and 1988 air photographs (IL_Cook_1938_39, IL_CUA_1988)",
+  "OpenStreetMap way 42708764",
+  "https://structurae.net/structures/evanston-galleria"
+ ],
+ "measured": [
+  "plan 65.65 x 21.3 m, 24.2 m wide on Sherman Avenue; wall heads 20.3 m, mansard crest 25.0-25.4 m, roof deck 23.8 m, the dormers one by one (lidar)",
+  "counted: Church Street nine bays 5.79 m apart between two corner bays, Sherman Avenue three bays between two corner bays; in each bay three storeys of a wide window between two narrow ones; one window a storey in the corner bays; a dormer over every bay, nine and three",
+  "sills 6.9, 10.9, 15.0 m, heads 9.1, 13.35, 17.2 m, belt course 5.3 m (the Sherman Avenue front, solved on its lidar corners, about 0.2 m)",
+  "the penthouse's top in 1944: 28.1 m (the 1944 photograph solved on the lidar); today's 31.8 m came later"
+ ],
+ "estimated": ["the penthouse's length: a dark strip 42 m long on the 1938 photograph, as long as today's"],
+ "assumed": [
+  "the window panels dark bronze-brown in 1950 (dark in 1944; green today)",
+  "the west end and the back: windows by rule, no photograph found; the lidar shows the mansard returning along the west end",
+  "the penthouse's side windows"
+ ],
+ "since_1950": "the penthouse was raised by a storey, to 31.8 m, when the store became flats and shops in the late 1980s; the brown building joined to its west end",
+ "later": [183084815, 680354668],
+ "seen": "from the 'L' 100 m west, over low shops: its west end, the penthouse and the mansard; from the Church Street bridge the whole Church Street front",
+ "special": [
+  "A copper cresting of upright leaves 0.45 m high runs along the mansard's top edge and on the corner bays' parapets; it shows as a toothed line against the sky.",
+  "The mansard is steeper than the kit's: 1.3 m back in 5 m of height, set 0.4 m behind the wall. The mansards here are three over the plan of a cross: long, east and west ends.",
+  "The dormers have low curved heads and scrolled sides, 3.0 m wide, 3.9 m high, their fronts flush with the wall below; under the eaves between them, groups of small brackets.",
+  "Striped awnings over the show windows in 1944. The bronze clock on the south-east corner has four faces, is a cube of about 1.5 m hung from an arm, its middle 7 m up.",
+  "The Varsity Theatre stands against its north side at Sherman Avenue."
+ ]
+}

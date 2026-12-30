@@ -1,0 +1,211 @@
+{
+ "slug": "crab_tree_farm",
+ "class": "detailed",
+ "name": "Crab Tree Farm",
+ "name_today": "Crab Tree Farm",
+ "address": "982 Sheridan Road, Lake Bluff",
+ "lat": 42.288,
+ "lon": -87.8447,
+ "turn": 0.0,
+ "coord_basis": "the 2017 lidar surface of Lake County (IL_Lake_DSM_2017) and the 2015 air photograph; this point is 2.2 m west of the main barn's west wall, 7.8 m north of the clock tower's axis",
+ "year": 1911,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 17.5,
+ "colours": {"white": [0.8, 0.78, 0.71], "tile": [0.43, 0.24, 0.18], "dome": [0.36, 0.31, 0.28], "dark": [0.26, 0.21, 0.19], "green": [0.22, 0.27, 0.22], "boards": [0.52, 0.5, 0.46], "steel": [0.66, 0.67, 0.67]},
+ "masses": [
+  {
+   "id": "barn",
+   "rect": [2.15, -16.9, 14.95, 33.1],
+   "y0": 0,
+   "y1": 2.8,
+   "wall": "white",
+   "roof": {"kind": "gable", "top": 9.75, "ridge": "z", "over": 0.55, "col": "tile"},
+   "faces": {
+    "W": [{"n": 1, "h": 2.8, "row": [{"bays": 5, "bay": 4.4, "win": 1}, {"wall": 6.4}, {"bays": 5, "bay": 4.32, "win": 1}], "w": 1.6, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "E": [{"n": 1, "h": 2.8, "row": [{"bays": 14, "win": 1}], "w": 1.2, "sill": 1.2, "head": 2.2, "rec": 0.15, "glass": "dark"}],
+    "*": [{"n": 1, "h": 2.8, "row": [{"wall": 1.2}, {"bays": 2, "bay": 2.2, "win": 1}, {"wall": 1.6}, {"bays": 2, "bay": 2.2, "win": 1}, {"wall": 1.2}], "w": 1.1, "sill": 1.0, "head": 2.2, "rec": 0.15, "glass": "dark"}]
+   }
+  },
+  {"id": "front", "rect": [2.25, 4.6, 10.0, 11.0], "y0": 2.0, "y1": 9.95, "wall": "white", "roof": {"kind": "gable", "top": 12.4, "ridge": "x", "over": 0.15, "col": "tile"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 7.95}]}},
+  {"id": "tower", "rect": [2.05, 5.4, 6.75, 10.2], "y0": 0, "y1": 11.8, "wall": "white", "roof": {"kind": "flat", "deck": 11.8}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 11.8}]}},
+  {
+   "id": "belfry",
+   "poly": [[2.95, 5.4], [5.85, 5.4], [6.75, 6.3], [6.75, 9.3], [5.85, 10.2], [2.95, 10.2], [2.05, 9.3], [2.05, 6.3]],
+   "y0": 11.8,
+   "y1": 15.25,
+   "wall": "white",
+   "roof": {"kind": "flat", "deck": 15.2},
+   "cornice": {"h": 0.7, "out": 0.32, "col": "green"},
+   "faces": {
+    "0": [{"kind": "open", "n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 1.77, "sill": 0.9, "head": 2.7, "arch": "segment"}],
+    "2": "=0",
+    "4": "=0",
+    "6": "=0",
+    "*": [{"kind": "open", "n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 0.35, "sill": 0.9, "head": 2.65, "arch": "round"}]
+   }
+  },
+  {
+   "id": "portal",
+   "rect": [1.3, 4.05, 2.35, 11.55],
+   "y0": 0,
+   "y1": 4.75,
+   "wall": "white",
+   "roof": {"kind": "flat", "deck": 4.6},
+   "cornice": {"h": 0.25, "out": 0.08, "col": "white"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.75}]}
+  },
+  {
+   "id": "loft_door",
+   "rect": [10.0, 5.6, 13.4, 9.6],
+   "y0": 2.0,
+   "y1": 6.65,
+   "wall": "white",
+   "roof": {"kind": "flat", "deck": 6.6, "col": "tile"},
+   "faces": {"E": [{"n": 1, "h": 4.65, "row": [{"bays": 1, "win": 2}], "w": 1.0, "sill": 2.2, "head": 4.0, "glass": "dark"}], "*": [{"kind": "blank", "n": 1, "h": 4.6}]}
+  },
+  {
+   "id": "side_nw",
+   "rect": [-54.2, -25.7, -31.8, -16.9],
+   "y0": 0,
+   "y1": 2.95,
+   "wall": "white",
+   "roof": {"kind": "gable", "top": 7.75, "ridge": "x", "over": 0.55, "col": "tile"},
+   "faces": {
+    "N": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "S": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "E": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}],
+    "W": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}]
+   }
+  },
+  {
+   "id": "side_ne",
+   "rect": [-25.9, -25.7, -3.7, -16.9],
+   "y0": 0,
+   "y1": 2.95,
+   "wall": "white",
+   "roof": {"kind": "gable", "top": 7.7, "ridge": "x", "over": 0.55, "col": "tile"},
+   "faces": {
+    "N": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "S": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "E": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}],
+    "W": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}]
+   }
+  },
+  {
+   "id": "side_sw",
+   "rect": [-54.2, 32.5, -31.8, 41.3],
+   "y0": 0,
+   "y1": 2.95,
+   "wall": "white",
+   "roof": {"kind": "gable", "top": 7.6, "ridge": "x", "over": 0.55, "col": "tile"},
+   "faces": {
+    "N": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "S": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "E": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}],
+    "W": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}]
+   }
+  },
+  {
+   "id": "side_se",
+   "rect": [-25.9, 32.5, -4.2, 41.3],
+   "y0": 0,
+   "y1": 2.95,
+   "wall": "white",
+   "roof": {"kind": "gable", "top": 7.6, "ridge": "x", "over": 0.55, "col": "tile"},
+   "faces": {
+    "N": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "S": [{"n": 1, "h": 2.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.1, "head": 2.3, "rec": 0.15, "glass": "dark"}],
+    "E": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}],
+    "W": [{"n": 1, "h": 2.9, "row": [{"wall": 0.9}, {"bays": 2, "win": 1}, {"wall": 0.9}], "w": 1.0, "sill": 0.9, "head": 2.2, "rec": 0.15, "glass": "dark"}]
+   }
+  },
+  {"id": "silo_house", "rect": [5.4, 45.1, 11.4, 48.9], "y0": 0, "y1": 9.9, "wall": "white", "roof": {"kind": "gable", "top": 11.75, "ridge": "x", "over": 0.2, "col": "tile"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 9.9}]}},
+  {
+   "id": "shed_1940s",
+   "rect": [34.6, -30.0, 54.0, -22.6],
+   "y0": 0,
+   "y1": 2.6,
+   "wall": "boards",
+   "roof": {"kind": "gable", "top": 4.2, "ridge": "x", "over": 0.3, "col": "dark"},
+   "faces": {"S": [{"kind": "garage", "n": 1, "h": 2.6, "row": [{"bays": 6, "win": 1}]}], "*": [{"kind": "blank", "n": 1, "h": 2.6}]}
+  }
+ ],
+ "things": [
+  {"k": "box", "rect": [7.925, -10.425, 9.175, -9.175], "y0": 8.6, "y1": 10.85, "col": "white"},
+  {"k": "spire", "x": 8.55, "z": -9.8, "y0": 10.85, "y1": 11.7, "d": 1.938, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [7.925, -2.225, 9.175, -0.975], "y0": 8.6, "y1": 10.85, "col": "white"},
+  {"k": "spire", "x": 8.55, "z": -1.6, "y0": 10.85, "y1": 11.7, "d": 1.938, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [7.925, 16.375, 9.175, 17.625], "y0": 8.6, "y1": 10.85, "col": "white"},
+  {"k": "spire", "x": 8.55, "z": 17.0, "y0": 10.85, "y1": 11.7, "d": 1.938, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [7.925, 25.175, 9.175, 26.425], "y0": 8.6, "y1": 10.85, "col": "white"},
+  {"k": "spire", "x": 8.55, "z": 25.8, "y0": 10.85, "y1": 11.7, "d": 1.938, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-49.75, -21.85, -48.65, -20.75], "y0": 6.75, "y1": 8.5, "col": "white"},
+  {"k": "spire", "x": -49.2, "z": -21.3, "y0": 8.5, "y1": 9.25, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-36.75, -21.85, -35.65, -20.75], "y0": 6.75, "y1": 8.5, "col": "white"},
+  {"k": "spire", "x": -36.2, "z": -21.3, "y0": 8.5, "y1": 9.25, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-21.35, -21.85, -20.25, -20.75], "y0": 6.7, "y1": 8.45, "col": "white"},
+  {"k": "spire", "x": -20.8, "z": -21.3, "y0": 8.45, "y1": 9.2, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-8.75, -21.85, -7.65, -20.75], "y0": 6.7, "y1": 8.45, "col": "white"},
+  {"k": "spire", "x": -8.2, "z": -21.3, "y0": 8.45, "y1": 9.2, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-49.75, 36.35, -48.65, 37.45], "y0": 6.6, "y1": 8.35, "col": "white"},
+  {"k": "spire", "x": -49.2, "z": 36.9, "y0": 8.35, "y1": 9.1, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-36.55, 36.35, -35.45, 37.45], "y0": 6.6, "y1": 8.35, "col": "white"},
+  {"k": "spire", "x": -36.0, "z": 36.9, "y0": 8.35, "y1": 9.1, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-21.25, 36.35, -20.15, 37.45], "y0": 6.6, "y1": 8.35, "col": "white"},
+  {"k": "spire", "x": -20.7, "z": 36.9, "y0": 8.35, "y1": 9.1, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "box", "rect": [-8.45, 36.35, -7.35, 37.45], "y0": 6.6, "y1": 8.35, "col": "white"},
+  {"k": "spire", "x": -7.9, "z": 36.9, "y0": 8.35, "y1": 9.1, "d": 1.705, "sides": 4, "col": "dark"},
+  {"k": "stack", "x": 4.1, "z": 47.3, "y0": 0, "y1": 10.3, "d0": 4.8, "d1": 4.8, "col": "white"},
+  {"k": "spire", "x": 4.1, "z": 47.3, "y0": 10.3, "y1": 13.1, "d": 5.4, "sides": 16, "col": "tile"},
+  {"k": "box", "rect": [3.65, 44.5, 5.05, 46.2], "y0": 10.0, "y1": 12.4, "col": "white"},
+  {"k": "spire", "x": 4.35, "z": 45.35, "y0": 12.4, "y1": 13.4, "d": 1.9, "sides": 4, "col": "tile"},
+  {"k": "stack", "x": 12.7, "z": 47.3, "y0": 0, "y1": 10.3, "d0": 4.8, "d1": 4.8, "col": "white"},
+  {"k": "spire", "x": 12.7, "z": 47.3, "y0": 10.3, "y1": 13.1, "d": 5.4, "sides": 16, "col": "tile"},
+  {"k": "box", "rect": [12.25, 44.5, 13.65, 46.2], "y0": 10.0, "y1": 12.4, "col": "white"},
+  {"k": "spire", "x": 12.95, "z": 45.35, "y0": 12.4, "y1": 13.4, "d": 1.9, "sides": 4, "col": "tile"},
+  {"k": "dome", "x": 4.4, "z": 7.8, "y0": 15.25, "y1": 17.25, "d": 4.0, "sides": 8, "col": "dome"},
+  {"k": "finial", "x": 4.4, "z": 7.8, "y": 17.2, "h": 0.25, "col": "dark"},
+  {"k": "clock", "on": ["tower", "W"], "s": 2.4, "y": 10.07, "d": 1.77, "lit": false, "form": "wall"},
+  {"k": "arch", "on": ["tower", "W"], "s": 2.4, "w": 2.7, "y0": 4.8, "y1": 6.75, "form": "flat", "deep": 0.2, "col": "green", "fill": "glass"},
+  {"k": "arch", "on": ["tower", "W"], "s": 2.4, "w": 1.75, "y0": 4.8, "y1": 7.75, "form": "round", "deep": 0.2, "col": "green", "fill": "glass"},
+  {"k": "arch", "on": ["portal", "W"], "s": 3.75, "w": 3.3, "y0": 0.05, "y1": 3.3, "form": "round", "deep": 0.45, "col": "white", "fill": "door"},
+  {"k": "stack", "x": 29.8, "z": -24.0, "y0": 0, "y1": 3.4, "d0": 4.8, "d1": 4.8, "col": "steel"},
+  {"k": "spire", "x": 29.8, "z": -24.0, "y0": 3.4, "y1": 4.6, "d": 5.0, "sides": 16, "col": "steel"},
+  {"k": "arch", "on": ["side_nw", "W"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_nw", "E"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_ne", "W"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_ne", "E"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_sw", "W"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_sw", "E"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_se", "W"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["side_se", "E"], "s": 4.4, "w": 1.0, "y0": 4.0, "y1": 5.9, "form": "round", "deep": 0.1, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["barn", "N"], "s": 6.4, "w": 1.8, "y0": 4.6, "y1": 7.2, "form": "round", "deep": 0.12, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["barn", "S"], "s": 6.4, "w": 1.8, "y0": 4.6, "y1": 7.2, "form": "round", "deep": 0.12, "col": "white", "fill": "dark"}
+ ],
+ "description": "A model dairy farm of 1910-11 by Solon S. Beman, the architect of Pullman: five long white stucco buildings with steep red-tiled roofs round a green court, the main barn across its east side with a clock-and-bell tower under a small eight-sided dome, looking down the drive to the railroad, and behind its south end a pair of round silos with pointed roofs.",
+ "sources": [
+  "Lake County lidar surfaces 2017 (IL_Lake_DSM_2017, IL_Lake_DTM_2017)",
+  "air photographs 1939, 1946, 1961 and 2015 (IL_Lake_1939, _1946, _1961, _2015, Illinois State Geological Survey's server)",
+  "https://www.flickr.com/photos/zol87/48645429817 (the clock tower and barn front, square on)",
+  "https://www.flickr.com/photos/clarissasantiago/6999986388 (a side building's gable, the ridge ventilators, the tower behind)",
+  "https://crabtreefarmcollections.org/history-of-crab-tree-farm-2 (history, from the scan's notes)"
+ ],
+ "measured": [
+  "plans, ridges and slopes of the five buildings, ventilators, silos and dome (lidar 2017): barn 12.8 x 50 m under a roof 14.1 m wide, ridge 9.75 m, slope 47 degrees; side buildings 8.8 x 22.4 m, ridges 7.6-7.75 m; cross gable 12.4 m; silos' cones 13.1 m; dome 17.1-17.3 m",
+  "the front from photograph 48645429817 at 27.7 px a metre (scaled on the ridge, the eaves and the dome): portal block 7.5 x 4.7 m with a door 3.3 m wide and high; upper wall 6.4 m wide with shoulders at 10.0 m; tower 4.7 m wide; clock 1.77 m across at 10.1 m; bell openings 1.77 m wide, 12.7-14.5 m; cornice 14.5-15.3 m; three-part window 2.7 m wide, 4.8-7.8 m",
+  "counted on the 2015 air photograph: four ventilators on the barn's ridge, two on each side building's",
+  "windows 1.6 m wide, 4.4 m apart, on either side of the portal (photograph)"
+ ],
+ "estimated": ["the shed and the round bin north-east of the barn, from the 1946 photograph (their heights from their shadows)"],
+ "assumed": ["the side buildings' windows and the barn's back and ends, by rule", "the shed of the 1940s still there in 1950: it stood in 1946 and was gone by 1961", "roof tiles as red as in 2019, a little darker"],
+ "since_1950": "the red-roofed building north-east of the barn and the greenhouse and houses north of the court (none on the 1961 photograph) are left out",
+ "seen": "the whole west side of the court from the train, 150-210 m away past the trees of Sheridan Road: the tower on its axis, the gables of the two western side buildings on either hand",
+ "special": [
+  "dark green shutters 0.65 m wide on either side of every window of the barn's front",
+  "a big bronze bell hangs in the belfry, sky behind it",
+  "each silo's roof has a small gabled hoist-house on its north side",
+  "two white cottages stand between the court and the road (at x -100..-88, z -22..-11 and x -93..-88, z 27..34 in this frame) and are not in this file",
+  "a green oval in the court, 50 x 37 m, a gravel drive round it and one from Sheridan Road on the tower's axis"
+ ]
+}

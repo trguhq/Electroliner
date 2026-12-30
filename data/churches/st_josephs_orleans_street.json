@@ -1,0 +1,231 @@
+{
+ "name": "St. Joseph's Church (Orleans Street)",
+ "centre_offset_m": [
+  0,
+  0
+ ],
+ "front": 269.45,
+ "style": "gothic",
+ "body": {
+  "L": 44.0,
+  "W": 21.4,
+  "eave": 13.1,
+  "rise": 11.4,
+  "nave_w": 10.6,
+  "clerestory": 0
+ },
+ "apse": {
+  "r": 6.1,
+  "h": 18.4,
+  "len": 1.0
+ },
+ "towers": [
+  {
+   "at": [
+    22.0,
+    0
+   ],
+   "w": 6.6,
+   "door": 2,
+   "stages": [
+    {
+     "h": 12.8,
+     "face": "plain",
+     "corner": "pilaster",
+     "crown": "string"
+    },
+    {
+     "h": 12.0,
+     "face": "window",
+     "n": 1,
+     "a": 3,
+     "corner": "pilaster"
+    },
+    {
+     "h": 1.3,
+     "face": "arcade",
+     "n": 10,
+     "corner": "pinnacles",
+     "a": 7.8,
+     "crown": "cornice"
+    },
+    {
+     "h": 10.3,
+     "w": 6.0,
+     "plan": "octagon",
+     "face": "louvre",
+     "n": 1,
+     "crown": "cornice"
+    },
+    {
+     "h": 2.9,
+     "w": 5.9,
+     "plan": "octagon",
+     "face": "louvre",
+     "n": 1,
+     "crown": "gablets",
+     "a": 2.0
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 18.9,
+    "w": 5.6,
+    "cross": 3.8
+   }
+  },
+  {
+   "at": [
+    -21.3,
+    -5.4
+   ],
+   "y0": 17.6,
+   "w": 1.2,
+   "stages": [
+    {
+     "h": 7.6,
+     "face": "plain",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "flat"
+   }
+  }
+ ],
+ "facade": {
+  "h": 13.1,
+  "gable": 11.4,
+  "rose_r": 0,
+  "rose_y": 0,
+  "portals": 3,
+  "portico": 0
+ },
+ "windows": {
+  "bays": 7,
+  "w": 1.7,
+  "h": 8.0,
+  "sill": 3.5,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "annex": {
+  "u": [
+   -30.7,
+   -21.9
+  ],
+  "v": [
+   5.2,
+   10.5
+  ],
+  "h": 7.2,
+  "mirror": true
+ },
+ "annex2": {
+  "u": [
+   -30.7,
+   -26.0
+  ],
+  "v": [
+   -5.2,
+   5.2
+  ],
+  "h": 6.6
+ },
+ "belfry_m": 30.5,
+ "colours": {
+  "walls": [
+   0.64,
+   0.59,
+   0.48
+  ],
+  "trim": [
+   0.74,
+   0.71,
+   0.62
+  ],
+  "roof": [
+   0.3,
+   0.31,
+   0.33
+  ],
+  "top": [
+   0.25,
+   0.27,
+   0.29
+  ],
+  "inside_walls": [
+   0.8,
+   0.68,
+   0.57
+  ],
+  "ceiling": [
+   0.86,
+   0.8,
+   0.73
+  ],
+  "floor": [
+   0.5,
+   0.36,
+   0.25
+  ]
+ },
+ "interior": "hall",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "https://icsjparish.squarespace.com/history (cornerstone 1876, finished 1878; three doors in the front as built; the outside 'modernized in 1956'; the steeple fell in 1986; an engraving-like photograph of the front about 1878)",
+  "https://johnamallin.com/project/st-joseph-church-2/ (a photograph of the whole church 'with original exterior' from an upper window to the south-west, about the 1920s, painted pale, Wheaton Franciscan Sisters; the inside today; the inside painted in 1926)",
+  "https://commons.wikimedia.org/wiki/File:Saint_Joseph_Church,_Chicago,_1913_(NBY_597).jpg (the church from the south-west across Orleans Street in 1913, sharp and upright: the steeple's heights)",
+  "https://commons.wikimedia.org/wiki/File:Chicago_cityscape_in_1950_(3552755002).jpg (the steeple standing whole in 1950, seen from the Wrigley Building over the Near North Side)",
+  "https://commons.wikimedia.org/wiki/File:Church_Curve_from_a_Loop-bound_train,_December_2018.JPG (the south side, roof and apse from the train)",
+  "Cook County lidar surface model, 2022 (Illinois State Geological Survey, IL_Cook_DSM_2022 and IL_Cook_DTM_2022): walls, roofs, the present tower's place",
+  "Cook County air photograph, 1938-39 (Illinois State Geological Survey)",
+  "OpenStreetMap way 210679253 (the outline)"
+ ],
+ "notes": "German Benedictine parish church of 1876-78 in the bend of the 'L' at Hill Street: brick with stone dressings, Gothic, a hall church under one steep slate roof, its front and steeple to the west on Orleans Street, a five-sided apse towards the 'L' with a low sacristy wrapped round it. The brick was dark with pale stone in 1913 and had been painted pale all over by about the 1920s, as it still is. In 1950 the church still had its old front and steeple: they were rebuilt plain, with a square concrete tower-head, in 1956. MEASURED (lidar, 2022): the body 44 m long and 21.4 m wide, eaves 13.1 m, ridge 24.5 m, the apse 12.2 m wide with its wall's head at 18.4 m, the sacristy 6.5 to 8 m high round it, reaching 28.2 m east of the outline's middle; the tower stands half out of the front, 3.3 m before it. COUNTED on the photographs of 1913 and the 1920s: seven tall lancet windows between buttresses along Hill Street; in the front three doorways, a window over each side door, one tall window of three lights in the tower. ESTIMATED from the same two photographs, a camera fitted to each by the measured eaves, ridge, buttresses and windows (they agree within half a metre): the tower's cornice 26.2 m and 7 m square, the eight-sided belfry's head 36.6, the upper stage's eaves 39.5, the tips of its four gables 44.4, the spire's tip 58.4, the cross's head 62.2 m. The photograph of 1950 shows the same dark spire over a pale tower. ASSUMED: the tall chimney at the apse (25 m, short today) still standing in 1950; the shade of the sooted paint; the north side like the south.",
+ "later": [
+  718976937,
+  210679268,
+  210717481
+ ],
+ "record": {
+  "slug": "st_josephs_orleans_street",
+  "class": "detailed",
+  "name": "St. Joseph's Church (Orleans Street)",
+  "name_today": "Immaculate Conception and St. Joseph Parish, St. Joseph Church",
+  "address": "1107 N. Orleans Street, at Hill Street",
+  "lat": 41.902278,
+  "lon": -87.636951,
+  "turn": 0.55,
+  "coord_basis": "OpenStreetMap way 210679253 and the lidar surface of 2022: the middle of the body (nave and aisles)",
+  "year": 1878,
+  "demolished": null,
+  "height_m": 62.2,
+  "description": "German Benedictine church of 1876-78 in the bend of the 'L' at Hill Street, its apse 9 m from the track: brick painted a pale stone colour, a steep slate roof over seven tall lancets a side, and on Orleans Street a tower with an eight-sided belfry, four sharp gables and a slate spire, 62 m to the cross. The plain front and square tower-head of today date from 1956.",
+  "since_1950": "the front, the doorways and the tower were rebuilt in 1956 (the plain tower of today, 30 m); the low parish hall north of the church; the old school site and houses about it",
+  "seen": "from both directions at the 'Church Curve' between Chicago Avenue and Sedgwick: the south side, roof and apse square to the train, the steeple beyond; the sacristy's wall 4 m from the structure",
+  "measured": [
+   "body, roofs, apse, sacristy, tower's place: lidar 2022",
+   "bays, windows, doorways, the steeple's stages: counted on the photographs of 1913 and about the 1920s"
+  ],
+  "estimated": [
+   "the steeple's heights, from two old photographs with a camera fitted to each (within about 1 m)",
+   "windows' sizes from the same"
+  ],
+  "assumed": [
+   "chimney as in 1913",
+   "colours of 1950 (sooted pale paint)",
+   "north side as the south"
+  ],
+  "special": [
+   "The upper eight-sided stage carried a round blank dial under a small gable on each slanting face, between the four great gables; a string and small lights half way up the spire; the pinnacles round the belfry stood on small gabled piers.",
+   "The apse's windows stand high (sills about 10 m, heads 16.5 m) over the sacristy's roof; the builder puts them at the nave windows' height, where the sacristy hides them.",
+   "The builder sets pinnacles on the front's corners; the real ones were plain buttresses with sloped caps.",
+   "The sacristy's roof slopes down all round from 8 m at the church to 6.5 m at its outer wall.",
+   "North of the front stood the three-storey brick rectory (painted pale like the church) and beyond it the four-storey red brick House of Providence with a hipped corner tower: not in this file."
+  ]
+ },
+ "slug": "st_josephs_orleans_street",
+ "made_by": "B"
+}

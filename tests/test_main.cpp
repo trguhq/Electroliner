@@ -6,6 +6,7 @@
 #include "../src/line.h"
 #include "../src/limits.h"
 #include "../src/fields.h"
+#include "../src/kit.h"
 #include "../src/gfx_soft.h"
 
 static int fails, checks;
@@ -899,6 +900,39 @@ static void test_far_landmarks() {
         CHECK(shown > 0, "%.2f mi: some landmarks show from afar (%d, and %d below the horizon)", mi, shown, gone);
     }
 }
+// The buildings of the kit (data/kit, docs/KIT.md): each is built in its three forms, more of it the nearer one is, all of it about its own plan; it is
+// light enough for what it is drawn at; and nothing of the scene stands in one, neither a building nor a street (tools/build_scene.py, WALLS).
+static void test_kit() {
+    static MeshBuilder mb; long sum[3] = {0, 0, 0}; int plain = 0;
+    for (int k = 0; k < NKIT; k++) {
+        int n[3]; double lo[3][3], hi[3][3]; bool good = true;
+        for (int f = 0; f < 3; f++) {
+            mb.clear(); kit_model(mb, k, V3{0, 0, 0}, 1, 0, f, 0.5); n[f] = (mb.io.n + mb.ib.n) / 3; sum[f] += n[f];
+            for (int j = 0; j < 3; j++) { lo[f][j] = 1e9; hi[f][j] = -1e9; }
+            for (int i = 0; i < mb.v.n; i++) for (int j = 0; j < 3; j++) { const double q = mb.v[i].p[j]; if (!(q > -500 && q < 500)) good = false; lo[f][j] = m_min(lo[f][j], q); hi[f][j] = m_max(hi[f][j], q); }
+        }
+        CHECK(good, "%s: every corner of it is a number, and near it", KIT_NAMES[k]);
+        CHECK(n[0] >= 10 && n[0] <= 2500 && n[1] <= 7000 && n[2] >= n[1] && n[2] <= 60000, "%s: %d triangles far, %d near, %d close to", KIT_NAMES[k], n[0], n[1], n[2]);
+        for (int f = 0; f < 2; f++) CHECK(fabs(lo[f][0] - lo[2][0]) < 8 && fabs(hi[f][0] - hi[2][0]) < 8 && fabs(lo[f][2] - lo[2][2]) < 8 && fabs(hi[f][2] - hi[2][2]) < 8 && hi[f][1] < hi[2][1] + 1 && hi[f][1] > hi[2][1] * 0.6,
+            "%s: its form %d is as large as the one close to (%.1f m high, %.1f)", KIT_NAMES[k], f, hi[f][1], hi[2][1]);
+    }
+    printf("  the kit: %d buildings, %ld triangles far, %ld near, %ld close to\n", NKIT, sum[0], sum[1], sum[2]);
+    // the scene's buildings and streets against their ground plans
+    const Sim& s = sim_get(); const SceneData& sc = *s.world.scene; int in[SKYLINE_MAX] = {}, street[SKYLINE_MAX] = {};
+    for (int b = 0; b < sc.bldSec[sc.nsec]; b++) {
+        const SceneBuilding& bl = sc.blds[b]; double cx = 0, cz = 0; for (int q = 0; q < bl.n; q++) { cx += sc.bpts[(bl.first + q) * 2] / bl.n; cz += sc.bpts[(bl.first + q) * 2 + 1] / bl.n; }
+        const int k = skyline_in_kit(cx, cz); if (k >= 0) in[k]++;
+    }
+    for (int r = 0; r < sc.roadSec[sc.nsec]; r++) for (int q = 0; q < sc.roads[r].n && sc.roads[r].kind <= 3 && !(sc.roads[r].flags & (ROAD_BRIDGE | ROAD_TUNNEL)); q++) {
+        const int k = skyline_in_kit(sc.rpts[(sc.roads[r].first + q) * 2], sc.rpts[(sc.roads[r].first + q) * 2 + 1]); if (k >= 0) street[k]++;
+    }
+    for (int i = 0; i < NSKYLINE_MODEL; i++) {
+        const SkyModel& md = SKYLINE_MODEL[i]; if (md.kind < MODEL_KIT) continue;
+        const char* name = KIT_NAMES[md.kind - MODEL_KIT];
+        CHECK(in[md.building] == 0, "%s: no building of the scene stands in it (%d)", name, in[md.building]); CHECK(street[md.building] <= 1, "%s: no street runs through it (%d points)", name, street[md.building]); plain++;
+    }
+    CHECK(plain == NKIT, "every building of the kit is a landmark (%d of %d)", plain, NKIT);
+}
 // The Electroliner's two handles pulled about in the cab's picture (sim_press, sim_drag, sim_release)
 static void test_handles_in_hand() {
     Sim& s = sim_get(); sim_configure(0, 3, 1950, 157, 10 * 3600, 1); s.camera = CAM_CAB; sim_look(0, -0.45); sim_advanced(false); sim_frame(0.03, 640, 360);
@@ -1260,6 +1294,7 @@ int main(int argc, char** argv) {
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
+    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_kit(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
         printf("%d checks, %d failed (segment)\n", checks, fails);
@@ -1267,7 +1302,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_kit(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

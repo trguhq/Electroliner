@@ -811,6 +811,46 @@ if _rk_:
             w['xz'] = keep_[::-1].copy() if end_ == 0 else keep_
             print('  a street that ended on the track cut back to the railroad\'s fence: %s, %.2f mi' % (w['tags'].get('name'), es_[0] / 1609.344))
 print('streets that ended on the track: %d cut back or left out' % rail_cut)
+# The ground plans of the landmarks that give one (the buildings of the kit, data/kit: "walls" in the record tools/build_kit.py makes),
+# as they lie on the map. Nothing of the scene stands in one: a street that runs through it today is cut there, a building, a
+# tree or a lot is left out.
+import landmarks as _lmw
+WALLS = []
+LATER_WAYS = {int(i_): b_['name'] for b_ in _lmw.load(ROOT) for i_ in b_.get('later') or []}      # today's buildings by one of them that were not there in 1950, by their numbers on the map ("later" in its file)
+for b_ in _lmw.load(ROOT):
+    for q_ in b_.get('walls') or []:
+        q_ = np.array(q_, float) + np.array(proj(b_['lat'], b_['lon'])); WALLS.append((q_.min(0), q_.max(0), q_, b_['name']))
+def _to_edge(q_, pts):                                               # metres from points to a plan's edge
+    a_, d_ = q_, np.roll(q_, -1, axis=0) - q_; n_ = np.maximum((d_ ** 2).sum(1), 1e-9); r_ = pts[:, None, :] - a_[None]
+    t_ = np.clip((r_ * d_[None]).sum(2) / n_[None], 0, 1); return np.linalg.norm(r_ - t_[:, :, None] * d_[None], axis=2).min(1)
+def in_walls(pts, deep=0.0):                                         # inside a plan, farther than `deep` from its edge (less than 0: or that near it)
+    pts = np.asarray(pts, float).reshape(-1, 2); m = np.zeros(len(pts), bool); r_ = max(0.0, -deep) + 0.01
+    for lo_, hi_, q_, _ in WALLS:
+        k_ = np.where((pts > lo_ - r_).all(1) & (pts < hi_ + r_).all(1) & ~m)[0]
+        if not len(k_): continue
+        in_, e_ = inside(q_, pts[k_]), _to_edge(q_, pts[k_]); m[k_] |= in_ & (e_ > deep) if deep >= 0 else in_ | (e_ < -deep)
+    return m
+_cut_walls = {}
+def off_walls(p_, what=''):                                          # a street's piece without what of it lies in a plan
+    if not WALLS or not any((p_.max(0) > lo_).all() and (p_.min(0) < hi_).all() for lo_, hi_, _, _ in WALLS): return [p_]
+    s_ = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p_[:-1], p_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_)) + 1), endpoint=False)] + [p_[-1:]])
+    b_ = in_walls(s_, 0.5)
+    if b_.sum() < 3: return [p_]
+    nm_ = next(n_ for lo_, hi_, q_, n_ in WALLS if inside(q_, s_[b_]).any()); _cut_walls[(nm_, what)] = _cut_walls.get((nm_, what), 0) + int(b_.sum())
+    out_, cur_ = [], []
+    for v_, in_ in zip(s_, in_walls(s_, -1.0)):
+        if in_:
+            if len(cur_) > 6: out_.append(np.array(cur_))
+            cur_ = []
+        else: cur_.append(v_)
+    if len(cur_) > 6: out_.append(np.array(cur_))
+    return [simplify_line_(q_) for q_ in out_]
+def simplify_line_(q_):                                              # the points a metre apart back to the corners
+    keep_ = [0]
+    for i_ in range(1, len(q_) - 1):
+        a_, b_, c_ = q_[keep_[-1]], q_[i_], q_[i_ + 1]; u_, v_ = b_ - a_, c_ - b_
+        if abs(u_[0] * v_[1] - u_[1] * v_[0]) > 0.02 * np.linalg.norm(u_) * np.linalg.norm(v_): keep_.append(i_)
+    return q_[keep_ + [len(q_) - 1]]
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
 _new_pieces = {}        # id(points): points, the road pieces of the ways restored, moved or made for the bridges over water
@@ -852,6 +892,7 @@ for w in list(ways.values()) + _ghosts:
             if run > 120: pieces.append(np.array(cur)); cur = [b]; run = 0
         if len(cur) > 1: pieces.append(np.array(cur))
         if LINE_STREETS: pieces = [q_ for p_ in pieces for q_ in split_at_runs(p_)]
+        if WALLS and not ghost: pieces = [q_ for p_ in pieces for q_ in off_walls(p_, t.get('name') or hw)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
@@ -924,6 +965,7 @@ for st_ in RECON['streets']:
         p = np.array([q_[0] + (q_[-1] - q_[0]) * i_ / n_, q_[0] + (q_[-1] - q_[0]) * (i_ + 1) / n_]); ps, pd = locate(p.mean(0))
         if pd[0] < ROAD_REACH: roads.append((sec_of(ps[0]), 3 if st_['width'] < 11 else 2, 0, st_['width'], p))
 roads.sort(key=lambda r: r[0])
+for (nm_, st_), n_ in sorted(_cut_walls.items()): print('  a street cut at a landmark\'s walls: %s, %d m of it in %s' % (st_, n_, nm_))
 
 # ---- water: rivers, the channel, harbours, lagoons and lakes as flat surfaces filling their outlines ----
 # Outlines from today's map (natural=water rings and the rings of river relations, gathered into
@@ -1446,6 +1488,7 @@ LANDMARKS = []; _LMB = []
 import landmarks as _lm
 for b_ in _lm.load(ROOT):
     x_, z_ = proj(b_['lat'], b_['lon'])
+    if b_.get('walls'): continue                                     # (its true plan is in WALLS)
     for t_ in b_['tiers']:
         if float(t_['from_m']) > 0.5: continue
         cx_, cz_, hx_, hz_ = x_ + float(t_.get('offset_east_m', 0) or 0), z_ + float(t_.get('offset_south_m', 0) or 0), float(t_['ew_m']) / 2, float(t_['ns_m']) / 2
@@ -1463,9 +1506,15 @@ def in_grounds(q):
     q = np.asarray(q, float).reshape(-1, 2); m = np.zeros(len(q), bool)
     for _, x0, z0, x1, z1 in GROUNDS: m |= (q[:, 0] > x0) & (q[:, 0] < x1) & (q[:, 1] > z0) & (q[:, 1] < z1)
     return m
-def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
+def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS) or bool(in_walls(c)[0])
+_WALLS_IN = [np.vstack([q_ + (np.roll(q_, -1, axis=0) - q_) * t_ for t_ in np.linspace(0, 1, 12, endpoint=False)]) for _, _, q_, _ in WALLS]
 def overlaps_landmark(p):
     p = np.asarray(p, float).reshape(-1, 2); lo_, hi_ = p.min(0), p.max(0)
+    for (wl_, wh_, q_, _), e_ in zip(WALLS, _WALLS_IN):              # (more than 0.6 m into its walls: today's outlines and the measured ones agree to that)
+        if (wl_ > hi_ - 0.6).any() or (wh_ < lo_ + 0.6).any(): continue
+        s_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.linspace(0, 1, 12, endpoint=False)])
+        if (inside(q_, s_) & (_to_edge(q_, s_) > 0.6)).any() or (inside(p, e_) & (_to_edge(p, e_) > 0.6)).any(): return True
+    if not len(_LMB): return False
     m_ = (_LMB[:, 0] < hi_[0]) & (_LMB[:, 2] > lo_[0]) & (_LMB[:, 1] < hi_[1]) & (_LMB[:, 3] > lo_[1])
     for bx0, bz0, bx1, bz1 in _LMB[m_]:
         if ((p[:, 0] > bx0) & (p[:, 0] < bx1) & (p[:, 1] > bz0) & (p[:, 1] < bz1)).any(): return True
@@ -1640,6 +1689,8 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
     if ph_src == 'kenosha1937': seen = seen and p_out >= 0.7; unseen = p_out is not None and p_out < 0.15       # coarser photographs, right 87% of the time: asked for more
     if t.get('name') in BUILDINGS_NOT_IN_1950:
         conf, why = 0, 'dropped: built %d (known), not on the record' % BUILDINGS_NOT_IN_1950[t['name']]
+    elif w['id'] in LATER_WAYS:
+        conf, why = 0, 'dropped: later than 1950 by the file of the landmark beside it (%s)' % LATER_WAYS[w['id']]
     elif year and year <= CUTOFF_YEAR:
         conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3; tag |= SRC.RECORD
         if seen and year < ph_year: tag |= SRC.AIR
@@ -2521,6 +2572,9 @@ if trees and _GLASS:
     _tg = _in_polys(_GLASS, np.array([[t_[1], t_[2]] for t_ in trees])); print('trees kept out of the glasshouses: %d' % int(_tg.sum())); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
 if _YARD50 and trees:
     _tg = _in_polys(_YARD50, np.array([[t_[1], t_[2]] for t_ in trees])); print('trees kept out of the gravelled yards: %d' % int(_tg.sum())); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
+if trees and WALLS:                        # nor in a landmark, or against its walls
+    _tg = in_walls(np.array([[t_[1], t_[2]] for t_ in trees]), -1.0); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
+    print('trees kept out of the landmarks\' walls: %d' % int(_tg.sum()))
 if trees and GROUNDS:
     _tg = in_grounds(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
     _bg = in_grounds(np.array([b_[7].mean(0) for b_ in blds])); blds = [b_ for b_, g_ in zip(blds, _bg) if not g_]
@@ -2628,7 +2682,7 @@ for b in blds:
         c = ax * (lo + hi) / 2 + ay * (edge + sign * (depth / 2 + 1.5))
         us = np.arange(-length / 2, length / 2 + 0.1, 3.5); vs = np.arange(-depth / 2, depth / 2 + 0.1, 3.5)
         g = np.array([c + ax * u + ay * v for u in us for v in vs])
-        if (fp.dist(g) < 2.0).any(): continue
+        if (fp.dist(g) < 2.0).any() or in_walls(g, -2.0).any(): continue
         _ix = _rp_tree.query_ball_point(c, 85.0); near = rp[_ix]; nw = rw[_ix]
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
         if len(taken) and (((g[:, None, :] - taken[None, -4000:, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue      # (lots are made in order along the line: only the latest can be near)

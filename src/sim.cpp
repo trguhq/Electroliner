@@ -894,8 +894,9 @@ static void build_stations(const World& w) {
         const double h = 0.22, out = principal ? 5.5 : halt ? 4.6 : 5.0, lampLat = principal ? 4.6 : halt ? 4.0 : 4.3;
         const int hside = st.side ? st.side : 1;
         platsOf(i, conc);
-        double ca = 0, cb = 0, pa = 0, pb = 0; bool can = false;
-        if (st.canopy.b > st.canopy.a && platOn(i, hside, pa, pb)) {
+        double ca = 0, cb = 0, pa = 0, pb = 0; bool can = false, own = false;      // own: its house is a model of its own with its own canopy (data/kit: Dempster Street)
+        if (st.house.b > st.house.a) { const Frame fo = route_frame(rd, (st.house.a + st.house.b) / 2); own = skyline_kit_station_near(fo.p.x, fo.p.z, 60); }
+        if (!own && st.canopy.b > st.canopy.a && platOn(i, hside, pa, pb)) {
             ca = m_max(st.canopy.a, pa + 1); cb = m_min(st.canopy.b, pb - 1);
             if (cb - ca > 4) { canopy(ca, cb, hside > 0 ? 3.7 : -TRACK_SPACING - 3.7, h); can = true; }
         }
@@ -932,7 +933,8 @@ static void build_stations(const World& w) {
         }
         const Frame fh = route_frame(rd, hsAt);
         if (skyline_depot_near(fh.p.x, fh.p.z, 90) || skyline_station_near(fh.p.x, fh.p.z, 90, nullptr)) return;      // (a station drawn as a landmark of its own, src/depot.cpp: none has a record yet)
-        if ((st.form & STATION_TWO_ROOFS) && !across && hz > 8) {      // two buildings end to end, 3 m between them (Deerpath's "two dark roofs")
+        if (own) {}
+        else if ((st.form & STATION_TWO_ROOFS) && !across && hz > 8) {      // two buildings end to end, 3 m between them (Deerpath's "two dark roofs")
             const double h2 = (hz - 1.5) / 2;
             house_at(route_frame(rd, hsAt - hz + h2), latC, hx, h2, false, wallc, roofc); house_at(route_frame(rd, hsAt + hz - h2), latC, hx, h2, false, wallc, roofc);
         } else house_at(fh, latC, hx, hz, across, wallc, roofc);

@@ -1,0 +1,977 @@
+{
+ "slug": "lindemann_hoverson",
+ "class": "stand-in",
+ "name": "A. J. Lindemann & Hoverson Co.",
+ "name_today": "partly standing; 825 W Cleveland Avenue",
+ "address": "W Cleveland Avenue at S 7th Street, Milwaukee",
+ "lat": 42.9951,
+ "lon": -87.9204,
+ "turn": 0,
+ "coord_basis": "walls of what stands read off the county's surface model of 2020; the rest from the fire map of 1910 and the air photographs of 1951 and 1956",
+ "year": 1910,
+ "demolished": null,
+ "storeys": 6,
+ "height_m": 24.2,
+ "later": [663420631, 663420634],
+ "colours": {
+  "cream": [0.5, 0.45, 0.35],
+  "roof": [0.3, 0.3, 0.3],
+  "sash": [0.4, 0.41, 0.39],
+  "iron": [0.28, 0.26, 0.25]
+ },
+ "masses": [
+  {
+   "id": "tall_block",
+   "rect": [-20.6, -19.2, 9.8, 17.6],
+   "y0": 0,
+   "y1": 24.2,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.7,
+    "col": "roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.5
+     },
+     {
+      "n": 6,
+      "h": 3.95,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "W": "=E",
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.5
+     },
+     {
+      "n": 6,
+      "h": 3.95,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "lift_head",
+   "rect": [-3.4, 4.0, 2.0, 8.4],
+   "y0": 23.5,
+   "y1": 28.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat"
+   },
+   "faces": {}
+  },
+  {
+   "id": "factory",
+   "rect": [15.0, -43.9, 40.0, 34.2],
+   "y0": -1.1,
+   "y1": 15.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 15.5,
+    "col": "roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 16,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "W": "=E",
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "factory_head",
+   "rect": [15.1, -7.8, 20.3, -0.8],
+   "y0": 15.4,
+   "y1": 19.3,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat"
+   },
+   "faces": {}
+  },
+  {
+   "id": "warehouse",
+   "poly": [
+    [46.5, -43.9],
+    [111.0, -43.9],
+    [111.0, 29.5],
+    [46.5, 34.0]
+   ],
+   "y0": -1.5,
+   "y1": 14.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.2,
+    "col": "roof"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 13,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 15,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 13,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 15,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "office_link",
+   "rect": [40.0, -43.8, 46.5, -38.0],
+   "y0": -1.1,
+   "y1": 3.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 0.8,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "foundry_1",
+   "rect": [-114.0, -43.9, 9.6, -20.0],
+   "y0": 0,
+   "y1": 6.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.4,
+    "col": "roof"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.2
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.3,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 24,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.2
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.3,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "W": "=E",
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "foundry_1_nave",
+   "rect": [-113.9, -38.2, 9.5, -28.0],
+   "y0": 6.4,
+   "y1": 9.8,
+   "wall": "sash",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 12.0,
+    "over": 0.3,
+    "col": "roof"
+   },
+   "faces": {
+    "N": [
+     {
+      "n": 1,
+      "h": 3.0,
+      "sill": 0.8,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 24,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       }
+      ]
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "foundry_2",
+   "rect": [-112.0, -16.0, -20.6, 19.0],
+   "y0": 1.0,
+   "y1": 7.4,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.2,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.4
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.3,
+      "head": 3.6,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 18,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "N": "=S",
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.4
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.3,
+      "head": 3.6,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 7,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "foundry_2_nave",
+   "rect": [-111.9, -7.2, -20.7, 8.0],
+   "y0": 7.2,
+   "y1": 10.2,
+   "wall": "sash",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 12.3,
+    "over": 0.3,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 1,
+      "h": 2.8,
+      "sill": 0.7,
+      "head": 2.5,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 18,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       }
+      ]
+     }
+    ],
+    "N": "=S"
+   }
+  },
+  {
+   "id": "cupolas",
+   "rect": [-59.0, -28.0, -43.6, -7.3],
+   "y0": 0,
+   "y1": 10.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 12.6,
+    "over": 0.1,
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "mounting_shop",
+   "rect": [-51.0, 22.3, -19.5, 37.7],
+   "y0": 1.0,
+   "y1": 12.8,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.4,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 3.7,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "N": "=S",
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 3.7,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "mounting_head",
+   "rect": [-24.6, 28.2, -20.2, 32.0],
+   "y0": 12.4,
+   "y1": 15.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat"
+   },
+   "faces": {}
+  },
+  {
+   "id": "boiler_house",
+   "rect": [-15.9, 22.3, 2.0, 36.2],
+   "y0": 1.0,
+   "y1": 14.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.2,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.8
+     },
+     {
+      "n": 1,
+      "h": 5.8,
+      "sill": 0.9,
+      "head": 4.6,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.6
+       }
+      ]
+     }
+    ],
+    "E": "=S",
+    "W": "=S"
+   }
+  },
+  {
+   "id": "low_yard",
+   "poly": [
+    [-19.0, 17.8],
+    [14.4, 17.8],
+    [14.4, 38.4],
+    [-19.0, 40.0]
+   ],
+   "y0": 1.0,
+   "y1": 8.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.8,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.5
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "building_825",
+   "rect": [-184.2, -43.6, -149.7, -8.8],
+   "y0": 3.4,
+   "y1": 14.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 13.7,
+    "col": "roof"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.7
+     },
+     {
+      "n": 2,
+      "h": 4.2,
+      "sill": 0.7,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 7,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.9
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_825",
+   "rect": [-154.3, -23.2, -149.6, -18.7],
+   "y0": 3.4,
+   "y1": 17.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat"
+   },
+   "faces": {}
+  },
+  {
+   "id": "sawtooth_shop",
+   "rect": [-209.5, -4.5, -150.5, 59.0],
+   "y0": 3.6,
+   "y1": 9.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "saw",
+    "teeth": 10,
+    "glass": "N",
+    "top": 11.6,
+    "col": "roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.4,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 12,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.4,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 12,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sawtooth_west",
+   "rect": [-241.0, 33.0, -209.6, 59.4],
+   "y0": 3.6,
+   "y1": 8.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "saw",
+    "teeth": 4,
+    "glass": "N",
+    "top": 11.5,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.4,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.4,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_strip",
+   "rect": [-241.0, -3.0, -229.5, 32.9],
+   "y0": 3.6,
+   "y1": 7.6,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "sill": 0.4,
+      "head": 2.2,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 7,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "bridge",
+   "from": [9.8, 8.3],
+   "to": [15.0, 8.3],
+   "y0": 12.0,
+   "y1": 15.9,
+   "w": 4.2,
+   "col": "cream"
+  },
+  {
+   "k": "bridge",
+   "from": [40.0, -36.0],
+   "to": [46.5, -36.0],
+   "y0": 8.0,
+   "y1": 11.4,
+   "w": 3.0,
+   "col": "cream"
+  },
+  {
+   "k": "bridge",
+   "from": [40.0, 27.0],
+   "to": [46.5, 27.0],
+   "y0": 8.0,
+   "y1": 11.4,
+   "w": 4.4,
+   "col": "cream"
+  },
+  {
+   "k": "stack",
+   "x": -8.3,
+   "z": 32.8,
+   "y0": 14.0,
+   "y1": 26.0,
+   "d0": 1.5,
+   "d1": 1.5,
+   "square": false,
+   "col": "iron"
+  },
+  {
+   "k": "stack",
+   "x": -5.2,
+   "z": 32.8,
+   "y0": 14.0,
+   "y1": 26.0,
+   "d0": 1.5,
+   "d1": 1.5,
+   "square": false,
+   "col": "iron"
+  }
+ ],
+ "description": "Works of the makers of the L&H stoves and electric ranges, filling 300 m of the south side of Cleveland Avenue: a tall square loft standing over long low foundry halls with raised glazed roofs, a four-storey factory and a four-storey stove warehouse to the east joined by covered bridges, a saw-toothed shop to the west; soot-dulled cream brick.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (outlines, heights)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (names of the shops, factory of four storeys, 31 ft range-mounting shop, foundry walls 12 ft with raised lights, two iron chimneys of 80 ft)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 and aerial_1956 (what stood; warehouse and bridges)",
+  "https://www.wisconsinhistory.org/Records/Property/HI232570 (no. 825: two storeys on a raised basement, seven bays; photographs of 2016)"
+ ],
+ "measured": [
+  "over Cleveland Avenue at S 7th Street (184.0 m above sea level): tall block 30.4 by 36.8 m and 24.2 m high, factory 25 by 78 m and 15.9 m, foundries 6.6 and 12 m at the ridge, boiler house 14.6 m, no. 825 14 m (10 m over its own pavement): surface model",
+  "no. 825: two storeys, seven bays to a side: photographs of 2016"
+ ],
+ "estimated": [
+  "the warehouse (gone by 1967): outline from the map and the photograph of 1951, height by its shadow on the factory's wall, the same four storeys",
+  "tall block: six storeys, from its height and the bridge that joins it to the factory's fourth floor; no photograph of its front was found",
+  "saw-toothed shop and the west ends of the foundries: 1951"
+ ],
+ "assumed": [
+  "bays of 5 m with triple sash on the lofts",
+  "colours",
+  "the two iron chimneys of 1910 still there"
+ ],
+ "since_1950": "the flat-roofed hall between S 8th Street and no. 825 (after 1967); the warehouse has gone (yard)",
+ "seen": "the east and south sides from the line at Chase Yard, 180 m and more off, the tall block over the rest",
+ "special": [
+  "later: way 663420631 is the plain outline of the saw-toothed shop itself, whose middle falls outside the masses here; way 663420634 is a garage of today on the works' yard"
+ ]
+}

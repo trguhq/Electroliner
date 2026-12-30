@@ -1,0 +1,2064 @@
+{
+ "slug": "st_lukes_hospital",
+ "class": "detailed",
+ "name": "St. Luke's Hospital",
+ "name_today": "Lake Vista Apartments",
+ "address": "1440 S. Indiana Avenue",
+ "lat": 41.86325,
+ "lon": -87.62275,
+ "turn": 0.96,
+ "coord_basis": "OpenStreetMap ways 210542296 and 210542336 (the tower is the south part of the first and the whole of the second), checked on the orthophotograph of 2018",
+ "year": 1925,
+ "demolished": null,
+ "storeys": 19,
+ "height_m": 73.5,
+ "colours": {
+  "bedford": [
+   0.7,
+   0.67,
+   0.59
+  ],
+  "hosp_brick": [
+   0.42,
+   0.245,
+   0.19
+  ],
+  "rear_brick": [
+   0.41,
+   0.33,
+   0.29
+  ],
+  "morton_brick": [
+   0.4,
+   0.24,
+   0.2
+  ]
+ },
+ "masses": [
+  {
+   "id": "tower",
+   "poly": [
+    [
+     -9.3,
+     -11.1
+    ],
+    [
+     8.4,
+     -11.1
+    ],
+    [
+     8.4,
+     3.0
+    ],
+    [
+     7.9,
+     3.0
+    ],
+    [
+     7.9,
+     36.9
+    ],
+    [
+     8.4,
+     36.9
+    ],
+    [
+     8.4,
+     51.0
+    ],
+    [
+     -2.5,
+     51.0
+    ],
+    [
+     -2.5,
+     30.5
+    ],
+    [
+     -9.3,
+     30.5
+    ]
+   ],
+   "y0": 0,
+   "y1": 72.0,
+   "wall": "hosp_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 71.2
+   },
+   "cornice": {
+    "h": 1.35,
+    "out": 0.9,
+    "col": "bedford",
+    "faces": [
+     "0",
+     "1",
+     "3",
+     "5",
+     "6"
+    ]
+   },
+   "faces": {
+    "5": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.8,
+      "head": 3.95,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 2.15
+       }
+      ],
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 0.4,
+      "head": 2.85,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "span": "bedford",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 2.15
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 0.8,
+      "head": 2.65,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 2.15
+       }
+      ],
+      "course": {
+       "h": 0.9,
+       "out": 0.5,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "hosp_brick",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 2.15
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 1,
+      "h": 9.4,
+      "sill": 1.8,
+      "head": 8.3,
+      "arch": "round",
+      "rec": 0.3,
+      "glass": "hotel",
+      "wall": "hosp_brick",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.75
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.75
+       },
+       {
+        "wall": 2.15
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.8,
+      "head": 3.95,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 1,
+      "h": 7.0,
+      "sill": 0.25,
+      "head": 6.0,
+      "arch": "round",
+      "rec": 0.5,
+      "glass": "hall",
+      "wall": "bedford",
+      "row": [
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 3.5
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 0.8,
+      "head": 2.65,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.9,
+       "out": 0.5,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "hosp_brick",
+      "row": [
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 1,
+      "h": 9.4,
+      "sill": 1.8,
+      "head": 8.3,
+      "arch": "round",
+      "rec": 0.35,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 1.75
+       }
+      ],
+      "piers": {
+       "out": 0.35,
+       "w": 0.75,
+       "col": "bedford",
+       "shape": "round"
+      }
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.8,
+      "head": 3.95,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.6
+       }
+      ],
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 0.4,
+      "head": 2.85,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "span": "bedford",
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.6
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 0.8,
+      "head": 2.65,
+      "rec": 0.25,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.6
+       }
+      ],
+      "course": {
+       "h": 0.9,
+       "out": 0.5,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "hosp_brick",
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.6
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 1,
+      "h": 9.4,
+      "sill": 1.8,
+      "head": 8.3,
+      "arch": "round",
+      "rec": 0.3,
+      "glass": "hotel",
+      "wall": "hosp_brick",
+      "row": [
+       {
+        "wall": 2.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.45,
+        "win": 1,
+        "w": 1.75
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 2,
+        "bay": 2.2,
+        "win": 1,
+        "w": 1.75
+       },
+       {
+        "wall": 1.6
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 28.4,
+      "wall": "rear_brick"
+     },
+     {
+      "n": 10,
+      "h": 3.27,
+      "sill": 1.2,
+      "head": 2.8,
+      "glass": "hotel",
+      "wall": "hosp_brick",
+      "row": [
+       {
+        "wall": 9.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 0.8
+       },
+       {
+        "wall": 6.8
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     }
+    ],
+    "6": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 3,
+        "bay": 3.6,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 1.1,
+      "head": 2.8,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 3,
+        "bay": 3.6,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 1.2,
+      "head": 2.9,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 3,
+        "bay": 3.6,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 3,
+        "bay": 3.6,
+        "win": 1,
+        "w": 1.2
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 2,
+      "h": 4.3,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 3,
+        "bay": 3.6,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 6,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 1.1,
+      "head": 2.8,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 6,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 1.2,
+      "head": 2.9,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 6,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 6,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 2,
+      "h": 4.3,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 6,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 2,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 1.1,
+      "head": 2.8,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 2,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 1.2,
+      "head": 2.9,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 2,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 2,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 2,
+      "h": 4.3,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "bays": 2,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "wall": 0.9
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 0.95
+       },
+       {
+        "wall": 3.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.7,
+        "win": 1,
+        "w": 0.62
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.1
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.85
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 1.1,
+      "head": 2.8,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "wall": 0.9
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 0.95
+       },
+       {
+        "wall": 3.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.7,
+        "win": 1,
+        "w": 0.62
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.1
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.85
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.15,
+      "sill": 1.2,
+      "head": 2.9,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "wall": 0.9
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 0.95
+       },
+       {
+        "wall": 3.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.7,
+        "win": 1,
+        "w": 0.62
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.1
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.85
+       }
+      ]
+     },
+     {
+      "n": 13,
+      "h": 3.508,
+      "sill": 1.25,
+      "head": 2.95,
+      "rec": 0.2,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "wall": 0.9
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 0.95
+       },
+       {
+        "wall": 3.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.7,
+        "win": 1,
+        "w": 0.62
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.1
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.85
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.3,
+       "col": "bedford"
+      }
+     },
+     {
+      "n": 2,
+      "h": 4.3,
+      "sill": 1.3,
+      "head": 3.0,
+      "glass": "hotel",
+      "wall": "rear_brick",
+      "row": [
+       {
+        "wall": 0.9
+       },
+       {
+        "bays": 1,
+        "bay": 1.0,
+        "win": 1,
+        "w": 0.95
+       },
+       {
+        "wall": 3.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 1,
+        "bay": 0.7,
+        "win": 1,
+        "w": 0.62
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.1
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.3
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 3.85
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 70.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "penthouse",
+   "rect": [
+    -8.3,
+    -9.6,
+    6.6,
+    3.6
+   ],
+   "y0": 71.2,
+   "y1": 77.5,
+   "wall": "hosp_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 77.1
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.0,
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "bedford"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_house",
+   "rect": [
+    -8.4,
+    20.5,
+    -0.5,
+    28.5
+   ],
+   "y0": 71.2,
+   "y1": 76.0,
+   "wall": "rear_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 75.8
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "morton_wing",
+   "rect": [
+    -5.8,
+    -36.9,
+    4.3,
+    -11.0
+   ],
+   "y0": 0,
+   "y1": 28.35,
+   "wall": "morton_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 27.9
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 8,
+      "h": 3.5,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "hotel",
+      "wall": "morton_brick",
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.3,
+        "bay": 2.75
+       },
+       {
+        "wall": 9.4
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 8,
+      "h": 3.5,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "hotel",
+      "wall": "morton_brick",
+      "row": [
+       {
+        "wall": 14.4
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.2,
+        "bay": 2.85
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 8,
+      "h": 3.5,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "hotel",
+      "wall": "morton_brick",
+      "row": [
+       {
+        "bays": 3,
+        "bay": 3.3,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 28.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "morton_head",
+   "rect": [
+    -5.7,
+    -36.8,
+    -1.5,
+    -24.5
+   ],
+   "y0": 27.8,
+   "y1": 31.95,
+   "wall": "morton_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 31.7
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "morton_rear",
+   "rect": [
+    -10.0,
+    -31.2,
+    -5.7,
+    -22.6
+   ],
+   "y0": 0,
+   "y1": 28.3,
+   "wall": "morton_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 28.0
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 8,
+      "h": 3.5,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "hotel",
+      "wall": "morton_brick",
+      "row": [
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 3.9,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "bays": 1,
+        "bay": 3.0,
+        "win": 1,
+        "w": 1.15
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 28.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "morton_door",
+   "rect": [
+    4.2,
+    -36.9,
+    8.4,
+    -27.4
+   ],
+   "y0": 0,
+   "y1": 12.7,
+   "wall": "bedford",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.3
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.8,
+      "head": 2.6,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.3
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "sill": 0.8,
+      "head": 2.7,
+      "glass": "hotel",
+      "wall": "bedford",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.3
+       }
+      ],
+      "piers": {
+       "out": 0.25,
+       "w": 0.6,
+       "col": "bedford"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12.0
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "rail",
+   "on": [
+    "tower",
+    "5"
+   ],
+   "s0": 0.0,
+   "s1": 14.1,
+   "y": 72.0,
+   "h": 1.5,
+   "col": "bedford"
+  },
+  {
+   "k": "rail",
+   "on": [
+    "tower",
+    "3"
+   ],
+   "s0": 0.0,
+   "s1": 33.9,
+   "y": 72.0,
+   "h": 1.5,
+   "col": "bedford"
+  },
+  {
+   "k": "rail",
+   "on": [
+    "tower",
+    "1"
+   ],
+   "s0": 0.0,
+   "s1": 14.1,
+   "y": 72.0,
+   "h": 1.5,
+   "col": "bedford"
+  },
+  {
+   "k": "rail",
+   "on": [
+    "tower",
+    "0"
+   ],
+   "s0": 0.0,
+   "s1": 17.7,
+   "y": 72.0,
+   "h": 1.5,
+   "col": "bedford"
+  },
+  {
+   "k": "rail",
+   "on": [
+    "tower",
+    "6"
+   ],
+   "s0": 0.0,
+   "s1": 10.9,
+   "y": 72.0,
+   "h": 1.5,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "5"
+   ],
+   "s0": 0.0,
+   "s1": 1.0,
+   "y0": 61.4,
+   "y1": 70.4,
+   "out": 0.12,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "5"
+   ],
+   "s0": 13.1,
+   "s1": 14.1,
+   "y0": 61.4,
+   "y1": 70.4,
+   "out": 0.12,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "1"
+   ],
+   "s0": 0.0,
+   "s1": 1.0,
+   "y0": 61.4,
+   "y1": 70.4,
+   "out": 0.12,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "1"
+   ],
+   "s0": 13.1,
+   "s1": 14.1,
+   "y0": 61.4,
+   "y1": 70.4,
+   "out": 0.12,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "5"
+   ],
+   "s0": 0.0,
+   "s1": 14.1,
+   "y0": 61.1,
+   "y1": 62.3,
+   "out": 0.13,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "5"
+   ],
+   "s0": 0.0,
+   "s1": 14.1,
+   "y0": 69.9,
+   "y1": 70.6,
+   "out": 0.13,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "1"
+   ],
+   "s0": 0.0,
+   "s1": 14.1,
+   "y0": 61.1,
+   "y1": 62.3,
+   "out": 0.13,
+   "col": "bedford"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "tower",
+    "1"
+   ],
+   "s0": 0.0,
+   "s1": 14.1,
+   "y0": 69.9,
+   "y1": 70.6,
+   "out": 0.13,
+   "col": "bedford"
+  },
+  {
+   "k": "canopy",
+   "on": [
+    "tower",
+    "3"
+   ],
+   "s0": 9.95,
+   "s1": 23.95,
+   "y": 4.15,
+   "out": 3.2,
+   "col": "iron"
+  },
+  {
+   "k": "arch",
+   "on": [
+    "tower",
+    "3"
+   ],
+   "s": 16.95,
+   "w": 2.6,
+   "y0": 0.0,
+   "y1": 3.7,
+   "form": "flat",
+   "deep": 0.4,
+   "col": "bedford",
+   "fill": "door"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "morton_door",
+    "E"
+   ],
+   "s0": 0.0,
+   "s1": 9.5,
+   "y": 11.2,
+   "h": 1.5,
+   "out": 0.4,
+   "col": "bedford"
+  }
+ ],
+ "description": "The nineteen-storey main building of 1925 of the Episcopal hospital on the Near South Side: red-brown brick over a four-storey base of white Bedford stone with five great arches, and a two-storey stone crown with tall arched windows between half-columns under a balustrade, all of it turned east to Indiana Avenue and the lake. The back that the 'L' sees is plain brown brick. The eight-storey Morton clinic wing north of it was new in 1949.",
+ "sources": [
+  "https://archive.org/download/NationalRegisterNominationsForChicago/St.LukesHospitalComplexNrNom_text.pdf (National Register nomination: nineteen storeys, 200 ft on Indiana Avenue, four, ten and four bays, base, arches, crown; the Morton wing of 1949, 85 by 47 ft)",
+  "https://chicagopc.info/wp-content/uploads/2026/04/st-lukes-hosp-main-agfb.jpg (card of the whole Indiana Avenue front about 1926)",
+  "https://commons.wikimedia.org/wiki/File:St._Luke%27s_Hospital_Complex_A_Chicago_IL.jpg (the back and the Morton wing from Michigan Avenue)",
+  "https://commons.wikimedia.org/wiki/File:St._Luke%27s_Hospital_Complex_B_Chicago_IL.jpg",
+  "https://www.skyscrapercenter.com/building/id/16554 (19 floors, 87.2 m)",
+  "Cook County lidar surface model of 2022 (the Morton wing and the neighbours; the tower's own roof is missing from it), orthophotograph of 2018, air photograph of 1938-39 (Illinois State Geological Survey)",
+  "OpenStreetMap ways 210542296, 210542336"
+ ],
+ "measured": [
+  "outline: 62 m on Indiana Avenue, 17.7 m deep, the south third 10.9 m",
+  "lidar 2022: Morton wing 28.35 m, its head 31.95, its front pavilion 12.7 m",
+  "photograph of the back, its camera fitted to the Morton wing: the string over the 17th floor at 61 m, storeys of 3.4 to 3.5 m; ten columns of windows placed on it",
+  "counted on the card: end units of four windows in pairs, ten in the middle, thirteen brick storeys, five arches, the crown's four and ten tall windows, the balustrade, the canopy"
+ ],
+ "estimated": [
+  "cornice 72 m and balustrade 73.5 m: the card's proportions over the string's height; the 1938 photograph's lean gives 66 to 73 m. The Council on Tall Buildings' list says 87.2 m, which fits neither photograph unless it counts something on the roof",
+  "the penthouse over the north end, 77.5 m, from the card"
+ ],
+ "assumed": [
+  "the west side south of the photograph's edge, the south end and the notch, by the same storeys",
+  "the Morton wing's street front by its description"
+ ],
+ "since_1950": "the row houses across Indiana Avenue, the flats north of the Morton wing on the nurses' home's site, the flats on Michigan Avenue and most of what now stands towards State Street",
+ "later": [
+  210542247,
+  210542699,
+  210542701,
+  210542705,
+  486427685,
+  756074288,
+  210542401,
+  210542613,
+  210542614,
+  210542615,
+  210542616,
+  210542617,
+  210542618,
+  210542619,
+  210542620,
+  210542621,
+  210542622,
+  210542623,
+  210542624,
+  210542625,
+  210542626,
+  210542627,
+  210542628,
+  210542195,
+  210542203,
+  210542214,
+  210542228,
+  210542234,
+  210542241,
+  210542245,
+  210542259,
+  210542264,
+  210542271,
+  210542308,
+  210542311,
+  210542312,
+  210542314,
+  210542334,
+  210542341,
+  210542362,
+  210542376,
+  210542380,
+  210542384,
+  210542391,
+  210542395,
+  210542400,
+  210542405,
+  210542409,
+  210542414,
+  210542419,
+  210542423,
+  210542426,
+  210542435,
+  210542437,
+  210542445,
+  210542447,
+  210542453,
+  210542455,
+  210542456
+ ],
+ "seen": "from the 'L' between Roosevelt Road and 18th Street, 310 m to the east over low roofs: the plain west side, and the crown's ends from north and south",
+ "special": [
+  "the boiler house in the middle of the block had a brick stack as high as the tower (twenty storeys, 1925; gone): its place could not be made out, so it is not drawn",
+  "the George Smith Memorial Building of 1908 (six storeys, 27 to 31 m, OpenStreetMap shows it at 1435 S. Michigan Avenue) stands before it on Michigan Avenue and is not in this file; nor is the nurses' home of 1943 (eight storeys, 55 m long) which stood north of the Morton wing on Indiana Avenue and is gone",
+  "between the half-columns of the crown the stone is carved; the end units' arches are set in brick within a stone frame"
+ ]
+}
