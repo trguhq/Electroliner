@@ -15570,3 +15570,10 @@ would trip, then trips and shows the existing icon for a broken circuit and turn
 The owner: "the size of settings, help, news and about on the title screen of mobile should be larger i think as should start". Start and the four under it grow with the screen (`body.phone #title`): Start's
 letters 25 to 32 px (19), the others' 17 to 22 px (15), the four by twos however the phone is held. Held sideways the sound button stands over the picture, clear of the title. Looked at in all 26 languages
 on six shapes of phone, 375 to 956 px: no word runs out of its button.
+
+### The selector page's heading in the cars' script again (30 December 2026; for the version after 0.3.38)
+
+The owner: "replace the rendered Electroliner in our script for the train selector page, it does not appear to be a trademarked style of the museum". The heading over the trains is the word in the script the
+cars carried on their sides, this project's own drawing (`tools/title_script.py`, `web/title_script.png`, both back from 0.3.13: "The title screen's "Electroliner" in the cars' own script", above), over the
+title's other two lines, SIMULATOR and 1950 (`web/title_under.svg`, which `tools/title_words.py` now writes beside `web/title.svg`). The title screen and the loading screen keep the title in plain capitals;
+a phone has no heading there, as before.

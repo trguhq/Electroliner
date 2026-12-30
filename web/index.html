@@ -160,8 +160,9 @@
   #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
-  /* the chooser's heading is the title's picture too, beside the sound button */
-  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 644.83 / 184.84; background: url(title.svg) left center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  /* the chooser's heading, beside the sound button: the name in the script the cars carried on their sides, which this project
+     draws from its own strokes (tools/title_script.py; the owner, 30 December 2026), over the title's other two lines */
+  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 168 / 52; background: url(title_script.png) center top / 100% auto no-repeat, url(title_under.svg) center bottom / 100% auto no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
   .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }

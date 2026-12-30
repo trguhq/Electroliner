@@ -11,8 +11,10 @@ SIL Open Font License (tools/fonts/Jost-wght.ttf, with its licence beside it). T
 tool writes the outlines themselves into web/title.svg, so the title is sharp at every size and is there
 before anything else has loaded.
 
-  python3 tools/title_words.py            writes web/title.svg and says its proportions
-  python3 tools/title_words.py --check    says whether the file in web/ is what this tool makes
+  python3 tools/title_words.py            writes web/title.svg and says its proportions, and web/title_under.svg, its second and
+                                          third lines alone: they stand under the name in the cars' own script
+                                          (tools/title_script.py) where a train is chosen
+  python3 tools/title_words.py --check    says whether the files in web/ are what this tool makes
 
 Units are the pixels of the title at its natural size, where the first line's letters are 84 high in the
 type's own measure (capitals 58.8).
@@ -27,6 +29,7 @@ from fontTools.pens.boundsPen import BoundsPen
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, 'tools/fonts/Jost-wght.ttf')
 OUT = os.path.join(ROOT, 'web/title.svg')
+UNDER = os.path.join(ROOT, 'web/title_under.svg')
 
 INK = '#f3efe6'
 NAME = ('ELECTROLINER', 600, 84.0, 0.06)     # text, weight, size, space added after each letter (of the size)
@@ -116,14 +119,20 @@ def make():
            '<path d="%s"/><path d="%s"/><path d="%s"/><g fill-opacity="%s">%s</g></svg>\n'
            % (n2(W), n2(H + 1), INK, heavy.path(p1, NAME[2], -l1, b1), light.path(p2, KIND[2], -l2, b2),
               light.path(p3, YEAR[2], x3, b3), RULE_INK, rules))
-    return svg, W, H + 1
+    top = b1 + LEAD - 1                                                  # the second and third lines by themselves
+    under = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 %s %s %s" fill="%s"><title>Simulator 1950</title>'
+             '<path d="%s"/><path d="%s"/><g fill-opacity="%s">%s</g></svg>\n'
+             % (n2(top), n2(W), n2(H - top), INK, light.path(p2, KIND[2], -l2, b2), light.path(p3, YEAR[2], x3, b3), RULE_INK, rules))
+    return (OUT, svg, W, H + 1), (UNDER, under, W, H - top)
 
 
 if __name__ == '__main__':
-    svg, W, H = make()
-    if '--check' in sys.argv:
-        same = os.path.exists(OUT) and open(OUT, encoding='utf-8').read() == svg
-        print('web/title.svg is what tools/title_words.py makes' if same else 'web/title.svg is NOT what tools/title_words.py makes')
-        sys.exit(0 if same else 1)
-    open(OUT, 'w', encoding='utf-8').write(svg)
-    print('web/title.svg: %d bytes, %.1f by %.1f, %.3f times as wide as it is tall' % (len(svg.encode()), W, H, W / H))
+    for out, svg, W, H in make():
+        name = 'web/' + os.path.basename(out)
+        if '--check' in sys.argv:
+            same = os.path.exists(out) and open(out, encoding='utf-8').read() == svg
+            print('%s is %swhat tools/title_words.py makes' % (name, '' if same else 'NOT '))
+            if not same: sys.exit(1)
+            continue
+        open(out, 'w', encoding='utf-8').write(svg)
+        print('%s: %d bytes, %.1f by %.1f, %.3f times as wide as it is tall' % (name, len(svg.encode()), W, H, W / H))
