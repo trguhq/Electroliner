@@ -68,7 +68,7 @@
      tools/title_words.py writes and says where the script goes; the owner, 30 December 2026, docs/DATA.md). No font is fetched.
      The heading keeps its words, for a screen reader and the page's outline, set out of sight; its box has the picture's
      shape before the picture comes, so nothing moves. */
-  #loading h1, #title h1 { margin: 0; aspect-ratio: 1000 / 369; background: url(title_script.png) 50% 17.48% / 89.6% auto no-repeat, url(title.svg) center / 100% 100% no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #loading h1, #title h1 { margin: 0; aspect-ratio: 1000 / 369; background: url(title_script.png?v=c806ec65) 50% 17.48% / 89.6% auto no-repeat, url(title.svg?v=6f1ad14a) center / 100% 100% no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #loading h1 { width: 100%; }
   #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
   #loading .bar i { display: block; height: 100%; transform: translateX(-100%); background: #c2532f; border-radius: 3px; will-change: transform; }      /* (electroliner.js, loading, slides it) */
@@ -157,7 +157,7 @@
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
   /* the chooser's heading, beside the sound button: the name in the script the cars carried on their sides, which this project
      draws from its own strokes (tools/title_script.py; the owner, 30 December 2026), over the title's other two lines */
-  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 168 / 52; background: url(title_script.png) center top / 100% auto no-repeat, url(title_under.svg) center bottom / 100% auto no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 168 / 52; background: url(title_script.png?v=c806ec65) center top / 100% auto no-repeat, url(title_under.svg?v=39eb1e6e) center bottom / 100% auto no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
   .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
@@ -466,7 +466,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-30T22:56:12Z" data-wasm-bytes="34149281"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-30T23:32:16Z" data-wasm-bytes="34149281"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -569,14 +569,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.39"></script>
-<script src="music_orch.js?v=0.3.39"></script>
-<script src="music.js?v=0.3.39"></script>
-<script src="phonograph.js?v=0.3.39"></script>
-<script src="title_music.js?v=0.3.39"></script>
-<script src="menu_music.js?v=0.3.39"></script>
-<script src="daisy_music.js?v=0.3.39"></script>
-<script src="sound.js?v=0.3.39"></script>
-<script src="electroliner.js?v=0.3.39"></script>
+<script src="music_hymns.js?v=0.3.40"></script>
+<script src="music_orch.js?v=0.3.40"></script>
+<script src="music.js?v=0.3.40"></script>
+<script src="phonograph.js?v=0.3.40"></script>
+<script src="title_music.js?v=0.3.40"></script>
+<script src="menu_music.js?v=0.3.40"></script>
+<script src="daisy_music.js?v=0.3.40"></script>
+<script src="sound.js?v=0.3.40"></script>
+<script src="electroliner.js?v=0.3.40"></script>
 </body>
 </html>
