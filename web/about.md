@@ -1,11 +1,10 @@
 Chicago North Shore & Milwaukee Railroad simulator featuring the Electroliner.
 
 AI generation used. Buildings reconstructed from public records, photographs and aerial photos to 
-varying degrees of (in)accuracy. Existing landmark models are placeholders that will be improved
-as possible.
+varying degrees of (in)accuracy.
 
-Free to play, free to modify for your own non-commercial purposes (subject to Creative Commons
-[BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license), always free.
+Always free, free to play, free to modify for your own non-commercial purposes (subject to Creative Commons
+[BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license).
 
 Any trademarks or business names do not imply any relationship with modern-day trademark holders. Not affiliated
 with the Illinois Railway Museum.

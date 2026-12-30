@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ",",
- "texts": ["about.md"],
+ "texts": [],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "mi",

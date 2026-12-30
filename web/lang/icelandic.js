@@ -5,7 +5,7 @@ window.ElWords = {
  "months": ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],
  "weekdays": ["sunnudagur", "mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur"],
  "date": "{weekday}, {day}. {month} {year}",
- "texts": ["about.md"],
+ "texts": [],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "mí",
