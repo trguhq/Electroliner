@@ -359,27 +359,6 @@ help.note_pad = Træk en finger hen over billedet for at se dig om; to tryk ser 
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Pause
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = kraft {n} %
-hud.brake = bremse {n} %
-hud.coasting = friløb
-hud.emergency = NØDBREMSE
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = fra
-hud.ctl_series = serie
-hud.ctl_series_parallel = serie-parallel
-hud.ctl_parallel = parallel
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = feltsvækning
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = løs
-hud.bv_lap = afspærret
-hud.bv_service = bremsning
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = bremse {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = hovedafbryder ude: kørekontroller på nul
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = kraft
 hud.bar_brake = bremse
@@ -397,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Holder ved {station}
-hud.arrived = Ankommet til {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} af {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = hældning {n} %
-hud.next_stop = næste stop {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = næste stop om {distance}
-hud.track_end = her ender den byggede strækning
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = gennemførte stop: {n}
-hud.bound_for = mod {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = turen er slut – Esc for menuen
-hud.complete_turning = turen er slut – vender om {n} s mod {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = højst {n} mph
-hud.limit_over = FOR HURTIGT: højst {n} mph
-hud.limit_none = ingen hastighedsgrænse
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} om {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = signal om {distance}: kør
-hud.signal_caution = signal om {distance}: forsigtig – tog to blokke fremme
-hud.signal_stop = signal om {distance}: STOP – tog i næste blok
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} sektioner
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = førerrum
-cam.behind = bagfra
-cam.lineside = ved banen
-cam.front = forfra
-cam.broadside = fra siden
-cam.overhead = ovenfra
-cam.front_seat = forreste sæde
-cam.lounge = barvogn
-cam.own = eget kamera
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = mod {station}
-bar.near = nær {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -485,19 +420,6 @@ order.yard_track_stop = Stop her: Du er på rangersporet.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = FORKERT RETNING
 order.wrong_way = Dette spor køres i den anden retning. Stands, brems og skift førerrum.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = kør ind på overhalingssporet om {distance}, og vent der, mens {train} overhaler dig
-hud.order_wait = fri af hovedsporet: vent på overhalingssporet, til {train} er kørt forbi
-hud.order_proceed = {train} er kørt forbi: kør videre, når signalet viser kør
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = TOGET VENDER
-turn.south = kører mod syd ind på midtersporet
-turn.walk = føreren går gennem toget til det andet førerrum
-# The road: the way set and clear for the train.
-turn.wait = i det andet førerrum; venter på fri vej til den nordgående perron
-turn.north = kører frem til den nordgående perron: toget er dit, når det holder
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -598,12 +520,10 @@ set.language = Sprog
 set.language_auto = Automatisk
 # Small, under it, when another language is chosen during a run.
 set.language_later = Slår igennem, næste gang siden indlæses.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Standard-HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD med store tal
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD med instrumenter (Electroliner)
-set.clock = Tid og dato
 # Green strips on the track that show where the train is to stop.
 set.stops = Stopområder
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind

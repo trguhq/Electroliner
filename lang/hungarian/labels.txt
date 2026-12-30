@@ -359,27 +359,6 @@ help.note_pad = Húzd végig az ujjad a képen, ha körül akarsz nézni; két k
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Szünet
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = menet {n}%
-hud.brake = fék {n}%
-hud.coasting = gurulás
-hud.emergency = VÉSZFÉK
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = ki
-hud.ctl_series = soros
-hud.ctl_series_parallel = soros-párhuzamos
-hud.ctl_parallel = párhuzamos
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = mezőgyengítés
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = oldás
-hud.bv_lap = zárás
-hud.bv_service = fékezés
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = fék {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = főkapcsoló kioldott: menetkapcsoló nullára
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = menet
 hud.bar_brake = fék
@@ -397,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Megállás: {station}
-hud.arrived = Megérkezés: {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} / {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = emelkedés {n}%
-hud.next_stop = következő megálló: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = következő megálló {distance} múlva
-hud.track_end = az eddig megépített pálya vége
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = eddigi megállások: {n}
-hud.bound_for = célállomás: {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = az út véget ért – Esc: menü
-hud.complete_turning = az út véget ért – vezetőállás-csere {n} s múlva, új cél: {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = legfeljebb {n} mph
-hud.limit_over = TÚL GYORS: legfeljebb {n} mph
-hud.limit_none = nincs sebességkorlátozás
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {distance} múlva {n}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = jelző {distance} múlva: szabad
-hud.signal_caution = jelző {distance} múlva: óvatosan – vonat a második térközben
-hud.signal_stop = jelző {distance} múlva: MEGÁLLJ – vonat a következő térközben
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} szakasz
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = vezetőállás
-cam.behind = hátulról
-cam.lineside = a pálya mellől
-cam.front = elölről
-cam.broadside = oldalról
-cam.overhead = felülről
-cam.front_seat = első ülés
-cam.lounge = bárkocsi
-cam.own = saját nézet
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = célállomás: {station}
-bar.near = közelben: {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -485,19 +420,6 @@ order.yard_track_stop = Állj meg itt: ez a tárolóvágány.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = ROSSZ IRÁNY
 order.wrong_way = Ezen a vágányon az ellenkező irányban közlekednek. Álljon meg, fékezzen, és cseréljen vezetőállást.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = {distance} múlva állj be a kitérővágányra, és várj ott; megelőz: {train}
-hud.order_wait = a fővágány felszabadult; várj a kitérővágányon, amíg elhalad: {train}
-hud.order_proceed = elhaladt: {train}; indulj tovább, ha a jelző szabadot mutat
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = A VONAT FORDUL
-turn.south = dél felé, be a középső vágányra
-turn.walk = a vezető átsétál a másik vezetőállásba
-# The road: the way set and clear for the train.
-turn.wait = a másik vezetőállásban; vágányútra vár az északi irányú peronhoz
-turn.north = beállás az északi irányú peronhoz: ha megállt, tiéd a vonat
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -598,12 +520,10 @@ set.language = Nyelv
 set.language_auto = Automatikus
 # Small, under it, when another language is chosen during a run.
 set.language_later = Az oldal következő betöltésekor lép életbe.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Normál HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = Nagybetűs HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = Műszeres HUD (Electroliner)
-set.clock = Idő és dátum
 # Green strips on the track that show where the train is to stop.
 set.stops = Megállási zónák
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind

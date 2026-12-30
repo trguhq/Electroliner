@@ -359,27 +359,6 @@ help.note_pad = Przeciągnięcie palcem po obrazie obraca widok; dwa stuknięcia
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Pauza
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = moc {n}%
-hud.brake = hamulec {n}%
-hud.coasting = wybieg
-hud.emergency = HAMOWANIE NAGŁE
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = zero
-hud.ctl_series = szeregowo
-hud.ctl_series_parallel = szeregowo-równolegle
-hud.ctl_parallel = równolegle
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = osłabienie pola
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = luzowanie
-hud.bv_lap = odcięcie
-hud.bv_service = hamowanie
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = hamulec {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = wyłącznik otwarty: nastawnik na zero
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = moc
 hud.bar_brake = hamulec
@@ -397,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Postój: {station}
-hud.arrived = U celu: {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} z {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = pochylenie {n}%
-hud.next_stop = następny postój: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = następny postój za {distance}
-hud.track_end = koniec zbudowanego dotąd odcinka
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = zaliczone postoje: {n}
-hud.bound_for = kierunek: {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = koniec jazdy – Esc: menu
-hud.complete_turning = koniec jazdy – zmiana kabiny za {n} s, kierunek: {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = ograniczenie do {n} mph
-hud.limit_over = ZA SZYBKO: ograniczenie do {n} mph
-hud.limit_none = bez ograniczenia prędkości
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} za {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = semafor za {distance}: wolna droga
-hud.signal_caution = semafor za {distance}: uwaga, pociąg dwa odstępy dalej
-hud.signal_stop = semafor za {distance}: STÓJ, pociąg na następnym odstępie
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = sekcje: {n}
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = kabina
-cam.behind = z tyłu
-cam.lineside = przy torze
-cam.front = z przodu
-cam.broadside = z boku
-cam.overhead = z góry
-cam.front_seat = przedni fotel
-cam.lounge = wagon barowy
-cam.own = własna
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = kierunek: {station}
-bar.near = w pobliżu: {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -485,19 +420,6 @@ order.yard_track_stop = Stań tutaj: to tor stacji towarowej.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = ZŁY KIERUNEK
 order.wrong_way = Po tym torze jeździ się w przeciwnym kierunku. Zatrzymaj się, zahamuj i zmień kabinę.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = za {distance} zjedź na tor boczny i tam czekaj: wyprzedzi cię pociąg {train}
-hud.order_wait = tor główny zwolniony: na torze bocznym przepuść pociąg {train}
-hud.order_proceed = pociąg {train} przejechał: ruszaj, gdy semafor wskaże wolną drogę
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = ZMIANA KIERUNKU
-turn.south = przejazd na południe na tor środkowy
-turn.walk = maszynista przechodzi do drugiej kabiny
-# The road: the way set and clear for the train.
-turn.wait = w drugiej kabinie; czeka na wolną drogę do peronu w kierunku północnym
-turn.north = wjazd na peron w kierunku północnym: po zatrzymaniu pociąg jest twój
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -598,12 +520,10 @@ set.language = Język
 set.language_auto = Automatycznie
 # Small, under it, when another language is chosen during a run.
 set.language_later = Zmiana zadziała po ponownym wczytaniu strony.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Standardowy HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD z dużymi cyframi
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD z przyrządami (Electroliner)
-set.clock = Godzina i data
 # Green strips on the track that show where the train is to stop.
 set.stops = Miejsca zatrzymania
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind

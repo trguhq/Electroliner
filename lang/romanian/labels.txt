@@ -359,27 +359,6 @@ help.note_pad = Trage cu degetul pe imagine ca să rotești vederea; atinge de d
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Pauză
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = putere {n}%
-hud.brake = frână {n}%
-hud.coasting = mers din inerție
-hud.emergency = URGENȚĂ
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = zero
-hud.ctl_series = serie
-hud.ctl_series_parallel = serie-paralel
-hud.ctl_parallel = paralel
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = câmp slăbit
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = slăbire
-hud.bv_lap = neutru
-hud.bv_service = frânare
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = frână {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = disjunctor deschis: controlerul la zero
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = putere
 hud.bar_brake = frână
@@ -397,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Oprit la {station}
-hud.arrived = Sosit la {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} din {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = declivitate {n}%
-hud.next_stop = următoarea oprire: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = următoarea oprire peste {distance}
-hud.track_end = sfârșitul liniei construite până acum
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = opriri făcute: {n}
-hud.bound_for = spre {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = cursă încheiată — Esc pentru meniu
-hud.complete_turning = cursă încheiată — schimbarea cabinei peste {n} s, spre {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = limită {n} mph
-hud.limit_over = VITEZĂ DEPĂȘITĂ: limită {n} mph
-hud.limit_none = fără restricție de viteză
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} peste {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = semnal peste {distance}: liber
-hud.signal_caution = semnal peste {distance}: atenție, tren la două sectoare
-hud.signal_stop = semnal peste {distance}: OPRIRE, tren în sectorul următor
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = tronsoane: {n}
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = cabină
-cam.behind = din spate
-cam.lineside = de lângă linie
-cam.front = din față
-cam.broadside = din lateral
-cam.overhead = de sus
-cam.front_seat = locul din față
-cam.lounge = vagon-bar
-cam.own = vederea ta
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = spre {station}
-bar.near = lângă {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -485,19 +420,6 @@ order.yard_track_stop = Oprește aici: linia triajului.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = SENS GREȘIT
 order.wrong_way = Pe această linie se circulă în sens opus. Opriți, frânați și schimbați cabina.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = peste {distance} intră pe linia de garare și așteaptă acolo: trenul {train} trebuie să te depășească
-hud.order_wait = ai eliberat linia principală: așteaptă aici să treacă trenul {train}
-hud.order_proceed = trenul {train} a trecut: pornește când semnalul trece pe liber
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = ÎNTOARCEREA TRENULUI
-turn.south = în mers spre sud, până pe linia din mijloc
-turn.walk = mecanicul trece prin tren în cealaltă cabină
-# The road: the way set and clear for the train.
-turn.wait = în cealaltă cabină; se așteaptă parcursul spre peronul pentru direcția nord
-turn.north = se apropie de peronul pentru direcția nord: trenul e al tău când se oprește
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -598,12 +520,10 @@ set.language = Limba
 set.language_auto = Automat
 # Small, under it, when another language is chosen during a run.
 set.language_later = Se aplică la următoarea încărcare a paginii.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = HUD standard
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD de mare vizibilitate
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD cu aparate de bord (Electroliner)
-set.clock = Ora și data
 # Green strips on the track that show where the train is to stop.
 set.stops = Zone de oprire
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind

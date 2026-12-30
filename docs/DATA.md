@@ -2595,7 +2595,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   block below it.)
 - A tap on a pad button no longer also counts as a tap on what lies under the finger once it has opened a dialog
   (it switched the first setting).
-- Time and date: the bar at the upper left; on at first on a computer, off on a phone (touch, shorter side under 600
+- (Gone since 30 December 2026: "One HUD", at the end.) Time and date: the bar at the upper left; on at first on a computer, off on a phone (touch, shorter side under 600
   px), as asked.
 - Stop areas (off by default): a translucent green strip just above the ties (the rails show over it), 2.5 m wide,
   from 25 m short of each stop's mark to 25 m past it on the train's own track, with a brighter bar at the mark: where
@@ -2730,6 +2730,8 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   (`world_track_paved`).
 
 ## Water towers; a switch for the standard HUD (0.2.42)
+
+*(The switch and the readout's lines of small words went on 30 December 2026: "One HUD", at the end.)*
 
 - **Which towers.** The towns' towers that stood in June 1950 within sight of the line, as far as research could
   establish them (`data/water_towers.json`, a new landmark file; shape `watertower`, `src/watertower.cpp`):
@@ -8224,6 +8226,8 @@ Nothing reads the file yet and nothing is drawn; each record names its sources a
   Valley at Northbrook, the Milwaukee Road's in the Menomonee valley under the 6th Street viaduct).
 
 ## The standard readout while the High-vis HUD is up (0.2.64)
+
+*(It is always so since 30 December 2026: "One HUD", at the end.)*
 
 While the High-vis HUD is on (it has the time, the next stop, the next signal and the next speed restriction) the box at
 the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
@@ -14421,6 +14425,8 @@ made again against the platforms the scene's builder wrote).
 
 ## The title in plain capitals: "Electroliner Simulator 1950" (29 December 2026)
 
+*(On the title and loading screens this form gave way on 30 December 2026: "The title on the train's green-blue", at the end.)*
+
 The owner, 29 December 2026: change the title to "Electroliner Simulator" and take the logo branding off; then, of the
 forms rendered for them, "c: but Full title Electroliner Simulator 1950", "on 3 lines", and of three ways to set the year
 "c2:" (the year between two thin rules). And: "remove the chicago north shore & milwaukee too".
@@ -15554,7 +15560,7 @@ would trip, then trips and shows the existing icon for a broken circuit and turn
 
 - **One width** (`web/index.html`, `#hud`): 198 px of its own, drawn at 1.2 on a desk (238 px on the screen) and at .984 on a phone or tablet (195 px; it was drawn at .82), with every setting: the
   simple lever or the advanced controls, the High-vis HUD up or not, at a stand or running, in every language. What does not fit in a line goes under it, so the whole readout (High-vis HUD off) is a
-  narrow column where it was up to 710 px wide. Its lines of small words are 12 px of its own, on the screen as large as they were. The names before the two bars never change now (they gave way to
+  narrow column where it was up to 710 px wide (those lines have since gone: "One HUD", below). The names before the two bars never change now (they gave way to
   "breaker open", "auto lap" and "auto service", which moved the bars; the sign and the strip's letters say it): three labels fewer in `lang/`.
 - **On the narrowest phones** with the advanced controls (667 px wide: 133 px between the two blocks of buttons) it is as wide as that room and drawn as large as before (`body.tight`: electroliner.js,
   layout), the current under the speed.
@@ -15575,5 +15581,27 @@ on six shapes of phone, 375 to 956 px: no word runs out of its button.
 
 The owner: "replace the rendered Electroliner in our script for the train selector page, it does not appear to be a trademarked style of the museum". The heading over the trains is the word in the script the
 cars carried on their sides, this project's own drawing (`tools/title_script.py`, `web/title_script.png`, both back from 0.3.13: "The title screen's "Electroliner" in the cars' own script", above), over the
-title's other two lines, SIMULATOR and 1950 (`web/title_under.svg`, which `tools/title_words.py` now writes beside `web/title.svg`). The title screen and the loading screen keep the title in plain capitals;
+title's other two lines, SIMULATOR and 1950 (`web/title_under.svg`, which `tools/title_words.py` now writes beside `web/title.svg`). The title screen and the loading screen have the title of the next section but one;
 a phone has no heading there, as before.
+
+### One HUD: the small words and the time bar taken out (30 December 2026; for the version after 0.3.38)
+
+The owner: "remove the options for "low vis hud" and time/date stamp bar entirely, it's extraneous".
+
+- Settings, Display, has three switches over the picture's own: High-vis HUD, Gauge HUD (Electroliner), Stop areas. "Standard HUD" and "Time and date" are gone, and what a browser kept of them is not
+  read. The box at the foot is what it was while the High-vis HUD is up, always: the speed, with the advanced controls the motors' current, and the bars. Its lines of small words (what the lever does, the
+  place, the grade, the next stop, the view, the signal, the limit, the end of a run, the turning at Roosevelt Road) and the bar at the upper left with the time and the day are out of the page; the time,
+  the next stop, the signal and the limit are the High-vis HUD's, an order is the notice's.
+- The free camera, which had only that bar, has no readout.
+- With them 55 labels went from every language (387 to 332): those lines', and the ones an earlier form of the advanced controls' readout had left behind.
+
+### The title on the train's green-blue (30 December 2026; for the version after 0.3.38)
+
+Of three designs the owner chose "lightning bolts beside the year but with the teal blue background behind that entirely title area", and "orange lightning": the name in the cars' script
+(`web/title_script.png`), under it SIMULATOR spread to the script's width and 1950 between two bolts of lightning in the cars' salmon, the letters leaning as the script leans, on one panel of the cars'
+green-blue (#1f7d62).
+
+- `tools/title_words.py` writes the panel with all but the script (`web/title.svg`, 6 KB) and says where the page lays the script over it (`web/index.html`, `#loading h1, #title h1`: two pictures in one
+  box, so the script's is fetched once for this and for the heading where a train is chosen). The panel is 1000 by 369; its letters are the script's own white.
+- The picture of the train, the title and the buttons are one width on a desk (440 px). On a phone held sideways the version stands under the picture, clear of the buttons, which the taller title brought
+  close to it. The loading screen has the same title. Looked at on a desk, a low window, a tablet and six shapes of phone.

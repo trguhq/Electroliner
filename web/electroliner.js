@@ -1229,10 +1229,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     toSim('el_hide_sources', hideSrc);
     $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
   };
-  // What is shown over the picture: the standard HUD (the speed, the power or brake and the lines under them; switching
-  // it off leaves the controls, the phone's pad and the help where they are), the High-vis HUD, the stop areas and the
-  // name boards in the scene (all on unless
-  // switched off), and the bar with the time and date (on, but off to begin with on a phone, where there is little room).
+  // What is shown over the picture besides the speed and the lever's bar, which are always there: the High-vis HUD, the stop
+  // areas and the name boards in the scene (all on unless switched off), and the gauge HUD. (The readout's lines of small words
+  // and the bar with the time and date went on 30 December 2026: the owner, "it's extraneous". The High-vis HUD has what they said.)
   // A choice made in Settings is kept in the browser, and only a choice: what 0.2.37-38 kept under 'electroliner.placards'
   // and 'electroliner.stops' was written whether chosen or not, so it is not read.
   // The names are the bits of the simulator's mask (el_placards): 1 the stations', 2 the landmarks', 4 the parks' and
@@ -1242,22 +1241,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The switch towers' (16), added later again, are kept under a key of their own for the same reason
   // ('electroliner.towerNames', '1' or '0', written only when its switch is used).
   const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8, sw: 16 };
-  const view = { hud: true, hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 31, stops: true, gauges: false };
+  const view = { hv: true, names: 31, stops: true, gauges: false };
   try {
     view.gauges = localStorage.getItem('electroliner.gauges') === '1';      // (the gauge HUD: off unless switched on)
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
-    const sh = localStorage.getItem('electroliner.hud'); if (sh != null) view.hud = sh !== '0';
-    const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
     const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 28) | ((+nm || 0) & 3);
     const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 19) | ((+an || 0) & 12);
     const tn = localStorage.getItem('electroliner.towerNames'); if (tn != null) view.names = (view.names & 15) | (tn === '0' ? 0 : 16);
     const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
-    ['hud', T('set.hud'), 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them; while the High-vis HUD is up, only the speed and the power and brake bar (the controls, the phone\'s pad and the help stay)'],
     ['hv', T('set.high_vis'), 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
     ['gauges', T('set.gauges'), "the Electroliner's gauge board as it stands in the cab, seen head-on at the top of the picture, from any view"],
-    ['clock', T('set.clock'), 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
     ['stops', T('set.stops'), "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
   ];
   // the name boards, under a heading of their own in the same section (the owner, 30 December 2026)
@@ -1268,28 +1263,21 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
     ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
   ];
-  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
+  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
   // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html)
   const gaugeSet = () => { const share = document.body.classList.contains('phone') ? 0.399 : 0.345; document.body.style.setProperty('--gs', String(share)); toSim('el_gauge_hud', view.gauges ? Math.round(share * 1000) : 0); };
   gaugeSet();
   const setView = (k) => {
-    if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
     if (k === 'gauges') { view.gauges = !view.gauges; gaugeSet(); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
-    else if (k === 'hud') view.hud = !view.hud; else if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
-    try {                                                     // (kept only once chosen: until then the defaults hold, and a phone has its own)
-      if (k === 'hud') localStorage.setItem('electroliner.hud', view.hud ? '1' : '0');
+    else if (k === 'hv') view.hv = !view.hv; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
+    try {                                                     // (kept only once chosen: until then the defaults hold)
       if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
-      if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');
       if (k === 'st' || k === 'lm') localStorage.setItem('electroliner.names', String(view.names & 3));
       if (k === 'pk' || k === 'wa') localStorage.setItem('electroliner.areaNames', String(view.names & 12));
       if (k === 'sw') localStorage.setItem('electroliner.towerNames', view.names & 16 ? '1' : '0');
       if (k === 'stops') localStorage.setItem('electroliner.stopAreas', view.stops ? '1' : '0');
     } catch (x) {}
-    $('clock').classList.toggle('hidden', !view.clock || view.hv);
-    $('hud').classList.toggle('hidden', !view.hud);
-    $('hud').classList.toggle('slim', view.hv);      // (the High-vis HUD has the rest: only the speed and the lever's bar here while it is up)
-    $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
     toSim('el_placards', view.names);
     $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
   };
@@ -1700,7 +1688,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (!on) return;
     if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
     const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), T('unit.ft')] : [num(m / 1609.344, 2), T('unit.mi')]);
-    {   // the time, and the day under it (the time-and-date bar is not shown with the panel)
+    {   // the time, and the day under it
       const [t, half] = Words.timeParts(h[13]), mins = Math.floor(h[13] / 60);
       $('hvtmd').textContent = t; $('hvtmu').textContent = half;
       $('hvtmt').textContent = run && run.date ? longDate(run.date) : '';
@@ -1770,7 +1758,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
   };
-  const CAMS = ['cam.cab', 'cam.behind', 'cam.lineside', 'cam.front', 'cam.broadside', 'cam.overhead', 'cam.front_seat', 'cam.lounge', 'cam.own'];
   // A free run has no timetable, but its card too: the run's stations in the order it reaches them, how far ahead each
   // lies, and where it stopped (a phone's menu starts with a free run, and the pad's card button showed nothing)
   function freeCard(cfg) {
@@ -1779,8 +1766,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     return { dir: d, stops, tick: 0, html: '', cta: !!menu.kind && menu.kind.id === 'cta', what: menu.kind ? menu.kind.name : '' };
   }
   // A dispatcher's order (into the passing track and wait: a better train is to go by), as a notice of its own at the top of
-  // the view, made as the update notice is. The small HUD's line for it is hidden while the High-vis HUD is up (the default),
-  // so an order went unseen and the train was simply switched aside. It was first tried as a row of the High-vis HUD; the
+  // the view, made as the update notice is. It was first tried as a row of the High-vis HUD; the
   // owner (24 December 2026): "you can't pack the high vis HUD with text. Put a text field (as update notice?)". It stands
   // while the order does, flashes a few times when it comes and at each change, takes no clicks, and "proceed" goes after
   // twenty seconds.
@@ -1815,9 +1801,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if ((h[39] > 0) !== document.body.classList.contains('gauges')) document.body.classList.toggle('gauges', h[39] > 0);      // (the gauge HUD is in the picture: the notice bar keeps clear of it, index.html)
     orderNotice(h);
     if (run && run.cam) {
-      let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
-      $('clock').classList.toggle('hidden', !(view.clock || view.hv));
-      $('clock').textContent = clockTime(h[13]) + ' · ' + longDate(run.date) + ' · ' + T('bar.near', { station: near.name });
       rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;
       if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
       return;
@@ -1827,10 +1810,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     $('mph').textContent = Math.round(mph);
     const over = lim > 0 && mph > lim + 1;
     $('mph').style.color = over ? '#ff5a3c' : '';
-    $('limit').style.color = over ? '#ff5a3c' : '';
-    $('limit').textContent = T(over ? 'hud.limit_over' : lim > 0 ? 'hud.limit' : 'hud.limit_none', { n: Math.round(lim) }) + (h[19] > 0 ? ' · ' + T('hud.limit_next', { n: Math.round(h[19] / 0.44704), distance: inMiles(h[20]) }) : '');
     const lever = h[4];
-    $('state').textContent = h[9] ? T('hud.emergency') : lever > 0.01 ? T('hud.power', { n: Math.round(lever * 100) }) : lever < -0.01 ? T('hud.brake', { n: Math.round(-lever * 100) }) : T('hud.coasting');
     const bar = $('leverbar');
     if (h[27] > 0) {
       // (the advanced controls: two bars, each with its name before it and no other words, always the same so that nothing beside
@@ -1870,30 +1850,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
     }
-    $('pos').textContent = T('hud.place', { at: num(h[1] / 1609.344, 2), whole: num(h[2] / 1609.344, 2) });
-    $('grade').textContent = T('hud.grade', { n: (h[3] * 100 >= 0 ? '+' : '') + num(h[3] * 100, 1) });
-    // the next stop of the run's own timetable (the simulator skips the stations it does not call at), by name
-    const nextStop = () => { const station = STATIONS[(h[25] | 0) - 1]; return h[8] >= 0 ? T(station ? 'hud.next_stop' : 'hud.next_stop_unnamed', { station, distance: inMiles(h[8]) }) : T('hud.track_end'); };
-    $('next').textContent = nextStop();
-    const sig = $('sig');
-    if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">' + TH('turn.heading') + '</b> ' + TH(h[24] === 1 ? 'turn.south' : (h[24] === 2 || h[24] === 5) ? 'turn.walk' : h[24] === 3 ? 'turn.wait' : 'turn.north');
-    else if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
-      sig.innerHTML = '<b style="color:#f2c230">' + TH('order.heading') + '</b> ' + TH(h[21] === 1 ? 'hud.order_siding' : h[21] === 2 ? 'hud.order_wait' : 'hud.order_proceed', { train: T('order.train', { n: h[23] | 0 }), distance: inMiles(h[22]) });
-    } else if (h[16] >= 0) {
-      const a = h[16] | 0;
-      sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>' + TH(['hud.signal_clear', 'hud.signal_caution', 'hud.signal_stop'][a], { distance: inMiles(h[17]) });
-    } else sig.textContent = '';
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
-      $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');
-      $('next').textContent = arrived ? T('hud.complete') : nextStop() + ' · ' + (h[11] > 0 ? T('hud.stops_made', { n: h[11] | 0 }) : T('hud.bound_for', { station: STATIONS[h[12] - 1] }));
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open && !flying()) {      // (not while the camera is flown: the run set up puts the view back in the cab)
         const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);
         if (!wrong) {
           run.turn = run.turn || performance.now();
           const wait = 12 - (performance.now() - run.turn) / 1000;
-          $('next').textContent = T('hud.complete_turning', { n: Math.max(0, Math.ceil(wait)), station: STATIONS[back[1]] });
           if (wait <= 0) {
             run.cfg = [back[0], back[1], run.cfg[2], run.cfg[3], h[13], run.cfg[5]];
             wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.free = freeCard(run.cfg); run.turn = 0;
@@ -1935,10 +1899,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
         $('sheetbody').innerHTML = fr.html;
       }
     }
-    $('cam').textContent = T(CAMS[h[7] | 0]) + ' · ' + T('hud.sections', { n: h[6] | 0 });
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
     if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
-    $('clock').textContent = clockTime(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · ' + T('bar.to', { station: STATIONS[h[12] - 1] });
   };
 
   let last = performance.now();
