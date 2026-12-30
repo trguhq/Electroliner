@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "traction",
   "hud.bar_brake": "frein",
   "hud.bar_breaker": "disjoncteur ouvert",
+  "hud.bar_auto_lap": "neutre auto",
+  "hud.bar_auto_service": "serrage auto",
   "hud.stopped": "Arrêté à {station}",
   "hud.arrived": "Arrivé à {station}",
   "hud.place": "{at} sur {whole} mi",

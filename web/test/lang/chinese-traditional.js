@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "動力",
   "hud.bar_brake": "煞車",
   "hud.bar_breaker": "斷路器跳開",
+  "hud.bar_auto_lap": "自動保壓",
+  "hud.bar_auto_service": "自動制動",
   "hud.stopped": "停靠 {station}",
   "hud.arrived": "抵達 {station}",
   "hud.place": "{at} / {whole} mi",

@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "pådrag",
   "hud.bar_brake": "brems",
   "hud.bar_breaker": "hovedbryter ute",
+  "hud.bar_auto_lap": "aut. avstengt",
+  "hud.bar_auto_service": "aut. bremsing",
   "hud.stopped": "Står ved {station}",
   "hud.arrived": "Ankommet {station}",
   "hud.place": "{at} av {whole} miles",
