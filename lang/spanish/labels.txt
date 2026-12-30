@@ -638,14 +638,14 @@ set.traffic_done = Tráfico: {level}. Trenes del 'L' redistribuidos.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Edificios
-set.stood = Por qué creemos que allí había un edificio
+set.stood = Pruebas
 set.stood_records = Fechado según registros públicos
 set.stood_district = Barrio ya edificado
 set.stood_photographs = Visible en fotos aéreas de la época
 set.stood_map = En un mapa de la época
 set.stood_written = Fuentes escritas
 set.stood_assumed = Supuesto
-set.shape = En qué se basa su forma
+set.shape = Forma
 set.shape_outline = Contorno actual
 set.shape_records = Tipo según registros públicos
 set.shape_measured = Medido en fotos aéreas

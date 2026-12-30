@@ -638,14 +638,14 @@ set.traffic_done = 'L'-togene er satt ut på nytt (trafikk: {level}).
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Bygninger
-set.stood = Hvorfor vi mener at det sto en bygning der
+set.stood = Belegg
 set.stood_records = Datert i offentlige registre
 set.stood_district = Strøket var utbygd
 set.stood_photographs = Sett på datidens flyfoto
 set.stood_map = På et kart fra den tiden
 set.stood_written = Skriftlige kilder
 set.stood_assumed = Antatt
-set.shape = Hva formen bygger på
+set.shape = Form
 set.shape_outline = Omrisset i dag
 set.shape_records = Type fra offentlige registre
 set.shape_measured = Målt på flyfoto

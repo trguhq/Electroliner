@@ -15540,3 +15540,8 @@ it as fast as they can but obviously the throttle will trip etc."
   controller's knob beside it; both are whole when the view is turned down about 25 degrees (right button, or a finger).
 - **Tests:** `test_handles_in_hand` in the quick check; `build/test controls` runs it and the controls' own test alone.
   `CAB_DRAG=what,x,y,...` with CABVIEW in the render tool pulls a handle about and draws it.
+
+## Settings: Buildings as one section; the phone's brake buttons (30 December 2026; for the version after 0.3.38)
+
+- The owner: "you can also fix the settings screen so that Buildings is section and its subtitles are subsections of that (but trim the names of the subsections down if necessary)". The two headings over the switches stood as sections of their own under a heading with nothing in it. They are now two parts of the one section, their rows set in, as under Landmark names: *Evidence* (it was "Why we take it that a building stood there") and *Shape* ("What its shape rests on"), in all 26 languages.
+- "also brake + should be up", "well, fix the directions of the brakes": with the advanced controls on a phone the brake's upper button now puts more brake on (arrow up) and the lower takes it off, as the controller's upper one takes a point more. The keys are as they were.

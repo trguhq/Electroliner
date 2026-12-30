@@ -638,14 +638,14 @@ set.traffic_done = 'L' trenleri yeniden dizildi. Trafik: {level}.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Binalar
-set.stood = Orada bir bina olduğunu nereden biliyoruz
+set.stood = Kanıtlar
 set.stood_records = Resmî kayıtlardaki tarih
 set.stood_district = Semt o zaman yapılaşmıştı
 set.stood_photographs = Dönemin hava fotoğraflarında görünüyor
 set.stood_map = Dönemin bir haritasında var
 set.stood_written = Yazılı kaynaklar
 set.stood_assumed = Varsayım
-set.shape = Biçimi neye dayanıyor
+set.shape = Biçim
 set.shape_outline = Bugünkü dış hatları
 set.shape_records = Resmî kayıtlardaki yapı türü
 set.shape_measured = Hava fotoğraflarından ölçüldü

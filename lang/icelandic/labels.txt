@@ -642,14 +642,14 @@ set.traffic_done = 'L'-lestunum hefur verið raðað upp á nýtt (umferð: {lev
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Byggingar
-set.stood = Hvers vegna við teljum að bygging hafi staðið þar
+set.stood = Heimildir
 set.stood_records = Tímasett í opinberum skrám
 set.stood_district = Hverfið var byggt
 set.stood_photographs = Sést á loftmyndum frá þeim tíma
 set.stood_map = Á korti frá þeim tíma
 set.stood_written = Ritaðar heimildir
 set.stood_assumed = Ágiskun
-set.shape = Á hverju lögun hennar byggist
+set.shape = Lögun
 set.shape_outline = Útlínur í dag
 set.shape_records = Gerð úr opinberum skrám
 set.shape_measured = Mælt á loftmyndum

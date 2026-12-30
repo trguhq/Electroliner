@@ -638,14 +638,15 @@ set.traffic_done = 'L' trains set out afresh at {level} traffic.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Buildings
-set.stood = Why we take it that a building stood there
+# (the two headings under Buildings, one or two words each: the first over what shows that a building stood there, the second over what its shape was taken from)
+set.stood = Evidence
 set.stood_records = Dated by public records
 set.stood_district = Its district was built up
 set.stood_photographs = Seen on period air photographs
 set.stood_map = On a period map
 set.stood_written = Written sources
 set.stood_assumed = Assumed
-set.shape = What its shape rests on
+set.shape = Shape
 set.shape_outline = Today's outline
 set.shape_records = Type from public records
 set.shape_measured = Measured on air photographs

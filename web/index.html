@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=9ced5271"></script>
+<script src="lang/languages.js?v=d7ba5c35"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -240,10 +240,9 @@
   /* One dividing line at the end of each section, over the next section's heading; none between the rows (the owner, 23 December 2026) */
   #settings .grp { margin: 10px 0 2px; padding-top: 14px; border-top: 1px solid #2c3238; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   #settings .grp:first-child { margin-top: 0; padding-top: 4px; border-top: 0; }
-  #settings .grp + .note + .grp, #settings .grp + .grp, body.phone #settings .grp + .note + .grp { margin-top: 6px; padding-top: 0; border-top: 0; }      /* a heading right under a heading (Buildings and its first part) */
   #settings .opt { display: flex; align-items: center; gap: 14px; padding: 10px 0; cursor: pointer; }
-  /* a heading within a section (Landmark names, under Display), and its rows set in under it */
-  #settings .sub { margin: 12px 0 0; padding: 4px 0 2px; color: #c9d0d6; font-weight: 600; } #settings .opt.in { padding-left: 16px; }
+  /* a heading within a section (Landmark names, under Display; Evidence and Shape, under Buildings), and its rows set in under it */
+  #settings .sub { margin: 12px 0 0; padding: 4px 0 2px; color: #c9d0d6; font-weight: 600; } #settings .opt.in { padding-left: 16px; } #settings .note + .sub { margin-top: 4px; }
   #settings .opt span { flex: 1; min-width: 0; }
   #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
   #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
@@ -393,8 +392,8 @@
   #pad button svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   #pad button.on { background: rgba(232,234,236,.30); border-color: #e8eaec; }
   #pad .big { width: 86px; height: 86px; } #pad .mid { width: 62px; height: 62px; } #pad .sm { width: 44px; height: 44px; }
-  /* the advanced controls: two columns of two, the controller's (a point up, a point down) and beside it the brake valve's (release over application); the square of four stands that much further in */
-  body.adv #pad .big { width: 74px; height: 74px; } body.adv #pad .big.go { bottom: 100px !important; } #padrelease { right: 96px; bottom: 100px; } #padapply { right: 96px; bottom: 14px; } body.adv #pad .mid.tr { margin-right: 70px; }
+  /* the advanced controls: two columns of two, the controller's (a point up, a point down) and beside it the brake valve's (more brake up, less down: the owner, 30 December 2026, "brake + should be up"); the square of four stands that much further in */
+  body.adv #pad .big { width: 74px; height: 74px; } body.adv #pad .big.go { bottom: 100px !important; } #padapply { right: 96px; bottom: 100px; } #padrelease { right: 96px; bottom: 14px; } body.adv #pad .mid.tr { margin-right: 70px; }
   #pad .sm svg { width: 54%; height: 54%; }
   /* the left-hand buttons stand in a grid, column --c and row --r of each from the corner, and are as large as the screen's width lets them be (--ps, from 44 to 56 px: electroliner.js, layout), clear of the readout below and of the card when it is out */
   #pad { --ps: 44px; --pp: calc(var(--ps) + 8px); }
@@ -530,8 +529,8 @@
   <!-- on the right: power above brake, large, and beside them the emergency brake, the horn and the bell -->
   <button class="big go tr" data-key="KeyW" data-hold style="right:14px;bottom:112px" data-t-label="pad.power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="advoff" data-t="pad.power_word">power</span><span class="advon" data-t="pad.adv_up">power +</span></button>
   <button class="big stop tr" data-key="KeyS" data-hold style="right:14px;bottom:14px" data-t-label="pad.brake" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span class="advoff" data-t="pad.brake_word">brake</span><span class="advon" data-t="pad.adv_down">power −</span></button>
-  <button class="big tr advon" id="padrelease" data-key="KeyA" data-hold data-t-label="pad.adv_release" aria-label="brake −"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-t="pad.adv_release">brake −</span></button>
-  <button class="big stop tr advon" id="padapply" data-key="KeyD" data-hold data-t-label="pad.adv_apply" aria-label="brake +"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span data-t="pad.adv_apply">brake +</span></button>
+  <button class="big tr advon" id="padrelease" data-key="KeyA" data-hold data-t-label="pad.adv_release" aria-label="brake −"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span data-t="pad.adv_release">brake −</span></button>
+  <button class="big stop tr advon" id="padapply" data-key="KeyD" data-hold data-t-label="pad.adv_apply" aria-label="brake +"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-t="pad.adv_apply">brake +</span></button>
   <button class="mid emg tr" data-key="Space" style="right:112px;bottom:14px" data-t-label="pad.emergency" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
   <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" data-t-label="pad.horn" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
   <button class="mid tr" id="padbell" data-key="KeyG" data-hold style="right:182px;bottom:86px" data-t-label="pad.bell" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>

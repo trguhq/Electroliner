@@ -1321,8 +1321,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     h += '<div class="opt" data-adv="1"><span>' + TH('set.advanced') + '</span><i class="sw"></i></div>';
     h += '<div class="grp">' + TH('set.buildings') + '</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
-      h += `<div class="grp">${safe(grp)}</div>`;
-      for (const [bit, name, what] of opts) h += `<div class="opt" data-bit="${bit}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
+      h += `<div class="sub">${safe(grp)}</div>`;      // (two parts of one section: the owner, 30 December 2026)
+      for (const [bit, name, what] of opts) h += `<div class="opt in" data-bit="${bit}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
     }
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });

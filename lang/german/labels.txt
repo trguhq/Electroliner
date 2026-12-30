@@ -638,14 +638,14 @@ set.traffic_done = Züge der 'L' neu verteilt (Verkehr: {level}).
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Gebäude
-set.stood = Warum wir annehmen, dass ein Gebäude dort stand
+set.stood = Belege
 set.stood_records = Baujahr aus amtlichen Unterlagen
 set.stood_district = Das Viertel war damals bebaut
 set.stood_photographs = Auf Luftbildern von damals zu sehen
 set.stood_map = Auf einer Karte von damals
 set.stood_written = Schriftliche Quellen
 set.stood_assumed = Angenommen
-set.shape = Worauf seine Form beruht
+set.shape = Form
 set.shape_outline = Heutiger Grundriss
 set.shape_records = Gebäudetyp aus amtlichen Unterlagen
 set.shape_measured = Auf Luftbildern gemessen

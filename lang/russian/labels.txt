@@ -638,14 +638,14 @@ set.traffic_done = Поезда «L» расставлены заново. Дв�
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Здания
-set.stood = Почему мы считаем, что здание там стояло
+set.stood = Свидетельства
 set.stood_records = Датировано по данным публичных реестров
 set.stood_district = Район уже был застроен
 set.stood_photographs = Видно на аэрофотоснимках тех лет
 set.stood_map = Есть на карте тех лет
 set.stood_written = Письменные источники
 set.stood_assumed = Предположение
-set.shape = На чём основана его форма
+set.shape = Форма
 set.shape_outline = Современный контур
 set.shape_records = Тип по данным публичных реестров
 set.shape_measured = Измерено по аэрофотоснимкам

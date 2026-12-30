@@ -638,14 +638,14 @@ set.traffic_done = Đã bố trí lại tàu “L” ở mật độ {level}.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Tòa nhà
-set.stood = Căn cứ cho rằng tòa nhà từng ở đó
+set.stood = Căn cứ
 set.stood_records = Năm xây trong hồ sơ công
 set.stood_district = Khu vực khi đó đã xây kín
 set.stood_photographs = Thấy trên không ảnh thời đó
 set.stood_map = Có trên bản đồ thời đó
 set.stood_written = Tài liệu viết
 set.stood_assumed = Phỏng đoán
-set.shape = Căn cứ dựng hình dáng tòa nhà
+set.shape = Hình dáng
 set.shape_outline = Đường bao ngày nay
 set.shape_records = Loại nhà trong hồ sơ công
 set.shape_measured = Đo trên không ảnh

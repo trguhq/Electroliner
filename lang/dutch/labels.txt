@@ -638,14 +638,14 @@ set.traffic_done = Treinen van de 'L' opnieuw verdeeld (verkeer: {level}).
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Gebouwen
-set.stood = Waarom we aannemen dat een gebouw er stond
+set.stood = Bewijs
 set.stood_records = Bouwjaar uit openbare registers
 set.stood_district = De wijk was al bebouwd
 set.stood_photographs = Te zien op luchtfoto’s uit die tijd
 set.stood_map = Op een kaart uit die tijd
 set.stood_written = Geschreven bronnen
 set.stood_assumed = Aangenomen
-set.shape = Waar de vorm op berust
+set.shape = Vorm
 set.shape_outline = Huidige plattegrond
 set.shape_records = Type uit openbare registers
 set.shape_measured = Gemeten op luchtfoto’s

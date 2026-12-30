@@ -638,14 +638,14 @@ set.traffic_done = ‘L’ 열차를 ‘{level}’ 운행량으로 다시 배치
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = 건물
-set.stood = 건물이 있었다고 보는 근거
+set.stood = 근거
 set.stood_records = 공공 기록의 건축 연도
 set.stood_district = 당시 이미 시가지였던 구역
 set.stood_photographs = 당시 항공 사진
 set.stood_map = 당시 지도
 set.stood_written = 문헌
 set.stood_assumed = 추정
-set.shape = 건물 형태의 근거
+set.shape = 형태
 set.shape_outline = 오늘날의 윤곽
 set.shape_records = 공공 기록의 건물 종류
 set.shape_measured = 항공 사진 측정

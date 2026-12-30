@@ -638,14 +638,14 @@ set.traffic_done = Τα τρένα του 'L' τοποθετήθηκαν ξαν�
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Κτίρια
-set.stood = Γιατί θεωρούμε ότι υπήρχε εκεί κτίριο
+set.stood = Τεκμήρια
 set.stood_records = Χρονολόγηση από δημόσια αρχεία
 set.stood_district = Η περιοχή ήταν ήδη χτισμένη
 set.stood_photographs = Φαίνεται σε αεροφωτογραφίες της εποχής
 set.stood_map = Υπάρχει σε χάρτη της εποχής
 set.stood_written = Γραπτές πηγές
 set.stood_assumed = Υπόθεση
-set.shape = Σε τι βασίζεται η μορφή του
+set.shape = Μορφή
 set.shape_outline = Σημερινό περίγραμμα
 set.shape_records = Τύπος από δημόσια αρχεία
 set.shape_measured = Μετρήσεις σε αεροφωτογραφίες

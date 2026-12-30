@@ -638,14 +638,14 @@ set.traffic_done = Vlaky „L“ jsou znovu rozmístěné. Provoz: {level}.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Budovy
-set.stood = Z čeho usuzujeme, že tam budova stála
+set.stood = Doklady
 set.stood_records = Datovaná podle veřejných záznamů
 set.stood_district = Její okolí bylo zastavěné
 set.stood_photographs = Viditelná na dobových leteckých snímcích
 set.stood_map = Na dobové mapě
 set.stood_written = Písemné prameny
 set.stood_assumed = Předpoklad
-set.shape = Z čeho vychází její tvar
+set.shape = Tvar
 set.shape_outline = Dnešní půdorys
 set.shape_records = Typ podle veřejných záznamů
 set.shape_measured = Změřeno na leteckých snímcích

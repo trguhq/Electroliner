@@ -638,14 +638,14 @@ set.traffic_done = Az 'L' vonatai újra elosztva (forgalom: {level}).
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Épületek
-set.stood = Miből gondoljuk, hogy ott épület állt
+set.stood = Bizonyíték
 set.stood_records = Építési év hivatalos nyilvántartásból
 set.stood_district = A környék már be volt építve
 set.stood_photographs = Korabeli légi fotón látszik
 set.stood_map = Korabeli térképen szerepel
 set.stood_written = Írott források
 set.stood_assumed = Feltételezés
-set.shape = Mire alapozzuk az alakját
+set.shape = Alak
 set.shape_outline = Mai alaprajz
 set.shape_records = Típus hivatalos nyilvántartásból
 set.shape_measured = Légi fotón mérve
