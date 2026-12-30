@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "тяга",
   "hud.bar_brake": "гальмо",
   "hud.bar_breaker": "вимикач вимкнено",
+  "hud.bar_auto_lap": "авт. перекриша",
+  "hud.bar_auto_service": "авт. гальмування",
   "hud.stopped": "Стоянка: {station}",
   "hud.arrived": "Ви прибули: {station}",
   "hud.place": "{at} з {whole} милі",

@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "výkon",
   "hud.bar_brake": "brzda",
   "hud.bar_breaker": "hlavní vypínač vypnut",
+  "hud.bar_auto_lap": "aut. závěr",
+  "hud.bar_auto_service": "aut. brzdění",
   "hud.stopped": "Zastaveno: {station}",
   "hud.arrived": "V cíli: {station}",
   "hud.place": "{at} z {whole} mi",

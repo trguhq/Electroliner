@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "menet",
   "hud.bar_brake": "fék",
   "hud.bar_breaker": "főkapcsoló kioldott",
+  "hud.bar_auto_lap": "autom. zárás",
+  "hud.bar_auto_service": "autom. fékezés",
   "hud.stopped": "Megállás: {station}",
   "hud.arrived": "Megérkezés: {station}",
   "hud.place": "{at} / {whole} mi",

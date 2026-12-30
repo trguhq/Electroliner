@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "ισχύς",
   "hud.bar_brake": "φρένο",
   "hud.bar_breaker": "διακόπτης ανοιχτός",
+  "hud.bar_auto_lap": "αυτόμ. συγκράτηση",
+  "hud.bar_auto_service": "αυτόμ. πέδηση",
   "hud.stopped": "Στάση: {station}",
   "hud.arrived": "Άφιξη: {station}",
   "hud.place": "{at} από {whole} μίλια",

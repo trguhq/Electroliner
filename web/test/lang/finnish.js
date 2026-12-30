@@ -215,6 +215,8 @@ window.ElWords = {
   "hud.bar_throttle": "teho",
   "hud.bar_brake": "jarru",
   "hud.bar_breaker": "pääkatkaisija auki",
+  "hud.bar_auto_lap": "autom. sulku",
+  "hud.bar_auto_service": "autom. jarrutus",
   "hud.stopped": "Pysähdyksissä: {station}",
   "hud.arrived": "Perillä: {station}",
   "hud.place": "{at} / {whole} mi",
