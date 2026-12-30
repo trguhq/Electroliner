@@ -374,67 +374,6 @@
   "lit_at_night": "Not known."
  },
  {
-  "rank": 8,
-  "name": "Lake Forest Hospital (1942 building)",
-  "made_by": "B",
-  "name_today": "site of Northwestern Medicine Lake Forest Hospital (old building replaced 2018)",
-  "address": "660 N Westmoreland Rd, Lake Forest IL",
-  "lat": 42.259,
-  "lon": -87.866,
-  "coord_basis": "estimate from address / present campus",
-  "year": 1942,
-  "demolished": 2018,
-  "height_m": 12,
-  "top_m": 16,
-  "storeys": 3,
-  "plan": {
-   "ew_m": 70,
-   "ns_m": 30,
-   "shape": "long E-W bar with projecting centre pavilion and end wings",
-   "note": "plan and heights ESTIMATED; demolition year approximate and not confirmed"
-  },
-  "description": "Stanley Anderson design modelled on the Georgian 'Westmoreland' mansion: red brick, white wood trim, white pedimented entrance, slate-grey hipped roof with dormers and tall brick end chimneys, white cupola (estimated). Stood in open former farm land just west of the line north of Deerpath.",
-  "side_of_track": "west",
-  "distance_m": 350,
-  "confidence": 3,
-  "sources": [
-   "https://www.nm.org/about-us/history/northwestern-medicine-lake-forest-hospital-history",
-   "https://www.lfpf.org/?p=1804",
-   "https://en.wikipedia.org/wiki/Northwestern_Lake_Forest_Hospital"
-  ],
-  "tiers": [
-   {
-    "from_m": 0,
-    "to_m": 12.0,
-    "ew_m": 70.0,
-    "ns_m": 30.0,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "main mass from plan and height [mostly estimated: see plan.note]"
-   },
-   {
-    "from_m": 12.0,
-    "to_m": 16.0,
-    "ew_m": 6.6,
-    "ns_m": 6.6,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
-   }
-  ],
-  "colours": {
-   "walls": [
-    0.62,
-    0.3,
-    0.25
-   ],
-   "note": "by the description; not from a 1950 photograph"
-  },
-  "lit_at_night": "Not known."
- },
- {
   "rank": 11,
   "name": "Zion Hotel (Elijah Hospice)",
   "shops": false,
@@ -502,23 +441,23 @@
   "made_by": "B",
   "name_today": "Shiloh House museum (Zion Historical Society)",
   "address": "1300 Shiloh Blvd, Zion IL",
-  "lat": 42.4497,
-  "lon": -87.8323,
-  "coord_basis": "geocoded address (estimate)",
+  "lat": 42.450719,
+  "lon": -87.827127,
+  "coord_basis": "OpenStreetMap way 966635046, the house's outline (the record had an address geocoded, 440 m west of it); on the air photograph of 1946",
   "year": 1902,
   "demolished": null,
   "height_m": 11,
   "top_m": 15,
   "storeys": 3,
   "plan": {
-   "ew_m": 20,
-   "ns_m": 25,
+   "ew_m": 20.4,
+   "ns_m": 25.0,
    "shape": "compact mansion with corner tower",
-   "note": "plan and heights ESTIMATED"
+   "note": "plan from OpenStreetMap's outline; heights ESTIMATED"
   },
   "description": "Dowie's 25-room house, 1902-03: red-brown brick lower floors, half-timbered/stucco gables, steep green/red tile roof with many gables, octagonal corner tower. Swiss-chalet flavour.",
   "side_of_track": "east",
-  "distance_m": 1130,
+  "distance_m": 1515,
   "confidence": 4,
   "sources": [
    "https://en.wikipedia.org/wiki/Shiloh_House_(Zion,_Illinois)",
@@ -528,7 +467,7 @@
    {
     "from_m": 0,
     "to_m": 11.0,
-    "ew_m": 20.0,
+    "ew_m": 20.4,
     "ns_m": 25.0,
     "offset_east_m": 0,
     "offset_south_m": 0,
@@ -816,65 +755,6 @@
     0.62,
     0.34,
     0.27
-   ],
-   "note": "by the description; not from a 1950 photograph"
-  },
-  "lit_at_night": "Not known."
- },
- {
-  "rank": 30,
-  "name": "St. Mary's Mission Seminary, Techny (Society of the Divine Word)",
-  "made_by": "B",
-  "name_today": "Techny Towers conference centre / Chapel of the Holy Spirit",
-  "address": "2001 Waukegan Rd, Techny (Northbrook) IL",
-  "lat": 42.1163,
-  "lon": -87.8088,
-  "coord_basis": "estimate from address",
-  "year": 1923,
-  "demolished": null,
-  "height_m": 20,
-  "top_m": 45,
-  "storeys": 4,
-  "plan": {
-   "ew_m": 150,
-   "ns_m": 120,
-   "shape": "large quadrangle with twin-towered chapel",
-   "note": "dimensions and tower height ESTIMATED; beyond 1.5 km but tall and across open farm land in 1950"
-  },
-  "description": "Big 4-storey red/brown brick seminary with steep roofs and a chapel with twin towers (est. 45 m) - a known landmark of the flat Skokie valley farmland west of the line between Willow and Dundee roads.",
-  "side_of_track": "west",
-  "distance_m": 2100,
-  "confidence": 2,
-  "sources": [
-   "https://encyclopedia.chicagohistory.org/pages/34.html"
-  ],
-  "tiers": [
-   {
-    "from_m": 0,
-    "to_m": 20.0,
-    "ew_m": 150.0,
-    "ns_m": 120.0,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "main mass from plan and height [mostly estimated: see plan.note]"
-   },
-   {
-    "from_m": 20.0,
-    "to_m": 45.0,
-    "ew_m": 4.5,
-    "ns_m": 4.5,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
-   }
-  ],
-  "colours": {
-   "walls": [
-    0.62,
-    0.32,
-    0.26
    ],
    "note": "by the description; not from a 1950 photograph"
   },

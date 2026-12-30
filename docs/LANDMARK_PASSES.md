@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-341 landmarks: A 224, A+B 29, B 88.
+341 landmarks: A 226, A+B 29, B 86.
 
 ## Modelled in their own code
 
@@ -100,6 +100,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Kimball Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/kimball_building.json` |
 | Kunzelmann-Esser Furniture Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/kunzelmann_esser.json` |
 | Lake Bluff station, Chicago & North Western Railway | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lake_bluff_station_cnw.json` |
+| Lake Forest Hospital | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lake_forest_hospital.json` |
 | Lawson Y.M.C.A. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lawson_ymca.json` |
 | Loft building, 1400 W. Greenleaf Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/greenleaf_loft_1400.json` |
 | Loft building, 1500 block of South Wabash Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wabash_loft_1500_block.json` |
@@ -142,6 +143,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | St. Francis Hospital, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_francis_hospital_evanston.json` |
 | St. James Church, transept and chancel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_james_church_rear.json` |
 | St. Luke's Hospital | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_lukes_hospital.json` |
+| St. Mary's Mission Seminary | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/techny_seminary.json` |
 | State-Lake Building and Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/state_lake.json` |
 | Steger Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/steger_building.json` |
 | Taylor Children's Home | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/taylor_orphan_asylum.json` |
@@ -324,7 +326,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | LaSalle Street Station (1903 head house and platform sheds) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Lake Bluff Village Hall | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Lake County Courthouse (1878) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
-| Lake Forest Hospital (1942 building) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Milwaukee County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Milwaukee Road Elevator E (grain elevator) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Milwaukee Road Union Depot (Everett Street depot) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
@@ -345,9 +346,8 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | S.C. Johnson Research Tower (structure complete, opened November 1950) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Schiller Building / Garrick Theater | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Sheraton Hotel (built as Medinah Athletic Club; Hotel Continental 1944-47) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
-| Shiloh House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Shiloh House | **B** | from its record's tiers | B 86% | B 86% | `data/prominent_north.json` |
 | Simmons Co. plant | **B** | from its record's tiers | A 3%, B 97% | A 3%, B 97% | `data/prominent_wis.json` |
-| St. Mary's Mission Seminary, Techny (Society of the Divine Word) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
 | Steuben Club Building (188 West Randolph) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
 | The Fair (department store) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | The Moody Memorial Church | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |

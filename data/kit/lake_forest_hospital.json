@@ -1,0 +1,596 @@
+{
+ "slug": "lake_forest_hospital",
+ "class": "stand-in",
+ "name": "Lake Forest Hospital",
+ "name_today": null,
+ "address": "660 N. Westmoreland Road, Lake Forest",
+ "lat": 42.252876,
+ "lon": -87.865112,
+ "turn": -33.6,
+ "coord_basis": "the state survey's air photograph of 1946 (IL_Lake_1946), good to two metres",
+ "year": 1942,
+ "demolished": 2018,
+ "storeys": 2,
+ "height_m": 12.2,
+ "colours": {
+  "brick": [
+   0.52,
+   0.31,
+   0.25
+  ],
+  "white": [
+   0.86,
+   0.85,
+   0.81
+  ],
+  "slate": [
+   0.31,
+   0.33,
+   0.35
+  ]
+ },
+ "masses": [
+  {
+   "id": "west_block",
+   "rect": [
+    -35.0,
+    -4.4,
+    -13.0,
+    6.2
+   ],
+   "y0": 0,
+   "y1": 7.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "ridge": "x",
+    "top": 12.2,
+    "over": 0.4,
+    "col": "slate",
+    "dormers": [
+     {
+      "face": "N",
+      "at": [
+       5.0,
+       11.0,
+       17.0
+      ],
+      "w": 1.3,
+      "h": 1.6
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.35,
+    "col": "white"
+   },
+   "faces": {
+    "N": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "S": "=N",
+    "W": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "centre",
+   "rect": [
+    -13.1,
+    -7.4,
+    16.0,
+    3.4
+   ],
+   "y0": 0,
+   "y1": 7.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "ridge": "x",
+    "top": 12.4,
+    "over": 0.4,
+    "col": "slate",
+    "dormers": [
+     {
+      "face": "N",
+      "at": [
+       15.0,
+       20.0,
+       25.0
+      ],
+      "w": 1.3,
+      "h": 1.6
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.35,
+    "col": "white"
+   },
+   "faces": {
+    "N": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "S": "=N",
+    "W": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "east_block",
+   "rect": [
+    15.9,
+    -4.4,
+    35.0,
+    6.2
+   ],
+   "y0": 0,
+   "y1": 7.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "ridge": "x",
+    "top": 12.2,
+    "over": 0.4,
+    "col": "slate",
+    "dormers": [
+     {
+      "face": "N",
+      "at": [
+       4.5,
+       9.5,
+       14.5
+      ],
+      "w": 1.3,
+      "h": 1.6
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.35,
+    "col": "white"
+   },
+   "faces": {
+    "N": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "S": "=N",
+    "W": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "southwest_wing",
+   "rect": [
+    -25.5,
+    6.1,
+    -13.6,
+    14.8
+   ],
+   "y0": 0,
+   "y1": 7.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "ridge": "z",
+    "top": 11.6,
+    "over": 0.4,
+    "col": "slate"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "id": "southeast_wing",
+   "rect": [
+    17.0,
+    6.1,
+    28.5,
+    15.5
+   ],
+   "y0": 0,
+   "y1": 7.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "ridge": "z",
+    "top": 11.6,
+    "over": 0.4,
+    "col": "slate"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_wing",
+   "poly": [
+    [
+     1.5,
+     -6.0
+    ],
+    [
+     -6.4,
+     -9.0
+    ],
+    [
+     4.9,
+     -37.3
+    ],
+    [
+     12.8,
+     -34.1
+    ]
+   ],
+   "y0": 0,
+   "y1": 7.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 10.8,
+    "over": 0.3,
+    "col": "slate"
+   },
+   "faces": {
+    "1": [
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "3": "=1",
+    "0": [
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.6
+       }
+      ],
+      "sill": 0.9,
+      "head": 2.7,
+      "glass": "hotel",
+      "rec": 0.15
+     }
+    ],
+    "2": "=0"
+   }
+  },
+  {
+   "id": "north_end",
+   "rect": [
+    12.9,
+    -37.0,
+    20.5,
+    -29.0
+   ],
+   "y0": 0,
+   "y1": 4.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "porch",
+   "rect": [
+    4.8,
+    -10.6,
+    12.8,
+    -7.3
+   ],
+   "y0": 0,
+   "y1": 6.6,
+   "wall": "white",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 8.6,
+    "over": 0.3,
+    "col": "slate"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "columns",
+      "n": 1,
+      "h": 6.0,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1
+       }
+      ],
+      "order": "doric",
+      "back": 2.2,
+      "d": 0.45,
+      "wall": "white"
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.6
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -34.2,
+   "z": 0.9,
+   "y0": 7.8,
+   "y1": 14.2,
+   "d0": 1.5,
+   "d1": 1.4,
+   "square": true,
+   "col": "brick",
+   "smoke": "none"
+  },
+  {
+   "k": "stack",
+   "x": 34.2,
+   "z": 0.9,
+   "y0": 7.8,
+   "y1": 14.2,
+   "d0": 1.5,
+   "d1": 1.4,
+   "square": true,
+   "col": "brick",
+   "smoke": "none"
+  },
+  {
+   "k": "stack",
+   "x": -13.0,
+   "z": -2.0,
+   "y0": 7.8,
+   "y1": 14.2,
+   "d0": 1.5,
+   "d1": 1.4,
+   "square": true,
+   "col": "brick",
+   "smoke": "none"
+  },
+  {
+   "k": "lantern",
+   "x": 1.5,
+   "z": -2.0,
+   "y0": 11.6,
+   "y1": 15.0,
+   "d": 2.2,
+   "sides": 8,
+   "col": "white"
+  },
+  {
+   "k": "dome",
+   "x": 1.5,
+   "z": -2.0,
+   "y0": 15.0,
+   "y1": 16.4,
+   "d": 2.4,
+   "sides": 8,
+   "col": "slate"
+  }
+ ],
+ "description": "The hospital of 1942, designed by Stanley Anderson after a Georgian country house: a long low bar of red brick with white trim, slate roofs with dormers, end chimneys and a white cupola, set on the diagonal in open farm land close west of the line. Gone since about 2018.",
+ "sources": [
+  "Illinois State Geological Survey, air photograph of 1946 (IL_Lake_1946: place, line and wings)",
+  "https://www.nm.org/about-us/history/northwestern-medicine-lake-forest-hospital-history",
+  "https://www.lfpf.org/?p=1804"
+ ],
+ "measured": [
+  "place, direction and the outline of its blocks, on the photograph of 1946, to about two metres"
+ ],
+ "estimated": [
+  "heights: two storeys and a roof, by the shadows"
+ ],
+ "assumed": [
+  "windows by rule",
+  "the porch's columns and the cupola's form"
+ ],
+ "seen": "its long side over the fields, 290 m west of the line"
+}
