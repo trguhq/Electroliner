@@ -1,3 +1,8 @@
+# December 30, 2026
+
+As of version 0.3.33:
+* more accurately model Electroliner brake in advanced mode
+
 # December 29, 2026
 
 Version 0.3.x series includes:
