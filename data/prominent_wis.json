@@ -2371,7 +2371,8 @@
     "offset_east_m": -13,
     "offset_south_m": -80,
     "shape": "cylinder",
-    "note": "boiler-house chimney [height and position estimated]"
+    "note": "boiler-house chimney [height and position estimated]",
+    "smoke": "power"
    }
   ],
   "colours": {
@@ -2939,7 +2940,8 @@
     "offset_east_m": 30,
     "offset_south_m": -10,
     "shape": "cylinder",
-    "note": "engine-room chimney [height and position estimated]"
+    "note": "engine-room chimney [height and position estimated]",
+    "smoke": "works"
    },
    {
     "from_m": 28,
@@ -3078,7 +3080,8 @@
     "offset_east_m": -120,
     "offset_south_m": -40,
     "shape": "cylinder",
-    "note": "chimney [height and position estimated]"
+    "note": "chimney [height and position estimated]",
+    "smoke": "works"
    },
    {
     "from_m": 0,
@@ -3088,7 +3091,8 @@
     "offset_east_m": 110,
     "offset_south_m": 30,
     "shape": "cylinder",
-    "note": "chimney [height and position estimated]"
+    "note": "chimney [height and position estimated]",
+    "smoke": "works"
    }
   ],
   "colours": {
@@ -3153,7 +3157,8 @@
     "offset_east_m": 60,
     "offset_south_m": 20,
     "shape": "cylinder",
-    "note": "chimney [height and position estimated]"
+    "note": "chimney [height and position estimated]",
+    "smoke": "works"
    }
   ],
   "colours": {
@@ -3272,7 +3277,8 @@
     "offset_east_m": 40,
     "offset_south_m": 30,
     "shape": "cylinder",
-    "note": "power-house chimney [height and position estimated]"
+    "note": "power-house chimney [height and position estimated]",
+    "smoke": "works"
    }
   ],
   "colours": {

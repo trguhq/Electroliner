@@ -1,0 +1,159 @@
+{
+ "slug": "hibbard_spencer_bartlett",
+ "class": "stand-in",
+ "name": "Hibbard, Spencer, Bartlett & Company",
+ "name_today": null,
+ "address": "2201 Howard Street, at Hartrey Avenue, Evanston",
+ "lat": 42.0203,
+ "lon": -87.7062,
+ "turn": 2.4,
+ "coord_basis": "the 1988 air photograph (IL_CUA_1988), good to about 3 m; the 1953 USGS sheet has the same outline",
+ "year": 1948,
+ "demolished": "between 1988 and 2008",
+ "storeys": 1,
+ "height_m": 43.0,
+ "colours": {"pale": [0.7, 0.66, 0.57], "white": [0.8, 0.78, 0.71], "tar": [0.31, 0.31, 0.31], "stack": [0.6, 0.5, 0.41], "tank": [0.74, 0.75, 0.75]},
+ "masses": [
+  {
+   "id": "warehouse",
+   "poly": [[-159, -126], [136, -126], [136, 61.5], [58.5, 61.5], [58.5, 42], [-4, 42], [-4, 91.5], [-159, 91.5]],
+   "y0": 0,
+   "y1": 6.8,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 6.4, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.1, "col": "white"},
+   "faces": {
+    "0": [{"kind": "garage", "n": 1, "h": 4.6, "row": [{"bays": 24, "win": 1}], "w": 3.2, "sill": 1.1, "head": 4.2}],
+    "1": [{"n": 1, "h": 6.4, "row": [{"bays": 34, "win": 1}], "w": 3.0, "sill": 3.7, "head": 5.4, "rec": 0.12, "glass": "loft"}],
+    "6": [{"n": 1, "h": 6.4, "row": [{"bays": 33, "win": 1}], "w": 3.0, "sill": 3.7, "head": 5.4, "rec": 0.12, "glass": "loft"}],
+    "7": [{"kind": "garage", "n": 1, "h": 4.6, "row": [{"bays": 14, "win": 1}], "w": 3.2, "sill": 1.1, "head": 4.2}],
+    "*": [{"kind": "blank", "n": 1, "h": 6.8}]
+   }
+  },
+  {
+   "id": "south_west_wing",
+   "rect": [-188.5, 44.5, -159, 90],
+   "y0": 0,
+   "y1": 6.8,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 6.4, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.1, "col": "white"},
+   "faces": {
+    "S": [{"n": 1, "h": 6.4, "row": [{"bays": 6, "win": 1}], "w": 3.0, "sill": 3.7, "head": 5.4, "rec": 0.12, "glass": "loft"}],
+    "W": [{"n": 1, "h": 6.4, "row": [{"bays": 9, "win": 1}], "w": 3.0, "sill": 3.7, "head": 5.4, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 6.8}]
+   }
+  },
+  {
+   "id": "raised_front",
+   "rect": [-4, 42, 58.5, 92.5],
+   "y0": 0,
+   "y1": 9.0,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 8.6, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.1, "col": "white"},
+   "faces": {"S": [{"n": 2, "h": 4.2, "row": [{"bays": 14, "win": 2}], "w": 1.4, "gap": 0.1, "sill": 1.1, "head": 3.0, "rec": 0.12, "glass": "office"}], "*": [{"kind": "blank", "n": 1, "h": 9.0}]}
+  },
+  {
+   "id": "office_wing",
+   "rect": [58.5, 61.5, 98.5, 97.5],
+   "y0": 0,
+   "y1": 9.8,
+   "wall": "white",
+   "roof": {"kind": "flat", "deck": 9.4, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.1, "col": "white"},
+   "faces": {"S": [{"n": 2, "h": 4.2, "row": [{"bays": 10, "win": 2}], "w": 1.4, "gap": 0.1, "sill": 1.1, "head": 3.0, "rec": 0.12, "glass": "office"}], "*": [{"kind": "blank", "n": 1, "h": 9.8}]}
+  },
+  {
+   "id": "office_corner",
+   "poly": [[98.5, 78.2], [119.0, 78.2], [119.0, 61.5], [138.0, 61.5], [138.0, 93.0], [137.61, 95.47], [136.47, 97.7], [134.7, 99.47], [132.47, 100.61], [130.0, 101.0], [98.5, 101.0]],
+   "y0": 0,
+   "y1": 12.6,
+   "wall": "white",
+   "roof": {"kind": "flat", "deck": 12.1, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.1, "col": "white"},
+   "faces": {
+    "3": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 6, "win": 2}], "w": 1.5, "gap": 0.1, "sill": 0.8, "head": 3.4, "rec": 0.4, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 6, "win": 2}], "w": 1.5, "gap": 0.1, "sill": 1.1, "head": 2.8, "rec": 0.12, "glass": "office"}
+    ],
+    "9": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 7, "win": 2}], "w": 1.5, "gap": 0.1, "sill": 0.8, "head": 3.4, "rec": 0.4, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 7, "win": 2}], "w": 1.5, "gap": 0.1, "sill": 1.1, "head": 2.8, "rec": 0.12, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 12.4}],
+    "4": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 2.2, "sill": 0.8, "head": 3.4, "rec": 0.3, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 2.3, "sill": 1.1, "head": 2.8, "rec": 0.05, "glass": "office"}
+    ],
+    "5": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 2.2, "sill": 0.8, "head": 3.4, "rec": 0.3, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 2.3, "sill": 1.1, "head": 2.8, "rec": 0.05, "glass": "office"}
+    ],
+    "6": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 2.2, "sill": 0.8, "head": 3.4, "rec": 0.3, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 2.3, "sill": 1.1, "head": 2.8, "rec": 0.05, "glass": "office"}
+    ],
+    "7": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 2.2, "sill": 0.8, "head": 3.4, "rec": 0.3, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 2.3, "sill": 1.1, "head": 2.8, "rec": 0.05, "glass": "office"}
+    ],
+    "8": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 2.2, "sill": 0.8, "head": 3.4, "rec": 0.3, "glass": "office"},
+     {"n": 2, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 2.3, "sill": 1.1, "head": 2.8, "rec": 0.05, "glass": "office"}
+    ]
+   }
+  },
+  {
+   "id": "pylon_south",
+   "rect": [99.0, 100.8, 112.0, 102.2],
+   "y0": 0,
+   "y1": 13.2,
+   "wall": "white",
+   "roof": {"kind": "flat"},
+   "faces": {"S": [{"n": 1, "h": 12.6, "row": [{"wall": 1.0}, {"bays": 3, "win": 1}, {"wall": 1.0}], "w": 1.6, "sill": 0.6, "head": 11.4, "rec": 0.4, "glass": "office"}], "*": [{"kind": "blank", "n": 1, "h": 13.2}]}
+  },
+  {
+   "id": "pylon_east",
+   "rect": [137.8, 62.0, 139.2, 75.0],
+   "y0": 0,
+   "y1": 13.2,
+   "wall": "white",
+   "roof": {"kind": "flat"},
+   "faces": {"E": [{"n": 1, "h": 12.6, "row": [{"wall": 1.0}, {"bays": 3, "win": 1}, {"wall": 1.0}], "w": 1.6, "sill": 0.6, "head": 11.4, "rec": 0.4, "glass": "office"}], "*": [{"kind": "blank", "n": 1, "h": 13.2}]}
+  }
+ ],
+ "things": [
+  {"k": "box", "rect": [76, 48.5, 99, 61], "y0": 6.4, "y1": 10.4, "col": "white"},
+  {"k": "box", "rect": [58, -91, 68, -73], "y0": 6.4, "y1": 9.6, "col": "white"},
+  {"k": "box", "rect": [-64, 42, -54, 60], "y0": 6.4, "y1": 9.6, "col": "white"},
+  {"k": "box", "rect": [-140, 41, -129, 59], "y0": 6.4, "y1": 9.6, "col": "white"},
+  {"k": "box", "rect": [-103.4, -125.7, -102.8, 91.2], "y0": 6.4, "y1": 7.2, "col": "pale"},
+  {"k": "box", "rect": [-28.3, -125.7, -27.7, 91.2], "y0": 6.4, "y1": 7.2, "col": "pale"},
+  {"k": "box", "rect": [43.0, -125.7, 43.6, 41.8], "y0": 6.4, "y1": 7.2, "col": "pale"},
+  {"k": "stack", "x": -156.9, "z": -41.5, "y0": 6.4, "y1": 43.0, "d0": 4.0, "d1": 2.8, "col": "stack"},
+  {"k": "tank", "x": -167.5, "z": -56.5, "y0": 0, "legs": 29.0, "d": 9.0, "h": 8.5, "col": "tank"}
+ ],
+ "description": "The new home of 1948 of Chicago's old hardware wholesaler, the house that made the name True Value: one flat roof of nearly six hectares over a single high storey, with rail docks along its north side towards the North Shore Line, a white office block with a rounded corner and bands of windows at Howard Street and Hartrey Avenue, and beside its west wall a tall chimney and a water tank on legs.",
+ "sources": [
+  "https://www.thckk.org/history/hsb.pdf (the company's brochure of about 1950 with a bird's-eye drawing of the building of 1948; address)",
+  "1988 air photograph (IL_CUA_1988)",
+  "USGS Evanston sheet 1953 (outline, rail sidings)",
+  "Cook County lidar surface 2008 (IL_Cook_DSM_2008): gone"
+ ],
+ "measured": [
+  "the plan 295 x 218 m with a wing 29 x 46 m (1988 photograph; the same outline on the 1953 sheet)",
+  "the brochure's drawing, its camera solved on the roof's corners and fire walls: it puts the chimney's foot within 3 m of the chimney's mouth on the 1988 photograph; chimney 40-43 m, tank's top 33-36 m, office corner 5 m and office wing 3 m over the main roof",
+  "roof heights from their shadows in 1988, scaled on the store to the north (6.0 m): main roof 6.4-6.7 m; the tank's middle 33 m"
+ ],
+ "estimated": ["heights to about a metre, the chimney's and tank's to 4 m", "storeys of the office corner: three (the drawing: a dark ground floor, bands of windows over it)"],
+ "assumed": [
+  "the tank as on the 1988 photograph, a round one on several legs; the drawing shows it as a plain round tower",
+  "window rows from the drawing, their number by rule",
+  "docks along the north and west sides, by the sidings on the 1953 sheet"
+ ],
+ "since_1950": "the higher parts at the east end (11 m, on the 1988 photograph, not in the drawing), later offices, are left out",
+ "later": [33421021, 210851094, 839903664, 839903663],
+ "seen": "from the train 130 m to the north: a long low wall with rail docks, the tank and the chimney at its west end",
+ "special": ["pylons of three tall strips of glass flank the rounded corner on both streets", "sidings: a loop from the line round the north side to the north-east corner, two into the west wall"]
+}

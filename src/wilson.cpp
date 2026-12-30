@@ -24,6 +24,7 @@
 #include "lettering.h"
 #include "world.h"
 #include "line.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -361,6 +362,7 @@ void shop_wall(MeshBuilder& mb, P2 a, P2 b, P2 in, double top, double bay, int d
 }
 // a steel stack (a pipe), its foot at y0, to y1
 void stack(MeshBuilder& mb, double u, double v, double r, double y0, double y1, Col c) {
+    smoke_from(P(u, v, y1), r, SMOKE_WORKS);
     const double rr[5] = {r * 1.2, r * 1.05, r, r, r * 1.1}, yy[5] = {y0, y0 + 1.0, y0 + 2.0, y1 - 0.5, y1};
     if (!CLOSE) { const double r2[2] = {r * 1.1, r}, y2[2] = {y0, y1}; lathe(mb, u, v, r2, y2, 2, 5, c); return; }
     lathe(mb, u, v, rr, yy, 5, 10, c);

@@ -16,6 +16,7 @@
 #include "navy_camps.h"
 #include "lettering.h"
 #include "skyline.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -278,6 +279,7 @@ void hall(const Bld& b, double f, int fs, const char* name) {
 
 // ---- the works beside the track ----
 void stack(const Bld& b, double p, double q, double r0, double r1, double h, Col col) {      // a steel chimney
+    smoke_from(at(b, p, q, h), r1, SMOKE_POWER);
     const int N = b.detail ? 12 : 8, R = 4; MeshBuilder& mb = *b.mb; const u32 v = (u32)mb.v.n;
     for (int j = 0; j <= R; j++) for (int k = 0; k <= N; k++) { const double t = 2 * PI * k / N, y = j ? h * j / R : b.low - 0.3, r = r0 + (r1 - r0) * j / R; const V3 o = b.p * m_cos(t) + b.q * m_sin(t); mb.vert(at(b, p, q, y) + o * r, o, tint(col, 1 - 0.03 * j)); }
     for (int j = 0; j < R; j++) for (int k = 0; k < N; k++) { const u32 i = v + (u32)(j * (N + 1) + k); mb.tri(i, i + 1, i + (u32)N + 1); mb.tri(i + 1, i + (u32)N + 2, i + (u32)N + 1); }

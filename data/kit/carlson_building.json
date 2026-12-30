@@ -1,0 +1,229 @@
+{
+ "slug": "carlson_building",
+ "class": "stand-in",
+ "name": "Carlson Building",
+ "name_today": "The Carlson Building",
+ "address": "636 Church Street, at Orrington Avenue, Evanston",
+ "lat": 42.04782,
+ "lon": -87.68038,
+ "turn": -19.6,
+ "coord_basis": "the 2022 lidar surface; OpenStreetMap way 42708736",
+ "year": 1928,
+ "demolished": null,
+ "storeys": 9,
+ "height_m": 32.1,
+ "colours": {"stone": [0.62, 0.59, 0.51], "brick": [0.42, 0.32, 0.26], "slate": [0.4, 0.41, 0.4], "white": [0.86, 0.85, 0.8], "plain": [0.6, 0.56, 0.47]},
+ "masses": [
+  {
+   "id": "west_wing",
+   "rect": [-32.5, -23.5, -25.0, -8.2],
+   "y0": 0,
+   "y1": 24.9,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 23.6},
+   "faces": {
+    "W": [
+     {"kind": "shops", "n": 1, "h": 4.4, "row": [{"bays": 3, "win": 1}]},
+     {
+      "n": 1,
+      "h": 3.9,
+      "row": [{"bays": 1, "win": 1}, {"bays": 1, "bay": 6.2, "win": 1}, {"bays": 1, "win": 1}],
+      "w": 2.9,
+      "sill": 0.5,
+      "head": 3.3,
+      "arch": "segment",
+      "rec": 0.35,
+      "glass": "office",
+      "piers": {"out": 0.35, "w": 0.9, "col": "stone"}
+     },
+     {
+      "n": 5,
+      "h": 3.03,
+      "row": [{"bays": 1, "win": 2}, {"bays": 1, "bay": 6.2, "win": 3}, {"bays": 1, "win": 2}],
+      "w": 1.2,
+      "gap": 0.3,
+      "sill": 0.75,
+      "head": 2.45,
+      "rec": 0.3,
+      "glass": "office",
+      "piers": {"out": 0.35, "w": 0.9, "col": "stone"}
+     }
+    ],
+    "N": [
+     {"kind": "shops", "n": 1, "h": 4.4, "row": [{"bays": 2, "win": 1}]},
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 2.9, "sill": 0.5, "head": 3.3, "arch": "segment", "rec": 0.35, "glass": "office", "piers": {"out": 0.35, "w": 0.9, "col": "stone"}},
+     {"n": 5, "h": 3.03, "row": [{"bays": 2, "win": 2}], "w": 1.2, "gap": 0.3, "sill": 0.75, "head": 2.45, "rec": 0.3, "glass": "office", "piers": {"out": 0.35, "w": 0.9, "col": "stone"}}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 24.9}]
+   }
+  },
+  {
+   "id": "tower",
+   "rect": [-25.0, -23.6, -7.7, -8.3],
+   "y0": 0,
+   "y1": 31.0,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 29.4},
+   "faces": {
+    "N": [
+     {"kind": "shops", "n": 1, "h": 4.4, "row": [{"bays": 3, "win": 1}]},
+     {
+      "n": 1,
+      "h": 3.9,
+      "row": [{"bays": 1, "win": 1}, {"bays": 1, "bay": 6.2, "win": 1}, {"bays": 1, "win": 1}],
+      "w": 2.9,
+      "sill": 0.5,
+      "head": 3.3,
+      "arch": "segment",
+      "rec": 0.35,
+      "glass": "office",
+      "piers": {"out": 0.35, "w": 0.9, "col": "stone"}
+     },
+     {
+      "n": 7,
+      "h": 3.03,
+      "row": [{"bays": 1, "win": 2}, {"bays": 1, "bay": 6.2, "win": 3}, {"bays": 1, "win": 2}],
+      "w": 1.2,
+      "gap": 0.3,
+      "sill": 0.75,
+      "head": 2.45,
+      "rec": 0.3,
+      "glass": "office",
+      "piers": {"out": 0.35, "w": 0.9, "col": "stone"}
+     }
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 8.3}, {"n": 7, "h": 3.03, "row": [{"bays": 6, "win": 1}], "w": 1.2, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}],
+    "W": [
+     {"kind": "blank", "n": 1, "h": 23.45},
+     {"n": 2, "h": 3.03, "row": [{"bays": 2, "win": 1}, {"bays": 1, "bay": 6.0, "win": 2}, {"bays": 1, "win": 1}], "w": 1.2, "gap": 0.5, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "east_wing",
+   "rect": [-7.7, -23.5, 0.5, -8.2],
+   "y0": 0,
+   "y1": 24.9,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 23.6},
+   "faces": {
+    "N": [
+     {"kind": "shops", "n": 1, "h": 4.4, "row": [{"bays": 2, "win": 1}]},
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 2.9, "sill": 0.5, "head": 3.3, "arch": "segment", "rec": 0.35, "glass": "office", "piers": {"out": 0.35, "w": 0.9, "col": "stone"}},
+     {"n": 5, "h": 3.03, "row": [{"bays": 2, "win": 2}], "w": 1.2, "gap": 0.3, "sill": 0.75, "head": 2.45, "rec": 0.3, "glass": "office", "piers": {"out": 0.35, "w": 0.9, "col": "stone"}}
+    ],
+    "E": [{"kind": "blank", "n": 1, "h": 8.3}, {"n": 5, "h": 3.03, "row": [{"bays": 4, "win": 1}], "w": 1.2, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}],
+    "S": [{"kind": "blank", "n": 1, "h": 8.3}, {"n": 5, "h": 3.03, "row": [{"bays": 3, "win": 1}], "w": 1.2, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 24.9}]
+   }
+  },
+  {
+   "id": "hotel",
+   "rect": [-32.7, -8.1, -16.2, 16.7],
+   "y0": 0,
+   "y1": 22.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 22.2},
+   "cornice": {"h": 0.5, "out": 0.35, "col": "stone"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 4.4, "row": [{"bays": 7, "win": 1}], "w": 2.2, "sill": 0.4, "head": 3.7, "arch": "round", "rec": 0.3, "glass": "shop", "wall": "stone"},
+     {
+      "n": 6,
+      "h": 2.95,
+      "row": [{"bays": 1, "bay": 3.6, "win": 3, "w": 0.85}, {"bays": 2, "win": 1}, {"bays": 1, "bay": 3.6, "win": 3, "w": 0.85}, {"bays": 2, "win": 1}, {"bays": 1, "bay": 3.6, "win": 3, "w": 0.85}],
+      "w": 1.1,
+      "gap": 0.12,
+      "sill": 0.8,
+      "head": 2.4,
+      "rec": 0.15,
+      "glass": "hotel"
+     }
+    ],
+    "E": [{"n": 1, "h": 4.4, "row": [{"bays": 6, "win": 0}]}, {"n": 6, "h": 2.95, "row": [{"bays": 7, "win": 1}], "w": 1.1, "sill": 0.8, "head": 2.4, "rec": 0.15, "glass": "hotel"}],
+    "*": [{"kind": "blank", "n": 1, "h": 22.4}]
+   }
+  },
+  {
+   "id": "hotel_attic",
+   "rect": [-32.4, -7.9, -22.0, 16.4],
+   "y0": 22.4,
+   "y1": 22.7,
+   "wall": "slate",
+   "roof": {"kind": "mansard", "top": 25.6, "ridge": "z", "over": 0, "col": "slate", "dormers": [{"face": "W", "at": [3.0, 6.0, 18.5, 21.5], "w": 1.4, "h": 1.8}]},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.3}]}
+  },
+  {
+   "id": "hotel_gable",
+   "rect": [-32.8, 1.0, -30.6, 6.6],
+   "y0": 22.4,
+   "y1": 26.9,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 26.2},
+   "faces": {"W": [{"n": 1, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 1.3, "sill": 0.8, "head": 2.9, "arch": "round", "rec": 0.15, "glass": "hotel"}], "*": [{"kind": "blank", "n": 1, "h": 4.5}]}
+  },
+  {
+   "id": "east_building",
+   "rect": [5.0, -23.5, 31.5, -7.7],
+   "y0": 0,
+   "y1": 24.9,
+   "wall": "plain",
+   "roof": {"kind": "flat", "deck": 23.9},
+   "faces": {
+    "N": [{"kind": "shops", "n": 1, "h": 4.4, "row": [{"bays": 8, "win": 1}]}, {"n": 6, "h": 3.1, "row": [{"bays": 8, "win": 2}], "w": 1.05, "gap": 0.3, "sill": 0.8, "head": 2.5, "rec": 0.25, "glass": "flat"}],
+    "W": [{"kind": "blank", "n": 1, "h": 8.3}, {"n": 5, "h": 3.03, "row": [{"bays": 3, "win": 1}], "w": 1.2, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}],
+    "E": [{"kind": "blank", "n": 1, "h": 8.3}, {"n": 5, "h": 3.03, "row": [{"bays": 3, "win": 1}], "w": 1.2, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}],
+    "S": [{"kind": "blank", "n": 1, "h": 8.3}, {"n": 5, "h": 3.03, "row": [{"bays": 8, "win": 1}], "w": 1.2, "sill": 0.75, "head": 2.45, "rec": 0.2, "glass": "office"}]
+   }
+  },
+  {
+   "id": "link",
+   "rect": [0.5, -23.0, 5.0, -8.0],
+   "y0": 0,
+   "y1": 7.7,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 7.3},
+   "faces": {"N": [{"kind": "shops", "n": 1, "h": 4.4, "row": [{"bays": 1, "win": 1}]}], "*": [{"kind": "blank", "n": 1, "h": 7.7}]}
+  },
+  {"id": "rear", "rect": [0.5, -7.6, 31.5, 7.4], "y0": 0, "y1": 10.6, "wall": "plain", "roof": {"kind": "flat", "deck": 10.3}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 10.6}]}},
+  {"id": "court", "rect": [-16.1, -8.1, 0.4, 16.7], "y0": 0, "y1": 4.8, "wall": "plain", "roof": {"kind": "flat", "deck": 4.4}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.8}]}}
+ ],
+ "things": [
+  {"k": "sign", "text": "CARLSON BUILDING", "on": ["tower", "W"], "s": 7.6, "y": 29.5, "h": 0.82, "col": "white", "form": "wall", "lit": "neon"},
+  {"k": "flagpole", "x": -16.3, "z": -20.0, "y": 29.4, "h": 10.5, "col": "white"},
+  {"k": "box", "rect": [-20.0, -14.5, -12.5, -8.6], "y0": 29.4, "y1": 30.6, "col": "stone"},
+  {"k": "finial", "x": -32.3, "z": -23.4, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -28.7, "z": -23.4, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -25.2, "z": -23.4, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -7.5, "z": -23.4, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -3.6, "z": -23.4, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": 0.3, "z": -23.4, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -32.3, "z": -18.6, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -32.3, "z": -12.9, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -32.3, "z": -8.5, "y": 24.9, "h": 1.0, "col": "stone"},
+  {"k": "finial", "x": -24.8, "z": -23.5, "y": 31.0, "h": 1.1, "col": "stone"},
+  {"k": "finial", "x": -19.6, "z": -23.5, "y": 31.0, "h": 1.1, "col": "stone"},
+  {"k": "finial", "x": -13.1, "z": -23.5, "y": 31.0, "h": 1.1, "col": "stone"},
+  {"k": "finial", "x": -7.9, "z": -23.5, "y": 31.0, "h": 1.1, "col": "stone"}
+ ],
+ "description": "Downtown Evanston's one skyscraper of the 1920s, at Church Street and Orrington Avenue: nine storeys of carved grey limestone with piers running up into little stone pinnacles, seven-storey wings on either hand, broad arched windows over the shops, and its name in tall letters along the west side of its tower, facing the 'L'. The brick hotel south of it on Orrington Avenue and the plain seven-storey block to the east share its yard.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "https://www.flickr.com/photos/yonorthshore/202346375 and https://www.flickr.com/photos/warrenlemay/54921488967 (both street fronts)",
+  "https://www.flickr.com/photos/stewartcherlin/4357042381 (from the west, along Church Street: the sign)",
+  "1938-39 air photograph (IL_Cook_1938_39): all three buildings are on it",
+  "county assessor (1928), from the project's own table",
+  "OpenStreetMap way 42708736"
+ ],
+ "measured": [
+  "wings' roofs 23.6 m, tower 29.4, parapets 24.9 and 31.0; hotel's flats 22.3, attic 25.6, gable 27; east building 23.9 m; every plan size (lidar)",
+  "counted: ground floor, arched floor, five floors in the wings and seven in the tower; windows two, three, two on Orrington Avenue and on the tower's Church Street front, two and two on each wing; the hotel's seven bays and six floors over its arcade"
+ ],
+ "estimated": ["the east building's eight pairs of windows"],
+ "assumed": ["the sign already there in 1950, lit; no picture of the time was found", "the backs, by rule"],
+ "since_1950": "the towers of Sherman Plaza, the Chase bank block and the new library beside it are left out",
+ "later": [42708745, 183103826, 42706722, 183084815, 680354668],
+ "seen": "from the 'L' between Davis and Church Streets, 273 m to the west, over the shops of Sherman Avenue: the west side of the tower with its sign",
+ "special": ["the parapets are carved into upright ribs with a pinnacle over every pier", "the sign: narrow letters 1.3 m high, 11.2 m wide altogether, between 29.3 and 30.6 m; given lower here so that it keeps its width"]
+}

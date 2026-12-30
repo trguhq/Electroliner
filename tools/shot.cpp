@@ -42,6 +42,7 @@ static bool skip(const char* name) {
 #include <vector>
 #include <algorithm>
 #include "../src/fields.h"
+#include "../src/kit.h"
 extern const FieldRec FIELDS[];
 namespace fc {
 struct Pt { float x, y, z; bool operator<(const Pt& o) const { return x != o.x ? x < o.x : y != o.y ? y < o.y : z < o.z; } };
@@ -3379,6 +3380,13 @@ int main(int argc, char** argv) {
         s.camWorld = false; s.fovTool = 0;
         return 0;
     }
+    if (getenv("SMOKELIST")) {       /* every stack that smokes (src/smoke.h): its landmark, its mouth's height over the ground, its radius, its kind; and the wind at both ends of the line through the year */
+        static const char* const KIND[SMOKE_KINDS] = {"nothing", "works", "power", "flue", "jack"};
+        auto KITNAME = [](int b) { const SkyModel* m = skyline_model(b); static char t[64]; if (m && m->kind >= MODEL_KIT) return KIT_NAMES[m->kind - MODEL_KIT]; snprintf(t, sizeof t, "landmark %d", b); return (const char*)t; };
+        for (int i = 0, b, k; i < smoke_stacks(); i++) { V3 m; double r; smoke_stack(i, &b, &m, &r, &k); printf("stack %3d  %-60.60s %6.1f m  r %.2f  %s\n", i, KITNAME(b), m.y, r, KIND[k]); }
+        for (int d = 1; d < 366; d += 7) { const Wind c = smoke_wind(0, 1950, d, 14 * 3600), w = smoke_wind(1, 1950, d, 14 * 3600); printf("day %3d  Chicago from %3.0f at %.1f m/s   Milwaukee from %3.0f at %.1f m/s\n", d, c.from, c.speed, w.from, w.speed); }
+        return 0;
+    }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
         const char* q = getenv("SPOTW");
         while (*q) {
@@ -3400,6 +3408,15 @@ int main(int argc, char** argv) {
                 for (; *cp && slot >= 0; slot--) { int trip = 0, used2 = 0; double arc = 0; if (sscanf(cp, "%d,%lf%n", &trip, &arc, &used2) < 2) break; cnw_place(s.cnw, slot, trip, spots_doy(), arc); cp += used2; if (*cp == ';') cp++; }
             }
             if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = mv ? ps0 + (psouth ? -pv0 : pv0) * tt : keep; s.train.v = mv ? pv0 : 0; if (psouth) s.train.dir = -1; } world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0); }      /* the other trains run on this long first (with SPOTS_AI) */
+            if (getenv("CLIP")) {      /* CLIP=frames,seconds,first (SPOTS, SPOTW): so many pictures, that many seconds apart, name_0000.png and on, the world running between them (first: only from that one on, so that several runs can share the work) */
+                int frames = 0, first = 0; double dt = 0.05; sscanf(getenv("CLIP"), "%d,%lf,%d", &frames, &dt, &first); const double at = s.train.s;
+                for (int k = 0; k < first + frames; k++) {
+                    sim_step(dt); s.train.s = at; s.train.v = 0; if (k < first) continue;
+                    sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/%s_%04d.png", dir, name, k); if (!spot_png(path, W, H)) return 1;
+                }
+                q += used; if (*q == ';') q++;
+                continue;
+            }
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!spot_png(path, W, H)) return 1;
@@ -3449,6 +3466,15 @@ int main(int argc, char** argv) {
             if (getenv("CAB_ENDS")) { s.train.v = 0; s.train.lever = -1; for (int k = atoi(getenv("CAB_ENDS")); k > 0; k--) { sim_key(KEY_ENDS, 1); sim_key(KEY_ENDS, 0); } sim_step(0.001); printf("%s: ends changed, front at %.1f facing %d, on the other direction's track: %d\n", name, s.train.s, s.train.dir, route_wrong ? 1 : 0); }      /* CAB_ENDS=n: the ends changed n times where the train stands, before the picture */
             if (getenv("CAB_LIGHT")) s.cabLight = atoi(getenv("CAB_LIGHT")) != 0;      /* CAB_LIGHT=1: the cab light on (as with CABVIEW) */
             if (getenv("SPOTS_LOOK")) { double yaw = 0, pitch = 0; sscanf(getenv("SPOTS_LOOK"), "%lf,%lf", &yaw, &pitch); sim_look(yaw * 3.14159265 / 180, pitch * 3.14159265 / 180); }      /* SPOTS_LOOK=yaw,pitch: with SPOTS_CAM, the view turned so many degrees right and up */
+            if (getenv("CLIP")) {      /* CLIP=frames,seconds,first (SPOTS, SPOTW): so many pictures, that many seconds apart, name_0000.png and on, the world running between them (first: only from that one on, so that several runs can share the work) */
+                int frames = 0, first = 0; double dt = 0.05; sscanf(getenv("CLIP"), "%d,%lf,%d", &frames, &dt, &first); const double at = s.train.s;
+                for (int k = 0; k < first + frames; k++) {
+                    sim_step(dt); s.train.s = at; s.train.v = 0; if (k < first) continue;
+                    sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/%s_%04d.png", dir, name, k); if (!spot_png(path, W, H)) return 1;
+                }
+                q += used; if (*q == ';') q++;
+                continue;
+            }
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!spot_png(path, W, H)) return 1;

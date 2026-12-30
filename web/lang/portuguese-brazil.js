@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Qualidade gráfica: {level}. A cena foi refeita.",
   "set.beam_own": "Faróis realistas: seu trem",
   "set.beam_others": "Faróis realistas: outros trens",
+  "set.smoke": "Fumaça das chaminés",
   "set.audio": "Áudio",
   "set.sound": "Som",
   "set.music": "Música do menu",

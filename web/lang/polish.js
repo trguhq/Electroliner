@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Jakość renderowania: {level}. Scena zbudowana od nowa.",
   "set.beam_own": "Realistyczne reflektory – twój pociąg",
   "set.beam_others": "Realistyczne reflektory – inne pociągi",
+  "set.smoke": "Dym z kominów",
   "set.audio": "Audio",
   "set.sound": "Dźwięk",
   "set.music": "Muzyka w menu",

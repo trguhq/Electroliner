@@ -1,0 +1,93 @@
+{
+ "slug": "davis_street_station_cnw",
+ "class": "stand-in",
+ "name": "Davis Street station, Chicago & North Western Railway",
+ "name_today": "Evanston Davis Street station (Metra)",
+ "address": "901 Davis Street, Evanston",
+ "lat": 42.04796,
+ "lon": -87.68462,
+ "turn": 28.5,
+ "coord_basis": "the 2022 lidar surface and the 1938-39 air photograph; OpenStreetMap way 183084543",
+ "year": 1910,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 12.7,
+ "colours": {"brick": [0.45, 0.29, 0.23], "concrete": [0.66, 0.62, 0.52], "stone": [0.62, 0.57, 0.47], "slate": [0.33, 0.31, 0.3]},
+ "masses": [
+  {
+   "id": "mid",
+   "rect": [-3.9, -17.6, 3.4, 17.2],
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 11.5, "ridge": "z", "over": 1.0, "col": "slate"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.9, "row": [{"bays": 8, "win": 1}], "w": 2.0, "sill": 0.5, "head": 3.7, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.4, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.0, "row": [{"bays": 8, "win": 2}], "w": 1.15, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "W": [{"kind": "blank", "n": 1, "h": 4.9, "wall": "concrete"}, {"n": 1, "h": 4.0, "row": [{"bays": 8, "win": 2}], "w": 1.15, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.9}]
+   }
+  },
+  {
+   "id": "north_pavilion",
+   "rect": [-4.0, -25.4, 3.5, -17.6],
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "brick",
+   "roof": {"kind": "pyramid", "top": 12.6, "ridge": "z", "over": 1.0, "col": "slate"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.9, "row": [{"bays": 2, "win": 1}], "w": 1.8, "sill": 0.5, "head": 3.7, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.4, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.0, "row": [{"wall": 0.6}, {"bays": 2, "win": 1}, {"wall": 0.6}], "w": 1.5, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.9, "row": [{"bays": 2, "win": 1}], "w": 2.0, "sill": 0.5, "head": 3.7, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.4, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.0, "row": [{"bays": 2, "win": 2}], "w": 1.15, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "W": [{"kind": "blank", "n": 1, "h": 4.9, "wall": "concrete"}, {"n": 1, "h": 4.0, "row": [{"bays": 2, "win": 2}], "w": 1.15, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.9}]
+   }
+  },
+  {
+   "id": "south_pavilion",
+   "rect": [-4.0, 17.2, 3.5, 25.0],
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "brick",
+   "roof": {"kind": "pyramid", "top": 12.7, "ridge": "z", "over": 1.0, "col": "slate"},
+   "faces": {
+    "S": [
+     {"n": 1, "h": 4.9, "row": [{"bays": 2, "win": 1}], "w": 1.8, "sill": 0.5, "head": 3.7, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.4, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.0, "row": [{"wall": 0.6}, {"bays": 2, "win": 1}, {"wall": 0.6}], "w": 1.5, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.9, "row": [{"bays": 2, "win": 1}], "w": 2.0, "sill": 0.5, "head": 3.7, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.4, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.0, "row": [{"bays": 2, "win": 2}], "w": 1.15, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "W": [{"kind": "blank", "n": 1, "h": 4.9, "wall": "concrete"}, {"n": 1, "h": 4.0, "row": [{"bays": 2, "win": 2}], "w": 1.15, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.9}]
+   }
+  }
+ ],
+ "things": [],
+ "description": "The North Western's main Evanston stop, where the 400 streamliners called: like its Main Street depot, but larger, a pale street-level floor with wide arched openings and a brick waiting room over it at the height of the raised tracks, under one long roof with a hipped pavilion at each end. Long canopies on iron posts ran down both platforms.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "https://www.flickr.com/photos/zol87/15490656999 (the south pavilion, the canopies, from above)",
+  "https://en.wikipedia.org/wiki/Evanston_Davis_Street_station",
+  "OpenStreetMap way 183084543"
+ ],
+ "measured": ["the roof 9.3 x 52.4 m, ridge 11.5 m over the street, the end pavilions 12.6 and 12.7 m, canopy roofs 8.4 m (lidar)", "the same outline, length and place on the 1938 photograph"],
+ "estimated": ["the bays, after the Main Street depot and the one pavilion that the photograph shows (two openings a side)"],
+ "assumed": ["that the house of about 1910 still stands under today's station: its roof has the 1938 outline and the two pavilions of the Main Street depot, so the 1978 rebuilding was taken for a renewal, not a new house"],
+ "since_1950": "the ramps and the turning circle on its east side",
+ "later": [42708759, 144827694],
+ "seen": "from the 'L' across the open ground west of the Davis Street platform, 76 m away: the street side and the south pavilion",
+ "special": [
+  "platform canopies (posts on platforms about 5.2 m over the street, roofs at 8.4 m): one 5.5 m wide on the far side of the tracks, x -19.5..-14, z -17..47, light-roofed in 1938; one 3.5 m wide along the depot and on south to z 60, x -7.7..-4.2",
+  "the tracks lie on a bank about 4.8 m high along its west wall"
+ ]
+}

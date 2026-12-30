@@ -12,6 +12,7 @@ struct SkyTier {
     u8 wall[3];
     u8 lit;                 // 1: floodlit or a beacon after dark
     u8 shops;               // 1: a business building, with shop windows along the street; 0: windows like the rest down to the ground
+    u8 smoke;               // a chimney drawn as a plain tier: what comes out of its top (smoke.h; 0 nothing)
 };
 enum { TIER_HIP = 14, TIER_GABLE, TIER_MANSARD, TIER_GABLE_ACROSS };      // roofs over a long plan, drawn by the general tier code (src/skyline.cpp): hipped, gabled (the ridge along the longer side), a mansard, gabled with the ridge along the shorter side
 extern const SkyTier SKYLINE[];
@@ -147,6 +148,8 @@ struct SkyChurchModel {
     float apseLen;       // a straight bay of chancel before the apse's round or five-sided end
     float trEave, trRise;   // a transept whose arms stand higher than the side walls and under a steeper roof: their walls' height and their
                             // roof's rise (0: the side walls' height, and the main roof's pitch; St. Peter's, Niles Center)
+    int dormers;         // a row of so many dormers up each slope of the main roof (St. Patrick's, Milwaukee):
+    float dormer[7];     // the first one's middle along the axis, their step, their width, how far their upright faces stand from the axis, the sill, the eaves and the ridge
 };
 extern const SkyChurchModel SKYLINE_CHMODEL[];
 extern const int NSKYLINE_CHMODEL;

@@ -504,6 +504,8 @@ set.quality_built = Ποιότητα γραφικών: {level}. Η σκηνή ξ
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Ρεαλιστικοί προβολείς: το τρένο σας
 set.beam_others = Ρεαλιστικοί προβολείς: άλλα τρένα
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Καπνός από τις καμινάδες
 
 # --- Audio
 set.audio = Ήχος

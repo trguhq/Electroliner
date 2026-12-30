@@ -1,6 +1,7 @@
 // The building kit's drawer (kit.h).
 #include "kit.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -433,10 +434,10 @@ void sign(MeshBuilder& mb, const KitThing& t) {
     V3 o, r, n; double y = t.v[1];
     if (t.form == 1 && t.face < 0) { const V3 at = P(t.v[0], t.v[3], 0); n = H(t.v[4], t.v[5]); o = at + UP * (y + h / 2); }      // on a frame over the roof
     else { const Wall w = wall_of(KIT_FACE[t.face]); n = w.n; o = w.W(t.v[0], y + h / 2, t.form == 1 ? -0.8 : 0.10); }
-    r = normalize(cross(n * -1.0, UP)); const double W = line_width(t.text, h, 2.0);
+    r = normalize(cross(n * -1.0, UP)); const double W0 = line_width(t.text, h, 2.0), W = t.v[6] > 0.5 ? t.v[6] : W0;      // (as long as it was, where its file says so)
     if (bd.a) { const Wall w = {o - r * (W / 2 + h * 0.4) - UP * (h / 2 + h * 0.25), r, n, W + h * 0.8}; if (FINE == KIT_CLOSE) block(mb, w, 0, w.len, 0, h * 1.5, -0.12, -0.03, bd); else rect(mb, w, 0, w.len, 0, h * 1.5, -0.03, bd); }
     if (FINE == KIT_FAR) { if (h > 1.5) { const Wall w = {o - r * (W / 2) - UP * (h / 2), r, n, W}; rect(mb, w, 0, W, 0, h, 0, scale(c, 0.7)); } return; }
-    letters(mb, o, r, UP, n, t.text, h, h * 0.13, 2.0, c);
+    letters(mb, o, r * (W / m_max(W0, 0.01)), UP, n, t.text, h, h * 0.13, 2.0, c);
     if (t.form == 1) {                                              // the frame: posts, rails and braces behind the letters
         const Col ir = Col{52, 52, 54, 255}; const int np = (int)(W / 3) + 1;
         for (int k = 0; k <= np; k++) { const V3 a = o + r * (-W / 2 + W * k / np) - n * 0.15; bar(mb, a - UP * (h / 2 + 1.2), a + UP * (h / 2), 0.05, ir); if (FINE == KIT_CLOSE) bar(mb, a + UP * (h / 4), a - n * 1.6 - UP * (h / 2 + 1.2), 0.04, ir); }
@@ -453,8 +454,9 @@ void thing(MeshBuilder& mb, const KitThing& t) {
         drum(mb, x, z, r, r * 0.96, R, y, y + h, c, false); drum(mb, x, z, r * 1.04, 0, R, y + h, y + h * 1.0 + r * 0.55, scale(c, 0.72), false);
         if (close) { for (int k = 1; k < 6; k++) drum(mb, x, z, r * 1.012, r * 1.012, R, y + h * k / 6 - 0.04, y + h * k / 6 + 0.04, ir, false); }
         drum(mb, x, z, r, r, R, y - 0.12, y, ir, false); break; }
-    case KT_STACK: {                                                // x, z, y0, y1, d0, d1; n: square
+    case KT_STACK: {                                                // x, z, y0, y1, d0, d1; n: square; form: what comes out of it (smoke.h)
         const double x = v[0], z = v[1]; const Col dk = Col{30, 28, 27, 255};
+        smoke_from(P(x, z, v[3]), v[5] * 0.42, t.form);
         if (t.n) { const double a = v[4] / 2, b = v[5] / 2; const Wall q[4] = {{P(x - a, z + a, 0), E, S, 2 * a}, {P(x + a, z - a, 0), E * -1.0, S * -1.0, 2 * a}, {P(x + a, z + a, 0), S * -1.0, E, 2 * a}, {P(x - a, z - a, 0), S, E * -1.0, 2 * a}};
             for (int k = 0; k < 4; k++) face(mb, q[k].W(0, v[2]), q[k].W(2 * a, v[2]), q[k].W(2 * a - (a - b), v[3], b - a), q[k].W(a - b, v[3], b - a), c, q[k].n);
             box(mb, x - b * 1.12, x + b * 1.12, z - b * 1.12, z + b * 1.12, v[3] - b * 0.9, v[3], scale(c, 0.9), dk); }

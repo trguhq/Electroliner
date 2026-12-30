@@ -504,6 +504,8 @@ set.quality_built = Calidad gráfica: {level}. La escena está reconstruida.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Faros realistas – tu tren
 set.beam_others = Faros realistas – otros trenes
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Humo de las chimeneas
 
 # --- Audio
 set.audio = Audio

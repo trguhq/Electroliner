@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Chất lượng hình ảnh: {level}. Đã dựng lại khung cảnh.",
   "set.beam_own": "Đèn pha chân thực – tàu của bạn",
   "set.beam_others": "Đèn pha chân thực – các tàu khác",
+  "set.smoke": "Khói từ ống khói",
   "set.audio": "Âm thanh",
   "set.sound": "Bật âm thanh",
   "set.music": "Nhạc trong menu",

@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Calitatea imaginii: {level}. Scena a fost reconstruită.",
   "set.beam_own": "Faruri realiste – trenul tău",
   "set.beam_others": "Faruri realiste – alte trenuri",
+  "set.smoke": "Fum din coșuri",
   "set.audio": "Audio",
   "set.sound": "Sunet",
   "set.music": "Muzica din meniuri",

@@ -508,6 +508,8 @@ set.quality_built = Myndgæði: {level}. Umhverfið er endurbyggt.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Raunsæ framljós – þín lest
 set.beam_others = Raunsæ framljós – aðrar lestir
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Reykur úr reykháfum
 
 # --- Audio
 set.audio = Hljóð

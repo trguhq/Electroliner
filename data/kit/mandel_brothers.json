@@ -1,0 +1,238 @@
+{
+ "slug": "mandel_brothers",
+ "class": "detailed",
+ "name": "Mandel Brothers",
+ "name_today": "One North State",
+ "address": "1 North State Street, north-east corner of Madison Street, through to Wabash Avenue",
+ "lat": 41.8823868,
+ "lon": -87.6272876,
+ "turn": 1.02,
+ "coord_basis": "OpenStreetMap way 147776395, the middle of the State Street store (58.0 by 45.2 m); the annex on Wabash Avenue is way 147776396",
+ "year": 1912,
+ "demolished": null,
+ "storeys": 15,
+ "height_m": 76.4,
+ "colours": {"white": [0.8, 0.78, 0.72], "cream": [0.68, 0.65, 0.57], "band": [0.47, 0.44, 0.37], "metal": [0.2, 0.19, 0.17], "bronze": [0.31, 0.265, 0.215], "house": [0.47, 0.36, 0.28], "lamp": [0.95, 0.93, 0.84]},
+ "masses": [
+  {"id": "store", "rect": [-29.0, -22.6, 17.0, 22.3], "y0": 0, "y1": 76.3, "wall": "white", "roof": {"kind": "flat", "deck": 75.4}, "cornice": {"h": 2.4, "out": 1.6, "col": "white", "faces": ["W", "S"]},
+   "faces": {
+     "W": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 1.45}, {"bays": 6, "bay": 7.0}, {"wall": 1.45}], "sill": 0.5, "head": 4.4, "wall": "white", "pier": 1.9},
+       {"n": 1, "h": 5.0, "row": [{"wall": 1.45}, {"bays": 6, "bay": 7.0, "win": 3, "w": 1.5, "gap": 0.15}, {"wall": 1.45}], "sill": 0.6, "head": 3.4, "rec": 0.4, "wall": "white", "span": "metal", "piers": {"out": 0.2, "w": 1.5, "col": "white"}, "glass": "store", "course": {"h": 0.9, "out": 0.6, "col": "white"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 1.45}, {"bays": 6, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 1.45}], "sill": 0.95, "head": 3.35, "rec": 0.35, "wall": "white", "glass": "store", "course": {"h": 0.5, "out": 0.3, "col": "white"}},
+       {"n": 8, "h": 4.72, "row": [{"wall": 1.45}, {"bays": 6, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 1.45}], "sill": 1.0, "head": 3.95, "rec": 0.35, "wall": "white", "glass": "store"},
+       {"n": 1, "h": 5.05, "row": [{"wall": 1.45}, {"bays": 6, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 1.45}], "sill": 0.9, "head": 3.8, "rec": 0.35, "wall": "white", "glass": "store", "course": {"h": 0.6, "out": 0.45, "col": "white"}},
+       {"n": 3, "h": 4.2, "row": [{"wall": 1.45}, {"bays": 6, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.14}, {"wall": 1.45}], "sill": 0.7, "head": 3.9, "rec": 0.7, "wall": "white", "span": "metal", "arch": "round", "top_arch": true, "piers": {"out": 0.35, "w": 1.0, "col": "white", "shape": "round"}, "glass": "store"}
+     ],
+     "S": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 2.0}, {"bays": 6, "bay": 7.0}, {"wall": 2.0}], "sill": 0.5, "head": 4.4, "wall": "white", "pier": 1.9},
+       {"n": 1, "h": 5.0, "row": [{"wall": 2.0}, {"bays": 6, "bay": 7.0, "win": 3, "w": 1.5, "gap": 0.15}, {"wall": 2.0}], "sill": 0.6, "head": 3.4, "rec": 0.4, "wall": "white", "span": "metal", "piers": {"out": 0.2, "w": 1.5, "col": "white"}, "glass": "store", "course": {"h": 0.9, "out": 0.6, "col": "white"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 2.0}, {"bays": 6, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 2.0}], "sill": 0.95, "head": 3.35, "rec": 0.35, "wall": "white", "glass": "store", "course": {"h": 0.5, "out": 0.3, "col": "white"}},
+       {"n": 8, "h": 4.72, "row": [{"wall": 2.0}, {"bays": 6, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 2.0}], "sill": 1.0, "head": 3.95, "rec": 0.35, "wall": "white", "glass": "store"},
+       {"n": 1, "h": 5.05, "row": [{"wall": 2.0}, {"bays": 6, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 2.0}], "sill": 0.9, "head": 3.8, "rec": 0.35, "wall": "white", "glass": "store", "course": {"h": 0.6, "out": 0.45, "col": "white"}},
+       {"n": 3, "h": 4.2, "row": [{"wall": 2.0}, {"bays": 6, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.14}, {"wall": 2.0}], "sill": 0.7, "head": 3.9, "rec": 0.7, "wall": "white", "span": "metal", "arch": "round", "top_arch": true, "piers": {"out": 0.35, "w": 1.0, "col": "white", "shape": "round"}, "glass": "store"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 76.3, "wall": "house"}
+     ],
+     "E": [
+       {"kind": "blank", "n": 1, "h": 76.3, "wall": "house"}
+     ]
+   }},
+  {"id": "holden", "rect": [17.0, -20.3, 29.0, 20.7], "y0": 0, "y1": 76.2, "wall": "white", "roof": {"kind": "flat", "deck": 75.4},
+   "faces": {
+     "S": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 2.5}, {"bays": 1, "bay": 7.0}, {"wall": 2.5}], "sill": 0.5, "head": 4.4, "wall": "white", "pier": 1.9},
+       {"n": 1, "h": 5.0, "row": [{"wall": 2.5}, {"bays": 1, "bay": 7.0, "win": 3, "w": 1.5, "gap": 0.15}, {"wall": 2.5}], "sill": 0.6, "head": 3.4, "rec": 0.4, "wall": "white", "span": "metal", "piers": {"out": 0.2, "w": 1.5, "col": "white"}, "glass": "store", "course": {"h": 0.9, "out": 0.6, "col": "white"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 2.5}, {"bays": 1, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 2.5}], "sill": 0.95, "head": 3.35, "rec": 0.35, "wall": "white", "glass": "store", "course": {"h": 0.5, "out": 0.3, "col": "white"}},
+       {"n": 8, "h": 4.72, "row": [{"wall": 2.5}, {"bays": 1, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 2.5}], "sill": 1.0, "head": 3.95, "rec": 0.35, "wall": "white", "glass": "store"},
+       {"n": 1, "h": 5.05, "row": [{"wall": 2.5}, {"bays": 1, "bay": 7.0, "win": "C", "w": 4.7}, {"wall": 2.5}], "sill": 0.9, "head": 3.8, "rec": 0.35, "wall": "white", "glass": "store", "course": {"h": 0.6, "out": 0.45, "col": "white"}},
+       {"n": 3, "h": 4.2, "row": [{"wall": 2.5}, {"bays": 1, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.14}, {"wall": 2.5}], "sill": 0.7, "head": 3.9, "rec": 0.7, "wall": "white", "span": "metal", "arch": "round", "top_arch": true, "piers": {"out": 0.35, "w": 1.0, "col": "white", "shape": "round"}, "glass": "store"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 76.2, "wall": "house"}
+     ]
+   }},
+  {"id": "store_upper", "rect": [0.2, -21.3, 28.9, -6.8], "y0": 75.4, "y1": 84.3, "wall": "house", "roof": {"kind": "flat", "deck": 83.8},
+   "faces": {
+     "S": [
+       {"n": 2, "h": 4.2, "row": [{"wall": 0.8}, {"bays": 6, "win": 2, "w": 1.4, "gap": 0.6}, {"wall": 0.8}], "sill": 1.0, "head": 3.1, "rec": 0.2, "wall": "house"}
+     ],
+     "W": [
+       {"n": 2, "h": 4.2, "row": [{"wall": 0.8}, {"bays": 3, "win": 2, "w": 1.4, "gap": 0.6}, {"wall": 0.8}], "sill": 1.0, "head": 3.1, "rec": 0.2, "wall": "house"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 8.9, "wall": "house"}
+     ],
+     "E": [
+       {"kind": "blank", "n": 1, "h": 8.9, "wall": "house"}
+     ]
+   }},
+  {"id": "tank_house", "rect": [0.45, -14.5, 8.1, -7.3], "y0": 83.8, "y1": 90.9, "wall": "house", "roof": {"kind": "flat", "deck": 90.6},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.1, "wall": "house"}
+     ]
+   }},
+  {"id": "store_lifts", "rect": [0.85, 7.7, 9.2, 19.2], "y0": 75.4, "y1": 84.3, "wall": "house", "roof": {"kind": "flat", "deck": 84.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.9, "wall": "house"}
+     ]
+   }},
+  {"id": "store_hatch", "rect": [-5.0, 1.7, -0.5, 4.9], "y0": 75.4, "y1": 81.6, "wall": "house", "roof": {"kind": "flat", "deck": 81.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.2, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_s", "rect": [29.0, 0.7, 74.85, 22.4], "y0": 0, "y1": 52.4, "wall": "cream", "roof": {"kind": "flat", "deck": 51.5}, "cornice": {"h": 1.0, "out": 0.6, "col": "cream", "faces": ["E", "S"]},
+   "faces": {
+     "S": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45}, {"wall": 0.35}], "sill": 0.5, "head": 4.4, "wall": "bronze", "pier": 0.9, "course": {"h": 0.45, "out": 0.3, "col": "cream"}},
+       {"n": 1, "h": 4.9, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": 3, "w": 1.75, "gap": 0.1}, {"wall": 0.35}], "sill": 0.6, "head": 3.9, "rec": 0.3, "wall": "bronze", "glass": "store", "course": {"h": 0.7, "out": 0.45, "col": "cream"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.35}, {"bays": 7, "bay": 6.45, "win": "C", "w": 4.67}, {"wall": 0.35}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}}
+     ],
+     "E": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15}, {"wall": 0.12}], "sill": 0.5, "head": 4.4, "wall": "bronze", "pier": 0.9, "course": {"h": 0.45, "out": 0.3, "col": "cream"}},
+       {"n": 1, "h": 4.9, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": 3, "w": 1.98, "gap": 0.1}, {"wall": 0.12}], "sill": 0.6, "head": 3.9, "rec": 0.3, "wall": "bronze", "glass": "store", "course": {"h": 0.7, "out": 0.45, "col": "cream"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.12}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.12}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 52.4, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_n", "poly": [[29.0, -8.0], [35.6, -8.0], [35.6, -21.4], [74.85, -21.4], [74.85, 0.7], [29.0, 0.7]], "y0": 0, "y1": 52.4, "wall": "cream", "roof": {"kind": "flat", "deck": 51.4}, "cornice": {"h": 1.0, "out": 0.6, "col": "cream", "faces": ["3"]},
+   "faces": {
+     "3": [
+       {"kind": "shops", "n": 1, "h": 5.5, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15}, {"wall": 0.3}], "sill": 0.5, "head": 4.4, "wall": "bronze", "pier": 0.9, "course": {"h": 0.45, "out": 0.3, "col": "cream"}},
+       {"n": 1, "h": 4.9, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": 3, "w": 1.98, "gap": 0.1}, {"wall": 0.3}], "sill": 0.6, "head": 3.9, "rec": 0.3, "wall": "bronze", "glass": "store", "course": {"h": 0.7, "out": 0.45, "col": "cream"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.3}, {"bays": 3, "bay": 7.15, "win": "C", "w": 5.37}, {"wall": 0.3}], "sill": 0.75, "head": 3.75, "rec": 0.45, "wall": "cream", "glass": "store", "course": {"h": 0.4, "out": 0.28, "col": "band"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 52.4, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_court", "rect": [29.1, -21.3, 35.6, -8.0], "y0": 0, "y1": 20.5, "wall": "house", "roof": {"kind": "flat", "deck": 20.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 20.5, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_top", "rect": [41.9, -21.3, 71.9, 0.6], "y0": 51.4, "y1": 55.5, "wall": "house", "roof": {"kind": "flat", "deck": 55.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.1, "wall": "house"}
+     ],
+     "E": [
+       {"n": 1, "h": 4.0, "row": [{"wall": 0.6}, {"bays": 3, "win": 3, "w": 1.5, "gap": 0.2}, {"wall": 0.6}], "sill": 1.0, "head": 3.1, "rec": 0.2, "wall": "house"}
+     ],
+     "S": [
+       {"n": 1, "h": 4.0, "row": [{"wall": 0.6}, {"bays": 5, "win": 2, "w": 1.5, "gap": 0.2}, {"wall": 0.6}], "sill": 1.0, "head": 3.1, "rec": 0.2, "wall": "house"}
+     ]
+   }},
+  {"id": "stairs_high", "rect": [29.1, -6.8, 35.6, 0.2], "y0": 52.0, "y1": 88.4, "wall": "house", "roof": {"kind": "flat", "deck": 88.1},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 36.4, "wall": "house"}
+     ]
+   }},
+  {"id": "stairs_mid", "rect": [35.6, -6.5, 41.6, 0.2], "y0": 52.0, "y1": 84.3, "wall": "house", "roof": {"kind": "flat", "deck": 84.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 32.3, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_house_1", "rect": [36.2, -15.1, 41.8, -7.8], "y0": 51.4, "y1": 62.4, "wall": "house", "roof": {"kind": "flat", "deck": 62.1},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 11.0, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_house_2", "rect": [30.4, 1.5, 42.1, 7.7], "y0": 51.5, "y1": 59.0, "wall": "house", "roof": {"kind": "flat", "deck": 58.7},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.5, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_house_3", "rect": [33.6, 9.5, 42.4, 16.7], "y0": 51.5, "y1": 59.2, "wall": "house", "roof": {"kind": "flat", "deck": 58.9},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.7, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_house_4", "rect": [54.8, -20.8, 67.8, -13.8], "y0": 55.0, "y1": 60.9, "wall": "house", "roof": {"kind": "flat", "deck": 60.6},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.9, "wall": "house"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "sign", "text": "Mandel Brothers", "form": "roof", "x": -31.6, "z": 0.4, "y": 4.5, "h": 0.6, "face": "W", "col": "lamp", "lit": "neon"},
+  {"k": "canopy", "on": ["store", "W"], "s0": 19.6, "s1": 26.4, "y": 4.2, "out": 2.6, "col": "bronze"},
+  {"k": "canopy", "on": ["store", "S"], "s0": 23.2, "s1": 29.8, "y": 4.2, "out": 2.6, "col": "bronze"},
+  {"k": "arch", "on": ["holden", "S"], "s": 3.2, "w": 5.2, "y0": 0, "y1": 4.9, "form": "flat", "deep": 1.5, "col": "white", "fill": "open"},
+  {"k": "sign", "text": "MANDEL BROTHERS", "on": ["annex_s", "E"], "s": 12.5, "y": 4.65, "h": 0.55, "col": [0.8, 0.74, 0.56], "form": "wall", "lit": "no"},
+  {"k": "flagpole", "x": -27.4, "z": 20.8, "y": 75.4, "h": 12.0}
+ ],
+ "description": "Holabird and Roche's department store in two parts, joined over the alley: on State Street fifteen storeys of 1912 in white terra cotta, kept strikingly clean, with wide Chicago windows and a three-storey row of round arches under a heavy cornice; on Wabash Avenue the annex of 1900 to 1905, eleven storeys of broad triple windows crossed by ornamented bands, beside the 'L'.",
+ "sources": [
+  "https://chicagology.com/wp-content/themes/revolution-20/skyscraper/mandelbldg1960.jpg (the whole State Street store from the south-west, with its cornice; the rounded canopy with the name in lights)",
+  "https://commons.wikimedia.org/wiki/File:State_Street_Chicago_Christmas_1949.jpg (colour, December 1949: how white it was)",
+  "http://chicagodesignslinger.blogspot.com/2015/02/mandel-brothers-department-store-one.html (four photographs of today: store, annex, the join over Holden Court)",
+  "https://commons.wikimedia.org/wiki/File:Washington_%26_Wabash_station_from_Madison_St.jpg (the annex from the south-east: six bays on Wabash Avenue, nine rows over the base)",
+  "https://commons.wikimedia.org/wiki/File:Madison_St_west_at_Washington-Wabash_station_-_Chicago,_IL_-_March_2026.jpg (the annex's metal base, its bands, the alley under the store)",
+  "The Brickbuilder, May 1901, plates 33 and 40 (the annex: bays of 21 feet 1 3/4 inches on Madison Street, windows 15 feet 3 3/4 inches, the lower storeys 18 and 15 feet)",
+  "https://chicagology.com/wp-content/themes/revolution-20/skyscraper2/marshallfieldblock1927map.jpg (insurance map of 1927: 15 1/2 storeys, annex 11 and 12)",
+  "National Register nomination, Loop Retail Historic District, nos. 15 and 64",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (all roof levels)"
+ ],
+ "measured": [
+  "store's roof 75.4 m with houses at 81.3, 83.8, 84.0 and 90.6 m; annex's roof 51.5 m, its set-back twelfth storey 55.0 m, houses 58.7 to 62.1 m, stair towers 84.0 and 88.1 m, over the sidewalk (181.0 m NAVD88; lidar 2022); outlines from the map",
+  "store: six bays on State Street, six on Madison Street and one set back over the alley, one Chicago window in each (counted on the photograph)",
+  "store: 15 storeys, two in the base, one between belts, eight plain, one ornate, three in the arches (counted); storey heights scaled along the corner",
+  "annex: six bays on Wabash Avenue (counted on today's photograph), seven on Madison Street (counted on the drawing of 1905, and 7 by 6.45 m fits); two storeys of base and nine above"
+ ],
+ "estimated": [
+  "cornice of the store 1.6 m out, about 2.4 m high",
+  "annex's storeys 4.55 m each"
+ ],
+ "assumed": [
+  "the store's cornice was still there in 1950 (gone today, date unknown)",
+  "the roof houses and stair towers as today",
+  "light court between store and annex, its depth unknown",
+  "places of the canopies and name signs"
+ ],
+ "since_1950": "shop fronts, the windows' fixed panes; the station canopies on Wabash Avenue",
+ "later": [1175466070, 1175466071, 1175853280, 1175853281, 1176666066, 1176666067],
+ "seen": "the annex's Wabash Avenue front from trains a few metres away, both parts from the Madison Street crossing",
+ "special": [
+  "the name MANDEL BROTHERS stood in lighted script-like letters on the rounded canopy at the main entrance",
+  "every storey of the annex has a dark ornamented band under its windows; the corner carries a twisted colonette for its whole height"
+ ]
+}

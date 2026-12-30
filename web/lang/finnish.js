@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Grafiikan laatu: {level}. Maisema on rakennettu uudelleen.",
   "set.beam_own": "Realistiset ajovalot – oma juna",
   "set.beam_others": "Realistiset ajovalot – muut junat",
+  "set.smoke": "Savu savupiipuista",
   "set.audio": "Ääni",
   "set.sound": "Äänet",
   "set.music": "Valikkomusiikki",

@@ -504,6 +504,8 @@ set.quality_built = Grafik kalitesi: {level}. Sahne yeniden kuruldu.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Gerçekçi farlar: sizin treniniz
 set.beam_others = Gerçekçi farlar: diğer trenler
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Bacalardan çıkan duman
 
 # --- Audio
 set.audio = Ses

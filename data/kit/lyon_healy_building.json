@@ -72,10 +72,10 @@
  ],
  "description": "Marshall & Fox's music store of 1916 at the Jackson corner of Piano Row, ten storeys of grey terra cotta: a rusticated two-storey base with a heavy cornice, four plain storeys, and three more behind tall pilasters. Its pianos, harps and sheet music filled the lower floors and music teachers rented the rest. The brown brick north wall carries a painted sign: LYON & HEALY, EVERYTHING KNOWN IN MUSIC.",
  "sources": [
-  "https://www.flickr.com/photos/54499054@N00/6812276226 (Wabash front, squared: five bays, windows, pilasters, courses)",
+  "https://www.flickr.com/photos/15969227@N04/6812276226 (Wabash front, squared: five bays, windows, pilasters, courses)",
   "https://www.flickr.com/photos/54499054@N00/53021674082 (Jackson front beside the Steger Building, squared: nine bays)",
-  "https://www.flickr.com/photos/24042045154 (parade of 1951 on Jackson: the base with its shop fronts, letters and signs, squared)",
-  "https://www.flickr.com/photos/21034935280 and https://www.flickr.com/photos/4346040035 (north wall: painted sign, windows, squared)",
+  "https://www.flickr.com/photos/125047265@N06/24042045154 (parade of 1951 on Jackson: the base with its shop fronts, letters and signs, squared)",
+  "https://www.flickr.com/photos/23688072@N06/21034935280 and https://www.flickr.com/photos/13596303@N02/4346040035 (north wall: painted sign, windows, squared)",
   "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom.pdf (no. 84: 1916, Marshall & Fox, grey terra cotta, cornice removed)",
   "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022"
  ],
@@ -98,6 +98,9 @@
   "the tank house of 1916 (something dark stands there on the air photograph of 1938)"
  ],
  "since_1950": "ground-floor shop fronts rebuilt behind a blue-columned arcade on Wabash, the main cornice taken off",
+ "later": [
+  147078399
+ ],
  "seen": "the Wabash front from the track beside it, the north wall with the painted sign from Adams Street, the Jackson front from the south",
  "special": [
   "the painted sign's letters are condensed: KNOWN IN MUSIC is as wide as HEALY though its letters are half as high; drawn smaller to fit",

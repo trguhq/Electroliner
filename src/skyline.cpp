@@ -1,5 +1,7 @@
 #include "skyline.h"
 #include "kit.h"
+#include "smoke.h"
+#include "snow.h"
 
 double (*skyline_ground_at)(double x, double z) = nullptr;      // (skyline.h)
 V3 skyline_centre() {
@@ -60,17 +62,18 @@ int skyline_in_kit(double x, double z) {
     return -1;
 }
 Mesh skyline_build_close(V3 anchor, int b, double sink) {
-    MeshBuilder mb;
+    MeshBuilder mb; SmokeNotes notes(b);
     if (skyline_kit(b)) for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
         const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break;
     }
-    return mb.finish();
+    snow_marks(mb); return mb.finish();
 }
 Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack, Mesh* interior) {
-    MeshBuilder mb, mi;
+    MeshBuilder mb, mi; SmokeNotes notes(building);           // (its chimneys tell what comes out of them as they are built: smoke.h)
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
+        if (t.smoke) smoke_from(V3{t.x, anchor.y + t.y1, t.z} - anchor, t.ew * 0.38, t.smoke);
         if (t.shape == TIER_BALLPARK) { wrigley_model(mb, anchor, close); continue; }
         if (t.shape == TIER_TERMINAL) {
             terminal_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0);
@@ -240,5 +243,6 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         }
     }
     if (interior) *interior = mi.finish();
+    snow_marks(mb);                                       // (where snow lies on it in winter: snow.h)
     return mb.finish();
 }

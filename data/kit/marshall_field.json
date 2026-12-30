@@ -1,0 +1,268 @@
+{
+ "slug": "marshall_field",
+ "class": "detailed",
+ "name": "Marshall Field & Co.",
+ "name_today": "Macy's on State Street (Marshall Field and Company Building)",
+ "address": "111 North State Street: the whole block to Randolph Street, Wabash Avenue and Washington Street",
+ "lat": 41.8838645,
+ "lon": -87.6270548,
+ "turn": 0.88,
+ "coord_basis": "OpenStreetMap way 114824291: the middle of today's outline (105.2 by 117.6 m)",
+ "year": 1907,
+ "demolished": null,
+ "storeys": 12,
+ "height_m": 66.2,
+ "colours": {"granite": [0.395, 0.385, 0.37], "parapet": [0.45, 0.44, 0.42], "terra": [0.5, 0.465, 0.4], "metal": [0.17, 0.17, 0.165], "house": [0.44, 0.38, 0.32], "clock_green": [0.22, 0.32, 0.27], "plate": [0.6, 0.51, 0.31], "skylight": [0.4, 0.43, 0.43]},
+ "masses": [
+  {"id": "store", "poly": [[-52.6, -58.8], [52.6, -58.8], [52.7, 26.0], [6.8, 26.0], [6.8, -1.8], [-5.45, -1.8], [-5.45, 58.3], [-52.6, 58.6]], "y0": 0, "y1": 66.25, "wall": "granite", "roof": {"kind": "flat", "deck": 65.6},
+   "faces": {
+     "0": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 1.6}, {"bays": 15, "bay": 6.8}, {"wall": 1.6}], "door": [6, 7], "sill": 0.5, "head": 4.5, "wall": "granite", "pier": 1.7},
+       {"n": 1, "h": 4.8, "row": [{"wall": 1.6}, {"bays": 15, "bay": 6.8, "win": 3, "w": 1.55, "gap": 0.2}, {"wall": 1.6}], "sill": 0.5, "head": 3.2, "rec": 0.4, "wall": "granite", "span": "metal", "piers": {"out": 0.18, "w": 1.35, "col": "granite"}, "glass": "store", "course": {"h": 0.95, "out": 0.6, "col": "granite"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 1.6}, {"bays": 15, "bay": 6.8, "win": "C", "w": 4.75}, {"wall": 1.6}], "sill": 1.0, "head": 4.1, "rec": 0.35, "wall": "granite", "glass": "store", "course": {"h": 0.5, "out": 0.35, "col": "granite"}},
+       {"n": 7, "h": 5.1, "row": [{"wall": 1.6}, {"bays": 15, "bay": 6.8, "win": "C", "w": 4.75}, {"wall": 1.6}], "sill": 0.95, "head": 4.35, "rec": 0.4, "wall": "granite", "piers": {"out": 0.12, "w": 1.55, "col": "granite"}, "glass": "store", "course": {"h": 0.7, "out": 0.5, "col": "granite"}},
+       {"n": 2, "h": 4.7, "row": [{"wall": 1.6}, {"bays": 15, "bay": 6.8, "win": "C", "w": 4.75}, {"wall": 1.6}], "sill": 0.8, "head": 4.0, "rec": 0.45, "wall": "granite", "piers": {"out": 0.4, "w": 1.45, "col": "granite"}, "glass": "store"},
+       {"kind": "blank", "n": 1, "h": 1.2, "wall": "granite", "course": {"h": 0.7, "out": 0.45, "col": "granite"}},
+       {"kind": "blank", "n": 1, "h": 4.55, "wall": "parapet"}
+     ],
+     "1": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 0.5}, {"bays": 12, "bay": 6.88}, {"wall": 1.74}], "door": [3, 10], "sill": 0.5, "head": 4.5, "wall": "granite", "pier": 1.7},
+       {"n": 1, "h": 4.8, "row": [{"wall": 0.5}, {"bays": 12, "bay": 6.88, "win": 3, "w": 1.55, "gap": 0.2}, {"wall": 1.74}], "sill": 0.5, "head": 3.2, "rec": 0.4, "wall": "granite", "span": "metal", "piers": {"out": 0.18, "w": 1.35, "col": "granite"}, "glass": "store", "course": {"h": 0.95, "out": 0.6, "col": "granite"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 0.5}, {"bays": 12, "bay": 6.88, "win": "C", "w": 4.75}, {"wall": 1.74}], "sill": 1.0, "head": 4.1, "rec": 0.35, "wall": "granite", "glass": "store", "course": {"h": 0.5, "out": 0.35, "col": "granite"}},
+       {"n": 7, "h": 5.1, "row": [{"wall": 0.5}, {"bays": 12, "bay": 6.88, "win": "C", "w": 4.75}, {"wall": 1.74}], "sill": 0.95, "head": 4.35, "rec": 0.4, "wall": "granite", "piers": {"out": 0.12, "w": 1.55, "col": "granite"}, "glass": "store", "course": {"h": 0.7, "out": 0.5, "col": "granite"}},
+       {"n": 2, "h": 4.7, "row": [{"wall": 0.5}, {"bays": 12, "bay": 6.88, "win": "C", "w": 4.75}, {"wall": 1.74}], "sill": 0.8, "head": 4.0, "rec": 0.45, "wall": "granite", "piers": {"out": 0.4, "w": 1.45, "col": "granite"}, "glass": "store"},
+       {"kind": "blank", "n": 1, "h": 1.2, "wall": "granite", "course": {"h": 0.7, "out": 0.45, "col": "granite"}},
+       {"kind": "blank", "n": 1, "h": 4.55, "wall": "parapet"}
+     ],
+     "6": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 1.6}, {"bays": 7, "bay": 6.5}, {"wall": 0.05}], "door": [3], "sill": 0.5, "head": 4.5, "wall": "granite", "pier": 1.7},
+       {"n": 1, "h": 4.8, "row": [{"wall": 1.6}, {"bays": 7, "bay": 6.5, "win": 3, "w": 1.55, "gap": 0.2}, {"wall": 0.05}], "sill": 0.5, "head": 3.2, "rec": 0.4, "wall": "granite", "span": "metal", "piers": {"out": 0.18, "w": 1.35, "col": "granite"}, "glass": "store", "course": {"h": 0.95, "out": 0.6, "col": "granite"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 1.6}, {"bays": 7, "bay": 6.5, "win": "C", "w": 4.75}, {"wall": 0.05}], "sill": 1.0, "head": 4.1, "rec": 0.35, "wall": "granite", "glass": "store", "course": {"h": 0.5, "out": 0.35, "col": "granite"}},
+       {"n": 7, "h": 5.1, "row": [{"wall": 1.6}, {"bays": 7, "bay": 6.5, "win": "C", "w": 4.75}, {"wall": 0.05}], "sill": 0.95, "head": 4.35, "rec": 0.4, "wall": "granite", "piers": {"out": 0.12, "w": 1.55, "col": "granite"}, "glass": "store", "course": {"h": 0.7, "out": 0.5, "col": "granite"}},
+       {"n": 2, "h": 4.7, "row": [{"wall": 1.6}, {"bays": 7, "bay": 6.5, "win": "C", "w": 4.75}, {"wall": 0.05}], "sill": 0.8, "head": 4.0, "rec": 0.45, "wall": "granite", "piers": {"out": 0.4, "w": 1.45, "col": "granite"}, "glass": "store"},
+       {"kind": "blank", "n": 1, "h": 1.2, "wall": "granite", "course": {"h": 0.7, "out": 0.45, "col": "granite"}},
+       {"kind": "blank", "n": 1, "h": 4.55, "wall": "parapet"}
+     ],
+     "7": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 1.6}, {"bays": 17, "bay": 6.72}, {"wall": 1.6}], "door": [7, 8, 9], "sill": 0.5, "head": 4.5, "wall": "granite", "pier": 1.7},
+       {"n": 1, "h": 4.8, "row": [{"wall": 1.6}, {"bays": 17, "bay": 6.72, "win": 3, "w": 1.55, "gap": 0.2}, {"wall": 1.6}], "sill": 0.5, "head": 3.2, "rec": 0.4, "wall": "granite", "span": "metal", "piers": {"out": 0.18, "w": 1.35, "col": "granite"}, "glass": "store", "course": {"h": 0.95, "out": 0.6, "col": "granite"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 1.6}, {"bays": 17, "bay": 6.72, "win": "C", "w": 4.75}, {"wall": 1.6}], "sill": 1.0, "head": 4.1, "rec": 0.35, "wall": "granite", "glass": "store", "course": {"h": 0.5, "out": 0.35, "col": "granite"}},
+       {"n": 7, "h": 5.1, "row": [{"wall": 1.6}, {"bays": 17, "bay": 6.72, "win": "C", "w": 4.75}, {"wall": 1.6}], "sill": 0.95, "head": 4.35, "rec": 0.4, "wall": "granite", "piers": {"out": 0.12, "w": 1.55, "col": "granite"}, "glass": "store", "course": {"h": 0.7, "out": 0.5, "col": "granite"}},
+       {"n": 2, "h": 4.7, "row": [{"wall": 1.6}, {"bays": 17, "bay": 6.72, "win": "C", "w": 4.75}, {"wall": 1.6}], "sill": 0.8, "head": 4.0, "rec": 0.45, "wall": "granite", "piers": {"out": 0.4, "w": 1.45, "col": "granite"}, "glass": "store"},
+       {"kind": "blank", "n": 1, "h": 1.2, "wall": "granite", "course": {"h": 0.7, "out": 0.45, "col": "granite"}},
+       {"kind": "blank", "n": 1, "h": 4.55, "wall": "parapet"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 47.0, "wall": "house"},
+       {"n": 3, "h": 5.1, "row": [{"wall": 5.0}, {"bays": 2, "bay": 3.5, "win": 1, "w": 1.4}, {"wall": 8.0}, {"bays": 1, "bay": 6.0, "win": 2, "w": 1.4, "gap": 0.8}, {"wall": 12.0}, {"bays": 2, "bay": 4.0, "win": 1, "w": 1.2}], "sill": 1.0, "head": 3.4, "rec": 0.2, "wall": "house"},
+       {"kind": "blank", "n": 1, "h": 3.95, "wall": "house"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 12.5, "wall": "house"},
+       {"n": 10, "h": 5.1, "row": [{"wall": 1.0}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.5}, {"wall": 1.0}], "sill": 1.0, "head": 3.6, "rec": 0.2, "wall": "house"},
+       {"kind": "blank", "n": 1, "h": 2.75, "wall": "house"}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 12.5, "wall": "house"},
+       {"n": 10, "h": 5.1, "row": [{"bays": 2, "win": 3, "w": 1.4, "gap": 0.4}], "sill": 1.0, "head": 3.6, "rec": 0.2, "wall": "house"},
+       {"kind": "blank", "n": 1, "h": 2.75, "wall": "house"}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 12.5, "wall": "house"},
+       {"n": 10, "h": 5.1, "row": [{"wall": 1.0}, {"bays": 9, "win": 3, "w": 1.4, "gap": 0.5}, {"wall": 1.0}], "sill": 1.0, "head": 3.6, "rec": 0.2, "wall": "house"},
+       {"kind": "blank", "n": 1, "h": 2.75, "wall": "house"}
+     ]
+   }},
+  {"id": "annex", "rect": [6.85, 25.9, 52.75, 58.8], "y0": 0, "y1": 46.9, "wall": "terra", "roof": {"kind": "flat", "deck": 46.0}, "cornice": {"h": 2.9, "out": 1.6, "col": "terra", "faces": ["E", "S"]},
+   "faces": {
+     "S": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3}, {"bays": 1, "bay": 4.0}, {"bays": 3, "bay": 7.0}, {"bays": 1, "bay": 4.0}, {"bays": 1, "bay": 7.3}, {"wall": 1.15}], "sill": 0.5, "head": 4.5, "wall": "terra", "pier": 1.8},
+       {"n": 1, "h": 4.8, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3, "win": 0}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.25}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"bays": 1, "bay": 7.3, "win": 0}, {"wall": 1.15}], "sill": 0.6, "head": 3.4, "rec": 0.45, "wall": "terra", "glass": "store", "course": {"h": 0.7, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3, "win": 2, "w": 1.6, "gap": 1.5}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"bays": 3, "bay": 7.0, "win": 2, "w": 1.6, "gap": 1.2}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"bays": 1, "bay": 7.3, "win": 2, "w": 1.6, "gap": 1.5}, {"wall": 1.15}], "sill": 0.9, "head": 3.7, "rec": 0.45, "wall": "terra", "glass": "store", "course": {"h": 0.45, "out": 0.25, "col": "terra"}},
+       {"n": 3, "h": 5.1, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3, "win": 2, "w": 1.6, "gap": 1.5}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.2}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"bays": 1, "bay": 7.3, "win": 2, "w": 1.6, "gap": 1.5}, {"wall": 1.15}], "sill": 0.9, "head": 4.3, "rec": 0.5, "wall": "terra", "span": "terra", "arch": "round", "top_arch": true, "glass": "store"},
+       {"n": 1, "h": 4.1, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.15, "gap": 0.85}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"wall": 1.15}], "sill": 1.0, "head": 3.0, "rec": 0.35, "wall": "terra", "glass": "store", "course": {"h": 0.25, "out": 0.12, "col": "terra"}},
+       {"n": 1, "h": 4.3, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.15, "gap": 0.85}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"wall": 1.15}], "sill": 0.8, "head": 3.2, "rec": 0.35, "wall": "terra", "glass": "store", "arch": "round", "course": {"h": 0.3, "out": 0.15, "col": "terra"}},
+       {"n": 1, "h": 3.7, "row": [{"wall": 1.15}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.15, "gap": 0.85}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"wall": 1.15}], "sill": 0.9, "head": 2.7, "rec": 0.3, "wall": "terra", "glass": "store"}
+     ],
+     "E": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3}, {"bays": 3, "bay": 7.0}, {"bays": 1, "bay": 4.0}, {"wall": 0.3}], "sill": 0.5, "head": 4.5, "wall": "terra", "pier": 1.8},
+       {"n": 1, "h": 4.8, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3, "win": 0}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.25}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"wall": 0.3}], "sill": 0.6, "head": 3.4, "rec": 0.45, "wall": "terra", "glass": "store", "course": {"h": 0.7, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3, "win": 2, "w": 1.6, "gap": 1.5}, {"bays": 3, "bay": 7.0, "win": 2, "w": 1.6, "gap": 1.2}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"wall": 0.3}], "sill": 0.9, "head": 3.7, "rec": 0.45, "wall": "terra", "glass": "store", "course": {"h": 0.45, "out": 0.25, "col": "terra"}},
+       {"n": 3, "h": 5.1, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3, "win": 2, "w": 1.6, "gap": 1.5}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.35, "gap": 0.2}, {"bays": 1, "bay": 4.0, "win": 1, "w": 1.6}, {"wall": 0.3}], "sill": 0.9, "head": 4.3, "rec": 0.5, "wall": "terra", "span": "terra", "arch": "round", "top_arch": true, "glass": "store"},
+       {"n": 1, "h": 4.1, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.15, "gap": 0.85}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"wall": 0.3}], "sill": 1.0, "head": 3.0, "rec": 0.35, "wall": "terra", "glass": "store", "course": {"h": 0.25, "out": 0.12, "col": "terra"}},
+       {"n": 1, "h": 4.3, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.15, "gap": 0.85}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"wall": 0.3}], "sill": 0.8, "head": 3.2, "rec": 0.35, "wall": "terra", "glass": "store", "arch": "round", "course": {"h": 0.3, "out": 0.15, "col": "terra"}},
+       {"n": 1, "h": 3.7, "row": [{"wall": 0.3}, {"bays": 1, "bay": 7.3, "win": 3, "w": 1.15, "gap": 0.95}, {"bays": 3, "bay": 7.0, "win": 3, "w": 1.15, "gap": 0.85}, {"bays": 1, "bay": 4.0, "win": 2, "w": 1.05, "gap": 0.7}, {"wall": 0.3}], "sill": 0.9, "head": 2.7, "rec": 0.3, "wall": "terra", "glass": "store"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 46.9, "wall": "terra"}
+     ]
+   }},
+  {"id": "holden_south", "rect": [-5.4, 25.0, 6.8, 58.1], "y0": 0, "y1": 46.8, "wall": "granite", "roof": {"kind": "flat", "deck": 46.0},
+   "faces": {
+     "S": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 1.0}, {"bays": 1, "bay": 10.2}, {"wall": 1.0}], "door": [], "sill": 0.5, "head": 4.5, "wall": "granite", "pier": 1.7},
+       {"n": 1, "h": 4.8, "row": [{"wall": 1.0}, {"bays": 1, "bay": 10.2, "win": 3, "w": 1.55, "gap": 0.2}, {"wall": 1.0}], "sill": 0.5, "head": 3.2, "rec": 0.4, "wall": "granite", "span": "metal", "piers": {"out": 0.18, "w": 1.35, "col": "granite"}, "glass": "store", "course": {"h": 0.95, "out": 0.6, "col": "granite"}},
+       {"n": 1, "h": 5.1, "row": [{"wall": 1.0}, {"bays": 1, "bay": 10.2, "win": "C", "w": 4.75}, {"wall": 1.0}], "sill": 1.0, "head": 4.1, "rec": 0.35, "wall": "granite", "glass": "store", "course": {"h": 0.5, "out": 0.35, "col": "granite"}},
+       {"n": 6, "h": 5.1, "row": [{"wall": 1.0}, {"bays": 1, "bay": 10.2, "win": 3, "w": 1.9, "gap": 0.6}, {"wall": 1.0}], "sill": 0.95, "head": 4.2, "rec": 0.3, "wall": "granite", "glass": "store"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 46.8, "wall": "house"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 46.8, "wall": "house"}
+     ]
+   }},
+  {"id": "court_floor", "rect": [-5.4, -1.75, 6.75, 25.0], "y0": 0, "y1": 12.5, "wall": "house", "roof": {"kind": "flat", "deck": 12.2},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 12.5, "wall": "house"}
+     ]
+   }},
+  {"id": "state_house", "rect": [-43.5, -10.8, -18.5, 16.9], "y0": 65.6, "y1": 71.95, "wall": "house", "roof": {"kind": "flat", "deck": 71.6},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.35, "wall": "house"}
+     ]
+   }},
+  {"id": "lifts_nw", "rect": [-18.9, -30.1, -10.9, -23.5], "y0": 65.6, "y1": 78.15, "wall": "house", "roof": {"kind": "flat", "deck": 77.8},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 12.55, "wall": "house"}
+     ]
+   }},
+  {"id": "lifts_w", "rect": [-19.2, -10.4, -10.6, -3.1], "y0": 65.6, "y1": 78.25, "wall": "house", "roof": {"kind": "flat", "deck": 77.9},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 12.65, "wall": "house"}
+     ]
+   }},
+  {"id": "lifts_sw", "rect": [-22.4, 17.5, -14.6, 24.2], "y0": 65.6, "y1": 81.95, "wall": "house", "roof": {"kind": "flat", "deck": 81.6},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 16.35, "wall": "house"}
+     ]
+   }},
+  {"id": "lifts_n", "rect": [6.0, -21.5, 13.5, -13.5], "y0": 65.6, "y1": 78.15, "wall": "house", "roof": {"kind": "flat", "deck": 77.8},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 12.55, "wall": "house"}
+     ]
+   }},
+  {"id": "tank_house", "rect": [6.2, -30.5, 32.2, -22.1], "y0": 65.6, "y1": 82.65, "wall": "house", "roof": {"kind": "flat", "deck": 82.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 17.05, "wall": "house"}
+     ]
+   }},
+  {"id": "tank_house_e", "rect": [32.2, -30.3, 45.7, -22.3], "y0": 65.6, "y1": 76.15, "wall": "house", "roof": {"kind": "flat", "deck": 75.8},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 10.55, "wall": "house"}
+     ]
+   }},
+  {"id": "lifts_e", "rect": [12.6, 4.7, 20.2, 19.2], "y0": 65.6, "y1": 78.45, "wall": "house", "roof": {"kind": "flat", "deck": 78.1},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 12.85, "wall": "house"}
+     ]
+   }},
+  {"id": "wabash_house", "rect": [32.4, -5.3, 38.2, 16.5], "y0": 65.6, "y1": 74.25, "wall": "house", "roof": {"kind": "flat", "deck": 73.9},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.65, "wall": "house"}
+     ]
+   }},
+  {"id": "north_house", "rect": [-45.4, -22.8, -27.2, -16.5], "y0": 65.6, "y1": 71.65, "wall": "house", "roof": {"kind": "flat", "deck": 71.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.05, "wall": "house"}
+     ]
+   }},
+  {"id": "south_house", "rect": [-36.2, 24.3, -6.3, 36.7], "y0": 65.6, "y1": 70.45, "wall": "house", "roof": {"kind": "flat", "deck": 70.1},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.85, "wall": "house"}
+     ]
+   }},
+  {"id": "holden_house", "rect": [-3.9, -49.8, 5.5, -30.6], "y0": 65.6, "y1": 73.25, "wall": "house", "roof": {"kind": "flat", "deck": 72.9},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.65, "wall": "house"}
+     ]
+   }},
+  {"id": "wabash_south", "rect": [20.3, 18.2, 42.9, 25.6], "y0": 65.6, "y1": 71.35, "wall": "house", "roof": {"kind": "flat", "deck": 71.0},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.75, "wall": "house"}
+     ]
+   }},
+  {"id": "wabash_mid", "rect": [22.6, -21.9, 38.2, -14.5], "y0": 65.6, "y1": 71.55, "wall": "house", "roof": {"kind": "flat", "deck": 71.2},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.95, "wall": "house"}
+     ]
+   }},
+  {"id": "north_skylight", "rect": [-35.4, -43.8, -22.6, -24.3], "y0": 65.6, "y1": 67.8, "wall": "house", "roof": {"kind": "gable", "top": 70.9, "ridge": "z", "over": 0, "col": "skylight"},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 2.2, "wall": "house"}
+     ]
+   }},
+  {"id": "annex_skylight", "rect": [18.8, 32.2, 39.2, 45.5], "y0": 46.0, "y1": 47.4, "wall": "house", "roof": {"kind": "hip", "top": 49.6, "over": 0, "col": "skylight"},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 1.4, "wall": "house"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "columns", "on": ["store", "7"], "s0": 48.6, "s1": 68.8, "n": 4, "d": 1.15, "y0": 0, "y1": 9.2, "out": 1.0, "order": "ionic", "col": "granite"},
+  {"k": "panel", "on": ["store", "7"], "s0": 47.6, "s1": 69.8, "y0": 9.2, "y1": 10.3, "out": 1.75, "col": "granite"},
+  {"k": "rail", "on": ["store", "7"], "s0": 47.7, "s1": 69.7, "y": 10.3, "h": 1.0, "col": "granite"},
+  {"k": "clock", "on": ["store", "7"], "s": 1.0, "y": 7.3, "d": 1.4, "form": "bracket", "col": "clock_green", "lit": true},
+  {"k": "clock", "on": ["store", "7"], "s": 116.4, "y": 7.3, "d": 1.4, "form": "bracket", "col": "clock_green", "lit": true},
+  {"k": "arch", "on": ["annex", "S"], "s": 4.8, "w": 4.2, "y0": 0, "y1": 8.6, "form": "round", "deep": 1.0, "col": "terra", "fill": "door"},
+  {"k": "arch", "on": ["annex", "S"], "s": 41.1, "w": 4.2, "y0": 0, "y1": 8.6, "form": "round", "deep": 1.0, "col": "terra", "fill": "door"},
+  {"k": "arch", "on": ["annex", "E"], "s": 3.95, "w": 4.2, "y0": 0, "y1": 8.6, "form": "round", "deep": 1.0, "col": "terra", "fill": "door"},
+  {"k": "arch", "on": ["annex", "E"], "s": 30.6, "w": 2.2, "y0": 0, "y1": 8.6, "form": "round", "deep": 0.6, "col": "terra", "fill": "door"},
+  {"k": "canopy", "on": ["store", "6"], "s0": 14.5, "s1": 34.0, "y": 4.6, "out": 3.2, "col": "metal"},
+  {"k": "canopy", "on": ["store", "0"], "s0": 66.0, "s1": 90.0, "y": 4.6, "out": 3.2, "col": "metal"},
+  {"k": "canopy", "on": ["annex", "S"], "s0": 14.5, "s1": 23.5, "y": 4.6, "out": 3.0, "col": "metal"},
+  {"k": "sign", "text": "MARSHALL FIELD & COMPANY", "on": ["store", "7"], "s": 114.7, "y": 3.0, "h": 0.24, "col": "plate", "form": "wall", "lit": "no"},
+  {"k": "sign", "text": "MARSHALL FIELD & COMPANY", "on": ["store", "1"], "s": 82.5, "y": 3.0, "h": 0.24, "col": "plate", "form": "wall", "lit": "no"}
+ ],
+ "description": "The great department store that fills a whole block, built by D. H. Burnham and Company between 1892 and 1914: twelve storeys of soot-dark grey granite with wide three-part windows, four tall columns at the State Street doors and a big bronze clock at either State Street corner. The older annex on Wabash and Washington is a nine-storey Florentine palace front of rough stone with a deep cornice.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/MarshallFieldCo.Building.pdf (dates of the parts, storeys, the cornice taken off in 1947, photographs from State and Washington, State and Randolph, Wabash and Washington)",
+  "https://chicagology.com/wp-content/themes/revolution-20/skyscraper/marshallfieldstatewashington.jpg (drawing of 1907 from the south-east: the annex, the Wabash Avenue building, the walls above the annex)",
+  "https://commons.wikimedia.org/wiki/File:Theatres,_State_Street,_Chicago_(51158083936).jpg (about 1947, Randolph Street front: bays, windows, how black it was) and https://commons.wikimedia.org/wiki/File:1949-CM02002_(3552977398).jpg (colour, 1949)",
+  "https://chicagology.com/wp-content/themes/revolution-20/skyscraper2/marshallfieldblock1927map.jpg (insurance map of 1927: 13, 14, 9 1/2 and 9 storeys, the open court over Holden Court)",
+  "Cook County air photograph of 1938 (roof houses, open court)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (all roof levels)"
+ ],
+ "measured": [
+  "roof 65.6 m, annex's roof 46.0 m, roof houses 70.1 to 82.3 m over the sidewalk (181.05 m NAVD88; lidar 2022); outline from the map",
+  "bays: 17 on State Street (seven, three behind columns, seven), 15 on Randolph Street, 12 on Wabash Avenue north of the annex, 7 on Washington Street west of the alley; one three-part window in each (counted on the report's photographs)",
+  "12 storeys on the street: two in the base, one between belts, seven plain, two between pilasters (counted)",
+  "annex: nine storeys; on Wabash Avenue a corner bay, three wide ones and a narrow one, on Washington Street a corner bay, a narrow one, three wide ones, a narrow and a corner one (counted on the drawing of 1907)",
+  "open court over Holden Court about 12 by 27 m (map of 1927, air photograph of 1938)",
+  "no cornice on the granite building in 1950: it was removed in 1947 (city report)"
+ ],
+ "estimated": [
+  "storey heights 5.1 m, base 10.2 m, from the photographs' proportions on the lidar's height",
+  "annex's belts at 10.2, 15.3, 30.6 m, in line with the main building's storeys as the drawing shows"
+ ],
+ "assumed": [
+  "which of today's roof houses stood in 1950: those that also show on the air photograph of 1938",
+  "the court's floor at 12 m",
+  "canopies of the 1907 drawing still up"
+ ],
+ "since_1950": "the glass-roofed atrium in the former court (1992) and plant on the roof",
+ "later": [124873943, 1175466063],
+ "seen": "its whole Wabash Avenue side from trains and from the Randolph-Wabash platforms a few metres away; the Randolph Street front from the north",
+ "special": [
+  "the clocks are of green-patinated bronze, about 3 m high with their scrollwork, hung from the corners so that they stand out diagonally",
+  "the arches of the annex's fourth to sixth storeys each hold a three-storey bay of windows with small columns",
+  "a cast-bronze name plate is let into every corner pillar"
+ ]
+}

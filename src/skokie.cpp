@@ -26,6 +26,7 @@
 // (an opaque vertex's alpha is a lamp's threshold), and the school's steps and doors stand in the light of the lamps on the steps.
 #include "skyline.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -619,6 +620,7 @@ void searle(MeshBuilder& mb) {
         // the chimney, through the offices' roof over the boiler room (the basement plan) [gone today; its height ESTIMATED]
         box(mb, -17.75, -15.85, 8.55, 10.45, S_Y3 - 0.3, 15.9, SW_, SW_);
         box(mb, -17.8, -15.8, 8.5, 10.5, 15.9, 16.5, K(0.30, 0.29, 0.28), K(0.08, 0.08, 0.08));
+        smoke_from(P(-16.8, 9.5, 16.5), 0.8, SMOKE_WORKS);
     }
     // ---- the tower: a drum of four storeys half out of the front, slit windows up it, a roof house and the flagpole ----
     {

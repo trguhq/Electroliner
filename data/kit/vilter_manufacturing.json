@@ -1,0 +1,1105 @@
+{
+ "slug": "vilter_manufacturing",
+ "class": "stand-in",
+ "name": "Vilter Manufacturing Co.",
+ "name_today": "only the pipe shop stands, 2217 S 1st Street",
+ "address": "2217 S 1st Street, both sides of the street, Milwaukee",
+ "lat": 43.004,
+ "lon": -87.9124,
+ "turn": 0,
+ "coord_basis": "walls read off the county's surface model of 2010; the five-storey loft from the air photographs of 1951 and 1956",
+ "year": 1915,
+ "demolished": 2017,
+ "storeys": 5,
+ "height_m": 18.7,
+ "later": [685340097],
+ "colours": {
+  "cream": [0.52, 0.46, 0.36],
+  "brick": [0.42, 0.3, 0.24],
+  "concrete": [0.6, 0.58, 0.52],
+  "stone": [0.6, 0.57, 0.5],
+  "sash": [0.4, 0.41, 0.39],
+  "roof": [0.3, 0.3, 0.3],
+  "light": [0.62, 0.61, 0.57]
+ },
+ "masses": [
+  {
+   "id": "pipe_shop",
+   "poly": [
+    [6.0, -72.4],
+    [64.8, 20.6],
+    [34.2, 40.0],
+    [-24.6, -53.0]
+   ],
+   "y0": -0.3,
+   "y1": 6.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.8,
+    "col": "roof"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 22,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 22,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pipe_shop_nave",
+   "poly": [
+    [-0.7, -67.9],
+    [58.0, 24.7],
+    [40.6, 35.7],
+    [-18.1, -56.9]
+   ],
+   "y0": 6.8,
+   "y1": 10.6,
+   "wall": "sash",
+   "roof": {
+    "kind": "gable",
+    "top": 12.4,
+    "over": 0.4,
+    "col": "roof"
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 2.6,
+      "sill": 0.5,
+      "head": 2.2,
+      "glass": "hall",
+      "rec": 0.08,
+      "row": [
+       {
+        "bays": 22,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "n": 1,
+      "h": 2.6,
+      "sill": 0.5,
+      "head": 2.2,
+      "glass": "hall",
+      "rec": 0.08,
+      "row": [
+       {
+        "bays": 22,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.6,
+      "head": 2.6,
+      "glass": "hall",
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.1,
+        "pier": 0.8
+       }
+      ]
+     }
+    ],
+    "3": "=1"
+   }
+  },
+  {
+   "id": "pipe_shop_south",
+   "poly": [
+    [43.0, 34.4],
+    [67.9, 73.7],
+    [59.1, 79.2],
+    [34.2, 40.0]
+   ],
+   "y0": -0.3,
+   "y1": 7.2,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.0,
+    "col": "roof"
+   },
+   "faces": {
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 9,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 2,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.2,
+      "head": 3.4,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 9,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.1
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "street_block",
+   "rect": [45.5, -64.8, 80.8, -43.5],
+   "y0": 0,
+   "y1": 13.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.4,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.12,
+    "col": "stone"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.5
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "sill": 1.0,
+      "head": 3.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "bay": 4.4,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       },
+       {
+        "wall": 8.0
+       },
+       {
+        "bays": 3,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "N": "=S",
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "river_loft",
+   "rect": [-26.5, -112.6, 17.9, -89.8],
+   "y0": 0,
+   "y1": 18.6,
+   "wall": "concrete",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.0,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 5,
+      "h": 3.6,
+      "sill": 0.95,
+      "head": 2.9,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 8,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "N": "=S",
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 5,
+      "h": 3.6,
+      "sill": 0.95,
+      "head": 2.9,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "low_w",
+   "rect": [-8.0, -84.6, 16.4, -76.6],
+   "y0": 0,
+   "y1": 8.4,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.1,
+    "col": "roof"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "low_m",
+   "rect": [16.4, -85.0, 58.2, -69.0],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.2,
+    "col": "roof"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "S": "=N",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7
+     }
+    ]
+   }
+  },
+  {
+   "id": "low_e",
+   "rect": [58.2, -84.6, 77.0, -69.4],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.7,
+    "col": "light"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 1,
+      "h": 5.0,
+      "sill": 1.0,
+      "head": 3.6,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "S": "=N",
+    "E": "=N",
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "machine_shop",
+   "rect": [104.5, -207.0, 131.6, -82.0],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.5,
+    "col": "light"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.8
+     },
+     {
+      "n": 2,
+      "h": 3.8,
+      "sill": 0.6,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 25,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.8,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "machine_shop_nave",
+   "rect": [110.2, -206.9, 125.6, -82.1],
+   "y0": 8.5,
+   "y1": 11.6,
+   "wall": "sash",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 13.8,
+    "over": 0.3,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 2.6,
+      "sill": 0.5,
+      "head": 2.2,
+      "glass": "hall",
+      "rec": 0.08,
+      "row": [
+       {
+        "bays": 25,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "S": [
+     {
+      "n": 1,
+      "h": 2.8,
+      "sill": 0.6,
+      "head": 2.4,
+      "glass": "hall",
+      "row": [
+       {
+        "bays": 3,
+        "win": 3,
+        "gap": 0.1,
+        "pier": 0.8
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_hall",
+   "rect": [106.0, -270.4, 132.4, -207.0],
+   "y0": 0.8,
+   "y1": 10.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.0,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 7.0,
+      "sill": 0.6,
+      "head": 6.0,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 12,
+        "win": 4,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 7.0,
+      "sill": 0.6,
+      "head": 6.0,
+      "glass": "hall",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 4,
+        "gap": 0.12,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_hall_nave",
+   "rect": [112.2, -270.3, 126.6, -207.1],
+   "y0": 10.0,
+   "y1": 12.7,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.5,
+    "col": "light"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 2.4,
+      "sill": 0.5,
+      "head": 2.0,
+      "glass": "hall",
+      "rec": 0.08,
+      "row": [
+       {
+        "bays": 12,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       }
+      ]
+     }
+    ],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "old_pipe_shop",
+   "rect": [135.2, -213.4, 161.3, -164.4],
+   "y0": 0,
+   "y1": 17.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 18.7,
+    "over": 0.1,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 5.3,
+      "sill": 1.1,
+      "head": 4.2,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 10,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 5.3,
+      "sill": 1.1,
+      "head": 4.2,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "N": "=S"
+   }
+  },
+  {
+   "id": "smithy",
+   "rect": [139.0, -164.4, 160.0, -75.0],
+   "y0": 0,
+   "y1": 8.3,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.0,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 18,
+        "win": 1,
+        "gap": 0.12,
+        "pier": 2.8
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "gap": 0.12,
+        "pier": 2.8
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_shed",
+   "poly": [
+    [132.5, -253.0],
+    [160.0, -253.0],
+    [160.0, -213.5],
+    [137.0, -213.5],
+    [137.0, -225.0],
+    [132.5, -225.0]
+   ],
+   "y0": 0.8,
+   "y1": 9.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 9.5,
+    "col": "roof"
+   },
+   "faces": {
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.9,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 8,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.9,
+      "sill": 0.95,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "roof_light_138",
+   "rect": [138.5, -209.0, 145.5, -168.0],
+   "y0": 17.4,
+   "y1": 18.7,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.75,
+    "col": "light"
+   },
+   "faces": {}
+  },
+  {
+   "id": "roof_light_150",
+   "rect": [150.5, -209.0, 157.5, -168.0],
+   "y0": 17.4,
+   "y1": 18.7,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.75,
+    "col": "light"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [],
+ "description": "Works that built ice and refrigerating machines for breweries and packing houses, on both sides of S 1st Street: a pipe shop 157 m long lying askew along the Kinnickinnic River under a raised glazed roof, a three-storey block on the street, a five-storey concrete loft behind it, and across the street a machine shop 190 m long with its own raised roof and a tall three-storey shop beside the railway.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2010 (outlines, heights of all but the loft, before the clearing of 2016-17)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 and aerial_1956 (what stood)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/839 (air view of about 1930 from the south: fronts, storeys, bays)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (names of the shops east of the street)",
+  "https://www.wisconsinhistory.org/Records/Property/HI232647 (the pipe shop, about 1915; \"at least nine buildings\"; demolition)"
+ ],
+ "measured": [
+  "over S 1st Street (179.0 m above sea level): pipe shop 6.9 m at the walls and 12.4 m at the ridge, street block 13 m, machine shop 8.7 and 13.8 m, tall shop beside the railway 18.7 m: surface model of 2010",
+  "loft: eight bays of three windows, on the south front; street block: three storeys, three bays, a blank middle and three bays: air view of about 1930"
+ ],
+ "estimated": [
+  "loft: 44 by 23 m from 1956, 18.6 m by its shadow of 1951 beside that of the street block; five storeys"
+ ],
+ "assumed": [
+  "that the loft (on ground of the old National Knitting Company) was Vilter's",
+  "bays of the long halls at about 5 m",
+  "colours"
+ ],
+ "since_1950": "a wide block south of the machine shop (after 1956; way 685340097) and one beside the pipe shop's south end",
+ "seen": "the pipe shop, the loft and the street block over the river from the line, 370 m off; the east side behind them",
+ "special": [
+  "no six-storey block was found: the tallest are the loft (about 18.6 m) and the shop by the railway (18.7 m)"
+ ]
+}

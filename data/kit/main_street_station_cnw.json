@@ -1,0 +1,94 @@
+{
+ "slug": "main_street_station_cnw",
+ "class": "stand-in",
+ "name": "Main Street station, Chicago & North Western Railway",
+ "name_today": "Evanston Main Street station (Metra); Evanston Arts Depot",
+ "address": "600 Main Street, Evanston",
+ "lat": 42.033435,
+ "lon": -87.679959,
+ "turn": 9.0,
+ "coord_basis": "the 2022 lidar surface; OpenStreetMap way 156572217",
+ "year": 1910,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 11.8,
+ "colours": {"brick": [0.45, 0.28, 0.22], "concrete": [0.66, 0.64, 0.58], "stone": [0.6, 0.55, 0.46], "slate": [0.33, 0.3, 0.28]},
+ "masses": [
+  {
+   "id": "mid",
+   "rect": [-4.9, -10.8, 3.9, 11.3],
+   "y0": 0,
+   "y1": 7.7,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 10.3, "ridge": "z", "over": 1.05, "col": "slate"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 5, "win": 1}], "w": 1.4, "sill": 0.9, "head": 3.1, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.45, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 3.5, "row": [{"bays": 5, "win": 2}], "w": 1.05, "gap": 0.12, "sill": 0.8, "head": 2.7, "rec": 0.15, "glass": "office"}
+    ],
+    "W": [{"kind": "blank", "n": 1, "h": 4.2, "wall": "concrete"}, {"n": 1, "h": 3.5, "row": [{"bays": 5, "win": 2}], "w": 1.05, "gap": 0.12, "sill": 0.8, "head": 2.7, "rec": 0.15, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 7.7}]
+   },
+   "oriels": [{"face": "W", "at": [11.0], "w": 3.0, "out": 0.7, "y0": 4.4, "y1": 7.5, "form": "canted"}]
+  },
+  {
+   "id": "north_pavilion",
+   "rect": [-5.0, -17.9, 4.0, -10.8],
+   "y0": 0,
+   "y1": 7.7,
+   "wall": "brick",
+   "roof": {"kind": "pyramid", "top": 10.95, "ridge": "z", "over": 1.05, "col": "slate"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.2, "row": [{"wall": 1.6}, {"bays": 2, "win": 1}, {"wall": 1.6}], "w": 1.2, "sill": 1.3, "head": 2.7, "rec": 0.15, "glass": "dark", "wall": "concrete", "course": {"h": 0.45, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 3.5, "row": [{"wall": 2.6}, {"bays": 1, "win": 2}, {"wall": 2.6}], "w": 1.3, "gap": 0.15, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "office"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 2, "win": 1}], "w": 1.4, "sill": 0.9, "head": 3.1, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.45, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 3.5, "row": [{"bays": 2, "win": 2}], "w": 1.05, "gap": 0.12, "sill": 0.8, "head": 2.7, "rec": 0.15, "glass": "office"}
+    ],
+    "W": [{"kind": "blank", "n": 1, "h": 4.2, "wall": "concrete"}, {"n": 1, "h": 3.5, "row": [{"bays": 2, "win": 2}], "w": 1.05, "gap": 0.12, "sill": 0.8, "head": 2.7, "rec": 0.15, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 7.7}]
+   }
+  },
+  {
+   "id": "south_pavilion",
+   "rect": [-5.0, 11.3, 4.0, 18.4],
+   "y0": 0,
+   "y1": 7.7,
+   "wall": "brick",
+   "roof": {"kind": "pyramid", "top": 10.95, "ridge": "z", "over": 1.05, "col": "slate"},
+   "faces": {
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"wall": 1.6}, {"bays": 2, "win": 1}, {"wall": 1.6}], "w": 1.2, "sill": 1.3, "head": 2.7, "rec": 0.15, "glass": "dark", "wall": "concrete", "course": {"h": 0.45, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 3.5, "row": [{"wall": 2.6}, {"bays": 1, "win": 2}, {"wall": 2.6}], "w": 1.3, "gap": 0.15, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "office"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 2, "win": 1}], "w": 1.4, "sill": 0.9, "head": 3.1, "arch": "segment", "rec": 0.25, "glass": "dark", "wall": "concrete", "course": {"h": 0.45, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 3.5, "row": [{"bays": 2, "win": 2}], "w": 1.05, "gap": 0.12, "sill": 0.8, "head": 2.7, "rec": 0.15, "glass": "office"}
+    ],
+    "W": [{"kind": "blank", "n": 1, "h": 4.2, "wall": "concrete"}, {"n": 1, "h": 3.5, "row": [{"bays": 2, "win": 2}], "w": 1.05, "gap": 0.12, "sill": 0.8, "head": 2.7, "rec": 0.15, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 7.7}]
+   }
+  }
+ ],
+ "things": [{"k": "stack", "x": -2.2, "z": -0.6, "y0": 8.8, "y1": 11.8, "d0": 0.95, "d1": 0.95, "col": "brick", "square": true}],
+ "description": "The other railroad's depot, between its raised tracks and the 'L': a street-level floor of pale concrete with segment-arched openings and over it a waiting room of red-brown brick at platform height, under one long roof with a hipped pavilion rising at either end, deep bracketed eaves, a bay window for the agent and a brick chimney.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "https://www.flickr.com/photos/zol87/3020015995 (the platform side)",
+  "https://www.flickr.com/photos/jacob-x/50080540341 and /50080526201 (platform side, square on; the end)",
+  "https://www.flickr.com/photos/eridony/6156558314 (the end and the street side)",
+  "https://en.wikipedia.org/wiki/Evanston_Main_Street_station",
+  "OpenStreetMap way 156572217"
+ ],
+ "measured": [
+  "the roof 10.9 x 38.3 m, mid ridge 10.3 m over the street, the pavilions' peaks 10.95 m, chimney 11.8 m; platform 4.4 m over the street (lidar)",
+  "counted: one pair of windows between brick pilasters on each end, two grilled openings under it; bay window and paired windows on the platform side"
+ ],
+ "estimated": ["the number of openings on the street side, about nine"],
+ "assumed": ["roof of dark slate or shingle in 1950"],
+ "since_1950": "nothing beside it",
+ "seen": "straight across from the 'L''s Main Street platforms, its back (the street side) and its roof",
+ "special": ["an eyebrow dormer with louvres on the platform slope, near the middle", "the C&NW's tracks lie on a bank 4.4 m high along its west wall"]
+}

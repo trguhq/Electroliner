@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Képminőség: {level}. A jelenet újraépült.",
   "set.beam_own": "Valósághű fényszórók – saját vonat",
   "set.beam_others": "Valósághű fényszórók – többi vonat",
+  "set.smoke": "Füst a kéményekből",
   "set.audio": "Audió",
   "set.sound": "Hang",
   "set.music": "Menüzene",

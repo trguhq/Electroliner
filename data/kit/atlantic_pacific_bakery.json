@@ -1,0 +1,522 @@
+{
+ "slug": "atlantic_pacific_bakery",
+ "class": "stand-in",
+ "name": "A&P Bakery",
+ "name_today": "Lincoln Warehouse, 2018 S 1st Street",
+ "address": "2018 S 1st Street, at E Becher Street, Milwaukee",
+ "lat": 43.0072,
+ "lon": -87.9107,
+ "turn": -12.2,
+ "coord_basis": "walls read off the county's surface model of 2020, in the building's own frame",
+ "year": 1928,
+ "demolished": null,
+ "storeys": 5,
+ "height_m": 20.7,
+ "colours": {
+  "concrete": [0.57, 0.54, 0.48],
+  "brick": [0.42, 0.31, 0.25],
+  "gravel": [0.62, 0.6, 0.55],
+  "roof": [0.33, 0.33, 0.33]
+ },
+ "masses": [
+  {
+   "id": "bakery",
+   "rect": [-6.4, -35.2, 25.8, 35.1],
+   "y0": 0,
+   "y1": 20.7,
+   "wall": "concrete",
+   "roof": {
+    "kind": "flat",
+    "deck": 20.3,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 0.75,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "wall": "concrete",
+      "span": "brick",
+      "row": [
+       {
+        "wall": 3.1
+       },
+       {
+        "bays": 1,
+        "bay": 3.6,
+        "win": 2,
+        "gap": 0.08,
+        "pier": 0.8
+       },
+       {
+        "bays": 10,
+        "win": 4,
+        "gap": 0.08,
+        "pier": 0.75
+       },
+       {
+        "wall": 3.2
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 0.75,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "wall": "concrete",
+      "span": "brick",
+      "row": [
+       {
+        "bays": 11,
+        "win": 4,
+        "gap": 0.08,
+        "pier": 0.75
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 0.75,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.2,
+      "wall": "concrete",
+      "span": "brick",
+      "row": [
+       {
+        "bays": 4,
+        "win": 4,
+        "gap": 0.08,
+        "pier": 0.75
+       },
+       {
+        "wall": 6.0
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 17.2
+     },
+     {
+      "n": 1,
+      "h": 3.2,
+      "sill": 0.8,
+      "head": 2.6,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 5,
+        "win": 4,
+        "gap": 0.08,
+        "pier": 0.75
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_nw",
+   "rect": [-6.6, -35.4, -0.4, -32.2],
+   "y0": 0,
+   "y1": 24.4,
+   "wall": "concrete",
+   "roof": {
+    "kind": "flat",
+    "deck": 24.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     },
+     {
+      "n": 5,
+      "h": 3.8,
+      "sill": 0.7,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.7
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.0
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 0.7,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 1,
+        "bay": 2.0,
+        "win": 1,
+        "w": 1.2
+       },
+       {
+        "wall": 3.4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_sw",
+   "rect": [-11.6, 31.5, -6.4, 35.1],
+   "y0": 0,
+   "y1": 20.6,
+   "wall": "concrete",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     },
+     {
+      "n": 4,
+      "h": 3.8,
+      "sill": 0.7,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.7
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.5
+     },
+     {
+      "n": 3,
+      "h": 3.8,
+      "sill": 0.7,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "south_wing",
+   "rect": [-13.3, 35.1, 25.8, 54.6],
+   "y0": 0,
+   "y1": 17.0,
+   "wall": "concrete",
+   "roof": {
+    "kind": "flat",
+    "deck": 16.7,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 4,
+      "h": 4.1,
+      "sill": 0.8,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.2,
+      "wall": "concrete",
+      "span": "brick",
+      "row": [
+       {
+        "bays": 7,
+        "win": 4,
+        "gap": 0.08,
+        "pier": 0.75
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 4,
+      "h": 4.1,
+      "sill": 0.8,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.2,
+      "wall": "concrete",
+      "span": "brick",
+      "row": [
+       {
+        "bays": 3,
+        "win": 4,
+        "gap": 0.08,
+        "pier": 0.75
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "N": "=W"
+   }
+  },
+  {
+   "id": "south_head",
+   "rect": [6.2, 47.4, 25.6, 54.5],
+   "y0": 16.6,
+   "y1": 22.0,
+   "wall": "concrete",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.4,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "gap": 0.1,
+        "pier": 2.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "house_1",
+   "rect": [5.7, -9.2, 13.8, -3.9],
+   "y0": 20.2,
+   "y1": 24.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "house_2",
+   "rect": [0.0, 10.6, 6.5, 14.6],
+   "y0": 20.2,
+   "y1": 24.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "house_3",
+   "rect": [5.9, 30.7, 10.0, 35.0],
+   "y0": 20.2,
+   "y1": 24.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "house_4",
+   "rect": [2.7, 43.8, 8.4, 47.3],
+   "y0": 16.6,
+   "y1": 18.9,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "rail_dock",
+   "rect": [25.8, -35.0, 29.5, 54.0],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.6,
+    "col": "roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.6
+     },
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 3.8,
+      "sill": 0.1,
+      "head": 3.0,
+      "row": [
+       {
+        "bays": 14,
+        "win": 1,
+        "w": 3.4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_wing",
+   "rect": [-21.5, 34.8, -13.3, 54.6],
+   "y0": 0,
+   "y1": 5.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.0,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 4.7,
+      "sill": 0.3,
+      "head": 3.6,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 3.4
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.2,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 2,
+        "win": 3,
+        "gap": 0.1,
+        "pier": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "canopy",
+   "on": ["bakery", "W"],
+   "s0": 0.4,
+   "s1": 66.0,
+   "y": 4.7,
+   "out": 3.9,
+   "col": "roof"
+  }
+ ],
+ "description": "Bakery and warehouse of the Great Atlantic & Pacific Tea Company, standing clear beside the railway: a plain five-storey concrete frame filled with brown brick and big steel windows, 70 m long, with a stair tower at each west corner, a four-storey older wing at its south end and a long loading dock under a roof.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (outlines, heights)",
+  "https://urbanmilwaukee.com/building/lincoln-warehouse/ (photograph of 2018 from the north-west: storeys, bays; 1928, A&P bakery)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/839 (air view of about 1930: the south wing's front)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 and aerial_1956"
+ ],
+ "measured": [
+  "outlines and heights over the yard on 1st Street (179.2 m above sea level): main block 32.2 by 70.3 m and 20.7 m high, south wing 17 m, stair tower 24.4 m, roof houses about 24.7 m: surface model",
+  "west front: a ground floor behind the dock and four storeys of ten wide windows and a narrow one: photograph of 2018"
+ ],
+ "estimated": [
+  "south wing: seven bays on Becher Street, three on the west, four storeys"
+ ],
+ "assumed": [
+  "the east side by the bays of the west",
+  "unpainted walls (maroon and buff paint is later)"
+ ],
+ "since_1950": "the long low hall north of it (after 1951), a metal shaft on the west front, a small block by the railway bridge",
+ "seen": "the west side and the towers over the river flats, 520 m off",
+ "special": [
+  "five storeys, not six: the height counted by the scan was the roof houses'"
+ ]
+}

@@ -65,5 +65,8 @@
  "assumed": ["the west side's windows, by rule"],
  "since_1950": "it stood in 1938 (air photograph); the flat-roofed building north of it did not",
  "seen": "from the 'L' in front of the church: its long west side and slate roof",
- "special": ["a part of the church first_baptist_evanston (its .church.json): the same origin and turn"]
+ "special": [
+  "a part of the church first_baptist_evanston (its .church.json): the same origin and turn",
+  "the kit draws the eaves' overhang (\"over\") as a level strip right across the gable ends, over the great window: it should follow the slope of the gable"
+ ]
 }

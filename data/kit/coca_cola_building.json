@@ -1,0 +1,110 @@
+{
+ "slug": "coca_cola_building",
+ "class": "detailed",
+ "name": "Coca-Cola Building",
+ "name_today": "Coca-Cola Company Building (Filmworks lofts)",
+ "address": "1322-1336 South Wabash Avenue (its back on the alley 'L')",
+ "lat": 41.864962,
+ "lon": -87.62624,
+ "turn": 1.0,
+ "coord_basis": "OpenStreetMap way 210542081, the middle of today's outline; walls set by the lidar surface of 2022 less its 1.1 m",
+ "year": 1904,
+ "demolished": null,
+ "storeys": 10,
+ "height_m": 40.8,
+ "colours": {"buff": [0.55, 0.45, 0.33], "common": [0.46, 0.33, 0.26], "stone": [0.58, 0.56, 0.5], "terra": [0.6, 0.55, 0.45], "red": [0.42, 0.21, 0.16], "iron": [0.13, 0.19, 0.16]},
+ "masses": [
+  {"id": "body", "rect": [-22.0, -13.75, 22.0, 13.9], "y0": 0, "y1": 40.3, "wall": "common", "roof": {"kind": "flat", "deck": 39.6},
+   "faces": {
+     "E": [
+       {"n": 1, "h": 5.9, "row": [{"wall": 1.4}, {"bays": 1, "bay": 4.95, "win": 3, "w": 1.5, "gap": 0.2}, {"wall": 1.55}, {"bays": 1, "bay": 6.1, "win": 4, "w": 1.36, "gap": 0.2}, {"wall": 6.05}, {"bays": 1, "bay": 6.15, "win": 4, "w": 1.36, "gap": 0.2}, {"wall": 1.45}], "sill": 1.6, "head": 4.4, "rec": 0.4, "glass": "office", "wall": "stone", "span": "iron"},
+       {"n": 1, "h": 3.65, "row": [{"wall": 1.4}, {"bays": 1, "bay": 4.95, "win": 3, "w": 1.5, "gap": 0.2}, {"wall": 1.55}, {"bays": 1, "bay": 6.1, "win": 4, "w": 1.36, "gap": 0.2}, {"wall": 6.05}, {"bays": 1, "bay": 6.15, "win": 4, "w": 1.36, "gap": 0.2}, {"wall": 1.45}], "sill": 0.2, "head": 2.2, "rec": 0.4, "glass": "office", "wall": "stone", "span": "iron", "course": {"h": 0.5, "out": 0.35, "col": "stone"}},
+       {"n": 1, "h": 3.75, "row": [{"wall": 1.2}, {"bays": 1, "bay": 5.05, "win": 3, "w": 1.55, "gap": 0.18}, {"wall": 1.5}, {"bays": 1, "bay": 6.35, "win": 4, "w": 1.42, "gap": 0.18}, {"wall": 1.15}, {"bays": 1, "bay": 3.35, "win": 2, "w": 1.55, "gap": 0.18}, {"wall": 1.35}, {"bays": 1, "bay": 6.2, "win": 4, "w": 1.4, "gap": 0.18}, {"wall": 1.5}], "sill": 0.15, "head": 2.4, "rec": 0.35, "glass": "office", "wall": "buff"},
+       {"n": 1, "h": 3.8, "row": [{"wall": 1.2}, {"bays": 1, "bay": 5.05, "win": 3, "w": 1.55, "gap": 0.18}, {"wall": 1.5}, {"bays": 1, "bay": 6.35, "win": 4, "w": 1.42, "gap": 0.18}, {"wall": 1.15}, {"bays": 1, "bay": 3.35, "win": 2, "w": 1.55, "gap": 0.18}, {"wall": 1.35}, {"bays": 1, "bay": 6.2, "win": 4, "w": 1.4, "gap": 0.18}, {"wall": 1.5}], "sill": 0.05, "head": 2.4, "rec": 0.35, "glass": "office", "wall": "buff"},
+       {"n": 5, "h": 3.8, "row": [{"wall": 1.2}, {"bays": 1, "bay": 5.05, "win": 3, "w": 1.55, "gap": 0.18}, {"wall": 1.5}, {"bays": 1, "bay": 6.35, "win": 4, "w": 1.42, "gap": 0.18}, {"wall": 1.15}, {"bays": 1, "bay": 3.35, "win": 2, "w": 1.55, "gap": 0.18}, {"wall": 1.35}, {"bays": 1, "bay": 6.2, "win": 4, "w": 1.4, "gap": 0.18}, {"wall": 1.5}], "sill": 0.05, "head": 2.45, "rec": 0.35, "glass": "office", "wall": "buff"},
+       {"n": 1, "h": 2.35, "row": [{"wall": 1.2}, {"bays": 1, "bay": 5.05, "win": 3, "w": 1.55, "gap": 0.18}, {"wall": 1.5}, {"bays": 1, "bay": 6.35, "win": 4, "w": 1.42, "gap": 0.18}, {"wall": 1.15}, {"bays": 1, "bay": 3.35, "win": 2, "w": 1.55, "gap": 0.18}, {"wall": 1.35}, {"bays": 1, "bay": 6.2, "win": 4, "w": 1.4, "gap": 0.18}, {"wall": 1.5}], "sill": 0.0, "head": 2.3, "rec": 0.35, "glass": "office", "wall": "buff"},
+       {"kind": "blank", "n": 1, "h": 0.75, "wall": "buff", "course": {"h": 0.2, "out": 0.12, "col": "terra"}}
+     ],
+     "N": [
+       {"n": 1, "h": 5.6, "row": [{"wall": 0.85}, {"bays": 10, "bay": 4.12, "win": 1, "w": 1.4}, {"wall": 2.05}], "sill": 1.6, "head": 4.0, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"},
+       {"n": 1, "h": 3.95, "row": [{"wall": 0.85}, {"bays": 10, "bay": 4.12, "win": 1, "w": 1.4}, {"wall": 2.05}], "sill": 0.7, "head": 3.0, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"},
+       {"n": 8, "h": 3.77, "row": [{"wall": 0.85}, {"bays": 10, "bay": 4.12, "win": 1, "w": 1.4}, {"wall": 2.05}], "sill": 0.1, "head": 2.45, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 5.6, "wall": "common"},
+       {"n": 1, "h": 3.95, "row": [{"wall": 4.6}, {"bays": 7, "bay": 5.5, "win": 2, "w": 1.35, "gap": 0.9}, {"wall": 1.0}], "sill": 0.7, "head": 3.0, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"},
+       {"n": 8, "h": 3.77, "row": [{"wall": 4.6}, {"bays": 7, "bay": 5.5, "win": 2, "w": 1.35, "gap": 0.9}, {"wall": 1.0}], "sill": 0.1, "head": 2.45, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"}
+     ],
+     "W": [
+       {"kind": "garage", "n": 1, "h": 5.6, "row": [{"wall": 1.2}, {"bays": 5, "win": 1, "pier": 1.6}, {"wall": 1.2}], "sill": 1.1, "head": 4.2, "wall": "common"},
+       {"n": 1, "h": 3.95, "row": [{"bays": 7, "win": 1, "w": 1.4}], "sill": 0.7, "head": 3.0, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"},
+       {"n": 8, "h": 3.77, "row": [{"bays": 7, "win": 1, "w": 1.4}], "sill": 0.1, "head": 2.45, "rec": 0.2, "glass": "loft", "wall": "common", "arch": "flat"}
+     ]
+   }},
+  {"id": "front_parapet", "rect": [17.5, -13.85, 22.1, 14.0], "y0": 39.5, "y1": 40.8, "wall": "terra", "roof": {"kind": "flat", "deck": 40.3}, "cornice": {"h": 0.65, "out": 0.75, "col": "terra", "faces": ["E"]}},
+  {"id": "wing", "rect": [-4.8, 13.95, 21.9, 27.0], "y0": 0, "y1": 13.3, "wall": "red", "roof": {"kind": "flat", "deck": 12.8},
+   "faces": {
+     "E": [
+       {"n": 1, "h": 4.9, "row": [{"bays": 3, "win": 3, "w": 1.08, "gap": 0.14}], "sill": 1.5, "head": 4.0, "rec": 0.3, "glass": "office", "wall": "red"},
+       {"n": 2, "h": 3.75, "row": [{"bays": 3, "win": 3, "w": 1.08, "gap": 0.14}], "sill": 0.75, "head": 3.15, "rec": 0.3, "glass": "loft", "wall": "red"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "red", "course": {"h": 0.25, "out": 0.2, "col": "stone"}}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 4.9, "wall": "common"},
+       {"n": 2, "h": 3.75, "row": [{"bays": 6, "win": 1, "w": 1.4}], "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "common"}
+     ],
+     "W": [
+       {"n": 3, "h": 4.1, "row": [{"bays": 3, "win": 1, "w": 1.4}], "sill": 1.0, "head": 3.2, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "common"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [-12.7, -8.1, -8.2, 1.9], "y0": 39.5, "y1": 44.3, "wall": "common", "roof": {"kind": "flat", "deck": 44.1}},
+  {"id": "stair_house", "rect": [8.7, -5.9, 12.2, -0.8], "y0": 39.5, "y1": 44.1, "wall": "common", "roof": {"kind": "flat", "deck": 43.9}}
+ ],
+ "things": [
+  {"k": "columns", "on": ["body", "E"], "s0": 14.75, "s1": 19.3, "n": 2, "d": 1.15, "y0": 0.9, "y1": 8.1, "out": 0.75, "order": "ionic", "col": "stone"},
+  {"k": "arch", "on": ["body", "E"], "s": 17.0, "w": 2.9, "y0": 0, "y1": 4.0, "form": "flat", "deep": 0.8, "col": "iron", "fill": "door"},
+  {"k": "panel", "on": ["body", "E"], "s0": 15.6, "s1": 18.45, "y0": 4.0, "y1": 5.3, "out": 0.25, "col": "iron"},
+  {"k": "arch", "on": ["body", "E"], "s": 16.3, "w": 1.1, "y0": 6.1, "y1": 7.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "glass"},
+  {"k": "arch", "on": ["body", "E"], "s": 17.7, "w": 1.1, "y0": 6.1, "y1": 7.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "glass"},
+  {"k": "panel", "on": ["body", "E"], "s0": 0.7, "s1": 27.0, "y0": 38.95, "y1": 39.5, "out": 0.12, "col": "terra"},
+  {"k": "sign", "on": ["body", "E"], "s": 17.0, "y": 8.3, "h": 0.55, "text": "Coca-Cola", "col": "bronze", "lit": "no", "form": "wall"},
+  {"k": "escape", "on": ["body", "E"], "s": 17.0, "w": 3.6, "y0": 9.6, "y1": 39.0, "step": 3.78},
+  {"k": "tank", "x": 10.4, "z": -3.3, "y0": 44.0, "legs": 2.6, "d": 5.0, "h": 4.8, "col": "wood"}
+ ],
+ "description": "Frank Abbott's building of 1904 for Coca-Cola's Chicago offices and syrup works, eight storeys raised to ten in 1913: a buff brick front of wide loft windows over a two-storey stone base, two great Ionic columns at the door, a deep terra-cotta cornice. The company moved out in 1928 and lofts and printers followed; its other walls are plain sooty common brick, the back hard against the alley 'L', a wooden water tank on the roof.",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:Coca_Cola_Company_Building_Chicago_IL.jpg (front and south side; a camera fitted, the front laid out square: bays, storeys, cornice)",
+  "https://commons.wikimedia.org/wiki/File:Coca-Cola_Company_Building_1322-1336_South_Wabash_Avenue.jpg (front and north side; a camera fitted: the north side's windows)",
+  "https://commons.wikimedia.org/wiki/File:Coca-Cola_Building_Oct_2020.jpg , https://www.flickr.com/photos/54499054@N00/5951756290 , https://www.flickr.com/photos/18828080@N00/6324579690 , https://www.flickr.com/photos/61278305@N00/7978027852 (the front, its base and door, the north side)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/CocaColaCompanyBuildingNrNom.pdf (National Register nomination 91000114, 1990: building history from the permits; north, south and rear walls of common brick; a loading dock with large doors along the back under the 'L'; the 25,000-gallon tank put on the roof in 1929; fire escapes on the front, since taken off; the three-storey addition of 1914)",
+  "Illinois State Geological Survey, lidar surface and bare ground, IL_Cook_DSM_2022 and IL_Cook_DTM_2022 (size, roof heights, roof houses)",
+  "Illinois State Geological Survey, county air photograph of 1938-39 (IL_Cook_1938_39: the building whole, a shadow that may be the tank's)"
+ ],
+ "measured": [
+  "44.0 by 27.65 m; roof 39.6 to 40.4 m, cornice's top 40.8 m over the Wabash walk (lidar 2022, less its 1.1 m shift)",
+  "the front squared on two photographs: base cornice 9.0 to 9.55 m, eight storeys of 3.75 to 3.8 m above it, glass 2.4 m high, frieze 39.0 to 40.1 m; from the south corner bays of 3, 4, 2 and 4 windows (5.05, 6.35, 3.35 and 6.2 m) between piers of 1.2 to 1.5 m",
+  "north side: ten columns of single sashes 1.4 by 2.3 m at 4.1 m (six counted on the photographs, the rest carried on)",
+  "south side: sashes in pairs, 5.5 m from pair to pair (the first two pairs from the street measured)",
+  "addition of 1914: 26.7 by 13.0 m, 13.2 m high, three window groups a storey"
+ ],
+ "estimated": [
+  "the stepping of the side parapets (0.3 m a step) is left level",
+  "the addition's windows: three groups of three, from the edges of two photographs"
+ ],
+ "assumed": [
+  "the back towards the 'L': seven evenly spaced sashes a storey and five dock doors below, from the nomination's words and the north side's spacing; no photograph of it was found",
+  "the tank's place over the front stair house (a dark spot in the shadow on the 1938 photograph falls so), its size from its 25,000 gallons",
+  "one fire escape, down the narrow bay (the nomination has them in the plural, place not said)",
+  "colours: buff and common brick under soot",
+  "the 'Coca-Cola' letters over the door in 1950"
+ ],
+ "since_1950": "flats since the 1990s: iron balconies on the north and south sides, a deck and pergolas on the roof, glass block and granite in the shop fronts, no fire escapes, no tank",
+ "later": [],
+ "seen": "the whole back wall from the train, 4 m from the middle of the nearest track; the north side and roof from Roosevelt Road on, the south side from 16th Street on",
+ "special": [
+  "the back wall stands about 0.7 m from the edge of the 'L' structure (lidar: wall at x -22.0, structure from -22.7): it really all but touches; the loading dock runs under the structure",
+  "the building was dressed in 1904 to eight storeys (the three northern bays), the southern bay and the top two storeys came in 1913: no joint shows"
+ ]
+}

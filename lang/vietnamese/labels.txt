@@ -504,6 +504,8 @@ set.quality_built = Chất lượng hình ảnh: {level}. Đã dựng lại khun
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Đèn pha chân thực – tàu của bạn
 set.beam_others = Đèn pha chân thực – các tàu khác
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Khói từ ống khói
 
 # --- Audio
 set.audio = Âm thanh

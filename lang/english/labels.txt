@@ -505,6 +505,8 @@ set.quality_built = Render quality: {level}. The scene is rebuilt.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistic headlights - your train
 set.beam_others = Realistic headlights - other trains
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Smoke from smokestacks
 
 # --- Audio
 set.audio = Audio

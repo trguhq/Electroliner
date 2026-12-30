@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "畫質：{level}。場景已重建。",
   "set.beam_own": "擬真頭燈：自己的列車",
   "set.beam_others": "擬真頭燈：其他列車",
+  "set.smoke": "煙囪冒煙",
   "set.audio": "音訊",
   "set.sound": "聲音",
   "set.music": "選單音樂",

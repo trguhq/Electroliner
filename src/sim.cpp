@@ -2243,6 +2243,12 @@ static double GAUGE_HUD_SHARE = 0.345;      // how much of the picture's height 
 void sim_gauge_hud(bool on, double share) { GAUGE_HUD = on; if (share > 0) GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); }
 static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight; }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
+// Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
+// written to while the graphics card may still be drawing the frame before from it.
+static bool SMOKE_ON = true; static int SMOKE_DRAWN = 0;
+void sim_smoke(bool on) { SMOKE_ON = on; }
+int sim_smoke_drawn() { return SMOKE_DRAWN; }
+Wind sim_wind(V3 at) { const double loop = 15700, terminal = -113000; return smoke_wind(m_clamp((loop - at.z) / (loop - terminal), 0, 1), g->year, g->dayOfYear, g->clock); }      // (z of the Loop and of Milwaukee's terminal)
 void sim_traffic(int level) { cta_traffic(level); }
 const double BEAM_AIM = 40;                              // ASSUMED: the beam's middle meets the rails this far ahead of the lamp, m
 const double BEAM_INNER = 6, BEAM_OUTER = 14;            // ASSUMED: full strength within this angle of its middle, nothing beyond that one (degrees)
@@ -3142,7 +3148,7 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
 // a run of a mesh's triangles: `count` indices from `first` among its opaque ones, or among its see-through ones
 // (the tools' measure, tools/shot.cpp VIEWCOST_PARTS: the draws and triangles of the last frame by what was drawn)
 int SIM_DRAW_PART = 0; long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS];
-const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards"};
+const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards", "smoke"};
 // Can any of a mesh, standing at p, be in the picture: not all of the box it lies in behind the eye or off one side of the view? False only when none of it can be, so nothing that would show is
 // left out by it. (Until 0.3.4 whatever was loaded was drawn, the two kilometres behind the train with it: coming out of Milwaukee that was most of the city, every frame.)
 bool SIM_DRAW_ALL = false;                                       // (for the tools: as it was until then)
@@ -3166,6 +3172,22 @@ static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blen
     V3 up = {0, 1, 0};
     for (int c = 0; c < 3; c++) { xf[16 + c] = (float)dot(g->lightDir, ax[c]); xf[19 + c] = (float)dot(up, ax[c]); }
     gfx_draw(m.id, xf, (blend ? m.nOpaque : 0) + first, count, flags | (blend ? DRAW_BLEND : 0));
+}
+static void smoke_draw(const View& v) {
+    SMOKE_DRAWN = 0; if (!SMOKE_ON || g->alone || !smoke_stacks()) return;
+    static int ring[3], turn; static GpuVertex* room;
+    if (!room) {
+        room = (GpuVertex*)el_alloc(sizeof(GpuVertex) * (usize)(SMOKE_PUFFS * SMOKE_PUFF_V)); u32* idx = (u32*)el_alloc(sizeof(u32) * (usize)(SMOKE_PUFFS * SMOKE_PUFF_I)); smoke_indices(idx);
+        for (int k = 0; k < 3; k++) { ring[k] = gfx_mesh_room(SMOKE_PUFFS * SMOKE_PUFF_V, SMOKE_PUFFS * SMOKE_PUFF_I); gfx_mesh_fill(ring[k], 0, room, 0, 0, idx, SMOKE_PUFFS * SMOKE_PUFF_I); }
+        el_free(idx);
+    }
+    const Quality& Q = quality();
+    SmokeFrame f = {}; f.eye = v.eye; f.r = v.r; f.u = v.u; f.b = v.b; f.tanW = v.tanW; f.tanH = v.tanH; f.light = g->light; f.lightDir = g->lightDir; f.wind = sim_wind(v.eye);
+    f.time = g->time; f.day = g->dayOfYear; f.weekday = weekday_of(g->year, g->dayOfYear); f.clock = g->clock; f.reach = Q.smokeReach; f.share = Q.smokeShare;
+    const int n = smoke_fill(f, g->skyPos, g->nsky, room); if (!n) return;
+    turn = (turn + 1) % 3; gfx_mesh_fill(ring[turn], 0, room, n * SMOKE_PUFF_V, 0, nullptr, 0);
+    Mesh m; m.id = ring[turn]; m.nBlend = n * SMOKE_PUFF_I; for (int c = 0; c < 3; c++) { m.lo[c] = -1e5f; m.hi[c] = 1e5f; }
+    draw(v, m, Placement{v.eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true); SMOKE_DRAWN = n;
 }
 // Can any of a box (its corners lo and hi, in the world) be in the picture: not wholly behind the eye, beyond the far plane or
 // off one side of the view? False only when none of it can be, so nothing that would show is left out by this.
@@ -3828,6 +3850,7 @@ void sim_draw(int w, int h) {
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
+    env[ENV_SNOW] = g->world.season.snow ? 1.0f : 0.0f;
     if (g->alone) { for (int i = 0; i < 3; i++) env[25 + i] = g->aloneKey[i]; env[28] = 0; }      // tools: the train alone on a flat colour (the frame is cleared to the haze's colour), and no haze over it
     bool lampsOn = g->light[13] > 0.002f;
     Beams beams = {};                                                            // the dynamic lights (Settings): lit by the rule of the headlight's patch, which is then not drawn
@@ -4193,7 +4216,10 @@ void sim_draw(int w, int h) {
         while (j >= 0 && items[j].d < it.d) { items[j + 1] = items[j]; j--; }
         items[j + 1] = it;
     }
-    for (int i = 0; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    int past = 0; while (past < n && items[past].d >= 1e4) past++;      // (the sections' own come first: their ground's decals; then the smoke, and the glass near by over it)
+    for (int i = 0; i < past; i++) draw(v, *items[i].m, items[i].p, true);
+    SIM_DRAW_PART = 12; smoke_draw(v); SIM_DRAW_PART = 9;
+    for (int i = past; i < n; i++) draw(v, *items[i].m, items[i].p, true);
     { BeaconPart bp[BEACON_PARTS]; const int nb = lindbergh_beacon(g->skyPos, g->nsky, g->clock, g->light[13], g->night, eye, bp);      // the Lindbergh Beacon (src/michigan_towers.cpp)
       for (int k = 0; k < nb; k++) draw(v, *bp[k].m, Placement{bp[k].o, bp[k].x, bp[k].y, bp[k].z}, bp[k].blend, bp[k].flags); }
     SIM_DRAW_PART = 10;

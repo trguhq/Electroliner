@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Bildkvalitet: {level}. Scenen är ombyggd.",
   "set.beam_own": "Realistiska strålkastare – ditt tåg",
   "set.beam_others": "Realistiska strålkastare – andra tåg",
+  "set.smoke": "Rök från skorstenar",
   "set.audio": "Ljud",
   "set.sound": "Allt ljud",
   "set.music": "Menymusik",

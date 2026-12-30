@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Qualità grafica: {level}. La scena è stata ricostruita.",
   "set.beam_own": "Fari realistici – il tuo treno",
   "set.beam_others": "Fari realistici – altri treni",
+  "set.smoke": "Fumo dalle ciminiere",
   "set.audio": "Audio",
   "set.sound": "Suono",
   "set.music": "Musica dei menu",

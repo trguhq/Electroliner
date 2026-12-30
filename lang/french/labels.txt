@@ -504,6 +504,8 @@ set.quality_built = Qualité du rendu : {level}. La scène est reconstruite.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Phares réalistes – votre train
 set.beam_others = Phares réalistes – autres trains
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Fumée des cheminées
 
 # --- Audio
 set.audio = Audio

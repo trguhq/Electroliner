@@ -13,7 +13,17 @@
   "eave": 8.8,
   "rise": 11.2,
   "nave_w": 11.0,
-  "clerestory": 0
+  "clerestory": 0,
+  "dormers": {
+   "n": 7,
+   "u": -13.9,
+   "step": 4.08,
+   "w": 3.1,
+   "out": 7.9,
+   "sill": 10.4,
+   "eave": 12.3,
+   "top": 15.4
+  }
  },
  "apse": {
   "r": 5.4,

@@ -14,6 +14,7 @@
 // gfx.h), and the gooseneck lamps over the painted name on Sedgwick and the shipping dock's lamps come on at dusk. No sign was lit.
 #include "skyline.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -740,6 +741,7 @@ void north_range(MeshBuilder& mb) {
         const double fu[6] = {-9.5, -5.0, -0.5, -9.5, -5.0, -0.5}, fv[6] = {-29.0, -29.0, -29.0, -14.0, -14.0, -14.0};
         for (int i = 0; i < 6; i++) {
             box(mb, fu[i] - 0.3, fu[i] + 0.3, fv[i] - 0.3, fv[i] + 0.3, H_H, H_H + 3.0, TIN, SOOT);
+            if (i % 2 == 0) smoke_from(P(fu[i], fv[i], H_H + 3.3), 0.3, SMOKE_FLUE);
             box(mb, fu[i] - 0.45, fu[i] + 0.45, fv[i] - 0.45, fv[i] + 0.45, H_H + 3.2, H_H + 3.3, scale(TIN, 0.8), scale(TIN, 0.9));
             for (int k = 0; k < 4; k++) { const double a = PI / 4 + k * PI / 2; post(mb, fu[i] + 0.38 * m_cos(a), fv[i] + 0.38 * m_sin(a), 0.04, H_H + 3.0, H_H + 3.2, IRON); }
         }
@@ -753,6 +755,7 @@ void boiler_house(MeshBuilder& mb) {
     const Wall ww = wall_out(BC, DN, BC, CN, -1, 0);                           // the bit over the two-storey building
     rect(mb, ww, 0, ww.len, I_PAR - 0.3, G_PAR, 0, BRICK2);
     if (CLOSE) box(mb, 1.5, 8.5, -5.0, 4.0, G_H, G_H + 1.6, K(0.42, 0.40, 0.36), K(0.36, 0.38, 0.40));       // a monitor over the boilers
+    smoke_from(P(-2.5, 0.0, 34.0), 0.9, SMOKE_POWER); smoke_from(P(-8.5, 2.0, 28.5), 0.65, SMOKE_POWER);
     if (!CLOSE) {                                                               // far off: two tapering shafts
         const double r1[2] = {1.6, 1.15}, y1[2] = {G_H - 0.5, 34.0}, r2[2] = {1.1, 0.85}, y2[2] = {G_H - 0.5, 28.5};
         lathe(mb, -2.5, 0.0, r1, y1, 2, 6, BRICK); lathe(mb, -8.5, 2.0, r2, y2, 2, 6, BRICK2);

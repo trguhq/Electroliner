@@ -93,6 +93,19 @@ def mitre(m, i, out, has):
     return ends[0] or 0.0, ends[1] or 0.0, (1 if ends[0] is None else 0) | (2 if ends[1] is None else 0)
 
 
+# What comes out of a stack (src/smoke.h, SMOKE_*): as its file says ("smoke": works, power, flue, jack or none), or by what it is: a works' smoke out of
+# every chimney of the works here, a boiler house's out of one that stands on the ground and is 25 m high, and nothing out of the rest (the owner, 30 December
+# 2026: only factories and industrial buildings, or the boiler houses of large places). A silo or a tank (on the ground, and not three and a half times as
+# high as it is wide), a ventilator (low, or wider at its head), a mere pipe and a turret with something standing on it are no chimneys.
+SMOKE = {'works': 1, 'power': 2, 'flue': 3, 'jack': 4}
+SMOKE_WORKS = {'berger_bedding', 'chicago_hardware_foundry', 'coopers_mill', 'cutler_hammer', 'hibbard_spencer_bartlett', 'nordberg_manufacturing', 'plankinton_packing', 'lindemann_hoverson', 'pfister_vogel_virginia_street', 'commonwealth_avenue_east_works', 'steel_works_oklahoma_avenue', 'fansteel', 'ziegler_candy', 'schulz_box_factory', 'snap_on_tools'}
+def smoke(s, r, v):
+    x, z, y0, y1, d0, d1 = v; ground = y0 < 3
+    if r.get('smoke'): return SMOKE.get(r['smoke'], 0)
+    if r.get('col') == 'jack': return SMOKE['jack']
+    if d1 < 0.65 or d1 > 1.15 * d0 or y1 - y0 < (3.5 if ground else 0.9) * d0: return 0      # (a flue, a horn, a tank or silo, a ventilator on a roof)
+    if any(q['k'] in ('dome', 'spire', 'lantern', 'finial', 'cross', 'urn', 'statue', 'flagpole') and math.hypot(float(q['raw'].get('x', 1e9)) - x, float(q['raw'].get('z', 1e9)) - z) < 1 for q in s.things): return 0      # a turret drawn as one: something stands on it
+    return SMOKE['works'] if s.slug in SMOKE_WORKS else SMOKE['power'] if ground and y1 - y0 >= 25 else 0
 THINGS = ['tank', 'stack', 'sign', 'clock', 'marquee', 'canopy', 'arch', 'panel', 'columns', 'pediment', 'rail', 'escape', 'spire', 'dome', 'lantern', 'urn', 'finial', 'statue', 'cross', 'flagpole', 'box', 'bridge', 'platform_canopy']
 
 
@@ -171,12 +184,12 @@ def add(T, s):
         r = q['raw']; k = q['k']; g = lambda n, dv=0.0: float(r.get(n, dv) or 0); fc = face_no[id(q['face'])] if q['face'] else -1; form = 0; n = 0; txt = str(r.get('text', '') or '')
         lit = 1 if r.get('lit') not in (None, False, 'no', '', 0) else 0; v = []
         if k == 'tank': v = [g('x'), g('z'), g('y0'), g('legs'), g('d', 5), g('h', 5)]
-        elif k == 'stack': v = [g('x'), g('z'), g('y0'), g('y1'), g('d0', 2.5), g('d1', r.get('d0', 2.0))]; n = 1 if r.get('square') else 0
+        elif k == 'stack': v = [g('x'), g('z'), g('y0'), g('y1'), g('d0', 2.5), g('d1', r.get('d0', 2.0))]; n = 1 if r.get('square') else 0; form = smoke(s, r, v)
         elif k == 'sign':
             form = {'wall': 0, 'roof': 1, 'blade': 2}[r.get('form', 'wall')]
             if form == 2: v = [g('s'), g('y0'), g('h', 0.8), g('y1'), g('out', 1.4)]
-            elif form == 1 and fc < 0: nn = K.SIDES[str(r['face'])]; v = [g('x'), g('y'), g('h', 2), g('z'), nn[0], nn[1]]
-            else: v = [g('s', q['face']['L'] / 2 if q['face'] else 0), g('y'), g('h', 1)]
+            elif form == 1 and fc < 0: nn = K.SIDES[str(r['face'])]; v = [g('x'), g('y'), g('h', 2), g('z'), nn[0], nn[1], g('w')]
+            else: v = [g('s', q['face']['L'] / 2 if q['face'] else 0), g('y'), g('h', 1), 0, 0, 0, g('w')]
         elif k == 'clock': v = [g('s'), g('y'), g('d', 1.5)]; form = 1 if r.get('form') == 'bracket' else 0
         elif k == 'marquee': v = [g('s0'), g('s1'), g('y'), g('h', 1.4), g('out', 3)]
         elif k == 'canopy': v = [g('s0'), g('s1'), g('y'), g('h', 0.25), g('out', 2.5)]
@@ -197,13 +210,23 @@ def add(T, s):
 
 
 def over_eaves(T, m, colour):
-    """a pitched roof's eaves: a strip out over the walls' heads, level with the roof's foot"""
+    """what a pitched roof stands out over its walls: along the eaves, and up a gable's two ends, in the roof's own slope, with its underside (no lower than 0.6 m
+    under the walls' heads: a steep roof's eaves stand out less)"""
     r = m['roof']
     if r['kind'] not in ('gable', 'hip', 'pyramid', 'shed') or r['over'] < 0.1 or m['ring']: return
-    y = m['y1']; o = r['over']
-    for fc in m['faces']:
-        a, b, n, t = fc['a'], fc['b'], fc['n'], fc['t']; p = lambda q, e, g: (q[0] + n[0] * g + t[0] * e, q[1] + n[1] * g + t[1] * e, y - (0.35 * g if g > 0 else 0))
-        T.poly.append(([p(a, 0, 0), p(b, 0, 0), p(b, o, o), p(a, -o, o)], colour(r['col']), 0))
+    y = m['y1']; o = r['over']; strips = []
+    if r['kind'] == 'gable':
+        for pts, col in V.roof_faces(m)[:2]:                          # (each slope: its two corners at the eaves, then the ridge over the second and over the first)
+            a, b, rb, ra = pts; L = math.dist(a[:2], b[:2]); W = math.dist(a[:2], ra[:2])
+            if L < 0.5 or W < 0.3: continue
+            t = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); d = ((a[0] - ra[0]) / W, (a[1] - ra[1]) / W); slope = (ra[2] - a[2]) / W; e = min(o, 0.6 / max(slope, 0.05))
+            q = lambda p, along, down: (p[0] + t[0] * along + d[0] * down, p[1] + t[1] * along + d[1] * down, p[2] - slope * down)
+            strips += [[q(a, 0, 0), q(b, 0, 0), q(b, 0, e), q(a, 0, e)], [q(a, 0, e), q(a, -o, e), q(ra, -o, 0), q(ra, 0, 0)], [q(b, 0, e), q(b, o, e), q(rb, o, 0), q(rb, 0, 0)]]
+    else:
+        for fc in m['faces']:
+            a, b, n, t = fc['a'], fc['b'], fc['n'], fc['t']; p = lambda q, e, g: (q[0] + n[0] * g + t[0] * e, q[1] + n[1] * g + t[1] * e, y - (0.35 * g if g > 0 else 0))
+            strips.append([p(a, 0, 0), p(b, 0, 0), p(b, o, o), p(a, -o, o)])
+    for q in strips: T.poly += [(q, colour(r['col']), 0), ([(u, w, h - 0.03) for u, w, h in q[::-1]], colour(K.PALETTE['tar'] if m['wall'] is None else [v * 0.7 for v in m['wall']]), 3)]
 
 
 def dormers(T, m, colour):

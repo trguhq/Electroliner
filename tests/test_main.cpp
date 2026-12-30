@@ -7,6 +7,8 @@
 #include "../src/limits.h"
 #include "../src/fields.h"
 #include "../src/kit.h"
+#include "../src/smoke.h"
+#include "../src/snow.h"
 #include "../src/gfx_soft.h"
 
 static int fails, checks;
@@ -902,6 +904,48 @@ static void test_far_landmarks() {
 }
 // The buildings of the kit (data/kit, docs/KIT.md): each is built in its three forms, more of it the nearer one is, all of it about its own plan; it is
 // light enough for what it is drawn at; and nothing of the scene stands in one, neither a building nor a street (tools/build_scene.py, WALLS).
+// Snow on the landmarks' roofs (src/snow.h): which faces are marked for it, on a small building made up for this
+static void test_snow() {
+    static MeshBuilder mb; const Col red = {120, 50, 40, 255}, water = {40, 70, 110, 255}, tile = {40, 84, 66, 255};
+    auto mark = [&](int v) { const float* n = mb.v[v].n; return (int)floor(sqrt((double)n[0] * n[0] + (double)n[1] * n[1] + (double)n[2] * n[2]) * 127 / 4 + 0.5) - 32 - SNOW_MARK; };
+    auto flat = [&](double x0, double x1, double z0, double z1, double y, Col c) { const int v = mb.v.n; mb.quad(V3{x0, y, z1}, V3{x1, y, z1}, V3{x1, y, z0}, V3{x0, y, z0}, c); return v; };
+    mb.clear();
+    const int roof = flat(0, 20, 0, 20, 10, red), wall = mb.v.n; mb.quad(V3{0, 0, 20}, V3{20, 0, 20}, V3{20, 10, 20}, V3{0, 10, 20}, red);
+    const int sill = flat(0, 20, 20, 20.12, 5, red), rib = flat(4, 4.3, 0, 20, 10.18, red), pond = flat(30, 60, 0, 30, 0.4, water), top = flat(100, 120, 0, 20, 160, red), lamp = flat(130, 140, 0, 10, 5, Col{250, 230, 180, 90});
+    const int slope = mb.v.n; mb.quad(V3{200, 10, 20}, V3{240, 10, 20}, V3{240, 20, 0}, V3{200, 20, 0}, tile);      // a long roof as steep as a house's
+    const int spire = mb.v.n; mb.quad(V3{300, 10, 5}, V3{310, 10, 5}, V3{310, 30, 0}, V3{300, 30, 0}, red);
+    const int porch = flat(210, 230, 2, 12, 1, red);                                                                // under it
+    snow_marks(mb);
+    CHECK(mark(roof) == 4, "snow lies whole on a flat roof (%d quarters)", mark(roof)); CHECK(mark(slope) == 4, "and on a sloping one, which does not cover itself, green tiles or not (%d)", mark(slope));
+    CHECK(mark(rib) == 4, "a rib on a roof is as white as the roof (%d)", mark(rib));
+    CHECK(mark(wall) < 1 && mark(sill) < 1 && mark(spire) < 1, "none on a wall, a sill or a spire (%d, %d, %d)", mark(wall), mark(sill), mark(spire));
+    CHECK(mark(pond) < 1 && mark(lamp) < 1 && mark(porch) < 1, "none on water, on lamplit glass or under a roof (%d, %d, %d)", mark(pond), mark(lamp), mark(porch));
+    CHECK(mark(top) <= 1, "hardly any on a skyscraper's top (%d)", mark(top)); mb.clear();
+}
+// The smoke of the landmarks' stacks (src/smoke.h): the winds, and that the puffs drift off downwind, evenly, and are gone when they should be
+static void test_smoke() {
+    double most = 0, least = 99; for (int d = 0; d < 365; d++) for (int h = 0; h < 24; h += 3) { const Wind w = smoke_wind(d % 2, 1950, d, h * 3600.0); most = m_max(most, w.speed); least = m_min(least, w.speed); if (fabs(length(w.to) - 1) > 1e-6) most = 1e9; }
+    CHECK(least > 1.5 && most < 12, "the wind blows %.1f to %.1f m/s through the year", least, most);
+    const Wind jan = smoke_wind(0, 1950, 14, 43200), jul = smoke_wind(0, 1950, 195, 43200); CHECK(jan.to.x > 0.5 && jul.to.z < -0.3, "from the west in January, from the south-west in July (%.0f and %.0f degrees)", jan.from, jul.from);
+    int kinds[SMOKE_KINDS] = {}, best = -1; double tall = 0; const int ns = smoke_stacks();
+    for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind)) continue; kinds[kind]++; if (kind == SMOKE_WORKS && m.y > tall) { tall = m.y; best = i; } }
+    printf("  smoke: %d stacks (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks)\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK]);
+    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5, "the works and the power houses smoke"); if (best < 0) return;
+    int of, kind; V3 mouth; double r; smoke_stack(best, &of, &mouth, &r, &kind);
+    static V3 place[SKYLINE_MAX]; for (int i = 0; i < SKYLINE_MAX; i++) place[i] = V3{1e6 + i * 1e4, 0, 0}; place[of] = V3{0, 0, 0};
+    static GpuVertex out[SMOKE_PUFFS * SMOKE_PUFF_V]; const float light[9] = {1, 1, 1, 0.4f, 0.4f, 0.4f, 0.2f, 0.2f, 0.2f};
+    auto middle = [&](double t, double reach, int hour, V3* c, double* far) {
+        SmokeFrame f; f.wind = smoke_wind(0, 1950, 14, hour * 3600.0); const V3 side = {-f.wind.to.z, 0, f.wind.to.x}; f.eye = side * 900.0 + V3{0, mouth.y, 0}; f.b = side; f.u = V3{0, 1, 0}; f.r = cross(f.u, f.b); f.tanW = 2; f.tanH = 1.2;
+        f.light = light; f.lightDir = V3{0, 1, 0}; f.time = t; f.day = 14; f.weekday = 3; f.clock = hour * 3600.0; f.reach = reach; f.share = 1;
+        const int n = smoke_fill(f, place, SKYLINE_MAX, out); V3 m = {0, 0, 0}; *far = 0;
+        for (int i = 0; i < n * SMOKE_PUFF_V; i++) { const V3 p = V3{out[i].p[0], out[i].p[1], out[i].p[2]} + f.eye - mouth; m = m + p * (1.0 / (n * SMOKE_PUFF_V)); *far = m_max(*far, length(p)); }
+        *c = m; return n;
+    };
+    V3 a, b, c; double fa, fb; const Wind w = smoke_wind(0, 1950, 14, 36000); const int n = middle(1000, 4000, 10, &a, &fa), n2 = middle(1000 + 1.0 / 60, 4000, 10, &b, &fb);
+    CHECK(n > 10 && n <= SMOKE_PUFFS && dot(a, w.to) > 20 && fabs(dot(a, V3{-w.to.z, 0, w.to.x})) < 0.5 * dot(a, w.to) && a.y > 0, "a works' plume of %d puffs lies downwind of its stack and over it (%.0f m along the wind, %.0f up)", n, dot(a, w.to), a.y);
+    CHECK(fa < 1500 && abs(n2 - n) <= 1 && length(b - a) < 0.6, "it keeps within bounds (%.0f m) and goes on evenly from one frame to the next (%.2f m, %d puffs and %d)", fa, length(b - a), n, n2);
+    CHECK(middle(1000, 500, 10, &c, &fb) == 0, "none is made for a stack out of reach");
+}
 static void test_kit() {
     static MeshBuilder mb; long sum[3] = {0, 0, 0}; int plain = 0;
     for (int k = 0; k < NKIT; k++) {
@@ -912,7 +956,7 @@ static void test_kit() {
             for (int i = 0; i < mb.v.n; i++) for (int j = 0; j < 3; j++) { const double q = mb.v[i].p[j]; if (!(q > -500 && q < 500)) good = false; lo[f][j] = m_min(lo[f][j], q); hi[f][j] = m_max(hi[f][j], q); }
         }
         CHECK(good, "%s: every corner of it is a number, and near it", KIT_NAMES[k]);
-        CHECK(n[0] >= 10 && n[0] <= 2500 && n[1] <= 7000 && n[2] >= n[1] && n[2] <= 60000, "%s: %d triangles far, %d near, %d close to", KIT_NAMES[k], n[0], n[1], n[2]);
+        CHECK(n[0] >= 10 && n[0] <= 3000 && n[1] <= 7000 && n[2] >= n[1] && n[2] <= 60000, "%s: %d triangles far, %d near, %d close to", KIT_NAMES[k], n[0], n[1], n[2]);
         for (int f = 0; f < 2; f++) CHECK(fabs(lo[f][0] - lo[2][0]) < 8 && fabs(hi[f][0] - hi[2][0]) < 8 && fabs(lo[f][2] - lo[2][2]) < 8 && fabs(hi[f][2] - hi[2][2]) < 8 && hi[f][1] < hi[2][1] + 1 && hi[f][1] > hi[2][1] * 0.6,
             "%s: its form %d is as large as the one close to (%.1f m high, %.1f)", KIT_NAMES[k], f, hi[f][1], hi[2][1]);
     }
@@ -1301,7 +1345,7 @@ int main(int argc, char** argv) {
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
-    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_kit(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
+    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
         printf("%d checks, %d failed (segment)\n", checks, fails);
@@ -1309,7 +1353,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_kit(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

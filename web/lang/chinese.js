@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "画质：{level}。场景已重建。",
   "set.beam_own": "逼真头灯：自己的列车",
   "set.beam_others": "逼真头灯：其他列车",
+  "set.smoke": "烟囱冒烟",
   "set.audio": "音频",
   "set.sound": "声音",
   "set.music": "菜单音乐",

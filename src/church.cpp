@@ -419,6 +419,25 @@ void roof_v(Ctx& x, double c, double hd, double v0, double v1, double y, double 
     face(mb, P(c - hd - e, v0 - e, y - e * rise / hd), P(c - hd - e, v1 + e, y - e * rise / hd), P(c, v1 + e, y + rise), P(c, v0 - e, y + rise), x.roof, UP - A * (rise / hd));
     face(mb, P(c + hd + e, v0 - e, y - e * rise / hd), P(c + hd + e, v1 + e, y - e * rise / hd), P(c, v1 + e, y + rise), P(c, v0 - e, y + rise), scale(x.roof, 0.92), UP + A * (rise / hd));
 }
+// dormers in a row up each slope of the main roof, rhw the roof's half width and yTop the walls' top: an upright face of small lights between two cheeks, and a
+// small gabled roof whose ridge runs back level into the slope
+void dormer_rows(Ctx& x, double rhw, double yTop) {
+    const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb; const float* d = s.dormer; const double half = d[2] / 2, v0 = d[3], ys = d[4], ye = d[5], yt = d[6], e = 0.25;
+    auto slope = [&](double y) { return m_max(0.0, rhw * (1 - (y - yTop) / s.rise)); };      // how far from the axis the main roof is at a height
+    const double foot = yTop + s.rise * (1 - v0 / rhw) - 0.1, fall = (yt - ye) / half;
+    for (int side = -1; side <= 1; side += 2) for (int k = 0; k < s.dormers; k++) {
+        const double u = d[0] + k * d[1]; const V3 out = N * side;
+        face(mb, P(u - half, side * v0, foot), P(u + half, side * v0, foot), P(u + half, side * v0, ye), P(u - half, side * v0, ye), x.wall, out); tri(mb, P(u - half, side * v0, ye), P(u + half, side * v0, ye), P(u, side * v0, yt), x.wall, out);
+        for (int c = -1; c <= 1; c += 2) {
+            tri(mb, P(u + c * half, side * v0, foot), P(u + c * half, side * v0, ye), P(u + c * half, side * slope(ye), ye), scale(x.roof, 0.9), A * c);
+            face(mb, P(u + c * (half + e), side * (v0 + e), ye - fall * e), P(u, side * (v0 + e), yt), P(u, side * slope(yt), yt), P(u + c * (half + e), side * slope(ye - fall * e), ye - fall * e), c > 0 ? scale(x.roof, 0.94) : x.roof, UP + A * (c * fall));
+        }
+        if (LOD == 0) continue;
+        const int lights = 4; const double w = (d[2] - 0.5) / lights;
+        for (int i = 0; i < lights; i++) { const double a = u - half + 0.25 + i * w + 0.08, b = a + w - 0.16; face(mb, P(a, side * (v0 + 0.05), ys), P(b, side * (v0 + 0.05), ys), P(b, side * (v0 + 0.05), ye - 0.2), P(a, side * (v0 + 0.05), ye - 0.2), Col{34, 38, 44, 255}, out); }
+        face(mb, P(u - half + 0.1, side * (v0 + 0.08), ys - 0.22), P(u + half - 0.1, side * (v0 + 0.08), ys - 0.22), P(u + half - 0.1, side * (v0 + 0.08), ys), P(u - half + 0.1, side * (v0 + 0.08), ys), x.trim, out);
+    }
+}
 // a clock face on a tower's side: a white dial (lit after dark), its rim and its hands at ten past ten
 void clock_face(MeshBuilder& mb, V3 at, V3 h, V3 n, double r, bool lit = false) {
     const int K = 16; V3 o = at + n * 0.12; const Col CLOCK = lit ? CLOCK_LIT : rgb(0.90, 0.88, 0.80);       // (lit after dark only where a source says its dials were)
@@ -2046,6 +2065,7 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
             }
         }
     }
+    if (s.dormers) dormer_rows(x, rhw, yTop);
     // ---- the front ----
     {
         bool ctower = false; bool corner[2] = {false, false};           // a tower in the middle of the front; one at its left corner, its right

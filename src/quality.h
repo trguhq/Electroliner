@@ -33,6 +33,7 @@ struct Quality {
     double ctaPoles, ctaGlow;           // a CTA train's poles; its marker lamps after dark
     double traffic, trafficGlow, trafficBeacon;            // road vehicles; their lamps after dark; a police car's or fire engine's flashing lamp
     double streetSignals;               // the street signals' lit lamps: sections whose middle is within this
+    double smokeReach, smokeShare;      // the smoke of the landmarks' stacks: how far off it is drawn, and how finely (1: the most puffs)
     // ---- What is decided when a section is built (src/world.cpp, src/buildings.cpp)
     double buildingNear, buildingNearLoop;      // a building's windows on every wall, its doors, chimney and shops: within this of our track, or of the southbound line round the Loop (beyond: plain walls, bare panes toward the track, a lamp or two)
     double trimNear; int trimLevels;    // of those, the stone surround and sash bar of each window, the band course and the chimney: within this of the track, and on its lowest storeys, this many (beyond and above: the pane alone)

@@ -151,7 +151,7 @@
   {"id": "north_shed", "y0": 0, "y1": 3.9, "wall": "brick", "roof": {"kind": "flat", "deck": 3.7, "col": "gravel"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.9}]}, "rect": [2.6, -155.4, 21.6, -120.4]}
  ],
  "things": [{"k": "stack", "x": -46.3, "z": -128.6, "y0": 0, "y1": 57.0, "d0": 5.0, "d1": 3.3, "col": "stack"}],
- "description": "Tantalum and tungsten works: a long low plant of brick and steel sash under nine saw-tooth roofs with their glass to the north, a row of three- and four-storey blocks up its east side, a power house by the EJ&E's embankment and beside it a round chimney of nearly 60 m, the tallest thing for a mile. The government built the plant in the war; Fansteel, whose own older works stood across 22nd Street at the North Shore Line's junction, bought it in 1947.",
+ "description": "Tantalum and tungsten works: a long low plant of brick and steel sash under nine saw-tooth roofs with their glass to the north, a row of three- and four-storey blocks up its east side, a power house by the EJ&E's embankment and beside it a round chimney of nearly 60 m, the tallest thing for a mile. It was built between 1939 and 1946 across 22nd Street from the company's older works at the North Shore Line's junction.",
  "sources": [
   "Lake County lidar surface 2007 (IL_Lake_DSM_2007; most of the plant still stood)",
   "air photographs 1939, 1946, 1961, 1974, 1984-86, 1993 and 2005 (IL_Lake_1939 and after, Illinois State Geological Survey's server)",
@@ -167,6 +167,7 @@
  ],
  "estimated": ["the chimney's height, to about 5 m", "the power house's plan, to a metre"],
  "assumed": [
+  "the year, about 1942: the ground is empty on the 1939 photograph and the whole plant is on the one of 1946; the company history says that Fansteel bought in 1947 a tantalum plant the government had built in the war, without naming the place: probably this one",
   "all windows, by rule: steel sash in brick (no photograph of the walls was found)",
   "brick red-brown; the chimney lighter",
   "the plant in 1950 as in 1946: by 1961 the south block and the north-west block had been raised to 12.7 and about 16 m, a monitor stood on the south block and a cooling tower at the north-west"

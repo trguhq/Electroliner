@@ -1,0 +1,193 @@
+{
+ "slug": "st_james_church_rear",
+ "class": "detailed",
+ "part_of": "st_james_church",
+ "name": "St. James Church, transept and chancel",
+ "name_today": null,
+ "address": "2938 South Wabash Avenue (its back on the alley 'L')",
+ "lat": 41.8409447,
+ "lon": -87.6256373,
+ "turn": 1.3,
+ "coord_basis": "the origin and turn of st_james_church.church.json (the middle of the nave)",
+ "year": 1880,
+ "demolished": 2013,
+ "storeys": 1,
+ "height_m": 24.6,
+ "colours": {"stone": [0.49, 0.45, 0.37], "trim": [0.57, 0.53, 0.44], "slate": [0.27, 0.28, 0.3], "cap": [0.52, 0.48, 0.4]},
+ "masses": [
+  {"id": "apse", "poly": [[-15.6, -6.43], [-15.6, 6.43], [-24.2, 6.43], [-28.0, 3.25], [-28.0, -3.25], [-24.2, -6.43]], "y0": 0, "y1": 14.6, "wall": "stone", "roof": {"kind": "pyramid", "top": 22.5, "over": 0.4, "col": "slate"},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 14.6}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 14.6}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 14.6}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 8.2},
+       {"n": 1, "h": 6.4, "row": [{"bays": 1, "win": 1}], "w": 1.0, "sill": 0.3, "head": 5.2, "arch": "pointed", "rec": 0.35, "glass": "church"}
+     ],
+     "3": [
+       {"n": 1, "h": 8.2, "row": [{"bays": 1, "win": 1}], "w": 0.8, "sill": 2.0, "head": 3.9, "arch": "pointed", "rec": 0.2, "glass": "dark"},
+       {"n": 1, "h": 6.4, "row": [{"bays": 1, "win": 2}], "w": 1.1, "gap": 0.2, "sill": 0.3, "head": 5.75, "arch": "pointed", "rec": 0.35, "glass": "church"}
+     ],
+     "4": "=2"
+   }},
+  {"id": "chancel", "rect": [-22.5, -6.6, -17.9, 6.6], "y0": 0, "y1": 14.7, "wall": "stone", "roof": {"kind": "gable", "ridge": "x", "top": 22.45, "over": 0, "col": "slate"}},
+  {"id": "crossing", "rect": [-18.05, -6.7, -4.75, 6.7], "y0": 14.3, "y1": 14.7, "wall": "stone", "roof": {"kind": "gable", "ridge": "z", "top": 22.4, "over": 0, "col": "slate"}},
+  {"id": "N_aisle", "rect": [-4.85, -12.15, 15.3, -6.65], "y0": 0, "y1": 6.9, "wall": "stone", "roof": {"kind": "shed", "low": "N", "top": 10.95, "over": 0.3, "col": "slate"},
+   "faces": {
+     "N": [
+       {"n": 1, "h": 5.9, "row": [{"wall": 0.35}, {"bays": 5, "bay": 3.95, "win": 1, "w": 1.45}], "sill": 2.1, "head": 5.4, "arch": "pointed", "rec": 0.35, "glass": "church", "piers": {"out": 0.55, "w": 0.75, "col": "stone"}},
+       {"kind": "blank", "n": 1, "h": 1.0}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.9}
+     ]
+   }},
+  {"id": "N_aisle_front", "rect": [15.3, -12.45, 16.0, -6.6], "y0": 0, "y1": 8.6, "wall": "stone", "roof": {"kind": "shed", "low": "N", "top": 11.7, "over": 0.05, "col": "trim"}},
+  {"id": "N_corner", "rect": [15.1, -13.2, 16.3, -12.0], "y0": 0, "y1": 10.2, "wall": "stone", "roof": {"kind": "flat", "deck": 10.2}},
+  {"id": "N_porch", "rect": [16.0, -11.6, 18.4, -8.3], "y0": 0, "y1": 3.7, "wall": "stone", "roof": {"kind": "gable", "ridge": "x", "top": 6.2, "over": 0.1, "col": "slate"}},
+  {"id": "N_arm", "rect": [-18.05, -16.2, -4.75, -6.65], "y0": 0, "y1": 14.7, "wall": "stone", "roof": {"kind": "gable", "ridge": "z", "top": 22.4, "over": 0, "col": "slate"},
+   "faces": {
+     "E": [
+       {"kind": "blank", "n": 1, "h": 10.8},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.9}, {"bays": 2, "bay": 3.9, "win": 2, "w": 0.72, "gap": 0.46}, {"wall": 0.8}], "sill": 0.3, "head": 2.75, "arch": "pointed", "rec": 0.3, "glass": "church"}
+     ],
+     "W": [
+       {"kind": "blank", "n": 1, "h": 10.8},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.8}, {"bays": 2, "bay": 3.9, "win": 2, "w": 0.72, "gap": 0.46}, {"wall": 0.9}], "sill": 0.3, "head": 2.75, "arch": "pointed", "rec": 0.3, "glass": "church"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 14.7}
+     ]
+   }},
+  {"id": "N_pierW", "rect": [-18.400000000000002, -16.95, -16.900000000000002, -15.85], "y0": 0, "y1": 16.4, "wall": "stone", "roof": {"kind": "flat", "deck": 16.4}},
+  {"id": "N_pierE", "rect": [-5.9, -16.95, -4.4, -15.85], "y0": 0, "y1": 16.4, "wall": "stone", "roof": {"kind": "flat", "deck": 16.4}},
+  {"id": "N_sacristy", "rect": [-22.9, -15.9, -17.95, -6.4], "y0": 0, "y1": 8.0, "wall": "stone", "roof": {"kind": "shed", "low": "W", "top": 10.5, "over": 0.1, "col": "slate"}},
+  {"id": "N_wing", "rect": [-28.4, -16.1, -22.8, -3.4], "y0": 0, "y1": 5.6, "wall": "stone", "roof": {"kind": "shed", "low": "W", "top": 7.0, "over": 0.25, "col": "slate"},
+   "faces": {
+     "W": [
+       {"n": 1, "h": 4.5, "row": [{"bays": 1, "bay": 4.65, "win": 1}, {"bays": 1, "bay": 4.2, "win": 1}, {"bays": 1, "bay": 3.85, "win": 1}], "w": 1.0, "sill": 2.2, "head": 4.1, "arch": "pointed", "rec": 0.35, "glass": "church", "piers": {"out": 0.35, "w": 0.75, "col": "stone"}},
+       {"kind": "blank", "n": 1, "h": 1.1}
+     ],
+     "N": [
+       {"n": 1, "h": 4.5, "row": [{"bays": 1, "win": 1}], "w": 1.0, "sill": 2.2, "head": 4.1, "arch": "pointed", "rec": 0.35, "glass": "church"},
+       {"kind": "blank", "n": 1, "h": 1.1}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.6}
+     ]
+   }},
+  {"id": "S_aisle", "rect": [-4.85, 6.65, 15.3, 12.15], "y0": 0, "y1": 6.9, "wall": "stone", "roof": {"kind": "shed", "low": "S", "top": 10.95, "over": 0.3, "col": "slate"},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 5.9, "row": [{"bays": 5, "bay": 3.95, "win": 1, "w": 1.45}, {"wall": 0.35}], "sill": 2.1, "head": 5.4, "arch": "pointed", "rec": 0.35, "glass": "church", "piers": {"out": 0.55, "w": 0.75, "col": "stone"}},
+       {"kind": "blank", "n": 1, "h": 1.0}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.9}
+     ]
+   }},
+  {"id": "S_aisle_front", "rect": [15.3, 6.6, 16.0, 12.45], "y0": 0, "y1": 8.6, "wall": "stone", "roof": {"kind": "shed", "low": "S", "top": 11.7, "over": 0.05, "col": "trim"}},
+  {"id": "S_corner", "rect": [15.1, 12.0, 16.3, 13.2], "y0": 0, "y1": 10.2, "wall": "stone", "roof": {"kind": "flat", "deck": 10.2}},
+  {"id": "S_porch", "rect": [16.0, 8.3, 18.4, 11.6], "y0": 0, "y1": 3.7, "wall": "stone", "roof": {"kind": "gable", "ridge": "x", "top": 6.2, "over": 0.1, "col": "slate"}},
+  {"id": "S_arm", "rect": [-18.05, 6.65, -4.75, 16.2], "y0": 0, "y1": 14.7, "wall": "stone", "roof": {"kind": "gable", "ridge": "z", "top": 22.4, "over": 0, "col": "slate"},
+   "faces": {
+     "E": [
+       {"kind": "blank", "n": 1, "h": 10.8},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.8}, {"bays": 2, "bay": 3.9, "win": 2, "w": 0.72, "gap": 0.46}, {"wall": 0.9}], "sill": 0.3, "head": 2.75, "arch": "pointed", "rec": 0.3, "glass": "church"}
+     ],
+     "W": [
+       {"kind": "blank", "n": 1, "h": 10.8},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.9}, {"bays": 2, "bay": 3.9, "win": 2, "w": 0.72, "gap": 0.46}, {"wall": 0.8}], "sill": 0.3, "head": 2.75, "arch": "pointed", "rec": 0.3, "glass": "church"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 14.7}
+     ]
+   }},
+  {"id": "S_pierW", "rect": [-18.400000000000002, 15.85, -16.900000000000002, 16.95], "y0": 0, "y1": 16.4, "wall": "stone", "roof": {"kind": "flat", "deck": 16.4}},
+  {"id": "S_pierE", "rect": [-5.9, 15.85, -4.4, 16.95], "y0": 0, "y1": 16.4, "wall": "stone", "roof": {"kind": "flat", "deck": 16.4}},
+  {"id": "S_sacristy", "rect": [-22.9, 6.4, -17.95, 15.9], "y0": 0, "y1": 8.0, "wall": "stone", "roof": {"kind": "shed", "low": "W", "top": 10.5, "over": 0.1, "col": "slate"}},
+  {"id": "S_wing", "rect": [-28.4, 3.4, -22.8, 16.1], "y0": 0, "y1": 5.6, "wall": "stone", "roof": {"kind": "shed", "low": "W", "top": 7.0, "over": 0.25, "col": "slate"},
+   "faces": {
+     "W": [
+       {"n": 1, "h": 4.5, "row": [{"bays": 1, "bay": 4.0, "win": 1}, {"bays": 1, "bay": 4.4, "win": 1}, {"bays": 1, "bay": 4.3, "win": 1}], "w": 1.0, "sill": 2.2, "head": 4.1, "arch": "pointed", "rec": 0.35, "glass": "church", "piers": {"out": 0.35, "w": 0.75, "col": "stone"}},
+       {"kind": "blank", "n": 1, "h": 1.1}
+     ],
+     "S": [
+       {"n": 1, "h": 4.5, "row": [{"bays": 1, "win": 1}], "w": 1.0, "sill": 2.2, "head": 4.1, "arch": "pointed", "rec": 0.35, "glass": "church"},
+       {"kind": "blank", "n": 1, "h": 1.1}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.6}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "stack", "x": -24.2, "z": -6.05, "y0": 7.0, "y1": 18.8, "d0": 1.15, "d1": 1.0, "col": "stone", "smoke": "none"},
+  {"k": "arch", "on": ["N_arm", "N"], "s": 6.65, "w": 5.9, "y0": 8.0, "y1": 16.6, "form": "pointed", "deep": 0.4, "col": "trim", "fill": "glass"},
+  {"k": "arch", "on": ["N_aisle_front", "E"], "s": 3.95, "w": 1.7, "y0": 5.8, "y1": 7.7, "form": "pointed", "deep": 0.25, "col": "trim", "fill": "glass"},
+  {"k": "arch", "on": ["N_porch", "E"], "s": 1.65, "w": 1.9, "y0": 0.6, "y1": 3.7, "form": "pointed", "deep": 0.4, "col": "trim", "fill": "door"},
+  {"k": "cross", "x": -11.4, "z": -16.0, "y": 22.6, "h": 1.9, "col": "trim"},
+  {"k": "box", "rect": [-18.15, -16.9, -17.15, -15.9], "y0": 16.4, "y1": 18.9, "col": "stone"},
+  {"k": "spire", "x": -17.65, "z": -16.4, "y0": 18.9, "y1": 21.4, "d": 1.35, "sides": 8, "col": "trim"},
+  {"k": "cross", "x": -17.65, "z": -16.4, "y": 21.3, "h": 0.7, "col": "trim"},
+  {"k": "box", "rect": [-5.65, -16.9, -4.65, -15.9], "y0": 16.4, "y1": 18.9, "col": "stone"},
+  {"k": "spire", "x": -5.15, "z": -16.4, "y0": 18.9, "y1": 21.4, "d": 1.35, "sides": 8, "col": "trim"},
+  {"k": "cross", "x": -5.15, "z": -16.4, "y": 21.3, "h": 0.7, "col": "trim"},
+  {"k": "spire", "x": 15.7, "z": -12.6, "y0": 10.2, "y1": 12.7, "d": 1.3, "sides": 8, "col": "trim"},
+  {"k": "cross", "x": 15.7, "z": -12.6, "y": 12.6, "h": 0.7, "col": "trim"},
+  {"k": "arch", "on": ["S_arm", "S"], "s": 6.65, "w": 5.9, "y0": 8.0, "y1": 16.6, "form": "pointed", "deep": 0.4, "col": "trim", "fill": "glass"},
+  {"k": "arch", "on": ["S_aisle_front", "E"], "s": 1.9, "w": 1.7, "y0": 5.8, "y1": 7.7, "form": "pointed", "deep": 0.25, "col": "trim", "fill": "glass"},
+  {"k": "arch", "on": ["S_porch", "E"], "s": 1.65, "w": 1.9, "y0": 0.6, "y1": 3.7, "form": "pointed", "deep": 0.4, "col": "trim", "fill": "door"},
+  {"k": "cross", "x": -11.4, "z": 16.0, "y": 22.6, "h": 1.9, "col": "trim"},
+  {"k": "box", "rect": [-18.15, 15.9, -17.15, 16.9], "y0": 16.4, "y1": 18.9, "col": "stone"},
+  {"k": "spire", "x": -17.65, "z": 16.4, "y0": 18.9, "y1": 21.4, "d": 1.35, "sides": 8, "col": "trim"},
+  {"k": "cross", "x": -17.65, "z": 16.4, "y": 21.3, "h": 0.7, "col": "trim"},
+  {"k": "box", "rect": [-5.65, 15.9, -4.65, 16.9], "y0": 16.4, "y1": 18.9, "col": "stone"},
+  {"k": "spire", "x": -5.15, "z": 16.4, "y0": 18.9, "y1": 21.4, "d": 1.35, "sides": 8, "col": "trim"},
+  {"k": "cross", "x": -5.15, "z": 16.4, "y": 21.3, "h": 0.7, "col": "trim"},
+  {"k": "spire", "x": 15.7, "z": 12.6, "y0": 10.2, "y1": 12.7, "d": 1.3, "sides": 8, "col": "trim"},
+  {"k": "cross", "x": 15.7, "z": 12.6, "y": 12.6, "h": 0.7, "col": "trim"}
+ ],
+ "description": "The part of St. James Church the train sees, 9 m from the track: the three-sided end of the chancel with its tall pointed windows under a steep slate roof, the transept with a wheel of tracery in either end and pinnacled corner piers, the aisles, and along the alley a row of low sacristies with barred windows; the boiler's round stone chimney stands beside the chancel. Rough yellowish limestone, dark with soot.",
+ "sources": [
+  "Illinois State Geological Survey, lidar surface of 2008 (IL_Cook_DSM_2008: the church whole, five years before it was pulled down) and the bare ground of 2022 (IL_Cook_DTM_2022): plan, ridges, eaves, aisles, the low back wing; highest return on the spire 58.9 m",
+  "https://www.flickr.com/photos/45206671@N00/3514668244 (the steeple from the south through a long lens: its stages and spire, squared on the measured ridge and width)",
+  "https://www.flickr.com/photos/23566764@N04/8270455104 , https://www.flickr.com/photos/23566764@N04/8270454336 , https://www.flickr.com/photos/23566764@N04/8269390935 (the front and the north side, 2012; a camera fitted to the first two)",
+  "https://www.flickr.com/photos/86125374@N00/3688101345 (the back from the west, a train on the 'L' before it, 2009; a camera fitted)",
+  "https://www.flickr.com/photos/54499054@N00/9563261707 , https://www.flickr.com/photos/54499054@N00/9563261987 , https://www.flickr.com/photos/54499054@N00/9563261445 , https://www.flickr.com/photos/54499054@N00/9566053190 (during demolition, 2013: north and west sides, the inside)",
+  "https://www.flickr.com/photos/65435894@N02/14756638713 (the south side, 2013)",
+  "the city's building footprints, data.cityofchicago.org syp8-uezg, 401782 (outline and place)",
+  "https://www.wbez.org/shows/wbez-blogs/st-james-infirmity-distressed-centuryold-catholic-church-heads-toward-demolition/7194d924-a8a7-4249-9f36-caf64b04916c (Patrick C. Keely, cornerstone 1875; carillon of 20 bells; the windows lost in a fire of December 1972)",
+  "https://www.dnainfo.com/chicago/20130626/bronzeville/st-james-church-demolition-begins-its-cold-dark-day (pulled down from June 2013)",
+  "county air photographs of 1938-39 and 2012 (IL_Cook_1938_39, IL_Cook_2012)"
+ ],
+ "measured": [
+  "plan, ridge 22.4 m, eaves 14.7 m, aisles 6.9 to 10.9 m, sacristies 5.6 to 7.0 and 8.0 to 10.5 m: lidar surface of 2008, with the city's footprint",
+  "from the west (photograph of 2009, camera fitted): the chancel's end face 6.5 m wide, its eaves 14.6 m, the corner piers' tips 21.8 m, the chimney 18.8 m, the alley wall 5.5 m high with three pointed windows (sills 2.2, heads 4.1 m) either side of the chancel's foot",
+  "from the north-east (photograph of 2012, camera fitted): the north window 5.9 m wide from 8.0 to 16.6 m, its gable's coping 23.4 m, five aisle windows 4 m apart, pairs of lancets 11.1 to 13.5 m high up"
+ ],
+ "estimated": [
+  "the chancel windows' sills (behind the train and the 'L' on every photograph)",
+  "the aisle windows' sills",
+  "the porches' size"
+ ],
+ "assumed": [
+  "the south side as the north, turned over",
+  "the west side of the transept with the lancets of its east side",
+  "soot-dark colours of 1950"
+ ],
+ "since_1950": "everything: pulled down in 2013",
+ "seen": "the whole back from the track beside it (its wall 9 m from the middle of the nearest track); the transept's north and south ends from the trains coming and going",
+ "special": [
+  "a part of the church st_james_church (its .church.json): same origin and turn; no name board of its own",
+  "Each transept end had a wheel of stone tracery (a middle ring of six circles, pointed petals round it) filling the lower part of the pointed window, and a small round opening (0.9 m) in the gable at 19.9 m.",
+  "The round chimney was of stone with four raised bands.",
+  "A small trefoil-headed window (7 to 8.5 m up) stood under the lancets in each side of the transept's arms beyond the aisles; left out."
+ ]
+}

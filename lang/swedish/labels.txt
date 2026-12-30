@@ -504,6 +504,8 @@ set.quality_built = Bildkvalitet: {level}. Scenen är ombyggd.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistiska strålkastare – ditt tåg
 set.beam_others = Realistiska strålkastare – andra tåg
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Rök från skorstenar
 
 # --- Audio
 set.audio = Ljud

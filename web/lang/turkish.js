@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Grafik kalitesi: {level}. Sahne yeniden kuruldu.",
   "set.beam_own": "Gerçekçi farlar: sizin treniniz",
   "set.beam_others": "Gerçekçi farlar: diğer trenler",
+  "set.smoke": "Bacalardan çıkan duman",
   "set.audio": "Ses",
   "set.sound": "Tüm sesler",
   "set.music": "Menü müziği",

@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Qualité du rendu : {level}. La scène est reconstruite.",
   "set.beam_own": "Phares réalistes – votre train",
   "set.beam_others": "Phares réalistes – autres trains",
+  "set.smoke": "Fumée des cheminées",
   "set.audio": "Audio",
   "set.sound": "Son",
   "set.music": "Musique des menus",

@@ -926,7 +926,8 @@
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
+    "note": "tower, cupola or chimney [form estimated]",
+    "smoke": "power"
    }
   ],
   "colours": {
@@ -1045,7 +1046,8 @@
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
+    "note": "tower, cupola or chimney [form estimated]",
+    "smoke": "power"
    }
   ],
   "colours": {

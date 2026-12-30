@@ -504,6 +504,8 @@ set.quality_built = Якість рендерингу: {level}. Сцену по�
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Реалістичні прожектори — ваш поїзд
 set.beam_others = Реалістичні прожектори — інші поїзди
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Дим із труб
 
 # --- Audio
 set.audio = Аудіо
