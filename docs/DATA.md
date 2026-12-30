@@ -15531,6 +15531,8 @@ it as fast as they can but obviously the throttle will trip etc."
   seat can have two nearest places, on its near and its far side: a place counts a fifth of the way to it along the arc, so the
   handle does not leap across. The places go into the same model the keys work (`control_notch_to`, `control_valve_to`): nothing
   of it is the hand's own.
+- **Two hands (0.3.38):** seen from the seat the brake handle at release lies across the controller's arm. A handle that one
+  finger holds is not there for the other; where both are free and under the pointer, it is the one in front.
 - **No rate for the hand:** thrown from off to its last place at a stand, the controller opens the line breaker, as by the keys,
   and off closes it again. The brake handle pulled to its end is the emergency brake.
 - **Whatever else moves a handle takes it out of the hand:** a key, the emergency brake, a change of ends; so does leaving the seat.

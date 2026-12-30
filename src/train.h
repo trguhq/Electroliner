@@ -135,4 +135,4 @@ void train_cab_fan(V3& c, V3& r, V3& u, V3& n);
 // made about its own pivot (x along r, y along u, z along n, in the front section's coordinates). which: 0, 1
 // (g: the middle of its knob or grip, in those same axes, where a hand takes hold of it)
 void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n, V3& g);
-const double CAB_GRIP_R = 0.032;      // m: so far round the grip's middle, and round the arm, is the handle itself
+const double CAB_ARM_R = 0.018, CAB_GRIP_R = 0.032;      // m: how thick they are about, arm and grip; and so far round them still counts as on one

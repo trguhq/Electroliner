@@ -3331,13 +3331,18 @@ int sim_over(double x, double y, double reach) {
             if (far <= reach && far < bestD) { bestD = far; best = which; }
         }
     }
-    // the two handles: anywhere on the arm that is in the picture, or on its grip
+    // the two handles: anywhere on the arm that is in the picture, or on its grip. One that a hand has hold of is not there for
+    // another; where both are under the pointer (the brake handle at release lies across the controller's arm, seen from the
+    // seat) it is the one in front
+    double front = 0;
     for (int k = 0; k < 2 && handles_work(); k++) {
+        if (HAND[k].on) continue;
         double x0, y0, m0, x1, y1, m1; const double at = handle_share(k);
         if (!handle_px(k, at, 0, x0, y0, m0) || !handle_px(k, at, 1, x1, y1, m1)) continue;
         const double ex = x1 - x0, ey = y1 - y0, e2 = ex * ex + ey * ey, q = e2 > 1e-9 ? m_clamp(((x - x0) * ex + (y - y0) * ey) / e2, 0, 1) : 1;
-        const double dx = x - x0 - ex * q, dy = y - y0 - ey * q, far = m_sqrt(dx * dx + dy * dy) - CAB_GRIP_R * m1;
-        if (far <= reach && far < bestD) { bestD = far; best = CAB_CTL_POWER + k; }
+        const double dx = x - x0 - ex * q, dy = y - y0 - ey * q, off = m_sqrt(dx * dx + dy * dy), mq = m0 + (m1 - m0) * q, far = off - CAB_GRIP_R * mq;
+        const bool on = off <= CAB_ARM_R * mq;      // (on the thing itself, not only close by it)
+        if (on ? mq > front : front == 0 && far <= reach && far < bestD) { bestD = far; best = CAB_CTL_POWER + k; if (on) front = mq; }
     }
     return best;
 }
@@ -3353,7 +3358,7 @@ int sim_tap(double x, double y, double reach) {
 int sim_press(double x, double y, double reach) {
     const int what = sim_over(x, y, reach), k = what - CAB_CTL_POWER;
     if (what == CAB_CTL_SIGNAL) { g->buzzer = true; g->buzzFor = 0.25; return what; }
-    if (k < 0 || HAND[k].on) return 0;                                            // (another finger has hold of it)
+    if (k < 0) return 0;
     double gx, gy, m; const double at = handle_share(k); if (!handle_px(k, at, 1, gx, gy, m)) return 0;
     HAND[k] = Hand{true, at, x - gx, y - gy};
     if (k) control_valve_to(g->ctl, at); else control_notch_to(g->ctl, at);      // (a key that moved it is let go)
