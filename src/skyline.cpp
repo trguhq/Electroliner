@@ -47,15 +47,15 @@ bool skyline_kit_station_near(double x, double z, double r) {
     }
     return false;
 }
-int skyline_in_kit(double x, double z) {
+int skyline_in_kit(double x, double z, double over) {
     for (int i = 0; i < NSKYLINE_MODEL; i++) {
         const SkyModel& md = SKYLINE_MODEL[i]; if (md.kind < MODEL_KIT) continue;
         int t = 0; while (t < NSKYLINE && SKYLINE[t].building != md.building) t++;
         const double dx = x - SKYLINE[t].x, dz = z - SKYLINE[t].z; if (dx * dx + dz * dz > 400.0 * 400.0) continue;
         const double lx = dx * md.ex + dz * md.ez, lz = dz * md.ex - dx * md.ez; const KitBuilding& kb = KIT_BUILDING[md.kind - MODEL_KIT];
         for (int m = kb.mass; m < kb.mass + kb.nmass; m++) {
-            const KitMass& ma = KIT_MASS[m]; if (ma.y0 > 1) continue; bool odd = false;
-            for (int f = ma.face; f < ma.face + ma.nface; f++) { const KitFace& w = KIT_FACE[f]; if (!w.inner && (w.az > lz) != (w.bz > lz) && lx < w.ax + (w.bx - w.ax) * (lz - w.az) / (w.bz - w.az)) odd = !odd; }
+            const KitMass& ma = KIT_MASS[m]; if (ma.y0 > 1 || ma.y1 <= over) continue; bool odd = false;
+            for (int f = ma.face; f < ma.face + ma.nface; f++) { const KitFace& w = KIT_FACE[f]; if ((w.az > lz) != (w.bz > lz) && lx < w.ax + (w.bx - w.ax) * (lz - w.az) / (w.bz - w.az)) odd = !odd; }
             if (odd) return md.building;
         }
     }

@@ -38,9 +38,9 @@ def record(d):
               'colours': {'walls': [round(v, 3) for v in big['wall']]}, 'tiers': tiers,
               # (as large as it reaches either way from its origin, which is where it stands: src/sim.cpp asks for the ground over that much, and how near the eye is to it)
               'model': {'kind': 'kit', 'slug': d['slug'], 'grid_deg': s.turn, 'plan_m': [round(2 * max(abs(p[0]) for p in x), 1), round(2 * max(abs(p[1]) for p in x), 1)]}})
-    out = []                                                          # its walls' line on the ground, a point to every 2 m: how near it stands to the tracks
+    out = []; beneath = {q['id'] for q in d['masses'] if q.get('beneath')}      # its walls' line on the ground, a point to every 2 m: how near it stands to the tracks ("beneath": a block that stands under the 'L' structure, as the Uptown station's does, asks for no room beside it)
     for m in s.masses:
-        if m['y0'] > 6: continue
+        if m['y0'] > 6 or m['id'] in beneath: continue
         for i, p in enumerate(m['pts']):
             q = m['pts'][(i + 1) % len(m['pts'])]; n = max(1, int(math.dist(p, q) / 2))
             out += [[round(v, 2) for v in s.world(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)] for k in range(n)]

@@ -1,0 +1,133 @@
+{
+ "slug": "garage_chicago_avenue_keeney",
+ "class": "stand-in",
+ "name": "Garage, Chicago Avenue at Keeney Street",
+ "name_today": "gone (Walgreens, 2015)",
+ "address": "600 block of Chicago Avenue, north-east corner of Keeney Street, Evanston",
+ "lat": 42.029763,
+ "lon": -87.678097,
+ "turn": 8.6,
+ "coord_basis": "the county's lot lines: the roofs of 1938 fill the lot",
+ "year": null,
+ "demolished": "after 1939 and before 1987",
+ "storeys": 1,
+ "height_m": 7.5,
+ "colours": {
+  "brick": [0.43, 0.27, 0.21],
+  "common": [0.49, 0.4, 0.32],
+  "felt": [0.27, 0.26, 0.25],
+  "tar": [0.33, 0.32, 0.31],
+  "gravel": [0.47, 0.46, 0.43],
+  "stone": [0.7, 0.67, 0.59],
+  "metal": [0.46, 0.47, 0.47],
+  "skylight": [0.6, 0.64, 0.64]
+ },
+ "masses": [
+  {
+   "id": "front_block",
+   "poly": [[-26.8, -24.08], [-13.5, -24.08], [-13.5, 25.07], [-26.8, 22.9]],
+   "y0": 0,
+   "y1": 6.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.0, "col": "gravel"},
+   "cornice": {"h": 0.22, "out": 0.1, "col": "stone", "faces": ["W", "S"]},
+   "faces": {
+    "W": [{"n": 1, "h": 4.4, "row": [{"wall": 0.1}, {"bays": 9, "win": 1}], "kind": "shops", "door": [4], "wall": "brick", "course": {"h": 0.25, "out": 0.2, "col": "stone"}}],
+    "S": [{"n": 1, "h": 4.4, "row": [{"wall": 0.3}, {"bays": 2, "win": 1}, {"wall": 0.3}], "kind": "shops", "wall": "brick", "course": {"h": 0.25, "out": 0.2, "col": "stone"}}],
+    "*": [{"kind": "blank", "n": 1, "h": 6.0, "wall": "common"}]
+   }
+  },
+  {
+   "id": "strip",
+   "poly": [[-13.5, -24.08], [-6.5, -24.08], [-6.5, 24.0], [-13.5, 24.0]],
+   "y0": 0,
+   "y1": 4.75,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 4.5, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.75}]}
+  },
+  {"id": "vault_west", "rect": [-6.5, -5.2, 8.7, 25.2], "y0": 0, "y1": 4.7, "wall": "common", "roof": {"kind": "barrel", "top": 5.95, "ridge": "z", "col": "felt"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.7}]}},
+  {
+   "id": "vault_east",
+   "rect": [8.7, -5.2, 26.3, 27.7],
+   "y0": 0,
+   "y1": 4.7,
+   "wall": "common",
+   "roof": {"kind": "barrel", "top": 6.1, "ridge": "z", "col": "felt"},
+   "faces": {"E": [{"n": 1, "h": 4.6, "row": [{"wall": 0.6}, {"bays": 6, "win": 1, "w": 2.9}, {"wall": 0.6}], "sill": 1.3, "head": 3.7, "glass": "loft", "rec": 0.18}], "*": [{"kind": "blank", "n": 1, "h": 4.7}]}
+  },
+  {
+   "id": "south_front",
+   "poly": [[-13.5, 25.07], [26.3, 31.57], [26.3, 27.7], [8.7, 27.7], [8.7, 25.2], [-6.5, 25.2], [-6.5, 24.0], [-13.5, 24.0]],
+   "y0": 0,
+   "y1": 5.95,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 4.9, "col": "tar"},
+   "cornice": {"h": 0.22, "out": 0.1, "col": "stone", "faces": ["0"]},
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [
+       {"wall": 0.4},
+       {"bays": 2, "bay": 5.6, "win": 3, "w": 1.5, "gap": 0.14},
+       {"wall": 5.6},
+       {"bays": 2, "bay": 5.6, "win": 3, "w": 1.5, "gap": 0.14},
+       {"wall": 5.6},
+       {"bays": 1, "bay": 5.6, "win": 3, "w": 1.5, "gap": 0.14},
+       {"wall": 0.7}
+      ],
+      "sill": 0.9,
+      "head": 3.8,
+      "piers": {"out": 0.12, "w": 0.5},
+      "course": {"h": 0.25, "out": 0.2, "col": "stone"},
+      "glass": "loft",
+      "rec": 0.18
+     }
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 5.95, "wall": "common"}]
+   }
+  },
+  {"id": "saw_tooth", "rect": [-2.5, -19.3, 18.5, -5.25], "y0": 0, "y1": 4.5, "wall": "common", "roof": {"kind": "saw", "teeth": 3, "glass": "N", "top": 6.3, "col": "felt"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.5}]}},
+  {"id": "side_west", "rect": [-6.5, -19.3, -2.5, -5.25], "y0": 0, "y1": 4.8, "wall": "common", "roof": {"kind": "flat", "deck": 4.5, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.8}]}},
+  {
+   "id": "side_east",
+   "rect": [18.5, -18.0, 26.3, -5.25],
+   "y0": 0,
+   "y1": 4.8,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 4.5, "col": "gravel"},
+   "faces": {"E": [{"n": 1, "h": 4.6, "row": [{"wall": 0.6}, {"bays": 2, "win": 1, "w": 2.9}, {"wall": 0.6}], "sill": 1.3, "head": 3.7, "glass": "loft", "rec": 0.18}], "*": [{"kind": "blank", "n": 1, "h": 4.8}]}
+  }
+ ],
+ "things": [
+  {"k": "box", "rect": [0.45, 1.75, 1.75, 3.05], "y0": 5.7, "y1": 7.5, "col": "metal"},
+  {"k": "box", "rect": [16.85, 2.25, 18.15, 3.55], "y0": 5.7, "y1": 7.5, "col": "metal"},
+  {"k": "box", "rect": [-18.3, -17.0, -15.3, -14.6], "y0": 4.9, "y1": 7.1, "col": "common"},
+  {"k": "arch", "on": ["south_front", "0"], "s": 14.4, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["south_front", "0"], "s": 31.2, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"}
+ ],
+ "description": "One-storey garage on the corner of Keeney Street, 53 m deep and 47 m along Chicago Avenue: a flat-roofed show room block on the avenue, two workshops behind it under low roofs vaulted on bowstring trusses, their ends to Keeney Street, and north of them a saw-tooth roof of three teeth with its glass to the north, on a narrow yard. The southern end of the row of garages along Chicago Avenue.",
+ "sources": [
+  "Cook County air photograph of 1938-39 (roofs, vents, shadows; its sun stands 23 degrees high, 14.5 degrees west of south, by the shadows of flats beside it that still stand)",
+  "Cook County lidar surface of 2008 (IL_Cook_DSM_2008) over two garages of the same row 30-60 m further north, 700 block, same lots and same vaults, that stood until about 2012: fronts 6.0 m, vaults 15.1 m wide, 4.7 m high at the valleys and 5.95 at the crowns",
+  "https://gis.cookcountyil.gov/traditional/rest/services/lotHistorical/MapServer (Cook County's lots of 2000: the block front, one lot of 53.1 x 122-131 m; the roofs of 1938 fill it to its lines)",
+  "https://webapps.sfm.illinois.gov/ustsearch/Facility.aspx?ID=2032657 (the state fire marshal's record for 635 Chicago Avenue: old underground tanks of the lot, petrol, diesel, fuel oil and heating oil, taken out in 1994 and 2013)",
+  "https://evanstonnow.com/story/government/bill-smith/2012-02-22/48147/city-panel-reviews-new-walgreens-plan (the shopping plaza that followed)"
+ ],
+ "measured": [
+  "plan (lot lines, which the roofs of 1938 meet within 0.5 m): the wall on Keeney Street runs askew with the street, 47.0 m from the north end at the avenue and 55.6 m at the alley",
+  "roofs by the photograph of 1938: front block 13.3 m deep, a lower strip of 7 m, vaults 15.2 and 17.6 m wide, saw-tooth of three teeth 4.7 m apart, the yard north of it 4.8 m wide"
+ ],
+ "estimated": ["heights as measured on the two garages of the same row further north: front 6.0 m, vaults 4.7 to 5.95 m; the front block's roof about 1 m over the strip behind it, by its shadow; the teeth 1.8 m high, by theirs"],
+ "assumed": [
+  "the fronts, by the custom of its kind: show windows on the avenue, factory sash and two wide doors on Keeney Street; the back",
+  "that it stood in 1950: it is on the photograph of 1938-39 (the building with a light roof that stood here from 1987 to 2012 was another)",
+  "that it was a garage: by its form, its neighbours and the tanks found in the ground; no name was found"
+ ],
+ "since_1950": "all of it gone; a building of the shopping plaza of 1987 stood here until 2012, Walgreens since 2015",
+ "later": [211307364, 260856327],
+ "seen": "the avenue front and the roofs from the 'L' on its embankment, 34 m to the west across Chicago Avenue; from trains out of Chicago also the front on Keeney Street",
+ "special": ["CORRECTION to the scan's outline: the south wall is not square to the others, it follows Keeney Street; and 6 to 6.3 m high, not 8", "the ground falls 0.7 m from Chicago Avenue to the alley behind"]
+}

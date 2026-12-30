@@ -77,6 +77,7 @@ bay but for a pier of `"pier"` metres (0.9). `{"wall": 2.0}` = two metres withou
 `"kind"`: `"flat"` (tar and gravel 1.0 m below the parapet's top; `"deck"` = its height if another), `"gable"`, `"hip"`, `"mansard"`, `"pyramid"`, `"cone"`, `"dome"`, `"barrel"` (bowstring truss), `"saw"` (saw-tooth: `"teeth"`: how many,
 `"glass"`: "N" the side they look to), `"monitor"` (a raised glazed strip along the ridge: `"w"`, `"rise"`), `"shed"` (`"low"`: the side it falls to). `"top"` = the height of the ridge or crown over the sidewalk; `"ridge"`: "x" or
 "z", the way the ridge runs; `"over"` = how far the eaves stand out; `"col"` = its colour (a gable's overhang runs up its two ends in the roof's own slope). Dormers: `"dormers": [{"face":"S","at":[...],"w":1.4,"h":1.8}]`.
+A block that stands under the 'L' structure (the back rooms of the Uptown station) carries `"beneath": true`: the rule that keeps a building 3.6 m from the middle of a track (`tools/build_skyline.py`, `clear_of_tracks`) does not count it. That rule moved the whole station 19 m into Broadway before.
 For a round-house or another ring: a mass with `"ring": {"at":[x,z],"r0":20,"r1":45,"from":30,"to":236,"n":28}` (degrees clockwise from the plan's north; n stalls) in place of `rect`, `y1` the outer wall's head, `"y1in"` the inner's.
 
 ## Things

@@ -970,9 +970,20 @@ static void test_kit() {
     for (int r = 0; r < sc.roadSec[sc.nsec]; r++) for (int q = 0; q < sc.roads[r].n && sc.roads[r].kind <= 3 && !(sc.roads[r].flags & (ROAD_BRIDGE | ROAD_TUNNEL)); q++) {
         const int k = skyline_in_kit(sc.rpts[(sc.roads[r].first + q) * 2], sc.rpts[(sc.roads[r].first + q) * 2 + 1]); if (k >= 0) street[k]++;
     }
+    // and what else of the scene may not lie in one: trees, car lots, power towers, graves, the streets' traffic, and the tracks (a river may: a wall that stood in the water)
+    enum { TREE, LOT, TOWER, GRAVE, TRAFFIC, TRACK, SORTS }; static const char* const SORT[SORTS] = {"tree", "car lot", "power tower", "grave", "piece of a street's traffic", "track"}; static int lie[SKYLINE_MAX][SORTS]; for (auto& q : lie) for (int& n : q) n = 0;
+    auto put = [&](int sort, double x, double z, double over = 0) { const int k = skyline_in_kit(x, z, over); if (k >= 0) lie[k][sort]++; };
+    for (int i = 0; i < sc.treeSec[sc.nsec]; i++) put(TREE, sc.trees[i].x, sc.trees[i].z);
+    for (int i = 0; i < sc.lotSec[sc.nsec]; i++) { const SceneLot& l = sc.lots[i]; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) put(LOT, l.x + l.ux * l.hl * a - l.uz * l.hw * b, l.z + l.uz * l.hl * a + l.ux * l.hw * b); }
+    for (int i = 0; i < sc.ntowers; i++) put(TOWER, sc.towers[i].x, sc.towers[i].z);
+    for (int i = 0; i < sc.stoneSec[sc.nsec]; i++) put(GRAVE, sc.stones[i].x, sc.stones[i].z);
+    for (int i = 0; i < sc.npaths; i++) for (int q = 0; q < sc.paths[i].n; q++) if (sc.ppts[(sc.paths[i].first + q) * 3 + 2] == 0) put(TRAFFIC, sc.ppts[(sc.paths[i].first + q) * 3], sc.ppts[(sc.paths[i].first + q) * 3 + 1]);
+    for (int i = 0; i < NBRANCH_RAILS; i++) if (!(BRANCH_RAILS[i].kind & 8192)) put(TRACK, BRANCH_RAILS[i].x, BRANCH_RAILS[i].z, BRANCH_RAILS[i].kind & 1 ? 4.6 : 0);      // (a station's back rooms stand under the 'L')
+    for (double at = 0; at < route_length(*s.world.route); at += 5) { const Frame f = route_frame(*s.world.route, at); const double under = at < ROUTE_HOWARD ? 4.6 : 0; put(TRACK, f.p.x, f.p.z, under); const V3 w = f.p + f.r * route_southbound(*s.world.route, at); put(TRACK, w.x, w.z, under); }
     for (int i = 0; i < NSKYLINE_MODEL; i++) {
         const SkyModel& md = SKYLINE_MODEL[i]; if (md.kind < MODEL_KIT) continue;
         const char* name = KIT_NAMES[md.kind - MODEL_KIT];
+        for (int k = 0; k < SORTS; k++) CHECK(lie[md.building][k] == 0, "%s: a %s in it (%d points)", name, SORT[k], lie[md.building][k]);
         CHECK(in[md.building] == 0, "%s: no building of the scene stands in it (%d)", name, in[md.building]); CHECK(street[md.building] <= 1, "%s: no street runs through it (%d points)", name, street[md.building]); plain++;
     }
     CHECK(plain == NKIT, "every building of the kit is a landmark (%d of %d)", plain, NKIT);

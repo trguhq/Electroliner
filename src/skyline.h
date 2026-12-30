@@ -56,7 +56,7 @@ const StationSpec* station_spec(int style);                  // null for the 192
 extern const SkyDepot SKYLINE_DEPOT[];
 extern const int NSKYLINE_DEPOT;
 const SkyDepot* skyline_depot(int building);                 // null if it is not a depot
-int skyline_in_kit(double x, double z);                    // the building of the kit in whose ground plan (x, z) lies, or -1 (the tests, the render tool)
+int skyline_in_kit(double x, double z, double over = 0);   // the building of the kit in whose ground plan (x, z) lies, or -1 (the tests, the render tool); over: in a block of it that stands higher than that
 bool skyline_kit_station_near(double x, double z, double r); // a station's building of the kit (KIT_STATION) stands within r of (x, z)
 bool skyline_depot_near(double x, double z, double r);       // a depot stands within r of (x, z): that station has a building of its own
 const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   // one of the line's other stations (a depot of style 1 to 4) within r, and where

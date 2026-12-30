@@ -1,0 +1,157 @@
+{
+ "slug": "vaulted_garages_chicago_avenue",
+ "class": "stand-in",
+ "name": "Vaulted garages, Chicago Avenue",
+ "name_today": "gone (car park and shops of Southpoint Plaza)",
+ "address": "600 block of Chicago Avenue (today 635), east side, Evanston",
+ "lat": 42.030313,
+ "lon": -87.678212,
+ "turn": 8.6,
+ "coord_basis": "the county's lot lines: the roofs of 1938 fill the lot",
+ "year": null,
+ "demolished": "after 1939 and before 1987",
+ "storeys": 1,
+ "height_m": 14.0,
+ "colours": {
+  "brick": [0.43, 0.27, 0.21],
+  "common": [0.49, 0.4, 0.32],
+  "felt": [0.27, 0.26, 0.25],
+  "tar": [0.33, 0.32, 0.31],
+  "gravel": [0.47, 0.46, 0.43],
+  "stone": [0.7, 0.67, 0.59],
+  "metal": [0.46, 0.47, 0.47],
+  "skylight": [0.6, 0.64, 0.64]
+ },
+ "masses": [
+  {
+   "id": "front",
+   "rect": [-26.55, -37.7, -25.5, 37.7],
+   "y0": 0,
+   "y1": 6.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.75, "col": "stone"},
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 4.5,
+      "row": [
+       {"wall": 0.7},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 4.68},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 0.7},
+       {"wall": 0.7},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 4.68},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 0.7},
+       {"wall": 0.7},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 4.68},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 0.7},
+       {"wall": 0.7},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 4.68},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 0.7},
+       {"wall": 0.7},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 4.68},
+       {"bays": 1, "bay": 4.5, "win": 3, "w": 1.25, "gap": 0.12},
+       {"wall": 0.7}
+      ],
+      "sill": 0.9,
+      "head": 3.8,
+      "piers": {"out": 0.12, "w": 0.5},
+      "course": {"h": 0.25, "out": 0.2, "col": "stone"},
+      "glass": "loft",
+      "rec": 0.18
+     }
+    ],
+    "N": [{"kind": "blank", "n": 1, "h": 6.0}],
+    "S": [{"kind": "blank", "n": 1, "h": 6.0}],
+    "E": [{"kind": "blank", "n": 1, "h": 6.0, "wall": "common"}]
+   }
+  },
+  {"id": "vault_1", "rect": [-25.5, -37.7, 26.05, -22.62], "y0": 0, "y1": 4.7, "wall": "common", "roof": {"kind": "barrel", "top": 5.95, "ridge": "x", "col": "felt"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.7}]}},
+  {"id": "vault_2", "rect": [-25.5, -22.62, 26.05, -7.54], "y0": 0, "y1": 4.7, "wall": "common", "roof": {"kind": "barrel", "top": 5.95, "ridge": "x", "col": "felt"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.7}]}},
+  {"id": "vault_3", "rect": [-25.5, -7.54, 26.05, 7.54], "y0": 0, "y1": 4.7, "wall": "common", "roof": {"kind": "barrel", "top": 5.95, "ridge": "x", "col": "felt"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.7}]}},
+  {"id": "vault_4", "rect": [-25.5, 7.54, 26.05, 22.62], "y0": 0, "y1": 4.7, "wall": "common", "roof": {"kind": "barrel", "top": 5.95, "ridge": "x", "col": "felt"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.7}]}},
+  {"id": "office", "rect": [-25.5, 22.62, -19.25, 37.7], "y0": 0, "y1": 5.2, "wall": "common", "roof": {"kind": "flat", "deck": 5.0, "col": "gravel"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.2}]}},
+  {
+   "id": "gabled_shed",
+   "rect": [-19.25, 22.62, 26.05, 37.7],
+   "y0": 0,
+   "y1": 4.72,
+   "wall": "common",
+   "roof": {"kind": "gable", "top": 8.2, "ridge": "x", "over": 0.0, "col": "felt"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.7}]}
+  },
+  {"id": "north_wall", "rect": [-25.5, -37.72, 26.05, -37.32], "y0": 0, "y1": 5.4, "wall": "common", "roof": {"kind": "flat", "deck": 5.3, "col": "stone"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.4}]}},
+  {
+   "id": "east_wall",
+   "rect": [26.05, -37.7, 26.55, 37.7],
+   "y0": 0,
+   "y1": 5.6,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 5.5, "col": "stone"},
+   "faces": {"E": [{"n": 1, "h": 4.6, "row": [{"wall": 0.7}, {"bays": 14, "win": 1, "w": 2.9}, {"wall": 0.7}], "sill": 1.3, "head": 3.7, "glass": "loft", "rec": 0.18}], "*": [{"kind": "blank", "n": 1, "h": 5.6}]}
+  }
+ ],
+ "things": [
+  {"k": "arch", "on": ["front", "W"], "s": 7.54, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["front", "W"], "s": 22.62, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["front", "W"], "s": 37.7, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["front", "W"], "s": 52.78, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["front", "W"], "s": 67.86, "w": 4.2, "y0": 0, "y1": 3.9, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "box", "rect": [-14.25, -30.66, -13.25, -29.66], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-3.25, -30.66, -2.25, -29.66], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [8.25, -30.66, 9.25, -29.66], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-14.25, -15.58, -13.25, -14.58], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-3.25, -15.58, -2.25, -14.58], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [8.25, -15.58, 9.25, -14.58], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-14.25, -0.5, -13.25, 0.5], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-3.25, -0.5, -2.25, 0.5], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [8.25, -0.5, 9.25, 0.5], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-14.25, 14.58, -13.25, 15.58], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-3.25, 14.58, -2.25, 15.58], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [8.25, 14.58, 9.25, 15.58], "y0": 5.7, "y1": 7.35, "col": "metal"},
+  {"k": "box", "rect": [-18.25, 15.58, -14.85, 17.48], "y0": 5.4, "y1": 6.8, "col": "skylight"},
+  {"k": "box", "rect": [-9.25, 15.58, -5.85, 17.48], "y0": 5.4, "y1": 6.8, "col": "skylight"},
+  {"k": "box", "rect": [0.05, 15.58, 3.45, 17.48], "y0": 5.4, "y1": 6.8, "col": "skylight"},
+  {"k": "box", "rect": [8.55, 15.58, 11.95, 17.48], "y0": 5.4, "y1": 6.8, "col": "skylight"},
+  {"k": "box", "rect": [17.55, 15.58, 20.95, 17.48], "y0": 5.4, "y1": 6.8, "col": "skylight"},
+  {"k": "stack", "x": -20.0, "z": 7.3, "y0": 4.0, "y1": 14.0, "d0": 1.25, "d1": 1.2, "col": "common", "square": true, "smoke": "none"},
+  {"k": "stack", "x": -18.6, "z": 34.4, "y0": 4.0, "y1": 12.4, "d0": 1.25, "d1": 1.2, "col": "common", "square": true, "smoke": "none"}
+ ],
+ "description": "Five garages side by side, 75 m along Chicago Avenue and 53 m deep to the alley: four low roofs vaulted on bowstring trusses, 15 m wide each, and at the south a steeper gabled shed that stands two metres over them behind a low front. Vents along the crowns, a row of skylights on the fourth, two thin chimneys near the street. Part of Evanston's row of motor car dealers and garages along Chicago Avenue.",
+ "sources": [
+  "Cook County air photograph of 1938-39 (roofs, vents, shadows; its sun stands 23 degrees high, 14.5 degrees west of south, by the shadows of flats beside it that still stand)",
+  "Cook County lidar surface of 2008 (IL_Cook_DSM_2008) over two garages of the same row 30-60 m further north, 700 block, same lots and same vaults, that stood until about 2012: fronts 6.0 m, vaults 15.1 m wide, 4.7 m high at the valleys and 5.95 at the crowns",
+  "https://gis.cookcountyil.gov/traditional/rest/services/lotHistorical/MapServer (Cook County's lots of 2000: the block front, one lot of 53.1 x 122-131 m; the roofs of 1938 fill it to its lines)",
+  "https://webapps.sfm.illinois.gov/ustsearch/Facility.aspx?ID=2032657 (the state fire marshal's record for 635 Chicago Avenue: old underground tanks of the lot, petrol, diesel, fuel oil and heating oil, taken out in 1994 and 2013)",
+  "https://evanstonnow.com/story/government/bill-smith/2012-02-22/48147/city-panel-reviews-new-walgreens-plan (the shopping plaza that followed)"
+ ],
+ "measured": [
+  "plan 53.1 x 75.4 m (lot lines, which the roofs of 1938 meet within 0.5 m); five bays of 15.1 m, not six",
+  "gabled shed: ridge 3.5 m over the valley beside it, by its shadow, which just reaches that valley; so about 8.2 m",
+  "chimneys about 14.0 and 12.4 m, by their shadows of 18 and 15 m to the north; vents about 1.5 m high, five skylights 9 m apart, by their shadows"
+ ],
+ "estimated": ["the vaults 4.7 m at the valleys, 5.95 at the crowns and the front 6.0 m, as measured on the two garages of the same lots and spans further north: on the photograph of 1938 their slopes are as light and as dark as these"],
+ "assumed": [
+  "the front: brick piers, factory sash and one wide door in the middle of each garage, by the custom of its kind; the back and its windows",
+  "that it stood in 1950: it is on the photograph of 1938-39; the plaza on its lot was built in 1987",
+  "that it was a garage: by its form, its neighbours and the tanks found in the ground; no name was found",
+  "its chimneys without smoke: heating only"
+ ],
+ "since_1950": "all of it gone; the plaza of 1987 stands on the back of the lot, a car park in front",
+ "later": [211307364, 260856327],
+ "seen": "the whole street front and the roofs from the 'L' on its embankment, 34 m to the west across Chicago Avenue; the eye is about 7 m over the street, just above the parapet",
+ "special": [
+  "CORRECTION to the scan: four vaults and one gable, five bays of 15 m, not six ridges; the vaults are 6 m high, the gable 8 m",
+  "directly north of it in 1938 stood a building with a white roof on two lots of 50 feet (z -68.5..-37.7 of this plan, x -26.5..18), no. 307 of the scan's list",
+  "the ground falls 0.7 m from Chicago Avenue to the alley behind"
+ ]
+}

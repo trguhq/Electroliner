@@ -9,7 +9,7 @@
  "turn": 0.45,
  "coord_basis": "Cook County air photograph of 1938-39, its roof moved west for the lean (outline of the scan, its corners drawn finer)",
  "year": null,
- "demolished": "after 1939, date not known",
+ "demolished": "after 1939 and before 2005",
  "storeys": 8,
  "height_m": 28.0,
  "colours": {"brick": [0.44, 0.3, 0.235], "common": [0.45, 0.375, 0.305], "stone": [0.52, 0.49, 0.425], "tank": [0.24, 0.21, 0.18]},
@@ -81,7 +81,7 @@
   "brick and its colours",
   "name, firm and year: not found"
  ],
- "since_1950": "pulled down at a date not known; nothing stands on the lot on today's map",
+ "since_1950": "pulled down before 2005; a small park on the lot",
  "later": [],
  "seen": "the back, 8 m from the northbound track, and both side walls over the low neighbours, from 12th Street to 18th Street",
  "special": []
