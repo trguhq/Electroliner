@@ -1,6 +1,10 @@
 # 2026. december 30.
 
 A 0.3.37-es verziótól:
+* finomított kezelőfelület
+* füst a gyárkéményekből
+* több száz hiányzó épület az 'L' vágányai mentén
+* több mint 100 új nevezetes épület
 * pontosabb modell az Electroliner fékjéről haladó kezelésben
 * az Electroliner fékje és menetszabályzója kattintható és mozog
 * az Electroliner műszerei kérésre a képernyőn is láthatók
