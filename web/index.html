@@ -9,21 +9,34 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=d7ba5c35"></script>
+<script src="lang/languages.js?v=2a56e5e5"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
   .unworded body { visibility: hidden; }      /* (a page in another language is not seen in English first: web/words.js) */
   #stage { position: fixed; inset: 0; overflow: hidden; }      /* everything; on a phone held upright it is turned on its side (electroliner.js) */
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  #hud { position: fixed; z-index: 5; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
+  /* The readout with the speed: one width in every mode, drawn a fifth larger than it was (the owner, 30 December 2026: "grow the
+     size of the speedometer hud by 20%, keeping it centered, but it shouldn't ever grow wider than that, so don't have some
+     modes spit out a bunch of extra lateral size"). What does not fit in a line goes under it; the lines of small words are
+     drawn as large as before ("nah leave that text small") */
+  #hud { position: fixed; z-index: 5; left: 16px; bottom: 16px; box-sizing: border-box; width: 198px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; transform: scale(1.2); transform-origin: 0 100%; }
   #hud.hidden { display: none; }
   #hud b { font-size: 30px; font-weight: 600; }
-  #hud .row { display: flex; justify-content: space-between; gap: 16px; }
+  #hud .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; }
+  #hud .row.dim { font-size: 12px; line-height: 1.35; gap: 0 10px; justify-content: flex-start; } #hud #state { font-size: 12px; }
   #hud .dim { color: #9aa3ab; }
   /* while the High-vis HUD is up (it has the next stop, the signal and the limit) this readout is only the speed, in that
      HUD's figures' size, and the power and brake bar; with it off, the whole readout as before */
-  #hud.slim { min-width: 170px; }
+  #hud.slim .row.dim, #hud.slim #state { display: none; }
+  #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
+  /* ... and with the advanced controls the motors' current beside the speed, in the same figures (the owner, 30 December 2026: "an
+     amps number like the speed number ... it should turn yellow then orangered as it approaches the point it would trip, then trips
+     and shows the existing icon for a broken circuit and turns red ... don't take up more horizontal space"): each figure has its
+     unit under it, so that the two and the sign fit the one width */
+  #ampbox { margin-left: auto; text-align: right; } #hud:not(.slim) #ampbox { display: none; }
+  body.adv #hud.slim .row.top { flex-wrap: nowrap; align-items: flex-start; } body.adv #hud.slim .un { display: block; font-size: 12px; line-height: 13px; color: #c9cfd4; }
+  #amps.warm { color: #f2c230; } #amps.hot { color: #ff7a2a; } #amps.trip { color: #ff3b24; }
   /* the advanced controls (Settings): the controller's bar and under it the brake cylinder's, each with its name before it and
      nothing else (the owner, 29 December 2026: "just the two bars and make a brake: throttle: label on them at most save space
      horizontally"); what belongs to one way of driving only */
@@ -33,7 +46,7 @@
   /* (under each bar, with the advanced controls, the handle's places, each between two marks, and a bright mark where the handle stands: the controller's points under the first, the brake valve's positions with their letters under the second: electroliner.js, QUADS) */
   .quad { grid-column: 1 / -1; position: relative; height: 18px; margin: 2px 0 3px; } .quad i { position: absolute; left: 0; right: 0; top: 2px; height: 3px; background: #2b3035; border-radius: 2px; }
   .quad u { position: absolute; top: 0; height: 7px; width: 1px; margin-left: -0.5px; background: #6f7880; } #tquad { height: 8px; margin: 1px 0 4px; }
-  .quad span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 9px; line-height: 10px; letter-spacing: .03em; color: #7f8890; white-space: nowrap; } .quad span.on { color: #e8ecef; } body.phone .quad span { font-size: 10px; }
+  .quad span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 10px; line-height: 10px; letter-spacing: .03em; color: #7f8890; white-space: nowrap; } .quad span.on { color: #e8ecef; }
   .quad b { position: absolute; top: -1px; height: 9px; width: 3px; margin-left: -1.5px; border-radius: 1.5px; background: #e8ecef; } .quad b.auto { background: #d8a13a; } .quad b.em { background: #ff5a3c; }
   body.adv #lever, body.adv #brake2 { margin: 5px 0; } #bars .lab { font-size: 12px; line-height: 1; color: #9aa3ab; white-space: nowrap; } #bars .lab.trip { color: #f08a6a; }
   /* the line breaker open (too much current was taken): an open switch with a flash over it, above the bars, and the controller's bar red for as far as the
@@ -41,8 +54,7 @@
      throttle bar turn red") */
   #trip { width: 30px; height: 30px; align-self: center; flex: none; fill: none; stroke: #ff6a4d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: trip 0.9s ease-in-out infinite; }
   #trip .f, #trip circle { fill: #ff6a4d; stroke: none; } #trip:not(.on) { display: none; } #leverbar.trip { animation: trip 0.9s ease-in-out infinite; } @keyframes trip { 50% { opacity: .35; } }
-  #hud.slim .row.dim, #hud.slim #state { display: none; }
-  #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
+  #hud.slim #trip { align-self: flex-start; margin: 5px 0 0 auto; } #hud.slim #trip.on + #ampbox { margin-left: 0; }
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
   #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
   #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
@@ -121,7 +133,15 @@
     #title h1 { width: min(430px, calc(56vw - 40px)); }
   }
   @media (orientation: portrait) and (max-width: 479px) { #title .row { flex-wrap: wrap; } #title .row button { flex-basis: calc(50% - 4px); } }      /* a phone held upright: the four by twos */
-  @media (orientation: landscape) and (max-height: 560px) and (max-width: 780px) { #title .row svg { display: none; } }      /* a small one held sideways: by their names alone */
+  /* on a phone larger buttons, Start the largest and the four by twos however it is held (the owner, 30 December 2026) */
+  body.phone #title .btns { gap: 12px; } body.phone #title .row { flex-wrap: wrap; gap: 10px; }
+  body.phone #title .btns button { padding: clamp(14px, 4.3vmin, 19px) 6px; gap: .45em; font-size: clamp(17px, 5vmin, 22px); border-radius: 8px; } body.phone #title .row button { flex: 1 1 calc(50% - 5px); } body.phone #title .btns svg { width: 1.2em; height: 1.2em; }
+  body.phone #title .btns button.go { padding: clamp(17px, 5.2vmin, 24px) 12px; font-size: clamp(25px, 7.2vmin, 32px); }
+  body.phone #titlenews.fresh::after { top: 9px; right: 9px; width: 9px; height: 9px; }
+  @media (orientation: landscape) {
+    body.phone #title .btns { gap: 10px; margin-top: 14px; } body.phone #title .row { gap: 8px; } body.phone #title .btns button { padding: clamp(9px, 3vmin, 14px) 6px; } body.phone #title .btns button.go { padding: clamp(11px, 3.4vmin, 16px) 12px; }
+    body.phone #title h1 { width: min(430px, calc(56vw - 40px), 96vh); } body.phone #titlemute { right: auto; left: max(14px, env(safe-area-inset-left)); }      /* (over the picture, clear of the title) */
+  }
   kbd { color: #e8eaec; }
   .k { display: inline-block; }      /* (a key and its words, in the legend and in Help: a line is broken between two of them, never within one that a line can hold) */
   /* The legend over a run on a desktop, and the same in Help (electroliner.js, openHelp, copies it): what drives the train or
@@ -376,16 +396,14 @@
   #mapwrap #start { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 46px; padding: 0 12px; font: inherit; font-weight: 600; font-size: 17px; color: #fff; background: #c2532f; border: 1px solid #c2532f; border-radius: 6px; cursor: pointer; }
   #mapwrap #start:disabled { opacity: .45; cursor: default; }
   body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
-  body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
+  body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.984); transform-origin: 50% 100%; }
   body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
-  body.phone #hud { left: var(--hx, max(50%, 357px)); } body.narrow #hud:not(.slim) { left: var(--hx, 336px); transform: translateX(-50%) scale(.67); }      /* (clear of the pad's four columns on the narrowest phone, and at its full size of the camera's arrows) */
-  body.phone #hud { left: var(--hx, max(50%, 357px)); }      /* (--hx: midway between the pad's four columns on the left and the train's square of four on the right: electroliner.js, layout) */
-  /* with the advanced controls the right-hand block is a column wider: the readout is no wider than what is left between the
-     blocks (--hw, on the screen: electroliner.js, layout), and what does not fit in a line goes under it */
-  body.phone.adv #hud { box-sizing: border-box; max-width: calc(var(--hw, 600px) / .82); min-width: min(278px, calc(var(--hw, 600px) / .82)); }
-  body.phone.adv #hud.slim { min-width: min(198px, calc(var(--hw, 600px) / .82)); }
-  body.narrow.adv #hud:not(.slim) { max-width: calc(var(--hw, 600px) / .67); min-width: min(278px, calc(var(--hw, 600px) / .67)); }
-  body.phone.adv #hud .row { flex-wrap: wrap; gap: 0 16px; }
+  body.phone #hud { left: var(--hx, max(50%, 357px)); }      /* (--hx: midway between the pad's four columns on the left and the train's buttons on the right: electroliner.js, layout) */
+  /* where a phone has not that much room between its two blocks of buttons (--hw, on the screen: electroliner.js, layout; the
+     narrowest ones, with the advanced controls' third column on the right): as wide as the room, the current under the speed */
+  body.phone.tight #hud { width: calc(var(--hw, 195px) / .82); transform: translateX(-50%) scale(.82); } body.tight .quad span { font-size: 9px; letter-spacing: 0; }
+  body.adv.tight #hud.slim .row.top { flex-wrap: wrap; align-items: baseline; } body.adv.tight #hud.slim .un { display: inline; }
+  body.tight #hud.slim #ampbox { flex: 1 0 100%; margin: 0; text-align: left; } body.tight #hud.slim #trip { position: absolute; right: 14px; top: 54px; margin: 0; }
   body.phone #sheet { transform: scale(.62); }       /* on a phone the card is small, and starts put away: the pad's card button shows it */
   body.touch #clock { left: 8px; top: 8px; }
   #pad button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; }
@@ -443,7 +461,7 @@
   body.phone #info, body.phone #hint { min-height: auto; }      /* (as tall as their words: a fixed least height here let the column's grid give them a row shorter than their words when the screen was short, and the words ran over the fields below) */
   /* A page in another language than English, for which it was laid out: words may be half as long again. Where a place has a fixed
      size its words take a little less room, or a second line, before anything is cut off (and electroliner.js, snug, sets them smaller where that is not enough) */
-  @media (orientation: landscape), (min-width: 480px) { :root:not([lang=en]) #title .row button { flex: 1 0 auto; padding: 11px 5px; gap: 5px; } }      /* (the four each as wide as its word asks) */
+  @media (orientation: landscape), (min-width: 480px) { :root:not([lang=en]) body:not(.phone) #title .row button { flex: 1 0 auto; padding: 11px 5px; gap: 5px; } }      /* (the four each as wide as its word asks) */
   :root:not([lang=en]) #info { flex: none; white-space: nowrap; }
   :root:not([lang=en]) #shuntrow label { font-size: 11px; letter-spacing: .03em; }
   :root:not([lang=en]) #hv .hvn span { white-space: normal; }
@@ -459,7 +477,7 @@
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
-  <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="state" class="dim"></span></div>
+  <div class="row top"><span><b id="mph">0</b> <span class="un" data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="ampbox" class="advon"><b id="amps">0</b> <span class="un" data-t="unit.amps">amps</span></span><span id="state" class="dim"></span></div>
   <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div><div id="tquad" class="quad advon"></div>
   <span id="brakelab" class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div><div id="quad" class="quad advon"></div></div>
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>

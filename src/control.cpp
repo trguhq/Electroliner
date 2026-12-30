@@ -114,11 +114,11 @@ static void power_step(Control& c, double v, int target, bool byCurrent, double 
 }
 // how long the train takes from a stand to a little past its base speed on level track: as it always did, and with the
 // lever working the controller at the current `up`
-static double time_to_base(double up, double most) {
+static double time_to_base(double up, double most, double* peak = nullptr) {
     const double m = train_inertia_mass(), goal = train_base_speed() * 1.08, h = 1.0 / 30; double v = 0, t = 0;
     if (up < 0) { for (; v < goal && t < most; t += h) v += (train_tractive(v, 1) - train_resistance(v)) / m * h; return t; }
     Control c; c.up = up;
-    for (; v < goal && t < most; t += h) { power_step(c, v, NPT, true, h); v = m_max(0.0, v + (point_effort(c.point, v, c.amps) - train_resistance(v)) / m * h); }
+    for (; v < goal && t < most; t += h) { power_step(c, v, NPT, true, h); if (peak) *peak = m_max(*peak, c.amps); v = m_max(0.0, v + (point_effort(c.point, v, c.amps) - train_resistance(v)) / m * h); }
     return t;
 }
 void control_use(Control& c, int kind) {
@@ -133,7 +133,7 @@ void control_use(Control& c, int kind) {
     // it always took (the pull then saws about the full starting pull instead of standing on it)
     const double was = time_to_base(-1, 900); double lo = 0.5, hi = 1.4;
     for (int k = 0; k < 12; k++) { const double mid = (lo + hi) / 2; if (time_to_base(mid, was * 1.5 + 5) > was) lo = mid; else hi = mid; }
-    c.up = (lo + hi) / 2;
+    c.up = (lo + hi) / 2; c.usual = 0; time_to_base(c.up, was * 1.5 + 5, &c.usual);
     if (fresh) control_reset(c);
 }
 // the HSC valve's position, by where its handle stands
@@ -228,3 +228,4 @@ double control_valve_share(const Control& c) { return (m_clamp(c.place, HSC_RELE
 // the line's current: the motors' own in series, twice it with two circuits side by side (520 A for the full parallel
 // current, the ammeter's scale as it was: ASSUMED)
 double control_line_amps(const Control& c) { return c.point > 0 && c.point <= NPT ? 520.0 * c.amps * PT[c.point].g : 0; }
+double control_load(const Control& c) { return m_clamp((c.amps - c.usual) / m_max(TRIP - c.usual, 0.05), 0, 1); }

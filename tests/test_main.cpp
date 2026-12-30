@@ -979,12 +979,13 @@ static void test_controls() {
         if (k == CTL_ELECTROLINER) train_use(TRAIN_ELECTROLINER, 0); else if (k == CTL_COACH) train_use(TRAIN_COACHES, 4); else if (k == CTL_CTA) train_use(TRAIN_CTA, 6);
         else { const double locos = k == CTL_453 ? 45000 : k == CTL_455 ? 59000 : 91000; train_use_freight(locos, locos + (k == CTL_458 ? 1500000 : 400000), 20); }
         const double vb = train_base_speed(), m = train_inertia_mass(), goal = 0.9 * train_spec().balance; const int P = control_points(k);
-        double told = 0, tnew = 0, most = 0; bool em = false;
+        double told = 0, tnew = 0, most = 0, load = 0; bool em = false;
         { double v = 0; for (; v < goal && told < 3000; told += 1.0 / 120) v += (train_tractive(v, 1) - train_resistance(v)) / m / 120; }
-        { Control c; control_use(c, k); double v = 0; for (; v < goal && tnew < 3000; tnew += 1.0 / 120) { control_step(c, v, 1, em, 1.0 / 120); most = m_max(most, c.amps); v = m_max(0.0, v + (c.effort - train_resistance(v)) / m / 120); }
+        { Control c; control_use(c, k); double v = 0; for (; v < goal && tnew < 3000; tnew += 1.0 / 120) { control_step(c, v, 1, em, 1.0 / 120); most = m_max(most, c.amps); load = m_max(load, control_load(c)); v = m_max(0.0, v + (c.effort - train_resistance(v)) / m / 120); }
           CHECK(c.point == P && control_running(k, P), "%s: the lever at full brings the controller to its last point (%d of %d)", names[k], c.point, P); }
         CHECK(m_abs(tnew - told) < 0.02 * told + 0.5, "%s: with the lever on the controller it reaches nine tenths of its balancing speed in %.1f s (as it always did: %.1f)", names[k], tnew, told);
         CHECK(most < 1.75, "%s: the lever never takes a point at more than the breaker bears (%.2f of the notching current)", names[k], most);
+        CHECK(load < 0.1, "%s: points taken as the current allows leave the readout's figure white (%.2f of the way from the usual to what opens the breaker; yellow is from 0.1)", names[k], load);
         // by hand, at a stand
         Control c; control_use(c, k); c.advanced = true; em = false;
         const CtlSpec& cs = control_spec(k);
@@ -1077,7 +1078,13 @@ static void test_controls() {
     for (int i = 0; i < BRAKE_STEPS; i++) { sim_key(KEY_BRAKE_RELEASE, 1); sim_key(KEY_BRAKE_RELEASE, 0); }
     for (int i = 0; i < 200; i++) { if (i % 40 == 10 && s.hud[HUD_CTL_POINT] < 5) { sim_key(KEY_POWER, 1); sim_key(KEY_POWER, 0); } sim_step(0.05); }
     CHECK(s.train.v > 1 && s.hud[HUD_CTL_POINT] >= 4 && s.hud[HUD_CTL_CIRCUIT] == CTL_SERIES && s.hud[HUD_BRAKE_CYL] == 0 && s.hud[HUD_CTL_TRIPPED] == 0 && s.train.lever > 0, "brake off and four points taken: it moves (%.1f m/s on point %g)", s.train.v, s.hud[HUD_CTL_POINT]);
-    for (int i = 0; i < 6; i++) { sim_key(KEY_BRAKE, 1); sim_key(KEY_BRAKE, 0); }
+    CHECK(s.hud[HUD_CTL_AMPS] > 100 && s.hud[HUD_CTL_AMPS] < 500 && s.hud[HUD_CTL_LOAD] < 0.95, "the readout has the ammeter's figure and how near it is to the breaker's point (%.0f A, %.2f)", s.hud[HUD_CTL_AMPS], s.hud[HUD_CTL_LOAD]);
+    {   // points taken far too fast: the figure climbs through yellow and orange-red until the breaker opens, and is nothing then
+        double top = 0, amps = 0; bool open = false, yellow = false;
+        for (int i = 0; i < 60 && !open; i++) { sim_key(KEY_POWER, 1); sim_key(KEY_POWER, 0); for (int q = 0; q < 6 && !open; q++) { sim_step(0.05); open = s.hud[HUD_CTL_TRIPPED] > 0; if (!open) { yellow = yellow || (s.hud[HUD_CTL_LOAD] >= 0.1 && s.hud[HUD_CTL_LOAD] < 0.55); top = m_max(top, s.hud[HUD_CTL_LOAD]); amps = m_max(amps, s.hud[HUD_CTL_AMPS]); } } }
+        CHECK(open && yellow && top > 0.55 && top <= 1 && amps > 420 && s.hud[HUD_CTL_AMPS] == 0 && s.hud[HUD_CTL_LOAD] == 0, "the points run up: through yellow (%d) and orange-red (%.2f, %.0f A), then the breaker opens and the ammeter falls to %.0f", yellow, top, amps, s.hud[HUD_CTL_AMPS]);
+    }
+    for (int i = 0; i < 18; i++) { sim_key(KEY_BRAKE, 1); sim_key(KEY_BRAKE, 0); }
     for (int i = 0; i < BRAKE_STEPS; i++) { sim_key(KEY_BRAKE_APPLY, 1); sim_key(KEY_BRAKE_APPLY, 0); }
     for (int i = 0; i < 600 && s.train.v > 0; i++) sim_step(0.05);
     CHECK(s.train.v == 0 && s.hud[HUD_CTL_POINT] == 0 && s.hud[HUD_BRAKE_CYL] > 0.99 && s.train.lever < -0.99, "controller off and full service: it stops (%.1f m/s, cylinder %.2f)", s.train.v, s.hud[HUD_BRAKE_CYL]);

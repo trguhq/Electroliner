@@ -45,6 +45,7 @@ struct Control {
     int point = 0, handle = 0;                                   // the point the motors' circuit is on; where the handle stands (0 off)
     int notching = 0; double notchHeld = 0;                      // the controller's key held, -1 or +1: the handle goes on a place at a time, at an even rate; since its last place
     double amps = 0;                                             // the motors' current, 1: the current the points are taken at
+    double usual = 1.2;                                          // the most it comes to while the lever takes the points (control_use)
     bool tripped = false;                                        // the line breaker is open: the controller to off closes it
     double sinceStep = 0;
     int valve = BV_SERVICE, step = BRAKE_STEPS;                  // a lap valve's position; the HSC valve's position by its handle's place (0 up to full service, the whole number nearest; HSC_LAP, HSC_SERVICE, HSC_EMERGENCY)
@@ -79,4 +80,5 @@ void control_valve_to(Control& c, double share);
 double control_notch_share(const Control& c);                    // where each stands on its travel
 double control_valve_share(const Control& c);
 double control_line_amps(const Control& c);                      // for the ammeter
+double control_load(const Control& c);                           // how far the motors' current is past the most that points well taken give, toward what opens the line breaker: 0 .. 1
 const double PIPE_SERVICE = 48.0 / 70;                           // the brake pipe after a full service reduction (ASSUMED 70 lb drawn down to 48)

@@ -1514,14 +1514,15 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
     const phone = touchy && Math.min(W, H) < 600;                                 // (a phone: no timetable card over the picture)
     mscale = touchy ? Math.min(1, W / (phone ? 780 : 1040), H / (phone ? 420 : 560)) : 1;
-    document.body.classList.toggle('phone', phone); document.body.classList.toggle('narrow', phone && W < 720);
+    document.body.classList.toggle('phone', phone);
     // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
     // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
     const ps = Math.round(Math.max(44, Math.min(56, (W - 578) / 4))); $('pad').style.setProperty('--ps', ps + 'px');
     document.body.style.setProperty('--sh', H + 'px'); if (typeof gaugeSet === 'function') gaugeSet();      // (a phone's gauge HUD is larger: known once the layout says it is a phone)
          // (the picture's height as it is laid out: index.html, the notice bar beside the gauge HUD)
     const padL = 14 + 4 * (ps + 8) - 8, padR = W - (document.body.classList.contains('adv') ? 314 : 244);
-    $('hud').style.setProperty('--hx', Math.round((padL + padR) / 2) + 'px'); $('hud').style.setProperty('--hw', Math.max(120, padR - padL - 6) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
+    const room = Math.max(120, padR - padL - 6); document.body.classList.toggle('tight', phone && room < 195);      // (195 px: the readout on a phone, 198 at .984: index.html, #hud)
+    $('hud').style.setProperty('--hx', Math.round((padL + padR) / 2) + 'px'); $('hud').style.setProperty('--hw', room + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -1810,7 +1811,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 40);       // HUD_COUNT (src/sim.h)
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 41);       // HUD_COUNT (src/sim.h)
     if ((h[39] > 0) !== document.body.classList.contains('gauges')) document.body.classList.toggle('gauges', h[39] > 0);      // (the gauge HUD is in the picture: the notice bar keeps clear of it, index.html)
     orderNotice(h);
     if (run && run.cam) {
@@ -1832,13 +1833,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     $('state').textContent = h[9] ? T('hud.emergency') : lever > 0.01 ? T('hud.power', { n: Math.round(lever * 100) }) : lever < -0.01 ? T('hud.brake', { n: Math.round(-lever * 100) }) : T('hud.coasting');
     const bar = $('leverbar');
     if (h[27] > 0) {
-      // (the advanced controls: two bars, each with its name before it and no other words. The upper one is the controller's:
-      // the point it is on of how many, green on a point that may be run on and amber on one with resistance in; its name
-      // gives way to "breaker open" while the line breaker is open. The lower one is the brake cylinder's. 28 the point, 29
-      // the points, 33 a running point, 35 the breaker open, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
-      const lab = $('leverlab'), name = T(h[35] > 0 ? 'hud.bar_breaker' : 'hud.bar_throttle');
-      if (lab.textContent !== name) { lab.textContent = name; lab.classList.toggle('trip', h[35] > 0); }
-      const trip = h[35] > 0, sign = $('trip'); if (sign.classList.contains('on') !== trip) { sign.classList.toggle('on', trip); bar.classList.toggle('trip', trip); }      // (the breaker's sign over the bars)
+      // (the advanced controls: two bars, each with its name before it and no other words, always the same so that nothing beside
+      // them moves. The upper one is the controller's: the point it is on of how many, green on a point that may be run on and
+      // amber on one with resistance in. The lower one is the brake cylinder's. 28 the point, 29 the points, 33 a running point,
+      // 35 the breaker open, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
+      const trip = h[35] > 0, sign = $('trip'); if (sign.classList.contains('on') !== trip) { sign.classList.toggle('on', trip); bar.classList.toggle('trip', trip); $('leverlab').classList.toggle('trip', trip); }      // (the breaker's sign over the bars)
+      // (the motors' current, as the cab's ammeter has it, 34, to the nearest ten; its colour by how far it has gone from the most
+      // that points well taken give, 0, to what opens the breaker, 1: 40. So yellow comes with taking them faster than that)
+      { const a = $('amps'), txt = '' + 10 * Math.round(h[34] / 10), cls = trip ? 'trip' : h[40] >= 0.55 ? 'hot' : h[40] >= 0.1 ? 'warm' : ''; if (a.textContent !== txt) a.textContent = txt; if (a.className !== cls) a.className = cls; }
       // (the breaker open: the bar is red, and as long as the controller's handle still stands from off, 30 of 31: it closes at off)
       bar.style.left = '0'; bar.style.width = (trip ? Math.max(6, h[31] > 0 ? 100 * h[30] / h[31] : 100) : h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = trip ? '#ff5a3c' : h[33] > 0 ? '#5fae6b' : '#d8a13a';
       $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
@@ -1846,15 +1848,11 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       { const te = $('tquad'), n = Math.round(h[31]);
         if (te.dataset.n !== '' + n) { let s = '<i></i>'; for (let k = 0; k <= n + 1; k++) s += '<u style="left:' + 100 * k / (n + 1) + '%"></u>'; te.innerHTML = s + '<b></b>'; te.dataset.n = '' + n; }
         const tm = te.lastChild, tc = trip ? 'em' : ''; tm.style.left = 100 * (Math.min(n, Math.max(0, h[30])) + 0.5) / (n + 1) + '%'; if (tm.className !== tc) tm.className = tc; }
-      // (the Electroliner's valve, 36 its kind and 37 where its handle stands: past the self-lapping zone, 1 to 8, come automatic
-      // lap, 9, and automatic service, 10, which the bar cannot show, so its name says them: src/control.h, HSC_)
-      // (the Electroliner's valve, 36 its kind and 37 where its handle stands, -1 at release and running, 0 to 8 through the
-      // self-lapping zone, 9 automatic lap, 10 automatic service, 11 emergency: src/control.h, HSC_. The bar cannot show the
-      // two automatic positions, so its name says them)
-      const bp = h[37], blab = $('brakelab'), bname = T(h[36] === 0 && bp >= 8.5 && bp < 9.5 ? 'hud.bar_auto_lap' : h[36] === 0 && bp >= 9.5 && bp < 10.5 ? 'hud.bar_auto_service' : 'hud.bar_brake');
-      if (blab.textContent !== bname) blab.textContent = bname;
-      // (under the bar the valve's positions, each between two marks with its letters, and where the handle stands. The other
-      // trains' valves have four: 37 is 0 release, 1 lap, 2 service, 3 emergency)
+      // (under the brake's bar the valve's positions, each between two marks with its letters, and where the handle stands. The
+      // Electroliner's valve, 36 its kind and 37 its handle's place: -1 at release and running, 0 to 8 through the self-lapping
+      // zone, 9 automatic lap, 10 automatic service, 11 emergency: src/control.h, HSC_. The other trains' valves have four: 37 is
+      // 0 release, 1 lap, 2 service, 3 emergency)
+      const bp = h[37];
       { const kind = h[36] === 0 ? 0 : 1, qe = $('quad'), lang = document.documentElement.lang || '';
         if (qe.dataset.kind !== '' + kind || qe.dataset.lang !== lang) {
           const q = QUADS[kind]; let s = '<i></i>'; for (const c of q.cuts) s += '<u style="left:' + c + '%"></u>';

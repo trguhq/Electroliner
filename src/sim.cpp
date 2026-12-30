@@ -2872,6 +2872,20 @@ static void nsl_tell_player() {
 }
 double SIM_STEP_MS[SIM_STEP_PARTS];      // (the tools, which give a clock: WORLD_CLOCK. What each part of the last step took, ms: the CTA's trains, ours, the branches', the road vehicles, the world, the rest)
 static void cab_step(double dt);
+// What the gauges read: the cab's board, the gauge HUD and the page's readout go by these. The ammeter: the line's current
+// (control.h) and 40 A with the controller on; without the controller, by the lever (ASSUMED scale: 520 A, the full
+// parallel current, to the base speed, falling away above it).
+static double ammeter() {
+    const Train& t = g->train;
+    if (t.ctl) return control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0);
+    const double pw = t.emergency ? 0 : m_max(t.lever, 0.0);
+    return pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
+}
+static int gauge_hands(CabHand* hand) {
+    const Train& t = g->train;
+    const double br = t.emergency ? 1 : t.ctl ? m_clamp(g->ctl.cyl, 0, 1) : m_max(-t.lever, 0.0);
+    return train_cab_hands(ammeter(), m_abs(t.v) / 0.44704, br, g->air, hand, t.ctl ? g->ctl.pipe : -1);
+}
 void sim_step(double dt) {
     cab_step(dt);
     Train& t = g->train; double lapT = WORLD_CLOCK ? WORLD_CLOCK() : 0; if (WORLD_CLOCK) for (double& k : SIM_STEP_MS) k = 0;
@@ -2996,7 +3010,7 @@ void sim_step(double dt) {
       H[HUD_CTL_ADVANCED] = c.advanced ? 1 : 0; H[HUD_CTL_POINT] = on ? (float)c.point : 0; H[HUD_CTL_POINTS] = on ? (float)control_points(c.kind) : 0;
       H[HUD_CTL_HANDLE] = on ? (float)c.handle : 0; H[HUD_CTL_HANDLES] = on ? (float)(c.advanced ? cs.handle : control_points(c.kind)) : 0;
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
-      H[HUD_CTL_AMPS] = on ? (float)c.amps : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
+      H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
       H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.place : (double)c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
     H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
@@ -4342,10 +4356,7 @@ void sim_draw(int w, int h) {
                 }
                 if (g->fanSpin < 0.55) draw(v, g->meshes.fanBlades, fan_placement(p), false, cabF); }
             if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
-                double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
-                double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
-                if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }      // (the motors' own current and the brake cylinder: control.h)
-                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, g->air, hand, t.ctl ? g->ctl.pipe : -1);
+                CabHand hand[8]; const int nh = gauge_hands(hand);
                 for (int k = 0; k < nh; k++) {
                     const CabHand& h = hand[k];
                     V3 c, r, u; double rad; if (!train_cab_gauge(h.gauge, c, r, u, rad)) continue;
@@ -4452,10 +4463,7 @@ void sim_draw(int w, int h) {
         // always have a basic illumination not be lit by the interior of the electroliner or the cab light"): every part is drawn in its own colours, unlit (DRAW_GLOW).
         const int cabF = DRAW_GLOW, dialF = DRAW_GLOW;
         draw(hv, g->meshes.gaugeBoard, p, false, cabF); draw(hv, g->meshes.hudDials, p, false, dialF);
-        double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
-        double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
-        if (t.ctl) { amps = control_line_amps(g->ctl) + (g->ctl.point > 0 ? 40 : 0); if (!t.emergency) br = m_clamp(g->ctl.cyl, 0, 1); }
-        CabHand hand[8]; const int nh = train_cab_hands(amps, mph, br, g->air, hand, t.ctl ? g->ctl.pipe : -1);
+        CabHand hand[8]; const int nh = gauge_hands(hand);
         for (int k = 0; k < nh; k++) {
             const double a = hand[k].a; const V3 piv = train_hud_gauge(hand[k].gauge);
             draw(hv, g->meshes.hudNeedle[hand[k].mesh], Placement{p.o + p.x * piv.x + p.y * piv.y + p.z * (piv.z + hand[k].lift), p.x * m_cos(a) - p.y * m_sin(a), p.y * m_cos(a) + p.x * m_sin(a), p.z}, false, dialF);
