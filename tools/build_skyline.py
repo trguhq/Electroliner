@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make src/gen/skyline.cpp from data/skyline.json: the tall buildings of Chicago about
 1950 as stacks of tiers, placed in the route's local frame (build/route_meta.json)."""
-import os, re, json, math
+import os, re, csv, json, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
 # the tall buildings of the Loop; large buildings that stood in 1950 and are gone; prominent buildings along the line
@@ -178,6 +178,11 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             for bi, b in enumerate(data) if b.get('depot')]
     f.write('extern const SkyDepot SKYLINE_DEPOT[] = {\n' + ''.join('  {%d, %d, %d, %.1ff, {%d, %d, %d}, "%s", %d},\n' % (bi, fr[0], fr[1], v, r[0], r[1], r[2], bd, st) for bi, fr, v, r, bd, st in deps)
             + ('' if deps else '  {-1, 0, 0, 0, {0, 0, 0}, "", 0},\n') + '};\nextern const int NSKYLINE_DEPOT = %d;\n' % len(deps))
+    # the ground under each, from the elevation survey (data/landmark_ground.csv, tools/landmark_ground.py), for where the scene's own ground does not reach
+    GROUND = {(r['name'], r['lat'], r['lon']): r for r in csv.DictReader(open(os.path.join(ROOT, 'data/landmark_ground.csv'), encoding='utf-8'))}
+    gkey = lambda b: (b['name'], '%.6f' % float(b['lat']), '%.6f' % float(b['lon']))
+    lacking = [b['name'] for b in data if gkey(b) not in GROUND]; assert not lacking, 'no ground on record (run tools/landmark_ground.py): %s' % lacking
+    f.write('extern const SkyLevel SKYLINE_LEVEL[] = {\n' + ''.join('  {%.1ff, %s},\n' % (float(GROUND[gkey(b)]['ground_m']), GROUND[gkey(b)]['over']) for b in data) + '};\nextern const int NSKYLINE_LEVEL = %d;\n' % len(data))
     # a water tower's particulars ("water" in its record); its name faces the nearest point of the line
     STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4, 'deco': 5}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
     FACING = {'east': 0.0, 'south': math.pi / 2, 'west': math.pi, 'north': -math.pi / 2}
@@ -188,11 +193,11 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
         x = math.radians(b['lon'] - meta['lon0']) * meta['RN'] * coslat; z = -math.radians(b['lat'] - meta['lat0']) * meta['RM']
         k = int(((line - np.array([x, z])) ** 2).sum(1).argmin()); at = FACING[w['front']] if w.get('front') in FACING else math.atan2(line[k][1] - z, line[k][0] - x)
         paint = col(b.get('colours', {}).get('walls', [0.72, 0.73, 0.74])); trim = col(w.get('trim', [0.13, 0.15, 0.17])); roof = col(w.get('roof_colour', b.get('colours', {}).get('walls', [0.72, 0.73, 0.74])))
-        wts.append('  {%d, %d, %d, %d, %d, %d, %.2ff, %.2ff, %.2ff, %.3ff, %.3ff, %.2ff, {%d, %d, %d}, {%d, %d, %d}, {%d, %d, %d}, "%s"},\n' % (
+        wts.append('  {%d, %d, %d, %d, %d, %d, %.2ff, %.2ff, %.2ff, %.3ff, %.3ff, {%d, %d, %d}, {%d, %d, %d}, {%d, %d, %d}, "%s"},\n' % (
             bi, STYLE[w.get('style', 'elevated')], int(w.get('legs', 4)), BOTTOM[w.get('bottom', 'hemispherical')], ROOF[w.get('roof', 'cone')], 1 if w.get('lamp') else 0,
-            float(w['tank_d_m']), float(w.get('tank_h_m', 0)), float(w.get('roof_h_m', 0)), float(w.get('batter', 0.05)), at, float(w.get('ground_m', 0)),
+            float(w['tank_d_m']), float(w.get('tank_h_m', 0)), float(w.get('roof_h_m', 0)), float(w.get('batter', 0.05)), at,
             paint[0], paint[1], paint[2], trim[0], trim[1], trim[2], roof[0], roof[1], roof[2], (w.get('text') or '').replace('"', '')))
-    f.write('extern const SkyWater SKYLINE_WATER[] = {\n' + ''.join(wts) + ('' if wts else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, ""},\n')
+    f.write('extern const SkyWater SKYLINE_WATER[] = {\n' + ''.join(wts) + ('' if wts else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, ""},\n')
             + '};\nextern const int NSKYLINE_WATER = %d;\n' % len(wts))
     # the Loyola campus and Mundelein College ("campus" in the record; src/loyola.cpp): which building, its plan's turn, its colours
     CAMPUS_STYLE = {'mundelein': 0, 'cudahy_science': 1, 'dumbach': 2, 'library': 3, 'gym': 4, 'jesuit_residence': 5, 'piper': 6}

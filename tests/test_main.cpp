@@ -865,6 +865,40 @@ static void test_reservoir() {
     const double held = s.air; for (int i = 0; i < 1200; i++) sim_step(0.05);
     CHECK(s.air < held - 2 && s.air > held - 4 && !s.pumpOn, "standing a minute with the brake on it leaks 3 lb (%.1f)", held - s.air);
 }
+// The landmarks seen from far off (the owner, 30 December 2026: "ideally a landmark in the distance should be placed at its true elevation, and only
+// visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on both lines, off the
+// map as on it; and from a cab none is drawn whose top is below the horizon, each let down more the farther off, none by a jump where the near layer begins.
+static void test_far_landmarks() {
+    CHECK(skyline_hidden(5000, 3) == 0 && skyline_hidden(6600, 3) == 0, "nothing is hidden this side of the eye's horizon");
+    const double tops[4] = {8, 25, 60, 184}, eyes[2] = {3, 9}, places[4] = {31.0, 45.68, 60.7, 85.0};
+    for (double h : tops) for (double e : eyes) {
+        const double d = 3856 * (sqrt(e) + sqrt(h));      // the old rule of thumb, with the light's bending: 3.86 km for the square root of a metre
+        CHECK(fabs(skyline_hidden(d, e) - h) < 0.02 * h, "%.0f m of it hidden at %.1f km from an eye %.0f m up (%.1f)", h, d / 1000, e, skyline_hidden(d, e));
+    }
+    Sim& s = sim_get();
+    for (int line = LINE_EVANSTON; line >= LINE_MAIN; line--) {      // (the main line last: it is the one the rest is tried on)
+        sim_line(line); sim_init(); int off = 0;
+        CHECK(NSKYLINE_LEVEL == s.nsky, "a ground height on record for each landmark (%d of %d)", NSKYLINE_LEVEL, s.nsky);
+        for (int b = 0; b < s.nsky; b++) {
+            const V3 p = s.skyPos[b]; const bool own = !world_has_ground(*s.world.route, p.x, p.z); off += own;
+            CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
+        }
+        CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
+    }
+    const RouteData& rd = *s.world.route;
+    for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
+        const V3 eye = route_frame(rd, mi * 1609.344).p + V3{0, 2.6, 0}; const double eh = sim_eye_height(eye); int shown = 0, gone = 0;
+        CHECK(eh >= 2 && eh < 25, "%.2f mi: the cab's eye is %.1f m over the country", mi, eh);
+        for (int b = 0; b < s.nsky; b++) {
+            const double d = hypot(s.skyPos[b].x - eye.x, s.skyPos[b].z - eye.z), top = s.skyFar[b].hi[1], hid = skyline_hidden(d, eh); double down = -1;
+            const bool on = sim_landmark_far(b, eye, eh, lamps != 0, &down); shown += on;
+            if (on) { CHECK(d >= 4500 && fabs(down - hid) < 0.01 && down < top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is drawn %.1f m down", mi, b, d / 1000, top, down); }
+            else if (d >= 4500 && d < 32000) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
+            if (d < 5400) CHECK(hid == 0, "%.2f mi: landmark %d, %.1f km off, is let down %.2f m", mi, b, d / 1000, hid);
+        }
+        CHECK(shown > 0, "%.2f mi: some landmarks show from afar (%d, and %d below the horizon)", mi, shown, gone);
+    }
+}
 static void test_last_signal() {
     sim_init(); Sim& s = sim_get();
     sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
@@ -1200,7 +1234,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_field_shunts(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_field_shunts(); test_far_landmarks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

@@ -247,6 +247,8 @@ double sim_limit_at(double s, int dir);       // m/s: the limit at a place, for 
 double sim_speed_limit();        // m/s: the limit on the player's train where it is (from the last step)
 }
 Sim& sim_get();
+double sim_eye_height(V3 eye);          // how high the eye is over the country about it
+bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down);      // does landmark b show in the far layer (4.5 km off and more), and how far the earth's curve lets it down
 int sim_platform_way(const World& w, const StationPlat& p);      // (for the tools) what leads to a low platform: 0 nothing, 1 a path from a level crossing, 2 steps and a path to the street under a bridge, 3 steps to a path of the scene's
 void sound_update(Sim& s, V3 ear, V3 right, V3 up, double dt);      // right, up: the camera's
 V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south

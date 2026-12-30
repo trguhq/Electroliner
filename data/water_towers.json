@@ -172,8 +172,7 @@
   "water": {
    "style": "steel_standpipe",
    "tank_d_m": 27.0,
-   "roof_h_m": 2.4,
-   "ground_m": 219.3
+   "roof_h_m": 2.4
   },
   "height_m": 21.7
  }

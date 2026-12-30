@@ -2758,8 +2758,9 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
     west of the city" a standpipe of that size in 1930; the 1958 USGS Racine South sheet has a water tank at Perry
     Avenue, where a storage tank 27 m across stands today (OpenStreetMap). Drawn as a broad riveted drum 18 m to the
     eaves under a low cone, with a handrail round the roof's edge and a hooped ladder. It stands off the model's
-    mapped ground, so its record gives its ground's height from the USGS elevation there (219.3 m); off-map
-    landmarks otherwise stand at the Loop's street level, 39 m lower.
+    mapped ground, so its record gave its ground's height from the USGS elevation there (219.3 m), 39 m above the
+    Loop's streets, where off-map landmarks otherwise stood (until 0.3.36: every one has its ground on record now,
+    `data/landmark_ground.csv`).
 - **Not placed.** Zion's 1925 tower (100,000 gallons, 100 ft): its site was not found. Lake Forest's 1928 tank: on
   the Shore Line south of Lake Bluff, which the model does not have. The "Wilmette Water Tower" mapped 70 m from the
   line was built after 1953 (in 1938 the place had small round fuel tanks). No evidence was found of a water tank in
@@ -15478,3 +15479,39 @@ emergency", "the entry into the self lapping zone should be tap only".
   ASSUMED: the brake handle's form and length, both sweeps (controller 150 degrees off to last point; brake 90 degrees, release
   at the motorman's left to emergency at his right) and the directions. Seen in the render tool at three places
   (`CAB_HANDLES=handle,place` with `CABVIEW`); not yet in a browser.
+
+### Far landmarks: each on its own ground, and no farther than the horizon (30 December 2026; not yet built for the page)
+
+The owner: "how many triangles are dedicated to drawing landmarks in the distance when you're somewhere that in real life they are too far over the horizon to be visible
+(like at edison court or something)"; then "ideally a landmark in the distance should be placed at its true elevation, and only visible as far as some part of it would be
+above the horizon".
+
+- **Measured first** (render tool, Ultra, 10 a.m., from the cab at Edison Court, 45.68 mi): of 217 landmarks 8 stand within 4.5 km (near layer) and 26 from there to 32 km; none was drawn
+  beyond 32 km. In the picture at once: 12 looking north (6,460 triangles of 1,314,000 in the frame, 0.5 per cent), 13 looking south (5,350 of 1,741,000, 0.3 per cent).
+- **The horizon** (`skyline_hidden`, src/skyline.cpp; `sim_landmark_far`, `sim_eye_height`, src/sim.cpp): the world is drawn flat, so what the earth's curve hides of a far landmark is taken
+  off it by letting it down: (d - dh)^2 / 2R, where dh = sqrt(2 R e) is the eye's own horizon, e the eye's height over the country about it (the lowest ground within 100 m; 6.6 km from a cab on the
+  level, 11.6 km from the 'L') and R the earth's radius made a sixth longer for the ordinary bending of light. So it goes down behind the ground foot first as it is left behind, and is not
+  drawn once its top has gone: a 10 m oil tank shows to 19 km, a 45 m chimney to 32 km. It is nothing nearer than 5.4 km, so nothing jumps where the near layer begins (4.5 km).
+  The ground between is taken to run evenly from the one to the other: hills between are not looked at.
+- **How far at most:** by day 32 km as before, where the haze leaves a hundredth of a building's contrast; after dark 55 km (the far ground's own edge), because lit windows carry farther
+  through the haze. Until now they went out at 32 km at once. From Edison Court after dark three more show: the Baha'i temple (34 km), the Oakton gas holder (39 km) and
+  the top of the Palmolive Building (54 km).
+- **The same frames now:** 5,580 triangles looking north and 4,730 south by day; after dark 5,580 and 11,380.
+- **Its own ground** (`data/landmark_ground.csv`, made by `tools/landmark_ground.py` from the elevation survey the route's ground is from; `SKYLINE_LEVEL`): every landmark has its
+  ground's height on record, used wherever the line's own map does not reach. 210 of the 217 stand on the main line's map, each within 3 m of the survey but one. The other seven had the level of the Loop's
+  streets (180.6 m) but for Racine's standpipe: the Techny seminary stood 18 m too low, St. John's Lutheran in Milwaukee 17 m, the Baha'i temple 5 m, Dyche Stadium 2 m, the Orrington 2 m, the
+  West Side gas holders 1 m. (The Evanston line shares the main line's ground: four are off the map there.)
+- **Found on the way:** on the Evanston line the main line's stations at North Chicago Junction, Edison Court, Zion and Racine stood 70, 80, 98 and 174 m up in the air: a station takes its
+  floor's height from its platform, and theirs was worked out from the Evanston line's track carried on beyond its end. Only a station within 100 m of the line in use does so now.
+- **One goes before the map** (`over` in the file): the First National Bank stood 3.3 m low, in the sunken plaza that is there today; it stands at the street's level (180.0 m), its walls going down
+  into the hole. The hole itself is still in the scene's ground.
+- A new landmark's record needs a row there: `python3 tools/landmark_ground.py`, then `tools/build_skyline.py`, which stops if one is lacking.
+- `test_far_landmarks` in the quick check: the formula against the rule of thumb (3.86 km for the square root of each height in metres), every landmark on its ground on both lines, what shows and
+  what does not from four places by day and after dark. `LMTRIS=s` (render tool) lists which show from a place on the line. Seen in renders from Dempster by day and night and in
+  Milwaukee; not in a browser.
+
+### Settings: the names under one heading (30 December 2026; not yet built for the page)
+
+The owner: "make 'landmark names' a SUBsection heading for all the names and have Building, Park and cemetery, Station, Switch tower, Water underneath it". Under Display, after Stop areas: the
+heading `set.names`, and the five switches set in under it in that order. The switches keep their labels' names (`set.names_*`, with new words) and what they store in the browser, so a player's choices hold.
+Translated into the 25 languages (by the same words as before, less "names of"; the heading anew, for any landmark, not buildings only). Seen in Chromium on a desk and a phone both ways, in English and Icelandic.

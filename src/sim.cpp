@@ -2495,22 +2495,25 @@ static void landmark_place(int b) {
     g->skyPos[b] = skyline_position(b);
     // Each stands on its own ground where the map has it (Kenosha's depot is 10 m above the Loop's streets, Racine's 17 m),
     // its walls going down as far as the ground falls away under it (7 m under Pabst's brewhouses); beyond the mapped
-    // ground, on the Loop's streets, unless its record gives its ground's surveyed height (Racine's standpipe, 2 km out on ground
-    // 39 m above the Loop's)
+    // ground, at its ground's height in the elevation survey (skyline.h, SKYLINE_LEVEL; until 0.3.36 on the level of the
+    // Loop's streets: the Techny seminary 18 m too low)
     const RouteData& rd = *g->world.route;
     double sink = 0;
-    if (!world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z) && !skyline_ballpark(b) && skyline_water(b) && skyline_water(b)->ground > 0)
-        g->skyPos[b].y = skyline_water(b)->ground;
-    else if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
-        g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
+    const SkyLevel lv = b < NSKYLINE_LEVEL ? SKYLINE_LEVEL[b] : SkyLevel{(float)SKYLINE_GROUND, 0};
+    g->skyPos[b].y = lv.ground;
+    if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
+        if (!lv.over) g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
         if (skyline_church_model(b))        // a church seen into: its floor clear of the ground anywhere under it, its walls going down where it falls away
             for (int i = 0; i < NSKYLINE; i++) {
                 const SkyTier& t = SKYLINE[i]; if (t.building != b) continue;
                 for (int c = 0; c < 25; c++) g->skyPos[b].y = m_max(g->skyPos[b].y, world_ground(rd, t.x + (c % 5 - 2) * 0.22 * t.ew, t.z + (c / 5 - 2) * 0.22 * t.ns));
             }
         const SkyDepot* dp = skyline_depot(b);
-        if (dp && dp->style > 0) {          // a station: its floor at its platform's level, and clear of the ground under it (its rooms are seen into)
-            double ss, ll, hi = -1e9; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ss, ll);
+        double ss = 0, ll = 1e9; if (dp && dp->style > 0) route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ss, ll);
+        if (ss > 0 && ss < route_length(rd) && m_abs(ll) < 100) {      // a station of the line in use: its floor at its platform's level, and clear of the ground under it (its rooms are seen into)
+            // (one of another line's stands on the ground as the rest do: until 0.3.36 the Evanston line set the main line's four by its own track carried on
+            // beyond its end, 70 to 174 m up in the air)
+            double hi = -1e9;
             const StationSpec* sp = station_spec(dp->style); const Frame sf = route_frame(rd, ss);
             for (int c = 0; c < 25; c++) {      // over the building, along the line and square to it as it stands
                 const V3 q = g->skyPos[b] + sf.t * ((c % 5 - 2) * 0.24 * sp->L) + sf.r * ((c / 5 - 2) * 0.24 * sp->W);
@@ -3665,6 +3668,28 @@ static V3 turned(V3 fwd, double yaw, double pitch, double up) {      // turned a
     double sp = m_clamp(fwd.y * m_cos(pitch) + hl * m_sin(pitch), -0.995, up), cp = m_sqrt(1 - sp * sp);
     return {h.x * cp, sp, h.z * cp};
 }
+// How high the eye is over the country about it: over the lowest ground under it and 100 m off on four sides (from a bank or the 'L' it looks out
+// over the plain below), over the level of the streets where nothing is mapped, and never less than 2 m
+double sim_eye_height(V3 eye) {
+    const RouteData& rd = *g->world.route; double low = 1e9;
+    for (int k = 0; k < 5; k++) {
+        const double x = eye.x + (k == 1 ? 100 : k == 2 ? -100 : 0), z = eye.z + (k == 3 ? 100 : k == 4 ? -100 : 0);
+        low = m_min(low, m_max(LAKE_SURFACE, world_has_ground(rd, x, z) ? world_ground(rd, x, z) : SKYLINE_GROUND));
+    }
+    return m_max(2.0, eye.y - low);
+}
+// Does landmark b show in the far layer to an eye there, and how far is it let down (metres)? (0.3.36; the owner, 30 December 2026: "ideally a landmark
+// in the distance should be placed at its true elevation, and only visible as far as some part of it would be above the horizon") The world is drawn
+// flat and the earth is not: so one beyond the eye's horizon is let down by as much of it as the earth's curve hides there, sinks foot first behind the
+// ground as it is left behind, and is not drawn once its top has gone. Until 0.3.36 all of them stood whole up to 32 km off, a depot 12 m high as
+// well as a tower of 180 m, and went out there at once. By day the haze has taken everything by then (a hundredth of its contrast is left at 32 km); lit windows
+// carry farther through it (backends: a lamp's haze is 0.45 of its distance), and are drawn as far as the land is (build_far_ground: 55 km).
+bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down) {
+    const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
+    if (d < quality().towerLayer || d >= (lamps ? 55000 : 32000)) return false;
+    *down = skyline_hidden(d, eyeH);
+    return *down < g->skyFar[b].hi[1];
+}
 static V3 free_look(V3 fwd) { return (g->lookYaw == 0 && g->lookPitch == 0) || (g->camera == CAM_FLY && g->flyRound > 0 && !g->freeCam) ? fwd : turned(fwd, g->lookYaw, g->lookPitch); }      // the user's own turn of the view (the camera that goes round the driver: sim_look)
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
@@ -3721,9 +3746,10 @@ void sim_draw(int w, int h) {
     // landmark then stands in the near layer in its far form, with the scene's own haze, as it also does until its near
     // form is made where the forms are not all held.)
     const double TOWER_NEAR = Q.towerNear, TOWER_LAYER = Q.towerLayer, SEE_NEAR = Q.seeNear;     // (SEE_NEAR: as close as a station's or a church's rooms are drawn through its windows)
+    const double eyeH = sim_eye_height(eye);
     for (int b = 0; b < g->nsky; b++) {
-        double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
-        if (d >= TOWER_LAYER && d < 32000) draw(v, g->skyFar[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+        double down;
+        if (sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     }
     gfx_layer(env);
     SIM_DRAW_PART = 1;

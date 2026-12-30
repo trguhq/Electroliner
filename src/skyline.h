@@ -26,6 +26,15 @@ int skyline_count();                 // buildings
 // lit after dark, each at its one figure, the others never (255).
 u8 room_lamp(int room, double share);
 V3 skyline_position(int building);   // where one stands, at street level
+// The ground under each landmark, by its number: metres above the sea from the elevation survey (data/landmark_ground.csv). It is for where the
+// scene's own ground does not reach: a line's map goes a kilometre or two out from it. over: it goes before the scene's ground too, where that is
+// not the ground of 1950 (a plaza sunk since)
+struct SkyLevel { float ground; int over; };
+extern const SkyLevel SKYLINE_LEVEL[]; extern const int NSKYLINE_LEVEL;
+// How much of what stands d metres off lies behind the earth's curve for an eye eyeH metres over the country about it: metres up from its foot; none
+// as near as the eye's own horizon (6.6 km from a cab on the level). The earth's radius is taken a sixth longer, for the ordinary bending of light
+// in the air, and the ground between to run evenly from the one to the other
+double skyline_hidden(double d, double eyeH);
 Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink = 0, V3 toTrack = V3{0, 0, 0}, Mesh* interior = nullptr);    // interior: a depot's rooms, seen through its windows (drawn with indoor light)
        // toTrack: for a depot, from its centre to the near platform's outer edge    // close: the model for when they stand near (every storey's windows, a street front, cornices)
 V3 skyline_centre();
@@ -57,12 +66,11 @@ void terminal_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double 
 // masonry octagon, a steel standpipe on the ground, a campanile), the tank's or the tower's width, the tank's height,
 // its roof and bottom, how many legs and how far they spread, a red lamp on top; its paint or brick, its trim (the
 // lettering on a steel tank, the stone dressings on a masonry one), its roof's colour; the name painted on it, and the
-// bearing its front faces (x east, z south: towards the line, or the door's side); its ground's surveyed height above
-// the sea, for one standing off the mapped ground (0: the map's)
+// bearing its front faces (x east, z south: towards the line, or the door's side)
 enum { WT_ELEVATED, WT_STANDPIPE, WT_OCTAGON, WT_STEELPIPE, WT_CAMPANILE, WT_DECO };
 enum { WT_BOTTOM_HEMI, WT_BOTTOM_ELLIPSE };
 enum { WT_ROOF_CONE, WT_ROOF_PARAPET };
-struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, tankH, roofH, batter, front, ground; u8 colour[3], trim[3], roofCol[3]; const char* text; };
+struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, tankH, roofH, batter, front; u8 colour[3], trim[3], roofCol[3]; const char* text; };
 // A landmark church: its bells hang belfry metres up; size 0-31 from its height (src/sound.cpp, web/music.js)
 struct SkyChurch { int building; float belfry; int size; int catholic; };      // catholic: rings the Angelus
 extern const SkyChurch SKYLINE_CHURCH[];

@@ -2991,10 +2991,13 @@ int main(int argc, char** argv) {
                                     their distance from that place in the world; LMTRIS=s from the place s metres along the line */
         double x = 0, z = 0; if (sscanf(getenv("LMTRIS"), "%lf,%lf", &x, &z) != 2) { const V3 c = route_frame(*s.world.route, atof(getenv("LMTRIS"))).p; x = c.x; z = c.z; }
         long nearT = 0, farT = 0, seeT = 0;
+        double es, el; route_locate(*s.world.route, x, z, es, el); const V3 le = {x, route_frame(*s.world.route, es).p.y + 2.6, z};      // (which show: to an eye there, 2.6 m over the rails)
         for (int b = 0; b < s.nsky; b++) {
             const long n = (s.skyNear[b].nOpaque + s.skyNear[b].nBlend) / 3, f = (s.skyFar[b].nOpaque + s.skyFar[b].nBlend) / 3, e = (s.skySee[b].nOpaque + s.skySee[b].nBlend + s.skyIn[b].nOpaque + s.skyIn[b].nBlend) / 3;
             nearT += n; farT += f; seeT += e;
-            printf("%-4d %7.0f m  near %7ld  far %6ld  seen into %7ld\n", b, m_sqrt((s.skyPos[b].x - x) * (s.skyPos[b].x - x) + (s.skyPos[b].z - z) * (s.skyPos[b].z - z)), n, f, e);
+            const double away = m_sqrt((s.skyPos[b].x - x) * (s.skyPos[b].x - x) + (s.skyPos[b].z - z) * (s.skyPos[b].z - z)); double down[2] = {0, 0};
+            const bool day = sim_landmark_far(b, le, sim_eye_height(le), false, &down[0]), dark = sim_landmark_far(b, le, sim_eye_height(le), true, &down[1]);
+            printf("%-4d %7.0f m  near %7ld  far %6ld  seen into %7ld  ground %.1f  top %.0f m  %s\n", b, away, n, f, e, s.skyPos[b].y, s.skyFar[b].hi[1], away < 4500 ? "near" : day ? "shows" : dark ? "shows after dark" : "not drawn");
         }
         printf("%d landmarks: near %ld, far %ld, seen into %ld triangles\n", s.nsky, nearT, farT, seeT);
         return 0;

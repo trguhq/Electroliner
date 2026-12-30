@@ -15,6 +15,10 @@ V3 skyline_position(int b) {
     for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) return V3{SKYLINE[i].x, SKYLINE_GROUND, SKYLINE[i].z};      // its lowest tier comes first
     return V3{0, SKYLINE_GROUND, 0};
 }
+double skyline_hidden(double d, double eyeH) {
+    const double R2 = 2 * 6371000.0 * 7 / 6, beyond = d - m_sqrt(R2 * m_max(eyeH, 0.0));      // (the horizon's distance, and how far past it this stands)
+    return beyond > 0 ? beyond * beyond / R2 : 0;
+}
 const SkyDepot* skyline_depot(int b) { for (int i = 0; i < NSKYLINE_DEPOT; i++) if (SKYLINE_DEPOT[i].building == b) return &SKYLINE_DEPOT[i]; return nullptr; }
 const SkyChurchModel* skyline_church_model(int b) { for (int i = 0; i < NSKYLINE_CHMODEL; i++) if (SKYLINE_CHMODEL[i].building == b) return &SKYLINE_CHMODEL[i]; return nullptr; }
 const SkyWater* skyline_water(int b) { for (int i = 0; i < NSKYLINE_WATER; i++) if (SKYLINE_WATER[i].building == b) return &SKYLINE_WATER[i]; return nullptr; }
