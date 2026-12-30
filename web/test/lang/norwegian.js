@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ",",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["about.md"],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "miles",
@@ -217,6 +217,13 @@ window.ElWords = {
   "hud.bar_breaker": "hovedbryter ute",
   "hud.bar_auto_lap": "aut. avstengt",
   "hud.bar_auto_service": "aut. bremsing",
+  "hud.q_release": "R",
+  "hud.q_self": "SLS",
+  "hud.q_auto_lap": "AL",
+  "hud.q_auto_service": "AS",
+  "hud.q_emergency": "E",
+  "hud.q_lap": "L",
+  "hud.q_service": "S",
   "hud.stopped": "Står ved {station}",
   "hud.arrived": "Ankommet {station}",
   "hud.place": "{at} av {whole} miles",

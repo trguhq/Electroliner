@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=34f2c21e"></script>
+<script src="lang/languages.js?v=e549f724"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -31,6 +31,11 @@
   body:not(.adv) .advon, body.adv .advoff { display: none !important; }
   #brake2 { height: 6px; background: #2b3035; border-radius: 3px; margin: -2px 0 6px; position: relative; } #brake2 i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #d9694a; }
   body.adv #lever u { display: none; } body.adv #bars { display: grid; grid-template-columns: auto minmax(56px, 1fr); column-gap: 8px; align-items: center; margin: 4px 0 2px; }
+  /* (under each bar, with the advanced controls, the handle's places, each between two marks, and a bright mark where the handle stands: the controller's points under the first, the brake valve's positions with their letters under the second: electroliner.js, QUADS) */
+  .quad { grid-column: 1 / -1; position: relative; height: 18px; margin: 2px 0 3px; } .quad i { position: absolute; left: 0; right: 0; top: 2px; height: 3px; background: #2b3035; border-radius: 2px; }
+  .quad u { position: absolute; top: 0; height: 7px; width: 1px; margin-left: -0.5px; background: #6f7880; } #tquad { height: 8px; margin: 1px 0 4px; }
+  .quad span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 9px; line-height: 10px; letter-spacing: .03em; color: #7f8890; white-space: nowrap; } .quad span.on { color: #e8ecef; } body.phone .quad span { font-size: 10px; }
+  .quad b { position: absolute; top: -1px; height: 9px; width: 3px; margin-left: -1.5px; border-radius: 1.5px; background: #e8ecef; } .quad b.auto { background: #d8a13a; } .quad b.em { background: #ff5a3c; }
   body.adv #lever, body.adv #brake2 { margin: 5px 0; } #bars .lab { font-size: 12px; line-height: 1; color: #9aa3ab; white-space: nowrap; } #bars .lab.trip { color: #f08a6a; }
   /* the line breaker open (too much current was taken): an open switch with a flash over it, above the bars, and the controller's bar red for as far as the
      controller still stands from off, where the breaker closes again (the owner, 29 December 2026: "a breaker icon above the bars in the hud and like the
@@ -449,18 +454,18 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-30T15:51:01Z" data-wasm-bytes="32623492"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-30T16:41:35Z" data-wasm-bytes="32623786"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
   <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="state" class="dim"></span></div>
-  <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div>
-  <span id="brakelab" class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div></div>
+  <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div><div id="tquad" class="quad advon"></div>
+  <span id="brakelab" class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div><div id="quad" class="quad advon"></div></div>
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
-<div id="help"><div class="htrain"><div class="kr"><span class="k advoff"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k advoff"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k advon"><kbd data-key="KeyW">W</kbd>/<kbd data-key="ArrowUp">&uarr;</kbd> <span data-t="keys.adv_up">power, a point up</span></span> <span class="k advon"><kbd data-key="KeyS">S</kbd>/<kbd data-key="ArrowDown">&darr;</kbd> <span data-t="keys.adv_down">a point down</span></span> <span class="k advon"><kbd data-key="KeyD" data-hold>D</kbd>/<kbd data-key="ArrowRight">&rarr;</kbd> <span data-t="keys.adv_apply">brake on</span></span> <span class="k advon"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="ArrowLeft">&larr;</kbd> <span data-t="keys.adv_release">brake off</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
+<div id="help"><div class="htrain"><div class="kr"><span class="k advoff"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k advoff"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k advon"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp">&uarr;</kbd> <span data-t="keys.adv_up">power, a point up</span></span> <span class="k advon"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown">&darr;</kbd> <span data-t="keys.adv_down">a point down</span></span> <span class="k advon"><kbd data-key="KeyD" data-hold>D</kbd>/<kbd data-key="ArrowRight">&rarr;</kbd> <span data-t="keys.adv_apply">brake on</span></span> <span class="k advon"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="ArrowLeft">&larr;</kbd> <span data-t="keys.adv_release">brake off</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
 <div class="kr"><span class="k"><kbd data-key="KeyH" data-hold>H</kbd> <span data-t="keys.horn">horn or whistle</span></span> <span class="k"><kbd data-key="KeyG" data-hold>G</kbd> <span data-t="keys.bell">bell</span></span> <span class="k"><kbd data-key="KeyX">X</kbd> <span data-t="keys.ends">change ends (at a stand)</span></span></div>
 <div class="kc"><div><div class="kg"><span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.camera">camera</span></span> <span class="k offcab"><kbd data-key="KeyB">B</kbd> <span data-t="keys.fly">fly the camera</span></span> <span class="k oncab"><kbd data-key="KeyL">L</kbd> <span data-t="keys.cab_light">cab light</span></span> <span class="k fsk"><kbd id="helpfull" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></div><span class="k kw" data-t="keys.look">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> ahead)</span></div>
 <div class="kg"><span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span></span> <span class="k"><kbd data-key="KeyT">T</kbd> <span data-t="keys.card">timetable card</span></span> <span class="k"><kbd data-key="KeyQ">Q</kbd> <span data-t="keys.sound">sound</span></span> <span class="k"><kbd data-key="KeyR">R</kbd> <span data-t="keys.restart">restart</span></span></div>
@@ -556,14 +561,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.33"></script>
-<script src="music_orch.js?v=0.3.33"></script>
-<script src="music.js?v=0.3.33"></script>
-<script src="phonograph.js?v=0.3.33"></script>
-<script src="title_music.js?v=0.3.33"></script>
-<script src="menu_music.js?v=0.3.33"></script>
-<script src="daisy_music.js?v=0.3.33"></script>
-<script src="sound.js?v=0.3.33"></script>
-<script src="electroliner.js?v=0.3.33"></script>
+<script src="music_hymns.js?v=0.3.34"></script>
+<script src="music_orch.js?v=0.3.34"></script>
+<script src="music.js?v=0.3.34"></script>
+<script src="phonograph.js?v=0.3.34"></script>
+<script src="title_music.js?v=0.3.34"></script>
+<script src="menu_music.js?v=0.3.34"></script>
+<script src="daisy_music.js?v=0.3.34"></script>
+<script src="sound.js?v=0.3.34"></script>
+<script src="electroliner.js?v=0.3.34"></script>
 </body>
 </html>

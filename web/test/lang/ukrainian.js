@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ",",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["about.md"],
  "words": {
   "unit.mph": "миль/год",
   "unit.mi": "милі",
@@ -217,6 +217,13 @@ window.ElWords = {
   "hud.bar_breaker": "вимикач вимкнено",
   "hud.bar_auto_lap": "авт. перекриша",
   "hud.bar_auto_service": "авт. гальмування",
+  "hud.q_release": "R",
+  "hud.q_self": "SLS",
+  "hud.q_auto_lap": "AL",
+  "hud.q_auto_service": "AS",
+  "hud.q_emergency": "E",
+  "hud.q_lap": "L",
+  "hud.q_service": "S",
   "hud.stopped": "Стоянка: {station}",
   "hud.arrived": "Ви прибули: {station}",
   "hud.place": "{at} з {whole} милі",
