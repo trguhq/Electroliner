@@ -1003,16 +1003,7 @@
   }
  ],
  "things": [
-  {
-   "k": "tank",
-   "x": -1.2,
-   "z": 49.6,
-   "y0": 14.6,
-   "legs": 15.2,
-   "d": 6.2,
-   "h": 5.3,
-   "col": "tank_green"
-  },
+  {"k": "tank", "x": -1.2, "z": 49.6, "y0": 14.6, "legs": 15.2, "d": 6.2, "h": 5.3, "col": "tank_green", "text": "GOLDBLATT'S", "letter": 1.0, "reads": "E"},
   {
    "k": "sign",
    "text": "GOLDBLA",

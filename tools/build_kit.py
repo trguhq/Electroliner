@@ -93,11 +93,11 @@ def mitre(m, i, out, has):
     return ends[0] or 0.0, ends[1] or 0.0, (1 if ends[0] is None else 0) | (2 if ends[1] is None else 0)
 
 
-# What comes out of a stack (src/smoke.h, SMOKE_*): as its file says ("smoke": works, power, flue, jack or none), or by what it is: a works' smoke out of
+# What comes out of a stack (src/smoke.h, SMOKE_*): as its file says ("smoke": works, power, jack or none), or by what it is: a works' smoke out of
 # every chimney of the works here, a boiler house's out of one that stands on the ground and is 25 m high, and nothing out of the rest (the owner, 30 December
 # 2026: only factories and industrial buildings, or the boiler houses of large places). A silo or a tank (on the ground, and not three and a half times as
 # high as it is wide), a ventilator (low, or wider at its head), a mere pipe and a turret with something standing on it are no chimneys.
-SMOKE = {'works': 1, 'power': 2, 'flue': 3, 'jack': 4}
+SMOKE = {'works': 1, 'power': 2, 'jack': 4}
 SMOKE_WORKS = {'berger_bedding', 'chicago_hardware_foundry', 'coopers_mill', 'cutler_hammer', 'hibbard_spencer_bartlett', 'nordberg_manufacturing', 'plankinton_packing', 'lindemann_hoverson', 'pfister_vogel_virginia_street', 'commonwealth_avenue_east_works', 'steel_works_oklahoma_avenue', 'fansteel', 'ziegler_candy', 'schulz_box_factory', 'snap_on_tools'}
 def smoke(s, r, v):
     x, z, y0, y1, d0, d1 = v; ground = y0 < 3
@@ -183,7 +183,7 @@ def add(T, s):
     for q in s.things:
         r = q['raw']; k = q['k']; g = lambda n, dv=0.0: float(r.get(n, dv) or 0); fc = face_no[id(q['face'])] if q['face'] else -1; form = 0; n = 0; txt = str(r.get('text', '') or '')
         lit = 1 if r.get('lit') not in (None, False, 'no', '', 0) else 0; v = []
-        if k == 'tank': v = [g('x'), g('z'), g('y0'), g('legs'), g('d', 5), g('h', 5)]
+        if k == 'tank': v = [g('x'), g('z'), g('y0'), g('legs'), g('d', 5), g('h', 5), g('letter'), {'E': 0, 'S': 90, 'W': 180, 'N': 270}.get(str(r.get('reads', 'E')), 0)]
         elif k == 'stack': v = [g('x'), g('z'), g('y0'), g('y1'), g('d0', 2.5), g('d1', r.get('d0', 2.0))]; n = 1 if r.get('square') else 0; form = smoke(s, r, v)
         elif k == 'sign':
             form = {'wall': 0, 'roof': 1, 'blade': 2}[r.get('form', 'wall')]

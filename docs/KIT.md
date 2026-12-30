@@ -76,13 +76,15 @@ bay but for a pier of `"pier"` metres (0.9). `{"wall": 2.0}` = two metres withou
 ## Roofs
 `"kind"`: `"flat"` (tar and gravel 1.0 m below the parapet's top; `"deck"` = its height if another), `"gable"`, `"hip"`, `"mansard"`, `"pyramid"`, `"cone"`, `"dome"`, `"barrel"` (bowstring truss), `"saw"` (saw-tooth: `"teeth"`: how many,
 `"glass"`: "N" the side they look to), `"monitor"` (a raised glazed strip along the ridge: `"w"`, `"rise"`), `"shed"` (`"low"`: the side it falls to). `"top"` = the height of the ridge or crown over the sidewalk; `"ridge"`: "x" or
-"z", the way the ridge runs; `"over"` = how far the eaves stand out; `"col"` = its colour. Dormers: `"dormers": [{"face":"S","at":[...],"w":1.4,"h":1.8}]`.
+"z", the way the ridge runs; `"over"` = how far the eaves stand out; `"col"` = its colour (a gable's overhang runs up its two ends in the roof's own slope). Dormers: `"dormers": [{"face":"S","at":[...],"w":1.4,"h":1.8}]`.
 For a round-house or another ring: a mass with `"ring": {"at":[x,z],"r0":20,"r1":45,"from":30,"to":236,"n":28}` (degrees clockwise from the plan's north; n stalls) in place of `rect`, `y1` the outer wall's head, `"y1in"` the inner's.
 
 ## Things
 Each `{"k": kind, ...}`. Those on a wall say `"on": ["mass id", "E"]` and `s` = metres from that wall's left end.
-- `tank`: a roof tank on legs: x, z, y0 (the roof), legs (their height), d, h, col. `stack`: a chimney: x, z, y0, y1, d0 (foot), d1 (top), col, square (true/false), text.
-- `sign`: text, on + s (its middle) + y (the letters' foot), h (letter height), col, board (a colour, or none), lit ("no", "neon", "bulbs"), form: "wall", "roof" (letters on an open frame over the roof: give x, z, face
+- `tank`: a roof tank on legs: x, z, y0 (the roof), legs (their height), d, h, col, text (painted round it twice, a '/' between two lines), letter (their height), reads (the side one reads it from: N, E, S, W; and the opposite one), board (the letters' colour). `stack`: a chimney: x, z, y0, y1, d0 (foot), d1 (top), col, square (true/false), text. Smoke comes only from factories' chimneys (the works
+  are listed in `tools/build_kit.py`, `SMOKE_WORKS`) and from the free-standing stack of a large place's boiler house (25 m and more, from the ground up); `"smoke"`: "works", "power", "jack" (a
+  roundhouse's) or "none" says otherwise. A hotel's, a school's, a church's, a station's or a house's chimney does not smoke.
+- `sign`: text, on + s (its middle) + y (the letters' foot), h (letter height), w (the whole line's length, where it was measured: the letters are set as wide as that), col, board (a colour, or none), lit ("no", "neon", "bulbs"), form: "wall", "roof" (letters on an open frame over the roof: give x, z, face
   instead of on), "blade" (a sign standing out from the wall, read downwards: y0, y1, out). Only what was there about 1950, and only firms' names that are the building's own.
 - `clock`: on, s, y, d, lit, form "wall" or "bracket". `marquee`: on, s0, s1, y, h, out, col, text, lit. `canopy`: on, s0, s1, y, out, col.
 - `arch` (a great entrance or window): on, s, w, y0, y1, form ("round", "pointed", "flat"), deep, col, fill ("door", "glass", "open", "dark"). `panel`: on, s0, s1, y0, y1, out, col. `columns`: on, s0, s1, n, d, y0, y1, out, order.
@@ -90,7 +92,10 @@ Each `{"k": kind, ...}`. Those on a wall say `"on": ["mass id", "E"]` and `s` = 
 - `spire`, `dome`, `lantern`: x, z, y0, y1, d, sides (4, 8, 16), col. `urn`, `finial`, `statue`, `cross`, `flagpole`: x, z, y, h, col. `box`: rect, y0, y1, col (lift houses and the like).
 - `bridge`: a covered way: from [x,z], to [x,z], y0, y1, w, col. `platform_canopy`: rect, y (eaves), rise, col, posts (how many).
 
+A block that starts over the ground and does not stand on others all round (on columns, on legs, over a walk) is closed beneath by itself.
+
 ## Marks for the tools
+- `"later": [ways]`: the numbers of today's buildings on the map (OpenStreetMap ways) that stand close by and were not there in 1950: the scene leaves them out (`tools/build_scene.py`, `LATER_WAYS`; any landmark's record may have it).
 - `"part_of": "<slug>"`: a part of another landmark in a file of its own (a church's parish house): no name board.
 - `"station": true`: one of the line's stations: the station's own board names it, and the plain house and canopy the game puts at a station without a model are left out.
 - `"bells": 30`: there are bells in it, hanging so many metres up: they ring as a church's do.
@@ -98,6 +103,7 @@ Each `{"k": kind, ...}`. Those on a wall say `"on": ["mass id", "E"]` and `s` = 
 ## Churches
 A church in detail has a file `data/churches/<slug>.json`, in the shape of an entry of `data/churches.json` (the first nine; the builder is `src/church.cpp`, the fields are explained at `struct SkyChurchModel` in
 `src/skyline.h`): the body, the towers stage by stage, the windows, the colours, and under `"record"` what a landmark's record says (its place, its years, its sources). `tools/churches.py` reads both kinds. `"turn": 45` in a tower
-stands it cornerwise; a porch is `{"kind": "screen"}` or `{"kind": "gabled"}`.
+stands it cornerwise; a porch is `{"kind": "screen"}` or `{"kind": "gabled"}`; `"dormers"` in the body is a row of them up each slope of the main roof: `n`, `u` (the first one's middle along the axis), `step`, `w`, `out` (how far their upright
+faces stand from the axis), `sill`, `eave`, `top` (St. Patrick's, Milwaukee).
 
 A water tower is a record of `data/water_towers.json`.

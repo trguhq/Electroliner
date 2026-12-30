@@ -453,7 +453,20 @@ void thing(MeshBuilder& mb, const KitThing& t) {
             if (close) { const double b = a + PI / 2; bar(mb, P(x + r * 0.8 * m_cos(a), z + r * 0.8 * m_sin(a), v[2]), P(x + r * 0.8 * m_cos(b), z + r * 0.8 * m_sin(b), y), 0.03, ir); } } }
         drum(mb, x, z, r, r * 0.96, R, y, y + h, c, false); drum(mb, x, z, r * 1.04, 0, R, y + h, y + h * 1.0 + r * 0.55, scale(c, 0.72), false);
         if (close) { for (int k = 1; k < 6; k++) drum(mb, x, z, r * 1.012, r * 1.012, R, y + h * k / 6 - 0.04, y + h * k / 6 + 0.04, ir, false); }
-        drum(mb, x, z, r, r, R, y - 0.12, y, ir, false); break; }
+        drum(mb, x, z, r, r, R, y - 0.12, y, ir, false);
+        // the words painted round it, a letter to its own strip of the staves ('/' between two lines): twice round, so that they are read from both sides
+        if (t.text && t.text[0] && !far) {
+            char line[3][24]; int nl = 1, m = 0; for (const char* q = t.text; *q && m < 23; q++) { if (*q == '/' && nl < 3) { line[nl - 1][m] = 0; nl++; m = 0; } else line[nl - 1][m++] = *q; } line[nl - 1][m] = 0;
+            const double lh0 = v[6] > 0.2 ? v[6] : m_min(1.4, h * 0.5 / nl), a0 = v[7] * PI / 180; const Col lc = t.board != KIT_NONE ? pal(t.board) : Col{226, 224, 214, 255};
+            for (int l = 0; l < nl; l++) {
+                // a word keeps to the third of the tank that one sees at once: narrower letters first (to six tenths), then smaller ones
+                const double fit = m_min(1.0, 2.1 * r / m_max(0.1, line_width(line[l], lh0, 2.0))), squeeze = m_max(fit, 0.6), lh = lh0 * fit / squeeze;
+                const double yy = y + h * 0.56 + ((nl - 1) * 0.5 - l) * lh0 * 1.5, half = line_width(line[l], lh, 2.0) * squeeze / 2;
+                for (int e = 0; e < 2; e++) { double pen = -half; for (const char* q = line[l]; *q; q++) { const char one[2] = {*q, 0}; const double w = line_width(one, lh, 2.0) * squeeze, g = a0 + e * PI - (pen + w / 2) / r; pen += w + 2.0 * lh / 6 * squeeze; if (*q == ' ') continue;
+                    const V3 nn = E * m_cos(g) + S * m_sin(g), rt = normalize(cross(nn * -1.0, UP)); letters(mb, P(x, z, yy) + nn * (r * 1.02 + 0.03), rt * squeeze, UP, nn, one, lh, lh * 0.14, 2.0, lc); } }
+            }
+        }
+        break; }
     case KT_STACK: {                                                // x, z, y0, y1, d0, d1; n: square; form: what comes out of it (smoke.h)
         const double x = v[0], z = v[1]; const Col dk = Col{30, 28, 27, 255};
         smoke_from(P(x, z, v[3]), v[5] * 0.42, t.form);

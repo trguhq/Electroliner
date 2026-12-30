@@ -175,5 +175,51 @@
    "roof_h_m": 2.4
   },
   "height_m": 21.7
+ },
+ {
+  "name": "Evanston south standpipe",
+  "made_by": "B",
+  "lat": 42.029843,
+  "lon": -87.704436,
+  "year": 1932,
+  "coord_basis": "the middle of its foot on the 1938-39 air photograph, found from the ends of its shadow and from the drive round it, because its top is shifted 19 m to the south-east there; the 1953 sheet's symbol is 6 m from it; good to about 6 m",
+  "sources": [
+   "1938-39 air photograph (IL_Cook_1938_39, Illinois State Geological Survey's server)",
+   "USGS Evanston sheet 1953 ('Water Tower', a round symbol on the same place)",
+   "1988 air photograph (IL_CUA_1988) and Cook County lidar surface 2008 (IL_Cook_DSM_2008): gone, today's tank stands 45 m west of its place",
+   "https://www.tpomag.com/online_exclusives/2014/08/happy_100_evanston_heres_to_a_century_of_clean_water ('built its first elevated storage tank in 1932')",
+   "https://www.slideshare.net/cityofevanston/a31-reservoir-apr8-2014 (the city's list: South Standpipe, 5 million gallons, 1984; read in a web search's excerpt only)"
+  ],
+  "description": "The city's big standpipe on the open ground of south-west Evanston: a plain round steel tank standing on the ground, 33.5 m (110 ft) across and nearly 29 m high, pale in colour, under a low roof with a tall ventilator in the middle; a drive ran round its foot. There was nothing else of any height for a mile, and the train had it in sight for miles.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 31.4,
+    "ew_m": 33.5,
+    "ns_m": 33.5
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.74,
+    0.71
+   ]
+  },
+  "water": {
+   "style": "steel_standpipe",
+   "tank_d_m": 33.5,
+   "roof_h_m": 2.6
+  },
+  "height_m": 31.4,
+  "since_1950": "today's tank (28 m across, 41 m high) on the west side of the same yard was built in 1984",
+  "later": [
+   1357546200,
+   1357546205,
+   1357546199
+  ],
+  "confidence": 3,
+  "notes": "MEASURED: its width from its shadow, 33.4 m (110 ft); its height from the length of its shadow, 63-65 m, with the sun 24.1 degrees high (worked out from the shadow's direction and the latitude): 28-29 m to the edge of the roof; the ventilator's shadow lies 14 m long down the roof. ESTIMATED: the roof's rise, 2.6 m, and the ventilator, 3.5 m. ASSUMED: steel, painted a pale colour: it is the lightest thing on the photograph; no photograph from the ground was found; the year 1932: the city's first elevated storage."
  }
 ]

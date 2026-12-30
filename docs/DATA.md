@@ -15605,3 +15605,39 @@ green-blue (#1f7d62).
   box, so the script's is fetched once for this and for the heading where a train is chosen). The panel is 1000 by 369; its letters are the script's own white.
 - The picture of the train, the title and the buttons are one width on a desk (440 px). On a phone held sideways the version stands under the picture, clear of the buttons, which the taller title brought
   close to it. The loading screen has the same title. Looked at on a desk, a low window, a tablet and six shapes of phone.
+
+### Smoke from the works' stacks (30 December 2026; for the version after 0.3.38)
+
+The owner: "let's try to add (with option under graphics) well-executed blended smoke coming off any smoke stacks that are on landmark models ... default to on. have them go in the direction and strength
+of prevailing wind for the time of year etc."; "it should be fairly dark and thick i think, this was pre environmental controls"; and, seeing it over a hotel and a school, that only factories and industrial
+buildings have it, or the boiler houses of large places.
+
+- **Which stacks** (`src/smoke.h`, `smoke_from`): each is told by the routine that builds it. Works (by day on working days, a wisp from the banked fire at other hours), power houses and boiler houses (day and
+  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 79 stacks on 33 landmarks. In a file of the kit: docs/KIT.md, `stack`; in
+  the older records a tier's `"smoke"`. How hard each smokes at which hour is ASSUMED.
+- **The wind** (`smoke_wind`): the prevailing quarter and the mean speed of each month as recorded, at [O'Hare, 1961-1990](https://www.isws.illinois.edu/statecli/Roses/ord_freq_01.pdf) and
+  [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
+  than at night [the days' and hours' share ASSUMED].
+- **The plume** (`smoke_fill`): puffs that rise and bend over with the wind by the usual rule for a hot plume (Briggs: 1.6 F^(1/3) x^(2/3) / u), widen, thin and are gone after a few hundred metres, a small chimney's sooner. Where
+  each is follows from the time alone, so nothing is kept from frame to frame, a pause holds it still and a run begins with it drawn out. At most 1,500 puffs of 24 triangles; fewer on the lower render qualities
+  (`src/quality.cpp`, `smokeReach`, `smokeShare`). It is lit like everything else by day and by night, and drawn after the solid things, the farthest first.
+- Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
+
+### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)
+
+The owner: "landmarks... don't get winter snow roofs. i dont think any of them do. some like skyscrapers would not really collect snow (or not many places)". The scene's houses had it, no landmark. One rule now marks
+every landmark's faces as they are built, whichever routine builds them (`src/snow.cpp`, `snow_marks`): faces that look up are white while snow lies, whole up to a house's pitch (37 degrees), not at all from 60
+degrees (spires, steep church roofs); whole up to 40 m, a fifth from 90 m, where the wind takes it; not on sills and mouldings narrower than 20 cm, whole from 60 cm (a rib or a seam on a roof is as white as the roof); half on
+paving by the ground; not under another roof, on water, on lit glass. [The figures are ASSUMED, by eye.] The mark is the length of the face's normal (`src/gfx.h`, `SNOW_MARK`), so it costs no space and nothing in summer.
+
+### The buildings of the first rank (30 December 2026; for the version after 0.3.38)
+
+The scan of the whole line for buildings of 1950 that were no landmarks (572) put 96 first; the owner: "I want to add those 96 as landmarks with stand-in but accurate silhouette buildings except the ones the are
+large/highly visible from the tracks in which case i want you to make detailed models accurate to the real buildings the best you can by measuring, counting rows, etc." All are written down as files of the kit (docs/KIT.md;
+`data/kit`, ten of them churches in `data/churches`, the Evanston standpipe in `data/water_towers.json`): 60 in detail, 36 as stand-ins, some in two or three files. Each file names its sources and says what was measured, counted,
+estimated and ASSUMED. Heights come mostly from the counties' and the states' lidar surfaces, those of what is gone from its shadow on a dated air photograph; fronts from photographs, by counting; courts, backs and what
+no photograph shows by rule.
+
+- To know: Dearborn Station's train shed stands against the station now and is 700 ft long (it stood 20 m too far south); McCormick Seminary's gymnasium stands 5 m east of its true place, clear of the track as laid;
+  the Trustees System Service Building is named as in 1950, the Corn Products Building, and the Lexington as the New Michigan Hotel; the Wilmette Village Hall was made from a photograph the owner gave; the real Shore Line track passed 10 m from its columns, ours lies 27 m west of that.
+- Not said by the kit, and left: the open cupola of the London Guarantee Building (drawn closed), full round windows (drawn with a flat foot), words painted on roofs, brackets under cornices one by one.
