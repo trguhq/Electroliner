@@ -15137,6 +15137,18 @@ throttles as well".
 - 4000-series cars (chicago-l.org's roster page): "a twelve step electro-pneumatic control group"; "automatic air brakes
   similar to that used on railroad cars". Whether the group notched itself is not said there.
 - The owner's two counts of points: 18 and 11.
+- The Electroliner's brake valve (CERA Bulletin 107, the chapter on the Electroliners, beside the cab drawing; read on
+  30 December 2026 at the owner's question, it had not been looked up before): "the Westinghouse Air Brake Company's
+  schedule HSC. The engineer's valve, incorporating features of both straight and automatic operation, had five positions:
+  release and running, self-lapping service, automatic lap, automatic service, and emergency. In stopping, brakes were
+  applied by moving the handle gradually to the right until the desired degree of brake cylinder pressure was obtained,
+  holding this position until decreased pressure was desired, and then gradually releasing by moving the handle back to the
+  left." The straight-air pipe's pressure goes as the handle's place and works the brake cylinders through electromagnetic
+  valves; the automatic positions are for a fault in the straight air. So the self-lapping valve on the Electroliner is
+  KNOWN, not assumed; the automatic lap and automatic service positions are not made. The same drawing names the gauges:
+  speedometer, ammeter, "brake pipe and brake cylinder gauge", "main reservoir gauge"; and the controller "Westinghouse
+  XMA-1 master controller". The same chapter: field shunting on the controller's last notch was designed but "not installed
+  on the trains"; balancing speed "about 78 MPH" with a full load.
 - Not found: which points are series, parallel or field tap on either controller, the resistance on each, the brake valves'
   own types and positions, anything of the locomotives' control. Two searches and seven pages read; the diagrams the notebook
   shows are pictures without a legend.
@@ -15160,8 +15172,8 @@ throttles as well".
 - **ASSUMED, all of it but the names and the two counts:** the Electroliner ten points in series and eight in parallel; the
   coaches five, five and the field tap; the 4000s six and six taken by the equipment itself under a current limit, with a
   handle of three positions (switching, series, parallel); 459 and 458 eight, seven and seven; 455 six and five; 453 five and
-  four; that HSC means a self-lapping valve on the Electroliner (the owner remembers an ordinary stand on both: it is one
-  number in the table to change); every rate and current. The locomotives have one brake handle for the whole train: the
+  four; every rate and current. (That the Electroliner's valve is self-lapping is no longer assumed: see the bulletin's words
+  above. The coaches' AMU valve as a lap valve is still ASSUMED; the bulletin does not describe it.) The locomotives have one brake handle for the whole train: the
   engine's own brake and the slow train brake of a long freight are not made yet.
 
 **The lever (simple controls) works the same engine.** It takes each point as the current falls to a figure fitted to the
