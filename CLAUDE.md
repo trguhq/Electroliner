@@ -21,7 +21,8 @@
   copied to `web/test/` on `main`, with nothing else changed there, so the live page stays as it is. The project owner
   tries it there, and it goes live only on their word. (The project owner asked for this on 28 December 2026.) When several
   things are under way they are let finish and are merged, built and pushed together, once. The tests may run after the push to
-  the test page, but before anything goes live. (The project owner, 29 December 2026.)
+  the test page, but before anything goes live. (The project owner, 29 December 2026.) It is pushed there and the owner told
+  first; the checks run while they try it. (30 December 2026: "i test first you give it to me and run your test after".)
 - **Not committed:** scans of the CERA bulletin, photographs, chicago-l.org maps, and raw
   downloads (OpenStreetMap extracts, elevation rasters, assessor records) which live in `build/`.
 - **Look:** flat and smooth shading only, no textures on the 3D scene (the start screen's maps

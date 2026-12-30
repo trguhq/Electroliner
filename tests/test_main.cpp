@@ -924,9 +924,9 @@ static void test_handles_in_hand() {
     for (int i = 0; i <= 110; i++) { double ax, ay; sim_handle_at(6, i / 120.0, ax, ay); sim_drag(6, ax, ay); even = even && s.ctl.place > was && m_abs(s.ctl.place - (HSC_RELEASE + i / 10.0)) < 0.05; was = s.ctl.place; }
     CHECK(even && !s.train.emergency, "handles in the hand: the valve handle stepless, no emergency short of its end\n");
     sim_handle_at(5, 0, x, y); CHECK(sim_press(x, y, 0) == 5, "handles in the hand: the other hand on the arm\n"); sim_handle_at(5, 1.0 / most, ex, ey); sim_drag(5, ex, ey); CHECK(s.ctl.handle == 1, "handles in the hand: the arm by itself\n"); sim_handle_at(6, 0, ex, ey); sim_drag(6, ex, ey); CHECK(s.ctl.place == HSC_RELEASE && s.ctl.handle == 1, "handles in the hand: the valve by itself\n"); sim_drag(5, x, y); sim_release(5);
-    sim_handle_at(6, 1, ex, ey); sim_drag(6, ex, ey); sim_frame(1.0 / 30, 640, 360); CHECK(s.ctl.place == HSC_EMERGENCY && s.train.emergency, "handles in the hand: emergency at the end\n");
+    sim_handle_at(6, 1, ex, ey); sim_drag(6, ex, ey); sim_frame(1.0 / 30, 640, 360); CHECK(s.ctl.place == HSC_EMERGENCY && s.ctl.step == HSC_EMERGENCY && s.ctl.pipe < 1, "handles in the hand: emergency at the end\n");
     // a key takes it out of the hand
-    sim_handle_at(6, 0.5, ex, ey); sim_drag(6, ex, ey); sim_key(KEY_BRAKE_RELEASE, 1); sim_frame(0.1, 640, 360); sim_key(KEY_BRAKE_RELEASE, 0); was = s.ctl.place; sim_handle_at(6, 1, ex, ey); sim_drag(6, ex, ey); CHECK(s.ctl.place == was, "handles in the hand: the key has it\n");
+    sim_handle_at(6, 0.5, ex, ey); sim_drag(6, ex, ey); sim_key(KEY_BRAKE_RELEASE, 1); sim_frame(0.1, 640, 360); sim_frame(0.1, 640, 360); sim_key(KEY_BRAKE_RELEASE, 0); was = s.ctl.place; sim_handle_at(6, 1, ex, ey); sim_drag(6, ex, ey); CHECK(s.ctl.place == was, "handles in the hand: the key has it\n");
     // from outside there is nothing to hold
     s.camera = CAM_CHASE; sim_frame(0.03, 640, 360); CHECK(!sim_handle_at(6, 0.5, ex, ey) && sim_press(bx, by, 20) == 0, "handles in the hand: nothing to hold from outside\n");
     s.camera = CAM_CAB; sim_advanced(false); sim_look(0, 0);

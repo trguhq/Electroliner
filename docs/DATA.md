@@ -15472,7 +15472,7 @@ emergency", "the entry into the self lapping zone should be tap only".
   notch of the master controller"). `test_field_shunts` pins it: same 18 points either way, more pull on the last notch at
   80 mph with them, no other notch changed, a run begins without them.
 
-### The Electroliner's cab: the two handles move (30 December 2026; not yet built for the page)
+### The Electroliner's cab: the two handles move (30 December 2026; in 0.3.35)
 
 - The controller's arm and knob are a mesh of their own (`ctlArm`), turned about the boss with the handle's place; a handle for
   the brake valve (`brakeArm`: brass hub, arm, black grip) turns about the valve's top with the handle's travel (`Control::place`).
@@ -15480,7 +15480,7 @@ emergency", "the entry into the self lapping zone should be tap only".
   at the motorman's left to emergency at his right) and the directions. Seen in the render tool at three places
   (`CAB_HANDLES=handle,place` with `CABVIEW`); not yet in a browser.
 
-### Far landmarks: each on its own ground, and no farther than the horizon (30 December 2026; not yet built for the page)
+### Far landmarks: each on its own ground, and no farther than the horizon (30 December 2026; in 0.3.36)
 
 The owner: "how many triangles are dedicated to drawing landmarks in the distance when you're somewhere that in real life they are too far over the horizon to be visible
 (like at edison court or something)"; then "ideally a landmark in the distance should be placed at its true elevation, and only visible as far as some part of it would be
@@ -15510,8 +15510,31 @@ above the horizon".
   what does not from four places by day and after dark. `LMTRIS=s` (render tool) lists which show from a place on the line. Seen in renders from Dempster by day and night and in
   Milwaukee; not in a browser.
 
-### Settings: the names under one heading (30 December 2026; not yet built for the page)
+### Settings: the names under one heading (30 December 2026; in 0.3.36)
 
 The owner: "make 'landmark names' a SUBsection heading for all the names and have Building, Park and cemetery, Station, Switch tower, Water underneath it". Under Display, after Stop areas: the
 heading `set.names`, and the five switches set in under it in that order (the last as "Water body", the owner's second thought). The switches keep their labels' names (`set.names_*`, with new words) and what they store in the browser, so a player's choices hold.
 Translated into the 25 languages (by the same words as before, less "names of"; the heading anew, for any landmark, not buildings only). Seen in Chromium on a desk and a phone both ways, in English and Icelandic.
+
+### The Electroliner's cab: the two handles in the hand (30 December 2026; in 0.3.37)
+
+The owner: "make the very handles of the two controls on the electroliner draggable (for dragging in approximately the correct
+direction) and have that operate the throttle and brake"; asked whether the hand should have a most speed: "let the user move
+it as fast as they can but obviously the throttle will trip etc."
+
+- **What it does:** with the advanced controls, from the motorman's seat of the Electroliner, the mouse's left button or a
+  finger takes hold of the controller's arm or the brake valve's handle, anywhere on what shows of it, and swings it along its
+  travel until it is let go. Two fingers may hold one each. The brake handle stays where it is let go; the arm falls into the
+  notch nearest. With the one lever (the simple controls) the handles only follow it, as before.
+- **How:** `sim_press` says what is under the pointer (5 the arm, 6 the brake handle), `sim_drag` puts the handle where its grip
+  is nearest in the picture to where the pointer pulls it, and `sim_release` lets go (src/sim.cpp, HAND). The arc seen from the
+  seat can have two nearest places, on its near and its far side: a place counts a fifth of the way to it along the arc, so the
+  handle does not leap across. The places go into the same model the keys work (`control_notch_to`, `control_valve_to`): nothing
+  of it is the hand's own.
+- **No rate for the hand:** thrown from off to its last place at a stand, the controller opens the line breaker, as by the keys,
+  and off closes it again. The brake handle pulled to its end is the emergency brake.
+- **Whatever else moves a handle takes it out of the hand:** a key, the emergency brake, a change of ends; so does leaving the seat.
+- **Where they are in the picture:** looking straight ahead the brake handle's socket and arm show at the bottom and the
+  controller's knob beside it; both are whole when the view is turned down about 25 degrees (right button, or a finger).
+- **Tests:** `test_handles_in_hand` in the quick check; `build/test controls` runs it and the controls' own test alone.
+  `CAB_DRAG=what,x,y,...` with CABVIEW in the render tool pulls a handle about and draws it.
