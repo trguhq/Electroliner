@@ -15692,7 +15692,7 @@ from our tracks and its walls 1.5, 4, 6 or 7.5 m from them and 8, 7, 5.5 or 20 m
 **The map's own date** (`start_date`). Where the record gives no year, or the map says the building is later than 1952, its year is the map's, and the rules go on as for a dated one, with the photographs over it (Milwaukee's
 of 1951 too); the table says so ("the year, 1992, is the map's own"), and one it dates to 1952 or before is tagged `written`, not `record`. On the main line 64 go by it (the parking house on Halsted
 Street of 1980, the Sheraton Grand of 1992, Student Center East of 1965, S. R. Crown Hall of 1956) and some 70 come in, most of them large buildings of Milwaukee and of the Great Lakes station that a photograph's verdict had kept
-out (the Auditorium of 1909 and the Arena of 1950, the Safety Building, the Pabst Theater, Turner Hall). Seven of those that go are of 1952 or before by the record (700 Lofts: 1949, the map 2016): the map's year may be
+out (the Auditorium of 1909 and the Arena of 1950, the Safety Building, the Pabst Theater, Turner Hall). Six of those that go are of 1952 or before by the record (700 Lofts: 1949, the map 2016): the map's year may be
 of a conversion there. In Grant Park, whose buildings of 1950 are modelled by hand, the map's date counts for nothing (the ship that is the Columbia Yacht Club's house since the 1980s is "1944").
 
 **Twice on the map.** Where Microsoft's footprints were taken in for want of the map's own (the Evanston line), the map has got many of the same buildings since, and both were drawn: 1,729 of them. Now Microsoft's
