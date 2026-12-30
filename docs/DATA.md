@@ -15366,3 +15366,17 @@ The owner, 29 December, of the lower left gauge of the Electroliner's board: "do
   after about 35 s; a minute's standing leaks 3 lb. A change of ends leaves the reservoir as it is.
 - Not done: the brakes do not weaken when the reservoir is low (it cannot fall under 60 lb); the brake pipe and cylinder
   hands of the duplex gauge are as they were.
+
+### The gauge HUD's own light and its size (29 December 2026; 0.3.32)
+
+The owner, 29 December: "gauge hud should always have a basic illumination not be lit by the interior of the
+electroliner or the cab light. it should be 33% bigger on mobile and 15% bigger on desktop."
+
+- **Its light is its own.** Until 0.3.31 the HUD's board was lit as the cab's is: by the day, after dark by the cab's
+  lamp or the gauges' own, and dark with both off. Now every part of it is drawn in its own colours, unlit
+  (`DRAW_GLOW`): the same by day, at dusk and at one in the morning, whatever the cab's switches do. The cab's own
+  board is lit as before.
+- **Its size.** The plate took 0.30 of the picture's height. Now 0.345 on a desk (15% more) and 0.399 on a phone (33%
+  more); the page says which (`el_gauge_hud` takes the share in thousandths; `gaugeSet`, `web/electroliner.js`), and
+  keeps its notice bar clear by the same figure (`--gs`). On a phone 568 px wide the plate reaches 14 px under the
+  High-vis HUD's panel; on 667 px and wider it stands clear.

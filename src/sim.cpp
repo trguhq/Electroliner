@@ -2237,7 +2237,8 @@ static int BEAM_MODE = 0;                                // 1: the driven train'
 // 7 lb, the horn 1.2 a second, and 3 a minute leak away; a run begins at 93. The gauge shows g->air and the sound is told g->pumpOn.
 const double AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2, AIR_START = 93, AIR_LEAST = 60;
 static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the end of sim_frame
-void sim_gauge_hud(bool on) { GAUGE_HUD = on; }
+static double GAUGE_HUD_SHARE = 0.345;      // how much of the picture's height its plate takes: the page says (0.345 on a desk, 0.399 on a phone: 15 and 33 per cent over the 0.30 it had until 0.3.31; the owner, 29 December 2026)
+void sim_gauge_hud(bool on, double share) { GAUGE_HUD = on; if (share > 0) GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); }
 static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight; }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 void sim_traffic(int level) { cta_traffic(level); }
@@ -4331,7 +4332,7 @@ void sim_draw(int w, int h) {
     if (gauge_hud_shown() && g->meshes.gaugeBoard.id) {
         // The board is the HUD's own (train.h, train_hud_gauge: a square plate, the four gauges of one size on an even square),
         // stood as the cab's board stands, so that the light falls on it as it does there.
-        const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_SHARE = 0.30, GAUGE_HUD_TOP = 0.012, hh = TRAIN_HUD_HALF;
+        const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_TOP = 0.012, hh = TRAIN_HUD_HALF;
         const Placement car = train_body_placement(t, rd, 0);
         auto W = [&](V3 q) { return car.x * q.x + car.y * q.y + car.z * q.z; };
         V3 c, r, u, n; train_cab_board(c, r, u, n);
@@ -4343,7 +4344,9 @@ void sim_draw(int w, int h) {
         envHud[8] = 0; envHud[9] = (float)-(1 - GAUGE_HUD_SHARE - 2 * GAUGE_HUD_TOP);      // (the board's middle that far above the picture's)
         envHud[10] = (float)((farH + nearH) / (nearH - farH)); envHud[14] = (float)(2 * farH * nearH / (nearH - farH));
         gfx_layer(envHud);
-        const int cabF = g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM, dialF = g->gaugeLight || g->cabLight ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM;
+        // Its light is its own and always the same, day and night, whatever the cab's lamp and the gauges' lamps do (the owner, 29 December 2026: "gauge hud should
+        // always have a basic illumination not be lit by the interior of the electroliner or the cab light"): every part is drawn in its own colours, unlit (DRAW_GLOW).
+        const int cabF = DRAW_GLOW, dialF = DRAW_GLOW;
         draw(hv, g->meshes.gaugeBoard, p, false, cabF); draw(hv, g->meshes.hudDials, p, false, dialF);
         double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
         double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);
