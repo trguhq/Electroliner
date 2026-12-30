@@ -1,0 +1,21 @@
+# 30 december 2026
+
+Vanaf versie 0.3.37:
+* een nauwkeuriger model van de rem van de Electroliner met de geavanceerde bediening
+* rem en rijregelaar van de Electroliner aanklikbaar en bewegend
+* de meters van de Electroliner naar keuze in beeld
+
+# 29 december 2026
+
+De versiereeks 0.3.x bevat:
+* boerenland
+* nieuwe geluiden voor de treinen
+* dialoogvensters en hulp in beeld in meerdere talen
+* een verbeterd tracé van het spoor, dat nu klopt met 1950
+* meer gedetailleerde modellen van bekende gebouwen
+* extra wegvoertuigen
+* een vliegende volgcamera, die standaard om de plaats van de bestuurder draait
+* aanklikbare knoppen en schakelaars in de cabine van de Electroliner (rijregelaar en rem nog niet)
+* rem- en tractiesysteem deels nagebootst, met een geavanceerde bediening
+
+Er zitten nog wel wat beeldfouten in die gladgestreken moeten worden.

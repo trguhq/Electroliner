@@ -1614,16 +1614,17 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const look = { yaw: 0, pitch: 0, drag: null };
   resetLook = () => { look.yaw = look.pitch = 0; };      // a new run starts looking ahead (the simulator resets its own camera in el_configure)
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  const holds = new Map();      // what of the Electroliner's cab each button or finger that is down has hold of (below): it does not turn the view as well
   canvas.addEventListener('pointerdown', (e) => { if (e.button === 2 || e.pointerType === 'touch') { look.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', (e) => {
-    if (!look.drag) return;
+    if (!look.drag || holds.has(e.pointerId)) return;
     let mx = e.clientX - look.drag[0], my = e.clientY - look.drag[1]; if (turned) [mx, my] = [my, -mx];       // (the page turned on its side: so is the finger's path)
     look.yaw += mx * 0.0035; look.pitch = Math.max(-1.45, Math.min(1.45, look.pitch - my * 0.0035));
     look.drag = [e.clientX, e.clientY];
     wasm.el_look(look.yaw, look.pitch);
   });
-  canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
-  canvas.addEventListener('pointercancel', () => { look.drag = null; });
+  canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || (e.pointerType === 'touch' && !holds.has(e.pointerId))) look.drag = null; });
+  canvas.addEventListener('pointercancel', (e) => { if (!holds.has(e.pointerId)) look.drag = null; });
   canvas.addEventListener('dblclick', () => { if (touchy && performance.now() - tap.hit > 900) { look.yaw = look.pitch = 0; if (flying()) wasm.el_key(20, 1); wasm.el_look(0, 0); } });       // two taps: look ahead again (the flying camera: at the train); not two taps on the cab light's switch, on and off again
   // (0.3.23: the Electroliner's cab has three more controls that work, by a click or a tap on the thing itself and by nothing
   // else: the switch lettered GAGE LT. (the gauges' lamps, lit when a run begins), the toggle of the box lettered FAN, and the
@@ -1639,14 +1640,22 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     return [(px - lx) * k, (py - ly) * k, k];
   };
   const inCab = () => !!run && !run.cam && !!wasm && !loadingUp() && !menu.open && !dlg.open;
-  const tap = { id: -1, x: 0, y: 0, t: 0, hit: 0, held: false };
+  // (0.3.37: and its two handles, the controller's arm and the brake valve's: with the advanced controls the mouse or a finger
+  // takes hold of either and swings it, as fast as it likes, a finger to each if there are two. el_press says 5 or 6 then,
+  // el_drag moves it with the pointer, el_release lets it go.)
+  const HANDLE = 5, tap = { id: -1, x: 0, y: 0, t: 0, hit: 0 };
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     tap.id = e.pointerId; tap.x = e.clientX; tap.y = e.clientY; tap.t = performance.now();
     // (the push button lettered SIGNAL is not turned but held: its buzzer sounds from the press until the button or finger is lifted)
-    if (inCab() && wasm.el_press) { const [x, y, k] = viewPx(e); if (wasm.el_press(x, y, (e.pointerType === 'mouse' ? 3 : 20) * k)) { tap.held = true; tap.hit = performance.now(); } }
+    if (inCab() && wasm.el_press) {
+      const [x, y, k] = viewPx(e), what = wasm.el_press(x, y, (e.pointerType === 'mouse' ? 3 : 20) * k);
+      if (what) { holds.set(e.pointerId, what); tap.hit = performance.now(); }
+      if (what >= HANDLE) { canvas.setPointerCapture(e.pointerId); look.drag = null; if (e.pointerType === 'mouse') canvas.style.cursor = 'grabbing'; }
+    }
   });
-  const letGo = (e) => { if (tap.held && e.pointerId === tap.id) { tap.held = false; if (wasm && wasm.el_release) wasm.el_release(); } };
+  canvas.addEventListener('pointermove', (e) => { const what = holds.get(e.pointerId); if (what >= HANDLE && wasm) { const [x, y] = viewPx(e); wasm.el_drag(what, x, y); } });
+  const letGo = (e) => { const what = holds.get(e.pointerId); if (!what) return; holds.delete(e.pointerId); if (wasm && wasm.el_release) wasm.el_release(what); if (what >= HANDLE) { tap.hit = performance.now(); canvas.style.cursor = ''; } };
   canvas.addEventListener('pointerup', letGo); canvas.addEventListener('pointercancel', letGo);
   canvas.addEventListener('pointerup', (e) => {
     if (e.pointerId !== tap.id) return;
@@ -1656,8 +1665,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (wasm.el_tap(x, y, (e.pointerType === 'mouse' ? 3 : 20) * k)) tap.hit = performance.now();
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || look.drag) return;
-    const [x, y, k] = viewPx(e); canvas.style.cursor = inCab() && wasm.el_over && wasm.el_over(x, y, 3 * k) ? 'pointer' : '';
+    if (e.pointerType !== 'mouse' || look.drag || holds.size) return;
+    const [x, y, k] = viewPx(e), what = inCab() && wasm.el_over ? wasm.el_over(x, y, 3 * k) : 0; canvas.style.cursor = what >= HANDLE ? 'grab' : what ? 'pointer' : '';
   });
   let cabLit = null;      // the pad's lamp button is lit while the light is (whatever turned it)
   const lightShown = () => { const on = inCab() && !!wasm.el_cab_light && wasm.el_cab_light() > 0; if (on !== cabLit) { cabLit = on; $('padlight').classList.toggle('lit', on); } };
