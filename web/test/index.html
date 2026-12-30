@@ -344,10 +344,10 @@
   #update.on ~ #order { top: 64px; }
   body.phone #order { left: 8px; right: auto; top: 8px; margin: 0; max-width: calc(100% - 290px); font-size: 16px; }
   body.phone #update.on ~ #order { top: 74px; }
-  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, a square 0.30 of the picture's height
+  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, a square --gs of the picture's height (electroliner.js, gaugeSet)
      (src/sim.cpp, GAUGE_HUD_SHARE): the notice bar goes under it, and on a phone ends short of it */
-  body.gauges:not(.phone) #order { top: calc(31.2vh + 12px); }
-  body.phone.gauges #order { max-width: min(calc(100% - 290px), calc(50% - 0.15 * var(--sh, 100vh) - 14px)); }
+  body.gauges:not(.phone) #order { top: calc((var(--gs, 0.345) + 0.025) * 100vh + 10px); }
+  body.phone.gauges #order { max-width: min(calc(100% - 290px), calc(50% - (var(--gs, 0.399) / 2 + 0.012) * var(--sh, 100vh) - 14px)); }
   body.phone #update .re { padding: 10px 18px; font-size: 17px; }
   body.phone #update .x { width: 40px; height: 40px; font-size: 28px; }
   #pick { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 50; }
@@ -449,7 +449,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-29T23:32:16Z" data-wasm-bytes="32621770"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-29T23:59:37Z" data-wasm-bytes="32621911"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -556,14 +556,14 @@
 </div>
 </div>
 <script>Words.fill();</script>
-<script src="music_hymns.js?v=0.3.31"></script>
-<script src="music_orch.js?v=0.3.31"></script>
-<script src="music.js?v=0.3.31"></script>
-<script src="phonograph.js?v=0.3.31"></script>
-<script src="title_music.js?v=0.3.31"></script>
-<script src="menu_music.js?v=0.3.31"></script>
-<script src="daisy_music.js?v=0.3.31"></script>
-<script src="sound.js?v=0.3.31"></script>
-<script src="electroliner.js?v=0.3.31"></script>
+<script src="music_hymns.js?v=0.3.32"></script>
+<script src="music_orch.js?v=0.3.32"></script>
+<script src="music.js?v=0.3.32"></script>
+<script src="phonograph.js?v=0.3.32"></script>
+<script src="title_music.js?v=0.3.32"></script>
+<script src="menu_music.js?v=0.3.32"></script>
+<script src="daisy_music.js?v=0.3.32"></script>
+<script src="sound.js?v=0.3.32"></script>
+<script src="electroliner.js?v=0.3.32"></script>
 </body>
 </html>

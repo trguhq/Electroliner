@@ -1266,10 +1266,13 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
   ];
   const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
-  toSim('el_gauge_hud', view.gauges ? 1 : 0);
+  // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
+  // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html)
+  const gaugeSet = () => { const share = document.body.classList.contains('phone') ? 0.399 : 0.345; document.body.style.setProperty('--gs', String(share)); toSim('el_gauge_hud', view.gauges ? Math.round(share * 1000) : 0); };
+  gaugeSet();
   const setView = (k) => {
     if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
-    if (k === 'gauges') { view.gauges = !view.gauges; toSim('el_gauge_hud', view.gauges ? 1 : 0); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
+    if (k === 'gauges') { view.gauges = !view.gauges; gaugeSet(); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
     else if (k === 'hud') view.hud = !view.hud; else if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
     try {                                                     // (kept only once chosen: until then the defaults hold, and a phone has its own)
       if (k === 'hud') localStorage.setItem('electroliner.hud', view.hud ? '1' : '0');
@@ -1507,7 +1510,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
     // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
     const ps = Math.round(Math.max(44, Math.min(56, (W - 578) / 4))); $('pad').style.setProperty('--ps', ps + 'px');
-    document.body.style.setProperty('--sh', H + 'px');      // (the picture's height as it is laid out: index.html, the notice bar beside the gauge HUD)
+    document.body.style.setProperty('--sh', H + 'px'); if (typeof gaugeSet === 'function') gaugeSet();      // (a phone's gauge HUD is larger: known once the layout says it is a phone)
+         // (the picture's height as it is laid out: index.html, the notice bar beside the gauge HUD)
     const padL = 14 + 4 * (ps + 8) - 8, padR = W - (document.body.classList.contains('adv') ? 314 : 244);
     $('hud').style.setProperty('--hx', Math.round((padL + padR) / 2) + 'px'); $('hud').style.setProperty('--hw', Math.max(120, padR - padL - 6) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
