@@ -315,24 +315,24 @@
  {
   "rank": 7,
   "name": "Abbott Laboratories North Chicago plant",
-  "made_by": "B",
+  "made_by": "A",
   "name_today": "AbbVie / Abbott North Chicago campus (largely rebuilt)",
   "address": "14th St and Sheridan Rd, North Chicago IL",
   "lat": 42.3333,
-  "lon": -87.837,
-  "coord_basis": "OSM building ways 1270302417 / 1270302413 (present buildings on the 1920s site)",
+  "lon": -87.8365,
+  "coord_basis": "the middle of the works on the 1946 air photograph (Illinois State Geological Survey, IL_Lake_1946), which lies within 3 m of our tracks beside it",
   "year": 1920,
   "demolished": null,
-  "height_m": 22,
-  "top_m": 45,
-  "storeys": 5,
+  "height_m": 16,
+  "top_m": 19,
+  "storeys": 4,
   "plan": {
-   "ew_m": 250,
-   "ns_m": 300,
-   "shape": "block of multi-storey lab/manufacturing buildings",
-   "note": "campus extent estimated; storeys, heights and chimney ESTIMATED. First buildings 1920, headquarters moved here 1925."
+   "ew_m": 370,
+   "ns_m": 262,
+   "shape": "some thirty blocks in rows between the C&NW and the line along the lake, on both sides of 14th Street",
+   "note": "TRACED from the air photograph of 1946; heights ESTIMATED from the shadows on it (one storey 5 to 6 m, the tall block and the house by the yard 16 m). No chimney is to be made out on it, nor its shadow. Until 0.3.41 one box of 250 by 300 m, which lay across the C&NW main line."
   },
-  "description": "Tight group of 4-6 storey buff/red brick and concrete-frame daylight factory buildings with big steel windows, flat roofs, roof water tanks and a power-house chimney (est. 45 m). East of the C&NW; rises over the houses of North Chicago as seen from the train.",
+  "description": "Rows of one- and two-storey works and laboratories in brick, a four-storey block among them, long store houses to the north and south; the first of 1920, the head office here from 1925. East of the C&NW, beyond the houses of North Chicago as seen from the train.",
   "side_of_track": "east",
   "distance_m": 710,
   "confidence": 3,
@@ -344,23 +344,353 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 22.0,
-    "ew_m": 250.0,
-    "ns_m": 300.0,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 6,
+    "ew_m": 79.3,
+    "ns_m": 20.0,
+    "offset_east_m": -7.0,
+    "offset_south_m": -116.7,
     "shape": "box",
-    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+    "note": "north of 14th Street: warehouse"
    },
    {
-    "from_m": 22.0,
-    "to_m": 45.0,
-    "ew_m": 55.0,
-    "ns_m": 55.0,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 128.3,
+    "ns_m": 22.3,
+    "offset_east_m": 17.5,
+    "offset_south_m": -82.8,
     "shape": "box",
-    "note": "tower, cupola or chimney [form estimated]"
+    "note": "north of 14th Street: warehouse"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 16.7,
+    "ns_m": 55.0,
+    "offset_east_m": -113.3,
+    "offset_south_m": -10.8,
+    "shape": "box",
+    "note": "office"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 12.3,
+    "ns_m": 10.0,
+    "offset_east_m": -98.8,
+    "offset_south_m": -33.3,
+    "shape": "box",
+    "note": "office, north wing"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 11.7,
+    "ns_m": 11.7,
+    "offset_east_m": -99.2,
+    "offset_south_m": 10.8,
+    "shape": "box",
+    "note": "office, south wing"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8.5,
+    "ew_m": 48.7,
+    "ns_m": 63.3,
+    "offset_east_m": -50.3,
+    "offset_south_m": -5.0,
+    "shape": "box",
+    "note": "works, two long skylights"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 61.3,
+    "ns_m": 63.3,
+    "offset_east_m": 6.7,
+    "offset_south_m": -5.0,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 10,
+    "to_m": 12.5,
+    "ew_m": 15.0,
+    "ns_m": 53.3,
+    "offset_east_m": 10.8,
+    "offset_south_m": -3.3,
+    "shape": "box",
+    "note": "its roof monitor"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 57.3,
+    "ns_m": 37.3,
+    "offset_east_m": -21.3,
+    "offset_south_m": 55.3,
+    "shape": "box",
+    "note": "the tall block"
+   },
+   {
+    "from_m": 16,
+    "to_m": 19,
+    "ew_m": 10.7,
+    "ns_m": 8.7,
+    "offset_east_m": -21.3,
+    "offset_south_m": 49.7,
+    "shape": "box",
+    "note": "its penthouse"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 43.3,
+    "ns_m": 20.0,
+    "offset_east_m": -135.0,
+    "offset_south_m": 45.0,
+    "shape": "box",
+    "note": "laboratory"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 21.7,
+    "ns_m": 20.0,
+    "offset_east_m": -137.5,
+    "offset_south_m": 65.0,
+    "shape": "box",
+    "note": "laboratory, south wing"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 39.3,
+    "ns_m": 14.0,
+    "offset_east_m": -85.3,
+    "offset_south_m": 50.3,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 37.3,
+    "ns_m": 15.0,
+    "offset_east_m": -82.0,
+    "offset_south_m": 67.5,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 39.0,
+    "ns_m": 21.0,
+    "offset_east_m": -84.5,
+    "offset_south_m": 90.5,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 52.0,
+    "ns_m": 30.0,
+    "offset_east_m": 34.7,
+    "offset_south_m": 93.3,
+    "shape": "box",
+    "note": "store"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 46.3,
+    "ns_m": 17.3,
+    "offset_east_m": 31.8,
+    "offset_south_m": 122.0,
+    "shape": "box",
+    "note": "store"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 35.0,
+    "ns_m": 13.3,
+    "offset_east_m": -85.8,
+    "offset_south_m": 128.3,
+    "shape": "box",
+    "note": "store"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.5,
+    "ew_m": 31.8,
+    "ns_m": 15.0,
+    "offset_east_m": 64.2,
+    "offset_south_m": -43.2,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.5,
+    "ew_m": 26.4,
+    "ns_m": 14.5,
+    "offset_east_m": 98.2,
+    "offset_south_m": -42.9,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.5,
+    "ew_m": 25.9,
+    "ns_m": 9.1,
+    "offset_east_m": 130.3,
+    "offset_south_m": -45.7,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 11.8,
+    "ns_m": 19.1,
+    "offset_east_m": 57.3,
+    "offset_south_m": -7.5,
+    "shape": "box",
+    "note": "the tall house by the yard"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 11.4,
+    "ns_m": 19.5,
+    "offset_east_m": 72.1,
+    "offset_south_m": -20.9,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 5.5,
+    "ns_m": 11.8,
+    "offset_east_m": 75.1,
+    "offset_south_m": -4.3,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 10.0,
+    "ns_m": 33.2,
+    "offset_east_m": 89.2,
+    "offset_south_m": -14.5,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 10.2,
+    "ns_m": 33.2,
+    "offset_east_m": 105.9,
+    "offset_south_m": -14.5,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 6.4,
+    "ns_m": 21.8,
+    "offset_east_m": 120.1,
+    "offset_south_m": -19.8,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 13.2,
+    "ns_m": 9.5,
+    "offset_east_m": 133.0,
+    "offset_south_m": -25.9,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 13.6,
+    "ns_m": 5.5,
+    "offset_east_m": 133.2,
+    "offset_south_m": -37.0,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 37.7,
+    "ns_m": 16.4,
+    "offset_east_m": 66.2,
+    "offset_south_m": 16.6,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 24.1,
+    "ns_m": 9.1,
+    "offset_east_m": 98.0,
+    "offset_south_m": 11.2,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 25.9,
+    "ns_m": 19.1,
+    "offset_east_m": 64.8,
+    "offset_south_m": 44.3,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 12.3,
+    "ns_m": 20.0,
+    "offset_east_m": 91.7,
+    "offset_south_m": 40.2,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 26.4,
+    "ns_m": 14.5,
+    "offset_east_m": 30.5,
+    "offset_south_m": 43.0,
+    "shape": "box",
+    "note": "works"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 10.5,
+    "ns_m": 10.5,
+    "offset_east_m": 130.2,
+    "offset_south_m": -15.0,
+    "shape": "cylinder",
+    "note": "a round tank"
    }
   ],
   "colours": {

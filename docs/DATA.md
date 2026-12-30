@@ -15704,3 +15704,22 @@ the file's outlines (361 with the corrections made since), 151 outlines of the m
 stand-ins gave way; 240 outlines are set back, 128 of them the map's own that stand; 884 lines more in the table say what is left out and why (250 nearer than 3 m to a track on the ground, 183 by the North Shore's own, 180 by
 the 'L', 70 without a year). No wall is nearer than 2.9 m to a track of the 'L', none of the file's stands in a street. On the Evanston line 142 more by the distances and 1,729 doubles fewer. What was corrected after
 that trial (the five more, the hospital, which is a landmark now, the wholes and their parts, the photograph of 1951) was run by itself only.
+
+## No landmark in a train's way (0.3.41)
+
+The owner found St. Joseph's Church (Orleans Street) standing in one of the 'L's tracks. Its place is the mapped one; the four tracks as they are drawn
+spread some metres farther west in the bend there than the real structure did, so that the outer one, our southbound track, ran past the very end of the
+apse and through the low sacristy round it.
+
+- **One rule for all** (`tools/build_skyline.py`, `clear_of_tracks`): a church is now moved clear of the tracks as a building of the kit is, by its plan,
+  and the rule sees every track of the 'L' on steel, side tracks and stubs too, not only our own. St. Joseph's went 5.3 m west (`track_clear_m` 2.8 in its
+  record in place of the 3.6 m of the rule, so that its tower keeps off Orleans Street), the Exhibitors Building 3.3 m from the North Water Street stub.
+- **Tried on every landmark** (`./build/test l`, part of the quick check): each as it is drawn near, corner by corner, against the room a car takes on
+  every track, 1.7 m to a side from 0.4 to 4 m over the rails. The tracks may run into the train sheds of LaSalle Street and Dearborn Stations and the
+  shops at Wilson Avenue, Skokie and Harrison Street, and a works' own spur may end in it. Until now 13 of the 342 stood in the way.
+- **Also put right by it:** Abbott Laboratories (one box of 250 by 300 m, over the C&NW's main line) is drawn as its thirty-odd blocks, TRACED from the
+  air photograph of 1946, heights ESTIMATED from the shadows, no chimney since none is to be seen; the Kenosha gas holders beside the C&NW's Harvard
+  branch and not on it (their place is good to 60 m only); the corner of Nash's south-east block 4 m farther in; Elevator E's work house 1.2 m; the
+  tannery's covered bridge and the Art Institute's hall over the Illinois Central high enough for a train under them.
+- The title's pictures are asked for by what is in them (`tools/languages.py`, `build`; 0.3.40): the host lets a browser keep a picture for four hours,
+  and 0.3.39 came up with the new script laid over the old title.

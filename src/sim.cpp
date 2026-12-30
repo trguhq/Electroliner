@@ -2245,7 +2245,7 @@ static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 // Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
 // written to while the graphics card may still be drawing the frame before from it.
-static bool SMOKE_ON = true; static int SMOKE_DRAWN = 0;
+static bool SMOKE_ON = true; static int SMOKE_DRAWN = 0, SMOKE_RING[3];
 void sim_smoke(bool on) { SMOKE_ON = on; }
 int sim_smoke_drawn() { return SMOKE_DRAWN; }
 Wind sim_wind(V3 at) { const double loop = 15700, terminal = -113000; return smoke_wind(m_clamp((loop - at.z) / (loop - terminal), 0, 1), g->year, g->dayOfYear, g->clock); }      // (z of the Loop and of Milwaukee's terminal)
@@ -2335,6 +2335,7 @@ static int freight_meshes_held();
 static void cnw_rakes_free(int k);
 int sim_mesh_count() {
     int n = world_mesh_count(g->world) + freight_meshes_held();
+    for (int k = 0; k < 3; k++) n += SMOKE_RING[k] != 0;      // (made at the first puff in sight, and kept)
     for (int b = 0; b < g->nsky; b++) n += g->skyClose[b].id != 0;
     if (!quality().landmarksHeld) for (int b = 0; b < g->nsky; b++) n += (g->skyNear[b].id != 0) + (g->skySee[b].id != 0) + (g->skyIn[b].id != 0);
     return n;
@@ -3175,7 +3176,7 @@ static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blen
 }
 static void smoke_draw(const View& v) {
     SMOKE_DRAWN = 0; if (!SMOKE_ON || g->alone || !smoke_stacks()) return;
-    static int ring[3], turn; static GpuVertex* room;
+    static int turn; static GpuVertex* room; int* const ring = SMOKE_RING;
     if (!room) {
         room = (GpuVertex*)el_alloc(sizeof(GpuVertex) * (usize)(SMOKE_PUFFS * SMOKE_PUFF_V)); u32* idx = (u32*)el_alloc(sizeof(u32) * (usize)(SMOKE_PUFFS * SMOKE_PUFF_I)); smoke_indices(idx);
         for (int k = 0; k < 3; k++) { ring[k] = gfx_mesh_room(SMOKE_PUFFS * SMOKE_PUFF_V, SMOKE_PUFFS * SMOKE_PUFF_I); gfx_mesh_fill(ring[k], 0, room, 0, 0, idx, SMOKE_PUFFS * SMOKE_PUFF_I); }

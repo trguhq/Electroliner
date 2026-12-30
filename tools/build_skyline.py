@@ -40,8 +40,20 @@ left = np.minimum(trk[:, 3], np.where(trk[:, :3] < 900, trk[:, :3], 0).min(1))
 src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
 i0 = src.index('static const float alt[]'); av = np.array(re.findall(r'-?\d+\.\d+', src[i0:src.index('};', i0)]), float).reshape(-1, 3)[:, [0, 2]]      # the southbound line round the Loop
 KIT_CLEAR = 3.6      # (a building of the kit is placed by its measured outline: it is moved only where it would stand in the 'L' structure as drawn, 3.6 m from a track's middle)
-def clear_of_tracks(x, z, tiers, outline=None):
-    moved = 0.0; CLEAR = KIT_CLEAR if outline else globals()['CLEAR']
+# The other tracks of the 'L' on its steel, its branches, stubs and curves (src/gen/branches.cpp), a point every two metres with its direction. The shops and
+# stations the tracks run into stay where they are.
+_rail = [(float(a), float(c), int(n), int(k)) for a, c, _, n, _, k in re.findall(r'\{(-?[\d.]+)f?, ?(-?[\d.]+)f?, ?(-?[\d.]+)f?, ?(-?\d+), ?(-?\d+), ?(\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())]
+steel = []
+for a, c, n, k in _rail:
+    if n < 0 or not k & 1 or k & 8192: continue
+    d = np.array([_rail[n][0] - a, _rail[n][1] - c]); l = float(np.hypot(*d))
+    if l > 0.1: steel += [(a + d[0] * f, c + d[1] * f, d[0] / l, d[1] / l) for f in np.arange(0, l, 2.0) / l]
+steel = np.array(steel)
+TRACKS_RUN_IN = re.compile(r'\bshops\b|train shed|station', re.I)
+def edges(q, step=1.5):      # the points of a plan's edge, closed, and between its corners
+    q = np.asarray(q, float); return [tuple(a_ + (b_ - a_) * t_) for a_, b_ in zip(q, np.roll(q, -1, axis=0)) for t_ in np.linspace(0, 1, max(1, int(np.hypot(*(b_ - a_)) / step)), endpoint=False)]
+def clear_of_tracks(x, z, tiers, outline=None, name='', clear=KIT_CLEAR):
+    moved = 0.0; CLEAR = clear if outline else globals()['CLEAR']
     for _ in range(4):
         pts = [(x + e, z + s) for e, s in outline] if outline else []
         for t in [] if outline else tiers:
@@ -61,13 +73,20 @@ def clear_of_tracks(x, z, tiers, outline=None):
             j = int(dmin.argmin()); a = av[ka[j]]; ta = av[min(ka[j] + 1, len(av) - 1)] - av[max(ka[j] - 1, 0)]; ta /= np.linalg.norm(ta); ra = np.array([-ta[1], ta[0]])
             sd = 1.0 if (np.array([x, z]) - a) @ ra > 0 else -1.0
             worst, push = CLEAR - ((pts - a) @ ra * sd).min(), ra * sd
+        if outline and not TRACKS_RUN_IN.search(name):
+            by = steel[np.hypot(steel[:, 0] - x, steel[:, 1] - z) < np.hypot(*(pts - [x, z]).T).max() + CLEAR + 1]
+            if len(by):
+                da = np.hypot(pts[:, None, 0] - by[None, :, 0], pts[:, None, 1] - by[None, :, 1]); j, ka = np.unravel_index(int(da.argmin()), da.shape)
+                if da[j, ka] < CLEAR:
+                    a = by[ka, :2]; ra = np.array([-by[ka, 3], by[ka, 2]]); sd = 1.0 if (np.array([x, z]) - a) @ ra > 0 else -1.0; need = CLEAR - ((pts - a) @ ra * sd)[np.hypot(*(pts - a).T) < 15].min()
+                    if need > worst: worst, push = need, ra * sd
         if push is None or worst < 0.05: break
         x += push[0] * (worst + 0.3); z += push[1] * (worst + 0.3); moved += worst + 0.3
     return x, z, moved
 # The landmark churches modelled in full (tools/churches.py, src/church.cpp): one tier of shape "church" in place of the
 # record's tiers, at the body's centre and as large as its plan, which the model fills from its particulars
 CHMODEL = churches.models(ROOT)
-def church_plan(m):
+def church_plan(m, points=False):
     # the plan's extent east and south of the body's centre (the body, apse, transept, towers and portico)
     fb = math.radians(m['front']); a = (math.sin(fb), -math.cos(fb)); n = (-a[1], a[0])      # (n: to the right looking out of the front, x east and z south)
     bd = m['body']; pts = []
@@ -104,8 +123,12 @@ def church_plan(m):
         t = m['transept']
         for su in (-1, 1):
             for sv in (-1, 1): at(t['u'] + su * (t['depth'] / 2 + t['wing']), sv * t['span'] / 2)
+    if points: return pts
     xs = [p[0] for p in pts]; zs = [p[1] for p in pts]
     return (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2, max(xs) - min(xs), max(zs) - min(zs)
+def around(pts):      # the line round a set of points
+    from scipy.spatial import ConvexHull
+    q = np.array(pts, float); return q[ConvexHull(q).vertices]
 # Shop windows along the street under a band course (src/skyline.cpp) belong to a business building: a hotel, an office block, a
 # theatre, a store. Until 0.3.8 every landmark over 12 m high that is drawn from its tiers had them, schools, churches and power
 # stations too, and from the train their ground floors were a black band (the owner, 29 December 2026, of the high school near
@@ -124,7 +147,7 @@ for bi, b in enumerate(data):
         # record's place) and as large as its plan, which the model fills from its own particulars; laid out on the street
         # grid, whose east axis lies grid_deg north of the frame's (its outline on OpenStreetMap). It too stands clear of the tracks.
         md = b['model']
-        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9], b.get('outline'))
+        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9], b.get('outline'), b['name'])
         if moved > 0.5: print('  moved %.1f m clear of the tracks: %s' % (moved, b['name'][:50]))
         top = max(float(t['to_m']) for t in b['tiers'])
         rows.append((x, z, 0.0, top, float(md['plan_m'][0]), float(md['plan_m'][1]), SHAPES['model'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))
@@ -135,6 +158,10 @@ for bi, b in enumerate(data):
         m = CHMODEL[b['name']]; ox, oz = m.get('centre_offset_m', [0, 0])
         top = max(float(t['to_m']) for t in b['tiers'])
         walls = col(m['colours']['walls'])
+        # clear of the tracks as the kit's buildings are (until 0.3.41 the churches were not: St. Joseph's sacristy stood in the 'L's outer track, which
+        # as it is drawn lies some metres west of the real one in the bend there; the owner, 30 December 2026)
+        x, z, moved = clear_of_tracks(x + ox, z + oz, None, edges(around(church_plan(m, True))), b['name'], m.get('track_clear_m', KIT_CLEAR)); x -= ox; z -= oz      # (track_clear_m: nearer, where a street lies on its other side)
+        if moved > 0.5: print('  moved %.1f m clear of the tracks: %s' % (moved, b['name'][:50]))
         rows.append((x + ox, z + oz, 0.0, top, 0, 0, SHAPES['church'], bi, walls, 0))      # (its plan's size below, from the model)
         cx, cz, ew, ns = church_plan(m)
         rows[-1] = (x + ox, z + oz, 0.0, top, ew, ns, SHAPES['church'], bi, walls, 0)
