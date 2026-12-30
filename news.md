@@ -1,6 +1,8 @@
 # December 30, 2026
 
 As of version 0.3.37:
+* ui refinements
+* over 100 new landmark buildings
 * more accurate model of Electroliner brake in advanced mode
 * brake and throttle of Electoliner clickable and animated
 * gauges OSD option for Electroliner
