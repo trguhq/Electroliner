@@ -179,16 +179,19 @@ extern const Placard PLACARDS[] = {
   {"Evanston south standpipe", -2562.6f, -1131.4f, 31.4f, 2, 0},
   {"333 North Michigan Avenue", 4081.8f, 14644.6f, 121.4f, 2, 0},
   {"Allerton Hotel", 4119.3f, 13823.3f, 103.6f, 2, 0},
+  {"Arcadia Gardens roller rink", 1418.9f, 6304.4f, 18.1f, 2, 0},
   {"A&P Bakery", -19646.5f, -109690.1f, 24.8f, 2, 0},
   {"Berger Bedding Company", -20195.6f, -111957.1f, 28.4f, 2, 0},
   {"Black Cat Hosiery Mill", -13586.0f, -62280.4f, 30.4f, 2, 0},
   {"Boston Store", -20060.6f, -113133.3f, 55.6f, 2, 0},
+  {"Brooks Building", 3205.4f, 15746.5f, 64.1f, 2, 0},
   {"Builders Building", 3333.1f, 14788.8f, 96.4f, 2, 0},
   {"Carlson Building", -570.2f, -3128.2f, 39.9f, 2, 0},
   {"Carson Pirie Scott & Co.", 3828.7f, 15347.0f, 75.4f, 2, 0},
   {"Chase Yard Roundhouse", -20226.3f, -108123.9f, 33.0f, 2, 0},
   {"Chicago Hardware Foundry", -14414.7f, -32884.3f, 17.5f, 2, 0},
   {"Chicago Theatre", 3825.7f, 14910.9f, 36.1f, 2, 0},
+  {"Clifton Substation", 1298.2f, 6408.1f, 10.6f, 2, 0},
   {"Coca-Cola Building", 3914.0f, 17182.5f, 52.6f, 2, 0},
   {"Comiskey Park", 3287.8f, 20854.8f, 46.0f, 2, 0},
   {"Cooper's, Inc.", -13575.4f, -62339.4f, 30.1f, 2, 0},
@@ -212,6 +215,7 @@ extern const Placard PLACARDS[] = {
   {"Hibbard, Spencer, Bartlett & Co.", -2708.7f, -71.5f, 43.0f, 2, 0},
   {"Holeproof Hosiery Co.", -20185.7f, -112771.2f, 45.9f, 2, 0},
   {"House of Providence", 3024.8f, 13002.8f, 27.6f, 2, 0},
+  {"\"I AM\" Temple", 3323.9f, 15126.2f, 67.2f, 2, 0},
   {"Kimball Building", 3884.3f, 15735.8f, 75.0f, 2, 0},
   {"Kunzelmann-Esser Furniture Co.", -20432.5f, -110294.3f, 36.5f, 2, 0},
   {"Lake Bluff station", -14334.1f, -28890.6f, 11.4f, 2, 0},
@@ -383,4 +387,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 379;
+extern const int NPLACARDS = 383;

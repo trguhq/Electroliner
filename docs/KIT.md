@@ -89,7 +89,7 @@ Each `{"k": kind, ...}`. Those on a wall say `"on": ["mass id", "E"]` and `s` = 
 - `clock`: on, s, y, d, lit, form "wall" or "bracket". `marquee`: on, s0, s1, y, h, out, col, text, lit. `canopy`: on, s0, s1, y, out, col.
 - `arch` (a great entrance or window): on, s, w, y0, y1, form ("round", "pointed", "flat"), deep, col, fill ("door", "glass", "open", "dark"). `panel`: on, s0, s1, y0, y1, out, col. `columns`: on, s0, s1, n, d, y0, y1, out, order.
   `pediment`: on, s0, s1, y, h, out, col. `rail` (a balustrade): on, s0, s1, y, h, col. `escape` (a fire escape): on, s, w, y0, y1, step (floor height).
-- `spire`, `dome`, `lantern`: x, z, y0, y1, d, sides (4, 8, 16), col. `urn`, `finial`, `statue`, `cross`, `flagpole`: x, z, y, h, col. `box`: rect, y0, y1, col (lift houses and the like).
+- `spire`, `dome`, `lantern`: x, z, y0, y1, d, sides (4, 8, 16), col; a lantern with `open`: seen through between its columns, that thick, a pier at each quarter. `urn`, `finial`, `statue`, `cross`, `flagpole`: x, z, y, h, col. `box`: rect, y0, y1, col (lift houses and the like).
 - `bridge`: a covered way: from [x,z], to [x,z], y0, y1, w, col. `platform_canopy`: rect, y (eaves), rise, col, posts (how many).
 
 A block that starts over the ground and does not stand on others all round (on columns, on legs, over a walk) is closed beneath by itself.

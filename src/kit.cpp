@@ -536,7 +536,19 @@ void thing(MeshBuilder& mb, const KitThing& t) {
         } break; }
     case KT_SPIRE: drum(mb, v[0], v[1], v[4] / 2 * (t.n == 4 ? 1.41421356 : 1.0), 0, t.n ? t.n : 8, v[2], v[3], c, false, t.n == 4 ? PI / 4 : PI / (t.n ? t.n : 8)); break;      // x, z, y0, y1, d
     case KT_DOME: { const int n = t.n > 4 ? (far ? 8 : t.n) : R + 2, L = far ? 3 : close ? 6 : 4; for (int k = 0; k < L; k++) { const double a = PI / 2 * k / L, b = PI / 2 * (k + 1) / L; drum(mb, v[0], v[1], v[4] / 2 * m_cos(a), k + 1 == L ? 0 : v[4] / 2 * m_cos(b), n, v[2] + (v[3] - v[2]) * m_sin(a), v[2] + (v[3] - v[2]) * m_sin(b), k % 2 && close ? scale(c, 0.97) : c, false); } break; }
-    case KT_LANTERN: { const int n = t.n ? t.n : 8; const double r = v[4] / 2 * (n == 4 ? 1.41421356 : 1.0), tu = n == 4 ? PI / 4 : PI / n; drum(mb, v[0], v[1], r, r, n, v[2], v[3], c, true, tu); if (!far) { drum(mb, v[0], v[1], r * 1.1, r * 1.1, n, v[3] - 0.25, v[3], c, true, tu); for (int k = 0; k < n; k++) { const double a = tu + 2 * PI * (k + 0.5) / n, ap = r * m_cos(PI / n), hw = r * m_sin(PI / n) * 0.55; const Wall q = {P(v[0] + ap * m_cos(a), v[1] + ap * m_sin(a), 0), H(m_sin(a), -m_cos(a)), H(m_cos(a), m_sin(a)), 1}; laid(mb, q, -hw, hw, v[2] + (v[3] - v[2]) * 0.18, v[3] - (v[3] - v[2]) * 0.2, 0, 1, 1, 1, glass(KIT_DARK, FID, k, 0)); } } break; }
+    case KT_LANTERN: {                                              // x, z, y0, y1, d; n sides. open: seen through, a column of that thickness at each corner and a pier in place of every third one's neighbour
+        const int n = t.n ? t.n : 8; const double r = v[4] / 2 * (n == 4 ? 1.41421356 : 1.0), tu = n == 4 ? PI / 4 : PI / n;
+        if (v[5] > 0 && !far) {
+            const double p = v[5] / 2, q = r - p;
+            for (int k = 0; k < n; k++) {
+                const double a = tu + 2 * PI * k / n, x = v[0] + q * m_cos(a), z = v[1] + q * m_sin(a); const bool pier = n >= 8 && k % (n / 4) == 0;
+                if (pier) drum(mb, x, z, p * 2.0, p * 2.0, 4, v[2], v[3], c, false, a + PI / 4);
+                else { drum(mb, x, z, p, p * 0.86, close ? 8 : 5, v[2], v[3] - p * 2, c, false); drum(mb, x, z, p * 0.9, p * 1.45, close ? 8 : 5, v[3] - p * 2, v[3], c, false); }
+            }
+            break;
+        }
+        drum(mb, v[0], v[1], r, r, n, v[2], v[3], c, true, tu); if (!far) { drum(mb, v[0], v[1], r * 1.1, r * 1.1, n, v[3] - 0.25, v[3], c, true, tu); for (int k = 0; k < n; k++) { const double a = tu + 2 * PI * (k + 0.5) / n, ap = r * m_cos(PI / n), hw = r * m_sin(PI / n) * 0.55; const Wall q = {P(v[0] + ap * m_cos(a), v[1] + ap * m_sin(a), 0), H(m_sin(a), -m_cos(a)), H(m_cos(a), m_sin(a)), 1}; laid(mb, q, -hw, hw, v[2] + (v[3] - v[2]) * 0.18, v[3] - (v[3] - v[2]) * 0.2, 0, 1, 1, 1, glass(KIT_DARK, FID, k, 0)); } }
+        break; }
     case KT_URN: if (!far) { const double r = v[3] * 0.28; drum(mb, v[0], v[1], r * 0.5, r, close ? 8 : 5, v[2], v[2] + v[3] * 0.55, c, false); drum(mb, v[0], v[1], r, r * 0.2, close ? 8 : 5, v[2] + v[3] * 0.55, v[2] + v[3], c, true); } break;      // x, z, y, h
     case KT_FINIAL: if (!far) drum(mb, v[0], v[1], m_max(0.12, v[3] * 0.10), 0, 5, v[2], v[2] + v[3], c, false); break;
     case KT_STATUE: if (!far) { const double h = v[3]; drum(mb, v[0], v[1], h * 0.17, h * 0.13, 6, v[2], v[2] + h * 0.8, c, true); drum(mb, v[0], v[1], h * 0.05, h * 0.08, 6, v[2] + h * 0.8, v[2] + h * 0.9, c, false); drum(mb, v[0], v[1], h * 0.08, h * 0.02, 6, v[2] + h * 0.9, v[2] + h, c, true); } break;

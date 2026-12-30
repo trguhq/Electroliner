@@ -1,0 +1,67 @@
+{
+ "slug": "state_street_hall_3100_block",
+ "class": "stand-in",
+ "name": "Hall, State Street north of 32nd Street",
+ "name_today": "gone (grounds of the Illinois Institute of Technology)",
+ "address": "about 3165-3177 South State Street, east side, its back on the alley 'L'",
+ "lat": 41.836991,
+ "lon": -87.626284,
+ "turn": 0.9,
+ "coord_basis": "Cook County air photograph of 1938-39, moved to fit the map (outline of the scan)",
+ "year": null,
+ "demolished": "after 1939, date not known",
+ "storeys": 2,
+ "height_m": 10.8,
+ "colours": {"brick": [0.43, 0.28, 0.22], "common": [0.45, 0.375, 0.305], "terra": [0.6, 0.565, 0.48], "felt": [0.44, 0.43, 0.41], "iron": [0.17, 0.17, 0.17]},
+ "masses": [
+  {"id": "hall", "poly": [[-18.5, -12.65], [14.5, -12.65], [14.5, 6.0], [7.9, 9.6], [-18.5, 9.6]], "y0": 0, "y1": 10.8, "wall": "common", "roof": {"kind": "flat", "deck": 10.2, "col": "felt"},
+   "faces": {
+     "4": [
+       {"kind": "shops", "n": 1, "h": 4.4, "row": [{"wall": 0.5}, {"bays": 5}, {"wall": 0.5}], "sill": 0.5, "head": 3.4, "wall": "terra", "door": [1, 2]},
+       {"n": 1, "h": 4.6, "row": [{"wall": 0.5}, {"bays": 5, "win": 2, "w": 1.2, "gap": 0.3}, {"wall": 0.5}], "sill": 1.0, "head": 3.5, "arch": "round", "rec": 0.25, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.8, "wall": "brick", "course": {"h": 0.5, "out": 0.35, "col": "terra"}}
+     ],
+     "1": [
+       {"n": 1, "h": 4.4, "row": [{"wall": 3.0}, {"bays": 2, "win": 1, "w": 1.1}, {"wall": 3.0}], "sill": 1.6, "head": 3.0, "rec": 0.2, "glass": "dark", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 6.4, "wall": "common"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 10.8, "wall": "common"}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 10.8, "wall": "common"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 10.8, "wall": "common"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "canopy", "on": ["hall", "4"], "s0": 0.4, "s1": 11.4, "y": 3.7, "out": 4.4, "col": "iron"}
+ ],
+ "description": "A plain brick hall or picture house of 33 by 22 m under one flat roof without skylights, its south-east corner cut off along the alley. A broad dark canopy stands over the State Street walk before the northern half of its front.",
+ "sources": [
+  "Cook County air photographs of 1938-39, Illinois State Geological Survey, IL_Cook_1938_39 (the only picture of it found: outline, roof, shadows)"
+ ],
+ "measured": [
+  "outline 33 x 22.3 m, the south-east corner cut off by 6.6 x 3.6 m; light roof without windows or wells; a dark thing 5 x 13 m over the walk before the northern half of the front, and a dark patch of 3.5 x 11 m on the roof behind it (air photograph)"
+ ],
+ "estimated": [
+  "10.5 to 11 m high by its shadow of 16 m"
+ ],
+ "assumed": [
+  "that it still stood in 1950 (the Institute was clearing these blocks then)",
+  "that it was a hall or a theatre: from the size, the unbroken roof and the canopy",
+  "the front's doors and windows; bare side and back walls",
+  "brick and its colours",
+  "name: not found"
+ ],
+ "since_1950": "cleared; open ground and a roof of solar panels",
+ "later": [
+  1132574501
+ ],
+ "seen": "the bare back 5 m from the southbound track, the roof just over the train's floor; the north side across the open lot",
+ "special": [
+  "the two dark patches at the front may be the shadows of a tall sign across the front rather than a canopy and a lower lobby"
+ ]
+}

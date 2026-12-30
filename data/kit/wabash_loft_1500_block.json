@@ -1,0 +1,88 @@
+{
+ "slug": "wabash_loft_1500_block",
+ "class": "stand-in",
+ "name": "Loft building, 1500 block of South Wabash Avenue",
+ "name_today": "gone",
+ "address": "about 1500-1512 South Wabash Avenue, west side, its back on the alley 'L'",
+ "lat": 41.862084,
+ "lon": -87.626184,
+ "turn": 0.45,
+ "coord_basis": "Cook County air photograph of 1938-39, its roof moved west for the lean (outline of the scan, its corners drawn finer)",
+ "year": null,
+ "demolished": "after 1939, date not known",
+ "storeys": 8,
+ "height_m": 28.0,
+ "colours": {"brick": [0.44, 0.3, 0.235], "common": [0.45, 0.375, 0.305], "stone": [0.52, 0.49, 0.425], "tank": [0.24, 0.21, 0.18]},
+ "masses": [
+  {"id": "main", "poly": [[-17.7, -14.2], [11.9, -14.2], [20.3, -9.0], [20.3, 10.5], [-6.9, 10.5], [-6.9, 14.2], [-20.3, 14.2], [-20.3, -0.6], [-17.7, -0.6]], "y0": 0, "y1": 28.0, "wall": "common", "roof": {"kind": "flat", "deck": 27.2},
+   "faces": {
+     "2": [
+       {"kind": "shops", "n": 1, "h": 4.4, "row": [{"wall": 0.4}, {"bays": 4}, {"wall": 0.4}], "sill": 0.6, "head": 3.6, "wall": "stone", "door": [0], "course": {"h": 0.3, "out": 0.2, "col": "stone"}},
+       {"n": 7, "h": 3.25, "row": [{"wall": 0.4}, {"bays": 4, "win": 3, "w": 1.15, "gap": 0.15}, {"wall": 0.4}], "sill": 0.85, "head": 2.75, "rec": 0.28, "glass": "office", "wall": "brick", "piers": {"out": 0.15, "w": 0.9, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "brick", "course": {"h": 0.6, "out": 0.45, "col": "stone"}}
+     ],
+     "1": [
+       {"kind": "shops", "n": 1, "h": 4.4, "row": [{"wall": 0.4}, {"bays": 2}, {"wall": 0.4}], "sill": 0.6, "head": 3.6, "wall": "stone", "course": {"h": 0.3, "out": 0.2, "col": "stone"}},
+       {"n": 7, "h": 3.25, "row": [{"wall": 0.4}, {"bays": 2, "win": 3, "w": 1.15, "gap": 0.15}, {"wall": 0.4}], "sill": 0.85, "head": 2.75, "rec": 0.28, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "brick", "course": {"h": 0.6, "out": 0.45, "col": "stone"}}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 7.65, "wall": "common"},
+       {"n": 6, "h": 3.25, "row": [{"wall": 1.6}, {"bays": 6, "win": 2, "w": 1.15, "gap": 0.5}, {"wall": 1.6}], "sill": 0.9, "head": 2.7, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 7.65, "wall": "common"},
+       {"n": 6, "h": 3.25, "row": [{"wall": 1.6}, {"bays": 5, "win": 2, "w": 1.15, "gap": 0.5}, {"wall": 1.6}], "sill": 0.9, "head": 2.7, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 28.0, "wall": "common"}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 28.0, "wall": "common"}
+     ],
+     "7": [
+       {"kind": "blank", "n": 1, "h": 28.0, "wall": "common"}
+     ],
+     "6": [
+       {"kind": "garage", "n": 1, "h": 4.4, "row": [{"wall": 1.2}, {"bays": 3}, {"wall": 1.2}], "sill": 0, "head": 3.4, "wall": "common"},
+       {"n": 7, "h": 3.25, "row": [{"wall": 0.8}, {"bays": 3, "win": 2, "w": 1.4, "gap": 0.35}, {"wall": 0.8}], "sill": 0.85, "head": 2.75, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ],
+     "8": [
+       {"kind": "blank", "n": 1, "h": 4.4, "wall": "common"},
+       {"n": 7, "h": 3.25, "row": [{"wall": 0.8}, {"bays": 3, "win": 2, "w": 1.4, "gap": 0.35}, {"wall": 0.8}], "sill": 0.85, "head": 2.75, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [0.4, -2.2, 4.8, 1.6], "y0": 27.0, "y1": 31.0, "wall": "common", "roof": {"kind": "flat", "deck": 30.6}},
+  {"id": "stair_house", "rect": [-15.8, 0.7, -11.8, 3.6], "y0": 27.0, "y1": 30.0, "wall": "common", "roof": {"kind": "flat", "deck": 29.6}}
+ ],
+ "things": [
+  {"k": "tank", "x": -0.8, "z": -6.6, "y0": 27.2, "legs": 3.0, "d": 4.4, "h": 4.2, "col": "tank"},
+  {"k": "stack", "x": -13.7, "z": 13.2, "y0": 27.0, "y1": 30.2, "d0": 1.4, "d1": 1.4, "square": true, "col": "common", "smoke": "none"}
+ ],
+ "description": "An eight-storey brick loft between Wabash Avenue and the alley 'L', a storey block among low neighbours and seen from the train for a mile. The back steps out towards the track at its south end; on the roof a tank, a lift house and a stair house.",
+ "sources": [
+  "Cook County air photographs of 1938-39, Illinois State Geological Survey, IL_Cook_1938_39 (the only picture of it found: outline, roof, shadows)"
+ ],
+ "measured": [
+  "outline about 40 x 25 m, the south-west part 3.6 m deeper to the south and 2.6 m nearer the track, the north-east corner cut off slantwise (air photograph)",
+  "three dark spots 4 m across on the light roof, one on the south edge (air photograph)"
+ ],
+ "estimated": [
+  "28 m high by its shadow of 43 m; eight storeys from that"
+ ],
+ "assumed": [
+  "that it still stood in 1950",
+  "that the spots on the roof are a tank, a lift house, a stair house and a chimney",
+  "all windows and doors, by the custom of lofts of about 1905-20",
+  "brick and its colours",
+  "name, firm and year: not found"
+ ],
+ "since_1950": "pulled down at a date not known; nothing stands on the lot on today's map",
+ "later": [],
+ "seen": "the back, 8 m from the northbound track, and both side walls over the low neighbours, from 12th Street to 18th Street",
+ "special": []
+}

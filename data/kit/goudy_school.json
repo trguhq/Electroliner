@@ -194,7 +194,7 @@
   }
  ],
  "things": [
-  {"k": "stack", "x": -17.9, "z": -28.2, "y0": 0.0, "y1": 19.7, "d0": 3.0, "d1": 2.9, "col": "buff", "square": true, "smoke": "heat"},
+  {"k": "stack", "x": -17.9, "z": -28.2, "y0": 0.0, "y1": 19.7, "d0": 3.0, "d1": 2.9, "col": "buff", "square": true, "smoke": "none"},
   {"k": "arch", "on": ["school", "E"], "s": 28.95, "w": 2.2, "y0": 1.5, "y1": 4.6, "form": "pointed", "deep": 0.35, "col": "stone", "fill": "door"},
   {"k": "panel", "on": ["school", "E"], "s0": 27.1, "s1": 30.8, "y0": 4.75, "y1": 6.3, "out": 0.08, "col": "stone"},
   {"k": "sign", "text": "WILLIAM C. GOUDY", "on": ["school", "E"], "s": 28.95, "y": 5.45, "h": 0.22, "col": [0.25, 0.23, 0.2], "form": "wall", "lit": "no"},

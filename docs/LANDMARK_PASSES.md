@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-329 landmarks: A 212, A+B 29, B 88.
+338 landmarks: A 221, A+B 29, B 88.
 
 ## Modelled in their own code
 
@@ -46,14 +46,17 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 99%, B 1% | A 72%, B 28% | `data/prominent_wis.json` |
 | Howard Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
 | Norshore Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/prominent.json` |
+| "I AM" Temple | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/i_am_temple.json` |
 | 333 North Michigan Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/333_north_michigan.json` |
 | A&P Bakery | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/atlantic_pacific_bakery.json` |
 | A. George Schulz Co. (paper boxes) | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/schulz_box_factory.json` |
 | A. J. Lindemann & Hoverson Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lindemann_hoverson.json` |
 | Allerton Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/allerton_hotel.json` |
+| Arcadia Gardens roller rink | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/arcadia_uptown.json` |
 | Berger Bedding Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/berger_bedding.json` |
 | Black Cat Hosiery Mill | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/black_cat_mill.json` |
 | Boston Store | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/boston_store.json` |
+| Brooks Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/brooks_building.json` |
 | Builders Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/builders_building.json` |
 | Carlson Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/carlson_building.json` |
 | Carson Pirie Scott & Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/carson_pirie_scott.json` |
@@ -62,6 +65,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Chicago Hardware Foundry | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_hardware_foundry.json` |
 | Chicago Police Headquarters | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/police_headquarters.json` |
 | Chicago Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_theatre.json` |
+| Clifton Substation, Commonwealth Edison | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/clifton_substation.json` |
 | Coca-Cola Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/coca_cola_building.json` |
 | Comiskey Park | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/comiskey_park.json` |
 | Cooper's, Inc. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/coopers_mill.json` |
@@ -86,6 +90,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Goldblatt Bros. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/goldblatts_uptown.json` |
 | Goldblatt's | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/goldblatts_state_street.json` |
 | Great Lakes Naval Training Center drill halls | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/great_lakes_drill_halls.json` |
+| Hall, State Street north of 32nd Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/state_street_hall_3100_block.json` |
 | Heil Company, Oklahoma Avenue Plant | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/steel_works_oklahoma_avenue.json` |
 | Heyworth Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/heyworth_building.json` |
 | Hibbard, Spencer, Bartlett & Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/hibbard_spencer_bartlett.json` |
@@ -96,8 +101,10 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Lake Bluff station, Chicago & North Western Railway | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lake_bluff_station_cnw.json` |
 | Lawson Y.M.C.A. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lawson_ymca.json` |
 | Loft building, 1400 W. Greenleaf Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/greenleaf_loft_1400.json` |
+| Loft building, 1500 block of South Wabash Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wabash_loft_1500_block.json` |
 | Loft building, 2835 N. Sheffield Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/sheffield_loft_2835.json` |
 | Loft building, N 5th Street at St. Paul Avenue | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/viaduct_loft_5th_st_paul.json` |
+| Loft building, Wabash Avenue south of 17th Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wabash_loft_17th_street.json` |
 | London Guarantee Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/london_guarantee.json` |
 | Ludington Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ludington_building.json` |
 | Lyon & Healy | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lyon_healy_building.json` |
@@ -147,6 +154,8 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Wilmette Freight House | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wilmette_freight_house.json` |
 | Wilmette Village Hall | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wilmette_village_hall.json` |
 | Works east of Commonwealth Avenue, North Chicago | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/commonwealth_avenue_east_works.json` |
+| Works, 2200 block of South State Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/state_street_works_2200_block.json` |
+| Works, Wabash Avenue at 40th Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wabash_works_40th_street.json` |
 | YMCA Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ymca_hotel.json` |
 | Chicago Board of Trade Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 58%, B 42% | `data/skyline.json` |
 | Chicago Temple Building (First Methodist Episcopal Church) | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 59%, B 41% | `data/skyline.json` |

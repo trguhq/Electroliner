@@ -252,7 +252,7 @@
   {"k": "urn", "x": 16.71, "z": -9.7, "y": 81.0, "h": 2.3, "col": "stone"},
   {"k": "statue", "x": -7.4, "z": -10.6, "y": 83.2, "h": 3.6, "col": "stone"},
   {"k": "statue", "x": 7.8, "z": -10.6, "y": 83.2, "h": 3.6, "col": "stone"},
-  {"k": "lantern", "x": 0.2, "z": -8.9, "y0": 84.3, "y1": 91.7, "d": 7.5, "sides": 12, "col": "stone"},
+  {"k": "lantern", "x": 0.2, "z": -8.9, "y0": 84.3, "y1": 91.7, "d": 7.5, "sides": 16, "open": 0.75, "col": "stone"},
   {"k": "dome", "x": 0.2, "z": -8.9, "y0": 95.6, "y1": 99.3, "d": 6.8, "sides": 16, "col": "stone"},
   {"k": "lantern", "x": 0.2, "z": -8.9, "y0": 99.1, "y1": 101.2, "d": 1.0, "sides": 8, "col": "stone"},
   {"k": "urn", "x": 0.2, "z": -8.9, "y": 100.8, "h": 1.6, "col": "stone"},
@@ -299,6 +299,6 @@
  "special": [
   "it stands on a two-level street: the heights are over the upper level; the alley behind it lies 6.5 m lower, and there the walls must run on down",
   "the front to the bridge is three flat faces that together make a hollow curve",
-  "the cupola is open: twelve columns and four piers round an empty middle, with volutes at the foot; the kit can only draw a closed ring with dark openings"
+  "the cupola is open: twelve columns and four piers round an empty middle, with volutes at the foot"
  ]
 }

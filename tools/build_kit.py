@@ -199,7 +199,7 @@ def add(T, s):
         elif k == 'pediment': v = [g('s0'), g('s1'), g('y'), g('h'), g('out', 0.3)]
         elif k == 'rail': v = [g('s0'), g('s1'), g('y'), g('h', 1.0)]
         elif k == 'escape': v = [g('s'), g('w', 3), g('y0'), g('y1'), g('step', 3.6)]
-        elif k in ('spire', 'dome', 'lantern'): v = [g('x'), g('z'), g('y0'), g('y1'), g('d', 3)]; n = int(r.get('sides', 0) or 0)
+        elif k in ('spire', 'dome', 'lantern'): v = [g('x'), g('z'), g('y0'), g('y1'), g('d', 3), g('open') if k == 'lantern' else 0]; n = int(r.get('sides', 0) or 0)
         elif k in ('urn', 'finial', 'statue', 'cross', 'flagpole'): v = [g('x'), g('z'), g('y'), g('h', 8 if k == 'flagpole' else 2)]
         elif k == 'box': v = [*[float(c) for c in r['rect']], g('y0'), g('y1')]
         elif k == 'bridge': v = [*[float(c) for c in r['from']], *[float(c) for c in r['to']], g('y0'), g('y1'), g('w', 3)]

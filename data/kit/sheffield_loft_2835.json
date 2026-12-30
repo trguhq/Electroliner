@@ -157,7 +157,7 @@
  ],
  "things": [
   {"k": "tank", "x": 5.4, "z": 10.1, "y0": 23.0, "legs": 8.6, "d": 6.0, "h": 5.8, "col": "tank"},
-  {"k": "stack", "x": 6.9, "z": -16.7, "y0": 19.8, "y1": 25.0, "d0": 1.9, "d1": 1.9, "col": "common", "square": true, "smoke": "heat"},
+  {"k": "stack", "x": 6.9, "z": -16.7, "y0": 19.8, "y1": 25.0, "d0": 1.9, "d1": 1.9, "col": "common", "square": true, "smoke": "works"},
   {"k": "panel", "on": ["loft", "S"], "s0": 0.0, "s1": 3.6, "y0": 20.9, "y1": 21.5, "out": 0.05, "col": "brick"}
  ],
  "description": "Five-storey mill-construction loft on the corner of Sheffield Avenue and Wolfram Street, red pressed brick with flat piers and wide triple windows on the two streets, common brick towards the alley and the 'L'. Two rows of three skylights on its roof and over the stairs at its back, 13 m from the train, a wooden water tank on tall raking steel legs, the highest thing for blocks. Along the alley, below the train, runs a one-storey shop with a glazed ridge.",
@@ -180,7 +180,7 @@
   "windows of the back and the north wall, by rule",
   "the ground floor's street windows as large as those above (shop fronts and doors were cut in 1987)",
   "year: 1901 by the photographer's note, 1930 by the assessor; the style is of about 1901-10",
-  "who worked there about 1950: not found"
+  "who worked there about 1950: not found; its chimney smokes as that of a building of small factories"
  ],
  "since_1950": "aerials on the tank's platform, air conditioning on the roof, shop fronts",
  "later": [],

@@ -1,0 +1,170 @@
+{
+ "slug": "clifton_substation",
+ "class": "stand-in",
+ "name": "Clifton Substation, Commonwealth Edison",
+ "name_today": "ComEd Clifton",
+ "address": "4401 N. Clifton Avenue, NE corner of Montrose Avenue",
+ "lat": 41.961964,
+ "lon": -87.657822,
+ "turn": 0.7,
+ "coord_basis": "OpenStreetMap way 210381897; the 2022 lidar agrees with it to 0.4 m",
+ "year": 1916,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 10.55,
+ "colours": {"brick": [0.47, 0.27, 0.2], "panel": [0.5, 0.3, 0.22], "dark": [0.27, 0.2, 0.17], "stone": [0.6, 0.57, 0.5], "base": [0.5, 0.48, 0.43], "monitor": [0.42, 0.38, 0.33], "common": [0.47, 0.4, 0.33], "tar": [0.26, 0.26, 0.26]},
+ "masses": [
+  {
+   "id": "station",
+   "rect": [-8.6, -21.1, 26.1, 11.9],
+   "y0": 0,
+   "y1": 9.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 8.45, "col": "tar"},
+   "cornice": {"h": 0.35, "out": 0.12, "col": "stone"},
+   "faces": {
+    "W": [{"kind": "blank", "n": 1, "h": 2.0, "wall": "base"}],
+    "S": [{"kind": "blank", "n": 1, "h": 2.0, "wall": "base"}],
+    "N": [{"kind": "blank", "n": 1, "h": 2.0, "wall": "base"}],
+    "E": [
+     {"kind": "blank", "n": 1, "h": 2.0, "wall": "base"},
+     {
+      "n": 1,
+      "h": 6.4,
+      "row": [{"wall": 1.2}, {"bays": 3, "win": 2, "w": 1.5, "gap": 0.2}, {"wall": 6.0}, {"bays": 3, "win": 2, "w": 1.5, "gap": 0.2}, {"wall": 1.2}],
+      "sill": 3.6,
+      "head": 5.4,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "brick"
+     }
+    ]
+   }
+  },
+  {
+   "id": "front",
+   "rect": [-9.35, -14.6, -3.5, 6.1],
+   "y0": 0,
+   "y1": 10.55,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 10.45, "col": "tar"},
+   "cornice": {"h": 0.2, "out": 0.1, "col": "stone"},
+   "faces": {"W": [{"kind": "blank", "n": 1, "h": 2.0, "wall": "base"}], "*": [{"kind": "blank", "n": 1, "h": 2.0, "wall": "base"}]}
+  },
+  {
+   "id": "monitor_north",
+   "rect": [-3.5, -14.4, 23.4, -9.4],
+   "y0": 8.4,
+   "y1": 10.5,
+   "wall": "monitor",
+   "roof": {"kind": "flat", "deck": 10.42, "col": "tar"},
+   "faces": {
+    "N": [{"n": 1, "h": 2.1, "row": [{"wall": 0.5}, {"bays": 6, "win": 1}, {"wall": 0.5}], "w": 3.3, "kind": "louvre", "sill": 0.45, "head": 1.75}],
+    "S": [{"n": 1, "h": 2.1, "row": [{"wall": 0.5}, {"bays": 6, "win": 1}, {"wall": 0.5}], "w": 3.3, "kind": "louvre", "sill": 0.45, "head": 1.75}],
+    "E": [{"kind": "blank", "n": 1, "h": 2.1, "wall": "monitor"}]
+   }
+  },
+  {
+   "id": "monitor_south",
+   "rect": [-3.5, 1.6, 23.4, 6.5],
+   "y0": 8.4,
+   "y1": 10.5,
+   "wall": "monitor",
+   "roof": {"kind": "flat", "deck": 10.42, "col": "tar"},
+   "faces": {
+    "N": [{"n": 1, "h": 2.1, "row": [{"wall": 0.5}, {"bays": 6, "win": 1}, {"wall": 0.5}], "w": 3.3, "kind": "louvre", "sill": 0.45, "head": 1.75}],
+    "S": [{"n": 1, "h": 2.1, "row": [{"wall": 0.5}, {"bays": 6, "win": 1}, {"wall": 0.5}], "w": 3.3, "kind": "louvre", "sill": 0.45, "head": 1.75}],
+    "E": [{"kind": "blank", "n": 1, "h": 2.1, "wall": "monitor"}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "arch", "on": ["front", "W"], "s": 6.19, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["front", "W"], "s0": 5.16, "s1": 7.22, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 5.57, "s1": 6.81, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 5.74, "s1": 6.64, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["front", "W"], "s0": 4.72, "s1": 7.66, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["front", "W"], "s": 10.35, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["front", "W"], "s0": 9.32, "s1": 11.38, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 9.73, "s1": 10.97, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 9.9, "s1": 10.8, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["front", "W"], "s0": 8.88, "s1": 11.82, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["front", "W"], "s": 14.51, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["front", "W"], "s0": 13.48, "s1": 15.54, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 13.89, "s1": 15.13, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 14.06, "s1": 14.96, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["front", "W"], "s0": 13.04, "s1": 15.98, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "panel", "on": ["front", "W"], "s0": 0.0, "s1": 1.05, "y0": 2.0, "y1": 10.3, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 3.05, "s1": 4.4, "y0": 2.0, "y1": 10.3, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 16.3, "s1": 17.65, "y0": 2.0, "y1": 10.3, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 19.65, "s1": 20.7, "y0": 2.0, "y1": 10.3, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["front", "W"], "s0": 1.3, "s1": 2.8, "y0": 2.9, "y1": 7.7, "out": 0.05, "col": "panel"},
+  {"k": "panel", "on": ["front", "W"], "s0": 17.9, "s1": 19.4, "y0": 2.9, "y1": 7.7, "out": 0.05, "col": "panel"},
+  {"k": "panel", "on": ["front", "W"], "s0": 4.4, "s1": 16.3, "y0": 8.85, "y1": 9.15, "out": 0.28, "col": "stone"},
+  {"k": "arch", "on": ["station", "S"], "s": 6.95, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["station", "S"], "s0": 5.92, "s1": 7.98, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 6.33, "s1": 7.57, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 6.5, "s1": 7.4, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 5.48, "s1": 8.42, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["station", "S"], "s": 11.11, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["station", "S"], "s0": 10.08, "s1": 12.14, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 10.49, "s1": 11.73, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 10.66, "s1": 11.56, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 9.64, "s1": 12.58, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["station", "S"], "s": 15.27, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["station", "S"], "s0": 14.24, "s1": 16.3, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 14.65, "s1": 15.89, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 14.82, "s1": 15.72, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 13.8, "s1": 16.74, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["station", "S"], "s": 19.43, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["station", "S"], "s0": 18.4, "s1": 20.46, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 18.81, "s1": 20.05, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 18.98, "s1": 19.88, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 17.96, "s1": 20.9, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["station", "S"], "s": 23.59, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["station", "S"], "s0": 22.56, "s1": 24.62, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 22.97, "s1": 24.21, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 23.14, "s1": 24.04, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 22.12, "s1": 25.06, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "arch", "on": ["station", "S"], "s": 27.75, "w": 2.7, "y0": 2.75, "y1": 7.97, "form": "round", "deep": 0.3, "col": "dark", "fill": "dark"},
+  {"k": "panel", "on": ["station", "S"], "s0": 26.72, "s1": 28.78, "y0": 2.8, "y1": 6.87, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 27.13, "s1": 28.37, "y0": 6.87, "y1": 7.47, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 27.3, "s1": 28.2, "y0": 6.37, "y1": 7.22, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 26.28, "s1": 29.22, "y0": 2.55, "y1": 2.75, "out": 0.15, "col": "stone"},
+  {"k": "panel", "on": ["station", "S"], "s0": 0.0, "s1": 1.05, "y0": 2.0, "y1": 8.85, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 3.05, "s1": 4.4, "y0": 2.0, "y1": 8.85, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 30.3, "s1": 31.65, "y0": 2.0, "y1": 8.85, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 33.65, "s1": 34.7, "y0": 2.0, "y1": 8.85, "out": 0.3, "col": "brick"},
+  {"k": "panel", "on": ["station", "S"], "s0": 1.3, "s1": 2.8, "y0": 2.9, "y1": 7.7, "out": 0.05, "col": "panel"},
+  {"k": "panel", "on": ["station", "S"], "s0": 31.9, "s1": 33.4, "y0": 2.9, "y1": 7.7, "out": 0.05, "col": "panel"},
+  {"k": "arch", "on": ["station", "E"], "s": 16.5, "w": 4.2, "y0": 0.1, "y1": 5.4, "form": "flat", "deep": 0.2, "col": "base", "fill": "door"},
+  {"k": "box", "rect": [-6.6, 9.6, -4.2, 11.0], "y0": 8.4, "y1": 9.5, "col": "common"}
+ ],
+ "description": "The converter station that fed this stretch of the 'L' and the Broadway cars: a broad windowless hall of red brick, 35 m square, built by Commonwealth Edison in 1916 after a design of Hermann von Holst's office. On Clifton Avenue three tall blind arches with coloured tile and stone ornament stand between banded brick piers, under a higher attic; behind the attic two long flat-topped louvred monitors run back over the roof towards the 'L'.",
+ "sources": [
+  "https://www.preservationchicago.org/washington-park-substation-gaitan-building/ (the photograph captioned '4401 N. Clifton Substation': the Clifton Avenue front; in its list of von Holst's substations)",
+  "https://chicagorailfan.com/ctasscrc.html ('CLIFTON, 4401 N. Clifton Ave. Opened in 1916, equipped for DC 1917 ... Served surface and elevated lines ... all substation equipment originally owned by Commonwealth Edison'; the present CTA substation beside it is of the mid-1970s)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "Cook County air photographs of 1938-39 (the same roof), 1988, 2005 and 2018",
+  "OpenStreetMap way 210381897"
+ ],
+ "measured": [
+  "plan 34.7 x 33.0 m, the middle of the west front standing out 0.75 m; roof 8.45 m, its parapet 9.2; the attic along Clifton Avenue 5.8 m deep and the two monitors 26.9 x 5.0 m, all 10.45 m (lidar)",
+  "the west front from its photograph, the camera solved on the attic's height: three arches 2.8 m wide 4.16 m apart, sills 2.75 and crowns 7.97 m, the stone cornice at 9.15 m, the base's ledge at 2.0 m, piers 1.4 m wide"
+ ],
+ "estimated": ["the split of the end pavilions (pier, sunk panel, pier)"],
+ "assumed": [
+  "the monitors' sides louvred, as the scan read them on the air photographs",
+  "the Montrose Avenue front with six arches of the same measures between the same pavilions: they fill its length to 0.3 m, but no photograph of it was found",
+  "the east front, the one towards the train: a large door and high small windows, by rule",
+  "the colours as the brick of today, sooted"
+ ],
+ "since_1950": "the CTA's own substation to the north-east (OpenStreetMap 210383238), steel containers and a garage between it and the 'L'",
+ "later": [210383238, 1509653308, 1509653309],
+ "seen": "from the 'L' north of Montrose Avenue, 27 m from the nearest track, a little below its roof: the east front, the two monitors and the attic behind them",
+ "special": [
+  "CORRECTION to the scan: it was not the elevated company's own power house but Commonwealth Edison's, which sold current to the 'L' and the streetcars",
+  "the arches' soffits and the piers between them carry bands of yellow, blue and brown tile; in each head a glass roundel in a wreath with white stone ornament; the piers' brickwork is banded with sunk courses",
+  "the arches are blind (brick); the kit has no blind arch, so they are given as dark arches with a brick panel before them"
+ ]
+}
