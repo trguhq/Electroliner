@@ -1,0 +1,189 @@
+{
+ "slug": "greenleaf_loft_1400",
+ "class": "stand-in",
+ "name": "Loft building, 1400 W. Greenleaf Avenue",
+ "name_today": "Trilogy (offices)",
+ "address": "1400 W. Greenleaf Avenue, NW corner of Glenwood Avenue, Rogers Park",
+ "lat": 42.010581,
+ "lon": -87.666521,
+ "turn": 0.9,
+ "coord_basis": "OpenStreetMap way 209957126; the 2022 lidar agrees with it to 0.5 m",
+ "year": null,
+ "demolished": null,
+ "storeys": 4,
+ "height_m": 30.9,
+ "colours": {"brick": [0.42, 0.23, 0.18], "common": [0.52, 0.44, 0.36], "stone": [0.58, 0.55, 0.48], "tar": [0.22, 0.22, 0.22]},
+ "masses": [
+  {
+   "id": "loft",
+   "rect": [-15.1, -15.0, 15.1, 15.0],
+   "y0": 0,
+   "y1": 16.9,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 16.1, "col": "tar"},
+   "cornice": {"h": 0.2, "out": 0.06, "col": "stone"},
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 3.75,
+      "row": [
+       {"wall": 1.45},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 1.45}
+      ],
+      "sill": 0.9,
+      "head": 2.85,
+      "course": {"h": 0.3, "out": 0.12, "col": "stone"},
+      "rec": 0.2,
+      "glass": "loft",
+      "wall": "brick"
+     },
+     {
+      "n": 3,
+      "h": 4.1,
+      "row": [
+       {"wall": 1.45},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 1.45}
+      ],
+      "sill": 0.6,
+      "head": 3.3,
+      "rec": 0.2,
+      "glass": "loft",
+      "wall": "brick"
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 3.75,
+      "row": [
+       {"wall": 1.45},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 1.45}
+      ],
+      "sill": 0.9,
+      "head": 2.85,
+      "course": {"h": 0.3, "out": 0.12, "col": "stone"},
+      "rec": 0.2,
+      "glass": "loft",
+      "wall": "brick"
+     },
+     {
+      "n": 3,
+      "h": 4.1,
+      "row": [
+       {"wall": 1.45},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.87},
+       {"bays": 1, "bay": 4.4, "win": 4, "w": 0.98, "gap": 0.14},
+       {"wall": 1.85},
+       {"bays": 1, "bay": 2.05, "win": 2, "w": 0.93, "gap": 0.14},
+       {"wall": 0.4},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.86},
+       {"wall": 1.45}
+      ],
+      "sill": 0.6,
+      "head": 3.3,
+      "rec": 0.2,
+      "glass": "loft",
+      "wall": "brick"
+     }
+    ],
+    "N": [
+     {"n": 1, "h": 3.75, "row": [{"wall": 2.0}, {"bays": 3, "win": 2}, {"wall": 9.0}], "w": 1.3, "sill": 1.3, "head": 2.9, "rec": 0.18, "glass": "loft", "wall": "common"},
+     {"n": 3, "h": 4.1, "row": [{"wall": 2.0}, {"bays": 3, "win": 2}, {"wall": 9.0}], "w": 1.3, "sill": 1.1, "head": 2.9, "rec": 0.18, "glass": "loft", "wall": "common"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.75, "row": [{"wall": 9.5}, {"bays": 4, "win": 2}, {"wall": 2.0}], "w": 1.3, "sill": 1.3, "head": 2.9, "rec": 0.18, "glass": "loft", "wall": "common"},
+     {"n": 3, "h": 4.1, "row": [{"wall": 9.5}, {"bays": 4, "win": 2}, {"wall": 2.0}], "w": 1.3, "sill": 1.1, "head": 2.9, "rec": 0.18, "glass": "loft", "wall": "common"}
+    ]
+   }
+  },
+  {
+   "id": "tower",
+   "rect": [-15.05, -14.95, -7.6, -7.0],
+   "y0": 16.0,
+   "y1": 30.9,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 30.4, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {"E": [{"n": 3, "h": 4.2, "row": [{"bays": 1, "win": 1}], "w": 1.2, "sill": 1.9, "head": 3.6, "rec": 0.18, "glass": "loft"}], "S": "=E", "N": "=E", "W": [{"kind": "blank", "n": 1, "h": 14.9}]}
+  }
+ ],
+ "things": [{"k": "panel", "on": ["loft", "E"], "s0": 1.3, "s1": 28.7, "y0": 15.95, "y1": 16.2, "out": 0.1, "col": "stone"}, {"k": "panel", "on": ["loft", "S"], "s0": 1.3, "s1": 28.9, "y0": 15.95, "y1": 16.2, "out": 0.1, "col": "stone"}],
+ "description": "Four-storey square loft of dark red brick with bands of pale stone and wide workshop windows, alone at the corner of Greenleaf and Glenwood beside the 'L' embankment, and on the north-west corner of its roof a square brick tower twice as high as the building, the landmark of this stretch.",
+ "sources": [
+  "https://www.flickr.com/photos/samuelnbarnett/5411017885 (February 2011, from under the viaduct on Greenleaf Avenue: the top storey of the east front, the foot of the tower, part of the south front's ground floor)",
+  "https://www.flickr.com/photos/jhdennis/53661330948 (April 2024, along Glenwood Avenue: the north end of the east front)",
+  "Cook County air photograph of 1938-39 (the dark roof and the tower as a square ring)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "Cook County air photographs of 1988, 2005 and 2018 (the pale west wall)",
+  "OpenStreetMap way 209957126 (four storeys)",
+  "city building footprints (four storeys, '1950')"
+ ],
+ "measured": [
+  "30.2 x 30.0 m, roof 16.1 m, parapet 16.9; tower 7.45 x 7.95 m, 30.4 m and its parapet 30.9 m (lidar)",
+  "east front from the photograph, its camera solved on the building's corner and the tower: a narrow and a double window at the south end, then bays of four lights 0.70 as wide as their spacing; heads 15.25 m, stone band 15.95-16.2 m",
+  "that there are three such bays, 6.27 m apart: this fits the photograph and the wall's length, four would put the camera under the viaduct it looks through"
+ ],
+ "estimated": ["the north end like the south (it shows the same narrow and wide window at the corner)", "storeys: a stone course at about 3.7 m, then three of 4.1 m"],
+ "assumed": [
+  "the south front as the east one, which its ground floor bears out (a window between stone piers, then three bays)",
+  "large windows on the ground floor in 1950 (today narrow pairs with stone aprons)",
+  "the north and west walls' small windows, by rule; common brick",
+  "the tower's windows but for one on its east side",
+  "what was made or kept here, and the year: not found; it stood in 1938-39, so the city's 1950 is wrong"
+ ],
+ "since_1950": "air conditioning and a small lift house on the roof, a glazed entrance on the west; left out",
+ "later": [],
+ "seen": "from the 'L' on its embankment, 17 m off and level with its second storey, both ways between Morse and Jarvis; the tower from half a mile",
+ "special": [
+  "the corners are of brick in courses set back like quoins",
+  "the photograph of 1938 shows the tower's top as a light rim round a dark square: a parapet round a sunk roof, perhaps a tank inside",
+  "north of it, where cars stand today, there was in 1938 a low shed about 19 x 16 m with two light-coloured slopes to the south (about x -19..0, z -59..-44)"
+ ]
+}

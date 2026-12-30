@@ -22,14 +22,16 @@ def short(name):
     n = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode()
     n = re.sub(r'\s*\([^)]*\)', '', n).replace('\u2019', "'").strip()
     n = re.sub(r'\s+', ' ', n)
+    if len(n) > 34: n = re.sub(r'\bCompany\b', 'Co.', n)                  # "Hibbard, Spencer, Bartlett & Co."
     if len(n) > 34 and re.search(r', | - ', n):                        # "X, Loyola University", "X - Pump and Blower House": the first part
         first = re.split(r', | - ', n)[0]
         if len(first) >= 10: n = first
     if len(n) > 34 and ' and ' in n: n = n.split(' and ')[0]          # "X and Y": the first
     for a_, b_ in (('North Shore Line ', 'North Shore '), ('Chicago & North Western ', 'North Western ')):     # as people said it (cut, "shops" was lost
         if len(n) > 34: n = n.replace(a_, b_)                                                                # and the Harrison Street shops read as a station)
+    if len(n) > 34 and re.match(r'.{8,}\bCo\. of ', n): n = n.split(' of ')[0].replace('Co.', 'Company')      # "Public Service Company of Northern Illinois": what comes before "of"
     if len(n) > 34:                                                    # still long: up to the last whole word that fits
-        cut = n[:34].rsplit(' ', 1)[0]; n = cut.rstrip(',;:-')
+        cut = n[:34].rsplit(' ', 1)[0]; n = re.sub(r'( (the|of|and|&))+$', '', cut.rstrip(',;:-'))
     return n
 out = []
 for f in ('skyline.json', 'skyline_mke.json', 'prominent.json', 'prominent_north.json', 'prominent_wis.json', 'demolished.json', 'demolished_wis.json', 'water_towers.json'):
@@ -44,7 +46,7 @@ for f in ('skyline.json', 'skyline_mke.json', 'prominent.json', 'prominent_north
 import sys; sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import landmarks
 for b in landmarks.load(ROOT):
-    if not b.get('own_file') or b.get('part_of') or b.get('station'): continue
+    if not b.get('own_file') or b.get('part_of') or b.get('station') or b['name'].startswith('Loft building'): continue      # (a loft known by its address alone has none)
     x, z = proj(float(b['lat']), float(b['lon']))
     if any((x - o[1]) ** 2 + (z - o[2]) ** 2 < 25 ** 2 for o in out): print('  (no board of its own, one stands by it: %s)' % b['name']); continue
     out.append((short(b['name']), x, z, float(b['top_m']), 'kit'))

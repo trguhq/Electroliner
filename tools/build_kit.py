@@ -33,7 +33,7 @@ def record(d):
     # 1950, by their numbers on the map, which tools/build_scene.py leaves out)
     r = {k: d[k] for k in ('name', 'name_today', 'address', 'lat', 'lon', 'coord_basis', 'year', 'demolished', 'description', 'sources', 'part_of', 'station', 'bells', 'later') if k in d}
     r['own_file'] = True
-    r.update({'rank': int(d.get('rank', 1)), 'made_by': 'B', 'height_m': d.get('height_m') or round(s.top(), 1), 'top_m': round(s.top(), 1), 'floors': d.get('storeys'), 'storeys': d.get('storeys'),
+    r.update({'rank': int(d.get('rank', 1)), 'made_by': d.get('made_by', 'A'), 'height_m': d.get('height_m') or round(s.top(), 1), 'top_m': round(s.top(), 1), 'floors': d.get('storeys'), 'storeys': d.get('storeys'),
               'plan': {'ew_m': round(max(p[0] for p in x) - min(p[0] for p in x), 1), 'ns_m': round(max(p[1] for p in x) - min(p[1] for p in x), 1), 'shape': d['class'], 'note': 'data/kit/%s.json' % d['slug']},
               'colours': {'walls': [round(v, 3) for v in big['wall']]}, 'tiers': tiers,
               # (as large as it reaches either way from its origin, which is where it stands: src/sim.cpp asks for the ground over that much, and how near the eye is to it)

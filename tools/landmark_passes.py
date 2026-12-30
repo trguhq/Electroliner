@@ -114,6 +114,11 @@ for path in list(landmarks.FILES) + ['data/churches.json']:
         msh, mq = share(blame(mf)) if mf else (rsh, rq)
         rows.append((path, name, what, mf or '', msh, rsh, made_by(msh), mq or rq))
         edits.setdefault(path, []).append((a, z, made_by(msh)))
+# the buildings that have a file each (data/kit, data/churches): the file is the record and the model both, and carries its own mark ("A" where it says nothing)
+for b in landmarks.load(ROOT):
+    if not b.get('own_file'): continue
+    kit = isinstance(b.get('model'), dict); path = 'data/kit/%s.json' % b['model']['slug'] if kit else b['plan']['note']
+    rows.append((path, b['name'], 'a kit building, from its file' if kit else 'a church, from its file', 'src/kit.cpp' if kit else FN_FILE['church_model'], {b['made_by']: 1.0}, {b['made_by']: 1.0}, b['made_by'], False))
 # (a church has two records, its landmark record and its model's: one line in the report)
 seen = set(); uniq = []
 for r in rows:

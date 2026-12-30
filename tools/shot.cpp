@@ -3387,6 +3387,23 @@ int main(int argc, char** argv) {
         for (int d = 1; d < 366; d += 7) { const Wind c = smoke_wind(0, 1950, d, 14 * 3600), w = smoke_wind(1, 1950, d, 14 * 3600); printf("day %3d  Chicago from %3.0f at %.1f m/s   Milwaukee from %3.0f at %.1f m/s\n", d, c.from, c.speed, w.from, w.speed); }
         return 0;
     }
+    if (getenv("SMOKECOST")) {       /* SMOKECOST=step: what the smoke costs a frame, from the track every so many metres and all round: the puffs drawn and the time they take to make, the dearest places first */
+        const double step = m_max(50, atof(getenv("SMOKECOST"))); struct Cost { double s, ms; int puffs, turn; }; static Cost top[8]; int nt = 0; double sum = 0, puffs = 0; long views = 0; int full = 0;
+        auto clock = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
+        static GpuVertex room[SMOKE_PUFFS * SMOKE_PUFF_V]; sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy())); s.camera = CAM_CAB; sim_step(0.001); sim_draw(W, H); const Quality& Q = quality();
+        for (double at = 0; at < route_length(*s.world.route); at += step) {
+            const Frame fr = route_frame(*s.world.route, at);
+            for (int turn = 0; turn < 8; turn++) {
+                const double a = turn * PI / 4; SmokeFrame f = {}; f.eye = fr.p + V3{0, 3.3, 0}; f.u = {0, 1, 0}; f.b = {-m_sin(a), 0, m_cos(a)}; f.r = {m_cos(a), 0, m_sin(a)}; f.tanH = 0.5; f.tanW = 0.5 * 16 / 9; f.light = s.light; f.lightDir = s.lightDir; f.wind = sim_wind(f.eye);
+                f.time = s.time; f.day = s.dayOfYear; f.weekday = 3; f.clock = s.clock; f.reach = Q.smokeReach; f.share = Q.smokeShare;
+                const double t0 = clock(); int n = 0; for (int k = 0; k < 3; k++) n = smoke_fill(f, s.skyPos, s.nsky, room); const double ms = (clock() - t0) / 3;
+                views++; sum += ms; puffs += n; full += n >= SMOKE_PUFFS; int j = nt < 8 ? nt++ : 8; while (j > 0 && top[j - 1].ms < ms) { if (j < 8) top[j] = top[j - 1]; j--; } if (j < 8) top[j] = {at, ms, n, turn * 45};
+            }
+        }
+        printf("%ld views: %.2f ms and %.0f puffs on the average; %d views with all %d puffs in use\n", views, sum / views, puffs / views, full, SMOKE_PUFFS);
+        for (int k = 0; k < nt; k++) printf("  %.2f mi, looking %d: %d puffs, %.2f ms, %d triangles, %.0f kB\n", top[k].s / 1609.344, top[k].turn, top[k].puffs, top[k].ms, top[k].puffs * SMOKE_PUFF_I / 3, top[k].puffs * SMOKE_PUFF_V * sizeof(GpuVertex) / 1024.0);
+        return 0;
+    }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
         const char* q = getenv("SPOTW");
         while (*q) {

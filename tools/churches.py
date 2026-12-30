@@ -23,7 +23,7 @@ def record(c):
     q = c['record']; ts = tiers_of(c); bd = c['body']; g = [t for t in ts if t['from_m'] <= 0.5]
     lo = lambda a, b: min(t[a] - t[b] / 2 for t in g); hi = lambda a, b: max(t[a] + t[b] / 2 for t in g)
     r = {k: q[k] for k in ('name', 'name_today', 'address', 'lat', 'lon', 'coord_basis', 'year', 'demolished', 'description', 'sources') if k in q}
-    r.update({'name': c['name'], 'rank': 1, 'made_by': c.get('made_by', 'B'), 'height_m': round(bd['eave'] + bd.get('clerestory', 0) + bd['rise'], 1), 'top_m': max(t['to_m'] for t in ts), 'floors': 1, 'storeys': 1,
+    r.update({'name': c['name'], 'rank': 1, 'made_by': c.get('made_by', 'A'), 'height_m': round(bd['eave'] + bd.get('clerestory', 0) + bd['rise'], 1), 'top_m': max(t['to_m'] for t in ts), 'floors': 1, 'storeys': 1,
               'plan': {'ew_m': round(hi('offset_east_m', 'ew_m') - lo('offset_east_m', 'ew_m'), 1), 'ns_m': round(hi('offset_south_m', 'ns_m') - lo('offset_south_m', 'ns_m'), 1), 'shape': 'church', 'note': 'data/churches/%s.json' % c['slug']},
               'colours': {'walls': c['colours']['walls']}, 'tiers': ts})
     r.setdefault('sources', c.get('sources', [])); r['own_file'] = True
