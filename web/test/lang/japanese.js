@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ".",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["about.md"],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "mi",
@@ -217,6 +217,13 @@ window.ElWords = {
   "hud.bar_breaker": "遮断器開放",
   "hud.bar_auto_lap": "自動重なり",
   "hud.bar_auto_service": "自動常用",
+  "hud.q_release": "R",
+  "hud.q_self": "SLS",
+  "hud.q_auto_lap": "AL",
+  "hud.q_auto_service": "AS",
+  "hud.q_emergency": "E",
+  "hud.q_lap": "L",
+  "hud.q_service": "S",
   "hud.stopped": "{station} に停車中",
   "hud.arrived": "{station} に到着",
   "hud.place": "{at} / {whole} mi",

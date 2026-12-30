@@ -1369,6 +1369,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // position at a time (src/control.h). W and S, or the up and down arrows, are then the controller's; D or the right arrow
   // moves the brake valve toward application, A or the left arrow toward release (src/sim.h, KEY_BRAKE_APPLY, KEY_BRAKE_RELEASE).
   const ADVKEYS = Object.assign({}, KEYS, { KeyD: 23, ArrowRight: 23, KeyA: 24, ArrowLeft: 24 });
+  // the brake valves' positions for the strip under the brake's bar (the readout, with the advanced controls): where each
+  // begins and ends, in hundredths of the strip, and its letters' label. 0 the Electroliner's valve, 1 the others'
+  const QUADS = [{ cuts: [0, 12, 64, 76, 88, 100], keys: ['hud.q_release', 'hud.q_self', 'hud.q_auto_lap', 'hud.q_auto_service', 'hud.q_emergency'] },
+                 { cuts: [0, 25, 50, 75, 100], keys: ['hud.q_release', 'hud.q_lap', 'hud.q_service', 'hud.q_emergency'] }];
   const keymap = () => (camKeys() ? CAMKEYS : adv.on ? ADVKEYS : KEYS);
   const setAdvanced = (on) => {
     adv.on = !!on; try { localStorage.setItem('electroliner.advanced', adv.on ? '1' : '0'); } catch (x) {}
@@ -1825,10 +1829,32 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       // (the breaker open: the bar is red, and as long as the controller's handle still stands from off, 30 of 31: it closes at off)
       bar.style.left = '0'; bar.style.width = (trip ? Math.max(6, h[31] > 0 ? 100 * h[30] / h[31] : 100) : h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = trip ? '#ff5a3c' : h[33] > 0 ? '#5fae6b' : '#d8a13a';
       $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
+      // (under the controller's bar its handle's places, off and each point, each between two marks: 30 where it stands of 31)
+      { const te = $('tquad'), n = Math.round(h[31]);
+        if (te.dataset.n !== '' + n) { let s = '<i></i>'; for (let k = 0; k <= n + 1; k++) s += '<u style="left:' + 100 * k / (n + 1) + '%"></u>'; te.innerHTML = s + '<b></b>'; te.dataset.n = '' + n; }
+        const tm = te.lastChild, tc = trip ? 'em' : ''; tm.style.left = 100 * (Math.min(n, Math.max(0, h[30])) + 0.5) / (n + 1) + '%'; if (tm.className !== tc) tm.className = tc; }
       // (the Electroliner's valve, 36 its kind and 37 where its handle stands: past the self-lapping zone, 1 to 8, come automatic
       // lap, 9, and automatic service, 10, which the bar cannot show, so its name says them: src/control.h, HSC_)
-      const blab = $('brakelab'), bname = T(h[36] === 0 && h[37] === 9 ? 'hud.bar_auto_lap' : h[36] === 0 && h[37] === 10 ? 'hud.bar_auto_service' : 'hud.bar_brake');
+      // (the Electroliner's valve, 36 its kind and 37 where its handle stands, -1 at release and running, 0 to 8 through the
+      // self-lapping zone, 9 automatic lap, 10 automatic service, 11 emergency: src/control.h, HSC_. The bar cannot show the
+      // two automatic positions, so its name says them)
+      const bp = h[37], blab = $('brakelab'), bname = T(h[36] === 0 && bp >= 8.5 && bp < 9.5 ? 'hud.bar_auto_lap' : h[36] === 0 && bp >= 9.5 && bp < 10.5 ? 'hud.bar_auto_service' : 'hud.bar_brake');
       if (blab.textContent !== bname) blab.textContent = bname;
+      // (under the bar the valve's positions, each between two marks with its letters, and where the handle stands. The other
+      // trains' valves have four: 37 is 0 release, 1 lap, 2 service, 3 emergency)
+      { const kind = h[36] === 0 ? 0 : 1, qe = $('quad'), lang = document.documentElement.lang || '';
+        if (qe.dataset.kind !== '' + kind || qe.dataset.lang !== lang) {
+          const q = QUADS[kind]; let s = '<i></i>'; for (const c of q.cuts) s += '<u style="left:' + c + '%"></u>';
+          q.keys.forEach((k, n) => { s += '<span style="left:' + (q.cuts[n] + q.cuts[n + 1]) / 2 + '%">' + TH(k) + '</span>'; });
+          qe.innerHTML = s + '<b></b>'; qe.dataset.kind = '' + kind; qe.dataset.lang = lang; qe.dataset.seg = '';
+        }
+        let x, seg;
+        if (kind === 0) { x = bp <= -1 ? 6 : bp <= 0 ? 12 + bp * 6 : bp <= 8 ? 12 + bp * 6.5 : bp <= 9 ? 64 + (bp - 8) * 6 : bp <= 10 ? 70 + (bp - 9) * 12 : 82 + Math.min(bp - 10, 1) * 12; seg = bp < -0.5 ? 0 : bp < 8.5 ? 1 : bp < 9.5 ? 2 : bp < 10.5 ? 3 : 4; }
+        else { seg = Math.max(0, Math.min(3, Math.round(bp))); x = 12.5 + 25 * seg; }
+        const mark = qe.lastChild, cls = seg === QUADS[kind].keys.length - 1 ? 'em' : kind === 0 && seg >= 2 ? 'auto' : '';
+        mark.style.left = x + '%'; if (mark.className !== cls) mark.className = cls;
+        if (qe.dataset.seg !== '' + seg) { qe.querySelectorAll('span').forEach((e, n) => e.classList.toggle('on', n === seg)); qe.dataset.seg = '' + seg; }
+      }
     } else {
     bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
