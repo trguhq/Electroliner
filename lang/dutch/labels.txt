@@ -37,6 +37,8 @@ decimal = ,
 unit.mph = mph
 unit.mi = mi
 unit.ft = ft
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mi
 unit.feet = {n} ft
@@ -357,35 +359,9 @@ help.note_pad = Veeg met een vinger over het beeld om rond te kijken; tik twee k
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Pauze
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = tractie {n}%
-hud.brake = rem {n}%
-hud.coasting = uitrollen
-hud.emergency = NOODREM
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = uit
-hud.ctl_series = serie
-hud.ctl_series_parallel = serie-parallel
-hud.ctl_parallel = parallel
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = veldverzwakking
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = lossen
-hud.bv_lap = afsluiten
-hud.bv_service = remmen
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = rem {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = hoofdschakelaar open: rijschakelaar op nul
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = tractie
 hud.bar_brake = rem
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = hoofdschakelaar open
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = aut. afsluiten
-hud.bar_auto_service = aut. remmen
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -400,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Gestopt: {station}
-hud.arrived = Aangekomen: {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} van {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = helling {n}%
-hud.next_stop = volgende stop: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = volgende stop over {distance}
-hud.track_end = einde van het tot nu toe gelegde spoor
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = stops gemaakt: {n}
-hud.bound_for = naar {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = rit voltooid – Esc voor het menu
-hud.complete_turning = rit voltooid – over {n} s van cabine wisselen, dan naar {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = maximaal {n} mph
-hud.limit_over = TE SNEL: maximaal {n} mph
-hud.limit_none = geen snelheidsbeperking
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} over {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = sein over {distance}: veilig
-hud.signal_caution = sein over {distance}: let op – trein twee blokken verder
-hud.signal_stop = sein over {distance}: STOP – trein in het volgende blok
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} secties
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = cabine
-cam.behind = van achteren
-cam.lineside = langs de lijn
-cam.front = van voren
-cam.broadside = van opzij
-cam.overhead = van boven
-cam.front_seat = zitplaats voorin
-cam.lounge = barrijtuig
-cam.own = eigen beeld
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = naar {station}
-bar.near = bij {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -488,19 +420,6 @@ order.yard_track_stop = Stop hier: je staat op het opstelspoor.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = VERKEERDE RICHTING
 order.wrong_way = Dit spoor wordt in de andere richting bereden. Stop, rem en wissel van cabine.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = {train} haalt je in: rijd over {distance} het inhaalspoor in en wacht daar
-hud.order_wait = {train} moet er nog langs: je staat vrij, wacht op het inhaalspoor
-hud.order_proceed = {train} is voorbij: rijd verder zodra het sein veilig toont
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = DE TREIN KEERT
-turn.south = naar het zuiden, het middenspoor in
-turn.walk = de machinist loopt door de trein naar de andere cabine
-# The road: the way set and clear for the train.
-turn.wait = in de andere cabine; wachten op de rijweg naar het perron richting noorden
-turn.north = aankomst aan het perron richting noorden: staat de trein stil, dan is hij van jou
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -601,12 +520,10 @@ set.language = Taal
 set.language_auto = Automatisch
 # Small, under it, when another language is chosen during a run.
 set.language_later = Gaat in zodra de pagina opnieuw wordt geladen.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Standaard-HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = Grote HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = Meter-HUD (Electroliner)
-set.clock = Tijd en datum
 # Green strips on the track that show where the train is to stop.
 set.stops = Stopzones
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,14 @@ set.traffic_done = Treinen van de 'L' opnieuw verdeeld (verkeer: {level}).
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Gebouwen
-set.stood = Waarom we aannemen dat een gebouw er stond
+set.stood = Bewijs
 set.stood_records = Bouwjaar uit openbare registers
 set.stood_district = De wijk was al bebouwd
 set.stood_photographs = Te zien op luchtfoto’s uit die tijd
 set.stood_map = Op een kaart uit die tijd
 set.stood_written = Geschreven bronnen
 set.stood_assumed = Aangenomen
-set.shape = Waar de vorm op berust
+set.shape = Vorm
 set.shape_outline = Huidige plattegrond
 set.shape_records = Type uit openbare registers
 set.shape_measured = Gemeten op luchtfoto’s

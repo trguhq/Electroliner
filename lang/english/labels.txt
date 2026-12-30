@@ -37,6 +37,8 @@ decimal = .
 unit.mph = mph
 unit.mi = mi
 unit.ft = ft
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = amps
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mi
 unit.feet = {n} ft
@@ -358,35 +360,9 @@ help.note_pad = A finger drawn across the picture turns the view; two taps look 
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Paused
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = power {n}%
-hud.brake = brake {n}%
-hud.coasting = coasting
-hud.emergency = EMERGENCY
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = off
-hud.ctl_series = series
-hud.ctl_series_parallel = series-parallel
-hud.ctl_parallel = parallel
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = field tap
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = release
-hud.bv_lap = lap
-hud.bv_service = service
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = brake {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = breaker open: controller to off
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = throttle
 hud.bar_brake = brake
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = breaker open
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = auto lap
-hud.bar_auto_service = auto service
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -401,50 +377,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Stopped at {station}
-hud.arrived = Arrived at {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} of {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = grade {n}%
-hud.next_stop = next stop {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = next stop {distance}
-hud.track_end = end of the track built so far
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = stops made: {n}
-hud.bound_for = for {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = run complete — Esc for the menu
-hud.complete_turning = run complete — changing ends in {n} s for {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = restricted to {n} mph
-hud.limit_over = OVER SPEED: restricted to {n} mph
-hud.limit_none = no speed restriction
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} in {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = signal in {distance}: clear
-hud.signal_caution = signal in {distance}: caution: train two blocks ahead
-hud.signal_stop = signal in {distance}: STOP: train in the block ahead
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} sections
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = cab
-cam.behind = behind
-cam.lineside = lineside
-cam.front = front
-cam.broadside = broadside
-cam.overhead = overhead
-cam.front_seat = front seat
-cam.lounge = tavern-lounge
-cam.own = your own
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = to {station}
-bar.near = near {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -489,19 +421,6 @@ order.yard_track_stop = Stop here: the yard track.
 # same track and now faces against the way trains run on it. "Change ends": as the key and the button are called.
 order.wrong_heading = WRONG WAY
 order.wrong_way = This track runs the other way. Stop, brake and change ends.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = take the passing track in {distance} and wait there: {train} is to pass you
-hud.order_wait = in the clear: wait on the passing track for {train}
-hud.order_proceed = {train} has gone by: proceed when the signal clears
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = TURNING THE TRAIN
-turn.south = running south into the centre track
-turn.walk = the motorman is walking through to the other cab
-# The road: the way set and clear for the train.
-turn.wait = in the other cab; waiting for the road to the northbound platform
-turn.north = coming up to the northbound platform: the train is yours when it stops
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -602,12 +521,10 @@ set.language = Language
 set.language_auto = Automatic
 # Small, under it, when another language is chosen during a run.
 set.language_later = It takes effect the next time the page is loaded.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Standard HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = High-vis HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = Gauge HUD (Electroliner)
-set.clock = Time and date
 # Green strips on the track that show where the train is to stop.
 set.stops = Stop areas
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,15 @@ set.traffic_done = 'L' trains set out afresh at {level} traffic.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Buildings
-set.stood = Why we take it that a building stood there
+# (the two headings under Buildings, one or two words each: the first over what shows that a building stood there, the second over what its shape was taken from)
+set.stood = Evidence
 set.stood_records = Dated by public records
 set.stood_district = Its district was built up
 set.stood_photographs = Seen on period air photographs
 set.stood_map = On a period map
 set.stood_written = Written sources
 set.stood_assumed = Assumed
-set.shape = What its shape rests on
+set.shape = Shape
 set.shape_outline = Today's outline
 set.shape_records = Type from public records
 set.shape_measured = Measured on air photographs

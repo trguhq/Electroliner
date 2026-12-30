@@ -9,21 +9,27 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=9ced5271"></script>
+<script src="lang/languages.js?v=36c5d644"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
   .unworded body { visibility: hidden; }      /* (a page in another language is not seen in English first: web/words.js) */
   #stage { position: fixed; inset: 0; overflow: hidden; }      /* everything; on a phone held upright it is turned on its side (electroliner.js) */
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  #hud { position: fixed; z-index: 5; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
-  #hud.hidden { display: none; }
-  #hud b { font-size: 30px; font-weight: 600; }
-  #hud .row { display: flex; justify-content: space-between; gap: 16px; }
-  #hud .dim { color: #9aa3ab; }
-  /* while the High-vis HUD is up (it has the next stop, the signal and the limit) this readout is only the speed, in that
-     HUD's figures' size, and the power and brake bar; with it off, the whole readout as before */
-  #hud.slim { min-width: 170px; }
+  /* The readout with the speed: one width in every mode, drawn a fifth larger than it was (the owner, 30 December 2026: "grow the
+     size of the speedometer hud by 20%, keeping it centered, but it shouldn't ever grow wider than that, so don't have some
+     modes spit out a bunch of extra lateral size"). What does not fit in a line goes under it; the lines of small words are
+     drawn as large as before ("nah leave that text small") */
+  #hud { position: fixed; z-index: 5; left: 16px; bottom: 16px; box-sizing: border-box; width: 198px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; transform: scale(1.2); transform-origin: 0 100%; }
+  #hud b { font-size: 40px; line-height: 1.02; font-weight: 700; }      /* (the High-vis HUD's figures' size; the rest, the next stop, the signal and the limit, is that HUD's: the owner, 30 December 2026) */
+  #hud .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; }
+  /* with the advanced controls the motors' current beside the speed, in the same figures (the owner, 30 December 2026: "an
+     amps number like the speed number ... it should turn yellow then orangered as it approaches the point it would trip, then trips
+     and shows the existing icon for a broken circuit and turns red ... don't take up more horizontal space"): each figure has its
+     unit under it, so that the two and the sign fit the one width */
+  #ampbox { margin-left: auto; text-align: right; }
+  body.adv #hud .row { flex-wrap: nowrap; align-items: flex-start; } body.adv #hud .un { display: block; font-size: 12px; line-height: 13px; color: #c9cfd4; }
+  #amps.warm { color: #f2c230; } #amps.hot { color: #ff7a2a; } #amps.trip { color: #ff3b24; }
   /* the advanced controls (Settings): the controller's bar and under it the brake cylinder's, each with its name before it and
      nothing else (the owner, 29 December 2026: "just the two bars and make a brake: throttle: label on them at most save space
      horizontally"); what belongs to one way of driving only */
@@ -33,7 +39,7 @@
   /* (under each bar, with the advanced controls, the handle's places, each between two marks, and a bright mark where the handle stands: the controller's points under the first, the brake valve's positions with their letters under the second: electroliner.js, QUADS) */
   .quad { grid-column: 1 / -1; position: relative; height: 18px; margin: 2px 0 3px; } .quad i { position: absolute; left: 0; right: 0; top: 2px; height: 3px; background: #2b3035; border-radius: 2px; }
   .quad u { position: absolute; top: 0; height: 7px; width: 1px; margin-left: -0.5px; background: #6f7880; } #tquad { height: 8px; margin: 1px 0 4px; }
-  .quad span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 9px; line-height: 10px; letter-spacing: .03em; color: #7f8890; white-space: nowrap; } .quad span.on { color: #e8ecef; } body.phone .quad span { font-size: 10px; }
+  .quad span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 10px; line-height: 10px; letter-spacing: .03em; color: #7f8890; white-space: nowrap; } .quad span.on { color: #e8ecef; }
   .quad b { position: absolute; top: -1px; height: 9px; width: 3px; margin-left: -1.5px; border-radius: 1.5px; background: #e8ecef; } .quad b.auto { background: #d8a13a; } .quad b.em { background: #ff5a3c; }
   body.adv #lever, body.adv #brake2 { margin: 5px 0; } #bars .lab { font-size: 12px; line-height: 1; color: #9aa3ab; white-space: nowrap; } #bars .lab.trip { color: #f08a6a; }
   /* the line breaker open (too much current was taken): an open switch with a flash over it, above the bars, and the controller's bar red for as far as the
@@ -41,8 +47,7 @@
      throttle bar turn red") */
   #trip { width: 30px; height: 30px; align-self: center; flex: none; fill: none; stroke: #ff6a4d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: trip 0.9s ease-in-out infinite; }
   #trip .f, #trip circle { fill: #ff6a4d; stroke: none; } #trip:not(.on) { display: none; } #leverbar.trip { animation: trip 0.9s ease-in-out infinite; } @keyframes trip { 50% { opacity: .35; } }
-  #hud.slim .row.dim, #hud.slim #state { display: none; }
-  #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
+  #hud #trip { align-self: flex-start; margin: 5px 0 0 auto; } #hud #trip.on + #ampbox { margin-left: 0; }
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
   #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
   #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
@@ -57,11 +62,12 @@
   #loading button { display: none; margin-top: 14px; padding: 9px 16px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
   #loading.failed button { display: inline-block; } #loading.failed .what { color: #e0b070; font-size: 13px; } #loading.failed .bar { visibility: hidden; }
   #loading .box { width: 300px; max-width: calc(100vw - 48px); }
-  /* The title, "Electroliner Simulator 1950" on three lines of plain capitals (the owner, 29 December 2026), here and on the
-     title screen: a picture of the letters' outlines that tools/title_words.py writes (docs/DATA.md), so no font is fetched.
+  /* The title, here and on the title screen: the name in the script the cars carried (title_script.png, tools/title_script.py), and
+     SIMULATOR and 1950 between two bolts of lightning under it, on a panel of the train's green-blue (title.svg, which
+     tools/title_words.py writes and says where the script goes; the owner, 30 December 2026, docs/DATA.md). No font is fetched.
      The heading keeps its words, for a screen reader and the page's outline, set out of sight; its box has the picture's
      shape before the picture comes, so nothing moves. */
-  #loading h1, #title h1 { margin: 0; aspect-ratio: 644.83 / 184.84; background: url(title.svg) center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #loading h1, #title h1 { margin: 0; aspect-ratio: 1000 / 369; background: url(title_script.png) 50% 17.48% / 89.6% auto no-repeat, url(title.svg) center / 100% 100% no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #loading h1 { width: 100%; }
   #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
   #loading .bar i { display: block; height: 100%; transform: translateX(-100%); background: #c2532f; border-radius: 3px; will-change: transform; }      /* (electroliner.js, loading, slides it) */
@@ -75,12 +81,12 @@
   #title.hidden { display: none; }
   /* the run held because the page lost the focus while still in sight (web/electroliner.js, `gone`): said in the middle of the picture */
   #heldnote { display: none; position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 22px; background: rgba(16,18,20,.8); border-radius: 8px; font-size: 20px; letter-spacing: .04em; pointer-events: none; }
-  .nosim #hud, .nosim #help, .nosim #clock { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
+  .nosim #hud, .nosim #help { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
   #title .in { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.6vmin, 22px); max-width: 100%; }
-  #title .art { flex: none; width: min(416px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
+  #title .art { flex: none; width: min(440px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
   #title .art.on { opacity: 1; }
   #title .box { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  #title h1 { width: min(470px, calc(100vw - 40px)); }      /* (the title is three and a half times as wide as it is tall: 135 px tall here, 115 on a phone held upright) */
+  #title h1 { width: min(440px, calc(100vw - 40px)); }      /* (the picture, the title and the buttons one width) */
   #title .box { min-width: 0; }
   #title .btns { display: flex; flex-direction: column; gap: 10px; width: min(440px, calc(100vw - 40px)); margin-top: clamp(18px, 4.4vmin, 34px); }
   #title .row { display: flex; gap: 8px; }
@@ -121,7 +127,15 @@
     #title h1 { width: min(430px, calc(56vw - 40px)); }
   }
   @media (orientation: portrait) and (max-width: 479px) { #title .row { flex-wrap: wrap; } #title .row button { flex-basis: calc(50% - 4px); } }      /* a phone held upright: the four by twos */
-  @media (orientation: landscape) and (max-height: 560px) and (max-width: 780px) { #title .row svg { display: none; } }      /* a small one held sideways: by their names alone */
+  /* on a phone larger buttons, Start the largest and the four by twos however it is held (the owner, 30 December 2026) */
+  body.phone #title .btns { gap: 12px; } body.phone #title .row { flex-wrap: wrap; gap: 10px; }
+  body.phone #title .btns button { padding: clamp(14px, 4.3vmin, 19px) 6px; gap: .45em; font-size: clamp(17px, 5vmin, 22px); border-radius: 8px; } body.phone #title .row button { flex: 1 1 calc(50% - 5px); } body.phone #title .btns svg { width: 1.2em; height: 1.2em; }
+  body.phone #title .btns button.go { padding: clamp(17px, 5.2vmin, 24px) 12px; font-size: clamp(25px, 7.2vmin, 32px); }
+  body.phone #titlenews.fresh::after { top: 9px; right: 9px; width: 9px; height: 9px; }
+  @media (orientation: landscape) {
+    body.phone #title .btns { gap: 10px; margin-top: 14px; } body.phone #title .row { gap: 8px; } body.phone #title .btns button { padding: clamp(9px, 3vmin, 14px) 6px; } body.phone #title .btns button.go { padding: clamp(11px, 3.4vmin, 16px) 12px; }
+    body.phone #title h1 { width: min(430px, calc(56vw - 40px), 96vh); } body.phone #titlemute { right: auto; left: max(14px, env(safe-area-inset-left)); } body.phone #titlever { right: 56vw; }      /* (the sound button over the picture and the version under it, clear of the title and the buttons) */
+  }
   kbd { color: #e8eaec; }
   .k { display: inline-block; }      /* (a key and its words, in the legend and in Help: a line is broken between two of them, never within one that a line can hold) */
   /* The legend over a run on a desktop, and the same in Help (electroliner.js, openHelp, copies it): what drives the train or
@@ -140,8 +154,9 @@
   #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
-  /* the chooser's heading is the title's picture too, beside the sound button */
-  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 644.83 / 184.84; background: url(title.svg) left center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  /* the chooser's heading, beside the sound button: the name in the script the cars carried on their sides, which this project
+     draws from its own strokes (tools/title_script.py; the owner, 30 December 2026), over the title's other two lines */
+  #trains h1 { margin: 0; flex: none; width: 168px; max-width: calc(100% - 42px); aspect-ratio: 168 / 52; background: url(title_script.png) center top / 100% auto no-repeat, url(title_under.svg) center bottom / 100% auto no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
   #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
   .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
@@ -240,10 +255,9 @@
   /* One dividing line at the end of each section, over the next section's heading; none between the rows (the owner, 23 December 2026) */
   #settings .grp { margin: 10px 0 2px; padding-top: 14px; border-top: 1px solid #2c3238; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   #settings .grp:first-child { margin-top: 0; padding-top: 4px; border-top: 0; }
-  #settings .grp + .note + .grp, #settings .grp + .grp, body.phone #settings .grp + .note + .grp { margin-top: 6px; padding-top: 0; border-top: 0; }      /* a heading right under a heading (Buildings and its first part) */
   #settings .opt { display: flex; align-items: center; gap: 14px; padding: 10px 0; cursor: pointer; }
-  /* a heading within a section (Landmark names, under Display), and its rows set in under it */
-  #settings .sub { margin: 12px 0 0; padding: 4px 0 2px; color: #c9d0d6; font-weight: 600; } #settings .opt.in { padding-left: 16px; }
+  /* a heading within a section (Landmark names, under Display; Evidence and Shape, under Buildings), and its rows set in under it */
+  #settings .sub { margin: 12px 0 0; padding: 4px 0 2px; color: #c9d0d6; font-weight: 600; } #settings .opt.in { padding-left: 16px; } #settings .note + .sub { margin-top: 4px; }
   #settings .opt span { flex: 1; min-width: 0; }
   #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
   #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
@@ -320,8 +334,6 @@
   #runmap { position: fixed; inset: 60px 60px 110px 60px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 40px rgba(0,0,0,.6); background: #ece6d6; }
   #runmap.hidden { display: none; }
   #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
-  #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
-  #clock.hidden { display: none; }
   /* phones and tablets: a control pad of icons in place of the keys */
   #pad { display: none; }
   body.touch #pad:not(.hidden) { display: block; }
@@ -377,24 +389,21 @@
   #mapwrap #start { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 46px; padding: 0 12px; font: inherit; font-weight: 600; font-size: 17px; color: #fff; background: #c2532f; border: 1px solid #c2532f; border-radius: 6px; cursor: pointer; }
   #mapwrap #start:disabled { opacity: .45; cursor: default; }
   body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
-  body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
+  body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.984); transform-origin: 50% 100%; }
   body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
-  body.phone #hud { left: var(--hx, max(50%, 357px)); } body.narrow #hud:not(.slim) { left: var(--hx, 336px); transform: translateX(-50%) scale(.67); }      /* (clear of the pad's four columns on the narrowest phone, and at its full size of the camera's arrows) */
-  body.phone #hud { left: var(--hx, max(50%, 357px)); }      /* (--hx: midway between the pad's four columns on the left and the train's square of four on the right: electroliner.js, layout) */
-  /* with the advanced controls the right-hand block is a column wider: the readout is no wider than what is left between the
-     blocks (--hw, on the screen: electroliner.js, layout), and what does not fit in a line goes under it */
-  body.phone.adv #hud { box-sizing: border-box; max-width: calc(var(--hw, 600px) / .82); min-width: min(278px, calc(var(--hw, 600px) / .82)); }
-  body.phone.adv #hud.slim { min-width: min(198px, calc(var(--hw, 600px) / .82)); }
-  body.narrow.adv #hud:not(.slim) { max-width: calc(var(--hw, 600px) / .67); min-width: min(278px, calc(var(--hw, 600px) / .67)); }
-  body.phone.adv #hud .row { flex-wrap: wrap; gap: 0 16px; }
+  body.phone #hud { left: var(--hx, max(50%, 357px)); }      /* (--hx: midway between the pad's four columns on the left and the train's buttons on the right: electroliner.js, layout) */
+  /* where a phone has not that much room between its two blocks of buttons (--hw, on the screen: electroliner.js, layout; the
+     narrowest ones, with the advanced controls' third column on the right): as wide as the room, the current under the speed */
+  body.phone.tight #hud { width: calc(var(--hw, 195px) / .82); transform: translateX(-50%) scale(.82); } body.tight .quad span { font-size: 9px; letter-spacing: 0; }
+  body.adv.tight #hud .row { flex-wrap: wrap; align-items: baseline; } body.adv.tight #hud .un { display: inline; }
+  body.tight #hud #ampbox { flex: 1 0 100%; margin: 0; text-align: left; } body.tight #hud #trip { position: absolute; right: 14px; top: 54px; margin: 0; }
   body.phone #sheet { transform: scale(.62); }       /* on a phone the card is small, and starts put away: the pad's card button shows it */
-  body.touch #clock { left: 8px; top: 8px; }
   #pad button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; }
   #pad button svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   #pad button.on { background: rgba(232,234,236,.30); border-color: #e8eaec; }
   #pad .big { width: 86px; height: 86px; } #pad .mid { width: 62px; height: 62px; } #pad .sm { width: 44px; height: 44px; }
-  /* the advanced controls: two columns of two, the controller's (a point up, a point down) and beside it the brake valve's (release over application); the square of four stands that much further in */
-  body.adv #pad .big { width: 74px; height: 74px; } body.adv #pad .big.go { bottom: 100px !important; } #padrelease { right: 96px; bottom: 100px; } #padapply { right: 96px; bottom: 14px; } body.adv #pad .mid.tr { margin-right: 70px; }
+  /* the advanced controls: two columns of two, the controller's (a point up, a point down) and beside it the brake valve's (more brake up, less down: the owner, 30 December 2026, "brake + should be up"); the square of four stands that much further in */
+  body.adv #pad .big { width: 74px; height: 74px; } body.adv #pad .big.go { bottom: 100px !important; } #padapply { right: 96px; bottom: 100px; } #padrelease { right: 96px; bottom: 14px; } body.adv #pad .mid.tr { margin-right: 70px; }
   #pad .sm svg { width: 54%; height: 54%; }
   /* the left-hand buttons stand in a grid, column --c and row --r of each from the corner, and are as large as the screen's width lets them be (--ps, from 44 to 56 px: electroliner.js, layout), clear of the readout below and of the card when it is out */
   #pad { --ps: 44px; --pp: calc(var(--ps) + 8px); }
@@ -444,7 +453,7 @@
   body.phone #info, body.phone #hint { min-height: auto; }      /* (as tall as their words: a fixed least height here let the column's grid give them a row shorter than their words when the screen was short, and the words ran over the fields below) */
   /* A page in another language than English, for which it was laid out: words may be half as long again. Where a place has a fixed
      size its words take a little less room, or a second line, before anything is cut off (and electroliner.js, snug, sets them smaller where that is not enough) */
-  @media (orientation: landscape), (min-width: 480px) { :root:not([lang=en]) #title .row button { flex: 1 0 auto; padding: 11px 5px; gap: 5px; } }      /* (the four each as wide as its word asks) */
+  @media (orientation: landscape), (min-width: 480px) { :root:not([lang=en]) body:not(.phone) #title .row button { flex: 1 0 auto; padding: 11px 5px; gap: 5px; } }      /* (the four each as wide as its word asks) */
   :root:not([lang=en]) #info { flex: none; white-space: nowrap; }
   :root:not([lang=en]) #shuntrow label { font-size: 11px; letter-spacing: .03em; }
   :root:not([lang=en]) #hv .hvn span { white-space: normal; }
@@ -460,12 +469,9 @@
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
-  <div class="row"><span><b id="mph">0</b> <span data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="state" class="dim"></span></div>
+  <div class="row"><span><b id="mph">0</b> <span class="un" data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="ampbox" class="advon"><b id="amps">0</b> <span class="un" data-t="unit.amps">amps</span></span></div>
   <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div><div id="tquad" class="quad advon"></div>
   <span id="brakelab" class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div><div id="quad" class="quad advon"></div></div>
-  <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
-  <div class="row dim"><span id="next"></span><span id="cam"></span></div>
-  <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
 <div id="help"><div class="htrain"><div class="kr"><span class="k advoff"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k advoff"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k advon"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp">&uarr;</kbd> <span data-t="keys.adv_up">power, a point up</span></span> <span class="k advon"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown">&darr;</kbd> <span data-t="keys.adv_down">a point down</span></span> <span class="k advon"><kbd data-key="KeyD" data-hold>D</kbd>/<kbd data-key="ArrowRight">&rarr;</kbd> <span data-t="keys.adv_apply">brake on</span></span> <span class="k advon"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="ArrowLeft">&larr;</kbd> <span data-t="keys.adv_release">brake off</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
 <div class="kr"><span class="k"><kbd data-key="KeyH" data-hold>H</kbd> <span data-t="keys.horn">horn or whistle</span></span> <span class="k"><kbd data-key="KeyG" data-hold>G</kbd> <span data-t="keys.bell">bell</span></span> <span class="k"><kbd data-key="KeyX">X</kbd> <span data-t="keys.ends">change ends (at a stand)</span></span></div>
@@ -476,7 +482,6 @@
 <div class="kc"><div class="kg"><span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span></span> <span class="k"><kbd data-key="KeyZ">Z</kbd> <span data-t="keys.sound">sound</span></span> <span class="k fsk"><kbd id="helpfullc" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></div>
 <div class="kg"><span class="k"><kbd data-key="KeyR">R</kbd> <span class="onfree" data-t="keys.back_station">back to the station</span><span class="onfly" data-t="keys.home">home</span></span> <span class="k onfly"><kbd data-key="KeyB">B</kbd> <span data-t="keys.back_driving">exit fly mode</span></span> <span class="k"><kbd data-key="Escape" data-t="key.esc">Esc</kbd> <span data-t="keys.menu">menu</span></span></div>
 <div class="kg"><span class="k"><kbd data-key="KeyO">O</kbd> <span data-t="keys.settings">settings</span></span> <span class="k"><kbd data-key="Help">?</kbd> <span data-t="keys.help">help</span></span> <span class="k"><kbd data-key="KeyI">I</kbd> <span data-t="keys.about">about</span></span></div></div></div></div>
-<div id="clock"></div>
 <div id="sheet" class="hidden"><button class="x" id="sheetx" data-t-label="card.hide" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
 <div id="hv" class="hidden" aria-live="off">
   <div class="hvr" id="hvtm"><div class="hvi"><svg class="clk" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="#efe6cf" stroke="#141414" stroke-width="2"/><path d="M20 4.5v3M35.5 20h-3M20 35.5v-3M4.5 20h3" stroke="#141414" stroke-width="1.6"/><path id="hvhands" d="M20 20V9M20 20V11" stroke="#141414" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></div><div class="hvn"><b id="hvtmd"></b><small id="hvtmu"></small><span id="hvtmt"></span></div></div>
@@ -530,8 +535,8 @@
   <!-- on the right: power above brake, large, and beside them the emergency brake, the horn and the bell -->
   <button class="big go tr" data-key="KeyW" data-hold style="right:14px;bottom:112px" data-t-label="pad.power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="advoff" data-t="pad.power_word">power</span><span class="advon" data-t="pad.adv_up">power +</span></button>
   <button class="big stop tr" data-key="KeyS" data-hold style="right:14px;bottom:14px" data-t-label="pad.brake" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span class="advoff" data-t="pad.brake_word">brake</span><span class="advon" data-t="pad.adv_down">power −</span></button>
-  <button class="big tr advon" id="padrelease" data-key="KeyA" data-hold data-t-label="pad.adv_release" aria-label="brake −"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-t="pad.adv_release">brake −</span></button>
-  <button class="big stop tr advon" id="padapply" data-key="KeyD" data-hold data-t-label="pad.adv_apply" aria-label="brake +"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span data-t="pad.adv_apply">brake +</span></button>
+  <button class="big tr advon" id="padrelease" data-key="KeyA" data-hold data-t-label="pad.adv_release" aria-label="brake −"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span data-t="pad.adv_release">brake −</span></button>
+  <button class="big stop tr advon" id="padapply" data-key="KeyD" data-hold data-t-label="pad.adv_apply" aria-label="brake +"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-t="pad.adv_apply">brake +</span></button>
   <button class="mid emg tr" data-key="Space" style="right:112px;bottom:14px" data-t-label="pad.emergency" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
   <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" data-t-label="pad.horn" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
   <button class="mid tr" id="padbell" data-key="KeyG" data-hold style="right:182px;bottom:86px" data-t-label="pad.bell" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>

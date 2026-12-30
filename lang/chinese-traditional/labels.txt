@@ -37,6 +37,8 @@ decimal = .
 unit.mph = mph
 unit.mi = mi
 unit.ft = ft
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mi
 unit.feet = {n} ft
@@ -357,35 +359,9 @@ help.note_pad = 手指在畫面上滑動可轉動視角，點兩下恢復朝前�
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = 已暫停
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = 動力 {n}%
-hud.brake = 煞車 {n}%
-hud.coasting = 惰行
-hud.emergency = 緊急煞車
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = 斷開
-hud.ctl_series = 串聯
-hud.ctl_series_parallel = 串並聯
-hud.ctl_parallel = 並聯
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = 磁場削弱
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = 緩解
-hud.bv_lap = 保壓
-hud.bv_service = 常用制動
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = 制動 {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = 斷路器跳開：控制器回零
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = 動力
 hud.bar_brake = 煞車
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = 斷路器跳開
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = 自動保壓
-hud.bar_auto_service = 自動制動
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -400,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = 停靠 {station}
-hud.arrived = 抵達 {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} / {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = 坡度 {n}%
-hud.next_stop = 下一站 {station}，{distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = 距下一站 {distance}
-hud.track_end = 已完成路段的終點
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = 已停靠 {n} 站
-hud.bound_for = 開往 {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = 行程結束，按 Esc 回到選單
-hud.complete_turning = 行程結束，{n} 秒後換端開往 {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = 速限 {n} mph
-hud.limit_over = 超速：速限 {n} mph
-hud.limit_none = 無速限
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {distance} 後速限 {n}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = 前方號誌 {distance}：通行
-hud.signal_caution = 前方號誌 {distance}：注意，前方第二閉塞區間有車
-hud.signal_stop = 前方號誌 {distance}：停車，前方閉塞區間有車
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} 個區塊
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = 駕駛室
-cam.behind = 列車後方
-cam.lineside = 軌道旁
-cam.front = 車頭
-cam.broadside = 正側面
-cam.overhead = 俯瞰
-cam.front_seat = 前排座位
-cam.lounge = 酒吧車廂
-cam.own = 自選位置
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = 開往 {station}
-bar.near = {station} 附近
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -488,19 +420,6 @@ order.yard_track_stop = 已進入調車場股道。在此停車。
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = 方向錯誤
 order.wrong_way = 這條軌道的行車方向相反。請停車、煞車並換端。
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = 前方 {distance} 處進入待避線等候：讓 {train}先行通過
-hud.order_wait = 已全部進入待避線：等候 {train}通過
-hud.order_proceed = {train}已通過：號誌轉為通行後即可開車
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = 列車折返
-turn.south = 向南駛入中間股道
-turn.walk = 司機員正穿過車廂前往另一端駕駛室
-# The road: the way set and clear for the train.
-turn.wait = 已到另一端駕駛室，等待通往北上月台的進路
-turn.north = 正駛入北上月台，停妥後由你駕駛
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -601,12 +520,10 @@ set.language = 語言
 set.language_auto = 自動
 # Small, under it, when another language is chosen during a run.
 set.language_later = 下次載入頁面時生效。
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = 標準 HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = 大字 HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = 儀表 HUD（Electroliner）
-set.clock = 時間與日期
 # Green strips on the track that show where the train is to stop.
 set.stops = 停車區域
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,14 @@ set.traffic_done = 「L」列車已依「{level}」密度重新安排。
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = 建築物
-set.stood = 認定建築物當時存在的依據
+set.stood = 依據
 set.stood_records = 公共紀錄中的建造年份
 set.stood_district = 所在街區當時已建成
 set.stood_photographs = 當年的航照
 set.stood_map = 當年的地圖
 set.stood_written = 文獻資料
 set.stood_assumed = 推測
-set.shape = 建築外形的依據
+set.shape = 外形
 set.shape_outline = 現今的輪廓
 set.shape_records = 公共紀錄中的類型
 set.shape_measured = 航照量測

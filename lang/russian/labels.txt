@@ -37,6 +37,8 @@ decimal = ,
 unit.mph = миль/ч
 unit.mi = мили
 unit.ft = футов
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} мили
 unit.feet = {n} футов
@@ -357,35 +359,9 @@ help.note_pad = Проведите пальцем по изображению, �
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Пауза
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = тяга {n} %
-hud.brake = тормоз {n} %
-hud.coasting = выбег
-hud.emergency = ЭКСТРЕННОЕ ТОРМОЖЕНИЕ
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = ноль
-hud.ctl_series = последовательно
-hud.ctl_series_parallel = послед.-параллельно
-hud.ctl_parallel = параллельно
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = ослабление поля
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = отпуск
-hud.bv_lap = перекрыша
-hud.bv_service = торможение
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = тормоз {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = выключатель отключён: контроллер на ноль
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = тяга
 hud.bar_brake = тормоз
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = выключатель отключён
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = авт. перекрыша
-hud.bar_auto_service = авт. торможение
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -400,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Стоянка: {station}
-hud.arrived = Вы прибыли: {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} из {whole} мили
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = уклон {n} %
-hud.next_stop = следующая остановка: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = следующая остановка через {distance}
-hud.track_end = конец построенного участка
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = сделано остановок: {n}
-hud.bound_for = до станции {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = поездка завершена — Esc: меню
-hud.complete_turning = поездка завершена — смена кабины через {n} с, дальше до станции {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = ограничение {n} миль/ч
-hud.limit_over = ПРЕВЫШЕНИЕ: ограничение {n} миль/ч
-hud.limit_none = без ограничения скорости
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} через {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = светофор через {distance}: путь свободен
-hud.signal_caution = светофор через {distance}: внимание, поезд за два блок-участка
-hud.signal_stop = светофор через {distance}: СТОЙ, следующий блок-участок занят
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = секции: {n}
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = кабина
-cam.behind = сзади
-cam.lineside = у пути
-cam.front = спереди
-cam.broadside = сбоку
-cam.overhead = сверху
-cam.front_seat = переднее сиденье
-cam.lounge = вагон-бар
-cam.own = своя
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = до станции {station}
-bar.near = у станции {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -488,19 +420,6 @@ order.yard_track_stop = Остановитесь здесь: путь грузо
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = НЕ В ТУ СТОРОНУ
 order.wrong_way = По этому пути поезда идут в другую сторону. Остановитесь, затормозите и смените кабину.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = через {distance} заезжайте на обгонный путь и ждите там: вас обгонит поезд {train}
-hud.order_wait = главный путь освобождён: на обгонном пути пропустите поезд {train}
-hud.order_proceed = поезд {train} прошёл: трогайтесь, когда откроется светофор
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = СМЕНА НАПРАВЛЕНИЯ
-turn.south = движение на юг на средний путь
-turn.walk = машинист переходит в другую кабину
-# The road: the way set and clear for the train.
-turn.wait = в другой кабине; ждёт маршрута к платформе северного направления
-turn.north = подход к платформе северного направления: когда поезд остановится, он ваш
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -601,12 +520,10 @@ set.language = Язык
 set.language_auto = Автоматически
 # Small, under it, when another language is chosen during a run.
 set.language_later = Изменится при следующей загрузке страницы.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Стандартный HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD с крупными цифрами
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD с приборами (Electroliner)
-set.clock = Время и дата
 # Green strips on the track that show where the train is to stop.
 set.stops = Места остановки
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,14 @@ set.traffic_done = Поезда «L» расставлены заново. Дв�
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Здания
-set.stood = Почему мы считаем, что здание там стояло
+set.stood = Свидетельства
 set.stood_records = Датировано по данным публичных реестров
 set.stood_district = Район уже был застроен
 set.stood_photographs = Видно на аэрофотоснимках тех лет
 set.stood_map = Есть на карте тех лет
 set.stood_written = Письменные источники
 set.stood_assumed = Предположение
-set.shape = На чём основана его форма
+set.shape = Форма
 set.shape_outline = Современный контур
 set.shape_records = Тип по данным публичных реестров
 set.shape_measured = Измерено по аэрофотоснимкам

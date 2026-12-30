@@ -41,6 +41,8 @@ date = {weekday}, {day}. {month} {year}
 unit.mph = mph
 unit.mi = mí
 unit.ft = fet
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mí
 unit.feet = {n} fet
@@ -361,35 +363,9 @@ help.note_pad = Dragðu fingur yfir myndina til að litast um; ýttu tvisvar til
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Hlé
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = afl {n}%
-hud.brake = bremsa {n}%
-hud.coasting = rennur
-hud.emergency = NEYÐARBREMSA
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = af
-hud.ctl_series = raðtenging
-hud.ctl_series_parallel = rað-hliðtenging
-hud.ctl_parallel = hliðtenging
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = veikt svið
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = losun
-hud.bv_lap = lokað
-hud.bv_service = hemlun
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = hemill {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = aðalrofi opinn: stýrið á núll
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = afl
 hud.bar_brake = bremsa
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = aðalrofi opinn
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = sjálfv. lokað
-hud.bar_auto_service = sjálfv. hemlun
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -404,50 +380,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Stendur við {station}
-hud.arrived = Komin til {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} af {whole} mí
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = halli {n}%
-hud.next_stop = næsta stopp {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = næsta stopp eftir {distance}
-hud.track_end = hér endar brautin enn sem komið er
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = stopp að baki: {n}
-hud.bound_for = til {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = ferð lokið – Esc fyrir valmynd
-hud.complete_turning = ferð lokið – snýr við eftir {n} s til {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = hámark {n} mph
-hud.limit_over = OF HRATT: hámark {n} mph
-hud.limit_none = engin hraðatakmörkun
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} eftir {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = merki eftir {distance}: greið leið
-hud.signal_caution = merki eftir {distance}: varúð – lest á þarnæsta kafla
-hud.signal_stop = merki eftir {distance}: STOPP – lest á næsta kafla
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} hlutar
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = stjórnklefi
-cam.behind = aftan frá
-cam.lineside = við brautina
-cam.front = framan frá
-cam.broadside = frá hlið
-cam.overhead = ofan frá
-cam.front_seat = fremsta sæti
-cam.lounge = barvagn
-cam.own = eigin myndavél
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = til {station}
-bar.near = nálægt {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -492,19 +424,6 @@ order.yard_track_stop = Stansaðu hér: þetta er stöðvarsporið.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = RÖNG ÁTT
 order.wrong_way = Á þessu spori er ekið í hina áttina. Stöðvaðu, hemlaðu og skiptu um stjórnklefa.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = aktu inn á hliðarsporið eftir {distance} og bíddu þar á meðan {train} fer fram úr þér
-hud.order_wait = lestin er ekki fyrir: bíddu á hliðarsporinu þar til {train} er farin hjá
-hud.order_proceed = {train} er farin hjá: haltu áfram þegar merkið sýnir greiða leið
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = LESTIN SNÝR VIÐ
-turn.south = ekur til suðurs inn á miðsporið
-turn.walk = lestarstjórinn gengur í gegnum lestina yfir í hinn stjórnklefann
-# The road: the way set and clear for the train.
-turn.wait = í hinum stjórnklefanum; bíður eftir greiðri leið að brautarpalli norðurleiðar
-turn.north = ekur að brautarpalli norðurleiðar: lestin er þín þegar hún stansar
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -605,12 +524,10 @@ set.language = Tungumál
 set.language_auto = Sjálfvirkt
 # Small, under it, when another language is chosen during a run.
 set.language_later = Tekur gildi næst þegar síðan er opnuð.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Venjulegt mælaborð
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = Mælaborð með stórum tölum
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = Mælaborð með mælum (Electroliner)
-set.clock = Tími og dagsetning
 # Green strips on the track that show where the train is to stop.
 set.stops = Stöðvunarsvæði
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -642,14 +559,14 @@ set.traffic_done = 'L'-lestunum hefur verið raðað upp á nýtt (umferð: {lev
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Byggingar
-set.stood = Hvers vegna við teljum að bygging hafi staðið þar
+set.stood = Heimildir
 set.stood_records = Tímasett í opinberum skrám
 set.stood_district = Hverfið var byggt
 set.stood_photographs = Sést á loftmyndum frá þeim tíma
 set.stood_map = Á korti frá þeim tíma
 set.stood_written = Ritaðar heimildir
 set.stood_assumed = Ágiskun
-set.shape = Á hverju lögun hennar byggist
+set.shape = Lögun
 set.shape_outline = Útlínur í dag
 set.shape_records = Gerð úr opinberum skrám
 set.shape_measured = Mælt á loftmyndum

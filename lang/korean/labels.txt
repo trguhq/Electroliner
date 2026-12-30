@@ -37,6 +37,8 @@ decimal = .
 unit.mph = mph
 unit.mi = mi
 unit.ft = ft
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mi
 unit.feet = {n} ft
@@ -357,35 +359,9 @@ help.note_pad = 화면을 손가락으로 쓸면 시점이 돌고, 두 번 탭�
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = 일시 정지
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = 동력 {n}%
-hud.brake = 제동 {n}%
-hud.coasting = 타행
-hud.emergency = 비상 제동
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = 끔
-hud.ctl_series = 직렬
-hud.ctl_series_parallel = 직병렬
-hud.ctl_parallel = 병렬
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = 약계자
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = 완해
-hud.bv_lap = 랩
-hud.bv_service = 상용
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = 제동 {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = 차단기 열림: 제어기를 0으로
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = 동력
 hud.bar_brake = 제동
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = 차단기 열림
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = 자동 랩
-hud.bar_auto_service = 자동 상용
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -400,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = {station} 정차 중
-hud.arrived = {station} 도착
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} / {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = 기울기 {n}%
-hud.next_stop = 다음 정차역 {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = 다음 정차역까지 {distance}
-hud.track_end = 지금까지 만든 선로의 끝
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = 정차한 역: {n}
-hud.bound_for = {station}행
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = 운행 완료 — Esc를 누르면 메뉴로
-hud.complete_turning = 운행 완료 — {n}초 후 운전실 교환, {station}행
-# The speed allowed. {n} is miles an hour.
-hud.limit = 제한 {n} mph
-hud.limit_over = 속도 초과: 제한 {n} mph
-hud.limit_none = 속도 제한 없음
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {distance} 앞 제한 {n}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = 신호까지 {distance}: 진행
-hud.signal_caution = 신호까지 {distance}: 주의, 두 폐색 앞에 열차
-hud.signal_stop = 신호까지 {distance}: 정지, 바로 앞 폐색에 열차
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = 구역 {n}개
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = 운전실
-cam.behind = 열차 뒤
-cam.lineside = 선로변
-cam.front = 열차 앞
-cam.broadside = 측면
-cam.overhead = 상공
-cam.front_seat = 맨 앞자리
-cam.lounge = 바 라운지
-cam.own = 직접 정한 위치
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = {station}행
-bar.near = {station} 부근
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -488,19 +420,6 @@ order.yard_track_stop = 조차장 선로입니다. 여기서 정차하세요.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = 반대 방향
 order.wrong_way = 이 선로는 반대 방향으로 운행하는 선로입니다. 정차하고 제동한 뒤 운전실을 교환하십시오.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = {distance} 앞 대피선으로 들어가 대기: {train}가 먼저 지나갑니다
-hud.order_wait = 대피 완료: 대피선에서 {train} 통과 대기
-hud.order_proceed = {train} 통과: 신호가 진행으로 바뀌면 출발
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = 회차 중
-turn.south = 남쪽으로 이동해 가운데 선로로 들어가는 중
-turn.walk = 기관사가 반대편 운전실로 걸어가는 중
-# The road: the way set and clear for the train.
-turn.wait = 반대편 운전실에서 북행 승강장 진로가 열리기를 기다리는 중
-turn.north = 북행 승강장으로 들어가는 중: 멈추면 직접 운전하세요
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -601,12 +520,10 @@ set.language = 언어
 set.language_auto = 자동
 # Small, under it, when another language is chosen during a run.
 set.language_later = 다음에 페이지를 불러올 때 적용됩니다.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = 기본 HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = 큰 글씨 HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = 계기 HUD (Electroliner)
-set.clock = 시각과 날짜
 # Green strips on the track that show where the train is to stop.
 set.stops = 정차 위치
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,14 @@ set.traffic_done = ‘L’ 열차를 ‘{level}’ 운행량으로 다시 배치
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = 건물
-set.stood = 건물이 있었다고 보는 근거
+set.stood = 근거
 set.stood_records = 공공 기록의 건축 연도
 set.stood_district = 당시 이미 시가지였던 구역
 set.stood_photographs = 당시 항공 사진
 set.stood_map = 당시 지도
 set.stood_written = 문헌
 set.stood_assumed = 추정
-set.shape = 건물 형태의 근거
+set.shape = 형태
 set.shape_outline = 오늘날의 윤곽
 set.shape_records = 공공 기록의 건물 종류
 set.shape_measured = 항공 사진 측정

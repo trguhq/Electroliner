@@ -37,6 +37,8 @@ decimal = ,
 unit.mph = mph
 unit.mi = mi
 unit.ft = ft
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mi
 unit.feet = {n} ft
@@ -357,35 +359,9 @@ help.note_pad = Arrastra un dedo por la imagen para girar la vista; tócala dos 
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = En pausa
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = tracción {n} %
-hud.brake = freno {n} %
-hud.coasting = marcha por inercia
-hud.emergency = EMERGENCIA
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = cero
-hud.ctl_series = serie
-hud.ctl_series_parallel = serie-paralelo
-hud.ctl_parallel = paralelo
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = campo reducido
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = aflojar
-hud.bv_lap = retención
-hud.bv_service = servicio
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = freno {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = disyuntor abierto: controlador a cero
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = tracción
 hud.bar_brake = freno
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = disyuntor abierto
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = retención autom.
-hud.bar_auto_service = servicio autom.
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -400,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Detenido en {station}
-hud.arrived = Llegada a {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} de {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = pendiente {n} %
-hud.next_stop = próxima parada: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = próxima parada a {distance}
-hud.track_end = fin de la vía construida hasta ahora
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = paradas hechas: {n}
-hud.bound_for = hacia {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = viaje terminado — Esc para ir al menú
-hud.complete_turning = viaje terminado — cambio de cabina en {n} s, hacia {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = límite {n} mph
-hud.limit_over = EXCESO DE VELOCIDAD: límite {n} mph
-hud.limit_none = sin límite de velocidad
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {n} dentro de {distance}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = señal a {distance}: vía libre
-hud.signal_caution = señal a {distance}: precaución, tren a dos secciones
-hud.signal_stop = señal a {distance}: ALTO, tren en la sección siguiente
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} tramos
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = cabina
-cam.behind = detrás
-cam.lineside = junto a la vía
-cam.front = de frente
-cam.broadside = de costado
-cam.overhead = desde arriba
-cam.front_seat = asiento delantero
-cam.lounge = coche bar
-cam.own = tu vista
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = hacia {station}
-bar.near = cerca de {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -488,19 +420,6 @@ order.yard_track_stop = Detente aquí: vía del patio.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = SENTIDO CONTRARIO
 order.wrong_way = Esta vía se recorre en el otro sentido. Deténgase, frene y cambie de cabina.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = dentro de {distance}, toma el apartadero y espera allí: deja pasar al tren {train}
-hud.order_wait = vía principal despejada: espera aquí a que pase el tren {train}
-hud.order_proceed = el tren {train} ya ha pasado: continúa cuando la señal dé vía libre
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = CAMBIO DE SENTIDO
-turn.south = en marcha hacia el sur, hasta la vía central
-turn.walk = el maquinista recorre el tren hasta la otra cabina
-# The road: the way set and clear for the train.
-turn.wait = en la otra cabina; a la espera de vía libre hacia el andén en dirección norte
-turn.north = llegando al andén en dirección norte: el tren es tuyo cuando se detenga
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -601,12 +520,10 @@ set.language = Idioma
 set.language_auto = Automático
 # Small, under it, when another language is chosen during a run.
 set.language_later = Se aplicará la próxima vez que se cargue la página.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = HUD estándar
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD de alta visibilidad
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD de instrumentos (Electroliner)
-set.clock = Hora y fecha
 # Green strips on the track that show where the train is to stop.
 set.stops = Zonas de parada
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,14 @@ set.traffic_done = Tráfico: {level}. Trenes del 'L' redistribuidos.
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Edificios
-set.stood = Por qué creemos que allí había un edificio
+set.stood = Pruebas
 set.stood_records = Fechado según registros públicos
 set.stood_district = Barrio ya edificado
 set.stood_photographs = Visible en fotos aéreas de la época
 set.stood_map = En un mapa de la época
 set.stood_written = Fuentes escritas
 set.stood_assumed = Supuesto
-set.shape = En qué se basa su forma
+set.shape = Forma
 set.shape_outline = Contorno actual
 set.shape_records = Tipo según registros públicos
 set.shape_measured = Medido en fotos aéreas

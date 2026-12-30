@@ -37,6 +37,8 @@ decimal = ,
 unit.mph = mph
 unit.mi = mi
 unit.ft = ft
+# Under the number of the motors' current in the readout, as "mph" is under the speed: amperes. The short form or the symbol A, whichever is usual after a figure.
+unit.amps = A
 # A distance with its unit. This is what {distance} is in the labels further down: 0.82 mi, 650 ft.
 unit.miles = {n} mi
 unit.feet = {n} ft
@@ -357,35 +359,9 @@ help.note_pad = Vedä sormea kuvan poikki, kun haluat katsella ympärillesi; kak
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Tauko
-# What the train is doing: one of these at a time, beside the speed. {n} is a percentage.
-hud.power = teho {n} %
-hud.brake = jarru {n} %
-hud.coasting = rullaus
-hud.emergency = HÄTÄJARRUTUS
-# With "Advanced controls" on, the readout names the motors' circuit and the point the controller is on, of how many: "series 4/10".
-hud.ctl = {circuit} {n}/{of}
-hud.ctl_off = pois
-hud.ctl_series = sarja
-hud.ctl_series_parallel = sarja-rinnan
-hud.ctl_parallel = rinnan
-# The motors' fields are tapped (weakened) for the highest speed: the controller's last point on some trains.
-hud.ctl_tap = kentän heikennys
-# The brake valve's positions: letting the brake off; holding it as it is; applying it.
-hud.bv_release = irrotus
-hud.bv_lap = sulku
-hud.bv_service = jarrutus
-# A brake valve whose handle sets the brake directly: how far over it is, in eighths.
-hud.bv_step = jarru {n}/8
-# The line breaker has opened because a point was taken too soon (too much current). The controller must go back to off to close it.
-hud.breaker = pääkatkaisija auki: ajokytkin nollaan
 # The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = teho
 hud.bar_brake = jarru
-# In place of the controller's bar's name while the line breaker is open (too much current was taken). As short as can be.
-hud.bar_breaker = pääkatkaisija auki
-# In place of the brake bar's name while the Electroliner's brake valve stands in one of its two back-up positions, which work the ordinary automatic air brake: "automatic lap" (holds the brake as it is) and "automatic service" (applies it). As short as can be.
-hud.bar_auto_lap = autom. sulku
-hud.bar_auto_service = autom. jarrutus
 # The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
@@ -400,50 +376,6 @@ hud.q_emergency = E
 hud.q_lap = L
 # Service: the brake being applied (the other trains' valves).
 hud.q_service = S
-hud.stopped = Pysähdyksissä: {station}
-hud.arrived = Perillä: {station}
-# How far along the line the train is: 12.34 of 88.90 mi.
-hud.place = {at} / {whole} mi
-# How steep the track is, up (+) or down (-): grade +0.5%.
-hud.grade = kaltevuus {n} %
-hud.next_stop = seuraava pysähdys: {station}, {distance}
-# The same where the stop's name is not known.
-hud.next_stop_unnamed = seuraava pysähdys {distance} päässä
-hud.track_end = tähän asti rakennetun radan pää
-# These two follow the next stop after a dot: how many of the run's stops were made; or the run's last station, where the train is bound.
-hud.stops_made = pysähdyksiä tehty: {n}
-hud.bound_for = määränpää: {station}
-# At the last station. Esc is the key. The second counts the seconds until the train is turned round for the way back, to {station}.
-hud.complete = ajo päättynyt – Esc: valikko
-hud.complete_turning = ajo päättynyt – ohjaamon vaihto {n} s kuluttua, uusi määränpää: {station}
-# The speed allowed. {n} is miles an hour.
-hud.limit = enintään {n} mph
-hud.limit_over = YLINOPEUS: enintään {n} mph
-hud.limit_none = ei nopeusrajoitusta
-# The next restriction after a dot: 25 (miles an hour) in 0.50 mi.
-hud.limit_next = {distance} päässä {n}
-# The next signal: green, yellow or red. Block: a stretch of track between two signals, for one train at a time.
-hud.signal_clear = opastin {distance} päässä: aja
-hud.signal_caution = opastin {distance} päässä: varo – juna kahden suojavälin päässä
-hud.signal_stop = opastin {distance} päässä: SEIS – juna seuraavalla suojavälillä
-# How many pieces of the line and its surroundings are built round the train at the moment, always several.
-hud.sections = {n} rataosaa
-
-# Where the camera is, written before those sections: in the cab; behind the train; beside the line; close by the train's
-# front; square to its side; from above; on a seat inside the first car; in the car with the bar; wherever you flew it.
-cam.cab = ohjaamo
-cam.behind = takaa
-cam.lineside = radan varrelta
-cam.front = edestä
-cam.broadside = sivulta
-cam.overhead = ylhäältä
-cam.front_seat = etuistuin
-cam.lounge = baarivaunu
-cam.own = oma näkymä
-
-# The bar at the top, after the time and the date: where the train is bound; with the free camera, the station it is near.
-bar.to = määränpää: {station}
-bar.near = lähellä: {station}
 
 
 # === During a run: the High-vis HUD (large figures, a line of small type under each, about 32 letters to a line) ===
@@ -488,19 +420,6 @@ order.yard_track_stop = Pysähdy tähän: olet ratapihan raiteella.
 # is heading away from it. {station} is that place. "Change ends": as the key and the button are called.
 order.wrong_heading = VÄÄRÄ SUUNTA
 order.wrong_way = Tätä raidetta ajetaan toiseen suuntaan. Pysähdy, jarruta ja vaihda ohjaamoa.
-# The first three once more in the box at the foot of the screen, after the word ORDER.
-hud.order_siding = {train} ohittaa sinut: aja {distance} päässä ohitusraiteelle ja odota siellä
-hud.order_wait = {train} ohittaa sinut: olet poissa pääraiteelta, odota ohitusraiteella
-hud.order_proceed = {train} on ohittanut sinut: jatka, kun opastin näyttää ”aja”
-
-# In the same box, while the driver changes ends for the way back: in capitals first, then what is being done. At Roosevelt
-# Road, the south end of the line, the train also goes over to the other track by itself.
-turn.heading = JUNA KÄÄNTYY
-turn.south = ajetaan etelään keskiraiteelle
-turn.walk = kuljettaja kävelee junan läpi toiseen ohjaamoon
-# The road: the way set and clear for the train.
-turn.wait = toisessa ohjaamossa; odotetaan kulkutietä pohjoisen suunnan laiturille
-turn.north = tullaan pohjoisen suunnan laiturille: kun juna pysähtyy, se on sinun
 
 
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
@@ -601,12 +520,10 @@ set.language = Kieli
 set.language_auto = Automaattinen
 # Small, under it, when another language is chosen during a run.
 set.language_later = Tulee voimaan, kun sivu ladataan seuraavan kerran.
-# HUD ("head-up display"): the readouts over the picture. The first is the box at the foot, the second the large figures.
-set.hud = Vakio-HUD
+# HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = Suuri HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = Mittari-HUD (Electroliner)
-set.clock = Kellonaika ja päivä
 # Green strips on the track that show where the train is to stop.
 set.stops = Pysähdysalueet
 # Boards with names in the picture: a small heading over all of them, for whatever stands out by the line, and under it a switch for each kind
@@ -638,14 +555,14 @@ set.traffic_done = 'L'-junat sijoitettu uudelleen (määrä: {level}).
 
 # --- Buildings: which are drawn, by how we know of them
 set.buildings = Rakennukset
-set.stood = Miksi oletamme, että paikalla oli rakennus
+set.stood = Todisteet
 set.stood_records = Rakennusvuosi virallisista rekistereistä
 set.stood_district = Alue oli jo rakennettu
 set.stood_photographs = Näkyy aikakauden ilmakuvissa
 set.stood_map = Näkyy aikakauden kartassa
 set.stood_written = Kirjalliset lähteet
 set.stood_assumed = Oletettu
-set.shape = Mihin sen muoto perustuu
+set.shape = Muoto
 set.shape_outline = Nykyinen pohjamuoto
 set.shape_records = Tyyppi virallisista rekistereistä
 set.shape_measured = Mitattu ilmakuvista
