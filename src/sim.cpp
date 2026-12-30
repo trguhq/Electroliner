@@ -2303,10 +2303,31 @@ static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds
         landmark_make(pick);
     }
 }
+// A building of the kit (src/kit.h) has a third form, finer than the near one, for right beside it. It is made as the eye comes within
+// KIT_MAKE more than the quality's kitClose of its walls, the nearest first, one to a frame at most (all that are wanted at once where the
+// picture has to be whole: maxBuilds 0), and let go KIT_DROP beyond: a dozen at a time in the Loop, one or none elsewhere.
+const double KIT_MAKE = 60, KIT_DROP = 160;
+static double kit_away(int b, V3 eye) { const V3 d = g->skyPos[b] - eye; return m_max(0.0, m_sqrt(d.x * d.x + d.z * d.z) - g->skyR[b]); }
+static void kit_update(V3 eye, int maxBuilds) {
+    const double near = quality().kitClose;
+    for (int built = 0;; built++) {
+        int pick = -1; double best = near + KIT_MAKE;
+        for (int b = 0; b < g->nsky; b++) {
+            if (!skyline_kit(b)) continue;
+            const double d = kit_away(b, eye);
+            if (g->skyClose[b].id) { if (d > near + KIT_DROP) mesh_free(g->skyClose[b]); }
+            else if (d < best) { best = d; pick = b; }
+        }
+        if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
+        g->skyClose[pick] = skyline_build_close(g->skyPos[pick], pick, g->skySink[pick]);
+        if (!g->skyClose[pick].id) break;
+    }
+}
 static int freight_meshes_held();
 static void cnw_rakes_free(int k);
 int sim_mesh_count() {
     int n = world_mesh_count(g->world) + freight_meshes_held();
+    for (int b = 0; b < g->nsky; b++) n += g->skyClose[b].id != 0;
     if (!quality().landmarksHeld) for (int b = 0; b < g->nsky; b++) n += (g->skyNear[b].id != 0) + (g->skySee[b].id != 0) + (g->skyIn[b].id != 0);
     return n;
 }
@@ -2320,7 +2341,7 @@ void sim_quality(int level) {
     world_requality(g->world);
     world_update(g->world, g->freeCam ? g->freeS : g->train.s, 0);
     if (g->freeCam) world_eye(g->world, g->freeEye, 0);
-    landmarks_update(eye_about(), 0);
+    landmarks_update(eye_about(), 0); kit_update(eye_about(), 0);
 }
 
 // ---- The long jobs in pieces ----
@@ -2405,7 +2426,7 @@ static void run_piece() {
     if (JOB.at == 2 && g->freeCam && world_eye(g->world, g->freeEye, 1)) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time)
     const int day = weekday_of(g->year, g->dayOfYear);
     if (JOB.at == 2) {
-        landmarks_update(eye_about(), 0);
+        landmarks_update(eye_about(), 0); kit_update(eye_about(), 0);
         cta_tell_player();
         cta_fill_begin(g->cta, g->clock, day, g->ctaOn); JOB.at = 3; return;
     }
@@ -2534,7 +2555,8 @@ static void landmark_place(int b) {
         Frame df = route_frame(rd, ds); V3 q = df.p + df.r * (dl > 0 ? 5.0 : -TRACK_SPACING - 5.0);
         toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
     }
-    g->skySink[b] = sink; g->skyToTrack[b] = toTrack;
+    g->skySink[b] = sink; g->skyToTrack[b] = toTrack; g->skyR[b] = 0;
+    for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) g->skyR[b] = m_max(g->skyR[b], m_max(SKYLINE[i].ew, SKYLINE[i].ns) / 2);
     g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack);
     if (quality().landmarksHeld) landmark_make(b);      // (otherwise as the eye comes near: landmarks_update)
     // (... but the Lindbergh Beacon's lamp and beams are made with the Palmolive Building's near form and seen from any
@@ -3773,7 +3795,7 @@ void sim_draw(int w, int h) {
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
     sound_update(*g, v.eye, v.r, v.u, g->frameDt);
     const Quality& Q = quality();        // the render quality: every distance below is its (quality.h)
-    landmarks_update(eye, g->settle ? 0 : 1);
+    landmarks_update(eye, g->settle ? 0 : 1); kit_update(eye, g->settle ? 0 : 1);
     // What is drawn only near to (the crossings' gates, the signals, the boards, the other trains and their detail, the
     // lamplight) goes by its distance from the eye: the motorman's or the passenger's in a train, the free camera's where
     // that is out. (Until 0.2.63 it went by the distance along the line from the train's front, or from the point of the
@@ -3832,7 +3854,8 @@ void sim_draw(int w, int h) {
         if (g->skySee[b].id && d < SEE_NEAR) {
             draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a
             draw(v, g->skySee[b], sp, false);                               // little dimmer than out of doors, after dark in their own lamplight
-        } else draw(v, g->skyNear[b], sp, false);                           // farther off, solid walls and dark panes that light at dusk
+        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) draw(v, g->skyClose[b], sp, false);      // (a building of the kit, right beside it)
+        else draw(v, g->skyNear[b], sp, false);                             // farther off, solid walls and dark panes that light at dusk
     }
 
     SIM_DRAW_PART = 2;

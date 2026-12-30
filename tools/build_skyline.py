@@ -22,6 +22,8 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'niles_high': 49, 'searle': 50, 'holy_name': 51,
               'mke_city_hall': 52, 'wis_telephone': 53, 'wis_tower': 54,
               'schroeder': 55, 'gas_light': 56, 'gesu': 57}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+KIT_FIRST = 58      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
+assert max(MODEL_KIND.values()) + 1 == KIT_FIRST
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
 # the ridge runs along the tier's longer side (gable_across: along the shorter, as over a portico's pediment); a mansard's sides rise steeply to a flat top
@@ -37,11 +39,12 @@ tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]; rg
 left = np.minimum(trk[:, 3], np.where(trk[:, :3] < 900, trk[:, :3], 0).min(1))
 src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
 i0 = src.index('static const float alt[]'); av = np.array(re.findall(r'-?\d+\.\d+', src[i0:src.index('};', i0)]), float).reshape(-1, 3)[:, [0, 2]]      # the southbound line round the Loop
-def clear_of_tracks(x, z, tiers):
-    moved = 0.0
+KIT_CLEAR = 3.6      # (a building of the kit is placed by its measured outline: it is moved only where it would stand in the 'L' structure as drawn, 3.6 m from a track's middle)
+def clear_of_tracks(x, z, tiers, outline=None):
+    moved = 0.0; CLEAR = KIT_CLEAR if outline else globals()['CLEAR']
     for _ in range(4):
-        pts = []
-        for t in tiers:
+        pts = [(x + e, z + s) for e, s in outline] if outline else []
+        for t in [] if outline else tiers:
             cx, cz = x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0)
             for u in np.linspace(-0.5, 0.5, 7):
                 for v in np.linspace(-0.5, 0.5, 7): pts.append((cx + u * float(t['ew_m']), cz + v * float(t['ns_m'])))
@@ -119,12 +122,12 @@ for bi, b in enumerate(data):
         # record's place) and as large as its plan, which the model fills from its own particulars; laid out on the street
         # grid, whose east axis lies grid_deg north of the frame's (its outline on OpenStreetMap). It too stands clear of the tracks.
         md = b['model']
-        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
-        if moved > 0.5: print('  moved %.0f m clear of the tracks: %s' % (moved, b['name'][:50]))
+        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9], b.get('outline'))
+        if moved > 0.5: print('  moved %.1f m clear of the tracks: %s' % (moved, b['name'][:50]))
         top = max(float(t['to_m']) for t in b['tiers'])
         rows.append((x, z, 0.0, top, float(md['plan_m'][0]), float(md['plan_m'][1]), SHAPES['model'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))
         g = math.radians(float(md.get('grid_deg', 0)))
-        models.append((bi, MODEL_KIND[md['kind']], math.cos(g), -math.sin(g), b['name']))
+        models.append((bi, KIT_FIRST + md['number'] if md['kind'] == 'kit' else MODEL_KIND[md['kind']], math.cos(g), -math.sin(g), b['name']))
         continue
     if b['name'] in CHMODEL:
         m = CHMODEL[b['name']]; ox, oz = m.get('centre_offset_m', [0, 0])

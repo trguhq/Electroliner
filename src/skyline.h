@@ -19,12 +19,12 @@ extern const int NSKYLINE;
 extern const unsigned short SKYLINE_SRC[];    // per building: what it rests on, the scene's SRC_* tags (scene.h)
 extern const int NSKYLINE_SRC;
 const double SKYLINE_GROUND = 180.6;    // m; the level of the Loop's streets
-const int SKYLINE_MAX = 256;
+const int SKYLINE_MAX = 384;
 int skyline_count();                 // buildings
 // One room behind many windows (a drill hall, a rink, a mess hall, a shop under a sawtooth roof, a factory floor): its windows
 // light and go dark together. The lamp's threshold (gfx.h) for every window of room `room`: about `share` of such rooms are
 // lit after dark, each at its one figure, the others never (255).
-u8 room_lamp(int room, double share);
+inline u8 room_lamp(int room, double share) { return hash2(room * 13 + 7, 4099) < share ? (u8)((0.10 + 0.55 * hash2(room * 5 + 1, 4099)) * 255) : (u8)255; }
 V3 skyline_position(int building);   // where one stands, at street level
 // The ground under each landmark, by its number: metres above the sea from the elevation survey (data/landmark_ground.csv). It is for where the
 // scene's own ground does not reach: a line's map goes a kilometre or two out from it. over: it goes before the scene's ground too, where that is
@@ -37,6 +37,8 @@ extern const SkyLevel SKYLINE_LEVEL[]; extern const int NSKYLINE_LEVEL;
 double skyline_hidden(double d, double eyeH);
 Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink = 0, V3 toTrack = V3{0, 0, 0}, Mesh* interior = nullptr);    // interior: a depot's rooms, seen through its windows (drawn with indoor light)
        // toTrack: for a depot, from its centre to the near platform's outer edge    // close: the model for when they stand near (every storey's windows, a street front, cornices)
+Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a building of the kit (kit.h) in its finest form, for right beside it; nothing for any other landmark
+bool skyline_kit(int building);         // whether it is one of those
 V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground
@@ -167,7 +169,8 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS,
        MODEL_NILES_HIGH, MODEL_SEARLE, MODEL_HOLY_NAME,
        MODEL_MKE_CITY_HALL, MODEL_WIS_TELEPHONE, MODEL_WIS_TOWER,
-       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU };
+       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU,
+       MODEL_KIT };                 // MODEL_KIT and on: a building of the kit, by its number there (kit.h)
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;

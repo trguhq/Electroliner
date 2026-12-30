@@ -1,0 +1,594 @@
+{
+ "slug": "royal_hotel",
+ "class": "detailed",
+ "name": "Royal Hotel",
+ "name_today": "gone (1974)",
+ "address": "435 W Michigan Street, south-east corner of N 5th Street, Milwaukee",
+ "lat": 43.03721,
+ "lon": -87.91728,
+ "turn": 0,
+ "coord_basis": "lot of 50 x 99 feet on the 1910 fire-insurance map, shifted 1.9 m west and 1.6 m north like the blocks south of it, agreeing with the 1956 photograph and three oblique views",
+ "year": 1926,
+ "demolished": 1974,
+ "storeys": 8,
+ "height_m": 31.0,
+ "colours": {
+  "face": [0.5, 0.37, 0.29],
+  "base": [0.62, 0.56, 0.47],
+  "terra": [0.72, 0.67, 0.57],
+  "back": [0.7, 0.64, 0.52],
+  "tiles": [0.48, 0.27, 0.2]
+ },
+ "masses": [
+  {
+   "id": "hotel",
+   "poly": [
+    [-9.95, -13.1],
+    [5.25, -13.1],
+    [5.25, 1.2],
+    [0.7, 1.2],
+    [0.7, 10.0],
+    [5.25, 10.0],
+    [5.25, 17.1],
+    [-9.95, 17.1]
+   ],
+   "y0": 0,
+   "y1": 31.0,
+   "wall": "back",
+   "roof": {
+    "kind": "flat",
+    "deck": 29.6
+   },
+   "cornice": {
+    "h": 0.8,
+    "out": 0.75,
+    "col": "terra",
+    "faces": ["0", "7"]
+   },
+   "faces": {
+    "7": [
+     {
+      "n": 1,
+      "h": 6.4,
+      "sill": 0.5,
+      "head": 4.6,
+      "arch": "round",
+      "glass": "shop",
+      "rec": 0.3,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 2.05
+       },
+       {
+        "wall": 0.5
+       }
+      ],
+      "wall": "base",
+      "course": {
+       "h": 0.45,
+       "out": 0.25,
+       "col": "terra"
+      }
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 6,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.5
+       }
+      ],
+      "wall": "face",
+      "course": {
+       "h": 0.35,
+       "out": 0.22,
+       "col": "terra"
+      }
+     },
+     {
+      "n": 1,
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.45,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.5
+       }
+      ],
+      "wall": "face",
+      "arch": "round"
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.7,
+      "wall": "face"
+     }
+    ],
+    "0": [
+     {
+      "n": 1,
+      "h": 6.4,
+      "sill": 0.5,
+      "head": 4.6,
+      "arch": "round",
+      "glass": "shop",
+      "rec": 0.3,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 2.0
+       },
+       {
+        "bays": 1,
+        "win": 0
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 2.0
+       },
+       {
+        "wall": 0.5
+       }
+      ],
+      "wall": "base",
+      "course": {
+       "h": 0.45,
+       "out": 0.25,
+       "col": "terra"
+      }
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 6,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.5
+       }
+      ],
+      "wall": "face",
+      "course": {
+       "h": 0.35,
+       "out": 0.22,
+       "col": "terra"
+      }
+     },
+     {
+      "n": 1,
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.45,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 0.5
+       }
+      ],
+      "wall": "face",
+      "arch": "round"
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.7,
+      "wall": "face"
+     }
+    ],
+    "6": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.4,
+      "wall": "back"
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 7,
+      "row": [
+       {
+        "wall": 3.1
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 1.7,
+        "w": 1.3
+       },
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 1.6,
+        "w": 1.1
+       },
+       {
+        "wall": 7.3
+       }
+      ],
+      "wall": "back"
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.4,
+      "wall": "back"
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 6,
+      "row": [
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 4.0
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "bay": 4.2,
+        "w": 1.1
+       },
+       {
+        "wall": 1.9
+       }
+      ],
+      "wall": "back"
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.4,
+      "wall": "back"
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 7,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.1
+       }
+      ],
+      "wall": "back"
+     }
+    ],
+    "5": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.4,
+      "wall": "back"
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 7,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.0
+       }
+      ],
+      "wall": "back"
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.4,
+      "wall": "back"
+     },
+     {
+      "h": 3.12,
+      "sill": 0.75,
+      "head": 2.35,
+      "glass": "hotel",
+      "rec": 0.18,
+      "n": 7,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ],
+      "wall": "back"
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "south_east_top",
+   "rect": [-1.1, 10.2, 5.15, 17.0],
+   "y0": 29.6,
+   "y1": 32.8,
+   "wall": "back",
+   "roof": {
+    "kind": "flat",
+    "deck": 32.0
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "tiles_west",
+   "rect": [-9.7, -12.8, -6.7, 16.2],
+   "y0": 30.2,
+   "y1": 31.05,
+   "wall": "terra",
+   "roof": {
+    "kind": "shed",
+    "low": "W",
+    "top": 32.9,
+    "over": 0.2,
+    "col": "tiles"
+   },
+   "faces": {}
+  },
+  {
+   "id": "tiles_north",
+   "rect": [-6.7, -12.8, 4.9, -9.8],
+   "y0": 30.2,
+   "y1": 31.05,
+   "wall": "terra",
+   "roof": {
+    "kind": "shed",
+    "low": "N",
+    "top": 32.9,
+    "over": 0.2,
+    "col": "tiles"
+   },
+   "faces": {}
+  },
+  {
+   "id": "roof_house",
+   "rect": [-5.2, -1.5, -0.6, 4.0],
+   "y0": 29.6,
+   "y1": 32.6,
+   "wall": "back",
+   "roof": {
+    "kind": "flat",
+    "deck": 32.4
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.0
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "sign",
+   "text": "ROYAL",
+   "on": ["south_east_top", "S"],
+   "s": 3.1,
+   "y": 31.0,
+   "h": 1.2,
+   "col": "white",
+   "board": "black",
+   "form": "wall",
+   "lit": "no"
+  },
+  {
+   "k": "panel",
+   "on": ["hotel", "6"],
+   "s0": 0.2,
+   "s1": 15.0,
+   "y0": 27.0,
+   "y1": 30.4,
+   "out": 0.06,
+   "col": "black"
+  },
+  {
+   "k": "sign",
+   "text": "HOTEL",
+   "on": ["hotel", "6"],
+   "s": 7.8,
+   "y": 27.3,
+   "h": 2.7,
+   "col": "white",
+   "form": "wall",
+   "lit": "no"
+  },
+  {
+   "k": "sign",
+   "text": "ROYAL HOTEL",
+   "form": "blade",
+   "on": ["hotel", "0"],
+   "s": 14.6,
+   "y0": 11.8,
+   "y1": 20.5,
+   "out": 1.5,
+   "col": "white",
+   "board": [0.12, 0.12, 0.14],
+   "lit": "neon"
+  },
+  {
+   "k": "marquee",
+   "on": ["hotel", "0"],
+   "s0": 5.4,
+   "s1": 9.8,
+   "y": 3.6,
+   "h": 0.9,
+   "out": 2.4,
+   "col": "bronze",
+   "text": "ROYAL HOTEL",
+   "lit": "bulbs"
+  },
+  {
+   "k": "arch",
+   "on": ["hotel", "0"],
+   "s": 7.6,
+   "w": 2.4,
+   "y0": 0,
+   "y1": 3.2,
+   "form": "flat",
+   "deep": 0.4,
+   "col": "terra",
+   "fill": "door"
+  },
+  {
+   "k": "stack",
+   "x": -0.4,
+   "z": 15.6,
+   "y0": 32.0,
+   "y1": 34.2,
+   "d0": 1.5,
+   "d1": 1.5,
+   "square": true,
+   "col": "back"
+  },
+  {
+   "k": "stack",
+   "x": 5.35,
+   "z": 16.9,
+   "y0": 0,
+   "y1": 34.6,
+   "d0": 0.6,
+   "d1": 0.6,
+   "square": false,
+   "col": "iron"
+  },
+  {
+   "k": "lantern",
+   "x": -2.9,
+   "z": 1.2,
+   "y0": 32.6,
+   "y1": 34.2,
+   "d": 1.6,
+   "sides": 8,
+   "col": "iron"
+  },
+  {
+   "k": "flagpole",
+   "x": -8.6,
+   "z": -11.6,
+   "y": 31.0,
+   "h": 7.0,
+   "col": "white"
+  }
+ ],
+ "description": "An eight-storey hotel of 150 rooms on a narrow corner lot a block from the terminal: brown brick with a light base of round-arched windows, a band course under the top floor, arched terra-cotta heads there, and a bracketed cornice with a tiled false roof behind it. The south side towards the tracks is a plain light wall with a black painted board reading ROYAL HOTEL in tall white letters.",
+ "sources": [
+  "https://content.mpl.org/digital/collection/HstoricPho/id/13156 (about 1930, the west front squarely from 6th Street: ten windows wide, storeys, cornice, tiles, roof house)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/9684 (1950s, west front and south wall with its board: storeys, arches)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/4571 (mid 1950s: south wall sign, top of the west front)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/6846 (1930s or 40s: the corner on Michigan Street, blade sign, window heads)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 (about 1960: east side and light court)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/634 (July 1959: roof, west and north fronts)",
+  "https://oldmilwaukee.net/number_list.php (eight storeys, brick and concrete, 150 rooms, for E. T. Nixdorf, 1926; gone 1974)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer (the lot, then two houses)"
+ ],
+ "measured": [
+  "lot 15.2 x 30.2 m: 1910 map",
+  "height about 31 m to the cornice: the 1956 shadow (30.7 m) and the oblique views (30 to 33 m); tiles to about 32.9 m",
+  "eight storeys; ten windows on 5th Street; two rows of windows in the south wall: counted on the street photographs",
+  "storeys of 3.12 m over a base of 6.4 m: photograph of the south-west corner"
+ ],
+ "estimated": [
+  "the light court on the east side (4.5 x 8.8 m), from one oblique view"
+ ],
+ "assumed": [
+  "five windows on Michigan Street (by the spacing of the other front; that front is in shade on every picture)",
+  "the wall board in 1950: about 1930 it read HOTEL ROYAL, by the middle 1950s ROYAL HOTEL",
+  "the canopy on Michigan Street",
+  "colour of the tiles"
+ ],
+ "since_1950": "a big Miller High Life advertisement was painted on the south wall under the board by the middle 1950s; left out",
+ "seen": "south wall and west front from the train as it draws into the terminal, 120 m off",
+ "special": []
+}

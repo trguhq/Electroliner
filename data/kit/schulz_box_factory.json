@@ -1,0 +1,660 @@
+{
+ "slug": "schulz_box_factory",
+ "class": "detailed",
+ "name": "A. George Schulz Co. (paper boxes)",
+ "name_today": "gone (freeway, about 1965)",
+ "address": "419-429 W Clybourn Street, at N 5th Street, Milwaukee",
+ "lat": 43.03587,
+ "lon": -87.91708,
+ "turn": 0,
+ "coord_basis": "1910 fire-insurance map as laid out by the county, corrected (1.9 m west, 1.6 m north) by the soap works and the hosiery mill on the same block, which still stand; agrees with the 1956 photograph and two oblique views",
+ "year": 1906,
+ "demolished": 1965,
+ "storeys": 6,
+ "height_m": 29.9,
+ "colours": {
+  "brickw": [0.41, 0.25, 0.2],
+  "sunk": [0.36, 0.21, 0.17],
+  "stone": [0.55, 0.49, 0.41]
+ },
+ "masses": [
+  {
+   "id": "factory",
+   "rect": [-28.5, -8.6, 18.0, 22.4],
+   "y0": 0,
+   "y1": 29.9,
+   "wall": "brickw",
+   "roof": {
+    "kind": "flat",
+    "deck": 27.4
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.25,
+      "sill": 0.5,
+      "head": 3.5,
+      "row": [
+       {
+        "wall": 1.9
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 5.25
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "bay": 6.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 5.1
+       }
+      ],
+      "wall": "brickw",
+      "course": {
+       "h": 0.35,
+       "out": 0.18,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 4.58,
+      "sill": 0.8,
+      "head": 3.74,
+      "glass": "loft",
+      "rec": 0.3,
+      "span": "sunk",
+      "row": [
+       {
+        "wall": 1.9
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 5.25,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "bays": 3,
+        "win": 4,
+        "bay": 6.25,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 5.1
+       }
+      ],
+      "piers": {
+       "out": 0.22,
+       "w": 1.05,
+       "col": "brickw"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.58,
+      "sill": 0.8,
+      "head": 3.74,
+      "glass": "loft",
+      "row": [
+       {
+        "wall": 1.9
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 5.25,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "bays": 3,
+        "win": 4,
+        "bay": 6.25,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 5.1,
+        "w": 1.13,
+        "gap": 0.35
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.45
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.0,
+      "out": 0.32
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.25,
+      "out": 0.42,
+      "wall": "stone"
+     }
+    ],
+    "N": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.25,
+      "sill": 0.5,
+      "head": 3.5,
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 8,
+        "win": 1
+       },
+       {
+        "wall": 1.4
+       }
+      ],
+      "wall": "brickw",
+      "course": {
+       "h": 0.35,
+       "out": 0.18,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 4.58,
+      "sill": 0.8,
+      "head": 3.74,
+      "glass": "loft",
+      "rec": 0.3,
+      "span": "sunk",
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "bays": 6,
+        "win": 4,
+        "w": 1.0,
+        "gap": 0.16
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "wall": 1.4
+       }
+      ],
+      "piers": {
+       "out": 0.22,
+       "w": 1.05,
+       "col": "brickw"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.58,
+      "sill": 0.8,
+      "head": 3.74,
+      "glass": "loft",
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "bays": 6,
+        "win": 4,
+        "w": 1.0,
+        "gap": 0.16
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "wall": 1.4
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.45
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.0,
+      "out": 0.32
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.25,
+      "out": 0.42,
+      "wall": "stone"
+     }
+    ],
+    "S": [
+     {
+      "n": 6,
+      "h": 4.55,
+      "sill": 1.3,
+      "head": 3.1,
+      "arch": "segment",
+      "glass": "loft",
+      "row": [
+       {
+        "wall": 3.6
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 5.75,
+        "w": 1.15
+       },
+       {
+        "wall": 14.1
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.25,
+      "sill": 0.5,
+      "head": 3.5,
+      "row": [
+       {
+        "wall": 14.0
+       },
+       {
+        "bays": 3,
+        "win": 1
+       },
+       {
+        "wall": 1.2
+       }
+      ],
+      "wall": "brickw",
+      "course": {
+       "h": 0.35,
+       "out": 0.18,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 4,
+      "h": 4.58,
+      "sill": 0.8,
+      "head": 3.74,
+      "glass": "loft",
+      "rec": 0.3,
+      "span": "sunk",
+      "row": [
+       {
+        "wall": 14.0
+       },
+       {
+        "bays": 3,
+        "win": 3,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "wall": 1.2
+       }
+      ],
+      "piers": {
+       "out": 0.22,
+       "w": 1.05,
+       "col": "brickw"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.58,
+      "sill": 0.8,
+      "head": 3.74,
+      "glass": "loft",
+      "row": [
+       {
+        "wall": 14.0
+       },
+       {
+        "bays": 3,
+        "win": 3,
+        "w": 1.13,
+        "gap": 0.18
+       },
+       {
+        "wall": 1.2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower",
+   "rect": [6.8, 9.6, 18.2, 24.0],
+   "y0": 0,
+   "y1": 35.6,
+   "wall": "brickw",
+   "roof": {
+    "kind": "flat",
+    "deck": 35.0
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 7,
+      "h": 4.6,
+      "sill": 1.4,
+      "head": 3.0,
+      "arch": "segment",
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.1
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 7,
+      "h": 4.6,
+      "sill": 1.4,
+      "head": 3.0,
+      "arch": "segment",
+      "glass": "loft",
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 4.0,
+        "w": 1.1
+       },
+       {
+        "wall": 6.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 1.4,
+      "head": 3.0,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.1
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 35
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_head",
+   "rect": [-28.3, 15.6, -23.6, 22.2],
+   "y0": 27.4,
+   "y1": 32.8,
+   "wall": "brickw",
+   "roof": {
+    "kind": "flat",
+    "deck": 32.4
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_head",
+   "rect": [-9.0, 11.4, -2.4, 16.6],
+   "y0": 27.4,
+   "y1": 31.4,
+   "wall": [0.74, 0.73, 0.7],
+   "roof": {
+    "kind": "flat",
+    "deck": 31.2
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 1.4,
+      "head": 3.0,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "tank",
+   "x": 12.6,
+   "z": 12.8,
+   "y0": 35.0,
+   "legs": 1.2,
+   "d": 4.5,
+   "h": 5.4,
+   "col": [0.25, 0.2, 0.17]
+  },
+  {
+   "k": "tank",
+   "x": 12.6,
+   "z": 17.6,
+   "y0": 35.0,
+   "legs": 1.2,
+   "d": 4.5,
+   "h": 5.4,
+   "col": [0.25, 0.2, 0.17]
+  },
+  {
+   "k": "stack",
+   "x": 4.4,
+   "z": 23.9,
+   "y0": 0,
+   "y1": 45.6,
+   "d0": 3.0,
+   "d1": 2.6,
+   "square": true,
+   "col": "brickw"
+  },
+  {
+   "k": "arch",
+   "on": ["factory", "W"],
+   "s": 28.4,
+   "w": 3.1,
+   "y0": 20.0,
+   "y1": 22.0,
+   "form": "round",
+   "deep": 0.25,
+   "col": "stone",
+   "fill": "glass"
+  },
+  {
+   "k": "arch",
+   "on": ["factory", "W"],
+   "s": 29.4,
+   "w": 1.0,
+   "y0": 16.0,
+   "y1": 17.8,
+   "form": "flat",
+   "deep": 0.2,
+   "fill": "glass",
+   "col": "stone"
+  },
+  {
+   "k": "arch",
+   "on": ["factory", "W"],
+   "s": 27.8,
+   "w": 1.0,
+   "y0": 13.9,
+   "y1": 15.7,
+   "form": "flat",
+   "deep": 0.2,
+   "fill": "glass",
+   "col": "stone"
+  },
+  {
+   "k": "arch",
+   "on": ["factory", "W"],
+   "s": 29.4,
+   "w": 1.0,
+   "y0": 11.5,
+   "y1": 13.3,
+   "form": "flat",
+   "deep": 0.2,
+   "fill": "glass",
+   "col": "stone"
+  },
+  {
+   "k": "arch",
+   "on": ["factory", "W"],
+   "s": 27.8,
+   "w": 1.0,
+   "y0": 9.3,
+   "y1": 11.1,
+   "form": "flat",
+   "deep": 0.2,
+   "fill": "glass",
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["factory", "W"],
+   "s0": 1.9,
+   "s1": 31.0,
+   "y0": 22.9,
+   "y1": 23.3,
+   "out": 0.16,
+   "col": "stone"
+  },
+  {
+   "k": "panel",
+   "on": ["factory", "N"],
+   "s0": 1.0,
+   "s1": 45.5,
+   "y0": 22.9,
+   "y1": 23.3,
+   "out": 0.16,
+   "col": "stone"
+  },
+  {
+   "k": "escape",
+   "on": ["factory", "W"],
+   "s": 13.4,
+   "w": 3.6,
+   "y0": 4.6,
+   "y1": 27.0,
+   "step": 4.58
+  }
+ ],
+ "description": "A paper-box factory of dark red brick at 5th and Clybourn, across the depot throat from the terminal: six high storeys of wide grouped windows between brick piers, a corbelled brick crown, a seven-storey corner with two wooden tanks, and a square chimney behind. The south side is a plain wall with five rows of small windows.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer (1910: \"A. Geo. Schulz Co. Paper Box Factory\", 6 storeys, 98 feet, piers 20 feet apart, stairs, lifts, two 15,000-gallon tanks on the seven-storey part, chimney)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/4573 (about 1960, the west front squarely from 6th Street: storeys, bays, windows, corbels, fire escape, tanks, chimney)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/640 (about 1960: south side and tower)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 (about 1960: east side, tower, tanks)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/634 (July 1959: roof)",
+  "https://oldmilwaukee.net/number_list.php (1906, for the A. George Schulz company)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956/ImageServer (outline; its shadow gives 29.5 m)"
+ ],
+ "measured": [
+  "outline 46.5 x 31 m: 1910 map and 1956 photograph",
+  "height 29.9 m: 98 feet on the 1910 map, 29.5 m by the 1956 shadow",
+  "storeys of 4.58 m, sills and heads, bays of the west front (3, 4, 4, 4, 3 windows): the photograph of about 1960",
+  "south side: five columns of single windows, six rows: oblique view",
+  "tower, tanks and chimney tops 35.6, 43 and 45.6 m: photograph of about 1960 and two oblique views"
+ ],
+ "estimated": [
+  "the bay rhythm of the north front on Clybourn Street (eight bays: the map says piers 20 feet apart; every photograph has it in deep shade)",
+  "the east side on the alley",
+  "ground-floor openings"
+ ],
+ "assumed": [
+  "the year of its end (it stood in 1963 and was gone in a view of about 1965)"
+ ],
+ "since_1950": "nothing: it was razed for the freeway",
+ "seen": "the north-east side of the line as the train leaves the viaduct and swings round to the terminal: west front and south side, 120 to 150 m off",
+ "special": [
+  "the two tanks carried the firm's name in white letters about 1.2 m high, in two lines (SCHULZ, and a second word beginning with B or S), round the staves: the format has no lettering for tanks"
+ ]
+}

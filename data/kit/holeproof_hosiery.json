@@ -1,0 +1,717 @@
+{
+ "slug": "holeproof_hosiery",
+ "class": "detailed",
+ "name": "Holeproof Hosiery Co.",
+ "name_today": "Extra Space Storage (windows bricked up)",
+ "address": "400 N 5th Street, at W St. Paul Avenue (then Fowler Street), Milwaukee",
+ "lat": 43.03494,
+ "lon": -87.91721,
+ "turn": 0,
+ "coord_basis": "OpenStreetMap way 405940458 and the Milwaukee County surface model of 2020 (they agree to 0.3 m)",
+ "year": 1918,
+ "demolished": null,
+ "storeys": 7,
+ "height_m": 32.0,
+ "colours": {
+  "frame": [0.69, 0.66, 0.59],
+  "spandrel": [0.44, 0.26, 0.21],
+  "back": [0.6, 0.56, 0.49]
+ },
+ "masses": [
+  {
+   "id": "mill",
+   "poly": [
+    [-17.7, -30.0],
+    [2.4, -30.0],
+    [2.4, -9.1],
+    [28.6, -9.1],
+    [28.6, 16.7],
+    [-17.7, 16.7]
+   ],
+   "y0": 0,
+   "y1": 32.0,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 31.5,
+    "col": [0.6, 0.58, 0.53]
+   },
+   "faces": {
+    "4": [
+     {
+      "n": 1,
+      "h": 4.9,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "bay": 6.55,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 2.6
+       },
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 4.4
+       }
+      ]
+     },
+     {
+      "n": 5,
+      "h": 4.42,
+      "sill": 0.95,
+      "head": 3.75,
+      "glass": "loft",
+      "span": "spandrel",
+      "piers": {
+       "out": 0.25,
+       "w": 0.95,
+       "col": "frame"
+      },
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "bay": 6.55,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 2.6
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 4.4,
+        "w": 1.9
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.45,
+       "col": "frame"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "bay": 6.55,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 2.6
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 4.4,
+        "w": 1.9
+       }
+      ],
+      "piers": {
+       "out": 0.12,
+       "w": 0.8,
+       "col": "frame"
+      }
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9,
+      "out": 0.55
+     }
+    ],
+    "5": [
+     {
+      "n": 1,
+      "h": 4.9,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "bay": 6.87,
+        "gap": 0.25
+       },
+       {
+        "bays": 2,
+        "win": 3,
+        "bay": 8.6,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 4.4
+       },
+       {
+        "bays": 1,
+        "win": 0,
+        "bay": 3.6
+       }
+      ]
+     },
+     {
+      "n": 5,
+      "h": 4.42,
+      "sill": 0.95,
+      "head": 3.75,
+      "glass": "loft",
+      "span": "spandrel",
+      "piers": {
+       "out": 0.25,
+       "w": 0.95,
+       "col": "frame"
+      },
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "bay": 6.87,
+        "gap": 0.25
+       },
+       {
+        "bays": 2,
+        "win": 3,
+        "bay": 8.6,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 4.4
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.6,
+        "w": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.45,
+       "col": "frame"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "bay": 6.87,
+        "gap": 0.25
+       },
+       {
+        "bays": 2,
+        "win": 3,
+        "bay": 8.6,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 4.4
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.6,
+        "w": 1.7
+       }
+      ],
+      "piers": {
+       "out": 0.12,
+       "w": 0.8,
+       "col": "frame"
+      }
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9,
+      "out": 0.55
+     }
+    ],
+    "3": [
+     {
+      "n": 1,
+      "h": 4.9,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 6.6,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.3
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 6.0,
+        "w": 1.2
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 9.9,
+        "w": 1.2
+       }
+      ]
+     },
+     {
+      "n": 5,
+      "h": 4.42,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "loft",
+      "span": null,
+      "piers": {
+       "out": 0.25,
+       "w": 0.95,
+       "col": "frame"
+      },
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 6.6,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.3
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 6.0,
+        "w": 1.2
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 9.9,
+        "w": 1.2
+       }
+      ],
+      "course": null
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "loft",
+      "span": null,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 6.6,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.3
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 6.0,
+        "w": 1.2
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 9.9,
+        "w": 1.2
+       }
+      ],
+      "piers": {
+       "out": 0.12,
+       "w": 0.8,
+       "col": "frame"
+      }
+     }
+    ],
+    "0": [
+     {
+      "n": 1,
+      "h": 4.9,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 3,
+        "win": 0
+       }
+      ]
+     },
+     {
+      "n": 5,
+      "h": 4.42,
+      "sill": 0.95,
+      "head": 3.75,
+      "glass": "loft",
+      "span": "spandrel",
+      "piers": {
+       "out": 0.25,
+       "w": 0.95,
+       "col": "frame"
+      },
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "gap": 0.25
+       }
+      ],
+      "course": null
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "gap": 0.25
+       }
+      ],
+      "piers": {
+       "out": 0.12,
+       "w": 0.8,
+       "col": "frame"
+      }
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.0
+     },
+     {
+      "n": 4,
+      "h": 4.5,
+      "sill": 0.95,
+      "head": 3.75,
+      "glass": "loft",
+      "span": "spandrel",
+      "piers": {
+       "out": 0.25,
+       "w": 0.95,
+       "col": "frame"
+      },
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "gap": 0.25
+       }
+      ],
+      "course": null
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "gap": 0.25
+       }
+      ],
+      "piers": {
+       "out": 0.12,
+       "w": 0.8,
+       "col": "frame"
+      }
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.0
+     },
+     {
+      "n": 4,
+      "h": 4.5,
+      "sill": 0.95,
+      "head": 3.75,
+      "glass": "loft",
+      "span": "spandrel",
+      "piers": {
+       "out": 0.25,
+       "w": 0.95,
+       "col": "frame"
+      },
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "bay": 6.2,
+        "gap": 0.25
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 7.6,
+        "w": 1.2
+       }
+      ],
+      "course": null
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "gap": 0.25
+       }
+      ],
+      "piers": {
+       "out": 0.12,
+       "w": 0.8,
+       "col": "frame"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "court",
+   "rect": [2.3, -29.9, 28.5, -9.0],
+   "y0": 0,
+   "y1": 6.3,
+   "wall": "cream_brick",
+   "roof": {
+    "kind": "saw",
+    "teeth": 3,
+    "glass": "N",
+    "top": 8.8
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 5.0,
+      "sill": 1.2,
+      "head": 3.8,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "gap": 0.2
+       }
+      ],
+      "glass": "loft"
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "tank_house",
+   "rect": [21.4, -9.0, 28.5, 0.5],
+   "y0": 31.5,
+   "y1": 35.2,
+   "wall": "back",
+   "roof": {
+    "kind": "flat",
+    "deck": 34.9
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_house",
+   "rect": [21.5, 5.9, 28.4, 10.1],
+   "y0": 31.5,
+   "y1": 34.8,
+   "wall": "spandrel",
+   "roof": {
+    "kind": "flat",
+    "deck": 34.6
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.2
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "tank",
+   "x": 24.9,
+   "z": -4.3,
+   "y0": 34.9,
+   "legs": 3.4,
+   "d": 5.7,
+   "h": 6.1,
+   "col": [0.24, 0.2, 0.17]
+  },
+  {
+   "k": "arch",
+   "on": ["mill", "5"],
+   "s": 43.6,
+   "w": 1.8,
+   "y0": 0,
+   "y1": 3.4,
+   "form": "flat",
+   "deep": 0.4,
+   "col": "limestone",
+   "fill": "door"
+  },
+  {
+   "k": "panel",
+   "on": ["mill", "5"],
+   "s0": 42.3,
+   "s1": 44.9,
+   "y0": 3.5,
+   "y1": 4.8,
+   "out": 0.2,
+   "col": "limestone"
+  },
+  {
+   "k": "arch",
+   "on": ["mill", "4"],
+   "s": 43.9,
+   "w": 1.8,
+   "y0": 0,
+   "y1": 3.4,
+   "form": "flat",
+   "deep": 0.4,
+   "col": "limestone",
+   "fill": "door"
+  },
+  {
+   "k": "panel",
+   "on": ["mill", "4"],
+   "s0": 42.6,
+   "s1": 45.2,
+   "y0": 3.5,
+   "y1": 4.8,
+   "out": 0.2,
+   "col": "limestone"
+  },
+  {
+   "k": "escape",
+   "on": ["mill", "5"],
+   "s": 7.4,
+   "w": 4.4,
+   "y0": 4.9,
+   "y1": 31.0,
+   "step": 4.42
+  },
+  {
+   "k": "sign",
+   "text": "HOLEPROOF HOSIERY",
+   "form": "roof",
+   "x": 8.5,
+   "z": 14.9,
+   "face": "S",
+   "y": 32.6,
+   "h": 2.0,
+   "col": "white",
+   "lit": "no"
+  }
+ ],
+ "description": "A big hosiery mill of 1918 on the south-east corner of the depot yards: seven storeys of pale concrete frame with broad steel windows between red-brown spandrels, L-shaped round a low saw-tooth court, the seventh storey (1926) set over the old main cornice, and a wooden tank on a tower at the back. Its long south front looks straight across the freight yards and the valley at the viaduct. Its windows were all still glass in 1950.",
+ "sources": [
+  "https://www.wisconsinhistory.org/Records/Property/HI111482 (year, architects Lockwood, Greene & Co., seventh floor 1926 by Burst & Phillip; photographs of 2000, 2010 and 2025: storeys, bays, mouldings, entrances)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020/ImageServer (heights of roof, court and roof houses)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer (1951: the south front seen from above with its eight bays, tank and its shadow, a row of sign supports along the south edge)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/640 (about 1960: south and west fronts, pale frame, all windows still glazed)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 (about 1960: east and north sides, tank)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/634 (July 1959)"
+ ],
+ "measured": [
+  "outline 46.3 x 46.7 m with a notch 26.2 x 20.9 m: map and surface model",
+  "roof 31.5 m over the sidewalk, roof houses 35.2 and 34.8 m: surface model of 2020",
+  "bays along the south front 6 x 6.55, 2.6, 4.4 m: 1951 photograph; along the west front 3 x 6.87, 2 x 8.6, 4.4, 3.6 m: oblique view of about 1960 and the photograph of 2010",
+  "seven storeys, eight bays south, seven bays west: counted on the photographs of 2000 and 2010",
+  "tank 5.7 m across, 6.1 m high, its foot 38.3 m up: two oblique views and its shadow of 1951"
+ ],
+ "estimated": [
+  "the storeys: 4.9 m, five of 4.42 m, 4.1 m, from the photograph of 2025",
+  "the lights in each window (two or three units to a bay, by the seams of the bricked-up openings)"
+ ],
+ "assumed": [
+  "the roof sign: the 1951 and 1956 photographs show a sign frame about 32 m long along the south edge; that it read HOLEPROOF HOSIERY and stood 2 m high is a guess (the firm was there until about 1955)",
+  "backs and court walls by rule"
+ ],
+ "since_1950": "the windows were bricked up later (before 1985); a billboard on the roof, a footbridge over 5th Street (built between 1956 and 1959, gone) and the freeway behind it are left out",
+ "seen": "the whole south and west sides from the viaduct, over the low freight houses, for the last kilometre before the terminal",
+ "special": []
+}

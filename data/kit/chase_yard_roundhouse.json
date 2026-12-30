@@ -1,0 +1,1233 @@
+{
+ "slug": "chase_yard_roundhouse",
+ "class": "detailed",
+ "name": "Chase Yard Roundhouse",
+ "name_today": "gone",
+ "address": "south of W Cleveland Avenue, east of the North Shore line, Milwaukee",
+ "lat": 42.9931,
+ "lon": -87.9177,
+ "turn": 0,
+ "coord_basis": "measured on the air photographs of 1951 and 1956 (they differ by 1 to 3 m here; the mean is taken), the bared floor on that of 1967 agreeing",
+ "year": null,
+ "demolished": 1965,
+ "storeys": 1,
+ "height_m": 8.2,
+ "colours": {
+  "brick": [0.43, 0.32, 0.26],
+  "gravel": [0.5, 0.49, 0.46],
+  "cap": [0.52, 0.5, 0.46],
+  "jack": [0.27, 0.26, 0.25]
+ },
+ "masses": [
+  {
+   "id": "main_south",
+   "ring": {
+    "at": [30.5, 2.0],
+    "r0": 46.2,
+    "r1": 68.5,
+    "from": 184.2,
+    "to": 335.2,
+    "n": 25
+   },
+   "y0": 0,
+   "y1": 7.2,
+   "y1in": 8.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "top": 8.299999999999999,
+    "col": "gravel"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 7.0,
+      "sill": 1.7,
+      "head": 5.3,
+      "glass": "loft",
+      "arch": "segment",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.55,
+        "gap": 0.55
+       }
+      ]
+     }
+    ],
+    "25": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "51": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "26": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.55
+     },
+     {
+      "n": 1,
+      "h": 0.8,
+      "sill": 0.05,
+      "head": 0.78,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "gap": 0.15,
+        "pier": 0.7
+       }
+      ]
+     }
+    ],
+    "27": "=26",
+    "28": "=26",
+    "29": "=26",
+    "30": "=26",
+    "31": "=26",
+    "32": "=26",
+    "33": "=26",
+    "34": "=26",
+    "35": "=26",
+    "36": "=26",
+    "37": "=26",
+    "38": "=26",
+    "39": "=26",
+    "40": "=26",
+    "41": "=26",
+    "42": "=26",
+    "43": "=26",
+    "44": "=26",
+    "45": "=26",
+    "46": "=26",
+    "47": "=26",
+    "48": "=26",
+    "49": "=26",
+    "50": "=26"
+   }
+  },
+  {
+   "id": "main_long",
+   "ring": {
+    "at": [30.5, 2.0],
+    "r0": 46.2,
+    "r1": 73.6,
+    "from": 335.2,
+    "to": 353.32,
+    "n": 3
+   },
+   "y0": 0,
+   "y1": 7.0,
+   "y1in": 8.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "top": 8.299999999999999,
+    "col": "gravel"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 7.0,
+      "sill": 1.7,
+      "head": 5.3,
+      "glass": "loft",
+      "arch": "segment",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.55,
+        "gap": 0.55
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "7": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.55
+     },
+     {
+      "n": 1,
+      "h": 0.8,
+      "sill": 0.05,
+      "head": 0.78,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "gap": 0.15,
+        "pier": 0.7
+       }
+      ]
+     }
+    ],
+    "5": "=4",
+    "6": "=4"
+   }
+  },
+  {
+   "id": "main_north",
+   "ring": {
+    "at": [30.5, 2.0],
+    "r0": 46.2,
+    "r1": 68.5,
+    "from": 353.32,
+    "to": 395.6,
+    "n": 7
+   },
+   "y0": 0,
+   "y1": 7.2,
+   "y1in": 8.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "top": 8.299999999999999,
+    "col": "gravel"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 7.0,
+      "sill": 1.7,
+      "head": 5.3,
+      "glass": "loft",
+      "arch": "segment",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.55,
+        "gap": 0.55
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "15": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "8": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.55
+     },
+     {
+      "n": 1,
+      "h": 0.8,
+      "sill": 0.05,
+      "head": 0.78,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "gap": 0.15,
+        "pier": 0.7
+       }
+      ]
+     }
+    ],
+    "9": "=8",
+    "10": "=8",
+    "11": "=8",
+    "12": "=8",
+    "13": "=8",
+    "14": "=8"
+   }
+  },
+  {
+   "id": "front",
+   "ring": {
+    "at": [30.5, 2.0],
+    "r0": 38.3,
+    "r1": 46.2,
+    "from": 184.2,
+    "to": 395.6,
+    "n": 35
+   },
+   "y0": 0,
+   "y1": 6.5,
+   "y1in": 5.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "top": 6.6,
+    "col": "gravel"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6
+     }
+    ],
+    "35": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "71": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4
+     }
+    ],
+    "36": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.4,
+      "sill": 0.0,
+      "head": 4.9,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "pier": 0.55
+       }
+      ]
+     }
+    ],
+    "37": "=36",
+    "38": "=36",
+    "39": "=36",
+    "40": "=36",
+    "41": "=36",
+    "42": "=36",
+    "43": "=36",
+    "44": "=36",
+    "45": "=36",
+    "46": "=36",
+    "47": "=36",
+    "48": "=36",
+    "49": "=36",
+    "50": "=36",
+    "51": "=36",
+    "52": "=36",
+    "53": "=36",
+    "54": "=36",
+    "55": "=36",
+    "56": "=36",
+    "57": "=36",
+    "58": "=36",
+    "59": "=36",
+    "60": "=36",
+    "61": "=36",
+    "62": "=36",
+    "63": "=36",
+    "64": "=36",
+    "65": "=36",
+    "66": "=36",
+    "67": "=36",
+    "68": "=36",
+    "69": "=36",
+    "70": "=36"
+   }
+  },
+  {
+   "id": "shop",
+   "poly": [
+    [-34.5, 48.0],
+    [-25.0, 40.0],
+    [-14.5, 53.0],
+    [-24.5, 59.5]
+   ],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.6,
+    "col": "gravel"
+   },
+   "faces": {
+    "3": [
+     {
+      "n": 1,
+      "h": 6.8,
+      "sill": 1.5,
+      "head": 4.9,
+      "glass": "loft",
+      "arch": "segment",
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 0.6
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "n": 1,
+      "h": 6.8,
+      "sill": 1.5,
+      "head": 4.9,
+      "glass": "loft",
+      "arch": "segment",
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 0.6
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_sa",
+   "poly": [
+    [27.96, 40.02],
+    [27.37, 48.0],
+    [26.87, 47.96],
+    [27.46, 39.98]
+   ],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.94,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_sb",
+   "poly": [
+    [27.37, 48.05],
+    [26.54, 59.37],
+    [26.04, 59.33],
+    [26.87, 48.01]
+   ],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.64,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_sc",
+   "poly": [
+    [26.54, 59.42],
+    [25.71, 70.64],
+    [25.21, 70.6],
+    [26.04, 59.38]
+   ],
+   "y0": 0,
+   "y1": 8.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.04,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire1a",
+   "poly": [
+    [12.62, 35.65],
+    [8.82, 42.69],
+    [8.38, 42.45],
+    [12.18, 35.41]
+   ],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.94,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire1b",
+   "poly": [
+    [8.8, 42.73],
+    [3.41, 52.72],
+    [2.97, 52.48],
+    [8.36, 42.49]
+   ],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.64,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire1c",
+   "poly": [
+    [3.38, 52.76],
+    [-1.96, 62.66],
+    [-2.4, 62.42],
+    [2.94, 52.52]
+   ],
+   "y0": 0,
+   "y1": 8.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.04,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire2a",
+   "poly": [
+    [-7.26, 7.08],
+    [-15.2, 8.09],
+    [-15.26, 7.59],
+    [-7.32, 6.58]
+   ],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.94,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire2b",
+   "poly": [
+    [-15.25, 8.1],
+    [-26.51, 9.54],
+    [-26.57, 9.04],
+    [-15.31, 7.6]
+   ],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.64,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire2c",
+   "poly": [
+    [-26.56, 9.54],
+    [-37.72, 10.97],
+    [-37.78, 10.47],
+    [-26.62, 9.04]
+   ],
+   "y0": 0,
+   "y1": 8.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.04,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire3a",
+   "poly": [
+    [14.29, -32.49],
+    [10.93, -39.75],
+    [11.39, -39.95],
+    [14.75, -32.69]
+   ],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.94,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire3b",
+   "poly": [
+    [10.91, -39.79],
+    [6.15, -50.1],
+    [6.61, -50.3],
+    [11.37, -39.99]
+   ],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.64,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire3c",
+   "poly": [
+    [6.13, -50.14],
+    [-0.77, -65.08],
+    [-0.31, -65.28],
+    [6.59, -50.34]
+   ],
+   "y0": 0,
+   "y1": 8.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.04,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_nea",
+   "poly": [
+    [52.48, -29.13],
+    [57.14, -35.63],
+    [57.54, -35.33],
+    [52.88, -28.83]
+   ],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.94,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_neb",
+   "poly": [
+    [57.16, -35.67],
+    [63.77, -44.9],
+    [64.17, -44.6],
+    [57.56, -35.37]
+   ],
+   "y0": 0,
+   "y1": 8.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.64,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "end_nec",
+   "poly": [
+    [63.8, -44.94],
+    [70.35, -54.09],
+    [70.75, -53.79],
+    [64.2, -44.64]
+   ],
+   "y0": 0,
+   "y1": 8.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.04,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "table",
+   "poly": [
+    [19.23, 9.77],
+    [39.66, -8.18],
+    [41.77, -5.77],
+    [21.34, 12.18]
+   ],
+   "y0": 0,
+   "y1": 0.75,
+   "wall": "iron",
+   "roof": {
+    "kind": "flat",
+    "deck": 0.7,
+    "col": "wood"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -1.68,
+   "z": 54.76,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -7.05,
+   "z": 51.08,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -12.01,
+   "z": 46.86,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -16.49,
+   "z": 42.14,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -20.46,
+   "z": 36.97,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -23.85,
+   "z": 31.41,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -26.65,
+   "z": 25.53,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -28.8,
+   "z": 19.39,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -30.3,
+   "z": 13.05,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -31.13,
+   "z": 6.59,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -31.27,
+   "z": 0.08,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -30.73,
+   "z": -6.41,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -29.5,
+   "z": -12.8,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -27.61,
+   "z": -19.04,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -25.07,
+   "z": -25.03,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -21.92,
+   "z": -30.73,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -18.19,
+   "z": -36.06,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -13.91,
+   "z": -40.98,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -9.14,
+   "z": -45.41,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": -3.93,
+   "z": -49.32,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 1.66,
+   "z": -52.66,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 7.57,
+   "z": -55.39,
+   "y0": 7.42,
+   "y1": 10.82,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 13.74,
+   "z": -57.48,
+   "y0": 7.42,
+   "y1": 10.82,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 20.09,
+   "z": -58.92,
+   "y0": 7.42,
+   "y1": 10.82,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 26.55,
+   "z": -59.67,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 33.07,
+   "z": -59.75,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 39.55,
+   "z": -59.13,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 45.93,
+   "z": -57.84,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 52.14,
+   "z": -55.89,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 58.11,
+   "z": -53.29,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  },
+  {
+   "k": "stack",
+   "x": 63.78,
+   "z": -50.08,
+   "y0": 7.4,
+   "y1": 10.8,
+   "d0": 0.95,
+   "d1": 0.85,
+   "square": false,
+   "col": "jack"
+  }
+ ],
+ "description": "Engine house of the Chicago & North Western at its Chase Yard: 35 stalls in a ring open to the east and the approach tracks, 137 m across its outer wall, round a turntable. The roof falls outward from a step a third of the way in, a lower strip runs along the engine doors; a row of smoke jacks stands along the whole outer edge, and three fire walls cut the ring in four. In June 1950 it was still a steam house.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County, air photograph of 1951: rings, stalls, jacks, fire walls, shadows)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956 (1956: the same, and the step in the roof)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1963 (still whole)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1967 (the floor bare: gone between 1963 and 1967)",
+  "http://wikimapia.org/10450852/Site-of-the-old-Chase-Yard-for-the-CNW (a small transfer yard of the Chicago & North Western with turntable and roundhouse, gone in the 1960s)"
+ ],
+ "measured": [
+  "centre, inner radius 38.3 m, outer 68.5 m (73.6 m for three stalls), the step at 46 m, ends at 184 and 36 degrees, 35 stalls of 6.04 degrees counted by the smoke jacks: 1951",
+  "31 smoke jacks and their place, 62 m from the centre: 1951 and 1956 (the four southern stalls have none)",
+  "outer wall 7.2 m: its shadow of 1951 (6.4 m) against that of the steel works half a mile south, whose height is on the county's surface model (16.3 m, 14.1 m of shadow)",
+  "jacks 3.3 m over the roof, shop on the south-west side 7.0 m: shadows of 1951"
+ ],
+ "estimated": [
+  "height at the engine doors 5.6 m and the step of 1.7 m: narrow shadows of 1956",
+  "fire walls stand about half a metre over the roof"
+ ],
+ "assumed": [
+  "no photograph from the ground was found: two sashes to a stall in the outer wall, a pair of doors to a stall at the inner one, brick walls and their colour are put in by rule",
+  "the year it was built (it is on the photograph of 1937)"
+ ],
+ "since_1950": "the whole place is built over",
+ "seen": "the outer wall, the roof and its jacks from the west, 35 to 45 m from the track at the nearest, for some 200 m",
+ "special": [
+  "the turntable stood in an open pit about 28 m across, which the format cannot sink into the ground: only its deck is given, 0.75 m high",
+  "the stall doors were probably open much of the time"
+ ]
+}

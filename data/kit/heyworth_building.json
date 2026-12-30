@@ -1,0 +1,94 @@
+{
+ "slug": "heyworth_building",
+ "class": "detailed",
+ "name": "Heyworth Building",
+ "name_today": "Heyworth Building",
+ "address": "29 East Madison Street (south-west corner of Wabash Avenue)",
+ "lat": 41.881872,
+ "lon": -87.626702,
+ "turn": 1.13,
+ "coord_basis": "OpenStreetMap way 148164130, the middle of today's outline; size and heights from the lidar surface",
+ "year": 1904,
+ "demolished": null,
+ "storeys": 18,
+ "height_m": 79.3,
+ "colours": {"terra": [0.35, 0.24, 0.2], "brick": [0.37, 0.25, 0.2], "buff": [0.52, 0.47, 0.39], "iron": [0.14, 0.14, 0.14]},
+ "masses": [
+  {"id": "body", "rect": [-27.8, -12.2, 27.8, 12.2], "y0": 0, "y1": 79.3, "wall": "brick", "roof": {"kind": "flat", "deck": 79.0}, "cornice": {"h": 1.4, "out": 1.35, "col": "terra", "faces": ["E", "N", "W"]},
+   "faces": {
+     "E": [
+       {"kind": "shops", "n": 1, "h": 5.1, "row": [{"wall": 0.3}, {"bays": 4, "win": 1, "pier": 1.3}, {"wall": 0.3}], "door": [1], "sill": 0.5, "head": 4.0, "wall": "terra", "course": {"h": 0.35, "out": 0.15, "col": "terra"}},
+       {"n": 1, "h": 4.67, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.65, "head": 3.95, "rec": 0.35, "glass": "office", "wall": "terra"},
+       {"n": 2, "h": 4.67, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.75, "head": 3.95, "rec": 0.35, "glass": "office", "wall": "terra", "course": {"h": 0.6, "out": 0.4, "col": "terra"}},
+       {"n": 11, "h": 4.17, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.85, "head": 3.5, "rec": 0.35, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 1.4, "wall": "terra", "course": {"h": 1.25, "out": 0.55, "col": "terra"}},
+       {"n": 1, "h": 2.7, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.25, "head": 1.95, "rec": 0.4, "glass": "office", "wall": "terra"},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.6, "head": 3.1, "rec": 0.4, "glass": "office", "wall": "terra"},
+       {"n": 1, "h": 4.2, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.45, "head": 3.5, "rec": 0.4, "arch": "round", "glass": "office", "wall": "terra"}
+     ],
+     "N": [
+       {"kind": "shops", "n": 1, "h": 5.1, "row": [{"wall": 0.13}, {"bays": 9, "win": 1, "pier": 1.3}, {"wall": 0.13}], "door": [4], "sill": 0.5, "head": 4.0, "wall": "terra", "course": {"h": 0.35, "out": 0.15, "col": "terra"}},
+       {"n": 1, "h": 4.67, "row": [{"wall": 0.13}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"bays": 1, "win": 0}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.13}], "sill": 0.65, "head": 3.95, "rec": 0.35, "glass": "office", "wall": "terra"},
+       {"n": 2, "h": 4.67, "row": [{"wall": 0.13}, {"bays": 9, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.13}], "sill": 0.75, "head": 3.95, "rec": 0.35, "glass": "office", "wall": "terra", "course": {"h": 0.6, "out": 0.4, "col": "terra"}},
+       {"n": 11, "h": 4.17, "row": [{"wall": 0.13}, {"bays": 9, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.13}], "sill": 0.85, "head": 3.5, "rec": 0.35, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 1.4, "wall": "terra", "course": {"h": 1.25, "out": 0.55, "col": "terra"}},
+       {"n": 1, "h": 2.7, "row": [{"wall": 0.13}, {"bays": 9, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.13}], "sill": 0.25, "head": 1.95, "rec": 0.4, "glass": "office", "wall": "terra"},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.13}, {"bays": 9, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.13}], "sill": 0.6, "head": 3.1, "rec": 0.4, "glass": "office", "wall": "terra"},
+       {"n": 1, "h": 4.2, "row": [{"wall": 0.13}, {"bays": 9, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.13}], "sill": 0.45, "head": 3.5, "rec": 0.4, "arch": "round", "glass": "office", "wall": "terra"}
+     ],
+     "W": [
+       {"kind": "shops", "n": 1, "h": 5.1, "row": [{"wall": 0.3}, {"bays": 4, "win": 1, "pier": 1.3}, {"wall": 0.3}], "door": [], "sill": 0.5, "head": 4.0, "wall": "terra", "course": {"h": 0.35, "out": 0.15, "col": "terra"}},
+       {"n": 1, "h": 4.67, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.65, "head": 3.95, "rec": 0.35, "glass": "office", "wall": "terra"},
+       {"n": 2, "h": 4.67, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.75, "head": 3.95, "rec": 0.35, "glass": "office", "wall": "terra", "course": {"h": 0.6, "out": 0.4, "col": "terra"}},
+       {"n": 11, "h": 4.17, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.85, "head": 3.5, "rec": 0.35, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 1.4, "wall": "terra", "course": {"h": 1.25, "out": 0.55, "col": "terra"}},
+       {"n": 1, "h": 2.7, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.25, "head": 1.95, "rec": 0.4, "glass": "office", "wall": "terra"},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.6, "head": 3.1, "rec": 0.4, "glass": "office", "wall": "terra"},
+       {"n": 1, "h": 4.2, "row": [{"wall": 0.3}, {"bays": 4, "win": 3, "w": 1.4, "gap": 0.47}, {"wall": 0.3}], "sill": 0.45, "head": 3.5, "rec": 0.4, "arch": "round", "glass": "office", "wall": "terra"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 44.13, "wall": "buff"},
+       {"n": 5, "h": 4.17, "row": [{"wall": 0.3}, {"bays": 9, "win": 3, "w": 1.15, "gap": 0.9}, {"wall": 0.3}], "sill": 0.95, "head": 3.2, "wall": "buff", "glass": "office"},
+       {"n": 3, "h": 3.95, "row": [{"wall": 0.3}, {"bays": 9, "win": 3, "w": 1.15, "gap": 0.9}, {"wall": 0.3}], "sill": 0.95, "head": 3.1, "wall": "buff", "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.45, "wall": "buff"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [-19.1, 4.3, 2.9, 12.1], "y0": 78.5, "y1": 83.2, "wall": "buff", "roof": {"kind": "flat"}},
+  {"id": "lift_house_top", "rect": [-19.0, 6.3, -15.1, 12.0], "y0": 82.0, "y1": 85.4, "wall": "buff", "roof": {"kind": "flat"}}
+ ],
+ "things": [
+  {"k": "arch", "on": ["body", "N"], "s": 27.8, "w": 4.9, "y0": 5.4, "y1": 9.35, "form": "round", "deep": 0.4, "col": "terra", "fill": "glass"},
+  {"k": "sign", "text": "HEYWORTH", "on": ["body", "N"], "s": 27.8, "y": 4.35, "h": 0.45, "col": [0.75, 0.66, 0.45], "lit": "no", "form": "wall"},
+  {"k": "escape", "on": ["body", "E"], "s": 9.2, "w": 6.2, "y0": 44.4, "y1": 73.4, "step": 4.15},
+  {"k": "escape", "on": ["body", "E"], "s": 3.4, "w": 6.4, "y0": 9.75, "y1": 43.0, "step": 4.16}
+ ],
+ "description": "D. H. Burnham & Co.'s jewellers' and watchmakers' tower of 1904: 18 storeys of red-brown terra cotta and brick, nearly black with soot by 1950, a strict grid of three windows to a bay, an arcade in the top three storeys and a deep cornice. Its narrow end stands on Wabash beside the 'L', with a fire escape running up it.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/HeyworthBuilding.pdf (photograph of 1905, squared: base storeys, both fronts; the entrance in 1955; text: 18 storeys, about 80 by 180 feet, cornice)",
+  "https://www.flickr.com/photos/54499054@N00/3718909295 (2009, both fronts, squared: levels, bays, fire escapes, course and cornice)",
+  "https://www.flickr.com/photos/19417430@N00/4373103180 (south wall and Wabash front from under the 'L')",
+  "https://www.flickr.com/photos/59081381@N03/52900635402 (north-west corner: the alley front is like the others)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022"
+ ],
+ "measured": [
+  "cornice 79.3 m over the Wabash sidewalk, roof 79.0 m, lift house 83.2 and 85.4 m (lidar)",
+  "55.6 by 24.4 m (today's map, lidar)",
+  "9 bays of 3 windows on Madison Street, 4 bays of 3 on Wabash Avenue (counted on the photographs of 1905 and 2009)",
+  "levels squared on both photographs: shops to 5.1 m, three storeys to the lower course at 19.1 m, 11 storeys of 4.17 m to the upper course (65 to 66.4 m), three storeys in the arcade to 77.3 m"
+ ],
+ "estimated": [
+  "cornice stands out about 1.35 m (lidar)",
+  "window widths 1.4 m"
+ ],
+ "assumed": [
+  "the south wall below the Silversmith's roof is blank; above it 9 bays of three plain windows as far as the photograph shows (3 bays seen)",
+  "the Wabash cornice still in place in 1950 (the city's report of 2000 says it had gone by then; it has been put back)",
+  "shop fronts"
+ ],
+ "since_1950": "shop fronts and the Madison Street entrance refaced in grey granite (1957); cooling tower on the roof left out",
+ "seen": "the Wabash front and the south wall above its neighbours from the track, the Madison Street front from the north",
+ "special": [
+  "the Madison Street entrance (5th bay) had granite columns under a sign HEYWORTH and a round-arched window two storeys high, until 1957",
+  "the first bay of the south wall from Wabash is finished like the fronts, with its arches and cornice, the rest is plain light brick"
+ ]
+}

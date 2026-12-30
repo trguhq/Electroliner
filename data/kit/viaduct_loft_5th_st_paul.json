@@ -1,0 +1,639 @@
+{
+ "slug": "viaduct_loft_5th_st_paul",
+ "class": "detailed",
+ "name": "Loft building, N 5th Street at St. Paul Avenue",
+ "name_today": "gone (Marquette Interchange, about 1965-68)",
+ "address": "about 410-430 N 5th Street, west side, between W St. Paul Avenue (then Fowler Street) and the depot tracks, Milwaukee",
+ "lat": 43.0352,
+ "lon": -87.9179,
+ "turn": 0,
+ "coord_basis": "measured: roof corners on the 1956 and 1951 county air photographs, corrected by the hosiery mill across the street, which still stands and is on the county surface model of 2020; checked in three oblique air views of the 1950s and 1960s whose cameras were worked out from standing buildings",
+ "year": 1920,
+ "demolished": 1966,
+ "storeys": 6,
+ "height_m": 23.0,
+ "colours": {
+  "frame": [0.6, 0.58, 0.53],
+  "spandrel": [0.38, 0.24, 0.2],
+  "tower": [0.68, 0.66, 0.6],
+  "shedwood": [0.66, 0.64, 0.58]
+ },
+ "masses": [
+  {
+   "id": "main",
+   "poly": [
+    [-15.4, -28.2],
+    [16.6, -28.2],
+    [16.6, 14.3],
+    [-3.0, 14.3],
+    [-3.0, 10.8],
+    [-23.0, 10.8],
+    [-23.0, -21.4]
+   ],
+   "y0": 0,
+   "y1": 23.0,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 21.9,
+    "col": [0.58, 0.56, 0.51]
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.25,
+    "col": "frame"
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [
+       {
+        "bays": 5,
+        "win": 0,
+        "bay": 5.85
+       },
+       {
+        "bays": 1,
+        "win": 0
+       }
+      ],
+      "kind": "blank"
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 0.85,
+      "head": 2.95,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "bay": 5.85,
+        "gap": 0.6
+       },
+       {
+        "bays": 1,
+        "win": 1
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.9,
+       "col": "frame"
+      }
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1
+       },
+       {
+        "bays": 3,
+        "win": 1
+       },
+       {
+        "bays": 2,
+        "win": 1
+       }
+      ],
+      "kind": "garage",
+      "wall": "frame"
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 0.85,
+      "head": 2.95,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 7,
+        "win": 3,
+        "gap": 0.15
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.9,
+       "col": "frame"
+      }
+     }
+    ],
+    "2": [
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [
+       {
+        "bays": 3,
+        "win": 0
+       }
+      ],
+      "kind": "blank"
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 0.85,
+      "head": 2.95,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "wall": 4.6
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "bay": 6.6,
+        "gap": 0.15
+       },
+       {
+        "wall": 8.4
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 22
+     }
+    ],
+    "4": [
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [
+       {
+        "bays": 3,
+        "win": 0
+       }
+      ],
+      "kind": "blank"
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 0.85,
+      "head": 2.95,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "wall": 3.2
+       },
+       {
+        "bays": 2,
+        "win": 3,
+        "bay": 6.2,
+        "gap": 0.15
+       },
+       {
+        "wall": 4.4
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.2,
+        "w": 2.0
+       },
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 4,
+        "win": 2,
+        "bay": 5.85,
+        "gap": 0.6
+       },
+       {
+        "wall": 2.6
+       }
+      ],
+      "sill": 1.4,
+      "head": 2.9,
+      "glass": "loft"
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 0.85,
+      "head": 2.95,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.2,
+        "w": 2.2
+       },
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 4,
+        "win": 3,
+        "bay": 5.85,
+        "gap": 0.15
+       },
+       {
+        "wall": 2.6
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.9,
+       "col": "frame"
+      }
+     }
+    ],
+    "6": [
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [
+       {
+        "bays": 3,
+        "win": 0
+       }
+      ],
+      "kind": "blank"
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 0.85,
+      "head": 2.95,
+      "glass": "loft",
+      "span": "spandrel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.0,
+        "pier": 0.8
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "bay": 4.2,
+        "pier": 0.9,
+        "gap": 0.15
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 3.0,
+        "pier": 0.8
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.9,
+       "col": "frame"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "penthouse",
+   "rect": [-3.2, -27.9, 15.2, -18.9],
+   "y0": 21.9,
+   "y1": 26.0,
+   "wall": "shedwood",
+   "roof": {
+    "kind": "flat",
+    "deck": 25.8,
+    "col": [0.7, 0.69, 0.65]
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 1.5,
+      "head": 2.8,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.4
+       }
+      ],
+      "glass": "loft"
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 1.5,
+      "head": 2.8,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.4
+       }
+      ],
+      "glass": "loft"
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0,
+      "wall": "dark_brick"
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "south_wing",
+   "rect": [-22.9, 10.7, 1.4, 32.8],
+   "y0": 0,
+   "y1": 8.4,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.8
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "open",
+      "n": 1,
+      "h": 4.0,
+      "back": 3.0,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1
+       }
+      ],
+      "head": 3.3
+     },
+     {
+      "n": 1,
+      "h": 3.9,
+      "sill": 1.2,
+      "head": 2.7,
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12
+       }
+      ],
+      "glass": "loft",
+      "span": "spandrel"
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 1.2,
+      "head": 3.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12
+       }
+      ],
+      "glass": "loft"
+     },
+     {
+      "n": 1,
+      "h": 3.9,
+      "sill": 1.0,
+      "head": 3.0,
+      "row": [
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12
+       }
+      ],
+      "glass": "loft",
+      "span": "spandrel"
+     }
+    ],
+    "E": [
+     {
+      "n": 2,
+      "h": 3.95,
+      "sill": 1.2,
+      "head": 3.0,
+      "row": [
+       {
+        "bays": 3,
+        "win": 3,
+        "gap": 0.12
+       }
+      ],
+      "glass": "loft"
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_tower",
+   "rect": [-6.4, 13.0, 1.0, 19.3],
+   "y0": 0,
+   "y1": 28.4,
+   "wall": "tower",
+   "roof": {
+    "kind": "flat",
+    "deck": 28.3
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8.4
+     },
+     {
+      "n": 5,
+      "h": 3.65,
+      "sill": 1.0,
+      "head": 2.4,
+      "row": [
+       {
+        "wall": 4.6
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 2.0,
+        "w": 1.1
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "glass": "loft"
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 28
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_head",
+   "rect": [-6.2, 13.2, 0.8, 19.1],
+   "y0": 28.4,
+   "y1": 32.0,
+   "wall": [0.52, 0.49, 0.45],
+   "roof": {
+    "kind": "flat",
+    "deck": 31.8
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.6
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "box",
+   "rect": [-18.6, -17.8, -12.0, -10.8],
+   "y0": 28.8,
+   "y1": 29.6,
+   "col": "frame"
+  },
+  {
+   "k": "box",
+   "rect": [-17.9, -17.1, -17.1, -16.3],
+   "y0": 21.9,
+   "y1": 28.8,
+   "col": "frame"
+  },
+  {
+   "k": "box",
+   "rect": [-13.5, -17.1, -12.7, -16.3],
+   "y0": 21.9,
+   "y1": 28.8,
+   "col": "frame"
+  },
+  {
+   "k": "box",
+   "rect": [-17.9, -12.3, -17.1, -11.5],
+   "y0": 21.9,
+   "y1": 28.8,
+   "col": "frame"
+  },
+  {
+   "k": "box",
+   "rect": [-13.5, -12.3, -12.7, -11.5],
+   "y0": 21.9,
+   "y1": 28.8,
+   "col": "frame"
+  },
+  {
+   "k": "escape",
+   "on": ["main", "5"],
+   "s": 3.1,
+   "w": 3.0,
+   "y0": 3.7,
+   "y1": 21.9,
+   "step": 3.65
+  },
+  {
+   "k": "escape",
+   "on": ["main", "5"],
+   "s": 30.6,
+   "w": 2.6,
+   "y0": 3.7,
+   "y1": 21.9,
+   "step": 3.65
+  }
+ ],
+ "description": "A six-storey loft building of concrete frame, red-brown spandrels and broad steel windows, close under the east side of the 6th Street viaduct where the line comes off it: its north-west corner is cut off along the depot tracks, a one-storey penthouse stands on the north edge, a raised concrete slab on four legs (an empty tank stand) near the cut corner, and a tall blind stair and lift tower on the south side over a two-storey wing. A plain, sooty, working building in 1950.",
+ "sources": [
+  "https://content.mpl.org/digital/collection/HstoricPho/id/4553 (about 1965, from the 7th Street ramp: the cut corner, the west and north fronts, storeys, bays, penthouse and the slab on legs, seen squarely)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/640 (about 1960, from the south-west: west and south fronts, stair tower, wing)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 (about 1960, from the north-east: seven bays and six storeys on 5th Street)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/634 (July 1959, from the north-west: north front, cut corner, roof)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer (1951: outline, the wing only 24 m wide, no footbridge)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956/ImageServer (1956: outline and shadows)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer (1910: houses still stood on the lots; the lot lines)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020/ImageServer (heights of the buildings the photographs were scaled on)"
+ ],
+ "measured": [
+  "outline 39.6 x 42.5 m with the corner cut 10.2 m wide: 1956 and 1951 photographs, agreeing with the lot lines of 1910",
+  "height 23 m: 1956 shadow against that of the mill opposite (31.5 m, surface model) and three oblique views (22.6 to 23.3 m)",
+  "stair tower 32 m, wing 8.4 m, penthouse 26 m, slab on legs 29.6 m: oblique views",
+  "six storeys; seven bays east, 5 1/2 north with two windows each, three on the cut corner, one narrow and four wide on the west: counted on the pictures named"
+ ],
+ "estimated": [
+  "the south-west part of the south wall steps back 3.5 m",
+  "width of the piers and the number of lights in a window"
+ ],
+ "assumed": [
+  "year 1920 (it is on no map of 1910; the style and the 1937 photograph say the 1910s or 1920s) and 1966 for its end",
+  "the ground floor on 5th Street: loading doors",
+  "what the firm was: no name found. The footbridge to the Holeproof Hosiery mill across 5th Street came only between 1956 and 1959 and is left out"
+ ],
+ "since_1950": "the south wing was carried on to 5th Street between 1951 and 1956, and a footbridge built over 5th Street between 1956 and 1959: both left out",
+ "seen": "the train passes its west and cut-off corner at 35 to 50 m as it leaves the viaduct, and sees the south side all the way across the valley",
+ "special": [
+  "the slab on legs is drawn from boxes: four legs of 0.8 m and a slab 6.6 x 7 m; the legs had haunches under the slab"
+ ]
+}

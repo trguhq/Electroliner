@@ -1,0 +1,88 @@
+{
+ "slug": "wilmette_village_hall",
+ "class": "detailed",
+ "name": "Wilmette Village Hall",
+ "name_today": null,
+ "address": "1200 Wilmette Avenue, Wilmette",
+ "lat": 42.076311,
+ "lon": -87.707513,
+ "turn": 32.5,
+ "coord_basis": "the roof on the 1938-39 air photograph (state survey, IL_Cook_1938_39), which lies within about 2 m here (the C&NW's tracks on it against today's map); the 1953 USGS Evanston sheet has its 'City Hall' block on the same spot",
+ "year": 1910,
+ "demolished": 1975,
+ "storeys": 1,
+ "height_m": 7.2,
+ "colours": {"stone": [0.68, 0.65, 0.57], "buff": [0.6, 0.51, 0.37], "gravel": [0.62, 0.61, 0.57]},
+ "masses": [
+  {"id": "step1", "rect": [-8.36, -11.85, 8.36, 11.85], "y0": 0, "y1": 0.22, "wall": "stone", "roof": {"kind": "flat", "deck": 0.22, "col": "stone"}, "faces": {"*": []}},
+  {"id": "step2", "rect": [-7.98, -11.47, 7.98, 11.47], "y0": 0, "y1": 0.44, "wall": "stone", "roof": {"kind": "flat", "deck": 0.44, "col": "stone"}, "faces": {"*": []}},
+  {"id": "step3", "rect": [-7.61, -11.1, 7.61, 11.1], "y0": 0, "y1": 0.65, "wall": "stone", "roof": {"kind": "flat", "deck": 0.65, "col": "stone"}, "faces": {"*": []}},
+  {
+   "id": "cella",
+   "rect": [-4.46, -7.95, 4.46, 7.95],
+   "y0": 0.65,
+   "y1": 5.05,
+   "wall": "buff",
+   "roof": {"kind": "none"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 1.43, "row": [{"bays": 3, "win": 1}, {"bays": 1, "win": 0}, {"bays": 3, "win": 1}], "w": 0.7, "sill": 0.02, "head": 0.45, "rec": 0.15, "glass": "dark", "course": {"h": 0.1, "out": 0.06, "col": "stone"}},
+     {"n": 1, "h": 2.97, "row": [{"bays": 3, "win": 1}, {"bays": 1, "win": 0}, {"bays": 3, "win": 1}], "w": 1.05, "sill": 0.19, "head": 2.52, "rec": 0.15, "glass": "office"}
+    ],
+    "E": "=W",
+    "S": [
+     {"n": 1, "h": 1.43, "row": [{"bays": 3, "win": 1}], "w": 0.7, "sill": 0.02, "head": 0.45, "rec": 0.15, "glass": "dark", "course": {"h": 0.1, "out": 0.06, "col": "stone"}},
+     {"n": 1, "h": 2.97, "row": [{"bays": 3, "win": 1}], "w": 1.05, "sill": 0.19, "head": 2.52, "rec": 0.15, "glass": "office"}
+    ],
+    "N": "=S"
+   }
+  },
+  {
+   "id": "order",
+   "rect": [-7.21, -10.7, 7.21, 10.7],
+   "y0": 5.05,
+   "y1": 7.2,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 6.6, "col": "gravel"},
+   "cornice": {"h": 0.16, "out": 0.08, "col": "stone"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.45, "course": {"h": 0.08, "out": 0.05, "col": "stone"}}, {"kind": "blank", "n": 1, "h": 0.9, "course": {"h": 0.36, "out": 0.5, "col": "stone"}}]}
+  }
+ ],
+ "things": [
+  {"k": "columns", "on": ["order", "W"], "s0": 0.35, "s1": 21.05, "n": 10, "d": 0.6, "y0": 0.65, "y1": 5.05, "out": -0.35, "order": "doric", "col": "stone"},
+  {"k": "columns", "on": ["order", "E"], "s0": 0.35, "s1": 21.05, "n": 10, "d": 0.6, "y0": 0.65, "y1": 5.05, "out": -0.35, "order": "doric", "col": "stone"},
+  {"k": "columns", "on": ["order", "S"], "s0": 2.31, "s1": 12.11, "n": 6, "d": 0.6, "y0": 0.65, "y1": 5.05, "out": -0.35, "order": "doric", "col": "stone"},
+  {"k": "columns", "on": ["order", "N"], "s0": 2.31, "s1": 12.11, "n": 6, "d": 0.6, "y0": 0.65, "y1": 5.05, "out": -0.35, "order": "doric", "col": "stone"},
+  {"k": "arch", "on": ["cella", "W"], "s": 7.95, "w": 1.4, "y0": 0.65, "y1": 2.7, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "panel", "on": ["cella", "W"], "s0": 6.75, "s1": 9.15, "y0": 2.98, "y1": 3.12, "out": 0.35, "col": "stone"},
+  {"k": "arch", "on": ["cella", "W"], "s": 7.95, "w": 0.9, "y0": 3.35, "y1": 4.45, "form": "flat", "deep": 0.15, "col": "stone", "fill": "glass"},
+  {"k": "arch", "on": ["cella", "E"], "s": 7.95, "w": 1.4, "y0": 0.65, "y1": 2.7, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "panel", "on": ["cella", "E"], "s0": 6.75, "s1": 9.15, "y0": 2.98, "y1": 3.12, "out": 0.35, "col": "stone"},
+  {"k": "arch", "on": ["cella", "E"], "s": 7.95, "w": 0.9, "y0": 3.35, "y1": 4.45, "form": "flat", "deep": 0.15, "col": "stone", "fill": "glass"},
+  {"k": "stack", "x": 0.6, "z": -2.0, "y0": 6.6, "y1": 8.6, "d0": 0.8, "d1": 0.8, "col": "buff", "square": true}
+ ],
+ "description": "The village hall of 1910 by Henry J. Schlacks: a Greek temple without a gable, 32 smooth Doric columns of limestone right round a one-storey hall of buff brick (ten along each side, eight across each end), a plain entablature, a bold cornice and a low attic over a flat roof, on three steps in a lawn with elms. It stood in the point between Wilmette and Central Avenues, its long side with the main door towards the North Shore Line's track; pulled down in 1975 for the present hall.",
+ "sources": [
+  "https://www.flickr.com/photos/dsdportland/3047933283 (postcard no. 1878, 'Town Hall, Wilmette, Ill.', about 1912: the side to the tracks and the Wilmette Avenue end)",
+  "https://www.flickr.com/photos/35137225@N07/3261397678 (the reserve militia drawn up before it, about 1918: the Wilmette Avenue end)",
+  "https://www.flickr.com/photos/143771879@N06/53086736747 (the column kept in the village, and its plaque: Schlacks, 1910, 32 Doric columns, limestone, demolished 1975)",
+  "https://www.flickr.com/photos/dsdportland/3048782764 (a wall close to, 1970s: light brick, stone sills and string course)",
+  "https://history.wilmettelibrary.info/1268797/data (the library's record of the hall)",
+  "1938-39 air photograph, data.isgs.illinois.edu (IL_Cook_1938_39); USGS Evanston sheet, 1953"
+ ],
+ "measured": [
+  "the attic's outline 14.4 x 21.4 m, lying along the tracks (1938 air photograph, half-metre cells)",
+  "counted on the two photographs: ten columns along the side to the tracks with the door in the middle bay, eight across the Wilmette Avenue end: with the corners once, the plaque's 32",
+  "from the postcard, its camera solved on the feet and heads of 21 columns to 0.8 pixel and the plan's scale: columns 4.4 m, 0.60 m thick at the foot; architrave and frieze 1.0 m, cornice 0.35 m standing out 0.5 m from the frieze, attic to 6.55 m over the floor; steps 0.65 m; the walk between columns and wall 2.4 m to the columns' axes; window sills 1.62 m, heads 3.95 m; door 1.4 x 2.05 m under a hood"
+ ],
+ "estimated": ["the windows' width (1.05 m; columns hide part of each)", "the chimney: its foot and shadow show on the 1938 photograph, its height does not"],
+ "assumed": ["the east side and the Central Avenue end like the two that are photographed", "the stone and brick darkened a little by 1950"],
+ "since_1950": "all of it is gone; today's village hall (1975) stands on the same point of land",
+ "seen": "from the train its long west side and its south end (Wilmette Avenue), and going south its north end; the real track passed 12 m from the columns",
+ "special": [
+  "The colonnade is what one sees: 32 free-standing columns, unfluted, with a plain round capital under a square slab and a low square plinth, 2.30 m apart along the sides and 1.96 m across the ends, and dark shade behind them.",
+  "Two globe lamps on brackets beside the door in the west side.",
+  "The attic has a low raised block at each corner, about 1.2 m long and 0.15 m higher.",
+  "The North Shore Line's track lay 12 m west of the colonnade, where the Green Bay Trail runs today (1953 USGS sheet, 1938 photograph); the game's line is laid about 27 m farther west there, close beside the C&NW, and runs through the place of the C&NW's passenger station."
+ ]
+}

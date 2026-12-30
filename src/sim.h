@@ -121,6 +121,7 @@ struct Sim {
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;
     bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
+    Mesh skyClose[SKYLINE_MAX]; double skyR[SKYLINE_MAX];      // a building of the kit (src/kit.h) in its finest form, held only while the eye is right beside it (sim.cpp, kit_update); how far its plan reaches from its middle
     bool skyHave[SKYLINE_MAX]; double skySink[SKYLINE_MAX]; V3 skyToTrack[SKYLINE_MAX];      // skyHave: its near form (and its rooms, if it is seen into) is made; the render quality may make each only as the eye comes near (quality.h, landmarksHeld), from skySink and skyToTrack
         // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
         // the landmark buildings, each as seen from far off and as it stands close to

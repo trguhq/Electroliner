@@ -1,0 +1,183 @@
+{
+ "slug": "ymca_hotel",
+ "class": "detailed",
+ "name": "YMCA Hotel",
+ "name_today": "Burnham Park Plaza (flats)",
+ "address": "826 South Wabash Avenue",
+ "lat": 41.871084,
+ "lon": -87.62642,
+ "turn": 1.5,
+ "coord_basis": "OpenStreetMap way 149372342, the middle of today's outline; the shape from the lidar surface moved 1.1 m west to lie on today's map",
+ "year": 1916,
+ "demolished": null,
+ "storeys": 19,
+ "height_m": 62.6,
+ "colours": {"buff": [0.39, 0.35, 0.27], "red": [0.42, 0.28, 0.22], "stone": [0.58, 0.55, 0.48], "terra": [0.47, 0.43, 0.34], "soot": [0.2, 0.16, 0.14], "white": [0.86, 0.85, 0.8]},
+ "masses": [
+  {"id": "base", "rect": [12.6, -24.3, 25.1, 20.7], "y0": 0, "y1": 9.55, "wall": "stone", "roof": {"kind": "flat"}, "cornice": {"h": 0.45, "out": 0.3, "col": "stone", "faces": ["E"]},
+   "faces": {
+     "E": [
+       {"kind": "shops", "n": 1, "h": 3.75, "row": [{"wall": 0.9}, {"bays": 1, "bay": 2.9, "win": 1}, {"wall": 1.0}, {"bays": 1, "bay": 1.6, "win": 1}, {"wall": 0.9}, {"bays": 2, "bay": 5.0, "win": 1, "pier": 0.9}, {"wall": 1.9}, {"bays": 1, "bay": 6.4, "win": 1, "pier": 0.8}, {"wall": 1.9}, {"bays": 2, "bay": 5.0, "win": 1, "pier": 0.9}, {"wall": 0.9}, {"bays": 1, "bay": 1.6, "win": 1}, {"wall": 1.0}, {"bays": 1, "bay": 2.9, "win": 1}, {"wall": 0.9}], "door": [1, 4, 7], "sill": 0.4, "head": 3.1, "wall": "stone"},
+       {"n": 1, "h": 3.4, "row": [{"wall": 0.9}, {"bays": 1, "bay": 2.9, "win": 1, "w": 2.4}, {"wall": 1.0}, {"bays": 1, "bay": 1.6, "win": 1, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "bay": 5.0, "win": 3, "w": 1.25, "gap": 0.14}, {"wall": 1.9}, {"bays": 1, "bay": 6.4, "win": 3, "w": 1.4, "gap": 0.14}, {"wall": 1.9}, {"bays": 2, "bay": 5.0, "win": 3, "w": 1.25, "gap": 0.14}, {"wall": 0.9}, {"bays": 1, "bay": 1.6, "win": 1, "w": 1.0}, {"wall": 1.0}, {"bays": 1, "bay": 2.9, "win": 1, "w": 2.4}, {"wall": 0.9}], "sill": 0.3, "head": 2.85, "glass": "shop", "wall": "stone"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 9.5, "wall": "red"}
+     ]
+   }},
+  {"id": "south_wing", "rect": [-3.9, 16.3, 12.6, 20.7], "y0": 0, "y1": 9.5, "wall": "red", "roof": {"kind": "flat"}},
+  {"id": "north_wing", "rect": [4.4, -24.3, 12.6, -20.6], "y0": 0, "y1": 9.4, "wall": "red", "roof": {"kind": "flat"}},
+  {"id": "front", "poly": [[12.6, -20.849999999999998], [25.0, -20.849999999999998], [25.0, 16.549999999999997], [12.6, 16.549999999999997], [12.6, 9.0], [18.9, 9.0], [18.9, -2.0], [12.6, -2.0], [12.6, -6.4], [18.9, -6.4], [18.9, -14.7], [12.6, -14.7]], "y0": 8.5, "y1": 62.6, "wall": "buff", "roof": {"kind": "flat", "deck": 61.6}, "cornice": {"h": 2.1, "out": 1.9, "col": "terra", "faces": ["0", "1", "2"]},
+   "faces": {
+     "1": [
+       {"kind": "blank", "n": 1, "h": 1.05, "wall": "stone"},
+       {"n": 1, "h": 2.55, "row": [{"wall": 0.62}, {"bays": 2, "win": 1, "bay": 2.05, "w": 1.0}, {"wall": -0.2}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.55}, {"bays": 3, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.35}, {"bays": 2, "win": 1, "bay": 2.15, "w": 1.0}, {"wall": -0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.27}, {"bays": 2, "win": 1, "bay": 2.2, "w": 1.0}, {"wall": -0.28}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.53}, {"bays": 3, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.85}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.5}], "sill": 0.15, "head": 1.75, "wall": "stone", "glass": "hotel", "course": {"h": 0.25, "out": 0.15, "col": "stone"}},
+       {"n": 12, "h": 3.055, "row": [{"wall": 0.62}, {"bays": 2, "win": 1, "bay": 2.05, "w": 1.0}, {"wall": -0.2}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.55}, {"bays": 3, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.35}, {"bays": 2, "win": 1, "bay": 2.15, "w": 1.0}, {"wall": -0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.27}, {"bays": 2, "win": 1, "bay": 2.2, "w": 1.0}, {"wall": -0.28}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.53}, {"bays": 3, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.85}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.5}], "sill": 0.4, "head": 2.1, "glass": "hotel", "course": {"h": 0.4, "out": 0.3, "col": "terra"}},
+       {"n": 1, "h": 2.95, "row": [{"wall": 0.62}, {"bays": 2, "win": 1, "bay": 2.05, "w": 1.0}, {"wall": -0.2}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.55}, {"bays": 3, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.35}, {"bays": 2, "win": 1, "bay": 2.15, "w": 1.0}, {"wall": -0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.27}, {"bays": 2, "win": 1, "bay": 2.2, "w": 1.0}, {"wall": -0.28}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.53}, {"bays": 3, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.85}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.5}], "sill": 0.65, "head": 2.15, "glass": "hotel", "course": {"h": 0.55, "out": 0.5, "col": "terra"}},
+       {"n": 1, "h": 3.05, "row": [{"wall": 0.62}, {"bays": 2, "win": 1, "bay": 2.05, "w": 1.0}, {"wall": -0.2}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.55}, {"bays": 3, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.35}, {"bays": 2, "win": 1, "bay": 2.15, "w": 1.0}, {"wall": -0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.27}, {"bays": 2, "win": 1, "bay": 2.2, "w": 1.0}, {"wall": -0.28}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.53}, {"bays": 3, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.85}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.5}], "sill": 0.4, "head": 2.0, "glass": "hotel"},
+       {"n": 1, "h": 3.0, "row": [{"wall": 0.62}, {"bays": 2, "win": 1, "bay": 2.05, "w": 1.0}, {"wall": -0.2}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.55}, {"bays": 3, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.35}, {"bays": 2, "win": 1, "bay": 2.15, "w": 1.0}, {"wall": -0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.27}, {"bays": 2, "win": 1, "bay": 2.2, "w": 1.0}, {"wall": -0.28}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.53}, {"bays": 3, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.85}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.5}], "sill": 0.45, "head": 2.75, "arch": "round", "glass": "hotel"},
+       {"kind": "blank", "n": 1, "h": 2.75}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 1.05, "wall": "stone"},
+       {"n": 1, "h": 2.55, "row": [{"wall": 0.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.17}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.7}], "sill": 0.15, "head": 1.75, "wall": "stone", "glass": "hotel", "course": {"h": 0.25, "out": 0.15, "col": "stone"}},
+       {"n": 12, "h": 3.055, "row": [{"wall": 0.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.17}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.7}], "sill": 0.4, "head": 2.1, "glass": "hotel", "course": {"h": 0.4, "out": 0.3, "col": "terra"}},
+       {"n": 1, "h": 2.95, "row": [{"wall": 0.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.17}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.7}], "sill": 0.65, "head": 2.15, "glass": "hotel", "course": {"h": 0.55, "out": 0.5, "col": "terra"}},
+       {"n": 1, "h": 3.05, "row": [{"wall": 0.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.17}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.7}], "sill": 0.4, "head": 2.0, "glass": "hotel"},
+       {"n": 1, "h": 3.0, "row": [{"wall": 0.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.17}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.7}], "sill": 0.45, "head": 2.75, "arch": "round", "glass": "hotel"},
+       {"n": 1, "h": 2.75, "row": [{"wall": 0.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.17}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.7}], "sill": 0.75, "head": 2.45, "glass": "hotel"}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 1.05, "wall": "stone"},
+       {"n": 1, "h": 2.55, "row": [{"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.18}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.4}], "sill": 0.15, "head": 1.75, "wall": "stone", "glass": "hotel", "course": {"h": 0.25, "out": 0.15, "col": "stone"}},
+       {"n": 12, "h": 3.055, "row": [{"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.18}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.4}], "sill": 0.4, "head": 2.1, "glass": "hotel", "course": {"h": 0.4, "out": 0.3, "col": "terra"}},
+       {"n": 1, "h": 2.95, "row": [{"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.18}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.4}], "sill": 0.65, "head": 2.15, "glass": "hotel", "course": {"h": 0.55, "out": 0.5, "col": "terra"}},
+       {"n": 1, "h": 3.05, "row": [{"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.18}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.4}], "sill": 0.4, "head": 2.0, "glass": "hotel"},
+       {"n": 1, "h": 3.0, "row": [{"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.18}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.4}], "sill": 0.45, "head": 2.75, "arch": "round", "glass": "hotel"},
+       {"n": 1, "h": 2.75, "row": [{"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.43}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 1.18}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.4}], "sill": 0.75, "head": 2.45, "glass": "hotel"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 3.4, "wall": "red"},
+       {"n": 16, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 2, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel", "wall": "red"},
+       {"kind": "blank", "n": 1, "h": 1.8, "wall": "red"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 54.0, "wall": "red"}
+     ],
+     "7": [
+       {"kind": "blank", "n": 1, "h": 54.0, "wall": "red"}
+     ],
+     "11": [
+       {"kind": "blank", "n": 1, "h": 54.0, "wall": "red"}
+     ]
+   }},
+  {"id": "middle", "poly": [[-11.5, -20.7], [12.6, -20.7], [12.6, -14.7], [5.6, -14.7], [5.6, -6.4], [12.6, -6.4], [12.6, -2.0], [5.6, -2.0], [5.6, 9.0], [12.6, 9.0], [12.6, 16.4], [-11.5, 16.4], [-11.5, 9.0], [-4.3, 9.0], [-4.3, -0.4], [-11.5, -0.4], [-11.5, -5.4], [-4.3, -5.4], [-4.3, -14.7], [-11.5, -14.7]], "y0": 0, "y1": 62.2, "wall": "red", "roof": {"kind": "flat", "deck": 61.6},
+   "faces": {
+     "0": [
+       {"n": 3, "h": 2.95, "row": [{"wall": -0.35}, {"bays": 2, "win": 1, "bay": 2.1, "w": 1.0}, {"wall": -0.6}, {"bays": 2, "win": 1, "bay": 2.3, "w": 1.0}, {"wall": -0.75}, {"bays": 2, "win": 1, "bay": 2.4, "w": 1.0}, {"wall": 2.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.55}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.0}, {"wall": 1.1}], "sill": 0.8, "head": 2.3, "glass": "hotel"},
+       {"n": 17, "h": 3.05, "row": [{"wall": -0.35}, {"bays": 2, "win": 1, "bay": 2.1, "w": 1.0}, {"wall": -0.6}, {"bays": 2, "win": 1, "bay": 2.3, "w": 1.0}, {"wall": -0.75}, {"bays": 2, "win": 1, "bay": 2.4, "w": 1.0}, {"wall": 2.65}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": -0.55}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.0}, {"wall": 1.1}], "sill": 0.7, "head": 2.4, "glass": "hotel"}
+     ],
+     "10": [
+       {"n": 3, "h": 2.95, "row": [{"wall": 1.1}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.0}, {"wall": -0.55}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": 2.65}, {"bays": 2, "win": 1, "bay": 2.4, "w": 1.0}, {"wall": -0.75}, {"bays": 2, "win": 1, "bay": 2.3, "w": 1.0}, {"wall": -0.6}, {"bays": 2, "win": 1, "bay": 2.1, "w": 1.0}, {"wall": -0.35}], "sill": 0.8, "head": 2.3, "glass": "hotel"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 1.1}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.0}, {"wall": -0.55}, {"bays": 2, "win": 1, "bay": 2.5, "w": 1.0}, {"wall": 2.65}, {"bays": 2, "win": 1, "bay": 2.4, "w": 1.0}, {"wall": -0.75}, {"bays": 2, "win": 1, "bay": 2.3, "w": 1.0}, {"wall": -0.6}, {"bays": 2, "win": 1, "bay": 2.1, "w": 1.0}, {"wall": -0.35}], "sill": 0.7, "head": 2.4, "glass": "hotel"}
+     ],
+     "3": [
+       {"n": 3, "h": 2.95, "kind": "blank"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel"}
+     ],
+     "7": [
+       {"n": 3, "h": 2.95, "kind": "blank"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel"}
+     ],
+     "13": [
+       {"n": 3, "h": 2.95, "kind": "blank"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel"}
+     ],
+     "17": [
+       {"n": 3, "h": 2.95, "kind": "blank"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel"}
+     ]
+   }},
+  {"id": "west", "poly": [[-24.6, -20.7], [-11.5, -20.7], [-11.5, -14.7], [-18.6, -14.7], [-18.6, -5.4], [-11.5, -5.4], [-11.5, -0.4], [-18.6, -0.4], [-18.6, 9.0], [-11.5, 9.0], [-11.5, 16.4], [-24.6, 16.4]], "y0": 0, "y1": 62.2, "wall": "red", "roof": {"kind": "flat", "deck": 61.6},
+   "faces": {
+     "0": [
+       {"n": 3, "h": 2.95, "row": [{"wall": 0.8}, {"bays": 2, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.3}, {"bays": 2, "win": 1, "bay": 3.2, "w": 1.0}, {"wall": -0.2}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.6}], "sill": 0.8, "head": 2.3, "glass": "hotel"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.8}, {"bays": 2, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 0.3}, {"bays": 2, "win": 1, "bay": 3.2, "w": 1.0}, {"wall": -0.2}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.6}], "sill": 0.7, "head": 2.4, "glass": "hotel"}
+     ],
+     "10": [
+       {"n": 3, "h": 2.95, "row": [{"wall": 1.15}, {"bays": 2, "win": 1, "bay": 1.9, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 2.7, "w": 1.0}, {"wall": -0.25}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.1}], "sill": 0.8, "head": 2.3, "glass": "hotel"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 1.15}, {"bays": 2, "win": 1, "bay": 1.9, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 2.7, "w": 1.0}, {"wall": -0.25}, {"bays": 1, "win": 1, "bay": 1.0, "w": 1.0}, {"wall": 1.1}], "sill": 0.7, "head": 2.4, "glass": "hotel"}
+     ],
+     "11": [
+       {"n": 3, "h": 2.95, "row": [{"wall": 1.2}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.5}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 1.2}], "sill": 0.8, "head": 2.3, "glass": "hotel"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 1.2}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.5}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.0}, {"wall": 1.2}], "sill": 0.7, "head": 2.4, "glass": "hotel"}
+     ],
+     "3": [
+       {"n": 3, "h": 2.95, "kind": "blank"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel"}
+     ],
+     "7": [
+       {"n": 3, "h": 2.95, "kind": "blank"},
+       {"n": 17, "h": 3.05, "row": [{"wall": 0.4}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 0.4}], "sill": 0.7, "head": 2.3, "glass": "hotel"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [-4.3, -20.55, 4.6, 1.1], "y0": 61.0, "y1": 69.5, "wall": "red", "roof": {"kind": "flat"}, "cornice": {"h": 0.5, "out": 0.35, "col": "terra"},
+   "faces": {
+     "E": [
+       {"n": 2, "h": 3.9, "row": [{"wall": 2.2}, {"bays": 1, "bay": 1.6, "win": 1, "w": 0.9}, {"wall": 4.2}, {"bays": 3, "bay": 2.0, "win": 1, "w": 0.9}, {"wall": 2.6}, {"bays": 1, "bay": 1.6, "win": 1, "w": 0.9}, {"wall": 3.4}], "sill": 1.3, "head": 3.0, "glass": "dark"}
+     ],
+     "W": "=E",
+     "N": [
+       {"n": 2, "h": 3.9, "row": [{"bays": 3, "win": 1, "w": 0.9}], "sill": 1.3, "head": 3.0, "glass": "dark"}
+     ]
+   }},
+  {"id": "stair_house", "rect": [-5.0, 1.1, 4.6, 16.25], "y0": 61.0, "y1": 65.4, "wall": "red", "roof": {"kind": "flat"},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 4.2, "row": [{"wall": 1.0}, {"bays": 3, "win": 1, "w": 0.9}, {"wall": 1.0}], "sill": 1.7, "head": 3.3, "glass": "dark"}
+     ],
+     "E": [
+       {"n": 1, "h": 4.2, "row": [{"wall": 5.5}, {"bays": 4, "win": 1, "w": 0.9}, {"wall": 1.0}], "sill": 1.7, "head": 3.3, "glass": "dark"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "stack", "x": -1.8, "z": 8.5, "y0": 64.4, "y1": 76.5, "d0": 2.6, "d1": 2.4, "col": "soot", "square": false},
+  {"k": "sign", "text": "YMCA", "form": "roof", "x": 1.0, "z": 15.9, "face": "S", "y": 67.7, "h": 1.8, "col": "white", "lit": "bulbs"},
+  {"k": "sign", "text": "HOTEL", "form": "roof", "x": 1.0, "z": 15.9, "face": "S", "y": 65.6, "h": 1.7, "col": "white", "lit": "bulbs"},
+  {"k": "marquee", "on": ["base", "E"], "s0": 17.3, "s1": 28.4, "y": 3.7, "h": 0.7, "out": 5.2, "col": "iron", "text": "Y M C A   H O T E L", "lit": "bulbs"},
+  {"k": "flagpole", "x": 22.0, "z": -11.4, "y": 61.6, "h": 11.0, "col": "white"},
+  {"k": "escape", "on": ["middle", "10"], "s": 10.9, "w": 4.0, "y0": 12.0, "y1": 57.75, "step": 3.05}
+ ],
+ "description": "A cheap hotel for young men and women, 19 storeys on a full lot, with some 1,800 small rooms and as many small windows. The front block has a dark buff-brick skin with an arcade of five blind arches under a deep cornice; everything behind it is plain red-brown brick with fire escapes, a lift house and a stack. A lit YMCA HOTEL sign stood over the south side.",
+ "sources": [
+  "https://www.flickr.com/photos/31086818@N08/8012387359 (colour postcard, about 1960, from the south-east: levels, window columns of the Wabash and south fronts, squared)",
+  "https://www.flickr.com/photos/31086818@N08/29721074971 and https://www.flickr.com/photos/43822276@N00/11300058904 (air postcard after 1966: roof, lift house, stack, light wells, south side, fire escape)",
+  "https://www.flickr.com/photos/31086818@N08/7370430334 (linen postcard of 1938: base, marquee, roof sign, flagpole)",
+  "https://www.flickr.com/photos/34748725@N00/3819289078 (2009: brick colours, south side of the front block, cornice)",
+  "https://en.wikipedia.org/wiki/YMCA_Hotel_(Chicago)",
+  "Illinois State Geological Survey: lidar surface IL_Cook_DSM_2022, air photograph IL_Cook_1938_39 (four light wells)"
+ ],
+ "measured": [
+  "cornice 62.6 m over the sidewalk, roof 61.7 m, lift house 69.5 m (lidar 2022, postcard)",
+  "tower 49.6 by 37.1 m, base lot 45 m wide on Wabash (lidar, today's map)",
+  "Wabash front, squared on the postcard: base to 9.55 m, a pale storey to 12.1 m, 12 storeys of 3.05 m, a storey between two courses (48.8 and 51.7 m), two storeys in the arcade, medallions, cornice from 60.5 m",
+  "19 windows across the Wabash front in the order 1-3-3-1-3-1-3-3-1; 5 (1-3-1) on the south side of the front block, which is 12.4 m deep; 15 windows and a fire escape on the south wall behind it",
+  "stack about 2.4 m across at 1.8 m west, 8.5 m south of the middle, top about 76.5 m"
+ ],
+ "estimated": [
+  "light wells: four, 14 by 9 m or so, from the air photograph of 1938 and the fences on the postcard",
+  "the YMCA HOTEL sign: two lines of letters about 1.8 m high over the stair house, facing south",
+  "the flagpole's height"
+ ],
+ "assumed": [
+  "west wall on the 'L': 16 columns of single windows in pairs, by rule after the south wall",
+  "north side as the south side turned round",
+  "walls inside the light wells"
+ ],
+ "since_1950": "glass roofs over the light wells, balconies on the south and west sides, the round restaurant and flats south of it (1988); the revolving YMCA sign (1966) came and went; the base was refaced",
+ "seen": "the west wall and the south side from the track beside it, the lift house, stack and sign over everything from Roosevelt Road to Congress Street",
+ "special": [
+  "the west wall stands about 1.5 m from the edge of the 'L' structure in the alley",
+  "five round blind arches, 5 m wide, rise over the groups of three windows of the 17th and 18th storeys to 59.5 m, with round medallions between them: the format has no blind arch over windows, they are left out"
+ ]
+}
