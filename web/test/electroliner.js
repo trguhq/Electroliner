@@ -43,9 +43,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // glass; vNrm: the normal in the eye's space).
   const VS = `
     layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec4 aColor;
-    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight, uFocal;
+    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight, uFocal, uSnow;
     // windows and what else is laid flat on a wall (src/gfx.h, marks: the numbers and the colours are the same there)
-    const vec3 STONE = vec3(206.0, 200.0, 186.0) / 255.0, WOOD = vec3(226.0, 224.0, 214.0) / 255.0, STEEL = vec3(97.0, 107.0, 102.0) / 255.0, PANE = vec3(34.0, 40.0, 46.0) / 255.0;
+    const vec3 STONE = vec3(206.0, 200.0, 186.0) / 255.0, WOOD = vec3(226.0, 224.0, 214.0) / 255.0, STEEL = vec3(97.0, 107.0, 102.0) / 255.0, PANE = vec3(34.0, 40.0, 46.0) / 255.0, SNOW = vec3(224.0, 228.0, 238.0) / 255.0;
     const vec4 PITCH = vec4(3.6, 2.9, 2.5, 4.2), PIER = vec4(0.60, 0.97, 0.77, 0.35), SHARE = vec4(0.66, 0.33, 0.38, 0.83);
     out vec4 vColor; out vec3 vView; out float vLamp;
     #ifdef BEAM
@@ -97,6 +97,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
           }
         }
       }
+      if (mark > 16 && mark < 21) day = mix(day, SNOW, uSnow * 0.25 * float(mark - 16));     // a roof that snow lies on, while it does (src/gfx.h, SNOW_MARK)
       vec4 v = uMV * vec4(at, 1.0);
       // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
       // comes as its direction in xyz and its length over 4 in w)
@@ -182,7 +183,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     const U = {};
-    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight', 'uFocal'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight', 'uFocal', 'uSnow'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
     return { prog, U, beam };
   };
   let plainProgram;
@@ -263,7 +264,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       gl.uniformMatrix4fv(U.uProj, false, e.subarray(0, 16));
       gl.uniform3fv(U.uSunCol, e.subarray(16, 19)); gl.uniform3fv(U.uSkyAmb, e.subarray(19, 22));
       gl.uniform3fv(U.uGndAmb, e.subarray(22, 25)); gl.uniform3fv(U.uFogCol, e.subarray(25, 28));
-      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
+      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; gl.uniform1f(U.uSnow, e[30]); gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
       stats.draws = stats.tris = 0; tellAll();
     },
@@ -327,6 +328,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   try { beam.self = localStorage.getItem('electroliner.beam') !== '0'; beam.other = localStorage.getItem('electroliner.beamOther') !== '0'; } catch (x) {}
   if (beam.self || beam.other) withBeam();
   toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
+  // Smoke from the landmarks' stacks (src/smoke.h): on unless switched off (the owner, 30 December 2026: "with option under graphics ... default to on")
+  let smoke = true; try { smoke = localStorage.getItem('electroliner.smoke') !== '0'; } catch (x) {}
+  toSim('el_smoke', smoke ? 1 : 0);
   // ---- The 'L' trains' traffic (Settings, under Simulation) ----
   // How often the CTA's computer-run trains are sent out: Low (half as many), Medium (as it has been, the default) or
   // Realistic (by day a North-South train every three minutes, the one figure found for 1950, where Medium has five).
@@ -1198,6 +1202,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     SIMSET.el_quality.value = quality;                                                   // (so that a simulator started afresh is started at it)
     showHeld();
   };
+  const setSmoke = (on) => { smoke = !!on; try { localStorage.setItem('electroliner.smoke', on ? '1' : '0'); } catch (x) {} toSim('el_smoke', on ? 1 : 0); };
   const setBeam = (which, on) => {                             // which: 'self' or 'other'
     beam[which] = !!on;
     try { localStorage.setItem(which === 'self' ? 'electroliner.beam' : 'electroliner.beamOther', on ? '1' : '0'); } catch (x) {}
@@ -1229,10 +1234,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     toSim('el_hide_sources', hideSrc);
     $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
   };
-  // What is shown over the picture: the standard HUD (the speed, the power or brake and the lines under them; switching
-  // it off leaves the controls, the phone's pad and the help where they are), the High-vis HUD, the stop areas and the
-  // name boards in the scene (all on unless
-  // switched off), and the bar with the time and date (on, but off to begin with on a phone, where there is little room).
+  // What is shown over the picture besides the speed and the lever's bar, which are always there: the High-vis HUD, the stop
+  // areas and the name boards in the scene (all on unless switched off), and the gauge HUD. (The readout's lines of small words
+  // and the bar with the time and date went on 30 December 2026: the owner, "it's extraneous". The High-vis HUD has what they said.)
   // A choice made in Settings is kept in the browser, and only a choice: what 0.2.37-38 kept under 'electroliner.placards'
   // and 'electroliner.stops' was written whether chosen or not, so it is not read.
   // The names are the bits of the simulator's mask (el_placards): 1 the stations', 2 the landmarks', 4 the parks' and
@@ -1242,22 +1246,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The switch towers' (16), added later again, are kept under a key of their own for the same reason
   // ('electroliner.towerNames', '1' or '0', written only when its switch is used).
   const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8, sw: 16 };
-  const view = { hud: true, hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 31, stops: true, gauges: false };
+  const view = { hv: true, names: 31, stops: true, gauges: false };
   try {
     view.gauges = localStorage.getItem('electroliner.gauges') === '1';      // (the gauge HUD: off unless switched on)
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
-    const sh = localStorage.getItem('electroliner.hud'); if (sh != null) view.hud = sh !== '0';
-    const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
     const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 28) | ((+nm || 0) & 3);
     const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 19) | ((+an || 0) & 12);
     const tn = localStorage.getItem('electroliner.towerNames'); if (tn != null) view.names = (view.names & 15) | (tn === '0' ? 0 : 16);
     const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
-    ['hud', T('set.hud'), 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them; while the High-vis HUD is up, only the speed and the power and brake bar (the controls, the phone\'s pad and the help stay)'],
     ['hv', T('set.high_vis'), 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
     ['gauges', T('set.gauges'), "the Electroliner's gauge board as it stands in the cab, seen head-on at the top of the picture, from any view"],
-    ['clock', T('set.clock'), 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
     ['stops', T('set.stops'), "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
   ];
   // the name boards, under a heading of their own in the same section (the owner, 30 December 2026)
@@ -1268,28 +1268,21 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
     ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
   ];
-  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
+  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
   // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html)
   const gaugeSet = () => { const share = document.body.classList.contains('phone') ? 0.399 : 0.345; document.body.style.setProperty('--gs', String(share)); toSim('el_gauge_hud', view.gauges ? Math.round(share * 1000) : 0); };
   gaugeSet();
   const setView = (k) => {
-    if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
     if (k === 'gauges') { view.gauges = !view.gauges; gaugeSet(); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
-    else if (k === 'hud') view.hud = !view.hud; else if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
-    try {                                                     // (kept only once chosen: until then the defaults hold, and a phone has its own)
-      if (k === 'hud') localStorage.setItem('electroliner.hud', view.hud ? '1' : '0');
+    else if (k === 'hv') view.hv = !view.hv; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
+    try {                                                     // (kept only once chosen: until then the defaults hold)
       if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
-      if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');
       if (k === 'st' || k === 'lm') localStorage.setItem('electroliner.names', String(view.names & 3));
       if (k === 'pk' || k === 'wa') localStorage.setItem('electroliner.areaNames', String(view.names & 12));
       if (k === 'sw') localStorage.setItem('electroliner.towerNames', view.names & 16 ? '1' : '0');
       if (k === 'stops') localStorage.setItem('electroliner.stopAreas', view.stops ? '1' : '0');
     } catch (x) {}
-    $('clock').classList.toggle('hidden', !view.clock || view.hv);
-    $('hud').classList.toggle('hidden', !view.hud);
-    $('hud').classList.toggle('slim', view.hv);      // (the High-vis HUD has the rest: only the speed and the lever's bar here while it is up)
-    $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
     toSim('el_placards', view.names);
     $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
   };
@@ -1305,6 +1298,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${safe(q[2])}</span>`).join('') + '</div></div><div class="qnow"></div>';
     h += '<div class="opt" data-beam="self"><span>' + TH('set.beam_own') + '<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. It casts no shadows</small></span><i class="sw"></i></div>';
     h += '<div class="opt" data-beam="other"><span>' + TH('set.beam_others') + '<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-smoke="1"><span>' + TH('set.smoke') + '</span><i class="sw"></i></div>';
     // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:
     // "enable/disable tick box ... with volume slider for both main volume and music volume"). A slider's place is the
     // square root of the level it sets, so that its middle is about half as loud and not nearly full.
@@ -1321,8 +1315,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     h += '<div class="opt" data-adv="1"><span>' + TH('set.advanced') + '</span><i class="sw"></i></div>';
     h += '<div class="grp">' + TH('set.buildings') + '</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
-      h += `<div class="grp">${safe(grp)}</div>`;
-      for (const [bit, name, what] of opts) h += `<div class="opt" data-bit="${bit}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
+      h += `<div class="sub">${safe(grp)}</div>`;      // (two parts of one section: the owner, 30 December 2026)
+      for (const [bit, name, what] of opts) h += `<div class="opt in" data-bit="${bit}"><span>${safe(name)}<small>${what}</small></span><i class="sw"></i></div>`;
     }
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
@@ -1344,6 +1338,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     }
     body.querySelectorAll('.opt[data-adv]').forEach((o) => { o.onclick = () => { if (settled()) setAdvanced(!adv.on); }; o.classList.toggle('on', adv.on); });
     body.querySelectorAll('.opt[data-beam]').forEach((o) => { o.onclick = () => { if (settled()) setBeam(o.dataset.beam, !beam[o.dataset.beam]); }; o.classList.toggle('on', beam[o.dataset.beam]); });
+    body.querySelectorAll('.opt[data-smoke]').forEach((o) => { o.onclick = () => { if (settled()) { setSmoke(!smoke); o.classList.toggle('on', smoke); } }; o.classList.toggle('on', smoke); });
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
@@ -1514,14 +1509,15 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
     const phone = touchy && Math.min(W, H) < 600;                                 // (a phone: no timetable card over the picture)
     mscale = touchy ? Math.min(1, W / (phone ? 780 : 1040), H / (phone ? 420 : 560)) : 1;
-    document.body.classList.toggle('phone', phone); document.body.classList.toggle('narrow', phone && W < 720);
+    document.body.classList.toggle('phone', phone);
     // The pad's left-hand buttons (index.html, #pad .l) are as large as the width lets them be, from 44 to 56 px: four columns of
     // them must end short of the timetable card when it is out (it stands 532 px from the right edge on a phone) and of the readout.
     const ps = Math.round(Math.max(44, Math.min(56, (W - 578) / 4))); $('pad').style.setProperty('--ps', ps + 'px');
     document.body.style.setProperty('--sh', H + 'px'); if (typeof gaugeSet === 'function') gaugeSet();      // (a phone's gauge HUD is larger: known once the layout says it is a phone)
          // (the picture's height as it is laid out: index.html, the notice bar beside the gauge HUD)
     const padL = 14 + 4 * (ps + 8) - 8, padR = W - (document.body.classList.contains('adv') ? 314 : 244);
-    $('hud').style.setProperty('--hx', Math.round((padL + padR) / 2) + 'px'); $('hud').style.setProperty('--hw', Math.max(120, padR - padL - 6) + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
+    const room = Math.max(120, padR - padL - 6); document.body.classList.toggle('tight', phone && room < 195);      // (195 px: the readout on a phone, 198 at .984: index.html, #hud)
+    $('hud').style.setProperty('--hx', Math.round((padL + padR) / 2) + 'px'); $('hud').style.setProperty('--hw', room + 'px');      // (the readout on a phone: midway between the left block and the square of four on the right, whose left edge is 244 px from the screen's)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -1699,7 +1695,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (!on) return;
     if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
     const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), T('unit.ft')] : [num(m / 1609.344, 2), T('unit.mi')]);
-    {   // the time, and the day under it (the time-and-date bar is not shown with the panel)
+    {   // the time, and the day under it
       const [t, half] = Words.timeParts(h[13]), mins = Math.floor(h[13] / 60);
       $('hvtmd').textContent = t; $('hvtmu').textContent = half;
       $('hvtmt').textContent = run && run.date ? longDate(run.date) : '';
@@ -1769,7 +1765,6 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
   };
-  const CAMS = ['cam.cab', 'cam.behind', 'cam.lineside', 'cam.front', 'cam.broadside', 'cam.overhead', 'cam.front_seat', 'cam.lounge', 'cam.own'];
   // A free run has no timetable, but its card too: the run's stations in the order it reaches them, how far ahead each
   // lies, and where it stopped (a phone's menu starts with a free run, and the pad's card button showed nothing)
   function freeCard(cfg) {
@@ -1778,8 +1773,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     return { dir: d, stops, tick: 0, html: '', cta: !!menu.kind && menu.kind.id === 'cta', what: menu.kind ? menu.kind.name : '' };
   }
   // A dispatcher's order (into the passing track and wait: a better train is to go by), as a notice of its own at the top of
-  // the view, made as the update notice is. The small HUD's line for it is hidden while the High-vis HUD is up (the default),
-  // so an order went unseen and the train was simply switched aside. It was first tried as a row of the High-vis HUD; the
+  // the view, made as the update notice is. It was first tried as a row of the High-vis HUD; the
   // owner (24 December 2026): "you can't pack the high vis HUD with text. Put a text field (as update notice?)". It stands
   // while the order does, flashes a few times when it comes and at each change, takes no clicks, and "proceed" goes after
   // twenty seconds.
@@ -1810,13 +1804,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 40);       // HUD_COUNT (src/sim.h)
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 41);       // HUD_COUNT (src/sim.h)
     if ((h[39] > 0) !== document.body.classList.contains('gauges')) document.body.classList.toggle('gauges', h[39] > 0);      // (the gauge HUD is in the picture: the notice bar keeps clear of it, index.html)
     orderNotice(h);
     if (run && run.cam) {
-      let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
-      $('clock').classList.toggle('hidden', !(view.clock || view.hv));
-      $('clock').textContent = clockTime(h[13]) + ' · ' + longDate(run.date) + ' · ' + T('bar.near', { station: near.name });
       rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;
       if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
       return;
@@ -1826,19 +1817,17 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     $('mph').textContent = Math.round(mph);
     const over = lim > 0 && mph > lim + 1;
     $('mph').style.color = over ? '#ff5a3c' : '';
-    $('limit').style.color = over ? '#ff5a3c' : '';
-    $('limit').textContent = T(over ? 'hud.limit_over' : lim > 0 ? 'hud.limit' : 'hud.limit_none', { n: Math.round(lim) }) + (h[19] > 0 ? ' · ' + T('hud.limit_next', { n: Math.round(h[19] / 0.44704), distance: inMiles(h[20]) }) : '');
     const lever = h[4];
-    $('state').textContent = h[9] ? T('hud.emergency') : lever > 0.01 ? T('hud.power', { n: Math.round(lever * 100) }) : lever < -0.01 ? T('hud.brake', { n: Math.round(-lever * 100) }) : T('hud.coasting');
     const bar = $('leverbar');
     if (h[27] > 0) {
-      // (the advanced controls: two bars, each with its name before it and no other words. The upper one is the controller's:
-      // the point it is on of how many, green on a point that may be run on and amber on one with resistance in; its name
-      // gives way to "breaker open" while the line breaker is open. The lower one is the brake cylinder's. 28 the point, 29
-      // the points, 33 a running point, 35 the breaker open, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
-      const lab = $('leverlab'), name = T(h[35] > 0 ? 'hud.bar_breaker' : 'hud.bar_throttle');
-      if (lab.textContent !== name) { lab.textContent = name; lab.classList.toggle('trip', h[35] > 0); }
-      const trip = h[35] > 0, sign = $('trip'); if (sign.classList.contains('on') !== trip) { sign.classList.toggle('on', trip); bar.classList.toggle('trip', trip); }      // (the breaker's sign over the bars)
+      // (the advanced controls: two bars, each with its name before it and no other words, always the same so that nothing beside
+      // them moves. The upper one is the controller's: the point it is on of how many, green on a point that may be run on and
+      // amber on one with resistance in. The lower one is the brake cylinder's. 28 the point, 29 the points, 33 a running point,
+      // 35 the breaker open, 38 the cylinder: src/sim.h, HUD_CTL_ and HUD_BRAKE_)
+      const trip = h[35] > 0, sign = $('trip'); if (sign.classList.contains('on') !== trip) { sign.classList.toggle('on', trip); bar.classList.toggle('trip', trip); $('leverlab').classList.toggle('trip', trip); }      // (the breaker's sign over the bars)
+      // (the motors' current, as the cab's ammeter has it, 34, to the nearest ten; its colour by how far it has gone from the most
+      // that points well taken give, 0, to what opens the breaker, 1: 40. So yellow comes with taking them faster than that)
+      { const a = $('amps'), txt = '' + 10 * Math.round(h[34] / 10), cls = trip ? 'trip' : h[40] >= 0.55 ? 'hot' : h[40] >= 0.1 ? 'warm' : ''; if (a.textContent !== txt) a.textContent = txt; if (a.className !== cls) a.className = cls; }
       // (the breaker open: the bar is red, and as long as the controller's handle still stands from off, 30 of 31: it closes at off)
       bar.style.left = '0'; bar.style.width = (trip ? Math.max(6, h[31] > 0 ? 100 * h[30] / h[31] : 100) : h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = trip ? '#ff5a3c' : h[33] > 0 ? '#5fae6b' : '#d8a13a';
       $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
@@ -1846,15 +1835,11 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       { const te = $('tquad'), n = Math.round(h[31]);
         if (te.dataset.n !== '' + n) { let s = '<i></i>'; for (let k = 0; k <= n + 1; k++) s += '<u style="left:' + 100 * k / (n + 1) + '%"></u>'; te.innerHTML = s + '<b></b>'; te.dataset.n = '' + n; }
         const tm = te.lastChild, tc = trip ? 'em' : ''; tm.style.left = 100 * (Math.min(n, Math.max(0, h[30])) + 0.5) / (n + 1) + '%'; if (tm.className !== tc) tm.className = tc; }
-      // (the Electroliner's valve, 36 its kind and 37 where its handle stands: past the self-lapping zone, 1 to 8, come automatic
-      // lap, 9, and automatic service, 10, which the bar cannot show, so its name says them: src/control.h, HSC_)
-      // (the Electroliner's valve, 36 its kind and 37 where its handle stands, -1 at release and running, 0 to 8 through the
-      // self-lapping zone, 9 automatic lap, 10 automatic service, 11 emergency: src/control.h, HSC_. The bar cannot show the
-      // two automatic positions, so its name says them)
-      const bp = h[37], blab = $('brakelab'), bname = T(h[36] === 0 && bp >= 8.5 && bp < 9.5 ? 'hud.bar_auto_lap' : h[36] === 0 && bp >= 9.5 && bp < 10.5 ? 'hud.bar_auto_service' : 'hud.bar_brake');
-      if (blab.textContent !== bname) blab.textContent = bname;
-      // (under the bar the valve's positions, each between two marks with its letters, and where the handle stands. The other
-      // trains' valves have four: 37 is 0 release, 1 lap, 2 service, 3 emergency)
+      // (under the brake's bar the valve's positions, each between two marks with its letters, and where the handle stands. The
+      // Electroliner's valve, 36 its kind and 37 its handle's place: -1 at release and running, 0 to 8 through the self-lapping
+      // zone, 9 automatic lap, 10 automatic service, 11 emergency: src/control.h, HSC_. The other trains' valves have four: 37 is
+      // 0 release, 1 lap, 2 service, 3 emergency)
+      const bp = h[37];
       { const kind = h[36] === 0 ? 0 : 1, qe = $('quad'), lang = document.documentElement.lang || '';
         if (qe.dataset.kind !== '' + kind || qe.dataset.lang !== lang) {
           const q = QUADS[kind]; let s = '<i></i>'; for (const c of q.cuts) s += '<u style="left:' + c + '%"></u>';
@@ -1872,30 +1857,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     bar.style.left = (lever < 0 ? 50 + lever * 50 : 50) + '%'; bar.style.width = Math.abs(lever) * 50 + '%';
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
     }
-    $('pos').textContent = T('hud.place', { at: num(h[1] / 1609.344, 2), whole: num(h[2] / 1609.344, 2) });
-    $('grade').textContent = T('hud.grade', { n: (h[3] * 100 >= 0 ? '+' : '') + num(h[3] * 100, 1) });
-    // the next stop of the run's own timetable (the simulator skips the stations it does not call at), by name
-    const nextStop = () => { const station = STATIONS[(h[25] | 0) - 1]; return h[8] >= 0 ? T(station ? 'hud.next_stop' : 'hud.next_stop_unnamed', { station, distance: inMiles(h[8]) }) : T('hud.track_end'); };
-    $('next').textContent = nextStop();
-    const sig = $('sig');
-    if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">' + TH('turn.heading') + '</b> ' + TH(h[24] === 1 ? 'turn.south' : (h[24] === 2 || h[24] === 5) ? 'turn.walk' : h[24] === 3 ? 'turn.wait' : 'turn.north');
-    else if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
-      sig.innerHTML = '<b style="color:#f2c230">' + TH('order.heading') + '</b> ' + TH(h[21] === 1 ? 'hud.order_siding' : h[21] === 2 ? 'hud.order_wait' : 'hud.order_proceed', { train: T('order.train', { n: h[23] | 0 }), distance: inMiles(h[22]) });
-    } else if (h[16] >= 0) {
-      const a = h[16] | 0;
-      sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>' + TH(['hud.signal_clear', 'hud.signal_caution', 'hud.signal_stop'][a], { distance: inMiles(h[17]) });
-    } else sig.textContent = '';
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
-      $('state').textContent = T(arrived ? 'hud.arrived' : 'hud.stopped', { station: STATIONS[h[10] - 1] }) + (h[11] > 0 ? ' ✓' : '');
-      $('next').textContent = arrived ? T('hud.complete') : nextStop() + ' · ' + (h[11] > 0 ? T('hud.stops_made', { n: h[11] | 0 }) : T('hud.bound_for', { station: STATIONS[h[12] - 1] }));
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open && !flying()) {      // (not while the camera is flown: the run set up puts the view back in the cab)
         const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);
         if (!wrong) {
           run.turn = run.turn || performance.now();
           const wait = 12 - (performance.now() - run.turn) / 1000;
-          $('next').textContent = T('hud.complete_turning', { n: Math.max(0, Math.ceil(wait)), station: STATIONS[back[1]] });
           if (wait <= 0) {
             run.cfg = [back[0], back[1], run.cfg[2], run.cfg[3], h[13], run.cfg[5]];
             wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.free = freeCard(run.cfg); run.turn = 0;
@@ -1937,10 +1906,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
         $('sheetbody').innerHTML = fr.html;
       }
     }
-    $('cam').textContent = T(CAMS[h[7] | 0]) + ' · ' + T('hud.sections', { n: h[6] | 0 });
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
     if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
-    $('clock').textContent = clockTime(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · ' + T('bar.to', { station: STATIONS[h[12] - 1] });
   };
 
   let last = performance.now();

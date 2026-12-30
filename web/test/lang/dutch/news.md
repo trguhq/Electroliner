@@ -1,6 +1,10 @@
 # 30 december 2026
 
 Vanaf versie 0.3.37:
+* verfijningen aan de bediening
+* rook uit de schoorstenen
+* honderden ontbrekende gebouwen langs de sporen van de 'L'
+* ruim 100 nieuwe bekende gebouwen
 * een nauwkeuriger model van de rem van de Electroliner met de geavanceerde bediening
 * rem en rijregelaar van de Electroliner aanklikbaar en bewegend
 * de meters van de Electroliner naar keuze in beeld

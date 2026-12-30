@@ -1,6 +1,10 @@
 # 30. joulukuuta 2026
 
 Versiosta 0.3.37 alkaen:
+* käyttöliittymän parannuksia
+* savua tehtaanpiipuista
+* satoja puuttuneita rakennuksia 'L'-ratojen varrelle
+* yli 100 uutta maamerkkirakennusta
 * tarkempi malli Electrolinerin jarrusta edistyneillä hallintalaitteilla
 * Electrolinerin jarrua ja ajokahvaa voi käyttää napsauttamalla, ja ne liikkuvat
 * Electrolinerin mittarit voi halutessaan näyttää ruudulla
