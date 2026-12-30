@@ -1,6 +1,10 @@
 # 30. desember 2026
 
 Frá og með útgáfu 0.3.37:
+* endurbætt viðmót
+* reykur úr reykháfum
+* hundruð bygginga sem vantaði meðfram teinum 'L'
+* yfir 100 ný kennileiti
 * nákvæmara líkan af hemlum Electroliner með ítarlegum stjórntækjum
 * hægt er að smella á hemil og aflgjöf Electroliner og handföngin hreyfast
 * hægt er að sýna mæla Electroliner á skjánum
