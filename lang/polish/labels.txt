@@ -504,6 +504,8 @@ set.quality_built = Jakość renderowania: {level}. Scena zbudowana od nowa.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistyczne reflektory – twój pociąg
 set.beam_others = Realistyczne reflektory – inne pociągi
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Dym z kominów
 
 # --- Audio
 set.audio = Audio

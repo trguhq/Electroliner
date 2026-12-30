@@ -504,6 +504,8 @@ set.quality_built = 畫質：{level}。場景已重建。
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = 擬真頭燈：自己的列車
 set.beam_others = 擬真頭燈：其他列車
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = 煙囪冒煙
 
 # --- Audio
 set.audio = 音訊

@@ -419,6 +419,25 @@ void roof_v(Ctx& x, double c, double hd, double v0, double v1, double y, double 
     face(mb, P(c - hd - e, v0 - e, y - e * rise / hd), P(c - hd - e, v1 + e, y - e * rise / hd), P(c, v1 + e, y + rise), P(c, v0 - e, y + rise), x.roof, UP - A * (rise / hd));
     face(mb, P(c + hd + e, v0 - e, y - e * rise / hd), P(c + hd + e, v1 + e, y - e * rise / hd), P(c, v1 + e, y + rise), P(c, v0 - e, y + rise), scale(x.roof, 0.92), UP + A * (rise / hd));
 }
+// dormers in a row up each slope of the main roof, rhw the roof's half width and yTop the walls' top: an upright face of small lights between two cheeks, and a
+// small gabled roof whose ridge runs back level into the slope
+void dormer_rows(Ctx& x, double rhw, double yTop) {
+    const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb; const float* d = s.dormer; const double half = d[2] / 2, v0 = d[3], ys = d[4], ye = d[5], yt = d[6], e = 0.25;
+    auto slope = [&](double y) { return m_max(0.0, rhw * (1 - (y - yTop) / s.rise)); };      // how far from the axis the main roof is at a height
+    const double foot = yTop + s.rise * (1 - v0 / rhw) - 0.1, fall = (yt - ye) / half;
+    for (int side = -1; side <= 1; side += 2) for (int k = 0; k < s.dormers; k++) {
+        const double u = d[0] + k * d[1]; const V3 out = N * side;
+        face(mb, P(u - half, side * v0, foot), P(u + half, side * v0, foot), P(u + half, side * v0, ye), P(u - half, side * v0, ye), x.wall, out); tri(mb, P(u - half, side * v0, ye), P(u + half, side * v0, ye), P(u, side * v0, yt), x.wall, out);
+        for (int c = -1; c <= 1; c += 2) {
+            tri(mb, P(u + c * half, side * v0, foot), P(u + c * half, side * v0, ye), P(u + c * half, side * slope(ye), ye), scale(x.roof, 0.9), A * c);
+            face(mb, P(u + c * (half + e), side * (v0 + e), ye - fall * e), P(u, side * (v0 + e), yt), P(u, side * slope(yt), yt), P(u + c * (half + e), side * slope(ye - fall * e), ye - fall * e), c > 0 ? scale(x.roof, 0.94) : x.roof, UP + A * (c * fall));
+        }
+        if (LOD == 0) continue;
+        const int lights = 4; const double w = (d[2] - 0.5) / lights;
+        for (int i = 0; i < lights; i++) { const double a = u - half + 0.25 + i * w + 0.08, b = a + w - 0.16; face(mb, P(a, side * (v0 + 0.05), ys), P(b, side * (v0 + 0.05), ys), P(b, side * (v0 + 0.05), ye - 0.2), P(a, side * (v0 + 0.05), ye - 0.2), Col{34, 38, 44, 255}, out); }
+        face(mb, P(u - half + 0.1, side * (v0 + 0.08), ys - 0.22), P(u + half - 0.1, side * (v0 + 0.08), ys - 0.22), P(u + half - 0.1, side * (v0 + 0.08), ys), P(u - half + 0.1, side * (v0 + 0.08), ys), x.trim, out);
+    }
+}
 // a clock face on a tower's side: a white dial (lit after dark), its rim and its hands at ten past ten
 void clock_face(MeshBuilder& mb, V3 at, V3 h, V3 n, double r, bool lit = false) {
     const int K = 16; V3 o = at + n * 0.12; const Col CLOCK = lit ? CLOCK_LIT : rgb(0.90, 0.88, 0.80);       // (lit after dark only where a source says its dials were)
@@ -826,7 +845,10 @@ void tower_top(Ctx& x, const SkyChTower& t, double u, double v, double w, int pl
 // inside the church (the inside's walls there), its top
 void tower(Ctx& x, const SkyChTower& t, int idx) {
     const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb;
-    const bool round = s.style != CH_GOTHIC; const double u = t.u, v = t.v;
+    // (a tower turned about its own middle is built in a frame of its own; C0, A0, N0 are the church's)
+    const V3 C0 = C, A0 = A, N0 = N; double u = t.u, v = t.v;
+    if (t.turn != 0) { const double b = t.turn * PI / 180; C = P(u, v, 0); A = A0 * m_cos(b) + N0 * m_sin(b); N = N0 * m_cos(b) - A0 * m_sin(b); u = v = 0; }
+    const bool round = s.style != CH_GOTHIC;
     double y = t.y0 > 0.5 ? t.y0 : -x.foot, w = t.w; int plan = CS_SQUARE; double tH = 0; x.clockLit = (t.flags & 16) != 0;
     for (int k = 0; k < t.nst; k++) {
         const SkyChStage& st = t.st[k]; if (st.w > 0) w = st.w; plan = st.plan;
@@ -836,7 +858,7 @@ void tower(Ctx& x, const SkyChTower& t, int idx) {
             // the walls below the floor, then the stage itself
             for (int i = 0; i < nf; i++) face(mb, f[i].wl.W(0, -x.foot), f[i].wl.W(f[i].fw, -x.foot), f[i].wl.W(f[i].fw, 0), f[i].wl.W(0, 0), scale(x.wall, 0.95), f[i].wl.n);
             y = stage(x, t, k, u, v, w, 0, round);
-            if (LOD >= 1 && t.door && u + w / 2 > s.L / 2 - 0.8) {      // the portal at its foot
+            if (LOD >= 1 && t.door && t.u + w / 2 > s.L / 2 - 0.8) {      // the portal at its foot
                 const Wall& wl = f[0].wl; const double dw = m_min(3.0, w * 0.42);
                 Op d = {w / 2, dw, 0, dw * 1.3 + 0.2, round ? OP_DOOR_ROUND : OP_DOOR_POINTED, 1, 0};
                 face(mb, wl.W(d.x - dw / 2 - 0.6, 0, -0.02), wl.W(d.x + dw / 2 + 0.6, 0, -0.02), wl.W(d.x + dw / 2 + 0.6, top_of(d) + 0.6, -0.02), wl.W(d.x - dw / 2 - 0.6, top_of(d) + 0.6, -0.02), scale(x.trim, 0.95), wl.n);
@@ -854,7 +876,7 @@ void tower(Ctx& x, const SkyChTower& t, int idx) {
         TFace f[12]; stage_faces(u, v, t.w, CS_SQUARE, f);
         for (int k = 0; k < 4; k++) {
             const V3 o = f[k].wl.o, hh = f[k].wl.h;
-            const double u0 = dot(o - C, A), v0 = dot(o - C, N), du = dot(hh, A), dv = dot(hh, N);       // the foot from (u0, v0), (du, dv) a metre
+            const double u0 = dot(o - C0, A0), v0 = dot(o - C0, N0), du = dot(hh, A0), dv = dot(hh, N0);       // the foot from (u0, v0), (du, dv) a metre
             const bool bas = s.clere > 0; const double bhw = s.W / 2, byTop = bas ? s.eave + s.clere : s.eave, brhw = bas ? s.naveW / 2 : bhw;
             const double bAisle = bas ? (bhw - s.naveW / 2) * 0.45 : 0, ytop = m_min((bas ? s.eave : s.eave + s.rise) + 1.0, tH);
             double sa = 0, sb = t.w;
@@ -880,6 +902,7 @@ void tower(Ctx& x, const SkyChTower& t, int idx) {
     }
     (void)idx;
     tower_top(x, t, u, v, w, plan, y);
+    C = C0; A = A0; N = N0;
 }
 // The dome over the crossing at u, from the roofs at y0: a square podium (domePod high), the drum with arched windows between
 // paired pilasters, an attic over its cornice (domeAttic high, small square windows; clock dials in round frames on four
@@ -2042,6 +2065,7 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
             }
         }
     }
+    if (s.dormers) dormer_rows(x, rhw, yTop);
     // ---- the front ----
     {
         bool ctower = false; bool corner[2] = {false, false};           // a tower in the middle of the front; one at its left corner, its right
@@ -2160,7 +2184,10 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
         }
         for (int i = 0; i < K; i++) {
             V3 a = pts[i] + UP * H, b = pts[i + 1] + UP * H; V3 out = (a + b) * 0.5 - P(uB, 0, H); out.y = 0;
-            tri(mb, a + normalize(out) * 0.4, b + normalize(out) * 0.4, P(uB, 0, H + R * 0.75), i % 2 ? x.roof : scale(x.roof, 0.95), normalize(out) + UP);
+            // (its eaves 0.4 m out, joined at the corners, and closed underneath: the lit inside showed through between wall and roof)
+            const double k = 1 + 0.4 / (R * m_cos(PI / (2 * K))); const V3 ce = P(uB, 0, H), ea = ce + (a - ce) * k, eb = ce + (b - ce) * k;
+            tri(mb, ea, eb, P(uB, 0, H + R * 0.75), i % 2 ? x.roof : scale(x.roof, 0.95), normalize(out) + UP);
+            if (LOD > 0) face(mb, a, b, eb, ea, scale(x.trim, 0.8), UP * -1.0);
         }
         if (x.in && LOD == 2) {      // inside: its floor raised with the sanctuary, a half dome over it
             MeshBuilder& in2 = *x.in;
@@ -2183,6 +2210,7 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
                 Op e = {Lc / 2, ww, s.sill + 0.5, m_min(H - 2.0, s.sill + 0.5 + s.winH) - (s.round ? ww / 2 : ww * 0.866), s.round ? OP_ROUND : OP_POINTED, s.lights, 930 + side};
                 wall_run(x, wl, Lc, y0, H, &e, Lc > ww + 2 ? 1 : 0, H - 0.6);
                 face(mb, P(uA, side * (R + 0.4), H), P(uC, side * (R + 0.4), H), P(uC, 0, H + R * 0.75), P(uA, 0, H + R * 0.75), side > 0 ? scale(x.roof, 0.92) : x.roof, UP + N * side);
+                if (LOD > 0) face(mb, P(uA, side * R, H), P(uC, side * R, H), P(uC, side * (R + 0.4), H), P(uA, side * (R + 0.4), H), scale(x.trim, 0.8), UP * -1.0);
                 if (x.in && LOD == 2) {
                     const double rr = R - x.T, ry = m_min(rr, m_sqrt(m_max(1.0, (0.75 * R + 0.2) * (0.75 * R + 0.2) - 0.5625 * rr * rr)));
                     face(*x.in, P(uA, side * rr, H - 0.6), P(uC, side * rr, H - 0.6), P(uC, 0, H - 0.6 + ry), P(uA, 0, H - 0.6 + ry), scale(c3(s.ceil), 0.95), UP * -1.0 - N * (side * 0.3));

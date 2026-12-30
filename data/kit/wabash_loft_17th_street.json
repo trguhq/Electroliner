@@ -1,0 +1,84 @@
+{
+ "slug": "wabash_loft_17th_street",
+ "class": "stand-in",
+ "name": "Loft building, Wabash Avenue south of 17th Street",
+ "name_today": "gone (a power substation of the 'L' and new flats stand there)",
+ "address": "about 1710-1722 South Wabash Avenue, west side, its back on the alley 'L'",
+ "lat": 41.858631,
+ "lon": -87.626115,
+ "turn": 0.6,
+ "coord_basis": "Cook County air photograph of 1938-39, its roof moved 7 m west for the lean (outline of the scan)",
+ "year": null,
+ "demolished": "after 1939 and before 2005",
+ "storeys": 10,
+ "height_m": 36.0,
+ "colours": {"brick": [0.41, 0.29, 0.23], "common": [0.46, 0.385, 0.315], "stone": [0.53, 0.5, 0.43], "tank": [0.24, 0.21, 0.18]},
+ "masses": [
+  {"id": "main", "rect": [-23.3, -14.85, 23.3, 14.85], "y0": 0, "y1": 36.0, "wall": "common", "roof": {"kind": "flat", "deck": 35.1},
+   "faces": {
+     "E": [
+       {"kind": "shops", "n": 1, "h": 5.0, "row": [{"wall": 0.5}, {"bays": 6}, {"wall": 0.5}], "sill": 0.6, "head": 4.0, "wall": "stone", "door": [2], "course": {"h": 0.35, "out": 0.2, "col": "stone"}},
+       {"n": 8, "h": 3.35, "row": [{"wall": 0.5}, {"bays": 6, "win": 3, "w": 1.15, "gap": 0.18}, {"wall": 0.5}], "sill": 0.85, "head": 2.8, "rec": 0.28, "glass": "office", "wall": "brick", "piers": {"out": 0.15, "w": 0.9, "col": "brick"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 0.5}, {"bays": 6, "win": 3, "w": 1.15, "gap": 0.18}, {"wall": 0.5}], "sill": 0.85, "head": 2.7, "rec": 0.28, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "brick", "course": {"h": 0.7, "out": 0.55, "col": "stone"}}
+     ],
+     "W": [
+       {"kind": "garage", "n": 1, "h": 5.0, "row": [{"wall": 1.5}, {"bays": 5}, {"wall": 1.5}], "sill": 0, "head": 3.6, "wall": "common"},
+       {"n": 9, "h": 3.35, "row": [{"wall": 0.9}, {"bays": 6, "win": 2, "w": 1.4, "gap": 0.35}, {"wall": 0.9}], "sill": 0.85, "head": 2.8, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 11.7, "wall": "common"},
+       {"n": 7, "h": 3.35, "row": [{"wall": 2.2}, {"bays": 8, "win": 2, "w": 1.15, "gap": 0.5}, {"wall": 2.2}], "sill": 0.9, "head": 2.75, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 11.7, "wall": "common"},
+       {"n": 7, "h": 3.35, "row": [{"wall": 2.2}, {"bays": 8, "win": 2, "w": 1.15, "gap": 0.5}, {"wall": 2.2}], "sill": 0.9, "head": 2.75, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.85, "wall": "common"}
+     ]
+   }},
+  {"id": "stair_tower", "rect": [-20.6, 11.6, -15.0, 16.9], "y0": 0, "y1": 39.6, "wall": "common", "roof": {"kind": "flat", "deck": 39.1},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 5.0, "wall": "common"},
+       {"n": 9, "h": 3.35, "row": [{"bays": 1, "win": 1, "w": 1.1}], "sill": 0.4, "head": 2.0, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 4.45, "wall": "common"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 39.6, "wall": "common"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "tank", "x": -20.2, "z": -7.3, "y0": 35.1, "legs": 3.4, "d": 5.2, "h": 4.8, "col": "tank"},
+  {"k": "stack", "x": 3.5, "z": 13.9, "y0": 35.0, "y1": 38.4, "d0": 1.6, "d1": 1.6, "square": true, "col": "common", "smoke": "none"},
+  {"k": "escape", "on": ["main", "W"], "s": 21.0, "w": 4.4, "y0": 5.0, "y1": 35.0, "step": 3.35}
+ ],
+ "description": "A slab of about ten storeys behind the 'L' among buildings of two and three, the tallest thing between 16th and 18th streets: brick, its narrow front on Wabash Avenue, its back 6 m from the train. A water tank over the north-west corner, a stair tower on the south side.",
+ "sources": [
+  "Cook County air photographs of 1938-39, Illinois State Geological Survey, IL_Cook_1938_39 (the only picture of it found: outline, roof, shadows)"
+ ],
+ "measured": [
+  "outline 46.6 x 29.7 m, light flat roof (air photograph)",
+  "a square thing 5.5 m across standing 3 to 4 m above the roof at the south wall near the west end, another over the north-west corner with a shadow 11 to 13 m long, a small one on the south wall (air photograph)"
+ ],
+ "estimated": [
+  "36 m high by its shadow, 49 m long over the roof of the lower building next north; ten storeys from that"
+ ],
+ "assumed": [
+  "that it still stood in 1950",
+  "all windows, doors and the fire escape, by the custom of lofts of about 1905-20",
+  "that the thing over the north-west corner is a water tank and the one on the south side a stair and lift tower",
+  "brick and its colours",
+  "name, firm and year: not found"
+ ],
+ "since_1950": "pulled down before 2005 (the county's photograph of that year has a substation and a car park); the 'L' substation at 1714 S. Wabash and the flats of the 2020s at 1700 and 1730 stand on the lot and beside it",
+ "later": [
+  210542548,
+  1250419182,
+  1250419183
+ ],
+ "seen": "the back, 6 m from the northbound track, and both long side walls over the low buildings, from 14th Street to 20th Street",
+ "special": []
+}

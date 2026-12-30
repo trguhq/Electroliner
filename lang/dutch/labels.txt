@@ -504,6 +504,8 @@ set.quality_built = Beeldkwaliteit: {level}. De scène is opnieuw opgebouwd.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistische koplampen – je eigen trein
 set.beam_others = Realistische koplampen – andere treinen
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Rook uit schoorstenen
 
 # --- Audio
 set.audio = Audio

@@ -1,0 +1,258 @@
+{
+ "slug": "marywood_academy",
+ "class": "stand-in",
+ "name": "Marywood Academy",
+ "name_today": "Lorraine H. Morton Civic Center",
+ "address": "2100 Ridge Avenue, Evanston",
+ "lat": 42.05671,
+ "lon": -87.68719,
+ "turn": -15.6,
+ "coord_basis": "the 2022 lidar surface; OpenStreetMap way 260833645",
+ "year": 1901,
+ "demolished": null,
+ "storeys": 4,
+ "height_m": 31.8,
+ "colours": {"brick": [0.46, 0.27, 0.21], "stone": [0.64, 0.6, 0.51], "slate": [0.4, 0.39, 0.37], "dark": [0.24, 0.22, 0.2], "tar": [0.3, 0.3, 0.3], "dome": [0.62, 0.63, 0.62]},
+ "masses": [
+  {
+   "id": "main",
+   "rect": [-8.6, -30.0, 9.2, 27.0],
+   "y0": 0,
+   "y1": 18.9,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 27.4, "ridge": "z", "over": 0.7, "col": "slate", "dormers": [{"face": "E", "at": [10.5, 16.5, 39.0, 45.5], "w": 1.6, "h": 2.2}]},
+   "cornice": {"h": 0.8, "out": 0.7, "col": "dark"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 9, "win": 3}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 9, "win": 3}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 17, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 17, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 12, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 12, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 12, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 18.9}]
+   }
+  },
+  {
+   "id": "north",
+   "rect": [-8.6, -44.8, 7.4, -30.0],
+   "y0": 0,
+   "y1": 18.9,
+   "wall": "brick",
+   "roof": {"kind": "hip", "top": 26.7, "ridge": "z", "over": 0.7, "col": "slate"},
+   "cornice": {"h": 0.8, "out": 0.7, "col": "dark"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 4, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "N": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 5, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 5, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 4, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 4, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 18.9}]
+   }
+  },
+  {
+   "id": "north_stair",
+   "rect": [-8.6, -50.7, -2.9, -44.8],
+   "y0": 0,
+   "y1": 18.6,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 22.6, "ridge": "z", "over": 0.5, "col": "slate"},
+   "cornice": {"h": 0.6, "out": 0.5, "col": "dark"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 2, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 2, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "N": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 2, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 2, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 1, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 1, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 1, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 18.6}]
+   }
+  },
+  {
+   "id": "south_end",
+   "rect": [-7.1, 27.0, 6.9, 42.2],
+   "y0": 0,
+   "y1": 18.9,
+   "wall": "brick",
+   "roof": {"kind": "hip", "top": 26.2, "ridge": "z", "over": 0.6, "col": "slate"},
+   "cornice": {"h": 0.8, "out": 0.7, "col": "dark"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 4, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 1.3, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 4, "win": 1}], "w": 1.4, "gap": 0.2, "sill": 0.9, "head": 3.8, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.5, "head": 2.7, "rec": 0.2, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 18.9}]
+   }
+  },
+  {
+   "id": "chapel_wing",
+   "rect": [-36.0, 28.8, -7.1, 45.0],
+   "y0": 0,
+   "y1": 18.9,
+   "wall": "brick",
+   "roof": {"kind": "hip", "top": 26.3, "ridge": "x", "over": 0.6, "col": "slate"},
+   "cornice": {"h": 0.5, "out": 0.45, "col": "dark"},
+   "faces": {
+    "S": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 7, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 7, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 7, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "N": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 7, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 7, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 7, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 3, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 3, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 3, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 18.9}]
+   }
+  },
+  {
+   "id": "entrance",
+   "rect": [8.0, -7.4, 12.2, 4.8],
+   "y0": 0,
+   "y1": 19.0,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 23.4, "ridge": "x", "over": 0.6, "col": "slate"},
+   "cornice": {"h": 0.6, "out": 0.6, "col": "dark"},
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [{"wall": 1.0}, {"bays": 1, "bay": 1.6, "win": 1}, {"wall": 7.0}, {"bays": 1, "bay": 1.6, "win": 1}, {"wall": 1.0}],
+      "w": 0.9,
+      "sill": 1.8,
+      "head": 3.6,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "stone",
+      "course": {"h": 0.3, "out": 0.2, "col": "stone"}
+     },
+     {"n": 1, "h": 4.0, "row": [{"bays": 1, "bay": 3.6, "win": 1}, {"bays": 1, "win": 2}, {"bays": 1, "bay": 3.6, "win": 1}], "w": 1.3, "gap": 0.2, "sill": 0.6, "head": 3.2, "rec": 0.2, "glass": "office"},
+     {"n": 2, "h": 4.2, "row": [{"bays": 1, "bay": 3.6, "win": 1}, {"bays": 1, "win": 2}, {"bays": 1, "bay": 3.6, "win": 1}], "w": 1.3, "gap": 0.2, "sill": 0.8, "head": 3.0, "rec": 0.2, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 19.0}]
+   }
+  },
+  {
+   "id": "bay_north",
+   "poly": [[13.0, -27.6], [12.52, -25.8], [11.2, -24.48], [9.4, -24.0], [7.6, -24.48], [6.28, -25.8], [5.8, -27.6], [6.28, -29.4], [7.6, -30.72], [9.4, -31.2], [11.2, -30.72], [12.52, -29.4]],
+   "y0": 0,
+   "y1": 19.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 19.4},
+   "cornice": {"h": 0.7, "out": 0.5, "col": "dark"},
+   "faces": {
+    "*": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 1, "win": 1}], "w": 1.1, "sill": 1.3, "head": 3.3, "rec": 0.1, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.1, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 1, "win": 1}], "w": 1.1, "sill": 0.9, "head": 3.8, "rec": 0.1, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 1, "win": 1}], "w": 1.05, "sill": 0.8, "head": 3.0, "rec": 0.1, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 1.05, "sill": 0.5, "head": 2.7, "rec": 0.1, "glass": "office"}
+    ]
+   }
+  },
+  {
+   "id": "bay_south",
+   "poly": [[12.8, 25.1], [12.32, 26.9], [11.0, 28.22], [9.2, 28.7], [7.4, 28.22], [6.08, 26.9], [5.6, 25.1], [6.08, 23.3], [7.4, 21.98], [9.2, 21.5], [11.0, 21.98], [12.32, 23.3]],
+   "y0": 0,
+   "y1": 19.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 19.4},
+   "cornice": {"h": 0.7, "out": 0.5, "col": "dark"},
+   "faces": {
+    "*": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 1, "win": 1}], "w": 1.1, "sill": 1.3, "head": 3.3, "rec": 0.1, "glass": "office", "wall": "stone", "course": {"h": 0.25, "out": 0.1, "col": "stone"}},
+     {"n": 1, "h": 4.6, "row": [{"bays": 1, "win": 1}], "w": 1.1, "sill": 0.9, "head": 3.8, "rec": 0.1, "glass": "office"},
+     {"n": 1, "h": 4.3, "row": [{"bays": 1, "win": 1}], "w": 1.05, "sill": 0.8, "head": 3.0, "rec": 0.1, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 1, "win": 1}], "w": 1.05, "sill": 0.5, "head": 2.7, "rec": 0.1, "glass": "office"}
+    ]
+   }
+  },
+  {
+   "id": "gallery",
+   "rect": [-10.6, 5.0, -8.6, 26.0],
+   "y0": 0,
+   "y1": 18.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 18.4},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 4.3, "row": [{"bays": 5, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.4, "head": 3.5, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 4.6, "row": [{"bays": 5, "win": 2}], "w": 1.15, "gap": 1.0, "sill": 1.0, "head": 3.7, "arch": "segment", "rec": 0.15, "glass": "office"},
+     {"n": 2, "h": 4.1, "row": [{"bays": 5, "win": 2}], "w": 1.1, "gap": 0.9, "sill": 0.8, "head": 2.9, "arch": "segment", "rec": 0.15, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 18.6}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "stack", "x": -37.0, "z": 31.1, "y0": 0, "y1": 28.4, "d0": 4.2, "d1": 4.2, "col": "brick"},
+  {"k": "dome", "x": -37.0, "z": 31.1, "y0": 28.4, "y1": 31.8, "d": 4.7, "sides": 16, "col": "dome"},
+  {"k": "arch", "on": ["entrance", "E"], "s": 6.1, "w": 2.4, "y0": 0.6, "y1": 4.2, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["entrance", "E"], "s": 6.1, "w": 3.0, "y0": 17.6, "y1": 19.2, "form": "round", "deep": 0.12, "col": "stone", "fill": "dark"},
+  {"k": "box", "rect": [-1.2, -15.5, 0.4, -14.5], "y0": 26.6, "y1": 28.3, "col": "dark"},
+  {"k": "box", "rect": [-1.2, -10.0, 0.4, -9.0], "y0": 26.6, "y1": 28.3, "col": "dark"},
+  {"k": "box", "rect": [-1.2, 2.1, 0.4, 3.1], "y0": 26.6, "y1": 28.3, "col": "dark"},
+  {"k": "box", "rect": [-1.2, 10.1, 0.4, 11.1], "y0": 26.6, "y1": 28.3, "col": "dark"},
+  {"k": "box", "rect": [-1.2, 17.5, 0.4, 18.5], "y0": 26.6, "y1": 28.3, "col": "dark"}
+ ],
+ "description": "A Catholic girls' school of 1900-01 by Henry J. Schlacks, set on the Ridge in open grounds: a front 90 m long of red brick on a storey of pale stone, four storeys under a high slate roof with dormers, a gabled middle over the arched door, a round bay with a balustrade near either end, and behind, at the corner of the chapel wing, a round brick tower with a white observatory dome.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "https://www.flickr.com/photos/zol87/3879650862 (the middle of the front)",
+  "https://www.flickr.com/photos/eridony/4364220190 (the north end), /4363840549 (the chapel wing's back and the dome), /4364221054 (a round bay)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "https://en.wikipedia.org/wiki/Marywood_Academy",
+  "OpenStreetMap way 260833645"
+ ],
+ "measured": [
+  "main house 17.8 x 57 m, ridge 27.4 m; north part 16 x 14.8, ridge 26.7; chapel wing 28.9 x 16.4, ridge 26.3; pediment 12.2 m wide, ridge 23.4; round bays 7.2 m across, 19.4-20.6 m; dome 31.8 m (lidar)",
+  "counted: four storeys, the lowest of stone; pediment's openings one, two, one; three windows across the north end's part and three on its side; two dormers either side of the pediment, five vents on the ridge; the wing's paired windows"
+ ],
+ "estimated": ["windows between the pediment and the bays: groups of two and three below, single ones above; trees hide some"],
+ "assumed": ["the back of the main house, by rule", "the dome already there in 1950: a round thing shows at the wing's corner on the 1938 photograph, but not its shape"],
+ "since_1950": "nothing on the house",
+ "later": [742062613],
+ "seen": "from the train across Ridge Avenue's houses and trees, 304 m to the west: roof, pediment and dome",
+ "special": ["balustrades of pale terracotta with stone balls stand on the two round bays", "a deep dark bracketed cornice runs right round the front, under it a pale frieze"]
+}

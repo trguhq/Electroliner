@@ -1,0 +1,169 @@
+{
+ "slug": "wilmette_village_hall",
+ "class": "detailed",
+ "name": "Wilmette Village Hall",
+ "name_today": null,
+ "address": "1200 Wilmette Avenue, Wilmette",
+ "lat": 42.076357,
+ "lon": -87.707515,
+ "turn": 32.5,
+ "coord_basis": "its upper roof on the 1938-39 air photograph (state survey, IL_Cook_1938_39), put back 5 m north for the lean of tall things in that picture (measured on the chimney and on the buildings north of Central Avenue against today's map); good to about 2 m",
+ "year": 1910,
+ "demolished": 1975,
+ "storeys": 2,
+ "height_m": 18.3,
+ "colours": {"stone": [0.66, 0.63, 0.56], "buff": [0.56, 0.46, 0.33], "stack": [0.53, 0.4, 0.3], "gravel": [0.62, 0.61, 0.57]},
+ "masses": [
+  {"id": "step1", "rect": [-11.351, -14.093, 11.351, 14.093], "y0": 0, "y1": 0.155, "wall": "stone", "roof": {"kind": "flat", "deck": 0.155, "col": "stone"}, "faces": {"*": []}},
+  {"id": "step2", "rect": [-10.931, -13.673, 10.931, 13.673], "y0": 0, "y1": 0.315, "wall": "stone", "roof": {"kind": "flat", "deck": 0.315, "col": "stone"}, "faces": {"*": []}},
+  {"id": "step3", "rect": [-10.571, -13.313, 10.571, 13.313], "y0": 0, "y1": 0.47, "wall": "stone", "roof": {"kind": "flat", "deck": 0.47, "col": "stone"}, "faces": {"*": []}},
+  {"id": "platform", "rect": [-10.191, -12.933, 10.191, 12.933], "y0": 0, "y1": 0.63, "wall": "stone", "roof": {"kind": "flat", "deck": 0.63, "col": "stone"}, "faces": {"*": []}},
+  {
+   "id": "cella",
+   "rect": [-7.12, -9.86, 7.12, 9.86],
+   "y0": 0.63,
+   "y1": 6.11,
+   "wall": "buff",
+   "roof": {"kind": "none"},
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 2.1,
+      "row": [{"wall": 0.259}, {"bays": 3, "bay": 2.743, "win": 1}, {"bays": 1, "bay": 2.743, "win": 0}, {"bays": 3, "bay": 2.743, "win": 1}, {"wall": 0.259}],
+      "w": 1.0,
+      "sill": 0.12,
+      "head": 0.62,
+      "rec": 0.15,
+      "glass": "dark",
+      "course": {"h": 0.19, "out": 0.09, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.38,
+      "row": [{"wall": 0.259}, {"bays": 3, "bay": 2.743, "win": 1}, {"bays": 1, "bay": 2.743, "win": 0}, {"bays": 3, "bay": 2.743, "win": 1}, {"wall": 0.259}],
+      "w": 1.12,
+      "sill": 0.05,
+      "head": 2.75,
+      "rec": 0.15,
+      "glass": "office"
+     }
+    ],
+    "E": "=W",
+    "S": [
+     {"n": 1, "h": 2.1, "row": [{"wall": 0.263}, {"bays": 5, "bay": 2.743, "win": 1}, {"wall": 0.263}], "w": 1.0, "sill": 0.12, "head": 0.62, "rec": 0.15, "glass": "dark", "course": {"h": 0.19, "out": 0.09, "col": "stone"}},
+     {"n": 1, "h": 3.38, "row": [{"wall": 0.263}, {"bays": 5, "bay": 2.743, "win": 1}, {"wall": 0.263}], "w": 1.12, "sill": 0.05, "head": 2.75, "rec": 0.15, "glass": "office"}
+    ],
+    "N": "=S"
+   }
+  },
+  {
+   "id": "order",
+   "rect": [-9.851, -12.593, 9.851, 12.593],
+   "y0": 6.11,
+   "y1": 8.61,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 7.75, "col": "gravel"},
+   "cornice": {"h": 0.12, "out": 0.05, "col": "stone"},
+   "faces": {
+    "*": [
+     {"kind": "blank", "n": 1, "h": 0.44, "course": {"h": 0.07, "out": 0.04, "col": "stone"}},
+     {"kind": "blank", "n": 1, "h": 0.89, "course": {"h": 0.17, "out": 0.18, "col": "stone"}},
+     {"kind": "blank", "n": 1, "h": 0.38, "course": {"h": 0.38, "out": 0.58, "col": "stone"}}
+    ]
+   }
+  },
+  {
+   "id": "upper",
+   "rect": [-7.12, -9.86, 7.12, 9.86],
+   "y0": 7.7,
+   "y1": 10.98,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 10.9, "col": "gravel"},
+   "cornice": {"h": 0.28, "out": 0.45, "col": "stone"},
+   "faces": {
+    "W": [{"n": 1, "h": 2.57, "row": [{"wall": 0.259}, {"bays": 7, "bay": 2.743, "win": 1}, {"wall": 0.259}], "w": 1.02, "sill": 0.78, "head": 2.33, "rec": 0.15, "glass": "office", "course": {"h": 0.19, "out": 0.05, "col": "stone"}}],
+    "E": "=W",
+    "S": [{"n": 1, "h": 2.57, "row": [{"wall": 0.263}, {"bays": 5, "bay": 2.743, "win": 1}, {"wall": 0.263}], "w": 1.02, "sill": 0.78, "head": 2.33, "rec": 0.15, "glass": "office", "course": {"h": 0.19, "out": 0.05, "col": "stone"}}],
+    "N": "=S"
+   }
+  }
+ ],
+ "things": [
+  {"k": "columns", "on": ["order", "W"], "s0": 0.25, "s1": 24.937, "n": 10, "d": 0.61, "y0": 0.63, "y1": 6.11, "out": -0.25, "order": "doric", "col": "stone"},
+  {"k": "columns", "on": ["order", "E"], "s0": 0.25, "s1": 24.937, "n": 10, "d": 0.61, "y0": 0.63, "y1": 6.11, "out": -0.25, "order": "doric", "col": "stone"},
+  {"k": "columns", "on": ["order", "S"], "s0": 2.993, "s1": 16.708, "n": 6, "d": 0.61, "y0": 0.63, "y1": 6.11, "out": -0.25, "order": "doric", "col": "stone"},
+  {"k": "columns", "on": ["order", "N"], "s0": 2.993, "s1": 16.708, "n": 6, "d": 0.61, "y0": 0.63, "y1": 6.11, "out": -0.25, "order": "doric", "col": "stone"},
+  {"k": "arch", "on": ["cella", "W"], "s": 9.86, "w": 1.72, "y0": 0.63, "y1": 3.3, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "panel", "on": ["cella", "W"], "s0": 9.06, "s1": 10.66, "y0": 3.83, "y1": 5.82, "out": 0.08, "col": "stone"},
+  {"k": "panel", "on": ["cella", "W"], "s0": 8.46, "s1": 11.26, "y0": 3.61, "y1": 3.83, "out": 0.38, "col": "stone"},
+  {"k": "arch", "on": ["cella", "W"], "s": 9.86, "w": 1.09, "y0": 4.02, "y1": 5.53, "form": "flat", "deep": 0.12, "col": "stone", "fill": "glass"},
+  {"k": "arch", "on": ["cella", "E"], "s": 9.86, "w": 1.72, "y0": 0.63, "y1": 3.3, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "panel", "on": ["cella", "E"], "s0": 9.06, "s1": 10.66, "y0": 3.83, "y1": 5.82, "out": 0.08, "col": "stone"},
+  {"k": "panel", "on": ["cella", "E"], "s0": 8.46, "s1": 11.26, "y0": 3.61, "y1": 3.83, "out": 0.38, "col": "stone"},
+  {"k": "arch", "on": ["cella", "E"], "s": 9.86, "w": 1.09, "y0": 4.02, "y1": 5.53, "form": "flat", "deep": 0.12, "col": "stone", "fill": "glass"},
+  {"k": "box", "rect": [-9.901, -12.623, -9.431, -12.123], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, -12.623, 9.901, -12.123], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, -9.85, -9.431, -9.35], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, -9.85, 9.901, -9.35], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, -7.107, -9.431, -6.607], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, -7.107, 9.901, -6.607], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, -4.364, -9.431, -3.864], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, -4.364, 9.901, -3.864], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, -1.621, -9.431, -1.121], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, -1.621, 9.901, -1.121], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, 1.122, -9.431, 1.622], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, 1.122, 9.901, 1.622], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, 3.864, -9.431, 4.364], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, 3.864, 9.901, 4.364], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, 6.608, -9.431, 7.108], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, 6.608, 9.901, 7.108], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, 9.351, -9.431, 9.851], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, 9.351, 9.901, 9.851], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-9.901, 12.123, -9.431, 12.623], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [9.431, 12.123, 9.901, 12.623], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-7.107, -12.643, -6.607, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-7.107, 12.173, -6.607, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-4.365, -12.643, -3.865, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-4.365, 12.173, -3.865, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-1.622, -12.643, -1.122, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [-1.622, 12.173, -1.122, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [1.121, -12.643, 1.621, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [1.121, 12.173, 1.621, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [3.864, -12.643, 4.364, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [3.864, 12.173, 4.364, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [6.607, -12.643, 7.107, -12.173], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [6.607, 12.173, 7.107, 12.643], "y0": 7.83, "y1": 8.77, "col": "stone"},
+  {"k": "box", "rect": [1.53, -3.86, 2.59, -3.16], "y0": 10.9, "y1": 18.3, "col": "stack"},
+  {"k": "stack", "x": 6.0, "z": 1.15, "y0": 10.9, "y1": 11.86, "d0": 0.55, "d1": 0.55, "col": "gravel"}
+ ],
+ "description": "The village hall of 1910 by Henry J. Schlacks: a Greek temple without a gable, 32 smooth round columns of limestone standing right round a hall of buff brick (ten along each side, eight across each end) on four steps in a lawn with elms. After the tornado of Palm Sunday 1920 took its roof off it was given a second storey, set back in pale stone behind a parapet with a square pier over every column, and a tall brick chimney. It stood in the point between Wilmette and Central Avenues, one long side with a door towards the North Shore Line's track; pulled down in 1975 for the present hall.",
+ "sources": [
+  "photograph of about 1965 supplied by the project's owner (from an upper window across Wilmette Avenue: the east front and the Wilmette Avenue end)",
+  "https://wilmettehistory.pastperfectonline.com/Photo/3AC1AE43-6DDD-4AE0-B4B9-648223262499 (Wilmette Historical Museum's catalogue: the council room on the second floor built in 1920-21, after the tornado of 1920 had blown the roof off)",
+  "https://www.flickr.com/photos/dsdportland/3047933283 (postcard, about 1912: the side to the tracks)",
+  "https://www.flickr.com/photos/35137225@N07/3261397678 (about 1918: the Wilmette Avenue end)",
+  "https://www.flickr.com/photos/dsdportland/3048782764 (a wall close to, 1970s: pressed brick, stone sills and belt)",
+  "https://www.flickr.com/photos/143771879@N06/53086736747 (the column kept in the village, and its plaque: Schlacks, 1910, 32 Doric columns, limestone, demolished 1975)",
+  "1938-39 air photograph, data.isgs.illinois.edu (IL_Cook_1938_39)"
+ ],
+ "measured": [
+  "the owner's photograph, its camera solved on 17 column heads and 15 corners of column feet (error 2 pixels in 2000): the columns stand at equal distances on the long and the short sides; only so do the wall's corner, the windows of both walls and the door's middle fall where they must",
+  "its scale from three things that agree within 3 per cent: the brick courses (0.0535 of the model's unit, 2 1/2 in), the wheelbase of the Ford van parked at the kerb (90 in), and the upper roof on the 1938 air photograph (14.8 x 21.3 m): bays of 9 ft",
+  "from it: columns 5.48 m, 0.61 m thick below and 0.54 above, plinths 0.82 m; architrave to 5.9 m over the platform, frieze to 6.64, cornice 6.81-7.18 standing out 0.58, parapet to 7.98 with piers 0.50 m wide to 8.13; walls 14.24 x 19.72 m, belt 1.91-2.10, windows 1.1 m wide, 2.15-4.85; door 1.72 x 2.67 m, hood 2.8 m wide at 3.0-3.2, light over it 1.1 x 1.5 m; upper storey's windows 1.0 m wide, heads 9.40, string 9.45-9.64, cornice 10.07-10.35 standing out 0.45; four steps of 0.16 m, the lowest 1.75 m out from the columns' axes; chimney 1.06 x 0.70 m, top 17.65 m",
+  "counted: ten columns and eight, corners twice; upper storey seven windows on the long side, five on the short (three plain to see, the fourth behind the corner pier, the fifth over the parapet at the far end); three tall windows, door, three tall windows below; low cellar windows under the belt; a pier over each column",
+  "the chimney's place: where the line of sight to it in the photograph crosses its foot on the 1938 air photograph"
+ ],
+ "estimated": ["the upper windows' sills, 7.85 m over the platform (the parapet hides them)", "the ventilator's place along the roof"],
+ "assumed": ["the track side and the Central Avenue end like the two that are photographed (the postcard shows the same columns, windows and door to the tracks)", "stone and brick a little darker with soot than on the photograph"],
+ "since_1950": "all of it is gone; today's village hall (1975) stands on the same point of land",
+ "later": [173593685],
+ "seen": "from the train its long west side and its south end (Wilmette Avenue), and going south its north end; the real track passed about 10 m from the columns",
+ "special": [
+  "The colonnade is what one sees: 32 free-standing columns, unfluted, tapering in a slight curve, each with a ring under a plain round capital and a square slab, and a round base on a square plinth; dark shade behind them.",
+  "Tall windows of small panes: each has two sashes of three panes across and three high.",
+  "The door's tall light has stone scrolls at its foot, on the hood; a small globe lamp stands on the wall 1.65 m either side of the door, 3.2 m up.",
+  "The cornice has a gutter's shadow line under its top; the parapet is of long smooth panels with a coping; no balusters.",
+  "The North Shore Line's track lay about 10 m west of the colonnade, where the 1953 USGS sheet and the 1938 photograph have it; the game's line is laid about 27 m farther west there, close beside the C&NW, and runs through the place of the C&NW's passenger station."
+ ]
+}

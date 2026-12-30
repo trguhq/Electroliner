@@ -504,6 +504,8 @@ set.quality_built = Képminőség: {level}. A jelenet újraépült.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Valósághű fényszórók – saját vonat
 set.beam_others = Valósághű fényszórók – többi vonat
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Füst a kéményekből
 
 # --- Audio
 set.audio = Audió

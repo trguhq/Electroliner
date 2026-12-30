@@ -1,0 +1,162 @@
+{
+ "name": "Holy Trinity Church",
+ "made_by": "A",
+ "centre_offset_m": [
+  0,
+  0
+ ],
+ "front": 90,
+ "style": "romanesque",
+ "body": {
+  "L": 36.7,
+  "W": 17.8,
+  "eave": 12.2,
+  "rise": 3.9,
+  "nave_w": 17.8,
+  "clerestory": 0
+ },
+ "towers": [
+  {
+   "at": [
+    17.0,
+    0
+   ],
+   "w": 6.1,
+   "door": 1,
+   "stages": [
+    {
+     "h": 13.0,
+     "face": "plain",
+     "corner": "pilaster",
+     "crown": "parapet"
+    },
+    {
+     "h": 7.3,
+     "w": 5.0,
+     "plan": "octagon",
+     "face": "louvre",
+     "n": 2,
+     "corner": "none",
+     "crown": "cornice"
+    },
+    {
+     "h": 5.7,
+     "w": 4.2,
+     "plan": "octagon",
+     "face": "window",
+     "n": 1,
+     "a": 1,
+     "corner": "none",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 13.1,
+    "w": 3.5,
+    "cross": 3.0
+   }
+  }
+ ],
+ "facade": {
+  "h": 13.0,
+  "gable": 0.0,
+  "rose_r": 0,
+  "rose_y": 0,
+  "portals": 3,
+  "portico": 0
+ },
+ "windows": {
+  "bays": 6,
+  "w": 2.0,
+  "h": 5.4,
+  "sill": 2.3,
+  "lights": 3,
+  "arch": "round"
+ },
+ "belfry_m": 17.0,
+ "colours": {
+  "walls": [
+   0.34,
+   0.31,
+   0.28
+  ],
+  "trim": [
+   0.62,
+   0.61,
+   0.55
+  ],
+  "roof": [
+   0.28,
+   0.28,
+   0.29
+  ],
+  "top": [
+   0.23,
+   0.24,
+   0.26
+  ],
+  "inside_walls": [
+   0.86,
+   0.82,
+   0.72
+  ],
+  "ceiling": [
+   0.8,
+   0.78,
+   0.7
+  ],
+  "floor": [
+   0.5,
+   0.38,
+   0.27
+  ]
+ },
+ "interior": "open",
+ "altar": "baroque",
+ "glass": "munich",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (Milwaukee County's surface model, 1 ft cells: body, front, steeple)",
+  "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/72000062_text (National Register nomination, 1972: Victor Schulte, 1849-50; description)",
+  "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/72000062_photos (its photograph: Cervin Robinson for the Historic American Buildings Survey, 1960, from the north-east)",
+  "https://www.wisconsinhistory.org/Records/Property/HI16289 (state inventory: photographs of the front, the south and north sides; the steeple by Schmidtner, 1862)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (plan; 'steeple 118 ft')"
+ ],
+ "notes": "The first German Catholic parish church of the south side, a plain long brick box of six round-arched windows a side in the German 'Zopfstil', its cream brick weathered to a deep warm grey, with an octagonal steeple of later date over the middle of the front. The front faces east on S 4th Street. MEASURED (surface model of 2020, over the pavement of S 4th Street, 184.3 m above sea level): the body 36.7 m long and 17.8 m wide, walls 12.2 m, a flat roof slope of 23 degrees to a ridge at 16.1 m; the front a straight parapet 13 m high, its middle bay 6.2 m wide standing 1.6 m forward; the cross's head 42.1 m (the fire map's 118 ft, 36 m, leaves out the cross and part of the spire; an earlier guess of 55 m was far too high). COUNTED on the photograph of 1960: three round-arched doorways up a broad flight of steps, a blind arcade of three over each; two eight-sided stages each ending in a heavy cornice, the lower with two tiers of paired round-headed louvred openings to a face, the upper with one round-headed opening; a slender eight-sided spire with a ball and a cross. ESTIMATED from the same photograph, scaled on the surface model: the stages' cornices at 20.3 and 26.0 m, the spire's tip 39.1 m; the steeple's stages 5.0 and 4.2 m across, the spire 3.5 m at its foot; the windows' size. ASSUMED: colours of the paint on the cornices. The small dormers at the spire's foot in photographs of the 1980s are not on that of 1960 and are left out.",
+ "record": {
+  "slug": "holy_trinity_milwaukee",
+  "class": "detailed",
+  "name": "Holy Trinity Church",
+  "name_today": "Our Lady of Guadalupe Church",
+  "address": "605 S 4th Street, Milwaukee",
+  "lat": 43.025095,
+  "lon": -87.915857,
+  "turn": 0,
+  "coord_basis": "surface model of 2020: the middle of the body",
+  "year": 1850,
+  "demolished": null,
+  "height_m": 42.1,
+  "description": "German parish church of 1849-50 by Victor Schulte, one of the oldest churches in the city: a plain long box of brick weathered to dark grey, six round-arched windows to a side, a straight parapeted front with three doorways up broad steps, and over its forward middle bay an eight-sided steeple in two stages with a slender dark spire, 42 m to the cross.",
+  "sources": [
+   "the same as above"
+  ],
+  "measured": [
+   "body, roof, front, height of the cross: surface model of 2020",
+   "bays, doorways, stages: counted on the photograph of 1960"
+  ],
+  "estimated": [
+   "heights of the steeple's stages, window sizes: from the photograph of 1960"
+  ],
+  "assumed": [
+   "colours of 1950"
+  ],
+  "since_1950": "small dormers at the foot of the spire; the parish took the name Our Lady of Guadalupe in 1966",
+  "seen": "the west end, north side and steeple over the houses, 204 m east of the line",
+  "special": [
+   "The front is a straight wall with a pierced and scrolled parapet and short posts, higher in the middle; the format has no straight-topped front, so the gable is given as nothing (0).",
+   "The west end is a plain wall: the chancel's curve does not show outside.",
+   "South of it, at S 4th Street, stood the parish's three-storey school of brick (17 by 25 m and more, 16 m high to its hipped roof), not in this file."
+  ]
+ },
+ "slug": "holy_trinity_milwaukee"
+}

@@ -2,7 +2,7 @@
 // (src/gen/branches.cpp). Do not edit. Made anew after every run of tools/build_branches.py.
 #include "../cnw.h"
 // how many points the table of side tracks had when this was made (the courses are runs of its points: with any other table they are not used)
-extern const int CNW_RAILS_N = 78175;
+extern const int CNW_RAILS_N = 78136;
 // a run of the side tracks' points: from, to (both taken; counting down where from is the greater)
 extern const CnwRun CNW_RUNS[] = {
   {1529, 1994},
@@ -15,8 +15,8 @@ extern const CnwRun CNW_RUNS[] = {
   {6402, 5002},
   {8491, 8221}, {8762, 9017}, {51301, 51286}, {16993, 19034},
   {11073, 8492},
-  {8492, 9017}, {51301, 51286}, {16993, 18726}, {77396, 75761}, {73305, 72956},
-  {72956, 73305}, {75761, 77396}, {10766, 8762}, {8221, 8491},
+  {8492, 9017}, {51301, 51286}, {16993, 18726}, {77357, 75722}, {73266, 72917},
+  {72917, 73266}, {75722, 77357}, {10766, 8762}, {8221, 8491},
   {34794, 36013}, {36063, 36083}, {36084, 37056},
   {37057, 38029}, {38030, 38050}, {33572, 34793},
   {0, 0}

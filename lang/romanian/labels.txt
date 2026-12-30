@@ -504,6 +504,8 @@ set.quality_built = Calitatea imaginii: {level}. Scena a fost reconstruită.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Faruri realiste – trenul tău
 set.beam_others = Faruri realiste – alte trenuri
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Fum din coșuri
 
 # --- Audio
 set.audio = Audio

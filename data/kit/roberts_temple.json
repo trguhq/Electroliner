@@ -1,0 +1,97 @@
+{
+ "slug": "roberts_temple",
+ "class": "stand-in",
+ "name": "Church of God in Christ (Roberts Temple)",
+ "name_today": "Roberts Temple Church of God in Christ",
+ "address": "4021 South State Street",
+ "lat": 41.821262,
+ "lon": -87.625898,
+ "turn": 0.5,
+ "coord_basis": "OpenStreetMap way 466570139 without the rear part of 1951; walls and roofs by the lidar surface of 2018",
+ "year": 1922,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 12.9,
+ "colours": {"brick": [0.38, 0.235, 0.195], "common": [0.45, 0.345, 0.275], "stone": [0.58, 0.555, 0.49], "felt": [0.33, 0.325, 0.31]},
+ "masses": [
+  {"id": "front", "rect": [-24.7, -8.85, -24.2, 12.25], "y0": 0, "y1": 9.9, "wall": "brick", "roof": {"kind": "barrel", "ridge": "x", "top": 12.9, "col": "brick"},
+   "faces": {
+     "W": [
+       {"n": 1, "h": 3.7, "row": [{"wall": 1.05}, {"bays": 1, "bay": 0.95, "win": 1, "w": 0.95, "gap": 0.1}, {"wall": 2.05}, {"bays": 1, "bay": 0.95, "win": 1, "w": 0.95, "gap": 0.1}, {"wall": 3.65}, {"bays": 1, "bay": 0.95, "win": 1, "w": 0.95, "gap": 0.1}, {"wall": 1.8}, {"bays": 1, "bay": 0.95, "win": 1, "w": 0.95, "gap": 0.1}, {"wall": 3.6}, {"bays": 1, "bay": 0.95, "win": 1, "w": 0.95, "gap": 0.1}, {"wall": 2.1}, {"bays": 1, "bay": 0.95, "win": 1, "w": 0.95, "gap": 0.1}, {"wall": 1.15}], "sill": 1.2, "head": 2.3, "rec": 0.15, "glass": "church", "wall": "brick", "course": {"h": 0.18, "out": 0.08, "col": "stone"}},
+       {"n": 1, "h": 6.2, "row": [{"wall": 4.15}, {"bays": 1, "bay": 0.9, "win": 1, "w": 0.9, "gap": 0.1}, {"wall": 0.8}, {"bays": 1, "bay": 1.9, "win": 2, "w": 0.9, "gap": 0.1}, {"wall": 0.85}, {"bays": 1, "bay": 0.9, "win": 1, "w": 0.9, "gap": 0.1}, {"wall": 1.8}, {"bays": 1, "bay": 0.9, "win": 1, "w": 0.9, "gap": 0.1}, {"wall": 0.8}, {"bays": 1, "bay": 2.0, "win": 2, "w": 0.95, "gap": 0.1}, {"wall": 0.8}, {"bays": 1, "bay": 1.0, "win": 1, "w": 1.0, "gap": 0.1}, {"wall": 4.3}], "sill": 0.2, "head": 4.75, "rec": 0.2, "glass": "church", "wall": "brick"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 9.9, "wall": "common"}
+     ]
+   }},
+  {"id": "north_part", "rect": [-24.15, -8.8, 5.0, -1.55], "y0": 0, "y1": 10.0, "wall": "common", "roof": {"kind": "flat", "deck": 9.75, "col": "felt"},
+   "faces": {
+     "N": [
+       {"n": 1, "h": 4.2, "row": [{"wall": 1.5}, {"bays": 6, "win": 1, "w": 1.0}, {"wall": 1.5}], "sill": 1.3, "head": 2.7, "rec": 0.15, "glass": "church", "wall": "common"},
+       {"n": 1, "h": 4.0, "row": [{"wall": 2.0}, {"bays": 4, "win": 2, "w": 0.9, "gap": 0.9}, {"wall": 2.0}], "sill": 0.6, "head": 2.4, "rec": 0.15, "glass": "church", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.8, "wall": "common"}
+     ],
+     "E": [
+       {"n": 1, "h": 4.2, "row": [{"wall": 1.2}, {"bays": 2, "win": 1, "w": 1.0}, {"wall": 1.2}], "sill": 1.3, "head": 2.7, "rec": 0.15, "glass": "church", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 5.8, "wall": "common"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 10.0, "wall": "common"}
+     ]
+   }},
+  {"id": "vault", "rect": [-24.15, -1.5, 5.0, 12.2], "y0": 0, "y1": 10.1, "wall": "common", "roof": {"kind": "barrel", "ridge": "x", "top": 12.3, "col": "felt"},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 4.2, "row": [{"wall": 1.5}, {"bays": 6, "win": 1, "w": 1.0}, {"wall": 1.5}], "sill": 1.3, "head": 2.7, "rec": 0.15, "glass": "church", "wall": "common"},
+       {"n": 1, "h": 4.0, "row": [{"wall": 2.0}, {"bays": 4, "win": 2, "w": 0.9, "gap": 0.9}, {"wall": 2.0}], "sill": 0.6, "head": 2.4, "rec": 0.15, "glass": "church", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.9, "wall": "common"}
+     ],
+     "E": [
+       {"n": 1, "h": 4.2, "row": [{"wall": 1.2}, {"bays": 2, "win": 1, "w": 1.0}, {"wall": 1.2}], "sill": 1.3, "head": 2.7, "rec": 0.15, "glass": "church", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 5.9, "wall": "common"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 10.1, "wall": "common"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "arch", "on": ["front", "W"], "s": 6.75, "w": 2.2, "y0": 0, "y1": 2.4, "form": "flat", "deep": 0.2, "col": "brick", "fill": "door"},
+  {"k": "arch", "on": ["front", "W"], "s": 14.1, "w": 2.2, "y0": 0, "y1": 2.4, "form": "flat", "deep": 0.2, "col": "brick", "fill": "door"},
+  {"k": "panel", "on": ["front", "W"], "s0": 3.65, "s1": 10.0, "y0": 2.7, "y1": 3.42, "out": 0.06, "col": "stone"},
+  {"k": "panel", "on": ["front", "W"], "s0": 10.95, "s1": 17.3, "y0": 2.7, "y1": 3.42, "out": 0.06, "col": "stone"},
+  {"k": "arch", "on": ["front", "W"], "s": 1.5, "w": 0.92, "y0": 3.85, "y1": 6.2, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
+  {"k": "arch", "on": ["front", "W"], "s": 1.5, "w": 0.92, "y0": 7.3, "y1": 8.7, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
+  {"k": "arch", "on": ["front", "W"], "s": 19.55, "w": 0.92, "y0": 3.85, "y1": 6.2, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
+  {"k": "arch", "on": ["front", "W"], "s": 19.55, "w": 0.92, "y0": 7.3, "y1": 8.7, "form": "flat", "deep": 0.1, "col": "brick", "fill": "glass"},
+  {"k": "stack", "x": 4.3, "z": -8.0, "y0": 9.5, "y1": 12.6, "d0": 0.9, "d1": 0.9, "square": true, "col": "common", "smoke": "none"}
+ ],
+ "description": "The mother church of the Church of God in Christ in northern Illinois, one storey of 1922 raised in 1927 by a big sanctuary: a plain dark brick front under one flat curve, with two groups of three tall narrow windows over the double doors, a vaulted roof behind it. Five years after 1950 Emmett Till's funeral was held here.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/RobertsTemple.pdf (the city's designation report: 1922, 1927, remodelled 1944, rear addition 1951, name of 1953; a photograph of the front of about 1955, straight on; both sides in 2005)",
+  "Illinois State Geological Survey, lidar surfaces IL_Cook_DSM_2008, 2018 and 2022 (front 12.9 m, vault 12.3 m, flat part 9.8 m, the lower rear part)",
+  "Cook County air photograph of 1938-39 (the roof in the same two parts)",
+  "OpenStreetMap way 466570139 (outline)"
+ ],
+ "measured": [
+  "front 21.1 m wide, 9.9 m at its ends and 12.9 m in the middle (lidar 2018)",
+  "windows and doors of the front counted and measured on the photograph of about 1955, scaled on its width",
+  "roof: a flat strip 7.3 m wide along the north side, a vault 13.7 m wide beside it (lidar)"
+ ],
+ "estimated": [
+  "windows of the two sides, from the slanting photographs of 2005"
+ ],
+ "assumed": [
+  "the back wall as it was before the addition of 1951"
+ ],
+ "since_1950": "the rear part of 1951 (19 m deep), a new front of tan brick and glass blocks of 1992-93: all left out",
+ "later": [
+  466570139
+ ],
+ "seen": "the north side and the back over the lots from the curve at 40th Street, 57 m south of the line; the front looks away from it, on State Street",
+ "special": [
+  "the pointed arches in the brickwork over the tall windows are left out",
+  "two white boards over the doors: in 1955 they read ROBERTS TEMPLE and CHURCH OF GOD IN CHRIST; the church took the name Roberts Temple in 1953, what stood there in 1950 is not known, so they are blank",
+  "today's outline holds the part of 1951 as well"
+ ]
+}

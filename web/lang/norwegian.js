@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Bildekvalitet: {level}. Scenen er bygd på nytt.",
   "set.beam_own": "Realistiske frontlys – ditt tog",
   "set.beam_others": "Realistiske frontlys – andre tog",
+  "set.smoke": "Røyk fra skorsteiner",
   "set.audio": "Lyd",
   "set.sound": "All lyd",
   "set.music": "Menymusikk",

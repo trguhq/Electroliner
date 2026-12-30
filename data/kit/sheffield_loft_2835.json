@@ -1,0 +1,193 @@
+{
+ "slug": "sheffield_loft_2835",
+ "class": "stand-in",
+ "name": "Loft building, 2835 N. Sheffield Avenue",
+ "name_today": "2835 N. Sheffield (offices and shops)",
+ "address": "2833-2835 N. Sheffield Avenue, NE corner of Wolfram Street",
+ "lat": 41.933822,
+ "lon": -87.653474,
+ "turn": 1.1,
+ "coord_basis": "OpenStreetMap way 711777325 (today's outline, which the 2022 lidar matches to 0.4 m), turned to its own walls",
+ "year": 1901,
+ "demolished": null,
+ "storeys": 5,
+ "height_m": 38.8,
+ "colours": {"brick": [0.44, 0.24, 0.19], "common": [0.47, 0.4, 0.33], "stone": [0.57, 0.54, 0.47], "tar": [0.22, 0.22, 0.22], "iron": [0.24, 0.25, 0.25], "glass": [0.2, 0.23, 0.25], "tank": [0.33, 0.28, 0.23]},
+ "masses": [
+  {
+   "id": "loft",
+   "rect": [-25.3, -18.5, 8.0, 20.0],
+   "y0": 0,
+   "y1": 20.9,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.1, "col": "tar"},
+   "cornice": {"h": 0.25, "out": 0.06, "col": "stone", "faces": ["W", "S"]},
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 3.3,
+      "row": [{"wall": 0.75}, {"bays": 7, "win": 3, "w": 1.12, "gap": 0.2}, {"wall": 0.75}],
+      "sill": 0.75,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "brick",
+      "course": {"h": 0.35, "out": 0.1, "col": "stone"}
+     },
+     {"n": 4, "h": 4.12, "row": [{"wall": 0.75}, {"bays": 7, "win": 3, "w": 1.12, "gap": 0.2}, {"wall": 0.75}], "sill": 0.35, "head": 2.9, "rec": 0.22, "glass": "office", "wall": "brick"}
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 3.3,
+      "row": [{"wall": 1.7}, {"bays": 5, "bay": 5.3, "win": 3, "w": 1.1, "gap": 0.2}, {"wall": 1.55}, {"bays": 1, "bay": 2.75, "win": 2, "w": 1.02, "gap": 0.2}, {"wall": 0.8}],
+      "sill": 0.75,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "brick",
+      "course": {"h": 0.35, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 4,
+      "h": 4.12,
+      "row": [{"wall": 1.7}, {"bays": 5, "bay": 5.3, "win": 3, "w": 1.1, "gap": 0.2}, {"wall": 1.55}, {"bays": 1, "bay": 2.75, "win": 2, "w": 1.02, "gap": 0.2}, {"wall": 0.8}],
+      "sill": 0.35,
+      "head": 2.9,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "brick"
+     }
+    ],
+    "E": [
+     {"kind": "blank", "n": 1, "h": 3.3, "wall": "common"},
+     {
+      "n": 4,
+      "h": 4.12,
+      "row": [{"wall": 2.6}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.0}, {"wall": 8.2}, {"bays": 4, "bay": 5.35, "win": 2}, {"wall": 4.8}],
+      "w": 1.7,
+      "gap": 0.2,
+      "sill": 0.75,
+      "head": 2.9,
+      "rec": 0.2,
+      "glass": "loft",
+      "wall": "common"
+     },
+     {"kind": "blank", "n": 1, "h": 1.12, "wall": "common"}
+    ],
+    "N": [
+     {"kind": "blank", "n": 1, "h": 3.3, "wall": "common"},
+     {"n": 4, "h": 4.12, "row": [{"wall": 4.0}, {"bays": 5, "bay": 5.2, "win": 2}, {"wall": 3.3}], "w": 1.7, "gap": 0.2, "sill": 0.75, "head": 2.9, "rec": 0.2, "glass": "loft", "wall": "common"},
+     {"kind": "blank", "n": 1, "h": 1.12, "wall": "common"}
+    ]
+   }
+  },
+  {"id": "stair", "rect": [3.0, 3.5, 7.85, 8.6], "y0": 19.9, "y1": 24.3, "wall": "common", "roof": {"kind": "flat", "deck": 24.1, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.4}]}},
+  {"id": "lift", "rect": [3.0, 11.6, 7.85, 17.4], "y0": 19.9, "y1": 23.0, "wall": "common", "roof": {"kind": "flat", "deck": 22.8, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.1}]}},
+  {"id": "lift_north", "rect": [-19.8, -17.6, -13.5, -11.3], "y0": 19.9, "y1": 22.9, "wall": "common", "roof": {"kind": "flat", "deck": 22.7, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.0}]}},
+  {
+   "id": "low_east",
+   "rect": [8.05, -0.6, 17.2, 19.6],
+   "y0": 0,
+   "y1": 4.7,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 4.4, "col": "tar"},
+   "faces": {
+    "E": [{"n": 1, "h": 4.7, "row": [{"wall": 0.8}, {"bays": 4, "win": 2}, {"wall": 0.8}], "w": 1.6, "gap": 0.2, "sill": 1.3, "head": 3.5, "rec": 0.2, "glass": "loft"}],
+    "S": [{"n": 1, "h": 4.7, "row": [{"wall": 1.0}, {"bays": 1, "bay": 3.4, "win": 1, "w": 2.8}, {"bays": 1, "win": 2, "w": 1.5, "gap": 0.2}, {"wall": 0.8}], "sill": 0.9, "head": 3.5, "rec": 0.2, "glass": "loft"}],
+    "N": [{"kind": "blank", "n": 1, "h": 4.7}]
+   }
+  },
+  {"id": "low_light", "rect": [12.3, 1.4, 14.3, 17.0], "y0": 4.4, "y1": 5.4, "wall": "iron", "roof": {"kind": "gable", "top": 6.0, "ridge": "z", "over": 0.0, "col": "glass"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 1.0}]}},
+  {
+   "id": "skylight1",
+   "rect": [-13.7, -11.2, -9.5, -7.8],
+   "y0": 19.9,
+   "y1": 20.7,
+   "wall": "iron",
+   "roof": {"kind": "gable", "top": 21.9, "ridge": "x", "over": 0.0, "col": "glass"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  },
+  {
+   "id": "skylight2",
+   "rect": [-13.7, -0.4, -9.5, 3.0],
+   "y0": 19.9,
+   "y1": 20.7,
+   "wall": "iron",
+   "roof": {"kind": "gable", "top": 21.9, "ridge": "x", "over": 0.0, "col": "glass"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  },
+  {
+   "id": "skylight3",
+   "rect": [-13.5, 9.4, -9.3, 12.8],
+   "y0": 19.9,
+   "y1": 20.7,
+   "wall": "iron",
+   "roof": {"kind": "gable", "top": 21.9, "ridge": "x", "over": 0.0, "col": "glass"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  },
+  {
+   "id": "skylight4",
+   "rect": [-3.1, -11.2, 1.1, -7.8],
+   "y0": 19.9,
+   "y1": 20.7,
+   "wall": "iron",
+   "roof": {"kind": "gable", "top": 21.9, "ridge": "x", "over": 0.0, "col": "glass"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  },
+  {
+   "id": "skylight5",
+   "rect": [-3.0, -0.4, 1.2, 3.0],
+   "y0": 19.9,
+   "y1": 20.7,
+   "wall": "iron",
+   "roof": {"kind": "gable", "top": 21.9, "ridge": "x", "over": 0.0, "col": "glass"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  },
+  {
+   "id": "skylight6",
+   "rect": [-2.9, 8.4, 1.3, 11.8],
+   "y0": 19.9,
+   "y1": 20.7,
+   "wall": "iron",
+   "roof": {"kind": "gable", "top": 21.9, "ridge": "x", "over": 0.0, "col": "glass"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  }
+ ],
+ "things": [
+  {"k": "tank", "x": 5.4, "z": 10.1, "y0": 23.0, "legs": 8.6, "d": 6.0, "h": 5.8, "col": "tank"},
+  {"k": "stack", "x": 6.9, "z": -16.7, "y0": 19.8, "y1": 25.0, "d0": 1.9, "d1": 1.9, "col": "common", "square": true, "smoke": "works"},
+  {"k": "panel", "on": ["loft", "S"], "s0": 0.0, "s1": 3.6, "y0": 20.9, "y1": 21.5, "out": 0.05, "col": "brick"}
+ ],
+ "description": "Five-storey mill-construction loft on the corner of Sheffield Avenue and Wolfram Street, red pressed brick with flat piers and wide triple windows on the two streets, common brick towards the alley and the 'L'. Two rows of three skylights on its roof and over the stairs at its back, 13 m from the train, a wooden water tank on tall raking steel legs, the highest thing for blocks. Along the alley, below the train, runs a one-storey shop with a glazed ridge.",
+ "sources": [
+  "https://www.flickr.com/photos/brulelaker/54382245564 (both street fronts and the tank's steelwork, about 2025; '1901, renovated 1987')",
+  "https://www.flickr.com/photos/76677346@N04/30757094706 (from Belmont station down the line, 1 October 2013: the back, its chimney and the tank's legs)",
+  "Cook County air photograph of 1938-39 (skylights, lift houses, the tank and its image over the alley, the low shop)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "OpenStreetMap way 711777325",
+  "Cook County assessor (1930)"
+ ],
+ "measured": [
+  "roof 19.3-20.6 m, stair and lift houses 24.3, 23.0 and 22.9 m, chimney 25.0 m, the tank's platform about 31.5 m, the low shop 4.4 m and its ridge 5.9 m (lidar)",
+  "counted on the photograph: seven bays of three windows on Sheffield Avenue, five of three and one of two on Wolfram Street, five storeys",
+  "storeys 4.1 m each over a ground floor of 3.3 m to its stone course, from the same photograph with its camera solved on the lidar",
+  "six skylights in two rows, the lift house at the north-west: 1938 photograph"
+ ],
+ "estimated": ["the tank itself (gone, aerials stand on its platform): 6.0 m across and 5.8 m high, by its platform and by its image on the photograph of 1938, about 5 m wide, which lies where the top of such a tank would"],
+ "assumed": [
+  "windows of the back and the north wall, by rule",
+  "the ground floor's street windows as large as those above (shop fronts and doors were cut in 1987)",
+  "year: 1901 by the photographer's note, 1930 by the assessor; the style is of about 1901-10",
+  "who worked there about 1950: not found; its chimney smokes as that of a building of small factories"
+ ],
+ "since_1950": "aerials on the tank's platform, air conditioning on the roof, shop fronts",
+ "later": [],
+ "seen": "its back, square on and close: 13 m from the nearest track over the low shop, from both directions between Diversey and Wellington; the tank from farther off",
+ "special": [
+  "the tank stood on a steel frame of about eight raking legs with ties, 8.5 m high, rising from the walls of the stair and the lift houses, under an eight-sided platform with a railing",
+  "the parapet steps up 0.6 m for the first 3.6 m of each street front at the corner",
+  "the wall over the top windows carries two brick courses of teeth"
+ ]
+}

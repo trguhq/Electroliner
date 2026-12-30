@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
 # the tall buildings of the Loop; large buildings that stood in 1950 and are gone; prominent buildings along the line
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import landmarks
+import landmarks, churches
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
 SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13, 'gastank': 14}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
@@ -22,6 +22,8 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'niles_high': 49, 'searle': 50, 'holy_name': 51,
               'mke_city_hall': 52, 'wis_telephone': 53, 'wis_tower': 54,
               'schroeder': 55, 'gas_light': 56, 'gesu': 57}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+KIT_FIRST = 58      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
+assert max(MODEL_KIND.values()) + 1 == KIT_FIRST
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
 # the ridge runs along the tier's longer side (gable_across: along the shorter, as over a portico's pediment); a mansard's sides rise steeply to a flat top
@@ -37,11 +39,12 @@ tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]; rg
 left = np.minimum(trk[:, 3], np.where(trk[:, :3] < 900, trk[:, :3], 0).min(1))
 src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
 i0 = src.index('static const float alt[]'); av = np.array(re.findall(r'-?\d+\.\d+', src[i0:src.index('};', i0)]), float).reshape(-1, 3)[:, [0, 2]]      # the southbound line round the Loop
-def clear_of_tracks(x, z, tiers):
-    moved = 0.0
+KIT_CLEAR = 3.6      # (a building of the kit is placed by its measured outline: it is moved only where it would stand in the 'L' structure as drawn, 3.6 m from a track's middle)
+def clear_of_tracks(x, z, tiers, outline=None):
+    moved = 0.0; CLEAR = KIT_CLEAR if outline else globals()['CLEAR']
     for _ in range(4):
-        pts = []
-        for t in tiers:
+        pts = [(x + e, z + s) for e, s in outline] if outline else []
+        for t in [] if outline else tiers:
             cx, cz = x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0)
             for u in np.linspace(-0.5, 0.5, 7):
                 for v in np.linspace(-0.5, 0.5, 7): pts.append((cx + u * float(t['ew_m']), cz + v * float(t['ns_m'])))
@@ -61,9 +64,9 @@ def clear_of_tracks(x, z, tiers):
         if push is None or worst < 0.05: break
         x += push[0] * (worst + 0.3); z += push[1] * (worst + 0.3); moved += worst + 0.3
     return x, z, moved
-# The landmark churches modelled in full (data/churches.json, src/church.cpp): one tier of shape "church" in place of the
+# The landmark churches modelled in full (tools/churches.py, src/church.cpp): one tier of shape "church" in place of the
 # record's tiers, at the body's centre and as large as its plan, which the model fills from its particulars
-CHMODEL = {c['name']: c for c in json.load(open(os.path.join(ROOT, 'data/churches.json')))['churches']}
+CHMODEL = churches.models(ROOT)
 def church_plan(m):
     # the plan's extent east and south of the body's centre (the body, apse, transept, towers and portico)
     fb = math.radians(m['front']); a = (math.sin(fb), -math.cos(fb)); n = (-a[1], a[0])      # (n: to the right looking out of the front, x east and z south)
@@ -109,6 +112,8 @@ def church_plan(m):
 # Oakton Street). What a landmark is, its name tells; a record can say otherwise itself ("shops": true or false).
 NO_SHOPS = re.compile(r'church|cathedral|school|college|seminary|institute|courthouse|city hall(?! square)|federal building|post office|hospital|station|depot|terminal|museum|aquarium|library|stadium|peristyle|coliseum|naval|'
                       r'plant\b|works\b|brewery|warehouse|elevator|laborator|mail order|administration building', re.I)
+# What comes out of a chimney drawn as a plain tier ("smoke" in the tier; src/smoke.h, SMOKE_*); a chimney of a building modelled in detail says it itself.
+SMOKE = {'works': 1, 'power': 2, 'flue': 3, 'jack': 4}
 def shops(b): return int(b['shops'] if 'shops' in b else not NO_SHOPS.search(b['name']))
 rows = []; models = []
 for bi, b in enumerate(data):
@@ -119,12 +124,12 @@ for bi, b in enumerate(data):
         # record's place) and as large as its plan, which the model fills from its own particulars; laid out on the street
         # grid, whose east axis lies grid_deg north of the frame's (its outline on OpenStreetMap). It too stands clear of the tracks.
         md = b['model']
-        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
-        if moved > 0.5: print('  moved %.0f m clear of the tracks: %s' % (moved, b['name'][:50]))
+        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9], b.get('outline'))
+        if moved > 0.5: print('  moved %.1f m clear of the tracks: %s' % (moved, b['name'][:50]))
         top = max(float(t['to_m']) for t in b['tiers'])
         rows.append((x, z, 0.0, top, float(md['plan_m'][0]), float(md['plan_m'][1]), SHAPES['model'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))
         g = math.radians(float(md.get('grid_deg', 0)))
-        models.append((bi, MODEL_KIND[md['kind']], math.cos(g), -math.sin(g), b['name']))
+        models.append((bi, KIT_FIRST + md['number'] if md['kind'] == 'kit' else MODEL_KIND[md['kind']], math.cos(g), -math.sin(g), b['name']))
         continue
     if b['name'] in CHMODEL:
         m = CHMODEL[b['name']]; ox, oz = m.get('centre_offset_m', [0, 0])
@@ -164,10 +169,10 @@ for bi, b in enumerate(data):
         c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder'], SHAPES['gastank'], SHAPES['watertower']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
         if t.get('colour'): c = col(t['colour'])      # a tier of another material than the record's walls and crown (a stone base under brick, a stone top)
         rows.append((x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0), float(t['from_m']), float(t['to_m']),
-                     float(t['ew_m']), float(t['ns_m']), shape, bi, c, 1 if (floodlit and top and shape != 0) else 0, shops(b)))
+                     float(t['ew_m']), float(t['ns_m']), shape, bi, c, 1 if (floodlit and top and shape != 0) else 0, shops(b), SMOKE.get(t.get('smoke'), 0)))
 with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     f.write('// GENERATED by tools/build_skyline.py from data/skyline.json - do not edit.\n#include "../skyline.h"\nextern const SkyTier SKYLINE[] = {\n')
-    for r in rows: f.write('  {%.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %d, %d, {%d, %d, %d}, %d, %d},\n' % (r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8][0], r[8][1], r[8][2], r[9], r[10] if len(r) > 10 else 0))
+    for r in rows: f.write('  {%.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %d, %d, {%d, %d, %d}, %d, %d, %d},\n' % (r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8][0], r[8][1], r[8][2], r[9], r[10] if len(r) > 10 else 0, r[11] if len(r) > 11 else 0))
     f.write('};\nextern const int NSKYLINE = %d;\n' % len(rows))
     # a depot's particulars ("depot" in its record): which way its veranda faces, how deep, its roof's colour, its name board
     FRONT = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
@@ -215,11 +220,12 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     PROTESTANT = re.compile(r'(?i)lutheran|presbyterian|methodist|episcopal|baptist|congregational|moody|unitarian|evangelical')
     chs = []
     for bi, b in enumerate(data):
-        if not CHURCH.search(b.get('name', '')): continue
+        if not CHURCH.search(b.get('name', '')) and not b.get('bells'): continue
+        if (b.get('model') or {}).get('kind') == 'kit' and not b.get('bells'): continue      # (a building of the kit has bells only where its file says so)
         if b['name'] in CHMODEL and CHMODEL[b['name']].get('bells') is False: continue      # (a tower that stood empty)
         top = max(float(t['to_m']) for t in b['tiers'])
         bel = (float(CHMODEL[b['name']]['belfry_m']) if b['name'] in CHMODEL and CHMODEL[b['name']].get('belfry_m')
-               else float(b['belfry_m']) if b.get('belfry_m') else top * 0.6)      # (a landmark modelled in its own right says where its bells hang)
+               else float(b['belfry_m']) if b.get('belfry_m') else float(b['bells']) if b.get('bells') else top * 0.6)      # (a landmark modelled in its own right says where its bells hang)
         cath = 0 if PROTESTANT.search(b['name']) else 1
         chs.append('  {%d, %.1ff, %d, %d},  // %s\n' % (bi, bel, max(0, min(31, int(round((top - 15) / 3)))), cath, b['name'][:60].replace('*/', '')))
     f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
@@ -250,16 +256,16 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             st = t.get('stages') or []; assert 1 <= len(st) <= 8, 'a tower of 1 to 8 stages: ' + m['name']
             tp = t.get('top') or {}
             fl = (1 if tp.get('lucarnes') or tp.get('dormers') else 0) | (2 if tp.get('broach') else 0) | (4 if tp.get('pinnacles') else 0) | (8 if tp.get('across') else 0) | (16 if t.get('clock_lit') else 0)
-            return '{%.2ff, %.2ff, %.2ff, %.2ff, %d, %d, {%s}, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d}' % (
+            return '{%.2ff, %.2ff, %.2ff, %.2ff, %d, %d, {%s}, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d, %.1ff}' % (
                 t['at'][0], t['at'][1], float(t.get('y0', 0)), float(t['w']), int(t.get('door', 0)), len(st), ', '.join(one_stage(sg, 0) for sg in st),
-                TOPS_C[tp.get('kind', 'flat')], float(tp.get('h', 0)), float(tp.get('w', 0)), float(tp.get('lantern', 0)), float(tp.get('cross', 0)), fl)
-        towers_c = '%d, {%s}' % (len(staged), ', '.join(one_tower(t) for t in staged) if staged else '{0, 0, 0, 0, 0, 0, {{0, 0, 0, 0, 0, 0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0}')
+                TOPS_C[tp.get('kind', 'flat')], float(tp.get('h', 0)), float(tp.get('w', 0)), float(tp.get('lantern', 0)), float(tp.get('cross', 0)), fl, float(t.get('turn', 0)))
+        towers_c = '%d, {%s}' % (len(staged), ', '.join(one_tower(t) for t in staged) if staged else '{0, 0, 0, 0, 0, 0, {{0, 0, 0, 0, 0, 0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0, 0}')
         if staged:      # (the old particulars, as far as the rest of the builder asks them: the towers on the ground, the widest one's width)
             gr = [t for t in staged if float(t.get('y0', 0)) < 0.5]
             at = [list(t['at']) for t in gr[:2]] + [[0, 0], [0, 0]]
             tw = {'at': [t['at'] for t in gr[:2]], 'w': max([t['w'] for t in gr] or [0]), 'shaft': max([sum(sg['h'] for sg in t['stages']) for t in gr] or [0])}
-        po = fc.get('porch') or {}; gw = fc.get('window') or {}; ax2 = m.get('annex2') or {}
-        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %.2ff,  %.2ff, %.2ff' % (
+        po = fc.get('porch') or {}; gw = fc.get('window') or {}; ax2 = m.get('annex2') or {}; dr = bd.get('dormers') or {}
+        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %.2ff,  %.2ff, %.2ff,  %d, {%s}' % (
             towers_c, po.get('d', 0), po.get('h', 0), po.get('w', 0), int(po.get('arches', 0)), {'': 0, 'screen': 1, 'gabled': 2}[po.get('kind', '')], int(fc.get('portal_gables', 0)),
             gw.get('w', 0), gw.get('h', 0), gw.get('sill', 0), int(gw.get('lights', 3)), 1 if fc.get('niche') else 0,
             bd.get('parapet', 0), 1 if bd.get('statues') else 0,
@@ -268,7 +274,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             1 if fc.get('antis') else 0, fc.get('segmental', 0),
             {'vault': 0, 'coved': 1}[m.get('ceiling', 'vault')], {'polygon': 0, 'round': 1}[ap.get('kind', 'polygon')], fc.get('gable_w', 0), 1 if ax.get('mirror') else 0, fc.get('portico_w', 0),
             (ax2.get('u') or [0, 0])[0], (ax2.get('u') or [0, 0])[1], (ax2.get('v') or [0, 0])[0], (ax2.get('v') or [0, 0])[1], ax2.get('h', 0), ap.get('len', 0),
-            tr.get('eave', 0), tr.get('rise', 0))
+            tr.get('eave', 0), tr.get('rise', 0), int(dr.get('n', 0)), ', '.join('%.2ff' % float(dr.get(k, 0)) for k in ('u', 'step', 'w', 'out', 'sill', 'eave', 'top')))
         cms.append('  {%d, %.4ff, %.4ff, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff,  %d, {%.2ff, %.2ff}, {%.2ff, %.2ff}, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d,'
                    '  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %.2ff, %.2ff,  %d, %.2ff, %.2ff, %.2ff, %d, %d,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %d,'
                    '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,\n     %s},  // %s\n' % (

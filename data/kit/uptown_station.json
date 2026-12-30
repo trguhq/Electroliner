@@ -1,0 +1,966 @@
+{
+ "slug": "uptown_station",
+ "class": "detailed",
+ "name": "Uptown Station",
+ "name_today": "Gerber Building (Wilson, Red and Purple Lines: the old station house, a market hall)",
+ "address": "NW corner of Broadway and Wilson Avenue (1112 W. Wilson Avenue, 4620 N. Broadway)",
+ "lat": 41.965745,
+ "lon": -87.657985,
+ "turn": -30.0,
+ "coord_basis": "the parapets' outer edges on the Cook County lidar surface of 2022 (the outline on today's map, OpenStreetMap way 564468086, cuts the corner off 2 m too deep); the plan's east is square out of the corner front",
+ "year": 1923,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 9.6,
+ "colours": {
+  "terra": [
+   0.78,
+   0.76,
+   0.69
+  ],
+  "lattice": [
+   0.6,
+   0.585,
+   0.53
+  ],
+  "letters": [
+   0.22,
+   0.36,
+   0.28
+  ]
+ },
+ "masses": [
+  {
+   "id": "hall",
+   "poly": [
+    [
+     21.91,
+     6.7
+    ],
+    [
+     22.59,
+     17.33
+    ],
+    [
+     15.9,
+     20.95
+    ],
+    [
+     13.6,
+     19.9
+    ],
+    [
+     7.4,
+     13.3
+    ],
+    [
+     -6.7,
+     -1.0
+    ],
+    [
+     -20.9,
+     -15.0
+    ],
+    [
+     -34.6,
+     -29.5
+    ],
+    [
+     -35.09,
+     -32.31
+    ],
+    [
+     -9.91,
+     -15.08
+    ],
+    [
+     -10.87,
+     -13.67
+    ],
+    [
+     -1.54,
+     -7.29
+    ],
+    [
+     -0.58,
+     -8.69
+    ]
+   ],
+   "y0": 0,
+   "y1": 5.4,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.8
+   },
+   "faces": {
+    "8": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.62,
+      "sill": 0.5,
+      "head": 3.55,
+      "glass": "shop",
+      "wall": "terra",
+      "row": [
+       {
+        "bays": 1,
+        "bay": 3.9
+       },
+       {
+        "bays": 4,
+        "bay": 4.65
+       },
+       {
+        "bays": 1,
+        "bay": 4.1
+       },
+       {
+        "wall": 3.9
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.26,
+      "wall": "terra",
+      "course": {
+       "h": 0.42,
+       "out": 0.22,
+       "col": "terra"
+      }
+     }
+    ],
+    "12": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.62,
+      "sill": 0.5,
+      "head": 3.55,
+      "glass": "shop",
+      "wall": "terra",
+      "row": [
+       {
+        "wall": 0.05
+       },
+       {
+        "bays": 5,
+        "bay": 4.65
+       },
+       {
+        "bays": 1,
+        "bay": 3.95
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.26,
+      "wall": "terra",
+      "course": {
+       "h": 0.42,
+       "out": 0.22,
+       "col": "terra"
+      }
+     }
+    ],
+    "1": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.62,
+      "sill": 0.5,
+      "head": 3.55,
+      "glass": "shop",
+      "wall": "terra",
+      "row": [
+       {
+        "bays": 1,
+        "bay": 3.1
+       },
+       {
+        "bays": 1,
+        "bay": 4.4
+       },
+       {
+        "wall": 0.1
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.26,
+      "wall": "terra",
+      "course": {
+       "h": 0.42,
+       "out": 0.22,
+       "col": "terra"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0,
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "return_n",
+   "poly": [
+    [
+     24.06,
+     8.17
+    ],
+    [
+     21.9,
+     6.69
+    ],
+    [
+     21.95,
+     8.6
+    ],
+    [
+     23.6,
+     8.6
+    ]
+   ],
+   "y0": 0,
+   "y1": 5.45,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.3
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "windows",
+      "n": 1,
+      "h": 3.62,
+      "sill": 0.5,
+      "head": 3.55,
+      "glass": "shop",
+      "wall": "terra",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 0.8,
+        "win": 1,
+        "w": 0.55
+       },
+       {
+        "wall": 0.22
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.26,
+      "course": {
+       "h": 0.42,
+       "out": 0.22,
+       "col": "terra"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "return_s",
+   "poly": [
+    [
+     23.6,
+     16.2
+    ],
+    [
+     22.0,
+     16.2
+    ],
+    [
+     22.57,
+     17.34
+    ],
+    [
+     24.04,
+     16.55
+    ]
+   ],
+   "y0": 0,
+   "y1": 5.45,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.3
+   },
+   "faces": {
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.62
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.26,
+      "course": {
+       "h": 0.42,
+       "out": 0.22,
+       "col": "terra"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "under", "beneath": true,
+   "poly": [
+    [
+     15.86,
+     20.97
+    ],
+    [
+     -0.72,
+     29.93
+    ],
+    [
+     -10.52,
+     12.53
+    ],
+    [
+     -7.0,
+     -0.4
+    ],
+    [
+     7.1,
+     13.9
+    ],
+    [
+     13.2,
+     20.1
+    ]
+   ],
+   "y0": 0,
+   "y1": 4.5,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.2
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.62,
+      "sill": 0.5,
+      "head": 3.55,
+      "glass": "shop",
+      "wall": "terra",
+      "door": [
+       0
+      ],
+      "row": [
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 4.2
+       },
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 1,
+        "bay": 4.4
+       },
+       {
+        "bays": 1,
+        "bay": 4.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.6
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.4,
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "side_door",
+   "poly": [
+    [
+     -0.52,
+     -8.79
+    ],
+    [
+     -9.84,
+     -15.18
+    ],
+    [
+     -10.85,
+     -13.71
+    ],
+    [
+     -1.52,
+     -7.32
+    ]
+   ],
+   "y0": 0,
+   "y1": 5.85,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.6
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.62,
+      "sill": 0.1,
+      "head": 3.55,
+      "glass": "shop",
+      "wall": "terra",
+      "door": [
+       0,
+       1,
+       2
+      ],
+      "row": [
+       {
+        "wall": 1.95
+       },
+       {
+        "bays": 3
+       },
+       {
+        "wall": 1.95
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.75,
+      "wall": "terra",
+      "course": {
+       "h": 0.3,
+       "out": 0.2,
+       "col": "terra"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "pylon_n",
+   "rect": [
+    21.9,
+    8.17,
+    24.35,
+    9.92
+   ],
+   "y0": 0,
+   "y1": 7.5,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.45
+   },
+   "cornice": {
+    "h": 0.72,
+    "out": 0.55,
+    "col": "terra"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.75,
+      "out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "id": "pylon_s",
+   "rect": [
+    21.9,
+    14.82,
+    24.35,
+    16.57
+   ],
+   "y0": 0,
+   "y1": 7.5,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.45
+   },
+   "cornice": {
+    "h": 0.72,
+    "out": 0.55,
+    "col": "terra"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.75,
+      "out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "id": "entrance",
+   "rect": [
+    21.95,
+    9.92,
+    24.1,
+    14.82
+   ],
+   "y0": 0,
+   "y1": 6.6,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.5
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.8,
+      "sill": 0.1,
+      "head": 3.75,
+      "glass": "shop",
+      "wall": "terra",
+      "door": [
+       0
+      ],
+      "row": [
+       {
+        "wall": 0.1
+       },
+       {
+        "bays": 1
+       },
+       {
+        "wall": 0.1
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.42,
+      "course": {
+       "h": 0.5,
+       "out": 0.25,
+       "col": "terra"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "hood",
+   "rect": [
+    21.9,
+    9.47,
+    24.42,
+    15.27
+   ],
+   "y0": 6.5,
+   "y1": 6.6,
+   "wall": "terra",
+   "roof": {
+    "kind": "barrel",
+    "top": 9.55,
+    "ridge": "x",
+    "col": "terra"
+   }
+  },
+  {
+   "id": "tympanum",
+   "rect": [
+    23.6,
+    10.27,
+    24.46,
+    14.47
+   ],
+   "y0": 5.24,
+   "y1": 6.55,
+   "wall": "lattice",
+   "roof": {
+    "kind": "barrel",
+    "top": 8.65,
+    "ridge": "x",
+    "col": "terra"
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "sign",
+   "text": "UPTOWN STATION",
+   "on": [
+    "entrance",
+    "E"
+   ],
+   "s": 2.45,
+   "y": 4.12,
+   "h": 0.3,
+   "col": "letters",
+   "lit": "no",
+   "form": "wall"
+  },
+  {
+   "k": "clock",
+   "on": [
+    "tympanum",
+    "E"
+   ],
+   "s": 2.1,
+   "y": 6.33,
+   "d": 1.1,
+   "lit": "no",
+   "form": "wall"
+  },
+  {
+   "k": "box",
+   "rect": [
+    22.3,
+    8.25,
+    24.1,
+    9.5
+   ],
+   "y0": 7.45,
+   "y1": 8.15,
+   "col": "terra"
+  },
+  {
+   "k": "box",
+   "rect": [
+    22.3,
+    15.24,
+    24.1,
+    16.49
+   ],
+   "y0": 7.45,
+   "y1": 8.15,
+   "col": "terra"
+  },
+  {
+   "k": "urn",
+   "x": 23.25,
+   "z": 8.9,
+   "y": 8.15,
+   "h": 1.25,
+   "col": "terra"
+  },
+  {
+   "k": "urn",
+   "x": 23.25,
+   "z": 15.84,
+   "y": 8.15,
+   "h": 1.25,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "12"
+   ],
+   "s0": 4.25,
+   "s1": 5.15,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "12"
+   ],
+   "s0": 8.9,
+   "s1": 9.8,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "12"
+   ],
+   "s0": 13.55,
+   "s1": 14.45,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "12"
+   ],
+   "s0": 18.2,
+   "s1": 19.1,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "12"
+   ],
+   "s0": 22.85,
+   "s1": 23.75,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 3.45,
+   "s1": 4.35,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 8.1,
+   "s1": 9.0,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 12.75,
+   "s1": 13.65,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 17.4,
+   "s1": 18.3,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 22.05,
+   "s1": 22.95,
+   "y": 5.38,
+   "h": 0.27,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 26.6,
+   "s1": 28.4,
+   "y0": 0.0,
+   "y1": 5.45,
+   "out": 0.16,
+   "col": "terra"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "hall",
+    "8"
+   ],
+   "s0": 28.6,
+   "s1": 30.4,
+   "y0": 0.0,
+   "y1": 5.45,
+   "out": 0.16,
+   "col": "terra"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "side_door",
+    "0"
+   ],
+   "s0": 0.05,
+   "s1": 1.85,
+   "y0": 0.0,
+   "y1": 5.6,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "side_door",
+    "0"
+   ],
+   "s0": 9.45,
+   "s1": 11.25,
+   "y0": 0.0,
+   "y1": 5.6,
+   "out": 0.12,
+   "col": "terra"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "return_n",
+    "0"
+   ],
+   "s0": 0.0,
+   "s1": 1.55,
+   "y0": 0.0,
+   "y1": 5.45,
+   "out": 0.16,
+   "col": "terra"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "return_s",
+    "2"
+   ],
+   "s0": 0.1,
+   "s1": 1.6,
+   "y0": 0.0,
+   "y1": 5.45,
+   "out": 0.16,
+   "col": "terra"
+  }
+ ],
+ "description": "Arthur U. Gerber's station of 1923 for the Northwestern Elevated and the North Shore Line, in the wedge between the 'L' and Broadway: one storey of white terra cotta, long rows of shop windows between piers, and at the corner of Wilson Avenue a tall entrance between two pylons with wreathed cartouches, a great arched hood over a lattice, a clock and the words UPTOWN STATION. In 1950 the arch, its clock and its two lamp-posts still stood; they were taken down between 1957 and 1959.",
+ "sources": [
+  "https://www.chicago-l.org/stations/wilson.html (the history; the arched parapet removed 1957 to 1959; the North Shore's booth beside the stair)",
+  "https://www.chicago-l.org/stations/images/Howard/wilson02.jpg (the corner about 1923, square on)",
+  "https://www.chicago-l.org/stations/images/Howard/wilson20.jpg (the Broadway front in 1959, its bays; the arch gone)",
+  "https://www.chicago-l.org/stations/images/Howard/wilson_plans.jpg (the architect's elevations of the corner and of Wilson Avenue)",
+  "https://commons.wikimedia.org/wiki/Category:Gerber_Building_(Wilson_CTA_station) (the restored front square on, 54842067076; the Broadway entrance, 54841205267; the corner from Broadway, 54841205192; all of 2025)",
+  "Cook County lidar surface model, 2022 (Illinois State Geological Survey, IL_Cook_DSM_2022): walls, parapets, the arch",
+  "Cook County air photograph, 1938-39 (Illinois State Geological Survey)"
+ ],
+ "measured": [
+  "lidar 2022 (the arch and the parapets were rebuilt in 2017 to the old drawings): long fronts 5.4 m over the sidewalk, the side entrance's parapet 5.8 to 6.0, the corner's cornice 7.5, the arch's crown 9.55; the corner front 8.4 m wide; Broadway 73.5 m from the corner to the north end, the small gables on the parapet every 4.65 m",
+  "counted on the photographs of 1959 and 2025 and on the lidar, along Broadway from the corner: a pylon, one narrow window, six wide windows, the entrance (a pylon, three pairs of doors, a pylon), six wide windows, a pair of pylons at the end",
+  "square-on photograph of 2025 scaled by the lidar: the corner's door 4.15 by 3.75 m, the letters 0.30 m high with their foot at 4.1 m, the clock 1.1 m across at 6.3 m, the arch 4.2 m wide inside to 8.65 m"
+ ],
+ "estimated": [
+  "the Wilson Avenue front west of what stands today: from the architect's elevation (four windows, then an entrance between pylons), scaled on the corner front's width: 28.5 m in all"
+ ],
+ "assumed": [
+  "the back of the house under the 'L' and its height there (4.5 m, clear of the steel)",
+  "the letters' green (as in photographs since the 1980s)",
+  "white glass globes on the two lamp-posts as on the drawing (the photograph of 1923 shows the posts without them)"
+ ],
+ "since_1950": "the arch, the clock and the corner's lamp-posts are gone since 1957-59 and were put back in copy in 2017; the part under the tracks, the stair and the western Wilson Avenue front were taken down for the new viaduct of 2014-17, whose concrete tracks now lie west of the wedge",
+ "later": [
+  1294851570,
+  1294852914,
+  1483983636,
+  1483983637
+ ],
+ "seen": "from every train at Wilson Avenue: the roof and the back of the corner arch right below and beside the track, on its east side; from the south across Wilson Avenue, the corner front",
+ "special": [
+  "It lies hard against and partly UNDER the 'L': the mass 'hall' ends 2.2 m east of our own northbound track, the mass 'under' lies wholly beneath the structure (its roof put at 4.5 m to pass below the steel). If the 'L' as drawn comes lower or further east, cut 'under' away and trim the hall's west edge; nothing of it is seen from the train.",
+  "The great arch is an open hood: the lattice, clock and lamps lie some 0.9 m back within it, under a ring of brackets with bare bulbs. Drawn here as a half-round block with the lattice on its face.",
+  "On each pylon a wreathed oval cartouche (at the corner 1.4 m wide and 2.0 m high, centre 5.6 m up; smaller ones on the side pylons, centre 4.6 m), and a small gabled block 0.9 m wide and 0.25 m high on the parapet over every pier: not in the file.",
+  "The station's stair to the platforms rose inside from the Broadway entrance; the train room and platforms above belong to the 'L' as drawn."
+ ]
+}

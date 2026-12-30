@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Calidad gráfica: {level}. La escena está reconstruida.",
   "set.beam_own": "Faros realistas – tu tren",
   "set.beam_others": "Faros realistas – otros trenes",
+  "set.smoke": "Humo de las chimeneas",
   "set.audio": "Audio",
   "set.sound": "Sonido",
   "set.music": "Música de los menús",

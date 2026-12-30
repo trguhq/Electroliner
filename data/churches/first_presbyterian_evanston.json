@@ -1,0 +1,200 @@
+{
+ "name": "First Presbyterian Church, Evanston",
+ "centre_offset_m": [
+  0.0,
+  0.0
+ ],
+ "front": 270.5,
+ "style": "gothic",
+ "body": {
+  "L": 39.5,
+  "W": 21.2,
+  "eave": 7.0,
+  "rise": 10.4,
+  "nave_w": 21.2,
+  "clerestory": 0
+ },
+ "towers": [
+  {
+   "at": [
+    17.2,
+    12.35
+   ],
+   "w": 7.25,
+   "stages": [
+    {
+     "h": 5.0,
+     "face": "window",
+     "n": 1,
+     "a": 1,
+     "corner": "none",
+     "crown": "none"
+    },
+    {
+     "h": 5.7,
+     "face": "slits",
+     "n": 2,
+     "a": 1,
+     "corner": "none",
+     "crown": "none"
+    },
+    {
+     "h": 6.3,
+     "face": "slits",
+     "n": 3,
+     "a": 1,
+     "corner": "none",
+     "crown": "none"
+    },
+    {
+     "h": 7.6,
+     "face": "open",
+     "n": 2,
+     "corner": "none",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "pyramid",
+    "h": 4.6,
+    "w": 8.9
+   }
+  }
+ ],
+ "transept": {
+  "u": 1.05,
+  "span": 17.3,
+  "depth": 1.0,
+  "window_w": 7.3,
+  "eave": 8.0,
+  "rise": 9.4
+ },
+ "facade": {
+  "h": 10.1,
+  "gable": 8.2,
+  "rose_r": 1.75,
+  "rose_y": 10.0,
+  "portals": 3,
+  "portico": 0,
+  "porch": {
+   "d": 5.0,
+   "h": 5.4,
+   "w": 18.6,
+   "arches": 3,
+   "kind": "screen"
+  }
+ },
+ "windows": {
+  "bays": 3,
+  "w": 1.6,
+  "h": 3.0,
+  "sill": 2.0,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "belfry_m": 19,
+ "colours": {
+  "walls": [
+   0.57,
+   0.51,
+   0.41
+  ],
+  "trim": [
+   0.6,
+   0.55,
+   0.46
+  ],
+  "roof": [
+   0.47,
+   0.24,
+   0.18
+  ],
+  "top": [
+   0.47,
+   0.24,
+   0.18
+  ],
+  "inside_walls": [
+   0.8,
+   0.72,
+   0.56
+  ],
+  "ceiling": [
+   0.36,
+   0.25,
+   0.16
+  ],
+  "floor": [
+   0.4,
+   0.27,
+   0.18
+  ]
+ },
+ "interior": "open",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "https://www.flickr.com/photos/brulelaker/48080030001 (the tower from the north-west corner)",
+  "https://www.flickr.com/photos/mbernero/43388449752 and /42720308144 (tower, transept and porch from the north-west)",
+  "https://www.flickr.com/photos/fabbui/37597559515 (the front at night, from the south-west)",
+  "https://www.flickr.com/photos/hinnosaar/3499327382 (the Lake Street side from the park)",
+  "https://www.flickr.com/photos/rbassman/312276110 (the parish house's bay window)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "OpenStreetMap way 153950213"
+ ],
+ "notes": "Set out from the lidar surface and five photographs. The body is given 39.5 m long: its last 8 m run on inside the two-storey block behind (first_presbyterian_evanston_rear.json, drawn with the kit), so that the one ridge meets the other's. The front gable's coping has level shoulders at 10.1 m. The walls are plain, without buttresses; between the tower and the transept, and right of it, no windows on Lake Street but the great one.",
+ "special": [
+  "the tower's roof is a low pyramid of red tile with eaves standing out 0.9 m, dark bracketed soffits and a thin green copper strip under them; the belfry is open right through (sky is seen through both pairs of openings)",
+  "the porch's parapet is pierced (small arched openings between solid piers), 1.2 m high; six steps before it",
+  "the rear block and the parish house are in files of their own"
+ ],
+ "record": {
+  "slug": "first_presbyterian_evanston",
+  "class": "detailed",
+  "name": "First Presbyterian Church, Evanston",
+  "name_today": "First Presbyterian Church of Evanston",
+  "address": "1427 Chicago Avenue, at Lake Street, Evanston",
+  "lat": 42.043844,
+  "lon": -87.680043,
+  "coord_basis": "the middle of the church's roof on the 2022 lidar surface; OpenStreetMap way 153950213",
+  "year": 1895,
+  "demolished": null,
+  "storeys": 1,
+  "height_m": 29.2,
+  "description": "Daniel H. Burnham's church of 1894-95: rock-faced buff limestone under red tile, a wide low hall whose steep roof is crossed by a second ridge with a great pointed window at each end, and at the corner of Lake Street a plain square tower with two tall round-arched openings on each face under a low red pyramid with deep dark eaves. A pillared stone porch of three arches stands before its wheel window on Chicago Avenue.",
+  "sources": [
+   "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+   "https://www.flickr.com/photos/brulelaker/48080030001 (the tower from the north-west corner)",
+   "https://www.flickr.com/photos/mbernero/43388449752 and /42720308144 (tower, transept and porch from the north-west)",
+   "https://www.flickr.com/photos/fabbui/37597559515 (the front at night, from the south-west)",
+   "https://www.flickr.com/photos/hinnosaar/3499327382 (the Lake Street side from the park)",
+   "https://www.flickr.com/photos/rbassman/312276110 (the parish house's bay window)",
+   "1938-39 air photograph (IL_Cook_1938_39)",
+   "OpenStreetMap way 153950213"
+  ],
+  "measured": [
+   "the roof: ridge 17.4 m, eaves 7.0 m, 45 degrees; the cross roof 17.3 m wide, ridge 17.4 m; the tower's eaves 8.8-9.1 m square, its point 29.2 m; the porch 5.0 x 18.6 m, parapet 6.6 m; the front gable's coping 18.3 m (lidar)",
+   "the tower from the north-west photograph, its camera solved on six lidar points (error 2-5 px): walls 7.25 m square to 24.6 m, belfry openings 1.4 m wide from 18.1 to 22.85 m, three windows 0.66 m wide at 12.9-14.9 m, two slits at 7.0-8.4 m, one low window 1.3-3.9 m",
+   "counted: two belfry openings, three small windows and two slits on each of the two street faces; three doors in the porch; six tall lights in the transept's window",
+   "the front from the night photograph: rose 3.5 m across at 10.0 m, doors' heads 4.4 m, 4.0 m apart, floor 1.2 m up"
+  ],
+  "estimated": [
+   "the transept window: 7.3 m wide, sill 3 m, head 11.7 m"
+  ],
+  "assumed": [
+   "the south side's windows, as the north's",
+   "the stone browner with soot than today"
+  ],
+  "since_1950": "nothing on the street side; the lit case let into the tower's foot is later",
+  "seen": "the tower and the west front from the 'L', 177 m to the west, over the houses of Chicago Avenue"
+ },
+ "slug": "first_presbyterian_evanston",
+ "later": [
+  220735889,
+  1106884634,
+  144827583,
+  245135144
+ ],
+ "made_by": "A"
+}

@@ -1,0 +1,227 @@
+{
+ "name": "St. Patrick's Catholic Church",
+ "made_by": "A",
+ "centre_offset_m": [
+  0,
+  0
+ ],
+ "front": 90,
+ "style": "gothic",
+ "body": {
+  "L": 33.2,
+  "W": 19.7,
+  "eave": 8.8,
+  "rise": 11.2,
+  "nave_w": 11.0,
+  "clerestory": 0,
+  "dormers": {
+   "n": 7,
+   "u": -13.9,
+   "step": 4.08,
+   "w": 3.1,
+   "out": 7.9,
+   "sill": 10.4,
+   "eave": 12.3,
+   "top": 15.4
+  }
+ },
+ "apse": {
+  "r": 5.4,
+  "h": 14.3,
+  "len": 3.2
+ },
+ "towers": [
+  {
+   "at": [
+    15.6,
+    -8.0
+   ],
+   "w": 5.2,
+   "door": 0,
+   "stages": [
+    {
+     "h": 6.3,
+     "face": "window",
+     "n": 1,
+     "a": 2,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 7.4,
+     "face": "window",
+     "n": 2,
+     "a": 1,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 2.2,
+     "face": "plain",
+     "corner": "none",
+     "crown": "string"
+    },
+    {
+     "h": 5.3,
+     "w": 4.8,
+     "face": "open",
+     "n": 1,
+     "corner": "buttress"
+    },
+    {
+     "h": 1.6,
+     "w": 5.0,
+     "plan": "octagon",
+     "face": "arcade",
+     "n": 3,
+     "tone": "trim",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 12.2,
+    "w": 5.0,
+    "cross": 2.2
+   }
+  }
+ ],
+ "facade": {
+  "h": 8.8,
+  "gable": 11.4,
+  "rose_r": 0,
+  "rose_y": 0,
+  "portals": 1,
+  "portico": 0,
+  "window": {
+   "w": 4.4,
+   "h": 7.2,
+   "sill": 5.8,
+   "lights": 4
+  },
+  "porch": {
+   "d": 2.7,
+   "h": 5.5,
+   "w": 5.3,
+   "arches": 1,
+   "kind": "gabled"
+  }
+ },
+ "windows": {
+  "bays": 7,
+  "w": 1.9,
+  "h": 4.5,
+  "sill": 2.2,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "annex": {
+  "u": [
+   -25.2,
+   -16.6
+  ],
+  "v": [
+   -12.0,
+   -5.4
+  ],
+  "h": 6.5
+ },
+ "annex2": {
+  "u": [
+   -25.2,
+   -16.6
+  ],
+  "v": [
+   5.4,
+   9.8
+  ],
+  "h": 6.6
+ },
+ "belfry_m": 18.5,
+ "colours": {
+  "walls": [
+   0.42,
+   0.35,
+   0.27
+  ],
+  "trim": [
+   0.65,
+   0.61,
+   0.52
+  ],
+  "roof": [
+   0.31,
+   0.31,
+   0.32
+  ],
+  "top": [
+   0.33,
+   0.34,
+   0.34
+  ],
+  "inside_walls": [
+   0.84,
+   0.79,
+   0.68
+  ],
+  "ceiling": [
+   0.62,
+   0.55,
+   0.45
+  ],
+  "floor": [
+   0.5,
+   0.38,
+   0.27
+  ]
+ },
+ "interior": "open",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (Milwaukee County's surface model, 1 ft cells: walls, roofs, dormers, tower)",
+  "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/74000109_text (National Register nomination, 1974: James J. Egan, 1893-95; brick and Bedford limestone; spire reportedly 122 ft)",
+  "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/74000109_photos (its photographs of 1973-74: the front and tower from the north-east, the north side and apse from the north-west, the inside)",
+  "https://www.wisconsinhistory.org/Records/Property/HI15571 (state inventory: photographs, 'seven dormers that project from each side of the steeply pitched main roof')",
+  "https://en.wikipedia.org/wiki/St._Patrick%27s_Roman_Catholic_Church_(Milwaukee,_Wisconsin) (122 ft to the cross)"
+ ],
+ "notes": "Irish parish church at S 7th and W Washington Streets, brick now nearly black-brown with limestone dressings, early Gothic. One steep slate roof over nave and side parts, a five-sided apse as high as the nave, the front and steeple to the east, towards the line. MEASURED (surface model of 2020, over the pavement in front, 186.9 m above sea level): the body 33.2 by 19.7 m, its roof from 8.8 to 20.0 m at 49 degrees, the chancel 10.9 m wide running on 8.6 m behind it under the same ridge with walls 14.3 m high; sacristies 6 to 7 m high in both corners, the north one with a hipped roof to 9 m; the tower 5.2 m square at the north end of the front, 1.6 m before it; the gabled porch 2.7 m deep, 5.3 m wide. SEVEN DORMERS a side, 4.1 m apart, see the record's special. COUNTED on the photographs of 1973-74: seven bays with one two-light window each and buttresses between, a dormer of four small lights over each; one great window with a wheel in its head over the porch; the tower: a small two-light window in a low stage, two tall lancets a side above, a plain band, an open belfry with one traceried arch a side under a sharp hood between short pinnacled buttresses, a white band of pierced circles and crosses with cut-off corners, a slate spire of four broad and four narrow sides, a stone cap and an iron cross. ESTIMATED: the tower's stages, from the photograph of the north side with a camera fitted by the roofs and dormers (within about 0.5 m): strings at 6.3, 13.7 and 15.9 m, the belfry's head 21.2, the spire's foot 22.8, its tip 35.0 and the cross 37.2 m (published 122 ft). ASSUMED: the shade of the soot; the south side like the north; the iron cross as today.",
+ "record": {
+  "slug": "st_patricks_milwaukee",
+  "class": "detailed",
+  "name": "St. Patrick's Catholic Church",
+  "name_today": "St. Patrick's Catholic Church",
+  "address": "1105 S 7th Street (723 W Washington Street), Milwaukee",
+  "lat": 43.019934,
+  "lon": -87.920092,
+  "turn": 0,
+  "coord_basis": "surface model of 2020: the middle of the body (nave with its side parts, without chancel and tower)",
+  "year": 1895,
+  "demolished": null,
+  "height_m": 37.2,
+  "description": "Irish parish church of 1893-95 by James J. Egan of Chicago, on the corner of S 7th and W Washington Streets: soot-dark brick with pale stone, a steep slate roof with a row of seven dormers on each side, a tall polygonal apse, and at the front's north corner a stout buttressed tower with an open belfry, a white pierced band and a short slate spire, 37 m to the cross.",
+  "sources": [
+   "the same as above"
+  ],
+  "measured": [
+   "body, chancel, apse, sacristies, dormers, tower's place and size: surface model of 2020",
+   "bays, windows, dormers, the steeple's stages: counted on the photographs of 1973-74"
+  ],
+  "estimated": [
+   "heights of the steeple's stages, from a photograph with a fitted camera",
+   "window sizes"
+  ],
+  "assumed": [
+   "colours of 1950",
+   "south side as the north"
+  ],
+  "since_1950": "nothing of note: 'not altered in any significant way' (1974)",
+  "seen": "the front, steeple and north side from the line, 147 m east, over the houses",
+  "special": [
+   "Seven dormers stand on each slope of the main roof, and the church format has no place for them. They make its outline: middles at u = -13.9, -9.9, -5.7, -1.4, 2.5, 6.7, 10.6 m from the body's middle (4.1 m apart), each 3.1 m wide with an upright face of four small lights 7.9 m from the axis, sill 10.4 m, eaves 12.3 m, a small ridge at 15.4 m running back level into the main roof; roof slopes of about 50 degrees, slate.",
+   "The apse's walls are as high as the chancel's (14.3 m) and carry a row of small round openings under the eaves over tall traceried windows.",
+   "The spire's four diagonal sides are narrow, a third of the main ones; the belfry stage is square with cut corners."
+  ]
+ },
+ "slug": "st_patricks_milwaukee"
+}

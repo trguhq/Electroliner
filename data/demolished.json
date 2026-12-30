@@ -1841,8 +1841,8 @@
   "made_by": "B",
   "name_today": "demolished",
   "address": "Behind (south of) Dearborn Station, W. Polk St at S. Dearborn St",
-  "lat": 41.871,
-  "lon": -87.6291,
+  "lat": 41.871034,
+  "lon": -87.629209,
   "year": 1885,
   "year_demolished": 1976,
   "height_m": 12.0,
@@ -1850,17 +1850,18 @@
   "floors": 1,
   "plan": {
    "ew_m": 50.0,
-   "ns_m": 180.0,
+   "ns_m": 213.0,
    "shape": "long gabled shed, axis north-south",
-   "note": "The head house still stands (and lost its steep original roofs in the 1922 fire, so today's form is the 1950 form) and is NOT modelled here. The shed was demolished in 1976 (Wikipedia, Dearborn Station). Dimensions [estimated] from aerial photographs."
+   "note": "The head house still stands (and lost its steep original roofs in the 1922 fire, so today's form is the 1950 form) and is a landmark of its own (data/kit/dearborn_station.json). The shed was demolished in 1976 (Wikipedia, Dearborn Station). Dimensions [estimated] from aerial photographs."
   },
+  "review": "December 2026: set against the head house's back wall (data/kit/dearborn_station.json) and 700 ft long, as on the 1938 air photograph (its smoke vents show over 50 x 213 m); it stood 20 m too far south and 8 m into the east wing, and was 33 m short.",
   "description": "Low wooden and iron gabled shed with a clerestory, open sides, covering about ten tracks; very sooty.",
   "tiers": [
    {
     "from_m": 0,
     "to_m": 8,
     "ew_m": 50,
-    "ns_m": 180,
+    "ns_m": 213,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
@@ -1870,7 +1871,7 @@
     "from_m": 8,
     "to_m": 12,
     "ew_m": 20,
-    "ns_m": 180,
+    "ns_m": 213,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
@@ -2270,7 +2271,8 @@
     "offset_east_m": -0.8,
     "offset_south_m": 0.0,
     "shape": "cylinder",
-    "note": "the taller chimney [estimated from the 1980 photograph]"
+    "note": "the taller chimney [estimated from the 1980 photograph]",
+    "smoke": "power"
    }
   ],
   "colours": {
@@ -2362,7 +2364,8 @@
     "offset_east_m": -10,
     "offset_south_m": 10,
     "shape": "cylinder",
-    "note": "chimney [estimated]"
+    "note": "chimney [estimated]",
+    "smoke": "works"
    }
   ],
   "colours": {

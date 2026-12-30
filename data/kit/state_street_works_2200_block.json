@@ -1,0 +1,112 @@
+{
+ "slug": "state_street_works_2200_block",
+ "class": "stand-in",
+ "name": "Works, 2200 block of South State Street",
+ "name_today": "gone (a shop of 2006 stands on the lot)",
+ "address": "about 2221-2241 South State Street, east side, its sheds on the alley 'L', near Cermak Road",
+ "lat": 41.85194,
+ "lon": -87.62668,
+ "turn": 1.2,
+ "coord_basis": "Cook County air photograph of 1938-39, moved to fit the map (outline of the scan)",
+ "year": null,
+ "demolished": "after 1939 and before 2006",
+ "storeys": 2,
+ "height_m": 7.8,
+ "colours": {"brick": [0.42, 0.27, 0.21], "common": [0.46, 0.385, 0.31], "stone": [0.54, 0.51, 0.44], "felt": [0.42, 0.41, 0.39], "iron": [0.25, 0.25, 0.25]},
+ "masses": [
+  {"id": "street", "rect": [-16.1, -31.8, 0.4, 31.4], "y0": 0, "y1": 7.6, "wall": "common", "roof": {"kind": "flat", "deck": 7.0, "col": "felt"},
+   "faces": {
+     "W": [
+       {"kind": "shops", "n": 1, "h": 4.0, "row": [{"wall": 0.4}, {"bays": 11}, {"wall": 0.4}], "sill": 0.6, "head": 3.3, "wall": "brick", "door": [2, 8]},
+       {"n": 1, "h": 3.0, "row": [{"wall": 0.4}, {"bays": 11, "win": 3, "w": 1.2, "gap": 0.18}, {"wall": 0.4}], "sill": 0.8, "head": 2.4, "rec": 0.2, "glass": "loft", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 0.6, "wall": "brick", "course": {"h": 0.3, "out": 0.12, "col": "stone"}}
+     ],
+     "N": [
+       {"n": 1, "h": 4.0, "row": [{"wall": 0.8}, {"bays": 4, "win": 1, "w": 2.2}, {"wall": 0.8}], "sill": 1.2, "head": 3.2, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"n": 1, "h": 3.0, "row": [{"wall": 0.8}, {"bays": 4, "win": 1, "w": 2.2}, {"wall": 0.8}], "sill": 0.8, "head": 2.4, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 0.6, "wall": "common"}
+     ],
+     "E": [
+       {"n": 1, "h": 4.0, "row": [{"wall": 50.6}, {"bays": 3, "win": 1, "w": 2.2}], "sill": 1.2, "head": 3.2, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 3.6, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 7.6, "wall": "common"}
+     ]
+   }},
+  {"id": "shed_north", "rect": [0.45, -18.5, 15.8, -2.0], "y0": 0, "y1": 5.2, "wall": "common", "roof": {"kind": "gable", "ridge": "x", "top": 7.8, "over": 0, "col": "felt"},
+   "faces": {
+     "E": [
+       {"n": 1, "h": 5.2, "row": [{"wall": 0.9}, {"bays": 3, "win": 1, "pier": 1.4}, {"wall": 0.9}], "sill": 1.3, "head": 4.2, "rec": 0.2, "glass": "loft", "wall": "common"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "common"}
+     ]
+   }},
+  {"id": "shed_middle", "rect": [0.45, -1.9, 15.8, 16.2], "y0": 0, "y1": 5.2, "wall": "common", "roof": {"kind": "gable", "ridge": "x", "top": 7.8, "over": 0, "col": "felt"},
+   "faces": {
+     "E": [
+       {"n": 1, "h": 5.2, "row": [{"wall": 0.9}, {"bays": 3, "win": 1, "pier": 1.4}, {"wall": 0.9}], "sill": 1.3, "head": 4.2, "rec": 0.2, "glass": "loft", "wall": "common"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "common"}
+     ]
+   }},
+  {"id": "shed_south", "rect": [0.45, 16.3, 15.8, 31.3], "y0": 0, "y1": 5.2, "wall": "common", "roof": {"kind": "gable", "ridge": "x", "top": 7.8, "over": 0, "col": "felt"},
+   "faces": {
+     "E": [
+       {"n": 1, "h": 5.2, "row": [{"wall": 0.9}, {"bays": 3, "win": 1, "pier": 1.4}, {"wall": 0.9}], "sill": 1.3, "head": 4.2, "rec": 0.2, "glass": "loft", "wall": "common"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "common"}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "box", "rect": [-16.0, -1.75, 0.3, -1.4], "y0": 6.9, "y1": 8.2, "col": "common"},
+  {"k": "box", "rect": [6.800000000000001, -10.85, 8.0, -9.65], "y0": 7.3, "y1": 8.9, "col": "iron"},
+  {"k": "box", "rect": [11.200000000000001, -10.85, 12.4, -9.65], "y0": 7.3, "y1": 8.9, "col": "iron"},
+  {"k": "box", "rect": [7.300000000000001, 6.550000000000001, 8.5, 7.75], "y0": 7.3, "y1": 8.9, "col": "iron"},
+  {"k": "box", "rect": [11.5, 6.550000000000001, 12.7, 7.75], "y0": 7.3, "y1": 8.9, "col": "iron"}
+ ],
+ "description": "A two-storey brick block along State Street near Cermak Road and behind it three gabled sheds side by side, their ends hard against the 'L': from the train one looks down on their light roofs and ventilators.",
+ "sources": [
+  "Cook County air photographs of 1938-39, Illinois State Geological Survey, IL_Cook_1938_39 (the only picture of it found: outline, roof, shadows)"
+ ],
+ "measured": [
+  "outline 32 x 63 m; the street block 16.5 m deep under two light flat roofs with a fire wall between; three sheds 16.5, 18 and 15 m wide, set back 13 m at the north end; two dark spots on the crown of each of the two northern sheds (air photograph)"
+ ],
+ "estimated": [
+  "height 7 to 8 m, by the shadow of 11 m"
+ ],
+ "assumed": [
+  "that it still stood in 1950",
+  "gabled roofs (the sheds' ends come to a point on the photograph; bowstring trusses would look much the same)",
+  "two storeys on State Street, all windows and doors",
+  "that the spots are ventilators",
+  "brick and its colours",
+  "name, firm and trade: not found"
+ ],
+ "since_1950": "cleared; the shop at 2221 S. State was built in 2006, the Cermak-McCormick Place station in 2015",
+ "later": [
+  210538017,
+  1459368130,
+  1459368127,
+  1459368126,
+  1459368124,
+  1459368128
+ ],
+ "seen": "the three gable ends 3.3 m from the southbound track, below the train; the roofs from above",
+ "special": [
+  "the sheds' ends stand 3.3 m from the middle of the southbound track, about a metre from the 'L' structure's edge"
+ ]
+}

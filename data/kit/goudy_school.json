@@ -1,0 +1,232 @@
+{
+ "slug": "goudy_school",
+ "class": "stand-in",
+ "name": "William C. Goudy School",
+ "name_today": "William C. Goudy Technology Academy",
+ "address": "5120 N. Winthrop Avenue, at Foster Avenue",
+ "lat": 41.975829,
+ "lon": -87.658154,
+ "turn": 1.1,
+ "coord_basis": "OpenStreetMap way 210391092, only the part built in 1937 (north of z 11.1); the 2022 lidar agrees with it to 0.4 m",
+ "year": 1937,
+ "demolished": null,
+ "storeys": 3,
+ "height_m": 19.7,
+ "colours": {"buff": [0.53, 0.42, 0.31], "stone": [0.58, 0.55, 0.48], "gravel": [0.5, 0.49, 0.46], "tar": [0.23, 0.23, 0.23]},
+ "masses": [
+  {
+   "id": "school",
+   "rect": [-6.5, -46.4, 13.9, 11.1],
+   "y0": 0,
+   "y1": 16.0,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 15.15, "col": "gravel"},
+   "cornice": {"h": 0.22, "out": 0.08, "col": "stone"},
+   "faces": {
+    "E": [
+     {"kind": "blank", "n": 1, "h": 1.95, "wall": "buff", "course": {"h": 0.35, "out": 0.08, "col": "stone"}},
+     {
+      "n": 1,
+      "h": 4.25,
+      "row": [
+       {"wall": 5.7},
+       {"bays": 4, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24},
+       {"bays": 1, "bay": 2.35, "win": 1, "w": 1.0},
+       {"bays": 1, "bay": 4.2, "win": 3, "w": 0.95, "gap": 0.24},
+       {"bays": 1, "bay": 2.35, "win": 1, "w": 1.0},
+       {"bays": 4, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24},
+       {"wall": 4.4}
+      ],
+      "sill": 0.9,
+      "head": 3.3,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "buff",
+      "piers": {"out": 0.16, "w": 0.85}
+     },
+     {
+      "n": 2,
+      "h": 4.25,
+      "row": [
+       {"wall": 5.7},
+       {"bays": 4, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24},
+       {"bays": 1, "bay": 2.35, "win": 1, "w": 1.0},
+       {"bays": 1, "bay": 4.2, "win": 3, "w": 0.95, "gap": 0.24},
+       {"bays": 1, "bay": 2.35, "win": 1, "w": 1.0},
+       {"bays": 4, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24},
+       {"wall": 4.4}
+      ],
+      "sill": 0.5,
+      "head": 3.4,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "buff",
+      "piers": {"out": 0.16, "w": 0.85}
+     },
+     {"kind": "blank", "n": 1, "h": 1.2, "wall": "buff", "course": {"h": 0.25, "out": 0.06, "col": "stone"}}
+    ],
+    "W": [
+     {"kind": "blank", "n": 1, "h": 1.95, "wall": "buff", "course": {"h": 0.35, "out": 0.08, "col": "stone"}},
+     {
+      "n": 1,
+      "h": 4.25,
+      "row": [{"bays": 4, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24}, {"bays": 4, "bay": 4.79, "win": 0}, {"bays": 1, "bay": 4.79, "win": 2, "w": 0.95, "gap": 0.24}, {"bays": 3, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24}],
+      "sill": 0.9,
+      "head": 3.3,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "buff"
+     },
+     {
+      "n": 1,
+      "h": 4.25,
+      "row": [{"bays": 4, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24}, {"bays": 4, "bay": 4.79, "win": 0}, {"bays": 1, "bay": 4.79, "win": 2, "w": 0.95, "gap": 0.24}, {"bays": 3, "bay": 4.79, "win": 3, "w": 1.02, "gap": 0.24}],
+      "sill": 0.5,
+      "head": 3.4,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "buff",
+      "course": {"h": 0.2, "out": 0.06, "col": "stone"}
+     },
+     {"n": 1, "h": 4.25, "row": [{"bays": 12, "win": 3, "w": 1.02, "gap": 0.24}], "sill": 0.5, "head": 3.4, "rec": 0.2, "glass": "office", "wall": "buff", "piers": {"out": 0.16, "w": 0.85}}
+    ],
+    "N": [
+     {"kind": "blank", "n": 1, "h": 1.95, "wall": "buff", "course": {"h": 0.35, "out": 0.08, "col": "stone"}},
+     {"n": 1, "h": 4.25, "row": [{"wall": 2.6}, {"bays": 3, "win": 3, "w": 1.02, "gap": 0.24}, {"wall": 2.6}], "sill": 0.9, "head": 3.3, "rec": 0.2, "glass": "office", "wall": "buff", "piers": {"out": 0.16, "w": 0.85}},
+     {"n": 2, "h": 4.25, "row": [{"wall": 2.6}, {"bays": 3, "win": 3, "w": 1.02, "gap": 0.24}, {"wall": 2.6}], "sill": 0.5, "head": 3.4, "rec": 0.2, "glass": "office", "wall": "buff", "piers": {"out": 0.16, "w": 0.85}},
+     {"kind": "blank", "n": 1, "h": 1.2, "wall": "buff", "course": {"h": 0.25, "out": 0.06, "col": "stone"}}
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 16.0, "wall": "buff"}]
+   }
+  },
+  {
+   "id": "pavilion_south",
+   "rect": [13.8, 5.4, 15.2, 11.1],
+   "y0": 0,
+   "y1": 16.4,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 16.2, "col": "gravel"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {
+    "E": [{"kind": "blank", "n": 1, "h": 5.9, "wall": "buff"}, {"n": 2, "h": 4.25, "row": [{"bays": 1, "win": 2, "w": 1.05, "gap": 0.24}], "sill": 0.8, "head": 3.7, "rec": 0.2, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 16.4}]
+   }
+  },
+  {
+   "id": "pavilion_north",
+   "rect": [13.8, -46.45, 15.2, -42.0],
+   "y0": 0,
+   "y1": 16.4,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 16.2, "col": "gravel"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {
+    "E": [{"kind": "blank", "n": 1, "h": 5.9, "wall": "buff"}, {"n": 2, "h": 4.25, "row": [{"bays": 1, "win": 2, "w": 1.05, "gap": 0.24}], "sill": 0.8, "head": 3.7, "rec": 0.2, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 16.4}]
+   }
+  },
+  {
+   "id": "entrance_parapet",
+   "rect": [13.3, -19.75, 13.98, -15.55],
+   "y0": 15.8,
+   "y1": 16.95,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 16.9, "col": "stone"},
+   "cornice": {"h": 0.2, "out": 0.05, "col": "stone"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 1.15}]}
+  },
+  {
+   "id": "gymnasium",
+   "rect": [-25.9, -27.1, -6.5, -7.6],
+   "y0": 0,
+   "y1": 10.5,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 9.75, "col": "gravel"},
+   "cornice": {"h": 0.22, "out": 0.08, "col": "stone"},
+   "faces": {
+    "W": [
+     {"kind": "blank", "n": 1, "h": 1.95, "wall": "buff", "course": {"h": 0.35, "out": 0.08, "col": "stone"}},
+     {"kind": "blank", "n": 1, "h": 3.0, "wall": "buff"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 0.9}, {"bays": 4, "win": 3, "w": 1.02, "gap": 0.24}, {"wall": 0.9}], "sill": 0.35, "head": 3.3, "rec": 0.2, "glass": "hall", "wall": "buff"}
+    ],
+    "S": [
+     {"kind": "blank", "n": 1, "h": 4.95, "wall": "buff"},
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [{"wall": 1.9}, {"bays": 1, "bay": 3.4, "win": 2, "w": 1.0, "gap": 0.24}, {"wall": 1.3}, {"bays": 1, "bay": 3.7, "win": 3, "w": 1.02, "gap": 0.24}, {"wall": 1.0}, {"bays": 1, "bay": 1.9, "win": 1, "w": 1.25}, {"wall": 6.2}],
+      "sill": 0.35,
+      "head": 3.3,
+      "rec": 0.2,
+      "glass": "hall",
+      "wall": "buff"
+     }
+    ],
+    "N": [
+     {"kind": "blank", "n": 1, "h": 4.95, "wall": "buff"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 6.9}, {"bays": 1, "bay": 4.3, "win": 3, "w": 1.02, "gap": 0.24}, {"wall": 8.2}], "sill": 0.35, "head": 3.3, "rec": 0.2, "glass": "hall", "wall": "buff"}
+    ]
+   }
+  },
+  {
+   "id": "boiler_house",
+   "rect": [-13.4, -29.5, -6.55, -27.1],
+   "y0": 0,
+   "y1": 6.3,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 5.9, "col": "tar"},
+   "cornice": {"h": 0.2, "out": 0.05, "col": "stone"},
+   "faces": {"N": [{"n": 1, "h": 6.3, "row": [{"bays": 2, "win": 1}], "w": 1.5, "sill": 2.2, "head": 4.4, "glass": "loft"}]}
+  },
+  {"id": "fuel_house", "rect": [-21.6, -29.5, -19.6, -27.1], "y0": 0, "y1": 7.2, "wall": "buff", "roof": {"kind": "flat", "deck": 7.0, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 7.2}]}},
+  {
+   "id": "south_low",
+   "rect": [-13.7, -7.6, -6.55, -3.4],
+   "y0": 0,
+   "y1": 6.3,
+   "wall": "buff",
+   "roof": {"kind": "flat", "deck": 5.9, "col": "tar"},
+   "cornice": {"h": 0.2, "out": 0.05, "col": "stone"},
+   "faces": {
+    "W": [{"n": 1, "h": 6.3, "row": [{"bays": 1, "win": 1}], "w": 1.4, "sill": 2.2, "head": 4.4, "glass": "office"}],
+    "S": [{"n": 1, "h": 6.3, "row": [{"bays": 2, "win": 1}], "w": 1.4, "sill": 2.2, "head": 4.4, "glass": "office"}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "stack", "x": -17.9, "z": -28.2, "y0": 0.0, "y1": 19.7, "d0": 3.0, "d1": 2.9, "col": "buff", "square": true, "smoke": "none"},
+  {"k": "arch", "on": ["school", "E"], "s": 28.95, "w": 2.2, "y0": 1.5, "y1": 4.6, "form": "pointed", "deep": 0.35, "col": "stone", "fill": "door"},
+  {"k": "panel", "on": ["school", "E"], "s0": 27.1, "s1": 30.8, "y0": 4.75, "y1": 6.3, "out": 0.08, "col": "stone"},
+  {"k": "sign", "text": "WILLIAM C. GOUDY", "on": ["school", "E"], "s": 28.95, "y": 5.45, "h": 0.22, "col": [0.25, 0.23, 0.2], "form": "wall", "lit": "no"},
+  {"k": "arch", "on": ["pavilion_south", "E"], "s": 2.85, "w": 1.8, "y0": 1.3, "y1": 4.3, "form": "pointed", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["pavilion_north", "E"], "s": 2.2, "w": 1.8, "y0": 1.3, "y1": 4.3, "form": "pointed", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "box", "rect": [13.95, -22.4, 17.0, -12.9], "y0": 0, "y1": 1.45, "col": "stone"},
+  {"k": "box", "rect": [15.2, 7.0, 17.4, 10.4], "y0": 0, "y1": 1.25, "col": "stone"},
+  {"k": "box", "rect": [15.2, -45.8, 17.4, -42.6], "y0": 0, "y1": 1.25, "col": "stone"}
+ ],
+ "description": "Public school of 1937 along Winthrop Avenue, three high storeys of buff and orange brick with flat piers, bands and pier-caps of limestone in the plain Tudor of the 1930s. A symmetrical front to the street, its back to the 'L': from there a long row of twelve triple windows under the parapet and, 4.5 m from the track, the gymnasium wing with the square brick chimney of the boilers at its corner.",
+ "sources": [
+  "https://schoolreports.cps.edu/Assessment_PDF_Detail_2023/FAD_GOUDY_609945.pdf (Chicago Public Schools: main building 1937, first addition 1953, second 2003; three floors; a brick chimney of 56 feet at the west roof)",
+  "https://www.flickr.com/photos/brulelaker/54158258591 (the back from the Argyle station platform: the row of windows, the gymnasium wing's south wall)",
+  "https://www.flickr.com/photos/zol87/14835990577 (the main entrance)",
+  "https://interactivedesignarchitects.com/project/william-c-goudy-technology-academy/ (the addition of 2003 and the front beside it)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "Cook County air photographs of 1938-39 (the new building, houses still on the lot south of it), 1988 and 2018",
+  "OpenStreetMap way 210391092"
+ ],
+ "measured": [
+  "main block 20.4 x 57.5 m, roof 15.15 m, parapet 16.0, its caps 16.3-16.9; gymnasium wing 19.4 x 19.5 m, roof 9.75 m, parapet 10.5; chimney 3 m square, 19.7 m; low parts 5.9 and 7.0 m (lidar)",
+  "counted: twelve bays of three windows on the back's top storey (eleven in sight, 4.80 m each by a camera solved on the lidar); on Winthrop Avenue the entrance bay between two narrow ones and four bays of three either side, a pavilion with a door at each end",
+  "storeys 4.25 m; windows 2.8-5.2, 6.7-9.6 and 10.95-13.85 m (photographs scaled on the parapet)"
+ ],
+ "estimated": ["the lower storeys' windows on the back beside the wing (two of them are bricked up or changed today)"],
+ "assumed": ["the gymnasium's west wall, the one nearest the train: windows by rule after its south wall, whose window heads stand at 8.2 m", "the north end's windows", "the chimney no taller in 1950 than today"],
+ "since_1950": "everything south of z 11.1: two bays of 1953 (z 11.1..20.9) and the large block of 2003 (z 7..54.6), which today's outline takes in: so the scan's 101 m along the track were 57.5 m in 1950",
+ "later": [],
+ "seen": "its whole back, square on, from 4.5 m (the gymnasium) to 24 m (the main wall), all along the train's way between Argyle and Berwyn",
+ "special": [
+  "the lot south of the school, now under the addition of 2003, was built up in 1950: on the photograph of 1938-39 a corner block of flats at Winona Street, about x -24..14, z 47..55 with a wing to z 43 at its west end, light roof, and three houses or small flats along Winthrop Avenue at x -5..14, z 20..24, 27..35 and 38..42, two or three storeys. They are on no list: today's outline there is the school's",
+  "do not take the whole of way 210391092 for the school",
+  "limestone caps like small gables on every pier at the sill of the top storey and again under the parapet; the entrance parapet steps up in the middle"
+ ]
+}

@@ -1,4 +1,7 @@
 #include "skyline.h"
+#include "kit.h"
+#include "smoke.h"
+#include "snow.h"
 
 double (*skyline_ground_at)(double x, double z) = nullptr;      // (skyline.h)
 V3 skyline_centre() {
@@ -8,7 +11,6 @@ V3 skyline_centre() {
 }
 // Each tier is drawn plain, with rows of windows on the larger faces: dark by day, and
 // after dark some of them lit (an opaque vertex's alpha is a lamp's threshold: see gfx.h).
-u8 room_lamp(int room, double share) { return hash2(room * 13 + 7, 4099) < share ? (u8)((0.10 + 0.55 * hash2(room * 5 + 1, 4099)) * 255) : (u8)255; }
 int skyline_count() { int n = 0; for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building + 1 > n) n = SKYLINE[i].building + 1; return n < SKYLINE_MAX ? n : SKYLINE_MAX; }
 bool skyline_ballpark(int b) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b && SKYLINE[i].shape == TIER_BALLPARK) return true; return false; }
 V3 skyline_position(int b) {
@@ -37,11 +39,41 @@ bool skyline_depot_near(double x, double z, double r) {
     }
     return false;
 }
+bool skyline_kit(int b) { const SkyModel* m = skyline_model(b); return m && m->kind >= MODEL_KIT; }
+bool skyline_kit_station_near(double x, double z, double r) {
+    for (int i = 0; i < NSKYLINE; i++) {
+        const SkyTier& t = SKYLINE[i]; if ((t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) > r * r) continue;
+        const SkyModel* m = skyline_model(t.building); if (m && m->kind >= MODEL_KIT && (KIT_BUILDING[m->kind - MODEL_KIT].flags & KIT_STATION)) return true;
+    }
+    return false;
+}
+int skyline_in_kit(double x, double z, double over) {
+    for (int i = 0; i < NSKYLINE_MODEL; i++) {
+        const SkyModel& md = SKYLINE_MODEL[i]; if (md.kind < MODEL_KIT) continue;
+        int t = 0; while (t < NSKYLINE && SKYLINE[t].building != md.building) t++;
+        const double dx = x - SKYLINE[t].x, dz = z - SKYLINE[t].z; if (dx * dx + dz * dz > 400.0 * 400.0) continue;
+        const double lx = dx * md.ex + dz * md.ez, lz = dz * md.ex - dx * md.ez; const KitBuilding& kb = KIT_BUILDING[md.kind - MODEL_KIT];
+        for (int m = kb.mass; m < kb.mass + kb.nmass; m++) {
+            const KitMass& ma = KIT_MASS[m]; if (ma.y0 > 1 || ma.y1 <= over) continue; bool odd = false;
+            for (int f = ma.face; f < ma.face + ma.nface; f++) { const KitFace& w = KIT_FACE[f]; if ((w.az > lz) != (w.bz > lz) && lx < w.ax + (w.bx - w.ax) * (lz - w.az) / (w.bz - w.az)) odd = !odd; }
+            if (odd) return md.building;
+        }
+    }
+    return -1;
+}
+Mesh skyline_build_close(V3 anchor, int b, double sink) {
+    MeshBuilder mb; SmokeNotes notes(b);
+    if (skyline_kit(b)) for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
+        const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break;
+    }
+    snow_marks(mb); return mb.finish();
+}
 Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack, Mesh* interior) {
-    MeshBuilder mb, mi;
+    MeshBuilder mb, mi; SmokeNotes notes(building);           // (its chimneys tell what comes out of them as they are built: smoke.h)
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
+        if (t.smoke) smoke_from(V3{t.x, anchor.y + t.y1, t.z} - anchor, t.ew * 0.38, t.smoke);
         if (t.shape == TIER_BALLPARK) { wrigley_model(mb, anchor, close); continue; }
         if (t.shape == TIER_TERMINAL) {
             terminal_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0);
@@ -58,7 +90,8 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         if (t.shape == TIER_MODEL && skyline_model(t.building)) {
             const SkyModel& md = *skyline_model(t.building); const double ft = t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 3.0 : 0.0, sink + 0.5) : 0;
             const V3 mc = V3{t.x, anchor.y, t.z} - anchor;
-            if (md.kind == MODEL_MART || md.kind == MODEL_AUDITORIUM) mart_auditorium_model(mb, t, md, mc, close, ft);
+            if (md.kind >= MODEL_KIT) kit_model(mb, md.kind - MODEL_KIT, mc, md.ex, md.ez, close ? KIT_NEAR : KIT_FAR, ft);
+            else if (md.kind == MODEL_MART || md.kind == MODEL_AUDITORIUM) mart_auditorium_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_PITTSFIELD || md.kind == MODEL_CARBIDE) loop_towers_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_GRANADA || md.kind == MODEL_UPTOWN_THEATRE) theatres_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_EDGEWATER || md.kind == MODEL_NASH) edgewater_nash_model(mb, t, md, mc, close, ft);
@@ -210,5 +243,6 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         }
     }
     if (interior) *interior = mi.finish();
+    snow_marks(mb);                                       // (where snow lies on it in winter: snow.h)
     return mb.finish();
 }

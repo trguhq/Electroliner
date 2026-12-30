@@ -1,0 +1,588 @@
+{
+ "slug": "house_of_providence",
+ "class": "stand-in",
+ "name": "House of Providence",
+ "name_today": "Margaret Manor (a nursing home since 1962); empty chapel",
+ "address": "1121 N. Orleans Street, SE corner of Elm Street (the corner is closed today)",
+ "lat": 41.902592,
+ "lon": -87.636975,
+ "turn": 0.55,
+ "coord_basis": "OpenStreetMap way 210679268, whose street walls agree with the 2018 photograph and the 2022 lidar to half a metre; the same turn as St. Joseph's church",
+ "year": 1891,
+ "demolished": null,
+ "storeys": 4,
+ "height_m": 25.1,
+ "colours": {
+  "brick": [0.42, 0.21, 0.17],
+  "common": [0.47, 0.39, 0.32],
+  "stone": [0.56, 0.53, 0.46],
+  "metal": [0.17, 0.18, 0.18],
+  "slate": [0.25, 0.26, 0.28],
+  "tar": [0.23, 0.23, 0.23],
+  "copper": [0.34, 0.52, 0.45],
+  "pale": [0.64, 0.59, 0.48],
+  "pale_trim": [0.7, 0.67, 0.58]
+ },
+ "masses": [
+  {
+   "id": "front_north",
+   "rect": [-25.5, -19.0, -11.2, -9.3],
+   "y0": 0,
+   "y1": 17.7,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 17.5, "col": "tar"},
+   "cornice": {"h": 0.6, "out": 0.55, "col": "metal", "faces": ["W", "N"]},
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.65,
+      "row": [{"wall": 0.85}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.55}],
+      "w": 1.14,
+      "sill": 0.3,
+      "head": 1.15,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "brick",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [{"wall": 0.85}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.55}],
+      "w": 1.2,
+      "sill": 0.95,
+      "head": 3.1,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.4, "out": 0.08, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.85,
+      "row": [{"wall": 0.85}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.55}],
+      "w": 1.2,
+      "sill": 0.5,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick"
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [{"wall": 0.85}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.55}],
+      "w": 1.2,
+      "sill": 0.45,
+      "head": 2.5,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "row": [{"wall": 0.85}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.55}],
+      "w": 1.2,
+      "sill": 0.4,
+      "head": 2.25,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment"
+     }
+    ],
+    "N": [
+     {
+      "n": 1,
+      "h": 1.65,
+      "row": [{"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.95}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.3}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 3.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.45}],
+      "w": 1.045,
+      "sill": 0.3,
+      "head": 1.15,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "brick",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [{"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.95}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.3}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 3.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.45}],
+      "w": 1.1,
+      "sill": 0.95,
+      "head": 3.1,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.4, "out": 0.08, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.85,
+      "row": [{"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.95}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.3}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 3.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.45}],
+      "w": 1.1,
+      "sill": 0.5,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick"
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [{"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.95}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.3}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 3.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.45}],
+      "w": 1.1,
+      "sill": 0.45,
+      "head": 2.5,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "row": [{"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.95}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.3}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 3.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.45}],
+      "w": 1.1,
+      "sill": 0.4,
+      "head": 2.25,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment"
+     }
+    ],
+    "E": [{"kind": "blank", "n": 1, "h": 17.7, "wall": "common"}],
+    "S": [{"kind": "blank", "n": 1, "h": 17.7}]
+   }
+  },
+  {
+   "id": "front_middle",
+   "rect": [-17.4, -9.3, -11.2, -1.0],
+   "y0": 0,
+   "y1": 17.68,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 17.5, "col": "tar"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 1.65, "row": [{"wall": 0.8}, {"bays": 2, "win": 1}, {"wall": 0.8}], "w": 1.14, "sill": 0.3, "head": 1.15, "rec": 0.2, "glass": "dark", "wall": "common"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 0.8}, {"bays": 2, "win": 1}, {"wall": 0.8}], "w": 1.2, "sill": 0.95, "head": 3.1, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.85, "row": [{"wall": 0.8}, {"bays": 2, "win": 1}, {"wall": 0.8}], "w": 1.2, "sill": 0.5, "head": 2.45, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.7, "row": [{"wall": 0.8}, {"bays": 2, "win": 1}, {"wall": 0.8}], "w": 1.2, "sill": 0.45, "head": 2.5, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.0, "row": [{"wall": 0.8}, {"bays": 2, "win": 1}, {"wall": 0.8}], "w": 1.2, "sill": 0.4, "head": 2.25, "rec": 0.22, "glass": "hotel", "wall": "common"}
+    ]
+   }
+  },
+  {
+   "id": "front_south",
+   "rect": [-25.5, -1.0, -11.2, 8.8],
+   "y0": 0,
+   "y1": 17.7,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 17.5, "col": "tar"},
+   "cornice": {"h": 0.6, "out": 0.55, "col": "metal", "faces": ["W"]},
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 1.65,
+      "row": [{"wall": 1.25}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.05}],
+      "w": 1.14,
+      "sill": 0.3,
+      "head": 1.15,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "brick",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [{"wall": 1.25}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.05}],
+      "w": 1.2,
+      "sill": 0.95,
+      "head": 3.1,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.4, "out": 0.08, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.85,
+      "row": [{"wall": 1.25}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.05}],
+      "w": 1.2,
+      "sill": 0.5,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick"
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [{"wall": 1.25}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.05}],
+      "w": 1.2,
+      "sill": 0.45,
+      "head": 2.5,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "row": [{"wall": 1.25}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.05}],
+      "w": 1.2,
+      "sill": 0.4,
+      "head": 2.25,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment"
+     }
+    ],
+    "S": [
+     {"kind": "blank", "n": 1, "h": 1.65, "wall": "common"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 6.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 6.2}], "w": 1.1, "sill": 0.95, "head": 3.0, "wall": "common", "glass": "hotel", "arch": "segment"},
+     {"n": 1, "h": 3.85, "row": [{"wall": 6.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 6.2}], "w": 1.1, "sill": 0.5, "head": 2.45, "wall": "common", "glass": "hotel", "arch": "segment"},
+     {"n": 1, "h": 3.7, "row": [{"wall": 6.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 6.2}], "w": 1.1, "sill": 0.45, "head": 2.5, "wall": "common", "glass": "hotel", "arch": "segment"},
+     {"n": 1, "h": 3.0, "row": [{"wall": 6.6}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 6.2}], "w": 1.1, "sill": 0.4, "head": 2.25, "wall": "common", "glass": "hotel", "arch": "segment"}
+    ],
+    "E": [
+     {"n": 1, "h": 1.65, "row": [{"wall": 0.5}, {"bays": 1, "bay": 2.6, "win": 1}, {"wall": 6.7}], "w": 1.14, "sill": 0.3, "head": 1.15, "rec": 0.2, "glass": "dark", "wall": "common"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 0.5}, {"bays": 1, "bay": 2.6, "win": 1}, {"wall": 6.7}], "w": 1.2, "sill": 0.95, "head": 3.1, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.85, "row": [{"wall": 0.5}, {"bays": 1, "bay": 2.6, "win": 1}, {"wall": 6.7}], "w": 1.2, "sill": 0.5, "head": 2.45, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.7, "row": [{"wall": 0.5}, {"bays": 1, "bay": 2.6, "win": 1}, {"wall": 6.7}], "w": 1.2, "sill": 0.45, "head": 2.5, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.0, "row": [{"wall": 0.5}, {"bays": 1, "bay": 2.6, "win": 1}, {"wall": 6.7}], "w": 1.2, "sill": 0.4, "head": 2.25, "rec": 0.22, "glass": "hotel", "wall": "common"}
+    ],
+    "N": [{"kind": "blank", "n": 1, "h": 17.7}]
+   }
+  },
+  {
+   "id": "wing_west",
+   "rect": [-11.2, -18.88, -2.1, -8.7],
+   "y0": 0,
+   "y1": 17.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 17.4, "col": "tar"},
+   "cornice": {"h": 0.6, "out": 0.55, "col": "metal", "faces": ["N"]},
+   "faces": {
+    "N": [
+     {
+      "n": 1,
+      "h": 1.65,
+      "row": [{"wall": 0.1}, {"bays": 1, "bay": 1.5, "win": 1}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.35}],
+      "w": 1.045,
+      "sill": 0.3,
+      "head": 1.15,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "brick",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [{"wall": 0.1}, {"bays": 1, "bay": 1.5, "win": 1}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.35}],
+      "w": 1.1,
+      "sill": 0.95,
+      "head": 3.1,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.4, "out": 0.08, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.85,
+      "row": [{"wall": 0.1}, {"bays": 1, "bay": 1.5, "win": 1}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.35}],
+      "w": 1.1,
+      "sill": 0.5,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick"
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [{"wall": 0.1}, {"bays": 1, "bay": 1.5, "win": 1}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.35}],
+      "w": 1.1,
+      "sill": 0.45,
+      "head": 2.5,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "row": [{"wall": 0.1}, {"bays": 1, "bay": 1.5, "win": 1}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 2.35}],
+      "w": 1.1,
+      "sill": 0.4,
+      "head": 2.25,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment"
+     }
+    ],
+    "S": [
+     {"n": 1, "h": 1.65, "row": [{"wall": 0.6}, {"bays": 3, "win": 1}, {"wall": 0.4}], "w": 1.14, "sill": 0.3, "head": 1.15, "rec": 0.2, "glass": "dark", "wall": "common"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 0.6}, {"bays": 3, "win": 1}, {"wall": 0.4}], "w": 1.2, "sill": 0.95, "head": 3.1, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.85, "row": [{"wall": 0.6}, {"bays": 3, "win": 1}, {"wall": 0.4}], "w": 1.2, "sill": 0.5, "head": 2.45, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.7, "row": [{"wall": 0.6}, {"bays": 3, "win": 1}, {"wall": 0.4}], "w": 1.2, "sill": 0.45, "head": 2.5, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.0, "row": [{"wall": 0.6}, {"bays": 3, "win": 1}, {"wall": 0.4}], "w": 1.2, "sill": 0.4, "head": 2.25, "rec": 0.22, "glass": "hotel", "wall": "common"}
+    ]
+   }
+  },
+  {
+   "id": "wing_east",
+   "rect": [-2.1, -18.94, 8.2, -6.6],
+   "y0": 0,
+   "y1": 17.7,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 17.45, "col": "tar"},
+   "cornice": {"h": 0.6, "out": 0.55, "col": "metal", "faces": ["N"]},
+   "faces": {
+    "N": [
+     {
+      "n": 1,
+      "h": 1.65,
+      "row": [{"wall": 0.45}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.9}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.95}],
+      "w": 1.045,
+      "sill": 0.3,
+      "head": 1.15,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "brick",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [{"wall": 0.45}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.9}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.95}],
+      "w": 1.1,
+      "sill": 0.95,
+      "head": 3.1,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.4, "out": 0.08, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.85,
+      "row": [{"wall": 0.45}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.9}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.95}],
+      "w": 1.1,
+      "sill": 0.5,
+      "head": 2.45,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick"
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "row": [{"wall": 0.45}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.9}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.95}],
+      "w": 1.1,
+      "sill": 0.45,
+      "head": 2.5,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment",
+      "course": {"h": 0.3, "out": 0.1, "col": "stone"}
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "row": [{"wall": 0.45}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.9}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 0.5}, {"bays": 1, "bay": 1.5, "win": 1}, {"wall": 1.95}],
+      "w": 1.1,
+      "sill": 0.4,
+      "head": 2.25,
+      "rec": 0.22,
+      "glass": "hotel",
+      "wall": "brick",
+      "arch": "segment"
+     }
+    ],
+    "S": [
+     {"n": 1, "h": 1.65, "row": [{"wall": 0.7}, {"bays": 4, "win": 1}, {"wall": 0.7}], "w": 1.14, "sill": 0.3, "head": 1.15, "rec": 0.2, "glass": "dark", "wall": "common"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 0.7}, {"bays": 4, "win": 1}, {"wall": 0.7}], "w": 1.2, "sill": 0.95, "head": 3.1, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.85, "row": [{"wall": 0.7}, {"bays": 4, "win": 1}, {"wall": 0.7}], "w": 1.2, "sill": 0.5, "head": 2.45, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.7, "row": [{"wall": 0.7}, {"bays": 4, "win": 1}, {"wall": 0.7}], "w": 1.2, "sill": 0.45, "head": 2.5, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.0, "row": [{"wall": 0.7}, {"bays": 4, "win": 1}, {"wall": 0.7}], "w": 1.2, "sill": 0.4, "head": 2.25, "rec": 0.22, "glass": "hotel", "wall": "common"}
+    ],
+    "E": [
+     {"n": 1, "h": 1.65, "row": [{"wall": 1.2}, {"bays": 4, "win": 1}, {"wall": 1.2}], "w": 1.14, "sill": 0.3, "head": 1.15, "rec": 0.2, "glass": "dark", "wall": "common"},
+     {"n": 1, "h": 4.4, "row": [{"wall": 1.2}, {"bays": 4, "win": 1}, {"wall": 1.2}], "w": 1.2, "sill": 0.95, "head": 3.1, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.85, "row": [{"wall": 1.2}, {"bays": 4, "win": 1}, {"wall": 1.2}], "w": 1.2, "sill": 0.5, "head": 2.45, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.7, "row": [{"wall": 1.2}, {"bays": 4, "win": 1}, {"wall": 1.2}], "w": 1.2, "sill": 0.45, "head": 2.5, "rec": 0.22, "glass": "hotel", "wall": "common"},
+     {"n": 1, "h": 3.0, "row": [{"wall": 1.2}, {"bays": 4, "win": 1}, {"wall": 1.2}], "w": 1.2, "sill": 0.4, "head": 2.25, "rec": 0.22, "glass": "hotel", "wall": "common"}
+    ]
+   }
+  },
+  {
+   "id": "tower",
+   "rect": [-25.68, -9.3, -17.3, -1.0],
+   "y0": 0,
+   "y1": 21.8,
+   "wall": "brick",
+   "roof": {"kind": "pyramid", "top": 25.1, "over": 0.3, "col": "slate"},
+   "cornice": {"h": 0.6, "out": 0.55, "col": "metal"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 1.65, "row": [{"bays": 3, "win": 1}], "w": 0.997, "sill": 0.3, "head": 1.15, "rec": 0.1, "glass": "dark", "wall": "brick", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 1, "h": 4.4, "row": [{"bays": 3, "win": 1}], "w": 1.05, "sill": 0.95, "head": 3.1, "rec": 0.1, "glass": "hotel", "wall": "brick", "arch": "segment", "course": {"h": 0.4, "out": 0.08, "col": "stone"}},
+     {"n": 1, "h": 3.85, "row": [{"bays": 3, "win": 1}], "w": 1.05, "sill": 0.5, "head": 2.45, "rec": 0.1, "glass": "hotel", "wall": "brick"},
+     {"n": 1, "h": 3.7, "row": [{"bays": 3, "win": 1}], "w": 1.05, "sill": 0.45, "head": 2.5, "rec": 0.1, "glass": "hotel", "wall": "brick", "arch": "segment", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 1, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.05, "sill": 0.4, "head": 2.25, "rec": 0.1, "glass": "hotel", "wall": "brick", "arch": "segment"},
+     {"kind": "blank", "n": 1, "h": 1.85, "course": {"h": 0.25, "out": 0.12, "col": "stone"}},
+     {"n": 1, "h": 3.1, "row": [{"bays": 3, "win": 2, "w": 0.5, "gap": 0.52}], "sill": 0.1, "head": 1.85, "rec": 0.12, "arch": "round", "glass": "dark"}
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 18.45}, {"n": 1, "h": 3.1, "row": [{"bays": 3, "win": 2, "w": 0.5, "gap": 0.52}], "sill": 0.1, "head": 1.85, "rec": 0.12, "arch": "round", "glass": "dark"}],
+    "N": [{"kind": "blank", "n": 1, "h": 21.8}],
+    "E": [{"kind": "blank", "n": 1, "h": 21.8}]
+   }
+  },
+  {
+   "id": "portal",
+   "rect": [-26.0, -9.15, -25.6, -1.15],
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 6.15, "col": "stone"},
+   "cornice": {"h": 0.35, "out": 0.15, "col": "stone"},
+   "faces": {"W": [{"n": 1, "h": 6.2, "row": [{"bays": 3, "win": 1}], "w": 1.0, "sill": 2.55, "head": 4.7, "rec": 0.2, "glass": "hotel", "arch": "segment"}]}
+  },
+  {
+   "id": "chapel",
+   "rect": [-7.2, -1.2, 7.6, 8.2],
+   "y0": 0,
+   "y1": 13.8,
+   "wall": "common",
+   "roof": {"kind": "gable", "top": 17.0, "ridge": "x", "over": 0.3, "col": "slate"},
+   "faces": {
+    "N": [{"kind": "blank", "n": 1, "h": 5.6}, {"n": 1, "h": 8.2, "row": [{"wall": 0.8}, {"bays": 5, "win": 1}, {"wall": 0.8}], "w": 1.2, "sill": 0.9, "head": 6.3, "rec": 0.25, "arch": "round", "glass": "church"}],
+    "S": [{"kind": "blank", "n": 1, "h": 5.6}, {"n": 1, "h": 8.2, "row": [{"wall": 0.8}, {"bays": 5, "win": 1}, {"wall": 0.8}], "w": 1.2, "sill": 0.9, "head": 6.3, "rec": 0.25, "arch": "round", "glass": "church"}]
+   }
+  },
+  {
+   "id": "apse",
+   "poly": [[7.6, -0.6], [10.6, -0.6], [12.9, 1.6], [12.9, 5.4], [10.6, 7.6], [7.6, 7.6]],
+   "y0": 0,
+   "y1": 12.5,
+   "wall": "common",
+   "roof": {"kind": "cone", "top": 15.0, "over": 0.2, "col": "slate"},
+   "faces": {
+    "1": [{"kind": "blank", "n": 1, "h": 7.0}, {"n": 1, "h": 5.4, "row": [{"bays": 1, "win": 1}], "w": 0.9, "sill": 0.9, "head": 4.2, "arch": "round", "glass": "church"}],
+    "2": [{"kind": "blank", "n": 1, "h": 7.0}, {"n": 1, "h": 5.4, "row": [{"bays": 1, "win": 1}], "w": 0.9, "sill": 0.9, "head": 4.2, "arch": "round", "glass": "church"}],
+    "3": [{"kind": "blank", "n": 1, "h": 7.0}, {"n": 1, "h": 5.4, "row": [{"bays": 1, "win": 1}], "w": 0.9, "sill": 0.9, "head": 4.2, "arch": "round", "glass": "church"}]
+   }
+  },
+  {
+   "id": "sacristy",
+   "rect": [7.6, -3.2, 12.6, -0.6],
+   "y0": 0,
+   "y1": 9.9,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 9.6, "col": "tar"},
+   "faces": {"N": [{"n": 2, "h": 4.6, "row": [{"wall": 0.6}, {"bays": 2, "win": 1}, {"wall": 0.6}], "w": 0.95, "sill": 1.0, "head": 2.9, "glass": "hotel"}], "E": [{"kind": "blank", "n": 1, "h": 9.9}]}
+  },
+  {
+   "id": "link",
+   "rect": [-11.2, 2.4, -7.2, 5.0],
+   "y0": 0,
+   "y1": 13.2,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 12.9, "col": "tar"},
+   "faces": {"N": [{"n": 3, "h": 4.0, "row": [{"bays": 1, "win": 1}], "w": 1.0, "sill": 1.0, "head": 2.9, "glass": "hotel"}], "S": "=N"}
+  },
+  {
+   "id": "rectory",
+   "rect": [-20.0, 9.2, -4.0, 23.8],
+   "y0": 0,
+   "y1": 13.4,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 12.9, "col": "tar"},
+   "cornice": {"h": 0.55, "out": 0.5, "col": "pale_trim", "faces": ["W"]},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 2.6, "row": [{"wall": 1.0}, {"bays": 3, "win": 2, "w": 0.7, "gap": 0.65}, {"wall": 1.0}], "sill": 0.3, "head": 1.4, "glass": "dark", "course": {"h": 0.25, "out": 0.1, "col": "pale_trim"}},
+     {"n": 1, "h": 3.4, "row": [{"wall": 1.0}, {"bays": 3, "win": 2, "w": 0.7, "gap": 0.65}, {"wall": 1.0}], "sill": 0.7, "head": 2.2, "glass": "hotel", "course": {"h": 0.25, "out": 0.1, "col": "pale_trim"}},
+     {"n": 1, "h": 3.6, "row": [{"wall": 1.0}, {"bays": 3, "win": 2, "w": 0.7, "gap": 0.65}, {"wall": 1.0}], "sill": 0.4, "head": 2.5, "glass": "hotel", "course": {"h": 0.25, "out": 0.1, "col": "pale_trim"}},
+     {"n": 1, "h": 3.0, "row": [{"wall": 1.0}, {"bays": 3, "win": 2, "w": 0.7, "gap": 0.65}, {"wall": 1.0}], "sill": 0.95, "head": 2.3, "glass": "hotel"}
+    ],
+    "E": [{"kind": "blank", "n": 1, "h": 2.2}, {"n": 3, "h": 3.4, "row": [{"wall": 1.0}, {"bays": 4, "win": 1}, {"wall": 1.0}], "w": 0.95, "sill": 0.8, "head": 2.4, "glass": "hotel"}],
+    "N": [{"kind": "blank", "n": 1, "h": 13.4}],
+    "S": [{"kind": "blank", "n": 1, "h": 13.4}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "arch", "on": ["portal", "W"], "s": 4.0, "w": 1.9, "y0": 0.5, "y1": 5.0, "form": "flat", "deep": 0.35, "col": "stone", "fill": "door"},
+  {"k": "sign", "text": "HOUSE OF PROVIDENCE", "on": ["tower", "W"], "s": 4.15, "y": 17.6, "h": 0.42, "col": [0.36, 0.2, 0.17], "form": "wall", "lit": "no"},
+  {"k": "cross", "x": -21.5, "z": -5.15, "y": 25.0, "h": 2.6, "col": "copper"},
+  {"k": "stack", "x": -19.6, "z": -18.1, "y0": 17.0, "y1": 20.7, "d0": 1.9, "d1": 1.9, "col": "brick", "square": true, "smoke": "none"},
+  {"k": "stack", "x": -9.4, "z": -18.1, "y0": 16.8, "y1": 20.0, "d0": 1.4, "d1": 1.4, "col": "brick", "square": true, "smoke": "none"},
+  {"k": "stack", "x": -5.0, "z": -18.1, "y0": 16.8, "y1": 20.0, "d0": 1.4, "d1": 1.4, "col": "brick", "square": true, "smoke": "none"},
+  {"k": "stack", "x": 7.1, "z": -12.6, "y0": 17.0, "y1": 21.6, "d0": 1.5, "d1": 1.5, "col": "common", "square": true, "smoke": "none"},
+  {"k": "stack", "x": -7.9, "z": 3.4, "y0": 12.0, "y1": 20.8, "d0": 1.5, "d1": 1.4, "col": "common", "square": false, "smoke": "none"},
+  {"k": "box", "rect": [-11.0, 3.6, -9.2, 5.4], "y0": 12.8, "y1": 19.4, "col": "common"},
+  {"k": "escape", "on": ["front_north", "N"], "s": 6.8, "w": 2.6, "y0": 4.0, "y1": 14.6, "step": 3.7},
+  {"k": "pediment", "on": ["rectory", "W"], "s0": 4.9, "s1": 9.7, "y": 13.3, "h": 1.9, "out": 0.5, "col": "pale_trim"},
+  {"k": "arch", "on": ["rectory", "W"], "s": 7.3, "w": 1.5, "y0": 1.5, "y1": 4.8, "form": "flat", "deep": 0.25, "col": "pale_trim", "fill": "door"},
+  {"k": "box", "rect": [-22.4, 14.9, -20.05, 18.1], "y0": 0, "y1": 1.45, "col": "pale_trim"},
+  {"k": "cross", "x": -20.1, "z": 16.5, "y": 15.1, "h": 1.1, "col": "pale_trim"}
+ ],
+ "description": "Home for working girls of the Franciscan Sisters, daughters of the Sacred Hearts: dark red brick with bands and arch-stones of grey limestone, four storeys over a raised basement round three sides of a court, on Orleans Street a tower one storey higher with six little arched windows and a slate pyramid under a copper cross. In the court, its apse to the 'L', stands the chapel of 1892. Between it and St. Joseph's Church is the three-storey rectory, painted pale like the church. About sixty women lived here in the 1940s.",
+ "sources": [
+  "https://johnamallin.com/project/house-providence-chapel/ (history: opened 1882, the addition with the chapel finished early in 1892, chapel redone in 1947, sold in 1962; the old photograph of the west and north fronts from Elm Street; the front in 2017; the photograph of the church, rectory and house from an upper window about the 1920s, Wheaton Franciscan Sisters)",
+  "https://www.flickr.com/photos/brulelaker/52686089357 (the south wall and the front, about 2023)",
+  "https://www.flickr.com/photos/eridony/5280962028 (the north and west fronts)",
+  "https://www.flickr.com/photos/mercer52/52329296689 (the front)",
+  "https://www.flickr.com/photos/strannik45/5668575994 (from the west, tower and roof)",
+  "https://commons.wikimedia.org/wiki/File:Saint_Joseph_Church,_Chicago,_1913_(NBY_597).jpg (the rectory's front and a corner of the house in 1913)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022, Illinois State Geological Survey)",
+  "Cook County air photographs of 1938-39, 1988 and 2018 (the same survey)",
+  "OpenStreetMap ways 210679268 (outline) and 210717481 (the parish hall on the rectory's lot)",
+  "Cook County assessor (1891)"
+ ],
+ "measured": [
+  "roofs 17.0-17.6 m, the tower's cornice 21.8 and the top of its roof 25.1 m, the chapel's eaves 13.8 and ridge 17.0 m, apse 12.5-14.4 m, sacristy 9.9 m, the link 13.0 m, the chapel's chimney (lidar)",
+  "counted: nine windows a storey on Orleans Street, three of them in the tower, six small arched ones in its top storey; eleven a storey on the north wall (one, the big chimney breast, one, two, one, two, four); one on each floor of the south wall",
+  "storeys and windows' heads and sills, the chimneys of the north wall and their heights from the old photograph, its camera solved on the lidar (within about 0.4 m)",
+  "the rectory: 13.4 m to its cornice, 14.6 m wide, three storeys over a high basement, three bays of paired windows, a small pediment: from the photograph of the 1920s, its camera solved on the church and the house (within about 0.7 m)"
+ ],
+ "estimated": ["the rectory's depth, 16 m, from the lighter patch in the church's shadow on the photograph of 1938", "colours of the sooted brick"],
+ "assumed": [
+  "the walls to the court and to the 'L', the chapel's and the apse's windows, by rule: no photograph shows them",
+  "the four chimneys of the north side still standing in 1950 (only stumps today)",
+  "the rectory still standing in 1950: the parish hall that took its place looks of a piece with the church's new front of 1956"
+ ],
+ "since_1950": "the parish hall between the house and the church, the lift house on the tower's north-east corner, a small gabled shed and a low flat one east of the chapel (x 11.6..23.5, z 1.3..8.7): not on the photograph of 1938 and left out",
+ "later": [210717481],
+ "seen": "from the 'L' at the Church Curve, both ways: the east end of the north wing almost touching the structure, the court with the chapel's apse and roof, the tower behind; from Chicago Avenue over the low lots before it",
+ "special": [
+  "the north wing truly runs to x 12.8, 38.3 m along the wall; its north-east corner stood 2.8 m from the middle of the outermost track. In the game that track lies about 3.7 m farther west than it did (at z -19 its middle is at x 11.7, inside the building), so the wing is drawn 4.6 m short (east wall at x 8.2) to keep 3 m. If the tracks are ever moved, put the east wall back to 12.8, windows at 2.2, 4.7, 7.7 and 10.4 on the north wall and the chimney at x 11.4",
+  "why the tracks look too far west here: the outer girders of the old four-track structure still stand (2018 photograph) at x 15.1 and 28.8 where z is -19; the two tracks of today, which the game's two eastern tracks match, are the MIDDLE two of the four, so the real outer ones were at x 15.9 and 27.7, not 15.5 and 11.7",
+  "specs/st_josephs_orleans_street.church.json lists way 210679268 under \"later\": that is this house, which did stand in 1950; this file draws it, so its own outline of today should indeed be left out",
+  "the corbel table of brick teeth under the metal cornices, sunk panels of brick between the second and third storeys' windows, a band of limestone at the springing of every row of arches"
+ ]
+}

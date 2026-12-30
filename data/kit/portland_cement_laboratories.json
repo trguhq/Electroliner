@@ -1,0 +1,232 @@
+{
+ "slug": "portland_cement_laboratories",
+ "class": "stand-in",
+ "name": "Portland Cement Association Research Laboratories",
+ "name_today": "the CTLGroup's former buildings, standing in 2023",
+ "address": "5420 Old Orchard Road (then Harrison Street), Skokie",
+ "lat": 42.0635,
+ "lon": -87.7621,
+ "turn": 0.0,
+ "coord_basis": "the 2022 lidar surface",
+ "year": 1950,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 12.2,
+ "colours": {"concrete": [0.74, 0.7, 0.6], "trim": [0.8, 0.77, 0.69], "roof": [0.62, 0.61, 0.58], "steel": [0.7, 0.71, 0.72]},
+ "masses": [
+  {
+   "id": "south_range",
+   "rect": [-51.5, 26.2, 18.5, 40.0],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 8.4, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "S": [{"n": 2, "h": 4.0, "row": [{"bays": 19, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "N": [{"n": 2, "h": 4.0, "row": [{"bays": 19, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.5}]
+   }
+  },
+  {
+   "id": "west_end",
+   "rect": [-61.0, 25.6, -51.5, 39.4],
+   "y0": 0,
+   "y1": 7.9,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 7.8, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "S": [{"kind": "blank", "n": 1, "h": 4.0}, {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.2, "head": 2.7, "rec": 0.12, "glass": "office"}],
+    "N": "=S",
+    "W": [{"kind": "blank", "n": 1, "h": 4.0}, {"n": 1, "h": 3.9, "row": [{"wall": 0.6}, {"bays": 3, "win": 2}, {"wall": 0.6}], "w": 1.25, "gap": 0.08, "sill": 1.2, "head": 2.7, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 7.9}]
+   }
+  },
+  {
+   "id": "east_end",
+   "rect": [18.5, 25.9, 27.6, 39.2],
+   "y0": 0,
+   "y1": 8.0,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 7.9, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "S": [{"kind": "blank", "n": 1, "h": 4.0}, {"n": 1, "h": 4.0, "row": [{"bays": 2, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.2, "head": 2.7, "rec": 0.12, "glass": "office"}],
+    "N": "=S",
+    "E": [{"kind": "blank", "n": 1, "h": 4.0}, {"n": 1, "h": 4.0, "row": [{"wall": 0.6}, {"bays": 3, "win": 2}, {"wall": 0.6}], "w": 1.25, "gap": 0.08, "sill": 1.2, "head": 2.7, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.0}]
+   }
+  },
+  {
+   "id": "west_range",
+   "rect": [-51.5, -3.0, -37.5, 26.2],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 8.4, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "W": [{"n": 2, "h": 4.0, "row": [{"bays": 8, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "E": [{"n": 2, "h": 4.0, "row": [{"bays": 8, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "N": [{"n": 2, "h": 4.0, "row": [{"bays": 4, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.5}]
+   }
+  },
+  {
+   "id": "middle",
+   "rect": [-37.5, 1.0, -6.0, 13.6],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 8.4, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {"N": [{"n": 2, "h": 4.0, "row": [{"bays": 3, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}], "*": [{"kind": "blank", "n": 1, "h": 8.5}]}
+  },
+  {
+   "id": "core",
+   "rect": [-24.5, 13.6, -6.9, 26.2],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 8.4, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {"W": [{"n": 2, "h": 4.0, "row": [{"bays": 4, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}], "*": [{"kind": "blank", "n": 1, "h": 8.5}]}
+  },
+  {
+   "id": "east_block",
+   "rect": [-6.0, 5.0, 18.5, 16.6],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 8.4, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "N": [{"n": 2, "h": 4.0, "row": [{"bays": 7, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "E": [{"n": 2, "h": 4.0, "row": [{"bays": 3, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.5}]
+   }
+  },
+  {
+   "id": "east_block_b",
+   "rect": [4.0, 16.6, 18.5, 26.2],
+   "y0": 0,
+   "y1": 8.5,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 8.4, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "E": [{"n": 2, "h": 4.0, "row": [{"bays": 3, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "W": [{"n": 2, "h": 4.0, "row": [{"bays": 3, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.5}]
+   }
+  },
+  {
+   "id": "testing_bay",
+   "rect": [-24.8, 0.2, -6.4, 13.8],
+   "y0": 0,
+   "y1": 12.2,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 12.0, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "N": [
+     {"kind": "garage", "n": 1, "h": 4.5, "row": [{"wall": 6.6}, {"bays": 1, "bay": 5.2, "win": 1}, {"wall": 6.6}]},
+     {"n": 2, "h": 3.6, "row": [{"bays": 5, "win": 1}], "w": 1.4, "sill": 0.8, "head": 2.8, "rec": 0.12, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 12.2}]
+   }
+  },
+  {
+   "id": "entrance",
+   "rect": [-38.0, 31.0, -24.6, 42.2],
+   "y0": 0,
+   "y1": 11.8,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 11.6, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "S": [
+     {"n": 1, "h": 4.0, "row": [{"wall": 0.8}, {"bays": 1, "bay": 8.0, "win": 5, "w": 1.4, "gap": 0.1}, {"wall": 4.6}], "sill": 0.4, "head": 3.2, "rec": 0.4, "glass": "office"},
+     {"kind": "blank", "n": 1, "h": 5.0},
+     {"n": 1, "h": 2.6, "row": [{"wall": 1.2}, {"bays": 1, "bay": 6.6, "win": 4, "w": 1.4, "gap": 0.1}, {"wall": 5.6}], "sill": 0.6, "head": 1.8, "rec": 0.12, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 11.8}]
+   }
+  },
+  {
+   "id": "north_arm",
+   "rect": [-51.4, -35.8, -37.4, -3.0],
+   "y0": 0,
+   "y1": 4.9,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 4.8, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "W": [{"n": 1, "h": 4.8, "row": [{"bays": 9, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "E": [{"n": 1, "h": 4.8, "row": [{"bays": 9, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "*": [{"kind": "blank", "n": 1, "h": 4.9}]
+   }
+  },
+  {
+   "id": "stores",
+   "rect": [-51.4, -68.0, 5.4, -35.8],
+   "y0": 0,
+   "y1": 4.9,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 4.8, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "W": [{"n": 1, "h": 4.8, "row": [{"bays": 9, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "N": [{"n": 1, "h": 4.8, "row": [{"bays": 16, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "S": [{"n": 1, "h": 4.8, "row": [{"bays": 16, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}],
+    "E": [{"n": 1, "h": 4.8, "row": [{"bays": 9, "win": 2}], "w": 1.25, "gap": 0.08, "sill": 1.35, "head": 2.85, "rec": 0.12, "glass": "office"}]
+   }
+  },
+  {
+   "id": "stores_high_bay",
+   "rect": [-25.0, -68.2, -12.4, -35.6],
+   "y0": 0,
+   "y1": 10.7,
+   "wall": "concrete",
+   "roof": {"kind": "flat", "deck": 10.5, "col": "roof"},
+   "cornice": {"h": 0.3, "out": 0.9, "col": "trim"},
+   "faces": {
+    "S": [
+     {"kind": "garage", "n": 1, "h": 4.4, "row": [{"wall": 4.6}, {"bays": 1, "bay": 3.6, "win": 1}, {"wall": 4.4}]},
+     {"n": 1, "h": 3.4, "row": [{"wall": 4.6}, {"bays": 1, "bay": 3.6, "win": 2, "w": 1.6, "gap": 0.1}, {"wall": 4.4}], "sill": 0.4, "head": 2.9, "rec": 0.12, "glass": "office"},
+     {"n": 1, "h": 2.4, "row": [{"bays": 6, "win": 1}], "w": 1.4, "sill": 0.6, "head": 1.8, "rec": 0.12, "glass": "office"}
+    ],
+    "N": "=S",
+    "E": [{"kind": "blank", "n": 1, "h": 7.8}, {"n": 1, "h": 2.4, "row": [{"bays": 14, "win": 1}], "w": 1.4, "sill": 0.6, "head": 1.8, "rec": 0.12, "glass": "office"}],
+    "W": "=E"
+   }
+  }
+ ],
+ "things": [
+  {"k": "canopy", "on": ["entrance", "S"], "s0": 0.4, "s1": 9.0, "y": 3.6, "out": 2.2, "col": "trim"},
+  {"k": "arch", "on": ["entrance", "S"], "s": 11.3, "w": 1.7, "y0": 1.0, "y1": 10.8, "form": "flat", "deep": 0.2, "col": "trim", "fill": "glass"},
+  {"k": "sign", "text": "PORTLAND CEMENT ASSOCIATION", "on": ["entrance", "S"], "s": 4.9, "y": 6.4, "h": 0.42, "col": "steel", "form": "wall", "lit": "no"},
+  {"k": "stack", "x": -1.5, "z": -52.0, "y0": 4.8, "y1": 10.5, "d0": 0.7, "d1": 0.7, "col": "steel"}
+ ],
+ "description": "The cement industry's own laboratories, dedicated on 8 June 1950 and built of nothing but concrete by Carr & Wright: two low storeys of cream precast slabs with long bands of windows under thin standing-out roofs, a taller blank entrance block with a tall strip of glass, and behind it the high bay of the million-pound testing machine. A one-storey range links it to the materials stores with a high bay of their own.",
+ "sources": [
+  "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-2.pdf (HIBS CK-2023-2: text, photographs of 2023, the architects' plans of 1 April 1948)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "1988 air photograph (IL_CUA_1988)"
+ ],
+ "measured": [
+  "89 x 55 m as the report has it; ranges 8.5 m high, ends 7.9, entrance block 11.8, testing bay 12.0-12.5, link and stores 4.9, stores' high bay 10.6 m (lidar)",
+  "the entrance block's glass strip, canopy and window band, and the bands on the ends and the high bays, from the report's photographs"
+ ],
+ "estimated": ["the number of windows in each band: groups of two to every 3.6 m"],
+ "assumed": ["lighter and cleaner in 1950 than in 2023"],
+ "since_1950": "the Structures Laboratory (176 x 58 ft, 1956-58: the scan's 'second building', it was not there in 1950), the Fire Research Center of 1958, the administration building of 1967-68 and the long shed at the north are left out",
+ "later": [183772109],
+ "seen": "from the train 180 m to the east across open prairie, just north of the crossing: the east end and the long low north side, the two high bays standing up",
+ "special": [
+  "the walls between the window groups are of upright fluted panels",
+  "the name stands on the entrance wall in three lines of raised steel letters, PORTLAND / CEMENT / ASSOCIATION",
+  "the second building of the scan's list is of 1956-58 and must not be drawn"
+ ]
+}

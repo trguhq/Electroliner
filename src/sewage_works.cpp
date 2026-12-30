@@ -19,6 +19,7 @@
 // (its machines ran round the clock) and a few elsewhere (an opaque vertex's alpha is a lamp's threshold, gfx.h).
 #include "skyline.h"
 #include "lettering.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -393,6 +394,7 @@ void service_building(MeshBuilder& mb) {
     const double cu = 2.5, cv = -21.0, HC = 53.0, R0 = 2.4, R1 = 1.4, HT = HC - 2.6;
     const double rr[7] = {R0 + 0.1, R0, R1, R1 + 0.12, R1 + 0.12, R1 + 0.3, R1 + 0.3}, yy[7] = {FY, 1.0, HT, HT + 0.1, HT + 1.2, HT + 1.7, HC};
     lathe(mb, cu, cv, rr, yy, 7, CLOSE ? 16 : 8, scale(BRICK, 1.06));
+    smoke_from(P(cu, cv, HC), R1, SMOKE_POWER);
     if (CLOSE) {
         const double ct[2] = {R1 + 0.05, R1 + 0.05}, cy[2] = {HC - 0.02, HC}; lathe(mb, cu, cv, ct, cy, 2, 10, Col{18, 17, 16, 255});
         // SANITARY DISTRICT in pale brick, one letter under another over 23 m of its upper half; both photographs of 1927,

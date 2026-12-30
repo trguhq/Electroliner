@@ -1,0 +1,164 @@
+{
+ "slug": "old_dearborn_bank",
+ "class": "detailed",
+ "name": "Old Dearborn Bank Building",
+ "name_today": "203 North Wabash (Virgin Hotel)",
+ "address": "203 North Wabash Avenue, north-east corner of Lake Street",
+ "lat": 41.8860647,
+ "lon": -87.6260287,
+ "turn": 0.59,
+ "coord_basis": "OpenStreetMap way 147397545: the middle of today's outline (14.4 by 43.0 m)",
+ "year": 1928,
+ "demolished": null,
+ "storeys": 24,
+ "height_m": 95.4,
+ "colours": {"brick": [0.52, 0.43, 0.3], "terra": [0.55, 0.52, 0.45], "panels": [0.45, 0.39, 0.3], "metal": [0.17, 0.145, 0.11]},
+ "masses": [
+  {"id": "main", "poly": [[-7.2, -21.5], [7.2, -21.5], [7.2, 21.5], [3.55, 21.5], [3.55, 21.4], [-3.55, 21.4], [-3.55, 21.5], [-7.2, 21.5], [-7.2, 14.65], [-7.1, 14.65], [-7.1, -14.65], [-7.2, -14.65]], "y0": 0, "y1": 86.77, "wall": "brick", "roof": {"kind": "flat", "deck": 85.3},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 5.2, "wall": "terra"},
+       {"n": 2, "h": 3.75, "row": [{"wall": 0.85}, {"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}, {"bays": 1, "bay": 7.1, "win": 3, "w": 1.5, "gap": 0.65}, {"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}, {"wall": 0.85}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 21, "h": 3.32, "row": [{"wall": 0.85}, {"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}, {"bays": 1, "bay": 7.1, "win": 3, "w": 1.5, "gap": 0.65}, {"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}, {"wall": 0.85}], "sill": 0.85, "head": 2.6, "rec": 0.25, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 22.0, "wall": "brick"},
+       {"n": 19, "h": 3.315, "row": [{"wall": 1.0}, {"bays": 2, "bay": 2.92, "win": 1, "w": 1.5}, {"wall": 9.5}, {"bays": 3, "bay": 3.4, "win": 1, "w": 1.5}, {"wall": 9.5}, {"bays": 2, "bay": 2.92, "win": 1, "w": 1.5}, {"wall": 1.0}], "sill": 0.85, "head": 2.6, "rec": 0.2, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "2": [
+       {"n": 1, "h": 5.2, "row": [{"bays": 1}], "kind": "shops", "sill": 0.6, "head": 3.9, "wall": "terra"},
+       {"n": 2, "h": 3.75, "row": [{"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}, {"wall": 0.85}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 21, "h": 3.32, "row": [{"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}, {"wall": 0.85}], "sill": 0.85, "head": 2.6, "rec": 0.25, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "4": [
+       {"n": 1, "h": 5.2, "row": [{"bays": 1}], "kind": "shops", "door": [], "sill": 0.5, "head": 4.1, "wall": "terra", "pier": 1.5},
+       {"n": 2, "h": 3.75, "row": [{"bays": 1, "win": 3, "w": 1.25, "gap": 0.18}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 16, "h": 3.32, "row": [{"bays": 1, "bay": 7.1, "win": 3, "w": 1.5, "gap": 0.65}], "sill": 0.75, "head": 2.6, "rec": 0.3, "wall": "brick", "span": "panels"},
+       {"n": 5, "h": 3.32, "row": [{"bays": 1, "bay": 7.1, "win": 3, "w": 1.5, "gap": 0.65}], "sill": 0.75, "head": 2.6, "rec": 0.3, "wall": "brick", "span": "terra"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "6": [
+       {"n": 1, "h": 5.2, "row": [{"bays": 1}], "kind": "shops", "sill": 0.6, "head": 3.9, "wall": "terra"},
+       {"n": 2, "h": 3.75, "row": [{"wall": 0.85}, {"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 21, "h": 3.32, "row": [{"wall": 0.85}, {"bays": 1, "bay": 2.8, "win": 1, "w": 1.5}], "sill": 0.85, "head": 2.6, "rec": 0.25, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "7": [
+       {"n": 1, "h": 5.2, "row": [{"bays": 1}], "kind": "shops", "sill": 0.6, "head": 3.9, "wall": "terra"},
+       {"n": 2, "h": 3.75, "row": [{"bays": 2, "bay": 2.92, "win": 1, "w": 1.5}, {"wall": 1.0}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 21, "h": 3.32, "row": [{"bays": 2, "bay": 2.92, "win": 1, "w": 1.5}, {"wall": 1.0}], "sill": 0.85, "head": 2.6, "rec": 0.25, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "9": [
+       {"n": 1, "h": 5.2, "row": [{"bays": 5}], "kind": "shops", "door": [4], "sill": 0.5, "head": 4.1, "wall": "terra", "pier": 1.5},
+       {"n": 2, "h": 3.75, "row": [{"bays": 5, "win": 3, "w": 1.25, "gap": 0.18}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 16, "h": 3.32, "row": [{"bays": 5, "bay": 5.86, "win": 2, "w": 1.6, "gap": 0.95}], "sill": 0.75, "head": 2.6, "rec": 0.3, "wall": "brick", "span": "panels"},
+       {"n": 5, "h": 3.32, "row": [{"bays": 5, "bay": 5.86, "win": 2, "w": 1.6, "gap": 0.95}], "sill": 0.75, "head": 2.6, "rec": 0.3, "wall": "brick", "span": "terra"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "11": [
+       {"n": 1, "h": 5.2, "row": [{"bays": 1}], "kind": "shops", "sill": 0.6, "head": 3.9, "wall": "terra"},
+       {"n": 2, "h": 3.75, "row": [{"wall": 1.0}, {"bays": 2, "bay": 2.92, "win": 1, "w": 1.5}], "sill": 0.45, "head": 3.2, "rec": 0.35, "wall": "terra", "span": "metal"},
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "terra", "course": {"h": 0.35, "out": 0.2, "col": "terra"}},
+       {"n": 21, "h": 3.32, "row": [{"wall": 1.0}, {"bays": 2, "bay": 2.92, "win": 1, "w": 1.5}], "sill": 0.85, "head": 2.6, "rec": 0.25, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 1.75, "wall": "terra"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 86.7}
+     ],
+     "5": "=3",
+     "8": "=3",
+     "10": "=3"
+   }},
+  {"id": "house_1", "rect": [-3.15, -15.5, 7.1, 14.7], "y0": 85.3, "y1": 90.2, "wall": "brick", "roof": {"kind": "flat", "deck": 89.4}, "cornice": {"h": 0.5, "out": 0.12, "col": "terra"},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.9}
+     ]
+   }},
+  {"id": "house_2", "rect": [0.85, -9.8, 7.0, 8.9], "y0": 89.4, "y1": 93.5, "wall": "brick", "roof": {"kind": "flat", "deck": 92.8}, "cornice": {"h": 0.5, "out": 0.12, "col": "terra"},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.1}
+     ]
+   }},
+  {"id": "house_3", "rect": [2.9, -8.5, 6.9, 6.0], "y0": 92.8, "y1": 95.4, "wall": "brick", "roof": {"kind": "flat", "deck": 94.4}, "cornice": {"h": 0.4, "out": 0.1, "col": "terra"},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 2.6}
+     ]
+   }}
+ ],
+ "things": [
+  {"k": "panel", "on": ["main", "9"], "s0": 0.83, "s1": 5.03, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 0.83, "s1": 5.03, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 2.53, "s1": 3.33, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "9"], "s0": 0.63, "s1": 5.23, "y": 86.75, "h": 0.8, "out": 0.05, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 6.69, "s1": 10.89, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 6.69, "s1": 10.89, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 8.39, "s1": 9.19, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "9"], "s0": 6.49, "s1": 11.09, "y": 86.75, "h": 0.8, "out": 0.05, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 12.55, "s1": 16.75, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 12.55, "s1": 16.75, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 14.25, "s1": 15.05, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "9"], "s0": 12.35, "s1": 16.95, "y": 86.75, "h": 0.8, "out": 0.05, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 18.41, "s1": 22.61, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 18.41, "s1": 22.61, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 20.11, "s1": 20.91, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "9"], "s0": 18.21, "s1": 22.81, "y": 86.75, "h": 0.8, "out": 0.05, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 24.27, "s1": 28.47, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 24.27, "s1": 28.47, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "9"], "s0": 25.97, "s1": 26.77, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "9"], "s0": 24.07, "s1": 28.67, "y": 86.75, "h": 0.8, "out": 0.05, "col": "terra"},
+  {"k": "panel", "on": ["main", "4"], "s0": 0.35, "s1": 6.75, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "4"], "s0": 0.35, "s1": 6.75, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "4"], "s0": 2.12, "s1": 2.82, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "panel", "on": ["main", "4"], "s0": 4.28, "s1": 4.97, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "4"], "s0": 0.15, "s1": 6.95, "y": 86.75, "h": 0.9, "out": 0.05, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 4.0, "s1": 10.4, "y0": 68.0, "y1": 69.35, "out": 0.9, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 4.0, "s1": 10.4, "y0": 13.2, "y1": 15.1, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 5.78, "s1": 6.47, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "panel", "on": ["main", "0"], "s0": 7.93, "s1": 8.62, "y0": 71.5, "y1": 88.2, "out": 0.4, "col": "terra"},
+  {"k": "pediment", "on": ["main", "0"], "s0": 3.8, "s1": 10.6, "y": 86.75, "h": 0.9, "out": 0.05, "col": "terra"},
+  {"k": "canopy", "on": ["main", "9"], "s0": 24.2, "s1": 28.5, "y": 4.3, "out": 1.6, "col": "metal"},
+  {"k": "flagpole", "x": 5.0, "z": -1.0, "y": 94.4, "h": 9.0}
+ ],
+ "description": "C. W. and George L. Rapp's only office tower in the city, of 1928: a slim slab of tan brick, 14 windows long and 5 wide, on a grey terra-cotta base that held the bank. The spandrels, two rows of little balconies and a jagged parapet with griffins are terra cotta; three stepped roof houses crown it. It faces the 'L' curve at Lake and Wabash.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/OldDearbornBank.pdf (size 48 by 140 feet, 24 storeys, bays, materials, the 1928 rendering, photographs of 1928 and 2003, plan)",
+  "http://chicagodesignslinger.blogspot.com/2015/02/203-north-wabash-old-dearborn-bank.html (three photographs: the shaft from Lake and Wabash, the parapet, a balcony)",
+  "https://commons.wikimedia.org/wiki/File:Curve_at_Wabash_Ave._and_Lake_St._-_Union_Elevated_Railroad,_Union_Loop,_Wells,_Van_Buren,_Lake_Streets_and_Wabash_Avenue,_Chicago,_Cook_County,_IL_HAER_ILL,16-CHIG,108-14.tif (the base beside the 'L')",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (roof, parapet and roof houses)"
+ ],
+ "measured": [
+  "roof 85.3 m, parapet 86.4 to 86.8 m, roof houses 89.4, 92.8 and 94.4 m over the Lake Street sidewalk (181.2 m NAVD88; lidar 2022); outline from the map",
+  "24 storeys: three in the base, sixteen plain (4 to 19), five ornate (20 to 24) (report, and counted on the 1928 rendering)",
+  "Wabash Avenue front: two single windows, five recessed bays of pairs, two single windows; Lake Street front one, three, one (counted on the rendering and the photographs)",
+  "floors 4 to 24 are 3.32 m each and the base 15.3 m (scaled on the rendering's corner, from the lidar's roof height)"
+ ],
+ "estimated": [
+  "bay and window widths, from the photographs",
+  "griffin tops about 88.2 m"
+ ],
+ "assumed": [
+  "windows of the east wall by rule; the report says the ornament runs round the north and east sides too",
+  "shop fronts",
+  "flagpole as in the 1928 rendering"
+ ],
+ "since_1950": "hotel fittings on the roof; the balconies of the 20th floor boxed in sheet metal",
+ "later": [147397542, 148544835, 148544834, 124865486],
+ "seen": "south and west fronts from the 'L' as it turns between Wabash Avenue and Lake Street",
+ "special": [
+  "the parapet is a row of low gables between square panels, a rope-turned pilaster with a griffin in the middle of each bay",
+  "balconies at the fourth and twentieth floors stand on brackets carved as heads"
+ ]
+}

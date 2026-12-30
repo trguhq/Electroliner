@@ -1,0 +1,139 @@
+{
+ "slug": "welch_scientific",
+ "class": "stand-in",
+ "name": "W. M. Welch Manufacturing Company",
+ "name_today": "US Storage Centers",
+ "address": "1515 N. Sedgwick Street, through to 1516 N. Orleans Street",
+ "lat": 41.909818,
+ "lon": -87.638058,
+ "turn": 1.2,
+ "coord_basis": "OpenStreetMap way 210686241, only its part between z -10 and 20 (the south two lots); the 2022 lidar agrees with it to 0.5 m",
+ "year": 1906,
+ "demolished": null,
+ "storeys": 4,
+ "height_m": 31.3,
+ "colours": {"brown": [0.34, 0.21, 0.17], "red": [0.42, 0.25, 0.2], "common": [0.46, 0.39, 0.32], "stone": [0.57, 0.54, 0.47], "tar": [0.23, 0.23, 0.23], "gravel": [0.5, 0.49, 0.46], "tank": [0.33, 0.28, 0.23]},
+ "masses": [
+  {
+   "id": "sedgwick_half",
+   "rect": [-30.4, -10.1, 0.0, 12.9],
+   "y0": 0,
+   "y1": 15.6,
+   "wall": "brown",
+   "roof": {"kind": "flat", "deck": 14.5, "col": "gravel"},
+   "cornice": {"h": 0.2, "out": 0.06, "col": "stone", "faces": ["W"]},
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 4.5,
+      "row": [{"wall": 0.75}, {"bays": 1, "bay": 2.5, "win": 0}, {"wall": 1.15}, {"bays": 4, "bay": 4.5, "win": 4, "w": 0.88, "gap": 0.12}, {"wall": 0.6}],
+      "sill": 1.95,
+      "head": 4.15,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "brown"
+     },
+     {
+      "n": 3,
+      "h": 3.45,
+      "row": [{"wall": 0.75}, {"bays": 1, "bay": 2.5, "win": 1, "w": 1.9}, {"wall": 1.15}, {"bays": 4, "bay": 4.5, "win": 4, "w": 0.88, "gap": 0.12}, {"wall": 0.6}],
+      "sill": 1.1,
+      "head": 3.3,
+      "rec": 0.2,
+      "glass": "office",
+      "wall": "brown"
+     }
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 15.6, "wall": "common"}],
+    "N": [{"kind": "blank", "n": 1, "h": 15.6, "wall": "common"}],
+    "E": [{"kind": "blank", "n": 1, "h": 15.6, "wall": "common"}]
+   }
+  },
+  {
+   "id": "orleans_half",
+   "rect": [0.0, -10.0, 31.0, 12.9],
+   "y0": 0,
+   "y1": 15.4,
+   "wall": "red",
+   "roof": {"kind": "flat", "deck": 14.6, "col": "gravel"},
+   "faces": {
+    "E": [
+     {"kind": "blank", "n": 1, "h": 3.3, "wall": "red"},
+     {"n": 1, "h": 3.45, "row": [{"wall": 0.6}, {"bays": 3, "win": 4, "w": 0.95, "gap": 0.6}, {"wall": 0.6}], "sill": 0.65, "head": 2.85, "arch": "segment", "glass": "office", "rec": 0.2, "wall": "red"},
+     {"n": 1, "h": 3.65, "row": [{"wall": 0.6}, {"bays": 3, "win": 4, "w": 0.95, "gap": 0.6}, {"wall": 0.6}], "sill": 0.4, "head": 2.85, "arch": "segment", "glass": "office", "rec": 0.2, "wall": "red"},
+     {"n": 1, "h": 3.9, "row": [{"wall": 0.6}, {"bays": 3, "win": 2, "w": 2.35, "gap": 0.8}, {"wall": 0.6}], "sill": 0.55, "head": 3.1, "glass": "loft", "rec": 0.2, "wall": "red"}
+    ],
+    "N": [{"kind": "blank", "n": 1, "h": 15.4, "wall": "common"}],
+    "S": [{"kind": "blank", "n": 1, "h": 15.4, "wall": "common"}]
+   }
+  },
+  {
+   "id": "orleans_south",
+   "rect": [0.1, 12.9, 30.95, 20.3],
+   "y0": 0,
+   "y1": 15.5,
+   "wall": "red",
+   "roof": {"kind": "flat", "deck": 14.7, "col": "tar"},
+   "faces": {
+    "E": [
+     {"kind": "blank", "n": 1, "h": 3.3, "wall": "red"},
+     {"n": 1, "h": 3.45, "row": [{"wall": 0.7}, {"bays": 1, "win": 3, "w": 0.95, "gap": 0.8}, {"wall": 0.7}], "sill": 0.65, "head": 2.85, "arch": "segment", "glass": "office", "rec": 0.2, "wall": "red"},
+     {"n": 1, "h": 3.65, "row": [{"wall": 0.7}, {"bays": 1, "win": 3, "w": 0.95, "gap": 0.8}, {"wall": 0.7}], "sill": 0.4, "head": 2.85, "arch": "segment", "glass": "office", "rec": 0.2, "wall": "red"},
+     {"n": 1, "h": 3.9, "row": [{"wall": 0.7}, {"bays": 1, "win": 2, "w": 2.2, "gap": 0.7}, {"wall": 0.7}], "sill": 0.55, "head": 3.1, "glass": "loft", "rec": 0.2, "wall": "red"}
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 15.5, "wall": "common"}],
+    "W": [{"kind": "blank", "n": 1, "h": 3.3, "wall": "common"}, {"n": 3, "h": 3.6, "row": [{"wall": 1.0}, {"bays": 2, "win": 1}, {"wall": 1.0}], "w": 1.1, "sill": 0.8, "head": 2.8, "glass": "office", "wall": "common"}]
+   }
+  },
+  {"id": "stair_house", "rect": [-5.8, -10.05, 1.1, -4.6], "y0": 14.4, "y1": 17.9, "wall": "common", "roof": {"kind": "flat", "deck": 17.6, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.5}]}}
+ ],
+ "things": [
+  {"k": "tank", "x": -3.3, "z": -7.3, "y0": 17.6, "legs": 7.8, "d": 4.8, "h": 4.7, "col": "tank"},
+  {"k": "arch", "on": ["sedgwick_half", "W"], "s": 2.0, "w": 1.8, "y0": 0.5, "y1": 3.2, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "escape", "on": ["orleans_half", "E"], "s": 11.5, "w": 3.0, "y0": 3.6, "y1": 14.0, "step": 3.6},
+  {"k": "arch", "on": ["orleans_half", "E"], "s": 22.0, "w": 1.1, "y0": 0.2, "y1": 2.5, "form": "flat", "deep": 0.2, "col": "red", "fill": "door"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 0.02, "s1": 0.67, "y0": 0, "y1": 15.75, "out": 0.16, "col": "brown"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 0.0, "s1": 0.73, "y0": 15.0, "y1": 15.95, "out": 0.2, "col": "stone"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 3.23, "s1": 3.87, "y0": 0, "y1": 15.75, "out": 0.16, "col": "brown"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 3.17, "s1": 3.93, "y0": 15.0, "y1": 15.95, "out": 0.2, "col": "stone"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 7.83, "s1": 8.47, "y0": 0, "y1": 15.75, "out": 0.16, "col": "brown"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 7.77, "s1": 8.53, "y0": 15.0, "y1": 15.95, "out": 0.2, "col": "stone"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 12.33, "s1": 12.97, "y0": 0, "y1": 15.75, "out": 0.16, "col": "brown"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 12.27, "s1": 13.03, "y0": 15.0, "y1": 15.95, "out": 0.2, "col": "stone"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 16.83, "s1": 17.47, "y0": 0, "y1": 15.75, "out": 0.16, "col": "brown"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 16.77, "s1": 17.53, "y0": 15.0, "y1": 15.95, "out": 0.2, "col": "stone"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 22.18, "s1": 22.82, "y0": 0, "y1": 15.75, "out": 0.16, "col": "brown"},
+  {"k": "panel", "on": ["sedgwick_half", "W"], "s0": 22.12, "s1": 22.88, "y0": 15.0, "y1": 15.95, "out": 0.2, "col": "stone"}
+ ],
+ "description": "Works of W. M. Welch, makers of scientific instruments for schools and laboratories: four storeys of brick running through the block from Sedgwick to Orleans Street under one long flat roof, the largest in the elbow where the 'L' turns west into North Avenue. On Sedgwick a front of the 1920s in dark brown brick with stone-capped piers and wide windows; on Orleans, towards the train, the plainer older half with rows of arched windows and a fire escape; a wooden water tank on steel legs over the stairs in the middle.",
+ "sources": [
+  "https://www.flickr.com/photos/brulelaker/50206963748, 50207490946, 50207768832 (the Sedgwick front and its doorway; 'W.M. Welch Manufacturing Company moved to 1515 N. Sedgwick St. in 1906 ... now a self-storage facility')",
+  "https://www.madeinchicagomuseum.com/single-post/welch-scientific-co/ (the firm and its address)",
+  "https://www.selfstorage.com/self-storage/illinois/chicago/us-storage-centers-chicago-orleans-224598/ (pictures of the Orleans front from the street and of the roofs from above, with the tank's steel frame still standing)",
+  "Cook County air photograph of 1938-39: the same roofs, displaced by the lean of a four-storey building",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "OpenStreetMap way 210686241",
+  "city building footprints (1516 N. Orleans, 4 storeys)"
+ ],
+ "measured": [
+  "roofs 14.4-14.8 m, parapets 15.3-15.8 m, the stair house 17.9 m, the platform of the tank's frame 25.5 m (lidar)",
+  "counted on the photographs: four storeys; on Sedgwick Street a narrow bay with the door and four wide ones; on Orleans Street arched windows on the second and third floors, wide ones on the fourth, a separate narrow building of the same height at the south",
+  "storeys' heights from the same pictures, scaled on the parapet (within about 0.3 m)"
+ ],
+ "estimated": ["the grouping of the windows on Orleans Street (about eleven a floor, seen at an angle)", "the tank, 4.8 m across and 4.7 m high, from its frame"],
+ "assumed": [
+  "the tank still in place in 1950: only its frame and platform stand today, and the photograph of 1938 is too dark there to show it",
+  "the ground floor on Orleans Street as blank as it is today",
+  "north and south walls plain",
+  "colours before the red paint of today"
+ ],
+ "since_1950": "the two-storey block north of it on Orleans Street (x 0..30.4, z -25.3..-10; on the photograph of 1938 a three-storey house stood there), the white metal round its top storey, the pale building at 1521 N. Sedgwick",
+ "later": [210686525, 1106342194],
+ "seen": "from the 'L' as it comes round the bend at Sedgwick station and down Orleans Street: the Orleans front, 15 to 25 m from the nearest track, the long roof and the tank",
+ "special": [
+  "CORRECTION to the scan: this is no two-storey garage and it is not gone. The roof on the photograph of 1938 is the present four-storey building (the same corners, leaning 3 m west like its four-storey neighbour); the assessor's 1976 is the year it became a storage house, and because of that year the scene leaves it out",
+  "the same way 210686241 also takes in the later block north of it and a one-storey garage at z -55..-34",
+  "on the lot north of the Orleans half there was in 1938 a house of about 9 x 7 m and three storeys at x 17..26, z -25..-18"
+ ]
+}

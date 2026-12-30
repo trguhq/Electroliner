@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "描画品質：{level}。景色を作り直しました。",
   "set.beam_own": "リアルな前照灯（自分の列車）",
   "set.beam_others": "リアルな前照灯（ほかの列車）",
+  "set.smoke": "煙突の煙",
   "set.audio": "オーディオ",
   "set.sound": "サウンド",
   "set.music": "メニューの音楽",

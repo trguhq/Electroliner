@@ -1,0 +1,108 @@
+{
+ "slug": "goldblatts_state_street",
+ "class": "detailed",
+ "name": "Goldblatt's",
+ "name_today": "DePaul University, DePaul Center",
+ "address": "333 South State Street, at the north-east corner of Van Buren Street",
+ "lat": 41.877543,
+ "lon": -87.627228,
+ "turn": 1.12,
+ "coord_basis": "OpenStreetMap way 35601478, the middle of today's outline; heights from the lidar surface",
+ "year": 1912,
+ "demolished": null,
+ "storeys": 10,
+ "height_m": 54.4,
+ "colours": {"terra": [0.62, 0.59, 0.52], "common": [0.44, 0.37, 0.31]},
+ "masses": [
+  {"id": "store", "poly": [[-22.1, -55.0], [22.0, -55.0], [22.0, 54.9], [-20.9, 54.9], [-21.75, 54.55], [-22.1, 53.7]], "y0": 0, "y1": 54.4, "wall": "terra", "roof": {"kind": "flat", "deck": 54.2}, "cornice": {"h": 3.0, "out": 1.95, "col": "terra", "faces": ["2", "3", "4", "5"]},
+   "faces": {
+     "5": [
+       {"kind": "shops", "n": 1, "h": 5.6, "row": [{"wall": -0.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.22}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.61}], "door": [4, 9, 13], "sill": 0.6, "head": 4.3, "wall": "terra"},
+       {"n": 1, "h": 7.8, "row": [{"wall": 0.2}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.72}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.86}], "sill": 1.4, "head": 4.9, "arch": "round", "course": {"h": 1.4, "out": 0.5, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3},
+       {"n": 1, "h": 4.1, "row": [{"wall": 0.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.81}], "sill": 0.15, "head": 2.5, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 1, "h": 5.15, "row": [{"wall": 0.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.81}], "sill": 0.15, "head": 3.4, "course": {"h": 0.2, "out": 0.12, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 0.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.81}], "sill": 0.15, "head": 2.9, "course": {"h": 0.2, "out": 0.12, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 0.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.81}], "sill": 0.15, "head": 2.9, "course": {"h": 0.2, "out": 0.12, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 2, "h": 4.0, "row": [{"wall": 0.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.62}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.81}], "sill": 0.05, "head": 2.1, "course": {"h": 0.45, "out": 0.2, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"}
+     ],
+     "2": [
+       {"kind": "shops", "n": 1, "h": 5.6, "row": [{"wall": 1.95}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}, {"bays": 1, "bay": 4.8, "win": 1}, {"wall": 1.05}], "door": [3], "sill": 0.6, "head": 4.3, "wall": "terra"},
+       {"n": 1, "h": 7.8, "row": [{"wall": 2.2}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.55}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.55}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.55}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.55}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.55}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.55}, {"bays": 1, "bay": 4.3, "win": "C", "w": 4.2}, {"wall": 1.3}], "sill": 1.4, "head": 4.9, "arch": "round", "course": {"h": 1.4, "out": 0.5, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3},
+       {"n": 1, "h": 4.1, "row": [{"wall": 2.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.25}], "sill": 0.15, "head": 2.5, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 1, "h": 5.15, "row": [{"wall": 2.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.25}], "sill": 0.15, "head": 3.4, "course": {"h": 0.2, "out": 0.12, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 2.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.25}], "sill": 0.15, "head": 2.9, "course": {"h": 0.2, "out": 0.12, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 2.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.25}], "sill": 0.15, "head": 2.9, "course": {"h": 0.2, "out": 0.12, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"},
+       {"n": 2, "h": 4.0, "row": [{"wall": 2.15}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.45}, {"bays": 1, "bay": 4.4, "win": 3, "w": 1.3, "gap": 0.2}, {"wall": 1.25}], "sill": 0.05, "head": 2.1, "course": {"h": 0.45, "out": 0.2, "col": "terra"}, "wall": "terra", "glass": "store", "rec": 0.3, "span": "terra"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 13.4, "wall": "terra", "course": {"h": 1.4, "out": 0.5, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 9.25, "wall": "terra", "course": {"h": 0.2, "out": 0.12, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 9.4, "wall": "terra", "course": {"h": 0.2, "out": 0.12, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 9.4, "wall": "terra", "course": {"h": 0.2, "out": 0.12, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 8.0, "wall": "terra", "course": {"h": 0.45, "out": 0.2, "col": "terra"}}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 13.4, "wall": "terra", "course": {"h": 1.4, "out": 0.5, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 9.25, "wall": "terra", "course": {"h": 0.2, "out": 0.12, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 9.4, "wall": "terra", "course": {"h": 0.2, "out": 0.12, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 9.4, "wall": "terra", "course": {"h": 0.2, "out": 0.12, "col": "terra"}},
+       {"kind": "blank", "n": 1, "h": 8.0, "wall": "terra", "course": {"h": 0.45, "out": 0.2, "col": "terra"}}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 54.4, "wall": "common"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 13.4, "wall": "common"},
+       {"n": 8, "h": 4.55, "row": [{"wall": 1.5}, {"bays": 18, "win": 2, "w": 1.4, "gap": 0.25}, {"wall": 1.5}], "sill": 0.6, "head": 2.9, "glass": "store", "wall": "common", "span": "common", "rec": 0.1},
+       {"kind": "blank", "n": 1, "h": 4.6, "wall": "common"}
+     ]
+   }},
+  {"id": "roof_house_south", "rect": [14.4, -11.8, 21.8, 40.5], "y0": 53.8, "y1": 59.9, "wall": "common", "roof": {"kind": "flat"}},
+  {"id": "roof_house_north", "rect": [14.4, -45.5, 21.8, -30.0], "y0": 53.8, "y1": 59.9, "wall": "common", "roof": {"kind": "flat"}}
+ ],
+ "things": [],
+ "description": "Holabird & Roche's department store of 1912 for A. M. Rothschild & Company, Goldblatt's from 1936: ten storeys of cream terra cotta on half a block of State Street, with an arcade of tall round arches along the pavement, an even grid of three-part windows between flat piers, and a deep cornice on closely set brackets. The corner at Van Buren Street is rounded; soot had greyed the whole by 1950.",
+ "sources": [
+  "https://www.flickr.com/photos/57833357@N00/6738031861 (State Street front from State and Jackson, squared: eighteen bays, levels of all storeys, cornice)",
+  "https://www.flickr.com/photos/59081381@N03/52901588880 (State Street front nearly straight on: arches, three-part windows, courses)",
+  "https://www.flickr.com/photos/59081381@N03/52900628882 (rounded corner and Van Buren Street front over the 'L': seven bays, brackets)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom.pdf (no. 43: Holabird & Roche, ten storeys, cream terra cotta; Goldblatt's from 1936; neighbour at the Jackson corner taken down and north front made in 1993)",
+  "https://en.wikipedia.org/wiki/A._M._Rothschild_%26_Company_Store (1912)",
+  "https://www.flickr.com/photos/67491593@N02/6208026022 (1960s, from the south: no upright sign at the Van Buren corner)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022, air photographs of 1938 and 1998"
+ ],
+ "measured": [
+  "roof 54.4 m over the sidewalk, houses along the back 59.9 m, cornice about 2 m out (lidar)",
+  "44.1 by 109.9 m (today's map)",
+  "State Street 18 bays of 6.02 m, Van Buren Street 7, one three-part window in each (counted, squared)",
+  "levels squared from a photograph: arches to 10.5 m, their cornice at 12.0-13.4 m, sills at 13.6, 17.7, 22.8, 27.5, 32.2, 36.9, 41.5 and 45.5 m, frieze from 49.5 m, cornice from 51.4 m"
+ ],
+ "estimated": [
+  "Van Buren Street bays 5.85 m, shared out over the front"
+ ],
+ "assumed": [
+  "the arcade runs round to Van Buren Street as on State Street",
+  "north wall blank common brick above its low neighbour (it was a party wall until 1993)",
+  "back on the alley: 18 pairs of windows a storey by rule",
+  "the two roof houses along the back as today",
+  "roof one flat level in 1950 (the air photograph of 1938 shows skylights all over it)",
+  "entrances in the 5th, 10th and 14th arch"
+ ],
+ "since_1950": "new north front with glass bays and the plaza at Jackson Boulevard (1993), the lower roof terrace in the north third, plant and skylights on the roof, university signs and awnings",
+ "later": [
+  28292694,
+  1176838191,
+  1176838192,
+  1268163997,
+  1268163998,
+  1268139448,
+  1426399655
+ ],
+ "seen": "the back with its roof houses over the lofts of Wabash Avenue, the Van Buren Street front and the big cornice from the junction at Wabash and Van Buren",
+ "special": [
+  "a separate two-storey building stood on the State and Jackson corner, against the north wall, until 1993: it is not in this file",
+  "the 'L' structure in Van Buren Street stands about 3 m from the edge of the south cornice",
+  "Goldblatt's own signs of 1950 are not known and are left out",
+  "round medallions with an R between the arches, carved keystones and frieze are left out"
+ ]
+}

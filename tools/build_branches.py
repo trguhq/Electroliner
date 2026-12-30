@@ -326,6 +326,16 @@ if _gp.get('yard_tracks'):
 # stub off each of the ladder's points, north to the yard's far end, clear of its freight houses.
 _y50 = json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))
 _sheds = [np.array([proj(*g_) for g_ in sh_['poly']]) for sh_ in _y50['sheds']]
+# a yard's track ends short of a building that has its ground plan from a file (data/kit: Dearborn Station's head house and its long east wing), with room for a post
+import landmarks as _lmk
+_plans = [np.array(q_, float) + np.array(proj(b_['lat'], b_['lon'])) for b_ in _lmk.load(ROOT) for q_ in b_.get('walls') or []]
+def _yard_end(k_, at_, from_, to_):                                              # a track along the axis k_ (0 east, 1 south) at `at_` on the other, from from_ to to_: how far it may run
+    for q_ in _plans:
+        lo_, hi_ = q_.min(0), q_.max(0)
+        if not lo_[1 - k_] - 2.2 < at_ < hi_[1 - k_] + 2.2: continue
+        if to_ < from_ and to_ < hi_[k_] + 4 and lo_[k_] < from_: to_ = hi_[k_] + 4
+        elif to_ > from_ and to_ > lo_[k_] - 4 and hi_[k_] > from_: to_ = lo_[k_] - 4
+    return to_
 for _yd in _y50['yards']:
     if not _yd['tracks']: continue
     _q = np.array([proj(*g_) for g_ in _yd['poly']])                             # corners: NW, NE, SE, SW
@@ -341,13 +351,15 @@ for _yd in _y50['yards']:
     for _p0 in _lad[1:]:
         if _yd['tracks'] == 'ns':
             if any(sh_[:, 0].min() - 3 < _p0[0] < sh_[:, 0].max() + 3 for sh_ in _sheds if sh_[:, 1].min() < _zs and sh_[:, 1].max() > _zn): continue
-            if _p0[1] - _zn < 40: continue
-            _n = max(2, int((_p0[1] - _zn) / 5.0) + 1)
-            chains.append((np.stack([np.full(_n, _p0[0]), np.linspace(_p0[1], _zn, _n)], axis=1), np.full(_n, 3, int)))
+            _to = _yard_end(1, _p0[0], _p0[1], _zn)
+            if _p0[1] - _to < 40: continue
+            _n = max(2, int((_p0[1] - _to) / 5.0) + 1)
+            chains.append((np.stack([np.full(_n, _p0[0]), np.linspace(_p0[1], _to, _n)], axis=1), np.full(_n, 3, int)))
         else:
-            if _xe - _p0[0] < 40: continue
-            _n = max(2, int((_xe - _p0[0]) / 5.0) + 1)
-            chains.append((np.stack([np.linspace(_p0[0], _xe, _n), np.full(_n, _p0[1])], axis=1), np.full(_n, 3, int)))
+            _to = _yard_end(0, _p0[1], _p0[0], _xe)
+            if _to - _p0[0] < 40: continue
+            _n = max(2, int((_to - _p0[0]) / 5.0) + 1)
+            chains.append((np.stack([np.linspace(_p0[0], _to, _n), np.full(_n, _p0[1])], axis=1), np.full(_n, 3, int)))
 # The North Shore Line's Harrison Street yard, Milwaukee, about 1950 (data/harrison_yard_1950.json, tools/harrison_yard.py):
 # its ladders off our northbound track, its body tracks from the 1951 air photograph, and the wye. Laid on our own line's
 # geometry (not moved onto the map's), each a yard track lying on the ground.

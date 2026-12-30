@@ -1,0 +1,1206 @@
+{
+ "slug": "mitchell_field_hangars",
+ "class": "stand-in",
+ "name": "General Mitchell Field",
+ "name_today": "gone; the airport's ground",
+ "address": "east side of S Howell Avenue, south of E Layton Avenue, Milwaukee",
+ "lat": 42.9548,
+ "lon": -87.9079,
+ "turn": 0,
+ "coord_basis": "air photograph of 1951 (Milwaukee County), roofs brought down to the ground by the lean of the picture (0.41 m to the west for each metre of height)",
+ "year": 1941,
+ "demolished": null,
+ "storeys": 3,
+ "height_m": 13.2,
+ "colours": {
+  "buff": [0.68, 0.63, 0.52],
+  "white": [0.8, 0.79, 0.74],
+  "door": [0.72, 0.71, 0.66],
+  "sash": [0.42, 0.44, 0.43],
+  "gravel": [0.62, 0.6, 0.55],
+  "tar": [0.17, 0.17, 0.18],
+  "slate": [0.36, 0.36, 0.36],
+  "concrete": [0.7, 0.68, 0.62]
+ },
+ "masses": [
+  {
+   "id": "hangar",
+   "rect": [-17.3, -44.0, 18.5, 44.0],
+   "y0": 0,
+   "y1": 11.4,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.7,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4,
+      "wall": "door"
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 0.15,
+      "head": 4.05,
+      "glass": "hall",
+      "rec": 0.12,
+      "wall": "buff",
+      "row": [
+       {
+        "wall": 5.0
+       },
+       {
+        "bays": 5,
+        "bay": 6.45,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       },
+       {
+        "wall": 13.5
+       },
+       {
+        "bays": 5,
+        "bay": 6.45,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       },
+       {
+        "wall": 5.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.4
+     },
+     {
+      "n": 1,
+      "h": 3.0,
+      "sill": 0.5,
+      "head": 2.4,
+      "glass": "hall",
+      "rec": 0.12,
+      "row": [
+       {
+        "bays": 14,
+        "win": 3,
+        "gap": 0.1,
+        "pier": 1.6
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8.6
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.0
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.2,
+      "head": 4.0,
+      "glass": "hall",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 6,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 1.6
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_annex",
+   "rect": [-16.9, -51.0, 18.1, -44.0],
+   "y0": 0,
+   "y1": 8.3,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.6,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.6,
+      "sill": 1.0,
+      "head": 2.9,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.6,
+      "sill": 1.0,
+      "head": 2.9,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 3.6,
+      "sill": 1.0,
+      "head": 2.9,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower",
+   "poly": [
+    [18.0, -4.3],
+    [24.0, -4.3],
+    [25.6, -2.6999999999999997],
+    [25.6, 2.9999999999999996],
+    [24.0, 4.6],
+    [18.0, 4.6]
+   ],
+   "y0": 0,
+   "y1": 10.6,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.4,
+    "col": "gravel"
+   },
+   "faces": {
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 3,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "gallery",
+   "poly": [
+    [17.4, -5.1],
+    [24.5, -5.1],
+    [26.5, -3.0999999999999996],
+    [26.5, 3.4000000000000004],
+    [24.5, 5.4],
+    [17.4, 5.4]
+   ],
+   "y0": 10.1,
+   "y1": 10.45,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.44,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "cab",
+   "poly": [
+    [19.6, -3.9],
+    [23.6, -3.9],
+    [25.2, -2.3],
+    [25.2, 2.6],
+    [23.6, 4.2],
+    [19.6, 4.2],
+    [18.0, 2.6],
+    [18.0, -2.3]
+   ],
+   "y0": 10.45,
+   "y1": 13.2,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 13.15,
+    "col": "tar"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 2.1,
+      "sill": 0.1,
+      "head": 2.0,
+      "glass": "office",
+      "rec": 0.05,
+      "row": [
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.2
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 2.1,
+      "sill": 0.1,
+      "head": 2.0,
+      "glass": "office",
+      "rec": 0.05,
+      "row": [
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.2
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 2.1,
+      "sill": 0.1,
+      "head": 2.0,
+      "glass": "office",
+      "rec": 0.05,
+      "row": [
+       {
+        "bays": 1,
+        "win": 4,
+        "gap": 0.12,
+        "pier": 0.2
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 2.1,
+      "sill": 0.1,
+      "head": 2.0,
+      "glass": "office",
+      "rec": 0.05,
+      "row": [
+       {
+        "bays": 1,
+        "win": 4,
+        "gap": 0.12,
+        "pier": 0.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 2.1,
+      "sill": 0.1,
+      "head": 2.0,
+      "glass": "office",
+      "rec": 0.05,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "gap": 0.12,
+        "pier": 0.2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "centre",
+   "rect": [-30.2, -9.0, -17.3, 10.3],
+   "y0": 0,
+   "y1": 9.9,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 9.2,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.9
+     },
+     {
+      "n": 1,
+      "h": 2.8,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.9
+     },
+     {
+      "n": 1,
+      "h": 2.8,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.9
+     },
+     {
+      "n": 1,
+      "h": 2.8,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "front",
+   "rect": [-37.2, -9.0, -30.2, 10.3],
+   "y0": 0,
+   "y1": 6.8,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "front_parapet",
+   "rect": [-37.3, -3.2, -36.7, 4.0],
+   "y0": 6.0,
+   "y1": 8.1,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.05,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "link_n",
+   "rect": [-29.2, -13.2, -17.3, -9.0],
+   "y0": 0,
+   "y1": 6.75,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "link_s",
+   "rect": [-29.2, 10.3, -17.3, 14.6],
+   "y0": 0,
+   "y1": 6.75,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wing_n",
+   "rect": [-34.7, -33.0, -17.3, -13.2],
+   "y0": 0,
+   "y1": 6.85,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wing_s",
+   "rect": [-34.7, 14.6, -17.3, 33.0],
+   "y0": 0,
+   "y1": 6.85,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 2,
+      "h": 3.3,
+      "sill": 1.0,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ramp_n",
+   "rect": [-56.0, -26.0, -34.7, -20.3],
+   "y0": 0,
+   "y1": 0.3,
+   "wall": "concrete",
+   "roof": {
+    "kind": "shed",
+    "low": "W",
+    "top": 3.4,
+    "col": "concrete"
+   },
+   "faces": {}
+  },
+  {
+   "id": "ramp_s",
+   "rect": [-56.0, 20.5, -34.7, 26.2],
+   "y0": 0,
+   "y1": 0.3,
+   "wall": "concrete",
+   "roof": {
+    "kind": "shed",
+    "low": "W",
+    "top": 3.4,
+    "col": "concrete"
+   },
+   "faces": {}
+  },
+  {
+   "id": "hangar_north",
+   "rect": [-49.0, -128.5, -14.3, -85.0],
+   "y0": 0,
+   "y1": 6.0,
+   "wall": "buff",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.4,
+    "col": "tar"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.9,
+      "wall": "door"
+     },
+     {
+      "n": 1,
+      "h": 2.4,
+      "sill": 0.15,
+      "head": 2.05,
+      "glass": "hall",
+      "rec": 0.12,
+      "wall": "white",
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 7,
+        "bay": 5.98,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       },
+       {
+        "wall": 0.8
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.4
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.2,
+      "head": 3.0,
+      "glass": "hall",
+      "rec": 0.15,
+      "piers": {
+       "out": 0.25,
+       "col": "buff"
+      },
+      "row": [
+       {
+        "bays": 7,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 1.6
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.4
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.2,
+      "head": 3.0,
+      "glass": "hall",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 6,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 1.6
+       }
+      ]
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "trostel",
+   "rect": [-43.6, 148.7, -13.5, 178.9],
+   "y0": 0,
+   "y1": 4.4,
+   "wall": "white",
+   "roof": {
+    "kind": "barrel",
+    "ridge": "x",
+    "top": 6.9,
+    "col": "slate"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6,
+      "wall": "door"
+     },
+     {
+      "n": 1,
+      "h": 1.8,
+      "sill": 0.1,
+      "head": 1.6,
+      "glass": "hall",
+      "rec": 0.1,
+      "wall": "door",
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 5,
+        "bay": 5.4,
+        "win": 4,
+        "gap": 0.1,
+        "pier": 0.5
+       },
+       {
+        "wall": 1.6
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 1,
+      "h": 2.2,
+      "sill": 0.2,
+      "head": 1.9,
+      "glass": "hall",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.1,
+        "pier": 2.2
+       }
+      ]
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "front_wn",
+   "rect": [-43.9, 141.2, -43.4, 148.8],
+   "y0": 0,
+   "y1": 4.5,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.45,
+    "col": "white"
+   },
+   "faces": {}
+  },
+  {
+   "id": "front_ws",
+   "rect": [-43.9, 178.8, -43.4, 183.2],
+   "y0": 0,
+   "y1": 4.5,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.45,
+    "col": "white"
+   },
+   "faces": {}
+  },
+  {
+   "id": "front_en",
+   "rect": [-13.7, 141.2, -13.2, 148.8],
+   "y0": 0,
+   "y1": 4.5,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.45,
+    "col": "white"
+   },
+   "faces": {}
+  },
+  {
+   "id": "front_es",
+   "rect": [-13.7, 178.8, -13.2, 183.2],
+   "y0": 0,
+   "y1": 4.5,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.45,
+    "col": "white"
+   },
+   "faces": {}
+  },
+  {
+   "id": "store",
+   "rect": [6.0, 53.5, 18.6, 64.5],
+   "y0": 0,
+   "y1": 4.3,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 3.6,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 1.0,
+      "head": 2.7,
+      "glass": "office",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.12
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "shed_e",
+   "rect": [-29.5, 78.0, -19.5, 97.5],
+   "y0": 0,
+   "y1": 4.0,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 3.8,
+    "col": "tar"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 3.2,
+      "row": [
+       {
+        "bays": 5
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "shed_w",
+   "rect": [-48.2, 82.0, -43.7, 97.5],
+   "y0": 0,
+   "y1": 4.5,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.3,
+    "col": "tar"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 3.2,
+      "row": [
+       {
+        "bays": 4
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -18.4,
+   "z": 6.8,
+   "y0": 9.0,
+   "y1": 14.8,
+   "d0": 1.5,
+   "d1": 1.5,
+   "square": true,
+   "col": "buff"
+  },
+  {
+   "k": "box",
+   "rect": [-24.0, 5.3, -19.4, 9.4],
+   "y0": 9.0,
+   "y1": 11.8,
+   "col": "buff"
+  }
+ ],
+ "description": "Three hangars on the Howell Avenue side of the field. The great one, 88 m long and 36 m deep, has ten tall doors to the field with the glass control tower standing out between them, and offices of two and three storeys to the avenue with a ramp up to each wing. North of it a lower flat hangar with a black roof, south of it the leather firm Trostel's own hangar, a low vault with TROSTEL painted twice on the roof in white letters of 5.5 m.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (plan, heights by shadow and by the lean of the walls, door leaves, roof lettering)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956 and aerial_1963 (the same hangars with the sun from the south: door fronts, ramps)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1937 (open fields here: all built after it)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/1489 and 1487 (the passenger terminal of 1940 on Layton Avenue, another building: the look of the field's brickwork and control cabs)"
+ ],
+ "measured": [
+  "great hangar 88 x 35.8 m, five door leaves of about 6.4 m on either side of the tower with glass in their upper half: 1951, 1956",
+  "offices: middle block with a lower front, two wings, ramps 5.7 m wide rising 21 m to them: 1951, 1963",
+  "north hangar 43.5 x 34.7 m in seven bays; Trostel's vault 30 x 30 m, its end walls standing out 4 to 7 m beyond it: 1951"
+ ],
+ "estimated": [
+  "heights by shadow in 1951 (1.85 m to the metre, taken from standing buildings elsewhere in the city) and lean: great hangar 11.4 m, tower 13.2 m, middle block 9.9 m, wings 6.8 m, north hangar 6 m, Trostel 4.4 m at the walls and 6.9 m at the crown; about 1 m",
+  "years: all three between the air photographs of 1937 and 1951; 1941 is a guess for the great hangar"
+ ],
+ "assumed": [
+  "windows of the offices and of the backs, by rule (no photograph of the buildings was found)",
+  "cream brick and light concrete; colours"
+ ],
+ "since_1950": "the like annex at the great hangar's south end (being roofed in the photograph of 1951), the hangar between it and Trostel's and the building west of that (1951 to 1956) and the terminal of 1955 are left out; nothing of these stands today",
+ "seen": "far off over the fields and houses east of the line, 930 m: a long low roof line with the tower a little over it",
+ "special": [
+  "TROSTEL is painted on the vault in white block letters, 24.5 m long and 5.5 m high, twice: along the south eave (z 173 to 178.5, x -41 to -17) to be read from the south, and along the north eave (z 150.5 to 156, x -40 to -18) to be read from the north; the format has no lettering on roofs",
+  "the field's passenger terminal and tower of 1940 stood elsewhere, on Layton Avenue, and is not in this file"
+ ]
+}

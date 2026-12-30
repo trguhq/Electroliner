@@ -15,7 +15,8 @@ const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, 
 // top: drawn over everything, with no depth test (the name boards; drawn last)
 //   // sky: unlit, no fog, no depth; glow: unlit, no fog; glow and blend: fades out beyond 380 m
 
-// gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit spare[2] beams[60]  (92 floats)
+// gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit snow spare beams[60]  (92 floats)
+// snow: 1 while snow lies (the season's: world.h, season_of), else 0. A face marked as one that snow lies on (SNOW_MARK, below) is then white.
 // lit: how far lamps have come on, 0 by day. In an opaque triangle a vertex's alpha is
 // not transparency but a lamp's threshold: the vertex glows warm once lit exceeds it
 // (0 = on from dusk to dawn, 1 = never). So windows light one by one as it gets dark.
@@ -71,7 +72,7 @@ const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, 
 // What they light: a surface's own colour, where the surface is none of a lamp, a lit window, a lamplit or floodlit face,
 // stained glass, the sky, a glow, or a car's inside (DRAW_SKY, GLOW, HAZE, INDOOR, DIM, SHADE, TOP are never lit by them).
 // They cast no shadows (but for the floor).
-const int BEAM_MAX = 4, ENV_LIT = 29, ENV_BEAM = 32, ENV_BEAM_POS = ENV_BEAM + 8, ENV_BEAM_DIR = ENV_BEAM_POS + 3 * BEAM_MAX, ENV_BEAM_COL = ENV_BEAM_DIR + 3 * BEAM_MAX, ENV_BEAM_FLOOR = ENV_BEAM_COL + 3 * BEAM_MAX, ENV_FLOATS = ENV_BEAM_FLOOR + 4 * BEAM_MAX;      // (92 floats)
+const int BEAM_MAX = 4, ENV_LIT = 29, ENV_SNOW = 30, ENV_BEAM = 32, ENV_BEAM_POS = ENV_BEAM + 8, ENV_BEAM_DIR = ENV_BEAM_POS + 3 * BEAM_MAX, ENV_BEAM_COL = ENV_BEAM_DIR + 3 * BEAM_MAX, ENV_BEAM_FLOOR = ENV_BEAM_COL + 3 * BEAM_MAX, ENV_FLOATS = ENV_BEAM_FLOOR + 4 * BEAM_MAX;      // (92 floats)
 const int DRAW_NO_BEAM = DRAW_SKY | DRAW_GLOW | DRAW_HAZE | DRAW_INDOOR | DRAW_DIM | DRAW_SHADE | DRAW_TOP;       // (the page's backend has the same list: web/electroliner.js, gfx_draw)
 // gfx_draw xf:   modelview[16] sunDirModel[3] upDirModel[3]                   (22 floats)
 // The modelview is built in double precision relative to the camera, so the
@@ -98,6 +99,11 @@ void gfx_end();
 enum { WIN_FRAME = 4, WIN_BAR = 6, WIN_PANE = 8 }; enum { WIN_WORKS, WIN_HOUSE, WIN_FLAT, WIN_SHOP, WIN_KINDS };
 const Col WIN_STONE = {206, 200, 186, 255}, WIN_WOOD = {226, 224, 214, 255}, WIN_STEEL = {97, 107, 102, 255}, WIN_GLASS = {34, 40, 46, 255};
 const int LIT_SEEN = 16;
+// And 49 to 52 (32 + SNOW_MARK + 1 to 4): a roof or other face that snow lies on, by a quarter, a half, three quarters or the whole of it, whitened by so much
+// while env's snow is 1 (the owner, 30 December 2026: "landmarks... don't get winter snow roofs"). The marks are put on once, as a landmark is built (src/snow.h),
+// so the season can change with nothing built again; the page's shader (VS) and gfx_soft.cpp have the same rule and the same white, the scene's own roofs' (src/buildings.cpp).
+const int SNOW_MARK = 16; const Col SNOW_WHITE = {224, 228, 238, 255};
+inline double snow_of(double length) { const int m = (int)(length / 4 * 127 + 0.5) - 32 - SNOW_MARK; return m > 0 && m < 5 ? m / 4.0 : 0.0; }
 inline V3 marked(V3 n, int mark) { return mark ? n * ((32 + mark) * 4 / 127.0) : n; }
 inline bool lit_seen(double length) { return (int)(length / 4 * 127 + 0.5) == 32 + LIT_SEEN; }
 inline int mark_of(double length) { const int m = (int)(length / 4 * 127 + 0.5) - 32; return m > 0 && m < 16 ? m : 0; }

@@ -1,0 +1,128 @@
+{
+ "slug": "kimball_building",
+ "class": "detailed",
+ "name": "Kimball Building",
+ "name_today": "DePaul University, Lewis Center",
+ "address": "25 East Jackson Boulevard, 300-308 South Wabash Avenue (south-west corner)",
+ "lat": 41.877987,
+ "lon": -87.626598,
+ "turn": 1.1,
+ "coord_basis": "OpenStreetMap way 35601479, today's outline; heights, light court and roof houses from the lidar surface",
+ "year": 1915,
+ "demolished": null,
+ "storeys": 16,
+ "height_m": 62.0,
+ "colours": {"brick": [0.55, 0.49, 0.41], "terra": [0.59, 0.56, 0.49], "granite": [0.46, 0.45, 0.43], "side": [0.47, 0.42, 0.36], "iron": [0.17, 0.17, 0.18]},
+ "masses": [
+  {"id": "body", "poly": [[-6.8, -18.25], [26.0, -18.25], [26.0, 18.2], [9.8, 18.2], [9.8, 6.8], [7.6, 6.8], [7.6, 2.5], [2.9, 2.5], [2.9, 6.8], [1.4, 6.8], [1.4, 18.2], [-25.9, 18.2], [-26.0, 5.85], [-6.7, 5.95]], "y0": 0, "y1": 62.0, "wall": "brick", "roof": {"kind": "flat", "deck": 61.6}, "cornice": {"h": 1.7, "out": 1.5, "col": "terra", "faces": ["0", "1"]},
+   "faces": {
+     "0": [
+       {"kind": "shops", "n": 1, "h": 5.1, "row": [{"wall": 0.92}, {"bays": 6, "win": 1, "pier": 1.05}, {"wall": 0.92}], "door": [5], "sill": 0.5, "head": 4.2, "wall": "granite"},
+       {"n": 1, "h": 5.5, "row": [{"wall": 0.92}, {"bays": 6, "win": "C", "w": 3.6}, {"wall": 0.92}], "sill": 0.25, "head": 3.4, "glass": "shop", "wall": "granite", "span": "terra", "piers": {"out": 0.25, "w": 0.95, "col": "granite", "shape": "flat"}, "course": {"h": 0.5, "out": 0.45, "col": "terra"}},
+       {"n": 1, "h": 3.7, "row": [{"wall": 0.92}, {"bays": 6, "win": 2, "w": 1.5, "gap": 0.86}, {"wall": 0.92}], "sill": 0.1, "head": 2.3, "glass": "office", "wall": "terra", "course": {"h": 1.2, "out": 0.35, "col": "terra"}},
+       {"n": 13, "h": 3.6, "row": [{"wall": 0.92}, {"bays": 6, "win": 2, "w": 1.5, "gap": 0.86}, {"wall": 0.92}], "sill": 0.15, "head": 2.35, "glass": "office", "rec": 0.3, "piers": {"out": 0.28, "w": 0.85, "col": "brick", "shape": "flat"}}
+     ],
+     "1": [
+       {"kind": "shops", "n": 1, "h": 5.1, "row": [{"wall": 0.75}, {"bays": 7, "win": 1, "pier": 1.05}, {"wall": 0.75}], "door": [3], "sill": 0.5, "head": 4.2, "wall": "granite"},
+       {"n": 1, "h": 5.5, "row": [{"wall": 0.75}, {"bays": 7, "win": "C", "w": 3.6}, {"wall": 0.75}], "sill": 0.25, "head": 3.4, "glass": "shop", "wall": "granite", "span": "terra", "piers": {"out": 0.25, "w": 0.95, "col": "granite", "shape": "flat"}, "course": {"h": 0.5, "out": 0.45, "col": "terra"}},
+       {"n": 1, "h": 3.7, "row": [{"wall": 0.75}, {"bays": 7, "win": 2, "w": 1.5, "gap": 0.75}, {"wall": 0.75}], "sill": 0.1, "head": 2.3, "glass": "office", "wall": "terra", "course": {"h": 1.2, "out": 0.35, "col": "terra"}},
+       {"n": 13, "h": 3.6, "row": [{"wall": 0.75}, {"bays": 7, "win": 2, "w": 1.5, "gap": 0.75}, {"wall": 0.75}], "sill": 0.15, "head": 2.35, "glass": "office", "rec": 0.3, "piers": {"out": 0.28, "w": 0.85, "col": "brick", "shape": "flat"}}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 21.5, "wall": "side"},
+       {"n": 11, "h": 3.6, "row": [{"wall": 5.35}, {"bays": 1, "win": 1, "bay": 1.3, "w": 1.3}, {"wall": 2.75}, {"bays": 1, "win": 1, "bay": 1.6, "w": 1.6}, {"wall": 5.2}], "sill": 0.3, "head": 2.4, "glass": "office", "wall": "side"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "side"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 32.3, "wall": "side"},
+       {"n": 8, "h": 3.6, "row": [{"wall": 1.2}, {"bays": 2, "win": 2, "w": 1.3, "gap": 0.9}, {"wall": 1.2}], "sill": 0.3, "head": 2.4, "glass": "office", "wall": "side"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "side"}
+     ],
+     "9": [
+       {"kind": "blank", "n": 1, "h": 32.3, "wall": "side"},
+       {"n": 8, "h": 3.6, "row": [{"wall": 1.2}, {"bays": 2, "win": 2, "w": 1.3, "gap": 0.9}, {"wall": 1.2}], "sill": 0.3, "head": 2.4, "glass": "office", "wall": "side"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "side"}
+     ],
+     "10": [
+       {"kind": "blank", "n": 1, "h": 21.5, "wall": "side"},
+       {"n": 11, "h": 3.6, "row": [{"wall": 1.6}, {"bays": 5, "win": 2, "w": 1.4, "gap": 0.9}, {"wall": 1.6}], "sill": 0.3, "head": 2.4, "glass": "office", "wall": "side"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "side"}
+     ],
+     "11": [
+       {"kind": "blank", "n": 1, "h": 14.3, "wall": "side"},
+       {"n": 13, "h": 3.6, "row": [{"wall": 1.2}, {"bays": 2, "win": 2, "w": 1.4, "gap": 0.9}, {"wall": 1.2}], "sill": 0.3, "head": 2.4, "glass": "office", "wall": "side"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "side"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 62.0, "wall": "side"}
+     ]
+   }},
+  {"id": "court_floor", "rect": [1.5, 2.6, 9.7, 18.1], "y0": 0, "y1": 32.5, "wall": "side", "roof": {"kind": "flat", "deck": 32.3},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 21.5, "wall": "side"},
+       {"n": 3, "h": 3.6, "row": [{"wall": 0.9}, {"bays": 3, "win": 1, "w": 1.3}, {"wall": 0.9}], "sill": 0.3, "head": 2.4, "glass": "office", "wall": "side"}
+     ]
+   }},
+  {"id": "upper_roof", "poly": [[-6.6, -14.6], [22.4, -14.6], [22.4, 18.1], [9.9, 18.1], [9.9, 6.7], [7.7, 6.7], [7.7, 2.4], [2.8, 2.4], [2.8, 6.7], [1.3, 6.7], [1.3, 18.1], [-25.8, 18.1], [-25.9, 5.95], [-6.6, 6.05]], "y0": 61.0, "y1": 65.4, "wall": "side", "roof": {"kind": "flat", "deck": 65.2},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 3.3, "wall": "side"}
+     ]
+   }},
+  {"id": "north_house", "rect": [-6.1, -14.5, 0.5, -7.5], "y0": 65.0, "y1": 68.8, "wall": "side", "roof": {"kind": "flat"}},
+  {"id": "lift_house", "poly": [[-6.3, -7.5], [10.6, -7.5], [10.6, 6.4], [8.0, 6.4], [8.0, 2.2], [2.6, 2.2], [2.6, 7.5], [-6.3, 7.5]], "y0": 65.0, "y1": 72.6, "wall": "side", "roof": {"kind": "flat"},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 3.9, "wall": "side"},
+       {"n": 1, "h": 3.5, "row": [{"wall": 7.0}, {"bays": 3, "win": 1, "w": 1.3}, {"wall": 1.0}], "sill": 0.9, "head": 2.6, "glass": "dark", "wall": "side"}
+     ],
+     "1": [
+       {"n": 2, "h": 3.5, "row": [{"wall": 1.0}, {"bays": 3, "win": 1, "w": 1.3}, {"wall": 1.0}], "sill": 0.9, "head": 2.6, "glass": "dark", "wall": "side"}
+     ]
+   }},
+  {"id": "south_house", "rect": [-11.9, 11.8, -3.1, 17.5], "y0": 65.0, "y1": 71.3, "wall": "side", "roof": {"kind": "flat"}}
+ ],
+ "things": [
+  {"k": "box", "rect": [-4.7, 0.0, -2.5, 5.8], "y0": 72.0, "y1": 74.7, "col": "side"},
+  {"k": "box", "rect": [0.3, -3.5, 4.0, -0.2], "y0": 72.0, "y1": 75.0, "col": "side"},
+  {"k": "escape", "on": ["body", "1"], "s": 30.0, "w": 6.4, "y0": 14.4, "y1": 57.7, "step": 3.6, "col": "iron"}
+ ],
+ "description": "Sixteen storeys of tan brick, built in 1915 for the piano makers W. W. Kimball by Graham, Burnham & Co.: show rooms and a recital hall behind the fluted granite piers of the base, thirteen even storeys of paired sashes between flat piers above. A tall fire escape climbs the Wabash front beside the 'L' at the Jackson corner.",
+ "sources": [
+  "https://www.flickr.com/photos/23940595@N07/5734232070 (Wabash front and south wall, squared: 7 bays, 14 windows, fire escape, south wall's windows)",
+  "https://www.flickr.com/photos/23940595@N07/5733683941 (Jackson and Wabash fronts from the north-east: storeys, bays, fire escape)",
+  "https://www.flickr.com/photos/10058483@N00/1891438921 (Jackson front, first to fifth storey, squared: levels, windows, courses)",
+  "https://www.flickr.com/photos/83136374@N05/51573836682 (ground floor straight on: bays, piers, entrance)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom.pdf (no. 85: 1915, Graham, Burnham & Co., 16 storeys, tan brick, piano sales room, cornice removed)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022"
+ ],
+ "measured": [
+  "roof's edge 62.0 m over the sidewalk, inner roof 65.2 m, houses 68.8, 71.3, 72.6 and 75.0 m, light court open to the south above 32.5 m (lidar)",
+  "Jackson front 32.8 m, Wabash front 36.4 m (today's map)",
+  "Wabash front 7 bays of 5.0 m, Jackson front 6 bays of 5.2 m, two windows 1.5 m wide each, sixteen storeys (counted)",
+  "levels of the base from the squared picture: shop openings to 4.2 m, second storey windows 5.3-8.5 m, cornice 10.1-10.6 m, third storey windows 10.7-12.9 m, course 13.0-14.3 m",
+  "thirteen storeys of 3.60 m above it (sills at 14.4 m, roof 62.0 m)",
+  "fire escape on the Wabash front over the two bays next to the north end bay's last window (both pictures)",
+  "south wall of the east wing: two columns of windows, 10.2 and 6.0 m from its west end"
+ ],
+ "estimated": [
+  "the inner roof stands 3.2 m higher than the roof's edges and slopes down to them over 6 m; drawn as a step 3.6 m behind the fronts"
+ ],
+ "assumed": [
+  "the main cornice still in place in 1950 (it is gone now, the year is not known); its size by rule",
+  "fire escape already there in 1950",
+  "blank south wall up to 21.5 m, where a lower neighbour stood (its trace shows on the wall)",
+  "court walls, west wall and the south-west wing's south wall: windows by rule"
+ ],
+ "since_1950": "cornice removed, upper brickwork patched, shop fronts and signs of the university",
+ "later": [
+  147078399
+ ],
+ "seen": "the Wabash front and the Jackson front from the track beside it, the south wall over its low neighbours from Van Buren Street",
+ "special": [
+  "the roof's edges slope: see estimated",
+  "fluted half-flat piers of the base drawn as plain piers",
+  "23 East Jackson Boulevard, the narrow building let into its north-west corner, is another house (1928) and not in this file"
+ ]
+}

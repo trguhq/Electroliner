@@ -1,0 +1,182 @@
+{
+ "slug": "fansteel",
+ "class": "detailed",
+ "name": "Fansteel Metallurgical Corporation",
+ "name_today": null,
+ "address": "22nd Street (Martin Luther King Jr. Drive) at the EJ&E, North Chicago",
+ "lat": 42.3208,
+ "lon": -87.8447,
+ "turn": 0.0,
+ "coord_basis": "the 2007 lidar surface, on which the plant still stands; this point is 9 m east of the north-west block's inner corner",
+ "year": 1942,
+ "demolished": "after 2007",
+ "storeys": 3,
+ "height_m": 57.0,
+ "colours": {"brick": [0.46, 0.31, 0.25], "tar": [0.25, 0.25, 0.25], "gravel": [0.6, 0.59, 0.55], "stack": [0.55, 0.44, 0.36]},
+ "masses": [
+  {
+   "id": "saw",
+   "rect": [-44.0, 9.0, 2.0, 93.5],
+   "y0": 0,
+   "y1": 5.4,
+   "wall": "brick",
+   "roof": {"kind": "saw", "top": 8.0, "teeth": 9, "glass": "N", "ridge": "x", "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.4}]}
+  },
+  {
+   "id": "west_strip",
+   "y0": 0,
+   "y1": 5.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.4, "col": "tar"},
+   "faces": {"W": [{"n": 1, "h": 5.6, "row": [{"bays": 18, "win": 1}], "w": 3.5, "sill": 1.2, "head": 4.4, "rec": 0.12, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 5.6}]},
+   "rect": [-50.5, 9.0, -44.0, 93.5]
+  },
+  {
+   "id": "east_strip",
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 8.5, "col": "tar"},
+   "faces": {"E": [{"n": 2, "h": 4.4, "row": [{"bays": 18, "win": 1}], "w": 3.4, "sill": 1.1, "head": 3.5, "rec": 0.12, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 8.9}]},
+   "rect": [2.0, 9.0, 17.8, 94.0]
+  },
+  {
+   "id": "east_strip_south",
+   "y0": 0,
+   "y1": 9.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 9.0, "col": "tar"},
+   "faces": {
+    "*": [{"n": 2, "h": 4.6, "row": [{"bays": 5, "win": 1}], "w": 3.0, "sill": 1.1, "head": 3.7, "rec": 0.12, "glass": "loft"}],
+    "E": [{"n": 2, "h": 4.6, "row": [{"bays": 8, "win": 1}], "w": 3.0, "sill": 1.1, "head": 3.7, "rec": 0.12, "glass": "loft"}],
+    "W": [{"n": 2, "h": 4.6, "row": [{"bays": 8, "win": 1}], "w": 3.0, "sill": 1.1, "head": 3.7, "rec": 0.12, "glass": "loft"}]
+   },
+   "rect": [-5.5, 94.0, 16.7, 128.5]
+  },
+  {
+   "id": "south",
+   "y0": 0,
+   "y1": 5.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.3, "col": "tar"},
+   "faces": {
+    "W": [{"n": 1, "h": 5.6, "row": [{"bays": 12, "win": 1}], "w": 3.5, "sill": 1.2, "head": 4.4, "rec": 0.12, "glass": "loft"}],
+    "S": [{"n": 1, "h": 5.6, "row": [{"bays": 10, "win": 1}], "w": 3.5, "sill": 1.2, "head": 4.4, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 5.6}]
+   },
+   "poly": [[-51.0, 93.5], [-10.5, 93.5], [-10.5, 126.5], [-5.6, 126.5], [-5.6, 149.0], [-51.0, 149.0]]
+  },
+  {
+   "id": "northwest",
+   "y0": 0,
+   "y1": 9.3,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 8.9, "col": "gravel"},
+   "faces": {
+    "W": [{"n": 2, "h": 4.6, "row": [{"bays": 12, "win": 1}], "w": 3.4, "sill": 1.1, "head": 3.7, "rec": 0.12, "glass": "loft"}],
+    "N": [{"n": 2, "h": 4.6, "row": [{"bays": 4, "win": 1}], "w": 3.4, "sill": 1.1, "head": 3.7, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 9.3}]
+   },
+   "rect": [-49.5, -47.0, -30.5, 9.0]
+  },
+  {
+   "id": "middle",
+   "y0": 0,
+   "y1": 4.9,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 4.6, "col": "tar"},
+   "faces": {"N": [{"n": 1, "h": 4.9, "row": [{"bays": 5, "win": 1}], "w": 3.0, "sill": 1.1, "head": 4.0, "rec": 0.12, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 4.9}]},
+   "rect": [-30.5, -13.4, -9.0, 9.0]
+  },
+  {"id": "link", "y0": 0, "y1": 5.2, "wall": "brick", "roof": {"kind": "flat", "deck": 4.8, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.2}]}, "rect": [-9.0, -10.0, 21.0, 9.0]},
+  {
+   "id": "east_wing_south",
+   "y0": 0,
+   "y1": 11.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 11.0, "col": "tar"},
+   "faces": {
+    "W": [{"n": 2, "h": 5.5, "row": [{"bays": 6, "win": 1}], "w": 3.2, "sill": 1.1, "head": 4.6, "rec": 0.12, "glass": "loft"}],
+    "E": [{"n": 2, "h": 5.5, "row": [{"bays": 6, "win": 1}], "w": 3.2, "sill": 1.1, "head": 4.6, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 11.4}]
+   },
+   "rect": [-9.0, -35.0, 12.5, -10.0]
+  },
+  {
+   "id": "east_wing_north",
+   "y0": 0,
+   "y1": 15.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 14.65, "col": "tar"},
+   "faces": {
+    "W": [{"n": 3, "h": 4.9, "row": [{"bays": 8, "win": 1}], "w": 3.4, "sill": 1.1, "head": 4.0, "rec": 0.12, "glass": "loft"}],
+    "E": [{"n": 3, "h": 4.9, "row": [{"bays": 8, "win": 1}], "w": 3.4, "sill": 1.1, "head": 4.0, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 15.1}]
+   },
+   "rect": [-9.0, -71.0, 12.0, -35.0]
+  },
+  {"id": "lift_house", "y0": 0, "y1": 19.2, "wall": "brick", "roof": {"kind": "flat", "deck": 18.9, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 19.2}]}, "rect": [-5.5, -68.8, 3.8, -64.4]},
+  {"id": "low_east", "y0": 0, "y1": 5.1, "wall": "brick", "roof": {"kind": "flat", "deck": 4.8, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.1}]}, "rect": [12.5, -77.0, 21.0, -10.0]},
+  {"id": "low_gap", "y0": 0, "y1": 4.9, "wall": "brick", "roof": {"kind": "flat", "deck": 4.6, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.9}]}, "rect": [-9.0, -76.6, 3.0, -71.0]},
+  {"id": "bridge", "y0": 0, "y1": 12.0, "wall": "brick", "roof": {"kind": "flat", "deck": 11.6, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 12.0}]}, "rect": [3.0, -76.6, 8.0, -71.0]},
+  {
+   "id": "northeast",
+   "y0": 0,
+   "y1": 12.5,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 12.1, "col": "tar"},
+   "faces": {
+    "*": [{"n": 2, "h": 5.8, "row": [{"bays": 7, "win": 1}], "w": 3.2, "sill": 1.1, "head": 4.9, "rec": 0.12, "glass": "loft"}],
+    "E": [{"n": 2, "h": 5.8, "row": [{"bays": 5, "win": 1}], "w": 3.0, "sill": 1.1, "head": 4.9, "rec": 0.12, "glass": "loft"}],
+    "W": [{"n": 2, "h": 5.8, "row": [{"bays": 5, "win": 1}], "w": 3.0, "sill": 1.1, "head": 4.9, "rec": 0.12, "glass": "loft"}]
+   },
+   "rect": [-8.7, -96.8, 22.3, -76.5]
+  },
+  {"id": "northeast_top", "y0": 0, "y1": 14.4, "wall": "brick", "roof": {"kind": "flat", "deck": 14.0, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 14.4}]}, "rect": [0.0, -91.0, 13.5, -83.0]},
+  {
+   "id": "powerhouse",
+   "y0": 0,
+   "y1": 10.3,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 9.9, "col": "tar"},
+   "faces": {
+    "5": [{"n": 1, "h": 9.0, "row": [{"bays": 6, "win": 1}], "w": 2.6, "sill": 2.0, "head": 7.6, "rec": 0.12, "glass": "loft"}],
+    "2": [{"n": 1, "h": 9.0, "row": [{"bays": 2, "win": 1}], "w": 2.6, "sill": 2.0, "head": 7.6, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 10.3}]
+   },
+   "poly": [[-48.7, -158.5], [-29.4, -158.5], [-29.4, -126.8], [-39.4, -126.8], [-39.4, -134.2], [-48.7, -134.2]]
+  },
+  {"id": "powerhouse_high", "y0": 0, "y1": 14.0, "wall": "brick", "roof": {"kind": "flat", "deck": 13.6, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 14.0}]}, "rect": [-28.9, -158.3, -22.7, -126.3]},
+  {"id": "north_shed", "y0": 0, "y1": 3.9, "wall": "brick", "roof": {"kind": "flat", "deck": 3.7, "col": "gravel"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.9}]}, "rect": [2.6, -155.4, 21.6, -120.4]}
+ ],
+ "things": [{"k": "stack", "x": -46.3, "z": -128.6, "y0": 0, "y1": 57.0, "d0": 5.0, "d1": 3.3, "col": "stack"}],
+ "description": "Tantalum and tungsten works: a long low plant of brick and steel sash under nine saw-tooth roofs with their glass to the north, a row of three- and four-storey blocks up its east side, a power house by the EJ&E's embankment and beside it a round chimney of nearly 60 m, the tallest thing for a mile. It was built between 1939 and 1946 across 22nd Street from the company's older works at the North Shore Line's junction.",
+ "sources": [
+  "Lake County lidar surface 2007 (IL_Lake_DSM_2007; most of the plant still stood)",
+  "air photographs 1939, 1946, 1961, 1974, 1984-86, 1993 and 2005 (IL_Lake_1939 and after, Illinois State Geological Survey's server)",
+  "https://en.wikipedia.org/wiki/NLRB_v._Fansteel_Metallurgical_Corp. (the strike of 1937)",
+  "http://www.fundinguniverse.com/company-histories/fansteel-inc-history/ (in 1947 Fansteel bought a tantalum plant that the government had built during the war)",
+  "https://www.flickr.com/photos/60523918@N02/8140321970 (17 June 1952, from the North Chicago platform: the water tank lettered FANSTEEL)"
+ ],
+ "measured": [
+  "every plan size, and the heights of all that still stood in 2007: saw-tooth valleys 5.3 m, ridges 8.0 m, 9.4 m apart (nine teeth counted), east strip 8.5-9.0, east wing 14.65 and 11.0 with a lift house to 18.9, north-east block 12.1 and 14.0 m (lidar)",
+  "the state of 1946: the south block and the west strip one low storey (about 5.3 m, from the width of wall and shadow beside them), the north-west block about 9 m, the same outlines as later",
+  "the chimney on the 1984-86 photograph (10-20 cm cells): its mouth 3.3 m across, seen 31 m from its foot; the 12.1 m north-east block leans 6.7 m in the same picture: 57 m high",
+  "the power house from the same photograph: 10.3 m and 14 m"
+ ],
+ "estimated": ["the chimney's height, to about 5 m", "the power house's plan, to a metre"],
+ "assumed": [
+  "the year, about 1942: the ground is empty on the 1939 photograph and the whole plant is on the one of 1946; the company history says that Fansteel bought in 1947 a tantalum plant the government had built in the war, without naming the place: probably this one",
+  "all windows, by rule: steel sash in brick (no photograph of the walls was found)",
+  "brick red-brown; the chimney lighter",
+  "the plant in 1950 as in 1946: by 1961 the south block and the north-west block had been raised to 12.7 and about 16 m, a monitor stood on the south block and a cooling tower at the north-west"
+ ],
+ "since_1950": "two storeys on the south block, the raised north-west block, the monitor, the cooling tower, two white tanks by the embankment: none on the 1946 photograph; left out",
+ "seen": "its whole west side from the train, 100-125 m away over open ground: the saw-tooth's profile over the low front, the tall wing behind, the chimney at the north end",
+ "special": [
+  "an outdoor substation (two rows of transformers and frames about 4 m high) stands at x -48..-19, z -103..-88 between the chimney and the north-west block",
+  "a light court about 14 x 4.5 m in the north-west block's roof near its north end",
+  "the older works, south of 22nd Street, with the lettered water tank: fansteel_old_works.json"
+ ]
+}

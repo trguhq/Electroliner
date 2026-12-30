@@ -1,0 +1,1317 @@
+{
+ "slug": "techny_seminary",
+ "class": "stand-in",
+ "name": "St. Mary's Mission Seminary",
+ "name_today": "Techny Towers, conference and retreat centre; Chapel of the Holy Spirit",
+ "address": "2001 Waukegan Road, Techny",
+ "lat": 42.116789,
+ "lon": -87.806257,
+ "turn": 40.2,
+ "coord_basis": "the state survey's lidar of 2022, which agrees with OpenStreetMap way 803515730 to a metre",
+ "year": 1923,
+ "demolished": null,
+ "storeys": 5,
+ "height_m": 45.6,
+ "colours": {
+  "brick": [
+   0.5,
+   0.29,
+   0.23
+  ],
+  "stone": [
+   0.66,
+   0.62,
+   0.54
+  ],
+  "tile": [
+   0.45,
+   0.22,
+   0.17
+  ],
+  "copper": [
+   0.36,
+   0.5,
+   0.43
+  ]
+ },
+ "masses": [
+  {
+   "id": "front",
+   "rect": [
+    -30.5,
+    -14.0,
+    -12.5,
+    31.7
+   ],
+   "y0": 0,
+   "y1": 22.3,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 28.2,
+    "over": 0.3,
+    "col": "tile"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 11,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.2,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 11,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "E": "=W",
+    "N": [
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.2,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "front_gable",
+   "rect": [
+    -30.7,
+    2.8,
+    -12.3,
+    14.4
+   ],
+   "y0": 0,
+   "y1": 26.4,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 31.5,
+    "over": 0.2,
+    "col": "tile"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.0,
+      "course": {
+       "h": 0.4,
+       "out": 0.25,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 13.0,
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.9
+       },
+       {
+        "wall": 1.4
+       }
+      ],
+      "sill": 0.8,
+      "head": 11.0,
+      "arch": "round",
+      "glass": "church",
+      "rec": 0.4
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 26.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_north",
+   "rect": [
+    -32.6,
+    -6.2,
+    -24.2,
+    2.6
+   ],
+   "y0": 0,
+   "y1": 38.4,
+   "wall": "brick",
+   "roof": {
+    "kind": "pyramid",
+    "top": 45.6,
+    "over": 0.3,
+    "col": "copper"
+   },
+   "cornice": {
+    "h": 0.8,
+    "out": 0.35,
+    "col": "stone"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 4,
+      "h": 5.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.8,
+        "gap": 1.2
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.8,
+      "arch": "round",
+      "glass": "dark",
+      "rec": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "kind": "blank",
+      "course": {
+       "h": 0.5,
+       "out": 0.25,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 9.0,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.7,
+        "gap": 0.7
+       },
+       {
+        "wall": 1.2
+       }
+      ],
+      "sill": 1.0,
+      "head": 7.2,
+      "arch": "round",
+      "glass": "dark",
+      "rec": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_south",
+   "rect": [
+    -32.6,
+    14.6,
+    -24.2,
+    23.4
+   ],
+   "y0": 0,
+   "y1": 38.4,
+   "wall": "brick",
+   "roof": {
+    "kind": "pyramid",
+    "top": 45.6,
+    "over": 0.3,
+    "col": "copper"
+   },
+   "cornice": {
+    "h": 0.8,
+    "out": 0.35,
+    "col": "stone"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 4,
+      "h": 5.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.8,
+        "gap": 1.2
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.8,
+      "arch": "round",
+      "glass": "dark",
+      "rec": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "kind": "blank",
+      "course": {
+       "h": 0.5,
+       "out": 0.25,
+       "col": "stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 9.0,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.7,
+        "gap": 0.7
+       },
+       {
+        "wall": 1.2
+       }
+      ],
+      "sill": 1.0,
+      "head": 7.2,
+      "arch": "round",
+      "glass": "dark",
+      "rec": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_wing",
+   "rect": [
+    -24.0,
+    -44.5,
+    -12.6,
+    -13.9
+   ],
+   "y0": 0,
+   "y1": 21.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 24.5,
+    "over": 0.3,
+    "col": "tile"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 4.2,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "E": "=W",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 21.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_pavilion",
+   "poly": [
+    [
+     -28.0,
+     -61.8
+    ],
+    [
+     -16.5,
+     -55.3
+    ],
+    [
+     -24.3,
+     -42.2
+    ],
+    [
+     -35.6,
+     -49.6
+    ]
+   ],
+   "y0": 0,
+   "y1": 23.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "pyramid",
+    "top": 31.0,
+    "over": 0.3,
+    "col": "tile"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 4.4,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.2,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "northwest_range",
+   "poly": [
+    [
+     -17.5,
+     -57.0
+    ],
+    [
+     46.0,
+     -63.8
+    ],
+    [
+     47.2,
+     -51.8
+    ],
+    [
+     -16.3,
+     -45.2
+    ]
+   ],
+   "y0": 0,
+   "y1": 20.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 24.6,
+    "over": 0.3,
+    "col": "tile"
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 15,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 15,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "2": "=0",
+    "1": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "3": "=1"
+   }
+  },
+  {
+   "id": "northeast_range",
+   "poly": [
+    [
+     46.2,
+     -62.0
+    ],
+    [
+     68.0,
+     -4.4
+    ],
+    [
+     56.8,
+     -0.2
+    ],
+    [
+     35.0,
+     -57.8
+    ]
+   ],
+   "y0": 0,
+   "y1": 20.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 24.5,
+    "over": 0.3,
+    "col": "tile"
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 14,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 14,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "2": "=0",
+    "1": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 1.6,
+      "head": 3.4,
+      "arch": "segment",
+      "glass": "flat",
+      "rec": 0.3
+     },
+     {
+      "n": 4,
+      "h": 4.0,
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.05,
+        "gap": 0.35
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.1,
+      "glass": "flat",
+      "rec": 0.3,
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "stone"
+      }
+     }
+    ],
+    "3": "=1"
+   }
+  },
+  {
+   "id": "cloister",
+   "rect": [
+    -12.4,
+    -13.8,
+    0.2,
+    31.4
+   ],
+   "y0": 0,
+   "y1": 4.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "chapel_front",
+   "rect": [
+    -1.0,
+    -3.6,
+    4.6,
+    20.8
+   ],
+   "y0": 0,
+   "y1": 17.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 17.4
+   }
+  },
+  {
+   "id": "nave",
+   "rect": [
+    -1.1,
+    2.2,
+    28.1,
+    15.1
+   ],
+   "y0": 0,
+   "y1": 20.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 26.0,
+    "over": 0.2,
+    "col": "tile"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12.6
+     },
+     {
+      "n": 1,
+      "h": 6.4,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "sill": 0.4,
+      "head": 5.5,
+      "arch": "round",
+      "glass": "church",
+      "rec": 0.35
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "aisle_north",
+   "rect": [
+    4.5,
+    -2.3,
+    28.0,
+    2.3
+   ],
+   "y0": 0,
+   "y1": 11.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 11.2
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.0
+     },
+     {
+      "n": 1,
+      "h": 6.0,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "sill": 0.4,
+      "head": 5.1,
+      "arch": "round",
+      "glass": "church",
+      "rec": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "id": "aisle_south",
+   "rect": [
+    4.5,
+    15.0,
+    28.0,
+    19.6
+   ],
+   "y0": 0,
+   "y1": 11.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 11.2
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.0
+     },
+     {
+      "n": 1,
+      "h": 6.0,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "sill": 0.4,
+      "head": 5.1,
+      "arch": "round",
+      "glass": "church",
+      "rec": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "id": "transept",
+   "rect": [
+    28.0,
+    -5.3,
+    41.0,
+    22.6
+   ],
+   "y0": 0,
+   "y1": 20.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 26.2,
+    "over": 0.2,
+    "col": "tile"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.0
+     },
+     {
+      "n": 1,
+      "h": 10.5,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.8
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "sill": 0.4,
+      "head": 9.6,
+      "arch": "round",
+      "glass": "church",
+      "rec": 0.35
+     }
+    ],
+    "S": "=N"
+   }
+  },
+  {
+   "id": "choir",
+   "rect": [
+    40.9,
+    2.2,
+    48.0,
+    15.1
+   ],
+   "y0": 0,
+   "y1": 20.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 26.0,
+    "over": 0.1,
+    "col": "tile"
+   }
+  },
+  {
+   "id": "apse",
+   "poly": [
+    [
+     48.0,
+     2.2
+    ],
+    [
+     51.23,
+     3.06
+    ],
+    [
+     53.59,
+     5.42
+    ],
+    [
+     54.45,
+     8.65
+    ],
+    [
+     53.59,
+     11.88
+    ],
+    [
+     51.23,
+     14.24
+    ],
+    [
+     48.0,
+     15.1
+    ]
+   ],
+   "y0": 0,
+   "y1": 20.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "cone",
+    "top": 25.8,
+    "col": "tile"
+   }
+  },
+  {
+   "id": "ambulatory",
+   "poly": [
+    [
+     40.95,
+     -4.6
+    ],
+    [
+     47.6,
+     -4.6
+    ],
+    [
+     52.11,
+     -3.8
+    ],
+    [
+     56.08,
+     -1.51
+    ],
+    [
+     59.03,
+     2.0
+    ],
+    [
+     60.6,
+     6.31
+    ],
+    [
+     60.6,
+     10.89
+    ],
+    [
+     59.03,
+     15.2
+    ],
+    [
+     56.08,
+     18.71
+    ],
+    [
+     52.11,
+     21.0
+    ],
+    [
+     47.6,
+     21.8
+    ],
+    [
+     40.95,
+     21.8
+    ]
+   ],
+   "y0": 0,
+   "y1": 18.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 17.8
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.0
+     },
+     {
+      "n": 1,
+      "h": 8.0,
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "sill": 0.4,
+      "head": 7.1,
+      "arch": "round",
+      "glass": "church",
+      "rec": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "id": "sacristy_north",
+   "rect": [
+    38.8,
+    -17.0,
+    50.8,
+    -4.7
+   ],
+   "y0": 0,
+   "y1": 14.3,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "top": 16.0,
+    "col": "tile"
+   }
+  },
+  {
+   "id": "sacristy_south",
+   "rect": [
+    38.8,
+    21.9,
+    50.8,
+    34.2
+   ],
+   "y0": 0,
+   "y1": 14.3,
+   "wall": "brick",
+   "roof": {
+    "kind": "hip",
+    "top": 16.0,
+    "col": "tile"
+   }
+  },
+  {
+   "id": "turret_north",
+   "rect": [
+    22.7,
+    -9.3,
+    27.9,
+    -2.4
+   ],
+   "y0": 0,
+   "y1": 13.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "turret_south",
+   "rect": [
+    22.7,
+    19.7,
+    27.9,
+    26.4
+   ],
+   "y0": 0,
+   "y1": 13.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat"
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "cross",
+   "x": -28.4,
+   "z": -1.8,
+   "y": 45.4,
+   "h": 2.2,
+   "col": "copper"
+  },
+  {
+   "k": "cross",
+   "x": -28.4,
+   "z": 19.0,
+   "y": 45.4,
+   "h": 2.2,
+   "col": "copper"
+  },
+  {
+   "k": "arch",
+   "on": [
+    "front_gable",
+    "W"
+   ],
+   "s": 5.8,
+   "w": 3.4,
+   "y0": 0,
+   "y1": 6.6,
+   "form": "round",
+   "deep": 0.8,
+   "col": "stone",
+   "fill": "door"
+  }
+ ],
+ "description": "The mission seminary of the Society of the Divine Word: a brick quadrangle of four and five storeys under steep roofs, its twin-towered front to Waukegan Road, with the great cross-shaped chapel of 1923 running east from the towers. A landmark over the flat farm land west of the line. Two of its wings were pulled down in the 1970s.",
+ "sources": [
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (every block that still stands: outlines, eaves, ridges, towers)",
+  "Illinois State Geological Survey, air photograph of 1938-39 (IL_Cook_1938_39: the quadrangle whole)",
+  "https://scalar.usc.edu/works/svd125/st-marys (the towers and last wing in the 1920s, the chapel of 1918-23 running east from them, two wings demolished in the 1970s)"
+ ],
+ "measured": [
+  "front, towers, west wing and pavilion, chapel: outlines and heights to half a metre"
+ ],
+ "estimated": [
+  "the two ranges of the quadrangle that are gone: their lines from the photograph of 1938-39, their height as the wing's that stands"
+ ],
+ "assumed": [
+  "windows and storeys by rule",
+  "red-brown brick, red tile roofs, copper on the towers"
+ ],
+ "seen": "its towers and roofs over the fields from the train, 2.1 km west of the line"
+}

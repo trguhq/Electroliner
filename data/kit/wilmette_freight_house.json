@@ -1,0 +1,116 @@
+{
+ "slug": "wilmette_freight_house",
+ "class": "detailed",
+ "name": "Wilmette Freight House",
+ "name_today": "the old depot (a restaurant, 1139 Wilmette Avenue)",
+ "address": "Green Bay Road at Washington Avenue, Wilmette (since 1974: 1139 Wilmette Avenue)",
+ "lat": 42.076938,
+ "lon": -87.7092,
+ "turn": 32.5,
+ "coord_basis": "where it stood until June 1974: its roof and shadow on the 1938-39 air photograph (state survey, IL_Cook_1938_39), set against the C&NW's tracks on today's map, good to about 2 m; the 1968 photograph shows it there between Green Bay Road and the C&NW",
+ "year": 1873,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 6.3,
+ "colours": {"white": [0.79, 0.77, 0.71], "roof": [0.33, 0.25, 0.22], "brown": [0.24, 0.17, 0.14], "cream": [0.62, 0.55, 0.4], "boards": [0.7, 0.69, 0.65]},
+ "masses": [
+  {
+   "id": "house",
+   "rect": [-3.375, -6.675, 3.375, 6.675],
+   "y0": 0,
+   "y1": 4.68,
+   "wall": "white",
+   "roof": {"kind": "gable", "top": 6.3, "ridge": "z", "over": 1.12, "verge": 1.45, "col": "roof"},
+   "faces": {
+    "W": [
+     {"kind": "blank", "n": 1, "h": 1.0, "out": 0.05, "course": {"h": 0.12, "out": 0.09, "col": "white"}},
+     {
+      "n": 1,
+      "h": 3.68,
+      "row": [{"wall": 0.46}, {"bays": 1, "bay": 2.45, "win": 1}, {"bays": 3, "bay": 2.51, "win": 0}, {"bays": 1, "bay": 2.45, "win": 1}, {"wall": 0.46}],
+      "w": 0.78,
+      "sill": 0.77,
+      "head": 2.62,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "dark",
+      "piers": {"out": 0.08, "w": 0.42, "col": "white"}
+     }
+    ],
+    "E": [
+     {"kind": "blank", "n": 1, "h": 1.0, "out": 0.05, "course": {"h": 0.12, "out": 0.09, "col": "white"}},
+     {
+      "n": 1,
+      "h": 3.68,
+      "row": [{"wall": 0.46}, {"bays": 1, "bay": 2.45, "win": 1}, {"bays": 3, "bay": 2.51, "win": 0}, {"bays": 1, "bay": 2.45, "win": 1}, {"wall": 0.46}],
+      "w": 0.78,
+      "sill": 0.77,
+      "head": 2.62,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "dark",
+      "piers": {"out": 0.08, "w": 0.42, "col": "white"}
+     }
+    ],
+    "N": [
+     {"kind": "blank", "n": 1, "h": 1.0, "out": 0.05, "course": {"h": 0.12, "out": 0.09, "col": "white"}},
+     {"n": 1, "h": 3.68, "row": [{"wall": 1.36}, {"bays": 1, "bay": 0.9, "win": 1}, {"wall": 4.49}], "w": 0.88, "sill": 0.77, "head": 2.62, "arch": "segment", "rec": 0.18, "glass": "dark"}
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 1.0, "out": 0.05, "course": {"h": 0.12, "out": 0.09, "col": "white"}}, {"kind": "blank", "n": 1, "h": 3.68}]
+   }
+  },
+  {
+   "id": "bay",
+   "rect": [3.375, -1.0, 4.15, 1.0],
+   "y0": 0,
+   "y1": 4.1,
+   "wall": "white",
+   "roof": {"kind": "flat", "deck": 4.05, "col": "roof"},
+   "faces": {
+    "E": [{"kind": "blank", "n": 1, "h": 1.6}, {"n": 1, "h": 2.5, "row": [{"bays": 1, "win": 1}], "w": 1.1, "sill": 0.17, "head": 2.02, "arch": "segment", "rec": 0.1, "glass": "dark"}],
+    "N": [{"kind": "blank", "n": 1, "h": 4.1}],
+    "S": "=N"
+   }
+  }
+ ],
+ "things": [
+  {"k": "arch", "on": ["house", "W"], "s": 4.05, "w": 0.85, "y0": 1.0, "y1": 3.66, "form": "round", "deep": 0.15, "col": "white", "fill": "door"},
+  {"k": "arch", "on": ["house", "W"], "s": 9.35, "w": 1.3, "y0": 3.0, "y1": 3.72, "form": "round", "deep": 0.05, "col": "white", "fill": "dark"},
+  {"k": "arch", "on": ["house", "E"], "s": 4.05, "w": 0.95, "y0": 1.0, "y1": 3.66, "form": "round", "deep": 0.15, "col": "white", "fill": "door"},
+  {"k": "arch", "on": ["house", "E"], "s": 9.3, "w": 0.95, "y0": 1.0, "y1": 3.66, "form": "round", "deep": 0.15, "col": "white", "fill": "door"},
+  {"k": "arch", "on": ["house", "N"], "s": 4.85, "w": 1.0, "y0": 1.0, "y1": 3.66, "form": "round", "deep": 0.15, "col": "white", "fill": "door"},
+  {"k": "panel", "on": ["house", "S"], "s0": 1.25, "s1": 2.9, "y0": 1.0, "y1": 3.22, "out": 0.04, "col": "boards"},
+  {"k": "panel", "on": ["house", "S"], "s0": 4.55, "s1": 5.5, "y0": 1.65, "y1": 3.7, "out": 0.03, "col": "boards"},
+  {"k": "panel", "on": ["house", "S"], "s0": 0.95, "s1": 3.2, "y0": 3.24, "y1": 3.32, "out": 0.1, "col": "white"},
+  {"k": "box", "rect": [-2.6, 6.72, 0.2, 8.0], "y0": 0, "y1": 0.95, "col": "boards"},
+  {"k": "stack", "x": 0.0, "z": -0.45, "y0": 5.7, "y1": 7.5, "d0": 0.72, "d1": 0.72, "col": "cream", "square": true}
+ ],
+ "description": "Wilmette's depot of 1873, a small Italianate house of cream brick, by 1968 painted white, under a wide gabled roof carried on curved wooden brackets, with stepped brick corbels under the eaves and round-headed windows in shallow panels. When the new passenger station was built in the 1890s it was moved a block north and became the freight house; that closed in 1946, and in 1950 it stood empty and boarded between Green Bay Road and the C&NW's tracks. Moved again in 1974 and saved.",
+ "sources": [
+  "https://www.flickr.com/photos/davidwilson1949/5656164556 (15 June 1968, from Green Bay Road: the street side and the south gable, in place)",
+  "https://www.flickr.com/photos/iexamm/18687895598 (today's street end square on: the old north gable)",
+  "https://www.flickr.com/photos/zol87/3878853665 (the long side with the agent's bay window, 2009)",
+  "https://www.flickr.com/photos/teemu08/8618676620, https://www.flickr.com/photos/yonorthshore/175920435 (brackets, corbels, the porch put back since)",
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022): the roof on today's site",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "https://en.wikipedia.org/wiki/Wilmette_station_(Chicago_and_North_Western_Railway)"
+ ],
+ "measured": [
+  "the roof: ridge 5.25 m over the floor, slope 0.48 (25.7 degrees), 9.04 m from eave to eave (lidar, planes fitted to 4 cm)",
+  "the walls 6.75 x 13.35 m (22 x 44 ft), the roof 16.2 m long, from three photographs with their cameras solved on the lidar roof",
+  "the floor 1.0 m over the street, sills 1.77 m, heads 3.62 m, corbels from 4.0 m, eaves' edge 4.2 m, chimney 7.5 m (1968 photograph, solved the same way: 1 to 8 pixels, about 0.1 m)",
+  "counted in 1968: the street side five panels, window, door, blank, blank with a blind arch, window; six brackets to a side; the south gable a freight door 1.65 m wide with a small platform, and a boarded window",
+  "the track side: window, door, three-sided bay window, door, window (as it stands today)"
+ ],
+ "estimated": ["its place along the tracks, to about 2 m"],
+ "assumed": ["painted white already in 1950 (cream brick bare in the 1870s and again today, white in 1968)", "windows boarded in 1950, as the depot was 'boarded up' in 1946", "the track side unchanged from its days as a depot"],
+ "since_1950": "the porch along the bay-window side, the second gabled wing and the raised terrace are all of the 1980s and later",
+ "later": [29467868],
+ "seen": "across the C&NW's two tracks, its track side (east) and both gables, 27 m west of the game's track",
+ "special": [
+  "The roof runs on 1.45 m past both gable walls (\"verge\" in its roof here, which the format does not have) and 1.12 m past the long walls; thin bargeboards, dark-brown curved wooden brackets 0.9 m high under it: six along each side (at 0.2, 2.6, 5.1, 7.9, 10.5 and 13.1 m), one at each corner and one under the peak on each gable.",
+  "Roofing in 1968: strips with raised seams 0.55 m apart, brown.",
+  "The agent's bay window on the track side is three-sided (canted), 2.0 m wide and 0.75 m deep, with three round-headed windows; drawn square here.",
+  "The scan had it 2 m east of our track: it stood on the other side, west of the C&NW's two tracks, their nearer rail 3 m from its eaves, and 60 m farther south."
+ ]
+}

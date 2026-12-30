@@ -20,6 +20,7 @@
 #include "world.h"
 #include "line.h"
 #include "scene.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -445,6 +446,7 @@ void substation(MeshBuilder& mb, double share) {
     lid(mb, 12.0, 34.0, v0, v1, tl - 0.15, TAR);
     {                                                                               // a chimney, and the hall's roof ventilator
         box(mb, 27.0, 28.4, -24.0, -22.6, tl - 0.2, tl + 2.6, BRICK2, K(0.12, 0.12, 0.12));
+        smoke_from(P(27.7, -23.3, tl + 2.6), 0.6, SMOKE_WORKS);
         box(mb, -1.0, 0.2, -19.6, -18.4, top - 0.7, top + 0.9, K(0.36, 0.36, 0.35), K(0.33, 0.33, 0.33));
     }
 }

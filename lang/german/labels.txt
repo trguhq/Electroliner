@@ -504,6 +504,8 @@ set.quality_built = Grafikqualität: {level}. Die Szene ist neu aufgebaut.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistische Scheinwerfer – dein Zug
 set.beam_others = Realistische Scheinwerfer – andere Züge
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Rauch aus Schornsteinen
 
 # --- Audio
 set.audio = Audio

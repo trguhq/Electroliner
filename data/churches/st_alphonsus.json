@@ -1,0 +1,310 @@
+{
+ "name": "St. Alphonsus Church",
+ "centre_offset_m": [
+  0,
+  0
+ ],
+ "front": 88.63,
+ "style": "gothic",
+ "body": {
+  "L": 53.5,
+  "W": 25.9,
+  "eave": 14.8,
+  "rise": 12.7,
+  "nave_w": 11.5,
+  "clerestory": 0
+ },
+ "apse": {
+  "r": 6.5,
+  "h": 20.6
+ },
+ "transept": {
+  "u": 17.25,
+  "span": 26.3,
+  "depth": 7.2,
+  "eave": 14.8,
+  "rise": 8.7
+ },
+ "towers": [
+  {
+   "at": [
+    26.5,
+    0.35
+   ],
+   "w": 8.4,
+   "door": 2,
+   "stages": [
+    {
+     "h": 14.0,
+     "face": "plain",
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 14.9,
+     "face": "window",
+     "n": 1,
+     "a": 3,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 6.0,
+     "w": 7.9,
+     "face": "clock",
+     "corner": "pilaster",
+     "crown": "cornice"
+    },
+    {
+     "h": 1.1,
+     "w": 7.7,
+     "face": "arcade",
+     "n": 8,
+     "corner": "pinnacles",
+     "a": 9.6
+    },
+    {
+     "h": 5.6,
+     "w": 7.0,
+     "face": "louvre",
+     "n": 1,
+     "crown": "gablets",
+     "a": 4.5
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 28.5,
+    "w": 6.9,
+    "cross": 4.2
+   }
+  },
+  {
+   "at": [
+    26.5,
+    0.35
+   ],
+   "y0": 51.3,
+   "w": 4.9,
+   "stages": [
+    {
+     "h": 1.1,
+     "plan": "octagon",
+     "face": "plain",
+     "crown": "gablets",
+     "a": 2.7
+    }
+   ],
+   "top": {
+    "kind": "flat"
+   }
+  },
+  {
+   "at": [
+    25.95,
+    -12.25
+   ],
+   "w": 2.2,
+   "stages": [
+    {
+     "h": 19.9,
+     "face": "plain",
+     "corner": "pilaster",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 8.6,
+    "w": 1.9,
+    "cross": 1.6
+   }
+  },
+  {
+   "at": [
+    25.95,
+    12.25
+   ],
+   "w": 2.2,
+   "stages": [
+    {
+     "h": 19.9,
+     "face": "plain",
+     "corner": "pilaster",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 8.6,
+    "w": 1.9,
+    "cross": 1.6
+   }
+  },
+  {
+   "at": [
+    5.25,
+    -8.75
+   ],
+   "y0": 14.0,
+   "w": 8.4,
+   "stages": [
+    {
+     "h": 0.9,
+     "face": "plain"
+    }
+   ],
+   "top": {
+    "kind": "gable",
+    "h": 8.6,
+    "w": 8.4,
+    "across": 1
+   }
+  },
+  {
+   "at": [
+    5.25,
+    8.75
+   ],
+   "y0": 14.0,
+   "w": 8.4,
+   "stages": [
+    {
+     "h": 0.9,
+     "face": "plain"
+    }
+   ],
+   "top": {
+    "kind": "gable",
+    "h": 8.6,
+    "w": 8.4,
+    "across": 1
+   }
+  }
+ ],
+ "facade": {
+  "h": 16.0,
+  "gable": 12.4,
+  "rose_r": 0,
+  "rose_y": 0,
+  "portals": 3,
+  "portico": 0,
+  "portal_gables": 1
+ },
+ "windows": {
+  "bays": 9,
+  "w": 2.1,
+  "h": 7.6,
+  "sill": 3.8,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "annex": {
+  "u": [
+   -37.25,
+   -26.65
+  ],
+  "v": [
+   6.4,
+   13.0
+  ],
+  "h": 8.8,
+  "mirror": true
+ },
+ "annex2": {
+  "u": [
+   -37.25,
+   -30.95
+  ],
+  "v": [
+   -6.5,
+   6.5
+  ],
+  "h": 8.9
+ },
+ "belfry_m": 38.5,
+ "colours": {
+  "walls": [
+   0.52,
+   0.5,
+   0.44
+  ],
+  "trim": [
+   0.6,
+   0.58,
+   0.51
+  ],
+  "roof": [
+   0.28,
+   0.3,
+   0.29
+  ],
+  "top": [
+   0.33,
+   0.46,
+   0.4
+  ],
+  "inside_walls": [
+   0.78,
+   0.71,
+   0.6
+  ],
+  "ceiling": [
+   0.82,
+   0.78,
+   0.69
+  ],
+  "floor": [
+   0.48,
+   0.4,
+   0.32
+  ]
+ },
+ "interior": "hall",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:Saint_Alphonsus_Catholic_Church,_Chicago,_1913_(NBY_552).jpg (the front and the north side in 1913, sharp and upright: the steeple's heights)",
+  "https://commons.wikimedia.org/wiki/File:St._Alphonsus,_Catholic_Church.jpg and File:Steeple_of_St._Alphonsus.jpg (the front and the spire today)",
+  "https://commons.wikimedia.org/wiki/File:20180324_49_Lincoln_Ave._near_Wellington_Ave._(45961806011).jpg (the spire's green copper)",
+  "Cook County lidar surface model, 2022 (Illinois State Geological Survey)",
+  "OpenStreetMap way 200502709 (the outline)"
+ ],
+ "notes": "German Redemptorist church of 1889-97 at Lincoln, Southport and Wellington avenues: a grey limestone front and steeple to the east, red brick sides with stone dressings, a steep slate roof crossed by four gables a side, a five-sided apse with a low sacristy round it. MEASURED (lidar, 2022): body 53.5 by 25.9 m, eaves 14.8, ridge 27.5 m, cross gables every 12 m with their ridges at 23.5, apse 13 m wide with its wall's head about 20.6, sacristy 8.8 m, tower 8.5 m square and 4 m before the front. The lidar loses the thin upper spire at 57 m; its slope up to there runs to a point at 70 m, and the photograph of 1913, its camera fitted to the measured gables, corners and eaves, gives the same: belt 28.9, gallery 34.9, belfry gables' tips 46, crown of small gables 51.6 to 55.3, collar 65, spire's tip 70, cross 74.3 m. COUNTED on the photographs: three gabled doorways, a clock on each face, eight-sided spire with a crown of eight gables. ASSUMED: windows' sizes, the south side as the north, the clock dials (blank in 1913) in place by 1950, the shade of the sooted stone.",
+ "later": [],
+ "record": {
+  "slug": "st_alphonsus",
+  "class": "stand-in",
+  "name": "St. Alphonsus Church",
+  "name_today": "St. Alphonsus Church",
+  "address": "1429 W. Wellington Avenue, at Lincoln and Southport avenues",
+  "lat": 41.935859,
+  "lon": -87.664328,
+  "turn": 1.37,
+  "coord_basis": "OpenStreetMap way 200502709 and the lidar surface of 2022: the middle of the body",
+  "year": 1897,
+  "demolished": null,
+  "height_m": 74.3,
+  "description": "Lake View's German Redemptorist church of 1889-97: a grey stone Gothic front on Southport Avenue with one tall steeple, a green copper spire with a crown of little gables half way up, 74 m to the cross, and a steep slate roof crossed by four gables a side.",
+  "since_1950": "little that shows",
+  "seen": "from the 'L' between Belmont and Diversey, 925 m to the west: the steeple and the front's two pinnacles over the flats",
+  "measured": [
+   "body, roofs, apse, sacristy and tower's plan: lidar 2022"
+  ],
+  "estimated": [
+   "the steeple above 57 m, from the lidar's slope and the photograph of 1913 (they agree)"
+  ],
+  "assumed": [
+   "windows' sizes; clock dials by 1950"
+  ],
+  "special": [
+   "the batch's estimate for the steeple was 60 m: it is 74",
+   "four gables cross the roof on each side (ridges 23.5 m, at 9, 21, 33 and 45 m behind the front): the church format has no such thing, so the first pair is written as a transept and the second as two gabled pieces on the roof; the third and fourth are left out",
+   "the sides are red brick with stone dressings, only the front and tower are grey stone: one wall colour is allowed, the front's was taken since that is what the train sees",
+   "the crown of gables half way up the spire is written as a second tower standing in the first at 51.3 m",
+   "the apse's walls stand high over the sacristy: the builder puts its windows at the nave windows' height, where the sacristy hides them"
+  ]
+ },
+ "slug": "st_alphonsus",
+ "made_by": "A"
+}

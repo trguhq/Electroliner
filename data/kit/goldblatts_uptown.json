@@ -1,0 +1,1191 @@
+{
+ "slug": "goldblatts_uptown",
+ "class": "detailed",
+ "name": "Goldblatt Bros.",
+ "name_today": "Loren Miller & Co. Store (Uptown Broadway Building's neighbour; shops and flats)",
+ "address": "4720 N. Broadway (with 4700-4740 N. Broadway: the hotel on the Leland Avenue corner and the old bank at Lawrence Avenue)",
+ "lat": 41.9679,
+ "lon": -87.6593,
+ "turn": 0.8,
+ "coord_basis": "the outer walls on the Cook County lidar surface of 2022 (store and bank); the hotel's Broadway and Leland Avenue lines from the building that stands on its lot, OpenStreetMap way 210382218",
+ "year": 1915,
+ "demolished": null,
+ "storeys": 5,
+ "height_m": 20.9,
+ "colours": {
+  "terra": [
+   0.8,
+   0.78,
+   0.71
+  ],
+  "limestone_d": [
+   0.6,
+   0.55,
+   0.46
+  ],
+  "hotel_brick": [
+   0.37,
+   0.215,
+   0.175
+  ],
+  "trim": [
+   0.62,
+   0.58,
+   0.49
+  ],
+  "side_brick": [
+   0.6,
+   0.53,
+   0.42
+  ],
+  "tank_green": [
+   0.15,
+   0.3,
+   0.25
+  ],
+  "sign_white": [
+   0.8,
+   0.79,
+   0.74
+  ],
+  "letters": [
+   0.13,
+   0.17,
+   0.2
+  ]
+ },
+ "masses": [
+  {
+   "id": "store",
+   "poly": [
+    [
+     -19.55,
+     2.0
+    ],
+    [
+     -12.0,
+     2.0
+    ],
+    [
+     1.55,
+     -1.7
+    ],
+    [
+     13.95,
+     26.0
+    ],
+    [
+     -4.5,
+     32.0
+    ],
+    [
+     -19.55,
+     32.0
+    ]
+   ],
+   "y0": 0,
+   "y1": 20.9,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 20.5
+   },
+   "faces": {
+    "2": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.5,
+      "head": 4.1,
+      "glass": "store",
+      "wall": "terra",
+      "row": [
+       {
+        "bays": 5
+       }
+      ],
+      "door": [
+       2,
+       3
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.45,
+      "sill": 0.1,
+      "head": 3.1,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "terra",
+      "span": "terra",
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "w": 1.6,
+        "gap": 0.12
+       }
+      ],
+      "piers": {
+       "out": 0.14,
+       "w": 0.9,
+       "col": "terra"
+      },
+      "course": {
+       "h": 0.45,
+       "out": 0.22,
+       "col": "terra"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.83,
+      "sill": 0.15,
+      "head": 2.5,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "terra",
+      "span": "terra",
+      "row": [
+       {
+        "bays": 5,
+        "win": "C",
+        "pier": 1.47
+       }
+      ],
+      "piers": {
+       "out": 0.14,
+       "w": 0.9,
+       "col": "terra"
+      }
+     }
+    ],
+    "5": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 4.1,
+      "glass": "store",
+      "wall": "terra",
+      "row": [
+       {
+        "bays": 5
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.45,
+      "sill": 0.1,
+      "head": 3.1,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "terra",
+      "span": "terra",
+      "row": [
+       {
+        "bays": 5,
+        "win": 3,
+        "w": 1.6,
+        "gap": 0.12
+       }
+      ],
+      "piers": {
+       "out": 0.14,
+       "w": 0.9,
+       "col": "terra"
+      },
+      "course": {
+       "h": 0.45,
+       "out": 0.22,
+       "col": "terra"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.83,
+      "sill": 0.15,
+      "head": 2.5,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "terra",
+      "span": "terra",
+      "row": [
+       {
+        "bays": 5,
+        "win": "C",
+        "pier": 1.47
+       }
+      ],
+      "piers": {
+       "out": 0.14,
+       "w": 0.9,
+       "col": "terra"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "bank",
+   "poly": [
+    [
+     -19.4,
+     -32.9
+    ],
+    [
+     -13.0,
+     -33.7
+    ],
+    [
+     1.15,
+     -1.75
+    ],
+    [
+     -12.0,
+     2.3
+    ],
+    [
+     -20.1,
+     2.3
+    ]
+   ],
+   "y0": 0,
+   "y1": 12.0,
+   "wall": "limestone_d",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.8
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.35,
+      "sill": 0.1,
+      "head": 4.0,
+      "glass": "shop",
+      "wall": "limestone_d",
+      "door": [
+       0
+      ],
+      "row": [
+       {
+        "wall": 1.45
+       },
+       {
+        "bays": 1
+       },
+       {
+        "wall": 1.45
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.3,
+      "head": 3.4,
+      "arch": "round",
+      "rec": 0.3,
+      "glass": "hall",
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 2.95
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.65,
+      "course": {
+       "h": 0.7,
+       "out": 0.65,
+       "col": "limestone_d"
+      }
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.25,
+      "head": 3.85,
+      "rec": 0.3,
+      "glass": "store",
+      "row": [
+       {
+        "bays": 7,
+        "win": 3,
+        "w": 0.82,
+        "gap": 0.12
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.75,
+       "col": "limestone_d"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.05,
+      "head": 3.2,
+      "arch": "round",
+      "rec": 0.3,
+      "glass": "hall",
+      "row": [
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 2.7
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.75,
+       "col": "limestone_d"
+      }
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.65,
+      "course": {
+       "h": 0.7,
+       "out": 0.65,
+       "col": "limestone_d"
+      }
+     }
+    ],
+    "4": [
+     {
+      "n": 1,
+      "h": 4.35,
+      "sill": 1.25,
+      "head": 3.85,
+      "rec": 0.3,
+      "glass": "store",
+      "row": [
+       {
+        "bays": 7,
+        "win": 3,
+        "w": 0.82,
+        "gap": 0.12
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.75,
+       "col": "limestone_d"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.1,
+      "sill": 0.05,
+      "head": 3.2,
+      "arch": "round",
+      "rec": 0.3,
+      "glass": "hall",
+      "row": [
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 2.7
+       }
+      ],
+      "piers": {
+       "out": 0.2,
+       "w": 0.75,
+       "col": "limestone_d"
+      }
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.65,
+      "course": {
+       "h": 0.7,
+       "out": 0.65,
+       "col": "limestone_d"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 11.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "hotel",
+   "poly": [
+    [
+     -19.65,
+     31.7
+    ],
+    [
+     -7.0,
+     31.7
+    ],
+    [
+     -7.0,
+     47.0
+    ],
+    [
+     12.2,
+     47.0
+    ],
+    [
+     3.75,
+     29.15
+    ],
+    [
+     14.0,
+     25.9
+    ],
+    [
+     31.9,
+     64.06
+    ],
+    [
+     30.1,
+     66.86
+    ],
+    [
+     -19.65,
+     66.86
+    ]
+   ],
+   "y0": 0,
+   "y1": 15.35,
+   "wall": "hotel_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.6
+   },
+   "cornice": {
+    "h": 0.9,
+    "out": 0.9,
+    "col": "trim",
+    "faces": [
+     "5",
+     "6",
+     "7"
+    ]
+   },
+   "faces": {
+    "5": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.84,
+      "sill": 0.5,
+      "head": 4.0,
+      "glass": "shop",
+      "wall": "hotel_brick",
+      "row": [
+       {
+        "bays": 10
+       }
+      ],
+      "door": [
+       1,
+       5,
+       8
+      ],
+      "course": {
+       "h": 0.45,
+       "out": 0.18,
+       "col": "trim"
+      }
+     },
+     {
+      "n": 3,
+      "h": 2.77,
+      "sill": 0.5,
+      "head": 2.3,
+      "rec": 0.15,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 1,
+        "bay": 2.0,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 2.0,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 2.0,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 1,
+        "bay": 2.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 3,
+        "bay": 2.9,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 1,
+        "bay": 2.05,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 2.05,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 2.05,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 2.2
+       },
+       {
+        "bays": 1,
+        "bay": 2.1,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 2.1,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 2.1,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.3
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.84,
+      "sill": 0.5,
+      "head": 4.0,
+      "glass": "shop",
+      "wall": "hotel_brick",
+      "row": [
+       {
+        "bays": 1
+       }
+      ],
+      "door": [
+       0
+      ],
+      "course": {
+       "h": 0.45,
+       "out": 0.18,
+       "col": "trim"
+      }
+     },
+     {
+      "n": 3,
+      "h": 2.77,
+      "sill": 0.5,
+      "head": 2.3,
+      "rec": 0.15,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.9
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 4.84,
+      "sill": 0.5,
+      "head": 4.0,
+      "glass": "shop",
+      "wall": "hotel_brick",
+      "row": [
+       {
+        "bays": 12
+       }
+      ],
+      "door": [
+       2,
+       6,
+       10
+      ],
+      "course": {
+       "h": 0.45,
+       "out": 0.18,
+       "col": "trim"
+      }
+     },
+     {
+      "n": 3,
+      "h": 2.77,
+      "sill": 0.5,
+      "head": 2.3,
+      "rec": 0.15,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 1,
+        "bay": 2.6,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 0.65
+       },
+       {
+        "bays": 1,
+        "bay": 1.8,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 1,
+        "bay": 2.6,
+        "win": 1,
+        "w": 1.25
+       },
+       {
+        "wall": 0.85
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "n": 1,
+      "h": 4.84,
+      "sill": 1.3,
+      "head": 3.6,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 11,
+        "win": 1,
+        "w": 1.1
+       }
+      ]
+     },
+     {
+      "n": 3,
+      "h": 2.77,
+      "sill": 0.5,
+      "head": 2.3,
+      "rec": 0.15,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 11,
+        "win": 1,
+        "w": 1.1
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "n": 5,
+      "h": 2.9,
+      "sill": 0.9,
+      "head": 2.4,
+      "glass": "hotel",
+      "wall": "side_brick",
+      "row": [
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "n": 5,
+      "h": 2.9,
+      "sill": 0.9,
+      "head": 2.4,
+      "glass": "hotel",
+      "wall": "side_brick",
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "n": 5,
+      "h": 2.9,
+      "sill": 0.9,
+      "head": 2.4,
+      "glass": "hotel",
+      "wall": "side_brick",
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 14.0,
+      "wall": "side_brick"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_tower",
+   "rect": [
+    -14.0,
+    27.7,
+    -8.1,
+    31.6
+   ],
+   "y0": 20.4,
+   "y1": 33.0,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 32.0
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 11.2,
+      "course": {
+       "h": 0.3,
+       "out": 0.2,
+       "col": "trim"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_house",
+   "rect": [
+    -8.2,
+    27.8,
+    -2.9,
+    31.4
+   ],
+   "y0": 20.4,
+   "y1": 27.0,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 26.7
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.0
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {"k": "tank", "x": -1.2, "z": 49.6, "y0": 14.6, "legs": 15.2, "d": 6.2, "h": 5.3, "col": "tank_green", "text": "GOLDBLATT'S", "letter": 1.0, "reads": "E"},
+  {
+   "k": "sign",
+   "text": "GOLDBLA",
+   "on": [
+    "store",
+    "1"
+   ],
+   "s": 7.65,
+   "y": 16.6,
+   "h": 1.75,
+   "col": "letters",
+   "board": "sign_white",
+   "lit": "no",
+   "form": "wall"
+  },
+  {
+   "k": "sign",
+   "text": "TT'S",
+   "on": [
+    "store",
+    "0"
+   ],
+   "s": 3.5,
+   "y": 16.6,
+   "h": 1.75,
+   "col": "letters",
+   "board": "sign_white",
+   "lit": "no",
+   "form": "wall"
+  },
+  {
+   "k": "sign",
+   "text": "GOLDBLATT'S",
+   "on": [
+    "lift_tower",
+    "N"
+   ],
+   "s": 2.95,
+   "y": 27.6,
+   "h": 0.52,
+   "col": "letters",
+   "lit": "no",
+   "form": "wall"
+  },
+  {
+   "k": "marquee",
+   "on": [
+    "store",
+    "2"
+   ],
+   "s0": 12.4,
+   "s1": 24.2,
+   "y": 3.55,
+   "h": 0.65,
+   "out": 2.6,
+   "col": "iron",
+   "text": "GOLDBLATT'S",
+   "lit": "bulbs"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "bank",
+    "0"
+   ],
+   "s0": 0.1,
+   "s1": 6.35,
+   "y": 10.1,
+   "h": 1.5,
+   "out": 0.6,
+   "col": "limestone_d"
+  },
+  {
+   "k": "arch",
+   "on": [
+    "bank",
+    "1"
+   ],
+   "s": 32.4,
+   "w": 1.5,
+   "y0": 0.0,
+   "y1": 3.4,
+   "form": "flat",
+   "deep": 0.35,
+   "col": "limestone_d",
+   "fill": "door"
+  },
+  {
+   "k": "arch",
+   "on": [
+    "bank",
+    "4"
+   ],
+   "s": 2.55,
+   "w": 1.5,
+   "y0": 0.0,
+   "y1": 3.4,
+   "form": "flat",
+   "deep": 0.35,
+   "col": "limestone_d",
+   "fill": "door"
+  },
+  {
+   "k": "sign",
+   "text": "UPTOWN",
+   "x": 20.5,
+   "z": 52.5,
+   "face": "S",
+   "y": 18.6,
+   "h": 1.3,
+   "col": "sign_white",
+   "lit": "bulbs",
+   "form": "roof"
+  },
+  {
+   "k": "sign",
+   "text": "HOTEL",
+   "x": 20.5,
+   "z": 52.5,
+   "face": "S",
+   "y": 16.8,
+   "h": 1.3,
+   "col": "sign_white",
+   "lit": "bulbs",
+   "form": "roof"
+  },
+  {
+   "k": "sign",
+   "text": "UPTOWN HOTEL",
+   "on": [
+    "hotel",
+    "5"
+   ],
+   "s": 22.9,
+   "y0": 6.6,
+   "y1": 12.6,
+   "out": 1.6,
+   "h": 0.45,
+   "y": 6.6,
+   "col": "sign_white",
+   "board": "letters",
+   "lit": "bulbs",
+   "form": "blade"
+  }
+ ],
+ "description": "The department store of Uptown: Loren Miller's five-storey house of 1915, white terra cotta in five bays of wide windows, taken over by Goldblatt Bros. in 1931, with the low limestone bank of 1914 in the point of the triangle at Lawrence Avenue and the four-storey brick Uptown Hotel of 1912 at the Leland Avenue corner. A tall brick lift tower and a green tank stand over it.",
+ "sources": [
+  "https://archive.org/details/UptownSquareDist.NrNom (National Register nomination of the Uptown Square Historic District: nos. 39 to 41, dates, architects William L. Klewer, Huehl & Schmid, George Kingsley)",
+  "https://drloihjournal.blogspot.com/2017/12/chicagos-loren-miller-company-dry-goods.html (history, a card of the bank, the store from Lawrence Avenue in the 1970s and 1990s)",
+  "http://uptownhistory.compassrose.org/2011/06/plymouth-hotel-goldblatt-circa-1980s.html (photograph from the 'L' at Lawrence Avenue about the early 1980s, hotel, store, tank, lift tower)",
+  "http://uptownhistory.compassrose.org/2008/01/uptown-plymouth-uptown-hotel.html (card of the Uptown Hotel, its corner and Leland Avenue front)",
+  "http://uptownupdate.com (a photograph of Broadway north from Leland Avenue in the later 1920s: hotel with its cornice, roof sign and hanging sign, the lift tower; no tank yet)",
+  "https://chicagodesignslinger.blogspot.com/2015/03/loren-miller-co.html (the store's front square on, details)",
+  "Cook County lidar surface model, 2022 (Illinois State Geological Survey)",
+  "Cook County air photograph, 1938-39 (Illinois State Geological Survey): the hotel's court",
+  "OpenStreetMap ways 210382218, 210382242"
+ ],
+ "measured": [
+  "lidar 2022: store 20.9 m to its parapet, bank 12.0, their outlines",
+  "from the photograph of the 1980s, its camera fitted to the store's corners: hotel parapet 15.35 m, the moulding over its shops 4.8, its windows' places along Broadway; the store's floors (sills 9.2, 13.0, 16.9; heads 11.6, 15.5, 19.4), the bank's arches (4.4 to 7.5) and cornice (10.1)",
+  "from rays of three photographs: the lift tower 5.9 m wide, 33.0 m high at the store's south wall; the tank 6.2 m across, its foot at 29.8 and its eaves at 35.1 m, 15 to 18 m south of the store's wall, over the hotel",
+  "counted: five bays on each street front of the store, three lights in each; seven arches on each side of the bank; the hotel's windows on Broadway from the party wall to the last ten metres"
+ ],
+ "estimated": [
+  "the hotel's Leland Avenue front beyond its first four groups of windows, and the last ten metres of the Broadway front at the corner, from the card",
+  "the court's shape (7 to 9 m of error) from the 1938 photograph"
+ ],
+ "assumed": [
+  "that Goldblatt's had put up its tank by 1950 (it is not in the 1920s photograph; it stands in those of the 1970s on)",
+  "that the hotel's roof sign and hanging sign of the 1920s still hung, and the painted signs' wording",
+  "the bank's point as built, with its arch and pediment: when the brick front with the round clock and the slanting GOLDBLATTS sign (there by the 1970s) came is not known",
+  "Racine Avenue front of the hotel, the court walls and the backs, by rule"
+ ],
+ "since_1950": "the hotel was torn down in 2003 (a two-storey building stands there), the tank and the lift tower were taken off when the store was turned into flats about 2000",
+ "later": [
+  1524721956
+ ],
+ "seen": "from the 'L' between Wilson and Lawrence Avenues, 60 to 90 m to the west across Broadway: the Broadway fronts of hotel, store and bank, the bare south wall over the hotel, the tower and the tank; from Lawrence Avenue the bank's point and the store's bare north wall",
+ "special": [
+  "the painted sign on the store's north wall runs on over a slight bend of the wall, so it is written as two signs side by side",
+  "the tank bore GOLDBLATT'S round it in white letters about 1.0 m high (the format has no words on a tank)",
+  "small terra-cotta figures stood by the narrow windows of the hotel's top floor, and hanging clusters of ornament at the heads of the store's piers under the third floor: left out",
+  "the two narrow bays of the bank next to the point have a doorway with a little pediment under the arch in place of the lower window: drawn as a flat doorway over the lower window"
+ ]
+}

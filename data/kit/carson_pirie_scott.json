@@ -1,0 +1,2943 @@
+{
+ "slug": "carson_pirie_scott",
+ "class": "detailed",
+ "name": "Carson Pirie Scott & Co.",
+ "name_today": "Sullivan Center",
+ "address": "1 South State Street (south-east corner of Madison Street); 18-30 South Wabash Avenue",
+ "lat": 41.881487,
+ "lon": -87.627269,
+ "turn": 1.07,
+ "coord_basis": "OpenStreetMap ways 148164109, 148164098, 148164123, 148164127 and 148164116 (north part), today's outlines; heights and roof houses from the lidar surface",
+ "year": 1904,
+ "demolished": null,
+ "storeys": 12,
+ "height_m": 52.4,
+ "colours": {
+  "terra": [
+   0.72,
+   0.71,
+   0.66
+  ],
+  "iron": [
+   0.2,
+   0.22,
+   0.19
+  ],
+  "common": [
+   0.46,
+   0.4,
+   0.34
+  ],
+  "grey": [
+   0.53,
+   0.53,
+   0.51
+  ],
+  "cream": [
+   0.66,
+   0.64,
+   0.58
+  ],
+  "dark": [
+   0.31,
+   0.27,
+   0.24
+  ],
+  "bridge": [
+   0.58,
+   0.57,
+   0.52
+  ],
+  "steel": [
+   0.16,
+   0.16,
+   0.17
+  ],
+  "front_grey": [
+   0.51,
+   0.505,
+   0.475
+  ],
+  "white": [
+   0.62,
+   0.605,
+   0.55
+  ]
+ },
+ "masses": [
+  {
+   "id": "store",
+   "poly": [
+    [
+     -1.2,
+     -54.4
+    ],
+    [
+     -20.9,
+     -54.4
+    ],
+    [
+     -23.0,
+     -54.07
+    ],
+    [
+     -24.9,
+     -53.1
+    ],
+    [
+     -26.4,
+     -51.6
+    ],
+    [
+     -27.37,
+     -49.7
+    ],
+    [
+     -27.7,
+     -47.6
+    ],
+    [
+     -27.7,
+     34.0
+    ],
+    [
+     17.0,
+     34.0
+    ],
+    [
+     17.0,
+     -19.0
+    ],
+    [
+     -1.2,
+     -19.0
+    ]
+   ],
+   "y0": 0,
+   "y1": 52.4,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 51.3
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "bay": 5.5,
+        "w": 4.7
+       },
+       {
+        "wall": 3.2
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron"
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "bay": 5.5,
+        "w": 2.2,
+        "gap": 0.35
+       },
+       {
+        "wall": 3.2
+       }
+      ],
+      "sill": 0.2,
+      "head": 2.6,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "bays": 3,
+        "win": "C",
+        "bay": 5.5,
+        "w": 4.65
+       },
+       {
+        "wall": 3.2
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "bays": 3,
+        "win": "C",
+        "bay": 5.5,
+        "w": 4.65
+       },
+       {
+        "wall": 3.2
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "bays": 3,
+        "win": "C",
+        "bay": 5.5,
+        "w": 4.65
+       },
+       {
+        "wall": 3.2
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     }
+    ],
+    "6": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 12,
+        "win": 1,
+        "bay": 6.7,
+        "w": 5.8
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       3,
+       9
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 12,
+        "win": 2,
+        "bay": 6.7,
+        "w": 2.7,
+        "gap": 0.4
+       }
+      ],
+      "sill": 0.2,
+      "head": 2.6,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 12,
+        "win": "C",
+        "bay": 6.7,
+        "w": 5.75
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 12,
+        "win": "C",
+        "bay": 6.7,
+        "w": 5.75
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 12,
+        "win": "C",
+        "bay": 6.7,
+        "w": 5.75
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     }
+    ],
+    "7": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 52.4,
+      "wall": "common"
+     }
+    ],
+    "8": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 22.65,
+      "wall": "common"
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.5,
+        "gap": 0.6
+       },
+       {
+        "wall": 1.5
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.0,
+      "glass": "store",
+      "wall": "common"
+     }
+    ],
+    "9": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 42.0,
+      "wall": "common"
+     },
+     {
+      "n": 2,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 1.5
+       },
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.5,
+        "gap": 0.6
+       },
+       {
+        "wall": 1.5
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.0,
+      "glass": "store",
+      "wall": "common"
+     }
+    ],
+    "10": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 42.0,
+      "wall": "common"
+     },
+     {
+      "n": 2,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 3.0
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 3.0
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.0,
+      "glass": "store",
+      "wall": "common"
+     }
+    ],
+    "1": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "pier": 0.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       0
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.9,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      },
+      "piers": {
+       "out": 0.25,
+       "w": 0.4,
+       "col": "iron",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     }
+    ],
+    "2": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "pier": 0.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       0
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.9,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      },
+      "piers": {
+       "out": 0.25,
+       "w": 0.4,
+       "col": "iron",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     }
+    ],
+    "3": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "pier": 0.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       0
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.9,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      },
+      "piers": {
+       "out": 0.25,
+       "w": 0.4,
+       "col": "iron",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     }
+    ],
+    "4": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "pier": 0.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       0
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.9,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      },
+      "piers": {
+       "out": 0.25,
+       "w": 0.4,
+       "col": "iron",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     }
+    ],
+    "5": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "pier": 0.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       0
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.9,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      },
+      "piers": {
+       "out": 0.25,
+       "w": 0.4,
+       "col": "iron",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.5,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     },
+     {
+      "n": 2,
+      "h": 3.4,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.5
+       }
+      ],
+      "sill": 0.45,
+      "head": 2.65,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra",
+      "piers": {
+       "out": 0.22,
+       "w": 0.42,
+       "col": "terra",
+       "shape": "round"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "first_section_1899",
+   "rect": [
+    -1.1,
+    -54.4,
+    16.6,
+    -19.1
+   ],
+   "y0": 0,
+   "y1": 41.5,
+   "wall": "terra",
+   "roof": {
+    "kind": "flat",
+    "deck": 40.6
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.0,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "bay": 5.5,
+        "w": 4.7
+       }
+      ],
+      "sill": 0.45,
+      "head": 4.3,
+      "wall": "iron",
+      "door": [
+       1
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.9,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 3,
+        "win": 2,
+        "bay": 5.5,
+        "w": 2.2,
+        "gap": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 2.6,
+      "glass": "shop",
+      "wall": "iron",
+      "course": {
+       "h": 0.55,
+       "out": 0.55,
+       "col": "iron"
+      }
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "bay": 5.5,
+        "w": 4.65
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.4,
+      "wall": "terra"
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.9,
+      "wall": "common"
+     },
+     {
+      "n": 7,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 2.0
+       },
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.5,
+        "gap": 0.6
+       },
+       {
+        "wall": 2.0
+       }
+      ],
+      "sill": 0.9,
+      "head": 3.0,
+      "glass": "store",
+      "wall": "common"
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.85,
+      "wall": "common"
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 41.5,
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "roof_east",
+   "rect": [
+    -1.0,
+    -18.8,
+    16.8,
+    33.8
+   ],
+   "y0": 51.0,
+   "y1": 55.2,
+   "wall": "common",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "roof_south",
+   "rect": [
+    -24.7,
+    18.0,
+    -1.1,
+    33.7
+   ],
+   "y0": 51.0,
+   "y1": 54.5,
+   "wall": "common",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "corner_house",
+   "rect": [
+    -13.6,
+    -39.5,
+    -6.5,
+    -31.3
+   ],
+   "y0": 51.0,
+   "y1": 66.2,
+   "wall": "common",
+   "roof": {
+    "kind": "flat"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 10.4,
+      "wall": "common"
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "row": [
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 0.7
+       }
+      ],
+      "sill": 1.0,
+      "head": 2.9,
+      "glass": "dark",
+      "wall": "common"
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 10.4,
+      "wall": "common"
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "row": [
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 0.7
+       }
+      ],
+      "sill": 1.0,
+      "head": 2.9,
+      "glass": "dark",
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "back_low",
+   "rect": [
+    16.9,
+    -5.0,
+    27.65,
+    22.0
+   ],
+   "y0": 0,
+   "y1": 26.5,
+   "wall": "common",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "back_high",
+   "poly": [
+    [
+     17.1,
+     22.0
+    ],
+    [
+     19.0,
+     22.0
+    ],
+    [
+     27.6,
+     31.0
+    ],
+    [
+     27.6,
+     33.9
+    ],
+    [
+     17.1,
+     33.9
+    ]
+   ],
+   "y0": 0,
+   "y1": 51.6,
+   "wall": "common",
+   "roof": {
+    "kind": "flat"
+   }
+  },
+  {
+   "id": "haskell",
+   "rect": [
+    27.7,
+    -5.0,
+    75.6,
+    7.75
+   ],
+   "y0": 0,
+   "y1": 21.5,
+   "wall": "front_grey",
+   "roof": {
+    "kind": "flat",
+    "deck": 20.3
+   },
+   "cornice": {
+    "h": 1.0,
+    "out": 0.85,
+    "col": "front_grey",
+    "faces": [
+     "E"
+    ]
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.3,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 3
+       },
+       {
+        "wall": 0.9
+       }
+      ],
+      "door": [
+       1
+      ],
+      "sill": 0.6,
+      "head": 4.9,
+      "wall": "white",
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "white"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 0.55
+       },
+       {
+        "bays": 2,
+        "win": "C",
+        "w": 5.1
+       },
+       {
+        "wall": 0.95
+       }
+      ],
+      "sill": 0.4,
+      "head": 3.3,
+      "rec": 0.3,
+      "glass": "shop",
+      "wall": "white",
+      "course": {
+       "h": 0.4,
+       "out": 0.25,
+       "col": "white"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.65,
+      "row": [
+       {
+        "wall": 0.12
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 2.33,
+        "w": 1.35
+       },
+       {
+        "wall": 0.98
+       }
+      ],
+      "sill": 0.65,
+      "head": 3.3,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "front_grey",
+      "piers": {
+       "out": 0.16,
+       "w": 0.52,
+       "col": "front_grey",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.42,
+       "out": 0.5,
+       "col": "front_grey"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.65,
+      "row": [
+       {
+        "wall": 0.12
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 2.33,
+        "w": 1.35
+       },
+       {
+        "wall": 0.98
+       }
+      ],
+      "sill": 0.65,
+      "head": 3.3,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "front_grey",
+      "piers": {
+       "out": 0.16,
+       "w": 0.52,
+       "col": "front_grey",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.3,
+       "out": 0.18,
+       "col": "front_grey"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 21.5,
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "barker",
+   "rect": [
+    27.7,
+    7.85,
+    75.6,
+    20.0
+   ],
+   "y0": 0,
+   "y1": 21.45,
+   "wall": "front_grey",
+   "roof": {
+    "kind": "flat",
+    "deck": 19.2
+   },
+   "cornice": {
+    "h": 1.0,
+    "out": 0.85,
+    "col": "front_grey",
+    "faces": [
+     "E"
+    ]
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.3,
+      "row": [
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 2
+       },
+       {
+        "wall": 0.4
+       }
+      ],
+      "door": [
+       0
+      ],
+      "sill": 0.6,
+      "head": 4.9,
+      "wall": "white",
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "white"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.25,
+      "row": [
+       {
+        "wall": 0.25
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 2.33,
+        "w": 1.35
+       },
+       {
+        "wall": 0.25
+       }
+      ],
+      "sill": 0.45,
+      "head": 3.1,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "front_grey",
+      "piers": {
+       "out": 0.16,
+       "w": 0.52,
+       "col": "front_grey",
+       "shape": "flat"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.65,
+      "row": [
+       {
+        "wall": 0.25
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 2.33,
+        "w": 1.35
+       },
+       {
+        "wall": 0.25
+       }
+      ],
+      "sill": 0.65,
+      "head": 3.3,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "front_grey",
+      "piers": {
+       "out": 0.16,
+       "w": 0.52,
+       "col": "front_grey",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.42,
+       "out": 0.5,
+       "col": "front_grey"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.65,
+      "row": [
+       {
+        "wall": 0.25
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 2.33,
+        "w": 1.35
+       },
+       {
+        "wall": 0.25
+       }
+      ],
+      "sill": 0.65,
+      "head": 3.3,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "front_grey",
+      "piers": {
+       "out": 0.16,
+       "w": 0.52,
+       "col": "front_grey",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.3,
+       "out": 0.18,
+       "col": "front_grey"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 21.4,
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "atwater",
+   "rect": [
+    27.7,
+    20.05,
+    75.6,
+    32.45
+   ],
+   "y0": 0,
+   "y1": 25.3,
+   "wall": "front_grey",
+   "roof": {
+    "kind": "flat",
+    "deck": 24.0
+   },
+   "cornice": {
+    "h": 0.7,
+    "out": 0.5,
+    "col": "front_grey",
+    "faces": [
+     "E"
+    ]
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.3,
+      "row": [
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 3
+       },
+       {
+        "wall": 0.4
+       }
+      ],
+      "door": [
+       1
+      ],
+      "sill": 0.6,
+      "head": 4.9,
+      "wall": "white",
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "white"
+      }
+     },
+     {
+      "n": 1,
+      "h": 4.5,
+      "row": [
+       {
+        "wall": 1.1
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.45
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 0.63
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 0.67
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 1.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 0.8
+       }
+      ],
+      "sill": 0.5,
+      "head": 3.2,
+      "rec": 0.3,
+      "glass": "store",
+      "wall": "front_grey",
+      "course": {
+       "h": 0.4,
+       "out": 0.28,
+       "col": "front_grey"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.05,
+      "row": [
+       {
+        "wall": 1.05
+       },
+       {
+        "bays": 1,
+        "bay": 1.4,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 1.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.4,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 0.53
+       },
+       {
+        "bays": 1,
+        "bay": 1.4,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 0.57
+       },
+       {
+        "bays": 1,
+        "bay": 1.4,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 1.15
+       },
+       {
+        "bays": 1,
+        "bay": 1.4,
+        "win": 1,
+        "w": 1.4
+       },
+       {
+        "wall": 0.75
+       }
+      ],
+      "sill": 0.45,
+      "head": 3.6,
+      "arch": "round",
+      "rec": 0.35,
+      "glass": "store",
+      "wall": "front_grey",
+      "course": {
+       "h": 0.3,
+       "out": 0.22,
+       "col": "front_grey"
+      }
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.35,
+      "wall": "front_grey"
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 25.3,
+      "wall": "common"
+     }
+    ]
+   }
+  },
+  {
+   "id": "church_building",
+   "rect": [
+    27.7,
+    32.55,
+    75.9,
+    43.95
+   ],
+   "y0": 0,
+   "y1": 63.4,
+   "wall": "dark",
+   "roof": {
+    "kind": "flat",
+    "deck": 62.8
+   },
+   "cornice": {
+    "h": 1.2,
+    "out": 1.0,
+    "col": "cream",
+    "faces": [
+     "E"
+    ]
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 7.4,
+      "row": [
+       {
+        "wall": 0.4
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "pier": 0.6
+       },
+       {
+        "wall": 0.4
+       }
+      ],
+      "door": [
+       1
+      ],
+      "sill": 0.5,
+      "head": 5.4,
+      "wall": "cream"
+     },
+     {
+      "n": 1,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "w": 3.0
+       },
+       {
+        "wall": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.3,
+      "glass": "loft",
+      "wall": "cream",
+      "piers": {
+       "out": 0.2,
+       "w": 0.55,
+       "col": "cream",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.6,
+       "out": 0.3,
+       "col": "cream"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "w": 3.0
+       },
+       {
+        "wall": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.3,
+      "glass": "loft",
+      "wall": "cream",
+      "piers": {
+       "out": 0.2,
+       "w": 0.55,
+       "col": "cream",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.6,
+       "out": 0.3,
+       "col": "cream"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "w": 3.0
+       },
+       {
+        "wall": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.3,
+      "glass": "loft",
+      "wall": "cream",
+      "piers": {
+       "out": 0.2,
+       "w": 0.55,
+       "col": "cream",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.6,
+       "out": 0.3,
+       "col": "cream"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "w": 3.0
+       },
+       {
+        "wall": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.3,
+      "glass": "loft",
+      "wall": "cream",
+      "piers": {
+       "out": 0.2,
+       "w": 0.55,
+       "col": "cream",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.6,
+       "out": 0.3,
+       "col": "cream"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "w": 3.0
+       },
+       {
+        "wall": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.3,
+      "glass": "loft",
+      "wall": "cream",
+      "piers": {
+       "out": 0.2,
+       "w": 0.55,
+       "col": "cream",
+       "shape": "flat"
+      },
+      "course": {
+       "h": 0.6,
+       "out": 0.3,
+       "col": "cream"
+      }
+     },
+     {
+      "n": 1,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 0.35
+       },
+       {
+        "bays": 3,
+        "win": "C",
+        "w": 3.0
+       },
+       {
+        "wall": 0.35
+       }
+      ],
+      "sill": 0.2,
+      "head": 3.3,
+      "glass": "loft",
+      "wall": "cream",
+      "piers": {
+       "out": 0.2,
+       "w": 0.55,
+       "col": "cream",
+       "shape": "flat"
+      }
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.7,
+      "wall": "cream"
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 27.15,
+      "wall": "dark"
+     },
+     {
+      "n": 9,
+      "h": 3.95,
+      "row": [
+       {
+        "wall": 4.0
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "bay": 1.4,
+        "w": 1.3
+       },
+       {
+        "wall": 12.0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "bay": 5.2,
+        "w": 2.2
+       },
+       {
+        "wall": 4.8
+       }
+      ],
+      "sill": 0.8,
+      "head": 2.8,
+      "glass": "loft",
+      "wall": "dark"
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.7,
+      "wall": "dark"
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 63.4,
+      "wall": "dark"
+     }
+    ]
+   }
+  },
+  {
+   "id": "church_tank_house",
+   "rect": [
+    40.0,
+    32.7,
+    47.1,
+    39.2
+   ],
+   "y0": 62.0,
+   "y1": 75.4,
+   "wall": "dark",
+   "roof": {
+    "kind": "flat"
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -11.8,
+   "z": -37.8,
+   "y0": 65.0,
+   "y1": 71.2,
+   "d0": 1.9,
+   "d1": 1.8,
+   "col": "dark"
+  },
+  {
+   "k": "flagpole",
+   "x": -15.5,
+   "z": -42.5,
+   "y": 51.3,
+   "h": 22.0,
+   "col": "terra"
+  },
+  {
+   "k": "box",
+   "rect": [
+    -1.3,
+    -11.8,
+    3.7,
+    -5.2
+   ],
+   "y0": 54.5,
+   "y1": 66.5,
+   "col": "common"
+  },
+  {
+   "k": "box",
+   "rect": [
+    9.4,
+    -18.4,
+    15.4,
+    -5.2
+   ],
+   "y0": 54.5,
+   "y1": 63.5,
+   "col": "common"
+  },
+  {
+   "k": "box",
+   "rect": [
+    -0.9,
+    2.0,
+    8.1,
+    8.5
+   ],
+   "y0": 54.5,
+   "y1": 61.2,
+   "col": "common"
+  },
+  {
+   "k": "box",
+   "rect": [
+    9.4,
+    2.2,
+    16.7,
+    8.5
+   ],
+   "y0": 54.5,
+   "y1": 66.7,
+   "col": "common"
+  },
+  {
+   "k": "box",
+   "rect": [
+    -0.8,
+    26.2,
+    8.7,
+    33.6
+   ],
+   "y0": 54.5,
+   "y1": 59.7,
+   "col": "common"
+  },
+  {
+   "k": "box",
+   "rect": [
+    9.1,
+    26.5,
+    16.7,
+    32.2
+   ],
+   "y0": 54.5,
+   "y1": 61.1,
+   "col": "common"
+  },
+  {
+   "k": "box",
+   "rect": [
+    62.7,
+    36.8,
+    69.7,
+    43.5
+   ],
+   "y0": 62.0,
+   "y1": 69.7,
+   "col": "dark"
+  },
+  {
+   "k": "box",
+   "rect": [
+    28.0,
+    38.5,
+    33.4,
+    43.7
+   ],
+   "y0": 62.0,
+   "y1": 69.4,
+   "col": "dark"
+  },
+  {
+   "k": "box",
+   "rect": [
+    50.4,
+    32.8,
+    57.4,
+    40.0
+   ],
+   "y0": 62.0,
+   "y1": 67.2,
+   "col": "dark"
+  },
+  {
+   "k": "marquee",
+   "on": [
+    "store",
+    "0"
+   ],
+   "s0": 0.2,
+   "s1": 12.3,
+   "y": 4.4,
+   "h": 0.9,
+   "out": 3.4,
+   "col": "iron",
+   "lit": "bulbs"
+  },
+  {
+   "k": "marquee",
+   "on": [
+    "first_section_1899",
+    "N"
+   ],
+   "s0": 13.6,
+   "s1": 17.5,
+   "y": 4.4,
+   "h": 0.9,
+   "out": 3.4,
+   "col": "iron",
+   "lit": "bulbs"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 2.06,
+   "s1": 2.84,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 2.06,
+   "s1": 2.84,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 4.39,
+   "s1": 5.17,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 4.39,
+   "s1": 5.17,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 6.72,
+   "s1": 7.5,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 6.72,
+   "s1": 7.5,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 9.05,
+   "s1": 9.83,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s0": 9.05,
+   "s1": 9.83,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 2.19,
+   "s1": 2.97,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 2.19,
+   "s1": 2.97,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 4.52,
+   "s1": 5.3,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 4.52,
+   "s1": 5.3,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 6.85,
+   "s1": 7.63,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 6.85,
+   "s1": 7.63,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 9.18,
+   "s1": 9.96,
+   "y0": 14.2,
+   "y1": 14.78,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 9.18,
+   "s1": 9.96,
+   "y0": 18.85,
+   "y1": 19.45,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 0.54,
+   "s1": 2.29,
+   "y0": 9.5,
+   "y1": 9.85,
+   "out": 0.36,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 2.87,
+   "s1": 4.62,
+   "y0": 9.5,
+   "y1": 9.85,
+   "out": 0.36,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 5.2,
+   "s1": 6.95,
+   "y0": 9.5,
+   "y1": 9.85,
+   "out": 0.36,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 7.53,
+   "s1": 9.28,
+   "y0": 9.5,
+   "y1": 9.85,
+   "out": 0.36,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s0": 9.86,
+   "s1": 11.61,
+   "y0": 9.5,
+   "y1": 9.85,
+   "out": 0.36,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 0.11,
+   "s1": 0.73,
+   "y0": 6.4,
+   "y1": 23.2,
+   "out": 0.16,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": -0.02,
+   "s1": 0.85,
+   "y0": 13.35,
+   "y1": 13.75,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": -0.02,
+   "s1": 0.85,
+   "y0": 17.4,
+   "y1": 17.8,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": -0.02,
+   "s1": 0.85,
+   "y0": 21.45,
+   "y1": 21.85,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 2.72,
+   "s1": 3.34,
+   "y0": 6.4,
+   "y1": 23.2,
+   "out": 0.16,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 2.59,
+   "s1": 3.46,
+   "y0": 13.35,
+   "y1": 13.75,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 2.59,
+   "s1": 3.46,
+   "y0": 17.4,
+   "y1": 17.8,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 2.59,
+   "s1": 3.46,
+   "y0": 21.45,
+   "y1": 21.85,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 9.37,
+   "s1": 9.99,
+   "y0": 6.4,
+   "y1": 23.2,
+   "out": 0.16,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 9.24,
+   "s1": 10.12,
+   "y0": 13.35,
+   "y1": 13.75,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 9.24,
+   "s1": 10.12,
+   "y0": 17.4,
+   "y1": 17.8,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 9.24,
+   "s1": 10.12,
+   "y0": 21.45,
+   "y1": 21.85,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 11.69,
+   "s1": 12.31,
+   "y0": 6.4,
+   "y1": 23.2,
+   "out": 0.16,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 11.56,
+   "s1": 12.44,
+   "y0": 13.35,
+   "y1": 13.75,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 11.56,
+   "s1": 12.44,
+   "y0": 17.4,
+   "y1": 17.8,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 11.56,
+   "s1": 12.44,
+   "y0": 21.45,
+   "y1": 21.85,
+   "out": 0.3,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 5.2,
+   "s1": 5.7,
+   "y0": 13.4,
+   "y1": 13.7,
+   "out": 0.14,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 7.15,
+   "s1": 7.65,
+   "y0": 13.4,
+   "y1": 13.7,
+   "out": 0.14,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 5.2,
+   "s1": 5.7,
+   "y0": 17.45,
+   "y1": 17.75,
+   "out": 0.14,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 7.15,
+   "s1": 7.65,
+   "y0": 17.45,
+   "y1": 17.75,
+   "out": 0.14,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 5.2,
+   "s1": 5.7,
+   "y0": 21.5,
+   "y1": 21.8,
+   "out": 0.14,
+   "col": "front_grey"
+  },
+  {
+   "k": "panel",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s0": 7.15,
+   "s1": 7.65,
+   "y0": 21.5,
+   "y1": 21.8,
+   "out": 0.14,
+   "col": "front_grey"
+  },
+  {
+   "k": "escape",
+   "on": [
+    "haskell",
+    "E"
+   ],
+   "s": 2.0,
+   "w": 3.8,
+   "y0": 6.6,
+   "y1": 16.0,
+   "step": 4.65,
+   "col": "steel"
+  },
+  {
+   "k": "escape",
+   "on": [
+    "barker",
+    "E"
+   ],
+   "s": 11.0,
+   "w": 2.2,
+   "y0": 6.6,
+   "y1": 16.0,
+   "step": 4.65,
+   "col": "steel"
+  },
+  {
+   "k": "escape",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s": 10.95,
+   "w": 2.4,
+   "y0": 6.7,
+   "y1": 19.2,
+   "step": 4.05,
+   "col": "steel"
+  },
+  {
+   "k": "sign",
+   "text": "J.P. ATWATER",
+   "on": [
+    "atwater",
+    "E"
+   ],
+   "s": 6.45,
+   "y": 23.45,
+   "h": 0.42,
+   "col": "white",
+   "board": "dark",
+   "lit": "no",
+   "form": "wall"
+  },
+  {
+   "k": "bridge",
+   "from": [
+    75.6,
+    -3.2
+   ],
+   "to": [
+    82.2,
+    -3.2
+   ],
+   "y0": 6.2,
+   "y1": 10.2,
+   "w": 3.0,
+   "col": "white"
+  }
+ ],
+ "description": "Louis Sullivan's store of 1899-1904 for Schlesinger & Mayer, Carson's from 1904: a white terra cotta grid of wide Chicago windows over two storeys of show windows framed in dark ornamental ironwork, turning the corner of State and Madison in a round bay. Burnham added the five south bays in 1906; in 1948 the thin overhanging roof and the open top storey gave way to a plain white parapet. On Wabash, before the Madison Street 'L' station, it had taken in the tall, narrow Church Building and three stores of the 1870s side by side: the Haskell and Barker Buildings with their tall stone pilasters, and the Atwater with its round-arched windows; Louis Sullivan opened the Haskell's lower floors in 1896 and led a glazed bridge from them to the platform.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/CarsonPirieScott.pdf (Carson Pirie Scott & Co. Building, 1983: photograph of about 1950 from State and Madison, squared; straight view of six bays; history, cornice removed in 1948, south addition of 1960-61)",
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/Haskell-barker-atwaterBuildings.pdf (Haskell-Barker-Atwater Buildings, 1996: Wabash fronts straight on and from the platform in 1974, bridge to the station removed in 1975)",
+  "https://www.flickr.com/photos/15969227@N04/6805141638 (Atwater and Church fronts, squared)",
+  "https://www.flickr.com/photos/59081381@N03/54502766543 (Church Building's front: three bays, courses)",
+  "https://www.flickr.com/photos/93259978@N00/49887848737 (State and Madison corner today)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom.pdf (nos. 68-70, 74)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022, air photograph of 1938",
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/Haskell-barker-atwaterBuildings.pdf (the city's designation report: straight views of 1990, a view from the platform of 1974, the front of 1905, details of the pilasters, hoods and arches, the bridge, the plain shop fronts of about 1920, the ledge taken off in 1996)",
+  "https://commons.wikimedia.org/wiki/Category:Haskell-Barker-Atwater_Buildings (the three fronts today)",
+  "OpenStreetMap ways 148164098, 148164123, 148164127 (outlines)",
+  "Illinois State Geological Survey, lidar surface, IL_Cook_DSM_2022 (roofs and cornices)"
+ ],
+ "measured": [
+  "roof 51.3 m, nine-storey first section on Madison 40.6 m, roof houses 59.7-66.7 m, Church Building 62.8 m, old fronts 19-25 m over the sidewalk (lidar)",
+  "parapet of 1948 52.4 m (photograph of about 1950, squared)",
+  "State Street 12 bays of 6.7 m, Madison Street 3 and 3 bays of 5.5 m, five windows round the corner; one three-part window in each bay (counted)",
+  "storeys: two of iron to 9.9 m, seven of 4.25 m, one of 4.3 m, two of 3.4 m with low windows (squared straight view, seven storey heights measured against the bay)",
+  "Haskell and Barker: five windows a storey, cornice at 21.5 m; Atwater: one, three and one arched windows, 25.3 m; Church Building: three bays, storeys of 3.95 m, courses after the fifth and eighth storeys (squared pictures)",
+  "the three old stores before it on Wabash Avenue: cornices 21.5, 21.45 and 25.3 m (lidar)",
+  "the three old stores before it on Wabash Avenue: windows, pilasters and arches counted and spaced on the straight photograph of 1990, 28 pixels to the metre: five windows 2.33 m apart in the Haskell and the Barker; in the Atwater middles at 1.75, 4.5, 6.4, 8.4 and 10.95 m from the south end"
+ ],
+ "estimated": [
+  "the bridge to the station: its place at the north end of the Haskell front and its height are from an undated photograph, its width by eye",
+  "chimney on the corner roof house about 5 m high (photograph of about 1950)",
+  "the three old stores before it on Wabash Avenue: storey heights behind the 'L' structure, from the slanting views"
+ ],
+ "assumed": [
+  "roof houses of the east half as today",
+  "east wall on the alley and over the low fronts: windows by rule",
+  "Church Building: cornice still in place in 1950, courses above the eighth storey every three storeys, north wall's windows by rule from a partial view",
+  "no pediment on the Atwater front (it was off in 1974 and 1990; the one there now is new)",
+  "the three old stores before it on Wabash Avenue: grey paint on all three by 1950 (the report gives no date for it)",
+  "the three old stores before it on Wabash Avenue: bare side and back walls"
+ ],
+ "since_1950": "the eight-storey south addition on State Street (1960-61), the overhanging roof and open top storey put back in 2006, the bridge gone in 1975, the Wabash fronts cleaned to red brick and stone",
+ "later": [
+  147478372
+ ],
+ "seen": "the Wabash fronts from the track and the Madison Street station's platforms right before them; the store itself down Madison Street and over the low fronts",
+ "special": [
+  "the bridge from the Haskell Building ends at the Madison and Wabash station's west platform: fit its far end to the game's platform",
+  "what stood south of the store on State Street in 1950, where the addition of 1961 is now, is not known and left empty",
+  "the Men's Store at Wabash and Monroe (16 storeys, 1926) and the Silversmith Building north of the Haskell are other houses and not in this file",
+  "the three old stores before it on Wabash Avenue: carson_pirie_scott.json holds the same three as plain masses: use this file only after taking out there the masses haskell, barker and atwater and the things bridge, escape (on haskell) and sign (J.P. ATWATER)",
+  "the three old stores before it on Wabash Avenue: Sullivan's ornament, the fluted lower halves of the pilasters and the quoins at the ends are left out"
+ ]
+}

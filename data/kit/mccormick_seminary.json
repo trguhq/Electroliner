@@ -1,0 +1,2074 @@
+{
+ "slug": "mccormick_seminary",
+ "class": "stand-in",
+ "name": "McCormick Theological Seminary",
+ "name_today": "gone (DePaul University's School of Music and theatre stand on the ground)",
+ "address": "Halsted Street between Fullerton and Belden avenues",
+ "lat": 41.9246,
+ "lon": -87.64942,
+ "turn": 0.6,
+ "coord_basis": "Cook County air photograph of 1938-39 (Illinois State Geological Survey), laid on today's outlines of the McCormick Row Houses beside it",
+ "year": 1864,
+ "demolished": 1965,
+ "storeys": 5,
+ "height_m": 24.0,
+ "colours": {
+  "red_old": [
+   0.43,
+   0.25,
+   0.2
+  ],
+  "old_slate": [
+   0.29,
+   0.32,
+   0.3
+  ],
+  "limestone": [
+   0.62,
+   0.59,
+   0.52
+  ],
+  "library_stone": [
+   0.68,
+   0.66,
+   0.59
+  ],
+  "library_roof": [
+   0.44,
+   0.47,
+   0.43
+  ]
+ },
+ "masses": [
+  {
+   "id": "fowler",
+   "rect": [
+    -29.5,
+    -66.0,
+    -13.0,
+    -44.0
+   ],
+   "y0": 0,
+   "y1": 15.2,
+   "wall": "red_old",
+   "roof": {
+    "kind": "hip",
+    "top": 21.5,
+    "ridge": "z",
+    "over": 0.4,
+    "col": "old_slate"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 15.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_n",
+   "rect": [
+    -32.0,
+    -78.6,
+    -11.0,
+    -66.0
+   ],
+   "y0": 0,
+   "y1": 15.3,
+   "wall": "red_old",
+   "roof": {
+    "kind": "hip",
+    "top": 21.8,
+    "ridge": "x",
+    "over": 0.4,
+    "col": "old_slate"
+   },
+   "faces": {
+    "N": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 15.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_s",
+   "rect": [
+    -32.0,
+    -45.0,
+    -11.0,
+    -33.8
+   ],
+   "y0": 0,
+   "y1": 15.3,
+   "wall": "red_old",
+   "roof": {
+    "kind": "hip",
+    "top": 21.8,
+    "ridge": "x",
+    "over": 0.4,
+    "col": "old_slate"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 15.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_d0",
+   "rect": [
+    -30.4,
+    -64.3,
+    -24.4,
+    -60.7
+   ],
+   "y0": 14.6,
+   "y1": 17.17,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.4,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_d1",
+   "rect": [
+    -30.4,
+    -56.8,
+    -24.4,
+    -53.2
+   ],
+   "y0": 14.6,
+   "y1": 17.17,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.4,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_d2",
+   "rect": [
+    -30.4,
+    -49.6,
+    -24.4,
+    -46.0
+   ],
+   "y0": 14.6,
+   "y1": 17.17,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.4,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_d3",
+   "rect": [
+    -18.1,
+    -64.3,
+    -12.1,
+    -60.7
+   ],
+   "y0": 14.6,
+   "y1": 17.17,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.4,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_d4",
+   "rect": [
+    -18.1,
+    -56.8,
+    -12.1,
+    -53.2
+   ],
+   "y0": 14.6,
+   "y1": 17.17,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.4,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fowler_d5",
+   "rect": [
+    -18.1,
+    -49.6,
+    -12.1,
+    -46.0
+   ],
+   "y0": 14.6,
+   "y1": 17.17,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.4,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chapel",
+   "rect": [
+    -11.0,
+    -33.4,
+    13.0,
+    -20.4
+   ],
+   "y0": 0,
+   "y1": 7.4,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 14.6,
+    "ridge": "x",
+    "over": 0.3,
+    "col": "old_slate"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 1,
+      "h": 6.8,
+      "sill": 1.8,
+      "head": 5.4,
+      "arch": "pointed",
+      "rec": 0.3,
+      "glass": "church",
+      "row": [
+       {
+        "wall": 1.2
+       },
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.1
+       },
+       {
+        "wall": 1.2
+       }
+      ]
+     }
+    ],
+    "N": "=S",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "chapel_tower",
+   "rect": [
+    2.8,
+    -22.0,
+    6.4,
+    -18.4
+   ],
+   "y0": 0,
+   "y1": 13.6,
+   "wall": "red_old",
+   "roof": {
+    "kind": "pyramid",
+    "top": 23.0,
+    "over": 0.25,
+    "col": "old_slate"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.6,
+      "course": {
+       "h": 0.3,
+       "out": 0.1,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.5,
+      "head": 2.9,
+      "arch": "pointed",
+      "glass": "dark",
+      "row": [
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.3
+       },
+       {
+        "wall": 0.7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ewing",
+   "rect": [
+    -3.0,
+    -9.5,
+    11.0,
+    11.5
+   ],
+   "y0": 0,
+   "y1": 12.0,
+   "wall": "red_old",
+   "roof": {
+    "kind": "mansard",
+    "top": 15.6,
+    "over": 0.5,
+    "col": "old_slate",
+    "dormers": [
+     {
+      "face": "E",
+      "at": [
+       13.5,
+       16.2,
+       18.9
+      ],
+      "w": 1.4,
+      "h": 2.0
+     },
+     {
+      "face": "S",
+      "at": [
+       3.0,
+       7.0,
+       11.0
+      ],
+      "w": 1.4,
+      "h": 2.0
+     },
+     {
+      "face": "W",
+      "at": [
+       3.0,
+       7.5,
+       12.0,
+       16.5
+      ],
+      "w": 1.4,
+      "h": 2.0
+     },
+     {
+      "face": "N",
+      "at": [
+       3.0,
+       7.0,
+       11.0
+      ],
+      "w": 1.4,
+      "h": 2.0
+     }
+    ]
+   },
+   "cornice": {
+    "h": 0.6,
+    "out": 0.45,
+    "col": "old_slate"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 3.55,
+      "sill": 0.7,
+      "head": 2.7,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 12.75
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.07
+       },
+       {
+        "bays": 1,
+        "bay": 2.15,
+        "win": 2,
+        "w": 0.85,
+        "gap": 0.15
+       },
+       {
+        "wall": 1.08
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.35
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 3.55,
+      "sill": 0.7,
+      "head": 2.7,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ewing_gable",
+   "rect": [
+    4.0,
+    0.6,
+    11.5,
+    10.6
+   ],
+   "y0": 0,
+   "y1": 13.0,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 19.6,
+    "ridge": "x",
+    "over": 0.0,
+    "col": "old_slate"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 3.55,
+      "sill": 0.7,
+      "head": 2.7,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.35
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.3,
+        "win": 1,
+        "w": 1.0
+       },
+       {
+        "wall": 1.35
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "mccormick",
+   "rect": [
+    -2.5,
+    17.5,
+    13.4,
+    30.6
+   ],
+   "y0": 0,
+   "y1": 16.6,
+   "wall": "red_old",
+   "roof": {
+    "kind": "hip",
+    "top": 24.0,
+    "ridge": "x",
+    "over": 0.4,
+    "col": "old_slate"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.0,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.0,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.0,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.0,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "mccormick_e",
+   "rect": [
+    9.0,
+    21.2,
+    13.4,
+    26.8
+   ],
+   "y0": 16.0,
+   "y1": 18.73,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 22.2,
+    "ridge": "x",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "mccormick_s",
+   "rect": [
+    2.9,
+    26.2,
+    7.9,
+    30.6
+   ],
+   "y0": 16.0,
+   "y1": 18.9,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 22.0,
+    "ridge": "z",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "hall_link",
+   "rect": [
+    -9.2,
+    17.9,
+    -2.4,
+    24.0
+   ],
+   "y0": 0,
+   "y1": 12.4,
+   "wall": "red_old",
+   "roof": {
+    "kind": "flat"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 3,
+      "h": 3.9,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_hall",
+   "rect": [
+    -33.0,
+    17.4,
+    -9.0,
+    30.8
+   ],
+   "y0": 0,
+   "y1": 15.8,
+   "wall": "red_old",
+   "roof": {
+    "kind": "hip",
+    "top": 22.6,
+    "ridge": "x",
+    "over": 0.4,
+    "col": "old_slate"
+   },
+   "faces": {
+    "S": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.75,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.75,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 1.5,
+      "head": 3.7,
+      "arch": "round",
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.15
+       },
+       {
+        "wall": 1.0
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.08,
+       "col": "limestone"
+      }
+     },
+     {
+      "n": 3,
+      "h": 3.75,
+      "sill": 0.9,
+      "head": 2.9,
+      "rec": 0.18,
+      "glass": "hotel",
+      "row": [
+       {
+        "wall": 1.0
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.05
+       },
+       {
+        "wall": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_d0",
+   "rect": [
+    -30.9,
+    26.4,
+    -27.1,
+    30.8
+   ],
+   "y0": 15.4,
+   "y1": 17.64,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 20.0,
+    "ridge": "z",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_d1",
+   "rect": [
+    -22.9,
+    26.4,
+    -19.1,
+    30.8
+   ],
+   "y0": 15.4,
+   "y1": 17.64,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 20.0,
+    "ridge": "z",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_d2",
+   "rect": [
+    -14.9,
+    26.4,
+    -11.1,
+    30.8
+   ],
+   "y0": 15.4,
+   "y1": 17.64,
+   "wall": "red_old",
+   "roof": {
+    "kind": "gable",
+    "top": 20.0,
+    "ridge": "z",
+    "col": "old_slate",
+    "over": 0.1
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 2.3,
+      "sill": 0.5,
+      "head": 2.1,
+      "glass": "hotel",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.7,
+        "gap": 0.15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "library",
+   "rect": [
+    -35.0,
+    65.0,
+    -13.6,
+    79.0
+   ],
+   "y0": 0,
+   "y1": 9.6,
+   "wall": "library_stone",
+   "roof": {
+    "kind": "gable",
+    "top": 12.6,
+    "ridge": "x",
+    "over": 0.3,
+    "col": "library_roof"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "portico",
+   "rect": [
+    -13.8,
+    66.2,
+    -9.6,
+    77.8
+   ],
+   "y0": 7.9,
+   "y1": 9.6,
+   "wall": "library_stone",
+   "roof": {
+    "kind": "gable",
+    "top": 12.5,
+    "ridge": "x",
+    "over": 0.25,
+    "col": "library_roof"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "portico_floor",
+   "rect": [
+    -13.8,
+    66.0,
+    -9.3,
+    78.0
+   ],
+   "y0": 0,
+   "y1": 1.8,
+   "wall": "library_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 1.78
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "library_n",
+   "rect": [
+    -34.0,
+    51.2,
+    -17.0,
+    65.1
+   ],
+   "y0": 0,
+   "y1": 9.2,
+   "wall": "library_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.4
+   },
+   "cornice": {
+    "h": 0.7,
+    "out": 0.4,
+    "col": "library_stone"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.9,
+      "course": {
+       "h": 0.25,
+       "out": 0.12,
+       "col": "library_stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.0,
+      "head": 4.1,
+      "rec": 0.3,
+      "glass": "office",
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 0.8
+       }
+      ]
+     }
+    ],
+    "W": "=E",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "library_s",
+   "rect": [
+    -34.0,
+    78.9,
+    -17.0,
+    93.4
+   ],
+   "y0": 0,
+   "y1": 9.2,
+   "wall": "library_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.4
+   },
+   "cornice": {
+    "h": 0.7,
+    "out": 0.4,
+    "col": "library_stone"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.9,
+      "course": {
+       "h": 0.25,
+       "out": 0.12,
+       "col": "library_stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.0,
+      "head": 4.1,
+      "rec": 0.3,
+      "glass": "office",
+      "row": [
+       {
+        "wall": 1.4
+       },
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "wall": 0.8
+       }
+      ]
+     }
+    ],
+    "W": "=E",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.0
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "arch",
+   "on": [
+    "chapel",
+    "E"
+   ],
+   "s": 6.5,
+   "w": 4.2,
+   "y0": 3.4,
+   "y1": 10.2,
+   "form": "pointed",
+   "deep": 0.3,
+   "col": "limestone",
+   "fill": "glass"
+  },
+  {
+   "k": "arch",
+   "on": [
+    "ewing_gable",
+    "E"
+   ],
+   "s": 5.0,
+   "w": 1.9,
+   "y0": 1.0,
+   "y1": 4.4,
+   "form": "round",
+   "deep": 0.4,
+   "col": "limestone",
+   "fill": "door"
+  },
+  {
+   "k": "finial",
+   "x": 11.3,
+   "z": 5.6,
+   "y": 19.5,
+   "h": 1.4,
+   "col": "limestone"
+  },
+  {
+   "k": "stack",
+   "x": 9.5,
+   "z": 19.0,
+   "y0": 17.6,
+   "y1": 23.6,
+   "d0": 1.2,
+   "d1": 1.2,
+   "square": true,
+   "col": "red_old"
+  },
+  {
+   "k": "stack",
+   "x": -31.0,
+   "z": 24.1,
+   "y0": 16.4,
+   "y1": 22.4,
+   "d0": 1.2,
+   "d1": 1.2,
+   "square": true,
+   "col": "red_old"
+  },
+  {
+   "k": "stack",
+   "x": -21.5,
+   "z": -65.4,
+   "y0": 16.4,
+   "y1": 22.4,
+   "d0": 1.2,
+   "d1": 1.2,
+   "square": true,
+   "col": "red_old"
+  },
+  {
+   "k": "stack",
+   "x": -21.5,
+   "z": -44.6,
+   "y0": 16.4,
+   "y1": 22.4,
+   "d0": 1.2,
+   "d1": 1.2,
+   "square": true,
+   "col": "red_old"
+  },
+  {
+   "k": "columns",
+   "on": [
+    "library",
+    "E"
+   ],
+   "s0": 2.1,
+   "s1": 11.9,
+   "n": 4,
+   "d": 0.9,
+   "y0": 1.8,
+   "y1": 7.95,
+   "out": 3.4,
+   "order": "ionic"
+  },
+  {
+   "k": "columns",
+   "on": [
+    "library_s",
+    "S"
+   ],
+   "s0": 3.4,
+   "s1": 13.6,
+   "n": 4,
+   "d": 0.8,
+   "y0": 1.9,
+   "y1": 7.8,
+   "out": 0.25,
+   "order": "ionic"
+  },
+  {
+   "k": "pediment",
+   "on": [
+    "library_s",
+    "S"
+   ],
+   "s0": 2.4,
+   "s1": 14.6,
+   "y": 9.2,
+   "h": 2.0,
+   "out": 0.4,
+   "col": "library_stone"
+  }
+ ],
+ "description": "The Presbyterian seminary whose red-brick halls of 1864 to 1887 stood under old trees along Halsted Street: McCormick Hall with its tall hipped roof, Ewing Hall with a curved gable and a mansard, the chapel with a slim spire, Fowler Hall towards Fullerton Avenue, and the white classical Virginia Library of 1896 at Belden Avenue. All were torn down in the 1960s; the row houses west of them still stand.",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:McCormick_Hall,_Ewing_Hall_And_Chapel,_Mccormick_Theological_Seminary,_Chicago_14,_Illinois_(NBY_415874).jpg (a coloured card of the 1940s, from Halsted Street)",
+  "https://commons.wikimedia.org/wiki/File:Virginia_Library,_McCormick_Theological_Seminary,_Chicago,_early_20th_century_(NBY_767).jpg (the library from the south-east)",
+  "https://resources.depaul.edu/newsline/sections/into-the-archives/Pages/Fine-neighbors.aspx (history)",
+  "Cook County air photograph, 1938-39 (Illinois State Geological Survey)"
+ ],
+ "measured": [
+  "1938 photograph: the places and outlines of the five halls and the library (within about 2 m), their shadows 1.46 m to the metre (from the row houses, 12.7 m by lidar): McCormick Hall about 24 m to the ridge"
+ ],
+ "estimated": [
+  "heights of the other halls, from the storeys on the card and the walls that show on the 1938 photograph",
+  "which hall is which, from the card's view and the plan"
+ ],
+ "assumed": [
+  "the fronts not on the two pictures; the hall west of McCormick Hall and Fowler Hall drawn with the same windows",
+  "the year of the demolition: the 1960s, written as 1965"
+ ],
+ "since_1950": "all gone; OpenStreetMap ways 561571930, 561571931 and 210320780 stand on the ground",
+ "later": [
+  561571930,
+  561571931,
+  210320780
+ ],
+ "seen": "from the 'L' between Belden and Fullerton avenues, 260 to 310 m to the east: roofs, gables and the chapel's spire over the row houses and trees",
+ "special": [
+  "the seminary's gymnasium of 1929 stood beside the track and its commons across the playing field: they have files of their own (mccormick_gymnasium, mccormick_commons), 270 m from the halls, so that each is drawn at its own distance",
+  "Ewing Hall's front gable had a curved Dutch outline: drawn straight",
+  "the library's wings carried a pierced stone balustrade: drawn as a parapet",
+  "big trees stood all round the halls"
+ ]
+}

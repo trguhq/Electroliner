@@ -1,0 +1,661 @@
+{
+ "slug": "coopers_mill",
+ "class": "stand-in",
+ "name": "Cooper's, Inc.",
+ "name_today": "Jockey International",
+ "address": "2300 60th Street, at 24th Avenue, Kenosha",
+ "lat": 42.5809,
+ "lon": -87.8374,
+ "turn": 0,
+ "coord_basis": "walls read off the USGS lidar of 2017",
+ "year": 1902,
+ "demolished": null,
+ "storeys": 4,
+ "height_m": 19.1,
+ "colours": {
+  "brick": [0.4, 0.27, 0.22],
+  "stone": [0.58, 0.54, 0.47],
+  "roof": [0.36, 0.36, 0.35],
+  "tin": [0.44, 0.42, 0.38],
+  "white": [0.78, 0.77, 0.72],
+  "wood": [0.3, 0.26, 0.22]
+ },
+ "masses": [
+  {
+   "id": "south_range",
+   "rect": [-23.6, -7.4, 10.6, 5.2],
+   "y0": 0,
+   "y1": 15.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.8,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.12,
+    "col": "stone"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 3,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 3,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 2.4
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 3,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 14
+     }
+    ]
+   }
+  },
+  {
+   "id": "west_strip",
+   "rect": [-23.5, -58.2, -6.6, -7.4],
+   "y0": 0,
+   "y1": 15.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.7,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 3,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 14,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 14
+     }
+    ]
+   }
+  },
+  {
+   "id": "east_strip",
+   "rect": [-6.6, -58.2, 10.7, -7.4],
+   "y0": 0,
+   "y1": 19.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.7,
+    "col": "roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 4,
+      "h": 4.15,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 14,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 15.6
+     },
+     {
+      "n": 1,
+      "h": 3.2,
+      "sill": 0.5,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 14,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_block",
+   "rect": [-23.7, -91.2, 10.7, -58.2],
+   "y0": 0,
+   "y1": 18.9,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.4,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 4,
+      "h": 4.15,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 9,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 4,
+      "h": 4.15,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 5,
+        "bay": 3.4,
+        "win": 0
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 2.4
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_wing",
+   "rect": [-6.0, -121.8, 10.7, -91.2],
+   "y0": 0,
+   "y1": 18.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.2,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 4,
+      "h": 4.15,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "E": "=W",
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 4,
+      "h": 4.15,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_west_block",
+   "rect": [-23.4, -107.0, -10.2, -91.2],
+   "y0": 0,
+   "y1": 11.3,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.8,
+    "col": "roof"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 2,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 2,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.1
+     },
+     {
+      "n": 2,
+      "h": 4.25,
+      "sill": 0.9,
+      "head": 3.5,
+      "arch": "segment",
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 2.65
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "corner_house",
+   "rect": [10.7, -13.4, 42.6, 6.0],
+   "y0": 0,
+   "y1": 6.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.3,
+    "col": "roof"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.8
+     },
+     {
+      "n": 1,
+      "h": 5.0,
+      "sill": 0.6,
+      "head": 3.6,
+      "glass": "office",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 8,
+        "win": 2,
+        "gap": 0.15,
+        "pier": 1.2
+       }
+      ]
+     }
+    ],
+    "E": "=S",
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_south",
+   "rect": [-11.6, -11.2, -4.6, -6.0],
+   "y0": 14.0,
+   "y1": 21.9,
+   "wall": "tin",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "lift_middle",
+   "rect": [-6.6, -60.7, -0.2, -55.3],
+   "y0": 14.0,
+   "y1": 22.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "lift_north",
+   "rect": [-23.5, -90.9, -16.8, -84.6],
+   "y0": 18.0,
+   "y1": 24.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "stair_north",
+   "rect": [-5.9, -126.4, 3.0, -121.8],
+   "y0": 0,
+   "y1": 21.4,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "roof_light_1",
+   "rect": [-13.6, -86.0, -9.399999999999999, -61.5],
+   "y0": 18.3,
+   "y1": 19.2,
+   "wall": "white",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 20.2,
+    "over": 0.1,
+    "col": "white"
+   },
+   "faces": {}
+  },
+  {
+   "id": "roof_light_2",
+   "rect": [-7.4, -86.0, -3.2, -60.6],
+   "y0": 18.3,
+   "y1": 19.2,
+   "wall": "white",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 20.2,
+    "over": 0.1,
+    "col": "white"
+   },
+   "faces": {}
+  },
+  {
+   "id": "roof_light_3",
+   "rect": [-1.2, -86.0, 3.0, -60.6],
+   "y0": 18.3,
+   "y1": 19.2,
+   "wall": "white",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 20.2,
+    "over": 0.1,
+    "col": "white"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [
+  {
+   "k": "tank",
+   "x": -3.4,
+   "z": -58.0,
+   "y0": 22.0,
+   "legs": 3.6,
+   "d": 4.6,
+   "h": 3.6,
+   "col": "wood"
+  },
+  {
+   "k": "stack",
+   "x": -10.5,
+   "z": -46.0,
+   "y0": 14.5,
+   "y1": 20.5,
+   "d0": 1.7,
+   "d1": 1.7,
+   "square": false,
+   "col": "white"
+  },
+  {
+   "k": "arch",
+   "on": ["south_range", "S"],
+   "s": 5.4,
+   "w": 2.6,
+   "y0": 0.8,
+   "y1": 5.6,
+   "form": "round",
+   "deep": 0.5,
+   "col": "stone",
+   "fill": "door"
+  }
+ ],
+ "description": "The White Cat underwear mill, where the Jockey short was born: a long dark-red brick factory of three to four storeys over a raised basement, 125 m along 24th Avenue, pier after pier with one wide window under a flat arch between each pair, and square lift towers over its roof.",
+ "sources": [
+  "USGS lidar WI_Kenosha_2017 (outlines, heights)",
+  "https://www.wisconsinhistory.org/Records/Property/HI9641 (photograph of 1975 from the south-west: bays, storeys, towers)",
+  "air photograph of 1956 on disk (frame XD_2R_18: parts then standing, white roof lights)",
+  "https://www.kaba.org/news-item/jockey-international-celebrates-150-years/ (the firm)"
+ ],
+ "measured": [
+  "outlines and heights over 60th Street (190.0 m above sea level): three-storey parts 15 m, four-storey parts 19 m, lift towers 22 to 25 m: lidar",
+  "24th Avenue front: three storeys and a basement; four bays at the corner and fourteen more to the step in the roof, one segment-headed window each: photograph of 1975"
+ ],
+ "estimated": [
+  "ten bays on 60th Street; storeys 4.25 m; the white chimney and its place",
+  "the wooden tank on the middle tower: in 1975 only its stand was left"
+ ],
+ "assumed": [
+  "the bays of the north parts and the east side by the same width",
+  "clear glass in 1950 (glass blocks and boards later)",
+  "the doorway"
+ ],
+ "since_1950": "a low block on the car park (x 15 to 36 m, z -65 to -24); JOCKEY sign",
+ "seen": "across the roofs east of Kenosha station, 400 m off",
+ "special": [
+  "east of the north wing stood in 1956 a lower block of about 33 by 35 m, gone since, not known to be the mill's and left out",
+  "later: way 435677610 is today's outline of the mill itself, whose middle may fall in its yard"
+ ],
+ "later": [435677610]
+}

@@ -1,0 +1,720 @@
+{
+ "slug": "boston_store",
+ "class": "stand-in",
+ "name": "Boston Store",
+ "name_today": "331 W Wisconsin Avenue (flats, offices and shops)",
+ "address": "331 W Wisconsin Avenue, at N 4th Street, Milwaukee",
+ "lat": 43.0382,
+ "lon": -87.9157,
+ "turn": 1.2,
+ "coord_basis": "walls read off the county's surface model of 2020",
+ "year": 1896,
+ "demolished": null,
+ "storeys": 8,
+ "height_m": 41.4,
+ "colours": {
+  "white": [0.76, 0.74, 0.68],
+  "stone": [0.62, 0.58, 0.49],
+  "brick": [0.4, 0.29, 0.23],
+  "brown": [0.41, 0.34, 0.27],
+  "roof": [0.3, 0.3, 0.3],
+  "tank": [0.24, 0.22, 0.2]
+ },
+ "masses": [
+  {
+   "id": "wisconsin_block",
+   "poly": [
+    [-15.3, -55.4],
+    [33.4, -54.7],
+    [33.2, -14.4],
+    [27.6, -14.4],
+    [27.6, -15.6],
+    [-16.0, -15.6]
+   ],
+   "y0": 0,
+   "y1": 25.4,
+   "wall": "stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 24.7,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 1.3,
+    "out": 1.0,
+    "col": "stone"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.3,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "stone",
+      "row": [
+       {
+        "bays": 10,
+        "win": 1
+       }
+      ],
+      "door": [4, 5]
+     },
+     {
+      "n": 3,
+      "h": 4.75,
+      "sill": 1.1,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "wall": "stone",
+      "span": "brick",
+      "row": [
+       {
+        "bays": 10,
+        "win": 2,
+        "gap": 0.45,
+        "pier": 0.95
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.7,
+      "head": 2.6,
+      "glass": "store",
+      "rec": 0.2,
+      "wall": "stone",
+      "course": {
+       "h": 0.3,
+       "out": 0.1,
+       "col": "stone"
+      },
+      "row": [
+       {
+        "bays": 10,
+        "win": 2,
+        "w": 1.1,
+        "gap": 1.25
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.3,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "stone",
+      "row": [
+       {
+        "bays": 8,
+        "win": 1
+       }
+      ],
+      "door": [4]
+     },
+     {
+      "n": 3,
+      "h": 4.75,
+      "sill": 1.1,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "wall": "stone",
+      "span": "brick",
+      "row": [
+       {
+        "bays": 8,
+        "win": 2,
+        "gap": 0.45,
+        "pier": 0.95
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.7,
+      "head": 2.6,
+      "glass": "store",
+      "rec": 0.2,
+      "wall": "stone",
+      "course": {
+       "h": 0.3,
+       "out": 0.1,
+       "col": "stone"
+      },
+      "row": [
+       {
+        "bays": 8,
+        "win": 2,
+        "w": 1.1,
+        "gap": 1.25
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.2
+     },
+     {
+      "n": 4,
+      "h": 4.6,
+      "sill": 1.1,
+      "head": 3.2,
+      "glass": "store",
+      "row": [
+       {
+        "bays": 7,
+        "win": 1,
+        "w": 1.4
+       }
+      ],
+      "wall": "brown"
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20,
+      "wall": "brown"
+     }
+    ]
+   }
+  },
+  {
+   "id": "roof_house",
+   "rect": [24.6, -29.4, 33.0, -14.5],
+   "y0": 24.5,
+   "y1": 34.4,
+   "wall": "brown",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "glazed_strip",
+   "rect": [-15.6, -20.2, 24.5, -15.7],
+   "y0": 24.6,
+   "y1": 25.2,
+   "wall": "brown",
+   "roof": {
+    "kind": "shed",
+    "low": "N",
+    "top": 29.0,
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "middle",
+   "poly": [
+    [-16.1, -15.6],
+    [27.5, -15.6],
+    [27.3, 5.5],
+    [-17.2, 5.5]
+   ],
+   "y0": 0,
+   "y1": 30.5,
+   "wall": "stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 29.9,
+    "col": "roof"
+   },
+   "faces": {
+    "3": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.3,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "stone",
+      "row": [
+       {
+        "bays": 4,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 5,
+      "h": 4.7,
+      "sill": 1.1,
+      "head": 3.7,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "gap": 0.45,
+        "pier": 1.0
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 17,
+      "wall": "brown"
+     },
+     {
+      "n": 2,
+      "h": 4.7,
+      "sill": 1.1,
+      "head": 3.2,
+      "glass": "store",
+      "wall": "brown",
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.2,
+        "gap": 0.5
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20,
+      "wall": "brown"
+     }
+    ]
+   }
+  },
+  {
+   "id": "michigan_block",
+   "poly": [
+    [-17.3, 5.6],
+    [-7.0, 5.6],
+    [-7.0, 11.6],
+    [12.3, 11.6],
+    [12.3, 5.6],
+    [28.2, 5.6],
+    [28.2, 28.1],
+    [12.1, 28.1],
+    [11.4, 73.3],
+    [-18.5, 72.7]
+   ],
+   "y0": 0,
+   "y1": 41.4,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 40.6,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.9,
+    "out": 0.3,
+    "col": "white"
+   },
+   "faces": {
+    "9": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.2,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 10,
+        "win": 1
+       }
+      ],
+      "door": [4]
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.4,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 10,
+        "win": "C",
+        "pier": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 6,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 10,
+        "win": "C",
+        "pier": 1.3
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.2,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 4,
+        "win": 1
+       }
+      ],
+      "door": [1]
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.4,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 4,
+        "win": "C",
+        "pier": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 6,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 4,
+        "win": "C",
+        "pier": 1.3
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.2,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 3,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.4,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 3,
+        "win": "C",
+        "pier": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 6,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 3,
+        "win": "C",
+        "pier": 1.3
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 6.2,
+      "sill": 0.5,
+      "head": 4.6,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 2,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.4,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 2,
+        "win": "C",
+        "pier": 1.3
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 6,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.6,
+      "glass": "store",
+      "rec": 0.25,
+      "wall": "white",
+      "span": "white",
+      "row": [
+       {
+        "bays": 2,
+        "win": "C",
+        "pier": 1.3
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.2
+     },
+     {
+      "n": 7,
+      "h": 4.6,
+      "sill": 1.1,
+      "head": 3.3,
+      "glass": "store",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.3,
+        "gap": 0.4
+       }
+      ],
+      "course": {
+       "h": 0.3,
+       "out": 0.06,
+       "col": "white"
+      }
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30.6
+     },
+     {
+      "n": 2,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.4,
+      "glass": "store",
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.3,
+        "gap": 0.4
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30.6
+     },
+     {
+      "n": 2,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.4,
+      "glass": "store",
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.3,
+        "gap": 0.4
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "low_strip",
+   "rect": [-7.0, 5.6, 12.3, 11.6],
+   "y0": 0,
+   "y1": 37.1,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 36.8,
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "lift_house",
+   "rect": [4.2, 38.6, 11.4, 46.0],
+   "y0": 40.4,
+   "y1": 45.8,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "tank_house",
+   "rect": [12.4, 18.6, 20.4, 27.9],
+   "y0": 40.4,
+   "y1": 44.8,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [
+  {
+   "k": "tank",
+   "x": 16.4,
+   "z": 14.0,
+   "y0": 40.6,
+   "legs": 5.0,
+   "d": 6.4,
+   "h": 8.0,
+   "col": "tank"
+  }
+ ],
+ "description": "One of the two great downtown department stores: a five-storey block of 1896 on Wisconsin Avenue, pale piers with brown brick between them under a bracketed cornice, and behind it, along N 4th Street to Michigan Street, the eight-storey addition of 1920 in white terra cotta with wide triple windows and a dark water tank on its roof.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (outlines, heights)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/2409 (9 December 1920, from Michigan and 4th Streets: storeys, bays, windows of the addition)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/2402 (1965: the old block's fronts, by then painted)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/634 , https://content.mpl.org/digital/collection/MilwWaterwa/id/639 and https://content.mpl.org/digital/collection/MilwWaterwa/id/640 (air views of the 1950s from the north-west, north-east and south-west: roofs, water tank, east side)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 and aerial_1956",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910"
+ ],
+ "measured": [
+  "outlines and heights over N 4th Street (180.8 m above sea level): old block 25 m, middle part 30.5 m, addition 41 m: surface model",
+  "addition: eight storeys; four bays on Michigan Street, ten on 4th Street, each a wide window between two narrow: photograph of 1920; eight storeys on the air photograph of 1951 too",
+  "old block: a shop floor, three storeys and an attic; ten bays of two windows on Wisconsin Avenue: photograph of 1965",
+  "water tank: placed from two air views, about 6 m across, its top 58 m over the street"
+ ],
+ "estimated": [
+  "old block: eight bays on 4th Street, by the same width",
+  "middle part, sloped strip and roof houses as in 1951"
+ ],
+ "assumed": [
+  "windows of the east sides",
+  "colours before the painting of the 1960s; shop fronts"
+ ],
+ "since_1950": "a plain panel over the old block's attic on Wisconsin Avenue and white paint (1960s, taken off again since); a taller lift house at the west end of the middle part; the walkway over the avenue",
+ "seen": "its upper floors and tank from the terminal and the viaduct, 280 m off",
+ "special": []
+}

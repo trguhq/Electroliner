@@ -1,0 +1,140 @@
+{
+ "slug": "valencia_theatre",
+ "class": "detailed",
+ "name": "Valencia Theatre",
+ "name_today": null,
+ "address": "1560 Sherman Avenue, Evanston",
+ "lat": 42.045969,
+ "lon": -87.682272,
+ "turn": -0.5,
+ "coord_basis": "the roof on the 1938-39 air photograph (state survey, IL_Cook_1938_39), moved 1.0 m west and 4.5 m south as the two old buildings south of Grove Street that still stand show it to lie against the lidar",
+ "year": 1911,
+ "demolished": 1975,
+ "storeys": 3,
+ "height_m": 18.5,
+ "colours": {
+  "paint": [0.7, 0.67, 0.58],
+  "trim": [0.75, 0.72, 0.63],
+  "brick": [0.36, 0.24, 0.2],
+  "stagebrick": [0.42, 0.3, 0.25],
+  "light_roof": [0.63, 0.63, 0.6],
+  "metal": [0.33, 0.32, 0.31],
+  "red": [0.55, 0.13, 0.1],
+  "letters": [0.92, 0.9, 0.84],
+  "dark": [0.12, 0.12, 0.13]
+ },
+ "masses": [
+  {
+   "id": "house",
+   "rect": [-11.6, -8.0, 21.9, 8.0],
+   "y0": 0,
+   "y1": 13.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 12.3, "col": "light_roof"},
+   "faces": {"N": [{"kind": "blank", "n": 1, "h": 13.0}], "S": [{"kind": "blank", "n": 1, "h": 13.0}], "W": [{"kind": "blank", "n": 1, "h": 13.0}], "E": [{"kind": "blank", "n": 1, "h": 13.0}]}
+  },
+  {
+   "id": "front",
+   "rect": [21.9, -8.0, 22.4, 8.0],
+   "y0": 0,
+   "y1": 13.6,
+   "wall": "paint",
+   "roof": {"kind": "flat", "deck": 13.4, "col": "trim"},
+   "cornice": {"h": 0.95, "out": 0.85, "col": "trim", "faces": ["E"]},
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.05,
+      "sill": 0.15,
+      "head": 2.6,
+      "wall": "paint",
+      "row": [{"wall": 0.5}, {"bays": 1, "bay": 3.2}, {"wall": 1.2}, {"bays": 3, "bay": 2.0}, {"wall": 1.2}, {"bays": 1, "bay": 3.2}, {"wall": 0.9}],
+      "door": [1, 2, 3],
+      "pier": 0.12
+     },
+     {"kind": "blank", "n": 1, "h": 1.45, "wall": "trim", "course": {"h": 0.4, "out": 0.3, "col": "trim"}},
+     {
+      "n": 1,
+      "h": 2.6,
+      "row": [
+       {"wall": 0.9},
+       {"bays": 1, "bay": 2.8, "win": 1, "w": 0.72},
+       {"bays": 1, "bay": 1.4, "win": 0},
+       {"bays": 3, "bay": 1.95, "win": 1, "w": 0.8},
+       {"bays": 1, "bay": 1.4, "win": 0},
+       {"bays": 1, "bay": 2.8, "win": 1, "w": 0.72},
+       {"wall": 0.85}
+      ],
+      "sill": 0.4,
+      "head": 1.75,
+      "rec": 0.15,
+      "glass": "dark"
+     },
+     {"n": 1, "h": 2.0, "row": [{"bays": 1, "bay": 16.0, "win": 0}]},
+     {
+      "n": 1,
+      "h": 2.1,
+      "row": [{"wall": 0.9}, {"bays": 1, "bay": 2.8, "win": 1, "w": 0.68}, {"bays": 1, "bay": 8.65, "win": 0}, {"bays": 1, "bay": 2.8, "win": 1, "w": 0.68}, {"wall": 0.85}],
+      "sill": 0.45,
+      "head": 1.5,
+      "rec": 0.15,
+      "glass": "dark",
+      "course": {"h": 0.5, "out": 0.12, "col": "trim"}
+     }
+    ],
+    "N": [{"kind": "blank", "n": 1, "h": 13.6}],
+    "S": [{"kind": "blank", "n": 1, "h": 13.6}],
+    "W": [{"kind": "blank", "n": 1, "h": 13.6}]
+   }
+  },
+  {"id": "gable", "rect": [21.7, -4.8, 23.2, 4.8], "y0": 13.0, "y1": 13.55, "wall": "trim", "roof": {"kind": "barrel", "top": 15.6, "ridge": "x", "col": "trim"}, "faces": {"*": []}},
+  {"id": "stage", "rect": [-22.4, -8.0, -11.6, 8.0], "y0": 0, "y1": 18.5, "wall": "stagebrick", "roof": {"kind": "flat", "deck": 17.8, "col": "light_roof"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 18.5}]}},
+  {"id": "vent", "rect": [-18.0, -1.2, -14.0, 2.8], "y0": 17.8, "y1": 21.6, "wall": "metal", "roof": {"kind": "none"}, "faces": {"*": []}},
+  {"id": "cap", "rect": [-19.0, -2.2, -13.0, 3.8], "y0": 21.6, "y1": 23.0, "wall": "metal", "roof": {"kind": "pyramid", "top": 23.8, "over": 0.0, "col": "metal"}, "faces": {"*": [{"kind": "louvre", "n": 1, "h": 1.4}]}}
+ ],
+ "things": [
+  {"k": "arch", "on": ["front", "E"], "s": 8.0, "w": 4.8, "y0": 9.45, "y1": 11.85, "form": "round", "deep": 0.35, "col": "trim", "fill": "glass"},
+  {"k": "panel", "on": ["front", "E"], "s0": 4.8, "s1": 11.2, "y0": 8.6, "y1": 9.4, "out": 0.35, "col": "trim"},
+  {"k": "columns", "on": ["front", "E"], "s0": 0.5, "s1": 15.5, "n": 2, "d": 0.8, "y0": 4.9, "y1": 11.2, "out": 0.05, "order": "corinthian", "col": "paint"},
+  {"k": "columns", "on": ["front", "E"], "s0": 4.0, "s1": 12.0, "n": 2, "d": 0.8, "y0": 4.9, "y1": 11.2, "out": 0.05, "order": "corinthian", "col": "paint"},
+  {"k": "marquee", "on": ["front", "E"], "s0": 2.3, "s1": 13.7, "y": 3.2, "h": 2.0, "out": 5.5, "col": "red", "text": "VALENCIA", "lit": "neon"},
+  {"k": "sign", "text": "VALENCIA", "form": "roof", "x": 25.0, "z": -6.0, "y": 5.3, "h": 0.8, "face": "N", "col": "letters", "board": "red", "lit": "neon"},
+  {"k": "sign", "text": "VALENCIA", "form": "roof", "x": 25.0, "z": 6.0, "y": 5.3, "h": 0.8, "face": "S", "col": "letters", "board": "red", "lit": "neon"},
+  {"k": "stack", "x": 9.3, "z": -7.6, "y0": 12.0, "y1": 15.8, "d0": 1.5, "d1": 1.5, "col": "brick", "square": true},
+  {"k": "stack", "x": -2.6, "z": 7.5, "y0": 12.0, "y1": 15.6, "d0": 0.9, "d1": 0.8, "col": "brick", "square": true},
+  {"k": "escape", "on": ["house", "S"], "s": 27.5, "w": 4.0, "y0": 4.0, "y1": 10.5, "step": 3.2}
+ ],
+ "description": "The Evanston Theatre of 1911 by J. E. O. Pridmore, a vaudeville house of 950 seats made over as the Valencia cinema in 1932 (Balaban & Katz): a high front with a great arched gable, its cornice edged with a row of terra-cotta leaves, four tall pilasters and a round window over the marquee; behind it a long plain brick auditorium and a higher stage house with a big metal ventilator on its roof, which is what the 'L' sees. Closed 31 May 1975 and pulled down that June.",
+ "sources": [
+  "https://cinematreasures.org/theaters/4471/photos : no. 398901 (1975, Evanston History Center: the front and the north side with the stage house), 383299 (1975, from farther north), 366814 (1946, Evanston History Center, from the north-east: auditorium, stage house and ventilator; the edge of the front, already painted light), 487387 (postcard of the front square on, about 1911), 311670 (1920s), 219828 (1972, in colour: white walls, red sign boards, fire escape on the south side)",
+  "https://cinematreasures.org/theaters/4471 (history)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "Cook County lidar surface 2022, for setting the photograph right"
+ ],
+ "measured": [
+  "the plan 44.8 x 16.0 m, the stage house 10.8 m deep at its west end (1938 air photograph: the stage's shadow falls on the auditorium's roof)",
+  "from the 1975 photograph, its camera solved on eleven points of the front and the plan (3.7 pixels of 632): side walls 13.0-13.3 m, stage 18.5 m, chimney 15.8 m, front cornice 13.6 m, crown of the gable 15.5 m, marquee from 3.2 to 5.3 m",
+  "from the postcard: the front's pilasters, windows and arches (45 pixels to the metre)"
+ ],
+ "estimated": [
+  "the ventilator: 4 m square with a cap 6 m square, top 23.8 m (its distance back on the stage roof is not known, which shifts these by about 5%)",
+  "how far the marquee stood out (5.5 m)",
+  "the chimney on the south side (only its shadow in 1938 and its top in 1946)"
+ ],
+ "assumed": [
+  "the marquee and signs of the 1970s already there in 1950, in the same red",
+  "the front painted cream (light in 1946, white in 1972; brown brick with white terra cotta in 1911-25), the south wall not yet",
+  "no windows in the back wall, of which no photograph was found"
+ ],
+ "since_1950": "the whole block has been rebuilt; the 18-storey Rotary building of 1977 stands there",
+ "later": [144827593, 183068852, 206625360, 1588440489, 153218139],
+ "seen": "from the 'L' embankment 55 m west: the back and north side of the stage house and the auditorium's roof over the lower building between; from the south its long south wall",
+ "special": [
+  "The gable's edge: about 23 upright leaf-shaped ornaments (antefixes) 0.55 m high and 0.75 m apart stand all along the front cornice, over the arch and both shoulders, in terra cotta.",
+  "The archivolt under the gable is a moulding 0.6 m wide round an arch of 8 m; its crown at 13.95 m; in it a ring of alternating stone blocks round the window. Not in the masses here: the format has arches as openings, not as mouldings.",
+  "The side panels of the front are brick between the pilasters with a sill band at 9.4 m.",
+  "The marquee's sides are splayed: 7.5 m wide at its nose, 14.6 m at the wall."
+ ]
+}

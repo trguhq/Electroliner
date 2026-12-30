@@ -1,0 +1,645 @@
+{
+ "slug": "mccormick_gymnasium",
+ "class": "stand-in",
+ "name": "McCormick Seminary Gymnasium",
+ "name_today": "gone (torn down about 2006 for the platforms of Fullerton station; Wish Field's stands and the station are there)",
+ "address": "940 W. Belden Avenue, on the east side of the 'L'",
+ "lat": 41.92424,
+ "lon": -87.65255,
+ "turn": 0.6,
+ "coord_basis": "Cook County air photograph of 1938-39 (Illinois State Geological Survey), laid on today's outlines, then moved 5.0 m EAST to clear the track of today (see special)",
+ "year": 1929,
+ "demolished": 2006,
+ "storeys": 2,
+ "height_m": 18.4,
+ "colours": {
+  "gym_stone": [
+   0.6,
+   0.57,
+   0.49
+  ],
+  "gym_roof": [
+   0.27,
+   0.27,
+   0.27
+  ],
+  "lantern_stone": [
+   0.52,
+   0.46,
+   0.39
+  ]
+ },
+ "masses": [
+  {
+   "id": "south_wing",
+   "rect": [
+    -4.1,
+    -20.0,
+    9.7,
+    2.0
+   ],
+   "y0": 0,
+   "y1": 9.6,
+   "wall": "gym_stone",
+   "roof": {
+    "kind": "gable",
+    "top": 13.2,
+    "ridge": "z",
+    "over": 0.0,
+    "col": "gym_roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 7.3,
+      "sill": 2.2,
+      "head": 6.5,
+      "arch": "pointed",
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 2.4
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 1.9
+       }
+      ],
+      "piers": {
+       "out": 0.65,
+       "w": 0.85,
+       "col": "gym_stone"
+      },
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "gym_stone"
+      }
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 7.3,
+      "sill": 2.2,
+      "head": 6.5,
+      "arch": "pointed",
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 1.9
+       },
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 2.4
+       }
+      ],
+      "piers": {
+       "out": 0.65,
+       "w": 0.85,
+       "col": "gym_stone"
+      },
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "gym_stone"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_wing",
+   "rect": [
+    -4.1,
+    -58.5,
+    9.7,
+    -29.6
+   ],
+   "y0": 0,
+   "y1": 9.6,
+   "wall": "gym_stone",
+   "roof": {
+    "kind": "gable",
+    "top": 13.2,
+    "ridge": "z",
+    "over": 0.0,
+    "col": "gym_roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 7.3,
+      "sill": 2.2,
+      "head": 6.5,
+      "arch": "pointed",
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 1.9
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 5.4
+       }
+      ],
+      "piers": {
+       "out": 0.65,
+       "w": 0.85,
+       "col": "gym_stone"
+      },
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "gym_stone"
+      }
+     }
+    ],
+    "W": [
+     {
+      "n": 1,
+      "h": 7.3,
+      "sill": 2.2,
+      "head": 6.5,
+      "arch": "pointed",
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 5.4
+       },
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.6
+       },
+       {
+        "wall": 1.9
+       }
+      ],
+      "piers": {
+       "out": 0.65,
+       "w": 0.85,
+       "col": "gym_stone"
+      },
+      "course": {
+       "h": 0.35,
+       "out": 0.15,
+       "col": "gym_stone"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "centre",
+   "rect": [
+    -4.4,
+    -30.0,
+    11.0,
+    -19.6
+   ],
+   "y0": 0,
+   "y1": 13.4,
+   "wall": "gym_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.4
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.3,
+      "course": {
+       "h": 0.9,
+       "out": 0.12,
+       "col": "gym_stone"
+      }
+     },
+     {
+      "n": 1,
+      "h": 6.6,
+      "sill": 0.9,
+      "head": 5.6,
+      "arch": "flat",
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 1.75
+       },
+       {
+        "bays": 1,
+        "bay": 1.2,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 4.5
+       },
+       {
+        "bays": 1,
+        "bay": 1.2,
+        "win": 1,
+        "w": 0.9
+       },
+       {
+        "wall": 1.75
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.3
+     },
+     {
+      "n": 1,
+      "h": 6.6,
+      "sill": 0.9,
+      "head": 5.0,
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 2.25
+       },
+       {
+        "bays": 1,
+        "bay": 1.5,
+        "win": 1,
+        "w": 1.2
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.5,
+        "win": 1,
+        "w": 1.2
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 1,
+        "bay": 1.5,
+        "win": 1,
+        "w": 1.2
+       },
+       {
+        "wall": 2.25
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 13.0
+     }
+    ]
+   },
+   "oriels": [
+    {
+     "face": "E",
+     "at": [
+      5.2
+     ],
+     "w": 3.5,
+     "out": 0.9,
+     "y0": 4.3,
+     "y1": 11.3,
+     "form": "canted"
+    }
+   ]
+  },
+  {
+   "id": "north_pavilion",
+   "rect": [
+    9.3,
+    -57.6,
+    10.7,
+    -53.6
+   ],
+   "y0": 0,
+   "y1": 10.4,
+   "wall": "gym_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 10.0
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.4
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 0.6,
+      "head": 3.8,
+      "rec": 0.35,
+      "glass": "hall",
+      "row": [
+       {
+        "wall": 0.6
+       },
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.1,
+        "gap": 0.2
+       },
+       {
+        "wall": 0.6
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 10.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_n",
+   "poly": [
+    [
+     11.48,
+     -30.65
+    ],
+    [
+     12.45,
+     -29.68
+    ],
+    [
+     12.45,
+     -28.32
+    ],
+    [
+     11.48,
+     -27.35
+    ],
+    [
+     10.12,
+     -27.35
+    ],
+    [
+     9.15,
+     -28.32
+    ],
+    [
+     9.15,
+     -29.68
+    ],
+    [
+     10.12,
+     -30.65
+    ]
+   ],
+   "y0": 0,
+   "y1": 12.1,
+   "wall": "gym_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.0
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.15,
+    "col": "gym_stone"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 11.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_s",
+   "poly": [
+    [
+     11.48,
+     -22.25
+    ],
+    [
+     12.45,
+     -21.28
+    ],
+    [
+     12.45,
+     -19.92
+    ],
+    [
+     11.48,
+     -18.95
+    ],
+    [
+     10.12,
+     -18.95
+    ],
+    [
+     9.15,
+     -19.92
+    ],
+    [
+     9.15,
+     -21.28
+    ],
+    [
+     10.12,
+     -22.25
+    ]
+   ],
+   "y0": 0,
+   "y1": 12.1,
+   "wall": "gym_stone",
+   "roof": {
+    "kind": "flat",
+    "deck": 12.0
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.15,
+    "col": "gym_stone"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 11.5
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "lantern",
+   "x": 10.8,
+   "z": -29.0,
+   "y0": 12.0,
+   "y1": 18.4,
+   "d": 2.7,
+   "sides": 8,
+   "col": "lantern_stone"
+  },
+  {
+   "k": "lantern",
+   "x": 10.8,
+   "z": -20.6,
+   "y0": 12.0,
+   "y1": 18.4,
+   "d": 2.7,
+   "sides": 8,
+   "col": "lantern_stone"
+  },
+  {
+   "k": "arch",
+   "on": [
+    "centre",
+    "E"
+   ],
+   "s": 5.2,
+   "w": 2.6,
+   "y0": 0.3,
+   "y1": 3.2,
+   "form": "pointed",
+   "deep": 0.5,
+   "col": "gym_stone",
+   "fill": "door"
+  },
+  {
+   "k": "box",
+   "rect": [
+    10.4,
+    -28.6,
+    11.0,
+    -27.4
+   ],
+   "y0": 13.4,
+   "y1": 14.1,
+   "col": "gym_stone"
+  },
+  {
+   "k": "box",
+   "rect": [
+    10.4,
+    -26.5,
+    11.0,
+    -25.3
+   ],
+   "y0": 13.4,
+   "y1": 14.1,
+   "col": "gym_stone"
+  },
+  {
+   "k": "box",
+   "rect": [
+    10.4,
+    -24.4,
+    11.0,
+    -23.2
+   ],
+   "y0": 13.4,
+   "y1": 14.1,
+   "col": "gym_stone"
+  },
+  {
+   "k": "box",
+   "rect": [
+    10.4,
+    -22.3,
+    11.0,
+    -21.1
+   ],
+   "y0": 13.4,
+   "y1": 14.1,
+   "col": "gym_stone"
+  }
+ ],
+ "description": "Dwight G. Wallace's Collegiate Gothic gymnasium of 1929 for the seminary, all of Bedford limestone: two gabled halls with buttresses and pointed windows either side of a battlemented block with a pair of octagonal towers under open lanterns, turned to the playing field and hard against the 'L' behind.",
+ "sources": [
+  "https://adoresixtyfour.blogspot.com/2003/05/vanishing-chicago-gym.html (photographs of 2003: the whole building from the south-east, carvings)",
+  "https://www.preservationchicago.org/hayes-healy-center/ and its leaflet hayeshealy_2006.pdf (the towers and the east side; history, architect)",
+  "Cook County air photograph, 1938-39 (Illinois State Geological Survey)"
+ ],
+ "measured": [
+  "1938 photograph: 60.5 m long, wings 13.8 m wide, the middle block 10.4 m long (within about 1 m)",
+  "the photograph of 2003, its camera fitted to that plan: parapets 9.6, ridge about 13, middle block 13, shafts 12.0, towers about 18 m",
+  "counted: five pointed windows in the south wing"
+ ],
+ "estimated": [
+  "the north wing's windows, from a slanting view"
+ ],
+ "assumed": [
+  "the west side towards the track is like the east one: buttresses and pointed windows (no picture found)",
+  "the year it was torn down: sources say 2003, 2005 and 2006"
+ ],
+ "since_1950": "torn down about 2006 for the wider platforms of Fullerton station; the stands of Wish Field, two university halls and the platform roofs are of today",
+ "later": [
+  380901486,
+  1330301074,
+  1330301075,
+  173393199,
+  28010796,
+  1330314562,
+  1330314563,
+  1330314564,
+  28010798
+ ],
+ "seen": "from the 'L' just south of Fullerton station, right beside the track on the east side: its west wall and roofs at arm's length, the two lanterns against the sky",
+ "special": [
+  "in 1950 the building's west wall stood about 2 m from the edge of the 'L' structure, its buttresses nearer. The station was rebuilt in 2006-09 and the easternmost track of today runs over the place of that wall: so the whole building is moved 5.0 m east here. Its west wall is at x = -4.1, 4.3 to 5.4 m from the middle of the game's northbound track (x = -8.4 to -9.5 there), the buttresses 0.65 m less. If the track's own line of 1950 is ever used, move the building back",
+  "the two towers are octagonal shafts from the ground up (3.3 m across, 12 m high) under the lanterns: drawn as masses of eight sides"
+ ]
+}

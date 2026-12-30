@@ -1,0 +1,155 @@
+{
+ "slug": "police_headquarters",
+ "class": "detailed",
+ "name": "Chicago Police Headquarters",
+ "name_today": "gone; State Place flats and their garden",
+ "address": "1121 South State Street",
+ "lat": 41.868662,
+ "lon": -87.627028,
+ "turn": 1.3,
+ "coord_basis": "placed from the photograph of 1986 taken over the Ludington Building (camera solved on that building's corners) and the air photographs of 1938 and 1998, corrected for their lean on the Ludington Building; east wall about 1.1 m from the 'L' structure",
+ "year": 1928,
+ "demolished": 2002,
+ "storeys": 13,
+ "height_m": 62.0,
+ "colours": {"wall": [0.69, 0.66, 0.59], "stone": [0.6, 0.57, 0.51], "dark": [0.25, 0.26, 0.29]},
+ "masses": [
+  {"id": "body", "poly": [[-20.85, -17.6], [0.15, -17.6], [0.15, 4.6], [9.15, 4.6], [9.15, -14.8], [20.85, -14.8], [20.85, 16.3], [-8.15, 16.3], [-8.15, 17.5], [-20.85, 17.5]], "y0": 0, "y1": 56.5, "wall": "wall", "roof": {"kind": "flat", "deck": 55.7},
+   "faces": {
+     "5": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"wall": 1.68}, {"bays": 2, "win": 1, "bay": 1.85, "w": 1.4}, {"wall": 0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.98}, {"bays": 3, "win": 1, "bay": 1.7, "w": 1.4}, {"wall": 1.19}, {"bays": 3, "win": 1, "bay": 1.725, "w": 1.4}, {"wall": 1.21}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.12}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.4}, {"wall": 1.1}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 1.68}, {"bays": 2, "win": 1, "bay": 1.85, "w": 1.4}, {"wall": 0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.98}, {"bays": 3, "win": 1, "bay": 1.7, "w": 1.4}, {"wall": 1.19}, {"bays": 3, "win": 1, "bay": 1.725, "w": 1.4}, {"wall": 1.21}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.12}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.4}, {"wall": 1.1}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 1.68}, {"bays": 2, "win": 1, "bay": 1.85, "w": 1.4}, {"wall": 0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.98}, {"bays": 3, "win": 1, "bay": 1.7, "w": 1.4}, {"wall": 1.19}, {"bays": 3, "win": 1, "bay": 1.725, "w": 1.4}, {"wall": 1.21}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.12}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.4}, {"wall": 1.1}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"wall": 1.68}, {"bays": 2, "win": 1, "bay": 1.85, "w": 1.4}, {"wall": 0.25}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.98}, {"bays": 3, "win": 1, "bay": 1.7, "w": 1.4}, {"wall": 1.19}, {"bays": 3, "win": 1, "bay": 1.725, "w": 1.4}, {"wall": 1.21}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.4}, {"wall": 0.12}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.4}, {"wall": 1.1}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "6": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"wall": 3.35}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.3}, {"wall": 1.55}, {"bays": 2, "win": 1, "bay": 1.9, "w": 1.3}, {"wall": 1.47}, {"bays": 2, "win": 1, "bay": 1.95, "w": 1.3}, {"wall": 1.68}, {"bays": 2, "win": 1, "bay": 1.7, "w": 1.2}, {"wall": 2.57}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 2.32}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 0.1}, {"bays": 1, "win": 1, "bay": 1.4, "w": 1.4}, {"wall": 1.85}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.3}, {"wall": 1.55}, {"bays": 2, "win": 1, "bay": 1.9, "w": 1.3}, {"wall": 1.47}, {"bays": 2, "win": 1, "bay": 1.95, "w": 1.3}, {"wall": 1.68}, {"bays": 2, "win": 1, "bay": 1.7, "w": 1.2}, {"wall": 2.57}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 2.32}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 0.1}, {"bays": 1, "win": 1, "bay": 1.4, "w": 1.4}, {"wall": 1.35}, {"bays": 3, "win": 1, "bay": 1.5, "w": 1.05}, {"wall": 0.86}, {"bays": 3, "win": 1, "bay": 1.475, "w": 1.05}, {"wall": 0.95}, {"bays": 3, "win": 1, "bay": 1.525, "w": 1.05}, {"wall": 1.19}, {"bays": 2, "win": 1, "bay": 1.7, "w": 1.2}, {"wall": 2.57}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 2.32}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"wall": 0.1}, {"bays": 1, "win": 1, "bay": 1.4, "w": 1.4}, {"wall": 1.28}, {"bays": 2, "win": 1, "bay": 2.15, "w": 1.85}, {"wall": 0.98}, {"bays": 2, "win": 1, "bay": 2.2, "w": 1.85}, {"wall": 0.95}, {"bays": 2, "win": 1, "bay": 2.3, "w": 1.85}, {"wall": 1.35}, {"bays": 2, "win": 1, "bay": 1.7, "w": 1.2}, {"wall": 2.25}, {"bays": 2, "win": 1, "bay": 1.4, "w": 1.2}, {"wall": 1.2}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "9": [
+       {"kind": "shops", "n": 1, "h": 6.2, "row": [{"wall": 0.9}, {"bays": 8, "win": 1, "pier": 1.5}, {"wall": 0.9}], "door": [3, 4], "sill": 1.0, "head": 4.8, "wall": "stone", "course": {"h": 0.5, "out": 0.3, "col": "stone"}},
+       {"n": 4, "h": 4.35, "row": [{"wall": 0.9}, {"bays": 8, "win": 2, "w": 1.35, "gap": 0.4}, {"wall": 0.9}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 4, "h": 4.7, "row": [{"wall": 0.9}, {"bays": 8, "win": 2, "w": 1.35, "gap": 0.4}, {"wall": 0.9}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"wall": 0.9}, {"bays": 8, "win": 2, "w": 1.35, "gap": 0.4}, {"wall": 0.9}], "sill": 0.65, "head": 3.1, "glass": "office"}
+     ],
+     "8": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"wall": 2.2}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.35}, {"wall": 2.12}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 3.02}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 2.2}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.35}, {"wall": 2.12}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 3.02}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"wall": 2.2}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.35}, {"wall": 2.12}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 3.02}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"wall": 2.2}, {"bays": 2, "win": 1, "bay": 2.0, "w": 1.35}, {"wall": 2.12}, {"bays": 1, "win": 1, "bay": 1.35, "w": 1.35}, {"wall": 3.02}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"bays": 8, "win": 1, "bay": 2.626, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 8, "win": 1, "bay": 2.626, "w": 1.35}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 8, "win": 1, "bay": 2.626, "w": 1.35}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"bays": 8, "win": 1, "bay": 2.626, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"bays": 4, "win": 1, "bay": 2.927, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 4, "win": 1, "bay": 2.927, "w": 1.35}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 4, "win": 1, "bay": 2.927, "w": 1.35}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"bays": 4, "win": 1, "bay": 2.927, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"bays": 7, "win": 1, "bay": 3.17, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 7, "win": 1, "bay": 3.17, "w": 1.35}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 7, "win": 1, "bay": 3.17, "w": 1.35}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"bays": 7, "win": 1, "bay": 3.17, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"bays": 6, "win": 1, "bay": 3.232, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 6, "win": 1, "bay": 3.232, "w": 1.35}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 6, "win": 1, "bay": 3.232, "w": 1.35}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"bays": 6, "win": 1, "bay": 3.232, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 6.2},
+       {"n": 4, "h": 4.35, "row": [{"bays": 3, "win": 1, "bay": 3.0, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 3, "win": 1, "bay": 3.0, "w": 1.35}], "sill": 0.6, "head": 3.2, "glass": "office"},
+       {"n": 2, "h": 4.7, "row": [{"bays": 3, "win": 1, "bay": 3.0, "w": 1.35}], "sill": 0.6, "head": 3.3, "glass": "office"},
+       {"n": 3, "h": 4.5, "row": [{"bays": 3, "win": 1, "bay": 3.0, "w": 1.35}], "sill": 0.65, "head": 3.1, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 0.6}
+     ]
+   }},
+  {"id": "top_storey", "rect": [-8.1, 7.1, 5.25, 16.2], "y0": 55.6, "y1": 62.0, "wall": "wall", "roof": {"kind": "flat"},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 4.6, "row": [{"wall": 0.15}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.75}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 4.25}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.6}], "sill": 0.9, "head": 3.3, "glass": "office"}
+     ]
+   }},
+  {"id": "spine", "rect": [-9.85, -16.4, -1.35, 7.2], "y0": 55.6, "y1": 63.5, "wall": "wall", "roof": {"kind": "flat"}},
+  {"id": "west_house", "rect": [-17.85, 5.6, -9.35, 17.0], "y0": 55.6, "y1": 63.0, "wall": "dark", "roof": {"kind": "flat"}},
+  {"id": "lift_tower", "rect": [-9.3, 6.6, -6.3, 12.6], "y0": 60.0, "y1": 64.9, "wall": "wall", "roof": {"kind": "flat"}},
+  {"id": "boiler_house", "rect": [5.85, -3.1, 11.15, 7.6], "y0": 55.6, "y1": 64.0, "wall": "dark", "roof": {"kind": "flat"}, "cornice": {"h": 0.5, "out": 0.3, "col": "dark"}},
+  {"id": "low_house", "rect": [11.15, 5.1, 15.75, 13.6], "y0": 55.6, "y1": 60.8, "wall": "dark", "roof": {"kind": "flat"}}
+ ],
+ "things": [
+  {"k": "stack", "x": 6.9, "z": 6.6, "y0": 64.0, "y1": 70.0, "d0": 1.7, "d1": 1.6, "col": "dark", "square": true},
+  {"k": "flagpole", "x": 4.0, "z": 14.5, "y": 61.0, "h": 11.0, "col": "grey"},
+  {"k": "escape", "on": ["body", "6"], "s": 21.9, "w": 4.7, "y0": 6.2, "y1": 51.6, "step": 4.54}
+ ],
+ "description": "The city's police headquarters and police courts, the Eleventh and State of the crime reports: a plain light-grey brick block of 13 storeys round a court open to the north, its roof crowded with dark plant houses, a stack and wireless masts. Its back stood hard against the 'L' beside the North Shore Line's Roosevelt Road terminal.",
+ "sources": [
+  "https://www.chicago-l.org/stations/roosevelt-wabash.html (roosevelt-wabash00d.jpg, colour, late 1960s, and roosevelt-wabash00c.jpg, about 1953 with an Electroliner: the whole south wall from the station; squared: storeys, windows, fire escape, roof houses, colour)",
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/LudingtonBuilding.pdf (photograph of 1986 from the north-east: the top of the east wall, 14 windows, parapet height, roof houses)",
+  "Illinois State Geological Survey, air photographs IL_NAPP_1998 (outline, court, State Street front) and IL_Cook_1938_39 (the same outline then)",
+  "https://pbcchicago.com/projects/public-safety-headquarters/ (replaced in 2000)",
+  "https://www.globest.com/2001/07/27/globest-com-update-123-mil-11th-state-project-advances (site sold 2001, to be cleared)"
+ ],
+ "measured": [
+  "parapet 56.5 m over the Wabash Avenue sidewalk (camera of 1986 solved on the Ludington Building, whose own roof it gives to 0.2 m)",
+  "east wall 31.1 m long, its top storey with 14 windows in groups of 4, 3, 3 and 4",
+  "south wall, 29.0 m of it squared: 11 rows of windows over the ground storey, 4.35 to 4.7 m apart, 10 to 13 windows a row, fire escape 19.6 to 24.2 m from its left end, one more storey to 62.0 m over its western 13.4 m",
+  "outline 41.7 by 35 m with a court 9 m wide open to the north, from the air photographs"
+ ],
+ "estimated": [
+  "heights of the roof houses 60.8 to 64.9 m, stack 70 m",
+  "the south wall's western 12.7 m stands about 1.2 m forward; the photographs show only its blank edge"
+ ],
+ "assumed": [
+  "the east wall's lower storeys have the windows of its top storey",
+  "the State Street front, the north ends and the court walls: windows by rule, no photograph of them found",
+  "year 1928 as in the scan, not confirmed; pulled down between 2001 and 2003 (State Place stood in 2004)"
+ ],
+ "since_1950": "a glass-fronted annex of about 20 m height at the corner of 11th Street (it stood by 1986 and is not in the photograph of 1938) is left out; State Place stands on the site now",
+ "later": [
+  151216596,
+  226826290,
+  151216590,
+  226826228,
+  151216585,
+  226826229,
+  1303784015,
+  1303784014,
+  1303784016,
+  148294252,
+  148520939,
+  148520938,
+  148520941,
+  149376405,
+  226825896,
+  460460180
+ ],
+ "seen": "the whole back (east wall) at arm's length from the track, the south wall from Roosevelt Road station and the line south of it",
+ "special": [
+  "the scan placed it at the corner of 11th Street; the tower stood further south, 40 to 73 m from the corner: lat and lon here are the middle of its outline",
+  "its east wall all but touches the 'L' structure: about 1 m",
+  "low buildings stood between it and 11th Street and south of it in 1950 (a garage roof about 4 m high against its south wall)"
+ ]
+}

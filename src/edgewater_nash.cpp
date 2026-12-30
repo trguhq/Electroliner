@@ -26,6 +26,7 @@
 #include "world.h"
 #include "line.h"
 #include "shore1950.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -888,6 +889,7 @@ void storeyed(MeshBuilder& mb, double u0, double u1, double v0, double v1, int n
 }
 // a factory stack of steel, its foot at y0: radius r, to y1; a red lamp on its top [ASSUMED]
 void stack(MeshBuilder& mb, double u, double v, double r, double y0, double y1, Col c, bool lamp) {
+    smoke_from(P(u, v, y1), r, SMOKE_POWER);
     const double rr[5] = {r * 1.25, r * 1.05, r, r, r * 1.08}, yy[5] = {y0, y0 + 1.5, y0 + 3.0, y1 - 0.6, y1};
     if (!CLOSE) { const double r2[2] = {r * 1.1, r}, y2[2] = {y0, y1}; lathe(mb, u, v, r2, y2, 2, 5, c); return; }
     lathe(mb, u, v, rr, yy, 5, 10, c);

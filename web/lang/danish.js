@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Billedkvalitet: {level}. Scenen er bygget om.",
   "set.beam_own": "Realistiske frontlygter – dit tog",
   "set.beam_others": "Realistiske frontlygter – andre tog",
+  "set.smoke": "Røg fra skorstene",
   "set.audio": "Lyd",
   "set.sound": "Al lyd",
   "set.music": "Menumusik",

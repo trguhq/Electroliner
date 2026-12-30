@@ -1,0 +1,181 @@
+{
+ "name": "Holy Family Church, North Chicago",
+ "centre_offset_m": [
+  0.0,
+  0.0
+ ],
+ "front": 90.0,
+ "style": "gothic",
+ "body": {
+  "L": 29.0,
+  "W": 12.2,
+  "eave": 7.4,
+  "rise": 5.0,
+  "nave_w": 12.2,
+  "clerestory": 0
+ },
+ "towers": [
+  {
+   "at": [
+    9.95,
+    8.2
+   ],
+   "w": 4.7,
+   "stages": [
+    {
+     "h": 5.4,
+     "face": "window",
+     "n": 1,
+     "a": 1,
+     "corner": "none",
+     "crown": "none"
+    },
+    {
+     "h": 4.7,
+     "face": "window",
+     "n": 1,
+     "a": 1,
+     "corner": "none",
+     "crown": "string"
+    },
+    {
+     "h": 5.4,
+     "face": "louvre",
+     "n": 1,
+     "corner": "none",
+     "crown": "parapet"
+    }
+   ],
+   "top": {
+    "kind": "flat"
+   }
+  }
+ ],
+ "facade": {
+  "h": 8.9,
+  "gable": 3.8,
+  "rose_r": 0,
+  "rose_y": 0,
+  "portals": 1,
+  "portico": 0,
+  "window": {
+   "w": 2.9,
+   "h": 3.3,
+   "sill": 5.2,
+   "lights": 4
+  },
+  "porch": {
+   "d": 1.4,
+   "h": 4.6,
+   "w": 3.8,
+   "arches": 1,
+   "kind": "gabled"
+  }
+ },
+ "windows": {
+  "bays": 6,
+  "w": 1.4,
+  "h": 3.2,
+  "sill": 2.6,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "annex": {
+  "u": [
+   -14.5,
+   -7.0
+  ],
+  "v": [
+   -11.0,
+   -6.1
+  ],
+  "h": 5.6
+ },
+ "belfry_m": 12,
+ "colours": {
+  "walls": [
+   0.42,
+   0.24,
+   0.19
+  ],
+  "trim": [
+   0.66,
+   0.62,
+   0.54
+  ],
+  "roof": [
+   0.3,
+   0.29,
+   0.28
+  ],
+  "top": [
+   0.3,
+   0.29,
+   0.28
+  ],
+  "inside_walls": [
+   0.8,
+   0.74,
+   0.6
+  ],
+  "ceiling": [
+   0.36,
+   0.25,
+   0.16
+  ],
+  "floor": [
+   0.4,
+   0.27,
+   0.18
+  ]
+ },
+ "interior": "hall",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "Lake County lidar surface 2017 (IL_Lake_DSM_2017)",
+  "https://www.flickr.com/photos/teemu08/14112382298 (from the south-east: front and tower)",
+  "1946 air photograph (IL_Lake_1946)",
+  "https://en.wikipedia.org/wiki/Holy_Family_Church_(North_Chicago,_Illinois) (William F. Gubbins, 1914-15; National Register)"
+ ],
+ "notes": "The tower stands beside the body, 2.2 m back from the front, its battlements solid brick with stone caps, not pierced. A green copper cross 1.8 m high stands on the front gable.",
+ "special": [
+  "the tower's battlements: three merlons a side, 0.9 m high, stone-capped",
+  "the parish school (x -13..22, z -39..-18 of the lidar frame, 12.8 m high) and the rectory between it and the church stand north of it and are on the 1946 photograph too"
+ ],
+ "record": {
+  "slug": "holy_family_north_chicago",
+  "class": "stand-in",
+  "name": "Holy Family Church, North Chicago",
+  "name_today": "Emmanuel Faith Bible Christian Center",
+  "address": "1840 Lincoln Street, North Chicago",
+  "lat": 42.325164,
+  "lon": -87.843004,
+  "coord_basis": "the middle of the church's roof on the 2017 lidar surface",
+  "year": 1915,
+  "demolished": null,
+  "storeys": 1,
+  "height_m": 16.5,
+  "description": "A parish church of 1914-15 by William F. Gubbins, dark red brick with stone dressings: a plain gabled hall with a great pointed window over a gabled porch, and at the street corner a square battlemented tower with tall louvred belfry openings.",
+  "sources": [
+   "Lake County lidar surface 2017 (IL_Lake_DSM_2017)",
+   "https://www.flickr.com/photos/teemu08/14112382298 (from the south-east: front and tower)",
+   "1946 air photograph (IL_Lake_1946)",
+   "https://en.wikipedia.org/wiki/Holy_Family_Church_(North_Chicago,_Illinois) (William F. Gubbins, 1914-15; National Register)"
+  ],
+  "measured": [
+   "the body 29.0 x 12.2 m, eaves 7.5 m, ridge 12.4 m, the front gable's coping 12.7 m; the tower 4.7 m square, its deck 15.5 m, against the south side near the front; a low sacristy at the north-west, 6.2 m (lidar)",
+   "the tower's windows and strings, the front's window and porch from the photograph, scaled on the tower"
+  ],
+  "estimated": [
+   "the battlements' top, 16.5 m"
+  ],
+  "assumed": [
+   "the side windows: six pointed ones (one is seen)"
+  ],
+  "since_1950": "nothing",
+  "seen": "the tower and the roof over the houses, 300 m east of the track"
+ },
+ "slug": "holy_family_north_chicago",
+ "made_by": "A"
+}

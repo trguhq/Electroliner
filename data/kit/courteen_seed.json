@@ -1,0 +1,633 @@
+{
+ "slug": "courteen_seed",
+ "class": "stand-in",
+ "name": "Courteen Seed Co.",
+ "name_today": null,
+ "address": "222 W Pittsburgh Avenue, Milwaukee",
+ "lat": 43.0299,
+ "lon": -87.9134,
+ "turn": 0,
+ "coord_basis": "walls read off the county's surface model of 2020",
+ "year": 1913,
+ "demolished": 2024,
+ "storeys": 8,
+ "height_m": 39.1,
+ "later": [663078293],
+ "colours": {
+  "dark": [0.29, 0.21, 0.18],
+  "cream": [0.45, 0.41, 0.32],
+  "soot": [0.35, 0.32, 0.26],
+  "gravel": [0.56, 0.55, 0.5]
+ },
+ "masses": [
+  {
+   "id": "warehouse",
+   "poly": [
+    [1.2, -22.2],
+    [5.4, -22.2],
+    [5.4, 43.0],
+    [-41.4, 43.0],
+    [-18.8, -5.5],
+    [1.2, -5.5]
+   ],
+   "y0": 0,
+   "y1": 26.2,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 25.4,
+    "col": "gravel"
+   },
+   "faces": {
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9,
+      "wall": "dark"
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "bays": 8,
+        "win": 2,
+        "w": 1.25,
+        "gap": 0.15
+       },
+       {
+        "bays": 1,
+        "bay": 4.0,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "wall": "dark"
+     },
+     {
+      "n": 7,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "bay": 3.4,
+        "win": 1,
+        "w": 1.3
+       },
+       {
+        "bays": 8,
+        "win": 2,
+        "w": 1.25,
+        "gap": 0.15
+       },
+       {
+        "bays": 1,
+        "bay": 4.0,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "wall": "dark"
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 15,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     },
+     {
+      "n": 7,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 15,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 14,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     },
+     {
+      "n": 7,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 14,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "corner",
+   "rect": [2.6, 39.9, 5.5, 43.05],
+   "y0": 0,
+   "y1": 26.9,
+   "wall": "dark",
+   "roof": {
+    "kind": "flat",
+    "deck": 26.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9,
+      "wall": "dark"
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ],
+      "wall": "dark"
+     },
+     {
+      "n": 7,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ],
+      "wall": "dark"
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9,
+      "wall": "dark"
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "wall": "dark"
+     },
+     {
+      "n": 7,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.6
+       }
+      ],
+      "wall": "dark"
+     }
+    ]
+   }
+  },
+  {
+   "id": "seed_bins",
+   "poly": [
+    [1.5, -49.0],
+    [5.4, -49.0],
+    [5.4, -22.2],
+    [1.2, -22.2],
+    [1.2, -29.0],
+    [-7.8, -29.0]
+   ],
+   "y0": 0,
+   "y1": 30.8,
+   "wall": "soot",
+   "roof": {
+    "kind": "flat",
+    "deck": 30.4,
+    "col": "gravel"
+   },
+   "faces": {
+    "5": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 28.0
+     },
+     {
+      "n": 1,
+      "h": 2.4,
+      "sill": 0.4,
+      "head": 1.4,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.5
+     },
+     {
+      "n": 8,
+      "h": 3.1,
+      "sill": 0.9,
+      "head": 2.0,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "wall": 22.0
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "head_house",
+   "poly": [
+    [-7.8, -29.0],
+    [1.2, -29.0],
+    [1.2, -11.0],
+    [-16.2, -11.0]
+   ],
+   "y0": 0,
+   "y1": 39.1,
+   "wall": "soot",
+   "roof": {
+    "kind": "flat",
+    "deck": 38.7,
+    "col": "gravel"
+   },
+   "faces": {
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.1
+       }
+      ]
+     },
+     {
+      "n": 11,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.1
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 31.0
+     },
+     {
+      "n": 2,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 31.0
+     },
+     {
+      "n": 2,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30.5
+     },
+     {
+      "n": 2,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "step_n",
+   "poly": [
+    [-16.2, -11.0],
+    [1.2, -11.0],
+    [1.2, -5.5],
+    [-18.8, -5.5]
+   ],
+   "y0": 0,
+   "y1": 29.8,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 29.4,
+    "col": "gravel"
+   },
+   "faces": {
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     },
+     {
+      "n": 8,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "step_w",
+   "poly": [
+    [-18.9, -5.5],
+    [-12.9, -5.5],
+    [-12.9, 4.2],
+    [-23.5, 4.2]
+   ],
+   "y0": 25.4,
+   "y1": 31.4,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "deck": 31.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "3": [
+     {
+      "n": 1,
+      "h": 3.0,
+      "sill": 1.0,
+      "head": 2.1,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "lift_1",
+   "rect": [-9.0, 3.2, -4.0, 9.0],
+   "y0": 25.2,
+   "y1": 30.0,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "lift_2",
+   "rect": [-18.2, 27.8, -12.9, 33.7],
+   "y0": 25.2,
+   "y1": 29.9,
+   "wall": "cream",
+   "roof": {
+    "kind": "flat",
+    "col": "gravel"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [],
+ "description": "Seed elevator and warehouse shaped like a wedge of cheese, 92 m long and 47 m wide at its south end, pressed between S 2nd Street and the Milwaukee Road's tracks: eight storeys of small windows, dark brown brick on Pittsburgh Avenue and sooty cream brick behind, windowless seed bins at the thin north end and an elevator head house of eleven storeys standing over all.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (outline and heights, before the demolition of 2023-24)",
+  "https://urbanmilwaukee.com/2023/12/01/friday-photos-demolition-underway-on-walkers-point-seed-warehouse/ (photographs of all sides, November 2023: storeys, bays, brick)",
+  "https://npgallery.nps.gov/GetAsset/892b4eb1-9184-4be5-a3f1-5105e819d747 (National Register nomination: 1913, Barnett & Record; description)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/670 (air view of about 1940 from the south-west)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/832 and https://content.mpl.org/digital/collection/MilwWaterwa/id/834 (1960s, from the east)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951"
+ ],
+ "measured": [
+  "outline and heights over Pittsburgh Avenue (179.2 m above sea level): warehouse 26.2 m, bins 30.8 m, head house 39.1 m: surface model",
+  "south front: eight storeys, one single window at each end and eight pairs between, stone sills: photograph of 2023"
+ ],
+ "estimated": [
+  "fifteen bays on the east side, fourteen on the slanting west side; the few windows of the bins and the head house"
+ ],
+ "assumed": [
+  "that the outline of 2020 is that of 1950 (it agrees with 1951)",
+  "colours"
+ ],
+ "since_1950": "gone; cleared 2023-24",
+ "seen": "the west side and head house across the railway yard, 390 m off",
+ "special": [
+  "the bins' west wall carried in 2023 a painted-out sign, a white oblong about 22 by 18 m; what it said about 1950 could not be found and it is left plain",
+  "later: way 663078293 is a hut of today in the railway yard, taken for a goods wagon on the photograph of 1951"
+ ]
+}

@@ -1,0 +1,996 @@
+{
+ "slug": "sheridan_theatre",
+ "class": "detailed",
+ "name": "Sheridan Theatre",
+ "name_today": "gone (flats of about 2000 stand on the site)",
+ "address": "4036-4042 N. Sheridan Road",
+ "lat": 41.95575,
+ "lon": -87.65505,
+ "turn": 0.4,
+ "coord_basis": "Cook County air photograph of 1938-39 (Illinois State Geological Survey), set back 2 m for the lean of the roofs by the flats north and south of it that still stand",
+ "year": 1927,
+ "demolished": 1993,
+ "storeys": 3,
+ "height_m": 25.4,
+ "colours": {
+  "white_front": [
+   0.78,
+   0.76,
+   0.7
+  ],
+  "relief": [
+   0.7,
+   0.69,
+   0.65
+  ],
+  "side_brick": [
+   0.43,
+   0.32,
+   0.24
+  ],
+  "roofing": [
+   0.33,
+   0.33,
+   0.33
+  ],
+  "sign_dark": [
+   0.11,
+   0.13,
+   0.2
+  ],
+  "sign_board": [
+   0.8,
+   0.8,
+   0.76
+  ]
+ },
+ "masses": [
+  {
+   "id": "auditorium",
+   "rect": [
+    -22.5,
+    -17.0,
+    19.0,
+    15.0
+   ],
+   "y0": 0,
+   "y1": 16.5,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "mansard",
+    "top": 19.3,
+    "col": "roofing",
+    "over": 0.0
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "vault",
+   "rect": [
+    -22.3,
+    -15.6,
+    4.2,
+    13.6
+   ],
+   "y0": 16.4,
+   "y1": 18.6,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "barrel",
+    "top": 22.2,
+    "ridge": "z",
+    "col": "roofing"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "lobby",
+   "rect": [
+    18.9,
+    -14.7,
+    21.2,
+    12.3
+   ],
+   "y0": 0,
+   "y1": 17.6,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 17.0
+   },
+   "cornice": {
+    "h": 0.25,
+    "out": 0.08,
+    "col": "white_front",
+    "faces": [
+     "S",
+     "N"
+    ]
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 17.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_head",
+   "rect": [
+    19.3,
+    7.6,
+    21.8,
+    12.2
+   ],
+   "y0": 16.9,
+   "y1": 21.0,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 20.8
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 3.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "temple",
+   "rect": [
+    21.1,
+    -12.4,
+    24.9,
+    10.0
+   ],
+   "y0": 0,
+   "y1": 20.2,
+   "wall": "white_front",
+   "roof": {
+    "kind": "gable",
+    "top": 25.4,
+    "ridge": "x",
+    "over": 0.1,
+    "col": "roofing"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.95
+     },
+     {
+      "n": 2,
+      "h": 2.73,
+      "sill": 0.25,
+      "head": 1.62,
+      "rec": 0.35,
+      "glass": "office",
+      "wall": "white_front",
+      "span": "relief",
+      "row": [
+       {
+        "wall": 0.06
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 3,
+        "w": 0.64,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 3,
+        "w": 0.64,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 3,
+        "w": 0.64,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 3,
+        "w": 0.64,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 3,
+        "w": 0.64,
+        "gap": 0.12
+       },
+       {
+        "wall": 0.06
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "sill": 0.35,
+      "head": 3.4,
+      "arch": "round",
+      "rec": 0.35,
+      "glass": "office",
+      "wall": "white_front",
+      "row": [
+       {
+        "wall": 0.06
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 2.2,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 2.2,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 2.2,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 2.2,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 2.2,
+        "gap": 0.12
+       },
+       {
+        "wall": 0.06
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4.3,
+      "sill": 0.58,
+      "head": 2.14,
+      "rec": 0.25,
+      "glass": "office",
+      "wall": "white_front",
+      "row": [
+       {
+        "wall": 0.06
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 1.05,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 1.05,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 1.05,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 1.05,
+        "gap": 0.12
+       },
+       {
+        "wall": 2.52
+       },
+       {
+        "bays": 1,
+        "bay": 2.44,
+        "win": 1,
+        "w": 1.05,
+        "gap": 0.12
+       },
+       {
+        "wall": 0.06
+       }
+      ],
+      "course": {
+       "h": 0.4,
+       "out": 0.2,
+       "col": "white_front"
+      }
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20.0,
+      "wall": "side_brick"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_s",
+   "rect": [
+    21.7,
+    9.98,
+    25.15,
+    12.4
+   ],
+   "y0": 0,
+   "y1": 21.1,
+   "wall": "white_front",
+   "roof": {
+    "kind": "flat",
+    "deck": 21.05
+   },
+   "cornice": {
+    "h": 1.35,
+    "out": 0.45,
+    "col": "white_front"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.2
+     },
+     {
+      "n": 1,
+      "h": 3.2,
+      "sill": 0.6,
+      "head": 2.4,
+      "glass": "office",
+      "row": [
+       {
+        "wall": 1.7
+       },
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 0.95,
+        "bay": 1.2
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 19.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "tower_n",
+   "rect": [
+    21.7,
+    -14.8,
+    25.15,
+    -12.38
+   ],
+   "y0": 0,
+   "y1": 21.1,
+   "wall": "white_front",
+   "roof": {
+    "kind": "flat",
+    "deck": 21.05
+   },
+   "cornice": {
+    "h": 1.35,
+    "out": 0.45,
+    "col": "white_front"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 19.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "wing_s",
+   "rect": [
+    18.9,
+    12.3,
+    24.7,
+    15.6
+   ],
+   "y0": 0,
+   "y1": 9.0,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.4
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.2,
+      "wall": "white_front"
+     },
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.7,
+      "head": 2.5,
+      "glass": "office",
+      "wall": "white_front",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.75,
+        "gap": 0.1
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "wing_n",
+   "rect": [
+    18.9,
+    -17.85,
+    24.7,
+    -14.7
+   ],
+   "y0": 0,
+   "y1": 9.0,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.4
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.2,
+      "wall": "white_front"
+     },
+     {
+      "n": 1,
+      "h": 3.4,
+      "sill": 0.7,
+      "head": 2.5,
+      "glass": "office",
+      "wall": "white_front",
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 0.75,
+        "gap": 0.1
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "shop_front",
+   "rect": [
+    23.0,
+    -18.0,
+    27.3,
+    15.5
+   ],
+   "y0": 0,
+   "y1": 5.1,
+   "wall": "white_front",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.8
+   },
+   "cornice": {
+    "h": 0.45,
+    "out": 0.2,
+    "col": "white_front",
+    "faces": [
+     "E"
+    ]
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 3.15,
+      "sill": 0.45,
+      "head": 3.0,
+      "glass": "shop",
+      "wall": "white_front",
+      "door": [
+       0,
+       2,
+       3,
+       4,
+       6
+      ],
+      "row": [
+       {
+        "wall": 0.3
+       },
+       {
+        "bays": 2,
+        "bay": 4.6
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 3,
+        "bay": 4.53
+       },
+       {
+        "wall": 0.7
+       },
+       {
+        "bays": 2,
+        "bay": 4.35
+       },
+       {
+        "wall": 0.3
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.6,
+      "wall": "side_brick"
+     }
+    ]
+   }
+  },
+  {
+   "id": "stage_annex",
+   "rect": [
+    -28.5,
+    2.8,
+    -22.4,
+    14.4
+   ],
+   "y0": 0,
+   "y1": 9.0,
+   "wall": "side_brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 8.5
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 8.8
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "pediment",
+   "on": [
+    "temple",
+    "E"
+   ],
+   "s0": 0.05,
+   "s1": 22.35,
+   "y": 18.4,
+   "h": 5.8,
+   "out": 0.12,
+   "col": "relief"
+  },
+  {
+   "k": "columns",
+   "on": [
+    "temple",
+    "E"
+   ],
+   "s0": 3.76,
+   "s1": 18.64,
+   "n": 4,
+   "d": 1.2,
+   "y0": 4.95,
+   "y1": 16.7,
+   "out": 1.15,
+   "order": "doric"
+  },
+  {
+   "k": "urn",
+   "x": 26.05,
+   "z": -8.64,
+   "y": 16.75,
+   "h": 1.9,
+   "col": "white_front"
+  },
+  {
+   "k": "urn",
+   "x": 26.05,
+   "z": -3.68,
+   "y": 16.75,
+   "h": 1.9,
+   "col": "white_front"
+  },
+  {
+   "k": "urn",
+   "x": 26.05,
+   "z": 1.28,
+   "y": 16.75,
+   "h": 1.9,
+   "col": "white_front"
+  },
+  {
+   "k": "urn",
+   "x": 26.05,
+   "z": 6.24,
+   "y": 16.75,
+   "h": 1.9,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -12.05,
+   "y": 20.52,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -10.5,
+   "y": 21.23,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -8.95,
+   "y": 21.95,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -7.4,
+   "y": 22.67,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -5.85,
+   "y": 23.39,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -4.3,
+   "y": 24.11,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -2.75,
+   "y": 24.83,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": -1.2,
+   "y": 25.55,
+   "h": 1.4,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 0.35,
+   "y": 24.83,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 1.9,
+   "y": 24.11,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 3.45,
+   "y": 23.39,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 5.0,
+   "y": 22.67,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 6.55,
+   "y": 21.95,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 8.1,
+   "y": 21.23,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "finial",
+   "x": 24.8,
+   "z": 9.65,
+   "y": 20.52,
+   "h": 0.75,
+   "col": "white_front"
+  },
+  {
+   "k": "sign",
+   "text": "SHERIDAN",
+   "on": [
+    "tower_s",
+    "E"
+   ],
+   "s": 1.2,
+   "y0": 6.6,
+   "y1": 19.5,
+   "out": 1.2,
+   "y": 6.6,
+   "h": 1.0,
+   "col": "sign_board",
+   "board": "sign_dark",
+   "lit": "bulbs",
+   "form": "blade"
+  },
+  {
+   "k": "sign",
+   "text": "SHERIDAN",
+   "on": [
+    "tower_n",
+    "E"
+   ],
+   "s": 1.2,
+   "y0": 6.6,
+   "y1": 19.5,
+   "out": 1.2,
+   "y": 6.6,
+   "h": 1.0,
+   "col": "sign_board",
+   "board": "sign_dark",
+   "lit": "bulbs",
+   "form": "blade"
+  },
+  {
+   "k": "marquee",
+   "on": [
+    "shop_front",
+    "E"
+   ],
+   "s0": 9.9,
+   "s1": 24.1,
+   "y": 3.1,
+   "h": 1.75,
+   "out": 1.8,
+   "col": "sign_board",
+   "text": "SHERIDAN",
+   "lit": "bulbs"
+  },
+  {
+   "k": "stack",
+   "x": -9.3,
+   "z": -1.0,
+   "y0": 22.0,
+   "y1": 24.0,
+   "d0": 0.8,
+   "d1": 1.25,
+   "square": false,
+   "col": "steel"
+  },
+  {
+   "k": "stack",
+   "x": -2.8,
+   "z": -2.4,
+   "y0": 21.2,
+   "y1": 23.2,
+   "d0": 0.8,
+   "d1": 1.25,
+   "square": false,
+   "col": "steel"
+  },
+  {
+   "k": "stack",
+   "x": 2.9,
+   "z": -0.4,
+   "y0": 19.2,
+   "y1": 21.2,
+   "d0": 0.8,
+   "d1": 1.25,
+   "square": false,
+   "col": "steel"
+  },
+  {
+   "k": "stack",
+   "x": 12.5,
+   "z": -3.4,
+   "y0": 19.2,
+   "y1": 21.2,
+   "d0": 0.8,
+   "d1": 1.25,
+   "square": false,
+   "col": "steel"
+  }
+ ],
+ "description": "J. E. O. Pridmore's picture palace of 1927, taken over by Essaness in the 1930s and shut in 1951: a white temple front between two square corner towers, five tall arched windows behind four free-standing fluted columns with sculptured heads, a gable full of chariots and a crest of palmettes, and SHERIDAN in lights down either tower. Behind it a plain brick hall under a low vaulted roof with four ventilators.",
+ "sources": [
+  "https://cinematreasures.org/theaters/995 (history: opened 12 February 1927, 2,649 seats, closed 1951, a synagogue, then the Palacio; photographs 408855 and 67959, the front in the later 1920s from both sides; 408856, in colour in the 1980s; 486824 and 225687, the marquee of the 1940s with its size, 44 ft 8 in by 4 ft 7 in)",
+  "https://photos.cinematreasures.org/production/photos/77131/1374733742/large.jpg and 264475, 362847 (the south side and roof from Irving Park Road in 1936)",
+  "https://photos.cinematreasures.org/production/photos/236949/1521065514/large.jpg (the same in 1947: the towers' lanterns gone)",
+  "https://photos.cinematreasures.org/production/photos/370653/1651937616/large.jpg (the vaulted roof from the north in 1988, over the 'L')",
+  "Cook County air photograph, 1938-39 (Illinois State Geological Survey)"
+ ],
+ "measured": [
+  "1938 photograph: hall 32 m wide and about 42 m long to the front block, four ventilators, the low annexe at the back's south corner",
+  "three photographs of the front, their cameras fitted together (57 points, mostly within 3 pixels; scale from the marquee's 44 ft 8 in and two passers-by): windows every 4.96 m, 27 m over both towers, the towers 2.4 by 2.9 m and 21.0 m high, gable 20.2 to 25.4 m, arches to 13.8, small windows 14.7 to 16.25, columns to 16.7, shop front 4.9 m, signs 6.5 to 19.6 m",
+  "the street view of 1936, its scale from the campanile of St. Mary of the Lake (known by lidar) behind it: towers 21 to 22 m, hall's eaves 16.5, its flat 19.3, its vault about 22 m, wings 9.0 m (within about 1.5 m)",
+  "counted: five windows of three lights on three floors under round arches, five small square ones over them, four columns, seven shop and entrance bays"
+ ],
+ "estimated": [
+  "the vault's width and height, from the north in 1988 and the south in 1936",
+  "the relief's and columns' depths"
+ ],
+ "assumed": [
+  "the back towards the 'L' and the north side: plain brick without windows",
+  "the shops' division",
+  "the relief whitish (it had a blue ground in the 1980s)"
+ ],
+ "since_1950": "torn down in the 1990s; a block of flats 24 m high (about 2000) stands on the front half of the site and must stay out",
+ "later": [
+  210331439
+ ],
+ "seen": "from the 'L' just north of Sheridan station, 95 to 145 m to the east over low roofs: the back and north side of the hall, its vaulted roof, the gable's back and the two towers",
+ "special": [
+  "until some time between 1936 and 1947 each tower carried an open round lantern of two stages with a cone, about 9 m high: gone in the photograph of 1947, so left out",
+  "the signs on the towers are half-round boxes, their letters turned both ways along the street",
+  "the gable is filled with a relief of chariots and horses: drawn as a plain pediment"
+ ]
+}

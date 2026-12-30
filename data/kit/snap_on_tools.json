@@ -1,0 +1,1024 @@
+{
+ "slug": "snap_on_tools",
+ "class": "detailed",
+ "name": "Snap-on Tools Corporation",
+ "name_today": "gone (the later headquarters stands on the site)",
+ "address": "28th Avenue at 80th Street, Kenosha",
+ "lat": 42.557,
+ "lon": -87.8437,
+ "turn": 0,
+ "coord_basis": "measured on the air photograph of 21 August 1956 as fitted to the map by the project (half its roads within 2 m)",
+ "year": 1930,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 7.4,
+ "colours": {
+  "plant": [0.48, 0.32, 0.26],
+  "office": [0.6, 0.5, 0.38],
+  "trim": [0.62, 0.59, 0.52],
+  "steel": [0.4, 0.43, 0.43],
+  "skylight": [0.3, 0.35, 0.37],
+  "gravel": [0.6, 0.58, 0.53]
+ },
+ "masses": [
+  {
+   "id": "halls",
+   "poly": [
+    [-33.2, -80.0],
+    [26.8, -80.0],
+    [26.8, 66.0],
+    [-33.2, 66.0],
+    [-33.2, 39.0],
+    [-17.5, 39.0],
+    [-17.5, 11.0],
+    [-33.2, 11.0]
+   ],
+   "y0": 0,
+   "y1": 5.3,
+   "wall": "plant",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.8,
+    "col": "gravel"
+   },
+   "cornice": {
+    "h": 0.25,
+    "out": 0.06,
+    "col": "trim"
+   },
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 13,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 32,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 13,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 20,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ],
+    "5": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ],
+    "6": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_wing",
+   "rect": [-33.0, -120.4, -15.8, -79.9],
+   "y0": 0,
+   "y1": 5.2,
+   "wall": "plant",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.7,
+    "col": "gravel"
+   },
+   "cornice": {
+    "h": 0.25,
+    "out": 0.06,
+    "col": "trim"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 9,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 4,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.0,
+      "head": 3.9,
+      "sill": 0.0,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "pier": 1.4
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "south_hall",
+   "rect": [-30.8, 65.9, 55.5, 97.0],
+   "y0": 0,
+   "y1": 5.1,
+   "wall": "plant",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.6,
+    "col": "gravel"
+   },
+   "cornice": {
+    "h": 0.25,
+    "out": 0.06,
+    "col": "trim"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 7,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 19,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "n": 1,
+      "h": 5.2,
+      "sill": 1.25,
+      "head": 3.9,
+      "glass": "loft",
+      "rec": 0.15,
+      "row": [
+       {
+        "wall": 0.5
+       },
+       {
+        "bays": 7,
+        "win": 3,
+        "gap": 0.12,
+        "pier": 0.7
+       },
+       {
+        "wall": 0.5
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "boiler_house",
+   "rect": [-32.2, 20.4, -17.4, 38.9],
+   "y0": 0,
+   "y1": 7.0,
+   "wall": "plant",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.5
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 6.6,
+      "sill": 1.6,
+      "head": 5.4,
+      "glass": "loft",
+      "row": [
+       {
+        "wall": 0.8
+       },
+       {
+        "bays": 4,
+        "win": 2,
+        "gap": 0.12,
+        "pier": 1.0
+       },
+       {
+        "wall": 0.8
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "boiler_annex",
+   "rect": [-28.3, 11.1, -17.4, 20.3],
+   "y0": 0,
+   "y1": 4.7,
+   "wall": "plant",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.3,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 1.2,
+      "head": 3.4,
+      "glass": "loft",
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "gap": 0.12
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "office_south",
+   "poly": [
+    [33.0, -36.0],
+    [58.0, -36.0],
+    [58.0, -17.3],
+    [30.3, -17.3],
+    [30.3, -23.6],
+    [33.0, -23.6]
+   ],
+   "y0": 0,
+   "y1": 7.4,
+   "wall": "office",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.8,
+    "col": "gravel"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.1,
+    "col": "trim"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 0.95,
+      "head": 2.75,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.2,
+        "gap": 0.15
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 0.95,
+      "head": 2.75,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.2,
+        "gap": 0.15
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 0.95,
+      "head": 2.75,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.2,
+        "gap": 0.15
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "n": 2,
+      "h": 3.5,
+      "sill": 0.95,
+      "head": 2.75,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 1.2
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7
+     }
+    ]
+   }
+  },
+  {
+   "id": "office_north",
+   "rect": [26.9, -97.3, 57.8, -72.6],
+   "y0": 0,
+   "y1": 5.1,
+   "wall": "office",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.5,
+    "col": "gravel"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.1,
+    "col": "trim"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 4.8,
+      "sill": 1.1,
+      "head": 3.4,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "gap": 0.15
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "n": 1,
+      "h": 4.8,
+      "sill": 1.1,
+      "head": 3.4,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "gap": 0.15
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "n": 1,
+      "h": 4.8,
+      "sill": 1.1,
+      "head": 3.4,
+      "glass": "office",
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "gap": 0.15
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 4.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "light1",
+   "rect": [-28.2, -67.75, 24.0, -65.05],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light2",
+   "rect": [-28.2, -58.55, 24.0, -55.85],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light3",
+   "rect": [-28.2, -49.35, 24.0, -46.65],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light4",
+   "rect": [-28.2, -40.15, 24.0, -37.45],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light5",
+   "rect": [-28.2, -30.85, 24.0, -28.15],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light6",
+   "rect": [-28.2, -21.65, 24.0, -18.95],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light7",
+   "rect": [-28.2, -12.45, 24.0, -9.75],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light8",
+   "rect": [-28.2, -3.35, 24.0, -0.65],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light9",
+   "rect": [-25.4, 5.65, 24.0, 8.35],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light10",
+   "rect": [-15.8, 15.05, 24.0, 17.75],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light11",
+   "rect": [-15.8, 24.15, 24.0, 26.85],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light12",
+   "rect": [-15.8, 33.05, 24.0, 35.75],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light13",
+   "rect": [-15.8, 42.25, 24.0, 44.95],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light14",
+   "rect": [-15.8, 51.45, 24.0, 54.15],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light15",
+   "rect": [-30.6, 46.25, -21.0, 48.95],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light16",
+   "rect": [-30.6, 55.45, -21.0, 58.15],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light17",
+   "rect": [-9.8, 60.65, 2.8, 63.35],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 6.9,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light18",
+   "rect": [-11.3, 77.0, 48.0, 80.2],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 7.0,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "light19",
+   "rect": [-11.3, 84.8, 48.0, 88.0],
+   "y0": 4.4,
+   "y1": 5.5,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "x",
+    "top": 7.0,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "olight0",
+   "rect": [34.4, -91.8, 36.199999999999996, -79.0],
+   "y0": 4.2,
+   "y1": 5.2,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 6.1,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "olight1",
+   "rect": [40.7, -91.8, 42.5, -79.0],
+   "y0": 4.2,
+   "y1": 5.2,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 6.1,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  },
+  {
+   "id": "olight2",
+   "rect": [47.0, -91.8, 48.8, -79.0],
+   "y0": 4.2,
+   "y1": 5.2,
+   "wall": "steel",
+   "roof": {
+    "kind": "gable",
+    "ridge": "z",
+    "top": 6.1,
+    "over": 0.05,
+    "col": "skylight"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": -26.6,
+   "z": 37.4,
+   "y0": 0,
+   "y1": 33.5,
+   "d0": 2.8,
+   "d1": 1.9,
+   "square": false,
+   "col": [0.5, 0.36, 0.29]
+  },
+  {
+   "k": "canopy",
+   "on": ["office_north", "S"],
+   "s0": 0.5,
+   "s1": 29.0,
+   "y": 3.6,
+   "out": 1.5,
+   "col": [0.78, 0.76, 0.7]
+  },
+  {
+   "k": "arch",
+   "on": ["office_south", "E"],
+   "s": 9.3,
+   "w": 2.0,
+   "y0": 0,
+   "y1": 3.0,
+   "form": "flat",
+   "deep": 0.4,
+   "col": "trim",
+   "fill": "door"
+  }
+ ],
+ "description": "The works and general office of the socket-wrench firm at the south edge of Kenosha, alone in the fields beside the line: low brick halls 186 m long under rows of narrow roof lights every 9 m, a boiler house with a tall round chimney on the side next the track, a one-storey and a two-storey office to the east on 28th Avenue.",
+ "sources": [
+  "https://web.s3.wisc.edu/rml-aerial-imagery/ (Wisconsin Historic Aerial Image Finder: Kenosha County, frame XD-2R-20 of 21 August 1956: outline, roof lights, chimney, shadows)",
+  "https://en.wikipedia.org/wiki/Snap-on (company moved to Kenosha in 1930)",
+  "https://www.zippia.com/snap-on-careers-10542/history (eleven acres bought at the edge of Kenosha in 1929)"
+ ],
+ "measured": [
+  "outline and every roof light: 1956 photograph",
+  "heights by the shadows of 21 August 1956 (sun 53.8 degrees up, bearing 141): halls 5.3 m, boiler house 7 m, offices 5.1 and 7.4 m, chimney about 34 m"
+ ],
+ "estimated": [
+  "the height of the roof lights (about 1.6 m over the roof)",
+  "chimney 2.8 m across at the foot"
+ ],
+ "assumed": [
+  "windows, bays, doors and colours: no photograph of the walls was found; bands of steel windows between brick piers 4.6 m apart are put in by rule",
+  "that the parts seen in 1956 with the same weathered roof stood in 1950; a taller block then being built at the south end (30 to 17 m west and east of the middle, 97 to 126 m south) and small sheds east of it are left out"
+ ],
+ "since_1950": "the south-end block under construction in August 1956 and all later building",
+ "seen": "its whole west side, 20 m from the track, for some 200 m",
+ "special": [
+  "a spur came off the North Shore on the west side (1936)",
+  "whether the west wall carried the firm's name is not known; none is put in"
+ ]
+}

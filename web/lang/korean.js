@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "렌더링 품질: {level}. 장면을 다시 만들었습니다.",
   "set.beam_own": "사실적인 전조등 – 내 열차",
   "set.beam_others": "사실적인 전조등 – 다른 열차",
+  "set.smoke": "굴뚝 연기",
   "set.audio": "오디오",
   "set.sound": "소리",
   "set.music": "메뉴 음악",

@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Beeldkwaliteit: {level}. De scène is opnieuw opgebouwd.",
   "set.beam_own": "Realistische koplampen – je eigen trein",
   "set.beam_others": "Realistische koplampen – andere treinen",
+  "set.smoke": "Rook uit schoorstenen",
   "set.audio": "Audio",
   "set.sound": "Geluid",
   "set.music": "Menumuziek",

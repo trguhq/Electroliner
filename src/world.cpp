@@ -9689,7 +9689,9 @@ static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     }
 }
 // does the world show this building of the scene (the Settings' switches; the Evanston line's modelled station houses)?
+bool (*WORLD_BUILDING_OUT)(const SceneBuilding& b, const float* pts) = nullptr;     // (the render tool's: a landmark drawn before the scene has been built again round it)
 static bool building_shown(const World& w, const SceneBuilding& b, const float* pts) {
+    if (WORLD_BUILDING_OUT && WORLD_BUILDING_OUT(b, pts)) return false;
     return !(w.hideUndated && b.year == 0) && !(b.src & w.hideSrc) && !ev_cleared(w, b, pts) && !farm_cleared(b, pts) && !building_drowned(w, b, pts);
 }
 // World::roam: which of a section's bands a building belongs to (side * WIDE_BANDS + band, world.h), or -1: it is not shown, or

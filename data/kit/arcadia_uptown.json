@@ -1,0 +1,183 @@
+{
+ "slug": "arcadia_uptown",
+ "class": "stand-in",
+ "name": "Arcadia Gardens roller rink",
+ "name_today": "gone (Wilson Yard shops and flats, 2009)",
+ "address": "4444-4450 N. Broadway, west side, north of Montrose Avenue",
+ "lat": 41.962898,
+ "lon": -87.656365,
+ "turn": 25.3,
+ "coord_basis": "Cook County air photograph of 1938-39, set 1.5 m east by the buildings round it that still stand; its street wall then lies on today's lot line of Broadway",
+ "year": 1907,
+ "demolished": 1960,
+ "storeys": 1,
+ "height_m": 18.1,
+ "colours": {
+  "brick": [0.36, 0.24, 0.2],
+  "common": [0.46, 0.38, 0.31],
+  "boards": [0.55, 0.51, 0.44],
+  "felt": [0.31, 0.29, 0.27],
+  "dormer": [0.25, 0.23, 0.21],
+  "gravel": [0.6, 0.59, 0.55],
+  "terra": [0.8, 0.78, 0.71],
+  "tar": [0.23, 0.23, 0.23]
+ },
+ "masses": [
+  {
+   "id": "hall",
+   "rect": [-10.95, -24.9, 20.8, 40.1],
+   "y0": 0,
+   "y1": 6.4,
+   "wall": "boards",
+   "roof": {"kind": "barrel", "top": 16.7, "ridge": "z", "over": 0.3, "col": "felt"},
+   "faces": {
+    "W": [{"kind": "blank", "n": 1, "h": 1.2, "wall": "common"}, {"n": 1, "h": 5.0, "row": [{"bays": 11, "win": 1}], "w": 1.4, "sill": 1.6, "head": 3.6, "rec": 0.15, "glass": "hall", "wall": "common"}],
+    "E": [{"kind": "blank", "n": 1, "h": 6.4, "wall": "brick"}],
+    "N": [{"kind": "blank", "n": 1, "h": 6.4, "wall": "common"}],
+    "S": [{"kind": "blank", "n": 1, "h": 6.4, "wall": "common"}]
+   }
+  },
+  {
+   "id": "front",
+   "rect": [20.7, -24.9, 21.9, 40.1],
+   "y0": 0,
+   "y1": 6.45,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 6.4, "col": "felt"},
+   "cornice": {"h": 0.45, "out": 0.35, "col": "brick", "faces": ["E"]},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 3.3, "row": [{"wall": 4.5}, {"wall": 6.6}, {"bays": 8, "win": 1, "w": 1.9}, {"wall": 8.5}], "sill": 1.25, "head": 3.05, "glass": "hall", "wall": "brick", "rec": 0.2, "piers": {"out": 0.18, "w": 0.65}},
+     {
+      "n": 1,
+      "h": 3.0,
+      "row": [{"wall": 4.5}, {"wall": 6.6}, {"bays": 8, "win": 1, "w": 1.9}, {"wall": 8.5}],
+      "sill": 0.35,
+      "head": 1.35,
+      "arch": "round",
+      "glass": "hall",
+      "wall": "brick",
+      "rec": 0.2,
+      "piers": {"out": 0.18, "w": 0.65}
+     }
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 6.45}]
+   }
+  },
+  {
+   "id": "south_part",
+   "rect": [-14.7, 40.1, 21.9, 50.9],
+   "y0": 0,
+   "y1": 6.3,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.5, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.15, "col": "brick", "faces": ["E"]},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 3.3, "row": [{"bays": 2, "win": 1, "w": 1.9}], "sill": 1.25, "head": 3.05, "glass": "hall", "wall": "brick", "rec": 0.2, "piers": {"out": 0.18, "w": 0.65}},
+     {"n": 1, "h": 3.0, "row": [{"bays": 2, "win": 1, "w": 1.9}], "sill": 0.35, "head": 1.35, "arch": "round", "glass": "hall", "wall": "brick", "rec": 0.2, "piers": {"out": 0.18, "w": 0.65}}
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 6.3, "wall": "common"}],
+    "W": [{"kind": "blank", "n": 1, "h": 6.3, "wall": "common"}]
+   }
+  },
+  {
+   "id": "west_part",
+   "rect": [-14.7, 29.1, -10.95, 40.1],
+   "y0": 0,
+   "y1": 5.6,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 5.3, "col": "gravel"},
+   "faces": {"W": [{"n": 1, "h": 5.6, "row": [{"bays": 3, "win": 1}], "w": 1.4, "sill": 1.8, "head": 3.8, "rec": 0.15, "glass": "loft", "wall": "common"}]}
+  },
+  {
+   "id": "porch_south",
+   "rect": [14.0, 29.0, 22.8, 35.6],
+   "y0": 0,
+   "y1": 5.4,
+   "wall": "brick",
+   "roof": {"kind": "barrel", "top": 8.8, "ridge": "x", "over": 0.25, "col": "felt"},
+   "faces": {"E": [{"kind": "blank", "n": 1, "h": 5.4}], "S": [{"kind": "blank", "n": 1, "h": 5.4}], "N": [{"kind": "blank", "n": 1, "h": 5.4}]}
+  },
+  {
+   "id": "porch_north",
+   "rect": [14.0, -24.0, 22.8, -17.2],
+   "y0": 0,
+   "y1": 5.4,
+   "wall": "brick",
+   "roof": {"kind": "barrel", "top": 8.8, "ridge": "x", "over": 0.25, "col": "felt"},
+   "faces": {"E": [{"kind": "blank", "n": 1, "h": 5.4}], "S": [{"kind": "blank", "n": 1, "h": 5.4}], "N": [{"kind": "blank", "n": 1, "h": 5.4}]}
+  },
+  {
+   "id": "entrance",
+   "rect": [19.2, 50.95, 21.9, 58.9],
+   "y0": 0,
+   "y1": 5.9,
+   "wall": "terra",
+   "roof": {"kind": "flat", "deck": 5.6, "col": "tar"},
+   "cornice": {"h": 0.5, "out": 0.3, "col": "terra", "faces": ["E"]},
+   "faces": {"E": [{"kind": "blank", "n": 1, "h": 5.9}], "*": [{"kind": "blank", "n": 1, "h": 5.9, "wall": "common"}]}
+  }
+ ],
+ "things": [
+  {"k": "dome", "x": 5.225, "z": 40.1, "y0": 5.5, "y1": 10.9, "d": 11.4, "sides": 16, "col": "felt"},
+  {"k": "stack", "x": 5.225, "z": 49.7, "y0": 0, "y1": 18.1, "d0": 2.4, "d1": 2.3, "col": "common", "square": true, "smoke": "none"},
+  {"k": "stack", "x": 6.925, "z": -20.0, "y0": 16.2, "y1": 18.0, "d0": 0.9, "d1": 0.9, "col": "common", "square": true, "smoke": "none"},
+  {"k": "sign", "text": "ARCADIA", "on": ["hall", "S"], "s": 16.0, "y": 13.6, "h": 1.6, "col": [0.3, 0.26, 0.22], "form": "wall", "lit": "bulbs"},
+  {"k": "arch", "on": ["hall", "N"], "s": 16.0, "w": 6.6, "y0": 7.4, "y1": 12.8, "form": "round", "deep": 0.2, "col": "boards", "fill": "glass"},
+  {"k": "sign", "text": "ROLLER SKATING", "form": "roof", "x": 21.6, "z": 54.6, "y": 6.0, "face": "E", "h": 0.7, "col": "white", "lit": "neon"},
+  {"k": "box", "rect": [13.33, 21.6, 17.02, 24.6], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [12.83, 21.15, 17.52, 25.05], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [-7.17, 21.6, -3.47, 24.6], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [-7.67, 21.15, -2.97, 25.05], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [13.33, 11.1, 17.02, 14.1], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [12.83, 10.65, 17.52, 14.55], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [-7.17, 11.1, -3.47, 14.1], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [-7.67, 10.65, -2.97, 14.55], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [13.33, -5.4, 17.02, -2.4], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [12.83, -5.85, 17.52, -1.95], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [-7.17, -5.4, -3.47, -2.4], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [-7.67, -5.85, -2.97, -1.95], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [13.33, -15.9, 17.02, -12.9], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [12.83, -16.35, 17.52, -12.45], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "box", "rect": [-7.17, -15.9, -3.47, -12.9], "y0": 10.8, "y1": 13.1, "col": "dormer"},
+  {"k": "box", "rect": [-7.67, -16.35, -2.97, -12.45], "y0": 13.1, "y1": 13.3, "col": "felt"},
+  {"k": "arch", "on": ["porch_south", "E"], "s": 1.78, "w": 2.5, "y0": 0, "y1": 5.6, "form": "round", "deep": 0.5, "col": "brick", "fill": "dark"},
+  {"k": "arch", "on": ["porch_south", "E"], "s": 4.82, "w": 2.5, "y0": 0, "y1": 5.6, "form": "round", "deep": 0.5, "col": "brick", "fill": "dark"},
+  {"k": "arch", "on": ["porch_north", "E"], "s": 1.84, "w": 2.5, "y0": 0, "y1": 5.6, "form": "round", "deep": 0.5, "col": "brick", "fill": "dark"},
+  {"k": "arch", "on": ["porch_north", "E"], "s": 4.96, "w": 2.5, "y0": 0, "y1": 5.6, "form": "round", "deep": 0.5, "col": "brick", "fill": "dark"},
+  {"k": "arch", "on": ["entrance", "E"], "s": 2.2, "w": 2.3, "y0": 0, "y1": 4.2, "form": "round", "deep": 0.4, "col": "terra", "fill": "door"},
+  {"k": "arch", "on": ["entrance", "E"], "s": 5.8, "w": 2.3, "y0": 0, "y1": 4.2, "form": "round", "deep": 0.4, "col": "terra", "fill": "door"}
+ ],
+ "description": "Uptown's oldest dance hall, a great barrel vault of trussed wooden arches, 65 m long and 32 m wide, lying along Broadway with its back to the Wilson Avenue lower yard. Opened about 1907-10, the Arcadia Ballroom of the 1920s, boxing hall from 1933 (the young Joe Louis fought here), roller rink from 1936. Low dark brick front with arched windows and two hooded porches, four flat dormers on either slope, pale boarded ends lettered ARCADIA, a tall brick chimney at the south. A fire in August 1946 was put out; another destroyed it on 4 January 1959.",
+ "sources": [
+  "http://uptownhistory.compassrose.org/2013/07/broadway-north-of-montrose-1926-arcadia.html (photograph of 1926 from an upper window at Montrose Avenue: the south end, the roof, the front, the chimney)",
+  "https://jazzagechicago.wordpress.com/arcadia-ballroom/ (history; postcard of about 1915 by C. R. Childs: the front and the north end)",
+  "https://forgottenrollerrinksofthepast.com/Arcadia IL.html (Chicago Tribune, 24 August 1946 and 5 January 1959: built in 1907, 'the arched wooden roof'; the night photograph of 1946 with ROLLER SKATING over the entrance; torn down in 1960)",
+  "http://uptownhistory.compassrose.org/2008/02/arcadia-ballroom-4450-broadway-at.html (postcard of the inside: the trussed arches)",
+  "Cook County air photograph of 1938-39 (outline, dormers, the arched shadow of the vault, the chimney's shadow)"
+ ],
+ "measured": [
+  "plan of the vault 32 x 65 m and of the low part before its south end, from the photograph of 1938 (within about 1 m)",
+  "springing 6.5 m, crown 16.7 m, front wall 6.3 m, porches to 8.6 m, chimney 18 m, dormers' heads 13.1 m: from the photograph of 1926, its camera solved on that plan (all points within 3 pixels; the tram in it comes out 2.6 m wide); the vault's shadow in 1938, 15 m long on the roof of the next building north, 9 m up, agrees",
+  "four dormers on each slope, eight bays between the porches, about 5.7 m apart"
+ ],
+ "estimated": ["the half-dome behind the stage at the south end, about 5.7 m in radius", "the bays' windows, after the postcard"],
+ "assumed": [
+  "the building in 1950 as in 1926 and 1938: the fire of 1946 did 100,000 dollars' damage, but the papers of 1959 have the same arched wooden roof",
+  "the lettering on the south end",
+  "the back wall to the yard, by rule: no photograph shows it",
+  "the white tiled entrance bay, two arches wide, from the night photograph of 1946"
+ ],
+ "since_1950": "all of it gone; Wilson Yard's buildings of 2009 stand on the whole block",
+ "later": [210469059],
+ "seen": "from the 'L' between Montrose Avenue and Wilson station: its long west side and the vault over the lower yard, 60 m from the main tracks, its north-west corner 3 m from the end of the nearest yard track in the game",
+ "special": [
+  "CORRECTION to the scan: it had a barrel vault nearly 17 m high, not a flat roof at 8 m",
+  "south of it along Broadway, from z 59.3 to 103.5, stood one storey of shops faced in white and blue terra cotta with urns on its piers, about 33 x 44 m and 5.5 m high, with a light roof on the photograph of 1938 (in 1988 and 2005 a building half as deep with a dark roof stands in its place; the block was cleared by 2008). It is on no list. Its corners: 41.962371, -87.656185; 41.962500, -87.655820; 41.962140, -87.655593; 41.962011, -87.655957",
+  "the Tribune's '400 foot long' does not fit the photograph: 65 m of vault, 76 m with the low part",
+  "directly north of it, x -10..21, z -56..-25 of this plan, stood a building of two storeys, about 9 m high, with a white roof: no. 242 of the scan's list, which has only its sunlit part and gives it 5 m",
+  "the west wall is set 0.25 m in, to stand 3 m clear of the last yard track as the game lays it",
+  "the dormers have wide overhanging, almost flat roofs; the porches are half-round hoods running back into the vault"
+ ]
+}

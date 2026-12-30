@@ -1,0 +1,266 @@
+{
+ "slug": "st_francis_hospital_evanston",
+ "class": "stand-in",
+ "name": "St. Francis Hospital, Evanston",
+ "name_today": "Ascension Saint Francis Hospital",
+ "address": "355 Ridge Avenue, Evanston",
+ "lat": 42.02506,
+ "lon": -87.68441,
+ "turn": 0.0,
+ "coord_basis": "the 2022 lidar surface, on which the old blocks still stand inside the later ones; the 1938-39 air photograph for the rest",
+ "year": 1901,
+ "demolished": null,
+ "storeys": 6,
+ "height_m": 35.0,
+ "colours": {"brick": [0.47, 0.31, 0.25], "stone": [0.62, 0.58, 0.49], "gravel": [0.62, 0.61, 0.57], "tar": [0.3, 0.3, 0.3]},
+ "masses": [
+  {
+   "id": "spine_north",
+   "rect": [-19.6, 2.4, -4.6, 47.0],
+   "y0": 0,
+   "y1": 21.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.7, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "N": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [{"kind": "blank", "n": 1, "h": 21.2}]
+   }
+  },
+  {
+   "id": "centre",
+   "rect": [-20.4, 47.0, -3.9, 64.0],
+   "y0": 0,
+   "y1": 22.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 21.4, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 22.0}]
+   }
+  },
+  {
+   "id": "spine_south",
+   "rect": [-19.6, 64.0, -4.6, 113.5],
+   "y0": 0,
+   "y1": 21.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.7, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 14, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 14, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 14, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 14, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "N": [{"kind": "blank", "n": 1, "h": 21.2}]
+   }
+  },
+  {
+   "id": "north_wing",
+   "poly": [[20.9, -25.4], [31.0, -15.4], [-2.6, 18.2], [-9.6, 4.6]],
+   "y0": 0,
+   "y1": 21.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.7, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "0": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "1": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "3": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 21.2}]
+   }
+  },
+  {
+   "id": "south_wing",
+   "poly": [[-4.6, 99.5], [28.3, 134.6], [18.6, 144.4], [-13.0, 113.5]],
+   "y0": 0,
+   "y1": 21.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.7, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "0": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "1": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "2": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 21.2}]
+   }
+  },
+  {
+   "id": "end_north",
+   "rect": [-28.0, 2.7, -19.7, 17.4],
+   "y0": 0,
+   "y1": 21.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.5, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "N": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 21.0}]
+   }
+  },
+  {
+   "id": "end_south",
+   "rect": [-28.5, 100.0, -19.7, 113.4],
+   "y0": 0,
+   "y1": 21.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 20.5, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "N": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 2, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 21.0}]
+   }
+  },
+  {
+   "id": "north_house",
+   "rect": [-22.5, -40.0, 17.0, -25.6],
+   "y0": 0,
+   "y1": 21.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 21.1, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.9, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.0, "rec": 0.15, "glass": "hotel", "wall": "stone", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.4, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "power_house",
+   "rect": [33.0, 48.5, 50.3, 65.0],
+   "y0": 0,
+   "y1": 11.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 11.0, "col": "gravel"},
+   "faces": {"*": [{"n": 1, "h": 10.0, "row": [{"bays": 4, "win": 1}], "w": 2.0, "sill": 2.0, "head": 7.5, "arch": "round", "rec": 0.2, "glass": "loft"}]}
+  },
+  {
+   "id": "south_east_house",
+   "rect": [47.0, 135.0, 70.0, 162.0],
+   "y0": 0,
+   "y1": 14.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 13.5, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {"*": [{"n": 4, "h": 3.4, "row": [{"bays": 7, "win": 1}], "w": 1.2, "sill": 0.9, "head": 2.6, "rec": 0.15, "glass": "hotel"}]}
+  },
+  {
+   "id": "south_house",
+   "rect": [-20.0, 153.0, 25.0, 167.0],
+   "y0": 0,
+   "y1": 11.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 10.5, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "*": [{"n": 3, "h": 3.5, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "office"}],
+    "N": [{"n": 3, "h": 3.5, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.7, "rec": 0.15, "glass": "office"}],
+    "S": "=N"
+   }
+  }
+ ],
+ "things": [
+  {"k": "box", "rect": [-6.0, 11.5, 0.0, 18.0], "y0": 20.7, "y1": 26.5, "col": "brick"},
+  {"k": "box", "rect": [-4.0, 104.0, 3.0, 111.0], "y0": 20.7, "y1": 23.7, "col": "brick"},
+  {"k": "stack", "x": 46.0, "z": 67.0, "y0": 0, "y1": 35.0, "d0": 2.8, "d1": 1.8, "col": "brick"}
+ ],
+ "description": "The biggest group of buildings of south Evanston: a six-storey spine 110 m long set back from Ridge Avenue, with a wing thrown out at 45 degrees from either end towards the back, another block as high to the north, and behind it a power house with a chimney. A Catholic hospital founded in 1900-01, in brick.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "1988 air photograph (IL_CUA_1988)",
+  "USGS Evanston sheet 1953 (which blocks stood then)",
+  "https://www.wikipedia.org/wiki/Saint_Francis_Hospital_of_Evanston"
+ ],
+ "measured": [
+  "the spine 15 x 111 m, the diagonal wings 14 m wide and 45 m long, their roofs 22.1-22.4 m over the lidar's reference, 20.7 m over the Ridge Avenue side's ground (lidar)",
+  "the same height in 1938 from the shadows (about 22 m); the north block 39.5 x 14.4 m and 21-23 m high, power house 11-13 m, south-east house about 14 m, chimney about 35 m, all from their shadows on the 1938 photograph",
+  "of today's west blocks only the short ends stood in 1953 (USGS sheet)"
+ ],
+ "estimated": ["the chimney's height, to 4 m", "the south house's height, 11 m"],
+ "assumed": ["windows by rule, one to every 3.4 m (the 1988 photograph shows them so on the west side); no period photograph was found", "red-brown brick; stone ground storey"],
+ "since_1950": "the long low front building, the middle west block with the lift tower, the mechanical storeys on the roof (25-28 m), the podium behind, the professional building and the garage are left out",
+ "later": [9000021925, 1216116436, 9000025817, 32062995, 842484964],
+ "seen": "from the main line's embankment over the streets south of Howard, 344 m to the west: the backs of the wings, the power house's chimney",
+ "special": ["the numbers over 9000000000 in \"later\" are the project's own (data/evanston_buildings.csv) for outlines made of several ways"]
+}

@@ -43,9 +43,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // glass; vNrm: the normal in the eye's space).
   const VS = `
     layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec4 aColor;
-    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight, uFocal;
+    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight, uFocal, uSnow;
     // windows and what else is laid flat on a wall (src/gfx.h, marks: the numbers and the colours are the same there)
-    const vec3 STONE = vec3(206.0, 200.0, 186.0) / 255.0, WOOD = vec3(226.0, 224.0, 214.0) / 255.0, STEEL = vec3(97.0, 107.0, 102.0) / 255.0, PANE = vec3(34.0, 40.0, 46.0) / 255.0;
+    const vec3 STONE = vec3(206.0, 200.0, 186.0) / 255.0, WOOD = vec3(226.0, 224.0, 214.0) / 255.0, STEEL = vec3(97.0, 107.0, 102.0) / 255.0, PANE = vec3(34.0, 40.0, 46.0) / 255.0, SNOW = vec3(224.0, 228.0, 238.0) / 255.0;
     const vec4 PITCH = vec4(3.6, 2.9, 2.5, 4.2), PIER = vec4(0.60, 0.97, 0.77, 0.35), SHARE = vec4(0.66, 0.33, 0.38, 0.83);
     out vec4 vColor; out vec3 vView; out float vLamp;
     #ifdef BEAM
@@ -97,6 +97,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
           }
         }
       }
+      if (mark > 16 && mark < 21) day = mix(day, SNOW, uSnow * 0.25 * float(mark - 16));     // a roof that snow lies on, while it does (src/gfx.h, SNOW_MARK)
       vec4 v = uMV * vec4(at, 1.0);
       // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
       // comes as its direction in xyz and its length over 4 in w)
@@ -182,7 +183,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     const U = {};
-    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight', 'uFocal'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight', 'uFocal', 'uSnow'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
     return { prog, U, beam };
   };
   let plainProgram;
@@ -263,7 +264,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       gl.uniformMatrix4fv(U.uProj, false, e.subarray(0, 16));
       gl.uniform3fv(U.uSunCol, e.subarray(16, 19)); gl.uniform3fv(U.uSkyAmb, e.subarray(19, 22));
       gl.uniform3fv(U.uGndAmb, e.subarray(22, 25)); gl.uniform3fv(U.uFogCol, e.subarray(25, 28));
-      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
+      gl.uniform1f(U.uFogK, e[28]); lit = e[29]; gl.uniform1f(U.uSnow, e[30]); gl.uniform1f(U.uFocal, e[5] * h / 2);      // (pixels to a radian in the middle of the picture)
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
       stats.draws = stats.tris = 0; tellAll();
     },
@@ -327,6 +328,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   try { beam.self = localStorage.getItem('electroliner.beam') !== '0'; beam.other = localStorage.getItem('electroliner.beamOther') !== '0'; } catch (x) {}
   if (beam.self || beam.other) withBeam();
   toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
+  // Smoke from the landmarks' stacks (src/smoke.h): on unless switched off (the owner, 30 December 2026: "with option under graphics ... default to on")
+  let smoke = true; try { smoke = localStorage.getItem('electroliner.smoke') !== '0'; } catch (x) {}
+  toSim('el_smoke', smoke ? 1 : 0);
   // ---- The 'L' trains' traffic (Settings, under Simulation) ----
   // How often the CTA's computer-run trains are sent out: Low (half as many), Medium (as it has been, the default) or
   // Realistic (by day a North-South train every three minutes, the one figure found for 1950, where Medium has five).
@@ -1198,6 +1202,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     SIMSET.el_quality.value = quality;                                                   // (so that a simulator started afresh is started at it)
     showHeld();
   };
+  const setSmoke = (on) => { smoke = !!on; try { localStorage.setItem('electroliner.smoke', on ? '1' : '0'); } catch (x) {} toSim('el_smoke', on ? 1 : 0); };
   const setBeam = (which, on) => {                             // which: 'self' or 'other'
     beam[which] = !!on;
     try { localStorage.setItem(which === 'self' ? 'electroliner.beam' : 'electroliner.beamOther', on ? '1' : '0'); } catch (x) {}
@@ -1293,6 +1298,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${safe(q[2])}</span>`).join('') + '</div></div><div class="qnow"></div>';
     h += '<div class="opt" data-beam="self"><span>' + TH('set.beam_own') + '<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. It casts no shadows</small></span><i class="sw"></i></div>';
     h += '<div class="opt" data-beam="other"><span>' + TH('set.beam_others') + '<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-smoke="1"><span>' + TH('set.smoke') + '</span><i class="sw"></i></div>';
     // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:
     // "enable/disable tick box ... with volume slider for both main volume and music volume"). A slider's place is the
     // square root of the level it sets, so that its middle is about half as loud and not nearly full.
@@ -1332,6 +1338,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     }
     body.querySelectorAll('.opt[data-adv]').forEach((o) => { o.onclick = () => { if (settled()) setAdvanced(!adv.on); }; o.classList.toggle('on', adv.on); });
     body.querySelectorAll('.opt[data-beam]').forEach((o) => { o.onclick = () => { if (settled()) setBeam(o.dataset.beam, !beam[o.dataset.beam]); }; o.classList.toggle('on', beam[o.dataset.beam]); });
+    body.querySelectorAll('.opt[data-smoke]').forEach((o) => { o.onclick = () => { if (settled()) { setSmoke(!smoke); o.classList.toggle('on', smoke); } }; o.classList.toggle('on', smoke); });
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set

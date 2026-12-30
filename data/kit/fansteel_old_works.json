@@ -1,0 +1,129 @@
+{
+ "slug": "fansteel_old_works",
+ "class": "stand-in",
+ "part_of": "fansteel",
+ "name": "Fansteel Metallurgical Corporation, older works",
+ "name_today": null,
+ "address": "2200 Sheridan Road, North Chicago",
+ "lat": 42.318234,
+ "lon": -87.844639,
+ "turn": 0.0,
+ "coord_basis": "5 m east and 285 m south of fansteel.json's point; outlines from the 1946 air photograph, set on the block that still stood on the 2007 lidar surface, good to about 2 m",
+ "year": 1916,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 33.0,
+ "colours": {"brick": [0.46, 0.31, 0.25], "tar": [0.25, 0.25, 0.25], "gravel": [0.6, 0.59, 0.55], "tank": [0.27, 0.25, 0.24], "white": [0.8, 0.8, 0.77]},
+ "masses": [
+  {
+   "id": "west",
+   "y0": 0,
+   "y1": 7.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 6.8, "col": "tar"},
+   "faces": {"W": [{"n": 2, "h": 3.5, "row": [{"bays": 30, "win": 2}], "w": 1.3, "gap": 0.2, "sill": 0.9, "head": 2.7, "rec": 0.12, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 7.2}]},
+   "poly": [[-51.5, -54.0], [-40.5, -59.0], [-31.5, -52.0], [-27.5, -30.0], [-25.5, -8.0], [-20.5, 8.0], [-2.5, 56.0], [-0.5, 66.0], [-10.5, 68.0]]
+  },
+  {
+   "id": "middle",
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.8, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 6.2}]},
+   "poly": [[-27.5, -24.0], [13.5, -9.0], [8.5, 5.0], [7.5, 10.0], [20.0, 49.0], [-2.5, 51.0], [-15.5, 11.0], [-22.5, -9.0]]
+  },
+  {
+   "id": "north",
+   "y0": 0,
+   "y1": 6.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.6, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 6.0}]},
+   "poly": [[-27.5, -44.0], [18.5, -26.0], [14.5, -12.0], [-28.5, -32.0]]
+  },
+  {
+   "id": "south_end",
+   "y0": 0,
+   "y1": 4.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 3.7, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.0}]},
+   "poly": [[-1.0, 57.0], [6.5, 54.0], [10.5, 70.0], [5.5, 81.0], [0.5, 72.0]]
+  },
+  {
+   "id": "block_a",
+   "poly": [[14.8, 12.0], [26.0, -17.0], [31.5, -22.5], [73.0, -5.0], [64.5, 14.5], [56.5, 21.0], [39.0, 13.5], [22.5, 7.0]],
+   "y0": 0,
+   "y1": 8.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 8.2, "col": "gravel"},
+   "faces": {
+    "0": [{"n": 2, "h": 4.2, "row": [{"bays": 6, "win": 1}], "w": 2.8, "sill": 1.0, "head": 3.4, "rec": 0.12, "glass": "loft"}],
+    "3": [{"n": 2, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 2.8, "sill": 1.0, "head": 3.4, "rec": 0.12, "glass": "loft"}],
+    "5": [{"n": 2, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 2.8, "sill": 1.0, "head": 3.4, "rec": 0.12, "glass": "loft"}],
+    "6": [{"n": 2, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 2.8, "sill": 1.0, "head": 3.4, "rec": 0.12, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.6}]
+   }
+  },
+  {
+   "id": "northeast_low",
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.8, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 6.2}]},
+   "poly": [[45.5, -29.5], [79.5, -18.0], [74.0, -6.0], [34.0, -23.0]]
+  },
+  {
+   "id": "northeast_light",
+   "y0": 0,
+   "y1": 5.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 5.0, "col": "gravel"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.4}]},
+   "poly": [[49.5, -63.0], [67.5, -64.0], [56.5, -32.0], [39.5, -36.0]]
+  },
+  {
+   "id": "northeast_high",
+   "y0": 0,
+   "y1": 11.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 10.6, "col": "tar"},
+   "faces": {"*": [{"n": 3, "h": 3.6, "row": [{"bays": 7, "win": 1}], "w": 2.4, "sill": 0.9, "head": 2.9, "rec": 0.12, "glass": "loft"}], "0": [{"kind": "blank", "n": 1, "h": 11.0}], "2": [{"kind": "blank", "n": 1, "h": 11.0}]},
+   "poly": [[78.5, -58.0], [91.5, -62.0], [80.0, -26.0], [67.5, -30.0]]
+  },
+  {
+   "id": "sheds",
+   "y0": 0,
+   "y1": 4.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 3.9, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 4.2}]},
+   "poly": [[6.5, -58.0], [16.5, -59.0], [25.5, -59.0], [33.5, -54.0], [32.5, -31.0], [18.5, -37.0], [5.5, -43.0]]
+  }
+ ],
+ "things": [{"k": "tank", "x": 24.5, "z": 18.0, "y0": 0, "legs": 24.5, "d": 6.4, "h": 6.5, "col": "tank", "text": "FANSTEEL", "letter": 1.3, "reads": "W"}],
+ "description": "The company's first works, a wedge of low brick buildings between the North Shore Line's curve and Sheridan Road just north of the North Chicago junction, scene of the sit-down strike of February 1937. Over them stood a big hooped water tank on a steel tower, lettered FANSTEEL in white, right above the station platform.",
+ "sources": [
+  "Lake County lidar surface 2007 (IL_Lake_DSM_2007; most of the plant still stood)",
+  "air photographs 1939, 1946, 1961, 1974, 1984-86, 1993 and 2005 (IL_Lake_1939 and after, Illinois State Geological Survey's server)",
+  "https://en.wikipedia.org/wiki/NLRB_v._Fansteel_Metallurgical_Corp. (the strike of 1937)",
+  "http://www.fundinguniverse.com/company-histories/fansteel-inc-history/ (in 1947 Fansteel bought a tantalum plant that the government had built during the war)",
+  "https://www.flickr.com/photos/60523918@N02/8140321970 (17 June 1952, from the North Chicago platform: the water tank lettered FANSTEEL)"
+ ],
+ "measured": [
+  "outlines on the 1946 photograph; the south-east block 8.2 m high (2007 lidar)",
+  "the tank from the 1952 photograph taken on the North Chicago platform, scaled on the car in it (12 ft 11 in high, 55 ft long): 6.4 m across, its floor 24.5 m over the platform, letters about 1.8 m high near its top; its place from the bearing in that photograph and the round shape on the 1946 one"
+ ],
+ "estimated": ["the other buildings' heights, from the dark strips beside them in 1946: 4-11 m", "the tank's height 6.5 m and its low pointed roof to 33 m (the photograph cuts it off)", "the tank's place, to about 5 m"],
+ "assumed": [
+  "windows by rule",
+  "that the whole wedge of buildings was Fansteel's: its address was 2200 Sheridan Road and its tank stands among them",
+  "year: the company was working in North Chicago by the First World War; no building date was found"
+ ],
+ "since_1950": "the blocks along the spur track by 22nd Street (z -65 to -35) that were there in 1961",
+ "later": [1267947904, 1267947905],
+ "seen": "the west wall and the tank from the train, 20-60 m away on the curve north of the junction, and from the station platform",
+ "special": ["the tank is of wood staves with close iron hoops, a flat floor with a railed walk round it, four double legs and a thick standpipe in the middle; FANSTEEL is painted on it twice, so that one reads it from two sides"]
+}

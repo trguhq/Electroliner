@@ -9,6 +9,7 @@
 #include "cnw.h"
 #include "skyline.h"
 #include "ev_stations.h"
+#include "smoke.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11,
        KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18, KEY_FLY = 19, KEY_AIM = 20, KEY_ORBIT = 21, KEY_CAB_LIGHT = 22, KEY_BRAKE_APPLY = 23, KEY_BRAKE_RELEASE = 24 };      // 23, 24: with the advanced controls, the brake valve a position toward application and toward release (then KEY_POWER and KEY_BRAKE are the controller a point up and a point down)      // 22: the cab light, on and off (sim.cpp, "The cab light")      // 9: change ends (the motorman walks to the other cab; only at a stand)      // 12-18: a camera's, held (the free camera's, and the flying one's); 19: the flying camera, on (from any view but the cab) and off; 20: it looks at the driver's place; 21: it goes round that, on and off
@@ -121,6 +122,7 @@ struct Sim {
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;
     bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
+    Mesh skyClose[SKYLINE_MAX]; double skyR[SKYLINE_MAX];      // a building of the kit (src/kit.h) in its finest form, held only while the eye is right beside it (sim.cpp, kit_update); how far its plan reaches from its middle
     bool skyHave[SKYLINE_MAX]; double skySink[SKYLINE_MAX]; V3 skyToTrack[SKYLINE_MAX];      // skyHave: its near form (and its rooms, if it is seen into) is made; the render quality may make each only as the eye comes near (quality.h, landmarksHeld), from skySink and skyToTrack
         // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
         // the landmark buildings, each as seen from far off and as it stands close to
@@ -219,6 +221,8 @@ void sim_placards(int mask);                // name boards over the stations (1)
 void sim_beam(int mask);                    // the dynamic lights (Settings, both off unless switched on): after dark trains' headlights light what their beams fall on, worked out for each pixel (gfx.h, ENV_BEAM). 1: the driven train's own, in place of the patch of light laid on the track; 2: the other trains', the nearest few
 void sim_traffic(int level);              // how much 'L' traffic (Settings): 0 Low, 1 Medium, 2 Realistic; the CTA's trains are sent out at the new intervals from then on, and a run begun afterwards starts at them
 bool sim_traffic_refill();                 // the CTA's trains set out afresh at the level now set, as at the start of a run (they jump): Settings, on closing, after a change with a map loaded
+void sim_smoke(bool on);                    // smoke from the landmarks' stacks (Settings, Graphics; on unless switched off): smoke.h
+int sim_smoke_drawn();                      // (tools and tests) how many puffs of it the last frame drew
 void sim_gauge_hud(bool on, double share = 0);      // (share: how much of the picture's height its plate takes, if given)
 //                // the gauge HUD (Settings, off unless switched on): the Electroliner's gauge board, as it stands in the cab, drawn head-on at the top of the picture
 void sim_stop_areas(int on);                // the stop areas (Settings): on or off, and none marked; then
@@ -226,7 +230,7 @@ void sim_stop_area(int i);                  // mark the stop at this place in th
 // The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the
 // simulator starts at; after it, everything built to the old level is let go and built again to the new one at once.
 void sim_quality(int level);
-const int SIM_DRAW_PARTS = 12; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
+const int SIM_DRAW_PARTS = 13; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
 int sim_mesh_count();                       // the meshes held that come and go as the train moves (the world's, and the landmarks' near forms where they are not all held), for leak checks
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);
@@ -252,6 +256,7 @@ double sim_limit_at(double s, int dir);       // m/s: the limit at a place, for 
 double sim_speed_limit();        // m/s: the limit on the player's train where it is (from the last step)
 }
 Sim& sim_get();
+Wind sim_wind(V3 at);                   // the wind there, at the run's day and hour (smoke.h)
 double sim_eye_height(V3 eye);          // how high the eye is over the country about it
 bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down);      // does landmark b show in the far layer (4.5 km off and more), and how far the earth's curve lets it down
 int sim_platform_way(const World& w, const StationPlat& p);      // (for the tools) what leads to a low platform: 0 nothing, 1 a path from a level crossing, 2 steps and a path to the street under a bridge, 3 steps to a path of the scene's

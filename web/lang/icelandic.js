@@ -284,6 +284,7 @@ window.ElWords = {
   "set.quality_built": "Myndgæði: {level}. Umhverfið er endurbyggt.",
   "set.beam_own": "Raunsæ framljós – þín lest",
   "set.beam_others": "Raunsæ framljós – aðrar lestir",
+  "set.smoke": "Reykur úr reykháfum",
   "set.audio": "Hljóð",
   "set.sound": "Allt hljóð",
   "set.music": "Tónlist í valmynd",

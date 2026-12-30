@@ -1,0 +1,115 @@
+{
+ "slug": "first_presbyterian_evanston_house",
+ "class": "stand-in",
+ "part_of": "first_presbyterian_evanston",
+ "name": "First Presbyterian Church, parish house",
+ "name_today": "First Presbyterian Church of Evanston",
+ "address": "1427 Chicago Avenue, Evanston",
+ "lat": 42.04387,
+ "lon": -87.6801,
+ "turn": -0.5,
+ "coord_basis": "the 2022 lidar surface; OpenStreetMap ways 220735798, 1106884632 and 1106884633",
+ "year": null,
+ "demolished": null,
+ "storeys": 3,
+ "height_m": 16.7,
+ "colours": {"brick": [0.66, 0.55, 0.36], "stone": [0.6, 0.55, 0.46], "tile": [0.47, 0.24, 0.18]},
+ "masses": [
+  {
+   "id": "front",
+   "rect": [-10.0, 25.0, 5.0, 34.5],
+   "y0": 0,
+   "y1": 8.8,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 13.0, "ridge": "x", "over": 0.0, "col": "tile"},
+   "faces": {
+    "W": [{"n": 2, "h": 4.4, "row": [{"wall": 0.8}, {"bays": 1, "bay": 0.9, "win": 0}, {"bays": 1, "win": 0}, {"wall": 0.8}]}],
+    "N": [{"n": 2, "h": 4.4, "row": [{"bays": 4, "win": 2}], "w": 0.9, "gap": 0.2, "sill": 1.6, "head": 3.8}],
+    "*": [{"kind": "blank", "n": 1, "h": 8.8}]
+   }
+  },
+  {
+   "id": "bay",
+   "poly": [[-10.0, 26.2], [-11.6, 27.6], [-11.6, 32.0], [-10.0, 33.4]],
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "brick",
+   "roof": {"kind": "flat"},
+   "cornice": {"h": 0.3, "out": 0.2, "col": "stone"},
+   "faces": {
+    "1": [
+     {"n": 1, "h": 2.0, "row": [{"bays": 3, "win": 1}], "w": 1.0, "sill": 0.6, "head": 1.6},
+     {"n": 1, "h": 3.1, "row": [{"bays": 3, "win": 1}], "w": 1.1, "sill": 0.4, "head": 2.9},
+     {"n": 1, "h": 2.8, "row": [{"bays": 3, "win": 1}], "w": 1.1, "sill": 0.3, "head": 2.4}
+    ],
+    "*": [
+     {"n": 1, "h": 2.0, "row": [{"bays": 1, "win": 1}], "w": 0.5, "sill": 0.6, "head": 1.6},
+     {"n": 1, "h": 3.1, "row": [{"bays": 1, "win": 1}], "w": 0.7, "sill": 0.4, "head": 2.9},
+     {"n": 1, "h": 2.8, "row": [{"bays": 1, "win": 1}], "w": 0.7, "sill": 0.3, "head": 2.4}
+    ]
+   }
+  },
+  {
+   "id": "south",
+   "rect": [-7.5, 34.4, 2.0, 46.6],
+   "y0": 0,
+   "y1": 8.6,
+   "wall": "brick",
+   "roof": {"kind": "gable", "top": 11.8, "ridge": "z", "over": 0.0, "col": "tile"},
+   "faces": {
+    "W": [
+     {"n": 1, "h": 2.0, "row": [{"bays": 4, "win": 1}], "w": 1.0, "sill": 0.6, "head": 1.6},
+     {"n": 1, "h": 3.1, "row": [{"bays": 4, "win": 1}], "w": 1.1, "sill": 0.4, "head": 2.9},
+     {"n": 1, "h": 3.0, "row": [{"bays": 4, "win": 1}], "w": 1.1, "sill": 0.3, "head": 2.4}
+    ],
+    "S": [{"n": 2, "h": 4.3, "row": [{"bays": 3, "win": 1}], "w": 1.1, "sill": 1.4, "head": 3.6}],
+    "E": "=W"
+   }
+  },
+  {
+   "id": "hall",
+   "rect": [5.0, 25.2, 34.2, 46.6],
+   "y0": 0,
+   "y1": 15.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 14.3},
+   "faces": {"*": [{"n": 3, "h": 4.8, "row": [{"bays": 6, "win": 2}], "w": 1.1, "gap": 0.3, "sill": 1.2, "head": 3.6}]}
+  },
+  {
+   "id": "link",
+   "rect": [12.2, 16.5, 34.2, 25.2],
+   "y0": 0,
+   "y1": 13.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 12.6},
+   "faces": {"*": [{"n": 3, "h": 4.2, "row": [{"bays": 4, "win": 2}], "w": 0.8, "gap": 0.2, "sill": 1.1, "head": 3.3}]}
+  },
+  {
+   "id": "arcade",
+   "rect": [-8.8, 14.8, -5.2, 25.0],
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 5.3},
+   "faces": {"W": [{"kind": "open", "n": 1, "h": 5.0, "row": [{"bays": 2, "win": 1}], "arch": "segment"}], "E": "=W", "*": [{"kind": "blank", "n": 1, "h": 5.0}]}
+  }
+ ],
+ "things": [{"k": "box", "rect": [2.4, 31.0, 4.6, 33.2], "y0": 8.0, "y1": 14.5, "col": "brick"}, {"k": "stack", "x": 27.4, "z": 37.5, "y0": 14.3, "y1": 16.7, "d0": 2.2, "d1": 2.2, "col": "brick", "square": true}],
+ "description": "The church's parish house, in yellow brick and grey stone under red tile: a gabled front with a canted three-storey bay window and a pierced parapet on it, a gabled wing to its south, and behind them a big flat-roofed hall; an open arcade of two arches joins it to the church.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "https://www.flickr.com/photos/brulelaker/48080030001 (the tower from the north-west corner)",
+  "https://www.flickr.com/photos/mbernero/43388449752 and /42720308144 (tower, transept and porch from the north-west)",
+  "https://www.flickr.com/photos/fabbui/37597559515 (the front at night, from the south-west)",
+  "https://www.flickr.com/photos/hinnosaar/3499327382 (the Lake Street side from the park)",
+  "https://www.flickr.com/photos/rbassman/312276110 (the parish house's bay window)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "OpenStreetMap way 153950213"
+ ],
+ "measured": ["every plan size and roof height (lidar 2022)", "the bay window: three windows abreast and one on each cant, in three storeys (photographs 312276110, 42720308144)"],
+ "estimated": ["the south wing's windows, from the photograph from the north-west"],
+ "assumed": ["the hall's and the link's windows, by rule; all of it already there in 1938 (the same shapes on the air photograph)"],
+ "since_1950": "the chapel to the south of it (z 50-62) is not on the 1938 photograph and is left out",
+ "seen": "from the 'L', beside the church",
+ "special": ["three windows under the front's gable, over the bay's parapet, are left out", "replaces the plain blocks of OpenStreetMap ways 220735798, 1106884632 and 1106884633 if it is used"]
+}

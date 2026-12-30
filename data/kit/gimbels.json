@@ -1,0 +1,1117 @@
+{
+ "slug": "gimbels",
+ "class": "stand-in",
+ "name": "Gimbels",
+ "name_today": "101 W Wisconsin Avenue (offices, hotel)",
+ "address": "101 W Wisconsin Avenue, at N Plankinton Avenue on the river, Milwaukee",
+ "lat": 43.0382,
+ "lon": -87.9107,
+ "turn": 1.2,
+ "coord_basis": "walls read off the county's surface model of 2020",
+ "year": 1902,
+ "demolished": null,
+ "storeys": 8,
+ "height_m": 41.3,
+ "later": [68827165],
+ "colours": {
+  "white": [0.78, 0.77, 0.71],
+  "pale": [0.64, 0.61, 0.54],
+  "roof": [0.4, 0.4, 0.38],
+  "letters": [0.88, 0.86, 0.8],
+  "dark": [0.2, 0.12, 0.12]
+ },
+ "masses": [
+  {
+   "id": "wisconsin_block",
+   "poly": [
+    [-26.3, -53.9],
+    [21.5, -53.0],
+    [26.9, -47.6],
+    [26.9, -38.2],
+    [25.0, -38.2],
+    [25.0, -15.2],
+    [-26.9, -15.6]
+   ],
+   "y0": 0,
+   "y1": 41.3,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 40.5,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 1.6,
+    "out": 1.1,
+    "col": "white"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 7,
+        "win": 1
+       }
+      ],
+      "door": [3]
+     },
+     {
+      "n": 1,
+      "h": 5.7,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 7,
+        "win": 4,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.8,
+       "out": 0.4,
+       "col": "white"
+      }
+     },
+     {
+      "n": 5,
+      "h": 4.68,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 7,
+        "win": 4,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.8,
+      "head": 2.5,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 7,
+        "win": 4,
+        "gap": 0.14,
+        "pier": 1.9
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 1,
+        "win": 1
+       }
+      ],
+      "door": [0]
+     },
+     {
+      "n": 1,
+      "h": 5.7,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.8,
+       "out": 0.4,
+       "col": "white"
+      }
+     },
+     {
+      "n": 5,
+      "h": 4.68,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.8,
+      "head": 2.5,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "gap": 0.14,
+        "pier": 1.9
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 1,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 1,
+      "h": 5.7,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 4,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.8,
+       "out": 0.4,
+       "col": "white"
+      }
+     },
+     {
+      "n": 5,
+      "h": 4.68,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 1,
+        "win": 4,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.8,
+      "head": 2.5,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 4,
+        "gap": 0.14,
+        "pier": 1.9
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 6,
+        "win": 1
+       }
+      ],
+      "door": [3]
+     },
+     {
+      "n": 1,
+      "h": 5.7,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.8,
+       "out": 0.4,
+       "col": "white"
+      }
+     },
+     {
+      "n": 5,
+      "h": 4.68,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.8,
+      "head": 2.5,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.9
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     },
+     {
+      "n": 4,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "store",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.3,
+        "gap": 0.4
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "river_range",
+   "poly": [
+    [6.6, -15.2],
+    [25.0, -15.2],
+    [25.0, 30.6],
+    [26.9, 30.6],
+    [27.2, 38.5],
+    [6.6, 38.2]
+   ],
+   "y0": 0,
+   "y1": 41.3,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 40.6,
+    "col": "roof"
+   },
+   "faces": {
+    "3": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 1,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 1,
+      "h": 5.7,
+      "sill": 1.0,
+      "head": 4.2,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ],
+      "course": {
+       "h": 0.8,
+       "out": 0.4,
+       "col": "white"
+      }
+     },
+     {
+      "n": 5,
+      "h": 4.68,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.7
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 0.8,
+      "head": 2.5,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.9
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     },
+     {
+      "n": 4,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "store",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.3,
+        "gap": 0.4
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     },
+     {
+      "n": 2,
+      "h": 4.6,
+      "sill": 1.0,
+      "head": 3.3,
+      "glass": "store",
+      "rec": 0.2,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.3,
+        "gap": 0.4
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "river_front",
+   "rect": [24.6, -38.3, 26.85, 30.7],
+   "y0": 0,
+   "y1": 36.9,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 36.8,
+    "col": "white"
+   },
+   "cornice": {
+    "h": 1.8,
+    "out": 1.4,
+    "col": "white"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 12,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 1,
+      "h": 5.9,
+      "sill": 0.9,
+      "head": 4.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 12,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.9
+       }
+      ],
+      "course": {
+       "h": 0.8,
+       "out": 0.5,
+       "col": "white"
+      }
+     },
+     {
+      "kind": "columns",
+      "n": 4,
+      "h": 4.72,
+      "sill": 0.8,
+      "head": 3.9,
+      "glass": "store",
+      "order": "ionic",
+      "back": 1.7,
+      "row": [
+       {
+        "bays": 12,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 2.0
+       }
+      ],
+      "d": 1.7,
+      "wall": "white"
+     },
+     {
+      "n": 1,
+      "h": 4.7,
+      "sill": 1.4,
+      "head": 3.2,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 12,
+        "win": 2,
+        "w": 1.0,
+        "gap": 1.0
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "old_middle",
+   "rect": [-28.3, -15.5, 6.5, 37.7],
+   "y0": 0,
+   "y1": 19.4,
+   "wall": "pale",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.6,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.8,
+    "out": 0.4,
+    "col": "pale"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.6,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 8,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 3,
+      "h": 4.3,
+      "sill": 1.0,
+      "head": 3.2,
+      "glass": "store",
+      "rec": 0.25,
+      "row": [
+       {
+        "bays": 8,
+        "win": 3,
+        "gap": 0.2,
+        "pier": 1.6
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 15
+     }
+    ]
+   }
+  },
+  {
+   "id": "middle_box",
+   "rect": [-8.5, 19.5, 3.0, 36.8],
+   "y0": 18.5,
+   "y1": 23.0,
+   "wall": "pale",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "michigan_block",
+   "poly": [
+    [-29.2, 37.8],
+    [6.6, 37.8],
+    [6.6, 38.6],
+    [27.2, 38.6],
+    [28.0, 74.9],
+    [-29.9, 74.9]
+   ],
+   "y0": 0,
+   "y1": 29.5,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 28.7,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 1.0,
+    "out": 0.8,
+    "col": "white"
+   },
+   "faces": {
+    "5": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.5,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 6,
+        "win": 1
+       }
+      ],
+      "door": [2]
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 0.9,
+      "head": 4.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "sill": 0.7,
+      "head": 3.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.5,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 9,
+        "win": 1
+       }
+      ],
+      "door": [4]
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 0.9,
+      "head": 4.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 9,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 9,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "sill": 0.7,
+      "head": 3.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 9,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "shops",
+      "n": 1,
+      "h": 5.5,
+      "sill": 0.5,
+      "head": 4.2,
+      "glass": "shop",
+      "wall": "white",
+      "row": [
+       {
+        "bays": 6,
+        "win": 1
+       }
+      ],
+      "door": []
+     },
+     {
+      "n": 1,
+      "h": 5.4,
+      "sill": 0.9,
+      "head": 4.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ],
+      "course": {
+       "h": 0.7,
+       "out": 0.35,
+       "col": "white"
+      }
+     },
+     {
+      "n": 3,
+      "h": 4.6,
+      "sill": 0.9,
+      "head": 3.9,
+      "glass": "store",
+      "rec": 0.35,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 3.7,
+      "sill": 0.7,
+      "head": 3.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "bays": 6,
+        "win": 3,
+        "gap": 0.14,
+        "pier": 1.4
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "river_tower",
+   "rect": [13.4, -16.4, 23.3, -2.2],
+   "y0": 40.4,
+   "y1": 47.8,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.8,
+    "out": 0.5,
+    "col": "white"
+   },
+   "faces": {
+    "*": [
+     {
+      "n": 1,
+      "h": 6.4,
+      "sill": 1.0,
+      "head": 5.0,
+      "glass": "store",
+      "rec": 0.3,
+      "row": [
+       {
+        "wall": 2.6
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.4
+       },
+       {
+        "wall": 2.6
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "river_tower_s",
+   "rect": [12.4, 26.2, 22.0, 38.3],
+   "y0": 40.4,
+   "y1": 44.9,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {
+    "E": [
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 1.2,
+      "head": 2.8,
+      "glass": "store",
+      "row": [
+       {
+        "wall": 3.0
+       },
+       {
+        "bays": 1,
+        "win": 3,
+        "gap": 0.3
+       },
+       {
+        "wall": 3.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tank_house",
+   "rect": [-25.0, -23.0, -8.0, -15.8],
+   "y0": 40.4,
+   "y1": 44.8,
+   "wall": "pale",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "house_a",
+   "rect": [17.0, 59.5, 24.0, 67.5],
+   "y0": 28.6,
+   "y1": 35.8,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  },
+  {
+   "id": "house_b",
+   "rect": [1.5, 67.0, 9.5, 74.6],
+   "y0": 28.6,
+   "y1": 33.4,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "col": "roof"
+   },
+   "faces": {}
+  }
+ ],
+ "things": [
+  {
+   "k": "sign",
+   "text": "GIMBELS",
+   "form": "roof",
+   "x": 23.6,
+   "z": -28.0,
+   "face": "E",
+   "y": 43.6,
+   "h": 2.9,
+   "col": "letters",
+   "lit": "neon"
+  },
+  {
+   "k": "sign",
+   "text": "GIMBELS",
+   "form": "blade",
+   "on": ["wisconsin_block", "0"],
+   "s": 41.5,
+   "y0": 13.0,
+   "y1": 27.0,
+   "out": 1.6,
+   "col": "letters",
+   "board": "dark",
+   "lit": "neon"
+  },
+  {
+   "k": "dome",
+   "x": -20.0,
+   "z": -19.4,
+   "y0": 44.6,
+   "y1": 48.0,
+   "d": 5.0,
+   "sides": 16,
+   "col": "pale"
+  },
+  {
+   "k": "canopy",
+   "on": ["michigan_block", "3"],
+   "s0": 2.0,
+   "s1": 33.0,
+   "y": 3.6,
+   "out": 3.0,
+   "col": "roof"
+  }
+ ],
+ "description": "Milwaukee's largest store, a whole block along the river in white glazed brick and terra cotta: eight storeys on Wisconsin Avenue (Daniel Burnham, 1901-02, rebuilt 1919-25), a river front of giant Ionic columns four storeys high (Herman Esser, 1923-25), a six-storey block on Michigan Street, and between them the old four-storey store. GIMBELS stood in letters over the roof, facing the river.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2020 (outlines, heights)",
+  "https://www.wisconsinhistory.org/Records/Property/HI16193 (dates, architects; photographs of about 2000 of the river, Plankinton Avenue and Michigan Street fronts: storeys, bays, columns)",
+  "https://urbanmilwaukee.com/2014/09/25/vantage-point-gimbels-building/ (photograph from the north-east)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 (air view of the 1950s from the north-east: roofs, sign, houses; camera worked out)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (sign by its shadow, nine bays on Michigan Street), aerial_1956, aerial_1967 (the old middle part)",
+  "https://content.mpl.org/digital/collection/HstoricPho/id/2561 and https://content.mpl.org/digital/collection/HstoricPho/id/8051 (1960s: the upright sign on Wisconsin Avenue)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (old store: four storeys, 65 ft)"
+ ],
+ "measured": [
+  "outlines and heights over Plankinton Avenue (179.9 m above sea level): eight-storey parts 40.5 m to the roof, river tower 47.8 m, Michigan Street block 28.7 m: surface model",
+  "river front: a pavilion of one bay at each end, twelve bays between them with eleven free columns, four storeys high over two, a frieze of small windows, cornice: photographs of about 2000 and 2014",
+  "Plankinton Avenue: six bays of three windows, eight storeys; Wisconsin Avenue: seven bays and the cut corner; Michigan Street block: six storeys, six bays west and east, nine south: the same and 1951",
+  "roof letters: 22 m long, 2.9 m high, 3 m over the roof, by their shadow in 1951"
+ ],
+ "estimated": [
+  "old middle part: 19.4 m, from the map of 1910 and the lean of its walls in 1967; box on its roof",
+  "roof houses gone since: placed from the air view of the 1950s, 3 m"
+ ],
+ "assumed": [
+  "eight bays on the old part's front",
+  "colours; lighting of the signs"
+ ],
+ "since_1950": "the old middle part was replaced in 1984 and cleared about 2000 (car park, low links); low annexe on the river walk; bridges over the river and the avenue",
+ "seen": "its top and roof letters over the roofs from the terminal, 680 m off",
+ "special": [
+  "later: way 68827165 is the footbridge over Wisconsin Avenue (about 1982)"
+ ]
+}

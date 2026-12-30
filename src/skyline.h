@@ -12,6 +12,7 @@ struct SkyTier {
     u8 wall[3];
     u8 lit;                 // 1: floodlit or a beacon after dark
     u8 shops;               // 1: a business building, with shop windows along the street; 0: windows like the rest down to the ground
+    u8 smoke;               // a chimney drawn as a plain tier: what comes out of its top (smoke.h; 0 nothing)
 };
 enum { TIER_HIP = 14, TIER_GABLE, TIER_MANSARD, TIER_GABLE_ACROSS };      // roofs over a long plan, drawn by the general tier code (src/skyline.cpp): hipped, gabled (the ridge along the longer side), a mansard, gabled with the ridge along the shorter side
 extern const SkyTier SKYLINE[];
@@ -19,12 +20,12 @@ extern const int NSKYLINE;
 extern const unsigned short SKYLINE_SRC[];    // per building: what it rests on, the scene's SRC_* tags (scene.h)
 extern const int NSKYLINE_SRC;
 const double SKYLINE_GROUND = 180.6;    // m; the level of the Loop's streets
-const int SKYLINE_MAX = 256;
+const int SKYLINE_MAX = 384;
 int skyline_count();                 // buildings
 // One room behind many windows (a drill hall, a rink, a mess hall, a shop under a sawtooth roof, a factory floor): its windows
 // light and go dark together. The lamp's threshold (gfx.h) for every window of room `room`: about `share` of such rooms are
 // lit after dark, each at its one figure, the others never (255).
-u8 room_lamp(int room, double share);
+inline u8 room_lamp(int room, double share) { return hash2(room * 13 + 7, 4099) < share ? (u8)((0.10 + 0.55 * hash2(room * 5 + 1, 4099)) * 255) : (u8)255; }
 V3 skyline_position(int building);   // where one stands, at street level
 // The ground under each landmark, by its number: metres above the sea from the elevation survey (data/landmark_ground.csv). It is for where the
 // scene's own ground does not reach: a line's map goes a kilometre or two out from it. over: it goes before the scene's ground too, where that is
@@ -37,6 +38,8 @@ extern const SkyLevel SKYLINE_LEVEL[]; extern const int NSKYLINE_LEVEL;
 double skyline_hidden(double d, double eyeH);
 Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink = 0, V3 toTrack = V3{0, 0, 0}, Mesh* interior = nullptr);    // interior: a depot's rooms, seen through its windows (drawn with indoor light)
        // toTrack: for a depot, from its centre to the near platform's outer edge    // close: the model for when they stand near (every storey's windows, a street front, cornices)
+Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a building of the kit (kit.h) in its finest form, for right beside it; nothing for any other landmark
+bool skyline_kit(int building);         // whether it is one of those
 V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground
@@ -53,6 +56,8 @@ const StationSpec* station_spec(int style);                  // null for the 192
 extern const SkyDepot SKYLINE_DEPOT[];
 extern const int NSKYLINE_DEPOT;
 const SkyDepot* skyline_depot(int building);                 // null if it is not a depot
+int skyline_in_kit(double x, double z, double over = 0);   // the building of the kit in whose ground plan (x, z) lies, or -1 (the tests, the render tool); over: in a block of it that stands higher than that
+bool skyline_kit_station_near(double x, double z, double r); // a station's building of the kit (KIT_STATION) stands within r of (x, z)
 bool skyline_depot_near(double x, double z, double r);       // a depot stands within r of (x, z): that station has a building of its own
 const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   // one of the line's other stations (a depot of style 1 to 4) within r, and where
 // src/depot.cpp: c the tier's centre on its ground (relative to the mesh's anchor); foot how far its plinth goes down
@@ -102,7 +107,7 @@ enum { CC_NONE, CC_PILASTER, CC_BUTTRESS, CC_PIERS, CC_PINNACLES };
 enum { CK_NONE, CK_STRING, CK_CORNICE, CK_HEAVY, CK_PARAPET, CK_GABLETS };
 enum { CT_FLAT, CT_SPIRE, CT_PYRAMID, CT_BELL, CT_DOME, CT_CROWN, CT_GABLE };
 struct SkyChStage { float h, w; unsigned char plan, face, n, corner, crown, tone; float a; };
-struct SkyChTower { float u, v, y0, w; int door, nst; SkyChStage st[8]; int top; float topH, topW, lantH, crossH; int flags; };
+struct SkyChTower { float u, v, y0, w; int door, nst; SkyChStage st[8]; int top; float topH, topW, lantH, crossH; int flags; float turn; };      // turn: degrees about its own middle, from the axis toward the right (45: a tower standing cornerwise)
 const int CH_MAXTOWER = 6;
 struct SkyChurchModel {
     int building; float fx, fz; int style;
@@ -143,6 +148,8 @@ struct SkyChurchModel {
     float apseLen;       // a straight bay of chancel before the apse's round or five-sided end
     float trEave, trRise;   // a transept whose arms stand higher than the side walls and under a steeper roof: their walls' height and their
                             // roof's rise (0: the side walls' height, and the main roof's pitch; St. Peter's, Niles Center)
+    int dormers;         // a row of so many dormers up each slope of the main roof (St. Patrick's, Milwaukee):
+    float dormer[7];     // the first one's middle along the axis, their step, their width, how far their upright faces stand from the axis, the sill, the eaves and the ridge
 };
 extern const SkyChurchModel SKYLINE_CHMODEL[];
 extern const int NSKYLINE_CHMODEL;
@@ -167,7 +174,8 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS,
        MODEL_NILES_HIGH, MODEL_SEARLE, MODEL_HOLY_NAME,
        MODEL_MKE_CITY_HALL, MODEL_WIS_TELEPHONE, MODEL_WIS_TOWER,
-       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU };
+       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU,
+       MODEL_KIT };                 // MODEL_KIT and on: a building of the kit, by its number there (kit.h)
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;

@@ -7,6 +7,7 @@
 | Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp` (profile, ground beside the track, and a 25 m grid reaching 1.2 km either side); the raster itself (44 MB) is not committed |
 | Streets, building footprints, grade crossings | OpenStreetMap ways tagged highway / building and level-crossing nodes, fetched 2026-12-14 (Overpass for the south half, api.openstreetmap.org tiles for the north) | ODbL 1.0, © OpenStreetMap contributors | `src/gen/scene_howard_dempster.cpp`, `data/howard_dempster_buildings.csv`; raw extracts (18 MB) not committed |
 | Building footprints where OpenStreetMap has none (the Evanston line: north Evanston and Wilmette; and at Skokie, miles 18.7 to 23.5, 981 houses the assessor has as built by 1950) | Microsoft Global ML Building Footprints, quadkey tiles 030222213 and 030222231 (github.com/microsoft/GlobalMLBuildingFootprints), read 2026-12-19 | ODbL 1.0, © Microsoft | `src/gen/scene_evanston.cpp`, `data/evanston_buildings.csv`; for Skokie `data/found_1950.json`, `src/gen/scene_howard_dempster.cpp` (ids from 9,000,000,001); the tiles (148 MB) are not committed |
+| Outlines, years and storeys of large buildings beside the 'L', many of them gone since | City of Chicago, "Building Footprints" (data.cityofchicago.org, `syp8-uezg`, "current as of August 2015"), read 2026-12-30 | The portal: "See Terms of Use"; attribution "City of Chicago" | `data/l_buildings_1950.json`, `src/gen/scene_howard_dempster.cpp`; the raw data are not committed |
 | Year built, property class, storeys, wall material | Cook County Assessor's Office open data (datacatalog.cookcountyil.gov): Parcel Universe `pabr-t5kh`, Single and Multi-Family Improvement Characteristics `x54s-btds`, Residential Condominium Unit Characteristics `3r7i-mrz4`, Commercial Valuation Data `csik-bsws`; tax year 2026 (not yet final) | No licence stated on the portal; attribution "Cook County Assessor's Office". Only the derived year and type per building are kept here | same two files |
 
 `src/gen/route_howard_dempster.cpp` is a database derived from OpenStreetMap and is
@@ -848,7 +849,8 @@ world to carry a second line with its own ground, scenery and streaming.
   left out wherever any part came within 7.5 m of our track; north of Chicago Avenue they are
   kept if they stand 1.5 m clear, and a wall within 3 m of the outer tracks is set back to that line
   (the map's footprints and tracks are good to a metre or two). Near Addison a whole row east of
-  the tracks had been missing.
+  the tracks had been missing. (Superseded: one rule for the whole line, by the kind of track: "The large
+  buildings beside the 'L'", below.)
 - **The North-South Freeway beside the line south of Harrison Avenue** (88.8 mi): the blocks the
   freeway took are rebuilt from the 1951 Milwaukee County air photograph as they were north of
   Harrison Avenue, now from College Avenue (42.930 N) to the terminal.
@@ -3157,7 +3159,8 @@ is built twice.
   Linden: Wilmette "began to use third rail in 1913 and trains made the transition at Isabella", changing to wire about
   1957 (chicago-l.org, Isabella station). Each change 30 to 60 m past its station is ASSUMED.
 - Buildings: OpenStreetMap's outlines, and Microsoft's where OpenStreetMap has none (31,471 added within the
-  corridor's box; `tools/msbf_fill.py`), both dated by the Cook County assessor's records (46,091 parcels from
+  corridor's box; `tools/msbf_fill.py`; since 30 December 2026 not where the map has the same building: "The large
+  buildings beside the 'L'", below), both dated by the Cook County assessor's records (46,091 parcels from
   Rogers Park to Wilmette) and kept or dropped as on the main line: 8,214 kept within 650 m of the track.
 - Bridges: the rails at least 5.6 m over the lowest point of the street under each (5.3 m on the main line's embankment;
   the street as drawn stands up to a metre above the data's lowest point).
@@ -5158,7 +5161,8 @@ Sources:
   to the script or its inputs are merged: the new runs come before the script's later tracks, so the rows after them shift.
   `src/gen/skyline.cpp`, `src/gen/placards.cpp` and `data/landmark_sources.csv` likewise from the merged records.
 - **The scene** (`tools/build_scene.py`, not run for this):
-  - Buildings and trees are kept off side tracks by `on_other_track` (5.5 m from yard track, 7 m from steel) and trees 5 m
+  - Buildings and trees are kept off side tracks by `on_other_track` (5.5 m from yard track, 7 m from steel; the map's own
+    buildings by `too_near` since: "The large buildings beside the 'L'", below) and trees 5 m
     from any track, so once `src/gen/branches.cpp` has these tracks the rebuild keeps both off them. No building of the present
     scene stands within 12 m of them (the nearest, a stand-in for a roof on the 1938 photograph just south of Sunnyside's line,
     54 m east of track 4, is 12.6 m from the ramp's east track: probably a yard building, drawn as a flat). None stands under the new ground tiers, and none was held off by the
@@ -15605,3 +15609,98 @@ green-blue (#1f7d62).
   box, so the script's is fetched once for this and for the heading where a train is chosen). The panel is 1000 by 369; its letters are the script's own white.
 - The picture of the train, the title and the buttons are one width on a desk (440 px). On a phone held sideways the version stands under the picture, clear of the buttons, which the taller title brought
   close to it. The loading screen has the same title. Looked at on a desk, a low window, a tablet and six shapes of phone.
+
+### Smoke from the works' stacks (30 December 2026; for the version after 0.3.38)
+
+The owner: "let's try to add (with option under graphics) well-executed blended smoke coming off any smoke stacks that are on landmark models ... default to on. have them go in the direction and strength
+of prevailing wind for the time of year etc."; "it should be fairly dark and thick i think, this was pre environmental controls"; and, seeing it over a hotel and a school, that only factories and industrial
+buildings have it, or the boiler houses of large places.
+
+- **Which stacks** (`src/smoke.h`, `smoke_from`): each is told by the routine that builds it. Works (by day on working days, a wisp from the banked fire at other hours), power houses and boiler houses (day and
+  night), Oscar Mayer's smokehouse flues (thin and bluish) and a roundhouse's jacks (one in five at a time, where an engine stands under it): 79 stacks on 33 landmarks. In a file of the kit: docs/KIT.md, `stack`; in
+  the older records a tier's `"smoke"`. How hard each smokes at which hour is ASSUMED.
+- **The wind** (`smoke_wind`): the prevailing quarter and the mean speed of each month as recorded, at [O'Hare, 1961-1990](https://www.isws.illinois.edu/statecli/Roses/ord_freq_01.pdf) and
+  [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
+  than at night [the days' and hours' share ASSUMED].
+- **The plume** (`smoke_fill`): puffs that rise and bend over with the wind by the usual rule for a hot plume (Briggs: 1.6 F^(1/3) x^(2/3) / u), widen, thin and are gone after a few hundred metres, a small chimney's sooner. Where
+  each is follows from the time alone, so nothing is kept from frame to frame, a pause holds it still and a run begins with it drawn out. At most 1,500 puffs of 24 triangles; fewer on the lower render qualities
+  (`src/quality.cpp`, `smokeReach`, `smokeShare`). It is lit like everything else by day and by night, and drawn after the solid things, the farthest first.
+- Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
+
+### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)
+
+The owner: "landmarks... don't get winter snow roofs. i dont think any of them do. some like skyscrapers would not really collect snow (or not many places)". The scene's houses had it, no landmark. One rule now marks
+every landmark's faces as they are built, whichever routine builds them (`src/snow.cpp`, `snow_marks`): faces that look up are white while snow lies, whole up to a house's pitch (37 degrees), not at all from 60
+degrees (spires, steep church roofs); whole up to 40 m, a fifth from 90 m, where the wind takes it; not on sills and mouldings narrower than 20 cm, whole from 60 cm (a rib or a seam on a roof is as white as the roof); half on
+paving by the ground; not under another roof, on water, on lit glass. [The figures are ASSUMED, by eye.] The mark is the length of the face's normal (`src/gfx.h`, `SNOW_MARK`), so it costs no space and nothing in summer.
+
+### The buildings of the first rank (30 December 2026; for the version after 0.3.38)
+
+The scan of the whole line for buildings of 1950 that were no landmarks (572) put 96 first; the owner: "I want to add those 96 as landmarks with stand-in but accurate silhouette buildings except the ones the are
+large/highly visible from the tracks in which case i want you to make detailed models accurate to the real buildings the best you can by measuring, counting rows, etc." All are written down as files of the kit (docs/KIT.md;
+`data/kit`, ten of them churches in `data/churches`, the Evanston standpipe in `data/water_towers.json`): 60 in detail, 36 as stand-ins, some in two or three files. Each file names its sources and says what was measured, counted,
+estimated and ASSUMED. Heights come mostly from the counties' and the states' lidar surfaces, those of what is gone from its shadow on a dated air photograph; fronts from photographs, by counting; courts, backs and what
+no photograph shows by rule.
+
+- To know: Dearborn Station's train shed stands against the station now and is 700 ft long (it stood 20 m too far south); McCormick Seminary's gymnasium stands 5 m east of its true place, clear of the track as laid;
+  the Trustees System Service Building is named as in 1950, the Corn Products Building, and the Lexington as the New Michigan Hotel; the Wilmette Village Hall was made from a photograph the owner gave; the real Shore Line track passed 10 m from its columns, ours lies 27 m west of that.
+- What lies in a building's plan is a fault by the kit's test (`./build/test kit`, part of the quick check): a building, a street, its traffic, a tree, a car lot, a power tower, a grave or a track of the scene (a track over a block that ends under the 'L' excepted). The scene builder keeps all but the tracks off by itself. The tracks: a yard laid by rule (`tools/build_branches.py`, the yards of `data/yards_1950.json`) stops 4 m short of a landmark's wall; three of Dearborn Station's ran into its east wing.
+- Three older landmarks stood away from their true places, their records placed by address (the owner, 30 December 2026: move them). Shiloh House, Zion, 440 m: now on its outline on the map. St. Mary's Mission Seminary, Techny, 230 m, and Lake Forest Hospital, 690 m: each now a file of the kit instead of a box from its record's tiers. The seminary from the state survey's lidar of 2022 (the front, the towers of 45.6 m, one wing, the chapel) and the photograph of 1938-39 (the two ranges of its quadrangle, pulled down in the 1970s); the hospital from the photograph of 1946, on which it lies on the diagonal 290 m west of the track.
+- Taken out again: the hall north of 32nd Street on State Street (the Vendome Theatre, 3145 S. State), whose razing began in November 1949 (the Institute of Technology's building history).
+- Not said by the kit, and left: full round windows (drawn with a flat foot), words painted on roofs, brackets under cornices one by one.
+
+### The large buildings beside the 'L' (30 December 2026; for the version after 0.3.38)
+
+The owner asked for the 'L' to be gone along on the air photographs for large buildings right by the track, ordinary ones or stand-ins for landmarks, and said yes to building what was found. The line was
+gone along from 47th Street to Howard Street, and up the Evanston branch to Linden Avenue, 60 m either side, with four things side by side: today's outlines (OpenStreetMap; on the branch Microsoft's too),
+the City of Chicago's footprints with its years and storeys (they still have many that are gone since), the air photograph of 1938-39 (Illinois State Geological Survey, `IL_Cook_1938_39`) and the state's
+lidar of 2022 for heights (the same survey, `IL_Cook_DSM_2022`). 316 large ordinary buildings were missing, too low or in the wrong shape; five more were found since by those who measured the landmarks
+beside them. (Those that are landmarks are in the kit: "The buildings of the first rank", above.)
+
+- **`data/l_buildings_1950.json`** has them, an outline each (402 with those on the lots of the later buildings, below), read by `tools/build_scene.py` after everything else is placed. `type` and `levels`
+  are the nearest the scene's table can give to the building's own `storeys` and `height_m` (3.1 m to the storey, 5.5 m in a works); `src` says whose outline it is and its number there, `known` how it is
+  known to have stood, `height_by` what the height rests on, `tags` what the scene carries of that. 137 are in outlines of today's map or the city's, most of them on record as built by 1950 (the city's year, the
+  assessor's or both); 184 are traced from the photograph. That these last still stood in 1950 is ASSUMED, as their types, storeys and heights are (by shadow, roof and lot): they are gone since, most of them on
+  lots rebuilt long after 1950. The outlines were cut free of the streets as they are drawn, of the landmarks' plans, of their recorded neighbours and of one another, and each was looked at again on the
+  photograph.
+- **What goes out for them** is in the same file: `replaced`, 163 outlines of the map, the most of them the same building drawn too low, or a new one on its lot; `later`, 59 outlines that were drawn as of
+  1950 and are later (52 of the scan: the Harold Washington Library, two federal buildings, university halls, supermarkets, hospital garages, by the city's year, the map's, their height today or the
+  photograph; 7 more that the looser rule below would have let in). The scene's stand-ins that lie in one of the new buildings give way.
+- **The lots of the later ones** are not left bare where the photograph has something: 73 outlines numbered from 401. 32 are roofs it shows; 41 are stand-ins (`invented`) where the block was built over and no
+  roof can be told from the next: the blocks of the Library, of the two federal buildings and of the college on Lake Street in the Loop, the block behind the Auditorium, a few houses in Evanston. ASSUMED
+  there: the lots, storeys and kinds.
+- **`streets_out`, `streets`**: four streets of today run over ground that was built on: East 25th Street and East 24th Place as the Stevenson Expressway (1964) bent them, East 14th Place, and the stub of
+  West Sunnyside Avenue west of Broadway. They are out from State Street to Michigan Avenue (Broadway to the 'L'), and 25th Street runs straight on and Wabash Avenue through, as on the photograph. NOT DONE: Elgin
+  Road's slant through downtown Evanston is not on it either; the two buildings it touches are cut at its edge, because the line has a bridge over it (`tools/build_route.py`).
+- **`lots`**: the ground of the Vendome Theatre, open from the end of 1949. Nothing stands there.
+
+**How near to a track a building of the map may stand** (`too_near`, `set_back`) is one rule now, by the kind of track, the same wherever along the line it lies. Until then the middle of an outline had to lie 9 m
+from our tracks and its walls 1.5, 4, 6 or 7.5 m from them and 8, 7, 5.5 or 20 m from the others, by stretches of the line, and what fell out left no word.
+
+| Track | None nearer than | |
+|---|---|---|
+| the 'L', on its structure or its bank: ours to the junction past Howard Street, the southbound line round the Loop, the Evanston branch, the other companies' lines | 1.5 m, nor between the tracks | a wall nearer than 3 m is set back to 3 m |
+| track on the ground (yards, sidings, other railroads) and the open cut of the subway's incline | 3 m | |
+| the North Shore's own line on the ground | 7.5 m, the middle 9 m; 5.5 m from its passing tracks and crossovers | as it was |
+
+- At the 'L's stations a wall is set back to behind the platform, and round the house and the stairs, as they are drawn (`src/sim.cpp`, `sidePlatform`; `src/world.cpp`, `build_old_platforms`;
+  `src/ev_stations.cpp`): what lies on that ground is cut off the outline (`_without`).
+- What is left out has its line in the table (`data/howard_dempster_buildings.csv`), "dropped: nearer than ...".
+- An outline without a year that only this rule lets stand is left out until somebody has seen it on a photograph of the period (`tools/photo_survey.py` judges it when it is next run; the ones already seen are in
+  `seen`): relay houses, stations and new blocks of today stand under the 'L' and beside it. So are the railways' own of today there (a signal box, a station).
+- Stand-ins, and what is traced or found on the photographs elsewhere, keep the distances they had (`on_other_track`).
+
+**The map's own date** (`start_date`). Where the record gives no year, or the map says the building is later than 1952, its year is the map's, and the rules go on as for a dated one, with the photographs over it (Milwaukee's
+of 1951 too); the table says so ("the year, 1992, is the map's own"), and one it dates to 1952 or before is tagged `written`, not `record`. On the main line 64 go by it (the parking house on Halsted
+Street of 1980, the Sheraton Grand of 1992, Student Center East of 1965, S. R. Crown Hall of 1956) and some 70 come in, most of them large buildings of Milwaukee and of the Great Lakes station that a photograph's verdict had kept
+out (the Auditorium of 1909 and the Arena of 1950, the Safety Building, the Pabst Theater, Turner Hall). Six of those that go are of 1952 or before by the record (700 Lofts: 1949, the map 2016): the map's year may be
+of a conversion there. In Grant Park, whose buildings of 1950 are modelled by hand, the map's date counts for nothing (the ship that is the Columbia Yacht Club's house since the 1980s is "1944").
+
+**Twice on the map.** Where Microsoft's footprints were taken in for want of the map's own (the Evanston line), the map has got many of the same buildings since, and both were drawn: 1,729 of them. Now Microsoft's
+outline is left out where the map's own cover two fifths of it. And of a building that the map has both whole and in part, a part no higher than the whole is left out (it stood inside it): 29 on the main line.
+
+**By a trial of the builder's choice of buildings** (both lines, without the rest of the scene; against the builder as it was, with the landmarks of 0.3.38): the main line has 355 of
+the file's outlines (361 with the corrections made since), 151 outlines of the map more by the distances (20 of them over 300 m2) and 72 by their dates; 156 go (64 by the map's date, 61 replaced, 25 later, 6 on landmarks' lots); 294
+stand-ins gave way; 240 outlines are set back, 128 of them the map's own that stand; 884 lines more in the table say what is left out and why (250 nearer than 3 m to a track on the ground, 183 by the North Shore's own, 180 by
+the 'L', 70 without a year). No wall is nearer than 2.9 m to a track of the 'L', none of the file's stands in a street. On the Evanston line 142 more by the distances and 1,729 doubles fewer. What was corrected after
+that trial (the five more, the hospital, which is a landmark now, the wholes and their parts, the photograph of 1951) was run by itself only.

@@ -1,0 +1,411 @@
+{
+ "slug": "evanston_hospital",
+ "class": "stand-in",
+ "name": "Evanston Hospital",
+ "name_today": "Endeavor Health Evanston Hospital",
+ "address": "2650 Ridge Avenue, Evanston",
+ "lat": 42.066,
+ "lon": -87.6843,
+ "turn": 0.0,
+ "coord_basis": "the 2022 lidar surface for the blocks that still stand; for the others the 1938-39 air photograph (10 m too far east there, measured on the nurses' house and put right) and the 1953 USGS sheet; good to about 4 m",
+ "year": 1898,
+ "demolished": null,
+ "storeys": 7,
+ "height_m": 27.0,
+ "colours": {"brick": [0.46, 0.3, 0.24], "stone": [0.62, 0.58, 0.49], "tar": [0.28, 0.28, 0.28], "gravel": [0.62, 0.61, 0.57]},
+ "masses": [
+  {
+   "id": "north_pavilion",
+   "rect": [-18.0, -73.0, 77.0, -57.5],
+   "y0": 0,
+   "y1": 23.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 23.1, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 27, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.7, "row": [{"bays": 27, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.7, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 27, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.7, "row": [{"bays": 27, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.7, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "link",
+   "rect": [33.0, -57.4, 46.5, -27.0],
+   "y0": 0,
+   "y1": 22.6,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 22.1, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.5, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 5, "h": 3.5, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 22.6}]
+   }
+  },
+  {
+   "id": "south_pavilion",
+   "rect": [29.5, -27.0, 46.0, 17.0],
+   "y0": 0,
+   "y1": 25.8,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 25.3, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 6, "h": 3.45, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 6, "h": 3.45, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 6, "h": 3.45, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 25.8}]
+   }
+  },
+  {
+   "id": "west_arm",
+   "rect": [3.0, -35.0, 33.0, -21.5],
+   "y0": 0,
+   "y1": 16.2,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 15.7, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.7, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.7, "row": [{"bays": 9, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.7, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 16.2}]
+   }
+  },
+  {
+   "id": "east_arm",
+   "rect": [46.5, -19.0, 62.0, -8.0],
+   "y0": 0,
+   "y1": 12.5,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 12.0, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.7, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.7, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.7, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 12.5}]
+   }
+  },
+  {
+   "id": "e_spine",
+   "rect": [-76.0, -19.0, -66.0, 36.0],
+   "y0": 0,
+   "y1": 14.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 13.6, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 16, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 16, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 16, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 16, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "e_north",
+   "rect": [-66.0, -19.0, -25.0, -8.0],
+   "y0": 0,
+   "y1": 14.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 13.6, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 12, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 14.1}]
+   }
+  },
+  {
+   "id": "e_middle",
+   "rect": [-66.0, 3.0, -32.0, 13.0],
+   "y0": 0,
+   "y1": 14.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 13.6, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 14.1}]
+   }
+  },
+  {
+   "id": "e_south",
+   "rect": [-66.0, 25.0, -28.0, 36.0],
+   "y0": 0,
+   "y1": 14.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 13.6, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 11, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 11, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 11, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 3, "h": 3.2, "row": [{"bays": 11, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 14.1}]
+   }
+  },
+  {
+   "id": "block_1940s",
+   "rect": [-23.0, -4.0, -5.0, 40.0],
+   "y0": 0,
+   "y1": 19.1,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 18.6, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 4, "h": 3.5, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 4, "h": 3.5, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 4, "h": 3.5, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 4, "h": 3.5, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "nurses_centre",
+   "rect": [-64.0, -133.5, -38.0, -124.5],
+   "y0": 0,
+   "y1": 9.8,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 9.3, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 7, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 7, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 7, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 7, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "nurses_west",
+   "rect": [-74.5, -132.0, -64.0, -113.5],
+   "y0": 0,
+   "y1": 9.8,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 9.3, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "nurses_east",
+   "rect": [-38.0, -132.0, -27.0, -113.5],
+   "y0": 0,
+   "y1": 9.8,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 9.3, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.2, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.0, "row": [{"bays": 5, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "west_house",
+   "rect": [-73.0, -100.0, -60.0, -66.0],
+   "y0": 0,
+   "y1": 11.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 10.5, "col": "gravel"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.3, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.3, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.3, "row": [{"bays": 4, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 3.6, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.3, "row": [{"bays": 10, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  },
+  {
+   "id": "north_east_house",
+   "rect": [-13.0, -104.0, 31.0, -92.0],
+   "y0": 0,
+   "y1": 12.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 11.5, "col": "tar"},
+   "cornice": {"h": 0.4, "out": 0.2, "col": "stone"},
+   "faces": {
+    "N": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.5, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "E": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.5, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "S": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.5, "row": [{"bays": 13, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ],
+    "W": [
+     {"n": 1, "h": 4.2, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 1.2, "head": 3.1, "rec": 0.15, "glass": "hotel", "course": {"h": 0.3, "out": 0.1, "col": "stone"}},
+     {"n": 2, "h": 3.5, "row": [{"bays": 3, "win": 1}], "w": 1.3, "sill": 0.9, "head": 2.8, "rec": 0.15, "glass": "hotel"}
+    ]
+   }
+  }
+ ],
+ "things": [{"k": "box", "rect": [4.0, -72.0, 19.5, -60.0], "y0": 22.5, "y1": 27.0, "col": "brick"}],
+ "description": "The largest group of buildings on the Evanston line, grown wing by wing since 1898 in red-brown brick: a six-storey pavilion nearly 100 m long across the north side, a taller one running south from it, an older four-storey block of three wings like a letter E on Ridge Avenue, and the nurses' houses to the north of it.",
+ "sources": ["Cook County lidar surface 2022 (IL_Cook_DSM_2022)", "1938-39 air photograph (IL_Cook_1938_39)", "USGS Evanston sheet 1953 (which blocks stood then)", "https://www.wikipedia.org/wiki/Evanston_Hospital"],
+ "measured": [
+  "north pavilion 95 x 15.5 m, link 13.5 m and south pavilion 16.5 m wide, their heights (26, 23 and 27 m over the street, less what was added on the roof), nurses' house 47.5 x 20 m, 9.5 m (lidar)",
+  "the north pavilion's 24 m and the E-shaped block's 14 m from their shadows on the 1938 photograph"
+ ],
+ "estimated": ["the block east of the E (built between 1938 and 1953; five storeys)", "the north-east house (on the 1953 sheet only; three storeys)", "the west house and the two arms, 11-16 m, from their shadows"],
+ "assumed": ["windows by rule, one to every 3.5 m; no photograph of the old fronts was found", "brick red-brown with stone courses", "flat roofs"],
+ "since_1950": "the great block on Ridge Avenue, the garage, the north square block and the blocks east and west of the south pavilion are left out",
+ "later": [9000011774, 173375110, 173375114],
+ "seen": "from the train across the channel and the golf course, 190 m to the east of the track: the E-shaped block and the nurses' house in front, the long pavilion over them",
+ "special": ["the numbers over 9000000000 in \"later\" are the project's own (data/evanston_buildings.csv) for outlines made of several ways"]
+}

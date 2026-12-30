@@ -18,7 +18,7 @@ again, not a judgement of any one model. Lines this tool writes are not counted.
 import os, sys, re, json, subprocess, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import landmarks
+import landmarks, churches
 def git(*a): return subprocess.run(['git', '-C', ROOT] + list(a), capture_output=True, text=True, check=True).stdout
 # ---- each commit's pass ----
 log = [l.split('\x1f') for l in git('log', '--format=%H%x1f%at%x1f%(trailers:key=Co-Authored-By,valueonly,separator=;)').splitlines() if l]
@@ -60,7 +60,7 @@ bs = open(os.path.join(ROOT, 'tools/build_skyline.py')).read()
 KINDS = dict((k, int(v)) for k, v in re.findall(r"'(\w+)': (\d+)", bs[bs.index('MODEL_KIND = {'):bs.index('}', bs.index('MODEL_KIND = {'))]))
 for k, v in KINDS.items():
     if k not in KIND_FILE: KIND_FILE[k] = FN_FILE['evanston_model'] if v >= KINDS['dyche'] else FN_FILE['uptown_model']
-CHURCHES = set(c['name'] for c in json.load(open(os.path.join(ROOT, 'data/churches.json')))['churches'])
+CHURCHES = set(churches.models(ROOT))
 def model_of(b):
     md = b.get('model')
     if isinstance(md, dict) and md.get('kind') in KIND_FILE: return KIND_FILE[md['kind']], 'its own model'
@@ -114,6 +114,11 @@ for path in list(landmarks.FILES) + ['data/churches.json']:
         msh, mq = share(blame(mf)) if mf else (rsh, rq)
         rows.append((path, name, what, mf or '', msh, rsh, made_by(msh), mq or rq))
         edits.setdefault(path, []).append((a, z, made_by(msh)))
+# the buildings that have a file each (data/kit, data/churches): the file is the record and the model both, and carries its own mark ("A" where it says nothing)
+for b in landmarks.load(ROOT):
+    if not b.get('own_file'): continue
+    kit = isinstance(b.get('model'), dict); path = 'data/kit/%s.json' % b['model']['slug'] if kit else b['plan']['note']
+    rows.append((path, b['name'], 'a kit building, from its file' if kit else 'a church, from its file', 'src/kit.cpp' if kit else FN_FILE['church_model'], {b['made_by']: 1.0}, {b['made_by']: 1.0}, b['made_by'], False))
 # (a church has two records, its landmark record and its model's: one line in the report)
 seen = set(); uniq = []
 for r in rows:

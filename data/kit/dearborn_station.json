@@ -1,0 +1,246 @@
+{
+ "slug": "dearborn_station",
+ "class": "detailed",
+ "name": "Dearborn Station",
+ "name_today": "Dearborn Station (shops and offices)",
+ "address": "47 West Polk Street, at the foot of Dearborn Street",
+ "lat": 41.871823,
+ "lon": -87.629125,
+ "turn": 0.6,
+ "coord_basis": "OpenStreetMap way 148261314, today's outline; walls, tower and heights from the lidar surface",
+ "year": 1885,
+ "demolished": null,
+ "storeys": 3,
+ "height_m": 42.6,
+ "colours": {"brick": [0.38, 0.21, 0.16], "trim": [0.25, 0.15, 0.13], "stone": [0.43, 0.35, 0.3], "cap": [0.58, 0.54, 0.47], "iron": [0.2, 0.19, 0.18]},
+ "masses": [
+  {"id": "centre", "rect": [-23.1, -32.7, 17.6, -18.9], "y0": 0, "y1": 14.4, "wall": "brick", "roof": {"kind": "flat", "deck": 14.0},
+   "faces": {
+     "N": [
+       {"n": 1, "h": 5.95, "row": [{"wall": 30.48}, {"bays": 1, "win": 1, "bay": 1.15, "w": 1.15}, {"wall": 2.0}, {"bays": 2, "win": 1, "bay": 1.55, "w": 1.15}, {"wall": 1.7}, {"bays": 1, "win": 1, "bay": 1.15, "w": 1.15}, {"wall": 1.12}], "sill": 0.9, "head": 4.1, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.35, "out": 0.15, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.53}, {"bays": 2, "win": 1, "bay": 1.35, "w": 0.85}, {"wall": 1.78}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.85}, {"wall": 1.67}, {"bays": 2, "win": 1, "bay": 1.45, "w": 0.85}, {"wall": 1.58}, {"bays": 2, "win": 1, "bay": 1.2, "w": 0.85}, {"wall": 14.27}, {"bays": 1, "win": 1, "bay": 0.85, "w": 0.85}, {"wall": 2.2}, {"bays": 2, "win": 1, "bay": 1.45, "w": 0.85}, {"wall": 2.15}, {"bays": 1, "win": 1, "bay": 0.85, "w": 0.85}, {"wall": 1.13}], "sill": 0.25, "head": 2.75, "glass": "office", "wall": "brick", "course": {"h": 0.45, "out": 0.35, "col": "trim"}},
+       {"n": 1, "h": 3.9, "row": [{"wall": 0.53}, {"bays": 2, "win": 1, "bay": 1.35, "w": 0.85}, {"wall": 1.78}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.85}, {"wall": 1.67}, {"bays": 2, "win": 1, "bay": 1.45, "w": 0.85}, {"wall": 1.58}, {"bays": 2, "win": 1, "bay": 1.2, "w": 0.85}, {"wall": 9.4}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.85}, {"wall": 2.07}, {"bays": 1, "win": 1, "bay": 0.85, "w": 0.85}, {"wall": 2.2}, {"bays": 2, "win": 1, "bay": 1.45, "w": 0.85}, {"wall": 2.15}, {"bays": 1, "win": 1, "bay": 0.85, "w": 0.85}, {"wall": 1.13}], "sill": 0.4, "head": 2.55, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.12, "col": "trim"}}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 10.5, "wall": "brick"},
+       {"n": 1, "h": 3.9, "row": [{"wall": 1.5}, {"bays": 10, "win": 1, "w": 0.9}, {"wall": 1.5}], "sill": 0.4, "head": 2.55, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.12, "col": "trim"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 14.4, "wall": "brick"}
+     ]
+   }},
+  {"id": "west_block", "rect": [-32.4, -34.1, -23.1, -18.9], "y0": 0, "y1": 15.75, "wall": "brick", "roof": {"kind": "flat", "deck": 15.2},
+   "faces": {
+     "N": [
+       {"kind": "blank", "n": 1, "h": 5.95, "wall": "brick", "course": {"h": 0.35, "out": 0.18, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 1.9}, {"bays": 2, "win": 1, "bay": 0.9, "w": 0.55}, {"wall": 0.92}, {"bays": 2, "win": 1, "bay": 1.35, "w": 0.95}, {"wall": 1.97}], "sill": 0.25, "head": 2.65, "glass": "office", "wall": "brick", "course": {"h": 0.5, "out": 0.3, "col": "trim"}},
+       {"n": 1, "h": 4.85, "row": [{"wall": 1.04}, {"bays": 3, "win": 1, "bay": 2.425, "w": 0.85}, {"wall": 0.99}], "sill": 0.45, "head": 2.65, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.95, "out": 0.5, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "brick"}
+     ],
+     "W": [
+       {"n": 1, "h": 5.95, "row": [{"wall": 2.35}, {"bays": 2, "win": 1, "bay": 1.5, "w": 1.15}, {"wall": 0.75}, {"bays": 2, "win": 1, "bay": 3.0, "w": 1.15}, {"wall": -0.57}, {"bays": 1, "win": 1, "bay": 1.15, "w": 1.15}, {"wall": 2.53}], "sill": 0.9, "head": 4.1, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.35, "out": 0.18, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 2.5}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.95}, {"wall": 0.8}, {"bays": 2, "win": 1, "bay": 3.0, "w": 0.95}, {"wall": -0.57}, {"bays": 1, "win": 1, "bay": 0.95, "w": 0.95}, {"wall": 2.72}], "sill": 0.25, "head": 2.65, "glass": "office", "wall": "brick", "course": {"h": 0.5, "out": 0.3, "col": "trim"}},
+       {"n": 1, "h": 4.85, "row": [{"wall": 2.35}, {"bays": 3, "win": 1, "bay": 3.5, "w": 0.85}, {"wall": 2.35}], "sill": 0.45, "head": 2.65, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.95, "out": 0.5, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "brick"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 15.35, "wall": "brick", "course": {"h": 0.95, "out": 0.5, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "brick"}
+     ]
+   }},
+  {"id": "east_block", "rect": [17.6, -34.1, 32.4, -13.75], "y0": 0, "y1": 15.75, "wall": "brick", "roof": {"kind": "flat", "deck": 15.0},
+   "faces": {
+     "N": [
+       {"kind": "blank", "n": 1, "h": 2.9, "wall": "stone"},
+       {"kind": "blank", "n": 1, "h": 3.05, "wall": "brick", "course": {"h": 0.35, "out": 0.18, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 1.98}, {"bays": 2, "win": 1, "bay": 1.45, "w": 0.85}, {"wall": 0.92}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.85}, {"wall": 0.95}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.85}, {"wall": 2.45}], "sill": 0.25, "head": 2.65, "glass": "office", "wall": "brick", "course": {"h": 0.5, "out": 0.3, "col": "trim"}},
+       {"n": 1, "h": 4.85, "row": [{"wall": 1.45}, {"bays": 6, "win": 1, "bay": 1.9, "w": 0.85}, {"wall": 1.95}], "sill": 0.45, "head": 2.65, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.95, "out": 0.5, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "brick"}
+     ],
+     "E": [
+       {"kind": "blank", "n": 1, "h": 2.9, "wall": "stone"},
+       {"kind": "blank", "n": 1, "h": 3.05, "wall": "brick", "course": {"h": 0.35, "out": 0.18, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 1.3}, {"bays": 3, "win": 1, "bay": 1.5, "w": 1.0}, {"wall": 1.97}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.9}, {"bays": 2, "win": 1, "bay": 1.65, "w": 1.0}, {"wall": 0.88}, {"bays": 2, "win": 1, "bay": 1.6, "w": 1.0}, {"wall": 1.0}], "sill": 0.25, "head": 2.8, "glass": "office", "wall": "brick", "course": {"h": 0.5, "out": 0.3, "col": "trim"}},
+       {"n": 1, "h": 4.85, "row": [{"wall": 1.05}, {"bays": 2, "win": 1, "bay": 2.2, "w": 0.95}, {"wall": 1.74}, {"bays": 6, "win": 1, "bay": 2.13, "w": 0.95}, {"wall": 0.39}], "sill": 0.45, "head": 2.65, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.95, "out": 0.5, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "brick"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 15.35, "wall": "brick", "course": {"h": 0.95, "out": 0.5, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "brick"}
+     ]
+   }},
+  {"id": "east_wing", "poly": [[18.5, -13.75], [31.3, -13.75], [31.3, 0.4], [32.4, 0.4], [32.4, 6.4], [18.5, 6.4]], "y0": 0, "y1": 14.5, "wall": "brick", "roof": {"kind": "flat", "deck": 14.1},
+   "faces": {
+     "1": [
+       {"n": 1, "h": 5.95, "row": [{"wall": 6.5}, {"bays": 2, "win": 1, "bay": 1.8, "w": 1.05}, {"wall": 1.78}, {"bays": 1, "win": 1, "bay": 1.05, "w": 1.05}, {"wall": 1.22}], "sill": 0.9, "head": 3.8, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.35, "out": 0.15, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 3.5}, {"bays": 2, "win": 1, "bay": 0.8, "w": 0.5}, {"wall": 0.97}, {"bays": 3, "win": 1, "bay": 1.45, "w": 0.95}, {"wall": 0.68}, {"bays": 2, "win": 1, "bay": 1.4, "w": 0.95}, {"wall": 0.25}], "sill": 0.25, "head": 2.7, "glass": "office", "wall": "brick", "course": {"h": 0.45, "out": 0.35, "col": "trim"}},
+       {"n": 1, "h": 4.0, "row": [{"wall": 6.58}, {"bays": 3, "win": 1, "bay": 1.45, "w": 0.95}, {"wall": 1.0}, {"bays": 1, "win": 1, "bay": 0.95, "w": 0.95}, {"wall": 1.28}], "sill": 0.4, "head": 2.55, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.12, "col": "trim"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 5.95, "wall": "brick", "course": {"h": 0.35, "out": 0.18, "col": "trim"}},
+       {"n": 1, "h": 4.55, "row": [{"wall": 0.6}, {"bays": 3, "win": 1, "bay": 1.6, "w": 0.75}, {"wall": 0.6}], "sill": 0.25, "head": 2.7, "glass": "office", "wall": "brick", "course": {"h": 0.45, "out": 0.35, "col": "trim"}},
+       {"n": 1, "h": 4.0, "row": [{"wall": 0.6}, {"bays": 3, "win": 1, "bay": 1.6, "w": 0.75}, {"wall": 0.6}], "sill": 0.4, "head": 2.55, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.12, "col": "trim"}}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 10.5, "wall": "brick"},
+       {"n": 1, "h": 4.0, "row": [{"wall": 1.2}, {"bays": 3, "win": 2, "w": 0.9, "gap": 0.5}, {"wall": 1.2}], "sill": 0.6, "head": 2.6, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.12, "col": "trim"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 10.5, "wall": "brick"},
+       {"n": 1, "h": 4.0, "row": [{"wall": 1.0}, {"bays": 6, "win": 1, "w": 0.95}, {"wall": 1.0}], "sill": 0.4, "head": 2.55, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.12, "col": "trim"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 14.5, "wall": "brick"}
+     ]
+   }},
+  {"id": "low_wing", "rect": [19.9, 6.3, 31.3, 46.0], "y0": 0, "y1": 10.2, "wall": "brick", "roof": {"kind": "flat", "deck": 9.8},
+   "faces": {
+     "E": [
+       {"n": 2, "h": 4.7, "row": [{"wall": 0.3}, {"bays": 9, "win": 1, "w": 1.5}, {"wall": 0.5}], "sill": 1.0, "head": 3.4, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 0.8, "wall": "brick", "course": {"h": 0.3, "out": 0.15, "col": "trim"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 10.2, "wall": "brick"}
+     ]
+   }},
+  {"id": "tower_base", "rect": [-7.75, -36.2, 0.55, -27.9], "y0": 0, "y1": 8.35, "wall": "stone", "roof": {"kind": "flat", "deck": 8.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.35, "wall": "stone", "course": {"h": 0.25, "out": 0.08, "col": "stone"}}
+     ]
+   }},
+  {"id": "tower_shaft", "rect": [-7.3, -35.75, 0.1, -28.35], "y0": 8.35, "y1": 31.0, "wall": "brick", "roof": {"kind": "flat", "deck": 30.9},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 6.65, "wall": "brick"},
+       {"n": 3, "h": 4.0, "row": [{"wall": 1.82}, {"bays": 1, "win": 1, "bay": 0.35, "w": 0.35}, {"wall": 3.05}, {"bays": 1, "win": 1, "bay": 0.35, "w": 0.35}, {"wall": 1.83}], "sill": 0.05, "head": 1.45, "glass": "dark", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 4.0, "wall": "brick", "course": {"h": 0.35, "out": 0.1, "col": "trim"}}
+     ]
+   }},
+  {"id": "tower_corbels", "rect": [-7.48, -35.93, 0.28, -28.17], "y0": 31.0, "y1": 32.5, "wall": "trim", "roof": {"kind": "flat", "deck": 32.4}},
+  {"id": "tower_clock", "rect": [-7.65, -36.1, 0.45, -28.0], "y0": 32.5, "y1": 41.3, "wall": "brick", "roof": {"kind": "flat", "deck": 40.1},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 1.9, "wall": "brick", "course": {"h": 0.5, "out": 0.35, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 5.65, "wall": "brick", "course": {"h": 0.2, "out": 0.12, "col": "trim"}},
+       {"kind": "blank", "n": 1, "h": 1.25, "wall": "brick"}
+     ]
+   }},
+  {"id": "parapet_n", "rect": [-5.75, -36.04, -1.45, -35.65], "y0": 41.2, "y1": 42.1, "wall": "brick", "roof": {"kind": "gable", "top": 42.6, "ridge": "z", "col": "cap"}},
+  {"id": "parapet_s", "rect": [-5.75, -28.45, -1.45, -28.06], "y0": 41.2, "y1": 42.1, "wall": "brick", "roof": {"kind": "gable", "top": 42.6, "ridge": "z", "col": "cap"}},
+  {"id": "parapet_e", "rect": [0.0, -34.2, 0.39, -29.9], "y0": 41.2, "y1": 42.1, "wall": "brick", "roof": {"kind": "gable", "top": 42.6, "ridge": "x", "col": "cap"}},
+  {"id": "parapet_w", "rect": [-7.59, -34.2, -7.2, -29.9], "y0": 41.2, "y1": 42.1, "wall": "brick", "roof": {"kind": "gable", "top": 42.6, "ridge": "x", "col": "cap"}}
+ ],
+ "things": [
+  {"k": "arch", "on": ["tower_shaft", "N"], "s": 2.0, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "N"], "s": 3.7, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "N"], "s": 5.4, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "panel", "on": ["tower_clock", "N"], "s0": 0.15, "s1": 1.85, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "N"], "s0": 6.25, "s1": 7.95, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "N"], "s0": 1.95, "s1": 6.15, "y0": 38.45, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "N"], "s0": 0.0, "s1": 1.75, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "N"], "s0": 6.35, "s1": 8.1, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "clock", "on": ["tower_clock", "N"], "s": 4.05, "y": 36.35, "d": 2.75, "lit": "bulbs", "form": "wall", "col": "trim"},
+  {"k": "arch", "on": ["tower_shaft", "E"], "s": 2.0, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "E"], "s": 3.7, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "E"], "s": 5.4, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "panel", "on": ["tower_clock", "E"], "s0": 0.15, "s1": 1.85, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "E"], "s0": 6.25, "s1": 7.95, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "E"], "s0": 1.95, "s1": 6.15, "y0": 38.45, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "E"], "s0": 0.0, "s1": 1.75, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "E"], "s0": 6.35, "s1": 8.1, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "clock", "on": ["tower_clock", "E"], "s": 4.05, "y": 36.35, "d": 2.75, "lit": "bulbs", "form": "wall", "col": "trim"},
+  {"k": "arch", "on": ["tower_shaft", "S"], "s": 2.0, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "S"], "s": 3.7, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "S"], "s": 5.4, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "panel", "on": ["tower_clock", "S"], "s0": 0.15, "s1": 1.85, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "S"], "s0": 6.25, "s1": 7.95, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "S"], "s0": 1.95, "s1": 6.15, "y0": 38.45, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "S"], "s0": 0.0, "s1": 1.75, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "S"], "s0": 6.35, "s1": 8.1, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "clock", "on": ["tower_clock", "S"], "s": 4.05, "y": 36.35, "d": 2.75, "lit": "bulbs", "form": "wall", "col": "trim"},
+  {"k": "arch", "on": ["tower_shaft", "W"], "s": 2.0, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "W"], "s": 3.7, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "arch", "on": ["tower_shaft", "W"], "s": 5.4, "w": 0.75, "y0": 27.5, "y1": 29.3, "form": "round", "deep": 0.3, "col": "stone", "fill": "dark"},
+  {"k": "panel", "on": ["tower_clock", "W"], "s0": 0.15, "s1": 1.85, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "W"], "s0": 6.25, "s1": 7.95, "y0": 36.2, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "W"], "s0": 1.95, "s1": 6.15, "y0": 38.45, "y1": 39.0, "out": 0.05, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "W"], "s0": 0.0, "s1": 1.75, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "panel", "on": ["tower_clock", "W"], "s0": 6.35, "s1": 8.1, "y0": 35.9, "y1": 36.15, "out": 0.18, "col": "trim"},
+  {"k": "clock", "on": ["tower_clock", "W"], "s": 4.05, "y": 36.35, "d": 2.75, "lit": "bulbs", "form": "wall", "col": "trim"},
+  {"k": "box", "rect": [-7.65, -36.1, -6.6, -35.05], "y0": 41.2, "y1": 42.1, "col": "brick"},
+  {"k": "box", "rect": [-7.65, -29.05, -6.6, -28.0], "y0": 41.2, "y1": 42.1, "col": "brick"},
+  {"k": "box", "rect": [-0.6, -36.1, 0.45, -35.05], "y0": 41.2, "y1": 42.1, "col": "brick"},
+  {"k": "box", "rect": [-0.6, -29.05, 0.45, -28.0], "y0": 41.2, "y1": 42.1, "col": "brick"},
+  {"k": "arch", "on": ["tower_shaft", "N"], "s": 3.7, "w": 1.3, "y0": 10.2, "y1": 13.0, "form": "round", "deep": 0.4, "col": "stone", "fill": "glass"},
+  {"k": "arch", "on": ["tower_base", "N"], "s": 2.6, "w": 1.3, "y0": 0.2, "y1": 3.2, "form": "flat", "deep": 0.4, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "E"], "s": 3.85, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "E"], "s": 9.45, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "E"], "s": 13.5, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "E"], "s": 17.55, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "N"], "s": 3.2, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "N"], "s": 7.4, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["east_block", "N"], "s": 11.6, "w": 2.1, "y0": 0.2, "y1": 3.75, "form": "round", "deep": 0.6, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["west_block", "N"], "s": 4.9, "w": 3.0, "y0": 0.2, "y1": 4.4, "form": "round", "deep": 0.5, "col": "brick", "fill": "door"},
+  {"k": "arch", "on": ["east_wing", "3"], "s": 1.6, "w": 1.5, "y0": 0.2, "y1": 3.6, "form": "round", "deep": 0.4, "col": "brick", "fill": "door"},
+  {"k": "arch", "on": ["centre", "N"], "s": 4.2, "w": 2.4, "y0": 0.1, "y1": 3.1, "form": "flat", "deep": 0.3, "col": "brick", "fill": "door"},
+  {"k": "arch", "on": ["centre", "N"], "s": 8.6, "w": 2.4, "y0": 0.1, "y1": 3.1, "form": "flat", "deep": 0.3, "col": "brick", "fill": "door"},
+  {"k": "arch", "on": ["centre", "N"], "s": 13.0, "w": 2.4, "y0": 0.1, "y1": 3.1, "form": "flat", "deep": 0.3, "col": "brick", "fill": "door"},
+  {"k": "platform_canopy", "rect": [-19.0, -39.6, 17.5, -32.8], "y": 4.2, "rise": 0.9, "col": "iron", "posts": 10},
+  {"k": "platform_canopy", "rect": [17.6, -39.6, 31.0, -34.2], "y": 4.2, "rise": 0.8, "col": "iron", "posts": 4},
+  {"k": "flagpole", "x": -3.6, "z": -32.0, "y": 40.0, "h": 14.0, "col": "white"}
+ ],
+ "description": "The oldest of Chicago's six great stations, built in 1883-85 by Cyrus Eidlitz in dark red brick, terra cotta and rough granite: a long three-storey front on Polk Street, heavier corner blocks, and a clock tower standing at the foot of Dearborn Street. A fire in 1922 took its steep roofs, and it was finished off flat, the tower with a plain gabled parapet. The Santa Fe, Wabash, Monon, Erie, Grand Trunk and Chicago & Eastern Illinois ran from here.",
+ "sources": [
+  "https://www.flickr.com/photos/34893859@N05/7982810849 (UIC Library, before the renovation, from Polk and Federal Streets, squared: all levels of the tower, west block, canopy, flagpole, sooty colours)",
+  "https://www.flickr.com/photos/79909244@N00/80694352 (Polk Street front, squared: windows, courses)",
+  "https://www.flickr.com/photos/7156765@N05/6674049999 (east side on Plymouth Court, squared: four stone arches, windows, pavilion, low wing)",
+  "https://www.flickr.com/photos/8944614@N02/3234366531 (top of the tower close up, squared: dials, parapet, corbels)",
+  "https://www.flickr.com/photos/65513641@N06/24267370292 (front from the north-east, tower base)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/DearbornStationNrNom.pdf (history, fire of 1922, flat roofs and third storey of the centre, canopy lengthened, entrance altered in 1946)",
+  "https://en.wikipedia.org/wiki/Dearborn_Station",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022, air photographs of 1938 and 1998"
+ ],
+ "measured": [
+  "tower deck 40.1 m, its parapet to 42.6 m; roofs 14.1 m (centre), 15.0-15.2 m (blocks), 14.2 m (east wing), 9.8 m (low wing) over the sidewalk; parapets 14.4 and 15.75 m (lidar)",
+  "front 64.8 m, tower 8.1 m square at the clocks, standing 3.4 m out of the front (lidar, today's map)",
+  "tower levels squared from a photograph: stone base 8.35 m, slits at 15, 19 and 23 m, three arched windows a side 27.5-29.3 m, corbels 31.0-32.5 m, ledge 34.4 m, dials 2.75 m across with their middle at 36.35 m",
+  "courses of the front at 5.95 and 10.5 m; every window of the Polk Street front and of the east side counted and placed on squared photographs",
+  "low wing running to 46 m south of the middle of today's outline (air photograph of 1938; today it ends at 34 m)"
+ ],
+ "estimated": [
+  "shaft of the tower 7.4 m square: on two photographs it stands back 0.3-0.5 m from the clock storey",
+  "canopy: from 19 m west to the east block, to 7 m out from the wall, eaves 4.2 m",
+  "flagpole: goes out of the photograph's top at 51 m; 14 m taken"
+ ],
+ "assumed": [
+  "canopy and flagpole of the 1970s photograph already there in 1950",
+  "second half of the west front and the back walls over the train shed: windows by rule",
+  "three arches on the east block's north front, hidden by the canopy on every picture (the nomination names them)",
+  "entrance doors of 1946 under the canopy",
+  "dials lit at night"
+ ],
+ "since_1950": "the shopping gallery behind the head house on the site of the train shed, two glazed shop fronts and short canopies on Polk Street, DEARBORN STATION in letters on the tower, houses on the east wing's roof",
+ "later": [
+  118075730,
+  148882916,
+  150182919,
+  148882915,
+  148294250,
+  148261319,
+  148261331,
+  148294266,
+  148521982,
+  148521975,
+  149372335,
+  149372396
+ ],
+ "seen": "the clock tower over the low buildings of State Street and the east side on Plymouth Court, from the track 195 m to the east",
+ "special": [
+  "the game's train shed landmark (centre 41.871, -87.6291, 50 m wide) reaches about 7 m into the east wing and the low wing and starts some 20 m south of the head house's back wall; on the air photograph of 1938 the shed seems to begin right at that wall and to lie between Federal Street and the wing, about x -32 to +18 in this file's frame",
+  "more freight sheds stood south of the low wing along Plymouth Court, to about 100 m from the origin (1938): not in this file",
+  "the corbels under the clock storey flare out in a slope with small arches: given as two steps",
+  "gargoyles at the clock storey's corners, the ring moulding round the dials and the thin dark bands in the brick are left out",
+  "the signs on the front about 1950 are not known and are left out"
+ ]
+}

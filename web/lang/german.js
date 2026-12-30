@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Grafikqualität: {level}. Die Szene ist neu aufgebaut.",
   "set.beam_own": "Realistische Scheinwerfer – dein Zug",
   "set.beam_others": "Realistische Scheinwerfer – andere Züge",
+  "set.smoke": "Rauch aus Schornsteinen",
   "set.audio": "Audio",
   "set.sound": "Ton",
   "set.music": "Menümusik",

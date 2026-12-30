@@ -1,0 +1,227 @@
+{
+ "name": "St. Mary's Church, Evanston",
+ "centre_offset_m": [
+  0.0,
+  0.0
+ ],
+ "front": 0.0,
+ "style": "gothic",
+ "body": {
+  "L": 41.4,
+  "W": 16.7,
+  "eave": 6.7,
+  "rise": 11.1,
+  "nave_w": 16.7,
+  "clerestory": 0
+ },
+ "towers": [
+  {
+   "at": [
+    19.6,
+    -7.1
+   ],
+   "w": 4.9,
+   "stages": [
+    {
+     "h": 7.4,
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 3.1,
+     "w": 4.1,
+     "plan": "octagon",
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "corner": "none",
+     "crown": "string"
+    },
+    {
+     "h": 3.3,
+     "w": 3.9,
+     "plan": "octagon",
+     "face": "open",
+     "n": 1,
+     "corner": "none",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 12.0,
+    "w": 4.4,
+    "cross": 2.4
+   }
+  },
+  {
+   "at": [
+    19.6,
+    7.3
+   ],
+   "w": 4.9,
+   "stages": [
+    {
+     "h": 7.4,
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "corner": "buttress",
+     "crown": "string"
+    },
+    {
+     "h": 3.1,
+     "w": 4.1,
+     "plan": "octagon",
+     "face": "slits",
+     "n": 1,
+     "a": 1,
+     "corner": "none",
+     "crown": "string"
+    },
+    {
+     "h": 3.3,
+     "w": 3.9,
+     "plan": "octagon",
+     "face": "open",
+     "n": 1,
+     "corner": "none",
+     "crown": "cornice"
+    }
+   ],
+   "top": {
+    "kind": "spire",
+    "h": 12.0,
+    "w": 4.4,
+    "cross": 2.4
+   }
+  }
+ ],
+ "transept": {
+  "u": -14.7,
+  "span": 11.4,
+  "depth": 2.9,
+  "window_w": 1.0,
+  "eave": 8.0,
+  "rise": 5.8
+ },
+ "facade": {
+  "h": 6.9,
+  "gable": 11.2,
+  "rose_r": 2.6,
+  "rose_y": 9.0,
+  "portals": 1,
+  "portico": 0,
+  "niche": true
+ },
+ "windows": {
+  "bays": 6,
+  "w": 1.5,
+  "h": 3.6,
+  "sill": 1.9,
+  "lights": 2,
+  "arch": "pointed"
+ },
+ "belfry_m": 11.5,
+ "colours": {
+  "walls": [
+   0.58,
+   0.52,
+   0.43
+  ],
+  "trim": [
+   0.63,
+   0.58,
+   0.49
+  ],
+  "roof": [
+   0.22,
+   0.22,
+   0.23
+  ],
+  "top": [
+   0.2,
+   0.2,
+   0.21
+  ],
+  "inside_walls": [
+   0.82,
+   0.72,
+   0.48
+  ],
+  "ceiling": [
+   0.8,
+   0.68,
+   0.42
+  ],
+  "floor": [
+   0.4,
+   0.27,
+   0.18
+  ]
+ },
+ "interior": "open",
+ "altar": "gothic",
+ "glass": "munich",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+  "https://www.flickr.com/photos/frackers23/524296441 (the west side) and /525933577 (the west tower close to)",
+  "https://www.flickr.com/photos/rbassman/507093095 and /504107176 (the front by night)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "OpenStreetMap way 153950214"
+ ],
+ "later": [
+  168838784
+ ],
+ "notes": "The spires flare at the foot and have a rib of green copper on each of their eight edges, and a copper cross 2.4 m high. Two small gabled dormers of stone stand on each side wall (8 m and 16 m behind the front), 3.4 m wide, to 10 m, a stone cross on each. The front gable has a coping and a statue in a niche over the rose.",
+ "special": [
+  "the west transept stands out 2.4 m, the east one 4.1 m; one depth is given for both",
+  "a flat-roofed link (8 m high) and the hipped limestone rectory (x -11.5..4.5, z 31.5..44 of the lidar frame, ridge 15.9 m) stand behind it to the south"
+ ],
+ "record": {
+  "slug": "st_marys_evanston",
+  "class": "stand-in",
+  "name": "St. Mary's Church, Evanston",
+  "name_today": "Saint Mary's Catholic Church",
+  "address": "1012 Lake Street, at Oak Avenue, Evanston",
+  "lat": 42.043826,
+  "lon": -87.68662,
+  "coord_basis": "the middle of the church's roof on the 2022 lidar surface; OpenStreetMap way 153950214",
+  "year": 1892,
+  "demolished": null,
+  "storeys": 1,
+  "height_m": 28.2,
+  "description": "A Catholic church of 1892 in rock-faced buff limestone: one great steep roof of black slate, a gabled front on Lake Street with a rose window, and at its corners twin eight-sided belfries under slender black spires with ribs and crosses of green copper, 28 m high. Low gabled transepts stand near its south end.",
+  "sources": [
+   "Cook County lidar surface 2022 (IL_Cook_DSM_2022)",
+   "https://www.flickr.com/photos/frackers23/524296441 (the west side) and /525933577 (the west tower close to)",
+   "https://www.flickr.com/photos/rbassman/507093095 and /504107176 (the front by night)",
+   "1938-39 air photograph (IL_Cook_1938_39)",
+   "OpenStreetMap way 153950214"
+  ],
+  "measured": [
+   "the body 41.4 x 16.7 m, eaves 6.7 m, ridge 17.8 m, slope 53 degrees; towers 14.4 m apart, spires with their crosses 27.7-28.2 m; transepts 11.4 m wide, ridge 13.8 m, standing out 2.4 m on the west and 4.1 m on the east; two gabled dormers a side, 10 m (lidar)",
+   "the towers from the photographs of the west side, scaled on the ridge: square base to 7.4 m, eight-sided from there, belfry 10.5-13.8 m, spire 4.4 m across at its eaves, tip 25.8 m",
+   "counted: six pointed windows between buttresses on the side of the nave, two narrow ones in the transept, one arch on each face of the belfry"
+  ],
+  "estimated": [
+   "the rose: 5.2 m across, its middle 9 m up (night photograph)"
+  ],
+  "assumed": [
+   "one wide portal: trees hide the door in every photograph found"
+  ],
+  "since_1950": "nothing on the church",
+  "later": [
+   168838784
+  ],
+  "seen": "its two spires from the 'L', 340 m to the west of the track, over the roofs",
+  "special": [
+   "a big three-storey building (20-23 x 42 m, its roof to about 23 m by its shadow) stood 25 m east of it, between it and the 'L', on the 1938 air photograph; the 1953 USGS sheet, which draws churches and schools here, does not have it, so it is taken as gone by 1950 and left out"
+  ]
+ },
+ "slug": "st_marys_evanston",
+ "made_by": "A"
+}

@@ -1,0 +1,77 @@
+{
+ "slug": "first_presbyterian_evanston_rear",
+ "class": "detailed",
+ "part_of": "first_presbyterian_evanston",
+ "name": "First Presbyterian Church, rear block",
+ "name_today": "First Presbyterian Church of Evanston",
+ "address": "Lake Street, Evanston",
+ "lat": 42.04387,
+ "lon": -87.6801,
+ "turn": -0.5,
+ "coord_basis": "the middle of the church's roof on the 2022 lidar surface; OpenStreetMap way 153950213",
+ "year": 1895,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 18.0,
+ "colours": {"stone": [0.57, 0.51, 0.41], "tile": [0.47, 0.24, 0.18], "trim": [0.6, 0.55, 0.46], "copper": [0.36, 0.48, 0.42]},
+ "masses": [
+  {
+   "id": "block",
+   "rect": [16.5, -11.0, 34.6, 16.6],
+   "y0": 0,
+   "y1": 10.9,
+   "wall": "stone",
+   "roof": {"kind": "hip", "top": 17.4, "ridge": "z", "over": 0.5, "col": "tile"},
+   "faces": {
+    "N": [
+     {
+      "n": 1,
+      "h": 5.6,
+      "row": [{"wall": 2.0}, {"bays": 1, "bay": 2.8, "win": 2}, {"wall": 1.9}, {"bays": 1, "bay": 2.7, "win": 2}, {"wall": 5.1}, {"bays": 1, "bay": 1.3, "win": 1}, {"wall": 2.3}],
+      "w": 1.1,
+      "gap": 0.55,
+      "sill": 0.9,
+      "head": 3.7,
+      "rec": 0.3,
+      "glass": "hall"
+     },
+     {
+      "n": 1,
+      "h": 5.3,
+      "row": [{"wall": 2.0}, {"bays": 1, "bay": 2.8, "win": 2}, {"wall": 1.9}, {"bays": 1, "bay": 2.7, "win": 2}, {"wall": 1.9}, {"bays": 1, "bay": 2.7, "win": 2}, {"wall": 4.1}],
+      "w": 1.1,
+      "gap": 0.55,
+      "sill": 0.9,
+      "head": 3.9,
+      "arch": "round",
+      "rec": 0.3,
+      "glass": "hall"
+     }
+    ],
+    "E": [
+     {"n": 1, "h": 5.6, "row": [{"bays": 6, "win": 2}], "w": 1.1, "gap": 0.55, "sill": 0.9, "head": 3.7, "rec": 0.3, "glass": "hall"},
+     {"n": 1, "h": 5.3, "row": [{"bays": 6, "win": 2}], "w": 1.1, "gap": 0.55, "sill": 0.9, "head": 3.9, "arch": "round", "rec": 0.3, "glass": "hall"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 10.9}]
+   }
+  }
+ ],
+ "things": [{"k": "arch", "on": ["block", "N"], "s": 12.0, "w": 1.9, "y0": 0.4, "y1": 3.7, "form": "round", "deep": 0.5, "col": "trim", "fill": "door"}, {"k": "box", "rect": [19.5, 1.2, 20.9, 4.6], "y0": 13.5, "y1": 17.9, "col": "stone"}],
+ "description": "The two-storey block across the church's back end on Lake Street, of the same rock-faced buff limestone under a hipped red-tile roof as high as the church's own: pairs of round-headed windows above, square-headed below, and an arched side door.",
+ "sources": [
+  "Cook County lidar surface 2022 (IL_Cook_DSM_2022, IL_Cook_DTM_2022)",
+  "https://www.flickr.com/photos/brulelaker/48080030001 (the tower from the north-west corner)",
+  "https://www.flickr.com/photos/mbernero/43388449752 and /42720308144 (tower, transept and porch from the north-west)",
+  "https://www.flickr.com/photos/fabbui/37597559515 (the front at night, from the south-west)",
+  "https://www.flickr.com/photos/hinnosaar/3499327382 (the Lake Street side from the park)",
+  "https://www.flickr.com/photos/rbassman/312276110 (the parish house's bay window)",
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "OpenStreetMap way 153950213"
+ ],
+ "measured": ["18.1 x 27.6 m, eaves 10.9 m, ridge 17.4 m from z -4 to 10, chimney 17.9 m (lidar)", "the north face's windows counted on the photograph from the park (3499327382): pairs, 1.1 m wide, sills 0.9 and 6.5 m, heads 3.7 and 9.5 m"],
+ "estimated": ["the upper windows over the door, behind a tree on the photograph"],
+ "assumed": ["the alley side's windows, by rule as the north's"],
+ "since_1950": "nothing",
+ "seen": "from the 'L' only its roof, over the church's",
+ "special": ["a part of the church first_presbyterian_evanston (its .church.json); this file's origin is its own"]
+}

@@ -1,0 +1,96 @@
+{
+ "slug": "wabash_works_40th_street",
+ "class": "stand-in",
+ "name": "Works, Wabash Avenue at 40th Street",
+ "name_today": "gone",
+ "address": "about 4013-4031 South Wabash Avenue, east side, south of 40th Street",
+ "lat": 41.821242,
+ "lon": -87.624339,
+ "turn": 0.5,
+ "coord_basis": "Cook County air photograph of 1938-39, moved to fit the map (outline of the scan)",
+ "year": null,
+ "demolished": "after 1939 and before 2005",
+ "storeys": 1,
+ "height_m": 12.8,
+ "colours": {"brick": [0.43, 0.28, 0.22], "common": [0.46, 0.385, 0.31], "felt": [0.4, 0.39, 0.37], "iron": [0.3, 0.3, 0.29]},
+ "masses": [
+  {"id": "hall_north", "rect": [-25.2, -26.2, 24.4, 3.6], "y0": 0, "y1": 7.4, "wall": "common", "roof": {"kind": "barrel", "ridge": "x", "top": 11.2, "col": "felt"},
+   "faces": {
+     "W": [
+       {"n": 1, "h": 7.4, "row": [{"wall": 0.8}, {"bays": 5, "win": 1, "pier": 1.2}, {"wall": 0.8}], "sill": 1.4, "head": 5.6, "rec": 0.2, "glass": "loft", "wall": "brick"}
+     ],
+     "E": [
+       {"n": 1, "h": 7.4, "row": [{"wall": 0.8}, {"bays": 5, "win": 1, "pier": 1.2}, {"wall": 0.8}], "sill": 1.4, "head": 5.6, "rec": 0.2, "glass": "loft", "wall": "brick"}
+     ],
+     "N": [
+       {"n": 1, "h": 7.4, "row": [{"wall": 0.8}, {"bays": 9, "win": 1, "pier": 1.3}, {"wall": 0.8}], "sill": 2.2, "head": 5.8, "rec": 0.2, "glass": "loft", "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 7.4, "wall": "common"}
+     ]
+   }},
+  {"id": "hall_south", "rect": [-25.2, 3.7, 24.4, 26.2], "y0": 0, "y1": 7.4, "wall": "common", "roof": {"kind": "barrel", "ridge": "x", "top": 10.4, "col": "felt"},
+   "faces": {
+     "W": [
+       {"n": 1, "h": 7.4, "row": [{"wall": 0.8}, {"bays": 4, "win": 1, "pier": 1.2}, {"wall": 0.8}], "sill": 1.4, "head": 5.6, "rec": 0.2, "glass": "loft", "wall": "brick"}
+     ],
+     "E": [
+       {"n": 1, "h": 7.4, "row": [{"wall": 0.8}, {"bays": 4, "win": 1, "pier": 1.2}, {"wall": 0.8}], "sill": 1.4, "head": 5.6, "rec": 0.2, "glass": "loft", "wall": "brick"}
+     ],
+     "S": [
+       {"n": 1, "h": 7.4, "row": [{"wall": 0.8}, {"bays": 9, "win": 1, "pier": 1.3}, {"wall": 0.8}], "sill": 2.2, "head": 5.8, "rec": 0.2, "glass": "loft", "wall": "common"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 7.4, "wall": "common"}
+     ]
+   }},
+  {"id": "monitor_north", "rect": [-14.3, -15.4, 14.7, -7.2], "y0": 10.2, "y1": 12.8, "wall": "iron", "roof": {"kind": "flat", "deck": 12.7, "col": "felt"},
+   "faces": {
+     "N": [
+       {"n": 1, "h": 2.6, "row": [{"bays": 12, "win": 1, "pier": 0.35}], "sill": 0.8, "head": 2.2, "rec": 0.1, "glass": "loft", "wall": "iron"}
+     ],
+     "S": [
+       {"n": 1, "h": 2.6, "row": [{"bays": 12, "win": 1, "pier": 0.35}], "sill": 0.8, "head": 2.2, "rec": 0.1, "glass": "loft", "wall": "iron"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 2.6, "wall": "iron"}
+     ]
+   }},
+  {"id": "monitor_south", "rect": [-14.3, 13.2, 14.7, 16.8], "y0": 9.6, "y1": 11.9, "wall": "iron", "roof": {"kind": "flat", "deck": 11.8, "col": "felt"},
+   "faces": {
+     "N": [
+       {"n": 1, "h": 2.6, "row": [{"bays": 12, "win": 1, "pier": 0.35}], "sill": 0.8, "head": 2.2, "rec": 0.1, "glass": "loft", "wall": "iron"}
+     ],
+     "S": [
+       {"n": 1, "h": 2.6, "row": [{"bays": 12, "win": 1, "pier": 0.35}], "sill": 0.8, "head": 2.2, "rec": 0.1, "glass": "loft", "wall": "iron"}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 2.3, "wall": "iron"}
+     ]
+   }}
+ ],
+ "things": [],
+ "description": "Two long vaulted halls side by side between Wabash Avenue and the alley, a works or a big garage, each under a bowstring roof with a glazed monitor on its crown: from the curve at 40th Street their light and dark bands show over the low buildings along the 'L'.",
+ "sources": [
+  "Cook County air photographs of 1938-39, Illinois State Geological Survey, IL_Cook_1938_39 (the only picture of it found: outline, roof, shadows)"
+ ],
+ "measured": [
+  "outline 49.6 x 52.4 m; two roofs, 30 and 22.5 m across, each growing lighter from its north edge to its south edge, as a vault does; a dark bar 29 m long near the crown of each (air photograph)"
+ ],
+ "estimated": [
+  "7 to 8 m to the eaves by the shadow of 12 to 13 m; crowns by the usual rise of a bowstring truss, a seventh of the span"
+ ],
+ "assumed": [
+  "that it still stood in 1950",
+  "the monitors on the crowns (from the dark bars)",
+  "brick walls, windows and their number, doors",
+  "colours",
+  "name, firm and trade: not found"
+ ],
+ "since_1950": "cleared before 2005; an empty lot",
+ "later": [],
+ "seen": "the roofs and the north wall from the curve at 40th Street, 31 m south of the line, over low buildings",
+ "special": [
+  "a slender stack about 20 m high seems to stand 6 to 9 m behind the south wall, by a thread of shadow across the southern roof; it is left out"
+ ]
+}

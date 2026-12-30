@@ -1,0 +1,266 @@
+{
+ "slug": "trustees_system_service",
+ "class": "detailed",
+ "name": "Corn Products Building (Trustees System Service Building)",
+ "name_today": "Century Tower, 182 West Lake Street",
+ "address": "201 North Wells Street, north-east corner of Lake Street",
+ "lat": 41.8860542,
+ "lon": -87.6336602,
+ "turn": 0.53,
+ "coord_basis": "OpenStreetMap way 124873936: the middle of today's outline (24.66 by 45.55 m)",
+ "year": 1930,
+ "demolished": null,
+ "storeys": 28,
+ "height_m": 119.8,
+ "colours": {"limestone": [0.62, 0.57, 0.46], "brick_low": [0.35, 0.22, 0.19], "brick_mid": [0.44, 0.29, 0.22], "brick_up": [0.51, 0.35, 0.25], "brick_top": [0.61, 0.5, 0.34], "terra": [0.66, 0.6, 0.47], "common": [0.44, 0.35, 0.26], "bronze": [0.24, 0.2, 0.14]},
+ "masses": [
+  {"id": "main", "poly": [[-12.2, -22.77], [4.2, -22.77], [4.2, -4.5], [12.2, -4.5], [12.3, 22.77], [-12.3, 22.77]], "y0": 0, "y1": 72.6, "wall": "brick_up", "roof": {"kind": "flat", "deck": 71.6},
+   "faces": {
+     "5": [
+       {"kind": "shops", "n": 1, "h": 6.1, "row": [{"bays": 7, "bay": 5.3}, {"bays": 1, "bay": 8.4}], "door": [4], "sill": 0.6, "head": 4.6, "wall": "limestone", "pier": 1.1},
+       {"n": 1, "h": 4.0, "row": [{"bays": 4, "bay": 5.3, "win": 2, "w": 1.7, "gap": 0.5}, {"bays": 1, "bay": 5.3, "win": 0}, {"bays": 2, "bay": 5.3, "win": 2, "w": 1.7, "gap": 0.5}, {"bays": 1, "bay": 8.4, "win": 3, "w": 1.45, "gap": 0.6}], "sill": 0.5, "head": 3.4, "rec": 0.4, "wall": "limestone", "span": "terra", "glass": "office"},
+       {"n": 1, "h": 3.5, "row": [{"bays": 4, "bay": 5.3, "win": 2, "w": 1.7, "gap": 0.5}, {"bays": 1, "bay": 5.3, "win": 0}, {"bays": 2, "bay": 5.3, "win": 2, "w": 1.7, "gap": 0.5}, {"bays": 1, "bay": 8.4, "win": 3, "w": 1.45, "gap": 0.6}], "sill": 0.85, "head": 2.8, "rec": 0.4, "wall": "limestone", "glass": "office"},
+       {"n": 1, "h": 4.5, "row": [{"bays": 7, "bay": 5.3, "win": 2, "w": 1.25, "gap": 1.1}, {"bays": 1, "bay": 8.4, "win": 3, "w": 1.25, "gap": 1.0}], "sill": 0.9, "head": 2.75, "rec": 0.3, "wall": "limestone", "glass": "office", "course": {"h": 0.8, "out": 0.25, "col": "limestone"}},
+       {"n": 4, "h": 3.375, "row": [{"wall": 0.9}, {"bays": 17, "win": 1, "w": 1.36, "bay": 2.61}, {"wall": 0.23}], "sill": 0.1, "head": 2.0, "rec": 0.35, "wall": "brick_low", "span": "terra", "piers": {"out": 0.2, "w": 1.0, "col": "brick_low"}, "glass": "office", "course": {"h": 0.6, "out": 0.25, "col": "terra"}},
+       {"n": 5, "h": 3.355, "row": [{"wall": 0.9}, {"bays": 17, "win": 1, "w": 1.36, "bay": 2.61}, {"wall": 0.23}], "sill": 0.3, "head": 2.2, "rec": 0.3, "wall": "brick_mid", "span": "brick_low", "piers": {"out": 0.15, "w": 1.0, "col": "brick_mid"}, "glass": "office"},
+       {"n": 4, "h": 3.355, "row": [{"wall": 0.9}, {"bays": 17, "win": 1, "w": 1.36, "bay": 2.61}, {"wall": 0.23}], "sill": 0.3, "head": 2.2, "rec": 0.3, "wall": "brick_up", "span": "brick_mid", "piers": {"out": 0.15, "w": 1.0, "col": "brick_up"}, "glass": "office"},
+       {"n": 3, "h": 3.355, "row": [{"wall": 0.9}, {"bays": 17, "win": 1, "w": 1.36, "bay": 2.61}, {"wall": 0.23}], "sill": 0.3, "head": 2.2, "rec": 0.55, "wall": "brick_up", "span": "brick_mid", "piers": {"out": 0.3, "w": 1.0, "col": "brick_up"}, "glass": "office"}
+     ],
+     "4": [
+       {"kind": "shops", "n": 1, "h": 6.1, "row": [{"bays": 3}], "door": [1, 2], "sill": 0.6, "head": 4.6, "wall": "limestone", "pier": 2.6},
+       {"n": 1, "h": 4.0, "row": [{"bays": 1, "win": 3, "w": 1.45, "gap": 0.6}, {"bays": 1, "win": 0}, {"bays": 1, "win": 3, "w": 1.45, "gap": 0.6}], "sill": 0.5, "head": 3.4, "rec": 0.4, "wall": "limestone", "span": "terra", "glass": "office"},
+       {"n": 1, "h": 3.5, "row": [{"bays": 1, "win": 3, "w": 1.45, "gap": 0.6}, {"bays": 1, "win": 3, "w": 1.25, "gap": 1.0}, {"bays": 1, "win": 3, "w": 1.45, "gap": 0.6}], "sill": 0.85, "head": 2.8, "rec": 0.4, "wall": "limestone", "glass": "office"},
+       {"n": 1, "h": 4.5, "row": [{"bays": 3, "win": 3, "w": 1.25, "gap": 1.0}], "sill": 0.9, "head": 2.75, "rec": 0.3, "wall": "limestone", "glass": "office", "course": {"h": 0.8, "out": 0.25, "col": "limestone"}},
+       {"n": 4, "h": 3.375, "row": [{"wall": 0.6}, {"bays": 9, "win": 1, "w": 1.36}, {"wall": 0.6}], "sill": 0.1, "head": 2.0, "rec": 0.35, "wall": "brick_low", "span": "terra", "piers": {"out": 0.2, "w": 1.0, "col": "brick_low"}, "glass": "office", "course": {"h": 0.6, "out": 0.25, "col": "terra"}},
+       {"n": 5, "h": 3.355, "row": [{"wall": 0.6}, {"bays": 9, "win": 1, "w": 1.36}, {"wall": 0.6}], "sill": 0.3, "head": 2.2, "rec": 0.3, "wall": "brick_mid", "span": "brick_low", "piers": {"out": 0.15, "w": 1.0, "col": "brick_mid"}, "glass": "office"},
+       {"n": 4, "h": 3.355, "row": [{"wall": 0.6}, {"bays": 9, "win": 1, "w": 1.36}, {"wall": 0.6}], "sill": 0.3, "head": 2.2, "rec": 0.3, "wall": "brick_up", "span": "brick_mid", "piers": {"out": 0.15, "w": 1.0, "col": "brick_up"}, "glass": "office"},
+       {"n": 3, "h": 3.355, "row": [{"wall": 0.6}, {"bays": 9, "win": 1, "w": 1.36}, {"wall": 0.6}], "sill": 0.3, "head": 2.2, "rec": 0.55, "wall": "brick_up", "span": "brick_mid", "piers": {"out": 0.3, "w": 1.0, "col": "brick_up"}, "glass": "office"}
+     ],
+     "0": [
+       {"kind": "blank", "n": 1, "h": 10.1, "wall": "common"},
+       {"n": 2, "h": 4.0, "row": [{"wall": 0.3}, {"bays": 6, "win": 1, "w": 1.4}, {"wall": 0.8}], "sill": 0.8, "head": 2.8, "wall": "brick_low"},
+       {"n": 4, "h": 3.375, "row": [{"wall": 0.3}, {"bays": 6, "win": 1, "w": 1.4}, {"wall": 0.8}], "sill": 0.1, "head": 2.0, "wall": "brick_low"},
+       {"n": 5, "h": 3.355, "row": [{"wall": 0.3}, {"bays": 6, "win": 1, "w": 1.4}, {"wall": 0.8}], "sill": 0.3, "head": 2.2, "wall": "brick_mid"},
+       {"n": 7, "h": 3.355, "row": [{"wall": 0.3}, {"bays": 6, "win": 1, "w": 1.4}, {"wall": 0.8}], "sill": 0.3, "head": 2.2, "wall": "brick_up"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 10.1, "wall": "common"},
+       {"n": 18, "h": 3.43, "row": [{"bays": 7, "win": 1, "w": 1.4}], "sill": 0.5, "head": 2.4, "wall": "common"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 10.1, "wall": "common"},
+       {"n": 18, "h": 3.43, "row": [{"bays": 3, "win": 1, "w": 1.4}], "sill": 0.5, "head": 2.4, "wall": "common"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 58.45, "wall": "common"},
+       {"n": 4, "h": 3.355, "row": [{"wall": 1.7}, {"bays": 2, "win": 1, "w": 1.3, "bay": 3.5}, {"wall": 18.5}], "sill": 0.3, "head": 2.2, "wall": "common"}
+     ]
+   }},
+  {"id": "court_base", "rect": [4.2, -22.67, 12.2, -4.5], "y0": 0, "y1": 10.2, "wall": "common", "roof": {"kind": "flat", "deck": 9.6},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 10.2, "wall": "common"}
+     ]
+   }},
+  {"id": "upper_north", "poly": [[-8.2, -22.67], [4.1, -22.67], [4.1, -4.6], [9.0, -4.6], [9.0, 0.5], [-8.2, 0.5]], "y0": 71.6, "y1": 79.9, "wall": "brick_up", "roof": {"kind": "flat", "deck": 79.0},
+   "faces": {
+     "W": [
+       {"n": 2, "h": 3.4, "row": [{"wall": 0.8}, {"bays": 8, "win": 1, "w": 1.36, "bay": 2.61}, {"wall": 1.4}], "sill": 0.5, "head": 2.4, "wall": "brick_up"}
+     ],
+     "0": [
+       {"n": 2, "h": 3.4, "row": [{"bays": 4, "win": 1, "w": 1.4}], "sill": 0.5, "head": 2.4, "wall": "brick_up"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 8.3}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 8.3}
+     ],
+     "1": [
+       {"n": 2, "h": 3.4, "row": [{"bays": 6, "win": 1, "w": 1.4}], "sill": 0.5, "head": 2.4, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 8.3}
+     ]
+   }},
+  {"id": "lifts_north", "rect": [1.0, -17.8, 3.3, -7.6], "y0": 79.0, "y1": 82.9, "wall": "common", "roof": {"kind": "flat", "deck": 82.7}},
+  {"id": "mid_south", "rect": [-6.85, 16.9, 7.15, 22.67], "y0": 71.6, "y1": 76.4, "wall": "brick_up", "roof": {"kind": "flat", "deck": 75.0},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 3.4, "row": [{"wall": 0.45}, {"bays": 5, "win": 1, "w": 1.36}, {"wall": 0.45}], "sill": 0.6, "head": 2.6, "rec": 0.4, "wall": "brick_up", "span": "terra", "piers": {"out": 0.2, "w": 1.0, "col": "brick_up"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.8}
+     ]
+   }},
+  {"id": "mid_west", "rect": [-12.1, 0.5, -7.8, 17.0], "y0": 71.6, "y1": 76.2, "wall": "brick_up", "roof": {"kind": "flat", "deck": 75.0},
+   "faces": {
+     "W": [
+       {"n": 1, "h": 3.4, "row": [{"wall": 0.3}, {"bays": 6, "win": 1, "w": 1.36}, {"wall": 0.3}], "sill": 0.6, "head": 2.6, "rec": 0.4, "wall": "brick_up", "span": "terra", "piers": {"out": 0.2, "w": 1.0, "col": "brick_up"}}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.6}
+     ]
+   }},
+  {"id": "mid_east", "rect": [8.0, 2.9, 12.1, 14.2], "y0": 71.6, "y1": 79.0, "wall": "common", "roof": {"kind": "flat", "deck": 78.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.4}
+     ]
+   }},
+  {"id": "mid_east_n", "rect": [8.9, -4.4, 12.1, 2.9], "y0": 71.6, "y1": 77.0, "wall": "common", "roof": {"kind": "flat", "deck": 76.3},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 5.4}
+     ]
+   }},
+  {"id": "mid_east_s", "rect": [8.0, 14.2, 12.1, 17.1], "y0": 71.6, "y1": 75.7, "wall": "common", "roof": {"kind": "flat", "deck": 74.9},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 4.1}
+     ]
+   }},
+  {"id": "tower", "rect": [-7.85, 0.45, 8.05, 17.1], "y0": 71.6, "y1": 103.5, "wall": "brick_top", "roof": {"kind": "flat", "deck": 103.2}, "cornice": {"h": 1.0, "out": 0.15, "col": "terra"},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 4.95, "wall": "brick_top"},
+       {"n": 7, "h": 3.2, "row": [{"wall": 1.2}, {"bays": 5, "win": 1, "w": 1.45}, {"wall": 1.4}], "sill": 0.35, "head": 2.35, "rec": 0.3, "wall": "brick_top", "piers": {"out": 0.12, "w": 0.9, "col": "brick_top"}, "glass": "office"}
+     ],
+     "N": "=S",
+     "W": [
+       {"kind": "blank", "n": 1, "h": 4.95, "wall": "brick_top"},
+       {"n": 7, "h": 3.2, "row": [{"wall": 0.35}, {"bays": 6, "win": 1, "w": 1.4}, {"wall": 0.35}], "sill": 0.35, "head": 2.35, "rec": 0.3, "wall": "brick_top", "piers": {"out": 0.12, "w": 0.9, "col": "brick_top"}, "glass": "office"}
+     ],
+     "E": [
+       {"kind": "blank", "n": 1, "h": 4.95, "wall": "brick_top"},
+       {"n": 7, "h": 3.2, "row": [{"wall": 0.35}, {"bays": 2, "win": 1, "w": 1.4}, {"bays": 2, "win": 0}, {"bays": 2, "win": 1, "w": 1.4}, {"wall": 0.35}], "sill": 0.35, "head": 2.35, "rec": 0.3, "wall": "brick_top", "piers": {"out": 0.12, "w": 0.9, "col": "brick_top"}, "glass": "office"}
+     ]
+   }},
+  {"id": "pier_sw_hi", "rect": [-7.1, 17.0, -4.0, 17.6], "y0": 71.6, "y1": 92.1, "wall": "brick_top", "roof": {"kind": "flat", "deck": 92.0},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 4.95},
+       {"n": 4, "h": 3.2, "row": [{"bays": 1, "win": 1, "w": 1.3}], "sill": 0.35, "head": 2.35},
+       {"n": 1, "h": 2.6, "row": [{"bays": 1, "win": 1, "w": 1.3}], "sill": 0.35, "head": 2.35}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 20.5}
+     ]
+   }},
+  {"id": "pier_se_hi", "rect": [4.1, 17.0, 7.2, 17.6], "y0": 71.6, "y1": 91.9, "wall": "brick_top", "roof": {"kind": "flat", "deck": 91.8},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 4.95},
+       {"n": 4, "h": 3.2, "row": [{"bays": 1, "win": 1, "w": 1.3}], "sill": 0.35, "head": 2.35},
+       {"n": 1, "h": 2.6, "row": [{"bays": 1, "win": 1, "w": 1.3}], "sill": 0.35, "head": 2.35}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 20.3}
+     ]
+   }},
+  {"id": "pier_sw_lo", "rect": [-7.3, 17.3, -4.0, 19.3], "y0": 74.0, "y1": 82.6, "wall": "brick_top", "roof": {"kind": "flat", "deck": 82.4},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 3.6},
+       {"n": 1, "h": 3.2, "row": [{"bays": 1, "win": 1, "w": 1.2}], "sill": 0.4, "head": 2.3}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.6}
+     ]
+   }},
+  {"id": "pier_se_lo", "rect": [3.9, 17.3, 7.4, 19.3], "y0": 74.0, "y1": 82.1, "wall": "brick_top", "roof": {"kind": "flat", "deck": 81.9},
+   "faces": {
+     "S": [
+       {"kind": "blank", "n": 1, "h": 3.6},
+       {"n": 1, "h": 3.2, "row": [{"bays": 1, "win": 1, "w": 1.2}], "sill": 0.4, "head": 2.3}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.1}
+     ]
+   }},
+  {"id": "pier_ws_lo", "rect": [-9.4, 13.2, -7.75, 16.9], "y0": 74.0, "y1": 82.2, "wall": "brick_top", "roof": {"kind": "flat", "deck": 82.0},
+   "faces": {
+     "W": [
+       {"kind": "blank", "n": 1, "h": 3.6},
+       {"n": 1, "h": 3.2, "row": [{"bays": 1, "win": 1, "w": 1.2}], "sill": 0.4, "head": 2.3}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.2}
+     ]
+   }},
+  {"id": "pier_wn_lo", "rect": [-9.4, 0.6, -7.75, 4.0], "y0": 74.0, "y1": 81.7, "wall": "brick_top", "roof": {"kind": "flat", "deck": 81.5},
+   "faces": {
+     "W": [
+       {"kind": "blank", "n": 1, "h": 3.6},
+       {"n": 1, "h": 3.2, "row": [{"bays": 1, "win": 1, "w": 1.2}], "sill": 0.4, "head": 2.3}
+     ],
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.7}
+     ]
+   }},
+  {"id": "pier_es_lo", "rect": [7.95, 13.4, 9.3, 16.9], "y0": 74.0, "y1": 82.0, "wall": "brick_top", "roof": {"kind": "flat", "deck": 81.8},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 8.0}
+     ]
+   }},
+  {"id": "pier_en_lo", "rect": [7.95, 0.6, 9.3, 4.0], "y0": 74.0, "y1": 81.7, "wall": "brick_top", "roof": {"kind": "flat", "deck": 81.5},
+   "faces": {
+     "*": [
+       {"kind": "blank", "n": 1, "h": 7.7}
+     ]
+   }},
+  {"id": "step1", "rect": [-6.0, 1.7, 6.2, 15.2], "y0": 103.2, "y1": 105.7, "wall": "brick_top", "roof": {"kind": "flat", "deck": 105.6, "col": "terra"}},
+  {"id": "step2", "rect": [-5.4, 2.6, 5.6, 14.4], "y0": 105.5, "y1": 107.3, "wall": "brick_top", "roof": {"kind": "flat", "deck": 107.2, "col": "terra"}},
+  {"id": "step3", "rect": [-4.5, 3.5, 4.6, 13.6], "y0": 107.1, "y1": 108.7, "wall": "brick_top", "roof": {"kind": "flat", "deck": 108.6, "col": "terra"}},
+  {"id": "step4", "rect": [-3.9, 4.2, 4.0, 12.8], "y0": 108.5, "y1": 110.0, "wall": "brick_top", "roof": {"kind": "flat", "deck": 109.9, "col": "terra"}},
+  {"id": "platform", "rect": [-2.8, 5.3, 3.0, 12.1], "y0": 109.8, "y1": 113.4, "wall": "terra", "roof": {"kind": "flat", "deck": 113.2, "col": "terra"}, "cornice": {"h": 0.9, "out": 0.35, "col": "terra"}}
+ ],
+ "things": [
+  {"k": "lantern", "x": -0.4, "z": 8.7, "y0": 113.2, "y1": 116.4, "d": 4.1, "sides": 16, "col": "terra"},
+  {"k": "lantern", "x": -0.4, "z": 8.7, "y0": 116.4, "y1": 119.8, "d": 3.7, "sides": 16, "col": "bronze"},
+  {"k": "urn", "x": -2.8, "z": 5.3, "y": 113.2, "h": 1.0, "col": "terra"},
+  {"k": "urn", "x": 3.0, "z": 5.3, "y": 113.2, "h": 1.0, "col": "terra"},
+  {"k": "urn", "x": -2.8, "z": 12.1, "y": 113.2, "h": 1.0, "col": "terra"},
+  {"k": "urn", "x": 3.0, "z": 12.1, "y": 113.2, "h": 1.0, "col": "terra"},
+  {"k": "arch", "on": ["main", "4"], "s": 12.3, "w": 4.6, "y0": 0, "y1": 9.3, "form": "flat", "deep": 1.6, "col": "limestone", "fill": "glass"},
+  {"k": "arch", "on": ["main", "5"], "s": 23.85, "w": 3.6, "y0": 0, "y1": 12.9, "form": "flat", "deep": 1.0, "col": "bronze", "fill": "glass"},
+  {"k": "sign", "text": "CORN", "on": ["mid_east", "E"], "s": 5.5, "y": 73.7, "h": 2.4, "col": [0.16, 0.16, 0.15], "board": [0.6, 0.6, 0.52], "form": "wall", "lit": "no"},
+  {"k": "sign", "text": "PRODUCTS", "on": ["main", "3"], "s": 13.8, "y": 69.4, "h": 2.4, "col": [0.16, 0.16, 0.15], "board": [0.6, 0.6, 0.52], "form": "wall", "lit": "no"},
+  {"k": "sign", "text": "BUILDING", "on": ["main", "3"], "s": 13.8, "y": 66.2, "h": 2.4, "col": [0.16, 0.16, 0.15], "board": [0.6, 0.6, 0.52], "form": "wall", "lit": "no"}
+ ],
+ "description": "Thielbar and Fugard's Art Deco tower of 1930, hard against the 'L' where it turns from Lake into Wells Street: a twenty-storey block on four floors of pale limestone, brick that shades from dark red at the foot to buff at the top, and an eight-storey tower with a stepped pyramid and a crown of terra-cotta feathers. It opened as the Trustees System Service Building; in 1950 it was the Corn Products Building, renamed the year before, with its name on the blank east wall.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/TrusteesSystemServiceBldg.pdf (the 1930 photograph by Hedrich-Blessing from the south-west, from which storey heights and windows were measured; the base; the first-floor plan with its column lines; materials and colours; the names: renamed for the Corn Products Refining Company in 1949)",
+  "https://commons.wikimedia.org/wiki/File:1957_Corn_Products_Building_Chicago-CM02035.jpg (colour slide of 1957 from the south-east: the east wall, its sign, the tower's east side, the crown)",
+  "https://commons.wikimedia.org/wiki/File:Trustees_System_Service_Building_(7363544560).jpg (the Wells Street front and the north end, 2012: 17 windows, 12 storeys over the belt, 4 under it)",
+  "https://chicagodesignslinger.blogspot.com/2015/03/trustees-system-service-building.html (south and west sides of the tower, colours)",
+  "https://www.roadarch.com/deco/ilchic6.html (the Lake Street portal and the base)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022 (every roof level, the steps of the pyramid, the lantern's top)"
+ ],
+ "measured": [
+  "outline 24.66 by 45.55 m (map); the light court on the east side from the lidar and the map's part",
+  "over the Lake Street sidewalk (180.85 m NAVD88): main roof 71.6, middle of the south and west fronts 75.0, north wing 78.8 to 79.9, tower 103.5, steps 105.7, 107.3, 108.7, 109.9, platform 113.3, lantern 119.8 m (lidar 2022)",
+  "from the 1930 photograph, squared on seven points of the lidar: top of the limestone 18.1 m, belt course 31.6 m, storeys of 3.355 m above it, the tower's window heads 98.1 m and every 3.2 m down, parapet of the middle part 76.6 m",
+  "Wells Street front: 17 windows a floor, on the fourth floor seven pairs and a three; Lake Street front: 9 windows a floor, on the fourth floor three threes; the tower 5 windows wide to the south and 6 to the west (counted)",
+  "bays of the base from the first-floor plan: seven of 5.3 m and one of 8.4 m on Wells Street, three of 8.2 m on Lake Street, the entrances in the fifth and in the middle"
+ ],
+ "estimated": [
+  "heights of the first two storeys (from the 25 ft high banking lobby and the third-floor windows)",
+  "window counts of the north end (six) and of the north wing's top floors",
+  "place and size of the painted name on the east wall, from the slide of 1957; the name itself dates from 1949"
+ ],
+ "assumed": [
+  "windows in the light court",
+  "shop fronts of the first floor",
+  "north side of the tower as its south side"
+ ],
+ "since_1950": "terra-cotta crown taken down before 2003 and put back; roof terraces and railings; louvres in the 21st-floor windows",
+ "later": [124865466, 147397541, 147397549, 1175783941],
+ "seen": "west and south fronts from trains on Wells and Lake Streets from a few metres away; the tower from far up and down the line; the blank east wall from the Lake Street 'L'",
+ "special": [
+  "the south-west corner stands about 1 m from the edge of the 'L' deck where it curves from Lake into Wells Street (deck about 6.7 m over the street); this is true to life",
+  "the brick changes colour gradually from the 5th floor to the tower; it is given here in four steps",
+  "at the corners of the tower the crests of the low piers are scalloped, and the main parapets end in ribbed terra cotta"
+ ]
+}

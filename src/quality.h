@@ -24,6 +24,7 @@ struct Quality {
     double towerNear;                   // a landmark's near form within this, its far form beyond
     double towerLayer;                  // a landmark beyond this is drawn in the far layer with the sky (thin haze, behind everything near); its far form nearer than this stands in the near layer as its near form does
     double seeNear;                     // a depot's or a church's rooms seen through its windows
+    double kitClose;                    // a landmark of the building kit (kit.h) in its finest form, its windows set into its walls: within this of its walls
     double evNear, evFar;               // the Evanston line's station houses: whole and seen into; their distant form
     double lattice;                     // the open lattice of steel towers, catenary bridges and switch towers; plain solid members beyond
     double stationNear;                 // the stations of the whole line, one mesh cut into parts (world.h): a part is drawn within this (Ultra: three times the far plane, which leaves out nothing)
@@ -32,6 +33,7 @@ struct Quality {
     double ctaPoles, ctaGlow;           // a CTA train's poles; its marker lamps after dark
     double traffic, trafficGlow, trafficBeacon;            // road vehicles; their lamps after dark; a police car's or fire engine's flashing lamp
     double streetSignals;               // the street signals' lit lamps: sections whose middle is within this
+    double smokeReach, smokeShare;      // the smoke of the landmarks' stacks: how far off it is drawn, and how finely (1: the most puffs)
     // ---- What is decided when a section is built (src/world.cpp, src/buildings.cpp)
     double buildingNear, buildingNearLoop;      // a building's windows on every wall, its doors, chimney and shops: within this of our track, or of the southbound line round the Loop (beyond: plain walls, bare panes toward the track, a lamp or two)
     double trimNear; int trimLevels;    // of those, the stone surround and sash bar of each window, the band course and the chimney: within this of the track, and on its lowest storeys, this many (beyond and above: the pane alone)

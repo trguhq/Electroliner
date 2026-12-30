@@ -1,0 +1,80 @@
+{
+ "slug": "brooks_building",
+ "class": "stand-in",
+ "name": "Brooks Building",
+ "name_today": "Brooks Building",
+ "address": "223 West Jackson Boulevard, south-east corner of Franklin Street",
+ "lat": 41.87789,
+ "lon": -87.634795,
+ "turn": 1.0,
+ "coord_basis": "OpenStreetMap way 73766157, agreeing with the lidar surface of 2022 less its 1.1 m",
+ "year": 1910,
+ "demolished": null,
+ "storeys": 12,
+ "height_m": 50.2,
+ "colours": {"terra": [0.43, 0.3, 0.21], "terra_low": [0.385, 0.265, 0.185], "marble": [0.55, 0.52, 0.465], "common": [0.43, 0.36, 0.295], "green": [0.33, 0.36, 0.28], "tank": [0.23, 0.2, 0.17]},
+ "masses": [
+  {"id": "main", "rect": [-23.2, -14.5, 23.35, 15.65], "y0": 0, "y1": 50.2, "wall": "common", "roof": {"kind": "flat", "deck": 49.2}, "cornice": {"h": 1.0, "out": 1.0, "col": "terra", "faces": ["N", "W"]},
+   "faces": {
+     "N": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 0.5}, {"bays": 7}, {"wall": 0.5}], "sill": 0.7, "head": 4.7, "wall": "marble", "door": [0]},
+       {"n": 1, "h": 4.95, "row": [{"wall": 0.5}, {"bays": 7, "win": 3, "w": 1.5, "gap": 0.36}, {"wall": 0.5}], "sill": 1.0, "head": 3.75, "rec": 0.3, "glass": "office", "wall": "marble", "course": {"h": 0.45, "out": 0.4, "col": "marble"}},
+       {"n": 10, "h": 3.82, "row": [{"wall": 0.5}, {"bays": 7, "win": 3, "w": 1.5, "gap": 0.36}, {"wall": 0.5}], "sill": 0.45, "head": 2.65, "rec": 0.3, "glass": "office", "wall": "terra", "span": "terra_low", "piers": {"out": 0.3, "w": 0.95, "col": "terra", "shape": "round"}},
+       {"kind": "blank", "n": 1, "h": 1.65, "wall": "green"}
+     ],
+     "W": [
+       {"kind": "shops", "n": 1, "h": 5.4, "row": [{"wall": 0.45}, {"bays": 5}, {"wall": 0.45}], "sill": 0.7, "head": 4.7, "wall": "marble", "door": []},
+       {"n": 1, "h": 4.95, "row": [{"wall": 0.45}, {"bays": 5, "win": 3, "w": 1.38, "gap": 0.36}, {"wall": 0.45}], "sill": 1.0, "head": 3.75, "rec": 0.3, "glass": "office", "wall": "marble", "course": {"h": 0.45, "out": 0.4, "col": "marble"}},
+       {"n": 10, "h": 3.82, "row": [{"wall": 0.45}, {"bays": 5, "win": 3, "w": 1.38, "gap": 0.36}, {"wall": 0.45}], "sill": 0.45, "head": 2.65, "rec": 0.3, "glass": "office", "wall": "terra", "span": "terra_low", "piers": {"out": 0.3, "w": 0.95, "col": "terra", "shape": "round"}},
+       {"kind": "blank", "n": 1, "h": 1.65, "wall": "green"}
+     ],
+     "S": [
+       {"n": 1, "h": 5.4, "row": [{"wall": 0.6}, {"bays": 7, "win": 1, "w": 2.4}, {"wall": 0.6}], "sill": 1.6, "head": 4.3, "rec": 0.2, "glass": "loft", "wall": "common"},
+       {"n": 1, "h": 4.95, "row": [{"wall": 0.6}, {"bays": 7, "win": 3, "w": 1.35, "gap": 0.36}, {"wall": 0.6}], "sill": 1.0, "head": 3.6, "rec": 0.2, "glass": "office", "wall": "common"},
+       {"n": 10, "h": 3.82, "row": [{"wall": 0.6}, {"bays": 7, "win": 3, "w": 1.35, "gap": 0.36}, {"wall": 0.6}], "sill": 0.55, "head": 2.6, "rec": 0.2, "glass": "office", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.65, "wall": "common"}
+     ],
+     "E": [
+       {"kind": "blank", "n": 1, "h": 10.35, "wall": "common"},
+       {"n": 10, "h": 3.82, "row": [{"wall": 0.8}, {"bays": 2, "bay": 5.6, "win": 2, "w": 1.2, "gap": 0.6}, {"wall": 11.5}, {"bays": 1, "bay": 5.6, "win": 2, "w": 1.2, "gap": 0.6}, {"wall": 0.8}], "sill": 0.7, "head": 2.6, "rec": 0.2, "glass": "office", "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 1.65, "wall": "common"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [9.4, -2.1, 23.2, 10.3], "y0": 49.0, "y1": 54.0, "wall": "common", "roof": {"kind": "flat", "deck": 53.5}},
+  {"id": "stair_house", "rect": [-12.1, 12.0, -9.4, 15.55], "y0": 49.0, "y1": 57.0, "wall": "common", "roof": {"kind": "flat", "deck": 56.6}}
+ ],
+ "things": [
+  {"k": "tank", "x": 13.5, "z": 2.0, "y0": 53.5, "legs": 3.6, "d": 6.0, "h": 5.6, "col": "tank"}
+ ],
+ "description": "The last of the Chicago School's skeleton blocks, put up in 1909-10 by Holabird and Roche for Peter and Shepard Brooks: twelve storeys in orange-brown terra cotta, its piers bundles of thin round shafts, three windows filling every bay, two storeys of pale marble at the foot, a strong cornice over a band of green tiles. Twelve-storey neighbours stand east of it across an alley.",
+ "sources": [
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/BrooksBuilding.pdf (the city's designation report: seven bays on Jackson, five on Franklin; the architects' drawing of a bay from the sidewalk to the third floor and of the cornice; plans; photographs of the 1930s and 1960s)",
+  "https://www.flickr.com/photos/191474300@N04/55705301842 (both fronts: ten rows of windows over the marble, cornice, green band)",
+  "https://www.flickr.com/photos/29819061@N00/52524710147 (the Franklin Street front straight on)",
+  "Illinois State Geological Survey, lidar surface, IL_Cook_DSM_2022 (roof, lift house, stair house)",
+  "OpenStreetMap way 73766157 (outline)"
+ ],
+ "measured": [
+  "roof 49.2 m over the sidewalk, cornice about 50.2 m, lift house 53.5 m, stair house 56.6 m (lidar)",
+  "46.6 x 30.2 m (map)",
+  "two storeys of marble to 10.35 m, ten of terra cotta; window sills and heads from the architects' drawing, scaled on the width of a bay"
+ ],
+ "estimated": [
+  "storeys of 3.82 m, from the drawing and the roof's height"
+ ],
+ "assumed": [
+  "the roof tank: a photograph of the 1930s shows one over the lift house, one of the 1960s none",
+  "windows of the south wall over the Metropolitan 'L' and of the alley side, by rule",
+  "shop fronts",
+  "colours: terra cotta and marble dark with soot"
+ ],
+ "since_1950": "new shop fronts and awnings; the machines on the roof",
+ "later": [
+  74268298,
+  74268686
+ ],
+ "seen": "from the Quincy and Wells station and from the 'L' curve over the roofs, 62 m west of the Wells Street line; its south wall from the old Metropolitan 'L' line, 4 m off",
+ "special": [
+  "each pier is a bundle of five thin round shafts, drawn as one half-round"
+ ]
+}

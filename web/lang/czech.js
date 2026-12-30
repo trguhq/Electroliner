@@ -281,6 +281,7 @@ window.ElWords = {
   "set.quality_built": "Kvalita vykreslování: {level}. Scéna je znovu postavená.",
   "set.beam_own": "Realistické světlomety – váš vlak",
   "set.beam_others": "Realistické světlomety – ostatní vlaky",
+  "set.smoke": "Kouř z komínů",
   "set.audio": "Audio",
   "set.sound": "Zvuk",
   "set.music": "Hudba v menu",

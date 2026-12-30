@@ -504,6 +504,8 @@ set.quality_built = Grafiikan laatu: {level}. Maisema on rakennettu uudelleen.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistiset ajovalot – oma juna
 set.beam_others = Realistiset ajovalot – muut junat
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Savu savupiipuista
 
 # --- Audio
 set.audio = Ääni

@@ -1,0 +1,2169 @@
+{
+ "slug": "plankinton_packing",
+ "class": "stand-in",
+ "name": "Plankinton Packing Co.",
+ "name_today": "mostly gone: the slaughter house of the 1940s still stands on S Emmber Lane",
+ "address": "S Muskego Avenue (now S Emmber Lane) at W Canal Street, Menomonee Valley, Milwaukee",
+ "lat": 43.0293,
+ "lon": -87.9302,
+ "turn": 0,
+ "coord_basis": "air photographs of 1951, 1956 and 1963 set by the two buildings that still stood in 2010 (Milwaukee County's surface model of 2010); warehouses by the fire map of 1910",
+ "year": 1894,
+ "demolished": 1963,
+ "storeys": 5,
+ "height_m": 26.4,
+ "colours": {
+  "brick": [0.42, 0.31, 0.25],
+  "newbrick": [0.5, 0.4, 0.31],
+  "frame": [0.45, 0.43, 0.38],
+  "sash": [0.4, 0.42, 0.41],
+  "gravel": [0.57, 0.55, 0.5],
+  "tar": [0.22, 0.22, 0.23],
+  "iron": [0.26, 0.25, 0.24],
+  "chimney": [0.55, 0.4, 0.32],
+  "tank": [0.66, 0.66, 0.62],
+  "light": [0.64, 0.62, 0.57]
+ },
+ "masses": [
+  {
+   "id": "main_west",
+   "poly": [
+    [-45.2, -53.7],
+    [-16.5, -53.7],
+    [-16.5, -14.5],
+    [-55.8, -14.5]
+   ],
+   "y0": 0,
+   "y1": 23.2,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 22.6,
+    "col": "gravel"
+   },
+   "faces": {
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 5,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 5,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 5,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "main_east",
+   "rect": [-16.5, -53.7, 16.6, -14.5],
+   "y0": 0,
+   "y1": 24.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 24.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 5,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 5,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 5,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 7,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 24
+     }
+    ]
+   }
+  },
+  {
+   "id": "main_raised_s",
+   "rect": [-15.0, -35.0, 9.8, -18.5],
+   "y0": 24.0,
+   "y1": 26.4,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 25.9,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "main_raised_n",
+   "rect": [-15.0, -45.5, 9.0, -40.0],
+   "y0": 24.0,
+   "y1": 26.0,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 25.5,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "main_shed_0",
+   "rect": [-40.0, -47.0, -23.0, -44.6],
+   "y0": 22.5,
+   "y1": 24.2,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.7,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "main_shed_1",
+   "rect": [-40.0, -39.0, -23.0, -36.6],
+   "y0": 22.5,
+   "y1": 24.2,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.7,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "main_shed_2",
+   "rect": [-40.0, -26.5, -23.0, -24.1],
+   "y0": 22.5,
+   "y1": 24.2,
+   "wall": "sash",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.7,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "platform_house",
+   "rect": [-43.0, -65.6, 22.0, -61.4],
+   "y0": 0,
+   "y1": 4.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 12,
+        "win": 1,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "scale_house",
+   "rect": [19.5, -39.5, 31.5, -27.5],
+   "y0": 0,
+   "y1": 14.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 13.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.3,
+      "sill": 1.2,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.3,
+      "sill": 1.2,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.3,
+      "sill": 1.2,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.3,
+      "sill": 1.2,
+      "head": 3.4,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "kill_west",
+   "rect": [39.5, -102.6, 59.5, -50.0],
+   "y0": 0,
+   "y1": 18.9,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.4,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 4,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 4,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.9
+     },
+     {
+      "n": 4,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "kill_east",
+   "rect": [59.5, -102.6, 84.2, -50.2],
+   "y0": 0,
+   "y1": 12.0,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 11.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.6
+     },
+     {
+      "n": 2,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.6
+     },
+     {
+      "n": 2,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.0
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "kill_house_w",
+   "rect": [39.7, -79.8, 46.2, -72.8],
+   "y0": 18.0,
+   "y1": 22.5,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 22.0,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "kill_house_e",
+   "rect": [64.2, -78.6, 75.0, -67.2],
+   "y0": 11.5,
+   "y1": 20.4,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 19.9,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 2,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "kill_top",
+   "rect": [68.0, -77.5, 72.5, -72.0],
+   "y0": 20.0,
+   "y1": 24.8,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 24.3,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "pens_n",
+   "rect": [84.2, -102.4, 98.0, -82.0],
+   "y0": 0,
+   "y1": 6.6,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 1.2,
+      "head": 3.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pens_mid",
+   "rect": [84.2, -82.0, 98.0, -76.0],
+   "y0": 0,
+   "y1": 3.8,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 3.3,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "pens_s",
+   "rect": [84.2, -76.0, 98.0, -51.0],
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "newbrick",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.7,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 4.6,
+      "sill": 1.2,
+      "head": 3.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "boilers",
+   "rect": [71.5, -40.0, 83.5, -22.5],
+   "y0": 0,
+   "y1": 20.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 19.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.0
+     },
+     {
+      "n": 3,
+      "h": 5.6,
+      "sill": 1.2,
+      "head": 4.7,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 3,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.0
+     },
+     {
+      "n": 3,
+      "h": 5.6,
+      "sill": 1.2,
+      "head": 4.7,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 3,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.0
+     },
+     {
+      "n": 3,
+      "h": 5.6,
+      "sill": 1.2,
+      "head": 4.7,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 3,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "boilers_w",
+   "rect": [69.0, -38.0, 71.5, -23.0],
+   "y0": 0,
+   "y1": 17.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 16.5,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "engines",
+   "rect": [57.5, -37.5, 69.0, -22.0],
+   "y0": 0,
+   "y1": 10.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 9.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.2
+     },
+     {
+      "n": 1,
+      "h": 7.6,
+      "sill": 1.2,
+      "head": 6.7,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 3,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.2
+     },
+     {
+      "n": 1,
+      "h": 7.6,
+      "sill": 1.2,
+      "head": 6.7,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 3,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.2
+     },
+     {
+      "n": 1,
+      "h": 7.6,
+      "sill": 1.2,
+      "head": 6.7,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 3,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pump_house",
+   "rect": [92.0, -42.0, 102.5, -25.0],
+   "y0": 0,
+   "y1": 6.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 5.0,
+      "sill": 1.2,
+      "head": 4.1,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 1,
+      "h": 5.0,
+      "sill": 1.2,
+      "head": 4.1,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "range_n",
+   "rect": [83.5, -20.0, 113.0, -12.0],
+   "y0": 0,
+   "y1": 14.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 13.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 2,
+      "h": 5.8,
+      "sill": 1.2,
+      "head": 4.9,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 2,
+      "h": 5.8,
+      "sill": 1.2,
+      "head": 4.9,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 1,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12
+     }
+    ]
+   }
+  },
+  {
+   "id": "range_s",
+   "rect": [83.5, -12.0, 113.0, -8.0],
+   "y0": 0,
+   "y1": 15.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 2,
+      "h": 5.8,
+      "sill": 1.2,
+      "head": 4.9,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.6
+     },
+     {
+      "n": 2,
+      "h": 5.8,
+      "sill": 1.2,
+      "head": 4.9,
+      "glass": "hall",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 12
+     }
+    ]
+   }
+  },
+  {
+   "id": "yard_shop",
+   "rect": [53.0, -20.0, 83.5, -9.0],
+   "y0": 0,
+   "y1": 5.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.0,
+      "sill": 1.2,
+      "head": 3.1,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_a",
+   "poly": [
+    [-67.0, 4.5],
+    [-38.5, 4.8],
+    [-38.5, 60.0],
+    [-81.5, 60.0]
+   ],
+   "y0": 0,
+   "y1": 16.3,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 15.7,
+    "col": "gravel"
+   },
+   "faces": {
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.9,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.9,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 3,
+      "h": 4.9,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_a_house",
+   "rect": [-42.4, 8.0, -38.6, 22.0],
+   "y0": 15.0,
+   "y1": 20.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 20.1,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "ware_b_annex",
+   "rect": [-38.5, 5.0, -8.0, 16.0],
+   "y0": 0,
+   "y1": 14.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 14.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.5,
+      "sill": 1.2,
+      "head": 2.6,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_b",
+   "rect": [-38.5, 16.0, -7.0, 61.0],
+   "y0": 0,
+   "y1": 19.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 19.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 5,
+      "h": 3.8,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 15.4
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 3.8,
+      "sill": 1.2,
+      "head": 2.9,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 19
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 19
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_b_house",
+   "rect": [-12.0, 24.0, -0.4, 33.5],
+   "y0": 0,
+   "y1": 23.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 23.0,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "ware_b_strip",
+   "rect": [-7.0, 33.5, -0.5, 61.1],
+   "y0": 0,
+   "y1": 20.6,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 20.1,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 5,
+      "h": 3.8,
+      "sill": 1.2,
+      "head": 2.9,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "stair_tower",
+   "rect": [-8.0, 5.1, -1.0, 24.0],
+   "y0": 0,
+   "y1": 19.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 18.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1.0
+     },
+     {
+      "n": 4,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 1,
+        "win": 1,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_c_n",
+   "rect": [-1.0, 7.0, 23.8, 22.5],
+   "y0": 0,
+   "y1": 15.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 15.0,
+    "col": "tar"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.7,
+      "sill": 1.2,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_c_s",
+   "rect": [-0.5, 22.5, 23.8, 61.0],
+   "y0": 0,
+   "y1": 11.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 11.3,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 3,
+      "h": 3.7,
+      "sill": 1.2,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "smoke_row",
+   "rect": [3.0, 43.0, 8.6, 60.6],
+   "y0": 11.0,
+   "y1": 13.8,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 13.3,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "ware_d",
+   "rect": [23.8, 7.5, 52.2, 62.0],
+   "y0": 0,
+   "y1": 15.7,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 15.2,
+    "col": "gravel"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.7,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.7,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.4
+     },
+     {
+      "n": 4,
+      "h": 3.7,
+      "sill": 1.5,
+      "head": 3.0,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 1,
+        "w": 0.9,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ware_d_low",
+   "rect": [52.2, 29.0, 76.0, 62.0],
+   "y0": 0,
+   "y1": 5.0,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.5,
+    "col": "tar"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 6,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.2,
+      "sill": 1.2,
+      "head": 3.3,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "smoke_house",
+   "rect": [-13.0, 68.5, 4.5, 79.0],
+   "y0": 0,
+   "y1": 11.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 11.0,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 1.2,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 1.2,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 1.2,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 3,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 3,
+      "h": 3.6,
+      "sill": 1.2,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 2,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "box_shop",
+   "rect": [12.5, 74.0, 62.0, 92.5],
+   "y0": 0,
+   "y1": 5.2,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 4.7,
+    "col": "gravel"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 9,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "box_shop_house",
+   "rect": [60.0, 76.0, 64.2, 83.0],
+   "y0": 0,
+   "y1": 7.4,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.9,
+    "col": "gravel"
+   },
+   "faces": {}
+  },
+  {
+   "id": "box_shop_e",
+   "rect": [62.0, 74.2, 73.5, 97.5],
+   "y0": 0,
+   "y1": 4.0,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 3.5,
+    "col": "gravel"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 3.6,
+      "sill": 1.2,
+      "head": 2.7,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 4,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "east_pens",
+   "rect": [82.0, 21.5, 126.0, 52.0],
+   "y0": 0,
+   "y1": 5.5,
+   "wall": "frame",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.0,
+    "col": "tar"
+   },
+   "faces": {
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 5,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "N": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 8,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     },
+     {
+      "n": 1,
+      "h": 4.4,
+      "sill": 1.2,
+      "head": 3.5,
+      "glass": "loft",
+      "rec": 0.18,
+      "row": [
+       {
+        "bays": 8,
+        "win": 2,
+        "w": 1.0,
+        "gap": 0.3
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "stack",
+   "x": 112.2,
+   "z": -27.0,
+   "y0": 0,
+   "y1": 62.0,
+   "d0": 4.7,
+   "d1": 3.0,
+   "square": false,
+   "col": "chimney"
+  },
+  {
+   "k": "tank",
+   "x": 87.0,
+   "z": -109.2,
+   "y0": 0,
+   "legs": 9.8,
+   "d": 12.0,
+   "h": 10.7,
+   "col": "tank"
+  },
+  {
+   "k": "bridge",
+   "from": [16.6, -52.4],
+   "to": [39.5, -52.4],
+   "y0": 16.6,
+   "y1": 20.6,
+   "w": 6.8,
+   "col": "brick"
+  },
+  {
+   "k": "bridge",
+   "from": [-7.0, -14.5],
+   "to": [-7.0, 5.1],
+   "y0": 8.4,
+   "y1": 11.6,
+   "w": 3.0,
+   "col": "iron"
+  },
+  {
+   "k": "bridge",
+   "from": [7.7, -14.5],
+   "to": [7.7, 7.0],
+   "y0": 8.4,
+   "y1": 11.6,
+   "w": 2.8,
+   "col": "iron"
+  },
+  {
+   "k": "bridge",
+   "from": [38.0, -12.0],
+   "to": [88.0, 48.0],
+   "y0": 7.4,
+   "y1": 9.4,
+   "w": 2.0,
+   "col": "iron"
+  },
+  {
+   "k": "platform_canopy",
+   "rect": [-60.0, 0.2, 22.0, 4.4],
+   "y": 4.6,
+   "rise": 0.3,
+   "col": "tar",
+   "posts": 14
+  },
+  {
+   "k": "box",
+   "rect": [12.8, 44.0, 14.8, 45.9],
+   "y0": 11.2,
+   "y1": 14.0,
+   "col": "light"
+  },
+  {
+   "k": "box",
+   "rect": [12.8, 47.6, 14.8, 49.5],
+   "y0": 11.2,
+   "y1": 14.0,
+   "col": "light"
+  },
+  {
+   "k": "box",
+   "rect": [12.8, 51.2, 14.8, 53.1],
+   "y0": 11.2,
+   "y1": 14.0,
+   "col": "light"
+  },
+  {
+   "k": "box",
+   "rect": [12.8, 54.8, 14.8, 56.699999999999996],
+   "y0": 11.2,
+   "y1": 14.0,
+   "col": "light"
+  },
+  {
+   "k": "box",
+   "rect": [12.8, 58.0, 14.8, 59.9],
+   "y0": 11.2,
+   "y1": 14.0,
+   "col": "light"
+  },
+  {
+   "k": "box",
+   "rect": [16.4, 31.0, 23.2, 60.0],
+   "y0": 11.2,
+   "y1": 13.2,
+   "col": "iron"
+  }
+ ],
+ "description": "Pork packing house, owned by Swift, that filled both sides of a railroad alley in the valley: a five-storey main house with a slanting front on Muskego Avenue, four brick cold stores in a row south of the tracks, a slaughter house of the 1940s joined to the main house by a broad bridge high up, a power house with a tall brick chimney and a fat water tank on short legs. Closed in 1961.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/elevation/dsm_2010 (warehouse A, the slaughter house and the box shop: outlines and heights)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951, aerial_1956 and aerial_1963 (all the rest: outlines, shadows)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 and Sanborn_1894 (warehouses A to D, already there in 1894: 39, 60, 38 and 48 feet, storeys; smoke house)",
+  "https://emke.uwm.edu/entry/meatpacking/ (the firm in the valley)"
+ ],
+ "measured": [
+  "warehouse A 15.7 m with a house to 20.4 m; slaughter house 18.4 m and 11.5 m with houses to 22.4 and 24.8 m, pens 6.3 m, box shop 4.9 m: surface model of 2010",
+  "warehouses B 60 ft and five storeys, C 38 ft and three, D 48 ft and four: 1910",
+  "plans of the main house, power house, tank, bridges: 1956 and 1963"
+ ],
+ "estimated": [
+  "main house 24.6 m, chimney 62 m, tank 12 m across on 9.8 m legs to 20.5 m: shadows of 1963, scaled on the slaughter house (1.2 m to the metre); warehouse B 19.6 m, its house 23.5 m, scale house 14 m, power house 20 m and 14 m: shadows of 1951 and 1956, 1 to 2 m either way",
+  "heights of the bridges",
+  "years: the warehouses by 1894 (fire map), the main house between 1910 and 1937, the slaughter house between 1937 and 1951 (air photographs)"
+ ],
+ "assumed": [
+  "windows by rule, small and few (no photograph of the plant about 1950 was found; the stores were cold rooms)",
+  "colours"
+ ],
+ "later": [],
+ "since_1950": "the warehouses B, C and D were cleared by 1963, the main house and the power house by 1995, warehouse A after 2010; a tall white block at the east fence (1951 to 1956) is left out; the freezer house now on the main house's ground is later",
+ "seen": "far off to the west across the valley, 1000 m: the chimney, the tank and the long stepped roof line",
+ "special": [
+  "on the roof of the slaughter house a walled way (for the animals, by its look) crosses slantwise from the bridge (39.5,-57) to (55,-72) and on east to (77,-72): not drawn",
+  "the lattice on warehouse C's roof (condenser pipes, 7 x 29 m, 2 m high) is drawn as a box"
+ ]
+}

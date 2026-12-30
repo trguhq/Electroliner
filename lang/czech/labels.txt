@@ -504,6 +504,8 @@ set.quality_built = Kvalita vykreslování: {level}. Scéna je znovu postavená.
 # Two switches: after dark, headlights that light what stands before them.
 set.beam_own = Realistické světlomety – váš vlak
 set.beam_others = Realistické světlomety – ostatní vlaky
+# A switch: smoke from the smokestacks of factories and large buildings.
+set.smoke = Kouř z komínů
 
 # --- Audio
 set.audio = Audio

@@ -1,0 +1,137 @@
+{
+ "slug": "public_service_northbrook",
+ "class": "stand-in",
+ "name": "Public Service Company of Northern Illinois, Northbrook",
+ "name_today": null,
+ "address": "1000 Skokie Highway, at Sunset Ridge Road, Northbrook",
+ "lat": 42.1315,
+ "lon": -87.7886,
+ "turn": 24.7,
+ "coord_basis": "the 1988 air photograph (IL_CUA_1988), checked on two neighbours that also stand on the 2008 lidar surface; good to about 2 m",
+ "year": 1935,
+ "demolished": "between 1988 and 2008",
+ "storeys": 2,
+ "height_m": 8.9,
+ "colours": {"pale": [0.68, 0.63, 0.52], "stone": [0.74, 0.7, 0.6], "gravel": [0.6, 0.59, 0.55], "tar": [0.32, 0.32, 0.32], "glass": [0.3, 0.34, 0.36]},
+ "masses": [
+  {
+   "id": "offices",
+   "poly": [[-46.5, -56.5], [-8.5, -56.5], [-8.5, -37.8], [-27.3, -37.8], [-27.3, 54.0], [-46.5, 54.0]],
+   "y0": 0,
+   "y1": 8.9,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 8.3, "col": "gravel"},
+   "cornice": {"h": 0.35, "out": 0.12, "col": "stone"},
+   "faces": {
+    "0": [
+     {"n": 1, "h": 4.4, "row": [{"bays": 9, "win": 2}], "w": 1.35, "gap": 0.12, "sill": 1.1, "head": 3.4, "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 9, "win": 2}], "w": 1.35, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "5": [
+     {"n": 1, "h": 4.4, "row": [{"bays": 26, "win": 2}], "w": 1.35, "gap": 0.12, "sill": 1.1, "head": 3.4, "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 26, "win": 2}], "w": 1.35, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "4": [
+     {"n": 1, "h": 4.4, "row": [{"bays": 5, "win": 2}], "w": 1.35, "gap": 0.12, "sill": 1.1, "head": 3.4, "rec": 0.15, "glass": "office"},
+     {"n": 1, "h": 3.9, "row": [{"bays": 5, "win": 2}], "w": 1.35, "gap": 0.12, "sill": 0.9, "head": 3.0, "rec": 0.15, "glass": "office"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 8.9}]
+   }
+  },
+  {
+   "id": "low_strip",
+   "rect": [-27.3, -37.8, -8.5, 54.0],
+   "y0": 0,
+   "y1": 4.6,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 4.2, "col": "gravel"},
+   "faces": {"S": [{"kind": "garage", "n": 1, "h": 4.4, "row": [{"bays": 3, "win": 1}]}], "E": [{"kind": "blank", "n": 1, "h": 4.6}], "*": [{"kind": "blank", "n": 1, "h": 4.6}]}
+  },
+  {
+   "id": "shop_1",
+   "rect": [-8.5, -56.0, 46.0, -34.5],
+   "y0": 0,
+   "y1": 6.9,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 6.5, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {
+    "E": [{"n": 1, "h": 6.4, "row": [{"bays": 4, "win": 1}], "w": 3.4, "sill": 1.4, "head": 5.0, "rec": 0.15, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 6.9}],
+    "N": [{"n": 1, "h": 6.4, "row": [{"bays": 10, "win": 1}], "w": 3.4, "sill": 1.4, "head": 5.0, "rec": 0.15, "glass": "loft"}]
+   }
+  },
+  {
+   "id": "shop_2",
+   "rect": [-8.5, -34.5, 46.0, -12.7],
+   "y0": 0,
+   "y1": 6.9,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 6.5, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {"E": [{"n": 1, "h": 6.4, "row": [{"bays": 4, "win": 1}], "w": 3.4, "sill": 1.4, "head": 5.0, "rec": 0.15, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 6.9}]}
+  },
+  {
+   "id": "shop_3",
+   "rect": [-8.5, -12.7, 46.0, 9.0],
+   "y0": 0,
+   "y1": 6.9,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 6.5, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {"E": [{"n": 1, "h": 6.4, "row": [{"bays": 4, "win": 1}], "w": 3.4, "sill": 1.4, "head": 5.0, "rec": 0.15, "glass": "loft"}], "*": [{"kind": "blank", "n": 1, "h": 6.9}]}
+  },
+  {
+   "id": "shop_4",
+   "rect": [-8.5, 9.0, 46.0, 30.0],
+   "y0": 0,
+   "y1": 6.9,
+   "wall": "pale",
+   "roof": {"kind": "flat", "deck": 6.5, "col": "tar"},
+   "cornice": {"h": 0.3, "out": 0.08, "col": "stone"},
+   "faces": {
+    "E": [{"n": 1, "h": 6.4, "row": [{"bays": 4, "win": 1}], "w": 3.4, "sill": 1.4, "head": 5.0, "rec": 0.15, "glass": "loft"}],
+    "*": [{"kind": "blank", "n": 1, "h": 6.9}],
+    "S": [{"kind": "garage", "n": 1, "h": 5.4, "row": [{"bays": 9, "win": 1}]}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "box", "rect": [1.2, -52.0, 6.8, -38.0], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [12.2, -52.0, 17.8, -38.0], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [23.7, -52.0, 29.3, -38.0], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [1.2, -30.5, 6.8, -16.2], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [12.2, -30.5, 17.8, -16.2], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [23.7, -30.5, 29.3, -16.2], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [1.2, -8.7, 6.8, 5.5], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [12.2, -8.7, 17.8, 5.5], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [23.7, -8.7, 29.3, 5.5], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [1.2, 13.0, 6.8, 26.5], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [12.2, 13.0, 17.8, 26.5], "y0": 6.5, "y1": 7.0, "col": "glass"},
+  {"k": "box", "rect": [23.7, 13.0, 29.3, 26.5], "y0": 6.5, "y1": 7.0, "col": "glass"}
+ ],
+ "description": "The power company's division works, alone in open country between the North Shore Line and the new Skokie Highway: two storeys of offices and stores 110 m long facing the track, one-storey shops and garages under four wide flat roofs with skylights behind them, light-coloured walls, and a yard full of poles and trucks at the south end. A spur of the line ran in along its west side.",
+ "sources": [
+  "1938-39 air photograph (IL_Cook_1938_39)",
+  "1988 air photograph (IL_CUA_1988): the same house, with an upper storey added over part of the strip",
+  "Cook County lidar surface 2008 (IL_Cook_DSM_2008): gone; heights of two neighbours seen on the 1988 photograph",
+  "the track map's spur 'Public Service Co. #1' (data/cera107_track.json)",
+  "https://webapps.sfm.illinois.gov/ustsearch/ (the power company's later area headquarters at 1000 Skokie Blvd, from the scan)"
+ ],
+ "measured": [
+  "the plan, 38 x 110.5 m and 54.5 x 86 m joined, four bays of 21.7 m (1988; the scan's 80 x 95 m comes from the 1938 mosaic, which has a seam right through this house, about 10 m off)",
+  "heights from their shadows in 1988, scaled on neighbours of 6.0 and 18.8 m in the same picture (shadow 1.25 times the height, both): west block 8.3, shops about 6.6, strip 4.2 m",
+  "counted: four shop bays with three skylights each"
+ ],
+ "estimated": ["heights to about 0.7 m"],
+ "assumed": [
+  "windows and doors, by rule; no photograph of the walls was found",
+  "light-coloured walls: the sunlit west wall is the brightest thing on the 1938 photograph",
+  "year: it was there in 1938-39; the track map's spur is dated 1931-36",
+  "that it was the power company's: from the spur and the later address"
+ ],
+ "since_1950": "the flats called The Elaine and their garage stand there",
+ "later": [1305262366, 1305262367],
+ "seen": "its whole long west front from the train, 85 m away over open ground",
+ "special": ["a white ring 12 m across with a pointer was painted on the north end's roof in 1938, no doubt an airman's mark"]
+}
