@@ -891,7 +891,7 @@ static void test_field_shunts() {
     for (int sh = 0; sh < 2; sh++) for (int top = 0; top < 2; top++) {
         train_use(TRAIN_ELECTROLINER, 0, sh != 0); Control c; control_use(c, CTL_ELECTROLINER); c.advanced = true; bool em = false;
         for (int i = 0; i < 12; i++) { control_valve(c, -1, em); control_valve_let_go(c); }
-        for (int i = 0; i < (top ? 18 : 17); i++) { control_notch(c, 1); control_step(c, 80 * 0.44704, 0, em, 0.5); }
+        for (int i = 0; i < (top ? 18 : 17); i++) { control_notch(c, 1); control_notch_let_go(c); control_step(c, 80 * 0.44704, 0, em, 0.5); }
         for (int i = 0; i < 20; i++) control_step(c, 80 * 0.44704, 0, em, 0.1);
         CHECK(c.point == (top ? 18 : 17) && !c.tripped && control_points(CTL_ELECTROLINER) == 18 && control_circuit(CTL_ELECTROLINER, 18) == CTL_PARALLEL, "the Electroliner's controller has 18 points with or without the shunts, the last full parallel (on %d)", c.point);
         pull[sh][top] = c.effort;
@@ -932,56 +932,71 @@ static void test_controls() {
             control_valve(c, 1, em); CHECK(c.valve == BV_EMERGENCY && em, "%s: the valve's last position is the emergency brake", names[k]);
             em = false; control_valve(c, -1, em); control_valve(c, -1, em); control_valve(c, -1, em); for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
         } else {
-            auto touch = [&](int d) { control_valve(c, d, em); control_valve_let_go(c); };      // (a touch of the key: an eighth)
-            for (int i = 0; i < 4; i++) touch(-1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            // The valve's five positions (CERA Bulletin 107): release and running, self-lapping service, automatic lap, automatic
+            // service, emergency. The handle's travel is one line: it moves while the key is held, and a touch is a whole place.
+            auto touch = [&](int d) { control_valve(c, d, em); control_valve_let_go(c); };      // (a touch of the key)
+            auto run = [&](double sec) { for (int i = 0, n = (int)(sec * 60 + 0.5); i < n; i++) control_step(c, 0, 0, em, 1.0 / 60); };
+            for (int i = 0; i < 4; i++) touch(-1); run(10);
             CHECK(c.step == BRAKE_STEPS - 4 && m_abs(c.cyl - 0.5) < 1e-6, "%s: the handle half back is half the brake (%.2f)", names[k], c.cyl);
             CHECK(c.pipe == 1, "%s: the straight air brakes and the brake pipe stays charged (%.3f)", names[k], c.pipe);
-            // the valve's five positions (CERA Bulletin 107): release and running, self-lapping service, automatic lap, automatic service, emergency
-            for (int i = 0; i < 4; i++) touch(-1);
-            CHECK(c.step == 0 && c.place == 0, "%s: four touches more and the handle is at release and running (%.2f)", names[k], c.place);
-            for (int i = 0; i < 4; i++) touch(1);
-            for (int i = 0; i < 5; i++) control_valve(c, 1, em); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(c.step == BRAKE_STEPS && c.place == BRAKE_STEPS && !em && c.cyl > 0.999, "%s: held over, the handle moves gradually and stops at full service (place %d, %.2f)", names[k], c.step, c.place);
-            control_valve_let_go(c); control_valve(c, -1, em); for (int i = 0; i < 30; i++) control_step(c, 0, 0, em, 1.0 / 60); control_valve_let_go(c);
-            CHECK(m_abs(c.place - 6) < 1e-6 && c.step == 6, "%s: held back half a second it comes a quarter of the way back and stays there (%.3f)", names[k], c.place);
-            for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            for (int i = 0; i < 4; i++) touch(-1); run(10);
+            CHECK(c.place == 0 && c.cyl == 0, "%s: four touches more and the handle is at the beginning of the zone, the brake off (%.2f)", names[k], c.place);
+            touch(-1); CHECK(c.place == HSC_RELEASE, "%s: one more and it is at release and running (%.2f)", names[k], c.place);
+            touch(-1); CHECK(c.place == HSC_RELEASE, "%s: where it stops (%.2f)", names[k], c.place);
+            touch(1); run(10);
+            CHECK(c.place == 0 && c.cyl == 0, "%s: a touch from release and running brings it to the beginning of the zone: no brake yet (place %.2f, cylinder %.2f)", names[k], c.place, c.cyl);
+            touch(-1); control_valve(c, 1, em); run(0.25);
+            CHECK(m_abs(c.place) < 1e-6 && c.cyl < 1e-6, "%s: held from release and running, the first of its travel gives no brake (place %.3f, cylinder %.3f)", names[k], c.place, c.cyl);
+            run(0.5);
+            CHECK(m_abs(c.place - 2) < 1e-6 && c.cyl > 0.05, "%s: then it moves gradually through the zone and the brake comes on (%.3f of eight after half a second more, cylinder %.2f)", names[k], c.place, c.cyl);
+            run(10);
+            CHECK(c.place == HSC_EMERGENCY && c.step == HSC_EMERGENCY && em && c.pipe == 0 && c.cyl > 0.999, "%s: held on, it goes through full service, automatic lap and automatic service to emergency, the end of its travel (place %.2f, pipe %.3f)", names[k], c.place, c.pipe);
+            control_valve_let_go(c); em = false; for (int i = 0; i < 3; i++) touch(-1);
+            CHECK(c.place == BRAKE_STEPS, "%s: three touches back from emergency is full service (%.2f)", names[k], c.place);
+            run(10);
+            CHECK(c.place == BRAKE_STEPS && c.pipe == 1 && c.cyl > 0.999, "%s: back at full service the pipe is charged again and the straight air holds the brake (pipe %.3f, cylinder %.2f)", names[k], c.pipe, c.cyl);
+            control_valve(c, -1, em); run(0.5); control_valve_let_go(c);
+            CHECK(m_abs(c.place - 6) < 1e-6, "%s: held back half a second it comes a quarter of the zone back and stays there (%.3f)", names[k], c.place);
+            run(10);
             CHECK(m_abs(c.cyl - 0.75) < 1e-6, "%s: and the brake is what the handle's place makes it (%.3f)", names[k], c.cyl);
-            control_valve(c, -1, em); for (int i = 0; i < 30; i++) control_step(c, 0, 0, em, 1.0 / 60); control_valve_let_go(c); c.place = 4; c.step = 4;
-            for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            for (int i = 0; i < 4; i++) touch(1);
-            CHECK(c.step == BRAKE_STEPS && !em, "%s: touches bring it to full service and no further (%d)", names[k], c.step);
-            for (int i = 0; i < 4; i++) touch(-1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            for (int i = 0; i < 4; i++) touch(1); touch(1); for (int i = 0; i < 6; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(c.step == HSC_LAP && !em, "%s: from full service one press more is automatic lap (%d)", names[k], c.step);
-            touch(-1); for (int i = 0; i < 4; i++) touch(-1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            // (to the automatic positions quickly, the straight air at half: the handle run over and on before the cylinders fill)
-            c.place = BRAKE_STEPS; c.step = BRAKE_STEPS; touch(1); for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(c.step == HSC_LAP && !em && m_abs(c.cyl - 0.5) < 1e-6 && c.pipe == 1, "%s: past the self-lapping zone is automatic lap, which holds the brake as it is (place %d, cylinder %.2f, pipe %.3f)", names[k], c.step, c.cyl, c.pipe);
-            touch(1); for (int i = 0; i < 60; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(c.step == HSC_SERVICE && !em && c.pipe < 0.95 && c.pipe > PIPE_SERVICE && m_abs(c.cyl - 0.5) < 1e-6, "%s: automatic service draws the brake pipe down by degrees (pipe %.3f after a second, cylinder %.2f)", names[k], c.pipe, c.cyl);
-            for (int i = 0; i < 240; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(m_abs(c.pipe - PIPE_SERVICE) < 1e-9 && c.cyl > 0.999, "%s: to a full service application (pipe %.3f, cylinder %.2f)", names[k], c.pipe, c.cyl);
-            touch(-1); for (int i = 0; i < 300; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(c.step == HSC_LAP && m_abs(c.pipe - PIPE_SERVICE) < 1e-9 && c.cyl > 0.999, "%s: back in automatic lap the pipe and the brake hold (pipe %.3f, cylinder %.2f)", names[k], c.pipe, c.cyl);
-            touch(1); touch(1); CHECK(c.step == HSC_EMERGENCY && em, "%s: the handle's last place is the emergency brake", names[k]);
-            touch(1); for (int i = 0; i < 120; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            control_valve(c, -1, em); run(0.3); control_valve_let_go(c); run(10);
+            CHECK(m_abs(c.place - 4.8) < 1e-6 && m_abs(c.cyl - 0.6) < 1e-6, "%s: any place between, not only the eighths (place %.3f, cylinder %.3f)", names[k], c.place, c.cyl);
+            touch(1); CHECK(c.place == 5, "%s: a touch from between two places goes to the next whole one (%.3f)", names[k], c.place);
+            for (int i = 0; i < 3; i++) touch(1);
+            CHECK(c.step == BRAKE_STEPS && c.place == BRAKE_STEPS && !em, "%s: touches bring it to full service (%.2f)", names[k], c.place);
+            run(10); touch(1); run(10);
+            CHECK(c.step == HSC_LAP && !em && c.cyl > 0.999 && c.pipe == 1, "%s: one touch past full service is automatic lap: the straight air stays on, the brake pipe is not touched (place %.2f, cylinder %.2f, pipe %.3f)", names[k], c.place, c.cyl, c.pipe);
+            touch(1); run(1);
+            CHECK(c.step == HSC_SERVICE && !em && c.pipe < 0.95 && c.pipe > PIPE_SERVICE && c.cyl > 0.999, "%s: automatic service draws the brake pipe down by degrees (pipe %.3f after a second)", names[k], c.pipe);
+            touch(-1); const double lapped = c.pipe; run(5);
+            CHECK(c.step == HSC_LAP && c.pipe == lapped, "%s: back in automatic lap the pipe holds where it is (%.3f)", names[k], c.pipe);
+            touch(1); run(5);
+            CHECK(m_abs(c.pipe - PIPE_SERVICE) < 1e-9 && c.cyl > 0.999, "%s: automatic service again, to a full service reduction (pipe %.3f)", names[k], c.pipe);
+            touch(1); run(0.1); CHECK(c.step == HSC_EMERGENCY && em, "%s: a touch on from automatic service is the emergency brake", names[k]);
+            touch(1); run(2);
             CHECK(c.step == HSC_EMERGENCY && c.pipe == 0 && c.cyl > 0.999, "%s: which empties the brake pipe (pipe %.3f)", names[k], c.pipe);
             em = false; for (int i = 0; i < 14; i++) touch(-1);
-            for (int i = 0; i < 180; i++) control_step(c, 0, 0, em, 1.0 / 60);
-            CHECK(c.step == 0 && c.cyl > 0.999 && c.pipe > 0.3 && c.pipe < 0.6, "%s: in release and running the brake stays on while the empty pipe is charged again (cylinder %.2f, pipe %.3f after three seconds)", names[k], c.cyl, c.pipe);
-            for (int i = 0; i < 1200; i++) control_step(c, 0, 0, em, 1.0 / 60);
+            run(3);
+            CHECK(c.place == HSC_RELEASE && c.cyl > 0.999 && c.pipe > 0.3 && c.pipe < 0.6, "%s: in release and running the brake stays on while the empty pipe is charged again (cylinder %.2f, pipe %.3f after three seconds)", names[k], c.cyl, c.pipe);
+            run(20);
             CHECK(c.pipe == 1, "%s: and lets off as it fills (pipe %.3f)", names[k], c.pipe);
         }
         CHECK(c.cyl == 0 && !em, "%s: the brake is off again (%.2f)", names[k], c.cyl);
-        control_notch(c, 1); for (int i = 0; i < 60; i++) control_step(c, 0, 0, em, 1.0 / 60);
+        control_notch(c, 1); control_notch_let_go(c); for (int i = 0; i < 60; i++) control_step(c, 0, 0, em, 1.0 / 60);
         CHECK(c.handle == 1 && c.point == 1 && c.effort > 0.2 * train_start_effort() && c.effort < 0.8 * train_start_effort() && !c.tripped, "%s: the first point is a gentle pull (%.2f of the full starting pull)", names[k], c.effort / train_start_effort());
-        for (int i = 0; i < cs.handle; i++) control_notch(c, 1);
+        for (int i = 0; i < cs.handle; i++) control_notch(c, 1); control_notch_let_go(c);
         CHECK(c.handle == cs.handle, "%s: the handle stops at its last place (%d of %d)", names[k], c.handle, cs.handle);
         for (int i = 0; i < 600; i++) control_step(c, 0, 0, em, 1.0 / 60);
         if (cs.handle >= P) CHECK(c.tripped && c.effort == 0 && c.point == 0, "%s: thrown to the last point at a stand, the breaker opens (point %d, current %.2f)", names[k], c.point, c.amps);
         else CHECK(!c.tripped && c.point > 1 && c.point < P && c.amps < 1.75, "%s: its equipment takes the points itself, by the current, and waits at a stand (point %d of %d, current %.2f)", names[k], c.point, P, c.amps);
-        for (int i = 0; i < cs.handle; i++) control_notch(c, -1); control_step(c, 0, 0, em, 1.0 / 60);
+        for (int i = 0; i < cs.handle; i++) control_notch(c, -1); control_notch_let_go(c); control_step(c, 0, 0, em, 1.0 / 60);
         CHECK(c.handle == 0 && !c.tripped && c.point == 0, "%s: the controller at off closes the breaker", names[k]);
+        // (the key held: a place at once, then a place every quarter of a second; let go, the handle stays)
+        control_notch(c, 1); for (int i = 0; i < 6; i++) control_step(c, 30, 0, em, 0.05); const int touched = c.handle;
+        for (int i = 0; i < 8; i++) control_step(c, 30, 0, em, 0.05);
+        const int held = c.handle; control_notch_let_go(c); for (int i = 0; i < 40; i++) control_step(c, 30, 0, em, 0.05);
+        CHECK(touched == (cs.handle > 1 ? 2 : 1) && held == (cs.handle < 3 ? cs.handle : 3) && c.handle == held, "%s: the controller's key held, the handle goes on a place every quarter of a second and stays where it is let go (%d, then %d, then %d of %d)", names[k], touched, held, c.handle, cs.handle);
+        for (int i = 0; i < cs.handle; i++) { control_notch(c, -1); control_notch_let_go(c); } control_step(c, 0, 0, em, 1.0 / 60);
         CHECK(control_circuit(k, 1) == CTL_SERIES && control_circuit(k, P) == (cs.tap ? CTL_FIELD_TAP : CTL_PARALLEL) && !control_running(k, 1), "%s: the first point is in series with resistance, the last %s", names[k], cs.tap ? "the field tap" : "full parallel");
     }
     CHECK(control_points(CTL_ELECTROLINER) == 18 && control_points(CTL_COACH) == 11 && control_points(CTL_CTA) == 12, "the Electroliner's controller has 18 points, the coaches' 11, the 4000s' group 12 steps (%d, %d, %d)", control_points(CTL_ELECTROLINER), control_points(CTL_COACH), control_points(CTL_CTA));

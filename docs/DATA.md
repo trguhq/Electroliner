@@ -15393,35 +15393,77 @@ electroliner or the cab light. it should be 33% bigger on mobile and 15% bigger 
   keeps its notice bar clear by the same figure (`--gs`). On a phone 568 px wide the plate reaches 14 px under the
   High-vis HUD's panel; on 667 px and wider it stands clear.
 
-### The Electroliner's brake valve with its five positions; the field shunts (30 December 2026; not yet in a version)
+### The Electroliner's brake valve with its five positions; the field shunts (30 December 2026; 0.3.33, the layout below after it)
 
 The owner: "make the advanced mode brakes work as they are supposed to in real life. Include the 5 positions"; "Fix the throttle
-so the shunt isn't in unless the user has selected it from the existing start menu selector"; then "forget the 'Realistic' now
-we just need advanced" (the three-step slider is dropped).
+so the shunt isn't in unless the user has selected it from the existing start menu selector"; "forget the 'Realistic' now
+we just need advanced" (the three-step slider is dropped); of 0.3.33: "don't you have to move it INTO the self lapping range
+like there is a dead zone at RELEASE?", "do you need to research how these things work"; and the layout: "a tap to get into
+the self lapping notch, then either 8 taps or linear, then another tap into the automatic lap, then automatic service, then
+emergency", "the entry into the self lapping zone should be tap only".
 
-- **The valve** (`src/control.h`, `HSC_`; CERA Bulletin 107's words are quoted in "The controller and the brake valve" above).
-  The handle is worked by D or the right arrow toward application and A or the left arrow toward release (the phone's
-  second pair of buttons). From release and running to full service is the self-lapping zone, where the handle's place is
-  the brake (the straight air, quick): as the bulletin has the motorman do, "moving the handle gradually to the right
-  until the desired degree of brake cylinder pressure was obtained, holding this position until decreased pressure was
-  desired, and then gradually releasing by moving the handle back to the left", the handle moves gradually while the key
-  or button is held (the whole zone in 2 s: the game's hand, ASSUMED) and stays where it is let go; a touch moves it an
-  eighth. Held, it stops at full service. From there a press is a place: automatic lap, automatic service, emergency;
-  and a press of the other key a place back. (`Control::place` 0 to 8 in the zone; `Control::step` 9, 10, 11 beyond. The
-  owner, of the first make with eight clicks: "that doesn't sound like the bulletin's instructions for how to brake".)
-- **The brake pipe** is now a pressure of its own (`Control::pipe`): charged at 70 lb; it stays charged while the straight air
-  brakes; automatic service draws it down to 48 lb in 3.5 s and the cylinders fill with it; automatic lap holds it;
-  emergency empties it in 0.6 s; release and running and the whole self-lapping zone charge it again, an empty pipe in 7 s,
-  and the automatic brake lets off as it fills (so after an emergency application by hand the brake stays on about five
-  seconds and is off after seven). The cylinders take the stronger of the straight air and what the pipe's reduction calls
-  for. The cab's duplex gauge shows it: the brake pipe's hand no longer falls with every service application, only in
-  automatic service and emergency. With the one lever (advanced controls off) the brake itself is as it was; only the
-  gauge's pipe hand changed.
-- **ASSUMED:** that in the two automatic positions the straight air is held as it was (the bulletin says only that they
-  bypass it); the three rates and the 48 lb; that the automatic brake lets off by degrees. The game has no straight-air
-  failure, so the two automatic positions work but are never needed: they are the real valve's stand-by.
-- **The readout:** the brake bar's name gives way to "auto lap" or "auto service" while the handle stands there
-  (`hud.bar_auto_lap`, `hud.bar_auto_service`, in the 25 languages); nothing else is added.
+- **What was found** (30 December 2026; no instruction book for schedule HSC itself was found).
+  - CERA Bulletin 107 (quoted in "The controller and the brake valve" above): five positions; braking "in the portion of the
+    brake valve quadrant between release and full self-lapping service positions", the straight-air pressure "in proportion
+    to the displacement of the handle"; the automatic positions for "a fault in straight air operation".
+  - Westinghouse Air Brake Co., US patent 2,369,968 (1945), which describes the "conventional HSC car brake equipment":
+    a brake pipe and a straight-air pipe, the D-22 control valve, a relay valve, and a brake valve "of the M-40-A type"
+    with a "self-lapping portion"; the straight-air pipe is charged until its pressure balances the pressure that portion
+    sets. (Which brake valve the Electroliners had is not known.)
+  - Westinghouse Air Brake Co., US patent 2,084,669 (1937), a self-lapping brake valve: leaving release position "the
+    exhaust valve is seated just before the handle reaches the beginning of the graduated application and release zone";
+    air is supplied only on "further movement ... into the graduated application and release zone"; the valve laps itself
+    when the pressure has come up. How long that first travel is, is not said.
+  - A training text on a Westinghouse brake controller (type ED-6, electric trains) with the same five positions:
+    I release and running, II full service EP, III lap, IV service automatic, V emergency. From I toward II the handle
+    "connects the holding contact first ... brake cylinder exhaust port to atmosphere is closed. The system is now ready
+    to hold the pressure. Further movement ... closes the application contact". "Gradual application of EP brake is
+    determined by the amount of handle movement ... from position I and is controlled through self lapping mechanism";
+    "step-less control"; the pressure is "proportionate to the handle position and is maintained at this value by the
+    self-lapping mechanism", going up and coming back; "on EP application & release the brake pipe pressure is not
+    affected". Automatic: "bringing the brake controller handle first to 'Auto' position and then to 'Lap' position";
+    from III to IV "the brake pipe pressure drops gradually ... the brake cylinder pressure rises correspondingly", back
+    to III "the drop in brake pipe pressure and the rise in brake cylinder pressure should be arrested". Emergency: "the
+    automatic brake pipe is rapidly and directly exhausted"; "both EP & Auto brakes are applied". "Graduated release is not
+    possible when using the automatic brake" (with that train's triple valves).
+- **The valve as made** (`src/control.h`, `HSC_`, `Control::place`). D or the right arrow toward application, A or the left
+  arrow toward release (the phone's second pair of buttons). The handle's travel is one line from release and running to
+  emergency; it moves for as long as the key is held, at an even rate (release to full service in 2.25 s, on to
+  emergency in 0.75 s more: the game's hand, ASSUMED), and stays where it is let go. A touch of the key moves it to the
+  next whole place: an eighth of the self-lapping zone, or the next position. Nothing stops it short of emergency (the
+  owner: "if it's just a range, make it a range. this is advanced mode"; nothing found says the valve had a stop there).
+  - Release and running, then the first of the travel, which gives no brake (the cylinders' way out shut): a touch from
+    release puts the handle at the beginning of the zone.
+  - The self-lapping zone, to full service: no stages. The brake is what the handle's place makes it, by the straight
+    air, quickly, and the brake pipe is not touched.
+  - Automatic lap, automatic service, emergency. The straight air stays fully on past full service (INFERRED: the
+    training text tests the automatic brake with the electric brake switched out). Automatic service draws the brake
+    pipe from 70 lb to 48 in 3.5 s; lap holds it; emergency empties it in 0.6 s. The game has no straight-air failure,
+    so with the straight air on the two automatic positions change nothing but the brake pipe's hand on the gauge: they
+    are the real valve's stand-by.
+  - Back in the zone or at release the pipe is charged again, an empty one in 7 s, and what it called for lets off as it
+    fills (ASSUMED by degrees): after an emergency application by hand the brake stays on about five seconds, and after a
+    full automatic service application about two.
+- **The brake pipe** is a pressure of its own (`Control::pipe`); the cab's duplex gauge shows it. With the one lever (advanced
+  controls off) the brake itself is as it was; only the gauge's pipe hand changed.
+- **The readout** (every train, with the advanced controls): under the brake bar a strip of the valve's positions, each
+  between two marks with its letters, and a bright mark where the handle stands (amber in the automatic positions, red in
+  emergency). The Electroliner's: R, SLS (the long one), AL, AS, E (the owner's letters; the widths of all but SLS are the
+  page's choice, no source gives them). The other six trains' four-position valves: R, L, S, E. Labels `hud.q_*`, the
+  same letters in every language. The bar's name still gives way to "auto lap" or "auto service" there.
+- **The controller's handle** (every train, with the advanced controls; the owner, 30 December 2026: "i'd like the throttle
+  to accept either linear or tap too. with ranges between tick marks that are that setting"; "please don't overthink
+  this"): a touch of W or S (the up and down arrows, the phone's first pair of buttons) moves the handle one place; held,
+  it goes on a place every quarter of a second and stays where it is let go (`control_notch`, `control_notch_let_go`,
+  `NOTCH_T`). The motors still take a whole point at a time, and a handle run up too fast still opens the breaker. Under
+  the controller's bar a plain strip: one segment between two marks for off and for each place of the handle, and a
+  bright mark where it stands (red while the breaker is open).
+- **Only with the advanced controls.** With them off the one lever works the controller and the brake valve for the
+  player, as before (the owner: "regular mode should handle it all for the user and give them the simple linear go/brake
+  interface").
+- **The steel coaches:** a photograph of car 763's cab at the museum that keeps it is captioned with a Westinghouse 28
+  controller and an M-23 brake valve (seen in a search result only, 30 December 2026; the page not read). Its positions
+  were not looked up.
 - **The other six trains** are unchanged: a four-position valve (release, lap, service, emergency), ASSUMED.
 - **The field shunts** needed no change: the Electroliner's controller has 18 points and none of them is a field-tap point;
   connected (the start menu's box, off when the page opens; `sim_field_shunts`), they come in by themselves on the last

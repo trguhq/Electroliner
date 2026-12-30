@@ -2,7 +2,7 @@
 window.ElWords = {
  "clock": 24,
  "decimal": ",",
- "texts": ["about.md", "news.md", "help.md"],
+ "texts": ["about.md"],
  "words": {
   "unit.mph": "mph",
   "unit.mi": "μίλια",
@@ -217,6 +217,13 @@ window.ElWords = {
   "hud.bar_breaker": "διακόπτης ανοιχτός",
   "hud.bar_auto_lap": "αυτόμ. συγκράτηση",
   "hud.bar_auto_service": "αυτόμ. πέδηση",
+  "hud.q_release": "R",
+  "hud.q_self": "SLS",
+  "hud.q_auto_lap": "AL",
+  "hud.q_auto_service": "AS",
+  "hud.q_emergency": "E",
+  "hud.q_lap": "L",
+  "hud.q_service": "S",
   "hud.stopped": "Στάση: {station}",
   "hud.arrived": "Άφιξη: {station}",
   "hud.place": "{at} από {whole} μίλια",

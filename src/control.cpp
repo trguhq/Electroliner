@@ -9,8 +9,14 @@
 //    running, self-lapping service, automatic lap, automatic service, and emergency"; in the self-lapping zone the straight-air
 //    pipe's pressure goes as the handle's place and works the cylinders through electromagnetic valves, quick to apply; the
 //    automatic positions give "normal automatic air brake operation bypassing the functioning of the straight air system".
-//    ASSUMED: that in the automatic positions the straight air is held as it was (lapped, not let off); the rates; that the
-//    automatic brake lets off by degrees as the pipe is charged again. The field shunts are no point of the controller:
+//    From a training text on a Westinghouse brake controller of the same five positions (release and running, full
+//    service EP, lap, service automatic, emergency; docs/DATA.md): the first travel out of release only shuts the
+//    cylinders' way out; the pressure then goes as the handle's place, without steps, and is kept there by the
+//    self-lapping; the brake pipe is not touched by it; automatic service draws the brake pipe down by degrees and going
+//    back to lap stops that; emergency empties the pipe at once and puts on both brakes. INFERRED, not found in words:
+//    that past full service the straight air stays fully on (the text tests the automatic brake with the electric brake
+//    switched out). ASSUMED: the rates; how long the first travel is; that the automatic brake lets off by degrees as
+//    the pipe is charged again. The field shunts are no point of the controller:
 //    they come in by themselves on the last notch, and only when connected (train_use's fieldShunts, the start menu's box).
 //  - steel coaches, HLF-28A3, 11 points: five in series, five in parallel, and the field tap. AMU brakes: release, lap,
 //    service, emergency.
@@ -43,6 +49,7 @@ const double STEP_T = 0.3;            // s: the least between two points taken b
 // the HSC valve's automatic brake (ASSUMED rates): seconds for a full service reduction of the brake pipe, to charge an
 // empty pipe again, and to empty it in emergency
 const double AUTO_T = 3.5, PIPE_CHARGE = 7.0, PIPE_DUMP = 0.6;
+const double NOTCH_T = 0.25;          // s: the controller's handle from one place to the next while its key is held (the same hand as the brake's: ASSUMED)
 const double HANDLE_T = 2.0;          // s: the HSC valve's handle across its whole self-lapping zone while the key is held (the game's hand: ASSUMED)
 struct Point { double g, r, phi, kf; int circuit; bool running; };
 static Point PT[CTL_MAX_POINTS + 1]; static int NPT = 0;
@@ -129,8 +136,10 @@ void control_use(Control& c, int kind) {
     c.up = (lo + hi) / 2;
     if (fresh) control_reset(c);
 }
+// the HSC valve's position, by where its handle stands
+static int hsc_step(double place) { return place <= 0 ? 0 : place >= HSC_EMERGENCY - 0.5 ? HSC_EMERGENCY : (int)(place + 0.5); }
 void control_reset(Control& c) {
-    c.point = c.handle = 0; c.amps = 0; c.tripped = false; c.sinceStep = 0; c.valve = BV_SERVICE; c.step = BRAKE_STEPS; c.cyl = 1; c.effort = 0; c.decel = train_spec().brake;
+    c.point = c.handle = 0; c.notching = 0; c.amps = 0; c.tripped = false; c.sinceStep = 0; c.valve = BV_SERVICE; c.step = BRAKE_STEPS; c.cyl = 1; c.effort = 0; c.decel = train_spec().brake;
     c.straight = 1; c.pipe = control_spec(c.kind).brake == BRAKE_SELF ? 1 : -1; c.place = BRAKE_STEPS; c.moving = 0;
 }
 void control_step(Control& c, double v, double lever, bool& emergency, double dt) {
@@ -138,8 +147,9 @@ void control_step(Control& c, double v, double lever, bool& emergency, double dt
     // ---- the controller
     if (!c.advanced) {
         const int target = lever > 0 ? (int)m_clamp(m_floor(lever * P + 0.999), 1, P) : 0;
-        power_step(c, v, target, true, dt); c.handle = c.point; c.tripped = false;
+        power_step(c, v, target, true, dt); c.handle = c.point; c.tripped = false; c.notching = 0;
     } else {
+        if (c.notching) { c.notchHeld += dt; while (c.notchHeld >= NOTCH_T) { c.notchHeld -= NOTCH_T; const int to = c.handle + c.notching; if (to >= 0 && to <= s.handle) c.handle = to; } }
         if (c.handle == 0) c.tripped = false;
         const bool own = s.handle < P;                                   // the equipment takes its own points
         power_step(c, v, c.tripped ? 0 : handle_point(c.kind, c.handle), own, dt);
@@ -154,14 +164,15 @@ void control_step(Control& c, double v, double lever, bool& emergency, double dt
         c.cyl = want > c.cyl ? m_min(want, c.cyl + dt / s.applyT) : m_max(want, c.cyl - dt / s.releaseT);
         c.valve = want > 0.02 ? BV_SERVICE : BV_RELEASE; c.step = (int)(m_clamp(want, 0, 1) * BRAKE_STEPS + 0.5);
         // (the lever is the straight air: the brake pipe stays charged, and only the emergency brake empties it)
-        if (s.brake == BRAKE_SELF) { c.straight = c.cyl; c.place = m_clamp(want, 0, 1) * BRAKE_STEPS; c.moving = 0; c.pipe = emergency ? m_max(0.0, c.pipe - dt / PIPE_DUMP) : m_min(1.0, c.pipe + dt / PIPE_CHARGE); }
+        if (s.brake == BRAKE_SELF) { c.straight = c.cyl; c.place = want > 1e-6 ? m_clamp(want, 0, 1) * BRAKE_STEPS : HSC_RELEASE; c.moving = 0; c.pipe = emergency ? m_max(0.0, c.pipe - dt / PIPE_DUMP) : m_min(1.0, c.pipe + dt / PIPE_CHARGE); }
     } else if (s.brake == BRAKE_SELF) {
+        // the handle, moved along its travel for as long as the key is held
+        if (c.moving) c.place = m_clamp(c.place + c.moving * dt * BRAKE_STEPS / HANDLE_T, HSC_RELEASE, HSC_EMERGENCY);
+        c.step = hsc_step(c.place);
         if (c.step >= HSC_EMERGENCY) emergency = true;
-        // the handle, moved gradually through its zone while the key is held
-        if (c.moving && c.step <= BRAKE_STEPS) { c.place = m_clamp(c.place + c.moving * dt * BRAKE_STEPS / HANDLE_T, 0, BRAKE_STEPS); c.step = (int)(c.place + 0.5); }
-        // the straight air: as the handle stands in its zone; held as it was in the automatic positions
-        if (emergency) c.straight = m_min(most, c.straight + dt / s.applyT);
-        else if (c.step <= BRAKE_STEPS) { const double want = c.place / BRAKE_STEPS; c.straight = want > c.straight ? m_min(want, c.straight + dt / s.applyT) : m_max(want, c.straight - dt / s.releaseT); }
+        // the straight air: none short of the zone, as the handle stands in it, and fully on past full service
+        const double want = emergency ? most : m_clamp(c.place / BRAKE_STEPS, 0, 1);
+        c.straight = want > c.straight ? m_min(want, c.straight + dt / s.applyT) : m_max(want, c.straight - dt / s.releaseT);
         // the brake pipe: emptied by the emergency brake, drawn down in automatic service, held in automatic lap, charged
         // again in release and running and all through the self-lapping zone
         if (emergency) c.pipe = m_max(0.0, c.pipe - dt / PIPE_DUMP);
@@ -177,28 +188,28 @@ void control_step(Control& c, double v, double lever, bool& emergency, double dt
     }
     c.decel = c.cyl * train_spec().brake;
 }
+// a press: the handle a place on or back; held (control_step), it goes on a place every NOTCH_T
 void control_notch(Control& c, int d) {
     const int most = control_spec(c.kind).handle;
     c.handle = c.handle + d < 0 ? 0 : c.handle + d > most ? most : c.handle + d;
+    c.notching = d > 0 ? 1 : d < 0 ? -1 : 0; c.notchHeld = 0;
 }
+void control_notch_let_go(Control& c) { c.notching = 0; }
 void control_valve(Control& c, int d, bool& emergency) {
     const CtlSpec& s = control_spec(c.kind);
     if (s.brake == BRAKE_SELF) {
-        // in the zone the handle begins to move (control_step) and goes on while the key is held; from full service on, and back
-        // to it, a press is a place: automatic lap, automatic service, emergency
-        const bool full = c.step >= BRAKE_STEPS && c.place > BRAKE_STEPS - 1e-6;
-        if (d > 0 && full) { c.step = c.step + 1 > HSC_EMERGENCY ? HSC_EMERGENCY : c.step + 1; c.place = BRAKE_STEPS; c.moving = 0; }
-        else if (d < 0 && c.step > BRAKE_STEPS) { c.step--; c.place = BRAKE_STEPS; c.moving = 0; }
-        else if (d) { c.moving = d > 0 ? 1 : -1; c.movedFrom = c.place; }
-        if (c.step >= HSC_EMERGENCY) emergency = true;
+        // the handle begins to move (control_step) and goes on while the key is held
+        if (d) { c.moving = d > 0 ? 1 : -1; c.movedFrom = c.place; }
+        if (c.step >= HSC_EMERGENCY && d > 0) emergency = true;
     } else { c.valve = c.valve + d < BV_RELEASE ? BV_RELEASE : c.valve + d > BV_EMERGENCY ? BV_EMERGENCY : c.valve + d; if (c.valve == BV_EMERGENCY) emergency = true; }
 }
 void control_valve_let_go(Control& c) {
-    if (c.moving && control_spec(c.kind).brake == BRAKE_SELF && c.step <= BRAKE_STEPS) {
-        const double to = m_clamp(c.movedFrom + c.moving, 0, BRAKE_STEPS);      // (a touch of the key: an eighth)
+    if (c.moving && control_spec(c.kind).brake == BRAKE_SELF) {
+        // (a touch of the key: to the next whole place that way, an eighth of the zone or the next position)
+        const double to = m_clamp(c.moving > 0 ? m_floor(c.movedFrom + 1 + 1e-9) : -m_floor(-c.movedFrom + 1 + 1e-9), HSC_RELEASE, HSC_EMERGENCY);
         if ((to - c.place) * c.moving > 0) c.place = to;
         if (m_abs(c.place - m_floor(c.place + 0.5)) < 1e-9) c.place = m_floor(c.place + 0.5);
-        c.step = (int)(c.place + 0.5);
+        c.step = hsc_step(c.place);
     }
     c.moving = 0;
 }
