@@ -1,0 +1,21 @@
+# 30 dicembre 2026
+
+Dalla versione 0.3.37:
+* un modello più fedele del freno dell’Electroliner con i comandi avanzati
+* freno e comando di trazione dell’Electroliner cliccabili e animati
+* un’opzione per vedere a schermo gli strumenti dell’Electroliner
+
+# 29 dicembre 2026
+
+La serie 0.3.x comprende:
+* i terreni agricoli
+* nuovi suoni per i treni
+* la traduzione dei menu e dell’aiuto a schermo
+* un tracciato della linea migliorato per corrispondere a quello del 1950
+* altri modelli dettagliati degli edifici più noti
+* altri veicoli stradali
+* una telecamera volante a inseguimento che, per impostazione predefinita, orbita intorno alla posizione del macchinista
+* manopole e interruttori cliccabili nella cabina dell’Electroliner (non ancora il comando di trazione e il freno)
+* una simulazione parziale dei sistemi di freno e di trazione, con una modalità di comandi avanzati
+
+Restano ancora diversi difetti visivi da sistemare.

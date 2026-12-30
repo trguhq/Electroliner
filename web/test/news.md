@@ -1,7 +1,9 @@
 # December 30, 2026
 
-As of version 0.3.33:
-* more accurately model Electroliner brake in advanced mode
+As of version 0.3.37:
+* more accurate model of Electroliner brake in advanced mode
+* brake and throttle of Electoliner clickable and animated
+* gauges OSD option for Electroliner
 
 # December 29, 2026
 

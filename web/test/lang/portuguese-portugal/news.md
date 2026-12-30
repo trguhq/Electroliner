@@ -1,0 +1,21 @@
+# 30 de dezembro de 2026
+
+A partir da versão 0.3.37:
+* modelo mais fiel do travão do Electroliner nos comandos avançados
+* travão e manípulo de tração do Electroliner clicáveis e animados
+* opção de ver os instrumentos do Electroliner no ecrã
+
+# 29 de dezembro de 2026
+
+A série 0.3.x inclui:
+* campos agrícolas
+* novos sons para os comboios
+* tradução dos menus e da ajuda no ecrã
+* traçado da via melhorado para corresponder ao de 1950
+* mais modelos detalhados de edifícios emblemáticos
+* mais veículos rodoviários
+* modo de câmara voadora de perseguição que, por predefinição, orbita a posição do maquinista
+* botões e interruptores clicáveis na cabina do Electroliner (ainda não o manípulo de tração nem o travão)
+* simulação parcial dos sistemas de travagem e de tração, com um modo de comandos avançados
+
+Ainda há vários artefactos visuais por resolver.
