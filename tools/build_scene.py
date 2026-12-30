@@ -822,13 +822,15 @@ LATER_WAYS = {int(i_): b_['name'] for b_ in _lmw.load(ROOT) for i_ in b_.get('la
 for b_ in _lmw.load(ROOT):
     for q_ in b_.get('walls') or []:
         q_ = np.array(q_, float) + np.array(proj(b_['lat'], b_['lon'])); WALLS.append((q_.min(0), q_.max(0), q_, b_['name']))
+_WLO, _WHI = (np.array([w_[k_] for w_ in WALLS], float).reshape(-1, 2) for k_ in (0, 1))      # their boxes: only the plans near a building are looked at (hundreds of them, for every building of the map)
 def _to_edge(q_, pts):                                               # metres from points to a plan's edge
     a_, d_ = q_, np.roll(q_, -1, axis=0) - q_; n_ = np.maximum((d_ ** 2).sum(1), 1e-9); r_ = pts[:, None, :] - a_[None]
     t_ = np.clip((r_ * d_[None]).sum(2) / n_[None], 0, 1); return np.linalg.norm(r_ - t_[:, :, None] * d_[None], axis=2).min(1)
 def in_walls(pts, deep=0.0):                                         # inside a plan, farther than `deep` from its edge (less than 0: or that near it)
     pts = np.asarray(pts, float).reshape(-1, 2); m = np.zeros(len(pts), bool); r_ = max(0.0, -deep) + 0.01
-    for lo_, hi_, q_, _ in WALLS:
-        k_ = np.where((pts > lo_ - r_).all(1) & (pts < hi_ + r_).all(1) & ~m)[0]
+    if not len(pts): return m
+    for i_ in np.where((_WLO - r_ < pts.max(0)).all(1) & (_WHI + r_ > pts.min(0)).all(1))[0]:
+        lo_, hi_, q_, _ = WALLS[i_]; k_ = np.where((pts > lo_ - r_).all(1) & (pts < hi_ + r_).all(1) & ~m)[0]
         if not len(k_): continue
         in_, e_ = inside(q_, pts[k_]), _to_edge(q_, pts[k_]); m[k_] |= in_ & (e_ > deep) if deep >= 0 else in_ | (e_ < -deep)
     return m
@@ -1512,8 +1514,8 @@ def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x
 _WALLS_IN = [np.vstack([q_ + (np.roll(q_, -1, axis=0) - q_) * t_ for t_ in np.linspace(0, 1, 12, endpoint=False)]) for _, _, q_, _ in WALLS]
 def overlaps_landmark(p):
     p = np.asarray(p, float).reshape(-1, 2); lo_, hi_ = p.min(0), p.max(0)
-    for (wl_, wh_, q_, _), e_ in zip(WALLS, _WALLS_IN):              # (more than 0.6 m into its walls: today's outlines and the measured ones agree to that)
-        if (wl_ > hi_ - 0.6).any() or (wh_ < lo_ + 0.6).any(): continue
+    for i_ in np.where((_WLO <= hi_ - 0.6).all(1) & (_WHI >= lo_ + 0.6).all(1))[0]:      # (more than 0.6 m into its walls: today's outlines and the measured ones agree to that)
+        q_, e_ = WALLS[i_][2], _WALLS_IN[i_]
         s_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.linspace(0, 1, 12, endpoint=False)])
         if (inside(q_, s_) & (_to_edge(q_, s_) > 0.6)).any() or (inside(p, e_) & (_to_edge(p, e_) > 0.6)).any(): return True
     if not len(_LMB): return False
