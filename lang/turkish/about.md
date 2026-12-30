@@ -1,10 +1,8 @@
 Başrolünde Electroliner olan bir Chicago North Shore & Milwaukee Railroad simülatörü.
 
-Üretken yapay zekâ kullanıldı. Binalar resmî kayıtlardan, fotoğraflardan ve hava fotoğraflarından,
-değişen doğruluk (ya da yanlışlık) dereceleriyle yeniden oluşturuldu. Simge yapıların şimdiki modelleri geçicidir;
-elden geldikçe iyileştirilecektir.
+Üretken yapay zekâ kullanıldı. Binalar resmî kayıtlardan, fotoğraflardan ve hava fotoğraflarından, değişen doğruluk (ya da yanlışlık) dereceleriyle yeniden oluşturuldu.
 
-Oynaması ücretsiz, ticari olmayan kendi amaçlarınız için değiştirmesi serbest (Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) lisansına uymak koşuluyla), her zaman ücretsiz.
+Her zaman ücretsiz: oynaması ücretsiz, ticari olmayan kendi amaçlarınız için değiştirmesi serbest (Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) lisansına uymak koşuluyla).
 
 Geçen ticari markalar ve işletme adları, günümüzdeki marka sahipleriyle herhangi bir ilişki anlamına gelmez. Illinois Railway Museum ile bağlantılı değildir.
 

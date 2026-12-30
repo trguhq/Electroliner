@@ -2943,6 +2943,14 @@ int main(int argc, char** argv) {
                 for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (sim_over(x + 0.5, y + 0.5, reach) == (getenv("CAB_CTL") ? atoi(getenv("CAB_CTL")) : CAB_CTL_LIGHT)) { hits++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
                 if (hits) printf("%s: a click works control %s at x %d to %d, y %d to %d (%ld pixels of %d by %d, reach %.0f)\n", name, getenv("CAB_CTL") ? getenv("CAB_CTL") : "1", x0, x1, y0, y1, hits, W, H, reach); else printf("%s: no click works control %s\n", name, getenv("CAB_CTL") ? getenv("CAB_CTL") : "1");
             }
+            if (getenv("CAB_DRAG")) {      /* CAB_DRAG=what,x,y[,x,y...]: with the advanced controls, a hand takes hold of the controller's arm (5) or the brake valve's handle (6) by its grip and pulls it by so many pixels from there, one after another; the picture is drawn with the hand at the last */
+                s.ctl.advanced = true; sim_draw(W, H); int what = 5, n = 0; const char* d = getenv("CAB_DRAG"); sscanf(d, "%d%n", &what, &n); d += n; double gx = 0, gy = 0;
+                const double at = what == 5 ? control_notch_share(s.ctl) : control_valve_share(s.ctl); const bool seen = sim_handle_at(what, at, gx, gy); const int got = seen ? sim_press(gx, gy, 0) : 0;
+                printf("%s: handle %d at %.0f, %.0f of %d by %d%s: took hold of %d\n", name, what, gx, gy, W, H, seen ? "" : " (not in the picture)", got);
+                for (int k = 0; k <= 10; k++) { double ax = 0, ay = 0; const bool in = sim_handle_at(what, k / 10.0, ax, ay); printf(" %.0f,%.0f%s", ax, ay, in ? "" : "*"); } printf("\n");
+                double px, py; while (got && sscanf(d, ",%lf,%lf%n", &px, &py, &n) == 2) { d += n; sim_drag(got, gx + px, gy + py); printf("  pulled by %.0f, %.0f: controller %d, valve %.2f\n", px, py, s.ctl.handle, s.ctl.place); }
+                sim_draw(W, H);
+            }
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
             printf("%s\n", path);

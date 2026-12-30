@@ -1,3 +1,10 @@
+# 30. Dezember 2026
+
+Ab Version 0.3.37:
+* genaueres Modell der Electroliner-Bremse mit erweiterter Bedienung
+* Bremse und Fahrschalter des Electroliner anklickbar und beweglich
+* Instrumente des Electroliner auf Wunsch am Bildschirm eingeblendet
+
 # 29. Dezember 2026
 
 Die Versionsreihe 0.3.x umfasst:
@@ -9,5 +16,6 @@ Die Versionsreihe 0.3.x umfasst:
 * weitere Straßenfahrzeuge
 * eine fliegende Verfolgerkamera, die standardmäßig um den Platz des Fahrers kreist
 * anklickbare Knöpfe und Schalter im Führerstand des Electroliner (Fahrschalter und Bremse noch nicht)
+* teilweise nachgebildete Brems- und Fahrsteuerung mit erweiterter Bedienung
 
 Noch immer gibt es einige Darstellungsfehler, die ausgebügelt werden müssen.

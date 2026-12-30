@@ -1,3 +1,10 @@
+# 30 grudnia 2026
+
+Od wersji 0.3.37:
+* dokładniejszy model hamulca Electrolinera w sterowaniu zaawansowanym
+* klikalne i ruchome rączki hamulca i nastawnika jazdy Electrolinera
+* opcja pokazywania przyrządów Electrolinera na ekranie
+
 # 29 grudnia 2026
 
 Seria wersji 0.3.x zawiera:
@@ -9,5 +16,6 @@ Seria wersji 0.3.x zawiera:
 * kolejne pojazdy drogowe
 * tryb latającej kamery podążającej za pociągiem, która domyślnie krąży wokół stanowiska motorniczego
 * klikalne pokrętła i przełączniki w kabinie Electrolinera (nastawnik jazdy i hamulec jeszcze nie)
+* częściowo odwzorowane układy hamulca i napędu oraz tryb sterowania zaawansowanego
 
 Wciąż zostało sporo usterek graficznych do usunięcia.

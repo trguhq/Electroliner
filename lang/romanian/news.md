@@ -1,3 +1,10 @@
+# 30 decembrie 2026
+
+Începând cu versiunea 0.3.37:
+* un model mai fidel al frânei Electrolinerului cu comenzile avansate
+* frâna și controlerul de tracțiune ale Electrolinerului, pe care se poate da clic și care se mișcă
+* opțiunea de a vedea pe ecran aparatele de bord ale Electrolinerului
+
 # 29 decembrie 2026
 
 Seria de versiuni 0.3.x cuprinde:
@@ -9,5 +16,6 @@ Seria de versiuni 0.3.x cuprinde:
 * mai multe vehicule rutiere
 * un mod de cameră zburătoare de urmărire care, implicit, se rotește în jurul poziției mecanicului
 * butoane și comutatoare pe care se poate da clic în cabina Electrolinerului (încă nu controlerul de tracțiune și frâna)
+* o simulare parțială a sistemelor de frânare și de tracțiune, cu un mod de comenzi avansate
 
 Mai rămân câteva defecte vizuale de îndreptat.

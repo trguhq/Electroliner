@@ -126,10 +126,13 @@ int train_cab_hands(double amps, double mph, double brake, double reservoir, Cab
 // far round that, in the front section's own coordinates. gageKnob, signalBtn, fanTog (TrainMeshes): the handle as it stands
 // off (0) and on (1); cabKnob is the cab light's.
 enum { CAB_CTL_LIGHT = 1, CAB_CTL_GAUGE = 2, CAB_CTL_SIGNAL = 3, CAB_CTL_FAN = 4, CAB_CTLS = 4 };
+enum { CAB_CTL_POWER = 5, CAB_CTL_VALVE = 6 };      // the controller's arm and the brake valve's handle (train_cab_handle), taken hold of and pulled (sim_press, sim_drag)
 bool train_cab_control(int which, V3& c, double& r, V3& plate, double& plateR);
 // The fan's blades (fanBlades, and fanBlur: what is seen of them at speed) are made about its shaft: where the shaft's
 // middle is, and the fan's own right, up and forward (the way it blows), in the front section's coordinates.
 void train_cab_fan(V3& c, V3& r, V3& u, V3& n);
 // The cab's two handles that turn (TrainMeshes ctlArm, brakeArm): the controller's arm and the brake valve's handle, each
 // made about its own pivot (x along r, y along u, z along n, in the front section's coordinates). which: 0, 1
-void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n);
+// (g: the middle of its knob or grip, in those same axes, where a hand takes hold of it)
+void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n, V3& g);
+const double CAB_GRIP_R = 0.032;      // m: so far round the grip's middle, and round the arm, is the handle itself

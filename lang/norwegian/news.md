@@ -1,3 +1,10 @@
+# 30. desember 2026
+
+Fra og med versjon 0.3.37:
+* mer nøyaktig modell av bremsen på Electroliner med avansert betjening
+* bremsen og kjørekontrolleren på Electroliner kan klikkes på og beveger seg
+* mulighet for å vise instrumentene i Electroliner på skjermen
+
 # 29. desember 2026
 
 Versjonene 0.3.x inneholder:
@@ -9,5 +16,6 @@ Versjonene 0.3.x inneholder:
 * flere kjøretøy på veiene
 * flygende følgekamera-modus, som i utgangspunktet kretser rundt lokførerens plass
 * knapper og brytere i førerrommet på Electroliner som kan klikkes på (ennå ikke kjørekontroller eller brems)
+* delvis simulering av bremse- og fremdriftssystemene med mulighet for avansert betjening
 
 Det er fortsatt en del grafikkfeil som må rettes.

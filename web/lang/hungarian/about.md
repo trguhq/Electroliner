@@ -1,0 +1,13 @@
+A Chicago North Shore & Milwaukee Railroad szimulátora, főszerepben az Electrolinerrel.
+
+Generatív mesterséges intelligencia felhasználásával készült. Az épületeket hivatalos nyilvántartások, fényképek és légi fotók alapján rekonstruáltuk, hol pontosabban, hol pontatlanabbul.
+
+Mindig ingyenes: ingyen játszható, és saját, nem kereskedelmi célra szabadon módosítható (a Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) licenc feltételei szerint).
+
+A védjegyek és cégnevek nem jelentenek semmilyen kapcsolatot a védjegyek mai jogosultjaival. Nem áll kapcsolatban az Illinois Railway Museummal.
+
+Javaslatok, javítások ide küldhetők: suggest@electroliner.dev
+
+[Forráskód](https://github.com/trguhq/Electroliner)
+
+[MADE: I2 / E3 (Ideation: Hybrid, Execution: Directed)](https://madespec.org/)

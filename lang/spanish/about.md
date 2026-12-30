@@ -1,10 +1,8 @@
 Simulador del ferrocarril Chicago North Shore & Milwaukee Railroad, con el Electroliner como protagonista.
 
-Hecho con ayuda de IA generativa. Los edificios están reconstruidos a partir de registros públicos, fotografías y fotos aéreas, con
-distintos grados de (in)exactitud. Los modelos actuales de los edificios emblemáticos son provisionales y se mejorarán
-en lo posible.
+Hecho con ayuda de IA generativa. Los edificios están reconstruidos a partir de registros públicos, fotografías y fotos aéreas, con distintos grados de (in)exactitud.
 
-Gratis para jugar, libre de modificar para tus propios fines no comerciales (según la licencia Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)), gratis para siempre.
+Siempre gratis: gratis para jugar, libre de modificar para tus propios fines no comerciales (según la licencia Creative Commons [BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)).
 
 Las marcas y los nombres comerciales que aparecen no implican relación alguna con los titulares actuales de esas marcas. Sin afiliación con el Illinois Railway Museum.
 

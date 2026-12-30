@@ -1,3 +1,10 @@
+# 30. prosince 2026
+
+Od verze 0.3.37:
+* přesnější model brzdy Electrolineru v pokročilém ovládání
+* na brzdu a jízdní páku Electrolineru lze klikat a obě se pohybují
+* možnost zobrazit přístroje Electrolineru na obrazovce
+
 # 29. prosince 2026
 
 Řada verzí 0.3.x přináší:
@@ -9,5 +16,6 @@
 * další silniční vozidla
 * režim létající kamery sledující vlak, která ve výchozím stavu krouží kolem stanoviště strojvedoucího
 * knoflíky a vypínače v kabině Electrolineru, na které lze klikat (jízdní páka a brzda zatím ne)
+* částečně napodobené soustavy brzdy a pohonu s možností pokročilého ovládání
 
 Zbývá ještě řada grafických chyb, které je třeba odstranit.

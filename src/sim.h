@@ -199,10 +199,15 @@ int sim_cab_light();             // is the cab light on (KEY_CAB_LIGHT turns it 
 // cab light's switch in the Electroliner's cab (only from the motorman's seat, and only when the switch is in the picture).
 // sim_over: what a click there would work, without working it (for the mouse's pointer).
 int sim_tap(double x, double y, double reach);
-int sim_press(double x, double y, double reach);      // a button of the mouse or a finger put down there: 3 if on the SIGNAL button, which sounds its buzzer until sim_release (and for a quarter of a second at the least)
-void sim_release();
+// A button of the mouse or a finger put down there: 3 if on the SIGNAL button, which sounds its buzzer until sim_release (and
+// for a quarter of a second at the least); 5 the controller's arm, 6 the brake valve's handle (with the advanced controls),
+// which sim_drag then swings to where the pointer pulls it, until sim_release. Both take the number sim_press gave.
+int sim_press(double x, double y, double reach);
+void sim_drag(int what, double x, double y);
+void sim_release(int what);
 int sim_cab_state();            // the cab's switches as they stand: 1 the cab light on, 2 the gauges' lamps, 4 the fan's switch, 8 the buzzer sounding
 int sim_over(double x, double y, double reach);
+bool sim_handle_at(int what, double share, double& x, double& y);      // (the tools and tests) where in the last picture the grip of the controller's arm (5) or the brake valve's handle (6) stands at that share of its travel
 void sim_other_trains(bool on);
 // Freight cars standing where they are put (src/freight.h: kind and livery), drawn in the form their distance from the eye
 // calls for, or in form `lod` if it is not -1 (the tools' pictures of the cars).

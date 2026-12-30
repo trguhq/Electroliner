@@ -3290,21 +3290,54 @@ int sim_cab_light() { return g->cabLight ? 1 : 0; }
 // The Electroliner's own switch: where it was in the last picture drawn from the motorman's seat (sim_draw), and a click or a
 // tap on it. The mark is the switch with the plate that names it under it; no more is asked than that the click is on it.
 static struct { bool cab; V3 eye, r, u, f; double fl; int w, h; Placement p; } TAP;
+static bool tap_seen() { return TAP.cab && !g->freeCam && !g->flying && g->camera == CAM_CAB && !g->coachCars && !g->ctaCars && !g->freight; }
+// a point of the front section, in its own coordinates, in that picture; m: pixels to the metre there. Not if it is behind the eye
+static bool tap_px(V3 q, double& x, double& y, double& m) {
+    const V3 d = TAP.p.o + TAP.p.x * q.x + TAP.p.y * q.y + TAP.p.z * q.z - TAP.eye; const double z = dot(d, TAP.f);
+    if (z < 0.05) return false;
+    m = TAP.fl * TAP.h / 2 / z; x = TAP.w / 2.0 + dot(d, TAP.r) * m; y = TAP.h / 2.0 - dot(d, TAP.u) * m;
+    return true;
+}
+static bool tap_within(double x, double y) { return x >= 0 && x <= TAP.w && y >= 0 && y <= TAP.h; }
+// The cab's two handles in the hand (the owner, 30 December 2026: "make the very handles of the two controls on the
+// electroliner draggable (for dragging in approximately the correct direction) and have that operate the throttle and
+// brake"; "let the user move it as fast as they can but obviously the throttle will trip"). With the advanced controls the
+// controller's arm or the brake valve's handle is taken hold of in the picture with the mouse or a finger (sim_press) and
+// swung along its travel to where it is pulled (sim_drag), until it is let go (sim_release). Each has a hand of its own, so
+// that two fingers work both at once. The hand has no rate: the points are taken as fast as it swings the arm, and too many
+// too soon open the line breaker, as they do by the keys.
+static struct Hand { bool on; double share, dx, dy; } HAND[2];      // share: of the travel (control.h), where the hand has it; dx, dy: how far from the grip's middle it took hold, in the picture
+// how far each is turned about its pivot at a share of its travel, radians. ASSUMED: the arm sweeps 150 degrees from off to
+// its last place, the brake handle 90 from release to emergency, to the motorman's right as the brake goes on
+static double handle_turn(int which, double share) { return (which ? -5 - 90 * share : -150 * share) * PI / 180; }
+static double handle_share(int which) { return HAND[which].on ? HAND[which].share : which ? control_valve_share(g->ctl) : control_notch_share(g->ctl); }
+static bool handles_work() { return tap_seen() && g->ctl.advanced && !g->turn && g->ctl.kind == CTL_ELECTROLINER; }
+// the middle of its grip (k 1), or the arm's root (k 0), at that share of its travel, in the last picture
+static bool handle_px(int which, double share, double k, double& x, double& y, double& m) {
+    V3 c, r, u, n, q; train_cab_handle(which, c, r, u, n, q); const double a = handle_turn(which, share), cs = m_cos(a), sn = m_sin(a);
+    return tap_px(c + (r * cs + u * sn) * (q.x * k) + (u * cs - r * sn) * (q.y * k) + n * (q.z * (0.3 + 0.7 * k)), x, y, m);
+}
+bool sim_handle_at(int what, double share, double& x, double& y) { double m; return handles_work() && what >= CAB_CTL_POWER && what <= CAB_CTL_VALVE && handle_px(what - CAB_CTL_POWER, share, 1, x, y, m) && tap_within(x, y); }
 int sim_over(double x, double y, double reach) {
-    if (!TAP.cab || g->freeCam || g->flying || g->camera != CAM_CAB || g->coachCars || g->ctaCars || g->freight) return 0;
+    if (!tap_seen()) return 0;
     // on a control's handle or on its lettering (so far round each as train_cab_control says), or within `reach` of either;
     // of two that a finger's reach covers, the one it is nearer to
     reach = m_max(reach, 0.0); int best = 0; double bestD = 1e30;
     for (int which = 1; which <= CAB_CTLS; which++) {
         V3 c, tag; double r, tr; if (!train_cab_control(which, c, r, tag, tr)) continue;
         for (int k = 0; k < 2; k++) {
-            const V3 q = k ? tag : c, d = TAP.p.o + TAP.p.x * q.x + TAP.p.y * q.y + TAP.p.z * q.z - TAP.eye; const double z = dot(d, TAP.f);
-            if (z < 0.05) continue;                                               // (behind the eye)
-            const double m = TAP.fl * TAP.h / 2 / z, ax = TAP.w / 2.0 + dot(d, TAP.r) * m, ay = TAP.h / 2.0 - dot(d, TAP.u) * m;      // m: pixels to the metre there
-            if (ax < 0 || ax > TAP.w || ay < 0 || ay > TAP.h) continue;          // (not in the picture)
+            double ax, ay, m; if (!tap_px(k ? tag : c, ax, ay, m) || !tap_within(ax, ay)) continue;
             const double dx = x - ax, dy = y - ay, within = (k ? tr : r) * m, far = m_sqrt(dx * dx + dy * dy) - within;
             if (far <= reach && far < bestD) { bestD = far; best = which; }
         }
+    }
+    // the two handles: anywhere on the arm that is in the picture, or on its grip
+    for (int k = 0; k < 2 && handles_work(); k++) {
+        double x0, y0, m0, x1, y1, m1; const double at = handle_share(k);
+        if (!handle_px(k, at, 0, x0, y0, m0) || !handle_px(k, at, 1, x1, y1, m1)) continue;
+        const double ex = x1 - x0, ey = y1 - y0, e2 = ex * ex + ey * ey, q = e2 > 1e-9 ? m_clamp(((x - x0) * ex + (y - y0) * ey) / e2, 0, 1) : 1;
+        const double dx = x - x0 - ex * q, dy = y - y0 - ey * q, far = m_sqrt(dx * dx + dy * dy) - CAB_GRIP_R * m1;
+        if (far <= reach && far < bestD) { bestD = far; best = CAB_CTL_POWER + k; }
     }
     return best;
 }
@@ -3318,16 +3351,49 @@ int sim_tap(double x, double y, double reach) {
     return what;
 }
 int sim_press(double x, double y, double reach) {
-    if (sim_over(x, y, reach) != CAB_CTL_SIGNAL) return 0;
-    g->buzzer = true; g->buzzFor = 0.25; return CAB_CTL_SIGNAL;
+    const int what = sim_over(x, y, reach), k = what - CAB_CTL_POWER;
+    if (what == CAB_CTL_SIGNAL) { g->buzzer = true; g->buzzFor = 0.25; return what; }
+    if (k < 0 || HAND[k].on) return 0;                                            // (another finger has hold of it)
+    double gx, gy, m; const double at = handle_share(k); if (!handle_px(k, at, 1, gx, gy, m)) return 0;
+    HAND[k] = Hand{true, at, x - gx, y - gy};
+    if (k) control_valve_to(g->ctl, at); else control_notch_to(g->ctl, at);      // (a key that moved it is let go)
+    return what;
 }
-void sim_release() { g->buzzer = false; }
+// The pointer that has hold of it is at (x, y) now: the handle goes to the place on its travel at which its grip is nearest,
+// in the picture, to where the pointer pulls it. The travel is an arc seen from the seat, so there may be two such places,
+// one on its near and one on its far side: then the one that is nearer, a place far along the arc counting a fifth of the
+// way there against it, so that the handle does not leap across.
+void sim_drag(int what, double x, double y) {
+    const int k = what - CAB_CTL_POWER; if (k < 0 || k > 1 || !HAND[k].on) return;
+    if (!handles_work()) { HAND[k].on = false; return; }
+    Hand& h = HAND[k]; const double tx = x - h.dx, ty = y - h.dy; const int N = 96;
+    auto off = [&](double at) { double gx, gy, m; return handle_px(k, at, 1, gx, gy, m) ? m_sqrt((gx - tx) * (gx - tx) + (gy - ty) * (gy - ty)) : 1e9; };
+    double d[N + 1], along[N + 1], px = 0, py = 0; along[0] = 0;
+    for (int i = 0; i <= N; i++) { double gx = px, gy = py, m; d[i] = off((double)i / N); handle_px(k, (double)i / N, 1, gx, gy, m); if (i) along[i] = along[i - 1] + m_sqrt((gx - px) * (gx - px) + (gy - py) * (gy - py)); px = gx; py = gy; }
+    const double from = along[(int)(h.share * N + 0.5)]; int best = 0; double least = 1e30;
+    for (int i = 0; i <= N; i++) {
+        if ((i > 0 && d[i - 1] < d[i]) || (i < N && d[i + 1] < d[i])) continue;
+        const double cost = d[i] + 0.2 * m_abs(along[i] - from); if (cost < least) { least = cost; best = i; }
+    }
+    double lo = m_max(0.0, (best - 1.0) / N), hi = m_min(1.0, (best + 1.0) / N);
+    for (int i = 0; i < 16; i++) { const double a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (off(a) < off(b)) hi = b; else lo = a; }
+    h.share = (lo + hi) / 2; if (h.share < 1e-4) h.share = 0; if (h.share > 1 - 1e-4) h.share = 1;
+    if (k) control_valve_to(g->ctl, h.share); else control_notch_to(g->ctl, h.share);
+}
+void sim_release(int what) {
+    if (what == CAB_CTL_SIGNAL) g->buzzer = false;
+    if (what >= CAB_CTL_POWER && what <= CAB_CTL_VALVE) HAND[what - CAB_CTL_POWER].on = false;      // (the brake handle stays where it is let go, the controller's arm falls into its notch)
+}
 int sim_cab_state() { return (g->cabLight ? 1 : 0) | (g->gaugeLight ? 2 : 0) | (g->fan ? 4 : 0) | (g->buzzer || g->buzzFor > 0 ? 8 : 0); }
 // each frame: the bell's and the buzzer's least sounding runs out; the fan comes up to speed in a second or two and runs down in five
 static void cab_step(double dt) {
     g->bellFor = m_max(0.0, g->bellFor - dt); g->bell = g->keyBell || g->bellFor > 0;
     g->buzzFor = m_max(0.0, g->buzzFor - dt);
     if (g->freeCam || g->flying || g->camera != CAM_CAB) g->buzzer = false;      // (the button is let go when the eye leaves the seat)
+    // (so are the handles; and whatever else moves one, a key, the emergency brake, a change of ends, takes it out of the hand)
+    const int most = control_spec(g->ctl.kind).handle;
+    if (HAND[0].on && (!handles_work() || m_abs(HAND[0].share * most - g->ctl.handle) > 0.7)) HAND[0].on = false;
+    if (HAND[1].on && (!handles_work() || m_abs(HAND[1].share - control_valve_share(g->ctl)) > 1e-6)) HAND[1].on = false;
     g->fanSpin += ((g->fan ? 1.0 : 0.0) - g->fanSpin) * m_min(1.0, dt * (g->fan ? 1.8 : 0.6)); if (!g->fan && g->fanSpin < 0.004) g->fanSpin = 0;
     g->fanTurn += g->fanSpin * 2 * PI * 17 * dt; if (g->fanTurn > 2 * PI) g->fanTurn -= 2 * PI * (int)(g->fanTurn / (2 * PI));      // (17 turns a second at speed, ASSUMED)
 }
@@ -4264,13 +4330,9 @@ void sim_draw(int w, int h) {
             if (i == 0) { const int on = g->cabLight ? 1 : 0, cabF = on ? DRAW_INDOOR | DRAW_DIM : DRAW_DIM; draw(v, cabByLamp ? g->meshes.cabLit : g->meshes.cab, p, false, cabF); draw(v, g->meshes.cabKnob[on], p, false, cabF); draw(v, g->meshes.cabLamp[on && lampsOn ? 1 : 0], p, false, cabF); draw(v, g->meshes.dials, p, false, dialF);       // the dials are lit after dark while their own lamps are switched on (or the cab's is)
                 // (the other working controls as they stand: the gauge light's knob, the SIGNAL button, the fan's toggle; and the fan's blades, turned about its shaft)
                 draw(v, g->meshes.gageKnob[g->gaugeLight ? 1 : 0], p, false, cabF); draw(v, g->meshes.signalBtn[g->buzzer ? 1 : 0], p, false, cabF); draw(v, g->meshes.fanTog[g->fan ? 1 : 0], p, false, cabF);
-                {   // the controller's arm and the brake valve's handle, turned to where they stand (control.h). ASSUMED: the arm
-                    // sweeps 150 degrees from off to its last place; the brake handle 90 degrees from release to emergency, to the
-                    // motorman's right as the brake goes on
-                    const Control& cc = g->ctl; const int most = control_spec(cc.kind).handle;
-                    const double ang[2] = {-(most > 0 ? (double)cc.handle / most : 0) * 150 * PI / 180, (-5 - (m_clamp(cc.place, HSC_RELEASE, HSC_EMERGENCY) - HSC_RELEASE) / (HSC_EMERGENCY - HSC_RELEASE) * 90) * PI / 180};
+                {   // the controller's arm and the brake valve's handle, turned to where they stand or where the hand has them (handle_turn)
                     auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
-                    for (int k = 0; k < 2; k++) { V3 c, r, u, n; train_cab_handle(k, c, r, u, n); const double cs = m_cos(ang[k]), sn = m_sin(ang[k]);
+                    for (int k = 0; k < 2; k++) { V3 c, r, u, n, grip; train_cab_handle(k, c, r, u, n, grip); const double a = handle_turn(k, handle_share(k)), cs = m_cos(a), sn = m_sin(a);
                         const Placement hp = {p.o + W(c), W(r * cs + u * sn), W(u * cs - r * sn), W(n)}; draw(v, k ? g->meshes.brakeArm : g->meshes.ctlArm, hp, false, cabF); }
                 }
                 if (g->fanSpin < 0.55) draw(v, g->meshes.fanBlades, fan_placement(p), false, cabF); }

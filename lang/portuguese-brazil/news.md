@@ -1,3 +1,10 @@
+# 30 de dezembro de 2026
+
+A partir da versão 0.3.37:
+* modelo mais fiel do freio do Electroliner nos controles avançados
+* freio e acelerador do Electroliner clicáveis e animados
+* opção de ver os instrumentos do Electroliner na tela
+
 # 29 de dezembro de 2026
 
 A série 0.3.x inclui:
@@ -9,5 +16,6 @@ A série 0.3.x inclui:
 * mais veículos rodoviários
 * modo de câmera voadora de perseguição que, por padrão, orbita a posição do maquinista
 * botões e chaves clicáveis na cabine do Electroliner (ainda não o acelerador nem o freio)
+* simulação parcial dos sistemas de freio e de tração, com um modo de controles avançados
 
 Ainda há vários artefatos visuais a corrigir.

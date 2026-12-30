@@ -71,5 +71,12 @@ void control_notch(Control& c, int d);
 void control_notch_let_go(Control& c);                           // the controller's key let go: the handle stays on its place
 void control_valve(Control& c, int d, bool& emergency);
 void control_valve_let_go(Control& c);                           // the brake key let go: the HSC valve's handle stays where it is (a touch: one whole place on)
+// by the hand itself, the handles of the Electroliner's cab pulled about in the picture (sim_drag): straight to where the
+// hand has them, however fast it goes there (the owner, 30 December 2026: "let the user move it as fast as they can but
+// obviously the throttle will trip"). share: of the handle's travel, 0 the controller's off or the valve's release, 1 the other end
+void control_notch_to(Control& c, double share);
+void control_valve_to(Control& c, double share);
+double control_notch_share(const Control& c);                    // where each stands on its travel
+double control_valve_share(const Control& c);
 double control_line_amps(const Control& c);                      // for the ammeter
 const double PIPE_SERVICE = 48.0 / 70;                           // the brake pipe after a full service reduction (ASSUMED 70 lb drawn down to 48)

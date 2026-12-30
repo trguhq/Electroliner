@@ -1,3 +1,10 @@
+# 30. joulukuuta 2026
+
+Versiosta 0.3.37 alkaen:
+* tarkempi malli Electrolinerin jarrusta edistyneillä hallintalaitteilla
+* Electrolinerin jarrua ja ajokahvaa voi käyttää napsauttamalla, ja ne liikkuvat
+* Electrolinerin mittarit voi halutessaan näyttää ruudulla
+
 # 29. joulukuuta 2026
 
 Versiosarja 0.3.x sisältää:
@@ -9,5 +16,6 @@ Versiosarja 0.3.x sisältää:
 * lisää tieajoneuvoja
 * lentävän seurantakameran, joka kiertää oletuksena kuljettajan paikkaa
 * napsautettavat nupit ja kytkimet Electrolinerin ohjaamossa (ajokahva ja jarru eivät vielä)
+* osittain mallinnetut jarru- ja ajojärjestelmät sekä edistyneet hallintalaitteet
 
 Kuvassa on yhä joukko virheitä, jotka pitää vielä hioa pois.

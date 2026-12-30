@@ -1247,8 +1247,8 @@ bool train_cab_control(int which, V3& c, double& r, V3& plate, double& plateR) {
     if (which < 1 || which > CAB_CTLS) return false;
     const CabCtl& k = CAB_CTL[which]; c = k.c; r = k.r; plate = k.plate; plateR = k.plateR; return r > 0;
 }
-static V3 CAB_HANDLE[2][4];
-void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n) { const V3* h = CAB_HANDLE[which ? 1 : 0]; c = h[0]; r = h[1]; u = h[2]; n = h[3]; }
+static V3 CAB_HANDLE[2][5];
+void train_cab_handle(int which, V3& c, V3& r, V3& u, V3& n, V3& g) { const V3* h = CAB_HANDLE[which ? 1 : 0]; c = h[0]; r = h[1]; u = h[2]; n = h[3]; g = h[4]; }
 void train_cab_fan(V3& c, V3& r, V3& u, V3& n) { c = CAB_FAN[0]; r = CAB_FAN[1]; u = CAB_FAN[2]; n = CAB_FAN[3]; }
 static Mesh build_cab(TrainMeshes& M) {
     Mesh* dials = &M.dials; Mesh* knob = M.cabKnob; Mesh* lamp = M.cabLamp; Mesh* lit = &M.cabLit;
@@ -1508,6 +1508,7 @@ static Mesh build_cab(TrainMeshes& M) {
             // place when drawn (sim.cpp). At off it reaches forward and to the right, as 802's stands.
             CAB_HANDLE[0][0] = Tp.at(0.020, 0.030); CAB_HANDLE[0][1] = Tp.r; CAB_HANDLE[0][2] = Tp.u; CAB_HANDLE[0][3] = up;
             const V3 X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1}, a = Z * 0.036, b = X * 0.130 + Y * -0.145 + Z * 0.085; cab_cyl(ca, a, b, 0.030, 0.017, creamHi, 10);
+            CAB_HANDLE[0][4] = b + Z * 0.066;
             cab_cyl(ca, b - Z * 0.012, b + Z * 0.045, 0.009, 0.008, dark, 8, false);
             const double pr[][2] = {{0.008, 0.040}, {0.019, 0.048}, {0.026, 0.062}, {0.024, 0.078}, {0.012, 0.090}, {0, 0.092}}; const Col cs[] = {black, rgb(0.08, 0.08, 0.09), rgb(0.13, 0.13, 0.14), rgb(0.10, 0.10, 0.11), rgb(0.07, 0.07, 0.08), black}; cab_lathe(ca, b, X, Y, Z, pr, cs, 6, 14); }
         { const double pr[][2] = {{0.024, 0}, {0.024, 0.014}, {0.019, 0.020}, {0.019, 0.034}, {0.012, 0.038}, {0, 0.038}}; const Col cs[] = {scale(cream, 0.8), cream, rgb(0.20, 0.19, 0.20), rgb(0.26, 0.25, 0.26), rgb(0.14, 0.14, 0.15), rgb(0.10, 0.10, 0.10)}; cab_lathe(mb, Tp.at(-0.075, 0.040), Tp.r, Tp.u, Tp.n, pr, cs, 6, 14); }      // the reverser's key socket
@@ -1535,6 +1536,7 @@ static Mesh build_cab(TrainMeshes& M) {
             // motorman's valves: a cast hub on the socket, a flat arm toward the seat, and a turned black grip.
             CAB_HANDLE[1][0] = Bf.at(0, 0, 0.884); CAB_HANDLE[1][1] = Bf.r; CAB_HANDLE[1][2] = Bf.u; CAB_HANDLE[1][3] = up;
             const V3 X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1}; const Col brass = rgb(0.50, 0.40, 0.20), brassHi = rgb(0.62, 0.52, 0.28);
+            CAB_HANDLE[1][4] = Y * 0.180 + Z * 0.056;
             { const double pr[][2] = {{0.018, 0}, {0.026, 0.004}, {0.026, 0.036}, {0.020, 0.044}, {0, 0.046}}; const Col cs[] = {brass, brassHi, brassHi, brass, brassHi}; cab_lathe(bh, V3{0, 0, 0}, X, Y, Z, pr, cs, 5, 12); }
             cab_cyl(bh, Z * 0.028, Y * 0.135 + Z * 0.050, 0.013, 0.009, brassHi, 8);
             cab_cyl(bh, Y * 0.130 + Z * 0.049, Y * 0.215 + Z * 0.062, 0.015, 0.013, rgb(0.07, 0.07, 0.08), 10);

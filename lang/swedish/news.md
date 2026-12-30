@@ -1,3 +1,10 @@
+# 30 december 2026
+
+Från och med version 0.3.37:
+* noggrannare modell av Electroliners broms med avancerade reglage
+* Electroliners broms och körkontroll går att klicka på och rör sig
+* möjlighet att visa Electroliners instrument på skärmen
+
 # 29 december 2026
 
 Versionerna 0.3.x innehåller:
@@ -9,5 +16,6 @@ Versionerna 0.3.x innehåller:
 * fler vägfordon
 * flygande följekameraläge, som från början kretsar kring förarens plats
 * klickbara vred och strömbrytare i Electroliners förarhytt (ännu inte körkontroll eller broms)
+* delvis simulerade broms- och drivsystem med ett läge för avancerade reglage
 
 Det finns fortfarande en del grafikfel som behöver rättas till.

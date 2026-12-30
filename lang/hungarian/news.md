@@ -1,3 +1,10 @@
+# 2026. december 30.
+
+A 0.3.37-es verziótól:
+* pontosabb modell az Electroliner fékjéről haladó kezelésben
+* az Electroliner fékje és menetszabályzója kattintható és mozog
+* az Electroliner műszerei kérésre a képernyőn is láthatók
+
 # 2026. december 29.
 
 A 0.3.x verziósorozat újdonságai:
@@ -9,5 +16,6 @@ A 0.3.x verziósorozat újdonságai:
 * további közúti járművek
 * repülő követőkamera, amely alapértelmezés szerint a vezető helye körül kering
 * kattintható gombok és kapcsolók az Electroliner vezetőállásában (a menetszabályzó és a fék még nem)
+* részben szimulált fék- és hajtásrendszer, haladó kezelési móddal
 
 Maradt még jó néhány képi hiba, amit ki kell simítani.

@@ -33,7 +33,9 @@ EXPORT(el_cab_light) int el_cab_light() { return sim_cab_light(); }      // the 
 EXPORT(el_tap) int el_tap(double x, double y, double reach) { return sim_tap(x, y, reach); }      // a click or tap on the picture, in the last frame's pixels: which of the Electroliner cab's controls it worked (1 the cab light's switch, 2 the gauge light's, 4 the fan's; 3 the SIGNAL button, worked by el_press), 0 none
 EXPORT(el_over) int el_over(double x, double y, double reach) { return sim_over(x, y, reach); }      // what a click there would work (the same numbers), without working it
 EXPORT(el_press) int el_press(double x, double y, double reach) { return sim_press(x, y, reach); }      // a button or finger down there: 3 if on the cab's SIGNAL button, whose buzzer then sounds until el_release
-EXPORT(el_release) void el_release() { sim_release(); }
+//      // (or 5, 6 if on the controller's arm or the brake valve's handle, which el_drag then swings with the pointer until el_release)
+EXPORT(el_drag) void el_drag(int what, double x, double y) { sim_drag(what, x, y); }
+EXPORT(el_release) void el_release(int what) { sim_release(what); }
 EXPORT(el_cab_state) int el_cab_state() { return sim_cab_state(); }      // the cab's switches as they stand: 1 cab light, 2 gauge lights, 4 fan, 8 buzzer sounding
 EXPORT(el_flying) int el_flying() { return sim_flying(); }      // the flying camera is being flown: the keys are the camera's; 2: round the driver's place
 EXPORT(el_frame) void el_frame(double dt, int w, int h) { sim_frame(dt, w, h); }

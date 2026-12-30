@@ -899,6 +899,38 @@ static void test_far_landmarks() {
         CHECK(shown > 0, "%.2f mi: some landmarks show from afar (%d, and %d below the horizon)", mi, shown, gone);
     }
 }
+// The Electroliner's two handles pulled about in the cab's picture (sim_press, sim_drag, sim_release)
+static void test_handles_in_hand() {
+    Sim& s = sim_get(); sim_configure(0, 3, 1950, 157, 10 * 3600, 1); s.camera = CAM_CAB; sim_look(0, -0.45); sim_advanced(false); sim_frame(0.03, 640, 360);
+    double x, y; CHECK(!sim_handle_at(5, 0, x, y), "handles in the hand: nothing to hold without the advanced controls\n"); int seen = 0; for (int j = 0; j < 360; j += 4) for (int i = 0; i < 640; i += 4) if (sim_over(i, j, 3) >= 5) seen++; CHECK(seen == 0, "handles in the hand: nothing under the pointer without the advanced controls\n");      // (nothing to take hold of but with the advanced controls)
+    sim_advanced(true); sim_frame(0.03, 640, 360);
+    const int most = control_spec(s.ctl.kind).handle; CHECK(s.ctl.kind == CTL_ELECTROLINER && most == 18, "handles in the hand: the Electroliner\n");
+    // the controller's arm: every place of its travel comes under the pointer in turn, up and back
+    CHECK(sim_handle_at(5, 0, x, y), "handles in the hand: the arm in the picture\n"); CHECK(sim_over(x, y, 0) == 5, "handles in the hand: the arm under the pointer\n"); CHECK(sim_press(x, y, 0) == 5, "handles in the hand: taken hold of\n"); CHECK(sim_press(x, y, 0) == 0, "handles in the hand: held already\n");
+    int last = 0; bool even = true;
+    for (int i = 0; i <= 90; i++) { double ax, ay; CHECK(sim_handle_at(5, i / 90.0, ax, ay), "handles in the hand: a place of its travel in the picture\n"); sim_drag(5, ax, ay); even = even && s.ctl.handle >= last && s.ctl.handle <= last + 1 && m_abs(s.ctl.handle - i / 5.0) <= 0.61; last = s.ctl.handle; }
+    CHECK(even && s.ctl.handle == most, "handles in the hand: every point in turn\n");
+    sim_drag(5, -4000, y); CHECK(s.ctl.handle == most, "handles in the hand: past the last place\n"); sim_drag(5, 4000, y); CHECK(s.ctl.handle == 0, "handles in the hand: past off\n");      // (past either end it stands at that end)
+    // thrown round at a stand the line breaker opens; back at off it is closed again
+    double ex, ey; sim_handle_at(5, 1, ex, ey); sim_drag(5, ex, ey); CHECK(s.ctl.handle == most, "handles in the hand: thrown round\n"); for (int i = 0; i < 20; i++) sim_frame(1.0 / 30, 640, 360);
+    CHECK(s.ctl.tripped && s.ctl.point == 0 && s.ctl.handle == most, "handles in the hand: the breaker opens\n");
+    sim_drag(5, x, y); for (int i = 0; i < 3; i++) sim_frame(1.0 / 30, 640, 360); CHECK(!s.ctl.tripped && s.ctl.handle == 0, "handles in the hand: back at off the breaker closes\n");
+    // a point at a time it does not
+    sim_handle_at(5, 1.0 / most, ex, ey); sim_drag(5, ex, ey); for (int i = 0; i < 20; i++) sim_frame(1.0 / 30, 640, 360); CHECK(!s.ctl.tripped && s.ctl.point == 1, "handles in the hand: one point holds\n");
+    sim_drag(5, x, y); sim_release(5); sim_drag(5, ex, ey); CHECK(s.ctl.handle == 0, "handles in the hand: let go it stays\n");      // (let go, it stays)
+    // the brake valve's handle, by its arm: stepless, from release to emergency; both handles in two hands
+    double bx, by; CHECK(sim_handle_at(6, control_valve_share(s.ctl), bx, by), "handles in the hand: the valve handle in the picture\n"); CHECK(sim_press(bx, by, 0) == 6, "handles in the hand: the valve handle taken hold of\n");
+    double was = HSC_RELEASE - 1; even = true;
+    for (int i = 0; i <= 110; i++) { double ax, ay; sim_handle_at(6, i / 120.0, ax, ay); sim_drag(6, ax, ay); even = even && s.ctl.place > was && m_abs(s.ctl.place - (HSC_RELEASE + i / 10.0)) < 0.05; was = s.ctl.place; }
+    CHECK(even && !s.train.emergency, "handles in the hand: the valve handle stepless, no emergency short of its end\n");
+    sim_handle_at(5, 0, x, y); CHECK(sim_press(x, y, 0) == 5, "handles in the hand: the other hand on the arm\n"); sim_handle_at(5, 1.0 / most, ex, ey); sim_drag(5, ex, ey); CHECK(s.ctl.handle == 1, "handles in the hand: the arm by itself\n"); sim_handle_at(6, 0, ex, ey); sim_drag(6, ex, ey); CHECK(s.ctl.place == HSC_RELEASE && s.ctl.handle == 1, "handles in the hand: the valve by itself\n"); sim_drag(5, x, y); sim_release(5);
+    sim_handle_at(6, 1, ex, ey); sim_drag(6, ex, ey); sim_frame(1.0 / 30, 640, 360); CHECK(s.ctl.place == HSC_EMERGENCY && s.train.emergency, "handles in the hand: emergency at the end\n");
+    // a key takes it out of the hand
+    sim_handle_at(6, 0.5, ex, ey); sim_drag(6, ex, ey); sim_key(KEY_BRAKE_RELEASE, 1); sim_frame(0.1, 640, 360); sim_key(KEY_BRAKE_RELEASE, 0); was = s.ctl.place; sim_handle_at(6, 1, ex, ey); sim_drag(6, ex, ey); CHECK(s.ctl.place == was, "handles in the hand: the key has it\n");
+    // from outside there is nothing to hold
+    s.camera = CAM_CHASE; sim_frame(0.03, 640, 360); CHECK(!sim_handle_at(6, 0.5, ex, ey) && sim_press(bx, by, 20) == 0, "handles in the hand: nothing to hold from outside\n");
+    s.camera = CAM_CAB; sim_advanced(false); sim_look(0, 0);
+}
 static void test_last_signal() {
     sim_init(); Sim& s = sim_get();
     sim_other_trains(false); sim_consist(0); sim_configure(3, 0, 1950, 157, 9 * 3600, 1);
@@ -1227,6 +1259,7 @@ int main(int argc, char** argv) {
     // `test quick`: everything but the long drives (a minute or so). The full run drives the
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
+    if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
         printf("%d checks, %d failed (segment)\n", checks, fails);
@@ -1234,7 +1267,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_field_shunts(); test_far_landmarks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

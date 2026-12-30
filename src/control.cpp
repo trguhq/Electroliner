@@ -213,6 +213,18 @@ void control_valve_let_go(Control& c) {
     }
     c.moving = 0;
 }
+// (a controller's drum stands in notches: the one nearest the hand, and the one it is on until the hand is well past the
+// middle of the gap, so that a hand held between two does not work the points back and forth)
+void control_notch_to(Control& c, double share) {
+    const int most = control_spec(c.kind).handle; const double at = m_clamp(share, 0, 1) * most;
+    c.notching = 0; if (m_abs(at - c.handle) > 0.6) c.handle = (int)(at + 0.5);
+}
+void control_valve_to(Control& c, double share) {
+    if (control_spec(c.kind).brake != BRAKE_SELF) return;
+    c.moving = 0; c.place = HSC_RELEASE + m_clamp(share, 0, 1) * (HSC_EMERGENCY - HSC_RELEASE); c.step = hsc_step(c.place);
+}
+double control_notch_share(const Control& c) { const int most = control_spec(c.kind).handle; return most > 0 ? m_clamp((double)c.handle / most, 0, 1) : 0; }
+double control_valve_share(const Control& c) { return (m_clamp(c.place, HSC_RELEASE, HSC_EMERGENCY) - HSC_RELEASE) / (HSC_EMERGENCY - HSC_RELEASE); }
 // the line's current: the motors' own in series, twice it with two circuits side by side (520 A for the full parallel
 // current, the ammeter's scale as it was: ASSUMED)
 double control_line_amps(const Control& c) { return c.point > 0 && c.point <= NPT ? 520.0 * c.amps * PT[c.point].g : 0; }
