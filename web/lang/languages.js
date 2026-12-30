@@ -384,7 +384,7 @@ window.ElLanguages = {
   "set.names_parks": "Park and cemetery",
   "set.names_stations": "Station",
   "set.names_towers": "Switch tower",
-  "set.names_water": "Water",
+  "set.names_water": "Water body",
   "set.simulation": "Simulation",
   "set.traffic": "'L' train traffic",
   "set.advanced": "Advanced controls",

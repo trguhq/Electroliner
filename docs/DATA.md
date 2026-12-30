@@ -15513,5 +15513,5 @@ above the horizon".
 ### Settings: the names under one heading (30 December 2026; not yet built for the page)
 
 The owner: "make 'landmark names' a SUBsection heading for all the names and have Building, Park and cemetery, Station, Switch tower, Water underneath it". Under Display, after Stop areas: the
-heading `set.names`, and the five switches set in under it in that order. The switches keep their labels' names (`set.names_*`, with new words) and what they store in the browser, so a player's choices hold.
+heading `set.names`, and the five switches set in under it in that order (the last as "Water body", the owner's second thought). The switches keep their labels' names (`set.names_*`, with new words) and what they store in the browser, so a player's choices hold.
 Translated into the 25 languages (by the same words as before, less "names of"; the heading anew, for any landmark, not buildings only). Seen in Chromium on a desk and a phone both ways, in English and Icelandic.

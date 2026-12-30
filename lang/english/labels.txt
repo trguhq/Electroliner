@@ -617,7 +617,7 @@ set.names_landmarks = Building
 set.names_parks = Park and cemetery
 set.names_stations = Station
 set.names_towers = Switch tower
-set.names_water = Water
+set.names_water = Water body
 
 # --- Simulation
 set.simulation = Simulation
