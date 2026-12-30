@@ -2,6 +2,7 @@
 
 As of version 0.3.37:
 * ui refinements
+* hundreds of missing buildings along L tracks
 * over 100 new landmark buildings
 * more accurate model of Electroliner brake in advanced mode
 * brake and throttle of Electoliner clickable and animated
