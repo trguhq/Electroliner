@@ -24,11 +24,12 @@ C = {'ravenswood': {
     'main': [('ours', None), ('track 3', 0), ('track 2', 1), ('track 1', 3)],          # the main line's tracks running on from the junction, by their column in build/route_tracks.npy
     'maps': ['build/south/osm_rail.json', 'build/south2/osm_rail.json', 'build/ravenswood/osm_api.json'],
     'railroad': ('UP Kenosha Subdivision', 7730.0, 9950.0),                              # the Chicago & North Western, south of where the world's list has it (z from, to): three tracks, the third since taken up
-    # The terminal's yard. Of June 1950 (data/ravenswood_1950.json): fifteen tracks, stub ends at Lawrence Avenue, three by the shop and two in it, which are today's but for one of the three; so
-    # the map's ways are taken, those of the shop as far as it stood then (north to this z). Not those of our own day: the yard's sixteenth track, the crossovers in the throat.
-    'yard': [1328459091, 1328459089, 1328459090, 1328459087, 1328459088, 112757006, 112757020, 112757023, 112757007, 112757003, 112757012, 112757017, 112756999, 112757021, 112757011, 112757019, 112757000,
-             112757001, 112757008, 860211788, 112757018, 1328459093, 112757015, 112757002, 860211787, 112757022, 860222887, 860222882, 112757013, 860211784],
-    'shop': ([1328459093, 112757015], 5811.0),
+    # The terminal's yard. Of June 1950 (data/ravenswood_1950.json, terminal): fifteen tracks, stub ends at Lawrence Avenue, which are today's to 2 m, so the map's ways are taken; not those of our own day,
+    # the yard's sixteenth track, the crossovers in the throat, and what lies by the shop now.
+    'yard': [1328459091, 1328459089, 1328459090, 1328459087, 1328459088, 112757006, 112757020, 112757023, 112757007, 112757003, 112757012, 112757017,
+             112756999, 112757021, 112757011, 112757019, 112757000, 112757001, 112757008, 860211788, 112757018, 1328459093, 112757015, 112757002],
+    'shop': 5813.0,                                                                      # its two tracks run into the shop, as far as this z
+    'by_shop': ((-3252.2, 5870.2), -3250.4, 3.7, 3, -0.0215, 5725.5),                   # the three beside it leave the ladder from its end here on; the first one's x abreast of the shop (its wall is at -3252.9), how far apart, how many, how much to the west a metre north, and where they end
     'lead': (-3108.0, 4.0)}}[LINE]                                                       # the yard's lead leaves the outbound track here (x), and runs on beside it, this far off, as the terminal's third track
 
 def load(d): return (np.load(os.path.join(ROOT, d, 'route_line.npy')), np.load(os.path.join(ROOT, d, 'route_tracks.npy')), np.array([float(r['rail']) for r in csv.DictReader(open(os.path.join(ROOT, d, 'route_profile.csv')))]))
@@ -142,8 +143,18 @@ print("the line's own switches: the middle track at Western, %.0f m; %d crossove
 # ---- the terminal's yard ----
 def cubic(p0, t0, p1, t1, u): m = np.linalg.norm(p1 - p0); u = np.asarray(u)[:, None]; return p0 * (2 * u**3 - 3 * u**2 + 1) + t0 * m * (u**3 - 2 * u**2 + u) + p1 * (-2 * u**3 + 3 * u**2) + t1 * m * (u**3 - u**2)
 def dense(p, st=1.0): return np.vstack([a + (b - a) * u for a, b in zip(p[:-1], p[1:]) for u in np.arange(0, 1, st / max(np.hypot(*(b - a)), st))[:, None]] + [p[-1:]])
-for i in C['shop'][0]: ways[i]['geometry'] = [g for g in ways[i]['geometry'] if proj(g['lat'], g['lon'])[1] > C['shop'][1]]
-YD = [dense(p) for p in chains(C['yard'])]; host_ = [dense(lead)] + YD
+YD = chains(C['yard']); G_, x0_, by_, n_, tilt, z1_ = C['by_shop']; up_ = np.array([tilt, -1.0]) / math.hypot(tilt, 1)
+for i, p in enumerate(list(YD)):
+    p = p if p[0, 1] > p[-1, 1] else p[::-1]          # (northward)
+    if 5830 < p[-1, 1] < 5860 and p[-1, 0] < -3258: d_ = p[-1] - p[-2]; p = np.vstack([p, p[-1] + d_ * (C['shop'] - p[-1, 1]) / d_[1]])          # into the shop
+    if np.hypot(*(p[-1] - G_)) < 1.0:
+        d_ = (p[-1] - p[-2]) / np.hypot(*(p[-1] - p[-2])); g_ = p[-1]; by = []
+        for j in range(n_):          # from the ladder, carried straight on, each round to its own line and up to Lawrence Avenue
+            a_ = g_ + d_ * 13.5 * j; at_ = lambda z: np.array([x0_ + by_ * j + tilt * (5824 - z), z]); q_ = at_(a_[1] - 22.0)
+            by.append(np.vstack([cubic(a_, d_, q_, up_, np.linspace(0, 1, 9)), at_(z1_)]))
+        p = np.vstack([p, by[-1]]); YD += by[:-1]          # (the last of them is the ladder's own end)
+    YD[i] = p
+YD = [dense(p) for p in YD]; host_ = [dense(lead)] + YD
 for i, p in enumerate(YD):          # each end that lies on another track, the lead or one of the yard's, leaves along it
     for end in (0, -1):
         best = None
