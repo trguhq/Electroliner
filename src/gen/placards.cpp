@@ -342,7 +342,6 @@ extern const Placard PLACARDS[] = {
   {"Wunder's Cemetery", 1266.2f, 7346.8f, 12.0f, 4, 643},
   {"Yeoman Park", -14629.4f, -38882.2f, 12.0f, 4, 643},
   {"Foss Park", -14611.7f, -35123.0f, 12.0f, 4, 627},
-  {"Seward Park", 2916.2f, 12991.8f, 12.0f, 4, 600},
   {"Kinnickinnic River Parkway", -19848.0f, -108546.8f, 12.0f, 4, 631},
   {"Maple Grove Park", -11906.1f, -78864.2f, 12.0f, 4, 600},
   {"Touhy Park", -58.7f, 533.1f, 12.0f, 4, 712},
@@ -418,4 +417,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 414;
+extern const int NPLACARDS = 413;
