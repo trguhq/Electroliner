@@ -15810,6 +15810,58 @@ Some sixty buildings that stand today were drawn far too low (Kroeger Bros.' sto
 16.55 to 21.2 mi, on the photograph of 1938-39, a view of downtown Skokie of 1951, the map revised in 1953, the directories of 1950 and 1951 and the assessor's years: 62 buildings (Marsh, Woodall, Searle's first blocks, garages, flats) and 23 records of florists' glasshouses, drawn as the others are (`tools/farmsteads.py`). Nineteen of today go, the works
 of Powers Regulator (1951-52) and Coats & Clark (1952) among them. For 31 of the 62 it is ASSUMED that they stood in June 1950, and for all the glass; each entry says so. The gas works' tanks by the channel are not drawn (no ordinary building is round).
 
+## The ground about the two bends north of Chicago Avenue, and the city beyond them (31 December 2026)
+The owner, 31 December 2026: "north of chicago ave station the tracks take a 90 degree left then a 45degree back to teh right. the directions those 90 degree left and 45 degree right look in the distance, don't have much buildings
+... fill in into the distance a bit so they dont see off the edge of the buildings heading north. we want this done to a good degree of quality and if we need more than ordinary buildings ask." There were two causes: ground near the line that was
+cleared after 1950, for the Cabrini Extension and the William Green Homes (1955 to 1962) and by the renewal north and east of them, and stood as lawn; and the reach of the buildings, which ended 520 m from the line, 1,000 m about the bends.
+All that follows is read off the photograph of 1938-39 (`cook1938`) unless it says otherwise. That what it shows still stood in June 1950 is ASSUMED, but where an entry says how it is known. The Cabrini Homes' own ground, cleared in 1941, is left to them.
+
+### The cleared ground, 7.2 to 9.5 mi (`data/near_north_1950.json`, `data/reconstructed_west.json`)
+Today's map has neither the old houses there nor the old streets, and the survey of the photographs sets its stand-ins along streets the scene has. So first the streets, then the works, then a building on every lot that was roofed.
+- **The photograph lies off the map** by up to 5 m there, frame by frame (`frames` in the file; measured on the outlines of dated buildings). What was read off it is put right by that, to about 2 m.
+- **Streets**: 37 pieces are back (Franklin, Elm, Wendell, Hobbie, Howe, Orchard and Vine Streets among them, and fifteen whose names were not looked up), seven of our own day are out. **Ogden Avenue is as wide as it was**, a roadway of 24 m (measured
+  on the photograph laid out straight along it, to 1 m; its middle to 1 m), from Lincoln Park West to its viaduct over the canal, Goose Island and the river, which is drawn as a plain deck.
+- **Works, schools and stores**: 111, numbers 5001 to 5281, traced to about 2 m and cut back behind the streets' walks. Heights are by their shadows, which fall due north, 2.0 m to a metre of height (old buildings near by whose height the
+  survey of 2022 gives), and good to a storey. Three stand-ins by Ogden Avenue at 8.51 mi and a dozen on a school's ground at 8.30 mi gave way to what the photograph shows there. The gas works' two holders by Crosby and Hobbie Streets are plain drums
+  without a window, 10 m high as on the day of the photograph; the works ran until the early 1960s.
+- **What the map has and was not there**: 84 outlines with no year on any record, looked at one by one (`later`): towers and terraces of the renewal years, the CTA's and FedEx's sheds, a police station, churches. The tower at 41.90923, -87.64600,
+  drawn with twelve storeys, has 14 and is of 1965 by the assessor and the City. Twenty-one parks laid out since are in `data/parks_1950.json`, and with them what they had cleared.
+- **A stand-in on every lot** (`tools/build_photo_blocks.py west`, 5,732 within the old reach). Each takes kind, storeys and size from one of the two dozen dated dwellings nearest to it, so that a street is as mixed as its neighbours are; along a
+  main street two in three are shops with flats over them; a lot reaches back no farther than half way to the next street, or to the 'L'. The trained reading of the photograph fails in the inner city, so there a lot counts as built on where the picture is as
+  busy as it is over roofs. Then come the light roofs that stand out by themselves, small houses and sheds along the lanes, and rear houses within the blocks, one to some 250 m2, out to 420 m from the line. Which of these was a house and which a shed is ASSUMED.
+- **Lanes** at the backs of the lots, looked for on the photograph: midway between two streets that run alongside, a light strip between darker lots, its place to 1 m. 279 show, and 24 more were read off it by eye; 114 stretches of them, 5.5 km, are drawn within 450 m of the line, as strips of earth and
+  cinders. The yards and playgrounds that lay open are kept open and paved (`lots`, `paved`), and so is the lane under the 'L'.
+- **Checked** by hiding one dated building in ten: a stand-in comes back within 15 m of 78 in a hundred of them (the first survey of Cook County: 47), over the very spot of 58; one stands on five in a hundred of the places known to have been open then.
+
+### The city beyond (`tools/view_ground.py`, `tools/far_city.py`, `src/far_city.h`, `src/gen/far_city.cpp`)
+- **Where**: lines of sight a twentieth of a degree apart from every 25 m of the line between 13,080 and 14,650 m, 4, 8 and 12 m over the rail, over today's outlines at their measured heights, out to 6 km. Two tongues of ground take in 92 parts in a hundred
+  of all that could show beyond the old reach from the driver's seat, 83 and 76 from higher up: **west** along North Avenue to Damen Avenue, 2.6 km from the bend, and **north-west** over Clybourn Avenue and the river to Diversey, 2.9 km from the other. A
+  third, short one lies down Ogden Avenue, over Goose Island. One rule has them, and every tool asks it; anything in them is taken by the same rules as beside the line.
+- **Buildings**: 9,145 stand there beyond the old reach; the 369 garages and sheds among them are not drawn, for none shows from the line. By source: 2,686 are outlines of today's map with a year of 1950 or before on record, 834 without a year (196 found on the photograph, 638 by the age of their district), 200 works
+  traced off the photograph, 5,425 stand-ins. Of the works, 189 are traced along the North Branch (`data/north_branch_1950.json`, 4001 on: Procter & Gamble's by North Avenue, the Deering works of International Harvester, the gas works on
+  Division Street, which stood until 1962; the others are described, not named), with the river between its banks of 1938 and the railroads' yards, which are drawn as strips of cinders without a track. 157 more roofs are measured (`data/roof_heights.csv`).
+- **Later than June 1950 and out**: the Northwest Expressway of 1960 with its ramps, whose ground has its houses and seven streets back; ten streets that are bridges over it today lie on the ground; 44 outlines without a year.
+- **The ground's level** there (`data/far_ground.json`): the route's own net ends 1,200 m from the line and went on with its last value, in places the river's bed.
+- **The great waterless holder of the Division Street gas works** is a landmark of its own since the same day; nothing of this stands within 8 m of its wall. The marker for pilots on its roof reads "10 MILES" on the photograph, not 8. The two old holders beside it are plain drums.
+- **Drawn** by the tiles of the wide ground, not with the line's sections, and only while the train is within 2,300 m of the bends (11,160 to 16,570 m). Beyond 1,200 m from the track a building has the plainest form there is (`building_far`): four walls, a roof and one strip of
+  panes to a storey on the walls that face the bends, some twenty triangles, its windows lit after dark; a camera that comes near has it in full. No tree stands within a house or on a roadway there, nor about the bends.
+
+### Checked, and what it costs
+- **Nothing that stood is lost without a reason.** The builder's choice was run dry before and after and the two lists compared: 102,773 buildings before, 117,550 after, 14,974 of them new, 5,829 within the old reach. 197 are gone: 82 stand-ins under a building that is traced now, 53 on or hard by a street that is
+  back, 56 later than 1950, six on ground that was open. Of the trees 1,176 went, most of them from within houses and off roadways. Nothing new stands in water, on a track or in a street, and nothing in another
+  building but for three pairs of today's own outlines, a kilometre off and more. The Evanston line's run differs in nothing but the ground about the bends, which it takes from the main line's scene: its own list is the same to the last row.
+- **Triangles.** The worst frame of this part of the line is at 10,500 m, the camera off the train: 5.94 million before, 6.46 million after, 527,000 more. Until now it was the one at 9,000 m, 5.99 million (6.28 now). All of that is the cleared ground's. The city beyond adds nothing there, for it is not held so far
+  from the bends; about them it adds up to 281,000 to a frame of 4.1 million (13,200 m) and 15 MB of meshes, where some 90 MB less is held than farther south. The most that is held, at 9,000 m,
+  rises from 489 to 504 MB
+- **Download**: about 455 kB more, packed: 157 for the cleared ground (its buildings, streets, trees and yards), 298 for the city beyond, 34 bytes a building with its streets and trees.
+- **ASSUMED** besides what is said above: the streets' names; roofs flat unless a house; the lanes' and yards' surfaces. **ESTIMATED**: heights by shadows, to a storey.
+- **Not settled.** Which of the two holders at Willow Street that the scene has (`data/bend_1938.json`) stood in June 1950: the gas company's own works there lost their old ones in 1944 and got a new one in 1953; the one next to them, of the Ogden Gas Company, was retired in 1958. Whether the
+  Deering works, closed in 1933, still stood. The names of the streets without one. The true outlines wherever a stand-in is all there is.
+- **Sources**: the state survey's photograph of 1938-39 (https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer) and its lidar surface of 2022 (https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer);
+  OpenStreetMap; the Cook County Assessor (https://datacatalog.cookcountyil.gov/resource/pabr-t5kh, x54s-btds, 3r7i-mrz4, csik-bsws); the City of Chicago's building footprints (https://data.cityofchicago.org/resource/syp8-uezg.json); the gas works by the EPA's community involvement plan of
+  September 2018 (https://semspub.epa.gov/work/05/943516.pdf); the Deering works by the Wisconsin Historical Society (https://wisconsinhistory.org/Records/Image/IM6780) and the Encyclopedia of Chicago (https://encyclopedia.chicagohistory.org/pages/2723.html); the city's gas tanks by WBEZ
+  (https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8).
+
 ## The page's readouts put away, a screenshot, and the phone's buttons (31 December 2026; 0.3.44)
 
 - **An x on each**, on a desktop only (the owner: "accidental touching" on a phone would be "a big problem"). The key legend goes as the timetable card does and leaves a small bar, "Legend", at the lower right, as far from the foot as

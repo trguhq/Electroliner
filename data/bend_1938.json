@@ -1,5 +1,5 @@
 {
- "note": "Traced by eye from the Cook County air photograph of 1938 (Illinois State Geological Survey mosaic, tiles in build/air/cook1938, not committed), west of the bend of the North Side main line at North Avenue and Halsted Street: plants and lofts along the North Branch and on Goose Island (outlines good to 10-20 m; storeys guessed from shadows), the rail yard along the canal (no buildings are set there), and the two gas holders of the Peoples Gas works at Willow Street (modelled in data/demolished.json). Names are descriptions, not the firms: none was looked up.",
+ "note": "Traced by eye from the Cook County air photograph of 1938 (Illinois State Geological Survey mosaic, tiles in build/air/cook1938, not committed), west of the bend of the North Side main line at North Avenue and Halsted Street: plants and lofts along the North Branch and on Goose Island (outlines good to 10-20 m; storeys guessed from shadows), the rail yard along the canal (no buildings are set there), and the two gas holders of the Peoples Gas works at Willow Street (modelled in data/demolished.json). Names are descriptions, not the firms: none was looked up. anew: traced again building by building, by its numbers in data/north_branch_1950.json (31 December 2026): not set.",
  "plants": [
   {
    "name": "plant with saw-tooth roofs, Goose Island (north end)",
@@ -21,7 +21,8 @@
      41.912681,
      -87.659962
     ]
-   ]
+   ],
+   "anew": "4012-4019"
   },
   {
    "name": "shed beside it, north-west",
@@ -43,7 +44,8 @@
      41.914199,
      -87.661469
     ]
-   ]
+   ],
+   "anew": "4011"
   },
   {
    "name": "shed west of the river",
@@ -65,7 +67,8 @@
      41.91402,
      -87.66462
     ]
-   ]
+   ],
+   "anew": "4087-4088"
   },
   {
    "name": "tall mill or elevator on the river",
@@ -87,7 +90,8 @@
      41.910806,
      -87.658318
     ]
-   ]
+   ],
+   "anew": "4001-4006"
   },
   {
    "name": "works on the east bank",
@@ -109,7 +113,8 @@
      41.910959,
      -87.656777
     ]
-   ]
+   ],
+   "anew": "4007"
   },
   {
    "name": "plant with saw-tooth roofs on the canal",
@@ -131,7 +136,8 @@
      41.904574,
      -87.657788
     ]
-   ]
+   ],
+   "anew": "4164"
   },
   {
    "name": "plant south of it",

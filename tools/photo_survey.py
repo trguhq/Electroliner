@@ -4,6 +4,10 @@
   python3 tools/photo_survey.py ctx <source>      per tile, how the ground looks on a 6 m grid (features)
   python3 tools/photo_survey.py train <source>    learn 'roofed ground' and 'this outline is a roof' from dated buildings
   python3 tools/photo_survey.py score <source>    a verdict for every outline today's map offers; a roofed-ground map
+  python3 tools/photo_survey.py more <source> [candidates.npz]
+                                                  verdicts for the outlines of the city beyond the two bends of the 'L' (tools/view_ground.py), whose
+                                                  tiles were fetched since, by what was learned then: scores/<source>_more.csv; nothing is learned anew
+                                                  and no verdict that is there changes
 
 Labels come from the records: an outline whose record dates it before the photograph was a roof on
 it; one dated after it was not (unless it replaced an older building, which the neighbourhood test
@@ -123,9 +127,9 @@ def shape_feats(args):
     return [best[1], best[2], best[3], zero[0], zero[1], zero[2], best[4], math.log(area), float(k)]
 SHAPE_NAMES = ['c_best', 'edge_best', 'hom_best', 'c_zero', 'edge_zero', 'hom_zero', 'shift', 'log_area', 'scale']
 
-def load_candidates(src):
+def load_candidates(src, path=None):
     year, kind, url, la0, la1 = A.SOURCES[src]
-    d = np.load(os.path.join(ROOT, 'build/candidates.npz')); ll = d['latlon']; first = d['first']
+    d = np.load(path or os.path.join(ROOT, 'build/candidates.npz')); ll = d['latlon']; first = d['first']
     cen = np.array([ll[first[k]:first[k + 1]].mean(0) for k in range(len(d['id']))])
     have = set(tiles_on_disk(src)); ti = np.floor(A.merc(cen[:, 0], cen[:, 1])[0] / A.T).astype(int); tj = np.floor(A.merc(cen[:, 0], cen[:, 1])[1] / A.T).astype(int)
     keep = np.array([(la0 <= c[0] < la1) and ((i, j) in have) for c, i, j in zip(cen, ti, tj)])
@@ -226,6 +230,30 @@ def run(src):
     und = (yr == 0) & use
     print(' no year on record: %d outlines; a roof on the photograph (p > 0.5): %d; clearly not (p < 0.25): %d; map tiles %d' % (und.sum(), (pA[und] > 0.5).sum(), (pA[und] < 0.25).sum(), nt), flush=True)
 
+def more(src, path=None):
+    """Verdicts for the outlines beyond the two bends of the 'L' that scores/<src>.csv has none for, by the two readings learned when it was made."""
+    from scipy.spatial import cKDTree
+    from multiprocessing import Pool
+    Y = A.SOURCES[src][0]; M = pickle.load(open(os.path.join(A.AIR, 'scores', src + '.pkl'), 'rb')); had = {int(r['id']) for r in csv.DictReader(open(os.path.join(A.AIR, 'scores', src + '.csv')))}
+    ts = tiles_on_disk(src)
+    with Pool(2) as pool: print(src, 'tiles', len(ts), 'described anew', sum(pool.imap_unordered(do_ctx, [(src, i, j) for i, j in ts], chunksize=4)), flush=True)
+    C = load_candidates(src, path); yr = C['year']; old = (yr > 0) & (yr < Y); new = yr >= Y + 2; coslat = math.cos(math.radians(C['cen'][:, 0].mean())); xy = np.column_stack([C['cen'][:, 1] * 111320 * coslat, C['cen'][:, 0] * 111320])
+    import view_ground
+    far = view_ground.beyond(C['cen'][:, 0], C['cen'][:, 1]); k = np.array([i for i in range(len(yr)) if far[i] and int(C['id'][i]) not in had]); nb = cKDTree(xy).query_ball_point(xy[k], 100.0); later = np.array([new[q].sum() / max(1, (old[q] | new[q]).sum()) for q in nb])
+    with Pool(2) as pool: sh = pool.map(shape_feats, [(src, C['polys'][i]) for i in k], chunksize=100)
+    has = np.array([s is not None for s in sh]); S = np.array([s if s is not None else [np.nan] * len(SHAPE_NAMES) for s in sh], np.float32); F = ctx_at(src, C['cen'][k, 0], C['cen'][k, 1]); ok = ~np.isnan(F).any(1)
+    pB = np.full(len(k), np.nan); pB[ok] = M['ground'].predict_proba(F[ok])[:, 1]; use = has & ok; pA = np.full(len(k), np.nan); pA[use] = M['outline'].predict_proba(np.column_stack([S, F, pB])[use])[:, 1]
+    with open(os.path.join(A.AIR, 'scores', src + '_more.csv'), 'w', newline='') as f:
+        w = csv.writer(f); w.writerow(['id', 'lat', 'lon', 'year', 'conf', 'tag', 'p_outline', 'p_ground', 'later_share'])
+        for n, i in enumerate(k): w.writerow([C['id'][i], '%.6f' % C['cen'][i, 0], '%.6f' % C['cen'][i, 1], yr[i] or '', C['conf'][i], C['tag'][i], '' if np.isnan(pA[n]) else '%.3f' % pA[n], '' if np.isnan(pB[n]) else '%.3f' % pB[n], '%.2f' % later[n]])
+    nt = 0
+    for (i, j) in ts:
+        p = os.path.join(A.AIR, 'roof', src, '%d_%d.npy' % (i, j)); t = None if os.path.exists(p) else ctx_tile(src, i, j)
+        if t is not None: np.save(p, (M['ground'].predict_proba(t.reshape(-1, t.shape[-1]))[:, 1].reshape(t.shape[:2]) * 255).astype(np.uint8)); nt += 1
+    o, a, u = old[k] & use, new[k] & use, (yr[k] == 0) & use
+    print('%d outlines judged that had no verdict, %d tiles of the roofed-ground map more. Dated before the photograph: %d, found on it %.1f%%; dated after: %d, of them passed for a roof %.1f%%; no year: %d, a roof %d, clearly none %d' %
+          (use.sum(), nt, o.sum(), 100 * (pA[o] > 0.5).mean() if o.any() else 0, a.sum(), 100 * (pA[a] > 0.5).mean() if a.any() else 0, u.sum(), (pA[u] > 0.5).sum(), (pA[u] < 0.25).sum()), flush=True)
+
 def tiles_on_disk(src): return [tuple(map(int, os.path.basename(f)[:-4].rsplit('_', 1))) for f in glob.glob(os.path.join(A.AIR, src, '*.jpg'))]
 
 if __name__ == '__main__':
@@ -236,3 +264,4 @@ if __name__ == '__main__':
         with Pool(4) as pool: n = sum(pool.imap_unordered(do_ctx, [(src, i, j) for i, j in ts], chunksize=4))
         print(src, 'tiles', len(ts), 'made', n)
     elif cmd == 'run': run(src)
+    elif cmd == 'more': more(src, sys.argv[3] if len(sys.argv) > 3 else None)

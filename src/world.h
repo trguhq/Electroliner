@@ -64,12 +64,17 @@ const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp
 double world_lamplight_from(const Section& s, V3 eye, int which = 0);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none); which: 0 lights, 1 lights2
 extern bool WORLD_SPLIT_TEST, WORLD_NO_BUILD; extern int WORLD_FORCE_FORM;
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
-struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
+struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn, 3 too far but for the city beyond the bends, which stands on it
+// One tile of the city beyond the two bends of the 'L' (far_city.h), cell of FAR_CITY->cells: a mesh of its own, the buildings of its four quarters each a run of the triangles (first, count) with the box
+// that holds it (lo, hi: from the anchor), and after them its streets and trees. Where the eye roams (World::roam) a quarter it has come near is modelled in full (close) and drawn in place of its run, as
+// the sections' bands are.
+struct FarPart { Mesh mesh, close[4]; V3 anchor; float lo[4][3], hi[4][3]; int first[5], count[5]; bool loaded; };
 struct World {
     const RouteData* route;
     const SceneData* scene;
     int nsections; Section* sections;
     int ntx, ntz; Tile* tiles;
+    int nfar; FarPart* far;         // the city beyond the two bends, tile by tile (none: 0)
     int loadedCount, tilesLoaded, buildsTotal;
     bool showConfidence;            // colour buildings by their confidence rating
     bool hideUndated;               // leave out buildings with no year on record: today's footprint at a place merely judged to be built up by 1950
@@ -225,6 +230,8 @@ void building_lean(bool on);            // the buildings emitted from now on are
 // is the building passed closely by a train (within Quality::buildingNear of our track - 230 m at Ultra - or
 // Quality::buildingNearLoop - 150 m - of the southbound line round the Loop)? lat: how far its middle lies to the right of our track
 bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat = nullptr);
+// the plainest form of all, for the city beyond the two bends of the 'L' (far_city.h) where it stands far from the track; from: a place on the line that it is seen from
+void building_far(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, V3 from, bool showConfidence, bool snow);
 // a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);
 void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength, int kind = HALO_BARE, V3 axis = V3{0, -1, 0});      // the glow round a lamp after dark (into a lamplight mesh); kind, axis: whether it shines all round or one way (gfx.h, halo)
