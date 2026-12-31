@@ -543,7 +543,7 @@ set.simulation = 模拟
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = “L”列车密度
 # A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
-set.advanced = 高级操纵
+set.advanced = 拟真列车操纵
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = 低
 set.traffic_medium = 中

@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Vodní plochy",
   "set.simulation": "Simulace",
   "set.traffic": "Provoz vlaků „L“",
-  "set.advanced": "Pokročilé ovládání",
+  "set.advanced": "Realistické ovládání vlaku",
   "set.traffic_low": "Slabý",
   "set.traffic_medium": "Střední",
   "set.traffic_real": "Realistický",

@@ -238,7 +238,7 @@ key.shift = Shift
 # Each stands after the picture of its key, in small type, in lines and in three columns side by side: the shorter the better, no capitals.
 keys.power = power
 keys.brake = brake
-# With "Advanced controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
+# With "Realistic train controls" on (Settings): the controller is worked a point at a time. W or the up arrow takes it up one point (more power).
 keys.adv_up = power, a point up
 # S or the down arrow takes the controller down one point.
 keys.adv_down = a point down
@@ -338,7 +338,7 @@ pad.faster = Faster
 # The only two with a word on them, under the icon, in small capitals on a button 86 pixels wide: best under 9 letters.
 pad.power_word = power
 pad.brake_word = brake
-# The same four with "Advanced controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
+# The same four with "Realistic train controls" on: a word under each of the phone's four large buttons, as short as can be (the sign may stay).
 pad.adv_up = power +
 pad.adv_down = power −
 pad.adv_apply = brake +
@@ -360,10 +360,10 @@ help.note_pad = A finger drawn across the picture turns the view; two taps look 
 
 # In the middle of the picture, while the run stands still because something else has come in front of the page.
 hud.paused = Paused
-# The names before the readout's two bars with the advanced controls: the controller's (how far it is notched up) and the brake's. One short word each.
+# The names before the readout's two bars with the realistic train controls: the controller's (how far it is notched up) and the brake's. One short word each.
 hud.bar_throttle = throttle
 hud.bar_brake = brake
-# The letters under the brake's strip with the advanced controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
+# The letters under the brake's strip with the realistic train controls: the brake valve's positions, left to right, by the initials an American brake valve's plate has. Keep the letters as they are unless the language has its own established ones. This one: release (and running).
 hud.q_release = R
 # Self-lapping service: the range in which the brake is whatever the handle's place makes it (the Electroliner's valve).
 hud.q_self = SLS
@@ -543,7 +543,7 @@ set.simulation = Simulation
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = 'L' train traffic
 # A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
-set.advanced = Advanced controls
+set.advanced = Realistic train controls
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Low
 set.traffic_medium = Medium

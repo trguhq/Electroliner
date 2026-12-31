@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Sjöar och floder",
   "set.simulation": "Simulering",
   "set.traffic": "Trafik med 'L'-tåg",
-  "set.advanced": "Avancerade reglage",
+  "set.advanced": "Realistiska tågreglage",
   "set.traffic_low": "Låg",
   "set.traffic_medium": "Medel",
   "set.traffic_real": "Realistisk",

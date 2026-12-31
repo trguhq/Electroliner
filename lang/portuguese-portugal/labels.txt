@@ -543,7 +543,7 @@ set.simulation = Simulação
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = Tráfego de comboios do 'L'
 # A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
-set.advanced = Comandos avançados
+set.advanced = Comandos realistas do comboio
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Reduzido
 set.traffic_medium = Médio

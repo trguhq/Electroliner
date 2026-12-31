@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Wateren",
   "set.simulation": "Simulatie",
   "set.traffic": "Treinverkeer op de 'L'",
-  "set.advanced": "Geavanceerde bediening",
+  "set.advanced": "Realistische treinbediening",
   "set.traffic_low": "Weinig",
   "set.traffic_medium": "Gemiddeld",
   "set.traffic_real": "Realistisch",
