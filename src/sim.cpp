@@ -2317,7 +2317,7 @@ static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds
         landmark_make(pick);
     }
 }
-// A building of the kit (src/kit.h) has a third form, finer than the near one, for right beside it. It is made as the eye comes within
+// A building of the kit (src/kit.h) has a third form, finer than the near one, for right beside it, and so may a model of its own (skyline_finest). It is made as the eye comes within
 // KIT_MAKE more than the quality's kitClose of its walls, the nearest first, one to a frame at most (all that are wanted at once where the
 // picture has to be whole: maxBuilds 0), and let go KIT_DROP beyond: a dozen at a time in the Loop, one or none elsewhere.
 const double KIT_MAKE = 60, KIT_DROP = 160;
@@ -2327,7 +2327,7 @@ static void kit_update(V3 eye, int maxBuilds) {
     for (int built = 0;; built++) {
         int pick = -1; double best = near + KIT_MAKE;
         for (int b = 0; b < g->nsky; b++) {
-            if (!skyline_kit(b)) continue;
+            if (!skyline_finest(b)) continue;
             const double d = kit_away(b, eye);
             if (g->skyClose[b].id) { if (d > near + KIT_DROP) mesh_free(g->skyClose[b]); }
             else if (d < best) { best = d; pick = b; }
@@ -3900,18 +3900,24 @@ void sim_draw(int w, int h) {
         double down;
         if (sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     }
+    for (int b = 0; b < g->nsky; b++) {      // (a landmark's see-through part, where it has one: the half-clear sheets that stand for open timber or lattice far off)
+        double down;
+        if (g->skyFar[b].nBlend && sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_HAZE);
+    }
     gfx_layer(env);
     SIM_DRAW_PART = 1;
+    const Mesh* veil[8]; int veilOf[8], nveil = 0;      // the landmarks drawn here in a form that has a see-through part: that is drawn further on, with the glass
     for (int b = 0; b < g->nsky; b++) {
         const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
         if (d >= TOWER_LAYER) continue;
         const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-        if (d >= TOWER_NEAR || !g->skyHave[b]) { draw(v, g->skyFar[b], sp, false); continue; }
+        auto whole = [&](const Mesh& m) { draw(v, m, sp, false); if (m.nBlend && nveil < 8) { veil[nveil] = &m; veilOf[nveil++] = b; } };
+        if (d >= TOWER_NEAR || !g->skyHave[b]) { whole(g->skyFar[b]); continue; }
         if (g->skySee[b].id && d < SEE_NEAR) {
             draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a
             draw(v, g->skySee[b], sp, false);                               // little dimmer than out of doors, after dark in their own lamplight
-        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) draw(v, g->skyClose[b], sp, false);      // (a building of the kit, right beside it)
-        else draw(v, g->skyNear[b], sp, false);                             // farther off, solid walls and dark panes that light at dusk
+        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) whole(g->skyClose[b]);      // (a building of the kit, or another with a finest form, right beside it)
+        else whole(g->skyNear[b]);                                          // farther off, solid walls and dark panes that light at dusk
     }
 
     SIM_DRAW_PART = 2;
@@ -4050,6 +4056,7 @@ void sim_draw(int w, int h) {
         double d = length(g->skyPos[b] - eye);
         if (g->skySee[b].nBlend && d < SEE_NEAR && g->skyHave[b] && length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
     }
+    for (int k = 0; k < nveil && n < 100; k++) items[n++] = {veil[k], Placement{g->skyPos[veilOf[k]], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, length(g->skyPos[veilOf[k]] - eye)};      // (and the landmarks' see-through parts)
     for (int i = 0; i < g->nev && n < 110; i++) {                      // the Evanston line's station buildings' glass (EV_NEAR)
         double d = length(g->ev[i].at - eye);
         if (g->ev[i].nearM.nBlend && d < EV_NEAR) items[n++] = {&g->ev[i].nearM, Placement{g->ev[i].at, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
