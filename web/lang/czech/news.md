@@ -3,7 +3,7 @@
 * snímek obrazovky
 * doplněny další oblasti viditelné v dálce
 * zábavní park Riverside v dálce
-* hratelný provoz na lince Ravenswood
+* hratelný provoz na lince Ravenswood; linky Evanston a Ravenswood zatím nejsou vyladěné; zkoušíme, kde má herní engine své meze
 
 # 30. prosince 2026
 
