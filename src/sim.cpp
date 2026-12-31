@@ -31,13 +31,6 @@ static V3 sky_local(V3 e, double D) {
     double a = e.x * c + e.y * s, b = e.x * s - e.y * c;
     return {-b, m_sin(LATITUDE) * e.z + m_cos(LATITUDE) * a, -(m_cos(LATITUDE) * e.z - m_sin(LATITUDE) * a)};
 }
-void sky_turned(double from, double to, V3 axis[3]) {
-    axis[0] = axis[1] = axis[2] = V3{0, 0, 0};
-    for (int k = 0; k < 3; k++) {
-        const V3 e = {k == 0 ? 1.0 : 0.0, k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0}, a = sky_local(e, from), b = sky_local(e, to);
-        axis[0] = axis[0] + b * a.x; axis[1] = axis[1] + b * a.y; axis[2] = axis[2] + b * a.z;
-    }
-}
 static V3 ecliptic(double lonDeg, double latDeg) {
     double l = lonDeg * PI / 180, b = latDeg * PI / 180, ce = 0.91748, se = 0.39778;         // obliquity 23.44 degrees
     return {m_cos(b) * m_cos(l), ce * m_cos(b) * m_sin(l) - se * m_sin(b), se * m_cos(b) * m_sin(l) + ce * m_sin(b)};
@@ -214,11 +207,9 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     return mb.finish();
 }
 
-// Work out the light for the hour, in every step, and redraw the sky when the sun has moved SKY_STEP, which is about once a second: its colours, and
-// the stars that come out, change by less than the eye can tell. (Once a minute until 0.3.48; the owner, 31 December 2026: "the sky's light updates once a
-// minute too like the celestials did it looks like... continuous please", "unless continuous would slow something down. once a second would be fine too".) In between it is
-// turned about the pole in every frame (sim_frame, sky_turned), so nothing in it jumps from one drawing to the next.
-static const double SKY_STEP = 6e-5;                      // of a radian
+// Work out the light for the hour, in every step, and draw the sky anew once a second, as the clock's second changes: its colours, the sun, the moon, the stars that are out and each planet on its own course,
+// all reckoned for that moment (the owner, 31 December 2026: "i think the stars should update once a second like the sun rather than continuously, but each second the planets be animated in their courses as
+// well as rotating the stars"). In a second the heavens turn by 15 seconds of arc, less than a tenth of a pixel. (Until 0.3.48 it was drawn once a minute.)
 static void light_update() {
     double D = sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), moonLit;
     V3 sun = sky_local(sun_equatorial(D), D), moonDir = moon_direction(g->year, g->dayOfYear, g->clock, g->dstHours, &moonLit);
@@ -242,10 +233,10 @@ static void light_update() {
     double hour = g->clock / 3600;
     L[13] = (float)((1 - smooth(-0.05, 0.16, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));      // (lamps begin to come on with the sun nine degrees up, a little before they did)
     g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : moonUp > 0.02 ? normalize(V3{moonDir.x, m_max(moonDir.y, 0.08), moonDir.z}) : V3{0, 1, 0};
-    if (!g->sky.id || length(sun - g->skySun) > SKY_STEP) {
+    if (!g->sky.id || m_floor(D * 86400 + 1e-3) != m_floor(g->skyD * 86400 + 1e-3)) {
         if (g->sky.id) mesh_free(g->sky);
         g->sky = build_sky(sun, moonDir, D, day, night);
-        g->skySun = sun; g->skyD = D;
+        g->skyD = D;
     }
 }
 
@@ -3980,8 +3971,7 @@ void sim_draw(int w, int h) {
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     // the sky is built 50 m round the eye; this layer's near limit is 120 m, so it is drawn 600
     // times that size, 30 km off (it has no fog and no depth: only its directions matter)
-    V3 turned[3]; sky_turned(g->skyD, sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), turned);
-    draw(v, g->sky, Placement{eye, turned[0] * 600.0, turned[1] * 600.0, turned[2] * 600.0}, false, DRAW_SKY);
+    draw(v, g->sky, Placement{eye, {600, 0, 0}, {0, 600, 0}, {0, 0, 600}}, false, DRAW_SKY);
     const double plain = m_min(SKYLINE_GROUND - 1.2, eye.y - 3.0);      // (an eye close over the water still has both beneath it)
     draw(v, g->farGround, Placement{V3{eye.x, plain, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     draw(v, g->farLake, Placement{V3{0, plain + FAR_LAKE_UP, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
