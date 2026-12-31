@@ -9,10 +9,10 @@ line; that file is not touched here. This writes for another line what is differ
   - which of those tracks, beyond the place where it leaves the main line, lie within its reach, and the section of it that draws each point (short
     of that place they are the main line's, by its sections). Left out: what lies in the line's own bed, the map's copy of its two tracks and the
     crossovers of our own day between them, and the crossovers at the junction that its own way across takes the place of;
-  - the tracks it needs besides: the main line's own running on from the junction, which are side tracks here; another railroad's beside it where the
-    list, made for the main line's reach, stops short; and the yard at its terminal.
+  - the tracks it needs besides: the main line's own running on from the junction, which are side tracks here, and the yard at its terminal. (The Chicago & North
+    Western beside it is in the world's list from end to end: tools/cnw_bank.py.)
 
-The simulator puts the two together when the line is chosen (src/line.cpp). Run after tools/build_line.py for the line, and again after tools/build_branches.py.
+The simulator puts the two together when the line is chosen (src/line.cpp). Run after tools/build_line.py for the line, and again after tools/build_branches.py or tools/cnw_bank.py.
 """
 import csv, glob, json, math, os, re, sys
 import numpy as np
@@ -23,7 +23,6 @@ STEEL, BENT, YARD, FULL, POST, ALONE, SPAN, GRADED, LEVELLED, OWN_MAIN = 1, 2, 4
 C = {'ravenswood': {
     'main': [('ours', None), ('track 3', 0), ('track 2', 1), ('track 1', 3)],          # the main line's tracks running on from the junction, by their column in build/route_tracks.npy
     'maps': ['build/south/osm_rail.json', 'build/south2/osm_rail.json', 'build/ravenswood/osm_api.json'],
-    'railroad': ('UP Kenosha Subdivision', 7730.0, 9950.0),                              # the Chicago & North Western, south of where the world's list has it (z from, to): three tracks, the third since taken up
     # The terminal's yard. Of June 1950 (data/ravenswood_1950.json, terminal): fifteen tracks, stub ends at Lawrence Avenue, which are today's to 2 m, so the map's ways are taken; not those of our own day,
     # the yard's sixteenth track, the crossovers in the throat, and what lies by the shop now.
     'yard': [1328459091, 1328459089, 1328459090, 1328459087, 1328459088, 112757006, 112757020, 112757023, 112757007, 112757003, 112757012, 112757017,
@@ -52,7 +51,7 @@ for a, b in zip(start[:-1], start[1:]):
     q, y = W[a:b, :2], W[a:b, 2]; far = (msec[a:b] >= KA) | (msec[a:b] == NOSEC)      # (points before the junction's section are drawn as on the main line)
     if not far.any() or b - a < 2: continue
     sec = np.where(far, section(q), msec[a:b])
-    if not (sec[far] != NOSEC).any(): continue
+    if (sec[far] != NOSEC).sum() < 3: continue          # (nor one that only ends on a track of its list, where that goes out of its reach: tools/cnw_bank.py)
     if own_bed(q, y).any(): dropped.append((a, b, float(np.hypot(*np.diff(q, axis=0).T).sum()), tuple(q[0].round()), tuple(q[-1].round()))); continue
     runs.append((a, b, sec))
 print("of the world's side tracks beyond s = %.0f, %d lie within %d m of the line (%d points)" % (S0, len(runs), REACH, sum((s_ != NOSEC).sum() for _, _, s_ in runs)))
@@ -94,31 +93,6 @@ def chains(sel):
                 left.discard(o[0]); r = P[o[0]]; r = r if (r[0] == q) == bool(end) else r[::-1]; p = p + r[1:] if end else r[:-1] + p
         out.append(np.array(p))
     return out
-
-# ---- the railroad beside the line ----
-sys.path.insert(0, os.path.join(ROOT, 'tools')); from PIL import Image
-D = [(np.array(Image.open(os.path.join(ROOT, f)), float), b) for f, b in (('build/south2/dem_south2.tif', (-87.685, 41.928, -87.635, 41.957)), ('build/ravenswood/dem_west.tif', (-87.745, 41.926, -87.675, 41.986)))]
-def ground(p):
-    out = np.full(len(p), np.nan); la = meta['lat0'] + np.degrees(-p[:, 1] / meta['RM']); lo = meta['lon0'] + np.degrees(p[:, 0] / (meta['RN'] * coslat))
-    for d, b in reversed(D):
-        ok = (la > b[1]) & (la < b[3]) & (lo > b[0]) & (lo < b[2]); x = (lo - b[0]) / (b[2] - b[0]) * d.shape[1] - 0.5; z = (b[3] - la) / (b[3] - b[1]) * d.shape[0] - 0.5
-        i, j = np.clip(x.astype(int), 0, d.shape[1] - 1), np.clip(z.astype(int), 0, d.shape[0] - 1); out = np.where(ok, d[j, i], out)
-    return out
-nm, z0, z1 = C['railroad']
-for p in chains([i for i, e in ways.items() if e['tags'].get('name') == nm]):
-    p = p if p[0, 1] > p[-1, 1] else p[::-1]          # from the south
-    p = np.vstack([a + (b - a) * u for a, b in zip(p[:-1], p[1:]) for u in np.arange(0, 1, 2.0 / max(np.hypot(*(b - a)), 2.0))[:, None]] + [p[-1:]]); p = p[(p[:, 1] > z0) & (p[:, 1] < z1)]
-    if len(p) < 20: continue
-    # its bank's top as the data has it, bridged over the streets (the data shows them as gaps in the bank), an even grade
-    n_ = np.gradient(p, axis=0); n_ /= np.hypot(*n_.T)[:, None]; n_ = np.stack([-n_[:, 1], n_[:, 0]], 1); g = np.nanmax([ground(p + n_ * o) for o in (-1.5, 0, 1.5)], axis=0); w = 40; top = np.array([np.nanpercentile(g[max(0, i - w):i + w + 1], 75) for i in range(len(g))])
-    br = np.convolve(g < top - 1.8, np.ones(5), 'same') > 0; ker = np.exp(-0.5 * (np.arange(-60, 61) * 2.0 / 40.0) ** 2); ker /= ker.sum(); y = np.convolve(np.pad(np.where(br, top, np.maximum(g, top - 1.0)), 60, mode='edge'), ker, 'valid') + 0.55
-    # its north end comes to the end of the world's own track there
-    e_ = min(((i, float(np.hypot(*(W[i, :2] - p[-1])))) for i in np.nonzero((np.abs(W[:, 1] - p[-1, 1]) < 60) & (np.abs(W[:, 0] - p[-1, 0]) < 8))[0] if i in start[:-1] or nxt[i] < 0), key=lambda v: v[1], default=None)
-    if e_ is not None:
-        i = e_[0]; u = np.clip(1 - np.hypot(*(p - p[-1]).T) / 120.0, 0, 1); u = u * u * (3 - 2 * u); keep = p[:, 1] > W[i, 1] + 0.5; p = p + (W[i, :2] - p[keep][-1]) * u[:, None] * [1, 0]; y = y * (1 - u) + W[i, 2] * u; p, y, br = p[keep], y[keep], br[keep]
-        p = np.vstack([p, W[i:i + 1, :2]]); y = np.append(y, W[i, 2]); br = np.append(br, False)
-    q, h, b_ = resample(p, y, br.astype(float)); add(q, h, np.where(b_ > 0.4, STEEL, 0)); new[-1] = (q, h, (new[-1][2] & ~BENT))
-    print('%s: %.0f m from (%.0f, %.0f) to (%.0f, %.0f), rails %.1f to %.1f m, %d bridges%s' % (nm, np.hypot(*np.diff(q, axis=0).T).sum(), *q[0], *q[-1], h.min(), h.max(), (np.diff((b_ > 0.4).astype(int)) == 1).sum(), '' if e_ is None else ', on to the track of the world\'s list'))
 
 # ---- the line's own switches of 1950 (data/ravenswood_1950.json) ----
 R50 = json.load(open(os.path.join(ROOT, 'data/ravenswood_1950.json')))

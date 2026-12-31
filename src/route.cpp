@@ -264,6 +264,38 @@ int subway_node(const RouteData& rd, double x, double z, int stored) {
     return c < stored ? c : stored;
 }
 
+// ---- the Chicago & North Western's bank by Ravenswood Avenue and the streets dug under it (cnw_bank.h) ----
+// A node by the bank is the land at its foot: level across from the one side to the other within BANK_IN of the middle line, and by BANK_OUT the net's own again (over the river it is that all the way). And about a street
+// under it a node goes down with the street, never up: whole within BANK_SIDE of the houses' line, so that every triangle the street lies on goes down with it, and as it was BANK_EASE farther on.
+const double BANK_BOX[4] = {-330.0, 60.0, 720.0, 11780.0};
+const double BANK_IN = 24.0, BANK_OUT = 44.0, BANK_SIDE = 16.0, BANK_EASE = 26.0;
+static double bank_level(double x, double z, double h) {
+    auto ease = [](double u) { u = m_clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+    int lo = 0, hi = NCNW_BANK - 1; while (hi - lo > 1) { const int m = (lo + hi) / 2; if (CNW_BANK[m].z <= z) lo = m; else hi = m; }
+    double best = 1e18, land = 0, lat = 0; bool wet = false;
+    for (int i = lo - 2 < 0 ? 0 : lo - 2; i <= lo + 2 && i + 1 < NCNW_BANK; i++) {
+        const BankAt& a = CNW_BANK[i]; const BankAt& b = CNW_BANK[i + 1]; const double dx = b.x - a.x, dz = b.z - a.z, u = m_clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1), ex = x - a.x - dx * u, ez = z - a.z - dz * u, d = ex * ex + ez * ez;
+        if (d >= best) continue;
+        best = d; wet = a.west == BANK_WET || a.east == BANK_WET || b.west == BANK_WET || b.east == BANK_WET;
+        lat = (ex * dz - ez * dx) >= 0 ? m_sqrt(d) : -m_sqrt(d); const double w = a.west + (b.west - a.west) * u, e = a.east + (b.east - a.east) * u; land = BANK_BASE + 0.01 * (w + (e - w) * m_clamp((lat + BANK_IN) / (2 * BANK_IN), 0, 1));
+    }
+    if (best > 160.0 * 160.0) return h;
+    if (!wet && m_abs(lat) < BANK_OUT) h += (land - h) * (1 - ease((m_abs(lat) - BANK_IN) / (BANK_OUT - BANK_IN)));
+    for (int i = 0; i < NCNW_DIPS; i++) {
+        const BankDip& s = CNW_DIPS[i]; if (s.z - z > 130) break; if (z - s.z > 130 || h <= s.floor) continue;
+        const double a = (x - s.x) * s.ux + (z - s.z) * s.uz, b = m_abs((x - s.x) * s.uz - (z - s.z) * s.ux); const unsigned char* o = s.out + (a < 0 ? 0 : 2);
+        h += (s.floor - h) * (1 - ease((m_abs(a) - o[0]) / (o[1] - o[0]))) * (1 - ease((b - s.half - BANK_SIDE) / BANK_EASE));
+    }
+    return h;
+}
+int bank_node(const RouteData& rd, double x, double z, int stored) {
+    // (asked for the four corners of every query of the ground there: a node's answer is kept, by the node and what the net has there)
+    struct Kept { float x, z, base; int stored, out; }; static Kept K[2048]; const int ix = (int)m_floor(x + 0.5), iz = (int)m_floor(z + 0.5); Kept& k = K[((unsigned)(ix / 5) * 73u + (unsigned)(iz / 5) * 199u) & 2047u];
+    if (k.x == (float)x && k.z == (float)z && k.stored == stored && k.base == (float)rd.gbase && k.out) return k.out - 100000;
+    const double h = rd.gbase + stored * 0.1, y = bank_level(x, z, h); const int out = y == h ? stored : (int)m_floor((y - rd.gbase) * 10 + 0.5);
+    k = Kept{(float)x, (float)z, (float)rd.gbase, stored, out + 100000}; return out;
+}
+
 const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_RAVENSWOOD, &FAR_BENDS, &LAKEFRONT, nullptr};      // (the first before the second: its net has the other's levels where the two lie over one another, but for Riverview's)
 bool far_ground_at(double x, double z, double& level, bool over) {
     for (const FarCity* c : FAR_CITY) {
