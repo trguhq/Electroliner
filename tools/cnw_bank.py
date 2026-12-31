@@ -21,7 +21,7 @@ gives them the Ravenswood's sections as far as it reaches.
 
 It may be run over a list it has been at before. tools/build_branches.py calls it at its end; after it run tools/line_rails.py ravenswood and tools/build_cnw_paths.py.
 """
-import json, math, os, re, warnings
+import glob, json, math, os, re, warnings
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
@@ -218,10 +218,33 @@ def spaced(n, length, stops):
 def lay(say=print):
     """the whole of it: measured, the tracks laid in the list, the table written"""
     text, rows, ev = read_list(); m_ = re.search(r'CNW_BANK_FROM (\d+)', text)
-    if m_: rows, ev = rows[:int(m_.group(1))], ev[:int(m_.group(1))]          # (a list this has been at: what it added is taken off)
+    if m_:          # (a list this has been at: what it added is taken off, and the ends that it had joined lie in the open again)
+        n = int(m_.group(1)); added = {(r[0], r[1]) for r in rows[n:]}; rows, ev = rows[:n], ev[:n]
+        for a, b in chains(rows):
+            for e in (a, b - 1):
+                if b - a > 1 and (rows[e][0], rows[e][1]) in added: rows[e][5] |= ALONE
     n0 = len(rows); mids = [Line(K['middle']()) for K in BANKS]; out = [bank(K, mid, [m for m in mids if m is not mid], rows, ev, say) for K, mid in zip(BANKS, mids)]
+    carried_on(rows, ev, n0, say)
     text = re.sub(r'// CNW_BANK_FROM \d+[^\n]*\n', '', text); i = text.index('extern const SceneRail BRANCH_RAILS_MAIN'); text = text[:i] + '// CNW_BANK_FROM %d: from this point on the tracks that tools/cnw_bank.py adds\n' % n0 + text[i:]
     write_list(text, rows, ev); say('the list: %d points, %d of them new' % (len(rows), len(rows) - n0)); table(out, say); return out
+
+def carried_on(rows, ev, n0, say):
+    """Where one length of a track of the old main line stops in the open and another begins farther on in line with it, no more than 200 m off, the track ran through: the map has lost what lay between, as the western track by
+    Main Street, Evanston, which the photograph of 1938-39 has going on past the station's island platform. It is carried on from the one to the other."""
+    P = np.array([r[:2] for r in rows]); K = cKDTree(np.vstack([dense(line_of(e), 4.0) for e in osm(['build/south/osm_rail.json', 'build/north2/osm_rail.json'] + [os.path.relpath(f, ROOT) for f in sorted(glob.glob(os.path.join(ROOT, 'build/evanston/api/*.json')))], 'railway').values() if e['tags'].get('name') == MAIN['name']])); E = []
+    for a, b in chains(rows):
+        if b - a < 20: continue
+        for e, i in ((a, a + 3), (b - 1, b - 4)):
+            if rows[e][5] & ALONE and not rows[e][5] & (POST | YARD) and K.query(P[e])[0] < 15.0: d = P[e] - P[i]; E.append((e, d / np.hypot(*d)))
+    for n, (e, d) in enumerate(E):
+        for f, g in E[n + 1:]:
+            v = P[f] - P[e]; l = float(np.hypot(*v))
+            if not 20 < l < 200 or min(float(v @ d), -float(v @ g)) < 0.985 * l: continue
+            m = max(2, int(round(l / PITCH))); u = np.linspace(0, 1, m + 1)[:, None]; q = P[e] * (2 * u**3 - 3 * u**2 + 1) + d * l * (u**3 - 2 * u**2 + u) + P[f] * (-2 * u**3 + 3 * u**2) - g * l * (u**3 - u**2); y = rows[e][2] + (rows[f][2] - rows[e][2]) * u[:, 0]
+            sec = lambda x, y_: [NOSEC] * (m + 1) if NOSEC in (x, y_) else [int(round(x + (y_ - x) * w)) for w in u[:, 0]]; sm, se = sec(rows[e][4], rows[f][4]), sec(ev[e], ev[f])
+            for i in range(m + 1): rows.append([float(q[i, 0]), float(q[i, 1]), float(y[i]), len(rows) + 1 if i < m else -1, sm[i], FULL | (BENT if i % 2 == 0 else 0)]); ev.append(se[i])
+            for x in (e, f): rows[x][5] &= ~(ALONE | POST)
+            say('carried on: %.0f m from (%.0f, %.0f) to (%.0f, %.0f)' % (l, *P[e], *P[f]))
 
 def bank(K, mid, others, rows, ev, say):
     B = bridges(K, mid); T = np.array(K['tracks']); NORTH, SOUTH = K['z']; say('%s: %.0f m, %d bridges' % (K['what'], mid.a[-1], len(B)))
@@ -268,7 +291,8 @@ def bank(K, mid, others, rows, ev, say):
         w = np.minimum(smooth((z - NORTH) / 150.0) if K is MAIN else 1.0, smooth((SOUTH - z) / 60.0)); w = np.where(np.array([r[5] & BANKED for r in rows[a + i0:a + i1 + 1]]) > 0, w >= 1, w); y = old * (1 - w) + y_at(na) * w          # (eased into the list's own height at either end; once)
         for i in range(n):
             r = rows[a + i0 + i]; on = any(f0 - 0.3 <= ns[i] < f1 - 0.3 for f0, f1 in spans)
-            rows[a + i0 + i] = [x[i], z[i], y[i], r[3], r[4], r[5] & ~(STEEL | SPAN | YARD) | BANKED | (STEEL | SPAN | BRIDGED if on else 0)]          # (a yard track, which lies on the ground as it is, is here on the bank with the rest)
+            new = [x[i], z[i], y[i], r[3], r[4], r[5] & ~(STEEL | SPAN | YARD) | BANKED | (STEEL | SPAN | BRIDGED if on else 0)]          # (a yard track, which lies on the ground as it is, is here on the bank with the rest)
+            if new[5] != r[5] or max(abs(new[k] - r[k]) for k in range(3)) > 0.03: rows[a + i0 + i] = new          # (a point that stands there already stays as it is written)
         say('  in the list: %s track, points %d to %d, from (%.0f, %.0f) to (%.0f, %.0f), %d bridges; moved by %.1f m at most, in height by %+.2f to %+.2f' % (names[tr], a + i0, a + i1, x[0], z[0], x[-1], z[-1], len(spans), np.abs(ns - s[i0:i1 + 1]).max(), (y - q[i0:i1 + 1, 2]).min(), (y - q[i0:i1 + 1, 2]).max()))
         v = sorted((float(mid.at(P[e:e + 1, :2])[0][0]), e) for e in (a, b - 1)); ends.append((tr, v[0], v[1], b - a))
     # ---- and the new ones ----
@@ -343,4 +367,4 @@ def table(banks, say):
     for s in spans: say('  %-70s %.1f m, slant %+.2f %+.2f, rail %.2f, floor %.2f deep, %d rows of columns' % (s[-1], s[6] - s[4], s[5], s[7], s[10], s[12], s[17]))
     say('src/gen/cnw_bank.cpp: %d places, %d dips, %d bridges, %d rows of columns' % (len(pts), len(dips), len(spans), len(cols)))
 
-if __name__ == '__main__': lay()
+if __name__ == '__main__': lay(); lay(say=lambda *a: None)          # (twice: what is added goes by the list's points as they are written, to the centimetre; run again it changes nothing)
