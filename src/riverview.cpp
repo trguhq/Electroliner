@@ -21,14 +21,15 @@ const V3 UP = {0, 1, 0};
 V3 C0;                          // the park's middle on its ground (the record's point)
 V3 C, E, S;                     // the frame in use: its origin on the ground, its own east and south
 int LV = 1;                     // the form being built: 0 far, 1 near, 2 the finest
-double FY = -0.75;              // how far down the ground's edges go: just under the wide plain about the park, 0.7 m below it (whatever hangs lower would show: this layer is drawn over that one)
+const double FY = -0.75;        // how far down the ground's edges go: just under the wide plain about the park, 0.7 m below it (whatever hangs lower would show: this layer is drawn over that one)
 bool FAR_() { return LV == 0; }
 bool FINE() { return LV == 2; }
+#define CALLED __attribute__((noinline))      // (the little builders below stand in some thousand places; written out at each they made this file's code a quarter larger)
 // The plan is written in metres of the route's own frame (x east, z south) less (-1000, 8000): the parachute tower at (-381, 804)
 V3 G(double x, double z, double y = 0) { return C0 + V3{x + 495, y, z - 650}; }
 // a frame of its own at a place of the plan: `deg` how far its own east lies north of the map's
-void frame(double x, double z, double deg = 0) { const double a = deg * PI / 180; C = G(x, z); E = V3{m_cos(a), 0, -m_sin(a)}; S = V3{-E.z, 0, E.x}; }
-V3 P(double u, double v, double y) { return C + E * u + S * v + UP * y; }
+CALLED void frame(double x, double z, double deg = 0) { const double a = deg * PI / 180; C = G(x, z); E = V3{m_cos(a), 0, -m_sin(a)}; S = V3{-E.z, 0, E.x}; }
+CALLED V3 P(double u, double v, double y) { return C + E * u + S * v + UP * y; }
 V3 H(double du, double dv) { return E * du + S * dv; }
 Col K(double r, double g, double b) { return rgb(r, g, b); }
 Col on(Col c, int thr) { c.a = (u8)thr; return c; }              // the lamp's threshold of a face (gfx.h)
@@ -37,7 +38,7 @@ const int GLOW_ = 150;                                              // paint in 
 // ---- faces ----
 // a flat face, its normal from its diagonals, turned to look along `want`; `nl` the normal's length (gfx.h): 1 as it is or, with a lamp's threshold, a lamp;
 // 2 a surface a lamp lights; 0, if nothing is said: 2 where its colour has a threshold, else 1
-void face(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want, double nl = 0) {
+CALLED void face(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want, double nl = 0) {
     if (nl == 0) nl = col.a < 255 ? 2 : 1;
     V3 n = cross(c - a, d - b);
     if (dot(n, want) < 0) { V3 t = a; a = d; d = t; t = b; b = c; c = t; n = n * -1.0; }
@@ -45,7 +46,7 @@ void face(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want, double nl =
     u32 i = mb.vert(a, n, col); mb.vert(b, n, col); mb.vert(c, n, col); mb.vert(d, n, col);
     mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3);
 }
-void tri(MeshBuilder& mb, V3 a, V3 b, V3 c, Col col, V3 want, double nl = 0) {
+CALLED void tri(MeshBuilder& mb, V3 a, V3 b, V3 c, Col col, V3 want, double nl = 0) {
     if (nl == 0) nl = col.a < 255 ? 2 : 1;
     V3 n = cross(b - a, c - a);
     if (dot(n, want) < 0) { V3 t = b; b = c; c = t; n = n * -1.0; }
@@ -53,7 +54,7 @@ void tri(MeshBuilder& mb, V3 a, V3 b, V3 c, Col col, V3 want, double nl = 0) {
     mb.tri(mb.vert(a, n, col), mb.vert(b, n, col), mb.vert(c, n, col));
 }
 // a box in the frame, its four sides and its top (its underside too, if it stands clear of the ground)
-void box(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0, double y1, Col c, Col top, bool under = false) {
+CALLED void box(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0, double y1, Col c, Col top, bool under = false) {
     face(mb, P(u0, v0, y0), P(u1, v0, y0), P(u1, v0, y1), P(u0, v0, y1), scale(c, 0.97), S * -1.0);
     face(mb, P(u0, v1, y0), P(u1, v1, y0), P(u1, v1, y1), P(u0, v1, y1), scale(c, 0.93), S);
     face(mb, P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1), scale(c, 0.90), E * -1.0);
@@ -63,9 +64,9 @@ void box(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0,
 }
 void lid(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y, Col c) { face(mb, P(u0, v0, y), P(u1, v0, y), P(u1, v1, y), P(u0, v1, y), c, UP); }
 // something laid on an upright face of the frame: on the front (+v) at v; nl 2: lit by the lamps about it after dark
-void plate(MeshBuilder& mb, double u0, double u1, double v, double y0, double y1, Col c, double nl = 1) { face(mb, P(u0, v, y0), P(u1, v, y0), P(u1, v, y1), P(u0, v, y1), c, S, nl); }
+CALLED void plate(MeshBuilder& mb, double u0, double u1, double v, double y0, double y1, Col c, double nl = 1) { face(mb, P(u0, v, y0), P(u1, v, y0), P(u1, v, y1), P(u0, v, y1), c, S, nl); }
 // a flat strip w wide from a to b, its broad side square to `n`, lit on whichever side is seen (gfx.h, LIT_SEEN); nl 2: lit by a lamp instead
-void strip(MeshBuilder& mb, V3 a, V3 b, double w, V3 n, Col c, double nl = 0) {
+CALLED void strip(MeshBuilder& mb, V3 a, V3 b, double w, V3 n, Col c, double nl = 0) {
     V3 d = normalize(b - a), s = cross(d, n); if (length(s) < 1e-6) s = cross(d, V3{0.3, 0.2, 0.93});
     s = normalize(s) * (w / 2); V3 m = normalize(cross(s, d)); if (dot(m, n) < 0) m = m * -1.0;
     m = nl > 0 ? m * nl : marked(m, LIT_SEEN);
@@ -73,12 +74,12 @@ void strip(MeshBuilder& mb, V3 a, V3 b, double w, V3 n, Col c, double nl = 0) {
     mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3);
 }
 // a stick seen from every side: two strips crossed along it (in the finest form; one, slantwise, in the near one)
-void stick(MeshBuilder& mb, V3 a, V3 b, double w, Col c, double nl = 0) {
+CALLED void stick(MeshBuilder& mb, V3 a, V3 b, double w, Col c, double nl = 0) {
     const V3 d = normalize(b - a); V3 p = cross(d, m_abs(d.y) > 0.8 ? V3{0.7071, 0, 0.7071} : UP); p = normalize(p); const V3 q = cross(d, p);
     strip(mb, a, b, w, p, c, nl); if (FINE()) strip(mb, a, b, w, q, scale(c, 0.94), nl);
 }
 // a square bar with four faces (whatever is thick enough to show them)
-void bar(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
+CALLED void bar(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
     const V3 d = normalize(b - a);
     V3 p = cross(d, m_abs(d.y) > 0.9 ? V3{1, 0, 0} : UP); p = normalize(p) * (w / 2);
     const V3 q = normalize(cross(d, p)) * (w / 2);
@@ -89,7 +90,7 @@ void bar(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
 }
 // a half-clear sheet, seen from both sides: what is left of open timber or lattice when its members are finer than the eye can part. nl 3:
 // it glows in its own colour after dark (gfx.h: stained glass), as floodlit steel does
-void veil(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, double alpha, V3 want, double nl = 1) {
+CALLED void veil(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, double alpha, V3 want, double nl = 1) {
     V3 n = cross(c - a, d - b); n = normalize(n); if (dot(n, want) < 0) n = n * -1.0;
     col.a = (u8)(m_clamp(alpha, 0, 1) * 255); n = n * nl;
     u32 i = mb.vert(a, n, col); mb.vert(b, n, col); mb.vert(c, n, col); mb.vert(d, n, col);
@@ -109,7 +110,7 @@ void lathe(MeshBuilder& mb, double u, double v, const double* rr, const double* 
     mb.smooth(v0, i0);
 }
 // a prism on a regular plan of `seg` sides, flat faced: a wall from y0 to y1, radius r0 at its foot and r1 at its head
-void drum(MeshBuilder& mb, double u, double v, double r0, double r1, double y0, double y1, int seg, Col c, double turn = 0, double nl = 0) {
+CALLED void drum(MeshBuilder& mb, double u, double v, double r0, double r1, double y0, double y1, int seg, Col c, double turn = 0, double nl = 0) {
     for (int k = 0; k < seg; k++) {
         const double a = 2 * PI * k / seg + turn, b = 2 * PI * (k + 1) / seg + turn, m = (a + b) / 2;
         const V3 o = H(m_cos(m), m_sin(m));
@@ -119,7 +120,7 @@ void drum(MeshBuilder& mb, double u, double v, double r0, double r1, double y0, 
     }
 }
 // a level disc, or a ring from r0 out to r1, facing up (or down)
-void disc(MeshBuilder& mb, double u, double v, double r0, double r1, double y, int seg, Col c, double turn = 0, bool down = false, double nl = 0) {
+CALLED void disc(MeshBuilder& mb, double u, double v, double r0, double r1, double y, int seg, Col c, double turn = 0, bool down = false, double nl = 0) {
     const V3 w = down ? UP * -1.0 : UP;
     for (int k = 0; k < seg; k++) {
         const double a = 2 * PI * k / seg + turn, b = 2 * PI * (k + 1) / seg + turn;
@@ -128,7 +129,7 @@ void disc(MeshBuilder& mb, double u, double v, double r0, double r1, double y, i
     }
 }
 // a word on an upright plane through o: t the way it reads, n the way it faces; centred on o, whose height is its letters' foot
-void word(MeshBuilder& mb, V3 o, V3 t, V3 n, const char* text, double height, double thick, Col c, double nl = 1, double gap = 2.2) {
+CALLED void word(MeshBuilder& mb, V3 o, V3 t, V3 n, const char* text, double height, double thick, Col c, double nl = 1, double gap = 2.2) {
     const double u = height / 6; double w, L = -gap * u; for (const char* p = text; *p; p++) { glyph(*p, w); L += ((*p == ' ' ? 2.6 : w) + gap) * u; }
     double pen = -L / 2;
     for (const char* p = text; *p; p++) {
@@ -148,6 +149,9 @@ void word(MeshBuilder& mb, V3 o, V3 t, V3 n, const char* text, double height, do
     }
 }
 
+// how high its letters may be for a word to lie within `room` metres, `most` at the most
+double fitted(const char* text, double room, double most, double gap = 2.2) { double w, L = -gap; for (const char* p = text; *p; p++) { glyph(*p, w); L += (*p == ' ' ? 2.6 : w) + gap; } return m_min(most, room * 6 / m_max(1.0, L)); }
+
 // ---- colours: from the colour slides of the 1950s and the air view of about 1962 [the same in 1950 ASSUMED] ----
 const Col TIMBER = K(0.86, 0.85, 0.79), TRACK = K(0.36, 0.30, 0.25), RAIL = K(0.30, 0.25, 0.23), TIE = K(0.58, 0.55, 0.49),
           WHITE = K(0.90, 0.89, 0.84), CREAM = K(0.88, 0.83, 0.68), RED = K(0.78, 0.22, 0.13), ORANGE = K(0.84, 0.40, 0.16), YELLOW = K(0.90, 0.76, 0.16),
@@ -163,7 +167,7 @@ void bulb(MeshBuilder& mb, V3 p, double r, Col c = BULB) {
     tri(mb, a, b, t, c, a + b - p * 2.0 + UP * 0.1, 1); tri(mb, b, d, t, c, b + d - p * 2.0, 1); tri(mb, d, a, t, c, d + a - p * 2.0, 1); tri(mb, a, b, d, c, UP * -1.0, 1);
 }
 // a string of bulbs from a to b, one every `step`; from farther off the line of light they make, its broad side to n
-void lights(MeshBuilder& mb, V3 a, V3 b, double step, V3 n, double r = 0.08, Col c = BULB) {
+CALLED void lights(MeshBuilder& mb, V3 a, V3 b, double step, V3 n, double r = 0.08, Col c = BULB) {
     if (FAR_()) return;
     if (!FINE()) { strip(mb, a, b, r * 1.7, n, c, 1); return; }
     const int k = (int)m_max(1.0, m_floor(length(b - a) / step + 0.5));
@@ -286,6 +290,7 @@ void ground(MeshBuilder& mb) {
     patch(mb, field, 4, K(0.47, 0.46, 0.31), 1); patch(mb, turf, 14, K(0.36, 0.43, 0.23), 2); path(mb, OVAL, 15, 7, CINDER, 3);
     // the midway and the roads, the groves' and the school's walks
     path(mb, MIDWAY, 8, 14, PAVE, 2); path(mb, ROAD_E, 8, 10, PAVE, 2); path(mb, ROAD_M, 7, 9, PAVE, 2); path(mb, ROAD_W, 11, 10, PAVE, 2); path(mb, ROAD_R, 13, 11, PAVE, 2); path(mb, ROAD_N, 15, 8, PAVE, 2); path(mb, ROAD_B, 6, 8, PAVE, 2);
+    static const double JN[9][3] = {{-603, 830, 6.4}, {-737, 600, 5.6}, {-478, 597, 6}, {-528, 598, 5}, {-298, 652, 5.6}, {-476, 661, 6}, {-380, 766, 5.4}, {-552, 837, 5.6}, {-726, 595, 8}}; for (int j = 0; j < 9; j++) { P2 q[8]; for (int k = 0; k < 8; k++) q[k] = P2{JN[j][0] + JN[j][2] * m_cos(PI / 4 * k + 0.39), JN[j][1] + JN[j][2] * m_sin(PI / 4 * k + 0.39)}; patch(mb, q, 8, PAVE, 1); }      // (where two of them meet)
     const Col grit = K(0.55, 0.52, 0.43); path(mb, WALK1, 11, 4.5, grit, 1); path(mb, WALK2, 11, 3.5, grit, 1); path(mb, WALK3, 4, 5, grit, 1); path(mb, WALK4, 8, 6, grit, 1); path(mb, WALK5, 4, 4, grit, 1); path(mb, WALK6, 2, 9, grit, 1);
     { const Col pale = K(0.60, 0.58, 0.52); static const P2 S1[] = {{-490, 335}, {-236, 335}}, S2[] = {{-341, 113}, {-341, 333}}, S3[] = {{-363, 250}, {-238, 250}}, S4[] = {{-238.5, 120}, {-262, 132}, {-318, 141}, {-341, 153}}, S5[] = {{-528, 113}, {-528, 332}, {-490, 335}}; path(mb, S1, 2, 3.5, pale, 1); path(mb, S2, 2, 3, pale, 2); path(mb, S3, 2, 3, pale, 1); path(mb, S4, 4, 3, pale, 1); path(mb, S5, 3, 3, pale, 1); }
     auto along = [&](const P2* q, int n, double r) { for (int i = 0; i + 1 < n; i++) { const double dx = q[i + 1].x - q[i].x, dz = q[i + 1].z - q[i].z; const int m = (int)(m_sqrt(dx * dx + dz * dz) / (r + 1)) + 1; for (int k = 0; k <= m; k++) { const double f = (double)k / m, x = q[i].x + dx * f, z = q[i].z + dz * f; take(x - r, x + r, z - r, z + r); } } };
@@ -362,7 +367,10 @@ void parachute_tower(MeshBuilder& mb) {
                 if (y1 <= 40 && FINE()) strip(mb, d0, b1, 0.06, om, T_STEEL2, 2);
                 if (!FINE() && j % 2 == 0) veil(mb, a0, at(k + 1, rib_in(y0), y0), at(k + 1, rib_in(y1 + step), y1 + step), at(k, rib_in(y1 + step), y1 + step), K(0.14, 0.16, 0.15), 0.24, om, 3);
             }
-            if (FINE()) { strip(mb, at(k, rib_out(0), -0.4), at(k, rib_out(0), 0.5), 1.0, o, K(0.62, 0.61, 0.57)); strip(mb, at(k, rib_out(0), -0.4), at(k, rib_out(0), 0.5), 1.0, t, K(0.62, 0.61, 0.57)); }      // its footing
+            if (FINE()) {                                                 // its two footings, a block of concrete under either leg
+                const V3 C1 = C, E1 = E, S1 = S; const Col cc = K(0.60, 0.59, 0.55); C = at(k, 0, 0); E = o; S = V3{-o.z, 0, o.x};
+                box(mb, rib_out(0) - 0.55, rib_out(0) + 0.55, -0.5, 0.5, -0.3, 0.5, cc, scale(cc, 1.06)); box(mb, rib_in(0) - 0.4, rib_in(0) + 0.4, -0.4, 0.4, -0.3, 0.36, cc, scale(cc, 1.06)); C = C1; E = E1; S = S1;
+            }
         }
     }
     // the head: the machinery's two heavy rings, the deck with its rail, the spokes of its open roof up to the flagpole
@@ -571,7 +579,7 @@ void coasters(MeshBuilder& mb) {
 // ============================================================================================================================
 enum { FLAT, GABLE_U, GABLE_V, BARREL_U, BARREL_V, HIP };       // a roof's kind: its ridge (or its barrel) along u, along v
 // a plain house in the frame: walls h high, a roof of that kind rising `rise` over them; its place kept clear of trees
-void house(MeshBuilder& mb, double u0, double u1, double v0, double v1, double h, Col wall, Col roof, int kind = FLAT, double rise = 0, double over = 0.4) {
+CALLED void house(MeshBuilder& mb, double u0, double u1, double v0, double v1, double h, Col wall, Col roof, int kind = FLAT, double rise = 0, double over = 0.4) {
     { double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (int k = 0; k < 4; k++) { const V3 q = P(k & 1 ? u1 : u0, k & 2 ? v1 : v0, 0) - C0; const double x = q.x - 495, z = q.z + 650; x0 = m_min(x0, x); x1 = m_max(x1, x); z0 = m_min(z0, z); z1 = m_max(z1, z); } take(x0, x1, z0, z1); }
     const Col w[4] = {scale(wall, 0.97), scale(wall, 0.95), scale(wall, 0.92), wall};
     if (kind == FLAT) {
@@ -596,7 +604,7 @@ void house(MeshBuilder& mb, double u0, double u1, double v0, double v1, double h
         const double ya = hy(k) - (k == 0 ? over * 0.35 : 0), yb = hy(k + 1) - (k + 1 == n ? over * 0.35 : 0); const double m = -1 + (2.0 * k + 1) / n;
         face(mb, Q(ha(k), b0 - over, ya), Q(ha(k), b1 + over, ya), Q(ha(k + 1), b1 + over, yb), Q(ha(k + 1), b0 - over, yb), scale(roof, 1.0 - 0.06 * m), UP + (al ? S : E) * (m * 0.8));
         const double y0 = hy(k), y1 = hy(k + 1), p0 = am + half * (-1 + 2.0 * k / n), p1 = am + half * (-1 + 2.0 * (k + 1) / n);
-        for (int e = 0; e < 2; e++) { const double b = e ? b1 : b0; const V3 o = (al ? E : S) * (e ? 1.0 : -1.0); face(mb, Q(p0, b, h - 0.01), Q(p1, b, h - 0.01), Q(p1, b, y1), Q(p0, b, y0), scale(wall, 0.97), o); }
+        for (int e = 0; e < 2; e++) { const double b = e ? b1 : b0; const V3 o = (al ? E : S) * (e ? 1.0 : -1.0); face(mb, Q(p0, b, h), Q(p1, b, h), Q(p1, b, y1), Q(p0, b, y0), scale(wall, 0.97), o); }
     }
 }
 // a game booth or a stand, its front at v = 0 of the frame, u0 to u1, open under a striped awning, a sign board over it with a row of bulbs
@@ -606,21 +614,20 @@ void booth(MeshBuilder& mb, double u0, double u1, double depth, double h, Col wa
     if (!FINE()) { plate(mb, u0 + 0.3, u1 - 0.3, -1.56, 0.9, h - 1.0, on(K(0.34, 0.26, 0.18), 20), 2); plate(mb, u0, u1, 0.02, h - 0.1, h + 1.0, on(sign, GLOW_), 2); face(mb, P(u0, -1.6, h - 0.1), P(u1, -1.6, h - 0.1), P(u1, 0, h - 0.1), P(u0, 0, h - 0.1), a, UP);
         face(mb, P(u0, 0, h - 0.1), P(u1, 0, h - 0.1), P(u1, 1.4, h - 0.9), P(u0, 1.4, h - 0.9), scale(a, 0.96), UP + S * 0.5); face(mb, P(u0, -0.6, 0), P(u1, -0.6, 0), P(u1, -0.6, 0.95), P(u0, -0.6, 0.95), scale(b, 0.9), S); lights(mb, P(u0, 0.04, h + 1.05), P(u1, 0.04, h + 1.05), 0.5, S); return; }
     // its inside, lit from dusk: a back wall of prizes, the counter
-    box(mb, u0, u0 + 0.14, -1.6, 0, -0.3, h, wall, wall); box(mb, u1 - 0.14, u1, -1.6, 0, -0.3, h, wall, wall); lid(mb, u0, u1, -1.6, 0, h, scale(GREYROOF, 0.9)); face(mb, P(u0, -1.6, h - 0.12), P(u1, -1.6, h - 0.12), P(u1, 0, h - 0.12), P(u0, 0, h - 0.12), on(K(0.72, 0.66, 0.52), 0), UP * -1.0, 2);
+    box(mb, u0, u0 + 0.14, -1.6, 0, -0.3, h, wall, wall); box(mb, u1 - 0.14, u1, -1.6, 0, -0.3, h, wall, wall); lid(mb, u0, u1, -1.6, 0, h + 0.02, scale(GREYROOF, 0.9)); face(mb, P(u0, -1.6, h - 0.12), P(u1, -1.6, h - 0.12), P(u1, 0, h - 0.12), P(u0, 0, h - 0.12), on(K(0.72, 0.66, 0.52), 0), UP * -1.0, 2);
     plate(mb, u0 + 0.14, u1 - 0.14, -1.58, 0, h - 0.12, on(K(0.56, 0.42, 0.28), 0), 2);
     const int np = (int)((u1 - u0 - 0.6) / 0.62); static const Col TOY[6] = {rgb(0.86, 0.24, 0.20), rgb(0.94, 0.90, 0.80), rgb(0.95, 0.76, 0.22), rgb(0.30, 0.50, 0.80), rgb(0.40, 0.66, 0.36), rgb(0.86, 0.56, 0.68)};
     for (int r = 0; r < 3; r++) for (int k = 0; k < np; k++) { const double x = u0 + 0.45 + k * 0.62; plate(mb, x, x + 0.34, -1.52, 1.25 + r * 0.6, 1.62 + r * 0.6, on(TOY[(int)(hash2(k + r * 31, (int)(u0 * 7)) * 5.99)], 0), 2); }
-    box(mb, u0, u1, -0.55, -0.1, -0.3, 0.98, b, K(0.55, 0.40, 0.26));
+    box(mb, u0 + 0.15, u1 - 0.15, -0.55, -0.1, -0.3, 0.98, on(b, GLOW_), K(0.55, 0.40, 0.26));
     // the awning in stripes, its edge, the sign board
-    const int ns = (int)m_max(3.0, m_floor((u1 - u0) / 0.55 + 0.5)); for (int k = 0; k < ns; k++) { const double x0 = u0 + (u1 - u0) * k / ns, x1 = u0 + (u1 - u0) * (k + 1) / ns; const Col c = k % 2 ? a : WHITE;
+    const int ns = (int)m_max(3.0, m_floor((u1 - u0) / 0.55 + 0.5)); for (int k = 0; k < ns; k++) { const double x0 = u0 + (u1 - u0) * k / ns, x1 = u0 + (u1 - u0) * (k + 1) / ns; const Col c = on(k % 2 ? a : WHITE, GLOW_);
         face(mb, P(x0, 0, h - 0.12), P(x1, 0, h - 0.12), P(x1, 1.5, h - 0.95), P(x0, 1.5, h - 0.95), c, UP + S * 0.5); face(mb, P(x0, 0, h - 0.16), P(x1, 0, h - 0.16), P(x1, 1.5, h - 0.99), P(x0, 1.5, h - 0.99), scale(c, 0.7), UP * -1.0 - S * 0.5); plate(mb, x0, x1, 1.5, h - 1.22, h - 0.95, c); }
     box(mb, u0, u1, -0.12, 0.05, h, h + 1.15, on(sign, GLOW_), WHITE); plate(mb, u0 + 0.1, u1 - 0.1, 0.07, h + 0.1, h + 1.05, on(sign, GLOW_), 2);
-    if (name) word(mb, P((u0 + u1) / 2, 0.10, h + 0.32), E, S, name, 0.52, 0.09, on(WHITE, 0), 2);
+    if (name) { const double lh = fitted(name, u1 - u0 - 0.5, 0.52); word(mb, P((u0 + u1) / 2, 0.10, h + 0.58 - lh / 2), E, S, name, lh, lh * 0.17, on(WHITE, 0), 2); }
     lights(mb, P(u0 + 0.1, 0.1, h + 1.22), P(u1 - 0.1, 0.1, h + 1.22), 0.42, S); lights(mb, P(u0 + 0.2, -0.3, h - 0.25), P(u1 - 0.2, -0.3, h - 0.25), 0.8, UP * -1.0);
 }
 // an onion dome on a round base of radius r at y, h high, with its finial; ribs of bulbs in the finest form
-void onion(MeshBuilder& mb, double u, double v, double r, double y, double h, Col c, int ribs = 0, double nl = 1) {
-    (void)nl;
+void onion(MeshBuilder& mb, double u, double v, double r, double y, double h, Col c, int ribs = 0) {
     if (FAR_()) { drum(mb, u, v, r * 1.05, 0, y, y + h, 6, c); return; }
     const double rr[8] = {r * 0.88, r * 1.10, r * 1.16, r * 1.02, r * 0.70, r * 0.34, r * 0.12, 0.0}, yy[8] = {y, y + h * 0.13, y + h * 0.28, y + h * 0.45, y + h * 0.62, y + h * 0.75, y + h * 0.88, y + h};
     if (FINE()) lathe(mb, u, v, rr, yy, 8, 14, c); else { const double r4[5] = {r * 0.88, r * 1.16, r * 0.76, r * 0.14, 0}, y4[5] = {y, y + h * 0.26, y + h * 0.60, y + h * 0.86, y + h}; lathe(mb, u, v, r4, y4, 5, 8, c); }
@@ -695,25 +702,25 @@ void castle(MeshBuilder& mb) {
     const Col ST = on(K(0.94, 0.78, 0.63), GLOW_), ST2 = on(K(0.94, 0.88, 0.76), GLOW_), BL = on(K(0.70, 0.80, 0.90), GLOW_), RD = on(K(0.82, 0.20, 0.14), GLOW_); const int seg = FAR_() ? 6 : FINE() ? 14 : 8;
     auto merlons = [&](double u, double v, double r, double y, int n) { if (FAR_()) return; drum(mb, u, v, r - 0.02, r, y, y + 0.55, seg, RD); disc(mb, u, v, 0, r - 0.1, y + 0.3, seg, GREYROOF); if (FINE()) for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n; const V3 o = H(m_cos(a), m_sin(a)), t = cross(o, UP), p = P(u, v, y + 0.55) + o * (r - 0.12); face(mb, p - t * 0.28 + o * 0.12, p + t * 0.28 + o * 0.12, p + t * 0.28 + o * 0.12 + UP * 0.6, p - t * 0.28 + o * 0.12 + UP * 0.6, k % 2 ? WHITE : RD, o); face(mb, p - t * 0.28 - o * 0.12, p + t * 0.28 - o * 0.12, p + t * 0.28 - o * 0.12 + UP * 0.6, p - t * 0.28 - o * 0.12 + UP * 0.6, k % 2 ? WHITE : RD, o * -1.0); face(mb, p - t * 0.28 - o * 0.12 + UP * 0.6, p + t * 0.28 - o * 0.12 + UP * 0.6, p + t * 0.28 + o * 0.12 + UP * 0.6, p - t * 0.28 + o * 0.12 + UP * 0.6, WHITE, UP); } };
     auto tower = [&](double u, double v, double r0, double r1, double y0, double y1, Col c) { drum(mb, u, v, r0, r1, y0, y1, seg, c); if (FINE()) for (int j = 1; j < (int)((y1 - y0) / 1.3); j++) { const double y = y0 + j * 1.3, r = r0 + (r1 - r0) * (y - y0) / (y1 - y0) + 0.02; for (int k = 0; k < 5; k++) { const double a = 2 * PI * hash2(j * 7 + (int)(u * 3), k); const V3 o = H(m_cos(a), m_sin(a)), t = cross(o, UP), p = P(u, v, y) + o * (r * 0.99 + 0.03); face(mb, p - t * 0.45, p + t * 0.45, p + t * 0.45 + UP * 0.30, p - t * 0.45 + UP * 0.30, scale(c, 0.86), o); } } };
-    auto arch = [&](double u, double v, V3 d, V3 t, double w, double y0, double y1, Col c, double nl) { (void)u; (void)v; const V3 o = P(u, v, 0) + d * 0.04; face(mb, o - t * w + UP * y0, o + t * w + UP * y0, o + t * w + UP * (y1 - w * 0.9), o - t * w + UP * (y1 - w * 0.9), c, d, nl); const V3 a = o - t * w + UP * (y1 - w * 0.9), b = o + t * w + UP * (y1 - w * 0.9), m1 = o - t * (w * 0.62) + UP * (y1 - w * 0.2), m2 = o + t * (w * 0.62) + UP * (y1 - w * 0.2), top = o + UP * y1; tri(mb, a, b, m1, c, d, nl); tri(mb, b, m2, m1, c, d, nl); tri(mb, m1, m2, top, c, d, nl); };
+    auto arch = [&](double u, double v, V3 d, V3 t, double w, double y0, double y1, Col c, double nl) { const V3 o = P(u, v, 0) + d * 0.04; face(mb, o - t * w + UP * y0, o + t * w + UP * y0, o + t * w + UP * (y1 - w * 0.9), o - t * w + UP * (y1 - w * 0.9), c, d, nl); const V3 a = o - t * w + UP * (y1 - w * 0.9), b = o + t * w + UP * (y1 - w * 0.9), m1 = o - t * (w * 0.62) + UP * (y1 - w * 0.2), m2 = o + t * (w * 0.62) + UP * (y1 - w * 0.2), top = o + UP * y1; tri(mb, a, b, m1, c, d, nl); tri(mb, b, m2, m1, c, d, nl); tri(mb, m1, m2, top, c, d, nl); };
     // the house behind the front
     box(mb, -27, 31, -23, -1.5, -0.3, 6.0, K(0.89, 0.74, 0.60), GREYROOF);
     // the walls of the front with their battlements
     static const double WL[3][2] = {{-26, -16}, {-13, -4}, {6, 23}};
     for (int k = 0; k < 3; k++) { box(mb, WL[k][0], WL[k][1], -1.5, 0, -0.3, 6.6, ST, RD); if (FINE()) for (double u = WL[k][0] + 0.4; u < WL[k][1] - 0.4; u += 1.1) box(mb, u, u + 0.6, -0.5, 0, 6.6, 7.25, RD, WHITE); }
-    if (!FAR_()) for (int k = 0; k < 6; k++) arch(9.4 + k * 2.3, 0, S, E, 0.75, 0.8, 4.2, on(K(0.12, 0.11, 0.13), GLOW_), 1);
+    if (!FAR_()) for (int k = 0; k < 6; k++) arch(9.4 + k * 2.3, 0, S, E, 0.75, 0.8, 4.2, K(0.12, 0.11, 0.13), 1);
     // the round tower at the east end, two storeys, its dark doorway
     tower(-29, -1, 4.7, 4.5, -0.3, 9.0, ST2); merlons(-29, -1, 5.0, 9.0, 20); tower(-29, -1, 3.0, 2.9, 9.2, 13.4, ST); merlons(-29, -1, 3.2, 13.4, 14); tower(-29, -1, 1.7, 1.6, 13.6, 15.8, ST2); onion(mb, -29, -1, 1.7, 15.7, 2.9, RD);
-    if (!FAR_()) { arch(-29, 3.72, S, E, 2.1, 0, 5.4, K(0.20, 0.36, 0.22), 1); arch(-29, 3.78, S, E, 1.6, 0, 4.7, on(K(0.07, 0.06, 0.07), GLOW_), 1); }
+    if (!FAR_()) { arch(-29, 3.72, S, E, 2.1, 0, 5.4, on(K(0.24, 0.42, 0.26), GLOW_), 2); arch(-29, 3.78, S, E, 1.6, 0, 4.7, K(0.07, 0.06, 0.07), 1); }
     // the second, under the great dome with its crescent
-    tower(-15, -2, 4.4, 4.2, -0.3, 9.4, on(WHITE, GLOW_)); merlons(-15, -2, 4.6, 9.4, 18); onion(mb, -15, -2, 3.7, 10.0, 5.6, RD); if (!FAR_()) for (int k = 0; k < 5; k++) { const double a = PI / 2 + (k - 2) * 0.5; const V3 o = H(m_cos(a), m_sin(a)); arch(-15 + 4.42 * m_cos(a), -2 + 4.42 * m_sin(a), o, cross(UP, o), 0.42, 0.6, 3.1, on(K(0.13, 0.12, 0.14), GLOW_), 1); }
+    tower(-15, -2, 4.4, 4.2, -0.3, 9.4, on(WHITE, GLOW_)); merlons(-15, -2, 4.6, 9.4, 18); onion(mb, -15, -2, 3.7, 10.0, 5.6, RD); if (!FAR_()) for (int k = 0; k < 5; k++) { const double a = PI / 2 + (k - 2) * 0.5; const V3 o = H(m_cos(a), m_sin(a)); arch(-15 + 4.42 * m_cos(a), -2 + 4.42 * m_sin(a), o, cross(UP, o), 0.42, 0.6, 3.1, K(0.13, 0.12, 0.14), 1); }
     if (FINE()) { const Col gold = K(0.80, 0.66, 0.28); stick(mb, P(-15, -2, 15.4), P(-15, -2, 16.05), 0.12, gold);
         for (int k = 0; k < 9; k++) { const double a = PI * 0.92 + PI * 1.16 * k / 9, b = PI * 0.92 + PI * 1.16 * (k + 1) / 9, w = 0.20 * m_sin(PI * (k + 0.5) / 9) + 0.05; strip(mb, P(-15 + 0.62 * m_cos(a), -2, 16.6 + 0.62 * m_sin(a)), P(-15 + 0.62 * m_cos(b), -2, 16.6 + 0.62 * m_sin(b)), w, S, gold); } }
     // a blue one behind the genie's shoulder
     tower(9.5, -3.5, 2.7, 2.6, -0.3, 9.2, BL); merlons(9.5, -3.5, 2.9, 9.2, 12); onion(mb, 9.5, -3.5, 2.5, 9.7, 3.6, RD);
     // the west block: a square house with an arcade, turrets at its corners, the tall tower on it
     box(mb, 22.5, 32.5, -10, 2.6, -0.3, 7.4, ST, GREYROOF); if (FINE()) for (int k = 0; k < 9; k++) { box(mb, 22.6 + k * 1.1, 23.2 + k * 1.1, 2.1, 2.6, 7.4, 8.1, RD, WHITE); box(mb, 22.5, 23.0, -9.8 + k * 1.3, -9.2 + k * 1.3, 7.4, 8.1, RD, WHITE); box(mb, 32.0, 32.5, -9.8 + k * 1.3, -9.2 + k * 1.3, 7.4, 8.1, RD, WHITE); } else if (!FAR_()) box(mb, 22.4, 32.6, 2.0, 2.7, 7.4, 8.0, RD, WHITE);
-    if (!FAR_()) { for (int k = 0; k < 3; k++) { arch(25.2 + k * 2.4, 2.6, S, E, 0.95, 1.0, 4.4, WHITE, 1); arch(25.2 + k * 2.4, 2.63, S, E, 0.72, 1.0, 4.0, on(K(0.12, 0.11, 0.13), GLOW_), 1); } for (int k = 0; k < 4; k++) plate(mb, 25.0 + k * 1.25, 25.9 + k * 1.25, 2.64, 5.4, 6.5, on(K(0.14, 0.13, 0.13), 40));
+    if (!FAR_()) { for (int k = 0; k < 3; k++) { arch(25.2 + k * 2.4, 2.6, S, E, 0.95, 1.0, 4.4, on(WHITE, GLOW_), 2); arch(25.2 + k * 2.4, 2.63, S, E, 0.72, 1.0, 4.0, K(0.12, 0.11, 0.13), 1); } for (int k = 0; k < 4; k++) plate(mb, 25.0 + k * 1.25, 25.9 + k * 1.25, 2.64, 5.4, 6.5, on(K(0.14, 0.13, 0.13), 40));
         for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) { const double cu = a ? 32.3 : 22.7, cv = b ? 2.4 : -9.8; drum(mb, cu, cv, 0.75, 0.75, 6.2, 8.6, 6, K(0.24, 0.30, 0.46)); drum(mb, cu, cv, 0.95, 0, 8.6, 11.0, 6, RD); } }
     tower(27.6, -3.6, 3.3, 3.1, 7.4, 13.2, ST); merlons(27.6, -3.6, 3.5, 13.2, 16); tower(27.6, -3.6, 1.95, 1.85, 13.4, 16.2, ST); onion(mb, 27.6, -3.6, 2.0, 16.1, 3.0, RD);
     // the ticket tower standing before the wall
@@ -845,7 +852,7 @@ void kiosk(MeshBuilder& mb, double x, double z, double deg, const char* name, Co
     const V3 D[4] = {S, E, S * -1.0, E * -1.0}, T[4] = {E, S * -1.0, E * -1.0, S}, o = P(0, 0, 0); const int n = FINE() ? 5 : 1; box(mb, -0.9, 0.9, -0.9, 0.9, 1.0, 2.3, on(K(0.72, 0.62, 0.44), GLOW_), WHITE);
     for (int k = 0; k < 4; k++) { for (int q = 0; q < n; q++) { const double f0 = -1 + 2.0 * q / n, f1 = -1 + 2.0 * (q + 1) / n; face(mb, o + D[k] * B + T[k] * (B * f0) + UP * 2.5, o + D[k] * B + T[k] * (B * f1) + UP * 2.5, o + D[k] * 0.35 + T[k] * (0.35 * f1) + UP * 4.0, o + D[k] * 0.35 + T[k] * (0.35 * f0) + UP * 4.0, on(q % 2 ? a : WHITE, GLOW_), D[k] + UP, 2); } if (FINE()) face(mb, o + D[k] * B - T[k] * B + UP * 2.2, o + D[k] * B + T[k] * B + UP * 2.2, o + D[k] * B + T[k] * B + UP * 2.5, o + D[k] * B - T[k] * B + UP * 2.5, on(a, GLOW_), D[k], 2); lights(mb, o + D[k] * B - T[k] * B + UP * 2.54, o + D[k] * B + T[k] * B + UP * 2.54, 0.6, D[k]); }
     if (FINE()) face(mb, P(-B, -B, 2.48), P(B, -B, 2.48), P(B, B, 2.48), P(-B, B, 2.48), on(K(0.70, 0.62, 0.48), GLOW_), UP * -1.0, 2);
-    box(mb, -2.1, 2.1, -0.08, 0.08, 3.2, 4.3, on(b, GLOW_), WHITE); if (FINE()) for (int e = 0; e < 2; e++) word(mb, P(0, e ? -0.11 : 0.11, 3.5), E * (e ? -1.0 : 1.0), S * (e ? -1.0 : 1.0), name, 0.5, 0.09, on(WHITE, 0), 2); pool(mb, x, z, 6.5);
+    box(mb, -2.1, 2.1, -0.08, 0.08, 4.15, 5.1, on(b, GLOW_), WHITE, true); for (int e = -1; e <= 1; e += 2) stick(mb, P(e * 1.5, 0, 3.0), P(e * 1.5, 0, 4.2), 0.10, on(WHITE, GLOW_), 2); if (FINE()) { const double lh = fitted(name, 3.8, 0.5); for (int e = 0; e < 2; e++) word(mb, P(0, e ? -0.11 : 0.11, 4.625 - lh / 2), E * (e ? -1.0 : 1.0), S * (e ? -1.0 : 1.0), name, lh, lh * 0.18, on(WHITE, 0), 2); } pool(mb, x, z, 6.5);
 }
 // a row of cars standing side by side from (x, z) on, each (dx, dz) from the last, facing (fx, fz); `share` of the places taken
 void cars(MeshBuilder& mb, double x, double z, double dx, double dz, int n, double fx, double fz, double share, int seed) {
@@ -869,14 +876,14 @@ void horse(MeshBuilder& mb, V3 o, V3 f, double y, int k, bool full) {      // on
         const V3 mid = (p[0][0] + p[0][2] + p[1][0] + p[1][2]) * 0.25; for (int e = 0; e < 4; e++) { const int g = (e + 1) % 4; face(mb, p[0][e], p[0][g], p[1][g], p[1][e], e == 2 ? scale(q, 0.96) : q, (p[0][e] + p[1][g]) * 0.5 - mid, 2); } if (end) face(mb, p[1][0], p[1][1], p[1][2], p[1][3], scale(q, 0.9), Q(a1, 0, h1) - Q(a0, 0, h0), 2); };
     if (full) {
         part(-0.02, 0.93, 0.20, 0.24, 0, 1, -0.60, 0.98, 0.13, 0.18, 0, 1, c, true); part(-0.02, 0.93, 0.20, 0.24, 0, 1, 0.50, 0.95, 0.14, 0.20, 0, 1, c, true);                          // quarters and chest
-        part(0.40, 1.02, 0.11, 0.20, 0.55, -0.83, 0.76, 1.56, 0.065, 0.12, 0.60, -0.80, c, false); part(0.72, 1.62, 0.075, 0.11, 0.62, 0.78, 1.10, 1.32, 0.045, 0.065, 0.62, 0.78, c, true);      // neck, head
+        part(0.40, 1.02, 0.11, 0.20, 0.55, -0.83, 0.76, 1.56, 0.065, 0.12, 0.60, -0.80, c, false); part(0.72, 1.62, 0.092, 0.11, 0.62, 0.78, 1.10, 1.32, 0.052, 0.065, 0.62, 0.78, c, true);      // neck, head
         for (int e = -1; e <= 1; e += 2) tri(mb, Q(0.70, e * 0.02, 1.68), Q(0.76, e * 0.09, 1.66), Q(0.70, e * 0.07, 1.84), c, s * (double)e + UP, 2);
         for (int e = -1; e <= 1; e += 2) { const bool up = (k + (e > 0)) % 2; 
             auto limb = [&](double a, double h, double b, double g, double wd, Col q) { strip(mb, Q(a, e * 0.10, h), Q(b, e * 0.10, g), wd, s, q, 2); strip(mb, Q(a, e * 0.10, h), Q(b, e * 0.10, g), wd * 0.8, f, scale(q, 0.92), 2); };
             limb(0.40, 0.84, up ? 0.74 : 0.62, up ? 0.66 : 0.50, 0.12, c); limb(up ? 0.74 : 0.62, up ? 0.66 : 0.50, up ? 0.66 : 0.46, up ? 0.30 : 0.16, 0.08, c); limb(-0.46, 0.88, up ? -0.62 : -0.48, 0.46, 0.14, c); limb(up ? -0.62 : -0.48, 0.46, up ? -0.80 : -0.60, 0.12, 0.08, c); limb(up ? 0.66 : 0.46, up ? 0.30 : 0.16, up ? 0.63 : 0.42, up ? 0.22 : 0.08, 0.10, hoof); limb(up ? -0.80 : -0.60, 0.12, up ? -0.84 : -0.62, 0.05, 0.10, hoof);
             face(mb, Q(-0.24, e * 0.212, 0.78), Q(0.16, e * 0.212, 0.78), Q(0.13, e * 0.205, 1.18), Q(-0.27, e * 0.205, 1.19), sd, s * (double)e, 2); face(mb, Q(-0.27, e * 0.216, 0.74), Q(0.19, e * 0.216, 0.74), Q(0.19, e * 0.214, 0.80), Q(-0.27, e * 0.214, 0.80), tr, s * (double)e, 2); face(mb, Q(0.38, e * 0.170, 0.80), Q(0.46, e * 0.165, 0.80), Q(0.44, e * 0.155, 1.16), Q(0.36, e * 0.165, 1.16), tr, s * (double)e, 2); }
         face(mb, Q(-0.28, -0.20, 1.195), Q(0.14, -0.20, 1.185), Q(0.14, 0.20, 1.185), Q(-0.28, 0.20, 1.195), sd, UP, 2); face(mb, Q(-0.30, -0.15, 1.20), Q(-0.30, 0.15, 1.20), Q(-0.36, 0.13, 1.34), Q(-0.36, -0.13, 1.34), tr, f, 2);
-        strip(mb, Q(0.24, 0, 1.24), Q(0.62, 0, 1.70), 0.13, s, m, 2); strip(mb, Q(-0.60, 0, 1.12), Q(-0.82, 0, 0.86), 0.12, s, m, 2); strip(mb, Q(-0.82, 0, 0.86), Q(-0.86, 0, 0.42), 0.15, s, m, 2); strip(mb, Q(0.80, 0.085, 1.52), Q(0.98, 0.075, 1.36), 0.05, s, tr, 2);
+        strip(mb, Q(0.24, 0, 1.24), Q(0.62, 0, 1.70), 0.13, s, m, 2); strip(mb, Q(-0.60, 0, 1.12), Q(-0.82, 0, 0.86), 0.12, s, m, 2); strip(mb, Q(-0.82, 0, 0.86), Q(-0.86, 0, 0.42), 0.15, s, m, 2); strip(mb, Q(0.80, 0.098, 1.52), Q(0.98, 0.080, 1.36), 0.05, s, tr, 2);
     } else {
         for (int e = -1; e <= 1; e += 2) { const V3 d = s * (double)e;
             face(mb, Q(-0.56, e * 0.15, 0.74), Q(0.48, e * 0.16, 0.70), Q(0.50, e * 0.15, 1.14), Q(-0.56, e * 0.13, 1.16), c, d, 2); face(mb, Q(-0.22, e * 0.17, 0.74), Q(0.16, e * 0.17, 0.74), Q(0.18, e * 0.16, 1.17), Q(-0.24, e * 0.16, 1.18), sd, d, 2);
@@ -920,8 +927,8 @@ void carousel(MeshBuilder& mb) {
     // the machine: its platform, the drum in the middle with its painted panels, the rounding boards under the canopy
     drum(mb, 0, 0, 8.6, 8.6, 0.17, 0.42, 24, on(K(0.55, 0.18, 0.14), 0), 0, 2); disc(mb, 0, 0, 3.0, 8.6, 0.42, 24, on(K(0.56, 0.44, 0.30), 0), 0, false, 2);
     for (int k = 0; k < 14; k++) { const double a = 2 * PI * k / 14, b = 2 * PI * (k + 1) / 14, m = (a + b) / 2; const V3 d = H(m_cos(m), m_sin(m)), t = cross(UP, d); auto R = [&](double q, double r, double y) { return P(r * m_cos(q), r * m_sin(q), y); };
-        face(mb, R(a, 3.0, 0.42), R(b, 3.0, 0.42), R(b, 3.0, 4.6), R(a, 3.0, 4.6), on(k % 2 ? K(0.84, 0.78, 0.62) : K(0.70, 0.18, 0.14), 0), d, 2); { const V3 c = o + d * 2.98 + UP * 2.6; face(mb, c - t * 0.45 - UP * 0.9, c + t * 0.45 - UP * 0.9, c + t * 0.45 + UP * 0.9, c - t * 0.45 + UP * 0.9, on(k % 2 ? K(0.30, 0.46, 0.60) : K(0.88, 0.74, 0.34), 0), d, 2); }
-        for (int e = 0; e < 2; e++) { const double q0 = e ? m : a, q1 = e ? b : m, qm = (q0 + q1) / 2; const V3 dd = H(m_cos(qm), m_sin(qm)), tt = cross(UP, dd); face(mb, R(q0, 8.9, 4.05), R(q1, 8.9, 4.05), R(q1, 9.1, 4.95), R(q0, 9.1, 4.95), on(K(0.90, 0.84, 0.66), 0), dd, 2); face(mb, R(q0, 8.85, 4.05), R(q1, 8.85, 4.05), R(q1, 9.05, 4.95), R(q0, 9.05, 4.95), on(K(0.70, 0.62, 0.46), 0), dd * -1.0, 2);
+        face(mb, R(a, 3.0, 0.42), R(b, 3.0, 0.42), R(b, 3.0, 4.6), R(a, 3.0, 4.6), on(k % 2 ? K(0.72, 0.66, 0.51) : K(0.64, 0.16, 0.12), 0), d, 2); { const V3 c = o + d * 2.98 + UP * 2.6; face(mb, c - t * 0.45 - UP * 0.9, c + t * 0.45 - UP * 0.9, c + t * 0.45 + UP * 0.9, c - t * 0.45 + UP * 0.9, on(k % 2 ? K(0.30, 0.46, 0.60) : K(0.88, 0.74, 0.34), 0), d, 2); }
+        for (int e = 0; e < 2; e++) { const double q0 = e ? m : a, q1 = e ? b : m, qm = (q0 + q1) / 2; const V3 dd = H(m_cos(qm), m_sin(qm)), tt = cross(UP, dd); face(mb, R(q0, 8.9, 4.05), R(q1, 8.9, 4.05), R(q1, 9.1, 4.95), R(q0, 9.1, 4.95), on(K(0.74, 0.67, 0.50), 0), dd, 2); face(mb, R(q0, 8.85, 4.05), R(q1, 8.85, 4.05), R(q1, 9.05, 4.95), R(q0, 9.05, 4.95), on(K(0.58, 0.51, 0.37), 0), dd * -1.0, 2);
             const V3 c = o + dd * 9.02 + UP * 4.5; face(mb, c - tt * 0.5, c - UP * 0.3 + dd * -0.05, c + tt * 0.5, c + UP * 0.3 + dd * 0.08, on(e ? K(0.76, 0.18, 0.14) : K(0.20, 0.34, 0.62), 0), dd, 2); lights(mb, R(q0, 9.12, 5.02), R(q1, 9.12, 5.02), 0.6, dd, 0.06); lights(mb, R(q0, 8.92, 3.98), R(q1, 8.92, 3.98), 0.6, dd, 0.06); }
         strip(mb, R(a, 0.4, 5.3), R(a, 9.0, 4.95), 0.14, UP, on(K(0.88, 0.80, 0.60), 0), 2);
         for (int r = 0; r < 5; r++) { const double q = a + 0.13 * (r % 2), rr = 4.25 + r * 0.98; horse(mb, R(q, rr, 0.42), cross(H(m_cos(q), m_sin(q)), UP), r == 4 ? 0.12 : 0.10 + 0.42 * hash2(k * 5 + r, 11), k * 5 + r, r >= 3); }
@@ -957,7 +964,7 @@ void strat(MeshBuilder& mb) {
         if (FINE()) for (int q = 0; q < 5; q++) { const V3 z = c + t * (-1.35 + q * 0.72); face(mb, z - t * 0.24 - d * 0.42 + UP * 0.62, z + t * 0.24 - d * 0.42 + UP * 0.62, z + t * 0.24 + d * 0.42 + UP * 0.62, z - t * 0.24 + d * 0.42 + UP * 0.62, K(0.16, 0.13, 0.12), UP); }
         const V3 arm = P(0, 0, Ht) + d * (Ra - 0.2); for (int q = 0; q < 2; q++) { const V3 z = c + t * (q ? 1.5 : -1.3) + UP * 0.7; if (FINE()) for (int e = -1; e <= 1; e += 2) strip(mb, z + d * (0.45 * e), arm, 0.035, t, IRON); else strip(mb, z, arm, 0.05, t, IRON); } }
     round_fence(mb, 0, 0, 11.4, 1.2, 14, IRON, 3, 3); pool(mb, -677, 657, 13, 0.30);
-    if (FINE()) { const V3 q = leg(3, 9.5) + (S + E) * 0.18; box(mb, 1.42, 1.52, 1.15, 1.95, 5.4, 14.6, on(WHITE, GLOW_), WHITE); (void)q; static const char* N = "STRATOSTAT"; char w[2] = {0, 0}; for (int k = 0; k < 10; k++) { w[0] = N[k]; word(mb, P(1.55, 1.55, 13.7 - k * 0.88), S * -1.0, E, w, 0.62, 0.11, on(K(0.12, 0.22, 0.55), 0), 2); } }
+    if (FINE()) { box(mb, 1.42, 1.52, 1.15, 1.95, 5.4, 14.6, on(WHITE, GLOW_), WHITE); static const char* N = "STRATOSTAT"; char w[2] = {0, 0}; for (int k = 0; k < 10; k++) { w[0] = N[k]; word(mb, P(1.55, 1.55, 13.7 - k * 0.88), S * -1.0, E, w, 0.62, 0.11, on(K(0.12, 0.22, 0.55), 0), 2); } }
 }
 // The Shoot-the-Chutes: a white trestle seven metres wide from the lift tower down into its pond, a lamp every few metres down its middle; the tower's
 // open storey under a heavy cornice, a lantern on its roof (photographs by day and by night). Place and length from the photograph of 1938-39; the deck 17 m
@@ -980,7 +987,7 @@ void chutes(MeshBuilder& mb) {
     const int nb = FINE() ? 13 : 7; for (int k = 0; k <= nb; k++) { const double u = 8 + (U1 - 14) * k / nb, h = y(u) - 0.35; if (h < 0.7) continue; const int lv = (int)(h / 3.6); const double un = 8 + (U1 - 14) * (k + 1) / nb, hn = k < nb ? y(un) - 0.35 : 0;
         for (int e = -1; e <= 1; e++) { if (!e && !FINE()) continue; strip(mb, P(u, e * 3.2, -0.2), P(u, e * 3.2, h), 0.24, S + E * 0.4, W); if (FINE()) strip(mb, P(u, e * 3.2, -0.2), P(u, e * 3.2, h), 0.24, E, W2);
             if (e && hn > 0.7) { for (int q = 1; q * 3.6 < hn; q++) strip(mb, P(u, e * 3.28, q * 3.6), P(un, e * 3.28, q * 3.6), 0.18, S, W); strip(mb, P(u, e * 3.12, 0.1), P(un, e * 3.12, m_min(hn, 3.6)), 0.12, S, W2); if (hn > 7.2) strip(mb, P(u, e * 3.12, 3.6), P(un, e * 3.12, m_min(hn, 10.8)), 0.12, S, W2); } }
-        for (int q = 1; q <= lv; q++) { strip(mb, P(u + 0.08, -3.2, q * 3.6), P(u + 0.08, 3.2, q * 3.6), 0.18, E, W); strip(mb, P(u - 0.08, q % 2 ? -3.2 : 3.2, (q - 1) * 3.6 + 0.1), P(u - 0.08, q % 2 ? 3.2 : -3.2, q * 3.6), 0.12, E, W2); } strip(mb, P(u, -3.3, h), P(u, 3.3, h), 0.24, E, W); }
+        for (int q = 1; q <= lv; q++) { strip(mb, P(u + 0.08, -3.2, q * 3.6), P(u + 0.08, 3.2, q * 3.6), 0.18, E, W); strip(mb, P(u - 0.08, q % 2 ? -3.2 : 3.2, (q - 1) * 3.6 + 0.1), P(u - 0.08, q % 2 ? 3.2 : -3.2, q * 3.6), 0.12, E, W2); } strip(mb, P(u + 0.04, -3.3, h), P(u + 0.04, 3.3, h), 0.24, E, W); }
     // the tower on its four posts
     const double a0 = -4.5, a1 = 3.5, v0 = -4; auto c4 = [&](int k, double yy, double g = 0) { return P(k == 0 || k == 3 ? a0 - g : a1 + g, k < 2 ? v0 - g : -v0 + g, yy); }; const int fl = FINE() ? 5 : 3;
     for (int k = 0; k < 4; k++) { const V3 o = (c4(k, 0) + c4((k + 1) % 4, 0)) * 0.5 - P(-0.5, 0, 0); if (FINE()) bar(mb, c4(k, -0.2), c4(k, Yd), 0.34, W); else strip(mb, c4(k, -0.2), c4(k, Yd), 0.45, S + E, W, 2);
@@ -1077,7 +1084,7 @@ void rides(MeshBuilder& mb) {
     frame(-503, 683); take(-514, -492, 672, 694); if (FAR_()) drum(mb, 0, 0, 10, 0, 4, 7.5, 6, RED); else { deck(mb, 0, 0, 9.6, 0.5, K(0.44, 0.40, 0.35), BLUE, YELLOW); tent(mb, 0, 0, 10.4, 4.2, 7.4, RED, WHITE, 14); drum(mb, 0, 0, 2.2, 2.2, 0.5, 5.0, 8, on(K(0.30, 0.46, 0.70), GLOW_), 0, 2); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; tub(mb, 6.8 * m_cos(a), 6.8 * m_sin(a), 0.5, 1.0, a, k % 2 ? RED : GREEN); } }
     if (!FAR_()) { frame(-487, 770, 90); take(-496, -478, 755, 785); const int n = FINE() ? 20 : 10; auto O = [&](double a, double r, double y) { const double c = m_cos(a), s = m_sin(a); return P((c > 0 ? 5.0 : -5.0) + r * c, r * s, y); }; for (int k = 0; k < n; k++) { const double a = 2 * PI * (k + 0.5) / n, b = 2 * PI * (k + 1.5) / n; const V3 p = O(a, 4.0, 0.14), q = O(b, 4.0, 0.14), r = O(b, 7.6, 0.14), s = O(a, 7.6, 0.14); face(mb, p, q, r, s, K(0.66, 0.65, 0.60), UP); fence(mb, V3{s.x, C0.y, s.z}, V3{r.x, C0.y, r.z}, 0.9, WHITE, 0.45); }
         for (int k = 0; k < (FINE() ? 9 : 4); k++) { const double a = 2 * PI * (k + 0.2) / (FINE() ? 9 : 4); const V3 c = O(a, 5.8, 0.14), d = O(a + 0.02, 5.8, 0.14); V3 f = normalize(d - c); if (m_abs(m_cos(a)) < 0.05) f = E; const V3 s = cross(f, UP); static const Col KC[4] = {rgb(0.80, 0.18, 0.14), rgb(0.20, 0.36, 0.70), rgb(0.90, 0.72, 0.16), rgb(0.26, 0.52, 0.30)}; const Col cc = KC[k % 4]; for (int e = -1; e <= 1; e += 2) face(mb, c - f * 0.75 + s * (e * 0.35) + UP * 0.12, c + f * 0.75 + s * (e * 0.35) + UP * 0.12, c + f * 0.75 + s * (e * 0.35) + UP * 0.5, c - f * 0.75 + s * (e * 0.35) + UP * 0.7, cc, s * (double)e); face(mb, c + f * 0.05 - s * 0.35 + UP * 0.58, c + f * 0.05 + s * 0.35 + UP * 0.58, c + f * 0.75 + s * 0.35 + UP * 0.5, c + f * 0.75 - s * 0.35 + UP * 0.5, cc, UP); for (int e = -1; e <= 1; e += 2) face(mb, c + f * (e * 0.75) - s * 0.35 + UP * 0.12, c + f * (e * 0.75) + s * 0.35 + UP * 0.12, c + f * (e * 0.75) + s * 0.35 + UP * (e > 0 ? 0.5 : 0.7), c + f * (e * 0.75) - s * 0.35 + UP * (e > 0 ? 0.5 : 0.7), scale(cc, 0.9), f * (double)e); } }
-    frame(-405, 684.5); take(-417, -393, 674, 695); if (!FAR_()) { face(mb, P(-10.5, -8.5, 0.55), P(10.5, -8.5, 0.55), P(10.5, 8.5, 0.55), P(-10.5, 8.5, 0.55), WATER, UP); for (int k = 0; k < 4; k++) { const double a = k % 2 ? 8.9 : 10.9; (void)a; } box(mb, -11, 11, -9, -8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, 11, 8.5, 9, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, -10.5, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, 10.5, 11, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE);
+    frame(-405, 684.5); take(-417, -393, 674, 695); if (!FAR_()) { face(mb, P(-10.5, -8.5, 0.55), P(10.5, -8.5, 0.55), P(10.5, 8.5, 0.55), P(-10.5, 8.5, 0.55), WATER, UP); box(mb, -11, 11, -9, -8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, 11, 8.5, 9, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, -10.5, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, 10.5, 11, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE);
         for (int k = 0; k < (FINE() ? 9 : 5); k++) { const double u = -8.5 + 17 * hash2(k, 71), v = -6.5 + 13 * hash2(k, 72); drum(mb, u, v, 1.05, 1.15, 0.50, 0.95, FINE() ? 10 : 5, on(k % 2 ? RED : K(0.92, 0.74, 0.18), GLOW_), 0, 2); disc(mb, u, v, 0, 1.0, 0.86, FINE() ? 10 : 5, K(0.22, 0.20, 0.20)); } for (int e = -1; e <= 1; e += 2) { lights(mb, P(-11, e * 9.0, 2.9), P(11, e * 9.0, 2.9), 0.9, S * (double)e); if (FINE()) strip(mb, P(-11, e * 9.05, 2.95), P(11, e * 9.05, 2.95), 0.04, S, IRON); for (int k = 0; k < 4; k++) stick(mb, P(-11 + k * 22 / 3.0, e * 9.05, 0), P(-11 + k * 22 / 3.0, e * 9.05, 2.95), 0.10, WHITE); } }
     wheel(mb, -406, 716, 90, 5.4, 6.8, 8, K(0.30, 0.46, 0.62), K(0.74, 0.76, 0.80), RED);
     // the Flying Scooters at the river road's end; the Bubble Bounce by the Flying Turns' corner
@@ -1091,10 +1098,10 @@ void rides(MeshBuilder& mb) {
 // ============================================================================================================================
 // The coasters' stations and fronts, the midway's houses, the lagoon and its railroad, the school
 // ============================================================================================================================
-void windows(MeshBuilder& mb, double u0, double u1, double v, double y0, double y1, double pitch, double w, int thr, Col c = K(0.15, 0.17, 0.19)) { if (FAR_()) return; if (!FINE()) { plate(mb, u0 + 0.3, u1 - 0.3, v, y0, y1, on(c, thr)); return; } const int n = (int)m_max(1.0, m_floor((u1 - u0) / pitch + 0.5)); for (int k = 0; k < n; k++) { const double m = u0 + (u1 - u0) * (k + 0.5) / n; plate(mb, m - w / 2, m + w / 2, v, y0, y1, on(c, thr + (int)(60 * hash2(k, (int)(v * 7 + u0))))); } }
-void sign(MeshBuilder& mb, double u, double v, double y, double w, double h, Col board, Col edge, const char* text, double lh, double thick, Col letters, double gap = 2.2) {      // a board on the front (+v) with a word on it, its edge in bulbs
+CALLED void windows(MeshBuilder& mb, double u0, double u1, double v, double y0, double y1, double pitch, double w, int thr, Col c = K(0.15, 0.17, 0.19)) { if (FAR_()) return; if (!FINE()) { plate(mb, u0 + 0.3, u1 - 0.3, v, y0, y1, on(c, thr)); return; } const int n = (int)m_max(1.0, m_floor((u1 - u0) / pitch + 0.5)); for (int k = 0; k < n; k++) { const double m = u0 + (u1 - u0) * (k + 0.5) / n; plate(mb, m - w / 2, m + w / 2, v, y0, y1, on(c, thr + (int)(60 * hash2(k, (int)(v * 7 + u0))))); } }
+CALLED void sign(MeshBuilder& mb, double u, double v, double y, double w, double h, Col board, Col edge, const char* text, double lh, double thick, Col letters, double gap = 2.2) {      // a board on the front (+v) with a word on it, its edge in bulbs
     if (FAR_()) return; box(mb, u - w / 2, u + w / 2, v - 0.14, v, y, y + h, on(board, GLOW_), edge, true); plate(mb, u - w / 2 + 0.05, u + w / 2 - 0.05, v + 0.03, y + 0.05, y + h - 0.05, on(board, GLOW_), 2);
-    word(mb, P(u, v + 0.07, y + (h - lh) / 2), E, S, text, lh, thick, letters, 2, gap); lights(mb, P(u - w / 2, v + 0.05, y + h + 0.06), P(u + w / 2, v + 0.05, y + h + 0.06), 0.42, S); lights(mb, P(u - w / 2, v + 0.05, y - 0.05), P(u + w / 2, v + 0.05, y - 0.05), 0.42, S);
+    { const double k = fitted(text, w - 0.6, lh, gap); word(mb, P(u, v + 0.07, y + (h - k) / 2), E, S, text, k, thick * k / lh, letters, 2, gap); } lights(mb, P(u - w / 2, v + 0.05, y + h + 0.06), P(u + w / 2, v + 0.05, y + h + 0.06), 0.42, S); lights(mb, P(u - w / 2, v + 0.05, y - 0.05), P(u + w / 2, v + 0.05, y - 0.05), 0.42, S);
 }
 // a sheet of a front cut to an outline: a fan about (cu, cy), its thickness showing at its edge
 void cutout(MeshBuilder& mb, const double (*q)[2], int n, double cu, double cy, double v, double thick, Col c, double nl = 2) { for (int k = 0; k < n; k++) { const double* a = q[k]; const double* b = q[(k + 1) % n]; tri(mb, P(cu, v, cy), P(a[0], v, a[1]), P(b[0], v, b[1]), c, S, nl); tri(mb, P(cu, v - thick, cy), P(a[0], v - thick, a[1]), P(b[0], v - thick, b[1]), scale(c, 0.8), S * -1.0); const V3 p = P(a[0], v, a[1]), r = P(b[0], v, b[1]), m = (p + r) * 0.5 - P(cu, v, cy); face(mb, p, r, r - S * thick, p - S * thick, scale(c, 0.92), m); } }
@@ -1146,7 +1153,7 @@ void houses(MeshBuilder& mb) {
     if (!FAR_()) { frame(-516, 570.4, 90); windows(mb, -13, 13, 0.05, 1.5, 3.0, 4.3, 1.5, 0); frame(-552, 570.4, -90); windows(mb, -13, 13, 0.05, 1.5, 3.0, 4.3, 1.5, 0); }
     frame(-566, 542); house(mb, -13, 13, -5, 5, 4.2, K(0.62, 0.34, 0.26), K(0.56, 0.24, 0.17), GABLE_U, 2.6); frame(-551, 553); house(mb, -8, 6, -5, 4, 3.8, W, K(0.66, 0.70, 0.72), GABLE_U, 1.8);
     frame(-489, 568); take(-499, -479, 558, 578); if (!FAR_()) { deck(mb, 0, 0, 8.4, 0.5, K(0.42, 0.40, 0.34), GREEN, YELLOW); const int n = FINE() ? 18 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, b = 2 * PI * (k + 1) / n; auto R = [&](double q, double r, double y) { return P(r * m_cos(q), r * m_sin(q), y + 0.55 * m_sin(3 * q)); }; const V3 o = H(m_cos((a + b) / 2), m_sin((a + b) / 2)); const Col g = on(K(0.28, 0.52, 0.26), GLOW_), g2 = scale(g, k % 2 ? 0.82 : 1.0); face(mb, R(a, 7.6, 1.2), R(b, 7.6, 1.2), R(b, 7.2, 2.6), R(a, 7.2, 2.6), g2, o, 2); face(mb, R(a, 7.2, 2.6), R(b, 7.2, 2.6), R(b, 5.6, 2.6), R(a, 5.6, 2.6), g2, UP, 2); face(mb, R(a, 5.6, 2.6), R(b, 5.6, 2.6), R(b, 5.2, 1.2), R(a, 5.2, 1.2), g2, o * -1.0, 2); } drum(mb, 0, 0, 1.4, 1.2, 0.5, 3.2, 8, on(YELLOW, GLOW_), 0, 2); globe(mb, P(0, 0, 3.6), 0.4); }
-    frame(-457, 582); house(mb, -13, 13, -11, -1.0, 4.6, K(0.62, 0.58, 0.50), GREYROOF, GABLE_U, 1.6); if (!FAR_()) { static const Col BC[6] = {rgb(0.88, 0.68, 0.22), rgb(0.24, 0.40, 0.64), rgb(0.76, 0.24, 0.18), rgb(0.88, 0.84, 0.70), rgb(0.30, 0.52, 0.36), rgb(0.80, 0.46, 0.20)}; for (int k = 0; k < 6; k++) { const double u = -11.6 + k * 4.64; box(mb, u - 2.1, u + 2.1, -0.3, -0.1, 2.1, 5.6, on(BC[k], GLOW_), WHITE, true); plate(mb, u - 1.8, u + 1.8, -0.06, 2.4, 5.3, on(scale(BC[k], 0.86), GLOW_), 2); if (FINE()) { const Col ink = on(K(0.16, 0.12, 0.12), GLOW_); drum(mb, u, -0.05, 0.01, 0.01, 0, 0.01, 3, ink); plate(mb, u - 0.32, u + 0.32, -0.03, 2.9, 4.1, on(BC[(k + 2) % 6], GLOW_), 2); plate(mb, u - 0.22, u + 0.22, -0.03, 4.15, 4.65, on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 1.0, u - 0.36, -0.03, 3.4 + 0.3 * (k % 2), 3.65 + 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u + 0.36, u + 1.0, -0.03, 3.7 - 0.3 * (k % 2), 3.95 - 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 0.3, u - 0.04, -0.03, 2.4, 2.9, ink, 2); plate(mb, u + 0.04, u + 0.3, -0.03, 2.4, 2.9, ink, 2); } } sign(mb, 0, 0.0, 5.8, 15, 1.3, K(0.70, 0.16, 0.12), YELLOW, "PALACE OF WONDERS", 0.82, 0.15, on(K(0.98, 0.88, 0.50), GLOW_)); box(mb, -9, 9, -0.05, 1.8, -0.2, 0.9, on(K(0.24, 0.32, 0.56), GLOW_), K(0.50, 0.42, 0.30)); for (int k = 0; k < 2; k++) ticket(mb, -10.7 + k * 21.4, 1.4, BLUE, K(0.86, 0.66, 0.18)); }
+    frame(-457, 582); house(mb, -13, 13, -11, -1.0, 4.6, K(0.62, 0.58, 0.50), GREYROOF, GABLE_U, 1.6); if (!FAR_()) { static const Col BC[6] = {rgb(0.88, 0.68, 0.22), rgb(0.24, 0.40, 0.64), rgb(0.76, 0.24, 0.18), rgb(0.88, 0.84, 0.70), rgb(0.30, 0.52, 0.36), rgb(0.80, 0.46, 0.20)}; for (int k = 0; k < 6; k++) { const double u = -11.6 + k * 4.64; box(mb, u - 2.1, u + 2.1, -0.3, -0.1, 2.1, 5.6, on(BC[k], GLOW_), WHITE, true); plate(mb, u - 1.8, u + 1.8, -0.06, 2.4, 5.3, on(scale(BC[k], 0.86), GLOW_), 2); if (FINE()) { const Col ink = on(K(0.16, 0.12, 0.12), GLOW_); plate(mb, u - 0.32, u + 0.32, -0.03, 2.9, 4.1, on(BC[(k + 2) % 6], GLOW_), 2); plate(mb, u - 0.22, u + 0.22, -0.03, 4.15, 4.65, on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 1.0, u - 0.36, -0.03, 3.4 + 0.3 * (k % 2), 3.65 + 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u + 0.36, u + 1.0, -0.03, 3.7 - 0.3 * (k % 2), 3.95 - 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 0.3, u - 0.04, -0.03, 2.4, 2.9, ink, 2); plate(mb, u + 0.04, u + 0.3, -0.03, 2.4, 2.9, ink, 2); } } sign(mb, 0, 0.0, 5.8, 15, 1.3, K(0.70, 0.16, 0.12), YELLOW, "PALACE OF WONDERS", 0.82, 0.15, on(K(0.98, 0.88, 0.50), GLOW_)); box(mb, -9, 9, -0.05, 1.8, -0.2, 0.9, on(K(0.24, 0.32, 0.56), GLOW_), K(0.50, 0.42, 0.30)); for (int k = 0; k < 2; k++) ticket(mb, -10.7 + k * 21.4, 1.4, BLUE, K(0.86, 0.66, 0.18)); }
     { static const char* N[9] = {"HOT DOGS", "RING TOSS", "POP CORN", "DARTS", "FROZEN CUSTARD", "FISH POND", "BASEBALLS", "PHOTOS", "ROOT BEER"}; static const Col A_[4] = {rgb(0.80, 0.20, 0.15), rgb(0.22, 0.36, 0.68), rgb(0.24, 0.50, 0.32), rgb(0.88, 0.62, 0.16)}; double x = -395.5; for (int k = 0; k < 7; k++) { const double w = k == 4 ? 7.6 : 5.6; frame(x + w / 2, 577.5); if (!FAR_()) booth(mb, -w / 2, w / 2, 6.0, 3.0, on(k % 2 ? CREAM : W, GLOW_), A_[k % 4], A_[(k + 1) % 4], N[k], A_[(k + 2) % 4]); x += w + 0.35; } if (FAR_()) { frame(-370, 575); box(mb, -25, 25, -4, 2, 0, 4, scale(RED, 0.8), GREYROOF); } }
     frame(-589, 583.5); house(mb, -8, 8, -7, 0, 3.4, W, GREYROOF, GABLE_U, 1.4); if (!FAR_()) { windows(mb, -7, 7, 0.05, 1.6, 2.6, 3.2, 1.2, 0); sign(mb, 0, 0.12, 3.0, 4.4, 0.8, K(0.20, 0.34, 0.28), WHITE, "REST ROOMS", 0.42, 0.08, on(WHITE, GLOW_)); }
     { static const char* N[3] = {"LEMONADE", "TAFFY APPLES", "SNOW CONES"}; for (int k = 0; k < 3; k++) { frame(-574.5 + k * 6.0, 584); booth(mb, -2.8, 2.8, 5, 3.0, on(CREAM, GLOW_), k == 1 ? BLUE : k ? GREEN : RED, k == 1 ? RED : BLUE, N[k], k == 1 ? K(0.62, 0.16, 0.14) : K(0.18, 0.32, 0.56)); } }
@@ -1157,7 +1164,7 @@ void houses(MeshBuilder& mb) {
     frame(-399, 611.5); house(mb, -18, 18, -8.5, 8.5, 4.6, K(0.72, 0.66, 0.56), K(0.74, 0.62, 0.52), BARREL_U, 3.4); if (!FAR_()) { frame(-399, 602.9, 180); for (int k = 0; k < 6; k++) plate(mb, -17 + k * 5.7, -12.4 + k * 5.7, 0.05, 0.9, 3.4, on(K(0.34, 0.30, 0.26), GLOW_), 2); sign(mb, 0, 0.2, 3.9, 13, 1.6, K(0.20, 0.30, 0.60), WHITE, "DODGEM", 1.1, 0.22, on(K(0.98, 0.86, 0.36), GLOW_), 4); }
     frame(-429.5, 612); house(mb, -10.5, 10.5, -10, 10, 4.2, K(0.60, 0.54, 0.46), K(0.40, 0.30, 0.25), GABLE_U, 2.6);
     frame(-260, 658.6, 34.7); house(mb, -28, 28, -4.6, 4.6, 4.2, W, TAR, BARREL_U, 2.0); if (!FAR_()) { frame(-260, 658.6, 214.7); windows(mb, -27, 27, 4.64, 1.6, 2.9, 4.0, 1.6, 0); }
-    frame(-282.5, 724.5); house(mb, -6.5, 6.5, -23, 23, 4.4, W, GREYROOF); if (!FAR_()) { frame(-289, 724.5, -90); for (int k = 0; k < 7; k++) { const double u = -21 + k * 7.0; plate(mb, u - 1.6, u + 1.6, 0.05, 0.4, 3.2, on(k % 2 ? K(0.16, 0.16, 0.26) : K(0.36, 0.52, 0.30), GLOW_), 2); if (FINE()) { drum(mb, u, 0.0, 0.01, 0.01, 0, 0.01, 3, W); for (int j = 0; j < 6; j++) { const double a = PI * j / 6, b = PI * (j + 1) / 6; tri(mb, P(u, 0.08, 1.8), P(u + 0.75 * m_cos(a), 0.08, 1.9 + 0.95 * m_sin(a)), P(u + 0.75 * m_cos(b), 0.08, 1.9 + 0.95 * m_sin(b)), on(K(0.92, 0.92, 0.88), GLOW_), S, 2); } plate(mb, u - 0.75, u + 0.75, 0.08, 1.0, 1.9, on(K(0.92, 0.92, 0.88), GLOW_), 2); for (int e = -1; e <= 1; e += 2) plate(mb, u + e * 0.3 - 0.12, u + e * 0.3 + 0.12, 0.11, 2.05, 2.4, on(K(0.08, 0.08, 0.10), GLOW_)); } } sign(mb, 0, 0.22, 4.4, 15, 1.7, K(0.14, 0.14, 0.24), K(0.50, 0.70, 0.36), "SPOOKTOWN", 1.15, 0.22, on(K(0.62, 0.92, 0.46), GLOW_)); }
+    frame(-282.5, 724.5); house(mb, -6.5, 6.5, -23, 23, 4.4, W, GREYROOF); if (!FAR_()) { frame(-289, 724.5, -90); for (int k = 0; k < 7; k++) { const double u = -21 + k * 7.0; plate(mb, u - 1.6, u + 1.6, 0.05, 0.4, 3.2, on(k % 2 ? K(0.16, 0.16, 0.26) : K(0.36, 0.52, 0.30), GLOW_), 2); if (FINE()) { for (int j = 0; j < 6; j++) { const double a = PI * j / 6, b = PI * (j + 1) / 6; tri(mb, P(u, 0.08, 1.8), P(u + 0.75 * m_cos(a), 0.08, 1.9 + 0.95 * m_sin(a)), P(u + 0.75 * m_cos(b), 0.08, 1.9 + 0.95 * m_sin(b)), on(K(0.92, 0.92, 0.88), GLOW_), S, 2); } plate(mb, u - 0.75, u + 0.75, 0.08, 1.0, 1.9, on(K(0.92, 0.92, 0.88), GLOW_), 2); for (int e = -1; e <= 1; e += 2) plate(mb, u + e * 0.3 - 0.12, u + e * 0.3 + 0.12, 0.11, 2.05, 2.4, on(K(0.08, 0.08, 0.10), GLOW_)); } } sign(mb, 0, 0.22, 4.4, 15, 1.7, K(0.14, 0.14, 0.24), K(0.50, 0.70, 0.36), "SPOOKTOWN", 1.15, 0.22, on(K(0.62, 0.92, 0.46), GLOW_)); }
     frame(-284, 768, 0); house(mb, -4, 4, -3, 3, 3.0, W, GREYROOF); frame(-286, 782, 8); house(mb, -6, 6, -4.5, 4.5, 3.6, W, TAR, BARREL_U, 1.8);
     // between the Greyhound and the tower: two long sheds with barrel roofs; the penny arcade; the black shed inside the Bobs' south turn; the house in the groves' corner
     frame(-407, 758.5); house(mb, -7, 7, -13.5, 13.5, 4.0, W, K(0.22, 0.22, 0.24), BARREL_V, 2.4); frame(-491, 803, 0); house(mb, -9, 9, -11, 11, 4.4, K(0.70, 0.60, 0.42), K(0.42, 0.18, 0.13), GABLE_V, 3.4); if (!FAR_()) { frame(-482, 803, 90); plate(mb, -9.5, 9.5, 0.05, 0.6, 3.2, on(K(0.40, 0.32, 0.22), GLOW_), 2); sign(mb, 0, 0.2, 3.5, 13, 1.3, K(0.66, 0.16, 0.12), YELLOW, "PENNY ARCADE", 0.82, 0.16, BULB); }
@@ -1178,10 +1185,15 @@ const P2 RAILS[] = {{-318, 684}, {-317, 748}, {-322, 756.5f}, {-332, 759}, {-352
 void lagoon(MeshBuilder& mb) {
     face(mb, G(-350, 689, 0.30), G(-326, 689, 0.30), G(-326, 744, 0.30), G(-350, 744, 0.30), WATER, UP); take(-353, -323, 686, 747); if (FAR_()) return; const Col cc = K(0.60, 0.59, 0.53); frame(-338, 716.5);
     box(mb, -12.4, 12.4, -27.9, -27.5, -0.2, 0.55, cc, cc); box(mb, -12.4, 12.4, 27.5, 27.9, -0.2, 0.55, cc, cc); box(mb, -12.4, -12, -27.5, 27.5, -0.2, 0.55, cc, cc); box(mb, 12, 12.4, -27.5, 27.5, -0.2, 0.55, cc, cc);
-    path(mb, RAILS, 18, 2.6, K(0.48, 0.45, 0.40), 1); for (int i = 0; i < 17; i++) { const double dx = RAILS[i + 1].x - RAILS[i].x, dz = RAILS[i + 1].z - RAILS[i].z; const int m = (int)(m_sqrt(dx * dx + dz * dz) / 3) + 1; for (int k = 0; k <= m; k++) { const double x = RAILS[i].x + dx * k / m, z = RAILS[i].z + dz * k / m; take(x - 1.6, x + 1.6, z - 1.6, z + 1.6); } }
-    if (!FINE()) return; for (int i = 0; i < 17; i++) { const V3 a = G(RAILS[i].x, RAILS[i].z, 0.16), b = G(RAILS[i + 1].x, RAILS[i + 1].z, 0.16), s = cross(normalize(b - a), UP) * 0.24; for (int e = -1; e <= 1; e += 2) strip(mb, a + s * (double)e, b + s * (double)e, 0.07, UP, K(0.40, 0.38, 0.36)); }
+    P2 rr[70]; int nr = 0; { const P2 m = {(RAILS[0].x + RAILS[1].x) / 2, (RAILS[0].z + RAILS[1].z) / 2}; rr[nr++] = m;      // its corners rounded, for right beside it: from the middle of the train's straight round to it again
+        for (int j = 1; j <= 17; j++) { const P2 p = RAILS[j - 1], q = RAILS[j % 17], r = RAILS[j % 17 + 1]; const double la = m_sqrt((p.x - q.x) * (p.x - q.x) + (p.z - q.z) * (p.z - q.z)), lb = m_sqrt((r.x - q.x) * (r.x - q.x) + (r.z - q.z) * (r.z - q.z)), d = m_min(la, lb) * 0.45;
+            for (int k = 0; k < 4; k++) { const double f = k / 3.0, g = 1 - f; rr[nr++] = P2{q.x + (p.x - q.x) * d / la * g * g + (r.x - q.x) * d / lb * f * f, q.z + (p.z - q.z) * d / la * g * g + (r.z - q.z) * d / lb * f * f}; } }
+        rr[nr++] = m; }
+    const Col bed = K(0.48, 0.45, 0.40); if (FINE()) path(mb, rr, nr, 2.6, bed, 1); else path(mb, RAILS, 18, 2.6, bed, 1);
+    for (int i = 0; i < 17; i++) { const double dx = RAILS[i + 1].x - RAILS[i].x, dz = RAILS[i + 1].z - RAILS[i].z; const int m = (int)(m_sqrt(dx * dx + dz * dz) / 3) + 1; for (int k = 0; k <= m; k++) { const double x = RAILS[i].x + dx * k / m, z = RAILS[i].z + dz * k / m; take(x - 1.6, x + 1.6, z - 1.6, z + 1.6); } }
+    if (!FINE()) return; for (int i = 0; i + 1 < nr; i++) { const V3 a = G(rr[i].x, rr[i].z, 0.16), b = G(rr[i + 1].x, rr[i + 1].z, 0.16), s = cross(normalize(b - a), UP) * 0.24; for (int e = -1; e <= 1; e += 2) strip(mb, a + s * (double)e, b + s * (double)e, 0.07, UP, K(0.40, 0.38, 0.36)); }
     // the train on its straight by the lagoon's east side
-    frame(-317.6, 716, 90.9); const Col bk = K(0.13, 0.13, 0.15), rd = K(0.74, 0.18, 0.13); drum(mb, 7.0, 0, 0.01, 0.01, 0, 0.01, 3, bk); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8, b = 2 * PI * (k + 1) / 8; const V3 o = S * m_cos((a + b) / 2) + UP * m_sin((a + b) / 2); face(mb, P(5.2, 0.36 * m_cos(a), 0.92 + 0.36 * m_sin(a)), P(5.2, 0.36 * m_cos(b), 0.92 + 0.36 * m_sin(b)), P(7.3, 0.36 * m_cos(b), 0.92 + 0.36 * m_sin(b)), P(7.3, 0.36 * m_cos(a), 0.92 + 0.36 * m_sin(a)), bk, o); tri(mb, P(7.3, 0, 0.92), P(7.3, 0.36 * m_cos(a), 0.92 + 0.36 * m_sin(a)), P(7.3, 0.36 * m_cos(b), 0.92 + 0.36 * m_sin(b)), rd, E); }
+    frame(-317.6, 716, 90.9); const Col bk = K(0.13, 0.13, 0.15), rd = K(0.74, 0.18, 0.13); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8, b = 2 * PI * (k + 1) / 8; const V3 o = S * m_cos((a + b) / 2) + UP * m_sin((a + b) / 2); face(mb, P(5.2, 0.36 * m_cos(a), 0.92 + 0.36 * m_sin(a)), P(5.2, 0.36 * m_cos(b), 0.92 + 0.36 * m_sin(b)), P(7.3, 0.36 * m_cos(b), 0.92 + 0.36 * m_sin(b)), P(7.3, 0.36 * m_cos(a), 0.92 + 0.36 * m_sin(a)), bk, o); tri(mb, P(7.3, 0, 0.92), P(7.3, 0.36 * m_cos(a), 0.92 + 0.36 * m_sin(a)), P(7.3, 0.36 * m_cos(b), 0.92 + 0.36 * m_sin(b)), rd, E); }
     drum(mb, 6.9, 0, 0.13, 0.18, 1.2, 1.75, 6, bk); drum(mb, 6.1, 0, 0.16, 0.12, 1.2, 1.5, 6, K(0.80, 0.64, 0.28)); box(mb, 4.4, 5.3, -0.45, 0.45, 0.25, 1.75, rd, bk); box(mb, 5.2, 7.5, -0.42, 0.42, 0.22, 0.46, bk, bk); box(mb, 2.9, 4.2, -0.42, 0.42, 0.3, 1.0, rd, bk); for (int k = 0; k < 5; k++) { const double u = 0.8 - k * 2.6; box(mb, u - 1.15, u + 1.15, -0.45, 0.45, 0.3, 0.72, k % 2 ? K(0.88, 0.72, 0.20) : K(0.24, 0.42, 0.66), K(0.30, 0.26, 0.22)); for (int q = 0; q < 3; q++) box(mb, u - 0.95 + q * 0.75, u - 0.85 + q * 0.75, -0.42, 0.42, 0.72, 1.1, rd, rd); }
 }
 // Lane Technical High School (1934), plain: its brick ranges about two courts, its clock tower and its power house's stack [the outline from the photograph of 1938-39 and the lidar
@@ -1191,9 +1203,9 @@ void school(MeshBuilder& mb) {
     if (FAR_()) { static const double B[7][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {59.5, 66.5, 8, 15, 33}}; for (int k = 0; k < 7; k++) box(mb, B[k][0], B[k][1], B[k][2], B[k][3], 0, B[k][4], b, rf); drum(mb, 0.5, 83, 2.1, 1.6, 0, 46, 4, K(0.60, 0.42, 0.32)); return; }
     static const double R[11][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {-82, -56, 55, 79, 17.8}, {59, 87, 55, 79, 17.8}};
     for (int k = 0; k < 11; k++) { const double u0 = R[k][0] + k * 0.013, u1 = R[k][1] - k * 0.013, v0 = R[k][2] + k * 0.011, v1 = R[k][3] - k * 0.011, h = R[k][4]; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); if (FAR_()) continue; box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
-        const V3 C1 = C; for (int f = 0; f < 4; f++) { const double lu = u1 - u0, lv = v1 - v0, w = f % 2 ? lv : lu; const double um = (u0 + u1) / 2, vm = (v0 + v1) / 2; static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + (f == 1 ? u1 : f == 3 ? u0 : um), z = 243 + (f == 0 ? v1 : f == 2 ? v0 : vm); frame(x, z, DG[f]); if (w < 6) continue;
+        for (int f = 0; f < 4; f++) { const double lu = u1 - u0, lv = v1 - v0, w = f % 2 ? lv : lu; const double um = (u0 + u1) / 2, vm = (v0 + v1) / 2; static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + (f == 1 ? u1 : f == 3 ? u0 : um), z = 243 + (f == 0 ? v1 : f == 2 ? v0 : vm); frame(x, z, DG[f]); if (w < 6) continue;
             const int fl = 4; for (int q = 0; q < fl; q++) { const double y0 = 1.6 + q * 4.1; plate(mb, -w / 2 + 1.2, w / 2 - 1.2, 0.06, y0, y0 + 2.4, on(K(0.17, 0.18, 0.19), 255)); } if (FINE()) { const int n = (int)(w / 4.2); for (int q = 1; q < n; q++) { const double u = -w / 2 + w * q / n; plate(mb, u - 0.75, u + 0.75, 0.10, 1.2, 17.0 < h - 1.6 ? 17.0 : h - 1.6, b); } } }
-        frame(-430, 243); (void)C1; }
+        frame(-430, 243); }
     box(mb, 59.5, 66.5, 8, 15, -0.3, 29.5, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); face(mb, P(60.2, 8.7, 32.6), P(65.8, 8.7, 32.6), P(63, 11.5, 36.0), P(63, 11.5, 36.0), K(0.34, 0.44, 0.40), UP - S); tri(mb, P(60.2, 14.3, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.34, 0.44, 0.40), UP + S); tri(mb, P(60.2, 8.7, 32.6), P(60.2, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP - E); tri(mb, P(65.8, 8.7, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP + E);
     if (!FAR_()) for (int f = 0; f < 4; f++) { static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + 63 + (f == 1 ? 3.5 : f == 3 ? -3.5 : 0), z = 243 + 11.5 + (f == 0 ? 3.5 : f == 2 ? -3.5 : 0); frame(x, z, DG[f]); const int n = FINE() ? 14 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, c = 2 * PI * (k + 1) / n; tri(mb, P(0, 0.08, 26.6), P(1.5 * m_cos(a), 0.08, 26.6 + 1.5 * m_sin(a)), P(1.5 * m_cos(c), 0.08, 26.6 + 1.5 * m_sin(c)), on(K(0.90, 0.88, 0.78), GLOW_), S, 2); } strip(mb, P(0, 0.12, 26.6), P(0.05, 0.12, 27.7), 0.16, S, IRON); strip(mb, P(0, 0.12, 26.6), P(-0.75, 0.12, 26.3), 0.18, S, IRON); }
     frame(-430, 243); box(mb, -20, 22, 63, 95, -0.3, 9.5, b, rf); drum(mb, 0.5, 83, 2.1, 1.5, 9.4, 46, FAR_() ? 5 : FINE() ? 12 : 7, K(0.60, 0.42, 0.32)); if (!FAR_()) disc(mb, 0.5, 83, 0, 1.5, 46, 7, DARK);
@@ -1203,7 +1215,7 @@ void planting(MeshBuilder& mb) {
     if (FAR_()) { static const double L[11][5] = {{-762, 385, 30, 62, 13}, {-700, 440, 40, 44, 14}, {-690, 350, 48, 40, 13}, {-640, 545, 46, 18, 12}, {-565, 488, 36, 36, 12}, {-455, 636, 48, 20, 14}, {-590, 662, 40, 20, 14}, {-348, 650, 24, 30, 11}, {-306, 716, 8, 44, 10}, {-368, 728, 8, 40, 10}, {-500, 735, 14, 40, 11}}; for (int k = 0; k < 11; k++) lump(mb, L[k][0], L[k][1], L[k][2], L[k][3], L[k][4], k * 13 + 5); return; }
     // the groves: as the air photographs show them, thick between the river road and the school's field, about the small grove, and in the park's own middle
     grove(mb, -790, -632, 296, 496, 140, 11, 11, 16, 9.0, 0.85); grove(mb, -606, -526, 426, 550, 34, 23, 10, 15, 9, 0.6); grove(mb, -692, -558, 508, 572, 36, 31, 10, 15, 9, 0.7); grove(mb, -515, -480, 604, 668, 16, 41, 11, 16, 8.5, 0.5); grove(mb, -468, -395, 622, 656, 28, 43, 11, 16, 8.0, 0.7);
-    grove(mb, -650, -532, 638, 700, 36, 53, 11, 16, 9.0, 0.5); grove(mb, -372, -322, 605, 684, 22, 61, 9, 14, 7.5, 0.5); grove(mb, -325, -303, 684, 772, 18, 67, 8, 11, 6.5, 0.2); grove(mb, -378, -353, 684, 772, 14, 71, 8, 11, 6.5, 0.2); grove(mb, -360, -348, 746, 768, 3, 73, 7, 10, 6.5, 0.2);
+    grove(mb, -650, -532, 638, 700, 36, 53, 11, 16, 9.0, 0.5); grove(mb, -372, -322, 605, 684, 22, 61, 9, 14, 7.5, 0.5); grove(mb, -325, -303, 684, 758, 16, 67, 8, 11, 6.5, 0.2); grove(mb, -378, -353, 684, 750, 12, 71, 8, 11, 6.5, 0.2);
     grove(mb, -520, -478, 694, 834, 16, 79, 9, 14, 8.5, 0.2); grove(mb, -600, -536, 716, 830, 9, 83, 8, 12, 9, 0.2); grove(mb, -790, -735, 520, 610, 8, 89, 9, 13, 8, 0.2); grove(mb, -660, -560, 800, 880, 8, 97, 9, 13, 8, 0.2); grove(mb, -455, -345, 482, 556, 7, 101, 8, 12, 10, 0.2); grove(mb, -300, -232, 500, 640, 6, 103, 8, 11, 9, 0.2); grove(mb, -420, -395, 700, 830, 8, 107, 8, 12, 8, 0.2); grove(mb, -522, -340, 116, 148, 10, 109, 8, 11, 12, 0); grove(mb, -336, -244, 150, 420, 9, 113, 8, 12, 16, 0);
     for (int k = 0; k < 40; k++) table(mb, -640 + 100 * hash2(k, 201), 642 + 46 * hash2(k, 202), 180 * hash2(k, 203)); for (int k = 0; k < 40; k++) table(mb, -770 + 130 * hash2(k, 211), 310 + 180 * hash2(k, 212), 180 * hash2(k, 213));
 }
@@ -1229,8 +1241,8 @@ void walks(MeshBuilder& mb) {
 }
 }
 
-void riverview_model(MeshBuilder& mb, const SkyTier&, const SkyModel&, V3 c, int detail, double foot) {
-    C0 = c; LV = detail; FY = -0.75; (void)foot; TAKEN.n = 0; TREES.n = 0;
+void riverview_model(MeshBuilder& mb, const SkyTier&, const SkyModel&, V3 c, int detail, double) {
+    C0 = c; LV = detail; TAKEN.n = 0; TREES.n = 0;
     ground(mb); parachute_tower(mb); coasters(mb); gate(mb); castle(mb); carousel(mb); strat(mb); chutes(mb); flying_turns(mb); pavilion(mb); rides(mb); stations(mb); houses(mb); lagoon(mb); school(mb); walks(mb); planting(mb);
     TAKEN.release(); TREES.release();
 }
