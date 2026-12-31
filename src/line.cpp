@@ -297,10 +297,12 @@ static void other_railway(const RouteData& rd, const SceneData& sc, double s0, d
     auto put = [&](double x, double y, double z, int kind, bool on) { if (out) out[n] = SceneRail{(float)x, (float)z, (float)y, on ? n + 1 : -1, 0, kind}; n++; };
     auto sm = [](double u) { u = m_clamp(u, 0, 1); return u * u * (3 - 2 * u); };
     double fill = ROUTE_HOWARD - 70; if (&rd == &ORD) { fill = s0; for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].s0 <= fill + 50 && rd.spans[i].s1 > s0) fill = m_max(fill, rd.spans[i].s1); fill += 300; }
+    const BankOver over = bank_over(rd, s0, 2 * RAIL_PITCH);      // (over the C&NW's bank it is on a bridge of its own: cnw_bank.h)
     auto kind_at = [&](double s, int j, int t) {
         int k = t ? RK_THIRD_L : RK_THIRD_R;
         for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) { const bool tr = trestle > 0 && m_abs(rd.spans[i].s0 - trestle) < 1; k |= RK_STEEL | RK_FULL | (tr || rd.spans[i].s1 - rd.spans[i].s0 > 150 ? (tr || j % 2 == 0 ? RK_BENT : 0) : RK_SPAN); break; }
         // (a fill of two metres and more stands between concrete walls: world.cpp, walled. The main line's as far as Howard Street, a line of its own's at the foot of its structure)
+        if (s > over.a - 0.1 && s < over.b - 0.1) k = (s > over.a + 0.1 ? k & ~RK_BENT : k) | RAIL_BANK_SPAN;
         if (!(k & RK_STEEL) && s < fill && route_frame(rd, s).p.y - 0.55 - (route_ground(rd, s, rd.noffs / 2) + route_ground(rd, s, rd.noffs / 2 - 1)) / 2 > 2.0) k |= RK_WALLED;
         return k;
     };

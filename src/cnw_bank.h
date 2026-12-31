@@ -20,4 +20,9 @@ extern const BankDip CNW_DIPS[]; extern const int NCNW_DIPS; extern const BankSp
 extern const double BANK_BOX[4];                                 // the box of the world they lie in (x0, z0, x1, z1)
 double bank_off(double x, double z);                             // how far a place lies from the nearest of their middle lines (1e9: far from all)
 int bank_node(const RouteData& rd, double x, double z, int stored);      // a node there, decimetres above gbase
+// The 'L' over the main line's bank (the Ravenswood's, south of Addison Street) lies 5.9 m over its rails. A bent of the ordinary steel stood in the tracks there, and girders 2 m deep left 3.9 m, where an F7 is 4.6 m high.
+// So it goes over in one span, from the bent on the one side of the tracks to the bent on the other, between girders that stand up beside it (src/world.cpp, over_bridge). bank_over: from where to where along a line that
+// is, whose bents stand `bay` metres apart, one of them at `first`; b = 0: nowhere
+struct BankOver { double a, b; };
+BankOver bank_over(const RouteData& rd, double first, double bay);
 const int RAIL_BANK_SPAN = 33554432, RAIL_BANKED = 67108864;     // a side track's kind: this piece lies on one of those bridges, which draw what carries it; it lies on one of these banks, which are grown over
