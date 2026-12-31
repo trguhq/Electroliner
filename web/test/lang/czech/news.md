@@ -1,8 +1,9 @@
 # 30. prosince 2026
 
-Od verze 0.3.37:
+Od verze 0.3.44:
 * vylepšené uživatelské rozhraní
 * kouř z továrních komínů
+* přesné výšky některých větších budov, které nepatří mezi významné
 * stovky chybějících budov podél tratí „L“
 * více než 100 nových významných budov
 * přesnější model brzdy Electrolineru v pokročilém ovládání

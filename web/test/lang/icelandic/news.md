@@ -1,8 +1,9 @@
 # 30. desember 2026
 
-Frá og með útgáfu 0.3.37:
+Frá og með útgáfu 0.3.44:
 * endurbætt viðmót
 * reykur úr reykháfum
+* nákvæm hæð sumra stærri bygginga sem eru ekki kennileiti
 * hundruð bygginga sem vantaði meðfram teinum 'L'
 * yfir 100 ný kennileiti
 * nákvæmara líkan af hemlum Electroliner með ítarlegum stjórntækjum

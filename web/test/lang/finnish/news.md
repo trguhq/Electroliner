@@ -1,8 +1,9 @@
 # 30. joulukuuta 2026
 
-Versiosta 0.3.37 alkaen:
+Versiosta 0.3.44 alkaen:
 * käyttöliittymän parannuksia
 * savua tehtaanpiipuista
+* tarkat korkeudet joillekin suurille rakennuksille, jotka eivät ole maamerkkejä
 * satoja puuttuneita rakennuksia 'L'-ratojen varrelle
 * yli 100 uutta maamerkkirakennusta
 * tarkempi malli Electrolinerin jarrusta edistyneillä hallintalaitteilla
