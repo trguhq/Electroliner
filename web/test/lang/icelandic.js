@@ -305,7 +305,7 @@ window.ElWords = {
   "set.names_water": "Vötn og ár",
   "set.simulation": "Hermun",
   "set.traffic": "Umferð 'L'-lesta",
-  "set.advanced": "Ítarleg stjórntæki",
+  "set.advanced": "Raunveruleg stjórntæki lestar",
   "set.traffic_low": "Lítil",
   "set.traffic_medium": "Miðlungs",
   "set.traffic_real": "Raunsæ",
