@@ -1745,7 +1745,7 @@ def too_near(p_, c_, s_):
 # buildings takes; those hard by a track, with no year, that the photograph of 1938-39 has; and ground that was built on then and open in 1950.
 L_OUT = {**{w_['way']: "its place is taken by %s of %s (%s)" % (w_['no'], w_['file'], w_['why'].split(':')[0]) for w_ in L50['replaced']}, **{w_['way']: 'later than 1950: %s (%s)' % (w_['what'], w_['by']) for w_ in L50['later']}}
 _L_KIND = {'store': STORE, 'flat': FLAT, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC, 'house': HOUSE}
-L_SEEN = {w_['way'] for w_ in L50['seen']}; L_LOTS = [(b_['what'], np.array([proj(*v_) for v_ in b_['poly']])) for b_ in L50['lots']]; L_LOG = []; _l_in = []
+L_SEEN = {w_['way'] for w_ in L50['seen']}; L_LOTS = [(b_['what'], np.array([proj(*v_) for v_ in b_['poly']])) for b_ in L50['lots']]; L_BARE = [np.array([proj(*v_) for v_ in b_['poly']]) for b_ in L50['lots'] if b_.get('bare')]; L_LOG = []; _l_in = []
 L_RE = {(k_, r_[k_]): r_ for r_ in L50['redrawn'] for k_ in ('way', 'works', 'house') if k_ in r_}      # (storeys or a kind put right: by way of the map, or by line of data/works_1951.json, data/houses_1951.json)
 # A trailer camp of 1950 where today's map has a park of long mobile homes, in the same rows: each is drawn as a trailer of the time, 8 by 2.5 m and as high as a garage, at its own place.
 _CAMPS = [np.array([proj(a_, b_) for a_, b_ in ((c_['box'][0], c_['box'][2]), (c_['box'][0], c_['box'][3]), (c_['box'][1], c_['box'][3]), (c_['box'][1], c_['box'][2]))]) for c_ in L50['camps']]
@@ -1759,7 +1759,7 @@ def _over(p_):                                                      # points spr
 def _share(p_, q_):                                                 # how much of an outline lies in another
     if (p_.min(0) >= q_.max(0)).any() or (p_.max(0) <= q_.min(0)).any(): return 0.0
     g_ = _over(p_); return float(inside(q_, g_).mean()) if len(g_) else 0.0
-def on_lot(p_): return next((n_ for n_, q_ in L_LOTS if max(_share(p_, q_), _share(q_, p_)) > 0.3), None)
+def on_lot(p_): return next((n_ for n_, q_ in L_LOTS if max(_share(p_, q_), _share(q_, p_)) > 0.3), None) or ('bare ground' if any(inside(q_, _round(p_, 2.0)).any() for q_ in L_BARE) else None)      # (bare: no corner of a stand-in on it, and no tree)
 # Microsoft's footprints fill in where the map had no buildings (tools/msbf_fill.py). Where it has got them since, the building stood there twice, once by either outline (some 1,700 on
 # the Evanston line): the map's own stands for it, whatever the rules below make of it.
 _mp = [w['xz'][:-1] for w in cands if w['tags'].get('source') != 'microsoft_buildings' and len(simplify(w['xz'][:-1])) <= 48] if any(w['tags'].get('source') == 'microsoft_buildings' for w in cands) else []
@@ -2669,6 +2669,14 @@ for s_, k_, n_ in stations:
     pts_ = np.array(pts_)
     if _wet(pts_).any(): continue
     roads.append((sec_of(s_), 5, 0, 2.2, pts_)); _npath.append((n_, round(d_)))
+# The lanes at the backs of the lots about the two bends of the 'L' at North Avenue and Halsted Street, where the photograph of 1938-39 shows them (tools/build_photo_blocks.py west): strips of earth and
+# cinders, each on the ground as it lies; the engine stops them at the roadways they come out on.
+_nlane = [0, 0.0]; _LANE_AT = []
+for l_ in (json.load(open(_rw_f)).get('lanes', []) if not LINE and os.path.exists(_rw_f) else []):
+    q_ = np.array([proj(*v_) for v_ in l_['pts']]); m_ = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 3)))[:, None]])
+    if _wet(m_).any() or on_far_rail(m_, 2.0).any() or on_railway(m_, 6.0).any() or any(on_landmark(v_) for v_ in m_): continue
+    _LANE_AT.append(np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 1.5)))[:, None]])); roads.append((sec_of(float(locate(q_.mean(0))[0][0])), 5, 0, float(l_['width']), q_)); _nlane[0] += 1; _nlane[1] += float(np.linalg.norm(np.diff(q_, axis=0), axis=1).sum()) / 1000
+print("lanes about the two bends of the 'L': %d stretches, %.1f km" % tuple(_nlane))
 roads.sort(key=lambda r: r[0])
 print('paths laid from a station to the nearest road: %d %s' % (len(_npath), _npath))
 def built_up(pts, reach): return bcen.dist(pts) < reach
@@ -2869,6 +2877,10 @@ if trees:
 if trees:                                  # nor on the beach or the lake of 1950 at Edgewater
     _ts = on_shore50(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, w_ in zip(trees, _ts) if not w_]
     print('trees left off the shore of 1950 at Edgewater: %d' % int(_ts.sum()))
+if trees and L_BARE:                         # nor on ground kept bare about a landmark (tools/districts_1950.py, lots)
+    _tg = _in_polys(L_BARE, np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept off bare ground: %d' % int(_tg.sum()))
+if trees and _LANE_AT:                       # nor in a lane at the backs of the lots
+    _tg = cKDTree(np.vstack(_LANE_AT)).query(np.array([[t_[1], t_[2]] for t_ in trees]))[0] < 2.7; trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept out of the lanes about the two bends: %d' % int(_tg.sum()))
 if trees and _GLASS:
     _tg = _in_polys(_GLASS, np.array([[t_[1], t_[2]] for t_ in trees])); print('trees kept out of the glasshouses: %d' % int(_tg.sum())); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
 if _YARD50 and trees:

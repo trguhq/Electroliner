@@ -174,6 +174,8 @@ for fn in () if WEST else ('data/reconstructed_mke.json', 'data/reconstructed_ch
     f = os.path.join(ROOT, fn)
     if os.path.exists(f):
         for b in json.load(open(f))['buildings']: standing.poly(proj(np.array(b['poly'])), grow=1.5); beside.poly(proj(np.array(b['poly'])), grow=4.5)
+for y_ in _nb.get('lots', []):
+    if y_.get('bare'): standing.poly(proj(np.array(y_['poly'])))      # (nothing at all on it, not a corner)
 kept = np.array(kept); ktree = cKDTree(kept[:, :2])
 # the tiles of the 1938 photograph where the trained reading misses most buildings known to be older
 _old = np.array(W_OLD) if WEST else np.array([(float(r['lat']), float(r['lon'])) for r in rows if r['year_built'] and 1850 < int(r['year_built']) < 1936 and 'stand-in' not in r['status'] and float(r['lat']) < BANDS[0][1]])
@@ -360,21 +362,85 @@ if WEST:
             h = zlib.crc32(('roof %d %d' % tuple(c)).encode()); kind_, lv = ('garage', 1) if ar < 45 else ('house', 1 + h % 2) if ar < 115 else ('flat', 2 + h % 2) if ar < 240 else ('industrial', 1)
             taken.poly(b, grow=1.0); n_alone += 1; out.append({'type': kind_, 'levels': lv, 'src': 'cook1938', 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(b)]})
     print('roofs that stand out by themselves, off the lots along the streets: %d' % n_alone, flush=True)
-# (west) At the backs of those lots, along the lanes read off the photograph (data/near_north_1950.json, alleys): the small frame houses and the sheds it shows there on two lots in three. Which has which is ASSUMED.
+# (west) At the backs of those lots, along the lanes: the small frame houses and the sheds the photograph shows there on two lots in three. Which has which is ASSUMED. The lanes themselves are looked for on the
+# photograph: midway between two streets that run alongside, 60 to 135 m apart, a light strip between darker lots (lane_seen), and those read off it by eye (data/near_north_1950.json, alleys). Where a lane shows
+# it is drawn as well ('lanes' in the file); where none does the houses stand along the middle of the block all the same, and nothing is drawn.
 n_lane = 0
-LANES = [(proj(np.array(al_['pts'])), al_['width']) for al_ in _nb.get('alleys', [])]
-if WEST:                                                        # and in the other blocks about the bends midway between two streets that run north and south, 66 to 115 m apart, as in all the city
-    for p, w, art in streets:
-        for a_, b_ in zip(p[:-1], p[1:]):
-            d_ = b_ - a_; L = float(np.hypot(*d_))
-            if L < 25 or abs(d_[1]) < 0.97 * L: continue
-            m_ = (a_ + b_) / 2; k_ = np.array(dtree.query_ball_point(m_ + (57.0, 0.0), 60.0), int); k_ = k_[(np.abs(_dd[k_, 1]) > 0.97) & (_dp[k_, 0] - m_[0] > 66) & (_dp[k_, 0] - m_[0] < 115) & (np.abs(_dp[k_, 1] - m_[1]) < 20)]
-            if not len(k_): continue
-            h_ = float((_dp[k_, 0] - m_[0]).min()) / 2; lo_, hi_ = sorted((a_[1], b_[1])); x_ = lambda z: a_[0] + (z - a_[1]) * d_[0] / d_[1] + h_
-            c_ = np.array([x_((lo_ + hi_) / 2), (lo_ + hi_) / 2]); dd, kk = ltree.query(c_)
-            if hi_ - lo_ < 45 or c_[1] < 11150 or not (NEAR_S[0] <= kk * STEP <= NEAR_S[1] and in_reach(c_, dd, kk * STEP)) or any(np.hypot(*(l_ - c_).T).min() < 25 or np.abs((l_[:, 0] - c_[0])).min() < 25 and l_[:, 1].min() < c_[1] < l_[:, 1].max() for l_, _ in LANES): continue
-            LANES.append((np.array([[x_(lo_ + 12), lo_ + 12], [x_(hi_ - 12), hi_ - 12]]), 5.0))
-for p, w in LANES:
+LANES = [(proj(np.array(al_['pts'])), al_['width'], True) for al_ in _nb.get('alleys', [])]      # (points, width, whether it shows)
+def frame_off(c): return next((f['by'] for f in _nb.get('frames', []) if f['x'][0] <= c[0] < f['x'][1] and f['z'][0] <= c[1] < f['z'][1]), (0.0, 0.0))
+def lane_seen(a, b, far=9.0):
+    """the light strip that lies nearest along the line from a to b: its ends, how much lighter it is than what lies 3 to 6 m to either side of it (by the picture's own spread), and over how much of its length"""
+    l = float(np.hypot(*(b - a))); u = (b - a) / l; n = np.array([-u[1], u[0]]); cut = min(8.0, l / 5); a, b, l = a + u * cut, b - u * cut, l - 2 * cut; t = np.arange(0.5, l, 1.0); o = np.arange(-far - 8, far + 8.01, 0.5); off = frame_off((a + b) / 2)
+    X, Z = a[0] - off[0] + u[0] * t[:, None] + n[0] * o[None], a[1] - off[1] + u[1] * t[:, None] + n[1] * o[None]; la, lo = unproj2(X.ravel(), Z.ravel()); gx, gy = A.pixel(la, lo); P = np.full(len(gx), np.nan, np.float32); ti, tj = np.floor(gx / A.N).astype(int), np.floor(gy / A.N).astype(int)
+    for i, j in set(zip(ti.tolist(), tj.tolist())):
+        q = A.tile('cook1938', i, -(j + 1)); m = (ti == i) & (tj == j)
+        if q is not None: P[m] = q[np.clip((gy[m] - j * A.N).astype(int), 0, A.N - 1), np.clip((gx[m] - i * A.N).astype(int), 0, A.N - 1)]
+    if np.isnan(P).mean() > 0.1: return None
+    P = np.nan_to_num(P, nan=float(np.nanmean(P))).reshape(X.shape); sd = float(P.std()) + 1e-6; C = np.concatenate([np.zeros((len(t), 1)), np.cumsum(P, 1)], 1); r = np.arange(len(t)); best = None
+    mean = lambda i, j: (C[r, np.clip(j, 0, len(o))] - C[r, np.clip(i, 0, len(o))]) / np.maximum(np.clip(j, 0, len(o)) - np.clip(i, 0, len(o)), 1)
+    for o0 in np.arange(-far, far + 0.1, 1.0):
+        for o1 in np.arange(max(-far, o0 - 5), min(far, o0 + 5) + 0.1, 1.0):
+            c = np.round((o0 + (o1 - o0) * t / l - o[0]) / 0.5).astype(int); s1, s2 = mean(c - 13, c - 6), mean(c + 7, c + 14); g = mean(c - 2, c + 3) - np.maximum(s1, s2) * 0.5 - (s1 + s2) * 0.25; sc = float(g.mean()) / sd - 0.012 * (abs(o0) + abs(o1))
+            if best is None or sc > best[0]: best = (sc, o0, o1, float(np.mean([q.mean() > 0.15 * sd for q in np.array_split(g, max(1, int(l // 10)))])))
+    e = (best[2] - best[1]) / l * cut; return a - u * cut + n * (best[1] - e), b + u * cut + n * (best[2] + e), best[0], best[3]
+if WEST:
+    n_seen = 0; read_ = []
+    for p, w, _ in LANES:                                       # (those read by eye, each stretch put where the strip lies, if it is within 4 m)
+        s_ = [lane_seen(a_, b_, 4.0) if np.hypot(*(b_ - a_)) > 25 else None for a_, b_ in zip(p[:-1], p[1:])]; read_.append((np.array([s_[0][0], s_[0][1]]) if len(s_) == 1 and s_[0] and s_[0][2] > 0.3 else p, w, True))
+    n_read = len(read_); LANES = read_; mids = []
+    def straights(p):
+        """a street's straight stretches, the points along each left out, in pieces of 110 m at most"""
+        i = 0
+        while i < len(p) - 1:
+            j = i + 1
+            while j < len(p) - 1 and (p[j + 1] - p[j]) @ (p[i + 1] - p[i]) > 0.999 * np.hypot(*(p[j + 1] - p[j])) * np.hypot(*(p[i + 1] - p[i])): j += 1
+            m = max(1, int(math.ceil(float(np.hypot(*(p[j] - p[i]))) / 110.0)))
+            for q in range(m): yield p[i] + (p[j] - p[i]) * (q / m), p[i] + (p[j] - p[i]) * ((q + 1) / m)
+            i = j
+    for p, w, art in streets:                                   # (the middle lines of the blocks, from either side of each)
+        for a_, b_ in straights(p):
+            L = float(np.hypot(*(b_ - a_)))
+            if L < 25: continue
+            u = (b_ - a_) / L; m_ = (a_ + b_) / 2; dd, kk = ltree.query(m_)
+            if m_[1] < 11000 or dd > 1000 or not NEAR_S[0] <= kk * STEP <= NEAR_S[1]: continue
+            for sd_ in (1, -1):
+                n = np.array([-u[1], u[0]]) * sd_; k_ = np.array(dtree.query_ball_point(m_ + n * 66.0, 72.0), int); v_ = (_dp[k_] - m_) @ n; k_ = k_[(np.abs(_dd[k_] @ u) > 0.97) & (v_ > 60) & (v_ < 135) & (np.abs((_dp[k_] - m_) @ u) < 20)]
+                if len(k_): h_ = float(((_dp[k_] - m_) @ n).min()) / 2; mids.append((a_ + n * h_, b_ + n * h_))
+    have = [np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.hypot(*(b_ - a_)) / 4)))[:, None]]) for p, _, _ in LANES]
+    for a2, b2 in sorted(mids, key=lambda m: -float(np.hypot(*(m[1] - m[0])))):      # (the longest first; of another only what lies clear of those before it)
+        L = float(np.hypot(*(b2 - a2))); q_ = a2 + (b2 - a2) * np.linspace(0, 1, max(2, int(L / 4) + 1))[:, None]; free_ = cKDTree(np.vstack(have)).query(q_)[0] > 14.0 if have else np.ones(len(q_), bool); t0 = None
+        for t, f in enumerate(np.append(free_, False)):
+            if f and t0 is None: t0 = t
+            elif not f and t0 is not None:
+                a3, b3 = q_[t0], q_[t - 1]; t0 = None; L = float(np.hypot(*(b3 - a3))); c_ = (a3 + b3) / 2; dd, kk = ltree.query(c_)
+                if L < 25 or not in_reach(c_, dd, kk * STEP): continue
+                u = (b3 - a3) / L; s_ = lane_seen(a3, b3); seen = bool(s_) and s_[2] > 0.3 and s_[3] >= 0.6; n_seen += seen; have.append(a3 + (b3 - a3) * np.linspace(0, 1, max(2, int(L / 4)))[:, None])
+                LANES.append((np.array([s_[0], s_[1]]) if seen else np.array([a3 + u * 12, b3 - u * 12]) if L > 45 else np.array([a3, b3]), 5.0, seen))
+    print('lanes at the backs of the lots about the bends: %d read off the photograph by eye, %d found on it, %d blocks where none shows' % (n_read, n_seen, len(LANES) - n_read - n_seen), flush=True)
+    # what is drawn of them: within LANE_FAR of the line, clear of whatever stands, in stretches of 20 m and more
+    LANE_FAR = 450.0; LANE_WIDE = 4.2; drawn = []
+    for i_, (p, w, seen) in enumerate(LANES):
+        if not seen or i_ >= n_read and (float(np.hypot(*(p[-1] - p[0]))) < 45 or ltree.query(p[0] + (p[-1] - p[0]) * np.linspace(0, 1, 9)[:, None])[0].mean() < 9.0): continue      # (a short one, or one that lies under the 'L', may be something else)
+        q = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.hypot(*(b_ - a_))) + 1))[:-1, None]] + [p[-1:]]); d_ = np.gradient(q, axis=0); d_ = d_ / np.maximum(np.hypot(*d_.T), 1e-6)[:, None]; nn = np.column_stack([-d_[:, 1], d_[:, 0]])
+        ok = np.array([ltree.query(c_)[0] < LANE_FAR and not any(_inside(y_, c_) for y_ in YARDS) and not any(m_.any([c_, c_ + v_ * 1.2, c_ - v_ * 1.2]) for m_ in (standing, taken)) for c_, v_ in zip(q, nn)]); t0 = None; k_ = 0
+        while k_ < len(ok):                                     # (a wall that stands into its edge does not break it, nor a corner less than 8 m long)
+            if ok[k_]: k_ += 1; continue
+            e_ = k_ + int(np.argmax(ok[k_:])) if ok[k_:].any() else len(ok)
+            if 0 < k_ and e_ < len(ok) and e_ - k_ < 8: ok[k_:e_] = True
+            k_ = e_
+        for t, f in enumerate(np.append(ok, False)):
+            if f and t0 is None: t0 = t
+            elif not f and t0 is not None:
+                r_ = q[t0:t]; t0 = None
+                if len(r_) < 20: continue
+                keep_ = [0]                                     # (its corners alone: where it leaves the straight by more than 0.3 m)
+                def bend(i, j):
+                    if j - i < 2: return
+                    v_ = r_[j] - r_[i]; e_ = np.abs((r_[i + 1:j] - r_[i]) @ np.array([-v_[1], v_[0]])) / max(float(np.hypot(*v_)), 1e-6); m_ = i + 1 + int(e_.argmax())
+                    if e_.max() > 0.3: bend(i, m_); keep_.append(m_); bend(m_, j)
+                bend(0, len(r_) - 1); drawn.append(r_[keep_ + [len(r_) - 1]])
+    print('lanes drawn: %d stretches, %.1f km' % (len(drawn), sum(float(np.hypot(*np.diff(r_, axis=0).T).sum()) for r_ in drawn) / 1000), flush=True)
+for p, w, _ in LANES:
     street.poly(p, width=w + 0.6)
     for a_, b_ in zip(p[:-1], p[1:]):
         L = float(np.hypot(*(b_ - a_))); u = (b_ - a_) / L; n = np.array([-u[1], u[0]])
@@ -390,6 +456,27 @@ for p, w in LANES:
                 if np.isnan(r).any() or r.mean() < ROOFED + ASK['cook1938']: continue
                 taken.poly(poly, grow=0.5); n_lane += 1; out.append({'type': kind_, 'levels': lv, 'src': 'cook1938', 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
 if n_lane: print('along the lanes at the backs of the lots: %d small houses and sheds' % n_lane)
+# (west) And within the blocks nearest the line, behind the houses along the streets and the lanes, whatever ground is left that the photograph shows as built up as the rest: a frame house or a shed on every 200 m2 or so,
+# square to the nearest street, with 2.6 m or more about it. Rear houses filled these blocks (the photograph shows roofs all over them); where each stood, and which was a house, is ASSUMED.
+if WEST:
+    n_back = 0; BACK_FAR = 420.0
+    for i, j in cells:
+        c = np.array([i * 200 + 100.0, j * 200 + 100.0]); dd, kk = ltree.query(c)
+        if dd - 142 > BACK_FAR or not NEAR_S[0] - 200 <= kk * STEP <= NEAR_S[1] + 200: continue
+        tries = sorted((zlib.crc32(('back %d %d' % (i * 200 + 6 * a, j * 200 + 6 * b)).encode()), a, b) for a in range(34) for b in range(34))
+        for h, a, b in tries:
+            at = np.array([i * 200 + 6.0 * a + h % 5 - 2, j * 200 + 6.0 * b + (h >> 4) % 5 - 2]); dd, kk = ltree.query(at)
+            if dd > BACK_FAR or dd < NEAR_OFF + 6 or not NEAR_S[0] <= kk * STEP <= NEAR_S[1] or not in_reach(at, dd, kk * STEP) or blocked(at): continue
+            d_, k_ = dtree.query(at)
+            if not 20.0 < d_ < 90.0: continue                     # (the front of a lot is a house's of the street, or a yard before it)
+            u = _dd[k_]; n = np.array([-u[1], u[0]]); shed = h % 100 >= 62; wd, dp = (4.6 + (h >> 8) % 3 * 0.5, 5.6) if shed else (5.8 + (h >> 8) % 2 * 0.6, 8.0 + (h >> 10) % 3)
+            box = lambda g: np.array([at + u * sx * (wd / 2 + g) + n * sz * (dp / 2 + g) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); poly = box(0.0); wide_ = box(2.6)
+            q = np.vstack([wide_ + (np.roll(wide_, -1, axis=0) - wide_) * t for t in (0, 0.2, 0.4, 0.6, 0.8)] + [samples(poly)])
+            if standing.any(q) or taken.any(q) or street.any(samples(poly)) or (ttree.query(poly)[0] < NEAR_OFF + 3).any(): continue
+            r = roof(unproj(samples(poly)))
+            if np.isnan(r).any() or r.mean() < ROOFED + ASK['cook1938']: continue
+            taken.poly(poly, grow=0.5); n_back += 1; out.append({'type': 'garage' if shed else 'house', 'levels': 1 if shed else 1 + (h >> 12) % 2, 'src': 'cook1938', 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
+    print('within the blocks nearest the line, behind those: %d rear houses and sheds' % n_back, flush=True)
 print('free lots along the streets, on a photograph: %d; open ground on it: %d; roofed, a stand-in set: %d (%d of them alone in open country)' % (tried, open_, len(out), lone), flush=True)
 # ---- second pass: roofed ground the lots along the streets did not reach (rear buildings, odd lots,
 # ground whose streets are gone). Each patch of free, roofed cells becomes one building, or a row of
@@ -488,4 +575,4 @@ if HOLDOUT:
         print(' %s: %d stand-ins; of %d sites known open then, a stand-in covers %d (%.1f%%)' % (src, len(mine), len(xz), hit, 100.0 * hit / max(1, len(xz))))
 else:
     json.dump({'note': 'Made by tools/build_photo_blocks.py%s: stand-ins on ground a period air photograph shows roofed and the scene left empty; src names the photograph. See the tool and docs/PHOTO_SURVEY.md.' % (' west, for the city beyond the two bends of the \'L\' (tools/view_ground.py) and the ground just before it' if WEST else ''),
-               'buildings': out}, open(os.path.join(ROOT, 'data/reconstructed_west.json' if WEST else 'data/reconstructed_survey.json'), 'w'), separators=(',', ':'))
+               **({'lanes': [{'width': LANE_WIDE, 'pts': [[round(float(v), 6) for v in ll] for ll in unproj(r_)]} for r_ in drawn]} if WEST else {}), 'buildings': out}, open(os.path.join(ROOT, 'data/reconstructed_west.json' if WEST else 'data/reconstructed_survey.json'), 'w'), separators=(',', ':'))
