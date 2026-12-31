@@ -16052,3 +16052,11 @@ The owner, of the Wrigley Building in 0.3.48: "well there is a road running thro
 
 - **The rule** (`only_on_streets`, `tools/traffic_paths.py`, once the streets are settled): where a way for traffic has no street within 6 m, and somewhere along that stretch comes more than 12 m from every one, it is cut; what is left of it goes on if it is 250 m long or more. The street our own track lies in (Milwaukee) counts as a street; a bridge's deck drawn a few metres to the side does too.
 - **What it takes off:** 23 of 592 km. Four stretches lie within 800 m of our track: North Water Street through the Wrigley Building (6.03 mi), both roadways of Congress Street through the La Salle Street Station (5.23 mi), and Foster Avenue beyond its end, out on the lake (14.01 mi). The rest are the far ends of country roads, 800 m and more off, where the cars went on over the fields beyond the last piece of road drawn.
+
+## Lane Technical High School by Riverview Park: lights and smoke (31 December 2026)
+
+The owner: "the big building of the riverview park model doesnt have lights and its smoke stack doesnt smoke." The school north of the park was drawn plain, its glass dark at every hour, and from far off without windows; its power house's stack told nothing of smoke.
+
+- **Lights** (`school_rooms`, `src/riverview.cpp`): it kept evening classes; 36 in a hundred of its rooms are lit, two windows to a room, each from its own time in the evening [the share ASSUMED, a little over the offices']. The same rooms from near and from far off; the power house's hall is lit all night, the tower's four dials shine from far off too.
+- **Smoke** (`school_smoke`): a large place's boiler house, so day and night (`SMOKE_POWER`), from the stack's mouth 46 m up.
+- Its ranges stand in one table now (`school_range`) that the near and the far form both draw from.
