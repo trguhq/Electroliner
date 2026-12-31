@@ -15248,7 +15248,14 @@ throttles as well".
   DH-25 compressors. HB: hand acceleration, battery power. "Electrically, the Electroliner is a pair of four-motor cars with an
   idler truck in the center."
 - 4000-series cars (chicago-l.org's roster page): "a twelve step electro-pneumatic control group"; "automatic air brakes
-  similar to that used on railroad cars". Whether the group notched itself is not said there.
+  similar to that used on railroad cars". **The group notched itself** (looked up on 31 December 2026, at the owner's question
+  why the handle has four places and more steps are heard): the museum that keeps cars 4146 (1915) and 4412 (1924) has their
+  control as ABLFM-36C and ABLFM-XM110, brakes AMU (https://www.irm.org/player/cta4146/, https://www.irm.org/player/cta4412/);
+  by the maker's letters above A is automatic acceleration and F field tap, and the maker's engineer wrote the same of the
+  hundred cars of 1926 (Electric Railway Journal, 30 January 1926, pages 182-184; from a search's summary, the page did not open).
+  The handle's places are given as switching, series, parallel **and field shunt** by the museum that runs car 4420 (from a
+  search's summary too, its page is gone). So the game's handle, off and three places, wants one more, the field shunt. Six steps
+  in series and six in parallel are ASSUMED still.
 - The owner's two counts of points: 18 and 11.
 - The Electroliner's brake valve (CERA Bulletin 107, the chapter on the Electroliners, beside the cab drawing; read on
   30 December 2026 at the owner's question, it had not been looked up before): "the Westinghouse Air Brake Company's
