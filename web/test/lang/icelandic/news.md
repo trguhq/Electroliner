@@ -1,6 +1,8 @@
 # 31. desember 2026
 
 * skjámynd
+* fyllt upp í fleiri svæði sem sjást í fjarska
+* skemmtigarðurinn Riverside í fjarska
 
 # 30. desember 2026
 
