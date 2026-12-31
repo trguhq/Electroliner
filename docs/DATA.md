@@ -15996,3 +15996,12 @@ bright as the stone round it, so that it could not be told from it.
   long sides (`WALTON_RECESS_LIT` in `src/michigan_towers.cpp`; false: dark, as photographed). **ESTIMATED:** how high the light carries in the recesses, how dark the terra cotta is in it.
 - **Not right yet, by day** (seen on the same photographs, not touched here): in the core's middle five bays the first, third and fifth are the ones set back, where the model has the second and fourth; at night those three stood out as lit strips
   between dark bays above the 18th floor. And the beacon stands about 160 to 167 m over the street on four of the photographs, where the model has it at 185 m: the mast is some 20 m too tall.
+
+## The scenes built faster, and all at once (31 December 2026)
+
+The owner: "it's back to taking very long to build the scene again. anything we can do about that?" The main line's scene took 17 to 22 minutes and the Evanston line's another 6 to 8 after it.
+
+- **Where the time went:** in asking the same thing of one building at a time. For every one of the map's 346,310 outlines the builder asked for its distance to the track, to every other track, to the shore, the landmarks and the parks, before it was known whether the building lay in reach at all; and a test against outlines (`inside`) went through all their edges for every single point.
+- **Now** those questions are asked once for all buildings together, only the outlines in reach are looked at one by one, and a test looks first at the boxes round the outlines. No rule and no figure is changed: **the files come out the same to the last byte** as the published ones (both scenes, `far_city.cpp`, both lists of buildings, the name boards).
+- **All lines at once** (`tools/build_scenes.py`): a line that leaves the main line needs the main line's finished scene only at the very end, so its builder starts at the same time and waits there (`MAIN_SCENE_DONE`). What each says goes to `build/scene_main.log` and `build/scene_LINE.log`.
+- **Checked:** both scenes at once in 11 and a half minutes (638 and 686 seconds) while six other jobs shared the machine's four cores; before, 22 and 7 and a half one after the other. All eight files compared, all the same.
