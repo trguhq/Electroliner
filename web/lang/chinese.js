@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "1927 年制造的架空线、蓄电池两用机车，没有电线的地方就靠蓄电池行驶。担当 Skokie Valley 本地货运。",
   "train.453_about": "General Electric 制造的 50 吨中置驾驶室机车，乘务员叫它“小狗”（pup）。担当 Zion 摘挂货运：几节货车加一节守车。",
   "train.cta_about": "4000 系高峰时段列车：从 Wilmette 出发，穿过 Evanston，随后快车直达 Loop 并绕行一圈。",
+  "train.ravenswood_about": "4000 系列车从 Kimball 开往 Loop：经过六处平交道口和一座木栈桥，随后驶上钢结构高架。",
   "train.camera_about": "不驾驶列车：任何时刻都能沿线随处行走或飞行，时刻表上的列车照常运行。",
   "map.starting": "正在启动 {route} 的模拟器…",
   "map.follow": "车站、地图和时刻表稍后显示",

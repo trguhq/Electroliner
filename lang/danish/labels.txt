@@ -196,6 +196,8 @@ train.455_about = Lokomotiv fra 1927 til køreledning og batteri: kører på bat
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50-tons lokomotiv fra General Electric med førerhus i midten, en af personalets »hvalpe«. Kører lokalgods til Zion: et par vogne og en konduktørvogn.
 train.cta_about = Myldretidstog med vogne i 4000-serien: fra Wilmette gennem Evanston, derefter som ekspres til The Loop og hele vejen rundt.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Vogne i 4000-serien fra Kimball til The Loop: seks overkørsler og en træbro, derefter op på stålkonstruktionen.
 train.camera_about = Uden eget tog: gå eller flyv overalt langs banen, når som helst på døgnet, mens køreplanens tog kører.
 
 

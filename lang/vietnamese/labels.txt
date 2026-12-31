@@ -196,6 +196,8 @@ train.455_about = Đầu máy đời 1927 chạy bằng cả dây điện trên 
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = Đầu máy 50 tấn của General Electric, buồng lái ở giữa, được các tổ lái gọi là “pup” (chó con). Kéo tàu hàng dọc đường Zion: vài toa hàng và một toa trưởng tàu.
 train.cta_about = Tàu giờ cao điểm gồm các toa loạt 4000: từ Wilmette qua Evanston, rồi chạy tốc hành vào Loop và đi trọn một vòng.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Các toa loạt 4000 từ Kimball vào Loop: sáu chỗ giao cắt đồng mức và một cầu gỗ, rồi lên kết cấu thép trên cao.
 train.camera_about = Không lái tàu: đi bộ hoặc bay tới bất cứ đâu dọc tuyến, vào bất cứ giờ nào, trong khi các tàu theo bảng giờ vẫn chạy.
 
 

@@ -963,6 +963,11 @@
 "way": 1318571358,
 "what": "flats of our own day on Wayne Avenue",
 "by": "its outline is not on the photograph of 1938-39; the map has them as being built"
+},
+{
+"way": 209879980,
+"what": "townhouses of our own day north of Diversey Avenue",
+"by": "its outline is not on the photograph of 1938-39, which shows a works there"
 }
 ],
 "replaced": [
@@ -1215,6 +1220,27 @@
 ]
 ],
 "bare": true
+},
+{
+"what": "River Park's ground north of Argyle Street",
+"poly": [
+[
+41.972553,
+-87.706095
+],
+[
+41.972553,
+-87.701627
+],
+[
+41.972193,
+-87.701627
+],
+[
+41.972193,
+-87.706095
+]
+]
 }
 ],
 "buildings": [
@@ -1597,6 +1623,639 @@
 [
 41.961182,
 -87.719158
+]
+]
+},
+{
+"no": 6011,
+"what": "a works north of Diversey Avenue beside the railroad: its north range",
+"name": null,
+"type": "industrial",
+"levels": 3,
+"height_m": 17.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.934092,
+-87.675572
+],
+[
+41.934092,
+-87.674667
+],
+[
+41.933831,
+-87.674667
+],
+[
+41.933831,
+-87.675572
+]
+]
+},
+{
+"no": 6012,
+"what": "the same works: the block in its court",
+"name": null,
+"type": "industrial",
+"levels": 2,
+"height_m": 9.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.933723,
+-87.675186
+],
+[
+41.933723,
+-87.674848
+],
+[
+41.933471,
+-87.674848
+],
+[
+41.933471,
+-87.675186
+]
+]
+},
+{
+"no": 6013,
+"what": "the same works: its middle range",
+"name": null,
+"type": "industrial",
+"levels": 2,
+"height_m": 13.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.933218,
+-87.675271
+],
+[
+41.933218,
+-87.674703
+],
+[
+41.932993,
+-87.674703
+],
+[
+41.932993,
+-87.675271
+]
+]
+},
+{
+"no": 6014,
+"what": "the same works: a low shed to the south-west",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.93284,
+-87.675572
+],
+[
+41.93284,
+-87.675162
+],
+[
+41.932507,
+-87.675162
+],
+[
+41.932507,
+-87.675572
+]
+]
+},
+{
+"no": 6015,
+"what": "the same works: a low shed to the south-east",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.93284,
+-87.675017
+],
+[
+41.93284,
+-87.674691
+],
+[
+41.932633,
+-87.674691
+],
+[
+41.932633,
+-87.675017
+]
+]
+},
+{
+"no": 6016,
+"what": "the same works: its east side",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 6.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.933831,
+-87.674788
+],
+[
+41.933831,
+-87.674655
+],
+[
+41.933227,
+-87.674655
+],
+[
+41.933227,
+-87.674788
+]
+]
+},
+{
+"no": 6017,
+"what": "a long yard shed east of Paulina Street",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.935901,
+-87.670912
+],
+[
+41.935901,
+-87.669693
+],
+[
+41.93573,
+-87.669693
+],
+[
+41.93573,
+-87.670912
+]
+]
+},
+{
+"no": 6018,
+"what": "yard sheds south of it, the first",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.935001,
+-87.670791
+],
+[
+41.935001,
+-87.669777
+],
+[
+41.934866,
+-87.669777
+],
+[
+41.934866,
+-87.670791
+]
+]
+},
+{
+"no": 6019,
+"what": "yard sheds south of it, the second",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.934758,
+-87.670791
+],
+[
+41.934758,
+-87.669777
+],
+[
+41.934605,
+-87.669777
+],
+[
+41.934605,
+-87.670791
+]
+]
+},
+{
+"no": 6020,
+"what": "yard sheds south of it, the third",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.93456,
+-87.670791
+],
+[
+41.93456,
+-87.669777
+],
+[
+41.934461,
+-87.669777
+],
+[
+41.934461,
+-87.670791
+]
+]
+},
+{
+"no": 6021,
+"what": "a garage on Wilson Avenue",
+"name": null,
+"type": "store",
+"levels": 2,
+"height_m": 9.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.965116,
+-87.671516
+],
+[
+41.965116,
+-87.671069
+],
+[
+41.96454,
+-87.671069
+],
+[
+41.96454,
+-87.671371
+],
+[
+41.964297,
+-87.671371
+],
+[
+41.964297,
+-87.671697
+],
+[
+41.964621,
+-87.671697
+],
+[
+41.964621,
+-87.671516
+]
+]
+},
+{
+"no": 6022,
+"what": "a block of stores and flats on Wilson Avenue",
+"name": null,
+"type": "store",
+"levels": 3,
+"height_m": 10.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.965116,
+-87.672313
+],
+[
+41.965116,
+-87.671769
+],
+[
+41.964864,
+-87.671769
+],
+[
+41.964864,
+-87.672313
+]
+]
+},
+{
+"no": 6023,
+"what": "the stores in the point between Lincoln and Damen Avenues",
+"name": null,
+"type": "store",
+"levels": 2,
+"height_m": 7.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.955294,
+-87.679424
+],
+[
+41.955294,
+-87.678941
+],
+[
+41.95461,
+-87.678941
+]
+]
+},
+{
+"no": 6024,
+"what": "stores on Lawrence Avenue",
+"name": null,
+"type": "store",
+"levels": 2,
+"height_m": 8.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.969177,
+-87.692403
+],
+[
+41.969177,
+-87.692234
+],
+[
+41.968744,
+-87.692234
+],
+[
+41.968744,
+-87.692403
+]
+]
+},
+{
+"no": 6025,
+"what": "stores on Lawrence Avenue: the east part of a long block",
+"name": null,
+"type": "store",
+"levels": 2,
+"height_m": 8.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.969051,
+-87.691268
+],
+[
+41.969051,
+-87.691015
+],
+[
+41.968744,
+-87.691015
+],
+[
+41.968744,
+-87.691268
+]
+]
+},
+{
+"no": 6026,
+"what": "a square block on Lawrence Avenue",
+"name": null,
+"type": "store",
+"levels": 2,
+"height_m": 8.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.969132,
+-87.69099
+],
+[
+41.969132,
+-87.690616
+],
+[
+41.968798,
+-87.690616
+],
+[
+41.968798,
+-87.69099
+]
+]
+},
+{
+"no": 6027,
+"what": "flats round narrow courts on Lawrence Avenue",
+"name": null,
+"type": "apartment",
+"levels": 3,
+"height_m": 10.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.969177,
+-87.690471
+],
+[
+41.969177,
+-87.690157
+],
+[
+41.968771,
+-87.690157
+],
+[
+41.968771,
+-87.690471
+]
+]
+},
+{
+"no": 6028,
+"what": "stores on Lawrence Avenue west of Western Avenue",
+"name": null,
+"type": "store",
+"levels": 2,
+"height_m": 8.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.969177,
+-87.689916
+],
+[
+41.969177,
+-87.689626
+],
+[
+41.968771,
+-87.689626
+],
+[
+41.968771,
+-87.689916
+]
+]
+},
+{
+"no": 6029,
+"what": "court flats on Lawrence Avenue",
+"name": null,
+"type": "apartment",
+"levels": 3,
+"height_m": 10.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.968591,
+-87.68732
+],
+[
+41.968591,
+-87.686946
+],
+[
+41.968537,
+-87.686946
+],
+[
+41.968537,
+-87.687236
+],
+[
+41.968483,
+-87.687236
+],
+[
+41.968483,
+-87.686946
+],
+[
+41.968429,
+-87.686946
+],
+[
+41.968429,
+-87.687236
+],
+[
+41.968375,
+-87.687236
+],
+[
+41.968375,
+-87.686946
+],
+[
+41.968267,
+-87.686946
+],
+[
+41.968267,
+-87.68732
 ]
 ]
 }

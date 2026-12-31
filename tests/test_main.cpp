@@ -900,7 +900,7 @@ static void test_reservoir() {
     CHECK(s.air < held - 2 && s.air > held - 4 && !s.pumpOn, "standing a minute with the brake on it leaks 3 lb (%.1f)", held - s.air);
 }
 // The landmarks seen from far off (the owner, 30 December 2026: "ideally a landmark in the distance should be placed at its true elevation, and only
-// visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on both lines, off the
+// visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on every line, off the
 // map as on it; and from a cab none is drawn whose top is below the horizon, each let down more the farther off, none by a jump where the near layer begins.
 static void test_far_landmarks() {
     CHECK(skyline_hidden(5000, 3) == 0 && skyline_hidden(6600, 3) == 0, "nothing is hidden this side of the eye's horizon");
@@ -909,7 +909,7 @@ static void test_far_landmarks() {
         const double d = 3856 * (sqrt(e) + sqrt(h));      // the old rule of thumb, with the light's bending: 3.86 km for the square root of a metre
         CHECK(fabs(skyline_hidden(d, e) - h) < 0.02 * h, "%.0f m of it hidden at %.1f km from an eye %.0f m up (%.1f)", h, d / 1000, e, skyline_hidden(d, e));
     }
-    for (int line = LINE_EVANSTON; line >= LINE_MAIN; line--) {      // (the main line last: it is the one the rest is tried on)
+    for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {      // (the main line last: it is the one the rest is tried on)
         sim_line(line); sim_init(); const Sim& s = sim_get(); int off = 0;      // (taken hold of after it is set up: until 0.3.40 this looked at the one before it, the main line's, both times)
         CHECK(NSKYLINE_LEVEL == s.nsky, "a ground height on record for each landmark (%d of %d)", NSKYLINE_LEVEL, s.nsky);
         for (int b = 0; b < s.nsky; b++) {

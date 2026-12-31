@@ -533,6 +533,7 @@ int main(int argc, char** argv) {
       if (getenv("KITCLEAR")) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) { double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; if (skyline_in_kit(p[i * 2], p[i * 2 + 1]) >= 0) return true; }
           for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
           return skyline_in_kit(x, z) >= 0; }; }
+    { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
     { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { FAR_CITY[1] = nullptr; FAR_LAKE_UP = -4.0; } }
     { extern bool FAR_LAND_DRAWN; if (getenv("FARLAND")) FAR_LAND_DRAWN = atoi(getenv("FARLAND")) != 0; }      // 0: without the band of far land before the lake (src/sim.cpp), as up to 0.3.48
     { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);      // (a building of the scene that stands where one of the lakefront's does is left out, as the scene builder does from its next run on: tools/lakefront.py, over)
@@ -2561,7 +2562,7 @@ int main(int argc, char** argv) {
         const int doy = spots_doy();
         sim_other_trains(true);
         if (drive) sim_configure(0, 3, 1950, doy, h0 * 3600, spots_dst(doy)); else sim_free_camera(route_length(*s.world.route) - 400, 1950, doy, h0 * 3600, spots_dst(doy));
-        const RouteData& rd = *s.world.route; const double reach = cta_reach(s.cta, rd);
+        const RouteData& rd = line_through(); const double reach = cta_reach(s.cta, rd);      /* (the line these trains run on: the main line's data on a line that turns off it, src/line.h) */
         const double PARK = 7250, N0 = 7700, N1 = 17500, S0 = 17800, S1 = 7720;       /* where the player's train waits between passes (no train of either family runs there), and each pass's ends */
         int pass = 0, passes = 0; double pwait = 0, pvel = 0;                         /* 0 waiting to go north, 1 going north, 2 waiting to go south, 3 going south */
         if (drive) { s.train.s = PARK; s.train.dir = 1; s.train.v = 0; }

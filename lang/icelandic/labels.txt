@@ -200,6 +200,8 @@ train.455_about = Dráttarvagn frá 1927 fyrir loftlínu og rafgeyma: gengur fyr
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50 tonna dráttarvagn frá General Electric með stýrishús í miðju, einn af „hvolpum“ starfsmannanna. Fer með vörur til Zion: nokkrir vagnar og áhafnarvagn aftast.
 train.cta_about = Lest á annatíma með vögnum úr 4000-seríunni: frá Wilmette um Evanston, síðan hraðferð í The Loop og heilan hring þar.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Vagnar úr 4000-seríunni frá Kimball í The Loop: sex vegamót þar sem gata liggur yfir teinana og trébrú, síðan upp á stálvirkið.
 train.camera_about = Engin eigin lest: gakktu eða fljúgðu hvert sem er meðfram brautinni, hvenær sem er sólarhringsins, á meðan lestir tímaáætlunarinnar ganga.
 
 

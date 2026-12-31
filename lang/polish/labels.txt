@@ -196,6 +196,8 @@ train.455_about = Lokomotywa sieciowo-akumulatorowa z 1927 roku: tam, gdzie nie 
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50-tonowy „szczeniak”, jak mówią załogi: lokomotywa General Electric z kabiną pośrodku. Prowadzi pociąg zdawczy do Zion: kilka wagonów i brankard.
 train.cta_about = Pociąg godzin szczytu z wagonów serii 4000: z Wilmette przez Evanston, potem bez zatrzymań do pętli Loop i dookoła niej.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Wagony serii 4000 z Kimball do pętli Loop: sześć przejazdów w poziomie szyn i drewniana estakada, potem w górę, na stalową konstrukcję.
 train.camera_about = Bez własnego pociągu: chodź lub lataj wzdłuż całej linii o dowolnej porze, a wokół kursują pociągi z rozkładu.
 
 

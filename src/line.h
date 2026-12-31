@@ -10,7 +10,7 @@
 #include "route.h"
 #include "scene.h"
 
-enum { LINE_MAIN, LINE_EVANSTON, LINE_COUNT };
+enum { LINE_MAIN, LINE_EVANSTON, LINE_RAVENSWOOD, LINE_COUNT };
 
 // What a line brings of its own. Its distances, sections and stops carry on from the main line's: its first station
 // stands at s0, a section boundary where it leaves the main line, and the bulk of its scene (roads, buildings, trees,
@@ -18,6 +18,9 @@ enum { LINE_MAIN, LINE_EVANSTON, LINE_COUNT };
 // Its other lists (streets for traffic, junctions, areas, high-tension towers, substations, stations, signals, grade
 // crossings, street bridges) are whole: made for the line from end to end by the same tools, its main-line part included.
 struct CtaPath; struct TtStop; struct TtTrain;
+// Which rows of a scene are seen far off from another line (tools/line_views.py): of its buildings, its streets and its trees each how many there were when that was worked out (another count now: another scene,
+// and none is shown), the row the bits begin at, how many bytes of them, and the bits, one to a row. seen, about: from where on the line they are seen (far_city.h, FarCity)
+struct LineView { int n[3], first[3], bytes[3]; const unsigned char* show[3]; double seen, about; };
 struct LineData {
     const char* name;
     double s0;                              // where it leaves the main line (a section boundary)
@@ -31,8 +34,17 @@ struct LineData {
     const float* streets; const int* nstreets;      // the streets its own track lies in: (from s, to s, half the width kerb to kerb, paving: 0 brick, 1 asphalt) each
     double ctaEnd;                                  // where the CTA's runs end, short of the line's end (Linden, the North Shore going on); 0: at its end
     // (the counts by pointer: they are other files' constants, which no data here may be made from before the program runs)
+    // The side tracks of a line that the world's list (src/gen/branches.cpp) has no column of sections for (railSec: none): short of s0 they are the main line's; beyond it the lengths of that list
+    // given here (first point, how many, where their sections begin in railSecs) and, after them, tracks of the line's own (tools/line_rails.py). railsOf: how long that list was then
+    const int (*railRuns)[3] = nullptr; const int* nrailRuns = nullptr; const short* railSecs = nullptr;
+    const SceneRail* rails = nullptr; const int* nrails = nullptr; const int* railsOf = nullptr;
+    double trestle = 0;                             // where one of its bridges begins that is a timber trestle (0: none is)
+    const char* course = nullptr;                   // the CTA's own service on it: the courses of the computer's trains (src/gen/cta_paths.cpp) whose names begin so turn off onto it, and run on over it to its end; null: none
+    int carsRush = 0, carsOther = 0;                // how many cars that service's trains have in the rush hours and at other times (0: as elsewhere, by the hour)
+    double slim0 = 0, slim1 = 0;                    // from where to where a building stands close against its steel structure on the side of the second track: nothing of it reaches farther than 1.9 m from that track's middle there
+    const LineView *ofMain = nullptr, *toMain = nullptr;      // of the main line's scene what is seen far off from this one, and of its own what is from the main line and those that run on it past there (null: nothing)
 };
-extern const LineData line_evanston;
+extern const LineData line_evanston, line_ravenswood;
 
 extern int LINE;                            // the line in use
 void line_use(int id);                      // make it the one in use: before world_init and everything set up from the route
@@ -41,7 +53,18 @@ const SceneData& line_scene();
 // Is the line the main line's own track at s (its distances the main line's there)? Everything placed by a distance
 // along the main line (Howard Street, the Skokie Valley's prairie, Milwaukee's streets...) holds only where it is.
 bool line_on_main(double s);
+bool line_trestle(double s0);               // is the bridge that begins at s0 a timber trestle
+double line_slim(double s);                 // how far the structure's edge beside the second track is drawn in at s (LineData::slim0), from 0 to 1
+// Does the line turn off short of Howard, where the North Shore's trains and the other 'L' trains go on by the main line (the Ravenswood)? They run then as on the main line, by its route, its timetable and
+// its measure, whatever is driven: line_through and line_through_scene are that line's (else the line in use's), and beyond line_split nothing of theirs lies on the line driven.
+bool line_parted();
+const RouteData& line_through();
+const SceneData& line_through_scene();
+bool line_own_course(const char* name);     // is a course of the computer's trains (src/cta.h) the CTA's service on the line in use
+const char* line_course();                  // ... its name ("": the line has none of its own)
+int line_cta_cars(bool rush);               // how many cars its trains have (0: as elsewhere, by the hour)
 double line_split();                        // where the line leaves the main line (beyond its end on the main line itself)
+extern double LINE_GROUND;                  // from where the track may lie on the ground, with streets across it on the level: before it the 'L' stands on its structure or its fill
 bool line_third_rail(double s);             // is a train at s taking power from a third rail (else from the trolley wire)
 int line_streets(const float** runs);       // the streets the line's own track lies in (Milwaukee's, on the main line, are world.cpp's): how many, and each's (from, to, half width, paving)
 double line_cta_end();                      // where the CTA's runs end on the line in use (0: at its end)

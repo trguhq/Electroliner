@@ -21,7 +21,8 @@ static LatFn SWEEP_LAT = nullptr;
 // which bridges a bridges-only sweep covers: 0 all, 1 plate-girder spans, 2 the long steel elevated structure, 3 the concrete subways of the track elevation
 static int SWEEP_SPANS = 0;
 const double LONG_SPAN = 150.0;      // longer than this a bridge is a steel viaduct on bents: the 'L' structure, and the North Shore Channel viaduct of 1925
-static int bridge_type_at(const RouteData& rd, double s);      // (BRIDGE_GIRDER, BRIDGE_STEEL or BRIDGE_SUBWAY; -1 off a bridge)
+static int bridge_type_at(const RouteData& rd, double s);      // (BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY or BRIDGE_TRESTLE; -1 off a bridge)
+static int TRESTLE = -1;                                       // the span that is a timber trestle, if the line has one: it has no girders and no solid deck
 // One of the route's other tracks as it is drawn: only from station to station where both have it. (route_track gives the
 // nearer station's figure half way on towards a station that has none, which is right for a train's place but ran the
 // ties on 2.5 m beyond the end of the rails, and hid the first length of a side track that takes the track on from there,
@@ -85,6 +86,7 @@ static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, do
             if (havePrev) {
                 bool onBridge = route_bridge_weight(rd, s - step * 0.5, 0) > 0;
                 if (mode == 2 && onBridge && SWEEP_SPANS && bridge_type_at(rd, s - step * 0.5) != SWEEP_SPANS - 1) onBridge = false;
+                if (mode == 2 && onBridge && TRESTLE >= 0 && s - step * 0.5 >= rd.spans[TRESTLE].s0 && s - step * 0.5 <= rd.spans[TRESTLE].s1) onBridge = false;
                 if (mode == 0 || (mode == 1 && !onBridge) || (mode == 2 && onBridge)) {
                     mb.tri(prev, prev + 1, a + 1, blend);
                     mb.tri(prev, a + 1, a, blend);
@@ -101,7 +103,8 @@ static double form_l(const RouteData& rd, double s) { return route_left(rd, s) -
 // continuous wherever the fill stands two metres or more above the ground beside it).
 const double WALL_OUT = 1.25;                               // wall face beyond the formation edge
 static bool walled(const RouteData& rd, double s, int side) {
-    if (line_on_main(s) && s > ROUTE_HOWARD - 70) return false;      // (on a line's own part, its fill, as the Evanston line's, wherever it stands high)
+    if (line_on_main(s)) { if (s > ROUTE_HOWARD - 70) return false; }      // (on a line's own part, its fill, as the Evanston line's, wherever it stands high)
+    else if (line_parted() && s > LINE_GROUND + 300) return false;         // (the Ravenswood's: the ramp down from its structure only; past that it is low, and its banks at the river are earth)
     int half = rd.noffs / 2;
     return route_frame(rd, s).p.y - 0.55 - route_ground(rd, s, side > 0 ? half : half - 1) > 2.0;
 }
@@ -321,7 +324,7 @@ static void face3(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 out, Col col) {
 // stream's own bank or the side of a street's cutting, and falls to it as it lies.
 static V3 level(V3 d);
 struct Abut { double face, tan, lo, hi, hb, hf; int dir; V3 p, t, r; double sx, kerb; int type; int in[2]; double rw; int street; };      // street: the flags of that street; sx, kerb: where the street's middle passes under and half its width kerb to kerb (0: no street); type: BRIDGE_*; rw: no street but a railroad's tracks (their middle at sx): half the width they need, square across them (0: none)
-enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt")
+enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY, BRIDGE_TRESTLE };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt"); a timber trestle (build_trestle)
 static Abut ABUTS[256][2];
 // The dip of the street under each bridge. Under a railway bridge a street needs headroom: where the ground gives less than 5.0 m below the rails (4.3 m clear under a 0.7 m
 // girder; ASSUMED figures) the street dips, as the subways under such bridges did, and eases back to the ground out from the tracks (road_adjust; the ground is cut down to the
@@ -476,6 +479,7 @@ static void abut_init(const World& w) {
         bool own = !line_on_main((sp.s0 + sp.s1) / 2);
         if (wl && (own ? sp.s1 - sp.s0 < 34 : sp.s1 < ROUTE_HOWARD - 70)) ABUTS[i][0].type = ABUTS[i][1].type = BRIDGE_SUBWAY;
     }
+    TRESTLE = -1; for (int i = 0; i < rd.nspans && i < 256; i++) if (line_trestle(rd.spans[i].s0)) { TRESTLE = i; ABUTS[i][0].type = ABUTS[i][1].type = BRIDGE_TRESTLE; }
 }
 // How far a place stands behind an abutment's wall, measured along the track there: more than 0 in the bank, less under the bridge.
 static double abut_dist(const Abut& a, V3 P) {
@@ -1123,7 +1127,7 @@ static int area_at(double x, double z, bool land = false) {              // the 
 static double CITY_S[2] = {-1e9, -1e9};      // Kenosha, Racine: set from the route's stops when the world is made
 bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static double urban(double s) {
-    if (!line_on_main(s)) return 0.32;                  // a line's own part: Evanston and Wilmette, built up close about the 'L'
+    if (!line_on_main(s)) return s < ROUTE_HOWARD - 1000 ? 0.40 : 0.32;      // a line's own part: the North Side's as along the main line there; Evanston and Wilmette, built up close about the 'L'
     double c = 0;
     for (int i = 0; i < 2; i++) c = m_max(c, 0.55 * m_clamp((1800 - m_abs(s - CITY_S[i])) / 900, 0, 1));
     if (s > ROUTE_STREET0 - 3000) return m_max(c, 0.85 * m_clamp((s - (ROUTE_STREET0 - 3000)) / 1200, 0, 1));
@@ -3533,7 +3537,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             const V3 d = piece_way(P, n, i);
             V3 r = normalize(cross(d, V3{0, 1, 0})) * (double)side;
             V3 e = P[i] + r * (width / 2 + edge.out); e.y = P[i].y + edge.own;
-            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
+            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > LINE_GROUND && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
             if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
@@ -4306,7 +4310,7 @@ static Vec<double> RP_LAT, RP_TS, RP_ABOVE;      // each point of the street las
 // a road laid along the old roadbed since (it lay over or under the track for as far as it ran there), or one that
 // meets the line where the two are not on the level and no bridge is drawn.
 static bool on_trackbed(const RouteData& rd, double s, double lat, double y) {
-    if (s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || in_line_street(s, 40) || route_bridge_weight(rd, s, 8) > 0) return false;
+    if (s < LINE_GROUND || s > ROUTE_STREET0 - 40 || in_line_street(s, 40) || route_bridge_weight(rd, s, 8) > 0) return false;
     double d = m_abs(lat);
     for (int k = 0; k < ROUTE_TRACKS; k++) { double x = route_track(rd, s, k); if (x < TRACK_ABSENT) d = m_min(d, m_abs(lat - x)); }
     return d < X_HALF + 1.0 && m_abs(route_frame(rd, s).p.y - y) < 2.5;
@@ -4392,7 +4396,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
             double la = LAT[i], lb = LAT[i + 1];
             if (!((la <= 0 && lb > 0) || (la >= 0 && lb < 0)) || m_abs(la) > 40 || m_abs(lb) > 40 || m_abs(TS[i] - TS[i + 1]) > 80) continue;
             double t = la / (la - lb), sc = TS[i] + (TS[i + 1] - TS[i]) * t;
-            if (sc < ROUTE_HOWARD + 150 || sc > ROUTE_STREET0 - 40 || in_line_street(sc, 40)) continue;                  // the 'L' is on its structure; in Milwaukee's streets the track is part of the street
+            if (sc < LINE_GROUND || sc > ROUTE_STREET0 - 40 || in_line_street(sc, 40)) continue;                  // the 'L' is on its structure; in Milwaukee's streets the track is part of the street
             Frame f = route_frame(rd, sc);
             V3 u = pts[i + 1] - pts[i]; u.y = 0; u = normalize(u);
             double ct = m_abs(dot(u, f.t));
@@ -5090,8 +5094,8 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                         if (ok) {
                             p = P[i] + normalize(cross(piece_way(P, n, i), V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
                             double ps = 0, pl = 1e9;
-                            if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > ROUTE_HOWARD + 150)) route_locate(*w.route, p.x, p.z, ps, pl);
-                            ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
+                            if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > LINE_GROUND)) route_locate(*w.route, p.x, p.z, ps, pl);
+                            ok = !(ps > LINE_GROUND && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
                         }
                         if (ok) { if (!sw.n) from = i; sw.push(p); continue; }
                         if (sw.n >= 2) walk_ribbon(mb, sw, anchor, from == 0, i == n);
@@ -5788,7 +5792,7 @@ static void crossings_scan(const RouteData& rd, const SceneData& sc) {
                     double t = l0 / (l0 - l1), at = s0 + (s1 - s0) * t;
                     Frame f = route_frame(rd, at);
                     double ux = (bx - ax) / m_max(len, 1e-6), uz = (bz - az) / m_max(len, 1e-6), ut = ux * f.t.x + uz * f.t.z, ur = ux * f.r.x + uz * f.r.z;
-                    if (at > ROUTE_HOWARD + 150 && at < ROUTE_STREET0 - 40 && !in_line_street(at, 40) && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
+                    if (at > LINE_GROUND && at < ROUTE_STREET0 - 40 && !in_line_street(at, 40) && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
                         // on the level? Not where the railway bridges the street or the street the railway; and, unless it is one
                         // of the gated crossings, not where the ground 22 m out either side is far from the rails' height
                         // (the line on a bank or in a cutting, with no bridge drawn)
@@ -5835,7 +5839,7 @@ static void crossings_scan_joints(const RouteData& rd, const SceneData& sc) {
         for (int end = 0; end < 2; end++) {
             int e = end ? road.n - 1 : 0, nb = end ? road.n - 2 : 1; double s, lat, os, olat;
             route_locate(rd, q[e * 2], q[e * 2 + 1], s, lat);
-            if (m_abs(lat) > 12 || s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || in_line_street(s, 40)) continue;
+            if (m_abs(lat) > 12 || s < LINE_GROUND || s > ROUTE_STREET0 - 40 || in_line_street(s, 40)) continue;
             route_locate(rd, q[nb * 2], q[nb * 2 + 1], os, olat);
             ends.push(End{r, e, q[e * 2], q[e * 2 + 1], s, lat, q[nb * 2], q[nb * 2 + 1], olat});
         }
@@ -6042,8 +6046,9 @@ static double lat_third(const RouteData& rd, double s) {
 static double lat_girder_r(const RouteData& rd, double s) { Frame f = route_frame(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * 2.3, 2.0, -1, true, 0.5) ? TRACK_ABSENT : 0; }
 // (Where the track beside ours ends or begins at once, as at Tower 18, the girder outside it ends with it and the one
 // outside ours begins: none is drawn slantwise across from the one line to the other.)
+const double SLIM_IN = 0.55;                       // (where a building stands close against it, line_slim: by how much its edge beside the second track is drawn in)
 static double lat_girder_l(const RouteData& rd, double s) {
-    Frame f = route_frame(rd, s); double l = route_left(rd, s);
+    Frame f = route_frame(rd, s); double l = route_left(rd, s) + SLIM_IN * line_slim(s);
     if (m_abs(route_left(rd, s - 1.3) - route_left(rd, s + 1.3)) > 1.5) return TRACK_ABSENT;
     return SWEEP_SPANS == 1 && track_within(f.p + f.r * (l - 2.3), 2.0, -1, true, 0.5) ? TRACK_ABSENT : l;
 }
@@ -6641,7 +6646,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
                 const StreetRun* road = street_run(s);                             // Milwaukee's 6th Street viaduct: the bents as wide as the roadway and its walks
-                double bl = road ? lat_street(rd, s) - road->half - 1.6 : left - 2.4, br = road ? lat_street(rd, s) + road->half + 1.6 : 2.4;
+                double bl = road ? lat_street(rd, s) - road->half - 1.6 : left - 2.4 + SLIM_IN * line_slim(s), br = road ? lat_street(rd, s) + road->half + 1.6 : 2.4;
                 int nc = road ? 4 : 2 + (int)(-left / 7.5);
                 // Where the subway's incline comes down between our two tracks (17th to 14th Street) each
                 // stands on a bent of its own, clear of the incline; their columns go down into its cut.
@@ -6651,7 +6656,8 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 for (int half = 0; !truss && half < (split ? 2 : 1); half++) {
                 if (split) { nc = 2; bl = half ? left - 2.55 : -2.2; br = half ? left + 2.55 : 2.4; }
                 beam(mb, f.p + f.r * bl - anchor + V3{0, -2.45, 0}, f.p + f.r * br - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
-                for (int c = 0; c < nc; c++) {
+                const bool housed = AREAS && ev_no_column(rd, *AREAS, s);          // (a station house stands under this bent: no column through its rooms, src/ev_stations.cpp)
+                for (int c = 0; c < nc && !housed; c++) {
                     double lat = br - 0.7 + (bl - br + 1.4) * c / (nc - 1);
                     V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - (split ? 3.4 : 0.6);
                     if (split && track_within(V3{b.x, f.p.y - 6.0, b.z}, 1.75, -1, true, 9.0)) continue;      // (none in the incline's own track as it curves away beneath)
@@ -7166,6 +7172,35 @@ static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 a
 // that reaches the edge of the map has flag 256 alone and keeps nothing. All of it ASSUMED from the practice of the time:
 // no photograph of one of these ends was found.
 enum { BUMP_NONE = 0, BUMP_STEEL = 1, BUMP_STOPS = 2, BUMP_TIMBER = 3, BUMP_KIND = 7, BUMP_TARGET = 8 };
+// a box of a post at a track's end, its front face towards the car (in: level, from the end back along the track)
+static void bump_block(MeshBuilder& mb, V3 c, V3 in, double hx, double hy, double hz, Col side, Col front) {
+    const V3 up = {0, 1, 0}, X = cross(in, up) * hx, Y = up * hy, Z = in * hz;
+    mb.quad(c + Z + X - Y, c + Z - X - Y, c + Z - X + Y, c + Z + X + Y, front); mb.quad(c - Z - X - Y, c - Z + X - Y, c - Z + X + Y, c - Z - X + Y, scale(side, 0.8));
+    mb.quad(c + X - Z - Y, c + X + Z - Y, c + X + Z + Y, c + X - Z + Y, scale(side, 0.9)); mb.quad(c - X + Z - Y, c - X - Z - Y, c - X - Z + Y, c - X + Z + Y, scale(side, 0.9));
+    mb.quad(c + Y - X - Z, c + Y + X - Z, c + Y + X + Z, c + Y - X + Z, side);
+}
+// the steel post (the rail's top at the track's end is e; rr: across the track); returns where a target's staff stands on it
+static V3 bump_steel(MeshBuilder& mb, V3 e, V3 in, V3 rr, bool lean) {
+    const V3 up = {0, 1, 0}; const double G = 1.435 / 2 + 0.035;
+    const Col stl = snowed(rgb(0.13, 0.12, 0.12), 0.2), worn = rgb(0.34, 0.24, 0.18);
+    const V3 h = e + in * 1.19 + up * 0.90;
+    bump_block(mb, h, in, 0.17, 0.19, 0.11, stl, worn);
+    for (int sd = -1; sd <= 1; sd += 2) {
+        beam(mb, e + in * 3.10 + rr * (sd * G) + up * 0.03, h + in * 0.06 + rr * (sd * 0.20) - up * 0.03, 0.05, 0.04, stl);
+        beam(mb, h - in * 0.07 + rr * (sd * 0.20) - up * 0.04, e + in * 0.28 + rr * (sd * G) + up * 0.03, 0.07, 0.05, stl);
+        if (!lean) bump_block(mb, e + in * 3.10 + rr * (sd * G) + up * 0.02, in, 0.10, 0.05, 0.16, stl, stl);      // the clamp on the rail
+    }
+    if (!lean) beam(mb, e + in * 0.22 - rr * (G + 0.14) + up * 0.05, e + in * 0.22 + rr * (G + 0.14) + up * 0.05, 0.06, 0.05, stl);
+    return h + up * 0.19;
+}
+static void bump_target(MeshBuilder& mb, V3 staff, V3 in) {
+    const V3 up = {0, 1, 0}; const Col red = rgb(0.70, 0.12, 0.10), iron = rgb(0.12, 0.12, 0.12);
+    const V3 f = staff + up * 0.55, X = cross(in, up) * 0.20, Y = up * 0.20;
+    bump_block(mb, staff + up * 0.17, in, 0.02, 0.19, 0.02, iron, iron);
+    mb.quad(f + X - Y + in * 0.01, f - X - Y + in * 0.01, f - X + Y + in * 0.01, f + X + Y + in * 0.01, red);
+    mb.quad(f - X - Y - in * 0.01, f + X - Y - in * 0.01, f + X + Y - in * 0.01, f - X + Y - in * 0.01, scale(red, 0.8));
+}
+void world_bumping_post(MeshBuilder& mb, V3 e, V3 in, bool lean) { const V3 staff = bump_steel(mb, e, in, cross(in, V3{0, 1, 0}), lean); if (!lean) bump_target(mb, staff, in); }
 static int* DEAD_ENDS = nullptr; static int NDEAD_ENDS = 0, DEAD_ENDS_OF = -1;      // every end of a side track that meets nothing, on any line (the list is one for all)
 static bool dead_end_near(int ei, double r) {
     if (!DEAD_ENDS || DEAD_ENDS_OF != NBRANCH_RAILS) {
@@ -7787,12 +7822,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             if (!form) continue;
             // (y = 0 is the top of the rail; `in` runs from the track's end back along it, towards a car coming up to the end)
             const V3 in = out * -1.0, xr = cross(in, up); const double G = 1.435 / 2 + 0.035;
-            auto block = [&](V3 c, double hx, double hy, double hz, Col side, Col front) {      // a box, its front face towards the car
-                const V3 X = xr * hx, Y = up * hy, Z = in * hz;
-                mb.quad(c + Z + X - Y, c + Z - X - Y, c + Z - X + Y, c + Z + X + Y, front); mb.quad(c - Z - X - Y, c - Z + X - Y, c - Z + X + Y, c - Z - X + Y, scale(side, 0.8));
-                mb.quad(c + X - Z - Y, c + X + Z - Y, c + X + Z + Y, c + X - Z + Y, scale(side, 0.9)); mb.quad(c - X + Z - Y, c - X - Z - Y, c - X - Z + Y, c - X + Z + Y, scale(side, 0.9));
-                mb.quad(c + Y - X - Z, c + Y + X - Z, c + Y + X + Z, c + Y - X + Z, side);
-            };
+            auto block = [&](V3 c, double hx, double hy, double hz, Col side, Col front) { bump_block(mb, c, in, hx, hy, hz, side, front); };
             V3 staff = e;                                                // where a target's staff stands
             if ((form & BUMP_KIND) == BUMP_STEEL) {
                 // A steel bumping post of the commercial pattern (the Hayes Track Appliance Company's and the Buda Company's
@@ -7800,16 +7830,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 // members run down and forward to the running rails 1.8 m ahead, and two compression legs down and back
                 // to the rails by the track's end, an angle across their feet. Bolted to the rails, so the same on the
                 // ground and on a deck. Black, its struck face worn to rust. ASSUMED: every size but the head's height.
-                const Col stl = snowed(rgb(0.13, 0.12, 0.12), 0.2), worn = rgb(0.34, 0.24, 0.18);
-                const V3 h = e + in * 1.19 + up * 0.90;
-                block(h, 0.17, 0.19, 0.11, stl, worn);
-                for (int sd = -1; sd <= 1; sd += 2) {
-                    beam(mb, e + in * 3.10 + rr * (sd * G) + up * 0.03, h + in * 0.06 + rr * (sd * 0.20) - up * 0.03, 0.05, 0.04, stl);
-                    beam(mb, h - in * 0.07 + rr * (sd * 0.20) - up * 0.04, e + in * 0.28 + rr * (sd * G) + up * 0.03, 0.07, 0.05, stl);
-                    if (!LEAN) block(e + in * 3.10 + rr * (sd * G) + up * 0.02, 0.10, 0.05, 0.16, stl, stl);      // the clamp on the rail
-                }
-                if (!LEAN) beam(mb, e + in * 0.22 - rr * (G + 0.14) + up * 0.05, e + in * 0.22 + rr * (G + 0.14) + up * 0.05, 0.06, 0.05, stl);
-                staff = h + up * 0.19;
+                staff = bump_steel(mb, e, in, rr, LEAN);
             } else if ((form & BUMP_KIND) == BUMP_STOPS) {
                 // A pair of wheel stops (the Hayes and the Q & C patterns): a steel casting clamped on each rail a metre from
                 // its end, a curved face to the wheel's tread and a heel behind. ASSUMED sizes.
@@ -7840,11 +7861,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
             if ((form & BUMP_TARGET) && !LEAN) {
                 // a red target on a staff over the post, facing along the track both ways: at the stub end of a running track
-                const Col red = rgb(0.70, 0.12, 0.10), iron = rgb(0.12, 0.12, 0.12);
-                const V3 f = staff + up * 0.55, X = xr * 0.20, Y = up * 0.20;
-                block(staff + up * 0.17, 0.02, 0.19, 0.02, iron, iron);
-                mb.quad(f + X - Y + in * 0.01, f - X - Y + in * 0.01, f - X + Y + in * 0.01, f + X + Y + in * 0.01, red);
-                mb.quad(f - X - Y - in * 0.01, f + X - Y - in * 0.01, f + X + Y - in * 0.01, f - X + Y - in * 0.01, scale(red, 0.8));
+                bump_target(mb, staff, in);
             }
         }
         // ties, at the pitch of the route's own and square to the track; through a switch the senior track's run under both
@@ -8922,6 +8939,38 @@ int world_wings(const World& w, double s0, double s1, double* out, int cap) {
     }
     return n;
 }
+// A timber trestle (line.h, LineData::trestle: the Ravenswood's over the North Branch, until 1981): a bent of piles under a cap about every 15 ft, square to the track, the outer piles on a batter and planks
+// across them where they stand high; a stringer under each rail from cap to cap; the ties open on the stringers, a guard timber along their ends. Nothing stands above or beside the track. Of this one it is
+// only written that it was of timber, low and "rather makeshift": its dimensions are ASSUMED, those of the common pile trestle of its time.
+static const Col TRESTLE_WOOD = {74, 60, 47, 255};
+const double TRESTLE_BAY = 4.6, TRESTLE_STRINGER = 0.42, TRESTLE_CAP = 0.34, TRESTLE_PILE = 0.15;
+static void build_trestle(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    if (TRESTLE < 0) return;
+    const RouteSpan& sp = rd.spans[TRESTLE]; if (sp.s1 <= s0 || sp.s0 > s0 + SECTION_LEN) return;
+    const int n = (int)((sp.s1 - sp.s0) / TRESTLE_BAY + 0.5); const Col wood = TRESTLE_WOOD, dark = scale(wood, 0.82), pale = snowed(scale(wood, 1.15), 0.5);
+    auto bent = [&](int k) { return sp.s0 + m_clamp((sp.s1 - sp.s0) * k / n, 0.25, sp.s1 - sp.s0 - 0.25); };
+    for (int k = 0; k <= n; k++) {
+        const double s = bent(k); if (s <= s0 || s > s0 + SECTION_LEN) continue;
+        const Frame f = route_frame(rd, s); const double sb = route_southbound(rd, s), deck = -RAIL_H - TIE_H, seat = deck - TRESTLE_STRINGER, foot = seat - TRESTLE_CAP;
+        auto at = [&](const Frame& g, double lat, double y) { return g.p + g.r * lat + V3{0, y, 0} - anchor; };
+        if (k < n) {      // the stringers to the next bent, and the guard timbers
+            const Frame g = route_frame(rd, bent(k + 1)); const double sb1 = route_southbound(rd, bent(k + 1));
+            for (int tr = 0; tr < 2; tr++) for (int sd = -1; sd <= 1; sd += 2) {
+                const double a = (tr ? sb : 0), b = (tr ? sb1 : 0);
+                beam(mb, at(f, a + sd * 0.753, seat + TRESTLE_STRINGER / 2), at(g, b + sd * 0.753, seat + TRESTLE_STRINGER / 2), TRESTLE_STRINGER / 2, 0.20, dark);
+                beam(mb, at(f, a + sd * 1.24, -RAIL_H + 0.07), at(g, b + sd * 1.24, -RAIL_H + 0.07), 0.07, 0.08, pale);
+            }
+        }
+        beam(mb, at(f, sb - 1.95, foot + TRESTLE_CAP / 2), at(f, 1.95, foot + TRESTLE_CAP / 2), TRESTLE_CAP / 2, 0.17, wood);
+        const double lat[7] = {sb - 1.55, sb - 0.5, sb + 0.55, sb / 2, -0.55, 0.5, 1.55}; double low = 1e9;
+        for (int q = 0; q < 7 && k > 0 && k < n; q++) {                             // (none at either end: the bulkhead carries it there)
+            const double y0 = strip_height(rd, s, lat[q]) - 1.5 - f.p.y, h = foot - y0, out = q == 0 ? -h / 7 : q == 6 ? h / 7 : 0; low = m_min(low, h);
+            if (h > 0.2) beam(mb, at(f, lat[q] + out, y0), at(f, lat[q], foot), TRESTLE_PILE, TRESTLE_PILE, scale(wood, 0.90 + 0.16 * hash2(k, q + 5)));
+        }
+        if (low > 3.0 && low < 1e8)      // the sway braces, one each way across the bent's two faces
+            for (int e = -1; e <= 1; e += 2) { const V3 o = f.t * (e * (TRESTLE_PILE + 0.05)); const double y1 = foot - 0.15, y0 = foot - low + 1.9; beam(mb, at(f, e > 0 ? lat[0] : lat[6], y1) + o, at(f, e > 0 ? lat[6] : lat[0], y0) + o, 0.12, 0.04, dark); }
+    }
+}
 static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double /*s0*/) {
     const V3 up = {0, 1, 0};
     for (int q = 0; q < ABUT_ROWS.n; q++) {
@@ -8936,9 +8985,10 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         for (int i = 0; i < ar.n; i++) if (ar.src[i] != COL_GRID && ar.lat[i] > end[0] - 12 && ar.lat[i] < end[1] + 12) bot = m_min(bot, (double)ar.front[i].y);
         bot -= 2.5;
         const double pour = 0.96 + 0.07 * hash2(ar.span, 11 + ar.end);            // (each abutment's concrete weathered a little differently)
-        const Col conc = scale(CONCRETE, pour), cope = scale(COPING, pour), concS = scale(conc, 0.96);
+        const bool timber = ab.type == BRIDGE_TRESTLE;                            // (a trestle's: a bulkhead of planks)
+        const Col conc = timber ? TRESTLE_WOOD : scale(CONCRETE, pour), cope = timber ? scale(TRESTLE_WOOD, 1.15) : scale(COPING, pour), concS = scale(conc, 0.96);
         const double yl = rail(seat[0]), yr = rail(seat[1]);
-        const double drop = subway ? 1.95 : ABUT_GIRDER;                          // the seat, under the girders' ends (a subway's slab: under its soffit)
+        const double drop = subway ? 1.95 : timber ? RAIL_H + TIE_H + TRESTLE_STRINGER + TRESTLE_CAP : ABUT_GIRDER;      // the seat, under the girders' ends (a subway's slab: under its soffit)
         // the breast wall, the seat on it, and the back wall behind the girders' ends up to the ballast
         face4(mb, P(seat[0], ABUT_SEAT, bot), P(seat[1], ABUT_SEAT, bot), P(seat[1], ABUT_SEAT, yr - drop), P(seat[0], ABUT_SEAT, yl - drop), out, conc);
         face4(mb, P(seat[0], ABUT_SEAT, yl - drop), P(seat[1], ABUT_SEAT, yr - drop), P(seat[1], 0, yr - drop), P(seat[0], 0, yl - drop), up, cope);
@@ -8969,6 +9019,20 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         for (int i = 0; i + 1 < ar.n; i++) {
             for (int part = 0; part < 2; part++) {
                 V3 A, B; double fa, fb; if (!wing_piece(ar, end, i, part, A, B, fa, fb)) continue;
+                if (timber) {                                                         // (a trestle's: planks 3 m out from the bulkhead; beyond them the bank itself, steep down to the ground before it)
+                    const double a0 = part ? m_max((double)ar.lat[i], end[1]) : ar.lat[i], b0 = part ? ar.lat[i + 1] : m_min((double)ar.lat[i + 1], end[0]);
+                    const double u = m_clamp(((part ? end[1] + 3.0 : end[0] - 3.0) - a0) / m_max(b0 - a0, 1e-6), 0, 1), fm = fa + (fb - fa) * u; const V3 M = A + (B - A) * u;
+                    if ((part ? 1 - u : u) > 1e-3) {
+                        const V3 q0 = part ? M : A, q1 = part ? B : M; const double g0 = part ? fm : fa, g1 = part ? fb : fm;
+                        face4(mb, V3{q0.x, g0 - 0.5, q0.z} - anchor, V3{q1.x, g1 - 0.5, q1.z} - anchor, q1 - anchor, q0 - anchor, out, scale(bankc(), 0.94));
+                    }
+                    if ((part ? u : 1 - u) < 1e-3) continue;
+                    if (u > 1e-3 && u < 1 - 1e-3) {                                   // the wing's own end
+                        auto E = [&](double off, double y) { V3 r = M + out * off; r.y = y; return r - anchor; }; const double top = M.y + 0.25 * m_clamp((M.y - fm) / 0.5, 0, 1);
+                        face4(mb, E(ABUT_WING, fm - 2.0), E(-0.10, fm - 2.0), E(-0.10, top), E(ABUT_WING, top), along * (part ? 1.0 : -1.0), concS);
+                    }
+                    if (part) { B = M; fb = fm; } else { A = M; fa = fm; }
+                }
                 const double ha = A.y - fa, hb = B.y - fb;
                 double ta = A.y + 0.25 * m_clamp(ha / 0.5, 0, 1), tb = B.y + 0.25 * m_clamp(hb / 0.5, 0, 1);
                 const V3 o = out;                                                     // (one plane: the wall's own)
@@ -8996,7 +9060,7 @@ static void bridge_piers(MeshBuilder& mb, const RouteData& rd, V3 anchor, double
     const Col lsteel = rgb(0.16, 0.17, 0.18);
     for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
-        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN) continue;
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN || i == TRESTLE) continue;
         const Abut& ab = ABUTS[i][0]; const Abut& ab1 = ABUTS[i][1];
         const double sk = m_sqrt(1 + ab.tan * ab.tan);
         double at[8]; int kind[8]; int n = 0;                                    // where each stands along our centre line; 0 a wall pier, 1 a kerb's bent, 2 the middle's
@@ -9627,9 +9691,9 @@ static bool faces_street(double x, double z, double nx, double nz, double len) {
     }
     return false;
 }
-// a building of the scene standing where one of the Evanston line's modelled station houses does (src/ev_stations.cpp)
+// a building of the scene standing where one of the Evanston or Ravenswood lines' modelled station houses does (src/ev_stations.cpp)
 static bool ev_cleared(const World& w, const SceneBuilding& b, const float* pts) {
-    if (LINE != LINE_EVANSTON || b.n <= 0) return false;
+    if (LINE == LINE_MAIN || b.n <= 0) return false;
     double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += pts[i * 2]; z += pts[i * 2 + 1]; }
     return ev_clears(*w.route, *w.scene, x / b.n, z / b.n);
 }
@@ -9850,7 +9914,7 @@ static bool section_step(World& w, SectionWork& j) {
         if (base) {
             build_portal(B, w, idx, anchor);
             rail_abutments(B, rd, anchor, s0);
-            bridge_piers(B, rd, anchor, s0);
+            bridge_piers(B, rd, anchor, s0); build_trestle(B, rd, anchor, s0);
             subway_decks(B, rd, anchor, s0);
             street_abutments(B, w, idx, anchor);
             bridge_works(B, w, idx, anchor);
@@ -10085,7 +10149,7 @@ static void build_tile(World& w, int ti, int tj) {
 // A tile of it is one mesh, made in five steps, one a frame in a run: the buildings a quarter of the tile at a time, then its streets and trees. Up to FAR_PLAIN from the track the buildings have the form that
 // every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far; by the lake, where all are tall, none has it). No street
 // lamps, no cars, no traffic and no lamplight on the ground there. Nothing of it is held or drawn but while the train is within FarCity::about of the place it is seen from.
-const double FAR_PLAIN = 1200.0;
+const double FAR_PLAIN = 1200.0, FAR_PLAIN_OTHER = 800.0;      // (the second in the city about another line, most of which the houses beside the train's own hide)
 const int FAR_STEPS = 5;
 struct FarWork { int cell, step; bool on; MeshBuilder mb; }; static FarWork FARW;
 static int far_city_at(int ti, int tj) { int on = 0; for (int k = 0; k < NFAR_CITY; k++) if (const FarCity* c = FAR_CITY[k]) for (int i = 0; i < c->ncells; i++) if (c->cells[i].ti == ti && c->cells[i].tj == tj) { on |= 1 << k; break; } return on; }      // which areas have the tile, a bit each (0: none)
@@ -10093,15 +10157,15 @@ static int far_first(const FarCell& C, int quarter) { int b = C.bld; for (int k 
 // its streets, for a store's front to be laid on (building_faces_street)
 static void far_segs(const FarCity& F, const FarCell& C) {
     STREET_SEGS.n = 0;
-    for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = F.roads[r]; if (R.kind >= FAR_RAILROAD) continue; const float* q = F.rpts + R.first * 2; for (int i = 0; i + 1 < R.n; i++) STREET_SEGS.push(StreetSeg{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]}); }
+    for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = far_road(F, r); if (R.kind >= FAR_RAILROAD) continue; const float* q = F.rpts + R.first * 2; for (int i = 0; i + 1 < R.n; i++) STREET_SEGS.push(StreetSeg{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]}); }
 }
 static void far_buildings(MeshBuilder& mb, const World& w, const FarCity& F, const FarCell& C, int quarter, V3 anchor, bool close) {
     const RouteData& rd = *w.route; const V3 from = route_frame(rd, F.seen).p; const int b0 = far_first(C, quarter); far_segs(F, C); LEAN = false; building_lean(false); building_sides(F.sides);
     auto faces = building_faces_street; auto floor = building_floor; building_faces_street = faces_street; building_floor = nullptr;      // (no bridge tender's house is among them)
     for (int b = b0; b < b0 + C.nb[quarter]; b++) {
-        const SceneBuilding& B = F.blds[b]; const float* pts = F.bpts + B.first * 2; if (!building_shown(w, B, pts)) continue;
+        const SceneBuilding& B = far_bld(F, b); const float* pts = F.bpts + B.first * 2; if (!building_shown(w, B, pts)) continue;
         double x = 0, z = 0, s, lat; for (int i = 0; i < B.n; i++) { x += pts[i * 2] / B.n; z += pts[i * 2 + 1] / B.n; } route_locate(rd, x, z, s, lat);
-        if (close || !F.plain || m_abs(lat) < FAR_PLAIN) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
+        if (close || !F.plain || m_abs(lat) < (F.bix ? FAR_PLAIN_OTHER : FAR_PLAIN)) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
     }
     building_faces_street = faces; building_floor = floor; building_sides(false);
 }
@@ -10181,8 +10245,8 @@ static void far_step(World& w, FarWork& j) {
         far_buildings(mb, w, F, C, k, P.anchor, false);
         for (int a = 0; a < 3; a++) { P.lo[k][a] = 1e30f; P.hi[k][a] = -1e30f; for (int i = v0; i < mb.v.n; i++) { P.lo[k][a] = (float)m_min(P.lo[k][a], mb.v[i].p[a]); P.hi[k][a] = (float)m_max(P.hi[k][a], mb.v[i].p[a]); } }
     } else {
-        for (int r = C.road; r < C.road + C.nroad; r++) (F.roads[r].kind == FAR_QUAY ? far_quay : F.roads[r].kind == FAR_DECK ? far_deck : far_street)(mb, rd, F.roads[r], F.rpts + F.roads[r].first * 2, P.anchor);
-        for (int t = C.tree; t < C.tree + C.ntree; t++) far_tree(mb, rd, F.trees[t], P.anchor);
+        for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = far_road(F, r); (R.kind == FAR_QUAY ? far_quay : R.kind == FAR_DECK ? far_deck : far_street)(mb, rd, R, F.rpts + R.first * 2, P.anchor); }
+        for (int t = C.tree; t < C.tree + C.ntree; t++) far_tree(mb, rd, far_tree_at(F, t), P.anchor);
     }
     P.count[k] = mb.io.n - P.first[k];
     if (++j.step < FAR_STEPS) return;
@@ -10198,7 +10262,7 @@ static double far_reach(const World& w, const FarCity& F, V3 here, double over) 
     const Quality& Q = quality(); if (w.roam) return m_min(2.2 * Q.farCity, Q.farRadius - 400) + over;
     const V3 f = route_frame(*w.route, F.seen).p; const double x = f.x - here.x, z = f.z - here.z, r = F.about + m_clamp((w.high - 8) * 150, 0.0, 3500.0) + over; return x * x + z * z < r * r ? Q.farCity : -1e9;
 }
-const int FAR_AT_ONCE = 4;         // steps of it a frame, in a run: they are small, 17 buildings each
+const int FAR_AT_ONCE = 4, FAR_BLDS = 120;         // steps of it a frame, in a run: they are small, 30 buildings each; and in a train's run none begun when so many buildings have been made in that frame
 // What of it is wanted about the train, the nearest first: a step of one tile a frame in a run (idle: the frame has built nothing else), a whole tile at a call for `piece`, all of it with maxBuilds 0. The tiles of it still to come.
 static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
     int want = 0, n = 0; double reach[NFAR_CITY], hold[NFAR_CITY]; int own[NFAR_CITY];      // each area's own reach; own: the first of World::far beyond it
@@ -10211,7 +10275,7 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
         if (at < 0 && !FARW.on) return 0;
         if (maxBuilds < 0 || !idle) return want;                 // (they are only counted; or the frame has had its work)
         if (!FARW.on) { FARW.cell = at; FARW.step = 0; FARW.on = true; }
-        if (maxBuilds && !piece) { for (int k = 0; k < FAR_AT_ONCE && FARW.on; k++) far_step(w, FARW); return want; }
+        if (maxBuilds && !piece) { for (int k = 0, made = 0; k < FAR_AT_ONCE && FARW.on && (w.roam || made < FAR_BLDS); k++) { made += FARW.step < 4 ? far_ref(FARW.cell).cell->nb[FARW.step] : 0; far_step(w, FARW); } return want; }
         while (FARW.on) far_step(w, FARW);
         if (piece) return want - 1;
     }

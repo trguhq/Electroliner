@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "1927年製の架線・蓄電池両用機関車。架線のない所では蓄電池で走る。Skokie Valley の区間貨物を担当。",
   "train.453_about": "General Electric 製の50トン凸型機。乗務員からの愛称は「pup（子犬）」。Zion の区間貨物で、貨車数両と車掌車を牽く。",
   "train.cta_about": "4000形のラッシュ時列車。Wilmette から Evanston を通り、その先は急行運転で Loop へ向かい、一周する。",
+  "train.ravenswood_about": "Kimball から Loop へ向かう4000形。六つの踏切と木造の橋を渡り、その先は鋼鉄の高架へ上る。",
   "train.camera_about": "自分の列車はなし。時刻表の列車が走る沿線を、好きな時刻に、歩いても飛んでもどこへでも。",
   "map.starting": "{route} のシミュレーターを起動中…",
   "map.follow": "駅・地図・時刻表はまもなく表示されます",

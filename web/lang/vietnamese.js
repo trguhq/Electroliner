@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Đầu máy đời 1927 chạy bằng cả dây điện trên không lẫn ắc quy: nơi không có dây thì dùng ắc quy. Kéo tàu hàng địa phương Skokie Valley.",
   "train.453_about": "Đầu máy 50 tấn của General Electric, buồng lái ở giữa, được các tổ lái gọi là “pup” (chó con). Kéo tàu hàng dọc đường Zion: vài toa hàng và một toa trưởng tàu.",
   "train.cta_about": "Tàu giờ cao điểm gồm các toa loạt 4000: từ Wilmette qua Evanston, rồi chạy tốc hành vào Loop và đi trọn một vòng.",
+  "train.ravenswood_about": "Các toa loạt 4000 từ Kimball vào Loop: sáu chỗ giao cắt đồng mức và một cầu gỗ, rồi lên kết cấu thép trên cao.",
   "train.camera_about": "Không lái tàu: đi bộ hoặc bay tới bất cứ đâu dọc tuyến, vào bất cứ giờ nào, trong khi các tàu theo bảng giờ vẫn chạy.",
   "map.starting": "Đang khởi động trình mô phỏng trên {route}…",
   "map.follow": "ga, bản đồ và bảng giờ tàu sẽ hiện ra ngay",

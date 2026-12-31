@@ -196,6 +196,8 @@ train.455_about = Контактно-аккумуляторный электро
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50-тонный «щенок», как говорили в бригадах: электровоз General Electric с кабиной посередине. Водит сборный поезд в Zion: несколько вагонов и служебный вагон.
 train.cta_about = Поезд часа пик из вагонов серии 4000: из Wilmette через Evanston, дальше без остановок до кольца Loop и вокруг него.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Вагоны серии 4000 от Kimball до кольца Loop: шесть переездов и деревянная эстакада, а дальше вверх, на стальную конструкцию.
 train.camera_about = Без своего поезда: гуляйте или летайте где угодно вдоль линии в любой час, а поезда ходят по расписанию.
 
 

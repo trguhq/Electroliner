@@ -176,7 +176,7 @@ def read_scene(s):
     return [(int(k), int(f), w, rp[int(a):int(a + n)]) for a, n, w, k, f in r], [(int(t), bp[int(a):int(a + n)]) for a, n, t in b[:, :3]]
 def line_reach(which):
     """our track, and how far out from it the scene's buildings are known there (tools/build_scene.py, reach_of)"""
-    if which == 'evanston': return np.load(os.path.join(ROOT, 'build/line_evanston/route_line.npy'))[:, :2], lambda q, s: np.full(len(q), 650.0)
+    if which != 'howard_dempster': far = json.load(open(os.path.join(ROOT, 'build/line_%s/route_meta.json' % which))).get('reach', 650.0); return np.load(os.path.join(ROOT, 'build/line_%s/route_line.npy' % which))[:, :2], lambda q, s: np.full(len(q), far)
     import air_photos
     h = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))['howard']; return np.load(os.path.join(ROOT, 'build/route_line.npy'))[:, :2], lambda q, s: np.array([air_photos.reach_at(x, h) for x in s])
 def flag_scene(which, write=True, trace=None):

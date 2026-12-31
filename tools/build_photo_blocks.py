@@ -215,10 +215,12 @@ for r_ in _nb.get('rails', []): street.poly(proj(np.array(r_['pts'])), width=r_[
 _bp = np.array([[float(x_), float(z_)] for x_, z_ in re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, \d+\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
 if RAVEN:      # (its own two tracks; and the railroads of the map there, by the ground they take)
     q_ = proj(np.array(view_ground.RAVEN['track'])); q_ = np.vstack([a_ + (b_ - a_) * np.linspace(0, 1, max(2, int(np.hypot(*(b_ - a_)) / 2)))[:, None] for a_, b_ in zip(q_[:-1], q_[1:])]); d_ = np.gradient(q_, axis=0); d_ /= np.hypot(*d_.T)[:, None]; _bp = np.vstack([_bp, q_, q_ + np.column_stack([d_[:, 1], -d_[:, 0]]) * 3.9])
-    seen_ = set()
+    seen_ = set(); LATER_PARKS = {p_['id'] for p_ in json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))['parks']}
     for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build/scene/osm_*.json')) + __import__('glob').glob(os.path.join(ROOT, 'build/ravenswood/osm_*.json'))):
         for e_ in json.load(open(f_))['elements']:
             if e_['type'] == 'way' and e_['id'] not in seen_ and e_.get('tags', {}).get('railway') == 'rail' and 'geometry' in e_ and e_['tags'].get('tunnel', 'no') == 'no': seen_.add(e_['id']); street.poly(proj([(v['lat'], v['lon']) for v in e_['geometry']]), width=11.0)
+            t_ = e_.get('tags', {})                                 # (nor in a park or a cemetery that was there in 1950: courts and paths read as roofs)
+            if e_['type'] == 'way' and e_['id'] not in seen_ and e_['id'] not in LATER_PARKS and (t_.get('leisure') == 'park' or t_.get('landuse') == 'cemetery') and len(e_.get('geometry', ())) > 3: seen_.add(e_['id']); street.poly(proj([(v['lat'], v['lon']) for v in e_['geometry']]))
 ttree = cKDTree(np.vstack([line, _bp]))
 print('standing: %d dated buildings to take the kind from; streets: %d pieces%s' % (len(kept), len(streets), '; hidden for the test: %d' % len(hidden) if HOLDOUT else ''), flush=True)
 
