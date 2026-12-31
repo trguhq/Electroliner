@@ -10667,7 +10667,9 @@ static void rails_crossings(MeshBuilder& mb, const World& w, int c, V3 anchor) {
         for (int s = 0; s < 3; s++) { const V3 a = at(-1, L[s], s == 0), b = at(1, L[s], s == 0), d = at(1, L[s + 1], s == 2), e = at(-1, L[s + 1], s == 2); mb.quad(a, b, d, e, road, false, true); mb.quad(a, e, e + dn, a + dn, side, false, true); mb.quad(b, d, d + dn, b + dn, side, false, true); }
     }
 }
-static void rails_free(World& w) { mesh_free(w.railFar); w.railMade = false; for (int c = 0; c < w.nrail; c++) { mesh_free(w.rail[c].near); w.rail[c].built = false; } }
+struct RailWork { int cell = -1, share, of; MeshBuilder mb; }; static RailWork RAILW;      // the square that is being built near the eye, a share of it a frame
+static void rails_drop() { if (RAILW.cell >= 0) { RAILW.mb.clear(); RAILW.cell = -1; } }
+static void rails_free(World& w) { rails_drop(); mesh_free(w.railFar); w.railMade = false; for (int c = 0; c < w.nrail; c++) { mesh_free(w.rail[c].near); w.rail[c].built = false; } }
 static void rails_make(World& w) {                               // all of it, plainly
     MeshBuilder mb; w.railMade = true; if (!w.nrail) return;
     for (int c = 0; c < w.nrail; c++) {
@@ -10676,15 +10678,19 @@ static void rails_make(World& w) {                               // all of it, p
     }
     w.railFar = mb.finish();
 }
-// A square of it near the eye: the routine that draws every section's side tracks (build_branches) draws it, with the list of side tracks put aside for this one while it does.
-static void rails_near(World& w, int c) {
-    const SceneRail* rails = BRANCH_RAILS; const short* sec = BRANCH_SEC; int* chain = CHAIN_OF; const int n = NBRANCH_RAILS; const bool lean = LEAN; MeshBuilder mb, nb, fb;
+// A square of it near the eye: the routine that draws every section's side tracks (build_branches) draws it, with the list of side tracks put aside for this one while it does. The next share of it (RAIL_SHARE pieces of track; the
+// stands at its switches come with the first), or with `whole` all of it. True: it is there.
+const int RAIL_SHARE = 45;
+static bool rails_near(World& w, int c, bool whole) {
+    RailWork& j = RAILW; if (j.cell != c) { rails_drop(); int n = 0; for (int i = 0; i < OTHER_RAIL.n; i++) n += OTHER_RAIL.rails[i].sec == RAIL_SEC + c && OTHER_RAIL.rails[i].next >= 0; j.cell = c; j.share = 0; j.of = n <= RAIL_SHARE ? 1 : 2 + n / RAIL_SHARE; }
+    const SceneRail* rails = BRANCH_RAILS; const short* sec = BRANCH_SEC; int* chain = CHAIN_OF; const int n = NBRANCH_RAILS; const bool lean = LEAN; MeshBuilder nb, fb;
     BRANCH_RAILS = OTHER_RAIL.rails; NBRANCH_RAILS = OTHER_RAIL.n; BRANCH_SEC = nullptr; CHAIN_OF = OTHER_CHAIN; RAILS_AWAY = true; LEAN = false;
-    tracks_near_build(w, RAIL_SEC + c); build_branches(mb, nb, fb, w, RAIL_SEC + c, w.rail[c].anchor, 0, 1);
+    tracks_near_build(w, RAIL_SEC + c); do build_branches(j.mb, nb, fb, w, RAIL_SEC + c, w.rail[c].anchor, j.share, j.of); while (++j.share < j.of && whole);
     BRANCH_RAILS = rails; NBRANCH_RAILS = n; BRANCH_SEC = sec; CHAIN_OF = chain; RAILS_AWAY = false; LEAN = lean;
     if (WORK.on) tracks_near_build(w, WORK.idx);                 // (a section in the making has the tracks about it gathered)
-    rails_crossings(mb, w, c, w.rail[c].anchor);
-    w.rail[c].near = mb.finish(); w.rail[c].built = true; nb.v.release(); nb.io.release(); nb.ib.release(); fb.v.release(); fb.io.release(); fb.ib.release();
+    nb.v.release(); nb.io.release(); nb.ib.release(); fb.v.release(); fb.io.release(); fb.ib.release();
+    if (j.share < j.of) return false;
+    rails_crossings(j.mb, w, c, w.rail[c].anchor); w.rail[c].near = j.mb.finish(); w.rail[c].built = true; j.cell = -1; return true;
 }
 const double RAIL_NEAR = 300.0, RAIL_KEEP = 380.0;
 int world_rails_eye(World& w, V3 eye, int maxBuilds) {
@@ -10693,10 +10699,11 @@ int world_rails_eye(World& w, V3 eye, int maxBuilds) {
         int at = -1; double best = RAIL_NEAR;
         for (int c = 0; c < w.nrail; c++) {
             RailPart& P = w.rail[c]; const double d = length(V3{m_max(m_max(P.lo[0] - eye.x, eye.x - P.hi[0]), 0.0), m_max(m_max(P.lo[1] - eye.y, eye.y - P.hi[1]), 0.0), m_max(m_max(P.lo[2] - eye.z, eye.z - P.hi[2]), 0.0)});
-            if (P.built) { if (d > RAIL_KEEP) { mesh_free(P.near); P.built = false; } } else if (d < best) { best = d; at = c; }
+            if (P.built) { if (d > RAIL_KEEP) { mesh_free(P.near); P.built = false; } } else if (d < RAIL_NEAR && c == RAILW.cell) { best = -1; at = c; } else if (d < best) { best = d; at = c; }      // (the one begun is made to its end)
         }
+        if (at < 0) rails_drop();
         if (at < 0 || (maxBuilds && builds >= maxBuilds)) return builds;
-        rails_near(w, at);
+        rails_near(w, at, !maxBuilds);
     }
 }
 // (the tools' audit of the water: world.h)
