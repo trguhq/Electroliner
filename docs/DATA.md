@@ -3251,9 +3251,11 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   structure clad in wood panelling, with an enclosed corridor leading from the rear to the stairs up to the platform" (Foster,
   1957); Noyes's under the viaduct north of the street (1959). Each with its name over the door, a lamp, a telephone booth
   before it; the 1931 island canopy, a stair house, the North Shore's side platform.
-- **Isabella Street** is not modelled: the stand-in platforms there straddle the street's grade crossing, and the frame house
-  of about 1926 stood "atop of the south end of the southbound platform near the street", which needs the station's place in
-  the scene settled first.
+- **Isabella Street** is not modelled: the station's place in the scene is the street's grade crossing itself, and the frame house
+  of about 1926 stood "atop of the south end of the southbound platform near the street", so north of it. The stand-in
+  platforms are parted at the street, and the stand-in houses stand north of it (31 December 2026; until then both lay across
+  the roadway). A rule for every stand-in platform that a street crosses on the level (`sidePlatform`, `src/sim.cpp`); no other
+  station of either branch line comes under it, and no other house of theirs stands on a roadway.
 - **The bridges.** The model's bridges over the houses carry the rails 5.6 m over the street at South Boulevard and 4.9 m at
   Central, where the street is drawn 0.75 m over the ground under the bridge (the girder there is posted 13 ft 9 in, about 5.7 m
   rail to street in fact), and their girders reach 2.0 m under the rails. The houses' walls rise to a metre under the rails, the
