@@ -3273,6 +3273,40 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   wings still flat-roofed in 1950 (the roof was later carried over them; no date found), Central's auxiliary exit drawn in the
   bridge's north abutment (it stood under steel north of the street, which the model's bridge does not reach).
 
+## The Ravenswood line's stations as they stood in June 1950 (31 December 2026; not yet published)
+
+`data/ravenswood_1950.json` has the twelve stations from Clark Junction to Kimball and Lawrence Avenues (Ravenswood, closed on
+1 August 1949, among them), the level crossings, the river bridge, the terminal and its yard, the tracks and the services: places
+in latitude and longitude, sizes in metres, the sources with each; what is not documented is marked `"assumed"`, with a why.
+Sources: the pages of the line and its stations on chicago-l.org (Graham Garfield); the CTA's track book of about 1950 with its
+yard sheet of 20 October 1949, its service pamphlets of 1949 and 1950 and its list of cars of 15 March 1951 (irm-cta.org); the ISGS
+air photograph of Cook County of 1938-39 and the county's lidar surface of 2022; OpenStreetMap.
+
+**How they are drawn.** `tools/l_stations.py` makes the table `src/gen/l_stations.cpp` from the record; run it after any change of
+the record. `src/ev_stations.cpp` finds a station's row by its place (within 90 m), whatever the scene calls it, and draws it with the
+Evanston line's parts, which take their measures from the row:
+
+- the brick house of 1907 at street level under the tracks (Southport, Paulina, Addison, Irving Park, Montrose, Ravenswood, Damen):
+  `brick1910`, Davis Street's, 7.6 m square, three bays wide, its trim of the same brick, a hood over the door, gooseneck lamps;
+- Western Avenue's terra cotta house of the late 1920s: `south_blvd`, with Central Street's shops either side of the entrance;
+- the small wooden house on the platform's street end (Rockwell, Francisco): `wood1931`, Foster's and Noyes's, in white clapboard;
+- the stucco bungalow (Kedzie) and the house of two gabled wings at the corner (Kimball): `bungalow`, which was `linden`;
+- the canopies: over side platforms `nsl_platform`'s roof and arms, arched, with a latticed girder along its columns; between the
+  tracks `linden_canopy`. The platforms are sim.cpp's own, with their ends where the row has them. A closed station has no lamps, and
+  its windows stay dark.
+
+No column of the steel structure stands in a house under it (`ev_no_column`), and a building of the scene that stands where a house
+does is left out (`ev_clears`). Dempster Street's stand-in house and car lot are not set at the end of a line whose last station
+comes from the record (Kimball). The Evanston line's stations are as before: the meshes of its houses and platforms, summer and winter,
+and thirteen pictures of them were compared with those made before the change, and none differs.
+
+**ASSUMED**: that the closed Ravenswood station still stood in June 1950 (the track book draws its platforms; no date of its
+demolition was found) and where along the block its house was; the place of Southport's canopy (its platform's ends are good to 10 m);
+the places of the stairs; the size and the front of Western's house (no photograph of it was found); the size of Kedzie's house and
+the length of its platform; the south end of Kimball's platform and canopy (good to 10 m), its tower's place and its shop's length and
+height; hand-worked gates and gatemen at Rockwell Street, Francisco, Sacramento and Albany Avenues (documented at Kedzie and Spaulding
+Avenues); the intervals in the evening, on Sundays and at night, the time from Kimball to the Loop and the number of cars.
+
 ## Landmarks along the Evanston line (0.2.46)
 
 Five landmarks seen from the Evanston 'L', modelled as they stood in June 1950 by `src/evanston.cpp`
