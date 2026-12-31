@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Vesistöt",
   "set.simulation": "Simulaatio",
   "set.traffic": "'L'-junien määrä",
-  "set.advanced": "Edistyneet hallintalaitteet",
+  "set.advanced": "Realistinen junan ohjaus",
   "set.traffic_low": "Vähäinen",
   "set.traffic_medium": "Kohtalainen",
   "set.traffic_real": "Realistinen",

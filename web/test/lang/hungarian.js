@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Vizek",
   "set.simulation": "Szimuláció",
   "set.traffic": "Az 'L' vonatforgalma",
-  "set.advanced": "Haladó kezelés",
+  "set.advanced": "Valósághű vonatvezetés",
   "set.traffic_low": "Gyér",
   "set.traffic_medium": "Közepes",
   "set.traffic_real": "Valósághű",

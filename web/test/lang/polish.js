@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Wody",
   "set.simulation": "Symulacja",
   "set.traffic": "Ruch pociągów „L”",
-  "set.advanced": "Sterowanie zaawansowane",
+  "set.advanced": "Realistyczne sterowanie pociągiem",
   "set.traffic_low": "Mały",
   "set.traffic_medium": "Średni",
   "set.traffic_real": "Realistyczny",

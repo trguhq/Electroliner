@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Водойми",
   "set.simulation": "Симуляція",
   "set.traffic": "Рух поїздів «L»",
-  "set.advanced": "Розширене керування",
+  "set.advanced": "Реалістичне керування поїздом",
   "set.traffic_low": "Слабкий",
   "set.traffic_medium": "Середній",
   "set.traffic_real": "Реалістичний",

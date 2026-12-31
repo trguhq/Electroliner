@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Laghi e fiumi",
   "set.simulation": "Simulazione",
   "set.traffic": "Traffico della 'L'",
-  "set.advanced": "Comandi avanzati",
+  "set.advanced": "Comandi realistici del treno",
   "set.traffic_low": "Basso",
   "set.traffic_medium": "Medio",
   "set.traffic_real": "Realistico",
