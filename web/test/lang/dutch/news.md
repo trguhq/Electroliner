@@ -1,3 +1,7 @@
+# 31 december 2026
+
+* schermafbeelding
+
 # 30 december 2026
 
 Vanaf versie 0.3.44:

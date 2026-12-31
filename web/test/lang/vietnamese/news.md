@@ -1,3 +1,7 @@
+# Ngày 31 tháng 12 năm 2026
+
+* chụp màn hình
+
 # Ngày 30 tháng 12 năm 2026
 
 Từ phiên bản 0.3.44:

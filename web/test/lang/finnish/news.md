@@ -1,3 +1,7 @@
+# 31. joulukuuta 2026
+
+* kuvakaappaus
+
 # 30. joulukuuta 2026
 
 Versiosta 0.3.44 alkaen:

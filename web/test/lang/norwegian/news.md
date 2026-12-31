@@ -1,3 +1,7 @@
+# 31. desember 2026
+
+* skjermbilde
+
 # 30. desember 2026
 
 Fra og med versjon 0.3.44:
