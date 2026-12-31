@@ -1,6 +1,8 @@
 # 31 dicembre 2026
 
 * schermata
+* completate altre aree visibili in lontananza
+* parco divertimenti Riverside in lontananza
 
 # 30 dicembre 2026
 

@@ -1,6 +1,8 @@
 # 31 décembre 2026
 
 * capture d’écran
+* d'autres zones visibles au loin ont été complétées
+* parc d'attractions Riverside au loin
 
 # 30 décembre 2026
 

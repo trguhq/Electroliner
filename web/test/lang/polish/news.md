@@ -1,6 +1,8 @@
 # 31 grudnia 2026
 
 * zrzut ekranu
+* uzupełniono kolejne obszary widoczne w oddali
+* park rozrywki Riverside w oddali
 
 # 30 grudnia 2026
 

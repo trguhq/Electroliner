@@ -121,6 +121,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       // colour in their warm light, a little under a lit window; not a lamp's glare, which turned white stone to a glowing cut-out
       bool flood = abs(aColor.a - 150.0 / 255.0) < 0.5 / 255.0 && max(col.r, max(col.g, col.b)) >= 0.25;
       if (flood) glow = col * 0.66 * vec3(1.0, 0.90, 0.74) + vec3(0.03, 0.025, 0.015);
+      if (surf) burns *= 1.0 - max(aNormal.w * 127.0 - 64.0, 0.0) / 16.0;     // how much of its lamp's light a lamplit surface has: a floodlight fading up a wall (src/gfx.h, LIT_PARTS)
       lamp *= burns;
       vColor = vec4(mix(lit, glow, lamp), aColor.a);
       vLamp = surf ? 0.0 : flood ? 0.5 * lamp : lamp;

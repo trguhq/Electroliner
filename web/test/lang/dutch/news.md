@@ -1,6 +1,8 @@
 # 31 december 2026
 
 * schermafbeelding
+* meer gebieden die in de verte zichtbaar zijn ingevuld
+* pretpark Riverside in de verte
 
 # 30 december 2026
 
