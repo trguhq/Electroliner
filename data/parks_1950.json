@@ -2,6 +2,13 @@
 "note": "Parks of today's map that were not there in 1950, by the air photographs of 1938 (Cook County), 1946 (Lake County), 1956 (Kenosha and Racine Counties) and 1951 (Milwaukee), and what those show in their place, traced by eye: streets the parks closed, buildings that stood there (stand-ins, to the outlines on the photograph), and yards. clear: ground on which the photograph shows none of the stand-in houses set there earlier, or something traced here in their place. lawns: private grounds, kept as lawn and trees. woods: ground with trees, one to so many square metres. ways_out: ways of the map a restored street takes the place of. See docs/DATA.md, 0.2.95.",
 "parks": [
 {
+"id": 27876231,
+"name": "Horner (Henry) Park",
+"mi": 14.4,
+"was": "a clay pit",
+"photo": 1938
+},
+{
 "id": 1044561856,
 "name": "",
 "mi": 0.26,

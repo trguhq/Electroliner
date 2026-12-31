@@ -16084,3 +16084,24 @@ The owner, with a picture at dusk from over Lake View toward the Loop: "many bui
 
 - Lit windows carry farther, as before (a lamp's haze is 0.45 of its distance). By day landmarks are drawn to 40 km instead of 32, where a hundredth of their contrast is left; after dark to 55 as before (`SKYLINE_REACH`, `src/skyline.h`).
 - On 23 December the owner had wanted the haze left as it was, for one dark building at 35.8 mi; the near haze is as it was.
+
+## Streets and trees out to where the houses stand (31 December 2026)
+
+The project owner: "some of the area that already has buildings needs roads and trees". Across a cemetery or a large park (`open_spans` in `tools/build_scene.py`) the houses go out to
+1,500 m on that side of the line, but the streets ended at 1,000 m (`ROAD_REACH`) everywhere, and with them the trees along the streets. So some 9,000 houses in 21 places stood on bare
+grass: west of Graceland Cemetery and of Wilson Avenue, south of Oakton Street, in Kenosha, Racine, Cudahy and Milwaukee.
+
+There the streets now go as far as the houses (`in_open`): 1,273 pieces, 142 km, wherever a house stands within 60 m or between two such, and some 9,300 trees with them. They are streets of the
+map like the others and pass the same tests for 1950. Nothing else changes by them: no traffic runs there, no crossing with signs or signals is made, and the first 1,000 m are as they were. The
+blocks by the lake stay without streets and trees, the owner's word of the same day ("Leave them bare").
+
+And no tree stands inside a building any more, wherever along the line: only the corners and the middles of the walls had been asked about, and trees grew up through the roofs of the larger houses.
+
+Milwaukee's valley (`VALLEY_STRIP`) is taken on the main line alone: on the Evanston line its 1,190 houses had stood in the last section's list, sixty-five miles from any train.
+
+## Parks on the start screen's maps (31 December 2026)
+
+`tools/build_maps.py` draws the scene's parks, cemeteries and playing fields green, and Riverview's ground, which lies beyond the scene, out of its landmark's record (`grounds` in
+`data/prominent.json`); the owner: "and no riverside park in the map". The scene hands them over in `build/scene_map.json` (`areas`), and the streets and houses of the city beyond the two bends
+with them (`far_roads`, `far_blds`), so that the map shows what the game has. A line that parts from the main line short of Howard shows all of the main line's city. Horner Park, laid out in the
+1950s on an old clay pit, is on the list of later parks (`data/parks_1950.json`).

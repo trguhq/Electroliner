@@ -943,6 +943,25 @@ def off_upper(p_, name_, covered_, width_):                          # a tunnel 
     return out_
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
+# Across a cemetery or a large park the view runs on to whatever stands beyond it: there the
+# buildings are taken out to OPEN_REACH on that side of the line.
+OPEN_REACH = 1500.0
+open_spans = []                                # (s0, s1, side) of each large open area
+for kind, p in areas + _P50_VIEW:              # (where a park of after 1950 lies the ground was as open, or nothing nearer is shown on it)
+    if kind == 2 or poly_area_(p) < 4e4: continue
+    ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
+    side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
+    if pd_.min() < 600: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))
+# Their streets go as far as they do (31 December 2026; the project owner: "some of the area that already has buildings needs roads and trees"): until 0.3.48 the streets ended at ROAD_REACH, and the houses
+# beyond stood on bare ground, some 9,000 of them. Those that no house stands by are taken out again when the buildings are known (further down). No traffic and no crossing is made of them.
+def in_open(pts):
+    """does each place lie beyond the streets' reach, on the open side of such a stretch and within the buildings' reach there"""
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    if LINE: return out
+    s_, d_ = locate(pts); k_ = np.minimum((s_ / STEP).astype(int), len(line) - 1); r_ = pts - line[k_]; side_ = np.sign(r_[:, 0] * -tan_[k_, 1] + r_[:, 1] * tan_[k_, 0])
+    for a_, b_, sd_ in open_spans: out |= (a_ <= s_) & (s_ <= b_) & (sd_ == side_)
+    return out & (d_ > ROAD_REACH) & (d_ < OPEN_REACH + 60.0)
+_open_ends = set()      # the ends of the pieces taken for the open stretches alone
 _new_pieces = {}        # id(points): points, the road pieces of the ways restored, moved or made for the bridges over water
 _tongue = {}
 _whole = {}; _way_pts = {}       # each road piece's whole way, and each way's points and name: the pruning below judges a road by its whole length
@@ -963,14 +982,15 @@ for w in list(ways.values()) + _ghosts:
     if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and w['id'] > 0 and w['id'] not in GRANT_PARK['ways_kept'] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
-    if d.min() > ROAD_REACH and not in_strip(w['xz']).any(): continue
+    _far_way = d.min() > ROAD_REACH and not in_strip(w['xz']).any()      # (a street of the open stretches only)
+    if _far_way and not in_open(w['xz']).any(): continue
     if (149440 < np.median(s) < 150340 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
             and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
     if t.get('width_1950'): width = float(t['width_1950'])
     flags = 1 if t.get('bridge') not in (None, 'no') else 2 if t.get('tunnel') not in (None, 'no') else 0
-    if not ghost: road_ways.append((w, kind, width))
+    if not ghost and not _far_way: road_ways.append((w, kind, width))
     _wk = _ghost_of.get(id(w), id(w))                                  # (a way as it was before it was moved stands for the way itself)
     if _wk in (_absorbed0 if ghost else _absorbed): continue           # part of a longer bridge, drawn with it
     if not ghost: width = _bridge_w.get(id(w), width)                  # (a deck drawn for the pair of them)
@@ -987,7 +1007,7 @@ for w in list(ways.values()) + _ghosts:
         if flags == 2 and not ghost: pieces = [q_ for p_ in pieces for q_ in off_upper(p_, t.get('name') or hw, t.get('tunnel') == 'covered', width)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
-        if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
+        if pd[0] > ROAD_REACH + 100 and not in_strip(p).any() and not in_open(p).any(): continue
         if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
         if ghost: _road_was.append((p, width, kind, flags, t.get('name'))); continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
@@ -1019,6 +1039,7 @@ for w in list(ways.values()) + _ghosts:
             _u = (p[-1] - p[0]) / max(np.linalg.norm(p[-1] - p[0]), 1e-6)
             if abs(float(_u @ tan_[min(int(ps[0] / STEP), len(tan_) - 1)])) > 0.8: fl_ |= 4; with_track += 1
         roads.append((sec_of(ps[0]), kind, fl_, width, p)); _whole[id(p)] = id(w)
+        if _far_way: _open_ends |= {tuple(np.round(q_, 1)) for q_ in p[[0, -1], :2]}
         if d.min() > ROAD_REACH or pd[0] > ROAD_REACH + 100: _tongue[id(p)] = p      # (taken only because it lies in one of VIEW_STRIPS or in the city beyond the two bends)
         if id(w) in _road_new: _new_pieces[id(p)] = p                  # (road bridges over water: a piece that was not drawn so before)
     if not ghost: _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
@@ -1635,15 +1656,6 @@ def overlaps_landmark(p):
         if inside(p, np.array([[bx0, bz0], [bx1, bz0], [bx1, bz1], [bx0, bz1]])).any(): return True
     return False
 _n_overlap = 0
-# Across a cemetery or a large park the view runs on to whatever stands beyond it: there the
-# buildings are taken out to OPEN_REACH on that side of the line.
-OPEN_REACH = 1500.0
-open_spans = []                                # (s0, s1, side) of each large open area
-for kind, p in areas + _P50_VIEW:              # (where a park of after 1950 lies the ground was as open, or nothing nearer is shown on it)
-    if kind == 2 or poly_area_(p) < 4e4: continue
-    ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
-    side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
-    if pd_.min() < 600: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))
 # Where the 'L' turns a right angle (north along Sedgwick, west along North Avenue, north again up
 # Sheffield: 7.9 to 9.3 miles) the view ahead runs straight out of a strip only 520 m wide, and its
 # edge showed from the train. There buildings are taken 1000 m out. tools/air_photos.py has the same.
@@ -1665,8 +1677,10 @@ def reach_of(c, s):
     if in_strip(c)[0] or in_valley(c): return 1e9
     return near_reach(c, s)
 def in_valley(c_, v_=[np.array(proj(*VALLEY_STRIP[0])), np.array(proj(*VALLEY_STRIP[1]))]):
+    if LINE: return False      # (Milwaukee's valley is the main line's: on another line its 1,190 houses stood in the last section's list, 65 miles off)
     d_ = v_[1] - v_[0]; t_ = np.clip(((np.asarray(c_, float) - v_[0]) @ d_) / (d_ @ d_), 0, 1); return bool(np.linalg.norm(np.asarray(c_, float) - (v_[0] + t_ * d_)) < VALLEY_STRIP[2])
 def in_valleys(pts, v_=[np.array(proj(*VALLEY_STRIP[0])), np.array(proj(*VALLEY_STRIP[1]))]):      # the same for many places at once
+    if LINE: return np.zeros(len(pts), bool)
     d_ = v_[1] - v_[0]; t_ = np.clip(((pts - v_[0]) @ d_) / (d_ @ d_), 0, 1); return np.linalg.norm(pts - (v_[0] + t_[:, None] * d_), axis=1) < VALLEY_STRIP[2]
 def far_ground(c, s, d): return bool(in_wedge(c)[0]) and d > near_reach(c, s)      # is a place in the city beyond the two bends, farther off than anything stands elsewhere? (tools/view_ground.py)
 def near_reach(c, s):                                                # (the reach without the strips)
@@ -2804,6 +2818,16 @@ def built_up(pts, reach): return bcen.dist(pts) < reach
 # (the yellow octagon of before 1954), on both where two of a class meet without one through.
 # ASSUMED rules, after period practice; none on our track, on bridges or at a grade crossing.
 _bc_tree = cKDTree(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]))
+# The streets of the open stretches beyond ROAD_REACH (in_open): kept where a house stands within 60 m, and between two that are kept
+_op = [i_ for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and not in_strip(np.asarray(r_[4])[:, :2]).any()] if not LINE else []
+if _op:
+    _om = np.array([np.asarray(roads[i_][4], float)[:, :2].mean(0) for i_ in _op]); _of = (locate(_om)[1] > ROAD_REACH + 100) & in_open(_om); _op = [i_ for i_, f_ in zip(_op, _of) if f_ or all(tuple(np.round(q_, 1)) in _open_ends for q_ in np.asarray(roads[i_][4], float)[[0, -1], :2])]
+if _op:
+    _ok = {i_ for i_ in _op if (_bc_tree.query(_dense(roads[i_][4], 20.0))[0] < 60.0).any()}; _ends = lambda i_: np.asarray(roads[i_][4], float)[[0, -1], :2]
+    for _ in range(3):
+        _oe = cKDTree(np.vstack([_ends(i_) for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and (i_ in _ok or i_ not in set(_op))])); _ok |= {i_ for i_ in _op if i_ not in _ok and (_oe.query(_ends(i_))[0] < 1.0).all()}
+    _gone = set(_op) - _ok; print('streets beyond %d m for the houses across an open stretch: %d pieces, %.0f km (%d with no house by them left out)' % (ROAD_REACH, len(_ok), sum(np.linalg.norm(np.diff(roads[i_][4], axis=0), axis=1).sum() for i_ in _ok) / 1000, len(_gone)))
+    roads = [r_ for i_, r_ in enumerate(roads) if i_ not in _gone]
 _rp_all = cKDTree(np.vstack([np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(r[4][:-1], r[4][1:]) for t_ in (0, 0.5)] + [r[4][-1]]) for r in roads if r[1] <= 3]))
 # (road bridges over water) the streets as they were before the bridges' ways were restored or moved: an intersection that
 # is one only because of those is still made, but the trees are chosen as if it were not (and cleared from it afterwards)
@@ -2998,7 +3022,7 @@ if trees:                                  # nor on the beach or the lake of 195
 if trees and L_BARE:                         # nor on ground kept bare about a landmark (tools/districts_1950.py, lots)
     _tg = _in_polys(L_BARE, np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept off bare ground: %d' % int(_tg.sum()))
 if trees and not LINE:                       # nor, about the two bends and in the city beyond them, inside a building or on a roadway (a yard's trees keep clear of walls, not of what lies within them, and a street's of its own roadway, not of the one it crosses)
-    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _ts, _td = locate(_tc); _tk = np.flatnonzero(in_wedge(_tc) | (_ts >= 11900.0) & (_ts <= 15300.0) & (_td <= 1000.0)); _to = set()
+    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _ts, _td = locate(_tc); _tk = np.flatnonzero(in_wedge(_tc) | (_ts >= 11900.0) & (_ts <= 15300.0) & (_td <= 1000.0) | (_td > ROAD_REACH - 20.0)); _to = set()
     if len(_tk):
         _x0, _x1 = _tc[_tk].min(0) - 60, _tc[_tk].max(0) + 60; _tb = [b_[7] for b_ in blds if (b_[7].max(0) > _x0).all() and (b_[7].min(0) < _x1).all()]; _tlo, _thi = np.array([q_.min(0) for q_ in _tb]), np.array([q_.max(0) for q_ in _tb])
         _tr = [(np.asarray(r_[4], float), r_[3] / 2) for r_ in roads if r_[1] <= 3 and len(r_[4]) >= 2 and (np.max(r_[4], axis=0) > _x0).all() and (np.min(r_[4], axis=0) < _x1).all()]; _ta, _tz, _tw = np.vstack([q_[:-1] for q_, _ in _tr]), np.vstack([q_[1:] for q_, _ in _tr]), np.concatenate([np.full(len(q_) - 1, w_) for q_, w_ in _tr]); _tv = _tz - _ta; _tl = np.maximum((_tv * _tv).sum(1), 1e-6)
@@ -3011,6 +3035,11 @@ if trees and not LINE:                       # nor, about the two bends and in t
             f_ = np.clip(((c_ - _ta[k_]) * _tv[k_]).sum(1) / _tl[k_], 0, 1)
             if (np.hypot(*(c_ - _ta[k_] - f_[:, None] * _tv[k_]).T) < _tw[k_]).any(): _to.add(int(i_))
     trees = [t_ for i_, t_ in enumerate(trees) if i_ not in _to]; print('trees kept out of the houses and off the roadways about the two bends and beyond them: %d of %d' % (len(_to), len(_tk)))
+if trees:                                    # nor inside a building, wherever along the line: of the walls only the corners and the middles were asked about above, and trees grew up through the roofs of the larger houses
+    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _bm = np.array([b_[7].mean(0) for b_ in blds]); _br = np.array([np.linalg.norm(b_[7] - m_, axis=1).max() for b_, m_ in zip(blds, _bm)]); _to = set()
+    for b_, q_ in zip(blds, cKDTree(_tc).query_ball_point(_bm, _br)):
+        if q_: q_ = np.array(q_); _to |= set(q_[inside(b_[7], _tc[q_])].tolist())
+    trees = [t_ for i_, t_ in enumerate(trees) if i_ not in _to]; print('trees that stood inside a building left out: %d' % len(_to))
 if trees and _LANE_AT:                       # nor in a lane at the backs of the lots
     _tg = cKDTree(np.vstack(_LANE_AT)).query(np.array([[t_[1], t_[2]] for t_ in trees]))[0] < 2.7; trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept out of the lanes about the two bends: %d' % int(_tg.sum()))
 if trees and _GLASS:
@@ -4307,6 +4336,9 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
            # tools/cera_tracks.py; and where the middle of a timetable's train stands at a station placed from its record, northbound and southbound, for tools/build_timetable.py
            'platforms': [(lambda e_: [round(e_[0], 1), round(e_[1], 1)] if e_ and s > HOWARD else None)(station_extent(s, k, n)) for s, k, n in stations],
            'stops': {n: _S50.stops(r) for n, r in STATION_REC.items() if _S50.stops(r)},
+           'far_roads': [[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in np.asarray(r[4], float)[:, :2]]] for r in (_fc[1] if not LINE else []) if r[1] <= 3],      # (the city beyond the two bends, set apart above: for the maps)
+           'far_blds': [[[round(float(x), 1), round(float(z), 1)] for x, z in b[7]] for b in (_fc[0] if not LINE else [])],
+           'areas': [[int(a_[0]), [[round(float(x), 1), round(float(z), 1)] for x, z in a_[1]]] for a_ in areas],      # (kind 0 a cemetery, 1 a park, 2 a pond, 3 a yard, 4 a playing field)
            'origin': [meta['lat0'], meta['lon0']]},
           open(os.path.join(LDIR, 'scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))

@@ -21,11 +21,13 @@ LINE = os.environ.get('LINE', '')
 LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
 SUF = '_' + LINE if LINE else ''
 sm = json.load(open(os.path.join(LDIR, 'scene_map.json')))
-if LINE:      # the main line's streets and buildings before the line leaves it (the line's own scene has only those beyond)
+def with_far(m): m['blds'] = m['blds'] + m.pop('far_blds', []); m['roads'] = m['roads'] + m.pop('far_roads', []); return m      # (with the city beyond the two bends, which the scene has apart)
+with_far(sm)
+if LINE:      # the main line's streets and buildings before the line leaves it (the line's own scene has only those beyond; all of them for one that parts from it short of Howard, whose trains see them too: src/line.h)
     import numpy as np
     from scipy.spatial import cKDTree
-    msm = json.load(open(os.path.join(ROOT, 'build/scene_map.json'))); SPLIT_S = json.load(open(os.path.join(LDIR, 'route_meta.json')))['s0']
-    _mt = cKDTree(np.array(msm['line'])); _before = lambda pts: _mt.query(np.mean(np.array(pts, float), axis=0))[1] * msm['step'] < SPLIT_S
+    msm = with_far(json.load(open(os.path.join(ROOT, 'build/scene_map.json')))); SPLIT_S = json.load(open(os.path.join(LDIR, 'route_meta.json')))['s0']
+    _mt = cKDTree(np.array(msm['line'])); _before = lambda pts: SPLIT_S < 25000 or _mt.query(np.mean(np.array(pts, float), axis=0))[1] * msm['step'] < SPLIT_S
     sm['blds'] = [b for b in msm['blds'] if _before(b)] + sm['blds']
     sm['roads'] = [r for r in msm['roads'] if _before(r[2])] + sm['roads']
 LAND, WATER, STREET, MAIN, BLOCK, RAIL, FAINT = (236, 230, 214), (168, 198, 212), (252, 250, 244), (214, 204, 180), (196, 184, 160), (120, 40, 30), (150, 140, 120)
@@ -33,6 +35,7 @@ LAND, WATER, STREET, MAIN, BLOCK, RAIL, FAINT = (236, 230, 214), (168, 198, 212)
 # trains went (some 4.8 miles south of Roosevelt Road, for the 'L' trains), and the owner asked (24 December 2026) that only
 # the route actually in play be red: the page paints that over the bitmap, from the 'track' lists in maps.json.
 TRACK = (96, 88, 74)
+PARK = (206, 217, 182)
 
 # ---------------------------------------------------------------- the stretch built
 line = sm['line']; step = sm['step']
@@ -44,6 +47,22 @@ def px(p): return ((p[0] - x0) / M, (p[1] - z0) / M)
 im = Image.new('RGB', (W * 2, H * 2), LAND); d = ImageDraw.Draw(im)       # drawn double size, then reduced, for smooth lines
 def poly(pts, col, width):
     d.line([(x * 2, y * 2) for x, y in map(px, pts)], fill=col, width=max(1, int(width * 2)), joint='curve')
+# The parks, cemeteries and playing fields, green under the streets: the scene's own, and Riverview's ground, which stands beyond the scene, out of its landmark's record (data/prominent.json, "grounds"; the
+# project owner, 31 December 2026: "no riverside park in the map"). Those with a name board in the picture (src/gen/placards.cpp: a park or cemetery of some size) are named; the page leaves out a name far wider than its park, but never Riverview's.
+BOARDS = [(n_, float(x_), float(z_), int(k_)) for n_, x_, z_, k_ in re.findall(r'\{"([^"]*)", (-?[\d.]+)f, (-?[\d.]+)f, -?[\d.]+f, (\d+), \d+\}', open(os.path.join(ROOT, 'src/gen/placards.cpp')).read())]
+greens = [p_ for k_, p_ in sm.get('areas', []) if k_ in (0, 1, 4)]; parks = []
+def green(n_, x_, z_, q_): lo, hi = px((min(p_[0] for p_ in q_), min(p_[1] for p_ in q_))), px((max(p_[0] for p_ in q_), max(p_[1] for p_ in q_))); parks.append({'name': n_, 'x': round((lo[0] + hi[0]) / 2, 1), 'y': round((lo[1] + hi[1]) / 2, 1), 'w': round(hi[0] - lo[0], 1)})
+for r_ in json.load(open(os.path.join(ROOT, 'data/prominent.json'))):
+    if (r_.get('model') or {}).get('kind') != 'riverview': continue
+    g_ = r_['grounds']
+    for n_, x_, z_, k_ in BOARDS:
+        if n_ == r_['name']:
+            x_, z_, a_, b_ = x_ + g_['offset_east_m'], z_ + g_['offset_south_m'], g_['ew_m'] / 2, g_['ns_m'] / 2; q_ = [(x_ - a_, z_ - b_), (x_ + a_, z_ - b_), (x_ + a_, z_ + b_), (x_ - a_, z_ + b_)]; greens.append(q_); green(n_, x_, z_, q_); parks[-1]['always'] = 1
+def within(q_, x_, z_): return sum((a_[1] > z_) != (b_[1] > z_) and x_ < a_[0] + (z_ - a_[1]) * (b_[0] - a_[0]) / (b_[1] - a_[1]) for a_, b_ in zip(q_, q_[1:] + q_[:1])) % 2 == 1
+for n_, x_, z_, k_ in BOARDS:
+    q_ = max((q for q in greens if within(q, x_, z_)), key=lambda q: max(p_[0] for p_ in q) - min(p_[0] for p_ in q), default=None) if k_ == 4 else None
+    if q_: green(n_, x_, z_, q_)
+for q_ in greens: d.polygon([(x * 2, y * 2) for x, y in map(px, q_)], fill=PARK)
 for b in sm['blds']: d.polygon([(x * 2, y * 2) for x, y in map(px, b)], fill=BLOCK)
 for kind, width, pts in sm['roads']:
     if kind == 4: poly(pts, WATER, width / M)
@@ -69,6 +88,7 @@ route = {'file': 'map_route%s.png' % SUF, 'w': W, 'h': H, 'metresPerPixel': M, '
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
          'stations': [dict({'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1), 'local': loc}, **({'l': True} if l_ else {})) for s, n, loc, l_ in allstops],
          'loopTurn': json.load(open(os.path.join(LDIR, 'route_meta.json')))['alt'][0],          # Tower 12: where a train round the Loop turns up Wabash
+         'parks': parks,
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
          'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1), 'kind': 'L' if k == 4 else 'local'} for s, k, n in sm['stations'] if k == 4],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
