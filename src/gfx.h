@@ -24,7 +24,9 @@ const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, 
 // A lamp of a dark colour (every channel under a quarter) is a window pane: a lit room behind glass, dimmer than a bulb,
 // and dimmer or brighter by its own shade (times 0.46 + 2.3 red).
 // A vertex whose normal has length 2 is not a lamp but a surface a lamp lights (the walls and floor of a lit room): once
-// its lamp is on it shows its own colour in warm lamplight, and no brighter.
+// its lamp is on it shows its own colour in warm lamplight, and no brighter. A little longer, up to 2.49, says how much of that
+// light reaches it (lit_length, below): the rest of its look is what it is with the lamp out. So a floodlight fades up a wall from
+// corner to corner, and by day, when no lamp is on, nothing of it is seen in the wall's colour.
 // A vertex whose normal has length 3 is stained glass: lit as any surface by day (dark jewel colours), and as night falls
 // (whatever its alpha, opaque or blended) glowing in its own colour, lit from within; blended, a little more see-through,
 // so that the lit inside shows through it.
@@ -110,6 +112,11 @@ inline double snow_of(double length) { const int m = (int)(length / 4 * 127 + 0.
 inline V3 marked(V3 n, int mark) { return mark ? n * ((32 + mark) * 4 / 127.0) : n; }
 inline bool lit_seen(double length) { return (int)(length / 4 * 127 + 0.5) == 32 + LIT_SEEN; }
 inline int mark_of(double length) { const int m = (int)(length / 4 * 127 + 0.5) - 32; return m > 0 && m < 16 ? m : 0; }
+// From 64 on it is a surface a lamp lights (above): 64, length 2, has the whole of its lamp's light, and every step more a sixteenth less of it, down to one
+// sixteenth at 79 (from 80 on it is stained glass). The page's shader (web/electroliner.js, VS) has the same two numbers.
+const int LIT_WHOLE = 64, LIT_PARTS = 16;
+inline double lit_length(double share) { const int less = (int)((1 - m_clamp(share, 0, 1)) * LIT_PARTS + 0.5); return (LIT_WHOLE + (less < LIT_PARTS ? less : LIT_PARTS - 1)) * 4 / 127.0; }
+inline double lit_share(double length) { const int less = (int)(length / 4 * 127 + 0.5) - LIT_WHOLE; return less > 0 ? 1 - less / (double)LIT_PARTS : 1.0; }
 // the colour of a marked face seen from near by, from the colour its vertices carry
 inline Col mark_colour(int mark, Col c) {
     if (mark < WIN_FRAME) return c;

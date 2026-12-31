@@ -390,13 +390,19 @@
    ],
    "note": "Smooth Bedford (Indiana) limestone (sourced); the set-back bays' spandrels dark terra cotta (sourced); the mast brushed aluminium (sourced); the shops' fronts cast iron with nickel trim (sourced)."
   },
-  "lit_at_night": "Floodlit: 372 projectors on all the roof decks lighting the setbacks (Architectural Forum, May 1930), the top and the mast; the Lindbergh (Palmolive) Beacon: a 2-billion-candlepower carbon-arc beam swept round every 30 seconds, pitched two degrees up, and a fixed beam of 1.1 billion candlepower toward Municipal Airport (lit 28 August 1930, dark from March 1942, relit 1944, working until 1981). The beacon's use in 1950 is as good as sure; the floodlighting's is ASSUMED for 1950 (a photograph of 1956 shows it lit). The beams are drawn by src/michigan_towers.cpp (lindbergh_beacon).",
+  "lit_at_night": "Floodlit from its roof decks: 372 projectors on all of them (Architectural Forum, May 1930). At every setback the light is strongest at the deck and fades upward, to a half some 15 m up, and the lamps of the next setback begin it again (night photographs of about 1930 from the south, the south-west and the north-west, of 3 December 1937, of 1939, of 11 August 1956 and of 21 December 1960). The wings are dark below the 11th floor, their first deck: photographed so on Michigan Avenue, on Walton Place and on the south; ASSUMED on the east. On the south the recess between the wings is lit from the shops' roof up to the 21st floor. The recess on Walton Place is drawn lit in the same way [ASSUMED: it is dark in the photographs of about 1930 and 1939; none of a later year was found]. The 35th to 37th floors are lit, the machinery penthouse over them is dark, the mast lit. The Lindbergh (Palmolive) Beacon: a 2-billion-candlepower carbon-arc beam swept round every 30 seconds, pitched two degrees up, and a fixed beam of 1.1 billion candlepower toward Municipal Airport (lit 28 August 1930, dark from March 1942, relit 1944, working until 1981). The beacon burned in 1950 (photographs of 22 December 1950). That the floodlights did in June 1950 is ASSUMED: they were put out in March 1942 and were on again in 1956 and 1960; on 22 December 1950 they were out, a star of lit windows showing on the south front. The beams are drawn by src/michigan_towers.cpp (lindbergh_beacon).",
   "sources": [
    "https://en.wikipedia.org/wiki/Palmolive_Building",
    "https://archive.org/download/NationalRegisterNominationsForChicago/PalmoliveBldg.NrNom_djvu.txt (National Register nomination, 2003)",
    "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (PalmoliveBuilding: the landmark report of 1999, with the rental brochure's plans of 1929 and photographs of about 1930)",
-   "https://chicagology.com/skyscrapers/skyscrapers037/ (Chicago Tribune 28 August 1930, 1 March 1942, 1968; Modern Mechanics, July 1930)",
+   "https://chicagology.com/skyscrapers/skyscrapers037/ (Chicago Tribune 28 August 1930, 1 March 1942, 1968; Modern Mechanics, July 1930; two photographs at night of 1930, from the south and the south-west)",
    "https://commons.wikimedia.org/wiki/File:Downtown_Chicago_at_night_(August_11,_1956).jpg",
+   "https://collections.carli.illinois.edu/digital/collection/chm_pp/id/1930/ (Chicago History Museum, Hedrich-Blessing HBSN-00939: the building at night from the north-west and the south-west, about 1930-45; the mast and the beacon by day)",
+   "https://photostore.chicagohistory.org/holidayandwinterscenes/h78CF296E (Hedrich-Blessing HB-04440-B: at night from the north-west, 3 December 1937)",
+   "https://photos.com/featured/palmolive-building-in-chicago-chicago-history-museum.html (Hedrich-Blessing: at night from the lake shore to the north, 1939)",
+   "https://photostore.chicagohistory.org/holidayandwinterscenes/h1C55FCE9 (Hedrich-Blessing HB-13793-A: at night from the south, 22 December 1950, the floodlights out)",
+   "https://winter-christmas-aesthetics.tumblr.com/post/189035561883/the-palmolive-building-and-michigan-avenue-at (Hedrich-Blessing: at night from the south-west, 21 December 1960)",
+   "https://en.wikipedia.org/wiki/Architecture_of_the_night (after Dietrich Neumann, 2002)",
    "https://commons.wikimedia.org/wiki/Category:Lindbergh_beacon_(Chicago)",
    "https://www.openstreetmap.org/way/143756601"
   ],
