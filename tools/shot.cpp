@@ -2906,7 +2906,7 @@ int main(int argc, char** argv) {
         s.camera = CAM_CHASE; sim_draw(W, H); printf("from outside a tap there: %d\n", sim_tap((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0));
         return 0;
     }
-    if (getenv("GAUGEHUD")) sim_gauge_hud(true, atoi(getenv("GAUGEHUD")) > 1 ? atoi(getenv("GAUGEHUD")) / 1000.0 : 0);      /* the gauge HUD (Settings) in whatever is rendered */
+    if (getenv("GAUGEHUD")) sim_gauge_hud(true, atoi(getenv("GAUGEHUD")) > 1 ? atoi(getenv("GAUGEHUD")) / 1000.0 : 0, getenv("GAUGELEFT") ? atoi(getenv("GAUGELEFT")) / 1000.0 : 0);      /* the gauge HUD (Settings) in whatever is rendered */
     if (getenv("CABVIEW")) {     /* the motorman's view, turned: "name,at,yaw,pitch,mph,lever[,fov[,right,up,back]];..." (degrees right and up; the speed and the controller's
                                     place it is shown at; then, for renders of the cab itself, the field of view in degrees (0: the usual) and the eye moved in the car, metres) */
         const char* q = getenv("CABVIEW");

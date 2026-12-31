@@ -2240,8 +2240,9 @@ static int BEAM_MODE = 0;                                // 1: the driven train'
 const double AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2, AIR_START = 93, AIR_LEAST = 60;
 static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the end of sim_frame
 static double GAUGE_HUD_SHARE = 0.345;      // how much of the picture's height its plate takes: the page says (0.345 on a desk, 0.399 on a phone: 15 and 33 per cent over the 0.30 it had until 0.3.31; the owner, 29 December 2026)
-void sim_gauge_hud(bool on, double share) { GAUGE_HUD = on; if (share > 0) GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); }
-static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight; }      // (the Electroliner's, whatever the view)
+static double GAUGE_HUD_LEFT = 0;      // 0: in the middle under the top edge; else at the upper left, its left edge so many heights of the picture from the picture's: on a phone (the owner, 31 December 2026: "on mobile, the gauges should be at the top left, but should hide temporarily when the flying camera mode is active so the up/down buttons aren't occluded")
+void sim_gauge_hud(bool on, double share, double left) { GAUGE_HUD = on; if (share > 0) { GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); GAUGE_HUD_LEFT = m_clamp(left, 0, 1); } }
+static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight && !(GAUGE_HUD_LEFT > 0 && g->flying); }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 // Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
 // written to while the graphics card may still be drawing the frame before from it. The meshes have room for SMOKE_ROOM puffs, and are
@@ -4520,7 +4521,7 @@ void sim_draw(int w, int h) {
         float envHud[ENV_FLOATS]; memcpy(envHud, env, sizeof(env));
         const double f5 = GAUGE_HUD_SHARE * GAUGE_HUD_FROM / hh, nearH = GAUGE_HUD_FROM * 0.9, farH = GAUGE_HUD_FROM * 1.1;      // (wide of the board by a tenth of the way each side: the software renderer keeps a hundredth clear of its near plane)
         envHud[5] = (float)f5; envHud[0] = (float)(f5 * h / w);
-        envHud[8] = 0; envHud[9] = (float)-(1 - GAUGE_HUD_SHARE - 2 * GAUGE_HUD_TOP);      // (the board's middle that far above the picture's)
+        envHud[8] = GAUGE_HUD_LEFT > 0 ? (float)(1 - (2 * GAUGE_HUD_LEFT + GAUGE_HUD_SHARE) * h / w) : 0; envHud[9] = (float)-(1 - GAUGE_HUD_SHARE - 2 * GAUGE_HUD_TOP);      // (the board's middle that far to the left of the picture's, and above it)
         envHud[10] = (float)((farH + nearH) / (nearH - farH)); envHud[14] = (float)(2 * farH * nearH / (nearH - farH));
         gfx_layer(envHud);
         // Its light is its own and always the same, day and night, whatever the cab's lamp and the gauges' lamps do (the owner, 29 December 2026: "gauge hud should

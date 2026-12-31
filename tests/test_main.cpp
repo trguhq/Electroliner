@@ -856,6 +856,9 @@ static void test_gauge_hud() {
     CHECK(s.meshes.hudDials.id != 0 && s.meshes.hudNeedle[0].id != 0 && m_abs(b.x - e.x) < 1e-9 && m_abs(d.x + e.x) < 1e-9 && m_abs(d.y - e.y) < 1e-9 && m_abs(a.x - d.x) < 1e-9 && b.y > 0.05 && e.y < -0.05 && b.x > 0.05,
           "the HUD's own board has its four gauges on an even square about its middle (the speedometer's pivot at %.3f, %.3f)", b.x, b.y);
     { V3 gc, gr, gu; double rad; train_cab_gauge(0, gc, gr, gu, rad); CHECK(length(gc - a) > 0.5, "and the cab's own gauges are where they were (the HUD's board leaves their pivots alone)"); }
+    s.camera = CAM_CHASE; sim_step(0.05); sim_key(KEY_FLY, true); sim_key(KEY_FLY, false); sim_step(0.05); CHECK(sim_flying() && s.hud[HUD_GAUGES] == 1, "in the middle it stays while the camera is flown");
+    sim_gauge_hud(true, 0.399, 0.036); sim_step(0.05); CHECK(s.hud[HUD_GAUGES] == 0, "at the upper left, a phone's, it is out of the way of the flying camera's buttons");
+    sim_key(KEY_FLY, true); sim_key(KEY_FLY, false); sim_step(0.05); CHECK(!sim_flying() && s.hud[HUD_GAUGES] == 1, "and back when the flying is over"); sim_gauge_hud(true, 0.345, 0); s.camera = CAM_CAB;
     sim_consist(4); sim_configure(3, 0, 1950, 157, 9 * 3600, 1); sim_step(0.05);
     CHECK(s.hud[HUD_GAUGES] == 0, "a train of coaches has no gauge HUD");
     sim_gauge_hud(false); sim_consist(0);

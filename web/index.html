@@ -369,10 +369,10 @@
   #update.on ~ #order { top: 64px; }
   body.phone #order { left: 8px; right: auto; top: 8px; margin: 0; max-width: calc(100% - 290px); font-size: 16px; }
   body.phone #update.on ~ #order { top: 74px; }
-  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, a square --gs of the picture's height (electroliner.js, gaugeSet)
-     (src/sim.cpp, GAUGE_HUD_SHARE): the notice bar goes under it, and on a phone ends short of it */
+  /* the gauge HUD (Settings) is drawn in the picture, in the middle under its top edge, on a phone at the upper left, a square --gs of the picture's height (electroliner.js, gaugeSet)
+     (src/sim.cpp, GAUGE_HUD_SHARE): the notice bar goes under it, and on a phone begins to the right of it */
   body.gauges:not(.phone) #order { top: calc((var(--gs, 0.345) + 0.025) * 100vh + 10px); }
-  body.phone.gauges #order { max-width: min(calc(100% - 290px), calc(50% - (var(--gs, 0.399) / 2 + 0.012) * var(--sh, 100vh) - 14px)); }
+  body.phone.gauges #order { left: calc(28px + var(--gs, 0.399) * var(--sh, 100vh)); max-width: calc(100% - 310px - var(--gs, 0.399) * var(--sh, 100vh)); }
   body.phone #update .re { padding: 10px 18px; font-size: 17px; }
   body.phone #update .x { width: 40px; height: 40px; font-size: 28px; }
   #pick { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 50; }
@@ -469,7 +469,7 @@
 </head>
 <body class="nosim">
 <div id="heldnote" data-t="hud.paused">Paused</div>
-<div id="loading" data-published="2026-12-31T02:42:49Z" data-wasm-bytes="34859485"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
+<div id="loading" data-published="2026-12-31T02:42:49Z" data-wasm-bytes="34859662"><div class="box"><h1>Electroliner Simulator 1950</h1><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat" data-t="loading.loading">Loading…</div><button id="loadback" data-t="loading.back">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">

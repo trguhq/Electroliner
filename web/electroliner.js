@@ -299,8 +299,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // toSim. `early` marks a setter the simulator takes before el_init: it is then called before it, so that the world is
   // built once, as set. The others write into what el_init makes (el_hide_sources, el_placards) and are called after it.
   const SIMSET = {};
-  const toSim = (fn, value, early) => { SIMSET[fn] = { value, early: !!early }; if (wasm && wasm[fn]) wasm[fn](value); };
-  const settingsToSim = (early) => { for (const fn in SIMSET) if (SIMSET[fn].early === early && wasm[fn]) wasm[fn](SIMSET[fn].value); };
+  const putSim = (fn) => wasm[fn](...[].concat(SIMSET[fn].value)), toSim = (fn, value, early) => { SIMSET[fn] = { value, early: !!early }; if (wasm && wasm[fn]) putSim(fn); };      // (value: one number, or a list of them)
+  const settingsToSim = (early) => { for (const fn in SIMSET) if (SIMSET[fn].early === early && wasm[fn]) putSim(fn); };
   // ---- Render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra, the default on every device (src/quality.h). ----
   // The choice is kept in the browser and put to the simulator as an early setting (el_quality before el_init), so that
   // nothing is ever built to another level: until el_init the level is only a stored number. Set again later, the
@@ -1272,8 +1272,12 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   ];
   const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'speed' ? view.speed : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
-  // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html)
-  const gaugeSet = () => { const share = document.body.classList.contains('phone') ? 0.399 : 0.345; document.body.style.setProperty('--gs', String(share)); toSim('el_gauge_hud', view.gauges ? Math.round(share * 1000) : 0); };
+  // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html. On a phone it stands at the upper left, over the pad's
+  // buttons and in line with them, 14 px in, and is gone while the camera is flown, whose up and down buttons are there: the owner, 31 December 2026)
+  const gaugeSet = () => {
+    const phone = document.body.classList.contains('phone'), share = phone ? 0.399 : 0.345, h = parseFloat(document.body.style.getPropertyValue('--sh')) || innerHeight; document.body.style.setProperty('--gs', String(share));
+    toSim('el_gauge_hud', view.gauges ? [Math.round(share * 1000), phone ? Math.round(14 / h * 1000) : 0] : [0, 0]);
+  };
   const speedSet = () => $('hud').classList.toggle('hidden', !view.speed);
   gaugeSet(); speedSet();
   const setView = (k) => {
