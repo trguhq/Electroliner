@@ -63,6 +63,7 @@ LINES = {
                    'keep': 15.0, 'level': 160.0, 'smooth': 4.0, 'apart': 26.0, 'east': 1200.0, 'streets_past': 0.0,
                    'gates': 3,                                         # its crossings' gates were worked by hand (src/scene.h, SceneCrossing)
                    'slim': (22795.0, 22925.0),                         # east of Western the back wall of the Jefferson Pumping Station stands 2.15 m from the middle of the inbound track: the structure keeps within 1.9 m of it there
+                   'far': 520.0,                                       # beyond this from its track no garage, no shed and nothing smaller than 55 m2, no parking lot and fewer trees (tools/build_scene.py, FAR_OUT)
                    'course': 'Ravenswood',                             # the computer's trains that run on over it: the courses of that name (src/gen/cta_paths.cpp)
                    # one piece more, west to Western Avenue along Riverview Park: from Belmont Avenue with the row of buildings on its south side to Addison Street
                    'further': [(41.93903, -87.68848, 41.94696, -87.67500)],
@@ -578,7 +579,7 @@ with open(os.path.join(out, 'route_profile.csv'), 'w') as f:
     for i in range(len(jline)): f.write('%.1f,%.3f,%.3f,%.3f,%.3f,%d,%.2f\n' % (JS[i], jline[i, 0], -jline[i, 1], jrail[i], jraw[i], 0, jgrade[i] * 1000))
 jm = dict(meta)
 jm.update({'line': LINE, 's0': S0, 'keep': KEEP, 'ground_s0': GROUND_S0, 'street0': 1e9, 'north_s0': 1e9, 'spans': [sp for sp in meta['spans'] if sp[2] <= S0] + spans,
-           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'reach': REACH, 'streets_past': C.get('streets_past', 350.0), 'further': C.get('further', []), **({'gates': C['gates']} if 'gates' in C else {}), **({'cta_end': CTA_END} if CTA_END else {})})
+           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'reach': REACH, 'streets_past': C.get('streets_past', 350.0), 'further': C.get('further', []), **{k_: C[k_] for k_ in ('gates', 'far') if k_ in C}, **({'cta_end': CTA_END} if CTA_END else {})})
 json.dump(jm, open(os.path.join(out, 'route_meta.json'), 'w'))
 U = LINE.upper()
 def line_file(t):

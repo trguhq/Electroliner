@@ -551,6 +551,8 @@
    "spacing": 3.74,
    "cars_each": 8,
    "by_the_shop": {"tracks": 3, "west_track": [[41.96815, -87.712765], [41.96735, -87.712765]], "spacing": 3.7},
+   "ground": [[41.968195, -87.712989], [41.968195, -87.711612], [41.966881, -87.711588], [41.966521, -87.711697], [41.966215, -87.711697], [41.966197, -87.711504], [41.96612, -87.711528], [41.966116, -87.71288], [41.966314, -87.712952]],
+   "ground_what": "the yard's cinders, for the scene (tools/build_scene.py): round its tracks as they are laid (tools/line_rails.py), some 6 m beyond the outermost",
    "why": "counted alike on the sheet of 20 October 1949 and the photograph of 1938-39, on which the yard is full of cars"
   },
   "shop": {
