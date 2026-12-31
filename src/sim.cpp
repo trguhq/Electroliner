@@ -214,8 +214,11 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     return mb.finish();
 }
 
-// Work out the light for the hour, and redraw the sky when the sun has moved a quarter of a degree, which is once a minute. In between it is
+// Work out the light for the hour, in every step, and redraw the sky when the sun has moved SKY_STEP, which is about once a second: its colours, and
+// the stars that come out, change by less than the eye can tell. (Once a minute until 0.3.48; the owner, 31 December 2026: "the sky's light updates once a
+// minute too like the celestials did it looks like... continuous please", "unless continuous would slow something down. once a second would be fine too".) In between it is
 // turned about the pole in every frame (sim_frame, sky_turned), so nothing in it jumps from one drawing to the next.
+static const double SKY_STEP = 6e-5;                      // of a radian
 static void light_update() {
     double D = sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), moonLit;
     V3 sun = sky_local(sun_equatorial(D), D), moonDir = moon_direction(g->year, g->dayOfYear, g->clock, g->dstHours, &moonLit);
@@ -239,7 +242,7 @@ static void light_update() {
     double hour = g->clock / 3600;
     L[13] = (float)((1 - smooth(-0.05, 0.16, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));      // (lamps begin to come on with the sun nine degrees up, a little before they did)
     g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : moonUp > 0.02 ? normalize(V3{moonDir.x, m_max(moonDir.y, 0.08), moonDir.z}) : V3{0, 1, 0};
-    if (!g->sky.id || length(sun - g->skySun) > 0.004) {
+    if (!g->sky.id || length(sun - g->skySun) > SKY_STEP) {
         if (g->sky.id) mesh_free(g->sky);
         g->sky = build_sky(sun, moonDir, D, day, night);
         g->skySun = sun; g->skyD = D;
@@ -3913,11 +3916,11 @@ double sim_eye_height(V3 eye) {
 // in the distance should be placed at its true elevation, and only visible as far as some part of it would be above the horizon") The world is drawn
 // flat and the earth is not: so one beyond the eye's horizon is let down by as much of it as the earth's curve hides there, sinks foot first behind the
 // ground as it is left behind, and is not drawn once its top has gone. Until 0.3.36 all of them stood whole up to 32 km off, a depot 12 m high as
-// well as a tower of 180 m, and went out there at once. By day the haze has taken everything by then (a hundredth of its contrast is left at 32 km); lit windows
+// well as a tower of 180 m, and went out there at once. By day the haze has taken everything by 40 km (a hundredth of its contrast is left); lit windows
 // carry farther through it (backends: a lamp's haze is 0.45 of its distance), and are drawn as far as the land is (build_far_ground: 55 km).
 bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down) {
     const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
-    if (d < quality().towerLayer || d >= (lamps ? 55000 : 32000)) return false;
+    if (d < quality().towerLayer || d >= (lamps ? SKYLINE_REACH_LIT : SKYLINE_REACH)) return false;
     *down = skyline_hidden(d, eyeH);
     return *down < g->skyFar[b].hi[1];
 }

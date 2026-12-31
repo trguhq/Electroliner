@@ -294,7 +294,10 @@ static void test_light() {
     sim_configure(0, 2, 1950, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
     sim_frame(0.03, 96, 54);
     CHECK(s.world.season.snow && soft_live_meshes() - sim_mesh_count() == before, "winter rebuild leaked meshes");
-    // between two drawings, a minute apart, the sky is turned about the pole: the sun drawn at one moment stands, so turned, where it is
+    // at dusk the sky's colours are never more than a second and a half old, and what it was drawn with is let go
+    sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0; for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
+        CHECK(old < 1.5, "at dusk the sky is drawn afresh only every %.1f s", old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
+    // between two drawings, a second apart now and a minute until 0.3.48, the sky is turned about the pole: the sun drawn at one moment stands, so turned, where it is
     // reckoned 50 seconds later (it creeps along among the stars by no more than a hundredth of a thousandth in that time)
     for (int k = 0; k < 4; k++) {
         const double h = k * 6 + 1.0; V3 t[3]; sky_turned(sky_days(1950, 172, h * 3600, 1), sky_days(1950, 172, h * 3600 + 50, 1), t);
@@ -923,7 +926,7 @@ static void test_far_landmarks() {
             const double d = hypot(s.skyPos[b].x - eye.x, s.skyPos[b].z - eye.z), top = s.skyFar[b].hi[1], hid = skyline_hidden(d, eh); double down = -1;
             const bool on = sim_landmark_far(b, eye, eh, lamps != 0, &down); shown += on;
             if (on) { CHECK(d >= 4500 && fabs(down - hid) < 0.01 && down < top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is drawn %.1f m down", mi, b, d / 1000, top, down); }
-            else if (d >= 4500 && d < 32000) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
+            else if (d >= 4500 && d < SKYLINE_REACH) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
             if (d < 5400) CHECK(hid == 0, "%.2f mi: landmark %d, %.1f km off, is let down %.2f m", mi, b, d / 1000, hid);
         }
         CHECK(shown > 0, "%.2f mi: some landmarks show from afar (%d, and %d below the horizon)", mi, shown, gone);

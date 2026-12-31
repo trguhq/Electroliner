@@ -16038,6 +16038,8 @@ The owner: "road cuts right through wrigley building." It was North Water Street
 
 The owner: "what would it cost to update the celestial bodies once a second rather than once a minute?" The sun, moon, planets and stars are one mesh with the sky's dome, drawn afresh when the sun has moved 0.004 of a radian, which is once a minute: everything in it jumped by a quarter of a degree. A redraw takes 0.18 ms at night and 0.04 by day (native), so once a second would have cost nothing to speak of; but the mesh can as well be turned as it stands. In every frame it is now placed turned about the pole by the time gone since it was drawn (`sky_turned`, `src/sim.cpp`), and is still redrawn once a minute, for its colours. What the sun and the moon creep along among the stars in that minute (0.0007 and 0.009 of a degree) is left to the redraw. `test_light` holds the turned sun against the reckoned one 50 seconds on.
 
+Later the same day: "the sky's light updates once a minute too like the celestials did it looks like... continuous please", "unless continuous would slow something down. once a second would be fine too". The light on the ground and the haze were worked out in every step; the dome's own colours, and how many stars are out, were not. The sky is redrawn about once a second now (`SKY_STEP`), at the same fifth of a millisecond: at dusk its brightness changes by a hundredth in a minute, so by less than one step of 256 in a second.
+
 ## The Palmolive Building's floodlights (31 December 2026)
 
 The owner: "palmolive building inconsistent external lights". Three storeys over each roof deck were lit evenly, with a hard edge above them, the lowest band on two sides only, the tower whole; and a lit office was as
@@ -16131,3 +16133,21 @@ The owner: "the big building of the riverview park model doesnt have lights and 
 - **Lights** (`school_rooms`, `src/riverview.cpp`): it kept evening classes; 36 in a hundred of its rooms are lit, two windows to a room, each from its own time in the evening [the share ASSUMED, a little over the offices']. The same rooms from near and from far off; the power house's hall is lit all night, the tower's four dials shine from far off too.
 - **Smoke** (`school_smoke`): a large place's boiler house, so day and night (`SMOKE_POWER`), from the stack's mouth 46 m up.
 - Its ranges stand in one table now (`school_range`) that the near and the far form both draw from.
+
+## One haze for everything, by its distance (31 December 2026)
+
+The owner, with a picture at dusk from over Lake View toward the Loop: "many buildings in distance get no distance fog." The landmarks beyond 4.5 km stood in the far layer, which had 0.28 of the scene's haze (so that the skyline should show from the 'L' miles off); the houses beyond the bends and on the lakefront, new since 0.3.47, had the whole of it. So black towers stood among houses that had all but gone into the sky. The far land and the lake had the thin haze too: behind the last pale houses the plain began again dark green.
+
+- **Now** the haze goes by the distance alone, for everything that is drawn (`HAZE_KNEE`, `HAZE_EVEN`, `src/gfx.h`; the page's shader has the same two figures). Up to 2,200 m it is what it was, with the square of the distance; beyond, it thickens evenly, as haze does. What is left of a thing's contrast:
+
+  | distance | houses before | landmarks, land and lake before | everything now |
+  |---|---|---|---|
+  | 1 km | 0.94 | (0.94) | 0.94 |
+  | 2.2 km | 0.76 | (0.76) | 0.76 |
+  | 4.5 km | 0.32 | 0.32, then at once 0.91 | 0.59 |
+  | 6.6 km | 0.08 | 0.82 | 0.47 |
+  | 13 km (Howard Street to the Loop) | none | 0.47 | 0.23 |
+  | 32 km | none | 0.01 | 0.03 |
+
+- Lit windows carry farther, as before (a lamp's haze is 0.45 of its distance). By day landmarks are drawn to 40 km instead of 32, where a hundredth of their contrast is left; after dark to 55 as before (`SKYLINE_REACH`, `src/skyline.h`).
+- On 23 December the owner had wanted the haze left as it was, for one dark building at 35.8 mi; the near haze is as it was.
