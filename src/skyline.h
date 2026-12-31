@@ -41,6 +41,7 @@ Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink
 Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a landmark that has a third, finest form, for right beside it: a building of the kit (kit.h), or a model of its own that has one; nothing for any other
 bool skyline_kit(int building);         // whether it is a building of the kit
 bool skyline_finest(int building);      // whether it has that finest form
+bool skyline_sheer(int building);       // whether its forms have a see-through part that is to be drawn: half-clear sheets that stand for open timber and lattice
 V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground

@@ -3902,7 +3902,7 @@ void sim_draw(int w, int h) {
     }
     for (int b = 0; b < g->nsky; b++) {      // (a landmark's see-through part, where it has one: the half-clear sheets that stand for open timber or lattice far off)
         double down;
-        if (g->skyFar[b].nBlend && sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_HAZE);
+        if (g->skyFar[b].nBlend && skyline_sheer(b) && sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_HAZE);
     }
     gfx_layer(env);
     SIM_DRAW_PART = 1;
@@ -3911,7 +3911,7 @@ void sim_draw(int w, int h) {
         const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
         if (d >= TOWER_LAYER) continue;
         const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-        auto whole = [&](const Mesh& m) { draw(v, m, sp, false); if (m.nBlend && nveil < 8) { veil[nveil] = &m; veilOf[nveil++] = b; } };
+        auto whole = [&](const Mesh& m) { draw(v, m, sp, false); if (m.nBlend && nveil < 8 && skyline_sheer(b)) { veil[nveil] = &m; veilOf[nveil++] = b; } };
         if (d >= TOWER_NEAR || !g->skyHave[b]) { whole(g->skyFar[b]); continue; }
         if (g->skySee[b].id && d < SEE_NEAR) {
             draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a

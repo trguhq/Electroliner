@@ -40,6 +40,7 @@ bool skyline_depot_near(double x, double z, double r) {
     return false;
 }
 bool skyline_kit(int b) { const SkyModel* m = skyline_model(b); return m && m->kind >= MODEL_KIT; }
+bool skyline_sheer(int b) { const SkyModel* m = skyline_model(b); return m && m->kind == MODEL_RIVERVIEW; }
 bool skyline_finest(int b) { const SkyModel* m = skyline_model(b); return m && (m->kind >= MODEL_KIT || m->kind == MODEL_RIVERVIEW); }
 bool skyline_kit_station_near(double x, double z, double r) {
     for (int i = 0; i < NSKYLINE; i++) {
