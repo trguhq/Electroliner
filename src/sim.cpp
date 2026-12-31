@@ -651,7 +651,7 @@ static void build_stations(const World& w) {
                     if (e) s1 -= 5; else s0 += 5;
                 }
             if (s1 - s0 < 40) continue;
-            built++;
+            built++; if (from == w.scene) { double am = 0, bm = 0; gap((s0 + s1) / 2, am, bm); world_high_platform(s0, s1, bm + edge, am - edge); }
             V3 up = {0, h, 0}, dn = {0, -0.5, 0};
             for (int e = 0; e < 2; e++) {      // (not yet published) its ends: the edge board, the framing's end, a railing across between the two tracks (plat_end, src/world.cpp)
                 double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se); const double in = plan && plan->way == (e ? 1 : -1) ? 9.0 : 0.30;      // (no railing across where one comes in)
@@ -703,7 +703,7 @@ static void build_stations(const World& w) {
         auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; f = route_frame(rd, s); if (leftmost) f.p = f.p + f.r * route_left(rd, s); return f; };
         const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
         const bool set = plan && plan->p1 > plan->p0; const double pa = set ? at + plan->p0 : at - half, pb = set ? at + plan->p1 : at + half;      // (its ends as its record has them)
-        if (side > 0 && !alt && !leftmost && out < 1 && from == w.scene) world_side_platform(pa, pb);
+        if (!alt && from == w.scene) { const double base = leftmost ? route_left(rd, at) : 0; world_high_platform(pa, pb, side > 0 ? base + e0 : base - e1, side > 0 ? base + e1 : base - e0); }
         V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
         // A street that crosses on the level within a stand-in's length (Isabella Street, Evanston): its roadway and its walks stay free. The platform is parted there, and the house stands beyond the street, on the side
         // that is nearer to its place, the outbound one where neither is (at Isabella Street "atop of the south end of the southbound platform near the street", chicago-l.org: north of it). ASSUMED at any other.

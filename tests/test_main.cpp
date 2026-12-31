@@ -5,6 +5,7 @@
 #include "../src/far_city.h"
 #include "../src/sim.h"
 #include "../src/line.h"
+#include "../src/cta.h"
 #include "../src/limits.h"
 #include "../src/fields.h"
 #include "../src/kit.h"
@@ -931,6 +932,42 @@ static void test_reservoir() {
     const double held = s.air; for (int i = 0; i < 1200; i++) sim_step(0.05);
     CHECK(s.air < held - 2 && s.air > held - 4 && !s.pumpOn, "standing a minute with the brake on it leaks 3 lb (%.1f)", held - s.air);
 }
+// The owner, 31 December 2026: "the l track ends mid air heading toward riverside park". No track on its steel ends in mid air in Chicago and Evanston, on whatever line one is: neither a side track of the line's nor one of another line's railway
+// that is seen from it (line.h, OTHER_RAIL). Each goes on into another at its height, or has its post, but for those that are known, by name: the old lines that the tables have only so far, and the ends of terminals. And the computer's trains that
+// run on over that railway lie on its rails as they are drawn.
+static void check_track_ends(int line) {
+    static const struct { const char* what; double x, z, r; } KNOWN[] = {
+        {"the Metropolitan 'L' west of the Loop", 2344, 15790, 25}, {"the Lake Street 'L'", 1951, 14887, 25}, {"the branch at 40th Street", 2508, 21994, 25}, {"the North Western's terminal, at its train shed", 2737, 15190, 40}, {"North Water terminal", 3495, 14570, 25},
+        {"a stub on the deck by Fullerton Avenue", 1721, 11404, 15}, {"Evanston: the North Western's third track by Main Street", -975, -3192, 25},
+        {"the North Western south of Clybourn, where two heights of its tracks do not meet", 1927, 13750, 25}, {"the same", 2007, 13848, 15}, {"the same", 2164, 14062, 25}, {"the same", 2704, 14792, 15}};
+    const OtherRailway& O = OTHER_RAIL; const RouteData& rd = line_route(); const double len = route_length(rd); CHECK(O.rd && O.n > 1000 && O.ncells > 20, "line %d: the other line's railway is there (%d points)", line, O.n);
+    struct Seg { float ax, ay, az, bx, by, bz; int id; }; static Seg seg[160000]; int n = 0, id = 0, known = 0;
+    auto in = [](double x, double z) { return x > -6000 && x < 5000 && z > -3500; }; auto add = [&](V3 a, V3 b) { if (n < 160000 && in(a.x, a.z)) seg[n++] = Seg{(float)a.x, (float)a.y, (float)a.z, (float)b.x, (float)b.y, (float)b.z, id}; };
+    for (int k = -1; k < ROUTE_TRACKS; k++) { id++; for (double s = 5; s < len && s < ROUTE_HOWARD + 8000; s += 5) { const double a = k < 0 ? 0 : route_track(rd, s - 5, k), b = k < 0 ? 0 : route_track(rd, s, k); if (a >= TRACK_ABSENT || b >= TRACK_ABSENT) continue; const Frame f = route_frame(rd, s - 5), g = route_frame(rd, s); add(f.p + f.r * a, g.p + g.r * b); } }
+    { Frame f, g; id++; for (double s = rd.altS0 + 1; s + 5 < rd.altS1; s += 5) if (route_alt_frame(rd, s, f) && route_alt_frame(rd, s + 5, g)) add(f.p, g.p); }
+    struct End { V3 p; int id; }; static End end[8000]; int ne = 0;
+    for (int which = 0; which < 2; which++) {
+        const SceneRail* L = which ? O.rails : BRANCH_RAILS; const int m = which ? O.n : NBRANCH_RAILS; auto here = [&](int i) { return (which || rail_here(i)) && !(L[i].kind & 8192); }; auto at = [&](int i) { return V3{L[i].x, L[i].y, L[i].z}; };
+        for (int i = 0; i < m; i++) {
+            const bool on = L[i].next == i + 1 && here(i), before = i && L[i - 1].next == i && here(i - 1); if (!before) id++; if (on) add(at(i), at(i + 1));
+            if (on == before || !(L[i].kind & 1) || (L[i].kind & 128) || !in(L[i].x, L[i].z) || ne >= 8000) continue;
+            if (L[i].y - world_ground(rd, L[i].x, L[i].z) > 2) end[ne++] = End{at(i), id};
+        }
+    }
+    auto off = [&](V3 p, int but, double* y) {      // how far the nearest other track lies from a place, at about its height
+        double best = 1e9; for (int k = 0; k < n; k++) { const Seg& s = seg[k]; if (s.id == but || fabs(s.ax - p.x) > 20 || fabs(s.az - p.z) > 20) continue; const double dx = s.bx - s.ax, dz = s.bz - s.az, u = fmax(0, fmin(1, ((p.x - s.ax) * dx + (p.z - s.az) * dz) / fmax(dx * dx + dz * dz, 1e-9))), h = s.ay + (s.by - s.ay) * u, d = hypot(s.ax + dx * u - p.x, s.az + dz * u - p.z); if (fabs(h - p.y) < 1.5 && d < best) { best = d; if (y) *y = h; } }
+        return best;
+    };
+    for (int i = 0; i < ne; i++) {
+        bool is = false; for (auto& k : KNOWN) is = is || hypot(end[i].p.x - k.x, end[i].p.z - k.z) < k.r; if (is) { known++; continue; }
+        const double d = off(end[i].p, end[i].id, nullptr); CHECK(d <= 1.5, "line %d: a track on its steel ends in mid air at (%.0f, %.0f), the next one %.1f m off", line, end[i].p.x, end[i].p.z, d > 1e8 ? -1.0 : d);
+    }
+    int seen = 0; for (int p = 0; p < CTA_NPATHS; p++) for (int k = 0; k < CTA_PATHS[p].n; k += 40) {
+        const CtaPathPt& q = CTA_PATHS[p].pt[k]; if (q.col < 7 || line == LINE_RAVENSWOOD) continue; double y = q.y; const double d = off(V3{q.x, q.y, q.z}, -1, &y); seen++;
+        CHECK(d < 0.4 && fabs(y - q.y) < 0.6, "line %d: the %s's course at (%.0f, %.0f) lies %.2f m from the rails, %.2f m over them", line, CTA_PATHS[p].name, q.x, q.z, d, q.y - y);
+    }
+    CHECK(seen > 100 || line == LINE_RAVENSWOOD, "line %d: the computer's trains run on over that railway (%d places)", line, seen); CHECK(ne > 50, "line %d: ends on their steel looked at (%d, %d of them known)", line, ne, known);
+}
 // The landmarks seen from far off (the owner, 30 December 2026: "ideally a landmark in the distance should be placed at its true elevation, and only
 // visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on every line, off the
 // map as on it; and from a cab none is drawn whose top is below the horizon, each let down more the farther off, none by a jump where the near layer begins.
@@ -949,6 +986,7 @@ static void test_far_landmarks() {
             CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
+        check_track_ends(line);
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
     for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
@@ -1545,6 +1583,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
+    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));

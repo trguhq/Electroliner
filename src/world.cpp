@@ -192,10 +192,14 @@ static const int PLAT_PER_SEC = 4;
 static short* PLAT_SEC = nullptr; static int PLAT_NSEC = 0;      // each section: up to four of PLATS that reach into it (-1: no more)
 const double BENCH_BACK = 0.5, BENCH_END = 2.0, BENCH_TAPER = 4.0, BENCH_FILL = 2.2, BENCH_FADE = 1.0, BENCH_CLEAR = 7.0;      // BENCH_END: the bench runs on this far beyond a platform's end, under its ramp
 int world_platforms(const StationPlat** list) { *list = PLATS; return NPLATS; }
-static double SIDE_PLATS[64][2]; static int NSIDE_PLATS = 0;      // (world_side_platform)
-void world_side_platform(double s0, double s1) { for (int i = 0; i < NSIDE_PLATS; i++) if (SIDE_PLATS[i][0] == s0) return; if (NSIDE_PLATS < 64) { SIDE_PLATS[NSIDE_PLATS][0] = s0; SIDE_PLATS[NSIDE_PLATS++][1] = s1; } }
-int world_side_platforms(const double (**list)[2]) { *list = SIDE_PLATS; return NSIDE_PLATS; }
-static bool side_platform_at(double s) { for (int i = 0; i < NSIDE_PLATS; i++) if (s > SIDE_PLATS[i][0] - 0.5 && s < SIDE_PLATS[i][1] + 0.5) return true; return false; }
+static HighPlat HIGH_PLATS[160]; static int NHIGH_PLATS = 0;      // (world_high_platform)
+void world_high_platform(double s0, double s1, double lat0, double lat1) {
+    for (int i = 0; i < NHIGH_PLATS; i++) if (HIGH_PLATS[i].s0 == s0 && HIGH_PLATS[i].lat0 == lat0) return;
+    if (NHIGH_PLATS < 160) HIGH_PLATS[NHIGH_PLATS++] = HighPlat{s0, s1, lat0, lat1};
+}
+int world_high_platforms(const HighPlat** list) { *list = HIGH_PLATS; return NHIGH_PLATS; }
+static bool high_platform_at(double s, double lat, double r) { for (int i = 0; i < NHIGH_PLATS; i++) { const HighPlat& p = HIGH_PLATS[i]; if (s > p.s0 - r && s < p.s1 + r && lat > p.lat0 - r && lat < p.lat1 + r) return true; } return false; }      // does one lie at that place, or within r of it
+static bool high_platform_by(const RouteData& rd, double x, double z, double r) { if (!NHIGH_PLATS) return false; double s, lat; route_locate(rd, x, z, s, lat); return m_abs(lat) < 40 && high_platform_at(s, lat, r); }
 double world_form_level(const RouteData& rd, double s) { return route_frame(rd, s).p.y - form_drop(s); }
 // The bench is one with the ground's mesh, whose rows lie every 10 m: a knot within a metre of a row is put on it
 static double bench_snap(double k) { double r = m_floor(k / 10 + 0.5) * 10; return m_abs(k - r) < 1.0 ? r : k; }
@@ -598,7 +602,7 @@ static double shear_reach(const Abut& a) { const double t = m_abs(a.tan); return
 double world_platform_clear(int span, int end) { return BENCH_CLEAR + shear_reach(ABUTS[span][end]); }
 double world_abutment_at(const RouteData& rd, int span, int end, double lat) { return sweep_cross(rd, span, end, lat); }
 static void plats_init(const RouteData& rd, const SceneData& sc) {
-    NPLATS = 0; NSIDE_PLATS = 0;
+    NPLATS = 0; NHIGH_PLATS = 0;
     if (PLAT_SEC) el_free(PLAT_SEC);
     PLAT_NSEC = (int)(route_length(rd) / SECTION_LEN) + 1;
     PLAT_SEC = (short*)el_alloc(sizeof(short) * (usize)(PLAT_NSEC * PLAT_PER_SEC));
@@ -5527,7 +5531,7 @@ static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             }
             if (d > near) plain = true;
         }
-        const RouteData& rd = *w.route; if (tree_wet(rd, t.x, t.z)) continue;
+        const RouteData& rd = *w.route; if (tree_wet(rd, t.x, t.z) || high_platform_by(rd, t.x, t.z, t.size * 0.5 * 0.34)) continue;      // (size: half metres of height; a crown is a third of that wide either way)
         tree(mb, V3{t.x, world_stand(rd, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
     }
 }
@@ -6445,7 +6449,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     for (double s = m_floor(s0 / 180) * 180 + 90; s < s1 && (s < ROUTE_HOWARD - 200 || !line_on_main(s)); s += 180) {
         if (s < s0 || s < 30) continue;
         Frame f = route_frame(rd, s);
-        if (side_platform_at(s) || track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a station's platform lies there (its floor is lower than the board's top), or a side track leaves here
+        if (high_platform_at(s, 1.95, 0.5) || track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a station's platform lies there (its floor is lower than the board's top), or a side track leaves here
         V3 o = f.p + f.r * 1.95 - anchor;
         post(mb, o - V3{0, 0.2, 0}, 1.25, 0.035, rgb(0.20, 0.22, 0.21));
         V3 c = o + V3{0, 1.25, 0} - f.t * 0.04, u = {0, 0.21, 0}, r = f.r * 0.21;
@@ -7473,7 +7477,7 @@ static bool switch_find(const World& w, int ei, bool tail, SwitchStand& sw) {
     auto free_at = [&](V3 q) {
         if (track_nearest(V3{q.x, par.c.y, q.z}, clear, self, -1, par.id).id >= 0) return false;
         for (int k = 0; k < w.scene->ntowers; k++) { const SceneTower& tw = w.scene->towers[k]; if ((tw.x - q.x) * (tw.x - q.x) + (tw.z - q.z) * (tw.z - q.z) < SW_TOWER * SW_TOWER) return false; }      // within a high-tension tower's legs
-        double qs, ql; route_locate(rd, q.x, q.z, qs, ql);
+        double qs, ql; route_locate(rd, q.x, q.z, qs, ql); if (high_platform_at(qs, ql, 0.4)) return false;
         for (int k = 0; k < nplats; k++) { const StationPlat& pl = plats[k]; if (qs > pl.s0 - 1.5 && qs < pl.s1 + 1.5 && ql > m_min(pl.in, pl.out) - 0.6 && ql < m_max(pl.in, pl.out) + 0.6) return false; }
         return true;
     };

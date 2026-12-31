@@ -1804,7 +1804,7 @@ for s_, k_, n_ in stations:
     if _rst:                                                        # as its record has it (src/gen/l_stations.cpp): a platform outside each track from end to end, with the stairs at its back (6.25 m out), or an island between them; and its house
         i_ = int(s_ / STEP); a_ = max(0, i_ - 15); m_, e_ = np.array(proj(*_rst['at'])), [np.array(proj(*_rst['platforms'][v_])) for v_ in 'ab']; l_ = float(max(np.linalg.norm(v_ - m_) for v_ in e_))
         if _rst['platforms']['kind'] == 'side':
-            for q_, sd_ in ((_own_right[a_:i_ + 16], 1), (_own_left[a_:i_ + 16], -1)): _side_platform(q_, s_ - a_ * STEP, sd_, ((-l_, l_, 6.4),), 0)
+            for q_, sd_ in ((_own_right[a_:i_ + 16], 1), (_own_left[a_:i_ + 16], -1)): _side_platform(q_, s_ - a_ * STEP, sd_, ((-l_ - 3.0, l_ + 3.0, 6.4),), 0)      # (3 m beyond its ends: at Damen a house's eaves reached over the corner of one)
         _clear += [_house_ground(h_) for h_ in (_rst['house'], dict(_rst['house'], **_rst['house'].get('wing') or {})) if h_]
         continue
     if k_ == 6:                                                     # round the Loop southbound: a platform outside that track, and one outside the Inner Loop's, 4 m to the other side of it
