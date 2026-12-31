@@ -47,7 +47,6 @@ static double lat_trk0(const RouteData& rd, double s) { return trk_drawn(rd, s, 
 static double lat_trk1(const RouteData& rd, double s) { return trk_drawn(rd, s, 1); }
 static double lat_trk2(const RouteData& rd, double s) { return trk_drawn(rd, s, 2); }
 static const LatFn LAT_TRK[ROUTE_TRACKS] = {lat_trk0, lat_trk1, lat_trk2};
-static double lat_left(const RouteData& rd, double s) { return route_left(rd, s); }
 // midway between track k and the one to its right
 static double mid_of(const RouteData& rd, double s, int k) {
     double a = trk_drawn(rd, s, k), b = 0;
