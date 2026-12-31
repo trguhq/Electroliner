@@ -1994,16 +1994,16 @@ static void pl_upper(char* out, const char* in, bool toComma) {
 }
 static void pl_gather(const RouteData& rd, const SceneData& sc) {
     if (plNames) return;
-    int cap = sc.nstations + NPLACARDS + 64; plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
-    for (int i = 0; i < sc.nstations && plN < cap; i++) {
-        const SceneStation& st = sc.stations[i];
-        if (!st.name || !*st.name) continue;
+    int cap = sc.nstations + NPLACARDS + 64 + (OTHER_RAIL.rd ? OTHER_RAIL.sc->nstations : 0); plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
+    for (int whose = 0; whose < (OTHER_RAIL.rd ? 2 : 1); whose++) for (int i = 0; i < (whose ? OTHER_RAIL.sc : &sc)->nstations && plN < cap; i++) {      // (this line's, and those of the other line's railway that is seen from it: line.h)
+        const RouteData& by = whose ? *OTHER_RAIL.rd : rd; const SceneStation& st = (whose ? OTHER_RAIL.sc : &sc)->stations[i];
+        if (!st.name || !*st.name || (whose && (st.s < OTHER_RAIL.s0 || st.s > OTHER_RAIL.s1))) continue;
         PlName& p = plNames[plN]; pl_upper(p.text, st.name, true);
         bool dup = false;
-        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(rd, st.s).p) < 300) dup = true;
+        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(by, st.s).p) < 300) dup = true;
         if (dup) continue;
-        Frame f = route_frame(rd, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
-        if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, st.s + 12, f)) continue;     // on the southbound line round the Loop
+        Frame f = route_frame(by, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
+        if (st.kind == STATION_ALT_STOP && !route_alt_frame(by, st.s + 12, f)) continue;     // on the southbound line round the Loop
         p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; p.kind = PL_STATION; plN++;
     }
     for (int c = 0; c < BRANCH_NCOURSES; c++) {                    // the Shore Line's and the Mundelein branch's own stations
@@ -2598,6 +2598,11 @@ static void init_tables() {
             for (int j = 0; j < 10; j++) mb.tri(v0, v0 + 1 + (u32)j, v0 + 2 + (u32)j);
             halo_cored(mb, V3{0, 0, 0.02}, HALO_BEAM, V3{0, 0, 1}, 0.55, cols[k], 200 / 255.0, 0, Col{}, 12);      // (gfx.h, halo: turned to the eye, and seen only from before the lens)
             g->trafficLamp[k] = mb.finish();
+        }
+        {   // a signal's post and head by themselves, for the corners that no section of the line has (the free camera's: sim_draw)
+            MeshBuilder mb; const Col green = rgb(0.13, 0.20, 0.14), olive = rgb(0.24, 0.27, 0.16); const double w = SIGNAL_HEAD_W / 2, y = SIGNAL_POST_H, h = SIGNAL_HEAD_H;
+            auto shaft = [&](double r, double y0, double y1, Col c) { const V3 p[4] = {{-r, 0, -r}, {-r, 0, r}, {r, 0, r}, {r, 0, -r}}; for (int k = 0; k < 4; k++) { const V3 a = p[k], b = p[(k + 1) % 4]; mb.quad(V3{a.x, y0, a.z}, V3{b.x, y0, b.z}, V3{b.x, y1, b.z}, V3{a.x, y1, a.z}, c, false, true); } };
+            shaft(0.07, -0.5, y, green); shaft(w, y, y + h, olive); mb.quad(V3{-w, y + h, -w}, V3{-w, y + h, w}, V3{w, y + h, w}, V3{w, y + h, -w}, olive); g->trafficPost = mb.finish();
         }
         int nj = g->world.scene->njunctions * 4 + 1;
         g->signalY = (float*)el_alloc(sizeof(float) * (usize)nj);
@@ -4182,6 +4187,18 @@ void sim_draw(int w, int h) {
                     draw(v, g->trafficLamp[lit], P, false);
                     if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
                 }
+            }
+        }
+    }
+    // (and the free camera's, at the corners out of the line's own scene that its traffic stops at: posts and heads as build_junctions has them, src/world.cpp)
+    const int* corner; for (int i = 0, n = g->freeCam ? traffic_signals(*g->traffic, &corner) : 0; i < n; i++) {
+        const SceneJunction& J = traffic_junction(*g->traffic, corner[i]); if ((J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
+        const V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz}, up = {0, 1, 0}, faces[4] = {a, a * -1.0, b, b * -1.0}; const int st[2] = {traffic_signal(corner[i], 0, g->clock), traffic_signal(corner[i], 1, g->clock)};
+        for (int k = 0; k < 4; k++) {
+            V3 foot = world_signal_corner(J, k); foot.y = world_road_ground(g->world, foot.x, foot.z) + 0.16; draw(v, g->trafficPost, Placement{foot, {1, 0, 0}, up, {0, 0, 1}}, false);
+            for (int f = 0; f < 4; f++) {
+                const int lit = st[f < 2 ? 0 : 1]; const Placement P = {foot + V3{0, SIGNAL_POST_H + 0.2 + 0.3 * lit, 0} + faces[f] * (SIGNAL_HEAD_W / 2 + 0.015), normalize(cross(up, faces[f])), up, faces[f]};
+                draw(v, g->trafficLamp[lit], P, false); if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
             }
         }
     }
