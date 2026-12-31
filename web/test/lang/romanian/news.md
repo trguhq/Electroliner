@@ -1,8 +1,9 @@
 # 30 decembrie 2026
 
-Începând cu versiunea 0.3.37:
+Începând cu versiunea 0.3.44:
 * îmbunătățiri ale interfeței
 * fum din coșurile fabricilor
+* înălțimi exacte pentru unele clădiri mai mari care nu sunt emblematice
 * sute de clădiri care lipseau de-a lungul liniilor 'L'
 * peste 100 de clădiri emblematice noi
 * un model mai fidel al frânei Electrolinerului cu comenzile avansate

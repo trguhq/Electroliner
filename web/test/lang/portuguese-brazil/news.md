@@ -1,8 +1,9 @@
 # 30 de dezembro de 2026
 
-A partir da versão 0.3.37:
+A partir da versão 0.3.44:
 * melhorias na interface
 * fumaça saindo das chaminés
+* alturas exatas de alguns prédios maiores que não são de destaque
 * centenas de prédios que faltavam ao longo dos trilhos do 'L'
 * mais de 100 novos prédios de destaque
 * modelo mais fiel do freio do Electroliner nos controles avançados

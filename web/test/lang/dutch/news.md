@@ -1,8 +1,9 @@
 # 30 december 2026
 
-Vanaf versie 0.3.37:
+Vanaf versie 0.3.44:
 * verfijningen aan de bediening
 * rook uit de schoorstenen
+* nauwkeurige hoogten van enkele grotere gebouwen die niet tot de bekende horen
 * honderden ontbrekende gebouwen langs de sporen van de 'L'
 * ruim 100 nieuwe bekende gebouwen
 * een nauwkeuriger model van de rem van de Electroliner met de geavanceerde bediening

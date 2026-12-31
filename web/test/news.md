@@ -1,8 +1,9 @@
 # December 30, 2026
 
-As of version 0.3.37:
+As of version 0.3.44:
 * ui refinements
 * smoke from smoke stacks
+* accurate heights for some larger non-landmark buildings
 * hundreds of missing buildings along L tracks
 * over 100 new landmark buildings
 * more accurate model of Electroliner brake in advanced mode
