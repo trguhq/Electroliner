@@ -3,6 +3,7 @@
 * screenshot
 * filled in additional areas visible in the distance
 * Riverside amusement park in distance
+* playable Ravenswood line service
 
 # December 30, 2026
 
