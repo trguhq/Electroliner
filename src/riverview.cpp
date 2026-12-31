@@ -7,7 +7,7 @@
 //  - The heights are those views set against one another and the shadows of 1938: the parachute tower's deck 64 m, the coasters' highest
 //    points 16 to 21 m, the Chutes' tower 29 m to its finial.
 //  - The look is the photographs of the 1950s and 1960s on a local historian's page of the park.
-// Three forms (riverview_model, detail): far off (0) what stands up on the horizon and nothing else (far_off); near (1), from about SKYLINE_NEARER on, the whole park on its own ground, every bent of the trestles in outline, half-clear
+// Three forms (riverview_model, detail): far off (0) what stands up on the horizon and nothing else (far_off); near (1), from as far off as its record has it (near_m), the whole park on its own ground, every bent of the trestles in outline, half-clear
 // sheets for the lesser timbers; and the finest (2), for right beside it: every post, ledger and brace, the ties, the bulbs. The tower has the same three, its near one from as far off as every landmark's.
 // Three things move, by the simulator's day and clock (riverview_moving_at): the tower's six parachutes, the carousel, the two wheels by the plaza.
 // After dark the tower is floodlit from its foot and the park is in lights (an opaque vertex's alpha is a lamp's threshold, gfx.h).
@@ -19,7 +19,7 @@
 
 namespace {
 const V3 UP = {0, 1, 0};
-V3 C0;                          // the park's middle on its ground (the record's point)
+V3 C0;                          // the park's middle on its ground (the record's point; for the tower by itself, where that would lie)
 V3 C, E, S;                     // the frame in use: its origin on the ground, its own east and south
 int LV = 1;                     // the form being built: 0 far, 1 near, 2 the finest
 const double FY = -0.75;        // how far down the ground's edges go: just under the wide plain about the park, 0.7 m below it (whatever hangs lower would show: this layer is drawn over that one)

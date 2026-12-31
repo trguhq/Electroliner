@@ -2292,8 +2292,8 @@ const bool BEAM_CTA = true;
 // quality either holds every one from the start (quality.h, landmarksHeld: Ultra and High, as it always was) or makes
 // each as the eye comes within landmarkMake of where its near form is drawn, nearest first, and lets it go landmarkDrop
 // beyond: until it is made, and beyond towerNear, the landmark shows in its far form, which is always held.
-// A landmark whose near form begins nearer than that (skyline.h, skyline_nearer) is held by no quality: at every level it is made as the eye comes within NEARER_MAKE of where it begins, and let go NEARER_DROP beyond (the one there is
-// is made for no train: the line passes 3.1 km from it).
+// A landmark whose near form begins nearer than that (skyline.h, skyline_nearer) is held by no quality: at every level it is made as the eye comes within NEARER_MAKE of where it begins, and let go NEARER_DROP beyond.
+// (There is one, and no train has it made: the line passes 3.16 km from it.)
 static double landmark_near(int b) { const double n = skyline_nearer(b), q = quality().towerNear; return n > 0 && n < q ? n : q; }      // from how far off landmark b's near form is drawn
 const double NEARER_MAKE = 200, NEARER_DROP = 600;
 // The meshes of a landmark's moving parts, where it has some (skyline.h)
@@ -2301,12 +2301,13 @@ static Sim::SkyMoving* moving_of(int b) { for (auto& q : g->skyMoving) if (q.n &
 static void moving_make(int b) { if (const int n = moving_of(b) ? 0 : skyline_moving(b)) for (auto& q : g->skyMoving) if (!q.n) { q.of = b; q.n = n; skyline_moving_build(b, q.m); return; } }
 static void moving_drop(int b) { if (Sim::SkyMoving* q = moving_of(b)) { for (int k = 0; k < q->n; k++) mesh_free(q->m[k]); q->n = 0; } }
 // A form of many triangles is made over several frames where the picture need not be whole at once (skyline.h, skyline_pieces): a piece of it to a frame, then its corners packed and handed over, a share
-// to a frame, as a section of the line is. One is in the making at a time, and is let go where a frame has not asked for it (the eye has turned back).
+// to a frame, as a section of the line is. One is in the making at a time: what was begun is finished before another is, and is let go where a frame has not asked for it (the eye has turned back).
 static struct { int b; bool finest, kept; int piece; MeshBuilder mb; } FORM = {-1, false, false, 0, {}};
 const int FORM_PACK = 60000, FORM_HAND = 1200000;        // (corners, bytes)
 static void form_let_go() { FORM.mb.clear(); FORM.b = -1; }
+static bool form_begun(int b, bool finest) { return FORM.b == b && FORM.finest == finest; }
 static bool form_share(int b, bool finest, Mesh& out) {  // the next share of it; true: that was the last, and it is made
-    if (FORM.b != b || FORM.finest != finest) { form_let_go(); FORM.b = b; FORM.finest = finest; FORM.piece = 0; }
+    if (!form_begun(b, finest)) { if (FORM.kept) return false; form_let_go(); FORM.b = b; FORM.finest = finest; FORM.piece = 0; }
     FORM.kept = true;
     if (FORM.piece < skyline_pieces(b)) { skyline_piece(FORM.mb, b, FORM.piece++, finest, g->skyPos[b], g->skySink[b]); return false; }
     int most = FORM_HAND; if (!FORM.mb.pack(FORM_PACK) || !FORM.mb.hand(most)) return false;
@@ -2329,14 +2330,15 @@ static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds
     const Quality& Q = quality();
     if (Q.landmarksHeld) for (int b = 0; b < g->nsky; b++) if (!skyline_nearer(b)) landmark_make(b);
     for (int built = 0;; built++) {
-        int pick = -1; double best = QUALITY_ALL;
+        int pick = -1; double best = QUALITY_ALL; bool begun = false;
         for (int b = 0; b < g->nsky; b++) {
             const bool nearer = skyline_nearer(b) > 0; if (Q.landmarksHeld && !nearer) continue;
             const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) - landmark_near(b);      // (how far the eye is from where its near form begins)
             if (g->skyHave[b]) { if (d > (nearer ? NEARER_DROP : Q.landmarkDrop)) landmark_drop(b); }
-            else if (d < (nearer ? NEARER_MAKE : Q.landmarkMake) && d < best) { best = d; pick = b; }
+            else if (d < (nearer ? NEARER_MAKE : Q.landmarkMake)) { begun = begun || form_begun(b, false); if (d < best) { best = d; pick = b; } }
         }
         if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
+        if (begun) pick = FORM.b;
         landmark_make(pick, maxBuilds > 0);
     }
 }
@@ -2348,14 +2350,15 @@ static double kit_away(int b, V3 eye) { const V3 d = g->skyPos[b] - eye; return 
 static void kit_update(V3 eye, int maxBuilds) {
     const double near = quality().kitClose;
     for (int built = 0;; built++) {
-        int pick = -1; double best = near + KIT_MAKE;
+        int pick = -1; double best = near + KIT_MAKE; bool begun = false;
         for (int b = 0; b < g->nsky; b++) {
             if (!skyline_finest(b)) continue;
             const double d = kit_away(b, eye);
             if (g->skyClose[b].id) { if (d > near + KIT_DROP) mesh_free(g->skyClose[b]); }
-            else if (d < best) { best = d; pick = b; }
+            else if (d < near + KIT_MAKE) { begun = begun || form_begun(b, true); if (d < best) { best = d; pick = b; } }
         }
         if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
+        if (begun) pick = FORM.b;
         if (maxBuilds && skyline_pieces(pick) > 1) { if (g->skyHave[pick]) form_share(pick, true, g->skyClose[pick]); break; }      // (its near form first)
         g->skyClose[pick] = skyline_build_close(g->skyPos[pick], pick, g->skySink[pick]);
         if (!g->skyClose[pick].id) break;
