@@ -8214,8 +8214,11 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                         mid[e] = tp[e] + (foot[e] - tp[e]) * 0.45;
                     }
                     if (!ok) continue;
-                    const double inMix = other ? 0.35 : 0.55;      // (another railroad's track: half way down, the bank is the colour the stain beside it begins with, so that no brighter band lies between the two)
-                    const Col e0 = sA, e1 = sB, cin0 = blend(e0, gc[0], inMix), cin1 = blend(e1, gc[1], inMix);
+                    // (the C&NW's banks through the city are grown over: cinders on the shoulder's edge and a step down from it, below that the grass of the land at its foot, a little uneven from length to length; nothing dark lies on them)
+                    const bool grown = (p.kind & RAIL_BANKED) && m_min(tp[0].y - foot[0].y, tp[1].y - foot[1].y) > 1.3;
+                    if (grown) for (int e = 0; e < 2; e++) mid[e] = tp[e] + (foot[e] - tp[e]) * m_min(0.45, 0.6 / (tp[e].y - foot[e].y));
+                    const double inMix = grown ? 1.0 : other ? 0.35 : 0.55;      // (another railroad's track: half way down, the bank is the colour the stain beside it begins with, so that no brighter band lies between the two)
+                    const Col e0 = sA, e1 = sB, cin0 = grown ? scale(gc[0], 0.90 * (ka + (kb - ka) * ua)) : blend(e0, gc[0], inMix), cin1 = grown ? scale(gc[1], 0.90 * (ka + (kb - ka) * ub)) : blend(e1, gc[1], inMix);
                     V3 nm = normalize(cross(tp[1] - tp[0], foot[0] - tp[0])); if (nm.y < 0) nm = nm * -1.0;
                     // (another railroad's track: a low bank is lit as the ground and the stain beside it are, a high one as the slope it is. Set on the
                     // ground one sees, the foot of a shoulder 0.4 m high made a face of its own that caught the sun, a bright line along the bed.)
@@ -8223,7 +8226,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     u32 v = mb.vert(tp[0], nm, e0); mb.vert(tp[1], nm, e1); mb.vert(mid[0], nm, cin0); mb.vert(mid[1], nm, cin1); mb.vert(foot[0], asGround[0] ? lit[0] : nm, gc[0]); mb.vert(foot[1], asGround[1] ? lit[1] : nm, gc[1]);
                     if (sd < 0) { mb.tri(v, v + 1, v + 3); mb.tri(v, v + 3, v + 2); mb.tri(v + 2, v + 3, v + 5); mb.tri(v + 2, v + 5, v + 4); }
                     else { mb.tri(v, v + 3, v + 1); mb.tri(v, v + 2, v + 3); mb.tri(v + 2, v + 5, v + 3); mb.tri(v + 2, v + 4, v + 5); }
-                    if (among || graded) continue;      // (a graded yard: nothing dark is laid on the floor beside the ballast. The owner, 25 December 2026)
+                    if (among || graded || grown) continue;      // (a graded yard: nothing dark is laid on the floor beside the ballast. The owner, 25 December 2026)
                     // And beyond the shoulder's foot the ground itself is stained, as it is beside the route's own
                     // track: cinders and scattered ballast lying on the grass, thinning out over APRON metres. Laid
                     // on the ground as it is there, and faded to nothing at its outer edge, so it has no edge.
@@ -10456,7 +10459,13 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
             strip(-hw, -0.24, -0.24, hw, -0.24, -0.24, bed); strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, tie);
             for (int sd = -1; sd <= 1; sd += 2) {
                 auto foot = [&](V3 p, V3 r) { const V3 f = p + r * (sd * (hw + 0.85)); const double h = p.y - 0.6 - world_ground(rd, f.x, f.z), o = m_clamp(h * 1.5, 0.0, 12.0); const V3 q = f + r * (sd * o); return V3{hw + 0.85 + o, m_min(world_ground(rd, q.x, q.z) - 0.1 - p.y, -0.6), 0}; };
-                const V3 fa = foot(a, ra), fb = foot(b, rb); mb.quad(A + ra * (sd * hw) + up * -0.24, A + ra * (sd * fa.x) + up * fa.y, B + rb * (sd * fb.x) + up * fb.y, B + rb * (sd * hw) + up * -0.24, low, false, true);
+                const V3 fa = foot(a, ra), fb = foot(b, rb); V3 ta = V3{hw, -0.24, 0}, tb = ta;
+                if ((kind & RAIL_BANKED) && fa.y < -1.9 && fb.y < -1.9) {      // (grown over below the shoulder, as it is near to)
+                    const V3 m = {hw + 1.5, -0.95, 0}; mb.quad(A + ra * (sd * hw) + up * -0.24, A + ra * (sd * m.x) + up * m.y, B + rb * (sd * m.x) + up * m.y, B + rb * (sd * hw) + up * -0.24, low, false, true); ta = tb = m;
+                    double ts, tl; const V3 f = a + ra * (sd * fa.x); route_locate(rd, f.x, f.z, ts, tl); const Col g = scale(ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.3), 0.93);
+                    mb.quad(A + ra * (sd * ta.x) + up * ta.y, A + ra * (sd * fa.x) + up * fa.y, B + rb * (sd * fb.x) + up * fb.y, B + rb * (sd * tb.x) + up * tb.y, g, false, true); continue;
+                }
+                mb.quad(A + ra * (sd * ta.x) + up * ta.y, A + ra * (sd * fa.x) + up * fa.y, B + rb * (sd * fb.x) + up * fb.y, B + rb * (sd * tb.x) + up * tb.y, low, false, true);
             }
         }
         i = e - 1;
