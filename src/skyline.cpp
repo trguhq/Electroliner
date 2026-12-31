@@ -40,6 +40,8 @@ bool skyline_depot_near(double x, double z, double r) {
     return false;
 }
 bool skyline_kit(int b) { const SkyModel* m = skyline_model(b); return m && m->kind >= MODEL_KIT; }
+bool skyline_sheer(int b) { const SkyModel* m = skyline_model(b); return m && m->kind == MODEL_RIVERVIEW; }
+bool skyline_finest(int b) { const SkyModel* m = skyline_model(b); return m && (m->kind >= MODEL_KIT || m->kind == MODEL_RIVERVIEW); }
 bool skyline_kit_station_near(double x, double z, double r) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i]; if ((t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) > r * r) continue;
@@ -63,8 +65,11 @@ int skyline_in_kit(double x, double z, double over) {
 }
 Mesh skyline_build_close(V3 anchor, int b, double sink) {
     MeshBuilder mb; SmokeNotes notes(b);
-    if (skyline_kit(b)) for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
+    if (skyline_kit(b)) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
         const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break;
+    } }
+    else if (skyline_finest(b)) for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {      // (a model of its own that has one)
+        riverview_model(mb, SKYLINE[i], *skyline_model(b), V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, 2, m_max(3.0, sink + 0.5)); break;
     }
     snow_marks(mb); return mb.finish();
 }
@@ -119,6 +124,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_HOLY_NAME) holy_name_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_MKE_CITY_HALL || md.kind == MODEL_WIS_TELEPHONE || md.kind == MODEL_WIS_TOWER) milwaukee_towers1_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_SCHROEDER || md.kind == MODEL_GAS_LIGHT || md.kind == MODEL_GESU) milwaukee_towers2_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_RIVERVIEW) riverview_model(mb, t, md, mc, close ? 1 : 0, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;

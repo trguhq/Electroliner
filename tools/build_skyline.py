@@ -21,8 +21,8 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47, 'navy_camps': 48,
               'niles_high': 49, 'searle': 50, 'holy_name': 51,
               'mke_city_hall': 52, 'wis_telephone': 53, 'wis_tower': 54,
-              'schroeder': 55, 'gas_light': 56, 'gesu': 57}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
-KIT_FIRST = 58      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
+              'schroeder': 55, 'gas_light': 56, 'gesu': 57, 'riverview': 58}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+KIT_FIRST = 59      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
 assert max(MODEL_KIND.values()) + 1 == KIT_FIRST
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):

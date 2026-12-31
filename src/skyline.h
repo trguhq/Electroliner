@@ -38,8 +38,10 @@ extern const SkyLevel SKYLINE_LEVEL[]; extern const int NSKYLINE_LEVEL;
 double skyline_hidden(double d, double eyeH);
 Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink = 0, V3 toTrack = V3{0, 0, 0}, Mesh* interior = nullptr);    // interior: a depot's rooms, seen through its windows (drawn with indoor light)
        // toTrack: for a depot, from its centre to the near platform's outer edge    // close: the model for when they stand near (every storey's windows, a street front, cornices)
-Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a building of the kit (kit.h) in its finest form, for right beside it; nothing for any other landmark
-bool skyline_kit(int building);         // whether it is one of those
+Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a landmark that has a third, finest form, for right beside it: a building of the kit (kit.h), or a model of its own that has one; nothing for any other
+bool skyline_kit(int building);         // whether it is a building of the kit
+bool skyline_finest(int building);      // whether it has that finest form
+bool skyline_sheer(int building);       // whether its forms have a see-through part that is to be drawn: half-clear sheets that stand for open timber and lattice
 V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground
@@ -174,7 +176,7 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS,
        MODEL_NILES_HIGH, MODEL_SEARLE, MODEL_HOLY_NAME,
        MODEL_MKE_CITY_HALL, MODEL_WIS_TELEPHONE, MODEL_WIS_TOWER,
-       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU,
+       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU, MODEL_RIVERVIEW,
        MODEL_KIT };                 // MODEL_KIT and on: a building of the kit, by its number there (kit.h)
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
@@ -246,6 +248,8 @@ void holy_name_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c,
 void milwaukee_towers1_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/milwaukee_towers2.cpp: the Hotel Schroeder, the Milwaukee Gas Light Company's building and the Church of the Gesu, Milwaukee
 void milwaukee_towers2_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/riverview.cpp: Riverview Park, the amusement park at Western and Belmont Avenues, Chicago. detail: 0 far off, 1 near, 2 its finest form, for right beside it
+void riverview_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, int detail, double foot);
 // The ground model's height at a point of the world (metres east and south, as a tier's x and z), for a landmark whose parts
 // stand far apart on ground that is not level (a school's playing field 200 m from its building): set by the simulator before
 // the landmarks are made (sim.cpp, landmark_place); null where there is no ground to ask, and a model then stands level
