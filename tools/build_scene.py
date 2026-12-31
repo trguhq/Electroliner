@@ -783,13 +783,17 @@ def _open_rings():
     return n_, m_
 print('crossings under the traffic circles of today: %d opened, %d streets carried on to the middle' % _open_rings())
 _strips = [(np.array(proj(*a_)), np.array(proj(*b_)), h_) for a_, b_, h_ in VIEW_STRIPS]
-_further = [(np.array([proj(0, b_[1])[0], proj(b_[2], 0)[1]]), np.array([proj(0, b_[3])[0], proj(b_[0], 0)[1]])) for b_ in meta.get('further', [])]      # (ground a line takes besides its strip: tools/build_line.py, `further`)
+# The ground a line of its own is given (tools/build_line.py, `ground`: a file with its outline): of its strip nothing beyond that outline, but for what stands about the main line's own track, whose scene is not there when this line is driven
+GROUND_XZ = np.array([proj(*p_) for p_ in json.load(open(os.path.join(ROOT, meta['ground'])))['outline']]) if meta.get('ground') else None
+_main_line = Near(np.load(os.path.join(ROOT, 'build/route_line.npy')), 50.0) if GROUND_XZ is not None else None
+def off_ground(pts):
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    return np.zeros(len(pts), bool) if GROUND_XZ is None else ~np.asarray(inside(GROUND_XZ, pts), bool) & (_main_line.dist(pts) > LINE_REACH)
 def in_strip(pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for a_, b_, h_ in _strips:
         d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1)
         out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < h_
-    for lo_, hi_ in _further: out |= (pts >= lo_).all(1) & (pts <= hi_).all(1)
     return out | in_wedge(pts)      # (and the city beyond the two bends: tools/view_ground.py)
 # The streets a line's own track lies in (tools/build_line.py: Greenleaf Avenue, Wilmette), from and to where along it
 LINE_STREETS = [tuple(r_) for r_ in meta.get('streets', [])]
@@ -996,7 +1000,7 @@ for w in list(ways.values()) + _ghosts:
         if flags == 2 and not ghost: pieces = [q_ for p_ in pieces for q_ in off_upper(p_, t.get('name') or hw, t.get('tunnel') == 'covered', width)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
-        if pd[0] > road_reach(ps[0]) + 100 and not in_strip(p).any(): continue
+        if (pd[0] > road_reach(ps[0]) + 100 or off_ground(p.mean(0))[0]) and not in_strip(p).any(): continue
         if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
         if ghost: _road_was.append((p, width, kind, flags, t.get('name'))); continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
@@ -1046,7 +1050,7 @@ for w, _in in zip(_pw, _pin):
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or k_ == len(pts) - 2:
             p = np.array(cur); ps, pd = locate(p.mean(0))
-            if pd[0] < road_reach(ps[0]) and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
+            if pd[0] < road_reach(ps[0]) and len(p) > 1 and not on_shore50(p.mean(0))[0] and not off_ground(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
             cur = [b]; run = 0
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
@@ -1652,7 +1656,7 @@ for kind, p in areas + _P50_VIEW:              # (where a park of after 1950 lie
     if kind == 2 or poly_area_(p) < 4e4: continue
     ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
     side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
-    if pd_.min() < 600: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))
+    if pd_.min() < 600 and GROUND_XZ is None: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))      # (not where a line's ground is given: it ends at its strip, and what lies beyond is set by the tiles, tools/far_city.py)
 # Where the 'L' turns a right angle (north along Sedgwick, west along North Avenue, north again up
 # Sheffield: 7.9 to 9.3 miles) the view ahead runs straight out of a strip only 520 m wide, and its
 # edge showed from the train. There buildings are taken 1000 m out. tools/air_photos.py has the same.
@@ -1681,13 +1685,14 @@ FAR_LEAST = 55.0; FAR_OUT = float(meta.get('far', 0))                           
 def far_ground(c, s, d): return d > FAR_OUT if FAR_OUT else bool(in_wedge(c)[0]) and d > near_reach(c, s)      # is a place in the city beyond the two bends, farther off than anything stands elsewhere? (tools/view_ground.py)
 def near_reach(c, s):                                                # (the reach without the strips)
     k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
+    if off_ground(c)[0]: return 0.0
     base = LINE_REACH if s >= SPLIT else BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
     return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base
 def near_reaches(pts, ss):                                           # the reach without the strips, for many places at once
     k = np.minimum((ss / STEP).astype(int), len(line) - 1); rel_ = pts - line[k]; side_ = np.sign(rel_[:, 0] * -tan_[k, 1] + rel_[:, 1] * tan_[k, 0])
     out = np.where(ss >= SPLIT, LINE_REACH, np.where(ss > HOWARD, BLD_REACH, np.where((CORNER_S0 <= ss) & (ss <= CORNER_S1), CORNER_REACH, BLD_REACH_CITY))).astype(float)
     for a, b, sd in open_spans: out[(a <= ss) & (ss <= b) & (sd == side_)] = OPEN_REACH
-    return out
+    out[off_ground(pts)] = 0.0; return out
 # Other track a building must stand clear of: the southbound line round the Loop and every
 # branch, yard and railroad track drawn (src/gen/branches.cpp, made before this by
 # tools/build_branches.py), with room for a structure's walks and a station's platforms.
