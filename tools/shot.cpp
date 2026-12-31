@@ -538,6 +538,7 @@ int main(int argc, char** argv) {
       if (FAR_CITY[1] && !WORLD_BUILDING_OUT) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) {
           if (p >= LAKEFRONT.bpts && p < LAKEFRONT.bpts + 100000) return false;
           double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; } if (x < 3500 || x > 5400 || z < 11900 || z > 14700) return false;
+          if (x > 4640 && x < 4814 && z > 14388 && z < 14446) return true;      // (not_there)
           for (int c = 0; c < LAKEFRONT.ncells; c++) { const FarCell& C = LAKEFRONT.cells[c]; for (int k = C.bld; k < C.bld + C.nb[0] + C.nb[1] + C.nb[2] + C.nb[3]; k++) { const SceneBuilding& B = LAKEFRONT.blds[k]; const float* q = LAKEFRONT.bpts + B.first * 2; bool in = false;
               for (int i = 0, j = B.n - 1; i < B.n; j = i++) if ((q[i * 2 + 1] > z) != (q[j * 2 + 1] > z) && x < q[i * 2] + (z - q[i * 2 + 1]) * (q[j * 2] - q[i * 2]) / (q[j * 2 + 1] - q[i * 2 + 1])) in = !in;
               if (in) return true; } }

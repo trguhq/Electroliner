@@ -7,7 +7,7 @@ It is an area of its own of the city beyond the line's reach (src/far_city.h), i
 Drive and its bridge, the sea wall, the piers, and a net of 25 m, the wide grid's own nodes, with the ground's level and what lies on it. East of 4,225 m the route's grid holds nothing there but the last value of each row
 carried on (its elevation raster ended at the shore): the land and the lake are laid out here instead, by the shore as it is traced. Where the grid has the ground, 90 m and more behind the shore, the net leaves it alone.
 
-`over(outlines)` says which of the scene's own buildings stand where one of these does: tools/build_scene.py leaves those out (five of the tall ones it has already, too low or without their towers)."""
+`over(outlines)` says which of the scene's own buildings stand where one of these does (it has some of them already, too low or without their towers), or are today's: tools/build_scene.py leaves those out."""
 import json, math, os, sys, zlib
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -62,11 +62,12 @@ def buildings(d):
         for q in b['parts']: out.append((0, t, max(1, int(round((q['height_m'] - foot) / 3.1))), m, conf, b['year'], s, proj(q['poly']), src))
     return out
 def over(outlines, d=None):
-    """which of these outlines (arrays of x, z) stand for the most part where a building of the lakefront's does"""
-    P = [proj(q['poly']) for b in (d or load())['buildings'] for q in b['parts']]; lo = np.min([p.min(0) for p in P], 0) - 1; hi = np.max([p.max(0) for p in P], 0) + 1; out = []
+    """which of these outlines (arrays of x, z) stand for the most part where a building of the lakefront's does, or on ground whose houses are today's (not_there)"""
+    d = d or load(); P = [proj(q['poly']) for b in d['buildings'] for q in b['parts']]; N = [proj(q['poly']) for q in d['not_there']]; lo = np.min([p.min(0) for p in P], 0) - 1; hi = np.max([p.max(0) for p in P], 0) + 1; out = []
     for i, q in enumerate(outlines):
         q = np.asarray(q, float); c = q.mean(0)
         if (c < lo).any() or (c > hi).any(): continue
+        if any(inside(p, [c])[0] for p in N): out.append(i); continue
         g = np.stack(np.meshgrid(np.linspace(*[f(q[:, 0]) for f in (np.min, np.max)], 14)[1:-1], np.linspace(*[f(q[:, 1]) for f in (np.min, np.max)], 14)[1:-1]), -1).reshape(-1, 2); g = g[inside(q, g)]; near = [p for p in P if (p.min(0) < q.max(0)).all() and (p.max(0) > q.min(0)).all()]
         if len(g) and near and np.any([inside(p, g) for p in near], 0).mean() > 0.4: out.append(i)
     return out
