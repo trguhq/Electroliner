@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "호수·강",
   "set.simulation": "시뮬레이션",
   "set.traffic": "‘L’ 열차 운행량",
-  "set.advanced": "고급 조작",
+  "set.advanced": "사실적인 열차 조작",
   "set.traffic_low": "적음",
   "set.traffic_medium": "중간",
   "set.traffic_real": "실제 수준",

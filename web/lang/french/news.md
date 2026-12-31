@@ -1,8 +1,9 @@
 # 30 décembre 2026
 
-À partir de la version 0.3.37 :
+À partir de la version 0.3.44 :
 * une interface améliorée
 * de la fumée aux cheminées
+* des hauteurs exactes pour certains grands bâtiments qui ne sont pas parmi les plus remarquables
 * des centaines de bâtiments manquants ajoutés le long des voies du 'L'
 * plus de 100 nouveaux bâtiments remarquables
 * un modèle plus fidèle du frein de l’Electroliner en commandes avancées

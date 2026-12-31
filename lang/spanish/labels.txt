@@ -254,6 +254,8 @@ keys.ends = cambio de cabina (parado)
 keys.cab_light = luz de cabina
 # Goes from one camera to the next (the views are named further down).
 keys.camera = vista
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = captura
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = cámara en vuelo
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Bocina o silbato
 pad.bell = Campana
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Luz de cabina
-pad.camera = Vista
+pad.camera = Cambiar de vista
+# A camera: saves the picture.
+pad.shot = Captura de pantalla
 pad.fly = Cámara en vuelo
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Enfocar el tren
@@ -422,6 +426,20 @@ order.wrong_heading = SENTIDO CONTRARIO
 order.wrong_way = Esta vía se recorre en el otro sentido. Deténgase, frene y cambie de cabina.
 
 
+# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+
+# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
+hud.hide = Ocultar (se recupera en Ajustes)
+
+
+# === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
+
+# The bar that stands in its place while it is put away, one short word: the legend, or the keys; then the two buttons as they are read out.
+legend.tab = Teclas
+legend.show = Mostrar la lista de teclas
+legend.hide = Guardar la lista de teclas
+
+
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
 
 # The tab that stands in its place while it is put away; then the two buttons as they are read out.
@@ -524,6 +542,8 @@ set.language_auto = Automático
 set.language_later = Se aplicará la próxima vez que se cargue la página.
 # HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD de alta visibilidad
+# The same, a second one: the small box at the lower left with the speed and what the controls are at.
+set.speed = HUD del velocímetro
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD de instrumentos (Electroliner)
 # Green strips on the track that show where the train is to stop.

@@ -242,7 +242,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         if (flood) { const float k = 0.66f; cr = cr * k + 0.03f; cg = cg * k + 0.025f / 0.90f; cb = cb * k + 0.015f / 0.74f; o.d *= 0.725f; }
         else if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker
         else if (lamp && surf) { cr = cr * 1.25f + 0.10f; cg = cg * 1.25f + 0.10f; cb = cb * 1.25f + 0.10f; }
-        else if (lamp) { float pane = (cr < 0.25f && cg < 0.25f && cb < 0.25f) ? 0.46f + 2.3f * cr : 1.0f; cr = (cr * 0.75f + 0.69f) * pane; cg = (cg * 0.75f + 0.69f) * pane; cb = (cb * 0.75f + 0.69f) * pane; o.d *= 0.45f; }      // (a window pane: dimmer, by its own shade)   // lamps carry further through the haze
+        else if (lamp) { float pane = (cr < 0.25f && cg < 0.25f && cb < 0.25f) ? (0.46f + 2.3f * cr) * (mark >= WIN_PANE && v.c[0] >= WIN_HALL ? (float)HALL_GLOW : 1.0f) : 1.0f; cr = (cr * 0.75f + 0.69f) * pane; cg = (cg * 0.75f + 0.69f) * pane; cb = (cb * 0.75f + 0.69f) * pane; o.d *= 0.45f; }      // (a window pane: dimmer, by its own shade)   // lamps carry further through the haze
         if ((flags & DRAW_DIM) && !lamp) { L[0] *= 0.82f; L[1] *= 0.82f; L[2] *= 0.82f; }
         if ((flags & DRAW_SHADE) && !lamp) { float k = 0.42f + 0.58f * (env[ENV_LIT] * 4 > 1 ? 1 : env[ENV_LIT] * 4); L[0] *= k; L[1] *= k; L[2] *= k; }
         o.r = cr * L[0]; o.g = cg * L[1]; o.b = cb * L[2]; o.a = vc.a / 255.f;

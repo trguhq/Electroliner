@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Λίμνες και ποταμοί",
   "set.simulation": "Προσομοίωση",
   "set.traffic": "Κίνηση τρένων του 'L'",
-  "set.advanced": "Προηγμένος χειρισμός",
+  "set.advanced": "Ρεαλιστικός χειρισμός τρένου",
   "set.traffic_low": "Χαμηλή",
   "set.traffic_medium": "Μέτρια",
   "set.traffic_real": "Ρεαλιστική",

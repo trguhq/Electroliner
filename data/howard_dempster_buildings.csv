@@ -789,10 +789,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -420154,43.031094,-87.916558,,,industrial,2,419,2,"traced from the 1951 air photograph: building on the valley floor, 93.2 mi",air-photo+outline-air-photo
 -420153,43.031008,-87.920520,,,industrial,2,1817,2,"traced from the 1951 air photograph: warehouses south of Canal Street, 93.18 mi",air-photo+outline-air-photo
 -420152,43.030701,-87.920875,,,industrial,1,253,2,"traced from the 1951 air photograph: sheds south of Canal Street, 93.15 mi",air-photo+outline-air-photo
+-420151,43.030360,-87.919956,,,industrial,2,350,2,"traced from the 1951 air photograph: warehouse, 93.13 mi",air-photo+outline-air-photo
 -420150,43.030358,-87.920541,,,industrial,1,471,2,"traced from the 1951 air photograph: sheds south of Canal Street, 93.15 mi",air-photo+outline-air-photo
 -420149,43.030355,-87.920836,,,industrial,1,172,2,"traced from the 1951 air photograph: sheds south of Canal Street, 93.15 mi",air-photo+outline-air-photo
 -420148,43.030202,-87.920567,,,industrial,1,393,2,"traced from the 1951 air photograph: sheds south of Canal Street, 93.15 mi",air-photo+outline-air-photo
 -420147,43.029966,-87.922011,,,industrial,1,1036,2,"traced from the 1951 air photograph: long shed in the valley, 93.12 mi",air-photo+outline-air-photo
+-420146,43.029913,-87.919584,,,industrial,1,1324,2,"traced from the 1951 air photograph: warehouse, 93.1 mi",air-photo+outline-air-photo
 -420145,43.029501,-87.916213,,,industrial,1,1971,2,"traced from the 1951 air photograph: long shed on the river, 93.09 mi",air-photo+outline-air-photo
 -420144,43.029229,-87.910270,,,apartment,3,507,2,"traced from the 1951 air photograph: flats, 93.07 mi",air-photo+outline-air-photo
 -420143,43.029080,-87.910785,,,apartment,3,613,2,"traced from the 1951 air photograph: flats, 93.07 mi",air-photo+outline-air-photo
@@ -9038,7 +9040,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -30529,43.042002,-87.913521,,,store,3,1706,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30528,43.042371,-87.913780,,,store,3,1416,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30527,43.042701,-87.914022,,,store,3,944,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
--30526,43.031921,-87.915894,,,industrial,1,803,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30526,43.031921,-87.915894,,,industrial,1,803,0,dropped: in the water of 1951,
 -30525,43.032255,-87.915960,,,industrial,1,1079,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30524,42.964137,-87.911460,,,industrial,1,1304,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30523,42.347043,-87.850541,,,industrial,1,231,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
@@ -66388,7 +66390,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 395677637,41.821326,-87.614663,,397,apartment,2,661,2,kept,district+outline-today+record-type
 395677638,41.821319,-87.614082,,,store,1,548,1,kept,district+outline-today
 396643763,42.059258,-87.751060,1995,592,store,1,8003,0,dropped: built 1995,
-396746938,43.030359,-87.907467,1951,,garage,1,32,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+396746938,43.030359,-87.907467,1951,,garage,1,32,0,dropped: in the water of 1951,
 396800796,43.036623,-87.910407,1967,663,industrial,4,3011,0,"dropped: built 1967 (the year, 1967, is the map's own)",
 396800797,43.037285,-87.912586,,,garage,1,25,0,dropped: not on the 1951 air photograph,
 396805691,43.036678,-87.914211,,,house,2,66,1,"kept, undated: doubtful on the 1951 air photograph",air-photo+outline-today
@@ -66407,15 +66409,15 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 397280081,43.038587,-87.920784,1913,590,store,2,1329,3,kept,record+outline-today+record-type
 397280084,43.038436,-87.920691,1913,590,store,1,285,3,kept,record+outline-today+record-type
 397489769,43.039678,-87.911519,1912,590,store,12,1054,3,kept,record+outline-today+record-type
-397492805,43.040369,-87.911544,1951,,garage,1,15,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+397492805,43.040369,-87.911544,1951,,garage,1,15,0,dropped: in the water of 1951,
 397577809,43.039566,-87.912645,1955,,house,1,71,0,dropped: built 1955,
 397657804,43.039008,-87.914270,2013,663,industrial,5,899,0,"dropped: built 2013 (the year, 2013, is the map's own)",
 397811667,43.039870,-87.920085,1986,590,store,2,120,0,"dropped: built 1986 (the year, 1986, is the map's own)",
 397838104,43.039178,-87.921331,1999,,apartment,4,1693,0,"dropped: built 1999 (the year, 1999, is the map's own)",
 397904030,43.039106,-87.923542,1872,,garage,1,38,4,"kept (the year, 1872, is the map's own)",written+outline-today
-397906911,43.041956,-87.912289,1951,,garage,1,27,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+397906911,43.041956,-87.912289,1951,,garage,1,27,0,dropped: in the water of 1951,
 397906912,43.041795,-87.912908,,,garage,1,25,0,dropped: not on the 1951 air photograph,
-397906913,43.041710,-87.912172,1951,,garage,1,26,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+397906913,43.041710,-87.912172,1951,,garage,1,26,0,dropped: in the water of 1951,
 397906914,43.041548,-87.912790,,,garage,1,25,0,dropped: not on the 1951 air photograph,
 398059451,43.041166,-87.915717,,,garage,1,47,0,dropped: not on the 1951 air photograph,
 398082681,42.719901,-87.816626,,,store,1,1057,0,"dropped: on the North Shore's own track on the ground, or within 7.5 m of it",
@@ -66483,7 +66485,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 398764537,43.043184,-87.914799,1901,,house,2,181,0,"dropped: the map has this twice, and by the larger outline it stands",
 398764538,43.043378,-87.915791,1951,,garage,1,15,2,kept: shows on the 1951 air photograph,air-photo+outline-today
 398764540,43.043124,-87.915287,1889,,store,4,227,3,"kept (the year, 1889, is the map's own)",written+outline-today
-398772666,43.043161,-87.912922,1951,,garage,1,17,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+398772666,43.043161,-87.912922,1951,,garage,1,17,0,dropped: in the water of 1951,
 399122724,43.043636,-87.921425,1939,,store,1,421,3,"kept (the year, 1939, is the map's own)",written+outline-today
 399574583,43.043601,-87.923268,,,apartment,2,894,0,dropped: not on the 1951 air photograph,
 399574587,43.043838,-87.924227,1951,,garage,1,24,2,kept: shows on the 1951 air photograph,air-photo+outline-today
@@ -66553,7 +66555,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 405326846,41.860221,-87.642586,2009,100,apartment,4,380,0,dropped: built 2009,
 405326847,41.860188,-87.642203,2008,295,house,4,384,0,dropped: built 2008,
 405326850,41.860144,-87.641484,2010,295,house,4,314,0,dropped: built 2010,
-405386704,43.032808,-87.912554,1951,,garage,1,32,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+405386704,43.032808,-87.912554,1951,,garage,1,32,0,dropped: in the water of 1951,
 405386707,43.032155,-87.911941,1892,,garage,1,28,0,dropped: nearer than 3 m to a track on the ground,
 405410176,41.868923,-87.640040,2011,638A,industrial,2,15471,0,dropped: built 2011,
 405410177,41.895092,-87.633807,2014,391,apartment,12,988,0,dropped: later than 1950 by the file of the landmark beside it (Lawson Y.M.C.A.),
@@ -77161,7 +77163,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 663021956,43.032328,-87.931841,1951,,garage,1,98,2,kept: shows on the 1951 air photograph,air-photo+outline-today
 663021958,43.032342,-87.933559,,,house,1,114,0,dropped: not on the 1951 air photograph,
 663021959,43.032315,-87.933422,,,house,1,69,0,dropped: not on the 1951 air photograph,
-663021960,43.032246,-87.929300,1951,,garage,1,28,2,kept: shows on the 1951 air photograph,air-photo+outline-today
+663021960,43.032246,-87.929300,1951,,garage,1,28,0,dropped: in the water of 1951,
 663021961,43.032312,-87.932094,1951,,garage,1,25,2,kept: shows on the 1951 air photograph,air-photo+outline-today
 663021963,43.032059,-87.931427,,,industrial,1,1127,0,dropped: not on the 1951 air photograph,
 663021966,43.035059,-87.937051,,,industrial,1,604,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
@@ -78316,7 +78318,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 663078305,43.029899,-87.911290,1909,590,store,3,264,3,kept,record+outline-today+record-type
 663078306,43.029975,-87.912906,1900,590,store,2,164,3,kept,record+outline-today+record-type
 663078307,43.029656,-87.912202,2016,590,store,1,952,0,dropped: built 2016,
-663078308,43.029923,-87.919571,,,industrial,1,252,2,"kept, undated: district urban by 1900",district+outline-today
+663078308,43.029923,-87.919571,,,industrial,1,252,0,"dropped: later than 1950: a shed of 14 m by 19 with no year on record, on the ground of the broad flat-roofed building the photograph has there (data/works_1951.json, line 146) (the same)",
 663078309,43.029613,-87.911373,2007,663,industrial,4,548,0,dropped: built 2007,
 663078310,43.029819,-87.919796,,,industrial,1,173,0,dropped: not on the 1951 air photograph,
 663078311,43.029673,-87.913001,1903,590,store,4,523,3,kept,record+outline-today+record-type
@@ -138447,7 +138449,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 892399076,43.031798,-87.923132,,,garage,1,48,0,dropped: not on the 1951 air photograph,
 892399078,43.031882,-87.923124,,,industrial,1,108,0,dropped: not on the 1951 air photograph,
 892468610,43.031147,-87.916984,2016,EX,garage,1,16,0,"dropped: built 2016 (the year, 2016, is the map's own)",
-892505058,43.030371,-87.919790,,,industrial,4,1663,1,"kept, undated: district urban by 1900",district+outline-today
+892505058,43.030371,-87.919790,,,industrial,4,1663,0,"dropped: later than 1950: an outline of today with no year on record, 52 m by 66, over the edge of the west slip: the photograph has two others there (data/works_1951.json, lines 146 and 151) (the county's air photograph of 1951)",
 892770406,41.911591,-87.636239,1980,597,store,4,3553,0,dropped: built 1980,
 892781487,43.029022,-87.926621,,,store,1,1099,0,dropped: not on the 1951 air photograph,
 893084054,42.165506,-87.793414,,,house,2,105,0,"dropped: no year, district not built up by 1950",

@@ -1804,7 +1804,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (txt !== ordEl.txt) { ordEl.txt = txt; o.querySelector('.msg').textContent = txt; }
   };
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 41);       // HUD_COUNT (src/sim.h)
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 42);       // HUD_COUNT (src/sim.h)
     if ((h[39] > 0) !== document.body.classList.contains('gauges')) document.body.classList.toggle('gauges', h[39] > 0);      // (the gauge HUD is in the picture: the notice bar keeps clear of it, index.html)
     orderNotice(h);
     if (run && run.cam) {
@@ -1831,9 +1831,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       // (the breaker open: the bar is red, and as long as the controller's handle still stands from off, 30 of 31: it closes at off)
       bar.style.left = '0'; bar.style.width = (trip ? Math.max(6, h[31] > 0 ? 100 * h[30] / h[31] : 100) : h[29] > 0 ? 100 * h[28] / h[29] : 0) + '%'; bar.style.background = trip ? '#ff5a3c' : h[33] > 0 ? '#5fae6b' : '#d8a13a';
       $('brakebar').style.width = Math.max(0, Math.min(1, h[9] ? 1 : h[38])) * 100 + '%';
-      // (under the controller's bar its handle's places, off and each point, each between two marks: 30 where it stands of 31)
-      { const te = $('tquad'), n = Math.round(h[31]);
-        if (te.dataset.n !== '' + n) { let s = '<i></i>'; for (let k = 0; k <= n + 1; k++) s += '<u style="left:' + 100 * k / (n + 1) + '%"></u>'; te.innerHTML = s + '<b></b>'; te.dataset.n = '' + n; }
+      // (under the controller's bar its handle's places, off and each point, each between two marks: 30 where it stands of 31.
+      // The marks to both sides of off and of every place that may be run on, where the bar is green, are longer: 41, place n as bit n)
+      { const te = $('tquad'), n = Math.round(h[31]), runs = Math.round(h[41]) | 1, key = n + ' ' + runs;
+        if (te.dataset.n !== key) { let s = '<i></i>'; for (let k = 0; k <= n + 1; k++) s += '<u' + ((runs >> k | (k && runs >> (k - 1))) & 1 ? ' class="run"' : '') + ' style="left:' + 100 * k / (n + 1) + '%"></u>'; te.innerHTML = s + '<b></b>'; te.dataset.n = key; }
         const tm = te.lastChild, tc = trip ? 'em' : ''; tm.style.left = 100 * (Math.min(n, Math.max(0, h[30])) + 0.5) / (n + 1) + '%'; if (tm.className !== tc) tm.className = tc; }
       // (under the brake's bar the valve's positions, each between two marks with its letters, and where the handle stands. The
       // Electroliner's valve, 36 its kind and 37 its handle's place: -1 at release and running, 0 to 8 through the self-lapping

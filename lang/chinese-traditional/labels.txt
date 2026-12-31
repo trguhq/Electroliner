@@ -254,6 +254,8 @@ keys.ends = 換端（停車時）
 keys.cab_light = 駕駛室燈
 # Goes from one camera to the next (the views are named further down).
 keys.camera = 切換視角
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = 截圖
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = 飛行鏡頭
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,6 +310,8 @@ pad.bell = 鳴鐘
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = 駕駛室燈
 pad.camera = 切換視角
+# A camera: saves the picture.
+pad.shot = 截圖
 pad.fly = 飛行鏡頭
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = 對準列車
@@ -422,6 +426,20 @@ order.wrong_heading = 方向錯誤
 order.wrong_way = 這條軌道的行車方向相反。請停車、煞車並換端。
 
 
+# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+
+# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
+hud.hide = 隱藏（可在「設定」中重新顯示）
+
+
+# === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
+
+# The bar that stands in its place while it is put away, one short word: the legend, or the keys; then the two buttons as they are read out.
+legend.tab = 按鍵說明
+legend.show = 顯示按鍵說明
+legend.hide = 收起按鍵說明
+
+
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
 
 # The tab that stands in its place while it is put away; then the two buttons as they are read out.
@@ -524,6 +542,8 @@ set.language_auto = 自動
 set.language_later = 下次載入頁面時生效。
 # HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = 大字 HUD
+# The same, a second one: the small box at the lower left with the speed and what the controls are at.
+set.speed = 速度表 HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = 儀表 HUD（Electroliner）
 # Green strips on the track that show where the train is to stop.

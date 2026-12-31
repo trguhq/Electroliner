@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Göller ve nehirler",
   "set.simulation": "Simülasyon",
   "set.traffic": "'L' tren trafiği",
-  "set.advanced": "Gelişmiş kumanda",
+  "set.advanced": "Gerçekçi tren kumandası",
   "set.traffic_low": "Az",
   "set.traffic_medium": "Orta",
   "set.traffic_real": "Gerçekçi",

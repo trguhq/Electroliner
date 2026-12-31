@@ -108,6 +108,8 @@
   {"line": 170, "no": 1039}
  ],
  "later": [
+  {"way": 892505058, "what": "an outline of today with no year on record, 52 m by 66, over the edge of the west slip: the photograph has two others there (data/works_1951.json, lines 146 and 151)", "by": "the county's air photograph of 1951"},
+  {"way": 663078308, "what": "a shed of 14 m by 19 with no year on record, on the ground of the broad flat-roofed building the photograph has there (data/works_1951.json, line 146)", "by": "the same"},
   {"way": 663078860, "what": "a works on 6,000 m2 east of S 1st Street: an open field on the photograph of 1951", "by": "the county's air photograph of 1951"},
   {"way": 663035984, "what": "a store on the scrap yard of 1951", "by": "the same"},
   {"way": 663035979, "what": "a store on the scrap yard of 1951", "by": "the same"}
@@ -274,5 +276,8 @@
   {"name": "Milwaukee Road, Reed Street yard, fourth track", "kind": "yard", "say": "team track, a driveway on either side", "cars": [{"at": 150.4, "way": 1, "n": [2, 7], "cars": "b0b2b4b7g0g2h0h1h2r1t1"}], "pts": [[43.0292947, -87.9143121], [43.0294666, -87.9142388], [43.029553, -87.9142046], [43.0296578, -87.9141687], [43.0298335, -87.9141146], [43.0300272, -87.9140583], [43.0301334, -87.914031], [43.0302758, -87.914002], [43.0303831, -87.9139866], [43.0305089, -87.913978], [43.030653, -87.9139748], [43.032436, -87.9139753]]},
   {"name": "Milwaukee Road, Reed Street yard, fifth track", "kind": "yard", "say": "team track, a driveway on either side", "cars": [{"at": 138.3, "way": 1, "n": [3, 9], "cars": "b0b2b4b7g0g2h0h1h2r1t1"}], "pts": [[43.0294295, -87.9142315], [43.029669, -87.9141184], [43.0300271, -87.9139438], [43.03013, -87.9138966], [43.0302168, -87.9138621], [43.030322, -87.9138258], [43.0304103, -87.9137995], [43.0304816, -87.9137829], [43.0305533, -87.9137703], [43.0306253, -87.913761], [43.0306794, -87.9137565], [43.0307517, -87.9137535], [43.0318017, -87.913752]]},
   {"name": "Milwaukee Road, Reed Street yard, seventh track", "kind": "yard", "say": "to the freight house", "pts": [[43.029833, -87.9139911], [43.0299657, -87.9138605], [43.0300409, -87.913791], [43.0301181, -87.9137258], [43.0302282, -87.9136388], [43.0303401, -87.9135564], [43.0304216, -87.9135019], [43.0305052, -87.9134539], [43.0305908, -87.9134141], [43.0306609, -87.9133904], [43.0307323, -87.9133746], [43.0308043, -87.9133657], [43.0308766, -87.913364], [43.0309489, -87.9133691], [43.031021, -87.9133798], [43.0310925, -87.9133958], [43.0311991, -87.9134268]]}
+ ],
+ "stand_ins_out": [
+  {"at": [43.03192, -87.91589], "why": "a stand-in traced off the photograph where the dock basin of the coal yard is: water, with no shadow, beside a ship (the owner, 31 December 2026)"}
  ]
 }

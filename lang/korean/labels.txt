@@ -254,6 +254,8 @@ keys.ends = 운전실 교환 (정차 중)
 keys.cab_light = 운전실등
 # Goes from one camera to the next (the views are named further down).
 keys.camera = 시점
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = 화면 캡처
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = 카메라 띄우기
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,6 +310,8 @@ pad.bell = 종
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = 운전실등
 pad.camera = 시점 전환
+# A camera: saves the picture.
+pad.shot = 화면 캡처
 pad.fly = 카메라 띄우기
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = 열차 바라보기
@@ -422,6 +426,20 @@ order.wrong_heading = 반대 방향
 order.wrong_way = 이 선로는 반대 방향으로 운행하는 선로입니다. 정차하고 제동한 뒤 운전실을 교환하십시오.
 
 
+# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+
+# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
+hud.hide = 숨기기 (설정에서 다시 켤 수 있음)
+
+
+# === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
+
+# The bar that stands in its place while it is put away, one short word: the legend, or the keys; then the two buttons as they are read out.
+legend.tab = 조작 키
+legend.show = 조작 키 안내 보기
+legend.hide = 조작 키 안내 치우기
+
+
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
 
 # The tab that stands in its place while it is put away; then the two buttons as they are read out.
@@ -524,6 +542,8 @@ set.language_auto = 자동
 set.language_later = 다음에 페이지를 불러올 때 적용됩니다.
 # HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = 큰 글씨 HUD
+# The same, a second one: the small box at the lower left with the speed and what the controls are at.
+set.speed = 속도계 HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = 계기 HUD (Electroliner)
 # Green strips on the track that show where the train is to stop.

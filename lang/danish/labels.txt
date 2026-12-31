@@ -253,7 +253,9 @@ keys.ends = skift førerrum (i stilstand)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = førerrumslys
 # Goes from one camera to the next (the views are named further down).
-keys.camera = kamera
+keys.camera = synsvinkel
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = skærmbillede
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = flyv med kameraet
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Horn eller fløjte
 pad.bell = Klokke
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Førerrumslys
-pad.camera = Kamera
+pad.camera = Skift synsvinkel
+# A camera: saves the picture.
+pad.shot = Skærmbillede
 pad.fly = Flyv med kameraet
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Fokus på toget
@@ -422,6 +426,20 @@ order.wrong_heading = FORKERT RETNING
 order.wrong_way = Dette spor køres i den anden retning. Stands, brems og skift førerrum.
 
 
+# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+
+# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
+hud.hide = Skjul (slås til igen i Opsætning)
+
+
+# === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
+
+# The bar that stands in its place while it is put away, one short word: the legend, or the keys; then the two buttons as they are read out.
+legend.tab = Taster
+legend.show = Vis tastoversigten
+legend.hide = Læg tastoversigten væk
+
+
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
 
 # The tab that stands in its place while it is put away; then the two buttons as they are read out.
@@ -524,6 +542,8 @@ set.language_auto = Automatisk
 set.language_later = Slår igennem, næste gang siden indlæses.
 # HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD med store tal
+# The same, a second one: the small box at the lower left with the speed and what the controls are at.
+set.speed = HUD med speedometer
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD med instrumenter (Electroliner)
 # Green strips on the track that show where the train is to stop.
