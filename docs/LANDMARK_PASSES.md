@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-375 landmarks: A 261, A+B 31, B 83.
+377 landmarks: ? 1, A 264, A+B 31, B 81.
 
 ## Modelled in their own code
 
@@ -39,10 +39,10 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Dyche Stadium, Northwestern University | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Hotel Orrington | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Marshall Field Garden Apartments | **A** | `src/field_gardens.cpp` (its own model) | A 100% | A 55%, B 45% | `data/prominent.json` |
-| Kenosha gas holders ("Gas Tanks") | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 17%, B 83% | `data/prominent_wis.json` |
-| Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 7%, B 93% | `data/prominent_wis.json` |
-| Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
-| Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
+| Kenosha gas holders ("Gas Tanks") | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 17%, B 83% | `data/prominent_wis.json` |
+| Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 7%, B 93% | `data/prominent_wis.json` |
+| Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 5%, B 95% | `data/demolished.json` |
+| Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 5%, B 95% | `data/demolished.json` |
 | North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 99%, B 1% | A 72%, B 28% | `data/prominent_wis.json` |
 | Howard Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
 | Norshore Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/prominent.json` |
@@ -146,6 +146,8 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Milwaukee Road Freight House No. 1 | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/milwaukee_road_freight_house_1.json` |
 | Milwaukee Road Freight House No. 7 | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/milwaukee_road_freight_house_7.json` |
 | Milwaukee Road Freight Houses | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/milwaukee_road_freight_houses.json` |
+| Montgomery Ward Administration Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ward_administration_building.json` |
+| Montgomery Ward Mail Order House | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ward_catalog_house.json` |
 | New Masonic Temple and Oriental Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/new_masonic_temple.json` |
 | New Michigan Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lexington_hotel.json` |
 | Nordberg Manufacturing Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/nordberg_manufacturing.json` |
@@ -212,10 +214,11 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Merchandise Mart | **A** | `src/mart.cpp` (its own model) | A 96%, B 4% | A 41%, B 59% | `data/prominent.json` |
 | Palmolive Building | **A** | `src/michigan_towers.cpp` (its own model) | A 98%, B 2% | A 68%, B 32% | `data/skyline.json` |
 | Tribune Tower | **A** | `src/michigan_towers.cpp` (its own model) | A 98%, B 2% | A 60%, B 40% | `data/skyline.json` |
-| Great Lakes recruit camps | **A** | `src/navy_camps.cpp` (its own model) | A 98%, B 2% | A 98%, B 2% | `data/prominent.json` |
+| Great Lakes recruit camps | **A** | `src/navy_camps.cpp` (its own model) | A 98%, B 2% | A 100% | `data/prominent.json` |
 | Oscar Mayer & Co. packing plant | **A** | `src/oscar_mayer.cpp` (its own model) | A 99%, B 1% | A 74%, B 26% | `data/demolished.json` |
 | Pure Oil Building (built as Jewelers Building) | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 67%, B 33% | `data/skyline.json` |
 | Wrigley Building | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 99%, B 1% | `data/skyline.json` |
+| Riverview Park | **A** | `src/riverview.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Continental Companies Building (built as Straus Building) | **A** | `src/straus.cpp` (its own model) | A 98%, B 2% | A 49%, B 51% | `data/skyline.json` |
 | Granada Theatre | **A** | `src/theatres.cpp` (its own model) | A 99%, B 1% | A 75%, B 25% | `data/demolished.json` |
 | Uptown Theatre | **A** | `src/theatres.cpp` (its own model) | A 99%, B 1% | A 71%, B 29% | `data/prominent.json` |
@@ -270,6 +273,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 
 | Landmark | Made by | Model | Its lines | Record's lines | File of the record |
 |---|---|---|---|---|---|
+| Peoples Gas Division Street gas holder | **?** | from its record's tiers | B 1% | B 1% | `data/prominent.json` |
 | Abbott Laboratories North Chicago plant | **A** | from its record's tiers | A 90%, B 10% | A 90%, B 10% | `data/prominent_north.json` |
 | Adler Planetarium and Astronomical Museum | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
 | Alhambra Theatre and office building (built as the Uihlein Theater) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
@@ -312,7 +316,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Buckingham Building | **A+B** | from its record's tiers | A 54%, B 46% | A 54%, B 46% | `data/grantpark.json` |
 | Congress Hotel (Auditorium Annex 1893, south additions 1902-07) | **A+B** | from its record's tiers | A 48%, B 52% | A 48%, B 52% | `data/grantpark.json` |
 | Dearborn Station train shed | **A+B** | from its record's tiers | A 11%, B 89% | A 11%, B 89% | `data/demolished.json` |
-| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A+B** | from its record's tiers | A 30%, B 70% | A 30%, B 70% | `data/prominent.json` |
+| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A+B** | from its record's tiers | A 22%, B 55% | A 22%, B 55% | `data/prominent.json` |
 | International Harvester Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | John G. Shedd Aquarium | **A+B** | from its record's tiers | A 83%, B 17% | A 83%, B 17% | `data/grantpark.json` |
 | Lake View Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
@@ -364,8 +368,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Milwaukee County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Milwaukee Road Elevator E (grain elevator) | **B** | from its record's tiers | A 1%, B 99% | A 1%, B 99% | `data/prominent_wis.json` |
 | Milwaukee Road Union Depot (Everett Street depot) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
-| Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress') | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
-| Montgomery Ward & Co. Mail Order (Catalog) House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Moody Bible Institute - Crowell Hall (Administration Building) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | New Lawrence Hotel | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Pabst Brewery | **B** | from its record's tiers | A 2%, B 98% | A 2%, B 98% | `data/prominent_wis.json` |

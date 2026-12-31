@@ -279,7 +279,6 @@ void hall(const Bld& b, double f, int fs, const char* name) {
 
 // ---- the works beside the track ----
 void stack(const Bld& b, double p, double q, double r0, double r1, double h, Col col) {      // a steel chimney
-    smoke_from(at(b, p, q, h), r1, SMOKE_POWER);
     const int N = b.detail ? 12 : 8, R = 4; MeshBuilder& mb = *b.mb; const u32 v = (u32)mb.v.n;
     for (int j = 0; j <= R; j++) for (int k = 0; k <= N; k++) { const double t = 2 * PI * k / N, y = j ? h * j / R : b.low - 0.3, r = r0 + (r1 - r0) * j / R; const V3 o = b.p * m_cos(t) + b.q * m_sin(t); mb.vert(at(b, p, q, y) + o * r, o, tint(col, 1 - 0.03 * j)); }
     for (int j = 0; j < R; j++) for (int k = 0; k < N; k++) { const u32 i = v + (u32)(j * (N + 1) + k); mb.tri(i, i + 1, i + (u32)N + 1); mb.tri(i + 1, i + (u32)N + 2, i + (u32)N + 1); }
@@ -290,8 +289,9 @@ void flat(const Bld& b, double L, double W, double H, Col walls, Col top, const 
     box(b, -L - 0.2, L + 0.2, -W - 0.2, W + 0.2, H, H + 0.22, tint(walls, 0.75), roofed(b, top));
 }
 // a boiler house: its tall stack standing clear of the west wall with the flue across to it, and a slim one at each end (s: each one's place)
+const double STACK[3][3] = {{1.25, 0.95, 31.0}, {0.62, 0.55, 20.0}, {0.62, 0.55, 20.0}};      // (at the foot, at the mouth, how high)
 void boiler(const Bld& b, double L, double W, const double* s) {
-    const Rows R = {1, {1.4, 0}, {4.9, 0}, 2.3}; const double H = 7.0; flat(b, L, W, H, BOARDS, TAR, &R, 4.4); stack(b, s[0], s[1], 1.25, 0.95, 31.0, STEEL); stack(b, s[2], s[3], 0.62, 0.55, 20.0, STEEL); stack(b, s[4], s[5], 0.62, 0.55, 20.0, STEEL);
+    const Rows R = {1, {1.4, 0}, {4.9, 0}, 2.3}; const double H = 7.0; flat(b, L, W, H, BOARDS, TAR, &R, 4.4); for (int k = 0; k < 3; k++) stack(b, s[2 * k], s[2 * k + 1], STACK[k][0], STACK[k][1], STACK[k][2], STEEL);
     const double q = s[1] < 0 ? -W : W; if (m_abs(s[1]) > W) box(b, s[0] - 0.7, s[0] + 0.7, m_min(q, s[1]), m_max(q, s[1]), 4.6, 6.1, tint(STEEL, 1.15), tint(STEEL, 1.25));
 }
 // A storehouse 90 m long: a tarred roof falling almost imperceptibly both ways from a ridge across its middle, hipped to the track, where six doors open on a
@@ -389,3 +389,10 @@ void camp_fence(MeshBuilder& mb, V3 p, V3 q, bool detail) {
 }
 // The camps as one of the landmarks (its name board, its record in data/prominent.json): the buildings themselves are camp_building's, drawn with each stretch of the line.
 void navy_camps_model(MeshBuilder&, const SkyTier&, const SkyModel&, V3, bool, double) {}
+// The boiler houses' stacks, told to the smoke for the camps as one landmark: they are drawn section by section with the line, and a section tells nothing (0.3.47; the owner, 31 December 2026: "smokestakes at great
+// lake navy base not blowing smoke"). c: the building's middle at its ground's level, from the landmark's place
+void camp_smoke(V3 c, const CampRec& r) {
+    if (r.kind != CAMP_BOILER) return;
+    Bld b = {nullptr, c, {}, {}, 0, 0, false, 0}; camp_axes(r.turn, b.p, b.q); const short* d = CAMP_DIMS + r.first;
+    for (int k = 0; k < 3; k++) smoke_from(at(b, d[2 * k] / 10.0, d[2 * k + 1] / 10.0, STACK[k][2]), STACK[k][1], SMOKE_POWER);
+}

@@ -3,4 +3,4 @@
 // built it: its faces that snow lies on are marked (gfx.h, SNOW_MARK), and are white while the season has snow.
 #pragma once
 #include "gfx.h"
-void snow_marks(MeshBuilder& mb);      // before finish(); the mesh's y is the height over the landmark's ground
+void snow_marks(MeshBuilder& mb, int first = 0);      // before finish(); the mesh's y is the height over the landmark's ground. first: only its opaque triangles from that one on, as though they were all (a landmark made in pieces)

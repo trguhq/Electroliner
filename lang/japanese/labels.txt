@@ -426,10 +426,11 @@ order.wrong_heading = 逆方向
 order.wrong_way = この線路は反対方向の列車が走る線路です。停車してブレーキをかけ、エンド交換をしてください。
 
 
-# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+# === During a run on a desktop: what is left of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) when they are closed by their x ===
 
-# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
-hud.hide = 隠す（「設定」で再表示できます）
+# A small bar where the readout stood, which brings it back. For the high-vis HUD and the speedometer HUD: the word for such a readout alone, as short as can be, as in set.high_vis and set.speed. For the gauge HUD: the word for the gauges alone, as in set.gauges.
+hud.tab = HUD
+hud.gauges_tab = 計器
 
 
 # === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===

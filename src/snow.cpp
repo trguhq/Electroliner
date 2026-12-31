@@ -8,10 +8,10 @@
 #include "snow.h"
 static inline double smooth(double a, double b, double x) { const double t = m_clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 static inline u32 mixed(u32 a, u32 b) { u32 h = a * 2654435761u ^ (b + 0x9e3779b9u) * 2246822519u; h ^= h >> 15; h *= 2654435761u; return h ^ (h >> 13); }
-void snow_marks(MeshBuilder& mb) {
-    const int nv = mb.v.n, nt = mb.io.n / 3; if (!nt) return;
+void snow_marks(MeshBuilder& mb, int first) {
+    const int nv = mb.v.n, nt = mb.io.n / 3; if (nt <= first) return;
     auto up_y = [&](int i) { const Vertex& v = mb.v[i]; if (v.n[1] < 0.5f || v.n[0] >= HALO_MARK) return 0.0; const double l = m_sqrt((double)v.n[0] * v.n[0] + (double)v.n[1] * v.n[1] + (double)v.n[2] * v.n[2]); return l > 0.98 && l < 1.02 ? v.n[1] / l : 0.0; };
-    Vec<int> tri; for (int t = 0; t < nt; t++) { bool up = true; for (int c = 0; c < 3 && up; c++) up = up_y((int)mb.io[t * 3 + c]) > 0.5; if (up) tri.push(t); }
+    Vec<int> tri; for (int t = first; t < nt; t++) { bool up = true; for (int c = 0; c < 3 && up; c++) up = up_y((int)mb.io[t * 3 + c]) > 0.5; if (up) tri.push(t); }
     if (!tri.n) { tri.release(); return; }
     // corners at one place are one corner (to a centimetre), whichever face made them; and faces that share one belong together
     int cap = 64; while (cap < tri.n * 8) cap *= 2;

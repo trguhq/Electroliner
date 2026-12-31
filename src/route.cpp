@@ -1,5 +1,6 @@
 #include "route.h"
 #include "shore1950.h"
+#include "far_city.h"
 
 double route_length(const RouteData& rd) { return (rd.n - 1) * rd.step; }
 
@@ -262,6 +263,16 @@ int subway_node(const RouteData& rd, double x, double z, int stored) {
     const int c = CAP[j * 64 + i];
     return c < stored ? c : stored;
 }
+
+bool far_ground_at(double x, double z, double& level) {
+    if (!FAR_CITY || FAR_CITY->ground.nx < 2) return false;
+    const FarGround& G = FAR_CITY->ground; const double fx = (x - G.x0) / G.step, fz = (z - G.z0) / G.step;
+    if (fx < 0 || fz < 0 || fx > G.nx - 1 || fz > G.nz - 1) return false;
+    const int i = fx > G.nx - 1.001 ? G.nx - 2 : (int)fx, j = fz > G.nz - 1.001 ? G.nz - 2 : (int)fz; const double u = fx - i, v = fz - j; const short* q = G.level + j * G.nx + i;
+    level = ((q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[G.nx] * (1 - u) + q[G.nx + 1] * u) * v) * 0.1;
+    return true;
+}
+int far_ground_node(const RouteData& rd, double x, double z, int stored) { double y; return far_ground_at(x, z, y) ? (int)m_floor((y - rd.gbase) * 10 + 0.5) : stored; }
 
 double grid_height(const RouteData& rd, double x, double z) {
     double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);

@@ -124,6 +124,7 @@ struct Sim {
     bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
     Mesh skyClose[SKYLINE_MAX]; double skyR[SKYLINE_MAX];      // a building of the kit (src/kit.h) in its finest form, held only while the eye is right beside it (sim.cpp, kit_update); how far its plan reaches from its middle
     bool skyHave[SKYLINE_MAX]; double skySink[SKYLINE_MAX]; V3 skyToTrack[SKYLINE_MAX];      // skyHave: its near form (and its rooms, if it is seen into) is made; the render quality may make each only as the eye comes near (quality.h, landmarksHeld), from skySink and skyToTrack
+    struct SkyMoving { int of, n; Mesh m[SKY_MESHES]; } skyMoving[SKY_MOVERS];      // the meshes of a landmark's moving parts (skyline.h): whose they are, and how many (0: the place is free)
         // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
         // the landmark buildings, each as seen from far off and as it stands close to
     V3 skyAnchor;
@@ -224,14 +225,14 @@ void sim_traffic(int level);              // how much 'L' traffic (Settings): 0 
 bool sim_traffic_refill();                 // the CTA's trains set out afresh at the level now set, as at the start of a run (they jump): Settings, on closing, after a change with a map loaded
 void sim_smoke(bool on);                    // smoke from the landmarks' stacks (Settings, Graphics; on unless switched off): smoke.h
 int sim_smoke_drawn();                      // (tools and tests) how many puffs of it the last frame drew
-void sim_gauge_hud(bool on, double share = 0, double left = 0);      // (share: how much of the picture's height its plate takes, if given; left: 0, it stands in the middle, or how far its left edge is from the picture's, in heights of the picture: a phone's, which is out of the way while the camera is flown)
+void sim_gauge_hud(bool on, double share = 0, double left = 0, bool shut = false);      // (shut: on, but closed: not drawn, and hud[HUD_GAUGES] is -1 where it would be; share: how much of the picture's height its plate takes, if given; left: 0, it stands in the middle, or how far its left edge is from the picture's, in heights of the picture: a phone's, which is out of the way while the camera is flown)
 //                // the gauge HUD (Settings, off unless switched on): the Electroliner's gauge board, as it stands in the cab, drawn head-on at the top of the picture
 void sim_stop_areas(int on);                // the stop areas (Settings): on or off, and none marked; then
 void sim_stop_area(int i);                  // mark the stop at this place in the run's list of stops (as HUD_STOPPED_AT counts them, from 0)
 // The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the
 // simulator starts at; after it, everything built to the old level is let go and built again to the new one at once.
 void sim_quality(int level);
-const int SIM_DRAW_PARTS = 13; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
+const int SIM_DRAW_PARTS = 14; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
 int sim_mesh_count();                       // the meshes held that come and go as the train moves (the world's, and the landmarks' near forms where they are not all held), for leak checks
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);

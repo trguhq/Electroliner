@@ -38,8 +38,28 @@ extern const SkyLevel SKYLINE_LEVEL[]; extern const int NSKYLINE_LEVEL;
 double skyline_hidden(double d, double eyeH);
 Mesh skyline_build(V3 anchor, bool close = false, int building = -1, double sink = 0, V3 toTrack = V3{0, 0, 0}, Mesh* interior = nullptr);    // interior: a depot's rooms, seen through its windows (drawn with indoor light)
        // toTrack: for a depot, from its centre to the near platform's outer edge    // close: the model for when they stand near (every storey's windows, a street front, cornices)
-Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a building of the kit (kit.h) in its finest form, for right beside it; nothing for any other landmark
-bool skyline_kit(int building);         // whether it is one of those
+Mesh skyline_build_close(V3 anchor, int building, double sink = 0);      // a landmark that has a third, finest form, for right beside it: a building of the kit (kit.h), or a model of its own that has one; nothing for any other
+bool skyline_kit(int building);         // whether it is a building of the kit
+bool skyline_finest(int building);      // whether it has that finest form
+bool skyline_sheer(int building);       // whether its forms have a see-through part that is to be drawn: half-clear sheets that stand for open timber and lattice
+// From how far off a landmark's near form is drawn where that is less than the render quality has it for them all (quality.h, towerNear): metres, "near_m" in its record; 0: as the quality has it, as for all but one (Riverview Park, whose
+// near form brings its own ground, its river and its streets with it: from the line, three kilometres off, they would lie on the plain as a pale patch). A near form that begins so is held at no quality: it is made as the eye comes near
+// and let go again (sim.cpp, landmarks_update); from farther off the far form is drawn, as far as the horizon, by the rule of them all.
+struct SkyNearer { int building; float near; };
+extern const SkyNearer SKYLINE_NEARER[]; extern const int NSKYLINE_NEARER;
+double skyline_nearer(int building);
+// A near or finest form that takes long to make can be made a piece at a time, a piece to a frame (sim.cpp, form_share): of how many pieces it is (1: at one go, as nearly all are), and piece k of it into mb, with its snow marks
+int skyline_pieces(int building);
+void skyline_piece(MeshBuilder& mb, int building, int k, bool finest, V3 anchor, double sink);
+// ---- Parts that move ----
+// A landmark may have parts that move (a tower's parachutes, a carousel, a wheel): each a mesh of its own, in none of its still forms, and drawn as often and where the landmark's own code has it for the day of the year and the clock (seconds
+// since midnight). That is a function of these alone: nothing is kept from one frame to the next, and what moves stands still while the clock does. They are held as long as the landmark's far form is, always; but where its near form
+// has a distance of its own (skyline_nearer), with that, and its far form then has them standing.
+struct SkyPart { int mesh; double size; V3 o, x, y, z; };      // one thing to draw: which of the landmark's meshes; how large the least of it is that matters, m (where that is under a pixel it is left out); its place from the landmark's own, and its axes
+const int SKY_MESHES = 20, SKY_PARTS = 64, SKY_MOVERS = 4;      // at most: a landmark's moving meshes; what is drawn of them in a frame; landmarks that have such parts
+int skyline_moving(int building);                               // how many moving meshes it has (0: none, as nearly all)
+void skyline_moving_build(int building, Mesh* out);             // makes them
+int skyline_moving_at(int building, int day, double clock, V3 eye, SkyPart* out);      // what there is to draw of them then, to an eye at `eye` from the landmark's own place
 V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground
@@ -63,7 +83,14 @@ const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   //
 // src/depot.cpp: c the tier's centre on its ground (relative to the mesh's anchor); foot how far its plinth goes down
 // `in` (close to only): its rooms, seen through windows cut through its walls; without it the windows are dark panes
 void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot, MeshBuilder* in = nullptr);
-// src/gasholder.cpp: a column-guided telescoping gas holder, c its centre on its ground; seed says how far up its lifts stand
+// A waterless gas holder's particulars ("tank" in its record; a tier of shape "gastank"). Bearings in degrees, clockwise from north; metres. sides: its shell's, a post at each corner, the first at the
+// bearing post. rise: of its domed roof; vent: how high the ventilator stands on that. walks: the walkways round it, the lowest at walk0, step apart. lift: the bearing of the lift in its lattice mast, main:
+// of the gas main and its valve house (either -1: none). apron: how wide the pavement round its foot is. sign: a pilots' air marker on the roof, two lines, an arrow across the middle and two lines, reading
+// toward the bearing signTurn, the arrow pointing the other way ("": none).
+struct SkyTank { int building, sides, walks; float post, rise, vent, walk0, step, lift, main, apron, signTurn; u8 roof[3], paint[3]; const char* sign[4]; };
+extern const SkyTank SKYLINE_TANK[]; extern const int NSKYLINE_TANK;
+const SkyTank* skyline_tank(int building);      // null if it is not one
+// src/gasholder.cpp: a gas holder, column-guided and telescoping or (gastank) waterless; c its centre on its ground; seed says how far up its lifts stand
 void gasholder_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot, int seed);
 // src/depot.cpp: the Milwaukee terminal's head house, c its centre on its ground
 void terminal_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot);
@@ -174,7 +201,7 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_WIRT_DEXTER, MODEL_ISABELLA, MODEL_MCJUNKIN, MODEL_SEWAGE_WORKS, MODEL_NAVY_CAMPS,
        MODEL_NILES_HIGH, MODEL_SEARLE, MODEL_HOLY_NAME,
        MODEL_MKE_CITY_HALL, MODEL_WIS_TELEPHONE, MODEL_WIS_TOWER,
-       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU,
+       MODEL_SCHROEDER, MODEL_GAS_LIGHT, MODEL_GESU, MODEL_RIVERVIEW, MODEL_PAIR_O_CHUTES,
        MODEL_KIT };                 // MODEL_KIT and on: a building of the kit, by its number there (kit.h)
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
@@ -246,6 +273,13 @@ void holy_name_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c,
 void milwaukee_towers1_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/milwaukee_towers2.cpp: the Hotel Schroeder, the Milwaukee Gas Light Company's building and the Church of the Gesu, Milwaukee
 void milwaukee_towers2_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/riverview.cpp: Riverview Park, the amusement park at Western and Belmont Avenues, Chicago, and in it, a landmark of its own, the Pair-O-Chutes, its parachute tower. detail: 0 far off, 1 near, 2 the finest form, for right beside it.
+// The park's near and finest forms are made of RIVERVIEW_PIECES pieces (k; its far form and the tower of one)
+const int RIVERVIEW_PIECES = 10;
+void riverview_model(MeshBuilder& mb, int kind, V3 c, int detail, int k);
+int riverview_moving(int kind);                                 // (the parts that move, as skyline_moving and the two after it; 0 for any other kind)
+void riverview_moving_build(int kind, Mesh* out);
+int riverview_moving_at(int kind, int day, double clock, V3 eye, SkyPart* out);
 // The ground model's height at a point of the world (metres east and south, as a tier's x and z), for a landmark whose parts
 // stand far apart on ground that is not level (a school's playing field 200 m from its building): set by the simulator before
 // the landmarks are made (sim.cpp, landmark_place); null where there is no ground to ask, and a model then stands level

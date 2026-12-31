@@ -13,4 +13,5 @@ void camp_axes(int turn, V3& p, V3& q);
 // at: its middle at the level of the ground its floor is laid to; low: the lowest ground under it, below that (negative);
 // detail: 0 far off, 1 in full, 2 in full with its window frames (those next to the track)
 void camp_building(MeshBuilder& mb, V3 at, const CampRec& r, int i, double low, int detail, bool snow);
+void camp_smoke(V3 c, const CampRec& r);                                  // a boiler house's stacks told to the smoke (smoke.h, while its notes are taken)
 void camp_fence(MeshBuilder& mb, V3 p, V3 q, bool detail);               // a bay of the fence, from the ground at p to the ground at q, with the post at p

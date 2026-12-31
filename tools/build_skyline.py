@@ -21,8 +21,8 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47, 'navy_camps': 48,
               'niles_high': 49, 'searle': 50, 'holy_name': 51,
               'mke_city_hall': 52, 'wis_telephone': 53, 'wis_tower': 54,
-              'schroeder': 55, 'gas_light': 56, 'gesu': 57}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
-KIT_FIRST = 58      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
+              'schroeder': 55, 'gas_light': 56, 'gesu': 57, 'riverview': 58, 'pair_o_chutes': 59}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+KIT_FIRST = 60      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
 assert max(MODEL_KIND.values()) + 1 == KIT_FIRST
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
@@ -215,6 +215,16 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     gkey = lambda b: (b['name'], '%.6f' % float(b['lat']), '%.6f' % float(b['lon']))
     lacking = [b['name'] for b in data if gkey(b) not in GROUND]; assert not lacking, 'no ground on record (run tools/landmark_ground.py): %s' % lacking
     f.write('extern const SkyLevel SKYLINE_LEVEL[] = {\n' + ''.join('  {%.1ff, %s},\n' % (float(GROUND[gkey(b)]['ground_m']), GROUND[gkey(b)]['over']) for b in data) + '};\nextern const int NSKYLINE_LEVEL = %d;\n' % len(data))
+    # a waterless gas holder's particulars ("tank" in its record; src/skyline.h, SkyTank)
+    tanks = []
+    for bi, b in enumerate(data):
+        w = b.get('tank')
+        if not w: continue
+        sg = w.get('sign') or {}; ln = [str(v).replace('"', '') for v in (sg.get('lines') or [])]; ln += [''] * (4 - len(ln)); rc = col(w.get('roof_colour', b.get('colours', {}).get('crown', [0.7, 0.7, 0.7]))); pc = col(sg.get('colour', [0.9, 0.9, 0.9]))
+        tanks.append('  {%d, %d, %d, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, {%d, %d, %d}, {%d, %d, %d}, {%s}},\n' % (
+            bi, int(w.get('sides', 24)), int(w.get('walks', 3)), float(w.get('post_deg', 0)), float(w['rise_m']), float(w.get('vent_m', 2.2)), float(w['walk0_m']), float(w['step_m']), float(w.get('lift_deg', -1)),
+            float(w.get('main_deg', -1)), float(w.get('apron_m', 0)), float(sg.get('reads_deg', 0)), rc[0], rc[1], rc[2], pc[0], pc[1], pc[2], ', '.join('"%s"' % v for v in ln[:4])))
+    f.write('extern const SkyTank SKYLINE_TANK[] = {\n' + ''.join(tanks) + ('' if tanks else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {"", "", "", ""}},\n') + '};\nextern const int NSKYLINE_TANK = %d;\n' % len(tanks))
     # a water tower's particulars ("water" in its record); its name faces the nearest point of the line
     STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4, 'deco': 5}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
     FACING = {'east': 0.0, 'south': math.pi / 2, 'west': math.pi, 'north': -math.pi / 2}
@@ -320,6 +330,9 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     # the landmarks modelled in their own right: which, and the street grid's east axis (x east, z south)
     f.write('extern const SkyModel SKYLINE_MODEL[] = {\n' + ''.join('  {%d, %d, %.5ff, %.5ff},  // %s\n' % (bi, k, ex, ez, n[:50]) for bi, k, ex, ez, n in models)
             + ('' if models else '  {-1, 0, 1, 0},\n') + '};\nextern const int NSKYLINE_MODEL = %d;\n' % len(models))
+    # a landmark whose near form begins nearer than the render quality has it for them all ("near_m" in its record; src/skyline.h, skyline_nearer)
+    nr = [(bi, float(b['near_m']), b['name']) for bi, b in enumerate(data) if b.get('near_m')]
+    f.write('extern const SkyNearer SKYLINE_NEARER[] = {\n' + ''.join('  {%d, %.1ff},  // %s\n' % (bi, m, n[:50]) for bi, m, n in nr) + ('' if nr else '  {-1, 0},\n') + '};\nextern const int NSKYLINE_NEARER = %d;\n' % len(nr))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]

@@ -994,6 +994,153 @@
 "mi": 93.62,
 "was": "built up",
 "photo": 1951
+},
+{
+"id": 31009493,
+"name": "Seward Park",
+"mi": 7.66,
+"was": "houses and flats, and a playground a quarter its size",
+"photo": 1938
+},
+{
+"id": 1316526745,
+"name": "",
+"mi": 8.86,
+"was": "the river bank, sheds and trees",
+"photo": 1938
+},
+{
+"id": 1424488143,
+"name": "",
+"mi": 8.27,
+"was": "Ogden Avenue and houses",
+"photo": 1938
+},
+{
+"id": 1424488144,
+"name": "Hudson Chess Park",
+"mi": 8.28,
+"was": "Ogden Avenue",
+"photo": 1938
+},
+{
+"id": 1424488142,
+"name": "",
+"mi": 8.21,
+"was": "Ogden Avenue",
+"photo": 1938
+},
+{
+"id": 1424488139,
+"name": "",
+"mi": 8.2,
+"was": "Ogden Avenue and shops",
+"photo": 1938
+},
+{
+"id": 224239587,
+"name": "Bauler Park",
+"mi": 8.37,
+"was": "houses",
+"photo": 1938
+},
+{
+"id": 35799002,
+"name": "Clybourn Park",
+"mi": 9.01,
+"was": "houses",
+"photo": 1938
+},
+{
+"id": 1022752434,
+"name": "",
+"mi": 8.64,
+"was": "the river bank",
+"photo": 1938
+},
+{
+"id": 1317315824,
+"name": "",
+"mi": 8.65,
+"was": "works by the river",
+"photo": 1938
+},
+{
+"id": 1217204976,
+"name": "",
+"mi": 8.67,
+"was": "houses",
+"photo": 1938
+},
+{
+"id": 1316477182,
+"name": "",
+"mi": 8.66,
+"was": "the river bank",
+"photo": 1938
+},
+{
+"id": 1216079947,
+"name": "Wild Mile",
+"mi": 8.66,
+"was": "the river",
+"photo": 1938
+},
+{
+"id": 252368915,
+"name": "Chi Che Wang Park",
+"mi": 10.38,
+"was": "works",
+"photo": 1938
+},
+{
+"id": 1315614840,
+"name": "",
+"mi": 9.71,
+"was": "a stone yard on the river",
+"photo": 1938
+},
+{
+"id": 1086775958,
+"name": "Park No. 512",
+"mi": 9.11,
+"was": "works",
+"photo": 1938
+},
+{
+"id": 1315575465,
+"name": "",
+"mi": 9.53,
+"was": "works by the river",
+"photo": 1938
+},
+{
+"id": 356356394,
+"name": "Goose Island Overlook",
+"mi": 8.83,
+"was": "works",
+"photo": 1938
+},
+{
+"id": 32827263,
+"name": "Walsh Park",
+"mi": 9.08,
+"was": "a tank works",
+"photo": 1938
+},
+{
+"id": 164852049,
+"name": "Churchill Field Park",
+"mi": 9.11,
+"was": "a railroad's yard",
+"photo": 1938
+},
+{
+"id": 32827989,
+"name": "",
+"mi": 9.03,
+"was": "houses",
+"photo": 1938
 }
 ],
 "clear": [
@@ -2010,37 +2157,6 @@
 ]
 },
 {
-"name": "North Ogden Avenue",
-"width": 13,
-"class": "secondary",
-"pts": [
-[
-41.9080739,
--87.6455809
-],
-[
-41.909087,
--87.644977
-],
-[
-41.90969,
--87.644506
-],
-[
-41.910231,
--87.644168
-],
-[
-41.910636,
--87.643842
-],
-[
-41.9109766,
--87.6434437
-]
-]
-},
-{
 "name": "North Burling Street",
 "width": 9,
 "class": "residential",
@@ -2366,6 +2482,24 @@
 [
 41.928208,
 -87.655558
+]
+],
+[
+[
+41.902689,
+-87.638893
+],
+[
+41.902761,
+-87.63748
+],
+[
+41.902131,
+-87.637444
+],
+[
+41.902122,
+-87.638869
 ]
 ]
 ],

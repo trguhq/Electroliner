@@ -99,6 +99,9 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
 }
 
 bool (*building_faces_street)(double x, double z, double nx, double nz, double len) = nullptr;
+unsigned (*building_party)(const SceneBuilding& b, const float* pts) = nullptr;
+// how far a parapet stands in from its wall where that lies in a neighbour's: in one plane the two took turns from frame to frame (tools/neighbours.py)
+const double PARTY_IN = 0.2;
 double (*building_floor)(double x, double z) = nullptr;
 // ---- shop interiors ----
 // A store's front toward the track is open: its windows are glass, and behind each shop (one to
@@ -380,6 +383,60 @@ bool building_near_track(const RouteData& rd, const SceneBuilding& b, const floa
     if (lat) *lat = tlat;
     return passed_closely(rd, cx, cz, ts, tlat);
 }
+// The plainest form: walls and roof, as high and of the colours the others are, with no parapet nor coping. On the walls turned to `from`, a place on the line, the windows as they are to an eye there, where a
+// storey is less than two pixels high: the rows run into the wall's colour, with a dark pane here and there that lights of an evening as other windows do, a shop's front and the rows of a long wall in one
+// strip each. Some twenty triangles, where a building in the form that others away from the track have takes sixty. (A garage there is a gas holder, high and without a window: tools/far_city.py leaves out the rest.)
+void building_far(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, V3 from, bool showConfidence, bool snow) {
+    Ctx c = {&mb, anchor}; P2 p[64]; const int n = b.n > 64 ? 64 : b.n; double area = 0, gmin = 1e30, gmax = -1e30, cx = 0, cz = 0; if (n < 3) return;
+    for (int i = 0; i < n; i++) p[i] = {pts[i * 2], pts[i * 2 + 1]};
+    for (int i = 0; i < n; i++) area += p[i].x * p[(i + 1) % n].z - p[(i + 1) % n].x * p[i].z;
+    if (area < 0) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }      // (clockwise from above, as building_emit has them)
+    area = m_abs(area) / 2;
+    for (int i = 0; i < n; i++) { const double g = grid_height(rd, p[i].x, p[i].z); gmin = m_min(gmin, g); gmax = m_max(gmax, g); cx += p[i].x / n; cz += p[i].z / n; }
+    double base = gmin - 0.3; for (int i = 0; i < n; i++) { const double wl = world_water_near(rd, p[i].x, p[i].z, 30.0); if (wl < 1e29) base = m_min(base, wl - 0.3); }      // (by the water's edge the walls are carried down to it)
+    const int seed = b.seed, type = b.type, levels = b.levels; const bool works = type == B_INDUSTRIAL, blind = type == B_GARAGE;
+    const double floorY = gmax + (type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? 0.9 : blind ? 0.05 : 0.25), eave = floorY + levels * (works ? WORKS_STOREY : blind ? 2.5 : STOREY), top = eave + (blind ? 0.15 : 0.75);
+    Col wallc = blind ? (hash2(seed, 2) < 0.5 ? pick(FRAME, 9, seed, 1) : pick(BRICK, 6, seed, 1)) : b.material == M_FRAME ? pick(FRAME, 9, seed, 1) : b.material == M_STUCCO ? pick(STUCCO, 2, seed, 1) : pick(BRICK, 6, seed, 1), roofc = pick(SHINGLE, 5, seed, 6), flatc = TAR; if (showConfidence) wallc = RATING[b.confidence - 1];
+    if (snow) { const Col W = {224, 228, 238, 255}; roofc = Col{(u8)(roofc.r * 0.12 + W.r * 0.88), (u8)(roofc.g * 0.12 + W.g * 0.88), (u8)(roofc.b * 0.12 + W.b * 0.88), 255}; flatc = W; }
+    P2 to = {from.x - cx, from.z - cz}; { const double l = m_sqrt(to.x * to.x + to.z * to.z) + 1e-9; to.x /= l; to.z /= l; }
+    auto toward = [&](Col a, Col g, double t) { return Col{(u8)(a.r + (g.r - a.r) * t), (u8)(a.g + (g.g - a.g) * t), (u8)(a.b + (g.b - a.b) * t), 255}; };
+    auto side = [&](P2 a, P2 bb, P2 nn, double y1, int salt) {
+        const double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z)); if (l < 0.05) return;
+        const bool seen = nn.x * to.x + nn.z * to.z > 0.2 && l >= 3 && !blind && !showConfidence;
+        wall(c, a, bb, nn, base, y1, seen ? toward(wallc, PANE, 0.13) : wallc); if (!seen) return;
+        const P2 d = {(bb.x - a.x) / l, (bb.z - a.z) / l};
+        for (int k = 0; k < levels; k++) {
+            const bool shop = type == B_STORE && k == 0; const WindowRow R = window_row(floorY, k, type, 4.2); const double y = R.y + R.sill, h = hash2(seed * 7 + k * 131, salt);
+            if (shop) { panel(c, a, d, nn, 0.7, l - 0.7, y, y + R.h, 2, pane_lamp(PANE, type, true, h)); continue; }
+            if (l > 24) panel(c, a, d, nn, 0.6, l - 0.6, y, y + R.h, 1, toward(wallc, PANE, works ? 0.6 : 0.36));
+            const int nl = l > 24 ? (int)m_min(l / 14, 5.0) : 1; const double w = works ? 2.4 : 1.9;
+            for (int q = 0; q < nl; q++) { const double u = m_clamp(l * (q + 0.2 + 0.6 * hash2(seed + k * 31, salt * 7 + q)) / nl, w / 2 + 0.2, l - w / 2 - 0.2); panel(c, a, d, nn, u - w / 2, u + w / 2, y, y + R.h, 2, pane_lamp(PANE, type, false, hash2(seed * 7 + k * 131 + q, salt + 5))); }
+        }
+    };
+    double best = 1e30, a0 = 0, a1 = 0, b0 = 0, b1 = 0; P2 ax = {1, 0};      // the tightest box round it, as building_emit finds it: a house's roof stands on that
+    for (int i = 0; i < n; i++) {
+        P2 e = {p[(i + 1) % n].x - p[i].x, p[(i + 1) % n].z - p[i].z}; const double l = m_sqrt(e.x * e.x + e.z * e.z); if (l < 0.5) continue;
+        e.x /= l; e.z /= l; double u0 = 1e30, u1 = -1e30, v0 = 1e30, v1 = -1e30;
+        for (int k = 0; k < n; k++) { const double u = p[k].x * e.x + p[k].z * e.z, v = -p[k].x * e.z + p[k].z * e.x; u0 = m_min(u0, u); u1 = m_max(u1, u); v0 = m_min(v0, v); v1 = m_max(v1, v); }
+        if ((u1 - u0) * (v1 - v0) < best) { best = (u1 - u0) * (v1 - v0); ax = e; a0 = u0; a1 = u1; b0 = v0; b1 = v1; }
+    }
+    if (type == B_HOUSE && area / best > 0.70 && m_min(a1 - a0, b1 - b0) <= 13.0 && area <= 330.0) {
+        if (a1 - a0 < b1 - b0) { const P2 t = {-ax.z, ax.x}; const double ta0 = a0, ta1 = a1; ax = t; a0 = b0; a1 = b1; b0 = -ta1; b1 = -ta0; }
+        const P2 ay = {-ax.z, ax.x}; auto C = [&](double u, double v) { return P2{ax.x * u + ay.x * v, ax.z * u + ay.z * v}; };
+        const P2 q[4] = {C(a0, b0), C(a0, b1), C(a1, b1), C(a1, b0)}, nrm[4] = {{-ax.x, -ax.z}, {ay.x, ay.z}, {ax.x, ax.z}, {-ay.x, -ay.z}};
+        const double W = b1 - b0, pitch = levels == 1 ? 0.62 : 0.75, ry = eave + W / 2 * pitch, inset = b.material != M_FRAME && hash2(seed, 9) < 0.6 ? m_min(W / 2, (a1 - a0) / 2 - 0.3) : 0;
+        for (int i = 0; i < 4; i++) side(q[i], q[(i + 1) % 4], nrm[i], eave, i);
+        const P2 r0 = C(a0 + inset, (b0 + b1) / 2), r1 = C(a1 - inset, (b0 + b1) / 2);
+        auto slope = [&](P2 e0, P2 e1, P2 t1, P2 t0, V3 nn, Col col) { nn = normalize(nn); const u32 v = mb.vert(at(c, e0, eave), nn, col); mb.vert(at(c, e1, eave), nn, col); mb.vert(at(c, t1, ry), nn, col); mb.vert(at(c, t0, ry), nn, col); mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); };
+        slope(q[0], q[3], r1, r0, V3{-ay.x * pitch, 1, -ay.z * pitch}, roofc); slope(q[1], q[2], r1, r0, V3{ay.x * pitch, 1, ay.z * pitch}, roofc);
+        auto end = [&](P2 e0, P2 e1, P2 t, P2 nn2) { const V3 nn = inset > 0 ? normalize(V3{nn2.x * pitch, 1, nn2.z * pitch}) : V3{nn2.x, 0, nn2.z}; const Col col = inset > 0 ? scale(roofc, 0.92) : wallc; const u32 v = mb.vert(at(c, e0, eave), nn, col); mb.vert(at(c, e1, eave), nn, col); mb.vert(at(c, t, ry), nn, col); mb.tri(v, v + 1, v + 2); };
+        end(q[0], q[1], r0, nrm[0]); end(q[3], q[2], r1, nrm[2]);
+        return;
+    }
+    for (int i = 0; i < n; i++) { const P2 a = p[i], bb = p[(i + 1) % n]; const double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z)) + 1e-9; side(a, bb, P2{(bb.z - a.z) / l, -(bb.x - a.x) / l}, top, i); }
+    P2 r[64]; for (int i = 0; i < n; i++) r[i] = p[n - 1 - i];
+    flat_roof(c, r, n, top, flatc);
+}
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights, bool close) {
     Ctx c = {&mb, anchor};
     P2 p[64]; int n = b.n > 64 ? 64 : b.n;
@@ -388,7 +445,8 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     for (int i = 0; i < n; i++) area += p[i].x * p[(i + 1) % n].z - p[(i + 1) % n].x * p[i].z;
     // seen from above with z toward the viewer, a positive area here runs clockwise; make it so, then the
     // outward normal of edge a->b is (dz, -dx)
-    if (area < 0) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }
+    const bool turned = area < 0;
+    if (turned) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }
     area = m_abs(area) / 2;
     double gmin = 1e30, gmax = -1e30, cx = 0, cz = 0;
     for (int i = 0; i < n; i++) {
@@ -537,6 +595,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     // flat roof behind a parapet with a stone coping
     double parapet = type == B_GARAGE ? 0.15 : 0.75, top = eave + parapet;
+    const unsigned party = building_party ? building_party(b, pts) : 0;
     // A store has its shop windows on the walls that face a street, and plain wall at that height on the others (a party
     // wall, the back on the alley). Near the track the shops themselves are seen through the windows. The wall that most
     // faces the track is laid out first, so its shops are the deepest; the others fit about them. A store that faces no
@@ -589,8 +648,15 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         if (l < 0.05) continue;
         P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
         bool open = i < 64 && shopEdge[i];
-        if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
-        wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        const int own = turned ? (2 * n - 2 - i) % n : i;       // (the edge's number in the scene's table)
+        if (own < 32 && party >> own & 1) {                      // in a neighbour's wall: the parapet stands inside it
+            const P2 a2 = {a.x - nn.x * PARTY_IN, a.z - nn.z * PARTY_IN}, b2 = {bb.x - nn.x * PARTY_IN, bb.z - nn.z * PARTY_IN};
+            if (!open) wall(c, a, bb, nn, base, eave, wallc);
+            wall(c, a2, b2, nn, eave, top - 0.22, wallc); wall(c, a2, b2, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        } else {
+            if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
+            wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        }
         const bool back = !backWindows && !open && nn.x * toTrack.x + nn.z * toTrack.z < -0.5;
         if (!detail || back) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
         if (detail && type != B_GARAGE && !back) {

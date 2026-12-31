@@ -461,6 +461,9 @@ void sign(MeshBuilder& mb, const KitThing& t) {
 }
 void thing(MeshBuilder& mb, const KitThing& t) {
     const Col c = pal(t.col); const float* v = t.v; const bool close = FINE == KIT_CLOSE, far = FINE == KIT_FAR; const int R = close ? 14 : far ? 6 : 9; Wall w = {}; if (t.face >= 0) w = wall_of(KIT_FACE[t.face]);
+    // A figure on a roof is put together from a hundred small bodies (the Spirit of Progress on Montgomery Ward's tower): one under a metre is left out far off, and has few sides until one is beside it
+    const bool round = t.kind == KT_DOME || t.kind == KT_SPIRE; const double most = round ? m_max(v[4], v[3] - v[2]) : t.kind == KT_BOX ? m_max(m_max(v[2] - v[0], v[3] - v[1]), v[5] - v[4]) : 99; const bool small = !close && round && v[4] < 0.75;
+    if (far && most < 1.0) return;
     switch (t.kind) {
     case KT_TANK: {                                                 // x, z, y0, legs, d, h: a wooden tank with its hoops on an iron stand
         const double x = v[0], z = v[1], y = v[2] + v[3], r = v[4] / 2, h = v[5]; const Col ir = Col{54, 52, 52, 255};
@@ -549,8 +552,8 @@ void thing(MeshBuilder& mb, const KitThing& t) {
             if (close) for (int e = 0; e < 2; e++) { bar(mb, w.W(e ? b : a, y, 1.0), w.W(e ? b : a, y + 1.0, 1.0), 0.03, c); bar(mb, w.W(e ? b : a, y + 1.0, 1.0), w.W(e ? b : a, y + 1.0, 0), 0.03, c); }
             if (y + st < v[3] + 0.1) for (int e = 0; e < (close ? 2 : 1); e++) bar(mb, w.W(up ? a + 0.4 : b - 0.4, y, 0.35 + 0.4 * e), w.W(up ? b - 0.4 : a + 0.4, y + st, 0.35 + 0.4 * e), 0.05, c);
         } break; }
-    case KT_SPIRE: drum(mb, v[0], v[1], v[4] / 2 * (t.n == 4 ? 1.41421356 : 1.0), 0, t.n ? t.n : 8, v[2], v[3], c, false, t.n == 4 ? PI / 4 : PI / (t.n ? t.n : 8)); break;      // x, z, y0, y1, d
-    case KT_DOME: { const int n = t.n > 4 ? (far ? 8 : t.n) : R + 2, L = far ? 3 : close ? 6 : 4; for (int k = 0; k < L; k++) { const double a = PI / 2 * k / L, b = PI / 2 * (k + 1) / L; drum(mb, v[0], v[1], v[4] / 2 * m_cos(a), k + 1 == L ? 0 : v[4] / 2 * m_cos(b), n, v[2] + (v[3] - v[2]) * m_sin(a), v[2] + (v[3] - v[2]) * m_sin(b), k % 2 && close ? scale(c, 0.97) : c, false); } break; }
+    case KT_SPIRE: { const int n = small && t.n != 4 ? 5 : t.n ? t.n : 8; drum(mb, v[0], v[1], v[4] / 2 * (n == 4 ? 1.41421356 : 1.0), 0, n, v[2], v[3], c, false, n == 4 ? PI / 4 : PI / n); break; }      // x, z, y0, y1, d
+    case KT_DOME: { const int n = small ? 6 : t.n > 4 ? (far ? 8 : t.n) : R + 2, L = small ? 2 : far ? 3 : close ? 6 : 4; for (int k = 0; k < L; k++) { const double a = PI / 2 * k / L, b = PI / 2 * (k + 1) / L; drum(mb, v[0], v[1], v[4] / 2 * m_cos(a), k + 1 == L ? 0 : v[4] / 2 * m_cos(b), n, v[2] + (v[3] - v[2]) * m_sin(a), v[2] + (v[3] - v[2]) * m_sin(b), k % 2 && close ? scale(c, 0.97) : c, false); } break; }
     case KT_LANTERN: {                                              // x, z, y0, y1, d; n sides. open: seen through, a column of that thickness at each corner and a pier in place of every third one's neighbour
         const int n = t.n ? t.n : 8; const double r = v[4] / 2 * (n == 4 ? 1.41421356 : 1.0), tu = n == 4 ? PI / 4 : PI / n;
         if (v[5] > 0 && !far) {

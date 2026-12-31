@@ -425,188 +425,6 @@
   "belfry_m": 27.3
  },
  {
-  "rank": 4,
-  "name": "Montgomery Ward & Co. Mail Order (Catalog) House",
-  "made_by": "B",
-  "name_today": "600 West Chicago",
-  "address": "618 W. Chicago Ave (east bank of the North Branch, north of Chicago Ave)",
-  "lat": 41.89819,
-  "lon": -87.64442,
-  "coord_basis": "OSM way 210307773 bbox centre; the building runs NNW-SSE along the river so its near (east) face is about 480-520 m from the track",
-  "year": 1908,
-  "demolished": null,
-  "height_ft_cited": null,
-  "height_m": 35.0,
-  "top_m": 35.0,
-  "floors": 8,
-  "storeys": 8,
-  "plan": {
-   "ew_m": 194,
-   "ns_m": 355,
-   "shape": "long slab bent to follow the river: about 82 m wide and 335 m long, axis running from south-east to north-west",
-   "note": "NR nomination: eight storeys, 270 x 800 ft, west facade almost 1,100 ft following the river (sourced). OSM bbox 194 x 355 m. Height [estimated] from 8 storeys at 12-17 ft."
-  },
-  "description": "Schmidt, Garden & Martin's reinforced-concrete warehouse, the long horizontal bands of windows and spandrels stretching nearly a quarter of a mile along the river; flat roof with rooftop tanks and penthouses. The NR nomination describes it as white-painted concrete; originally the concrete frame was exposed with red-brown brick spandrels, and the date of the white paint is NOT established - for 1950 either pale grey concrete with brick spandrels or white is possible [uncertain]. Seen from the train broadside across the low roofs west of Chicago Avenue station.",
-  "tiers": [
-   {
-    "from_m": 0,
-    "to_m": 35,
-    "ew_m": 70,
-    "ns_m": 90,
-    "offset_east_m": -65,
-    "offset_south_m": -133,
-    "shape": "box",
-    "note": "northern section [estimated split of the bent slab into four boxes]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 35,
-    "ew_m": 80,
-    "ns_m": 90,
-    "offset_east_m": -15,
-    "offset_south_m": -44,
-    "shape": "box",
-    "note": "north-central section"
-   },
-   {
-    "from_m": 0,
-    "to_m": 35,
-    "ew_m": 85,
-    "ns_m": 90,
-    "offset_east_m": 40,
-    "offset_south_m": 45,
-    "shape": "box",
-    "note": "south-central section"
-   },
-   {
-    "from_m": 0,
-    "to_m": 35,
-    "ew_m": 46,
-    "ns_m": 88,
-    "offset_east_m": 74,
-    "offset_south_m": 134,
-    "shape": "box",
-    "note": "southern section toward Chicago Ave"
-   }
-  ],
-  "colours": {
-   "walls": [
-    0.8,
-    0.78,
-    0.72
-   ],
-   "crown": [
-    0.8,
-    0.78,
-    0.72
-   ],
-   "note": "Concrete, possibly already painted white in 1950 (not verified); spandrels red-brown brick if unpainted."
-  },
-  "lit_at_night": "Rows of lit windows on evening shifts; no floodlighting known.",
-  "distance_from_track_m": 650,
-  "side": "west",
-  "route_chainage_m": 4265,
-  "sources": [
-   "https://archive.org/download/NationalRegisterNominationsForChicago/MontgomeryWardCo.ComplexNrNom_djvu.txt",
-   "https://en.wikipedia.org/wiki/Montgomery_Ward_Company_Complex",
-   "https://www.openstreetmap.org/way/210307773"
-  ],
-  "confidence": 3,
-  "height_ft_cited_m": null,
-  "notes": ""
- },
- {
-  "rank": 5,
-  "name": "Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress')",
-  "made_by": "B",
-  "name_today": "One River Place (condominiums)",
-  "address": "619 W. Chicago Ave / 758 N. Larrabee St (south side of Chicago Ave at the river)",
-  "lat": 41.895923,
-  "lon": -87.643495,
-  "coord_basis": "estimated from the address and the NR statement that it stands about 40 ft south of the Mail Order House; no OSM footprint in the local extract [estimated]",
-  "year": 1929,
-  "demolished": null,
-  "height_ft_cited": null,
-  "height_m": 36.0,
-  "top_m": 69.0,
-  "floors": 8,
-  "storeys": 8,
-  "plan": {
-   "ew_m": 50,
-   "ns_m": 102.5,
-   "shape": "rectangle, long axis north-south, tower at the north-east corner",
-   "note": "400,000 sq ft over eight floors (sourced) gives about 4,600 m2 a floor; 50 x 93 m [estimated]. Tower rises four storeys above the eighth floor at the NE corner, pyramid roof, 22.5 ft statue (all sourced); metric heights [estimated]."
-  },
-  "description": "Eight-storey Art Deco office block of white-painted reinforced concrete (tower added 1929) with unbroken vertical piers rising to the parapet and a one-storey base with sword-and-torch ornament. At the north-east corner a slim windowless tower rises four storeys higher, opens in a loggia near the top, and ends in a stepped pyramid carrying the gilded bronze weather-vane figure 'The Spirit of Progress' (a woman on a globe holding a torch and caduceus). The statue is the thing to get right: it was the Ward trade mark and showed above everything west of the 'L' at Chicago Avenue. Described from the NR nomination.",
-  "tiers": [
-   {
-    "from_m": 0,
-    "to_m": 37,
-    "ew_m": 50,
-    "ns_m": 102.5,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "the eight-storey block, 50 x 102.5 m [the State Geological Survey's lidar surface model of 2022; the taller building against its south end is later and left out, ASSUMED]"
-   },
-   {
-    "from_m": 37,
-    "to_m": 54.5,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": 20,
-    "offset_south_m": -46.25,
-    "shape": "box",
-    "note": "the tower, four storeys above the roof at the north-east corner (sourced) [place and size: lidar]"
-   },
-   {
-    "from_m": 54.5,
-    "to_m": 62,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": 20,
-    "offset_south_m": -46.25,
-    "shape": "pyramid",
-    "note": "the pyramid roof (sourced), its apex 61.6 m by the lidar"
-   },
-   {
-    "from_m": 62,
-    "to_m": 69,
-    "ew_m": 1.5,
-    "ns_m": 1.5,
-    "offset_east_m": 20,
-    "offset_south_m": -46.25,
-    "shape": "spire",
-    "note": "The Spirit of Progress, 22.5 ft with its globe (sourced)"
-   }
-  ],
-  "colours": {
-   "walls": [
-    0.88,
-    0.87,
-    0.83
-   ],
-   "crown": [
-    0.8,
-    0.66,
-    0.25
-   ],
-   "note": "White-painted concrete; statue gilded bronze."
-  },
-  "lit_at_night": "Tower and statue floodlit in the 1930s [not verified for 1950].",
-  "distance_from_track_m": 625,
-  "side": "west",
-  "route_chainage_m": 4150,
-  "sources": [
-   "https://archive.org/download/NationalRegisterNominationsForChicago/MontgomeryWardCo.ComplexNrNom_djvu.txt",
-   "https://en.wikipedia.org/wiki/Montgomery_Ward_Company_Complex"
-  ],
-  "confidence": 3,
-  "height_ft_cited_m": null,
-  "notes": "",
-  "review": "Reviewed December 2026: the record was centred on today's outline, which takes in a later and taller building to the south: by the State Geological Survey's lidar surface model of 2022 the eight-storey block of 1929 is the northern 102.5 m, so the record moves 25 m north and 17 m east and the tower with it."
- },
- {
   "rank": 6,
   "name": "Moody Bible Institute - Crowell Hall (Administration Building)",
   "made_by": "B",
@@ -4306,7 +4124,7 @@
    "shape": "circular",
    "note": "A waterless holder: a plain round shell under a domed roof, 59 m across on the photograph of 1938. Height from its shadow, 113 m long: about 70 m to the rim, give or take 8 (sun 31 to 33 degrees up, by the shadow's bearing and those of the houses about). Dismantled spring 1961 (Skokie Historical Society); the holder of 1911 at this corner was an earlier one [ASSUMED]."
   },
-  "description": "A giant telescoping gas holder in an open lattice guide frame beside the North Shore Channel, part of the PSCo gas plant (the plant itself was gone by 1938; the holder remained). In the flat, half-empty prairie of 1950 it was the dominant object north of the line between the channel and Skokie Shops, about 330 m from the track. The height of the tank varied with the gas stored; the frame was constant.",
+  "description": "A waterless gas holder beside the North Shore Channel, part of the PSCo gas plant (the plant itself was gone by 1938; the holder remained): a plain shell of steel plates, the piston that held the gas unseen inside it. In the flat, half-empty prairie of 1950 it was the dominant object north of the line between the channel and Skokie Shops, about 330 m from the track.",
   "tiers": [
    {
     "from_m": 0,
@@ -4344,7 +4162,22 @@
   "confidence": 1,
   "height_ft_cited_m": null,
   "notes": "",
-  "model_note": "Drawn as a column-guided telescoping gas holder (src/gasholder.cpp): lattice guide columns, girders and crossed ties, the water tank and three lifts under a domed crown; how far up the lifts stand is ASSUMED."
+  "model_note": "Drawn as a waterless holder (src/gasholder.cpp, gastank): a shell with a post at each corner, walkways, a domed roof with a ventilator.",
+  "tank": {
+   "sides": 24,
+   "walks": 2,
+   "post_deg": 0,
+   "rise_m": 6.5,
+   "vent_m": 2.2,
+   "walk0_m": 23.3,
+   "step_m": 23.3,
+   "roof_colour": [
+    0.8,
+    0.81,
+    0.79
+   ],
+   "note": "The rim and the breadth are measured (see plan). ASSUMED: the number of sides and posts and of walkways, the roof's rise and vent. The lift is not seen on the photograph and is left out."
+  }
  },
  {
   "rank": 40,
@@ -5666,5 +5499,387 @@
    "grid_deg": 0.0,
    "note": "src/navy_camps.cpp and data/navy_camps.json (tools/navy_camps.py): drawn section by section with the line, not as one model"
   }
+ },
+ {
+  "rank": 60,
+  "name": "Riverview Park",
+  "made_by": "A",
+  "name_today": "gone: Riverview Plaza shopping center, a police station and a college stand on its ground",
+  "address": "3300 N. Western Ave (Western and Belmont Aves), Chicago",
+  "lat": 41.94178,
+  "lon": -87.691546,
+  "coord_basis": "the middle of the park's own ground; everything in the model is laid out from it on the Cook County air photograph of 1938-39, set right against the lidar surface of 2022 (Lane Technical High School, Belmont Avenue and Addison Street are on both)",
+  "year": 1904,
+  "demolished": 1968,
+  "height_ft_cited": null,
+  "height_m": 29.0,
+  "top_m": 29.0,
+  "floors": 1,
+  "storeys": 1,
+  "near_m": 2900,
+  "near_note": "its near form, which brings its own ground, its river and its streets with it, is drawn from this far off and no farther (src/skyline.h, skyline_nearer): the line passes 3.1 km off, and from there that ground would lie on the plain as a pale patch. Beyond, its far form: what stands up on the horizon",
+  "plan": {
+   "ew_m": 540,
+   "ns_m": 510,
+   "shape": "the park between Western Avenue, Belmont Avenue and the North Branch of the Chicago River, with the picnic groves and Lane Technical High School north of it",
+   "note": "74 acres. The rides' places are the park's own map of 1950 laid over the air photograph, and an air view in colour of about 1962 whose camera was worked out from places known on both."
+  },
+  "description": "The amusement park at Western and Belmont Avenues (2 July 1904 to 3 October 1967), as it stood in June 1950; its parachute tower, the Pair-O-Chutes, is a landmark of its own. The white wooden coasters of that summer, the Bobs (1924), the Silver Flash, the Blue Streak, the Comet and the Greyhound, and the Flying Turns brought from the fair of 1933-34; the Shoot-the-Chutes with its pond; Aladdin's Castle with the genie's great head; the house of the carousel of 1908 (seventy horses, five abreast), the Strat-O-Stat, the Ferris wheels, the round pavilion within the gate, the onion-domed gate on Western Avenue, the roller rink on Belmont Avenue, the miniature railroad about its lagoon, the midway's booths and the picnic groves. While the park is open the carousel and the two wheels by the plaza turn. About 3 km west of the 'L' between Fullerton and Addison, whose flats and trees hide it but for a few narrow gaps (9.82 to 11.36 mi); at 10.85 mi the coasters close the end of a street.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 21.0,
+    "ew_m": 110.0,
+    "ns_m": 125.0,
+    "offset_east_m": -97,
+    "offset_south_m": 105,
+    "shape": "box",
+    "note": "the Bobs: its crest 21 m [18 to 23 m by the air views and by people on it; 87 ft in print]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18.0,
+    "ew_m": 210.0,
+    "ns_m": 170.0,
+    "offset_east_m": 150,
+    "offset_south_m": -150,
+    "shape": "box",
+    "note": "the Silver Flash: its crest 17.3 m"
+   },
+   {
+    "from_m": 0,
+    "to_m": 19.0,
+    "ew_m": 175.0,
+    "ns_m": 150.0,
+    "offset_east_m": 70,
+    "offset_south_m": -160,
+    "shape": "box",
+    "note": "the Blue Streak: its crest 18.8 m"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17.5,
+    "ew_m": 130.0,
+    "ns_m": 300.0,
+    "offset_east_m": -255,
+    "offset_south_m": -210,
+    "shape": "box",
+    "note": "the Comet: its first turn 17.3 m"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16.5,
+    "ew_m": 45.0,
+    "ns_m": 215.0,
+    "offset_east_m": 60,
+    "offset_south_m": 140,
+    "shape": "box",
+    "note": "the Greyhound: its south turn 16.5 m"
+   },
+   {
+    "from_m": 0,
+    "to_m": 29.0,
+    "ew_m": 9.0,
+    "ns_m": 9.0,
+    "offset_east_m": -215,
+    "offset_south_m": -25,
+    "shape": "box",
+    "note": "the Shoot-the-Chutes' tower, 29 m to its finial"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18.5,
+    "ew_m": 66.0,
+    "ns_m": 30.0,
+    "offset_east_m": 166,
+    "offset_south_m": 150,
+    "shape": "box",
+    "note": "Aladdin's Castle, its tallest tower 18.5 m"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15.4,
+    "ew_m": 33.0,
+    "ns_m": 33.0,
+    "offset_east_m": -172,
+    "offset_south_m": 34,
+    "shape": "box",
+    "note": "the carousel's house"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12.2,
+    "ew_m": 33.0,
+    "ns_m": 33.0,
+    "offset_east_m": 184,
+    "offset_south_m": -29,
+    "shape": "box",
+    "note": "the round pavilion within the gate"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18.6,
+    "ew_m": 6.0,
+    "ns_m": 30.0,
+    "offset_east_m": 261,
+    "offset_south_m": -35,
+    "shape": "box",
+    "note": "the gate on Western Avenue, 15.8 m to its domes' finials"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8.0,
+    "ew_m": 105.0,
+    "ns_m": 45.0,
+    "offset_east_m": -12,
+    "offset_south_m": 220,
+    "shape": "box",
+    "note": "the roller rink on Belmont Avenue"
+   },
+   {
+    "from_m": 0,
+    "to_m": 33.0,
+    "ew_m": 173.0,
+    "ns_m": 175.0,
+    "offset_east_m": 65,
+    "offset_south_m": -407,
+    "shape": "box",
+    "note": "Lane Technical High School (1934), plain: its roofs 17.7 to 21 m, its clock tower 33 m [the lidar surface of 2022]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.85,
+    0.8
+   ],
+   "crown": [
+    0.78,
+    0.24,
+    0.14
+   ],
+   "note": "White-painted timber, orange-red roofs and domes, yellow, blue and green fronts: colour slides and an air view in colour of the 1950s and about 1962 [the same in 1950 ASSUMED]."
+  },
+  "lit_at_night": "Yes: the gate, the Chutes and the Strat-O-Stat outlined in bulbs (night photographs of the park); no beacon.",
+  "distance_from_track_m": 3050,
+  "side": "west",
+  "route_chainage_m": 17700,
+  "sources": [
+   "https://www.themeparkbrochures.net/maps/riverview-park",
+   "https://drloihjournal.blogspot.com/2017/01/riverview-amusement-park-chicago.html",
+   "https://coasterpedia.net/wiki/Riverview_Park_(Illinois)",
+   "https://en.wikipedia.org/wiki/Riverview_Park_(Chicago)",
+   "https://rcdb.com/5427.htm",
+   "https://npgallery.nps.gov/GetAsset/f0bd004c-2f7b-4ea9-9250-8d18780602d1",
+   "https://lagoonhistory.com/project/attractions/ferris-wheel/",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": "The whole park modelled as a novelty (docs/DATA.md): silhouettes and plan first. MEASURED on the air photograph of 1938-39 and the air views: the coasters' outlines and highest points, the roads, ponds and main buildings; and on the drawing in its papers for the National Register, the carousel's machine. ESTIMATED: the coasters' courses between their ends, the buildings' heights and details from the photographs. ASSUMED: the lesser booths, the trees, the cars, the colours as of 1950, the hours at which the rides turn.",
+  "grounds": {
+   "ew_m": 670.0,
+   "ns_m": 830.0,
+   "offset_east_m": -30.0,
+   "offset_south_m": -144.0,
+   "note": "the park, its groves and lots and the school's ground, from Western Avenue to the river and from Belmont Avenue to Addison Street: no other building and no tree stands in it"
+  },
+  "model": {
+   "kind": "riverview",
+   "plan_m": [
+    540.0,
+    510.0
+   ],
+   "grid_deg": 0.0,
+   "note": "src/riverview.cpp, with a finest form for right beside it"
+  }
+ },
+ {
+  "rank": 60,
+  "name": "Pair-O-Chutes (Riverview Park)",
+  "made_by": "A",
+  "name_today": "gone since 1968",
+  "address": "Riverview Park, 3300 N. Western Ave, Chicago",
+  "lat": 41.940394,
+  "lon": -87.690169,
+  "coord_basis": "the middle of its foot on the Cook County air photograph of 1938-39, set right against the lidar surface of 2022; 114 m east and 154 m south of the park's own point, from which the rest of the park is laid out",
+  "year": 1908,
+  "demolished": 1968,
+  "height_ft_cited": 210,
+  "height_m": 64.0,
+  "top_m": 73.5,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 42,
+   "ns_m": 24,
+   "shape": "twelve lattice ribs about a ring, two arms to the east and the west",
+   "note": "18.7 m across at the foot, 11.3 m at the deck, 42 m from the end of one arm to the end of the other."
+  },
+  "description": "The parachute tower of Riverview Park: the Eye-Ful, an observation tower of 1908, made over in 1936 as the Pair-O-Chutes by James H. Strong, who built the parachute jump of the New York World's Fair after it. A steel lattice of twelve ribs 64 m high with three parachutes to each of two wide arms; while the park is open they go up and come down, each in its own time. About 3 km west of the 'L' between Fullerton and Addison, whose flats and trees hide it but for a few narrow gaps (9.82 to 11.36 mi), where its head shows for a moment; dead ahead of the train on the slanting stretch south of Armitage, where its head shows over a roof at 8.82 mi.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 64.0,
+    "ew_m": 18.7,
+    "ns_m": 18.7,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the tower: twelve lattice ribs, 18.7 m across at the foot and 11.3 m at the deck [the colour air view of about 1962, the photographs' proportions; its height by the shadow of its head on the air photograph of 1938-39 and by the colour air view, 60 to 67 m; 210 ft in a modeller's account]"
+   },
+   {
+    "from_m": 58.0,
+    "to_m": 64.5,
+    "ew_m": 42.0,
+    "ns_m": 24.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "its two arms, to the east and the west [their bearing by the six parachutes standing on the ground on the colour air view, 15 m from its middle]"
+   },
+   {
+    "from_m": 64.0,
+    "to_m": 73.5,
+    "ew_m": 0.4,
+    "ns_m": 0.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "its flagpole"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.2,
+    0.22,
+    0.21
+   ],
+   "crown": [
+    0.2,
+    0.22,
+    0.21
+   ],
+   "note": "Dark steel, cream cloth: colour slides of the 1950s [the same in 1950 ASSUMED]."
+  },
+  "lit_at_night": "Yes: floodlit from its foot (a night photograph); no beacon.",
+  "distance_from_track_m": 3150,
+  "side": "west",
+  "route_chainage_m": 16900,
+  "sources": [
+   "https://drloihjournal.blogspot.com/2017/01/riverview-amusement-park-chicago.html",
+   "https://en.wikipedia.org/wiki/Parachute_Jump",
+   "https://www.nycgovparks.org/parks/B369/highlights/12477",
+   "https://www.themeparkbrochures.net/maps/riverview-park",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 64.0,
+  "notes": "MEASURED on the photographs: its place, its proportions, where the six parachutes come down. ESTIMATED: its height (60 to 67 m), the members of its lattice. ASSUMED: how long the parachutes wait at the top and on the ground, how they fall out of step, the park's hours (docs/DATA.md).",
+  "model": {
+   "kind": "pair_o_chutes",
+   "plan_m": [
+    42.0,
+    24.0
+   ],
+   "grid_deg": 0.0,
+   "note": "src/riverview.cpp (tower, chutes_at), with a finest form for right beside it"
+  }
+ },
+ {
+  "rank": 61,
+  "name": "Division Street gas holder (Peoples Gas)",
+  "made_by": "A",
+  "name_today": "(gone; the works' ground was cleared of its old gas plant in 1962 and of its soil in 2005)",
+  "address": "1241 W. Division St, Chicago (between Elston Avenue's railroads and the North Branch)",
+  "lat": 41.901209,
+  "lon": -87.657358,
+  "coord_basis": "the middle of its foot on the Cook County air photograph of 1938-39 (Illinois State Geological Survey, IL_Cook_1938_39), by the circle its wall stands on; its roof leans 25 m east and 15 m north of that there",
+  "year": 1926,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 107.5,
+  "top_m": 98,
+  "floors": null,
+  "storeys": null,
+  "plan": {
+   "ew_m": 66.8,
+   "ns_m": 66.8,
+   "shape": "a polygon of 24 sides",
+   "note": "66.8 m from corner to corner: the circle that fits the wall's foot on the photograph of 1938-39 (the roof, nearer the camera, measures 68.2)."
+  },
+  "description": "The great waterless gas holder of Peoples Gas's Division Street works, one of the city's largest: a shell of light-painted steel plates some 320 feet high with a post at each of its 24 corners, five walkways round it, a lift in a lattice mast on its west side and a shallow domed roof. On the roof an air marker for pilots: CHICAGO MUNICIPAL AIRPORT, 10 MILES, and an arrow across the whole of it, pointing there. It stood over everything between the river and the railroads.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 107.5,
+    "ew_m": 66.8,
+    "ns_m": 66.8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "gastank",
+    "note": "the shell to 98 m, the domed roof, its ventilator (src/gasholder.cpp)"
+   }
+  ],
+  "tank": {
+   "sides": 24,
+   "post_deg": 5,
+   "walks": 5,
+   "walk0_m": 13.4,
+   "step_m": 19.1,
+   "rise_m": 5.5,
+   "vent_m": 4.0,
+   "lift_deg": 259,
+   "main_deg": 213,
+   "apron_m": 5,
+   "roof_colour": [
+    0.16,
+    0.16,
+    0.17
+   ],
+   "sign": {
+    "lines": [
+     "CHICAGO",
+     "MUNICIPAL",
+     "AIRPORT",
+     "10 MILES"
+    ],
+    "reads_deg": 36,
+    "colour": [
+     0.9,
+     0.68,
+     0.13
+    ]
+   },
+   "note": "MEASURED on a picture of the works taken after the expressway opened in November 1960 (City of Chicago; wbez.org): 24 sides (a side turned to the camera is 0.1325 of the breadth), the posts' bearings, five walkways 19.1 m apart, the shell 98 m high against its breadth; the lift's bearing there and on the photograph of 1938-39, where its mast lies over the wall as a white line. The shadow of 1938 gives 97 to 107 m. The marker's words, their places and sizes: the photograph of 1938-39; its arrow bears 216 degrees, the airport lies at 212, 9.3 miles off. ASSUMED: that the marker was still there in June 1950 (the airport was renamed in 1949; by the picture of about 1961 the roof and the top of the wall were in checkers), its colours (chrome yellow on black: the standard of the Civil Aeronautics Administration's guide, by a pamphlet of 1948), the red lamps, the windows and hatches (dots on the later picture), the valve house, the year."
+  },
+  "colours": {
+   "walls": [
+    0.7,
+    0.72,
+    0.71
+   ],
+   "crown": [
+    0.16,
+    0.16,
+    0.17
+   ],
+   "note": "Light grey, as aluminum paint [both photographs are black and white: light walls, a dark roof]."
+  },
+  "lit_at_night": "Red obstruction lamps [ASSUMED]; not floodlit.",
+  "distance_from_track_m": 1334,
+  "side": "south-west",
+  "route_chainage_m": 14195,
+  "sources": [
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+   "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8",
+   "https://semspub.epa.gov/src/document/05/929110",
+   "https://lldc.mainelegislature.org/Open/Rpts/tl588_m35_1948.pdf"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": "",
+  "model_note": "src/gasholder.cpp (gastank), by the particulars under \"tank\"."
  }
 ]

@@ -2240,12 +2240,12 @@ static int BEAM_MODE = 0;                                // 1: the driven train'
 // the recorded run of the Electroliner's took 33 s, which is the filling rate. ASSUMED, all but that: a full brake application draws
 // 7 lb, the horn 1.2 a second, and 3 a minute leak away; a run begins at 93. The gauge shows g->air and the sound is told g->pumpOn.
 const double AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2, AIR_START = 93, AIR_LEAST = 60;
-static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the end of sim_frame
+static bool GAUGE_HUD = false, GAUGE_HUD_SHUT = false;      // the gauge HUD (Settings): drawn at the end of sim_frame. SHUT: on, but closed by its x, and a bar of the page's brings it back
 static double GAUGE_HUD_SHARE = 0.345;      // how much of the picture's height its plate takes: the page says (0.345 on a desk, 0.399 on a phone: 15 and 33 per cent over the 0.30 it had until 0.3.31; the owner, 29 December 2026)
 static double GAUGE_HUD_LEFT = 0;      // 0: in the middle under the top edge; else at the upper left, its left edge so many heights of the picture from the picture's: on a phone (the owner, 31 December 2026: "on mobile, the gauges should be at the top left, but should hide temporarily when the flying camera mode is active so the up/down buttons aren't occluded")
-void sim_gauge_hud(bool on, double share, double left) { GAUGE_HUD = on; if (share > 0) { GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); GAUGE_HUD_LEFT = m_clamp(left, 0, 1); } }
+void sim_gauge_hud(bool on, double share, double left, bool shut) { GAUGE_HUD = on; GAUGE_HUD_SHUT = shut; if (share > 0) { GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); GAUGE_HUD_LEFT = m_clamp(left, 0, 1); } }
 static bool PICTURE = false;           // (a screenshot is being drawn: sim_picture)
-static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight && !(GAUGE_HUD_LEFT > 0 && g->flying); }      // (the Electroliner's, whatever the view)
+static bool gauge_hud_wanted() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight && !(GAUGE_HUD_LEFT > 0 && g->flying); }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 // Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
 // written to while the graphics card may still be drawing the frame before from it. The meshes have room for SMOKE_ROOM puffs, and are
@@ -2292,32 +2292,57 @@ const bool BEAM_CTA = true;
 // quality either holds every one from the start (quality.h, landmarksHeld: Ultra and High, as it always was) or makes
 // each as the eye comes within landmarkMake of where its near form is drawn, nearest first, and lets it go landmarkDrop
 // beyond: until it is made, and beyond towerNear, the landmark shows in its far form, which is always held.
-static void landmark_make(int b) {
+// A landmark whose near form begins nearer than that (skyline.h, skyline_nearer) is held by no quality: at every level it is made as the eye comes within NEARER_MAKE of where it begins, and let go NEARER_DROP beyond.
+// (There is one, and no train has it made: the line passes 3.16 km from it.)
+static double landmark_near(int b) { const double n = skyline_nearer(b), q = quality().towerNear; return n > 0 && n < q ? n : q; }      // from how far off landmark b's near form is drawn
+const double NEARER_MAKE = 200, NEARER_DROP = 600;
+// The meshes of a landmark's moving parts, where it has some (skyline.h)
+static Sim::SkyMoving* moving_of(int b) { for (auto& q : g->skyMoving) if (q.n && q.of == b) return &q; return nullptr; }
+static void moving_make(int b) { if (const int n = moving_of(b) ? 0 : skyline_moving(b)) for (auto& q : g->skyMoving) if (!q.n) { q.of = b; q.n = n; skyline_moving_build(b, q.m); return; } }
+static void moving_drop(int b) { if (Sim::SkyMoving* q = moving_of(b)) { for (int k = 0; k < q->n; k++) mesh_free(q->m[k]); q->n = 0; } }
+// A form of many triangles is made over several frames where the picture need not be whole at once (skyline.h, skyline_pieces): a piece of it to a frame, then its corners packed and handed over, a share
+// to a frame, as a section of the line is. One is in the making at a time: what was begun is finished before another is, and is let go where a frame has not asked for it (the eye has turned back).
+static struct { int b; bool finest, kept; int piece; MeshBuilder mb; } FORM = {-1, false, false, 0, {}};
+const int FORM_PACK = 60000, FORM_HAND = 1200000;        // (corners, bytes)
+static void form_let_go() { FORM.mb.clear(); FORM.b = -1; }
+static bool form_begun(int b, bool finest) { return FORM.b == b && FORM.finest == finest; }
+static bool form_share(int b, bool finest, Mesh& out) {  // the next share of it; true: that was the last, and it is made
+    if (!form_begun(b, finest)) { if (FORM.kept) return false; form_let_go(); FORM.b = b; FORM.finest = finest; FORM.piece = 0; }
+    FORM.kept = true;
+    if (FORM.piece < skyline_pieces(b)) { skyline_piece(FORM.mb, b, FORM.piece++, finest, g->skyPos[b], g->skySink[b]); return false; }
+    int most = FORM_HAND; if (!FORM.mb.pack(FORM_PACK) || !FORM.mb.hand(most)) return false;
+    out = FORM.mb.finish(); FORM.b = -1; return true;
+}
+static void landmark_make(int b, bool share = false) {    // (share: only the next share of it, where it is made in pieces)
     if (g->skyHave[b]) return;
-    g->skyNear[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b]);
+    if (share && skyline_pieces(b) > 1) { if (!form_share(b, false, g->skyNear[b])) return; }
+    else g->skyNear[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b]);
     if (skyline_depot(b) || skyline_church_model(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, g->skySink[b], g->skyToTrack[b], &g->skyIn[b]);      // (seen into close to)
+    if (skyline_nearer(b)) moving_make(b);
     g->skyHave[b] = true;
 }
 static void landmark_drop(int b) {
     if (!g->skyHave[b]) return;
-    mesh_free(g->skyNear[b]); mesh_free(g->skySee[b]); mesh_free(g->skyIn[b]);
+    mesh_free(g->skyNear[b]); mesh_free(g->skySee[b]); mesh_free(g->skyIn[b]); if (skyline_nearer(b)) moving_drop(b);
     g->skyHave[b] = false;
 }
 static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds made (0: every one wanted)
     const Quality& Q = quality();
-    if (Q.landmarksHeld) { for (int b = 0; b < g->nsky; b++) landmark_make(b); return; }
+    if (Q.landmarksHeld) for (int b = 0; b < g->nsky; b++) if (!skyline_nearer(b)) landmark_make(b);
     for (int built = 0;; built++) {
-        int pick = -1; double best = Q.towerNear + Q.landmarkMake;
+        int pick = -1; double best = QUALITY_ALL; bool begun = false;
         for (int b = 0; b < g->nsky; b++) {
-            const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
-            if (g->skyHave[b]) { if (d > Q.towerNear + Q.landmarkDrop) landmark_drop(b); }
-            else if (d < best) { best = d; pick = b; }
+            const bool nearer = skyline_nearer(b) > 0; if (Q.landmarksHeld && !nearer) continue;
+            const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) - landmark_near(b);      // (how far the eye is from where its near form begins)
+            if (g->skyHave[b]) { if (d > (nearer ? NEARER_DROP : Q.landmarkDrop)) landmark_drop(b); }
+            else if (d < (nearer ? NEARER_MAKE : Q.landmarkMake)) { begun = begun || form_begun(b, false); if (d < best) { best = d; pick = b; } }
         }
         if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
-        landmark_make(pick);
+        if (begun) pick = FORM.b;
+        landmark_make(pick, maxBuilds > 0);
     }
 }
-// A building of the kit (src/kit.h) has a third form, finer than the near one, for right beside it. It is made as the eye comes within
+// A building of the kit (src/kit.h) has a third form, finer than the near one, for right beside it, and so may a model of its own (skyline_finest). It is made as the eye comes within
 // KIT_MAKE more than the quality's kitClose of its walls, the nearest first, one to a frame at most (all that are wanted at once where the
 // picture has to be whole: maxBuilds 0), and let go KIT_DROP beyond: a dozen at a time in the Loop, one or none elsewhere.
 const double KIT_MAKE = 60, KIT_DROP = 160;
@@ -2325,17 +2350,25 @@ static double kit_away(int b, V3 eye) { const V3 d = g->skyPos[b] - eye; return 
 static void kit_update(V3 eye, int maxBuilds) {
     const double near = quality().kitClose;
     for (int built = 0;; built++) {
-        int pick = -1; double best = near + KIT_MAKE;
+        int pick = -1; double best = near + KIT_MAKE; bool begun = false;
         for (int b = 0; b < g->nsky; b++) {
-            if (!skyline_kit(b)) continue;
+            if (!skyline_finest(b)) continue;
             const double d = kit_away(b, eye);
             if (g->skyClose[b].id) { if (d > near + KIT_DROP) mesh_free(g->skyClose[b]); }
-            else if (d < best) { best = d; pick = b; }
+            else if (d < near + KIT_MAKE) { begun = begun || form_begun(b, true); if (d < best) { best = d; pick = b; } }
         }
         if (pick < 0 || (maxBuilds && built >= maxBuilds)) break;
+        if (begun) pick = FORM.b;
+        if (maxBuilds && skyline_pieces(pick) > 1) { if (g->skyHave[pick]) form_share(pick, true, g->skyClose[pick]); break; }      // (its near form first)
         g->skyClose[pick] = skyline_build_close(g->skyPos[pick], pick, g->skySink[pick]);
         if (!g->skyClose[pick].id) break;
     }
+}
+// both, about an eye there: at most `maxBuilds` of either made in this frame (0: all that are wanted, whole)
+static void landmarks_about(V3 eye, int maxBuilds) {
+    if (!maxBuilds) form_let_go();
+    FORM.kept = false; landmarks_update(eye, maxBuilds); kit_update(eye, maxBuilds);
+    if (!FORM.kept) form_let_go();
 }
 static int freight_meshes_held();
 static void cnw_rakes_free(int k);
@@ -2343,8 +2376,9 @@ int sim_mesh_count() {
     int n = world_mesh_count(g->world) + freight_meshes_held();
     for (int k = 0; k < 3; k++) n += SMOKE_RING[k] != 0;      // (made at the first puff in sight, and kept)
     for (int b = 0; b < g->nsky; b++) n += g->skyClose[b].id != 0;
-    if (!quality().landmarksHeld) for (int b = 0; b < g->nsky; b++) n += (g->skyNear[b].id != 0) + (g->skySee[b].id != 0) + (g->skyIn[b].id != 0);
-    return n;
+    for (int b = 0; b < g->nsky; b++) if (!quality().landmarksHeld || skyline_nearer(b)) n += (g->skyNear[b].id != 0) + (g->skySee[b].id != 0) + (g->skyIn[b].id != 0);
+    for (auto& q : g->skyMoving) if (q.n && skyline_nearer(q.of)) for (int k = 0; k < q.n; k++) n += q.m[k].id != 0;      // (the others' moving parts are held always, as their far forms are)
+    return n + (FORM.mb.gid != 0);
 }
 // The eye, as near as it is known between frames: the front of the player's train, or the free camera.
 static V3 eye_about() { return g->freeCam ? g->freeEye : route_frame(*g->world.route, m_clamp(g->train.s, 0, route_length(*g->world.route))).p; }
@@ -2356,7 +2390,7 @@ void sim_quality(int level) {
     world_requality(g->world);
     world_update(g->world, g->freeCam ? g->freeS : g->train.s, 0);
     if (g->freeCam) world_eye(g->world, g->freeEye, 0);
-    landmarks_update(eye_about(), 0); kit_update(eye_about(), 0);
+    landmarks_about(eye_about(), 0);
 }
 
 // ---- The long jobs in pieces ----
@@ -2441,7 +2475,7 @@ static void run_piece() {
     if (JOB.at == 2 && g->freeCam && world_eye(g->world, g->freeEye, 1)) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time)
     const int day = weekday_of(g->year, g->dayOfYear);
     if (JOB.at == 2) {
-        landmarks_update(eye_about(), 0); kit_update(eye_about(), 0);
+        landmarks_about(eye_about(), 0);
         cta_tell_player();
         cta_fill_begin(g->cta, g->clock, day, g->ctaOn); JOB.at = 3; return;
     }
@@ -2478,6 +2512,7 @@ void sim_line(int id) { WANT_LINE = id >= 0 && id < LINE_COUNT ? id : LINE_MAIN;
 int sim_line_in_use() { return LINE; }
 
 static void init_tables() {
+    form_let_go();
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
     line_use(WANT_LINE);
@@ -2573,10 +2608,12 @@ static void landmark_place(int b) {
     g->skySink[b] = sink; g->skyToTrack[b] = toTrack; g->skyR[b] = 0;
     for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) g->skyR[b] = m_max(g->skyR[b], m_max(SKYLINE[i].ew, SKYLINE[i].ns) / 2);
     g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack);
-    if (quality().landmarksHeld) landmark_make(b);      // (otherwise as the eye comes near: landmarks_update)
+    const bool nearer = skyline_nearer(b) > 0; if (!nearer) moving_make(b);      // (what moves of it, held as long; where its near form begins nearer than the others', with that)
+    if (quality().landmarksHeld) { if (!nearer) landmark_make(b); }      // (otherwise as the eye comes near: landmarks_update)
     // (... but the Lindbergh Beacon's lamp and beams are made with the Palmolive Building's near form and seen from any
     // distance: where that form is not held it is made once here for them, and let go)
     else if (skyline_model(b) && skyline_model(b)->kind == MODEL_PALMOLIVE) { landmark_make(b); landmark_drop(b); }
+    if (skyline_model(b) && skyline_model(b)->kind == MODEL_NAVY_CAMPS) { SmokeNotes notes(b); world_camps_smoke(*g->world.route, g->skyPos[b]); }      // (they are drawn with the sections, which tell the smoke nothing)
 }
 void sim_init() { job_begin(1, P_TABLES + skyline_count() * P_LANDMARK + P_TRAFFIC + P_TRAINS); }
 static void init_piece() {
@@ -3049,7 +3086,7 @@ void sim_step(double dt) {
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
       H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_RUNS] = on ? (float)control_running_places(c.kind) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
       H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.place : (double)c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
-    H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
+    H[HUD_GAUGES] = !gauge_hud_wanted() ? 0 : GAUGE_HUD_SHUT ? -1 : 1;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn; H[HUD_WRONG] = route_wrong ? 1 : 0;
     g->limitClock -= dt;
@@ -3155,7 +3192,7 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
 // a run of a mesh's triangles: `count` indices from `first` among its opaque ones, or among its see-through ones
 // (the tools' measure, tools/shot.cpp VIEWCOST_PARTS: the draws and triangles of the last frame by what was drawn)
 int SIM_DRAW_PART = 0; long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS];
-const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards", "smoke"};
+const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards", "smoke", "the city beyond the bends"};
 // Can any of a mesh, standing at p, be in the picture: not all of the box it lies in behind the eye or off one side of the view? False only when none of it can be, so nothing that would show is
 // left out by it. (Until 0.3.4 whatever was loaded was drawn, the two kilometres behind the train with it: coming out of Milwaukee that was most of the city, every frame.)
 bool SIM_DRAW_ALL = false;                                       // (for the tools: as it was until then)
@@ -3838,6 +3875,12 @@ bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down) {
     *down = skyline_hidden(d, eyeH);
     return *down < g->skyFar[b].hi[1];
 }
+// A landmark's moving parts (skyline.h), as its own code has them at this day and clock: the landmark stands at `at`. What of them is under a pixel (`pixel` metres at one metre off) is left out.
+static void draw_moving(const View& v, int b, V3 at, double pixel, int flags) {
+    const Sim::SkyMoving* q = moving_of(b); if (!q) return;
+    SkyPart part[SKY_PARTS]; const int n = skyline_moving_at(b, g->dayOfYear, g->clock, v.eye - at, part);
+    for (int i = 0; i < n; i++) { const V3 o = at + part[i].o; if (part[i].size > pixel * length(o - v.eye)) draw(v, q->m[part[i].mesh], Placement{o, part[i].x, part[i].y, part[i].z}, false, flags); }
+}
 static V3 free_look(V3 fwd) { return (g->lookYaw == 0 && g->lookPitch == 0) || (g->camera == CAM_FLY && g->flyRound > 0 && !g->freeCam) ? fwd : turned(fwd, g->lookYaw, g->lookPitch); }      // the user's own turn of the view (the camera that goes round the driver: sim_look)
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
@@ -3850,7 +3893,7 @@ void sim_draw(int w, int h) {
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
     sound_update(*g, v.eye, v.r, v.u, g->frameDt);
     const Quality& Q = quality();        // the render quality: every distance below is its (quality.h)
-    landmarks_update(eye, g->settle ? 0 : 1); kit_update(eye, g->settle ? 0 : 1);
+    landmarks_about(eye, g->settle ? 0 : 1);
     // What is drawn only near to (the crossings' gates, the signals, the boards, the other trains and their detail, the
     // lamplight) goes by its distance from the eye: the motorman's or the passenger's in a train, the free camera's where
     // that is out. (Until 0.2.63 it went by the distance along the line from the train's front, or from the point of the
@@ -3895,29 +3938,49 @@ void sim_draw(int w, int h) {
     // landmark then stands in the near layer in its far form, with the scene's own haze, as it also does until its near
     // form is made where the forms are not all held.)
     const double TOWER_NEAR = Q.towerNear, TOWER_LAYER = Q.towerLayer, SEE_NEAR = Q.seeNear;     // (SEE_NEAR: as close as a station's or a church's rooms are drawn through its windows)
-    const double eyeH = sim_eye_height(eye);
+    const double eyeH = sim_eye_height(eye), pixel = 2 * v.tanH / h;
     for (int b = 0; b < g->nsky; b++) {
+        double down; if (!sim_landmark_far(b, eye, eyeH, lampsOn, &down)) continue;
+        draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+        if (!skyline_nearer(b)) draw_moving(v, b, g->skyPos[b] - V3{0, down, 0}, pixel, DRAW_HAZE);
+    }
+    for (int b = 0; b < g->nsky; b++) {      // (a landmark's see-through part, where it has one: the half-clear sheets that stand for open timber or lattice far off)
         double down;
-        if (sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+        if (g->skyFar[b].nBlend && skyline_sheer(b) && sim_landmark_far(b, eye, eyeH, lampsOn, &down)) draw(v, g->skyFar[b], Placement{g->skyPos[b] - V3{0, down, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_HAZE);
     }
     gfx_layer(env);
     SIM_DRAW_PART = 1;
+    const Mesh* veil[8]; int veilOf[8], nveil = 0;      // the landmarks drawn here in a form that has a see-through part: that is drawn further on, with the glass
     for (int b = 0; b < g->nsky; b++) {
         const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
         if (d >= TOWER_LAYER) continue;
         const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-        if (d >= TOWER_NEAR || !g->skyHave[b]) { draw(v, g->skyFar[b], sp, false); continue; }
+        auto whole = [&](const Mesh& m) { draw(v, m, sp, false); if (m.nBlend && nveil < 8 && skyline_sheer(b)) { veil[nveil] = &m; veilOf[nveil++] = b; } };
+        const bool far = d >= landmark_near(b) || !g->skyHave[b]; if (!far || !skyline_nearer(b)) draw_moving(v, b, g->skyPos[b], pixel, 0);      // (what moves of it: its far form has it standing where its near form begins nearer than the others')
+        if (far) { whole(g->skyFar[b]); continue; }
         if (g->skySee[b].id && d < SEE_NEAR) {
             draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a
             draw(v, g->skySee[b], sp, false);                               // little dimmer than out of doors, after dark in their own lamplight
-        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) draw(v, g->skyClose[b], sp, false);      // (a building of the kit, right beside it)
-        else draw(v, g->skyNear[b], sp, false);                             // farther off, solid walls and dark panes that light at dusk
+        } else if (g->skyClose[b].id && kit_away(b, eye) < Q.kitClose) whole(g->skyClose[b]);      // (a building of the kit, or another with a finest form, right beside it)
+        else whole(g->skyNear[b]);                                          // farther off, solid walls and dark panes that light at dusk
     }
 
     SIM_DRAW_PART = 2;
     for (int i = 0; i < g->world.ntx * g->world.ntz; i++) {
         const Tile& tl = g->world.tiles[i];
         if (tl.loaded) draw(v, tl.mesh, Placement{tl.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+    }
+    // the city beyond the two bends of the 'L' (far_city.h): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
+    SIM_DRAW_PART = 13;
+    for (int i = 0; i < g->world.nfar; i++) {
+        const FarPart& c = g->world.far[i]; if (!c.loaded) continue;
+        const Placement p = {c.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; int run0 = -1, run1 = 0;
+        for (int k = 0; k <= 5; k++) {
+            const bool close = k < 4 && c.close[k].id;
+            if (k < 5 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
+            if (run0 >= 0) draw_run(v, c.mesh, p, false, 0, run0, run1 - run0);
+            run0 = -1; if (close) draw(v, c.close[k], p, false);
+        }
     }
     SIM_DRAW_PART = 3;
     draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear);       // the stations the eye can see (world.h)
@@ -4050,6 +4113,7 @@ void sim_draw(int w, int h) {
         double d = length(g->skyPos[b] - eye);
         if (g->skySee[b].nBlend && d < SEE_NEAR && g->skyHave[b] && length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
     }
+    for (int k = 0; k < nveil && n < 100; k++) items[n++] = {veil[k], Placement{g->skyPos[veilOf[k]], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, length(g->skyPos[veilOf[k]] - eye)};      // (and the landmarks' see-through parts)
     for (int i = 0; i < g->nev && n < 110; i++) {                      // the Evanston line's station buildings' glass (EV_NEAR)
         double d = length(g->ev[i].at - eye);
         if (g->ev[i].nearM.nBlend && d < EV_NEAR) items[n++] = {&g->ev[i].nearM, Placement{g->ev[i].at, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
@@ -4089,6 +4153,8 @@ void sim_draw(int w, int h) {
             if (s.wide.nBlend && n < 120) items[n++] = {&s.wide, p, length(mid - eye) + 1e4 - 0.02};
         }
     }
+    for (int i = 0; i < g->world.nfar; i++) for (const Mesh& m : g->world.far[i].close)      // (the shops' glass in what of the city beyond the bends is modelled in full)
+        if (m.nBlend && n < 120) items[n++] = {&m, Placement{g->world.far[i].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, length(g->world.far[i].anchor - eye) + 1e4};
     crops();
     SIM_DRAW_PART = 7;
     static Placement coachP[NSL_MAX_CARS]; static int coachT[NSL_MAX_CARS];
@@ -4512,7 +4578,7 @@ void sim_draw(int w, int h) {
     // Flat-on, with no perspective to be seen (the owner, the same day: "absolutely straight on to the gauges and their front
     // panel", "orthographic that's even better"): the eye stands GAUGE_HUD_FROM = 60 m off, from where the bezels' and the dials'
     // depth shifts nothing by more than 0.04 mm at the board's edge, a fiftieth of a pixel. (At 3 m, as first made, 0.8 mm.)
-    if (gauge_hud_shown() && !PICTURE && g->meshes.gaugeBoard.id) {
+    if (gauge_hud_wanted() && !GAUGE_HUD_SHUT && !PICTURE && g->meshes.gaugeBoard.id) {
         // The board is the HUD's own (train.h, train_hud_gauge: a square plate, the four gauges of one size on an even square),
         // stood as the cab's board stands, so that the light falls on it as it does there.
         const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_TOP = 0.012, hh = TRAIN_HUD_HALF;

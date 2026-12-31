@@ -1,3 +1,7 @@
+# 31 Aralık 2026
+
+* ekran görüntüsü
+
 # 30 Aralık 2026
 
 0.3.44 sürümünden itibaren:

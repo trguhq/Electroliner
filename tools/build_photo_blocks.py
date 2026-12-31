@@ -12,6 +12,13 @@ they are stand-ins for buildings that are gone, not the buildings themselves.
   python3 tools/build_photo_blocks.py --holdout   a test: hide one dated building in ten and see
                                                   how many the tool puts back, and how often it
                                                   builds on ground that was open
+  python3 tools/build_photo_blocks.py west [LIST.json]   the same for the ground about the two bends of the 'L' at
+                                                  North Avenue and Halsted Street and the city beyond them
+                                                  (tools/view_ground.py): write data/reconstructed_west.json.
+                                                  What stands and the streets are the scene's tables as last
+                                                  written, or LIST.json's: {"streets": [[kind, width, points]],
+                                                  "buildings": [[type, storeys, year, source tags, outline, seed]]},
+                                                  in metres; this tool's own earlier stand-ins do not count
 
 Reads data/howard_dempster_buildings.csv and build/candidates.npz as the last scene build left
 them, build/scene_map.json (the streets the scene draws) and build/air/roof/ (the maps)."""
@@ -21,7 +28,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import air_photos as A
 from PIL import Image, ImageDraw
-ROOT = A.ROOT; HOLDOUT = '--holdout' in sys.argv
+ROOT = A.ROOT; HOLDOUT = '--holdout' in sys.argv; WEST = len(sys.argv) > 1 and sys.argv[1] == 'west'
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))); line = np.load(os.path.join(ROOT, 'build/route_line.npy'))
 cos = math.cos(math.radians(meta['lat0'])); STEP = meta['step']; HOWARD = meta['howard']
 def proj(ll): ll = np.asarray(ll, float).reshape(-1, 2); return np.column_stack([np.radians(ll[:, 1] - meta['lon0']) * meta['RN'] * cos, -np.radians(ll[:, 0] - meta['lat0']) * meta['RM']])
@@ -70,8 +77,9 @@ def busy_tile(src, i, j):
     a = A.tile(src, i, j)
     if a is None: return None
     from scipy.ndimage import uniform_filter
-    mean = uniform_filter(a, 31); spread = np.sqrt(np.maximum(uniform_filter(a * a, 31) - mean * mean, 0))
-    return np.where(spread.reshape(100, 10, 100, 10).mean((1, 3)) >= BUSY, 235, 20).astype(np.uint8)
+    mean = uniform_filter(a, 31); spread = np.sqrt(np.maximum(uniform_filter(a * a, 31) - mean * mean, 0)); ask = BUSY
+    if WEST: m = uniform_filter(a, 331); ask = np.clip(0.42 * np.sqrt(np.maximum(uniform_filter(a * a, 331) - m * m, 0)), 9.0, BUSY).reshape(100, 10, 100, 10).mean((1, 3))      # (less in a hazy frame, by its own contrast over 200 m)
+    return np.where(spread.reshape(100, 10, 100, 10).mean((1, 3)) >= ask, 235, 20).astype(np.uint8)
 def _inside(poly, pt):
     x, z = pt; n = len(poly); c = False
     for i in range(n):
@@ -80,6 +88,12 @@ def _inside(poly, pt):
     return c
 _bend = os.path.join(ROOT, 'data/bend_1938.json')
 YARDS = [proj(np.array(y_['poly'])) for y_ in json.load(open(_bend))['yards']] if os.path.exists(_bend) else []
+_nb = {}                                                            # and the ground along the North Branch and about the bends that the photograph has open, busy as it looks: yards, tips, a works' own ground
+for f_ in ('north_branch_1950.json', 'near_north_1950.json') if WEST else ():
+    f_ = os.path.join(ROOT, 'data', f_)
+    for k_, v_ in (json.load(open(f_)) if os.path.exists(f_) else {}).items():
+        if isinstance(v_, list): _nb[k_] = _nb.get(k_, []) + v_
+YARDS += [proj(np.array(y_['poly'])) for y_ in _nb.get('lots', []) + _nb.get('water', []) + _nb.get('grounds', [])]      # (grounds: a landmark's, or built on anew between the photograph and 1950)
 
 class Mask:
     """A sparse picture of the ground at 1 m: what is taken."""
@@ -110,8 +124,31 @@ class Mask:
         return False
 
 # ---- what stands, the streets, the tracks ----
-cand = np.load(os.path.join(ROOT, 'build/candidates.npz')); cfirst = cand['first']; cll = cand['latlon']; cid = {int(v): k for k, v in enumerate(cand['id'])}
-rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'))) if r['confidence'] != '0']
+def in_reach(c, d, s):
+    """is a place the tool's to fill? d: metres from the line, s: along it"""
+    if not WEST or NEAR_S[0] <= s <= NEAR_S[1] and d <= A.reach_at(s, HOWARD): return d <= A.reach_at(s, HOWARD)
+    # (about the bends: every lot; much of that ground was cleared from 1955 to 1962 for the Cabrini Extension and the Green Homes, and no dated building is left there to tell the first survey of it)
+    # (beyond the bends; and before them, west of 87.6585 W: to 87.6612 W no tile of the photograph had been fetched until 31 December 2026, and in the next 220 m, between Elston Avenue and the river,
+    # the trained reading passed over blocks full of houses, as it does all over the inner city)
+    return bool(IN_WEDGE(c)[0]) and (d > A.reach_at(s, HOWARD) or c[0] < WEST_OF)
+NEAR_S = (11500.0, 15300.0); NEAR_OFF = 10.5       # the blocks about the bends: from, to along the line; and how near the middle of the 'L' a stand-in may come there
+if WEST:
+    import view_ground
+    IN_WEDGE = view_ground.tester(lambda la, lo: proj([la, lo])[0]); WEST_OF = float(proj([41.91, -87.6585])[0, 0])
+def west_list():
+    """what stands and the streets there: from a list, or out of the scene's tables"""
+    if len(sys.argv) > 2: L = json.load(open(sys.argv[2])); return L['streets'], [(t, l, y, src, np.array(p, float), sd) for t, l, y, src, p, sd in L['buildings']]
+    streets, blds = [], []
+    for f in ('scene_howard_dempster.cpp', 'far_city.cpp'):
+        t = open(os.path.join(ROOT, 'src/gen', f)).read()
+        def nums(name, typ, w): i = t.index('static const %s %s[] = {' % (typ, name)); q = np.array(re.findall(r'-?\d+\.?\d*', t[t.index('{', i) + 1:t.index('};\n', i)]), float); return q[:len(q) // w * w].reshape(-1, w)
+        rp, bp = nums('rpts', 'float', 2), nums('bpts', 'float', 2)
+        streets += [[int(k), float(w), rp[int(a):int(a) + int(n)].tolist()] for a, n, w, k, _ in nums('roads', 'SceneRoad', 5) if k <= 3 and n >= 2]
+        blds += [(int(b[2]), int(b[3]), int(b[6]), int(b[8]), bp[int(b[0]):int(b[0]) + int(b[1])], int(b[7])) for b in nums('blds', 'SceneBuilding', 9) if b[1] >= 3]
+    return streets, blds
+def is_own(c, seed): return any(zlib.crc32(('west %d %d' % (round(c[0]) + i, round(c[1]) + j)).encode()) & 0xffff == seed for i in (-1, 0, 1) for j in (-1, 0, 1))      # (the seed tools/build_scene.py gives one of data/reconstructed_west.json)
+if WEST: rows = []; W_STREETS, W_BLDS = west_list()
+else: cand = np.load(os.path.join(ROOT, 'build/candidates.npz')); cfirst = cand['first']; cll = cand['latlon']; cid = {int(v): k for k, v in enumerate(cand['id'])}; rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'))) if r['confidence'] != '0']
 TYPES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 standing = Mask(); beside = Mask(); kept = []                   # kept: (x, z, type, levels, area, dated); beside: within 4.5 m of a standing building, where the 6 m roof map still sees its roof
 rng = np.random.default_rng(7); hidden = []
@@ -124,13 +161,24 @@ for r in rows:
     if dated and r['type'] != 'garage':
         e_ = np.roll(p, -1, axis=0) - p; e_ = e_[np.argmax((e_ ** 2).sum(1))]                 # its longest wall: which way the building lies
         kept.append((c[0], c[1], TYPES.index(r['type']), int(r['levels']), float(r['area_m2']), math.atan2(e_[1], e_[0])))
-for fn in ('data/reconstructed_mke.json', 'data/reconstructed_chi_south.json', 'data/reconstructed_chi_loop.json'):
+W_OLD = []                                                      # (west) the middles of the dated buildings older than the photograph
+for typ, lev, year, src, p, seed_ in (W_BLDS if WEST else []):
+    c = p.mean(0); own = src == 0x8004 and is_own(c, seed_)
+    if own or not (-2000 < c[0] < 3600 and 8000 < c[1] < 15000): continue
+    if HOLDOUT and year and year < 1938 and typ != 5 and in_reach(c, *(lambda q: (float(q[0]), float(q[1]) * STEP))(ltree.query(c))) and rng.random() < 0.1: hidden.append((c, p, year)); continue
+    standing.poly(p, grow=0.4); beside.poly(p, grow=4.5)      # (a lot between two houses that stand is 7.6 m wide, and theirs reach to within half a metre of its edges)
+    if 0 < year <= 1950 and not src & 0x8000 and typ != 5:
+        e_ = np.roll(p, -1, axis=0) - p; e_ = e_[np.argmax((e_ ** 2).sum(1))]; kept.append((c[0], c[1], typ, lev, 0.5 * abs(p[:, 0] @ np.roll(p[:, 1], -1) - p[:, 1] @ np.roll(p[:, 0], -1)), math.atan2(e_[1], e_[0])))
+        if year < 1936: W_OLD.append(unproj(c)[0])
+for fn in () if WEST else ('data/reconstructed_mke.json', 'data/reconstructed_chi_south.json', 'data/reconstructed_chi_loop.json'):
     f = os.path.join(ROOT, fn)
     if os.path.exists(f):
         for b in json.load(open(f))['buildings']: standing.poly(proj(np.array(b['poly'])), grow=1.5); beside.poly(proj(np.array(b['poly'])), grow=4.5)
+for y_ in _nb.get('lots', []):
+    if y_.get('bare'): standing.poly(proj(np.array(y_['poly'])))      # (nothing at all on it, not a corner)
 kept = np.array(kept); ktree = cKDTree(kept[:, :2])
 # the tiles of the 1938 photograph where the trained reading misses most buildings known to be older
-_old = np.array([(float(r['lat']), float(r['lon'])) for r in rows if r['year_built'] and 1850 < int(r['year_built']) < 1936 and 'stand-in' not in r['status'] and float(r['lat']) < BANDS[0][1]])
+_old = np.array(W_OLD) if WEST else np.array([(float(r['lat']), float(r['lon'])) for r in rows if r['year_built'] and 1850 < int(r['year_built']) < 1936 and 'stand-in' not in r['status'] and float(r['lat']) < BANDS[0][1]])
 _gx, _gy = A.pixel(_old[:, 0], _old[:, 1]); _ti = np.floor(_gx / A.N).astype(int); _tj = -(np.floor(_gy / A.N).astype(int) + 1)
 _seen = {}
 for k_ in range(len(_old)):
@@ -138,19 +186,26 @@ for k_ in range(len(_old)):
     if (_ti[k_], _tj[k_]) not in _seen: _seen[(_ti[k_], _tj[k_])] = [np.load(f_) if os.path.exists(f_) else None, []]
     t_ = _seen[(_ti[k_], _tj[k_])]
     if t_[0] is not None: t_[1].append(t_[0][min(int((_gy[k_] - np.floor(_gy[k_] / A.N) * A.N) / 10), 99), min(int((_gx[k_] - _ti[k_] * A.N) / 10), 99)] / 255.0)
-_J_MAX = int(A.merc(41.925, -87.65)[1] // A.T)                      # the inner city only: further out a tile with few old buildings is simply open country
-_bad = {k_ for k_, (t_, v_) in _seen.items() if len(v_) >= 15 and (np.array(v_) > 0.7).mean() < 0.45 and k_[1] <= _J_MAX}
+_J_MAX = int(A.merc(41.94 if WEST else 41.925, -87.65)[1] // A.T)   # the inner city only: further out a tile with few old buildings is simply open country
+# (beyond the bends the whole ground was built up solid, to Diversey and past it, and a tile whose old buildings are missed by one in four is read by busyness already)
+_bad = {k_ for k_, (t_, v_) in _seen.items() if len(v_) >= 15 and (np.array(v_) > 0.7).mean() < (0.75 if WEST else 0.45) and k_[1] <= _J_MAX}
 _few = {(int(os.path.basename(f_)[:-4].rsplit('_', 1)[0]), int(os.path.basename(f_)[:-4].rsplit('_', 1)[1])) for f_ in __import__('glob').glob(os.path.join(A.AIR, 'roof', 'cook1938', '*.npy'))}
 _few = {k_ for k_ in _few if k_[1] <= _J_MAX and len(_seen.get(k_, [None, []])[1]) < 15}
 BLIND = {('cook1938', i_, j_) for i_, j_ in _bad | {k_ for k_ in _few if any((k_[0] + di_, k_[1] + dj_) in _bad for di_ in (-1, 0, 1) for dj_ in (-1, 0, 1))}}
+if WEST:                                                        # about the bends every tile from Armitage Avenue south
+    for i_, j_ in list(_seen):
+        c_ = proj(np.column_stack(A.unmerc((i_ + np.array([0, 1, 0, 1, 0.5])) * A.T, (j_ + np.array([0, 0, 1, 1, 0.5])) * A.T))); d_, k_ = ltree.query(c_)
+        if ((d_ < 1000.0) & (k_ * STEP >= NEAR_S[0]) & (k_ * STEP <= NEAR_S[1]) & (c_[:, 1] > 11150.0)).any(): BLIND.add(('cook1938', i_, j_))
 print('tiles of the 1938 photograph read by busyness, the trained reading failing there: %d' % len(BLIND), flush=True)
-sm = json.load(open(os.path.join(ROOT, 'build/scene_map.json'))); street = Mask(); streets = []
+street = Mask(); streets = []
 _all = os.path.join(ROOT, 'build/streets_all.json')              # every street of today's map, also those the scene dropped for want of buildings along them
-for kind, width, p in (json.load(open(_all)) if os.path.exists(_all) else []) + [r for r in sm['roads'] if r[0] > 3 or not os.path.exists(_all)]:
+if not WEST: sm = json.load(open(os.path.join(ROOT, 'build/scene_map.json')))
+for kind, width, p in W_STREETS if WEST else (json.load(open(_all)) if os.path.exists(_all) else []) + [r for r in sm['roads'] if r[0] > 3 or not os.path.exists(_all)]:
     p = np.array(p)
     if len(p) < 2: continue
     street.poly(p, width=(width + 7.0) if kind <= 3 else max(width, 3.0))
     if kind <= 3: streets.append((p, width, kind <= 1))
+for r_ in _nb.get('rails', []): street.poly(proj(np.array(r_['pts'])), width=r_['width'] + 6.0)      # (and the railroads there, by the ground they take)
 _bp = np.array([[float(x_), float(z_)] for x_, z_ in re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, \d+\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
 ttree = cKDTree(np.vstack([line, _bp]))
 print('standing: %d dated buildings to take the kind from; streets: %d pieces%s' % (len(kept), len(streets), '; hidden for the test: %d' % len(hidden) if HOLDOUT else ''), flush=True)
@@ -173,6 +228,28 @@ def kind_here(c, arterial, city):
     if tt == 1: return ('flat', L, 7.0, float(np.clip(a / 7.0, 15, 26)), 0.6, 2.5)
     w = float(np.clip(math.sqrt(a / 2.0), 9.0, 20.0)); return ('apartment', max(L, 3), w, float(np.clip(a / w, 16, 32)), 2.5, 3.0)
 
+# (west) Each lot has its own: the kind, storeys and size of one of the two dozen dated dwellings nearest, whichever its place draws, so that a street is as mixed as its neighbours are; along a main street two
+# lots in three have a shop with flats over it. And a lot reaches back no farther than half way to the street behind.
+_home = kept[np.isin(kept[:, 2], (0, 1, 2)) & (kept[:, 4] > 45) & (kept[:, 4] < 330) & (kept[:, 3] <= 4)] if WEST else kept[:0]; htree = cKDTree(_home[:, :2]) if len(_home) else None
+def one_of(c, arterial, h):
+    d, i = htree.query(c, k=24, distance_upper_bound=1200.0); i = i[np.isfinite(d)]; g = _home[i[(h >> 6) % len(i)]] if len(i) else (0, 0, 1, 2, 110.0); t, L, a = int(g[2]), int(g[3]), float(g[4])
+    if arterial and (h >> 18) % 3 < 2: return 'store', int(np.clip(L, 2, 3)), 7.2, float(np.clip(a / 7.0, 14, 21))
+    if t == 0 or (h >> 20) % 4 == 0: w = float(np.clip(math.sqrt(a / 1.8), 5.8, 6.8)); return 'house', min(L, 2), w, float(np.clip(a / w, 9.5, 15))
+    return 'flat', int(np.clip(L, 2, 3)), 7.0, float(np.clip(a / 7.0, 13, 21))
+if WEST:
+    _dp, _dd = [], []
+    for p, w, art in streets:
+        for a_, b_ in zip(p[:-1], p[1:]):
+            l_ = float(np.hypot(*(b_ - a_)))
+            if l_ > 0.5: t_ = np.arange(0.5, l_, 3.0)[:, None] / l_; _dp.append(a_ + (b_ - a_) * t_); _dd.append(np.repeat(((b_ - a_) / l_)[None], len(t_), 0))
+    _dp, _dd = np.vstack(_dp), np.vstack(_dd); dtree = cKDTree(_dp)
+def half_way(at, u, n, front, deep):
+    """how deep a building may be whose front stands `front` from the street's middle at `at`, n the way it faces away: up to half way to the next street that runs alongside"""
+    k = np.array(dtree.query_ball_point(at + n * 45.0, 70.0), int)
+    if not len(k): return deep
+    v = (_dp[k] - at) @ n; k = k[(np.abs(_dd[k] @ u) > 0.8) & (v > 12.0) & (np.abs((_dp[k] - at) @ u) < 40.0)]
+    return deep if not len(k) else min(deep, float(((_dp[k] - at) @ n).min()) / 2 - 1.5 - front)
+
 taken = Mask(); out = []; tried = open_ = 0; lone = 0
 def samples(poly):
     c = poly.mean(0); return np.vstack([poly, (poly + np.roll(poly, -1, axis=0)) / 2, c[None], (poly + c) / 2])
@@ -190,12 +267,18 @@ for p, w, arterial in order:
         if L < 8: continue
         mid = (a_ + b_) / 2; d_, k_ = ltree.query(mid); s_ = k_ * STEP; city = s_ < HOWARD
         d3, k3 = ltree.query(np.array([a_, mid, b_]))                      # a long piece of street may reach into the strip at one end only
-        if (k3 * STEP < S_FROM).all() or (d3 > np.array([A.reach_at(v, HOWARD) for v in k3 * STEP]) + 60).all(): continue
+        if (k3 * STEP < S_FROM).all() or not WEST and (d3 > np.array([A.reach_at(v, HOWARD) for v in k3 * STEP]) + 60).all() or WEST and not ((k3 * STEP >= NEAR_S[0]) & (k3 * STEP <= NEAR_S[1]) & (d3 < 1060.0)).any() and not IN_WEDGE(np.array([a_ + u_ for a_ in (a_, mid, b_) for u_ in ((0, 0), (60, 0), (-60, 0), (0, 60), (0, -60))])).any(): continue
         if source_of(unproj(mid)[0, 0]) is None: continue
         u = (b_ - a_) / L; n = np.array([-u[1], u[0]])
         for side in (-1, 1):
             typ, lev, wide, deep, gap, setback = kind_here(mid + n * side * (w / 2 + 20), arterial, city)
+            if WEST: typ, wide, deep, gap, setback = 'any', 7.2, 21.0, 0.4, 0.5 if arterial else 1.5
             front = w / 2 + 4.5 + setback
+            if WEST:
+                clear = min(next((v - 1.0 for v in np.arange(8.0, front + deep + 1.0) if ltree.query(q_ + n * side * v)[0] < NEAR_OFF), 99.0) for q_ in (a_ + u * 3, mid, b_ - u * 3))      # (where the 'L' runs behind the lots they reach back to it)
+                if clear - front < 13.0 and clear < 90: front = max(w / 2 + 3.4, front - 2.6)
+                deep = min(half_way(mid, u, n * side, front, deep), clear - front)
+                if deep < 8.0: continue
             # the frontage that is free, metre by metre, at the building's front, middle and back
             free = np.array([not (blocked(a_ + u * t + n * side * (front + 1.0)) or blocked(a_ + u * t + n * side * (front + deep / 2)) or blocked(a_ + u * t + n * side * (front + deep - 1.0))) for t in np.arange(0.5, L, 1.0)])
             runs = []; t0 = None
@@ -204,32 +287,196 @@ for p, w, arterial in order:
                 elif not f and t0 is not None: runs.append((t0, t)); t0 = None
             for t0, t1 in runs:
                 room = t1 - t0
-                if room < 6.2: continue                         # nothing narrower than 5.5 m
+                if room < (5.4 if WEST else 6.2): continue      # nothing narrower than 5.5 m (west: than 4.8)
                 nlots = max(1, int((room + gap) // (wide + gap))); wd = min(wide, room - 0.6) if nlots == 1 else wide
                 pitch = (room - nlots * wd) / (nlots + 1) + wd; start = t0 + (room - nlots * wd - (nlots - 1) * (pitch - wd)) / 2
                 for q_ in range(nlots):
                     at = a_ + u * (start + wd / 2 + q_ * pitch)
                     h = zlib.crc32(('%d %d %d' % (at[0], at[1], side)).encode())
                     dp = deep + ((h >> 4) % 3 - 1) * (2.0 if typ != 'house' else 1.0)
+                    if WEST: kind_, lev, wd_, dp = one_of(at + n * side * 20.0, arterial, h); wd_ = min(wd_, wd); dp = min(dp, deep - (0 if kind_ == 'store' else (h >> 9) % 3)); at = at + n * side * (0 if kind_ == 'store' else (h >> 9) % 3)
+                    else: kind_, wd_ = typ, wd
                     c = at + n * side * (front + dp / 2)
                     dd, kk = ltree.query(c)
-                    if kk * STEP < S_FROM or dd > A.reach_at(kk * STEP, HOWARD): continue
-                    poly = np.array([c + u * sx * wd / 2 + n * sz * dp / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); q = samples(poly)
-                    if standing.any(q) or street.any(q) or taken.any(q) or (ttree.query(q)[0] < 9.0).any(): continue
+                    if kk * STEP < S_FROM or not in_reach(c, dd, kk * STEP): continue
+                    poly = np.array([c + u * sx * wd_ / 2 + n * sz * dp / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); q = samples(poly)
+                    if standing.any(q) or street.any(q) or taken.any(q) or (ttree.query(q)[0] < (NEAR_OFF if WEST else 9.0)).any(): continue
                     r = roof(unproj(q))
                     if np.isnan(r).any(): continue
                     tried += 1
                     # a lot alone in open country needs the photograph to be very sure; among dated buildings, less
-                    need = (ROOFED if neighbours(c) >= 3 else LONE) + ASK.get(source_of(unproj(c)[0, 0]), 0.0); need = min(need, 0.95)
+                    # (beyond the bends and before them the city was built up solid, and it is where most was cleared since, for the expressway of 1960 above all, that no dated building stands near)
+                    need = (ROOFED if neighbours(c) >= 3 or WEST else LONE) + ASK.get(source_of(unproj(c)[0, 0]), 0.0); need = min(need, 0.95)
                     if r.mean() < need:
                         open_ += 1; continue
                     if need >= LONE: lone += 1
                     taken.poly(poly, grow=0.5)
                     src_ = source_of(unproj(c)[0, 0]); lv = int(lev if typ != 'store' else max(1, lev - (h >> 12) % 2))
+                    if WEST: out.append({'type': kind_, 'levels': lv, 'src': src_, 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]}); continue
                     # Period ground photographs (docs/PHOTO_SURVEY.md) show the frame houses of North Chicago,
                     # Waukegan, Kenosha and Milwaukee's South Side as often one storey or a storey and a half as two.
                     if typ == 'house' and lv == 2 and (h >> 16) % 100 < (45 if src_ == 'lake1946' else 25 if src_ in ('kenosha1937', 'mke1951') else 0): lv = 1
                     out.append({'type': typ, 'levels': lv, 'src': src_, 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
+# (west) About the bends, the roofs that stand out by themselves on the photograph, where the lots along the streets have left the ground free: a patch brighter than the 34 m about it, as large as a house or a small
+# works and four-square, set as it lies. (Dark roofs are not found so. The photograph's frames lie some metres off the map there: data/near_north_1950.json, frames.)
+def lone_roofs(x0, z0, w, h, ppm=2.0):
+    from scipy.ndimage import gaussian_filter, uniform_filter, label, find_objects
+    nx, nz = int((w + 40) * ppm), int((h + 40) * ppm); X, Z = np.meshgrid(x0 - 20 + (np.arange(nx) + 0.5) / ppm, z0 - 20 + (np.arange(nz) + 0.5) / ppm); la, lo = unproj2(X.ravel(), Z.ravel()); gx, gy = A.pixel(la, lo); im = np.zeros(len(gx), np.float32); ti, tj = np.floor(gx / A.N).astype(int), np.floor(gy / A.N).astype(int)
+    for i, j in set(zip(ti.tolist(), tj.tolist())):
+        t = A.tile('cook1938', i, -(j + 1)); m = (ti == i) & (tj == j)
+        if t is not None: im[m] = t[np.clip((gy[m] - j * A.N).astype(int), 0, A.N - 1), np.clip((gx[m] - i * A.N).astype(int), 0, A.N - 1)]
+    g = gaussian_filter(im.reshape(nz, nx), 0.9); k = int(34 * ppm) | 1; m = uniform_filter(g, k); sd = np.sqrt(np.maximum(uniform_filter(g * g, k) - m * m, 1)); found = []
+    for t in (0.35, 0.7, 1.1, 1.6):                             # (at several levels: a roof beside a bright yard shows apart from it at one of them)
+        lab, _ = label(g > m + t * sd)
+        for i, sl in enumerate(find_objects(lab)):
+            ny_, nx_ = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            if ny_ * nx_ < 22 * ppm ** 2 or max(ny_, nx_) > 45 * ppm: continue
+            zz, xx = np.nonzero(lab[sl] == i + 1); ar = len(zz) / ppm ** 2
+            if not 22 <= ar <= 420: continue
+            P = np.column_stack([xx + sl[1].start + 0.5, zz + sl[0].start + 0.5]) / ppm; c = P.mean(0); best = None; C_ = np.cov((P - c).T); a0_ = 0.5 * math.degrees(math.atan2(2 * C_[0, 1], C_[0, 0] - C_[1, 1])); lo_ = max(int(0.015 * len(P)), 1)
+            for d in (a0_, a0_ + 8, a0_ - 8, a0_ + 45, 0.0):       # (the way it is longest, and a few others for one that is nearly square)
+                u = np.array([math.cos(math.radians(d)), math.sin(math.radians(d))]); v = np.array([-u[1], u[0]]); b = []
+                for e in ((P - c) @ u, (P - c) @ v): e = np.partition(e, (lo_, len(e) - 1 - lo_)); b += [e[lo_], e[len(e) - 1 - lo_]]
+                r = (b[1] - b[0] + 0.4) * (b[3] - b[2] + 0.4)
+                if best is None or r < best[0]: best = (r, u, v, b)
+            r, u, v, b = best; long_, short = max(b[1] - b[0], b[3] - b[2]), min(b[1] - b[0], b[3] - b[2])
+            if ar / r >= (0.72 if ar < 150 else 0.78) and short >= 4.0 and long_ / short <= 5: found.append((ar / r * math.sqrt(ar), ar, np.array([c + u * e_ + v * f_ for e_, f_ in ((b[0], b[2]), (b[1], b[2]), (b[1], b[3]), (b[0], b[3]))]) + (x0 - 20, z0 - 20)))
+    found.sort(key=lambda o: -o[0]); keep = []                  # the best of those that lie on one another
+    for sc, ar, b in found:
+        if all(np.hypot(*(b.mean(0) - q.mean(0))) > 0.38 * (math.sqrt(ar) + math.sqrt(a2)) for a2, q in keep): keep.append((ar, b))
+    return [(ar, b) for ar, b in keep if x0 <= b[:, 0].mean() < x0 + w and z0 <= b[:, 1].mean() < z0 + h]
+def unproj2(x, z): return meta['lat0'] + np.degrees(-np.asarray(z, float) / meta['RM']), meta['lon0'] + np.degrees(np.asarray(x, float) / (meta['RN'] * cos))
+n_alone = 0
+if WEST:
+    s_ = np.arange(NEAR_S[0], NEAR_S[1], 50.0); at_ = line[(s_ / STEP).astype(int)]; cells = sorted({(int(math.floor((p[0] + dx) / 200)), int(math.floor((p[1] + dz) / 200))) for p in at_ for dx in range(-1000, 1001, 200) for dz in range(-1000, 1001, 200)})
+    for i, j in cells:
+        c = np.array([i * 200 + 100.0, j * 200 + 100.0]); dd, kk = ltree.query(c)
+        if c[1] < 11150 or not in_reach(c, max(dd - 140, 0), min(max(kk * STEP, NEAR_S[0]), NEAR_S[1])): continue
+        for ar, b in lone_roofs(i * 200.0, j * 200.0, 200.0, 200.0):
+            c = b.mean(0); f_ = next((f for f in _nb.get('frames', []) if f['x'][0] <= c[0] < f['x'][1] and f['z'][0] <= c[1] < f['z'][1]), None); b = b + (f_['by'] if f_ else (0.0, 0.0)); c = b.mean(0); dd, kk = ltree.query(c)
+            if not in_reach(c, dd, kk * STEP) or not NEAR_S[0] <= kk * STEP <= NEAR_S[1]: continue
+            q = np.vstack([b + (np.roll(b, -1, axis=0) - b) * t for t in (0, 0.25, 0.5, 0.75)] + [c[None], (b + c) / 2])
+            if standing.any(q) or street.any(q) or taken.any(q) or (ttree.query(q)[0] < NEAR_OFF).any(): continue
+            r = roof(unproj(q))
+            if np.isnan(r).any() or r.mean() < 0.5: continue                     # (a traced yard, or smooth ground)
+            h = zlib.crc32(('roof %d %d' % tuple(c)).encode()); kind_, lv = ('garage', 1) if ar < 45 else ('house', 1 + h % 2) if ar < 115 else ('flat', 2 + h % 2) if ar < 240 else ('industrial', 1)
+            taken.poly(b, grow=1.0); n_alone += 1; out.append({'type': kind_, 'levels': lv, 'src': 'cook1938', 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(b)]})
+    print('roofs that stand out by themselves, off the lots along the streets: %d' % n_alone, flush=True)
+# (west) At the backs of those lots, along the lanes: the small frame houses and the sheds the photograph shows there on two lots in three. Which has which is ASSUMED. The lanes themselves are looked for on the
+# photograph: midway between two streets that run alongside, 60 to 135 m apart, a light strip between darker lots (lane_seen), and those read off it by eye (data/near_north_1950.json, alleys). Where a lane shows
+# it is drawn as well ('lanes' in the file); where none does the houses stand along the middle of the block all the same, and nothing is drawn.
+n_lane = 0
+LANES = [(proj(np.array(al_['pts'])), al_['width'], True) for al_ in _nb.get('alleys', [])]      # (points, width, whether it shows)
+def frame_off(c): return next((f['by'] for f in _nb.get('frames', []) if f['x'][0] <= c[0] < f['x'][1] and f['z'][0] <= c[1] < f['z'][1]), (0.0, 0.0))
+def lane_seen(a, b, far=9.0):
+    """the light strip that lies nearest along the line from a to b: its ends, how much lighter it is than what lies 3 to 6 m to either side of it (by the picture's own spread), and over how much of its length"""
+    l = float(np.hypot(*(b - a))); u = (b - a) / l; n = np.array([-u[1], u[0]]); cut = min(8.0, l / 5); a, b, l = a + u * cut, b - u * cut, l - 2 * cut; t = np.arange(0.5, l, 1.0); o = np.arange(-far - 8, far + 8.01, 0.5); off = frame_off((a + b) / 2)
+    X, Z = a[0] - off[0] + u[0] * t[:, None] + n[0] * o[None], a[1] - off[1] + u[1] * t[:, None] + n[1] * o[None]; la, lo = unproj2(X.ravel(), Z.ravel()); gx, gy = A.pixel(la, lo); P = np.full(len(gx), np.nan, np.float32); ti, tj = np.floor(gx / A.N).astype(int), np.floor(gy / A.N).astype(int)
+    for i, j in set(zip(ti.tolist(), tj.tolist())):
+        q = A.tile('cook1938', i, -(j + 1)); m = (ti == i) & (tj == j)
+        if q is not None: P[m] = q[np.clip((gy[m] - j * A.N).astype(int), 0, A.N - 1), np.clip((gx[m] - i * A.N).astype(int), 0, A.N - 1)]
+    if np.isnan(P).mean() > 0.1: return None
+    P = np.nan_to_num(P, nan=float(np.nanmean(P))).reshape(X.shape); sd = float(P.std()) + 1e-6; C = np.concatenate([np.zeros((len(t), 1)), np.cumsum(P, 1)], 1); r = np.arange(len(t)); best = None
+    mean = lambda i, j: (C[r, np.clip(j, 0, len(o))] - C[r, np.clip(i, 0, len(o))]) / np.maximum(np.clip(j, 0, len(o)) - np.clip(i, 0, len(o)), 1)
+    for o0 in np.arange(-far, far + 0.1, 1.0):
+        for o1 in np.arange(max(-far, o0 - 5), min(far, o0 + 5) + 0.1, 1.0):
+            c = np.round((o0 + (o1 - o0) * t / l - o[0]) / 0.5).astype(int); s1, s2 = mean(c - 13, c - 6), mean(c + 7, c + 14); g = mean(c - 2, c + 3) - np.maximum(s1, s2) * 0.5 - (s1 + s2) * 0.25; sc = float(g.mean()) / sd - 0.012 * (abs(o0) + abs(o1))
+            if best is None or sc > best[0]: best = (sc, o0, o1, float(np.mean([q.mean() > 0.15 * sd for q in np.array_split(g, max(1, int(l // 10)))])))
+    e = (best[2] - best[1]) / l * cut; return a - u * cut + n * (best[1] - e), b + u * cut + n * (best[2] + e), best[0], best[3]
+if WEST:
+    n_seen = 0; read_ = []
+    for p, w, _ in LANES:                                       # (those read by eye, each stretch put where the strip lies, if it is within 4 m)
+        s_ = [lane_seen(a_, b_, 4.0) if np.hypot(*(b_ - a_)) > 25 else None for a_, b_ in zip(p[:-1], p[1:])]; read_.append((np.array([s_[0][0], s_[0][1]]) if len(s_) == 1 and s_[0] and s_[0][2] > 0.3 else p, w, True))
+    n_read = len(read_); LANES = read_; mids = []
+    def straights(p):
+        """a street's straight stretches, the points along each left out, in pieces of 110 m at most"""
+        i = 0
+        while i < len(p) - 1:
+            j = i + 1
+            while j < len(p) - 1 and (p[j + 1] - p[j]) @ (p[i + 1] - p[i]) > 0.999 * np.hypot(*(p[j + 1] - p[j])) * np.hypot(*(p[i + 1] - p[i])): j += 1
+            m = max(1, int(math.ceil(float(np.hypot(*(p[j] - p[i]))) / 110.0)))
+            for q in range(m): yield p[i] + (p[j] - p[i]) * (q / m), p[i] + (p[j] - p[i]) * ((q + 1) / m)
+            i = j
+    for p, w, art in streets:                                   # (the middle lines of the blocks, from either side of each)
+        for a_, b_ in straights(p):
+            L = float(np.hypot(*(b_ - a_)))
+            if L < 25: continue
+            u = (b_ - a_) / L; m_ = (a_ + b_) / 2; dd, kk = ltree.query(m_)
+            if m_[1] < 11000 or dd > 1000 or not NEAR_S[0] <= kk * STEP <= NEAR_S[1]: continue
+            for sd_ in (1, -1):
+                n = np.array([-u[1], u[0]]) * sd_; k_ = np.array(dtree.query_ball_point(m_ + n * 66.0, 72.0), int); v_ = (_dp[k_] - m_) @ n; k_ = k_[(np.abs(_dd[k_] @ u) > 0.97) & (v_ > 60) & (v_ < 135) & (np.abs((_dp[k_] - m_) @ u) < 20)]
+                if len(k_): h_ = float(((_dp[k_] - m_) @ n).min()) / 2; mids.append((a_ + n * h_, b_ + n * h_))
+    have = [np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.hypot(*(b_ - a_)) / 4)))[:, None]]) for p, _, _ in LANES]
+    for a2, b2 in sorted(mids, key=lambda m: -float(np.hypot(*(m[1] - m[0])))):      # (the longest first; of another only what lies clear of those before it)
+        L = float(np.hypot(*(b2 - a2))); q_ = a2 + (b2 - a2) * np.linspace(0, 1, max(2, int(L / 4) + 1))[:, None]; free_ = cKDTree(np.vstack(have)).query(q_)[0] > 14.0 if have else np.ones(len(q_), bool); t0 = None
+        for t, f in enumerate(np.append(free_, False)):
+            if f and t0 is None: t0 = t
+            elif not f and t0 is not None:
+                a3, b3 = q_[t0], q_[t - 1]; t0 = None; L = float(np.hypot(*(b3 - a3))); c_ = (a3 + b3) / 2; dd, kk = ltree.query(c_)
+                if L < 25 or not in_reach(c_, dd, kk * STEP): continue
+                u = (b3 - a3) / L; s_ = lane_seen(a3, b3); seen = bool(s_) and s_[2] > 0.3 and s_[3] >= 0.6; n_seen += seen; have.append(a3 + (b3 - a3) * np.linspace(0, 1, max(2, int(L / 4)))[:, None])
+                LANES.append((np.array([s_[0], s_[1]]) if seen else np.array([a3 + u * 12, b3 - u * 12]) if L > 45 else np.array([a3, b3]), 5.0, seen))
+    print('lanes at the backs of the lots about the bends: %d read off the photograph by eye, %d found on it, %d blocks where none shows' % (n_read, n_seen, len(LANES) - n_read - n_seen), flush=True)
+    # what is drawn of them: within LANE_FAR of the line, clear of whatever stands, in stretches of 20 m and more
+    LANE_FAR = 450.0; LANE_WIDE = 4.2; drawn = []
+    for i_, (p, w, seen) in enumerate(LANES):
+        if not seen or i_ >= n_read and (float(np.hypot(*(p[-1] - p[0]))) < 45 or ltree.query(p[0] + (p[-1] - p[0]) * np.linspace(0, 1, 9)[:, None])[0].mean() < 9.0): continue      # (a short one, or one that lies under the 'L', may be something else)
+        q = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.hypot(*(b_ - a_))) + 1))[:-1, None]] + [p[-1:]]); d_ = np.gradient(q, axis=0); d_ = d_ / np.maximum(np.hypot(*d_.T), 1e-6)[:, None]; nn = np.column_stack([-d_[:, 1], d_[:, 0]])
+        ok = np.array([ltree.query(c_)[0] < LANE_FAR and not any(_inside(y_, c_) for y_ in YARDS) and not any(m_.any([c_, c_ + v_ * 1.2, c_ - v_ * 1.2]) for m_ in (standing, taken)) for c_, v_ in zip(q, nn)]); t0 = None; k_ = 0
+        while k_ < len(ok):                                     # (a wall that stands into its edge does not break it, nor a corner less than 8 m long)
+            if ok[k_]: k_ += 1; continue
+            e_ = k_ + int(np.argmax(ok[k_:])) if ok[k_:].any() else len(ok)
+            if 0 < k_ and e_ < len(ok) and e_ - k_ < 8: ok[k_:e_] = True
+            k_ = e_
+        for t, f in enumerate(np.append(ok, False)):
+            if f and t0 is None: t0 = t
+            elif not f and t0 is not None:
+                r_ = q[t0:t]; t0 = None
+                if len(r_) < 20: continue
+                keep_ = [0]                                     # (its corners alone: where it leaves the straight by more than 0.3 m)
+                def bend(i, j):
+                    if j - i < 2: return
+                    v_ = r_[j] - r_[i]; e_ = np.abs((r_[i + 1:j] - r_[i]) @ np.array([-v_[1], v_[0]])) / max(float(np.hypot(*v_)), 1e-6); m_ = i + 1 + int(e_.argmax())
+                    if e_.max() > 0.3: bend(i, m_); keep_.append(m_); bend(m_, j)
+                bend(0, len(r_) - 1); drawn.append(r_[keep_ + [len(r_) - 1]])
+    print('lanes drawn: %d stretches, %.1f km' % (len(drawn), sum(float(np.hypot(*np.diff(r_, axis=0).T).sum()) for r_ in drawn) / 1000), flush=True)
+for p, w, _ in LANES:
+    street.poly(p, width=w + 0.6)
+    for a_, b_ in zip(p[:-1], p[1:]):
+        L = float(np.hypot(*(b_ - a_))); u = (b_ - a_) / L; n = np.array([-u[1], u[0]])
+        for side in (-1, 1):
+            for t in np.arange(4.0, L - 3.0, 7.6):
+                at = a_ + u * t; h = zlib.crc32(('lane %d %d %d' % (at[0], at[1], side)).encode()); k_ = h % 100
+                if k_ >= 66: continue
+                kind_, lv, wd, dp = ('house', 1 + (h >> 8) % 2, 5.8, 7.0 + (h >> 10) % 3 * 0.8) if k_ < 36 else ('garage', 1, 4.6 + (h >> 8) % 3 * 0.5, 5.6)
+                c = at + n * side * (w / 2 + 0.6 + dp / 2); dd, kk = ltree.query(c)
+                poly = np.array([c + u * sx * wd / 2 + n * sz * dp / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); q = samples(poly)
+                if not in_reach(c, dd, kk * STEP) or dd < NEAR_OFF + 4 or standing.any(q) or street.any(q) or taken.any(q): continue
+                r = roof(unproj(q))
+                if np.isnan(r).any() or r.mean() < ROOFED + ASK['cook1938']: continue
+                taken.poly(poly, grow=0.5); n_lane += 1; out.append({'type': kind_, 'levels': lv, 'src': 'cook1938', 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
+if n_lane: print('along the lanes at the backs of the lots: %d small houses and sheds' % n_lane)
+# (west) And within the blocks nearest the line, behind the houses along the streets and the lanes, whatever ground is left that the photograph shows as built up as the rest: a frame house or a shed on every 200 m2 or so,
+# square to the nearest street, with 2.6 m or more about it. Rear houses filled these blocks (the photograph shows roofs all over them); where each stood, and which was a house, is ASSUMED.
+if WEST:
+    n_back = 0; BACK_FAR = 420.0
+    for i, j in cells:
+        c = np.array([i * 200 + 100.0, j * 200 + 100.0]); dd, kk = ltree.query(c)
+        if dd - 142 > BACK_FAR or not NEAR_S[0] - 200 <= kk * STEP <= NEAR_S[1] + 200: continue
+        tries = sorted((zlib.crc32(('back %d %d' % (i * 200 + 6 * a, j * 200 + 6 * b)).encode()), a, b) for a in range(34) for b in range(34))
+        for h, a, b in tries:
+            at = np.array([i * 200 + 6.0 * a + h % 5 - 2, j * 200 + 6.0 * b + (h >> 4) % 5 - 2]); dd, kk = ltree.query(at)
+            if dd > BACK_FAR or dd < NEAR_OFF + 6 or not NEAR_S[0] <= kk * STEP <= NEAR_S[1] or not in_reach(at, dd, kk * STEP) or blocked(at): continue
+            d_, k_ = dtree.query(at)
+            if not 20.0 < d_ < 90.0: continue                     # (the front of a lot is a house's of the street, or a yard before it)
+            u = _dd[k_]; n = np.array([-u[1], u[0]]); shed = h % 100 >= 62; wd, dp = (4.6 + (h >> 8) % 3 * 0.5, 5.6) if shed else (5.8 + (h >> 8) % 2 * 0.6, 8.0 + (h >> 10) % 3)
+            box = lambda g: np.array([at + u * sx * (wd / 2 + g) + n * sz * (dp / 2 + g) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); poly = box(0.0); wide_ = box(2.6)
+            q = np.vstack([wide_ + (np.roll(wide_, -1, axis=0) - wide_) * t for t in (0, 0.2, 0.4, 0.6, 0.8)] + [samples(poly)])
+            if standing.any(q) or taken.any(q) or street.any(samples(poly)) or (ttree.query(poly)[0] < NEAR_OFF + 3).any(): continue
+            r = roof(unproj(samples(poly)))
+            if np.isnan(r).any() or r.mean() < ROOFED + ASK['cook1938']: continue
+            taken.poly(poly, grow=0.5); n_back += 1; out.append({'type': 'garage' if shed else 'house', 'levels': 1 if shed else 1 + (h >> 12) % 2, 'src': 'cook1938', 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
+    print('within the blocks nearest the line, behind those: %d rear houses and sheds' % n_back, flush=True)
 print('free lots along the streets, on a photograph: %d; open ground on it: %d; roofed, a stand-in set: %d (%d of them alone in open country)' % (tried, open_, len(out), lone), flush=True)
 # ---- second pass: roofed ground the lots along the streets did not reach (rear buildings, odd lots,
 # ground whose streets are gone). Each patch of free, roofed cells becomes one building, or a row of
@@ -247,7 +494,10 @@ for a0_, a1_, src in BANDS:
         t = np.load(f).astype(np.float32) / 255.0
         cy, cx = np.mgrid[0:100, 0:100]; X = (i * A.N + (cx + 0.5) * 10) / A.N * A.T; Y = (j + 1) * A.T - (cy + 0.5) * 10 / A.N * A.T
         la, lo = A.unmerc(X, Y); xz = proj(np.column_stack([la.ravel(), lo.ravel()])); dd, kk = ltree.query(xz); ss = kk * STEP
-        ok = (t.ravel() >= 0.80 + ASK.get(src, 0.0)) & (ss >= S_FROM) & (dd <= np.where(ss >= HOWARD, 840.0, np.where((ss >= 12700.0) & (ss <= 14950.0), 1000.0, 520.0))) & (ttree.query(xz)[0] >= 9.0)
+        far_ = dd <= np.where(ss >= HOWARD, 840.0, np.where((ss >= 12700.0) & (ss <= 14950.0), 1000.0, 520.0))
+        if WEST: far_ = IN_WEDGE(xz) & (~far_ | (xz[:, 0] < WEST_OF))
+        if not far_.any(): continue
+        ok = (t.ravel() >= 0.80 + ASK.get(src, 0.0)) & (ss >= S_FROM) & far_ & (ttree.query(xz)[0] >= 9.0)
         idx = np.nonzero(ok)[0]
         ok[idx] = [not (beside.any([xz[q]]) or street.any([xz[q]]) or taken.any([xz[q]])) for q in idx]
         lab, nl = label(ok.reshape(100, 100))
@@ -300,13 +550,13 @@ for a0_, a1_, src in BANDS:
                         out.append({'type': t2, 'levels': l2, 'src': src, 'pass': 2, 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
                         break
 print('second pass, roofed patches off the street lots: %d more stand-ins; patches the size of a factory or school, listed for the eye: %d' % (len(out) - n_street, len(large)), flush=True)
-json.dump(large, open(os.path.join(A.AIR, 'large_roofs.json'), 'w'))
+json.dump(large, open(os.path.join(A.AIR, 'large_roofs_west.json' if WEST else 'large_roofs.json'), 'w'))
 
 import collections
 print(' by photograph:', dict(collections.Counter(b['src'] for b in out)), ' by kind:', dict(collections.Counter(b['type'] for b in out)))
 if HOLDOUT:
     oc = cKDTree(np.array([proj(np.array(b['poly'])).mean(0) for b in out])) if out else None
-    json.dump({'buildings': out, 'hidden': [[[round(float(v), 6) for v in ll] for ll in unproj(p)] for c, p, y in hidden]}, open(os.path.join(ROOT, 'build/air/holdout.json'), 'w'))
+    json.dump({'buildings': out, 'hidden': [[[round(float(v), 6) for v in ll] for ll in unproj(p)] for c, p, y in hidden]}, open(os.path.join(ROOT, 'build/air/holdout_west.json' if WEST else 'build/air/holdout.json'), 'w'))
     for src in ('cook1938', 'lake1946', 'kenosha1937', 'mke1951'):
         Y = A.SOURCES[src][0]
         hid = [c for c, p, y in hidden if y < Y and ltree.query(c)[1] * STEP > S_FROM and source_of(unproj(c)[0, 0]) == src and not np.isnan(roof(unproj(c))[0])]
@@ -324,5 +574,5 @@ if HOLDOUT:
         mine = [b for b in out if b['src'] == src]
         print(' %s: %d stand-ins; of %d sites known open then, a stand-in covers %d (%.1f%%)' % (src, len(mine), len(xz), hit, 100.0 * hit / max(1, len(xz))))
 else:
-    json.dump({'note': 'Made by tools/build_photo_blocks.py: stand-ins on ground a period air photograph shows roofed and the scene left empty; src names the photograph. See the tool and docs/PHOTO_SURVEY.md.',
-               'buildings': out}, open(os.path.join(ROOT, 'data/reconstructed_survey.json'), 'w'), separators=(',', ':'))
+    json.dump({'note': 'Made by tools/build_photo_blocks.py%s: stand-ins on ground a period air photograph shows roofed and the scene left empty; src names the photograph. See the tool and docs/PHOTO_SURVEY.md.' % (' west, for the city beyond the two bends of the \'L\' (tools/view_ground.py) and the ground just before it' if WEST else ''),
+               **({'lanes': [{'width': LANE_WIDE, 'pts': [[round(float(v), 6) for v in ll] for ll in unproj(r_)]} for r_ in drawn]} if WEST else {}), 'buildings': out}, open(os.path.join(ROOT, 'data/reconstructed_west.json' if WEST else 'data/reconstructed_survey.json'), 'w'), separators=(',', ':'))

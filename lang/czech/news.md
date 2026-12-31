@@ -1,3 +1,7 @@
+# 31. prosince 2026
+
+* snímek obrazovky
+
 # 30. prosince 2026
 
 Od verze 0.3.44:

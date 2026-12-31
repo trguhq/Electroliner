@@ -1277,11 +1277,19 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // buttons and in line with them, 14 px in, and is gone while the camera is flown, whose up and down buttons are there: the owner, 31 December 2026)
   const gaugeSet = () => {
     const phone = document.body.classList.contains('phone'), share = phone ? 0.399 : 0.345, h = parseFloat(document.body.style.getPropertyValue('--sh')) || innerHeight; document.body.style.setProperty('--gs', String(share));
-    toSim('el_gauge_hud', view.gauges ? [Math.round(share * 1000), phone ? Math.round(14 / h * 1000) : 0] : [0, 0]);
+    toSim('el_gauge_hud', view.gauges ? [Math.round(share * 1000) * (upNow('gauges') ? 1 : -1), phone ? Math.round(14 / h * 1000) : 0] : [0, 0]);      // (under 0: on, but closed)
   };
-  const speedSet = () => $('hud').classList.toggle('hidden', !view.speed);
+  // Closed by its x but not switched off (a desktop's: index.html, .hx): a small bar where it stood then brings it back, as the timetable card's and the key legend's do. Off in Settings, it leaves no bar. (The owner,
+  // 31 December 2026: "if the huds have merely been closed not turned off have more corner title bars"; "if gauge hud is enable and user clicks x, give is a Gauges title tab at the top middle".) A touch screen has no x,
+  // and holds nothing closed.
+  const shut = { hv: false, speed: false, gauges: false }, shutKey = (k) => 'electroliner.' + k + 'Shut';
+  try { for (const k of Object.keys(shut)) shut[k] = localStorage.getItem(shutKey(k)) === '1'; } catch (x) {}
+  const upNow = (k) => view[k] && (!shut[k] || document.body.classList.contains('touch'));
+  const speedSet = () => { const on = upNow('speed'); $('hud').classList.toggle('hidden', !on); $('hudtab').classList.toggle('hidden', on || !view.speed); };      // (the High-vis HUD's: hvPanel; the gauges': hud)
+  const setShut = (k, to) => { shut[k] = to; try { localStorage.setItem(shutKey(k), to ? '1' : '0'); } catch (x) {} gaugeSet(); speedSet(); };
   gaugeSet(); speedSet();
   const setView = (k) => {
+    if (k in shut) setShut(k, false);                         // (its switch brings it whole or takes it away)
     if (k === 'gauges') { view.gauges = !view.gauges; gaugeSet(); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
     else if (k === 'speed') { view.speed = !view.speed; speedSet(); try { localStorage.setItem('electroliner.speedbox', view.speed ? '1' : '0'); } catch (x) {} }
     else if (k === 'hv') view.hv = !view.hv; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
@@ -1372,8 +1380,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const setLegend = (on) => { try { localStorage.setItem('electroliner.legend', on ? '1' : '0'); } catch (x) {} $('help').classList.toggle('hidden', !on); $('helptab').classList.toggle('hidden', on); };
   { let on = true; try { on = localStorage.getItem('electroliner.legend') !== '0'; } catch (x) {} setLegend(on); }
   $('helpx').onclick = () => setLegend(false); $('helptab').onclick = () => setLegend(true);
-  // and the x of the other three over the picture, each its own switch in Settings, Display
-  document.querySelectorAll('.hx').forEach((b) => { b.onclick = () => { if (viewOn(b.dataset.off)) setView(b.dataset.off); }; });
+  // and the other three over the picture, the High-vis HUD, the speed box and the gauges, the same
+  document.querySelectorAll('.hx').forEach((b) => { b.onclick = () => setShut(b.dataset.off, true); });
+  document.querySelectorAll('.ctab[data-on]').forEach((b) => { b.onclick = () => setShut(b.dataset.on, false); });
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19, KeyL: 22 };      // 10: horn or whistle, while held; 11: the bell, on and off; 22: the cab light, on and off (out when a run begins)
   // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R (or Home) takes it back to where it starts from, over its station or behind the train, V turns it to the driver's place in the cab, C sends it round that
@@ -1553,7 +1562,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
   if (touchy) {
-    document.body.classList.add('touch'); $('menu').appendChild($('morecue')); $('mapwrap').appendChild($('start')); $('sched').size = 1;      /* (one row high, like the other fields: a tap opens the full list in the page's own picker) */ layout();      // (the Start button under the map: index.html, #mapwrap #start)
+    document.body.classList.add('touch'); gaugeSet(); speedSet(); $('menu').appendChild($('morecue')); $('mapwrap').appendChild($('start')); $('sched').size = 1;      /* (one row high, like the other fields: a tap opens the full list in the page's own picker) */ layout();      // (the Start button under the map: index.html, #mapwrap #start)
     addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
     const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
     document.querySelectorAll('#pad [data-key]').forEach((b) => {
@@ -1718,8 +1727,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // board), each with how far off it is in large figures; feet within 1000 ft, miles beyond.
   const hvEl = { lens: null, halo: null, mins: -1, key: '', tick: 0 };
   const hvPanel = (h, over) => {
-    const on = view.hv && !!run && !menu.open && !dlg.open, hv = $('hv');
-    hv.classList.toggle('hidden', !on);
+    const free = !!run && !menu.open && !dlg.open, on = free && upNow('hv'), hv = $('hv');
+    hv.classList.toggle('hidden', !on); $('hvtab').classList.toggle('hidden', on || !free || !view.hv);
     // (where the panels stand is measured off the page, which makes the browser lay it out: when one of them comes or goes or the window changes, and five times a second besides, not every frame)
     const key = on + $('sheet').className + innerWidth + 'x' + innerHeight, due = key !== hvEl.key || ++hvEl.tick % 12 === 0; if (key !== hvEl.key) { hvEl.key = key; hvEl.tick = 0; }
     if (due) placeCard(on ? hv : null);
@@ -1837,6 +1846,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 42);       // HUD_COUNT (src/sim.h)
     if ((h[39] > 0) !== document.body.classList.contains('gauges')) document.body.classList.toggle('gauges', h[39] > 0);      // (the gauge HUD is in the picture: the notice bar keeps clear of it, index.html)
+    $('gaugetab').classList.toggle('hidden', !(h[39] < 0) || menu.open || !!dlg.open);      // (it would be, but has been closed)
     orderNotice(h);
     if (run && run.cam) {
       rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;

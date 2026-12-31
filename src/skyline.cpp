@@ -39,7 +39,19 @@ bool skyline_depot_near(double x, double z, double r) {
     }
     return false;
 }
+const SkyTank* skyline_tank(int b) { for (int i = 0; i < NSKYLINE_TANK; i++) if (SKYLINE_TANK[i].building == b) return &SKYLINE_TANK[i]; return nullptr; }
 bool skyline_kit(int b) { const SkyModel* m = skyline_model(b); return m && m->kind >= MODEL_KIT; }
+static bool riverview(int b) { const SkyModel* m = skyline_model(b); return m && (m->kind == MODEL_RIVERVIEW || m->kind == MODEL_PAIR_O_CHUTES); }
+bool skyline_sheer(int b) { return riverview(b); }
+bool skyline_finest(int b) { const SkyModel* m = skyline_model(b); return m && (m->kind >= MODEL_KIT || riverview(b)); }
+double skyline_nearer(int b) { for (int i = 0; i < NSKYLINE_NEARER; i++) if (SKYLINE_NEARER[i].building == b) return SKYLINE_NEARER[i].near; return 0; }
+int skyline_pieces(int b) { const SkyModel* m = skyline_model(b); return m && m->kind == MODEL_RIVERVIEW ? RIVERVIEW_PIECES : 1; }
+void skyline_piece(MeshBuilder& mb, int b, int k, bool finest, V3 anchor, double) {
+    const int first = mb.io.n / 3; const V3 at = skyline_position(b); riverview_model(mb, skyline_model(b)->kind, V3{at.x, anchor.y, at.z} - anchor, finest ? 2 : 1, k); snow_marks(mb, first);
+}
+int skyline_moving(int b) { const SkyModel* m = skyline_model(b); return m ? riverview_moving(m->kind) : 0; }
+void skyline_moving_build(int b, Mesh* out) { riverview_moving_build(skyline_model(b)->kind, out); }
+int skyline_moving_at(int b, int day, double clock, V3 eye, SkyPart* out) { return riverview_moving_at(skyline_model(b)->kind, day, clock, eye, out); }
 bool skyline_kit_station_near(double x, double z, double r) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i]; if ((t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) > r * r) continue;
@@ -63,13 +75,15 @@ int skyline_in_kit(double x, double z, double over) {
 }
 Mesh skyline_build_close(V3 anchor, int b, double sink) {
     MeshBuilder mb; SmokeNotes notes(b);
-    if (skyline_kit(b)) for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
+    if (skyline_kit(b)) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) {
         const SkyModel& md = *skyline_model(b); kit_model(mb, md.kind - MODEL_KIT, V3{SKYLINE[i].x, anchor.y, SKYLINE[i].z} - anchor, md.ex, md.ez, KIT_CLOSE, m_max(3.0, sink + 0.5)); break;
-    }
+    } }
+    else if (skyline_finest(b)) { for (int k = 0; k < skyline_pieces(b); k++) skyline_piece(mb, b, k, true, anchor, sink); return mb.finish(); }      // (a model of its own that has one)
     snow_marks(mb); return mb.finish();
 }
 Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack, Mesh* interior) {
     MeshBuilder mb, mi; SmokeNotes notes(building);           // (its chimneys tell what comes out of them as they are built: smoke.h)
+    if (close && skyline_pieces(building) > 1) { for (int k = 0; k < skyline_pieces(building); k++) skyline_piece(mb, building, k, false, anchor, sink); return mb.finish(); }
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
@@ -119,6 +133,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_HOLY_NAME) holy_name_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_MKE_CITY_HALL || md.kind == MODEL_WIS_TELEPHONE || md.kind == MODEL_WIS_TOWER) milwaukee_towers1_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_SCHROEDER || md.kind == MODEL_GAS_LIGHT || md.kind == MODEL_GESU) milwaukee_towers2_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_RIVERVIEW || md.kind == MODEL_PAIR_O_CHUTES) riverview_model(mb, md.kind, mc, close ? 1 : 0, 0);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;
