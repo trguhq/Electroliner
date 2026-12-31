@@ -3041,7 +3041,7 @@ void sim_step(double dt) {
       H[HUD_CTL_ADVANCED] = c.advanced ? 1 : 0; H[HUD_CTL_POINT] = on ? (float)c.point : 0; H[HUD_CTL_POINTS] = on ? (float)control_points(c.kind) : 0;
       H[HUD_CTL_HANDLE] = on ? (float)c.handle : 0; H[HUD_CTL_HANDLES] = on ? (float)(c.advanced ? cs.handle : control_points(c.kind)) : 0;
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
-      H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
+      H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_RUNS] = on ? (float)control_running_places(c.kind) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
       H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.place : (double)c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
     H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;

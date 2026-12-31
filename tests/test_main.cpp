@@ -1227,6 +1227,8 @@ static void test_controls() {
         for (int i = 0; i < cs.handle; i++) { control_notch(c, -1); control_notch_let_go(c); } control_step(c, 0, 0, em, 1.0 / 60);
         CHECK(control_circuit(k, 1) == CTL_SERIES && control_circuit(k, P) == (cs.tap ? CTL_FIELD_TAP : CTL_PARALLEL) && !control_running(k, 1), "%s: the first point is in series with resistance, the last %s", names[k], cs.tap ? "the field tap" : "full parallel");
     }
+    CHECK(control_running_places(CTL_ELECTROLINER) == (1 << 10 | 1 << 18) && control_running_places(CTL_COACH) == (1 << 5 | 1 << 10 | 1 << 11) && control_running_places(CTL_CTA) == (1 << 2 | 1 << 3),
+          "the places that may be run on: the Electroliner's 10th and 18th, the coaches' 5th, 10th and 11th, the 4000s' series and parallel");
     CHECK(control_points(CTL_ELECTROLINER) == 18 && control_points(CTL_COACH) == 11 && control_points(CTL_CTA) == 12, "the Electroliner's controller has 18 points, the coaches' 11, the 4000s' group 12 steps (%d, %d, %d)", control_points(CTL_ELECTROLINER), control_points(CTL_COACH), control_points(CTL_CTA));
     // in the simulator: the keys, the display's figures, and the lever as it was when the switch is off
     sim_init(); Sim& s = sim_get();

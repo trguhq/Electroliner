@@ -15468,7 +15468,11 @@ emergency", "the entry into the self lapping zone should be tap only".
   it goes on a place every quarter of a second and stays where it is let go (`control_notch`, `control_notch_let_go`,
   `NOTCH_T`). The motors still take a whole point at a time, and a handle run up too fast still opens the breaker. Under
   the controller's bar a plain strip: one segment between two marks for off and for each place of the handle, and a
-  bright mark where it stands (red while the breaker is open).
+  bright mark where it stands (red while the breaker is open). The marks to both sides of off and of every place that
+  may be run on, where the bar turns green, are longer (the owner, 31 December 2026: "longer ticks around the slot at which it is
+  open ... and two ticks around the top setting", "and two ticks around the 0 position too"): the Electroliner's 10th place, full
+  series, and 18th, full parallel; the coaches' 5th, 10th and 11th; the 4000s' series and parallel; the last of each of a
+  locomotive's groupings (`control_running_places`, `HUD_CTL_RUNS`).
 - **Only with the advanced controls.** With them off the one lever works the controller and the brake valve for the
   player, as before (the owner: "regular mode should handle it all for the user and give them the simple linear go/brake
   interface").

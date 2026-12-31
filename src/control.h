@@ -63,6 +63,7 @@ const CtlSpec& control_spec(int kind);
 int control_points(int kind);                                    // of the motors' circuit
 int control_circuit(int kind, int point);                        // CTL_OFF ..: what it is on that point
 bool control_running(int kind, int point);                       // a point without resistance: it may be run on
+int control_running_places(int kind);                            // the handle's places that send the equipment to such a point, place n as bit n (the page's longer marks)
 void control_use(Control& c, int kind);                          // the train now set with train_use: fits the model to it (cheap when nothing changed)
 void control_reset(Control& c);                                  // at a stand with the brake on
 // one step. lever (-1 .. +1) works it unless c.advanced; emergency: the emergency brake is on (train.emergency)
