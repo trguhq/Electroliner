@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "每秒 {n} 影格，最長 {ms} ms",
   "rate.work": "網頁 {page} ms，顯示卡 {card} ms",
   "rate.work_page": "網頁 {page} ms，顯示卡不明",
-  "rate.drawn": "繪製 {n} 次，{m} M 個三角形，{size}"
+  "rate.drawn": "繪製 {n} 次，{m} M 個三角形，{size}",
+  "rate.memory": "記憶體 {size}：程式 {program}，顯示卡 {card}"
  }
 };

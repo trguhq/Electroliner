@@ -1,32 +1,32 @@
 // Made by tools/languages.py from languages.txt and lang/: do not edit.
 window.ElLanguages = {
  list: [
-  {"slug": "chinese", "name": "简体中文", "codes": ["zh-Hans", "zh-CN", "zh-SG", "zh-MY", "zh"], "hash": "f01e8001"},
-  {"slug": "chinese-traditional", "name": "繁體中文", "codes": ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"], "hash": "5b23cbc7"},
-  {"slug": "czech", "name": "Čeština", "codes": ["cs"], "hash": "c43d9af3"},
-  {"slug": "danish", "name": "Dansk", "codes": ["da"], "hash": "37e7a461"},
-  {"slug": "dutch", "name": "Nederlands", "codes": ["nl"], "hash": "35dab515"},
+  {"slug": "chinese", "name": "简体中文", "codes": ["zh-Hans", "zh-CN", "zh-SG", "zh-MY", "zh"], "hash": "557fce35"},
+  {"slug": "chinese-traditional", "name": "繁體中文", "codes": ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"], "hash": "1dcca101"},
+  {"slug": "czech", "name": "Čeština", "codes": ["cs"], "hash": "24652bd9"},
+  {"slug": "danish", "name": "Dansk", "codes": ["da"], "hash": "8936f4ee"},
+  {"slug": "dutch", "name": "Nederlands", "codes": ["nl"], "hash": "abde5147"},
   {"slug": "english", "name": "English", "codes": ["en"], "hash": ""},
-  {"slug": "finnish", "name": "Suomi", "codes": ["fi"], "hash": "a298e9c9"},
-  {"slug": "french", "name": "Français", "codes": ["fr"], "hash": "6f824d6b"},
-  {"slug": "german", "name": "Deutsch", "codes": ["de"], "hash": "41236255"},
-  {"slug": "greek", "name": "Ελληνικά", "codes": ["el"], "hash": "73d75a44"},
-  {"slug": "hungarian", "name": "Magyar", "codes": ["hu"], "hash": "f1d60866"},
-  {"slug": "icelandic", "name": "Íslenska", "codes": ["is"], "hash": "40af5a20"},
-  {"slug": "italian", "name": "Italiano", "codes": ["it"], "hash": "005a22c1"},
-  {"slug": "japanese", "name": "日本語", "codes": ["ja"], "hash": "61abf034"},
-  {"slug": "korean", "name": "한국어", "codes": ["ko"], "hash": "bcc0fea6"},
-  {"slug": "norwegian", "name": "Norsk bokmål", "codes": ["nb", "no", "nn"], "hash": "fe35efc9"},
-  {"slug": "polish", "name": "Polski", "codes": ["pl"], "hash": "48fd4c25"},
-  {"slug": "portuguese-brazil", "name": "Português (Brasil)", "codes": ["pt-BR", "pt"], "hash": "decf0cd1"},
-  {"slug": "portuguese-portugal", "name": "Português (Portugal)", "codes": ["pt-PT", "pt-AO", "pt-MZ", "pt-CV", "pt-GW", "pt-ST", "pt-TL", "pt-MO"], "hash": "6ccb8cb5"},
-  {"slug": "romanian", "name": "Română", "codes": ["ro"], "hash": "91ebe63b"},
-  {"slug": "russian", "name": "Русский", "codes": ["ru"], "hash": "6f45e4fa"},
-  {"slug": "spanish", "name": "Español", "codes": ["es"], "hash": "ba1f3a9e"},
-  {"slug": "swedish", "name": "Svenska", "codes": ["sv"], "hash": "cc20d7d0"},
-  {"slug": "turkish", "name": "Türkçe", "codes": ["tr"], "hash": "30074cbf"},
-  {"slug": "ukrainian", "name": "Українська", "codes": ["uk"], "hash": "539779bf"},
-  {"slug": "vietnamese", "name": "Tiếng Việt", "codes": ["vi"], "hash": "73f61ae8"}
+  {"slug": "finnish", "name": "Suomi", "codes": ["fi"], "hash": "f8304189"},
+  {"slug": "french", "name": "Français", "codes": ["fr"], "hash": "2d059a6e"},
+  {"slug": "german", "name": "Deutsch", "codes": ["de"], "hash": "e2fbebbf"},
+  {"slug": "greek", "name": "Ελληνικά", "codes": ["el"], "hash": "4d452c4a"},
+  {"slug": "hungarian", "name": "Magyar", "codes": ["hu"], "hash": "8ac4594f"},
+  {"slug": "icelandic", "name": "Íslenska", "codes": ["is"], "hash": "48a32ceb"},
+  {"slug": "italian", "name": "Italiano", "codes": ["it"], "hash": "9a7a96e2"},
+  {"slug": "japanese", "name": "日本語", "codes": ["ja"], "hash": "b6e86ee6"},
+  {"slug": "korean", "name": "한국어", "codes": ["ko"], "hash": "0c458ba1"},
+  {"slug": "norwegian", "name": "Norsk bokmål", "codes": ["nb", "no", "nn"], "hash": "82acb664"},
+  {"slug": "polish", "name": "Polski", "codes": ["pl"], "hash": "76b80286"},
+  {"slug": "portuguese-brazil", "name": "Português (Brasil)", "codes": ["pt-BR", "pt"], "hash": "64f40126"},
+  {"slug": "portuguese-portugal", "name": "Português (Portugal)", "codes": ["pt-PT", "pt-AO", "pt-MZ", "pt-CV", "pt-GW", "pt-ST", "pt-TL", "pt-MO"], "hash": "71ef4abb"},
+  {"slug": "romanian", "name": "Română", "codes": ["ro"], "hash": "6fe8a187"},
+  {"slug": "russian", "name": "Русский", "codes": ["ru"], "hash": "32b78b5c"},
+  {"slug": "spanish", "name": "Español", "codes": ["es"], "hash": "7e292f3d"},
+  {"slug": "swedish", "name": "Svenska", "codes": ["sv"], "hash": "3e484f46"},
+  {"slug": "turkish", "name": "Türkçe", "codes": ["tr"], "hash": "6cb6822a"},
+  {"slug": "ukrainian", "name": "Українська", "codes": ["uk"], "hash": "cfe8fd01"},
+  {"slug": "vietnamese", "name": "Tiếng Việt", "codes": ["vi"], "hash": "5798c05a"}
  ],
  english: {
  "clock": 12,
@@ -374,7 +374,8 @@ window.ElLanguages = {
   "rate.frames": "{n} frames a second, the longest {ms} ms",
   "rate.work": "page {page} ms, graphics {card} ms",
   "rate.work_page": "page {page} ms, graphics not told",
-  "rate.drawn": "{n} draws, {m} M triangles, {size}"
+  "rate.drawn": "{n} draws, {m} M triangles, {size}",
+  "rate.memory": "memory {size}: program {program}, graphics {card}"
  }
 }
 };

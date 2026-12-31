@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "saniyede {n} kare, en uzunu {ms} ms",
   "rate.work": "sayfa {page} ms, ekran kartı {card} ms",
   "rate.work_page": "sayfa {page} ms, ekran kartı bilgisi yok",
-  "rate.drawn": "{n} çizim, {m} milyon üçgen, {size}"
+  "rate.drawn": "{n} çizim, {m} milyon üçgen, {size}",
+  "rate.memory": "bellek {size}: program {program}, ekran kartı {card}"
  }
 };

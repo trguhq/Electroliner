@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} Bilder pro Sekunde, das längste {ms} ms",
   "rate.work": "Seite {page} ms, Grafik {card} ms",
   "rate.work_page": "Seite {page} ms, Grafik nicht angegeben",
-  "rate.drawn": "{n} Zeichenaufrufe, {m} Mio. Dreiecke, {size}"
+  "rate.drawn": "{n} Zeichenaufrufe, {m} Mio. Dreiecke, {size}",
+  "rate.memory": "Speicher {size}: Programm {program}, Grafik {card}"
  }
 };

@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "毎秒 {n} フレーム、最長 {ms} ms",
   "rate.work": "ページ {page} ms、グラフィック {card} ms",
   "rate.work_page": "ページ {page} ms、グラフィックは不明",
-  "rate.drawn": "描画 {n} 回、三角形 {m} M、{size}"
+  "rate.drawn": "描画 {n} 回、三角形 {m} M、{size}",
+  "rate.memory": "メモリ {size}：プログラム {program}、グラフィック {card}"
  }
 };

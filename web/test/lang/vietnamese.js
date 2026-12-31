@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} khung hình/giây, lâu nhất {ms} ms",
   "rate.work": "trang {page} ms, đồ họa {card} ms",
   "rate.work_page": "trang {page} ms, đồ họa không rõ",
-  "rate.drawn": "{n} lượt vẽ, {m} triệu tam giác, {size}"
+  "rate.drawn": "{n} lượt vẽ, {m} triệu tam giác, {size}",
+  "rate.memory": "bộ nhớ {size}: chương trình {program}, đồ họa {card}"
  }
 };
