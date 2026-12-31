@@ -94,6 +94,7 @@ void world_update(World& w, double s, int maxBuilds);
 // The next piece of what world_update(w, s, 0) builds all at once: one section, or one tile of the far ground. left: the sections and the tiles still to come; true: none are. count: they are only counted.
 bool world_update_piece(World& w, double s, bool count, int left[2]);
 void world_reload(World& w);        // drop every section so it is rebuilt
+void world_camps_smoke(const RouteData& rd, V3 from);      // the navy's boiler houses' stacks told to the smoke (navy_camps.h, camp_smoke), from the camps' landmark's place
 void world_requality(World& w);     // the render quality has changed: drop every section and every tile of far ground
 void world_free(World& w);
 const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern const char* const WORLD_PART_NAMES[WORLD_PARTS]; extern double WORLD_PART_MS[WORLD_PARTS]; extern double (*WORLD_CLOCK)();      // the tools' measure of where the sections' triangles are (src/world.cpp, build_section)
@@ -213,6 +214,7 @@ double world_tracks_clear(const RouteData& rd, const V3* pts, int n, double leve
 bool world_side_track_in(double x, double z, double tx, double tz, double hl, double hw);      // a drawn side track within the box about (x, z): hl along (tx, tz), hw across
 bool world_side_track_height(const RouteData& rd, double x, double z, double& y);      // (diagnostic) the drawn height of the side track at a place
 double world_side_rail_height(const RouteData& rd, int i);      // the height at which point i of the side tracks (BRANCH_RAILS) is drawn: cars standing on a side track stand at it
+extern unsigned (*building_party)(const SceneBuilding& b, const float* pts);      // set by the world builder: its edges that lie in a neighbour's wall (scene.h, ScenePartyWall)
 extern bool (*building_faces_street)(double x, double z, double nx, double nz, double len);      // set by the world builder: does a wall (its middle, its outward normal, its length) face a street?
 extern double (*building_floor)(double x, double z);      // set by the world builder: the level a small building's floor is raised to there (a bridge tender's house: the deck's); far below ground: none
 // close: modelled in full (windows, doors, chimney, shops seen into) however far it stands from the track; otherwise only

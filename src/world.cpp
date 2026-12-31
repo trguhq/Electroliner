@@ -6853,7 +6853,8 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
                 for (int e = -1; e <= 1; e += 2) {                       // a stringer and a handrail each side
                     V3 ta = top + d * (e * 0.9), fa = foot + d * (e * 0.9); ta.y = deck; fa.y = g + 0.05;
                     V3 tb = ta, fb = fa; tb.y += 0.95; fb.y += 0.95;
-                    face(ta, fa, fb, tb, d * (double)e, iron); face(ta, fa, fb, tb, d * (double)-e, iron);
+                    const V3 in = d * (e * -0.04);                       // (its inner side 4 cm in: the two in one plane showed through each other)
+                    face(ta, fa, fb, tb, d * (double)e, iron); face(ta + in, fa + in, fb + in, tb + in, d * (double)-e, iron);
                 }
             }
         }
@@ -9676,6 +9677,13 @@ static void build_farms(MeshBuilder& mb, MeshBuilder* lights, const World& w, in
         } else { const double y = (hi + sum) / 2 + 0.08; farm_building(mb, V3{f.x, y, f.z} - anchor, f, lo - y, !LEAN && (w.roam || m_abs(lat) < 420), w.season.snow); }
     }
 }
+// the level a building of the navy's camps is laid to (a little way into the bank where the ground slopes, not stilted up over it), and the lowest ground under it
+static double camp_floor(const RouteData& rd, const CampRec& r, double& lo) {
+    V3 p, q; camp_axes(r.turn, p, q); double hi = -1e30, sum = 0; lo = 1e30;
+    for (int k = 0; k < 25; k++) { const V3 c = p * ((k % 5 - 2) * r.hp / 20.0) + q * ((k / 5 - 2) * r.hq / 20.0); const double g = world_stand(rd, r.x + c.x, r.z + c.z); lo = m_min(lo, g); hi = m_max(hi, g); sum += g; }
+    return m_max(sum / 25 + 0.15, hi - 0.45);
+}
+void world_camps_smoke(const RouteData& rd, V3 from) { for (int i = 0; i < NCAMPS; i++) if (CAMPS[i].kind == CAMP_BOILER) { double lo; const double y = camp_floor(rd, CAMPS[i], lo); camp_smoke(V3{CAMPS[i].x, y, CAMPS[i].z} - from, CAMPS[i]); } }
 // The navy's camps at Great Lakes beside the section (navy_camps.h): each building on a level floor over its own ground, those next to the track with their
 // window frames, those far off plain.
 static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
@@ -9696,9 +9704,7 @@ static void build_camps(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     for (int i = camps_from(mid.z - 1200); i < NCAMPS && CAMPS[i].z < mid.z + 1200; i++) {
         const CampRec& r = CAMPS[i]; if (m_abs(r.x - mid.x) > 1200) continue;
         double s, lat; route_locate(rd, r.x, r.z, s, lat); if (s < s0 || s >= s0 + SECTION_LEN) continue;
-        V3 p, q; camp_axes(r.turn, p, q); double lo = 1e30, hi = -1e30, sum = 0;
-        for (int k = 0; k < 25; k++) { const V3 c = p * ((k % 5 - 2) * r.hp / 20.0) + q * ((k / 5 - 2) * r.hq / 20.0); const double g = world_stand(rd, r.x + c.x, r.z + c.z); lo = m_min(lo, g); hi = m_max(hi, g); sum += g; }
-        const double floor = m_max(sum / 25 + 0.15, hi - 0.45);      // (a little way into the bank where the ground slopes, not stilted up over it)
+        double lo; const double floor = camp_floor(rd, r, lo);
         camp_building(mb, V3{r.x, floor, r.z} - anchor, r, i, lo - floor, LEAN || (!w.roam && m_abs(lat) > 420) ? 0 : m_abs(lat) < 170 && quality_level() != QUALITY_LOW ? 2 : 1, w.season.snow);
     }
 }
@@ -9716,10 +9722,17 @@ static int building_band(const World& w, const SceneBuilding& b, const float* pt
     const int band = (int)m_clamp((m_abs(lat) - quality().buildingNear) / WIDE_BAND, 0, WIDE_BANDS - 1);
     return (lat > 0 ? WIDE_BANDS : 0) + band;
 }
+// which edges of a building of the scene lie in a neighbour's wall (scene.h, ScenePartyWall)
+static const SceneData* PARTY_OF = nullptr;
+static unsigned party_edges(const SceneBuilding& b, const float* pts) {
+    const SceneData& sc = *PARTY_OF; if (!sc.nparty || pts != sc.bpts + b.first * 2) return 0;      // (a building that is not the scene's own: a farm's house)
+    int lo = 0, hi = sc.nparty; while (lo < hi) { const int m = (lo + hi) / 2; if (sc.party[m].first < b.first) lo = m + 1; else hi = m; }
+    return lo < sc.nparty && sc.party[lo].first == b.first ? sc.party[lo].edges : 0;
+}
 // ... and the buildings of one band modelled in full (WideBand::close)
 static void build_band_close(World& w, int idx, int code) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene; Section& sec = w.sections[idx];
-    street_segs_gather(w, idx); building_faces_street = faces_street; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
+    street_segs_gather(w, idx); building_faces_street = faces_street; PARTY_OF = w.scene; building_party = party_edges; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
     LEAN = false; building_lean(false);
     MeshBuilder mb, lt;         // (lt: their yard lamps' pools lie in the section's lamplight already; made again here with the lamps, and let go)
     for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
@@ -9851,7 +9864,7 @@ static bool section_step(World& w, SectionWork& j) {
     case STEP_BUILDINGS: {
         if (idx >= sc.nsec) break;
         const int b0 = sc.bldSec[idx], count = sc.bldSec[idx + 1] - b0;
-        street_segs_gather(w, idx); building_faces_street = faces_street; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
+        street_segs_gather(w, idx); building_faces_street = faces_street; PARTY_OF = w.scene; building_party = party_edges; if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w); building_floor = tender_floor;
         build_farms(mb, &L2, w, idx, anchor, share, of);
         if (share == of - 1) build_camps(mb, w, idx, anchor);
         if (!w.roam)

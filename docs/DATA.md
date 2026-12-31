@@ -15826,3 +15826,20 @@ of Powers Regulator (1951-52) and Coats & Clark (1952) among them. For 31 of the
 - **The pad's left-hand buttons**, "organize the buttons well by type of item ... still 4 columns 3 rows tall": at the foot menu, Settings, Help, About; over them the screenshot, the map, the sound, the timetable card; both rows are for the
   train and the camera alike and stay where they are. At the top what one drives: the view, the cab light or the four arrows, restart, full screen; with the camera flown home, the arrows, focus, orbit (full screen then stands beside up
   and down). An iPhone has no full screen: eleven, and twelve.
+
+## Roof edges that flickered, a building twice in one place, two rivers' names, the navy's smoke (31 December 2026; 0.3.47)
+
+After Dempster Street's parking lot (0.3.46) the whole line was gone over for faces lying on one another: 1,144 pictures, both sides every 250 m (`ZFIGHT`, tools/shot.cpp).
+
+- **Parapets in a neighbour's wall.** Row buildings share the line their walls stand on. A flat roof's parapet is one sheet, the wall carried 0.75 m over the roof with a stone strip, and that of the lower building lay in the very plane of the
+  taller one's wall; of two of one height each lay in the other. `tools/neighbours.py` lists those edges (4,234 of 3,715 buildings on the main line, 320 of 247 on Evanston's) in a table of the finished scene (`ScenePartyWall`), and
+  `building_emit` draws the parapet along them 0.2 m inside its own wall (`PARTY_IN`). No outline changes, no triangle more. The worst of the views fell from 2,014 pixels in dispute to 122.
+- **A building in another.** The scene's buildings come from several sources, and 180 of them (46 in Evanston's) stood in another: the same building from two sources, or a stand-in inside a larger one. Of two that share more than half
+  of the smaller's ground the less sure goes (a stand-in, then one of today's without a year, then one traced, then one a record dates); a small one inside a much larger goes. Two of today's stores by the North Branch that lay over
+  works on the photograph of 1938 went so. (`neighbours.doubled`, asked by `tools/build_scene.py`.)
+- **The stairs of the old platforms**: each side was two faces in one place, one for each way it is seen; now 4 cm apart.
+- **The search itself** asked only how far off two faces were, not how the layers of a wall keep panes and frames apart in depth (`LAYER_STEP`), so from some 700 m every window of a landmark was marked for nothing. It asks the depth now.
+- **A river's name only where its water is drawn** (the owner: "4.09 south of north chicago junction says skokie river by the tracks but there is no river"). The Skokie River is there, on the photograph of 1946 a ditch some 8 m wide 70 m
+  east of the track, but the map has it as a stream and the scene draws none. The boards ask the scene's own water now (`tools/build_placards.py`, `from_drawn`, 15 m): that one and the Pike River's at 65.73 mi are gone.
+- **The navy's boiler houses at Great Lakes** (the owner: "smokestakes at great lake navy base not blowing smoke") had smoke from the first, but told no one: the camps are drawn section by section with the line, and only a landmark's
+  own building tells its stacks to the smoke. They are told once when the landmarks are set up (`world_camps_smoke`): nine stacks at 41.4, 41.9 and 42.4 mi, the tall one of each house 31 m, the slim ones 20 m.

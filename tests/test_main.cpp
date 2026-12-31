@@ -8,6 +8,7 @@
 #include "../src/fields.h"
 #include "../src/kit.h"
 #include "../src/smoke.h"
+#include "../src/navy_camps.h"
 #include "../src/snow.h"
 #include "../src/gfx_soft.h"
 
@@ -946,7 +947,14 @@ static void test_smoke() {
     int kinds[SMOKE_KINDS] = {}, best = -1; double tall = 0; const int ns = smoke_stacks();
     for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind)) continue; kinds[kind]++; if (kind == SMOKE_WORKS && m.y > tall) { tall = m.y; best = i; } }
     printf("  smoke: %d stacks (%d works', %d power and boiler houses', %d smokehouses', %d roundhouse jacks)\n", ns, kinds[SMOKE_WORKS], kinds[SMOKE_POWER], kinds[SMOKE_FLUE], kinds[SMOKE_JACK]);
-    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5, "the works and the power houses smoke"); if (best < 0) return;
+    CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5, "the works and the power houses smoke");
+    {   // the navy's camps at Great Lakes, drawn section by section with the line: their boiler houses' stacks smoke too, from the tops of the stacks as they are drawn
+        int nb = 0, ns2 = 0; double off = 0; for (int i = 0; i < NCAMPS; i++) nb += CAMPS[i].kind == CAMP_BOILER;
+        for (int i = 0; i < ns; i++) { int of, kind; V3 m; double r; if (!smoke_stack(i, &of, &m, &r, &kind) || !skyline_model(of) || skyline_model(of)->kind != MODEL_NAVY_CAMPS) continue; ns2++;
+            const V3 at = sim_get().skyPos[of] + m; const double up = at.y - world_ground(*sim_get().world.route, at.x, at.z); off = m_max(off, m_min(m_abs(up - 31), m_abs(up - 20))); }
+        CHECK(nb >= 3 && ns2 == 3 * nb && off < 2.5, "the navy's boiler houses smoke: %d stacks of %d houses, their tops no more than %.1f m from where they are drawn", ns2, nb, off);
+    }
+    if (best < 0) return;
     int of, kind; V3 mouth; double r; smoke_stack(best, &of, &mouth, &r, &kind);
     static V3 place[SKYLINE_MAX]; for (int i = 0; i < SKYLINE_MAX; i++) place[i] = V3{1e6 + i * 1e4, 0, 0}; place[of] = V3{0, 0, 0};
     const int ROOM = 1500; static GpuVertex row[ROOM * SMOKE_PUFF_V]; const float light[9] = {1, 1, 1, 0.4f, 0.4f, 0.4f, 0.2f, 0.2f, 0.2f};

@@ -24,6 +24,8 @@ enum { M_MASONRY, M_FRAME, M_STUCCO };
 enum { SRC_RECORD = 0x0001, SRC_DISTRICT = 0x0002, SRC_AIR = 0x0004, SRC_MAP = 0x0008, SRC_WRITTEN = 0x0010, SRC_ASSUMED = 0x0020,
        SRC_OUTLINE_TODAY = 0x0100, SRC_RECORD_TYPE = 0x0200, SRC_OUTLINE_AIR = 0x0400, SRC_PHOTOS = 0x0800, SRC_DRAWINGS = 0x1000, SRC_DESCRIBED = 0x2000, SRC_INVENTED = 0x8000 };
 struct SceneBuilding { int first, n; unsigned char type, levels, material, confidence; unsigned short year, seed, src; };
+// A flat-roofed building's walls that lie in a neighbour's as high or higher (tools/neighbours.py): the building by its first point, its edges as bits. Its parapet steps in along them (src/buildings.cpp, PARTY_IN)
+struct ScenePartyWall { int first; unsigned edges; };
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
 enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL, STATION_HALT, STATION_STREET, STATION_TERMINAL };   // HALT: low platforms and a shelter (the Wisconsin locals); STREET: a car stop in the street; TERMINAL: the Milwaukee terminal;   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
@@ -145,5 +147,6 @@ struct SceneData {
     int ntctls; const SceneTCtl* tctls;
     int nsubs; const SceneSub* subs;
     int nyards; const SceneYard* yards; const float* ypts;
+    int nparty; const ScenePartyWall* party;                             // (in the order of the buildings)
 };
 extern const SceneData scene_howard_dempster;

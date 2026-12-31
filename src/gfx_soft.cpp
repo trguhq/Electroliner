@@ -25,9 +25,11 @@ void soft_far_clip(bool on) { farClip = on; }
 // keeps 24 bits of depth, which at the distance d from the eye tells faces apart that lie d * d / (near * 2^24) apart along the
 // line of sight (a third of a millimetre at 100 m from the cab, 3 mm at 300 m, 4 cm at 1 km); two faces nearer one another
 // than that take turns from pixel to pixel and from frame to frame. This backend's floats are finer, so its pictures do not
-// show it. With soft_zfight(k) on, every pixel is marked whose nearest face has another within k times that (and never less
-// than 2 mm) before or behind it whose lit colour is another: soft_zfight_marks(), one byte a pixel. (any: whatever its
-// colour, which shows a thing laid twice in one place; the lines along which two faces cross are marked with them.)
+// show it. With soft_zfight(k) on, every pixel is marked whose nearest face has another within 4 k steps of such a buffer (or a
+// fifth of a millimetre) before or behind it whose lit colour is another: soft_zfight_marks(), one byte a pixel. (any: whatever its
+// colour, which shows a thing laid twice in one place; the lines along which two faces cross are marked with them.) The depth is
+// taken as it is written, the layers' steps with it (gfx.h, LAYER_STEP, eight steps a layer): until 0.3.46 the distance alone was
+// asked, and from some 700 m off every pane laid flat on its wall was marked for nothing.
 static float zfK; static bool zfAny; static float* zfW; static float* zfC; static u8* zfM;
 void soft_zfight(double k, bool any) { zfK = (float)k; zfAny = any; }
 const u8* soft_zfight_marks() { return zfM; }
@@ -134,8 +136,8 @@ static void raster(const SV* p, int flags) {
             if (zfK > 0 && !sky && !blend && !(flags & (DRAW_TOP | DRAW_GLOW | DRAW_MELT))) {      // (the tools' search for faces lying on one another: above)
                 const float u0 = w0 * iw[0], u1 = w1 * iw[1], u2 = w2 * iw[2], us = 1 / (u0 + u1 + u2), vw = us;      // how far off along the view's axis
                 const float c3[3] = {(u0 * p[0].r + u1 * p[1].r + u2 * p[2].r) * us, (u0 * p[0].g + u1 * p[1].g + u2 * p[2].g) * us, (u0 * p[0].b + u1 * p[1].b + u2 * p[2].b) * us};
-                const int i = y * W + x; const float nearP = env[14] / (env[10] - 1), fine = zfK * vw * vw / (nearP * 16777216.0f), tol = fine > 0.002f ? fine : 0.002f;
-                const bool by = fabsf(vw - zfW[i]) < tol, other = fabsf(c3[0] - zfC[i * 3]) + fabsf(c3[1] - zfC[i * 3 + 1]) + fabsf(c3[2] - zfC[i * 3 + 2]) > 0.09f || zfAny;
+                const int i = y * W + x; const float step = 2.0f / 16777216.0f;
+                const bool by = zfW[i] < 1e29f && (fabsf(z - *dp) < 4 * zfK * step || fabsf(vw - zfW[i]) < 0.0002f), other = fabsf(c3[0] - zfC[i * 3]) + fabsf(c3[1] - zfC[i * 3 + 1]) + fabsf(c3[2] - zfC[i * 3 + 2]) > 0.09f || zfAny;
                 if (z < *dp) { zfM[i] = by ? (zfM[i] || other) : 0; zfW[i] = vw; for (int c = 0; c < 3; c++) zfC[i * 3 + c] = c3[c]; }
                 else if (by && other) zfM[i] = 1;
             }

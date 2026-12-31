@@ -180,6 +180,29 @@ for la_, lo_ in LAKE:
 # 80 m along the water from the crossing so that it is not over the track; then, for a river the line follows, another
 # wherever the water is within RIVER_AGAIN of the track and a mile and a half from the last. None within 200 m of
 # another water's board (the branches of the Chicago River meet at one point).
+# And only where the scene draws the water (DRAWN: the outlines in src/gen/scene_*.cpp, within RIVER_WET of the board): the map has
+# a stream's line where a river is a ditch, and the scene draws none there (the owner, 31 December 2026, of the Skokie River at
+# 38.6 mi: "says skokie river by the tracks but there is no river"). So run this after the scene has been built.
+RIVER_WET = 15.0
+def drawn_water():
+    out = []
+    for f in ('scene_howard_dempster', 'scene_evanston'):
+        s = open(os.path.join(ROOT, 'src/gen/%s.cpp' % f)).read(); part = lambda head: (lambda i: s[i:s.index('};', i)])(s.index(head) + len(head))
+        a = np.array([float(v) for v in part('static const float apts[] = {').split(',') if v.strip()]); a = a[:len(a) // 2 * 2].reshape(-1, 2)
+        for r in re.findall(r'\{(\d+),(\d+),(\d+),', part('static const SceneArea areas[] = {')):
+            if r[2] == '2' and int(r[1]) > 2: out.append(a[int(r[0]):int(r[0]) + int(r[1])])
+    return out
+DRAWN = drawn_water(); _dlo, _dhi = np.array([p.min(0) for p in DRAWN]), np.array([p.max(0) for p in DRAWN])
+def from_drawn(x, z):
+    """how far a point lies from the nearest water the scene draws (0: in it)"""
+    q = np.array([x, z]); best = 1e9
+    for i in np.argsort(np.maximum(np.maximum(_dlo - q, q - _dhi), 0).max(1)):
+        if np.maximum(np.maximum(_dlo[i] - q, q - _dhi[i]), 0).max() >= best: break
+        a = DRAWN[i]; d = np.roll(a, -1, axis=0) - a; t = np.clip(((q - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-9), 0, 1); e = float(np.hypot(*(a + d * t[:, None] - q).T).min())
+        b = np.roll(a, -1, axis=0); k = (a[:, 1] > z) != (b[:, 1] > z); x_ = np.where(k, (b[:, 0] - a[:, 0]) * (z - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-9, b[:, 1] - a[:, 1]) + a[:, 0], -1e18)
+        if (k & (x < x_)).sum() % 2: return 0.0
+        best = min(best, e)
+    return best
 RIVER_NEAR, RIVER_AGAIN, RIVER_APART = 600.0, 350.0, 2400.0
 _rivers = {}
 for w in ways.values():
@@ -193,7 +216,7 @@ for n in sorted(_rivers):
     n0 = len(water)
     for k in order:
         if d[k] > (RIVER_NEAR if len(water) == n0 else RIVER_AGAIN): break
-        if far_from_same(water, n, pts[k][0], pts[k][1], RIVER_APART) and all((r[1] - pts[k][0]) ** 2 + (r[2] - pts[k][1]) ** 2 >= 200 ** 2 for r in water):
+        if far_from_same(water, n, pts[k][0], pts[k][1], RIVER_APART) and all((r[1] - pts[k][0]) ** 2 + (r[2] - pts[k][1]) ** 2 >= 200 ** 2 for r in water) and from_drawn(*pts[k]) <= RIVER_WET:
             water.append((n, float(pts[k][0]), float(pts[k][1]), WATER_TOP, WATER, max(900.0, 1.3 * d[k] + 300), 'waterway'))
 # Harbors, lagoons, lakes and ponds: natural=water outlines with a name that the scene would fill (its own rule: a
 # harbor, lake or lagoon by its tag or name, or more than 3 ha), not a river's (the centre lines have those), of at
@@ -262,6 +285,7 @@ for title, rows in (('parks and cemeteries', parks), ('waters', water), ('switch
         for r in sorted(rows, key=lambda r: _s(r[1], r[2])): print('  %-36s mile %5.1f  %5.0f m off  seen from %4.0f m  (%s)' % (r[0], _s(r[1], r[2]), off_line([r[1:3]])[0], r[5], r[6]) + ('  level %.1f' % r[3] if r[4] == TOWER else ''))
 if os.environ.get('LIST'):
     print('park names not checked for 1950: ' + '; '.join(sorted(set(unchecked))))
+    print('waters other than the lake with no water drawn within 60 m of their board: ' + ('; '.join('%s (%.0f m)' % (r[0], from_drawn(r[1], r[2])) for r in water if r[6] != 'by hand' and from_drawn(r[1], r[2]) > 60) or 'none'))
     print('ponds and lakes not checked for 1950: ' + '; '.join(sorted(set(r[0] for r in water if r[6] == 'outline' and not re.search(r'Harbor|Lagoons', r[0])))))
     _lm = {o[0].lower() for o in out}
     print('names a landmark already bears: ' + ('; '.join(sorted(set(r[0] for r in parks + water if r[0].lower() in _lm))) or 'none'))

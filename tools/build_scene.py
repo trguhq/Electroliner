@@ -3890,6 +3890,11 @@ for b_, k_ in zip(blds, _wc):
     if k_ and _waters.has(_ground_of(np.asarray(b_[7], float))).mean() > 0.5: _wg.append(b_)
 if _wg: _wid = {id(b_) for b_ in _wg}; blds = [b_ for b_ in blds if id(b_) not in _wid]
 print('taken out of the water: %d trees, %d parking lots, %d buildings, at %s' % (_nw[0] - len(trees), _nw[1] - len(lots), len(_wg), [tuple(np.asarray(b_[7], float).mean(0).round(0).tolist()) for b_ in _wg][:12]))
+# ---- no building in another: the same one from two sources, or a stand-in inside a larger one (tools/neighbours.py) ----
+import neighbours
+_two = neighbours.doubled([b_[7] for b_ in blds], [b_[1] for b_ in blds], [b_[2] for b_ in blds], [b_[8] for b_ in blds])
+print('buildings left out that stood in another: %d (%d of them stand-ins), at %s' % (len(_two), sum(1 for i_ in _two if blds[i_][8] & neighbours.STAND_IN), [tuple(np.asarray(blds[i_][7], float).mean(0).round(0).tolist()) for i_ in list(_two)[:12]]))
+blds = [b_ for i_, b_ in enumerate(blds) if i_ not in _two]
 
 # ---- a line that leaves the main line: what it brings of its own ----
 # The simulator joins the main line's scene before SPLIT to this one's beyond it (src/line.cpp): the bulk lists by
@@ -4060,11 +4065,14 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     f.write('static const SceneWaterTri wtris[] = {' + ''.join('{%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%d},' % t_[1:] for t_ in wtris) + '{0,0,0,0,0,0,0}};\n')
     f.write('static const int wtriSec[] = {' + ','.join(map(str, index(wtris))) + '};\n')
     if LINE: f.write('extern const int AREA_OF_MAIN_%s[] = {%s};\nextern const int NAREA_OF_MAIN_%s = %d;\n' % (LINE.upper(), ','.join(str(a_) for a_ in AREA_OF_MAIN) or '-1', LINE.upper(), len(AREA_OF_MAIN)))
+    f.write('static const ScenePartyWall party[] = {{0,0}};\n')      # (filled in below: tools/neighbours.py)
     f.write('\nextern const SceneData ' + SCENE_NAME + ' = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs,\n  %d, yards, ypts\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs), len(yards)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs,\n  %d, yards, ypts,\n  0, party\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs), len(yards)))
 # which of its streets have no sidewalks: a flag set in the finished file, by the streets and buildings it has (tools/road_walks.py)
 import road_walks
 road_walks.flag_scene(SCENE_NAME[6:])
+# which walls of its buildings lie in a neighbour's, whose parapets step in: a table written into the finished file (tools/neighbours.py)
+neighbours.flag_scene(SCENE_NAME[6:])
 
 import collections
 # what tools/build_maps.py draws the route map from

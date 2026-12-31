@@ -2577,6 +2577,7 @@ static void landmark_place(int b) {
     // (... but the Lindbergh Beacon's lamp and beams are made with the Palmolive Building's near form and seen from any
     // distance: where that form is not held it is made once here for them, and let go)
     else if (skyline_model(b) && skyline_model(b)->kind == MODEL_PALMOLIVE) { landmark_make(b); landmark_drop(b); }
+    if (skyline_model(b) && skyline_model(b)->kind == MODEL_NAVY_CAMPS) { SmokeNotes notes(b); world_camps_smoke(*g->world.route, g->skyPos[b]); }      // (they are drawn with the sections, which tell the smoke nothing)
 }
 void sim_init() { job_begin(1, P_TABLES + skyline_count() * P_LANDMARK + P_TRAFFIC + P_TRAINS); }
 static void init_piece() {

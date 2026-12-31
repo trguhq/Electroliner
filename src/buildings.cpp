@@ -99,6 +99,9 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
 }
 
 bool (*building_faces_street)(double x, double z, double nx, double nz, double len) = nullptr;
+unsigned (*building_party)(const SceneBuilding& b, const float* pts) = nullptr;
+// how far a parapet stands in from its wall where that lies in a neighbour's: in one plane the two took turns from frame to frame (tools/neighbours.py)
+const double PARTY_IN = 0.2;
 double (*building_floor)(double x, double z) = nullptr;
 // ---- shop interiors ----
 // A store's front toward the track is open: its windows are glass, and behind each shop (one to
@@ -388,7 +391,8 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     for (int i = 0; i < n; i++) area += p[i].x * p[(i + 1) % n].z - p[(i + 1) % n].x * p[i].z;
     // seen from above with z toward the viewer, a positive area here runs clockwise; make it so, then the
     // outward normal of edge a->b is (dz, -dx)
-    if (area < 0) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }
+    const bool turned = area < 0;
+    if (turned) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }
     area = m_abs(area) / 2;
     double gmin = 1e30, gmax = -1e30, cx = 0, cz = 0;
     for (int i = 0; i < n; i++) {
@@ -537,6 +541,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     // flat roof behind a parapet with a stone coping
     double parapet = type == B_GARAGE ? 0.15 : 0.75, top = eave + parapet;
+    const unsigned party = building_party ? building_party(b, pts) : 0;
     // A store has its shop windows on the walls that face a street, and plain wall at that height on the others (a party
     // wall, the back on the alley). Near the track the shops themselves are seen through the windows. The wall that most
     // faces the track is laid out first, so its shops are the deepest; the others fit about them. A store that faces no
@@ -589,8 +594,15 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         if (l < 0.05) continue;
         P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
         bool open = i < 64 && shopEdge[i];
-        if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
-        wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        const int own = turned ? (2 * n - 2 - i) % n : i;       // (the edge's number in the scene's table)
+        if (own < 32 && party >> own & 1) {                      // in a neighbour's wall: the parapet stands inside it
+            const P2 a2 = {a.x - nn.x * PARTY_IN, a.z - nn.z * PARTY_IN}, b2 = {bb.x - nn.x * PARTY_IN, bb.z - nn.z * PARTY_IN};
+            if (!open) wall(c, a, bb, nn, base, eave, wallc);
+            wall(c, a2, b2, nn, eave, top - 0.22, wallc); wall(c, a2, b2, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        } else {
+            if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
+            wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        }
         const bool back = !backWindows && !open && nn.x * toTrack.x + nn.z * toTrack.z < -0.5;
         if (!detail || back) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
         if (detail && type != B_GARAGE && !back) {

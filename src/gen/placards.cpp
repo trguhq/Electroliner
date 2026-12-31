@@ -366,11 +366,9 @@ extern const Placard PLACARDS[] = {
   {"North Shore Channel", -1074.7f, -5279.6f, 10.0f, 8, 900},
   {"North Shore Channel", -3038.1f, -262.4f, 10.0f, 8, 900},
   {"Oak Creek", -18170.6f, -95716.5f, 10.0f, 8, 900},
-  {"Pike River", -12858.7f, -69823.4f, 10.0f, 8, 900},
   {"Root River", -14162.8f, -84202.1f, 10.0f, 8, 900},
   {"Root River", -12105.1f, -79636.3f, 10.0f, 8, 900},
   {"Root River", -12913.3f, -81972.2f, 10.0f, 8, 900},
-  {"Skokie River", -15680.4f, -27682.1f, 10.0f, 8, 900},
   {"Skokie River", -7672.8f, -7429.6f, 10.0f, 8, 900},
   {"Skokie River", -12180.0f, -18237.5f, 10.0f, 8, 900},
   {"Skokie River", -8281.3f, -10202.0f, 10.0f, 8, 900},
@@ -417,4 +415,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 413;
+extern const int NPLACARDS = 411;
