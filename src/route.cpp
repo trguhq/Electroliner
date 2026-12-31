@@ -278,6 +278,7 @@ bool far_ground_at(double x, double z, double& level, bool over) {
     return false;
 }
 int far_ground_node(const RouteData& rd, double x, double z, int stored, bool over) { double y; return far_ground_at(x, z, y, over) ? (int)m_floor((y - rd.gbase) * 10 + 0.5) : stored; }
+bool far_ground_own(double x, double z) { double y; return x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2] && far_ground_at(x, z, y, true); }
 int far_cover(double x, double z) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || !c->ground.cover) continue;

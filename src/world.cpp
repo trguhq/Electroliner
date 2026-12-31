@@ -1513,7 +1513,7 @@ static double wide_dip(double x, double z, double h) {
     return h;
 }
 static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake = nullptr) {
-    const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw);
+    const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw); if (far_ground_own(x, z)) sw = 1;
     const bool under = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw; if (lake) *lake = under;
     return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : wide_dip(x, z, yard_cap(x, z, h)), z};
 }
@@ -10027,10 +10027,9 @@ static void build_tile(World& w, int ti, int tj) {
             const bool lake = lakeNode[(j + 2) * M + i + 2];
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
-            // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue)
-            Col gc = lake ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue; and so is the lake's bed at the lakefront: far_city.h, cover)
+            Col gc = lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
-            if (lake && !SE.snow && far_cover(x, z) == FAR_SAND) gc = beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE);      // (a beach's sand under the water's edge: far_city.h)
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < TILE_IN; }      // the strip stops at the ends of the line
@@ -10116,10 +10115,10 @@ static void far_quay(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, c
         l0 = l; r0 = t;
     }
 }
-// A roadway raised over the ground: even in its rise from one end to the other, with a parapet at each side; on walls down to the ground, or (a bridge) on girders with nothing under them.
+// A roadway raised over the ground: even in its rise from one end to the other, with a parapet at each side (flags 2: none); on walls down to the ground, or (flags 1: a bridge) on girders with nothing under them.
 static void far_deck(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, const float* q, V3 anchor) {
     static Vec<V3> P; P.n = 0; double L = 0, at = 0; for (int i = 0; i + 1 < R.n; i++) { const double x = q[i * 2 + 2] - q[i * 2], z = q[i * 2 + 3] - q[i * 2 + 1]; L += m_sqrt(x * x + z * z); } if (L < 1) return;
-    const double y0 = q[R.n * 2] + LAKE_SURFACE - rd.gbase, y1 = q[R.n * 2 + 1] + LAKE_SURFACE - rd.gbase, hw = R.width / 2; const bool open = R.flags & 1; const Col road = snowed(rgb(0.49, 0.48, 0.46), 0.32), walk = snowed(rgb(0.60, 0.585, 0.55), 0.8), side = snowed(rgb(0.60, 0.585, 0.54), 0.15);
+    const double y0 = q[R.n * 2] + LAKE_SURFACE - rd.gbase, y1 = q[R.n * 2 + 1] + LAKE_SURFACE - rd.gbase, hw = R.width / 2, up = R.flags & 2 ? 0.0 : 1.0; const bool open = R.flags & 1; const Col road = snowed(rgb(0.49, 0.48, 0.46), 0.32), walk = snowed(rgb(0.60, 0.585, 0.55), 0.8), side = snowed(rgb(0.60, 0.585, 0.54), 0.15);
     for (int i = 0; i < R.n; i++) { if (i) { const double x = q[i * 2] - q[i * 2 - 2], z = q[i * 2 + 1] - q[i * 2 - 1]; at += m_sqrt(x * x + z * z); } P.push(V3{q[i * 2] - anchor.x, y0 + (y1 - y0) * at / L, q[i * 2 + 1] - anchor.z}); }
     V3 r0 = {};
     for (int i = 0; i < P.n; i++) {
@@ -10130,7 +10129,7 @@ static void far_deck(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, c
             for (int sd = -1; sd <= 1; sd += 2) {
                 auto foot = [&](V3 p, V3 n) { const V3 w = on(p, n, sd * hw, 0); return V3{w.x, open ? w.y - 1.8 : m_min(w.y - 0.5, world_ground(rd, w.x + anchor.x, w.z + anchor.z) - rd.gbase - 0.5), w.z}; };
                 mb.quad(on(a, r0, sd * in, 0), on(a, r0, sd * hw, 0.0), on(b, r, sd * hw, 0.0), on(b, r, sd * in, 0), walk, false, true);
-                mb.quad(foot(a, r0), foot(b, r), on(b, r, sd * hw, 1.0), on(a, r0, sd * hw, 1.0), side, false, true);
+                mb.quad(foot(a, r0), foot(b, r), on(b, r, sd * hw, up), on(a, r0, sd * hw, up), side, false, true);
             }
         }
         r0 = r;

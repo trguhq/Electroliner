@@ -103,6 +103,7 @@ double subway_street(double x, double z);
 // of 1950 in its place (over).
 int far_ground_node(const RouteData& rd, double x, double z, int stored, bool over = false);
 extern const double FAR_EAST[3];      // x from, z from and to
+bool far_ground_own(double x, double z);      // a node whose level is that net's: it is the lake where it lies under the lake's surface as drawn, and land, a beach, from there up
 // one node of the wide grid (decimetres above gbase), clamped to what is stored
 inline int grid_at(const RouteData& rd, int i, int j) {
     const double x = rd.gx0 + i * rd.gstep, z = rd.gz0 + j * rd.gstep;

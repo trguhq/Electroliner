@@ -10,7 +10,7 @@
 struct FarCell { int ti, tj, bld, nb[4], road, nroad, tree, ntree; };
 const int FAR_RAILROAD = 6;          // (SceneRoad::kind, among its streets: the ground of a railroad)
 const int FAR_QUAY = 7;              // (and: a sea wall, a pier, a breakwater: concrete, `width` across, level on top, `flags` decimetres over the lake, its sides down into the water)
-const int FAR_DECK = 8;              // (and: a roadway raised over the ground, on walls down to it, or with flags 1 on a bridge; after its points a pair of numbers more, how high it lies over the lake at its two ends, metres)
+const int FAR_DECK = 8;              // (and: a roadway raised over the ground, on walls down to it, or with flags 1 on a bridge, with flags 2 without parapets; after its points a pair of numbers more, how high it lies over the lake at its two ends, metres)
 // The ground there on a square net from (x0, z0). level: decimetres above the datum, where the route's wide grid has none of its own; 0 leaves what the grid has. over: the net's level holds also where the grid has a
 // value (which east of the shore is only its row's last one carried on), and its last column's goes on eastward without end: the lake. cover, a byte to a node (null: none): what lies on it: 0 what the ground along the
 // line there has, 1 to 100 how much of it in a hundred is a city's ground, paved, built on and trodden, and FAR_SAND, FAR_LAWN.
