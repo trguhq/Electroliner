@@ -29,6 +29,7 @@
 // what is ASSUMED.
 #include "skyline.h"
 #include "lettering.h"
+#include "floodlight.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -42,28 +43,15 @@ Col K(double r, double g, double b) { return rgb(r, g, b); }
 Col A(Col c, double a) { c.a = (u8)(m_clamp(a, 0, 1) * 255 + 0.5); return c; }      // a lamp's threshold (gfx.h)
 
 // ---- floodlighting ----
-// Floodlit after dark: the faces in the bands of height given (LZ) are surfaces a lamp lights (a normal of length 2, gfx.h) that
+// Floodlit after dark: the faces in the bands of height given (src/floodlight.h) are surfaces a lamp lights (a normal of length 2, gfx.h) that
 // come on once it is properly dark (a lamp's threshold of 150, as the skyline's floodlit tops: src/skyline.cpp); the windows in
-// them keep their own lamps.
-// A band's third figure, when given, is how bright its top is against its foot: the light of floodlights at the foot of a tall
-// wall thrown all the way up it, fading as it goes (the LaSalle-Wacker's shaft); without it the light fades only a little.
-double LZ[12][3]; int NLZ = 0;
-void lit_clear() { NLZ = 0; }
-void lit_band(double y0, double y1, double to = -1) { if (NLZ < 12) { LZ[NLZ][0] = y0; LZ[NLZ][1] = y1; LZ[NLZ][2] = to; NLZ++; } }
-bool lit_at(double y) { for (int i = 0; i < NLZ; i++) if (y > LZ[i][0] && y < LZ[i][1]) return true; return false; }
-Col FL(Col c) { c.a = 150; return c; }
-// the floodlights stand at the foot of each band and throw their light up the wall: brightest just over them, fading upward
-double fade(double y) {
-    for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) {
-        if (LZ[i][2] >= 0) return 1.0 - (1.0 - LZ[i][2]) * m_clamp((y - LZ[i][0]) / (LZ[i][1] - LZ[i][0]), 0, 1);
-        return 1.0 - 0.12 * m_clamp((y - LZ[i][0]) / 15.0, 0, 1);
-    }
-    return 1.0;
-}
+// them keep their own lamps. A band's third figure, when given, is how bright its top is against its foot: the light of floodlights at
+// the foot of a tall wall thrown all the way up it, fading as it goes (the LaSalle-Wacker's shaft); without it the light fades only a little.
+Col FL(Col c) { return flood(c); }
 // a colour as floodlight shows it at height y. Where a band's light fades far, no face is let go so dark that the page would
 // take it for a lamp-lit room's (the floodlight rule wants its brightest channel at 0.25 or more: web/electroliner.js; 0.30
 // leaves room for a face's own shading, down to 0.86)
-bool far_band(double y) { for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) return LZ[i][2] >= 0; return false; }
+bool far_band(double y) { for (int i = 0; i < NLZ; i++) if (y >= LZ[i].y0 - 1e-6 && y <= LZ[i].y1 + 1e-6) return LZ[i].to >= 0; return false; }
 Col litc(Col c, double y) {
     double f = fade(y);
     if (far_band(y)) { const int mx = c.r > c.g ? (c.r > c.b ? c.r : c.b) : (c.g > c.b ? c.g : c.b); if (mx > 0) f = m_min(1.0, m_max(f, 0.30 * 255.0 / mx)); }
@@ -105,7 +93,7 @@ void box(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0,
 // a box whose sides are cut into the floodlit bands (each band its own faces)
 void zbox(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0, double y1, Col c, Col top) {
     double cuts[32]; int nc = 0; cuts[nc++] = y0;
-    for (int i = 0; i < NLZ; i++) for (int k = 0; k < 2; k++) if (LZ[i][k] > y0 + 1e-6 && LZ[i][k] < y1 - 1e-6 && nc < 30) cuts[nc++] = LZ[i][k];
+    for (int i = 0; i < NLZ; i++) for (int k = 0; k < 2; k++) { const double y = k ? LZ[i].y1 : LZ[i].y0; if (y > y0 + 1e-6 && y < y1 - 1e-6 && nc < 30) cuts[nc++] = y; }
     cuts[nc++] = y1;
     for (int i = 1; i < nc; i++) for (int j = i; j > 0 && cuts[j] < cuts[j - 1]; j--) { const double t = cuts[j]; cuts[j] = cuts[j - 1]; cuts[j - 1] = t; }
     for (int i = 0; i + 1 < nc; i++) {
@@ -144,7 +132,7 @@ void rect(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, doubl
 // the same, cut into the floodlit bands
 void zrect(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, Col c) {
     double cuts[32]; int nc = 0; cuts[nc++] = y0;
-    for (int i = 0; i < NLZ; i++) for (int k = 0; k < 2; k++) if (LZ[i][k] > y0 + 1e-6 && LZ[i][k] < y1 - 1e-6 && nc < 30) cuts[nc++] = LZ[i][k];
+    for (int i = 0; i < NLZ; i++) for (int k = 0; k < 2; k++) { const double y = k ? LZ[i].y1 : LZ[i].y0; if (y > y0 + 1e-6 && y < y1 - 1e-6 && nc < 30) cuts[nc++] = y; }
     cuts[nc++] = y1;
     for (int i = 1; i < nc; i++) for (int j = i; j > 0 && cuts[j] < cuts[j - 1]; j--) { const double t = cuts[j]; cuts[j] = cuts[j - 1]; cuts[j - 1] = t; }
     for (int i = 0; i + 1 < nc; i++) {
@@ -157,7 +145,7 @@ void zrect(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, doub
 // a face square to the wall (a reveal, a pier's side), from d0 to d1 out of it at s, looking along `look`, cut into the bands
 void zside(MeshBuilder& mb, const Wall& w, double s, double y0, double y1, double d0, double d1, Col c, V3 look) {
     double cuts[32]; int nc = 0; cuts[nc++] = y0;
-    for (int i = 0; i < NLZ; i++) for (int k = 0; k < 2; k++) if (LZ[i][k] > y0 + 1e-6 && LZ[i][k] < y1 - 1e-6 && nc < 30) cuts[nc++] = LZ[i][k];
+    for (int i = 0; i < NLZ; i++) for (int k = 0; k < 2; k++) { const double y = k ? LZ[i].y1 : LZ[i].y0; if (y > y0 + 1e-6 && y < y1 - 1e-6 && nc < 30) cuts[nc++] = y; }
     cuts[nc++] = y1;
     for (int i = 1; i < nc; i++) for (int j = i; j > 0 && cuts[j] < cuts[j - 1]; j--) { const double t = cuts[j]; cuts[j] = cuts[j - 1]; cuts[j - 1] = t; }
     for (int i = 0; i + 1 < nc; i++) {
