@@ -10005,7 +10005,7 @@ static void build_tile(World& w, int ti, int tj) {
     for (int j = 0; j < M; j++)
         for (int i = 0; i < M; i++) LP[j * M + i] = wide_node(rd, i0 + i - 2, j0 + j - 2, &lakeNode[j * M + i]);
     for (int k = 0; k < M * M; k++) Y0[k] = (float)LP[k].y;
-    const bool watery = water_caps(rd, M, M, LP, nullptr, nullptr, LV);
+    const bool watery = water_caps(rd, M, M, LP, nullptr, nullptr, LV); bool pit = false; for (int k = 0; k < M * M && watery; k++) pit = pit || (LV[k] < 1e29f && LP[k].y < LAKE_SURFACE - 4);      // (pit: a node brought down far under a mapped water close behind its bank)
     // (the slope at a node, for its light and its colour, is the data's ground's as ever, and the bed's where the water has lowered it)
     auto H = [&](int i, int j) { const int k = (j - j0 + 2) * M + (i - i0 + 2); return grid_at(rd, i, j) * 0.1 - (Y0[k] - LP[k].y); };
     double end = strip_end(rd);
@@ -10066,8 +10066,8 @@ static void build_tile(World& w, int ti, int tj) {
             // (not over a cell a mapped body's own surface is laid on, above: that covers all of the cell that lies under the water, and a bank
             // brought down to the water's level beside it must not be flooded by this sheet)
             { const int la = (j + 2) * M + i + 2; if (watery && !(lakeNode[la] && lakeNode[la + 1] && lakeNode[la + M] && lakeNode[la + M + 1]) && (LV[la] < 1e29f || LV[la + 1] < 1e29f || LV[la + M] < 1e29f || LV[la + M + 1] < 1e29f)) continue; }
-            // (nor out on the open lake, 50 m and more from any land, where the great sheet lies: world_shore)
-            bool out = true; for (int q = j; q < j + 6 && out; q++) for (int p = i; p < i + 6; p++) if (!lakeNode[q * M + p]) { out = false; break; }
+            // (nor out on the open lake, 50 m and more from any land, where the great sheet lies: world_shore; but all over a tile that has a pit in its bed, which one saw through that sheet)
+            bool out = !pit; for (int q = j; q < j + 6 && out; q++) for (int p = i; p < i + 6; p++) if (!lakeNode[q * M + p]) { out = false; break; }
             if (out) { bool own; const double gx = rd.gx0 + (i0 + i) * rd.gstep, gz = rd.gz0 + (j0 + j) * rd.gstep; if (gx > world_shore(rd, gz, &own) + 20 && own && gx > world_shore(rd, gz + rd.gstep, &own) + 20 && own) continue; }
             double x0 = rd.gx0 + (i0 + i) * rd.gstep - t.anchor.x, z0 = rd.gz0 + (j0 + j) * rd.gstep - t.anchor.z, y = LAKE_SURFACE + 0.05 - rd.gbase;
             Col c = world_water_colour(hash2(i0 + i, j0 + j)); V3 up = {0, 1, 0};

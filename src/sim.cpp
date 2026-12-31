@@ -1824,7 +1824,7 @@ static int station_marks(double* mark) {
 // Beyond the ground that is modelled the land runs on flat to the horizon, and the lake
 // lies to the east: one great disc that follows the camera, and the lake's surface east of
 // its shore (world_shore, src/world.cpp). The lake's lies FAR_LAKE_UP over the disc: at its own level,
-// four metres lower, it was under it and showed nowhere (until 0.3.49).
+// four metres lower, it was under it and showed nowhere (to 0.3.47).
 // The great sheet is drawn with the horizon, from 120 m off (sim_draw): close about an eye that
 // is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side.
 const double NEAR_LAKE = 450;
