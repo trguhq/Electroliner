@@ -20,7 +20,8 @@ extern const int NSKYLINE;
 extern const unsigned short SKYLINE_SRC[];    // per building: what it rests on, the scene's SRC_* tags (scene.h)
 extern const int NSKYLINE_SRC;
 const double SKYLINE_GROUND = 180.6;    // m; the level of the Loop's streets
-const int SKYLINE_MAX = 384;
+const int SKYLINE_MAX = 400;
+const double SKYLINE_REACH = 40000, SKYLINE_REACH_LIT = 55000;       // m; how far off a landmark is still drawn, by day and with its windows lit (sim_landmark_far)
 int skyline_count();                 // buildings
 // One room behind many windows (a drill hall, a rink, a mess hall, a shop under a sawtooth roof, a factory floor): its windows
 // light and go dark together. The lamp's threshold (gfx.h) for every window of room `room`: about `share` of such rooms are

@@ -16064,3 +16064,21 @@ The owner: "the big building of the riverview park model doesnt have lights and 
 - **Lights** (`school_rooms`, `src/riverview.cpp`): it kept evening classes; 36 in a hundred of its rooms are lit, two windows to a room, each from its own time in the evening [the share ASSUMED, a little over the offices']. The same rooms from near and from far off; the power house's hall is lit all night, the tower's four dials shine from far off too.
 - **Smoke** (`school_smoke`): a large place's boiler house, so day and night (`SMOKE_POWER`), from the stack's mouth 46 m up.
 - Its ranges stand in one table now (`school_range`) that the near and the far form both draw from.
+
+## One haze for everything, by its distance (31 December 2026)
+
+The owner, with a picture at dusk from over Lake View toward the Loop: "many buildings in distance get no distance fog." The landmarks beyond 4.5 km stood in the far layer, which had 0.28 of the scene's haze (so that the skyline should show from the 'L' miles off); the houses beyond the bends and on the lakefront, new since 0.3.47, had the whole of it. So black towers stood among houses that had all but gone into the sky. The far land and the lake had the thin haze too: behind the last pale houses the plain began again dark green.
+
+- **Now** the haze goes by the distance alone, for everything that is drawn (`HAZE_KNEE`, `HAZE_EVEN`, `src/gfx.h`; the page's shader has the same two figures). Up to 2,200 m it is what it was, with the square of the distance; beyond, it thickens evenly, as haze does. What is left of a thing's contrast:
+
+  | distance | houses before | landmarks, land and lake before | everything now |
+  |---|---|---|---|
+  | 1 km | 0.94 | (0.94) | 0.94 |
+  | 2.2 km | 0.76 | (0.76) | 0.76 |
+  | 4.5 km | 0.32 | 0.32, then at once 0.91 | 0.59 |
+  | 6.6 km | 0.08 | 0.82 | 0.47 |
+  | 13 km (Howard Street to the Loop) | none | 0.47 | 0.23 |
+  | 32 km | none | 0.01 | 0.03 |
+
+- Lit windows carry farther, as before (a lamp's haze is 0.45 of its distance). By day landmarks are drawn to 40 km instead of 32, where a hundredth of their contrast is left; after dark to 55 as before (`SKYLINE_REACH`, `src/skyline.h`).
+- On 23 December the owner had wanted the haze left as it was, for one dark building at 35.8 mi; the near haze is as it was.

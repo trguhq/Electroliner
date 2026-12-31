@@ -923,7 +923,7 @@ static void test_far_landmarks() {
             const double d = hypot(s.skyPos[b].x - eye.x, s.skyPos[b].z - eye.z), top = s.skyFar[b].hi[1], hid = skyline_hidden(d, eh); double down = -1;
             const bool on = sim_landmark_far(b, eye, eh, lamps != 0, &down); shown += on;
             if (on) { CHECK(d >= 4500 && fabs(down - hid) < 0.01 && down < top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is drawn %.1f m down", mi, b, d / 1000, top, down); }
-            else if (d >= 4500 && d < 32000) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
+            else if (d >= 4500 && d < SKYLINE_REACH) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
             if (d < 5400) CHECK(hid == 0, "%.2f mi: landmark %d, %.1f km off, is let down %.2f m", mi, b, d / 1000, hid);
         }
         CHECK(shown > 0, "%.2f mi: some landmarks show from afar (%d, and %d below the horizon)", mi, shown, gone);

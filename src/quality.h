@@ -23,7 +23,7 @@ struct Quality {
     bool landmarksHeld; double landmarkMake, landmarkDrop;
     // ---- What is drawn, by its distance from the eye (src/sim.cpp, sim_draw)
     double towerNear;                   // a landmark's near form within this, its far form beyond
-    double towerLayer;                  // a landmark beyond this is drawn in the far layer with the sky (thin haze, behind everything near); its far form nearer than this stands in the near layer as its near form does
+    double towerLayer;                  // a landmark beyond this is drawn in the far layer with the sky (behind everything near); its far form nearer than this stands in the near layer as its near form does
     double seeNear;                     // a depot's or a church's rooms seen through its windows
     double kitClose;                    // a landmark of the building kit (kit.h) in its finest form, its windows set into its walls: within this of its walls
     double evNear, evFar;               // the Evanston line's station houses: whole and seen into; their distant form

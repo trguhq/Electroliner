@@ -3884,11 +3884,11 @@ double sim_eye_height(V3 eye) {
 // in the distance should be placed at its true elevation, and only visible as far as some part of it would be above the horizon") The world is drawn
 // flat and the earth is not: so one beyond the eye's horizon is let down by as much of it as the earth's curve hides there, sinks foot first behind the
 // ground as it is left behind, and is not drawn once its top has gone. Until 0.3.36 all of them stood whole up to 32 km off, a depot 12 m high as
-// well as a tower of 180 m, and went out there at once. By day the haze has taken everything by then (a hundredth of its contrast is left at 32 km); lit windows
+// well as a tower of 180 m, and went out there at once. By day the haze has taken everything by 40 km (a hundredth of its contrast is left); lit windows
 // carry farther through it (backends: a lamp's haze is 0.45 of its distance), and are drawn as far as the land is (build_far_ground: 55 km).
 bool sim_landmark_far(int b, V3 eye, double eyeH, bool lamps, double* down) {
     const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
-    if (d < quality().towerLayer || d >= (lamps ? 55000 : 32000)) return false;
+    if (d < quality().towerLayer || d >= (lamps ? SKYLINE_REACH_LIT : SKYLINE_REACH)) return false;
     *down = skyline_hidden(d, eyeH);
     return *down < g->skyFar[b].hi[1];
 }
