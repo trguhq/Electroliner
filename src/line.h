@@ -46,6 +46,15 @@ struct LineData {
 };
 extern const LineData line_evanston, line_ravenswood;
 
+// Another line's railway, as it is seen from the one in use where the two run apart (the main line and the Evanston line see the Ravenswood, the Ravenswood the main line on to Howard and past it): its tracks, wherever the
+// list of side tracks (BRANCH_RAILS) has them not, made when the line is chosen out of that line's own route and laid on from the ends that list has; and the side tracks and yards beside it that the list has not. A list
+// of the same kind as that one, but apart from it, so that nothing about the line in use reads it: src/world.cpp draws it by squares of RAIL_CELL metres (a point's `sec` is its square), plainly far off and as every side
+// track near the eye. rd, sc: that line's route and scene from the start, distances its own; s0, s1: from where to where its stations and tracks stand here (none: rd is null).
+const double RAIL_CELL = 200.0; const int RAIL_SEC = 100000;      // (its squares are numbered from there on, clear of every line's sections)
+struct RailCell { int i, j; };              // a square: from i * RAIL_CELL on in x, and from j * RAIL_CELL on in z
+struct OtherRailway { const RouteData* rd; const SceneData* sc; double s0, s1; const SceneRail* rails; int n; const RailCell* cells; int ncells; };
+extern OtherRailway OTHER_RAIL;
+
 extern int LINE;                            // the line in use
 void line_use(int id);                      // make it the one in use: before world_init and everything set up from the route
 const RouteData& line_route();

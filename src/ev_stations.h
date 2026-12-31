@@ -8,7 +8,7 @@
 #pragma once
 #include "world.h"
 
-const int EV_MAX = 16;
+const int EV_MAX = 40;
 enum { EV_SOUTH_BLVD, EV_MAIN, EV_DEMPSTER, EV_DAVIS, EV_FOSTER, EV_NOYES, EV_CENTRAL, EV_ISABELLA, EV_LINDEN, EV_KINDS };
 // One station's building, drawn by distance: whole close to, as its masses beyond; its rooms seen through its glass
 struct EvBuilt { V3 at; Mesh nearM, farM, inM; };
@@ -25,17 +25,20 @@ struct LStation { const char* sign; bool open, side; LPlace at, p0, p1, c0, c1; 
 extern const LStation L_STATIONS[]; extern const int NL_STATIONS;
 // Which station of the line in use is modelled here: one of the Evanston line's by its name in the scene's list and its place (on
 // the line's own part only), or EV_KINDS + a row of L_STATIONS by its place alone; -1 if none
-int ev_station(const char* name, double s);
+// (rd: the route s goes by, where it is not the line in use's: another line whose stations are seen from here, line.h, OtherRailway)
+int ev_station(const char* name, double s, const RouteData* rd = nullptr);
 // What sim.cpp's stand-in platforms keep for a modelled station: its own canopy, stairs and house stand in place of theirs.
 // c0, c1: the canopy's ends (metres from the station's place; lamps are hung under it there). p0, p1: the platforms' own ends (both
 // 0: where sim.cpp finds them); side: a platform outside each track, however far apart they stand; way: the end by which one
 // comes onto an island from the street (-1 the first, 1 the last, 0 neither); dark: closed, no lamp on it
 struct EvPlan { bool ownCanopy, ownStairs, ownHouse; double c0, c1, p0 = 0, p1 = 0; bool side = false, dark = false; int way = 0; };
-bool ev_plan(int kind, double s, EvPlan& p);
+bool ev_plan(int kind, double s, EvPlan& p, const RouteData* rd = nullptr);
 // Build what is modelled for the stations of the line in use: the fixtures on the platforms into `mb` and the glow of
 // their lamps into `lights` (both placed at `anchor`), and each station's building into `out` (placed at out[i].at);
 // returns how many buildings
-int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max);
+// (other: the stations of that line instead of the line in use's, on the ground as it lies here)
+struct OtherRailway;
+int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max, const OtherRailway* other = nullptr);
 // The bridges (world.cpp): no pier at s, where a station house stands under the deck and carries it
 bool ev_no_pier(const SceneData& sc, double s);
 // The steel structure (world.cpp): no column of a bent at s, where a house of L_STATIONS stands under it

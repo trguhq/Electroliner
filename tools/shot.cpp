@@ -533,6 +533,7 @@ int main(int argc, char** argv) {
       if (getenv("KITCLEAR")) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) { double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; if (skyline_in_kit(p[i * 2], p[i * 2 + 1]) >= 0) return true; }
           for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
           return skyline_in_kit(x, z) >= 0; }; }
+    { extern bool OTHER_TRACKS; if (getenv("OTHERTRACKS")) OTHER_TRACKS = atoi(getenv("OTHERTRACKS")) != 0; }      // 0: without that line's railway
     { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
     { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { FAR_CITY[1] = nullptr; FAR_LAKE_UP = -4.0; } }
     { extern bool FAR_LAND_DRAWN; if (getenv("FARLAND")) FAR_LAND_DRAWN = atoi(getenv("FARLAND")) != 0; }      // 0: without the band of far land before the lake (src/sim.cpp), as up to 0.3.48
@@ -3091,7 +3092,7 @@ int main(int argc, char** argv) {
                     e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + v[2];
                     V3 to = route_frame(rd, m_min(v[0] + 400, route_length(rd))).p - e; to.y = 0;
                     s.freeEye = e; s.freeFwd = normalize(to); s.freePitch = -0.10; s.freeVel = V3{0, 0, 0};
-                    sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
+                    sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0);
                 }
                 sim_step(0.001);
                 timespec t0; const int reps = 3;
@@ -3185,7 +3186,7 @@ int main(int argc, char** argv) {
         auto at = [&](double u) { const double ss = a[0] + (a[2] - a[0]) * u, lat = a[1] + (a[3] - a[1]) * u; const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + a[4]; return e; };
         const V3 e0 = at(0), e1 = at(1); const double dist = length(e1 - e0), dt = 1.0 / 30; V3 dir = e1 - e0; dir.y = 0; dir = normalize(dir);
         s.freeEye = e0; s.freeFwd = dir; s.freePitch = -0.1; s.freeVel = V3{0, 0, 0};
-        sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
+        sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0);
         const int base = soft_live_meshes() - sim_mesh_count();
         int frames = 0, bands = 0, sections = 0, leaks = 0; double eyeMax = 0, eyeSum = 0, stepMax = 0, mb = 0; long trisMax = 0;
         for (double d = 0; d <= dist; d += a[5] * dt, frames++) {
@@ -3221,7 +3222,7 @@ int main(int argc, char** argv) {
             double pitch = 0; { const double want = d.y / hl; double lo = -1.5, hi = 1.5; for (int k = 0; k < 50; k++) { pitch = (lo + hi) / 2; if (m_tan(pitch) < want) lo = pitch; else hi = pitch; } }      /* (its angle up, by halving: the simulator has no arc tangent) */
             s.freeEye = e; s.freeFwd = V3{d.x / hl, 0, d.z / hl}; s.freePitch = pitch; s.freeVel = V3{0, 0, 0};
             if (getenv("SPOTF_PLAIN")) world_roam(s.world, false);      /* (the buildings away from the line left as a train sees them) */
-            sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
+            sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0);
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
@@ -3489,6 +3490,16 @@ int main(int argc, char** argv) {
             if (ss > route_length(rd)) ss = route_length(rd);
             s.train.s = mv ? ps0 : ss - 400; if (psouth) s.train.dir = -1; s.camWorld = true;
             s.camEye = V3{v[0], world_ground(rd, v[0], v[1]) + v[2], v[1]}; s.camLook = V3{v[3], world_ground(rd, v[3], v[4]) + v[5], v[4]};
+            if (getenv("SPOTW_FREE")) {      /* SPOTW_FREE=1: by the free camera itself, with all that it has about it (what lies near in full, the whole of the other line's city and railway); SPOTS_RUN: after so many seconds */
+                const V3 e = s.camEye, to = s.camLook - e; sim_free_camera(ss, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy())); s.camWorld = false;
+                auto put = [&]() { s.freeEye = e; s.freeFwd = normalize(V3{to.x, 0, to.z}); s.freePitch = atan2(to.y, hypot(to.x, to.z)); s.freeVel = V3{0, 0, 0}; };
+                put(); sim_step(0.001); for (double tt = 0; tt < (getenv("SPOTS_RUN") ? atof(getenv("SPOTS_RUN")) : 0); tt += 0.1) { sim_step(0.1); put(); }
+                put(); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0); sim_step(0.001); sim_draw(W, H);
+                char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name); if (!spot_png(path, W, H)) return 1;
+                printf("%s  (the whole frame %ld triangles in %ld draws; %d sections, %.0f MB of meshes)\n", path, soft_triangles_sent(), soft_draw_calls(), s.world.loadedCount, soft_live_bytes() / 1048576.0);
+                sim_free_camera_off(); q += used; if (*q == ';') q++;
+                continue;
+            }
             world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
             if (const char* cp = getenv("CNW_PLACE")) {      /* CNW_PLACE="trip,metres[;trip,metres...]": only these trains of the C&NW's are out, each the day's trip of that number with its front so far along its course (CNWPLAN lists them); "+" before the list: the day's own trains run as well */
                 const bool also = *cp == '+'; if (also) cp++;
