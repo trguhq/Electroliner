@@ -1,6 +1,8 @@
 # 31. joulukuuta 2026
 
 * kuvakaappaus
+* täydennetty lisää kaukana näkyviä alueita
+* Riversiden huvipuisto kaukaisuudessa
 
 # 30. joulukuuta 2026
 

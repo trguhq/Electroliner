@@ -1,6 +1,8 @@
 # 31. prosince 2026
 
 * snímek obrazovky
+* doplněny další oblasti viditelné v dálce
+* zábavní park Riverside v dálce
 
 # 30. prosince 2026
 

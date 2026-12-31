@@ -1,6 +1,8 @@
 # 31 Aralık 2026
 
 * ekran görüntüsü
+* uzakta görünen başka alanlar da dolduruldu
+* uzakta Riverside lunaparkı
 
 # 30 Aralık 2026
 

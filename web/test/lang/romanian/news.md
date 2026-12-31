@@ -1,3 +1,10 @@
+# 31 decembrie 2026
+
+* captură de ecran
+* completate și alte zone vizibile în depărtare
+* parcul de distracții Riverside în depărtare
+* curse jucabile pe linia Ravenswood
+
 # 30 decembrie 2026
 
 Începând cu versiunea 0.3.44:

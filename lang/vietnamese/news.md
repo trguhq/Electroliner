@@ -1,6 +1,8 @@
 # Ngày 31 tháng 12 năm 2026
 
 * chụp màn hình
+* bổ sung thêm các khu vực nhìn thấy ở xa
+* công viên giải trí Riverside ở xa
 
 # Ngày 30 tháng 12 năm 2026
 
