@@ -234,7 +234,7 @@ static const FarCity* other_city(const SceneData& sc, const LineView& V) {
     int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.n[0] + q.n[1] + q.n[2] + q.n[3] + q.n[4] + q.n[5]) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5]}; }
     for (int k = 0; k < 3; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
     el_free(c);
-    OTHER = FarCity{cells, C, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, V.seen, V.about, true, false, ix[0], ix[1], ix[2]}; return &OTHER;
+    OTHER = FarCity{cells, C, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, V.seen, V.about, true, false, ix[0], ix[1], ix[2], V.off}; return &OTHER;
 }
 
 void line_use(int id) {
