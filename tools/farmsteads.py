@@ -93,7 +93,8 @@ NOTE = ('Farm buildings read off the period air photographs by eye, 26 December 
 def glass():
     """the florists' glasshouses among the buildings of data/found_1950.json, bay by bay: a range is so many bays side by side, their ridges along its length or, "ridge": "width", across it. Which of them stand against one another is found where they are drawn (glass_bay, src/farm.cpp)"""
     out = []; p = os.path.join(ROOT, 'data/found_1950.json')
-    for b in [b for q in json.load(open(p))['places'] for b in q['buildings'] if b['type'] == 'glass'] if os.path.exists(p) else []:
+    import districts_1950
+    for b in ([b for q in json.load(open(p))['places'] for b in q['buildings'] if b['type'] == 'glass'] if os.path.exists(p) else []) + [g['record'] for g in districts_1950.load(ROOT)['glass']]:
         l, w, way = b['length'], b['width'], b['way']
         if b.get('ridge') == 'width': l, w, way = w, l, way + 90
         n = b.get('bays') or max(1, int(round(w / 7.0))); g = math.radians(way); across = np.array([-math.sin(g), math.cos(g)])

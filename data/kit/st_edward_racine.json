@@ -1,0 +1,357 @@
+{
+ "slug": "st_edward_racine",
+ "class": "detailed",
+ "name": "St. Edward's Church and School",
+ "name_today": "Our Lady of Grace Academy (St. Edward parish)",
+ "address": "1435 Grove Avenue, at 15th Street, Racine",
+ "lat": 42.714157,
+ "lon": -87.817019,
+ "turn": 0,
+ "coord_basis": "USGS lidar of Racine County, 2017 (walls fitted on the points, within 0.1 m); OpenStreetMap way 398270466",
+ "year": 1927,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 27.25,
+ "colours": {
+  "brick": [0.535, 0.42, 0.32],
+  "belt": [0.475, 0.37, 0.28],
+  "back": [0.55, 0.475, 0.385],
+  "stone": [0.565, 0.54, 0.475],
+  "step": [0.5, 0.485, 0.445],
+  "concrete": [0.44, 0.43, 0.4],
+  "shade": [0.34, 0.315, 0.27],
+  "door": [0.23, 0.165, 0.12],
+  "panes": [0.13, 0.15, 0.17],
+  "gravel": [0.36, 0.345, 0.315]
+ },
+ "masses": [
+  {
+   "id": "school",
+   "poly": [[-11.2, -19.875], [11.75, -19.875], [11.75, -11.225], [8.9, -11.225], [8.9, 11.225], [11.75, 11.225], [11.75, 19.875], [-11.2, 19.875]],
+   "y0": 0,
+   "y1": 12.6,
+   "wall": "back",
+   "roof": {"kind": "flat", "deck": 12.0, "col": "gravel"},
+   "cornice": {"h": 0.2, "out": 0.05, "col": "stone"},
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 3.1,
+      "row": [
+       {"wall": 2.05},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 13.9}
+      ],
+      "sill": 1.05,
+      "head": 2.4,
+      "rec": 0.2,
+      "glass": "hall",
+      "wall": "brick",
+      "course": {"h": 0.24, "out": 0.04, "col": "belt"}
+     },
+     {
+      "n": 2,
+      "h": 4.0,
+      "row": [{"wall": 1.834}, {"bays": 1, "bay": 7.432, "win": 6, "w": 1.06, "gap": 0.16}, {"wall": 2.132}, {"bays": 1, "bay": 2.544, "win": 2, "w": 1.06, "gap": 0.16}, {"wall": 9.008}],
+      "sill": 0.85,
+      "head": 3.5,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "brick"
+     },
+     {"kind": "blank", "n": 1, "h": 1.5, "wall": "brick"}
+    ],
+    "1": [
+     {"kind": "blank", "n": 1, "h": 3.1, "wall": "back", "course": {"h": 0.24, "out": 0.04, "col": "belt"}},
+     {"n": 1, "h": 4.0, "row": [{"wall": 1.595}, {"bays": 1, "bay": 6.21, "win": 5, "w": 1.06, "gap": 0.16}, {"wall": 0.845}], "sill": 0.85, "head": 3.5, "rec": 0.22, "glass": "office", "wall": "back"},
+     {"kind": "blank", "n": 1, "h": 4.0, "wall": "back"},
+     {"kind": "blank", "n": 1, "h": 1.5, "wall": "back"}
+    ],
+    "3": [
+     {
+      "n": 1,
+      "h": 3.1,
+      "row": [
+       {"wall": 1.7},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 1.0},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 1.3},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.9},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 13.55}
+      ],
+      "sill": 1.05,
+      "head": 2.4,
+      "rec": 0.2,
+      "glass": "hall",
+      "wall": "back",
+      "course": {"h": 0.24, "out": 0.04, "col": "belt"}
+     },
+     {
+      "n": 2,
+      "h": 4.0,
+      "row": [{"wall": 5.88}, {"bays": 1, "bay": 1.0, "win": 1, "w": 0.9}, {"wall": 1.524}, {"bays": 1, "bay": 7.432, "win": 6, "w": 1.06, "gap": 0.16}, {"wall": 6.614}],
+      "sill": 0.85,
+      "head": 3.5,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "back"
+     },
+     {"kind": "blank", "n": 1, "h": 1.5, "wall": "back"}
+    ],
+    "5": [
+     {"kind": "blank", "n": 1, "h": 3.1, "wall": "back", "course": {"h": 0.24, "out": 0.04, "col": "belt"}},
+     {"n": 1, "h": 4.0, "row": [{"wall": 0.845}, {"bays": 1, "bay": 6.21, "win": 5, "w": 1.06, "gap": 0.16}, {"wall": 1.595}], "sill": 0.85, "head": 3.5, "rec": 0.22, "glass": "office", "wall": "back"},
+     {"kind": "blank", "n": 1, "h": 4.0, "wall": "back"},
+     {"kind": "blank", "n": 1, "h": 1.5, "wall": "back"}
+    ],
+    "6": [
+     {
+      "n": 1,
+      "h": 3.1,
+      "row": [
+       {"wall": 13.9},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.5},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 2.05}
+      ],
+      "sill": 1.05,
+      "head": 2.4,
+      "rec": 0.2,
+      "glass": "hall",
+      "wall": "brick",
+      "course": {"h": 0.24, "out": 0.04, "col": "belt"}
+     },
+     {
+      "n": 2,
+      "h": 4.0,
+      "row": [{"wall": 9.008}, {"bays": 1, "bay": 2.544, "win": 2, "w": 1.06, "gap": 0.16}, {"wall": 2.132}, {"bays": 1, "bay": 7.432, "win": 6, "w": 1.06, "gap": 0.16}, {"wall": 1.834}],
+      "sill": 0.85,
+      "head": 3.5,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "brick"
+     },
+     {"kind": "blank", "n": 1, "h": 1.5, "wall": "brick"}
+    ],
+    "7": [
+     {
+      "n": 1,
+      "h": 3.1,
+      "row": [
+       {"wall": 1.975},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.75},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.95},
+       {"wall": 15.1},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.95},
+       {"wall": 0.75},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 0.52},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 1.975}
+      ],
+      "sill": 1.05,
+      "head": 2.4,
+      "rec": 0.2,
+      "glass": "hall",
+      "wall": "brick",
+      "course": {"h": 0.24, "out": 0.04, "col": "belt"}
+     },
+     {
+      "n": 2,
+      "h": 4.0,
+      "row": [
+       {"wall": 1.774},
+       {"bays": 1, "bay": 7.432, "win": 6, "w": 1.06, "gap": 0.16},
+       {"wall": 3.387},
+       {"bays": 1, "bay": 2.544, "win": 2, "w": 1.06, "gap": 0.16},
+       {"wall": 9.476},
+       {"bays": 1, "bay": 2.544, "win": 2, "w": 1.06, "gap": 0.16},
+       {"wall": 3.387},
+       {"bays": 1, "bay": 7.432, "win": 6, "w": 1.06, "gap": 0.16},
+       {"wall": 1.774}
+      ],
+      "sill": 0.85,
+      "head": 3.5,
+      "rec": 0.22,
+      "glass": "office",
+      "wall": "brick"
+     },
+     {"kind": "blank", "n": 1, "h": 1.5, "wall": "brick"}
+    ],
+    "2": [{"kind": "blank", "n": 1, "h": 3.1, "course": {"h": 0.24, "out": 0.04, "col": "belt"}}],
+    "4": [{"kind": "blank", "n": 1, "h": 3.1, "course": {"h": 0.24, "out": 0.04, "col": "belt"}}]
+   }
+  },
+  {
+   "id": "front_bay",
+   "rect": [-11.9, -3.6, -10.9, 3.6],
+   "y0": 0,
+   "y1": 13.4,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 12.6, "col": "gravel"},
+   "cornice": {"h": 0.22, "out": 0.06, "col": "stone"},
+   "faces": {
+    "W": [
+     {"kind": "blank", "n": 1, "h": 3.1},
+     {"kind": "blank", "n": 1, "h": 5.0},
+     {"n": 1, "h": 3.4, "row": [{"wall": 1.9}, {"bays": 1, "bay": 3.4, "win": 3, "w": 0.98, "gap": 0.16}, {"wall": 1.9}], "sill": 0.45, "head": 2.45, "rec": 0.22, "glass": "office", "wall": "brick"}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 3.1}]
+   }
+  },
+  {
+   "id": "south_porch",
+   "rect": [-3.4, 19.825, 1.4, 21.125],
+   "y0": 0,
+   "y1": 5.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 4.7, "col": "gravel"},
+   "cornice": {"h": 0.22, "out": 0.06, "col": "stone"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.1}]}
+  },
+  {
+   "id": "north_porch",
+   "rect": [-3.4, -21.125, 1.4, -19.825],
+   "y0": 0,
+   "y1": 5.0,
+   "wall": "brick",
+   "roof": {"kind": "flat", "deck": 4.7, "col": "gravel"},
+   "cornice": {"h": 0.22, "out": 0.06, "col": "stone"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 3.1}]}
+  },
+  {"id": "boiler_room", "rect": [8.85, -12.0, 19.0, -0.13], "y0": 0, "y1": 1.95, "wall": "concrete", "roof": {"kind": "flat", "deck": 1.75, "col": "gravel"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 1.0}]}},
+  {
+   "id": "side_room",
+   "rect": [11.7, -16.6, 14.6, -11.95],
+   "y0": 0,
+   "y1": 3.5,
+   "wall": "back",
+   "roof": {"kind": "flat", "deck": 3.3, "col": "gravel"},
+   "cornice": {"h": 0.15, "out": 0.05, "col": "stone"},
+   "faces": {
+    "E": [{"n": 1, "h": 3.2, "row": [{"wall": 1.75}, {"bays": 1, "bay": 1.1, "win": 1, "w": 0.95}, {"wall": 1.8}], "sill": 1.15, "head": 2.5, "rec": 0.15, "glass": "dark", "wall": "back"}],
+    "*": [{"kind": "blank", "n": 1, "h": 2.0}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "panel", "on": ["front_bay", "W"], "s0": 1.65, "s1": 5.55, "y0": 3.0, "y1": 7.0, "out": 0.22, "col": "stone"},
+  {"k": "panel", "on": ["front_bay", "W"], "s0": 1.4, "s1": 5.8, "y0": 6.75, "y1": 7.2, "out": 0.36, "col": "stone"},
+  {"k": "panel", "on": ["front_bay", "W"], "s0": 2.3, "s1": 4.9, "y0": 7.2, "y1": 7.75, "out": 0.2, "col": "stone"},
+  {"k": "box", "rect": [-12.16, -1.35, -12.1, 1.35], "y0": 3.02, "y1": 6.3, "col": "shade"},
+  {"k": "box", "rect": [-12.2, -1.2, -12.12, -0.04], "y0": 3.02, "y1": 5.2, "col": "door"},
+  {"k": "box", "rect": [-12.2, 0.04, -12.12, 1.2], "y0": 3.02, "y1": 5.2, "col": "door"},
+  {"k": "box", "rect": [-12.2, -1.2, -12.12, 1.2], "y0": 5.4, "y1": 6.15, "col": "panes"},
+  {"k": "panel", "on": ["front_bay", "W"], "s0": 1.85, "s1": 5.35, "y0": 8.25, "y1": 8.5, "out": 0.14, "col": "stone"},
+  {"k": "box", "rect": [-11.98, -2.6, -11.35, -2.0], "y0": 13.4, "y1": 14.0, "col": "stone"},
+  {"k": "box", "rect": [-11.98, 2.0, -11.35, 2.6], "y0": 13.4, "y1": 14.0, "col": "stone"},
+  {"k": "box", "rect": [-11.95, -0.95, -11.4, 0.95], "y0": 13.4, "y1": 14.45, "col": "stone"},
+  {"k": "box", "rect": [-11.93, -0.4, -11.42, 0.4], "y0": 14.45, "y1": 14.85, "col": "stone"},
+  {"k": "box", "rect": [-15.1, -2.5, -11.9, 2.3], "y0": 0, "y1": 3.0, "col": "step"},
+  {"k": "box", "rect": [-14.6, -3.06, -11.9, -2.5], "y0": 0, "y1": 2.657, "col": "step"},
+  {"k": "box", "rect": [-14.6, -3.62, -11.9, -3.06], "y0": 0, "y1": 2.314, "col": "step"},
+  {"k": "box", "rect": [-14.6, -4.18, -11.9, -3.62], "y0": 0, "y1": 1.971, "col": "step"},
+  {"k": "box", "rect": [-14.6, -4.74, -11.9, -4.18], "y0": 0, "y1": 1.628, "col": "step"},
+  {"k": "box", "rect": [-14.6, -5.3, -11.9, -4.74], "y0": 0, "y1": 1.285, "col": "step"},
+  {"k": "box", "rect": [-14.6, -5.86, -11.9, -5.3], "y0": 0, "y1": 0.942, "col": "step"},
+  {"k": "box", "rect": [-14.6, -6.42, -11.9, -5.86], "y0": 0, "y1": 0.599, "col": "step"},
+  {"k": "box", "rect": [-15.15, -3.38, -14.2, -2.42], "y0": 0, "y1": 4.05, "col": "stone"},
+  {"k": "box", "rect": [-15.15, -6.45, -14.2, -5.49], "y0": 0, "y1": 2.5, "col": "stone"},
+  {"k": "box", "rect": [-15.05, -5.97, -14.7, -2.9], "y0": 0, "y1": 2.3, "col": "stone"},
+  {"k": "urn", "x": -14.68, "z": -2.9, "y": 4.05, "h": 1.1, "col": "stone"},
+  {"k": "urn", "x": -14.68, "z": -5.97, "y": 2.5, "h": 1.1, "col": "stone"},
+  {"k": "box", "rect": [-14.6, 2.3, -11.9, 2.907], "y0": 0, "y1": 2.657, "col": "step"},
+  {"k": "box", "rect": [-14.6, 2.907, -11.9, 3.514], "y0": 0, "y1": 2.314, "col": "step"},
+  {"k": "box", "rect": [-14.6, 3.514, -11.9, 4.121], "y0": 0, "y1": 1.971, "col": "step"},
+  {"k": "box", "rect": [-14.6, 4.121, -11.9, 4.729], "y0": 0, "y1": 1.628, "col": "step"},
+  {"k": "box", "rect": [-14.6, 4.729, -11.9, 5.336], "y0": 0, "y1": 1.285, "col": "step"},
+  {"k": "box", "rect": [-14.6, 5.336, -11.9, 5.943], "y0": 0, "y1": 0.942, "col": "step"},
+  {"k": "box", "rect": [-14.6, 5.943, -11.9, 6.55], "y0": 0, "y1": 0.599, "col": "step"},
+  {"k": "box", "rect": [-15.15, 2.22, -14.2, 3.18], "y0": 0, "y1": 4.05, "col": "stone"},
+  {"k": "box", "rect": [-15.15, 5.62, -14.2, 6.58], "y0": 0, "y1": 2.5, "col": "stone"},
+  {"k": "box", "rect": [-15.05, 2.7, -14.7, 6.1], "y0": 0, "y1": 2.3, "col": "stone"},
+  {"k": "urn", "x": -14.68, "z": 2.7, "y": 4.05, "h": 1.1, "col": "stone"},
+  {"k": "urn", "x": -14.68, "z": 6.1, "y": 2.5, "h": 1.1, "col": "stone"},
+  {"k": "box", "rect": [-15.05, -2.2, -14.7, 2.0], "y0": 3.0, "y1": 3.95, "col": "stone"},
+  {"k": "panel", "on": ["south_porch", "S"], "s0": 0.95, "s1": 3.85, "y0": 0, "y1": 3.75, "out": 0.16, "col": "stone"},
+  {"k": "arch", "on": ["south_porch", "S"], "s": 2.4, "w": 2.0, "y0": 0.02, "y1": 3.2, "form": "flat", "deep": 0.4, "col": "stone", "fill": "door"},
+  {"k": "panel", "on": ["north_porch", "N"], "s0": 0.95, "s1": 3.85, "y0": 0, "y1": 3.75, "out": 0.16, "col": "stone"},
+  {"k": "arch", "on": ["north_porch", "N"], "s": 2.4, "w": 2.0, "y0": 0.02, "y1": 3.2, "form": "flat", "deep": 0.4, "col": "stone", "fill": "door"},
+  {"k": "box", "rect": [-2.3, 21.125, 0.3, 21.625], "y0": 0, "y1": 0.3, "col": "step"},
+  {"k": "box", "rect": [-2.3, -21.625, 0.3, -21.125], "y0": 0, "y1": 0.3, "col": "step"},
+  {"k": "stack", "x": 9.1, "z": -5.95, "y0": 0, "y1": 27.25, "d0": 2.75, "d1": 2.46, "col": "back", "square": true, "smoke": "none"},
+  {"k": "box", "rect": [10.2, -3.6, 13.6, -1.6], "y0": 1.75, "y1": 2.1, "col": "gravel"},
+  {"k": "box", "rect": [10.2, -10.6, 13.6, -8.6], "y0": 1.75, "y1": 2.1, "col": "gravel"}
+ ],
+ "description": "Parish school of 1927 with the church in its high basement: two storeys of class rooms in tan brick with stone copings, broad rows of six windows, and in the middle of the front a stone doorway to which two flights of steps climb from left and right between pedestals with urns. Behind it, towards the tracks, two short wings of paler brick, a sunken boiler room and a square chimney of 27 metres. Mass was said in the basement until the church next door was opened in October 1953.",
+ "sources": [
+  "https://catholicherald.org/catholic-herald/st-edward-parish-celebrates-centennial/ (school of 1927 with the church in its basement; the present church dedicated on 18 October 1953, an addition to the school three years after it; a class photograph of 1940 on the front stairs)",
+  "1933 fire insurance map of Racine: https://gis.cityofracine.org/arcgis/rest/services/Sanborn/Sanborn_1933/ImageServer (plan, 'St. Edward's R.C. Church & School', boiler room, the two end porches)",
+  "City of Racine air photographs of 2003, 2007, 2010, 2013, 2019 and 2022: https://gis.cityofracine.org/arcgis/rest/services/Aerial (each leans another way and shows another wall: the windows were counted on them)",
+  "USGS lidar, Racine County 2017 (usgs-lidar-public, USGS_LPC_WI_Racine_2017_LAS_2019)",
+  "Air photograph of 1956 (UW-Madison Robinson Map Library, WHAIFinder)"
+ ],
+ "measured": [
+  "plan 23.0 x 39.8 m with wings, front bay, porches, stairs; roof 12.0, parapet 12.6, front bay 13.4 to 14.85, porch 5.0, landing 3.0, boiler room 1.9, chimney 27.25 m over the walk (lidar)",
+  "windows: front six, two, (three over the door), two, six on both floors; south and north two and six, their western part bare; back six and one, wings five on the first floor only (air photographs of 2003 to 2022)",
+  "storeys of 4.0 m over a basement of 3.1 m: window sills and heads on the front of 2003, the chimney and the parapet as measures (within about 0.3 m)"
+ ],
+ "estimated": [
+  "basement windows on the front: seven a side (dark patches on the photograph of 2003, one window on the photograph of 1940)",
+  "the stone doorway's height, the pedestals' height (photograph of 1940, lidar)",
+  "colours: tan face brick, paler brick behind, a little sooted"
+ ],
+ "assumed": [
+  "the north porch like the south one (it is on the fire map; the passage of 1953 took its place)",
+  "the south wing's five windows (the addition of 1956 covers them) like the north wing's",
+  "basement windows on the south, north and east sides",
+  "the little room at the north-east corner as on the fire map of 1933: 3.5 m high; by 1956 a larger shed stood there",
+  "the double doors"
+ ],
+ "since_1950": "the church to the north (dedicated 18 October 1953) and the passage to it, the two-storey addition at the south-east corner (1956), the larger shed at the north-east corner, white panels in the windows' heads",
+ "later": [398270463, 398270467],
+ "seen": "the back: wings, chimney and boiler room, 23 to 30 m west of the nearest track, all the way past; the south and north ends in coming and going",
+ "special": [
+  "the large church of St. Edward at 1401 Grove Avenue is NOT there in June 1950: it was dedicated on 18 October 1953 (seen on the photograph of 1956). One building, one file",
+  "the open ground north of it was a school yard then",
+  "no smoke: a school's chimney"
+ ]
+}

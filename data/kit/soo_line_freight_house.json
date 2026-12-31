@@ -1,0 +1,61 @@
+{
+ "slug": "soo_line_freight_house",
+ "class": "detailed",
+ "part_of": "milwaukee_road_freight_houses",
+ "name": "Soo Line Freight House No. 2",
+ "name_today": "gone (1960s)",
+ "address": "west side of N Plankinton Avenue, north of the Menomonee River, Milwaukee",
+ "lat": 43.033554,
+ "lon": -87.913046,
+ "turn": -21.7,
+ "coord_basis": "Milwaukee County's air photograph of 1951, turned square to the building",
+ "year": null,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 10,
+ "later": [519835007],
+ "colours": {"brick": [0.5, 0.42, 0.33], "front": [0.66, 0.63, 0.56], "trim": [0.48, 0.45, 0.4], "tar": [0.31, 0.31, 0.31], "tar2": [0.4, 0.4, 0.39], "planks": [0.5, 0.46, 0.4]},
+ "masses": [
+  {"id": "house", "rect": [-61, 3, 54.4, 17.3], "y0": 0, "y1": 6.5, "wall": "brick", "roof": {"kind": "gable", "ridge": "x", "top": 10, "over": 0.3, "col": "tar"}, "faces": {"N": [{"kind": "garage", "n": 1, "h": 6.4, "sill": 1.2, "head": 4.4, "row": [{"bays": 12, "win": 1, "w": 3.6}]}], "S": [{"kind": "garage", "n": 1, "h": 6.4, "sill": 1.2, "head": 4.4, "row": [{"bays": 12, "win": 1, "w": 3.6}]}], "*": [{"kind": "blank", "n": 1, "h": 6.4}]}},
+  {"id": "office", "rect": [54.3, 2.7, 66.4, 17.8], "y0": 0, "y1": 9.8, "wall": "front", "roof": {"kind": "flat", "deck": 9.2, "col": "tar2"}, "cornice": {"h": 0.6, "out": 0.3, "col": "trim"}, "faces": {"E": [{"kind": "blank", "n": 1, "h": 0.9}, {"n": 2, "h": 4.2, "sill": 1.1, "head": 3.1, "glass": "office", "rec": 0.15, "row": [{"bays": 6, "win": 1, "w": 1.05}]}], "N": [{"kind": "blank", "n": 1, "h": 0.9}, {"n": 2, "h": 4.2, "sill": 1.1, "head": 3.1, "glass": "office", "rec": 0.15, "row": [{"bays": 4, "win": 1, "w": 1.05}]}], "S": "=N", "W": [{"kind": "blank", "n": 1, "h": 9.7}]}},
+  {"id": "dock_canopy", "rect": [-57, 17.3, 24, 20.4], "y0": 4, "y1": 4.25, "wall": "trim", "roof": {"kind": "shed", "low": "S", "top": 4.9, "over": 0, "col": "tar2"}, "faces": {}}
+ ],
+ "things": [
+  {"k": "box", "rect": [-61, 17.3, 30, 20], "y0": 0, "y1": 1.2, "col": "planks"},
+  {"k": "box", "rect": [-61, 1.7, 50, 3], "y0": 0, "y1": 1.2, "col": "planks"},
+  {"k": "box", "rect": [-56.8, 19.7, -56.55, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-48.75, 19.7, -48.5, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-40.7, 19.7, -40.45, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-32.65, 19.7, -32.4, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-24.6, 19.7, -24.35, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-16.55, 19.7, -16.3, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-8.5, 19.7, -8.25, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [-0.45, 19.7, -0.2, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [7.6, 19.7, 7.85, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [15.65, 19.7, 15.9, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"},
+  {"k": "box", "rect": [23.7, 19.7, 23.95, 19.95], "y0": 1.2, "y1": 4.05, "col": "trim"}
+ ],
+ "description": "The Soo Line's freight house, a long brick shed under a low dark gable, 115 m from its dock end to the two-storey office on Plankinton Avenue; it stands slantwise to the streets, along the curve of the tracks it was built for.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County's air photograph of 1951: outline, ridge, office, the shadow of its west gable)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (fire map of 1910: M. St. P. & S. S. M. R.R. Freight House No. 2, brick, its office, the narrow platform on the track side)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639, /634 and /832 (Milwaukee Public Library, about 1960: both sides, the canopy on the south, the office front with six windows in a row)"
+ ],
+ "measured": [
+  "outline (1951, 0.5 m)",
+  "eaves 6.5 m and ridge 10 m by the shadow of the west gable; the office 3.3 m over the eaves by its shadow on the roof"
+ ],
+ "estimated": [
+  "six windows to a floor on the office front",
+  "the canopy on the south side, 81 m long"
+ ],
+ "assumed": [
+  "doors, one every 9.6 m on both sides, as in the freight houses on the river",
+  "the canopy's height and posts"
+ ],
+ "since_1950": "everything on the ground",
+ "seen": "from the viaduct's north end, 350 m off: the west gable and the roof",
+ "special": [
+  "it stood across the yard tracks the game draws today; with the yard's smaller outline of missing.json it is clear of them"
+ ]
+}

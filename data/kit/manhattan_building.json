@@ -1,0 +1,571 @@
+{
+ "slug": "manhattan_building",
+ "class": "detailed",
+ "name": "Manhattan Building",
+ "name_today": "Manhattan Building (flats)",
+ "address": "431 South Dearborn Street, through to Plymouth Court",
+ "lat": 41.876069,
+ "lon": -87.62898,
+ "turn": 0.95,
+ "coord_basis": "OpenStreetMap way 73636095, the middle of today's outline; fronts from squared photographs, roofs from the lidar surface",
+ "year": 1891,
+ "demolished": null,
+ "storeys": 16,
+ "height_m": 58.6,
+ "colours": {"brick": [0.395, 0.285, 0.23], "smooth": [0.43, 0.32, 0.255], "ornament": [0.275, 0.21, 0.17], "granite": [0.42, 0.41, 0.385], "iron": [0.21, 0.205, 0.2], "tile": [0.42, 0.265, 0.21], "common": [0.33, 0.24, 0.2], "bowl": [0.46, 0.365, 0.285], "letters": [0.62, 0.48, 0.3]},
+ "masses": [
+  {"id": "centre", "rect": [-10.1, -17.84, 10.1, 17.73], "y0": 0, "y1": 58.55, "wall": "brick", "roof": {"kind": "flat", "deck": 58.1}, "cornice": {"h": 1.5, "out": 0.55, "col": "brick"},
+   "faces": {
+     "W": [
+       {"kind": "shops", "n": 1, "h": 3.9, "row": [{"wall": 1.0}, {"bays": 2, "bay": 4.1, "win": 1, "pier": 0.7}, {"bays": 3, "bay": 5.12, "win": 1, "pier": 0.8}, {"bays": 2, "bay": 4.2, "win": 1, "pier": 0.7}, {"wall": 2.61}], "door": [3], "sill": 0.5, "head": 3.7, "wall": "iron"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "iron", "course": {"h": 0.2, "out": 0.12, "col": "granite"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 1.74}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.77}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.08}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 0.97}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.93}], "sill": 0.12, "head": 2.5, "rec": 0.3, "glass": "office", "wall": "granite"},
+       {"n": 1, "h": 3.74, "row": [{"wall": 1.74}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.77}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.08}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 0.97}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.93}], "sill": 0.15, "head": 2.2, "rec": 0.3, "glass": "office", "wall": "granite", "course": {"h": 0.35, "out": 0.25, "col": "smooth"}},
+       {"n": 1, "h": 3.32, "row": [{"wall": 10.6}, {"bays": 1, "bay": 4.0, "win": 3, "w": 1.1, "gap": 0.35}, {"wall": 1.14}, {"bays": 1, "bay": 4.0, "win": 3, "w": 1.1, "gap": 0.35}, {"wall": 1.03}, {"bays": 1, "bay": 4.0, "win": 3, "w": 1.1, "gap": 0.35}, {"wall": 10.8}], "sill": 0.05, "head": 2.45, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "brick", "course": {"h": 0.28, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 3.44, "row": [{"wall": 1.74}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.93}], "sill": 0.12, "head": 2.4, "rec": 0.22, "glass": "office", "wall": "brick", "course": {"h": 0.4, "out": 0.28, "col": "smooth"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 1.74}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.93}], "sill": 0.12, "head": 2.25, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"n": 1, "h": 3.44, "row": [{"wall": 1.74}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.93}], "sill": 0.12, "head": 2.4, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"n": 1, "h": 2.84, "row": [{"wall": 1.74}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.77}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.08}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 0.97}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.93}], "sill": 0.12, "head": 2.2, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "brick", "course": {"h": 0.9, "out": 0.5, "col": "ornament"}},
+       {"n": 2, "h": 3.36, "row": [{"wall": 1.76}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.1}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.83}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.16}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.05}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.85}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.09}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.95}], "sill": 0.05, "head": 2.3, "rec": 0.25, "glass": "office", "wall": "brick", "span": "ornament"},
+       {"n": 1, "h": 3.5, "row": [{"wall": 1.76}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.1}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.83}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.16}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.05}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.85}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.09}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.95}], "sill": 0.1, "head": 2.35, "rec": 0.25, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.25, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 2.75, "row": [{"wall": 1.77}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.11}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.87}, {"bays": 1, "bay": 3.91, "win": 3, "w": 1.05, "gap": 0.38}, {"wall": 1.23}, {"bays": 1, "bay": 3.91, "win": 3, "w": 1.05, "gap": 0.38}, {"wall": 1.12}, {"bays": 1, "bay": 3.91, "win": 3, "w": 1.05, "gap": 0.38}, {"wall": 1.89}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.1}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.95}], "sill": 0.15, "head": 2.1, "rec": 0.22, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.15, "col": "smooth"}},
+       {"kind": "blank", "n": 1, "h": 2.28, "wall": "brick"}
+     ],
+     "E": [
+       {"kind": "shops", "n": 1, "h": 3.9, "row": [{"wall": 2.61}, {"bays": 2, "bay": 4.2, "win": 1, "pier": 0.7}, {"bays": 3, "bay": 5.12, "win": 1, "pier": 0.8}, {"bays": 2, "bay": 4.1, "win": 1, "pier": 0.7}, {"wall": 1.0}], "door": [], "sill": 0.5, "head": 3.7, "wall": "iron"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "iron", "course": {"h": 0.2, "out": 0.12, "col": "granite"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.79}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 0.97}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.08}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.77}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.12, "head": 2.5, "rec": 0.3, "glass": "office", "wall": "granite"},
+       {"n": 1, "h": 3.74, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.79}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 0.97}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.08}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.77}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.15, "head": 2.2, "rec": 0.3, "glass": "office", "wall": "granite", "course": {"h": 0.35, "out": 0.25, "col": "smooth"}},
+       {"n": 1, "h": 3.32, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.05, "head": 2.45, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"n": 4, "h": 3.4425, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.12, "head": 2.5, "rec": 0.22, "glass": "office", "wall": "brick", "course": {"h": 0.28, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 3.44, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.12, "head": 2.4, "rec": 0.22, "glass": "office", "wall": "brick", "course": {"h": 0.4, "out": 0.28, "col": "smooth"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.12, "head": 2.25, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"n": 1, "h": 3.44, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 17.79}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.12, "head": 2.4, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"n": 1, "h": 2.84, "row": [{"wall": 1.93}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.05}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.79}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 0.97}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.08}, {"bays": 1, "bay": 4.06, "win": 2, "w": 1.88, "gap": 0.3}, {"wall": 1.77}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.06}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.74}], "sill": 0.12, "head": 2.2, "rec": 0.22, "glass": "office", "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 0.9, "wall": "brick", "course": {"h": 0.9, "out": 0.5, "col": "ornament"}},
+       {"n": 2, "h": 3.36, "row": [{"wall": 1.95}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.09}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.85}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.05}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.16}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.83}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.1}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.76}], "sill": 0.05, "head": 2.3, "rec": 0.25, "glass": "office", "wall": "brick", "span": "ornament"},
+       {"n": 1, "h": 3.5, "row": [{"wall": 1.95}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.09}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.85}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.05}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.16}, {"bays": 1, "bay": 3.98, "win": 3, "w": 0.92, "gap": 0.61}, {"wall": 1.83}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.1}, {"bays": 1, "bay": 2.96, "win": 2, "w": 1.15, "gap": 0.66}, {"wall": 1.76}], "sill": 0.1, "head": 2.35, "rec": 0.25, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.25, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 2.75, "row": [{"wall": 1.96}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.1}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.89}, {"bays": 1, "bay": 3.91, "win": 3, "w": 1.05, "gap": 0.38}, {"wall": 1.12}, {"bays": 1, "bay": 3.91, "win": 3, "w": 1.05, "gap": 0.38}, {"wall": 1.23}, {"bays": 1, "bay": 3.91, "win": 3, "w": 1.05, "gap": 0.38}, {"wall": 1.87}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.11}, {"bays": 1, "bay": 2.95, "win": 3, "w": 0.75, "gap": 0.35}, {"wall": 1.77}], "sill": 0.15, "head": 2.1, "rec": 0.22, "glass": "office", "wall": "brick", "course": {"h": 0.25, "out": 0.15, "col": "smooth"}},
+       {"kind": "blank", "n": 1, "h": 2.28, "wall": "brick"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 36.12, "wall": "common"},
+       {"n": 6, "h": 3.47, "row": [{"wall": 2.28}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 2.85}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 5.0}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 2.95}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 2.52}], "sill": 0.2, "head": 2.62, "rec": 0.2, "glass": "office", "wall": "tile"},
+       {"kind": "blank", "n": 1, "h": 1.61, "wall": "brick"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 36.12, "wall": "common"},
+       {"n": 6, "h": 3.47, "row": [{"wall": 2.53}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 2.95}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 5.0}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 2.85}, {"bays": 1, "bay": 1.15, "win": 1, "w": 1.15}, {"wall": 2.27}], "sill": 0.2, "head": 2.62, "rec": 0.2, "glass": "office", "wall": "tile"},
+       {"kind": "blank", "n": 1, "h": 1.61, "wall": "brick"}
+     ]
+   }},
+  {"id": "wing_north", "rect": [-10.1, -22.5, 10.1, -17.84], "y0": 0, "y1": 37.05, "wall": "brick", "roof": {"kind": "flat", "deck": 36.45},
+   "faces": {
+     "W": [
+       {"kind": "shops", "n": 1, "h": 3.9, "row": [{"wall": 0.4}, {"bays": 1, "win": 1, "pier": 0.5}, {"wall": 0.2}], "door": [], "sill": 0.5, "head": 3.7, "wall": "iron"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "iron", "course": {"h": 0.2, "out": 0.12, "col": "granite"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 1.1}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 0.56}], "sill": 0.12, "head": 2.5, "rec": 0.3, "glass": "office", "wall": "granite"},
+       {"n": 1, "h": 3.74, "row": [{"wall": 1.1}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 0.56}], "sill": 0.15, "head": 2.2, "rec": 0.3, "glass": "office", "wall": "granite", "course": {"h": 0.35, "out": 0.25, "col": "smooth"}},
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "brick", "course": {"h": 0.28, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 3.44, "row": [{"wall": 1.02}, {"bays": 1, "bay": 3.16, "win": 3, "w": 0.72, "gap": 0.5}, {"wall": 0.48}], "sill": 0.12, "head": 2.05, "rec": 0.22, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.4, "out": 0.28, "col": "smooth"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 1.1}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 0.56}], "sill": 0.12, "head": 2.25, "rec": 0.22, "glass": "office", "wall": "brick"}
+     ],
+     "E": [
+       {"kind": "shops", "n": 1, "h": 3.9, "row": [{"wall": 0.2}, {"bays": 1, "win": 1, "pier": 0.5}, {"wall": 0.4}], "door": [], "sill": 0.5, "head": 3.7, "wall": "iron"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "iron", "course": {"h": 0.2, "out": 0.12, "col": "granite"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.56}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.1}], "sill": 0.12, "head": 2.5, "rec": 0.3, "glass": "office", "wall": "granite"},
+       {"n": 1, "h": 3.74, "row": [{"wall": 0.56}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.1}], "sill": 0.15, "head": 2.2, "rec": 0.3, "glass": "office", "wall": "granite", "course": {"h": 0.35, "out": 0.25, "col": "smooth"}},
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "brick", "course": {"h": 0.28, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 3.44, "row": [{"wall": 0.48}, {"bays": 1, "bay": 3.16, "win": 3, "w": 0.72, "gap": 0.5}, {"wall": 1.02}], "sill": 0.12, "head": 2.05, "rec": 0.22, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.4, "out": 0.28, "col": "smooth"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 0.56}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.1}], "sill": 0.12, "head": 2.25, "rec": 0.22, "glass": "office", "wall": "brick"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 37.05, "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 37.05, "wall": "common"}
+     ]
+   }},
+  {"id": "wing_south", "rect": [-10.1, 17.73, 10.1, 22.75], "y0": 0, "y1": 37.05, "wall": "brick", "roof": {"kind": "flat", "deck": 36.45},
+   "faces": {
+     "W": [
+       {"kind": "shops", "n": 1, "h": 3.9, "row": [{"wall": 0.4}, {"bays": 1, "win": 1, "pier": 0.5}, {"wall": 0.4}], "door": [], "sill": 0.5, "head": 3.7, "wall": "iron"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "iron", "course": {"h": 0.2, "out": 0.12, "col": "granite"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.27}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.75}], "sill": 0.12, "head": 2.5, "rec": 0.3, "glass": "office", "wall": "granite"},
+       {"n": 1, "h": 3.74, "row": [{"wall": 0.27}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.75}], "sill": 0.15, "head": 2.2, "rec": 0.3, "glass": "office", "wall": "granite", "course": {"h": 0.35, "out": 0.25, "col": "smooth"}},
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "brick", "course": {"h": 0.28, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 3.44, "row": [{"wall": 0.19}, {"bays": 1, "bay": 3.16, "win": 3, "w": 0.72, "gap": 0.5}, {"wall": 1.67}], "sill": 0.12, "head": 2.05, "rec": 0.22, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.4, "out": 0.28, "col": "smooth"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 0.27}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 1.75}], "sill": 0.12, "head": 2.25, "rec": 0.22, "glass": "office", "wall": "brick"}
+     ],
+     "E": [
+       {"kind": "shops", "n": 1, "h": 3.9, "row": [{"wall": 0.4}, {"bays": 1, "win": 1, "pier": 0.5}, {"wall": 0.4}], "door": [], "sill": 0.5, "head": 3.7, "wall": "iron"},
+       {"kind": "blank", "n": 1, "h": 1.0, "wall": "iron", "course": {"h": 0.2, "out": 0.12, "col": "granite"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 1.75}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 0.27}], "sill": 0.12, "head": 2.5, "rec": 0.3, "glass": "office", "wall": "granite"},
+       {"n": 1, "h": 3.74, "row": [{"wall": 1.75}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 0.27}], "sill": 0.15, "head": 2.2, "rec": 0.3, "glass": "office", "wall": "granite", "course": {"h": 0.35, "out": 0.25, "col": "smooth"}},
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "brick"},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "brick", "course": {"h": 0.28, "out": 0.18, "col": "smooth"}},
+       {"n": 1, "h": 3.44, "row": [{"wall": 1.67}, {"bays": 1, "bay": 3.16, "win": 3, "w": 0.72, "gap": 0.5}, {"wall": 0.19}], "sill": 0.12, "head": 2.05, "rec": 0.22, "glass": "office", "wall": "brick", "arch": "round", "course": {"h": 0.4, "out": 0.28, "col": "smooth"}},
+       {"n": 1, "h": 3.35, "row": [{"wall": 1.75}, {"bays": 1, "bay": 3.0, "win": 2, "w": 1.35, "gap": 0.3}, {"wall": 0.27}], "sill": 0.12, "head": 2.25, "rec": 0.22, "glass": "office", "wall": "brick"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 31.0, "wall": "common"},
+       {"kind": "blank", "n": 1, "h": 6.05, "wall": "tile"}
+     ],
+     "N": [
+       {"kind": "blank", "n": 1, "h": 37.05, "wall": "common"}
+     ]
+   }},
+  {"id": "round_1", "poly": [[-9.8, -21.4], [-10.1, -21.4], [-10.238, -21.286], [-10.895, -19.94], [-10.895, -19.66], [-10.238, -18.314], [-10.1, -18.2], [-9.8, -18.2]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.16, "col": "smooth", "faces": ["1", "2", "3", "4", "5"]},
+   "faces": {
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "4": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "bowl_1_1", "poly": [[-9.2, -21.42], [-10.1, -21.42], [-10.756, -20.635], [-10.756, -18.965], [-10.1, -18.18], [-9.2, -18.18]], "y0": 11.88, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "bowl_1_2", "poly": [[-9.2, -21.25], [-10.1, -21.25], [-10.632, -20.532], [-10.632, -19.068], [-10.1, -18.35], [-9.2, -18.35]], "y0": 11.55, "y1": 11.88, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.83}},
+  {"id": "bowl_1_3", "poly": [[-9.2, -20.95], [-10.1, -20.95], [-10.469, -20.367], [-10.469, -19.233], [-10.1, -18.65], [-9.2, -18.65]], "y0": 11.22, "y1": 11.55, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.5}},
+  {"id": "bowl_1_4", "poly": [[-9.2, -20.55], [-10.1, -20.55], [-10.289, -20.159], [-10.289, -19.441], [-10.1, -19.05], [-9.2, -19.05]], "y0": 10.95, "y1": 11.22, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.17}},
+  {"id": "round_2", "poly": [[-9.8, -16.2], [-10.1, -16.2], [-10.238, -16.086], [-10.895, -14.74], [-10.895, -14.46], [-10.238, -13.114], [-10.1, -13.0], [-9.8, -13.0]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.16, "col": "smooth", "faces": ["1", "2", "3", "4", "5"]},
+   "faces": {
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "4": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "bowl_2_1", "poly": [[-9.2, -16.22], [-10.1, -16.22], [-10.756, -15.435], [-10.756, -13.765], [-10.1, -12.98], [-9.2, -12.98]], "y0": 11.88, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "bowl_2_2", "poly": [[-9.2, -16.05], [-10.1, -16.05], [-10.632, -15.332], [-10.632, -13.868], [-10.1, -13.15], [-9.2, -13.15]], "y0": 11.55, "y1": 11.88, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.83}},
+  {"id": "bowl_2_3", "poly": [[-9.2, -15.75], [-10.1, -15.75], [-10.469, -15.167], [-10.469, -14.033], [-10.1, -13.45], [-9.2, -13.45]], "y0": 11.22, "y1": 11.55, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.5}},
+  {"id": "bowl_2_4", "poly": [[-9.2, -15.35], [-10.1, -15.35], [-10.289, -14.959], [-10.289, -14.241], [-10.1, -13.85], [-9.2, -13.85]], "y0": 10.95, "y1": 11.22, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.17}},
+  {"id": "round_3", "poly": [[-9.8, -12.14], [-10.1, -12.14], [-10.238, -12.026], [-10.895, -10.68], [-10.895, -10.4], [-10.238, -9.054], [-10.1, -8.94], [-9.8, -8.94]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.16, "col": "smooth", "faces": ["1", "2", "3", "4", "5"]},
+   "faces": {
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "4": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "bowl_3_1", "poly": [[-9.2, -12.16], [-10.1, -12.16], [-10.756, -11.375], [-10.756, -9.705], [-10.1, -8.92], [-9.2, -8.92]], "y0": 11.88, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "bowl_3_2", "poly": [[-9.2, -11.99], [-10.1, -11.99], [-10.632, -11.272], [-10.632, -9.808], [-10.1, -9.09], [-9.2, -9.09]], "y0": 11.55, "y1": 11.88, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.83}},
+  {"id": "bowl_3_3", "poly": [[-9.2, -11.69], [-10.1, -11.69], [-10.469, -11.107], [-10.469, -9.973], [-10.1, -9.39], [-9.2, -9.39]], "y0": 11.22, "y1": 11.55, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.5}},
+  {"id": "bowl_3_4", "poly": [[-9.2, -11.29], [-10.1, -11.29], [-10.289, -10.899], [-10.289, -10.181], [-10.1, -9.79], [-9.2, -9.79]], "y0": 10.95, "y1": 11.22, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.17}},
+  {"id": "round_7", "poly": [[-9.8, 8.65], [-10.1, 8.65], [-10.238, 8.764], [-10.895, 10.11], [-10.895, 10.39], [-10.238, 11.736], [-10.1, 11.85], [-9.8, 11.85]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.16, "col": "smooth", "faces": ["1", "2", "3", "4", "5"]},
+   "faces": {
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "4": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "bowl_7_1", "poly": [[-9.2, 8.63], [-10.1, 8.63], [-10.756, 9.415], [-10.756, 11.085], [-10.1, 11.87], [-9.2, 11.87]], "y0": 11.88, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "bowl_7_2", "poly": [[-9.2, 8.8], [-10.1, 8.8], [-10.632, 9.518], [-10.632, 10.982], [-10.1, 11.7], [-9.2, 11.7]], "y0": 11.55, "y1": 11.88, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.83}},
+  {"id": "bowl_7_3", "poly": [[-9.2, 9.1], [-10.1, 9.1], [-10.469, 9.683], [-10.469, 10.817], [-10.1, 11.4], [-9.2, 11.4]], "y0": 11.22, "y1": 11.55, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.5}},
+  {"id": "bowl_7_4", "poly": [[-9.2, 9.5], [-10.1, 9.5], [-10.289, 9.891], [-10.289, 10.609], [-10.1, 11.0], [-9.2, 11.0]], "y0": 10.95, "y1": 11.22, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.17}},
+  {"id": "round_8", "poly": [[-9.8, 12.7], [-10.1, 12.7], [-10.238, 12.814], [-10.895, 14.16], [-10.895, 14.44], [-10.238, 15.786], [-10.1, 15.9], [-9.8, 15.9]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.16, "col": "smooth", "faces": ["1", "2", "3", "4", "5"]},
+   "faces": {
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "4": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "bowl_8_1", "poly": [[-9.2, 12.68], [-10.1, 12.68], [-10.756, 13.465], [-10.756, 15.135], [-10.1, 15.92], [-9.2, 15.92]], "y0": 11.88, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "bowl_8_2", "poly": [[-9.2, 12.85], [-10.1, 12.85], [-10.632, 13.568], [-10.632, 15.032], [-10.1, 15.75], [-9.2, 15.75]], "y0": 11.55, "y1": 11.88, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.83}},
+  {"id": "bowl_8_3", "poly": [[-9.2, 13.15], [-10.1, 13.15], [-10.469, 13.733], [-10.469, 14.867], [-10.1, 15.45], [-9.2, 15.45]], "y0": 11.22, "y1": 11.55, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.5}},
+  {"id": "bowl_8_4", "poly": [[-9.2, 13.55], [-10.1, 13.55], [-10.289, 13.941], [-10.289, 14.659], [-10.1, 15.05], [-9.2, 15.05]], "y0": 10.95, "y1": 11.22, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.17}},
+  {"id": "round_9", "poly": [[-9.8, 17.9], [-10.1, 17.9], [-10.238, 18.014], [-10.895, 19.36], [-10.895, 19.64], [-10.238, 20.986], [-10.1, 21.1], [-9.8, 21.1]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.16, "col": "smooth", "faces": ["1", "2", "3", "4", "5"]},
+   "faces": {
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "4": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.36}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 3.32, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 13.77, "wall": "smooth", "course": {"h": 0.8, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "bowl_9_1", "poly": [[-9.2, 17.88], [-10.1, 17.88], [-10.756, 18.665], [-10.756, 20.335], [-10.1, 21.12], [-9.2, 21.12]], "y0": 11.88, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "bowl_9_2", "poly": [[-9.2, 18.05], [-10.1, 18.05], [-10.632, 18.768], [-10.632, 20.232], [-10.1, 20.95], [-9.2, 20.95]], "y0": 11.55, "y1": 11.88, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.83}},
+  {"id": "bowl_9_3", "poly": [[-9.2, 18.35], [-10.1, 18.35], [-10.469, 18.933], [-10.469, 20.067], [-10.1, 20.65], [-9.2, 20.65]], "y0": 11.22, "y1": 11.55, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.5}},
+  {"id": "bowl_9_4", "poly": [[-9.2, 18.75], [-10.1, 18.75], [-10.289, 19.141], [-10.289, 19.859], [-10.1, 20.25], [-9.2, 20.25]], "y0": 10.95, "y1": 11.22, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.17}},
+  {"id": "west_4", "poly": [[-9.8, -7.32], [-10.1, -7.32], [-10.9, -6.24], [-10.9, -4.24], [-10.1, -3.16], [-9.8, -3.16]], "y0": 15.0, "y1": 40.2, "wall": "smooth", "roof": {"kind": "flat", "deck": 40.15, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "west_5", "poly": [[-9.8, -2.18], [-10.1, -2.18], [-10.9, -1.1], [-10.9, 0.9], [-10.1, 1.98], [-9.8, 1.98]], "y0": 15.0, "y1": 40.2, "wall": "smooth", "roof": {"kind": "flat", "deck": 40.15, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "west_6", "poly": [[-9.8, 2.85], [-10.1, 2.85], [-10.9, 3.93], [-10.9, 5.93], [-10.1, 7.01], [-9.8, 7.01]], "y0": 15.0, "y1": 40.2, "wall": "smooth", "roof": {"kind": "flat", "deck": 40.15, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 0.56, "wall": "ornament"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "east_4", "poly": [[9.8, -3.16], [10.1, -3.16], [10.9, -4.24], [10.9, -6.24], [10.1, -7.32], [9.8, -7.32]], "y0": 12.24, "y1": 40.2, "wall": "smooth", "roof": {"kind": "flat", "deck": 40.15, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "east_4_foot1", "poly": [[9.8, -3.19], [10.1, -3.19], [10.88, -4.24], [10.88, -6.24], [10.1, -7.29], [9.8, -7.29]], "y0": 11.8, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "east_4_foot2", "poly": [[9.8, -3.54], [10.1, -3.54], [10.65, -4.42], [10.65, -6.06], [10.1, -6.94], [9.8, -6.94]], "y0": 11.4, "y1": 11.8, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.75}},
+  {"id": "east_4_foot3", "poly": [[9.8, -4.04], [10.1, -4.04], [10.4, -4.69], [10.4, -5.79], [10.1, -6.44], [9.8, -6.44]], "y0": 11.0, "y1": 11.4, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.35}},
+  {"id": "east_5", "poly": [[9.8, 1.98], [10.1, 1.98], [10.9, 0.9], [10.9, -1.1], [10.1, -2.18], [9.8, -2.18]], "y0": 12.24, "y1": 40.2, "wall": "smooth", "roof": {"kind": "flat", "deck": 40.15, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "east_5_foot1", "poly": [[9.8, 1.95], [10.1, 1.95], [10.88, 0.9], [10.88, -1.1], [10.1, -2.15], [9.8, -2.15]], "y0": 11.8, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "east_5_foot2", "poly": [[9.8, 1.6], [10.1, 1.6], [10.65, 0.72], [10.65, -0.92], [10.1, -1.8], [9.8, -1.8]], "y0": 11.4, "y1": 11.8, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.75}},
+  {"id": "east_5_foot3", "poly": [[9.8, 1.1], [10.1, 1.1], [10.4, 0.45], [10.4, -0.65], [10.1, -1.3], [9.8, -1.3]], "y0": 11.0, "y1": 11.4, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.35}},
+  {"id": "east_6", "poly": [[9.8, 7.01], [10.1, 7.01], [10.9, 5.93], [10.9, 3.93], [10.1, 2.85], [9.8, 2.85]], "y0": 12.24, "y1": 40.2, "wall": "smooth", "roof": {"kind": "flat", "deck": 40.15, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}},
+       {"n": 3, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.55, "out": 0.07, "col": "ornament"}},
+       {"kind": "blank", "n": 1, "h": 0.543, "wall": "ornament", "course": {"h": 0.27, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "east_6_foot1", "poly": [[9.8, 6.98], [10.1, 6.98], [10.88, 5.93], [10.88, 3.93], [10.1, 2.88], [9.8, 2.88]], "y0": 11.8, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "east_6_foot2", "poly": [[9.8, 6.63], [10.1, 6.63], [10.65, 5.75], [10.65, 4.11], [10.1, 3.23], [9.8, 3.23]], "y0": 11.4, "y1": 11.8, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.75}},
+  {"id": "east_6_foot3", "poly": [[9.8, 6.13], [10.1, 6.13], [10.4, 5.48], [10.4, 4.38], [10.1, 3.73], [9.8, 3.73]], "y0": 11.0, "y1": 11.4, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.35}},
+  {"id": "east_1", "poly": [[9.8, -17.82], [10.1, -17.82], [10.9, -18.9], [10.9, -20.9], [10.1, -21.98], [9.8, -21.98]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "east_1_foot1", "poly": [[9.8, -17.85], [10.1, -17.85], [10.88, -18.9], [10.88, -20.9], [10.1, -21.95], [9.8, -21.95]], "y0": 11.8, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "east_1_foot2", "poly": [[9.8, -18.2], [10.1, -18.2], [10.65, -19.08], [10.65, -20.72], [10.1, -21.6], [9.8, -21.6]], "y0": 11.4, "y1": 11.8, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.75}},
+  {"id": "east_1_foot3", "poly": [[9.8, -18.7], [10.1, -18.7], [10.4, -19.35], [10.4, -20.45], [10.1, -21.1], [9.8, -21.1]], "y0": 11.0, "y1": 11.4, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.35}},
+  {"id": "east_9", "poly": [[9.8, 21.58], [10.1, 21.58], [10.9, 20.5], [10.9, 18.5], [10.1, 17.42], [9.8, 17.42]], "y0": 12.24, "y1": 29.6, "wall": "smooth", "roof": {"kind": "flat", "deck": 29.55, "col": "smooth"}, "cornice": {"h": 0.27, "out": 0.18, "col": "smooth", "faces": ["1", "2", "3"]},
+   "faces": {
+     "1": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}}
+     ],
+     "2": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 1.7}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}}
+     ],
+     "3": [
+       {"n": 1, "h": 3.32, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.05, "head": 2.45, "rec": 0.16, "glass": "office", "wall": "smooth"},
+       {"n": 4, "h": 3.4425, "row": [{"bays": 1, "win": 1, "w": 0.92}], "sill": 0.12, "head": 2.5, "rec": 0.16, "glass": "office", "wall": "smooth", "course": {"h": 0.75, "out": 0.07, "col": "ornament"}}
+     ]
+   }},
+  {"id": "east_9_foot1", "poly": [[9.8, 21.55], [10.1, 21.55], [10.88, 20.5], [10.88, 18.5], [10.1, 17.45], [9.8, 17.45]], "y0": 11.8, "y1": 12.24, "wall": "bowl", "roof": {"kind": "flat", "deck": 12.19}},
+  {"id": "east_9_foot2", "poly": [[9.8, 21.2], [10.1, 21.2], [10.65, 20.32], [10.65, 18.68], [10.1, 17.8], [9.8, 17.8]], "y0": 11.4, "y1": 11.8, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.75}},
+  {"id": "east_9_foot3", "poly": [[9.8, 20.7], [10.1, 20.7], [10.4, 20.05], [10.4, 18.95], [10.1, 18.3], [9.8, 18.3]], "y0": 11.0, "y1": 11.4, "wall": "bowl", "roof": {"kind": "flat", "deck": 11.35}},
+  {"id": "lift_house", "rect": [-4.4, -7.6, 4.2, 9.9], "y0": 57.6, "y1": 60.5, "wall": "common", "roof": {"kind": "hip", "top": 62.1, "ridge": "z", "col": "tar", "over": 0}}
+ ],
+ "things": [
+  {"k": "panel", "on": ["centre", "W"], "s0": 0, "s1": 1.65, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 4.75, "s1": 5.65, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 8.7, "s1": 10.5, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 14.65, "s1": 15.75, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 19.75, "s1": 20.85, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 24.85, "s1": 26.7, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 29.8, "s1": 30.75, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 33.95, "s1": 35.57, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 33.92, "s1": 35.57, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 29.92, "s1": 30.82, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 25.07, "s1": 26.87, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 19.82, "s1": 20.92, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 14.72, "s1": 15.82, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 8.87, "s1": 10.72, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 4.82, "s1": 5.77, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "E"], "s0": 0.0, "s1": 1.62, "y0": 40.9, "y1": 42.0, "out": 0.13, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "N"], "s0": 0, "s1": 1.3, "y0": 37.05, "y1": 56.0, "out": 0.12, "col": "brick"},
+  {"k": "panel", "on": ["centre", "N"], "s0": 0, "s1": 1.3, "y0": 42.4, "y1": 43.3, "out": 0.5, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "N"], "s0": 0, "s1": 1.3, "y0": 40.9, "y1": 42.0, "out": 0.2, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "N"], "s0": 18.9, "s1": 20.2, "y0": 37.05, "y1": 56.0, "out": 0.12, "col": "brick"},
+  {"k": "panel", "on": ["centre", "N"], "s0": 18.9, "s1": 20.2, "y0": 42.4, "y1": 43.3, "out": 0.5, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "N"], "s0": 18.9, "s1": 20.2, "y0": 40.9, "y1": 42.0, "out": 0.2, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "S"], "s0": 0, "s1": 1.3, "y0": 37.05, "y1": 56.0, "out": 0.12, "col": "brick"},
+  {"k": "panel", "on": ["centre", "S"], "s0": 0, "s1": 1.3, "y0": 42.4, "y1": 43.3, "out": 0.5, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "S"], "s0": 0, "s1": 1.3, "y0": 40.9, "y1": 42.0, "out": 0.2, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "S"], "s0": 18.9, "s1": 20.2, "y0": 37.05, "y1": 56.0, "out": 0.12, "col": "brick"},
+  {"k": "panel", "on": ["centre", "S"], "s0": 18.9, "s1": 20.2, "y0": 42.4, "y1": 43.3, "out": 0.5, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "S"], "s0": 18.9, "s1": 20.2, "y0": 40.9, "y1": 42.0, "out": 0.2, "col": "ornament"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 11.51, "s1": 11.73, "y0": 12.24, "y1": 12.7, "out": 0.17, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 11.51, "s1": 11.73, "y0": 12.7, "y1": 13.16, "out": 0.29, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 11.51, "s1": 11.73, "y0": 13.16, "y1": 13.62, "out": 0.41, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 11.51, "s1": 11.73, "y0": 13.62, "y1": 14.08, "out": 0.54, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 11.51, "s1": 11.73, "y0": 14.08, "y1": 14.54, "out": 0.66, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 11.51, "s1": 11.73, "y0": 14.54, "y1": 15.0, "out": 0.78, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 13.47, "s1": 13.69, "y0": 12.24, "y1": 12.7, "out": 0.17, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 13.47, "s1": 13.69, "y0": 12.7, "y1": 13.16, "out": 0.29, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 13.47, "s1": 13.69, "y0": 13.16, "y1": 13.62, "out": 0.41, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 13.47, "s1": 13.69, "y0": 13.62, "y1": 14.08, "out": 0.54, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 13.47, "s1": 13.69, "y0": 14.08, "y1": 14.54, "out": 0.66, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 13.47, "s1": 13.69, "y0": 14.54, "y1": 15.0, "out": 0.78, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 16.65, "s1": 16.87, "y0": 12.24, "y1": 12.7, "out": 0.17, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 16.65, "s1": 16.87, "y0": 12.7, "y1": 13.16, "out": 0.29, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 16.65, "s1": 16.87, "y0": 13.16, "y1": 13.62, "out": 0.41, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 16.65, "s1": 16.87, "y0": 13.62, "y1": 14.08, "out": 0.54, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 16.65, "s1": 16.87, "y0": 14.08, "y1": 14.54, "out": 0.66, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 16.65, "s1": 16.87, "y0": 14.54, "y1": 15.0, "out": 0.78, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 18.61, "s1": 18.83, "y0": 12.24, "y1": 12.7, "out": 0.17, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 18.61, "s1": 18.83, "y0": 12.7, "y1": 13.16, "out": 0.29, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 18.61, "s1": 18.83, "y0": 13.16, "y1": 13.62, "out": 0.41, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 18.61, "s1": 18.83, "y0": 13.62, "y1": 14.08, "out": 0.54, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 18.61, "s1": 18.83, "y0": 14.08, "y1": 14.54, "out": 0.66, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 18.61, "s1": 18.83, "y0": 14.54, "y1": 15.0, "out": 0.78, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 21.68, "s1": 21.9, "y0": 12.24, "y1": 12.7, "out": 0.17, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 21.68, "s1": 21.9, "y0": 12.7, "y1": 13.16, "out": 0.29, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 21.68, "s1": 21.9, "y0": 13.16, "y1": 13.62, "out": 0.41, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 21.68, "s1": 21.9, "y0": 13.62, "y1": 14.08, "out": 0.54, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 21.68, "s1": 21.9, "y0": 14.08, "y1": 14.54, "out": 0.66, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 21.68, "s1": 21.9, "y0": 14.54, "y1": 15.0, "out": 0.78, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 23.64, "s1": 23.86, "y0": 12.24, "y1": 12.7, "out": 0.17, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 23.64, "s1": 23.86, "y0": 12.7, "y1": 13.16, "out": 0.29, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 23.64, "s1": 23.86, "y0": 13.16, "y1": 13.62, "out": 0.41, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 23.64, "s1": 23.86, "y0": 13.62, "y1": 14.08, "out": 0.54, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 23.64, "s1": 23.86, "y0": 14.08, "y1": 14.54, "out": 0.66, "col": "smooth"},
+  {"k": "panel", "on": ["centre", "W"], "s0": 23.64, "s1": 23.86, "y0": 14.54, "y1": 15.0, "out": 0.78, "col": "smooth"},
+  {"k": "sign", "text": "MANHATTAN", "on": ["centre", "W"], "s": 17.74, "y": 4.05, "h": 0.6, "w": 3.6, "col": "letters", "lit": "no", "form": "wall"}
+ ],
+ "description": "William Le Baron Jenney's sixteen storeys of 1889-91, called the first building of that height in the world and carried wholly on a metal frame. The middle stands seven storeys above two nine-storey wings, and bay windows of every sort run up the front: round ones over carved bowls, canted ones on leaning struts. Grey rock-faced granite below, brown brick and dark leafy terra cotta above.",
+ "sources": [
+  "https://www.flickr.com/photos/23566764@N04/42479663535 (Dearborn Street front, squared with a fitted camera: storeys, bays, levels)",
+  "https://www.flickr.com/photos/23566764@N04/42479663645 (the same front and the north wall from a raised place, solved together with the first)",
+  "https://www.flickr.com/photos/52209513@N03/54370204684 (south wall, and the Plymouth Court front in shadow: brightened and squared, five canted bay windows)",
+  "https://www.flickr.com/photos/145229933@N08/50930480002 and https://www.flickr.com/photos/45923298@N00/49455417026 (both fronts from the south-west)",
+  "https://www.flickr.com/photos/83515714@N00/5980727007 (iron ground floor)",
+  "https://www.flickr.com/photos/34352063@N05/55672824476 (1964: north part, how dark it was, ground floor refaced by then)",
+  "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/ManhattanBuilding.pdf (nine bays, seven of them sixteen storeys; bay windows from the 4th to the 8th and the 5th to the 11th storey; east front like the west with less ornament; glazed tile on the side walls)",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/SouthLoopPrintingDistNrNom_text.pdf (Congress Street widened in the late 1940s)",
+  "OpenStreetMap way 73636095 (outline)",
+  "Illinois State Geological Survey, lidar surface and bare ground IL_Cook_DSM_2022, IL_Cook_DTM_2022"
+ ],
+ "measured": [
+  "cornice of the middle 58.55 m over the sidewalk, wings 37.05 m, roof house 61.3 to 62.1 m (lidar, squared pictures)",
+  "20.2 by 45.25 m, the middle 35.6 m long (map, lidar)",
+  "16 storeys, the wings 10: window sills at 5.0, 8.6, 12.2, then every 3.44 m to 32.9, at 36.2, 39.7, 43.3, 46.6, 50.1 and 53.6 m (two photographs solved together, to 0.1 m)",
+  "Dearborn Street: nine bays; six round bay windows (4th to 8th storey), three canted ones (5th to 11th); pairs in the flat wall; two or three windows a bay in the 13th to 15th storeys, arched at the top; three small ones in the 16th",
+  "side walls over the wings: four windows a storey",
+  "Plymouth Court: canted bay windows in the wings (4th to 8th storey) and the three middle bays (4th to 11th), pairs in the four between"
+ ],
+ "estimated": [
+  "bay windows stand out 0.8 m (from their displacement between the two pictures)",
+  "window widths on Plymouth Court as on Dearborn Street"
+ ],
+ "assumed": [
+  "the iron ground floor with the name on its girder, as built and as restored (it was refaced at some time before 1964)",
+  "the south neighbour already razed for the widening of Congress Street (late 1940s): party wall bare",
+  "colours under the soot of 1950"
+ ],
+ "since_1950": "flats since 1982; cooling tower and plant on the roof",
+ "later": [
+  147078400,
+  256804525,
+  1268612583,
+  1268612564,
+  28292694,
+  143671308,
+  1268612579
+ ],
+ "seen": "the north wall and the cornices over the Plymouth and Old Colony Buildings' roofs, and the Dearborn Street front aslant, from the track on Van Buren Street",
+ "special": [
+  "a side wall's windows stand in light quoined frames, left out",
+  "small carved faces under the canted bays, rosettes between the brackets of the top cornice: plain here",
+  "the struts under the west bays are free leaning posts; drawn as brackets in six steps"
+ ]
+}

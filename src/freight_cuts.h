@@ -13,7 +13,7 @@ static const SideCut SIDE_CUTS[] = {
     {-14368.70f, -32373.41f, -14370.06f, -32333.43f, "c0c0c0c0", 2, 3},      // pettibone_yard_1950, caboose_track
     {-6010.75f, -120.06f, -6001.49f, -81.14f, "b0b0a0r0h2g2f1b0b1b3h2b0t0g2b5", 4, 9},      // oakton_interchange_1950, interchange_lead
     {-5983.84f, -25.55f, -5993.09f, -64.46f, "b0b2b4h0g0t1b7f1", 1, 4},      // oakton_interchange_1950, interchange_2
-    {-11850.05f, -76739.91f, -11848.31f, -76699.95f, "b1b1a2r1g3f0b1b3b5h3b1t1b7", 3, 8},      // racine_interchange_1950, interchange_north
+    {-11853.74f, -76739.86f, -11853.44f, -76699.87f, "b1b1a2r1g3f0b1b3b5h3b1t1b7", 3, 8},      // racine_interchange_1950, interchange_north
     {-11855.37f, -76313.75f, -11854.90f, -76273.75f, "h0h1h3h4h2", 1, 3},      // racine_interchange_1950, luedke_coal
     {-11853.62f, -76099.11f, -11853.38f, -76059.12f, "h1g0h3g1", 0, 2},      // racine_interchange_1950, waylite_block
     {-7946.95f, -8660.58f, -7965.04f, -8696.25f, "f0f1g0g1b3f2b5g2", 1, 3},      // northfield_team_yard_1950, team_4
@@ -40,6 +40,43 @@ static const SideCut SIDE_CUTS[] = {
     {-14320.12f, -37282.12f, -14320.59f, -37242.12f, "b0b1b3t0f1b5", 0, 2},      // edison_court_yard_1950, ec_yard_2
     {-14289.87f, -37869.80f, -14289.41f, -37909.80f, "b0b1b3b5b7r0", 1, 2},      // edison_court_yard_1950, ec_team_east
     {-14274.60f, -48203.30f, -14271.25f, -48163.44f, "f0f1b3f2b5", 1, 2},      // zion_tracks_1950, zion_lumber
+    {-20210.92f, -112668.94f, -20170.92f, -112668.93f, "b0b1b2b3b5b6g0g1h0h1r0t0", 4, 12},      // valley_1951, Milwaukee Road, yard lead and fourth through track
+    {-20412.80f, -112720.19f, -20375.99f, -112735.86f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 2, 6},      // valley_1951, Milwaukee Road, team track 1
+    {-20452.91f, -112703.12f, -20416.11f, -112718.78f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 1, 2},      // valley_1951, Milwaukee Road, team track 1
+    {-20439.73f, -112703.43f, -20402.80f, -112718.79f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 3, 10},      // valley_1951, Milwaukee Road, team track 2
+    {-20334.66f, -112739.43f, -20298.12f, -112754.84f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 1, 2},      // valley_1951, Milwaukee Road, team track 3
+    {-20421.57f, -112695.48f, -20384.72f, -112711.02f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 3, 9},      // valley_1951, Milwaukee Road, team track 4
+    {-20351.71f, -112719.60f, -20314.99f, -112735.45f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 1, 4},      // valley_1951, Milwaukee Road, team track 5
+    {-20348.59f, -112713.85f, -20311.76f, -112729.46f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 1, 4},      // valley_1951, Milwaukee Road, team track 6
+    {-20380.65f, -112695.18f, -20343.77f, -112710.67f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 2, 7},      // valley_1951, Milwaukee Road, team track 7
+    {-20373.08f, -112691.59f, -20336.18f, -112707.04f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 2, 6},      // valley_1951, Milwaukee Road, team track 8
+    {-20352.99f, -112690.85f, -20316.39f, -112706.98f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 1, 2},      // valley_1951, Milwaukee Road, team track 9
+    {-20360.18f, -112678.73f, -20323.10f, -112693.69f, "b0b1b2b3b4b5b6b7b8b9r0r1a0", 2, 5},      // valley_1951, Milwaukee Road, team track 10
+    {-19932.18f, -112707.80f, -19972.18f, -112707.80f, "b0b1b2b3b4b5b6b7b8b9a0a1", 8, 23},      // valley_1951, Milwaukee Road, house lead and first house track
+    {-19931.32f, -112704.01f, -19971.32f, -112704.01f, "b0b1b2b3b4b5b6b7b8b9a0a1", 6, 17},      // valley_1951, Milwaukee Road, second house track
+    {-19931.51f, -112700.01f, -19971.51f, -112700.01f, "b0b1b2b3b4b5b6b7b8b9a0a1", 6, 19},      // valley_1951, Milwaukee Road, third house track
+    {-19931.74f, -112695.60f, -19971.74f, -112695.60f, "b0b1b2b3b4b5b6b7b8b9a0a1", 5, 15},      // valley_1951, Milwaukee Road, fourth house track
+    {-19931.97f, -112691.81f, -19971.97f, -112691.81f, "b0b1b2b3b4b5b6b7b8b9a0a1", 5, 16},      // valley_1951, Milwaukee Road, fifth house track
+    {-20020.09f, -112682.24f, -19980.09f, -112682.24f, "b0b1b2b3b5b6g0g1h0h1r0t0", 1, 4},      // valley_1951, Milwaukee Road, first through track
+    {-20194.58f, -112674.20f, -20154.58f, -112674.21f, "b0b1b2b3b5b6g0g1h0h1r0t0", 4, 13},      // valley_1951, Milwaukee Road, third through track
+    {-20048.10f, -112664.97f, -20008.11f, -112665.37f, "b0b1b2b3b5b6g0g1h0h1r0t0", 1, 2},      // valley_1951, Milwaukee Road, fifth through track
+    {-20252.76f, -112661.19f, -20212.76f, -112661.18f, "b0b1b2b3b5b6g0g1h0h1r0t0", 3, 8},      // valley_1951, Milwaukee Road, sixth through track
+    {-20287.47f, -112657.40f, -20327.47f, -112657.40f, "b0b1b2b3b5b6g0g1h0h1r0t0", 3, 9},      // valley_1951, Milwaukee Road, seventh through track
+    {-20217.57f, -112653.17f, -20177.57f, -112653.15f, "b0b1b2b3b5b6g0g1h0h1r0t0", 3, 8},      // valley_1951, Milwaukee Road, eighth through track
+    {-20351.97f, -112653.25f, -20311.97f, -112653.21f, "b0b1b2b3b5b6g0g1h0h1r0t0", 1, 2},      // valley_1951, Milwaukee Road, eighth through track
+    {-20611.36f, -112629.03f, -20571.62f, -112624.97f, "g0g1g2f0f1h2b4", 2, 5},      // valley_1951, Milwaukee Road, south lead and quay track
+    {-20641.21f, -112658.32f, -20601.31f, -112655.56f, "b0b1b2b3b5b6g0g1h0h1r0t0", 5, 14},      // valley_1951, Milwaukee Road, ninth through track
+    {-20144.73f, -112641.21f, -20104.73f, -112641.20f, "b0b1b2b3b5b6g0g1h0h1r0t0", 1, 2},      // valley_1951, Milwaukee Road, tenth through track
+    {-20636.93f, -112648.71f, -20597.02f, -112645.99f, "b0b1b2b3b5b6g0g1h0h1r0t0", 1, 4},      // valley_1951, Milwaukee Road, tenth through track
+    {-20632.96f, -112641.83f, -20593.24f, -112637.21f, "g0g1g2f0f1h2b4", 2, 6},      // valley_1951, Milwaukee Road, short track by the lumber yard
+    {-19896.78f, -112254.54f, -19889.61f, -112293.75f, "b0b2b4b7g0g2h0h1h2r1t1", 4, 11},      // valley_1951, Milwaukee Road, Reed Street yard, east lead and sixth track
+    {-20250.75f, -111989.13f, -20210.85f, -111991.93f, "b0b2b4b7g0g2h0h1h2r1t1", 3, 9},      // valley_1951, Milwaukee Road, Reed Street yard, east lead and sixth track
+    {-19968.33f, -112240.10f, -19968.67f, -112280.10f, "b0b2b4b7g0g2h0h1h2r1t1", 3, 8},      // valley_1951, Milwaukee Road, Reed Street yard, west lead and first track
+    {-20150.80f, -112008.25f, -20111.97f, -112017.68f, "b0b2b4b7g0g2h0h1h2r1t1", 1, 4},      // valley_1951, Milwaukee Road, Reed Street yard, west lead and first track
+    {-19950.10f, -112357.31f, -19950.10f, -112397.31f, "b0b2b4b7g0g2h0h1h2r1t1", 3, 9},      // valley_1951, Milwaukee Road, Reed Street yard, second track
+    {-19933.38f, -112264.11f, -19933.39f, -112304.11f, "b0b2b4b7g0g2h0h1h2r1t1", 5, 15},      // valley_1951, Milwaukee Road, Reed Street yard, third track
+    {-19917.80f, -112291.39f, -19917.74f, -112331.39f, "b0b2b4b7g0g2h0h1h2r1t1", 2, 7},      // valley_1951, Milwaukee Road, Reed Street yard, fourth track
+    {-19900.08f, -112291.42f, -19899.38f, -112331.41f, "b0b2b4b7g0g2h0h1h2r1t1", 3, 9},      // valley_1951, Milwaukee Road, Reed Street yard, fifth track
     {0, 0, 0, 0, "", 0, 0}
 };
-static const int NSIDE_CUTS = 38;
+static const int NSIDE_CUTS = 75;

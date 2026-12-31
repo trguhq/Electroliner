@@ -1,0 +1,524 @@
+{
+ "slug": "insurance_exchange_building",
+ "class": "detailed",
+ "name": "Insurance Exchange Building",
+ "name_today": "175 West Jackson",
+ "address": "175 West Jackson Boulevard, the block between Wells Street, Van Buren Street and Financial Place (Sherman Street)",
+ "lat": 41.877494,
+ "lon": -87.633207,
+ "turn": 0.8,
+ "coord_basis": "OpenStreetMap way 64888073, today's outline (corners as the map has them); bays and levels from squared photographs, roofs from the lidar surface",
+ "year": 1912,
+ "demolished": null,
+ "storeys": 21,
+ "height_m": 83.0,
+ "colours": {"glaze": [0.715, 0.705, 0.67], "terra": [0.68, 0.665, 0.615], "carved": [0.585, 0.57, 0.515], "metal": [0.225, 0.255, 0.23], "court": [0.63, 0.62, 0.585]},
+ "masses": [
+  {"id": "foot", "poly": [[-30.6, -59.8], [-24.33, -59.842], [-24.33, -59.042], [23.55, -59.359], [23.55, -60.159], [29.8, -60.2], [29.847, -53.65], [29.047, -53.65], [29.392, -5.77], [30.192, -5.77], [30.245, 1.64], [29.445, 1.64], [29.805, 51.66], [30.605, 51.66], [30.65, 57.9], [28.75, 60.28], [23.17, 60.28], [23.17, 59.48], [-21.69, 59.48], [-29.09, 51.66], [-29.408, 1.64], [-30.208, 1.64], [-30.256, -5.77], [-29.456, -5.77], [-29.761, -53.65], [-30.561, -53.65]], "y0": 0, "y1": 9.05, "wall": "terra", "roof": {"kind": "none"},
+   "faces": {
+     "0": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 2.03}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.64}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.58}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.19}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "terra"}
+     ],
+     "2": [
+       {"kind": "shops", "n": 1, "h": 4.3, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 1, "pier": 1.3}, {"wall": -0.8}], "door": [4, 5, 6], "sill": 0.55, "head": 3.75, "wall": "metal"},
+       {"n": 1, "h": 4.75, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 3, "w": 0.95, "gap": 0.14}, {"wall": -0.8}], "sill": 2.35, "head": 4.55, "wall": "metal", "rec": 0.12, "glass": "office"}
+     ],
+     "3": "=1",
+     "4": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 1.64}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 2.01}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.19}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.56}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "5": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 2.31}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.64}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.86}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.19}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "6": "=1",
+     "7": [
+       {"kind": "shops", "n": 1, "h": 4.3, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 1, "pier": 1.3}, {"wall": -0.8}], "door": [2], "sill": 0.55, "head": 3.75, "wall": "metal", "piers": {"out": 0.75, "w": 1.25, "col": "terra"}},
+       {"n": 1, "h": 4.75, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 3, "w": 0.95, "gap": 0.14}, {"wall": -0.8}], "sill": 2.35, "head": 4.55, "wall": "metal", "rec": 0.12, "glass": "office", "piers": {"out": 0.75, "w": 1.25, "col": "terra"}}
+     ],
+     "8": "=1",
+     "9": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 2.44}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 2.37}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.99}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.92}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "10": "=1",
+     "11": [
+       {"kind": "shops", "n": 1, "h": 4.3, "row": [{"wall": -0.8}, {"bays": 10, "bay": 5.162, "win": 1, "pier": 1.7}, {"wall": -0.8}], "door": [6], "sill": 0.55, "head": 3.75, "wall": "metal", "piers": {"out": 0.75, "w": 1.6, "col": "terra"}},
+       {"n": 1, "h": 4.75, "row": [{"wall": -0.8}, {"bays": 10, "bay": 5.162, "win": 3, "w": 0.95, "gap": 0.14}, {"wall": -0.8}], "sill": 2.35, "head": 4.55, "wall": "metal", "rec": 0.12, "glass": "office", "piers": {"out": 0.75, "w": 1.6, "col": "terra"}}
+     ],
+     "12": "=1",
+     "13": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 1.8}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.84}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.35}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.39}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "14": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 0.448}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 0.448}], "door": [0], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 0.998}, {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05}, {"wall": 0.998}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "15": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 1.65}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.33}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.2}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 1.88}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "16": "=1",
+     "17": [
+       {"kind": "shops", "n": 1, "h": 4.3, "row": [{"wall": -0.8}, {"bays": 9, "bay": 5.162, "win": 1, "pier": 1.7}, {"wall": -0.8}], "door": [4], "sill": 0.55, "head": 3.75, "wall": "metal", "piers": {"out": 0.75, "w": 1.6, "col": "terra"}},
+       {"n": 1, "h": 4.75, "row": [{"wall": -0.8}, {"bays": 9, "bay": 5.162, "win": 3, "w": 0.95, "gap": 0.14}, {"wall": -0.8}], "sill": 2.35, "head": 4.55, "wall": "metal", "rec": 0.12, "glass": "office", "piers": {"out": 0.75, "w": 1.6, "col": "terra"}}
+     ],
+     "18": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "court"}
+     ],
+     "19": [
+       {"kind": "shops", "n": 1, "h": 4.3, "row": [{"wall": -0.8}, {"bays": 10, "bay": 5.162, "win": 1, "pier": 1.7}, {"wall": -0.8}], "door": [3], "sill": 0.55, "head": 3.75, "wall": "metal", "piers": {"out": 0.75, "w": 1.6, "col": "terra"}},
+       {"n": 1, "h": 4.75, "row": [{"wall": -0.8}, {"bays": 10, "bay": 5.162, "win": 3, "w": 0.95, "gap": 0.14}, {"wall": -0.8}], "sill": 2.35, "head": 4.55, "wall": "metal", "rec": 0.12, "glass": "office", "piers": {"out": 0.75, "w": 1.6, "col": "terra"}}
+     ],
+     "20": "=1",
+     "21": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 2.37}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 2.44}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.92}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.99}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "22": "=1",
+     "23": [
+       {"kind": "shops", "n": 1, "h": 4.3, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 1, "pier": 1.3}, {"wall": -0.8}], "door": [8], "sill": 0.55, "head": 3.75, "wall": "metal"},
+       {"n": 1, "h": 4.75, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 3, "w": 0.95, "gap": 0.14}, {"wall": -0.8}], "sill": 2.35, "head": 4.55, "wall": "metal", "rec": 0.12, "glass": "office"}
+     ],
+     "24": "=1",
+     "25": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 1.64}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.91}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.19}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.46}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ]
+   }},
+  {"id": "foot_corner", "poly": [[-29.09, 51.66], [-21.69, 59.48], [-21.69, 60.28], [-27.95, 60.28], [-29.85, 57.9], [-29.89, 51.66]], "y0": 0, "y1": 9.05, "wall": "terra", "roof": {"kind": "none"}, "beneath": true,
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "court"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "terra"}
+     ],
+     "2": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 1.85}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.81}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.36}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "3": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 0.448}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 0.448}], "door": [0], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 0.998}, {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05}, {"wall": 0.998}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "4": [
+       {"kind": "shops", "n": 1, "h": 5.9, "row": [{"wall": 1.84}, {"bays": 1, "win": 1, "pier": 0}, {"wall": 1.8}], "door": [], "sill": 0.5, "head": 5.1, "wall": "terra"},
+       {"n": 1, "h": 3.15, "row": [{"wall": 2.39}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.35}], "sill": 1.0, "head": 2.7, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "5": "=1"
+   }},
+  {"id": "belt", "poly": [[-30.6, -59.8], [29.8, -60.2], [30.65, 57.9], [28.75, 60.28], [-27.95, 60.28], [-29.85, 57.9]], "y0": 9.05, "y1": 15.2, "wall": "terra", "roof": {"kind": "flat", "deck": 15.1},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 2.1, "wall": "terra", "course": {"h": 0.95, "out": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.43}, {"bays": 1, "bay": 5.02, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"bays": 1, "bay": 5.02, "win": 1, "w": 1.5}, {"wall": 0.453}], "sill": 0.15, "head": 2.35, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "course": {"h": 1.4, "out": 0.65, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 2.1, "wall": "terra", "course": {"h": 0.95, "out": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.76}, {"bays": 1, "bay": 4.68, "win": 1, "w": 1.5}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.58, "gap": 0.28}, {"bays": 1, "bay": 5.81, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.42, "gap": 0.28}, {"bays": 1, "bay": 4.82, "win": 1, "w": 1.5}, {"wall": 0.935}], "sill": 0.15, "head": 2.35, "wall": "terra", "course": {"h": 1.4, "out": 0.65, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 2.1, "wall": "terra", "course": {"h": 0.95, "out": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.42}, {"bays": 1, "bay": 2.205, "win": 1, "w": 1.05}, {"wall": 0.42}], "sill": 0.15, "head": 2.35, "wall": "terra", "piers": {"out": 0.07, "w": 0.55, "col": "carved"}, "course": {"h": 1.4, "out": 0.65, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 2.1, "wall": "terra", "course": {"h": 0.95, "out": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.84}, {"bays": 1, "bay": 4.62, "win": 1, "w": 1.5}, {"bays": 9, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"bays": 1, "bay": 4.3, "win": 1, "w": 1.5}, {"wall": 0.482}], "sill": 0.15, "head": 2.35, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "course": {"h": 1.4, "out": 0.65, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "4": "=2",
+     "5": [
+       {"kind": "blank", "n": 1, "h": 2.1, "wall": "terra", "course": {"h": 0.95, "out": 0.75, "col": "terra"}},
+       {"n": 1, "h": 4.05, "row": [{"wall": 0.53}, {"bays": 1, "bay": 4.82, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"bays": 1, "bay": 5.81, "win": 1, "w": 1.5}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"bays": 1, "bay": 4.68, "win": 1, "w": 1.5}, {"wall": 0.764}], "sill": 0.15, "head": 2.35, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "course": {"h": 1.4, "out": 0.65, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ]
+   }},
+  {"id": "shaft", "poly": [[-30.6, -59.8], [-24.44, -59.841], [-24.44, -59.541], [23.66, -59.859], [23.66, -60.159], [29.8, -60.2], [29.846, -53.76], [29.546, -53.76], [29.893, -5.66], [30.193, -5.66], [30.244, 1.53], [29.944, 1.53], [30.306, 51.77], [30.606, 51.77], [30.65, 57.9], [28.75, 60.28], [23.28, 60.28], [23.28, 59.98], [-21.8, 59.98], [-21.8, 60.28], [-27.95, 60.28], [-29.85, 57.9], [-29.889, 51.77], [-29.589, 51.77], [-29.909, 1.53], [-30.209, 1.53], [-30.255, -5.66], [-29.955, -5.66], [-30.262, -53.76], [-30.562, -53.76]], "y0": 15.2, "y1": 62.65, "wall": "glaze", "roof": {"kind": "none"},
+   "faces": {
+     "0": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.47}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.19}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 47.45, "wall": "glaze"}
+     ],
+     "2": [
+       {"n": 13, "h": 3.65, "row": [{"wall": -0.69}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"wall": -0.69}], "sill": 0.12, "head": 2.1, "wall": "glaze", "piers": {"out": 0.3, "w": 1.38, "col": "glaze"}, "rec": 0.18, "glass": "office"}
+     ],
+     "3": "=1",
+     "4": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.19}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.45}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "5": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.75}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.19}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "6": "=1",
+     "7": [
+       {"n": 13, "h": 3.65, "row": [{"wall": -0.69}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.42, "gap": 0.28}, {"wall": -0.69}], "sill": 0.12, "head": 2.1, "wall": "glaze", "piers": {"out": 0.3, "w": 1.38, "col": "glaze"}, "rec": 0.18, "glass": "office"}
+     ],
+     "8": "=1",
+     "9": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.88}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.81}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "10": "=1",
+     "11": [
+       {"n": 13, "h": 3.65, "row": [{"wall": -0.69}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.58, "gap": 0.28}, {"wall": -0.69}], "sill": 0.12, "head": 2.1, "wall": "glaze", "piers": {"out": 0.3, "w": 1.38, "col": "glaze"}, "rec": 0.18, "glass": "office"}
+     ],
+     "12": "=1",
+     "13": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.35}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.28}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "14": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 0.998}, {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05}, {"wall": 0.998}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "15": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.09}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 1.88}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "16": "=1",
+     "17": [
+       {"n": 13, "h": 3.65, "row": [{"wall": -0.69}, {"bays": 9, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"wall": -0.69}], "sill": 0.12, "head": 2.1, "wall": "glaze", "piers": {"out": 0.3, "w": 1.38, "col": "glaze"}, "rec": 0.18, "glass": "office"}
+     ],
+     "18": "=1",
+     "19": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.25}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "20": "=14",
+     "21": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.28}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.35}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "22": "=1",
+     "23": [
+       {"n": 13, "h": 3.65, "row": [{"wall": -0.69}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"wall": -0.69}], "sill": 0.12, "head": 2.1, "wall": "glaze", "piers": {"out": 0.3, "w": 1.38, "col": "glaze"}, "rec": 0.18, "glass": "office"}
+     ],
+     "24": "=1",
+     "25": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.81}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.88}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ],
+     "26": "=1",
+     "27": "=2",
+     "28": "=1",
+     "29": [
+       {"n": 13, "h": 3.65, "row": [{"wall": 2.19}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.35}], "sill": 0.12, "head": 2.1, "wall": "glaze", "rec": 0.18, "glass": "office"}
+     ]
+   }},
+  {"id": "second", "poly": [[-30.6, -59.8], [29.8, -60.2], [30.65, 57.9], [28.75, 60.28], [-27.95, 60.28], [-29.85, 57.9]], "y0": 62.65, "y1": 66.65, "wall": "terra", "roof": {"kind": "flat", "deck": 66.6},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "terra", "course": {"h": 0.4, "out": 0.18, "col": "terra"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.43}, {"bays": 1, "bay": 5.02, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"bays": 1, "bay": 5.02, "win": 1, "w": 1.5}, {"wall": 0.453}], "sill": 0.0, "head": 1.9, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "course": {"h": 0.95, "out": 0.55, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "terra", "course": {"h": 0.4, "out": 0.18, "col": "terra"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.76}, {"bays": 1, "bay": 4.68, "win": 1, "w": 1.5}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.58, "gap": 0.28}, {"bays": 1, "bay": 5.81, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.42, "gap": 0.28}, {"bays": 1, "bay": 4.82, "win": 1, "w": 1.5}, {"wall": 0.935}], "sill": 0.0, "head": 1.9, "wall": "terra", "course": {"h": 0.95, "out": 0.55, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "terra", "course": {"h": 0.4, "out": 0.18, "col": "terra"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.42}, {"bays": 1, "bay": 2.205, "win": 1, "w": 1.05}, {"wall": 0.42}], "sill": 0.0, "head": 1.9, "wall": "terra", "piers": {"out": 0.07, "w": 0.55, "col": "carved"}, "course": {"h": 0.95, "out": 0.55, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "terra", "course": {"h": 0.4, "out": 0.18, "col": "terra"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.84}, {"bays": 1, "bay": 4.62, "win": 1, "w": 1.5}, {"bays": 9, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"bays": 1, "bay": 4.3, "win": 1, "w": 1.5}, {"wall": 0.482}], "sill": 0.0, "head": 1.9, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "course": {"h": 0.95, "out": 0.55, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ],
+     "4": "=2",
+     "5": [
+       {"kind": "blank", "n": 1, "h": 0.4, "wall": "terra", "course": {"h": 0.4, "out": 0.18, "col": "terra"}},
+       {"n": 1, "h": 3.6, "row": [{"wall": 0.53}, {"bays": 1, "bay": 4.82, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"bays": 1, "bay": 5.81, "win": 1, "w": 1.5}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"bays": 1, "bay": 4.68, "win": 1, "w": 1.5}, {"wall": 0.764}], "sill": 0.0, "head": 1.9, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "course": {"h": 0.95, "out": 0.55, "col": "terra"}, "rec": 0.18, "glass": "office"}
+     ]
+   }},
+  {"id": "high_w", "poly": [[-30.6, -59.8], [-24.33, -59.842], [-24.33, -58.842], [1.26, -59.011], [1.26, -39], [-10, -39], [-10, -13.5], [1.26, -13.5], [1.26, 13], [-10.2, 13], [-10.2, 34.5], [3.92, 34.5], [3.92, 59.28], [-21.69, 59.28], [-21.69, 60.28], [-27.95, 60.28], [-29.85, 57.9], [-29.89, 51.66], [-28.89, 51.66], [-29.208, 1.64], [-30.208, 1.64], [-30.256, -5.77], [-29.256, -5.77], [-29.561, -53.65], [-30.561, -53.65]], "y0": 66.65, "y1": 75.7, "wall": "terra", "roof": {"kind": "none"},
+   "faces": {
+     "0": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.58}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.19}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "terra"}
+     ],
+     "2": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.6}, {"bays": 6, "bay": 4.498, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": -0.8}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "court"}
+     ],
+     "4": "=3",
+     "5": "=3",
+     "6": "=3",
+     "7": "=3",
+     "8": "=3",
+     "9": "=3",
+     "10": "=3",
+     "11": "=3",
+     "12": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.8}, {"bays": 5, "bay": 5.162, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": 0.6}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "13": "=1",
+     "14": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.4}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.36}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "15": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 0.998}, {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05}, {"wall": 0.998}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "16": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.39}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.35}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "17": "=1",
+     "18": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.8}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": -0.8}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "19": "=1",
+     "20": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.92}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.99}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "21": "=1",
+     "22": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": -0.8}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "23": "=1",
+     "24": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.19}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.46}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ]
+   }},
+  {"id": "high_e", "poly": [[1.26, -59.011], [23.55, -59.159], [23.55, -60.159], [29.8, -60.2], [29.847, -53.65], [28.847, -53.65], [29.192, -5.77], [30.192, -5.77], [30.245, 1.64], [29.245, 1.64], [29.605, 51.66], [30.605, 51.66], [30.65, 57.9], [28.75, 60.28], [23.17, 60.28], [23.17, 59.28], [3.92, 59.28], [3.92, 34.5], [17, 34.5], [17, 13], [1.26, 13], [1.26, -13.5], [14, -13.5], [14, -39], [1.26, -39]], "y0": 66.65, "y1": 75.7, "wall": "terra", "roof": {"kind": "none"},
+   "faces": {
+     "0": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.8}, {"bays": 5, "bay": 4.498, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": 0.6}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "terra"}
+     ],
+     "2": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.19}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.56}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "3": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.86}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.19}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "4": "=1",
+     "5": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.8}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": -0.8}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "6": "=1",
+     "7": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.99}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.92}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "8": "=1",
+     "9": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.8}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": -0.8}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "10": "=1",
+     "11": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.35}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 2.39}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "12": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 0.998}, {"bays": 1, "bay": 1.05, "win": 1, "w": 1.05}, {"wall": 0.998}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "13": [
+       {"n": 3, "h": 3.017, "row": [{"wall": 2.2}, {"bays": 1, "bay": 1.5, "win": 1, "w": 1.5}, {"wall": 1.88}], "sill": 0.15, "head": 2.15, "wall": "terra", "rec": 0.18, "glass": "office"}
+     ],
+     "14": "=1",
+     "15": [
+       {"n": 3, "h": 3.017, "row": [{"wall": -0.6}, {"bays": 4, "bay": 5.162, "win": 2, "w": 1.55, "gap": 0.28}, {"wall": -0.8}], "sill": 0.12, "head": 2.3, "wall": "metal", "rec": 0.1, "glass": "office", "piers": {"out": 0.95, "w": 1.15, "col": "terra", "shape": "round"}}
+     ],
+     "16": [
+       {"kind": "blank", "n": 1, "h": 9.05, "wall": "court"}
+     ],
+     "17": "=16",
+     "18": "=16",
+     "19": "=16",
+     "20": "=16",
+     "21": "=16",
+     "22": "=16",
+     "23": "=16",
+     "24": "=16"
+   }},
+  {"id": "top_w", "poly": [[-30.6, -59.8], [1.86, -60.015], [1.86, -39], [-10, -39], [-10, -13.5], [1.86, -13.5], [1.86, 13], [-10.2, 13], [-10.2, 34.5], [3.32, 34.5], [3.32, 60.28], [-27.95, 60.28], [-29.85, 57.9]], "y0": 75.7, "y1": 82.15, "wall": "terra", "roof": {"kind": "flat", "deck": 82.05}, "cornice": {"h": 1.95, "out": 2.15, "col": "terra", "faces": ["0", "10", "11", "12"]},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"bays": 6, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"bays": 1, "bay": 5.02, "win": 1, "w": 1.5}, {"wall": 0.453}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 6.45, "wall": "court"}
+     ],
+     "2": "=1",
+     "3": "=1",
+     "4": "=1",
+     "5": "=1",
+     "6": "=1",
+     "7": "=1",
+     "8": "=1",
+     "9": "=1",
+     "10": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"wall": 0.84}, {"bays": 1, "bay": 4.62, "win": 1, "w": 1.5}, {"bays": 5, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"wall": 0.0}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "11": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"wall": 0.42}, {"bays": 1, "bay": 2.205, "win": 1, "w": 1.05}, {"wall": 0.42}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 0.55, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "12": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"wall": 0.53}, {"bays": 1, "bay": 4.82, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"bays": 1, "bay": 5.81, "win": 1, "w": 1.5}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"bays": 1, "bay": 4.68, "win": 1, "w": 1.5}, {"wall": 0.764}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ]
+   }},
+  {"id": "top_e", "poly": [[1.86, -60.015], [29.8, -60.2], [30.65, 57.9], [28.75, 60.28], [3.32, 60.28], [3.32, 34.5], [17, 34.5], [17, 13], [1.86, 13], [1.86, -13.5], [14, -13.5], [14, -39], [1.86, -39]], "y0": 75.7, "y1": 82.15, "wall": "terra", "roof": {"kind": "flat", "deck": 82.05}, "cornice": {"h": 1.95, "out": 2.15, "col": "terra", "faces": ["0", "1", "2", "3"]},
+   "faces": {
+     "0": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"wall": 0.43}, {"bays": 1, "bay": 5.02, "win": 1, "w": 1.5}, {"bays": 5, "bay": 4.498, "win": 2, "w": 1.335, "gap": 0.45}, {"wall": 0.001}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "1": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"wall": 0.76}, {"bays": 1, "bay": 4.68, "win": 1, "w": 1.5}, {"bays": 10, "bay": 5.162, "win": 2, "w": 1.58, "gap": 0.28}, {"bays": 1, "bay": 5.81, "win": 1, "w": 1.5}, {"bays": 11, "bay": 4.498, "win": 2, "w": 1.42, "gap": 0.28}, {"bays": 1, "bay": 4.82, "win": 1, "w": 1.5}, {"wall": 0.935}], "sill": 0.0, "head": 2.0, "wall": "terra", "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "2": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"wall": 0.42}, {"bays": 1, "bay": 2.205, "win": 1, "w": 1.05}, {"wall": 0.42}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 0.55, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "3": [
+       {"kind": "blank", "n": 1, "h": 1.5, "wall": "terra", "course": {"h": 0.6, "out": 0.35, "col": "terra"}},
+       {"n": 1, "h": 2.25, "row": [{"bays": 4, "bay": 5.162, "win": 2, "w": 1.4, "gap": 0.6}, {"bays": 1, "bay": 4.3, "win": 1, "w": 1.5}, {"wall": 0.482}], "sill": 0.0, "head": 2.0, "wall": "terra", "piers": {"out": 0.07, "w": 1.2, "col": "carved"}, "rec": 0.18, "glass": "office"},
+       {"kind": "blank", "n": 1, "h": 2.7, "wall": "terra"}
+     ],
+     "4": [
+       {"kind": "blank", "n": 1, "h": 6.45, "wall": "court"}
+     ],
+     "5": "=4",
+     "6": "=4",
+     "7": "=4",
+     "8": "=4",
+     "9": "=4",
+     "10": "=4",
+     "11": "=4",
+     "12": "=4"
+   }},
+  {"id": "crest0", "poly": [[-32.68, -61.88], [31.88, -62.28], [31.52, -61.92], [-32.32, -61.52]], "y0": 82.0, "y1": 82.95, "wall": "carved", "roof": {"kind": "flat", "deck": 82.94, "col": "carved"}},
+  {"id": "crest1", "poly": [[31.88, -62.28], [32.73, 58.753], [32.37, 58.605], [31.52, -61.92]], "y0": 82.0, "y1": 82.95, "wall": "carved", "roof": {"kind": "flat", "deck": 82.94, "col": "carved"}},
+  {"id": "crest2", "poly": [[32.73, 58.753], [29.603, 62.36], [29.455, 62.0], [32.37, 58.605]], "y0": 82.0, "y1": 82.95, "wall": "carved", "roof": {"kind": "flat", "deck": 82.94, "col": "carved"}},
+  {"id": "crest3", "poly": [[29.603, 62.36], [-28.803, 62.36], [-28.655, 62.0], [29.455, 62.0]], "y0": 82.0, "y1": 82.95, "wall": "carved", "roof": {"kind": "flat", "deck": 82.94, "col": "carved"}},
+  {"id": "crest4", "poly": [[-28.803, 62.36], [-31.93, 58.753], [-31.57, 58.605], [-28.655, 62.0]], "y0": 82.0, "y1": 82.95, "wall": "carved", "roof": {"kind": "flat", "deck": 82.94, "col": "carved"}},
+  {"id": "crest5", "poly": [[-31.93, 58.753], [-32.68, -61.88], [-32.32, -61.52], [-31.57, 58.605]], "y0": 82.0, "y1": 82.95, "wall": "carved", "roof": {"kind": "flat", "deck": 82.94, "col": "carved"}},
+  {"id": "north_n", "rect": [-11.2, -50.8, 12.2, -39.05], "y0": 80.0, "y1": 89.5, "wall": "court", "roof": {"kind": "flat", "deck": 89.4}},
+  {"id": "north_w", "rect": [-19.6, -43.8, -10.05, -13.4], "y0": 80.0, "y1": 89.3, "wall": "court", "roof": {"kind": "flat", "deck": 89.2}},
+  {"id": "north_e", "rect": [14.05, -45.0, 22.2, -22.5], "y0": 80.0, "y1": 89.0, "wall": "court", "roof": {"kind": "flat", "deck": 88.9}},
+  {"id": "middle", "rect": [-20.6, -9.5, 21.6, 11.9], "y0": 80.0, "y1": 90.2, "wall": "court", "roof": {"kind": "flat", "deck": 90.10000000000001}},
+  {"id": "south_w", "rect": [-19.9, 12.95, -10.25, 35.6], "y0": 80.0, "y1": 89.4, "wall": "court", "roof": {"kind": "flat", "deck": 89.30000000000001}},
+  {"id": "south_e", "rect": [17.05, 12.95, 22.9, 35.6], "y0": 80.0, "y1": 89.4, "wall": "court", "roof": {"kind": "flat", "deck": 89.30000000000001}},
+  {"id": "south_s", "rect": [-21.4, 42.2, -1.2, 51.0], "y0": 80.0, "y1": 92.6, "wall": "court", "roof": {"kind": "flat", "deck": 92.5}},
+  {"id": "attic_s", "rect": [-11.6, 34.55, 24.1, 59.0], "y0": 80.0, "y1": 85.0, "wall": "court", "roof": {"kind": "flat", "deck": 84.9}}
+ ],
+ "things": [
+  {"k": "columns", "on": ["foot", "2"], "s0": 3.698, "s1": 44.18, "n": 10, "d": 1.25, "y0": 0, "y1": 9.05, "out": 0.68, "order": "ionic", "col": "terra"},
+  {"k": "columns", "on": ["foot", "23"], "s0": 3.698, "s1": 44.18, "n": 10, "d": 1.25, "y0": 0, "y1": 9.05, "out": 0.68, "order": "ionic", "col": "terra"},
+  {"k": "panel", "on": ["high_w", "0"], "s0": 1.98, "s1": 4.68, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "2"], "s0": 0, "s1": 25.591, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "12"], "s0": 0, "s1": 25.61, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "14"], "s0": 1.8, "s1": 4.5, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "15"], "s0": 0.573, "s1": 2.473, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "16"], "s0": 1.79, "s1": 4.49, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "18"], "s0": 0, "s1": 50.021, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "20"], "s0": 2.32, "s1": 5.02, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "22"], "s0": 0, "s1": 47.881, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_w", "24"], "s0": 1.59, "s1": 4.29, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "0"], "s0": 0, "s1": 22.29, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "2"], "s0": 1.59, "s1": 4.29, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "3"], "s0": 2.26, "s1": 4.96, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "5"], "s0": 0, "s1": 47.881, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "7"], "s0": 2.39, "s1": 5.09, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "9"], "s0": 0, "s1": 50.021, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "11"], "s0": 1.75, "s1": 4.45, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "12"], "s0": 0.573, "s1": 2.473, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "13"], "s0": 1.6, "s1": 4.3, "y0": 68.85, "y1": 69.3, "out": 0.5, "col": "terra"},
+  {"k": "panel", "on": ["high_e", "15"], "s0": 0, "s1": 19.25, "y0": 68.98, "y1": 69.72, "out": 0.04, "col": "terra"},
+  {"k": "panel", "on": ["foot", "0"], "s0": 1.43, "s1": 5.23, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot", "4"], "s0": 1.04, "s1": 4.84, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot", "14"], "s0": 0.273, "s1": 2.773, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot", "15"], "s0": 1.05, "s1": 4.85, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot", "25"], "s0": 1.04, "s1": 4.84, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot_corner", "2"], "s0": 1.25, "s1": 5.05, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot_corner", "3"], "s0": 0.273, "s1": 2.773, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "panel", "on": ["foot_corner", "4"], "s0": 1.24, "s1": 5.04, "y0": 5.35, "y1": 5.85, "out": 0.7, "col": "terra"},
+  {"k": "spire", "x": -32.5, "z": -61.7, "y0": 82.8, "y1": 84.2, "d": 1.2, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -19.66, "z": -61.78, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -6.82, "z": -61.86, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 6.02, "z": -61.94, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 18.86, "z": -62.02, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 31.7, "z": -62.1, "y0": 82.8, "y1": 84.2, "d": 1.2, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 31.785, "z": -50.022, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 31.87, "z": -37.944, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 31.955, "z": -25.866, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.04, "z": -13.788, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.125, "z": -1.71, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.21, "z": 10.367, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.295, "z": 22.445, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.38, "z": 34.523, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.465, "z": 46.601, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 32.55, "z": 58.679, "y0": 82.8, "y1": 84.2, "d": 1.2, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 29.529, "z": 62.18, "y0": 82.8, "y1": 84.2, "d": 1.2, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 17.877, "z": 62.18, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": 6.226, "z": 62.18, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -5.426, "z": 62.18, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -17.077, "z": 62.18, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -28.729, "z": 62.18, "y0": 82.8, "y1": 84.2, "d": 1.2, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -31.75, "z": 58.679, "y0": 82.8, "y1": 84.2, "d": 1.2, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -31.825, "z": 46.641, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -31.9, "z": 34.603, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -31.975, "z": 22.565, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -32.05, "z": 10.527, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -32.125, "z": -1.51, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -32.2, "z": -13.548, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -32.275, "z": -25.586, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -32.35, "z": -37.624, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"},
+  {"k": "spire", "x": -32.425, "z": -49.662, "y0": 82.8, "y1": 84.0, "d": 1.0, "sides": 4, "col": "terra"}
+ ],
+ "description": "The largest office block of the Loop's insurance street, a whole block long: the north half of 1912 by D. H. Burnham & Co., the south half of 1928 by its successors in the same dress. Twenty-one storeys of white enamelled brick and terra cotta round two light courts, with an Ionic colonnade at the foot, another three storeys high under the top, and a great cornice crested with palmettes. Its corner at Wells and Van Buren Streets is cut off where the trains round the Loop pass.",
+ "sources": [
+  "https://www.flickr.com/photos/23566764@N04/32177160403 (Van Buren Street front, squared with a fitted camera: bays, storeys, levels)",
+  "https://www.flickr.com/photos/148978073@N04/35189122605 (Wells Street front from the north, squared: eleven bays of the 1912 half, ten of the 1928 half, the single window between)",
+  "https://www.flickr.com/photos/38710058@N03/3624066400 (Jackson Boulevard front, eleven bays; foot and north-east corner)",
+  "https://www.flickr.com/photos/48922763@N04/49080963551 (south-west corner cut off, foot of the 1928 half)",
+  "https://chicagodesignslinger.blogspot.com/2015/02/insurance-exchange-building-chicago.html (four photographs: crown, foot, whole; dates and architects)",
+  "https://www.flickr.com/photos/11311958@N06/3675197033 and https://www.flickr.com/photos/11311958@N06/3675194105 (foot and crown close by), https://www.flickr.com/photos/42349718@N05/4334510613 (46 courses of brick a storey), https://www.flickr.com/photos/42349718@N05/4294248672 (cornice from above)",
+  "https://www.flickr.com/photos/80365963@N00/15319857744 (postcard of the 1912 half)",
+  "https://www.flickr.com/photos/53227678@N00/4515204907 (walls of a light court)",
+  "OpenStreetMap way 64888073 (outline)",
+  "Illinois State Geological Survey, lidar surface and bare ground IL_Cook_DSM_2022, IL_Cook_DTM_2022, air photographs of 1938 and 2005 (roof)"
+ ],
+ "measured": [
+  "60.4 to 61.2 by 120.7 m (map); cornice 2.2 m beyond the walls, its top 82.15 m, cresting to 83.0 and 83.9 m over the sidewalk (lidar)",
+  "21 storeys: foot of two, wreath storey, thirteen of brick 3.65 m apart, wreath storey, three behind the colonnade, one under the cornice (squared photographs)",
+  "Jackson Boulevard: a single window, eleven pairs 4.5 m apart, a single; Wells Street: single, eleven pairs, single, ten pairs 5.16 m apart, single; Van Buren Street: single, nine pairs 5.16 m apart, single; one window in each cut-off corner",
+  "strings and cornices at 10.2 to 11.2, 13.8 to 15.2, 62.1 to 62.9, 65.7 to 66.65, 76.6 to 77.2 m; columns 66.65 to 75.7 m; palmettes 3.1 m apart",
+  "roof 80.2 m (drawn at the cornice's top), storeys round the light courts 85 to 92.6 m (lidar)"
+ ],
+ "estimated": [
+  "level of the foot +-0.5 m (three street photographs differ by that)",
+  "bays set back 0.3 m behind the piers, 0.8 m behind the columns of the foot, 1.35 m behind those above (shadows and side views)",
+  "light courts 24 by 25.5 m and 27 by 21.5 m (today's glass roofs over them, 1938 photograph)"
+ ],
+ "assumed": [
+  "Financial Place front as the Wells Street one (seen aslant only)",
+  "roof houses that stand today stood in 1950, but for the glass roofs and ducts; those of the north half are on the 1938 photograph",
+  "shop fronts and doors; windows in the light courts by rule; the enamel only lightly sooted"
+ ],
+ "since_1950": "glass roofs over both light courts and air ducts on the roof (1980s), glass canopy and corner clock on Jackson Boulevard",
+ "later": [
+  74268686
+ ],
+ "seen": "the Wells Street and Van Buren Street fronts close by all the way round the south-west corner of the Loop, the Jackson Boulevard front over the street from Quincy station",
+ "special": [
+  "the trains round the Loop pass 2.8 m from the cut-off corner (the game's inner track): its foot is a block of its own marked beneath, so that the rule of 3.6 m does not push the building away; its cornice at 10.2 to 11.2 m reaches 0.75 m nearer",
+  "to keep the model light: the light courts are cut into the upper 16 m only and have no windows; one palmette in four stands on the cresting; the two windows of a pair stand 0.45 m apart (1912, really 0.52) and 0.6 m (1928, really 0.8), on Financial Place 0.28 m; no wreaths on that front",
+  "carved wreaths between the windows of the 3rd, 17th and 21st storeys: plain darker panels here",
+  "scrolled consoles beside the corner doors, segmental hoods in the 18th storey: plain hoods here"
+ ]
+}

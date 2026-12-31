@@ -1,0 +1,155 @@
+{
+ "slug": "carson_mens_store",
+ "class": "detailed",
+ "name": "Carson Pirie Scott Men's Store",
+ "name_today": "36 South Wabash (Sullivan Center)",
+ "address": "36-44 South Wabash Avenue and 16-34 East Monroe Street (north-west corner)",
+ "lat": 41.881028,
+ "lon": -87.626786,
+ "turn": 1.47,
+ "coord_basis": "OpenStreetMap way 148164116, the middle of today's outline; the two heights, the setbacks and the roof houses from the lidar surface",
+ "year": 1926,
+ "demolished": null,
+ "storeys": 15,
+ "height_m": 63.1,
+ "colours": {"terra": [0.76, 0.73, 0.65], "relief": [0.6, 0.565, 0.49], "granite": [0.42, 0.4, 0.37], "bronze": [0.3, 0.25, 0.17], "common": [0.42, 0.38, 0.33], "tan": [0.55, 0.46, 0.35], "iron": [0.15, 0.15, 0.16], "house": [0.47, 0.42, 0.35]},
+ "masses": [
+  {"id": "main", "poly": [[-20.4, -15.8], [-11.35, -15.8], [-11.35, -7.4], [36.8, -7.4], [36.8, 15.8], [-15.9, 15.8], [-15.9, 0.2], [-20.4, -7.6]], "y0": 0, "y1": 63.1, "wall": "common", "roof": {"kind": "flat", "deck": 62.8}, "cornice": {"h": 0.45, "out": 0.32, "col": "terra", "faces": ["3", "4"]},
+   "faces": {
+     "3": [
+       {"n": 1, "h": 3.35, "row": [{"wall": 0.655}, {"bays": 1, "win": 1, "bay": 5.05}, {"wall": 0.498}, {"bays": 1, "win": 1, "bay": 5}, {"wall": 0.498}, {"bays": 1, "win": 1, "bay": 5.05}, {"wall": 1.548}, {"bays": 1, "win": 1, "bay": 2.9}, {"wall": 2.001}], "sill": 0.45, "head": 3.1, "wall": "terra", "kind": "shops", "door": [3]},
+       {"n": 1, "h": 1.8, "row": [{"wall": 0.955}, {"bays": 1, "win": 3, "bay": 4.45, "w": 1.383, "gap": 0.15}, {"wall": 1.098}, {"bays": 1, "win": 3, "bay": 4.4, "w": 1.367, "gap": 0.15}, {"wall": 1.098}, {"bays": 1, "win": 3, "bay": 4.45, "w": 1.383, "gap": 0.15}, {"wall": 2.148}, {"bays": 1, "win": 3, "bay": 2.3, "w": 0.667, "gap": 0.15}, {"wall": 2.301}], "sill": 0.1, "head": 1.42, "wall": "terra", "glass": "shop", "rec": 0.3},
+       {"n": 1, "h": 5.85, "row": [{"wall": 0.419}, {"bays": 4, "win": 4, "bay": 5.523, "w": 0.985, "gap": 0.12}, {"wall": 0.69}], "sill": 1.15, "head": 4.2, "wall": "terra", "glass": "store", "rec": 0.32, "course": {"h": 0.55, "out": 0.22, "col": "terra"}},
+       {"n": 1, "h": 3.95, "row": [{"wall": 0.419}, {"bays": 4, "win": "C", "bay": 5.523, "w": 4}, {"wall": 0.69}], "sill": 0.45, "head": 2.95, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 6, "h": 4.122, "row": [{"wall": 0.419}, {"bays": 4, "win": "C", "bay": 5.523, "w": 4}, {"wall": 0.69}], "sill": 0.85, "head": 3.27, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 6, "h": 3.412, "row": [{"wall": 0.419}, {"bays": 4, "win": "C", "bay": 5.523, "w": 4}, {"wall": 0.69}], "sill": 1.15, "head": 2.85, "wall": "terra", "glass": "office", "rec": 0.32},
+       {"kind": "blank", "n": 1, "h": 2.94, "wall": "terra"}
+     ],
+     "4": [
+       {"n": 1, "h": 3.35, "row": [{"wall": 1.01}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.32}, {"bays": 1, "win": 1, "bay": 5.4}, {"wall": 0.53}], "sill": 0.45, "head": 3.1, "wall": "terra", "kind": "shops", "door": [4]},
+       {"n": 1, "h": 1.8, "row": [{"wall": 1.31}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.92}, {"bays": 1, "win": 3, "bay": 4.8, "w": 1.5, "gap": 0.15}, {"wall": 0.83}], "sill": 0.1, "head": 1.42, "wall": "terra", "glass": "shop", "rec": 0.3},
+       {"n": 1, "h": 5.85, "row": [{"wall": 0.85}, {"bays": 9, "win": 4, "bay": 5.72, "w": 1.073, "gap": 0.12}, {"wall": 0.37}], "sill": 1.15, "head": 4.2, "wall": "terra", "glass": "store", "rec": 0.32, "course": {"h": 0.55, "out": 0.22, "col": "terra"}},
+       {"n": 1, "h": 3.95, "row": [{"wall": 0.85}, {"bays": 9, "win": "C", "bay": 5.72, "w": 4.42}, {"wall": 0.37}], "sill": 0.45, "head": 2.95, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 6, "h": 4.122, "row": [{"wall": 0.85}, {"bays": 9, "win": "C", "bay": 5.72, "w": 4.42}, {"wall": 0.37}], "sill": 0.85, "head": 3.27, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 6, "h": 3.412, "row": [{"wall": 0.85}, {"bays": 9, "win": "C", "bay": 5.72, "w": 4.42}, {"wall": 0.37}], "sill": 1.15, "head": 2.85, "wall": "terra", "glass": "office", "rec": 0.32},
+       {"kind": "blank", "n": 1, "h": 2.94, "wall": "terra"}
+     ],
+     "5": [
+       {"kind": "blank", "n": 1, "h": 50.7},
+       {"n": 3, "h": 3.412, "row": [{"bays": 3, "win": 1, "w": 1.3}], "sill": 1.15, "head": 2.85}
+     ],
+     "6": [
+       {"kind": "blank", "n": 1, "h": 50.7},
+       {"n": 3, "h": 3.412, "row": [{"bays": 2, "win": 1, "w": 1.3}], "sill": 1.15, "head": 2.85}
+     ]
+   }},
+  {"id": "west", "rect": [-36.8, -15.7, -16, 15.8], "y0": 0, "y1": 45.2, "wall": "common", "roof": {"kind": "flat", "deck": 44.2}, "cornice": {"h": 0.35, "out": 0.2, "col": "terra", "faces": ["S"]},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 3.35, "row": [{"wall": 4}, {"bays": 3, "win": 1, "bay": 3.5}, {"wall": 6.4}], "sill": 0.45, "head": 3.1, "wall": "terra", "kind": "shops"},
+       {"n": 1, "h": 1.8, "row": [{"wall": 4.3}, {"bays": 3, "win": 2, "bay": 3.4, "w": 1.5, "gap": 0.12}, {"wall": 6.4}], "sill": 0.1, "head": 0.95, "wall": "terra", "glass": "shop", "rec": 0.3},
+       {"n": 1, "h": 5.85, "row": [{"wall": 0.53}, {"bays": 2, "win": "C", "bay": 4.68, "w": 3.85}, {"wall": 0.535}, {"bays": 1, "win": "C", "bay": 3.85, "w": 3.85}, {"wall": 2.15}, {"bays": 1, "win": "C", "bay": 4.05, "w": 4.05}, {"wall": 0.425}], "sill": 1.15, "head": 4.2, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 1, "h": 3.95, "row": [{"wall": 0.53}, {"bays": 2, "win": "C", "bay": 4.68, "w": 3.85}, {"wall": 0.535}, {"bays": 1, "win": "C", "bay": 3.85, "w": 3.85}, {"wall": 2.15}, {"bays": 1, "win": "C", "bay": 4.05, "w": 4.05}, {"wall": 0.425}], "sill": 0.45, "head": 2.95, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 6, "h": 4.122, "row": [{"wall": 0.53}, {"bays": 2, "win": "C", "bay": 4.68, "w": 3.85}, {"wall": 0.535}, {"bays": 1, "win": "C", "bay": 3.85, "w": 3.85}, {"wall": 2.15}, {"bays": 1, "win": "C", "bay": 4.05, "w": 4.05}, {"wall": 0.425}], "sill": 0.85, "head": 3.27, "wall": "terra", "glass": "store", "rec": 0.32},
+       {"n": 1, "h": 3.412, "row": [{"wall": 0.53}, {"bays": 2, "win": "C", "bay": 4.68, "w": 3.85}, {"wall": 0.535}, {"bays": 1, "win": "C", "bay": 3.85, "w": 3.85}, {"wall": 2.15}, {"bays": 1, "win": "C", "bay": 4.05, "w": 4.05}, {"wall": 0.425}], "sill": 1.15, "head": 2.85, "wall": "terra", "rec": 0.32},
+       {"kind": "blank", "n": 1, "h": 2.1, "wall": "terra"}
+     ],
+     "W": [
+       {"kind": "blank", "n": 1, "h": 11},
+       {"n": 1, "h": 3.95, "row": [{"bays": 7, "win": 1, "w": 1.5}], "sill": 0.6, "head": 2.9},
+       {"n": 6, "h": 4.122, "row": [{"bays": 7, "win": 1, "w": 1.5}], "sill": 0.95, "head": 3.2},
+       {"n": 1, "h": 3.412, "row": [{"bays": 7, "win": 1, "w": 1.5}], "sill": 1.1, "head": 2.8}
+     ]
+   }},
+  {"id": "eleventh", "rect": [-36.7, -15.6, -16.05, 12.9], "y0": 44.1, "y1": 47.75, "wall": "tan", "roof": {"kind": "flat", "deck": 47.7},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 3.6, "row": [{"wall": 1.4}, {"bays": 1, "win": 1, "bay": 1.2}, {"wall": 2.7}, {"bays": 1, "win": 5, "bay": 6.65, "w": 1.25, "gap": 0.1}, {"wall": 2.7}, {"bays": 1, "win": 1, "bay": 1}, {"wall": 1.9}, {"bays": 1, "win": 2, "bay": 2.6, "w": 1.25, "gap": 0.1}, {"wall": 0.5}], "sill": 0.35, "head": 2.4, "wall": "tan", "glass": "loft", "rec": 0.2}
+     ]
+   }},
+  {"id": "twelfth", "rect": [-35.4, -15.5, -17.1, 11.8], "y0": 47.6, "y1": 51.7, "wall": "tan", "roof": {"kind": "flat", "deck": 51.5},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 4, "row": [{"wall": 0.5}, {"bays": 4, "win": 3, "w": 1.15, "gap": 0.1}, {"wall": 0.5}], "sill": 0.45, "head": 2.3, "wall": "tan", "glass": "loft", "rec": 0.2}
+     ],
+     "W": [
+       {"n": 1, "h": 4, "row": [{"bays": 6, "win": 2, "w": 1.2, "gap": 0.1}], "sill": 0.9, "head": 2.6, "glass": "loft"}
+     ]
+   }},
+  {"id": "lift_west", "rect": [-32.4, -15.3, -26.2, -10.2], "y0": 51.4, "y1": 62.1, "wall": "house", "roof": {"kind": "flat", "deck": 61.9}},
+  {"id": "tank_west", "rect": [-26, -15.35, -20.6, -10], "y0": 51.4, "y1": 69.1, "wall": "house", "roof": {"kind": "flat", "deck": 68.9}},
+  {"id": "house_west", "rect": [-32.5, -9.6, -20.7, -5.5], "y0": 51.4, "y1": 54.6, "wall": "house", "roof": {"kind": "flat", "deck": 54.4}},
+  {"id": "lifts_a", "rect": [-4, -7.2, 7.1, 0.8], "y0": 62.7, "y1": 68.3, "wall": "house", "roof": {"kind": "flat", "deck": 68.1},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 5.4, "row": [{"bays": 3, "win": 1, "w": 1.2}], "sill": 1.4, "head": 3.2}
+     ]
+   }},
+  {"id": "tank_house", "rect": [7.2, -7.2, 13.4, -1.8], "y0": 62.7, "y1": 72.8, "wall": "house", "roof": {"kind": "flat", "deck": 72.5}},
+  {"id": "lifts_b", "rect": [13.5, -7.2, 30.2, -1.5], "y0": 62.7, "y1": 68.3, "wall": "house", "roof": {"kind": "flat", "deck": 68.1},
+   "faces": {
+     "S": [
+       {"n": 1, "h": 5.4, "row": [{"bays": 5, "win": 1, "w": 1.2}], "sill": 1.4, "head": 3.2}
+     ]
+   }},
+  {"id": "stair_house", "rect": [-9.8, -7.2, -4.2, -2.5], "y0": 62.7, "y1": 65.9, "wall": "house", "roof": {"kind": "flat", "deck": 65.6}}
+ ],
+ "things": [
+  {"k": "sign", "text": "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", "on": ["main", "4"], "s": 26.375, "y": 61.95, "h": 0.6, "w": 52.15, "col": "relief", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "UUUUUUUUUUUUUUUUUUUU", "on": ["main", "3"], "s": 11.575, "y": 61.95, "h": 0.6, "w": 22.65, "col": "relief", "lit": "no", "form": "wall"},
+  {"k": "sign", "text": "UUUUUUUUUUUUU", "on": ["west", "S"], "s": 7.8, "y": 44.1, "h": 0.55, "w": 15, "col": "relief", "lit": "no", "form": "wall"},
+  {"k": "panel", "on": ["main", "4"], "s0": 0, "s1": 52.7, "y0": 61.55, "y1": 61.75, "out": 0.07, "col": "terra"},
+  {"k": "panel", "on": ["main", "3"], "s0": 0, "s1": 23.2, "y0": 61.55, "y1": 61.75, "out": 0.07, "col": "terra"},
+  {"k": "panel", "on": ["west", "S"], "s0": 15.55, "s1": 15.85, "y0": 5.2, "y1": 43.35, "out": 0.16, "col": "terra"},
+  {"k": "panel", "on": ["west", "S"], "s0": 15.55, "s1": 20.9, "y0": 43.35, "y1": 43.6, "out": 0.16, "col": "terra"},
+  {"k": "panel", "on": ["main", "4"], "s0": 0.05, "s1": 0.5, "y0": 0, "y1": 44.9, "out": 0.2, "col": "terra"},
+  {"k": "panel", "on": ["west", "S"], "s0": 0, "s1": 15.5, "y0": 10.5, "y1": 11, "out": 0.22, "col": "terra"},
+  {"k": "arch", "on": ["west", "S"], "s": 18.1, "w": 5.2, "y0": 0, "y1": 4.25, "form": "flat", "deep": 0.6, "col": "terra", "fill": "dark"},
+  {"k": "panel", "on": ["main", "4"], "s0": 52.08, "s1": 52.68, "y0": 0, "y1": 1.6, "out": 0.05, "col": "granite"},
+  {"k": "panel", "on": ["main", "3"], "s0": 0.02, "s1": 0.7, "y0": 0, "y1": 1.6, "out": 0.05, "col": "granite"},
+  {"k": "panel", "on": ["main", "4"], "s0": 51.75, "s1": 52.55, "y0": 1.75, "y1": 2.35, "out": 0.06, "col": "bronze"},
+  {"k": "panel", "on": ["main", "3"], "s0": 0.12, "s1": 0.9, "y0": 1.75, "y1": 2.35, "out": 0.06, "col": "bronze"},
+  {"k": "escape", "on": ["main", "3"], "s": 10.15, "w": 7.7, "y0": 15.4, "y1": 40.2, "step": 4.122, "col": "iron"},
+  {"k": "escape", "on": ["main", "3"], "s": 10.15, "w": 7.7, "y0": 40.45, "y1": 57.6, "step": 3.412, "col": "iron"},
+  {"k": "escape", "on": ["main", "3"], "s": 10.15, "w": 7.7, "y0": 6, "y1": 15.4, "step": 4.7, "col": "iron"},
+  {"k": "canopy", "on": ["main", "3"], "s0": 5.3, "s1": 21.3, "y": 5.95, "out": 1.15, "col": "iron"},
+  {"k": "canopy", "on": ["main", "3"], "s0": 17.75, "s1": 21.9, "y": 3.35, "out": 1.3, "col": "bronze"}
+ ],
+ "description": "Burnham Brothers' block of 1926 at Wabash and Monroe: the men's shop of the great store behind it, offices above, made to go with Sullivan's front on State Street. Fifteen storeys of cream terra cotta over a steel frame, one wide Chicago window to each bay and storey, plain walls, and under the thin coping a frieze of small festoons. A broad iron fire escape climbs the Wabash front from the shop windows to the roof; the ten-storey part west of it on Monroe, with a drive through its last bay, was built as the Monroe Garage in 1939 and taken into the store in 1948.",
+ "sources": [
+  "https://www.flickr.com/photos/59081381@N03/54502766543 , https://www.flickr.com/photos/59081381@N03/54501637707 , https://www.flickr.com/photos/59081381@N03/54502766503 (the corner of Monroe and Wabash from three places, 2025) and https://www.flickr.com/photos/146321178@N05/52677577993 (down on Monroe Street from the Palmer House: west part, drive, setbacks); the four solved together as one survey, 209 points, mean errors 0.8 to 3.6 pixels, and squared",
+  "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom.pdf (no. 75: 1926, Burnham Brothers, cream terra cotta, Chicago style with a classical parapet, Carson's since 1928 or earlier, well preserved; it says 16 storeys)",
+  "City of Chicago, Jewelers Row District, report of 2003 (no. 21: 1926, Burnham Brothers; no. 23, 10-12 East Monroe: Monroe Garage, 1939, Louis Kroman, in the department store since 1948, with a photograph of its front)",
+  "OpenStreetMap way 148164116 (outline)",
+  "Illinois State Geological Survey, lidar surface IL_Cook_DSM_2022"
+ ],
+ "measured": [
+  "73.6 m on Monroe Street, 23.2 m on Wabash Avenue (today's map); roof 62.8 m, west part 44.2 m with two set-back storeys to 47.7 and 51.5 m, roof houses 54.4 to 72.5 m over the sidewalk (lidar)",
+  "15 storeys counted on both fronts: street floor, second (windows 6.3 to 9.35 m), third (11.45 to 13.95), six of 4.12 m, six of 3.41 m, the top windows' heads at 59.6 m",
+  "Monroe front: nine bays 5.72 m apart with windows 4.42 m wide, then the west part's three bays and a fourth over the drive; Wabash front: four bays 5.52 m apart with windows 4.0 m wide",
+  "frieze of festoons, five to a bay; fire escape before the second and third bays, its lowest gallery 6 m over the sidewalk before three bays"
+ ],
+ "estimated": [
+  "shop openings 4.45 to 4.8 m wide, their transoms' heads at 4.75 m; third storey's sill and head to about 0.3 m"
+ ],
+ "assumed": [
+  "the west part's front of 1950 as today's; its two set-back storeys (tan brick; the upper one is clad in metal today) and all roof houses already there",
+  "west wall on the alley, the block's west wall over the low part and the penthouses' windows: by rule",
+  "shop fronts of 1950: display windows under the transoms still there; entrances in the fifth bay on Monroe and the fourth on Wabash; no name on the fronts but the two plates at the corner"
+ ],
+ "since_1950": "new shop fronts, the dark band over the Wabash shops and the office entrance's lettering, metal cladding on the top storey of the west part",
+ "later": [
+  1179811469,
+  147478372,
+  1179832211,
+  1179811470,
+  1416627772,
+  1175853256
+ ],
+ "seen": "the whole Wabash front from a few metres, from the second storey up, and the Monroe front at the crossing",
+ "special": [
+  "the festoons are written as a row of raised U's (a sign without a board): the kit has no swag of its own",
+  "each window stands in a broad moulded terra-cotta frame, which the kit cannot draw; the fire escape's stairs all lean one way, the kit's zigzag",
+  "its north wall stands 0.1 m from the Church Building (30 South Wabash) of Carson's file; the drive on Monroe Street is closed with a dark field"
+ ]
+}
