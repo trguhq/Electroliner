@@ -4059,11 +4059,16 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < g->world.nfar; i++) {
         const FarPart& c = g->world.far[i]; if (!c.loaded) continue;
         const Placement p = {c.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; int run0 = -1, run1 = 0;
-        for (int k = 0; k <= 5; k++) {
-            const bool close = k < 4 && c.close[k].id;
-            if (k < 5 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
+        for (int k = 0; k <= 8; k++) {
+            const bool close = k < 8 && c.close[k].id;
+            if (k < 8 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
             if (run0 >= 0) draw_run(v, c.mesh, p, false, 0, run0, run1 - run0);
             run0 = -1; if (close) draw(v, c.close[k], p, false);
+        }
+        for (int q = 0, a = -1; q <= 4 && lampsOn && c.glows.id; q++) {      // (its street lamps as seen from afar, where they do not stand there themselves)
+            if (q < 4 && !c.close[4 + q].id) { if (a < 0) a = c.gfirst[q]; continue; }
+            if (a >= 0) draw_run(v, c.glows, p, false, 0, a, (q ? c.gfirst[q - 1] + c.gcount[q - 1] : 0) - a);
+            a = -1;
         }
     }
     // another line's railway (world.h, RailPart): plainly, square after square in one draw as long as they follow one another, and as every side track in the squares the free camera is near
@@ -4521,6 +4526,7 @@ void sim_draw(int w, int h) {
             if (world_lamplight_from(s, eye) < LAMPLIGHT_REACH) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
             if (world_lamplight_from(s, eye, 1) < LAMPLIGHT_REACH) draw(v, s.lights2, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
+        for (int i = 0; i < g->world.nfar; i++) for (const Mesh& m : g->world.far[i].lamps) if (m.id) draw(v, m, Placement{g->world.far[i].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);      // (the far city's streets that the free camera is near: let go before they are out of that reach)
         draw_parts(v, g->stationLights, route_frame(rd, 0).p, g->stationLightParts, true, DRAW_GLOW, LAMPLIGHT_REACH);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
             if (!traffic_active(*g->traffic, i) || !vehicle_near(i, Q.trafficGlow)) continue;
