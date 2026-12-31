@@ -10,14 +10,14 @@ buildings' heights are measured on (tools/roof_heights.py): what stands on a str
   python3 tools/far_ground.py ravenswood    data/far_ground_ravenswood.json (and from build/ravenswood): the same for the ground along the Ravenswood 'L' and the land between it and Riverview Park, in one piece.
                                             Where the two nets lie over one another this one has the other's levels. About Riverview it lies UNDER metres below the park's own ground (data/landmark_ground.csv), which
                                             comes down to it all round (src/riverview.cpp): a doubled ground, or a step, would show otherwise. It says too what the ground is made of: a city's within `town`, the outline
-                                            of what is built there, and beyond that grass (cover), but for what stands about the main line and beyond the bends
+                                            of what is built there, and beyond that the great plain's (cover), but for what stands about the main line and beyond the bends
 """
 import csv, glob, json, math, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roof_heights as H, view_ground
 from scipy.spatial import cKDTree
-ROOT = H.ROOT; STEP = 100.0; UNDER = 0.7; LAWN = 102      # (LAWN: src/far_city.h, FAR_LAWN)
+ROOT = H.ROOT; STEP = 100.0; UNDER = 0.7; PLAIN = 103      # (PLAIN: src/far_city.h, FAR_PLAIN_LAND)
 def surface():
     """a function: the lidar surface at places (x, z), metres over the sea; nan where there is none"""
     from PIL import Image
@@ -77,9 +77,9 @@ def main(raven=False):
         i, j = ((N - [B['x0'], B['z0']]) / STEP).round().astype(int).T; same = (i >= 0) & (j >= 0) & (i < B['nx']) & (j < B['nz']); had = np.array(B['level']); lv = g.ravel().copy(); print('where the two nets lie over one another they were %.2f m apart on the mean, %.2f at most' % (np.abs(lv[same] - had[j[same] * B['nx'] + i[same]]).mean(), np.abs(lv[same] - had[j[same] * B['nx'] + i[same]]).max())); lv[same] = had[j[same] * B['nx'] + i[same]]
         P, L = park(); d = off(P, N); f = np.clip((d - 145.0) / 200.0, 0, 1); f = f * f * (3 - 2 * f); print("the ground's true level about Riverview's own: %.1f to %.1f m; the park's %.1f" % (lv[d < 150].min(), lv[d < 150].max(), L)); lv = lv * f + (L - UNDER) * (1 - f); g = lv.reshape(nz, nx)
         m = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))); far = cKDTree(np.load(os.path.join(ROOT, 'build/route_line.npy'))[:, :2]).query(N)[0]; bends = view_ground.tester(H.proj, 'bends'); ring = [N + [a, b] for a in (-300, 0, 300) for b in (-300, 0, 300)]
-        out['cover'] = np.where((far > 1000.0) & ~np.any([bends(r) for r in ring], 0), LAWN, 0).tolist(); out['town'] = [[round(float(v), 1) for v in H.proj(*q)] for q in view_ground.RAVEN['outline']]; t = np.vstack([np.array(out['town']), P, np.array([H.proj(*q) for q in view_ground.RAVEN['land']])]); out['park'] = [math.floor((P[:, 0].min() - 350) / STEP) * STEP, math.floor((P[:, 1].min() - 350) / STEP) * STEP, math.ceil((P[:, 0].max() + 350) / STEP) * STEP, math.ceil((P[:, 1].max() + 350) / STEP) * STEP]
+        out['cover'] = np.where((far > 1000.0) & ~np.any([bends(r) for r in ring], 0), PLAIN, 0).tolist(); out['town'] = [[round(float(v), 1) for v in H.proj(*q)] for q in view_ground.RAVEN['outline']]; t = np.vstack([np.array(out['town']), P, np.array([H.proj(*q) for q in view_ground.RAVEN['land']])]); out['park'] = [math.floor((P[:, 0].min() - 350) / STEP) * STEP, math.floor((P[:, 1].min() - 350) / STEP) * STEP, math.ceil((P[:, 0].max() + 350) / STEP) * STEP, math.ceil((P[:, 1].max() + 350) / STEP) * STEP]
         out['tiles'] = [float(v) for v in np.hstack([P.min(0) - 130, P.max(0) + 130])]; t = np.vstack([t, np.array(out['tiles']).reshape(2, 2)]); out['box'] = [float(v) for v in np.hstack([t.min(0), t.max(0)])]
-        name = 'far_ground_ravenswood.json'; where = "along the Ravenswood 'L' and between it and Riverview Park"; note += " cover: what the ground is made of, by the nearest node, outside `town` (%d grass, 0 as along the line there). park: where it goes before a line's own grid, about Riverview Park. tiles, box: where the tiles of the wide ground are drawn for it, beside the town and the land; and the box about all of it." % LAWN
+        name = 'far_ground_ravenswood.json'; where = "along the Ravenswood 'L' and between it and Riverview Park"; note += " cover: what the ground is made of, by the nearest node, outside `town` (%d the great plain's, 0 as along the line there). park: where it goes before a line's own grid, about Riverview Park. tiles, box: where the tiles of the wide ground are drawn for it, beside the town and the land; and the box about all of it." % PLAIN
     json.dump({'note': note % (where, STEP), **out, 'level': [round(float(v), 1) for v in g.ravel()]}, open(os.path.join(ROOT, 'data', name), 'w'))
     print('x %.0f to %.0f, z %.0f to %.0f: %d by %d; %.1f to %.1f m' % (x0, x0 + (nx - 1) * STEP, z0, z0 + (nz - 1) * STEP, nx, nz, g.min(), g.max())); return x0, z0, g
 if __name__ == '__main__': main('ravenswood' in sys.argv[1:])

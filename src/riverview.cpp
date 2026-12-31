@@ -239,16 +239,19 @@ void ground(MeshBuilder& mb) {
             face(mb, p, q, r, s, scale(GRASS, 0.98 + 0.04 * hash2(i * 7 + 1, k)), UP);
         }
     }
-    // the bank down to the water, the water, the far bank and a strip of the ground beyond it, whose outer edge goes on straight down: the ground about the park, which its foot rests on elsewhere, slopes to the water there, as wide as its mesh
-    auto deep = [&](P2 p, P2 q, V3 out) { face(mb, G(p.x, p.z, FY), G(q.x, q.z, FY), G(q.x, q.z, WATER_Y), G(p.x, p.z, WATER_Y), scale(GRASS, 0.90), out); };
+    // the bank down to the water, the water, the far bank and a strip of the ground beyond it, whose outer edge goes on down: the ground about the park, which its foot rests on elsewhere, slopes to the water there, as wide as its mesh.
+    // At its end south of Belmont Avenue all of it runs down to the water's level, under the ground there, through which the river goes on
+    auto top = [](int i) { return i == NRIVER - 1 ? WATER_Y : 0.0; };
+    auto deep = [&](P2 p, P2 q, V3 out, double yp = 0, double yq = 0) { const V3 o = out * 9.0; face(mb, G(p.x, p.z, yp + FY), G(q.x, q.z, yq + FY), G(q.x, q.z, m_min(yq + FY, WATER_Y)) + o, G(p.x, p.z, m_min(yp + FY, WATER_Y)) + o, scale(GRASS, 0.95), UP + out * 0.3); };
     for (int i = 0; i + 1 < NRIVER; i++) {
         const P2 a = BANK_E[i], b = BANK_E[i + 1], c = BANK_W[i], d = BANK_W[i + 1]; const Col bk = K(0.31, 0.33, 0.20); const bool past = i + 1 >= NBANK;
         auto in = [&](P2 p, P2 q) { const double dx = q.x - p.x, dz = q.z - p.z, l = m_sqrt(dx * dx + dz * dz); return G(p.x + dx / l * BANK, p.z + dz / l * BANK, WATER_Y); };      // (the foot of the bank)
         const V3 a1 = in(a, c), b1 = in(b, d), c1 = in(c, a), d1 = in(d, b);
-        face(mb, G(a.x, a.z), G(b.x, b.z), b1, a1, bk, UP + V3{-0.4, 0, 0}); face(mb, a1, b1, d1, c1, WATER, UP);
-        face(mb, c1, d1, G(d.x, d.z), G(c.x, c.z), bk, UP + V3{0.4, 0, 0}); if (i == NBANK - 1) continue;      // (the street takes it across there)
-        face(mb, G(c.x, c.z), G(d.x, d.z), G(d.x - 9, d.z), G(c.x - 9, c.z), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z), G(d.x - 9, d.z), G(d.x - 12.5, d.z, FY), G(c.x - 12.5, c.z, FY), scale(GRASS, 0.96), UP); deep({c.x - 12.5, c.z}, {d.x - 12.5, d.z}, V3{-1, 0, 0});
-        if (past) { face(mb, G(a.x, a.z), G(b.x, b.z), G(b.x + 9, b.z), G(a.x + 9, a.z), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z), G(b.x + 9, b.z), G(b.x + 12.5, b.z, FY), G(a.x + 12.5, a.z, FY), scale(GRASS, 0.96), UP); deep({a.x + 12.5, a.z}, {b.x + 12.5, b.z}, V3{1, 0, 0}); }
+        const double ya = top(i), yb = top(i + 1);
+        face(mb, G(a.x, a.z, ya), G(b.x, b.z, yb), b1, a1, bk, UP + V3{-0.4, 0, 0}); face(mb, a1, b1, d1, c1, WATER, UP);
+        face(mb, c1, d1, G(d.x, d.z, yb), G(c.x, c.z, ya), bk, UP + V3{0.4, 0, 0}); if (i == NBANK - 1) continue;      // (the street takes it across there)
+        face(mb, G(c.x, c.z, ya), G(d.x, d.z, yb), G(d.x - 9, d.z, yb), G(c.x - 9, c.z, ya), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z, ya), G(d.x - 9, d.z, yb), G(d.x - 12.5, d.z, yb + FY), G(c.x - 12.5, c.z, ya + FY), scale(GRASS, 0.96), UP); deep({c.x - 12.5, c.z}, {d.x - 12.5, d.z}, V3{-1, 0, 0}, ya, yb);
+        if (past) { face(mb, G(a.x, a.z, ya), G(b.x, b.z, yb), G(b.x + 9, b.z, yb), G(a.x + 9, a.z, ya), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z, ya), G(b.x + 9, b.z, yb), G(b.x + 12.5, b.z, yb + FY), G(a.x + 12.5, a.z, ya + FY), scale(GRASS, 0.96), UP); deep({a.x + 12.5, a.z}, {b.x + 12.5, b.z}, V3{1, 0, 0}, ya, yb); }
     }
     // the streets about it, as far as the park lies along them: Western Avenue, 100 feet from line to line, with its car tracks; Belmont Avenue, 70
     const Col WALK = K(0.60, 0.59, 0.55), CURB = K(0.55, 0.54, 0.50); const double RY = -0.12, zb = z1 + 21.5, zn = z0 - 21.5;
@@ -270,8 +273,6 @@ void ground(MeshBuilder& mb) {
     across(z1, -536.6, west_of(z1), 0.0235, false, true, false); across(z1, -690, -607.4, 0, true, true, true); { const double w = BANK_W[0].x, e = BANK_E[0].x; across(zn, -935, w, 0, true, false, true); across(zn, w, e, 0, false, false, false); across(zn, e, west_of(zn), 0.0235, true, false, false); for (int k = 0; k < 2; k++) { const double z = k ? z0 : zn; face(mb, G(w, z, 0), G(e, z, 0), G(e, z, -1.0), G(w, z, -1.0), STONE, V3{0, 0, k ? 1.0 : -1.0}); face(mb, G(k ? w : e, zn, 0), G(k ? w : e, z0, 0), G(k ? w : e, z0, WATER_Y), G(k ? w : e, zn, WATER_Y), STONE, V3{k ? 1.0 : -1.0, 0, 0}); }
       face(mb, G(w, zn, -1.0), G(e, zn, -1.0), G(e, z0, -1.0), G(w, z0, -1.0), scale(STONE, 0.6), UP * -1.0); deep({w - 28, zn - 3}, {w, zn - 3}, V3{0, 0, -1}); deep({e, zn - 3}, {e + 28, zn - 3}, V3{0, 0, -1}); }      // (Belmont from the bridge to Western Avenue, and on past the bridge; Addison, which takes the river on a plain concrete span [ASSUMED])
     bridge(mb);
-    { const Col bk = K(0.31, 0.33, 0.20); const P2 c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];      // the river's end; to the north it comes from under Addison Street, out of the land there (data/ravenswood_city_1950.json)
-      face(mb, G(c.x, c.z, FY), G(d.x, d.z, FY), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
     // the lots: cars stood on cinders and asphalt
     const P2 lotS[] = {{-290, 684}, {-236, 662}, {-236, 894}, {-300, 894}, {-300, 830}}, lotT[] = {{-404, 838}, {-300, 832}, {-300, 894}, {-404, 894}};
     const P2 yard[] = {{-716, 640}, {-668, 640}, {-640, 684}, {-640, 735}, {-660, 742}, {-694, 682}}, court[] = {{-475, 655}, {-434, 655}, {-434, 676}, {-475, 676}}, lane[] = {{-727, 588}, {-560, 586}, {-560, 604}, {-727, 605}};
