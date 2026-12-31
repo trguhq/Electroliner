@@ -215,6 +215,16 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     gkey = lambda b: (b['name'], '%.6f' % float(b['lat']), '%.6f' % float(b['lon']))
     lacking = [b['name'] for b in data if gkey(b) not in GROUND]; assert not lacking, 'no ground on record (run tools/landmark_ground.py): %s' % lacking
     f.write('extern const SkyLevel SKYLINE_LEVEL[] = {\n' + ''.join('  {%.1ff, %s},\n' % (float(GROUND[gkey(b)]['ground_m']), GROUND[gkey(b)]['over']) for b in data) + '};\nextern const int NSKYLINE_LEVEL = %d;\n' % len(data))
+    # a waterless gas holder's particulars ("tank" in its record; src/skyline.h, SkyTank)
+    tanks = []
+    for bi, b in enumerate(data):
+        w = b.get('tank')
+        if not w: continue
+        sg = w.get('sign') or {}; ln = [str(v).replace('"', '') for v in (sg.get('lines') or [])]; ln += [''] * (4 - len(ln)); rc = col(w.get('roof_colour', b.get('colours', {}).get('crown', [0.7, 0.7, 0.7]))); pc = col(sg.get('colour', [0.9, 0.9, 0.9]))
+        tanks.append('  {%d, %d, %d, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, {%d, %d, %d}, {%d, %d, %d}, {%s}},\n' % (
+            bi, int(w.get('sides', 24)), int(w.get('walks', 3)), float(w.get('post_deg', 0)), float(w['rise_m']), float(w.get('vent_m', 2.2)), float(w['walk0_m']), float(w['step_m']), float(w.get('lift_deg', -1)),
+            float(w.get('main_deg', -1)), float(w.get('apron_m', 0)), float(sg.get('reads_deg', 0)), rc[0], rc[1], rc[2], pc[0], pc[1], pc[2], ', '.join('"%s"' % v for v in ln[:4])))
+    f.write('extern const SkyTank SKYLINE_TANK[] = {\n' + ''.join(tanks) + ('' if tanks else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {"", "", "", ""}},\n') + '};\nextern const int NSKYLINE_TANK = %d;\n' % len(tanks))
     # a water tower's particulars ("water" in its record); its name faces the nearest point of the line
     STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4, 'deco': 5}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
     FACING = {'east': 0.0, 'south': math.pi / 2, 'west': math.pi, 'north': -math.pi / 2}

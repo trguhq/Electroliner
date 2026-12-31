@@ -39,6 +39,7 @@ bool skyline_depot_near(double x, double z, double r) {
     }
     return false;
 }
+const SkyTank* skyline_tank(int b) { for (int i = 0; i < NSKYLINE_TANK; i++) if (SKYLINE_TANK[i].building == b) return &SKYLINE_TANK[i]; return nullptr; }
 bool skyline_kit(int b) { const SkyModel* m = skyline_model(b); return m && m->kind >= MODEL_KIT; }
 bool skyline_sheer(int b) { const SkyModel* m = skyline_model(b); return m && m->kind == MODEL_RIVERVIEW; }
 bool skyline_finest(int b) { const SkyModel* m = skyline_model(b); return m && (m->kind >= MODEL_KIT || m->kind == MODEL_RIVERVIEW); }

@@ -65,7 +65,14 @@ const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   //
 // src/depot.cpp: c the tier's centre on its ground (relative to the mesh's anchor); foot how far its plinth goes down
 // `in` (close to only): its rooms, seen through windows cut through its walls; without it the windows are dark panes
 void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot, MeshBuilder* in = nullptr);
-// src/gasholder.cpp: a column-guided telescoping gas holder, c its centre on its ground; seed says how far up its lifts stand
+// A waterless gas holder's particulars ("tank" in its record; a tier of shape "gastank"). Bearings in degrees, clockwise from north; metres. sides: its shell's, a post at each corner, the first at the
+// bearing post. rise: of its domed roof; vent: how high the ventilator stands on that. walks: the walkways round it, the lowest at walk0, step apart. lift: the bearing of the lift in its lattice mast, main:
+// of the gas main and its valve house (either -1: none). apron: how wide the pavement round its foot is. sign: a pilots' air marker on the roof, two lines, an arrow across the middle and two lines, reading
+// toward the bearing signTurn, the arrow pointing the other way ("": none).
+struct SkyTank { int building, sides, walks; float post, rise, vent, walk0, step, lift, main, apron, signTurn; u8 roof[3], paint[3]; const char* sign[4]; };
+extern const SkyTank SKYLINE_TANK[]; extern const int NSKYLINE_TANK;
+const SkyTank* skyline_tank(int building);      // null if it is not one
+// src/gasholder.cpp: a gas holder, column-guided and telescoping or (gastank) waterless; c its centre on its ground; seed says how far up its lifts stand
 void gasholder_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot, int seed);
 // src/depot.cpp: the Milwaukee terminal's head house, c its centre on its ground
 void terminal_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot);
