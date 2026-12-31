@@ -13,7 +13,7 @@
   one. Helpers themselves run no tests, no web build and no final checks: they build only what they need to render
   their work, commit, push and report. The tests are run once for the whole group before a publish (`make check`, and one drive over each stretch whose
   track, ground or scene the group changed). The project owner asked for this on 22 December 2026, to save time.
-  The scene is likewise rebuilt once, at publish time (`tools/build_scene.py`, then with `LINE=evanston`), not at each
+  The scene is likewise rebuilt once, at publish time (`tools/build_scenes.py`: every line's at once), not at each
   merge and never by a helper: between publishes the work branch's scene files may lag the landmark records.
 - **Publishing:** GitHub Pages deploys `web/` on every push to `main`. Work is committed on
   `claude/running-skeleton` and `main` is fast-forwarded to it. No pull requests unless asked.

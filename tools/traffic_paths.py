@@ -14,6 +14,11 @@ join() puts that right for every street by one rule:
    another at a T, or has other traffic already (where the two roadways of a divided street run together, the traffic of
    one of them still begins and ends: 15.2 mi, by Loyola station, is the nearest to our track).
 
+only_on_streets() takes the traffic off where no street is drawn. A path is laid along the map's own line of a street, and pieces
+of it may not be there: the street passes under a landmark (North Water Street ran on through the Wrigley Building's two halves:
+the owner, 31 December 2026, "there are cars that go"; Congress Street through the La Salle Street Station), it lay on ground
+made since 1950 (Foster Avenue, out on the lake), or it is out of the scene's reach, and the cars went on over the fields.
+
 close_slits() mends the street itself: the map breaks a few streets by a gap of 1 to 7 m (nine on the main line, one of them
 16 m from our track at 70.94 mi), and the roadway was drawn with that slit across it.
 
@@ -29,6 +34,8 @@ STRAIGHT = 0.8          # the cosine of the widest turn that is still straight o
 BEND = -0.35            # and of the sharpest corner a street takes by itself (110 degrees)
 MEET = 1.6              # ends this near one another are at one place
 SLIT = 8.0              # two dead ends that face one another across less than this are one street
+ON, OFF = 6.0, 12.0     # a path is on a street within ON of its middle; it has left the streets where it comes further than OFF from every one (a deck drawn a few metres to the side is still its street)
+LEAST = 250.0           # a path shorter than this carries no traffic
 
 
 def _out(q, head):
@@ -44,6 +51,21 @@ def _across(a, u, b, v):
     if not 0.05 < d < SLIT: return None
     g = g / d; c = min(float(-(u @ v)), float(g @ u), float(-(g @ v)))
     return c if c > 0.9 else None
+
+
+def only_on_streets(paths, kinds, streets, own, say=print):
+    """the paths without what of them lies on no street: each cut there, and what is left of it dropped if it is shorter than LEAST.
+    streets: the points of every street drawn; own(points): is each in the street our own track lies in (drawn with the track, not among them)"""
+    T = cKDTree(np.vstack([a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / 3) + 1))[:, None] for q in streets for a, b in zip(q[:-1], q[1:])])); out, ks, off, cut = [], [], 0, 0
+    for p, k in zip(paths, kinds):
+        q = np.array([(a[0], a[1]) for a in p], float); d = np.where(own(q), 0.0, T.query(q)[0]); bad = d > ON; e = np.flatnonzero(np.diff(np.concatenate([[0], bad.astype(int), [0]])))
+        for a, b in zip(e[::2], e[1::2]): bad[a:b] = d[a:b].max() > OFF
+        if not bad.any(): out.append(p); ks.append(k); continue
+        off += int(bad.sum()); cut += 1; e = np.flatnonzero(np.diff(np.concatenate([[0], (~bad).astype(int), [0]])))
+        for a, b in zip(e[::2], e[1::2]):
+            if np.hypot(*np.diff(q[a:b], axis=0).T).sum() >= LEAST: out.append(p[a:b]); ks.append(k)
+    say('traffic taken off where no street is drawn: %.1f km of %d ways; %d ways before, %d now' % (off * 0.008, cut, len(paths), len(out)))
+    return out, ks
 
 
 def close_slits(roads, say=print):

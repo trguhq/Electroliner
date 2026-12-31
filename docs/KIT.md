@@ -8,7 +8,7 @@ A file rests on sources, which it names, and says which of its figures were meas
 1. Write or edit `data/kit/<slug>.json`. `python3 tools/kit_elev.py data/kit/<slug>.json` checks it and draws its plan and its fronts flat, on a metre grid: lay them beside the photographs. `python3 tools/kit_view.py
    data/kit/<slug>.json out.png` draws it standing, by the game's own renderer.
 2. `python3 tools/landmark_ground.py` (the ground under it), `python3 tools/build_kit.py` (`src/gen/kit.cpp`), `python3 tools/build_skyline.py` (its landmark), `python3 tools/build_placards.py` (its name board).
-3. The scene (`tools/build_scene.py`, then with `LINE=evanston`) has to be built again before a version goes out: whatever of today's streets, buildings, trees and car parks lies in the building's ground plan is left out there.
+3. The scene (`tools/build_scenes.py`: every line's at once) has to be built again before a version goes out: whatever of today's streets, buildings, trees and car parks lies in the building's ground plan is left out there.
 
 **How it is drawn.** Three forms are made from one file: far (its blocks with their windows as marks in one face), near (within 4.5 km: every storey's windows, cornices, tanks and signs in few triangles) and close (within
 about 250 m: windows with frames and depth, piers, fire escapes, railings). The near form is what stands for most of the time, so it is kept light; a close form is made when one comes near and dropped behind. The rest is as for

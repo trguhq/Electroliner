@@ -75,7 +75,7 @@ Needs clang with the wasm32 target, wasm-ld, make and python3.
     make shots    # render views to build/shots/*.png with the software backend
     make serve    # http://localhost:8080
     make route    # regenerate the route table (FETCH=1 downloads the sources again)
-    python3 tools/build_scene.py   # regenerate streets, buildings and crossings
+    python3 tools/build_scenes.py  # regenerate streets, buildings and crossings, every line's at once
 
 Pushing to `main` publishes `web/` to GitHub Pages (`.github/workflows/pages.yml`);
 the repository's Pages source must be set to "GitHub Actions".
