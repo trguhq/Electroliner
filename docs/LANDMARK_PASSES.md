@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-375 landmarks: A 261, A+B 31, B 83.
+375 landmarks: A 263, A+B 31, B 81.
 
 ## Modelled in their own code
 
@@ -146,6 +146,8 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Milwaukee Road Freight House No. 1 | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/milwaukee_road_freight_house_1.json` |
 | Milwaukee Road Freight House No. 7 | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/milwaukee_road_freight_house_7.json` |
 | Milwaukee Road Freight Houses | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/milwaukee_road_freight_houses.json` |
+| Montgomery Ward Administration Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ward_administration_building.json` |
+| Montgomery Ward Mail Order House | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ward_catalog_house.json` |
 | New Masonic Temple and Oriental Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/new_masonic_temple.json` |
 | New Michigan Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lexington_hotel.json` |
 | Nordberg Manufacturing Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/nordberg_manufacturing.json` |
@@ -364,8 +366,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Milwaukee County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
 | Milwaukee Road Elevator E (grain elevator) | **B** | from its record's tiers | A 1%, B 99% | A 1%, B 99% | `data/prominent_wis.json` |
 | Milwaukee Road Union Depot (Everett Street depot) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
-| Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress') | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
-| Montgomery Ward & Co. Mail Order (Catalog) House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Moody Bible Institute - Crowell Hall (Administration Building) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | New Lawrence Hotel | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
 | Pabst Brewery | **B** | from its record's tiers | A 2%, B 98% | A 2%, B 98% | `data/prominent_wis.json` |

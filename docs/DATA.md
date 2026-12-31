@@ -15847,3 +15847,16 @@ After Dempster Street's parking lot (0.3.46) the whole line was gone over for fa
   east of the track, but the map has it as a stream and the scene draws none. The boards ask the scene's own water now (`tools/build_placards.py`, `from_drawn`, 15 m): that one and the Pike River's at 65.73 mi are gone.
 - **The navy's boiler houses at Great Lakes** (the owner: "smokestakes at great lake navy base not blowing smoke") had smoke from the first, but told no one: the camps are drawn section by section with the line, and only a landmark's
   own building tells its stacks to the smoke. They are told once when the landmarks are set up (`world_camps_smoke`): nine stacks at 41.4, 41.9 and 42.4 mi, the tall one of each house 31 m, the slim ones 20 m.
+
+## Montgomery Ward's two buildings on Chicago Avenue (31 December 2026; 0.3.47)
+
+Asked for by the owner. Until then each was four plain boxes (`data/prominent.json`); now files of the kit (`data/kit/ward_administration_building.json`, `ward_catalog_house.json`), which say front by front what was counted from
+which photograph, what was measured and what is ASSUMED.
+
+- **Administration Building** (1929): eight storeys, three windows to a bay, the tower at the north-east corner to 58.1 m and on it the Spirit of Progress, 5.75 m with her globe, her torch at 63.9 m. The heights are the state survey's
+  lidar and photographs fitted to it; the figure's joints are solved from three photographs. No floodlight: no source for one before 2010.
+- **Mail Order (Catalog) House** (1908, additions of 1917 and 1940): 344 m along the yard, eight storeys over the street, roof 33.45 m and the additions 39 m. White in 1950, by a colour slide of about 1951-52. One of its two stacks smokes
+  (ASSUMED). The sign on the roof faces the river, as photographed about 1960.
+- Both stand on the level of the streets at their doors, set by hand in `data/landmark_ground.csv`: the bank slopes away under them to the river.
+- **The kit** leaves out bodies under a metre far off, and gives small round ones few sides until one is beside them: a figure is put together from a hundred of them.
+
