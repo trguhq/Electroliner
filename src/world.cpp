@@ -6641,6 +6641,15 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                   for (int z = 0; z < NJUNCTION_ZONES; z++) if (line_on_main(s) && s > JUNCTION_ZONES[z][0] && s < JUNCTION_ZONES[z][1]) own = true;
                   if (own) continue; }
                 const bool truss = sw > 0 && m_abs(s - sw) < 19.0;                 // the truss spans the water: no bents there
+                // On a line's own structure no column stands in the roadway of a street it crosses: the bent is moved to the nearest place, up to 12 m along, where none does (on the main line they stand every 50 ft, whatever is under them)
+                if (AREAS && !line_on_main(s) && !street_run(s)) {
+                    auto stands = [&](double q) {
+                        const Frame h = route_frame(rd, q); const double a = route_left(rd, q) - 2.4 + SLIM_IN * line_slim(q), b = 2.4; const int n = 2 + (int)(-route_left(rd, q) / 7.5);
+                        for (int c = 0; c < n; c++) { const V3 p = h.p + h.r * (b - 0.7 + (a - b + 1.4) * c / (n - 1)); if (world_in_roadway(*AREAS, (int)(q / SECTION_LEN), p.x, p.z)) return false; }
+                        return true;
+                    };
+                    if (!stands(s)) for (double o = 0.5; o <= 12; o += 0.5) { if (stands(s - o)) { s -= o; break; } if (stands(s + o)) { s += o; break; } }
+                }
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
                 const StreetRun* road = street_run(s);                             // Milwaukee's 6th Street viaduct: the bents as wide as the roadway and its walks
