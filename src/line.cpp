@@ -352,15 +352,19 @@ static void other_railway(const RouteData& rd, const SceneData& sc, double s0, d
     OTHER_RAIL = OtherRailway{&rd, &sc, s0, s1, out, n, cl, nc, sc.cross + c0, c1 - c0}; LAID = q; LAID_N = N; el_free(head);
 }
 bool OTHER_TRACKS = true;      // (for the tools: tools/shot.cpp, OTHERTRACKS=0)
-// The side tracks that are drawn with another line's railway: that line's own list (its yard), and after them those of the world's list that the line in use has not (RAIL_NOSEC from end to end: too far from it) and that lie within AREA of the
-// place where the two part, but for the lines' own tracks. A chain at a time, whole; `here`: which points of the world's list the line in use has.
+// The side tracks that are drawn with another line's railway: that line's own list (its yard), and after them what of the world's list the line in use has not (RAIL_NOSEC: too far from it) and lies within AREA of the place where the two part,
+// but for the lines' own tracks. A length at a time, from the last point that the line has of the track to the next one, so that the two go on into one another. here: which points of the world's list it has.
 static int beside_other(const SceneRail* own, int nown, V3 mid, SceneRail* out, bool (*here)(int)) {
-    const double AREA = 6000; int n = 0;
+    const double AREA = 6000; const int not_ = RK_OWN_MAIN | (LINE == LINE_RAVENSWOOD ? 0 : RK_OWN_EVANSTON); int n = 0;
     for (int i = 0; i < nown; i++) { if (out) out[n] = own[i]; n++; }
     for (int i = 0; i < NBRANCH_RAILS_MAIN;) {
-        int e = i; bool in = false, on = false;
-        for (;; e++) { const SceneRail& p = BRANCH_RAILS_MAIN[e]; on = on || here(e) || (p.kind & (RK_OWN_MAIN | (LINE == LINE_RAVENSWOOD ? 0 : RK_OWN_EVANSTON))); in = in || (m_abs(p.x - mid.x) < AREA && m_abs(p.z - mid.z) < AREA); if (p.next != e + 1) break; }
-        if (in && !on && e > i) for (int k = i; k <= e; k++) { if (out) { out[n] = BRANCH_RAILS_MAIN[k]; out[n].next = k < e ? n + 1 : -1; } n++; }
+        int e = i; bool in = false; for (;; e++) { const SceneRail& p = BRANCH_RAILS_MAIN[e]; in = in || (m_abs(p.x - mid.x) < AREA && m_abs(p.z - mid.z) < AREA); if (p.next != e + 1) break; }
+        for (int a = i; in && a <= e && !(BRANCH_RAILS_MAIN[i].kind & not_);) {
+            if (here(a)) { a++; continue; }
+            int b = a; while (b < e && !here(b + 1)) b++;
+            const int u = a > i ? a - 1 : a, v = b < e ? b + 1 : b; if (v > u) for (int k = u; k <= v; k++) { if (out) { out[n] = BRANCH_RAILS_MAIN[k]; out[n].next = k < v ? n + 1 : -1; } n++; }
+            a = b + 1;
+        }
         i = e + 1;
     }
     return n;
