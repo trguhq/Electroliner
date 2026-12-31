@@ -192,6 +192,10 @@ static const int PLAT_PER_SEC = 4;
 static short* PLAT_SEC = nullptr; static int PLAT_NSEC = 0;      // each section: up to four of PLATS that reach into it (-1: no more)
 const double BENCH_BACK = 0.5, BENCH_END = 2.0, BENCH_TAPER = 4.0, BENCH_FILL = 2.2, BENCH_FADE = 1.0, BENCH_CLEAR = 7.0;      // BENCH_END: the bench runs on this far beyond a platform's end, under its ramp
 int world_platforms(const StationPlat** list) { *list = PLATS; return NPLATS; }
+static double SIDE_PLATS[64][2]; static int NSIDE_PLATS = 0;      // (world_side_platform)
+void world_side_platform(double s0, double s1) { for (int i = 0; i < NSIDE_PLATS; i++) if (SIDE_PLATS[i][0] == s0) return; if (NSIDE_PLATS < 64) { SIDE_PLATS[NSIDE_PLATS][0] = s0; SIDE_PLATS[NSIDE_PLATS++][1] = s1; } }
+int world_side_platforms(const double (**list)[2]) { *list = SIDE_PLATS; return NSIDE_PLATS; }
+static bool side_platform_at(double s) { for (int i = 0; i < NSIDE_PLATS; i++) if (s > SIDE_PLATS[i][0] - 0.5 && s < SIDE_PLATS[i][1] + 0.5) return true; return false; }
 double world_form_level(const RouteData& rd, double s) { return route_frame(rd, s).p.y - form_drop(s); }
 // The bench is one with the ground's mesh, whose rows lie every 10 m: a knot within a metre of a row is put on it
 static double bench_snap(double k) { double r = m_floor(k / 10 + 0.5) * 10; return m_abs(k - r) < 1.0 ? r : k; }
@@ -594,7 +598,7 @@ static double shear_reach(const Abut& a) { const double t = m_abs(a.tan); return
 double world_platform_clear(int span, int end) { return BENCH_CLEAR + shear_reach(ABUTS[span][end]); }
 double world_abutment_at(const RouteData& rd, int span, int end, double lat) { return sweep_cross(rd, span, end, lat); }
 static void plats_init(const RouteData& rd, const SceneData& sc) {
-    NPLATS = 0;
+    NPLATS = 0; NSIDE_PLATS = 0;
     if (PLAT_SEC) el_free(PLAT_SEC);
     PLAT_NSEC = (int)(route_length(rd) / SECTION_LEN) + 1;
     PLAT_SEC = (short*)el_alloc(sizeof(short) * (usize)(PLAT_NSEC * PLAT_PER_SEC));
@@ -1163,10 +1167,10 @@ static double urban(double s) {
 // the water carries its walls down to it; a tree, and the foot of a street's bank, go down by what the water has brought
 // the ground down there, water_drop.)
 Col world_water_colour(double h) { return SE.snow ? rgb(0.68 + 0.03 * h, 0.76 + 0.02 * h, 0.81) : rgb(0.16 + 0.02 * h, 0.31, 0.40); }
-const double WATER_MARGIN = 0.10, WATER_DEEP = 2.0, WATER_DMAX = 30.0, WATER_SHELF = 3.0, WATER_BAND = 12.0, WATER_CELL = 256.0;
+const double WATER_MARGIN = 0.10, WATER_DEEP = 2.0, WATER_DMAX = 30.0, WATER_SHELF = 3.0, WATER_SHELF_FAR = 6.5, WATER_BAND = 12.0, WATER_CELL = 256.0;
 // a body: its outline's points, bounds, level; and its outline's sides sorted into bands across its narrower way (by z,
 // axis 0, or by x, axis 1), so that whether a place lies inside is asked of the few sides in the place's own band
-struct WBody { int area, first, n; float x0, z0, x1, z1; float surface, low, ref; bool lake, falls, islands; int axis, nb, b0; double o; };      // ref: the data's own water level in it, or its surface if that is higher
+struct WBody { int area, first, n; float x0, z0, x1, z1; float surface, low, ref; bool lake, falls, islands, out; int axis, nb, b0; double o; };      // ref: the data's own water level in it, or its surface if that is higher
 struct WLink { int body, next; };
 static Vec<WBody> WB; static Vec<int> WBAND, WENT, WISLE; static Vec<WLink> WLINK;      // WISLE: the wide grid's nodes that stand on islands (row * gnx + column)
 const int WATER_HASH = 8192;
@@ -1299,8 +1303,9 @@ static void water_setup() {
             for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep) - 4; j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 5; j++)
                 for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep) - 4; i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 5; i++)
                     if (grid_stored(rd, i, j) && grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL) open++;
-        // (out: all of it lies on the ground of the city beyond the line's reach (far_city.h), whose net is far too wide to have a river in it: the North Branch, one water with the lake)
-        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3 || out;
+        // (out: all of it lies on the ground of the city beyond the line's reach (far_city.h), whose net is far too wide to have a river in it: the North Branch, one water with the lake. Its banks, four metres and
+        // more high, go down to the water in a slope as wide as the mesh, as a low bank's do elsewhere, and its edge is the outline's own)
+        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3 || out; B.out = out;
         B.surface = B.lake ? (float)(LAKE_SURFACE + 0.08) : level;
         B.falls = !B.lake && B.low < level - 1.0;
         B.ref = m_max(B.surface, level);
@@ -1369,6 +1374,7 @@ static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fix
         const V3 &a = P[v0], &b = P[v1], &c = P[v2];
         const double bx0 = m_min(a.x, m_min(b.x, c.x)), bx1 = m_max(a.x, m_max(b.x, c.x)), bz0 = m_min(a.z, m_min(b.z, c.z)), bz1 = m_max(a.z, m_max(b.z, c.z));
         if (!water_sides_in(bx0, bz0, bx1, bz1)) return;
+        bool off = false; for (int q = 0; q < 3 && !off; q++) off = !grid_stored(rd, (int)m_floor((P[vs[q]].x - rd.gx0) / rd.gstep), (int)m_floor((P[vs[q]].z - rd.gz0) / rd.gstep));      // (beyond the line's own ground: the same river comes within one line's and lies beyond another's)
         const double la = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z)), lb = m_sqrt((c.x - b.x) * (c.x - b.x) + (c.z - b.z) * (c.z - b.z)), lc = m_sqrt((a.x - c.x) * (a.x - c.x) + (a.z - c.z) * (a.z - c.z));
         int N = (int)(m_max(la, m_max(lb, lc)) / 4.5) + 1; N = N < 2 ? 2 : N > 12 ? 12 : N;
         for (int i = 0; i <= N; i++)
@@ -1378,12 +1384,13 @@ static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fix
                 const double x = a.x * w[0] + b.x * w[1] + c.x * w[2], z = a.z * w[0] + b.z * w[1] + c.z * w[2];
                 const int body = water_at(x, z); if (body < 0) continue;
                 const float L = (float)water_level(rd, body, x, z), T = L - (float)WATER_MARGIN;
+                const bool wide = WB[body].out || (off && WB[body].lake);
                 double fixedsum = 0, wetsum = 0, over = 0;                             // over: what the corners that stay as they are lift the ground here above the water
                 for (int q = 0; q < 3; q++) {
                     const bool fx = fixed && fixed[vs[q]];
                     if (fx) fixedsum += w[q];
                     if (wet[vs[q]]) wetsum += w[q];
-                    else if (!fx && w[q] > 0.08 && P[vs[q]].y <= L + WATER_SHELF) { cap[vs[q]] = m_min(cap[vs[q]], T); lvl[vs[q]] = m_min(lvl[vs[q]], L); }      // a low bank: to the shelf
+                    else if (!fx && w[q] > 0.08 && P[vs[q]].y <= L + (wide ? WATER_SHELF_FAR : WATER_SHELF)) { cap[vs[q]] = m_min(cap[vs[q]], T); lvl[vs[q]] = m_min(lvl[vs[q]], L); }      // a low bank: to the shelf
                     else over += w[q] * (P[vs[q]].y - T);
                 }
                 if (fixedsum > 0.5) continue;                                         // (the railway's own bank across the water: not the water's)
@@ -1587,7 +1594,8 @@ static Col grass(double h, double h2, double steep, double dry);
 // the ground's colour at a place: lawn or prairie, the city's yards and paving, or a cemetery's or a park's green
 static Col beach_sand(double h, double above);
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
-    Col g = grass(h, h2, steep, prairie(s));
+    Col g = grass(h, h2, steep, prairie(s)); const int cover = far_cover(x, z);      // (what a far area's table says of the ground there: far_city.h)
+    if (cover == FAR_PLAIN_LAND) return SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far();      // (as src/sim.cpp, build_far_ground)
     if (SE.snow) return g;
     if (in_yard(x, z)) return rgb(0.27 + 0.04 * h, 0.26 + 0.04 * h, 0.25 + 0.035 * h);   // the Harrison Street yard's cinders
     int a = area_at(x, z, true);                                             // (under a water body's outline the ground keeps the land's own colour: the water's surface alone is blue)
@@ -1595,7 +1603,7 @@ static Col ground_colour(double x, double z, double s, double h, double h2, doub
     if (a == 5) return rgb(g.r / 255.0 * 0.95, g.g / 255.0 * 1.10, g.b / 255.0 * 0.90);   // a playing field, mown
     if (a == 1) return rgb(g.r / 255.0 * 0.72, g.g / 255.0 * 0.86, g.b / 255.0 * 0.74);
     if (a == 2) return g;
-    const int cover = far_cover(x, z); if (cover == FAR_LAWN) return g;      // (what the lakefront's table says of the ground there: far_city.h)
+    if (cover == FAR_LAWN) return g;
     if (cover == FAR_SAND) return beach_sand(h, grid_height(line_route(), x, z) - LAKE_SURFACE);
     if (cover && cover * 0.01 > urban(s)) return blend(g, rgb(0.42 + 0.06 * h, 0.405 + 0.055 * h, 0.375 + 0.045 * h), cover * 0.01 * (0.94 + 0.06 * h2));
     double u = urban(s) * (0.80 + 0.20 * h2);
@@ -6416,7 +6424,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     for (double s = m_floor(s0 / 180) * 180 + 90; s < s1 && (s < ROUTE_HOWARD - 200 || !line_on_main(s)); s += 180) {
         if (s < s0 || s < 30) continue;
         Frame f = route_frame(rd, s);
-        if (track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a side track leaves here
+        if (side_platform_at(s) || track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a station's platform lies there (its floor is lower than the board's top), or a side track leaves here
         V3 o = f.p + f.r * 1.95 - anchor;
         post(mb, o - V3{0, 0.2, 0}, 1.25, 0.035, rgb(0.20, 0.22, 0.21));
         V3 c = o + V3{0, 1.25, 0} - f.t * 0.04, u = {0, 0.21, 0}, r = f.r * 0.21;

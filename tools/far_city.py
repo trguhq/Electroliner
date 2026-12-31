@@ -136,9 +136,10 @@ def apart(items, of):
         k = of(np.array([m(v) for v in L]).reshape(-1, 2)) if len(L) else []
         for n in range(3): out[n].append([v for v, q in zip(L, k) if q == n])
     return out
-def tiles_over(root, inside, step=20.0, box=None):
-    """the tiles of the wide ground, (row, column), that touch the places where inside(points) says yes"""
-    gx, gz, st = grid(root); L = TILE * st; x0, z0, x1, z1 = box; p = np.stack(np.meshgrid(np.arange(x0, x1, step), np.arange(z0, z1, step)), -1).reshape(-1, 2); p = p[np.asarray(inside(p), bool)]
+def tiles_over(root, inside, step=20.0, box=None, rim=130.0):
+    """the tiles of the wide ground, (row, column), that touch the places where inside(points) says yes, or lie within `rim` of them: nearer than 120 m the great plain beyond the tiles is not drawn (src/sim.cpp), and a camera at the edge would
+    have nothing under it"""
+    gx, gz, st = grid(root); L = TILE * st; x0, z0, x1, z1 = box; x0, z0, x1, z1 = x0 - rim, z0 - rim, x1 + rim, z1 + rim; p = np.stack(np.meshgrid(np.arange(x0, x1, step), np.arange(z0, z1, step)), -1).reshape(-1, 2); p = p[np.any([np.asarray(inside(p + [a * rim, b * rim]), bool) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0)]
     return {(int(j), int(i)) for i, j in zip(np.floor((p[:, 0] - gx) / L), np.floor((p[:, 1] - gz) / L))}
 def table(root, B, R, T, say=print, area=BENDS, G=None, tiles=()):
     """the text of one area's table (src/gen/far_city.cpp; tools/lakefront.py has the other). B: (section, type, levels, material, confidence, year, seed, outline, tags); R: (section, kind, flags, width, points[, a pair of

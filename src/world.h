@@ -146,6 +146,9 @@ extern bool WORLD_BED_OLD;                                               // (for
 // deck at the cars' floor on posts (the closed local stations), else a low one that lies on the ground.
 struct StationPlat { int station, side; double s0, s1, in, out, h; bool high; };
 int world_platforms(const StationPlat** list);              // those of the line in use (after world_init)
+// The 'L' stations' high platforms outside our track, on its right: src/sim.cpp tells where each one lies as it builds it, before the sections about it are built, and what a section puts beside the track
+// (the 'L's spacing boards) keeps out of it. The list, and how many there are.
+void world_side_platform(double s0, double s1); int world_side_platforms(const double (**list)[2]);
 // ---- The end of a high platform (not yet published) ----
 // The 'L''s wooden platforms ended square: the deck's last plank over an edge board, the end of the framing under it, and a
 // railing across from side to side (docs/DATA.md). plat_end draws that at one end of a platform, whoever builds the

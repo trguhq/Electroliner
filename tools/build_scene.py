@@ -1137,14 +1137,14 @@ def _ears(p):
         if not done_: left_[idx.pop(0)] = False                        # a degenerate corner: drop it and go on
     if len(idx) == 3: tris.append(tuple(idx))
     return tris
-water_rings = []
+water_rings = []; _far_w = {-(700000 + i_) for i_, w_ in enumerate(L50['water']) if w_['file'] == 'ravenswood_city_1950.json'}      # (through the far ground, which every line draws, however far from its own track)
 for w in ways.values():
     t = w['tags']
     if t.get('natural') != 'water' or len(w['xz']) < 4 or np.linalg.norm(w['xz'][0] - w['xz'][-1]) > 0.5: continue
     p = w['xz'][:-1]; ar_ = poly_area_(p); nm = t.get('name', ''); kind_ = t.get('water', '')
     big = kind_ in ('river', 'canal', 'harbour', 'lake', 'lagoon', 'oxbow') or any(k_ in nm for k_ in ('River', 'Channel', 'Harbor', 'Lagoon', 'Canal', 'Slough')) or ar_ > 30000
     if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
-    if locate(p)[1].min() > 1500 and not in_wedge(p).any(): continue
+    if locate(p)[1].min() > 1500 and not in_wedge(p).any() and w['id'] not in _far_w: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
     if len(p) >= 3: water_rings.append(p)
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
@@ -4304,7 +4304,7 @@ if not LINE:
     _all = roads; roads, _fr = far_city.at_limit(_all, {k_ for k_, q_ in _tongue.items() if not _across(np.asarray(q_, float).mean(0))}, in_bends, _beyond, lambda c_: locate(c_)[1][0] > ROAD_REACH + 100 and not _across(c_))
     _fr = far_city.stubs(_fr, roads + [r_[:4] + (q_,) for r_ in _all if r_[1] <= 3 and in_raven(r_[4]).any() for q_ in far_city.clip(r_[4], lambda p_: in_raven(p_) & _strip(p_))])
     _fc = (_fc[0], _fr + far_city.rails(FAR_RAILS, lambda q_: [_far(c_, 0.0) for c_ in q_]), _fc[1]); _parts = far_city.apart(_fc, lambda q_: np.where(~in_raven(q_), 0, np.where(_strip(q_), 1, 2)))
-    _rg = far_city.ground(ROOT, 'ravenswood'); _rt = far_city.tiles_over(ROOT, lambda q_: in_raven(q_) | view_ground.tester(proj, 'land')(q_) | (q_ >= _rg['tiles'][:2]).all(1) & (q_ <= _rg['tiles'][2:]).all(1), box=_rg['box']) if _rg else ()
+    _rg = far_city.ground(ROOT, 'ravenswood'); _river = [np.array([proj(*v_) for v_ in w_['poly']]) for w_ in L50['water'] if w_['file'] == 'ravenswood_city_1950.json']; _rt = far_city.tiles_over(ROOT, lambda q_: in_raven(q_) | view_ground.tester(proj, 'land')(q_) | (q_ >= _rg['tiles'][:2]).all(1) & (q_ <= _rg['tiles'][2:]).all(1) | _in_polys(_river, q_), box=_rg['box']) if _rg else ()
     for _part, _area, _name in ((_parts[0], far_city.BENDS, 'far_city'), (_parts[2], far_city.RAVENSWOOD, 'far_ravenswood')):
         with open(os.path.join(ROOT, 'src/gen/%s.cpp' % _name), 'w') as f: f.write(far_city.table(ROOT, *_part, area=_area, **(dict(G=_rg, tiles=_rt) if _name == 'far_ravenswood' else {})))
 elif LINE == 'ravenswood':                                           # its streets end where its scene does, 650 m from its track and at the edge of its ground: there those of src/gen/far_ravenswood.cpp begin
