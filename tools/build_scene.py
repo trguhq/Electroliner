@@ -3873,6 +3873,16 @@ if MKE_FIX:
 _waters = Waters(); _nw = len(trees), len(lots), len(blds)
 if trees: _wt = _waters.has(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, k_ in zip(trees, _wt) if not k_]
 lots = [l_ for l_ in lots if _waters.has(_lot_grid(l_)).mean() <= 0.05]
+# (and no lot lies on another: two pavings at one height flicker. The owner, 31 December 2026, of Dempster Street's, which was laid twice in src/sim.cpp: "z fighting". The smaller goes)
+_lots_by = sorted(lots, key=lambda l_: -l_[5] * l_[6]); _lkeep = []; _lgone = []
+for l_ in _lots_by:
+    g_ = _lot_grid(l_)
+    for k_ in _lkeep:
+        if math.hypot(k_[1] - l_[1], k_[2] - l_[2]) > math.hypot(k_[5], k_[6]) + math.hypot(l_[5], l_[6]): continue
+        q_ = g_ - np.array([k_[1], k_[2]]); on_ = (np.abs(q_ @ np.array([k_[3], k_[4]])) < k_[5] - 0.2) & (np.abs(q_ @ np.array([-k_[4], k_[3]])) < k_[6] - 0.2)
+        if on_.mean() > 0.08: _lgone.append(l_); break
+    else: _lkeep.append(l_)
+lots = sorted(_lkeep); print('parking lots left out that lay on another: %d, at %s' % (len(_lgone), [(round(l_[1]), round(l_[2])) for l_ in _lgone][:12]))
 _wc = _waters.has(np.array([np.asarray(b_[7], float).mean(0) for b_ in blds])) if blds else []; _wg = []
 def _ground_of(q_):
     g_ = np.stack(np.meshgrid(np.linspace(*q_[:, 0][[q_[:, 0].argmin(), q_[:, 0].argmax()]], 11)[1:-1], np.linspace(*q_[:, 1][[q_[:, 1].argmin(), q_[:, 1].argmax()]], 11)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); return g_[in_] if in_.any() else q_.mean(0)[None]

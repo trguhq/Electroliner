@@ -843,9 +843,11 @@ static void build_stations(const World& w) {
         for (double wz = -hz + 1.4; wz < hz - 1.0; wz += 2.2) mb.quad(P(-hx - 0.04, 0.9, wz + 0.5), P(-hx - 0.04, 0.9, wz - 0.5), P(-hx - 0.04, 2.2, wz - 0.5), P(-hx - 0.04, 2.2, wz + 0.5), rgb(0.20, 0.24, 0.27));
     };
     // a lot of cars beside a station: not where the line curves round in front of it, nor over a side track, nor in a crop
-    auto station_lot = [&](double sAt, double latC, double hl, double hw, int ncars, int seed, bool seen) {      // seen: it is on the photograph, whatever the fields' table has there
-        const Frame fl = route_frame(rd, sAt); const V3 c = fl.p + fl.r * latC;
-        SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, (float)hl, (float)hw, (unsigned char)ncars, (unsigned char)seed, 0};
+    // (seen: it is on the photograph, whatever the fields' table has there; second: only its other row of cars, along the opposite edge of the paving that is there. Until 0.3.45
+    // Dempster Street's large lot was paved twice at one height, and flickered: the owner, 31 December 2026)
+    auto station_lot = [&](double sAt, double latC, double hl, double hw, int ncars, int seed, bool seen, bool second = false) {
+        const Frame fl = route_frame(rd, sAt); const V3 c = fl.p + fl.r * latC; const double way = second ? -1 : 1;
+        SceneLot lot = {(float)c.x, (float)c.z, (float)(fl.t.x * way), (float)(fl.t.z * way), (float)hl, (float)hw, (unsigned char)ncars, (unsigned char)seed, 0};
         bool clear = true;
         for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb += 2) {
             V3 q = c + fl.t * (ca * hl) + fl.r * (cb * hw); double qs, ql;
@@ -857,7 +859,7 @@ static void build_stations(const World& w) {
             const V3 q = c + fl.t * (ca * hl) + fl.r * (cb * hw); const int fd = field_at(q.x, q.z), crop = fd ? field_crop(fd) : CROP_PASTURE;
             if (crop == CROP_CORN || crop == CROP_OATS || crop == CROP_HAY || crop == CROP_VEG || crop == CROP_WOODS) clear = false;
         }
-        if (clear) lot_emit(mb, w, lot, anchor);
+        if (clear) lot_emit(mb, w, lot, anchor, !second);
         return clear;
     };
     // the shelter: from s0 to s1 behind the back edge of the platform on `side`, whose top is h over the rail and whose back edge is `out` from its track
@@ -942,7 +944,7 @@ static void build_stations(const World& w) {
             const double hl = (st.lot.b - st.lot.a) / 2, hw = m_max((double)st.lot.w, 6.0) / 2, d = m_max((double)st.lot.d, 9.1), lc = hside > 0 ? d + hw : -(TRACK_SPACING + d + hw);
             const int cars = (int)m_clamp(hl * hw * 4 / 150, 5, 24);
             const bool seen = (st.form & STATION_LOT_SEEN) != 0;
-            if (station_lot((st.lot.a + st.lot.b) / 2, lc, hl, hw, cars, principal ? 50 : 77, seen) && cars > 16) station_lot((st.lot.a + st.lot.b) / 2, lc + hside * 3.0, hl, hw - 3.0, cars * 2 / 3, 51, seen);      // (a large lot fuller, as Dempster Street's was drawn)
+            if (station_lot((st.lot.a + st.lot.b) / 2, lc, hl, hw, cars, principal ? 50 : 77, seen) && cars > 16) station_lot((st.lot.a + st.lot.b) / 2, lc, hl, hw, cars * 2 / 3, 51, seen, true);      // (a large lot fuller, as Dempster Street's was drawn)
         } else station_lot(hsAt, hside > 0 ? 26.0 : -(TRACK_SPACING + 26.0), 20.0, 9.0, 5, 77, false);
     };
     // Dempster Street: low platforms, a shelter, and the station building on the east side
@@ -980,7 +982,7 @@ static void build_stations(const World& w) {
             SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, 46, 19, 22, 50, 0};
             lot_emit(mb, w, lot, anchor);
             SceneLot lot2 = {(float)(c.x + fl.r.x * 3), (float)(c.z + fl.r.z * 3), (float)-fl.t.x, (float)-fl.t.z, 46, 16, 14, 51, 0};
-            lot_emit(mb, w, lot2, anchor);
+            lot_emit(mb, w, lot2, anchor, false);                                     // (its other row, on the same paving: two pavings at one height flickered)
         }
     }
     // The local stations closed 3/27/48 (CERA track map 1 shows high-level platforms at
