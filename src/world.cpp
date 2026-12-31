@@ -10038,7 +10038,7 @@ static void shore_read(const RouteData& rd) {
     SHORE_GEN = LINE_GEN; SHORE_X.n = 0;
     for (int j = 0; j < rd.gnz; j += SHORE_ROWS) {
         const int first = rd.grow0[j], last = rd.gnx - 1; int at = -1, dry = 0; auto wet = [&](int i) { return grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL; };
-        if (wet(last)) for (int i = last; i >= first && dry <= 10; i--) if (wet(i)) { at = i; dry = 0; } else dry++;
+        if (wet(last)) for (int i = last; i >= first && dry <= 10; i--) { if (wet(i)) { at = i; dry = 0; } else dry++; }
         SHORE_X.push(at > first ? (float)(rd.gx0 + at * rd.gstep - 60) : 1e9f);
     }
 }
@@ -10178,11 +10178,11 @@ static void far_quay(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, c
         l0 = l; r0 = t;
     }
 }
-// A roadway raised over the ground: even in its rise from one end to the other, with a parapet at each side (flags 2: none); on walls down to the ground, or (flags 1: a bridge) on girders with nothing under them.
+// A roadway raised over the ground: even in its rise from one end to the other, with a parapet at each side (flags 2: none), or with a height at each of its points (flags 4); on walls down to the ground, or (flags 1: a bridge) on girders with nothing under them.
 static void far_deck(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, const float* q, V3 anchor) {
     static Vec<V3> P; P.n = 0; double L = 0, at = 0; for (int i = 0; i + 1 < R.n; i++) { const double x = q[i * 2 + 2] - q[i * 2], z = q[i * 2 + 3] - q[i * 2 + 1]; L += m_sqrt(x * x + z * z); } if (L < 1) return;
     const double y0 = q[R.n * 2] + LAKE_SURFACE - rd.gbase, y1 = q[R.n * 2 + 1] + LAKE_SURFACE - rd.gbase, hw = R.width / 2, up = R.flags & 2 ? 0.0 : 1.0; const bool open = R.flags & 1; const Col road = snowed(rgb(0.49, 0.48, 0.46), 0.32), walk = snowed(rgb(0.60, 0.585, 0.55), 0.8), side = snowed(rgb(0.60, 0.585, 0.54), 0.15);
-    for (int i = 0; i < R.n; i++) { if (i) { const double x = q[i * 2] - q[i * 2 - 2], z = q[i * 2 + 1] - q[i * 2 - 1]; at += m_sqrt(x * x + z * z); } P.push(V3{q[i * 2] - anchor.x, y0 + (y1 - y0) * at / L, q[i * 2 + 1] - anchor.z}); }
+    for (int i = 0; i < R.n; i++) { if (i) { const double x = q[i * 2] - q[i * 2 - 2], z = q[i * 2 + 1] - q[i * 2 - 1]; at += m_sqrt(x * x + z * z); } P.push(V3{q[i * 2] - anchor.x, R.flags & 4 ? q[R.n * 2 + i] + LAKE_SURFACE - rd.gbase : y0 + (y1 - y0) * at / L, q[i * 2 + 1] - anchor.z}); }
     V3 r0 = {};
     for (int i = 0; i < P.n; i++) {
         V3 d = {0, 0, 0}; if (i) d = d + normalize(V3{P[i].x - P[i - 1].x, 0, P[i].z - P[i - 1].z}); if (i + 1 < P.n) d = d + normalize(V3{P[i + 1].x - P[i].x, 0, P[i + 1].z - P[i].z}); d = normalize(d); const V3 r = {-d.z, 0, d.x};

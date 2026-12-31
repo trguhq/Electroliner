@@ -1840,10 +1840,13 @@ static int station_marks(double* mark) {
 // four metres lower, it was under it and showed nowhere (to 0.3.47).
 // The great sheet is drawn with the horizon, from 120 m off (sim_draw): close about an eye that
 // is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side.
+// Before the lake stands the land that hides it (FAR_LAND, world.h: one rule for the whole line): along the highest ground between the line and the shore a low strip on edge, in the disc's own colour, its foot
+// deep under it. Its triangles are there twice, from the south end on and from the north end on: what lies to either side of the eye is drawn from the far end towards it (sim_draw).
 const double NEAR_LAKE = 450;
 double FAR_LAKE_UP = 0.4;      // (a tool sets it back to look at how it was: tools/shot.cpp, LAKEFRONT=0)
+bool FAR_LAND_DRAWN = true;    // (the same, FARLAND=0)
 static void build_far_ground() {
-    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); }
+    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); mesh_free(g->farLand); }
     bool snow = g->world.season.snow;
     Col land = snow ? rgb(0.84, 0.86, 0.90) : fields_far(), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
     MeshBuilder mb;
@@ -1855,6 +1858,10 @@ static void build_far_ground() {
     for (double z = north, x = world_shore(rd, z); z < south;) { const double to = m_min(z + 200, south), xt = world_shore(rd, to); lk.quad(V3{xt, 0, to}, V3{xt + 70000, 0, to}, V3{x + 70000, 0, z}, V3{x, 0, z}, water); z = to; x = xt; }
     g->farLake = lk.finish();
     MeshBuilder nl; nl.quad(V3{-NEAR_LAKE, 0, NEAR_LAKE}, V3{NEAR_LAKE, 0, NEAR_LAKE}, V3{NEAR_LAKE, 0, -NEAR_LAKE}, V3{-NEAR_LAKE, 0, -NEAR_LAKE}, water); g->nearLake = nl.finish();
+    MeshBuilder fl;
+    for (int k = 0; k < FAR_LANDS; k++) { const short* r = FAR_LAND[k]; V3 q = {r[1] * 10.0, r[2] ? r[2] * 0.1 : -300.0, r[0] * 10.0}; fl.vert(q, V3{0, 1, 0}, land); q.y = -300; fl.vert(q, V3{0, 1, 0}, land); }
+    for (int k = 0; k < 2 * (FAR_LANDS - 1); k++) { const u32 a = 2 * (u32)(k < FAR_LANDS - 1 ? k : 2 * FAR_LANDS - 3 - k); fl.tri(a, a + 1, a + 3, true); fl.tri(a, a + 3, a + 2, true); }
+    g->farLand = fl.finish();
 }
 // After dark, now and then, a woman in a long white dress in one of the cemeteries: pale and see-through, with a faint
 // blue-green light about her. Five strengths of each mesh, for fading her in and out.
@@ -3975,6 +3982,15 @@ void sim_draw(int w, int h) {
     const double plain = m_min(SKYLINE_GROUND - 1.2, eye.y - 3.0);      // (an eye close over the water still has both beneath it)
     draw(v, g->farGround, Placement{V3{eye.x, plain, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     draw(v, g->farLake, Placement{V3{0, plain + FAR_LAKE_UP, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    if (FAR_LAND_DRAWN) {      // The land before the lake (build_far_ground), at its true height. In this flat world the lake's horizon stands as high as the eye, on the round earth a little lower, by `dip`: the land is raised
+        // by as much, more the farther ahead of the eye it lies, and so hides of the lake what it does hide. It lays its colour over the lake and the disc but no depth (a see-through draw, though nothing is seen through
+        // it): the landmarks, drawn after it, stand as they do elsewhere. (To an eye more than some 90 m over the lake the dip is kept to 0.005: it sees over the land anyhow.)
+        const double ahead = m_sqrt(fwd.x * fwd.x + fwd.z * fwd.z), dip = m_min(m_sqrt(2 * m_max(eye.y - LAKE_SURFACE, 0.0) / (6371000.0 * 7 / 6)), 0.005), ux = ahead > 1e-6 ? fwd.x / ahead * dip : 0, uz = ahead > 1e-6 ? fwd.z / ahead * dip : 0;
+        const Placement p = {V3{0, -eye.x * ux - eye.z * uz, 0}, {1, ux, 0}, {0, 1, 0}, {0, uz, 1}};
+        const int n = FAR_LANDS - 1, south = (int)m_clamp((FAR_LAND[0][0] * 10.0 - eye.z) * n / ((FAR_LAND[0][0] - FAR_LAND[n][0]) * 10.0), 0, n);      // (so many of its pieces, two triangles each, lie south of the one beside the eye)
+        draw_run(v, g->farLand, p, true, DRAW_HAZE, 0, 6 * south);
+        draw_run(v, g->farLand, p, true, DRAW_HAZE, 6 * n, 6 * (n - south));
+    }
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
     // the near one instead, with the rest of the scene, as buildings standing on the ground.
     // (The render quality may draw the near form within less than that: from towerNear out to towerLayer, 4500 m, a

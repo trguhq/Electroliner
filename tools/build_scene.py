@@ -1179,7 +1179,7 @@ for name, lst in segs.items():
         # before, a street was dropped if a quarter of it lay on the track, and those two had none).
         _os, _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))
         _on = (_od < 7.0) & ~((_os > meta['street0'] - 20) & (_os < meta['street0'] + 4340)) & ~np.array([in_line_street(x_, 20) for x_ in _os], bool)
-        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)
+        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)      # (LEAST in tools/traffic_paths.py)
 
 # ---- Milwaukee: one way for traffic from Clybourn Street down 6th Street (0.2.18) ----
 # Today's map has no 6th Street from the old viaduct's south end to Clybourn Street (its viaduct of 2002 is left out), so
@@ -1689,7 +1689,8 @@ import re as _re
 _src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(); _i = _src.index('static const float alt[]')
 _alt = np.array(_re.findall(r'-?\d+\.\d+', _src[_i:_src.index('};', _i)]), float).reshape(-1, 3)[:, [0, 2]]
 _altl = _alt; _alt = np.vstack([_alt[:-1] + (_alt[1:] - _alt[:-1]) * t_ for t_ in (0, 0.5)])
-_bp = np.array([[float(a_), float(b_), int(k_)] for a_, b_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+_rsrc = [open(f_).read() for f_ in (os.path.join(ROOT, 'src/gen/branches.cpp'), os.path.join(ROOT, 'src/gen/rails_%s.cpp' % LINE)) if os.path.exists(f_)]      # (and those a line has of its own: tools/line_rails.py)
+_bp = np.array([[float(a_), float(b_), int(k_)] for r_ in _rsrc for a_, b_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, (\d+)\}', r_)])
 _bk = _bp[:, 2].astype(int); _bp = _bp[(_bk & 8192) == 0]; _bk = _bk[(_bk & 8192) == 0]      # (track in tunnel, flag 8192, is under the ground: nothing stands clear of it)
 near_alt = Near(_alt, 12.0); near_steel = Near(_bp[(_bk & 1) == 1][:, :2], 12.0); near_track = Near(_bp[:, :2], 12.0)
 near_cut = Near(_bp[(_bk & 4096) != 0][:, :2], 22.0) if (_bk & 4096).any() else None      # an open cut (the subway incline): its banks are 10 m wide
@@ -1743,7 +1744,9 @@ def _beside(a_, b_, in_, out_, more_=0.3):                          # the ground
     d_ = _dirs(b_ - a_); a_, b_, r_ = a_ - d_ * more_, b_ + d_ * more_, _rgt(d_); return np.stack([a_ + r_ * in_, b_ + r_ * in_, b_ + r_ * out_, a_ + r_ * out_], axis=1)
 def _lengths(q_): k_ = np.linalg.norm(np.diff(q_, axis=0), axis=1) < 1.5 * STEP; return q_[:-1][k_], q_[1:][k_]      # (not over the jump where an outer track begins)
 _kl = min(int(_l_end / STEP) + 1, len(line)); _own_right = line[:_kl]; _own_left = line[:_kl] + _rgt(tan_[:_kl]) * tleft[:_kl, None]
-_br = np.array([[float(a_), float(b_), int(n_), int(k_)] for a_, b_, n_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, (-?\d+), -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+_br = []
+for r_ in _rsrc: _o0 = len(_br); _br += [[float(a_), float(b_), int(n_) + (_o0 if int(n_) >= 0 else 0), int(k_)] for a_, b_, n_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, (-?\d+), -?\d+, (\d+)\}', r_)]
+_br = np.array(_br)
 _lk = np.nonzero(_br[:, 2] >= 0)[0]; _ln = _br[_lk, 2].astype(int); _lf = _br[_lk, 3].astype(int); _lu = ((_lf | _br[_ln, 3].astype(int)) & 8192) == 0; _ba, _bb, _lf = _br[_lk[_lu], :2], _br[_ln[_lu], :2], _lf[_lu]      # the side tracks, length by length (none in tunnel)
 _f_nsl, _f_ev, _f_l = (_lf & 524288) != 0, (_lf & 1048576) != 0, (_lf & 1) == 1      # (tools/build_branches.py: the North Shore's own track beyond the junction, the Evanston branch's, a side track on steel)
 _f_sid = _own_near.dist((_ba + _bb) / 2) < 0.7 if _own_near is not None else np.zeros(len(_ba), bool)
@@ -2877,6 +2880,9 @@ if _j_new or _junction_was: print('intersections made by the bridges\' ways rest
 import traffic_paths
 traffic_paths.close_slits(roads)
 paths, path_kind = traffic_paths.join(paths, path_kind, [(r[1], bool(r[2] & 1), r[4]) for r in roads if r[1] <= 3 and not r[2] & 2], lambda q_: locate(q_)[1], keep=[(-20178.5, -110897.0)])
+def _own_street(q_):                                                 # the street our track lies in, or beside it in the same street
+    s_, d_ = locate(q_); return (d_ < 12.0) & (((s_ > meta['street0'] - 20) & (s_ < meta['street0'] + 4340)) | np.array([in_line_street(x_, 20) for x_ in s_], bool))
+paths, path_kind = traffic_paths.only_on_streets(paths, path_kind, [r[4] for r in roads if r[1] <= 3 and len(r[4]) > 1], _own_street)
 # traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
 # and stop signs along it
 path_density = []; tctl = []        # tctl: (path, d, junction, axis, kind)

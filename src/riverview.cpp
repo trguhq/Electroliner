@@ -16,6 +16,7 @@
 #include "fields.h"
 #include "world.h"
 #include "snow.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -1217,17 +1218,39 @@ void lagoon(MeshBuilder& mb) {
 }
 // Lane Technical High School (1934), plain: its brick ranges about two courts, its clock tower and its power house's stack [the outline from the photograph of 1938-39 and the lidar
 // surface of 2022: roofs 17.7 to 21 m, the clock tower 33 m, the stack 46 m]; the bleachers by the running track
+const int SCHOOL_N = 11; const double SCHOOL_X = -430, SCHOOL_Z = 243;
+struct Range { double u0, u1, v0, v1, h; };          // west, east, north, south, roof, from the middle of the first court
+Range school_range(int k) {                          // (each a hair inside the last, so that no two of their walls lie in one plane)
+    static const double R[SCHOOL_N][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {-82, -56, 55, 79, 17.8}, {59, 87, 55, 79, 17.8}};
+    return {R[k][0] + k * 0.013, R[k][1] - k * 0.013, R[k][2] + k * 0.011, R[k][3] - k * 0.011, R[k][4]};
+}
+double school_front(const Range& r, int f) {         // the frame of one of its fronts, 0 south, 1 east, 2 north, 3 west; how long it is
+    static const double DG[4] = {0, 90, 180, 270}; frame(SCHOOL_X + (f == 1 ? r.u1 : f == 3 ? r.u0 : (r.u0 + r.u1) / 2), SCHOOL_Z + (f == 0 ? r.v1 : f == 2 ? r.v0 : (r.v0 + r.v1) / 2), DG[f]); return f % 2 ? r.v1 - r.v0 : r.u1 - r.u0;
+}
+// Its rooms after dark (the owner, 31 December 2026: "the big building of the riverview park model doesnt have lights and its smoke stack doesnt smoke"): it kept evening classes, so a good third of them are lit,
+// each from its own time in the evening [ASSUMED]; two windows to a room, from far off as one, the same rooms as from near. What another range stands before is left out.
+void school_rooms(MeshBuilder& mb) {
+    frame(SCHOOL_X, SCHOOL_Z); const V3 o = P(0, 0, 0);
+    for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); for (int f = 0; f < 4; f++) { const double w = school_front(r, f); const int n = (int)(w / 4.2); if (w < 6) continue;
+        for (int m = 0; m < n; m += 2) { const double at = w * ((m + m_min(1.0, (n - m) / 2.0)) / n - 0.5); const V3 q = P(at, 0.8, 0) - o; bool hid = false; for (int j = 0; j < SCHOOL_N && !hid; j++) { const Range t = school_range(j); hid = j != k && q.x > t.u0 && q.x < t.u1 && q.z > t.v0 && q.z < t.v1; } if (hid) continue;
+            for (int l = 0; l < 4; l++) { const int id = (k * 4 + f) * 16 + m / 2; if (hash2(id * 7 + 3, l * 31 + 5) > 0.36) continue; const double t = hash2(id * 3 + 1, l * 17 + 2), y = 1.6 + l * 4.1; Col c = scale(K(0.19, 0.17, 0.14), 0.75 + 0.5 * t); c.a = (u8)((0.06 + 0.7 * t) * 255);
+                const auto lit = [&](double a, double b, double v) { plate(mb, m_max(a, -w / 2 + 1.2), m_min(b, w / 2 - 1.2), v, y, y + 2.4, c); };
+                if (FAR_()) lit(w * ((double)m / n - 0.5) + 0.75, w * (m_min(m + 2.0, n) / n - 0.5) - 0.75, 0.5);
+                else for (int e = m; e < m + 2 && e < n; e++) lit(w * ((double)e / n - 0.5) + 0.75, w * ((e + 1.0) / n - 0.5) - 0.75, 0.08); } } } }
+    frame(SCHOOL_X, SCHOOL_Z);
+}
+void school_smoke() { frame(SCHOOL_X, SCHOOL_Z); smoke_from(P(0.5, 83, 46), 1.4, SMOKE_POWER); }
 void school(MeshBuilder& mb) {
-    frame(-430, 243); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); take(-514, -342, 150, 340);
-    static const double R[11][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {-82, -56, 55, 79, 17.8}, {59, 87, 55, 79, 17.8}};
-    for (int k = 0; k < 11; k++) { const double u0 = R[k][0] + k * 0.013, u1 = R[k][1] - k * 0.013, v0 = R[k][2] + k * 0.011, v1 = R[k][3] - k * 0.011, h = R[k][4]; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
-        for (int f = 0; f < 4; f++) { const double lu = u1 - u0, lv = v1 - v0, w = f % 2 ? lv : lu; const double um = (u0 + u1) / 2, vm = (v0 + v1) / 2; static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + (f == 1 ? u1 : f == 3 ? u0 : um), z = 243 + (f == 0 ? v1 : f == 2 ? v0 : vm); frame(x, z, DG[f]); if (w < 6) continue;
+    frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); take(-514, -342, 150, 340);
+    for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); const double u0 = r.u0, u1 = r.u1, v0 = r.v0, v1 = r.v1, h = r.h; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
+        for (int f = 0; f < 4; f++) { const double w = school_front(r, f); if (w < 6) continue;
             const int fl = 4; for (int q = 0; q < fl; q++) { const double y0 = 1.6 + q * 4.1; plate(mb, -w / 2 + 1.2, w / 2 - 1.2, 0.06, y0, y0 + 2.4, on(K(0.17, 0.18, 0.19), 255)); } if (FINE()) { const int n = (int)(w / 4.2); for (int q = 1; q < n; q++) { const double u = -w / 2 + w * q / n; plate(mb, u - 0.75, u + 0.75, 0.10, 1.2, 17.0 < h - 1.6 ? 17.0 : h - 1.6, b); } } }
-        frame(-430, 243); }
+        frame(SCHOOL_X, SCHOOL_Z); }
+    school_rooms(mb);
     box(mb, 59.5, 66.5, 8, 15, -0.3, 29.5, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); face(mb, P(60.2, 8.7, 32.6), P(65.8, 8.7, 32.6), P(63, 11.5, 36.0), P(63, 11.5, 36.0), K(0.34, 0.44, 0.40), UP - S); tri(mb, P(60.2, 14.3, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.34, 0.44, 0.40), UP + S); tri(mb, P(60.2, 8.7, 32.6), P(60.2, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP - E); tri(mb, P(65.8, 8.7, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP + E);
     for (int f = 0; f < 4; f++) { static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + 63 + (f == 1 ? 3.5 : f == 3 ? -3.5 : 0), z = 243 + 11.5 + (f == 0 ? 3.5 : f == 2 ? -3.5 : 0); frame(x, z, DG[f]); const int n = FINE() ? 14 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, c = 2 * PI * (k + 1) / n; tri(mb, P(0, 0.08, 26.6), P(1.5 * m_cos(a), 0.08, 26.6 + 1.5 * m_sin(a)), P(1.5 * m_cos(c), 0.08, 26.6 + 1.5 * m_sin(c)), on(K(0.90, 0.88, 0.78), GLOW_), S, 2); } strip(mb, P(0, 0.12, 26.6), P(0.05, 0.12, 27.7), 0.16, S, IRON); strip(mb, P(0, 0.12, 26.6), P(-0.75, 0.12, 26.3), 0.18, S, IRON); }
     frame(-430, 243); box(mb, -20, 22, 63, 95, -0.3, 9.5, b, rf); drum(mb, 0.5, 83, 2.1, 1.5, 9.4, 46, FINE() ? 12 : 7, K(0.60, 0.42, 0.32)); { disc(mb, 0.5, 83, 0, 1.5, 46, 7, DARK);
-        box(mb, -20.12, 22.12, 62.88, 95.12, 8.1, 8.5, lime, lime, true); const Col gl = K(0.17, 0.18, 0.19); windows(mb, -20, 22, 95.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430 + 22, 243 + 79, 90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430 - 20, 243 + 79, -90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430, 243); }
+        box(mb, -20.12, 22.12, 62.88, 95.12, 8.1, 8.5, lime, lime, true); const Col gl = K(0.17, 0.18, 0.19); windows(mb, -20, 22, 95.06, 1.8, 6.8, 5.2, 2.8, 12, gl); frame(-430 + 22, 243 + 79, 90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 12, gl); frame(-430 - 20, 243 + 79, -90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 12, gl); frame(-430, 243); }
     for (int e = 0; e < 2; e++) { frame(e ? -540.5 : -617.5, 265, e ? 90 : -90); for (int q = 0; q < 5; q++) { face(mb, P(-38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75 - 0.45, 0.5 + q * 0.42), P(-38, -q * 0.75 - 0.45, 0.5 + q * 0.42), K(0.58, 0.52, 0.42), UP); if (FINE()) for (int k = 0; k < 9; k++) strip(mb, P(-37 + k * 9.25, -q * 0.75 - 0.2, 0), P(-37 + k * 9.25, -q * 0.75 - 0.2, 0.5 + q * 0.42), 0.12, S, K(0.40, 0.36, 0.30)); } }
 }
 void planting(MeshBuilder& mb, int k) {      // (in three goes: a tree looks at every one planted before it)
@@ -1295,9 +1318,9 @@ void far_off(MeshBuilder& mb) {
     // the two great wheels, standing; the sign of the roller rink
     for (int k = 0; k < 2; k++) { wheel_frame(k); wheel_stand(mb, WHEEL_HUB, WHEEL_COL, FY); wheel_rim(mb, WHEEL_R, WHEEL_HUB, 12, WHEEL_COL); for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_HUB + WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[k * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
     frame(-507, 870); box(mb, 30.2, 31.8, 20.1, 20.8, FY, 17.0, on(K(0.26, 0.23, 0.36), GLOW_), K(0.70, 0.66, 0.50));
-    // the school's ranges and its clock tower, their brick and their windows in one tone; its power house's stack
-    { frame(-430, 243); const Col b = K(0.44, 0.245, 0.17), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); static const double B[10][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-82, -37, 55, 79, 18.1}, {40, 87, 55, 79, 18.1}, {59.5, 66.5, 8, 15, 29.5}};
-      for (int k = 0; k < 10; k++) box(mb, B[k][0], B[k][1], B[k][2], B[k][3], FY, B[k][4], k == 9 ? K(0.50, 0.28, 0.20) : b, rf); box(mb, -56, -37, 19, 55, FY, 18.4, b, rf); box(mb, 40, 59, 19, 55, FY, 18.4, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); drum(mb, 63, 11.5, 4.0, 0, 32.6, 36, 4, K(0.35, 0.45, 0.41), PI / 4); drum(mb, 0.5, 83, 2.15, 1.5, FY, 46, 6, K(0.60, 0.42, 0.32)); }
+    // the school's ranges and its clock tower, their brick and their windows in one tone, its lit rooms and dials; its power house's stack and its smoke
+    { frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.44, 0.245, 0.17), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); box(mb, r.u0, r.u1, r.v0, r.v1, FY, r.h, b, rf); }
+      school_rooms(mb); school_smoke(); box(mb, 59.5, 66.5, 8, 15, FY, 29.5, K(0.50, 0.28, 0.20), rf); for (int f = 0; f < 4; f++) { school_front({59.5, 66.5, 8, 15, 0}, f); plate(mb, -1.2, 1.2, 0.5, 25.4, 27.8, on(K(0.90, 0.88, 0.78), GLOW_), 2); } frame(SCHOOL_X, SCHOOL_Z); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); drum(mb, 63, 11.5, 4.0, 0, 32.6, 36, 4, K(0.35, 0.45, 0.41), PI / 4); drum(mb, 0.5, 83, 2.15, 1.5, FY, 46, 6, K(0.60, 0.42, 0.32)); }
 }
 
 // ============================================================================================================================
