@@ -1,20 +1,21 @@
 // Riverview Park, the amusement park at Western and Belmont Avenues, Chicago (2 July 1904 to 3 October 1967), as it stood in June
 // 1950 (MODEL_RIVERVIEW; "model" in its record, data/prominent.json). A novelty: the silhouettes and the plan are meant to be true,
-// the rest is a fair guess (docs/DATA.md says which is which). Nothing moves.
+// the rest is a fair guess (docs/DATA.md says which is which). In it, a landmark of its own (MODEL_PAIR_O_CHUTES), its parachute tower.
 //  - The plan is the Cook County air photograph of 1938-39 (Illinois State Geological Survey), set right by 2 m east and 9 m south
 //    against the lidar surface of 2022, with the rides named and placed by the park's own map of 1950 and by an air view in colour of
 //    about 1962, whose camera was worked out from places known on both.
 //  - The heights are those views set against one another and the shadows of 1938: the parachute tower's deck 64 m, the coasters' highest
 //    points 16 to 21 m, the Chutes' tower 29 m to its finial.
 //  - The look is the photographs of the 1950s and 1960s on a local historian's page of the park.
-// Three forms (riverview_model, detail): far off (0) the tower, the coasters as half-clear sheets under their tracks, the masses; near
-// (1), which the 'L' three kilometres off sees too, every bent of the trestles in outline with the same sheets for the lesser timbers;
-// and the finest (2), for right beside it: every post, ledger and brace, the ties, the bulbs, the horses.
+// Three forms (riverview_model, detail): far off (0) what stands up on the horizon and nothing else (far_off); near (1), from about SKYLINE_NEARER on, the whole park on its own ground, every bent of the trestles in outline, half-clear
+// sheets for the lesser timbers; and the finest (2), for right beside it: every post, ledger and brace, the ties, the bulbs. The tower has the same three, its near one from as far off as every landmark's.
+// Three things move, by the simulator's day and clock (riverview_moving_at): the tower's six parachutes, the carousel, the two wheels by the plaza.
 // After dark the tower is floodlit from its foot and the park is in lights (an opaque vertex's alpha is a lamp's threshold, gfx.h).
 #include "skyline.h"
 #include "lettering.h"
 #include "fields.h"
 #include "world.h"
+#include "snow.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -168,7 +169,6 @@ void bulb(MeshBuilder& mb, V3 p, double r, Col c = BULB) {
 }
 // a string of bulbs from a to b, one every `step`; from farther off the line of light they make, its broad side to n
 CALLED void lights(MeshBuilder& mb, V3 a, V3 b, double step, V3 n, double r = 0.08, Col c = BULB) {
-    if (FAR_()) return;
     if (!FINE()) { strip(mb, a, b, r * 1.7, n, c, 1); return; }
     const int k = (int)m_max(1.0, m_floor(length(b - a) / step + 0.5));
     for (int i = 0; i < k; i++) bulb(mb, mix(a, b, (i + 0.5) / k) + n * (r * 0.6), r, c);
@@ -229,9 +229,9 @@ const P2 ROAD_B[] = {{-528, 598}, {-520, 650}, {-514.5, 700}, {-516.5, 755}, {-5
 void bridge(MeshBuilder& mb);
 void ground(MeshBuilder& mb) {
     // the park's ground from the river to Western Avenue, from Addison Street to Belmont Avenue
-    const double z0 = BANK_E[0].z, z1 = BANK_E[NBANK - 1].z, xa = BANK_E[0].x, xb = BANK_E[NBANK - 1].x;
+    const double z0 = BANK_E[0].z, z1 = BANK_E[NBANK - 1].z;
     for (int i = 0; i + 1 < NBANK; i++) {
-        const P2 a = BANK_E[i], b = BANK_E[i + 1]; const int cols = FAR_() ? 1 : 6; const double ea = west_of(a.z), eb = west_of(b.z);
+        const P2 a = BANK_E[i], b = BANK_E[i + 1]; const int cols = 6; const double ea = west_of(a.z), eb = west_of(b.z);
         for (int k = 0; k < cols; k++) {
             const double f0 = (double)k / cols, f1 = (double)(k + 1) / cols;
             const V3 p = G(a.x + (ea - a.x) * f0, a.z), q = G(a.x + (ea - a.x) * f1, a.z), r = G(b.x + (eb - b.x) * f1, b.z), s = G(b.x + (eb - b.x) * f0, b.z);
@@ -239,7 +239,7 @@ void ground(MeshBuilder& mb) {
         }
     }
     // the bank down to the water, the water, the far bank and a strip of the ground beyond it
-    if (!FAR_()) for (int i = 0; i + 1 < NRIVER; i++) {
+    for (int i = 0; i + 1 < NRIVER; i++) {
         const P2 a = BANK_E[i], b = BANK_E[i + 1], c = BANK_W[i], d = BANK_W[i + 1]; const Col bk = K(0.31, 0.33, 0.20); const bool past = i + 1 >= NBANK;
         auto in = [&](P2 p, P2 q) { const double dx = q.x - p.x, dz = q.z - p.z, l = m_sqrt(dx * dx + dz * dz); return G(p.x + dx / l * 4.5, p.z + dz / l * 4.5, WATER_Y); };      // (the foot of the bank, 4.5 m out toward the other)
         const V3 a1 = in(a, c), b1 = in(b, d), c1 = in(c, a), d1 = in(d, b);
@@ -248,7 +248,6 @@ void ground(MeshBuilder& mb) {
         face(mb, G(c.x, c.z), G(d.x, d.z), G(d.x - 9, d.z), G(c.x - 9, c.z), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z), G(d.x - 9, d.z), G(d.x - 12.5, d.z, FY), G(c.x - 12.5, c.z, FY), scale(GRASS, 0.96), UP);
         if (past) { face(mb, G(a.x, a.z), G(b.x, b.z), G(b.x + 9, b.z), G(a.x + 9, a.z), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z), G(b.x + 9, b.z), G(b.x + 12.5, b.z, FY), G(a.x + 12.5, a.z, FY), scale(GRASS, 0.96), UP); }
     }
-    if (FAR_()) { face(mb, G(xa, z0), G(west_of(z0), z0), G(west_of(z0), z0, FY), G(xa, z0, FY), DIRT, V3{0, 0, -1}); face(mb, G(west_of(z0), z0), G(west_of(z1), z1), G(west_of(z1), z1, FY), G(west_of(z0), z0, FY), DIRT, V3{1, 0, 0}); face(mb, G(xb, z1), G(west_of(z1), z1), G(west_of(z1), z1, FY), G(xb, z1, FY), DIRT, V3{0, 0, 1}); return; }
     // the streets about it, as far as the park lies along them: Western Avenue, 100 feet from line to line, with its car tracks; Belmont Avenue, 70
     const Col WALK = K(0.60, 0.59, 0.55), CURB = K(0.55, 0.54, 0.50); const double RY = -0.12, zb = z1 + 21.5, zn = z0 - 21.5;
     auto W = [&](double off, double z, double y) { return G(west_of(z) + off, z, y); };
@@ -268,18 +267,8 @@ void ground(MeshBuilder& mb) {
         for (int e = 0; e < 2; e++) for (int k = 0; k < 2; k++) { const double o = k ? 18 : 0, d = !e && west ? FY : RY; face(mb, B(e, o, 0), B(e, o + 3.5, 0), B(e, o + 3.5, d), B(e, o, d), CURB, V3{e ? 1.0 : -1.0, 0, 0}); } if (west) face(mb, B(0, 3.5, RY), B(0, 18, RY), B(0, 18, FY), B(0, 3.5, FY), DIRT, V3{-1, 0, 0}); };
     across(z1, -536.6, west_of(z1), 0.0235, false, true, false); across(z1, -690, -607.4, 0, true, true, true); across(zn, -935, west_of(zn), 0.0235, true, false, true);      // (Belmont from the bridge to Western Avenue, and on past the bridge; Addison, which takes the river in its stride)
     bridge(mb);
-    // The plain about the park. No ground is mapped so far from the line, and the wide plain is drawn only from 120 m off (the far layer's
-    // near limit, src/sim.cpp): so that nobody beside the park looks into nothing, a belt of the same plain goes round it, at its level
-    { const Col land = fields_far(); const double Y = -0.70, R = 130, zs = BANK_W[NRIVER - 1].z, ze = BANK_E[NRIVER - 1].z, xo = west_of(zn) + 30;
-      auto flat = [&](double ax, double az, double bx, double bz, double cx, double cz, double dx, double dz) { face(mb, G(ax, az, Y), G(bx, bz, Y), G(cx, cz, Y), G(dx, dz, Y), land, UP); };
-      const double xl = BANK_W[0].x - 9; flat(xl - R, zn - R, xo + R, zn - R, xo + R, zn, xl - R, zn); flat(xl - R, zn, xl, zn, xl, z0, xl - R, z0);                                   // north of it
-      flat(xo, zn, xo + R, zn, west_of(zb) + 30 + R, zb, west_of(zb) + 30, zb);                                                                                                    // east
-      for (int i = 0; i + 1 < NRIVER; i++) { const P2 a = BANK_W[i], b = BANK_W[i + 1]; flat(a.x - 9 - R, a.z, a.x - 9, a.z, b.x - 9, b.z, b.x - 9 - R, b.z); }                         // west, beyond the river
-      const double xe = west_of(zb) + 30 + R; flat(-532, zb, xe, zb, xe, BANK_E[NBANK].z, BANK_E[NBANK].x + 9, BANK_E[NBANK].z);                                                       // south of Belmont Avenue
-      for (int i = NBANK; i + 1 < NRIVER; i++) { const P2 a = BANK_E[i], b = BANK_E[i + 1]; flat(a.x + 9, a.z, xe, a.z, xe, b.z, b.x + 9, b.z); }
-      const double xw = BANK_W[NRIVER - 1].x - 9 - R; flat(xw, zs, BANK_W[NRIVER - 1].x, zs, BANK_E[NRIVER - 1].x, ze, xw, zs + R); flat(BANK_E[NRIVER - 1].x, ze, xe, ze, xe, zs + R, xw, zs + R);
-      const Col bk = K(0.31, 0.33, 0.20); const P2 a = BANK_W[0], b = BANK_E[0], c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];                                                      // (the river's two ends)
-      face(mb, G(a.x - 9, a.z, 0), G(b.x, b.z, 0), G(b.x, b.z, WATER_Y), G(a.x - 9, a.z, WATER_Y), bk, V3{0, 0, 1}); face(mb, G(c.x, c.z, Y), G(d.x, d.z, Y), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
+    { const Col bk = K(0.31, 0.33, 0.20); const P2 a = BANK_W[0], b = BANK_E[0], c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];      // the river's two ends
+      face(mb, G(a.x - 9, a.z, 0), G(b.x, b.z, 0), G(b.x, b.z, WATER_Y), G(a.x - 9, a.z, WATER_Y), bk, V3{0, 0, 1}); face(mb, G(c.x, c.z, FY), G(d.x, d.z, FY), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
     // the lots: cars stood on cinders and asphalt
     const P2 lotS[] = {{-290, 684}, {-236, 662}, {-236, 894}, {-300, 894}, {-300, 830}}, lotT[] = {{-404, 838}, {-300, 832}, {-300, 894}, {-404, 894}};
     const P2 yard[] = {{-716, 640}, {-668, 640}, {-640, 684}, {-640, 735}, {-660, 742}, {-694, 682}}, court[] = {{-475, 655}, {-434, 655}, {-434, 676}, {-475, 676}}, lane[] = {{-727, 588}, {-560, 586}, {-560, 604}, {-727, 605}};
@@ -294,11 +283,23 @@ void ground(MeshBuilder& mb) {
     const Col grit = K(0.55, 0.52, 0.43); path(mb, WALK1, 11, 4.5, grit, 1); path(mb, WALK2, 11, 3.5, grit, 1); path(mb, WALK3, 4, 5, grit, 1); path(mb, WALK4, 8, 6, grit, 1); path(mb, WALK5, 4, 4, grit, 1); path(mb, WALK6, 2, 9, grit, 1);
     { const Col pale = K(0.60, 0.58, 0.52); static const P2 S1[] = {{-490, 335}, {-236, 335}}, S2[] = {{-341, 113}, {-341, 333}}, S3[] = {{-363, 250}, {-238, 250}}, S4[] = {{-238.5, 120}, {-262, 132}, {-318, 141}, {-341, 153}}, S5[] = {{-528, 113}, {-528, 332}, {-490, 335}}; path(mb, S1, 2, 3.5, pale, 1); path(mb, S2, 2, 3, pale, 2); path(mb, S3, 2, 3, pale, 1); path(mb, S4, 4, 3, pale, 1); path(mb, S5, 3, 3, pale, 1); }
     auto along = [&](const P2* q, int n, double r) { for (int i = 0; i + 1 < n; i++) { const double dx = q[i + 1].x - q[i].x, dz = q[i + 1].z - q[i].z; const int m = (int)(m_sqrt(dx * dx + dz * dz) / (r + 1)) + 1; for (int k = 0; k <= m; k++) { const double f = (double)k / m, x = q[i].x + dx * f, z = q[i].z + dz * f; take(x - r, x + r, z - r, z + r); } } };
-    if (FAR_()) return;
     along(MIDWAY, 8, 6.5); along(ROAD_E, 8, 4.6); along(ROAD_M, 7, 4); along(ROAD_W, 12, 4.6); along(ROAD_R, 13, 5.2); along(ROAD_N, 15, 3.6); along(ROAD_B, 6, 3.6); along(WALK1, 11, 1.6); along(WALK2, 11, 1.2); along(WALK3, 4, 1.8); along(WALK4, 8, 2.4); along(WALK5, 4, 1.4);
     take(-330, -224, 575, 672); take(-404, -224, 838, 898); take(-300, -224, 662, 898); take(-478, -324, 446, 530); take(-630, -530, 113, 424); take(-528, -224, 113, 345); take(-642, -590, 784, 832);      // (the last: open ground between the Bobs and the river road, on the photograph)
 }
 
+// The plain about the park. No ground is mapped so far from the line, and the wide plain is drawn only from 120 m off (the far layer's near limit, src/sim.cpp): so that nobody beside the park looks into nothing, a belt of the same
+// plain goes round it, at its level. It is drawn only to an eye over the park or over the belt, and low enough for that (riverview_moving_at): that layer has less haze than this one, and from two kilometres off the belt lay on the plain
+// as a pale patch
+void belt(MeshBuilder& mb) {
+    const Col land = fields_far(); const double z0 = BANK_E[0].z, z1 = BANK_E[NBANK - 1].z, zb = z1 + 21.5, zn = z0 - 21.5, Y = -0.70, R = 130, zs = BANK_W[NRIVER - 1].z, ze = BANK_E[NRIVER - 1].z, xo = west_of(zn) + 30;
+    auto flat = [&](double ax, double az, double bx, double bz, double cx, double cz, double dx, double dz) { face(mb, G(ax, az, Y), G(bx, bz, Y), G(cx, cz, Y), G(dx, dz, Y), land, UP); };
+    const double xl = BANK_W[0].x - 9; flat(xl - R, zn - R, xo + R, zn - R, xo + R, zn, xl - R, zn); flat(xl - R, zn, xl, zn, xl, z0, xl - R, z0);      // north of it
+    flat(xo, zn, xo + R, zn, west_of(zb) + 30 + R, zb, west_of(zb) + 30, zb);      // east
+    for (int i = 0; i + 1 < NRIVER; i++) { const P2 a = BANK_W[i], b = BANK_W[i + 1]; flat(a.x - 9 - R, a.z, a.x - 9, a.z, b.x - 9, b.z, b.x - 9 - R, b.z); }      // west, beyond the river
+    const double xe = west_of(zb) + 30 + R; flat(-532, zb, xe, zb, xe, BANK_E[NBANK].z, BANK_E[NBANK].x + 9, BANK_E[NBANK].z);      // south of Belmont Avenue
+    for (int i = NBANK; i + 1 < NRIVER; i++) { const P2 a = BANK_E[i], b = BANK_E[i + 1]; flat(a.x + 9, a.z, xe, a.z, xe, b.z, b.x + 9, b.z); }
+    const double xw = BANK_W[NRIVER - 1].x - 9 - R; flat(xw, zs, BANK_W[NRIVER - 1].x, zs, BANK_E[NRIVER - 1].x, ze, xw, zs + R); flat(BANK_E[NRIVER - 1].x, ze, xe, ze, xe, zs + R, xw, zs + R);
+}
 // Belmont Avenue's bridge over the river: a low lift bridge, a truss on either side of the roadway, the keeper's house at its west end
 // [its place and width from the photograph of 1938-39; its make ASSUMED: the city's bridges of that time]
 void bridge(MeshBuilder& mb) {
@@ -317,47 +318,42 @@ void bridge(MeshBuilder& mb) {
 // ============================================================================================================================
 // The Pair-O-Chutes
 // ============================================================================================================================
-// Twelve ribs about a ring; each an upright laced mast 0.45 m deep in its upper part whose outer chord runs out from about 44 m down to
-// stand 10.6 m from the middle at the ground (photographs from the west, the north and the south-east); level rings every 4 m; two broad
-// arms, each a truss that widens to a curved gallery with three stations, a parachute to each. By its foot and the shadow of its head on
-// the photograph of 1938-39 and by the colour air view 61 to 67 m high; 64 m (210 ft) taken. The arms point 24 degrees north of east and
-// opposite: worked out from four photographs, good to some ten degrees.
-const double TOWER_X = -381, TOWER_Z = 804, TOWER_H = 64.0, ARM_DEG = 24;
-double rib_in(double y) { static const double yy[5] = {0, 12, 26, 40, 64}, rr[5] = {7.3, 6.95, 6.5, 6.15, 5.95}; for (int i = 0; i < 4; i++) if (y <= yy[i + 1]) return rr[i] + (rr[i + 1] - rr[i]) * (y - yy[i]) / (yy[i + 1] - yy[i]); return rr[4]; }
-double rib_out(double y) { static const double yy[8] = {0, 6, 12, 20, 28, 36, 44, 64}, rr[8] = {10.6, 9.65, 8.95, 8.15, 7.5, 6.98, 6.62, 6.4}; for (int i = 0; i < 7; i++) if (y <= yy[i + 1]) return rr[i] + (rr[i + 1] - rr[i]) * (y - yy[i]) / (yy[i + 1] - yy[i]); return rr[7]; }
+// A landmark of its own (MODEL_PAIR_O_CHUTES): seen, as they all are, from as far off as it stands over the horizon; its yard is the park's.
+// Twelve ribs about a ring; each an upright laced mast 0.4 m deep in its upper part whose outer chord runs out from about 44 m down to
+// stand 9.3 m from the middle at the ground (photographs from the west, the north and the south-east); level rings every 4 m; two broad
+// arms, each a truss that widens to a gallery bent round the tower with three stations, a parachute to each (they are what moves of it:
+// below). By the shadow of its head on the photograph of 1938-39 and by the colour air view 60 to 67 m high; 64 m (210 ft) taken. The six
+// parachutes stand open on the ground on that air view, 15 m from the tower's middle, due east and west of it and 36 degrees to either side:
+// so the arms lie east and west, and the stations of either stand on a round of 15.9 m about the tower.
+const double TOWER_X = -381, TOWER_Z = 804, TOWER_H = 64.0, ARM_DEG = 0;
+double rib_in(double y) { static const double yy[5] = {0, 12, 26, 40, 64}, rr[5] = {6.42, 6.12, 5.72, 5.41, 5.24}; for (int i = 0; i < 4; i++) if (y <= yy[i + 1]) return rr[i] + (rr[i + 1] - rr[i]) * (y - yy[i]) / (yy[i + 1] - yy[i]); return rr[4]; }
+double rib_out(double y) { static const double yy[8] = {0, 6, 12, 20, 28, 36, 44, 64}, rr[8] = {9.33, 8.49, 7.88, 7.17, 6.60, 6.14, 5.83, 5.63}; for (int i = 0; i < 7; i++) if (y <= yy[i + 1]) return rr[i] + (rr[i + 1] - rr[i]) * (y - yy[i]) / (yy[i + 1] - yy[i]); return rr[7]; }
 const Col T_STEEL = on(K(0.21, 0.23, 0.22), 70), T_STEEL2 = on(K(0.17, 0.19, 0.18), 70);      // (lit from its foot after dark: a night photograph shows the steel bright against the sky)
-void canopy(MeshBuilder& mb, double u, double v, double y, double r, Col c, double turn) {
-    // an open parachute: eight gores, the seat under it on its lines
-    const int n = FINE() ? 10 : 8; const double h = r * 0.62;
-    for (int k = 0; k < n; k++) {
-        const double a = 2 * PI * k / n + turn, b = 2 * PI * (k + 1) / n + turn, m = (a + b) / 2; const Col g = scale(c, k % 2 ? 1.0 : 0.88);
-        const V3 p0 = P(u + r * m_cos(a), v + r * m_sin(a), y), p1 = P(u + r * m_cos(b), v + r * m_sin(b), y), q0 = P(u + r * 0.62 * m_cos(a), v + r * 0.62 * m_sin(a), y + h * 0.72), q1 = P(u + r * 0.62 * m_cos(b), v + r * 0.62 * m_sin(b), y + h * 0.72);
-        const V3 o = H(m_cos(m), m_sin(m)); face(mb, p0, p1, q1, q0, g, o + UP * 0.4); tri(mb, q0, q1, P(u, v, y + h), g, o * 0.3 + UP);
-        if (FINE() && k % 2 == 0) strip(mb, p0, P(u, v, y - r * 1.35), 0.05, o, IRON);
-    }
-    const double s = y - r * 1.35;                                        // the seat: a bench for two, its frame
-    if (FINE()) { box(mb, u - 0.7, u + 0.7, v - 0.22, v + 0.22, s - 1.25, s - 1.15, RED, RED, true); box(mb, u - 0.7, u + 0.7, v + 0.18, v + 0.24, s - 1.15, s - 0.6, RED, RED); for (int e = -1; e <= 1; e += 2) stick(mb, P(u, v, s), P(u + e * 0.7, v, s - 1.15), 0.05, IRON); }
-    else if (LV == 1) strip(mb, P(u - 0.7, v, s - 0.9), P(u + 0.7, v, s - 0.9), 0.6, S, RED);
-}
-void parachute_tower(MeshBuilder& mb) {
-    frame(TOWER_X, TOWER_Z, ARM_DEG); take(-396, -366, 789, 819);
-    const int N = 12; const double Hh = TOWER_H, step = FAR_() ? 16.0 : 4.0; const int rows = (int)(Hh / step + 0.5);
+// its six stations, in its own frame: 0 to 2 on the east arm, 3 to 5 on the other; where a parachute hangs, the way out from the tower there and the way square to that; and the way each of a parachute's five guide wires lies from there
+const double HEAD_R = 5.63, ARM_R = 16.3, HANG_R = 15.9, ARM_Y = TOWER_H - 2.9, STEP_A = 0.637;
+struct Station { V3 at, o, t; };
+Station station(int j) { const double sd = j < 3 ? 1 : -1, p = (j % 3 - 1) * STEP_A; const V3 o = H(sd * m_cos(p), sd * m_sin(p)); return {P(sd * HANG_R * m_cos(p), sd * HANG_R * m_sin(p), 0), o, cross(o, UP)}; }
+V3 arm5(const Station& s, int e) { const double a = 2 * PI * e / 5; return s.o * m_cos(a) + s.t * m_sin(a); }
+void tower(MeshBuilder& mb) {
+    frame(TOWER_X, TOWER_Z, ARM_DEG);
+    const int N = 12; const double Hh = TOWER_H, step = 4.0; const int rows = (int)(Hh / step + 0.5);
     auto at = [&](int k, double r, double y) { const double a = 2 * PI * (k + 0.5) / N; return P(r * m_cos(a), r * m_sin(a), y); };
     auto out = [&](double k) { const double a = 2 * PI * (k + 0.5) / N; return H(m_cos(a), m_sin(a)); };
     if (FAR_()) {
-        // from kilometres off: its shaft as a half-clear drum of the lattice's own darkness, four ribs through it, its rings, its arms
+        // from kilometres off: its shaft as a half-clear drum of the lattice's own darkness, six ribs through it, its rings, its arms
+        static const double Y[4] = {FY, 14, 34, 64};
         for (int k = 0; k < 6; k++) for (int j = 0; j < 3; j++) {
-            static const double Y[4] = {0, 14, 34, 64}; const double y0 = Y[j], y1 = Y[j + 1], r0 = (rib_in(y0) + rib_out(y0)) / 2, r1 = (rib_in(y1) + rib_out(y1)) / 2;
+            const double y0 = Y[j], y1 = Y[j + 1], r0 = (rib_in(y0) + rib_out(y0)) / 2, r1 = (rib_in(y1) + rib_out(y1)) / 2;
             veil(mb, at(2 * k, r0, y0), at(2 * k + 2, r0, y0), at(2 * k + 2, r1, y1), at(2 * k, r1, y1), K(0.15, 0.17, 0.16), 0.36, out(2 * k + 1), 3);
+            strip(mb, at(2 * k, rib_out(y0), y0), at(2 * k, rib_out(y1), y1), 0.75, out(2 * k), T_STEEL, 2);
         }
-        for (int k = 0; k < 6; k++) for (int j = 0; j < 3; j++) { static const double Y[4] = {0, 14, 34, 64}; strip(mb, at(2 * k, rib_out(Y[j]), Y[j]), at(2 * k, rib_out(Y[j + 1]), Y[j + 1]), 0.75, out(2 * k), T_STEEL, 2); }
     } else {
         for (int k = 0; k < N; k++) {
             const V3 o = out(k), t = cross(o, UP); const double cw = FINE() ? 0.24 : 0.5;
             for (int j = 0; j < rows; j++) {
-                const double y0 = j * step, y1 = y0 + step; const V3 a0 = at(k, rib_in(y0), y0), a1 = at(k, rib_in(y1), y1), b0 = at(k, rib_out(y0), y0), b1 = at(k, rib_out(y1), y1);
-                strip(mb, a0, a1, cw, o, T_STEEL2, 2); strip(mb, b0, b1, cw, o, T_STEEL, 2);
-                if (FINE()) { strip(mb, a0, a1, cw * 0.8, t, T_STEEL2, 2); strip(mb, b0, b1, cw * 0.8, t, T_STEEL, 2); }
+                const double y0 = j * step, y1 = y0 + step, yf = j ? y0 : FY; const V3 a0 = at(k, rib_in(y0), y0), a1 = at(k, rib_in(y1), y1), b0 = at(k, rib_out(y0), y0), b1 = at(k, rib_out(y1), y1), af = at(k, rib_in(yf), yf), bf = at(k, rib_out(yf), yf);      // (yf: its feet go down to the plain about the park, on which it stands while the park's own ground is not drawn)
+                strip(mb, af, a1, cw, o, T_STEEL2, 2); strip(mb, bf, b1, cw, o, T_STEEL, 2);
+                if (FINE()) { strip(mb, af, a1, cw * 0.8, t, T_STEEL2, 2); strip(mb, bf, b1, cw * 0.8, t, T_STEEL, 2); }
                 if (FINE() || j < 9) strip(mb, j % 2 ? a0 : b0, j % 2 ? b1 : a1, FINE() ? 0.09 : 0.16, t, T_STEEL2, 2);      // the rib's lacing
                 if (FINE()) strip(mb, j % 2 ? b0 : a0, j % 2 ? a1 : b1, 0.09, t, T_STEEL2, 2);
                 // the ring at the panel's head, and the ties between two ribs
@@ -365,7 +361,7 @@ void parachute_tower(MeshBuilder& mb) {
                 strip(mb, a1, c1, FINE() ? 0.18 : 0.26, om, T_STEEL2, 2); if (y1 <= 40) strip(mb, b1, d1, FINE() ? 0.18 : 0.26, om, T_STEEL, 2);
                 if (y1 <= 40 && (FINE() || j % 2 == k % 2)) strip(mb, b0, d1, FINE() ? 0.06 : 0.12, om, T_STEEL2, 2);
                 if (y1 <= 40 && FINE()) strip(mb, d0, b1, 0.06, om, T_STEEL2, 2);
-                if (!FINE() && j % 2 == 0) veil(mb, a0, at(k + 1, rib_in(y0), y0), at(k + 1, rib_in(y1 + step), y1 + step), at(k, rib_in(y1 + step), y1 + step), K(0.14, 0.16, 0.15), 0.24, om, 3);
+                if (!FINE() && j % 2 == 0) veil(mb, af, at(k + 1, rib_in(yf), yf), at(k + 1, rib_in(y1 + step), y1 + step), at(k, rib_in(y1 + step), y1 + step), K(0.14, 0.16, 0.15), 0.24, om, 3);
             }
             if (FINE()) {                                                 // its two footings, a block of concrete under either leg
                 const V3 C1 = C, E1 = E, S1 = S; const Col cc = K(0.60, 0.59, 0.55); C = at(k, 0, 0); E = o; S = V3{-o.z, 0, o.x};
@@ -375,9 +371,9 @@ void parachute_tower(MeshBuilder& mb) {
     }
     // the head: the machinery's two heavy rings, the deck with its rail, the spokes of its open roof up to the flagpole
     const int hs = FAR_() ? 6 : 12;
-    drum(mb, 0, 0, 6.5, 6.5, Hh - 5.2, Hh - 4.4, hs, T_STEEL2, PI / 12, 2); drum(mb, 0, 0, 6.6, 6.6, Hh - 0.5, Hh + 0.3, hs, T_STEEL2, PI / 12, 2);
-    if (!FAR_()) { disc(mb, 0, 0, 1.2, 6.5, Hh, hs, T_STEEL2, PI / 12, false, 2); disc(mb, 0, 0, 1.2, 6.5, Hh - 0.06, hs, T_STEEL2, PI / 12, true, 2);
-        for (int k = 0; k < N; k++) { strip(mb, at(k, 6.5, Hh + 0.3), at(k, 0.3, Hh + 2.6), 0.14, UP, T_STEEL, 2); if (FINE()) { strip(mb, at(k, 6.55, Hh + 1.2), at(k + 1, 6.55, Hh + 1.2), 0.08, out(k + 0.5), T_STEEL, 2); stick(mb, at(k, 6.55, Hh), at(k, 6.55, Hh + 1.2), 0.08, T_STEEL, 2); } } }
+    drum(mb, 0, 0, HEAD_R + 0.1, HEAD_R + 0.1, Hh - 5.2, Hh - 4.4, hs, T_STEEL2, PI / 12, 2); drum(mb, 0, 0, HEAD_R + 0.2, HEAD_R + 0.2, Hh - 0.5, Hh + 0.3, hs, T_STEEL2, PI / 12, 2);
+    if (!FAR_()) { disc(mb, 0, 0, 1.2, HEAD_R + 0.1, Hh, hs, T_STEEL2, PI / 12, false, 2); disc(mb, 0, 0, 1.2, HEAD_R + 0.1, Hh - 0.06, hs, T_STEEL2, PI / 12, true, 2);
+        for (int k = 0; k < N; k++) { strip(mb, at(k, HEAD_R + 0.1, Hh + 0.3), at(k, 0.3, Hh + 2.4), 0.14, UP, T_STEEL, 2); if (FINE()) { strip(mb, at(k, HEAD_R + 0.15, Hh + 1.2), at(k + 1, HEAD_R + 0.15, Hh + 1.2), 0.08, out(k + 0.5), T_STEEL, 2); stick(mb, at(k, HEAD_R + 0.15, Hh), at(k, HEAD_R + 0.15, Hh + 1.2), 0.08, T_STEEL, 2); } } }
     stick(mb, P(0, 0, Hh), P(0, 0, Hh + 9.5), FAR_() ? 0.4 : 0.16, K(0.80, 0.80, 0.76)); if (!FAR_()) { tri(mb, P(0, 0, Hh + 9.3), P(0, 0, Hh + 7.9), P(2.6, 0.5, Hh + 8.3), RED, S); tri(mb, P(0, 0.02, Hh + 9.3), P(0, 0.02, Hh + 7.9), P(2.6, 0.52, Hh + 8.3), RED, S * -1.0); }
     if (FINE()) {                                                         // the lift up its middle
         for (int e = 0; e < 4; e++) stick(mb, P(e % 2 ? 1.1 : -1.1, e / 2 ? 1.1 : -1.1, 0), P(e % 2 ? 1.1 : -1.1, e / 2 ? 1.1 : -1.1, Hh), 0.12, T_STEEL2, 2);
@@ -385,10 +381,9 @@ void parachute_tower(MeshBuilder& mb) {
         box(mb, -0.9, 0.9, -0.9, 0.9, 27.0, 29.4, K(0.30, 0.31, 0.30), IRON, true);
     }
     // the two arms
+    const double R = ARM_R, yt0 = Hh - 0.3, yb0 = Hh - 5.0, yt = Hh - 1.3, yb = ARM_Y, A = 0.80, w1 = FAR_() ? 0.8 : FINE() ? 0.20 : 0.34, w2 = FAR_() ? 0.5 : FINE() ? 0.10 : 0.18; const int na = FAR_() ? 3 : FINE() ? 12 : 6;
     for (int sd = 1; sd >= -1; sd -= 2) {
-        const double CU = 11.5, R = 8.5; auto arc = [&](double phi, double r, double y) { return P(sd * (CU + r * m_cos(phi)), sd * r * m_sin(phi), y); };
-        const double yt0 = Hh - 0.3, yb0 = Hh - 5.0, yt = Hh - 1.3, yb = Hh - 2.9, ph[3] = {-1.08, 0, 1.08};
-        const int na = FAR_() ? 3 : FINE() ? 12 : 6; const double A = 1.45, w1 = FAR_() ? 0.8 : FINE() ? 0.20 : 0.34, w2 = FAR_() ? 0.5 : FINE() ? 0.10 : 0.18;
+        auto arc = [&](double phi, double r, double y) { return P(sd * r * m_cos(phi), sd * r * m_sin(phi), y); };
         for (int k = 0; k < na; k++) {                                    // the curved gallery: a floor, two rails
             const double p0 = -A + 2 * A * k / na, p1 = -A + 2 * A * (k + 1) / na, pm = (p0 + p1) / 2; const V3 o = H(sd * m_cos(pm), sd * m_sin(pm));
             face(mb, arc(p0, R - 0.5, yb), arc(p1, R - 0.5, yb), arc(p1, R + 0.5, yb), arc(p0, R + 0.5, yb), T_STEEL2, UP, 2);
@@ -397,39 +392,40 @@ void parachute_tower(MeshBuilder& mb) {
             if (!FINE()) veil(mb, arc(p0, R + 0.4, yb), arc(p1, R + 0.4, yb), arc(p1, R + 0.4, yt), arc(p0, R + 0.4, yt), K(0.14, 0.16, 0.15), 0.40, o, 3);
         }
         for (int j = 0; j < 5; j++) {                                     // the trusses out from the tower: five, fanned
-            const double f = (j - 2) / 2.0, a0 = f * 0.92, u0 = 6.35 * m_cos(a0), v0 = 6.35 * m_sin(a0); const double p1 = f * A;
+            const double f = (j - 2) / 2.0, p1 = f * A, r0 = HEAD_R - 0.05, u0 = r0 * m_cos(p1), v0 = r0 * m_sin(p1);
             auto T = [&](double s, bool top) { const V3 a = P(sd * u0, sd * v0, top ? yt0 : yb0), b = arc(p1, R, top ? yt : yb); return mix(a, b, s); };
             if (FAR_() && j % 2) continue;
             strip(mb, T(0, true), T(1, true), w1, UP, T_STEEL, 2); strip(mb, T(0, false), T(1, false), w1, UP, T_STEEL2, 2);
             const V3 across = cross(normalize(T(1, true) - T(0, true)), UP); if (!FAR_()) { strip(mb, T(0, true), T(1, true), w1, across, T_STEEL, 2); strip(mb, T(0, false), T(1, false), w1, across, T_STEEL2, 2); }
             const int np = FAR_() ? 0 : 4; for (int q = 0; q < np; q++) { const double s0 = (double)q / np, s1 = (double)(q + 1) / np; strip(mb, T(s0, q % 2 == 0), T(s1, q % 2 != 0), w2, across, T_STEEL, 2); strip(mb, T(s1, true), T(s1, false), w2, across, T_STEEL, 2);
-                if (j < 4 && q > 0) { const double f2 = (j - 1) / 2.0, a2 = f2 * 0.92; const V3 a = P(sd * 6.35 * m_cos(a2), sd * 6.35 * m_sin(a2), yb0), b = arc(f2 * A, R, yb); strip(mb, T(s0, false), mix(a, b, s0), w2, UP, T_STEEL2, 2); if (FINE()) strip(mb, T(s0, false), mix(a, b, s1), w2, UP, T_STEEL2, 2); } }
+                if (j < 4 && q > 0) { const double p2 = (j - 1) / 2.0 * A; const V3 a = P(sd * r0 * m_cos(p2), sd * r0 * m_sin(p2), yb0), b = arc(p2, R, yb); strip(mb, T(s0, false), mix(a, b, s0), w2, UP, T_STEEL2, 2); if (FINE()) strip(mb, T(s0, false), mix(a, b, s1), w2, UP, T_STEEL2, 2); } }
             if (!FINE()) veil(mb, T(0, false), T(1, false), T(1, true), T(0, true), K(0.14, 0.16, 0.15), FAR_() ? 0.45 : 0.22, across, 3);
         }
-        for (int j = 0; j < 3; j++) {                                     // the three stations: an outrigger, its cross arm, the wires down to the ground, a parachute
-            const double p = ph[j]; const V3 o = H(sd * m_cos(p), sd * m_sin(p)), t = cross(o, UP), tip = arc(p, R + 4.4, yb + 0.35);
-            for (int e = -1; e <= 1; e++) strip(mb, arc(p, R + 0.5, e ? yb : yt) + t * (e * 0.9), tip, w1, e ? UP : t, T_STEEL, 2);
-            const V3 m = arc(p, R + 2.6, yb + 0.1); strip(mb, m - t * 2.7, m + t * 2.7, w1 * 1.2, UP, T_STEEL2, 2); strip(mb, m - t * 2.7, m + t * 2.7, w1, o, T_STEEL2, 2);
-            const double cu = sd * (CU + (R + 2.6) * m_cos(p)), cv = sd * (R + 2.6) * m_sin(p);
-            static const double AT[2][3] = {{40.0, 52.5, 6.2}, {24.0, 6.2, 55.0}};
-            canopy(mb, cu, cv, AT[sd > 0 ? 0 : 1][j], 3.3, on(j == 1 ? K(0.88, 0.86, 0.78) : K(0.90, 0.72, 0.30), 150), p);
-            if (FINE()) { for (int e = 0; e < 6; e++) { const double a = 2 * PI * e / 6; const V3 g = P(cu + 3.7 * m_cos(a), cv + 3.7 * m_sin(a), 0.1), h = P(cu + 2.4 * m_cos(a), cv + 2.4 * m_sin(a), yb); veil(mb, g, g + t * 0.06, h + t * 0.06, h, IRON, 0.42, o); }
-                disc(mb, cu, cv, 0, 3.4, 0.16, 12, K(0.34, 0.30, 0.24)); drum(mb, cu, cv, 3.4, 3.4, -0.2, 0.16, 12, K(0.30, 0.27, 0.22)); }
+        for (int j = 0; j < 3; j++) {                                     // the three stations: an outrigger; a star of five arms under its end, a guide wire from each down to the ground
+            const Station s = station((sd > 0 ? 0 : 3) + j); const double p = (j - 1) * STEP_A; const V3 tip = arc(p, R + 4.6, yb + 0.35), m = s.at + UP * (yb - 0.05);
+            for (int e = -1; e <= 1; e++) strip(mb, arc(p, R + 0.5, e ? yb : yt) + s.t * (e * 0.9), tip, w1, e ? UP : s.t, T_STEEL, 2);
+            if (FAR_()) strip(mb, m - s.t * 2.7, m + s.t * 2.7, w1, s.o, T_STEEL2, 2);
+            else for (int e = 0; e < 5; e++) { const V3 d = arm5(s, e), q = cross(d, UP); strip(mb, m, m + d * 3.65, w1, UP, T_STEEL2, 2); strip(mb, m, m + d * 3.65, w1 * 0.8, q, T_STEEL2, 2); if (FINE()) { const V3 g = s.at + d * 3.9 + UP * 0.1, h = m + d * 3.55; veil(mb, g, g + q * 0.05, h + q * 0.05, h, IRON, 0.42, d); veil(mb, g, g + d * 0.05, h + d * 0.05, h, IRON, 0.42, q); } }
         }
     }
-    if (FAR_()) return;
-    // its yard: a fence of white panels with dark lozenges, the ticket house, its name in lights toward the lagoon [the fence and the sign from photographs; their places ESTIMATED]
-    frame(TOWER_X, TOWER_Z); const int nf = 20;
+}
+// its yard, which is the park's: the six places where the seats come down, a fence of white panels with dark lozenges, the ticket house, its name in lights toward the
+// lagoon [the fence and the sign from photographs; their places ESTIMATED]
+void tower_yard(MeshBuilder& mb) {
+    take(-402, -361, 783, 825); { P2 q[16]; for (int k = 0; k < 16; k++) q[k] = P2{TOWER_X + 20.4 * m_cos(PI / 8 * k), TOWER_Z + 20.4 * m_sin(PI / 8 * k)}; patch(mb, q, 16, K(0.58, 0.55, 0.48), 1); }
+    frame(TOWER_X, TOWER_Z, ARM_DEG);
+    if (FINE()) for (int j = 0; j < 6; j++) { const V3 q = station(j).at - C; const double u = dot(q, E), v = dot(q, S); disc(mb, u, v, 0, 3.4, 0.16, 12, K(0.34, 0.30, 0.24)); drum(mb, u, v, 3.4, 3.4, -0.2, 0.16, 12, K(0.30, 0.27, 0.22)); }
+    frame(TOWER_X, TOWER_Z); const int nf = 24; const double fr = 20.5;
     for (int k = 0; k < nf; k++) {
-        const double a0 = 2 * PI * k / nf, a1 = 2 * PI * (k + 1) / nf, am = (a0 + a1) / 2; if (k == 14 || k == 15) continue;      // (the way in, on the north)
-        const V3 o = H(m_cos(am), m_sin(am)), a = P(17.5 * m_cos(a0), 17.5 * m_sin(a0), 0), b = P(17.5 * m_cos(a1), 17.5 * m_sin(a1), 0);
+        const double a0 = 2 * PI * k / nf, a1 = 2 * PI * (k + 1) / nf, am = (a0 + a1) / 2; if (k == 17 || k == 18 || m_cos(am) > 0.80) continue;      // (the way in, on the north; on the east the castle's walls close it)
+        const V3 o = H(m_cos(am), m_sin(am)), a = P(fr * m_cos(a0), fr * m_sin(a0), 0), b = P(fr * m_cos(a1), fr * m_sin(a1), 0);
         face(mb, a, b, b + UP * 1.5, a + UP * 1.5, WHITE, o); face(mb, a - o * 0.05, b - o * 0.05, b - o * 0.05 + UP * 1.5, a - o * 0.05 + UP * 1.5, scale(WHITE, 0.8), o * -1.0); face(mb, a + UP * 1.5, b + UP * 1.5, b - o * 0.05 + UP * 1.5, a - o * 0.05 + UP * 1.5, WHITE, UP);
         if (FINE()) { const V3 m = (a + b) * 0.5 + o * 0.03 + UP * 0.78, t = normalize(b - a); face(mb, m - t * 0.7, m - UP * 0.42, m + t * 0.7, m + UP * 0.42, K(0.20, 0.22, 0.26), o); bar(mb, a, a + UP * 1.65, 0.14, RED); }
     }
-    box(mb, -4.6, 4.6, -18.6, -16.2, 0, 2.9, on(WHITE, GLOW_), RED); box(mb, -5.4, 5.4, -19.8, -15.8, 2.9, 3.25, RED, ORANGE, true);
-    box(mb, -5.9, 5.9, -19.42, -19.28, 3.25, 4.95, K(0.12, 0.14, 0.30), WHITE);
-    word(mb, P(0, -19.46, 3.62), E * -1.0, S * -1.0, "PAIR-O-CHUTES", 0.95, 0.13, BULB, 1, 1.9); lights(mb, P(-5.9, -19.45, 5.02), P(5.9, -19.45, 5.02), 0.4, S * -1.0);
-    if (FINE()) for (int k = 0; k < 2; k++) face(mb, P(-3.4 + k * 4.0, -18.63, 0.9), P(-0.6 + k * 4.0, -18.63, 0.9), P(-0.6 + k * 4.0, -18.63, 2.3), P(-3.4 + k * 4.0, -18.63, 2.3), on(K(0.20, 0.19, 0.16), 0), S * -1.0);
+    box(mb, -4.6, 4.6, -21.6, -19.2, 0, 2.9, on(WHITE, GLOW_), RED); box(mb, -5.4, 5.4, -22.8, -18.8, 2.9, 3.25, RED, ORANGE, true);
+    box(mb, -5.9, 5.9, -22.42, -22.28, 3.25, 4.95, K(0.12, 0.14, 0.30), WHITE);
+    word(mb, P(0, -22.46, 3.62), E * -1.0, S * -1.0, "PAIR-O-CHUTES", 0.95, 0.13, BULB, 1, 1.9); lights(mb, P(-5.9, -22.45, 5.02), P(5.9, -22.45, 5.02), 0.4, S * -1.0);
+    if (FINE()) for (int k = 0; k < 2; k++) face(mb, P(-3.4 + k * 4.0, -21.63, 0.9), P(-0.6 + k * 4.0, -21.63, 0.9), P(-0.6 + k * 4.0, -21.63, 2.3), P(-3.4 + k * 4.0, -21.63, 2.3), on(K(0.20, 0.19, 0.16), 0), S * -1.0);
 }
 
 // ============================================================================================================================
@@ -466,11 +462,14 @@ double gap_at(V3 p) { for (int k = 0; k < 2; k++) { const double x = p.x - C0.x 
 // a coaster on its trestle. HW: half from post to post. lit0, lit1: how high its rails stand where bulbs follow them after dark (none below)
 const double HW = 1.45;
 void coaster(MeshBuilder& mb, const Pt* q, int nq, double litOver, Col wood = TIMBER) {
-    Vec<Smp> c; const double st = course(q, nq, FAR_() ? 18.0 : FINE() ? 3.9 : 8.0, c); const int n = c.n; const double g0 = C0.y;      // (g0: the ground)
+    Vec<Smp> c; const double st = course(q, nq, FINE() ? 3.9 : 8.0, c); const int n = c.n; const double g0 = C0.y;      // (g0: the ground)
     auto A = [&](int i, double o, double dy) { const Smp& s = c[(i % n + n) % n]; return s.p + s.r * o + UP * (dy - o * m_tan(bank_of(c, (i % n + n) % n))); };
     if (FAR_()) {
-        for (int i = 0; i < n; i++) { const V3 a = c[i].p, b = c[(i + 1) % n].p; const double ha = a.y - g0, hb = b.y - g0; if (ha < 3.2 && hb < 3.2) continue;
-            veil(mb, V3{a.x, g0, a.z}, V3{b.x, g0, b.z}, b - UP * 0.4, a - UP * 0.4, wood, 0.34, c[i].r); veil(mb, a - UP * 0.4, b - UP * 0.4, b + UP * 1.0, a + UP * 1.0, scale(wood, 0.96), 0.72, c[i].r); }
+        // from farther off, bay for bay as the near form has it, but for the single sticks: its sheets a little denser for them, the plank and the handrail along either edge as one. The bays lower than the sheds about them are left out
+        for (int i = 0; i < n; i++) { const int j = (i + 1) % n; const double h = c[i].p.y - g0, h2 = c[j].p.y - g0; if (m_max(h, h2) < 4.5) continue;
+            for (int e = -1; e <= 1; e += 2) { const V3 a = c[i].p + c[i].r * (e * HW), b = c[j].p + c[j].r * (e * HW), o = c[i].r * (double)e;
+                veil(mb, V3{a.x, g0 + FY, a.z}, V3{b.x, g0 + FY, b.z}, b, a, wood, 0.37, o); strip(mb, A(i, e * HW, 0.24), A(j, e * HW, 0.24), 0.70, c[i].r, wood); if (h > litOver && h2 > litOver) strip(mb, A(i, e * HW, 1.04), A(j, e * HW, 1.04), 0.14, o, BULB, 1); }
+            face(mb, A(i, -1.0, -0.05), A(j, -1.0, -0.05), A(j, 1.0, -0.05), A(i, 1.0, -0.05), TRACK, UP); }
         c.release(); return;
     }
     for (int i = 0; i < n; i++) TAKEN.push(Spot{(float)(c[i].p.x - C0.x - 495 - 2.6), (float)(c[i].p.x - C0.x - 495 + 2.6), (float)(c[i].p.z - C0.z + 650 - 2.6), (float)(c[i].p.z - C0.z + 650 + 2.6)});
@@ -568,11 +567,10 @@ const Pt GREYHOUND[] = {{-458, 681.5f, 2.4f}, {-446, 681.5f, 2.4f}, {-436.5f, 68
     {-444, 695.5f, 13}, {-449.5f, 706, 11.8f}, {-450.5f, 722, 9.4f}, {-450.5f, 738, 7.4f}, {-449.5f, 753, 7}, {-448, 770, 2.5f}, {-446, 787, 5.4f}, {-446, 804, 2.4f}, {-448, 822, 5}, {-450, 838, 2.4f}, {-449, 855, 4}, {-445, 867, 6}, {-437.5f, 873.5f, 6.4f}, {-430, 868.5f, 5.6f}, {-427.5f, 857, 4}, {-427.5f, 842, 2.4f}, {-427.5f, 826, 4.6f}, {-427.5f, 810, 2.4f},
     {-427.5f, 794, 4.2f}, {-427.5f, 778, 2.4f}, {-429, 763, 2.4f}, {-434, 752.5f, 2.3f}, {-443, 744, 2.2f}, {-452, 734, 2.2f}, {-456.5f, 721, 2.3f}, {-459, 707, 2.3f}, {-464.5f, 697, 2.4f}, {-468.5f, 689.5f, 2.4f}, {-466.5f, 683, 2.4f}};
 const int NBOBS = (int)(sizeof(BOBS) / sizeof(BOBS[0])), NFLASH = (int)(sizeof(FLASH) / sizeof(FLASH[0])), NSTREAK = (int)(sizeof(STREAK) / sizeof(STREAK[0])), NCOMET = (int)(sizeof(COMET) / sizeof(COMET[0])), NGREY = (int)(sizeof(GREYHOUND) / sizeof(GREYHOUND[0]));
-void coasters(MeshBuilder& mb) {
-    coaster(mb, BOBS, NBOBS, 12.0); coaster(mb, FLASH, NFLASH, 9.0); coaster(mb, STREAK, NSTREAK, 9.0); coaster(mb, COMET, NCOMET, 11.0); coaster(mb, GREYHOUND, NGREY, 9.5);
-    train(mb, BOBS, NBOBS, 4, 11, 1.75, K(0.62, 0.12, 0.10), CREAM); train(mb, FLASH, NFLASH, 2, 8, 2.2, K(0.72, 0.74, 0.76), K(0.30, 0.32, 0.34)); train(mb, STREAK, NSTREAK, 6, 7, 2.2, K(0.30, 0.50, 0.74), WHITE);
-    train(mb, COMET, NCOMET, 3, 7, 2.2, K(0.18, 0.34, 0.60), K(0.85, 0.72, 0.30)); train(mb, GREYHOUND, NGREY, 2, 7, 2.2, K(0.42, 0.44, 0.48), RED);
-}
+// each coaster: its course, from what height on bulbs follow its rails after dark, the train that stands in its station
+const struct { const Pt* q; int n; double lit, at, len; int cars; Col body, trim; } COASTERS[5] = {{BOBS, NBOBS, 12.0, 4, 1.75, 11, K(0.62, 0.12, 0.10), CREAM}, {FLASH, NFLASH, 9.0, 2, 2.2, 8, K(0.72, 0.74, 0.76), K(0.30, 0.32, 0.34)},
+    {STREAK, NSTREAK, 9.0, 6, 2.2, 7, K(0.30, 0.50, 0.74), WHITE}, {COMET, NCOMET, 11.0, 3, 2.2, 7, K(0.18, 0.34, 0.60), K(0.85, 0.72, 0.30)}, {GREYHOUND, NGREY, 9.5, 2, 2.2, 7, K(0.42, 0.44, 0.48), RED}};
+void coasters(MeshBuilder& mb, int from = 0, int to = 5) { for (int k = from; k < to; k++) { const auto& c = COASTERS[k]; coaster(mb, c.q, c.n, c.lit); train(mb, c.q, c.n, c.at, c.cars, c.len, c.body, c.trim); } }
 
 // ============================================================================================================================
 // Houses and halls
@@ -596,7 +594,7 @@ CALLED void house(MeshBuilder& mb, double u0, double u1, double v0, double v1, d
         else { face(mb, e00, e01, r1, r0, roof, UP + E * -0.5); face(mb, e10, e11, r1, r0, scale(roof, 1.04), UP + E * 0.5); tri(mb, e00, e10, r0, scale(roof, 1.03), UP + S * -0.5); tri(mb, e01, e11, r1, scale(roof, 0.95), UP + S * 0.5); }
         return;
     }
-    const bool al = kind == GABLE_U || kind == BARREL_U; const int n = kind == GABLE_U || kind == GABLE_V ? 2 : FINE() ? 10 : FAR_() ? 3 : 6;
+    const bool al = kind == GABLE_U || kind == BARREL_U; const int n = kind == GABLE_U || kind == GABLE_V ? 2 : FINE() ? 10 : 6;
     const double a0 = al ? v0 : u0, a1 = al ? v1 : u1, b0 = al ? u0 : v0, b1 = al ? u1 : v1, am = (a0 + a1) / 2, half = (a1 - a0) / 2;
     auto Q = [&](double a, double b, double y) { return al ? P(b, a, y) : P(a, b, y); };
     auto hy = [&](int k) { const double f = -1 + 2.0 * k / n; return h + (n == 2 ? rise * (1 - m_abs(f)) : rise * (1 - f * f)); }; auto ha = [&](int k) { const double f = -1 + 2.0 * k / n; return am + half * f + (k == 0 ? -over : k == n ? over : 0); };
@@ -628,14 +626,12 @@ void booth(MeshBuilder& mb, double u0, double u1, double depth, double h, Col wa
 }
 // an onion dome on a round base of radius r at y, h high, with its finial; ribs of bulbs in the finest form
 void onion(MeshBuilder& mb, double u, double v, double r, double y, double h, Col c, int ribs = 0) {
-    if (FAR_()) { drum(mb, u, v, r * 1.05, 0, y, y + h, 6, c); return; }
     const double rr[8] = {r * 0.88, r * 1.10, r * 1.16, r * 1.02, r * 0.70, r * 0.34, r * 0.12, 0.0}, yy[8] = {y, y + h * 0.13, y + h * 0.28, y + h * 0.45, y + h * 0.62, y + h * 0.75, y + h * 0.88, y + h};
     if (FINE()) lathe(mb, u, v, rr, yy, 8, 14, c); else { const double r4[5] = {r * 0.88, r * 1.16, r * 0.76, r * 0.14, 0}, y4[5] = {y, y + h * 0.26, y + h * 0.60, y + h * 0.86, y + h}; lathe(mb, u, v, r4, y4, 5, 8, c); }
     if (FINE()) for (int k = 0; k < ribs; k++) { const double a = 2 * PI * k / ribs; for (int j = 0; j < 6; j++) { const double f = (j + 0.5) / 6 * 0.74; const int q = f < 0.13 ? 0 : f < 0.28 ? 1 : f < 0.45 ? 2 : f < 0.62 ? 3 : 4; const double g = (f * h + y - yy[q]) / (yy[q + 1] - yy[q]), R = rr[q] + (rr[q + 1] - rr[q]) * g + 0.05; bulb(mb, P(u + R * m_cos(a), v + R * m_sin(a), y + f * h), 0.07); } }
 }
 // a flag of the park's: a pennant, red over white
 void pennant(MeshBuilder& mb, V3 foot, double h, double len, Col a = RED, Col b = WHITE) {
-    if (FAR_()) return;
     stick(mb, foot, foot + UP * h, 0.09, K(0.75, 0.74, 0.70)); const V3 t = foot + UP * h, w = V3{0.93, -0.12, 0.36} * len;
     for (int e = 0; e < 2; e++) { const V3 o = V3{0.36, 0, -0.93} * (e ? 0.01 : -0.01); tri(mb, t + o, t - UP * 0.55 + o, t + w - UP * 0.5 + o, a, o); tri(mb, t - UP * 0.55 + o, t - UP * 1.1 + o, t + w - UP * 0.5 + o, b, o); }
 }
@@ -648,15 +644,14 @@ void pennant(MeshBuilder& mb, V3 foot, double h, double len, Col a = RED, Col b 
 // sizes by the people before it). u: northwards along the street, v: out to the street.
 void gate(MeshBuilder& mb) {
     frame(-233.5, 615, 90.7); take(-262, -228, 588, 645);
-    if (FAR_()) { for (int e = -1; e <= 1; e += 2) { box(mb, e * 6.7 - 1.9, e * 6.7 + 1.9, -1.9, 1.9, 0, 11.8, on(WHITE, GLOW_), RED); drum(mb, e * 6.7, 0, 2.0, 0, 11.8, 15.8, 4, on(RED, GLOW_)); } box(mb, -4.8, 4.8, -1, 1, 5.5, 9.8, on(WHITE, GLOW_), RED); return; }
-    const Col W = on(WHITE, GLOW_), R = on(K(0.80, 0.25, 0.13), GLOW_), B = on(K(0.24, 0.35, 0.68), GLOW_); const int side = FAR_() ? 1 : 2;
+    const Col W = on(WHITE, GLOW_), R = on(K(0.80, 0.25, 0.13), GLOW_), B = on(K(0.24, 0.35, 0.68), GLOW_);
     auto skirt = [&](double u, double v, double y0, double r0, double y1, double r1, Col c) {      // a hipped skirt of tiles about a square block, its soffit
         for (int k = 0; k < 4; k++) { const V3 d[4] = {S, E, S * -1.0, E * -1.0}, t[4] = {E, S * -1.0, E * -1.0, S}; const V3 a = P(u, v, y0) + d[k] * r0, b = P(u, v, y1) + d[k] * r1; face(mb, a - t[k] * r0, a + t[k] * r0, b + t[k] * r1, b - t[k] * r1, scale(c, k % 2 ? 0.94 : 1.0), d[k] + UP); if (FINE()) lights(mb, a - t[k] * r0 + d[k] * 0.04, a + t[k] * r0 + d[k] * 0.04, 0.33, d[k], 0.05); else lights(mb, a - t[k] * r0, a + t[k] * r0, 1, d[k], 0.08); }
-        if (!FAR_()) face(mb, P(u - r0, v - r0, y0), P(u + r0, v - r0, y0), P(u + r0, v + r0, y0), P(u - r0, v + r0, y0), scale(W, 0.8), UP * -1.0, 2); };
+        face(mb, P(u - r0, v - r0, y0), P(u + r0, v - r0, y0), P(u + r0, v + r0, y0), P(u - r0, v + r0, y0), scale(W, 0.8), UP * -1.0, 2); };
     auto shaft = [&](double u, double v, double hw, double y1, int stripes) {      // white, red at its corners, blue stripes between
         for (int k = 0; k < 4; k++) { const V3 d[4] = {S, E, S * -1.0, E * -1.0}, t[4] = {E, S * -1.0, E * -1.0, S}; auto L = [&](double s, double y, double o) { return P(u, v, y) + d[k] * (hw + o) + t[k] * s; };
             face(mb, L(-hw, -0.3, 0), L(hw, -0.3, 0), L(hw, y1, 0), L(-hw, y1, 0), scale(W, k % 2 ? 0.95 : 1.0), d[k], 2);
-            if (FAR_()) continue; for (int e = -1; e <= 1; e += 2) face(mb, L(e * hw * 0.70, -0.3, 0.04), L(e * hw * 1.0, -0.3, 0.04), L(e * hw * 1.0, y1, 0.04), L(e * hw * 0.70, y1, 0.04), scale(R, k % 2 ? 0.92 : 1.0), d[k], 2);
+            for (int e = -1; e <= 1; e += 2) face(mb, L(e * hw * 0.70, -0.3, 0.04), L(e * hw * 1.0, -0.3, 0.04), L(e * hw * 1.0, y1, 0.04), L(e * hw * 0.70, y1, 0.04), scale(R, k % 2 ? 0.92 : 1.0), d[k], 2);
             for (int s = 0; s < stripes; s++) { const double c = stripes == 1 ? 0 : (s - 0.5) * hw * 0.66; face(mb, L(c - hw * 0.13, 0.5, 0.04), L(c + hw * 0.13, 0.5, 0.04), L(c + hw * 0.13, y1 - 0.2, 0.04), L(c - hw * 0.13, y1 - 0.2, 0.04), B, d[k], 2); } } };
     for (int e = -1; e <= 1; e += 2) {
         const double u = e * 6.7;                                     // a main tower
@@ -669,17 +664,16 @@ void gate(MeshBuilder& mb) {
         shaft(us, 0, 1.0, 4.9, 1); box(mb, us - 1.2, us + 1.2, -1.2, 1.2, 4.9, 5.35, R, R, true); box(mb, us - 1.05, us + 1.05, -1.05, 1.05, 5.35, 6.5, W, W); skirt(us, 0, 6.5, 2.0, 7.15, 1.0, R); box(mb, us - 0.85, us + 0.85, -0.85, 0.85, 7.05, 8.1, W, W); skirt(us, 0, 8.1, 1.45, 8.55, 0.7, R); onion(mb, us, 0, 0.72, 8.5, 1.9, R, 6); if (FINE()) pennant(mb, P(us, 0, 10.3), 1.8, 1.2);
         // the entrance walls between them: striped, two pointed doorways each
         const double a = e > 0 ? 8.55 : -12.7, b = e > 0 ? 12.7 : -8.55; box(mb, a, b, -0.3, 0.3, -0.3, 4.5, W, R);
-        if (!FAR_()) for (int q = 0; q < 2; q++) { const double c = a + (b - a) * (q + 0.5) / 2; for (int f = -1; f <= 1; f += 2) { const V3 d = S * (double)f; auto L = [&](double s, double y) { return P(c + s, f * 0.33, y); }; face(mb, L(-0.75, 0), L(0.75, 0), L(0.75, 2.5), L(-0.75, 2.5), on(K(0.14, 0.18, 0.42), GLOW_), d, 2); tri(mb, L(-0.75, 2.5), L(0.75, 2.5), L(0, 3.5), on(K(0.14, 0.18, 0.42), GLOW_), d, 2); } }
-        if (!FAR_()) for (int q = 0; q < 3; q++) for (int f = -1; f <= 1; f += 2) { const double c = a + 0.12 + (b - a - 0.24) * q / 2; face(mb, P(c - 0.14, f * 0.34, 0.2), P(c + 0.14, f * 0.34, 0.2), P(c + 0.14, f * 0.34, 4.4), P(c - 0.14, f * 0.34, 4.4), B, S * (double)f, 2); }
+        for (int q = 0; q < 2; q++) { const double c = a + (b - a) * (q + 0.5) / 2; for (int f = -1; f <= 1; f += 2) { const V3 d = S * (double)f; auto L = [&](double s, double y) { return P(c + s, f * 0.33, y); }; face(mb, L(-0.75, 0), L(0.75, 0), L(0.75, 2.5), L(-0.75, 2.5), on(K(0.14, 0.18, 0.42), GLOW_), d, 2); tri(mb, L(-0.75, 2.5), L(0.75, 2.5), L(0, 3.5), on(K(0.14, 0.18, 0.42), GLOW_), d, 2); } }
+        for (int q = 0; q < 3; q++) for (int f = -1; f <= 1; f += 2) { const double c = a + 0.12 + (b - a - 0.24) * q / 2; face(mb, P(c - 0.14, f * 0.34, 0.2), P(c + 0.14, f * 0.34, 0.2), P(c + 0.14, f * 0.34, 4.4), P(c - 0.14, f * 0.34, 4.4), B, S * (double)f, 2); }
     }
     // the arch between the towers, its frieze and its roof with the little cupola
-    const int n = FAR_() ? 2 : 8; const double A = 4.85;
+    const int n = 8; const double A = 4.85;
     for (int k = 0; k < n; k++) { const double a = -A + 2 * A * k / n, b = -A + 2 * A * (k + 1) / n; auto Y = [&](double s) { return 4.9 + 1.75 * (1 - (s / A) * (s / A)); };
-        for (int f = -1; f <= 1; f += 2) face(mb, P(a, f * 1.0, Y(a)), P(b, f * 1.0, Y(b)), P(b, f * 1.0, 9.0), P(a, f * 1.0, 9.0), W, S * (double)f, 2); face(mb, P(a, -1.0, Y(a)), P(b, -1.0, Y(b)), P(b, 1.0, Y(b)), P(a, 1.0, Y(a)), scale(W, 0.75), UP * -1.0, 2); if (!FAR_()) lights(mb, P(a, 1.05, Y(a) + 0.12), P(b, 1.05, Y(b) + 0.12), 0.33, S, 0.05); }
-    if (!FAR_()) for (int q = 0; q < 3; q++) for (int f = -1; f <= 1; f += 2) face(mb, P(-A, f * 1.03, 7.2 + q * 0.55), P(A, f * 1.03, 7.2 + q * 0.55), P(A, f * 1.03, 7.32 + q * 0.55), P(-A, f * 1.03, 7.32 + q * 0.55), scale(W, 0.80), S * (double)f, 2);
-    for (int f = -1; f <= 1; f += 2) { face(mb, P(-4.6, f * 2.1, 8.95), P(4.6, f * 2.1, 8.95), P(4.6, 0, 10.2), P(-4.6, 0, 10.2), R, UP + S * (f * 0.6), 2); if (side == 2) { face(mb, P(-4.6, f * 2.1, 8.95), P(4.6, f * 2.1, 8.95), P(4.6, f * 1.0, 8.9), P(-4.6, f * 1.0, 8.9), scale(W, 0.8), UP * -1.0, 2); lights(mb, P(-4.6, f * 2.12, 8.98), P(4.6, f * 2.12, 8.98), 0.33, S * (double)f, 0.05); } }
+        for (int f = -1; f <= 1; f += 2) face(mb, P(a, f * 1.0, Y(a)), P(b, f * 1.0, Y(b)), P(b, f * 1.0, 9.0), P(a, f * 1.0, 9.0), W, S * (double)f, 2); face(mb, P(a, -1.0, Y(a)), P(b, -1.0, Y(b)), P(b, 1.0, Y(b)), P(a, 1.0, Y(a)), scale(W, 0.75), UP * -1.0, 2); lights(mb, P(a, 1.05, Y(a) + 0.12), P(b, 1.05, Y(b) + 0.12), 0.33, S, 0.05); }
+    for (int q = 0; q < 3; q++) for (int f = -1; f <= 1; f += 2) face(mb, P(-A, f * 1.03, 7.2 + q * 0.55), P(A, f * 1.03, 7.2 + q * 0.55), P(A, f * 1.03, 7.32 + q * 0.55), P(-A, f * 1.03, 7.32 + q * 0.55), scale(W, 0.80), S * (double)f, 2);
+    for (int f = -1; f <= 1; f += 2) { face(mb, P(-4.6, f * 2.1, 8.95), P(4.6, f * 2.1, 8.95), P(4.6, 0, 10.2), P(-4.6, 0, 10.2), R, UP + S * (f * 0.6), 2); { face(mb, P(-4.6, f * 2.1, 8.95), P(4.6, f * 2.1, 8.95), P(4.6, f * 1.0, 8.9), P(-4.6, f * 1.0, 8.9), scale(W, 0.8), UP * -1.0, 2); lights(mb, P(-4.6, f * 2.12, 8.98), P(4.6, f * 2.12, 8.98), 0.33, S * (double)f, 0.05); } }
     box(mb, -0.95, 0.95, -0.95, 0.95, 9.6, 11.1, W, W); skirt(0, 0, 11.1, 1.65, 11.55, 0.8, R); onion(mb, 0, 0, 0.8, 11.5, 1.7, R, 6);
-    if (FAR_()) return;
     // the walls along the street either side: red posts with globes, blue and white boards; on the south the bill board
     for (int e = -1; e <= 1; e += 2) { const double a = e * 14.8; const int nb = e > 0 ? 5 : 4; for (int k = 0; k <= nb; k++) { const double u = a + e * k * 3.4; box(mb, u - 0.28, u + 0.28, -0.28, 0.28, -0.3, 3.4, R, R); if (FINE()) { const double rr[4] = {0.05, 0.24, 0.24, 0.0}, yy[4] = {3.42, 3.55, 3.78, 3.92}; lathe(mb, u, 0, rr, yy, 4, 8, BULB); } else box(mb, u - 0.2, u + 0.2, -0.2, 0.2, 3.4, 3.85, BULB, BULB);
             if (k == nb) break; const double u1 = u + e * 3.4, s0 = m_min(u, u1) + 0.28, s1 = m_max(u, u1) - 0.28; box(mb, s0, s1, -0.08, 0.08, -0.3, 2.9, W, W); for (int q = 0; q < 3; q++) for (int f = -1; f <= 1; f += 2) { const double c = s0 + (s1 - s0) * (q + 0.5) / 3; face(mb, P(c - 0.24, f * 0.11, 0.1), P(c + 0.24, f * 0.11, 0.1), P(c + 0.24, f * 0.11, 2.85), P(c - 0.24, f * 0.11, 2.85), B, S * (double)f, 2); } } }
@@ -695,12 +689,12 @@ void gate(MeshBuilder& mb) {
 // Aladdin's Castle
 // ============================================================================================================================
 // A funhouse of 1932: towers of painted stone under red onion domes, battlements in red and white, and the genie's head and striped shoulders
-// lying over the wall between them (a colour card, slides, and a view from above toward the city). u: westwards, as one stands before it; v: out, north
+// lying over the wall between them (a colour card, slides, and a view from above toward the city). u: westwards, as one stands before it; v: out, north. Its west end by the colour air view, clear of where the parachutes come down
+const double CASTLE_X = -329, CASTLE_Z = 792;
 void castle(MeshBuilder& mb) {
-    frame(-335.5, 792, 180); take(-372, -299, 782, 820);
-    if (FAR_()) { const Col st = on(K(0.86, 0.72, 0.60), GLOW_); box(mb, -27, 32, -23, 0, 0, 6.4, st, GREYROOF); static const double Tw[3][4] = {{-29, 4.4, 13.0, 18.6}, {-15, 4.4, 9.6, 15.8}, {27.6, 3.2, 14.5, 19.0}}; for (int k = 0; k < 3; k++) { drum(mb, Tw[k][0], -2, Tw[k][1], Tw[k][1] * 0.8, 0, Tw[k][2], 5, st); drum(mb, Tw[k][0], -2, Tw[k][1], 0, Tw[k][2], Tw[k][3], 5, RED); } box(mb, -2.6, 3.8, 0.4, 2.0, 0, 14, K(0.62, 0.45, 0.40), BLUE); return; }
-    const Col ST = on(K(0.94, 0.78, 0.63), GLOW_), ST2 = on(K(0.94, 0.88, 0.76), GLOW_), BL = on(K(0.70, 0.80, 0.90), GLOW_), RD = on(K(0.82, 0.20, 0.14), GLOW_); const int seg = FAR_() ? 6 : FINE() ? 14 : 8;
-    auto merlons = [&](double u, double v, double r, double y, int n) { if (FAR_()) return; drum(mb, u, v, r - 0.02, r, y, y + 0.55, seg, RD); disc(mb, u, v, 0, r - 0.1, y + 0.3, seg, GREYROOF); if (FINE()) for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n; const V3 o = H(m_cos(a), m_sin(a)), t = cross(o, UP), p = P(u, v, y + 0.55) + o * (r - 0.12); face(mb, p - t * 0.28 + o * 0.12, p + t * 0.28 + o * 0.12, p + t * 0.28 + o * 0.12 + UP * 0.6, p - t * 0.28 + o * 0.12 + UP * 0.6, k % 2 ? WHITE : RD, o); face(mb, p - t * 0.28 - o * 0.12, p + t * 0.28 - o * 0.12, p + t * 0.28 - o * 0.12 + UP * 0.6, p - t * 0.28 - o * 0.12 + UP * 0.6, k % 2 ? WHITE : RD, o * -1.0); face(mb, p - t * 0.28 - o * 0.12 + UP * 0.6, p + t * 0.28 - o * 0.12 + UP * 0.6, p + t * 0.28 + o * 0.12 + UP * 0.6, p - t * 0.28 + o * 0.12 + UP * 0.6, WHITE, UP); } };
+    frame(CASTLE_X, CASTLE_Z, 180); take(CASTLE_X - 36.5, CASTLE_X + 36.5, 782, 820);
+    const Col ST = on(K(0.94, 0.78, 0.63), GLOW_), ST2 = on(K(0.94, 0.88, 0.76), GLOW_), BL = on(K(0.70, 0.80, 0.90), GLOW_), RD = on(K(0.82, 0.20, 0.14), GLOW_); const int seg = FINE() ? 14 : 8;
+    auto merlons = [&](double u, double v, double r, double y, int n) { drum(mb, u, v, r - 0.02, r, y, y + 0.55, seg, RD); disc(mb, u, v, 0, r - 0.1, y + 0.3, seg, GREYROOF); if (FINE()) for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n; const V3 o = H(m_cos(a), m_sin(a)), t = cross(o, UP), p = P(u, v, y + 0.55) + o * (r - 0.12); face(mb, p - t * 0.28 + o * 0.12, p + t * 0.28 + o * 0.12, p + t * 0.28 + o * 0.12 + UP * 0.6, p - t * 0.28 + o * 0.12 + UP * 0.6, k % 2 ? WHITE : RD, o); face(mb, p - t * 0.28 - o * 0.12, p + t * 0.28 - o * 0.12, p + t * 0.28 - o * 0.12 + UP * 0.6, p - t * 0.28 - o * 0.12 + UP * 0.6, k % 2 ? WHITE : RD, o * -1.0); face(mb, p - t * 0.28 - o * 0.12 + UP * 0.6, p + t * 0.28 - o * 0.12 + UP * 0.6, p + t * 0.28 + o * 0.12 + UP * 0.6, p - t * 0.28 + o * 0.12 + UP * 0.6, WHITE, UP); } };
     auto tower = [&](double u, double v, double r0, double r1, double y0, double y1, Col c) { drum(mb, u, v, r0, r1, y0, y1, seg, c); if (FINE()) for (int j = 1; j < (int)((y1 - y0) / 1.3); j++) { const double y = y0 + j * 1.3, r = r0 + (r1 - r0) * (y - y0) / (y1 - y0) + 0.02; for (int k = 0; k < 5; k++) { const double a = 2 * PI * hash2(j * 7 + (int)(u * 3), k); const V3 o = H(m_cos(a), m_sin(a)), t = cross(o, UP), p = P(u, v, y) + o * (r * 0.99 + 0.03); face(mb, p - t * 0.45, p + t * 0.45, p + t * 0.45 + UP * 0.30, p - t * 0.45 + UP * 0.30, scale(c, 0.86), o); } } };
     auto arch = [&](double u, double v, V3 d, V3 t, double w, double y0, double y1, Col c, double nl) { const V3 o = P(u, v, 0) + d * 0.04; face(mb, o - t * w + UP * y0, o + t * w + UP * y0, o + t * w + UP * (y1 - w * 0.9), o - t * w + UP * (y1 - w * 0.9), c, d, nl); const V3 a = o - t * w + UP * (y1 - w * 0.9), b = o + t * w + UP * (y1 - w * 0.9), m1 = o - t * (w * 0.62) + UP * (y1 - w * 0.2), m2 = o + t * (w * 0.62) + UP * (y1 - w * 0.2), top = o + UP * y1; tri(mb, a, b, m1, c, d, nl); tri(mb, b, m2, m1, c, d, nl); tri(mb, m1, m2, top, c, d, nl); };
     // the house behind the front
@@ -708,37 +702,37 @@ void castle(MeshBuilder& mb) {
     // the walls of the front with their battlements
     static const double WL[3][2] = {{-26, -16}, {-13, -4}, {6, 23}};
     for (int k = 0; k < 3; k++) { box(mb, WL[k][0], WL[k][1], -1.5, 0, -0.3, 6.6, ST, RD); if (FINE()) for (double u = WL[k][0] + 0.4; u < WL[k][1] - 0.4; u += 1.1) box(mb, u, u + 0.6, -0.5, 0, 6.6, 7.25, RD, WHITE); }
-    if (!FAR_()) for (int k = 0; k < 6; k++) arch(9.4 + k * 2.3, 0, S, E, 0.75, 0.8, 4.2, K(0.12, 0.11, 0.13), 1);
+    for (int k = 0; k < 6; k++) arch(9.4 + k * 2.3, 0, S, E, 0.75, 0.8, 4.2, K(0.12, 0.11, 0.13), 1);
     // the round tower at the east end, two storeys, its dark doorway
     tower(-29, -1, 4.7, 4.5, -0.3, 9.0, ST2); merlons(-29, -1, 5.0, 9.0, 20); tower(-29, -1, 3.0, 2.9, 9.2, 13.4, ST); merlons(-29, -1, 3.2, 13.4, 14); tower(-29, -1, 1.7, 1.6, 13.6, 15.8, ST2); onion(mb, -29, -1, 1.7, 15.7, 2.9, RD);
-    if (!FAR_()) { arch(-29, 3.72, S, E, 2.1, 0, 5.4, on(K(0.24, 0.42, 0.26), GLOW_), 2); arch(-29, 3.78, S, E, 1.6, 0, 4.7, K(0.07, 0.06, 0.07), 1); }
+    { arch(-29, 3.72, S, E, 2.1, 0, 5.4, on(K(0.24, 0.42, 0.26), GLOW_), 2); arch(-29, 3.78, S, E, 1.6, 0, 4.7, K(0.07, 0.06, 0.07), 1); }
     // the second, under the great dome with its crescent
-    tower(-15, -2, 4.4, 4.2, -0.3, 9.4, on(WHITE, GLOW_)); merlons(-15, -2, 4.6, 9.4, 18); onion(mb, -15, -2, 3.7, 10.0, 5.6, RD); if (!FAR_()) for (int k = 0; k < 5; k++) { const double a = PI / 2 + (k - 2) * 0.5; const V3 o = H(m_cos(a), m_sin(a)); arch(-15 + 4.42 * m_cos(a), -2 + 4.42 * m_sin(a), o, cross(UP, o), 0.42, 0.6, 3.1, K(0.13, 0.12, 0.14), 1); }
+    tower(-15, -2, 4.4, 4.2, -0.3, 9.4, on(WHITE, GLOW_)); merlons(-15, -2, 4.6, 9.4, 18); onion(mb, -15, -2, 3.7, 10.0, 5.6, RD); for (int k = 0; k < 5; k++) { const double a = PI / 2 + (k - 2) * 0.5; const V3 o = H(m_cos(a), m_sin(a)); arch(-15 + 4.42 * m_cos(a), -2 + 4.42 * m_sin(a), o, cross(UP, o), 0.42, 0.6, 3.1, K(0.13, 0.12, 0.14), 1); }
     if (FINE()) { const Col gold = K(0.80, 0.66, 0.28); stick(mb, P(-15, -2, 15.4), P(-15, -2, 16.05), 0.12, gold);
         for (int k = 0; k < 9; k++) { const double a = PI * 0.92 + PI * 1.16 * k / 9, b = PI * 0.92 + PI * 1.16 * (k + 1) / 9, w = 0.20 * m_sin(PI * (k + 0.5) / 9) + 0.05; strip(mb, P(-15 + 0.62 * m_cos(a), -2, 16.6 + 0.62 * m_sin(a)), P(-15 + 0.62 * m_cos(b), -2, 16.6 + 0.62 * m_sin(b)), w, S, gold); } }
     // a blue one behind the genie's shoulder
     tower(9.5, -3.5, 2.7, 2.6, -0.3, 9.2, BL); merlons(9.5, -3.5, 2.9, 9.2, 12); onion(mb, 9.5, -3.5, 2.5, 9.7, 3.6, RD);
     // the west block: a square house with an arcade, turrets at its corners, the tall tower on it
-    box(mb, 22.5, 32.5, -10, 2.6, -0.3, 7.4, ST, GREYROOF); if (FINE()) for (int k = 0; k < 9; k++) { box(mb, 22.6 + k * 1.1, 23.2 + k * 1.1, 2.1, 2.6, 7.4, 8.1, RD, WHITE); box(mb, 22.5, 23.0, -9.8 + k * 1.3, -9.2 + k * 1.3, 7.4, 8.1, RD, WHITE); box(mb, 32.0, 32.5, -9.8 + k * 1.3, -9.2 + k * 1.3, 7.4, 8.1, RD, WHITE); } else if (!FAR_()) box(mb, 22.4, 32.6, 2.0, 2.7, 7.4, 8.0, RD, WHITE);
-    if (!FAR_()) { for (int k = 0; k < 3; k++) { arch(25.2 + k * 2.4, 2.6, S, E, 0.95, 1.0, 4.4, on(WHITE, GLOW_), 2); arch(25.2 + k * 2.4, 2.63, S, E, 0.72, 1.0, 4.0, K(0.12, 0.11, 0.13), 1); } for (int k = 0; k < 4; k++) plate(mb, 25.0 + k * 1.25, 25.9 + k * 1.25, 2.64, 5.4, 6.5, on(K(0.14, 0.13, 0.13), 40));
+    box(mb, 22.5, 32.5, -10, 2.6, -0.3, 7.4, ST, GREYROOF); if (FINE()) for (int k = 0; k < 9; k++) { box(mb, 22.6 + k * 1.1, 23.2 + k * 1.1, 2.1, 2.6, 7.4, 8.1, RD, WHITE); box(mb, 22.5, 23.0, -9.8 + k * 1.3, -9.2 + k * 1.3, 7.4, 8.1, RD, WHITE); box(mb, 32.0, 32.5, -9.8 + k * 1.3, -9.2 + k * 1.3, 7.4, 8.1, RD, WHITE); } else box(mb, 22.4, 32.6, 2.0, 2.7, 7.4, 8.0, RD, WHITE);
+    { for (int k = 0; k < 3; k++) { arch(25.2 + k * 2.4, 2.6, S, E, 0.95, 1.0, 4.4, on(WHITE, GLOW_), 2); arch(25.2 + k * 2.4, 2.63, S, E, 0.72, 1.0, 4.0, K(0.12, 0.11, 0.13), 1); } for (int k = 0; k < 4; k++) plate(mb, 25.0 + k * 1.25, 25.9 + k * 1.25, 2.64, 5.4, 6.5, on(K(0.14, 0.13, 0.13), 40));
         for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) { const double cu = a ? 32.3 : 22.7, cv = b ? 2.4 : -9.8; drum(mb, cu, cv, 0.75, 0.75, 6.2, 8.6, 6, K(0.24, 0.30, 0.46)); drum(mb, cu, cv, 0.95, 0, 8.6, 11.0, 6, RD); } }
     tower(27.6, -3.6, 3.3, 3.1, 7.4, 13.2, ST); merlons(27.6, -3.6, 3.5, 13.2, 16); tower(27.6, -3.6, 1.95, 1.85, 13.4, 16.2, ST); onion(mb, 27.6, -3.6, 2.0, 16.1, 3.0, RD);
     // the ticket tower standing before the wall
     drum(mb, 8.5, 9, 2.5, 2.5, -0.3, 3.0, 8, ST2, PI / 8); drum(mb, 8.5, 9, 3.4, 2.5, 3.0, 3.7, 8, RD, PI / 8); drum(mb, 8.5, 9, 2.2, 2.1, 3.7, 6.7, 8, on(WHITE, GLOW_), PI / 8); drum(mb, 8.5, 9, 2.7, 2.2, 6.6, 7.1, 8, WHITE, PI / 8); onion(mb, 8.5, 9, 2.0, 7.0, 2.9, RD);
-    if (!FAR_()) for (int k = 0; k < 8; k++) { const double a = PI / 4 * k; const V3 o = H(m_cos(a), m_sin(a)), t = cross(UP, o), p = P(8.5, 9, 0) + o * 2.06; face(mb, p - t * 0.5 + UP * 4.3, p + t * 0.5 + UP * 4.3, p + t * 0.5 + UP * 6.1, p - t * 0.5 + UP * 6.1, on(K(0.16, 0.17, 0.19), 0), o); if (k % 2) face(mb, p - t * 0.6 + o * 0.36 + UP * 1.0, p + t * 0.6 + o * 0.36 + UP * 1.0, p + t * 0.6 + o * 0.36 + UP * 2.4, p - t * 0.6 + o * 0.36 + UP * 2.4, on(K(0.20, 0.18, 0.14), 0), o); }
+    for (int k = 0; k < 8; k++) { const double a = PI / 4 * k; const V3 o = H(m_cos(a), m_sin(a)), t = cross(UP, o), p = P(8.5, 9, 0) + o * 2.06; face(mb, p - t * 0.5 + UP * 4.3, p + t * 0.5 + UP * 4.3, p + t * 0.5 + UP * 6.1, p - t * 0.5 + UP * 6.1, on(K(0.16, 0.17, 0.19), 0), o); if (k % 2) face(mb, p - t * 0.6 + o * 0.36 + UP * 1.0, p + t * 0.6 + o * 0.36 + UP * 1.0, p + t * 0.6 + o * 0.36 + UP * 2.4, p - t * 0.6 + o * 0.36 + UP * 2.4, on(K(0.20, 0.18, 0.14), 0), o); }
     // the genie. His shoulders, striped, over the wall; his head: a flat painted face standing up before it, a turban with its plume, the beard
     const double cu = 0.6, vz = 1.2; const Col SK = on(K(0.96, 0.75, 0.60), GLOW_), TB = on(K(0.42, 0.55, 0.78), GLOW_), HAIR = on(K(0.16, 0.12, 0.11), GLOW_), RS = on(K(0.88, 0.22, 0.17), GLOW_), WS = on(WHITE, GLOW_);
-    { const int n = FAR_() ? 5 : 17; const double a0 = -11.6, a1 = 11.4;                       // (the shoulders' outline: rising from the hands to the neck)
+    { const int n = 17; const double a0 = -11.6, a1 = 11.4;                       // (the shoulders' outline: rising from the hands to the neck)
       auto top = [&](double u) { const double f = m_clamp((u - (u < 0 ? a0 : a1)) / (u < 0 ? -a0 - 2.6 : 2.6 - a1), 0, 1); return 1.6 + 6.6 * m_sqrt(m_max(0.0, 1 - (1 - f) * (1 - f))); };
       for (int k = 0; k < n; k++) { const double u0 = a0 + (a1 - a0) * k / n, u1 = a0 + (a1 - a0) * (k + 1) / n; const Col c = k % 2 ? RS : WS; const double y0 = top(u0), y1 = top(u1);
           face(mb, P(cu + u0, vz, 0), P(cu + u1, vz, 0), P(cu + u1, vz, y1), P(cu + u0, vz, y0), c, S, 2); face(mb, P(cu + u0, vz, y0), P(cu + u1, vz, y1), P(cu + u1, vz - 3.4, y1 + 0.6), P(cu + u0, vz - 3.4, y0 + 0.6), scale(c, 0.95), UP + S * 0.3); face(mb, P(cu + u0, vz - 3.4, 0), P(cu + u1, vz - 3.4, 0), P(cu + u1, vz - 3.4, y1 + 0.6), P(cu + u0, vz - 3.4, y0 + 0.6), scale(c, 0.6), S * -1.0); }
       for (int e = 0; e < 2; e++) { const double u = e ? a1 : a0; face(mb, P(cu + u, vz, 0), P(cu + u, vz - 3.4, 0), P(cu + u, vz - 3.4, top(u) + 0.6), P(cu + u, vz, top(u)), e ? (n % 2 ? WS : RS) : WS, E * (e ? 1.0 : -1.0), 2); } }
     { // an ellipse in slices, for the parts of the head
       auto oval = [&](double u, double y, double a, double b, double v, Col c, int n, double nl) { for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n; tri(mb, P(u, v, y), P(u + a * m_cos(p), v, y + b * m_sin(p)), P(u + a * m_cos(q), v, y + b * m_sin(q)), c, S, nl); } };
-      const double hv = vz + 0.9; const int N = FAR_() ? 8 : FINE() ? 24 : 14;
+      const double hv = vz + 0.9; const int N = FINE() ? 24 : 14;
       for (int k = 0; k < N; k++) { const double p = 2 * PI * k / N, q = 2 * PI * (k + 1) / N; auto R = [&](double a, double v) { return P(cu + 3.35 * m_cos(a), v, 10.2 + 4.2 * m_sin(a)); }; face(mb, R(p, hv), R(q, hv), R(q, hv - 1.5), R(p, hv - 1.5), m_sin((p + q) / 2) > 0.45 ? TB : m_sin((p + q) / 2) < -0.4 ? HAIR : SK, H(m_cos((p + q) / 2), 0) + UP * m_sin((p + q) / 2)); }      // the head's thickness
       oval(cu, 10.2, 3.35, 4.2, hv, SK, N, 2); oval(cu, 10.2, 3.35, 4.2, hv - 1.5, scale(SK, 0.5), N, 1);
-      if (!FAR_()) {
+      {
           auto P0 = [&](double u, double y) { return P(cu + u, hv + 0.05, y); };
           // the turban: bands over the brow; the jewel and the plume
           for (int k = 0; k < 10; k++) { const double a = PI * k / 10, b = PI * (k + 1) / 10; auto T = [&](double q, double r) { return P(cu + 3.55 * r * m_cos(q), hv + 0.06, 11.7 + 3.0 * r * m_sin(q)); }; face(mb, T(a, 1), T(b, 1), T(b, 0.52), T(a, 0.52), k % 2 ? TB : scale(TB, 0.82), S, 2); }
@@ -769,14 +763,13 @@ void globe(MeshBuilder& mb, V3 p, double r, Col c = BULB) {      // a lamp's glo
 // the light a lamp throws on the ground about it after dark: a round of the ground's own colour that glows then (gfx.h, stained glass) and
 // is hardly to be seen by day
 void pool(MeshBuilder& mb, double x, double z, double r, double strength = 0.36, Col c = K(0.46, 0.42, 0.34)) {
-    if (FAR_()) return; const int n = FINE() ? 10 : 6; const V3 up = UP * 3.0; const double y = FINE() ? 0.22 : 0.4;
+    const int n = FINE() ? 10 : 6; const V3 up = UP * 3.0; const double y = FINE() ? 0.22 : 0.4;
     auto V = [&](double q, double a, double s) { Col k = c; k.a = (u8)(s * 255); return mb.vert(G(x + q * m_cos(a), z + q * m_sin(a), y), up, k); };
     const u32 m = V(0, 0, strength); u32 i0 = 0, o0 = 0; for (int k = 0; k <= n; k++) { const double a = 2 * PI * k / n; const u32 o = V(r, a, 0), i = FINE() ? V(r * 0.45, a, strength * 0.50) : o; if (k) { mb.tri(m, i, i0, true); if (FINE()) { mb.tri(i0, i, o, true); mb.tri(i0, o, o0, true); } } i0 = i; o0 = o; }
 }
 // a lamp of the walks: a white dish a couple of metres across, its face studded with bulbs, a loudspeaker's horn in the middle of it, upright on a red post (slides
 // and a colour card of the 1950s). Its face looks along `deg` [their places ASSUMED: along the walks, where the photographs show some]
 void dish(MeshBuilder& mb, double x, double z, double deg) {
-    if (FAR_()) return;
     frame(x, z, deg); take(x - 0.4, x + 0.4, z - 0.4, z + 0.4); const double y = 5.2, R = 1.0; const int n = FINE() ? 12 : 6; const Col red = K(0.60, 0.13, 0.10), li = on(K(0.92, 0.93, 0.95), 0), li2 = on(K(0.72, 0.80, 0.92), 0), bk = K(0.62, 0.64, 0.68);
     if (FINE()) bar(mb, P(0, 0, -0.3), P(0, 0, y), 0.13, red); else stick(mb, P(0, 0, -0.3), P(0, 0, y), 0.18, red);
     auto Q = [&](double a, double r, double v) { return P(r * m_cos(a), v, y + r * m_sin(a)); };
@@ -787,7 +780,7 @@ void dish(MeshBuilder& mb, double x, double z, double deg) {
 }
 // an iron fence from a to b: posts and two rails, its pickets a half-clear sheet
 void fence(MeshBuilder& mb, V3 a, V3 b, double h, Col c, double clear = 0.30) {
-    if (FAR_()) return; const V3 d = normalize(b - a), n = cross(d, UP);
+    const V3 d = normalize(b - a), n = cross(d, UP);
     if (!FINE()) { veil(mb, a, b, b + UP * h, a + UP * h, c, clear + 0.12, n); return; }
     const int k = (int)m_max(1.0, m_floor(length(b - a) / 2.5 + 0.5));
     for (int i = 0; i <= k; i++) { const V3 p = mix(a, b, (double)i / k); stick(mb, p - UP * 0.2, p + UP * (h + 0.10), 0.07, c); }
@@ -796,7 +789,7 @@ void fence(MeshBuilder& mb, V3 a, V3 b, double h, Col c, double clear = 0.30) {
 void round_fence(MeshBuilder& mb, double u, double v, double r, double h, int seg, Col c, int skip0 = -1, int skip1 = -1) { for (int k = 0; k < seg; k++) { if (k >= skip0 && k <= skip1) continue; const double a = 2 * PI * k / seg, b = 2 * PI * (k + 1) / seg; fence(mb, P(u + r * m_cos(a), v + r * m_sin(a), 0), P(u + r * m_cos(b), v + r * m_sin(b), 0), h, c); } }
 // a fence of white boards: posts and two planks
 void planks(MeshBuilder& mb, V3 a, V3 b, Col c = WHITE) {
-    if (FAR_()) return; const V3 n = cross(normalize(b - a), UP); const int k = (int)m_max(1.0, m_floor(length(b - a) / 2.6 + 0.5));
+    const V3 n = cross(normalize(b - a), UP); const int k = (int)m_max(1.0, m_floor(length(b - a) / 2.6 + 0.5));
     if (FINE()) for (int i = 0; i <= k; i++) { const V3 p = mix(a, b, (double)i / k); stick(mb, p - UP * 0.2, p + UP * 1.05, 0.14, c); }
     strip(mb, a + UP * 0.92, b + UP * 0.92, FINE() ? 0.18 : 0.35, n, c); strip(mb, a + UP * 0.50, b + UP * 0.50, FINE() ? 0.18 : 0.35, n, c);
 }
@@ -821,18 +814,14 @@ void tree(MeshBuilder& mb, double x, double z, double H_, int seed, bool inner) 
         for (int k = 0; k < 20; k++) { const V3 A = p[it[k][0]], B = p[it[k][1]], Cc = p[it[k][2]], n = normalize(cross(B - A, Cc - A)); const double sh = tone * (0.80 + 0.35 * hash2(seed + l, k + 40)) * (0.85 + 0.25 * n.y); const Col col = rgb(0.20 * sh, 0.38 * sh, 0.15 * sh); mb.tri(mb.vert(A, n, col), mb.vert(B, n, col), mb.vert(Cc, n, col)); }
     }
 }
-// trees over a piece of the plan, as many as `n` where there is room between what stands there, no two nearer than `gap`. From kilometres off a grove is a few great lumps
+// trees over a piece of the plan, as many as `n` where there is room between what stands there, no two nearer than `gap`.
 void grove(MeshBuilder& mb, double x0, double x1, double z0, double z1, int n, int seed, double h0, double h1, double gap, double inner = 0.5) {
-    if (FAR_()) return; int made = 0;
+    int made = 0;
     for (int k = 0; k < n * 5 && made < n; k++) {
         const double x = x0 + (x1 - x0) * hash2(seed, k * 3), z = z0 + (z1 - z0) * hash2(seed, k * 3 + 1), h = h0 + (h1 - h0) * hash2(seed, k * 3 + 2); if (taken(x, z, 1.7) || x < bank_at(z) + 3.0) continue;
         bool ok = true; for (int i = 0; i < TREES.n && ok; i++) { const double dx = TREES[i].x - x, dz = TREES[i].z - z; if (dx * dx + dz * dz < gap * gap) ok = false; } if (!ok) continue;
         TREES.push(Tr{(float)x, (float)z}); tree(mb, x, z, h, seed * 97 + k, hash2(seed, k + 5000) < inner); made++;
     }
-}
-void lump(MeshBuilder& mb, double x, double z, double rx, double rz, double h, int seed) {      // (far form: a grove as one low faceted mass)
-    const int n = 6; const V3 top = G(x, z, h); V3 a[6]; for (int k = 0; k < n; k++) { const double q = 2 * PI * k / n, j = 0.85 + 0.3 * hash2(seed, k); a[k] = G(x + rx * j * m_cos(q), z + rz * j * m_sin(q), h * (0.62 + 0.2 * hash2(seed, k + 9))); }
-    for (int k = 0; k < n; k++) { const V3 p = a[k], q = a[(k + 1) % n], o = (p + q) * 0.5 - G(x, z, 0); const double sh = 0.85 + 0.3 * hash2(seed, k + 20); const Col c = rgb(0.19 * sh, 0.35 * sh, 0.15 * sh); tri(mb, p, q, top, c, o + UP * 4.0); face(mb, p, q, V3{q.x, C0.y, q.z}, V3{p.x, C0.y, p.z}, scale(c, 0.8), V3{o.x, 0, o.z}); }
 }
 void table(MeshBuilder& mb, double x, double z, double deg) {      // a picnic table and its two benches
     if (!FINE() || taken(x, z, 1.4)) return; for (int i = 0; i < TREES.n; i++) { const double dx = TREES[i].x - x, dz = TREES[i].z - z; if (dx * dx + dz * dz < 2.7 * 2.7) return; }      // (none in another, none about a trunk)
@@ -844,12 +833,12 @@ void bench(MeshBuilder& mb, double x, double z, double deg) {      // a white be
 }
 // a ticket booth: a panelled box, a window on its front, a flat roof standing out over it, a word along the roof's edge
 void ticket(MeshBuilder& mb, double u, double v, Col body, Col roof) {
-    if (FAR_()) return; box(mb, u - 0.75, u + 0.75, v - 0.75, v + 0.75, -0.2, 2.25, on(WHITE, GLOW_), roof); if (FINE()) { box(mb, u - 0.80, u + 0.80, v - 0.80, v + 0.80, -0.2, 0.95, on(body, GLOW_), body); plate(mb, u - 0.5, u + 0.5, v + 0.78, 1.1, 1.95, on(K(0.20, 0.19, 0.16), 0)); for (int e = -1; e <= 1; e += 2) face(mb, P(u + e * 0.78, v - 0.45, 1.1), P(u + e * 0.78, v + 0.45, 1.1), P(u + e * 0.78, v + 0.45, 1.95), P(u + e * 0.78, v - 0.45, 1.95), on(K(0.20, 0.19, 0.16), 0), E * (double)e, 1); }
+    box(mb, u - 0.75, u + 0.75, v - 0.75, v + 0.75, -0.2, 2.25, on(WHITE, GLOW_), roof); if (FINE()) { box(mb, u - 0.80, u + 0.80, v - 0.80, v + 0.80, -0.2, 0.95, on(body, GLOW_), body); plate(mb, u - 0.5, u + 0.5, v + 0.78, 1.1, 1.95, on(K(0.20, 0.19, 0.16), 0)); for (int e = -1; e <= 1; e += 2) face(mb, P(u + e * 0.78, v - 0.45, 1.1), P(u + e * 0.78, v + 0.45, 1.1), P(u + e * 0.78, v + 0.45, 1.95), P(u + e * 0.78, v - 0.45, 1.95), on(K(0.20, 0.19, 0.16), 0), E * (double)e, 1); }
     box(mb, u - 1.15, u + 1.15, v - 1.1, v + 1.2, 2.25, 2.6, on(roof, GLOW_), roof, true); lights(mb, P(u - 1.15, v + 1.22, 2.24), P(u + 1.15, v + 1.22, 2.24), 0.4, S); if (FINE()) word(mb, P(u, v + 1.23, 2.31), E, S, "TICKETS", 0.23, 0.045, on(WHITE, 0), 2);
 }
 // a stand by itself in the walk: a counter all round under a striped roof like a tent, a board over it (a photograph from the ride over the park)
 void kiosk(MeshBuilder& mb, double x, double z, double deg, const char* name, Col a, Col b) {
-    if (FAR_()) return; frame(x, z, deg); take(x - 3, x + 3, z - 3, z + 3); const double A = 2.0, B = 2.7; box(mb, -A, A, -A, A, -0.2, 1.0, on(b, GLOW_), K(0.56, 0.42, 0.28)); for (int k = 0; k < 4; k++) stick(mb, P(k & 1 ? A - 0.1 : -A + 0.1, k & 2 ? A - 0.1 : -A + 0.1, 1.0), P(k & 1 ? A - 0.1 : -A + 0.1, k & 2 ? A - 0.1 : -A + 0.1, 2.5), 0.12, on(WHITE, GLOW_), 2);
+    frame(x, z, deg); take(x - 3, x + 3, z - 3, z + 3); const double A = 2.0, B = 2.7; box(mb, -A, A, -A, A, -0.2, 1.0, on(b, GLOW_), K(0.56, 0.42, 0.28)); for (int k = 0; k < 4; k++) stick(mb, P(k & 1 ? A - 0.1 : -A + 0.1, k & 2 ? A - 0.1 : -A + 0.1, 1.0), P(k & 1 ? A - 0.1 : -A + 0.1, k & 2 ? A - 0.1 : -A + 0.1, 2.5), 0.12, on(WHITE, GLOW_), 2);
     const V3 D[4] = {S, E, S * -1.0, E * -1.0}, T[4] = {E, S * -1.0, E * -1.0, S}, o = P(0, 0, 0); const int n = FINE() ? 5 : 1; box(mb, -0.9, 0.9, -0.9, 0.9, 1.0, 2.3, on(K(0.72, 0.62, 0.44), GLOW_), WHITE);
     for (int k = 0; k < 4; k++) { for (int q = 0; q < n; q++) { const double f0 = -1 + 2.0 * q / n, f1 = -1 + 2.0 * (q + 1) / n; face(mb, o + D[k] * B + T[k] * (B * f0) + UP * 2.5, o + D[k] * B + T[k] * (B * f1) + UP * 2.5, o + D[k] * 0.35 + T[k] * (0.35 * f1) + UP * 4.0, o + D[k] * 0.35 + T[k] * (0.35 * f0) + UP * 4.0, on(q % 2 ? a : WHITE, GLOW_), D[k] + UP, 2); } if (FINE()) face(mb, o + D[k] * B - T[k] * B + UP * 2.2, o + D[k] * B + T[k] * B + UP * 2.2, o + D[k] * B + T[k] * B + UP * 2.5, o + D[k] * B - T[k] * B + UP * 2.5, on(a, GLOW_), D[k], 2); lights(mb, o + D[k] * B - T[k] * B + UP * 2.54, o + D[k] * B + T[k] * B + UP * 2.54, 0.6, D[k]); }
     if (FINE()) face(mb, P(-B, -B, 2.48), P(B, -B, 2.48), P(B, B, 2.48), P(-B, B, 2.48), on(K(0.70, 0.62, 0.48), GLOW_), UP * -1.0, 2);
@@ -857,7 +846,7 @@ void kiosk(MeshBuilder& mb, double x, double z, double deg, const char* name, Co
 }
 // a row of cars standing side by side from (x, z) on, each (dx, dz) from the last, facing (fx, fz); `share` of the places taken
 void cars(MeshBuilder& mb, double x, double z, double dx, double dz, int n, double fx, double fz, double share, int seed) {
-    if (FAR_()) return; for (int k = 0; k < n; k++) { if (hash2(seed, k) > share || (!FINE() && (k + seed) % 3)) continue; car_emit(mb, G(x + dx * k + 0.3 * (hash2(seed, k + 60) - 0.5), z + dz * k + 0.5 * (hash2(seed, k + 90) - 0.5), 0.12), V3{fx, 0, fz} * (hash2(seed, k + 30) < 0.8 ? 1.0 : -1.0), (int)(hash2(seed, k + 200) * 5.99), 2); }
+    for (int k = 0; k < n; k++) { if (hash2(seed, k) > share || (!FINE() && (k + seed) % 3)) continue; car_emit(mb, G(x + dx * k + 0.3 * (hash2(seed, k + 60) - 0.5), z + dz * k + 0.5 * (hash2(seed, k + 90) - 0.5), 0.12), V3{fx, 0, fz} * (hash2(seed, k + 30) < 0.8 ? 1.0 : -1.0), (int)(hash2(seed, k + 200) * 5.99), 2); }
 }
 
 // ============================================================================================================================
@@ -865,12 +854,11 @@ void cars(MeshBuilder& mb, double x, double z, double dx, double dz, int n, doub
 // ============================================================================================================================
 // The house: an arcade of scalloped yellow arches on each side under a wide roof of red tiles, a many-sided drum on it under a roof of its own, a yellow cupola with
 // a red onion over all (a colour slide and card, the air view in colour, a view down from the Chutes). 33 m square; its eaves 5.6 m [the people in the slide].
-// The machine: Philadelphia Toboggan Company no. 17 of 1908, seventy horses, five abreast in fourteen rows; it runs today in a park in Georgia. Its colours ASSUMED.
-void horse(MeshBuilder& mb, V3 o, V3 f, double y, int k, bool full) {      // one of them on its pole, facing f, its hoofs' level y over the platform's place o; `full`: one of the outer rows, which are looked at
+void horse(MeshBuilder& mb, V3 o, V3 f, double y, int k, bool full, double sz, double foot) {      // a horse of the carousel's, `sz` of the full size, facing f, its hoofs' level y over the deck's place o; its pole from `foot` up to the sweeps; `full`: one of the outer rows, which are looked at
     static const Col HC[7] = {rgb(0.90, 0.88, 0.82), rgb(0.14, 0.13, 0.13), rgb(0.44, 0.25, 0.14), rgb(0.62, 0.61, 0.58), rgb(0.80, 0.62, 0.34), rgb(0.88, 0.85, 0.78), rgb(0.52, 0.31, 0.18)};
     static const Col SC[5] = {rgb(0.76, 0.16, 0.14), rgb(0.16, 0.28, 0.62), rgb(0.88, 0.68, 0.20), rgb(0.16, 0.46, 0.30), rgb(0.62, 0.24, 0.42)};
     const Col c = on(HC[(int)(hash2(k, 3) * 6.99)], 0), m = on(hash2(k, 3) < 0.3 ? K(0.80, 0.72, 0.55) : K(0.20, 0.15, 0.12), 0), sd = on(SC[(int)(hash2(k, 7) * 4.99)], 0), tr = on(SC[(int)(hash2(k, 8) * 4.99)], 0), hoof = on(K(0.24, 0.20, 0.17), 0);
-    const V3 s = cross(f, UP); auto Q = [&](double a, double b, double h) { return o + f * a + s * b + UP * (y + h); };
+    const V3 s = cross(f, UP); auto Q = [&](double a, double b, double h) { return o + f * (a * sz) + s * (b * sz) + UP * (y + h * sz); };
     // a piece between two ends, each a rectangle upright in the horse's own plane: a, h its middle, w and t its half breadth and half depth, (n, g) the way its depth lies
     auto part = [&](double a0, double h0, double w0, double t0, double n0, double g0, double a1, double h1, double w1, double t1, double n1, double g1, Col q, bool end) {
         V3 p[2][4]; for (int e = 0; e < 4; e++) { const double u = e == 0 || e == 3 ? -1 : 1, v = e < 2 ? -1 : 1; p[0][e] = Q(a0 + n0 * t0 * v, u * w0, h0 + g0 * t0 * v); p[1][e] = Q(a1 + n1 * t1 * v, u * w1, h1 + g1 * t1 * v); }
@@ -879,7 +867,7 @@ void horse(MeshBuilder& mb, V3 o, V3 f, double y, int k, bool full) {      // on
         part(-0.02, 0.93, 0.20, 0.24, 0, 1, -0.60, 0.98, 0.13, 0.18, 0, 1, c, true); part(-0.02, 0.93, 0.20, 0.24, 0, 1, 0.50, 0.95, 0.14, 0.20, 0, 1, c, true);                          // quarters and chest
         part(0.40, 1.02, 0.11, 0.20, 0.55, -0.83, 0.76, 1.56, 0.065, 0.12, 0.60, -0.80, c, false); part(0.72, 1.62, 0.092, 0.11, 0.62, 0.78, 1.10, 1.32, 0.052, 0.065, 0.62, 0.78, c, true);      // neck, head
         for (int e = -1; e <= 1; e += 2) tri(mb, Q(0.70, e * 0.02, 1.68), Q(0.76, e * 0.09, 1.66), Q(0.70, e * 0.07, 1.84), c, s * (double)e + UP, 2);
-        for (int e = -1; e <= 1; e += 2) { const bool up = (k + (e > 0)) % 2; 
+        for (int e = -1; e <= 1; e += 2) { const bool up = (k + (e > 0)) % 2;
             auto limb = [&](double a, double h, double b, double g, double wd, Col q) { strip(mb, Q(a, e * 0.10, h), Q(b, e * 0.10, g), wd, s, q, 2); strip(mb, Q(a, e * 0.10, h), Q(b, e * 0.10, g), wd * 0.8, f, scale(q, 0.92), 2); };
             limb(0.40, 0.84, up ? 0.74 : 0.62, up ? 0.66 : 0.50, 0.12, c); limb(up ? 0.74 : 0.62, up ? 0.66 : 0.50, up ? 0.66 : 0.46, up ? 0.30 : 0.16, 0.08, c); limb(-0.46, 0.88, up ? -0.62 : -0.48, 0.46, 0.14, c); limb(up ? -0.62 : -0.48, 0.46, up ? -0.80 : -0.60, 0.12, 0.08, c); limb(up ? 0.66 : 0.46, up ? 0.30 : 0.16, up ? 0.63 : 0.42, up ? 0.22 : 0.08, 0.10, hoof); limb(up ? -0.80 : -0.60, 0.12, up ? -0.84 : -0.62, 0.05, 0.10, hoof);
             face(mb, Q(-0.24, e * 0.212, 0.78), Q(0.16, e * 0.212, 0.78), Q(0.13, e * 0.205, 1.18), Q(-0.27, e * 0.205, 1.19), sd, s * (double)e, 2); face(mb, Q(-0.27, e * 0.216, 0.74), Q(0.19, e * 0.216, 0.74), Q(0.19, e * 0.214, 0.80), Q(-0.27, e * 0.214, 0.80), tr, s * (double)e, 2); face(mb, Q(0.38, e * 0.170, 0.80), Q(0.46, e * 0.165, 0.80), Q(0.44, e * 0.155, 1.16), Q(0.36, e * 0.165, 1.16), tr, s * (double)e, 2); }
@@ -892,21 +880,54 @@ void horse(MeshBuilder& mb, V3 o, V3 f, double y, int k, bool full) {      // on
             strip(mb, Q(0.42, e * 0.11, 0.76), Q(e > 0 ? 0.74 : 0.62, e * 0.11, e > 0 ? 0.44 : 0.30), 0.11, s, c, 2); strip(mb, Q(-0.46, e * 0.11, 0.78), Q(e > 0 ? -0.72 : -0.58, e * 0.11, 0.12), 0.11, s, c, 2); }
         face(mb, Q(-0.56, -0.13, 1.16), Q(0.40, -0.15, 1.14), Q(0.40, 0.15, 1.14), Q(-0.56, 0.13, 1.16), sd, UP, 2); strip(mb, Q(0.24, 0, 1.18), Q(0.62, 0, 1.68), 0.12, s, m, 2); strip(mb, Q(-0.55, 0, 1.12), Q(-0.86, 0, 0.60), 0.13, s, m, 2);
     }
-    strip(mb, Q(0, 0, 0.6 - y), Q(0, 0, 4.0 - y), 0.05, s, on(K(0.80, 0.66, 0.30), 0), 2); strip(mb, Q(0, 0, 0.6 - y), Q(0, 0, 4.0 - y), 0.05, f, on(K(0.80, 0.66, 0.30), 0), 2);
+    strip(mb, o + UP * foot, o + UP * 4.2, 0.05, s, on(K(0.80, 0.66, 0.30), 0), 2); strip(mb, o + UP * foot, o + UP * 4.2, 0.05, f, on(K(0.80, 0.66, 0.30), 0), 2);
 }
+// The machine that turns in it: Philadelphia Toboggan Company no. 17 of 1908; it runs today in a park in Georgia. Its plan is the drawing that goes with its papers for the National Register of Historic Places: a deck 16 m across
+// about a round middle room; sixteen ranks of horses in four rows, 56 that go up and down; fourteen more that stand along the rim; four chariots, two large, two small. It turns counter-clockwise, as such machines do in America, and its
+// horses face so. The colours ASSUMED.
+const double ROOM_R = 4.15, DECK_R = 8.0, DECK_Y = 0.42;
+struct Mount { double r, a, size; int row; };      // a horse's place: how far out, how far round (degrees counter-clockwise from the machine's own east), how large it is; its row, 0 the innermost, 4 the standing ones
+int mounts(Mount* o) {
+    static const double R[4] = {4.45, 5.18, 5.92, 6.60}, Z[4] = {0.80, 0.86, 0.93, 1.0}; int n = 0;
+    for (int k = 1; k <= 16; k++) for (int r = 0; r < 4; r++) { if ((k == 3 || k == 4 || k == 11 || k == 12) && r == 3) continue; if (k % 8 == 0 && r < 2) continue; o[n++] = {R[r], 168.75 + 22.5 * (k - 1), Z[r], r}; }
+    for (int j = 0; j < 16; j++) if (j != 2 && j != 10) o[n++] = {7.37, 180 + 22.5 * j, 1.06, 4};      // (two gaps, where the large chariots stand)
+    return n;
+}
+V3 round_to(double r, double deg, double y) { const double a = deg * PI / 180; return P(r * m_cos(a), -r * m_sin(a), y); }
+void chariot(MeshBuilder& mb, double r, double deg, double L, double W, Col c) {      // a bench for four between two carved sides, facing as the horses do
+    const V3 o = round_to(r, deg, DECK_Y), d = normalize(o - P(0, 0, DECK_Y)), f = cross(UP, d); const Col g = on(K(0.86, 0.70, 0.28), 0), c1 = on(c, 0), c2 = scale(c1, 0.7);
+    static const double Q[8][2] = {{-0.5, 0.08}, {0.42, 0.08}, {0.5, 0.42}, {0.38, 0.86}, {0.10, 0.70}, {-0.12, 0.84}, {-0.34, 1.26}, {-0.5, 1.10}}; auto V = [&](int k, double s) { return o + f * (Q[k % 8][0] * L) + d * s + UP * Q[k % 8][1]; };
+    for (int e = -1; e <= 1; e += 2) { const double s = e * W / 2; for (int k = 0; k < 8; k++) { tri(mb, o + d * s + UP * 0.5, V(k, s), V(k + 1, s), c1, d * (double)e, 2); tri(mb, o + d * (s - e * 0.06) + UP * 0.5, V(k, s - e * 0.06), V(k + 1, s - e * 0.06), c2, d * (double)-e, 2); if (k > 0) strip(mb, V(k, s + e * 0.01), V(k + 1, s + e * 0.01), 0.07, d * (double)e, g, 2); } }
+    auto B = [&](double a0, double h0, double a1, double h1, Col q, V3 n) { const V3 w = d * (W / 2 - 0.05); face(mb, o + f * (a0 * L) - w + UP * h0, o + f * (a0 * L) + w + UP * h0, o + f * (a1 * L) + w + UP * h1, o + f * (a1 * L) - w + UP * h1, q, n, 2); };
+    B(-0.45, 0.13, 0.45, 0.13, c2, UP); B(-0.36, 0.46, -0.10, 0.46, g, UP); B(-0.10, 0.13, -0.10, 0.46, c1, f); B(-0.36, 0.46, -0.42, 1.0, scale(g, 0.9), f); B(-0.38, 0.13, -0.44, 1.0, c2, f * -1.0); B(0.45, 0.13, 0.48, 0.50, c1, f);
+}
+// what of it turns and does no more: the deck, the sweeps over it, the rounding boards and their lamps, the standing horses, the chariots. From farther off (not FINE) the boards and the deck, the horses as patches of colour on it
+void machine_deck(MeshBuilder& mb) {
+    const int n = FINE() ? 32 : 16; const Col floor_ = on(K(0.56, 0.44, 0.30), 0), edge = on(K(0.55, 0.18, 0.14), 0), cr = on(K(0.76, 0.69, 0.52), 0), cr2 = on(K(0.58, 0.51, 0.37), 0), RD = on(K(0.76, 0.18, 0.14), 0), BL = on(K(0.20, 0.34, 0.62), 0);
+    disc(mb, 0, 0, ROOM_R + 0.08, DECK_R, DECK_Y, n, floor_, 0, false, 2); drum(mb, 0, 0, DECK_R, DECK_R, 0.20, DECK_Y, n, edge, 0, 2);
+    for (int k = 0; k < 16; k++) { const double a = 22.5 * k, b = a + 22.5, m = a + 11.25; const V3 d = normalize(round_to(1, m, 0) - P(0, 0, 0)), t = cross(UP, d);
+        if (!FINE()) { face(mb, round_to(8.45, a, 4.05), round_to(8.45, b, 4.05), round_to(8.55, b, 4.95), round_to(8.55, a, 4.95), k % 2 ? cr : k % 4 ? RD : BL, d, 2); const V3 c = round_to(7.2, m, DECK_Y); face(mb, c - t * 0.8 + UP * 0.5, c + t * 0.8 + UP * 0.5, c + t * 0.8 + UP * 1.4, c - t * 0.8 + UP * 1.4, on(k % 3 == 0 ? K(0.86, 0.83, 0.76) : k % 3 == 1 ? K(0.36, 0.22, 0.14) : K(0.62, 0.58, 0.52), 0), d, 2); continue; }
+        for (int e = 0; e < 2; e++) { const double q0 = e ? m : a, q1 = e ? b : m, qm = (q0 + q1) / 2; const V3 dd = normalize(round_to(1, qm, 0) - P(0, 0, 0)), tt = cross(UP, dd); face(mb, round_to(8.35, q0, 4.05), round_to(8.35, q1, 4.05), round_to(8.55, q1, 4.95), round_to(8.55, q0, 4.95), cr, dd, 2); face(mb, round_to(8.30, q0, 4.05), round_to(8.30, q1, 4.05), round_to(8.50, q1, 4.95), round_to(8.50, q0, 4.95), cr2, dd * -1.0, 2);
+            const V3 c = P(0, 0, 4.5) + dd * 8.47; face(mb, c - tt * 0.5, c - UP * 0.3 - dd * 0.05, c + tt * 0.5, c + UP * 0.3 + dd * 0.08, e ? RD : BL, dd, 2); lights(mb, round_to(8.57, q0, 5.02), round_to(8.57, q1, 5.02), 0.55, dd, 0.06); lights(mb, round_to(8.37, q0, 3.98), round_to(8.37, q1, 3.98), 0.55, dd, 0.06); }
+        strip(mb, round_to(ROOM_R - 0.3, a, 5.14), round_to(8.5, a, 4.97), 0.14, UP, on(K(0.88, 0.80, 0.60), 0), 2); strip(mb, round_to(ROOM_R, a, 4.66), round_to(8.3, a, 4.66), 0.09, UP, on(K(0.42, 0.40, 0.37), 0), 2); strip(mb, round_to(8.3, a, 4.66), round_to(8.3, a, 4.98), 0.09, d, on(K(0.42, 0.40, 0.37), 0), 2); }
+    if (!FINE()) return;
+    Mount o[72]; const int nm = mounts(o); for (int k = 0; k < nm; k++) if (o[k].row == 4) { const V3 q = round_to(o[k].r, o[k].a, DECK_Y); horse(mb, q, cross(UP, normalize(q - P(0, 0, DECK_Y))), 0.02, 200 + k, true, o[k].size, 0); }
+    for (int e = 0; e < 2; e++) { chariot(mb, 6.9, 225 - 180 * e, 2.3, 1.5, e ? K(0.18, 0.32, 0.60) : K(0.70, 0.16, 0.13)); chariot(mb, 4.82, 326.25 - 180 * e, 1.5, 0.95, e ? K(0.20, 0.44, 0.30) : K(0.62, 0.24, 0.42)); }
+}
+// its jumpers, an eighth of them: those whose cranks stand alike, `g` eighths of a turn on. In a rank each next row is a quarter behind, and each next rank an eighth [the drawing's note on the cranks: quarter, third and half turns within a rank]
+void jumpers(MeshBuilder& mb, int g) { Mount o[72]; const int n = mounts(o); for (int k = 0; k < n; k++) { const int rank = (int)((o[k].a - 168.75) / 22.5 + 0.5); if (o[k].row == 4 || (o[k].row * 2 + rank) % 8 != g) continue; const V3 q = round_to(o[k].r, o[k].a, DECK_Y); horse(mb, q, cross(UP, normalize(q - P(0, 0, DECK_Y))), 0.36, k, o[k].row >= 2, o[k].size, -0.30); } }
+// the house, and what stands still in the middle of the machine
 void carousel(MeshBuilder& mb) {
     frame(-667, 684, 31); take(-691, -643, 660, 708); const double A = 16.5; const int nb = 9; const double pitch = 2 * A / nb;
     const Col Y = on(K(0.94, 0.78, 0.13), GLOW_), Y2 = on(K(0.86, 0.68, 0.10), GLOW_), AQ = K(0.55, 0.75, 0.75), RF = K(0.79, 0.33, 0.19), DIM = K(0.40, 0.34, 0.27);
-    if (FAR_()) { box(mb, -A, A, -A, A, 0, 5.6, on(scale(Y, 0.6), GLOW_), RF); drum(mb, 0, 0, 23.0, 0, 5.6, 11.6, 4, RF, PI / 4); drum(mb, 0, 0, 2.2, 2.2, 11, 14.3, 4, Y); drum(mb, 0, 0, 2.5, 0, 14.3, 17.4, 4, K(0.80, 0.30, 0.20)); return; }
     const V3 D[4] = {S, E, S * -1.0, E * -1.0}, T[4] = {E, S * -1.0, E * -1.0, S}; const V3 o = P(0, 0, 0);
     // the great roof, its eave, the drum with its own roof, the cupola
-    const double B = A + 0.95, ye = 5.62, I = 7.0, yi = 9.35; const int nd = FAR_() ? 6 : 16; const double rd = 9.7;
+    const double B = A + 0.95, ye = 5.62, I = 7.0, yi = 9.35; const int nd = 16; const double rd = 9.7;
     for (int k = 0; k < 4; k++) { face(mb, o + D[k] * B - T[k] * B + UP * ye, o + D[k] * B + T[k] * B + UP * ye, o + D[k] * I + T[k] * I + UP * yi, o + D[k] * I - T[k] * I + UP * yi, scale(RF, k % 2 ? 0.95 : 1.0), D[k] + UP * 2.0);
-        if (FAR_()) face(mb, o + D[k] * A - T[k] * A, o + D[k] * A + T[k] * A, o + D[k] * A + T[k] * A + UP * ye, o + D[k] * A - T[k] * A + UP * ye, scale(Y, 0.6), D[k]); else { face(mb, o + D[k] * B - T[k] * B + UP * (ye - 0.24), o + D[k] * B + T[k] * B + UP * (ye - 0.24), o + D[k] * B + T[k] * B + UP * ye, o + D[k] * B - T[k] * B + UP * ye, Y2, D[k], 2);
+        { face(mb, o + D[k] * B - T[k] * B + UP * (ye - 0.24), o + D[k] * B + T[k] * B + UP * (ye - 0.24), o + D[k] * B + T[k] * B + UP * ye, o + D[k] * B - T[k] * B + UP * ye, Y2, D[k], 2);
             face(mb, o + D[k] * B - T[k] * B + UP * (ye - 0.24), o + D[k] * B + T[k] * B + UP * (ye - 0.24), o + D[k] * (A - 0.2) + T[k] * (A - 0.2) + UP * (ye - 0.24), o + D[k] * (A - 0.2) - T[k] * (A - 0.2) + UP * (ye - 0.24), scale(Y2, 0.75), UP * -1.0, 2); } }
-    drum(mb, 0, 0, rd, rd, 7.6, 9.9, nd, AQ, PI / nd); drum(mb, 0, 0, rd + 1.15, 2.2, 9.85, 12.1, nd, RF, PI / nd); if (!FAR_()) disc(mb, 0, 0, rd - 0.1, rd + 1.15, 9.84, nd, scale(AQ, 0.7), PI / nd, true);
-    drum(mb, 0, 0, 2.15, 2.15, 11.8, 14.1, FAR_() ? 6 : 12, Y); if (!FAR_()) { drum(mb, 0, 0, 2.15, 2.60, 13.9, 14.3, 12, Y2); disc(mb, 0, 0, 0, 2.60, 14.3, 12, Y2); } onion(mb, 0, 0, 2.1, 14.3, 3.1, K(0.80, 0.30, 0.20), 6);
-    if (FAR_()) return;
+    drum(mb, 0, 0, rd, rd, 7.6, 9.9, nd, AQ, PI / nd); drum(mb, 0, 0, rd + 1.15, 2.2, 9.85, 12.1, nd, RF, PI / nd); disc(mb, 0, 0, rd - 0.1, rd + 1.15, 9.84, nd, scale(AQ, 0.7), PI / nd, true);
+    drum(mb, 0, 0, 2.15, 2.15, 11.8, 14.1, 12, Y); { drum(mb, 0, 0, 2.15, 2.60, 13.9, 14.3, 12, Y2); disc(mb, 0, 0, 0, 2.60, 14.3, 12, Y2); } onion(mb, 0, 0, 2.1, 14.3, 3.1, K(0.80, 0.30, 0.20), 6);
     if (FINE()) { for (int k = 0; k < 2 * nd; k++) { const double a = PI * (k + 0.5) / nd; const V3 d = H(m_cos(a), m_sin(a)); strip(mb, o + d * (rd * 0.985) + UP * 9.15, o + d * (rd + 1.0) + UP * 9.8, 0.16, cross(d, UP), K(0.20, 0.19, 0.18)); }      // the brackets under the drum's eave, the seams of its roof
         for (int k = 0; k < nd; k++) { const double a = 2 * PI * k / nd + PI / nd; const V3 d = H(m_cos(a), m_sin(a)); strip(mb, o + d * (rd + 1.15) + UP * 9.88, o + d * 2.25 + UP * 12.13, 0.12, UP, scale(RF, 0.8)); } for (int k = 0; k < 4; k++) strip(mb, o + (D[k] + T[k]) * B + UP * (ye + 0.03), o + (D[k] + T[k]) * I + UP * (yi + 0.03), 0.22, UP + D[k] + T[k], scale(RF, 0.8)); }
     // the arcade
@@ -923,17 +944,11 @@ void carousel(MeshBuilder& mb) {
     // the floor, the dark under the roof, the counter by the door, its sign
     lid(mb, -A, A, -A, A, 0.17, on(K(0.46, 0.38, 0.28), GLOW_)); if (FINE()) for (int k = 0; k < 4; k++) face(mb, o + D[k] * A - T[k] * A, o + D[k] * A + T[k] * A, o + D[k] * A + T[k] * A + UP * 0.17, o + D[k] * A - T[k] * A + UP * 0.17, K(0.50, 0.48, 0.42), D[k]); face(mb, P(-A, -A, 5.36), P(A, -A, 5.36), P(A, A, 5.36), P(-A, A, 5.36), on(DIM, GLOW_), UP * -1.0, 2); if (FINE()) for (int k = 0; k < 9; k++) strip(mb, P(-A, -A + 1.83 + k * 3.667, 5.24), P(A, -A + 1.83 + k * 3.667, 5.24), 0.2, S, on(scale(DIM, 0.7), GLOW_), 2);
     { frame(-667, 684, 31); const double u0 = 11.2, v0 = -14.6; box(mb, u0, u0 + 2.2, v0, v0 + 2.0, 0, 2.2, on(K(0.90, 0.86, 0.74), GLOW_), RED); box(mb, u0 - 0.3, u0 + 2.5, v0 - 0.3, v0 + 2.3, 2.2, 2.5, on(K(0.74, 0.16, 0.12), GLOW_), RED, true); if (FINE()) { plate(mb, u0 + 0.35, u0 + 1.85, v0 + 2.03, 1.05, 1.95, on(K(0.20, 0.19, 0.16), 0)); box(mb, u0 + 0.05, u0 + 2.15, v0 + 0.05, v0 + 2.12, 0, 0.7, on(K(0.74, 0.16, 0.12), GLOW_), RED); } }
-    if (!FINE()) { drum(mb, 0, 0, 3.0, 3.0, 0.2, 4.6, 8, on(K(0.80, 0.70, 0.46), GLOW_), 0, 2); drum(mb, 0, 0, 8.7, 8.7, 4.0, 4.9, 10, on(K(0.84, 0.74, 0.50), GLOW_), 0, 2); disc(mb, 0, 0, 3.0, 8.5, 0.35, 10, on(K(0.50, 0.40, 0.28), GLOW_), 0, false, 2); return; }
+    // the machine room, white, a mirror in a gilt frame on each of its sides
+    { const Col wh = on(K(0.88, 0.86, 0.78), 0), gilt = on(K(0.80, 0.64, 0.26), 0); drum(mb, 0, 0, ROOM_R, ROOM_R, 0.17, 5.3, FINE() ? 16 : 8, wh, 0, 2);
+      if (FINE()) for (int k = 0; k < 16; k++) { const double a = 22.5 * k + 11.25; const V3 d = normalize(round_to(1, a, 0) - P(0, 0, 0)), t = cross(UP, d), c = P(0, 0, 2.45) + d * (ROOM_R * 0.981 + 0.03); auto R = [&](double w, double y0, double y1, double off, Col q) { face(mb, c - t * w + UP * y0 + d * off, c + t * w + UP * y0 + d * off, c + t * w + UP * y1 + d * off, c - t * w + UP * y1 + d * off, q, d, 2); }; R(0.60, -1.30, 1.15, 0, gilt); R(0.50, -1.20, 1.05, 0.02, on(k % 2 ? K(0.46, 0.56, 0.62) : K(0.40, 0.50, 0.58), 0)); R(0.78, 1.45, 1.75, 0.01, gilt); R(0.78, -2.0, -1.75, 0.01, gilt); } }
+    if (!FINE()) return;
     for (int k = 0; k < 2; k++) { const V3 at = o + D[k ? 1 : 2] * (A - 0.1) + T[k ? 1 : 2] * (A - pitch / 2) * (k ? 1.0 : -1.0); static const char* W[3] = {"MERRY", "GO", "ROUND"}; for (int q = 0; q < 3; q++) word(mb, at + D[k ? 1 : 2] * 0.12 + UP * (4.05 - q * 0.52), T[k ? 1 : 2] * 1.0, D[k ? 1 : 2], W[q], 0.40, 0.06, rgb(0.95, 0.95, 0.98, 0.0)); }
-    // the machine: its platform, the drum in the middle with its painted panels, the rounding boards under the canopy
-    drum(mb, 0, 0, 8.6, 8.6, 0.17, 0.42, 24, on(K(0.55, 0.18, 0.14), 0), 0, 2); disc(mb, 0, 0, 3.0, 8.6, 0.42, 24, on(K(0.56, 0.44, 0.30), 0), 0, false, 2);
-    for (int k = 0; k < 14; k++) { const double a = 2 * PI * k / 14, b = 2 * PI * (k + 1) / 14, m = (a + b) / 2; const V3 d = H(m_cos(m), m_sin(m)), t = cross(UP, d); auto R = [&](double q, double r, double y) { return P(r * m_cos(q), r * m_sin(q), y); };
-        face(mb, R(a, 3.0, 0.42), R(b, 3.0, 0.42), R(b, 3.0, 4.6), R(a, 3.0, 4.6), on(k % 2 ? K(0.72, 0.66, 0.51) : K(0.64, 0.16, 0.12), 0), d, 2); { const V3 c = o + d * 2.98 + UP * 2.6; face(mb, c - t * 0.45 - UP * 0.9, c + t * 0.45 - UP * 0.9, c + t * 0.45 + UP * 0.9, c - t * 0.45 + UP * 0.9, on(k % 2 ? K(0.30, 0.46, 0.60) : K(0.88, 0.74, 0.34), 0), d, 2); }
-        for (int e = 0; e < 2; e++) { const double q0 = e ? m : a, q1 = e ? b : m, qm = (q0 + q1) / 2; const V3 dd = H(m_cos(qm), m_sin(qm)), tt = cross(UP, dd); face(mb, R(q0, 8.9, 4.05), R(q1, 8.9, 4.05), R(q1, 9.1, 4.95), R(q0, 9.1, 4.95), on(K(0.74, 0.67, 0.50), 0), dd, 2); face(mb, R(q0, 8.85, 4.05), R(q1, 8.85, 4.05), R(q1, 9.05, 4.95), R(q0, 9.05, 4.95), on(K(0.58, 0.51, 0.37), 0), dd * -1.0, 2);
-            const V3 c = o + dd * 9.02 + UP * 4.5; face(mb, c - tt * 0.5, c - UP * 0.3 + dd * -0.05, c + tt * 0.5, c + UP * 0.3 + dd * 0.08, on(e ? K(0.76, 0.18, 0.14) : K(0.20, 0.34, 0.62), 0), dd, 2); lights(mb, R(q0, 9.12, 5.02), R(q1, 9.12, 5.02), 0.6, dd, 0.06); lights(mb, R(q0, 8.92, 3.98), R(q1, 8.92, 3.98), 0.6, dd, 0.06); }
-        strip(mb, R(a, 0.4, 5.3), R(a, 9.0, 4.95), 0.14, UP, on(K(0.88, 0.80, 0.60), 0), 2);
-        for (int r = 0; r < 5; r++) { const double q = a + 0.13 * (r % 2), rr = 4.25 + r * 0.98; horse(mb, R(q, rr, 0.42), cross(H(m_cos(q), m_sin(q)), UP), r == 4 ? 0.12 : 0.10 + 0.42 * hash2(k * 5 + r, 11), k * 5 + r, r >= 3); }
-    }
 }
 
 // ============================================================================================================================
@@ -943,7 +958,6 @@ void carousel(MeshBuilder& mb) {
 void strat(MeshBuilder& mb) {
     frame(-677, 657, 20); take(-689, -666, 645, 668); const Col R = on(K(0.78, 0.22, 0.12), GLOW_), R2 = on(K(0.66, 0.17, 0.10), GLOW_); const double Ht = 20.5;
     auto leg = [&](int k, double y) { const double r = 2.7 - 1.75 * m_clamp(y / 16.0, 0, 1); return P((k & 1 ? 1 : -1) * r, (k & 2 ? 1 : -1) * r, y); }; static const int Q4[4] = {0, 1, 3, 2};
-    if (FAR_()) { for (int k = 0; k < 4; k++) strip(mb, leg(k, 0), leg(k, Ht), 0.5, S, R, 2); disc(mb, 0, 0, 0, 5.8, 21, 6, R2); return; }
     const int nl = FINE() ? 8 : 3; const double st = 16.0 / nl;
     for (int k = 0; k < 4; k++) { const int a = Q4[k], b = Q4[(k + 1) % 4]; const V3 o = (leg(a, 5) + leg(b, 5)) * 0.5 - P(0, 0, 5); if (FINE()) bar(mb, leg(a, 0), leg(a, 16), 0.24, R); else strip(mb, leg(a, 0), leg(a, 16), 0.32, S + E, R, 2); if (FINE()) bar(mb, leg(a, 16), leg(a, Ht), 0.20, R); else strip(mb, leg(a, 16), leg(a, Ht), 0.3, S, R, 2);
         const V3 w = normalize(o) * 0.06; for (int j = 0; j < nl; j++) { strip(mb, leg(a, (j + 1) * st) + w, leg(b, (j + 1) * st) + w, 0.14, o, R2, 2); if (j || !FINE()) strip(mb, j % 2 ? leg(a, j * st) : leg(b, j * st), j % 2 ? leg(b, (j + 1) * st) : leg(a, (j + 1) * st), 0.10, o, R2, 2); if (FINE() && j) strip(mb, (j % 2 ? leg(b, j * st) : leg(a, j * st)) - w, (j % 2 ? leg(a, (j + 1) * st) : leg(b, (j + 1) * st)) - w, 0.10, o, R2, 2); }
@@ -974,16 +988,15 @@ void chutes(MeshBuilder& mb) {
     const double U1 = 70, hw = 3.5, Yd = 17.0; auto y = [&](double u) { const double f = m_clamp((u - 3.5) / (U1 - 3.5), 0, 1), l = 1 - f * 1.09; const double g = m_max(0.0, (f - 0.80) / 0.20); return Yd * l + (0.32 + Yd * 0.09) * g * g; };      // (straight, then easing out over its last fifth)
     // the pond and its wall
     const P2 PO[6] = {{-637, 616.5}, {-600, 611}, {-562.5, 604}, {-561, 636.5}, {-600, 633.5}, {-637, 630.5}}; { u32 b = 0; for (int i = 0; i < 6; i++) { const u32 v = mb.vert(G(PO[i].x, PO[i].z, 0.24), UP, WATER); if (!i) b = v; } for (int i = 1; i < 5; i++) mb.tri(b, b + (u32)i + 1, b + (u32)i); }
-    if (!FAR_()) { const Col cc = K(0.58, 0.57, 0.52); auto kerb = [&](P2 a, P2 b) { const V3 p = G(a.x, a.z), q = G(b.x, b.z), o = cross(normalize(q - p), UP) * 0.2; face(mb, p + o - UP * 0.2, q + o - UP * 0.2, q + o + UP * 0.62, p + o + UP * 0.62, cc, o); face(mb, p - o - UP * 0.2, q - o - UP * 0.2, q - o + UP * 0.62, p - o + UP * 0.62, scale(cc, 0.85), o * -1.0); face(mb, p - o + UP * 0.62, q - o + UP * 0.62, q + o + UP * 0.62, p + o + UP * 0.62, scale(cc, 1.06), UP); };
+    { const Col cc = K(0.58, 0.57, 0.52); auto kerb = [&](P2 a, P2 b) { const V3 p = G(a.x, a.z), q = G(b.x, b.z), o = cross(normalize(q - p), UP) * 0.2; face(mb, p + o - UP * 0.2, q + o - UP * 0.2, q + o + UP * 0.62, p + o + UP * 0.62, cc, o); face(mb, p - o - UP * 0.2, q - o - UP * 0.2, q - o + UP * 0.62, p - o + UP * 0.62, scale(cc, 0.85), o * -1.0); face(mb, p - o + UP * 0.62, q - o + UP * 0.62, q + o + UP * 0.62, p + o + UP * 0.62, scale(cc, 1.06), UP); };
         for (int i = 0; i < 5; i++) kerb(PO[i], PO[i + 1]); kerb(PO[5], P2{-637, 625.9}); kerb(P2{-637, 618.2}, PO[0]); }
     // the way down: its boards, the boats' rails, a low wall on either side
-    const int n = FAR_() ? 3 : FINE() ? 14 : 7;
+    const int n = FINE() ? 14 : 7;
     for (int k = 0; k < n; k++) { const double a = 3.5 + (U1 - 3.5) * k / n, b = 3.5 + (U1 - 3.5) * (k + 1) / n, ya = y(a), yb = y(b);
-        face(mb, P(a, -hw, ya), P(b, -hw, yb), P(b, hw, yb), P(a, hw, ya), W, UP, 2); if (FAR_()) { veil(mb, P(a, hw, 0), P(b, hw, 0), P(b, hw, yb), P(a, hw, ya), WHITE, 0.4, S); continue; }
+        face(mb, P(a, -hw, ya), P(b, -hw, yb), P(b, hw, yb), P(a, hw, ya), W, UP, 2);
         face(mb, P(a, -hw, ya - 0.3), P(b, -hw, yb - 0.3), P(b, hw, yb - 0.3), P(a, hw, ya - 0.3), scale(W2, 0.7), UP * -1.0);
         for (int e = -1; e <= 1; e += 2) { const double v = e * hw; face(mb, P(a, v, ya - 0.35), P(b, v, yb - 0.35), P(b, v, yb + 0.75), P(a, v, ya + 0.75), W, S * (double)e, 2); face(mb, P(a, v - e * 0.16, ya), P(b, v - e * 0.16, yb), P(b, v - e * 0.16, yb + 0.75), P(a, v - e * 0.16, ya + 0.75), W2, S * (double)-e, 2); face(mb, P(a, v, ya + 0.75), P(b, v, yb + 0.75), P(b, v - e * 0.16, yb + 0.75), P(a, v - e * 0.16, ya + 0.75), W, UP, 2); }
         for (int q = 0; q < (FINE() ? 4 : 2); q++) { const double v = FINE() ? (q < 2 ? -2.6 : 1.0) + (q % 2) * 1.6 : q ? 1.8 : -1.8; face(mb, P(a, v - 0.09, ya + 0.05), P(b, v - 0.09, yb + 0.05), P(b, v + 0.09, yb + 0.05), P(a, v + 0.09, ya + 0.05), K(0.36, 0.33, 0.30), UP); } }
-    if (FAR_()) { box(mb, -4.5, 3.5, -4, 4, 0, 16.9, scale(WHITE, 0.72), WHITE); box(mb, -5.2, 4.2, -4.8, 4.8, 20.6, 22, WHITE, RD, true); drum(mb, -0.5, 0, 1.6, 0.3, 22, 28.5, 5, WHITE); return; }
     // the trestle under it
     const int nb = FINE() ? 13 : 7; for (int k = 0; k <= nb; k++) { const double u = 8 + (U1 - 14) * k / nb, h = y(u) - 0.35; if (h < 0.7) continue; const int lv = (int)(h / 3.6); const double un = 8 + (U1 - 14) * (k + 1) / nb, hn = k < nb ? y(un) - 0.35 : 0;
         for (int e = -1; e <= 1; e++) { if (!e && !FINE()) continue; strip(mb, P(u, e * 3.2, -0.2), P(u, e * 3.2, h), 0.24, S + E * 0.4, W); if (FINE()) strip(mb, P(u, e * 3.2, -0.2), P(u, e * 3.2, h), 0.24, E, W2);
@@ -1018,8 +1031,7 @@ const Pt FTURNS[] = {{-648.5f, 716, 2.6f}, {-647.5f, 708, 2.6f}, {-643.5f, 703.6
 const int NFT = (int)(sizeof(FTURNS) / sizeof(FTURNS[0]));
 void flying_turns(MeshBuilder& mb) {
     take(-662, -594, 699, 737); const Col out = K(0.86, 0.85, 0.80), in = K(0.35, 0.31, 0.27);
-    Vec<Smp> c; const double st = course(FTURNS, NFT, FAR_() ? 9.0 : FINE() ? 2.0 : 5.0, c); const int n = c.n, ns = FINE() ? 6 : 3; const double g0 = C0.y;
-    if (FAR_()) { c.release(); return; }
+    Vec<Smp> c; const double st = course(FTURNS, NFT, FINE() ? 2.0 : 5.0, c); const int n = c.n, ns = FINE() ? 6 : 3; const double g0 = C0.y;
     { auto Q = [&](int i, double q, double r) { const Smp& s = c[(i % n + n) % n]; double k = 0; for (int j = -2; j <= 2; j++) k += c[((i + j) % n + n) % n].k / 5; const double lean = m_clamp(k * 7, -0.62, 0.62), a = -1.25 + 2.5 * q / ns - lean; return s.p + s.r * (r * m_sin(a)) + UP * (1.75 - r * m_cos(a)); };
         for (int i = 0; i < n; i++) { const V3 ax = c[i].p + UP * 1.75; for (int q = 0; q < ns; q++) { const V3 a = Q(i, q, 1.7), b = Q(i + 1, q, 1.7), d = Q(i + 1, q + 1, 1.7), e = Q(i, q + 1, 1.7), w = ax - (a + d) * 0.5; face(mb, a, b, d, e, in, w); face(mb, Q(i, q, 1.82), Q(i + 1, q, 1.82), Q(i + 1, q + 1, 1.82), Q(i, q + 1, 1.82), scale(out, (i & 1) ? 1.0 : 0.95), w * -1.0); }
             for (int e = 0; e < 2; e++) strip(mb, Q(i, e ? ns : 0, 1.76), Q(i + 1, e ? ns : 0, 1.76), 0.22, e ? c[i].r : c[i].r * -1.0, out);
@@ -1030,8 +1042,7 @@ void flying_turns(MeshBuilder& mb) {
     c.release(); train(mb, FTURNS, NFT, 5, 5, 2.2, K(0.72, 0.74, 0.77), K(0.76, 0.22, 0.16));
     // the front by the road: the great cream gable with its name in green, on white columns, the barrel roof behind it, a tiled hood over the way in, two booths
     frame(-651.5, 723.5, -90); const Col CR = on(K(0.94, 0.90, 0.64), GLOW_), GR = on(K(0.20, 0.38, 0.18), GLOW_); static const double U[9] = {-11, -8, -5, -2, 1, 4, 7, 9.5, 11}, TP[9] = {5.0, 6.1, 7.1, 7.8, 8.1, 8.0, 7.3, 6.0, 4.4}, BT[9] = {4.0, 3.8, 3.6, 3.5, 3.55, 3.7, 3.8, 3.85, 3.85};
-    for (int k = 0; k < 8; k++) { face(mb, P(U[k], 0.12, BT[k]), P(U[k + 1], 0.12, BT[k + 1]), P(U[k + 1], 0.12, TP[k + 1]), P(U[k], 0.12, TP[k]), CR, S, 2); if (FAR_()) continue; face(mb, P(U[k], -0.1, BT[k]), P(U[k + 1], -0.1, BT[k + 1]), P(U[k + 1], -0.1, TP[k + 1]), P(U[k], -0.1, TP[k]), scale(CR, 0.7), S * -1.0, 2); face(mb, P(U[k], 0.2, TP[k] + 0.04), P(U[k + 1], 0.2, TP[k + 1] + 0.04), P(U[k + 1], -9, TP[k + 1] - 0.4), P(U[k], -9, TP[k] - 0.4), scale(TAR, 1.1), UP); face(mb, P(U[k], 0.1, TP[k] - 0.1), P(U[k + 1], 0.1, TP[k + 1] - 0.1), P(U[k + 1], -9, TP[k + 1] - 0.55), P(U[k], -9, TP[k] - 0.55), on(K(0.50, 0.46, 0.36), GLOW_), UP * -1.0, 2); lights(mb, P(U[k], 0.22, TP[k] + 0.1), P(U[k + 1], 0.22, TP[k + 1] + 0.1), 0.6, S); }
-    if (FAR_()) return;
+    for (int k = 0; k < 8; k++) { face(mb, P(U[k], 0.12, BT[k]), P(U[k + 1], 0.12, BT[k + 1]), P(U[k + 1], 0.12, TP[k + 1]), P(U[k], 0.12, TP[k]), CR, S, 2); face(mb, P(U[k], -0.1, BT[k]), P(U[k + 1], -0.1, BT[k + 1]), P(U[k + 1], -0.1, TP[k + 1]), P(U[k], -0.1, TP[k]), scale(CR, 0.7), S * -1.0, 2); face(mb, P(U[k], 0.2, TP[k] + 0.04), P(U[k + 1], 0.2, TP[k + 1] + 0.04), P(U[k + 1], -9, TP[k + 1] - 0.4), P(U[k], -9, TP[k] - 0.4), scale(TAR, 1.1), UP); face(mb, P(U[k], 0.1, TP[k] - 0.1), P(U[k + 1], 0.1, TP[k + 1] - 0.1), P(U[k + 1], -9, TP[k + 1] - 0.55), P(U[k], -9, TP[k] - 0.55), on(K(0.50, 0.46, 0.36), GLOW_), UP * -1.0, 2); lights(mb, P(U[k], 0.22, TP[k] + 0.1), P(U[k + 1], 0.22, TP[k + 1] + 0.1), 0.6, S); }
     word(mb, P(1.6, 0.17, 4.85), E, S, "FLYING TURNS", 1.28, 0.27, GR, 2, 2.0); box(mb, -11, 2.6, -8.8, -0.6, -0.3, 1.15, on(K(0.42, 0.66, 0.72), GLOW_), K(0.45, 0.42, 0.36)); for (int k = 0; k < 4; k++) { const double u = -10.4 + k * 6.9; drum(mb, u, -0.35, 0.36, 0.36, 0, 3.8, FINE() ? 10 : 5, on(WHITE, GLOW_), 0, 2); drum(mb, u, -0.35, 0.40, 0.40, 0, 1.9, FINE() ? 10 : 5, on(K(0.34, 0.55, 0.24), GLOW_), 0, 2); { static const double top[4] = {4.6, 6.8, 7.4, 4.5}; stick(mb, P(u, -8.6, 0), P(u, -8.6, top[k]), 0.24, on(WHITE, GLOW_), 2); } }
     { const Col g = K(0.40, 0.60, 0.24); for (int q = 0; q < 3; q++) strip(mb, P(-10.6, -0.5, 1.45 + q * 0.36), P(2.6, -0.5, 1.45 + q * 0.36), 0.07, S, g); if (FINE()) for (int k = 0; k < 8; k++) stick(mb, P(-10.6 + k * 1.88, -0.5, 1.1), P(-10.6 + k * 1.88, -0.5, 2.25), 0.07, g); }
     { const Col tl = on(K(0.74, 0.50, 0.44), GLOW_); face(mb, P(3.6, 2.9, 2.9), P(11.6, 2.9, 2.9), P(10.8, 1.2, 3.5), P(4.4, 1.2, 3.5), tl, UP + S, 2); face(mb, P(4.4, 1.2, 3.5), P(10.8, 1.2, 3.5), P(10.2, 0.14, 4.5), P(5.0, 0.14, 4.5), tl, S + UP * 0.5, 2); tri(mb, P(3.6, 2.9, 2.9), P(4.4, 1.2, 3.5), P(4.4, 0.14, 2.9), tl, E * -1.0, 2); tri(mb, P(11.6, 2.9, 2.9), P(10.8, 1.2, 3.5), P(10.8, 0.14, 2.9), tl, E, 2); lights(mb, P(3.6, 2.92, 2.84), P(11.6, 2.92, 2.84), 0.5, S); for (int e = 0; e < 2; e++) stick(mb, P(e ? 11.2 : 4.0, 2.6, 0), P(e ? 11.2 : 4.0, 2.6, 2.95), 0.14, WHITE); }
@@ -1042,66 +1053,76 @@ void flying_turns(MeshBuilder& mb) {
 // ============================================================================================================================
 // Round rides and small ones
 // ============================================================================================================================
-// A great wheel on its two A-frames, `seats` swinging about its rim; its axle lies along v
-void wheel(MeshBuilder& mb, double x, double z, double deg, double R, double hub, int seats, Col fr, Col a, Col b) {
-    frame(x, z, deg); take(x - R, x + R, z - 3, z + 3); const int n = FINE() ? seats * 2 : 10; const Col F = on(fr, GLOW_);
-    if (FAR_()) return;
+// A great wheel of radius R, its axle along v and `hub` over the ground, in the parts that move apart from one another (the two by the plaza turn: below): its stand, two A-frames; its two rims on their spokes, the lights along
+// these; a car, hung from its pin at (u, y)
+void wheel_stand(MeshBuilder& mb, double hub, Col F, double foot = -0.2) {
+    for (int e = -1; e <= 1; e += 2) { const V3 o = S * (double)e; for (int k = -1; k <= 1; k += 2) { if (FINE()) bar(mb, P(k * 2.9, e * 1.9, foot), P(0, e * 1.15, hub), 0.22, F); else strip(mb, P(k * 2.9, e * 1.9, foot), P(0, e * 1.15, hub), 0.28, o, F, 2); } strip(mb, P(-1.45, e * 1.52, hub / 2), P(1.45, e * 1.52, hub / 2), 0.14, o, F, 2); }
+    if (FINE()) bar(mb, P(0, -1.25, hub), P(0, 1.25, hub), 0.34, F);
+}
+void wheel_rim(MeshBuilder& mb, double R, double hub, int seats, Col F) {
+    const int n = FINE() ? seats * 2 : 10, ns = FINE() ? seats : seats / 2;
     for (int e = -1; e <= 1; e += 2) { const double v = e * 0.85; const V3 o = S * (double)e;
         for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n; strip(mb, P(R * m_cos(p), v, hub + R * m_sin(p)), P(R * m_cos(q), v, hub + R * m_sin(q)), FINE() ? 0.12 : 0.22, o, F, 2); if (FINE()) strip(mb, P(R * 0.72 * m_cos(p), v, hub + R * 0.72 * m_sin(p)), P(R * 0.72 * m_cos(q), v, hub + R * 0.72 * m_sin(q)), 0.07, o, F, 2); }
-        for (int k = 0; k < (FINE() ? seats : seats / 2); k++) { const double p = 2 * PI * k / (FINE() ? seats : seats / 2); strip(mb, P(0, v, hub), P(R * m_cos(p), v, hub + R * m_sin(p)), FINE() ? 0.09 : 0.16, o, F, 2); if (e > 0) lights(mb, P(R * 0.15 * m_cos(p), v + 0.06, hub + R * 0.15 * m_sin(p)), P(R * m_cos(p), v + 0.06, hub + R * m_sin(p)), 1.15, o, 0.08); }
-        for (int k = -1; k <= 1; k += 2) { if (FINE()) bar(mb, P(k * 2.9, e * 1.9, -0.2), P(0, e * 1.15, hub), 0.22, F); else strip(mb, P(k * 2.9, e * 1.9, -0.2), P(0, e * 1.15, hub), 0.28, o, F, 2); } strip(mb, P(-1.45, e * 1.52, hub / 2), P(1.45, e * 1.52, hub / 2), 0.14, o, F, 2); }
-    if (FINE()) bar(mb, P(0, -1.25, hub), P(0, 1.25, hub), 0.34, F);
-    for (int k = 0; k < seats; k++) { const double p = 2 * PI * k / seats, u = R * m_cos(p), y = hub + R * m_sin(p) - 0.25; const Col c = on(k % 2 ? a : b, GLOW_); if (FINE()) { strip(mb, P(u, -0.85, y + 0.25), P(u, 0.85, y + 0.25), 0.08, UP, F, 2); face(mb, P(u - 0.35, -0.62, y - 0.75), P(u - 0.35, 0.62, y - 0.75), P(u - 0.45, 0.62, y - 0.02), P(u - 0.45, -0.62, y - 0.02), c, E * -1.0, 2); face(mb, P(u - 0.35, -0.62, y - 0.75), P(u + 0.35, -0.62, y - 0.75), P(u + 0.35, 0.62, y - 0.75), P(u - 0.35, 0.62, y - 0.75), c, UP, 2); face(mb, P(u + 0.35, -0.62, y - 0.75), P(u + 0.35, 0.62, y - 0.75), P(u + 0.42, 0.62, y - 1.1), P(u + 0.42, -0.62, y - 1.1), c, E, 2); for (int e = -1; e <= 1; e += 2) tri(mb, P(u - 0.35, e * 0.62, y - 0.75), P(u + 0.35, e * 0.62, y - 0.75), P(u, e * 0.62, y + 0.25), c, S * (double)e, 2); }
-        else face(mb, P(u - 0.4, 0, y - 0.8), P(u + 0.4, 0, y - 0.8), P(u + 0.4, 0, y), P(u - 0.4, 0, y), c, S, 2); }
+        for (int k = 0; k < ns; k++) { const double p = 2 * PI * k / ns; strip(mb, P(0, v, hub), P(R * m_cos(p), v, hub + R * m_sin(p)), FINE() ? 0.09 : 0.16, o, F, 2); if (e > 0) lights(mb, P(R * 0.15 * m_cos(p), v + 0.06, hub + R * 0.15 * m_sin(p)), P(R * m_cos(p), v + 0.06, hub + R * m_sin(p)), 1.15, o, 0.08); } }
+}
+void wheel_car(MeshBuilder& mb, double u, double y, Col c0, Col F) {
+    const Col c = on(c0, GLOW_); if (!FINE()) { face(mb, P(u - 0.4, 0, y - 1.05), P(u + 0.4, 0, y - 1.05), P(u + 0.4, 0, y - 0.25), P(u - 0.4, 0, y - 0.25), c, S, 2); return; }
+    strip(mb, P(u, -0.85, y), P(u, 0.85, y), 0.08, UP, F, 2); face(mb, P(u - 0.35, -0.62, y - 1.0), P(u - 0.35, 0.62, y - 1.0), P(u - 0.45, 0.62, y - 0.27), P(u - 0.45, -0.62, y - 0.27), c, E * -1.0, 2); face(mb, P(u - 0.33, -0.60, y - 1.0), P(u - 0.33, 0.60, y - 1.0), P(u - 0.43, 0.60, y - 0.29), P(u - 0.43, -0.60, y - 0.29), scale(c, 0.8), E, 2);
+    face(mb, P(u - 0.35, -0.62, y - 1.0), P(u + 0.35, -0.62, y - 1.0), P(u + 0.35, 0.62, y - 1.0), P(u - 0.35, 0.62, y - 1.0), c, UP, 2); face(mb, P(u + 0.35, -0.62, y - 1.0), P(u + 0.35, 0.62, y - 1.0), P(u + 0.42, 0.62, y - 1.35), P(u + 0.42, -0.62, y - 1.35), c, E, 2); for (int e = -1; e <= 1; e += 2) tri(mb, P(u - 0.35, e * 0.62, y - 1.0), P(u + 0.35, e * 0.62, y - 1.0), P(u, e * 0.62, y), c, S * (double)e, 2);
+}
+const double WHEEL_R = 6.3, WHEEL_HUB = 7.7; const Col WHEEL_COL = on(K(0.80, 0.78, 0.70), GLOW_), WHEEL_CARS[4] = {RED, BLUE, K(0.88, 0.70, 0.18), GREEN};      // the two by the plaza: their steel, the colours of each one's cars
+void wheel_frame(int k) { frame(k ? -336.5 : -351, 604); }
+void wheel(MeshBuilder& mb, double x, double z, double deg, double R, double hub, int seats, Col fr, Col a, Col b) {      // one that stands
+    frame(x, z, deg); take(x - R, x + R, z - 3, z + 3); const Col F = on(fr, GLOW_); wheel_stand(mb, hub, F); wheel_rim(mb, R, hub, seats, F); for (int k = 0; k < seats; k++) wheel_car(mb, R * m_cos(2 * PI * k / seats), hub + R * m_sin(2 * PI * k / seats), k % 2 ? a : b, F);
 }
 // a round tent of a roof on posts, in gores of two colours, a fringe about its edge; `open` the floor under it
 void tent(MeshBuilder& mb, double u, double v, double r, double y0, double y1, Col a, Col b, int posts, double fringe = 0.45) {
-    if (FAR_()) return; const int n = FINE() ? (r > 5 ? 20 : 12) : 8;
+    const int n = FINE() ? (r > 5 ? 20 : 12) : 8;
     for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n, m = (p + q) / 2; const V3 o = H(m_cos(m), m_sin(m)); const Col c = on(k % 2 ? a : b, GLOW_); tri(mb, P(u + r * m_cos(p), v + r * m_sin(p), y0), P(u + r * m_cos(q), v + r * m_sin(q), y0), P(u, v, y1), c, o * 0.4 + UP, 2); if (FINE()) { tri(mb, P(u + r * m_cos(p), v + r * m_sin(p), y0 - 0.03), P(u + r * m_cos(q), v + r * m_sin(q), y0 - 0.03), P(u, v, y1 - 0.12), scale(c, 0.6), o * -0.4 - UP, 2); face(mb, P(u + r * m_cos(p), v + r * m_sin(p), y0 - fringe), P(u + r * m_cos(q), v + r * m_sin(q), y0 - fringe), P(u + r * m_cos(q), v + r * m_sin(q), y0), P(u + r * m_cos(p), v + r * m_sin(p), y0), on(k % 2 ? b : a, GLOW_), o, 2); } }
     for (int k = 0; k < posts; k++) { const double p = 2 * PI * (k + 0.5) / posts; stick(mb, P(u + r * 0.94 * m_cos(p), v + r * 0.94 * m_sin(p), -0.2), P(u + r * 0.94 * m_cos(p), v + r * 0.94 * m_sin(p), y0 + 0.05), 0.12, on(WHITE, GLOW_), 2); }
     for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n; lights(mb, P(u + r * m_cos(p), v + r * m_sin(p), y0 + 0.05), P(u + r * m_cos(q), v + r * m_sin(q), y0 + 0.05), r > 5 ? 0.8 : 1.0, H(m_cos(p), m_sin(p))); }
 }
 // a round deck standing a little off the ground, its edge in panels
-void deck(MeshBuilder& mb, double u, double v, double r, double y, Col top, Col a, Col b) { if (FAR_()) return; const int n = FINE() ? 20 : 10; disc(mb, u, v, 0, r, y, n, on(top, GLOW_), 0, false, 2); for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n, m = (p + q) / 2; face(mb, P(u + r * m_cos(p), v + r * m_sin(p), -0.2), P(u + r * m_cos(q), v + r * m_sin(q), -0.2), P(u + r * m_cos(q), v + r * m_sin(q), y), P(u + r * m_cos(p), v + r * m_sin(p), y), on(k % 2 ? a : b, GLOW_), H(m_cos(m), m_sin(m)), 2); } }
+void deck(MeshBuilder& mb, double u, double v, double r, double y, Col top, Col a, Col b) { const int n = FINE() ? 20 : 10; disc(mb, u, v, 0, r, y, n, on(top, GLOW_), 0, false, 2); for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n, m = (p + q) / 2; face(mb, P(u + r * m_cos(p), v + r * m_sin(p), -0.2), P(u + r * m_cos(q), v + r * m_sin(q), -0.2), P(u + r * m_cos(q), v + r * m_sin(q), y), P(u + r * m_cos(p), v + r * m_sin(p), y), on(k % 2 ? a : b, GLOW_), H(m_cos(m), m_sin(m)), 2); } }
 // a tub to sit in: a low round car open on one side
 void tub(MeshBuilder& mb, double u, double v, double y, double r, double turn, Col c) { if (!FINE()) { drum(mb, u, v, r, r, y, y + 0.9, 5, on(c, GLOW_), turn, 2); return; } const int n = 9; for (int k = 0; k < n; k++) { const double p = turn + 1.55 * PI * k / n, q = turn + 1.55 * PI * (k + 1) / n, m = (p + q) / 2, h0 = 0.55 + 0.75 * m_sin(PI * (double)k / n), h1 = 0.55 + 0.75 * m_sin(PI * (double)(k + 1) / n); const V3 o = H(m_cos(m), m_sin(m)); face(mb, P(u + r * m_cos(p), v + r * m_sin(p), y), P(u + r * m_cos(q), v + r * m_sin(q), y), P(u + r * m_cos(q), v + r * m_sin(q), y + h1), P(u + r * m_cos(p), v + r * m_sin(p), y + h0), on(c, GLOW_), o, 2); face(mb, P(u + (r - 0.07) * m_cos(p), v + (r - 0.07) * m_sin(p), y), P(u + (r - 0.07) * m_cos(q), v + (r - 0.07) * m_sin(q), y), P(u + (r - 0.07) * m_cos(q), v + (r - 0.07) * m_sin(q), y + h1), P(u + (r - 0.07) * m_cos(p), v + (r - 0.07) * m_sin(p), y + h0), on(scale(c, 0.7), GLOW_), o * -1.0, 2); } disc(mb, u, v, 0, r * 0.95, y + 0.42, 9, on(scale(c, 0.55), GLOW_), 0, false, 2); }
 // the round pavilion within the gate, two tiers of red roof on a ring of posts; the Tilt-a-Whirl under it [what the 1950 map puts there]
 void pavilion(MeshBuilder& mb) {
-    frame(-311, 621.5); take(-328, -294, 604, 639); const Col RF = K(0.80, 0.34, 0.19); const int n = FAR_() ? 6 : FINE() ? 24 : 12; if (FAR_()) { drum(mb, 0, 0, 15.8, 15.8, 0, 4.5, 6, on(K(0.42, 0.34, 0.26), GLOW_)); drum(mb, 0, 0, 16.8, 0, 4.5, 12.0, 6, RF); return; }
+    frame(-311, 621.5); take(-328, -294, 604, 639); const Col RF = K(0.80, 0.34, 0.19); const int n = FINE() ? 24 : 12;
     drum(mb, 0, 0, 16.8, 9.2, 4.5, 7.7, n, RF); drum(mb, 0, 0, 9.0, 9.0, 7.6, 8.9, n, on(K(0.90, 0.82, 0.56), GLOW_)); drum(mb, 0, 0, 10.2, 0.6, 8.8, 12.0, n, RF); drum(mb, 0, 0, 0.6, 0.0, 12.0, 13.0, 6, WHITE);
     disc(mb, 0, 0, 0.5, 16.8, 4.46, n, on(K(0.62, 0.52, 0.38), GLOW_), 0, true, 2); disc(mb, 0, 0, 9.0, 10.2, 8.78, n, scale(RF, 0.6), 0, true);
     for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n; const V3 o = H(m_cos(p), m_sin(p)); stick(mb, P(15.9 * m_cos(p), 15.9 * m_sin(p), -0.2), P(15.9 * m_cos(p), 15.9 * m_sin(p), 4.5), 0.22, on(WHITE, GLOW_), 2); lights(mb, P(16.85 * m_cos(p), 16.85 * m_sin(p), 4.42), P(16.85 * m_cos(q), 16.85 * m_sin(q), 4.42), 0.75, o); lights(mb, P(10.25 * m_cos(p), 10.25 * m_sin(p), 8.75), P(10.25 * m_cos(q), 10.25 * m_sin(q), 8.75), 0.9, o); if (FINE()) { strip(mb, P(16.8 * m_cos(p), 16.8 * m_sin(p), 4.54), P(9.2 * m_cos(p), 9.2 * m_sin(p), 7.74), 0.12, UP, scale(RF, 0.8)); if (k % 6 != 4) for (int e = 0; e < 2; e++) strip(mb, P(15.9 * m_cos(p), 15.9 * m_sin(p), 0.5 + e * 0.5), P(15.9 * m_cos(q), 15.9 * m_sin(q), 0.5 + e * 0.5), 0.07, o, RED); } }
     disc(mb, 0, 0, 0, 16.4, 0.12, n, on(K(0.46, 0.40, 0.32), GLOW_), 0, false, 2); deck(mb, 0, 0, 9.4, 0.75, K(0.52, 0.42, 0.30), RED, CREAM); for (int k = 0; k < 7; k++) { const double a = 2 * PI * k / 7; tub(mb, 6.7 * m_cos(a), 6.7 * m_sin(a), 0.75, 1.15, a - 0.4 + 2.2 * hash2(k, 5), k % 2 ? RED : K(0.86, 0.68, 0.16)); } drum(mb, 0, 0, 1.3, 1.0, 0.75, 3.0, 8, on(K(0.84, 0.76, 0.54), GLOW_), 0, 2);
 }
 void rides(MeshBuilder& mb) {
-    // by the plaza: the two great wheels
-    wheel(mb, -351, 604, 0, 6.3, 7.7, 12, K(0.80, 0.78, 0.70), RED, BLUE); wheel(mb, -336.5, 604, 0, 6.3, 7.7, 12, K(0.80, 0.78, 0.70), K(0.88, 0.70, 0.18), GREEN);
+    // by the plaza: the two great wheels' stands (what turns on them: below)
+    for (int k = 0; k < 2; k++) { wheel_frame(k); take(k ? -342.8 : -357.3, k ? -330.2 : -344.7, 601, 607); wheel_stand(mb, WHEEL_HUB, WHEEL_COL); }
     // along the road between the Bobs and the Greyhound: the motordrome, the Flying Saucer, the Fly-O-Plane
-    frame(-459.5, 742.5); take(-467, -452, 735, 750); if (FAR_()) drum(mb, 0, 0, 6.4, 6.4, 0, 6, 6, K(0.60, 0.30, 0.22)); else { const int n = FINE() ? 20 : 10; for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n, m = (p + q) / 2; face(mb, P(6.4 * m_cos(p), 6.4 * m_sin(p), -0.2), P(6.4 * m_cos(q), 6.4 * m_sin(q), -0.2), P(6.4 * m_cos(q), 6.4 * m_sin(q), 5.4), P(6.4 * m_cos(p), 6.4 * m_sin(p), 5.4), on(k % 2 ? K(0.76, 0.22, 0.15) : CREAM, GLOW_), H(m_cos(m), m_sin(m))); } tent(mb, 0, 0, 6.9, 6.3, 8.6, K(0.50, 0.20, 0.15), K(0.44, 0.17, 0.13), 10); }
-    { frame(-467.2, 742.5, -90); if (!FAR_()) { box(mb, -3.4, 3.4, -0.4, -0.2, 3.0, 4.5, on(BLUE, GLOW_), WHITE, true); word(mb, P(0, -0.16, 3.42), E, S, "MOTORDROME", 0.66, 0.12, BULB); lights(mb, P(-3.4, -0.18, 4.58), P(3.4, -0.18, 4.58), 0.45, S); for (int e = -1; e <= 1; e += 2) stick(mb, P(e * 3.2, -0.3, -0.2), P(e * 3.2, -0.3, 3.1), 0.14, WHITE); } }
-    frame(-456.5, 777); take(-463, -450, 771, 783); deck(mb, 0, 0, 5.4, 0.7, K(0.40, 0.46, 0.52), BLUE, WHITE); if (!FAR_()) { for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; strip(mb, P(0, 0, 1.6), P(4.2 * m_cos(a), 4.2 * m_sin(a), 1.2), 0.16, UP, on(K(0.72, 0.73, 0.74), GLOW_), 2); tub(mb, 4.2 * m_cos(a), 4.2 * m_sin(a), 0.8, 0.8, a, k % 2 ? K(0.72, 0.74, 0.78) : K(0.30, 0.50, 0.74)); } drum(mb, 0, 0, 0.8, 0.5, 0.7, 2.6, 8, RED); globe(mb, P(0, 0, 2.9), 0.32); }
-    frame(-456, 803); take(-463, -450, 797, 809); if (!FAR_()) { deck(mb, 0, 0, 4.8, 0.5, K(0.45, 0.42, 0.38), RED, WHITE); drum(mb, 0, 0, 0.55, 0.40, 0.5, 5.2, 8, on(RED, GLOW_), 0, 2); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; const V3 d = H(m_cos(a), m_sin(a)), t = cross(UP, d), c = P(0, 0, 3.0) + d * 4.9; strip(mb, P(0, 0, 4.8), c, 0.14, UP, on(K(0.76, 0.76, 0.74), GLOW_), 2); strip(mb, P(0, 0, 3.4), c, 0.10, UP, on(K(0.76, 0.76, 0.74), GLOW_), 2); for (int e = -1; e <= 1; e += 2) { const Col cc = on(k % 2 ? K(0.86, 0.66, 0.16) : K(0.74, 0.76, 0.80), GLOW_); face(mb, c - t * 1.1 + d * (e * 0.02), c + t * 0.7 + d * (e * 0.38) - UP * 0.35, c + t * 1.0 + d * (e * 0.15), c + t * 0.6 + UP * 0.45 + d * (e * 0.28), cc, d * (double)e + UP * 0.3, 2); } face(mb, c - d * 1.0 - t * 0.1, c + d * 1.0 - t * 0.1, c + d * 0.9 + t * 0.3, c - d * 0.9 + t * 0.3, on(RED, GLOW_), UP, 2); } lights(mb, P(0.6, 0, 0.8), P(0.5, 0, 5.0), 0.6, E); globe(mb, P(0, 0, 5.6), 0.35); }
+    frame(-459.5, 742.5); take(-467, -452, 735, 750); { const int n = FINE() ? 20 : 10; for (int k = 0; k < n; k++) { const double p = 2 * PI * k / n, q = 2 * PI * (k + 1) / n, m = (p + q) / 2; face(mb, P(6.4 * m_cos(p), 6.4 * m_sin(p), -0.2), P(6.4 * m_cos(q), 6.4 * m_sin(q), -0.2), P(6.4 * m_cos(q), 6.4 * m_sin(q), 5.4), P(6.4 * m_cos(p), 6.4 * m_sin(p), 5.4), on(k % 2 ? K(0.76, 0.22, 0.15) : CREAM, GLOW_), H(m_cos(m), m_sin(m))); } tent(mb, 0, 0, 6.9, 6.3, 8.6, K(0.50, 0.20, 0.15), K(0.44, 0.17, 0.13), 10); }
+    { frame(-467.2, 742.5, -90); { box(mb, -3.4, 3.4, -0.4, -0.2, 3.0, 4.5, on(BLUE, GLOW_), WHITE, true); word(mb, P(0, -0.16, 3.42), E, S, "MOTORDROME", 0.66, 0.12, BULB); lights(mb, P(-3.4, -0.18, 4.58), P(3.4, -0.18, 4.58), 0.45, S); for (int e = -1; e <= 1; e += 2) stick(mb, P(e * 3.2, -0.3, -0.2), P(e * 3.2, -0.3, 3.1), 0.14, WHITE); } }
+    frame(-456.5, 777); take(-463, -450, 771, 783); deck(mb, 0, 0, 5.4, 0.7, K(0.40, 0.46, 0.52), BLUE, WHITE); { for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; strip(mb, P(0, 0, 1.6), P(4.2 * m_cos(a), 4.2 * m_sin(a), 1.2), 0.16, UP, on(K(0.72, 0.73, 0.74), GLOW_), 2); tub(mb, 4.2 * m_cos(a), 4.2 * m_sin(a), 0.8, 0.8, a, k % 2 ? K(0.72, 0.74, 0.78) : K(0.30, 0.50, 0.74)); } drum(mb, 0, 0, 0.8, 0.5, 0.7, 2.6, 8, RED); globe(mb, P(0, 0, 2.9), 0.32); }
+    frame(-456, 803); take(-463, -450, 797, 809); { deck(mb, 0, 0, 4.8, 0.5, K(0.45, 0.42, 0.38), RED, WHITE); drum(mb, 0, 0, 0.55, 0.40, 0.5, 5.2, 8, on(RED, GLOW_), 0, 2); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; const V3 d = H(m_cos(a), m_sin(a)), t = cross(UP, d), c = P(0, 0, 3.0) + d * 4.9; strip(mb, P(0, 0, 4.8), c, 0.14, UP, on(K(0.76, 0.76, 0.74), GLOW_), 2); strip(mb, P(0, 0, 3.4), c, 0.10, UP, on(K(0.76, 0.76, 0.74), GLOW_), 2); for (int e = -1; e <= 1; e += 2) { const Col cc = on(k % 2 ? K(0.86, 0.66, 0.16) : K(0.74, 0.76, 0.80), GLOW_); face(mb, c - t * 1.1 + d * (e * 0.02), c + t * 0.7 + d * (e * 0.38) - UP * 0.35, c + t * 1.0 + d * (e * 0.15), c + t * 0.6 + UP * 0.45 + d * (e * 0.28), cc, d * (double)e + UP * 0.3, 2); } face(mb, c - d * 1.0 - t * 0.1, c + d * 1.0 - t * 0.1, c + d * 0.9 + t * 0.3, c - d * 0.9 + t * 0.3, on(RED, GLOW_), UP, 2); } lights(mb, P(0.6, 0, 0.8), P(0.5, 0, 5.0), 0.6, E); globe(mb, P(0, 0, 5.6), 0.35); }
     // the Boomerang's round house; the little autos' oval; the Water Bug's pool; the Rock-O-Plane
-    frame(-503, 683); take(-514, -492, 672, 694); if (FAR_()) drum(mb, 0, 0, 10, 0, 4, 7.5, 6, RED); else { deck(mb, 0, 0, 9.6, 0.5, K(0.44, 0.40, 0.35), BLUE, YELLOW); tent(mb, 0, 0, 10.4, 4.2, 7.4, RED, WHITE, 14); drum(mb, 0, 0, 2.2, 2.2, 0.5, 5.0, 8, on(K(0.30, 0.46, 0.70), GLOW_), 0, 2); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; tub(mb, 6.8 * m_cos(a), 6.8 * m_sin(a), 0.5, 1.0, a, k % 2 ? RED : GREEN); } }
-    if (!FAR_()) { frame(-487, 770, 90); take(-496, -478, 755, 785); const int n = FINE() ? 20 : 10; auto O = [&](double a, double r, double y) { const double c = m_cos(a), s = m_sin(a); return P((c > 0 ? 5.0 : -5.0) + r * c, r * s, y); }; for (int k = 0; k < n; k++) { const double a = 2 * PI * (k + 0.5) / n, b = 2 * PI * (k + 1.5) / n; const V3 p = O(a, 4.0, 0.14), q = O(b, 4.0, 0.14), r = O(b, 7.6, 0.14), s = O(a, 7.6, 0.14); face(mb, p, q, r, s, K(0.66, 0.65, 0.60), UP); fence(mb, V3{s.x, C0.y, s.z}, V3{r.x, C0.y, r.z}, 0.9, WHITE, 0.45); }
+    frame(-503, 683); take(-514, -492, 672, 694); { deck(mb, 0, 0, 9.6, 0.5, K(0.44, 0.40, 0.35), BLUE, YELLOW); tent(mb, 0, 0, 10.4, 4.2, 7.4, RED, WHITE, 14); drum(mb, 0, 0, 2.2, 2.2, 0.5, 5.0, 8, on(K(0.30, 0.46, 0.70), GLOW_), 0, 2); for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; tub(mb, 6.8 * m_cos(a), 6.8 * m_sin(a), 0.5, 1.0, a, k % 2 ? RED : GREEN); } }
+    { frame(-487, 770, 90); take(-496, -478, 755, 785); const int n = FINE() ? 20 : 10; auto O = [&](double a, double r, double y) { const double c = m_cos(a), s = m_sin(a); return P((c > 0 ? 5.0 : -5.0) + r * c, r * s, y); }; for (int k = 0; k < n; k++) { const double a = 2 * PI * (k + 0.5) / n, b = 2 * PI * (k + 1.5) / n; const V3 p = O(a, 4.0, 0.14), q = O(b, 4.0, 0.14), r = O(b, 7.6, 0.14), s = O(a, 7.6, 0.14); face(mb, p, q, r, s, K(0.66, 0.65, 0.60), UP); fence(mb, V3{s.x, C0.y, s.z}, V3{r.x, C0.y, r.z}, 0.9, WHITE, 0.45); }
         for (int k = 0; k < (FINE() ? 9 : 4); k++) { const double a = 2 * PI * (k + 0.2) / (FINE() ? 9 : 4); const V3 c = O(a, 5.8, 0.14), d = O(a + 0.02, 5.8, 0.14); V3 f = normalize(d - c); if (m_abs(m_cos(a)) < 0.05) f = E; const V3 s = cross(f, UP); static const Col KC[4] = {rgb(0.80, 0.18, 0.14), rgb(0.20, 0.36, 0.70), rgb(0.90, 0.72, 0.16), rgb(0.26, 0.52, 0.30)}; const Col cc = KC[k % 4]; for (int e = -1; e <= 1; e += 2) face(mb, c - f * 0.75 + s * (e * 0.35) + UP * 0.12, c + f * 0.75 + s * (e * 0.35) + UP * 0.12, c + f * 0.75 + s * (e * 0.35) + UP * 0.5, c - f * 0.75 + s * (e * 0.35) + UP * 0.7, cc, s * (double)e); face(mb, c + f * 0.05 - s * 0.35 + UP * 0.58, c + f * 0.05 + s * 0.35 + UP * 0.58, c + f * 0.75 + s * 0.35 + UP * 0.5, c + f * 0.75 - s * 0.35 + UP * 0.5, cc, UP); for (int e = -1; e <= 1; e += 2) face(mb, c + f * (e * 0.75) - s * 0.35 + UP * 0.12, c + f * (e * 0.75) + s * 0.35 + UP * 0.12, c + f * (e * 0.75) + s * 0.35 + UP * (e > 0 ? 0.5 : 0.7), c + f * (e * 0.75) - s * 0.35 + UP * (e > 0 ? 0.5 : 0.7), scale(cc, 0.9), f * (double)e); } }
-    frame(-405, 684.5); take(-417, -393, 674, 695); if (!FAR_()) { face(mb, P(-10.5, -8.5, 0.55), P(10.5, -8.5, 0.55), P(10.5, 8.5, 0.55), P(-10.5, 8.5, 0.55), WATER, UP); box(mb, -11, 11, -9, -8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, 11, 8.5, 9, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, -10.5, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, 10.5, 11, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE);
+    frame(-405, 684.5); take(-417, -393, 674, 695); { face(mb, P(-10.5, -8.5, 0.55), P(10.5, -8.5, 0.55), P(10.5, 8.5, 0.55), P(-10.5, 8.5, 0.55), WATER, UP); box(mb, -11, 11, -9, -8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, 11, 8.5, 9, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, -11, -10.5, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE); box(mb, 10.5, 11, -8.5, 8.5, -0.2, 0.75, on(K(0.80, 0.30, 0.20), GLOW_), WHITE);
         for (int k = 0; k < (FINE() ? 9 : 5); k++) { const double u = -8.5 + 17 * hash2(k, 71), v = -6.5 + 13 * hash2(k, 72); drum(mb, u, v, 1.05, 1.15, 0.50, 0.95, FINE() ? 10 : 5, on(k % 2 ? RED : K(0.92, 0.74, 0.18), GLOW_), 0, 2); disc(mb, u, v, 0, 1.0, 0.86, FINE() ? 10 : 5, K(0.22, 0.20, 0.20)); } for (int e = -1; e <= 1; e += 2) { lights(mb, P(-11, e * 9.0, 2.9), P(11, e * 9.0, 2.9), 0.9, S * (double)e); if (FINE()) strip(mb, P(-11, e * 9.05, 2.95), P(11, e * 9.05, 2.95), 0.04, S, IRON); for (int k = 0; k < 4; k++) stick(mb, P(-11 + k * 22 / 3.0, e * 9.05, 0), P(-11 + k * 22 / 3.0, e * 9.05, 2.95), 0.10, WHITE); } }
     wheel(mb, -406, 716, 90, 5.4, 6.8, 8, K(0.30, 0.46, 0.62), K(0.74, 0.76, 0.80), RED);
     // the Flying Scooters at the river road's end; the Bubble Bounce by the Flying Turns' corner
-    frame(-575, 825); take(-587, -564, 814, 836); if (!FAR_()) { disc(mb, 0, 0, 0, 10.8, 0.16, FINE() ? 20 : 10, K(0.64, 0.62, 0.56)); round_fence(mb, 0, 0, 10.8, 1.1, FINE() ? 16 : 8, WHITE, 4, 4); drum(mb, 0, 0, 0.6, 0.45, 0.1, 6.2, 8, on(K(0.80, 0.30, 0.18), GLOW_), 0, 2); drum(mb, 0, 0, 1.6, 0.2, 6.0, 7.4, 8, on(ORANGE, GLOW_), 0, 2);
+    frame(-575, 825); take(-587, -564, 814, 836); { disc(mb, 0, 0, 0, 10.8, 0.16, FINE() ? 20 : 10, K(0.64, 0.62, 0.56)); round_fence(mb, 0, 0, 10.8, 1.1, FINE() ? 16 : 8, WHITE, 4, 4); drum(mb, 0, 0, 0.6, 0.45, 0.1, 6.2, 8, on(K(0.80, 0.30, 0.18), GLOW_), 0, 2); drum(mb, 0, 0, 1.6, 0.2, 6.0, 7.4, 8, on(ORANGE, GLOW_), 0, 2);
         for (int k = 0; k < 8; k++) { const double a = 2 * PI * k / 8; const V3 d = H(m_cos(a), m_sin(a)), t = cross(UP, d), h = P(0, 0, 6.1) + d * 5.2, c = P(0, 0, 1.3) + d * 6.6; strip(mb, P(0, 0, 6.1), h, 0.16, UP, on(K(0.80, 0.30, 0.18), GLOW_), 2); for (int e = 0; e < (FINE() ? 2 : 1); e++) strip(mb, h, c + t * (e ? 0.8 : -0.8), 0.04, d, IRON); const Col cc = on(k % 2 ? K(0.88, 0.70, 0.18) : K(0.28, 0.46, 0.68), GLOW_); face(mb, c - t * 1.2 - d * 0.4, c + t * 1.0 - d * 0.4, c + t * 1.0 + d * 0.4, c - t * 1.2 + d * 0.4, cc, UP, 2); for (int e = -1; e <= 1; e += 2) face(mb, c - t * 1.2 + d * (e * 0.4), c + t * 1.0 + d * (e * 0.4), c + t * 0.8 + d * (e * 0.4) + UP * 0.45, c - t * 1.0 + d * (e * 0.4) + UP * 0.45, cc, d * (double)e, 2); face(mb, c + t * 1.1, c + t * 1.9 + UP * 0.1, c + t * 1.9 + UP * 1.2, c + t * 1.2 + UP * 1.2, on(RED, GLOW_), d, 2); if (FINE()) lights(mb, P(0, 0, 6.2) + d * 1.4, h, 0.9, UP); } }
-    frame(-641.5, 741.5); if (!FAR_()) { deck(mb, 0, 0, 4.2, 0.6, K(0.40, 0.42, 0.46), ORANGE, WHITE); for (int k = 0; k < 5; k++) { const double a = 2 * PI * k / 5; tub(mb, 2.6 * m_cos(a), 2.6 * m_sin(a), 0.7, 0.9, a + 1.0, k % 2 ? K(0.92, 0.72, 0.16) : K(0.72, 0.24, 0.40)); } globe(mb, P(0, 0, 2.6), 0.3); stick(mb, P(0, 0, 0.6), P(0, 0, 2.6), 0.12, WHITE); }
+    frame(-641.5, 741.5); { deck(mb, 0, 0, 4.2, 0.6, K(0.40, 0.42, 0.46), ORANGE, WHITE); for (int k = 0; k < 5; k++) { const double a = 2 * PI * k / 5; tub(mb, 2.6 * m_cos(a), 2.6 * m_sin(a), 0.7, 0.9, a + 1.0, k % 2 ? K(0.92, 0.72, 0.16) : K(0.72, 0.24, 0.40)); } globe(mb, P(0, 0, 2.6), 0.3); stick(mb, P(0, 0, 0.6), P(0, 0, 2.6), 0.12, WHITE); }
     // the children's rides along the Chutes' pond: tents, a ring of little boats
-    static const double KX[4] = {-684, -668, -652, -626}; for (int k = 0; k < 4; k++) { frame(KX[k], 608.8 + (k == 3 ? -1.0 : 0)); take(KX[k] - 4.6, KX[k] + 4.6, 604, 613); if (FAR_()) continue; deck(mb, 0, 0, 3.8, 0.3, K(0.50, 0.44, 0.34), k % 2 ? BLUE : RED, WHITE); tent(mb, 0, 0, 4.1, 2.6, 4.4, k == 0 ? RED : k == 1 ? BLUE : k == 2 ? K(0.90, 0.72, 0.16) : GREEN, WHITE, 6, 0.3); for (int q = 0; q < (FINE() ? 6 : 0); q++) { const double a = 2 * PI * q / 6; tub(mb, 2.6 * m_cos(a), 2.6 * m_sin(a), 0.35, 0.55, a, q % 2 ? RED : BLUE); } }
+    static const double KX[4] = {-684, -668, -652, -626}; for (int k = 0; k < 4; k++) { frame(KX[k], 608.8 + (k == 3 ? -1.0 : 0)); take(KX[k] - 4.6, KX[k] + 4.6, 604, 613); deck(mb, 0, 0, 3.8, 0.3, K(0.50, 0.44, 0.34), k % 2 ? BLUE : RED, WHITE); tent(mb, 0, 0, 4.1, 2.6, 4.4, k == 0 ? RED : k == 1 ? BLUE : k == 2 ? K(0.90, 0.72, 0.16) : GREEN, WHITE, 6, 0.3); for (int q = 0; q < (FINE() ? 6 : 0); q++) { const double a = 2 * PI * q / 6; tub(mb, 2.6 * m_cos(a), 2.6 * m_sin(a), 0.35, 0.55, a, q % 2 ? RED : BLUE); } }
 }
 
 // ============================================================================================================================
 // The coasters' stations and fronts, the midway's houses, the lagoon and its railroad, the school
 // ============================================================================================================================
-CALLED void windows(MeshBuilder& mb, double u0, double u1, double v, double y0, double y1, double pitch, double w, int thr, Col c = K(0.15, 0.17, 0.19)) { if (FAR_()) return; if (!FINE()) { plate(mb, u0 + 0.3, u1 - 0.3, v, y0, y1, on(c, thr)); return; } const int n = (int)m_max(1.0, m_floor((u1 - u0) / pitch + 0.5)); for (int k = 0; k < n; k++) { const double m = u0 + (u1 - u0) * (k + 0.5) / n; plate(mb, m - w / 2, m + w / 2, v, y0, y1, on(c, (int)m_min(255.0, thr + 60 * hash2(k, (int)(v * 7 + u0))))); } }
+CALLED void windows(MeshBuilder& mb, double u0, double u1, double v, double y0, double y1, double pitch, double w, int thr, Col c = K(0.15, 0.17, 0.19)) { if (!FINE()) { plate(mb, u0 + 0.3, u1 - 0.3, v, y0, y1, on(c, thr)); return; } const int n = (int)m_max(1.0, m_floor((u1 - u0) / pitch + 0.5)); for (int k = 0; k < n; k++) { const double m = u0 + (u1 - u0) * (k + 0.5) / n; plate(mb, m - w / 2, m + w / 2, v, y0, y1, on(c, (int)m_min(255.0, thr + 60 * hash2(k, (int)(v * 7 + u0))))); } }
 CALLED void sign(MeshBuilder& mb, double u, double v, double y, double w, double h, Col board, Col edge, const char* text, double lh, double thick, Col letters, double gap = 2.2) {      // a board on the front (+v) with a word on it, its edge in bulbs
-    if (FAR_()) return; box(mb, u - w / 2, u + w / 2, v - 0.14, v, y, y + h, on(board, GLOW_), edge, true); plate(mb, u - w / 2 + 0.05, u + w / 2 - 0.05, v + 0.03, y + 0.05, y + h - 0.05, on(board, GLOW_), 2);
+    box(mb, u - w / 2, u + w / 2, v - 0.14, v, y, y + h, on(board, GLOW_), edge, true); plate(mb, u - w / 2 + 0.05, u + w / 2 - 0.05, v + 0.03, y + 0.05, y + h - 0.05, on(board, GLOW_), 2);
     { const double k = fitted(text, w - 0.6, lh, gap); word(mb, P(u, v + 0.07, y + (h - k) / 2), E, S, text, k, thick * k / lh, letters, 2, gap); } lights(mb, P(u - w / 2, v + 0.05, y + h + 0.06), P(u + w / 2, v + 0.05, y + h + 0.06), 0.42, S); lights(mb, P(u - w / 2, v + 0.05, y - 0.05), P(u + w / 2, v + 0.05, y - 0.05), 0.42, S);
 }
 // a sheet of a front cut to an outline: a fan about (cu, cy), its thickness showing at its edge
@@ -1111,80 +1132,77 @@ void stations(MeshBuilder& mb) {
     const Col W = on(WHITE, GLOW_);
     // the Bobs' station: an open shed with a hipped red roof along the track, its platforms; the great sign over its end, a coaster's track of bulbs winding through the letters
     frame(-609.3, 775.3, 29.4); take(-628, -591, 762, 790); { const Col rf = K(0.72, 0.29, 0.18); const double L = 15.6, V = 6.4, h = 5.5, r = 7.7; face(mb, P(-L, V, h), P(L, V, h), P(L - 5, 0, r), P(-L + 5, 0, r), rf, UP + S); face(mb, P(-L, -V, h), P(L, -V, h), P(L - 5, 0, r), P(-L + 5, 0, r), scale(rf, 0.95), UP - S); tri(mb, P(-L, -V, h), P(-L, V, h), P(-L + 5, 0, r), rf, UP - E); tri(mb, P(L, -V, h), P(L, V, h), P(L - 5, 0, r), rf, UP + E);
-      if (!FAR_()) { face(mb, P(-L, -V, h - 0.05), P(L, -V, h - 0.05), P(L, V, h - 0.05), P(-L, V, h - 0.05), on(K(0.50, 0.44, 0.34), GLOW_), UP * -1.0, 2); for (int k = 0; k < 6; k++) for (int e = -1; e <= 1; e += 2) stick(mb, P(-14.6 + k * 5.84, e * 5.9, -0.2), P(-14.6 + k * 5.84, e * 5.9, h), 0.2, W, 2); box(mb, -13.5, 13.5, 3.9, 6.0, -0.2, 2.55, on(K(0.52, 0.50, 0.44), GLOW_), K(0.52, 0.46, 0.36)); box(mb, -13.5, 13.5, -4.6, 0.2, -0.2, 2.55, on(K(0.52, 0.50, 0.44), GLOW_), K(0.52, 0.46, 0.36));
+      { face(mb, P(-L, -V, h - 0.05), P(L, -V, h - 0.05), P(L, V, h - 0.05), P(-L, V, h - 0.05), on(K(0.50, 0.44, 0.34), GLOW_), UP * -1.0, 2); for (int k = 0; k < 6; k++) for (int e = -1; e <= 1; e += 2) stick(mb, P(-14.6 + k * 5.84, e * 5.9, -0.2), P(-14.6 + k * 5.84, e * 5.9, h), 0.2, W, 2); box(mb, -13.5, 13.5, 3.9, 6.0, -0.2, 2.55, on(K(0.52, 0.50, 0.44), GLOW_), K(0.52, 0.46, 0.36)); box(mb, -13.5, 13.5, -4.6, 0.2, -0.2, 2.55, on(K(0.52, 0.50, 0.44), GLOW_), K(0.52, 0.46, 0.36));
           for (int e = -1; e <= 1; e += 2) { lights(mb, P(-L, e * V, h - 0.08), P(L, e * V, h - 0.08), 0.8, S * (double)e); strip(mb, P(-13.5, e > 0 ? 6.0 : -4.6, 3.5), P(13.5, e > 0 ? 6.0 : -4.6, 3.5), 0.08, S * (double)e, W, 2); if (FINE()) for (int k = 0; k <= 10; k++) stick(mb, P(-13.5 + k * 2.7, e > 0 ? 6.0 : -4.6, 2.5), P(-13.5 + k * 2.7, e > 0 ? 6.0 : -4.6, 3.55), 0.07, W, 2); } } }
-    if (!FAR_()) { frame(-624.4, 783.8, -60.6); static const double B[10][2] = {{-6.0, 7.0}, {-4.4, 6.0}, {0, 5.5}, {4.4, 6.0}, {6.0, 7.0}, {5.6, 8.2}, {3.4, 9.2}, {0, 9.6}, {-3.4, 9.2}, {-5.6, 8.2}}; cutout(mb, B, 10, 0, 7.5, 0, 0.3, on(K(0.20, 0.24, 0.42), GLOW_)); static const char* N = "BOBS"; char w[2] = {0, 0}; for (int k = 0; k < 4; k++) { w[0] = N[k]; word(mb, P(-3.45 + k * 2.3, 0.08, 6.72), E, S, w, 1.55, 0.40, on(K(0.94, 0.92, 0.86), 0), 2); }
+    { frame(-624.4, 783.8, -60.6); static const double B[10][2] = {{-6.0, 7.0}, {-4.4, 6.0}, {0, 5.5}, {4.4, 6.0}, {6.0, 7.0}, {5.6, 8.2}, {3.4, 9.2}, {0, 9.6}, {-3.4, 9.2}, {-5.6, 8.2}}; cutout(mb, B, 10, 0, 7.5, 0, 0.3, on(K(0.20, 0.24, 0.42), GLOW_)); static const char* N = "BOBS"; char w[2] = {0, 0}; for (int k = 0; k < 4; k++) { w[0] = N[k]; word(mb, P(-3.45 + k * 2.3, 0.08, 6.72), E, S, w, 1.55, 0.40, on(K(0.94, 0.92, 0.86), 0), 2); }
         const int n = FINE() ? 48 : 16; V3 p0 = {0, 0, 0}; for (int k = 0; k <= n; k++) { const double u = -4.9 + 9.8 * k / n, y = 7.5 + 1.42 * m_cos(PI * (u + 3.45) / 2.3); const V3 p = P(u, 0.16, y); if (k) { strip(mb, p0, p, 0.24, S, on(K(0.90, 0.84, 0.62), GLOW_), 2); if (FINE()) bulb(mb, (p0 + p) * 0.5 + S * 0.05, 0.07); } p0 = p; } for (int e = -1; e <= 1; e += 2) stick(mb, P(e * 5.6, -0.15, -0.2), P(e * 5.6, -0.15, 7.6), 0.26, W, 2); }
     // the white colonnade that curves along the road where the Bobs comes down: five fluted columns under a heavy entablature
-    frame(-632, 757); { const double r = 14.4; auto A = [&](double a, double q, double y) { const double t = a * PI / 180; return P(-q * m_cos(t), q * m_sin(t), y); }; const int n = FAR_() ? 0 : FINE() ? 12 : 5; const Col c = on(K(0.90, 0.90, 0.84), GLOW_), c2 = on(K(0.76, 0.80, 0.74), GLOW_);
+    frame(-632, 757); { const double r = 14.4; auto A = [&](double a, double q, double y) { const double t = a * PI / 180; return P(-q * m_cos(t), q * m_sin(t), y); }; const int n = FINE() ? 12 : 5; const Col c = on(K(0.90, 0.90, 0.84), GLOW_), c2 = on(K(0.76, 0.80, 0.74), GLOW_);
       for (int k = 0; k < n; k++) { const double a = -4 + 76.0 * k / n, b = -4 + 76.0 * (k + 1) / n; const V3 o = A((a + b) / 2, 1, 0) - P(0, 0, 0); for (int q = 0; q < 3; q++) { static const double ya[4] = {6.6, 7.2, 8.0, 8.4}, x[3] = {0.55, 0.45, 0.95}; face(mb, A(a, r + x[q], ya[q]), A(b, r + x[q], ya[q]), A(b, r + x[q], ya[q + 1]), A(a, r + x[q], ya[q + 1]), q == 1 ? c2 : c, o, 2); face(mb, A(a, r - x[q], ya[q]), A(b, r - x[q], ya[q]), A(b, r - x[q], ya[q + 1]), A(a, r - x[q], ya[q + 1]), q == 1 ? c2 : c, o * -1.0, 2); } face(mb, A(a, r - 0.95, 8.4), A(b, r - 0.95, 8.4), A(b, r + 0.95, 8.4), A(a, r + 0.95, 8.4), c, UP); face(mb, A(a, r - 0.55, 6.6), A(b, r - 0.55, 6.6), A(b, r + 0.55, 6.6), A(a, r + 0.55, 6.6), c2, UP * -1.0, 2); face(mb, A(a, r - 0.95, 8.0), A(b, r - 0.95, 8.0), A(b, r + 0.95, 8.0), A(a, r + 0.95, 8.0), c2, UP * -1.0, 2); lights(mb, A(a, r + 0.97, 8.05), A(b, r + 0.97, 8.05), 0.5, o); }
       if (n) { for (int e = 0; e < 2; e++) { const double a = e ? 72 : -4; const V3 o = (A(e ? 90 : -20, 1, 0) - P(0, 0, 0)); face(mb, A(a, r - 0.55, 6.6), A(a, r + 0.55, 6.6), A(a, r + 0.55, 8.4), A(a, r - 0.55, 8.4), c, o, 2); face(mb, A(a, r - 0.95, 8.0), A(a, r + 0.95, 8.0), A(a, r + 0.95, 8.4), A(a, r - 0.95, 8.4), c, o, 2); } for (int k = 0; k < 5; k++) { const V3 f = A(k * 17.0, r, 0) - P(0, 0, 0); column(mb, dot(f, E), dot(f, S), 0.42, 0, 6.6, c); } } }
-    if (!FAR_()) { frame(-632, 757); const int n = 9; for (int k = 0; k < n; k++) { const double a = (-6 + 84.0 * k / n) * PI / 180, b = (-6 + 84.0 * (k + 1) / n) * PI / 180; fence(mb, P(-15.7 * m_cos(a), 15.7 * m_sin(a), 0), P(-15.7 * m_cos(b), 15.7 * m_sin(b), 0), 1.3, K(0.62, 0.14, 0.14), 0.25); } }
+    { frame(-632, 757); const int n = 9; for (int k = 0; k < n; k++) { const double a = (-6 + 84.0 * k / n) * PI / 180, b = (-6 + 84.0 * (k + 1) / n) * PI / 180; fence(mb, P(-15.7 * m_cos(a), 15.7 * m_sin(a), 0), P(-15.7 * m_cos(b), 15.7 * m_sin(b), 0), 1.3, K(0.62, 0.14, 0.14), 0.25); } }
     // the Greyhound's: a temple's front with its name in the gable, a flat roof on white columns over the track
-    frame(-450.5, 681.8); take(-468, -433, 669, 689); { const double L = 16.5, V = 6.2, h = 5.3; box(mb, -L, L, -V, V, h, h + 1.1, W, GREYROOF, true); if (FAR_()) box(mb, -L + 1, L - 1, -V + 1, V - 1, 0, h, scale(WHITE, 0.5), WHITE); else {
+    frame(-450.5, 681.8); take(-468, -433, 669, 689); { const double L = 16.5, V = 6.2, h = 5.3; box(mb, -L, L, -V, V, h, h + 1.1, W, GREYROOF, true); {
           for (int k = 0; k < 8; k++) column(mb, -L + 0.7 + k * (2 * L - 1.4) / 7, -V + 0.6, 0.38, 0, h, W); for (int k = 2; k < 8; k++) column(mb, -L + 0.7 + k * (2 * L - 1.4) / 7, V - 0.6, 0.38, 0, h, W); box(mb, -11.5, 13.0, -4.6, -1.7, -0.2, 2.1, on(K(0.56, 0.54, 0.48), GLOW_), K(0.52, 0.46, 0.36)); face(mb, P(-L + 0.1, -V + 0.1, h - 0.03), P(L - 0.1, -V + 0.1, h - 0.03), P(L - 0.1, V - 0.1, h - 0.03), P(-L + 0.1, V - 0.1, h - 0.03), on(K(0.56, 0.50, 0.40), GLOW_), UP * -1.0, 2);
           for (int e = -1; e <= 1; e += 2) lights(mb, P(-L, e * (V + 0.05), h + 0.1), P(L, e * (V + 0.05), h + 0.1), 0.7, S * (double)e);
           frame(-450.5, 675.6, 180); for (int k = 0; k < 4; k++) column(mb, -4.8 + k * 3.2, 3.2, 0.42, 0, h, W); box(mb, -5.6, 5.6, 0, 3.9, h, h + 1.1, W, W, true); { static const double T[3][2] = {{-6.0, 6.4}, {6.0, 6.4}, {0, 8.5}}; cutout(mb, T, 3, 0, 7.1, 4.1, 0.35, W); face(mb, P(-6.2, 4.3, 6.35), P(0, 4.3, 8.6), P(0, 0, 8.6), P(-6.2, 0, 6.35), K(0.60, 0.60, 0.57), UP - E * 0.4); face(mb, P(6.2, 4.3, 6.35), P(0, 4.3, 8.6), P(0, 0, 8.6), P(6.2, 0, 6.35), K(0.60, 0.60, 0.57), UP + E * 0.4); } word(mb, P(0, 3.96, 5.58), E, S, "GREYHOUND", 0.66, 0.13, on(K(0.12, 0.14, 0.18), 0), 2); lights(mb, P(-6.1, 4.32, 6.4), P(0, 4.32, 8.65), 0.45, S); lights(mb, P(0, 4.32, 8.65), P(6.1, 4.32, 6.4), 0.45, S); pennant(mb, P(0, 1, 8.5), 3.6, 1.8); } }
     // the Blue Streak's: a white wall stepped down to either side, edged in blue, two square piers with blue caps, a round opening under its name (a slide)
-    frame(-414, 580.6); take(-434, -396, 568, 584); if (!FAR_()) { const Col bl = on(K(0.34, 0.58, 0.82), GLOW_), w = on(K(0.90, 0.88, 0.80), GLOW_); const int m = FINE() ? 16 : 8; auto ring = [&](double a, double r) { return P(r * m_cos(a), 0, 3.0 + r * m_sin(a)); };
+    frame(-414, 580.6); take(-434, -396, 568, 584); { const Col bl = on(K(0.34, 0.58, 0.82), GLOW_), w = on(K(0.90, 0.88, 0.80), GLOW_); const int m = FINE() ? 16 : 8; auto ring = [&](double a, double r) { return P(r * m_cos(a), 0, 3.0 + r * m_sin(a)); };
         for (int k = 0; k < m; k++) { const double a = 2 * PI * k / m, b = 2 * PI * (k + 1) / m; auto edge = [&](double q) { const double c = m_cos(q), s = m_sin(q), t = m_min(m_abs(c) > 1e-6 ? 5.4 / m_abs(c) : 1e9, s > 1e-6 ? 3.9 / s : s < -1e-6 ? -3.0 / s : 1e9); return P(t * c, 0, 3.0 + t * s); }; face(mb, ring(a, 2.5), ring(b, 2.5), edge(b), edge(a), w, S, 2); face(mb, ring(a, 2.5) - S * 0.3, ring(b, 2.5) - S * 0.3, edge(b) - S * 0.3, edge(a) - S * 0.3, scale(w, 0.7), S * -1.0); face(mb, ring(a, 2.5), ring(b, 2.5), ring(b, 2.5) - S * 0.3, ring(a, 2.5) - S * 0.3, bl, ring((a + b) / 2, 0) - ring((a + b) / 2, 1), 2); face(mb, ring(a, 2.5) + S * 0.04, ring(b, 2.5) + S * 0.04, ring(b, 2.85) + S * 0.04, ring(a, 2.85) + S * 0.04, bl, S, 2); for (int q = 0; q < 4; q++) { const double cx = q & 1 ? 5.4 : -5.4, cy = q & 2 ? 3.9 : -3.0, ax = m_cos(a), ay = m_sin(a), bx = m_cos(b), by = m_sin(b); if (ax * cy - ay * cx > 1e-6 && cx * by - cy * bx > 1e-6 && ax * cx + ay * cy > 0) { tri(mb, edge(a), P(cx, 0, 3.0 + cy), edge(b), w, S, 2); tri(mb, edge(a) - S * 0.3, P(cx, -0.3, 3.0 + cy), edge(b) - S * 0.3, scale(w, 0.7), S * -1.0); } } if (m_sin((a + b) / 2) > 0.2) face(mb, ring(a, 2.9) + S * 0.05, ring(b, 2.9) + S * 0.05, ring(b, 3.8) + S * 0.05, ring(a, 3.8) + S * 0.05, on(K(0.17, 0.17, 0.28), GLOW_), S, 2); }
         if (FINE()) { static const char* N = "BLUE STREAK"; char q[2] = {0, 0}; for (int k = 0; k < 11; k++) { q[0] = N[k]; if (q[0] == ' ') continue; const double a = PI * 0.84 - PI * 0.68 * k / 10; const V3 r = E * m_cos(a) + UP * m_sin(a), t = E * m_sin(a) - UP * m_cos(a), o = P(0, 0.09, 3.0) + r * 3.08; double gw; const char* g = glyph(q[0], gw); const double z = 0.58 / 6; bool have = false; V3 lp = o; for (; *g; g += (*g == ' ' ? 1 : 2)) { if (*g == ' ') { have = false; continue; } const V3 p = o + t * (((g[0] - 'a') / 2.0 - gw / 2) * z) + r * ((g[1] - 'a') / 2.0 * z); if (have) strip(mb, lp, p, 0.11, S, W, 2); lp = p; have = true; } } }
         for (int e = -1; e <= 1; e += 2) { const double u = e * 6.6; box(mb, u - 1.2, u + 1.2, -1.0, 0.5, -0.2, 7.6, w, w); box(mb, u - 1.7, u + 1.7, -1.5, 1.0, 7.6, 8.1, bl, bl, true); for (int q = 0; q < 3; q++) box(mb, u - 0.65 + q * 0.5, u - 0.35 + q * 0.5, 0.5, 0.75, 0.2, 9.4 + (q == 1 ? 0.5 : 0), W, W); static const double X[4] = {7.8, 10.6, 13.0, 15.0}, HH[3] = {5.4, 4.2, 3.0}; for (int q = 0; q < 3; q++) { const double a = e * X[q], b = e * X[q + 1]; if (e > 0 && q) continue; box(mb, m_min(a, b), m_max(a, b), -0.15, 0.15, -0.2, HH[q], w, bl); plate(mb, m_min(a, b), m_max(a, b), 0.18, HH[q] - 0.25, HH[q], bl, 2); plate(mb, m_min(a, b), m_max(a, b), 0.18, 0, 0.3, bl, 2); lights(mb, P(m_min(a, b), 0.2, HH[q] + 0.06), P(m_max(a, b), 0.2, HH[q] + 0.06), 0.5, S); } lights(mb, P(u - 1.7, 1.02, 7.6), P(u + 1.7, 1.02, 7.6), 0.45, S); }
         lights(mb, P(-5.4, 0.1, 6.98), P(5.4, 0.1, 6.98), 0.5, S); ticket(mb, 10.4, 1.7, K(0.74, 0.16, 0.12), K(0.80, 0.18, 0.14)); }
     // the Comet's: a white wall like a fin with its name down it, a long red hood, a shooting star; the hall of games beside it under its flat arch (a slide)
-    frame(-692, 588.3); take(-712, -666, 574, 592); if (!FAR_()) { const Col w = on(K(0.92, 0.92, 0.92), GLOW_), rd = on(K(0.80, 0.16, 0.16), GLOW_); static const double Fn[7][2] = {{-19, 0}, {-14.5, 0}, {-14.5, 4.0}, {-15.0, 6.2}, {-16.2, 7.6}, {-17.6, 8.3}, {-19, 8.5}}; cutout(mb, Fn, 7, -17.2, 3.5, 0.4, 0.5, w); static const char* N = "COMET"; char q[2] = {0, 0}; for (int k = 0; k < 5; k++) { q[0] = N[k]; word(mb, P(-17.9, 0.46, 6.9 - k * 1.12), E, S, q, 0.85, 0.20, on(K(0.12, 0.16, 0.34), 0), 2); }
+    frame(-692, 588.3); take(-712, -666, 574, 592); { const Col w = on(K(0.92, 0.92, 0.92), GLOW_), rd = on(K(0.80, 0.16, 0.16), GLOW_); static const double Fn[7][2] = {{-19, 0}, {-14.5, 0}, {-14.5, 4.0}, {-15.0, 6.2}, {-16.2, 7.6}, {-17.6, 8.3}, {-19, 8.5}}; cutout(mb, Fn, 7, -17.2, 3.5, 0.4, 0.5, w); static const char* N = "COMET"; char q[2] = {0, 0}; for (int k = 0; k < 5; k++) { q[0] = N[k]; word(mb, P(-17.9, 0.46, 6.9 - k * 1.12), E, S, q, 0.85, 0.20, on(K(0.12, 0.16, 0.34), 0), 2); }
         static const double Bk[6][2] = {{-14.5, 3.6}, {2.5, 3.6}, {2.5, 5.6}, {0, 6.0}, {-8, 5.7}, {-14.5, 5.0}}; cutout(mb, Bk, 6, -6, 4.6, -0.2, 0.3, w); box(mb, -14.5, 2.5, 0.0, 1.9, 2.95, 3.75, rd, rd, true); strip(mb, P(-14.4, 1.93, 3.2), P(2.4, 1.93, 3.2), 0.09, S, rgb(0.98, 0.95, 0.90, 0), 1); strip(mb, P(-14.4, 1.93, 3.5), P(2.4, 1.93, 3.5), 0.09, S, NEON_R, 1); for (int k = 0; k < 5; k++) { const double a = PI / 2 + 2 * PI * k / 5, b = a + 2 * PI * 0.4; tri(mb, P(-12.4, 0.04, 4.6), P(-12.4 + 0.75 * m_cos(a), 0.04, 4.6 + 0.75 * m_sin(a)), P(-12.4 + 0.75 * m_cos(b), 0.04, 4.6 + 0.75 * m_sin(b)), rd, S, 2); } for (int q2 = 0; q2 < 3; q2++) strip(mb, P(-11.6, 0.03, 4.75 - q2 * 0.16), P(-9.0 + q2 * 0.5, 0.03, 5.05 - q2 * 0.16), 0.10, S, on(K(0.24, 0.44, 0.76), GLOW_), 2); for (int k = 0; k < 3; k++) box(mb, -14.2 + k * 8.0, -13.9 + k * 8.0, 0.2, 0.5, -0.2, 3.0, w, w); ticket(mb, -9.0, 2.9, K(0.76, 0.16, 0.14), K(0.80, 0.18, 0.16));
         static const double HW_[9][2] = {{3.0, 3.0}, {25, 3.0}, {25, 4.6}, {22, 5.8}, {18, 6.6}, {14, 6.9}, {10, 6.6}, {6, 5.8}, {3.0, 4.6}}; cutout(mb, HW_, 9, 14, 4.6, 0.3, 0.35, w); house(mb, 3.0, 25, -10, -0.2, 3.0, K(0.80, 0.80, 0.78), GREYROOF, BARREL_V, 3.4, 0); for (int k = 0; k < 4; k++) box(mb, 3.1 + k * 7.2, 3.5 + k * 7.2, -0.1, 0.3, -0.2, 3.0, on(BLUE, GLOW_), BLUE); sign(mb, 14, 0.36, 4.0, 9.5, 1.7, K(0.88, 0.88, 0.88), WHITE, "SKEE BALL", 1.05, 0.2, NEON_R); plate(mb, 3.5, 24.7, -0.12, 0, 2.95, on(K(0.30, 0.24, 0.18), GLOW_), 2); for (int k = 0; k < 7; k++) lights(mb, P(3.4 + k * 3.1, 0.34, 6.0), P(3.4 + (k + 1) * 3.1, 0.34, 6.0), 9, S); }
     // the Silver Flash's: a red lattice pylon, a long hood of yellow and red points, the streamlined engine painted over it (slides)
-    frame(-314, 585.8); take(-326, -302, 566, 589); if (!FAR_()) { const Col sky_ = on(K(0.36, 0.66, 0.82), GLOW_), cr = on(K(0.88, 0.84, 0.72), GLOW_), rd = on(K(0.86, 0.14, 0.22), GLOW_), ye = on(K(0.95, 0.80, 0.12), GLOW_); static const double Bd[6][2] = {{-8.5, 3.9}, {9.5, 3.9}, {9.5, 5.4}, {4, 6.6}, {-3, 7.8}, {-8.5, 8.3}}; cutout(mb, Bd, 6, -1, 5.4, -0.3, 0.3, cr);
+    frame(-314, 585.8); take(-326, -302, 566, 589); { const Col sky_ = on(K(0.36, 0.66, 0.82), GLOW_), cr = on(K(0.88, 0.84, 0.72), GLOW_), rd = on(K(0.86, 0.14, 0.22), GLOW_), ye = on(K(0.95, 0.80, 0.12), GLOW_); static const double Bd[6][2] = {{-8.5, 3.9}, {9.5, 3.9}, {9.5, 5.4}, {4, 6.6}, {-3, 7.8}, {-8.5, 8.3}}; cutout(mb, Bd, 6, -1, 5.4, -0.3, 0.3, cr);
         static const double Lo[9][2] = {{-8.2, 4.4}, {6.8, 4.4}, {5.0, 5.2}, {0.6, 5.6}, {0.4, 7.0}, {-0.6, 7.7}, {-1.8, 7.0}, {-2.2, 5.9}, {-8.2, 5.4}}; for (int k = 0; k < 9; k++) tri(mb, P(-1, -0.26, 5.0), P(Lo[k][0], -0.26, Lo[k][1]), P(Lo[(k + 1) % 9][0], -0.26, Lo[(k + 1) % 9][1]), sky_, S, 2); for (int q = 0; q < 3; q++) plate(mb, -1.5 + q * 0.5, -1.15 + q * 0.5, -0.22, 6.2, 7.0, on(K(0.12, 0.14, 0.18), GLOW_)); word(mb, P(5.0, -0.2, 4.55), E, S, "SILVER FLASH", 0.55, 0.12, on(K(0.10, 0.16, 0.30), 0), 2);
         box(mb, -8.5, 9.5, -0.2, 1.3, 3.0, 3.9, ye, ye, true); for (int k = 0; k < 18; k++) tri(mb, P(-8.5 + k, 1.34, 3.0), P(-7.5 + k, 1.34, 3.0), P(-8.0 + k, 1.34, 3.85), rd, S, 2); lights(mb, P(-8.5, 1.36, 3.98), P(9.5, 1.36, 3.98), 0.5, S);
         for (int e = 0; e < 2; e++) { bar(mb, P(-10.6 + e * 1.9, 0.9, -0.2), P(-10.6 + e * 1.9, 0.9, 10.2), 0.32, rd); } for (int k = 0; k < 6; k++) { bar(mb, P(k % 2 ? -10.6 : -8.7, 0.9, k * 1.7), P(k % 2 ? -8.7 : -10.6, 0.9, (k + 1) * 1.7), 0.20, rd); } box(mb, -10.9, -8.4, 0.6, 1.2, 10.2, 10.6, rd, rd); box(mb, 7.4, 9.3, 0.6, 2.4, -0.2, 2.3, on(K(0.62, 0.64, 0.66), GLOW_), STEEL); for (int q = 0; q < 4; q++) box(mb, 7.0 - q * 0.05, 9.7 + q * 0.05, 0.3, 2.7, 2.3 + q * 0.18, 2.44 + q * 0.18, q % 2 ? on(ORANGE, GLOW_) : on(K(0.62, 0.10, 0.12), GLOW_), RED); plate(mb, 7.8, 8.9, 2.44, 1.05, 2.05, on(K(0.20, 0.19, 0.16), 0)); fence(mb, P(-8.3, 0, 0), P(6.6, 0, 0), 1.2, IRON); }
 }
 void houses(MeshBuilder& mb) {
     const Col W = K(0.86, 0.85, 0.80);
-    if (FAR_()) {      // (the larger roofs only, as plain boxes)
-        static const double B[13][6] = {{-650, -600, 574, 587, 5.4, 0}, {-552, -516, 555, 585, 4.8, 1}, {-395, -345, 570, 578, 4, 2}, {-340, -326, 546, 583, 6.6, 3}, {-417, -381, 603, 620, 7.2, 3}, {-440, -419, 602, 622, 5.6, 3}, {-289, -276, 701, 748, 4.4, 0}, {-414, -400, 745, 772, 5.6, 1}, {-500, -482, 792, 814, 6.4, 3}, {-576, -555, 842, 860, 6.6, 3}, {-558, -455, 849, 890, 8.6, 4}, {-530, -514, 487, 520, 9, 0}, {-263, -241, 463, 531, 5.2, 1}};
-        static const Col R[5] = {rgb(0.70, 0.70, 0.68), rgb(0.24, 0.24, 0.24), rgb(0.80, 0.36, 0.24), rgb(0.46, 0.24, 0.17), rgb(0.40, 0.42, 0.42)}; frame(0, 0); for (int k = 0; k < 13; k++) box(mb, B[k][0], B[k][1], B[k][2], B[k][3], 0, B[k][4], k == 10 ? K(0.30, 0.50, 0.50) : W, R[(int)B[k][5]]); return; }
     // at the midway's west end Hades, a black mouth in a red mountain; north of the midway the Tunnel of Love, the casino, the freak show, the booths, the arcade
-    frame(-726.5, 596, 90); take(-735, -720, 585, 606); if (FAR_()) box(mb, -8, 8, -6, 0, 0, 7, RED, ORANGE); else { static const double Mt[12][2] = {{-8.6, 0}, {8.6, 0}, {8.8, 3.4}, {7.4, 5.6}, {5.2, 5.2}, {3.6, 7.8}, {1.4, 8.8}, {-1.4, 9.0}, {-3.4, 7.6}, {-5.4, 5.8}, {-7.0, 6.2}, {-8.8, 3.2}}; cutout(mb, Mt, 12, 0, 4.0, 0, 0.5, on(K(0.78, 0.24, 0.12), GLOW_)); static const double Md[8][2] = {{-4.2, 0}, {4.2, 0}, {4.4, 2.2}, {3.0, 3.6}, {1.2, 3.2}, {-1.2, 3.2}, {-3.0, 3.6}, {-4.4, 2.2}}; for (int k = 0; k < 8; k++) tri(mb, P(0, 0.05, 1.5), P(Md[k][0], 0.05, Md[k][1]), P(Md[(k + 1) % 8][0], 0.05, Md[(k + 1) % 8][1]), on(K(0.06, 0.04, 0.05), GLOW_), S);
+    frame(-726.5, 596, 90); take(-735, -720, 585, 606); { static const double Mt[12][2] = {{-8.6, 0}, {8.6, 0}, {8.8, 3.4}, {7.4, 5.6}, {5.2, 5.2}, {3.6, 7.8}, {1.4, 8.8}, {-1.4, 9.0}, {-3.4, 7.6}, {-5.4, 5.8}, {-7.0, 6.2}, {-8.8, 3.2}}; cutout(mb, Mt, 12, 0, 4.0, 0, 0.5, on(K(0.78, 0.24, 0.12), GLOW_)); static const double Md[8][2] = {{-4.2, 0}, {4.2, 0}, {4.4, 2.2}, {3.0, 3.6}, {1.2, 3.2}, {-1.2, 3.2}, {-3.0, 3.6}, {-4.4, 2.2}}; for (int k = 0; k < 8; k++) tri(mb, P(0, 0.05, 1.5), P(Md[k][0], 0.05, Md[k][1]), P(Md[(k + 1) % 8][0], 0.05, Md[(k + 1) % 8][1]), on(K(0.06, 0.04, 0.05), GLOW_), S);
         for (int e = -1; e <= 1; e += 2) { tri(mb, P(e * 0.9, 0.06, 6.0), P(e * 3.0, 0.06, 6.9), P(e * 2.4, 0.06, 5.6), on(K(0.95, 0.85, 0.30), GLOW_), S, 1); tri(mb, P(e * 1.0, 0.06, 7.6), P(e * 3.4, 0.06, 8.6), P(e * 2.6, 0.06, 7.3), on(K(0.20, 0.06, 0.06), GLOW_), S, 2); } word(mb, P(0, 0.08, 4.0), E, S, "HADES", 1.15, 0.24, on(K(0.98, 0.86, 0.40), 0), 1); house(mb, -8.2, 8.2, -7.5, -0.5, 4.4, K(0.34, 0.30, 0.28), TAR); }
-    frame(-625, 587.6); house(mb, -25, 25, -13, -1.2, 4.2, W, GREYROOF, GABLE_U, 2.0); if (!FAR_()) { box(mb, -8, 8, -1.2, 0, -0.2, 5.4, on(K(0.90, 0.62, 0.66), GLOW_), WHITE); plate(mb, -5.5, 5.5, 0.04, 0, 2.8, on(K(0.10, 0.08, 0.12), GLOW_)); sign(mb, 0, 0.12, 3.2, 12.5, 1.5, K(0.62, 0.14, 0.26), WHITE, "TUNNEL OF LOVE", 0.9, 0.16, BULB); for (int e = -1; e <= 1; e += 2) { static const double Ht[8][2] = {{0, 5.5}, {1.5, 7.1}, {1.55, 8.0}, {0.95, 8.5}, {0, 7.9}, {-0.95, 8.5}, {-1.55, 8.0}, {-1.5, 7.1}}; double h2[8][2]; for (int k = 0; k < 8; k++) { h2[k][0] = Ht[k][0] + e * 5.2; h2[k][1] = Ht[k][1]; } cutout(mb, h2, 8, e * 5.2, 7.2, -0.3, 0.25, on(K(0.86, 0.14, 0.22), GLOW_)); } windows(mb, -24, -9, -1.16, 1.4, 2.8, 3.0, 1.4, 0); windows(mb, 9, 24, -1.16, 1.4, 2.8, 3.0, 1.4, 0); }
-    frame(-534, 585.4); house(mb, -18, 18, -30, 0, 4.8, K(0.80, 0.79, 0.74), TAR); if (!FAR_()) { for (int k = 0; k < 9; k++) { const double u = -16 + k * 4.0; plate(mb, u - 1.5, u + 1.5, 0.04, 0.6, 3.2, on(K(0.46, 0.36, 0.24), GLOW_), 2); } sign(mb, 0, 0.14, 5.0, 11, 1.7, K(0.16, 0.34, 0.26), WHITE, "CASINO", 1.15, 0.22, BULB, 4.0); for (int k = 0; k < 6; k++) { const Col c = k % 2 ? on(WHITE, GLOW_) : on(K(0.24, 0.50, 0.36), GLOW_); face(mb, P(-18 + k * 6, 0.05, 3.9), P(-12 + k * 6, 0.05, 3.9), P(-12 + k * 6, 2.4, 3.1), P(-18 + k * 6, 2.4, 3.1), c, UP + S, 2); } lights(mb, P(-18, 2.42, 3.05), P(18, 2.42, 3.05), 0.6, S); }
-    if (!FAR_()) { frame(-516, 570.4, 90); windows(mb, -13, 13, 0.05, 1.5, 3.0, 4.3, 1.5, 0); frame(-552, 570.4, -90); windows(mb, -13, 13, 0.05, 1.5, 3.0, 4.3, 1.5, 0); }
+    frame(-625, 587.6); house(mb, -25, 25, -13, -1.2, 4.2, W, GREYROOF, GABLE_U, 2.0); { box(mb, -8, 8, -1.2, 0, -0.2, 5.4, on(K(0.90, 0.62, 0.66), GLOW_), WHITE); plate(mb, -5.5, 5.5, 0.04, 0, 2.8, on(K(0.10, 0.08, 0.12), GLOW_)); sign(mb, 0, 0.12, 3.2, 12.5, 1.5, K(0.62, 0.14, 0.26), WHITE, "TUNNEL OF LOVE", 0.9, 0.16, BULB); for (int e = -1; e <= 1; e += 2) { static const double Ht[8][2] = {{0, 5.5}, {1.5, 7.1}, {1.55, 8.0}, {0.95, 8.5}, {0, 7.9}, {-0.95, 8.5}, {-1.55, 8.0}, {-1.5, 7.1}}; double h2[8][2]; for (int k = 0; k < 8; k++) { h2[k][0] = Ht[k][0] + e * 5.2; h2[k][1] = Ht[k][1]; } cutout(mb, h2, 8, e * 5.2, 7.2, -0.3, 0.25, on(K(0.86, 0.14, 0.22), GLOW_)); } windows(mb, -24, -9, -1.16, 1.4, 2.8, 3.0, 1.4, 0); windows(mb, 9, 24, -1.16, 1.4, 2.8, 3.0, 1.4, 0); }
+    frame(-534, 585.4); house(mb, -18, 18, -30, 0, 4.8, K(0.80, 0.79, 0.74), TAR); { for (int k = 0; k < 9; k++) { const double u = -16 + k * 4.0; plate(mb, u - 1.5, u + 1.5, 0.04, 0.6, 3.2, on(K(0.46, 0.36, 0.24), GLOW_), 2); } sign(mb, 0, 0.14, 5.0, 11, 1.7, K(0.16, 0.34, 0.26), WHITE, "CASINO", 1.15, 0.22, BULB, 4.0); for (int k = 0; k < 6; k++) { const Col c = k % 2 ? on(WHITE, GLOW_) : on(K(0.24, 0.50, 0.36), GLOW_); face(mb, P(-18 + k * 6, 0.05, 3.9), P(-12 + k * 6, 0.05, 3.9), P(-12 + k * 6, 2.4, 3.1), P(-18 + k * 6, 2.4, 3.1), c, UP + S, 2); } lights(mb, P(-18, 2.42, 3.05), P(18, 2.42, 3.05), 0.6, S); }
+    { frame(-516, 570.4, 90); windows(mb, -13, 13, 0.05, 1.5, 3.0, 4.3, 1.5, 0); frame(-552, 570.4, -90); windows(mb, -13, 13, 0.05, 1.5, 3.0, 4.3, 1.5, 0); }
     frame(-566, 542); house(mb, -13, 13, -5, 5, 4.2, K(0.62, 0.34, 0.26), K(0.56, 0.24, 0.17), GABLE_U, 2.6); frame(-551, 553); house(mb, -8, 6, -5, 4, 3.8, W, K(0.66, 0.70, 0.72), GABLE_U, 1.8);
-    frame(-489, 568); take(-499, -479, 558, 578); if (!FAR_()) { deck(mb, 0, 0, 8.4, 0.5, K(0.42, 0.40, 0.34), GREEN, YELLOW); const int n = FINE() ? 18 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, b = 2 * PI * (k + 1) / n; auto R = [&](double q, double r, double y) { return P(r * m_cos(q), r * m_sin(q), y + 0.55 * m_sin(3 * q)); }; const V3 o = H(m_cos((a + b) / 2), m_sin((a + b) / 2)); const Col g = on(K(0.28, 0.52, 0.26), GLOW_), g2 = scale(g, k % 2 ? 0.82 : 1.0); face(mb, R(a, 7.6, 1.2), R(b, 7.6, 1.2), R(b, 7.2, 2.6), R(a, 7.2, 2.6), g2, o, 2); face(mb, R(a, 7.2, 2.6), R(b, 7.2, 2.6), R(b, 5.6, 2.6), R(a, 5.6, 2.6), g2, UP, 2); face(mb, R(a, 5.6, 2.6), R(b, 5.6, 2.6), R(b, 5.2, 1.2), R(a, 5.2, 1.2), g2, o * -1.0, 2); } drum(mb, 0, 0, 1.4, 1.2, 0.5, 3.2, 8, on(YELLOW, GLOW_), 0, 2); globe(mb, P(0, 0, 3.6), 0.4); }
-    frame(-457, 582); house(mb, -13, 13, -11, -1.0, 4.6, K(0.62, 0.58, 0.50), GREYROOF, GABLE_U, 1.6); if (!FAR_()) { static const Col BC[6] = {rgb(0.88, 0.68, 0.22), rgb(0.24, 0.40, 0.64), rgb(0.76, 0.24, 0.18), rgb(0.88, 0.84, 0.70), rgb(0.30, 0.52, 0.36), rgb(0.80, 0.46, 0.20)}; for (int k = 0; k < 6; k++) { const double u = -11.6 + k * 4.64; box(mb, u - 2.1, u + 2.1, -0.3, -0.1, 2.1, 5.6, on(BC[k], GLOW_), WHITE, true); plate(mb, u - 1.8, u + 1.8, -0.06, 2.4, 5.3, on(scale(BC[k], 0.86), GLOW_), 2); if (FINE()) { const Col ink = on(K(0.16, 0.12, 0.12), GLOW_); plate(mb, u - 0.32, u + 0.32, -0.03, 2.9, 4.1, on(BC[(k + 2) % 6], GLOW_), 2); plate(mb, u - 0.22, u + 0.22, -0.03, 4.15, 4.65, on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 1.0, u - 0.36, -0.03, 3.4 + 0.3 * (k % 2), 3.65 + 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u + 0.36, u + 1.0, -0.03, 3.7 - 0.3 * (k % 2), 3.95 - 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 0.3, u - 0.04, -0.03, 2.4, 2.9, ink, 2); plate(mb, u + 0.04, u + 0.3, -0.03, 2.4, 2.9, ink, 2); } } sign(mb, 0, 0.0, 5.8, 15, 1.3, K(0.70, 0.16, 0.12), YELLOW, "PALACE OF WONDERS", 0.82, 0.15, on(K(0.98, 0.88, 0.50), GLOW_)); box(mb, -9, 9, -0.05, 1.8, -0.2, 0.9, on(K(0.24, 0.32, 0.56), GLOW_), K(0.50, 0.42, 0.30)); for (int k = 0; k < 2; k++) ticket(mb, -10.7 + k * 21.4, 1.4, BLUE, K(0.86, 0.66, 0.18)); }
-    { static const char* N[9] = {"HOT DOGS", "RING TOSS", "POP CORN", "DARTS", "FROZEN CUSTARD", "FISH POND", "BASEBALLS", "PHOTOS", "ROOT BEER"}; static const Col A_[4] = {rgb(0.80, 0.20, 0.15), rgb(0.22, 0.36, 0.68), rgb(0.24, 0.50, 0.32), rgb(0.88, 0.62, 0.16)}; double x = -395.5; for (int k = 0; k < 7; k++) { const double w = k == 4 ? 7.6 : 5.6; frame(x + w / 2, 577.5); if (!FAR_()) booth(mb, -w / 2, w / 2, 6.0, 3.0, on(k % 2 ? CREAM : W, GLOW_), A_[k % 4], A_[(k + 1) % 4], N[k], A_[(k + 2) % 4]); x += w + 0.35; } if (FAR_()) { frame(-370, 575); box(mb, -25, 25, -4, 2, 0, 4, scale(RED, 0.8), GREYROOF); } }
-    frame(-589, 583.5); house(mb, -8, 8, -7, 0, 3.4, W, GREYROOF, GABLE_U, 1.4); if (!FAR_()) { windows(mb, -7, 7, 0.05, 1.6, 2.6, 3.2, 1.2, 0); sign(mb, 0, 0.12, 3.0, 4.4, 0.8, K(0.20, 0.34, 0.28), WHITE, "REST ROOMS", 0.42, 0.08, on(WHITE, GLOW_)); }
+    frame(-489, 568); take(-499, -479, 558, 578); { deck(mb, 0, 0, 8.4, 0.5, K(0.42, 0.40, 0.34), GREEN, YELLOW); const int n = FINE() ? 18 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, b = 2 * PI * (k + 1) / n; auto R = [&](double q, double r, double y) { return P(r * m_cos(q), r * m_sin(q), y + 0.55 * m_sin(3 * q)); }; const V3 o = H(m_cos((a + b) / 2), m_sin((a + b) / 2)); const Col g = on(K(0.28, 0.52, 0.26), GLOW_), g2 = scale(g, k % 2 ? 0.82 : 1.0); face(mb, R(a, 7.6, 1.2), R(b, 7.6, 1.2), R(b, 7.2, 2.6), R(a, 7.2, 2.6), g2, o, 2); face(mb, R(a, 7.2, 2.6), R(b, 7.2, 2.6), R(b, 5.6, 2.6), R(a, 5.6, 2.6), g2, UP, 2); face(mb, R(a, 5.6, 2.6), R(b, 5.6, 2.6), R(b, 5.2, 1.2), R(a, 5.2, 1.2), g2, o * -1.0, 2); } drum(mb, 0, 0, 1.4, 1.2, 0.5, 3.2, 8, on(YELLOW, GLOW_), 0, 2); globe(mb, P(0, 0, 3.6), 0.4); }
+    frame(-457, 582); house(mb, -13, 13, -11, -1.0, 4.6, K(0.62, 0.58, 0.50), GREYROOF, GABLE_U, 1.6); { static const Col BC[6] = {rgb(0.88, 0.68, 0.22), rgb(0.24, 0.40, 0.64), rgb(0.76, 0.24, 0.18), rgb(0.88, 0.84, 0.70), rgb(0.30, 0.52, 0.36), rgb(0.80, 0.46, 0.20)}; for (int k = 0; k < 6; k++) { const double u = -11.6 + k * 4.64; box(mb, u - 2.1, u + 2.1, -0.3, -0.1, 2.1, 5.6, on(BC[k], GLOW_), WHITE, true); plate(mb, u - 1.8, u + 1.8, -0.06, 2.4, 5.3, on(scale(BC[k], 0.86), GLOW_), 2); if (FINE()) { const Col ink = on(K(0.16, 0.12, 0.12), GLOW_); plate(mb, u - 0.32, u + 0.32, -0.03, 2.9, 4.1, on(BC[(k + 2) % 6], GLOW_), 2); plate(mb, u - 0.22, u + 0.22, -0.03, 4.15, 4.65, on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 1.0, u - 0.36, -0.03, 3.4 + 0.3 * (k % 2), 3.65 + 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u + 0.36, u + 1.0, -0.03, 3.7 - 0.3 * (k % 2), 3.95 - 0.3 * (k % 2), on(K(0.90, 0.70, 0.56), GLOW_), 2); plate(mb, u - 0.3, u - 0.04, -0.03, 2.4, 2.9, ink, 2); plate(mb, u + 0.04, u + 0.3, -0.03, 2.4, 2.9, ink, 2); } } sign(mb, 0, 0.0, 5.8, 15, 1.3, K(0.70, 0.16, 0.12), YELLOW, "PALACE OF WONDERS", 0.82, 0.15, on(K(0.98, 0.88, 0.50), GLOW_)); box(mb, -9, 9, -0.05, 1.8, -0.2, 0.9, on(K(0.24, 0.32, 0.56), GLOW_), K(0.50, 0.42, 0.30)); for (int k = 0; k < 2; k++) ticket(mb, -10.7 + k * 21.4, 1.4, BLUE, K(0.86, 0.66, 0.18)); }
+    { static const char* N[9] = {"HOT DOGS", "RING TOSS", "POP CORN", "DARTS", "FROZEN CUSTARD", "FISH POND", "BASEBALLS", "PHOTOS", "ROOT BEER"}; static const Col A_[4] = {rgb(0.80, 0.20, 0.15), rgb(0.22, 0.36, 0.68), rgb(0.24, 0.50, 0.32), rgb(0.88, 0.62, 0.16)}; double x = -395.5; for (int k = 0; k < 7; k++) { const double w = k == 4 ? 7.6 : 5.6; frame(x + w / 2, 577.5); booth(mb, -w / 2, w / 2, 6.0, 3.0, on(k % 2 ? CREAM : W, GLOW_), A_[k % 4], A_[(k + 1) % 4], N[k], A_[(k + 2) % 4]); x += w + 0.35; } }
+    frame(-589, 583.5); house(mb, -8, 8, -7, 0, 3.4, W, GREYROOF, GABLE_U, 1.4); { windows(mb, -7, 7, 0.05, 1.6, 2.6, 3.2, 1.2, 0); sign(mb, 0, 0.12, 3.0, 4.4, 0.8, K(0.20, 0.34, 0.28), WHITE, "REST ROOMS", 0.42, 0.08, on(WHITE, GLOW_)); }
     { static const char* N[3] = {"LEMONADE", "TAFFY APPLES", "SNOW CONES"}; for (int k = 0; k < 3; k++) { frame(-574.5 + k * 6.0, 584); booth(mb, -2.8, 2.8, 5, 3.0, on(CREAM, GLOW_), k == 1 ? BLUE : k ? GREEN : RED, k == 1 ? RED : BLUE, N[k], k == 1 ? K(0.62, 0.16, 0.14) : K(0.18, 0.32, 0.56)); } }
     kiosk(mb, -541, 603.5, 180, "COTTON CANDY", RED, K(0.62, 0.15, 0.13)); kiosk(mb, -499, 603, 180, "CRACKER JACK", BLUE, K(0.20, 0.32, 0.60)); kiosk(mb, -453, 598.8, 180, "ICE CREAM", K(0.90, 0.66, 0.70), K(0.60, 0.24, 0.32)); kiosk(mb, -299, 606, 20, "SOUVENIRS", K(0.90, 0.72, 0.16), K(0.24, 0.42, 0.30)); kiosk(mb, -716, 604, 90, "CORN POPS", GREEN, K(0.22, 0.42, 0.28));
     // the arcade: a stepped front in stripes, its name down a pylon (a slide)
-    frame(-333, 583.4); house(mb, -7, 7, -37, -1.4, 5.0, K(0.46, 0.42, 0.44), K(0.52, 0.30, 0.22), BARREL_V, 2.2); if (!FAR_()) { static const Col SC[4] = {rgb(0.44, 0.16, 0.34), rgb(0.86, 0.80, 0.52), rgb(0.18, 0.30, 0.44), rgb(0.86, 0.80, 0.52)}; const int n = 16; for (int k = 0; k < n; k++) { const double a = -7.6 + 15.2 * k / n, b = -7.6 + 15.2 * (k + 1) / n; const double hh = 4.6 + (k < 2 ? 0 : k < 4 ? 0.7 : k < 6 ? 1.4 : k < 11 ? 2.4 : k < 14 ? 1.8 : 1.0); box(mb, a, b, -1.2, 0, 3.0, hh, on(SC[k % 4], GLOW_), SC[k % 4], true); } box(mb, -3.6, -1.9, -0.3, 0.9, 3.0, 9.6, on(K(0.90, 0.86, 0.74), GLOW_), WHITE, true); static const char* T = "ARCADE"; char q[2] = {0, 0}; for (int k = 0; k < 6; k++) { q[0] = T[k]; word(mb, P(-2.75, 0.94, 8.5 - k * 1.02), E, S, q, 0.78, 0.17, on(K(0.78, 0.16, 0.18), 0), 2); } plate(mb, -7.4, 7.4, -1.36, 0, 3.0, on(K(0.26, 0.22, 0.20), GLOW_), 2); strip(mb, P(-7.6, 0.05, 2.98), P(7.6, 0.05, 2.98), 0.12, S, rgb(0.96, 0.96, 0.98, 0), 1); for (int k = 0; k < 4; k++) box(mb, -7.5 + k * 4.9, -7.1 + k * 4.9, -0.5, -0.1, -0.2, 3.0, on(K(0.62, 0.14, 0.12), GLOW_), RED); { const V3 f = P(0, 5, 0) - C0; pool(mb, f.x - 495, f.z + 650, 10, 0.4); } }
+    frame(-333, 583.4); house(mb, -7, 7, -37, -1.4, 5.0, K(0.46, 0.42, 0.44), K(0.52, 0.30, 0.22), BARREL_V, 2.2); { static const Col SC[4] = {rgb(0.44, 0.16, 0.34), rgb(0.86, 0.80, 0.52), rgb(0.18, 0.30, 0.44), rgb(0.86, 0.80, 0.52)}; const int n = 16; for (int k = 0; k < n; k++) { const double a = -7.6 + 15.2 * k / n, b = -7.6 + 15.2 * (k + 1) / n; const double hh = 4.6 + (k < 2 ? 0 : k < 4 ? 0.7 : k < 6 ? 1.4 : k < 11 ? 2.4 : k < 14 ? 1.8 : 1.0); box(mb, a, b, -1.2, 0, 3.0, hh, on(SC[k % 4], GLOW_), SC[k % 4], true); } box(mb, -3.6, -1.9, -0.3, 0.9, 3.0, 9.6, on(K(0.90, 0.86, 0.74), GLOW_), WHITE, true); static const char* T = "ARCADE"; char q[2] = {0, 0}; for (int k = 0; k < 6; k++) { q[0] = T[k]; word(mb, P(-2.75, 0.94, 8.5 - k * 1.02), E, S, q, 0.78, 0.17, on(K(0.78, 0.16, 0.18), 0), 2); } plate(mb, -7.4, 7.4, -1.36, 0, 3.0, on(K(0.26, 0.22, 0.20), GLOW_), 2); strip(mb, P(-7.6, 0.05, 2.98), P(7.6, 0.05, 2.98), 0.12, S, rgb(0.96, 0.96, 0.98, 0), 1); for (int k = 0; k < 4; k++) box(mb, -7.5 + k * 4.9, -7.1 + k * 4.9, -0.5, -0.1, -0.2, 3.0, on(K(0.62, 0.14, 0.12), GLOW_), RED); { const V3 f = P(0, 5, 0) - C0; pool(mb, f.x - 495, f.z + 650, 10, 0.4); } }
     // south of the midway: the Dodgem's hall, the long brown roof beside it, the house at the gate's corner, Spooktown, the washrooms
-    frame(-399, 611.5); house(mb, -18, 18, -8.5, 8.5, 4.6, K(0.72, 0.66, 0.56), K(0.74, 0.62, 0.52), BARREL_U, 3.4); if (!FAR_()) { frame(-399, 602.9, 180); for (int k = 0; k < 6; k++) plate(mb, -17 + k * 5.7, -12.4 + k * 5.7, 0.05, 0.9, 3.4, on(K(0.34, 0.30, 0.26), GLOW_), 2); sign(mb, 0, 0.2, 3.9, 13, 1.6, K(0.20, 0.30, 0.60), WHITE, "DODGEM", 1.1, 0.22, on(K(0.98, 0.86, 0.36), GLOW_), 4); }
+    frame(-399, 611.5); house(mb, -18, 18, -8.5, 8.5, 4.6, K(0.72, 0.66, 0.56), K(0.74, 0.62, 0.52), BARREL_U, 3.4); { frame(-399, 602.9, 180); for (int k = 0; k < 6; k++) plate(mb, -17 + k * 5.7, -12.4 + k * 5.7, 0.05, 0.9, 3.4, on(K(0.34, 0.30, 0.26), GLOW_), 2); sign(mb, 0, 0.2, 3.9, 13, 1.6, K(0.20, 0.30, 0.60), WHITE, "DODGEM", 1.1, 0.22, on(K(0.98, 0.86, 0.36), GLOW_), 4); }
     frame(-429.5, 612); house(mb, -10.5, 10.5, -10, 10, 4.2, K(0.60, 0.54, 0.46), K(0.40, 0.30, 0.25), GABLE_U, 2.6);
-    frame(-260, 658.6, 34.7); house(mb, -28, 28, -4.6, 4.6, 4.2, W, TAR, BARREL_U, 2.0); if (!FAR_()) { frame(-260, 658.6, 214.7); windows(mb, -27, 27, 4.64, 1.6, 2.9, 4.0, 1.6, 0); }
-    frame(-282.5, 724.5); house(mb, -6.5, 6.5, -23, 23, 4.4, W, GREYROOF); if (!FAR_()) { frame(-289, 724.5, -90); for (int k = 0; k < 7; k++) { const double u = -21 + k * 7.0; plate(mb, u - 1.6, u + 1.6, 0.05, 0.4, 3.2, on(k % 2 ? K(0.16, 0.16, 0.26) : K(0.36, 0.52, 0.30), GLOW_), 2); if (FINE()) { for (int j = 0; j < 6; j++) { const double a = PI * j / 6, b = PI * (j + 1) / 6; tri(mb, P(u, 0.08, 1.8), P(u + 0.75 * m_cos(a), 0.08, 1.9 + 0.95 * m_sin(a)), P(u + 0.75 * m_cos(b), 0.08, 1.9 + 0.95 * m_sin(b)), on(K(0.92, 0.92, 0.88), GLOW_), S, 2); } plate(mb, u - 0.75, u + 0.75, 0.08, 1.0, 1.9, on(K(0.92, 0.92, 0.88), GLOW_), 2); for (int e = -1; e <= 1; e += 2) plate(mb, u + e * 0.3 - 0.12, u + e * 0.3 + 0.12, 0.11, 2.05, 2.4, on(K(0.08, 0.08, 0.10), GLOW_)); } } sign(mb, 0, 0.22, 4.4, 15, 1.7, K(0.14, 0.14, 0.24), K(0.50, 0.70, 0.36), "SPOOKTOWN", 1.15, 0.22, on(K(0.62, 0.92, 0.46), GLOW_)); }
+    frame(-260, 658.6, 34.7); house(mb, -28, 28, -4.6, 4.6, 4.2, W, TAR, BARREL_U, 2.0); { frame(-260, 658.6, 214.7); windows(mb, -27, 27, 4.64, 1.6, 2.9, 4.0, 1.6, 0); }
+    frame(-282.5, 724.5); house(mb, -6.5, 6.5, -23, 23, 4.4, W, GREYROOF); { frame(-289, 724.5, -90); for (int k = 0; k < 7; k++) { const double u = -21 + k * 7.0; plate(mb, u - 1.6, u + 1.6, 0.05, 0.4, 3.2, on(k % 2 ? K(0.16, 0.16, 0.26) : K(0.36, 0.52, 0.30), GLOW_), 2); if (FINE()) { for (int j = 0; j < 6; j++) { const double a = PI * j / 6, b = PI * (j + 1) / 6; tri(mb, P(u, 0.08, 1.8), P(u + 0.75 * m_cos(a), 0.08, 1.9 + 0.95 * m_sin(a)), P(u + 0.75 * m_cos(b), 0.08, 1.9 + 0.95 * m_sin(b)), on(K(0.92, 0.92, 0.88), GLOW_), S, 2); } plate(mb, u - 0.75, u + 0.75, 0.08, 1.0, 1.9, on(K(0.92, 0.92, 0.88), GLOW_), 2); for (int e = -1; e <= 1; e += 2) plate(mb, u + e * 0.3 - 0.12, u + e * 0.3 + 0.12, 0.11, 2.05, 2.4, on(K(0.08, 0.08, 0.10), GLOW_)); } } sign(mb, 0, 0.22, 4.4, 15, 1.7, K(0.14, 0.14, 0.24), K(0.50, 0.70, 0.36), "SPOOKTOWN", 1.15, 0.22, on(K(0.62, 0.92, 0.46), GLOW_)); }
     frame(-284, 768, 0); house(mb, -4, 4, -3, 3, 3.0, W, GREYROOF); frame(-286, 782, 8); house(mb, -6, 6, -4.5, 4.5, 3.6, W, TAR, BARREL_U, 1.8);
     // between the Greyhound and the tower: two long sheds with barrel roofs; the penny arcade; the black shed inside the Bobs' south turn; the house in the groves' corner
-    frame(-407, 758.5); house(mb, -7, 7, -13.5, 13.5, 4.0, W, K(0.22, 0.22, 0.24), BARREL_V, 2.4); frame(-491, 803, 0); house(mb, -9, 9, -11, 11, 4.4, K(0.70, 0.60, 0.42), K(0.42, 0.18, 0.13), GABLE_V, 3.4); if (!FAR_()) { frame(-482, 803, 90); plate(mb, -9.5, 9.5, 0.05, 0.6, 3.2, on(K(0.40, 0.32, 0.22), GLOW_), 2); sign(mb, 0, 0.2, 3.5, 13, 1.3, K(0.66, 0.16, 0.12), YELLOW, "PENNY ARCADE", 0.82, 0.16, BULB); }
+    frame(-407, 758.5); house(mb, -7, 7, -13.5, 13.5, 4.0, W, K(0.22, 0.22, 0.24), BARREL_V, 2.4); frame(-491, 803, 0); house(mb, -9, 9, -11, 11, 4.4, K(0.70, 0.60, 0.42), K(0.42, 0.18, 0.13), GABLE_V, 3.4); { frame(-482, 803, 90); plate(mb, -9.5, 9.5, 0.05, 0.6, 3.2, on(K(0.40, 0.32, 0.22), GLOW_), 2); sign(mb, 0, 0.2, 3.5, 13, 1.3, K(0.66, 0.16, 0.12), YELLOW, "PENNY ARCADE", 0.82, 0.16, BULB); }
     frame(-531, 806, 12); house(mb, -9, 9, -5, 5, 3.6, K(0.40, 0.36, 0.32), K(0.20, 0.20, 0.22), GABLE_U, 2.0); frame(-559, 676); house(mb, -7, 7, -8, 8, 4.6, W, K(0.70, 0.26, 0.16), GABLE_U, 2.8); frame(-552, 706); house(mb, -6, 6, -3.5, 3.5, 4.2, W, K(0.72, 0.28, 0.18), GABLE_U, 2.2);
     frame(-565.5, 851, 0); house(mb, -10, 10, -9, 9, 4.6, K(0.72, 0.70, 0.64), K(0.46, 0.19, 0.14), BARREL_V, 3.0);
     // the band stand at the picnic ground's edge: a shell open to the west
-    frame(-541, 650, 180); take(-549, -533, 642, 658); { const int a = FINE() ? 8 : 4, b = FINE() ? 4 : 2; const Col sh = on(K(0.88, 0.86, 0.78), GLOW_); if (!FAR_()) for (int i = 0; i < a; i++) for (int j = 0; j < b; j++) { auto Q = [&](int p, int q) { const double t = PI * p / a - PI / 2, f = PI / 2 * q / b; return P(-6.4 * m_cos(t) * m_cos(f) + 1.0, 6.4 * m_sin(t) * m_cos(f), 1.0 + 6.4 * m_sin(f)); }; face(mb, Q(i, j), Q(i + 1, j), Q(i + 1, j + 1), Q(i, j + 1), sh, P(1, 0, 1) - (Q(i, j) + Q(i + 1, j + 1)) * 0.5, 2); } box(mb, -5.4, 4.6, -6.4, 6.4, -0.2, 1.0, on(K(0.52, 0.50, 0.44), GLOW_), K(0.48, 0.42, 0.32)); }
+    frame(-541, 650, 180); take(-549, -533, 642, 658); { const int a = FINE() ? 8 : 4, b = FINE() ? 4 : 2; const Col sh = on(K(0.88, 0.86, 0.78), GLOW_); for (int i = 0; i < a; i++) for (int j = 0; j < b; j++) { auto Q = [&](int p, int q) { const double t = PI * p / a - PI / 2, f = PI / 2 * q / b; return P(-6.4 * m_cos(t) * m_cos(f) + 1.0, 6.4 * m_sin(t) * m_cos(f), 1.0 + 6.4 * m_sin(f)); }; face(mb, Q(i, j), Q(i + 1, j), Q(i + 1, j + 1), Q(i, j + 1), sh, P(1, 0, 1) - (Q(i, j) + Q(i + 1, j + 1)) * 0.5, 2); } box(mb, -5.4, 4.6, -6.4, 6.4, -0.2, 1.0, on(K(0.52, 0.50, 0.44), GLOW_), K(0.48, 0.42, 0.32)); }
     // the park's office, a white frame house of two storeys by the way to the small grove; the shed and the garage by the lots
-    frame(-522, 503.5, 0); house(mb, -7.5, 7.5, -17, 17, 6.6, W, K(0.62, 0.62, 0.60), HIP, 3.4, 0.7); if (!FAR_()) { frame(-514.5, 503.5, 90); for (int f = 0; f < 2; f++) windows(mb, -16, 16, 0.05, 1.1 + f * 3.1, 2.7 + f * 3.1, 3.6, 1.2, f ? 140 : 60); frame(-529.5, 503.5, -90); for (int f = 0; f < 2; f++) windows(mb, -16, 16, 0.05, 1.1 + f * 3.1, 2.7 + f * 3.1, 3.6, 1.2, f ? 150 : 70); frame(-522, 520.5); for (int f = 0; f < 2; f++) windows(mb, -7, 7, 0.05, 1.1 + f * 3.1, 2.7 + f * 3.1, 3.4, 1.2, 80); }
+    frame(-522, 503.5, 0); house(mb, -7.5, 7.5, -17, 17, 6.6, W, K(0.62, 0.62, 0.60), HIP, 3.4, 0.7); { frame(-514.5, 503.5, 90); for (int f = 0; f < 2; f++) windows(mb, -16, 16, 0.05, 1.1 + f * 3.1, 2.7 + f * 3.1, 3.6, 1.2, f ? 140 : 60); frame(-529.5, 503.5, -90); for (int f = 0; f < 2; f++) windows(mb, -16, 16, 0.05, 1.1 + f * 3.1, 2.7 + f * 3.1, 3.6, 1.2, f ? 150 : 70); frame(-522, 520.5); for (int f = 0; f < 2; f++) windows(mb, -7, 7, 0.05, 1.1 + f * 3.1, 2.7 + f * 3.1, 3.4, 1.2, 80); }
     frame(-446, 460, 0); house(mb, -15.5, 15.5, -8, 8, 3.6, K(0.62, 0.62, 0.60), K(0.50, 0.50, 0.50), BARREL_U, 2.0); frame(-251, 497); house(mb, -12, 10, -34, 34, 5.2, K(0.60, 0.44, 0.34), TAR);
     // the roller rink on Belmont Avenue: a great shed of blue-green sheet metal, its front stepped, a tall sign with a round one under it (slides of 1967; it was new after the war)
     frame(-507, 870); { const Col T = K(0.30, 0.50, 0.50), T2 = K(0.26, 0.44, 0.45); house(mb, -20, 51, -21, 19.5, 6.4, T, K(0.40, 0.42, 0.42), BARREL_U, 3.2, 0.3); house(mb, -51, -20, -19, 19.5, 4.6, T2, GREYROOF); static const double X[6] = {-52, -20, -2, 16, 44, 52}, HH[5] = {5.2, 7.0, 8.8, 10.6, 8.8}; for (int k = 0; k < 5; k++) { box(mb, X[k], X[k + 1], 19.5, 20.1, -0.2, HH[k], T, K(0.40, 0.40, 0.38)); }
-      if (!FAR_()) { windows(mb, -50, -21, 20.14, 2.0, 3.3, 3.6, 2.2, 0); windows(mb, -18, 15, 20.14, 2.2, 3.4, 6.0, 1.6, 0); box(mb, 23, 39, 20.1, 22.8, 3.2, 3.9, on(K(0.52, 0.44, 0.40), GLOW_), GREYROOF, true); plate(mb, 25, 37, 20.16, 0, 2.8, on(K(0.44, 0.32, 0.20), GLOW_), 2); lights(mb, P(23, 22.84, 3.55), P(39, 22.84, 3.55), 0.5, S); for (int k = 0; k < 5; k++) box(mb, 25.2 + k * 2.9, 25.4 + k * 2.9, 20.1, 20.3, 0, 2.8, on(K(0.34, 0.16, 0.12), GLOW_), RED);
+      { windows(mb, -50, -21, 20.14, 2.0, 3.3, 3.6, 2.2, 0); windows(mb, -18, 15, 20.14, 2.2, 3.4, 6.0, 1.6, 0); box(mb, 23, 39, 20.1, 22.8, 3.2, 3.9, on(K(0.52, 0.44, 0.40), GLOW_), GREYROOF, true); plate(mb, 25, 37, 20.16, 0, 2.8, on(K(0.44, 0.32, 0.20), GLOW_), 2); lights(mb, P(23, 22.84, 3.55), P(39, 22.84, 3.55), 0.5, S); for (int k = 0; k < 5; k++) box(mb, 25.2 + k * 2.9, 25.4 + k * 2.9, 20.1, 20.3, 0, 2.8, on(K(0.34, 0.16, 0.12), GLOW_), RED);
           box(mb, 30.2, 31.8, 20.1, 20.8, 6.4, 17.0, on(K(0.20, 0.17, 0.32), GLOW_), K(0.70, 0.66, 0.50), true); static const char* N = "RIVERVIEW"; char q[2] = {0, 0}; for (int f = 0; f < 2; f++) for (int k = 0; k < 9; k++) { q[0] = N[k]; if (f) continue; word(mb, P(31, 20.86, 16.0 - k * 0.96), E, S, q, 0.74, 0.17, on(K(0.92, 0.94, 0.90), 0), 2); } for (int e = -1; e <= 1; e += 2) lights(mb, P(31 + e * 0.78, 20.84, 6.5), P(31 + e * 0.78, 20.84, 16.9), 0.45, S); const int m = FINE() ? 20 : 8; for (int k = 0; k < m; k++) { const double a = 2 * PI * k / m, b = 2 * PI * (k + 1) / m; tri(mb, P(31, 21.0, 5.4), P(31 + 2.1 * m_cos(a), 21.0, 5.4 + 2.1 * m_sin(a)), P(31 + 2.1 * m_cos(b), 21.0, 5.4 + 2.1 * m_sin(b)), on(K(0.18, 0.18, 0.42), GLOW_), S, 2); face(mb, P(31 + 2.1 * m_cos(a), 21.0, 5.4 + 2.1 * m_sin(a)), P(31 + 2.1 * m_cos(b), 21.0, 5.4 + 2.1 * m_sin(b)), P(31 + 2.1 * m_cos(b), 20.2, 5.4 + 2.1 * m_sin(b)), P(31 + 2.1 * m_cos(a), 20.2, 5.4 + 2.1 * m_sin(a)), on(K(0.60, 0.58, 0.46), GLOW_), H(m_cos(a), 0) + UP * m_sin(a), 2); lights(mb, P(31 + 2.0 * m_cos(a), 21.03, 5.4 + 2.0 * m_sin(a)), P(31 + 2.0 * m_cos(b), 21.03, 5.4 + 2.0 * m_sin(b)), 9, S); } word(mb, P(31, 21.06, 5.95), E, S, "ROLLER", 0.62, 0.12, BULB); word(mb, P(31, 21.06, 4.6), E, S, "RINK", 0.95, 0.19, NEON_R, 1, 3); } }
 }
 // The lagoon with its low wall, and the miniature railroad about it: a third of a mile, its engine and five cars standing by the midway end [the 1950 map; the course ESTIMATED]
 const P2 RAILS[] = {{-318, 684}, {-317, 748}, {-322, 756.5f}, {-332, 759}, {-352, 758.5f}, {-359, 751}, {-361, 725}, {-362, 700}, {-366, 681}, {-375, 668}, {-376.5f, 645}, {-372, 633}, {-362, 629}, {-353, 635}, {-347, 650}, {-339, 667}, {-327, 675}, {-318, 684}};
 void lagoon(MeshBuilder& mb) {
-    face(mb, G(-350, 689, 0.30), G(-326, 689, 0.30), G(-326, 744, 0.30), G(-350, 744, 0.30), WATER, UP); take(-353, -323, 686, 747); if (FAR_()) return; const Col cc = K(0.60, 0.59, 0.53); frame(-338, 716.5);
+    face(mb, G(-350, 689, 0.30), G(-326, 689, 0.30), G(-326, 744, 0.30), G(-350, 744, 0.30), WATER, UP); take(-353, -323, 686, 747); const Col cc = K(0.60, 0.59, 0.53); frame(-338, 716.5);
     box(mb, -12.4, 12.4, -27.9, -27.5, -0.2, 0.55, cc, cc); box(mb, -12.4, 12.4, 27.5, 27.9, -0.2, 0.55, cc, cc); box(mb, -12.4, -12, -27.5, 27.5, -0.2, 0.55, cc, cc); box(mb, 12, 12.4, -27.5, 27.5, -0.2, 0.55, cc, cc);
     P2 rr[70]; int nr = 0; { const P2 m = {(RAILS[0].x + RAILS[1].x) / 2, (RAILS[0].z + RAILS[1].z) / 2}; rr[nr++] = m;      // its corners rounded, for right beside it: from the middle of the train's straight round to it again
         for (int j = 1; j <= 17; j++) { const P2 p = RAILS[j - 1], q = RAILS[j % 17], r = RAILS[j % 17 + 1]; const double la = m_sqrt((p.x - q.x) * (p.x - q.x) + (p.z - q.z) * (p.z - q.z)), lb = m_sqrt((r.x - q.x) * (r.x - q.x) + (r.z - q.z) * (r.z - q.z)), d = m_min(la, lb) * 0.45;
@@ -1201,28 +1219,26 @@ void lagoon(MeshBuilder& mb) {
 // surface of 2022: roofs 17.7 to 21 m, the clock tower 33 m, the stack 46 m]; the bleachers by the running track
 void school(MeshBuilder& mb) {
     frame(-430, 243); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); take(-514, -342, 150, 340);
-    if (FAR_()) { static const double B[7][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {59.5, 66.5, 8, 15, 33}}; for (int k = 0; k < 7; k++) box(mb, B[k][0], B[k][1], B[k][2], B[k][3], 0, B[k][4], b, rf); drum(mb, 0.5, 83, 2.1, 1.6, 0, 46, 4, K(0.60, 0.42, 0.32)); return; }
     static const double R[11][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {-82, -56, 55, 79, 17.8}, {59, 87, 55, 79, 17.8}};
-    for (int k = 0; k < 11; k++) { const double u0 = R[k][0] + k * 0.013, u1 = R[k][1] - k * 0.013, v0 = R[k][2] + k * 0.011, v1 = R[k][3] - k * 0.011, h = R[k][4]; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); if (FAR_()) continue; box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
+    for (int k = 0; k < 11; k++) { const double u0 = R[k][0] + k * 0.013, u1 = R[k][1] - k * 0.013, v0 = R[k][2] + k * 0.011, v1 = R[k][3] - k * 0.011, h = R[k][4]; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
         for (int f = 0; f < 4; f++) { const double lu = u1 - u0, lv = v1 - v0, w = f % 2 ? lv : lu; const double um = (u0 + u1) / 2, vm = (v0 + v1) / 2; static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + (f == 1 ? u1 : f == 3 ? u0 : um), z = 243 + (f == 0 ? v1 : f == 2 ? v0 : vm); frame(x, z, DG[f]); if (w < 6) continue;
             const int fl = 4; for (int q = 0; q < fl; q++) { const double y0 = 1.6 + q * 4.1; plate(mb, -w / 2 + 1.2, w / 2 - 1.2, 0.06, y0, y0 + 2.4, on(K(0.17, 0.18, 0.19), 255)); } if (FINE()) { const int n = (int)(w / 4.2); for (int q = 1; q < n; q++) { const double u = -w / 2 + w * q / n; plate(mb, u - 0.75, u + 0.75, 0.10, 1.2, 17.0 < h - 1.6 ? 17.0 : h - 1.6, b); } } }
         frame(-430, 243); }
     box(mb, 59.5, 66.5, 8, 15, -0.3, 29.5, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); face(mb, P(60.2, 8.7, 32.6), P(65.8, 8.7, 32.6), P(63, 11.5, 36.0), P(63, 11.5, 36.0), K(0.34, 0.44, 0.40), UP - S); tri(mb, P(60.2, 14.3, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.34, 0.44, 0.40), UP + S); tri(mb, P(60.2, 8.7, 32.6), P(60.2, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP - E); tri(mb, P(65.8, 8.7, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP + E);
-    if (!FAR_()) for (int f = 0; f < 4; f++) { static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + 63 + (f == 1 ? 3.5 : f == 3 ? -3.5 : 0), z = 243 + 11.5 + (f == 0 ? 3.5 : f == 2 ? -3.5 : 0); frame(x, z, DG[f]); const int n = FINE() ? 14 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, c = 2 * PI * (k + 1) / n; tri(mb, P(0, 0.08, 26.6), P(1.5 * m_cos(a), 0.08, 26.6 + 1.5 * m_sin(a)), P(1.5 * m_cos(c), 0.08, 26.6 + 1.5 * m_sin(c)), on(K(0.90, 0.88, 0.78), GLOW_), S, 2); } strip(mb, P(0, 0.12, 26.6), P(0.05, 0.12, 27.7), 0.16, S, IRON); strip(mb, P(0, 0.12, 26.6), P(-0.75, 0.12, 26.3), 0.18, S, IRON); }
-    frame(-430, 243); box(mb, -20, 22, 63, 95, -0.3, 9.5, b, rf); drum(mb, 0.5, 83, 2.1, 1.5, 9.4, 46, FAR_() ? 5 : FINE() ? 12 : 7, K(0.60, 0.42, 0.32)); if (!FAR_()) { disc(mb, 0.5, 83, 0, 1.5, 46, 7, DARK);
+    for (int f = 0; f < 4; f++) { static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + 63 + (f == 1 ? 3.5 : f == 3 ? -3.5 : 0), z = 243 + 11.5 + (f == 0 ? 3.5 : f == 2 ? -3.5 : 0); frame(x, z, DG[f]); const int n = FINE() ? 14 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, c = 2 * PI * (k + 1) / n; tri(mb, P(0, 0.08, 26.6), P(1.5 * m_cos(a), 0.08, 26.6 + 1.5 * m_sin(a)), P(1.5 * m_cos(c), 0.08, 26.6 + 1.5 * m_sin(c)), on(K(0.90, 0.88, 0.78), GLOW_), S, 2); } strip(mb, P(0, 0.12, 26.6), P(0.05, 0.12, 27.7), 0.16, S, IRON); strip(mb, P(0, 0.12, 26.6), P(-0.75, 0.12, 26.3), 0.18, S, IRON); }
+    frame(-430, 243); box(mb, -20, 22, 63, 95, -0.3, 9.5, b, rf); drum(mb, 0.5, 83, 2.1, 1.5, 9.4, 46, FINE() ? 12 : 7, K(0.60, 0.42, 0.32)); { disc(mb, 0.5, 83, 0, 1.5, 46, 7, DARK);
         box(mb, -20.12, 22.12, 62.88, 95.12, 8.1, 8.5, lime, lime, true); const Col gl = K(0.17, 0.18, 0.19); windows(mb, -20, 22, 95.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430 + 22, 243 + 79, 90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430 - 20, 243 + 79, -90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430, 243); }
-    if (FAR_()) return; for (int e = 0; e < 2; e++) { frame(e ? -540.5 : -617.5, 265, e ? 90 : -90); for (int q = 0; q < 5; q++) { face(mb, P(-38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75 - 0.45, 0.5 + q * 0.42), P(-38, -q * 0.75 - 0.45, 0.5 + q * 0.42), K(0.58, 0.52, 0.42), UP); if (FINE()) for (int k = 0; k < 9; k++) strip(mb, P(-37 + k * 9.25, -q * 0.75 - 0.2, 0), P(-37 + k * 9.25, -q * 0.75 - 0.2, 0.5 + q * 0.42), 0.12, S, K(0.40, 0.36, 0.30)); } }
+    for (int e = 0; e < 2; e++) { frame(e ? -540.5 : -617.5, 265, e ? 90 : -90); for (int q = 0; q < 5; q++) { face(mb, P(-38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75 - 0.45, 0.5 + q * 0.42), P(-38, -q * 0.75 - 0.45, 0.5 + q * 0.42), K(0.58, 0.52, 0.42), UP); if (FINE()) for (int k = 0; k < 9; k++) strip(mb, P(-37 + k * 9.25, -q * 0.75 - 0.2, 0), P(-37 + k * 9.25, -q * 0.75 - 0.2, 0.5 + q * 0.42), 0.12, S, K(0.40, 0.36, 0.30)); } }
 }
-void planting(MeshBuilder& mb) {
-    if (FAR_()) { static const double L[11][5] = {{-762, 385, 30, 62, 13}, {-700, 440, 40, 44, 14}, {-690, 350, 48, 40, 13}, {-640, 545, 46, 18, 12}, {-565, 488, 36, 36, 12}, {-455, 636, 48, 20, 14}, {-590, 662, 40, 20, 14}, {-348, 650, 24, 30, 11}, {-306, 716, 8, 44, 10}, {-368, 728, 8, 40, 10}, {-500, 735, 14, 40, 11}}; for (int k = 0; k < 11; k++) lump(mb, L[k][0], L[k][1], L[k][2], L[k][3], L[k][4], k * 13 + 5); return; }
+void planting(MeshBuilder& mb, int k) {      // (in three goes: a tree looks at every one planted before it)
     // the groves: as the air photographs show them, thick between the river road and the school's field, about the small grove, and in the park's own middle
-    grove(mb, -790, -632, 296, 496, 140, 11, 11, 16, 9.0, 0.85); grove(mb, -606, -526, 426, 550, 34, 23, 10, 15, 9, 0.6); grove(mb, -692, -558, 508, 572, 36, 31, 10, 15, 9, 0.7); grove(mb, -515, -480, 604, 668, 16, 41, 11, 16, 8.5, 0.5); grove(mb, -468, -395, 622, 656, 28, 43, 11, 16, 8.0, 0.7);
-    grove(mb, -650, -532, 638, 700, 36, 53, 11, 16, 9.0, 0.5); grove(mb, -372, -322, 605, 684, 22, 61, 9, 14, 7.5, 0.5); grove(mb, -325, -303, 684, 758, 16, 67, 8, 11, 6.5, 0.2); grove(mb, -378, -353, 684, 750, 12, 71, 8, 11, 6.5, 0.2);
+    if (k == 0) { grove(mb, -790, -632, 296, 496, 140, 11, 11, 16, 9.0, 0.85); return; }
+    if (k == 1) { grove(mb, -606, -526, 426, 550, 34, 23, 10, 15, 9, 0.6); grove(mb, -692, -558, 508, 572, 36, 31, 10, 15, 9, 0.7); grove(mb, -515, -480, 604, 668, 16, 41, 11, 16, 8.5, 0.5); grove(mb, -468, -395, 622, 656, 28, 43, 11, 16, 8.0, 0.7);
+    grove(mb, -650, -532, 638, 700, 36, 53, 11, 16, 9.0, 0.5); grove(mb, -372, -322, 605, 684, 22, 61, 9, 14, 7.5, 0.5); grove(mb, -325, -303, 684, 758, 16, 67, 8, 11, 6.5, 0.2); grove(mb, -378, -353, 684, 750, 12, 71, 8, 11, 6.5, 0.2); return; }
     grove(mb, -520, -478, 694, 834, 16, 79, 9, 14, 8.5, 0.2); grove(mb, -600, -536, 716, 830, 9, 83, 8, 12, 9, 0.2); grove(mb, -790, -735, 520, 610, 8, 89, 9, 13, 8, 0.2); grove(mb, -660, -560, 800, 880, 8, 97, 9, 13, 8, 0.2); grove(mb, -455, -345, 482, 556, 7, 101, 8, 12, 10, 0.2); grove(mb, -300, -232, 500, 640, 6, 103, 8, 11, 9, 0.2); grove(mb, -420, -395, 700, 830, 8, 107, 8, 12, 8, 0.2); grove(mb, -522, -340, 116, 148, 10, 109, 8, 11, 12, 0); grove(mb, -336, -244, 150, 420, 9, 113, 8, 12, 16, 0);
-    for (int k = 0; k < 40; k++) table(mb, -640 + 100 * hash2(k, 201), 642 + 46 * hash2(k, 202), 180 * hash2(k, 203)); for (int k = 0; k < 40; k++) table(mb, -770 + 130 * hash2(k, 211), 310 + 180 * hash2(k, 212), 180 * hash2(k, 213));
+    for (int i = 0; i < 40; i++) { table(mb, -640 + 100 * hash2(i, 201), 642 + 46 * hash2(i, 202), 180 * hash2(i, 203)); table(mb, -770 + 130 * hash2(i, 211), 310 + 180 * hash2(i, 212), 180 * hash2(i, 213)); }
 }
 void walks(MeshBuilder& mb) {
-    if (FAR_()) { static const double L[3][5] = {{-710, 584, -575, 588, 4.4}, {-552, 585.6, -400, 581, 5}, {-396, 578, -304, 585, 4.6}}; for (int k = 0; k < 3; k++) strip(mb, G(L[k][0], L[k][1], L[k][4]), G(L[k][2], L[k][3], L[k][4]), 0.9, V3{0, 0, 1}, BULB, 1); }      // (from kilometres off after dark: the fronts' lights as a few lines)
     // the lamps, along the midway first
     static const double M[17][3] = {{-706, 601.5, 90}, {-684, 602.5, 90}, {-660, 602.5, 90}, {-636, 602.5, 90}, {-612, 602.5, 90}, {-588, 601.5, 90}, {-566, 600.5, 90}, {-545, 600, 90}, {-524, 599.8, 90}, {-502, 599.6, 90}, {-486, 588.5, 90}, {-464, 597.5, 90}, {-443, 595, 90}, {-421, 593.8, 90}, {-396, 593, 90}, {-374, 592.6, 90}, {-352, 593.4, 90}}; for (int k = 0; k < 17; k++) dish(mb, M[k][0], M[k][1], M[k][2]);
     static const double Q[28][3] = {{-322, 596, 60}, {-296, 594, 20}, {-270, 595, 0}, {-250, 600, -20}, {-272, 638, 160}, {-250, 634, 180}, {-292, 646, 170}, {-303.5, 672, 0}, {-303.5, 700, 0}, {-302, 732, 0}, {-304, 760, 0}, {-352, 770.5, 90}, {-376, 764, 120}, {-378.5, 720, 0}, {-380.5, 690, 0}, {-392, 673, 45}, {-424, 665, 90}, {-466.5, 622, 0}, {-482, 640, 0}, {-479.5, 720, 0}, {-478, 748, 0}, {-476, 792, 0}, {-514, 612, 0}, {-512.5, 660, 0}, {-512, 720, 0}, {-650.5, 748, 150}, {-672, 712, 150}, {-694, 666, 150}}; for (int k = 0; k < 28; k++) dish(mb, Q[k][0], Q[k][1], Q[k][2]);
@@ -1236,15 +1252,164 @@ void walks(MeshBuilder& mb) {
     { static const double X[9] = {-708, -664, -620, -583, -528, -470, -436, -366, -344}; for (int k = 0; k < 9; k++) { double zc = 0; for (int i = 0; i + 1 < 8; i++) if (X[k] >= MIDWAY[i].x && X[k] <= MIDWAY[i + 1].x) zc = MIDWAY[i].z + (MIDWAY[i + 1].z - MIDWAY[i].z) * (X[k] - MIDWAY[i].x) / (MIDWAY[i + 1].x - MIDWAY[i].x); const double za = zc - 7.4, zb_ = zc + 7.4; const int m = FINE() ? 12 : 4; V3 p0 = {0, 0, 0};
         for (int e = 0; e < 2; e++) stick(mb, G(X[k], e ? zb_ : za, -0.2), G(X[k], e ? zb_ : za, 6.6), 0.14, K(0.62, 0.14, 0.11)); for (int i = 0; i <= m; i++) { const double f = (double)i / m, s = 2 * f - 1; const V3 p = G(X[k], za + (zb_ - za) * f, 5.2 + 1.3 * s * s); if (i) { strip(mb, p0, p, FINE() ? 0.03 : 0.12, V3{1, 0, 0}, FINE() ? IRON : BULB, FINE() ? 0 : 1); if (FINE()) bulb(mb, (p0 + p) * 0.5 - UP * 0.1, 0.10); } p0 = p; } } }
     // flags on the Comet's high turn (a slide)
-    if (!FAR_()) { static const double F[6][3] = {{-723, 566, 17.2}, {-723.6, 574, 17.3}, {-728, 583.5, 16.8}, {-735, 586.3, 16.3}, {-742, 582, 15.4}, {-746.5, 573.5, 14}}; for (int k = 0; k < 6; k++) pennant(mb, G(F[k][0], F[k][1], F[k][2]), 4.6, 1.8); }
+    { static const double F[6][3] = {{-723, 566, 17.2}, {-723.6, 574, 17.3}, {-728, 583.5, 16.8}, {-735, 586.3, 16.3}, {-742, 582, 15.4}, {-746.5, 573.5, 14}}; for (int k = 0; k < 6; k++) pennant(mb, G(F[k][0], F[k][1], F[k][2]), 4.6, 1.8); }
     // the lawn within the gate, a round bed in the paving
-    frame(-266, 618); take(-279, -253, 605, 632); { const int n = FAR_() ? 6 : FINE() ? 24 : 10; if (!FAR_()) { disc(mb, 0, 0, 0, 11.2, 0.26, n, K(0.34, 0.46, 0.22)); for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, b = 2 * PI * (k + 1) / n; const V3 o = H(m_cos(a), m_sin(a)); face(mb, P(11.2 * m_cos(a), 11.2 * m_sin(a), 0), P(11.2 * m_cos(b), 11.2 * m_sin(b), 0), P(11.2 * m_cos(b), 11.2 * m_sin(b), 0.3), P(11.2 * m_cos(a), 11.2 * m_sin(a), 0.3), K(0.62, 0.61, 0.56), o); if (FINE()) { face(mb, P(7.4 * m_cos(a), 7.4 * m_sin(a), 0.32), P(7.4 * m_cos(b), 7.4 * m_sin(b), 0.32), P(8.6 * m_cos(b), 8.6 * m_sin(b), 0.32), P(8.6 * m_cos(a), 8.6 * m_sin(a), 0.32), k % 2 ? K(0.80, 0.22, 0.20) : K(0.92, 0.80, 0.30), UP); face(mb, P(2.0 * m_cos(a), 2.0 * m_sin(a), 0.32), P(2.0 * m_cos(b), 2.0 * m_sin(b), 0.32), P(3.4 * m_cos(b), 3.4 * m_sin(b), 0.32), P(3.4 * m_cos(a), 3.4 * m_sin(a), 0.32), k % 2 ? K(0.86, 0.60, 0.72) : K(0.90, 0.88, 0.80), UP); } } drum(mb, 0, 0, 1.1, 0.8, 0.26, 1.0, 8, K(0.70, 0.68, 0.62)); stick(mb, P(0, 0, 1.0), P(0, 0, 11.5), 0.12, WHITE); for (int e = 0; e < 2; e++) { const V3 t = P(0, 0, 11.4), w = V3{0.93, -0.06, 0.36}, o = V3{0.36, 0, -0.93} * (e ? 0.01 : -0.01); for (int q = 0; q < 7; q++) { const double y0 = -q * 0.2, x0 = q < 4 ? 1.1 : 0; face(mb, t + o + w * x0 + UP * y0, t + o + w * 2.7 + UP * y0, t + o + w * 2.7 + UP * (y0 - 0.2), t + o + w * x0 + UP * (y0 - 0.2), q % 2 ? WHITE : K(0.70, 0.13, 0.14), o); } face(mb, t + o, t + o + w * 1.1, t + o + w * 1.1 - UP * 0.8, t + o - UP * 0.8, K(0.12, 0.17, 0.38), o); } } }
+    frame(-266, 618); take(-279, -253, 605, 632); { const int n = FINE() ? 24 : 10; { disc(mb, 0, 0, 0, 11.2, 0.26, n, K(0.34, 0.46, 0.22)); for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, b = 2 * PI * (k + 1) / n; const V3 o = H(m_cos(a), m_sin(a)); face(mb, P(11.2 * m_cos(a), 11.2 * m_sin(a), 0), P(11.2 * m_cos(b), 11.2 * m_sin(b), 0), P(11.2 * m_cos(b), 11.2 * m_sin(b), 0.3), P(11.2 * m_cos(a), 11.2 * m_sin(a), 0.3), K(0.62, 0.61, 0.56), o); if (FINE()) { face(mb, P(7.4 * m_cos(a), 7.4 * m_sin(a), 0.32), P(7.4 * m_cos(b), 7.4 * m_sin(b), 0.32), P(8.6 * m_cos(b), 8.6 * m_sin(b), 0.32), P(8.6 * m_cos(a), 8.6 * m_sin(a), 0.32), k % 2 ? K(0.80, 0.22, 0.20) : K(0.92, 0.80, 0.30), UP); face(mb, P(2.0 * m_cos(a), 2.0 * m_sin(a), 0.32), P(2.0 * m_cos(b), 2.0 * m_sin(b), 0.32), P(3.4 * m_cos(b), 3.4 * m_sin(b), 0.32), P(3.4 * m_cos(a), 3.4 * m_sin(a), 0.32), k % 2 ? K(0.86, 0.60, 0.72) : K(0.90, 0.88, 0.80), UP); } } drum(mb, 0, 0, 1.1, 0.8, 0.26, 1.0, 8, K(0.70, 0.68, 0.62)); stick(mb, P(0, 0, 1.0), P(0, 0, 11.5), 0.12, WHITE); for (int e = 0; e < 2; e++) { const V3 t = P(0, 0, 11.4), w = V3{0.93, -0.06, 0.36}, o = V3{0.36, 0, -0.93} * (e ? 0.01 : -0.01); for (int q = 0; q < 7; q++) { const double y0 = -q * 0.2, x0 = q < 4 ? 1.1 : 0; face(mb, t + o + w * x0 + UP * y0, t + o + w * 2.7 + UP * y0, t + o + w * 2.7 + UP * (y0 - 0.2), t + o + w * x0 + UP * (y0 - 0.2), q % 2 ? WHITE : K(0.70, 0.13, 0.14), o); } face(mb, t + o, t + o + w * 1.1, t + o + w * 1.1 - UP * 0.8, t + o - UP * 0.8, K(0.12, 0.17, 0.38), o); } } }
     { static const double PL[10][3] = {{-292, 600, 15}, {-262, 604, 12}, {-240, 604, 9}, {-300, 660, 11}, {-244, 624, 9}, {-370, 577, 9}, {-385, 577, 9}, {-355, 577, 9}, {-534, 590, 12}, {-690, 592, 13}}; for (int k = 0; k < 10; k++) pool(mb, PL[k][0], PL[k][1] + (k > 4 && k < 8 ? 6 : 0), PL[k][2], 0.36); for (int k = 0; k < 13; k++) { const double x = -708 + k * 31.5; pool(mb, x, 591.5 - (x > -560 ? (x + 560) * 0.027 : 0), 15, 0.34); } }      // (and the light of the fronts on the walk before them)
+}
+
+// ============================================================================================================================
+// The park from farther off than its near form is drawn
+// ============================================================================================================================
+// What of it stands up over the roofs and trees about it, and nothing else: no ground, no walk, no water, no low house, no tree. All of it stands on the wide plain (FY), each thing just where the near form has it and in the same
+// tones, so that where that one takes over only what is low and the ground come in. It is drawn as far as its top is over the horizon, by the rule of every landmark (src/sim.cpp, sim_landmark_far)
+void far_off(MeshBuilder& mb) {
+    coasters(mb);
+    const Col W = on(WHITE, GLOW_), R = on(K(0.80, 0.25, 0.13), GLOW_), RF = K(0.79, 0.33, 0.19); const double q2 = 1.4142;
+    // the gate's two towers under their skirts and onions, the arch between them with its cupola
+    frame(-233.5, 615, 90.7);
+    for (int e = -1; e <= 1; e += 2) { const double u = e * 6.7; box(mb, u - 1.92, u + 1.92, -1.92, 1.92, FY, 9.0, scale(W, 0.94), R); drum(mb, u, 0, 3.15 * q2, 1.7 * q2, 9.0, 9.95, 4, R, PI / 4); box(mb, u - 1.62, u + 1.62, -1.62, 1.62, 9.8, 11.65, W, R); drum(mb, u, 0, 2.55 * q2, 1.45 * q2, 11.65, 12.35, 4, R, PI / 4); drum(mb, u, 0, 1.35, 1.55, 12.35, 13.4, 6, R); drum(mb, u, 0, 1.55, 0, 13.4, 15.75, 6, R); }
+    box(mb, -4.85, 4.85, -1, 1, 5.7, 9.0, W, R, true); for (int f = -1; f <= 1; f += 2) face(mb, P(-4.6, f * 2.1, 8.95), P(4.6, f * 2.1, 8.95), P(4.6, 0, 10.2), P(-4.6, 0, 10.2), R, UP + S * (f * 0.6), 2); box(mb, -0.95, 0.95, -0.95, 0.95, 9.6, 11.1, W, R); drum(mb, 0, 0, 1.3, 0, 11.1, 13.2, 6, R);
+    // the castle's towers and domes, the genie's head
+    { frame(CASTLE_X, CASTLE_Z, 180); const Col ST = on(K(0.94, 0.78, 0.63), GLOW_), ST2 = on(K(0.94, 0.88, 0.76), GLOW_), BL = on(K(0.70, 0.80, 0.90), GLOW_), RD = on(K(0.82, 0.20, 0.14), GLOW_);
+      drum(mb, -29, -1, 4.7, 4.5, FY, 9.5, 6, ST2); drum(mb, -29, -1, 3.0, 2.9, 9.3, 13.9, 6, ST); drum(mb, -29, -1, 1.7, 1.6, 13.7, 15.8, 6, ST2); drum(mb, -29, -1, 2.0, 0, 15.7, 18.6, 6, RD);
+      drum(mb, -15, -2, 4.4, 4.2, FY, 9.9, 6, W); drum(mb, -15, -2, 3.3, 4.2, 9.8, 11.6, 6, RD); drum(mb, -15, -2, 4.2, 0, 11.6, 15.6, 6, RD); drum(mb, 9.5, -3.5, 2.7, 2.6, FY, 9.7, 6, BL); drum(mb, 9.5, -3.5, 2.8, 0, 9.7, 13.3, 6, RD);
+      box(mb, 22.5, 32.5, -10, 2.6, FY, 7.6, ST, GREYROOF); drum(mb, 27.6, -3.6, 3.3, 3.1, 7.5, 13.7, 6, ST); drum(mb, 27.6, -3.6, 1.95, 1.85, 13.6, 16.2, 6, ST); drum(mb, 27.6, -3.6, 2.2, 0, 16.1, 19.1, 6, RD);
+      box(mb, -2.6, 3.8, 0.6, 2.1, FY, 8.6, on(K(0.50, 0.36, 0.30), GLOW_), BL); box(mb, -2.7, 3.9, 0.6, 2.1, 8.6, 12.0, on(K(0.90, 0.71, 0.57), GLOW_), BL); box(mb, -2.2, 3.4, 0.6, 2.1, 12.0, 14.4, on(K(0.42, 0.55, 0.78), GLOW_), BL); }
+    // the carousel's house: its great roof, the drum on it, the cupola
+    { frame(-667, 684, 31); const double A = 16.5; const Col Y = on(K(0.94, 0.78, 0.13), GLOW_), AQ = K(0.55, 0.75, 0.75);
+      box(mb, -A, A, -A, A, FY, 5.4, on(scale(Y, 0.62), GLOW_), RF); drum(mb, 0, 0, (A + 0.95) * q2, 7.0 * q2, 5.4, 9.35, 4, RF, PI / 4); drum(mb, 0, 0, 9.7, 9.7, 7.6, 9.9, 8, AQ, PI / 8); drum(mb, 0, 0, 10.85, 2.2, 9.85, 12.1, 8, RF, PI / 8); drum(mb, 0, 0, 2.2, 2.4, 11.8, 14.3, 6, Y); drum(mb, 0, 0, 2.4, 0, 14.3, 17.4, 6, K(0.80, 0.30, 0.20)); }
+    // the Strat-O-Stat: its red tower, the six arms of its head
+    { frame(-677, 657, 20); const Col R1 = on(K(0.78, 0.22, 0.12), GLOW_), R2 = on(K(0.66, 0.17, 0.10), GLOW_); auto leg = [&](int k, double y) { const double r = 2.7 - 1.75 * m_clamp(y / 16.0, 0, 1); return P((k & 1 ? 1 : -1) * r, (k & 2 ? 1 : -1) * r, y); };
+      for (int k = 0; k < 4; k++) { strip(mb, leg(k, 0) - UP * 0.75, leg(k, 16), 0.42, k == 1 || k == 2 ? S + E : S - E, R1, 2); strip(mb, leg(k, 5), leg(k, 16), 0.15, leg(k, 5) - P(0, 0, 5), BULB, 1); } box(mb, -1.1, 1.1, -1.1, 1.1, 15.4, 21.1, R2, R1, true); for (int k = 0; k < 6; k++) { const V3 d = H(m_cos(PI / 3 * k), m_sin(PI / 3 * k)); strip(mb, P(0, 0, 20.5), P(0, 0, 20.5) + d * 6.2, 0.45, UP, R1, 2); strip(mb, P(0, 0, 22.4), P(0, 0, 20.5) + d * 6.2, 0.20, cross(d, UP), R1, 2); } }
+    // the Shoot-the-Chutes: its slope down to where it is no higher than a house, the tower on its open frame
+    { frame(-707, 627, 4); const Col W1 = on(K(0.88, 0.87, 0.82), GLOW_), W2 = on(K(0.76, 0.75, 0.70), GLOW_), RD = on(K(0.76, 0.24, 0.16), GLOW_); static const double U[5] = {3.5, 18, 32, 44, 53}; auto y = [](double u) { return 17.0 * (1 - (u - 3.5) / 66.5 * 1.09); };
+      for (int k = 0; k < 4; k++) { const double a = U[k], b = U[k + 1], ya = y(a), yb = y(b); face(mb, P(a, -3.5, ya), P(b, -3.5, yb), P(b, 3.5, yb), P(a, 3.5, ya), W1, UP, 2); for (int e = -1; e <= 1; e += 2) { strip(mb, P(a, e * 3.5, ya + 0.2), P(b, e * 3.5, yb + 0.2), 1.1, S, W1, 2); veil(mb, P(a, e * 3.3, FY), P(b, e * 3.3, FY), P(b, e * 3.3, yb), P(a, e * 3.3, ya), W1, 0.22, S * (double)e); } } strip(mb, P(6, 0, y(6) + 1.7), P(38, 0, y(38) + 1.7), 0.16, S, BULB, 1);
+      auto c4 = [&](int k, double yy, double g = 0) { return P(k == 0 || k == 3 ? -4.5 - g : 3.5 + g, k < 2 ? -4 - g : 4 + g, yy); };
+      for (int k = 0; k < 4; k++) { const int j = (k + 1) % 4; const V3 o = (c4(k, 0) + c4(j, 0)) * 0.5 - P(-0.5, 0, 0); strip(mb, c4(k, FY), c4(k, 20.6), 0.5, k % 2 ? S + E : S - E, W1, 2); veil(mb, c4(k, FY), c4(j, FY), c4(j, 17), c4(k, 17), W2, 0.24, o); veil(mb, c4(k, 17), c4(j, 17), c4(j, 20.6), c4(k, 20.6), on(K(0.50, 0.70, 0.72), GLOW_), 0.36, o); face(mb, c4(k, 21.95, 0.95), c4(j, 21.95, 0.95), P(-0.5, 0, 23.6), P(-0.5, 0, 23.6), RD, o + UP * 1.5, 2); }
+      box(mb, -5.0, 3.6, -4.5, 4.5, 16.5, 17.05, W1, W2, true); box(mb, -5.45, 4.45, -4.95, 4.95, 20.6, 21.95, on(K(0.62, 0.52, 0.44), GLOW_), RD, true); drum(mb, -0.5, 0, 1.25, 1.1, 23.0, 25.7, 6, on(K(0.92, 0.80, 0.52), GLOW_), 0, 1); drum(mb, -0.5, 0, 1.3, 0, 25.7, 29.0, 6, on(K(0.90, 0.86, 0.76), GLOW_)); }
+    // the high part of the Flying Turns: the trough's two sides, the timber under it
+    { Vec<Smp> c; course(FTURNS, NFT, 5.0, c); const Col out = K(0.84, 0.83, 0.78); const double g0 = C0.y; for (int i = 0; i < c.n; i++) { const V3 a = c[i].p, b = c[(i + 1) % c.n].p, r = c[i].r * 1.6, s = c[(i + 1) % c.n].r * 1.6; if (m_max(a.y, b.y) - g0 < 5.6) continue; face(mb, a - r + UP * 0.9, b - s + UP * 0.9, b + s + UP * 0.9, a + r + UP * 0.9, K(0.46, 0.42, 0.37), UP); for (int e = -1; e <= 1; e += 2) { strip(mb, a + r * (double)e + UP * 0.85, b + s * (double)e + UP * 0.85, 1.5, c[i].r, out); veil(mb, V3{a.x + e * r.x, g0 + FY, a.z + e * r.z}, V3{b.x + e * s.x, g0 + FY, b.z + e * s.z}, b + s * (double)e, a + r * (double)e, out, 0.10, r * (double)e); } } c.release(); }
+    // the round pavilion within the gate, its two tiers of red roof
+    { frame(-311, 621.5); const Col r2 = K(0.80, 0.34, 0.19); drum(mb, 0, 0, 15.8, 15.8, FY, 4.5, 8, on(K(0.42, 0.34, 0.26), GLOW_)); drum(mb, 0, 0, 16.8, 9.2, 4.5, 7.7, 8, r2); drum(mb, 0, 0, 9.0, 9.0, 7.6, 8.9, 8, on(K(0.90, 0.82, 0.56), GLOW_)); drum(mb, 0, 0, 10.2, 0, 8.8, 12.4, 8, r2); }
+    // the two great wheels, standing; the sign of the roller rink
+    for (int k = 0; k < 2; k++) { wheel_frame(k); wheel_stand(mb, WHEEL_HUB, WHEEL_COL, FY); wheel_rim(mb, WHEEL_R, WHEEL_HUB, 12, WHEEL_COL); for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_HUB + WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[k * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
+    frame(-507, 870); box(mb, 30.2, 31.8, 20.1, 20.8, FY, 17.0, on(K(0.26, 0.23, 0.36), GLOW_), K(0.70, 0.66, 0.50));
+    // the school's ranges and its clock tower, their brick and their windows in one tone; its power house's stack
+    { frame(-430, 243); const Col b = K(0.44, 0.245, 0.17), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); static const double B[10][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-82, -37, 55, 79, 18.1}, {40, 87, 55, 79, 18.1}, {59.5, 66.5, 8, 15, 29.5}};
+      for (int k = 0; k < 10; k++) box(mb, B[k][0], B[k][1], B[k][2], B[k][3], FY, B[k][4], k == 9 ? K(0.50, 0.28, 0.20) : b, rf); box(mb, -56, -37, 19, 55, FY, 18.4, b, rf); box(mb, 40, 59, 19, 55, FY, 18.4, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); drum(mb, 63, 11.5, 4.0, 0, 32.6, 36, 4, K(0.35, 0.45, 0.41), PI / 4); drum(mb, 0.5, 83, 2.15, 1.5, FY, 46, 6, K(0.60, 0.42, 0.32)); }
+}
+
+// ============================================================================================================================
+// What moves: the tower's six parachutes; the carousel; the two wheels by the plaza
+// ============================================================================================================================
+// Each thing that moves is a mesh made about its own middle and drawn wherever the day and the clock have it (skyline.h, SkyPart): nothing is kept between two frames, and what the simulator's clock does, they do. They run while the
+// park is open, from the middle of May to the middle of September, from 9 in the morning to midnight [ASSUMED: the days and the hours]; a round that would not be over by midnight is not begun, and every round ends as it began, so
+// that for the rest of the time each stands as it did before the first.
+const int SEASON[2] = {135, 258}; const double HOURS[2] = {9 * 3600.0, 24 * 3600.0};      // (15 May, 15 September)
+double into_round(int day, double clock, double first, double round) {      // how far a ride is into a round, which takes `round` seconds, the first of them begun `first` after the opening; -1: it stands still
+    const double t = clock - HOURS[0] - first; if (day < SEASON[0] || day > SEASON[1] || t < 0) return -1;
+    const double k = m_floor(t / round); return HOURS[0] + first + (k + 1) * round > HOURS[1] ? -1 : t - k * round;
+}
+double eased(double f) { f = m_clamp(f, 0, 1); return f * f * (3 - 2 * f); }
+double run_up(double t, double T, double ramp) { t = m_clamp(t, 0, T); const double v = 1 / (T - ramp); return t < ramp ? v * t * t / (2 * ramp) : t > T - ramp ? 1 - v * (T - t) * (T - t) / (2 * ramp) : v * (t - ramp / 2); }      // the share done at t of a way that takes T, coming up to its speed within `ramp` and slowing down over as long
+
+// ---- The parachutes ----
+// Cream cloth on five corners [slides and a night photograph of the 1950s], a seat for two far below. Hoisted, it hangs from its crown by the cable, drawn up to a point like a tent; let go it falls as a low round dome, its five
+// corners running down their guide wires; and on the ground it stays open, a round white cap over the seat [all six stand so on the air view of about 1962]. The five-armed spider that holds the crown stays aloft when it lets go and
+// comes down after it [slides show it hanging there alone]. Coney Island's, by the same maker, took just under a minute up its 250 feet and 11 to 15 seconds down: so 1.2 and 5 metres a second here. The pause at the top, how long the
+// riders take to change and how the six fall out of step are ASSUMED.
+const Col CLOTH = on(K(0.91, 0.88, 0.78), GLOW_), CORD = K(0.20, 0.18, 0.16);
+const double TENT_TOP = 8.9, DOME_TOP = 6.8, RIM = 4.5, SEAT_Y = 2.45;                // the crown and the corners over the seat's hanger, that over the ground when the seat is down
+const double LOW_TOP = 5.4, LOW_RIM = 3.7, HIGH_TOP = ARM_Y - 1.3;                    // the crown and the corners over the ground at rest; the crown at the top
+void canopy(MeshBuilder& mb, bool dome) {
+    static const double TR[5] = {0.10, 0.42, 1.05, 1.80, 2.55}, TC[5] = {0, 0.10, 0.35, 0.75, 0.95}, TY[5] = {8.9, 8.0, 6.85, 5.75, 5.05}, TD[5] = {0, 0, 0, 0.15, 0.55};      // each ring's radius and height midway between two corners, how much farther out and lower it is at a corner
+    static const double DR[5] = {0.25, 1.40, 2.45, 3.05, 3.25}, DC[5] = {0, 0, 0.08, 0.20, 0.25}, DY[5] = {6.8, 6.62, 6.10, 5.40, 4.98}, DD[5] = {0, 0, 0, 0.12, 0.48};
+    const int n = FINE() ? 20 : 10;
+    auto V = [&](int k, int i, double in) { const double a = 2 * PI * k / n, q = 0.5 + 0.5 * m_cos(5 * a), w = i == 4 ? q * q : q, r = dome ? DR[i] + DC[i] * w : TR[i] + TC[i] * w; return P((r - in) * m_cos(a), (r - in) * m_sin(a), (dome ? DY[i] - DD[i] * w : TY[i] - TD[i] * w) - in); };
+    auto cloth = [&](V3 a, V3 b, V3 c, V3 d, Col col, V3 w) { V3 q = cross(c - a, d - b); q = normalize(q) * (dot(q, w) < 0 ? -2.0 : 2.0); const u32 i = mb.vert(a, q, col); mb.vert(b, q, col); mb.vert(c, q, col); mb.vert(d, q, col); mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3); };      // (a piece of it, always folded the one way, so that its two sides lie one over the other)
+    for (int k = 0; k < n; k++) { const double m = 2 * PI * (k + 0.5) / n; const V3 o = H(m_cos(m), m_sin(m)); const Col c = scale(CLOTH, (k * 5 / n) % 2 ? 0.95 : 1.0);
+        tri(mb, V(k, 0, 0), V(k + 1, 0, 0), P(0, 0, (dome ? DY[0] : TY[0]) + 0.03), c, UP);
+        for (int i = 0; i < 4; i++) for (int l = 0; l < (FINE() ? 2 : 1); l++) { const V3 w = o + UP * (dome && i < 2 ? 3.0 : 0.6); const double in = l * 0.05; const Col cl = l ? scale(c, 0.74) : c; V3 a = V(k, i, in), b = V(k + 1, i, in), d = V(k + 1, i + 1, in), e = V(k, i + 1, in);      // (its outside, and in the fine one its inside, which the daylight comes through to)
+            const bool c0 = k % 4 == 0, c1 = k % 4 == 3; if (!FINE() || i < 3 || !(c0 || c1)) { cloth(a, b, d, e, cl, w); continue; }
+            if (c1) { V3 t = a; a = b; b = t; t = d; d = e; e = t; } const V3 p = mix(e, d, 0.5), q = mix(e, a, 0.45); tri(mb, a, b, q, cl, w, 2); tri(mb, b, d, p, cl, w, 2); tri(mb, b, p, q, cl, w, 2); tri(mb, e, p, q, CORD, w); } }      // (a corner, e, has a dark patch sewn on)
+    if (!FINE()) return;
+    for (int k = 0; k < 5; k++) { const double a = 2 * PI * k / 5; const V3 d = H(m_cos(a), m_sin(a)), e = V(k * 4, 4, 0); strip(mb, e, e + d * 0.42 + UP * 0.06, 0.07, UP, CORD); bulb(mb, e + d * 0.46 + UP * 0.06, 0.10, IRON); strip(mb, e, P(0, d.z > -0.01 ? 0.62 : -0.62, -0.35), 0.028, cross(UP, d), CORD); }      // a strap from each to its wire, a cord to the seat's posts
+    if (!dome) drum(mb, 0, 0, 0.17, 0.06, 8.82, 9.25, 5, IRON);
+}
+void chute_seat(MeshBuilder& mb) {      // a red bench for two between its padded posts; it looks out from the tower
+    box(mb, -0.26, 0.26, -0.60, 0.60, -1.84, -1.74, on(RED, GLOW_), RED, true); box(mb, -0.34, -0.26, -0.60, 0.60, -1.74, -1.12, on(RED, GLOW_), RED, true); for (int e = -1; e <= 1; e += 2) { bar(mb, P(0, e * 0.64, -1.95), P(0, e * 0.64, -0.35), 0.09, on(K(0.20, 0.17, 0.16), GLOW_)); strip(mb, P(0.1, e * 0.5, -1.8), P(0.52, e * 0.5, -2.2), 0.05, S, IRON); }
+    strip(mb, P(0.52, -0.55, -2.2), P(0.52, 0.55, -2.2), 0.08, UP, IRON); strip(mb, P(0.30, -0.64, -1.35), P(0.30, 0.64, -1.35), 0.06, E, IRON); strip(mb, P(0, -0.64, -0.40), P(0, 0.64, -0.40), 0.06, E, IRON);
+}
+enum { TENT, DOME, TENT_FAR, DOME_FAR, SEAT, SPIDER, CABLE, TOWER_MESHES };
+int put(SkyPart* out, int n, int mesh, double size, V3 o, V3 x, V3 y, V3 z) { out[n] = {mesh, size, o, x, y, z}; return n + 1; }
+// how far parachute j is into its round; -1: it stands on the ground until the park opens. They go up a sixth of a round apart, one arm's after the other's, each some seconds later or sooner than the last time, as its riders were quick to change
+double chute_round(int day, double clock, int j) {
+    static const double SLOT[6] = {0, 34, 68, 51, 85, 17}; const double t = clock - HOURS[0], round = 102, whole = 84; if (day < SEASON[0] || day > SEASON[1]) return -1;
+    for (int n = (int)m_floor((t - SLOT[j]) / round), k = 0; n >= 0 && k < 2; n--, k++) { const double s = SLOT[j] + n * round + 10 * hash2(n * 7 + 3, j); if (t >= s) return HOURS[0] + s + whole > HOURS[1] ? -1 : t - s; }
+    return -1;
+}
+int chutes_at(int day, double clock, V3 eye, SkyPart* out) {
+    const double lift = HIGH_TOP - LOW_TOP, up = lift / 1.2 + 1.5, held = up + 2.5, high = HIGH_TOP - TENT_TOP - SEAT_Y, vt = 5.0, tau = vt / 9.8, soft = (high - 1) / vt + tau; int n = 0;      // (seconds into a round: at the top; let go. Then of the fall: a metre up, into the springs at its foot)
+    frame(TOWER_X, TOWER_Z, ARM_DEG);
+    for (int j = 0; j < 6; j++) {
+        const Station s = station(j); const double t = chute_round(day, clock, j), T = t - held;
+        double top = LOW_TOP, rim = LOW_RIM, seat = SEAT_Y, hook = LOW_TOP; bool dome = true;      // the crown's, the corners', the seat's hanger's and the cable's end's height over the ground
+        if (t >= 0 && T < 0) { dome = false; hook = top = LOW_TOP + lift * run_up(t, up, 1.5); seat = m_max(SEAT_Y, top - TENT_TOP); const double f = m_clamp((top - LOW_TOP) / (TENT_TOP + SEAT_Y - LOW_TOP), 0, 1); rim = LOW_RIM + (seat + RIM - LOW_RIM) * f; }      // (the crown is drawn up first, and the seat goes when the cords are taut)
+        else if (T >= 0) {      // it falls: at first as anything falls, then as fast as its cloth lets it
+            seat = SEAT_Y + (T < soft ? high - vt * (T - tau * (1 - m_exp(-T / tau))) : m_exp(-5 * (T - soft))); const double sink = eased((T - soft - 0.6) / 2.4); dome = T > 0.35;
+            top = seat + (dome ? DOME_TOP : TENT_TOP + (DOME_TOP - TENT_TOP) * T / 0.35); rim = seat + RIM; top += (LOW_TOP - top) * sink; rim += (LOW_RIM - rim) * sink; hook = m_max(top, HIGH_TOP - lift * run_up(T - soft - 2.5, lift / 3 + 1, 1));
+        }
+        const double away = length(s.at + UP * top - eye); const bool near = away < 110; const double k = (top - rim) / ((dome ? DOME_TOP : TENT_TOP) - RIM);
+        n = put(out, n, (dome ? DOME : TENT) + (near ? 0 : 2), 6.0, s.at + UP * (rim - RIM * k), s.o, UP * k, s.t); n = put(out, n, SEAT, 1.0, s.at + UP * seat, s.o, UP, s.t);
+        if (hook > top + 0.05) n = put(out, n, SPIDER, 0.5, s.at + UP * hook, s.o, UP, s.t);
+        n = put(out, n, CABLE, 0.15, s.at + UP * hook, s.o, UP * (ARM_Y - hook), s.t);
+    }
+    return n;
+}
+
+// ---- The carousel and the wheels ----
+// The carousel: a ride of two minutes and twenty-five seconds [the National Register's papers], eleven turns, so under five a minute at its fastest [others of its maker's run at three to five]; its horses rise and fall five times in a
+// turn [ASSUMED], eight groups of them one after another. The wheels: twelve stops to fill their twelve cars, then seven turns, under six a minute [a wheel of the time was not to turn faster than 6.75]; the second half a round behind the first.
+enum { DECK, DECK_FAR, JUMP, RIMS = JUMP + 8, RIMS_FAR, CARS = RIMS_FAR + 2, BELT = CARS + 4, PARK_MESHES };
+double wheel_turns(double t) { if (t < 0) return 0; if (t < 90) { const double k = m_floor(t / 7.5); return (k + eased((t - k * 7.5 - 4.5) / 3)) / 12; } return 1 + 7 * run_up(t - 90, 80, 6); }
+int rides_at(int day, double clock, V3 eye, SkyPart* out) {
+    const double turns = 11 * run_up(into_round(day, clock, 40, 210), 145, 9); int n = 0; frame(-667, 684, 31 + 360 * (turns - m_floor(turns)));
+    if (length(C - eye) > 170) n = put(out, n, DECK_FAR, 3.0, C, E, UP, S);
+    else { n = put(out, n, DECK, 3.0, C, E, UP, S); for (int g = 0; g < 8; g++) n = put(out, n, JUMP + g, 1.0, C + UP * (0.18 * m_sin(2 * PI * (5 * turns + g / 8.0))), E, UP, S); }
+    for (int w = 0; w < 2; w++) { wheel_frame(w); const V3 hub = C + UP * WHEEL_HUB; const double a = 2 * PI * wheel_turns(into_round(day, clock, 10 + 85 * w, 170)); const V3 x = E * m_cos(a) + UP * m_sin(a), y = UP * m_cos(a) - E * m_sin(a);
+        if (length(hub - eye) > 260) { n = put(out, n, RIMS_FAR + w, 6.0, hub, x, y, S); continue; }
+        n = put(out, n, RIMS, 6.0, hub, x, y, S); for (int k = 0; k < 12; k++) { const double b = 2 * PI * k / 12; n = put(out, n, CARS + w * 2 + (k % 2 ? 0 : 1), 0.8, hub + x * (WHEEL_R * m_cos(b)) + y * (WHEEL_R * m_sin(b)), E, UP, S); } }
+    if (eye.y < 130 && eye.x > -545 && eye.x < 430 && eye.z > -690 && eye.z < 520) n = put(out, n, BELT, 100, V3{0, 0, 0}, V3{1, 0, 0}, UP, V3{0, 0, 1});      // (what is under an eye beside the park: belt)
+    return n;
 }
 }
 
-void riverview_model(MeshBuilder& mb, const SkyTier&, const SkyModel&, V3 c, int detail, double) {
-    C0 = c; LV = detail; TAKEN.n = 0; TREES.n = 0;
-    ground(mb); parachute_tower(mb); coasters(mb); gate(mb); castle(mb); carousel(mb); strat(mb); chutes(mb); flying_turns(mb); pavilion(mb); rides(mb); stations(mb); houses(mb); lagoon(mb); school(mb); walks(mb); planting(mb);
-    TAKEN.release(); TREES.release();
+void riverview_model(MeshBuilder& mb, int kind, V3 c, int detail, int k) {
+    LV = detail;
+    if (kind == MODEL_PAIR_O_CHUTES) { C0 = c - V3{TOWER_X + 495, 0, TOWER_Z - 650}; tower(mb); return; }
+    C0 = c; if (FAR_()) { far_off(mb); return; }
+    // (in pieces, so that no frame has to make it all: src/sim.cpp, form_share. What stands is told to the last ones, which plant the trees between)
+    if (k == 0) { TAKEN.n = TREES.n = 0; ground(mb); tower_yard(mb); gate(mb); castle(mb); }
+    else if (k == 1) coasters(mb, 0, 2);
+    else if (k == 2) coasters(mb, 2, 4);
+    else if (k == 3) { coasters(mb, 4, 5); chutes(mb); strat(mb); }
+    else if (k == 4) { carousel(mb); flying_turns(mb); pavilion(mb); rides(mb); }
+    else if (k == 5) { stations(mb); houses(mb); lagoon(mb); school(mb); }
+    else if (k == 6) walks(mb);
+    else { planting(mb, k - 7); if (k == RIVERVIEW_PIECES - 1) { TAKEN.release(); TREES.release(); } }
+}
+int riverview_moving(int kind) { return kind == MODEL_PAIR_O_CHUTES ? (int)TOWER_MESHES : kind == MODEL_RIVERVIEW ? (int)PARK_MESHES : 0; }
+void riverview_moving_build(int kind, Mesh* out) {
+    const bool t = kind == MODEL_PAIR_O_CHUTES; C0 = C = V3{0, 0, 0}; E = V3{1, 0, 0}; S = V3{0, 0, 1};
+    for (int k = 0; k < riverview_moving(kind); k++) { MeshBuilder mb; LV = t ? (k == TENT_FAR || k == DOME_FAR ? 1 : 2) : k == DECK_FAR || k == RIMS_FAR || k == RIMS_FAR + 1 ? 1 : 2;
+        if (t) { if (k <= DOME_FAR) canopy(mb, k == DOME || k == DOME_FAR); else if (k == SEAT) chute_seat(mb); else if (k == CABLE) stick(mb, P(0, 0, 0), P(0, 0, 1), 0.035, IRON);
+            else { drum(mb, 0, 0, 0.17, 0.05, 0, 0.5, 5, IRON); for (int e = 0; e < 5; e++) { const double a = 2 * PI * e / 5; const V3 q = P(3.35 * m_cos(a), 3.35 * m_sin(a), -1.7); strip(mb, P(0, 0, 0.1), q, 0.05, UP, IRON); bulb(mb, q, 0.15, IRON); } } }
+        else if (k == BELT) { belt(mb); snow_marks(mb); } else if (k == DECK || k == DECK_FAR) machine_deck(mb); else if (k >= JUMP && k < JUMP + 8) jumpers(mb, k - JUMP);
+        else if (k >= CARS) wheel_car(mb, 0, 0, WHEEL_CARS[k - CARS], WHEEL_COL); else { wheel_rim(mb, WHEEL_R, 0, 12, WHEEL_COL); if (k != RIMS) for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[(k - RIMS_FAR) * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
+        out[k] = mb.finish(); }
+}
+int riverview_moving_at(int kind, int day, double clock, V3 eye, SkyPart* out) {
+    if (kind == MODEL_PAIR_O_CHUTES) { C0 = V3{-TOWER_X - 495, 0, 650 - TOWER_Z}; return chutes_at(day, clock, eye, out); }
+    C0 = V3{0, 0, 0}; return rides_at(day, clock, eye, out);
 }

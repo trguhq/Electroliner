@@ -22,6 +22,7 @@ static void set_up_afresh() {
     if (any) {
         Sim& s = sim_get(); world_free(s.world);
         for (int b = 0; b < s.nsky; b++) { mesh_free(s.skyFar[b]); mesh_free(s.skyNear[b]); mesh_free(s.skySee[b]); mesh_free(s.skyIn[b]); mesh_free(s.skyClose[b]); s.skyHave[b] = false; }
+        for (auto& q : s.skyMoving) { for (int k = 0; k < q.n; k++) mesh_free(q.m[k]); q.n = 0; }
     }
     any = true; sim_init();
 }

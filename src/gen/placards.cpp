@@ -81,7 +81,8 @@ extern const Placard PLACARDS[] = {
   {"Calvary Cemetery gate", -328.8f, -578.2f, 17.6f, 2, 0},
   {"Hotel Orrington", -599.0f, -3256.0f, 46.3f, 2, 0},
   {"Great Lakes recruit camps", -14560.7f, -31545.1f, 31.0f, 2, 0},
-  {"Riverview Park", -1495.0f, 8650.0f, 73.5f, 2, 0},
+  {"Riverview Park", -1495.0f, 8650.0f, 29.0f, 2, 2900},
+  {"Pair-O-Chutes", -1381.0f, 8804.0f, 73.5f, 2, 0},
   {"Division Street gas holder", 1336.6f, 13156.4f, 98.0f, 2, 0},
   {"Great Lakes Naval Training", -13347.6f, -32478.3f, 47.0f, 2, 0},
   {"Waukegan Township High School", -14196.4f, -37680.5f, 20.0f, 2, 0},
@@ -417,4 +418,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 413;
+extern const int NPLACARDS = 414;

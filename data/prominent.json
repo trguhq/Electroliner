@@ -5511,49 +5511,21 @@
   "coord_basis": "the middle of the park's own ground; everything in the model is laid out from it on the Cook County air photograph of 1938-39, set right against the lidar surface of 2022 (Lane Technical High School, Belmont Avenue and Addison Street are on both)",
   "year": 1904,
   "demolished": 1968,
-  "height_ft_cited": 210,
-  "height_m": 64.0,
-  "top_m": 73.5,
+  "height_ft_cited": null,
+  "height_m": 29.0,
+  "top_m": 29.0,
   "floors": 1,
   "storeys": 1,
+  "near_m": 2900,
+  "near_note": "its near form, which brings its own ground, its river and its streets with it, is drawn from this far off and no farther (src/skyline.h, skyline_nearer): the line passes 3.1 km off, and from there that ground would lie on the plain as a pale patch. Beyond, its far form: what stands up on the horizon",
   "plan": {
    "ew_m": 540,
    "ns_m": 510,
    "shape": "the park between Western Avenue, Belmont Avenue and the North Branch of the Chicago River, with the picnic groves and Lane Technical High School north of it",
    "note": "74 acres. The rides' places are the park's own map of 1950 laid over the air photograph, and an air view in colour of about 1962 whose camera was worked out from places known on both."
   },
-  "description": "The amusement park at Western and Belmont Avenues (2 July 1904 to 3 October 1967), as it stood in June 1950. Its parachute tower, the Pair-O-Chutes (the Eye-Ful observation tower until 1936), a steel lattice of twelve ribs 64 m high with three parachutes to each of two wide arms; the white wooden coasters of that summer, the Bobs (1924), the Silver Flash, the Blue Streak, the Comet and the Greyhound, and the Flying Turns brought from the fair of 1933-34; the Shoot-the-Chutes with its pond; Aladdin's Castle with the genie's great head; the house of the carousel of 1908 (seventy horses, five abreast), the Strat-O-Stat, the Ferris wheels, the round pavilion within the gate, the onion-domed gate on Western Avenue, the roller rink on Belmont Avenue, the miniature railroad about its lagoon, the midway's booths and the picnic groves. About 3 km west of the 'L' between Fullerton and Addison, whose flats and trees hide it but for a few narrow gaps (9.82 to 11.36 mi), where the tower's head shows for a moment; dead ahead of the train on the slanting stretch south of Armitage, where the tower's head shows over a roof at 8.82 mi.",
+  "description": "The amusement park at Western and Belmont Avenues (2 July 1904 to 3 October 1967), as it stood in June 1950; its parachute tower, the Pair-O-Chutes, is a landmark of its own. The white wooden coasters of that summer, the Bobs (1924), the Silver Flash, the Blue Streak, the Comet and the Greyhound, and the Flying Turns brought from the fair of 1933-34; the Shoot-the-Chutes with its pond; Aladdin's Castle with the genie's great head; the house of the carousel of 1908 (seventy horses, five abreast), the Strat-O-Stat, the Ferris wheels, the round pavilion within the gate, the onion-domed gate on Western Avenue, the roller rink on Belmont Avenue, the miniature railroad about its lagoon, the midway's booths and the picnic groves. While the park is open the carousel and the two wheels by the plaza turn. About 3 km west of the 'L' between Fullerton and Addison, whose flats and trees hide it but for a few narrow gaps (9.82 to 11.36 mi); at 10.85 mi the coasters close the end of a street.",
   "tiers": [
-   {
-    "from_m": 0,
-    "to_m": 64.0,
-    "ew_m": 21.0,
-    "ns_m": 21.0,
-    "offset_east_m": 114,
-    "offset_south_m": 154,
-    "shape": "box",
-    "note": "the parachute tower: twelve lattice ribs, 21 m across at the foot and 12.5 m at the deck [its foot and the shadow of its head on the air photograph of 1938-39; 61 to 63 m by the colour air view; 210 ft in a modeller's account]"
-   },
-   {
-    "from_m": 58.0,
-    "to_m": 64.5,
-    "ew_m": 46.0,
-    "ns_m": 30.0,
-    "offset_east_m": 114,
-    "offset_south_m": 154,
-    "shape": "box",
-    "note": "its two arms, reaching about 25 m to the north-east and south-west"
-   },
-   {
-    "from_m": 64.0,
-    "to_m": 73.5,
-    "ew_m": 0.4,
-    "ns_m": 0.4,
-    "offset_east_m": 114,
-    "offset_south_m": 154,
-    "shape": "box",
-    "note": "its flagpole"
-   },
    {
     "from_m": 0,
     "to_m": 21.0,
@@ -5619,7 +5591,7 @@
     "to_m": 18.5,
     "ew_m": 66.0,
     "ns_m": 30.0,
-    "offset_east_m": 160,
+    "offset_east_m": 166,
     "offset_south_m": 150,
     "shape": "box",
     "note": "Aladdin's Castle, its tallest tower 18.5 m"
@@ -5688,7 +5660,7 @@
    ],
    "note": "White-painted timber, orange-red roofs and domes, yellow, blue and green fronts: colour slides and an air view in colour of the 1950s and about 1962 [the same in 1950 ASSUMED]."
   },
-  "lit_at_night": "Yes: the tower floodlit from its foot, the gate, the Chutes and the Strat-O-Stat outlined in bulbs (night photographs of the park); no beacon.",
+  "lit_at_night": "Yes: the gate, the Chutes and the Strat-O-Stat outlined in bulbs (night photographs of the park); no beacon.",
   "distance_from_track_m": 3050,
   "side": "west",
   "route_chainage_m": 17700,
@@ -5698,12 +5670,14 @@
    "https://coasterpedia.net/wiki/Riverview_Park_(Illinois)",
    "https://en.wikipedia.org/wiki/Riverview_Park_(Chicago)",
    "https://rcdb.com/5427.htm",
+   "https://npgallery.nps.gov/GetAsset/f0bd004c-2f7b-4ea9-9250-8d18780602d1",
+   "https://lagoonhistory.com/project/attractions/ferris-wheel/",
    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
    "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer"
   ],
   "confidence": 3,
-  "height_ft_cited_m": 64.0,
-  "notes": "The whole park modelled as a novelty (docs/DATA.md): silhouettes and plan first. MEASURED on the air photograph of 1938-39 and the air views: the tower's place and height, the coasters' outlines and highest points, the roads, ponds and main buildings. ESTIMATED: the coasters' courses between their ends, the buildings' heights and details from the photographs. ASSUMED: the lesser booths, the trees, the cars, the colours as of 1950.",
+  "height_ft_cited_m": null,
+  "notes": "The whole park modelled as a novelty (docs/DATA.md): silhouettes and plan first. MEASURED on the air photograph of 1938-39 and the air views: the coasters' outlines and highest points, the roads, ponds and main buildings; and on the drawing in its papers for the National Register, the carousel's machine. ESTIMATED: the coasters' courses between their ends, the buildings' heights and details from the photographs. ASSUMED: the lesser booths, the trees, the cars, the colours as of 1950, the hours at which the rides turn.",
   "grounds": {
    "ew_m": 670.0,
    "ns_m": 830.0,
@@ -5719,6 +5693,98 @@
    ],
    "grid_deg": 0.0,
    "note": "src/riverview.cpp, with a finest form for right beside it"
+  }
+ },
+ {
+  "rank": 60,
+  "name": "Pair-O-Chutes (Riverview Park)",
+  "made_by": "A",
+  "name_today": "gone since 1968",
+  "address": "Riverview Park, 3300 N. Western Ave, Chicago",
+  "lat": 41.940394,
+  "lon": -87.690169,
+  "coord_basis": "the middle of its foot on the Cook County air photograph of 1938-39, set right against the lidar surface of 2022; 114 m east and 154 m south of the park's own point, from which the rest of the park is laid out",
+  "year": 1908,
+  "demolished": 1968,
+  "height_ft_cited": 210,
+  "height_m": 64.0,
+  "top_m": 73.5,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 42,
+   "ns_m": 24,
+   "shape": "twelve lattice ribs about a ring, two arms to the east and the west",
+   "note": "18.7 m across at the foot, 11.3 m at the deck, 42 m from the end of one arm to the end of the other."
+  },
+  "description": "The parachute tower of Riverview Park: the Eye-Ful, an observation tower of 1908, made over in 1936 as the Pair-O-Chutes by James H. Strong, who built the parachute jump of the New York World's Fair after it. A steel lattice of twelve ribs 64 m high with three parachutes to each of two wide arms; while the park is open they go up and come down, each in its own time. About 3 km west of the 'L' between Fullerton and Addison, whose flats and trees hide it but for a few narrow gaps (9.82 to 11.36 mi), where its head shows for a moment; dead ahead of the train on the slanting stretch south of Armitage, where its head shows over a roof at 8.82 mi.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 64.0,
+    "ew_m": 18.7,
+    "ns_m": 18.7,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the tower: twelve lattice ribs, 18.7 m across at the foot and 11.3 m at the deck [the colour air view of about 1962, the photographs' proportions; its height by the shadow of its head on the air photograph of 1938-39 and by the colour air view, 60 to 67 m; 210 ft in a modeller's account]"
+   },
+   {
+    "from_m": 58.0,
+    "to_m": 64.5,
+    "ew_m": 42.0,
+    "ns_m": 24.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "its two arms, to the east and the west [their bearing by the six parachutes standing on the ground on the colour air view, 15 m from its middle]"
+   },
+   {
+    "from_m": 64.0,
+    "to_m": 73.5,
+    "ew_m": 0.4,
+    "ns_m": 0.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "its flagpole"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.2,
+    0.22,
+    0.21
+   ],
+   "crown": [
+    0.2,
+    0.22,
+    0.21
+   ],
+   "note": "Dark steel, cream cloth: colour slides of the 1950s [the same in 1950 ASSUMED]."
+  },
+  "lit_at_night": "Yes: floodlit from its foot (a night photograph); no beacon.",
+  "distance_from_track_m": 3150,
+  "side": "west",
+  "route_chainage_m": 16900,
+  "sources": [
+   "https://drloihjournal.blogspot.com/2017/01/riverview-amusement-park-chicago.html",
+   "https://en.wikipedia.org/wiki/Parachute_Jump",
+   "https://www.nycgovparks.org/parks/B369/highlights/12477",
+   "https://www.themeparkbrochures.net/maps/riverview-park",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 64.0,
+  "notes": "MEASURED on the photographs: its place, its proportions, where the six parachutes come down. ESTIMATED: its height (60 to 67 m), the members of its lattice. ASSUMED: how long the parachutes wait at the top and on the ground, how they fall out of step, the park's hours (docs/DATA.md).",
+  "model": {
+   "kind": "pair_o_chutes",
+   "plan_m": [
+    42.0,
+    24.0
+   ],
+   "grid_deg": 0.0,
+   "note": "src/riverview.cpp (tower, chutes_at), with a finest form for right beside it"
   }
  },
  {

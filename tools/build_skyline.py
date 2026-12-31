@@ -21,8 +21,8 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47, 'navy_camps': 48,
               'niles_high': 49, 'searle': 50, 'holy_name': 51,
               'mke_city_hall': 52, 'wis_telephone': 53, 'wis_tower': 54,
-              'schroeder': 55, 'gas_light': 56, 'gesu': 57, 'riverview': 58}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
-KIT_FIRST = 59      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
+              'schroeder': 55, 'gas_light': 56, 'gesu': 57, 'riverview': 58, 'pair_o_chutes': 59}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+KIT_FIRST = 60      # (MODEL_KIT: the kit's buildings are numbered on from there, src/kit.h)
 assert max(MODEL_KIND.values()) + 1 == KIT_FIRST
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
@@ -330,6 +330,9 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     # the landmarks modelled in their own right: which, and the street grid's east axis (x east, z south)
     f.write('extern const SkyModel SKYLINE_MODEL[] = {\n' + ''.join('  {%d, %d, %.5ff, %.5ff},  // %s\n' % (bi, k, ex, ez, n[:50]) for bi, k, ex, ez, n in models)
             + ('' if models else '  {-1, 0, 1, 0},\n') + '};\nextern const int NSKYLINE_MODEL = %d;\n' % len(models))
+    # a landmark whose near form begins nearer than the render quality has it for them all ("near_m" in its record; src/skyline.h, skyline_nearer)
+    nr = [(bi, float(b['near_m']), b['name']) for bi, b in enumerate(data) if b.get('near_m')]
+    f.write('extern const SkyNearer SKYLINE_NEARER[] = {\n' + ''.join('  {%d, %.1ff},  // %s\n' % (bi, m, n[:50]) for bi, m, n in nr) + ('' if nr else '  {-1, 0},\n') + '};\nextern const int NSKYLINE_NEARER = %d;\n' % len(nr))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]
