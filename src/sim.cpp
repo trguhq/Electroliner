@@ -2782,7 +2782,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     g->freeS = g->freeS0 = m_clamp(s, 0, route_length(rd));
     // The eye will go where it likes, away from the line: the world is built so that the buildings a train never passes
     // closely (plain walls, a lamp or two) can be modelled in full where the eye comes to them (world_eye, below and in sim_step)
-    world_roam(g->world, true);
+    world_roam(g->world, true); if (!traffic_beyond(*g->traffic)) traffic_streets(*g->traffic, g->world);
     // the station as the scene has it (the page's maps can put it a platform's length away: Kenosha 119 m on), and its name
     // board 12 m beyond that, FREE_START_BACK ahead of the eye (sim_draw's placards)
     const SceneData& sc = *g->world.scene; double best = 300, at = g->freeS;
@@ -2794,7 +2794,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     sim_reset_camera();
     sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);      // (with the world about the eye)
 }
-void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); }
+void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); if (g->traffic && traffic_beyond(*g->traffic)) traffic_streets(*g->traffic, g->world); }
 static V3 look_level(V3 f) {         // the level direction of a view that looks along f before the free look turns it (free_look)
     const double c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw); f = normalize(V3{f.x, 0, f.z});
     return V3{f.x * c - f.z * sn, 0, f.x * sn + f.z * c};
@@ -3110,6 +3110,7 @@ void sim_step(double dt) {
             }
             traffic_moves(*g->traffic, ml, ma, mb, nm);
         }
+        if (g->freeCam) traffic_about(*g->traffic, g->freeEye);
         lap(5); traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt); lap(3);
     }
     cta_tell_player(); cta_tell_others();

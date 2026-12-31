@@ -54,6 +54,9 @@ const int MAX_CROSSINGS = 256;
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);
 struct Traffic;
 Traffic* traffic_create(const World& w);
+void traffic_streets(Traffic& t, const World& w); bool traffic_beyond(const Traffic& t);      // the streets laid anew for a world that the free camera is set out in (World::roam: those of the city about another line with them) or put away from; are they in?
+void traffic_about(Traffic& t, V3 eye);           // where the free camera is: what is about it drives
+struct SceneJunction; const SceneJunction& traffic_junction(const Traffic& t, int i);      // a street corner by the number that a signal or sign has it under: the line's own, and after them the other scene's
 // (After 0.2.82.) The trains on the yards' tracks (src/freight_move.h), told before each step: each the leg it is on and the
 // stretch of that leg it is on or about to be (from, to, metres along the leg). Vehicles wait for them where a street
 // crosses such a track. traffic_move_crossings: (tools) how many such places there are, and place i of them.
