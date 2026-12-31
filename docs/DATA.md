@@ -15630,8 +15630,14 @@ buildings have it, or the boiler houses of large places.
   [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
   than at night [the days' and hours' share ASSUMED].
 - **The plume** (`smoke_fill`): puffs that rise and bend over with the wind by the usual rule for a hot plume (Briggs: 1.6 F^(1/3) x^(2/3) / u), widen, thin and are gone after a few hundred metres, a small chimney's sooner. Where
-  each is follows from the time alone, so nothing is kept from frame to frame, a pause holds it still and a run begins with it drawn out. At most 1,500 puffs of 24 triangles; fewer on the lower render qualities
-  (`src/quality.cpp`, `smokeReach`, `smokeShare`). It is lit like everything else by day and by night, and drawn after the solid things, the farthest first.
+  each is follows from the time alone, so nothing is kept from frame to frame, a pause holds it still and a run begins with it drawn out. A puff is 24 triangles; the lower render qualities have
+  fewer (`src/quality.cpp`, `smokeReach`, `smokeShare`, `smokePuffs`). It is lit like everything else by day and by night, and drawn after the solid things, the farthest first, each plume in its place among the glass.
+- **The nearest first** (31 December 2026). The owner: "at some camera angles as you approach teh source of smoke on the train, the smoke can disappear briefly"; "don't cap that low at ultra quality by any means and
+  2) draw nearer more important than farther". Until 0.3.42 there was room for 1,500 puffs, the farthest plumes had theirs first, and near Milwaukee (90.3 to 90.9 mi) a view can ask for 1,700: the nearest plume then lost
+  its last puffs or all of them. Now the nearest is made first; the room begins at 1,024 puffs and is made larger when more come into sight, up to 16,000 at Ultra (8,000, 4,000 and 2,000 below it), and only past six tenths
+  of that is the farther smoke drawn coarser. The most any view from the cab asks for: 1,625 at Ultra, 927 at Low. Also a puff faded to nothing over a wide margin about the eye (from 48 m off for one of 20 m); now it
+  thins to a third, within a third more than its own radius, and is gone only as its middle passes the eye. `SMOKEEVEN="from,to,mph,side,up"` with the render tool goes along the track and tells every sudden change of
+  the smoke in the picture and every puff wrongly left out (none in 110,000 frames).
 - Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
 
 ### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)
