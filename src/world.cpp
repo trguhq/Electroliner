@@ -10354,7 +10354,16 @@ static void far_deck(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, c
 static double far_level(const RouteData& rd, double x, double z) { return grid_height(rd, x, z); }
 // A street there: its roadway and, wider and under it, its walks, as two flat strips that lie all but on the ground (gfx.h, marks); on a bridge over water the deck's two sides as well. A railroad: the cinders its tracks
 // lie on, over the streets it crosses, and no track.
+// (A railroad's strip is not laid where its tracks are: where one of the world's side tracks runs along it on a bank of its own, or the C&NW's bank lies there: cnw_bank.h.)
+extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
+static bool far_rail_laid(const RouteData& rd, const SceneRoad& R, const float* q) {
+    if (R.width > 24) return false;                               // (a yard's floor)
+    const int m = R.n / 2; const double x = (q[m * 2] + q[m * 2 - 2]) / 2, z = (q[m * 2 + 1] + q[m * 2 - 1]) / 2; if (bank_off(x, z) < 30) return true;
+    const double g = grid_height(rd, x, z); for (int i = 0; i < NBRANCH_RAILS_MAIN; i++) { const SceneRail& p = BRANCH_RAILS_MAIN[i]; if (m_abs(p.x - x) < 14 && m_abs(p.z - z) < 14 && p.y - g > 1.5 && !(p.kind & 8192)) return true; }
+    return false;
+}
 static void far_street(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, const float* q, V3 anchor) {
+    if (R.kind == FAR_RAILROAD && R.n > 1 && far_rail_laid(rd, R, q)) return;
     static Vec<V3> P; P.n = 0; const bool deck = R.flags & ROAD_BRIDGE;
     auto level = [&](V3 p) { p.y = far_level(rd, p.x, p.z) + 0.10; return p; };
     for (int i = 0; i + 1 < R.n; i++) {                          // a point every 25 m or so, but for those that lie in line with the ones about them
