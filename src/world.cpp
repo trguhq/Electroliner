@@ -9071,6 +9071,7 @@ static void bridge_piers(MeshBuilder& mb, const RouteData& rd, V3 anchor, double
 // 1.95 m under the rails, and along each edge the fascia, a concrete girder in the plane of the retaining wall whose
 // top is the wall's own coping at the level of the tracks, with no railing on it (the photographs of Jarvis, Granville,
 // Loyola and Berwyn at chicago-l.org show the wall's line carried straight across each street so). ASSUMED: depths.
+const double PAIRS_APART = 20.3, SLAB_FILL = 0.62;         // wider from fascia to fascia than four tracks side by side; the gravel between the pairs, under the rail head
 static void subway_decks(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
     const V3 up = {0, 1, 0};
     for (int i = 0; i < rd.nspans && i < 256; i++) {
@@ -9090,6 +9091,12 @@ static void subway_decks(MeshBuilder& mb, const RouteData& rd, V3 anchor, double
             const double la = form_l(rd, sm) - WALL_OUT, lb = FORM_R + WALL_OUT;
             Frame f = route_frame(rd, sm); const V3 r = level(f.r);
             face4(mb, at(m, la, -1.95), at(m, lb, -1.95), at(m + 1, lb, -1.95), at(m + 1, la, -1.95), up * -1.0, soffit);
+            // Where the two pairs of tracks stand apart the slab goes on between their decks with the fill's gravel on it, a little under their tops (0.3.47: nothing was drawn there, and one looked down on
+            // the back of the soffit, a black pit across every street of the four-track embankment)
+            if (lb - la > PAIRS_APART) {
+                Col ia, oa, ib, ob; fill_top_colours(sp.s0 + (sp.s1 - sp.s0) * m / M, 1, ia, oa); fill_top_colours(sp.s0 + (sp.s1 - sp.s0) * (m + 1) / M, 1, ib, ob);
+                top4(mb, at(m, la + 0.5, -SLAB_FILL), at(m + 1, la + 0.5, -SLAB_FILL), at(m + 1, lb - 0.5, -SLAB_FILL), at(m, lb - 0.5, -SLAB_FILL), oa, ob, ob, oa);
+            }
             for (int sd = -1; sd <= 1; sd += 2) {
                 const double l = sd > 0 ? lb : la, li = l - sd * 0.5; const V3 o = r * (double)sd;
                 face4(mb, at(m, l, -2.35), at(m + 1, l, -2.35), at(m + 1, l, -0.02), at(m, l, -0.02), o, conc);                 // the fascia's outer face

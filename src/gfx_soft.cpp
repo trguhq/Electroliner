@@ -99,8 +99,8 @@ void gfx_layer(const float* e) {
 }
 void gfx_end() {}
 
-struct SV { float x, y, z, r, g, b, a, d, ar, ag, ab, nx, ny, nz, zd; };     // view space position, lit colour, distance; and for the beams (gfx.h, ENV_BEAM) the surface's own colour (black where they are not to light it) and its normal in view space; zd: how far off along the view's axis it is taken to be for its depth (z, but for a lamp's halo: gfx.h)
-const int SV_FLOATS = 15;
+struct SV { float x, y, z, r, g, b, a, d, ar, ag, ab, nx, ny, nz, zd, up; };     // view space position, lit colour, distance; and for the beams (gfx.h, ENV_BEAM) the surface's own colour (black where they are not to light it) and its normal in view space; zd: how far off along the view's axis it is taken to be for its depth (z, but for a lamp's halo: gfx.h)
+const int SV_FLOATS = 16;      // (up: so many layers of its wall nearer in depth than it lies, gfx.h: asked by soft_zfight only)
 static int beamDraw;       // how many beams light this draw: all there are, or none if the draw is one of those they leave alone
 static inline float sstep(float a, float b, float x) { float t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
@@ -112,6 +112,7 @@ static void raster(const SV* p, int flags) {
         float cx = env[0] * p[i].x + env[8] * p[i].z, cy = env[5] * p[i].y + env[9] * p[i].z, cz = env[10] * p[i].z + env[14];      // (8, 9: a picture whose middle is off the screen's, as the gauge HUD's is)
         iw[i] = 1 / cw;
         sx[i] = (cx * iw[i] * 0.5f + 0.5f) * W; sy[i] = (0.5f - cy * iw[i] * 0.5f) * H; sz[i] = cz * iw[i];
+        if (zfK > 0) sz[i] -= p[i].up * 9.5e-7f;                 // (the shader's)
         if (p[i].zd != p[i].z) { sz[i] = (env[10] * p[i].zd + env[14]) / -p[i].zd; if (sz[i] < -0.9999f) sz[i] = -0.9999f; }      // (a halo's corner: its depth is that of a place nearer the eye)
     }
     float area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0]);
@@ -198,7 +199,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         o.y = xf[1] * v.p[0] + xf[5] * v.p[1] + xf[9] * v.p[2] + xf[13];
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
-        o.zd = o.z;
+        o.zd = o.z; o.up = 0;
         if (m.halo[i] < 0) {      // a corner of a lamp's halo (gfx.h, halo; the page's shader does the same, step for step): off the lamp in the picture's plane, turned to the eye
             const int code = (int)v.n[2] + 127, kind = code / HALO_STEPS; const float turn = (float)(code - kind * HALO_STEPS) * (6.2831853f / HALO_STEPS);
             const float reach = (float)(-m.halo[i] - 1) / 64.0f * sqrtf(xf[0] * xf[0] + xf[1] * xf[1] + xf[2] * xf[2]), ox = reach * cosf(turn), oy = reach * sinf(turn);
@@ -220,7 +221,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             continue;
         }
         float L[3] = {1, 1, 1};
-        float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 3.06f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f; const int mark = mark_of(sqrtf(nl2)); const bool strip = lit_seen(sqrtf(nl2)); if (mark || strip) ninv = 1 / sqrtf(nl2); Col vc = mark_colour(mark, Col{v.c[0], v.c[1], v.c[2], v.c[3]});      // (what lies on a wall, windows: drawn as from near by, whatever the distance)      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
+        float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 3.06f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f; const int mark = mark_of(sqrtf(nl2)); o.up = mark < 4 ? mark : mark < 6 ? 1 : mark < 8 ? 3 : 2; const bool strip = lit_seen(sqrtf(nl2)); if (mark || strip) ninv = 1 / sqrtf(nl2); Col vc = mark_colour(mark, Col{v.c[0], v.c[1], v.c[2], v.c[3]});      // (what lies on a wall, windows: drawn as from near by, whatever the distance)      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
         if (const double sm = snow_of(sqrtf(nl2))) { ninv = 1 / sqrtf(nl2); const double k = sm * env[ENV_SNOW]; vc.r = (u8)(vc.r + (SNOW_WHITE.r - vc.r) * k); vc.g = (u8)(vc.g + (SNOW_WHITE.g - vc.g) * k); vc.b = (u8)(vc.b + (SNOW_WHITE.b - vc.b) * k); }      // (snow lies on it: gfx.h, SNOW_MARK)
         // a face lit on the side one sees: turned to the eye (the shader's)
         if (strip && (xf[0] * v.n[0] + xf[4] * v.n[1] + xf[8] * v.n[2]) * o.x + (xf[1] * v.n[0] + xf[5] * v.n[1] + xf[9] * v.n[2]) * o.y + (xf[2] * v.n[0] + xf[6] * v.n[1] + xf[10] * v.n[2]) * o.z > 0) for (float& c : v.n) c = -c;

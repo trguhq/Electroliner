@@ -15838,7 +15838,11 @@ After Dempster Street's parking lot (0.3.46) the whole line was gone over for fa
   of the smaller's ground the less sure goes (a stand-in, then one of today's without a year, then one traced, then one a record dates); a small one inside a much larger goes. Two of today's stores by the North Branch that lay over
   works on the photograph of 1938 went so. (`neighbours.doubled`, asked by `tools/build_scene.py`.)
 - **The stairs of the old platforms**: each side was two faces in one place, one for each way it is seen; now 4 cm apart.
-- **The search itself** asked only how far off two faces were, not how the layers of a wall keep panes and frames apart in depth (`LAYER_STEP`), so from some 700 m every window of a landmark was marked for nothing. It asks the depth now.
+- **The search itself** asked only how far off two faces were, not how the layers of a wall keep panes and frames apart in depth (`LAYER_STEP`), so from some 700 m every window of a landmark was marked for nothing. It asks for the depth as
+  the page's shader writes it now, the layers' steps with it. Of twenty of the worst views three still have more than 200 pixels: ties of two tracks in one crossover (10.69 and 16.44 mi, brown on brown) and a strip of bank under the road
+  bridge at 24.97 mi, 75 m from the track. Left.
+- **The black pit across the streets of the four-track embankment.** Where the two pairs of tracks stand apart the concrete slab over a street had no top between their decks, and one looked down on the back of its soffit. The gravel of the
+  fill goes on across it now (`SLAB_FILL`, 0.62 m under the rail head).
 - **A river's name only where its water is drawn** (the owner: "4.09 south of north chicago junction says skokie river by the tracks but there is no river"). The Skokie River is there, on the photograph of 1946 a ditch some 8 m wide 70 m
   east of the track, but the map has it as a stream and the scene draws none. The boards ask the scene's own water now (`tools/build_placards.py`, `from_drawn`, 15 m): that one and the Pike River's at 65.73 mi are gone.
 - **The navy's boiler houses at Great Lakes** (the owner: "smokestakes at great lake navy base not blowing smoke") had smoke from the first, but told no one: the camps are drawn section by section with the line, and only a landmark's
