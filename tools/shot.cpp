@@ -2560,7 +2560,7 @@ int main(int argc, char** argv) {
         const int doy = spots_doy();
         sim_other_trains(true);
         if (drive) sim_configure(0, 3, 1950, doy, h0 * 3600, spots_dst(doy)); else sim_free_camera(route_length(*s.world.route) - 400, 1950, doy, h0 * 3600, spots_dst(doy));
-        const RouteData& rd = *s.world.route; const double reach = cta_reach(s.cta, rd);
+        const RouteData& rd = line_through(); const double reach = cta_reach(s.cta, rd);      /* (the line these trains run on: the main line's data on a line that turns off it, src/line.h) */
         const double PARK = 7250, N0 = 7700, N1 = 17500, S0 = 17800, S1 = 7720;       /* where the player's train waits between passes (no train of either family runs there), and each pass's ends */
         int pass = 0, passes = 0; double pwait = 0, pvel = 0;                         /* 0 waiting to go north, 1 going north, 2 waiting to go south, 3 going south */
         if (drive) { s.train.s = PARK; s.train.dir = 1; s.train.v = 0; }

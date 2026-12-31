@@ -18,6 +18,7 @@ extern bool LIMITS_OLD;                    // tools: the computer-run trains run
 
 // (src/sim.cpp) What the player's train of that class is shown on the line's own running track at s, running dir: m/s.
 double sim_line_limit(double s, int dir, int cls);
+double sim_line_limit(const RouteData& rd, double s, int dir, int cls);      // ... on the line driven, or on the main line where that turns off it (line.h, line_parted)
 
 // One restriction: whose trains it binds, where, the figure, and on what authority.
 //   line: a part of the name of the service or course it binds ("Lake Street", "Ravenswood", "Shore Line"...), or "*"

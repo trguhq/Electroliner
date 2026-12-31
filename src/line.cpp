@@ -227,7 +227,7 @@ void line_use(int id) {
     if (CUR->rails) join_rails(*CUR);
     if (CUR->course) join_courses(*CUR);
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
-    if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }
+    if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }      // (none of its own: the main line's, by which they pass it: line_parted)
 }
 const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }
 const SceneData& line_scene() { return CUR ? CSC : scene_howard_dempster; }
@@ -238,6 +238,7 @@ bool line_parted() { return CUR && CUR->s0 < ROUTE_HOWARD - 1000; }
 const RouteData& line_through() { return CUR && !line_parted() ? CRD : route_howard_dempster; }
 const SceneData& line_through_scene() { return CUR && !line_parted() ? CSC : scene_howard_dempster; }
 bool line_own_course(const char* name) { if (!CUR || !CUR->course) return false; const char* a = CUR->course; while (*a && *a == *name) { a++; name++; } return !*a; }
+const char* line_course() { return CUR && CUR->course ? CUR->course : ""; }
 int line_cta_cars(bool rush) { return !CUR ? 0 : rush ? CUR->carsRush : CUR->carsOther; }
 bool line_trestle(double s0) { return CUR && CUR->trestle > 0 && m_abs(CUR->trestle - s0) < 1; }
 double line_split() { return CUR ? CUR->s0 : 1e18; }

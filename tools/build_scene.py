@@ -1332,7 +1332,7 @@ import stations_1950 as _S50
 _REC50 = _S50.load(ROOT) if not LINE else {}
 _moved = []
 for i_, (s_, k_, n_) in enumerate(stations):
-    if s_ < HOWARD or k_ in (4, 5, 6, 10) or n_ in _REC50: continue
+    if s_ < HOWARD or k_ in (4, 5, 6, 10, 11) or n_ in _REC50: continue
     for kd_, a_, b_ in meta['spans']:
         if kd_ == 'bridge' and b_ - a_ < 150 and s_ + 45 > a_ and s_ - 45 < b_:
             s2_ = b_ + 55.0 if s_ >= (a_ + b_) / 2 else a_ - 55.0
@@ -1766,7 +1766,7 @@ for s_, k_, n_ in stations:
     if k_ == 6:                                                     # round the Loop southbound: a platform outside that track, and one outside the Inner Loop's, 4 m to the other side of it
         u_ = np.concatenate([[0.0], np.linalg.norm(np.diff(_altl, axis=0), axis=1).cumsum()]); a_ = float(np.interp((s_ - meta['alt'][0]) / (meta['alt'][1] - meta['alt'][0]) * (len(_altl) - 1), np.arange(len(_altl)), u_))
         _side_platform(_altl, a_, -1); _side_platform(_altl + 4.0 * _rgt(_dirs(np.gradient(_altl, axis=0))), a_, 1)
-    elif k_ in (4, 5) and s_ < _l_end:
+    elif k_ in (4, 5, 11) and s_ < _l_end:
         i_ = int(s_ / STEP); t_ = np.sort(np.append(tracks[i_, :3][tracks[i_, :3] < 900], 0.0)); a_ = max(0, i_ - 15)
         near_, off_ = _own_right[a_:i_ + 16], _own_left[a_:i_ + 16]; at_ = s_ - a_ * STEP; h_ = _ev_house.get(n_.split()[0].upper())
         if LINE and n_ == 'South Boulevard': _side_platform(near_, at_, 1, ((_ev_num['SB_FRONT'], _ev_num['SB_BACK'], 4.4),), 0); _side_platform(near_, at_, -1, ((_ev_num['SB_FRONT'], _ev_num['SB_BACK'], 10.7),), 0)
@@ -4256,7 +4256,7 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     for k in range(0, len(trees), 6): f.write(' ' + ''.join('{%.1ff,%.1ff,%d,%d},' % t[1:] for t in trees[k:k + 6]) + '\n')
     f.write('};\nstatic const int treeSec[] = {' + ','.join(map(str, index(trees))) + '};\nstatic const SceneCrossing crossings[] = {\n')
     # what guards each crossing, from CERA Bulletin 107's maps (tools/cera_tracks.py: 0 gates with flashers, 1 a wigwag, 2 flashers)
-    _prot, _prep = _cera.crossing_protection(ROOT, [(s, name) for s, u, w, name in cross]) if not LINE else ([0] * len(cross), [])
+    _prot, _prep = _cera.crossing_protection(ROOT, [(s, name) for s, u, w, name in cross]) if not LINE else ([int(meta.get('gates', 0))] * len(cross), [])
     print('crossing protection: %d gates, %d wigwags, %d flashers' % (_prot.count(0), _prot.count(1), _prot.count(2))); print('\n'.join(r_ for r_ in _prep if 'gates' not in r_.split()[2:3]))
     for (s, u, w, name), pr_ in zip(cross, _prot): f.write(' {%.1f, %.4ff, %.4ff, %.1ff, "%s", %d},\n' % (s, u[0], u[1], w, name.replace('"', ''), pr_))
     f.write('};\nstatic const SceneStation stations[] = {\n' + ''.join(_S50.row_text(station_row(*s)) for s in stations) + '};\n')      # (a recorded station's row carries its platforms' stretches and its house's: src/scene.h)

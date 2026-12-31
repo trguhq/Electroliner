@@ -61,6 +61,7 @@ LINES = {
                  'dems': [(('build/dem2_0.tif', 'build/dem2_1.tif'), (-87.780, 42.004, -87.650, 42.076)), (('build/south/dem_south.tif',), (-87.690, 41.955, -87.640, 42.027)), 'build/evanston/dem_bands.json']},
     'ravenswood': {'title': 'Clark Junction - Kimball', 's0': 17600.0,         # section 88's start, north of Belmont's platforms and 15 m short of the crossover by which the line leaves
                    'keep': 15.0, 'level': 160.0, 'smooth': 4.0, 'apart': 26.0, 'east': 1200.0, 'streets_past': 0.0,
+                   'gates': 3,                                         # its crossings' gates were worked by hand (src/scene.h, SceneCrossing)
                    'course': 'Ravenswood',                             # the computer's trains that run on over it: the courses of that name (src/gen/cta_paths.cpp)
                    # one piece more, west to Western Avenue along Riverview Park: from Belmont Avenue with the row of buildings on its south side to Addison Street
                    'further': [(41.93903, -87.68848, 41.94696, -87.67500)],
@@ -383,6 +384,8 @@ for name, a_, b_ in () if LINE != 'evanston' else (('Wilmette Avenue', 'Wilmette
     qa_, qb_ = street_cross(a_), street_cross(b_)
     if qa_ is None or qb_ is None: print('no place for', name); continue
     stops.append((name, round((s_of(qa_) + s_of(qb_)) / 2, 1))); STOP_KINDS[name] = 8
+for t_ in R50['stations'] if R50 else ():
+    if not t_['open']: stops.append((t_['name'], round(s_of(proj(*t_['at'])), 1))); STOP_KINDS[t_['name']] = 11      # shut, its platforms still standing (STATION_CLOSED): drawn, and no stop
 stops.sort(key=lambda st: st[1])
 print('stops', stops)
 def stop_s(nm): return next(s_ for n_, s_ in stops if n_ == nm)
@@ -558,9 +561,9 @@ with open(os.path.join(ROOT, 'src/gen/route_%s.cpp' % LINE), 'w') as f:
     f.write('static const short grid[] = {\n' + ''.join('  ' + ','.join(str(v) for v in gq[j]) + ',\n' for j in range(gnz)) + '};\n')
     f.write('static const int growoff[] = {' + ','.join(str(v) for v in growoff) + '};\nstatic const short grow0[] = {' + ','.join(str(v) for v in row0) + '};\nstatic const short grown[] = {' + ','.join(str(v) for v in rown) + '};\n')
     f.write('static const RouteSpan spans[] = {\n' + ''.join('  { %.1f, %.1f, SPAN_BRIDGE },\n' % (a_, b_) for _, a_, b_ in spans) + '  { 0, 0, SPAN_BRIDGE }\n};\n')
-    f.write('static const RouteStop stops[] = {\n' + ''.join('  { "%s", %.1f },\n' % st for st in stops) + '};\n')
+    f.write('static const RouteStop stops[] = {\n' + ''.join('  { "%s", %.1f },\n' % st for st in stops if STOP_KINDS.get(st[0]) != 11) + '};\n')
     f.write('extern const RouteData route_%s = {\n  "%s", %.9f, %.9f, %.1f, %d, pts,\n  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid, growoff, grow0, grown,\n  trk, sb,\n  0, 0, 0, nullptr\n};\n'
-            % (LINE, C['title'], lat0, lon0, STEP, n, len(OFFS), len(spans), len(stops), gx0, gz0, GRID, gnx, gnz, gbase))
+            % (LINE, C['title'], lat0, lon0, STEP, n, len(OFFS), len(spans), sum(STOP_KINDS.get(st[0]) != 11 for st in stops), gx0, gz0, GRID, gnx, gnz, gbase))
     f.write('extern const float LINE_POWER_%s[] = {%s};\nextern const int NLINE_POWER_%s = %d;\n' % (LINE.upper(), ', '.join('%.1ff, %d' % p for p in power), LINE.upper(), len(power)))
 # the joined line, for the scene and side-track tools
 out = os.path.join(ROOT, 'build/line_%s' % LINE); os.makedirs(out, exist_ok=True)
@@ -574,13 +577,14 @@ with open(os.path.join(out, 'route_profile.csv'), 'w') as f:
     for i in range(len(jline)): f.write('%.1f,%.3f,%.3f,%.3f,%.3f,%d,%.2f\n' % (JS[i], jline[i, 0], -jline[i, 1], jrail[i], jraw[i], 0, jgrade[i] * 1000))
 jm = dict(meta)
 jm.update({'line': LINE, 's0': S0, 'keep': KEEP, 'ground_s0': GROUND_S0, 'street0': 1e9, 'north_s0': 1e9, 'spans': [sp for sp in meta['spans'] if sp[2] <= S0] + spans,
-           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'reach': REACH, 'streets_past': C.get('streets_past', 350.0), 'further': C.get('further', []), **({'cta_end': CTA_END} if CTA_END else {})})
+           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'reach': REACH, 'streets_past': C.get('streets_past', 350.0), 'further': C.get('further', []), **({'gates': C['gates']} if 'gates' in C else {}), **({'cta_end': CTA_END} if CTA_END else {})})
 json.dump(jm, open(os.path.join(out, 'route_meta.json'), 'w'))
 U = LINE.upper()
 def line_file(t):
     """a line that the world's list of side tracks has no sections for (all but the Evanston) brings its own, tools/line_rails.py"""
     if LINE == 'evanston': return t
     t = t.replace('extern const short BRANCH_SEC_%s[];\n' % U, 'extern const int LINE_RAILS_OF_%s, LINE_RAIL_RUNS_%s[][3], NLINE_RAIL_RUNS_%s; extern const short LINE_RAIL_SECS_%s[]; extern const SceneRail LINE_RAILS_%s[]; extern const int NLINE_RAILS_%s;\n' % ((U,) * 6))
+    t = re.sub(r'struct TtStop; struct TtTrain; extern const TtStop [^\n]*\n', '', t).replace('TT_STOPS_%s, TT_TRAINS_%s, &TT_NTRAINS_%s' % ((U,) * 3), 'nullptr, nullptr, nullptr')          # (the North Shore's trains pass it by, on the main line: src/line.h, line_parted)
     t = t.replace('BRANCH_SEC_%s, plats' % U, 'nullptr, plats').replace('and tools/build_branches.py (src/line.h)', 'and tools/line_rails.py (src/line.h)')
     return t.replace('%.1f};\n' % CTA_END, '%.1f,\n  LINE_RAIL_RUNS_%s, &NLINE_RAIL_RUNS_%s, LINE_RAIL_SECS_%s, LINE_RAILS_%s, &NLINE_RAILS_%s, &LINE_RAILS_OF_%s, %.1f, "%s", %d, %d};\n'
                      % ((CTA_END,) + (U,) * 6 + (next((a_ for _, a_, b_ in spans if abs(b_ - a_ - R50['bridge']['length']) < 1), 0), C['course'], R50['services']['cars']['rush'], R50['services']['cars']['midday'])))

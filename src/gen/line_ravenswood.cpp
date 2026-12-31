@@ -5,10 +5,9 @@ extern const RouteData route_ravenswood; extern const SceneData scene_ravenswood
 extern const int LINE_RAILS_OF_RAVENSWOOD, LINE_RAIL_RUNS_RAVENSWOOD[][3], NLINE_RAIL_RUNS_RAVENSWOOD; extern const short LINE_RAIL_SECS_RAVENSWOOD[]; extern const SceneRail LINE_RAILS_RAVENSWOOD[]; extern const int NLINE_RAILS_RAVENSWOOD;
 extern const int AREA_OF_MAIN_RAVENSWOOD[]; extern const int NAREA_OF_MAIN_RAVENSWOOD;
 extern const float LINE_POWER_RAVENSWOOD[]; extern const int NLINE_POWER_RAVENSWOOD;
-struct TtStop; struct TtTrain; extern const TtStop TT_STOPS_RAVENSWOOD[]; extern const TtTrain TT_TRAINS_RAVENSWOOD[]; extern const int TT_NTRAINS_RAVENSWOOD;
 static const ScenePlat plats[] = {{0, 0, 0, 0, 0, 0, -1, 0}}; static const int nplats = 0;
 static const float streets[] = {0}; static const int nstreets = 0;
 extern const LineData line_ravenswood = {"Clark Junction - Kimball", 17600.0, &route_ravenswood, &scene_ravenswood, nullptr, plats, &nplats,
   AREA_OF_MAIN_RAVENSWOOD, &NAREA_OF_MAIN_RAVENSWOOD, LINE_POWER_RAVENSWOOD, &NLINE_POWER_RAVENSWOOD,
-  TT_STOPS_RAVENSWOOD, TT_TRAINS_RAVENSWOOD, &TT_NTRAINS_RAVENSWOOD, streets, &nstreets, 0.0,
+  nullptr, nullptr, nullptr, streets, &nstreets, 0.0,
   LINE_RAIL_RUNS_RAVENSWOOD, &NLINE_RAIL_RUNS_RAVENSWOOD, LINE_RAIL_SECS_RAVENSWOOD, LINE_RAILS_RAVENSWOOD, &NLINE_RAILS_RAVENSWOOD, &LINE_RAILS_OF_RAVENSWOOD, 23885.3, "Ravenswood", 4, 2};
