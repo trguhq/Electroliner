@@ -1,6 +1,8 @@
 # 31 decembrie 2026
 
 * captură de ecran
+* completate și alte zone vizibile în depărtare
+* parcul de distracții Riverside în depărtare
 
 # 30 decembrie 2026
 

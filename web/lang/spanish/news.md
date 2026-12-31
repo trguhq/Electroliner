@@ -1,6 +1,8 @@
 # 31 de diciembre de 2026
 
 * captura de pantalla
+* se completaron más zonas visibles a lo lejos
+* parque de atracciones Riverside a lo lejos
 
 # 30 de diciembre de 2026
 

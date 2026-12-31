@@ -1,6 +1,8 @@
 # 2026. december 31.
 
 * képernyőkép
+* további, a távolban látható területek kitöltve
+* a Riverside vidámpark a távolban
 
 # 2026. december 30.
 

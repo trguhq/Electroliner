@@ -1,6 +1,8 @@
 # 31. Dezember 2026
 
 * Bildschirmfoto
+* weitere in der Ferne sichtbare Gebiete ausgefüllt
+* Vergnügungspark Riverside in der Ferne
 
 # 30. Dezember 2026
 
