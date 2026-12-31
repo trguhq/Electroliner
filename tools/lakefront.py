@@ -71,8 +71,15 @@ def over(outlines, d=None):
         g = np.stack(np.meshgrid(np.linspace(*[f(q[:, 0]) for f in (np.min, np.max)], 14)[1:-1], np.linspace(*[f(q[:, 1]) for f in (np.min, np.max)], 14)[1:-1]), -1).reshape(-1, 2); g = g[inside(q, g)]; near = [p for p in P if (p.min(0) < q.max(0)).all() and (p.max(0) > q.min(0)).all()]
         if len(g) and near and np.any([inside(p, g) for p in near], 0).mean() > 0.4: out.append(i)
     return out
+def level_road(s, high, step=50.0):
+    """a wide roadway as a deck (without parapets): level across, from one place to the next every `step` metres, each as high as the highest ground about it: laid on a slope as a street is, its upper side lies under the ground"""
+    q = np.vstack(pieces(proj(s['pts']), step)); q = q[np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 0.01]]; r = s['width'] / 2 + 6; o = np.array([(u, v) for u in np.arange(-r, r + 1, 5.0) for v in np.arange(-r, r + 1, 5.0) if u * u + v * v <= r * r + 1]); y = [max(high(*(p + e)) for e in o) + 0.15 - SURFACE for p in q]
+    return [(0, DECK, 2 + 4, float(s['width']), q[k:k + 8], np.array(y[k:k + 8] + [0.0] * (len(y[k:k + 8]) % 2))) for k in range(0, len(q) - 1, 7)]
 def streets(d):
-    R = [(0, s['kind'], 0, float(s['width']), q) for s in d['streets'] for q in pieces(proj(s['pts']))]
+    R = [(0, s['kind'], 0, float(s['width']), q) for s in d['streets'] if not s.get('level') for q in pieces(proj(s['pts']))]; G = ground(d); at = stored()
+    def node(i, j): k = j * G['nx'] + i; v = G['level'][k] if 0 <= i < G['nx'] and 0 <= j < G['nz'] else 0; return v or at(X0 + i * STEP, Z0 + j * STEP)
+    def high(x, z): fx, fz = (x - X0) / STEP, (z - Z0) / STEP; i, j = math.floor(fx), math.floor(fz); u, v = fx - i, fz - j; return (node(i, j) * (1 - u) + node(i + 1, j) * u) * (1 - v) + (node(i, j + 1) * (1 - u) + node(i + 1, j + 1) * u) * v
+    for s in d['streets']: R += level_road(s, high) if s.get('level') else []
     for w in d['shore']['walks']: R += [(0, QUAY, int(round(w['top_m'] * 10)), float(w['width']), q) for q in pieces(beside(proj(w['pts']), w['width'] / 2))]
     for w in d['shore']['piers']: R += [(0, QUAY, int(round(w['top_m'] * 10)), float(w['width']), q) for q in pieces(proj(w['pts']))]
     for s in d['decks']:
