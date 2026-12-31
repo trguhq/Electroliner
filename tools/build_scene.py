@@ -1175,7 +1175,7 @@ for name, lst in segs.items():
         # before, a street was dropped if a quarter of it lay on the track, and those two had none).
         _os, _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))
         _on = (_od < 7.0) & ~((_os > meta['street0'] - 20) & (_os < meta['street0'] + 4340)) & ~np.array([in_line_street(x_, 20) for x_ in _os], bool)
-        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)
+        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)      # (LEAST in tools/traffic_paths.py)
 
 # ---- Milwaukee: one way for traffic from Clybourn Street down 6th Street (0.2.18) ----
 # Today's map has no 6th Street from the old viaduct's south end to Clybourn Street (its viaduct of 2002 is left out), so
@@ -2873,6 +2873,9 @@ if _j_new or _junction_was: print('intersections made by the bridges\' ways rest
 import traffic_paths
 traffic_paths.close_slits(roads)
 paths, path_kind = traffic_paths.join(paths, path_kind, [(r[1], bool(r[2] & 1), r[4]) for r in roads if r[1] <= 3 and not r[2] & 2], lambda q_: locate(q_)[1], keep=[(-20178.5, -110897.0)])
+def _own_street(q_):                                                 # the street our track lies in, or beside it in the same street
+    s_, d_ = locate(q_); return (d_ < 12.0) & (((s_ > meta['street0'] - 20) & (s_ < meta['street0'] + 4340)) | np.array([in_line_street(x_, 20) for x_ in s_], bool))
+paths, path_kind = traffic_paths.only_on_streets(paths, path_kind, [r[4] for r in roads if r[1] <= 3 and len(r[4]) > 1], _own_street)
 # traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
 # and stop signs along it
 path_density = []; tctl = []        # tctl: (path, d, junction, axis, kind)

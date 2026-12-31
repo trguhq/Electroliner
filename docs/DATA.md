@@ -16005,3 +16005,10 @@ The owner: "it's back to taking very long to build the scene again. anything we 
 - **Now** those questions are asked once for all buildings together, only the outlines in reach are looked at one by one, and a test looks first at the boxes round the outlines. No rule and no figure is changed: **the files come out the same to the last byte** as the published ones (both scenes, `far_city.cpp`, both lists of buildings, the name boards).
 - **All lines at once** (`tools/build_scenes.py`): a line that leaves the main line needs the main line's finished scene only at the very end, so its builder starts at the same time and waits there (`MAIN_SCENE_DONE`). What each says goes to `build/scene_main.log` and `build/scene_LINE.log`.
 - **Checked:** both scenes at once in 11 and a half minutes (638 and 686 seconds) while six other jobs shared the machine's four cores; before, 22 and 7 and a half one after the other. All eight files compared, all the same.
+
+## No traffic where no street is drawn (31 December 2026)
+
+The owner, of the Wrigley Building in 0.3.48: "well there is a road running through there are cars that go." The street between its two halves was no longer drawn, but its traffic still ran: a through street's traffic is laid along the map's own line of it, whatever becomes of its pieces.
+
+- **The rule** (`only_on_streets`, `tools/traffic_paths.py`, once the streets are settled): where a way for traffic has no street within 6 m, and somewhere along that stretch comes more than 12 m from every one, it is cut; what is left of it goes on if it is 250 m long or more. The street our own track lies in (Milwaukee) counts as a street; a bridge's deck drawn a few metres to the side does too.
+- **What it takes off:** 23 of 592 km. Four stretches lie within 800 m of our track: North Water Street through the Wrigley Building (6.03 mi), both roadways of Congress Street through the La Salle Street Station (5.23 mi), and Foster Avenue beyond its end, out on the lake (14.01 mi). The rest are the far ends of country roads, 800 m and more off, where the cars went on over the fields beyond the last piece of road drawn.
