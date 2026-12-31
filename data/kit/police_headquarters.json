@@ -109,7 +109,7 @@
   "https://www.chicago-l.org/stations/roosevelt-wabash.html (roosevelt-wabash00d.jpg, colour, late 1960s, and roosevelt-wabash00c.jpg, about 1953 with an Electroliner: the whole south wall from the station; squared: storeys, windows, fire escape, roof houses, colour)",
   "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/LudingtonBuilding.pdf (photograph of 1986 from the north-east: the top of the east wall, 14 windows, parapet height, roof houses)",
   "Illinois State Geological Survey, air photographs IL_NAPP_1998 (outline, court, State Street front) and IL_Cook_1938_39 (the same outline then)",
-  "https://pbcchicago.com/projects/public-safety-headquarters/ (replaced in 2000)",
+  "https://chicagology.com/skyscrapers/skyscrapers005/ (the Tribune of 15 September 1928: to be occupied next week; the Chicago Police Star of 1963 on the garage; the insurance map of 1927; a photograph of 1928)", "https://pbcchicago.com/projects/public-safety-headquarters/ (replaced in 2000)",
   "https://www.globest.com/2001/07/27/globest-com-update-123-mil-11th-state-project-advances (site sold 2001, to be cleared)"
  ],
  "measured": [
@@ -124,10 +124,10 @@
  ],
  "assumed": [
   "the east wall's lower storeys have the windows of its top storey",
-  "the State Street front, the north ends and the court walls: windows by rule, no photograph of them found",
-  "year 1928 as in the scan, not confirmed; pulled down between 2001 and 2003 (State Place stood in 2004)"
+  "the State Street front, the north ends and the court walls: windows by rule (a photograph of 1928 has since shown the front: eight bays of windows in pairs over a base with seven tall arches, a cornice with a crest)",
+  "pulled down between 2001 and 2003 (State Place stood in 2004)"
  ],
- "since_1950": "a glass-fronted annex of about 20 m height at the corner of 11th Street (it stood by 1986 and is not in the photograph of 1938) is left out; State Place stands on the site now",
+ "since_1950": "the link to the garage on the corner of 11th Street, which became the headquarters' north wing about 1961-62, is left out (the garage of 1950 is an ordinary building: no. 478 of data/l_buildings_1950.json); State Place stands on the site now",
  "later": [
   151216596,
   226826290,
@@ -150,6 +150,6 @@
  "special": [
   "the scan placed it at the corner of 11th Street; the tower stood further south, 40 to 73 m from the corner: lat and lon here are the middle of its outline",
   "its east wall all but touches the 'L' structure: about 1 m",
-  "low buildings stood between it and 11th Street and south of it in 1950 (a garage roof about 4 m high against its south wall)"
+  "round it (data/l_buildings_1950.json, 130 and 478 to 485): a garage on the corner of 11th Street, a yard between, a one-storey building against its south wall, open ground beyond"
  ]
 }

@@ -2972,7 +2972,7 @@ if _lot_new and lots:
 # the gravelled yards about buildings by the roads, read off the period photographs (data/found_1950.json, yards)
 for r_ in FOUND.get('yards', []):
     c = np.array([r_['x'], r_['z']]); s_, d_ = locate(c); g_ = math.radians(r_['way'])
-    if float(d_[0]) <= reach_of(c, float(s_[0])): lots.append((sec_of(float(s_[0])), c[0], c[1], math.cos(g_), math.sin(g_), r_['length'] / 2, r_['width'] / 2, r_['cars'], _seed_at(*c)))
+    if float(d_[0]) <= reach_of(c, float(s_[0])): lots.append((sec_of(float(s_[0])), c[0], c[1], math.cos(g_), math.sin(g_), r_['length'] / 2, r_['width'] / 2, r_['cars'], _seed_at(*c), int(r_.get('police', 0))))
 # the wedge of surface parking between the Illinois Central yard and the Outer Drive (1938 photograph)
 for r_ in GRANT_PARK['lots']:
     a_, b_ = np.array(proj(*r_['from'])), np.array(proj(*r_['to'])); c = (a_ + b_) / 2; L_ = np.linalg.norm(b_ - a_); ax = (b_ - a_) / L_
@@ -3909,7 +3909,7 @@ if LINE:
     _mroads, _mrpts, _mroadSec = _nums('roads'), _nums('rpts'), [int(v_) for v_ in _nums('roadSec')]
     _mblds, _mbpts, _mbldSec = _nums('blds'), _nums('bpts'), [int(v_) for v_ in _nums('bldSec')]
     _mtrees, _mtreeSec = _nums('trees'), [int(v_) for v_ in _nums('treeSec')]
-    _mlots, _mlotSec = _nums('lots'), [int(v_) for v_ in _nums('lotSec')]
+    _mlots, _mlotSec = _nums('lots'), [int(v_) for v_ in _nums('lotSec')]; _lw = _re2.search(r'SceneLot lots\[\] = \{\{([^}]*)\}', _msrc).group(1).count(',') + 1      # (how many numbers a lot has)
     _mstones, _mstoneSec = _nums('stones'), [int(v_) for v_ in _nums('stoneSec')]
     _mwtris, _mwtriSec = _nums('wtris'), [int(v_) for v_ in _nums('wtriSec')]
     _mareas, _mapts = _nums('areas'), _nums('apts')
@@ -3918,7 +3918,7 @@ if LINE:
         'road': {(_k(_mrpts[int(_mroads[i_ * 5]) * 2], _mrpts[int(_mroads[i_ * 5]) * 2 + 1]), int(_mroads[i_ * 5 + 1])) for i_ in range(_mroadSec[KA])},
         'bld': {(_k(_mbpts[int(_mblds[i_ * 9]) * 2], _mbpts[int(_mblds[i_ * 9]) * 2 + 1]), int(_mblds[i_ * 9 + 1])) for i_ in range(_mbldSec[KA])},
         'tree': {_k(_mtrees[i_ * 4], _mtrees[i_ * 4 + 1]) for i_ in range(_mtreeSec[KA])},
-        'lot': {_k(_mlots[i_ * 8], _mlots[i_ * 8 + 1]) for i_ in range(_mlotSec[KA])},
+        'lot': {_k(_mlots[i_ * _lw], _mlots[i_ * _lw + 1]) for i_ in range(_mlotSec[KA])},
         'stone': {_k(_mstones[i_ * 5], _mstones[i_ * 5 + 1]) for i_ in range(_mstoneSec[KA])},
         'wtri': {(_k(_mwtris[i_ * 7], _mwtris[i_ * 7 + 1]), _k(_mwtris[i_ * 7 + 2], _mwtris[i_ * 7 + 3])) for i_ in range(_mwtriSec[KA])}}
     _split_pt = line[min(int(SPLIT / STEP), len(line) - 1)]
@@ -4029,7 +4029,7 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     f.write('static const SceneJunction junctions[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d,%d},' % j_[1:] for j_ in junctions) + '{0,0,1,0,0,1,0,0,0,0,0}};\n')
     f.write('static const int junctionSec[] = {' + ','.join(map(str, index(junctions))) + '};\n')
     f.write('static const SceneTCtl tctls[] = {' + ''.join('{%d,%.1ff,%d,%d,%d},' % t_ for t_ in tctl) + '{0,0,0,0,0}};\n')
-    f.write('static const SceneLot lots[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d},' % l[1:] for l in lots) + '{0,0,1,0,0,0,0,0}};\n')
+    f.write('static const SceneLot lots[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d,%d},' % (tuple(l[1:9]) + (l[9] if len(l) > 9 else 0,)) for l in lots) + '{0,0,1,0,0,0,0,0,0}};\n')
     f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
     f.write('static const SceneTower towers[] = {\n' + ''.join('  {%.1ff, %.1ff, %d, %d, %d},\n' % tuple(t) for t in towers) + '  {0, 0, -1, -1, 0}\n};\n')

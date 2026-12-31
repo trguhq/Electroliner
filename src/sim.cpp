@@ -845,7 +845,7 @@ static void build_stations(const World& w) {
     // a lot of cars beside a station: not where the line curves round in front of it, nor over a side track, nor in a crop
     auto station_lot = [&](double sAt, double latC, double hl, double hw, int ncars, int seed, bool seen) {      // seen: it is on the photograph, whatever the fields' table has there
         const Frame fl = route_frame(rd, sAt); const V3 c = fl.p + fl.r * latC;
-        SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, (float)hl, (float)hw, (unsigned char)ncars, (unsigned char)seed};
+        SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, (float)hl, (float)hw, (unsigned char)ncars, (unsigned char)seed, 0};
         bool clear = true;
         for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb += 2) {
             V3 q = c + fl.t * (ca * hl) + fl.r * (cb * hw); double qs, ql;
@@ -977,9 +977,9 @@ static void build_stations(const World& w) {
         {
             Frame fl = route_frame(rd, e - 62);
             V3 c = fl.p + fl.r * 44;
-            SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, 46, 19, 22, 50};
+            SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, 46, 19, 22, 50, 0};
             lot_emit(mb, w, lot, anchor);
-            SceneLot lot2 = {(float)(c.x + fl.r.x * 3), (float)(c.z + fl.r.z * 3), (float)-fl.t.x, (float)-fl.t.z, 46, 16, 14, 51};
+            SceneLot lot2 = {(float)(c.x + fl.r.x * 3), (float)(c.z + fl.r.z * 3), (float)-fl.t.x, (float)-fl.t.z, 46, 16, 14, 51, 0};
             lot_emit(mb, w, lot2, anchor);
         }
     }
@@ -1131,7 +1131,7 @@ static void build_stations(const World& w) {
             for (double wz = -hz + 1.4; wz < hz - 1.0; wz += 2.2) mb.quad(P(-hx - 0.04, 0.9, wz + 0.5), P(-hx - 0.04, 0.9, wz - 0.5), P(-hx - 0.04, 2.2, wz - 0.5), P(-hx - 0.04, 2.2, wz + 0.5), rgb(0.20, 0.24, 0.27));
             fh = route_frame(rd, ho.name ? pa + ho.lotAlong : sLot);
             V3 c = fh.p + fh.r * ho.lotLat;
-            SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, (float)ho.lotHl, (float)ho.lotHw, 5, 77};
+            SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, (float)ho.lotHl, (float)ho.lotHw, 5, 77, 0};
             // (not where the line curves round in front of it, as at North Chicago Junction: the lot must lie clear of the tracks)
             bool clearOfTrack = true;
             for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb += 2) {

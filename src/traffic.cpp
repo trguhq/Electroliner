@@ -234,9 +234,16 @@ static void car_shape_box(MeshBuilder& mb, Col c) {
 }
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
 // a standing car as part of a larger mesh: at o, facing fwd
+// a police car. ASSUMED: black, with white doors and a red lamp on the roof
+const Col POLICE_BLACK = rgb(0.08, 0.08, 0.09);
+static void police_marks(MeshBuilder& mb) {
+    for (int sx = -1; sx <= 1; sx += 2) pane(mb, V3{sx * 0.86, 0.32, -0.36}, V3{sx * 0.86, 0.32, 0.68}, V3{sx * 0.84, 1.00, 0.68}, V3{sx * 0.84, 1.00, -0.36}, 0, 1, 0.12, 0.96, V3{(double)sx, 0, 0}, rgb(0.85, 0.85, 0.82));
+    box(mb, V3{-0.10, 1.62, 0.21}, V3{0.10, 1.79, 0.43}, rgb(0.70, 0.08, 0.06));
+}
 void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, int form) {
-    MeshBuilder tmp;
-    if (form == 2) car_shape_box(tmp, CAR_COLOURS[colour % 6]); else if (form == 1) car_shape_plain(tmp, CAR_COLOURS[colour % 6]); else car_shape(tmp, CAR_COLOURS[colour % 6]);
+    MeshBuilder tmp; const Col paint = colour == CAR_POLICE ? POLICE_BLACK : CAR_COLOURS[colour % 6];
+    if (form == 2) car_shape_box(tmp, paint); else if (form == 1) car_shape_plain(tmp, paint); else car_shape(tmp, paint);
+    if (colour == CAR_POLICE && form == 0) police_marks(tmp);
     V3 z = normalize(V3{fwd.x, 0, fwd.z}) * -1.0, x = cross(V3{0, 1, 0}, z);
     u32 base = (u32)mb.v.n;
     for (int i = 0; i < tmp.v.n; i++) {
@@ -379,11 +386,7 @@ static const V3 BEACON_AT_POLICE = {0, 1.71, 0.32}, BEACON_AT_FIRE = {0, 2.40, -
 static void vehicle_build(MeshBuilder& mb, int kind, Col tractor = rgb(0.62, 0.16, 0.10)) {      // (tractor: a semi's tractor in its firm's colour)
     const double hl = V_HALF[kind];
     if (kind < 6 || kind == V_POLICE) {
-        car_shape(mb, kind == V_POLICE ? rgb(0.08, 0.08, 0.09) : CAR_COLOURS[kind]);
-        if (kind == V_POLICE) {                                                     // ASSUMED: a black car, white doors, a red lamp on the roof
-            for (int sx = -1; sx <= 1; sx += 2) pane(mb, V3{sx * 0.86, 0.32, -0.36}, V3{sx * 0.86, 0.32, 0.68}, V3{sx * 0.84, 1.00, 0.68}, V3{sx * 0.84, 1.00, -0.36}, 0, 1, 0.12, 0.96, V3{(double)sx, 0, 0}, rgb(0.85, 0.85, 0.82));
-            box(mb, V3{-0.10, 1.62, 0.21}, V3{0.10, 1.79, 0.43}, rgb(0.70, 0.08, 0.06));
-        }
+        car_shape(mb, kind == V_POLICE ? POLICE_BLACK : CAR_COLOURS[kind]); if (kind == V_POLICE) police_marks(mb);
     } else if (kind == V_PICKUP) {                                                  // a half-ton pickup of about 1948 with a stepside bed
         const Col c = rgb(0.20, 0.30, 0.22), wood = rgb(0.42, 0.32, 0.20);
         const double zb = truck_front(mb, -hl + 0.13, 1.0, c, 0.38, false, 0.55), z0 = zb + 0.06, z1 = hl - 0.03;

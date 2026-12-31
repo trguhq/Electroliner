@@ -63,7 +63,7 @@ struct SceneJunction { float x, z, ax, az, bx, bz, aw, bw; unsigned char ctrl, s
 // where a traffic path meets a signal or a stop sign: d along the path; axis 0 (a) or 1 (b); kind 1 stop, 2 signal
 struct SceneTCtl { int path; float d; int junction; unsigned char axis, kind; };
 // a parking lot: centre, direction of its long side, half length and half width, cars standing in it
-struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
+struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed, police; };      // (police: so many of the cars are the police's)
 // a level crossing of our line: s along it, the street's direction and width; prot what guards it: 0 automatic gates with
 // flashers, 1 an automatic wigwag, 2 automatic flashers and no gates (tools/cera_tracks.py, from CERA Bulletin 107's maps)
 struct SceneCrossing { double s; float ux, uz, width; const char* name; int prot; };
