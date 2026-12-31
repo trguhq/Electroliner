@@ -371,6 +371,8 @@ static double track_away(const RouteData& rd, double cx, double cz, double ts, d
 }
 static bool LEAN = false;
 void building_lean(bool on) { LEAN = on; }
+static bool SIDES = false;
+void building_sides(bool on) { SIDES = on; }
 bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat) {
     // (the footprint's middle as building_emit has it: its corners taken the same way round and summed in the same order)
     P2 p[64]; int n = b.n > 64 ? 64 : b.n;
@@ -499,7 +501,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         // A wall turned toward the track is seen from it, however far off (from the 'L' whole districts are): it gets its
         // rows of windows as panes alone, where the near buildings' windows stand (no frames or sash bars: two triangles each).
         // (leanPanes: every wall but one turned from the track)
-        if (nn.x * toTrack.x + nn.z * toTrack.z > (leanPanes ? -0.5 : 0.25)) {
+        if (SIDES || nn.x * toTrack.x + nn.z * toTrack.z > (leanPanes ? -0.5 : 0.25)) {
             bool works = type == B_INDUSTRIAL;
             double pitch = type == B_STORE ? 4.2 : works ? 3.6 : type == B_HOUSE ? 2.9 : 2.5;
             int nw = (int)((l - 0.6) / pitch);

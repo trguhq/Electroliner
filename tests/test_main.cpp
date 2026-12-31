@@ -1078,14 +1078,14 @@ static void test_clear_of_tracks() {
 // The free camera flown in from far off (world.h, World::roam): the city beyond the two bends and the ground under it are there before it comes near, and so is the line where it makes for it, though the place on the line that is
 // nearest to it lies miles from there. (The owner, 31 December 2026, coming back from Riverview: "the new land/buildings didnt draw until i was over top of it")
 static void test_camera_from_afar() {
-    if (!FAR_CITY) return;
+    if (!far_cells()) return;
     Sim& s = sim_get(); const RouteData& rd = *s.world.route; const V3 from = {-1495, 330, 8650}, to = {2130, 330, 12039}; const V3 way = to - from; const double L = length(way), pace = 480; const V3 u = way * (1 / L);
     double at, lat; route_locate(rd, 1681, 8865, at, lat); sim_free_camera(at, 1950, 157, 10 * 3600, 1); CHECK(s.freeCam && s.world.roam, "the free camera is not out");
     int late = 0, looked = 0, held = 0; const double size = TILE_CELLS * rd.gstep;
     for (double d = 0; d <= L; d += pace / 60) {      // (as fast as it goes, sixty pictures a second)
         s.freeEye = from + u * d; s.freeVel = V3{0, 0, 0}; s.freeFwd = u; s.lookYaw = 0; sim_step(1 / 60.0); const V3 e = s.freeEye;
         for (int i = 0; i < s.world.nfar; i++) {
-            const FarCell& C = FAR_CITY->cells[i]; const V3 q = {rd.gx0 + (C.ti + 0.5) * size - e.x, 0, rd.gz0 + (C.tj + 0.5) * size - e.z}; if (length(q) > 2500 || dot(q, u) < 0) continue;
+            const FarCell& C = *far_ref(i).cell; const V3 q = {rd.gx0 + (C.ti + 0.5) * size - e.x, 0, rd.gz0 + (C.tj + 0.5) * size - e.z}; if (length(q) > 2500 || dot(q, u) < 0) continue;
             looked++; late += !s.world.far[i].loaded || !s.world.tiles[C.tj * s.world.ntx + C.ti].loaded;
         }
     }

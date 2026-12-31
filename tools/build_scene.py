@@ -4082,6 +4082,9 @@ if trees:
         if _rw: _bad |= cKDTree(np.vstack(_rw)).query(_tp, distance_upper_bound=w_ / 2)[0] < w_ / 2          # (a street's own trees stand from its very edge to a metre beyond it)
     trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]; print('trees cleared from the roadways: %d' % int(_bad.sum()))
 _l_at = {id(b_[7]) for b_ in blds}; print("the large buildings beside the 'L': of the %d set above, %d are in the scene as it is written%s" % (len(_l_new), sum(id(b_[7]) in _l_at for b_ in _l_new), ' (the main line has the rest)' if LINE else ''))
+# ---- the lakefront from North Avenue to the river's mouth (tools/lakefront.py, data/lakefront_1950.json) has a table of its own, made without the scene: what stands where one of its buildings does is left to it ----
+import lakefront
+_lake = set(lakefront.over([b_[7] for b_ in blds])); print('buildings left to the lakefront: %d, at %s' % (len(_lake), [tuple(np.asarray(blds[i_][7], float).mean(0).round(0).tolist()) for i_ in sorted(_lake)])); blds = [b_ for i_, b_ in enumerate(blds) if i_ not in _lake]
 # ---- the city beyond the two bends set apart (tools/far_city.py): it is no section's, and has a table of its own ----
 if not LINE:
     def _far(c_, rim_): s_, d_ = locate(c_); return bool(in_wedge(c_)[0]) and float(d_[0]) > near_reach(np.asarray(c_, float), float(s_[0])) + rim_

@@ -1815,9 +1815,14 @@ static int station_marks(double* mark) {
 }
 // Beyond the ground that is modelled the land runs on flat to the horizon, and the lake
 // lies to the east: one great disc that follows the camera, and the lake's surface east of
-// its shore (the shore from approximate coordinates, good to a few hundred metres).
+// its shore (world_shore, src/world.cpp). The lake's lies FAR_LAKE_UP over the disc: at its own level,
+// four metres lower, it was under it and showed nowhere (until 0.3.49).
+// The great sheet is drawn with the horizon, from 120 m off (sim_draw): close about an eye that
+// is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side.
+const double NEAR_LAKE = 450;
+double FAR_LAKE_UP = 0.4;      // (a tool sets it back to look at how it was: tools/shot.cpp, LAKEFRONT=0)
 static void build_far_ground() {
-    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); }
+    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); }
     bool snow = g->world.season.snow;
     Col land = snow ? rgb(0.84, 0.86, 0.90) : fields_far(), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
     MeshBuilder mb;
@@ -1825,14 +1830,10 @@ static void build_far_ground() {
     for (int k = 0; k <= 32; k++) { double a = 2 * PI * k / 32; mb.vert(V3{m_cos(a) * 55000, 0, m_sin(a) * 55000}, V3{0, 1, 0}, land); }
     for (int k = 0; k < 32; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
     g->farGround = mb.finish();
-    static const double shore[][2] = {{12713, 35505}, {7744, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
-                                      {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803},
-                                      {-10726, -42246}, {-10395, -52243}, {-11389, -62795}, {-10561, -73347}, {-8738, -78900}, {-6916, -84454}, {-12300, -91119}, {-14453, -98894},
-                                      {-16276, -106669}, {-18263, -112223}, {-16772, -115555}, {-15944, -122219}, {-17932, -136659}};      // on up the Wisconsin shore to north of Milwaukee
-    MeshBuilder lk;
-    for (int k = 0; k + 1 < (int)(sizeof(shore) / sizeof(shore[0])); k++)
-        lk.quad(V3{shore[k][0], 0, shore[k][1]}, V3{shore[k][0] + 70000, 0, shore[k][1]}, V3{shore[k + 1][0] + 70000, 0, shore[k + 1][1]}, V3{shore[k + 1][0], 0, shore[k + 1][1]}, water);
+    MeshBuilder lk; double north, south; world_shore_span(north, south); const RouteData& rd = line_route();
+    for (double z = north, x = world_shore(rd, z); z < south;) { const double to = m_min(z + 200, south), xt = world_shore(rd, to); lk.quad(V3{xt, 0, to}, V3{xt + 70000, 0, to}, V3{x + 70000, 0, z}, V3{x, 0, z}, water); z = to; x = xt; }
     g->farLake = lk.finish();
+    MeshBuilder nl; nl.quad(V3{-NEAR_LAKE, 0, NEAR_LAKE}, V3{NEAR_LAKE, 0, NEAR_LAKE}, V3{NEAR_LAKE, 0, -NEAR_LAKE}, V3{-NEAR_LAKE, 0, -NEAR_LAKE}, water); g->nearLake = nl.finish();
 }
 // After dark, now and then, a woman in a long white dress in one of the cemeteries: pale and see-through, with a faint
 // blue-green light about her. Five strengths of each mesh, for fading her in and out.
@@ -3932,8 +3933,9 @@ void sim_draw(int w, int h) {
     // the sky is built 50 m round the eye; this layer's near limit is 120 m, so it is drawn 600
     // times that size, 30 km off (it has no fog and no depth: only its directions matter)
     draw(v, g->sky, Placement{eye, {600, 0, 0}, {0, 600, 0}, {0, 0, 600}}, false, DRAW_SKY);
-    draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
-    draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    const double plain = m_min(SKYLINE_GROUND - 1.2, eye.y - 3.0);      // (an eye close over the water still has both beneath it)
+    draw(v, g->farGround, Placement{V3{eye.x, plain, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    draw(v, g->farLake, Placement{V3{0, plain + FAR_LAKE_UP, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
     // the near one instead, with the rest of the scene, as buildings standing on the ground.
     // (The render quality may draw the near form within less than that: from towerNear out to towerLayer, 4500 m, a
@@ -3972,7 +3974,8 @@ void sim_draw(int w, int h) {
         const Tile& tl = g->world.tiles[i];
         if (tl.loaded) draw(v, tl.mesh, Placement{tl.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
-    // the city beyond the two bends of the 'L' (far_city.h): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
+    if (eye.y < LAKE_SURFACE + 200 && eye.x > world_shore(rd, eye.z) - NEAR_LAKE) draw(v, g->nearLake, Placement{V3{eye.x, LAKE_SURFACE, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+    // the city beyond the line's reach (far_city.h: at the two bends of the 'L', by the lake): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
     SIM_DRAW_PART = 13;
     for (int i = 0; i < g->world.nfar; i++) {
         const FarPart& c = g->world.far[i]; if (!c.loaded) continue;
