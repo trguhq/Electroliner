@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include "../src/far_city.h"
 #include "../src/sim.h"
 #include "../src/line.h"
 #include "../src/limits.h"
@@ -1074,6 +1075,24 @@ static void test_clear_of_tracks() {
     }
     printf("  the landmarks clear of the tracks: %d of %d in the way of a train, by %d places along them\n", in, s.nsky, n);
 }
+// The free camera flown in from far off (world.h, World::roam): the city beyond the two bends and the ground under it are there before it comes near, and so is the line where it makes for it, though the place on the line that is
+// nearest to it lies miles from there. (The owner, 31 December 2026, coming back from Riverview: "the new land/buildings didnt draw until i was over top of it")
+static void test_camera_from_afar() {
+    if (!FAR_CITY) return;
+    Sim& s = sim_get(); const RouteData& rd = *s.world.route; const V3 from = {-1495, 330, 8650}, to = {2130, 330, 12039}; const V3 way = to - from; const double L = length(way), pace = 480; const V3 u = way * (1 / L);
+    double at, lat; route_locate(rd, 1681, 8865, at, lat); sim_free_camera(at, 1950, 157, 10 * 3600, 1); CHECK(s.freeCam && s.world.roam, "the free camera is not out");
+    int late = 0, looked = 0, held = 0; const double size = TILE_CELLS * rd.gstep;
+    for (double d = 0; d <= L; d += pace / 60) {      // (as fast as it goes, sixty pictures a second)
+        s.freeEye = from + u * d; s.freeVel = V3{0, 0, 0}; s.freeFwd = u; s.lookYaw = 0; sim_step(1 / 60.0); const V3 e = s.freeEye;
+        for (int i = 0; i < s.world.nfar; i++) {
+            const FarCell& C = FAR_CITY->cells[i]; const V3 q = {rd.gx0 + (C.ti + 0.5) * size - e.x, 0, rd.gz0 + (C.tj + 0.5) * size - e.z}; if (length(q) > 2500 || dot(q, u) < 0) continue;
+            looked++; late += !s.world.far[i].loaded || !s.world.tiles[C.tj * s.world.ntx + C.ti].loaded;
+        }
+    }
+    for (int i = 0; i < s.world.nfar; i++) held += s.world.far[i].loaded;
+    printf("  the free camera from afar: %d of %d tiles within 2.5 km ahead not there in time, %d held at the end\n", late, looked, held); CHECK(looked > 1000 && late == 0, "%d of %d tiles of the city beyond the bends late", late, looked);
+    sim_free_camera_off(); sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
+}
 // A landmark's moving parts (skyline.h): nothing jumps from one tenth of a second to the next, nothing moves out of season or in the night, and none asks for a mesh it has not or for more room than there is.
 // And a landmark whose near form begins nearer than the others' (skyline_nearer) has none made for a train on the line, at the highest quality either.
 static void test_moving_parts() {
@@ -1477,7 +1496,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
-    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
+    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
         printf("%d checks, %d failed (segment)\n", checks, fails);
@@ -1485,7 +1504,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

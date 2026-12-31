@@ -2746,7 +2746,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     Frame f = route_frame(rd, m_max(0.0, at + 12 - FREE_START_BACK));
     V3 h = {f.t.x, 0, f.t.z}; const double hl = length(h);
     g->freeFwd = hl > 1e-6 ? h * (1 / hl) : V3{0, 0, -1};
-    g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0};
+    g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0}; g->world.roamAt = g->freeEye; g->world.along = 1;
     sim_reset_camera();
     sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);      // (with the world about the eye)
 }
@@ -2781,7 +2781,8 @@ static void free_cam_step(double dt) {
     if (e.y < floor) { e.y = floor; if (g->freeVel.y < 0) g->freeVel.y = 0; }
     if (e.y > floor + 2500) e.y = floor + 2500;
     g->freeEye = e; g->freeS = s;
-    g->world.dir = dot(h, route_frame(rd, s).t) >= 0 ? 1 : -1;               // (more of the line loaded the way it looks)
+    const double along = dot(h, route_frame(rd, s).t); g->world.dir = along >= 0 ? 1 : -1;
+    g->world.roamAt = e; if (m_abs(along - g->world.along) > 0.15) g->world.along = along;      // (more of the line loaded the way it looks; not for every small turn of the head)
 }
 // ---- the flying camera ----
 // A view of the player's own (0.3.12; the owner: "a flying camera mode like the free camera, except that it would be bound to the moving location of the train like the cameras are"). The free
@@ -3887,6 +3888,7 @@ void sim_draw(int w, int h) {
     const Train& t = g->train;
     // camera
     V3 eye, look; view_place(eye, look);
+    g->world.high = eye.y - route_frame(rd, m_clamp(t.s, 0, route_length(rd))).p.y;      // (what is loaded about a train goes by it from the next frame on: world.h)
     if (g->camMoon) look = eye + g->moon * 100.0;
     View v;
     const V3 fwd = free_look(normalize(look - eye));

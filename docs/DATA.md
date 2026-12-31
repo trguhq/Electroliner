@@ -15949,3 +15949,12 @@ The owner: "Model the gas holder." Peoples Gas's waterless holder at 1241 W. Div
 - **At Oakton Street** the shell had been round and smooth; it has 24 sides and posts now, two walkways and the eaves', as before at its measured size. Its number of sides is ASSUMED.
 - **Two small holders beside that one** (nos. 3033 and 3034, `data/howard_skokie_1950.json`), which the scene drew as round brick houses with windows, are drawn without windows and at their height.
 - 6,150 triangles near (2,808 at Oakton Street), 258 far off.
+
+## What the free camera has about it (31 December 2026; 0.3.48)
+
+The owner, flying back from Riverview: "the new land/buildings didnt draw until i was over top of it." Everything was loaded about the place on the line nearest to the camera, not about the camera: from three kilometres off the city beyond the two bends was not asked for until that place lay within 2.3 km of the bends, and then it came one small step a frame, after all else. On a flight in from the park all 43 of its tiles ahead were missing, the nearest 280 m off.
+
+- **The ground and the city beyond the bends** are wanted about the camera itself (`World::roamAt`), 6.6 km off at Ultra and High, 5.1 at Medium, 3.2 at Low; the nearest tile first, one a frame, whatever else the frame builds, and four steps of the city's a frame.
+- **The line's own sections**: as many as before, shared to either side of the nearest place by how far the look runs along the line (`World::along`); until now a look square to the line had 4.5 km on one side and 2 on the other, and swapped them at a turn of the head. The nearest comes first, and more steps a frame are done the more are missing.
+- **Beside a train** the city beyond the bends is held from farther along the line the higher the view stands over the rail (`World::high`): from Belmont at 14 m and more, where it shows over the roofs. From the cab nothing changes.
+- **Checked**: `test_camera_from_afar` flies in from the park at the camera's top speed, 480 m a second, at sixty pictures a second: no tile within 2.5 km ahead is late. A train's run up to the bends takes 0.27 ms a frame for the loading, 7.4 at the worst (0.24 and 7.1 before).

@@ -3525,7 +3525,7 @@ int main(int argc, char** argv) {
                 if (!found) printf("No. %d is not out at that hour\n", no);
             }
             double back = getenv("SPOTS_TRAIN") ? 0 : getenv("SPOTS_BACK") ? atof(getenv("SPOTS_BACK")) : 400;
-            s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
+            s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6]; s.world.high = v[3];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);
             if (const char* cp = getenv("CNW_PLACE")) {      /* CNW_PLACE="trip,metres[;trip,metres...]": only these trains of the C&NW's are out, each the day's trip of that number with its front so far along its course (CNWPLAN lists them); "+" before the list: the day's own trains run as well */
                 const bool also = *cp == '+'; if (also) cp++;

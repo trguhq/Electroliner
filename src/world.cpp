@@ -10124,7 +10124,12 @@ static void far_free(FarPart& P) { mesh_free(P.mesh); for (Mesh& m : P.close) me
 static void far_free_all(World& w) { far_drop(); for (int i = 0; i < w.nfar; i++) far_free(w.far[i]); }
 static double far_away(const World& w, int i, V3 here) { const FarCell& C = FAR_CITY->cells[i]; const double h = TILE_CELLS * w.route->gstep / 2, x = tile_x(w, C.ti) + h - here.x, z = tile_z(w, C.tj) + h - here.z; return m_sqrt(x * x + z * z); }
 // how far from the train its tiles are wanted, and the ground under them (over: how much farther off than that the train may be)
-static double far_reach(const World& w, V3 here, double over) { const V3 f = route_frame(*w.route, FAR_SEEN).p; const double x = f.x - here.x, z = f.z - here.z, r = FAR_ABOUT + over; return x * x + z * z < r * r ? quality().farCity : -1e9; }
+// (over: so much farther before it is let go. The free camera has it wherever that is, as far off as there is ground under it. A view high over a train has it from farther along the line: 150 m for every metre over 8.)
+static double far_reach(const World& w, V3 here, double over) {
+    const Quality& Q = quality(); if (w.roam) return m_min(2.2 * Q.farCity, Q.farRadius - 400) + over;
+    const V3 f = route_frame(*w.route, FAR_SEEN).p; const double x = f.x - here.x, z = f.z - here.z, r = FAR_ABOUT + m_clamp((w.high - 8) * 150, 0.0, 3500.0) + over; return x * x + z * z < r * r ? Q.farCity : -1e9;
+}
+const int FAR_AT_ONCE = 4;         // steps of it a frame, in a run: they are small, 17 buildings each
 // What of it is wanted about the train, the nearest first: a step of one tile a frame in a run (idle: the frame has built nothing else), a whole tile at a call for `piece`, all of it with maxBuilds 0. The tiles of it still to come.
 static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
     int want = 0; const double reach = far_reach(w, here, 0), hold = far_reach(w, here, 200) + TILE_CELLS * w.route->gstep;
@@ -10135,7 +10140,7 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
         if (at < 0 && !FARW.on) return 0;
         if (maxBuilds < 0 || !idle) return want;                 // (they are only counted; or the frame has had its work)
         if (!FARW.on) { FARW.cell = at; FARW.step = 0; FARW.on = true; }
-        if (maxBuilds && !piece) { far_step(w, FARW); return want; }
+        if (maxBuilds && !piece) { for (int k = 0; k < FAR_AT_ONCE && FARW.on; k++) far_step(w, FARW); return want; }
         while (FARW.on) far_step(w, FARW);
         if (piece) return want - 1;
     }
@@ -10296,10 +10301,14 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     const Quality& Q = quality();
     int builds = 0;
     if (!maxBuilds || piece) section_drop();                     // (everything wanted is built here and now)
-    const double back = w.dir > 0 ? Q.loadBehind : Q.loadAhead, fore = w.dir > 0 ? Q.loadAhead : Q.loadBehind;
+    const double lean = w.roam ? w.along : w.dir > 0 ? 1 : -1;   // (a train has the more of the line ahead of it; the free camera as much more the way it looks as it looks along it, and the same all told)
+    auto share = [&](double ahead, double behind, double way) { return (ahead + behind) / 2 + (ahead - behind) / 2 * way; };
+    const double back = share(Q.loadAhead, Q.loadBehind, -lean), fore = share(Q.loadAhead, Q.loadBehind, lean);
     // (the form: in full within fullAhead and fullBehind, lean beyond; a section is built again in the other form when
     // it comes within them, or has gone KEEP_MARGIN beyond them. At Ultra every section is in full.)
-    const double fback = w.dir > 0 ? Q.fullBehind : Q.fullAhead, ffore = w.dir > 0 ? Q.fullAhead : Q.fullBehind;
+    const double fback = share(Q.fullAhead, Q.fullBehind, -lean), ffore = share(Q.fullAhead, Q.fullBehind, lean);
+    int nearest = -1;                                            // (the free camera, which may have come from anywhere: of the sections not there the nearest to it is built first)
+    if (w.roam && maxBuilds && !piece && !WORK.on) { double best = 1e30; for (int i = 0; i < w.nsections; i++) { const double a = i * SECTION_LEN, b = a + SECTION_LEN, d = m_abs((a + b) / 2 - s); if (!w.sections[i].loaded && b > s - back && a < s + fore && d < best) { best = d; nearest = i; } } }
     for (int i = 0; i < w.nsections; i++) {
         double a = i * SECTION_LEN, b = a + SECTION_LEN;
         Section& sec = w.sections[i];
@@ -10309,7 +10318,7 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
         if (!want && !sec.loaded) continue;
         const bool full = WORLD_FORCE_FORM ? WORLD_FORCE_FORM == 1 : form_full(*w.route, a, b, s, fback, ffore), again = sec.loaded;
         if (again && (sec.full == full || (!full && form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN)))) continue;
-        if (WORK.on || (maxBuilds && builds >= maxBuilds)) { left[0]++; continue; }
+        if (WORK.on || (maxBuilds && builds >= maxBuilds) || (nearest >= 0 && i != nearest)) { left[0]++; continue; }
         if (!again && WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
         else if (maxBuilds && !piece) section_begin(WORK, i, full, again);
         else build_section(w, i, full, again);
@@ -10320,17 +10329,23 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
         const double a = WORK.idx * SECTION_LEN; const bool now = !w.sections[WORK.idx].loaded && a < s + SECTION_AT_ONCE && a + SECTION_LEN > s - SECTION_AT_ONCE;
         // (after 0.2.99, the steps being finer: a machine of few frames a second at a high speed would fall behind with one a frame. How far
         // short of the edge of what is held the one in hand has come says how late it is: a step more for every 400 m of that, four at most)
-        const double edge = w.dir > 0 ? s + fore - a : a + SECTION_LEN - (s - back); int steps = w.sections[WORK.idx].loaded ? 1 : 1 + (int)m_clamp(edge / (2 * SECTION_LEN), 0, 3);
+        const double edge = w.dir > 0 ? s + fore - a : a + SECTION_LEN - (s - back); int steps = w.sections[WORK.idx].loaded ? 1 : 1 + (int)(w.roam ? m_clamp(left[0] / 2.0, 0, 3) : m_clamp(edge / (2 * SECTION_LEN), 0, 3));      // (the free camera: a step more for every two still to come)
         while (WORK.on) if (section_step(w, WORK) && !now && --steps <= 0) break;
         builds = 1;
     }
     // a frame of a run that builds none makes ready one street of those the next will want
     if (maxBuilds && !piece && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
     // distant ground: tiles within reach of the track and within sight of the train
-    V3 here = route_frame(*w.route, s).p;
+    const V3 here = w.roam ? w.roamAt : route_frame(*w.route, s).p;
     double size = TILE_CELLS * w.route->gstep; const double farWant = far_reach(w, here, 0), farHold = m_min(far_reach(w, here, 200), Q.farRadius);
-    const bool busy = maxBuilds && builds;                    // (in a run, a frame that has built a section builds no tile as well: 0.2.94)
-    builds = 0;
+    const bool busy = !w.roam && maxBuilds && builds;         // (in a run, a frame that has built a section builds no tile as well: 0.2.94. For the free camera it does, and the nearest tile first)
+    builds = 0; const bool choose = w.roam && maxBuilds && !piece; int ci = -1, cj = 0; double cd = 1e30;
+    // How far a tile is from the track, measured once, as that does not change: whether it is drawn at all, and on what account (Tile::reach)
+    auto measure = [&](Tile& t, int ti, int tj, double cx, double cz) {
+        double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
+        const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
+        t.reach = dt <= Q.farReach + size * 0.71 ? 1 : far_cell(ti, tj) < 0 ? 2 : 3; t.near = dt < size * 0.71 + 60;      // (3: the ground of the city beyond the two bends)
+    };
     for (int tj = 0; tj < w.ntz; tj++)
         for (int ti = 0; ti < w.ntx; ti++) {
             Tile& t = w.tiles[tj * w.ntx + ti];
@@ -10338,18 +10353,14 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
             if (t.loaded && d > (t.reach == 3 ? farHold : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
             if (t.loaded || d > Q.farRadius) continue;
-            if (t.reach == 2 || (t.reach == 3 && d > farWant)) continue;      // measured once: a tile's distance from the track does not change
+            if (t.reach == 2 || (t.reach == 3 && d > farWant)) continue;
             if (busy || (maxBuilds && builds >= maxBuilds)) { left[1]++; continue; }
-            double ts, lat;
-            route_locate(*w.route, cx, cz, ts, lat);
-            V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
-            double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-            if (dt > Q.farReach + size * 0.71) { t.reach = far_cell(ti, tj) < 0 ? 2 : 3; if (t.reach == 2 || d > farWant) continue; }      // (3: the ground of the city beyond the two bends)
-            else t.reach = 1;
-            t.near = dt < size * 0.71 + 60;
+            if (!t.reach) { measure(t, ti, tj, cx, cz); if (t.reach == 2 || (t.reach == 3 && d > farWant)) continue; }
+            if (choose) { left[1]++; if (d < cd) { cd = d; ci = ti; cj = tj; } continue; }
             WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; build_tile(w, ti, tj); builds++;
         }
-    if (w.nfar) left[1] += far_build(w, here, maxBuilds, piece, !WORK.on && !busy && !(maxBuilds > 0 && builds));
+    if (ci >= 0) { WORLD_DID[0] = -1; WORLD_DID[1] = ci; WORLD_DID[2] = cj; build_tile(w, ci, cj); left[1]--; }
+    if (w.nfar) left[1] += far_build(w, here, maxBuilds, piece, w.roam || (!WORK.on && !busy && !(maxBuilds > 0 && builds)));
 }
 void world_update(World& w, double s, int maxBuilds) { int left[2]; world_build(w, s, maxBuilds, false, left); }
 bool world_update_piece(World& w, double s, bool count, int left[2]) { world_build(w, s, count ? -1 : 1, true, left); return !left[0] && !left[1]; }

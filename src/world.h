@@ -82,6 +82,10 @@ struct World {
     Season season;
     int dir;                        // which way the train is running: sections are kept further ahead than behind
     bool roam;                      // the eye goes where it will, away from the line (the free camera): see Section::wide
+    // Where the free camera is and how far its look runs along the line there (1: the way it runs north, 0: square to it, -1: back along it). The ground and the city beyond the bends are then wanted about the eye itself, and as
+    // much of the line on either side of the place nearest to it, more of it the way it looks. (Until 0.3.48 all of it went by that place on the line: from three kilometres off, what the eye flew at was not asked for until it was over it.)
+    V3 roamAt; double along;
+    double high;                    // how high over its rails the view beside a train stands (m): over the roofs the city beyond the bends shows from farther along the line
 };
 void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt
 // With World::roam: the buildings near the eye away from the line modelled in full, those it has left let go (at most
