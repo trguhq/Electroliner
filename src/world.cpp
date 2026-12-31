@@ -103,7 +103,8 @@ static double form_l(const RouteData& rd, double s) { return route_left(rd, s) -
 // continuous wherever the fill stands two metres or more above the ground beside it).
 const double WALL_OUT = 1.25;                               // wall face beyond the formation edge
 static bool walled(const RouteData& rd, double s, int side) {
-    if (line_on_main(s) && s > ROUTE_HOWARD - 70) return false;      // (on a line's own part, its fill, as the Evanston line's, wherever it stands high)
+    if (line_on_main(s)) { if (s > ROUTE_HOWARD - 70) return false; }      // (on a line's own part, its fill, as the Evanston line's, wherever it stands high)
+    else if (line_parted() && s > LINE_GROUND + 300) return false;         // (the Ravenswood's: the ramp down from its structure only; past that it is low, and its banks at the river are earth)
     int half = rd.noffs / 2;
     return route_frame(rd, s).p.y - 0.55 - route_ground(rd, s, side > 0 ? half : half - 1) > 2.0;
 }
@@ -6652,7 +6653,8 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 for (int half = 0; !truss && half < (split ? 2 : 1); half++) {
                 if (split) { nc = 2; bl = half ? left - 2.55 : -2.2; br = half ? left + 2.55 : 2.4; }
                 beam(mb, f.p + f.r * bl - anchor + V3{0, -2.45, 0}, f.p + f.r * br - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
-                for (int c = 0; c < nc; c++) {
+                const bool housed = AREAS && ev_no_column(rd, *AREAS, s);          // (a station house stands under this bent: no column through its rooms, src/ev_stations.cpp)
+                for (int c = 0; c < nc && !housed; c++) {
                     double lat = br - 0.7 + (bl - br + 1.4) * c / (nc - 1);
                     V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - (split ? 3.4 : 0.6);
                     if (split && track_within(V3{b.x, f.p.y - 6.0, b.z}, 1.75, -1, true, 9.0)) continue;      // (none in the incline's own track as it curves away beneath)
@@ -9661,9 +9663,9 @@ static bool faces_street(double x, double z, double nx, double nz, double len) {
     }
     return false;
 }
-// a building of the scene standing where one of the Evanston line's modelled station houses does (src/ev_stations.cpp)
+// a building of the scene standing where one of the Evanston or Ravenswood lines' modelled station houses does (src/ev_stations.cpp)
 static bool ev_cleared(const World& w, const SceneBuilding& b, const float* pts) {
-    if (LINE != LINE_EVANSTON || b.n <= 0) return false;
+    if (LINE == LINE_MAIN || b.n <= 0) return false;
     double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += pts[i * 2]; z += pts[i * 2 + 1]; }
     return ev_clears(*w.route, *w.scene, x / b.n, z / b.n);
 }

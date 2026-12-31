@@ -639,6 +639,7 @@ static void build_stations(const World& w) {
             double a, b, s0 = at, s1 = at;
             while (s0 > at - 105 && gap(s0 - 5, a, b) > 4.9) s0 -= 5;
             while (s1 < at + 105 && s1 + 5 <= (line_cta_end() > 0 ? m_min(line_cta_end(), route_length(rd)) : route_length(rd)) - 3 && gap(s1 + 5, a, b) > 4.9) s1 += 5;      // (not past the end of the track, at a terminal: the CTA's, Linden, on a line going on as the North Shore's)
+            if (plan && plan->p1 > plan->p0) { s0 = m_max(s0, at + plan->p0); s1 = m_min(s1, at + plan->p1); }      // (its ends as its record has them)
             const double h = 1.15, edge = 1.55;
             // (not yet published) Not into the path of a side track that crosses between the two (a crossover beyond the
             // platform at Berwyn; at Howard the lead that leaves across its north end): each end is drawn back 5 m at a time
@@ -654,12 +655,13 @@ static void build_stations(const World& w) {
             built++;
             V3 up = {0, h, 0}, dn = {0, -0.5, 0};
             for (int e = 0; e < 2; e++) {      // (not yet published) its ends: the edge board, the framing's end, a railing across between the two tracks (plat_end, src/world.cpp)
-                double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se);
-                plat_end(mb, anchor, rd, PlatEndSpec{PE_ISLAND, curSt, E.p + E.r * (be + edge) + up, E.p + E.r * (ae - edge) + up, E.t * (e ? 1.0 : -1.0), h + 0.5, h + 0.5, true, 0.30, 0.30, true, true, false, timber, rgb(0.22, 0.27, 0.24)});
+                double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se); const double in = plan && plan->way == (e ? 1 : -1) ? 9.0 : 0.30;      // (no railing across where one comes in)
+                plat_end(mb, anchor, rd, PlatEndSpec{PE_ISLAND, curSt, E.p + E.r * (be + edge) + up, E.p + E.r * (ae - edge) + up, E.t * (e ? 1.0 : -1.0), h + 0.5, h + 0.5, true, in, in, true, true, false, timber, rgb(0.22, 0.27, 0.24)});
             }
             for (double s = s0; s < s1 - 0.01; s += 5) {
-                double a0, b0, a1, b1; gap(s, a0, b0); gap(s + 5, a1, b1);
-                Frame A = route_frame(rd, s), B = route_frame(rd, s + 5);
+                const double sn = plan && plan->p1 > plan->p0 ? m_min(s + 5, s1) : s + 5;
+                double a0, b0, a1, b1; gap(s, a0, b0); gap(sn, a1, b1);
+                Frame A = route_frame(rd, s), B = route_frame(rd, sn);
                 V3 l0 = A.p + A.r * (b0 + edge) - anchor, r0 = A.p + A.r * (a0 - edge) - anchor, l1 = B.p + B.r * (b1 + edge) - anchor, r1 = B.p + B.r * (a1 - edge) - anchor;
                 mb.quad(l0 + up, r0 + up, r1 + up, l1 + up, snow ? rgb(0.80, 0.81, 0.84) : timber);
                 mb.quad(l0 + dn, l0 + up, l1 + up, l1 + dn, scale(timber, 0.7)); mb.quad(r0 + up, r0 + dn, r1 + dn, r1 + up, scale(timber, 0.7));
@@ -677,7 +679,7 @@ static void build_stations(const World& w) {
                 V3 post = A.p + A.r * m0 - anchor;
                 sbox(mb, post + V3{-0.09, h, -0.09}, post + V3{0.09, h + 2.95, 0.09}, rgb(0.22, 0.27, 0.24));
             }
-            for (double s = s0 + 4; s < s1 - 2; s += 11) {                                 // lights: under the canopy, or lanterns in the open
+            for (double s = s0 + 4; s < s1 - 2 && !(plan && plan->dark); s += 11) {        // lights: under the canopy, or lanterns in the open
                 double a2, b2; gap(s, a2, b2);
                 bool under = s > c0 && s < c1;
                 lamp(s, (a2 + b2) / 2 + (under ? 0.9 : 0), h, !under);
@@ -697,13 +699,15 @@ static void build_stations(const World& w) {
     // the way s grows), a canopy over its middle with lights under it, lanterns at the ends.
     // On the southbound line round the Loop where alt is set. Place from the 1949 timetable's
     // station list; the structure is generic.
-    auto sidePlatform = [&](double at, double side, bool alt, bool leftmost = false, double out = 0, bool ownHouse = false) {      // out: further out by this much (the platform of an outer track); ownHouse: modelled in src/ev_stations.cpp
+    auto sidePlatform = [&](double at, double side, bool alt, bool leftmost = false, double out = 0, const EvPlan* plan = nullptr) {      // out: further out by this much (the platform of an outer track); plan: a station modelled in src/ev_stations.cpp
         // (leftmost: measured from the leftmost track, for the platform on the far side of a two-track station)
         auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; f = route_frame(rd, s); if (leftmost) f.p = f.p + f.r * route_left(rd, s); return f; };
         const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
+        const bool set = plan && plan->p1 > plan->p0; const double pa = set ? at + plan->p0 : at - half, pb = set ? at + plan->p1 : at + half;      // (its ends as its record has them)
         V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
-        for (double s = at - half; s < at + half - 0.01; s += 4) {
-            Frame A = fr(s), B = fr(s + 4);
+        for (double s = pa; s < pb - 0.01; s += 4) {
+            const double sn = set ? m_min(s + 4, pb) : s + 4; const int bay = (int)((set ? s - pa : s - at + half) / 4);
+            Frame A = fr(s), B = fr(sn);
             V3 i0 = A.p + A.r * (side * e0) - anchor, o0 = A.p + A.r * (side * e1) - anchor, i1 = B.p + B.r * (side * e0) - anchor, o1 = B.p + B.r * (side * e1) - anchor;
             Col deck = snow ? rgb(0.80, 0.81, 0.84) : timber, face = scale(timber, 0.7);
             if (side > 0) mb.quad(i0 + up, o0 + up, o1 + up, i1 + up, deck); else mb.quad(o0 + up, i0 + up, i1 + up, o1 + up, deck);
@@ -711,14 +715,14 @@ static void build_stations(const World& w) {
             if (side < 0) mb.quad(o0 + dn, o0 + up, o1 + up, o1 + dn, face); else mb.quad(o1 + dn, o1 + up, o0 + up, o0 + dn, face);
             sbox(mb, o0 + up + V3{-0.05, 0, -0.05}, o0 + up + V3{0.05, 1.05, 0.05}, rgb(0.22, 0.27, 0.24));        // railing posts along the back
             mb.quad(o0 + up + V3{0, 0.95, 0}, o1 + up + V3{0, 0.95, 0}, o1 + up + V3{0, 1.05, 0}, o0 + up + V3{0, 1.05, 0}, rgb(0.22, 0.27, 0.24));
-            bool under = s > at - half * 0.6 && s < at + half * 0.6 - 4;
-            if (under) {
+            bool under = set ? s > at + plan->c0 && sn < at + plan->c1 : s > at - half * 0.6 && s < at + half * 0.6 - 4;
+            if (under && !(set && plan->ownCanopy)) {
                 V3 a0 = A.p + A.r * (side * (e0 - 0.2)) - anchor + top, a1 = o0 + top + A.r * (side * 0.3), b0 = B.p + B.r * (side * (e0 - 0.2)) - anchor + top, b1 = o1 + top + B.r * (side * 0.3);
                 if (side > 0) mb.quad(a0, a1, b1, b0, roof); else mb.quad(a1, a0, b0, b1, roof);
                 V3 lo = {0, -0.10, 0}; if (side > 0) mb.quad(a1 + lo, a0 + lo, b0 + lo, b1 + lo, scale(roof, 0.6)); else mb.quad(a0 + lo, a1 + lo, b1 + lo, b0 + lo, scale(roof, 0.6));
-                if (((int)((s - at + half) / 4)) % 2 == 0) sbox(mb, o0 + V3{-0.08, h, -0.08}, o0 + V3{0.08, h + 3.2, 0.08}, rgb(0.22, 0.27, 0.24));
+                if (bay % 2 == 0) sbox(mb, o0 + V3{-0.08, h, -0.08}, o0 + V3{0.08, h + 3.2, 0.08}, rgb(0.22, 0.27, 0.24));
             }
-            if (((int)((s - at + half) / 4)) % 3 == 1) {                                                           // a lamp: hung under the canopy, or a lantern on a post
+            if (bay % 3 == 1 && !(plan && plan->dark)) {                                                           // a lamp: hung under the canopy, or a lantern on a post
                 V3 o = (i0 + o0) * 0.5 + up; double tp = under ? 2.65 : 3.6;       // (under the canopy: on a rod, clear of its underside)
                 if (under) sbox(mb, o + V3{-0.015, tp + 0.08, -0.015}, o + V3{0.015, 3.1, 0.015}, rgb(0.20, 0.24, 0.22));
                 if (!under) sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, tp + 0.1, 0.05}, rgb(0.20, 0.24, 0.22));
@@ -731,10 +735,10 @@ static void build_stations(const World& w) {
             }
         }
         for (int e = 0; e < 2; e++) {      // (not yet published) its ends, which stood open: the edge board, the framing's end, a railing across from 0.3 m in from the track's edge to the railing along the back, whose post stands at the first corner (plat_end, src/world.cpp)
-            const Frame E = fr(at + (e ? half : -half));
+            const Frame E = fr(e ? pb : pa);
             plat_end(mb, anchor, rd, PlatEndSpec{PE_SIDE, curSt, E.p + E.r * (side * e0) + up, E.p + E.r * (side * e1) + up, E.t * (e ? 1.0 : -1.0), h + 0.5, h + 0.5, true, 0.30, 0.0, true, e != 0, false, timber, rgb(0.22, 0.27, 0.24)});
         }
-        if (ownHouse) return;
+        if (plan && plan->ownHouse) return;
         // The station house and the stairs, after photographs of the Loop and North Side stations
         // (chicago-l.org): a sheet-metal house at platform level behind the middle of the platform,
         // five window bays between pilasters under a low hipped roof, standing out over the walk on
@@ -782,7 +786,7 @@ static void build_stations(const World& w) {
     };
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
-        EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, plan);      // the Evanston line's modelled stations
+        EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, st.s, plan);      // a station modelled in src/ev_stations.cpp: the Evanston line's, the Ravenswood's
         curSt = i;
         if (st.kind == STATION_ALT_STOP) {
             // The southbound Loop line is the Outer track: its platform outside it; and the Inner Loop's platform outside the
@@ -800,12 +804,12 @@ static void build_stations(const World& w) {
             }
             if (out > 0) sidePlatform(st.s, 1, true, false, out);
         }
-        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || !islands(st.s, own ? &plan : nullptr))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
+        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || (own && plan.side) || !islands(st.s, own ? &plan : nullptr))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
             double out = st.s > OUTER_PAIR[0] && st.s < OUTER_PAIR[1] ? OUTER_PAIR[2] : 0;      // between Chicago Avenue and Armitage the platforms stand on the outer (local) tracks
-            sidePlatform(st.s, 1, false, false, out, own && plan.ownHouse); sidePlatform(st.s, -1, false, true, out, own && plan.ownHouse);
+            sidePlatform(st.s, 1, false, false, out, own ? &plan : nullptr); sidePlatform(st.s, -1, false, true, out, own ? &plan : nullptr);
         }      // two tracks: a platform outside each
     }
-    // The Evanston line's station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
+    // The Evanston and Ravenswood lines' station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
     // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
     g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX);
     // (not yet published) The platforms beside the track are world.cpp's list (each clear of the bridges, on the ground as
@@ -956,13 +960,14 @@ static void build_stations(const World& w) {
         } else station_lot(hsAt, hside > 0 ? 26.0 : -(TRACK_SPACING + 26.0), 20.0, 9.0, 5, 77, false);
     };
     // Dempster Street: low platforms, a shelter, and the station building on the east side
-    double e = route_length(rd); int mainAt = -1;
+    double e = route_length(rd); int mainAt = -1; bool ended = false;      // (ended: a line without it whose last station has a house of its own, Kimball: nothing of this at its end)
     for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) { e = w.scene->stations[i].s + 10; mainAt = i; }
+    for (int i = 0; i < w.scene->nstations; i++) if (e - w.scene->stations[i].s < 100 && ev_station(w.scene->stations[i].name, w.scene->stations[i].s) >= EV_KINDS) ended = mainAt < 0;
     // (29 December 2026) As the 1938 air photograph has it, where it has a record: its platforms up to Dempster Street, the
     // house east of them and the long canopy on from the house's south end over the east platform (recorded, above). Without
     // one, as it was drawn until then:
     if (mainAt >= 0 && station_recorded(w.scene->stations[mainAt])) recorded(mainAt);
-    else {
+    else if (!ended) {
         platsOf(mainAt, conc);
         canopy(e - 90, e - 40, -TRACK_SPACING - 3.7, 0.22);
         for (double q = e - 118; q < e - 8; q += 18) { lamp(q, 4.6, 0.22, true); lamp(q + 9, -TRACK_SPACING - 4.6, 0.22, q + 9 < e - 90 || q + 9 > e - 40); }
