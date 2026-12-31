@@ -2487,8 +2487,18 @@ static double road_base(const World& w, double x, double z) { return m_max(road_
 static const SceneData* JLEVEL_FOR = nullptr; static float* JLEVEL = nullptr; static int JLEVEL_GEN = -1;
 static double road_ground_plain(const World& w, double x, double z, bool crosses);
 static double pave_road_level(const RouteData& rd, double x, double z, double& k, int only);
+// Where a street crosses another line's railway on the level (line.h, OtherRailway): between that line's two tracks at the rails' height as they are drawn here; the street's way, square to the tracks; half its width; how far right and left of
+// the place the paving lies level with the rails. Beyond that it comes down to the street over OX_RAMP metres.
+struct OtherX { V3 c, u, r; double hw, out; }; static OtherX OX[16]; static int NOX = 0; const double OX_RAMP = 7.0;
+static double other_crossing_level(double x, double z, double g) {
+    for (int i = 0; i < NOX; i++) {
+        const OtherX& o = OX[i]; const double dx = x - o.c.x, dz = z - o.c.z; if (dx * dx + dz * dz > 40 * 40 || m_abs(dx * o.u.z - dz * o.u.x) > o.hw + 1.5) continue;
+        const double l = m_abs(dx * o.r.x + dz * o.r.z) - o.out; return l <= 0 ? m_max(g, o.c.y) : l < OX_RAMP ? m_max(g, o.c.y + (g - o.c.y) * l / OX_RAMP) : g;
+    }
+    return g;
+}
 double world_road_ground(const World& w, double x, double z, bool crosses) {
-    double g = road_ground_plain(w, x, z, crosses);
+    double g = road_ground_plain(w, x, z, crosses); if (w.roam && NOX) g = other_crossing_level(x, z, g);
     // (5th Street, Chase Avenue and Hayes Avenue, 91.14 mi) A street that comes into the paved place there is drawn at the
     // level of its mouth for 5 m and eases to its own grade over 22 m more (road_points). This level, which the street's
     // traffic rides on, eased to the land's over another length, and Chase Avenue's vehicles stood up to 30 cm over its
@@ -10498,11 +10508,30 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
         i = e - 1;
     }
 }
+// ... and the streets that cross it on the level, laid over its tracks a finger under the rails' heads
+static void other_crossings_init(const World& w) {
+    NOX = 0; const OtherRailway& O = OTHER_RAIL; const RouteData& rd = *w.route;
+    for (int k = 0; k < O.ncross && NOX < 16; k++) {
+        const SceneCrossing& C = O.cross[k]; const Frame f = route_frame(*O.rd, C.s); const double left = route_southbound(*O.rd, C.s); OtherX& o = OX[NOX]; o.c = f.p + f.r * (left / 2); o.r = normalize(V3{f.r.x, 0, f.r.z}); o.u = normalize(V3{C.ux, 0, C.uz});
+        double y = -1e9; for (int i = 0; i < O.n; i++) { const SceneRail& p = O.rails[i]; if (m_abs(p.x - o.c.x) < 12 && m_abs(p.z - o.c.z) < 12) y = m_max(y, branch_height(rd, p)); } if (y < -1e8 || m_abs(dot(o.u, o.r)) < 0.3) continue;
+        o.c.y = y - 0.02; o.hw = C.width / 2; o.out = -left / 2 + 2.3; NOX++;
+    }
+}
+static void rails_crossings(MeshBuilder& mb, const World& w, int c, V3 anchor) {
+    const RouteData& rd = *w.route; const RailCell& C = OTHER_RAIL.cells[c]; const Col road = snowed(rgb(0.42, 0.415, 0.405), 0.32), side = snowed(rgb(0.50, 0.49, 0.46), 0.3);
+    for (int k = 0; k < NOX; k++) {
+        const OtherX& o = OX[k]; if ((int)m_floor(o.c.x / RAIL_CELL) != C.i || (int)m_floor(o.c.z / RAIL_CELL) != C.j) continue;
+        const double ur = dot(o.u, o.r); const V3 n = {-o.u.z, 0, o.u.x};
+        auto at = [&](int e, double l, bool down) { const V3 k0 = o.c + n * (e * o.hw); V3 p = k0 + o.u * ((l - dot(k0 - o.c, o.r)) / ur); if (down) p.y = grid_height(rd, p.x, p.z) + 0.16; return p - anchor; };      // (a kerb's place l metres to the right)
+        const double L[4] = {-o.out - OX_RAMP, -o.out, o.out, o.out + OX_RAMP}; const V3 dn = {0, -0.7, 0};
+        for (int s = 0; s < 3; s++) { const V3 a = at(-1, L[s], s == 0), b = at(1, L[s], s == 0), d = at(1, L[s + 1], s == 2), e = at(-1, L[s + 1], s == 2); mb.quad(a, b, d, e, road, false, true); mb.quad(a, e, e + dn, a + dn, side, false, true); mb.quad(b, d, d + dn, b + dn, side, false, true); }
+    }
+}
 static void rails_free(World& w) { mesh_free(w.railFar); w.railMade = false; for (int c = 0; c < w.nrail; c++) { mesh_free(w.rail[c].near); w.rail[c].built = false; } }
 static void rails_make(World& w) {                               // all of it, plainly
     MeshBuilder mb; w.railMade = true; if (!w.nrail) return;
     for (int c = 0; c < w.nrail; c++) {
-        RailPart& P = w.rail[c]; const RailCell& C = OTHER_RAIL.cells[c]; P.anchor = V3{(C.i + 0.5) * RAIL_CELL, w.route->gbase, (C.j + 0.5) * RAIL_CELL}; const int v0 = mb.v.n; P.first = mb.io.n; rails_plain(mb, w, c, w.rail[0].anchor); P.count = mb.io.n - P.first; P.beyond = FAR_CITY[FAR_OTHER] && off_track(*w.route, P.anchor.x, P.anchor.z) > FAR_CITY[FAR_OTHER]->off + 200;
+        RailPart& P = w.rail[c]; const RailCell& C = OTHER_RAIL.cells[c]; P.anchor = V3{(C.i + 0.5) * RAIL_CELL, w.route->gbase, (C.j + 0.5) * RAIL_CELL}; const int v0 = mb.v.n; P.first = mb.io.n; rails_plain(mb, w, c, w.rail[0].anchor); rails_crossings(mb, w, c, w.rail[0].anchor); P.count = mb.io.n - P.first; P.beyond = FAR_CITY[FAR_OTHER] && off_track(*w.route, P.anchor.x, P.anchor.z) > FAR_CITY[FAR_OTHER]->off + 200;
         for (int k = 0; k < 3; k++) { P.lo[k] = 1e30f; P.hi[k] = -1e30f; const double o = k == 0 ? w.rail[0].anchor.x : k == 1 ? w.rail[0].anchor.y : w.rail[0].anchor.z; for (int i = v0; i < mb.v.n; i++) { P.lo[k] = (float)m_min((double)P.lo[k], mb.v[i].p[k] + o); P.hi[k] = (float)m_max((double)P.hi[k], mb.v[i].p[k] + o); } }
     }
     w.railFar = mb.finish();
@@ -10514,6 +10543,7 @@ static void rails_near(World& w, int c) {
     tracks_near_build(w, RAIL_SEC + c); build_branches(mb, nb, fb, w, RAIL_SEC + c, w.rail[c].anchor, 0, 1);
     BRANCH_RAILS = rails; NBRANCH_RAILS = n; BRANCH_SEC = sec; CHAIN_OF = chain; RAILS_AWAY = false; LEAN = lean;
     if (WORK.on) tracks_near_build(w, WORK.idx);                 // (a section in the making has the tracks about it gathered)
+    rails_crossings(mb, w, c, w.rail[c].anchor);
     w.rail[c].near = mb.finish(); w.rail[c].built = true; nb.v.release(); nb.io.release(); nb.ib.release(); fb.v.release(); fb.io.release(); fb.ib.release();
 }
 const double RAIL_NEAR = 300.0, RAIL_KEEP = 380.0;
@@ -10619,7 +10649,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     }
     w.showConfidence = false; w.hideUndated = false; w.hideSrc = 0; w.roam = false;
     w.season = SE = Season{LEAF_FULL, false, 1.0}; fields_season(0, false, 1);
-    w.dir = 1;
+    w.dir = 1; other_crossings_init(w);
 }
 
 double world_lamplight_from(const Section& s, V3 eye, int which) {

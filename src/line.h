@@ -52,7 +52,7 @@ extern const LineData line_evanston, line_ravenswood;
 // track near the eye. rd, sc: that line's route and scene from the start, distances its own; s0, s1: from where to where its stations and tracks stand here (none: rd is null).
 const double RAIL_CELL = 200.0; const int RAIL_SEC = 100000;      // (its squares are numbered from there on, clear of every line's sections)
 struct RailCell { int i, j; };              // a square: from i * RAIL_CELL on in x, and from j * RAIL_CELL on in z
-struct OtherRailway { const RouteData* rd; const SceneData* sc; double s0, s1; const SceneRail* rails; int n; const RailCell* cells; int ncells; };
+struct OtherRailway { const RouteData* rd; const SceneData* sc; double s0, s1; const SceneRail* rails; int n; const RailCell* cells; int ncells; const SceneCrossing* cross; int ncross; };      // cross: its level crossings there
 extern OtherRailway OTHER_RAIL;
 
 extern int LINE;                            // the line in use

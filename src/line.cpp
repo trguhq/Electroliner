@@ -345,7 +345,8 @@ static void other_railway(const RouteData& rd, const SceneData& sc, double s0, d
         if (k == nc && nc < 1024) cells[nc++] = RailCell{ci, cj}; out[i].sec = RAIL_SEC + k;
     }
     RailCell* cl = grab<RailCell>(nc); for (int k = 0; k < nc; k++) cl[k] = cells[k];
-    OTHER_RAIL = OtherRailway{&rd, &sc, s0, s1, out, n, cl, nc}; LAID = q; LAID_N = N; el_free(head);
+    int c0 = 0, c1; while (c0 < sc.ncross && sc.cross[c0].s < s0) c0++; c1 = c0; while (c1 < sc.ncross && sc.cross[c1].s < s1) c1++;
+    OTHER_RAIL = OtherRailway{&rd, &sc, s0, s1, out, n, cl, nc, sc.cross + c0, c1 - c0}; LAID = q; LAID_N = N; el_free(head);
 }
 bool OTHER_TRACKS = true;      // (for the tools: tools/shot.cpp, OTHERTRACKS=0)
 // The side tracks that are drawn with another line's railway: that line's own list (its yard), and after them those of the world's list that the line in use has not (RAIL_NOSEC from end to end: too far from it) and that lie within AREA of the
