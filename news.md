@@ -4,6 +4,7 @@
 * filled in additional areas visible in the distance
 * Riverside amusement park in distance
 * playable Ravenswood line service - Evanston and Ravenwood lines are unpolished
+  
 # December 30, 2026
 
 As of version 0.3.44:
