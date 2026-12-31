@@ -9975,7 +9975,7 @@ static void shore_read(const RouteData& rd) {
     SHORE_GEN = LINE_GEN; SHORE_X.n = 0;
     for (int j = 0; j < rd.gnz; j += SHORE_ROWS) {
         const int first = rd.grow0[j], last = rd.gnx - 1; int at = -1, dry = 0; auto wet = [&](int i) { return grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL; };
-        if (wet(last)) for (int i = last; i >= first && dry <= 10; i--) if (wet(i)) { at = i; dry = 0; } else dry++;
+        if (wet(last)) for (int i = last; i >= first && dry <= 10; i--) { if (wet(i)) { at = i; dry = 0; } else dry++; }
         SHORE_X.push(at > first ? (float)(rd.gx0 + at * rd.gstep - 60) : 1e9f);
     }
 }
