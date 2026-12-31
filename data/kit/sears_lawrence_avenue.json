@@ -423,7 +423,7 @@
   {"k": "box", "rect": [6.9, 18.6, 7, 19.4], "y0": 13.4, "y1": 13.5, "col": "iron"},
   {"k": "box", "rect": [6.9, 18.6, 7, 19.4], "y0": 17.6, "y1": 17.7, "col": "iron"},
   {"k": "box", "rect": [6.9, 18.6, 7, 19.4], "y0": 21.9, "y1": 22, "col": "iron"},
-  {"k": "stack", "x": -10.3, "z": -17, "y0": 0, "y1": 38.7, "d0": 3.2, "d1": 1.75, "col": "stack", "smoke": "none"},
+  {"k": "stack", "x": -10.3, "z": -17, "y0": 0, "y1": 38.7, "d0": 3.2, "d1": 1.75, "col": "stack"},
   {"k": "stack", "x": -10.3, "z": -17, "y0": 37.5, "y1": 38.72, "d0": 1.95, "d1": 2.05, "col": "soot", "smoke": "none"}],
  "description": "One of the first two department stores Sears built (November 1925, George C. Nimmons & Co.): two broad storeys of buff brick with grey stone trim, a heavy stone cornice under a high parapet, and on Lawrence Avenue a square tower of 31 m that hid the water tank, with paired round-arched windows at its head, three round stones over them and a parapet curved up in the middle of each side. A tall upright SEARS sign stands out from it; behind the roof rises the boiler house's stack.",
  "sources": [
