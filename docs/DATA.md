@@ -4695,7 +4695,7 @@ Two towers of North Michigan Avenue, until now stacks of boxes, are modelled as 
 `src/michigan_towers.cpp` (`michigan_towers_model`; the kinds `tribune` and `palmolive` in `tools/build_skyline.py`), and
 after dark the Palmolive Building's beacon sweeps the sky. Their records in `data/skyline.json` now stand on OpenStreetMap's
 outlines and carry a `"model"` block; their tiers follow the models (what their ground clears, where their name boards
-stand). Triangles close to and far off: the Tribune Tower 26,854 and 2,877; the Palmolive Building 25,708 and 2,696; the
+stand). Triangles close to and far off: the Tribune Tower 26,854 and 2,877; the Palmolive Building 25,410 and 2,742; the
 beacon's turning lamp 174, its sweeping beam 144, its fixed beam 128, each lamp's glare 96. Far off (beyond the near
 skyline's 4.5 km) each is its masses, its window strips (a pane of glass to every three storeys, lit or dark after dusk as a
 block of rooms) and its lit top; no pinnacles, tracery or ornament.
@@ -4812,10 +4812,9 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
     approximately 175 kW. These projectors are distributed in general on all roof decks on all sides of the building"
     (Hoskins, 1930); "floodlights at the bases of the setbacks emphasize the structure's verticality" (the report); the
     floodlights were put out on 1 March 1942 for the war (Tribune), and the photograph of 1956 shows the building floodlit.
-    Drawn: three storeys of the walls over each roof deck (the shops' roof before the core's middle and on the south and east,
-    the wings' setbacks at the 11th and 18th floors), the core above the 22nd floor whole, the 35th and 36th floors, the
-    37th floor's penthouse, the machinery penthouse and the mast, as surfaces their lamps light, on with the skyline's floodlit
-    tops; the window glass in them dark or lit by its own rooms.
+    Drawn by one rule since 31 December 2026 (its own chapter, at the end: "The Palmolive Building's floodlights"): each wall lit
+    from the roof deck at its foot, strongest there and fading upward to the next setback; and the mast. On with the skyline's
+    floodlit tops; the window glass dark or lit by its own rooms.
   - ESTIMATED: the bays (scaled from the brochure's typical floor plan: the wings' 5.92 m east and west, the core's middle
     bays 5.39 m, 5.53 m north and south) and the extra bays (6.9 m on the east, 3.9 m on the south); the storeys (the shops
     9.0 m, offices 3.62 m: the setbacks at 38.0, 63.3, 77.8, 124.8 and 132.1 m; the 37th floor's roof 137.1 m; the machinery
@@ -4826,7 +4825,7 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
     13.6 m, corners cut 2.2 m: about the nomination's 2,914 sq ft) and the machinery penthouse's (11.2 by 8.8 m); the mast's
     taper (3.3 m across its flats at its foot, 2.3 m at the top), its fins (1.7 m out, 9.5 m up) and the galleries (5.4 m
     across; the lower 3.4 m under the platform). ASSUMED: the floodlighting in use in 1950 (the skyline's rule; the
-    photograph of 1956 shows it in use) and which walls it lit (above); the projectors' places on the decks; the shops'
+    photograph of 1956 shows it in use); the projectors' places on the decks; the shops'
     fronts in detail (their 1929 design, remodelled in 1967 and 1982); the south and east walls of the shops plain.
 - **The Lindbergh Beacon** (the Palmolive Beacon): two billion candlepower, the gift of Elmer A. Sperry, lit by President
   Hoover's signal on 28 August 1930; "The beacon consisted of a carbon-arc light that revolved through the skyline every 30
@@ -10394,8 +10393,8 @@ on both banks, once its scene is rebuilt):
   outline gets. Neither is changed: closing the fills with abutment and wing walls, and modelling the bridge houses,
   would restyle every bridge over water. (Done since: a deck over water lies level, its ends are closed by abutments
   with wings, and the houses' floors stand at the deck: "River bridges level", 0.2.96, below.)
-- *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways, drawn on the surface
-  under their upper streets as before; only the decks under a deck are gone.
+- *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways; they were drawn on the
+  surface with their upper streets until 0.3.47 and are left out since ("Streets of the lower level", 0.3.48, below).
 - *East of Michigan Avenue* the streets are today's (Upper Wacker Drive's viaducts over the old yards, Columbus Drive
   north of the river, the Cityfront streets): the Columbus Drive bridge is out, the rest wants the district's streets of
   1950 worked out.
@@ -15949,3 +15948,51 @@ The owner: "Model the gas holder." Peoples Gas's waterless holder at 1241 W. Div
 - **At Oakton Street** the shell had been round and smooth; it has 24 sides and posts now, two walkways and the eaves', as before at its measured size. Its number of sides is ASSUMED.
 - **Two small holders beside that one** (nos. 3033 and 3034, `data/howard_skokie_1950.json`), which the scene drew as round brick houses with windows, are drawn without windows and at their height.
 - 6,150 triangles near (2,808 at Oakton Street), 258 far off.
+
+## What the free camera has about it (31 December 2026; 0.3.48)
+
+The owner, flying back from Riverview: "the new land/buildings didnt draw until i was over top of it." Everything was loaded about the place on the line nearest to the camera, not about the camera: from three kilometres off the city beyond the two bends was not asked for until that place lay within 2.3 km of the bends, and then it came one small step a frame, after all else. On a flight in from the park all 43 of its tiles ahead were missing, the nearest 280 m off.
+
+- **The ground and the city beyond the bends** are wanted about the camera itself (`World::roamAt`), 6.6 km off at Ultra and High, 5.1 at Medium, 3.2 at Low; the nearest tile first, one a frame, whatever else the frame builds, and four steps of the city's a frame.
+- **The line's own sections**: as many as before, shared to either side of the nearest place by how far the look runs along the line (`World::along`); until now a look square to the line had 4.5 km on one side and 2 on the other, and swapped them at a turn of the head. The nearest comes first, and more steps a frame are done the more are missing.
+- **Beside a train** the city beyond the bends is held from farther along the line the higher the view stands over the rail (`World::high`): from Belmont at 14 m and more, where it shows over the roofs. From the cab nothing changes.
+- **Checked**: `test_camera_from_afar` flies in from the park at the camera's top speed, 480 m a second, at sixty pictures a second: no tile within 2.5 km ahead is late. A train's run up to the bends takes 0.27 ms a frame for the loading, 7.4 at the worst (0.24 and 7.1 before).
+
+## Streets of the lower level, and what lies between the Wrigley Building's halves (31 December 2026; 0.3.48)
+
+The owner: "road cuts right through wrigley building." It was North Water Street, a tunnel way on today's map. The scene has one level, and draws a street in tunnel on its ground like any other, for under a railroad that is the underpass of 1950; so the streets below Michigan Avenue and Wacker Drive came out on top of them, and this one ran up between the building's two halves and through the arches to the avenue.
+
+- **The rule** (`off_upper`, `tools/build_scene.py`): of a tunnel way nothing is drawn where a street on the ground lies over it, between the two roadways of one street, where the upper level it is called after runs within 25 m ("Lower" in its name), or within a landmark's plan (the box round its ground tiers). Left out: 5.5 km, nearly all of it Lower Michigan Avenue and Lower Wacker Drive. The underpasses of the railroads stay, and so do North Water Street west of Rush Street and the lower streets east of Michigan Avenue, which lay open.
+- **The paving beneath** (`_FLOORS`): the two upper roadways lie lower than the ground at places on the river's banks (325 m of them; the same is true of 6 to 8 percent of the streets downtown more than 100 m from the track, an old fault left as it is), and the lower streets had covered that. Their plain paving is kept on the ground, 5 cm over it, in a main street's colour (`ROAD_PAVED`, flag 16): 2,800 triangles.
+- **Between the halves**: in 1950 North Water Street lay one level down there, open to the sky; the plaza over it was "constructed in 1956" (the landmark report, 2012, page 21), with the walkways at the third floor and higher up as the model has them. The scene's ground there is at Michigan Avenue's level, so the floor behind the arcade is plain paving without a street [ASSUMED], and the bridge plaza before the two fronts, bare ground until now, is paved with it. Both are one outline in the record (`paved` in `data/skyline.json`, metres east and south of the middle; any landmark's record may have one).
+- **Checked** on a trial copy of the scene's table: before and after from the avenue, from above, from Rush Street, and straight down on Wacker Drive and Michigan Avenue; no face of the new paving lies on another.
+
+## The sky glides (31 December 2026; 0.3.48)
+
+The owner: "what would it cost to update the celestial bodies once a second rather than once a minute?" The sun, moon, planets and stars are one mesh with the sky's dome, drawn afresh when the sun has moved 0.004 of a radian, which is once a minute: everything in it jumped by a quarter of a degree. A redraw takes 0.18 ms at night and 0.04 by day (native), so once a second would have cost nothing to speak of; but the mesh can as well be turned as it stands. In every frame it is now placed turned about the pole by the time gone since it was drawn (`sky_turned`, `src/sim.cpp`), and is still redrawn once a minute, for its colours. What the sun and the moon creep along among the stars in that minute (0.0007 and 0.009 of a degree) is left to the redraw. `test_light` holds the turned sun against the reckoned one 50 seconds on.
+
+## The Palmolive Building's floodlights (31 December 2026)
+
+The owner: "palmolive building inconsistent external lights". Three storeys over each roof deck were lit evenly, with a hard edge above them, the lowest band on two sides only, the tower whole; and a lit office was as
+bright as the stone round it, so that it could not be told from it.
+
+- **What the photographs show.** At night about 1930 from the south and the south-west (chicagology.com, skyscrapers037), from the north-west and the south-west (Hedrich-Blessing HBSN-00939, Chicago History Museum);
+  3 December 1937 from the north-west (HB-04440-B); 1939 from the lake shore to the north; 22 December 1950 from the south (HB-13793-A and -C); 11 August 1956 from the south; 21 December 1960 from the south-west. The
+  links are in the record (`data/skyline.json`). They agree:
+  - Each setback's lamps light the wall over their deck, strongest at its foot and fading upward; the next setback's begin it again. Measured storey by storey over the decks at the 11th and the 22nd floor on the
+    photographs of about 1930: 89, 80, 67, 54, 47, 37 and 30 per cent of what it is at the deck, 20 ten storeys up. (Shorter exposures show it fall faster.)
+  - The wings are dark below the 11th floor: on Michigan Avenue, on Walton Place and on the south. Only the lamps on the shops' columns throw short streaks up the piers (not drawn).
+  - On the south the recess between the wings is lit from the shops' roof, up to the 21st floor. The one on Walton Place is dark about 1930 and in 1939.
+  - The 35th to 37th floors are bright, the penthouse's parapet in the shade of its cornice, the machinery penthouse dark, the mast over it lit.
+  - On 22 December 1950 the floodlights are out, a star of lit windows showing on the south front; the beacon burns.
+- **Drawn.** One rule on every side: a wall is lit from the deck at its own foot, falling by the same share in every metre, to a half in 15 m, until the next deck; a wall without lamps at its foot is dark. In the recesses the
+  light carries higher (to a half in 31 m). At the deck it has nine tenths of the most a floodlit face can show: a lit office is 1.6 times as bright as the stone beside it (the middle one of them; 1.2 times where the light is strongest),
+  and was 1.0 times before. The machinery penthouse is dark, the parapet under it dim. The mast and the beacon are as they were.
+- **How.** The wall's colour is not touched, so by day the building is what it was (compared pixel by pixel, near and far form, eight sides, and where snow lies on it). How much of its lamp's light a lamplit face has at
+  each corner is said by its normal's length, from 2 (all of it) to 2.49 (a sixteenth): `LIT_PARTS` in `src/gfx.h`, in both backends. Nothing else in the game has such a length (looked for in every mesh of both lines).
+  The bands and their fading are in `src/floodlight.h`, shared with the LaSalle-Wacker's shaft, whose own look is unchanged.
+- **Triangles** close to and far off: 25,410 and 2,742 (25,708 and 2,696 before). Both forms have the same light: averaged over a stage they agree to about a tenth.
+- **ASSUMED:** the floodlights in use in June 1950 (put out in March 1942, on again in 1956 and 1960); the wings' east side dark below the 11th floor as the others are; the recess on Walton Place lit as the south one is, for one rule on both
+  long sides (`WALTON_RECESS_LIT` in `src/michigan_towers.cpp`; false: dark, as photographed). **ESTIMATED:** how high the light carries in the recesses, how dark the terra cotta is in it.
+- **Not right yet, by day** (seen on the same photographs, not touched here): in the core's middle five bays the first, third and fifth are the ones set back, where the model has the second and fourth; at night those three stood out as lit strips
+  between dark bays above the 18th floor. And the beacon stands about 160 to 167 m over the street on four of the photographs, where the model has it at 185 m: the mast is some 20 m too tall.

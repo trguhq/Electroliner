@@ -1,0 +1,2455 @@
+{
+ "note": "The lakefront of June 1950 between the 'L' and the lake, from North Avenue to the river's mouth, as far as no section of the line has it (the owner, 31 December 2026: \"start with the tall ones and include the lakefront in that area\"; docs/DATA.md, \"The lakefront\"). Read by tools/lakefront.py, which writes src/gen/lakefront.cpp from it. buildings: every one of ten storeys and more, or of 31 m and more, that stood then and that the scene has not, or has at far too little: each as one to five upright parts with a height over the street; where they still stand, outlines by the City's building footprints and by the state survey's lidar surface of 2022, which has the setbacks; colour: ASSUMED. Those with size 'middle' are the ones of five to nine storeys, plain boxes; not_there: ground on which the scene's own buildings are today's and are left out. shore, streets, decks and cover: traced off the state survey's photograph of 1938-39, to about 3 m; what it shows of the shore is ASSUMED to have been so in June 1950.",
+ "seen_m": 11500.0,
+ "about_m": 2600.0,
+ "buildings": [
+  {
+   "name": "1550 North State Parkway",
+   "year": 1912,
+   "type": "apartment",
+   "colour": "stone",
+   "city": "302721",
+   "parts": [
+    {
+     "height_m": 47.0,
+     "poly": [[41.910845, -87.629388], [41.911067, -87.629397], [41.911066, -87.629452], [41.911114, -87.629455], [41.911115, -87.629411], [41.911122, -87.629411], [41.911128, -87.62908], [41.911117, -87.629058], [41.911106, -87.629047], [41.911088, -87.629044], [41.911077, -87.629051], [41.911073, -87.629062], [41.91091, -87.629066], [41.910902, -87.62905], [41.910892, -87.629037], [41.910873, -87.629039], [41.910858, -87.629061], [41.910847, -87.629061]]
+    }
+   ],
+   "year_note": "the City's record says 1918",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1500 North Lake Shore Drive",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "306295",
+   "parts": [
+    {
+     "height_m": 80.0,
+     "poly": [[41.909732, -87.626899], [41.909736, -87.626488], [41.909601, -87.626486], [41.909597, -87.626897]]
+    },
+    {
+     "height_m": 50.0,
+     "poly": [[41.909936, -87.626748], [41.909938, -87.626501], [41.909735, -87.626498], [41.909733, -87.626745]]
+    },
+    {
+     "height_m": 36.0,
+     "poly": [[41.909998, -87.62685], [41.910001, -87.6265], [41.909938, -87.626499], [41.909935, -87.626849]]
+    }
+   ],
+   "year_note": "the City's record says 1932",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Ambassador West Hotel, 1300 North State Parkway",
+   "year": 1924,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "868927",
+   "parts": [
+    {
+     "height_m": 45.6,
+     "poly": [[41.90608, -87.628858], [41.905882, -87.628853], [41.905875, -87.629336], [41.906073, -87.629341]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Ambassador East Hotel, 1301 North State Parkway",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "red",
+   "city": "815360",
+   "parts": [
+    {
+     "height_m": 53.8,
+     "poly": [[41.906198, -87.628556], [41.9062, -87.628374], [41.906167, -87.628374], [41.906166, -87.628349], [41.906068, -87.628346], [41.906072, -87.62808], [41.905908, -87.628076], [41.905901, -87.628548]]
+    },
+    {
+     "height_m": 61.1,
+     "poly": [[41.906068, -87.628289], [41.905978, -87.628287], [41.905976, -87.62842], [41.906066, -87.628422]]
+    }
+   ],
+   "year_note": "the City's record says 1930",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1301 North Astor Street",
+   "year": 1928,
+   "type": "apartment",
+   "colour": "stone",
+   "city": "315865",
+   "parts": [
+    {
+     "height_m": 53.7,
+     "poly": [[41.906094, -87.627027], [41.905942, -87.627016], [41.905933, -87.627221], [41.906086, -87.627232]]
+    },
+    {
+     "height_m": 60.3,
+     "poly": [[41.906085, -87.627027], [41.905996, -87.62702], [41.905988, -87.627201], [41.906078, -87.627208]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1260 North Dearborn Street",
+   "year": 1949,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "316694",
+   "parts": [
+    {
+     "height_m": 42.2,
+     "poly": [[41.90574, -87.630141], [41.905605, -87.630139], [41.905599, -87.630742], [41.905734, -87.630745]]
+    },
+    {
+     "height_m": 42.2,
+     "poly": [[41.905748, -87.63019], [41.905541, -87.630186], [41.905539, -87.630379], [41.905746, -87.630383]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "by the City's record"
+  },
+  {
+   "name": "Claridge Hotel, 1244 North Dearborn Street",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "815377",
+   "parts": [
+    {
+     "height_m": 40.6,
+     "poly": [[41.905276, -87.630193], [41.905278, -87.630173], [41.905144, -87.630169], [41.905143, -87.630305], [41.90518, -87.630306], [41.905176, -87.630584], [41.905147, -87.630584], [41.905145, -87.630716], [41.905274, -87.63072]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1255 North State Parkway",
+   "year": 1925,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "317409",
+   "parts": [
+    {
+     "height_m": 31.2,
+     "poly": [[41.905704, -87.628357], [41.90547, -87.628352], [41.905466, -87.628605], [41.9057, -87.628611]]
+    },
+    {
+     "height_m": 31.2,
+     "poly": [[41.905546, -87.62804], [41.905465, -87.628038], [41.905457, -87.628617], [41.905538, -87.628619]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "6 East Scott Street",
+   "year": 1918,
+   "type": "apartment",
+   "colour": "red",
+   "city": "318285",
+   "parts": [
+    {
+     "height_m": 26.1,
+     "poly": [[41.904947, -87.628559], [41.904954, -87.628593], [41.905066, -87.628598], [41.905078, -87.628048], [41.904961, -87.628046], [41.904955, -87.628077], [41.90496, -87.628101], [41.904957, -87.628239], [41.904952, -87.628268], [41.904957, -87.628296], [41.904955, -87.628342], [41.90495, -87.628373], [41.904955, -87.628404], [41.904953, -87.628536]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "1260 North Astor Street",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "316660",
+   "parts": [
+    {
+     "height_m": 60.6,
+     "poly": [[41.905718, -87.627437], [41.905584, -87.627425], [41.905573, -87.627629], [41.905708, -87.627642]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1244 North Stone Street",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "317644",
+   "parts": [
+    {
+     "height_m": 30.8,
+     "poly": [[41.905338, -87.625931], [41.905221, -87.625929], [41.905218, -87.626291], [41.905335, -87.626294]]
+    },
+    {
+     "height_m": 30.8,
+     "poly": [[41.905355, -87.62604], [41.905202, -87.626038], [41.905201, -87.62617], [41.905354, -87.626173]]
+    },
+    {
+     "height_m": 37.8,
+     "poly": [[41.905346, -87.626028], [41.905238, -87.626026], [41.905236, -87.626268], [41.905344, -87.62627]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1242 North Lake Shore Drive",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "317528",
+   "parts": [
+    {
+     "height_m": 92.0,
+     "poly": [[41.905403, -87.625552], [41.905404, -87.625389], [41.905265, -87.625388], [41.905263, -87.625551]]
+    },
+    {
+     "height_m": 42.0,
+     "poly": [[41.905394, -87.625721], [41.905395, -87.625552], [41.905265, -87.625551], [41.905263, -87.62572]]
+    }
+   ],
+   "year_note": "the City's record says 1933",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Canterbury Court, 1220 North State Parkway",
+   "year": 1931,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "319348",
+   "parts": [
+    {
+     "height_m": 50.6,
+     "poly": [[41.904424, -87.629249], [41.904613, -87.62926], [41.904616, -87.629187], [41.904577, -87.629185], [41.904585, -87.628917], [41.904467, -87.628911], [41.904459, -87.629185], [41.904425, -87.629183]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1216 North Astor Street",
+   "year": 1891,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "815429",
+   "parts": [
+    {
+     "height_m": 17.8,
+     "poly": [[41.904581, -87.627543], [41.904581, -87.627157], [41.904561, -87.627158], [41.904561, -87.627145], [41.904508, -87.627144], [41.904507, -87.627186], [41.9045, -87.627531], [41.9045, -87.62754]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "1214 North Astor Street",
+   "year": 1916,
+   "type": "apartment",
+   "colour": "red",
+   "city": "815430",
+   "parts": [
+    {
+     "height_m": 17.6,
+     "poly": [[41.904508, -87.627144], [41.904508, -87.627134], [41.904429, -87.627133], [41.904424, -87.62753], [41.9045, -87.627531], [41.904507, -87.627186]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "1209 North Astor Street",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "319406",
+   "parts": [
+    {
+     "height_m": 52.0,
+     "poly": [[41.904291, -87.626639], [41.904286, -87.626753], [41.904285, -87.626788], [41.904574, -87.62686], [41.904577, -87.626702], [41.904489, -87.626681], [41.904505, -87.626578], [41.904399, -87.62655], [41.904391, -87.626607], [41.904378, -87.626605], [41.904371, -87.626656]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1200 North Lake Shore Drive",
+   "year": 1913,
+   "type": "apartment",
+   "colour": "stone",
+   "city": "815416",
+   "parts": [
+    {
+     "height_m": 45.8,
+     "poly": [[41.90429, -87.62571], [41.904293, -87.625302], [41.904292, -87.625278], [41.904213, -87.625277], [41.90421, -87.625266], [41.904206, -87.625259], [41.904199, -87.625255], [41.904193, -87.625253], [41.904189, -87.625253], [41.904184, -87.625255], [41.904178, -87.625259], [41.904173, -87.625265], [41.904168, -87.625274], [41.904088, -87.625271], [41.904081, -87.625703], [41.904254, -87.625708]]
+    }
+   ],
+   "year_note": "the City's record says 1917",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1164 North Dearborn Street",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "red",
+   "city": "321011",
+   "parts": [
+    {
+     "height_m": 17.2,
+     "poly": [[41.903667, -87.630231], [41.903696, -87.630233], [41.90369, -87.630672], [41.903822, -87.630676], [41.903831, -87.63013], [41.903668, -87.630126]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "14 West Elm Street",
+   "year": 1931,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "874104",
+   "parts": [
+    {
+     "height_m": 56.8,
+     "poly": [[41.903376, -87.629105], [41.903259, -87.629106], [41.903253, -87.629393], [41.903374, -87.629397], [41.903375, -87.629356], [41.903387, -87.629356], [41.9034, -87.629345], [41.903408, -87.629356], [41.903421, -87.629356], [41.90343, -87.629348], [41.903493, -87.62935], [41.9035, -87.629359], [41.903513, -87.629361], [41.903524, -87.629349], [41.903524, -87.629159], [41.903514, -87.629151], [41.903504, -87.629149], [41.903495, -87.629162], [41.903433, -87.629159], [41.903423, -87.62915], [41.903409, -87.629148], [41.903401, -87.629158], [41.903391, -87.629147], [41.903375, -87.629145]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "11 West Division Street",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "874107",
+   "parts": [
+    {
+     "height_m": 38.8,
+     "poly": [[41.903845, -87.629114], [41.903584, -87.629106], [41.903582, -87.629239], [41.903843, -87.629247]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "10 West Elm Street",
+   "year": 1931,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "874105",
+   "parts": [
+    {
+     "height_m": 59.6,
+     "poly": [[41.903259, -87.629106], [41.903376, -87.629105], [41.903394, -87.629106], [41.903396, -87.628991], [41.903528, -87.628997], [41.903531, -87.628794], [41.903266, -87.628786]]
+    },
+    {
+     "height_m": 65.4,
+     "poly": [[41.903503, -87.628818], [41.903287, -87.628811], [41.903284, -87.629005], [41.9035, -87.629011]]
+    },
+    {
+     "height_m": 65.4,
+     "poly": [[41.903396, -87.628791], [41.903297, -87.628788], [41.903292, -87.629077], [41.903391, -87.62908]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1159 North State Street",
+   "year": 1891,
+   "type": "apartment",
+   "colour": "dark_red",
+   "city": "815459",
+   "parts": [
+    {
+     "height_m": 17.0,
+     "poly": [[41.903613, -87.628549], [41.903623, -87.628228], [41.903624, -87.628193], [41.903558, -87.62819], [41.903559, -87.628276], [41.903558, -87.628315], [41.903554, -87.628375], [41.903548, -87.628376], [41.90354, -87.628548], [41.90355, -87.62855], [41.903558, -87.628561], [41.903579, -87.628561], [41.903587, -87.628548]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "18 East Elm Street",
+   "year": 1928,
+   "type": "apartment",
+   "colour": "red",
+   "city": "837328",
+   "parts": [
+    {
+     "height_m": 31.7,
+     "poly": [[41.903567, -87.627767], [41.90345, -87.627763], [41.903443, -87.628138], [41.903561, -87.628141]]
+    },
+    {
+     "height_m": 31.7,
+     "poly": [[41.903558, -87.627767], [41.903324, -87.62776], [41.903321, -87.627916], [41.903555, -87.627924]]
+    },
+    {
+     "height_m": 31.7,
+     "poly": [[41.903554, -87.628008], [41.90332, -87.628001], [41.903317, -87.628134], [41.903552, -87.628141]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1130 North Lake Shore Drive",
+   "year": 1911,
+   "type": "apartment",
+   "colour": "red",
+   "city": "321436",
+   "parts": [
+    {
+     "height_m": 33.6,
+     "poly": [[41.903343, -87.625527], [41.903358, -87.625529], [41.903446, -87.625532], [41.903449, -87.625532], [41.903455, -87.625238], [41.903477, -87.625237], [41.903482, -87.625056], [41.903468, -87.625045], [41.903401, -87.625042], [41.9034, -87.625034], [41.903387, -87.625018], [41.903362, -87.62502], [41.903352, -87.625033]]
+    }
+   ],
+   "year_note": "the City's record says 1918",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Dearborn North Apartments, 1117 North Dearborn Street",
+   "year": 1931,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "323421",
+   "parts": [
+    {
+     "height_m": 28.6,
+     "poly": [[41.902377, -87.629377], [41.902408, -87.629378], [41.902404, -87.629688], [41.90239, -87.629689], [41.90239, -87.629797], [41.902561, -87.629801], [41.902562, -87.629698], [41.902554, -87.629696], [41.902557, -87.629384], [41.902589, -87.629385], [41.902591, -87.629251], [41.902379, -87.629248]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "20 East Cedar Street",
+   "year": 1925,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "815495",
+   "parts": [
+    {
+     "height_m": 61.5,
+     "poly": [[41.902674, -87.627158], [41.902671, -87.627331], [41.902604, -87.62733], [41.902603, -87.627302], [41.902506, -87.6273], [41.902502, -87.627507], [41.902601, -87.62751], [41.902602, -87.627477], [41.902668, -87.62748], [41.902665, -87.627654], [41.902812, -87.62766], [41.902814, -87.627581], [41.902807, -87.627581], [41.902812, -87.627243], [41.902819, -87.627243], [41.902821, -87.627164]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "73 East Elm Street",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "815481",
+   "parts": [
+    {
+     "height_m": 42.2,
+     "poly": [[41.902945, -87.626242], [41.902946, -87.626185], [41.902999, -87.626187], [41.902999, -87.626198], [41.903039, -87.626199], [41.903039, -87.626208], [41.90311, -87.626211], [41.903114, -87.625987], [41.903043, -87.625984], [41.903043, -87.625992], [41.903003, -87.62599], [41.903002, -87.626003], [41.902951, -87.626], [41.902952, -87.625947], [41.902883, -87.625946], [41.902864, -87.625944], [41.902859, -87.62624], [41.902919, -87.626241]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "70 East Cedar Street",
+   "year": 1927,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "815503",
+   "parts": [
+    {
+     "height_m": 54.0,
+     "poly": [[41.902769, -87.625685], [41.902771, -87.625492], [41.902654, -87.62549], [41.902652, -87.625683]]
+    },
+    {
+     "height_m": 54.0,
+     "poly": [[41.902652, -87.625739], [41.902654, -87.62545], [41.902555, -87.625448], [41.902553, -87.625738]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1120 North Lake Shore Drive",
+   "year": 1925,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "322336",
+   "parts": [
+    {
+     "height_m": 60.5,
+     "poly": [[41.903005, -87.625404], [41.903124, -87.625408], [41.90313, -87.624929], [41.902955, -87.62487], [41.902952, -87.625039], [41.903008, -87.625041]]
+    },
+    {
+     "height_m": 66.3,
+     "poly": [[41.903101, -87.624878], [41.903038, -87.624874], [41.903018, -87.625393], [41.903081, -87.625397]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "33 East Bellevue Place",
+   "year": 1915,
+   "type": "apartment",
+   "colour": "dark_red",
+   "city": "325385",
+   "parts": [
+    {
+     "height_m": 25.0,
+     "poly": [[41.901448, -87.626746], [41.901295, -87.626742], [41.901294, -87.626762], [41.901196, -87.626759], [41.901194, -87.626849], [41.901241, -87.626851], [41.901241, -87.626869], [41.901254, -87.626887], [41.901307, -87.626889], [41.901307, -87.626896], [41.901335, -87.626897], [41.901331, -87.627026], [41.901302, -87.627032], [41.901246, -87.627031], [41.901235, -87.627044], [41.901235, -87.627068], [41.901194, -87.627064], [41.901193, -87.627147], [41.901442, -87.627161], [41.901443, -87.627133], [41.901469, -87.627135], [41.901471, -87.627043], [41.901452, -87.627041], [41.901456, -87.626869], [41.90147, -87.626868], [41.901472, -87.626778], [41.901455, -87.626777], [41.901454, -87.626749]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "40 East Oak Street",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "813453",
+   "parts": [
+    {
+     "height_m": 63.0,
+     "poly": [[41.901175, -87.627001], [41.901178, -87.626669], [41.901079, -87.626668], [41.901076, -87.627]]
+    },
+    {
+     "height_m": 63.0,
+     "poly": [[41.901077, -87.626928], [41.901078, -87.626741], [41.901033, -87.62674], [41.901032, -87.626928]]
+    },
+    {
+     "height_m": 63.0,
+     "poly": [[41.901031, -87.627001], [41.901034, -87.626669], [41.900908, -87.626667], [41.900905, -87.626999]]
+    }
+   ],
+   "year_note": "the City's record says 1933",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Esquire Theater, 58 East Oak Street",
+   "year": 1938,
+   "type": "civic",
+   "colour": "stone",
+   "city": "813449",
+   "parts": [
+    {
+     "height_m": 20.8,
+     "poly": [[41.90116, -87.62619], [41.901167, -87.625735], [41.900979, -87.625731], [41.900929, -87.62573], [41.90093, -87.625745], [41.900919, -87.625745], [41.900915, -87.625769], [41.900911, -87.625796], [41.900908, -87.625828], [41.900907, -87.625863], [41.900909, -87.625896], [41.90091, -87.625931], [41.900914, -87.625965], [41.900849, -87.625962], [41.900844, -87.62617], [41.900891, -87.626175]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "67 East Oak Street",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "813472",
+   "parts": [
+    {
+     "height_m": 17.6,
+     "poly": [[41.900669, -87.625803], [41.900671, -87.625707], [41.900452, -87.625701], [41.900451, -87.62575], [41.900437, -87.62575], [41.900436, -87.625793]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "Drake Hotel, 140 East Walton Place",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "stone",
+   "city": "326851",
+   "parts": [
+    {
+     "height_m": 44.3,
+     "poly": [[41.900515, -87.622878], [41.900326, -87.622873], [41.900311, -87.623923], [41.900501, -87.623928]]
+    },
+    {
+     "height_m": 44.3,
+     "poly": [[41.900714, -87.622871], [41.900129, -87.622856], [41.900125, -87.623109], [41.90071, -87.623124]]
+    },
+    {
+     "height_m": 44.3,
+     "poly": [[41.900702, -87.623692], [41.900135, -87.623677], [41.900131, -87.623931], [41.900698, -87.623945]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Drake Tower, 179 East Lake Shore Drive",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "buff",
+   "parts": [
+    {
+     "height_m": 97.0,
+     "poly": [[41.900743, -87.622795], [41.900746, -87.622523], [41.90043, -87.622519], [41.900428, -87.62279]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Lake Shore Drive Hotel, 181 East Lake Shore Drive",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "837540",
+   "parts": [
+    {
+     "height_m": 61.9,
+     "poly": [[41.900709, -87.622145], [41.90043, -87.62214], [41.900428, -87.622358], [41.900707, -87.622362]]
+    },
+    {
+     "height_m": 61.9,
+     "poly": [[41.900556, -87.622046], [41.900448, -87.622044], [41.900445, -87.622479], [41.900553, -87.62248]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "199 East Lake Shore Drive",
+   "year": 1916,
+   "type": "apartment",
+   "colour": "stone",
+   "city": "813465",
+   "parts": [
+    {
+     "height_m": 39.6,
+     "poly": [[41.900732, -87.621646], [41.900552, -87.621638], [41.900541, -87.622049], [41.900721, -87.622057]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "209 East Lake Shore Drive",
+   "year": 1924,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "813463",
+   "parts": [
+    {
+     "height_m": 65.4,
+     "poly": [[41.900733, -87.621254], [41.900454, -87.621245], [41.900448, -87.621583], [41.900727, -87.621592]]
+    }
+   ],
+   "year_note": "the City's record says 1929",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "219 East Lake Shore Drive",
+   "year": 1922,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "813462",
+   "parts": [
+    {
+     "height_m": 39.5,
+     "poly": [[41.900758, -87.620662], [41.900623, -87.620657], [41.900613, -87.621176], [41.900748, -87.621181]]
+    },
+    {
+     "height_m": 39.5,
+     "poly": [[41.900765, -87.620747], [41.900513, -87.620738], [41.900511, -87.620859], [41.900763, -87.620868]]
+    },
+    {
+     "height_m": 39.5,
+     "poly": [[41.900751, -87.621], [41.900526, -87.620992], [41.900523, -87.621137], [41.900748, -87.621145]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "229 East Lake Shore Drive",
+   "year": 1919,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "815094",
+   "parts": [
+    {
+     "height_m": 39.4,
+     "poly": [[41.900762, -87.620367], [41.90051, -87.620357], [41.900504, -87.62061], [41.900756, -87.620621]]
+    },
+    {
+     "height_m": 39.4,
+     "poly": [[41.900765, -87.620235], [41.900639, -87.620229], [41.900629, -87.620688], [41.900755, -87.620693]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "999 North Lake Shore Drive",
+   "year": 1912,
+   "type": "apartment",
+   "colour": "red",
+   "city": "813461",
+   "parts": [
+    {
+     "height_m": 36.9,
+     "poly": [[41.90077, -87.619858], [41.900618, -87.619835], [41.900582, -87.620267], [41.900734, -87.62029]]
+    },
+    {
+     "height_m": 36.9,
+     "poly": [[41.900642, -87.619766], [41.900454, -87.619737], [41.900433, -87.619989], [41.900621, -87.620018]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "900 North Michigan Avenue",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 30.0,
+     "poly": [[41.899835, -87.625201], [41.899835, -87.624272], [41.899714, -87.624272], [41.899714, -87.625201]]
+    },
+    {
+     "height_m": 30.0,
+     "poly": [[41.899489, -87.625201], [41.899489, -87.624272], [41.899367, -87.624272], [41.899367, -87.625201]]
+    },
+    {
+     "height_m": 30.0,
+     "poly": [[41.899714, -87.624459], [41.899714, -87.624272], [41.899489, -87.624272], [41.899489, -87.624459]]
+    },
+    {
+     "height_m": 30.0,
+     "poly": [[41.899714, -87.625201], [41.899714, -87.624827], [41.899489, -87.624827], [41.899489, -87.625201]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: nine storeys about a court (Art Institute of Chicago); the shadow falls on the houses across Walton Place: about 30 m"
+  },
+  {
+   "name": "Knickerbocker Hotel, 163 East Walton Place",
+   "year": 1927,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "837492",
+   "parts": [
+    {
+     "height_m": 48.4,
+     "poly": [[41.899933, -87.622335], [41.899825, -87.622333], [41.899814, -87.623093], [41.899922, -87.623096]]
+    },
+    {
+     "height_m": 48.4,
+     "poly": [[41.89993, -87.622516], [41.899669, -87.62251], [41.899667, -87.622667], [41.899928, -87.622673]]
+    }
+   ],
+   "year_note": "the City's record says 1929",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "220 East Walton Place",
+   "year": 1923,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "813491",
+   "parts": [
+    {
+     "height_m": 37.1,
+     "poly": [[41.900315, -87.62073], [41.900171, -87.620721], [41.900155, -87.621155], [41.900299, -87.621164]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "230 East Delaware Place",
+   "year": 1924,
+   "type": "apartment",
+   "colour": "red",
+   "city": "813529",
+   "parts": [
+    {
+     "height_m": 23.5,
+     "poly": [[41.899509, -87.620872], [41.899513, -87.620736], [41.899528, -87.620737], [41.899531, -87.620629], [41.899515, -87.620629], [41.899518, -87.620508], [41.899377, -87.620509], [41.899369, -87.62086], [41.89939, -87.620862]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "232 East Walton Place",
+   "year": 1923,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "813487",
+   "parts": [
+    {
+     "height_m": 34.9,
+     "poly": [[41.900314, -87.620303], [41.900179, -87.620301], [41.900175, -87.620736], [41.90031, -87.620738]]
+    },
+    {
+     "height_m": 34.9,
+     "poly": [[41.900394, -87.620462], [41.900178, -87.620458], [41.900176, -87.620591], [41.900392, -87.620595]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "233 East Walton Place",
+   "year": 1922,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "329069",
+   "parts": [
+    {
+     "height_m": 45.3,
+     "poly": [[41.899897, -87.620339], [41.899708, -87.620336], [41.899706, -87.620577], [41.899895, -87.62058]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "900 North DeWitt Place",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "red",
+   "city": "813526",
+   "parts": [
+    {
+     "height_m": 32.8,
+     "poly": [[41.899518, -87.620508], [41.899519, -87.620456], [41.899573, -87.620459], [41.899572, -87.620498], [41.899642, -87.620501], [41.899645, -87.620321], [41.899381, -87.620311], [41.899377, -87.620509]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Talbott Hotel, 20 East Delaware Place",
+   "year": 1927,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "891282",
+   "parts": [
+    {
+     "height_m": 50.5,
+     "poly": [[41.899386, -87.627363], [41.899266, -87.62736], [41.899263, -87.627651], [41.89951, -87.627654], [41.899513, -87.627404], [41.899387, -87.627402]]
+    }
+   ],
+   "year_note": "the City's record says 1924",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "40 East Delaware Place",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "891283",
+   "parts": [
+    {
+     "height_m": 53.4,
+     "poly": [[41.899266, -87.62736], [41.899386, -87.627363], [41.89939, -87.627363], [41.899433, -87.627363], [41.899434, -87.627264], [41.899461, -87.627263], [41.899461, -87.627276], [41.899539, -87.627277], [41.899541, -87.627075], [41.899268, -87.627071]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "17 East Delaware Place",
+   "year": 1927,
+   "type": "apartment",
+   "colour": "red",
+   "city": "331340",
+   "parts": [
+    {
+     "height_m": 54.6,
+     "poly": [[41.89891, -87.627045], [41.898908, -87.627205], [41.898964, -87.627206], [41.89896, -87.62748], [41.899043, -87.627481], [41.899048, -87.627048]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Whitehall Hotel, 105 East Delaware Place",
+   "year": 1928,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "331219",
+   "parts": [
+    {
+     "height_m": 66.2,
+     "poly": [[41.899087, -87.62557], [41.898982, -87.625534], [41.898916, -87.625886], [41.899021, -87.625921]]
+    },
+    {
+     "height_m": 66.2,
+     "poly": [[41.899078, -87.625816], [41.898904, -87.625757], [41.898879, -87.625886], [41.899054, -87.625945]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "100 East Chestnut Street",
+   "year": 1927,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "332257",
+   "parts": [
+    {
+     "height_m": 50.3,
+     "poly": [[41.898596, -87.625536], [41.898481, -87.625465], [41.898477, -87.625673], [41.898627, -87.625743], [41.898636, -87.625706], [41.898665, -87.62572], [41.898669, -87.625581]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "201 East Delaware Place",
+   "year": 1928,
+   "type": "apartment",
+   "colour": "red",
+   "city": "813543",
+   "parts": [
+    {
+     "height_m": 53.4,
+     "poly": [[41.899134, -87.62139], [41.898995, -87.621392], [41.898993, -87.621605], [41.898869, -87.6216], [41.898866, -87.621771], [41.89913, -87.621779]]
+    },
+    {
+     "height_m": 60.9,
+     "poly": [[41.899116, -87.621532], [41.898981, -87.621529], [41.898978, -87.621746], [41.899113, -87.621749]]
+    }
+   ],
+   "year_note": "the City's record says 1936",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Seneca Hotel, 200 East Chestnut Street",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "877659",
+   "parts": [
+    {
+     "height_m": 51.1,
+     "poly": [[41.898658, -87.62103], [41.898547, -87.621032], [41.898533, -87.621764], [41.898832, -87.621775], [41.898836, -87.621582], [41.898678, -87.621577], [41.898689, -87.621029]]
+    },
+    {
+     "height_m": 57.6,
+     "poly": [[41.898697, -87.621544], [41.898589, -87.621541], [41.898587, -87.621685], [41.898695, -87.621689]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "211 East Delaware Place",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "330981",
+   "parts": [
+    {
+     "height_m": 51.1,
+     "poly": [[41.899134, -87.62139], [41.899137, -87.621225], [41.899055, -87.621222], [41.899054, -87.621273], [41.898955, -87.621269], [41.898955, -87.621225], [41.898876, -87.621222], [41.898874, -87.621356], [41.898997, -87.62136], [41.898995, -87.621392]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "223 East Delaware Place",
+   "year": 1916,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "330961",
+   "parts": [
+    {
+     "height_m": 22.2,
+     "poly": [[41.899137, -87.621225], [41.899142, -87.620859], [41.899015, -87.620859], [41.898972, -87.620857], [41.89897, -87.620879], [41.898946, -87.620878], [41.898944, -87.620924], [41.898972, -87.620925], [41.89897, -87.621002], [41.899004, -87.621004], [41.899, -87.621028], [41.898996, -87.621035], [41.898997, -87.621044], [41.899003, -87.621053], [41.899002, -87.621076], [41.898966, -87.621074], [41.898964, -87.621153], [41.898939, -87.621153], [41.898938, -87.621197], [41.898964, -87.621197], [41.898963, -87.621217], [41.899055, -87.621222]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "222 East Chestnut Street",
+   "year": 1931,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "877658",
+   "parts": [
+    {
+     "height_m": 63.7,
+     "poly": [[41.898547, -87.621032], [41.898658, -87.62103], [41.898659, -87.620986], [41.898819, -87.620991], [41.898822, -87.620844], [41.898686, -87.620838], [41.898687, -87.620794], [41.898551, -87.62079]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "227 East Delaware Place",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "330947",
+   "parts": [
+    {
+     "height_m": 38.9,
+     "poly": [[41.899145, -87.62029], [41.899028, -87.620287], [41.89902, -87.620854], [41.899137, -87.620857]]
+    },
+    {
+     "height_m": 38.9,
+     "poly": [[41.899127, -87.620313], [41.898902, -87.620308], [41.8989, -87.620465], [41.899125, -87.62047]]
+    },
+    {
+     "height_m": 38.9,
+     "poly": [[41.89914, -87.620664], [41.898906, -87.620658], [41.898904, -87.620815], [41.899138, -87.620821]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "America Fore Building, 844 North Rush Street",
+   "year": 1923,
+   "type": "civic",
+   "colour": "stone",
+   "city": "333430",
+   "parts": [
+    {
+     "height_m": 50.3,
+     "poly": [[41.897651, -87.626758], [41.898238, -87.626776], [41.898243, -87.62645], [41.897667, -87.626174], [41.897658, -87.626181]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Pearson Hotel, 190 East Pearson Street",
+   "year": 1923,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 28.0,
+     "poly": [[41.898071, -87.622376], [41.898071, -87.621887], [41.897783, -87.621887], [41.897783, -87.622376]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 57 m; year ASSUMED"
+  },
+  {
+   "name": "200 East Pearson Street",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "dark_red",
+   "city": "333908",
+   "parts": [
+    {
+     "height_m": 22.1,
+     "poly": [[41.897848, -87.621347], [41.897735, -87.621343], [41.897734, -87.621378], [41.897722, -87.621378], [41.897716, -87.621758], [41.897871, -87.621762], [41.897872, -87.621729], [41.897861, -87.621729], [41.897867, -87.62138], [41.897848, -87.62138]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "215 East Chestnut Street",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "red",
+   "city": "333111",
+   "parts": [
+    {
+     "height_m": 63.5,
+     "poly": [[41.898282, -87.62139], [41.898318, -87.621392], [41.898322, -87.621179], [41.898314, -87.621179], [41.898238, -87.621176], [41.898238, -87.621196], [41.898057, -87.621189], [41.898054, -87.621341], [41.898239, -87.621348], [41.898238, -87.621391]]
+    },
+    {
+     "height_m": 73.4,
+     "poly": [[41.898303, -87.621208], [41.898177, -87.621204], [41.898175, -87.621324], [41.898301, -87.621329]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Worcester House, 244 East Pearson Street",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "333965",
+   "parts": [
+    {
+     "height_m": 58.7,
+     "poly": [[41.89775, -87.620094], [41.898005, -87.6201], [41.898011, -87.61974], [41.897927, -87.619738], [41.897926, -87.619789], [41.897829, -87.619786], [41.89783, -87.619733], [41.897754, -87.619732], [41.897754, -87.619868], [41.897903, -87.619872], [41.897903, -87.61996], [41.897752, -87.619956]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Lake Shore Athletic Club, 850 North Lake Shore Drive",
+   "year": 1924,
+   "type": "apartment",
+   "colour": "buff",
+   "city": "815076",
+   "parts": [
+    {
+     "height_m": 66.2,
+     "poly": [[41.898117, -87.618647], [41.898191, -87.618653], [41.89834, -87.618667], [41.898342, -87.618529], [41.898251, -87.618333], [41.898277, -87.618261], [41.89801, -87.618083], [41.897966, -87.618195], [41.897981, -87.618379], [41.897996, -87.618388], [41.897986, -87.618423], [41.898059, -87.618471], [41.898072, -87.61844], [41.89812, -87.618469]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "40 East Chicago Avenue",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "red",
+   "city": "865175",
+   "parts": [
+    {
+     "height_m": 17.3,
+     "poly": [[41.896852, -87.626716], [41.897096, -87.626729], [41.8971, -87.62664], [41.896939, -87.62663], [41.897051, -87.626634], [41.897054, -87.626489], [41.896943, -87.626487], [41.896942, -87.626465], [41.897054, -87.626467], [41.897057, -87.626322], [41.896944, -87.626318], [41.896946, -87.626296], [41.897057, -87.6263], [41.897058, -87.626256], [41.897069, -87.626258], [41.89707, -87.626204], [41.897058, -87.626205], [41.897059, -87.626149], [41.896945, -87.626147], [41.89695, -87.62613], [41.896847, -87.626119], [41.896846, -87.626199], [41.896861, -87.626199], [41.89686, -87.626267], [41.896847, -87.626266], [41.896844, -87.626339], [41.896861, -87.626341], [41.89686, -87.626429], [41.896846, -87.626427], [41.896844, -87.626508], [41.896858, -87.62651], [41.896857, -87.626541], [41.89684, -87.626539], [41.896838, -87.626626], [41.896852, -87.626626]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "56 East Chicago Avenue",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "813611",
+   "parts": [
+    {
+     "height_m": 21.6,
+     "poly": [[41.897055, -87.625986], [41.896953, -87.625934], [41.896921, -87.625921], [41.896887, -87.625918], [41.896869, -87.625896], [41.896846, -87.625895], [41.896836, -87.625909], [41.896834, -87.625941], [41.896842, -87.625948], [41.896842, -87.62597], [41.896837, -87.625968], [41.896836, -87.626027], [41.896849, -87.626027], [41.896847, -87.626119], [41.897053, -87.626125]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "Illinois Women's Athletic Club (Lewis Towers), 820 North Michigan Avenue",
+   "year": 1927,
+   "type": "civic",
+   "colour": "buff",
+   "city": "335531",
+   "parts": [
+    {
+     "height_m": 62.8,
+     "poly": [[41.89719, -87.624996], [41.89719, -87.625037], [41.897295, -87.625038], [41.897296, -87.62528], [41.897323, -87.62528], [41.897324, -87.625599], [41.897287, -87.6256], [41.897286, -87.625714], [41.897299, -87.625713], [41.897298, -87.625743], [41.897448, -87.625811], [41.89746, -87.624995]]
+    },
+    {
+     "height_m": 70.4,
+     "poly": [[41.897413, -87.625538], [41.897314, -87.625534], [41.897311, -87.625666], [41.89741, -87.62567]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "56 East Superior Street",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "red",
+   "city": "338868",
+   "parts": [
+    {
+     "height_m": 26.8,
+     "poly": [[41.896157, -87.626336], [41.896157, -87.625926], [41.895829, -87.625926], [41.895829, -87.626336]]
+    },
+    {
+     "height_m": 16.7,
+     "poly": [[41.896166, -87.625926], [41.896166, -87.625612], [41.895829, -87.625612], [41.895829, -87.625926]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "Wesley Memorial Hospital, 250 East Superior Street",
+   "year": 1941,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 55.0,
+     "poly": [[41.89615, -87.621279], [41.896156, -87.620566], [41.895976, -87.620564], [41.89597, -87.621276]]
+    },
+    {
+     "height_m": 43.0,
+     "poly": [[41.896422, -87.621279], [41.896424, -87.621074], [41.896154, -87.62107], [41.896152, -87.621276]]
+    },
+    {
+     "height_m": 43.0,
+     "poly": [[41.896422, -87.620772], [41.896424, -87.620567], [41.896154, -87.620563], [41.896152, -87.620768]]
+    },
+    {
+     "height_m": 74.0,
+     "poly": [[41.896242, -87.621062], [41.896244, -87.620784], [41.895974, -87.620781], [41.895972, -87.621058]]
+    }
+   ],
+   "height_by": "ASSUMED",
+   "known": "opened in 1941 as a new high-rise at this address (the hospital's own history); on the photograph of 1938-39 its ground is being dug",
+   "assumed": "its whole form: twenty storeys, a slab along Superior Street, a tower in its middle and two wings behind"
+  },
+  {
+   "name": "Ward Memorial Building, Northwestern University, 303 East Chicago Avenue",
+   "year": 1926,
+   "type": "civic",
+   "colour": "stone",
+   "city": "866004",
+   "parts": [
+    {
+     "height_m": 57.0,
+     "poly": [[41.896563, -87.62024], [41.896571, -87.619202], [41.896459, -87.6192], [41.896451, -87.620238]]
+    },
+    {
+     "height_m": 54.0,
+     "poly": [[41.896638, -87.619831], [41.89664, -87.619656], [41.896316, -87.619651], [41.896314, -87.619826]]
+    },
+    {
+     "height_m": 45.0,
+     "poly": [[41.896621, -87.619397], [41.896622, -87.619252], [41.896253, -87.619246], [41.896251, -87.619391]]
+    },
+    {
+     "height_m": 80.0,
+     "poly": [[41.896575, -87.619823], [41.896577, -87.61966], [41.896451, -87.619659], [41.896449, -87.619822]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Wieboldt Hall, Northwestern University, 339 East Chicago Avenue",
+   "year": 1926,
+   "type": "civic",
+   "colour": "stone",
+   "city": "866007",
+   "parts": [
+    {
+     "height_m": 31.3,
+     "poly": [[41.896648, -87.618686], [41.896198, -87.618682], [41.896197, -87.6189], [41.896647, -87.618904]]
+    },
+    {
+     "height_m": 39.3,
+     "poly": [[41.896567, -87.618734], [41.896234, -87.618731], [41.896234, -87.618828], [41.896567, -87.618831]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "1 East Superior Street",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "340171",
+   "parts": [
+    {
+     "height_m": 23.5,
+     "poly": [[41.895565, -87.627743], [41.895293, -87.627734], [41.895285, -87.628042], [41.895573, -87.628054], [41.89558, -87.627754], [41.895563, -87.627753]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "155 East Superior Street",
+   "year": 1917,
+   "type": "civic",
+   "colour": "dark_red",
+   "city": "813687",
+   "parts": [
+    {
+     "height_m": 23.1,
+     "poly": [[41.895426, -87.623448], [41.895656, -87.623445], [41.895664, -87.622907], [41.895432, -87.622902], [41.895425, -87.623433]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "Passavant Memorial Hospital, 303 East Superior Street",
+   "year": 1929,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 32.0,
+     "poly": [[41.895726, -87.620223], [41.895734, -87.619269], [41.89549, -87.619265], [41.895483, -87.620219]]
+    }
+   ],
+   "height_by": "its shadow on the photograph of 1938-39: 63 m at 2.05 m to a metre",
+   "known": "on the photograph of 1938-39; taken down in 2001 (Wikipedia, Northwestern Memorial Hospital)"
+  },
+  {
+   "name": "Abbott Hall, Northwestern University, 710 North Lake Shore Drive",
+   "year": 1940,
+   "type": "civic",
+   "colour": "stone",
+   "city": "815081",
+   "parts": [
+    {
+     "height_m": 49.5,
+     "poly": [[41.895349, -87.616992], [41.895354, -87.616365], [41.895183, -87.616362], [41.895178, -87.61699]]
+    },
+    {
+     "height_m": 65.0,
+     "poly": [[41.895346, -87.616938], [41.895348, -87.616642], [41.895209, -87.61664], [41.895207, -87.616936]]
+    }
+   ],
+   "year_note": "the City's record says 1939",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "by the City's record"
+  },
+  {
+   "name": "24 West Erie Street",
+   "year": 1920,
+   "type": "civic",
+   "colour": "red",
+   "city": "815549",
+   "parts": [
+    {
+     "height_m": 21.3,
+     "poly": [[41.894173, -87.629041], [41.89417, -87.629208], [41.8944, -87.629214], [41.894403, -87.629128], [41.894334, -87.629127], [41.894336, -87.629046]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "the Nickerson house, 40 East Erie Street",
+   "year": 1883,
+   "type": "civic",
+   "colour": "stone",
+   "city": "865999",
+   "parts": [
+    {
+     "height_m": 17.2,
+     "poly": [[41.894273, -87.626402], [41.894216, -87.626403], [41.894215, -87.626497], [41.894235, -87.626496], [41.894236, -87.626551], [41.89422, -87.626574], [41.894217, -87.626605], [41.894236, -87.626632], [41.894236, -87.626643], [41.894424, -87.626645], [41.894425, -87.626678], [41.894495, -87.626679], [41.894497, -87.62642], [41.894504, -87.62642], [41.894504, -87.626407]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "John B. Murphy Memorial, 50 East Erie Street",
+   "year": 1926,
+   "type": "civic",
+   "colour": "stone",
+   "city": "866000",
+   "parts": [
+    {
+     "height_m": 22.5,
+     "poly": [[41.894273, -87.626402], [41.894504, -87.626407], [41.894506, -87.626124], [41.89441, -87.626124], [41.894409, -87.626131], [41.894266, -87.626129], [41.894266, -87.626149], [41.894253, -87.626149], [41.894253, -87.626164], [41.894232, -87.626164], [41.894232, -87.626333], [41.894243, -87.626333], [41.894243, -87.626346], [41.89425, -87.626346], [41.89425, -87.626375], [41.894273, -87.626375]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "Farwell Building, 664 North Michigan Avenue",
+   "year": 1927,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 42.0,
+     "poly": [[41.894388, -87.624779], [41.894388, -87.624465], [41.894249, -87.624465], [41.894249, -87.624779]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: eleven storeys (Structurae); its shadow falls on roofs; the height ASSUMED at 3.8 m to a storey; taken down in 2008"
+  },
+  {
+   "name": "Erie and St. Clair Streets",
+   "year": 1920,
+   "type": "civic",
+   "colour": "buff",
+   "parts": [
+    {
+     "height_m": 18.5,
+     "poly": [[41.894622, -87.623076], [41.894622, -87.622847], [41.894325, -87.622847], [41.894325, -87.623366], [41.89446, -87.623366], [41.89446, -87.623076]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 34 m and more, on a roof; year ASSUMED"
+  },
+  {
+   "name": "Fairbanks Court north of Erie Street",
+   "year": 1925,
+   "type": "apartment",
+   "colour": "tan",
+   "parts": [
+    {
+     "height_m": 20.0,
+     "poly": [[41.894577, -87.620577], [41.894577, -87.62042], [41.894411, -87.62042], [41.894411, -87.620577]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 41 m; year ASSUMED"
+  },
+  {
+   "name": "telephone exchange, 641 North Dearborn Street",
+   "year": 1920,
+   "type": "civic",
+   "colour": "red",
+   "city": "343149",
+   "parts": [
+    {
+     "height_m": 19.2,
+     "poly": [[41.893632, -87.629291], [41.89363, -87.629561], [41.893951, -87.629565], [41.893956, -87.628955], [41.893871, -87.628954], [41.89387, -87.628925], [41.893842, -87.628925], [41.893841, -87.629024], [41.893691, -87.629022], [41.893689, -87.629292]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "Hotel Cass, 640 North Wabash Avenue",
+   "year": 1927,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "343348",
+   "parts": [
+    {
+     "height_m": 50.7,
+     "poly": [[41.893694, -87.627167], [41.893694, -87.627263], [41.893827, -87.627261], [41.893827, -87.627182], [41.893802, -87.627183], [41.893801, -87.627054], [41.893819, -87.627054], [41.893818, -87.626955], [41.893695, -87.626949], [41.893696, -87.627042], [41.893723, -87.627042], [41.893724, -87.627167]]
+    }
+   ],
+   "year_note": "the City's record says 1929",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "116 East Ontario Street",
+   "year": 1931,
+   "type": "civic",
+   "colour": "tan",
+   "city": "880975",
+   "parts": [
+    {
+     "height_m": 34.2,
+     "poly": [[41.893711, -87.624446], [41.893441, -87.624437], [41.893436, -87.624751], [41.893706, -87.624759]]
+    },
+    {
+     "height_m": 40.3,
+     "poly": [[41.893674, -87.624493], [41.893494, -87.624487], [41.89349, -87.624729], [41.89367, -87.624734]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Eastgate Hotel, 162 East Ontario Street",
+   "year": 1926,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 50.0,
+     "poly": [[41.893739, -87.623042], [41.893741, -87.622843], [41.893453, -87.622839], [41.893451, -87.623038]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Ontario Street and Fairbanks Court",
+   "year": 1920,
+   "type": "civic",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 19.0,
+     "poly": [[41.893821, -87.621108], [41.893821, -87.620444], [41.893587, -87.620444], [41.893587, -87.621108]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 39 m; year ASSUMED"
+  },
+  {
+   "name": "Erie Street and Fairbanks Court",
+   "year": 1925,
+   "type": "apartment",
+   "colour": "brown",
+   "parts": [
+    {
+     "height_m": 28.0,
+     "poly": [[41.894127, -87.620879], [41.894127, -87.620468], [41.893902, -87.620468], [41.893902, -87.620879]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 57 m; year ASSUMED"
+  },
+  {
+   "name": "Chicago Riding Club, 630 North McClurg Court",
+   "year": 1924,
+   "type": "civic",
+   "colour": "brown",
+   "parts": [
+    {
+     "height_m": 19.5,
+     "poly": [[41.89401, -87.618971], [41.89401, -87.617849], [41.893632, -87.617849], [41.893632, -87.618971]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 39 to 41 m; name and year ASSUMED by its place"
+  },
+  {
+   "name": "Medinah Temple, 600 North Wabash Avenue",
+   "year": 1912,
+   "type": "civic",
+   "colour": "brown",
+   "city": "815083",
+   "parts": [
+    {
+     "height_m": 21.0,
+     "poly": [[41.892731, -87.62763], [41.893026, -87.627628], [41.893025, -87.627422], [41.893179, -87.627421], [41.893186, -87.627423], [41.893191, -87.62688], [41.892591, -87.626873], [41.892585, -87.627404], [41.89273, -87.627409]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "Croydon Hotel, 616 North Rush Street",
+   "year": 1929,
+   "type": "apartment",
+   "colour": "red",
+   "city": "813884",
+   "parts": [
+    {
+     "height_m": 49.6,
+     "poly": [[41.893201, -87.6255], [41.893093, -87.625497], [41.893084, -87.62604], [41.893192, -87.626043]]
+    },
+    {
+     "height_m": 49.6,
+     "poly": [[41.8932, -87.625536], [41.892921, -87.625528], [41.892918, -87.625709], [41.893198, -87.625717]]
+    },
+    {
+     "height_m": 49.6,
+     "poly": [[41.893204, -87.625862], [41.892925, -87.625854], [41.892922, -87.626035], [41.893201, -87.626043]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Rush and Ohio Streets",
+   "year": 1920,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 25.0,
+     "poly": [[41.893029, -87.62525], [41.893029, -87.624887], [41.892624, -87.624887], [41.892624, -87.62525]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 51 m; year ASSUMED"
+  },
+  {
+   "name": "St. Clair Hotel, 162 East Ohio Street",
+   "year": 1928,
+   "type": "apartment",
+   "colour": "tan",
+   "city": "345059",
+   "parts": [
+    {
+     "height_m": 62.7,
+     "poly": [[41.892656, -87.62319], [41.892792, -87.623194], [41.892793, -87.62313], [41.892801, -87.62313], [41.892803, -87.623019], [41.892912, -87.623022], [41.892912, -87.623013], [41.89293, -87.623014], [41.892933, -87.622832], [41.892662, -87.622824]]
+    },
+    {
+     "height_m": 69.2,
+     "poly": [[41.892931, -87.622835], [41.892679, -87.622827], [41.892676, -87.623008], [41.892928, -87.623016]]
+    },
+    {
+     "height_m": 69.2,
+     "poly": [[41.892796, -87.622807], [41.892706, -87.622804], [41.892701, -87.623118], [41.892791, -87.62312]]
+    }
+   ],
+   "year_note": "the City's record says 1931",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "warehouse, Ohio Street west of McClurg Court",
+   "year": 1920,
+   "type": "civic",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 30.0,
+     "poly": [[41.892592, -87.618156], [41.892592, -87.617764], [41.892318, -87.617764], [41.892318, -87.618156]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 62 m; year ASSUMED"
+  },
+  {
+   "name": "warehouse, Ohio Street east of McClurg Court",
+   "year": 1920,
+   "type": "civic",
+   "colour": "tan",
+   "parts": [
+    {
+     "height_m": 31.0,
+     "poly": [[41.892606, -87.617601], [41.892606, -87.617233], [41.892367, -87.617233], [41.892367, -87.617601]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 64 m; year ASSUMED"
+  },
+  {
+   "name": "works at 450 East Ohio Street",
+   "year": 1928,
+   "type": "civic",
+   "colour": "tan",
+   "city": "344839",
+   "parts": [
+    {
+     "height_m": 40.5,
+     "poly": [[41.89278, -87.615654], [41.893002, -87.61566], [41.893005, -87.615444], [41.892782, -87.615437]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "540 North Lake Shore Drive",
+   "year": 1920,
+   "type": "civic",
+   "colour": "dark_red",
+   "city": "345629",
+   "parts": [
+    {
+     "height_m": 28.5,
+     "poly": [[41.89257, -87.615784], [41.892592, -87.614534], [41.8923, -87.614534], [41.892295, -87.614854], [41.892399, -87.614854], [41.89239, -87.615277], [41.892291, -87.615289], [41.892282, -87.61547], [41.892376, -87.615542], [41.892372, -87.615784]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline; year ASSUMED",
+   "size": "middle"
+  },
+  {
+   "name": "Ohio Street and the inner Drive",
+   "year": 1925,
+   "type": "civic",
+   "colour": "tan",
+   "parts": [
+    {
+     "height_m": 22.5,
+     "poly": [[41.892961, -87.615428], [41.892961, -87.614685], [41.892858, -87.614625], [41.892858, -87.615428]]
+    },
+    {
+     "height_m": 22.5,
+     "poly": [[41.89343, -87.615102], [41.89343, -87.614987], [41.892961, -87.614685], [41.892961, -87.614866]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 46 m; year ASSUMED"
+  },
+  {
+   "name": "American Medical Association, 535 North Dearborn Street",
+   "year": 1902,
+   "type": "civic",
+   "colour": "buff",
+   "parts": [
+    {
+     "height_m": 30.5,
+     "poly": [[41.892039, -87.629494], [41.892039, -87.628872], [41.89175, -87.628872], [41.89175, -87.629494]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 60 to 69 m; year ASSUMED"
+  },
+  {
+   "name": "Berkshire Hotel, 15 East Ohio Street",
+   "year": 1930,
+   "type": "apartment",
+   "colour": "red",
+   "city": "346213",
+   "parts": [
+    {
+     "height_m": 48.5,
+     "poly": [[41.892373, -87.627597], [41.892376, -87.627409], [41.892376, -87.627404], [41.892121, -87.627398], [41.892106, -87.627399], [41.892104, -87.62759]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Devonshire Hotel, 19 East Ohio Street",
+   "year": 1928,
+   "type": "apartment",
+   "colour": "brown",
+   "city": "815084",
+   "parts": [
+    {
+     "height_m": 51.6,
+     "poly": [[41.892376, -87.627404], [41.892377, -87.627226], [41.892309, -87.627225], [41.892309, -87.62721], [41.892186, -87.627208], [41.892186, -87.627219], [41.892123, -87.627218], [41.892121, -87.627398]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39"
+  },
+  {
+   "name": "Michigan Square Building, 540 North Michigan Avenue",
+   "year": 1930,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 25.0,
+     "poly": [[41.892444, -87.625274], [41.892444, -87.62438], [41.891841, -87.62438], [41.891841, -87.625274]]
+    },
+    {
+     "height_m": 35.0,
+     "poly": [[41.892309, -87.62461], [41.892309, -87.624489], [41.892057, -87.624489], [41.892057, -87.62461]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: the McGraw-Hill Building's shadow (58 m) ends on its roof 70 m off: about 25 m; taken down in 1973 (Preservation Chicago)"
+  },
+  {
+   "name": "McGraw-Hill Building, 520 North Michigan Avenue",
+   "year": 1929,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 58.0,
+     "poly": [[41.891605, -87.624829], [41.891608, -87.6244], [41.891347, -87.624397], [41.891344, -87.624825]]
+    }
+   ],
+   "height_by": "190 feet, 16 storeys (Wikipedia, McGraw-Hill Building)",
+   "known": "on the photograph of 1938-39; taken down in 1998, its front hung on a new building"
+  },
+  {
+   "name": "Kraft Building, 500 North Peshtigo Court",
+   "year": 1938,
+   "type": "civic",
+   "colour": "buff",
+   "parts": [
+    {
+     "height_m": 28.5,
+     "poly": [[41.891796, -87.615687], [41.891796, -87.615301], [41.89121, -87.615301], [41.89121, -87.615687]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 60 m; year ASSUMED"
+  },
+  {
+   "name": "warehouse, Illinois Street east of St. Clair Street",
+   "year": 1910,
+   "type": "civic",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 23.0,
+     "poly": [[41.890922, -87.621712], [41.890922, -87.621], [41.890661, -87.621], [41.890661, -87.621712]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 47 m; year ASSUMED"
+  },
+  {
+   "name": "warehouses on Illinois Street west of the terminal",
+   "year": 1910,
+   "type": "civic",
+   "colour": "dark_red",
+   "parts": [
+    {
+     "height_m": 22.5,
+     "poly": [[41.890958, -87.6178], [41.890958, -87.617462], [41.890607, -87.617462], [41.890607, -87.6178]]
+    },
+    {
+     "height_m": 22.5,
+     "poly": [[41.890949, -87.618863], [41.890949, -87.617957], [41.890769, -87.617957], [41.890769, -87.618863]]
+    },
+    {
+     "height_m": 22.5,
+     "poly": [[41.890949, -87.619503], [41.890949, -87.618965], [41.890787, -87.618965], [41.890787, -87.619503]]
+    },
+    {
+     "height_m": 27.0,
+     "poly": [[41.89094, -87.619853], [41.89094, -87.619611], [41.890796, -87.619611], [41.890796, -87.619853]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: shadows of 46 and 58 m; year ASSUMED"
+  },
+  {
+   "name": "North Pier Terminal, 401 East Illinois Street",
+   "year": 1908,
+   "type": "civic",
+   "colour": "dark_red",
+   "city": "348403",
+   "parts": [
+    {
+     "height_m": 23.0,
+     "poly": [[41.890656, -87.615112], [41.890617, -87.617454], [41.890948, -87.617463], [41.890987, -87.615127]]
+    },
+    {
+     "height_m": 23.0,
+     "poly": [[41.890999, -87.61512], [41.890999, -87.614456], [41.890612, -87.614456], [41.890612, -87.61512]]
+    }
+   ],
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "Hubbard Street and Wabash Avenue",
+   "year": 1915,
+   "type": "civic",
+   "colour": "dark_red",
+   "parts": [
+    {
+     "height_m": 27.0,
+     "poly": [[41.890517, -87.626542], [41.890517, -87.625962], [41.89022, -87.625962], [41.89022, -87.626542]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 56 m; year ASSUMED"
+  },
+  {
+   "name": "works on the river at North Water Street",
+   "year": 1920,
+   "type": "civic",
+   "colour": "tan",
+   "parts": [
+    {
+     "height_m": 28.0,
+     "poly": [[41.889963, -87.622346], [41.890053, -87.621941], [41.890022, -87.621809], [41.889095, -87.621579], [41.889113, -87.621724], [41.889167, -87.622123]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 57 m; year ASSUMED"
+  },
+  {
+   "name": "works south of the Ogden Slip",
+   "year": 1915,
+   "type": "civic",
+   "colour": "dark_red",
+   "parts": [
+    {
+     "height_m": 21.0,
+     "poly": [[41.890143, -87.619219], [41.890143, -87.618851], [41.889671, -87.618851], [41.889671, -87.619219]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 43 m; year ASSUMED"
+  },
+  {
+   "name": "works south of the Ogden Slip, east",
+   "year": 1915,
+   "type": "civic",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 19.3,
+     "poly": [[41.890175, -87.618054], [41.890175, -87.617486], [41.889671, -87.617486], [41.889671, -87.618054]]
+    }
+   ],
+   "size": "middle",
+   "height_by": "its shadow on the photograph of 1938-39",
+   "known": "on the photograph of 1938-39, gone since: a shadow of 40 m; year ASSUMED"
+  },
+  {
+   "name": "6 West Hubbard Street",
+   "year": 1894,
+   "type": "civic",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 31.0,
+     "poly": [[41.890434, -87.628443], [41.890438, -87.628143], [41.890176, -87.628146], [41.890165, -87.628172], [41.890161, -87.628436]]
+    }
+   ],
+   "city": "349442",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "McConnell Apartments, 1210 North Astor Street",
+   "year": 1897,
+   "type": "apartment",
+   "colour": "dark_red",
+   "parts": [
+    {
+     "height_m": 30.0,
+     "poly": [[41.904385, -87.627222], [41.904394, -87.627097], [41.904372, -87.627061], [41.904343, -87.627065], [41.904305, -87.627052], [41.904302, -87.627041], [41.904274, -87.627032], [41.904265, -87.627042], [41.904189, -87.627022], [41.904184, -87.627011], [41.904158, -87.627006], [41.904148, -87.627013], [41.9041, -87.627001], [41.90407, -87.626983], [41.904044, -87.627013], [41.904052, -87.627057], [41.90405, -87.627149], [41.904042, -87.62716], [41.904042, -87.627193], [41.904051, -87.627207]]
+    }
+   ],
+   "city": "319829",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "60 East Scott Street",
+   "year": 1917,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 30.9,
+     "poly": [[41.905215, -87.626247], [41.905048, -87.626236], [41.905038, -87.626243], [41.904978, -87.626242], [41.904976, -87.626444], [41.905054, -87.626447], [41.905054, -87.626438], [41.905198, -87.62644], [41.905199, -87.626368], [41.905223, -87.626368], [41.905225, -87.626279]]
+    }
+   ],
+   "city": "815396",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "70 East Scott Street",
+   "year": 1917,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 30.9,
+     "poly": [[41.905217, -87.62594], [41.905144, -87.625932], [41.905131, -87.625939], [41.904981, -87.625935], [41.90498, -87.626141], [41.905216, -87.626146]]
+    }
+   ],
+   "city": "815859",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline, the twin of the one beside it; year ASSUMED from that",
+   "size": "middle"
+  },
+  {
+   "name": "2 East Pearson Street",
+   "year": 1898,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 18.5,
+     "poly": [[41.897635, -87.627798], [41.89763, -87.628106], [41.897761, -87.62811], [41.897762, -87.62803], [41.897733, -87.628028], [41.897736, -87.627874], [41.897757, -87.627875], [41.897758, -87.627807]]
+    }
+   ],
+   "city": "813592",
+   "height_by": "ASSUMED from the City's five storeys",
+   "known": "on the photograph of 1938-39 with the same outline, built over since",
+   "size": "middle"
+  },
+  {
+   "name": "Kieffer Building, 160 East Illinois Street",
+   "year": 1935,
+   "type": "civic",
+   "colour": "buff",
+   "parts": [
+    {
+     "height_m": 28.5,
+     "poly": [[41.891332, -87.623076], [41.891332, -87.622787], [41.891098, -87.622787], [41.891098, -87.623076]]
+    },
+    {
+     "height_m": 15.0,
+     "poly": [[41.891203, -87.623209], [41.891203, -87.623076], [41.891059, -87.623076], [41.891059, -87.623209]]
+    }
+   ],
+   "height_by": "ASSUMED from the City's eight storeys; its shadow on the photograph of 1938-39 is 49 m and more; the lower wing ASSUMED",
+   "known": "on the photograph of 1938-39, gone since",
+   "size": "middle"
+  }
+ ],
+ "not_there": [
+  {
+   "what": "between the Ogden Slip and the river, where the scene has today's houses: the photograph has works and yards there",
+   "poly": [[41.890121, -87.617474], [41.890121, -87.615373], [41.889599, -87.615373], [41.889599, -87.617474]]
+  }
+ ],
+ "shore": {
+  "edge": [
+   {
+    "kind": "beach",
+    "what": "North Avenue Beach, filled in 1939 and 1940: the strand of today (the lidar surface of 2022)",
+    "run": 16,
+    "top_m": 2.5,
+    "to_m": 40,
+    "pts": [[41.917247, -87.627338], [41.917022, -87.627193], [41.916572, -87.626904], [41.916329, -87.626747], [41.916122, -87.626445], [41.915717, -87.625805], [41.915221, -87.625298], [41.914906, -87.624839], [41.914726, -87.624598], [41.914321, -87.623994], [41.914006, -87.62339], [41.913844, -87.623028], [41.913745, -87.622787], [41.9137, -87.622485], [41.913673, -87.622183], [41.913673, -87.621579], [41.913736, -87.621277], [41.913826, -87.620976], [41.913952, -87.620613], [41.914078, -87.620372], [41.914123, -87.620179]]
+   },
+   {
+    "kind": "wall",
+    "what": "the foot of its hooked breakwater, which stood already on the photograph, before there was sand behind it",
+    "run": 8,
+    "top_m": 3.1,
+    "to_m": 25,
+    "pts": [[41.914123, -87.620179], [41.913826, -87.620227], [41.913646, -87.620312], [41.913484, -87.620432], [41.913322, -87.620613], [41.913169, -87.620855], [41.91307, -87.621096], [41.912998, -87.621338], [41.912953, -87.621579], [41.912926, -87.621881], [41.912908, -87.622243], [41.912863, -87.622545], [41.912809, -87.622726], [41.912701, -87.622968], [41.912557, -87.623209], [41.91243, -87.62339], [41.912178, -87.623692], [41.911935, -87.623994], [41.91171, -87.624296], [41.911485, -87.624598], [41.911305, -87.624815]]
+   },
+   {
+    "kind": "beach",
+    "what": "the strand from North Avenue to Oak Street, and Oak Street Beach",
+    "run": 16,
+    "top_m": 2.5,
+    "to_m": 40,
+    "pts": [[41.911305, -87.624815], [41.91099, -87.624815], [41.91072, -87.624936], [41.910495, -87.625093], [41.91018, -87.625141], [41.90982, -87.625153], [41.909369, -87.625141], [41.908919, -87.625105], [41.908469, -87.625032], [41.908019, -87.62496], [41.907569, -87.6249], [41.907119, -87.624839], [41.906578, -87.624706], [41.906218, -87.624574], [41.905948, -87.624477], [41.905759, -87.624417], [41.90539, -87.624368], [41.90494, -87.62432], [41.904616, -87.624272], [41.904454, -87.624042], [41.904166, -87.623765], [41.903752, -87.623487], [41.903427, -87.62327], [41.903139, -87.623052], [41.902815, -87.622883], [41.902572, -87.622799], [41.902284, -87.622775], [41.90187, -87.622726]]
+   },
+   {
+    "kind": "wall",
+    "what": "the sea wall of the outer Drive",
+    "run": 4,
+    "top_m": 3.0,
+    "to_m": 47,
+    "pts": [[41.90187, -87.622726], [41.901841, -87.622425], [41.901777, -87.621628], [41.901708, -87.621131], [41.901645, -87.62036], [41.901599, -87.620038], [41.901491, -87.619764], [41.90133, -87.619489], [41.901152, -87.619274], [41.900928, -87.619107], [41.900549, -87.618856], [41.900094, -87.618543], [41.899685, -87.618275], [41.899241, -87.617993], [41.898797, -87.617699], [41.898341, -87.61739], [41.897855, -87.617073], [41.8974, -87.616755], [41.897215, -87.61661], [41.897035, -87.616483], [41.896846, -87.616341], [41.896301, -87.615993], [41.895937, -87.615748], [41.895637, -87.615549], [41.895427, -87.615407], [41.895198, -87.615253], [41.894789, -87.614974], [41.894622, -87.614867], [41.894446, -87.614753], [41.894259, -87.614633], [41.893961, -87.614445], [41.893668, -87.614251]]
+   },
+   {
+    "kind": "beach",
+    "what": "the small beach at the foot of Ohio Street",
+    "run": 14,
+    "top_m": 2.6,
+    "to_m": 36,
+    "pts": [[41.893668, -87.614251], [41.893533, -87.614021], [41.893407, -87.613792], [41.893254, -87.613502], [41.893182, -87.613369]]
+   },
+   {
+    "kind": "wall",
+    "what": "the wall about the filled ground at the root of Navy Pier (the pier itself is not drawn)",
+    "run": 4,
+    "top_m": 3.0,
+    "to_m": 14,
+    "pts": [[41.893182, -87.613369], [41.893191, -87.61256], [41.893218, -87.611353], [41.893218, -87.609807], [41.89212, -87.609783], [41.892102, -87.609626], [41.891354, -87.60953], [41.889347, -87.609506], [41.889347, -87.61128], [41.889653, -87.611425], [41.890697, -87.611425], [41.890697, -87.611739], [41.89067, -87.61355]]
+   }
+  ],
+  "inland": [[41.890292, -87.612609], [41.889113, -87.612572], [41.888969, -87.613611], [41.888032, -87.613611], [41.888032, -87.637275], [41.917247, -87.637275]],
+  "walks": [
+   {
+    "what": "the walk behind the sea wall of the outer Drive: the wall's face, north to south, the lake to the left",
+    "top_m": 3.4,
+    "width": 18.0,
+    "pts": [[41.90187, -87.622726], [41.901841, -87.622425], [41.901777, -87.621628], [41.901708, -87.621131], [41.901645, -87.62036], [41.901599, -87.620038], [41.901491, -87.619764], [41.90133, -87.619489], [41.901152, -87.619274], [41.900928, -87.619107], [41.900549, -87.618856], [41.900094, -87.618543], [41.899685, -87.618275], [41.899241, -87.617993], [41.898797, -87.617699], [41.898341, -87.61739], [41.897855, -87.617073], [41.8974, -87.616755], [41.897215, -87.61661], [41.897035, -87.616483], [41.896846, -87.616341], [41.896301, -87.615993], [41.895937, -87.615748], [41.895637, -87.615549], [41.895427, -87.615407], [41.895198, -87.615253], [41.894789, -87.614974], [41.894622, -87.614867], [41.894446, -87.614753], [41.894259, -87.614633], [41.893961, -87.614445], [41.893668, -87.614251]]
+   },
+   {
+    "what": "the walk about the filled ground at the root of Navy Pier",
+    "top_m": 3.4,
+    "width": 14.0,
+    "pts": [[41.893668, -87.614251], [41.893326, -87.614166], [41.893164, -87.614021], [41.893191, -87.61256], [41.893218, -87.611353], [41.893218, -87.609807], [41.89212, -87.609783], [41.892102, -87.609626], [41.891354, -87.60953], [41.889347, -87.609506], [41.889347, -87.61128], [41.889653, -87.611425], [41.890697, -87.611425], [41.890697, -87.611739], [41.89067, -87.61355]]
+   }
+  ],
+  "sand": [
+   {
+    "what": "from North Avenue to Oak Street Beach",
+    "poly": [[41.91162, -87.624706], [41.91126, -87.62473], [41.91099, -87.624815], [41.91072, -87.624936], [41.910495, -87.625093], [41.91018, -87.625141], [41.90982, -87.625153], [41.909369, -87.625141], [41.908919, -87.625105], [41.908469, -87.625032], [41.908019, -87.62496], [41.907569, -87.6249], [41.907119, -87.624839], [41.906578, -87.624706], [41.906218, -87.624574], [41.905948, -87.624477], [41.905759, -87.624417], [41.90539, -87.624368], [41.90494, -87.62432], [41.904616, -87.624272], [41.904454, -87.624042], [41.904166, -87.623765], [41.903752, -87.623487], [41.903427, -87.62327], [41.903139, -87.623052], [41.902815, -87.622883], [41.902572, -87.622799], [41.902284, -87.622775], [41.90187, -87.622726], [41.901771, -87.623161], [41.901807, -87.623378], [41.901996, -87.623656], [41.90232, -87.623873], [41.902653, -87.623982], [41.903058, -87.624091], [41.903508, -87.624284], [41.903959, -87.624453], [41.904373, -87.624561], [41.904778, -87.624586], [41.905183, -87.62461], [41.905597, -87.62467], [41.906002, -87.624779], [41.906218, -87.624887], [41.906578, -87.624996], [41.907119, -87.625129], [41.907569, -87.625201], [41.908019, -87.625286], [41.908469, -87.62537], [41.908919, -87.625443], [41.909369, -87.625479], [41.90982, -87.625503], [41.91036, -87.625431], [41.91063, -87.625286], [41.910945, -87.625117], [41.91126, -87.625069], [41.91162, -87.625044]]
+   },
+   {
+    "what": "the small beach at the foot of Ohio Street",
+    "poly": [[41.893668, -87.614251], [41.893533, -87.614021], [41.893407, -87.613792], [41.893254, -87.613502], [41.893182, -87.613369], [41.893164, -87.614021], [41.893326, -87.614166]]
+   },
+   {
+    "what": "North Avenue Beach",
+    "poly": [[41.917247, -87.627338], [41.917022, -87.627193], [41.916572, -87.626904], [41.916329, -87.626747], [41.916122, -87.626445], [41.915717, -87.625805], [41.915221, -87.625298], [41.914906, -87.624839], [41.914726, -87.624598], [41.914321, -87.623994], [41.914006, -87.62339], [41.913844, -87.623028], [41.913745, -87.622787], [41.9137, -87.622485], [41.913673, -87.622183], [41.913673, -87.621579], [41.913736, -87.621277], [41.913826, -87.620976], [41.913952, -87.620613], [41.914078, -87.620372], [41.914123, -87.620179], [41.913511, -87.620493], [41.913106, -87.621217], [41.912971, -87.622424], [41.913106, -87.623149], [41.913421, -87.623873], [41.913808, -87.624598], [41.914321, -87.625322], [41.914861, -87.625986], [41.915446, -87.62665], [41.915762, -87.627254], [41.916212, -87.627616], [41.917022, -87.627797]]
+   }
+  ],
+  "lake": [
+   {
+    "what": "a node of the grid in the river's mouth that has a wall's level",
+    "poly": [[41.88742, -87.612669], [41.88742, -87.612379], [41.887204, -87.612379], [41.887204, -87.612669]]
+   }
+  ],
+  "piers": [
+   {
+    "what": "the hooked breakwater of North Avenue Beach",
+    "top_m": 1.8,
+    "width": 7.0,
+    "pts": [[41.911305, -87.624815], [41.911485, -87.624598], [41.91171, -87.624296], [41.911935, -87.623994], [41.912178, -87.623692], [41.91243, -87.62339], [41.912557, -87.623209], [41.912701, -87.622968], [41.912809, -87.622726], [41.912863, -87.622545], [41.912908, -87.622243], [41.912926, -87.621881], [41.912953, -87.621579], [41.912998, -87.621338], [41.91307, -87.621096], [41.913169, -87.620855], [41.913322, -87.620613], [41.913484, -87.620432], [41.913646, -87.620312], [41.913826, -87.620227], [41.914123, -87.620179], [41.914321, -87.620155], [41.914546, -87.620167], [41.914681, -87.620227], [41.914771, -87.620324], [41.914834, -87.620456], [41.914852, -87.620613], [41.914834, -87.620794], [41.914762, -87.620976]]
+   },
+   {
+    "what": "a groyne north of it",
+    "top_m": 1.3,
+    "width": 3.0,
+    "pts": [[41.916293, -87.626795], [41.916842, -87.626071]]
+   },
+   {
+    "what": "the harbour breakwater off Oak Street",
+    "top_m": 1.5,
+    "width": 7.0,
+    "pts": [[41.901456, -87.617354], [41.903067, -87.609373]]
+   },
+   {
+    "what": "the harbour breakwater beyond the northern entrance, as far as its corner",
+    "top_m": 1.5,
+    "width": 7.0,
+    "pts": [[41.903103, -87.607815], [41.89925, -87.599255], [41.895352, -87.590502]]
+   },
+   {
+    "what": "and from the corner south, to the light at the harbour's entrance (which is not drawn)",
+    "top_m": 1.7,
+    "width": 14.0,
+    "pts": [[41.895388, -87.590514], [41.889797, -87.590514]]
+   },
+   {
+    "what": "its narrow end there",
+    "top_m": 1.7,
+    "width": 8.0,
+    "pts": [[41.889797, -87.590514], [41.88923, -87.590514]]
+   },
+   {
+    "what": "the breakwater south of Navy Pier",
+    "top_m": 1.5,
+    "width": 5.0,
+    "pts": [[41.889734, -87.608286], [41.889806, -87.605159], [41.889959, -87.599533]]
+   },
+   {
+    "what": "the wall east of the filled ground",
+    "top_m": 1.8,
+    "width": 6.0,
+    "pts": [[41.889347, -87.609506], [41.889311, -87.607719]]
+   },
+   {
+    "what": "the river's lock of 1938: its northern wall",
+    "top_m": 2.4,
+    "width": 8.0,
+    "pts": [[41.888617, -87.607695], [41.888689, -87.604676]]
+   },
+   {
+    "what": "and that wall's head",
+    "top_m": 2.4,
+    "width": 14.0,
+    "pts": [[41.888987, -87.607658], [41.888572, -87.607658]]
+   },
+   {
+    "what": "its southern wall",
+    "top_m": 2.4,
+    "width": 7.0,
+    "pts": [[41.888068, -87.609952], [41.888257, -87.607695], [41.88832, -87.605401], [41.888392, -87.602515]]
+   },
+   {
+    "what": "the turning basin's wall",
+    "top_m": 2.4,
+    "width": 7.0,
+    "pts": [[41.887933, -87.611111], [41.887933, -87.61023]]
+   },
+   {
+    "what": "the controlling works",
+    "top_m": 2.8,
+    "width": 26.0,
+    "pts": [[41.888104, -87.610073], [41.88742, -87.610073]]
+   },
+   {
+    "what": "the inner breakwater south of the lock",
+    "top_m": 1.8,
+    "width": 7.0,
+    "pts": [[41.887402, -87.609964], [41.884611, -87.609928]]
+   }
+  ]
+ },
+ "streets": [
+  {
+   "name": "Lake Shore Drive, the outer drive",
+   "kind": 0,
+   "width": 27.0,
+   "pts": [[41.915221, -87.627373], [41.914951, -87.627342], [41.914681, -87.627207], [41.914411, -87.627073], [41.914141, -87.626939], [41.913871, -87.626805], [41.913601, -87.626673], [41.913331, -87.62654], [41.913061, -87.626407], [41.912791, -87.62627], [41.91252, -87.62614], [41.91225, -87.626028], [41.91198, -87.625949], [41.91171, -87.625909], [41.91144, -87.625893], [41.91117, -87.625887], [41.9109, -87.625879], [41.91063, -87.625869], [41.91036, -87.625856], [41.91009, -87.625843], [41.90982, -87.625831], [41.909549, -87.625812], [41.909279, -87.625783], [41.909009, -87.625738], [41.908739, -87.625678], [41.908469, -87.625615], [41.908199, -87.625549], [41.907929, -87.625483], [41.907659, -87.625414], [41.907389, -87.625345], [41.907119, -87.625277], [41.906849, -87.625211], [41.906578, -87.625144], [41.906308, -87.625078], [41.906038, -87.625013], [41.905768, -87.624951], [41.905498, -87.624888], [41.905228, -87.624822], [41.904958, -87.624756], [41.904688, -87.624687], [41.904418, -87.624618], [41.904148, -87.624547], [41.903878, -87.624476], [41.903607, -87.624394], [41.903067, -87.624296], [41.902955, -87.624263], [41.90273, -87.624196], [41.902516, -87.624115], [41.902313, -87.624018], [41.902122, -87.623885], [41.901942, -87.623716], [41.901805, -87.623526], [41.90171, -87.623315], [41.901643, -87.623101], [41.901604, -87.622884], [41.901584, -87.622775]]
+  },
+  {
+   "name": "North Lake Shore Drive, the inner drive",
+   "kind": 3,
+   "width": 9.0,
+   "pts": [[41.900907, -87.619744], [41.900704, -87.619679], [41.900332, -87.619434], [41.899878, -87.619121], [41.899476, -87.618857], [41.899031, -87.618575], [41.898582, -87.618277], [41.898127, -87.617969], [41.897638, -87.61765], [41.897168, -87.617321], [41.896981, -87.617175], [41.896805, -87.617051], [41.896625, -87.616915], [41.896089, -87.616574], [41.895722, -87.616326], [41.895422, -87.616127], [41.89521, -87.615984], [41.894981, -87.61583], [41.894576, -87.615553], [41.894413, -87.615449], [41.894237, -87.615335], [41.894052, -87.615216], [41.893752, -87.615027], [41.893455, -87.61483], [41.893164, -87.614661], [41.892858, -87.614468], [41.892687, -87.614383]]
+  },
+  {
+   "name": "East Lake Shore Drive",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.900817, -87.624187], [41.900952, -87.620118], [41.900907, -87.619744]]
+  },
+  {
+   "name": "North Michigan Avenue",
+   "kind": 1,
+   "width": 22.0,
+   "pts": [[41.899214, -87.624151], [41.899556, -87.624115], [41.900006, -87.624115], [41.900817, -87.624139], [41.901537, -87.624115]]
+  },
+  {
+   "name": "East Walton Place",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.900015, -87.624248], [41.900042, -87.621905], [41.900105, -87.619277]]
+  },
+  {
+   "name": "East Delaware Place",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.899214, -87.624054], [41.89925, -87.621881], [41.899304, -87.618748]]
+  },
+  {
+   "name": "East Chestnut Street",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.898413, -87.622352], [41.898422, -87.621869], [41.898503, -87.618223]]
+  },
+  {
+   "name": "East Pearson Street",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.897611, -87.622593], [41.89762, -87.621857], [41.89772, -87.617702]]
+  },
+  {
+   "name": "East Chicago Avenue",
+   "kind": 1,
+   "width": 16.0,
+   "pts": [[41.896756, -87.622388], [41.896765, -87.621833], [41.896855, -87.617087]]
+  },
+  {
+   "name": "East Superior Street",
+   "kind": 2,
+   "width": 11.0,
+   "pts": [[41.895766, -87.622678], [41.895874, -87.616429]]
+  },
+  {
+   "name": "East Huron Street",
+   "kind": 2,
+   "width": 11.0,
+   "pts": [[41.894974, -87.622775], [41.895082, -87.615897]]
+  },
+  {
+   "name": "East Erie Street",
+   "kind": 2,
+   "width": 11.0,
+   "pts": [[41.894217, -87.620312], [41.894289, -87.615369]]
+  },
+  {
+   "name": "East Ontario Street",
+   "kind": 2,
+   "width": 11.0,
+   "pts": [[41.893425, -87.619901], [41.893497, -87.614858]]
+  },
+  {
+   "name": "East Ohio Street",
+   "kind": 2,
+   "width": 12.0,
+   "pts": [[41.892615, -87.618621], [41.892664, -87.618259], [41.8927, -87.614383]]
+  },
+  {
+   "name": "East Grand Avenue",
+   "kind": 1,
+   "width": 16.0,
+   "pts": [[41.891841, -87.6171], [41.891904, -87.614456], [41.891967, -87.611594], [41.891886, -87.609844]]
+  },
+  {
+   "name": "East Illinois Street",
+   "kind": 1,
+   "width": 12.0,
+   "pts": [[41.891111, -87.61518], [41.891147, -87.611824]]
+  },
+  {
+   "name": "Seneca Street",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.900033, -87.621857], [41.896765, -87.621785]]
+  },
+  {
+   "name": "North DeWitt Place",
+   "kind": 3,
+   "width": 10.0,
+   "pts": [[41.900087, -87.620215], [41.896846, -87.620299]]
+  },
+  {
+   "name": "North Fairbanks Court",
+   "kind": 1,
+   "width": 13.0,
+   "pts": [[41.896792, -87.620312], [41.895775, -87.620324], [41.894037, -87.620299]]
+  },
+  {
+   "name": "North McClurg Court",
+   "kind": 2,
+   "width": 11.0,
+   "pts": [[41.896846, -87.617885], [41.895055, -87.6178], [41.892633, -87.617716]]
+  },
+  {
+   "name": "North Saint Clair Street",
+   "kind": 2,
+   "width": 11.0,
+   "pts": [[41.895766, -87.622799], [41.894974, -87.622775]]
+  },
+  {
+   "name": "North Peshtigo Court",
+   "kind": 3,
+   "width": 9.0,
+   "pts": [[41.891877, -87.615192], [41.891111, -87.61518]]
+  },
+  {
+   "name": "Lake Shore Drive, back on the ground",
+   "kind": 0,
+   "width": 27.0,
+   "pts": [[41.885376, -87.617547], [41.884476, -87.617547]]
+  }
+ ],
+ "decks": [
+  {
+   "name": "Lake Shore Drive along the lake, eight lanes behind the walk",
+   "open": false,
+   "parapet": false,
+   "width": 28.0,
+   "from_m": 178.9,
+   "to_m": 178.9,
+   "pts": [[41.901584, -87.622775], [41.901555, -87.62247], [41.901492, -87.621684], [41.901423, -87.621187], [41.90136, -87.620417], [41.901327, -87.620166], [41.901249, -87.619974], [41.90112, -87.619753], [41.900984, -87.619589], [41.900794, -87.619449], [41.900419, -87.619202], [41.899965, -87.618889], [41.89956, -87.618623], [41.899116, -87.618341], [41.898668, -87.618044], [41.898213, -87.617736], [41.897725, -87.617418], [41.897261, -87.617093], [41.897075, -87.616948], [41.896897, -87.616823], [41.896714, -87.616684], [41.896174, -87.616341], [41.895808, -87.616094], [41.895509, -87.615895], [41.895297, -87.615752], [41.895068, -87.615598], [41.894661, -87.615321], [41.894497, -87.615215], [41.894321, -87.615101], [41.894135, -87.614982], [41.893836, -87.614793], [41.89354, -87.614597]]
+  },
+  {
+   "name": "and on to its rise",
+   "open": false,
+   "parapet": false,
+   "width": 28.0,
+   "from_m": 178.9,
+   "to_m": 180.5,
+   "pts": [[41.89354, -87.614597], [41.893164, -87.614299], [41.892714, -87.614114]]
+  },
+  {
+   "name": "Lake Shore Drive's rise to the bridge",
+   "open": false,
+   "parapet": true,
+   "width": 32.0,
+   "from_m": 180.5,
+   "to_m": 187.7,
+   "pts": [[41.892714, -87.614114], [41.892174, -87.614079], [41.891814, -87.614081], [41.891453, -87.614082], [41.891093, -87.614079], [41.890733, -87.614079]]
+  },
+  {
+   "name": "over the Ogden Slip",
+   "open": true,
+   "parapet": true,
+   "width": 32.0,
+   "from_m": 187.7,
+   "to_m": 189.6,
+   "pts": [[41.890715, -87.614079], [41.890193, -87.614092]]
+  },
+  {
+   "name": "Lake Shore Drive between the slip and the river",
+   "open": false,
+   "parapet": true,
+   "width": 32.0,
+   "from_m": 189.6,
+   "to_m": 191.2,
+   "pts": [[41.890193, -87.614092], [41.888987, -87.614102]]
+  },
+  {
+   "name": "the Outer Drive Bridge of 1937",
+   "open": true,
+   "parapet": true,
+   "width": 32.0,
+   "from_m": 191.2,
+   "to_m": 191.2,
+   "pts": [[41.888987, -87.614102], [41.888158, -87.614094]]
+  },
+  {
+   "name": "the S-curve south of the bridge",
+   "open": false,
+   "parapet": true,
+   "width": 30.0,
+   "from_m": 191.2,
+   "to_m": 189.0,
+   "pts": [[41.888158, -87.614094], [41.888032, -87.614082], [41.888022, -87.614082], [41.888002, -87.614084], [41.887971, -87.614086], [41.887931, -87.614089], [41.887895, -87.614105], [41.887863, -87.614134], [41.887836, -87.614175], [41.887814, -87.614229], [41.887796, -87.614294], [41.887782, -87.61437], [41.887773, -87.614456], [41.887769, -87.614552], [41.887766, -87.614625], [41.887763, -87.614673], [41.887762, -87.614697], [41.887789, -87.616025], [41.887807, -87.61675], [41.887825, -87.617112], [41.887824, -87.617132], [41.887822, -87.617171], [41.887818, -87.61723], [41.887814, -87.617308], [41.887801, -87.617375], [41.88778, -87.617429], [41.88775, -87.617471], [41.887712, -87.617501], [41.887667, -87.617524], [41.887616, -87.617539], [41.88756, -87.617547], [41.887497, -87.617547], [41.887449, -87.617547], [41.887418, -87.617547], [41.887402, -87.617547]]
+  },
+  {
+   "name": "Lake Shore Drive's way down to Randolph Street",
+   "open": false,
+   "parapet": true,
+   "width": 30.0,
+   "from_m": 189.0,
+   "to_m": 180.4,
+   "pts": [[41.887402, -87.617547], [41.885376, -87.617547]]
+  }
+ ],
+ "cover": [
+  {
+   "kind": "city",
+   "share": 100,
+   "what": "the blocks between the buildings' reach beside the line and the lake: paved, built on and trodden",
+   "poly": [[41.906218, -87.63317], [41.906218, -87.621579], [41.902257, -87.621579], [41.902257, -87.613248], [41.893254, -87.609385], [41.889293, -87.609385], [41.887987, -87.613611], [41.887987, -87.63317]]
+  },
+  {
+   "kind": "lawn",
+   "what": "the lawn between East Lake Shore Drive and the outer drive",
+   "poly": [[41.901402, -87.623873], [41.901267, -87.62013], [41.900997, -87.619829], [41.900925, -87.623873]]
+  },
+  {
+   "kind": "lawn",
+   "what": "the lawn on the filled ground east of the Drive",
+   "poly": [[41.892642, -87.613792], [41.892642, -87.612162], [41.892444, -87.611679], [41.892102, -87.611679], [41.892102, -87.613792]]
+  },
+  {
+   "kind": "lawn",
+   "what": "the round park before Navy Pier",
+   "poly": [[41.891678, -87.611317], [41.891453, -87.609989], [41.890013, -87.609928], [41.889608, -87.610532], [41.890013, -87.611136]]
+  },
+  {
+   "kind": "lawn",
+   "what": "behind the sand of North Avenue Beach",
+   "poly": [[41.915762, -87.627423], [41.915491, -87.627338], [41.914681, -87.626735], [41.913871, -87.626252], [41.912971, -87.625708], [41.912295, -87.625286], [41.91162, -87.624863], [41.911305, -87.624815], [41.911485, -87.624598], [41.91171, -87.624296], [41.911935, -87.623994], [41.912178, -87.623692], [41.91243, -87.62339], [41.912557, -87.623209], [41.912701, -87.622968], [41.912809, -87.622726], [41.912863, -87.622545], [41.912908, -87.622243], [41.912926, -87.621881], [41.912971, -87.622424], [41.913106, -87.623149], [41.913421, -87.623873], [41.913808, -87.624598], [41.914321, -87.625322], [41.914861, -87.625986], [41.915446, -87.62665], [41.915762, -87.627254]]
+  },
+  {
+   "kind": "lawn",
+   "what": "the strip of lawn east of the Drive, from North Avenue down to Division Street",
+   "poly": [[41.91162, -87.625805], [41.91162, -87.625081], [41.9109, -87.625153], [41.91063, -87.625382], [41.90982, -87.625503], [41.90982, -87.62566], [41.91072, -87.625805]]
+  }
+ ]
+}

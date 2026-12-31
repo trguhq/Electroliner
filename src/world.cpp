@@ -1513,7 +1513,7 @@ static double wide_dip(double x, double z, double h) {
     return h;
 }
 static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake = nullptr) {
-    const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw);
+    const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase; double sw; shore1950_zone(x, z, &sw); if (far_ground_own(x, z)) sw = 1;
     const bool under = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw; if (lake) *lake = under;
     return V3{x, under ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : wide_dip(x, z, yard_cap(x, z, h)), z};
 }
@@ -1579,6 +1579,7 @@ static Vec<V3> WFILL;
 static void build_water(MeshBuilder& mb, V3 anchor) { water_emit(mb, WFILL, anchor); WFILL.n = 0; }
 static Col grass(double h, double h2, double steep, double dry);
 // the ground's colour at a place: lawn or prairie, the city's yards and paving, or a cemetery's or a park's green
+static Col beach_sand(double h, double above);
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
     Col g = grass(h, h2, steep, prairie(s));
     if (SE.snow) return g;
@@ -1588,6 +1589,9 @@ static Col ground_colour(double x, double z, double s, double h, double h2, doub
     if (a == 5) return rgb(g.r / 255.0 * 0.95, g.g / 255.0 * 1.10, g.b / 255.0 * 0.90);   // a playing field, mown
     if (a == 1) return rgb(g.r / 255.0 * 0.72, g.g / 255.0 * 0.86, g.b / 255.0 * 0.74);
     if (a == 2) return g;
+    const int cover = far_cover(x, z); if (cover == FAR_LAWN) return g;      // (what the lakefront's table says of the ground there: far_city.h)
+    if (cover == FAR_SAND) return beach_sand(h, grid_height(line_route(), x, z) - LAKE_SURFACE);
+    if (cover && cover * 0.01 > urban(s)) return blend(g, rgb(0.42 + 0.06 * h, 0.405 + 0.055 * h, 0.375 + 0.045 * h), cover * 0.01 * (0.94 + 0.06 * h2));
     double u = urban(s) * (0.80 + 0.20 * h2);
     return blend(g, rgb(0.43 + 0.05 * h, 0.42 + 0.05 * h, 0.39 + 0.04 * h), u);
 }
@@ -4894,8 +4898,8 @@ static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& ro
     }
     if (road.kind == ROAD_PAVED) {
         // (flags 3: the beach's sand and stones, on the ground as drawn; a piece wholly under the water is left out)
-        const bool sand = road.flags == 3;
-        const Col c = road.flags == 1 ? snowed(rgb(0.62, 0.47, 0.38), 0.85) : road.flags == 2 ? snowed(rgb(0.90, 0.89, 0.85), 0.5) : sand ? snowed(rgb(0.64, 0.60, 0.51), 0.8) : snowed(rgb(0.60, 0.59, 0.56), 0.7);
+        const bool sand = road.flags == 3;                          // (16: a main street's roadway, as build_roads colours one: under the upper level of a two-level street)
+        const Col c = road.flags == 16 ? snowed(rgb(0.49, 0.48, 0.46), 0.32) : road.flags == 1 ? snowed(rgb(0.62, 0.47, 0.38), 0.85) : road.flags == 2 ? snowed(rgb(0.90, 0.89, 0.85), 0.5) : sand ? snowed(rgb(0.64, 0.60, 0.51), 0.8) : snowed(rgb(0.60, 0.59, 0.56), 0.7);
         for (int i = 0; i + 2 < n; i += 3) {
             double y[3];
             for (int k = 0; k < 3; k++) y[k] = (sand ? world_stand(rd, q[(i + k) * 2], q[(i + k) * 2 + 1]) : G(q[(i + k) * 2], q[(i + k) * 2 + 1])) + road.width * 0.01;
@@ -9954,6 +9958,34 @@ static void build_section(World& w, int idx, bool full, bool keepBase = false) {
     while (j.on) section_step(w, j);
 }
 
+// ---- the far lake's shore ----
+// Where the lake begins at z for the great sheet that lies out to the horizon (src/sim.cpp, build_far_ground), 60 m inland of the water's edge, where the tiles' own ground hides it: read off the wide grid every 200 m, from
+// each row's end westward over the water, piers, breakwaters and islands of up to 250 m left aside. A row that does not reach the lake has none of its own: there the shore goes by a rough line, good to a few hundred
+// metres, which lies beyond the ground that is drawn. The tiles lay the lake's surface only near the shore and leave the open lake to the great sheet (build_tile): two sheets, one with the near haze and one
+// with the far, showed every tile's edge as a step in the blue.
+static const double SHORE_ROUGH[][2] = {{12713, 35505}, {7744, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
+                                        {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803},
+                                        {-10726, -42246}, {-10395, -52243}, {-11389, -62795}, {-10561, -73347}, {-8738, -78900}, {-6916, -84454}, {-12300, -91119}, {-14453, -98894},
+                                        {-16276, -106669}, {-18263, -112223}, {-16772, -115555}, {-15944, -122219}, {-17932, -136659}};      // on up the Wisconsin shore to north of Milwaukee
+const int SHORE_ROWS = 8, SHORE_N = sizeof(SHORE_ROUGH) / sizeof(SHORE_ROUGH[0]);
+static Vec<float> SHORE_X; static int SHORE_GEN = -1;
+static double shore_rough(double z) { int k = 0; while (k + 2 < SHORE_N && SHORE_ROUGH[k + 1][1] > z) k++; const double *a = SHORE_ROUGH[k], *b = SHORE_ROUGH[k + 1], t = m_clamp((z - a[1]) / (b[1] - a[1]), 0, 1); return a[0] + (b[0] - a[0]) * t; }
+static void shore_read(const RouteData& rd) {
+    if (SHORE_GEN == LINE_GEN && SHORE_X.n) return;
+    SHORE_GEN = LINE_GEN; SHORE_X.n = 0;
+    for (int j = 0; j < rd.gnz; j += SHORE_ROWS) {
+        const int first = rd.grow0[j], last = rd.gnx - 1; int at = -1, dry = 0; auto wet = [&](int i) { return grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL; };
+        if (wet(last)) for (int i = last; i >= first && dry <= 10; i--) if (wet(i)) { at = i; dry = 0; } else dry++;
+        SHORE_X.push(at > first ? (float)(rd.gx0 + at * rd.gstep - 60) : 1e9f);
+    }
+}
+double world_shore(const RouteData& rd, double z, bool* own) {
+    shore_read(rd); const double f = (z - rd.gz0) / (rd.gstep * SHORE_ROWS); const int k = (int)m_floor(f); if (own) *own = false;
+    if (k < 0 || k + 1 >= SHORE_X.n || SHORE_X[k] > 1e8f || SHORE_X[k + 1] > 1e8f) return shore_rough(z);
+    if (own) *own = true; return SHORE_X[k] + (SHORE_X[k + 1] - SHORE_X[k]) * (f - k);
+}
+void world_shore_span(double& north, double& south) { north = SHORE_ROUGH[SHORE_N - 1][1]; south = SHORE_ROUGH[0][1]; }
+
 // ---- distant ground ----
 static double tile_x(const World& w, int i) { return w.route->gx0 + i * TILE_CELLS * w.route->gstep; }
 static double tile_z(const World& w, int j) { return w.route->gz0 + j * TILE_CELLS * w.route->gstep; }
@@ -9973,7 +10005,7 @@ static void build_tile(World& w, int ti, int tj) {
     for (int j = 0; j < M; j++)
         for (int i = 0; i < M; i++) LP[j * M + i] = wide_node(rd, i0 + i - 2, j0 + j - 2, &lakeNode[j * M + i]);
     for (int k = 0; k < M * M; k++) Y0[k] = (float)LP[k].y;
-    const bool watery = water_caps(rd, M, M, LP, nullptr, nullptr, LV);
+    const bool watery = water_caps(rd, M, M, LP, nullptr, nullptr, LV); bool pit = false; for (int k = 0; k < M * M && watery; k++) pit = pit || (LV[k] < 1e29f && LP[k].y < LAKE_SURFACE - 4);      // (pit: a node brought down far under a mapped water close behind its bank)
     // (the slope at a node, for its light and its colour, is the data's ground's as ever, and the bed's where the water has lowered it)
     auto H = [&](int i, int j) { const int k = (j - j0 + 2) * M + (i - i0 + 2); return grid_at(rd, i, j) * 0.1 - (Y0[k] - LP[k].y); };
     double end = strip_end(rd);
@@ -9995,8 +10027,8 @@ static void build_tile(World& w, int ti, int tj) {
             const bool lake = lakeNode[(j + 2) * M + i + 2];
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
-            // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue)
-            Col gc = lake ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue; and so is the lake's bed at the lakefront: far_city.h, cover)
+            Col gc = lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
@@ -10015,6 +10047,8 @@ static void build_tile(World& w, int ti, int tj) {
             int a = j * N + i, b = a + 1, d = a + N, e = d + 1;
             const int la = (j + 2) * M + i + 2, lb = la + 1, ld = la + M, le = ld + 1;
             // the same diagonal as grid_height(); leave out what the track's own strip covers
+            // (no bed under the open lake: its surface hides it from above, and at that surface's outer edge it showed from the lake as a line of land)
+            if (lakeNode[la] && lakeNode[lb] && lakeNode[ld] && lakeNode[le]) continue;
             if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) { lay(a, e, b, la, le, lb); if (watery) water_fill(fill, LP[la], LP[le], LP[lb], LV[la], LV[le], LV[lb]); }
             if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) { lay(a, d, e, la, ld, le); if (watery) water_fill(fill, LP[la], LP[ld], LP[le], LV[la], LV[ld], LV[le]); }
         }
@@ -10031,7 +10065,10 @@ static void build_tile(World& w, int ti, int tj) {
             if (!(wetNode[a] || wetNode[b] || wetNode[d] || wetNode[e])) continue;
             // (not over a cell a mapped body's own surface is laid on, above: that covers all of the cell that lies under the water, and a bank
             // brought down to the water's level beside it must not be flooded by this sheet)
-            { const int la = (j + 2) * M + i + 2; if (watery && (LV[la] < 1e29f || LV[la + 1] < 1e29f || LV[la + M] < 1e29f || LV[la + M + 1] < 1e29f)) continue; }
+            { const int la = (j + 2) * M + i + 2; if (watery && !(lakeNode[la] && lakeNode[la + 1] && lakeNode[la + M] && lakeNode[la + M + 1]) && (LV[la] < 1e29f || LV[la + 1] < 1e29f || LV[la + M] < 1e29f || LV[la + M + 1] < 1e29f)) continue; }
+            // (nor out on the open lake, 50 m and more from any land, where the great sheet lies: world_shore; but all over a tile that has a pit in its bed, which one saw through that sheet)
+            bool out = !pit; for (int q = j; q < j + 6 && out; q++) for (int p = i; p < i + 6; p++) if (!lakeNode[q * M + p]) { out = false; break; }
+            if (out) { bool own; const double gx = rd.gx0 + (i0 + i) * rd.gstep, gz = rd.gz0 + (j0 + j) * rd.gstep; if (gx > world_shore(rd, gz, &own) + 20 && own && gx > world_shore(rd, gz + rd.gstep, &own) + 20 && own) continue; }
             double x0 = rd.gx0 + (i0 + i) * rd.gstep - t.anchor.x, z0 = rd.gz0 + (j0 + j) * rd.gstep - t.anchor.z, y = LAKE_SURFACE + 0.05 - rd.gbase;
             Col c = world_water_colour(hash2(i0 + i, j0 + j)); V3 up = {0, 1, 0};
             u32 v = mb.vert(V3{x0, y, z0}, up, c); mb.vert(V3{x0 + rd.gstep, y, z0}, up, c); mb.vert(V3{x0 + rd.gstep, y, z0 + rd.gstep}, up, c); mb.vert(V3{x0, y, z0 + rd.gstep}, up, c);
@@ -10044,29 +10081,59 @@ static void build_tile(World& w, int ti, int tj) {
 }
 // ---- the city beyond the two bends of the 'L' (far_city.h) ----
 // A tile of it is one mesh, made in five steps, one a frame in a run: the buildings a quarter of the tile at a time, then its streets and trees. Up to FAR_PLAIN from the track the buildings have the form that
-// every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far). FAR_SEEN: the place on the line that
-// it is seen from, midway between the two bends. No street lamps, no cars, no traffic and no lamplight on the ground there.
-const double FAR_PLAIN = 1200.0, FAR_SEEN = 14050.0;
-// Nothing of it is held or drawn but while the train is within FAR_ABOUT of that place (s 11,160 to 16,570): from further off the houses about the line hide it.
-const double FAR_ABOUT = 2300.0;
+// every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far; by the lake, where all are tall, none has it). No street
+// lamps, no cars, no traffic and no lamplight on the ground there. Nothing of it is held or drawn but while the train is within FarCity::about of the place it is seen from.
+const double FAR_PLAIN = 1200.0;
 const int FAR_STEPS = 5;
 struct FarWork { int cell, step; bool on; MeshBuilder mb; }; static FarWork FARW;
-static int far_cell(int ti, int tj) { if (FAR_CITY) for (int i = 0; i < FAR_CITY->ncells; i++) if (FAR_CITY->cells[i].ti == ti && FAR_CITY->cells[i].tj == tj) return i; return -1; }
+static int far_city_at(int ti, int tj) { for (int k = 0; k < NFAR_CITY; k++) if (const FarCity* c = FAR_CITY[k]) for (int i = 0; i < c->ncells; i++) if (c->cells[i].ti == ti && c->cells[i].tj == tj) return k; return -1; }      // whose tile it is (-1: none's)
 static int far_first(const FarCell& C, int quarter) { int b = C.bld; for (int k = 0; k < quarter; k++) b += C.nb[k]; return b; }
 // its streets, for a store's front to be laid on (building_faces_street)
-static void far_segs(const FarCell& C) {
+static void far_segs(const FarCity& F, const FarCell& C) {
     STREET_SEGS.n = 0;
-    for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = FAR_CITY->roads[r]; if (R.kind == FAR_RAILROAD) continue; const float* q = FAR_CITY->rpts + R.first * 2; for (int i = 0; i + 1 < R.n; i++) STREET_SEGS.push(StreetSeg{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]}); }
+    for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = F.roads[r]; if (R.kind >= FAR_RAILROAD) continue; const float* q = F.rpts + R.first * 2; for (int i = 0; i + 1 < R.n; i++) STREET_SEGS.push(StreetSeg{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]}); }
 }
-static void far_buildings(MeshBuilder& mb, const World& w, const FarCell& C, int quarter, V3 anchor, bool close) {
-    const RouteData& rd = *w.route; const V3 from = route_frame(rd, FAR_SEEN).p; const int b0 = far_first(C, quarter); far_segs(C); LEAN = false; building_lean(false);
+static void far_buildings(MeshBuilder& mb, const World& w, const FarCity& F, const FarCell& C, int quarter, V3 anchor, bool close) {
+    const RouteData& rd = *w.route; const V3 from = route_frame(rd, F.seen).p; const int b0 = far_first(C, quarter); far_segs(F, C); LEAN = false; building_lean(false); building_sides(F.sides);
     auto faces = building_faces_street; auto floor = building_floor; building_faces_street = faces_street; building_floor = nullptr;      // (no bridge tender's house is among them)
     for (int b = b0; b < b0 + C.nb[quarter]; b++) {
-        const SceneBuilding& B = FAR_CITY->blds[b]; const float* pts = FAR_CITY->bpts + B.first * 2; if (!building_shown(w, B, pts)) continue;
+        const SceneBuilding& B = F.blds[b]; const float* pts = F.bpts + B.first * 2; if (!building_shown(w, B, pts)) continue;
         double x = 0, z = 0, s, lat; for (int i = 0; i < B.n; i++) { x += pts[i * 2] / B.n; z += pts[i * 2 + 1] / B.n; } route_locate(rd, x, z, s, lat);
-        if (close || m_abs(lat) < FAR_PLAIN) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
+        if (close || !F.plain || m_abs(lat) < FAR_PLAIN) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
     }
-    building_faces_street = faces; building_floor = floor;
+    building_faces_street = faces; building_floor = floor; building_sides(false);
+}
+// A sea wall, a pier or a breakwater: a flat top at one level over the lake, and its two sides and its ends down into the water.
+static void far_quay(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, const float* q, V3 anchor) {
+    if (R.n < 2) return; const double top = LAKE_SURFACE + R.flags * 0.1 - rd.gbase, foot = LAKE_SURFACE - 1.4 - rd.gbase, hw = R.width / 2; const Col c = snowed(rgb(0.665, 0.65, 0.60), 0.8), face = snowed(rgb(0.55, 0.53, 0.485), 0.1);
+    auto at = [&](int i) { return V3{q[i * 2] - anchor.x, 0, q[i * 2 + 1] - anchor.z}; }; V3 l0 = {}, r0 = {};
+    for (int i = 0; i < R.n; i++) {
+        const V3 a = i ? normalize(at(i) - at(i - 1)) : V3{0, 0, 0}, b = i + 1 < R.n ? normalize(at(i + 1) - at(i)) : V3{0, 0, 0}, d = normalize(a + b), r = {-d.z, 0, d.x}; const double k = i && i + 1 < R.n ? m_min(1.0 / m_max(dot(d, b), 0.3), 2.0) : 1.0;      // (mitred where it bends)
+        const V3 o = at(i), l = o - r * (hw * k), t = o + r * (hw * k); auto P = [&](V3 p, double y) { return V3{p.x, y, p.z}; };
+        if (i) { mb.quad(P(l0, top), P(r0, top), P(t, top), P(l, top), c, false, true); mb.quad(P(l0, foot), P(l, foot), P(l, top), P(l0, top), face, false, true); mb.quad(P(r0, foot), P(t, foot), P(t, top), P(r0, top), face, false, true); }
+        if (!i || i + 1 == R.n) mb.quad(P(l, foot), P(t, foot), P(t, top), P(l, top), face, false, true);
+        l0 = l; r0 = t;
+    }
+}
+// A roadway raised over the ground: even in its rise from one end to the other, with a parapet at each side (flags 2: none); on walls down to the ground, or (flags 1: a bridge) on girders with nothing under them.
+static void far_deck(MeshBuilder& mb, const RouteData& rd, const SceneRoad& R, const float* q, V3 anchor) {
+    static Vec<V3> P; P.n = 0; double L = 0, at = 0; for (int i = 0; i + 1 < R.n; i++) { const double x = q[i * 2 + 2] - q[i * 2], z = q[i * 2 + 3] - q[i * 2 + 1]; L += m_sqrt(x * x + z * z); } if (L < 1) return;
+    const double y0 = q[R.n * 2] + LAKE_SURFACE - rd.gbase, y1 = q[R.n * 2 + 1] + LAKE_SURFACE - rd.gbase, hw = R.width / 2, up = R.flags & 2 ? 0.0 : 1.0; const bool open = R.flags & 1; const Col road = snowed(rgb(0.49, 0.48, 0.46), 0.32), walk = snowed(rgb(0.60, 0.585, 0.55), 0.8), side = snowed(rgb(0.60, 0.585, 0.54), 0.15);
+    for (int i = 0; i < R.n; i++) { if (i) { const double x = q[i * 2] - q[i * 2 - 2], z = q[i * 2 + 1] - q[i * 2 - 1]; at += m_sqrt(x * x + z * z); } P.push(V3{q[i * 2] - anchor.x, y0 + (y1 - y0) * at / L, q[i * 2 + 1] - anchor.z}); }
+    V3 r0 = {};
+    for (int i = 0; i < P.n; i++) {
+        V3 d = {0, 0, 0}; if (i) d = d + normalize(V3{P[i].x - P[i - 1].x, 0, P[i].z - P[i - 1].z}); if (i + 1 < P.n) d = d + normalize(V3{P[i + 1].x - P[i].x, 0, P[i + 1].z - P[i].z}); d = normalize(d); const V3 r = {-d.z, 0, d.x};
+        if (i) {
+            const V3 a = P[i - 1], b = P[i]; auto on = [&](V3 p, V3 n, double u, double y) { return p + n * u + V3{0, y, 0}; }; const double in = hw - 2.2;
+            mb.quad(on(a, r0, -in, 0), on(a, r0, in, 0), on(b, r, in, 0), on(b, r, -in, 0), road, false, true);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                auto foot = [&](V3 p, V3 n) { const V3 w = on(p, n, sd * hw, 0); return V3{w.x, open ? w.y - 1.8 : m_min(w.y - 0.5, world_ground(rd, w.x + anchor.x, w.z + anchor.z) - rd.gbase - 0.5), w.z}; };
+                mb.quad(on(a, r0, sd * in, 0), on(a, r0, sd * hw, 0.0), on(b, r, sd * hw, 0.0), on(b, r, sd * in, 0), walk, false, true);
+                mb.quad(foot(a, r0), foot(b, r), on(b, r, sd * hw, up), on(a, r0, sd * hw, up), side, false, true);
+            }
+        }
+        r0 = r;
+    }
 }
 // A street there: its roadway and, wider and under it, its walks, as two flat strips that lie all but on the ground (gfx.h, marks); on a bridge over water the deck's two sides as well. A railroad: the cinders its tracks
 // lie on, over the streets it crosses, and no track.
@@ -10105,15 +10172,15 @@ static void far_tree(MeshBuilder& mb, const RouteData& rd, const SceneTree& t, V
     for (u32 k = 0; k < 5; k++) { const u32 a = ring + k, b = ring + (k + 1) % 5; mb.tri(top, a, b); mb.tri(low, b, a); }
 }
 static void far_step(World& w, FarWork& j) {
-    const FarCell& C = FAR_CITY->cells[j.cell]; FarPart& P = w.far[j.cell]; MeshBuilder& mb = j.mb; const RouteData& rd = *w.route; const int k = j.step, v0 = mb.v.n;
+    const FarRef W = far_ref(j.cell); const FarCity& F = *W.city; const FarCell& C = *W.cell; FarPart& P = w.far[j.cell]; MeshBuilder& mb = j.mb; const RouteData& rd = *w.route; const int k = j.step, v0 = mb.v.n;
     if (!k) P.anchor = V3{tile_x(w, C.ti) + TILE_CELLS * rd.gstep / 2, rd.gbase, tile_z(w, C.tj) + TILE_CELLS * rd.gstep / 2};
     P.first[k] = mb.io.n;
     if (k < 4) {
-        far_buildings(mb, w, C, k, P.anchor, false);
+        far_buildings(mb, w, F, C, k, P.anchor, false);
         for (int a = 0; a < 3; a++) { P.lo[k][a] = 1e30f; P.hi[k][a] = -1e30f; for (int i = v0; i < mb.v.n; i++) { P.lo[k][a] = (float)m_min(P.lo[k][a], mb.v[i].p[a]); P.hi[k][a] = (float)m_max(P.hi[k][a], mb.v[i].p[a]); } }
     } else {
-        for (int r = C.road; r < C.road + C.nroad; r++) far_street(mb, rd, FAR_CITY->roads[r], FAR_CITY->rpts + FAR_CITY->roads[r].first * 2, P.anchor);
-        for (int t = C.tree; t < C.tree + C.ntree; t++) far_tree(mb, rd, FAR_CITY->trees[t], P.anchor);
+        for (int r = C.road; r < C.road + C.nroad; r++) (F.roads[r].kind == FAR_QUAY ? far_quay : F.roads[r].kind == FAR_DECK ? far_deck : far_street)(mb, rd, F.roads[r], F.rpts + F.roads[r].first * 2, P.anchor);
+        for (int t = C.tree; t < C.tree + C.ntree; t++) far_tree(mb, rd, F.trees[t], P.anchor);
     }
     P.count[k] = mb.io.n - P.first[k];
     if (++j.step < FAR_STEPS) return;
@@ -10122,20 +10189,27 @@ static void far_step(World& w, FarWork& j) {
 static void far_drop() { if (FARW.on) { FARW.mb.clear(); FARW.on = false; } }
 static void far_free(FarPart& P) { mesh_free(P.mesh); for (Mesh& m : P.close) mesh_free(m); P.loaded = false; }
 static void far_free_all(World& w) { far_drop(); for (int i = 0; i < w.nfar; i++) far_free(w.far[i]); }
-static double far_away(const World& w, int i, V3 here) { const FarCell& C = FAR_CITY->cells[i]; const double h = TILE_CELLS * w.route->gstep / 2, x = tile_x(w, C.ti) + h - here.x, z = tile_z(w, C.tj) + h - here.z; return m_sqrt(x * x + z * z); }
+static double far_away(const World& w, int i, V3 here) { const FarCell& C = *far_ref(i).cell; const double h = TILE_CELLS * w.route->gstep / 2, x = tile_x(w, C.ti) + h - here.x, z = tile_z(w, C.tj) + h - here.z; return m_sqrt(x * x + z * z); }
 // how far from the train its tiles are wanted, and the ground under them (over: how much farther off than that the train may be)
-static double far_reach(const World& w, V3 here, double over) { const V3 f = route_frame(*w.route, FAR_SEEN).p; const double x = f.x - here.x, z = f.z - here.z, r = FAR_ABOUT + over; return x * x + z * z < r * r ? quality().farCity : -1e9; }
+// (over: so much farther before it is let go. The free camera has it wherever that is, as far off as there is ground under it. A view high over a train has it from farther along the line: 150 m for every metre over 8.)
+static double far_reach(const World& w, const FarCity& F, V3 here, double over) {
+    const Quality& Q = quality(); if (w.roam) return m_min(2.2 * Q.farCity, Q.farRadius - 400) + over;
+    const V3 f = route_frame(*w.route, F.seen).p; const double x = f.x - here.x, z = f.z - here.z, r = F.about + m_clamp((w.high - 8) * 150, 0.0, 3500.0) + over; return x * x + z * z < r * r ? Q.farCity : -1e9;
+}
+const int FAR_AT_ONCE = 4;         // steps of it a frame, in a run: they are small, 17 buildings each
 // What of it is wanted about the train, the nearest first: a step of one tile a frame in a run (idle: the frame has built nothing else), a whole tile at a call for `piece`, all of it with maxBuilds 0. The tiles of it still to come.
 static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
-    int want = 0; const double reach = far_reach(w, here, 0), hold = far_reach(w, here, 200) + TILE_CELLS * w.route->gstep;
-    for (int i = 0; i < w.nfar; i++) if (far_away(w, i, here) > hold) { if (w.far[i].loaded) far_free(w.far[i]); if (FARW.on && FARW.cell == i) far_drop(); }
+    int want = 0, n = 0; double reach[NFAR_CITY], hold[NFAR_CITY]; int own[NFAR_CITY];      // each area's own reach; own: the first of World::far beyond it
+    for (int k = 0; k < NFAR_CITY; k++) { const FarCity* F = FAR_CITY[k]; reach[k] = F ? far_reach(w, *F, here, 0) : -1e9; hold[k] = (F ? far_reach(w, *F, here, 200) : -1e9) + TILE_CELLS * w.route->gstep; own[k] = n += F ? F->ncells : 0; }
+    auto of = [&](int i) { int k = 0; while (k + 1 < NFAR_CITY && i >= own[k]) k++; return k; };
+    for (int i = 0; i < w.nfar; i++) if (far_away(w, i, here) > hold[of(i)]) { if (w.far[i].loaded) far_free(w.far[i]); if (FARW.on && FARW.cell == i) far_drop(); }
     for (;;) {
-        int at = -1; double best = reach; want = 0;
-        for (int i = 0; i < w.nfar; i++) if (!w.far[i].loaded) { const double d = far_away(w, i, here); if (d > reach) continue; want++; if (d < best) { best = d; at = i; } }
+        int at = -1; double best = 1e30; want = 0;
+        for (int i = 0; i < w.nfar; i++) if (!w.far[i].loaded) { const double d = far_away(w, i, here); if (d > reach[of(i)]) continue; want++; if (d < best) { best = d; at = i; } }
         if (at < 0 && !FARW.on) return 0;
         if (maxBuilds < 0 || !idle) return want;                 // (they are only counted; or the frame has had its work)
         if (!FARW.on) { FARW.cell = at; FARW.step = 0; FARW.on = true; }
-        if (maxBuilds && !piece) { far_step(w, FARW); return want; }
+        if (maxBuilds && !piece) { for (int k = 0; k < FAR_AT_ONCE && FARW.on; k++) far_step(w, FARW); return want; }
         while (FARW.on) far_step(w, FARW);
         if (piece) return want - 1;
     }
@@ -10206,7 +10280,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.tiles = (Tile*)el_alloc(sizeof(Tile) * (usize)(w.ntx * w.ntz));
     memset((void*)w.tiles, 0, sizeof(Tile) * (usize)(w.ntx * w.ntz));
     w.loadedCount = w.tilesLoaded = w.buildsTotal = 0;
-    w.nfar = FAR_CITY ? FAR_CITY->ncells : 0; w.far = nullptr;      // the city beyond the two bends
+    w.nfar = far_cells(); w.far = nullptr;      // the city beyond the line's reach (far_city.h)
     if (w.nfar) { w.far = (FarPart*)el_alloc(sizeof(FarPart) * (usize)w.nfar); memset((void*)w.far, 0, sizeof(FarPart) * (usize)w.nfar); }
     abut_init(w);
     plats_init(rd, sc);
@@ -10270,7 +10344,7 @@ int world_eye(World& w, V3 eye, int maxBuilds) {
             }
         }
         if ((bi < 0 && fi < 0) || (maxBuilds && builds >= maxBuilds)) break;
-        if (fi >= 0) { MeshBuilder mb; far_buildings(mb, w, FAR_CITY->cells[fi], fq, w.far[fi].anchor, true); w.far[fi].close[fq] = mb.finish(); builds++; if (!w.far[fi].close[fq].id) w.far[fi].count[fq] = 0; continue; }
+        if (fi >= 0) { MeshBuilder mb; const FarRef W = far_ref(fi); far_buildings(mb, w, *W.city, *W.cell, fq, w.far[fi].anchor, true); w.far[fi].close[fq] = mb.finish(); builds++; if (!w.far[fi].close[fq].id) w.far[fi].count[fq] = 0; continue; }
         build_band_close(w, bi, bc); builds++;
         if (!w.sections[bi].bands[bc].close.id) w.sections[bi].bands[bc].lo[0] = w.sections[bi].bands[bc].hi[0] = 1e30f;      // (nothing came of it: its box put out of reach, so that it is not asked for again; its plain run stays)
     }
@@ -10296,10 +10370,14 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     const Quality& Q = quality();
     int builds = 0;
     if (!maxBuilds || piece) section_drop();                     // (everything wanted is built here and now)
-    const double back = w.dir > 0 ? Q.loadBehind : Q.loadAhead, fore = w.dir > 0 ? Q.loadAhead : Q.loadBehind;
+    const double lean = w.roam ? w.along : w.dir > 0 ? 1 : -1;   // (a train has the more of the line ahead of it; the free camera as much more the way it looks as it looks along it, and the same all told)
+    auto share = [&](double ahead, double behind, double way) { return (ahead + behind) / 2 + (ahead - behind) / 2 * way; };
+    const double back = share(Q.loadAhead, Q.loadBehind, -lean), fore = share(Q.loadAhead, Q.loadBehind, lean);
     // (the form: in full within fullAhead and fullBehind, lean beyond; a section is built again in the other form when
     // it comes within them, or has gone KEEP_MARGIN beyond them. At Ultra every section is in full.)
-    const double fback = w.dir > 0 ? Q.fullBehind : Q.fullAhead, ffore = w.dir > 0 ? Q.fullAhead : Q.fullBehind;
+    const double fback = share(Q.fullAhead, Q.fullBehind, -lean), ffore = share(Q.fullAhead, Q.fullBehind, lean);
+    int nearest = -1;                                            // (the free camera, which may have come from anywhere: of the sections not there the nearest to it is built first)
+    if (w.roam && maxBuilds && !piece && !WORK.on) { double best = 1e30; for (int i = 0; i < w.nsections; i++) { const double a = i * SECTION_LEN, b = a + SECTION_LEN, d = m_abs((a + b) / 2 - s); if (!w.sections[i].loaded && b > s - back && a < s + fore && d < best) { best = d; nearest = i; } } }
     for (int i = 0; i < w.nsections; i++) {
         double a = i * SECTION_LEN, b = a + SECTION_LEN;
         Section& sec = w.sections[i];
@@ -10309,7 +10387,7 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
         if (!want && !sec.loaded) continue;
         const bool full = WORLD_FORCE_FORM ? WORLD_FORCE_FORM == 1 : form_full(*w.route, a, b, s, fback, ffore), again = sec.loaded;
         if (again && (sec.full == full || (!full && form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN)))) continue;
-        if (WORK.on || (maxBuilds && builds >= maxBuilds)) { left[0]++; continue; }
+        if (WORK.on || (maxBuilds && builds >= maxBuilds) || (nearest >= 0 && i != nearest)) { left[0]++; continue; }
         if (!again && WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
         else if (maxBuilds && !piece) section_begin(WORK, i, full, again);
         else build_section(w, i, full, again);
@@ -10320,36 +10398,38 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
         const double a = WORK.idx * SECTION_LEN; const bool now = !w.sections[WORK.idx].loaded && a < s + SECTION_AT_ONCE && a + SECTION_LEN > s - SECTION_AT_ONCE;
         // (after 0.2.99, the steps being finer: a machine of few frames a second at a high speed would fall behind with one a frame. How far
         // short of the edge of what is held the one in hand has come says how late it is: a step more for every 400 m of that, four at most)
-        const double edge = w.dir > 0 ? s + fore - a : a + SECTION_LEN - (s - back); int steps = w.sections[WORK.idx].loaded ? 1 : 1 + (int)m_clamp(edge / (2 * SECTION_LEN), 0, 3);
+        const double edge = w.dir > 0 ? s + fore - a : a + SECTION_LEN - (s - back); int steps = w.sections[WORK.idx].loaded ? 1 : 1 + (int)(w.roam ? m_clamp(left[0] / 2.0, 0, 3) : m_clamp(edge / (2 * SECTION_LEN), 0, 3));      // (the free camera: a step more for every two still to come)
         while (WORK.on) if (section_step(w, WORK) && !now && --steps <= 0) break;
         builds = 1;
     }
     // a frame of a run that builds none makes ready one street of those the next will want
     if (maxBuilds && !piece && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
     // distant ground: tiles within reach of the track and within sight of the train
-    V3 here = route_frame(*w.route, s).p;
-    double size = TILE_CELLS * w.route->gstep; const double farWant = far_reach(w, here, 0), farHold = m_min(far_reach(w, here, 200), Q.farRadius);
-    const bool busy = maxBuilds && builds;                    // (in a run, a frame that has built a section builds no tile as well: 0.2.94)
-    builds = 0;
+    const V3 here = w.roam ? w.roamAt : route_frame(*w.route, s).p;
+    double size = TILE_CELLS * w.route->gstep; double farWant[NFAR_CITY], farHold[NFAR_CITY]; for (int k = 0; k < NFAR_CITY; k++) { farWant[k] = FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 0) : -1e9; farHold[k] = m_min(FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 200) : -1e9, Q.farRadius); }
+    const bool busy = !w.roam && maxBuilds && builds;         // (in a run, a frame that has built a section builds no tile as well: 0.2.94. For the free camera it does, and the nearest tile first)
+    builds = 0; const bool choose = w.roam && maxBuilds && !piece; int ci = -1, cj = 0; double cd = 1e30;
+    // How far a tile is from the track, measured once, as that does not change: whether it is drawn at all, and on what account (Tile::reach)
+    auto measure = [&](Tile& t, int ti, int tj, double cx, double cz) {
+        double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
+        const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
+        const int fc = far_city_at(ti, tj); t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : fc < 0 ? 2 : 3 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
+    };
     for (int tj = 0; tj < w.ntz; tj++)
         for (int ti = 0; ti < w.ntx; ti++) {
             Tile& t = w.tiles[tj * w.ntx + ti];
             double cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2;
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
-            if (t.loaded && d > (t.reach == 3 ? farHold : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
+            if (t.loaded && d > (t.reach >= 3 ? farHold[t.reach - 3] : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
             if (t.loaded || d > Q.farRadius) continue;
-            if (t.reach == 2 || (t.reach == 3 && d > farWant)) continue;      // measured once: a tile's distance from the track does not change
+            if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 3])) continue;
             if (busy || (maxBuilds && builds >= maxBuilds)) { left[1]++; continue; }
-            double ts, lat;
-            route_locate(*w.route, cx, cz, ts, lat);
-            V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
-            double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-            if (dt > Q.farReach + size * 0.71) { t.reach = far_cell(ti, tj) < 0 ? 2 : 3; if (t.reach == 2 || d > farWant) continue; }      // (3: the ground of the city beyond the two bends)
-            else t.reach = 1;
-            t.near = dt < size * 0.71 + 60;
+            if (!t.reach) { measure(t, ti, tj, cx, cz); if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 3])) continue; }
+            if (choose) { left[1]++; if (d < cd) { cd = d; ci = ti; cj = tj; } continue; }
             WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; build_tile(w, ti, tj); builds++;
         }
-    if (w.nfar) left[1] += far_build(w, here, maxBuilds, piece, !WORK.on && !busy && !(maxBuilds > 0 && builds));
+    if (ci >= 0) { WORLD_DID[0] = -1; WORLD_DID[1] = ci; WORLD_DID[2] = cj; build_tile(w, ci, cj); left[1]--; }
+    if (w.nfar) left[1] += far_build(w, here, maxBuilds, piece, w.roam || (!WORK.on && !busy && !(maxBuilds > 0 && builds)));
 }
 void world_update(World& w, double s, int maxBuilds) { int left[2]; world_build(w, s, maxBuilds, false, left); }
 bool world_update_piece(World& w, double s, bool count, int left[2]) { world_build(w, s, count ? -1 : 1, true, left); return !left[0] && !left[1]; }

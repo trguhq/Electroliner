@@ -31,6 +31,13 @@ static V3 sky_local(V3 e, double D) {
     double a = e.x * c + e.y * s, b = e.x * s - e.y * c;
     return {-b, m_sin(LATITUDE) * e.z + m_cos(LATITUDE) * a, -(m_cos(LATITUDE) * e.z - m_sin(LATITUDE) * a)};
 }
+void sky_turned(double from, double to, V3 axis[3]) {
+    axis[0] = axis[1] = axis[2] = V3{0, 0, 0};
+    for (int k = 0; k < 3; k++) {
+        const V3 e = {k == 0 ? 1.0 : 0.0, k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0}, a = sky_local(e, from), b = sky_local(e, to);
+        axis[0] = axis[0] + b * a.x; axis[1] = axis[1] + b * a.y; axis[2] = axis[2] + b * a.z;
+    }
+}
 static V3 ecliptic(double lonDeg, double latDeg) {
     double l = lonDeg * PI / 180, b = latDeg * PI / 180, ce = 0.91748, se = 0.39778;         // obliquity 23.44 degrees
     return {m_cos(b) * m_cos(l), ce * m_cos(b) * m_sin(l) - se * m_sin(b), se * m_cos(b) * m_sin(l) + ce * m_sin(b)};
@@ -207,7 +214,8 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     return mb.finish();
 }
 
-// Work out the light for the hour, and redraw the sky when the sun has moved.
+// Work out the light for the hour, and redraw the sky when the sun has moved a quarter of a degree, which is once a minute. In between it is
+// turned about the pole in every frame (sim_frame, sky_turned), so nothing in it jumps from one drawing to the next.
 static void light_update() {
     double D = sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), moonLit;
     V3 sun = sky_local(sun_equatorial(D), D), moonDir = moon_direction(g->year, g->dayOfYear, g->clock, g->dstHours, &moonLit);
@@ -234,7 +242,7 @@ static void light_update() {
     if (!g->sky.id || length(sun - g->skySun) > 0.004) {
         if (g->sky.id) mesh_free(g->sky);
         g->sky = build_sky(sun, moonDir, D, day, night);
-        g->skySun = sun;
+        g->skySun = sun; g->skyD = D;
     }
 }
 
@@ -1815,9 +1823,14 @@ static int station_marks(double* mark) {
 }
 // Beyond the ground that is modelled the land runs on flat to the horizon, and the lake
 // lies to the east: one great disc that follows the camera, and the lake's surface east of
-// its shore (the shore from approximate coordinates, good to a few hundred metres).
+// its shore (world_shore, src/world.cpp). The lake's lies FAR_LAKE_UP over the disc: at its own level,
+// four metres lower, it was under it and showed nowhere (to 0.3.47).
+// The great sheet is drawn with the horizon, from 120 m off (sim_draw): close about an eye that
+// is flown over the open lake a square of it lies at the lake's own level, NEAR_LAKE to each side.
+const double NEAR_LAKE = 450;
+double FAR_LAKE_UP = 0.4;      // (a tool sets it back to look at how it was: tools/shot.cpp, LAKEFRONT=0)
 static void build_far_ground() {
-    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); }
+    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); mesh_free(g->nearLake); }
     bool snow = g->world.season.snow;
     Col land = snow ? rgb(0.84, 0.86, 0.90) : fields_far(), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
     MeshBuilder mb;
@@ -1825,14 +1838,10 @@ static void build_far_ground() {
     for (int k = 0; k <= 32; k++) { double a = 2 * PI * k / 32; mb.vert(V3{m_cos(a) * 55000, 0, m_sin(a) * 55000}, V3{0, 1, 0}, land); }
     for (int k = 0; k < 32; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
     g->farGround = mb.finish();
-    static const double shore[][2] = {{12713, 35505}, {7744, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
-                                      {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803},
-                                      {-10726, -42246}, {-10395, -52243}, {-11389, -62795}, {-10561, -73347}, {-8738, -78900}, {-6916, -84454}, {-12300, -91119}, {-14453, -98894},
-                                      {-16276, -106669}, {-18263, -112223}, {-16772, -115555}, {-15944, -122219}, {-17932, -136659}};      // on up the Wisconsin shore to north of Milwaukee
-    MeshBuilder lk;
-    for (int k = 0; k + 1 < (int)(sizeof(shore) / sizeof(shore[0])); k++)
-        lk.quad(V3{shore[k][0], 0, shore[k][1]}, V3{shore[k][0] + 70000, 0, shore[k][1]}, V3{shore[k + 1][0] + 70000, 0, shore[k + 1][1]}, V3{shore[k + 1][0], 0, shore[k + 1][1]}, water);
+    MeshBuilder lk; double north, south; world_shore_span(north, south); const RouteData& rd = line_route();
+    for (double z = north, x = world_shore(rd, z); z < south;) { const double to = m_min(z + 200, south), xt = world_shore(rd, to); lk.quad(V3{xt, 0, to}, V3{xt + 70000, 0, to}, V3{x + 70000, 0, z}, V3{x, 0, z}, water); z = to; x = xt; }
     g->farLake = lk.finish();
+    MeshBuilder nl; nl.quad(V3{-NEAR_LAKE, 0, NEAR_LAKE}, V3{NEAR_LAKE, 0, NEAR_LAKE}, V3{NEAR_LAKE, 0, -NEAR_LAKE}, V3{-NEAR_LAKE, 0, -NEAR_LAKE}, water); g->nearLake = nl.finish();
 }
 // After dark, now and then, a woman in a long white dress in one of the cemeteries: pale and see-through, with a faint
 // blue-green light about her. Five strengths of each mesh, for fading her in and out.
@@ -2746,7 +2755,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     Frame f = route_frame(rd, m_max(0.0, at + 12 - FREE_START_BACK));
     V3 h = {f.t.x, 0, f.t.z}; const double hl = length(h);
     g->freeFwd = hl > 1e-6 ? h * (1 / hl) : V3{0, 0, -1};
-    g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0};
+    g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0}; g->world.roamAt = g->freeEye; g->world.along = 1;
     sim_reset_camera();
     sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);      // (with the world about the eye)
 }
@@ -2781,7 +2790,8 @@ static void free_cam_step(double dt) {
     if (e.y < floor) { e.y = floor; if (g->freeVel.y < 0) g->freeVel.y = 0; }
     if (e.y > floor + 2500) e.y = floor + 2500;
     g->freeEye = e; g->freeS = s;
-    g->world.dir = dot(h, route_frame(rd, s).t) >= 0 ? 1 : -1;               // (more of the line loaded the way it looks)
+    const double along = dot(h, route_frame(rd, s).t); g->world.dir = along >= 0 ? 1 : -1;
+    g->world.roamAt = e; if (m_abs(along - g->world.along) > 0.15) g->world.along = along;      // (more of the line loaded the way it looks; not for every small turn of the head)
 }
 // ---- the flying camera ----
 // A view of the player's own (0.3.12; the owner: "a flying camera mode like the free camera, except that it would be bound to the moving location of the train like the cameras are"). The free
@@ -3887,6 +3897,7 @@ void sim_draw(int w, int h) {
     const Train& t = g->train;
     // camera
     V3 eye, look; view_place(eye, look);
+    g->world.high = eye.y - route_frame(rd, m_clamp(t.s, 0, route_length(rd))).p.y;      // (what is loaded about a train goes by it from the next frame on: world.h)
     if (g->camMoon) look = eye + g->moon * 100.0;
     View v;
     const V3 fwd = free_look(normalize(look - eye));
@@ -3929,9 +3940,11 @@ void sim_draw(int w, int h) {
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     // the sky is built 50 m round the eye; this layer's near limit is 120 m, so it is drawn 600
     // times that size, 30 km off (it has no fog and no depth: only its directions matter)
-    draw(v, g->sky, Placement{eye, {600, 0, 0}, {0, 600, 0}, {0, 0, 600}}, false, DRAW_SKY);
-    draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
-    draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    V3 turned[3]; sky_turned(g->skyD, sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), turned);
+    draw(v, g->sky, Placement{eye, turned[0] * 600.0, turned[1] * 600.0, turned[2] * 600.0}, false, DRAW_SKY);
+    const double plain = m_min(SKYLINE_GROUND - 1.2, eye.y - 3.0);      // (an eye close over the water still has both beneath it)
+    draw(v, g->farGround, Placement{V3{eye.x, plain, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    draw(v, g->farLake, Placement{V3{0, plain + FAR_LAKE_UP, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
     // the near one instead, with the rest of the scene, as buildings standing on the ground.
     // (The render quality may draw the near form within less than that: from towerNear out to towerLayer, 4500 m, a
@@ -3970,7 +3983,8 @@ void sim_draw(int w, int h) {
         const Tile& tl = g->world.tiles[i];
         if (tl.loaded) draw(v, tl.mesh, Placement{tl.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
-    // the city beyond the two bends of the 'L' (far_city.h): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
+    if (eye.y < LAKE_SURFACE + 200 && eye.x > world_shore(rd, eye.z) - NEAR_LAKE) draw(v, g->nearLake, Placement{V3{eye.x, LAKE_SURFACE, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+    // the city beyond the line's reach (far_city.h: at the two bends of the 'L', by the lake): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
     SIM_DRAW_PART = 13;
     for (int i = 0; i < g->world.nfar; i++) {
         const FarPart& c = g->world.far[i]; if (!c.loaded) continue;

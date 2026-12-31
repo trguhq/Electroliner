@@ -20,10 +20,12 @@
 //    brochure's plans of 1929), the National Register nomination (2003), the Chicago Tribune of 28 August 1930 and Modern
 //    Mechanics of July 1930 (as quoted by Chicagology), photographs of about 1930 and 1956 and since, and OpenStreetMap's
 //    outline (way 143756601).
-// Night: the windows light one by one; the Tribune's crown lit amber (from December 1928, by concealed lamps); the Palmolive's
-// setbacks floodlit from their roof decks (372 projectors, Architectural Forum, May 1930), its top and its mast; the beacon's two
-// beams (lindbergh_beacon, at the end). docs/DATA.md says what is ESTIMATED and what is ASSUMED.
+// Night: the windows light one by one; the Tribune's crown lit amber (from December 1928, by concealed lamps); the Palmolive floodlit
+// from its roof decks (372 projectors, Architectural Forum, May 1930), at every setback strongest at the deck and fading upward (the
+// photographs of about 1930 to 1960), and its mast; the beacon's two beams (lindbergh_beacon, at the end). docs/DATA.md says what is
+// ESTIMATED and what is ASSUMED.
 #include "skyline.h"
+#include "floodlight.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -36,10 +38,16 @@ V3 H(double du, double dv) { return E * du + S * dv; }
 Col K(double r, double g, double b) { return rgb(r, g, b); }
 Col A(Col c, double a) { c.a = (u8)(m_clamp(a, 0, 1) * 255 + 0.5); return c; }      // a lamp's threshold (gfx.h)
 Col solid(Col c) { c.a = 255; return c; }
-// a floodlit surface: once its lamps are on it shows its own colour in their light (a normal of length FL, gfx.h); they come on
-// with the skyline's floodlit tops, once it is properly dark (skyline.cpp's threshold)
+// a floodlit surface (flood, src/floodlight.h): once its lamps are on it shows its own colour in their light (a normal of length FL,
+// gfx.h); they come on with the skyline's floodlit tops, once it is properly dark (skyline.cpp's threshold)
 const double FL = 2;
-Col flood(Col c) { c.a = 150; return c; }
+// Where a band of floodlight is set (lit_band), a floodlit face has at each corner as much of the light as reaches its height. That is said
+// by the normal's length (gfx.h, lit_length) and the colour stays the wall's own, so that by day nothing shows of it. DECK_LIGHT: how much
+// there is at the lamps themselves. LIT_DARK: the share of it a dark face shows (terra cotta), which would else glow nearly as the stone does
+double DECK_LIGHT = 1.0;
+const double LIT_DARK = 0.5;
+bool dark_face(Col c) { return c.r < 64 && c.g < 64 && c.b < 64; }
+V3 lit_normal(V3 n, double nl, double y, Col c) { return n * (nl < 1.5 || !NLZ ? nl : lit_length(DECK_LIGHT * fade(y) * (dark_face(c) ? LIT_DARK : 1.0))); }
 const Col LAMPW = rgb(0.98, 0.93, 0.78, 0.0);          // an electric lamp, on from dusk
 // (no maths library here: the arc tangent by Newton's method on the tangent, from a rational first guess)
 double m_atan2_approx(double y, double x) {
@@ -54,19 +62,30 @@ double m_atan2_approx(double y, double x) {
 }
 double m_asin_approx(double x) { return m_atan2_approx(x, m_sqrt(m_max(0.0, 1 - x * x))); }
 
-// a flat face, its normal from its diagonals, turned to look along `want`; nl 2: a surface a lamp lights (gfx.h)
+// a flat face, its normal from its diagonals, turned to look along `want`; nl 2: a surface a lamp lights (gfx.h). A tall one in a steep
+// band (src/floodlight.h) is cut into lengths, up each of which the light falls by half at most: between its corners it is drawn evenly
 void face(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want, double nl = 1) {
     V3 n = cross(c - a, d - b);
     if (dot(n, want) < 0) { V3 t = a; a = d; d = t; t = b; b = c; c = t; n = n * -1.0; }
-    n = normalize(n) * nl;
-    u32 i = mb.vert(a, n, col); mb.vert(b, n, col); mb.vert(c, n, col); mb.vert(d, n, col);
-    mb.tri(i, i + 1, i + 2); mb.tri(i, i + 2, i + 3);
+    n = normalize(n);
+    int m = 1;
+    if (nl > 1.5 && NLZ) {
+        if (m_abs(b.y - a.y) < m_abs(c.y - b.y)) { const V3 t = a; a = b; b = c; c = d; d = t; }      // (its upright edges: a to b, d to c)
+        const double lo = m_min(a.y, b.y) - C.y, hi = m_max(a.y, b.y) - C.y;
+        for (int i = 0; i < NLZ; i++) if (LZ[i].steep) while (m < 6 && m_pow(LZ[i].to, (m_min(hi, LZ[i].y1) - m_max(lo, LZ[i].y0)) / (LZ[i].y1 - LZ[i].y0) / m) < 0.45) m++;
+    }
+    u32 p = mb.vert(a, lit_normal(n, nl, a.y - C.y, col), col), q = mb.vert(d, lit_normal(n, nl, d.y - C.y, col), col);
+    for (int k = 1; k <= m; k++) {
+        const V3 e = k == m ? b : mix(a, b, (double)k / m), f = k == m ? c : mix(d, c, (double)k / m);
+        const u32 r = mb.vert(e, lit_normal(n, nl, e.y - C.y, col), col), t = mb.vert(f, lit_normal(n, nl, f.y - C.y, col), col);
+        mb.tri(p, r, t); mb.tri(p, t, q); p = r; q = t;
+    }
 }
 void tri(MeshBuilder& mb, V3 a, V3 b, V3 c, Col col, V3 want, double nl = 1) {
     V3 n = cross(b - a, c - a);
     if (dot(n, want) < 0) { V3 t = b; b = c; c = t; n = n * -1.0; }
-    n = normalize(n) * nl;
-    mb.tri(mb.vert(a, n, col), mb.vert(b, n, col), mb.vert(c, n, col));
+    n = normalize(n);
+    mb.tri(mb.vert(a, lit_normal(n, nl, a.y - C.y, col), col), mb.vert(b, lit_normal(n, nl, b.y - C.y, col), col), mb.vert(c, lit_normal(n, nl, c.y - C.y, col), col));
 }
 // a box in the frame, u0..u1 by v0..v1, y0 to y1: its four sides and its top
 void box(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0, double y1, Col c, Col top, double nl = 1) {
@@ -97,12 +116,12 @@ Wall wall_out(double u0, double v0, double u1, double v1, double ou, double ov) 
 void rect(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, Col c, double nl = 1) {
     face(mb, w.W(s0, y0, d), w.W(s1, y0, d), w.W(s1, y1, d), w.W(s0, y1, d), c, w.n, nl);
 }
-// a block standing out of the wall from d0 to d1: its front, ends, top and (if `under`) its underside
-void block(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d0, double d1, Col c, bool under = true, double nl = 1) {
+// a block standing out of the wall from d0 to d1: its front, ends, top and (if `under`) its underside; `topLit`: its top in the light the rest is in
+void block(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d0, double d1, Col c, bool under = true, double nl = 1, bool topLit = true) {
     rect(mb, w, s0, s1, y0, y1, d1, c, nl);
     face(mb, w.W(s0, y0, d0), w.W(s0, y0, d1), w.W(s0, y1, d1), w.W(s0, y1, d0), scale(c, 0.86), w.t * -1.0, nl);
     face(mb, w.W(s1, y0, d0), w.W(s1, y0, d1), w.W(s1, y1, d1), w.W(s1, y1, d0), scale(c, 0.86), w.t, nl);
-    face(mb, w.W(s0, y1, d0), w.W(s1, y1, d0), w.W(s1, y1, d1), w.W(s0, y1, d1), scale(c, 1.04), UP, nl);
+    face(mb, w.W(s0, y1, d0), w.W(s1, y1, d0), w.W(s1, y1, d1), w.W(s0, y1, d1), topLit ? scale(c, 1.04) : solid(scale(c, 1.04)), UP, topLit ? nl : 1);
     if (under) face(mb, w.W(s0, y0, d0), w.W(s1, y0, d0), w.W(s1, y0, d1), w.W(s0, y0, d1), scale(c, 0.66), UP * -1.0, nl);
 }
 // a triangle in the wall's plane (a gable's face), d out of it
@@ -715,6 +734,21 @@ const Col PSTONE = K(0.76, 0.74, 0.68), PTC = K(0.20, 0.19, 0.18), PIRON = K(0.1
           PALU = K(0.80, 0.81, 0.82), PTAR = K(0.25, 0.25, 0.24), PMESH = K(0.34, 0.35, 0.36);
 int PSEQ = 0;
 
+// ---- the floodlights ----
+// One rule for every wall, from the photographs (docs/DATA.md): the lamps stand on the roof decks, and a wall is lit by the lamps at its own foot and by no
+// others. The light is strongest at the deck, falls by the same share in every metre, and begins again at the next setback. A wall with no lamps at its
+// foot is dark: so are the wings on all four sides up to the 11th floor, their first deck.
+// SPREAD: in so many metres the light falls to 1 / e, that is to a half in 15 m. [Measured on the photographs of about 1930, storey by storey over the decks at the
+// 11th and the 22nd floor: 89, 80, 67, 54, 47, 37, 30 per cent of what it is at the deck, and 20 ten storeys up.] SPREAD_RECESS: in the recesses between the wings,
+// where the lamps stood farther from the wall, on the shops' roof, it carries higher [ESTIMATED: the south one's wall is still lit at the 21st floor].
+const double SPREAD = 21, SPREAD_RECESS = 45;
+// What there is at the deck, of the most a floodlit face can show: a little less, so that a lit office is told from the stone round it [by eye]
+const double DECK = 0.9;
+// The recess on Walton Place is lit as the one on the south is, so that both long sides are lit alike [ASSUMED for 1950: it is dark up to the 18th floor in
+// photographs of about 1930 and of 1939, and none of a later year was found]. false: dark, as they have it.
+const bool WALTON_RECESS_LIT = true;
+void deck_light(double y0, double y1, double spread = SPREAD) { lit_clear(); lit_band(y0, y1, m_exp(-(y1 - y0) / spread), true); DECK_LIGHT = DECK; }
+
 // Bays along a face: their widths and how many windows each has (a pair, or one in a narrower end bay)
 struct Bays { double w[12]; int win[12]; int n; };
 Bays bays(int n, double w) { Bays b; b.n = n; for (int i = 0; i < n; i++) { b.w[i] = w; b.win[i] = 2; } return b; }
@@ -727,11 +761,13 @@ Bays bays_end(int n, double w, double end, bool first, bool last) {
 // A face of the office storeys (the nomination): its bays from s = 0, standing out and set back REC by turns (the first
 // standing out unless `in0`); a bay standing out framed by continuous piers of limestone, its two windows parted by a
 // mullion, its spandrels smooth stone; a bay set back narrowly framed, its spandrels dark terra cotta with a flat pattern of
-// papyrus. Storeys from y0, n of FH; `lit`: its stone floodlit from the roof deck below it. Far off, each bay a wall with a pane
-// of glass to every three storeys.
-void pface(MeshBuilder& mb, const Wall& w, const Bays& b, double y0, int n, bool lit, bool in0 = false, double share = 0.24) {
+// papyrus. Storeys from y0, n of FH; `lit`: its stone in the floodlight of the band that is set (deck_light). Far off, each bay a wall with a pane
+// of glass to every three storeys. `first`: the rooms of so many storeys at its foot are numbered apart (their number says which are lit and how
+// dark their glass is), as they were while those storeys were a face by themselves: so the glass is by day what it was.
+void pface(MeshBuilder& mb, const Wall& w, const Bays& b, double y0, int n, bool lit, int first = 0, double share = 0.24, bool in0 = false) {
     if (n <= 0) return;
-    const int id = PSEQ++;
+    const int id = PSEQ++; if (first) PSEQ++;
+    auto room = [&](int i, int j) { return first && j >= first ? office(id + 1, i, j - first, share) : office(id, i, j, share); };
     const double y1 = y0 + n * FH, nl = lit ? FL : 1;
     const Col st = lit ? flood(PSTONE) : PSTONE, tc = lit ? flood(PTC) : PTC;
     // the bays standing out are wider than the set-back ones, the dark channels narrow (the photographs) [estimated: 1.2 and 0.8
@@ -758,7 +794,7 @@ void pface(MeshBuilder& mb, const Wall& w, const Bays& b, double y0, int n, bool
             const double m = (a + e) / 2, hp = b.win[k] == 2 ? (out ? 1.62 : 1.72) : 0.68;
             for (int j = 0; j < n; j += 3) {
                 const int q = j + 2 < n ? j + 2 : n - 1;
-                rect(mb, w, m - hp, m + hp, y0 + j * FH + 0.8, y0 + (q + 1) * FH - 0.5, d + 0.03, office(id, k, j, share));
+                rect(mb, w, m - hp, m + hp, y0 + j * FH + 0.8, y0 + (q + 1) * FH - 0.5, d + 0.03, room(k, j));
             }
             continue;
         }
@@ -780,7 +816,7 @@ void pface(MeshBuilder& mb, const Wall& w, const Bays& b, double y0, int n, bool
             for (int j = 0; j < n; j++) {
                 const double f = y0 + j * FH, g0 = f + 0.85, g1 = f + 3.0;
                 rect(mb, w, l0, l1, yb, g0, dl + 0.12, sp, nl);
-                if (!out && g0 - yb > 1.0) {                                 // the papyrus: stems up the terra cotta, their heads fanning out
+                if (!out && g0 - yb > 1.0 && !(first && j == first)) {       // the papyrus: stems up the terra cotta, their heads fanning out (none where the face was in two, as it was)
                     for (int r = 0; r < 3; r++) {                            // under a band, standing out a little (the nomination)
                         const double x = l0 + (l1 - l0) * (r + 0.5) / 3, yh = g0 - 0.42;
                         rect(mb, w, x - 0.05, x + 0.05, yb + 0.15, yh, dl + 0.15, scale(tc, 1.55), nl);
@@ -788,7 +824,7 @@ void pface(MeshBuilder& mb, const Wall& w, const Bays& b, double y0, int n, bool
                     }
                     rect(mb, w, l0 + 0.05, l1 - 0.05, g0 - 0.18, g0 - 0.1, dl + 0.15, scale(tc, 1.4), nl);
                 }
-                rect(mb, w, l0, l1, g0, g1, dl, office(id, k * 2 + li, j, share));
+                rect(mb, w, l0, l1, g0, g1, dl, room(k * 2 + li, j));
                 rect(mb, w, l0, l1, (g0 + g1) / 2 - 0.03, (g0 + g1) / 2 + 0.03, dl + 0.03, solid(scale(PIRON, 1.0)));
                 yb = g1;
             }
@@ -808,11 +844,11 @@ void projectors(MeshBuilder& mb, const Wall& w, double y, double out, double pit
         block(mb, w, x - 0.18, x + 0.18, y + 0.12, y + 0.55, out - 0.2, out + 0.12, hs, false);
     }
 }
-// a parapet on a setback's edge: the face carried up h over the roof at y, a coping on it
-void pparapet(MeshBuilder& mb, const Wall& w, double y, double h, bool lit) {
+// a parapet on a setback's edge: the face carried up h over the roof at y, a coping on it (`lit`: in the light that climbs the face; `topLit`: the coping's top too)
+void pparapet(MeshBuilder& mb, const Wall& w, double y, double h, bool lit, bool topLit = true) {
     const double nl = lit ? FL : 1; const Col st = lit ? flood(PSTONE) : PSTONE;
     rect(mb, w, 0, w.len, y, y + h - 0.2, 0, st, nl);
-    block(mb, w, -0.05, w.len + 0.05, y + h - 0.2, y + h, -0.35, 0.08, scale(st, 1.04), CLOSE, nl);
+    block(mb, w, -0.05, w.len + 0.05, y + h - 0.2, y + h, -0.35, 0.08, scale(st, 1.04), CLOSE, nl, topLit);
     if (CLOSE) rect(mb, w, 0, w.len, y, y + h - 0.2, -0.35, scale(st, 0.8), nl);
 }
 // a wing's or the core's block between two setbacks: the four faces given, the roof, the parapets on the faces whose tops are
@@ -885,33 +921,35 @@ void palmolive(MeshBuilder& mb) {
         // the west wing
         const Wall wW = wall_out(W0, N0, W0, SWG, -1, 0), wN = wall_out(W0, N0, WI, N0, 0, -1), wS = wall_out(W0, SWG, WI, SWG, 0, 1);
         const Wall wRn = wall_out(WI, N0, WI, NC, 1, 0), wRs = wall_out(WI, SC, WI, SWG, 1, 0);
+        deck_light(B2, F22, SPREAD_RECESS);                                  // (the faces round the two recesses; the wings' others are dark)
         pface(mb, wW, bays(5, BN), B2, nA, false);
         pface(mb, wN, bays(3, BW), B2, nA, false);
-        pface(mb, wS, bays(3, BW), B2, 3, true); pface(mb, wS, bays(3, BW), B2 + 3 * FH, nA - 3, false);
-        pface(mb, wRn, bays(1, BN), B2, 3, true); pface(mb, wRn, bays(1, BN), B2 + 3 * FH, nA - 3, false);
-        pface(mb, wRs, bays(1, BN), B2, 3, true); pface(mb, wRs, bays(1, BN), B2 + 3 * FH, nA - 3, false);
+        pface(mb, wS, bays(3, BW), B2, nA, false, 3);
+        pface(mb, wRn, bays(1, BN), B2, nA, WALTON_RECESS_LIT, 3);
+        pface(mb, wRs, bays(1, BN), B2, nA, true, 3);
         // the east wing
         const Wall eE1 = wall_out(EO, N0, EO, NC, 1, 0), eE2 = wall_out(EO, SC, EO, SWG, 1, 0);
         const Wall eN = wall_out(EI, N0, EO, N0, 0, -1), eS = wall_out(EI, SWG, EO, SWG, 0, 1);
         const Wall eRn = wall_out(EI, N0, EI, NC, -1, 0), eRs = wall_out(EI, SC, EI, SWG, -1, 0);
-        pface(mb, eE1, bays(1, BN), B2, 3, true); pface(mb, eE1, bays(1, BN), B2 + 3 * FH, nA - 3, false);
-        pface(mb, eE2, bays(1, BN), B2, 3, true); pface(mb, eE2, bays(1, BN), B2 + 3 * FH, nA - 3, false);
+        pface(mb, eE1, bays(1, BN), B2, nA, false, 3);
+        pface(mb, eE2, bays(1, BN), B2, nA, false, 3);
         pface(mb, eN, bays(3, BW), B2, nA, false);
-        pface(mb, eS, bays(3, BW), B2, 3, true); pface(mb, eS, bays(3, BW), B2 + 3 * FH, nA - 3, false);
-        pface(mb, eRn, bays(1, BN), B2, 3, true); pface(mb, eRn, bays(1, BN), B2 + 3 * FH, nA - 3, false);
-        pface(mb, eRs, bays(1, BN), B2, 3, true); pface(mb, eRs, bays(1, BN), B2 + 3 * FH, nA - 3, false);
+        pface(mb, eS, bays(3, BW), B2, nA, false, 3);
+        pface(mb, eRn, bays(1, BN), B2, nA, WALTON_RECESS_LIT, 3);
+        pface(mb, eRs, bays(1, BN), B2, nA, true, 3);
         // the core's middle five bays, to the 21st floor: set back one bay from Walton Place and from the south
         const Wall cN = wall_out(WI, NC, EI, NC, 0, -1), cS = wall_out(WI, SC, EI, SC, 0, 1);
-        pface(mb, cN, bays(5, BC), B2, 3, true); pface(mb, cN, bays(5, BC), B2 + 3 * FH, nA + nB + nC - 3, false);
-        pface(mb, cS, bays(5, BC), B2, 3, true); pface(mb, cS, bays(5, BC), B2 + 3 * FH, nA + nB + nC - 3, false);
+        pface(mb, cN, bays(5, BC), B2, nA + nB + nC, WALTON_RECESS_LIT, 3);
+        pface(mb, cS, bays(5, BC), B2, nA + nB + nC, true, 3);
         projectors(mb, cN, B2, 1.4, 2.7); projectors(mb, cS, B2, 1.4, 2.7); projectors(mb, wS, B2, 1.2, 2.9); projectors(mb, eS, B2, 1.2, 2.9);
         // the east bay over the shops, its middle three bays to the 17th floor
         const Wall pE = wall_out(PU, NC, PU, SC, 1, 0), pN = wall_out(EO, NC, PU, NC, 0, -1), pS = wall_out(EO, SC, PU, SC, 0, 1);
         const Wall pN2 = wall_out(EO - 1.6, NC, EO, NC, 0, -1), pS2 = wall_out(EO - 1.6, SC, EO, SC, 0, 1);
-        pface(mb, pE, bays(3, BN), B2, 3, true); pface(mb, pE, bays(3, BN), B2 + 3 * FH, nA + nB - 3, false);
+        pface(mb, pE, bays(3, BN), B2, nA + nB, false, 3);
         Bays one = bays(1, PU - EO); one.win[0] = 2;
         pface(mb, pN, one, B2, nA + nB, false); pface(mb, pS, one, B2, nA + nB, false);
         Bays tiny = bays(1, 1.6); tiny.win[0] = 1;
+        deck_light(F11, F18 + 0.9);
         pface(mb, pN2, tiny, F11, nB, true); pface(mb, pS2, tiny, F11, nB, true);
         flat(mb, EO - 1.6, NC, PU, SC, F18, PTAR);
         pparapet(mb, pE, F18, 0.9, false); pparapet(mb, wall_out(EO - 1.6, NC, PU, NC, 0, -1), F18, 0.9, false); pparapet(mb, wall_out(EO - 1.6, SC, PU, SC, 0, 1), F18, 0.9, false);
@@ -942,11 +980,12 @@ void palmolive(MeshBuilder& mb) {
         Bays e1 = bays(1, NC - v0); e1.win[0] = 1;
         const Face fs[10] = {{wW, bW, false}, {wN, bNw, false}, {wS, bNw, false}, {wRn, r1, false}, {wRs, r1, false},
                              {eE1, e1, false}, {eE2, e1, false}, {eN, bNe, false}, {eS, bNe, false}, {eRn, r1, false}};
-        for (int i = 0; i < 10; i++) { pface(mb, fs[i].w, fs[i].b, F11, 3, true); pface(mb, fs[i].w, fs[i].b, F11 + 3 * FH, nB - 3, false); if (i < 3 || (i > 4 && i < 9)) projectors(mb, fs[i].w, F11, 0.75, 2.9); }
-        pface(mb, eRs, r1, F11, 3, true); pface(mb, eRs, r1, F11 + 3 * FH, nB - 3, false);
+        deck_light(F11, F18 + 0.9);
+        for (int i = 0; i < 10; i++) { pface(mb, fs[i].w, fs[i].b, F11, nB, true, 3); if (i < 3 || (i > 4 && i < 9)) projectors(mb, fs[i].w, F11, 0.75, 2.9); }
+        pface(mb, eRs, r1, F11, nB, true, 3);
         flat(mb, u0, v0, WI, v1, F18, PTAR); flat(mb, EI, v0, u1, v1, F18, PTAR);
-        pparapet(mb, wW, F18, 0.9, false); pparapet(mb, wN, F18, 0.9, false); pparapet(mb, wS, F18, 0.9, false);
-        pparapet(mb, eN, F18, 0.9, false); pparapet(mb, eS, F18, 0.9, false); pparapet(mb, eE1, F18, 0.9, false); pparapet(mb, eE2, F18, 0.9, false);
+        const Wall* top[7] = {&wW, &wN, &wS, &eN, &eS, &eE1, &eE2};
+        for (int i = 0; i < 7; i++) pparapet(mb, *top[i], F18, 0.9, true, false);
     }
     // ---- floors 18 to 21: the wings two and a half bays deep and three wide, standing out only a little from the core ----
     {
@@ -957,12 +996,13 @@ void palmolive(MeshBuilder& mb) {
         Bays bNw; bNw.n = 3; bNw.w[0] = WI - u0 - 2 * 5.55; bNw.win[0] = 1; bNw.w[1] = bNw.w[2] = 5.55; bNw.win[1] = bNw.win[2] = 2;
         Bays bNe = bNw; bNe.w[0] = 5.55; bNe.w[2] = bNw.w[0]; bNe.win[0] = 2; bNe.win[2] = 1;
         const Face fs[6] = {{wW, bE, false}, {wN, bNw, false}, {wS, bNw, false}, {eE, bE, false}, {eN, bNe, false}, {eS, bNe, false}};
-        for (int i = 0; i < 6; i++) { pface(mb, fs[i].w, fs[i].b, F18, 3, true); pface(mb, fs[i].w, fs[i].b, F18 + 3 * FH, nC - 3, false); projectors(mb, fs[i].w, F18, 0.8, 2.9); }
+        deck_light(F18, F22 + 0.9);
+        for (int i = 0; i < 6; i++) { pface(mb, fs[i].w, fs[i].b, F18, nC, true, 3); projectors(mb, fs[i].w, F18, 0.8, 2.9); }
         // the small returns where the wings meet the core's faces
         for (int e = 0; e < 2; e++) {
             const double vv = e ? SC : NC, vw = e ? v1 : v0;
-            rect(mb, wall_out(WI, vw, WI, vv, 1, 0), 0, 0.6, F18, F22, 0, PSTONE);
-            rect(mb, wall_out(EI, vw, EI, vv, -1, 0), 0, 0.6, F18, F22, 0, PSTONE);
+            rect(mb, wall_out(WI, vw, WI, vv, 1, 0), 0, 0.6, F18, F22, 0, flood(PSTONE), FL);
+            rect(mb, wall_out(EI, vw, EI, vv, -1, 0), 0, 0.6, F18, F22, 0, flood(PSTONE), FL);
         }
         flat(mb, u0, v0, WI, v1, F22, PTAR); flat(mb, EI, v0, u1, v1, F22, PTAR);
         flat(mb, WI, NC, EI, NC + 0.9, F22, PTAR); flat(mb, WI, SC - 0.9, EI, SC, F22, PTAR);
@@ -976,7 +1016,8 @@ void palmolive(MeshBuilder& mb) {
         const Wall cS1 = wall_out(CW0, SC, WI, SC, 0, 1), cS2 = wall_out(WI, sd, EI, sd, 0, 1), cS3 = wall_out(EI, SC, CE0, SC, 0, 1);
         const Bays b3 = bays(3, BN), b1 = bays(1, BW), b5 = bays(5, BC);
         const Face fs[8] = {{cW, b3, false}, {cE, b3, false}, {cN1, b1, false}, {cN2, b5, false}, {cN3, b1, false}, {cS1, b1, false}, {cS2, b5, false}, {cS3, b1, false}};
-        for (int i = 0; i < 8; i++) pface(mb, fs[i].w, fs[i].b, F22, nD, true, false, 0.2);
+        deck_light(F22, F35 + 1.0);
+        for (int i = 0; i < 8; i++) pface(mb, fs[i].w, fs[i].b, F22, nD, true, 0, 0.2);
         projectors(mb, cW, F22, 2.5, 2.6); projectors(mb, cE, F22, 2.5, 2.6);
         for (int e = 0; e < 2; e++) {                                       // the returns into the deeper middle
             const double vv = e ? SC : NC, vw = e ? sd : nd;
@@ -997,7 +1038,8 @@ void palmolive(MeshBuilder& mb) {
         Bays b1 = bays(1, WI - u0); b1.win[0] = 1;
         const Bays b3 = bays(3, (v1 - v0) / 3), b5 = bays(5, BC);
         const Face fs[8] = {{cW, b3, false}, {cE, b3, false}, {cN1, b1, false}, {cN2, b5, false}, {cN3, b1, false}, {cS1, b1, false}, {cS2, b5, false}, {cS3, b1, false}};
-        for (int i = 0; i < 8; i++) pface(mb, fs[i].w, fs[i].b, F35, nE, true, false, 0.2);
+        deck_light(F35, F37 + 1.1);
+        for (int i = 0; i < 8; i++) pface(mb, fs[i].w, fs[i].b, F35, nE, true, 0, 0.2);
         projectors(mb, cW, F35, 1.2, 2.4); projectors(mb, cE, F35, 1.2, 2.4);
         for (int e = 0; e < 2; e++) {
             const double vv = e ? v1 : v0, vw = e ? sd : nd;
@@ -1007,8 +1049,9 @@ void palmolive(MeshBuilder& mb) {
         flat(mb, u0, v0, u1, v1, F37, PTAR);
         for (int i = 0; i < 8; i++) pparapet(mb, fs[i].w, F37, 1.1, true);
     }
-    // ---- the 37th floor: the penthouse, its corners cut off, a simple cornice under a parapet; floodlit ----
+    // ---- the 37th floor: the penthouse, its corners cut off, a simple cornice under a parapet; floodlit up to the cornice, the parapet over it in its shade ----
     {
+        deck_light(F37, R37 + 1.2);
         const double hu = 10.5, hv = 6.8, ch = 2.2;
         const double pu[9] = {AU - hu + ch, AU + hu - ch, AU + hu, AU + hu, AU + hu - ch, AU - hu + ch, AU - hu, AU - hu, AU - hu + ch};
         const double pv[9] = {AV - hv, AV - hv, AV - hv + ch, AV + hv - ch, AV + hv, AV + hv, AV + hv - ch, AV - hv + ch, AV - hv};
@@ -1020,22 +1063,25 @@ void palmolive(MeshBuilder& mb) {
             const Cols cl = cols_at(cs, nw, nw == 1 ? 1.2 : 1.9);
             strips(mb, w, 0, L, F37, 1, R37 - F37, cl, 0.5, 3.6, 0.3, flood(PSTONE), flood(scale(PSTONE, 0.95)), 700 + k, 0.35, 0, FL);
             block(mb, w, -0.1, L + 0.1, R37 - 0.6, R37 - 0.2, 0, 0.25, flood(scale(PSTONE, 1.05)), true, FL);
+            DECK_LIGHT = 0.3 * DECK;                                       // over the cornice, in its shade
             rect(mb, w, 0, L, R37 - 0.2, R37 + 1.0, 0, flood(PSTONE), FL);
             block(mb, w, -0.05, L + 0.05, R37 + 1.0, R37 + 1.2, -0.3, 0.06, flood(scale(PSTONE, 1.05)), CLOSE, FL);
+            DECK_LIGHT = DECK;
         }
         for (int k = 0; k < 8; k++) tri(mb, P(AU, AV, R37), P(pu[k], pv[k], R37), P(pu[k + 1], pv[k + 1], R37), PTAR, UP);
     }
-    // ---- the machinery penthouse: limestone, louvred, the mast's base ----
+    // ---- the machinery penthouse: limestone, louvred, the mast's base; dark between the lit floor under it and the lit mast (the photographs) ----
     {
+        lit_clear();
         const double hu = 5.6, hv = 4.4, ch = 1.2;
         const double pu[9] = {AU - hu + ch, AU + hu - ch, AU + hu, AU + hu, AU + hu - ch, AU - hu + ch, AU - hu, AU - hu, AU - hu + ch};
         const double pv[9] = {AV - hv, AV - hv, AV - hv + ch, AV + hv - ch, AV + hv, AV + hv, AV + hv - ch, AV - hv + ch, AV - hv};
         for (int k = 0; k < 8; k++) {
             const double mu = (pu[k] + pu[k + 1]) / 2 - AU, mv = (pv[k] + pv[k + 1]) / 2 - AV;
             const Wall w = wall_out(pu[k], pv[k], pu[k + 1], pv[k + 1], mu, mv);
-            rect(mb, w, 0, w.len, R37, MECH, 0, flood(PSTONE), FL);
+            rect(mb, w, 0, w.len, R37, MECH, 0, PSTONE, FL);
             if (CLOSE && k % 2 == 0) for (int i = 0; i < 2; i++) { const double x = w.len * (i + 1) / 3; rect(mb, w, x - 0.7, x + 0.7, R37 + 1.6, MECH - 1.2, 0.03, K(0.30, 0.30, 0.30)); }
-            block(mb, w, -0.05, w.len + 0.05, MECH - 0.45, MECH, 0, 0.18, flood(scale(PSTONE, 1.05)), true, FL);
+            block(mb, w, -0.05, w.len + 0.05, MECH - 0.45, MECH, 0, 0.18, scale(PSTONE, 1.05), true, FL);
         }
         for (int k = 0; k < 8; k++) tri(mb, P(AU, AV, MECH), P(pu[k], pv[k], MECH), P(pu[k + 1], pv[k + 1], MECH), PTAR, UP);
     }
