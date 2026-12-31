@@ -2274,6 +2274,13 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
     for (int i = 0; i < nc; i++) { double c = cut[i]; if (c > a + 1 && c < end - 1) { build_track_range(mb, rd, anchor, a, c, latf, seed); a = c; } }
     build_track_range(mb, rd, anchor, a, end, latf, seed);
 }
+// Where the line's own steel, or that of the line seen from it, goes over the C&NW's bank (cnw_bank.h, BankOver): over_bridge draws what carries the tracks there, and what is laid along the rest of the steel leaves it out
+static BankOver OVER_OWN = {0, 0}, OVER_OTHER = {0, 0};
+template <class F> static void but_over(double s0, double s1, F lay) {
+    if (OVER_OWN.b <= s0 || OVER_OWN.a >= s1) { lay(s0, s1); return; }
+    if (OVER_OWN.a > s0) lay(s0, OVER_OWN.a);
+    if (OVER_OWN.b < s1) lay(OVER_OWN.b, s1);
+}
 static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed) {
     double lat = 0, sm = (s0 + s1) / 2;
     if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, sm) >= TRACK_ABSENT) return;
@@ -2319,7 +2326,7 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
     // bridge deck under this track
     Col steel = rgb(0.20, 0.21, 0.22), steelLo = rgb(0.14, 0.15, 0.16);
     ProfPt deck[] = {{-1.9, -1.9, steelLo}, {-1.9, -RAIL_H - TIE_H, steel}, {1.9, -RAIL_H - TIE_H, steel}, {1.9, -1.9, steelLo}};
-    sweep(mb, rd, anchor, s0, s1, step, lat, deck, 4, false, 0.05, 2);
+    but_over(s0, s1, [&](double a, double b) { sweep(mb, rd, anchor, a, b, step, lat, deck, 4, false, 0.05, 2); });
     // rails
     Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16);
     for (int side = -1; side <= 1; side += 2) {
@@ -4818,6 +4825,7 @@ static double cut_ground_n(const RoadCut* cuts, int n, double x, double z, doubl
 }
 static void post(MeshBuilder& mb, V3 base, double h, double w, Col c);
 static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c);
+static void tbox(MeshBuilder& mb, V3 c, V3 t, V3 r, double ht, double hr, double y0, double y1, Col col);
 // The glow round a lit lamp after dark: one soft round face, brightest at the bulb, which is turned to the eye as it is drawn
 // (gfx.h, halo). kind and axis: a bare globe glows all round (HALO_BARE); a bulb under a shade, a cap or a canopy shows no
 // glow from above it (HALO_SHADE, shining down); a lit face on a wall none from beside or behind it (HALO_BEAM, out from the
@@ -6075,6 +6083,38 @@ static double lat_third(const RouteData& rd, double s) {
     Frame f = route_frame(rd, s);
     return track_within(f.p + f.r * (lat + (THIRD_K < 0 ? 1.02 : -1.02)), 1.75, THIRD_K + 1, false, 0.5) ? TRACK_ABSENT : lat;
 }
+// The 'L' over the C&NW's bank (cnw_bank.h, BankOver): one bridge under its two tracks, from bent to bent, curved as they are. Its floor is 0.95 m from the rail to its underside, which leaves 4.95 m over the rails below, and its girders stand up
+// beside the tracks. The form is the usual one where the height is short [ASSUMED]; the heights are today's. On the cross girder of the bent at either end a beam as deep as the ordinary girders that end there. `plain`: as it is seen from far off.
+static void over_bridge(MeshBuilder& mb, const RouteData& rd, const BankOver& O, V3 anchor, bool plain) {
+    const Col steel = rgb(0.25, 0.20, 0.16), lit = scale(steel, 1.3), under = scale(steel, 0.65); const V3 up = {0, 1, 0};
+    const double HI = 1.30, LO = -0.95, EDGE = 2.35, HALF = plain ? 0.0 : 0.15, FLOOR = -RAIL_H - TIE_H - 0.06; const int n = plain ? 4 : 10;
+    struct At { V3 p, r, t; double l; }; auto at = [&](double u) { const double s = O.a + (O.b - O.a) * u; const Frame f = route_frame(rd, s); return At{f.p - anchor, level(f.r), level(f.t), route_southbound(rd, s)}; };
+    auto P = [&](const At& a, int side, double in, double y) { return a.p + a.r * (side > 0 ? EDGE - in : a.l - EDGE + in) + up * y; };      // (in: from the girder's middle inwards)
+    for (int j = 0; j < n; j++) {
+        const At a = at((double)j / n), b = at((double)(j + 1) / n);
+        face4(mb, P(a, -1, 0, FLOOR), P(a, 1, 0, FLOOR), P(b, 1, 0, FLOOR), P(b, -1, 0, FLOOR), up, steel); face4(mb, P(a, -1, 0, LO + 0.15), P(a, 1, 0, LO + 0.15), P(b, 1, 0, LO + 0.15), P(b, -1, 0, LO + 0.15), up * -1.0, under);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            if (plain) { mb.quad(P(a, sd, 0, LO), P(b, sd, 0, LO), P(b, sd, 0, HI), P(a, sd, 0, HI), steel, false, true); continue; }
+            for (int q = -1; q <= 1; q += 2) face4(mb, P(a, sd, HALF * q, q > 0 ? FLOOR : LO), P(b, sd, HALF * q, q > 0 ? FLOOR : LO), P(b, sd, HALF * q, HI), P(a, sd, HALF * q, HI), a.r * (double)(-sd * q), steel);
+            face4(mb, P(a, sd, -HALF, HI), P(a, sd, HALF, HI), P(b, sd, HALF, HI), P(b, sd, -HALF, HI), up, lit); face4(mb, P(a, sd, -HALF, LO), P(a, sd, HALF, LO), P(b, sd, HALF, LO), P(b, sd, -HALF, LO), up * -1.0, under);
+        }
+    }
+    if (!plain) {
+        const int m = 2 * n; for (int j = 1; j < m; j++) {      // the floor's beams, and the girders' stiffeners at them
+            const At c = at((double)j / m); const V3 w = c.t * 0.13;
+            face4(mb, P(c, -1, HALF, LO) - w, P(c, 1, HALF, LO) - w, P(c, 1, HALF, LO) + w, P(c, -1, HALF, LO) + w, up * -1.0, scale(under, 0.85));
+            for (int q = -1; q <= 1; q += 2) face4(mb, P(c, -1, HALF, LO) + w * (double)q, P(c, 1, HALF, LO) + w * (double)q, P(c, 1, HALF, LO + 0.15) + w * (double)q, P(c, -1, HALF, LO + 0.15) + w * (double)q, c.t * (double)q, under);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                const V3 v = c.t * 0.05; const double x0 = -HALF, x1 = -HALF - 0.12; face4(mb, P(c, sd, x1, LO) - v, P(c, sd, x1, LO) + v, P(c, sd, x1, HI) + v, P(c, sd, x1, HI) - v, c.r * (double)sd, lit);
+                for (int q = -1; q <= 1; q += 2) face4(mb, P(c, sd, x0, LO) + v * (double)q, P(c, sd, x1, LO) + v * (double)q, P(c, sd, x1, HI) + v * (double)q, P(c, sd, x0, HI) + v * (double)q, c.t * (double)q, steel);
+            }
+        }
+    }
+    for (int e = 0; e < 2; e++) {
+        const At c = at(e); const double hw = -c.l / 2 + EDGE; tbox(mb, c.p + c.r * (c.l / 2), c.t, c.r, 0.16, hw, c.p.y - 2.0, c.p.y + FLOOR - 0.01, steel);
+        for (int sd = -1; sd <= 1; sd += 2) tbox(mb, P(c, sd, 0, 0), c.t, c.r, 0.24, HALF + 0.14, c.p.y - 2.0, c.p.y + HI + 0.05, steel);
+    }
+}
 // The outside girders of an ordinary bridge stand above the rails: none where a side track crosses their line.
 static double lat_girder_r(const RouteData& rd, double s) { Frame f = route_frame(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * 2.3, 2.0, -1, true, 0.5) ? TRACK_ABSENT : 0; }
 // (Where the track beside ours ends or begins at once, as at Tower 18, the girder outside it ends with it and the one
@@ -6617,11 +6657,12 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             Col gc = pass == 2 ? lgirder : girder;
             ProfPt g[] = {{x - 0.13, -2.0, gc}, {x - 0.13, top, gc}, {x - 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, gc}, {x + 0.13, -2.0, gc}};
             const double st = track_step(rd, s0, s1);
-            sweep(mb, rd, anchor, s0, s1, st, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, st, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, st, 0, g + 4, 2, false, 0, 2);
+            but_over(s0, s1, [&](double a, double b) { sweep(mb, rd, anchor, a, b, st, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, a, b, st, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, a, b, st, 0, g + 4, 2, false, 0, 2); });
         }
     }
     SWEEP_SPANS = 0;
     SWEEP_LAT = nullptr;
+    if (OVER_OWN.b > 0 && (OVER_OWN.a + OVER_OWN.b) / 2 > s0 && (OVER_OWN.a + OVER_OWN.b) / 2 <= s1) over_bridge(mb, rd, OVER_OWN, anchor, false);
     for (int i = 0; i < rd.nspans; i++) {
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE) continue;
@@ -6675,6 +6716,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 { bool own = false;                                                // a junction's own bents carry our track here (tools/tower18.py)
                   for (int z = 0; z < NJUNCTION_ZONES; z++) if (line_on_main(s) && s > JUNCTION_ZONES[z][0] && s < JUNCTION_ZONES[z][1]) own = true;
                   if (own) continue; }
+                if (s > OVER_OWN.a + 1 && s < OVER_OWN.b - 1) continue;            // (the C&NW's tracks)
                 const bool truss = sw > 0 && m_abs(s - sw) < 19.0;                 // the truss spans the water: no bents there
                 // On a line's own structure no column stands in the roadway of a street it crosses: the bent is moved to the nearest place, up to 12 m along, where none does (on the main line they stand every 50 ft, whatever is under them)
                 if (AREAS && !line_on_main(s) && !street_run(s)) {
@@ -7591,7 +7633,7 @@ static void bank_bridge(MeshBuilder& mb, const World& world, const BankSpan& S, 
     const double gt = 0.32, gb = -S.under - 0.10;
     for (int sd = 0; sd < 2; sd++) {
         const double l = sd ? e : w, a = face(0, l) - (plain ? 0 : SEAT), b = face(1, l) + (plain ? 0 : SEAT), sg = sd ? 1 : -1; const V3 out = r * sg;
-        if (plain) { face4(mb, P(l, a, gb), P(l, b, gb), P(l, b, gt), P(l, a, gt), out, steel); face4(mb, P(l, a, gb), P(l, b, gb), P(l, b, gt), P(l, a, gt), out * -1.0, steel); continue; }
+        if (plain) { mb.quad(P(l, a, gb), P(l, b, gb), P(l, b, gt), P(l, a, gt), steel, false, true); continue; }
         auto slab = [&](double y0, double y1, double h) {      // a flange: its top and underside, its two edges
             face4(mb, P(l - h, a, y1), P(l + h, a, y1), P(l + h, b, y1), P(l - h, b, y1), up, lit); face4(mb, P(l - h, a, y0), P(l + h, a, y0), P(l + h, b, y0), P(l - h, b, y0), up * -1.0, under);
             for (int q = -1; q <= 1; q += 2) face4(mb, P(l + h * q, a, y0), P(l + h * q, b, y0), P(l + h * q, b, y1), P(l + h * q, a, y1), r * (double)q, steel);
@@ -7623,7 +7665,7 @@ static void bank_bridge(MeshBuilder& mb, const World& world, const BankSpan& S, 
             face4(mb, Q(a, -h, ct), Q(b, -h, ct), Q(b, h, ct), Q(a, h, ct), up, cap); continue;
         }
         const double a = R.from - 0.35, b = R.to + 0.35, h = 0.19;
-        if (plain) { for (int i = 0; i < R.n; i++) { const double l = R.from + (R.to - R.from) * i / (R.n - 1); for (int q = -1; q <= 1; q += 2) face4(mb, Q(l - 0.2, 0, road - 0.3), Q(l + 0.2, 0, road - 0.3), Q(l + 0.2, 0, ct), Q(l - 0.2, 0, ct), nn * (double)q, steel); } continue; }
+        if (plain) { for (int i = 0; i < R.n; i++) { const double l = R.from + (R.to - R.from) * i / (R.n - 1); mb.quad(Q(l - 0.2, 0, road - 0.3), Q(l + 0.2, 0, road - 0.3), Q(l + 0.2, 0, ct), Q(l - 0.2, 0, ct), steel, false, true); } continue; }
         face4(mb, Q(a, -h, cb), Q(b, -h, cb), Q(b, h, cb), Q(a, h, cb), up * -1.0, under);
         for (int q = -1; q <= 1; q += 2) { face4(mb, Q(a, h * q, cb), Q(b, h * q, cb), Q(b, h * q, ct), Q(a, h * q, ct), nn * (double)q, steel); const double l = q > 0 ? b : a; face4(mb, Q(l, -h, cb), Q(l, h, cb), Q(l, h, ct), Q(l, -h, ct), r * (double)q, steel); }
         for (int i = 0; i < R.n; i++) {
@@ -10620,17 +10662,20 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
         auto way = [&](int k) { const int p = k && O.rails[k - 1].next == k ? k - 1 : k, n = O.rails[k].next >= 0 ? k + 1 : k; return level(at(n) - at(p)); };
         const V3 ra = cross(way(i), up), rb = cross(way(e), up), A = a - anchor, B = b - anchor;
         auto strip = [&](double l0, double y0a, double y0b, double l1, double y1a, double y1b, Col col) { mb.quad(A + ra * l0 + up * y0a, A + ra * l1 + up * y1a, B + rb * l1 + up * y1b, B + rb * l0 + up * y0b, col, false, true); };
-        if (kind & RAIL_BANK_SPAN) {      // (on a bridge of the C&NW's bank, which carries all its tracks)
-            strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, deck); for (int k = i; k < e; k++) if (const BankSpan* S = bank_span(O.rails[k], O.rails[k + 1])) bank_bridge(mb, w, *S, RAIL_SEC + c, anchor, true);
-        } else if (steel) {
-            strip(-1.95, -0.22, -0.22, 1.95, -0.22, -0.22, deck); for (int sd = -1; sd <= 1; sd += 2) strip(sd * 2.2, -2.0, -2.0, sd * 2.2, -0.35, -0.35, side);
-            for (int k = i; k < e; k++) if (O.rails[k].kind & 2) {
+        auto bents = [&](int k0, int k1) {
+            for (int k = k0; k < k1; k++) if ((O.rails[k].kind & (2 | 512)) == 2) {
                 const V3 p = at(k), r = cross(way(k), up), t = way(k);
                 for (int sd = -1; sd <= 1; sd += 2) {
                     const V3 f = p + r * (sd * 1.7); const double wl = world_water_near(rd, f.x, f.z, 6.0), g = m_min(world_ground(rd, f.x, f.z), wl < 1e29 ? wl - 1.2 : 1e30) - 0.6, top = p.y - 1.9; if (top - g < 1.5) continue;
                     const V3 lo = V3{f.x, g, f.z} - anchor, hi = V3{f.x, top, f.z} - anchor; mb.quad(lo - r * 0.2, lo + r * 0.2, hi + r * 0.2, hi - r * 0.2, post_, false, true); mb.quad(lo - t * 0.2, lo + t * 0.2, hi + t * 0.2, hi - t * 0.2, scale(post_, 0.85), false, true);
                 }
             }
+        };
+        if (kind & RAIL_BANK_SPAN) {      // (on a bridge of the C&NW's bank, which carries all its tracks, or on the 'L's over that bank)
+            strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, deck); bents(i, e); for (int k = i; k < e; k++) if (const BankSpan* S = bank_span(O.rails[k], O.rails[k + 1])) bank_bridge(mb, w, *S, RAIL_SEC + c, anchor, true);
+        } else if (steel) {
+            strip(-1.95, -0.22, -0.22, 1.95, -0.22, -0.22, deck); for (int sd = -1; sd <= 1; sd += 2) strip(sd * 2.2, -2.0, -2.0, sd * 2.2, -0.35, -0.35, side);
+            bents(i, e);
         } else {
             const Ballast BL = ballast_rail(rd, O.rails[i]); const Col bed = snowed(BL.top, 0.5), low = snowed(BL.low, 0.5), tie = blend(bed, snowed(rgb(0.29, 0.22, 0.165), 0.4), 0.5); const double hw = yard ? 2.6 : 1.5;
             strip(-hw, -0.24, -0.24, hw, -0.24, -0.24, bed); strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, tie);
@@ -10667,13 +10712,18 @@ static void rails_crossings(MeshBuilder& mb, const World& w, int c, V3 anchor) {
         for (int s = 0; s < 3; s++) { const V3 a = at(-1, L[s], s == 0), b = at(1, L[s], s == 0), d = at(1, L[s + 1], s == 2), e = at(-1, L[s + 1], s == 2); mb.quad(a, b, d, e, road, false, true); mb.quad(a, e, e + dn, a + dn, side, false, true); mb.quad(b, d, d + dn, b + dn, side, false, true); }
     }
 }
+// (the bridge of that line's over the C&NW's bank is drawn with the square its middle lies in)
+static void rails_over(MeshBuilder& mb, int c, V3 anchor, bool plain) {
+    if (OVER_OTHER.b <= 0) return;
+    const V3 m = route_frame(*OTHER_RAIL.rd, (OVER_OTHER.a + OVER_OTHER.b) / 2).p; const RailCell& C = OTHER_RAIL.cells[c]; if ((int)m_floor(m.x / RAIL_CELL) == C.i && (int)m_floor(m.z / RAIL_CELL) == C.j) over_bridge(mb, *OTHER_RAIL.rd, OVER_OTHER, anchor, plain);
+}
 struct RailWork { int cell = -1, share, of; MeshBuilder mb; }; static RailWork RAILW;      // the square that is being built near the eye, a share of it a frame
 static void rails_drop() { if (RAILW.cell >= 0) { RAILW.mb.clear(); RAILW.cell = -1; } }
 static void rails_free(World& w) { rails_drop(); mesh_free(w.railFar); w.railMade = false; for (int c = 0; c < w.nrail; c++) { mesh_free(w.rail[c].near); w.rail[c].built = false; } }
 static void rails_make(World& w) {                               // all of it, plainly
     MeshBuilder mb; w.railMade = true; if (!w.nrail) return;
     for (int c = 0; c < w.nrail; c++) {
-        RailPart& P = w.rail[c]; const RailCell& C = OTHER_RAIL.cells[c]; P.anchor = V3{(C.i + 0.5) * RAIL_CELL, w.route->gbase, (C.j + 0.5) * RAIL_CELL}; const int v0 = mb.v.n; P.first = mb.io.n; rails_plain(mb, w, c, w.rail[0].anchor); rails_crossings(mb, w, c, w.rail[0].anchor); P.count = mb.io.n - P.first; P.beyond = FAR_CITY[FAR_OTHER] && off_track(*w.route, P.anchor.x, P.anchor.z) > FAR_CITY[FAR_OTHER]->off + 200;
+        RailPart& P = w.rail[c]; const RailCell& C = OTHER_RAIL.cells[c]; P.anchor = V3{(C.i + 0.5) * RAIL_CELL, w.route->gbase, (C.j + 0.5) * RAIL_CELL}; const int v0 = mb.v.n; P.first = mb.io.n; rails_plain(mb, w, c, w.rail[0].anchor); rails_over(mb, c, w.rail[0].anchor, true); rails_crossings(mb, w, c, w.rail[0].anchor); P.count = mb.io.n - P.first; P.beyond = FAR_CITY[FAR_OTHER] && off_track(*w.route, P.anchor.x, P.anchor.z) > FAR_CITY[FAR_OTHER]->off + 200;
         for (int k = 0; k < 3; k++) { P.lo[k] = 1e30f; P.hi[k] = -1e30f; const double o = k == 0 ? w.rail[0].anchor.x : k == 1 ? w.rail[0].anchor.y : w.rail[0].anchor.z; for (int i = v0; i < mb.v.n; i++) { P.lo[k] = (float)m_min((double)P.lo[k], mb.v[i].p[k] + o); P.hi[k] = (float)m_max((double)P.hi[k], mb.v[i].p[k] + o); } }
     }
     w.railFar = mb.finish();
@@ -10690,7 +10740,7 @@ static bool rails_near(World& w, int c, bool whole) {
     if (WORK.on) tracks_near_build(w, WORK.idx);                 // (a section in the making has the tracks about it gathered)
     nb.v.release(); nb.io.release(); nb.ib.release(); fb.v.release(); fb.io.release(); fb.ib.release();
     if (j.share < j.of) return false;
-    rails_crossings(j.mb, w, c, w.rail[c].anchor); w.rail[c].near = j.mb.finish(); w.rail[c].built = true; j.cell = -1; return true;
+    rails_crossings(j.mb, w, c, w.rail[c].anchor); rails_over(j.mb, c, w.rail[c].anchor, false); w.rail[c].near = j.mb.finish(); w.rail[c].built = true; j.cell = -1; return true;
 }
 const double RAIL_NEAR = 300.0, RAIL_KEEP = 380.0;
 int world_rails_eye(World& w, V3 eye, int maxBuilds) {
@@ -10775,6 +10825,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.nfar = far_cells(); w.far = nullptr;      // the city beyond the line's reach (far_city.h)
     if (w.nfar) { w.far = (FarPart*)el_alloc(sizeof(FarPart) * (usize)w.nfar); memset((void*)w.far, 0, sizeof(FarPart) * (usize)w.nfar); }
     w.nrail = OTHER_RAIL.ncells; w.rail = nullptr; w.railFar = Mesh{}; w.railMade = false;      // another line's railway
+    OVER_OWN = bank_over(rd, 0, 15.24); OVER_OTHER = OTHER_RAIL.rd ? bank_over(*OTHER_RAIL.rd, OTHER_RAIL.s0, 15.24) : BankOver{0, 0};      // (the bents' places: a line's own stand by its distances, the other line's as src/line.cpp sets them)
     if (OTHER_CHAIN) { el_free(OTHER_CHAIN); OTHER_CHAIN = nullptr; }
     if (w.nrail) {
         w.rail = (RailPart*)el_alloc(sizeof(RailPart) * (usize)w.nrail); memset((void*)w.rail, 0, sizeof(RailPart) * (usize)w.nrail); OTHER_CHAIN = (int*)el_alloc(sizeof(int) * (usize)(OTHER_RAIL.n + 1));

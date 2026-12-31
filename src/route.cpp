@@ -288,6 +288,20 @@ double bank_off(double x, double z) {
     for (int k = 0; k < NCNW_BANKS; k++) best = m_min(best, bank_near(k, x, z).d2);
     return m_sqrt(best);
 }
+BankOver bank_over(const RouteData& rd, double first, double bay) {
+    const double TRACKS = 4.5, CLEAR = 6.7;                      // off the middle line: over one of the tracks; a column 2.6 m and more from the middle of the outermost
+    auto off = [&](double s, double lat) { const Frame f = route_frame(rd, s); const V3 p = f.p + f.r * lat; return bank_off(p.x, p.z); };
+    auto stands = [&](double s) { return off(s, 1.7) > CLEAR && off(s, route_southbound(rd, s) - 1.7) > CLEAR; };
+    for (int i = 0; i < rd.nspans; i++) {
+        const RouteSpan& sp = rd.spans[i]; if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 < 150) continue;      // (a long steel structure on bents)
+        for (double s = sp.s0; s < sp.s1; s += 4) {
+            if (off(s, 0) > TRACKS) continue;
+            double a = first + bay * m_floor((s - first) / bay), b = a + bay; while (a > sp.s0 && !stands(a)) a -= bay; while (b < sp.s1 && !stands(b)) b += bay;
+            return BankOver{a, b};
+        }
+    }
+    return BankOver{0, 0};
+}
 static double bank_level(double x, double z, double h) {
     auto ease = [](double u) { u = m_clamp(u, 0, 1); return u * u * (3 - 2 * u); };
     for (int k = 0; k < NCNW_BANKS; k++) { const BankNear n = bank_near(k, x, z); if (!n.wet && n.d2 < BANK_OUT * BANK_OUT) h += (n.land - h) * (1 - ease((m_abs(n.lat) - BANK_IN) / (BANK_OUT - BANK_IN))); }
