@@ -2,6 +2,7 @@
 // x = east, y = up (metres above datum), z = south. Distances along the track are "s".
 #pragma once
 #include "base.h"
+#include "cnw_bank.h"
 
 enum { SPAN_BRIDGE, SPAN_UNDERPASS };
 struct RouteSpan { double s0, s1; int kind; };
@@ -111,6 +112,7 @@ inline int grid_at(const RouteData& rd, int i, int j) {
     j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
     int k = i - rd.grow0[j]; const bool west = k < 0; k = west ? 0 : k > rd.grown[j] - 1 ? rd.grown[j] - 1 : k;
     int h = rd.grid[rd.growoff[j] + k]; if (west || (x >= FAR_PARK[0] && z >= FAR_PARK[1] && x <= FAR_PARK[2] && z <= FAR_PARK[3])) h = far_ground_node(rd, x, z, h); else if (x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2]) h = far_ground_node(rd, x, z, h, true);
+    if (x >= BANK_BOX[0] && z >= BANK_BOX[1] && x <= BANK_BOX[2] && z <= BANK_BOX[3]) return bank_node(rd, x, z, h);
     if (x >= SUBWAY_BOX[0] && z >= SUBWAY_BOX[1] && x <= SUBWAY_BOX[2] && z <= SUBWAY_BOX[3]) return subway_node(rd, x, z, h);
     if (x < SHORE50_BOX[0] || z < SHORE50_BOX[1] || x > SHORE50_BOX[2] || z > SHORE50_BOX[3]) return h;
     return shore1950_node(rd, x, z, h);
