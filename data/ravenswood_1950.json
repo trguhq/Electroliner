@@ -491,6 +491,7 @@
   "steel_ends": [41.96623, -87.69192],
   "foot": [41.96624, -87.69336],
   "grade": 0.019,
+  "drawn": {"grade": 0.0228, "why": "over Campbell Avenue the rails of 2022 are 3.5 m over the street, and girders 2 m deep, as the structure is drawn, would stand in the way of its cars: so the ramp begins some 90 m later and is steeper, and the rails are 4.9 m over that street [ASSUMED]"},
   "source": [
    "https://www.chicago-l.org/operations/lines/ravenswood.html",
    "https://www.openstreetmap.org/ (ODbL)",

@@ -1401,6 +1401,8 @@ static void test_segment(int from, int to) {
     const RouteData& rd = *s.world.route;
     const bool coaches = getenv("COACHES") != nullptr;                      // COACHES=n: a train of n steel coaches (it stops at the halts too)
     if (coaches) sim_consist(atoi(getenv("COACHES")));
+    const int cta = getenv("CTA") ? atoi(getenv("CTA")) : 0;                // CTA=n: a train of n of the CTA's cars, whose stops are the 'L' stations and which keeps to the speed limits (LINE=2 CTA=4: the Ravenswood)
+    if (cta) sim_consist_cta(cta);
     sim_configure(from, to, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     double start = tr.s, t = 0, vmax = 0;
@@ -1408,14 +1410,16 @@ static void test_segment(int from, int to) {
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
         const SceneStation& st = s.world.scene->stations[i]; const int k = st.kind; names[nm] = st.name; souths[nm] = st.south;      // (a station with a record: where the front of a southbound train stands, src/scene.h)
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = st.s;
-        else if (coaches && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = st.s;
-        else if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = st.s + 12;
+        else if ((coaches || cta) && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = st.s;
+        else if (k == STATION_L_STOP || k == STATION_ALT_STOP || (cta && k == STATION_L)) marks[nm++] = st.s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
-    double target = tr.dir < 0 ? (souths[to] > 0 ? souths[to] : marks[to] - 40) : marks[to];
+    double target = tr.dir < 0 ? (souths[to] > 0 ? souths[to] : marks[to] - 40) : marks[to]; const double len = cta ? s.ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : TRAIN_LENGTH;
+    if (cta) { double m[MAX_STOPS]; const int n = sim_marks(m, MAX_STOPS); CHECK(n == nm && fabs(m[to] - target) < 0.1, "stop %d of %d is at %.0f, not at %.0f", to, n, m[to], target); }
     int base = soft_live_meshes() - sim_mesh_count();
     while (t < 1500) {
         double left = (target - tr.s) * tr.dir, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
+        if (cta) { vt = fmin(vt, sqrt(fmax(2 * 0.35 * (left - 1.0), 0))); const double lim = s.hud[HUD_LIMIT], next = s.hud[HUD_LIMIT_NEXT], off = s.hud[HUD_LIMIT_DIST]; if (lim > 0) vt = fmin(vt, lim - 0.3); if (next > 0) vt = fmin(vt, sqrt(next * next + 2 * 0.55 * fmax(off - 5, 0)) - 0.3); }
         tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
         if ((int)(t * 30) % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
         t += 1.0 / 30; vmax = fmax(vmax, tr.v);
@@ -1427,13 +1431,14 @@ static void test_segment(int from, int to) {
         { Frame af; if (!(tr.dir < 0 && route_alt_frame(rd, tr.s, af))) CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat); }      // (round the Loop the southbound train is on its own line)
         // over every street it bridges the rails stand well clear of the road: wherever the train's own track is on the
         // bridge, between its abutments (they lie on the slant where the street does, so at a bridge's end one track is on
-        // the span while the one beside it is still on the bank); and there, on the bank, the ground is the track's own bed
+        // the span while the one beside it is still on the bank); and there, on the bank, the ground is the track's own bed.
+        // (The Ravenswood's structure comes down to the ground on its ramp: there only where a street passes under it)
         if ((int)(t * 30) % 15 == 0 && world_on_bridge(rd, nose.x, nose.z))
-            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || (tr.s > ROUTE_HOWARD && line_on_main(tr.s)), "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
+            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || (tr.s > ROUTE_HOWARD && line_on_main(tr.s)) || (cta && line_parted() && !world_in_roadway(*s.world.scene, (int)(tr.s / SECTION_LEN), nose.x, nose.z)), "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
         else if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
             CHECK(route_frame(rd, tr.s).p.y - world_ground(rd, nose.x, nose.z) < 1.0, "at %.0f, beside a bridge's end, the ground is %.1f m under the rails where the track is on the bank", tr.s, route_frame(rd, tr.s).p.y - world_ground(rd, nose.x, nose.z));
         for (int i = 0; i < s.world.scene->ncross; i++) {
-            double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - TRAIN_LENGTH : tr.s, hi = lo + TRAIN_LENGTH;
+            double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - len : tr.s, hi = lo + len;
             if (cs > lo + 3 && cs < hi - 3) CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate);
         }
         if (left < 0.5 && tr.v == 0) break;

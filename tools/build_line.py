@@ -450,7 +450,9 @@ def form_ravenswood():
     street = np.array([np.percentile(raw[max(0, i - 16):i + 17], 25) for i in range(n)]); rows = R50['rail_2022']['rows']; at_ = np.array([s_of(proj(r_[0], r_[1])) for r_ in rows]); h_ = np.array([r_[2] for r_ in rows]); o_ = np.argsort(at_)
     end, foot = s_of(proj(*R50['ramp']['steel_ends'])), s_of(proj(*R50['ramp']['foot'])); a_, b_ = s_of(proj(*R50['bridge']['a'])), s_of(proj(*R50['bridge']['b']))
     s0_, k_ = S0 + KEEP + C['level'] + 100, at_[o_] < foot + 10; steel = np.interp(S, np.append(s0_, at_[o_][k_]), np.append(mrail[int(s0_ / STEP)], h_[o_][k_])) - 0.55
-    steel = np.where(S < end - 500, np.maximum(steel, street + 5.6 - 0.55), steel); w = np.clip((S - foot + 40) / 80.0, 0, 1); form = steel * (1 - w) + raw * w
+    steel = np.where(S < end - 500, np.maximum(steel, street + 5.6 - 0.55), steel); top_ = s_of(proj(*R50['ramp']['top'])) - 60
+    steel = np.where(S > top_, np.minimum(np.interp(top_, S, steel), np.interp(foot, S, raw) + R50['ramp']['drawn']['grade'] * (foot - S)), steel)      # (the ramp: level on from the platforms, then down to its foot at one grade)
+    w = np.clip((S - foot + 40) / 80.0, 0, 1); form = steel * (1 - w) + raw * w
     m_ = (S > a_ - 12) & (S < b_ + 12); form[m_] = np.interp(S[m_], S[~m_], form[~m_])      # (over the river: from bank to bank)
     print('rails over the street: least %.2f m short of the ramp, at s = %.0f; %.1f m at the most, at s = %.0f' % tuple(v_ for f_ in (np.argmin, np.argmax) for q_ in [int(f_((form + 0.55 - street)[S < end - 500][40:])) + 40] for v_ in ((form + 0.55 - street)[q_], S[q_])))
     return form, [['bridge', 0.0, round(end, 1)], ['bridge', round(a_, 1), round(b_, 1)]], end + 60

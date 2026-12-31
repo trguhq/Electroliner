@@ -699,8 +699,23 @@ static void build_stations(const World& w) {
         const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
         const bool set = plan && plan->p1 > plan->p0; const double pa = set ? at + plan->p0 : at - half, pb = set ? at + plan->p1 : at + half;      // (its ends as its record has them)
         V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
+        // A street that crosses on the level within a stand-in's length (Isabella Street, Evanston): its roadway and its walks stay free. The platform is parted there, and the house stands beyond the street, on the side
+        // that is nearer to its place, the outbound one where neither is (at Isabella Street "atop of the south end of the southbound platform near the street", chicago-l.org: north of it). ASSUMED at any other.
+        double free0 = 1e18, free1 = -1e18, houseAt = at; const double HOUSE_HALF = 7.0;
+        if (!plan) for (int i = 0; i < w.scene->ncross; i++) {
+            const SceneCrossing& c = w.scene->cross[i]; if (m_abs(c.s - at) > half + 25) continue;
+            V3 way; const double cs = world_crossing_place(c, way); const Frame fc = route_frame(rd, cs); const double hl = (c.width / 2 + 2.45 + 0.6) / m_max(m_abs(dot(way, fc.r)), 0.3);      // (the walks go 2.45 m out beyond the roadway: world.cpp, X_WALKS)
+            if (cs + hl < pa || cs - hl > pb) continue;
+            free0 = m_min(free0, cs - hl); free1 = m_max(free1, cs + hl);
+        }
+        if (at + HOUSE_HALF + 0.6 > free0 && at - HOUSE_HALF - 0.6 < free1) houseAt = at - free0 < free1 - at - 0.5 ? free0 - HOUSE_HALF - 0.6 : free1 + HOUSE_HALF + 0.6;
+        auto taken = [&](double s, double sn) { return sn > free0 && s < free1; };
         for (double s = pa; s < pb - 0.01; s += 4) {
             const double sn = set ? m_min(s + 4, pb) : s + 4; const int bay = (int)((set ? s - pa : s - at + half) / 4);
+            if (taken(s, sn)) continue;
+            for (int e = 0; e < 2; e++) if (e ? taken(sn, sn + 4) && sn < pb - 0.01 : taken(s - 4, s) && s > pa + 0.01) {      // (its ends at the street: as at its two ends, below)
+                const Frame E = fr(e ? sn : s); plat_end(mb, anchor, rd, PlatEndSpec{PE_SIDE, curSt, E.p + E.r * (side * e0) + up, E.p + E.r * (side * e1) + up, E.t * (e ? 1.0 : -1.0), h + 0.5, h + 0.5, true, 0.30, 0.0, true, e != 0, false, timber, rgb(0.22, 0.27, 0.24)});
+            }
             Frame A = fr(s), B = fr(sn);
             V3 i0 = A.p + A.r * (side * e0) - anchor, o0 = A.p + A.r * (side * e1) - anchor, i1 = B.p + B.r * (side * e0) - anchor, o1 = B.p + B.r * (side * e1) - anchor;
             Col deck = snow ? rgb(0.80, 0.81, 0.84) : timber, face = scale(timber, 0.7);
@@ -740,11 +755,11 @@ static void build_stations(const World& w) {
         // the CTA painted in the 1950s. Sizes scaled from photographs: about 14 x 4.5 x 4.5 m.
         {
             const Col greenc = rgb(0.17, 0.24, 0.19), cream = rgb(0.74, 0.71, 0.60), glassc = rgb(0.10, 0.12, 0.13), roofd = rgb(0.20, 0.20, 0.19);
-            Frame F = fr(at);
+            Frame F = fr(houseAt);
             V3 X = F.r * side, Z = F.t, Y = {0, 1, 0}, o = F.p - anchor;
             auto P = [&](double a2, double b2, double c2) { return o + X * a2 + Y * b2 + Z * c2; };
             auto face = [&](V3 p0, V3 p1, V3 p2, V3 p3, V3 want, Col c2) { V3 n = cross(p1 - p0, p3 - p0); if (dot(n, want) < 0) mb.quad(p0, p3, p2, p1, c2); else mb.quad(p0, p1, p2, p3, c2); };
-            const double x0 = e1, x1 = e1 + 4.5, hz = 7.0, y0 = h, y1 = h + 3.3;
+            const double x0 = e1, x1 = e1 + 4.5, hz = HOUSE_HALF, y0 = h, y1 = h + 3.3;
             face(P(x1, y0, -hz), P(x1, y0, hz), P(x1, y1, hz), P(x1, y1, -hz), X, greenc);                   // back wall
             face(P(x0, y0, -hz), P(x0, y0, hz), P(x0, y1, hz), P(x0, y1, -hz), X * -1.0, cream);              // the wall on the platform
             face(P(x0, y0, -hz), P(x1, y0, -hz), P(x1, y1, -hz), P(x0, y1, -hz), Z * -1.0, greenc); face(P(x0, y0, hz), P(x1, y0, hz), P(x1, y1, hz), P(x0, y1, hz), Z, greenc);
