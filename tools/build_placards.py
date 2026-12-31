@@ -56,9 +56,9 @@ for b in landmarks.load(ROOT):
 import glob
 import numpy as np
 from scipy.spatial import cKDTree
-LINES = [np.load(os.path.join(ROOT, 'build/route_line.npy'))]                    # x east, z south, every 5 m: the main line,
-_ev = os.path.join(ROOT, 'build/line_evanston/route_line.npy')                   # and the Evanston line (the same to Howard)
-if os.path.exists(_ev): LINES.append(np.load(_ev))
+LINES = [np.load(os.path.join(ROOT, 'build/route_line.npy'))]                    # x east, z south, every 5 m: the main line, and those that leave it (each the main line's as far as that)
+_own = [n for n in ('evanston', 'ravenswood') if os.path.exists(os.path.join(ROOT, 'build/line_%s/route_line.npy' % n))]
+LINES += [np.load(os.path.join(ROOT, 'build/line_%s/route_line.npy' % n)) for n in _own]
 _trees = [cKDTree(l_) for l_ in LINES]
 def off_line(pts):
     """metres from each point to the nearer line"""
@@ -66,8 +66,7 @@ def off_line(pts):
     return np.min([t_.query(pts)[0] for t_ in _trees], axis=0)
 def which_lines(pt, reach):
     return [bool(t_.query(pt)[0] <= reach) for t_ in _trees]
-_files = [f for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'build/evanston/api/*.json')))
-          + sorted(glob.glob(os.path.join(ROOT, 'build/evanston/osm_*.json')))
+_files = [f for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + [f for n in _own for d in ('api/*.json', 'osm_*.json') for f in sorted(glob.glob(os.path.join(ROOT, 'build', n, d)))]
           if not re.search(r'_(buildings|roads|msbf|rail)\.json$', f)]       # (the buildings' and roads' files hold no parks or water worth a board, and are most of the bulk)
 ways = {}
 for f in _files:
@@ -113,6 +112,7 @@ def dense(p, step=20.0):
 # cemeteries, community and school parks, numbered parks, complexes).
 PARKS50 = {p_['id'] for p_ in json.load(open(os.path.join(ROOT, 'data/parks_1950.json')))['parks']}
 AREAS_LATER = {'Millennium Park', 'Maggie Daley Park',                      # the Illinois Central's yard in 1950
+               'Horner Park',                                              # open ground still in 1950
                'Lakeshore East Park', 'Polk Bros Park', 'Milton Lee Olive Park', 'Chicago Riverwalk', 'Peanut Park',       # yards, docks and the lake in 1950
                'Stateway Park', 'Robert Taylor Park', 'Lake Meadows Park', 'Dunbar Park', 'Metcalfe Park',                # the South Side's renewal projects of the 1950s and 1960s
                'Rory David Park', 'Danny Cunniff Park',                    # (ASSUMED later: memorials by their full names, in suburbs built up since 1950)
@@ -188,7 +188,7 @@ for la_, lo_ in LAKE:
 RIVER_WET = 15.0
 def drawn_water():
     out = []
-    for f in ('scene_howard_dempster', 'scene_evanston'):
+    for f in ['scene_howard_dempster'] + ['scene_' + n for n in _own]:
         s = open(os.path.join(ROOT, 'src/gen/%s.cpp' % f)).read(); part = lambda head: (lambda i: s[i:s.index('};', i)])(s.index(head) + len(head))
         a = np.array([float(v) for v in part('static const float apts[] = {').split(',') if v.strip()]); a = a[:len(a) // 2 * 2].reshape(-1, 2)
         for r in re.findall(r'\{(\d+),(\d+),(\d+),', part('static const SceneArea areas[] = {')):
