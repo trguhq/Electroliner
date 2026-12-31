@@ -6,6 +6,7 @@
 #include "lettering.h"
 
 #include "cnw.h"
+#include "far_city.h"
 
 // Vehicles: six colours of sedan, then a pickup, a tractor and semi-trailer, a dump truck, a
 // city bus, a police car and a fire engine; and (not yet published) a panel delivery, a walk-in van, a milk van, an ambulance, a tank
@@ -22,7 +23,7 @@ static const double SEMI_PIN = 2.60, SEMI_L = 8.55;
 static const double SEMI_COS_MAX = 0.2588, SEMI_SIN_MAX = 0.9659;      // the most it bends: 75 degrees
 bool TRAFFIC_RIGID = false;         // for the tools: the trailer drawn straight behind its tractor, as it was up to 0.2.64
 struct TPath {
-    int first, n; double len; int kind, density;
+    int first, n; double len; int kind, density; const float* q;      // first: its points' place in Traffic's own lists; q: the points themselves, x, z and 1 on a bridge
     int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
     float gate[6][2];                                             // how far before the crossing's middle the gate arm stands across this street, for a vehicle going up it (0) and down it (1)
     int nrail; double railD[4], railS[4];                         // other places it crosses our tracks at grade
@@ -63,6 +64,7 @@ struct Traffic {
     Mesh painted[MAX_PAINTS], strokes[MAX_PAINTS], bands[MAX_PAINTS], trailers[MAX_PAINTS];      // the kinds that have paints (paint_slot): each one's body in each paint, its name in strokes and in bands, and a semi's trailer
     Mesh bus[6];                                                  // a bus in each company's paint (BL_ below)
     const SceneData* sc; double lastClock; int weekday;
+    bool beyond; const SceneData* other; V3 eye; SceneTCtl* ctls; float* joined; SceneJunction* corners; int* signals; int nsignals;      // (streets_join) with the streets of the city about another line; that line's scene; the signals and stop signs along all of them; the points of streets put together of several; the corners of the far city's own streets; the corners with signals that are not the line's own (traffic_junction)
     int nmv, mvLeg[24]; double mvA[24], mvB[24];                 // the trains on the yards' tracks, and the Chicago & North Western's on its own (traffic_moves)
 };
 
@@ -977,6 +979,7 @@ const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
     return ph < 0.5 ? &t.beacon[c.kind] : nullptr;
 }
 V3 traffic_beacon_at(const Traffic& t, int i) { return t.cars[i].kind == V_FIRE ? BEACON_AT_FIRE : t.cars[i].kind == V_AMBULANCE ? BEACON_AT_AMBULANCE : BEACON_AT_POLICE; }
+void traffic_about(Traffic& t, V3 eye) { t.eye = eye; }
 bool traffic_active(const Traffic& t, int i) { return t.cars[i].on; }
 // Can vehicle i be within reach of a place? By the box its street lies in, 20 m wider for the lanes: false only when it cannot be. (Until 0.3.4 each frame worked out where every vehicle of the
 // whole line was, some six thousand in the afternoon, to draw the hundred about the eye.)
@@ -1007,8 +1010,8 @@ const double XT_REACH = 150.0;     // how far along the street from the middle o
 // (the longest vehicle is the tractor and semi-trailer, V_SEMI: 14.8 m)
 struct XTrack { double d; float z, cs, y; int id, piece, kind; };      // where along the street its middle is crossed; half of its crossing along the street; the cosine of the angle; the rails' height; which track (world_tracks_across)
 // the tracks as drawn that street p crosses at its own level within XT_REACH along it of d0, in order along the street (not where the street is on a bridge)
-static int tracks_about(const RouteData& rd, const Traffic& t, const SceneData& sc, const TPath& p, double d0, XTrack* out, int cap) {
-    static V3 P[160]; static double o[6 * 48]; int n = 0; const float* q = sc.ppts + p.first * 3; const double a = m_max(0.0, d0 - XT_REACH), b = m_min(p.len, d0 + XT_REACH);
+static int tracks_about(const RouteData& rd, const Traffic& t, const TPath& p, double d0, XTrack* out, int cap) {
+    static V3 P[160]; static double o[6 * 48]; int n = 0; const float* q = p.q; const double a = m_max(0.0, d0 - XT_REACH), b = m_min(p.len, d0 + XT_REACH);
     if (p.n < 2 || b - a < 1) return 0;
     auto at = [&](double d) {
         int lo = 0, hi = p.n - 1; while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= d) lo = m; else hi = m; }
@@ -1031,7 +1034,7 @@ static void tracks_group(const XTrack* x, int n, double d0, int& i0, int& i1) {
     for (int i = up - 1; i >= 0 && prev - x[i].d <= XT_GROUP; i--) { i0 = i; prev = x[i].d; }
 }
 // The zones of a street: about each crossing of our own tracks, every other track as drawn that the street crosses on the level within XT_REACH, and what is one crossing with ours
-static void tracks_beside(const RouteData& rd, const Traffic& t, const SceneData& sc, TPath& p) {
+static void tracks_beside(const RouteData& rd, const Traffic& t, TPath& p) {
     p.nxt = 0; p.ngrp = 0;
     for (int k = 0; k < 6; k++) p.crossG[k] = -1;
     for (int k = 0; k < 4; k++) p.railG[k] = -1;
@@ -1041,7 +1044,7 @@ static void tracks_beside(const RouteData& rd, const Traffic& t, const SceneData
         const bool gated = own < p.ncross; const int k = gated ? own : own - p.ncross;
         const double d0 = gated ? p.crossD[k] : p.railD[k];
         const double a0 = d0 - (gated ? m_max(8.0, p.gate[k][0] + 0.5) : (double)p.railZ[k]), a1 = d0 + (gated ? m_max(8.0, p.gate[k][1] + 0.5) : (double)p.railZ[k]);      // the crossing's own stretch (traffic_step)
-        XTrack x[48]; const int n = tracks_about(rd, t, sc, p, d0, x, 48); int i0, i1; tracks_group(x, n, d0, i0, i1);
+        XTrack x[48]; const int n = tracks_about(rd, t, p, d0, x, 48); int i0, i1; tracks_group(x, n, d0, i0, i1);
         // the other tracks' stretches, in order; those that overlap, or leave less between them than the longest vehicle needs to stand clear (its length and a metre), are one stretch
         double lo[49], hi[49]; int m = 0; double glo = a0, ghi = a1;
         for (int i = 0; i <= n; i++) {
@@ -1070,31 +1073,193 @@ static void tracks_beside(const RouteData& rd, const Traffic& t, const SceneData
         }
     }
 }
+// ---- the streets its vehicles drive on ----
+// For a train, those of the line's scene. For the free camera, which goes where it likes, those of the city about another line as well (far_city.h, FAR_OTHER: that line's own scene, its houses and streets drawn out of
+// its tables), out of the same scene's list of streets for traffic (the owner, 31 December 2026, flying over the Ravenswood from the North Shore's line: "theres no car traffic in free caemra mode out along the new
+// part"). A street that both have is this line's as far as that goes and the other's from there on, and one street: nobody turns up or vanishes where the two lists meet.
+struct Street { const float* q; int n, kind, density, c0, nc; };      // its points; its signals and signs: the first of them in Traffic::ctls, and how many
+struct StreetPiece { const float* q; int n, kind, density, c0, nc; double from, len; bool other; int link[2]; bool done; bool far = false; double half = 6; };      // far: one of the far city's own streets (its tables have no list for traffic); half: half its roadway's width; from: how far along the whole street of its list it begins; link: the end of another piece that its beginning (0) and its end (1) run on into (twice the piece, and 1 for its end), or -1
+const SceneJunction& traffic_junction(const Traffic& t, int i) {
+    if (i < t.sc->njunctions) return t.sc->junctions[i];
+    i -= t.sc->njunctions; const int n = t.other ? t.other->njunctions : 0; return i < n ? t.other->junctions[i] : t.corners[i - n];
+}
+int traffic_signals(const Traffic& t, const int** list) { *list = t.signals; return t.nsignals; }
+static double step_of(const float* q, int k) { return m_sqrt((q[k * 3 + 3] - q[k * 3]) * (q[k * 3 + 3] - q[k * 3]) + (q[k * 3 + 4] - q[k * 3 + 1]) * (q[k * 3 + 4] - q[k * 3 + 1])); }
+static void streets_join(Traffic& t, const World& w, Vec<Street>& out) {
+    const SceneData& sc = *w.scene; const SceneData* O = w.roam ? line_other_scene() : nullptr; const RouteData& rd = *w.route; t.beyond = w.roam; t.other = O;
+    Vec<StreetPiece> P; Vec<SceneTCtl> ctl; Vec<float> X; int ci = 0;      // X: the points of the far city's own streets, in the form the others have
+    for (int i = 0; i < sc.npaths; i++) {
+        const ScenePath& p = sc.paths[i]; while (ci < sc.ntctls && sc.tctls[ci].path < i) ci++;
+        const int c0 = ci; while (ci < sc.ntctls && sc.tctls[ci].path == i) ci++;
+        P.push(StreetPiece{sc.ppts + p.first * 3, p.n, p.kind, p.density, c0, ci - c0, 0, 0, false, {-1, -1}, false});
+    }
+    if (O) {
+        // The ground out there, 100 m beyond the far city's tiles, in cells of 50 m: which of this line's streets with traffic lie in each (piece), and which streets are drawn there, its own scene's or the far city's (piece -1)
+        const double side = TILE_CELLS * rd.gstep, CELL = 50, BY = 7; int a0 = 1 << 30, b0 = 1 << 30, a1 = -1, b1 = -1;
+        for (const FarCity* F : FAR_CITY) for (int i = 0; F && i < F->ncells; i++) { const FarCell& c = F->cells[i]; a0 = c.ti < a0 ? c.ti : a0; a1 = c.ti > a1 ? c.ti : a1; b0 = c.tj < b0 ? c.tj : b0; b1 = c.tj > b1 ? c.tj : b1; }
+        const double x0 = rd.gx0 + a0 * side - 100, z0 = rd.gz0 + b0 * side - 100; const int gw = (int)(((a1 - a0 + 1) * side + 200) / CELL) + 1, gh = (int)(((b1 - b0 + 1) * side + 200) / CELL) + 1;
+        struct Seg { float ax, az, bx, bz; int piece, next; }; Vec<Seg> S; Vec<int> head; head.reserve(gw * gh + 1); head.n = gw * gh; for (int i = 0; i < head.n; i++) head[i] = -1;
+        auto lay = [&](double ax, double az, double bx, double bz, int piece) {
+            const int i0 = (int)m_floor((m_min(ax, bx) - BY - x0) / CELL), i1 = (int)m_floor((m_max(ax, bx) + BY - x0) / CELL), j0 = (int)m_floor((m_min(az, bz) - BY - z0) / CELL), j1 = (int)m_floor((m_max(az, bz) + BY - z0) / CELL);
+            for (int j = j0 < 0 ? 0 : j0; j <= j1 && j < gh; j++) for (int c = i0 < 0 ? 0 : i0; c <= i1 && c < gw; c++) { S.push(Seg{(float)ax, (float)az, (float)bx, (float)bz, piece, head[j * gw + c]}); head[j * gw + c] = S.n - 1; }
+        };
+        auto drawn = [&](const SceneRoad& r, const float* q) { if (r.kind <= 3 && !(r.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) for (int k = 0; k + 1 < r.n; k++) lay(q[k * 2], q[k * 2 + 1], q[k * 2 + 2], q[k * 2 + 3], -1); };
+        for (int i = 0; i < P.n; i++) for (int k = 0; k + 1 < P[i].n; k++) { const float* q = P[i].q + k * 3; lay(q[0], q[1], q[3], q[4], i); }
+        for (int r = 0; r < sc.roadSec[sc.nsec]; r++) drawn(sc.roads[r], sc.rpts + sc.roads[r].first * 2);
+        for (const FarCity* F : FAR_CITY) for (int i = 0; F && i < F->ncells; i++) for (int r = F->cells[i].road; r < F->cells[i].road + F->cells[i].nroad; r++) { const SceneRoad& R = far_road(*F, r); drawn(R, F->rpts + R.first * 2); }
+        // whose street a place on one that runs along (dx, dz) lies on: one of this line's (which), none of them but it is drawn (-1), nobody's (-2: no vehicle drives where no street is seen)
+        auto whose = [&](double x, double z, double dx, double dz) {
+            const int c = (int)m_floor((x - x0) / CELL), j = (int)m_floor((z - z0) / CELL); int is = -2; if (c < 0 || j < 0 || c >= gw || j >= gh) return is;
+            for (int i = head[j * gw + c]; i >= 0; i = S[i].next) {
+                const Seg& s = S[i]; if (s.piece < 0 && is == -1) continue;
+                const double ex = s.bx - s.ax, ez = s.bz - s.az, l2 = ex * ex + ez * ez; if (l2 < 1e-6) continue;
+                const double u = m_clamp(((x - s.ax) * ex + (z - s.az) * ez) / l2, 0, 1), px = s.ax + ex * u - x, pz = s.az + ez * u - z, al = ex * dx + ez * dz;
+                if (px * px + pz * pz >= BY * BY || al * al <= 0.81 * l2 * (dx * dx + dz * dz)) continue;
+                if (s.piece >= 0) return s.piece;
+                is = -1;
+            }
+            return is;
+        };
+        int oc = 0; Vec<int> on;
+        for (int j = 0; j < O->npaths; j++) {
+            const ScenePath& p = O->paths[j]; const float* q = O->ppts + p.first * 3; while (oc < O->ntctls && O->tctls[oc].path < j) oc++;
+            const int c0 = oc; while (oc < O->ntctls && O->tctls[oc].path == j) oc++;
+            on.n = 0; for (int k = 0; k < p.n; k++) { const float *a = q + (k ? k - 1 : k) * 3, *b = q + (k + 1 < p.n ? k + 1 : k) * 3; on.push(whose(q[k * 3], q[k * 3 + 1], b[0] - a[0], b[1] - a[1])); }
+            double at = 0;                                      // how far along it point a lies
+            for (int a = 0; a < p.n; a++) {
+                if (a) at += step_of(q, a - 1);
+                if (on[a] != -1) continue;
+                int b = a; double len = 0, run = 0;             // to its last point out there; a stretch of under 30 m on another street does not part it
+                for (int k = a + 1; k < p.n && on[k] != -2; k++) { run += step_of(q, k - 1); if (on[k] == -1) { b = k; len = run; } else if (run - len > 30) break; }
+                if (len >= 40) {
+                    const int me = P.n; P.push(StreetPiece{q + a * 3, b - a + 1, p.kind, p.density, c0, oc - c0, at, len, true, {-1, -1}, false});
+                    for (int k = a; k < b; k++) lay(q[k * 3], q[k * 3 + 1], q[k * 3 + 3], q[k * 3 + 4], me);
+                    for (int e = 0; e < 2; e++) {               // where it goes on as a street of this line's: with the nearer end of that
+                        const int k = e ? b + 1 : a - 1; if (k < 0 || k >= p.n || on[k] < 0) continue;
+                        const StreetPiece& o = P[on[k]]; const float* v = q + (e ? b : a) * 3; double d[2]; for (int f = 0; f < 2; f++) { const float* g = o.q + (f ? o.n - 1 : 0) * 3; d[f] = m_sqrt((g[0] - v[0]) * (g[0] - v[0]) + (g[1] - v[1]) * (g[1] - v[1])); }
+                        const int f = d[1] < d[0]; if (d[f] > 35 || o.link[f] >= 0) continue;
+                        P[me].link[e] = on[k] * 2 + f; P[on[k]].link[f] = me * 2 + e;
+                    }
+                }
+                for (; a < b; a++) at += step_of(q, a);         // (go on behind it)
+            }
+        }
+       
+        // The far city's own main streets (the two bends', the ground's beyond 650 m of the Ravenswood, the lake shore's): their pieces that none of the others runs along
+        const int far0 = P.n; int np = 0; auto main_street = [](const SceneRoad& r) { return r.kind <= 2 && r.n >= 2 && !(r.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK)); };
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass) X.reserve(np * 3 + 3);
+            for (const FarCity* F : FAR_CITY) for (int i = 0; F && !F->bix && i < F->ncells; i++) for (int r = F->cells[i].road; r < F->cells[i].road + F->cells[i].nroad; r++) {
+                const SceneRoad& o = far_road(*F, r); if (!main_street(o)) continue; if (!pass) { np += o.n; continue; }
+                const float *q = F->rpts + o.first * 2, *m = q + (o.n / 2) * 2; if (whose((m[0] + m[-2]) / 2, (m[1] + m[-1]) / 2, m[0] - m[-2], m[1] - m[-1]) >= 0) continue;
+                P.push(StreetPiece{X.d + X.n, o.n, o.kind, 140, 0, 0, 0, 0, false, {-1, -1}, false, true, o.width / 2}); for (int k = 0; k < o.n; k++) { X.push(q[k * 2]); X.push(q[k * 2 + 1]); X.push(o.flags & ROAD_BRIDGE ? 1.0f : 0.0f); }
+            }
+        }
+        // each runs on at an end into the one that goes on from there most nearly straight (or into another's street that ends within 35 m, in line with it)
+        struct End { V3 p, out; }; auto end_of = [&](int e) { const StreetPiece& p = P[e >> 1]; const float *a = p.q + (e & 1 ? p.n - 1 : 0) * 3, *b = p.q + (e & 1 ? p.n - 2 : 1) * 3; return End{V3{a[0], 0, a[1]}, normalize(V3{a[0] - b[0], 0, a[1] - b[1]})}; };
+        auto best_of = [&](int e, bool own) {
+            const End a = end_of(e); int best = -1; double least = -0.82;
+            for (int f = own ? 0 : far0 * 2; f < (own ? far0 : P.n) * 2; f++) {
+                if (f >> 1 == e >> 1 || P[f >> 1].link[f & 1] >= 0) continue;
+                const float* q = P[f >> 1].q + (f & 1 ? P[f >> 1].n - 1 : 0) * 3; const double x = q[0] - a.p.x, z = q[1] - a.p.z, d2 = x * x + z * z; if (d2 > (own ? 35.0 * 35.0 : 0.7 * 0.7)) continue;
+                if (own && m_abs(x * a.out.z - z * a.out.x) > 8) continue;
+                const double c = dot(a.out, end_of(f).out); if (c < least) { least = c; best = f; }
+            }
+            return best;
+        };
+        for (int pass = 0; pass < 3; pass++) for (int e = far0 * 2; e < P.n * 2; e++) { if (P[e >> 1].link[e & 1] >= 0) continue; const int f = best_of(e, false); if (f >= 0 && best_of(f, false) == e) { P[e >> 1].link[e & 1] = f; P[f >> 1].link[f & 1] = e; } }
+        for (int e = far0 * 2; e < P.n * 2; e++) if (P[e >> 1].link[e & 1] < 0) { const int f = best_of(e, true); if (f >= 0) { P[e >> 1].link[e & 1] = f; P[f >> 1].link[f & 1] = e; } }
+        S.release(); head.release(); on.release();
+    }
+    struct Whole { bool far; double half; }; Vec<Whole> wh; int put = 0; for (int i = 0; i < P.n; i++) if (P[i].link[0] >= 0 || P[i].link[1] >= 0 || P[i].far) put += P[i].n;
+    t.joined = (float*)el_alloc(sizeof(float) * (usize)(put * 3 + 3)); put = 0;
+    for (int i = 0; i < P.n; i++) {
+        if (P[i].done) continue;
+        int e = i * 2; for (int n = 0; P[e >> 1].link[e & 1] >= 0 && n < P.n; n++) { e = P[e >> 1].link[e & 1] ^ 1; if (e >> 1 == i) break; }      // back to the beginning of the whole
+        const bool alone = P[i].link[0] < 0 && P[i].link[1] < 0 && !P[i].far; bool far = false, only = true; double half = 0; const int put0 = put; Street st = {t.joined + put * 3, 0, 9, 0, ctl.n, 0}; double D = 0, full = 0, most = 0;
+        for (;;) {
+            StreetPiece& p = P[e >> 1]; p.done = true; far = far || p.far; only = only && p.far; half = m_max(half, p.half); const bool back = e & 1; double len = 0; for (int k = 0; k + 1 < p.n; k++) len += step_of(p.q, k);
+            if (alone) { st.q = p.q; st.n = p.n; }
+            else for (int k = 0; k < p.n; k++) {
+                const float* v = p.q + (back ? p.n - 1 - k : k) * 3; float* o = t.joined + put * 3; if (!k && st.n) D += m_sqrt((v[0] - o[-3]) * (v[0] - o[-3]) + (v[1] - o[-2]) * (v[1] - o[-2]));
+                o[0] = v[0]; o[1] = v[1]; o[2] = v[2]; put++; st.n++;
+            }
+            const SceneData& T = p.other ? *O : sc;
+            for (int k = 0; k < p.nc; k++) {
+                SceneTCtl c = T.tctls[p.c0 + (back ? p.nc - 1 - k : k)]; const double d = c.d - p.from; if (p.other && (d < 0 || d > len)) continue;
+                c.path = out.n; c.d = (float)(D + (back ? len - d : d)); if (p.other) c.junction += sc.njunctions; ctl.push(c); st.nc++;
+            }
+            if (len > most || st.kind == 9) { most = len; st.kind = p.kind; }
+            full += len * p.density; D += len;
+            e = P[(e ^ 1) >> 1].link[(e ^ 1) & 1]; if (e < 0 || P[e >> 1].done) break;
+        }
+        st.density = D > 0 ? (int)(full / D + 0.5) : P[i].density; if (alone) st.density = P[i].density;
+        if (only && D < 200) { put = put0; continue; }          // (a short length by itself: nobody turns up there)
+        out.push(st); wh.push(Whole{far, half});
+    }
+    // Where two of them cross and one is of the far city's own, which has no signals listed: one there, as the main streets' corners have elsewhere (ASSUMED)
+    Vec<SceneJunction> corners; struct More { int street; SceneTCtl c; }; Vec<More> more; const int base = sc.njunctions + (O ? O->njunctions : 0);
+    if (O) for (int i = 0; i < out.n; i++) {
+        if (!wh[i].far) continue;
+        for (int j = 0; j < out.n; j++) {
+            if (j == i || (wh[j].far && j < i)) continue;
+            const Street &a = out[i], &b = out[j]; double ax0 = 1e18, az0 = 1e18, ax1 = -1e18, az1 = -1e18; for (int k = 0; k < a.n; k++) { ax0 = m_min(ax0, a.q[k * 3]); ax1 = m_max(ax1, a.q[k * 3]); az0 = m_min(az0, a.q[k * 3 + 1]); az1 = m_max(az1, a.q[k * 3 + 1]); }
+            double db = 0; for (int m = 0; m + 1 < b.n; m++) {
+                const float* v = b.q + m * 3; const double vl = step_of(b.q, m); const bool by = m_max(v[0], v[3]) >= ax0 && m_min(v[0], v[3]) <= ax1 && m_max(v[1], v[4]) >= az0 && m_min(v[1], v[4]) <= az1;
+                double da = 0; for (int k = 0; by && k + 1 < a.n; k++) {
+                    const float* u = a.q + k * 3; const double ul = step_of(a.q, k), ux = u[3] - u[0], uz = u[4] - u[1], vx = v[3] - v[0], vz = v[4] - v[1], den = ux * vz - uz * vx;
+                    if (m_abs(den) > 0.4 * ul * vl && ul > 0.01 && vl > 0.01) {
+                        const double s = ((v[0] - u[0]) * vz - (v[1] - u[1]) * vx) / den, r = ((v[0] - u[0]) * uz - (v[1] - u[1]) * ux) / den, x = u[0] + ux * s, z = u[1] + uz * s, sa = da + ul * s, sb = db + vl * r;
+                        bool there = s >= 0 && s < 1 && r >= 0 && r < 1 && u[2] < 0.5 && v[2] < 0.5; for (int c = 0; c < a.nc && there; c++) there = m_abs(ctl[a.c0 + c].d - sa) > 25; for (int c = 0; c < b.nc && there; c++) there = m_abs(ctl[b.c0 + c].d - sb) > 25;
+                        if (there) {
+                            corners.push(SceneJunction{(float)x, (float)z, (float)(ux / ul), (float)(uz / ul), (float)(vx / vl), (float)(vz / vl), (float)wh[i].half, (float)wh[j].half, 2, 0, 0});
+                            more.push(More{i, SceneTCtl{i, (float)sa, base + corners.n - 1, 0, 2}}); more.push(More{j, SceneTCtl{j, (float)sb, base + corners.n - 1, 1, 2}});
+                        }
+                    }
+                    da += ul;
+                }
+                db += vl;
+            }
+        }
+    }
+    t.corners = (SceneJunction*)el_alloc(sizeof(SceneJunction) * (usize)(corners.n + 1)); for (int i = 0; i < corners.n; i++) t.corners[i] = corners[i];
+    if (more.n) {                                               // (each street's in order along it)
+        Vec<SceneTCtl> all; for (int i = 0; i < out.n; i++) { const int c0 = all.n; auto in = [&](const SceneTCtl& c) { all.push(c); for (int k = all.n - 1; k > c0 && all[k - 1].d > all[k].d; k--) { const SceneTCtl w_ = all[k]; all[k] = all[k - 1]; all[k - 1] = w_; } };
+            for (int k = 0; k < out[i].nc; k++) in(ctl[out[i].c0 + k]); for (int k = 0; k < more.n; k++) if (more[k].street == i) in(more[k].c); out[i].c0 = c0; out[i].nc = all.n - c0; }
+        ctl.release(); ctl = all;
+    }
+    t.nsignals = 0; t.signals = (int*)el_alloc(sizeof(int) * (usize)(ctl.n + 1));
+    for (int i = 0; i < ctl.n; i++) { const int j = ctl[i].junction; if (ctl[i].kind != 2 || j < sc.njunctions) continue; bool had = false; for (int k = 0; k < t.nsignals && !had; k++) had = t.signals[k] == j; if (!had) t.signals[t.nsignals++] = j; }
+    corners.release(); more.release(); wh.release(); X.release();
+    t.ctls = (SceneTCtl*)el_alloc(sizeof(SceneTCtl) * (usize)(ctl.n + 1)); for (int i = 0; i < ctl.n; i++) t.ctls[i] = ctl[i];
+    P.release(); ctl.release();
+}
 bool TRAFFIC_OLD_RAILS = false;     // for the tools: the ungated crossings of our tracks as they were found up to 0.2.79 (at the mapped point before each; none where a street crosses at under 53 degrees)
 static const double TRAFFIC_RAIL_ALONG = 0.94;      // a street within 20 degrees of the line runs along it: it does not cross the tracks where its mapped line wanders over their middle
-Traffic* traffic_create(const World& w) {
-    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
-    Traffic* t = (Traffic*)el_alloc(sizeof(Traffic));
-    memset((void*)t, 0, sizeof(Traffic));
-    t->sc = &sc;
-    t->npaths = sc.npaths;
-    t->paths = (TPath*)el_alloc(sizeof(TPath) * (usize)(sc.npaths + 1));
+bool traffic_beyond(const Traffic& t) { return t.beyond; }
+// The streets as they are for this world (streets_join), what crosses them, and a place on them for every vehicle: when the traffic is made, and again when the free camera is set out or put away.
+void traffic_streets(Traffic& T, const World& w) {
+    Traffic* t = &T; const SceneData& sc = *w.scene; const RouteData& rd = *w.route; Vec<Street> streets;
+    if (t->paths) { el_free(t->paths); el_free(t->cum); el_free(t->h); el_free(t->s); el_free(t->bend); el_free(t->cars); el_free(t->order); el_free(t->ctls); el_free(t->joined); el_free(t->corners); el_free(t->signals); }
+    t->sc = &sc; t->ncars = 0; t->nmv = 0; streets_join(T, w, streets);
+    t->npaths = streets.n;
+    t->paths = (TPath*)el_alloc(sizeof(TPath) * (usize)(streets.n + 1)); memset((void*)t->paths, 0, sizeof(TPath) * (usize)(streets.n + 1));
     int total = 0;
-    for (int i = 0; i < sc.npaths; i++) total += sc.paths[i].n;
+    for (int i = 0; i < streets.n; i++) { t->paths[i].first = total; t->paths[i].q = streets[i].q; total += streets[i].n; }
     t->cum = (float*)el_alloc(sizeof(float) * (usize)(total + 1)); t->h = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
     t->s = (float*)el_alloc(sizeof(float) * (usize)(total + 1)); t->bend = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
     float* lat = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
-    for (int i = 0; i < sc.npaths; i++)
-        for (int k = 0; k < sc.paths[i].n; k++) {
-            const float* q = sc.ppts + (sc.paths[i].first + k) * 3; double s_, lat_;
-            route_locate(rd, q[0], q[1], s_, lat_); t->s[sc.paths[i].first + k] = (float)s_; lat[sc.paths[i].first + k] = (float)lat_;
+    for (int i = 0; i < streets.n; i++)
+        for (int k = 0; k < streets[i].n; k++) {
+            const float* q = streets[i].q + k * 3; double s_, lat_; const int a = t->paths[i].first + k;
+            route_locate(rd, q[0], q[1], s_, lat_); t->s[a] = (float)s_; lat[a] = (float)lat_;
         }
-    int want = 0, ci = 0;
-    for (int i = 0; i < sc.npaths; i++) {
+    int want = 0;
+    for (int i = 0; i < streets.n; i++) {
         TPath& p = t->paths[i];
-        p.first = sc.paths[i].first; p.n = sc.paths[i].n; p.ncross = 0; p.nrail = 0; p.nmove = 0;
-        p.kind = sc.paths[i].kind; p.density = sc.paths[i].density;
-        const float* q = sc.ppts + p.first * 3;
+        p.n = streets[i].n; p.ncross = 0; p.nrail = 0; p.nmove = 0;
+        p.kind = streets[i].kind; p.density = streets[i].density;
+        const float* q = p.q;
         double len = 0; p.s0 = 1e30; p.s1 = -1e30; p.x0 = p.z0 = 1e30f; p.x1 = p.z1 = -1e30f;
         for (int k = 0; k < p.n; k++) {
             if (k) len += m_sqrt((q[k * 3] - q[k * 3 - 3]) * (q[k * 3] - q[k * 3 - 3]) + (q[k * 3 + 1] - q[k * 3 - 2]) * (q[k * 3 + 1] - q[k * 3 - 2]));
@@ -1266,17 +1431,14 @@ Traffic* traffic_create(const World& w) {
                 cnw_street(crs[x], arc[x]);
             }
         }
-        tracks_beside(rd, *t, sc, p);
+        tracks_beside(rd, *t, p);
         // its controls
-        p.ctl0 = ci; p.nctl = 0;
-        while (ci < sc.ntctls && sc.tctls[ci].path < i) ci++;
-        p.ctl0 = ci;
-        while (ci < sc.ntctls && sc.tctls[ci].path == i) { ci++; p.nctl++; }
+        p.ctl0 = streets[i].c0; p.nctl = streets[i].nc;
         double spacing = p.kind <= 0 ? 45 : p.kind == 1 ? 65 : p.kind == 2 ? 100 : 150;
         want += 2 * ((int)(len / spacing) + 1);
     }
     t->cars = (Car*)el_alloc(sizeof(Car) * (usize)(want + 1));
-    for (int i = 0; i < sc.npaths; i++) {
+    for (int i = 0; i < streets.n; i++) {
         TPath& p = t->paths[i];
         double spacing = p.kind <= 0 ? 45 : p.kind == 1 ? 65 : p.kind == 2 ? 100 : 150;
         for (int dir = -1; dir <= 1; dir += 2) {
@@ -1303,6 +1465,12 @@ Traffic* traffic_create(const World& w) {
     }
     t->order = (int*)el_alloc(sizeof(int) * (usize)(t->ncars + 1));
     for (int i = 0; i < t->ncars; i++) t->order[i] = i;
+    t->lastClock = -1; el_free(lat); streets.release();
+}
+Traffic* traffic_create(const World& w) {
+    Traffic* t = (Traffic*)el_alloc(sizeof(Traffic));
+    memset((void*)t, 0, sizeof(Traffic));
+    traffic_streets(*t, w);
     for (int k = 0; k < V_KINDS; k++) {
         int np; const Paint* pp = paints_of(k, np);
         t->mesh[k] = np ? Mesh{} : vehicle_mesh(k); t->glow[k] = vehicle_glow(k, k == V_SEMI ? 1 : 0); t->beacon[k] = k == V_POLICE || k == V_FIRE || k == V_AMBULANCE ? beacon_glow() : Mesh{};
@@ -1314,7 +1482,6 @@ Traffic* traffic_create(const World& w) {
     }
     t->trailerGlow = vehicle_glow(V_SEMI, 2);
     for (int l = 0; l < BL_N; l++) t->bus[l] = bus_mesh(l);
-    t->lastClock = -1;
     return t;
 }
 // set which slots carry a vehicle at this hour: all at once (a new run), or a car leaving at the
@@ -1357,11 +1524,10 @@ bool TRAFFIC_OLD_STOP = false;      // for the tools: the stopping place as it w
 void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspans, double clock, double trainS, double dt) {
     if (t.lastClock < 0) traffic_reset(t, clock, t.weekday);
     t.lastClock = clock;
-    const SceneData& sc = *t.sc;
     const Demand dem = demands(clock, t.weekday);
     for (int pi = 0; pi < t.npaths; pi++) {
         const TPath& p = t.paths[pi];
-        bool near = p.s1 > trainS - 4500 && p.s0 < trainS + 6000;
+        const bool near = !t.beyond ? p.s1 > trainS - 4500 && p.s0 < trainS + 6000 : m_max(m_max(p.x0 - t.eye.x, t.eye.x - p.x1), 0.0) < 2500 && m_max(m_max(p.z0 - t.eye.z, t.eye.z - p.z1), 0.0) < 2500;      // (about the free camera, wherever that is)
         for (int side = 0; side < 2; side++) {
             int* o = t.order + p.car0[side]; int n = p.ncar[side];
             if (!near) { for (int m = 0; m < n; m++) { Car& c = t.cars[o[m]]; c.on = wanted(t, c, dem); } continue; }      // out of sight: as the hour has it
@@ -1481,11 +1647,11 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     if (train) { double stop = toTrack - (p.moveZ[k] + 1) - half; stop = m_min(stop, outside(p.moveG[k])); if (p.moveLeg[k] >= CNW_LEG0 || p.moveG[k] >= 0) stop = clearOf(stop); double v = m_sqrt(2 * 2.6 * m_max(stop, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }      // (not yet published: outside every track of the crossing it is of, `outside`)
                 }
                 for (int k = 0; k < p.nctl; k++) {                   // the next signal or stop sign
-                    const SceneTCtl& tc = sc.tctls[p.ctl0 + k];
+                    const SceneTCtl& tc = t.ctls[p.ctl0 + k];
                     double ahead = (tc.d - c.d) * c.dir;
                     if (ahead < 0) { if (c.held == p.ctl0 + k) c.held = -1; continue; }
                     if (ahead > 90) continue;
-                    const SceneJunction& J = sc.junctions[tc.junction];
+                    const SceneJunction& J = traffic_junction(t, tc.junction);
                     double line = ahead - (tc.axis ? J.aw : J.bw) - 3.0 - half;   // to the stop line, before the cross street
                     if (line < -2) continue;                          // already in the junction: carry on through
                     line = clearOf(line);                             // (a stop line that would stand it on a crossing: wait before the crossing)
@@ -1519,9 +1685,9 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                             if (k == c.served || hash2(pi * 31 + k, 7) > 0.6) continue;
                             bool clear = true;
                             for (int z = 0; z < nz; z++) if (ahead > zc[z] ? ahead - zc[z] < zout[z] + 30 + half : zc[z] - ahead < zin[z] + 30 + half) clear = false;      // (clear of the crossing's whole length, wherever its gates stand)
-                            for (int j = 0; j < p.nctl; j++) if (m_abs(sc.tctls[p.ctl0 + j].d - D) < 30) clear = false;
+                            for (int j = 0; j < p.nctl; j++) if (m_abs(t.ctls[p.ctl0 + j].d - D) < 30) clear = false;
                             { int lo = 0, hi = p.n - 1; while (hi - lo > 1) { int mid = (lo + hi) / 2; if (t.cum[p.first + mid] <= D) lo = mid; else hi = mid; }
-                              if (sc.ppts[(p.first + lo) * 3 + 2] > 0.5 || sc.ppts[(p.first + hi) * 3 + 2] > 0.5) clear = false; }
+                              if (p.q[lo * 3 + 2] > 0.5 || p.q[hi * 3 + 2] > 0.5) clear = false; }
                             if (!clear) continue;
                             calling = true;
                             limit = m_min(limit, m_sqrt(2 * 1.8 * m_max(ahead, 0)));
@@ -1575,10 +1741,10 @@ int traffic_count(const Traffic& t) { return t.ncars; }
 // 13 the street's class, 14 the gated crossing ahead or under it (-1), 15 how far before that one's middle its gate arm stands,
 // 16 how far to that crossing's middle, 17 half the vehicle's length
 void traffic_car_state(const Traffic& t, int i, double clock, double* out) {
-    const Car& c = t.cars[i]; const TPath& p = t.paths[c.path]; const SceneData& sc = *t.sc;
+    const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
     out[0] = c.path; out[1] = c.d; out[2] = c.dir; out[3] = p.len; out[4] = p.street; out[5] = c.held; out[6] = -1; out[7] = 0; out[8] = -1; out[9] = -1; out[10] = 1e9; out[11] = -1; out[12] = 1e9; out[13] = p.kind; out[14] = -1; out[15] = 0; out[16] = 1e9; out[17] = V_HALF[c.kind];
     for (int k = 0; k < p.nctl; k++) {
-        const SceneTCtl& tc = sc.tctls[p.ctl0 + k]; double ahead = (tc.d - c.d) * c.dir;
+        const SceneTCtl& tc = t.ctls[p.ctl0 + k]; double ahead = (tc.d - c.d) * c.dir;
         if (ahead < 0) continue;
         if (out[6] >= 0 && ahead > out[6]) continue;
         out[6] = ahead; out[7] = tc.kind; out[8] = tc.junction; out[9] = tc.kind == 2 ? traffic_signal(tc.junction, tc.axis, clock) : -1;
@@ -1655,11 +1821,11 @@ double traffic_car_slope(const Traffic& t, int i) {
     return seg > 1e-6 ? m_clamp((t.h[p.first + hi] - t.h[p.first + lo]) / seg * c.dir, -0.16, 0.16) : 0;
 }
 // a place on a street: d along it, and the way a vehicle going `dir` along it faces there
-static V3 path_point(const Traffic& t, const SceneData& sc, const TPath& p, double d, int dir, V3& fwd) {
+static V3 path_point(const Traffic& t, const TPath& p, double d, int dir, V3& fwd) {
     d = m_clamp(d, 0.0, p.len);
     int lo = 0, hi = p.n - 1;
     while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= d) lo = m; else hi = m; }
-    const float* q = sc.ppts + (p.first + lo) * 3;
+    const float* q = p.q + lo * 3;
     double seg = t.cum[p.first + hi] - t.cum[p.first + lo], u = seg > 1e-6 ? (d - t.cum[p.first + lo]) / seg : 0;
     fwd = normalize(V3{(q[3] - q[0]) * dir, 0, (q[4] - q[1]) * dir});
     // (0.2.18) Round a bend the heading turns as the vehicle goes along each piece, from that piece's own way to the next
@@ -1676,9 +1842,9 @@ static V3 path_point(const Traffic& t, const SceneData& sc, const TPath& p, doub
 // (sc.cross; -1), 6 how far short of the place the front of the first vehicle stands (negative: it has crossed), 7 how near the nearest of our tracks' middles any of 14 m of vehicles standing there
 // comes (0: on it), 8 how nearly the street runs along the line there (1: along it), 9 the street's class. Returns how many
 int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
-    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; int n = 0;
+    const RouteData& rd = *w.route; int n = 0;
     for (int i = 0; i < t.npaths; i++) {
-        const TPath& p = t.paths[i]; const float* q = sc.ppts + p.first * 3; double l0 = 0; bool have = false;
+        const TPath& p = t.paths[i]; const float* q = p.q; double l0 = 0; bool have = false;
         for (int k = 0; k < p.n; k++) {
             double s1, l1; route_locate(rd, q[k * 3], q[k * 3 + 1], s1, l1); const int a = p.first + k - 1, b = p.first + k;
             if (have && s1 > 30 && s1 < route_length(rd) - 30) {
@@ -1696,7 +1862,7 @@ int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
                         for (int pass = 0; pass < 6; pass++) { const double was = stop; for (int k = 0; k < p.nxt; k++) { const double zc = (p.xtD[k] - d) * dir; if (-stop > zc - p.xtZ[k] && -stop - 2 * V_HALF[V_SEMI] < zc + p.xtZ[k]) stop = p.xtZ[k] - zc + 1; } if (stop == was) break; }
                         o[6] = stop; o[7] = 1e9;
                         for (int m = 0; m <= 14; m++) {
-                            V3 f; V3 at = path_point(t, sc, p, d - dir * (stop + m), dir, f); at = at + V3{-f.z, 0, f.x} * 1.7; double ss, ll; route_locate(rd, at.x, at.z, ss, ll);
+                            V3 f; V3 at = path_point(t, p, d - dir * (stop + m), dir, f); at = at + V3{-f.z, 0, f.x} * 1.7; double ss, ll; route_locate(rd, at.x, at.z, ss, ll);
                             const double sb = route_southbound(rd, ss); o[7] = m_min(o[7], ll > sb && ll < 0 ? 0 : m_min(m_abs(ll), m_abs(ll - sb)));
                         }
                     }
@@ -1711,20 +1877,20 @@ int traffic_tool_waits(const World& w, const Traffic& t, double* out, int cap) {
 // each, in order along the street: how far beyond d0 its middle is crossed (negative: before it, going up the street), how much of the street either way is its crossing, how nearly the street runs
 // along it (the cosine), which track (0 ours, 1.. the route's others, 10 + its chain a side track), its flags in the table of side tracks (src/scene.h), whether it is of one crossing with ours (1)
 int traffic_tool_tracks(const World& w, const Traffic& t, int path, double d0, double* out, int cap) {
-    XTrack x[48]; const int n = tracks_about(*w.route, t, *t.sc, t.paths[path], d0, x, 48); int i0, i1, m = 0; tracks_group(x, n, d0, i0, i1);
+    XTrack x[48]; const int n = tracks_about(*w.route, t, t.paths[path], d0, x, 48); int i0, i1, m = 0; tracks_group(x, n, d0, i0, i1);
     for (int i = 0; i < n && m < cap; i++) { double* o = out + m++ * 6; o[0] = x[i].d - d0; o[1] = x[i].z; o[2] = x[i].cs; o[3] = x[i].id; o[4] = x[i].kind; o[5] = i >= i0 && i <= i1; }
     return m;
 }
 // ... and how near the middle of a side track as drawn `len` metres of vehicles come that stand on that street going `dir` with the first one's front `stop` short of d0 (1e9: none about)
 double traffic_tool_clear(const World& w, const Traffic& t, int path, int dir, double d0, double stop, double len) {
     const TPath& p = t.paths[path]; V3 P[40]; int n = 0;
-    for (double m = 0; m <= len + 1e-6 && n < 40; m += 1) { V3 f; V3 at = path_point(t, *t.sc, p, d0 - dir * (stop + m), dir, f); P[n++] = at + V3{-f.z, 0, f.x} * 1.7; }
+    for (double m = 0; m <= len + 1e-6 && n < 40; m += 1) { V3 f; V3 at = path_point(t, p, d0 - dir * (stop + m), dir, f); P[n++] = at + V3{-f.z, 0, f.x} * 1.7; }
     return world_tracks_clear(*w.route, P, n, 1.5);
 }
 // where a vehicle is when it is d along its street (car_place), and where it is now (traffic_car)
-static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double d, V3& fwd) {
+static V3 car_place(const Traffic& t, const Car& c, double d, V3& fwd) {
     const TPath& p = t.paths[c.path];
-    V3 pos = path_point(t, sc, p, d, c.dir, fwd), right = cross(fwd, V3{0, 1, 0});
+    V3 pos = path_point(t, p, d, c.dir, fwd), right = cross(fwd, V3{0, 1, 0});
     const bool wide = c.kind == V_BUS || c.kind == V_SEMI || c.kind == V_TANK || c.kind == V_WRECKER;
     const double keep = wide ? 2.0 : 1.7, hw = wide ? 1.25 : 0.95;
     V3 own = pos + right * (keep + MILK_KERB * c.aside);                           // keep to the right (a milk van at a call: at the kerb)
@@ -1736,14 +1902,14 @@ static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double 
     // Within 60 m of where that street begins or ends straight ahead of it or behind: eased across between its place on
     // an ordinary street and its lane (it jumped there, by as much as the width of both tracks).
     for (int sg = -1; sg <= 1; sg += 2) {
-        const double L = 60; V3 f2, P2 = path_point(t, sc, p, d + c.dir * sg * L, c.dir, f2), qa = P2; double w2 = 0;
+        const double L = 60; V3 f2, P2 = path_point(t, p, d + c.dir * sg * L, c.dir, f2), qa = P2; double w2 = 0;
         if (!world_street_lane(line_route(), qa, f2, hw, &w2) || w2 < 0.6) continue;
         double lo = 0, hi = L;
         for (int it = 0; it < 6; it++) {
-            double m = (lo + hi) / 2; V3 fm, qm = path_point(t, sc, p, d + c.dir * sg * m, c.dir, fm); double wm = 0;
+            double m = (lo + hi) / 2; V3 fm, qm = path_point(t, p, d + c.dir * sg * m, c.dir, fm); double wm = 0;
             (void)wm; if (world_street_on(line_route(), qm.x, qm.z)) hi = m; else lo = m;
         }
-        V3 fe, Pe = path_point(t, sc, p, d + c.dir * sg * hi, c.dir, fe), qe = Pe; double we = 0;
+        V3 fe, Pe = path_point(t, p, d + c.dir * sg * hi, c.dir, fe), qe = Pe; double we = 0;
         if (!world_street_lane(line_route(), qe, fe, hw, &we) || dot(fe, fwd) < 0.9) continue;
         double offE = dot(qe - Pe, cross(fe, V3{0, 1, 0})), k = 1 - hi / L;
         k = k * k * (3 - 2 * k);
@@ -1751,8 +1917,8 @@ static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double 
     }
     return own;
 }
-V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
-    const Car& c = t.cars[i]; const V3 at = car_place(t, sc, c, c.d, fwd);
+V3 traffic_car(const Traffic& t, const SceneData&, int i, V3& fwd) {
+    const Car& c = t.cars[i]; const V3 at = car_place(t, c, c.d, fwd);
     if (c.yaw != 0) fwd = normalize(fwd + cross(fwd, V3{0, 1, 0}) * c.yaw);          // (a milk van drawing in to the kerb or out from it)
     return at;
 }
@@ -1780,8 +1946,8 @@ bool traffic_trailer(const Traffic& t, int i, V3 pos, V3 fwd, bool tilted, Place
     V3 way = fwd;
     if (!TRAFFIC_RIGID) {
         const V3 pin = pos + fwd * SEMI_PIN; const double back = SEMI_L - SEMI_PIN;
-        V3 fa, b = pin - car_place(t, *t.sc, c, c.d - c.dir * back, fa); b.y = 0;
-        b = pin - car_place(t, *t.sc, c, c.d - c.dir * m_clamp(back + SEMI_L - length(b), back - 1.0, back + 3.5), fa); b.y = 0;
+        V3 fa, b = pin - car_place(t, c, c.d - c.dir * back, fa); b.y = 0;
+        b = pin - car_place(t, c, c.d - c.dir * m_clamp(back + SEMI_L - length(b), back - 1.0, back + 3.5), fa); b.y = 0;
         const double l = length(b);
         if (l > 1) {
             b = b * (1 / l);

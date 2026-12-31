@@ -62,6 +62,8 @@ const SceneData& line_scene();
 // Is the line the main line's own track at s (its distances the main line's there)? Everything placed by a distance
 // along the main line (Howard Street, the Skokie Valley's prairie, Milwaukee's streets...) holds only where it is.
 bool line_on_main(double s);
+// The scene of the line whose city is seen from the one in use (FAR_OTHER, far_city.h), as that line has it from end to end; null: none is
+const SceneData* line_other_scene();
 bool line_trestle(double s0);               // is the bridge that begins at s0 a timber trestle
 double line_slim(double s);                 // how far the structure's edge beside the second track is drawn in at s (LineData::slim0), from 0 to 1
 // Does the line turn off short of Howard, where the North Shore's trains and the other 'L' trains go on by the main line (the Ravenswood)? They run then as on the main line, by its route, its timetable and

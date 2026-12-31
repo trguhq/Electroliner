@@ -71,6 +71,7 @@ unsigned long long soft_mesh_print(int id) {      // (of its triangles whatever 
 }
 int soft_mesh_corners(int id) { return id ? meshes[id - 1].ni : 0; }      // (for the tests: a mesh's triangles, corner by corner)
 void soft_mesh_corner(int id, int i, float* p) { const SMesh& m = meshes[id - 1]; for (int k = 0; k < 3; k++) p[k] = m.v[m.idx[i]].p[k]; }
+void soft_mesh_colour(int id, int i, int* c) { const SMesh& m = meshes[id - 1]; for (int k = 0; k < 3; k++) c[k] = m.v[m.idx[i]].c[k]; }
 void gfx_mesh_destroy(int id) {
     SMesh& m = meshes[id - 1];
     free(m.v); free(m.idx); free(m.halo); m.used = false; live--; liveBytes -= 20L * m.nv + 4L * m.ni;
@@ -173,7 +174,9 @@ static void raster(const SV* p, int flags) {
                 r += (q0 * p[0].ar + q1 * p[1].ar + q2 * p[2].ar) * lr; g += (q0 * p[0].ag + q1 * p[1].ag + q2 * p[2].ag) * lg; b += (q0 * p[0].ab + q1 * p[1].ab + q2 * p[2].ab) * lb;
             }
             if (!glow) {
-                const float off = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d, d = (off < knee ? off : knee) * k, f = expf(-d * d - (off > knee ? (off - knee) * even : 0));
+                float off = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d;
+                if (flags & DRAW_HAZE) { const float vx = q0 * p[0].x + q1 * p[1].x + q2 * p[2].x, vy = q0 * p[0].y + q1 * p[1].y + q2 * p[2].y, vz = q0 * p[0].z + q1 * p[1].z + q2 * p[2].z; off = sqrtf(vx * vx + vy * vy + vz * vz); }      // (the great plain's faces are 55 km long: by the pixel, as the page's shader has it)
+                const float d = (off < knee ? off : knee) * k, f = expf(-d * d - (off > knee ? (off - knee) * even : 0));
                 r = env[25] + (r - env[25]) * f; g = env[26] + (g - env[26]) * f; b = env[27] + (b - env[27]) * f;
             }
             u8* c = &color[(y * W + x) * 4];

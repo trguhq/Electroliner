@@ -151,12 +151,13 @@ bool fields_in(double x0, double z0, double x1, double z1) { bands(); return !FI
 int field_crop(int f) { return FIELDS[f].crop; }
 Col field_land(int f, double x, double z) { return ground_of(f, x, z); }
 Col fields_far() {
+    static int at = -1; static Col was; if (at == STAMP) return was;      // (the ground of the far tiles asks for it node by node)
     Hue s = {0, 0, 0}; const int n = 300; if (NFIELDS < 2 * n) return rgb(0.31, 0.40, 0.21);
     for (int i = 0; i < n; i++) {
         const int f = 1 + (int)((long long)(NFIELDS - 1) * i / n); const Look& k = look(f); const double cover = k.space > 0 ? m_min(k.high, 1) * (k.half > 1 ? 1 : 0.8) : 0;      // (what stands high hides the ground under it)
         s = s + (FIELDS[f].crop == CROP_WOODS ? woods_far() : mix(k.ground, k.top, cover)) * (1.0 / n);
     }
-    return col(s);
+    at = STAMP; return was = col(s);
 }
 bool field_box(int f, double& x0, double& z0, double& x1, double& z1) { bands(); if (!NBANDS || f <= 0 || f >= NFIELDS) return false; const float* b = BOX + f * 4; x0 = b[0]; z0 = b[1]; x1 = b[2]; z1 = b[3]; return true; }
 bool field_tree_row(int k, double& x0, double& z0, double& x1, double& z1, int& thick) {

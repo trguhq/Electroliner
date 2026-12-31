@@ -1137,14 +1137,14 @@ def _ears(p):
         if not done_: left_[idx.pop(0)] = False                        # a degenerate corner: drop it and go on
     if len(idx) == 3: tris.append(tuple(idx))
     return tris
-water_rings = []
+water_rings = []; _far_w = {-(700000 + i_) for i_, w_ in enumerate(L50['water']) if w_['file'] == 'ravenswood_city_1950.json'}      # (through the far ground, which every line draws, however far from its own track)
 for w in ways.values():
     t = w['tags']
     if t.get('natural') != 'water' or len(w['xz']) < 4 or np.linalg.norm(w['xz'][0] - w['xz'][-1]) > 0.5: continue
     p = w['xz'][:-1]; ar_ = poly_area_(p); nm = t.get('name', ''); kind_ = t.get('water', '')
     big = kind_ in ('river', 'canal', 'harbour', 'lake', 'lagoon', 'oxbow') or any(k_ in nm for k_ in ('River', 'Channel', 'Harbor', 'Lagoon', 'Canal', 'Slough')) or ar_ > 30000
     if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
-    if locate(p)[1].min() > 1500 and not in_wedge(p).any(): continue
+    if locate(p)[1].min() > 1500 and not in_wedge(p).any() and w['id'] not in _far_w: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
     if len(p) >= 3: water_rings.append(p)
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
@@ -3009,9 +3009,7 @@ keep_far &= ~in_area(cand[:, :2], (0, 1, 3, 4))
 if _jtree_old is not None: keep_far &= _jtree_old.query(cand[:, :2])[0] > 16.0
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = np.array([td[i_] < reach_of(cand[i_, :2], float(ts[i_])) for i_ in _ix], bool)      # the buildings' own reach, place by place
-if not LINE or FAR_OUT:                                              # in the city beyond the two bends a share of them only, by each tree's own place (tools/far_city.py)
-    _ix = np.flatnonzero(keep_far & (td > FAR_OUT if FAR_OUT else in_wedge(cand[:, :2])))
-    keep_far[_ix] = np.array([not far_ground(cand[i_, :2], float(ts[i_]), float(td[i_])) or zlib.crc32(b'%d %d' % tuple(np.round(cand[i_, :2] * 10).astype(int))) % 1000 < 1000 * far_city.TREES_KEPT for i_ in _ix], bool)
+# (in the city beyond the two bends too: from afar the program shows a share of them, close by them all: src/world.cpp, far_tree_shown)
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = _rng_far.random(len(_ix)) < TREES_FAR_KEEP[0] + (TREES_FAR_KEEP[1] - TREES_FAR_KEEP[0]) * np.clip((td[_ix] - 430.0) / 410.0, 0, 1)
 print('street and yard trees: %d within 430 m of the track, %d more beyond it out to the buildings\' reach' % (int(keep.sum()), int(keep_far.sum())))
@@ -4300,11 +4298,12 @@ _lake = set(lakefront.over([b_[7] for b_ in blds])); print('buildings left to th
 if not LINE:
     def _far(c_, rim_): s_, d_ = locate(c_); return bool(in_wedge(c_)[0]) and float(d_[0]) > near_reach(np.asarray(c_, float), float(s_[0])) + rim_
     _strip = view_ground.strip(proj); (blds, trees), _fc = far_city.split(blds, trees, in_wedge, _far); _beyond = lambda q_: in_bends(q_) | in_raven(q_) & ~_strip(q_)      # (within 650 m of the Ravenswood's own track they are in that line's scene, and from there on the main line too)
+    _others = lambda q_: in_raven(q_) & _strip(q_)      # (those are drawn from that line's scene here too: tools/line_views.py)
     _across = lambda c_: bool(in_open(c_)[0]) and not in_bends(c_)[0]      # (a street that goes with the houses across a cemetery or a park is the scene's own, as they are)
-    _all = roads; roads, _fr = far_city.at_limit(_all, {k_ for k_, q_ in _tongue.items() if not _across(np.asarray(q_, float).mean(0))}, in_bends, _beyond, lambda c_: locate(c_)[1][0] > ROAD_REACH + 100 and not _across(c_))
+    _all = roads; roads, _fr = far_city.at_limit(_all, {k_ for k_, q_ in _tongue.items() if not _across(np.asarray(q_, float).mean(0))}, in_bends, _beyond, lambda c_: locate(c_)[1][0] > ROAD_REACH + 100 and not _across(c_), _others)
     _fr = far_city.stubs(_fr, roads + [r_[:4] + (q_,) for r_ in _all if r_[1] <= 3 and in_raven(r_[4]).any() for q_ in far_city.clip(r_[4], lambda p_: in_raven(p_) & _strip(p_))])
     _fc = (_fc[0], _fr + far_city.rails(FAR_RAILS, lambda q_: [_far(c_, 0.0) for c_ in q_]), _fc[1]); _parts = far_city.apart(_fc, lambda q_: np.where(~in_raven(q_), 0, np.where(_strip(q_), 1, 2)))
-    _rg = far_city.ground(ROOT, 'ravenswood'); _rt = far_city.tiles_over(ROOT, lambda q_: in_raven(q_) | view_ground.tester(proj, 'land')(q_) | (q_ >= _rg['tiles'][:2]).all(1) & (q_ <= _rg['tiles'][2:]).all(1), box=_rg['box']) if _rg else ()
+    _rg = far_city.ground(ROOT, 'ravenswood'); _river = [np.array([proj(*v_) for v_ in w_['poly']]) for w_ in L50['water'] if w_['file'] == 'ravenswood_city_1950.json']; _rt = far_city.tiles_over(ROOT, lambda q_: in_raven(q_) | view_ground.tester(proj, 'land')(q_) | (q_ >= _rg['tiles'][:2]).all(1) & (q_ <= _rg['tiles'][2:]).all(1) | _in_polys(_river, q_), box=_rg['box']) if _rg else ()
     for _part, _area, _name in ((_parts[0], far_city.BENDS, 'far_city'), (_parts[2], far_city.RAVENSWOOD, 'far_ravenswood')):
         with open(os.path.join(ROOT, 'src/gen/%s.cpp' % _name), 'w') as f: f.write(far_city.table(ROOT, *_part, area=_area, **(dict(G=_rg, tiles=_rt) if _name == 'far_ravenswood' else {})))
 elif LINE == 'ravenswood':                                           # its streets end where its scene does, 650 m from its track and at the edge of its ground: there those of src/gen/far_ravenswood.cpp begin

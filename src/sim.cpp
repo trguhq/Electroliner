@@ -117,16 +117,21 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     mix3(hz, hzN, hzD, day); mix3(zn, znN, znD, day);
     double glow = (1 - smooth(0.0, 0.32, m_abs(sun.y))) * smooth(-0.30, -0.02, sun.y);       // sunrise and sunset
     V3 sh = normalize(V3{sun.x, 0, sun.z});
+    // the sky's own colour in the direction d, at the elevation el
+    auto air = [&](V3 d, double el, double* c) {
+        double t = m_clamp(el / (PI / 2), 0, 1);
+        double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
+        t = 1 - (1 - t) * (1 - t) * (1 - t);
+        const double warm[3] = {0.98, 0.52, 0.24};
+        for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+    };
+    // A star's light comes on top of the sky's that it stands in: one that is only just coming out at dusk is hardly brighter than the
+    // sky about it, and never darker (drawn in its own faint colour alone it was a black spot on the evening sky, until 0.3.49).
+    auto over = [&](V3 d, double r, double g, double b) { double c[3]; air(d, PI / 2 - m_sqrt(1 - d.y) * (1.5707288 + d.y * (-0.2121144 + d.y * (0.0742610 - 0.0187293 * d.y))), c);      /* (its elevation, the arc sine of d.y) */ return rgb(m_min(c[0] + r, 1), m_min(c[1] + g, 1), m_min(c[2] + b, 1)); };
     for (int e = 0; e <= NE; e++)
         for (int a = 0; a <= NA; a++) {
-            double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA;
-            double t = m_clamp(el / (PI / 2), 0, 1);
-            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)};
-            double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
-            t = 1 - (1 - t) * (1 - t) * (1 - t);
-            double c[3];
-            const double warm[3] = {0.98, 0.52, 0.24};
-            for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+            double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA, c[3];
+            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)}; air(d, el, c);
             mb.vert(d * 50.0, V3{0, 1, 0}, rgb(c[0], c[1], c[2]));
         }
     for (int e = 0; e < NE; e++)
@@ -153,7 +158,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
             double t = m_clamp((st.bv + 0.3) / 1.9, 0, 1);                        // blue-white through yellow to orange
             double cr = 0.72 + 0.28 * m_min(t * 2.2, 1), cg = 0.80 + 0.16 * (t < 0.45 ? t / 0.45 : 1) - 0.26 * m_max(t - 0.45, 0) / 0.55, cb = 1.0 - 0.60 * t;
             V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.060 + 0.115 * m_clamp((3.6 - st.mag) / 5.0, 0, 1))), y = cross(d, x);
-            Col c = rgb(cr * b, cg * b, cb * b);
+            Col c = over(d, cr * b, cg * b, cb * b);
             u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - x, V3{0, 1, 0}, c);
             mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
         }
@@ -168,7 +173,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
         if (show <= 0) continue;
         b = m_min(b * m_min(show, 1), 1.0);
         V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.10 + 0.05 * m_clamp(-mag / 4, 0, 1))), y = cross(d, x);
-        Col c = rgb(PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
+        Col c = over(d, PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
         u32 v = mb.vert(d * 48.5, V3{0, 1, 0}, c);
         for (int q = 0; q <= 8; q++) { double a = 2 * PI * q / 8; mb.vert(d * 48.5 + x * m_cos(a) + y * m_sin(a), V3{0, 1, 0}, c); }
         for (int q = 0; q < 8; q++) mb.tri(v, v + 1 + (u32)q, v + 2 + (u32)q);
@@ -2594,6 +2599,11 @@ static void init_tables() {
             halo_cored(mb, V3{0, 0, 0.02}, HALO_BEAM, V3{0, 0, 1}, 0.55, cols[k], 200 / 255.0, 0, Col{}, 12);      // (gfx.h, halo: turned to the eye, and seen only from before the lens)
             g->trafficLamp[k] = mb.finish();
         }
+        {   // a signal's post and head by themselves, for the corners that no section of the line has (the free camera's: sim_draw)
+            MeshBuilder mb; const Col green = rgb(0.13, 0.20, 0.14), olive = rgb(0.24, 0.27, 0.16); const double w = SIGNAL_HEAD_W / 2, y = SIGNAL_POST_H, h = SIGNAL_HEAD_H;
+            auto shaft = [&](double r, double y0, double y1, Col c) { const V3 p[4] = {{-r, 0, -r}, {-r, 0, r}, {r, 0, r}, {r, 0, -r}}; for (int k = 0; k < 4; k++) { const V3 a = p[k], b = p[(k + 1) % 4]; mb.quad(V3{a.x, y0, a.z}, V3{b.x, y0, b.z}, V3{b.x, y1, b.z}, V3{a.x, y1, a.z}, c, false, true); } };
+            shaft(0.07, -0.5, y, green); shaft(w, y, y + h, olive); mb.quad(V3{-w, y + h, -w}, V3{-w, y + h, w}, V3{w, y + h, w}, V3{w, y + h, -w}, olive); g->trafficPost = mb.finish();
+        }
         int nj = g->world.scene->njunctions * 4 + 1;
         g->signalY = (float*)el_alloc(sizeof(float) * (usize)nj);
         for (int i = 0; i < nj; i++) g->signalY[i] = -1e30f;
@@ -2781,7 +2791,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     g->freeS = g->freeS0 = m_clamp(s, 0, route_length(rd));
     // The eye will go where it likes, away from the line: the world is built so that the buildings a train never passes
     // closely (plain walls, a lamp or two) can be modelled in full where the eye comes to them (world_eye, below and in sim_step)
-    world_roam(g->world, true);
+    world_roam(g->world, true); if (!traffic_beyond(*g->traffic)) traffic_streets(*g->traffic, g->world);
     // the station as the scene has it (the page's maps can put it a platform's length away: Kenosha 119 m on), and its name
     // board 12 m beyond that, FREE_START_BACK ahead of the eye (sim_draw's placards)
     const SceneData& sc = *g->world.scene; double best = 300, at = g->freeS;
@@ -2793,7 +2803,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     sim_reset_camera();
     sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);      // (with the world about the eye)
 }
-void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); }
+void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); if (g->traffic && traffic_beyond(*g->traffic)) traffic_streets(*g->traffic, g->world); }
 static V3 look_level(V3 f) {         // the level direction of a view that looks along f before the free look turns it (free_look)
     const double c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw); f = normalize(V3{f.x, 0, f.z});
     return V3{f.x * c - f.z * sn, 0, f.x * sn + f.z * c};
@@ -3109,6 +3119,7 @@ void sim_step(double dt) {
             }
             traffic_moves(*g->traffic, ml, ma, mb, nm);
         }
+        if (g->freeCam) traffic_about(*g->traffic, g->freeEye);
         lap(5); traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt); lap(3);
     }
     cta_tell_player(); cta_tell_others();
@@ -4048,11 +4059,16 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < g->world.nfar; i++) {
         const FarPart& c = g->world.far[i]; if (!c.loaded) continue;
         const Placement p = {c.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; int run0 = -1, run1 = 0;
-        for (int k = 0; k <= 5; k++) {
-            const bool close = k < 4 && c.close[k].id;
-            if (k < 5 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
+        for (int k = 0; k <= 8; k++) {
+            const bool close = k < 8 && c.close[k].id;
+            if (k < 8 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
             if (run0 >= 0) draw_run(v, c.mesh, p, false, 0, run0, run1 - run0);
             run0 = -1; if (close) draw(v, c.close[k], p, false);
+        }
+        for (int q = 0, a = -1; q <= 4 && lampsOn && c.glows.id; q++) {      // (its street lamps as seen from afar, where they do not stand there themselves)
+            if (q < 4 && !c.close[4 + q].id) { if (a < 0) a = c.gfirst[q]; continue; }
+            if (a >= 0) draw_run(v, c.glows, p, false, 0, a, (q ? c.gfirst[q - 1] + c.gcount[q - 1] : 0) - a);
+            a = -1;
         }
     }
     // another line's railway (world.h, RailPart): plainly, square after square in one draw as long as they follow one another, and as every side track in the squares the free camera is near
@@ -4171,6 +4187,18 @@ void sim_draw(int w, int h) {
                     draw(v, g->trafficLamp[lit], P, false);
                     if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
                 }
+            }
+        }
+    }
+    // (and the free camera's, at the corners out of the line's own scene that its traffic stops at: posts and heads as build_junctions has them, src/world.cpp)
+    const int* corner; for (int i = 0, n = g->freeCam ? traffic_signals(*g->traffic, &corner) : 0; i < n; i++) {
+        const SceneJunction& J = traffic_junction(*g->traffic, corner[i]); if ((J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
+        const V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz}, up = {0, 1, 0}, faces[4] = {a, a * -1.0, b, b * -1.0}; const int st[2] = {traffic_signal(corner[i], 0, g->clock), traffic_signal(corner[i], 1, g->clock)};
+        for (int k = 0; k < 4; k++) {
+            V3 foot = world_signal_corner(J, k); foot.y = world_road_ground(g->world, foot.x, foot.z) + 0.16; draw(v, g->trafficPost, Placement{foot, {1, 0, 0}, up, {0, 0, 1}}, false);
+            for (int f = 0; f < 4; f++) {
+                const int lit = st[f < 2 ? 0 : 1]; const Placement P = {foot + V3{0, SIGNAL_POST_H + 0.2 + 0.3 * lit, 0} + faces[f] * (SIGNAL_HEAD_W / 2 + 0.015), normalize(cross(up, faces[f])), up, faces[f]};
+                draw(v, g->trafficLamp[lit], P, false); if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
             }
         }
     }
@@ -4498,6 +4526,7 @@ void sim_draw(int w, int h) {
             if (world_lamplight_from(s, eye) < LAMPLIGHT_REACH) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
             if (world_lamplight_from(s, eye, 1) < LAMPLIGHT_REACH) draw(v, s.lights2, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
+        for (int i = 0; i < g->world.nfar; i++) for (const Mesh& m : g->world.far[i].lamps) if (m.id) draw(v, m, Placement{g->world.far[i].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);      // (the far city's streets that the free camera is near: let go before they are out of that reach)
         draw_parts(v, g->stationLights, route_frame(rd, 0).p, g->stationLightParts, true, DRAW_GLOW, LAMPLIGHT_REACH);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
             if (!traffic_active(*g->traffic, i) || !vehicle_near(i, Q.trafficGlow)) continue;

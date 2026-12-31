@@ -404,7 +404,7 @@ void building_far(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, 
     auto toward = [&](Col a, Col g, double t) { return Col{(u8)(a.r + (g.r - a.r) * t), (u8)(a.g + (g.g - a.g) * t), (u8)(a.b + (g.b - a.b) * t), 255}; };
     auto side = [&](P2 a, P2 bb, P2 nn, double y1, int salt) {
         const double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z)); if (l < 0.05) return;
-        const bool seen = nn.x * to.x + nn.z * to.z > 0.2 && l >= 3 && !blind && !showConfidence;
+        const bool seen = (SIDES || nn.x * to.x + nn.z * to.z > 0.2) && l >= 3 && !blind && !showConfidence;
         wall(c, a, bb, nn, base, y1, seen ? toward(wallc, PANE, 0.13) : wallc); if (!seen) return;
         const P2 d = {(bb.x - a.x) / l, (bb.z - a.z) / l};
         for (int k = 0; k < levels; k++) {
