@@ -18,7 +18,7 @@
 #include "train.h"
 // (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line. 7 and 8 are those of a line that
 // leaves the main line short of Howard (the Ravenswood's), which has the main line's own up to there only.
-int cta_col(const CtaPathPt& a) { return LINE <= LINE_EVANSTON ? (a.col < 5 ? a.col : LINE == LINE_EVANSTON ? a.col - 5 : -1) : a.col < 5 ? (line_on_main(a.s) ? a.col : -1) : a.col - 7; }
+int cta_col(const CtaPathPt& a) { return LINE <= LINE_EVANSTON ? (a.col < 5 ? a.col : LINE == LINE_EVANSTON && a.col < 7 ? a.col - 5 : -1) : a.col < 5 ? (line_on_main(a.s) ? a.col : -1) : a.col - 7; }
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
 const double FLOOR = 1.02, BELT = 1.92, HEAD = 2.97, EAVE = 3.17, CROWN = 3.74;
@@ -733,7 +733,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
     // 108 s and the Ravenswood's and Lake Street's every four minutes, all onto the same Loop tracks: they stood nose to
     // tail, took the whole pool of trains, and left none for the North-South line. ASSUMED interval, chosen so they move.
     if (every < 200) every = 200;
-    if (line_own_course(P.name) && line_cta_cars(true)) cars = line_cta_cars(rush_hours(clock, weekday));      // (the line's own service: as its record has them)
+    if (const int own = line_course_cars(P.name, rush_hours(clock, weekday))) cars = own;      // (the service of a line that has a record of it, seen from any line)
     cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
     double len = cars * (CAR_L + CAR_GAP);
     again = 20;                                                        // (if it cannot start now)
@@ -1221,14 +1221,16 @@ bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir) {
     return true;
 }
 // Where train `train` is if it is on the driven line's own two tracks beyond where that line leaves the main one (the gates of its crossings and the vehicles in its streets go by it): its front along the line, the way it runs, its speed and length
-bool cta_on_line(const Cta& c, int train, double& front, int& dir, double& v, double& len) {
+static bool on_tracks(const Cta& c, int train, double& front, int& dir, double& v, double& len, bool other) {
     const CtaTrain& t = c.trains[train]; if (!c.on || !t.live || !t.line) return false;
     const CtaPath& P = CTA_PATHS[t.line - 1]; len = tlen(t); v = t.v;
     for (int e = 0; e < 2; e++) {      // by its front, or by its rear where the front has left the line
         const double at = e ? t.s - len : t.s; int k = (int)(at / P.step); k = k < 0 ? 0 : k > P.n - 2 ? P.n - 2 : k;
-        const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1]; const int col = cta_col(a);
-        if (col < 0 || col > 1 || cta_col(b) != col || line_on_main(a.s)) continue;
+        const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1]; const int col = other ? a.col - 7 : cta_col(a);
+        if (col < 0 || col > 1 || (other ? b.col - 7 : cta_col(b)) != col || (!other && line_on_main(a.s))) continue;
         dir = b.s >= a.s ? 1 : -1; front = a.s + (b.s - a.s) * (at / P.step - k) + (e ? dir * len : 0.0); return true;
     }
     return false;
 }
+bool cta_on_line(const Cta& c, int train, double& front, int& dir, double& v, double& len) { return on_tracks(c, train, front, dir, v, len, false); }
+bool cta_on_other(const Cta& c, int train, double& front, int& dir, double& v, double& len) { return !line_parted() && on_tracks(c, train, front, dir, v, len, true); }

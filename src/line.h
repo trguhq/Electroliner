@@ -52,7 +52,7 @@ extern const LineData line_evanston, line_ravenswood;
 // track near the eye. rd, sc: that line's route and scene from the start, distances its own; s0, s1: from where to where its stations and tracks stand here (none: rd is null).
 const double RAIL_CELL = 200.0; const int RAIL_SEC = 100000;      // (its squares are numbered from there on, clear of every line's sections)
 struct RailCell { int i, j; };              // a square: from i * RAIL_CELL on in x, and from j * RAIL_CELL on in z
-struct OtherRailway { const RouteData* rd; const SceneData* sc; double s0, s1; const SceneRail* rails; int n; const RailCell* cells; int ncells; };
+struct OtherRailway { const RouteData* rd; const SceneData* sc; double s0, s1; const SceneRail* rails; int n; const RailCell* cells; int ncells; const SceneCrossing* cross; int ncross; };      // cross: its level crossings there
 extern OtherRailway OTHER_RAIL;
 
 extern int LINE;                            // the line in use
@@ -74,6 +74,7 @@ const SceneData& line_through_scene();
 bool line_own_course(const char* name);     // is a course of the computer's trains (src/cta.h) the CTA's service on the line in use
 const char* line_course();                  // ... its name ("": the line has none of its own)
 int line_cta_cars(bool rush);               // how many cars its trains have (0: as elsewhere, by the hour)
+int line_course_cars(const char* name, bool rush);      // ... and how many a course of that name has, whatever line is driven: the Ravenswood's as its record has them (0: as the course's own table)
 double line_split();                        // where the line leaves the main line (beyond its end on the main line itself)
 extern double LINE_GROUND;                  // from where the track may lie on the ground, with streets across it on the level: before it the 'L' stands on its structure or its fill
 bool line_third_rail(double s);             // is a train at s taking power from a third rail (else from the trolley wire)
