@@ -1,3 +1,7 @@
+# 2026. december 31.
+
+* képernyőkép
+
 # 2026. december 30.
 
 A 0.3.44-es verziótól:
