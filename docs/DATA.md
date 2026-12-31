@@ -15585,7 +15585,8 @@ on six shapes of phone, 375 to 956 px: no word runs out of its button.
 
 The owner: "replace the rendered Electroliner in our script for the train selector page, it does not appear to be a trademarked style of the museum". The heading over the trains is the word in the script the
 cars carried on their sides, this project's own drawing (`tools/title_script.py`, `web/title_script.png`, both back from 0.3.13: "The title screen's "Electroliner" in the cars' own script", above), over the
-title's other two lines, SIMULATOR and 1950 (`web/title_under.svg`, which `tools/title_words.py` now writes beside `web/title.svg`). The title screen and the loading screen have the title of the next section but one;
+title's other two lines, SIMULATOR and 1950 (`web/title_under.svg`, which `tools/title_words.py` now writes beside `web/title.svg`). (Since 0.3.42 it is the title page's placard
+itself, below.) The title screen and the loading screen have the title of the next section but one;
 a phone has no heading there, as before.
 
 ### One HUD: the small words and the time bar taken out (30 December 2026; for the version after 0.3.38)
@@ -15723,3 +15724,6 @@ apse and through the low sacristy round it.
   tannery's covered bridge and the Art Institute's hall over the Illinois Central high enough for a train under them.
 - The title's pictures are asked for by what is in them (`tools/languages.py`, `build`; 0.3.40): the host lets a browser keep a picture for four hours,
   and 0.3.39 came up with the new script laid over the old title.
+- **The placard over the trains (0.3.42).** The owner: "just display the new placard title from the title page at the top of the train selector", and on the loading page too. One rule of the page
+  (`#loading h1, #title h1, #trains h1`) draws all three from `web/title.svg` and `web/title_script.png`: 440 px wide on the title and loading pages, the whole of the trains' column over the trains, on a
+  phone too. The sound button, which stood beside the old heading, ends the line "Train to drive" under it. `web/title_under.svg` is gone.
