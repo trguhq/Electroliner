@@ -122,6 +122,20 @@ and size: the sheets give them in figures this tool does not read.
   `build/air/large_roofs.json` (35). Looked at by eye, most are the insides of house blocks, not
   single buildings; none has been traced yet.
 
+## About the two bends of the 'L', and beyond them (31 December 2026)
+
+The ground about the bends at North Avenue and Halsted Street, and the city the 'L' looks out over from them (`tools/view_ground.py`; docs/DATA.md, "The ground about the two bends"),
+were gone over again. 85 tiles of the Cook County photograph were fetched for them, and 6,787 outlines of today's map judged by the readings learned before (`tools/photo_survey.py more`): nothing
+is learned anew and no earlier verdict changes. `tools/build_photo_blocks.py west` sets the stand-ins, by its own rules, for the inner city defeats the trained reading: it finds a roof under
+only 59 in a hundred of the outlines there that are older than the photograph.
+
+- A lot counts as built on where the photograph is busy: the spread of brightness over 25 m, against the picture's own contrast over 200 m, since the frames there are of all degrees of haze.
+- Each stand-in takes kind, storeys and size from one of the two dozen dated dwellings nearest, and not the usual one of them all.
+- Lanes are found on the photograph and houses and sheds stand along them; rear houses stand within the blocks nearest the line.
+- What is open ground on it (yards, playgrounds, a landmark's ground) was read off by eye and is kept open; so were the works and schools, which are traced (`data/near_north_1950.json`, `data/north_branch_1950.json`).
+- **Self-test** (`west --holdout`): of 473 hidden buildings older than the photograph a stand-in comes back within 15 m of 78%, over the very spot of 58%; of the sites known to have been open then 5.0% are built on. That is more than elsewhere (0.8%): busy
+  ground is taken for built-on ground.
+
 ## Ground-level and oblique photographs
 
 Period photographs were looked at for five places, to check kinds and storeys.
