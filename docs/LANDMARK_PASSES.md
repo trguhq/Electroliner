@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-382 landmarks: A 270, A+B 31, B 81.
+384 landmarks: A 272, A+B 31, B 81.
 
 ## Modelled in their own code
 
@@ -134,6 +134,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Mallers Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mallers_building.json` |
 | Mandel Brothers | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mandel_brothers.json` |
 | Manhattan Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/manhattan_building.json` |
+| Manz Corporation | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/manz_printing_works.json` |
 | Marshall Field & Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field.json` |
 | Marshall Field & Co. Store for Men | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field_store_for_men.json` |
 | Marshall Field & Company, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field_evanston.json` |
@@ -195,6 +196,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Vilter Manufacturing Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/vilter_manufacturing.json` |
 | W. M. Welch Manufacturing Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/welch_scientific.json` |
 | Washburne Trade School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/washburne_trade_school.json` |
+| Wieboldt's | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wieboldts_lincoln_avenue.json` |
 | William C. Goudy School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/goudy_school.json` |
 | Wilmette Freight House | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wilmette_freight_house.json` |
 | Wilmette Village Hall | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wilmette_village_hall.json` |

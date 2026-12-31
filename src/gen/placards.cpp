@@ -247,6 +247,7 @@ extern const Placard PLACARDS[] = {
   {"Mallers Building", 3959.9f, 15305.1f, 84.5f, 2, 0},
   {"Mandel Brothers", 3827.2f, 15247.1f, 90.9f, 2, 0},
   {"Manhattan Building", 3687.0f, 15948.8f, 62.1f, 2, 0},
+  {"Manz Corporation", 12.9f, 7239.4f, 41.6f, 2, 0},
   {"Marshall Field & Co.", 3846.5f, 15082.9f, 82.7f, 2, 0},
   {"Marshall Field & Company, Evanston", -740.0f, -3223.7f, 34.0f, 2, 0},
   {"Marshall Field & Co. Store for Men", 3877.8f, 15187.6f, 95.0f, 2, 0},
@@ -307,6 +308,7 @@ extern const Placard PLACARDS[] = {
   {"Washburne Trade School", 2939.9f, 12802.0f, 30.6f, 2, 0},
   {"W. M. Welch Manufacturing Company", 2935.1f, 12200.2f, 31.3f, 2, 0},
   {"Coal Dock Bridge, Menomonee River", -20842.9f, -112572.6f, 54.0f, 2, 0},
+  {"Wieboldt's", 347.5f, 8703.4f, 52.6f, 2, 0},
   {"Wilmette Freight House", -2957.2f, -6362.5f, 7.5f, 2, 0},
   {"Wilmette Village Hall", -2817.6f, -6297.9f, 18.3f, 2, 0},
   {"YMCA Hotel", 3899.1f, 16502.5f, 75.2f, 2, 0},
@@ -422,4 +424,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 418;
+extern const int NPLACARDS = 420;

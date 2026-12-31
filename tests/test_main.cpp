@@ -294,17 +294,13 @@ static void test_light() {
     sim_configure(0, 2, 1950, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
     sim_frame(0.03, 96, 54);
     CHECK(s.world.season.snow && soft_live_meshes() - sim_mesh_count() == before, "winter rebuild leaked meshes");
-    // at dusk the sky's colours are never more than a second and a half old, and what it was drawn with is let go
-    sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0; for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
-        CHECK(old < 1.5, "at dusk the sky is drawn afresh only every %.1f s", old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
-    // between two drawings, a second apart now and a minute until 0.3.48, the sky is turned about the pole: the sun drawn at one moment stands, so turned, where it is
-    // reckoned 50 seconds later (it creeps along among the stars by no more than a hundredth of a thousandth in that time)
-    for (int k = 0; k < 4; k++) {
-        const double h = k * 6 + 1.0; V3 t[3]; sky_turned(sky_days(1950, 172, h * 3600, 1), sky_days(1950, 172, h * 3600 + 50, 1), t);
-        const V3 at = sun_direction(1950, 172, h * 3600, 1), then = sun_direction(1950, 172, h * 3600 + 50, 1), now = t[0] * at.x + t[1] * at.y + t[2] * at.z;
-        CHECK(length(now - then) < 2e-5 && length(then - at) > 2e-3, "at %.0f h the turned sky is %.6f off, the sun has moved %.6f", h, length(now - then), length(then - at));
-        CHECK(fabs(length(t[0]) - 1) < 1e-9 && fabs(length(t[1]) - 1) < 1e-9 && fabs(dot(t[0], t[1])) < 1e-9 && dot(cross(t[0], t[1]), t[2]) > 0.999, "the turned sky is out of shape");
-    }
+    // the sky is drawn anew once a second and no oftener, at dusk as at any hour, and what it was drawn with is let go
+    sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0, at = s.skyD; int drawn = 0;
+        for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); drawn += s.skyD != at; at = s.skyD; old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
+        CHECK(drawn >= 5 && drawn <= 6 && old < 1.05, "in five seconds of dusk the sky is drawn %d times, at the longest %.2f s apart", drawn, old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
+    // in it every planet is where it stands at that second, on its own course: after a turn of the stars each is somewhat off its old place among them
+    double strayed = 0; for (int k = 0; k < 5; k++) { double mag; const double off = length(planet_direction(k, 1950, 157, 0, 1, &mag) - planet_direction(k, 1950, 157, 86164.0905, 1, &mag)); strayed += off; CHECK(off < 0.045, "planet %d has gone %.4f of a radian in a day", k, off); }
+    CHECK(strayed > 0.01, "the planets stand still among the stars (%.5f)", strayed);
 }
 
 // back the other way on the other track: Milwaukee to Dempster Street
