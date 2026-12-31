@@ -117,16 +117,21 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     mix3(hz, hzN, hzD, day); mix3(zn, znN, znD, day);
     double glow = (1 - smooth(0.0, 0.32, m_abs(sun.y))) * smooth(-0.30, -0.02, sun.y);       // sunrise and sunset
     V3 sh = normalize(V3{sun.x, 0, sun.z});
+    // the sky's own colour in the direction d, at the elevation el
+    auto air = [&](V3 d, double el, double* c) {
+        double t = m_clamp(el / (PI / 2), 0, 1);
+        double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
+        t = 1 - (1 - t) * (1 - t) * (1 - t);
+        const double warm[3] = {0.98, 0.52, 0.24};
+        for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+    };
+    // A star's light comes on top of the sky's that it stands in: one that is only just coming out at dusk is hardly brighter than the
+    // sky about it, and never darker (drawn in its own faint colour alone it was a black spot on the evening sky, until 0.3.49).
+    auto over = [&](V3 d, double r, double g, double b) { double c[3]; air(d, PI / 2 - m_sqrt(1 - d.y) * (1.5707288 + d.y * (-0.2121144 + d.y * (0.0742610 - 0.0187293 * d.y))), c);      /* (its elevation, the arc sine of d.y) */ return rgb(m_min(c[0] + r, 1), m_min(c[1] + g, 1), m_min(c[2] + b, 1)); };
     for (int e = 0; e <= NE; e++)
         for (int a = 0; a <= NA; a++) {
-            double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA;
-            double t = m_clamp(el / (PI / 2), 0, 1);
-            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)};
-            double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
-            t = 1 - (1 - t) * (1 - t) * (1 - t);
-            double c[3];
-            const double warm[3] = {0.98, 0.52, 0.24};
-            for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+            double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA, c[3];
+            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)}; air(d, el, c);
             mb.vert(d * 50.0, V3{0, 1, 0}, rgb(c[0], c[1], c[2]));
         }
     for (int e = 0; e < NE; e++)
@@ -153,7 +158,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
             double t = m_clamp((st.bv + 0.3) / 1.9, 0, 1);                        // blue-white through yellow to orange
             double cr = 0.72 + 0.28 * m_min(t * 2.2, 1), cg = 0.80 + 0.16 * (t < 0.45 ? t / 0.45 : 1) - 0.26 * m_max(t - 0.45, 0) / 0.55, cb = 1.0 - 0.60 * t;
             V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.060 + 0.115 * m_clamp((3.6 - st.mag) / 5.0, 0, 1))), y = cross(d, x);
-            Col c = rgb(cr * b, cg * b, cb * b);
+            Col c = over(d, cr * b, cg * b, cb * b);
             u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - x, V3{0, 1, 0}, c);
             mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
         }
@@ -168,7 +173,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
         if (show <= 0) continue;
         b = m_min(b * m_min(show, 1), 1.0);
         V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.10 + 0.05 * m_clamp(-mag / 4, 0, 1))), y = cross(d, x);
-        Col c = rgb(PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
+        Col c = over(d, PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
         u32 v = mb.vert(d * 48.5, V3{0, 1, 0}, c);
         for (int q = 0; q <= 8; q++) { double a = 2 * PI * q / 8; mb.vert(d * 48.5 + x * m_cos(a) + y * m_sin(a), V3{0, 1, 0}, c); }
         for (int q = 0; q < 8; q++) mb.tri(v, v + 1 + (u32)q, v + 2 + (u32)q);

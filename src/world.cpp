@@ -10169,12 +10169,14 @@ static void far_segs(const FarCity& F, const FarCell& C) {
     for (int r = C.road; r < C.road + C.nroad; r++) { const SceneRoad& R = far_road(F, r); if (R.kind >= FAR_RAILROAD) continue; const float* q = F.rpts + R.first * 2; for (int i = 0; i + 1 < R.n; i++) STREET_SEGS.push(StreetSeg{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]}); }
 }
 static void far_buildings(MeshBuilder& mb, const World& w, const FarCity& F, const FarCell& C, int quarter, V3 anchor, bool close) {
-    const RouteData& rd = *w.route; const V3 from = route_frame(rd, F.seen).p; const int b0 = far_first(C, quarter); far_segs(F, C); LEAN = false; building_lean(false); building_sides(F.sides);
+    const RouteData& rd = *w.route; const V3 from = route_frame(rd, F.seen).p; const int b0 = far_first(C, quarter); far_segs(F, C); LEAN = false; building_lean(false); building_sides(F.sides || w.roam);
+    // The free camera sees them from any side: all their windows are there however far off, or the city lies dark round the houses near it (the owner, 31 December 2026: "the lights dont draw on the buildings until the camera is close").
+    const bool rows = close || !F.plain || (w.roam && quality().backWindows);
     auto faces = building_faces_street; auto floor = building_floor; building_faces_street = faces_street; building_floor = nullptr;      // (no bridge tender's house is among them)
     for (int b = b0; b < b0 + C.nb[quarter]; b++) {
         const SceneBuilding& B = far_bld(F, b); const float* pts = F.bpts + B.first * 2; if (!building_shown(w, B, pts)) continue;
         double x = 0, z = 0, s, lat; for (int i = 0; i < B.n; i++) { x += pts[i * 2] / B.n; z += pts[i * 2 + 1] / B.n; } route_locate(rd, x, z, s, lat);
-        if (close || !F.plain || m_abs(lat) < (F.bix ? FAR_PLAIN_OTHER : FAR_PLAIN)) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
+        if (rows || m_abs(lat) < (F.bix ? FAR_PLAIN_OTHER : FAR_PLAIN)) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
     }
     building_faces_street = faces; building_floor = floor; building_sides(false);
 }
