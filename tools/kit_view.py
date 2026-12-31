@@ -8,7 +8,7 @@ import os, sys, subprocess, tempfile, shutil
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import build_kit, contextlib, io
-OBJ = os.environ.get('KIT_OBJ') or os.path.join(ROOT, 'build/native/src')      # where kit.o, mesh.o, gfx_soft.o, platform_native.o and kitview.o lie (make build/kitview)
+OBJ = os.environ.get('KIT_OBJ') or os.path.join(ROOT, 'build/native/src')      # where kit.o, smoke.o, mesh.o, gfx_soft.o, platform_native.o and kitview.o lie (make build/kitview)
 
 
 def main(a):
@@ -20,7 +20,7 @@ def main(a):
         try:
             with contextlib.redirect_stdout(said): build_kit.main([src], os.path.join(d, 'tables.cpp'))
         except AssertionError as e: print(said.getvalue().strip() + '\n' + str(e)); return 1
-        c = subprocess.run(['g++', '-std=c++17', '-O1', '-I', os.path.join(ROOT, 'src'), os.path.join(d, 'tables.cpp')] + [os.path.join(OBJ, o + '.o') for o in ('kitview', 'kit', 'mesh', 'gfx_soft', 'platform_native')] + ['-lm', '-o', os.path.join(d, 'view')], capture_output=True, text=True)
+        c = subprocess.run(['g++', '-std=c++17', '-O1', '-I', os.path.join(ROOT, 'src'), os.path.join(d, 'tables.cpp')] + [q for q in (os.path.join(OBJ, o + '.o') for o in ('kitview', 'kit', 'smoke', 'mesh', 'gfx_soft', 'platform_native')) if os.path.exists(q)] + ['-lm', '-o', os.path.join(d, 'view')], capture_output=True, text=True)
         if c.returncode: print(c.stderr[:1500]); return 1
         r = subprocess.run([os.path.join(d, 'view'), out, '0'] + views, env=env, capture_output=True, text=True); print((r.stdout + r.stderr).strip()); return r.returncode
     finally: shutil.rmtree(d, ignore_errors=True)

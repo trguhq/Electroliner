@@ -74,7 +74,7 @@ build/shot: tools/shot.cpp $(NATIVEOBJ) $(HEADERS)
 	$(CXX) $(CXXFLAGS) tools/shot.cpp $(NATIVEOBJ) -lm -o $@
 
 # one building of the kit by itself (docs/KIT.md)
-KITVIEW  := $(patsubst %,build/native/%.o,tools/kitview src/kit src/gen/kit src/mesh src/gfx_soft src/platform_native)
+KITVIEW  := $(patsubst %,build/native/%.o,tools/kitview src/kit src/smoke src/gen/kit src/mesh src/gfx_soft src/platform_native)
 build/kitview: $(KITVIEW)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $(KITVIEW) -lm -o $@
