@@ -1287,6 +1287,7 @@ static void water_setup() {
         for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep); j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 1; j++)
             for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep); i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 1; i++)
                 if (grid_stored(rd, i, j) && water_holds(B, rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) hs.push((float)(grid_at(rd, i, j) * 0.1 + rd.gbase));
+        bool out = !hs.n; for (int k = 0; k < A.n && out; k++) { double y; out = !grid_stored(rd, (int)m_floor((q[k * 2] - rd.gx0) / rd.gstep), (int)m_floor((q[k * 2 + 1] - rd.gz0) / rd.gstep)) && far_ground_at(q[k * 2], q[k * 2 + 1], y); }
         if (!hs.n) for (int k = 0; k < A.n; k++) hs.push((float)grid_height(rd, q[k * 2], q[k * 2 + 1]));
         for (int gap = hs.n / 2; gap > 0; gap /= 2) for (int i = gap; i < hs.n; i++) { const float t = hs[i]; int j = i; for (; j >= gap && hs[j - gap] > t; j -= gap) hs[j] = hs[j - gap]; hs[j] = t; }
         B.low = hs[0]; const float level = hs.n >= 10 ? hs[(hs.n - 1) / 10] : hs[0];
@@ -1298,7 +1299,8 @@ static void water_setup() {
             for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep) - 4; j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 5; j++)
                 for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep) - 4; i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 5; i++)
                     if (grid_stored(rd, i, j) && grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL) open++;
-        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3;
+        // (out: all of it lies on the ground of the city beyond the line's reach (far_city.h), whose net is far too wide to have a river in it: the North Branch, one water with the lake)
+        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3 || out;
         B.surface = B.lake ? (float)(LAKE_SURFACE + 0.08) : level;
         B.falls = !B.lake && B.low < level - 1.0;
         B.ref = m_max(B.surface, level);

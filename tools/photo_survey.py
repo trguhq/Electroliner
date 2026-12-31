@@ -4,10 +4,11 @@
   python3 tools/photo_survey.py ctx <source>      per tile, how the ground looks on a 6 m grid (features)
   python3 tools/photo_survey.py train <source>    learn 'roofed ground' and 'this outline is a roof' from dated buildings
   python3 tools/photo_survey.py score <source>    a verdict for every outline today's map offers; a roofed-ground map
-  python3 tools/photo_survey.py more <source> [candidates.npz]
+  python3 tools/photo_survey.py more <source> [candidates.npz] [ravenswood]
                                                   verdicts for the outlines of the city beyond the two bends of the 'L' (tools/view_ground.py), whose
                                                   tiles were fetched since, by what was learned then: scores/<source>_more.csv; nothing is learned anew
-                                                  and no verdict that is there changes
+                                                  and no verdict that is there changes. With `ravenswood` those of the city along the Ravenswood 'L':
+                                                  scores/<source>_ravenswood.csv
 
 Labels come from the records: an outline whose record dates it before the photograph was a roof on
 it; one dated after it was not (unless it replaced an older building, which the neighbourhood test
@@ -230,20 +231,20 @@ def run(src):
     und = (yr == 0) & use
     print(' no year on record: %d outlines; a roof on the photograph (p > 0.5): %d; clearly not (p < 0.25): %d; map tiles %d' % (und.sum(), (pA[und] > 0.5).sum(), (pA[und] < 0.25).sum(), nt), flush=True)
 
-def more(src, path=None):
+def more(src, path=None, which='bends'):
     """Verdicts for the outlines beyond the two bends of the 'L' that scores/<src>.csv has none for, by the two readings learned when it was made."""
     from scipy.spatial import cKDTree
     from multiprocessing import Pool
-    Y = A.SOURCES[src][0]; M = pickle.load(open(os.path.join(A.AIR, 'scores', src + '.pkl'), 'rb')); had = {int(r['id']) for r in csv.DictReader(open(os.path.join(A.AIR, 'scores', src + '.csv')))}
+    Y = A.SOURCES[src][0]; M = pickle.load(open(os.path.join(A.AIR, 'scores', src + '.pkl'), 'rb')); OUT = os.path.join(A.AIR, 'scores', src + ('_more.csv' if which == 'bends' else '_%s.csv' % which)); had = {int(r['id']) for f in glob.glob(os.path.join(A.AIR, 'scores', src + '*.csv')) if f != OUT for r in csv.DictReader(open(f))}
     ts = tiles_on_disk(src)
     with Pool(2) as pool: print(src, 'tiles', len(ts), 'described anew', sum(pool.imap_unordered(do_ctx, [(src, i, j) for i, j in ts], chunksize=4)), flush=True)
     C = load_candidates(src, path); yr = C['year']; old = (yr > 0) & (yr < Y); new = yr >= Y + 2; coslat = math.cos(math.radians(C['cen'][:, 0].mean())); xy = np.column_stack([C['cen'][:, 1] * 111320 * coslat, C['cen'][:, 0] * 111320])
     import view_ground
-    far = view_ground.beyond(C['cen'][:, 0], C['cen'][:, 1]); k = np.array([i for i in range(len(yr)) if far[i] and int(C['id'][i]) not in had]); nb = cKDTree(xy).query_ball_point(xy[k], 100.0); later = np.array([new[q].sum() / max(1, (old[q] | new[q]).sum()) for q in nb])
+    far = view_ground.beyond(C['cen'][:, 0], C['cen'][:, 1], which); k = np.array([i for i in range(len(yr)) if far[i] and int(C['id'][i]) not in had]); nb = cKDTree(xy).query_ball_point(xy[k], 100.0); later = np.array([new[q].sum() / max(1, (old[q] | new[q]).sum()) for q in nb])
     with Pool(2) as pool: sh = pool.map(shape_feats, [(src, C['polys'][i]) for i in k], chunksize=100)
     has = np.array([s is not None for s in sh]); S = np.array([s if s is not None else [np.nan] * len(SHAPE_NAMES) for s in sh], np.float32); F = ctx_at(src, C['cen'][k, 0], C['cen'][k, 1]); ok = ~np.isnan(F).any(1)
     pB = np.full(len(k), np.nan); pB[ok] = M['ground'].predict_proba(F[ok])[:, 1]; use = has & ok; pA = np.full(len(k), np.nan); pA[use] = M['outline'].predict_proba(np.column_stack([S, F, pB])[use])[:, 1]
-    with open(os.path.join(A.AIR, 'scores', src + '_more.csv'), 'w', newline='') as f:
+    with open(OUT, 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['id', 'lat', 'lon', 'year', 'conf', 'tag', 'p_outline', 'p_ground', 'later_share'])
         for n, i in enumerate(k): w.writerow([C['id'][i], '%.6f' % C['cen'][i, 0], '%.6f' % C['cen'][i, 1], yr[i] or '', C['conf'][i], C['tag'][i], '' if np.isnan(pA[n]) else '%.3f' % pA[n], '' if np.isnan(pB[n]) else '%.3f' % pB[n], '%.2f' % later[n]])
     nt = 0
@@ -264,4 +265,4 @@ if __name__ == '__main__':
         with Pool(4) as pool: n = sum(pool.imap_unordered(do_ctx, [(src, i, j) for i, j in ts], chunksize=4))
         print(src, 'tiles', len(ts), 'made', n)
     elif cmd == 'run': run(src)
-    elif cmd == 'more': more(src, sys.argv[3] if len(sys.argv) > 3 else None)
+    elif cmd == 'more': more(src, next((a for a in sys.argv[3:] if a.endswith('.npz')), None), 'ravenswood' if 'ravenswood' in sys.argv[3:] else 'bends')

@@ -16176,3 +16176,31 @@ Milwaukee's valley (`VALLEY_STRIP`) is taken on the main line alone: on the Evan
 `data/prominent.json`); the owner: "and no riverside park in the map". The scene hands them over in `build/scene_map.json` (`areas`), and the streets and houses of the city beyond the two bends
 with them (`far_roads`, `far_blds`), so that the map shows what the game has. A line that parts from the main line short of Howard shows all of the main line's city. Horner Park, laid out in the
 1950s on an old clay pit, is on the list of later parks (`data/parks_1950.json`).
+
+## The city along the Ravenswood (31 December 2026; not yet published)
+
+The project owner, on the ground to be built up along the CTA's Ravenswood line: "just do the scenery area around the tracks", "Guess what filled blocks if they are similar types of smaller buildings", and of the ground on to Riverview: "plain ground/river in the area between riverview to the north to the yellow and east
+to the yellow, so we can add buildings later if it needs it".
+
+- **Where** (`data/ravenswood_ground_1950.json`, one rule for every tool in `tools/view_ground.py`): 650 m to each side of the line's tracks from Clark junction to beyond Kimball Avenue, and the gaps between that and what stood already. The edges are straight and lie in alleys or on a street: behind Argyle Street,
+  Lawndale, Hamilton, Belmont and Damen Avenues, and Pensacola Avenue's south side. 14.1 km2, of which 8.6 were bare. What stands within 650 m of the line's own track is in that line's scene, which the other lines draw from its tables (`tools/line_views.py`); the rest, most of it between Belmont Avenue and the city beyond the
+  two bends, is `src/gen/far_ravenswood.cpp`, one for every line. No house stands past the edge, and the streets end at it.
+- **Buildings**: about 15,200 on that ground beyond the main line's reach, 13,200 of them within 650 m of the Ravenswood's track. 10,550 are outlines of today's map with a year of 1950 or before on record, 190 have no year and are on the photograph, 60 none and are by the age of their district; 4,430 are stand-ins, 1,850
+  of these by the outline of a later building where the photograph has a roof. Taken by the rules of the city beyond the bends, but that a year on record must be 1950 or before (there 1952). The photograph of 1938-39 was asked about 17,203 outlines (`tools/photo_survey.py more cook1938 ... ravenswood`): it has 83 of a
+  hundred of those that the records date before it. 2,585 roofs are measured. What is large, over 1,500 m2 of ground, 18 m high or six storeys (162 of them), was looked at one by one on the photograph, and so was the whole ground once, for large roofs that are gone: 26 are traced (`data/ravenswood_city_1950.json`), 15 outlines
+  of today with no year on record are of later years, 20 stood though no record says so.
+- **Stand-ins** (`tools/build_photo_blocks.py ravenswood`, `data/reconstructed_ravenswood.json`): 3,295 on lots that the photograph has roofed and that are empty or built anew since, of their neighbours' kind and height, by the generator and not by hand. Today's garages count as standing for it, though the far table leaves them
+  out: without that it set a cottage where each garage stands. None in a park.
+- **Parks**: of those of today, Welles, Chase, Gross and Jensen Park were there (Gross Park was renamed in 1952 for the man who had laid it out, Jensen Park was handed to its park district in 1930); eight small ones were houses, a river bank or, Giddings Plaza, the end of Giddings Street, which is back (`data/parks_1950.json`).
+- **The river**: the North Branch between its banks of 1938-39, read on the photograph every 10 m, from the mouth of the North Shore Channel past Ravenswood Manor and through the land to Riverview, where it goes on along the banks the park has always had. It has the lake's level as the rest of the river has
+  (`src/world.cpp`, `water_setup`: a water that lies wholly on the far city's net). Riverview's own piece lay 2.2 m higher: its banks are as much deeper now, and Addison Street crosses on a plain span [ASSUMED].
+- **The land** (`land` in the ground's file) between the strip and Riverview, north and east of the park: plain ground, no building, no street, no tree. Its levels are true, so that blocks can be put on it without laying it again; about the park they go over to 0.7 m under the park's own ground within 200 m. What was gathered for
+  it is kept with the raw files: `build/ravenswood/land_gathered_1938.json` (seventeen buildings read off the photograph, among them Commonwealth Edison's Northwest Station with its stacks' shadows, and what is later than 1950), `osm_api.json` (streets and outlines) and `assessor_parcels.csv` (lots) beside it.
+- **One level net** for all of it (`data/far_ground_ravenswood.json`, `tools/far_ground.py ravenswood`): nodes 100 m apart, read along today's streets on the lidar surface of 2022; where it lies over the net of the city beyond the bends it has that one's levels (they were 3 cm apart on the mean). Outside the built outline the
+  ground is grass, not a city's.
+- **Edges of all far ground**: a piece of street that only began in it stayed with the main line's scene until 0.3.50 and lay there by itself, 32 of them; they are cut at the edge now, and a piece or a group of pieces that comes within 15 m of no other street and is shorter than 300 m is left out (`tools/far_city.py`, `at_limit`,
+  `stubs`).
+- **Checked** by dry runs of the scene builder against the work branch: within 520 m of the main line nothing changes. Beyond, across Graceland and St. Boniface, 224 stand-ins and undated outlines are judged by the photograph for the first time and 71 more stand. On the new ground nothing stands in water, none in another building,
+  two stand-ins reach more than a metre into a street.
+- **ASSUMED**: that what the photograph has still stood in June 1950; the kind and height of every stand-in. **ESTIMATED**: heights by shadows, to a storey; the traced outlines, to 3 m.
+- **Sources**: as for the city beyond the bends (above), and the Chicago Park District on Gross Park (https://www.chicagoparkdistrict.com/parks-facilities/gross-theodore-park) and Jensen Park (https://www.chicagoparkdistrict.com/parks-facilities/jensen-christ-park).
