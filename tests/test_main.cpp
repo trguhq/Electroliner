@@ -1074,6 +1074,38 @@ static void test_clear_of_tracks() {
     }
     printf("  the landmarks clear of the tracks: %d of %d in the way of a train, by %d places along them\n", in, s.nsky, n);
 }
+// A landmark's moving parts (skyline.h): nothing jumps from one tenth of a second to the next, nothing moves out of season or in the night, and none asks for a mesh it has not or for more room than there is.
+// And a landmark whose near form begins nearer than the others' (skyline_nearer) has none made for a train on the line, at the highest quality either.
+static void test_moving_parts() {
+    Sim& s = sim_get(); int movers = 0, steps = 0; double most = 0;
+    for (int b = 0; b < s.nsky; b++) {
+        const int meshes = skyline_moving(b); if (!meshes) continue;
+        movers++; static SkyPart was[SKY_PARTS], now[SKY_PARTS]; const V3 eye = {40, 20, 40}; bool moved = false;
+        for (int part = 0; part < 3; part++) {      // the opening, an afternoon, the last half hour before midnight
+            const double from = part == 0 ? 8.95 * 3600 : part == 1 ? 14 * 3600 : 23.5 * 3600; int nw = 0;
+            for (int k = 0; k < 6000; k++, steps++) {
+                const double t = from + k * 0.1; const int n = skyline_moving_at(b, 180, t, eye, now); CHECK(n > 0 && n <= SKY_PARTS, "landmark %d draws %d moving parts", b, n);
+                int cn[SKY_MESHES] = {0}, cw[SKY_MESHES] = {0}; for (int i = 0; i < n; i++) if (now[i].mesh >= 0 && now[i].mesh < meshes) cn[now[i].mesh]++; else CHECK(false, "landmark %d asks for mesh %d of %d", b, now[i].mesh, meshes);
+                for (int i = 0; i < nw; i++) cw[was[i].mesh]++;
+                if (k) for (int i = 0; i < n; i++) {
+                    if (now[i].size >= 3 || cn[now[i].mesh] != cw[now[i].mesh]) continue;      // (a canopy is another mesh as it opens; and what has just come into being has no place before)
+                    double best = 1e9; for (int j = 0; j < nw; j++) if (was[j].mesh == now[i].mesh) best = m_min(best, length(was[j].o - now[i].o));
+                    most = m_max(most, best); moved = moved || best > 0.05; CHECK(best < 0.8, "a moving part of landmark %d jumps %.2f m in a tenth of a second at %.1f s", b, best, t);
+                }
+                for (int i = 0; i < n; i++) was[i] = now[i]; nw = n;
+            }
+        }
+        CHECK(moved, "nothing of landmark %d moves in the afternoon", b);
+        const int REST[2][2] = {{20, 13}, {180, 4}};      // January at one o'clock; June at four in the morning
+        for (int q = 0; q < 2; q++) {
+            const double t = REST[q][1] * 3600.0; const int n = skyline_moving_at(b, REST[q][0], t, eye, was), m = skyline_moving_at(b, REST[q][0], t + 37.3, eye, now); CHECK(n == m, "landmark %d changes at rest", b);
+            for (int i = 0; i < n && i < m; i++) CHECK(length(was[i].o - now[i].o) < 1e-6, "a part of landmark %d moves on day %d at %d o'clock", b, REST[q][0], REST[q][1]);
+        }
+    }
+    sim_configure(0, 3, 1950, 157, 10 * 3600, 1); int nearer = 0; const double AT[3] = {14000, 17450, 18300};
+    for (int q = 0; q < 3; q++) { s.train.s = AT[q]; for (int k = 0; k < 3; k++) sim_frame(0.03, 320, 180); for (int b = 0; b < s.nsky; b++) if (skyline_nearer(b) > 0) { nearer++; CHECK(!s.skyHave[b] && s.skyFar[b].nOpaque > 0, "landmark %d has its near form made for a train at %.0f m", b, AT[q]); } }
+    CHECK(movers && nearer, "no landmark moves, or none has a near form of its own distance"); printf("  moving parts: %d landmarks, %d steps, at most %.2f m in a tenth of a second\n", movers, steps, most);
+}
 // The Electroliner's two handles pulled about in the cab's picture (sim_press, sim_drag, sim_release)
 static void test_handles_in_hand() {
     Sim& s = sim_get(); sim_configure(0, 3, 1950, 157, 10 * 3600, 1); s.camera = CAM_CAB; sim_look(0, -0.45); sim_advanced(false); sim_frame(0.03, 640, 360);
@@ -1445,7 +1477,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
-    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
+    if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
         printf("%d checks, %d failed (segment)\n", checks, fails);
@@ -1453,7 +1485,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
