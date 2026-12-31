@@ -15788,3 +15788,16 @@ Some sixty buildings that stand today were drawn far too low (Kroeger Bros.' sto
 ### From Howard Street to Skokie (`data/howard_skokie_1950.json`)
 16.55 to 21.2 mi, on the photograph of 1938-39, a view of downtown Skokie of 1951, the map revised in 1953, the directories of 1950 and 1951 and the assessor's years: 62 buildings (Marsh, Woodall, Searle's first blocks, garages, flats) and 23 records of florists' glasshouses, drawn as the others are (`tools/farmsteads.py`). Nineteen of today go, the works
 of Powers Regulator (1951-52) and Coats & Clark (1952) among them. For 31 of the 62 it is ASSUMED that they stood in June 1950, and for all the glass; each entry says so. The gas works' tanks by the channel are not drawn (no ordinary building is round).
+
+## The page's readouts put away, a screenshot, and the phone's buttons (31 December 2026; 0.3.44)
+
+- **An x on each**, on a desktop only (the owner: "accidental touching" on a phone would be "a big problem"). The key legend goes as the timetable card does and leaves a small bar, "Legend", at the lower right, as far from the foot as
+  the card's stands from the top; how it was left is kept (`electroliner.legend`). The High-vis HUD, the speedometer HUD and the gauge HUD "leave no hidden/title bar on screen": their x switches their own switch in Settings, Display,
+  off. The speedometer HUD had none until now (`electroliner.speedbox`). The gauges are drawn in the picture, so their x (`#gaugex`) is laid over the plate between the corner's screw and the dial.
+- **The gauges on a phone** stand at the upper left, 14 px in, in line with the pad's buttons (`el_gauge_hud`, its second number), and are out of the picture while the camera is flown, whose up and down buttons are there.
+- **A screenshot**: P, or the pad's camera button. `el_picture` draws the frame once more without what is drawn into it for the driver (the gauge HUD, the stop areas); the name boards stay; the page's own readouts lie over the picture
+  and are in none of it. The drawing buffer is read back in the same turn, before the browser clears it. A computer's goes where downloads go ("Electroliner 1950-06-06 0759.png"), a phone's to the share sheet, where "Save Image" puts
+  it among the photographs: a page can do neither to the system's own screenshots. The view's button has an eye now, and the legend says "view".
+- **The pad's left-hand buttons**, "organize the buttons well by type of item ... still 4 columns 3 rows tall": at the foot menu, Settings, Help, About; over them the screenshot, the map, the sound, the timetable card; both rows are for the
+  train and the camera alike and stay where they are. At the top what one drives: the view, the cab light or the four arrows, restart, full screen; with the camera flown home, the arrows, focus, orbit (full screen then stands beside up
+  and down). An iPhone has no full screen: eleven, and twelve.
