@@ -254,11 +254,11 @@ static const FarCity* other_city(const SceneData& sc, const LineView& V) {
 
 // ---- Another line's railway (line.h, OtherRailway) ----
 // Every track of that line from s0 to s1, a point every RAIL_PITCH metres of it, and the chains of `own` (side tracks beside it, from another list) are held against the tracks that are here already: the line in use's own and those of the
-// list of side tracks. What has such a track under it is left out. Each length of the line's that is left runs from the end of the list's track before it to the end of the one after it, and is drawn over to either within RAIL_JOIN metres, for
+// list of side tracks. What has such a track under it, to within RAIL_ON of its middle, is left out (a crossover between two of them has its own way: it covers no more than a point or two). Each length of the line's that is left runs from the end of the list's track before it to the end of the one after it, and is drawn over to either within RAIL_JOIN metres, for
 // the two were laid from the same map by two tools and lie up to a metre and a half and a few decimetres of height apart.
 OtherRailway OTHER_RAIL = {};
 static RouteData ORD;                             // that line's track from the start on, where it is a line of its own
-const double RAIL_JOIN = 150.0; const int RK_STEEL = 1, RK_BENT = 2, RK_YARD = 4, RK_FULL = 15 << 3, RK_ALONE = 256, RK_SPAN = 512, RK_GRADED = 8388608, RK_OWN_MAIN = 524288, RK_OWN_EVANSTON = 1048576, RK_THIRD_L = 2097152, RK_THIRD_R = 4194304;      // (a point's kind: scene.h, world.cpp)
+const double RAIL_JOIN = 150.0, RAIL_ON = 0.7; const int RK_STEEL = 1, RK_BENT = 2, RK_YARD = 4, RK_FULL = 15 << 3, RK_ALONE = 256, RK_SPAN = 512, RK_WALLED = 1024, RK_GRADED = 8388608, RK_OWN_MAIN = 524288, RK_OWN_EVANSTON = 1048576, RK_THIRD_L = 2097152, RK_THIRD_R = 4194304;      // (a point's kind: scene.h, world.cpp)
 static void other_railway(const RouteData& rd, const SceneData& sc, double s0, double s1, const SceneRail* own, int nown, double trestle) {
     const RouteData& R = line_route(); const int N = (int)((s1 - s0) / RAIL_PITCH) + 1, T = 1 + ROUTE_TRACKS, nr = N * T, all = nr + nown;
     RailAt* q = (RailAt*)el_alloc(sizeof(RailAt) * (usize)(all + 1)); double x0 = 1e30, x1 = -1e30, z0 = 1e30, z1 = -1e30;
@@ -266,14 +266,14 @@ static void other_railway(const RouteData& rd, const SceneData& sc, double s0, d
         RailAt& a = q[i]; a = RailAt{0, 0, 0, 0, 1, false, false};
         if (i < nr) {
             const double s = s0 + (i % N) * RAIL_PITCH, lat = i < N ? 0 : route_track(rd, s, i / N - 1); if (lat >= TRACK_ABSENT) continue;
-            const Frame f = route_frame(rd, s); const V3 p = f.p + f.r * lat; a = RailAt{(float)p.x, (float)p.y, (float)p.z, (float)f.t.x, (float)f.t.z, true, false};
+            const Frame f = route_frame(rd, s); const V3 p = f.p + f.r * lat; a = RailAt{(float)p.x, (float)p.y, (float)p.z, (float)f.t.x, (float)f.t.z, true, s < s0 + LIST_JOIN};      // (as far as LIST_JOIN the junction is the line in use's, with the switches it has there)
         } else {
             const int k = i - nr; const SceneRail& p = own[k]; const int o = p.next >= 0 ? p.next : k && own[k - 1].next == k ? k - 1 : -1; if (o < 0 || (p.kind & (RK_OWN_MAIN | 8192))) continue;      // (none of the main line's own tracks, nor what lies in a tunnel)
             const double dx = own[o].x - p.x, dz = own[o].z - p.z, l = m_max(m_sqrt(dx * dx + dz * dz), 1e-6); a = RailAt{p.x, p.y, p.z, (float)(dx / l), (float)(dz / l), true, false};
         }
         x0 = m_min(x0, (double)a.x); x1 = m_max(x1, (double)a.x); z0 = m_min(z0, (double)a.z); z1 = m_max(z1, (double)a.z);
         double s, lat; route_locate(R, a.x, a.z, s, lat);                                        // (on one of the tracks of the line in use)
-        if (s > 1 && s < route_length(R) - 1 && m_abs(lat) < 40 && m_abs(route_frame(R, s).p.y - a.y) < 2.6) for (int k = -1; k < ROUTE_TRACKS; k++) { const double l = k < 0 ? 0 : route_track(R, s, k); if (l < TRACK_ABSENT && m_abs(lat - l) < 1.7) a.here = true; }
+        if (s > 1 && s < route_length(R) - 1 && m_abs(lat) < 40 && m_abs(route_frame(R, s).p.y - a.y) < 2.6) for (int k = -1; k < ROUTE_TRACKS; k++) { const double l = k < 0 ? 0 : route_track(R, s, k); if (l < TRACK_ABSENT && m_abs(lat - l) < RAIL_ON) a.here = true; }
     }
     // the places by squares of 16 m, and every point of the list held against those about it; and the list's ends there
     const double C = 16.0; const int nx = (int)((x1 - x0) / C) + 3, nz = (int)((z1 - z0) / C) + 3; int* head = (int*)el_alloc(sizeof(int) * (usize)(nx * nz + all + 2 * nr)); int *after = head + nx * nz, *of = after + all; float* off = (float*)(of + nr); for (int i = 0; i < nx * nz; i++) head[i] = -1; for (int i = 0; i < nr; i++) { of[i] = -1; off[i] = 1e9f; }
@@ -284,7 +284,7 @@ static void other_railway(const RouteData& rd, const SceneData& sc, double s0, d
         if ((p.next < 0 || !rail_here(p.next) || i == 0 || BRANCH_RAILS[i - 1].next != i || !rail_here(i - 1)) && nends < 1024) ends[nends++] = i;
         const int ci = (int)((p.x - x0) / C) + 1, cj = (int)((p.z - z0) / C) + 1;
         for (int j = cj - 1; j <= cj + 1; j++) for (int c = ci - 1; c <= ci + 1; c++) if (j >= 0 && j < nz && c >= 0 && c < nx) for (int k = head[j * nx + c]; k >= 0; k = after[k]) {
-            RailAt& a = q[k]; const double dx = p.x - a.x, dz = p.z - a.z; const double d2 = dx * dx + dz * dz; if (d2 < 4.6 * 4.6 && m_abs(dx * a.tz - dz * a.tx) < 1.7 && m_abs(p.y - a.y) < 2.6) { a.here = true; if (k < nr && d2 < off[k]) { off[k] = (float)d2; of[k] = i; } }
+            RailAt& a = q[k]; const double dx = p.x - a.x, dz = p.z - a.z; const double d2 = dx * dx + dz * dz; if (d2 < 4.6 * 4.6 && m_abs(dx * a.tz - dz * a.tx) < RAIL_ON && m_abs(p.y - a.y) < 2.6) { a.here = true; if (k < nr && d2 < off[k]) { off[k] = (float)d2; of[k] = i; } }
         }
     }
     for (int k = 0; k < nr; k++) if (of[k] >= 0) {                  // (such a place is on the list's track: the nearest place of that)
@@ -296,9 +296,12 @@ static void other_railway(const RouteData& rd, const SceneData& sc, double s0, d
     SceneRail* out = nullptr; int n = 0;
     auto put = [&](double x, double y, double z, int kind, bool on) { if (out) out[n] = SceneRail{(float)x, (float)z, (float)y, on ? n + 1 : -1, 0, kind}; n++; };
     auto sm = [](double u) { u = m_clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+    double fill = ROUTE_HOWARD - 70; if (&rd == &ORD) { fill = s0; for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].s0 <= fill + 50 && rd.spans[i].s1 > s0) fill = m_max(fill, rd.spans[i].s1); fill += 300; }
     auto kind_at = [&](double s, int j, int t) {
         int k = t ? RK_THIRD_L : RK_THIRD_R;
         for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) { const bool tr = trestle > 0 && m_abs(rd.spans[i].s0 - trestle) < 1; k |= RK_STEEL | RK_FULL | (tr || rd.spans[i].s1 - rd.spans[i].s0 > 150 ? (tr || j % 2 == 0 ? RK_BENT : 0) : RK_SPAN); break; }
+        // (a fill of two metres and more stands between concrete walls: world.cpp, walled. The main line's as far as Howard Street, a line of its own's at the foot of its structure)
+        if (!(k & RK_STEEL) && s < fill && route_frame(rd, s).p.y - 0.55 - (route_ground(rd, s, rd.noffs / 2) + route_ground(rd, s, rd.noffs / 2 - 1)) / 2 > 2.0) k |= RK_WALLED;
         return k;
     };
     for (int pass = 0; pass < 2; pass++) {
@@ -356,7 +359,7 @@ static int beside_other(const SceneRail* own, int nown, V3 mid, SceneRail* out, 
     for (int i = 0; i < nown; i++) { if (out) out[n] = own[i]; n++; }
     for (int i = 0; i < NBRANCH_RAILS_MAIN;) {
         int e = i; bool in = false, on = false;
-        for (;; e++) { const SceneRail& p = BRANCH_RAILS_MAIN[e]; on = on || here(e) || (p.kind & (RK_OWN_MAIN | RK_OWN_EVANSTON)); in = in || (m_abs(p.x - mid.x) < AREA && m_abs(p.z - mid.z) < AREA); if (p.next != e + 1) break; }
+        for (;; e++) { const SceneRail& p = BRANCH_RAILS_MAIN[e]; on = on || here(e) || (p.kind & (RK_OWN_MAIN | (LINE == LINE_RAVENSWOOD ? 0 : RK_OWN_EVANSTON))); in = in || (m_abs(p.x - mid.x) < AREA && m_abs(p.z - mid.z) < AREA); if (p.next != e + 1) break; }
         if (in && !on && e > i) for (int k = i; k <= e; k++) { if (out) { out[n] = BRANCH_RAILS_MAIN[k]; out[n].next = k < e ? n + 1 : -1; } n++; }
         i = e + 1;
     }
@@ -364,7 +367,18 @@ static int beside_other(const SceneRail* own, int nown, V3 mid, SceneRail* out, 
 }
 static void other_line() {
     OTHER_RAIL = OtherRailway{}; if (!OTHER_CITY || !OTHER_TRACKS) return;
-    if (LINE == LINE_RAVENSWOOD) return;
+    if (LINE == LINE_RAVENSWOOD) {                                   // the main line on from the junction to Howard Street and a way beyond, the Evanston line's beginning there, and all that lies beside them
+        const RouteData& M = route_howard_dempster; const double end = ROUTE_HOWARD + 2500; const V3 mid = route_frame(M, (CUR->s0 + end) / 2).p;
+        // (on this line's list already, as join_rails has it; or in its own bed: the branch as the main line has it, and the crossovers at the junction that its own way across takes the place of)
+        auto here = [](int i) {
+            const LineData& L = *CUR; const SceneRail& p = BRANCH_RAILS_MAIN[i]; for (int k = 0; k < *L.nrailRuns; k++) if (i >= L.railRuns[k][0] && i < L.railRuns[k][0] + L.railRuns[k][1]) return L.railSecs[L.railRuns[k][2] + i - L.railRuns[k][0]] != RAIL_NOSEC;
+            if (p.sec >= 0 && p.sec < (int)(L.s0 / SECTION_LEN + 0.5)) return true;
+            if (m_abs(p.x - 1660) > 600 || m_abs(p.z - 8500) > 400) return false;
+            double s, l; route_locate(CRD, p.x, p.z, s, l); return s > L.s0 && s < L.s0 + 400 && l > route_left(CRD, s) - 5 && l < 5;
+        };
+        const int n = beside_other(nullptr, 0, mid, nullptr, here); SceneRail* own = (SceneRail*)el_alloc(sizeof(SceneRail) * (usize)(n + 1)); beside_other(nullptr, 0, mid, own, here);
+        other_railway(M, scene_howard_dempster, CUR->s0, end, own, n, 0); el_free(own); el_free(LAID); LAID = nullptr; return;
+    }
     const LineData& L = line_ravenswood; join_track(L, ORD); const V3 mid = route_frame(ORD, L.s0).p; auto here = [](int i) { return rail_here(i); };
     const int n = beside_other(L.rails, *L.nrails, mid, nullptr, here); SceneRail* own = (SceneRail*)el_alloc(sizeof(SceneRail) * (usize)(n + 1)); beside_other(L.rails, *L.nrails, mid, own, here);
     other_railway(ORD, *L.sc, L.s0, route_length(ORD) - 0.5, own, n, L.trestle); el_free(own); join_courses(L, ORD); el_free(LAID); LAID = nullptr;

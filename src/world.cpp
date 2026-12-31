@@ -1113,19 +1113,25 @@ static Col snowed(Col c, double k, double h = 0.5) { return SE.snow ? blend(c, s
 // How much of it, by where along the line: nearly all downtown, less through the North Side,
 // none past Howard Street. A cemetery or a park is green whatever stands round it. ASSUMED look.
 static const SceneData* AREAS = nullptr;
+static bool area_holds(const SceneData& sc, const SceneArea& a, double x, double z) {
+    if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) return false;
+    bool in = false;
+    for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
+        double xk = sc.apts[(a.first + k) * 2], zk = sc.apts[(a.first + k) * 2 + 1], xj = sc.apts[(a.first + j) * 2], zj = sc.apts[(a.first + j) * 2 + 1];
+        if ((zk > z) != (zj > z) && x < xk + (z - zk) * (xj - xk) / (zj - zk)) in = !in;
+    }
+    return in;
+}
+static int OTHER_YARDS[8], NOTHER_YARDS = 0;                    // the railway yards of another line that is seen from here (other_yards_init), by their number among its areas
 static int area_at(double x, double z, bool land = false) {              // the first area that holds (x, z): its kind + 1 (1 a cemetery, 2 a park, 3 a pond, 4 a schoolyard, 5 a field), 0 none; land: the water's outlines left out (what the ground there is under the water)
     if (!AREAS) return 0;
-    for (int i = 0; i < AREAS->nareas; i++) {
-        const SceneArea& a = AREAS->areas[i];
-        if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1 || (land && a.kind == 2)) continue;
-        bool in = false;
-        for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
-            double xk = AREAS->apts[(a.first + k) * 2], zk = AREAS->apts[(a.first + k) * 2 + 1], xj = AREAS->apts[(a.first + j) * 2], zj = AREAS->apts[(a.first + j) * 2 + 1];
-            if ((zk > z) != (zj > z) && x < xk + (z - zk) * (xj - xk) / (zj - zk)) in = !in;
-        }
-        if (in) return a.kind + 1;
-    }
+    for (int i = 0; i < AREAS->nareas; i++) if (!(land && AREAS->areas[i].kind == 2) && area_holds(*AREAS, AREAS->areas[i], x, z)) return AREAS->areas[i].kind + 1;
+    for (int k = 0; k < NOTHER_YARDS; k++) if (const SceneArea& a = OTHER_RAIL.sc->areas[OTHER_YARDS[k]]; area_holds(*OTHER_RAIL.sc, a, x, z)) return a.kind + 1;
     return 0;
+}
+static void other_yards_init() {                                 // the areas of that line's scene that its yards' tracks lie in and the line in use's scene has none for
+    NOTHER_YARDS = 0; const OtherRailway& O = OTHER_RAIL;
+    for (int i = 0; i < O.n && NOTHER_YARDS < 8; i += 5) if ((O.rails[i].kind & 4) && !area_at(O.rails[i].x, O.rails[i].z)) for (int k = 0; k < O.sc->nareas; k++) if (O.sc->areas[k].kind == 3 && area_holds(*O.sc, O.sc->areas[k], O.rails[i].x, O.rails[i].z)) { OTHER_YARDS[NOTHER_YARDS++] = k; break; }
 }
 // The cities' paved ground: Chicago south of Howard; Milwaukee from about Oklahoma Avenue (2.5 km
 // short of the street running) to the end; the middles of Kenosha and Racine about their stations.
@@ -10478,8 +10484,8 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
     auto at = [&](int i) { const SceneRail& p = O.rails[i]; return V3{p.x, branch_height(rd, p), p.z}; };
     for (int i = 0; i < O.n; i++) {
         if (O.rails[i].sec != RAIL_SEC + c || O.rails[i].next < 0) continue;
-        const int kind = O.rails[i].kind; const bool steel = kind & 1, yard = kind & 4; const V3 a = at(i); V3 b = at(i + 1); const V3 d = level(b - a); int e = i + 1;
-        while (O.rails[e].next == e + 1 && O.rails[e].sec == RAIL_SEC + c && ((O.rails[e].kind ^ kind) & (1 | 4)) == 0) {      // (on while it runs straight on and even in height)
+        const int kind = O.rails[i].kind; const bool steel = kind & 1, yard = kind & 4, wall = kind & 1024; const V3 a = at(i); V3 b = at(i + 1); const V3 d = level(b - a); int e = i + 1;
+        while (O.rails[e].next == e + 1 && O.rails[e].sec == RAIL_SEC + c && ((O.rails[e].kind ^ kind) & (1 | 4 | 1024)) == 0) {      // (on while it runs straight on and even in height)
             const V3 n = at(e + 1); const double l = length(V3{n.x - a.x, 0, n.z - a.z}); if (l > 40) break;
             const V3 q = at(e); const double off = m_abs((q.x - a.x) * (n.z - a.z) - (q.z - a.z) * (n.x - a.x)) / l, u = length(V3{q.x - a.x, 0, q.z - a.z}) / l; if (off > 0.10 || m_abs(a.y + (n.y - a.y) * u - q.y) > 0.08 || dot(d, level(n - q)) < 0.99) break;
             e++; b = n;
@@ -10501,8 +10507,8 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
             const Ballast BL = ballast_rail(rd, O.rails[i]); const Col bed = snowed(BL.top, 0.5), low = snowed(BL.low, 0.5), tie = blend(bed, snowed(rgb(0.29, 0.22, 0.165), 0.4), 0.5); const double hw = yard ? 2.6 : 1.5;
             strip(-hw, -0.24, -0.24, hw, -0.24, -0.24, bed); strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, tie);
             for (int sd = -1; sd <= 1; sd += 2) {
-                auto foot = [&](V3 p, V3 r) { const V3 f = p + r * (sd * (hw + 0.85)); const double h = p.y - 0.6 - world_ground(rd, f.x, f.z), o = m_clamp(h * 1.5, 0.0, 12.0); const V3 q = f + r * (sd * o); return V3{hw + 0.85 + o, m_min(world_ground(rd, q.x, q.z) - 0.1 - p.y, -0.6), 0}; };
-                const V3 fa = foot(a, ra), fb = foot(b, rb); mb.quad(A + ra * (sd * hw) + up * -0.24, A + ra * (sd * fa.x) + up * fa.y, B + rb * (sd * fb.x) + up * fb.y, B + rb * (sd * hw) + up * -0.24, low, false, true);
+                auto foot = [&](V3 p, V3 r) { const V3 f = p + r * (sd * (hw + 0.85)); const double h = p.y - 0.6 - world_ground(rd, f.x, f.z), o = wall ? 0.0 : m_clamp(h * 1.5, 0.0, 12.0); const V3 q = f + r * (sd * o); return V3{hw + 0.85 + o, m_min(world_ground(rd, q.x, q.z) - 0.1 - p.y, -0.6), 0}; };
+                const V3 fa = foot(a, ra), fb = foot(b, rb); mb.quad(A + ra * (sd * hw) + up * -0.24, A + ra * (sd * fa.x) + up * fa.y, B + rb * (sd * fb.x) + up * fb.y, B + rb * (sd * hw) + up * -0.24, wall ? snowed(rgb(0.58, 0.57, 0.53), 0.2) : low, false, true);
             }
         }
         i = e - 1;
@@ -10649,7 +10655,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     }
     w.showConfidence = false; w.hideUndated = false; w.hideSrc = 0; w.roam = false;
     w.season = SE = Season{LEAF_FULL, false, 1.0}; fields_season(0, false, 1);
-    w.dir = 1; other_crossings_init(w);
+    w.dir = 1; other_yards_init(); other_crossings_init(w);
 }
 
 double world_lamplight_from(const Section& s, V3 eye, int which) {
