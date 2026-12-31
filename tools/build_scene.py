@@ -2861,10 +2861,16 @@ _op = [i_ for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and n
 if _op:
     _om = np.array([np.asarray(roads[i_][4], float)[:, :2].mean(0) for i_ in _op]); _of = (locate(_om)[1] > ROAD_REACH + 100) & in_open(_om); _op = [i_ for i_, f_ in zip(_op, _of) if f_ or all(tuple(np.round(q_, 1)) in _open_ends for q_ in np.asarray(roads[i_][4], float)[[0, -1], :2])]
 if _op:
-    _ok = {i_ for i_ in _op if (_bc_tree.query(_dense(roads[i_][4], 20.0))[0] < 60.0).any()}; _ends = lambda i_: np.asarray(roads[i_][4], float)[[0, -1], :2]
+    # (and none that would run through a farm's field or a wood of 1950, whose outlines go by the streets there were: data/fields_1950.json)
+    _fd = json.load(open(os.path.join(ROOT, 'data/fields_1950.json')))['edges']; _fe = np.array([e_[:4] for e_ in _fd], float); _fw = np.array([e_[5] if e_[3] > e_[1] else e_[4] for e_ in _fd])      # each edge, and the field to the west of it
+    def _afield(q_):
+        k_ = np.flatnonzero((_fe[:, 1] > q_[1]) != (_fe[:, 3] > q_[1])); x_ = _fe[k_, 0] + (q_[1] - _fe[k_, 1]) * (_fe[k_, 2] - _fe[k_, 0]) / (_fe[k_, 3] - _fe[k_, 1]); j_ = x_ > q_[0]
+        return bool(j_.any()) and _fw[k_[j_][np.argmin(x_[j_])]] > 0
+    _fi = {i_ for i_ in _op if any(_afield(q_) for q_ in _dense(roads[i_][4], 25.0)[1:-1])}
+    _ok = {i_ for i_ in _op if i_ not in _fi and (_bc_tree.query(_dense(roads[i_][4], 20.0))[0] < 60.0).any()}; _ends = lambda i_: np.asarray(roads[i_][4], float)[[0, -1], :2]
     for _ in range(3):
-        _oe = cKDTree(np.vstack([_ends(i_) for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and (i_ in _ok or i_ not in set(_op))])); _ok |= {i_ for i_ in _op if i_ not in _ok and (_oe.query(_ends(i_))[0] < 1.0).all()}
-    _gone = set(_op) - _ok; print('streets beyond %d m for the houses across an open stretch: %d pieces, %.0f km (%d with no house by them left out)' % (ROAD_REACH, len(_ok), sum(np.linalg.norm(np.diff(roads[i_][4], axis=0), axis=1).sum() for i_ in _ok) / 1000, len(_gone)))
+        _oe = cKDTree(np.vstack([_ends(i_) for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and (i_ in _ok or i_ not in set(_op))])); _ok |= {i_ for i_ in _op if i_ not in _ok and i_ not in _fi and (_oe.query(_ends(i_))[0] < 1.0).all()}
+    _gone = set(_op) - _ok; print('streets beyond %d m for the houses across an open stretch: %d pieces, %.0f km (%d with no house by them or in a field left out)' % (ROAD_REACH, len(_ok), sum(np.linalg.norm(np.diff(roads[i_][4], axis=0), axis=1).sum() for i_ in _ok) / 1000, len(_gone)))
     roads = [r_ for i_, r_ in enumerate(roads) if i_ not in _gone]
 _rp_all = cKDTree(np.vstack([np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(r[4][:-1], r[4][1:]) for t_ in (0, 0.5)] + [r[4][-1]]) for r in roads if r[1] <= 3]))
 # (road bridges over water) the streets as they were before the bridges' ways were restored or moved: an intersection that
