@@ -180,6 +180,7 @@ extern const Placard PLACARDS[] = {
   {"Allerton Hotel", 4119.3f, 13823.3f, 103.6f, 2, 0},
   {"Arcadia Gardens roller rink", 1418.9f, 6304.4f, 18.1f, 2, 0},
   {"A&P Bakery", -19646.5f, -109690.1f, 24.8f, 2, 0},
+  {"Speed-O-Print Building", -89.8f, 7394.9f, 39.2f, 2, 0},
   {"Berger Bedding Company", -20195.6f, -111957.1f, 28.4f, 2, 0},
   {"Bismarck Hotel", 3345.8f, 15050.1f, 84.9f, 2, 0},
   {"Black Cat Hosiery Mill", -13586.0f, -62280.4f, 30.4f, 2, 0},
@@ -203,6 +204,7 @@ extern const Placard PLACARDS[] = {
   {"Cutler-Hammer, Inc.", -21120.8f, -112733.5f, 48.4f, 2, 0},
   {"Chicago Daily News Building", 2845.2f, 15229.8f, 107.1f, 2, 0},
   {"Davis Street station", -921.4f, -3143.8f, 12.7f, 2, 0},
+  {"Deagan Building", 4.0f, 6834.3f, 53.5f, 2, 0},
   {"Dearborn Station", 3675.0f, 16420.4f, 54.0f, 2, 0},
   {"Dempster Street Station", -6526.9f, -2298.9f, 8.2f, 2, 0},
   {"Eugene Dietzgen Co.", 1677.4f, 10437.8f, 40.5f, 2, 0},
@@ -275,6 +277,7 @@ extern const Placard PLACARDS[] = {
   {"Church of God in Christ", 3942.3f, 22036.4f, 12.9f, 2, 0},
   {"Royal Hotel", -20191.5f, -113023.4f, 38.0f, 2, 0},
   {"A. George Schulz Co.", -20174.9f, -112874.5f, 45.6f, 2, 0},
+  {"Sears, Roebuck and Company", -286.9f, 5618.8f, 38.7f, 2, 0},
   {"Sears, Roebuck & Co.", 3834.4f, 15921.3f, 45.6f, 2, 0},
   {"Second Baptist Church, Evanston", -775.1f, -3271.5f, 18.5f, 2, 0},
   {"Sheridan Theatre", 1527.8f, 7098.3f, 26.9f, 2, 0},
@@ -291,6 +294,7 @@ extern const Placard PLACARDS[] = {
   {"Chas. A. Stevens Building", 3849.5f, 15217.7f, 93.2f, 2, 0},
   {"Taylor Children's Home", -12019.9f, -75002.9f, 27.7f, 2, 0},
   {"St. Mary's Mission Seminary", -10996.0f, -10788.9f, 47.6f, 2, 0},
+  {"Thomas Jefferson Pumping Station", -1033.8f, 5944.2f, 19.3f, 2, 0},
   {"Corn Products Building", 3299.4f, 14839.7f, 119.8f, 2, 0},
   {"Uptown Broadway Building", 1232.4f, 5782.2f, 17.2f, 2, 0},
   {"Uptown Station", 1284.7f, 5988.2f, 9.6f, 2, 0},
@@ -417,4 +421,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 413;
+extern const int NPLACARDS = 417;
