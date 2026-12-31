@@ -106,6 +106,7 @@ static int handle_point(int kind, int handle) {
     if (s.handle >= P) return handle > P ? P : handle;
     return handle == 1 ? 1 : handle == 2 ? s.group[0].points : P;      // switching, series, parallel
 }
+int control_running_places(int kind) { int m = 0; for (int h = 1; h <= control_spec(kind).handle; h++) if (control_running(kind, handle_point(kind, h))) m |= 1 << h; return m; }
 static void power_step(Control& c, double v, int target, bool byCurrent, double dt) {
     c.sinceStep += dt;
     if (target < c.point) { c.point = target; c.sinceStep = 0; }

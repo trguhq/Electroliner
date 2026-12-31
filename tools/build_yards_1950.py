@@ -31,14 +31,15 @@ SHEDS = [   # long freight houses on the frame (pixels); one storey
 ]
 # Milwaukee: the Milwaukee Road's yards about the Sixth Street viaduct on the county's 1951 air
 # photograph (aerial_1951 image service, a window -87.9300..-87.9120 E, 43.0290..43.0395 N at
-# 1800 x 1050 pixels: square pixels in degrees, so the window is exact). Traced by eye.
+# 1800 x 1050 pixels: square pixels in degrees, so the window is exact). Traced by eye. (Their ground only: their tracks
+# are traced one by one, data/valley_1951.json.)
 MKE_BOX, MKE_W, MKE_H = (-87.9300, 43.0290, -87.9120, 43.0395), 1800, 1050
 def mke(x, y): return [round(MKE_BOX[3] - y / MKE_H * (MKE_BOX[3] - MKE_BOX[1]), 6), round(MKE_BOX[0] + x / MKE_W * (MKE_BOX[2] - MKE_BOX[0]), 6)]
 def mrect(x0, y0, x1, y1): return [mke(x0, y0), mke(x1, y0), mke(x1, y1), mke(x0, y1)]
 MKE_YARDS = [
-    ('Milwaukee Road yard on the north bank of the Menomonee, west of the Sixth Street viaduct', (690, 482, 1148, 600), 'ew'),
-    ('Milwaukee Road yard on the north bank of the Menomonee, east of the Sixth Street viaduct', (1196, 474, 1640, 608), 'ew'),
-    ('Yards and freight houses by the harbour slips, south-east of the viaduct', (1480, 682, 1720, 900), 'ns'),
+    ('Milwaukee Road yard on the north bank of the Menomonee, west of the Sixth Street viaduct', (690, 482, 1148, 600), ''),
+    ('Milwaukee Road yard on the north bank of the Menomonee, east of the Sixth Street viaduct', (1196, 474, 1640, 608), ''),
+    ('Yards and freight houses by the harbour slips, south-east of the viaduct', (1480, 682, 1720, 900), ''),
 ]
 out = {'note': 'Made by tools/build_yards_1950.py from the 1938 air photograph; see the tool and docs/DATA.md.',
        'yards': [{'name': n, 'poly': rect(*r), 'tracks': 'ns' if t else ''} for n, r, t in YARDS] +

@@ -1,0 +1,854 @@
+{
+ "slug": "milwaukee_road_freight_houses",
+ "class": "detailed",
+ "name": "Milwaukee Road Freight Houses",
+ "name_today": "gone (1960s)",
+ "address": "north bank of the Menomonee River, from the 6th Street viaduct to N Plankinton Avenue, Milwaukee",
+ "lat": 43.033374,
+ "lon": -87.915255,
+ "turn": 0,
+ "coord_basis": "Milwaukee County's air photograph of 1951, whose roofs lean by less than half a metre here",
+ "year": null,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 9.3,
+ "later": [
+  53217309,
+  405907248,
+  405790625,
+  405790628,
+  519835007
+ ],
+ "colours": {
+  "iron": [
+   0.62,
+   0.6,
+   0.55
+  ],
+  "white": [
+   0.76,
+   0.75,
+   0.7
+  ],
+  "brick": [
+   0.46,
+   0.31,
+   0.25
+  ],
+  "cap": [
+   0.55,
+   0.53,
+   0.49
+  ],
+  "eave": [
+   0.5,
+   0.48,
+   0.44
+  ],
+  "roof": [
+   0.45,
+   0.45,
+   0.43
+  ],
+  "roof2": [
+   0.38,
+   0.38,
+   0.37
+  ],
+  "pale": [
+   0.6,
+   0.59,
+   0.56
+  ],
+  "timber": [
+   0.33,
+   0.29,
+   0.24
+  ],
+  "planks": [
+   0.52,
+   0.48,
+   0.42
+  ]
+ },
+ "masses": [
+  {
+   "id": "anchor_line",
+   "poly": [
+    [
+     -211.6,
+     -26.05
+    ],
+    [
+     -133.6,
+     -23.4
+    ],
+    [
+     -133.6,
+     -3.7
+    ],
+    [
+     -212.4,
+     -7.2
+    ]
+   ],
+   "y0": 0,
+   "y1": 9.3,
+   "wall": "iron",
+   "roof": {
+    "kind": "flat",
+    "deck": 9.15,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.35,
+    "col": "eave"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4,
+      "sill": 1.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 1
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     },
+     {
+      "n": 1,
+      "h": 4,
+      "sill": 1.6,
+      "head": 2.8,
+      "glass": "loft",
+      "rec": 0.1,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 1
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 3.6,
+      "sill": 0,
+      "head": 2.2,
+      "row": [
+       {
+        "wall": 1.6
+       },
+       {
+        "bays": 1,
+        "bay": 1.6,
+        "win": 1,
+        "w": 1
+       },
+       {
+        "wall": 15.8
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.6
+     }
+    ],
+    "1": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 9
+     }
+    ]
+   }
+  },
+  {
+   "id": "anchor_line_5",
+   "poly": [
+    [
+     -133.5,
+     -23.1
+    ],
+    [
+     -27.3,
+     -18
+    ],
+    [
+     -27.3,
+     0.9
+    ],
+    [
+     -133.5,
+     -3.8
+    ]
+   ],
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "iron",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.05,
+    "col": "roof"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.35,
+    "col": "eave"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 11,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 11,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "steamboat_line_5",
+   "poly": [
+    [
+     -26.1,
+     -17.8
+    ],
+    [
+     35,
+     -15.2
+    ],
+    [
+     91,
+     -12.5
+    ],
+    [
+     91,
+     -6.4
+    ],
+    [
+     113.2,
+     -5.8
+    ],
+    [
+     107.2,
+     4.7
+    ],
+    [
+     25,
+     4
+    ],
+    [
+     -26.1,
+     1.1
+    ]
+   ],
+   "y0": 0,
+   "y1": 6.2,
+   "wall": "iron",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.05,
+    "col": "roof2"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.35,
+    "col": "eave"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 6,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 4
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.1,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 5,
+        "win": 1,
+        "w": 4.6
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire_wall_west",
+   "poly": [
+    [
+     -27.3,
+     -18.7
+    ],
+    [
+     -26.1,
+     -18.6
+    ],
+    [
+     -26.1,
+     1.8
+    ],
+    [
+     -27.3,
+     1.7
+    ]
+   ],
+   "y0": 0,
+   "y1": 7.1,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.05,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire_wall_east",
+   "poly": [
+    [
+     113.5,
+     -6.6
+    ],
+    [
+     116.4,
+     -12.4
+    ],
+    [
+     117.2,
+     -12.1
+    ],
+    [
+     108.4,
+     6
+    ],
+    [
+     107.4,
+     5.6
+    ]
+   ],
+   "y0": 0,
+   "y1": 7.9,
+   "wall": "brick",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.85,
+    "col": "cap"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "steamboat_line_4",
+   "poly": [
+    [
+     117.2,
+     -11.4
+    ],
+    [
+     217.4,
+     33
+    ],
+    [
+     210.9,
+     46
+    ],
+    [
+     204.6,
+     47.6
+    ],
+    [
+     109.6,
+     5.4
+    ]
+   ],
+   "y0": 0,
+   "y1": 7,
+   "wall": "iron",
+   "roof": {
+    "kind": "flat",
+    "deck": 6.85,
+    "col": "pale"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.35,
+    "col": "eave"
+   },
+   "faces": {
+    "0": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.9,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 4.2
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 6.9,
+      "sill": 1.1,
+      "head": 4.5,
+      "row": [
+       {
+        "bays": 10,
+        "win": 1,
+        "w": 4.8
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 6.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "office",
+   "poly": [
+    [
+     217.5,
+     33.1
+    ],
+    [
+     228.2,
+     37.8
+    ],
+    [
+     222.4,
+     50.5
+    ],
+    [
+     211,
+     46
+    ]
+   ],
+   "y0": 0,
+   "y1": 7.8,
+   "wall": "white",
+   "roof": {
+    "kind": "flat",
+    "deck": 7.5,
+    "col": "roof2"
+   },
+   "cornice": {
+    "h": 0.35,
+    "out": 0.35,
+    "col": "eave"
+   },
+   "faces": {
+    "1": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.9,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.12,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 0.95
+       }
+      ]
+     }
+    ],
+    "0": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.9,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.12,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 0.95
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "n": 2,
+      "h": 3.7,
+      "sill": 0.9,
+      "head": 2.6,
+      "glass": "office",
+      "rec": 0.12,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "w": 0.95
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 7.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "platform_west",
+   "poly": [
+    [
+     -212.4,
+     -7.3
+    ],
+    [
+     -133.5,
+     -3.8
+    ],
+    [
+     -27.3,
+     0.8
+    ],
+    [
+     25,
+     3.9
+    ],
+    [
+     107.2,
+     4.6
+    ],
+    [
+     107,
+     7
+    ],
+    [
+     25,
+     6.9
+    ],
+    [
+     -27.3,
+     3.8
+    ],
+    [
+     -133.5,
+     -1
+    ],
+    [
+     -212.5,
+     -4.4
+    ]
+   ],
+   "y0": 0,
+   "y1": 1.1,
+   "wall": "timber",
+   "roof": {
+    "kind": "flat",
+    "deck": 1.1,
+    "col": "planks"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "platform_east",
+   "poly": [
+    [
+     109.6,
+     5.3
+    ],
+    [
+     204.6,
+     47.5
+    ],
+    [
+     203.4,
+     50
+    ],
+    [
+     108.4,
+     7.9
+    ]
+   ],
+   "y0": 0,
+   "y1": 1.1,
+   "wall": "timber",
+   "roof": {
+    "kind": "flat",
+    "deck": 1.1,
+    "col": "planks"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 1
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "box",
+   "rect": [
+    -61.2,
+    -4.4,
+    -56.4,
+    -1
+   ],
+   "y0": 5.9,
+   "y1": 8.2,
+   "col": "white"
+  },
+  {
+   "k": "box",
+   "rect": [
+    -129.5,
+    -14.6,
+    -124.5,
+    -8.6
+   ],
+   "y0": 6,
+   "y1": 6.3,
+   "col": "white"
+  },
+  {
+   "k": "box",
+   "rect": [
+    -134.2,
+    -7,
+    -131.4,
+    -4.2
+   ],
+   "y0": 9,
+   "y1": 10.6,
+   "col": "white"
+  },
+  {
+   "k": "box",
+   "rect": [
+    -134.2,
+    -22.8,
+    -130.6,
+    -20.2
+   ],
+   "y0": 6,
+   "y1": 8.4,
+   "col": "white"
+  }
+ ],
+ "description": "One long line of freight houses on the river, 440 m of it from the viaduct to Plankinton Avenue: iron-clad wood, flat tarred roofs, a door in every bay to the tracks and another to the lake boats' dock. The end beside the viaduct has two floors; the last house bends round with the river and has the line's office at its street end.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County's air photograph of 1951: outlines, roofs, fire walls, platforms)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (fire map of 1910: C.M. & St.P. Freight Houses Nos. 10 and 5, Anchor Line and Union Steamboat Line lessees, iron clad, 30 ft and 18 ft; the brick fire walls; the office)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/640 (Milwaukee Public Library, about 1960, from the south-west: the river front, its doors and upper windows, counted on it straightened out)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 and /634 (about 1960 and July 1959, from the north: the track side)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/832 (from the east: the office's street front)"
+ ],
+ "measured": [
+  "outlines and the river platform (1951, 0.5 to 1 m)",
+  "heights: west house 9.3 m, the rest 6.2 m, the bent house 7 m (map, shadows, the straightened river front: within 0.6 m)",
+  "upper windows of the west house: one every 9.8 m"
+ ],
+ "estimated": [
+  "doors one to a bay of 9.7 to 9.9 m on the river, about 4.6 m wide; one every 14 m on the land side of the bent house (views of about 1960)",
+  "eight windows in a row on the office front"
+ ],
+ "assumed": [
+  "the same doors in the track side of the long house, which lies in shadow on both views",
+  "two floors in the office",
+  "light grey paint in 1950: it was white about 1960 and looks dark in the 1930s"
+ ],
+ "since_1950": "the Intermodal Station of 1965 and all else on the ground",
+ "seen": "from the viaduct's north end: the west end wall at 22 m, the roofs and the whole river front running away to the east",
+ "special": [
+  "the long roofs fall a little to both sides; given flat",
+  "parts of their own: milwaukee_road_freight_house_1, milwaukee_road_freight_house_7, soo_line_freight_house"
+ ]
+}

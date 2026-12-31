@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Sông hồ",
   "set.simulation": "Mô phỏng",
   "set.traffic": "Mật độ tàu “L”",
-  "set.advanced": "Điều khiển nâng cao",
+  "set.advanced": "Điều khiển tàu chân thực",
   "set.traffic_low": "Thấp",
   "set.traffic_medium": "Trung bình",
   "set.traffic_real": "Như thật",

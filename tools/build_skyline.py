@@ -147,7 +147,7 @@ for bi, b in enumerate(data):
         # record's place) and as large as its plan, which the model fills from its own particulars; laid out on the street
         # grid, whose east axis lies grid_deg north of the frame's (its outline on OpenStreetMap). It too stands clear of the tracks.
         md = b['model']
-        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9], b.get('outline'), b['name'])
+        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9], b.get('outline'), b['name'], b.get('track_clear_m', KIT_CLEAR))
         if moved > 0.5: print('  moved %.1f m clear of the tracks: %s' % (moved, b['name'][:50]))
         top = max(float(t['to_m']) for t in b['tiers'])
         rows.append((x, z, 0.0, top, float(md['plan_m'][0]), float(md['plan_m'][1]), SHAPES['model'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))

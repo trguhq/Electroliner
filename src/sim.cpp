@@ -2244,8 +2244,10 @@ void sim_gauge_hud(bool on, double share) { GAUGE_HUD = on; if (share > 0) GAUGE
 static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight; }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 // Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
-// written to while the graphics card may still be drawing the frame before from it.
-static bool SMOKE_ON = true; static int SMOKE_DRAWN = 0, SMOKE_RING[3];
+// written to while the graphics card may still be drawing the frame before from it. The meshes have room for SMOKE_ROOM puffs, and are
+// made anew, larger, when more come into the picture.
+static bool SMOKE_ON = true; static int SMOKE_DRAWN = 0, SMOKE_RING[3], SMOKE_TURN = 0, SMOKE_ROOM = 0, NSMOKE = 0, SMOKE_NEXT = 0;
+static GpuVertex* SMOKE_AT; static SmokeRun SMOKE_RUN[SMOKE_RUNS];
 void sim_smoke(bool on) { SMOKE_ON = on; }
 int sim_smoke_drawn() { return SMOKE_DRAWN; }
 Wind sim_wind(V3 at) { const double loop = 15700, terminal = -113000; return smoke_wind(m_clamp((loop - at.z) / (loop - terminal), 0, 1), g->year, g->dayOfYear, g->clock); }      // (z of the Loop and of Milwaukee's terminal)
@@ -3041,7 +3043,7 @@ void sim_step(double dt) {
       H[HUD_CTL_ADVANCED] = c.advanced ? 1 : 0; H[HUD_CTL_POINT] = on ? (float)c.point : 0; H[HUD_CTL_POINTS] = on ? (float)control_points(c.kind) : 0;
       H[HUD_CTL_HANDLE] = on ? (float)c.handle : 0; H[HUD_CTL_HANDLES] = on ? (float)(c.advanced ? cs.handle : control_points(c.kind)) : 0;
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
-      H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
+      H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_RUNS] = on ? (float)control_running_places(c.kind) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
       H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.place : (double)c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
     H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
@@ -3174,21 +3176,31 @@ static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blen
     for (int c = 0; c < 3; c++) { xf[16 + c] = (float)dot(g->lightDir, ax[c]); xf[19 + c] = (float)dot(up, ax[c]); }
     gfx_draw(m.id, xf, (blend ? m.nOpaque : 0) + first, count, flags | (blend ? DRAW_BLEND : 0));
 }
-static void smoke_draw(const View& v) {
-    SMOKE_DRAWN = 0; if (!SMOKE_ON || g->alone || !smoke_stacks()) return;
-    static int turn; static GpuVertex* room; int* const ring = SMOKE_RING;
-    if (!room) {
-        room = (GpuVertex*)el_alloc(sizeof(GpuVertex) * (usize)(SMOKE_PUFFS * SMOKE_PUFF_V)); u32* idx = (u32*)el_alloc(sizeof(u32) * (usize)(SMOKE_PUFFS * SMOKE_PUFF_I)); smoke_indices(idx);
-        for (int k = 0; k < 3; k++) { ring[k] = gfx_mesh_room(SMOKE_PUFFS * SMOKE_PUFF_V, SMOKE_PUFFS * SMOKE_PUFF_I); gfx_mesh_fill(ring[k], 0, room, 0, 0, idx, SMOKE_PUFFS * SMOKE_PUFF_I); }
-        el_free(idx);
-    }
-    const Quality& Q = quality();
+static void smoke_room(int puffs) {
+    if (SMOKE_AT) { el_free(SMOKE_AT); for (int k = 0; k < 3; k++) gfx_mesh_destroy(SMOKE_RING[k]); }
+    SMOKE_ROOM = puffs; SMOKE_AT = (GpuVertex*)el_alloc(sizeof(GpuVertex) * (usize)(puffs * SMOKE_PUFF_V));
+    u32* idx = (u32*)el_alloc(sizeof(u32) * (usize)(puffs * SMOKE_PUFF_I)); smoke_indices(idx, puffs);
+    for (int k = 0; k < 3; k++) { SMOKE_RING[k] = gfx_mesh_room(puffs * SMOKE_PUFF_V, puffs * SMOKE_PUFF_I); gfx_mesh_fill(SMOKE_RING[k], 0, SMOKE_AT, 0, 0, idx, puffs * SMOKE_PUFF_I); }
+    el_free(idx);
+}
+// This frame's smoke, made and sent; then its plumes drawn, the farthest first, as far as those that lie wholly beyond `near` metres (-1e9: all that are left): so each comes
+// between what is seen through glass behind it and before it.
+static void smoke_make(const View& v) {
+    SMOKE_DRAWN = NSMOKE = SMOKE_NEXT = 0; if (!SMOKE_ON || g->alone || !smoke_stacks()) return;
+    const Quality& Q = quality(); if (!SMOKE_ROOM) smoke_room(1024);
     SmokeFrame f = {}; f.eye = v.eye; f.r = v.r; f.u = v.u; f.b = v.b; f.tanW = v.tanW; f.tanH = v.tanH; f.light = g->light; f.lightDir = g->lightDir; f.wind = sim_wind(v.eye);
-    f.time = g->time; f.day = g->dayOfYear; f.weekday = weekday_of(g->year, g->dayOfYear); f.clock = g->clock; f.reach = Q.smokeReach; f.share = Q.smokeShare;
-    const int n = smoke_fill(f, g->skyPos, g->nsky, room); if (!n) return;
-    turn = (turn + 1) % 3; gfx_mesh_fill(ring[turn], 0, room, n * SMOKE_PUFF_V, 0, nullptr, 0);
-    Mesh m; m.id = ring[turn]; m.nBlend = n * SMOKE_PUFF_I; for (int c = 0; c < 3; c++) { m.lo[c] = -1e5f; m.hi[c] = 1e5f; }
-    draw(v, m, Placement{v.eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true); SMOKE_DRAWN = n;
+    f.time = g->time; f.day = g->dayOfYear; f.weekday = weekday_of(g->year, g->dayOfYear); f.clock = g->clock; f.reach = Q.smokeReach; f.share = Q.smokeShare; f.most = Q.smokePuffs;
+    int n = smoke_fill(f, g->skyPos, g->nsky, SMOKE_AT, SMOKE_ROOM, SMOKE_RUN, &NSMOKE);
+    if (n > SMOKE_ROOM) { smoke_room((n * 3 / 2 + 511) / 512 * 512); n = smoke_fill(f, g->skyPos, g->nsky, SMOKE_AT, SMOKE_ROOM, SMOKE_RUN, &NSMOKE); }      // (more than there has been room for: half as much again, and once more)
+    if (!n) return;
+    const int first = (SMOKE_ROOM - n) * SMOKE_PUFF_V; SMOKE_TURN = (SMOKE_TURN + 1) % 3; gfx_mesh_fill(SMOKE_RING[SMOKE_TURN], first, SMOKE_AT + first, n * SMOKE_PUFF_V, 0, nullptr, 0); SMOKE_DRAWN = n;
+}
+static void smoke_draw(const View& v, double near) {
+    const int a = SMOKE_NEXT; while (SMOKE_NEXT < NSMOKE && SMOKE_RUN[SMOKE_NEXT].near > near) SMOKE_NEXT++;
+    if (a == SMOKE_NEXT) return;
+    const SmokeRun& last = SMOKE_RUN[SMOKE_NEXT - 1]; const int first = SMOKE_RUN[a].first, count = last.first + last.count - first; const int part = SIM_DRAW_PART; SIM_DRAW_PART = 12;
+    Mesh m; m.id = SMOKE_RING[SMOKE_TURN]; m.nBlend = SMOKE_ROOM * SMOKE_PUFF_I; for (int c = 0; c < 3; c++) { m.lo[c] = -1e5f; m.hi[c] = 1e5f; }
+    draw_run(v, m, Placement{v.eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, 0, first * SMOKE_PUFF_I, count * SMOKE_PUFF_I); SIM_DRAW_PART = part;
 }
 // Can any of a box (its corners lo and hi, in the world) be in the picture: not wholly behind the eye, beyond the far plane or
 // off one side of the view? False only when none of it can be, so nothing that would show is left out by this.
@@ -4217,10 +4229,10 @@ void sim_draw(int w, int h) {
         while (j >= 0 && items[j].d < it.d) { items[j + 1] = items[j]; j--; }
         items[j + 1] = it;
     }
-    int past = 0; while (past < n && items[past].d >= 1e4) past++;      // (the sections' own come first: their ground's decals; then the smoke, and the glass near by over it)
-    for (int i = 0; i < past; i++) draw(v, *items[i].m, items[i].p, true);
-    SIM_DRAW_PART = 12; smoke_draw(v); SIM_DRAW_PART = 9;
-    for (int i = past; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    // (the sections' own come first: their ground's decals; then the glass, and the smoke among it by how near it comes: 60 m less, so that a building's own panes are never over its smoke)
+    smoke_make(v);
+    for (int i = 0; i < n; i++) { if (items[i].d < 1e4) smoke_draw(v, items[i].d + 60); draw(v, *items[i].m, items[i].p, true); }
+    smoke_draw(v, -1e9);
     { BeaconPart bp[BEACON_PARTS]; const int nb = lindbergh_beacon(g->skyPos, g->nsky, g->clock, g->light[13], g->night, eye, bp);      // the Lindbergh Beacon (src/michigan_towers.cpp)
       for (int k = 0; k < nb; k++) draw(v, *bp[k].m, Placement{bp[k].o, bp[k].x, bp[k].y, bp[k].z}, bp[k].blend, bp[k].flags); }
     SIM_DRAW_PART = 10;

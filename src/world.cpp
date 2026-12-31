@@ -125,6 +125,9 @@ struct StreetRun { double a, b, half; int pave; };        // metres beyond ROUTE
 // 2,215 and 2,500 m, the one half a block short and the other well up 6th Street. Between: the two intersections the
 // tracks cross on the curve, and the private right-of-way (pave_init, further on).
 static const StreetRun STREET_RUNS[] = {{-20, 2239, 7.3, 0}, {2484, 3355, 7.8, 1}, {3355, 4308, 6.2, 2}, {4308, 4334, 7.8, 1}};
+// The ramp down to Canal Street leaves the viaduct's east side here (metres beyond ROUTE_STREET0; the ramp itself is a model, data/kit/viaduct_ramp_canal_street.json):
+// no walk and no parapet across its mouth, the roadway runs out onto it.
+static const double VIADUCT_RAMP_A = 3770.1, VIADUCT_RAMP_B = 3779.7;
 static const double STREET_LINK_A = 2239, STREET_LINK_B = 2484;      // the private right-of-way between them, and the two intersections at its ends
 // And the streets a line of its own lies in (src/line.h, line_streets: the North Shore's Greenleaf Avenue in Wilmette, on
 // the Evanston line), from and to where along the line (not from ROUTE_STREET0), as the line's data has them.
@@ -9410,7 +9413,18 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             for (int side = -1; side <= 1; side += 2) {
                 ProfPt r_[] = {{hw, -0.015, kerbc}, {hw, 0.135, kerbc}, {e, 0.135, walk}, {e, 1.15, deckc}, {e + 0.25, 1.15, deckc}, {e + 0.25, -0.35, scale(deckc, 0.8)}};
                 ProfPt l_[] = {{-e - 0.25, -0.35, scale(deckc, 0.8)}, {-e - 0.25, 1.15, deckc}, {-e, 1.15, deckc}, {-e, 0.135, walk}, {-hw, 0.135, kerbc}, {-hw, -0.015, kerbc}};
-                run(a, b, side > 0 ? r_ : l_, 6, 0.03);
+                const double ga = ROUTE_STREET0 + VIADUCT_RAMP_A, gb = ROUTE_STREET0 + VIADUCT_RAMP_B;
+                if (side < 0 || a >= gb || b <= ga) run(a, b, side > 0 ? r_ : l_, 6, 0.03);
+                else {
+                    run(a, m_min(b, ga), r_, 6, 0.03); run(m_max(a, gb), b, r_, 6, 0.03);
+                    ProfPt mouth[] = {{hw, -0.015, outer}, {e + 0.25, -0.015, outer}, {e + 0.25, -0.35, scale(deckc, 0.8)}}; run(m_max(a, ga), m_min(b, gb), mouth, 3, 0.03);
+                    for (int k = 0; k < 2; k++) {                                // (the ends of the walk and the parapet at the mouth)
+                        const double u = k ? gb : ga; if (u <= a || u >= b) continue;
+                        const Frame f = route_frame(rd, u); const V3 o = f.p + f.r * lat_street(rd, u) - anchor, n = f.t * (k ? -1.0 : 1.0);
+                        auto cap = [&](double x0, double x1, double y0, double y1, Col c) { const V3 p0 = o + f.r * x0 + f.u * y0, p1 = o + f.r * x1 + f.u * y0, p2 = o + f.r * x1 + f.u * y1, p3 = o + f.r * x0 + f.u * y1; if (k) face4(mb, p0, p1, p2, p3, n, c); else face4(mb, p1, p0, p3, p2, n, c); };
+                        cap(hw, e, -0.015, 0.135, kerbc); cap(e, e + 0.25, -0.35, 1.15, deckc);
+                    }
+                }
                 // and under the deck's edge a plate girder down to the bents (ASSUMED: the viaduct of 1908 was steel; its real form is not drawn)
                 double x = side * (e + 0.1);
                 ProfPt g[] = {{x - 0.12, -2.0, vsteel}, {x - 0.12, -0.35, vsteel}}, g2[] = {{x + 0.12, -0.35, vsteel}, {x + 0.12, -2.0, vsteel}};

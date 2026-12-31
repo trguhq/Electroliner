@@ -1,0 +1,137 @@
+{
+ "slug": "fairbanks_morse_building",
+ "class": "detailed",
+ "name": "Fairbanks, Morse & Co. Building",
+ "name_today": "Fairbanks Lofts",
+ "address": "900 South Wabash Avenue, south-west corner of 9th Street",
+ "lat": 41.870404,
+ "lon": -87.626406,
+ "turn": 1.6,
+ "coord_basis": "OpenStreetMap way 151216589, the middle of today's outline; its width of 12.85 m from the lidar surface of 2022 (moved 1.4 m west to lie on the map) and from two photographs, half a metre less than the map gives",
+ "year": 1907,
+ "demolished": null,
+ "storeys": 7,
+ "height_m": 28.0,
+ "colours": {"brick": [0.46, 0.27, 0.215], "common": [0.445, 0.38, 0.33], "stone": [0.59, 0.54, 0.455], "iron_green": [0.125, 0.205, 0.18], "letter": [0.36, 0.32, 0.27]},
+ "masses": [
+  {"id": "show_room", "rect": [5.1, -6.2, 25.05, 6.65], "y0": 0, "y1": 9.2, "wall": "iron_green", "roof": {"kind": "none"}, "cornice": {"h": 0.46, "out": 0.46, "col": "stone", "faces": ["N", "E"]},
+   "faces": {
+     "E": [
+       {"kind": "shops", "n": 1, "h": 5.0, "row": [{"wall": 0.8}, {"bays": 1, "bay": 2.75, "win": 1}, {"bays": 1, "bay": 2.85, "win": 1}, {"bays": 1, "bay": 3.7, "win": 1}, {"bays": 1, "bay": 2.0, "win": 1}, {"wall": 0.75}], "door": [0, 3], "sill": 0.6, "head": 4.0, "wall": "iron_green"},
+       {"n": 1, "h": 3.72, "row": [{"wall": 1.0}, {"bays": 2, "bay": 5.45, "win": "C", "w": 4.85}, {"wall": 0.95}], "sill": 0.55, "head": 2.85, "rec": 0.2, "glass": "office", "wall": "iron_green"}
+     ],
+     "N": [
+       {"kind": "shops", "n": 1, "h": 5.0, "row": [{"wall": 0.9}, {"bays": 1, "bay": 3.95, "win": 1}, {"bays": 3, "bay": 5.0, "win": 1}, {"wall": 0.1}], "door": [], "sill": 0.6, "head": 4.0, "wall": "iron_green"},
+       {"n": 1, "h": 3.72, "row": [{"wall": 0.95}, {"bays": 1, "bay": 3.95, "win": "C", "w": 3.1}, {"bays": 3, "bay": 5.0, "win": "C", "w": 4.2}, {"wall": 0.05}], "sill": 0.55, "head": 2.85, "rec": 0.2, "glass": "office", "wall": "iron_green"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 9.2, "wall": "common"}
+     ],
+     "W": [
+       {"kind": "blank", "n": 1, "h": 9.2, "wall": "common"}
+     ]
+   }},
+  {"id": "rear_low", "rect": [-25.1, -6.2, 5.1, 6.65], "y0": 0, "y1": 9.2, "wall": "brick", "roof": {"kind": "none"}, "cornice": {"h": 0.46, "out": 0.46, "col": "stone", "faces": ["N"]},
+   "faces": {
+     "N": [
+       {"n": 1, "h": 5.0, "row": [{"wall": 0.4}, {"bays": 5, "bay": 5.15, "win": 2, "w": 1.28, "gap": 0.72}, {"bays": 1, "bay": 3.45, "win": 1, "w": 1.35}, {"wall": 0.6}], "sill": 1.35, "head": 3.9, "rec": 0.25, "glass": "loft", "wall": "brick"},
+       {"n": 1, "h": 4.2, "row": [{"wall": 0.4}, {"bays": 5, "bay": 5.15, "win": 2, "w": 1.28, "gap": 0.72}, {"bays": 1, "bay": 3.45, "win": 1, "w": 1.35}, {"wall": 0.6}], "sill": 0.55, "head": 2.85, "rec": 0.25, "glass": "loft", "wall": "brick"}
+     ],
+     "W": [
+       {"n": 1, "h": 5.0, "row": [{"wall": 0.62}, {"bays": 2, "bay": 5.8, "win": 2, "w": 1.5, "gap": 0.8}, {"wall": 0.63}], "sill": 1.3, "head": 3.6, "rec": 0.2, "arch": "segment", "glass": "dark", "wall": "common"},
+       {"n": 1, "h": 4.2, "row": [{"wall": 0.62}, {"bays": 2, "bay": 5.8, "win": 2, "w": 1.7, "gap": 0.6}, {"wall": 0.63}], "sill": 0.55, "head": 2.85, "rec": 0.2, "arch": "segment", "glass": "loft", "wall": "common"}
+     ],
+     "S": [
+       {"kind": "blank", "n": 1, "h": 5.0, "wall": "common"},
+       {"n": 1, "h": 4.2, "row": [{"wall": 2.1}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 13.5}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.4}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.2}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 5.2}], "sill": 0.55, "head": 2.75, "rec": 0.18, "arch": "segment", "glass": "loft", "wall": "common"}
+     ]
+   }},
+  {"id": "upper", "rect": [-25.1, -6.2, 25.05, 6.65], "y0": 9.2, "y1": 28.0, "wall": "brick", "roof": {"kind": "flat", "deck": 27.2}, "cornice": {"h": 0.85, "out": 0.42, "col": "stone", "faces": ["N", "E"]},
+   "faces": {
+     "E": [
+       {"n": 4, "h": 3.6, "row": [{"wall": 0.62}, {"bays": 2, "bay": 5.8, "win": 2, "w": 1.7, "gap": 0.6}, {"wall": 0.63}], "sill": 0.06, "head": 2.3, "rec": 0.25, "glass": "loft", "wall": "brick", "piers": {"out": 0.13, "w": 1.35, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 0.28, "wall": "stone", "course": {"h": 0.28, "out": 0.32, "col": "stone"}},
+       {"n": 1, "h": 2.9, "row": [{"wall": 0.62}, {"bays": 2, "bay": 5.8, "win": 2, "w": 1.7, "gap": 0.6}, {"wall": 0.63}], "sill": 0.02, "head": 1.98, "rec": 0.32, "glass": "loft", "wall": "brick", "course": {"h": 0.24, "out": 0.14, "col": "stone"}}
+     ],
+     "N": [
+       {"n": 4, "h": 3.6, "row": [{"wall": 0.65}, {"bays": 1, "bay": 4.25, "win": 2, "w": 1.1, "gap": 0.14}, {"bays": 8, "bay": 5.15, "win": 2, "w": 1.28, "gap": 0.72}, {"bays": 1, "bay": 3.45, "win": 1, "w": 1.35}, {"wall": 0.6}], "sill": 0.06, "head": 2.3, "rec": 0.25, "glass": "loft", "wall": "brick", "piers": {"out": 0.13, "w": 1.35, "col": "brick"}},
+       {"kind": "blank", "n": 1, "h": 0.28, "wall": "stone", "course": {"h": 0.28, "out": 0.32, "col": "stone"}},
+       {"n": 1, "h": 2.9, "row": [{"wall": 0.65}, {"bays": 1, "bay": 4.25, "win": 2, "w": 1.1, "gap": 0.14}, {"bays": 8, "bay": 5.15, "win": 2, "w": 1.28, "gap": 0.72}, {"bays": 1, "bay": 3.45, "win": 1, "w": 1.35}, {"wall": 0.6}], "sill": 0.02, "head": 1.98, "rec": 0.32, "glass": "loft", "wall": "brick", "course": {"h": 0.24, "out": 0.14, "col": "stone"}}
+     ],
+     "W": [
+       {"n": 4, "h": 3.6, "row": [{"wall": 0.62}, {"bays": 2, "bay": 5.8, "win": 2, "w": 1.7, "gap": 0.6}, {"wall": 0.63}], "sill": 0.06, "head": 2.3, "rec": 0.2, "arch": "segment", "glass": "loft", "wall": "common"},
+       {"n": 1, "h": 4.4, "row": [{"wall": 0.62}, {"bays": 2, "bay": 5.8, "win": 2, "w": 1.7, "gap": 0.6}, {"wall": 0.63}], "sill": 0.28, "head": 2.25, "rec": 0.2, "arch": "segment", "glass": "loft", "wall": "common"}
+     ],
+     "S": [
+       {"n": 4, "h": 3.6, "row": [{"wall": 2.1}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 13.5}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.4}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.2}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 25.15}], "sill": 0.06, "head": 2.2, "rec": 0.18, "arch": "segment", "glass": "loft", "wall": "common"},
+       {"n": 1, "h": 4.4, "row": [{"wall": 2.1}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 13.5}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.4}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 2.2}, {"bays": 1, "win": 1, "bay": 1.2, "w": 1.2}, {"wall": 25.15}], "sill": 0.28, "head": 2.2, "rec": 0.18, "arch": "segment", "glass": "loft", "wall": "common"}
+     ]
+   }},
+  {"id": "lift_house", "rect": [-18.7, 3.3, -10.4, 6.55], "y0": 27.0, "y1": 30.9, "wall": "common", "roof": {"kind": "flat", "deck": 30.4}},
+  {"id": "stair_house", "rect": [10.6, 3.35, 15.6, 6.55], "y0": 27.0, "y1": 32.2, "wall": "common", "roof": {"kind": "flat", "deck": 31.700000000000003}}
+ ],
+ "things": [
+  {"k": "panel", "on": ["show_room", "E"], "s0": 0, "s1": 0.9, "y0": 0.95, "y1": 8.7, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["show_room", "E"], "s0": 12.0, "s1": 12.85, "y0": 0.95, "y1": 8.7, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 0, "s1": 0.95, "y0": 0.95, "y1": 8.7, "out": 0.07, "col": "brick"},
+  {"k": "panel", "on": ["show_room", "E"], "s0": 0.95, "s1": 11.95, "y0": 5.02, "y1": 5.42, "out": 0.03, "col": "brick"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 1.0, "s1": 19.85, "y0": 5.02, "y1": 5.42, "out": 0.03, "col": "brick"},
+  {"k": "panel", "on": ["show_room", "E"], "s0": 0.9, "s1": 12.0, "y0": 8.16, "y1": 8.71, "out": 0.09, "col": "stone"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 0.95, "s1": 19.95, "y0": 8.2, "y1": 8.71, "out": 0.07, "col": "brick"},
+  {"k": "sign", "text": "FAIRBANKS, MORSE & CO.", "on": ["show_room", "E"], "s": 6.35, "y": 8.28, "h": 0.3, "w": 8.5, "col": "letter", "lit": "no", "form": "wall"},
+  {"k": "panel", "on": ["show_room", "E"], "s0": 6.23, "s1": 6.77, "y0": 0, "y1": 7.85, "out": 0.16, "col": "iron_green"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 4.61, "s1": 5.15, "y0": 0, "y1": 7.85, "out": 0.16, "col": "iron_green"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 9.61, "s1": 10.15, "y0": 0, "y1": 7.85, "out": 0.16, "col": "iron_green"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 14.61, "s1": 15.15, "y0": 0, "y1": 7.85, "out": 0.16, "col": "iron_green"},
+  {"k": "panel", "on": ["show_room", "N"], "s0": 19.53, "s1": 19.95, "y0": 0, "y1": 7.85, "out": 0.16, "col": "iron_green"},
+  {"k": "panel", "on": ["upper", "E"], "s0": 0, "s1": 1.34, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "E"], "s0": 5.7, "s1": 7.14, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "E"], "s0": 11.51, "s1": 12.85, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 0, "s1": 1.37, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 4.18, "s1": 5.62, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 9.33, "s1": 10.77, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 14.48, "s1": 15.92, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 19.63, "s1": 21.07, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 24.78, "s1": 26.22, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 29.93, "s1": 31.37, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 35.08, "s1": 36.52, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 40.23, "s1": 41.67, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 45.38, "s1": 46.82, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 48.83, "s1": 50.15, "y0": 22.05, "y1": 22.5, "out": 0.24, "col": "stone"},
+  {"k": "panel", "on": ["upper", "E"], "s0": 0, "s1": 12.85, "y0": 22.7, "y1": 22.84, "out": 0.06, "col": "stone"},
+  {"k": "panel", "on": ["upper", "N"], "s0": 0, "s1": 50.15, "y0": 22.7, "y1": 22.84, "out": 0.06, "col": "stone"},
+  {"k": "arch", "on": ["rear_low", "N"], "s": 14.6, "w": 1.6, "y0": 0, "y1": 3.0, "form": "flat", "deep": 0.3, "col": "stone", "fill": "door"},
+  {"k": "arch", "on": ["rear_low", "W"], "s": 11.0, "w": 2.6, "y0": 0, "y1": 3.3, "form": "flat", "deep": 0.3, "col": "common", "fill": "door"}
+ ],
+ "description": "The engine and scale makers' house of 1907 by Christian Eckstorm, seven storeys of red brick over a timber frame, only two bays wide on Wabash Avenue and ten long on 9th Street. A show-room front of cast iron takes in the two lowest storeys at the corner, with FAIRBANKS, MORSE & CO. cut in the stone above it. The firm had moved to Michigan Avenue in 1937; its back, of plain common brick, looks straight on to the 'L'.",
+ "sources": [
+  "https://archive.org/download/NationalRegisterNominationsForChicago/FairbanksMorseCo.NrNom.pdf (storeys, bays and windows front by front, the back and the south side, materials)",
+  "https://commons.wikimedia.org/wiki/File:Fairbanks,_Morse_and_Company_Building.jpg (Wabash and 9th Street fronts from the corner; a camera fitted, both fronts squared)",
+  "https://commons.wikimedia.org/wiki/File:20080703_Fairbanks,_Morse_and_Company_Building.JPG (the same corner: cornices, capitals)",
+  "https://www.flickr.com/photos/54499054@N00/4122816914 and https://www.flickr.com/photos/26329029@N06/51235615630 (Wabash front, show-room)",
+  "https://www.flickr.com/photos/34893859@N05/7980070302 (1970s, from the railway land to the south-west: the northern half of the back)",
+  "https://www.flickr.com/photos/40142450@N00/28142465122 (up Wabash Avenue: the bare south wall's eastern part, colour of the common brick)",
+  "Illinois State Geological Survey, lidar surface and bare ground, IL_Cook_DSM_2022 and IL_Cook_DTM_2022; air photograph IL_Cook_1938_39 (the two roof houses were there)"
+ ],
+ "measured": [
+  "50.15 by 12.85 m (map, lidar)",
+  "roof 27.2 m, parapet 28.0 m, roof houses 30.9 and 32.2 m over the Wabash Avenue sidewalk (lidar)",
+  "Wabash front: 2 bays, 4 windows a storey; 9th Street: 10 bays with 2 windows each but one in the last; sills of the storeys 3 to 7 at 9.25, 12.95, 16.6, 20.1 and 23.9 m; cornices at 9.2, 23.85 and 28.0 m (squared photograph, mean error of the fit 6 px in 2000)",
+  "show-room front four bays along 9th Street, 20 m, and the whole Wabash front, 8.2 m high"
+ ],
+ "estimated": [
+  "the back: two bays of two windows a storey, as the nomination says, placed as on Wabash Avenue; the northern bay agrees with the photograph of the 1970s, the southern lies outside it",
+  "ground-floor windows and the door on 9th Street (behind trees on the photographs)"
+ ],
+ "assumed": [
+  "south wall: four columns of single windows in its western half; the nomination says a few windows, those of the eastern half bricked in",
+  "the ironwork dark green in 1950 as today"
+ ],
+ "since_1950": "flats since 1988, aerials on the roof, an awning over the door",
+ "later": [],
+ "seen": "the back at the storeys 2 and 3 from a train passing two to three metres from it, all of it above the one-storey shops to the south from Roosevelt Road on; the 9th Street front from the north",
+ "special": [
+  "the back stands about 1.4 m from the edge of the 'L' structure in the alley, some 2.8 m from the middle of the nearer track (lidar); the game's nearer track runs 2.5 m from it at the north-west corner",
+  "the shallow recessed panels round the windows of the top storey are not drawn"
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "slug": "grand_trunk_freight_house",
+ "class": "detailed",
+ "name": "Grand Trunk Freight House",
+ "name_today": "gone (1960s)",
+ "address": "south-east corner of W St. Paul and N Plankinton Avenues, on the Milwaukee River, Milwaukee",
+ "lat": 43.033698,
+ "lon": -87.911365,
+ "turn": -27,
+ "coord_basis": "Milwaukee County's air photograph of 1951, turned square to the building",
+ "year": null,
+ "demolished": null,
+ "storeys": 2,
+ "height_m": 8.4,
+ "later": [519835007],
+ "colours": {"iron": [0.56, 0.54, 0.49], "iron2": [0.47, 0.44, 0.38], "trim": [0.42, 0.4, 0.36], "roof": [0.56, 0.55, 0.52], "roof2": [0.42, 0.42, 0.4], "timber": [0.33, 0.29, 0.24], "planks": [0.52, 0.48, 0.42]},
+ "masses": [
+  {"id": "house", "poly": [[-27.05, -31.95], [18.61, -31.95], [29.86, 33], [-18.41, 33], [-18.41, -17.61], [-27.05, -17.61]], "y0": 0, "y1": 6.7, "wall": "iron", "roof": {"kind": "flat", "deck": 6.55, "col": "roof"}, "cornice": {"h": 0.3, "out": 0.3, "col": "trim"}, "faces": {"1": [{"kind": "garage", "n": 1, "h": 6.6, "sill": 1.2, "head": 4.4, "row": [{"bays": 6, "win": 1, "w": 4.2}]}], "3": [{"kind": "garage", "n": 1, "h": 6.6, "sill": 1.2, "head": 4.4, "row": [{"bays": 5, "win": 1, "w": 4.2}]}], "*": [{"kind": "blank", "n": 1, "h": 6.6}]}},
+  {"id": "office", "rect": [-26.51, -40.74, 17.92, -31.85], "y0": 0, "y1": 8.4, "wall": "iron2", "roof": {"kind": "flat", "deck": 8.1, "col": "roof2"}, "cornice": {"h": 0.45, "out": 0.35, "col": "trim"}, "faces": {"N": [{"kind": "blank", "n": 1, "h": 0.7}, {"n": 2, "h": 3.75, "sill": 1, "head": 2.7, "glass": "office", "rec": 0.12, "row": [{"bays": 21, "win": 1, "w": 0.95}]}], "W": [{"kind": "blank", "n": 1, "h": 0.7}, {"n": 2, "h": 3.75, "sill": 1, "head": 2.7, "glass": "office", "rec": 0.12, "row": [{"bays": 4, "win": 1, "w": 0.95}]}], "E": [{"kind": "blank", "n": 1, "h": 0.7}, {"n": 2, "h": 3.75, "sill": 1, "head": 2.7, "glass": "office", "rec": 0.12, "row": [{"bays": 4, "win": 1, "w": 0.95}]}], "S": [{"kind": "blank", "n": 1, "h": 8.3}]}},
+  {"id": "dock", "poly": [[18.61, -31.95], [22.01, -31.95], [33.26, 33], [29.86, 33]], "y0": 0, "y1": 1.1, "wall": "timber", "roof": {"kind": "flat", "deck": 1.1, "col": "planks"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 1}]}}
+ ],
+ "things": [
+
+ ],
+ "description": "The Grand Trunk's freight house on the Milwaukee River: one big low iron-clad shed between a car siding beside the street and a dock on the river, under a pale flat roof patched all over, with two floors of offices along St. Paul Avenue.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County's air photograph of 1951: outline, roof, the office strip and its shadow, cars on the siding)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (fire map of 1910: Grand Trunk R'y System Freight Ho., iron clad, its doors to the dock numbered 6 to 12)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/639 (Milwaukee Public Library, about 1960, from the north-east: the office front, two rows of windows 2 m apart, counted on it straightened out)"
+ ],
+ "measured": [
+  "outline (1951, 1 m)",
+  "shed 6.7 m by its shadow, office 8.4 m by the straightened front"
+ ],
+ "estimated": [
+  "21 windows to a floor along St. Paul Avenue: 13 counted, the rest hidden by a building in front and carried on at the same spacing"
+ ],
+ "assumed": [
+  "doors: six to the dock and five to the siding",
+  "the short fronts' windows"
+ ],
+ "since_1950": "everything on the ground",
+ "seen": "from the viaduct's north end, 530 m off: the pale roof beyond the slanting freight houses",
+ "special": [
+  "in 1910 the next house south, the Rutland Transit Co.'s, stood against it: gone by 1951"
+ ]
+}

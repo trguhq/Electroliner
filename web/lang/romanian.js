@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "Ape",
   "set.simulation": "Simulare",
   "set.traffic": "Traficul trenurilor 'L'",
-  "set.advanced": "Comenzi avansate",
+  "set.advanced": "Comenzi realiste ale trenului",
   "set.traffic_low": "Redus",
   "set.traffic_medium": "Mediu",
   "set.traffic_real": "Realist",

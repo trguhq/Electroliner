@@ -543,7 +543,7 @@ set.simulation = Simulatie
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = Treinverkeer op de 'L'
 # A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
-set.advanced = Geavanceerde bediening
+set.advanced = Realistische treinbediening
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = Weinig
 set.traffic_medium = Gemiddeld

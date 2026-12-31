@@ -27,6 +27,9 @@
   downloads (OpenStreetMap extracts, elevation rasters, assessor records) which live in `build/`.
 - **Look:** flat and smooth shading only, no textures on the 3D scene (the start screen's maps
   are bitmaps). Detail comes from geometry, vertex colour and alpha.
+- **Landmarks:** no new landmark model is made without the project owner's word; one may be nominated to them, with the reason. What a scan of the
+  photographs finds missing goes in as ordinary buildings at their measured size and height. (The project owner, 31 December 2026: "looks like
+  ordinary buildings will do, just the right size. don't make new landmarks without asking"; "feel free to nominate buildings for landmark though".)
 - **Words in the page:** short. A train's description in the chooser says what the train is, what it does and a quirk
   or two, in a sentence or two (about 100 characters, as the Electroliner's is); no explanatory paragraphs in
   Settings or the menus. The project owner has asked for this more than once.

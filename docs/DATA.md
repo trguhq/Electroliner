@@ -7,7 +7,9 @@
 | Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp` (profile, ground beside the track, and a 25 m grid reaching 1.2 km either side); the raster itself (44 MB) is not committed |
 | Streets, building footprints, grade crossings | OpenStreetMap ways tagged highway / building and level-crossing nodes, fetched 2026-12-14 (Overpass for the south half, api.openstreetmap.org tiles for the north) | ODbL 1.0, © OpenStreetMap contributors | `src/gen/scene_howard_dempster.cpp`, `data/howard_dempster_buildings.csv`; raw extracts (18 MB) not committed |
 | Building footprints where OpenStreetMap has none (the Evanston line: north Evanston and Wilmette; and at Skokie, miles 18.7 to 23.5, 981 houses the assessor has as built by 1950) | Microsoft Global ML Building Footprints, quadkey tiles 030222213 and 030222231 (github.com/microsoft/GlobalMLBuildingFootprints), read 2026-12-19 | ODbL 1.0, © Microsoft | `src/gen/scene_evanston.cpp`, `data/evanston_buildings.csv`; for Skokie `data/found_1950.json`, `src/gen/scene_howard_dempster.cpp` (ids from 9,000,000,001); the tiles (148 MB) are not committed |
-| Outlines, years and storeys of large buildings beside the 'L', many of them gone since | City of Chicago, "Building Footprints" (data.cityofchicago.org, `syp8-uezg`, "current as of August 2015"), read 2026-12-30 | The portal: "See Terms of Use"; attribution "City of Chicago" | `data/l_buildings_1950.json`, `src/gen/scene_howard_dempster.cpp`; the raw data are not committed |
+| Outlines, years and storeys of large buildings beside the 'L', many of them gone since | City of Chicago, "Building Footprints" (data.cityofchicago.org, `syp8-uezg`, "current as of August 2015"), read 2026-12-30; the years of the larger ones all over the city, read 2026-12-31 | The portal: "See Terms of Use"; attribution "City of Chicago" | `data/l_buildings_1950.json`, `data/roof_heights.csv`, `src/gen/scene_howard_dempster.cpp`; the raw data are not committed |
+| How high the larger buildings of today's map stand | Illinois State Geological Survey, lidar surface of Cook County 2022 (data.isgs.illinois.edu, `Elevation/IL_Cook_DSM_2022`), read 2026-12-31 at 1.25 m a pixel | "Illinois Height Modernization Program"; attribution to the survey | `data/roof_heights.csv` (tools/roof_heights.py); the raw data (450 MB) are not committed |
+| How high Milwaukee's larger buildings stand; the ground under the valley's yards | Milwaukee County Land Information Office, lidar surface and terrain models of 2010 (lio.milwaukeecountywi.gov, `elevation/dsm_2010`, `elevation/dem_2010`), read 2026-12-31 | the county's open data; heights only, in `data/roof_heights.csv`; the rasters are not committed |
 | Year built, property class, storeys, wall material | Cook County Assessor's Office open data (datacatalog.cookcountyil.gov): Parcel Universe `pabr-t5kh`, Single and Multi-Family Improvement Characteristics `x54s-btds`, Residential Condominium Unit Characteristics `3r7i-mrz4`, Commercial Valuation Data `csik-bsws`; tax year 2026 (not yet final) | No licence stated on the portal; attribution "Cook County Assessor's Office". Only the derived year and type per building are kept here | same two files |
 
 `src/gen/route_howard_dempster.cpp` is a database derived from OpenStreetMap and is
@@ -15468,7 +15470,11 @@ emergency", "the entry into the self lapping zone should be tap only".
   it goes on a place every quarter of a second and stays where it is let go (`control_notch`, `control_notch_let_go`,
   `NOTCH_T`). The motors still take a whole point at a time, and a handle run up too fast still opens the breaker. Under
   the controller's bar a plain strip: one segment between two marks for off and for each place of the handle, and a
-  bright mark where it stands (red while the breaker is open).
+  bright mark where it stands (red while the breaker is open). The marks to both sides of off and of every place that
+  may be run on, where the bar turns green, are longer (the owner, 31 December 2026: "longer ticks around the slot at which it is
+  open ... and two ticks around the top setting", "and two ticks around the 0 position too"): the Electroliner's 10th place, full
+  series, and 18th, full parallel; the coaches' 5th, 10th and 11th; the 4000s' series and parallel; the last of each of a
+  locomotive's groupings (`control_running_places`, `HUD_CTL_RUNS`).
 - **Only with the advanced controls.** With them off the one lever works the controller and the brake valve for the
   player, as before (the owner: "regular mode should handle it all for the user and give them the simple linear go/brake
   interface").
@@ -15624,8 +15630,14 @@ buildings have it, or the boiler houses of large places.
   [Milwaukee, 1948-1990](https://www.aos.wisc.edu/oldsco/clim-history/stations/mke/milwind.html), and between the two along the line; each day its own within 25 degrees and 0.75 to 1.3 of the speed, stronger in the afternoon
   than at night [the days' and hours' share ASSUMED].
 - **The plume** (`smoke_fill`): puffs that rise and bend over with the wind by the usual rule for a hot plume (Briggs: 1.6 F^(1/3) x^(2/3) / u), widen, thin and are gone after a few hundred metres, a small chimney's sooner. Where
-  each is follows from the time alone, so nothing is kept from frame to frame, a pause holds it still and a run begins with it drawn out. At most 1,500 puffs of 24 triangles; fewer on the lower render qualities
-  (`src/quality.cpp`, `smokeReach`, `smokeShare`). It is lit like everything else by day and by night, and drawn after the solid things, the farthest first.
+  each is follows from the time alone, so nothing is kept from frame to frame, a pause holds it still and a run begins with it drawn out. A puff is 24 triangles; the lower render qualities have
+  fewer (`src/quality.cpp`, `smokeReach`, `smokeShare`, `smokePuffs`). It is lit like everything else by day and by night, and drawn after the solid things, the farthest first, each plume in its place among the glass.
+- **The nearest first** (31 December 2026). The owner: "at some camera angles as you approach teh source of smoke on the train, the smoke can disappear briefly"; "don't cap that low at ultra quality by any means and
+  2) draw nearer more important than farther". Until 0.3.42 there was room for 1,500 puffs, the farthest plumes had theirs first, and near Milwaukee (90.3 to 90.9 mi) a view can ask for 1,700: the nearest plume then lost
+  its last puffs or all of them. Now the nearest is made first; the room begins at 1,024 puffs and is made larger when more come into sight, up to 16,000 at Ultra (8,000, 4,000 and 2,000 below it), and only past six tenths
+  of that is the farther smoke drawn coarser. The most any view from the cab asks for: 1,625 at Ultra, 927 at Low. Also a puff faded to nothing over a wide margin about the eye (from 48 m off for one of 20 m); now it
+  thins to a third, within a third more than its own radius, and is gone only as its middle passes the eye. `SMOKEEVEN="from,to,mph,side,up"` with the render tool goes along the track and tells every sudden change of
+  the smoke in the picture and every puff wrongly left out (none in 110,000 frames).
 - Settings, Graphics: "Smoke from smokestacks", on by default. `SMOKELIST=1` with the render tool lists the stacks and the year's winds; `CLIP=frames,seconds,first` draws a run of pictures.
 
 ### Snow on the landmarks' roofs (30 December 2026; for the version after 0.3.38)
@@ -15727,3 +15739,52 @@ apse and through the low sacristy round it.
 - **The placard over the trains (0.3.42).** The owner: "just display the new placard title from the title page at the top of the train selector", and on the loading page too. One rule of the page
   (`#loading h1, #title h1, #trains h1`) draws all three from `web/title.svg` and `web/title_script.png`: 440 px wide on the title and loading pages, the whole of the trains' column over the trains, on a
   phone too. The sound button, which stood beside the old heading, ends the line "Train to drive" under it. `web/title_under.svg` is gone.
+
+## How high the tall buildings stand, and the towers of our own day (31 December 2026)
+The owner, on the list of the next landmarks: "fix the modern towers". Two faults of the scene's ordinary buildings, both in one line of `tools/build_scene.py`: the map's storeys were taken up to twelve and
+no farther, so the Loop's old towers stood as blocks of twelve; and a tower of our own day with no year on any record was kept by the age of its district and stood among them, a block of twelve too (NBC Tower, Lake
+Point Tower, the housing authority's towers).
+- **Heights measured** (`tools/roof_heights.py`, `data/roof_heights.csv`): for the 14,409 buildings of 200 m2 and more of the two records in Cook County, the main roof over the street from the state survey's lidar of
+  2022. One of 22 m and more is drawn with as many rows of windows as bring it to its height (a storey is drawn 3.1 m high, an office floor is 3.7 to 4 m: the Loop had stood a third too low); a lower one keeps its storeys,
+  which one can count, unless it stood under 0.7 or over 1.35 of its height. A house's or flat's class (the assessor's, for flats owned one by one) on more than five storeys is drawn as an apartment block, a
+  "works" of 36 m and more (a club, a hall) as offices. A tower on a low base stands as high as two fifths of its plan reach: 1500 North Lake Shore Drive and the Majestic Building are too low by that.
+- **Years** the county does not give (it has none for what pays no tax and for much of the trade's property) are taken from the City of Chicago's footprints, 4,427 of them. The City gives a loft made into flats the year of that:
+  where the two disagree the county's stands, but for those looked at.
+- **Every tall one was looked at** on the photograph of 1938-39, bare and with today's outline, some 480 of them. `data/tall_1950.json` names those that stood though no record says so (Wieboldt Hall, the Dearborn Homes of 1950,
+  the Bond Store, lofts) and those that did not though the county's year says so (Eliot House, Three First National Plaza, Sheridan Towers: the year is that of what stood on the lot before). In the photograph a tall building leans: its roof lies
+  10 to 35 m south of its walls' foot, and its shadow falls north. All others of 22 m and more, or of nine storeys and more by the map, without a year on any record are later than 1950: a rule (`TALL_M`), not a list.
+  The list also has some twenty lower ones of our own day that were seen on the way (Southgate Market, the Hilliard Homes, the East Bank Club).
+- **ASSUMED:** the years marked so in the file (only that they are before 1950 is used); the Georgian Hotel in Evanston by the outline of The Mather II, which stands in its place, 30 m high.
+
+## Districts gone over building by building (31 December 2026)
+The owner, 30 December 2026: "there are large industrial areas south of milwaukee and some north of chicago (water treatment plant area) also in downtown milkwaukee there are some empty areas. will you launch 3 parallel
+helpers to look at aerial photos for those areas for large 'regular buildings' or such that are being missed?" Each district was gone over window by window on the air photograph; what it lacked, had wrong or had too soon is in one file of the
+form of `data/l_buildings_1950.json`, and `tools/districts_1950.py` reads them all as one. Nothing found this way is a landmark without the owner's word (their rule of the same day): it goes in as an ordinary building at its measured size and
+height. (They said yes to the valley's freight houses, its two coal buildings and its coal bridge.)
+
+### The valley under the viaduct (`data/valley_1951.json`)
+The Menomonee valley about the Sixth Street viaduct, Milwaukee, on the county's photograph of 1951 (June 1950 is ASSUMED to have been the same).
+- **Buildings**: 103 of the 119 found, 1001 to 1119, traced to about 3 m, heights from their shadows (about 2 m); the other 16 are landmarks (`landmarks` in the file), in ten files of `data/kit/`: the coal pocket and the ramp on Canal
+  Street, the Milwaukee Road's freight houses on the river, Nos. 1 and 7, the Soo Line's No. 2, the Grand Trunk's, the Lehigh Valley coal shed with its two travelling bridges, and the coal dock bridge on the river (its slanting members are left out: the kit draws upright and level ones). Firms' names are the fire map's of 1910. The Pritzlaff Building's outline of today is drawn
+  without the link to a car park of 2017, which lies where the Milwaukee Road's main tracks ran. The west side of the valley is seen from end to end from the viaduct, so the traced buildings are set there to 1,500 m from the line (`VALLEY_STRIP`); the map's own, beyond their usual reach, only
+  with a year of 1952 or before on record.
+- **Water**: the river, the canals and the slips between their dock walls, and the Milwaukee River from the Kinnickinnic to Juneau Avenue: ten outlines that meet corner for corner, good to 2 m. The scene had a strip 28 m wide along the map's middle line of each; what of those lines
+  lies in the outlines goes (`districts_1950.dry`). West Canal Street crosses the slip on a bridge (`bridged`), as the fire map says.
+- **Tracks**: 42 of the Milwaukee Road's, traced along the rows of cars that stand on them on the photograph. The two main tracks left the valley at the foot of the bluff, passed under the viaduct, crossed Clybourn and North 5th Streets on the level, ran through the train shed of the Union Depot, and
+  went south between the buildings over St. Paul and Plankinton Avenues to the swing bridge at the river's mouth; below the viaduct ten team tracks fan out, five house tracks run into the freight house on St. Paul Avenue, ten through tracks and the quay track under it. East of the viaduct the Reed Street yard: seven tracks
+  with driveways between, on two leads off the freight line. Until now the yards were filled by rule, 27 parallel tracks over three freight houses and St. Paul Avenue, and the main line was that of the station of 1965. Which switch joined which track is ASSUMED; the rows are the photograph's. The track beyond the train shed's walls is not seen: the
+  shed is a solid model, and the tracks end at its faces.
+  Cars stand on 37 of the tracks (`cars`; `src/freight_cuts.h`): the photograph shows the yard full; what is drawn is from a third of the 308 there is room for to all of them, another number each time.
+  The way to the depot has a level of its own (`rail`): it climbed from the valley (rails at 179.6 m) to Clybourn Street (182.4 m) in a trench where an expressway's ramps have been heaped up since; the scene cuts the ground to it.
+- **Streets**: West St. Paul Avenue bent up at North 8th Street and ran slantwise to North 6th and Clybourn Streets, at the viaduct's end; North 7th and 8th Streets ran down to it. Today's straight piece of it and West McAuley Place go.
+- **The ramp to Canal Street** (`data/kit/viaduct_ramp_canal_street.json`): a hairpin of steel and concrete against the viaduct's east side, on the fire map and the photograph. The walk and the parapet of the viaduct are open across its mouth (`VIADUCT_RAMP_A`). The viaduct of the scene stands about 2.8 m higher over Canal Street than the real one did
+  (9.8 m where its shadow and the fire map give 7.0); the ramp is built to the scene's.
+
+### South Milwaukee's works (`data/south_milwaukee_1951.json`)
+86.0 to 92.6 mi, 900 m to each side, on the photograph of 1951, that of 1956, the county's surface model of 2010 and the fire map of 1910: 108 blocks in 65 places (Filer & Stowell, the Solvay coke works, Vilter's south works, foundries on Holt and Dewey Places), good to 2 m, 3 to 4 m east of 1st Street at 91.1 to 91.6 mi; ten lie farther
+out than the scene goes. Six buildings of today go. Three trailer camps, one of them hard by the track at 86.3 mi, were drawn as 111 houses, because long mobile homes stand there in the same rows today: each is now a trailer of the time, 8 by 2.5 m (`camps`). The Allen-Bradley works, a landmark, stood on its own shadow and is moved 42 m east and 16 m south.
+Some sixty buildings that stand today were drawn far too low (Kroeger Bros.' store, 47 m from the track, at 5.5 m for 20.6): **Milwaukee County's larger buildings now stand at their measured height too** (`tools/roof_heights.py`: 3,597 of 200 m2 and more, the county's lidar of 2010), by the rule of Cook County's.
+
+### From Howard Street to Skokie (`data/howard_skokie_1950.json`)
+16.55 to 21.2 mi, on the photograph of 1938-39, a view of downtown Skokie of 1951, the map revised in 1953, the directories of 1950 and 1951 and the assessor's years: 62 buildings (Marsh, Woodall, Searle's first blocks, garages, flats) and 23 records of florists' glasshouses, drawn as the others are (`tools/farmsteads.py`). Nineteen of today go, the works
+of Powers Regulator (1951-52) and Coats & Clark (1952) among them. For 31 of the 62 it is ASSUMED that they stood in June 1950, and for all the glass; each entry says so. The gas works' tanks by the channel are not drawn (no ordinary building is round).

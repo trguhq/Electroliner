@@ -543,7 +543,7 @@ set.simulation = 시뮬레이션
 # How many of the other trains there are on Chicago's elevated railway.
 set.traffic = ‘L’ 열차 운행량
 # A switch under Simulation. On: the train's controller is worked point by point and its brake valve position by position, as its driver worked them, in place of the one lever.
-set.advanced = 고급 조작
+set.advanced = 사실적인 열차 조작
 # The three places of the slider. "Realistic": as many as in 1950.
 set.traffic_low = 적음
 set.traffic_medium = 중간

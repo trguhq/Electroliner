@@ -1,0 +1,553 @@
+{
+ "slug": "milwaukee_road_freight_house_7",
+ "class": "detailed",
+ "part_of": "milwaukee_road_freight_houses",
+ "name": "Milwaukee Road Freight House No. 7",
+ "name_today": "gone (1960s)",
+ "address": "south side of W St. Paul Avenue (then Fowler Street), from N 5th to N 3rd Street, Milwaukee",
+ "lat": 43.03447,
+ "lon": -87.915083,
+ "turn": 0,
+ "coord_basis": "Milwaukee County's air photograph of 1951, whose roofs lean by less than half a metre here",
+ "year": null,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 9,
+ "later": [
+  53217309,
+  405907248,
+  405907247,
+  552508078
+ ],
+ "colours": {
+  "brick": [
+   0.52,
+   0.45,
+   0.35
+  ],
+  "iron": [
+   0.54,
+   0.52,
+   0.48
+  ],
+  "trim": [
+   0.5,
+   0.47,
+   0.42
+  ],
+  "tar": [
+   0.29,
+   0.29,
+   0.29
+  ],
+  "tar2": [
+   0.35,
+   0.35,
+   0.34
+  ],
+  "white": [
+   0.82,
+   0.82,
+   0.79
+  ],
+  "planks": [
+   0.5,
+   0.46,
+   0.4
+  ]
+ },
+ "masses": [
+  {
+   "id": "street_half",
+   "rect": [
+    -100,
+    -7.5,
+    125.5,
+    0
+   ],
+   "y0": 0,
+   "y1": 5.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "low": "N",
+    "top": 9,
+    "over": 0,
+    "col": "tar"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.1,
+      "head": 4.1,
+      "row": [
+       {
+        "bays": 28,
+        "win": 1,
+        "w": 3.4
+       }
+      ]
+     }
+    ],
+    "W": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ],
+    "E": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ],
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_half_1",
+   "rect": [
+    -100,
+    0,
+    -10,
+    7.5
+   ],
+   "y0": 0,
+   "y1": 5.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 9,
+    "over": 0,
+    "col": "white"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.1,
+      "head": 4.1,
+      "row": [
+       {
+        "bays": 8,
+        "win": 1,
+        "w": 3.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_canopy_1",
+   "rect": [
+    -100,
+    7.4,
+    -10,
+    9.35
+   ],
+   "y0": 4.08,
+   "y1": 4.35,
+   "wall": "trim",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 5.52,
+    "over": 0,
+    "col": "white"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_half_2",
+   "rect": [
+    -10,
+    0,
+    94,
+    7.5
+   ],
+   "y0": 0,
+   "y1": 5.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 9,
+    "over": 0,
+    "col": "tar"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.1,
+      "head": 4.1,
+      "row": [
+       {
+        "bays": 9,
+        "win": 1,
+        "w": 3.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_canopy_2",
+   "rect": [
+    -10,
+    7.4,
+    94,
+    9.35
+   ],
+   "y0": 4.08,
+   "y1": 4.35,
+   "wall": "trim",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 5.52,
+    "over": 0,
+    "col": "tar"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_half_3",
+   "rect": [
+    94,
+    0,
+    120,
+    7.5
+   ],
+   "y0": 0,
+   "y1": 5.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 9,
+    "over": 0,
+    "col": "white"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.1,
+      "head": 4.1,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 3.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_canopy_3",
+   "rect": [
+    94,
+    7.4,
+    120,
+    9.35
+   ],
+   "y0": 4.08,
+   "y1": 4.35,
+   "wall": "trim",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 5.52,
+    "over": 0,
+    "col": "white"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_half_4",
+   "rect": [
+    120,
+    0,
+    125.5,
+    7.5
+   ],
+   "y0": 0,
+   "y1": 5.5,
+   "wall": "brick",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 9,
+    "over": 0,
+    "col": "tar"
+   },
+   "faces": {
+    "S": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "track_canopy_4",
+   "rect": [
+    120,
+    7.4,
+    125.5,
+    9.35
+   ],
+   "y0": 4.08,
+   "y1": 4.35,
+   "wall": "trim",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 5.52,
+    "over": 0,
+    "col": "tar"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "wagon_platform",
+   "rect": [
+    -126,
+    -7.4,
+    -100,
+    7.5
+   ],
+   "y0": 0,
+   "y1": 5.6,
+   "wall": "iron",
+   "roof": {
+    "kind": "flat",
+    "deck": 5.45,
+    "col": "tar2"
+   },
+   "faces": {
+    "N": [
+     {
+      "kind": "open",
+      "n": 1,
+      "h": 3.2,
+      "head": 3,
+      "back": 4,
+      "row": [
+       {
+        "bays": 4,
+        "win": 1,
+        "pier": 0.5
+       }
+      ]
+     },
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 2.3
+     }
+    ],
+    "S": [
+     {
+      "kind": "garage",
+      "n": 1,
+      "h": 5.4,
+      "sill": 1.1,
+      "head": 4.1,
+      "row": [
+       {
+        "bays": 2,
+        "win": 1,
+        "w": 3.2
+       }
+      ]
+     }
+    ],
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 5.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "wagon_canopy",
+   "rect": [
+    -126,
+    7.5,
+    -100,
+    9.35
+   ],
+   "y0": 4.05,
+   "y1": 4.3,
+   "wall": "trim",
+   "roof": {
+    "kind": "shed",
+    "low": "S",
+    "top": 5.3,
+    "over": 0,
+    "col": "tar2"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "street_canopy",
+   "rect": [
+    -47.5,
+    -10.2,
+    104.5,
+    -7.5
+   ],
+   "y0": 3.75,
+   "y1": 4.05,
+   "wall": "trim",
+   "roof": {
+    "kind": "shed",
+    "low": "N",
+    "top": 4.9,
+    "over": 0,
+    "col": "tar"
+   },
+   "faces": {
+    "*": [
+     {
+      "kind": "blank",
+      "n": 1,
+      "h": 0.3
+     }
+    ]
+   }
+  }
+ ],
+ "things": [
+  {
+   "k": "box",
+   "rect": [
+    -126,
+    7.5,
+    125.5,
+    9.85
+   ],
+   "y0": 0,
+   "y1": 1.1,
+   "col": "planks"
+  }
+ ],
+ "description": "The railroad's house for outgoing freight, 250 m long along St. Paul Avenue: brick, one floor, a low gabled roof carried out over the car platform on the south, a canopy on the street side where trucks stood backed up the whole length of it. Two stretches of the roof's track side had just been laid new, bright white.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County's air photograph of 1951: outline, ridge, the white stretches, both canopies, the gable's shadow)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (fire map of 1910: C.M. & St.P. R.R. Freight House No. 7, out freight, brick, one floor; the wagon platform at its west end, open to 10 ft and iron clad above, 18 ft)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/640 and /639 (Milwaukee Public Library, about 1960, from the south-west and the north-east: the track side and the street side)"
+ ],
+ "measured": [
+  "outline, ridge line, white stretches and canopies (1951, 0.5 m)",
+  "height: eaves 5.5 m, ridge 3.5 m over them by the shadow the west gable throws on the lower roof beside it"
+ ],
+ "estimated": [
+  "doors on the track side, one every 11 m (their pale jambs on the view of about 1960)"
+ ],
+ "assumed": [
+  "doors on the street side, one every 8 m: they lie in the canopy's shadow",
+  "the canopies' thickness and the slope of the street canopy"
+ ],
+ "since_1950": "the Intermodal Station of 1965 and all else on the ground",
+ "seen": "from the viaduct's north end and the terminal: the track side and the roof's south slope, 120 m off and beyond",
+ "special": [
+  "the house west of it (43.0345, -87.9176) and the two-storey office at its east end are drawn by the game already and left out here"
+ ]
+}

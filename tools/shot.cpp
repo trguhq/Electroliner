@@ -3387,21 +3387,51 @@ int main(int argc, char** argv) {
         for (int d = 1; d < 366; d += 7) { const Wind c = smoke_wind(0, 1950, d, 14 * 3600), w = smoke_wind(1, 1950, d, 14 * 3600); printf("day %3d  Chicago from %3.0f at %.1f m/s   Milwaukee from %3.0f at %.1f m/s\n", d, c.from, c.speed, w.from, w.speed); }
         return 0;
     }
-    if (getenv("SMOKECOST")) {       /* SMOKECOST=step: what the smoke costs a frame, from the track every so many metres and all round: the puffs drawn and the time they take to make, the dearest places first */
-        const double step = m_max(50, atof(getenv("SMOKECOST"))); struct Cost { double s, ms; int puffs, turn; }; static Cost top[8]; int nt = 0; double sum = 0, puffs = 0; long views = 0; int full = 0;
+    if (getenv("SMOKECOST")) {       /* SMOKECOST=step: what the smoke costs a frame, from the track every so many metres and all round: the puffs drawn and the time they take to make, the dearest places first (QUALITY=0..3) */
+        const double step = m_max(50, atof(getenv("SMOKECOST"))); struct Cost { double s, ms; int puffs, turn; }; static Cost top[8]; int nt = 0; double sum = 0, puffs = 0; long views = 0; int thin = 0;
         auto clock = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
-        static GpuVertex room[SMOKE_PUFFS * SMOKE_PUFF_V]; sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy())); s.camera = CAM_CAB; sim_step(0.001); sim_draw(W, H); const Quality& Q = quality();
+        const int ROOM = 40000; static GpuVertex room[ROOM * SMOKE_PUFF_V]; sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy())); s.camera = CAM_CAB; sim_step(0.001); sim_draw(W, H); const Quality& Q = quality();
         for (double at = 0; at < route_length(*s.world.route); at += step) {
             const Frame fr = route_frame(*s.world.route, at);
-            for (int turn = 0; turn < 8; turn++) {
-                const double a = turn * PI / 4; SmokeFrame f = {}; f.eye = fr.p + V3{0, 3.3, 0}; f.u = {0, 1, 0}; f.b = {-m_sin(a), 0, m_cos(a)}; f.r = {m_cos(a), 0, m_sin(a)}; f.tanH = 0.5; f.tanW = 0.5 * 16 / 9; f.light = s.light; f.lightDir = s.lightDir; f.wind = sim_wind(f.eye);
-                f.time = s.time; f.day = s.dayOfYear; f.weekday = 3; f.clock = s.clock; f.reach = Q.smokeReach; f.share = Q.smokeShare;
-                const double t0 = clock(); int n = 0; for (int k = 0; k < 3; k++) n = smoke_fill(f, s.skyPos, s.nsky, room); const double ms = (clock() - t0) / 3;
-                views++; sum += ms; puffs += n; full += n >= SMOKE_PUFFS; int j = nt < 8 ? nt++ : 8; while (j > 0 && top[j - 1].ms < ms) { if (j < 8) top[j] = top[j - 1]; j--; } if (j < 8) top[j] = {at, ms, n, turn * 45};
+            for (int turn = 0; turn < 12; turn++) {
+                const double a = turn * PI / 6; SmokeFrame f = {}; f.eye = fr.p + V3{0, 3.3, 0}; f.u = {0, 1, 0}; f.b = {-m_sin(a), 0, m_cos(a)}; f.r = {m_cos(a), 0, m_sin(a)}; f.tanH = 0.5; f.tanW = 0.5 * 16 / 9; f.light = s.light; f.lightDir = s.lightDir; f.wind = sim_wind(f.eye);
+                f.time = s.time; f.day = s.dayOfYear; f.weekday = 3; f.clock = s.clock; f.reach = Q.smokeReach; f.share = Q.smokeShare; f.most = 1 << 20;
+                const double t0 = clock(); int n = 0; for (int k = 0; k < 3; k++) n = smoke_fill(f, s.skyPos, s.nsky, room, ROOM, nullptr, nullptr); const double ms = (clock() - t0) / 3;
+                views++; sum += ms; puffs += n; thin += n > Q.smokePuffs * 0.6; int j = nt < 8 ? nt++ : 8; while (j > 0 && top[j - 1].puffs < n) { if (j < 8) top[j] = top[j - 1]; j--; } if (j < 8) top[j] = {at, ms, n, turn * 30};
             }
         }
-        printf("%ld views: %.2f ms and %.0f puffs on the average; %d views with all %d puffs in use\n", views, sum / views, puffs / views, full, SMOKE_PUFFS);
+        printf("%s: %ld views: %.2f ms and %.0f puffs on the average; in %d of them the far smoke is thinned (at most %d puffs)\n", Q.name, views, sum / views, puffs / views, thin, Q.smokePuffs);
         for (int k = 0; k < nt; k++) printf("  %.2f mi, looking %d: %d puffs, %.2f ms, %d triangles, %.0f kB\n", top[k].s / 1609.344, top[k].turn, top[k].puffs, top[k].ms, top[k].puffs * SMOKE_PUFF_I / 3, top[k].puffs * SMOKE_PUFF_V * sizeof(GpuVertex) / 1024.0);
+        return 0;
+    }
+    if (getenv("SMOKEEVEN")) {       /* SMOKEEVEN="from,to[,mph[,side,up]]": does any smoke go out or jump? The eye goes along the track from one mile to the other (so far to the side of it and so high over it), 30 frames a second, the
+                                        picture turned eight ways, and once more turning by 40 degrees a second. How much of the picture the smoke covers is worked out from the puffs that are given, on a grid of 32 by 18 rays, and every
+                                        change from one frame to the next of more than a hundredth of the picture is told; and so is every puff left out that a wider picture shows to be in it. OLD=1500: only so many, the farthest first (until 0.3.42) */
+        double from = 0, to = 1, mph = 60, side = 0, up = 3.3; sscanf(getenv("SMOKEEVEN"), "%lf,%lf,%lf,%lf,%lf", &from, &to, &mph, &side, &up); from *= 1609.344; to *= 1609.344; const double v = mph * 0.44704; const RouteData& rd = *s.world.route; const int old = getenv("OLD") ? atoi(getenv("OLD")) : 0;
+        const int ROOM = 40000, GX = 32, GY = 18; static GpuVertex room[ROOM * SMOKE_PUFF_V], wide[ROOM * SMOKE_PUFF_V]; static SmokeRun run[SMOKE_RUNS]; long frames = 0, lost = 0, jumps = 0, over = 0; double most = 0, worst = 0;
+        sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy())); s.camera = CAM_CAB; sim_step(0.001); sim_draw(W, H); const Quality& Q = quality();
+        for (int way = 0; way < 16; way++) {
+            const double T = (to - from) / v; int nr = 0; double was = 0;
+            for (long i = 0; i / 30.0 < T; i++, frames++) {
+                const double t = i / 30.0, a = (way & 7) * PI / 4 + (way >> 3) * t * 40 * PI / 180; const Frame fr = route_frame(rd, from + v * t); const V3 back = normalize(V3{-fr.t.x, 0, -fr.t.z});
+                SmokeFrame f = {}; f.eye = fr.p + fr.r * side + V3{0, up, 0}; f.u = {0, 1, 0}; f.b = normalize(V3{back.x * m_cos(a) - back.z * m_sin(a), 0, back.x * m_sin(a) + back.z * m_cos(a)}); f.r = cross(f.u, f.b); f.tanH = 0.5; f.tanW = 0.5 * 16 / 9; f.light = s.light; f.lightDir = s.lightDir; f.wind = sim_wind(f.eye);
+                f.time = 500 + t; f.day = s.dayOfYear; f.weekday = 3; f.clock = 10 * 3600; f.reach = Q.smokeReach; f.share = Q.smokeShare; f.most = Q.smokePuffs;
+                const int n = smoke_fill(f, s.skyPos, s.nsky, room, ROOM, run, &nr), cut = old && n > old ? old : n; const GpuVertex* const g0 = room + (ROOM - n) * SMOKE_PUFF_V; most = m_max(most, n); over += cut < n;
+                struct Disc { double x, y, r, a; }; auto disc = [&](const GpuVertex* g, Disc& d) { const V3 c = {g[0].p[0], g[0].p[1], g[0].p[2]}; const double deep = -dot(c, f.b), R = length(V3{g[9].p[0], g[9].p[1], g[9].p[2]} - c); d = {dot(c, f.r) / deep, dot(c, f.u) / deep, R / deep, g[0].c[3] / 255.0}; };
+                auto seen = [&](const Disc& d) { return m_abs(d.x) - d.r < f.tanW && m_abs(d.y) - d.r < f.tanH && d.a > 0.02; };
+                static double left[GY][GX]; for (int y = 0; y < GY; y++) for (int x = 0; x < GX; x++) left[y][x] = 1; long here = 0;
+                for (int p = 0; p < cut; p++) {
+                    Disc d; disc(g0 + p * SMOKE_PUFF_V, d); if (!seen(d)) continue;
+                    here++;
+                    for (int y = 0; y < GY; y++) for (int x = 0; x < GX; x++) { const double dx = ((x + 0.5) / GX * 2 - 1) * f.tanW - d.x, dy = ((y + 0.5) / GY * 2 - 1) * f.tanH - d.y, q = sqrt(dx * dx + dy * dy) / d.r; if (q < 1) left[y][x] *= 1 - d.a * (q < 0.55 ? 1 - 0.4 * q / 0.55 : 0.6 * (1 - q) / 0.45); }
+                }
+                double sum = 0; for (int y = 0; y < GY; y++) for (int x = 0; x < GX; x++) sum += 1 - left[y][x]; sum /= GX * GY;
+                if (i && fabs(sum - was) > 0.01) { worst = m_max(worst, fabs(sum - was)); if (jumps++ < 12) printf("  %.3f mi, way %d: smoke covers %.3f of the picture, a thirtieth of a second later %.3f (%d puffs)\n", (from + v * t) / 1609.344, way, was, sum, n); }
+                was = sum;
+                if (i % 6 == 0) { SmokeFrame g2 = f; g2.tanW *= 2.5; g2.tanH *= 2.5; const int nw = smoke_fill(g2, s.skyPos, s.nsky, wide, ROOM, nullptr, nullptr); long all = 0; Disc d; for (int p = 0; p < nw; p++) { disc(wide + (ROOM - nw + p) * SMOKE_PUFF_V, d); all += seen(d); } if (all > here) { if (lost++ < 6) printf("  %.3f mi, way %d: %ld of %ld puffs are left out\n", (from + v * t) / 1609.344, way, all - here, all); } }
+            }
+        }
+        printf("%ld frames: %ld jumps, the largest %.3f of the picture; in %ld of %ld looked at puffs were left out; at most %.0f puffs, over the old limit in %ld\n", frames, jumps, worst, lost, frames / 6, most, over);
         return 0;
     }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */

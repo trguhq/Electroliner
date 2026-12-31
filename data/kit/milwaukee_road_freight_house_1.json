@@ -1,0 +1,55 @@
+{
+ "slug": "milwaukee_road_freight_house_1",
+ "class": "detailed",
+ "part_of": "milwaukee_road_freight_houses",
+ "name": "Milwaukee Road Freight House No. 1",
+ "name_today": "gone (1960s: the main line's curve to the station of 1965 runs over its site)",
+ "address": "west of N Plankinton Avenue at the foot of N 2nd Street, Milwaukee",
+ "lat": 43.033554,
+ "lon": -87.913046,
+ "turn": -21.7,
+ "coord_basis": "Milwaukee County's air photograph of 1951, turned square to the building",
+ "year": null,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 10.6,
+ "later": [519835007],
+ "colours": {"brick": [0.5, 0.42, 0.33], "front": [0.6, 0.57, 0.51], "trim": [0.52, 0.49, 0.44], "tar": [0.29, 0.29, 0.29], "tar2": [0.37, 0.37, 0.36], "pale": [0.6, 0.59, 0.55], "planks": [0.5, 0.46, 0.4]},
+ "masses": [
+  {"id": "house", "rect": [-59.6, -28.5, 33, -11.3], "y0": 0, "y1": 6.5, "wall": "brick", "roof": {"kind": "gable", "ridge": "x", "top": 10.6, "over": 0.3, "col": "tar"}, "faces": {"N": [{"kind": "garage", "n": 1, "h": 6.4, "sill": 1.2, "head": 4.4, "row": [{"bays": 12, "win": 1, "w": 3.6}]}], "S": [{"kind": "garage", "n": 1, "h": 6.4, "sill": 1.2, "head": 4.4, "row": [{"bays": 10, "win": 1, "w": 3.6}]}], "*": [{"kind": "blank", "n": 1, "h": 6.4}]}},
+  {"id": "house_east", "rect": [32.9, -19.9, 49.5, -11.4], "y0": 0, "y1": 6.5, "wall": "brick", "roof": {"kind": "shed", "low": "S", "top": 10.55, "over": 0, "col": "tar"}, "faces": {"S": [{"kind": "garage", "n": 1, "h": 6.4, "sill": 1.2, "head": 4.4, "row": [{"bays": 2, "win": 1, "w": 3.6}]}], "*": [{"kind": "blank", "n": 1, "h": 6.4}]}},
+  {"id": "house_corner", "poly": [[33, -28.4], [49.4, -19.9], [33, -19.9]], "y0": 0, "y1": 8.4, "wall": "brick", "roof": {"kind": "flat", "deck": 8.35, "col": "tar"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 8.3}]}},
+  {"id": "office", "poly": [[49.5, -19.8], [56.5, -16.2], [56.5, -11.5], [49.5, -11.5]], "y0": 0, "y1": 7.8, "wall": "front", "roof": {"kind": "flat", "deck": 7.4, "col": "tar"}, "faces": {"0": [{"n": 2, "h": 3.7, "sill": 0.9, "head": 2.7, "glass": "office", "rec": 0.15, "row": [{"bays": 3, "win": 1, "w": 1}]}], "1": [{"n": 2, "h": 3.7, "sill": 0.9, "head": 2.7, "glass": "office", "rec": 0.15, "row": [{"bays": 2, "win": 1, "w": 1}]}], "2": [{"n": 2, "h": 3.7, "sill": 0.9, "head": 2.7, "glass": "office", "rec": 0.15, "row": [{"bays": 3, "win": 1, "w": 1}]}], "*": [{"kind": "blank", "n": 1, "h": 7.6}]}},
+  {"id": "annex", "rect": [-74.5, -28.4, -59.7, -12.2], "y0": 0, "y1": 6.4, "wall": "brick", "roof": {"kind": "flat", "deck": 6.2, "col": "pale"}, "faces": {"N": [{"kind": "garage", "n": 1, "h": 6.3, "sill": 1.2, "head": 4.4, "row": [{"bays": 2, "win": 1, "w": 3.6}]}], "S": [{"kind": "garage", "n": 1, "h": 6.3, "sill": 1.2, "head": 4.4, "row": [{"bays": 2, "win": 1, "w": 3.6}]}], "*": [{"kind": "blank", "n": 1, "h": 6.3}]}},
+  {"id": "annex_gable", "rect": [-74.5, -26.4, -73.9, -13.6], "y0": 6.3, "y1": 7.2, "wall": "brick", "roof": {"kind": "gable", "ridge": "x", "top": 8, "over": 0, "col": "pale"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 0.8}]}},
+  {"id": "annex_west", "poly": [[-74.6, -28.3], [-80, -26.9], [-83.8, -21], [-83.8, -12.3], [-74.6, -12.3]], "y0": 0, "y1": 5.9, "wall": "brick", "roof": {"kind": "flat", "deck": 5.7, "col": "pale"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.8}]}},
+  {"id": "truck_canopy", "rect": [-52, -31, 16, -28.5], "y0": 3.9, "y1": 4.15, "wall": "trim", "roof": {"kind": "shed", "low": "N", "top": 4.8, "over": 0, "col": "tar2"}, "faces": {}}
+ ],
+ "things": [
+  {"k": "box", "rect": [-59, -11.3, 48, -9.9], "y0": 0, "y1": 1.2, "col": "planks"}
+ ],
+ "description": "The railroad's house for incoming freight, the north one of three long sheds that stand slantwise at Plankinton Avenue: brick under a dark gabled roof, its east end cut off along the main line's curve, a lower wing with a pale flat roof at its west end, a canopy for trucks along the north side.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County's air photograph of 1951: outline, ridge, the west wing and the shadows on it)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (fire map of 1910: C.M. & St.P. R.R. Freight House No. 1, brick, its office in the cut-off east end)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/634, /639 and /640 (Milwaukee Public Library, July 1959 and about 1960: the north canopy and its trucks, the west wing's cut corners, the south side)"
+ ],
+ "measured": [
+  "outline, ridge, west wing (1951, 0.5 m)",
+  "the ridge 4.4 m over the wing's roof by the shadow the gable throws on it"
+ ],
+ "estimated": [
+  "eaves 6.5 m (between 4.3 and 6.9 m by two views of about 1960)"
+ ],
+ "assumed": [
+  "doors, one every 8 to 9 m",
+  "two floors in the office end",
+  "the curved head of the wing's west wall, read from its curved shadow, given as a low gable"
+ ],
+ "since_1950": "the two tracks of the main line's curve",
+ "seen": "from the viaduct's north end, 330 m off, behind the Soo Line's house",
+ "special": [
+  "NEEDS TWO TRACKS OUT: the game has today's main line, two tracks laid about 1965 for the new station, running through this building's north side, from 43.03361, -87.91412 (its west end) to 43.03341, -87.91246 (its east end). In 1950 the main line turned north to the Everett Street depot east of it. If those tracks stay, leave this file out",
+  "the cut-off north-east corner has a flat roof here; the real gable ran out over it"
+ ]
+}

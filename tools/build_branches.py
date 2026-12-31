@@ -133,6 +133,10 @@ ways = {}
 # Other railroads' tracks of 1950 that today's map has not, where they crossed the line (data/profile_1950.json, `railroads`: the Chicago & North
 # Western's Belt Line over our cutting in Milwaukee): each is a way like the map's own, and is laid, bridged and banked by the rules below.
 _gone = [{'type': 'way', 'id': -9500001 - i_, 'tags': {'railway': 'rail', 'name': r_['name']}, 'geometry': [{'lat': la_, 'lon': lo_} for la_, lo_ in r_['pts']]} for i_, r_ in enumerate(profile_1950.load().get('railroads', []))]
+# (and those of the districts gone over on the photographs: the Milwaukee Road's yards and its way to the Union Depot beside and under the Sixth Street viaduct,
+# Milwaukee; tools/districts_1950.py, data/valley_1951.json. Today's ways that were not there, or only in part, go with them)
+import districts_1950
+_dis_way, _dis_tracks = districts_1950.tracks_in_1950(ROOT); _gone += _dis_tracks
 for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([] if os.environ.get('NO_EV') or os.environ.get('NO_EV_OSM') else [os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', 'evanston', 'api', '*.json')))]) + [None]:
     for e in (_gone if fn is None else json.load(open(os.path.join(ROOT, fn)))['elements']):
         t = e.get('tags', {})
@@ -141,6 +145,8 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         # them: the Illinois Central's yard that lay there in the open is laid as it was, tools/ic_yard.py, below.)
         if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or t.get('tunnel') not in (None, 'no') or len(e.get('geometry', [])) < 2: continue
         if t.get('service') in ('parking_aisle',) or 'highway' in t: continue
+        e = _dis_way(e)
+        if e is None: continue
         # "Skokie Swift" is today's name for our own line from Howard to Dempster Street: its two tracks
         # are ours, and its crossovers and spread tracks at the Dempster terminal are of 1964 and after
         # (drawn, they were a switch off our track at 21.65 mi leading nowhere).
@@ -1016,6 +1022,16 @@ if _yp:
         r_[1] = np.where(ym_, lvl_ * (1 - w0_) + r_[1] * w0_, r_[1])
         r_[3] = np.where(ym_, 1.0, r_[3])
     print('yard track levelled: %.1f km' % (len(_yp) * PITCH / 1000))
+# A track of a district that has a level of its own (tools/districts_1950.py: the Milwaukee Road's way to its Union Depot, which climbed from the valley to Clybourn
+# Street in a trench where an expressway's ramps have been heaped up since): that level, whatever lies there today. The ground is cut to it when the world is built.
+for _nm, _q, _yq, _sq, _s0q in districts_1950.levels(ROOT, proj):
+    _t = cKDTree(_q); _n = 0
+    for r_ in runs:
+        d_, j_ = _t.query(r_[0]); on_ = d_ < 1.0
+        if on_.sum() < 3: continue
+        u_ = np.where(on_, np.clip((_sq[j_] - _s0q) / 40.0 + (_s0q <= 0), 0, 1), 0.0); u_ = u_ * u_ * (3 - 2 * u_)      # (from the map's own way on to it over 40 m)
+        r_[1] = np.asarray(r_[1], float) * (1 - u_) + _yq[j_] * u_; r_[3] = np.maximum(np.asarray(r_[3], float), u_); r_[2] = np.where(u_ > 0, np.asarray(r_[2]) & ~3, r_[2]); _n += int((u_ > 0).sum())
+    print('a level of its own: %s, %d points, rails %.1f to %.1f' % (_nm, _n, _yq.min(), _yq.max()))
 # Stray pieces: a short length of track that touches nothing else is a scrap of the map, not a railway
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_point(pt, 4.0))

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=bbf8a97c"></script>
+<script src="lang/languages.js?v=0ce850ff"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -38,7 +38,7 @@
   body.adv #lever u { display: none; } body.adv #bars { display: grid; grid-template-columns: auto minmax(56px, 1fr); column-gap: 8px; align-items: center; margin: 4px 0 2px; }
   /* (under each bar, with the advanced controls, the handle's places, each between two marks, and a bright mark where the handle stands: the controller's points under the first, the brake valve's positions with their letters under the second: electroliner.js, QUADS) */
   .quad { grid-column: 1 / -1; position: relative; height: 18px; margin: 2px 0 3px; } .quad i { position: absolute; left: 0; right: 0; top: 2px; height: 3px; background: #2b3035; border-radius: 2px; }
-  .quad u { position: absolute; top: 0; height: 7px; width: 1px; margin-left: -0.5px; background: #6f7880; } #tquad { height: 8px; margin: 1px 0 4px; }
+  .quad u { position: absolute; top: 0; height: 7px; width: 1px; margin-left: -0.5px; background: #6f7880; } #tquad { height: 8px; margin: 1px 0 4px; } .quad u.run { top: -2px; height: 12px; background: #c3cbd2; }
   .quad span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 10px; line-height: 10px; letter-spacing: .03em; color: #7f8890; white-space: nowrap; } .quad span.on { color: #e8ecef; }
   .quad b { position: absolute; top: -1px; height: 9px; width: 3px; margin-left: -1.5px; border-radius: 1.5px; background: #e8ecef; } .quad b.auto { background: #d8a13a; } .quad b.em { background: #ff5a3c; }
   body.adv #lever, body.adv #brake2 { margin: 5px 0; } #bars .lab { font-size: 12px; line-height: 1; color: #9aa3ab; white-space: nowrap; } #bars .lab.trip { color: #f08a6a; }

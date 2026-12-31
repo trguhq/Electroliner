@@ -200,6 +200,11 @@ def cuts(root=ROOT):
             if c.get('end', 'far') == 'far': p = p[::-1]                       # from its bumping post back towards its switch
             off = float(c.get('offset', 3.0)); a, _ = D.at_along(p, off); b, _ = D.at_along(p, off + 40.0)
             rows.append((a, b, c['cars'], int(c.get('nmin', 0)), int(c.get('nmax', 0)), '%s, %s' % (os.path.basename(place['_file'])[:-5], c['track'])))
+    import districts_1950                                                      # ... and the rows of cars in the yards of the districts traced on the photographs (data/valley_1951.json)
+    for t in districts_1950.load(root)['tracks']:
+        for c in t.get('cars', []):
+            p = np.array([L.proj(a, b) for a, b in t['pts']], float); a, _ = D.at_along(p, c['at']); b, _ = D.at_along(p, c['at'] + 40.0 * c['way'])
+            rows.append((a, b, c['cars'], c['n'][0], c['n'][1], '%s, %s' % (os.path.basename(t['file'])[:-5], t['name'])))
     return rows
 
 def write_cuts(root=ROOT):

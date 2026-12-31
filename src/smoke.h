@@ -30,7 +30,14 @@ struct SmokeFrame {
     const float* light; V3 lightDir;                      // as gfx_begin has them (sun, sky, ground), and where the sun or the moon is
     Wind wind; double time; int day, weekday; double clock;
     double reach, share;                                  // no stack farther than this; how finely it is drawn, 1 the most
+    int most;                                             // about so many puffs at the most: past six tenths of them the farther smoke is drawn coarser and coarser
 };
-const int SMOKE_PUFFS = 1500, SMOKE_PUFF_V = 17, SMOKE_PUFF_I = 72;      // at most so many puffs, each of so many corners and indices
-void smoke_indices(u32* idx);                             // SMOKE_PUFFS * SMOKE_PUFF_I of them: always the same
-int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out);      // the puffs in the picture, the farthest first, their corners from the eye; how many
+const int SMOKE_PUFF_V = 17, SMOKE_PUFF_I = 72;           // the corners and the indices of a puff
+void smoke_indices(u32* idx, int puffs);                  // puffs * SMOKE_PUFF_I of them: always the same
+struct SmokeRun { double near; int stack, first, count; };      // one plume in the picture: how near it comes to the eye, its stack (smoke_stack), its puffs' places in the row
+const int SMOKE_RUNS = 320;                               // (as many as there can be stacks)
+// The puffs in the picture, their corners from the eye. The nearest stack's are made first, so that nothing far off can ever take their room (the owner, 31 December 2026:
+// "draw nearer more important than farther"; until then the farthest came first, and with 1,500 puffs in the picture the nearest smoke went out). They are set at the END of
+// `out`, which has room for `room` of them, the farthest plume before the nearer and each from its far end to its near one: drawn in their order they lie over one another
+// rightly. What is given back is how many there are: if that is more than `room`, the farthest were left out; make more room and ask again. `runs`: the plumes, the farthest first.
+int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out, int room, SmokeRun* runs, int* nruns);

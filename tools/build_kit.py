@@ -30,8 +30,8 @@ def record(d):
     x = [s.world(*p) for m in s.masses for p in m['pts']]; big = max(s.masses, key=lambda m: m['area'] * (m['y1'] - m['y0']))
     # ("part_of": a part of another landmark, a church's parish house, which has no name board and no bells of its own; "station": one of the
     # line's, whose board is the station's; "bells": a tower with bells in it, how high they hang; "later": today's buildings beside it that were not there in
-    # 1950, by their numbers on the map, which tools/build_scene.py leaves out)
-    r = {k: d[k] for k in ('name', 'name_today', 'address', 'lat', 'lon', 'coord_basis', 'year', 'demolished', 'description', 'sources', 'part_of', 'station', 'bells', 'later') if k in d}
+    # 1950, by their numbers on the map, which tools/build_scene.py leaves out; "track_clear_m": one that truly stood nearer than 3.6 m to a track's middle, how near)
+    r = {k: d[k] for k in ('name', 'name_today', 'address', 'lat', 'lon', 'coord_basis', 'year', 'demolished', 'description', 'sources', 'part_of', 'station', 'bells', 'later', 'track_clear_m') if k in d}
     r['own_file'] = True
     r.update({'rank': int(d.get('rank', 1)), 'made_by': d.get('made_by', 'A'), 'height_m': d.get('height_m') or round(s.top(), 1), 'top_m': round(s.top(), 1), 'floors': d.get('storeys'), 'storeys': d.get('storeys'),
               'plan': {'ew_m': round(max(p[0] for p in x) - min(p[0] for p in x), 1), 'ns_m': round(max(p[1] for p in x) - min(p[1] for p in x), 1), 'shape': d['class'], 'note': 'data/kit/%s.json' % d['slug']},

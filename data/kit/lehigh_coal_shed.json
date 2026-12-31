@@ -1,0 +1,65 @@
+{
+ "slug": "lehigh_coal_shed",
+ "class": "detailed",
+ "name": "Lehigh Valley Coal Shed",
+ "name_today": "gone (by the 1970s)",
+ "address": "south of W Canal Street at about N 11th Street, Milwaukee",
+ "lat": 43.029328,
+ "lon": -87.924451,
+ "turn": 0,
+ "coord_basis": "Milwaukee County's air photographs of 1951 and 1956; in 1951 the roofs lean 0.36 m west and 0.45 m north for each metre of height here, taken out height by height",
+ "year": null,
+ "demolished": null,
+ "storeys": 1,
+ "height_m": 20.5,
+ "later": [],
+ "colours": {"iron": [0.46, 0.45, 0.43], "rust": [0.39, 0.34, 0.3], "band": [0.74, 0.73, 0.69], "light": [0.76, 0.76, 0.73], "roof": [0.38, 0.38, 0.37], "roof2": [0.41, 0.41, 0.4], "steel": [0.33, 0.31, 0.29]},
+ "masses": [
+  {"id": "west_slope", "rect": [-34, -63.3, -26.2, 60], "y0": 0, "y1": 5.2, "wall": "iron", "roof": {"kind": "shed", "low": "W", "top": 11.8, "over": 0, "col": "roof"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.1}]}},
+  {"id": "west_middle", "rect": [-26.3, -63.3, -2, 60], "y0": 0, "y1": 11.8, "wall": "iron", "roof": {"kind": "shed", "low": "W", "top": 14.5, "over": 0, "col": "roof"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 11.6}]}},
+  {"id": "east_middle", "rect": [-2.1, -63.3, 20.2, 60], "y0": 0, "y1": 11.8, "wall": "iron", "roof": {"kind": "shed", "low": "E", "top": 14.5, "over": 0, "col": "roof"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 11.6}]}},
+  {"id": "east_slope", "rect": [20.1, -63.3, 33.4, 37.4], "y0": 0, "y1": 5.2, "wall": "band", "roof": {"kind": "shed", "low": "E", "top": 11.8, "over": 0, "col": "roof2"}, "faces": {"E": [{"kind": "garage", "n": 1, "h": 5.1, "sill": 0, "head": 4.3, "row": [{"wall": 27.9}, {"bays": 1, "bay": 4, "win": 1, "w": 3.8}, {"wall": 39.5}, {"bays": 1, "bay": 4, "win": 1, "w": 3.8}, {"wall": 25.3}]}], "*": [{"kind": "blank", "n": 1, "h": 5.1}]}},
+  {"id": "east_slope_south", "rect": [20.1, 37.35, 31.6, 60], "y0": 0, "y1": 6.1, "wall": "iron", "roof": {"kind": "shed", "low": "E", "top": 11.8, "over": 0, "col": "roof2"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 5.8}]}},
+  {"id": "light", "rect": [-4, -57.8, 1, 53.7], "y0": 14, "y1": 16.6, "wall": "light", "roof": {"kind": "flat", "deck": 16.55, "col": "light"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 2.5}]}},
+  {"id": "screen_tower", "rect": [24.7, 59, 46, 68.5], "y0": 0, "y1": 20.5, "wall": "rust", "roof": {"kind": "flat", "deck": 20.3, "col": "roof"}, "faces": {"E": [{"kind": "open", "n": 1, "h": 5.2, "head": 4.8, "back": 3, "row": [{"bays": 2, "win": 1, "pier": 0.8}]}, {"kind": "blank", "n": 1, "h": 6}, {"n": 2, "h": 4.4, "sill": 1.4, "head": 2.9, "glass": "loft", "rec": 0.1, "row": [{"bays": 2, "win": 2, "w": 1, "gap": 0.3}]}], "S": [{"kind": "blank", "n": 1, "h": 11.2}, {"n": 2, "h": 4.4, "sill": 1.4, "head": 2.9, "glass": "loft", "rec": 0.1, "row": [{"bays": 4, "win": 1, "w": 1.1}]}], "*": [{"kind": "blank", "n": 1, "h": 20}]}},
+  {"id": "pocket", "rect": [31.7, 37.5, 43.3, 59.1], "y0": 0, "y1": 11.7, "wall": "rust", "roof": {"kind": "shed", "low": "N", "top": 18.3, "over": 0, "col": "roof"}, "faces": {"E": [{"kind": "open", "n": 1, "h": 5.2, "head": 4.8, "back": 3, "row": [{"bays": 4, "win": 1, "pier": 0.8}]}, {"kind": "blank", "n": 1, "h": 6.2}], "*": [{"kind": "blank", "n": 1, "h": 11}]}},
+  {"id": "loading_gallery", "rect": [43.3, 40.5, 47, 71], "y0": 9.6, "y1": 12.4, "wall": "rust", "roof": {"kind": "flat", "deck": 12.35, "col": "band"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 2.7}]}},
+  {"id": "south_lean_to", "rect": [-18, 60, 23, 64], "y0": 0, "y1": 2.6, "wall": "iron", "roof": {"kind": "shed", "low": "S", "top": 4.2, "over": 0, "col": "roof2"}, "faces": {"*": [{"kind": "blank", "n": 1, "h": 2.5}]}}
+ ],
+ "things": [
+  {"k": "box", "rect": [46.45, 40.7, 46.8, 41.05], "y0": 0, "y1": 9.6, "col": "steel"},
+  {"k": "box", "rect": [46.45, 48.2, 46.8, 48.55], "y0": 0, "y1": 9.6, "col": "steel"},
+  {"k": "box", "rect": [46.45, 55.7, 46.8, 56.05], "y0": 0, "y1": 9.6, "col": "steel"},
+  {"k": "box", "rect": [46.45, 63.2, 46.8, 63.55], "y0": 0, "y1": 9.6, "col": "steel"},
+  {"k": "box", "rect": [46.45, 70.5, 46.8, 70.85], "y0": 0, "y1": 9.6, "col": "steel"},
+  {"k": "box", "rect": [44.4, 47, 45.8, 48.4], "y0": 12.3, "y1": 13.6, "col": "rust"}
+ ],
+ "description": "The Lehigh Valley Coal Company's shed: one low hill of grey corrugated iron, 123 m long and 67 m wide, its roof bent twice to each side over the coal, a long pale light on its ridge and a pale wall hardly higher than a railroad car toward the slip. The coal was screened in the dark tower at its south-east corner and loaded into cars below.",
+ "sources": [
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951 (Milwaukee County's air photograph of 1951: every outline, the bends of the roof, the ridge light, the pocket's shadow on the roof)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956 (1956: the shed's section, drawn on the ground by its north end's shadow; the pocket and the tower again)",
+  "https://content.mpl.org/digital/collection/MilwWaterwa/id/832 (Milwaukee Public Library, 1950s or about 1960, from the east, the train's side: the roof's bend, the pale light along the ridge, the pale wall with two dark doors, the dark pocket at the south end)",
+  "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910 (fire map of 1910: LEHIGH VALLEY COAL CO. CANAL ST. YARD, coal shed, steel frame covered with corrugated iron, 42 ft high; coal pocket 40 ft; coal screen)"
+ ],
+ "measured": [
+  "outline 67 by 123 m (1951 and 1956, 1 to 2 m)",
+  "eaves 5.2 m (the east wall leans into view in 1951; the shadow of 1956), ridge 14.5 m (that shadow gives 14 to 15, the map 12.8, the view from the east 15.5)",
+  "pocket 11.7 m at its north end, screen tower 20.5 m (shadows of 1951 and 1956, the wall that shows)",
+  "the ridge light's length and width"
+ ],
+ "estimated": [
+  "the bends of the roof at 11.8 m, the light's top at 16.6 m",
+  "the pocket's roof rising to the tower"
+ ],
+ "assumed": [
+  "windows of the tower and the drives under the pocket",
+  "the loading gallery on posts, 12.4 m high",
+  "the lean-to on the south side"
+ ],
+ "since_1950": "everything on the ground",
+ "seen": "from the whole viaduct, 480 m off across the coal yards: the pale east wall, the dark roof and the light over it, the tower at the left end",
+ "special": [
+  "replaces Nos. 23 and 24 of missing.json, whose single heights (11 and 10 m) do not hold for the roof's bends and the tower",
+  "the two travelling bridges east of the slip are a file of their own, lehigh_coal_bridges"
+ ]
+}

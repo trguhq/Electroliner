@@ -302,7 +302,7 @@ window.ElWords = {
   "set.names_water": "水域",
   "set.simulation": "模擬",
   "set.traffic": "「L」列車密度",
-  "set.advanced": "進階操縱",
+  "set.advanced": "擬真列車操縱",
   "set.traffic_low": "低",
   "set.traffic_medium": "中",
   "set.traffic_real": "真實",

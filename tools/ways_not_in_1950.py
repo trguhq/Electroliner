@@ -46,3 +46,6 @@ NOT_BRIDGES_IN_1950 = {38134558}
 if _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'found_1950.json')):
     _F = _D('found_1950.json'); WAYS_NOT_IN_1950 |= set(_F.get('ways_out', [])); NOT_BRIDGES_IN_1950 |= set(_F.get('not_bridges', []))
     PART_IN_1950.update({w[0]: (w[1], w[2], w[3]) for w in _F.get('parts', [])})
+# ... and those of the districts gone over building by building (tools/districts_1950.py)
+import districts_1950 as _dis
+PART_IN_1950.update({w['way']: (w['keep'][0], w['keep'][1], w['of']) for w in _dis.load(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))['streets_part']})

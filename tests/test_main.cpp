@@ -944,16 +944,16 @@ static void test_smoke() {
     CHECK(kinds[SMOKE_WORKS] >= 10 && kinds[SMOKE_POWER] >= 5, "the works and the power houses smoke"); if (best < 0) return;
     int of, kind; V3 mouth; double r; smoke_stack(best, &of, &mouth, &r, &kind);
     static V3 place[SKYLINE_MAX]; for (int i = 0; i < SKYLINE_MAX; i++) place[i] = V3{1e6 + i * 1e4, 0, 0}; place[of] = V3{0, 0, 0};
-    static GpuVertex out[SMOKE_PUFFS * SMOKE_PUFF_V]; const float light[9] = {1, 1, 1, 0.4f, 0.4f, 0.4f, 0.2f, 0.2f, 0.2f};
+    const int ROOM = 1500; static GpuVertex row[ROOM * SMOKE_PUFF_V]; const float light[9] = {1, 1, 1, 0.4f, 0.4f, 0.4f, 0.2f, 0.2f, 0.2f};
     auto middle = [&](double t, double reach, int hour, V3* c, double* far) {
         SmokeFrame f; f.wind = smoke_wind(0, 1950, 14, hour * 3600.0); const V3 side = {-f.wind.to.z, 0, f.wind.to.x}; f.eye = side * 900.0 + V3{0, mouth.y, 0}; f.b = side; f.u = V3{0, 1, 0}; f.r = cross(f.u, f.b); f.tanW = 2; f.tanH = 1.2;
-        f.light = light; f.lightDir = V3{0, 1, 0}; f.time = t; f.day = 14; f.weekday = 3; f.clock = hour * 3600.0; f.reach = reach; f.share = 1;
-        const int n = smoke_fill(f, place, SKYLINE_MAX, out); V3 m = {0, 0, 0}; *far = 0;
+        f.light = light; f.lightDir = V3{0, 1, 0}; f.time = t; f.day = 14; f.weekday = 3; f.clock = hour * 3600.0; f.reach = reach; f.share = 1; f.most = 1 << 20;
+        const int n = smoke_fill(f, place, SKYLINE_MAX, row, ROOM, nullptr, nullptr); const GpuVertex* out = row + (ROOM - n) * SMOKE_PUFF_V; V3 m = {0, 0, 0}; *far = 0;
         for (int i = 0; i < n * SMOKE_PUFF_V; i++) { const V3 p = V3{out[i].p[0], out[i].p[1], out[i].p[2]} + f.eye - mouth; m = m + p * (1.0 / (n * SMOKE_PUFF_V)); *far = m_max(*far, length(p)); }
         *c = m; return n;
     };
     V3 a, b, c; double fa, fb; const Wind w = smoke_wind(0, 1950, 14, 36000); const int n = middle(1000, 4000, 10, &a, &fa), n2 = middle(1000 + 1.0 / 60, 4000, 10, &b, &fb);
-    CHECK(n > 10 && n <= SMOKE_PUFFS && dot(a, w.to) > 20 && fabs(dot(a, V3{-w.to.z, 0, w.to.x})) < 0.5 * dot(a, w.to) && a.y > 0, "a works' plume of %d puffs lies downwind of its stack and over it (%.0f m along the wind, %.0f up)", n, dot(a, w.to), a.y);
+    CHECK(n > 10 && n < ROOM && dot(a, w.to) > 20 && fabs(dot(a, V3{-w.to.z, 0, w.to.x})) < 0.5 * dot(a, w.to) && a.y > 0, "a works' plume of %d puffs lies downwind of its stack and over it (%.0f m along the wind, %.0f up)", n, dot(a, w.to), a.y);
     CHECK(fa < 1500 && abs(n2 - n) <= 1 && length(b - a) < 0.6, "it keeps within bounds (%.0f m) and goes on evenly from one frame to the next (%.2f m, %d puffs and %d)", fa, length(b - a), n, n2);
     CHECK(middle(1000, 500, 10, &c, &fb) == 0, "none is made for a stack out of reach");
 }
@@ -1227,6 +1227,8 @@ static void test_controls() {
         for (int i = 0; i < cs.handle; i++) { control_notch(c, -1); control_notch_let_go(c); } control_step(c, 0, 0, em, 1.0 / 60);
         CHECK(control_circuit(k, 1) == CTL_SERIES && control_circuit(k, P) == (cs.tap ? CTL_FIELD_TAP : CTL_PARALLEL) && !control_running(k, 1), "%s: the first point is in series with resistance, the last %s", names[k], cs.tap ? "the field tap" : "full parallel");
     }
+    CHECK(control_running_places(CTL_ELECTROLINER) == (1 << 10 | 1 << 18) && control_running_places(CTL_COACH) == (1 << 5 | 1 << 10 | 1 << 11) && control_running_places(CTL_CTA) == (1 << 2 | 1 << 3),
+          "the places that may be run on: the Electroliner's 10th and 18th, the coaches' 5th, 10th and 11th, the 4000s' series and parallel");
     CHECK(control_points(CTL_ELECTROLINER) == 18 && control_points(CTL_COACH) == 11 && control_points(CTL_CTA) == 12, "the Electroliner's controller has 18 points, the coaches' 11, the 4000s' group 12 steps (%d, %d, %d)", control_points(CTL_ELECTROLINER), control_points(CTL_COACH), control_points(CTL_CTA));
     // in the simulator: the keys, the display's figures, and the lever as it was when the switch is off
     sim_init(); Sim& s = sim_get();

@@ -1,0 +1,533 @@
+{
+ "slug": "vautravers_building",
+ "class": "detailed",
+ "name": "Vautravers Building",
+ "name_today": "Vautravers Building",
+ "address": "947-949 W. Newport Avenue",
+ "lat": 41.944306,
+ "lon": -87.653754,
+ "turn": 1.4,
+ "track_clear_m": 2.6,
+ "coord_basis": "air photographs and lidar surface of 2014-2018 (its old place, before the move of 2021), set 7.9 m west: see special; today's outline: OpenStreetMap way 210331419",
+ "year": 1894,
+ "demolished": null,
+ "storeys": 3,
+ "height_m": 13.45,
+ "colours": {
+  "stone": [0.505, 0.47, 0.405],
+  "trim": [0.555, 0.52, 0.45],
+  "common": [0.465, 0.39, 0.3],
+  "copper": [0.235, 0.4, 0.33],
+  "panel": [0.185, 0.31, 0.26],
+  "porch": [0.33, 0.365, 0.37],
+  "coping": [0.36, 0.32, 0.27],
+  "tar": [0.13, 0.13, 0.13],
+  "iron": [0.2, 0.21, 0.21]
+ },
+ "masses": [
+  {
+   "id": "house",
+   "poly": [[-10.6, -7.4], [2.0, -7.4], [10.75, 7.5], [2.5, 7.5], [2.5, 6.05], [-9.6, 6.05], [-9.6, -2.27], [-10.6, -3.3]],
+   "y0": 0,
+   "y1": 11.7,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 11.55, "col": "tar"},
+   "faces": {
+    "0": [
+     {
+      "n": 1,
+      "h": 1.4,
+      "row": [
+       {"wall": 1.825},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.85},
+       {"wall": 3.98},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.85},
+       {"wall": 0.7},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.85},
+       {"wall": 1.19},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.85},
+       {"wall": 1.105}
+      ],
+      "sill": 0.12,
+      "head": 0.78,
+      "rec": 0.2,
+      "glass": "dark",
+      "wall": "stone",
+      "out": 0.1,
+      "course": {"h": 0.12, "out": 0.17, "col": "trim"}
+     },
+     {
+      "n": 1,
+      "h": 3.52,
+      "row": [
+       {"wall": 1.76},
+       {"bays": 1, "bay": 1.02, "win": 1, "w": 0.92},
+       {"wall": 3.84},
+       {"bays": 1, "bay": 1.1, "win": 1, "w": 1.0},
+       {"wall": 0.55},
+       {"bays": 1, "bay": 1.1, "win": 1, "w": 1.0},
+       {"wall": 1.105},
+       {"bays": 1, "bay": 1.05, "win": 1, "w": 0.95},
+       {"wall": 1.075}
+      ],
+      "sill": 0.23,
+      "head": 2.32,
+      "rec": 0.25,
+      "glass": "flat",
+      "wall": "stone",
+      "course": {"h": 0.14, "out": 0.09, "col": "trim"}
+     },
+     {
+      "n": 2,
+      "h": 3.36,
+      "row": [{"wall": 3.845}, {"bays": 1, "bay": 1.05, "win": 1, "w": 0.95}, {"wall": 5.58}, {"bays": 1, "bay": 1.05, "win": 1, "w": 0.95}, {"wall": 1.075}],
+      "sill": 0.06,
+      "head": 2.14,
+      "rec": 0.25,
+      "glass": "flat",
+      "wall": "stone",
+      "course": {"h": 0.6, "out": 0.42, "col": "copper"}
+     }
+    ],
+    "1": [
+     {
+      "n": 1,
+      "h": 1.1,
+      "row": [
+       {"wall": 7.825},
+       {"bays": 1, "bay": 0.95, "win": 1, "w": 0.85},
+       {"wall": 1.855},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.9},
+       {"wall": 0.63},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.9},
+       {"wall": 1.48},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.9},
+       {"wall": 1.539}
+      ],
+      "sill": 0.1,
+      "head": 0.75,
+      "arch": "segment",
+      "rec": 0.12,
+      "glass": "dark",
+      "wall": "common"
+     },
+     {
+      "n": 1,
+      "h": 3.47,
+      "row": [
+       {"wall": 3.42},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 1.96},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92},
+       {"wall": 3.19},
+       {"bays": 1, "bay": 1.1, "win": 1, "w": 0.98},
+       {"wall": 0.57},
+       {"bays": 1, "bay": 1.1, "win": 1, "w": 0.98},
+       {"wall": 1.36},
+       {"bays": 1, "bay": 1.0, "win": 1, "w": 0.93},
+       {"wall": 1.579}
+      ],
+      "sill": 0.5,
+      "head": 2.58,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "flat",
+      "wall": "common"
+     },
+     {
+      "n": 2,
+      "h": 3.47,
+      "row": [{"wall": 3.42}, {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92}, {"wall": 1.96}, {"bays": 1, "bay": 1.0, "win": 1, "w": 0.92}, {"wall": 9.899}],
+      "sill": 0.5,
+      "head": 2.58,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "flat",
+      "wall": "common"
+     }
+    ],
+    "2": [{"kind": "blank", "n": 1, "h": 1.1}],
+    "3": [
+     {"kind": "blank", "n": 1, "h": 1.1},
+     {"n": 3, "h": 3.47, "row": [{"wall": 0.12}, {"bays": 1, "bay": 0.8, "win": 1, "w": 0.72}, {"wall": 0.53}], "sill": 0.5, "head": 2.58, "arch": "segment", "rec": 0.18, "glass": "flat", "wall": "common"}
+    ],
+    "4": [
+     {"kind": "blank", "n": 1, "h": 1.1},
+     {
+      "n": 3,
+      "h": 3.47,
+      "row": [{"wall": 4.25}, {"bays": 1, "bay": 1.5, "win": 2, "w": 0.62, "gap": 0.14}, {"wall": 4.55}, {"bays": 1, "bay": 1.5, "win": 2, "w": 0.62, "gap": 0.14}, {"wall": 0.3}],
+      "sill": 0.5,
+      "head": 2.58,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "flat",
+      "wall": "common"
+     }
+    ],
+    "5": [
+     {
+      "n": 1,
+      "h": 1.1,
+      "row": [{"wall": 0.82}, {"bays": 1, "bay": 1.3, "win": 1, "w": 1.2}, {"wall": 1.6}, {"bays": 1, "bay": 0.8, "win": 1, "w": 0.7}, {"wall": 1.28}, {"bays": 1, "bay": 0.8, "win": 1, "w": 0.7}, {"wall": 1.72}],
+      "sill": 0.15,
+      "head": 0.72,
+      "arch": "segment",
+      "rec": 0.12,
+      "glass": "dark",
+      "wall": "common"
+     },
+     {
+      "n": 3,
+      "h": 3.47,
+      "row": [{"wall": 0.645}, {"bays": 1, "bay": 1.65, "win": 2, "w": 0.72, "gap": 0.14}, {"wall": 1.425}, {"bays": 1, "bay": 0.8, "win": 1, "w": 0.7}, {"wall": 1.28}, {"bays": 1, "bay": 0.8, "win": 1, "w": 0.73}, {"wall": 1.72}],
+      "sill": 0.5,
+      "head": 2.58,
+      "arch": "segment",
+      "rec": 0.18,
+      "glass": "flat",
+      "wall": "common"
+     }
+    ],
+    "6": [{"kind": "blank", "n": 1, "h": 1.1}],
+    "7": [{"kind": "blank", "n": 1, "h": 1.1}]
+   }
+  },
+  {
+   "id": "parapet",
+   "poly": [[-9.54, 6.0], [-9.54, -2.3], [-10.54, -3.33], [-10.54, -7.34], [1.95, -7.34], [10.64, 7.44], [2.56, 7.44], [2.56, 7.1], [10.05, 7.1], [1.75, -6.98], [-10.18, -6.98], [-10.18, -3.5], [-9.18, -2.47], [-9.18, 6.0]],
+   "y0": 11.7,
+   "y1": 12.5,
+   "wall": "common",
+   "roof": {"kind": "flat", "deck": 12.5, "col": "coping"},
+   "cornice": {"h": 0.1, "out": 0.06, "col": "copper", "faces": ["3"]},
+   "faces": {"3": [{"kind": "blank", "n": 1, "h": 0.8, "wall": "stone"}], "*": [{"kind": "blank", "n": 1, "h": 0.8}]}
+  },
+  {
+   "id": "corner_bay",
+   "poly": [[0.5, -7.35], [0.9, -8.45], [3.25, -7.15], [2.9, -5.85], [1.4, -5.85]],
+   "y0": 4.0,
+   "y1": 12.45,
+   "wall": "copper",
+   "roof": {"kind": "flat", "deck": 12.35, "col": "copper"},
+   "cornice": {"h": 0.14, "out": 0.1, "col": "copper"},
+   "faces": {
+    "0": [
+     {"kind": "blank", "n": 1, "h": 0.92, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.33,
+      "row": [{"wall": 0.13}, {"bays": 1, "bay": 0.91, "win": 1, "w": 0.55}, {"wall": 0.13}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "1": [
+     {"kind": "blank", "n": 1, "h": 0.92, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.33,
+      "row": [{"wall": 0.438}, {"bays": 1, "bay": 1.81, "win": 1, "w": 1.45}, {"wall": 0.438}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "2": [
+     {"kind": "blank", "n": 1, "h": 0.92, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.33,
+      "row": [{"wall": 0.193}, {"bays": 1, "bay": 0.96, "win": 1, "w": 0.6}, {"wall": 0.193}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 0.9}]
+   }
+  },
+  {
+   "id": "front_bay",
+   "poly": [[-7.9, -7.35], [-6.86, -8.4], [-5.1, -8.4], [-4.15, -7.35]],
+   "y0": 4.05,
+   "y1": 11.55,
+   "wall": "copper",
+   "roof": {"kind": "flat", "deck": 11.5, "col": "copper"},
+   "faces": {
+    "0": [
+     {"kind": "blank", "n": 1, "h": 0.87, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.33,
+      "row": [{"wall": 0.084}, {"bays": 1, "bay": 1.31, "win": 1, "w": 0.95}, {"wall": 0.084}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "1": [
+     {"kind": "blank", "n": 1, "h": 0.87, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.33,
+      "row": [{"wall": 0.1}, {"bays": 1, "bay": 1.56, "win": 1, "w": 1.2}, {"wall": 0.1}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "2": [
+     {"kind": "blank", "n": 1, "h": 0.87, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.33,
+      "row": [{"wall": 0.053}, {"bays": 1, "bay": 1.31, "win": 1, "w": 0.95}, {"wall": 0.053}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 0.87}]
+   }
+  },
+  {
+   "id": "east_bay",
+   "poly": [[3.719, -4.375], [5.105, -4.087], [5.915, -2.707], [5.491, -1.356]],
+   "y0": 4.0,
+   "y1": 11.2,
+   "wall": "copper",
+   "roof": {"kind": "flat", "deck": 11.15, "col": "copper"},
+   "faces": {
+    "0": [
+     {"kind": "blank", "n": 1, "h": 0.94, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.13,
+      "row": [{"wall": 0.038}, {"bays": 1, "bay": 1.34, "win": 1, "w": 0.98}, {"wall": 0.038}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "1": [
+     {"kind": "blank", "n": 1, "h": 0.94, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.13,
+      "row": [{"wall": 0.07}, {"bays": 1, "bay": 1.46, "win": 1, "w": 1.1}, {"wall": 0.07}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "2": [
+     {"kind": "blank", "n": 1, "h": 0.94, "wall": "panel", "course": {"h": 0.1, "out": 0.08, "col": "copper"}},
+     {
+      "n": 2,
+      "h": 3.13,
+      "row": [{"wall": 0.038}, {"bays": 1, "bay": 1.34, "win": 1, "w": 0.98}, {"wall": 0.038}],
+      "sill": 0.08,
+      "head": 2.14,
+      "rec": 0.12,
+      "glass": "flat",
+      "wall": "copper",
+      "span": "panel",
+      "course": {"h": 0.55, "out": 0.32, "col": "copper"},
+      "piers": {"out": 0.07, "w": 0.16, "col": "copper"}
+     }
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 0.9}]
+   }
+  },
+  {
+   "id": "turret",
+   "poly": [[-10.15, -7.35], [-10.53, -7.73], [-11.14, -7.07], [-10.55, -6.5], [-9.4, -5.9]],
+   "y0": 7.6,
+   "y1": 11.55,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 11.5, "col": "copper"},
+   "faces": {
+    "1": [
+     {"kind": "blank", "n": 1, "h": 0.24, "wall": "trim", "course": {"h": 0.14, "out": 0.08, "col": "trim"}},
+     {"kind": "blank", "n": 1, "h": 0.56, "course": {"h": 0.12, "out": 0.07, "col": "trim"}},
+     {"n": 1, "h": 1.45, "row": [{"wall": 0.249}, {"bays": 1, "bay": 0.4, "win": 1, "w": 0.28}, {"wall": 0.249}], "sill": 0.08, "head": 1.28, "rec": 0.15, "glass": "dark", "wall": "stone"},
+     {
+      "n": 1,
+      "h": 1.7,
+      "row": [{"wall": 0.249}, {"bays": 1, "bay": 0.4, "win": 1, "w": 0.28}, {"wall": 0.249}],
+      "sill": 0.1,
+      "head": 0.68,
+      "rec": 0.15,
+      "glass": "dark",
+      "wall": "stone",
+      "course": {"h": 0.52, "out": 0.26, "col": "copper"}
+     }
+    ],
+    "0": [
+     {"kind": "blank", "n": 1, "h": 0.24, "wall": "trim", "course": {"h": 0.14, "out": 0.08, "col": "trim"}},
+     {"kind": "blank", "n": 1, "h": 0.56, "course": {"h": 0.12, "out": 0.07, "col": "trim"}},
+     {"kind": "blank", "n": 1, "h": 3.15, "course": {"h": 0.52, "out": 0.26, "col": "copper"}}
+    ],
+    "2": [
+     {"kind": "blank", "n": 1, "h": 0.24, "wall": "trim", "course": {"h": 0.14, "out": 0.08, "col": "trim"}},
+     {"kind": "blank", "n": 1, "h": 0.56, "course": {"h": 0.12, "out": 0.07, "col": "trim"}},
+     {"kind": "blank", "n": 1, "h": 3.15, "course": {"h": 0.52, "out": 0.26, "col": "copper"}}
+    ],
+    "*": [{"kind": "blank", "n": 1, "h": 0.3}]
+   }
+  },
+  {
+   "id": "turret_head",
+   "poly": [[-10.08, -7.2], [-10.48, -7.6], [-11.02, -7.02], [-10.18, -6.12], [-9.55, -6.65]],
+   "y0": 11.5,
+   "y1": 12.95,
+   "wall": "stone",
+   "roof": {"kind": "flat", "deck": 12.9, "col": "tar"},
+   "cornice": {"h": 0.25, "out": 0.05, "col": "tar"},
+   "faces": {"*": [{"kind": "blank", "n": 1, "h": 1.2}]}
+  },
+  {
+   "id": "entrance",
+   "rect": [-3.8, -7.75, -0.9, -7.34],
+   "y0": 0,
+   "y1": 4.4,
+   "wall": "trim",
+   "roof": {"kind": "flat", "deck": 4.38, "col": "trim"},
+   "faces": {
+    "N": [{"kind": "blank", "n": 1, "h": 3.84, "course": {"h": 0.1, "out": 0.05, "col": "trim"}}, {"kind": "blank", "n": 1, "h": 0.56, "course": {"h": 0.24, "out": 0.12, "col": "trim"}}],
+    "*": [{"kind": "blank", "n": 1, "h": 3.84}, {"kind": "blank", "n": 1, "h": 0.56, "course": {"h": 0.24, "out": 0.12, "col": "trim"}}]
+   }
+  },
+  {
+   "id": "back_porch",
+   "rect": [-3.5, 6.0, 0.6, 7.45],
+   "y0": 0,
+   "y1": 11.45,
+   "wall": "porch",
+   "roof": {"kind": "flat", "deck": 11.4, "col": "tar"},
+   "faces": {
+    "S": [
+     {"kind": "blank", "n": 1, "h": 0.9},
+     {"n": 3, "h": 3.42, "row": [{"bays": 2, "win": 2, "w": 0.62, "gap": 0.1}], "sill": 1.05, "head": 2.45, "rec": 0.08, "glass": "flat", "wall": "porch", "course": {"h": 0.14, "out": 0.05, "col": "porch"}}
+    ],
+    "W": [
+     {"kind": "blank", "n": 1, "h": 0.9},
+     {"n": 3, "h": 3.42, "row": [{"bays": 1, "win": 2, "w": 0.62, "gap": 0.1}], "sill": 1.05, "head": 2.45, "rec": 0.08, "glass": "flat", "wall": "porch", "course": {"h": 0.14, "out": 0.05, "col": "porch"}}
+    ],
+    "E": [{"kind": "blank", "n": 1, "h": 0.9}],
+    "N": [{"kind": "blank", "n": 1, "h": 0.9}]
+   }
+  }
+ ],
+ "things": [
+  {"k": "panel", "on": ["house", "0"], "s0": 9.9, "s1": 12.15, "y0": 8.16, "y1": 8.3, "out": 0.09, "col": "trim"},
+  {"k": "panel", "on": ["house", "0"], "s0": 1.5, "s1": 6.15, "y0": 8.16, "y1": 8.3, "out": 0.09, "col": "trim"},
+  {"k": "panel", "on": ["house", "7"], "s0": 0, "s1": 0.45, "y0": 0, "y1": 11.7, "out": 0.05, "col": "stone"},
+  {"k": "panel", "on": ["house", "1"], "s0": 16.529, "s1": 17.279, "y0": 0, "y1": 4.0, "out": 0.05, "col": "stone"},
+  {"k": "panel", "on": ["house", "0"], "s0": 1.62, "s1": 1.78, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 2.14, "s1": 2.3, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 2.66, "s1": 2.82, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 3.18, "s1": 3.34, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 3.7, "s1": 3.86, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 4.22, "s1": 4.38, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 4.74, "s1": 4.9, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 5.26, "s1": 5.42, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 10.17, "s1": 10.33, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 10.69, "s1": 10.85, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 11.21, "s1": 11.37, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "0"], "s0": 11.73, "s1": 11.89, "y0": 10.88, "y1": 11.08, "out": 0.3, "col": "copper"},
+  {"k": "panel", "on": ["house", "1"], "s0": 14.4, "s1": 16.0, "y0": 11.05, "y1": 11.6, "out": 0.35, "col": "copper"},
+  {"k": "rail", "on": ["front_bay", "0"], "s0": 0.05, "s1": 1.428, "y": 11.55, "h": 0.32, "col": "copper"},
+  {"k": "rail", "on": ["front_bay", "1"], "s0": 0.05, "s1": 1.71, "y": 11.55, "h": 0.32, "col": "copper"},
+  {"k": "rail", "on": ["front_bay", "2"], "s0": 0.05, "s1": 1.366, "y": 11.55, "h": 0.32, "col": "copper"},
+  {"k": "finial", "x": -6.86, "z": -8.38, "y": 11.55, "h": 0.55, "col": "copper"},
+  {"k": "finial", "x": -5.1, "z": -8.38, "y": 11.55, "h": 0.55, "col": "copper"},
+  {"k": "box", "rect": [-6.4, -7.3, -5.1, -6.65], "y0": 11.7, "y1": 12.95, "col": "stone"},
+  {"k": "box", "rect": [-6.5, -7.4, -5.0, -6.55], "y0": 12.95, "y1": 13.1, "col": "copper"},
+  {"k": "pediment", "on": ["turret", "1"], "s0": -0.27, "s1": 1.169, "y": 11.55, "h": 0.64, "out": 0.3, "col": "copper"},
+  {"k": "box", "rect": [-10.96, -7.6, -10.25, -6.85], "y0": 7.25, "y1": 7.6, "col": "trim"},
+  {"k": "box", "rect": [-10.8, -7.5, -10.3, -7.0], "y0": 6.9, "y1": 7.25, "col": "trim"},
+  {"k": "pediment", "on": ["entrance", "N"], "s0": -0.12, "s1": 3.02, "y": 4.4, "h": 0.5, "out": 0.12, "col": "trim"},
+  {"k": "arch", "on": ["entrance", "N"], "s": 1.45, "w": 1.76, "y0": 0.66, "y1": 3.38, "form": "round", "deep": 0.5, "col": "trim", "fill": "door"},
+  {"k": "sign", "text": "VAUTRAVERS", "on": ["entrance", "N"], "s": 1.45, "y": 3.92, "h": 0.24, "w": 1.6, "col": [0.27, 0.24, 0.2], "form": "wall", "lit": "no"},
+  {"k": "panel", "on": ["entrance", "N"], "s0": -0.03, "s1": 0.55, "y0": 0, "y1": 1.62, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["entrance", "N"], "s0": -0.01, "s1": 0.53, "y0": 2.06, "y1": 2.28, "out": 0.09, "col": "trim"},
+  {"k": "panel", "on": ["entrance", "N"], "s0": 2.35, "s1": 2.93, "y0": 0, "y1": 1.62, "out": 0.12, "col": "stone"},
+  {"k": "panel", "on": ["entrance", "N"], "s0": 2.37, "s1": 2.91, "y0": 2.06, "y1": 2.28, "out": 0.09, "col": "trim"},
+  {"k": "box", "rect": [-3.3, -8.65, -1.4, -7.76], "y0": 0, "y1": 0.2, "col": "trim"},
+  {"k": "box", "rect": [-3.2, -8.38, -1.5, -7.76], "y0": 0.2, "y1": 0.42, "col": "trim"},
+  {"k": "box", "rect": [-3.1, -8.1, -1.6, -7.76], "y0": 0.42, "y1": 0.65, "col": "trim"},
+  {"k": "stack", "x": 2.989, "z": -4.491, "y0": 12.4, "y1": 13.45, "d0": 0.75, "d1": 0.72, "col": "common", "square": true, "smoke": "none"},
+  {"k": "box", "rect": [-3.7, -2.0, -2.5, 0.4], "y0": 11.55, "y1": 12.2, "col": "iron"}
+ ],
+ "description": "Greystone flat building of 1894 by Frommann & Jebsen, three storeys on a raised basement, on a plan cut off slantwise by the 'L', whose four tracks were bent round it in 1900 because its owners would not sell: grey limestone front with bays of green copper, an arched doorway lettered VAUTRAVERS and a little turret set cornerwise on the west corner; common brick, windows under low arches and one more copper bay on the slanted side by the trains.",
+ "sources": [
+  "https://www.flickr.com/photos/saumacus/3258034703 , https://www.flickr.com/photos/genial23/43151306495 , https://www.flickr.com/photos/86125374@N00/50185604538 (the front and the slanted east side, on its old place)",
+  "https://www.flickr.com/photos/mss2400/51291684423 and .../51290758637 (west side and back, 2021); https://www.flickr.com/photos/zol87/54144551451 and .../54144880649 (front and west side)",
+  "https://en.wikipedia.org/wiki/Vautravers_Building (1894; the tracks curved round it; moved in 2021)",
+  "https://www.preservationchicago.org/?p=235 (Frommann & Jebsen; moved 29 feet)",
+  "Cook County air photographs of 1938-39 and 2005-2018 and lidar surface of 2018 (Illinois State Geological Survey)"
+ ],
+ "measured": [
+  "plan: 12.6 m front, 21.35 m wide at the back, 14.9 m deep, the slanted side 17.3 m (air photograph of 2014, checked by six photographs with cameras solved together, within about 0.15 m)",
+  "storeys 3.4 to 3.5 m, sills 1.6, 5.0 and 8.4 to 8.5 m, cornice 11.6, parapet 12.5, turret 12.95, chimney 13.45 m over the walk (the same photographs; lidar 12.7 to 13.1 m at the front)",
+  "every window of the front, the slanted side, the west side and the back, the four copper bays and the entrance: counted and placed on photographs"
+ ],
+ "estimated": ["the slanted side's copper bay stands 1.0 m out (one photograph)", "colours: the photographs, darker for the soot of 1950"],
+ "assumed": [
+  "the closed wooden porch at the back: a porch stood there in 1938 (air photograph), its windows are by rule",
+  "a narrow window in the east side of the corner bay, like the one in its west side",
+  "the slanted side's copper bay with whole windows (one is closed with boards today)",
+  "a skylight where the photograph of 1938 shows a dark spot on the roof"
+ ],
+ "since_1950": "the roof deck with its stair house; and the house itself was moved 29 feet west in 2021, when the tracks were made straight",
+ "later": [],
+ "seen": "the slanted brick side with its copper bay and the copper corner, 3 to 8 m from the nearest track, and the front from the north; the back and the west side over the low stores from the south",
+ "special": [
+  "PLACE: the game's four tracks run straight here, as they do since 2021, and pass through the true ground plan (its south-east corner lies at x 21.7 m from 41.94429, -87.65379, the westernmost track at 16.4). The house is therefore set 7.9 m west of its place of 1950, nearly where it stands since its move; its street front keeps its line",
+  "its south-east corner stands 2.6 m from the middle of the nearest track (track_clear_m), about as near as in 1950",
+  "the back porch is only 1.45 m deep here (some 4.5 m on the photograph of 1938): behind it stands the store building at 3413-3421 N. Clark Street, which keeps its place"
+ ]
+}
