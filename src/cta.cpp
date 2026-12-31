@@ -18,7 +18,7 @@
 #include "train.h"
 // (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line. 7 and 8 are those of a line that
 // leaves the main line short of Howard (the Ravenswood's), which has the main line's own up to there only.
-int cta_col(const CtaPathPt& a) { return LINE <= LINE_EVANSTON ? (a.col < 5 ? a.col : LINE == LINE_EVANSTON ? a.col - 5 : -1) : a.col < 5 ? (line_on_main(a.s) ? a.col : -1) : a.col - 7; }
+int cta_col(const CtaPathPt& a) { return LINE <= LINE_EVANSTON ? (a.col < 5 ? a.col : LINE == LINE_EVANSTON && a.col < 7 ? a.col - 5 : -1) : a.col < 5 ? (line_on_main(a.s) ? a.col : -1) : a.col - 7; }
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
 const double FLOOR = 1.02, BELT = 1.92, HEAD = 2.97, EAVE = 3.17, CROWN = 3.74;
@@ -733,7 +733,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
     // 108 s and the Ravenswood's and Lake Street's every four minutes, all onto the same Loop tracks: they stood nose to
     // tail, took the whole pool of trains, and left none for the North-South line. ASSUMED interval, chosen so they move.
     if (every < 200) every = 200;
-    if (line_own_course(P.name) && line_cta_cars(true)) cars = line_cta_cars(rush_hours(clock, weekday));      // (the line's own service: as its record has them)
+    if (const int own = line_course_cars(P.name, rush_hours(clock, weekday))) cars = own;      // (the service of a line that has a record of it, seen from any line)
     cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
     double len = cars * (CAR_L + CAR_GAP);
     again = 20;                                                        // (if it cannot start now)

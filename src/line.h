@@ -72,6 +72,7 @@ const SceneData& line_through_scene();
 bool line_own_course(const char* name);     // is a course of the computer's trains (src/cta.h) the CTA's service on the line in use
 const char* line_course();                  // ... its name ("": the line has none of its own)
 int line_cta_cars(bool rush);               // how many cars its trains have (0: as elsewhere, by the hour)
+int line_course_cars(const char* name, bool rush);      // ... and how many a course of that name has, whatever line is driven: the Ravenswood's as its record has them (0: as the course's own table)
 double line_split();                        // where the line leaves the main line (beyond its end on the main line itself)
 extern double LINE_GROUND;                  // from where the track may lie on the ground, with streets across it on the level: before it the 'L' stands on its structure or its fill
 bool line_third_rail(double s);             // is a train at s taking power from a third rail (else from the trolley wire)
