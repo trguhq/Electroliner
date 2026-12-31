@@ -482,19 +482,20 @@ static bool spot_png(const char* path, int W, int H) {
     printf("%s: %ld pixels where two faces lie on one another\n", path, n);
     return png_write(path, px.data(), W, H);
 }
+// LAKEFRONT=0: without the lakefront (src/gen/lakefront.cpp), and the far lake under the ground's disc as it was until 0.3.49: to compare.
 // EXTRA=<file>: buildings, streets and trees read from a plain text file and drawn as the city beyond the two bends of the 'L' is (src/far_city.h), in place of its table, wherever they stand: to look at a list
 // of buildings before the scene is built with it. A line each: B type storeys material confidence year seed sources n x z x z ... (as SceneBuilding has them, src/scene.h); R kind flags width n x z ...;
 // T x z size seed; the ground's level is the table's, or the file's: G x0 z0 step nx nz and the levels, in decimetres. EXTRA=none: the scene without it.
 static bool extra_read(const char* path) {
-    if (!strcmp(path, "none")) { FAR_CITY = nullptr; return true; }
+    if (!strcmp(path, "none")) { FAR_CITY[0] = nullptr; return true; }
     FILE* f = fopen(path, "r"); if (!f) { printf("EXTRA: no file %s\n", path); return false; }
     static std::vector<SceneBuilding> B, B1; static std::vector<SceneRoad> R, R1; static std::vector<SceneTree> T, T1; static std::vector<float> bp, rp; static std::vector<short> lev; static std::vector<FarCell> cells; static FarCity C;
-    if (FAR_CITY) C.ground = FAR_CITY->ground;
+    C.ground = FAR_BENDS.ground; C.seen = FAR_BENDS.seen; C.about = FAR_BENDS.about; C.plain = FAR_BENDS.plain; C.sides = FAR_BENDS.sides;
     char k; while (fscanf(f, " %c", &k) == 1) {
         if (k == 'B') { int a[8]; for (int& v : a) if (fscanf(f, "%d", &v) != 1) return false; SceneBuilding b = {(int)bp.size() / 2, a[7], (unsigned char)a[0], (unsigned char)a[1], (unsigned char)a[2], (unsigned char)a[3], (unsigned short)a[4], (unsigned short)a[5], (unsigned short)a[6]}; for (int i = 0; i < 2 * a[7]; i++) { float v; if (fscanf(f, "%f", &v) != 1) return false; bp.push_back(v); } B.push_back(b); }
         else if (k == 'R') { int kd, fl, n; float w; if (fscanf(f, "%d%d%f%d", &kd, &fl, &w, &n) != 4) return false; SceneRoad r = {(int)rp.size() / 2, n, w, (unsigned char)kd, (unsigned char)fl}; for (int i = 0; i < 2 * n; i++) { float v; if (fscanf(f, "%f", &v) != 1) return false; rp.push_back(v); } R.push_back(r); }
         else if (k == 'T') { float x, z; int h, sd; if (fscanf(f, "%f%f%d%d", &x, &z, &h, &sd) != 4) return false; T.push_back(SceneTree{x, z, (unsigned char)h, (unsigned char)sd}); }
-        else if (k == 'G') { double x, z, st; int nx, nz; if (fscanf(f, "%lf%lf%lf%d%d", &x, &z, &st, &nx, &nz) != 5) return false; for (int i = 0; i < nx * nz; i++) { int v; if (fscanf(f, "%d", &v) != 1) return false; lev.push_back((short)v); } C.ground = FarGround{x, z, st, nx, nz, lev.data()}; }
+        else if (k == 'G') { double x, z, st; int nx, nz; if (fscanf(f, "%lf%lf%lf%d%d", &x, &z, &st, &nx, &nz) != 5) return false; for (int i = 0; i < nx * nz; i++) { int v; if (fscanf(f, "%d", &v) != 1) return false; lev.push_back((short)v); } C.ground = FarGround{x, z, st, nx, nz, lev.data(), nullptr, false}; }
     }
     fclose(f);
     const RouteData& rd = line_route(); const double side = TILE_CELLS * rd.gstep; struct Key { int j, i, q, n; bool operator<(const Key& o) const { return j != o.j ? j < o.j : i != o.i ? i < o.i : q != o.q ? q < o.q : n < o.n; } };
@@ -505,7 +506,7 @@ static bool extra_read(const char* path) {
     auto cell = [&](const Key& q) -> FarCell& { auto it = M.find({q.j, q.i}); if (it == M.end()) { FarCell c = {}; c.ti = q.i; c.tj = q.j; c.bld = c.road = c.tree = -1; it = M.insert({{q.j, q.i}, c}).first; } return it->second; };
     for (const Key& q : kb) { FarCell& c = cell(q); if (c.bld < 0) c.bld = (int)B1.size(); c.nb[q.q]++; B1.push_back(B[q.n]); } for (const Key& q : kr) { FarCell& c = cell(q); if (c.road < 0) c.road = (int)R1.size(); c.nroad++; R1.push_back(R[q.n]); } for (const Key& q : kt) { FarCell& c = cell(q); if (c.tree < 0) c.tree = (int)T1.size(); c.ntree++; T1.push_back(T[q.n]); }
     for (auto& m : M) { FarCell c = m.second; c.bld = c.bld < 0 ? 0 : c.bld; c.road = c.road < 0 ? 0 : c.road; c.tree = c.tree < 0 ? 0 : c.tree; cells.push_back(c); }
-    C.ncells = (int)cells.size(); C.cells = cells.data(); C.blds = B1.data(); C.bpts = bp.data(); C.roads = R1.data(); C.rpts = rp.data(); C.trees = T1.data(); FAR_CITY = &C;
+    C.ncells = (int)cells.size(); C.cells = cells.data(); C.blds = B1.data(); C.bpts = bp.data(); C.roads = R1.data(); C.rpts = rp.data(); C.trees = T1.data(); FAR_CITY[0] = &C;
     printf("EXTRA: %d buildings, %d pieces of street, %d trees in %d tiles\n", (int)B1.size(), (int)R1.size(), (int)T1.size(), C.ncells); return true;
 }
 static int spots_doy() { return getenv("SPOTS_DOY") ? atoi(getenv("SPOTS_DOY")) : 157; }
@@ -532,6 +533,16 @@ int main(int argc, char** argv) {
       if (getenv("KITCLEAR")) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) { double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; if (skyline_in_kit(p[i * 2], p[i * 2 + 1]) >= 0) return true; }
           for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
           return skyline_in_kit(x, z) >= 0; }; }
+    { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { FAR_CITY[1] = nullptr; FAR_LAKE_UP = -4.0; } }
+    { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);      // (a building of the scene that stands where one of the lakefront's does is left out, as the scene builder does from its next run on: tools/lakefront.py, over)
+      if (FAR_CITY[1] && !WORLD_BUILDING_OUT) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) {
+          if (p >= LAKEFRONT.bpts && p < LAKEFRONT.bpts + 100000) return false;
+          double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; } if (x < 3500 || x > 5400 || z < 11900 || z > 14700) return false;
+          if (x > 4640 && x < 4814 && z > 14388 && z < 14446) return true;      // (not_there)
+          for (int c = 0; c < LAKEFRONT.ncells; c++) { const FarCell& C = LAKEFRONT.cells[c]; for (int k = C.bld; k < C.bld + C.nb[0] + C.nb[1] + C.nb[2] + C.nb[3]; k++) { const SceneBuilding& B = LAKEFRONT.blds[k]; const float* q = LAKEFRONT.bpts + B.first * 2; bool in = false;
+              for (int i = 0, j = B.n - 1; i < B.n; j = i++) if ((q[i * 2 + 1] > z) != (q[j * 2 + 1] > z) && x < q[i * 2] + (z - q[i * 2 + 1]) * (q[j * 2] - q[i * 2]) / (q[j * 2 + 1] - q[i * 2 + 1])) in = !in;
+              if (in) return true; } }
+          return false; }; }
     if (getenv("EXTRA") && !extra_read(getenv("EXTRA"))) return 1;      // (above: a list of buildings to look at before the scene is built with it)
     sim_init();
     Sim& s = sim_get();

@@ -119,7 +119,7 @@ struct Sim {
     Mesh trafficLamp[3]; float* signalY;   // a street signal's lit lamp (green, amber, red), and the ground at each signal post (lazily)
     double southEnd;                // North Shore trains go no further south than this (the front, southbound): Roosevelt Road
     TrainMeshes meshes;
-    Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
+    Mesh farGround, farLake, nearLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;
     bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
     Mesh skyClose[SKYLINE_MAX]; double skyR[SKYLINE_MAX];      // a building of the kit (src/kit.h) in its finest form, held only while the eye is right beside it (sim.cpp, kit_update); how far its plan reaches from its middle

@@ -264,15 +264,29 @@ int subway_node(const RouteData& rd, double x, double z, int stored) {
     return c < stored ? c : stored;
 }
 
-bool far_ground_at(double x, double z, double& level) {
-    if (!FAR_CITY || FAR_CITY->ground.nx < 2) return false;
-    const FarGround& G = FAR_CITY->ground; const double fx = (x - G.x0) / G.step, fz = (z - G.z0) / G.step;
-    if (fx < 0 || fz < 0 || fx > G.nx - 1 || fz > G.nz - 1) return false;
-    const int i = fx > G.nx - 1.001 ? G.nx - 2 : (int)fx, j = fz > G.nz - 1.001 ? G.nz - 2 : (int)fz; const double u = fx - i, v = fz - j; const short* q = G.level + j * G.nx + i;
-    level = ((q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[G.nx] * (1 - u) + q[G.nx + 1] * u) * v) * 0.1;
-    return true;
+const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_BENDS, &LAKEFRONT};
+bool far_ground_at(double x, double z, double& level, bool over) {
+    for (const FarCity* c : FAR_CITY) {
+        if (!c || c->ground.nx < 2 || (over && !c->ground.over)) continue;
+        const FarGround& G = c->ground; double fx = (x - G.x0) / G.step; const double fz = (z - G.z0) / G.step; if (G.over && fx > G.nx - 1) fx = G.nx - 1;
+        if (fx < 0 || fz < 0 || fx > G.nx - 1 || fz > G.nz - 1) continue;
+        const int i = fx > G.nx - 1.001 ? G.nx - 2 : (int)fx, j = fz > G.nz - 1.001 ? G.nz - 2 : (int)fz; const double u = fx - i, v = fz - j; const short* q = G.level + j * G.nx + i;
+        if (G.over && !(q[0] && q[1] && q[G.nx] && q[G.nx + 1])) { const short n = q[(u >= 0.5) + (v >= 0.5) * G.nx]; if (!n || !over) continue; level = n * 0.1; return true; }      // (at the net's rim: a node's own level, or the route's)
+        level = ((q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[G.nx] * (1 - u) + q[G.nx + 1] * u) * v) * 0.1;
+        return true;
+    }
+    return false;
 }
-int far_ground_node(const RouteData& rd, double x, double z, int stored) { double y; return far_ground_at(x, z, y) ? (int)m_floor((y - rd.gbase) * 10 + 0.5) : stored; }
+int far_ground_node(const RouteData& rd, double x, double z, int stored, bool over) { double y; return far_ground_at(x, z, y, over) ? (int)m_floor((y - rd.gbase) * 10 + 0.5) : stored; }
+bool far_ground_own(double x, double z) { double y; return x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2] && far_ground_at(x, z, y, true); }
+int far_cover(double x, double z) {
+    for (const FarCity* c : FAR_CITY) {
+        if (!c || !c->ground.cover) continue;
+        const FarGround& G = c->ground; const int i = (int)m_floor((x - G.x0) / G.step + 0.5), j = (int)m_floor((z - G.z0) / G.step + 0.5);
+        if (i >= 0 && j >= 0 && i < G.nx && j < G.nz) return G.cover[j * G.nx + i];
+    }
+    return 0;
+}
 
 double grid_height(const RouteData& rd, double x, double z) {
     double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
