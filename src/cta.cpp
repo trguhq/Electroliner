@@ -16,8 +16,9 @@
 #include "limits.h"
 #include "lettering.h"
 #include "train.h"
-// (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line.
-int cta_col(const CtaPathPt& a) { return a.col < 5 ? a.col : LINE == LINE_EVANSTON ? a.col - 5 : -1; }
+// (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line. 7 and 8 are those of a line that
+// leaves the main line short of Howard (the Ravenswood's), which has the main line's own up to there only.
+int cta_col(const CtaPathPt& a) { return LINE <= LINE_EVANSTON ? (a.col < 5 ? a.col : LINE == LINE_EVANSTON ? a.col - 5 : -1) : a.col < 5 ? (line_on_main(a.s) ? a.col : -1) : a.col - 7; }
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
 const double FLOOR = 1.02, BELT = 1.92, HEAD = 2.97, EAVE = 3.17, CROWN = 3.74;

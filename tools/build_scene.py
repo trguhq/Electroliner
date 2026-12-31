@@ -65,7 +65,9 @@ if not LINE and os.path.exists(_mkd):
         _plk = int(np.argmin(np.linalg.norm(line - _plq[0], axis=1)))
         print('WARNING: data/mke_diagonal_placement.json does not fit the line any more (station %d is %.1f m from its first point): the scene is placed about the line as it lies, and trees and other things placed by chance will differ from the last build' % (_plk, float(np.linalg.norm(line[_plk] - _plq[0]))))
 SPLIT = float(meta.get('s0', 1e18))                           # beyond it nothing placed by the main line's own distances applies
-LINE_REACH = 650.0                                              # how far out buildings are taken along the line's own part
+LINE_REACH = float(meta.get('reach', 650.0))                    # how far out buildings are taken along the line's own part: the half width of its strip (tools/build_line.py, REACH)
+LINE_ROADS = LINE_REACH + float(meta.get('streets_past', 350.0))  # and streets
+def road_reach(s_): return np.where(np.asarray(s_) >= SPLIT, LINE_ROADS, ROAD_REACH)
 STEP = meta['step']; L = (len(line) - 1) * STEP
 NSEC = int(L / SECTION) + 1
 HOWARD = meta['howard']                 # distances along the Skokie Valley line are counted from here
@@ -776,11 +778,13 @@ def _open_rings():
     return n_, m_
 print('crossings under the traffic circles of today: %d opened, %d streets carried on to the middle' % _open_rings())
 _strips = [(np.array(proj(*a_)), np.array(proj(*b_)), h_) for a_, b_, h_ in VIEW_STRIPS]
+_further = [(np.array([proj(0, b_[1])[0], proj(b_[2], 0)[1]]), np.array([proj(0, b_[3])[0], proj(b_[0], 0)[1]])) for b_ in meta.get('further', [])]      # (ground a line takes besides its strip: tools/build_line.py, `further`)
 def in_strip(pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for a_, b_, h_ in _strips:
         d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1)
         out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < h_
+    for lo_, hi_ in _further: out |= (pts >= lo_).all(1) & (pts <= hi_).all(1)
     return out | in_wedge(pts)      # (and the city beyond the two bends: tools/view_ground.py)
 # The streets a line's own track lies in (tools/build_line.py: Greenleaf Avenue, Wilmette), from and to where along it
 LINE_STREETS = [tuple(r_) for r_ in meta.get('streets', [])]
@@ -963,7 +967,7 @@ for w in list(ways.values()) + _ghosts:
     if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and w['id'] > 0 and w['id'] not in GRANT_PARK['ways_kept'] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
-    if d.min() > ROAD_REACH and not in_strip(w['xz']).any(): continue
+    if (d > road_reach(s)).all() and not in_strip(w['xz']).any(): continue
     if (149440 < np.median(s) < 150340 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
             and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
@@ -987,7 +991,7 @@ for w in list(ways.values()) + _ghosts:
         if flags == 2 and not ghost: pieces = [q_ for p_ in pieces for q_ in off_upper(p_, t.get('name') or hw, t.get('tunnel') == 'covered', width)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
-        if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
+        if pd[0] > road_reach(ps[0]) + 100 and not in_strip(p).any(): continue
         if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
         if ghost: _road_was.append((p, width, kind, flags, t.get('name'))); continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
@@ -1037,7 +1041,7 @@ for w, _in in zip(_pw, _pin):
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or k_ == len(pts) - 2:
             p = np.array(cur); ps, pd = locate(p.mean(0))
-            if pd[0] < ROAD_REACH and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
+            if pd[0] < road_reach(ps[0]) and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
             cur = [b]; run = 0
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
@@ -1659,7 +1663,7 @@ CORNER_S0, CORNER_S1, CORNER_REACH = 12700.0, 14950.0, 1000.0
 # had them taken out in 0.2.23: it should be left open.)
 LOYOLA_S0, LOYOLA_S1 = 23000.0, 24520.0
 def east_at_loyola(c, s):
-    if not LOYOLA_S0 <= s <= LOYOLA_S1: return False
+    if s >= SPLIT or not LOYOLA_S0 <= s <= LOYOLA_S1: return False
     k = min(int(s / STEP), len(line) - 1); return bool((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]) > 0)
 def reach_of(c, s):
     if in_strip(c)[0] or in_valley(c): return 1e9
@@ -1743,7 +1747,7 @@ _br = np.array([[float(a_), float(b_), int(n_), int(k_)] for a_, b_, n_, k_ in _
 _lk = np.nonzero(_br[:, 2] >= 0)[0]; _ln = _br[_lk, 2].astype(int); _lf = _br[_lk, 3].astype(int); _lu = ((_lf | _br[_ln, 3].astype(int)) & 8192) == 0; _ba, _bb, _lf = _br[_lk[_lu], :2], _br[_ln[_lu], :2], _lf[_lu]      # the side tracks, length by length (none in tunnel)
 _f_nsl, _f_ev, _f_l = (_lf & 524288) != 0, (_lf & 1048576) != 0, (_lf & 1) == 1      # (tools/build_branches.py: the North Shore's own track beyond the junction, the Evanston branch's, a side track on steel)
 _f_sid = _own_near.dist((_ba + _bb) / 2) < 0.7 if _own_near is not None else np.zeros(len(_ba), bool)
-_bank = _f_nsl & (np.linalg.norm(_ba - line[int(HOWARD / STEP)], axis=1) < 100); _f_l |= _bank; _f_nsl &= ~_bank      # (the North Shore's own too, as long as it lies on the 'L's bank)
+_bank = _f_nsl & (np.linalg.norm(_ba - line[min(int(HOWARD / STEP), len(line) - 1)], axis=1) < 100); _f_l |= _bank; _f_nsl &= ~_bank      # (the North Shore's own too, as long as it lies on the 'L's bank)
 if LINE: _f_l &= ~_f_ev                                             # (its own tracks are the line itself here)
 else: _f_l |= _f_ev
 _f_gr = ~(_f_l | _f_ev | _f_nsl | _f_sid)
@@ -2415,7 +2419,7 @@ def _runs_on(p):
     k_ = _whole.get(id(p))
     return k_ is not None and _find(k_) in _old_chain
 # and a station had a road to it: whatever street reaches one is kept
-_stn = cKDTree(np.array([line[min(int((sum(station_extent(s_, k_, n_)) / 2 if n_ in STATION_REC else s_) / STEP), len(line) - 1)] for s_, k_, n_ in stations if s_ > HOWARD]))      # (a recorded station: the middle of its platforms)
+_stn = cKDTree(np.array([line[min(int((sum(station_extent(s_, k_, n_)) / 2 if n_ in STATION_REC else s_) / STEP), len(line) - 1)] for s_, k_, n_ in stations if s_ > HOWARD] or [np.array([1e9, 1e9])]))      # (a recorded station: the middle of its platforms)
 def _to_station(p):
     seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 10)))[:, None]]) if len(p) > 1 else p
     return bool((_stn.query(seg)[0] < 140).any())
@@ -2825,7 +2829,7 @@ for (x_, z_), mem in _nodes.items():
     names = {m_[3] for m_ in mem}
     if len(names) < 2: continue
     c_ = np.array([x_, z_]); s_, d_ = locate(c_[None]); s_, d_ = float(s_[0]), float(d_[0])
-    if d_ < 14 or d_ > ROAD_REACH or on_railway(c_[None], 10.0)[0]: continue
+    if d_ < 14 or d_ > road_reach(s_) or on_railway(c_[None], 10.0)[0]: continue
     if _rp_all.query(c_)[0] > 4: continue                                       # not a street the scene draws
     mem = sorted(mem, key=lambda m_: m_[1]); A = mem[0]
     B = max((m_ for m_ in mem if m_[3] != A[3]), key=lambda m_: abs(m_[4][0] * A[4][1] - m_[4][1] * A[4][0]))

@@ -1123,7 +1123,7 @@ static int area_at(double x, double z, bool land = false) {              // the 
 static double CITY_S[2] = {-1e9, -1e9};      // Kenosha, Racine: set from the route's stops when the world is made
 bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static double urban(double s) {
-    if (!line_on_main(s)) return 0.32;                  // a line's own part: Evanston and Wilmette, built up close about the 'L'
+    if (!line_on_main(s)) return s < ROUTE_HOWARD - 1000 ? 0.40 : 0.32;      // a line's own part: the North Side's as along the main line there; Evanston and Wilmette, built up close about the 'L'
     double c = 0;
     for (int i = 0; i < 2; i++) c = m_max(c, 0.55 * m_clamp((1800 - m_abs(s - CITY_S[i])) / 900, 0, 1));
     if (s > ROUTE_STREET0 - 3000) return m_max(c, 0.85 * m_clamp((s - (ROUTE_STREET0 - 3000)) / 1200, 0, 1));
@@ -3531,7 +3531,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             const V3 d = piece_way(P, n, i);
             V3 r = normalize(cross(d, V3{0, 1, 0})) * (double)side;
             V3 e = P[i] + r * (width / 2 + edge.out); e.y = P[i].y + edge.own;
-            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
+            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > LINE_GROUND && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
             if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
@@ -4304,7 +4304,7 @@ static Vec<double> RP_LAT, RP_TS, RP_ABOVE;      // each point of the street las
 // a road laid along the old roadbed since (it lay over or under the track for as far as it ran there), or one that
 // meets the line where the two are not on the level and no bridge is drawn.
 static bool on_trackbed(const RouteData& rd, double s, double lat, double y) {
-    if (s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || in_line_street(s, 40) || route_bridge_weight(rd, s, 8) > 0) return false;
+    if (s < LINE_GROUND || s > ROUTE_STREET0 - 40 || in_line_street(s, 40) || route_bridge_weight(rd, s, 8) > 0) return false;
     double d = m_abs(lat);
     for (int k = 0; k < ROUTE_TRACKS; k++) { double x = route_track(rd, s, k); if (x < TRACK_ABSENT) d = m_min(d, m_abs(lat - x)); }
     return d < X_HALF + 1.0 && m_abs(route_frame(rd, s).p.y - y) < 2.5;
@@ -4390,7 +4390,7 @@ static bool road_points_make(const World& w, const SceneRoad& road, Vec<V3>& pts
             double la = LAT[i], lb = LAT[i + 1];
             if (!((la <= 0 && lb > 0) || (la >= 0 && lb < 0)) || m_abs(la) > 40 || m_abs(lb) > 40 || m_abs(TS[i] - TS[i + 1]) > 80) continue;
             double t = la / (la - lb), sc = TS[i] + (TS[i + 1] - TS[i]) * t;
-            if (sc < ROUTE_HOWARD + 150 || sc > ROUTE_STREET0 - 40 || in_line_street(sc, 40)) continue;                  // the 'L' is on its structure; in Milwaukee's streets the track is part of the street
+            if (sc < LINE_GROUND || sc > ROUTE_STREET0 - 40 || in_line_street(sc, 40)) continue;                  // the 'L' is on its structure; in Milwaukee's streets the track is part of the street
             Frame f = route_frame(rd, sc);
             V3 u = pts[i + 1] - pts[i]; u.y = 0; u = normalize(u);
             double ct = m_abs(dot(u, f.t));
@@ -5088,8 +5088,8 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                         if (ok) {
                             p = P[i] + normalize(cross(piece_way(P, n, i), V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
                             double ps = 0, pl = 1e9;
-                            if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > ROUTE_HOWARD + 150)) route_locate(*w.route, p.x, p.z, ps, pl);
-                            ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
+                            if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > LINE_GROUND)) route_locate(*w.route, p.x, p.z, ps, pl);
+                            ok = !(ps > LINE_GROUND && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
                         }
                         if (ok) { if (!sw.n) from = i; sw.push(p); continue; }
                         if (sw.n >= 2) walk_ribbon(mb, sw, anchor, from == 0, i == n);
@@ -5786,7 +5786,7 @@ static void crossings_scan(const RouteData& rd, const SceneData& sc) {
                     double t = l0 / (l0 - l1), at = s0 + (s1 - s0) * t;
                     Frame f = route_frame(rd, at);
                     double ux = (bx - ax) / m_max(len, 1e-6), uz = (bz - az) / m_max(len, 1e-6), ut = ux * f.t.x + uz * f.t.z, ur = ux * f.r.x + uz * f.r.z;
-                    if (at > ROUTE_HOWARD + 150 && at < ROUTE_STREET0 - 40 && !in_line_street(at, 40) && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
+                    if (at > LINE_GROUND && at < ROUTE_STREET0 - 40 && !in_line_street(at, 40) && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
                         // on the level? Not where the railway bridges the street or the street the railway; and, unless it is one
                         // of the gated crossings, not where the ground 22 m out either side is far from the rails' height
                         // (the line on a bank or in a cutting, with no bridge drawn)
@@ -5833,7 +5833,7 @@ static void crossings_scan_joints(const RouteData& rd, const SceneData& sc) {
         for (int end = 0; end < 2; end++) {
             int e = end ? road.n - 1 : 0, nb = end ? road.n - 2 : 1; double s, lat, os, olat;
             route_locate(rd, q[e * 2], q[e * 2 + 1], s, lat);
-            if (m_abs(lat) > 12 || s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || in_line_street(s, 40)) continue;
+            if (m_abs(lat) > 12 || s < LINE_GROUND || s > ROUTE_STREET0 - 40 || in_line_street(s, 40)) continue;
             route_locate(rd, q[nb * 2], q[nb * 2 + 1], os, olat);
             ends.push(End{r, e, q[e * 2], q[e * 2 + 1], s, lat, q[nb * 2], q[nb * 2 + 1], olat});
         }

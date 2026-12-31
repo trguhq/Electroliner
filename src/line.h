@@ -10,7 +10,7 @@
 #include "route.h"
 #include "scene.h"
 
-enum { LINE_MAIN, LINE_EVANSTON, LINE_COUNT };
+enum { LINE_MAIN, LINE_EVANSTON, LINE_RAVENSWOOD, LINE_COUNT };
 
 // What a line brings of its own. Its distances, sections and stops carry on from the main line's: its first station
 // stands at s0, a section boundary where it leaves the main line, and the bulk of its scene (roads, buildings, trees,
@@ -31,8 +31,12 @@ struct LineData {
     const float* streets; const int* nstreets;      // the streets its own track lies in: (from s, to s, half the width kerb to kerb, paving: 0 brick, 1 asphalt) each
     double ctaEnd;                                  // where the CTA's runs end, short of the line's end (Linden, the North Shore going on); 0: at its end
     // (the counts by pointer: they are other files' constants, which no data here may be made from before the program runs)
+    // The side tracks of a line that the world's list (src/gen/branches.cpp) has no column of sections for (railSec: none): short of s0 they are the main line's; beyond it the lengths of that list
+    // given here (first point, how many, where their sections begin in railSecs) and, after them, tracks of the line's own (tools/line_rails.py). railsOf: how long that list was then
+    const int (*railRuns)[3] = nullptr; const int* nrailRuns = nullptr; const short* railSecs = nullptr;
+    const SceneRail* rails = nullptr; const int* nrails = nullptr; const int* railsOf = nullptr;
 };
-extern const LineData line_evanston;
+extern const LineData line_evanston, line_ravenswood;
 
 extern int LINE;                            // the line in use
 void line_use(int id);                      // make it the one in use: before world_init and everything set up from the route
@@ -42,6 +46,7 @@ const SceneData& line_scene();
 // along the main line (Howard Street, the Skokie Valley's prairie, Milwaukee's streets...) holds only where it is.
 bool line_on_main(double s);
 double line_split();                        // where the line leaves the main line (beyond its end on the main line itself)
+extern double LINE_GROUND;                  // from where the track may lie on the ground, with streets across it on the level: before it the 'L' stands on its structure or its fill
 bool line_third_rail(double s);             // is a train at s taking power from a third rail (else from the trolley wire)
 int line_streets(const float** runs);       // the streets the line's own track lies in (Milwaukee's, on the main line, are world.cpp's): how many, and each's (from, to, half width, paving)
 double line_cta_end();                      // where the CTA's runs end on the line in use (0: at its end)

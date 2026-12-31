@@ -28,6 +28,8 @@ build/dem2_[01].tif, build/south/dem_south.tif, build/evanston/dem_bands.json (U
 The Ravenswood line: the CTA's Ravenswood route from Clark Junction, just north of Belmont, to Kimball and Lawrence Avenues,
 on today's tracks (the Brown Line runs on the alignment of 1907). Our track is the outbound one (the map's track 2), the
 inbound line the map's track 1, on its left. How the line leaves the main line, see lay_ravenswood.
+Where the record of June 1950 (data/ravenswood_1950.json) has it otherwise the record holds: the stations, the detour round which
+the line crossed the river on its trestle, the terminal's tracks, the rails' height along the structure of 1907.
 Inputs (not committed): build/south/osm_rail.json, build/south2/osm_rail.json, build/ravenswood/osm_api.json (OpenStreetMap,
 ODbL), build/south/dem_south.tif, build/south2/dem_south2.tif, build/ravenswood/dem_west.tif (USGS 3DEP, public domain).
 """
@@ -46,18 +48,21 @@ SPACING = 3.96; ABSENT = 1000.0
 #   level    from where it leaves the main line's track its rails stay at the main line's level this far, then ease to their own over 100 m
 #   smooth   the laid line is smoothed by a Gaussian of this sigma (m); apart: the two tracks' distance as the map has it is taken up to this
 #   east     how far east of the line its wide ground goes (Evanston's: over the lake); the other three ways it is GRID_MARGIN
-#   reach    how far to each side of its track its streets, buildings and trees are taken, m: the half width of its strip (tools/build_scene.py reads it from
-#            build/line_<line>/route_meta.json; nowhere else)
-#   grade    the steepest its rails may stand
+#   streets_past   its streets go this much farther than its buildings (REACH, below); further: ground taken besides, whatever its distance from the track: boxes (south, west, north, east)
+#   grade    the steepest its rails may stand on their fill (form_evanston)
 #   dems     the elevation rasters, the first that holds a place gives it
+# REACH: how far to each side of its track a line's buildings and trees are taken along its own part, m: the half width of its strip, one figure for every such line (tools/build_scene.py and
+# tools/road_walks.py read it from build/line_<line>/route_meta.json)
+REACH = 650.0
 LINES = {
     'evanston': {'title': 'Howard Street - Linden Avenue', 's0': 26800.0,      # section 134's start, south of Howard station's north end
                  'keep': 100.0,                                                  # (to the north end of the platforms)
-                 'level': 100.0, 'smooth': 8.0, 'apart': 10.0, 'east': 3000.0, 'reach': 650.0, 'grade': 0.018,
+                 'level': 100.0, 'smooth': 8.0, 'apart': 10.0, 'east': 3000.0, 'grade': 0.018,
                  'dems': [(('build/dem2_0.tif', 'build/dem2_1.tif'), (-87.780, 42.004, -87.650, 42.076)), (('build/south/dem_south.tif',), (-87.690, 41.955, -87.640, 42.027)), 'build/evanston/dem_bands.json']},
     'ravenswood': {'title': 'Clark Junction - Kimball', 's0': 17600.0,         # section 88's start, north of Belmont's platforms and 15 m short of the crossover by which the line leaves
-                   'keep': 15.0, 'level': 160.0, 'smooth': 4.0, 'apart': 26.0, 'east': 1200.0, 'reach': 520.0,                                                # (as the main line's own strip in the city)
-                   'grade': 0.025,
+                   'keep': 15.0, 'level': 160.0, 'smooth': 4.0, 'apart': 26.0, 'east': 1200.0, 'streets_past': 0.0,
+                   # one piece more, west to Western Avenue along Riverview Park: from Belmont Avenue with the row of buildings on its south side to Addison Street
+                   'further': [(41.93903, -87.68848, 41.94696, -87.67500)],
                    'dems': [(('build/south/dem_south.tif',), (-87.690, 41.955, -87.640, 42.027)), (('build/south2/dem_south2.tif',), (-87.685, 41.928, -87.635, 41.957)), (('build/ravenswood/dem_west.tif',), (-87.745, 41.926, -87.675, 41.986))]},
 }
 C = LINES[LINE]; S0, KEEP = C['s0'], C['keep']
@@ -215,6 +220,7 @@ def thin(P, tol):
     if len(P) < 3: return P
     d = P[-1] - P[0]; h = np.abs((P[1:-1] - P[0]) @ np.array([-d[1], d[0]])) / np.hypot(*d); k = int(h.argmax()) + 1
     return np.vstack([P[0], P[-1]]) if h[k - 1] <= tol else np.vstack([thin(P[:k + 1], tol)[:-1], thin(P[k:], tol)])
+R50 = json.load(open(os.path.join(ROOT, 'data/ravenswood_1950.json'))) if LINE == 'ravenswood' else None
 def lay_ravenswood():
     """(as lay_evanston) Our track is the main line's to 15 m north of the section's start; then as the outbound Ravenswood trains ran until the flyover of 2021 (chicago-l.org, Clark tower;
     docs/CTA_ROUTES_1950.md): over the crossover from track 4 to track 3, and off track 3 across tracks 2 and 1 on the level onto the branch. The map's points are set by hand, good to half a metre:
@@ -244,10 +250,11 @@ def lay_ravenswood():
         c_, d_ = fit_line(P_); return c_, d_ if d_ @ np.array(to, float) > 0 else -d_
     ks = np.arange(int(17660 / STEP), int(17700 / STEP)); a = math.radians(-25.21)
     # the straights: track 3; the one over tracks 2 and 1 (its middle and heading fitted with the curves either side); Roscoe Street's alley; the one beside the Chicago & North Western; Leland
-    # Avenue's, bent slightly here and there (points within 1.5 m of a straight are taken to lie on it); Kimball
+    # Avenue's, bent slightly here and there (points within 1.5 m of a straight are taken to lie on it); Kimball's east platform track
+    KIM = [np.array([proj(*q_) for q_ in t_['at'][::-1]]) for t_ in R50['terminal']['tracks'][:2]]          # the west and the east platform track, from the south
     LEL = thin(OUT[(OUT[:, 0] < -340) & (OUT[:, 0] > -3245) & (OUT[:, 1] < 5953) & (OUT[:, 1] > 5905)], 1.5)
     LINES_ = [straight(mline[ks] + mr[ks] * mtrk[ks, 0][:, None], (0, -1)), (np.array(proj(41.942974, -87.653671)), np.array([math.sin(a), -math.cos(a)])), straight(win(84, 1505, 8400, 8440), (-1, 0)), straight(win(-150, -90, 6100, 8261), (0, -1))]
-    LINES_ += [(p_, (q_ - p_) / np.hypot(*(q_ - p_))) for p_, q_ in zip(LEL[:-1], LEL[1:])] + [straight(OUT[(OUT[:, 1] < 5914) & (OUT[:, 0] < -3270)], (0, -1))]
+    LINES_ += [(p_, (q_ - p_) / np.hypot(*(q_ - p_))) for p_, q_ in zip(LEL[:-1], LEL[1:])] + [straight(KIM[1], (0, -1))]
     CURVES = {0: (215.0, 101.0, 30.0), 1: (123.6, 53.3, 43.8), 2: (130.0, 150.0, 150.0), 3: (180.0, 70.0, 70.0), len(LINES_) - 2: (36.0, 0.0, 0.0)}      # radius, easements: after each straight; a slight bend: an arc as long as the straights allow
     X_ = [meet(*LINES_[i], *LINES_[i + 1]) for i in range(len(LINES_) - 1)]; path = [resample(mline[nA:nA + int(KEEP / STEP) + 1], 1.0), xo]; say = []
     for i, x_ in enumerate(X_):
@@ -257,13 +264,18 @@ def lay_ravenswood():
             room = min(np.hypot(*(x_ - X_[i - 1])), np.hypot(*(X_[i + 1] - x_)) if i + 1 < len(X_) else 1e9); q_, ta, tb = corner(x_, d0, d1, min(0.45 * room, 30.0) / math.tan(D_ / 2), 0.0, 0.0)
         assert (q_[0] - path[-1][-1]) @ d0 > -0.6, 'curves %d and %d overlap by %.1f m' % (i - 1, i, -(q_[0] - path[-1][-1]) @ d0)
         path.append(q_)
-    e_, d_ = LINES_[-1]; path.append((e_ + d_ * ((OUT[-1] - e_) @ d_))[None])
+    e_, d_ = LINES_[-1]; path.append((e_ + d_ * ((KIM[1][-1] - e_) @ d_))[None])
+    # the trestle of 1907 over the North Branch stood on a detour north of the straight line (its bow as on the photograph of 1938-39, its ends eased)
+    bow = np.array([(proj(meta['lat0'], lo_)[0], v_) for lo_, v_ in R50['bridge']['bend']]); xb0, xb1, hb = bow[0, 0], bow[-1, 0], bow[:, 1].max(); gx_ = np.arange(xb1 - 60, xb0 + 60, 1.0)
+    u_ = (gx_ - (xb0 + xb1) / 2) / ((xb0 - xb1) / 2); w_ = np.exp(-0.5 * (np.arange(-45, 46) / 15.0) ** 2); bv = np.convolve(np.pad(hb * np.maximum(1 - u_ * u_, 0), 45), w_ / w_.sum(), 'valid')
+    def detour(P_): return P_ - np.column_stack([np.zeros(len(P_)), np.where(P_[:, 1] < 6000, np.interp(P_[:, 0], gx_, bv, left=0, right=0), 0)])
     P = resample(np.vstack(path), 1.0); off = cKDTree(P).query(OUT[1:])[0]
-    print('laid as %d straights and %d curves (%s); the map\'s points lie up to %.2f m from it, half of them within %.2f' % (len(LINES_), len(X_), '; '.join(say), off.max(), np.median(off)))
+    print('laid as %d straights and %d curves (%s); the map\'s points lie up to %.2f m from it (short of Kimball), half of them within %.2f' % (len(LINES_), len(X_), '; '.join(say), off[OUT[1:, 0] > -3200].max(), np.median(off)))
     # the inbound track: the main line's southbound (track 1) as far as the map's branch leaves it, then the map's track 1
     km = int(np.argmin(np.linalg.norm(mline + mr * mtrk[:, 3][:, None] - IN[0], axis=1))); sbt = np.vstack([(mline + mr * mtrk[:, 3][:, None])[nA - 4:km], IN[1:]])
     st_ = station_nodes([os.path.join(ROOT, f_) for f_ in ('build/south/osm_rail.json', 'build/south2/osm_rail.json', 'build/ravenswood/osm_api.json')])
-    return P, resample(sbt, 1.0), st_, P[-1], None
+    sbt = np.vstack([sbt[~((sbt[:, 0] < -3270) & (sbt[:, 1] < 5925))], KIM[0]])          # (into the west platform track)
+    return resample(detour(P), 1.0), detour(resample(sbt, 1.0)), st_, P[-1], None
 pts, SBT, stations_osm, end0, ext_cuts = {'evanston': lay_evanston, 'ravenswood': lay_ravenswood}[LINE]()
 line = resample(pts, STEP); keep_n = int(KEEP / STEP); P_keep = mline[nA:nA + keep_n + 1]
 # smooth (a Gaussian) beyond the kept stretch only, then hold the kept stretch exactly
@@ -338,7 +350,7 @@ raw = np.median(np.array(patch), axis=0)
 def s_of(p): k_ = int(np.argmin(np.linalg.norm(line - np.array(p), axis=1))); return float(S[k_] + (np.array(p) - line[k_]) @ tan[k_])
 STOPS = {'evanston': [('South Boulevard', 'South Boulevard'), ('Main Street', 'Main'), ('Dempster Street', 'Dempster'), ('Davis Street', 'Davis'), ('Foster Street', 'Foster'),
                       ('Noyes Street', 'Noyes'), ('Central Street', 'Central'), ('Isabella Street', None), ('Linden Avenue', 'Linden')],
-         'ravenswood': [(n_, n_) for n_ in ('Southport', 'Paulina', 'Addison', 'Irving Park', 'Montrose', 'Damen', 'Western', 'Rockwell', 'Francisco', 'Kedzie', 'Kimball')]}[LINE]
+         'ravenswood': [(t_['name'], t_['at']) for t_ in R50['stations'] if t_['open']] if R50 else []}[LINE]      # (the record's own places)
 # Isabella's station stood at the street's level crossing (CL-IS): where the map's Isabella Street crosses the line
 def street_cross(name):
     best_ = None
@@ -356,12 +368,9 @@ def street_cross(name):
 stops = []
 for name, osm in STOPS:
     q = None
-    if osm and osm in stations_osm:
+    if isinstance(osm, list): q = proj(*osm)
+    elif osm and osm in stations_osm:
         cand = stations_osm[osm]; q = min(cand, key=lambda c_: float(np.min(np.linalg.norm(line - np.array(c_), axis=1))))
-        if LINE == 'ravenswood':                                     # the map has a stopping place at the far end of either platform: the station is midway between them (Kimball's three are all at the bumpers: its own node)
-            near_ = [c_ for c_ in cand if np.min(np.linalg.norm(line - np.array(c_), axis=1)) < 15]; far_ = max(((p_, q_) for p_ in near_ for q_ in near_), key=lambda v_: np.hypot(*(np.array(v_[0]) - v_[1])))
-            if 60 < np.hypot(*(np.array(far_[0]) - far_[1])) < 160: q = tuple((np.array(far_[0]) + far_[1]) / 2)
-            else: q = sorted(near_, key=lambda c_: s_of(c_))[len(near_) // 2] if np.hypot(*(np.array(far_[0]) - far_[1])) < 5 else min(near_, key=lambda c_: s_of(c_))
     elif name == 'Isabella Street': q = street_cross('Isabella Street')
     if q is None: print('no place for', name); continue
     stops.append((name, round(s_of(q), 1)))
@@ -430,16 +439,15 @@ def form_evanston():
     for i in range(n - 2, -1, -1): form[i] = max(form[i], form[i + 1] - g_) if fillzone[i] else form[i]
     return form, spans, isab - 60
 def form_ravenswood():
-    """(the same) The steel structure of 1907 to where today's map ends it, 250 m west of Western Avenue's station: rails 6.4 m over the street, as the main line's structure has them (tools/build_route.py: the street's
-    level read as the lower quartile over 160 m, its median over 600), over the Chicago & North Western's bank west of Paulina 6.2 m over its rails (ASSUMED: 16 feet clear and the floor's
-    depth), and down to the fill that still stands there. West of it the rails lie on the ground as the data has it, but for the bridge over the North Branch."""
-    street = np.array([np.percentile(raw[max(0, i - 16):i + 17], 25) for i in range(n)]); level = np.array([np.median(street[max(0, i - 60):i + 61]) for i in range(n)])
-    end = s_of(proj(41.96625, -87.69192)); a_, b_ = s_of(proj(41.96620, -87.69814)), s_of(proj(41.96619, -87.69891)); g = C['grade']
-    steel = np.maximum(level + 6.4, street + 5.6) - 0.55; bank = (raw > level + 2.0) & (S < end - 1000)
-    if bank.any(): c_ = float(S[bank].mean()); steel = np.maximum(steel, raw[bank].max() + 6.2 - g * np.maximum(np.abs(S - c_) - 45.0, 0)); print("over the railroad's bank at s = %.0f, its rails about %.1f m" % (c_, raw[bank].max() + 0.55))
-    k_ = int(round((end - S0) / STEP)); foot = float(raw[k_ + 2:k_ + 5].max())                 # the top of the fill at the structure's end
-    form = np.where(S <= end, np.minimum(steel, foot + g * np.maximum(end - S, 0)), raw)
-    m_ = (S > a_ - 10) & (S < b_ + 10); form[m_] = np.interp(S[m_], S[~m_], form[~m_])      # (over the river: from bank to bank)
+    """(the same) The structure of 1907 stands as it did: its rails lie where the county's lidar surface of 2022 has them (the record's `rail_2022`), over the Chicago & North Western's bank and
+    down the ramp west of Western Avenue as well; nowhere less than 5.6 m over the street, as on the main line. West of the ramp's foot they lie on the ground as the data has it, but for the
+    trestle over the North Branch."""
+    street = np.array([np.percentile(raw[max(0, i - 16):i + 17], 25) for i in range(n)]); rows = R50['rail_2022']['rows']; at_ = np.array([s_of(proj(r_[0], r_[1])) for r_ in rows]); h_ = np.array([r_[2] for r_ in rows]); o_ = np.argsort(at_)
+    end, foot = s_of(proj(*R50['ramp']['steel_ends'])), s_of(proj(*R50['ramp']['foot'])); a_, b_ = s_of(proj(*R50['bridge']['a'])), s_of(proj(*R50['bridge']['b']))
+    s0_, k_ = S0 + KEEP + C['level'] + 100, at_[o_] < foot + 10; steel = np.interp(S, np.append(s0_, at_[o_][k_]), np.append(mrail[int(s0_ / STEP)], h_[o_][k_])) - 0.55
+    steel = np.where(S < end - 500, np.maximum(steel, street + 5.6 - 0.55), steel); w = np.clip((S - foot + 40) / 80.0, 0, 1); form = steel * (1 - w) + raw * w
+    m_ = (S > a_ - 12) & (S < b_ + 12); form[m_] = np.interp(S[m_], S[~m_], form[~m_])      # (over the river: from bank to bank)
+    print('rails over the street: least %.2f m short of the ramp, at s = %.0f; %.1f m at the most, at s = %.0f' % tuple(v_ for f_ in (np.argmin, np.argmax) for q_ in [int(f_((form + 0.55 - street)[S < end - 500][40:])) + 40] for v_ in ((form + 0.55 - street)[q_], S[q_])))
     return form, [['bridge', 0.0, round(end, 1)], ['bridge', round(a_, 1), round(b_, 1)]], end + 60
 form, spans, GROUND_S0 = {'evanston': form_evanston, 'ravenswood': form_ravenswood}[LINE]()
 kv = np.exp(-0.5 * (np.arange(-24, 25) * STEP / 40.0) ** 2); kv /= kv.sum()
@@ -565,11 +573,17 @@ with open(os.path.join(out, 'route_profile.csv'), 'w') as f:
     for i in range(len(jline)): f.write('%.1f,%.3f,%.3f,%.3f,%.3f,%d,%.2f\n' % (JS[i], jline[i, 0], -jline[i, 1], jrail[i], jraw[i], 0, jgrade[i] * 1000))
 jm = dict(meta)
 jm.update({'line': LINE, 's0': S0, 'keep': KEEP, 'ground_s0': GROUND_S0, 'street0': 1e9, 'north_s0': 1e9, 'spans': [sp for sp in meta['spans'] if sp[2] <= S0] + spans,
-           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'cta_end': CTA_END, 'reach': C['reach']})
+           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'reach': REACH, 'streets_past': C.get('streets_past', 350.0), 'further': C.get('further', []), **({'cta_end': CTA_END} if CTA_END else {})})
 json.dump(jm, open(os.path.join(out, 'route_meta.json'), 'w'))
 U = LINE.upper()
+def line_file(t):
+    """a line that the world's list of side tracks has no sections for (all but the Evanston) brings its own, tools/line_rails.py"""
+    if LINE == 'evanston': return t
+    t = t.replace('extern const short BRANCH_SEC_%s[];\n' % U, 'extern const int LINE_RAILS_OF_%s, LINE_RAIL_RUNS_%s[][3], NLINE_RAIL_RUNS_%s; extern const short LINE_RAIL_SECS_%s[]; extern const SceneRail LINE_RAILS_%s[]; extern const int NLINE_RAILS_%s;\n' % ((U,) * 6))
+    t = t.replace('BRANCH_SEC_%s, plats' % U, 'nullptr, plats').replace('and tools/build_branches.py (src/line.h)', 'and tools/line_rails.py (src/line.h)')
+    return t.replace('%.1f};\n' % CTA_END, '%.1f,\n  LINE_RAIL_RUNS_%s, &NLINE_RAIL_RUNS_%s, LINE_RAIL_SECS_%s, LINE_RAILS_%s, &NLINE_RAILS_%s, &LINE_RAILS_OF_%s};\n' % ((CTA_END,) + (U,) * 6))
 with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
-    f.write('// GENERATED by tools/build_line.py %s - do not edit. The line\'s own data, made by tools/build_line.py,\n'
+    f.write(line_file('// GENERATED by tools/build_line.py %s - do not edit. The line\'s own data, made by tools/build_line.py,\n'
             '// tools/build_scene.py with LINE=%s, and tools/build_branches.py (src/line.h).\n#include "../line.h"\n'
             'extern const RouteData route_%s; extern const SceneData scene_%s;\n'
             'extern const short BRANCH_SEC_%s[];\n'
@@ -581,5 +595,5 @@ with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
             'extern const LineData line_%s = {"%s", %.1f, &route_%s, &scene_%s, BRANCH_SEC_%s, plats, &nplats,\n'
             '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s,\n  TT_STOPS_%s, TT_TRAINS_%s, &TT_NTRAINS_%s, streets, &nstreets, %.1f};\n'
             % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, ', '.join('%.1ff, %.1ff, %.2ff, %d' % st_ for st_ in STREETS) or '0', len(STREETS),
-               LINE, C['title'], S0, LINE, LINE, U, U, U, U, U, U, U, U, CTA_END))
+               LINE, C['title'], S0, LINE, LINE, U, U, U, U, U, U, U, U, CTA_END)))
 print('wrote src/gen/route_%s.cpp, src/gen/line_%s.cpp and build/line_%s/' % (LINE, LINE, LINE))

@@ -13,6 +13,7 @@ const ScenePlat* NSL_PLATS = NSL_PLATS_MAIN; int NNSL_PLATS = 0;
 const CtaPath* CTA_PATHS = CTA_PATHS_MAIN; int CTA_NPATHS = 0;      // (the count set by line_use, before anything runs)
 const TtStop* TT_STOPS = TT_STOPS_MAIN; const TtTrain* TT_TRAINS = TT_TRAINS_MAIN; int TT_NTRAINS = 0;
 int LINE = LINE_MAIN;
+double LINE_GROUND = 0;
 int LINE_GEN = 0;
 
 static const LineData* CUR = nullptr;          // the line in use, if not the main one
@@ -139,6 +140,29 @@ static void join(const LineData& L) {
     }
 }
 
+// The side tracks of a line whose sections for them are not in the world's list: those it has of that list, in the list's order, and its own after them, each with the section of this line that draws it.
+static void join_rails(const LineData& L) {
+    const int kA = (int)(L.s0 / SECTION_LEN + 0.5), n = NBRANCH_RAILS_MAIN; const bool fits = *L.railsOf == n;      // (made from another list than this one: only what lies short of the junction)
+    SceneRail* r = nullptr; int m = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        int k = 0, run = 0; bool on = false;              // on: the point before is on the list and runs on to the next
+        for (int i = 0; i < n; i++) {
+            while (fits && run < *L.nrailRuns && i >= L.railRuns[run][0] + L.railRuns[run][1]) run++;
+            const SceneRail& p = BRANCH_RAILS_MAIN[i]; const bool in = fits && run < *L.nrailRuns && i >= L.railRuns[run][0];
+            const int sec = in ? L.railSecs[L.railRuns[run][2] + i - L.railRuns[run][0]] : p.sec >= 0 && p.sec < kA ? p.sec : RAIL_NOSEC;
+            if (sec == RAIL_NOSEC) { if (pass && on) r[k - 1].next = -1; on = false; continue; }
+            if (pass) { r[k] = p; r[k].sec = sec; r[k].next = p.next == i + 1 ? k + 1 : -1; }
+            on = p.next == i + 1; k++;
+        }
+        if (pass && on) r[k - 1].next = -1;
+        for (int i = 0; fits && i < *L.nrails; i++) { if (pass) { r[k + i] = L.rails[i]; if (r[k + i].next >= 0) r[k + i].next += k; } }
+        k += fits ? *L.nrails : 0;
+        if (!pass) { m = k; r = grab<SceneRail>(m + 1); }
+    }
+    r[m] = SceneRail{0, 0, 0, -1, -1, 0};
+    BRANCH_RAILS = r; NBRANCH_RAILS = m;
+}
+
 void line_use(int id) {
     for (int i = 0; i < NOWNED; i++) el_free(OWNED[i]);
     NOWNED = 0; CUR = nullptr;
@@ -148,9 +172,16 @@ void line_use(int id) {
     CTA_PATHS = CTA_PATHS_MAIN; CTA_NPATHS = CTA_NPATHS_MAIN;
     TT_STOPS = TT_STOPS_MAIN; TT_TRAINS = TT_TRAINS_MAIN; TT_NTRAINS = TT_NTRAINS_MAIN;
     if (id == LINE_EVANSTON) CUR = &line_evanston;
+    if (id == LINE_RAVENSWOOD) CUR = &line_ravenswood;
+    LINE_GROUND = ROUTE_HOWARD + 150;
     if (!CUR) { LINE = LINE_MAIN; return; }
+    if (CUR->s0 < ROUTE_HOWARD - 1000) {           // a line that leaves the 'L' well short of Howard: from the end of the structure it leaves it on
+        LINE_GROUND = CUR->s0;
+        for (int i = 0; i < CUR->rd->nspans; i++) if (CUR->rd->spans[i].s0 <= LINE_GROUND + 50) LINE_GROUND = m_max(LINE_GROUND, CUR->rd->spans[i].s1);
+    }
     join(*CUR);
     BRANCH_SEC = CUR->railSec;                     // (the side tracks are the world's, one list: this line's sections for them)
+    if (CUR->rails) join_rails(*CUR);
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
     if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }
 }

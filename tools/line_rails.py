@@ -24,7 +24,12 @@ C = {'ravenswood': {
     'main': [('ours', None), ('track 3', 0), ('track 2', 1), ('track 1', 3)],          # the main line's tracks running on from the junction, by their column in build/route_tracks.npy
     'maps': ['build/south/osm_rail.json', 'build/south2/osm_rail.json', 'build/ravenswood/osm_api.json'],
     'railroad': ('UP Kenosha Subdivision', 7730.0, 9950.0),                              # the Chicago & North Western, south of where the world's list has it (z from, to): three tracks, the third since taken up
-    'yard': (41.96600, -87.71330, 41.96830, -87.71160)}}[LINE]                          # the terminal's yard as today's map has it (south, west, north, east)
+    # The terminal's yard. Of June 1950 (data/ravenswood_1950.json): fifteen tracks, stub ends at Lawrence Avenue, three by the shop and two in it, which are today's but for one of the three; so
+    # the map's ways are taken, those of the shop as far as it stood then (north to this z). Not those of our own day: the yard's sixteenth track, the crossovers in the throat.
+    'yard': [1328459091, 1328459089, 1328459090, 1328459087, 1328459088, 112757006, 112757020, 112757023, 112757007, 112757003, 112757012, 112757017, 112756999, 112757021, 112757011, 112757019, 112757000,
+             112757001, 112757008, 860211788, 112757018, 1328459093, 112757015, 112757002, 860211787, 112757022, 860222887, 860222882, 112757013, 860211784],
+    'shop': ([1328459093, 112757015], 5811.0),
+    'lead': (-3108.0, 4.0)}}[LINE]                                                       # the yard's lead leaves the outbound track here (x), and runs on beside it, this far off, as the terminal's third track
 
 def load(d): return (np.load(os.path.join(ROOT, d, 'route_line.npy')), np.load(os.path.join(ROOT, d, 'route_tracks.npy')), np.array([float(r['rail']) for r in csv.DictReader(open(os.path.join(ROOT, d, 'route_profile.csv')))]))
 def frame(L): t = np.gradient(L, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; return t, np.stack([-t[:, 1], t[:, 0]], axis=1)
@@ -114,30 +119,46 @@ for p in chains([i for i, e in ways.items() if e['tags'].get('name') == nm]):
     q, h, b_ = resample(p, y, br.astype(float)); add(q, h, np.where(b_ > 0.4, STEEL, 0)); new[-1] = (q, h, (new[-1][2] & ~BENT))
     print('%s: %.0f m from (%.0f, %.0f) to (%.0f, %.0f), rails %.1f to %.1f m, %d bridges%s' % (nm, np.hypot(*np.diff(q, axis=0).T).sum(), *q[0], *q[-1], h.min(), h.max(), (np.diff((b_ > 0.4).astype(int)) == 1).sum(), '' if e_ is None else ', on to the track of the world\'s list'))
 
+# ---- the line's own switches of 1950 (data/ravenswood_1950.json) ----
+R50 = json.load(open(os.path.join(ROOT, 'data/ravenswood_1950.json')))
+def at_lat(k, lat): return L[k] + lr[k] * np.asarray(lat, float)[..., None]
+def s_near(p): k, _ = locate(p); return int(k[0])
+def ease(u): return u * u * (3 - 2 * u)
+def crossover(k0, k1, lat0, lat1, kind):          # between two tracks beside the line, from station k0 to k1: lat0, lat1 their distances from ours, at each station
+    k = np.arange(k0, k1 + 1); u = ease((k - k0) / max(k1 - k0, 1)); q, y = resample(at_lat(k, lat0(k) * (1 - u) + lat1(k) * u), R[k]); add(q, y, kind); new[-1] = (q, y, new[-1][2] & ~BENT)
+ours, inb, mid = (lambda k: np.zeros(len(k))), (lambda k: T[k, 3]), (lambda k: T[k, 3] / 2)
+n0 = len(new); w = R50['tracks']['middle_track']; a, b = s_near(proj(*w['from'])), s_near(proj(*w['to'])); k = np.arange(a, b + 1); q, y = resample(at_lat(k, mid(k)), R[k])      # the storage track between the two at Western
+add(q, y, STEEL | SPAN); new[-1][2][[0, -1]] |= ALONE | POST; new[-1] = (q, y, new[-1][2] & ~BENT)
+for x_ in R50['tracks']['crossovers']:
+    k = s_near(proj(*x_['at']))
+    if 'middle one' in x_['near']: crossover(k - 4, k + 3, ours, mid, STEEL | SPAN); crossover(k - 4, k + 3, inb, mid, STEEL | SPAN)
+    else: crossover(k - 4, k + 4, inb, ours, STEEL | SPAN)          # (a trailing one, as such crossovers were: its hand is ASSUMED)
+E_ = len(L) - 1; zk = lambda z: int(np.argmin(np.abs(L[-90:, 1] - z))) + len(L) - 90          # the terminal: a station by its z
+FLAT = YARD | GRADED | LEVELLED; xl, off = C['lead']; third = lambda k: np.full(len(k), off)
+crossover(zk(5903), zk(5853), ours, inb, 0); crossover(zk(5903), zk(5853), inb, ours, 0); crossover(zk(5848), zk(5815), ours, third, 0)
+kl = int(np.argmin(np.abs(L[:, 0] - xl) + 1e3 * (L[:, 1] > 6000))); k = np.arange(kl, E_ - 1); u = ease(np.clip((k - kl) * STEP / 40.0, 0, 1)); lead, y = resample(at_lat(k, off * u), R[k]); add(lead, y, FLAT); new[-1][2][-1] |= ALONE | POST; new[-1] = (lead, y, new[-1][2] & ~BENT)
+print("the line's own switches: the middle track at Western, %.0f m; %d crossovers; the terminal's lead and third track, %.0f m" % ((b - a) * STEP, len(new) - n0 - 2, np.hypot(*np.diff(lead, axis=0).T).sum()))
+
 # ---- the terminal's yard ----
-s_, w_, n__, e__ = C['yard']; box = [i for i, e in ways.items() if e['tags'].get('railway') == 'subway' and (e['tags'].get('service') in ('yard', 'crossover', 'siding') or e['tags'].get('name', '').endswith('Pocket')) and all(s_ < g['lat'] < n__ and w_ < g['lon'] < e__ for g in e['geometry'])]
-own = np.vstack([L[K0:], L[K0:] + lr[K0:] * T[K0:, 3][:, None]]); oy = np.concatenate([R[K0:], R[K0:]]); ot = np.vstack([lt[K0:], lt[K0:]]); otree = cKDTree(own)
-Y = [p for p in chains(box) if not (otree.query(p)[0] < 1.6).all()]      # (not the map's copy of the line's own two tracks)
 def cubic(p0, t0, p1, t1, u): m = np.linalg.norm(p1 - p0); u = np.asarray(u)[:, None]; return p0 * (2 * u**3 - 3 * u**2 + 1) + t0 * m * (u**3 - 2 * u**2 + u) + p1 * (-2 * u**3 + 3 * u**2) + t1 * m * (u**3 - u**2)
 def dense(p, st=1.0): return np.vstack([a + (b - a) * u for a, b in zip(p[:-1], p[1:]) for u in np.arange(0, 1, st / max(np.hypot(*(b - a)), st))[:, None]] + [p[-1:]])
-YD = [dense(p) for p in Y]
-for i, p in enumerate(YD):          # each end that lies on another track leaves along it
+for i in C['shop'][0]: ways[i]['geometry'] = [g for g in ways[i]['geometry'] if proj(g['lat'], g['lon'])[1] > C['shop'][1]]
+YD = [dense(p) for p in chains(C['yard'])]; host_ = [dense(lead)] + YD
+for i, p in enumerate(YD):          # each end that lies on another track, the lead or one of the yard's, leaves along it
     for end in (0, -1):
-        host = None; d, k = otree.query(p[end])
-        if d < 3.2: rel = p[end] - own[k]; foot = own[k] + ot[k] * (rel @ ot[k]); host = (foot, ot[k])
-        else:
-            for j, q in enumerate(YD):
-                if j == i: continue
-                dd = np.hypot(*(q - p[end]).T); m = int(dd.argmin())
-                if dd[m] < 0.6 and 0 < m < len(q) - 1: t = q[min(m + 1, len(q) - 1)] - q[max(m - 1, 0)]; host = (q[m], t / np.hypot(*t)); break
-        if host is None: continue
-        q = p if end == 0 else p[::-1]; n = min(len(q) - 3, int(min(24.0, len(q) * 0.45))); n = max(n, 4); t = q[min(n + 2, len(q) - 1)] - q[n - 2]; t /= np.hypot(*t); h = host[1] if host[1] @ t > 0 else -host[1]
-        q = np.vstack([cubic(host[0], h, q[n], t, np.linspace(0, 1, n + 1)), q[n + 1:]]); YD[i] = p = q if end == 0 else q[::-1]
+        best = None
+        for j, q in enumerate(host_):
+            if j == i + 1: continue
+            dd = np.hypot(*(q - p[end]).T); m = int(dd.argmin())
+            if dd[m] < (2.5 if j == 0 else 0.7) and 0 < m < len(q) - 1 and (best is None or dd[m] < best[0]): t = q[m + 1] - q[m - 1]; best = (dd[m], q[m], t / np.hypot(*t))
+        if best is None: continue
+        q = p if end == 0 else p[::-1]; n = max(4, min(len(q) - 3, int(min(24.0, len(q) * 0.45)))); t = q[min(n + 2, len(q) - 1)] - q[n - 2]; t /= np.hypot(*t); h = best[2] if best[2] @ t > 0 else -best[2]
+        q = np.vstack([cubic(best[1], h, q[n], t, np.linspace(0, 1, n + 1)), q[n + 1:]]); YD[i] = p = q if end == 0 else q[::-1]; host_[i + 1] = p
 for p in YD:
-    q, = resample(p); d, k = otree.query(q); fl = np.full(len(q), YARD | GRADED | LEVELLED)
+    q, = resample(p); k, _ = locate(q); fl = np.full(len(q), FLAT)
     for e in (0, -1):
-        if d[e] > 2.0 and min([np.hypot(*(o - q[e]).T).min() for o in YD if o is not p] or [9]) > 2.0: fl[e] |= ALONE | POST
-    add(q, oy[k], fl); new[-1] = (q, oy[k], new[-1][2] & ~BENT)
+        if min(np.hypot(*(o - q[e]).T).min() for o in host_ if o is not p) > 2.0: fl[e] |= ALONE | POST
+    add(q, R[k], fl); new[-1] = (q, R[k], new[-1][2] & ~BENT)
 print("the terminal's yard: %d tracks, %.0f m" % (len(YD), sum(np.hypot(*np.diff(p, axis=0).T).sum() for p in YD)))
 
 # ---- write ----
