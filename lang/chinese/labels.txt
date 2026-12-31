@@ -422,6 +422,20 @@ order.wrong_heading = 方向错误
 order.wrong_way = 这条轨道的行车方向相反。请停车、制动并换端。
 
 
+# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+
+# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
+hud.hide = 隐藏（可在“设置”中重新显示）
+
+
+# === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
+
+# The bar that stands in its place while it is put away, one short word: the legend, or the keys; then the two buttons as they are read out.
+legend.tab = 按键说明
+legend.show = 显示按键说明
+legend.hide = 收起按键说明
+
+
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
 
 # The tab that stands in its place while it is put away; then the two buttons as they are read out.
@@ -524,6 +538,8 @@ set.language_auto = 自动
 set.language_later = 下次加载页面时生效。
 # HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = 大字 HUD
+# The same, a second one: the small box at the lower left with the speed and what the controls are at.
+set.speed = 速度表 HUD
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = 仪表 HUD（Electroliner）
 # Green strips on the track that show where the train is to stop.

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="lang/languages.js?v=0ce850ff"></script>
+<script src="lang/languages.js?v=a3d416ec"></script>
 <script src="words.js?v=d606227f"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -81,7 +81,7 @@
   #title.hidden { display: none; }
   /* the run held because the page lost the focus while still in sight (web/electroliner.js, `gone`): said in the middle of the picture */
   #heldnote { display: none; position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 22px; background: rgba(16,18,20,.8); border-radius: 8px; font-size: 20px; letter-spacing: .04em; pointer-events: none; }
-  .nosim #hud, .nosim #help { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
+  .nosim #hud, .nosim #help, .nosim #helptab { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
   #title .in { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.6vmin, 22px); max-width: 100%; }
   #title .art { flex: none; width: min(440px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
   #title .art.on { opacity: 1; }
@@ -189,10 +189,18 @@
   #sheet { position: fixed; right: 16px; top: 14px; padding: 12px 16px 10px; background: #efe6cf; color: #2a2318; border-radius: 3px; box-shadow: 0 3px 14px rgba(0,0,0,.45); font: 13px/1.5 "Courier New", Courier, monospace; font-variant-numeric: tabular-nums; min-width: 300px; transform: rotate(.4deg); }
   #sheetbody { overflow-y: auto; overscroll-behavior: contain; }       /* (the list scrolls, not the card: a scrolling box that is itself scaled is drawn wrongly) */
   #sheet.hidden { display: none; }
-  #sheet .x { position: absolute; right: 3px; top: 1px; padding: 3px 7px; border: 0; background: none; color: #5c523f; font: 700 17px/1 Georgia, serif; cursor: pointer; }
-  #sheet .x:hover { color: #2a2318; }
-  #sheettab { position: fixed; right: 16px; top: 14px; display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 0; border-radius: 6px; background: rgba(16,18,20,.72); color: #e8eaec; font: inherit; cursor: pointer; }
-  #sheettab.hidden, body.touch #sheettab { display: none; }
+  #sheet .x, #help .x { position: absolute; right: 3px; top: 1px; padding: 3px 7px; border: 0; background: none; color: #5c523f; font: 700 17px/1 Georgia, serif; cursor: pointer; }
+  #sheet .x:hover { color: #2a2318; } #help .x { color: #9aa3ab; } #help .x:hover { color: #e8eaec; }
+  #help .kr:first-child { padding-right: 20px; }      /* (clear of its x) */
+  /* the x of the readout, of the speed box and of the gauge HUD, on a desktop: it switches the thing's own switch in Settings off, and nothing is left on the screen (the owner, 31 December 2026). The gauges are
+     drawn in the picture, a square --gs of its height under its top edge (below), so theirs is laid over it, dark on the cream plate, between the corner's screw and the dial */
+  .hx { position: absolute; right: 1px; top: 1px; padding: 2px 4px; border: 0; background: none; color: #9aa3ab; font: 700 15px/1 Georgia, serif; cursor: pointer; pointer-events: auto; } .hx:hover { color: #fff; }
+  #gaugex { position: fixed; z-index: 6; display: none; right: auto; left: calc(50% + var(--gs, 0.345) * 38.7vh); top: calc(1.2vh + var(--gs, 0.345) * 4.4vh); transform: translate(-50%, -50%); font-size: 17px; color: #4a412f; } #gaugex:hover { color: #000; }
+  body.gauges #gaugex { display: block; } body.touch .hx, body.touch #gaugex, #hud.hidden { display: none; }
+  /* what is left of the timetable card and of the key legend when they are put away: a small bar in the corner each came from, the one as far from the top as the other from the foot */
+  #sheettab { top: 14px; } #helptab { bottom: 14px; }
+  #sheettab, #helptab { position: fixed; right: 16px; display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 0; border-radius: 6px; background: rgba(16,18,20,.72); color: #e8eaec; font: inherit; cursor: pointer; }
+  #sheettab.hidden, body.touch #sheettab, #help.hidden, #helptab.hidden, body.touch #helptab { display: none; }
   /* High-vis HUD (Settings): the time, the next stop, the next signal and what it shows, the next speed restriction, in
      large figures at the upper left, where the time-and-date bar is (it is not shown with the panel); on a phone at the
      upper right, clear of the pad's buttons on the left and scaled to stand above the power button (electroliner.js) */
@@ -210,7 +218,7 @@
   #hv .hvn span.nm { font-size: 16px; font-weight: 600; color: #e8eaec; letter-spacing: .02em; }
   body.touch #hv { left: 8px; top: 8px; transform: scale(1); }
   body.phone #hv { left: auto; right: 8px; transform-origin: 100% 0; transform: scale(.75); }
-  #sheettab svg, .mbtns svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #sheettab svg, #helptab svg, .mbtns svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   #sheet .co { font: 600 10px/1.3 Georgia, serif; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
   #sheet .t { font: 700 15px/1.4 Georgia, serif; text-align: center; margin: 2px 0 6px; padding-bottom: 5px; border-bottom: 1.5px solid #2a2318; }
   #sheet .h, #sheet .r { display: grid; grid-template-columns: 1fr 58px 86px; gap: 8px; }
@@ -465,11 +473,12 @@
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
+  <button class="hx" data-off="speed" data-t-label="hud.hide" data-t-title="hud.hide" aria-label="Hide (Settings brings it back)" title="Hide (Settings brings it back)">&times;</button>
   <div class="row"><span><b id="mph">0</b> <span class="un" data-t="unit.mph">mph</span></span><svg id="trip" class="advon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h6M16 17h6M8 17l9-8"/><circle cx="8" cy="17" r="1.7"/><circle cx="16" cy="17" r="1.7"/><path class="f" d="M14.5 1.5l-4 5.2h3l-1.6 4.3 4.6-5.8h-3.1z"/></svg><span id="ampbox" class="advon"><b id="amps">0</b> <span class="un" data-t="unit.amps">amps</span></span></div>
   <div id="bars"><span id="leverlab" class="lab advon" data-t="hud.bar_throttle">throttle</span><div id="lever"><u></u><i id="leverbar"></i></div><div id="tquad" class="quad advon"></div>
   <span id="brakelab" class="lab advon" data-t="hud.bar_brake">brake</span><div id="brake2" class="advon"><i id="brakebar"></i></div><div id="quad" class="quad advon"></div></div>
 </div>
-<div id="help"><div class="htrain"><div class="kr"><span class="k advoff"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k advoff"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k advon"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp">&uarr;</kbd> <span data-t="keys.adv_up">power, a point up</span></span> <span class="k advon"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown">&darr;</kbd> <span data-t="keys.adv_down">a point down</span></span> <span class="k advon"><kbd data-key="KeyD" data-hold>D</kbd>/<kbd data-key="ArrowRight">&rarr;</kbd> <span data-t="keys.adv_apply">brake on</span></span> <span class="k advon"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="ArrowLeft">&larr;</kbd> <span data-t="keys.adv_release">brake off</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
+<div id="help"><button class="x" id="helpx" data-t-label="legend.hide" aria-label="Put the key legend away">&times;</button><div class="htrain"><div class="kr"><span class="k advoff"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> <span data-t="keys.power">power</span></span> <span class="k advoff"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> <span data-t="keys.brake">brake</span></span> <span class="k advon"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp">&uarr;</kbd> <span data-t="keys.adv_up">power, a point up</span></span> <span class="k advon"><kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown">&darr;</kbd> <span data-t="keys.adv_down">a point down</span></span> <span class="k advon"><kbd data-key="KeyD" data-hold>D</kbd>/<kbd data-key="ArrowRight">&rarr;</kbd> <span data-t="keys.adv_apply">brake on</span></span> <span class="k advon"><kbd data-key="KeyA" data-hold>A</kbd>/<kbd data-key="ArrowLeft">&larr;</kbd> <span data-t="keys.adv_release">brake off</span></span> <span class="k"><kbd data-key="Space" data-t="key.space">Space</kbd> <span data-t="keys.emergency">emergency</span></span></div>
 <div class="kr"><span class="k"><kbd data-key="KeyH" data-hold>H</kbd> <span data-t="keys.horn">horn or whistle</span></span> <span class="k"><kbd data-key="KeyG" data-hold>G</kbd> <span data-t="keys.bell">bell</span></span> <span class="k"><kbd data-key="KeyX">X</kbd> <span data-t="keys.ends">change ends (at a stand)</span></span></div>
 <div class="kc"><div><div class="kg"><span class="k"><kbd data-key="KeyC">C</kbd> <span data-t="keys.camera">camera</span></span> <span class="k offcab"><kbd data-key="KeyB">B</kbd> <span data-t="keys.fly">fly the camera</span></span> <span class="k oncab"><kbd data-key="KeyL">L</kbd> <span data-t="keys.cab_light">cab light</span></span> <span class="k fsk"><kbd id="helpfull" data-cap="KeyF">F</kbd> <span data-t="keys.full_screen">full screen</span></span></div><span class="k kw" data-t="keys.look">right-drag look (<kbd data-p="key" data-key="KeyV">V</kbd> ahead)</span></div>
 <div class="kg"><span class="k"><kbd data-key="KeyM">M</kbd> <span data-t="keys.map">map</span></span> <span class="k"><kbd data-key="KeyT">T</kbd> <span data-t="keys.card">timetable card</span></span> <span class="k"><kbd data-key="KeyQ">Q</kbd> <span data-t="keys.sound">sound</span></span> <span class="k"><kbd data-key="KeyR">R</kbd> <span data-t="keys.restart">restart</span></span></div>
@@ -480,12 +489,15 @@
 <div class="kg"><span class="k"><kbd data-key="KeyO">O</kbd> <span data-t="keys.settings">settings</span></span> <span class="k"><kbd data-key="Help">?</kbd> <span data-t="keys.help">help</span></span> <span class="k"><kbd data-key="KeyI">I</kbd> <span data-t="keys.about">about</span></span></div></div></div></div>
 <div id="sheet" class="hidden"><button class="x" id="sheetx" data-t-label="card.hide" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
 <div id="hv" class="hidden" aria-live="off">
+  <button class="hx" data-off="hv" data-t-label="hud.hide" data-t-title="hud.hide" aria-label="Hide (Settings brings it back)" title="Hide (Settings brings it back)">&times;</button>
   <div class="hvr" id="hvtm"><div class="hvi"><svg class="clk" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="#efe6cf" stroke="#141414" stroke-width="2"/><path d="M20 4.5v3M35.5 20h-3M20 35.5v-3M4.5 20h3" stroke="#141414" stroke-width="1.6"/><path id="hvhands" d="M20 20V9M20 20V11" stroke="#141414" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></div><div class="hvn"><b id="hvtmd"></b><small id="hvtmu"></small><span id="hvtmt"></span></div></div>
   <div class="hvr hidden" id="hvst"><div class="hvi"><svg class="stb" viewBox="0 0 46 28"><rect x="1" y="1.5" width="44" height="25" rx="1.5" fill="#12382a"/><rect x="3.5" y="4" width="39" height="20" fill="none" stroke="#efe6cf" stroke-width="1.3"/><path d="M9 14h6M18 14h6M27 14h4M34 14h4" stroke="#efe6cf" stroke-width="3"/></svg></div><div class="hvn"><span class="nm" id="hvstn"></span><b id="hvstd"></b><small id="hvstu"></small></div></div>
   <div class="hvr hidden" id="hvsg"><div class="hvi"><svg class="sig" viewBox="0 0 30 66"><rect x="13.5" y="47" width="3" height="19" fill="#a9abae"/><rect x="2" y="1" width="26" height="47" rx="3" fill="#0b0b0d" stroke="#43474d" stroke-width="1.2"/><circle class="halo" cx="15" cy="10.5" r="11" fill="#3ddc6a"/><circle class="halo" cx="15" cy="24.5" r="11" fill="#f2c230"/><circle class="halo" cx="15" cy="38.5" r="11" fill="#ff3b24"/><circle class="lens" cx="15" cy="10.5" r="6"/><circle class="lens" cx="15" cy="24.5" r="6"/><circle class="lens" cx="15" cy="38.5" r="6"/></svg></div><div class="hvn"><b id="hvsgd"></b><small id="hvsgu"></small><span id="hvsgt"></span></div></div>
   <div class="hvr hidden" id="hvlm"><div class="hvi"><svg class="sr" viewBox="0 0 50 50"><polygon points="25,1.5 48.5,25 25,48.5 1.5,25" fill="#dbb829" stroke="#141414" stroke-width="1.6"/><text x="25" y="20.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial, Helvetica, sans-serif">SR</text><text id="hvlmf" x="25" y="37.5" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111" font-family="Arial, Helvetica, sans-serif"></text></svg></div><div class="hvn"><b id="hvlmd"></b><small id="hvlmu"></small><span id="hvlmt"></span></div></div>
 </div>
+<button class="hx" id="gaugex" data-off="gauges" data-t-label="hud.hide" data-t-title="hud.hide" aria-label="Hide (Settings brings it back)" title="Hide (Settings brings it back)">&times;</button>
 <button id="sheettab" class="hidden" data-t-label="card.show" aria-label="Show the timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-t="card.tab">Timetable</span></button>
+<button id="helptab" class="hidden" data-t-label="legend.show" aria-label="Show the key legend"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12.5" rx="2"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14.5h8"/></svg><span data-t="legend.tab">Legend</span></button>
 <div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
 <div id="title"><div class="in"><div class="art" id="titleart"></div><div class="box">
   <h1>Electroliner Simulator 1950</h1>

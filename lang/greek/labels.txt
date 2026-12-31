@@ -422,6 +422,20 @@ order.wrong_heading = ΛΑΘΟΣ ΚΑΤΕΥΘΥΝΣΗ
 order.wrong_way = Αυτή η γραμμή διανύεται προς την αντίθετη κατεύθυνση. Σταματήστε, φρενάρετε και αλλάξτε καμπίνα.
 
 
+# === During a run on a desktop: the x in the corner of the three readouts over the picture (the high-vis HUD, the speedometer HUD, the gauge HUD) ===
+
+# What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
+hud.hide = Απόκρυψη (επαναφορά από τις Ρυθμίσεις)
+
+
+# === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
+
+# The bar that stands in its place while it is put away, one short word: the legend, or the keys; then the two buttons as they are read out.
+legend.tab = Πλήκτρα
+legend.show = Εμφάνιση του πίνακα πλήκτρων
+legend.hide = Απόκρυψη του πίνακα πλήκτρων
+
+
 # === During a run: the timetable card (typewriter type on cream paper, upper right) ===
 
 # The tab that stands in its place while it is put away; then the two buttons as they are read out.
@@ -524,6 +538,8 @@ set.language_auto = Αυτόματα
 set.language_later = Θα ισχύσει την επόμενη φορά που θα φορτωθεί η σελίδα.
 # HUD ("head-up display"): the readout over the picture, in large figures.
 set.high_vis = HUD υψηλής ορατότητας
+# The same, a second one: the small box at the lower left with the speed and what the controls are at.
+set.speed = HUD ταχυμέτρου
 # A switch under Display, off unless switched on: the Electroliner's four cab gauges (ammeter, speedometer, two air gauges) shown at the top of the picture, as one looks at them head-on. Electroliner is the train's name and stays as it is.
 set.gauges = HUD οργάνων (Electroliner)
 # Green strips on the track that show where the train is to stop.

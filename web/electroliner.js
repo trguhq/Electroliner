@@ -1246,9 +1246,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The switch towers' (16), added later again, are kept under a key of their own for the same reason
   // ('electroliner.towerNames', '1' or '0', written only when its switch is used).
   const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8, sw: 16 };
-  const view = { hv: true, names: 31, stops: true, gauges: false };
+  const view = { hv: true, names: 31, stops: true, gauges: false, speed: true };
   try {
     view.gauges = localStorage.getItem('electroliner.gauges') === '1';      // (the gauge HUD: off unless switched on)
+    view.speed = localStorage.getItem('electroliner.speedbox') !== '0';      // (the box with the speed and the controls' bars)
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
     const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 28) | ((+nm || 0) & 3);
     const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 19) | ((+an || 0) & 12);
@@ -1257,6 +1258,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   } catch (x) {}
   const VIEWS = [
     ['hv', T('set.high_vis'), 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
+    ['speed', T('set.speed'), 'the speed and what the controls are at, at the lower left'],
     ['gauges', T('set.gauges'), "the Electroliner's gauge board as it stands in the cab, seen head-on at the top of the picture, from any view"],
     ['stops', T('set.stops'), "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
   ];
@@ -1268,13 +1270,15 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
     ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
   ];
-  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
+  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'speed' ? view.speed : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
   // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html)
   const gaugeSet = () => { const share = document.body.classList.contains('phone') ? 0.399 : 0.345; document.body.style.setProperty('--gs', String(share)); toSim('el_gauge_hud', view.gauges ? Math.round(share * 1000) : 0); };
-  gaugeSet();
+  const speedSet = () => $('hud').classList.toggle('hidden', !view.speed);
+  gaugeSet(); speedSet();
   const setView = (k) => {
     if (k === 'gauges') { view.gauges = !view.gauges; gaugeSet(); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
+    else if (k === 'speed') { view.speed = !view.speed; speedSet(); try { localStorage.setItem('electroliner.speedbox', view.speed ? '1' : '0'); } catch (x) {} }
     else if (k === 'hv') view.hv = !view.hv; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
     try {                                                     // (kept only once chosen: until then the defaults hold)
       if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
@@ -1359,6 +1363,12 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // back. A phone starts with it put away (there is little room over the picture).
   const card = { open: !(touchy && Math.min(innerWidth, innerHeight) < 600) };
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
+  // The key legend of a desktop the same (the owner, 31 December 2026): its x puts it away, and a bar in its corner brings it back. How it was left holds for the next time.
+  const setLegend = (on) => { try { localStorage.setItem('electroliner.legend', on ? '1' : '0'); } catch (x) {} $('help').classList.toggle('hidden', !on); $('helptab').classList.toggle('hidden', on); };
+  { let on = true; try { on = localStorage.getItem('electroliner.legend') !== '0'; } catch (x) {} setLegend(on); }
+  $('helpx').onclick = () => setLegend(false); $('helptab').onclick = () => setLegend(true);
+  // and the x of the other three over the picture, each its own switch in Settings, Display
+  document.querySelectorAll('.hx').forEach((b) => { b.onclick = () => { if (viewOn(b.dataset.off)) setView(b.dataset.off); }; });
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19, KeyL: 22 };      // 10: horn or whistle, while held; 11: the bell, on and off; 22: the cab light, on and off (out when a run begins)
   // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R (or Home) takes it back to where it starts from, over its station or behind the train, V turns it to the driver's place in the cab, C sends it round that
@@ -1747,7 +1757,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const stageLeft = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[0], toStage(r.right, r.bottom)[0]); };
   const stageTop = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[1], toStage(r.right, r.bottom)[1]); };
   const placeCard = (hv) => {
-    const sheet = $('sheet'), list = $('sheetbody'), help = $('help'), stage = $('stage');
+    const sheet = $('sheet'), list = $('sheetbody'), help = $($('help').classList.contains('hidden') ? 'helptab' : 'help'), stage = $('stage');
     const touch = document.body.classList.contains('touch'), edge = touch ? 8 : 16, top = touch ? 8 : 14;      // (as the page's style sets them)
     const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
     const helpOn = getComputedStyle(help).display !== 'none';
