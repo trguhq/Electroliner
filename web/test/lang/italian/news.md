@@ -1,6 +1,10 @@
 # 30 dicembre 2026
 
 Dalla versione 0.3.37:
+* miglioramenti all'interfaccia
+* fumo dalle ciminiere
+* centinaia di edifici mancanti lungo i binari della 'L'
+* oltre 100 nuovi edifici di rilievo
 * un modello più fedele del freno dell’Electroliner con i comandi avanzati
 * freno e comando di trazione dell’Electroliner cliccabili e animati
 * un’opzione per vedere a schermo gli strumenti dell’Electroliner

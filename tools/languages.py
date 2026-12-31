@@ -257,6 +257,12 @@ def build():
     if amiss: say('web/index.html keeps the words it has where a label is not in lang/english/labels.txt, or stands on an element with more in it than the words: ' + ', '.join(sorted(set(amiss))))
     for script, text in (('lang/languages', files['languages.js']), ('words', read(os.path.join(WEB, 'words.js')) or '')):
         page = re.sub(r'(<script src="%s\.js)(?:\?v=\w*)?"' % script, lambda m: '%s?v=%s"' % (m[1], mark_of(text)), page)
+    # and its own pictures likewise: a browser keeps one for hours (0.3.39 came up with the new title laid over the picture of the old one)
+    def picture(m):
+        f = os.path.join(WEB, m[1])
+        if not os.path.exists(f): return m[0]
+        with open(f, 'rb') as h: return 'url(%s?v=%s)' % (m[1], hashlib.sha256(h.read()).hexdigest()[:8])
+    page = re.sub(r'url\(([\w./-]+\.(?:svg|png|jpg|webp))(?:\?v=\w*)?\)', picture, page)
     put(p, page)
     say('%d on the page: %s' % (len(listed), ', '.join(x['slug'] for x in listed)))
 

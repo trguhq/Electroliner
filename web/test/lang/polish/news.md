@@ -1,6 +1,10 @@
 # 30 grudnia 2026
 
 Od wersji 0.3.37:
+* ulepszenia interfejsu
+* dym z kominów
+* setki brakujących budynków wzdłuż torów „L”
+* ponad 100 nowych charakterystycznych budynków
 * dokładniejszy model hamulca Electrolinera w sterowaniu zaawansowanym
 * klikalne i ruchome rączki hamulca i nastawnika jazdy Electrolinera
 * opcja pokazywania przyrządów Electrolinera na ekranie

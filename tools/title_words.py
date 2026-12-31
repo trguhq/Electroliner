@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""The game's title, "Electroliner Simulator 1950", as pictures for the page: all of it but the name itself, which is the word in
+"""The game's title, "Electroliner Simulator 1950", as a picture for the page: all of it but the name itself, which is the word in
 the cars' own script (tools/title_script.py, web/title_script.png) and is laid over these by the page.
 
-  web/title.svg         the title screen's and the loading screen's: a panel in the Electroliner's green-blue, and on it, under the
+  web/title.svg         the title screen's, the loading screen's and the one over the trains to choose from: a panel in the Electroliner's green-blue, and on it, under the
                         room for the script, SIMULATOR spread to the script's width and 1950 between two lightning bolts, the
                         letters leaning as the script leans
-  web/title_under.svg   the heading's where a train is chosen: SIMULATOR and 1950 between two thin rules, light and upright
 
 The owner chose the first on 30 December 2026 (docs/DATA.md, "The title on the train's green-blue"). The letters are the outlines
 of Jost, a geometric face in the manner of the 1920s to 40s, which its authors publish under the SIL Open Font License
 (tools/fonts/Jost-wght.ttf, with its licence beside it). The page needs no font: this tool writes the outlines themselves, so the
 title is sharp at every size and is there before anything else has loaded.
 
-  python3 tools/title_words.py            writes the two and says their proportions, and where the page is to lay the script
-  python3 tools/title_words.py --check    says whether the files in web/ are what this tool makes
+  python3 tools/title_words.py            writes it and says its proportions, and where the page is to lay the script
+  python3 tools/title_words.py --check    says whether the file in web/ is what this tool makes
 """
 import os, sys
 from fontTools.ttLib import TTFont
@@ -25,7 +24,6 @@ from fontTools.pens.boundsPen import BoundsPen
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, 'tools/fonts/Jost-wght.ttf')
 OUT = os.path.join(ROOT, 'web/title.svg')
-UNDER = os.path.join(ROOT, 'web/title_under.svg')
 
 INK = '#e4e8ea'      # (the script's own)
 
@@ -36,15 +34,6 @@ LEAN = 0.30               # how far the letters lean for one up, as the script's
 KIND_1 = ('SIMULATOR', 500, 55.5, 14.0, 199.0)      # text, weight, size, how far within the script's two ends, its foot from the script's top
 YEAR_1 = ('1950', 600, 59.0, 0.16, 283.0)           # text, weight, size, space added after each letter (of the size), its foot likewise
 BOLT = ('#f05a2a', 18.0, 23.0, 7.0)                 # the bolts: the cars' salmon, half their height, off the year, off the script's ends
-
-# the chooser's heading: in pixels of its natural size
-WIDTH = 644.83
-KIND = ('SIMULATOR', 300, 44.0)              # spread to that width
-YEAR = ('1950', 300, 44.0, 0.30)
-LEAD = 31.25         # from the first line's foot to the top of the second's capitals
-RULE = 2.5           # the two rules: thickness, and how far they stand off the year
-OFF = 26.0
-RULE_INK = 0.75      # (the rules are a little fainter than the letters)
 
 
 def n2(v):
@@ -128,29 +117,8 @@ def title():
     return svg, 1000.0, float(H)
 
 
-def under():
-    """The chooser's two lines."""
-    W, light = WIDTH, Face(KIND[1])
-    p2, l2, _ = spread(light, KIND[0], KIND[2], W)
-    b2 = 1.0 + KIND[2] * light.cap / light.upm
-    # the year in the middle, a rule on each side at the middle of its height
-    p3, l3, r3 = light.line(YEAR[0], YEAR[2], YEAR[2] * YEAR[3])
-    capy = YEAR[2] * light.cap / light.upm; b3 = b2 + LEAD + capy
-    x3 = (W - (r3 - l3)) / 2 - l3
-    bp = BoundsPen(light.gs)
-    for n, x in p3: light.gs[n].draw(TransformPen(bp, (YEAR[2] / light.upm, 0, 0, -YEAR[2] / light.upm, x3 + x, b3)))
-    H = max(b3, bp.bounds[3]) + 0.5                                      # (round figures dip a hair under the line)
-    ry = b3 - capy / 2 - RULE / 2
-    rules = ''.join('<rect x="%s" y="%s" width="%s" height="%s"/>' % (n2(a), n2(ry), n2(b - a), n2(RULE))
-                    for a, b in ((0, x3 + l3 - OFF), (x3 + r3 + OFF, W)))
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" fill="%s"><title>Simulator 1950</title>'
-           '<path d="%s"/><path d="%s"/><g fill-opacity="%s">%s</g></svg>\n'
-           % (n2(W), n2(H), INK, light.path(p2, KIND[2], -l2, b2), light.path(p3, YEAR[2], x3, b3), RULE_INK, rules))
-    return svg, W, H
-
-
 if __name__ == '__main__':
-    for out, (svg, W, H) in ((OUT, title()), (UNDER, under())):
+    for out, (svg, W, H) in ((OUT, title()),):
         name = 'web/' + os.path.basename(out)
         if '--check' in sys.argv:
             same = os.path.exists(out) and open(out, encoding='utf-8').read() == svg

@@ -1,6 +1,10 @@
 # 30 décembre 2026
 
 À partir de la version 0.3.37 :
+* une interface améliorée
+* de la fumée aux cheminées
+* des centaines de bâtiments manquants ajoutés le long des voies du 'L'
+* plus de 100 nouveaux bâtiments remarquables
 * un modèle plus fidèle du frein de l’Electroliner en commandes avancées
 * le frein et le manipulateur de l’Electroliner cliquables et animés
 * une option pour afficher les cadrans de l’Electroliner à l’écran

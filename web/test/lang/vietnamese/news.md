@@ -1,6 +1,10 @@
 # Ngày 30 tháng 12 năm 2026
 
 Từ phiên bản 0.3.37:
+* cải tiến giao diện
+* khói bốc lên từ ống khói
+* hàng trăm tòa nhà còn thiếu dọc theo tuyến “L”
+* hơn 100 tòa nhà biểu tượng mới
 * mô hình phanh của Electroliner chính xác hơn ở chế độ điều khiển nâng cao
 * tay phanh và tay ga của Electroliner bấm được và chuyển động
 * tùy chọn hiển thị đồng hồ của Electroliner trên màn hình
