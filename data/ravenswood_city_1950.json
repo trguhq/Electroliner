@@ -1198,6 +1198,48 @@
 ]
 }
 ],
+"streets_out": [
+{
+"way": 190795003,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 190795009,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 190795011,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 190795013,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 190795015,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 675053043,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 675053056,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 1055275649,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 1055275650,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+},
+{
+"way": 190795010,
+"what": "a street of the townhouses of our own day north of Diversey Avenue, on the ground of a works"
+}
+],
 "lots": [
 {
 "what": "an athletic field at Ashland Avenue and Nelson Street",
@@ -1627,101 +1669,8 @@
 ]
 },
 {
-"no": 6011,
-"what": "a works north of Diversey Avenue beside the railroad: its north range",
-"name": null,
-"type": "industrial",
-"levels": 3,
-"height_m": 17.0,
-"year": 1938,
-"src": "cook1938",
-"tags": "air-photo+outline-air-photo+assumed",
-"known": "on the photograph of 1938-39",
-"assumed": "that it still stood in June 1950",
-"poly": [
-[
-41.934092,
--87.675572
-],
-[
-41.934092,
--87.674667
-],
-[
-41.933831,
--87.674667
-],
-[
-41.933831,
--87.675572
-]
-]
-},
-{
-"no": 6012,
-"what": "the same works: the block in its court",
-"name": null,
-"type": "industrial",
-"levels": 2,
-"height_m": 9.0,
-"year": 1938,
-"src": "cook1938",
-"tags": "air-photo+outline-air-photo+assumed",
-"known": "on the photograph of 1938-39",
-"assumed": "that it still stood in June 1950",
-"poly": [
-[
-41.933723,
--87.675186
-],
-[
-41.933723,
--87.674848
-],
-[
-41.933471,
--87.674848
-],
-[
-41.933471,
--87.675186
-]
-]
-},
-{
-"no": 6013,
-"what": "the same works: its middle range",
-"name": null,
-"type": "industrial",
-"levels": 2,
-"height_m": 13.0,
-"year": 1938,
-"src": "cook1938",
-"tags": "air-photo+outline-air-photo+assumed",
-"known": "on the photograph of 1938-39",
-"assumed": "that it still stood in June 1950",
-"poly": [
-[
-41.933218,
--87.675271
-],
-[
-41.933218,
--87.674703
-],
-[
-41.932993,
--87.674703
-],
-[
-41.932993,
--87.675271
-]
-]
-},
-{
 "no": 6014,
-"what": "the same works: a low shed to the south-west",
+"what": "the works west of the railroad north of Diversey Avenue (data/north_branch_1950.json, 4147 to 4149): a low shed to the south-west",
 "name": null,
 "type": "industrial",
 "levels": 1,
@@ -1752,7 +1701,7 @@
 },
 {
 "no": 6015,
-"what": "the same works: a low shed to the south-east",
+"what": "the same: a low shed to the south-east",
 "name": null,
 "type": "industrial",
 "levels": 1,
@@ -1783,7 +1732,7 @@
 },
 {
 "no": 6016,
-"what": "the same works: its east side",
+"what": "the same: its east side",
 "name": null,
 "type": "industrial",
 "levels": 1,
@@ -1827,19 +1776,19 @@
 "poly": [
 [
 41.935901,
--87.670912
+-87.670828
 ],
 [
 41.935901,
--87.669693
+-87.669608
 ],
 [
 41.93573,
--87.669693
+-87.669608
 ],
 [
 41.93573,
--87.670912
+-87.670828
 ]
 ]
 },
@@ -1858,19 +1807,19 @@
 "poly": [
 [
 41.935001,
--87.670791
+-87.670707
 ],
 [
 41.935001,
--87.669777
+-87.669693
 ],
 [
 41.934866,
--87.669777
+-87.669693
 ],
 [
 41.934866,
--87.670791
+-87.670707
 ]
 ]
 },
@@ -1889,19 +1838,19 @@
 "poly": [
 [
 41.934758,
--87.670791
+-87.670707
 ],
 [
 41.934758,
--87.669777
+-87.669693
 ],
 [
 41.934605,
--87.669777
+-87.669693
 ],
 [
 41.934605,
--87.670791
+-87.670707
 ]
 ]
 },
@@ -1920,19 +1869,19 @@
 "poly": [
 [
 41.93456,
--87.670791
+-87.670707
 ],
 [
 41.93456,
--87.669777
+-87.669693
 ],
 [
 41.934461,
--87.669777
+-87.669693
 ],
 [
 41.934461,
--87.670791
+-87.670707
 ]
 ]
 },
@@ -2055,19 +2004,19 @@
 "assumed": "that it still stood in June 1950",
 "poly": [
 [
-41.969177,
+41.969114,
 -87.692403
 ],
 [
-41.969177,
+41.969114,
 -87.692234
 ],
 [
-41.968744,
+41.968681,
 -87.692234
 ],
 [
-41.968744,
+41.968681,
 -87.692403
 ]
 ]
@@ -2086,19 +2035,19 @@
 "assumed": "that it still stood in June 1950",
 "poly": [
 [
-41.969051,
+41.968988,
 -87.691268
 ],
 [
-41.969051,
+41.968988,
 -87.691015
 ],
 [
-41.968744,
+41.968681,
 -87.691015
 ],
 [
-41.968744,
+41.968681,
 -87.691268
 ]
 ]
@@ -2117,19 +2066,19 @@
 "assumed": "that it still stood in June 1950",
 "poly": [
 [
-41.969132,
+41.969069,
 -87.69099
 ],
 [
-41.969132,
+41.969069,
 -87.690616
 ],
 [
-41.968798,
+41.968735,
 -87.690616
 ],
 [
-41.968798,
+41.968735,
 -87.69099
 ]
 ]
@@ -2148,19 +2097,19 @@
 "assumed": "that it still stood in June 1950",
 "poly": [
 [
-41.969177,
+41.969114,
 -87.690471
 ],
 [
-41.969177,
+41.969114,
 -87.690157
 ],
 [
-41.968771,
+41.968708,
 -87.690157
 ],
 [
-41.968771,
+41.968708,
 -87.690471
 ]
 ]
@@ -2179,19 +2128,19 @@
 "assumed": "that it still stood in June 1950",
 "poly": [
 [
-41.969177,
+41.969114,
 -87.689916
 ],
 [
-41.969177,
+41.969114,
 -87.689626
 ],
 [
-41.968771,
+41.968708,
 -87.689626
 ],
 [
-41.968771,
+41.968708,
 -87.689916
 ]
 ]
@@ -2210,51 +2159,51 @@
 "assumed": "that it still stood in June 1950",
 "poly": [
 [
-41.968591,
+41.968528,
 -87.68732
 ],
 [
-41.968591,
+41.968528,
 -87.686946
 ],
 [
-41.968537,
+41.968474,
 -87.686946
 ],
 [
-41.968537,
+41.968474,
 -87.687236
 ],
 [
-41.968483,
+41.96842,
 -87.687236
 ],
 [
-41.968483,
+41.96842,
 -87.686946
 ],
 [
-41.968429,
+41.968366,
 -87.686946
 ],
 [
-41.968429,
+41.968366,
 -87.687236
 ],
 [
-41.968375,
+41.968312,
 -87.687236
 ],
 [
-41.968375,
+41.968312,
 -87.686946
 ],
 [
-41.968267,
+41.968204,
 -87.686946
 ],
 [
-41.968267,
+41.968204,
 -87.68732
 ]
 ]

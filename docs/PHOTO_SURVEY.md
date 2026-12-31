@@ -156,3 +156,11 @@ Library of Congress item 2024687346 ("Wrigley Field from air", 1951); thetrolley
 University of Wisconsin digital collections (Kenosha obliques of about 1950-55). The Chicago
 History Museum, UIC, the Chicago Public Library and the Tribune archive refused automated access
 and are not covered. No oblique of Racine was found.
+
+## Along the Ravenswood 'L' (31 December 2026)
+
+The ground along the CTA's Ravenswood line (`tools/view_ground.py`; docs/DATA.md, "The city along the Ravenswood") has been asked about in the same way:
+`python3 tools/photo_survey.py more cook1938 CANDIDATES.npz ravenswood` gives the verdicts for 17,203 outlines that had none (`build/air/scores/cook1938_ravenswood.csv`), by the two readings learned in the first
+survey: of 12,452 that the records date before the photograph it finds 83.4 % on it; of 4,342 later ones it passes 59.8 % for a roof, for most replaced an older house; of 379 without a year 253 are on it and 58 are not.
+`python3 tools/build_photo_blocks.py ravenswood LIST.json` fills the lots the photograph has roofed and nothing stands on. LIST.json has what stands and the streets; it must have today's garages too, which the far city leaves
+out, or a cottage is set where each of them stands (3,580 stand-ins off the street lots without them, 1,246 with them). No stand-in is set in a park or a cemetery.

@@ -2838,7 +2838,8 @@ for s_, k_, n_ in stations:
 # The lanes at the backs of the lots about the two bends of the 'L' at North Avenue and Halsted Street, where the photograph of 1938-39 shows them (tools/build_photo_blocks.py west): strips of earth and
 # cinders, each on the ground as it lies; the engine stops them at the roadways they come out on.
 _nlane = [0, 0.0]; _LANE_AT = []
-for l_ in (json.load(open(_rw_f)).get('lanes', []) if not LINE and os.path.exists(_rw_f) else []):
+_lane_f = os.path.join(ROOT, 'data/reconstructed_west.json')
+for l_ in (json.load(open(_lane_f)).get('lanes', []) if not LINE and os.path.exists(_lane_f) else []):
     q_ = np.array([proj(*v_) for v_ in l_['pts']]); m_ = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 3)))[:, None]])
     if _wet(m_).any() or on_far_rail(m_, 2.0).any() or on_railway(m_, 6.0).any() or any(on_landmark(v_) for v_ in m_): continue
     _LANE_AT.append(np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 1.5)))[:, None]])); roads.append((sec_of(float(locate(q_.mean(0))[0][0])), 5, 0, float(l_['width']), q_)); _nlane[0] += 1; _nlane[1] += float(np.linalg.norm(np.diff(q_, axis=0), axis=1).sum()) / 1000
