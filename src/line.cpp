@@ -210,7 +210,8 @@ static void join_courses(const LineData& L) {
 
 // The city about another line, as far as it is seen from this one (far_city.h): an area of the far city made of the other line's own scene, which it goes on pointing into. The rows that are seen (LineView) are put in
 // order by the tiles of the wide ground, the buildings by the quarters of a tile. Four bytes a row and some fifty a tile, in hand until another line is chosen.
-static FarCity OTHER;
+static FarCity OTHER; static const SceneData* OTHER_SCENE = nullptr;
+const SceneData* line_other_scene() { return FAR_CITY[FAR_OTHER] ? OTHER_SCENE : nullptr; }
 bool OTHER_CITY = true;      // (for the tools: tools/shot.cpp, OTHERCITY=0)
 static const FarCity* other_city(const SceneData& sc, const LineView& V) {
     if (!OTHER_CITY || sc.bldSec[sc.nsec] != V.n[0] || sc.roadSec[sc.nsec] != V.n[1] || sc.treeSec[sc.nsec] != V.n[2]) return nullptr;
@@ -235,7 +236,7 @@ static const FarCity* other_city(const SceneData& sc, const LineView& V) {
     int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.n[0] + q.n[1] + q.n[2] + q.n[3] + q.n[4] + q.n[5]) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5]}; }
     for (int k = 0; k < 3; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
     el_free(c);
-    OTHER = FarCity{cells, C, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, V.seen, V.about, true, false, ix[0], ix[1], ix[2], V.off}; return &OTHER;
+    OTHER = FarCity{cells, C, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, V.seen, V.about, true, false, ix[0], ix[1], ix[2], V.off}; OTHER_SCENE = &sc; return &OTHER;
 }
 
 // ---- Another line's railway (line.h, OtherRailway) ----

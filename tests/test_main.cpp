@@ -298,6 +298,16 @@ static void test_light() {
     sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0, at = s.skyD; int drawn = 0;
         for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); drawn += s.skyD != at; at = s.skyD; old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
         CHECK(drawn >= 5 && drawn <= 6 && old < 1.05, "in five seconds of dusk the sky is drawn %d times, at the longest %.2f s apart", drawn, old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
+    // no star or planet is darker than the sky about it, at whatever hour: one that is only coming out at dusk was a black spot on it (the owner, 31 December 2026)
+    { int stars = 0, dark = 0; for (double hour = 19.5; hour < 23.2; hour += 0.15) {
+        sim_configure(0, 2, 1950, 157, hour * 3600, 1); const int id = s.sky.id, n = soft_mesh_corners(id); static float dome[3000][6]; int nd = 0;
+        for (int i = 0; i < n && nd < 3000; i++) { float p[3]; int c[3]; soft_mesh_corner(id, i, p); if (length(V3{p[0], p[1], p[2]}) < 49.9) continue; soft_mesh_colour(id, i, c); for (int k = 0; k < 3; k++) { dome[nd][k] = p[k] / 50; dome[nd][3 + k] = (float)c[k]; } nd++; }
+        for (int i = 0; i < n; i += 3) {
+            float p[3]; int c[3]; soft_mesh_corner(id, i, p); const V3 d = V3{p[0], p[1], p[2]}; const double r = length(d); if (r < 48.4 || r > 49.5) continue;
+            soft_mesh_colour(id, i, c); double least = 1e9; for (int k = 0; k < nd; k++) if (dot(V3{dome[k][0], dome[k][1], dome[k][2]}, d * (1 / r)) > 0.96) least = fmin(least, dome[k][3] + dome[k][4] + dome[k][5]);
+            stars++; dark += c[0] + c[1] + c[2] < least - 3;
+        } }
+        CHECK(stars > 200 && !dark, "%d of %d stars' faces are darker than the sky about them between half past seven and eleven", dark, stars); }
     // in it every planet is where it stands at that second, on its own course: after a turn of the stars each is somewhat off its old place among them
     double strayed = 0; for (int k = 0; k < 5; k++) { double mag; const double off = length(planet_direction(k, 1950, 157, 0, 1, &mag) - planet_direction(k, 1950, 157, 86164.0905, 1, &mag)); strayed += off; CHECK(off < 0.045, "planet %d has gone %.4f of a radian in a day", k, off); }
     CHECK(strayed > 0.01, "the planets stand still among the stars (%.5f)", strayed);
@@ -756,6 +766,32 @@ static void test_lit_seen() {
 // The flying camera (src/sim.cpp): it begins in its home behind the cab, going round the driver, never from the cab's own view, and is moved by the camera keys; going round, it always looks at the driver's place; flying free, it keeps
 // its place beside the moving train, round curves too, above the ground and within its reach. While it is flown the train keeps its lever and answers to none of its own keys; afterwards it is driven from there, and the view is one
 // more in the camera key's round. Begun again it is where it was left.
+// The free camera has traffic where it can fly to: on the streets of the city about another line and on the far city's own main streets, none where no street is drawn, none that jumps where one list of streets runs on into
+// another; and a train's streets are what they were when it is put away (the owner, 31 December 2026: "theres no car traffic in free caemra mode out along the new part")
+static void test_traffic_beyond() {
+    sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true; const int before = traffic_count(*s.traffic);
+    static const double AT[][2] = {{-3000, 6200}, {-900, 6000}, {-300, 7000}, {700, 11000}}; static V3 was[400000]; static bool had[400000]; double st[18];
+    for (const auto& at : AT) {
+        double ss, lat; route_locate(rd, at[0], at[1], ss, lat); sim_free_camera(ss, 1950, 157, 16 * 3600, 1); s.freeEye = V3{at[0], 210, at[1]}; const Traffic& t = *s.traffic; const int n = traffic_count(t); CHECK(n < 400000 && traffic_beyond(t), "%d places for vehicles", n);
+        traffic_about(*s.traffic, s.freeEye); int out = 0, lost = 0, jumps = 0; for (int i = 0; i < n; i++) had[i] = false;
+        for (int f = 0; f < 300; f++) {
+            traffic_step(*s.traffic, s.crossings, nullptr, 0, 16 * 3600 + f / 30.0, ss, 1 / 30.0);
+            for (int i = 0; i < n; i++) {
+                if (!traffic_active(t, i) || !traffic_car_near(t, i, s.freeEye, 900)) { had[i] = false; continue; }
+                V3 fw; const V3 p = traffic_car(t, sc, i, fw); if (hypot(p.x - at[0], p.z - at[1]) > 900) { had[i] = false; continue; }
+                traffic_car_state(t, i, 0, st); if (had[i] && hypot(p.x - was[i].x, p.z - was[i].z) > 1.2 && st[1] > 5 && st[1] < st[3] - 5) jumps++;
+                was[i] = p; had[i] = true; if (f) continue;
+                out++; double d2 = 1e18; auto road = [&](const SceneRoad& R, const float* q) { if (R.kind > 3 || R.n < 2) return; for (int k = 0; k + 1 < R.n; k++, q += 2) { const double x = q[2] - q[0], z = q[3] - q[1], l2 = x * x + z * z, u = l2 > 1e-9 ? m_clamp(((p.x - q[0]) * x + (p.z - q[1]) * z) / l2, 0, 1) : 0, a = q[0] + x * u - p.x, b = q[1] + z * u - p.z; d2 = m_min(d2, a * a + b * b); } };
+                for (int r = 0; r < sc.roadSec[sc.nsec] && d2 > 36; r++) if (fabs(sc.rpts[sc.roads[r].first * 2] - p.x) < 1500) road(sc.roads[r], sc.rpts + sc.roads[r].first * 2);
+                for (const FarCity* F : FAR_CITY) for (int c = 0; F && c < F->ncells && d2 > 36; c++) for (int r = F->cells[c].road; r < F->cells[c].road + F->cells[c].nroad; r++) { const SceneRoad& R = far_road(*F, r); road(R, F->rpts + R.first * 2); }
+                lost += d2 > 100;
+            }
+        }
+        CHECK(out > 40 && !lost && !jumps, "about (%.0f, %.0f) the free camera has %d vehicles within 900 m, %d of them on no street, %d that jump", at[0], at[1], out, lost, jumps);
+    }
+    sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
+    WORLD_NO_BUILD = built;
+}
 static void test_flying() {
     sim_init(); Sim& s = sim_get(); sim_configure(0, 27, 1950, 157, 10 * 3600, 1); const RouteData& rd = *s.world.route; Train& t = s.train; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true;
     auto run = [&](double sec, double v) { for (double q = 0; q < sec; q += 1.0 / 60) { if (v >= 0) t.v = v; sim_step(1.0 / 60); } };
@@ -1507,6 +1543,7 @@ int main(int argc, char** argv) {
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
+    if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
@@ -1516,7 +1553,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

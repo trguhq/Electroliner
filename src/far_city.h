@@ -17,8 +17,8 @@ const int FAR_QUAY = 7;              // (and: a sea wall, a pier, a breakwater: 
 const int FAR_DECK = 8;              // (and: a roadway raised over the ground, on walls down to it, or with flags 1 on a bridge, with flags 2 without parapets, with flags 4 with a height for each of its points in place of that pair; after its points a pair of numbers more, how high it lies over the lake at its two ends, metres)
 // The ground there on a square net from (x0, z0). level: decimetres above the datum, where the route's wide grid has none of its own; 0 leaves what the grid has. over: the net's level holds also where the grid has a
 // value (which east of the shore is only its row's last one carried on), and its last column's goes on eastward without end: the lake. cover, a byte to a node (null: none): what lies on it: 0 what the ground along the
-// line there has, 1 to 100 how much of it in a hundred is a city's ground, paved, built on and trodden, and FAR_SAND, FAR_LAWN.
-enum { FAR_SAND = 101, FAR_LAWN = 102 };
+// line there has, 1 to 100 how much of it in a hundred is a city's ground, paved, built on and trodden, and FAR_SAND, FAR_LAWN, FAR_PLAIN_LAND (the great plain's own colour, which goes on beyond the last tile: no edge shows).
+enum { FAR_SAND = 101, FAR_LAWN = 102, FAR_PLAIN_LAND = 103 };
 // town: an outline, x and z by turns, ntown of them: inside it a city's ground whatever cover says, which goes by nodes a hundred metres apart.
 struct FarGround { double x0, z0, step; int nx, nz; const short* level; const unsigned char* cover; bool over; const float* town = nullptr; int ntown = 0; };
 // seen: the place on the line that it is seen from, the middle of the stretch, and about: how far off that a train may be for it to be held and drawn (beyond, the houses about the line hide it); plain: its buildings

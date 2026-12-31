@@ -16204,15 +16204,33 @@ to the yellow, so we can add buildings later if it needs it".
 - **Stand-ins** (`tools/build_photo_blocks.py ravenswood`, `data/reconstructed_ravenswood.json`): 3,295 on lots that the photograph has roofed and that are empty or built anew since, of their neighbours' kind and height, by the generator and not by hand. Today's garages count as standing for it, though the far table leaves them
   out: without that it set a cottage where each garage stands. None in a park.
 - **Parks**: of those of today, Welles, Chase, Gross and Jensen Park were there (Gross Park was renamed in 1952 for the man who had laid it out, Jensen Park was handed to its park district in 1930); eight small ones were houses, a river bank or, Giddings Plaza, the end of Giddings Street, which is back (`data/parks_1950.json`).
-- **The river**: the North Branch between its banks of 1938-39, read on the photograph every 10 m, from the mouth of the North Shore Channel past Ravenswood Manor and through the land to Riverview, where it goes on along the banks the park has always had. It has the lake's level as the rest of the river has
-  (`src/world.cpp`, `water_setup`: a water that lies wholly on the far city's net). Riverview's own piece lay 2.2 m higher: its banks are as much deeper now, and Addison Street crosses on a plain span [ASSUMED].
+- **The river**: the North Branch between its banks of 1938-39, read on the photograph every 10 m, from the mouth of the North Shore Channel past Ravenswood Manor and through the land to Riverview, where it goes on along the banks the park has always had, and from below Belmont Avenue, read by eye, on to
+  Diversey Avenue, where the main line's own river (`data/north_branch_1950.json`) takes it on: one water from the Channel to the Loop. It has the lake's level as the rest of the river has (`src/world.cpp`, `water_setup`: a water that lies wholly on the far city's net). Riverview's own piece lay 2.2 m higher: its banks are as much
+  deeper now, at its south end they run down into the ground's, and Addison Street crosses on a plain span [ASSUMED].
 - **The land** (`land` in the ground's file) between the strip and Riverview, north and east of the park: plain ground, no building, no street, no tree. Its levels are true, so that blocks can be put on it without laying it again; about the park they go over to 0.7 m under the park's own ground within 200 m. What was gathered for
   it is kept with the raw files: `build/ravenswood/land_gathered_1938.json` (seventeen buildings read off the photograph, among them Commonwealth Edison's Northwest Station with its stacks' shadows, and what is later than 1950), `osm_api.json` (streets and outlines) and `assessor_parcels.csv` (lots) beside it.
 - **One level net** for all of it (`data/far_ground_ravenswood.json`, `tools/far_ground.py ravenswood`): nodes 100 m apart, read along today's streets on the lidar surface of 2022; where it lies over the net of the city beyond the bends it has that one's levels (they were 3 cm apart on the mean). Outside the built outline the
-  ground is grass, not a city's.
+  ground has the great plain's own colour, so that no tile's edge shows against it.
 - **Edges of all far ground**: a piece of street that only began in it stayed with the main line's scene until 0.3.50 and lay there by itself, 32 of them; they are cut at the edge now, and a piece or a group of pieces that comes within 15 m of no other street and is shorter than 300 m is left out (`tools/far_city.py`, `at_limit`,
   `stubs`).
 - **Checked** by dry runs of the scene builder against the work branch: within 520 m of the main line nothing changes. Beyond, across Graceland and St. Boniface, 224 stand-ins and undated outlines are judged by the photograph for the first time and 71 more stand. On the new ground nothing stands in water, none in another building,
   two stand-ins reach more than a metre into a street.
 - **ASSUMED**: that what the photograph has still stood in June 1950; the kind and height of every stand-in. **ESTIMATED**: heights by shadows, to a storey; the traced outlines, to 3 m.
 - **Sources**: as for the city beyond the bends (above), and the Chicago Park District on Gross Park (https://www.chicagoparkdistrict.com/parks-facilities/gross-theodore-park) and Jensen Park (https://www.chicagoparkdistrict.com/parks-facilities/jensen-christ-park).
+
+## The free camera over another line's city: windows, traffic, stars (31 December 2026)
+
+The owner, flying from the North Shore's line out over the Ravenswood on the test page: "i see other problems like only low res trees are drawn here", "the lights dont draw on the buildings until the camera is close", "theres no car
+traffic in free caemra mode out along the new part", and a black star on the evening sky.
+
+- **Windows.** More than 800 m from the line driven the houses of the far city had a pane or two, on the walls turned to that line alone; from any other side the town lay dark round the houses within 200 m of the eye, which are
+  modelled in full. For the free camera they now have all their rows of windows on every wall however far off (`far_buildings`, `src/world.cpp`): 5 to 10 % more triangles in its frame. At the lower render qualities (`backWindows` off)
+  the plainest form stays, with panes on every wall. A train's far city is what it was.
+- **Traffic** (`streets_join`, `src/traffic.cpp`). A scene lists the streets that carry traffic, and the main line's list ended with the main line's own ground. When the free camera is set out, the streets are laid anew: this line's own;
+  of the other line's list (`line_other_scene`) every length of 40 m or more that none of this line's runs along and that is drawn (by this line's scene or the far city's tables: no vehicle drives where there is no street); and the main
+  streets of the far city's own tables, which no list has, strung together from their pieces. A street that runs from one list on into the next is one street, and nobody appears or vanishes at the seam. Signals and signs come with
+  the other scene's streets; where two main streets of the far city's own cross, a signal [ASSUMED]. The corners' signals that no section of the line has are drawn by `sim_draw`. Within 800 m of six places along the Ravenswood there
+  were no vehicles at all; there are 110 to 250 now on a weekday at four, as on that line's own world, 134 at Lincoln Avenue and Diversey (15 before), 100 by the lake. Laid anew in half a second, once, as the camera is set out and
+  once as it is put away; a train's traffic is what it was, vehicle for vehicle. Tested by `test_traffic_beyond`.
+- **Stars.** A star just coming out at dusk was drawn in its own faint colour, darker than the sky it stood in: a black spot. Its light is now added to the sky's in that place (`build_sky`, `src/sim.cpp`). Tested by `test dusk`: of 12,062
+  faces of stars and planets between half past seven and eleven on a June evening none is darker than the sky about it; 664 were.
