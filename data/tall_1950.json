@@ -1,5 +1,5 @@
 {
- "note": "The tall buildings of today's map in Chicago and Evanston, 22 m and more, that the records leave open, as they were judged one by one on the air photograph of 1938-39 and by what is known of them (31 December 2026). stood: not dated by any record, or by one that has the year of a conversion, and there in 1950; way: OpenStreetMap's number, height_m only where the lidar's of 2022 is not to be used. later: dated by the county's record before 1953 and yet not of that time (the record has the year of what stood on the lot before), or lower than 22 m, without a year and plainly of our own day. Every other tall one without a year on any record is taken as later than 1950 by the rule in tools/build_scene.py (TALL_M). Heights and the City's years: data/roof_heights.csv.",
+ "note": "The tall buildings of today's map in Chicago and Evanston (and one in Milwaukee), 22 m and more, that the records leave open, as they were judged one by one on the air photograph of 1938-39 and by what is known of them (31 December 2026). stood: not dated by any record, or by one that has the year of a conversion, and there in 1950; way: OpenStreetMap's number, height_m only where the lidar's of 2022 is not to be used. later: dated by the county's record before 1953 and yet not of that time (the record has the year of what stood on the lot before), or lower than 22 m, without a year and plainly of our own day. Every other tall one without a year on any record is taken as later than 1950 by the rule in tools/build_scene.py (TALL_M). Heights and the City's years: data/roof_heights.csv.",
  "stood": [
   {"way": 134142294, "name": "Dearborn Homes, 2920 South State Street", "year": 1950, "by": "the housing authority's first with lifts, finished in 1950; the 1938 photograph has the ground before"},
   {"way": 134142298, "name": "Dearborn Homes, 2930 South Dearborn Street", "year": 1950, "by": "the housing authority's first with lifts, finished in 1950; the 1938 photograph has the ground before"},
@@ -66,6 +66,7 @@
   {"way": 1201513137, "name": "Evanston Gateway", "why": "of our own day; not on the photograph of 1938-39"},
   {"way": 210962503, "name": "All Faith Pavilion Nursing & Rehabilitation Center", "why": "a nursing home of our own day; not on the photograph of 1938-39"},
   {"way": 173328326, "name": "401 East Ontario Street", "why": "of our own day"},
-  {"way": 210913324, "name": "Paul G. Stewart Apartments III", "why": "the housing authority's, 1970s; not on the photograph of 1938-39"}
+  {"way": 210913324, "name": "Paul G. Stewart Apartments III", "why": "the housing authority's, 1970s; not on the photograph of 1938-39"},
+  {"way": 53293603, "name": "Cobeen Residence Hall, Marquette University, Milwaukee", "why": "a hall of residence of ten storeys, about 1965; doubtful on the photograph of 1951"}
  ]
 }
