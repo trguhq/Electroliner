@@ -71,6 +71,8 @@ for q_ in greens: d.polygon([(x * 2, y * 2) for x, y in map(px, q_)], fill=PARK)
 for b in sm['blds']: d.polygon([(x * 2, y * 2) for x, y in map(px, b)], fill=BLOCK)
 for kind, width, pts in sm['roads']:
     if kind == 4: poly(pts, WATER, width / M)
+for k_, q_ in sm.get('areas', []):
+    if k_ == 2: d.polygon([(x * 2, y * 2) for x, y in map(px, q_)], fill=WATER)      # (the waters the scene has by their banks)
 for kind, width, pts in sm['roads']:
     if kind in (2, 3): poly(pts, STREET, max(width / M, 1.0))
 for kind, width, pts in sm['roads']:
