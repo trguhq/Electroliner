@@ -2894,6 +2894,25 @@ stones.sort()
 print('grave markers beyond 380 m of the track: %d' % _n_far)
 
 _stage('stones')
+# ---- the waters as they are drawn: every pond, river, canal and slip (where areas overlap, the first in the list holds: src/world.cpp, area_at) ----
+# One rule for the whole line: nothing that stands on the ground stands in them. A lot is laid clear of them, on another side of its building if need be; what is in them at the end goes (nothing_in_the_water, below).
+class Waters:
+    def __init__(s): s.w = [(i_, np.asarray(r_, float)) for i_, (k_, r_) in enumerate(areas) if k_ == 2 and len(r_) >= 3]; s.lo = np.array([r_.min(0) for _, r_ in s.w]).reshape(-1, 2); s.hi = np.array([r_.max(0) for _, r_ in s.w]).reshape(-1, 2)
+    def has(s, pts):
+        pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+        for j_ in np.nonzero((s.lo < pts.max(0)).all(1) & (s.hi > pts.min(0)).all(1))[0] if len(pts) else ():
+            i_, r_ = s.w[j_]; sel = np.nonzero((pts >= s.lo[j_]).all(1) & (pts <= s.hi[j_]).all(1) & ~out)[0]
+            if len(sel): sel = sel[np.array(inside(r_, pts[sel]), bool)]
+            for k2_, r2_ in areas[:i_] if len(sel) else ():
+                if k2_ == 2 or len(r2_) < 3 or not len(sel): continue
+                r2_ = np.asarray(r2_, float); on_ = (pts[sel] >= r2_.min(0)).all(1) & (pts[sel] <= r2_.max(0)).all(1)
+                if on_.any(): on_[on_] = np.array(inside(r2_, pts[sel][on_]), bool); sel = sel[~on_]
+            out[sel] = True
+        return out
+def _lot_grid(l_):
+    ax_ = np.array([l_[3], l_[4]]); ay_ = np.array([-ax_[1], ax_[0]])
+    return np.array([np.array([l_[1], l_[2]]) + ax_ * (u_ * l_[5]) + ay_ * (v_ * l_[6]) for u_ in np.linspace(-1, 1, 9) for v_ in np.linspace(-1, 1, 5)])
+_waters = Waters()
 # ---- parking lots beside the larger shops, works and public buildings, where the ground is clear ----
 def obb(p):
     best = None
@@ -2937,7 +2956,7 @@ for b in blds:
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
         if len(taken) and (((g[:, None, :] - taken[None, -4000:, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue      # (lots are made in order along the line: only the latest can be near)
         ls, ld = locate(g)
-        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any(): continue
+        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any() or _waters.has(g).any(): continue
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * _rng_at(c).uniform(0.2, 0.6)), _seed_at(*c)))
         break
@@ -3848,6 +3867,19 @@ if MKE_FIX:
     print('Milwaukee, 5th Street to 6th Street as in 1951: %d street pieces taken out, %d put in; %d intersection moved; %d traffic path straightened; %d buildings, %d trees and %d parking lots off the tracks and the streets' % (
         len(_gone), len(roads) - (_nr0 - len(_gone)), _nj, _np, len(_bdrop), _nt0 - len(trees), _nl0 - len(lots)))
     line = LINE_TRUE              # (the route map is drawn from the line as it lies)
+
+# ---- nothing in the water (the owner, 31 December 2026: "building in water of canal on left heading south across viaduct in milwaukee"): trees, lots, and buildings with more than half their ground in it ----
+# (Buildings by the traced water of the districts are held to a seventh, above. Many a warehouse of Chicago's stood on the dock wall itself, and the outlines there are good to a few metres.)
+_waters = Waters(); _nw = len(trees), len(lots), len(blds)
+if trees: _wt = _waters.has(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, k_ in zip(trees, _wt) if not k_]
+lots = [l_ for l_ in lots if _waters.has(_lot_grid(l_)).mean() <= 0.05]
+_wc = _waters.has(np.array([np.asarray(b_[7], float).mean(0) for b_ in blds])) if blds else []; _wg = []
+def _ground_of(q_):
+    g_ = np.stack(np.meshgrid(np.linspace(*q_[:, 0][[q_[:, 0].argmin(), q_[:, 0].argmax()]], 11)[1:-1], np.linspace(*q_[:, 1][[q_[:, 1].argmin(), q_[:, 1].argmax()]], 11)[1:-1]), -1).reshape(-1, 2); in_ = np.array(inside(q_, g_), bool); return g_[in_] if in_.any() else q_.mean(0)[None]
+for b_, k_ in zip(blds, _wc):
+    if k_ and _waters.has(_ground_of(np.asarray(b_[7], float))).mean() > 0.5: _wg.append(b_)
+if _wg: _wid = {id(b_) for b_ in _wg}; blds = [b_ for b_ in blds if id(b_) not in _wid]
+print('taken out of the water: %d trees, %d parking lots, %d buildings, at %s' % (_nw[0] - len(trees), _nw[1] - len(lots), len(_wg), [tuple(np.asarray(b_[7], float).mean(0).round(0).tolist()) for b_ in _wg][:12]))
 
 # ---- a line that leaves the main line: what it brings of its own ----
 # The simulator joins the main line's scene before SPLIT to this one's beyond it (src/line.cpp): the bulk lists by

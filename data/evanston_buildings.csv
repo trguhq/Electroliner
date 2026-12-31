@@ -395,7 +395,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -96002,43.030798,-87.917750,,,industrial,1,273,2,"stand-in: building in the coal yard east of the viaduct, outline traced from the 1951 air photograph",air-photo+outline-air-photo
 -96001,43.028426,-87.917136,,,industrial,1,554,2,"stand-in: long shed in the yard east of the viaduct, south of the warehouse, outline traced from the 1951 air photograph",air-photo+outline-air-photo
 -96000,43.028949,-87.917754,,,industrial,2,1026,2,"stand-in: warehouse beside the 6th Street viaduct, east side, north of Oregon Street, outline traced from the 1951 air photograph",air-photo+outline-air-photo
--30526,43.031921,-87.915894,,,industrial,1,803,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
+-30526,43.031921,-87.915894,,,industrial,1,803,0,dropped: in the water of 1951,
 -30525,43.032255,-87.915960,,,industrial,1,1079,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30512,42.020119,-87.670317,,,industrial,2,2209,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
 -30486,42.019544,-87.671494,,,store,1,103,1,"stand-in: a park now, traced from the period air photograph",air-photo+invented
@@ -1346,11 +1346,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7612,43.028543,-87.912372,,,house,2,91,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7611,43.028542,-87.912261,,,house,2,86,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7610,43.028562,-87.912150,,,house,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7605,43.028061,-87.920736,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
+-7605,43.028061,-87.920736,,,house,2,42,0,dropped: in the water of 1951,
 -7602,43.027372,-87.920740,,,house,2,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7600,43.027371,-87.920630,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7598,43.027371,-87.920519,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7585,43.028217,-87.920442,,,house,2,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
+-7585,43.028217,-87.920442,,,house,2,43,0,dropped: in the water of 1951,
 -7584,43.028217,-87.920213,,,house,2,106,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7582,43.027521,-87.912222,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7581,43.034433,-87.913380,,,store,5,660,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -4890,7 +4890,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 663078305,43.029899,-87.911290,1909,590,store,3,264,3,kept,record+outline-today+record-type
 663078306,43.029975,-87.912906,1900,590,store,2,164,3,kept,record+outline-today+record-type
 663078307,43.029656,-87.912202,2016,590,store,1,952,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
-663078308,43.029923,-87.919571,,,industrial,1,252,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
+663078308,43.029923,-87.919571,,,industrial,1,252,0,"dropped: later than 1950: a shed of 14 m by 19 with no year on record, on the ground of the broad flat-roofed building the photograph has there (data/works_1951.json, line 146) (the same)",
 663078309,43.029613,-87.911373,2007,663,industrial,4,548,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
 663078310,43.029819,-87.919796,,,industrial,1,173,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
 663078311,43.029673,-87.913001,1903,590,store,4,523,3,kept,record+outline-today+record-type
@@ -5561,7 +5561,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 892399076,43.031798,-87.923132,,,garage,1,48,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
 892399078,43.031882,-87.923124,,,industrial,1,108,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
 892468610,43.031147,-87.916984,2016,EX,garage,1,16,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json) (the year, 2016, is the map's own)",
-892505058,43.030371,-87.919790,,,industrial,4,1663,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
+892505058,43.030371,-87.919790,,,industrial,4,1663,0,"dropped: later than 1950: an outline of today with no year on record, 52 m by 66, over the edge of the west slip: the photograph has two others there (data/works_1951.json, lines 146 and 151) (the county's air photograph of 1951)",
 892781487,43.029022,-87.926621,,,store,1,1099,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
 893151656,43.030248,-87.923600,,,garage,1,27,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
 893151657,43.030251,-87.924171,,,garage,1,27,0,"dropped: far down the Menomonee valley, no year of 1950 or before on record: the traced buildings of 1951 stand there (data/valley_1951.json)",
