@@ -192,6 +192,10 @@ static const int PLAT_PER_SEC = 4;
 static short* PLAT_SEC = nullptr; static int PLAT_NSEC = 0;      // each section: up to four of PLATS that reach into it (-1: no more)
 const double BENCH_BACK = 0.5, BENCH_END = 2.0, BENCH_TAPER = 4.0, BENCH_FILL = 2.2, BENCH_FADE = 1.0, BENCH_CLEAR = 7.0;      // BENCH_END: the bench runs on this far beyond a platform's end, under its ramp
 int world_platforms(const StationPlat** list) { *list = PLATS; return NPLATS; }
+static double SIDE_PLATS[64][2]; static int NSIDE_PLATS = 0;      // (world_side_platform)
+void world_side_platform(double s0, double s1) { for (int i = 0; i < NSIDE_PLATS; i++) if (SIDE_PLATS[i][0] == s0) return; if (NSIDE_PLATS < 64) { SIDE_PLATS[NSIDE_PLATS][0] = s0; SIDE_PLATS[NSIDE_PLATS++][1] = s1; } }
+int world_side_platforms(const double (**list)[2]) { *list = SIDE_PLATS; return NSIDE_PLATS; }
+static bool side_platform_at(double s) { for (int i = 0; i < NSIDE_PLATS; i++) if (s > SIDE_PLATS[i][0] - 0.5 && s < SIDE_PLATS[i][1] + 0.5) return true; return false; }
 double world_form_level(const RouteData& rd, double s) { return route_frame(rd, s).p.y - form_drop(s); }
 // The bench is one with the ground's mesh, whose rows lie every 10 m: a knot within a metre of a row is put on it
 static double bench_snap(double k) { double r = m_floor(k / 10 + 0.5) * 10; return m_abs(k - r) < 1.0 ? r : k; }
@@ -594,7 +598,7 @@ static double shear_reach(const Abut& a) { const double t = m_abs(a.tan); return
 double world_platform_clear(int span, int end) { return BENCH_CLEAR + shear_reach(ABUTS[span][end]); }
 double world_abutment_at(const RouteData& rd, int span, int end, double lat) { return sweep_cross(rd, span, end, lat); }
 static void plats_init(const RouteData& rd, const SceneData& sc) {
-    NPLATS = 0;
+    NPLATS = 0; NSIDE_PLATS = 0;
     if (PLAT_SEC) el_free(PLAT_SEC);
     PLAT_NSEC = (int)(route_length(rd) / SECTION_LEN) + 1;
     PLAT_SEC = (short*)el_alloc(sizeof(short) * (usize)(PLAT_NSEC * PLAT_PER_SEC));
@@ -6416,7 +6420,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     for (double s = m_floor(s0 / 180) * 180 + 90; s < s1 && (s < ROUTE_HOWARD - 200 || !line_on_main(s)); s += 180) {
         if (s < s0 || s < 30) continue;
         Frame f = route_frame(rd, s);
-        if (track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a side track leaves here
+        if (side_platform_at(s) || track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a station's platform lies there (its floor is lower than the board's top), or a side track leaves here
         V3 o = f.p + f.r * 1.95 - anchor;
         post(mb, o - V3{0, 0.2, 0}, 1.25, 0.035, rgb(0.20, 0.22, 0.21));
         V3 c = o + V3{0, 1.25, 0} - f.t * 0.04, u = {0, 0.21, 0}, r = f.r * 0.21;
