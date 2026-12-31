@@ -3,6 +3,8 @@
 //              the scene; the owner, 31 December 2026: "fill in into the distance a bit so they dont see off the edge of the buildings heading north");
 //   LAKEFRONT  between the 'L' and the lake, from North Avenue to the river's mouth (6.1 to 8.2 mi to the right, and straight ahead on the way east at North Avenue): the tall buildings and the shore of 1950
 //              (data/lakefront_1950.json; tools/lakefront.py writes the table, without the scene; the owner, the same day: "start with the tall ones and include the lakefront in that area").
+//   the last   the city about another line, where the two run a kilometre or two apart (the main line and the Ravenswood): no table of its own, but those rows of that line's scene that are seen from here
+//              (tools/line_views.py), put in order when the line is chosen (src/line.cpp, other_city).
 // It belongs to no section of the line. It goes by the tiles of the wide ground (world.h: 400 m square), and src/world.cpp builds a tile's as the train comes near. The same for every line: they run as one there.
 #pragma once
 #include "scene.h"
@@ -18,9 +20,14 @@ enum { FAR_SAND = 101, FAR_LAWN = 102 };
 struct FarGround { double x0, z0, step; int nx, nz; const short* level; const unsigned char* cover; bool over; };
 // seen: the place on the line that it is seen from, the middle of the stretch, and about: how far off that a train may be for it to be held and drawn (beyond, the houses about the line hide it); plain: its buildings
 // more than FAR_PLAIN from the track have the plainest form (building_far); sides: they have their windows' panes on every wall, not only on those turned to the track: a train sees them from well to either side, and whoever flies there from the lake
-struct FarCity { int ncells; const FarCell* cells; const SceneBuilding* blds; const float* bpts; const SceneRoad* roads; const float* rpts; const SceneTree* trees; FarGround ground; double seen, about; bool plain, sides; };
+// bix, rix, tix: its buildings, streets and trees are these rows of the tables, in this order (none given: the tables' own order)
+struct FarCity { int ncells; const FarCell* cells; const SceneBuilding* blds; const float* bpts; const SceneRoad* roads; const float* rpts; const SceneTree* trees; FarGround ground; double seen, about; bool plain, sides; const int *bix = nullptr, *rix = nullptr, *tix = nullptr; };
+inline const SceneBuilding& far_bld(const FarCity& F, int i) { return F.blds[F.bix ? F.bix[i] : i]; }
+inline const SceneRoad& far_road(const FarCity& F, int i) { return F.roads[F.rix ? F.rix[i] : i]; }
+inline const SceneTree& far_tree_at(const FarCity& F, int i) { return F.trees[F.tix ? F.tix[i] : i]; }
 extern const FarCity FAR_BENDS, LAKEFRONT;      // src/gen/far_city.cpp, src/gen/lakefront.cpp
-const int NFAR_CITY = 2; extern const FarCity* FAR_CITY[NFAR_CITY];      // the areas (null: left out)
+const int NFAR_CITY = 3; extern const FarCity* FAR_CITY[NFAR_CITY];      // the areas (null: left out)
+const int FAR_OTHER = NFAR_CITY - 1;                                    // the last of them: another line's
 inline int far_cells() { int n = 0; for (const FarCity* c : FAR_CITY) n += c ? c->ncells : 0; return n; }
 // the i-th tile of all of them (World::far has them in that order), and whose it is
 struct FarRef { const FarCity* city; const FarCell* cell; };

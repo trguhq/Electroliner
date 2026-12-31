@@ -3273,6 +3273,73 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   wings still flat-roofed in 1950 (the roof was later carried over them; no date found), Central's auxiliary exit drawn in the
   bridge's north abutment (it stood under steel north of the street, which the model's bridge does not reach).
 
+## The Ravenswood line, Clark Junction to Kimball (31 December 2026; not yet published)
+
+The owner: "I want to try the line to kimball if you think you can do it ... Do it the same way as the Evanston line where it shares all the world data with the other lines", and "Make a playable service of the Ravenswood line".
+
+A third line in the same engine (`LINE_RAVENSWOOD`, `src/line.h`): the main line as far as the section's start at s0 = 17,600 m, just north of Belmont's platforms, then 7.7 km of its own to Kimball and Lawrence Avenues. It is put together when it is chosen, as the Evanston line is, so
+that nothing south of the junction is held twice. The tables of the main line and of the Evanston line are what they were, to the byte.
+
+- **Track** (`tools/build_line.py ravenswood`; one tool for both branch lines, what differs between them in its table `LINES`): today's two Brown Line tracks of OpenStreetMap (ODbL, read 31 December 2026), which lie on the alignment of 1907. Straights are fitted to the map's points and joined
+  by curves with easements: every point of the map lies within 1.5 m of the line, half of them within 0.4 m. Outbound the train leaves track 4 for track 3 by a crossover and crosses tracks 2 and 1 on the level, as until the flyover of 2021; inbound it comes in on track 1. Curves of 215 m at the junction,
+  124, 130 and 180 m on the way, 36 m into Kimball. At the river the tracks go round on the detour of 1950, up to 5.5 m north of the straight line (`data/ravenswood_1950.json`, `bridge`).
+- **Heights**: along the structure those the rails have today (the county's lidar surface of 2022, in the record as `rail_2022`), at least 5.6 m over each street; 10.1 m over the street where the 'L' passes over the Chicago & North Western's bank; the ramp west of Western Avenue at 19 in a thousand, the steepest.
+  Steel to 23,354 m, a fill between walls, on the ground from about 23,410 m.
+- **Side tracks** (`tools/line_rails.py ravenswood`, `src/gen/rails_ravenswood.cpp`; run it after `build_line.py` or `build_branches.py`): of the world's one list (`src/gen/branches.cpp`) the lengths within reach of the line, less the map's own copy of it; the main line's four tracks running on from the junction for 2 km;
+  the Chicago & North Western south to Belmont on its bank, its rails 3.5 to 4.4 m over Ravenswood Avenue, on steel over the cross streets; the storage track at Western; the crossovers of 1950; Kimball's yard: fifteen stub tracks to Lawrence Avenue (the map's, within 2 m of the record), two into the shop, three beside it.
+- **The river bridge** is a timber trestle (`build_trestle`, `src/world.cpp`; the span named in the line's data, `LineData::trestle`): "rather makeshift" is all that is written of it. Bents of seven piles 4.6 m apart with sway braces, a stringer under each rail, the ties open, guard timbers, planked bulkheads: the common pile trestle; every dimension ASSUMED.
+- **Stations**: the chapter below. The closed Ravenswood station is drawn and is no train's stop (`STATION_CLOSED`).
+- **Crossings**: Rockwell, Francisco, Sacramento, Albany, Kedzie and Spaulding. Their gates were worked by gatemen: the game's gates, with nothing that flashes (kind 3, `src/scene.h`). No gateman stands there.
+- **Power**: third rail throughout.
+
+**The trains the computer runs.** Their two courses named "Ravenswood" (`src/gen/cta_paths.cpp`, by the Outer and by the Inner Loop) end on the other lines at the edge of what is drawn of the branch, and stay as they are there. On their own line they are carried on over its two tracks to Kimball when it is chosen
+(`join_courses`, `src/line.cpp`), with its eleven stations: no table is added. They have 4 cars in the rush hours and 2 otherwise, as the record has it [ASSUMED there]; every train calls everywhere, though by day A and B trains passed some stations. At Kimball a train that has come in is taken off and the next begins.
+
+**The other trains** go on by the main line where this one turns off it (`line_parted`, `src/line.h`): the North Shore's by the main line's own timetable, track and speed restrictions, so that one sees them run straight on at Clark junction; the North-South and Evanston trains as ever. Where the player's train crosses their tracks
+at the junction they stop for it (`survey_player`, `src/cta.cpp`; `cta_ahead` for the North Shore's). The junction itself has no signals for the player.
+
+**One change on the Evanston line too**: the gates of a line's own crossings come down for the CTA's trains the computer runs (`own_trains`, `src/sim.cpp`); they had stayed up for them.
+
+**The service to drive**, "CTA Ravenswood" in the chooser. Choosing it starts the program on this line. Its timetable is made by the page from the record's figures, which `tools/build_maps.py` puts into `web/maps.json` (`service`): A and B trains in turn from 6:30 a.m. to 9:15 p.m. (Saturdays 7:15), trains to every station
+before and after and on Sundays; Kimball to Randolph and Wells in 31 minutes, 34 to every station; round the Loop counterclockwise and home again, as two runs. Of the day's trains, one every three minutes, every fifth is offered, of the others every third; each is moved by up to five minutes to keep clear of the North Shore's, or left out: 185 runs.
+The player's train goes round the Outer Loop at every hour; the Inner Loop of late evenings and Sundays is the computer's trains' only. The night shuttle to Fullerton is not offered.
+
+**The cars are a stand-in.** The line ran wooden cars in 1950 (the record, `services.cars`). The owner, 31 December 2026: "4000s first, wood later". Which car a train is made of is said in one place, `cta_car_type` in `src/cta.cpp`.
+
+## The Ravenswood line's stations as they stood in June 1950 (31 December 2026; not yet published)
+
+`data/ravenswood_1950.json` has the twelve stations from Clark Junction to Kimball and Lawrence Avenues (Ravenswood, closed on
+1 August 1949, among them), the level crossings, the river bridge, the terminal and its yard, the tracks and the services: places
+in latitude and longitude, sizes in metres, the sources with each; what is not documented is marked `"assumed"`, with a why.
+Sources: the pages of the line and its stations on chicago-l.org (Graham Garfield); the CTA's track book of about 1950 with its
+yard sheet of 20 October 1949, its service pamphlets of 1949 and 1950 and its list of cars of 15 March 1951 (irm-cta.org); the ISGS
+air photograph of Cook County of 1938-39 and the county's lidar surface of 2022; OpenStreetMap.
+
+**How they are drawn.** `tools/l_stations.py` makes the table `src/gen/l_stations.cpp` from the record; run it after any change of
+the record. `src/ev_stations.cpp` finds a station's row by its place (within 90 m), whatever the scene calls it, and draws it with the
+Evanston line's parts, which take their measures from the row:
+
+- the brick house of 1907 at street level under the tracks (Southport, Paulina, Addison, Irving Park, Montrose, Ravenswood, Damen):
+  `brick1910`, Davis Street's, 7.6 m square, three bays wide, its trim of the same brick, a hood over the door, gooseneck lamps;
+- Western Avenue's terra cotta house of the late 1920s: `south_blvd`, with Central Street's shops either side of the entrance;
+- the small wooden house on the platform's street end (Rockwell, Francisco): `wood1931`, Foster's and Noyes's, in white clapboard;
+- the stucco bungalow (Kedzie) and the house of two gabled wings at the corner (Kimball): `bungalow`, which was `linden`;
+- the canopies: over side platforms `nsl_platform`'s roof and arms, arched, with a latticed girder along its columns; between the
+  tracks `linden_canopy`. The platforms are sim.cpp's own, with their ends where the row has them. A closed station has no lamps, and
+  its windows stay dark.
+
+No column of the steel structure stands in a house under it (`ev_no_column`), and a building of the scene that stands where a house
+does is left out (`ev_clears`). Dempster Street's stand-in house and car lot are not set at the end of a line whose last station
+comes from the record (Kimball). The Evanston line's stations are as before: the meshes of its houses and platforms, summer and winter,
+and thirteen pictures of them were compared with those made before the change, and none differs.
+
+**ASSUMED**: that the closed Ravenswood station still stood in June 1950 (the track book draws its platforms; no date of its
+demolition was found) and where along the block its house was; the place of Southport's canopy (its platform's ends are good to 10 m);
+the places of the stairs; the size and the front of Western's house (no photograph of it was found); the size of Kedzie's house and
+the length of its platform; the south end of Kimball's platform and canopy (good to 10 m), its tower's place and its shop's length and
+height; hand-worked gates and gatemen at Rockwell Street, Francisco, Sacramento and Albany Avenues (documented at Kedzie and Spaulding
+Avenues); the intervals in the evening, on Sundays and at night, the time from Kimball to the Loop and the number of cars.
+
 ## Landmarks along the Evanston line (0.2.46)
 
 Five landmarks seen from the Evanston 'L', modelled as they stood in June 1950 by `src/evanston.cpp`

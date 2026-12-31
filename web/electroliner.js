@@ -368,7 +368,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     return bytes;
   };
   // The lines (src/line.h): 0 the main line, Chicago to Milwaukee; 1 the Evanston line, the 'L' from the Loop to Howard and
-  // the Evanston branch on to Linden Avenue, Wilmette. The simulator holds one line at a time: it is started on the line
+  // the Evanston branch on to Linden Avenue, Wilmette; 2 the Ravenswood line, the 'L' from the Loop to Clark Junction and the
+  // branch on to Kimball and Lawrence Avenues. The simulator holds one line at a time: it is started on the line
   // chosen, and to change, the program is started afresh on the other from the bytes kept (the old one's meshes let go
   // first). Before the simulator has been fetched a change of line is only noted.
   let lineNow = 0;
@@ -445,7 +446,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   let { line: imgLine, route: imgRoute } = await imagesOf(M);
   // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
   // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
-  const EVL = maps.lines && maps.lines.evanston ? 1 : 0;      // the Evanston line's id, if this page has it
+  const LINES = { evanston: 1, ravenswood: 2 }, lineId = (name) => (maps.lines && maps.lines[name] ? LINES[name] : 0);      // the ids of the lines beside the main one, by their names in maps.json: those this page has maps of
+  const mapsOf = (id) => { for (const name in LINES) if (LINES[name] === id && lineId(name)) return maps.lines[name]; return maps; };
+  const EVL = lineId('evanston'), RVL = lineId('ravenswood');
+  const rushHours = () => { const t = when(), h = t.seconds / 3600, d = t.date.getUTCDay(); return d > 0 && ((h >= 6 && h < 9) || (h >= 15.5 && h < (d === 6 ? 17.83 : 18.5))); };      // (as the computer's trains have them: src/cta.cpp, rush_hours)
   const TRAINS = [
     { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: T('train.electroliner_about'), kinds: ['electroliner'], cars: () => 0 },
     { id: 'coach', name: T('train.coach'), img: 'train_coach.png', about: T('train.coach_about'), kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
@@ -456,14 +460,16 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     { id: 'loco458', loco: '458', run: 6, name: T('train.loco', { n: 458 }), img: 'train_loco458.png', about: T('train.458_about') },
     { id: 'loco455', loco: '455', run: 2, name: T('train.loco', { n: 455 }), img: 'train_loco455.png', about: T('train.455_about') },
     { id: 'loco453', loco: 'pup', run: 4, name: T('train.loco', { n: 453 }), img: 'train_loco453.png', about: T('train.453_about') },
-    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: T('train.cta_about'), kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
-    { id: 'camera', name: T('train.camera'), img: 'camera.svg', about: T('train.camera_about'), kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
+    { id: 'cta', cta: true, name: 'CTA Evanston Express', img: 'train_cta.png', about: T('train.cta_about'), kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
+    ...(RVL ? [{ id: 'ravenswood', cta: true, name: 'CTA Ravenswood', img: 'train_ravenswood.png', about: T('train.ravenswood_about'), kinds: ['Ravenswood'], cars: () => 0, ctaCars: (tr) => { const c = mapsOf(RVL).service.cars; return (tr ? tr.rush : rushHours()) ? c.rush : c.other; }, lines: [RVL] }] : []),
+    { id: 'camera', name: T('train.camera'), img: 'camera.svg', about: T('train.camera_about'), kinds: [], cars: () => 0, camera: true, lines: [0, EVL, RVL].filter((id, i) => !i || id) },
   ];
   for (const k of TRAINS) if (k.loco) { k.kinds = ['freight']; k.cars = () => 0; const first = k.run; k.freight = (tr) => (tr && tr.run >= 0 ? tr.run : first); }
   for (const k of TRAINS) k.lines = k.lines || [0];
-  // The two routes the simulator can be set up on (src/line.h), by the North Shore's own names: the main line by the Skokie
-  // Valley (the Electroliner's way), and the Shore Line Route, which came into Chicago over the CTA's Evanston line
-  const ROUTE_NAME = (id) => (id ? 'Shore Line Route' : 'Skokie Valley Route');
+  // The routes the simulator can be set up on (src/line.h), the first two by the North Shore's own names: the main line by the
+  // Skokie Valley (the Electroliner's way), and the Shore Line Route, which came into Chicago over the CTA's Evanston line; the
+  // third is the CTA's own
+  const ROUTE_NAME = (id) => ['Skokie Valley Route', 'Shore Line Route', 'Ravenswood Route'][id];
   let ALLSTOPS = M.route.stations;
   let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
   // A phone or tablet: the page may be turned on its side and the menu scaled (see "phones and tablets" below), so a
@@ -556,7 +562,28 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // Van Buren southbound. A station on one side cannot be reached going the other way.
   const NB_ONLY = new Set(['Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'Clark and Lake']);
   const SB_ONLY = new Set(['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren']);
-  const wrongWayRun = (from, to) => { if (menu.kind && menu.kind.id === 'cta') return false; const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
+  const wrongWayRun = (from, to) => { if (menu.kind && menu.kind.cta) return false; const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
+  // The CTA's Ravenswood about 1950. Its figures are the record's (data/ravenswood_1950.json, services; tools/build_maps.py puts
+  // them into maps.json): by day "A" and "B" trains in turn, each passing some of the stations, in the evening and on Sundays
+  // trains that call at them all; 31 minutes from Kimball to Randolph and Wells, a train to every station 34. A train runs in, round
+  // the Loop counterclockwise and home, as two runs here. Of the day's trains every fifth is on the list, of the others every third.
+  // Each departure is moved by up to five minutes, or left out, to keep clear of the North Shore's trains, as the Evanston's are.
+  const ravenswoodRuns = (put) => {
+    const sv = M.service, at = (hm) => { const s = secOf(hm); return s < secOf(sv.first) ? s + 86400 : s; }, by = 60 * 5 * sv.every.day, late = 60 * 3 * sv.every.other, km = ALLSTOPS.filter((s) => sv.calls[s.name]).sort((a, b) => b.s - a.s);
+    const one = (t, letter, days) => {
+      const names = km.filter((s) => !letter || sv.calls[s.name] === 'all' || sv.calls[s.name] === letter).map((s) => s.name), h = t / 3600;
+      const more = { days, pace: [11.5, 14], rush: days !== 'sun' && days !== 'daily' && ((h >= 6 && h < 9) || (h >= 15.5 && h < 18.5)), ...(letter ? { name: 'Ravenswood ' + letter } : {}) };
+      put(t, names.concat(LOOP_CCW), more); put(t + 60 * (letter ? sv.minutes.skipStop : sv.minutes.local), LOOP_CCW.concat(names.slice().reverse()), more);
+    };
+    let turn = 0; const day0 = at(sv.skipStop.from), day1 = at(sv.every.until), end = at(sv.last);
+    for (let t = at(sv.first); t <= end; t += t >= day0 && t < day1 ? by : late) {
+      const letter = 'AB'[turn++ & 1];
+      if (t < day0 || t > at(sv.skipStop.to)) one(t, '', 'daily');
+      else if (t <= at(sv.skipStop.toSat)) one(t, letter, 'xsun');
+      else { one(t, letter, 'xsat_sun'); one(t, '', 'sat'); }
+    }
+    for (let t = day0; t <= at(sv.skipStop.to); t += late) one(t, '', 'sun');
+  };
   // The CTA's Evanston Express about 1950 (after the revision of 1 August 1949): weekday rush hours only,
   // Howard to the Loop and round it counterclockwise on the outer track (down Wells, along Van Buren, up
   // Wabash, along Lake). Southbound in the morning and northbound in the evening it called at Morse and
@@ -564,18 +591,18 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // Mart. Source: chicago-l.org, Evanston route operations. The intervals (6 minutes in the peak
   // direction, 12 the other way), the hours and the running times are ASSUMED.
   const LOOP_CCW = ['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren', 'Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'State and Lake', 'Clark and Lake'];
-  const ctaTrains = () => {
+  const ctaTrains = (kind) => {
     const sOf = (n) => (ALLSTOPS.find((s) => s.name === n) || {}).s, turn = M.route.loopTurn || 8680, out = [];
     const dist = (a, b) => { const A = sOf(a), B = sOf(b); const alt = (n) => LOOP_CCW.indexOf(n) >= 0 && LOOP_CCW.indexOf(n) < 5;
       return alt(a) && !alt(b) && LOOP_CCW.indexOf(b) >= 5 ? (A - turn) + (B - turn) : Math.abs(A - B); };
     const hhmm = (t) => { t = Math.round(t / 60); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
-    const make = (no, start, names) => {
+    const make = (no, start, names, more) => {              // more: what a train of the Ravenswood has besides, its pace among it (above)
       let t = start; const stops = [];
       // on the express tracks the express kept the North Shore's own pace (Howard to the Mart in about
       // 23 minutes, 1949 timetable); round the Loop it ran at the 'L''s
       names.forEach((n, k) => { if (k) { const d = dist(names[k - 1], n), loop = LOOP_CCW.includes(n) && LOOP_CCW.includes(names[k - 1]);
-        t += Math.max(60, d / (loop ? 10.5 : 13.0)) + 20; } stops.push({ station: n, time: hhmm(t) }); });
-      out.push({ no, dir: names[0] === 'Howard Street' || names[0] === 'Linden Avenue' ? 'S' : 'N', days: 'xsat_sun', season: '', kind: 'Evanston Express', route: 'evanston', stops });
+        t += Math.max(60, more && !loop ? d / more.pace[0] + more.pace[1] : d / (loop ? 10.5 : 13.0)) + 20; } stops.push({ station: n, time: hhmm(t) }); });
+      out.push({ no, dir: LOOP_CCW.includes(names[0]) ? 'N' : 'S', days: 'xsat_sun', season: '', kind: kind.kinds[0], route: kind.id === 'cta' ? 'evanston' : kind.id, stops, ...more });
     };
     // On the Evanston line it ran from Linden Avenue ("Linden-Loop during rush", chicago-l.org), calling at every station
     // from Linden to Howard (ASSUMED: its stops there are not listed; it was an express south of Howard)
@@ -600,11 +627,13 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       }
       return null;
     };
-    const lo = sOf('Merchandise Mart') + 50, hi = sOf('Howard Street') - 50;
-    const nsl = timetable.trains.filter((tr) => ['daily', 'xsun', 'xsat_sun'].includes(tr.days)).map((tr) => ({ dir: tr.dir, pr: profile(tr.stops) })).filter((x) => x.pr.length >= 2);
+    const lo = sOf('Merchandise Mart') + 50, hi = sOf(kind.id === 'ravenswood' ? 'Belmont Avenue' : 'Howard Street') - 50;      // (the Ravenswood leaves their track past Belmont)
+    // the North Shore's trains on days such as `days`, by where along this line and when they call
+    const DAYS = { daily: ['daily', 'xsun', 'xsat_sun', 'sat', 'sun', 'sat_sun'], sun: ['daily', 'sun', 'sat_sun'], xsun: ['daily', 'xsun', 'xsat_sun', 'sat', 'sat_sun'], sat: ['daily', 'xsun', 'sat', 'sat_sun'], xsat_sun: ['daily', 'xsun', 'xsat_sun'] }, NSL = {};
+    const nslOf = (days) => (NSL[days] = NSL[days] || timetable.trains.filter((tr) => DAYS[days].includes(tr.days)).map((tr) => ({ dir: tr.dir, pr: profile(tr.stops) })).filter((x) => x.pr.length >= 2));
     const clear = (tr) => {
       const pr = profile(tr.stops).filter((p) => p.s >= lo - 600 && p.s <= hi + 600);
-      for (const o of nsl) {
+      for (const o of nslOf(tr.days)) {
         if (o.dir !== tr.dir) continue;
         let side = 0;
         for (let x = lo; x <= hi; x += 400) {
@@ -618,15 +647,19 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       }
       return true;
     };
-    const fit = (no, t0, names) => {
+    const fit = (no, t0, names, more) => {
       for (const dt of [0, 60, -60, 120, -120, 180, -180, 240, -240, 300, -300]) {
-        const n0 = out.length; make(no, t0 + dt, names);
+        const n0 = out.length; make(no, t0 + dt, names, more);
         if (clear(out[n0])) return true;
         out.length = n0;
       }
       return false;
     };
     let no = 101, dropped = 0;
+    if (kind.id === 'ravenswood') {
+      no = 1; ravenswoodRuns((t, names, more) => { if (!fit(no++, t, names, more)) dropped++; });
+      if (dropped) console.log('Ravenswood: ' + dropped + ' departures left out, no room among the North Shore trains'); return out;
+    }
     for (let t = 6.5 * 3600; t <= 9.0 * 3600; t += 360) if (!fit(no++, t, sbAM)) dropped++;
     for (let t = 7.0 * 3600; t <= 9.5 * 3600; t += 720) if (!fit(no++, t, nbAM)) dropped++;
     for (let t = 15.5 * 3600; t <= 18.0 * 3600; t += 720) if (!fit(no++, t, sbPM)) dropped++;
@@ -663,7 +696,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     menu.kind = kind; menu.train = null; menu.from = menu.to = -1; menu.whole = true;
     // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
     // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
-    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local)));
+    ST = ALLSTOPS.filter((s) => kind.cta || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local)));
     if (kind.loco) ST = FREIGHT_ST;
     // (the freight jobs are in no public timetable, and their times are this model's own: the list is not headed as the timetable's)
     { const lab = document.querySelector('#schedrow label'); if (lab) lab.textContent = T(kind.loco ? 'menu.jobs' : 'menu.timetable'); }
@@ -673,8 +706,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // two stations had been picked, which is fiddly with a finger); either end can still be changed.
     if (touchy && ST.length > 1) { menu.from = 0; menu.to = kind.camera ? -1 : ST.length - 1; menu.whole = !!kind.camera; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
-    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">' + TH('menu.choose') + '</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
-    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).concat(kind.loco ? freight.trains.filter((tr) => tr.loco === kind.loco) : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
+    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">' + TH('menu.choose') + '</option>' + STATIONS.map((n, i) => (kind.cta && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
+    SCHED = timetable.trains.concat(kind.cta ? ctaTrains(kind) : []).concat(kind.loco ? freight.trains.filter((tr) => tr.loco === kind.loco) : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
       let t0 = -1;
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
       return stops.length >= 2 ? { tr, stops } : null;
@@ -718,7 +751,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   let switching = false;
   const useLine = async (id) => {
     await restartOn(id);
-    M = id && maps.lines && maps.lines.evanston ? maps.lines.evanston : maps;
+    M = mapsOf(id);
     ({ line: imgLine, route: imgRoute } = await imagesOf(M));
     ALLSTOPS = M.route.stations; run = null; showVersion(); afterRestart();
   };
@@ -765,6 +798,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     c.textBaseline = 'middle'; c.lineJoin = c.lineCap = 'round';
     return { c, w, h };
   };
+  const slanted = (c, text, x, y, size, col, bold) => { c.save(); c.translate(x, y); c.rotate(-Math.PI * 0.28); label(c, text, 0, 0, 'left', size, col, bold); c.restore(); };      // (a station's name where the line runs across the map and the names would lie over one another: tools/build_maps.py)
   const label = (c, text, x, y, align, size, col, bold) => {
     c.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif'; c.textAlign = align;
     c.lineWidth = 3.5; c.strokeStyle = 'rgba(236,230,214,.92)'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y);
@@ -796,20 +830,28 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     // to the train in question"): the kind of train's own, or a timetable train's calls with the run's two ends. Before,
     // the stations closed in 1948, the 'L' stations passed and the locals' stops were dotted in as well.
     const calls = menu.train ? new Set(menu.train.stops.map((q) => q.i)) : null, shown = (i) => !calls || calls.has(i) || i === from || i === to;
-    // small names, each only where it does not run into one already drawn
-    const taken = ST.filter((st, i) => shown(i)).map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
-    const small = (text, x, y) => {
-      const wd = text.length * 6.2;
-      if (taken.some((t) => Math.abs(t[1] - y) < 13 && x < t[0] + t[2] && t[0] < x + wd)) return;
-      taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
+    // The names: the run's two ends first, then the other stops, then the parks and the streets crossed. Each leaves its place (points 8 pixels apart along it), and one that would run into a name already there is
+    // left out, its dot stays. A station's stands to the right of its dot; to the left or on a slant where tools/build_maps.py says so. Which end of the run it is, is said in words only where that fits: the dot's
+    // color says it too.
+    const put = [], clear = (x, y, ux, uy, len, must) => {
+      const q = []; for (let d = 4; d < len + 4; d += 8) q.push([x + ux * d, y + uy * d]);
+      if (!must && put.some((a) => q.some((b) => (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) < 156))) return false;
+      put.push(...q); return true;
     };
+    const name = (i) => {
+      const st = ST[i], x = X(st.x), y = Y(st.y), end = i === from || i === to; if (x < -200 || x > w + 200 || y < -200 || y > h + 200) return;
+      c.font = '600 14px system-ui, sans-serif'; const wide = (t) => c.measureText(t).width, said = i === from ? T('map.start', { station: st.name }) : i === to ? T('map.destination', { station: st.name }) : st.name;
+      const room = st.slant ? Math.min((y - 16) / 0.771, (w - x - 12) / 0.637) : st.left ? x - 17 : w - x - 17, nm = wide(said) <= room ? said : st.name, n = wide(nm);
+      if (st.slant) { if (clear(x + 6, y - 10, 0.637, -0.771, n, end)) slanted(c, nm, x + 6, y - 10, 14, '#33200f', true); return; }
+      const left = st.left ? x < 13 || n <= room || x > n : n > room && x > n + 17, lx = left ? x - 13 - n : x + 13, ly = st.left && left ? y : y - 13;
+      if (clear(lx, ly, 1, 0, n, end)) label(c, nm, lx, ly, 'left', 14, '#33200f', true);
+    };
+    const small = (text, x, y, col = '#5a5244') => { const n = text.length * 6.2; if (x > -n && x < w && y > -20 && y < h + 20 && clear(x, y, 1, 0, n)) label(c, text, x, y, 'left', 11, col, false); };
+    const stops = ST.map((st, i) => i).filter(shown);
+    for (const i of stops) { const end = i === from || i === to; dot(c, X(ST[i].x), Y(ST[i].y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14'); }
+    for (const i of [from, to, ...stops.filter((i) => i !== from && i !== to)]) name(i);
+    for (const p of m.parks || []) { const n = p.name.length * 6.2; if (p.always || p.w * k > n * 0.5) small(p.name, X(p.x) - n / 2, Y(p.y), '#4f6b3a'); }      // (a park's in its middle, where there is room for it)
     for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);      // (streets crossed, for finding one's place: names only)
-    ST.forEach((st, i) => {
-      if (!shown(i)) return;
-      const end = i === from || i === to;
-      dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
-      label(c, i === from ? T('map.start', { station: st.name }) : i === to ? T('map.destination', { station: st.name }) : st.name, X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
-    });
     if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, T(run && run.cam ? 'map.you' : 'map.train'), X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
   };
   const trackAt = (s) => {
@@ -822,7 +864,9 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const fitSpan = (w, h, lo, hi, margin) => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const p of M.route.track) if (p[2] >= lo - 60 && p[2] <= hi + 60) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
-    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((w - 44) / (x1 - x0 + 2 * margin), (h - 44) / (y1 - y0 + 2 * margin)) };
+    // (the stations' names stand to the right of the track: on a narrow map it moves over to leave them 140 pixels, as far as there is room to its left)
+    const k = Math.min((w - 44) / (x1 - x0 + 2 * margin), (h - 44) / (y1 - y0 + 2 * margin)), side = (w - (x1 - x0) * k) / 2, over = Math.max(0, Math.min(140 - side, side - 20));
+    return { cx: (x0 + x1) / 2 + over / k, cy: (y0 + y1) / 2, k };
   };
   // The chooser's map as the user has zoomed and moved it: z times the fitted picture about the canvas's middle, then moved
   // by (dx, dy) of its pixels; one for the whole line and one for the run chosen. At z = 1 it is the fit and does not move;
@@ -871,7 +915,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
         const x = ox + st.x * k, y = oy + st.y * k;
         if (built) { dot(c, x, y, chosen ? 8 : menu.hover === at ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: at }); }
         else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
-        if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
+        if (st.slant) { if (!named.some((q) => q[2] && Math.abs(q[0] - x) < 17 && Math.abs(q[1] - y) < 17)) { named.push([x, y, 1]); slanted(c, st.name, x + 5, y - 8, 13, '#7a2c14', built); } }
+        else if (!named.some((q) => !q[2] && Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
       }
       // (an end of the run chosen that is not one of the schematic's own stations, a local stop or a freight's yard: a dot
       // for it where it lies along the track, so that the red run has both its ends marked)
@@ -997,7 +1042,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
       return;
     }
     document.body.classList.remove('freecam');
-    wasm.el_other_trains(menu.train ? 1 : 0); othersOn = !!menu.train; if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
+    wasm.el_other_trains(menu.train ? 1 : 0); othersOn = !!menu.train; if (wasm.el_player_train) wasm.el_player_train(menu.train && !menu.kind.cta ? menu.train.tr.no : 0);      // (a CTA train's number is none of the North Shore's)
     if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
     if (wasm.el_field_shunts) wasm.el_field_shunts(menu.kind.id === 'electroliner' && $('shunts').checked ? 1 : 0);
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
@@ -1006,7 +1051,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     if (!(await setUpRun(() => wasm.el_configure(...cfg)))) return;
     if (resetLook) resetLook();
-    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, cta: menu.kind.id === 'cta', what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : kindName(menu.train.tr.kind, true)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
+    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, cta: !!menu.kind.cta, what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : kindName(menu.train.tr.kind, true)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
     setView(null); openMenu(false);
   };
@@ -1812,7 +1857,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   function freeCard(cfg) {
     const a = cfg[0], b = cfg[1], d = b >= a ? 1 : -1, stops = [];
     for (let i = a; d > 0 ? i <= b : i >= b; i += d) if (STATIONS[i] && ST[i]) stops.push({ i, name: STATIONS[i], s: ST[i].s, stopped: false });
-    return { dir: d, stops, tick: 0, html: '', cta: !!menu.kind && menu.kind.id === 'cta', what: menu.kind ? menu.kind.name : '' };
+    return { dir: d, stops, tick: 0, html: '', cta: !!menu.kind && !!menu.kind.cta, what: menu.kind ? menu.kind.name : '' };
   }
   // A dispatcher's order (into the passing track and wait: a better train is to go by), as a notice of its own at the top of
   // the view, made as the update notice is. It was first tried as a row of the High-vis HUD; the

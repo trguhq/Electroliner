@@ -367,6 +367,7 @@ extern const Placard PLACARDS[] = {
   {"Middle Fork, North Branch", -9402.3f, -11248.7f, 10.0f, 8, 900},
   {"Milwaukee River", -19662.7f, -112450.4f, 10.0f, 8, 1077},
   {"North Branch Canal", 1532.0f, 12168.7f, 10.0f, 8, 900},
+  {"North Branch Chicago River", -2022.9f, 6011.8f, 10.0f, 8, 900},
   {"North Branch Chicago River", 2959.7f, 14801.8f, 10.0f, 8, 900},
   {"North Branch Chicago River", -8145.4f, -7547.5f, 10.0f, 8, 900},
   {"North Shore Channel", -1074.7f, -5279.6f, 10.0f, 8, 900},
@@ -421,4 +422,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 417;
+extern const int NPLACARDS = 418;

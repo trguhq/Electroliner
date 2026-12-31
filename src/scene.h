@@ -27,7 +27,7 @@ struct SceneBuilding { int first, n; unsigned char type, levels, material, confi
 // A flat-roofed building's walls that lie in a neighbour's as high or higher (tools/neighbours.py): the building by its first point, its edges as bits. Its parapet steps in along them (src/buildings.cpp, PARTY_IN)
 struct ScenePartyWall { int first; unsigned edges; };
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
-enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL, STATION_HALT, STATION_STREET, STATION_TERMINAL };   // HALT: low platforms and a shelter (the Wisconsin locals); STREET: a car stop in the street; TERMINAL: the Milwaukee terminal;   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
+enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL, STATION_HALT, STATION_STREET, STATION_TERMINAL, STATION_CLOSED };   // CLOSED: an 'L' station shut, its platforms still standing: drawn, and no train's stop; HALT: low platforms and a shelter (the Wisconsin locals); STREET: a car stop in the street; TERMINAL: the Milwaukee terminal;   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
 // A station as the period air photographs have it (data/stations_1950.json, tools/stations_1950.py, tools/build_scene.py; 29 December
 // 2026). A stretch of the line: from a to b along it (b > a: there is one); d: how far its side towards the track stands from the
@@ -67,7 +67,8 @@ struct SceneTCtl { int path; float d; int junction; unsigned char axis, kind; };
 // a parking lot: centre, direction of its long side, half length and half width, cars standing in it
 struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed, police; };      // (police: so many of the cars are the police's)
 // a level crossing of our line: s along it, the street's direction and width; prot what guards it: 0 automatic gates with
-// flashers, 1 an automatic wigwag, 2 automatic flashers and no gates (tools/cera_tracks.py, from CERA Bulletin 107's maps)
+// flashers, 1 an automatic wigwag, 2 automatic flashers and no gates (tools/cera_tracks.py, from CERA Bulletin 107's maps), 3 gates
+// worked by hand by a gateman (the Ravenswood's): as 0, but nothing flashes
 struct SceneCrossing { double s; float ux, uz, width; const char* name; int prot; };
 // a tower of a high-tension line beside the track; next: the tower its wires run on to (-1: none); flags: 1 it carries a
 // catenary bridge (the power company's line on the Skokie Valley strip, beside the east track), 2 its place is ASSUMED,

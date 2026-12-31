@@ -1,4 +1,6 @@
 // The Evanston line's station buildings as they stood in June 1950 (docs/DATA.md, "The Evanston line's stations").
+// The Ravenswood line's are drawn by the same routines, from their record (L_STATIONS; further down, "The stations that come from
+// a record").
 //
 // Sources: the stations' pages and photographs on chicago-l.org (Graham Garfield; the CTA's own photographs of opening
 // day, 1 July 1931, at South Boulevard; of Central's booths, 1958; of Davis, Foster and Noyes, 1957-59; of Linden, 1917,
@@ -14,7 +16,7 @@
 namespace {
 V3 C, A, N;                          // the frame: origin (relative to the mesh's anchor), along the line, to its right
 const V3 UP = {0, 1, 0};
-bool NEAR = true, SNOW = false;      // close to (every detail), or the masses only; snow on the roofs
+bool NEAR = true, SNOW = false, SHUT = false;      // close to (every detail), or the masses only; snow on the roofs; a closed station: no window lights at dusk
 V3 P(double u, double v, double y) { return C + A * u + N * v + UP * y; }
 
 void face(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want) {
@@ -161,7 +163,7 @@ void reveals(MeshBuilder& mb, const Wall& w, const Hole& e, double tk, Col side,
 const Col CLEAR = rgb(0.34, 0.42, 0.46, 0.30);
 void glazing(MeshBuilder& mb, const Wall& w, const Hole& e, int cols, int rows, double bar, Col fr, double back, bool see, double lit) {
     if (see) bface(mb, w.W(e.a0, e.y0, back), w.W(e.a1, e.y0, back), w.W(e.a1, e.y1, back), w.W(e.a0, e.y1, back), CLEAR, w.n);
-    else wq(mb, w, e.a0, e.y0, e.a1, e.y1, rgb(0.12, 0.14, 0.16, lit), back);
+    else wq(mb, w, e.a0, e.y0, e.a1, e.y1, rgb(0.12, 0.14, 0.16, SHUT ? 1.0 : lit), back);
     if (!NEAR) return;
     const double d = back - 0.02;
     for (int k = 1; k < cols; k++) { double a = e.a0 + (e.a1 - e.a0) * k / cols; wq(mb, w, a - bar / 2, e.y0, a + bar / 2, e.y1, fr, d); }
@@ -355,13 +357,16 @@ void stair_house(const Ctx& c, double sA, double len, int facing) {
 // The North Shore Line's side platform west of the southbound track (Foster, Noyes, Central): "the supports lined the back of
 // the platform and simply arched out over the platform" (chicago-l.org); a wooden windbreak along its back with windows in
 // its upper part (Noyes, 1957); the deck of planks; lamps under the canopy. 3.0 m wide: ESTIMATED.
-void nsl_platform(const Ctx& c, double s0, double s1, double c0, double c1) {
+// bare: the roof and its supports alone, over a platform of sim.cpp's on the side sd (-1 beyond the left track, 1 beyond ours), its
+// roof arched by `bow` and a latticed girder along its columns: the Ravenswood's canopies of 1907, "a gently curved roof with
+// latticed support columns and framing" (chicago-l.org).
+void nsl_platform(const Ctx& c, double s0, double s1, double c0, double c1, int sd = -1, bool bare = false, double bow = 0) {
     MeshBuilder& mb = *c.mb;
     const Col deck = SNOW ? rgb(0.80, 0.81, 0.84) : rgb(0.42, 0.33, 0.24), face_c = rgb(0.30, 0.24, 0.18), top = roofc(rgb(0.24, 0.26, 0.25)), under = rgb(0.47, 0.42, 0.34),
               wood = rgb(0.30, 0.36, 0.30), trim = rgb(0.80, 0.77, 0.66);
-    auto lat = [&](double s, double d) { double a, b; tracks_at(*c.rd, s, a, b); return b - 1.55 - d; };      // d metres beyond the platform's track edge
+    auto lat = [&](double s, double d) { double a, b; tracks_at(*c.rd, s, a, b); return sd > 0 ? a + 1.55 + d : b - 1.55 - d; };      // d metres beyond the platform's track edge
     const double W = 3.0;
-    for (int e = 0; e < 2; e++) {      // (not yet published) its ends, which stood open: the edge board, the framing's end (as deep as each side's face), a railing across from 0.3 m in from the track's edge to the railing along the back (plat_end, src/world.cpp)
+    for (int e = 0; e < 2 && !bare; e++) {      // (not yet published) its ends, which stood open: the edge board, the framing's end (as deep as each side's face), a railing across from 0.3 m in from the track's edge to the railing along the back (plat_end, src/world.cpp)
         const double se = e ? s1 : s0; const Frame E = route_frame(*c.rd, se);
         const bool cornerPost = e == 0 && NEAR && !(s0 >= c0 - 0.1 && m_min(s0 + 4, s1) <= c1 + 0.1);      // (the pipe railing beyond the roof has its post at the first corner)
         plat_end(mb, c.anchor, *c.rd, PlatEndSpec{PE_NSL, -1, E.p + E.r * lat(se, 0) + UP * PH, E.p + E.r * lat(se, W) + UP * PH, E.t * (e ? 1.0 : -1.0), 0.6, 1.6, true, 0.30, 0.10, true, !cornerPost, false, rgb(0.42, 0.33, 0.24), STEEL31});
@@ -369,6 +374,13 @@ void nsl_platform(const Ctx& c, double s0, double s1, double c0, double c1) {
     for (double s = s0; s < s1 - 0.05; s += 4) {
         double sb = m_min(s + 4, s1);
         V3 i0 = at_track(c, s, lat(s, 0), PH), o0 = at_track(c, s, lat(s, W), PH), i1 = at_track(c, sb, lat(sb, 0), PH), o1 = at_track(c, sb, lat(sb, W), PH);
+        if (bare) {                                                                  // (the arched roof, in five strips from its back to the track; its edge boards)
+            V3 r[2][6]; for (int e = 0; e < 2; e++) for (int q = 0; q < 6; q++) { const double t = q / 5.0, se = e ? sb : s; r[e][q] = at_track(c, se, lat(se, W + 0.1 - (W + 0.7) * t), PH + 3.35 - 0.30 * t + bow * 4 * t * (1 - t)); }
+            for (int q = 0; q < 5; q++) { face(mb, r[0][q], r[1][q], r[1][q + 1], r[0][q + 1], top, UP); face(mb, r[0][q] - UP * 0.12, r[1][q] - UP * 0.12, r[1][q + 1] - UP * 0.12, r[0][q + 1] - UP * 0.12, under, UP * -1.0); }
+            for (int q = 0; q < 6; q += 5) face(mb, r[0][q] - UP * 0.2, r[1][q] - UP * 0.2, r[1][q], r[0][q], rgb(0.22, 0.28, 0.23), q ? i0 - o0 : o0 - i0);
+            for (int e = 0; e < 2; e++) if (e ? s >= s1 - 4.05 : s < s0 + 0.05) for (int q = 0; q < 5; q++) face(mb, r[e][q] - UP * 0.2, r[e][q + 1] - UP * 0.2, r[e][q + 1], r[e][q], rgb(0.22, 0.28, 0.23), (i1 - i0) * (e ? 1.0 : -1.0));
+            continue;
+        }
         face(mb, i0, o0, o1, i1, deck, UP);
         face(mb, i0, i1, i1 - UP * 0.6, i0 - UP * 0.6, face_c, i0 - o0);
         face(mb, o0, o1, o1 - UP * 1.6, o0 - UP * 1.6, face_c, o0 - i0);
@@ -395,7 +407,7 @@ void nsl_platform(const Ctx& c, double s0, double s1, double c0, double c1) {
     for (double s = c0 + 1.0; s < c1 - 0.5; s += 6.1) {
         V3 base = at_track(c, s, lat(s, W - 0.25), PH), out = normalize(at_track(c, s, lat(s, 0), PH) - base);
         const double reach = W + 0.45, back = W + 0.1 - (W - 0.25);             // (the roof's back edge lies `back` behind the column)
-        auto yU = [&](double x) { double t = (x + back) / (W + 0.7); return 3.35 - 0.30 * t - 0.12; };     // the roof's underside over the platform
+        auto yU = [&](double x) { double t = (x + back) / (W + 0.7); return 3.35 - 0.30 * t - 0.12 + bow * 4 * t * (1 - t); };     // the roof's underside over the platform
         strut(mb, base, base + UP * (yU(0) - 0.05), 0.2, STEEL31);
         const int S = NEAR ? 6 : 2;
         for (int q = 0; q < S; q++) {
@@ -403,8 +415,13 @@ void nsl_platform(const Ctx& c, double s0, double s1, double c0, double c1) {
             auto pt = [&](double t) { double x = reach * (1 - m_cos(t)); return base + out * x + UP * (yU(x) - 0.06 - (1 - m_sin(t)) * 0.75); };
             strut(mb, pt(t0), pt(t1), 0.12, STEEL31);
         }
+        if (bare && s + 6.1 < c1 - 0.5) {                                            // the latticed girder on to the next column
+            V3 b2 = at_track(c, s + 6.1, lat(s + 6.1, W - 0.25), PH); const double y0 = yU(0) - 0.52, y1 = yU(0) - 0.08;
+            beam(mb, base + UP * y0, b2 + UP * y0, 0.07, 0.07, STEEL31);
+            for (int q = 0; q < 8 && NEAR; q++) strut(mb, base + (b2 - base) * (q / 8.0) + UP * (q & 1 ? y1 : y0), base + (b2 - base) * ((q + 1) / 8.0) + UP * (q & 1 ? y0 : y1), 0.045, STEEL31);
+        }
     }
-    for (double s = c0 + 4.0; s < c1 - 2; s += 11) hung_lamp(c, s, lat(s, 1.2), 2.7, 3.05);
+    for (double s = c0 + 4.0; s < c1 - 2 && !bare; s += 11) hung_lamp(c, s, lat(s, 1.2), 2.7, 3.05);
 }
 // A station's name on a board hung under the canopy, lettered on both faces, at s and lat, its faces along the track
 void name_board(const Ctx& c, double s, double lat, double y, const char* name) {
@@ -556,21 +573,30 @@ void brick_side(MeshBuilder& mb, const Wall& W, double H, double a0, double a1, 
     wblock(mb, W, 0, W.len, -0.6, 0.35, -0.04, 0.0, scale(brick, 0.8), false);              // the base
 }
 
-void south_blvd(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Ctx& c, double floorY) {
+// T: another of the kind, from its front at sF along the line to its back at sB (either way), so wide about the tracks' middle and
+// so high: Western Avenue's on the Ravenswood, rebuilt in the late 1920s, "of the white terra cotta and brick beaux-arts variety,
+// with a grand front entrance with storefronts on Western, designed by company architect Arthur Gerber ... laurel-framed
+// cartouches, pairs of Greek-revival Doric columns and the words "Rapid Transit" above the door" (chicago-l.org; no photograph of
+// it was found: its parts are Central Street's, shops either side of the entrance)
+struct Terra { double sF, sB, half, H; };
+void south_blvd(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Ctx& c, double floorY, const Terra* T = nullptr) {
     const RouteData& rd = *c.rd;
-    const double sF = c.s + SB_FRONT, sB = c.s + SB_BACK, sm = (sF + sB) / 2;
+    const double sF = T ? T->sF : c.s + SB_FRONT, sB = T ? T->sB : c.s + SB_BACK, sm = (sF + sB) / 2;
     Frame f = route_frame(rd, sF);
     double vR = 2.7 + 1.25, vL = route_left(rd, sm) - 2.7 - 1.25;                 // the embankment's walls (world.cpp: FORM_R, WALL_OUT)
+    if (T) { double a, b; tracks_at(rd, sF, a, b); f.p = f.p + f.r * ((a + b) / 2); vR = T->half; vL = -T->half; }
     // The walls rise to a metre under the rails: the bridge's girders over the house bear on them (its rooms' ceiling is under
     // the girders' bottoms)
-    const double H = route_frame(rd, sm).p.y - 1.0 - floorY, YC = route_frame(rd, sm).p.y - 2.1 - floorY;
-    const double Lh = sB - sF;
+    const double H = T ? T->H : route_frame(rd, sm).p.y - 1.0 - floorY, YC = T ? T->H - 0.5 : route_frame(rd, sm).p.y - 2.1 - floorY;
+    const double Lh = m_abs(sB - sF);
     // the frame: at the front's middle, on the floor
     C = V3{f.p.x, floorY, f.p.z} - c.anchor; A = normalize(V3{f.t.x, 0, f.t.z}); N = normalize(V3{f.r.x, 0, f.r.z});
+    if (sB < sF) { A = A * -1.0; N = N * -1.0; }                                    // (its front looking out along the line)
     const Col tc = rgb(0.86, 0.85, 0.80), tc2 = rgb(0.89, 0.88, 0.83), brick = rgb(0.43, 0.24, 0.18), stone = rgb(0.80, 0.78, 0.72);
     // the front: seen from the street (from -u) the left end is the west (-v)
     Wall front = wall_of(0, vL, 0, vR);
     Front F = {2.0, 1.75, 0.66, 0, H, 1.6, false, tc, tc2};
+    if (T) F = Front{1.45, 4.25, 0.62, 0, H, 1.4, true, tc, tc2};                    // (Central Street's parts)
     gerber_front(mb, in, lights, lightOff, front, F);
     // the sides, brick and glass: east (seen from the east the left end is the front), west
     Wall east = wall_of(0, vR, Lh, vR), west = wall_of(Lh, vL, 0, vL);
@@ -734,20 +760,32 @@ static double track_end(const RouteData& rd) { const double e = line_cta_end(); 
 // 4th Street, its front to the corner (north-west) and its rear passage towards where the terminal's platform of 1950 was (not
 // modelled: the model's track is today's, of 1993, laid some 70 m east of it, and runs on north as the North Shore's Shore Line).
 const double LINDEN_REAR[2] = {-1503.49, -5982.75}, LINDEN_MID[2] = {-1509.43, -5988.69}, LINDEN_AXIS[2] = {-0.7074, -0.7068};      // (the outline's long axis, rear to front)
-void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Ctx& c, double floorY) {
-    const RouteData& rd = *c.rd; (void)rd;
-    C = V3{LINDEN_REAR[0], floorY, LINDEN_REAR[1]} - c.anchor; A = V3{LINDEN_AXIS[0], 0, LINDEN_AXIS[1]}; N = V3{-A.z, 0, A.x};
+// The Ravenswood's two houses of the kind are drawn by it too: Kedzie (1907, Gerber; until 1974), "a much larger structure than its
+// grade-level neighbors ... The bracketed hipped roof was similar to other bungaloid structures Gerber designed elsewhere on the "L",
+// including ... Kimball, and at Linden in Wilmette" (photographs of 20 August 1970), and Kimball's (1907; until 1973), "massive,
+// low-pitched, half-timbered gables", a wing on either street (photographs of about 1915 and 1971): plain blocks, without Linden's
+// wings and passage, a hood over the door.
+struct Bungalow {
+    V3 rear, axis;                       // the middle of its back's foot in the mesh, and the way its front looks
+    double hb = 3.9, wv = 1.9, uM0 = 3.5, uM1 = 16.6, uW0 = 7.4, uW1 = 13.2, hp = 2.3, HM = 3.7, HW = 3.0, HP = 2.9;      // (Linden's: see its plan below)
+    bool plain = false, gable = false, chimney = true; const char* sign = "USE RAPID TRANSIT";
+};
+void bungalow(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Bungalow& B) {
+    C = B.rear; A = B.axis; N = V3{-A.z, 0, A.x};
     const Col stucco = rgb(0.80, 0.70, 0.50), timber = rgb(0.30, 0.20, 0.13), roof = roofc(rgb(0.36, 0.22, 0.18)), base = rgb(0.58, 0.55, 0.50);
     // the plan (u from the rear passage's end): the passage to the platform 0..3.5 (4.6 wide), the main block 3.5..16.6 (7.8
     // wide), the wings either side of it 7.4..13.2 (1.9 wide each)
-    const double hb = 3.9, wv = 1.9, uM0 = 3.5, uM1 = 16.6, uW0 = 7.4, uW1 = 13.2, hp = 2.3, HM = 3.7, HW = 3.0, HP = 2.9;
+    const double hb = B.hb, wv = B.wv, uM0 = B.uM0, uM1 = B.uM1, uW0 = B.uW0, uW1 = B.uW1, hp = B.hp, HM = B.HM, HW = B.HW, HP = B.HP;
     // the base: a concrete water table all round
     box(mb, uM0 - 0.05, uM1 + 0.05, -hb - 0.05, hb + 0.05, -0.6, 0.3, base, base);
-    box(mb, uW0 - 0.05, uW1 + 0.05, -hb - wv - 0.05, hb + wv + 0.05, -0.6, 0.3, base, base);
-    box(mb, 0, uM0, -hp - 0.05, hp + 0.05, -0.6, 0.3, base, base);
+    if (!B.plain) {
+        box(mb, uW0 - 0.05, uW1 + 0.05, -hb - wv - 0.05, hb + wv + 0.05, -0.6, 0.3, base, base);
+        box(mb, 0, uM0, -hp - 0.05, hp + 0.05, -0.6, 0.3, base, base);
+    }
     // walls with their openings, and the half-timber over them: a timber band at the window heads, posts at the corners
     struct WallSpec { double u0, v0, u1, v1, H; int kind; };      // kind 0 plain, 1 front (doors), 2 a wing's band of windows, 3 windows, 4 rear door
-    const WallSpec ws[] = {
+    const WallSpec four[] = {{uM1, hb, uM1, -hb, HM, 1}, {uM0, hb, uM1, hb, HM, 3}, {uM1, -hb, uM0, -hb, HM, 3}, {uM0, -hb, uM0, hb, HM, 4}};      // (a plain block's: front, sides, back)
+    const WallSpec all[] = {
         {uM1, hb, uM1, -hb, HM, 1},                                         // the front (+u), the doors in it
         {uW1, hb, uM1, hb, HM, 3}, {uM1, -hb, uW1, -hb, HM, 3},              // the main block's sides in front of the wings
         {uW0, hb + wv, uW1, hb + wv, HW, 2}, {uW1, -hb - wv, uW0, -hb - wv, HW, 2},      // the wings' outer sides, their bands of windows
@@ -757,14 +795,14 @@ void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, 
         {uM0, -hb, uM0, -hp, HM, 0}, {uM0, hp, uM0, hb, HM, 0},              // the main block's back either side of the passage
         {0, hp, uM0, hp, HP, 0}, {uM0, -hp, 0, -hp, HP, 0}, {0, -hp, 0, hp, HP, 4},      // the passage's sides and its end on the platform
     };
-    for (int i = 0; i < (int)(sizeof(ws) / sizeof(ws[0])); i++) {
-        const WallSpec& s = ws[i];
+    for (int i = 0; i < (B.plain ? 4 : (int)(sizeof(all) / sizeof(all[0]))); i++) {
+        const WallSpec& s = B.plain ? four[i] : all[i];
         Wall W = wall_of(s.u0, s.v0, s.u1, s.v1);
         Hole hs[8]; int nh = 0;
-        const double yH = s.H - 0.75;                                    // the window heads, and the timber band over them
+        const double yH = B.plain ? m_min(s.H - 0.75, 2.95) : s.H - 0.75;                                    // the window heads, and the timber band over them
         if (s.kind == 1) {
             hs[nh++] = Hole{W.len / 2 - 0.95, W.len / 2 + 0.95, 0.3, 2.55};                                     // the double doors
-            hs[nh++] = Hole{0.75, 1.95, 1.05, yH}; hs[nh++] = Hole{W.len - 1.95, W.len - 0.75, 1.05, yH};      // a window either side
+            if (W.len > 6) { hs[nh++] = Hole{0.75, 1.95, 1.05, yH}; hs[nh++] = Hole{W.len - 1.95, W.len - 0.75, 1.05, yH}; }      // a window either side
         } else if (s.kind == 2) {
             for (int k = 0; k < 6; k++) { double a = 0.55 + k * (W.len - 1.1) / 6; hs[nh++] = Hole{a + 0.06, a + (W.len - 1.1) / 6 - 0.06, 0.95, yH}; }
         } else if (s.kind == 3 && W.len > 2.6) {
@@ -795,17 +833,31 @@ void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, 
     // the main roof: hipped, low, its eaves 1.3 m out on heavy angled brackets, over the main block and the passage
     {
         const double ov = 1.3, ye = HM - 0.05, pitch = 0.42, u0 = uM0 - ov, u1 = uM1 + ov, v0 = -hb - ov, v1 = hb + ov, hv = (v1 - v0) / 2, yr = ye + hv * pitch;
-        const double q0 = u0 + hv, q1 = u1 - hv;
+        const double q0 = B.gable ? u0 : u0 + hv, q1 = B.gable ? u1 : u1 - hv;
         face(mb, P(u0, v1, ye), P(u1, v1, ye), P(q1, 0, yr), P(q0, 0, yr), roof, N + UP);
         face(mb, P(u0, v0, ye), P(u1, v0, ye), P(q1, 0, yr), P(q0, 0, yr), scale(roof, 0.9), N * -1.0 + UP);
+        if (B.gable) {                                                    // its two ends: the wall carried up in stucco between timbers, the edge boards, the boarding under the slopes
+            const double yc = ye + ov * pitch - 0.12, ya = yr - 0.12;      // (the boarding's height over the side walls, and at the ridge)
+            for (int sd = -1; sd <= 1; sd += 2) face(mb, P(uM0, sd * hb, HM), P(uM1, sd * hb, HM), P(uM1, sd * hb, yc), P(uM0, sd * hb, yc), stucco, N * (double)sd);
+            for (int e = 0; e < 2; e++) {
+                const double uw = e ? uM1 : uM0, ue = e ? u1 : u0, o = e ? 0.05 : -0.05; const V3 d = A * (e ? 1.0 : -1.0);
+                face(mb, P(uw, -hb, HM), P(uw, hb, HM), P(uw, hb, yc), P(uw, -hb, yc), stucco, d); tri(mb, P(uw, -hb, yc), P(uw, hb, yc), P(uw, 0, ya), stucco, d);
+                if (NEAR) for (double v = -hb + 1.0; v < hb - 0.6; v += 1.0) { const double yt = ya - m_abs(v) * pitch - 0.02; face(mb, P(uw + o, v - 0.07, HM), P(uw + o, v + 0.07, HM), P(uw + o, v + 0.07, yt), P(uw + o, v - 0.07, yt), timber, d); }
+                for (int sd = -1; sd <= 1; sd += 2) face(mb, P(ue, sd * hv, ye - 0.28), P(ue, 0, yr - 0.28), P(ue, 0, yr), P(ue, sd * hv, ye), timber, d);
+            }
+            for (int sd = -1; sd <= 1; sd += 2) face(mb, P(u0, sd * hv, ye - 0.12), P(u1, sd * hv, ye - 0.12), P(u1, 0, yr - 0.12), P(u0, 0, yr - 0.12), scale(timber, 1.3), UP * -1.0);
+        } else {
         tri(mb, P(u1, v0, ye), P(u1, v1, ye), P(q1, 0, yr), scale(roof, 0.95), A + UP);
         tri(mb, P(u0, v0, ye), P(u0, v1, ye), P(q0, 0, yr), scale(roof, 0.85), A * -1.0 + UP);
+        }
         const double ft = 0.25;                                           // the fascia and the soffit
         face(mb, P(u0, v1, ye - ft), P(u1, v1, ye - ft), P(u1, v1, ye), P(u0, v1, ye), timber, N);
         face(mb, P(u0, v0, ye - ft), P(u1, v0, ye - ft), P(u1, v0, ye), P(u0, v0, ye), timber, N * -1.0);
+        if (!B.gable) {
         face(mb, P(u1, v0, ye - ft), P(u1, v1, ye - ft), P(u1, v1, ye), P(u1, v0, ye), timber, A);
         face(mb, P(u0, v0, ye - ft), P(u0, v1, ye - ft), P(u0, v1, ye), P(u0, v0, ye), timber, A * -1.0);
         face(mb, P(u0, v0, ye - ft), P(u1, v0, ye - ft), P(u1, v1, ye - ft), P(u0, v1, ye - ft), scale(timber, 1.3), UP * -1.0);
+        }
         // the brackets: heavy timbers angled up from the walls to the eaves, a globe hung under each at the corners and the door
         auto bracket = [&](double u, double v, V3 out, bool globe) {
             V3 w0 = P(u, v, HM - 1.35), w1 = P(u, v, ye - ft), e = w1 + out * (ov - 0.15);
@@ -821,23 +873,28 @@ void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, 
         };
         bracket(uM1, -hb + 0.3, A, true); bracket(uM1, hb - 0.3, A, true);
         bracket(uM1, -1.35, A, true); bracket(uM1, 1.35, A, true);
-        if (NEAR) for (double u = uM0 + 0.8; u < uM1 - 0.5; u += 2.6) { if (u > uW0 - 0.3 && u < uW1 + 0.3) continue; bracket(u, hb, N, false); bracket(u, -hb, N * -1.0, false); }
+        if (NEAR) for (double u = uM0 + 0.8; u < uM1 - 0.5; u += 2.6) { if (!B.plain && u > uW0 - 0.3 && u < uW1 + 0.3) continue; bracket(u, hb, N, false); bracket(u, -hb, N * -1.0, false); }
         bracket(uM0, -hb + 0.3, A * -1.0, false); bracket(uM0, hb - 0.3, A * -1.0, false);
         // the chimney
-        box(mb, (q0 + q1) / 2 - 0.4, (q0 + q1) / 2 + 0.4, -0.35, 0.35, yr - 0.6, yr + 0.9, rgb(0.50, 0.30, 0.22), rgb(0.40, 0.38, 0.36));
+        if (B.chimney) box(mb, (q0 + q1) / 2 - 0.4, (q0 + q1) / 2 + 0.4, -0.35, 0.35, yr - 0.6, yr + 0.9, rgb(0.50, 0.30, 0.22), rgb(0.40, 0.38, 0.36));
     }
     // the wings' flat roofs (1917; ASSUMED still flat in 1950), with a timber fascia
-    for (int sd = -1; sd <= 1; sd += 2) {
+    for (int sd = -1; sd <= 1 && !B.plain; sd += 2) {
         double va = sd > 0 ? hb : -hb - wv - 0.4, vb = sd > 0 ? hb + wv + 0.4 : -hb;
         box(mb, uW0 - 0.4, uW1 + 0.4, va, vb, HW, HW + 0.22, timber, roofc(rgb(0.30, 0.28, 0.26)));
     }
     // the passage's roof: the platform's canopy runs on over it (linden_platform); a low flat roof here
-    box(mb, -0.3, uM0, -hp - 0.3, hp + 0.3, HP, HP + 0.18, timber, roofc(rgb(0.30, 0.28, 0.26)));
+    if (!B.plain) box(mb, -0.3, uM0, -hp - 0.3, hp + 0.3, HP, HP + 0.18, timber, roofc(rgb(0.30, 0.28, 0.26)));
     // the sign over the doors (USE RAPID TRANSIT, 1985 and 1993; ASSUMED there in 1950, without its later second line)
-    if (NEAR) {
+    if (B.plain) {                                                        // the hood over the door, and the station's name over it
+        Wall W = wall_of(uM1, hb, uM1, -hb); const double m = W.len / 2, y0 = 2.62, y1 = 3.1, o = 1.25;
+        face(mb, W.W(m - 1.4, y1, 0), W.W(m + 1.4, y1, 0), W.W(m + 1.4, y0, -o), W.W(m - 1.4, y0, -o), roof, W.n + UP); face(mb, W.W(m - 1.4, y1 - 0.1, 0), W.W(m + 1.4, y1 - 0.1, 0), W.W(m + 1.4, y0 - 0.1, -o), W.W(m - 1.4, y0 - 0.1, -o), timber, UP * -1.0);
+        face(mb, W.W(m - 1.4, y0 - 0.1, -o), W.W(m + 1.4, y0 - 0.1, -o), W.W(m + 1.4, y0, -o), W.W(m - 1.4, y0, -o), timber, W.n);
+        if (B.sign) { const double w2 = text_width(B.sign, 0.3, 1.6) / 2 + 0.2; wblock(mb, W, m - w2, m + w2, 3.2, 3.62, -0.09, 0.0, rgb(0.12, 0.20, 0.35)); if (NEAR) text(mb, W.W(m, 3.41, -0.1), W.h, UP, B.sign, 0.3, 0.05, 1.6, BOARD_FG); }
+    } else if (NEAR) {
         Wall W = wall_of(uM1, hb, uM1, -hb);
         wblock(mb, W, W.len / 2 - 1.6, W.len / 2 + 1.6, 2.62, 3.02, -0.09, -0.03, rgb(0.12, 0.20, 0.35));
-        text(mb, W.W(W.len / 2, 2.82, -0.1), W.h, UP, "USE RAPID TRANSIT", 0.2, 0.035, 1.6, BOARD_FG);
+        text(mb, W.W(W.len / 2, 2.82, -0.1), W.h, UP, B.sign, 0.2, 0.035, 1.6, BOARD_FG);
     }
     if (!in || !NEAR) return;
     // ---- inside: one waiting room under the main roof, the agent's booth by the passage, benches, the potbelly stove ("a
@@ -845,8 +902,10 @@ void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, 
     MeshBuilder& I = *in;
     const double fl = 0.32, yc = HM - 0.3;
     face(I, P(uM0 + 0.2, -hb + 0.2, fl), P(uM1 - 0.2, -hb + 0.2, fl), P(uM1 - 0.2, hb - 0.2, fl), P(uM0 + 0.2, hb - 0.2, fl), rgb(0.52, 0.40, 0.28), UP);
+    if (!B.plain) {
     face(I, P(uW0, -hb - wv + 0.2, fl), P(uW1, -hb - wv + 0.2, fl), P(uW1, -hb, fl), P(uW0, -hb, fl), rgb(0.52, 0.40, 0.28), UP);
     face(I, P(uW0, hb, fl), P(uW1, hb, fl), P(uW1, hb + wv - 0.2, fl), P(uW0, hb + wv - 0.2, fl), rgb(0.52, 0.40, 0.28), UP);
+    }
     face(I, P(uM0 + 0.2, -hb - wv, yc), P(uM1 - 0.2, -hb - wv, yc), P(uM1 - 0.2, hb + wv, yc), P(uM0 + 0.2, hb + wv, yc), rgb(0.84, 0.80, 0.66), UP * -1.0);
     face(I, P(uM0 + 0.22, -hb, fl), P(uM0 + 0.22, hb, fl), P(uM0 + 0.22, hb, yc), P(uM0 + 0.22, -hb, yc), rgb(0.72, 0.62, 0.46), A);
     box(I, uM0 + 0.3, uM0 + 1.8, -hb + 0.4, -hb + 2.2, fl, fl + 2.3, OAK, OAK);                         // the agent's booth
@@ -862,26 +921,16 @@ void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, 
     }
     pendant(I, (uM0 + uM1) / 2, 0, yc, yc - 0.9); pendant(I, uM1 - 2.5, 0, yc, yc - 0.9);
 }
-// a bumping post at the end of each track (as the Milwaukee terminal's in sim.cpp): a timber block, its face painted
+// the bumping post at the end of each track of a terminal: as at every stub track's end (world.h)
 void bumpers(const Ctx& c) {
-    MeshBuilder& mb = *c.mb; const RouteData& rd = *c.rd;
-    const double e = route_length(rd) - 0.4;
-    double a, b; tracks_at(rd, e - 2, a, b);
-    const double lats[2] = {a, b};
-    Frame f = route_frame(rd, e); V3 ft = normalize(V3{f.t.x, 0, f.t.z}), fr = normalize(V3{f.r.x, 0, f.r.z});
-    for (double l : lats) {
-        V3 o = at_track(c, e, l, -0.2);
-        const Col bc = rgb(0.16, 0.15, 0.14), tc = rgb(0.78, 0.66, 0.14);
-        V3 X = fr * 0.95, Z = ft * 0.35, Yv = {0, 1.35, 0};
-        face(mb, o - X - Z, o + X - Z, o + X - Z + Yv, o - X - Z + Yv, tc, ft * -1.0); face(mb, o - X + Z, o + X + Z, o + X + Z + Yv, o - X + Z + Yv, bc, ft);
-        face(mb, o - X - Z, o - X + Z, o - X + Z + Yv, o - X - Z + Yv, bc, fr * -1.0); face(mb, o + X - Z, o + X + Z, o + X + Z + Yv, o + X - Z + Yv, bc, fr);
-        face(mb, o - X - Z + Yv, o + X - Z + Yv, o + X + Z + Yv, o - X + Z + Yv, bc, UP);
-        if (NEAR) for (int k = 0; k < 3; k++) { V3 q = o - Z - ft * 0.01 + UP * (0.3 + k * 0.4); face(mb, q - X, q + X, q + X + UP * 0.12, q - X + UP * 0.12, rgb(0.62, 0.10, 0.08), ft * -1.0); }
-    }
+    const RouteData& rd = *c.rd; const double e = route_length(rd) - 0.4;
+    double a, b; tracks_at(rd, e - 2, a, b); const Frame f = route_frame(rd, e); const V3 in = normalize(V3{-f.t.x, 0, -f.t.z});
+    for (int k = 0; k < 2; k++) world_bumping_post(*c.mb, at_track(c, e, k ? b : a, 0), in, !NEAR);
 }
 // Linden's platform: the island's canopy on wooden centre posts with angled brackets, a low roof (the photographs of 1974),
 // from the house south over most of its length. ASSUMED: its length (60 m), its colours (cream posts, a dark roof)
-void linden_canopy(const Ctx& c, double s0, double s1) {
+// (h0, h1: a house that stands under it, Rockwell's and Francisco's: no post there)
+void linden_canopy(const Ctx& c, double s0, double s1, double h0 = 0, double h1 = 0) {
     MeshBuilder& mb = *c.mb;
     const Col post = rgb(0.80, 0.77, 0.66), top = roofc(rgb(0.26, 0.26, 0.25)), under = rgb(0.74, 0.71, 0.62);
     auto half = [&](double s, double& m, double& w) { double a, b; tracks_at(*c.rd, s, a, b); m = (a + b) / 2; w = m_min((a - b) / 2 - 0.9, 2.8); };
@@ -895,6 +944,7 @@ void linden_canopy(const Ctx& c, double s0, double s1) {
         face(mb, l0 - UP * 0.3, l1 - UP * 0.3, l1, l0, post, l0 - m0); face(mb, r0 - UP * 0.3, r1 - UP * 0.3, r1, r0, post, r0 - m0);
     }
     for (double s = s0 + 1.5; s < s1 - 1; s += 5.5) {
+        if (s > h0 - 0.3 && s < h1 + 0.3) continue;
         double m, w; half(s, m, w);
         Frame f = route_frame(*c.rd, s); V3 fr = normalize(V3{f.r.x, 0, f.r.z}), ft = normalize(V3{f.t.x, 0, f.t.z});
         V3 b = at_track(c, s, m, PH);
@@ -919,12 +969,17 @@ namespace {
 // the embankment." Davis's "closely resembled the stations at Main and Dempster, but with a flat roof and slightly recessed into
 // the embankment" (chicago-l.org; Main and Dempster as they stand, Davis in 1957). Main's and Dempster's places: OpenStreetMap
 // ways 156572215 and 199233854 (the houses stand); Davis's (pulled down in 1978) is ESTIMATED where today's stairs come down.
-struct Brick { double u0, u1, v0, v1; bool flat; };          // from the station's place along the line; lat (the front at v1, on the street)
+struct Brick { double u0, u1, v0, v1; bool flat; double small = 0; };          // from the station's place along the line; lat (the front at v1, on the street)
+// small: the Ravenswood's house of 1907, that high to the top of its parapet (Southport to Damen; Paulina's in a photograph of the
+// 1940s or 50s): "approximately 25 feet by 25 feet ... dark red brick ... largely unadorned, except for simple ornamentation around
+// the cornice, belt rail, and in the hood over the front entrance, all of which were executed in the same brick" (chicago-l.org): a
+// double door between two windows, blocks under the cornice, gooseneck lamps over it, a poster at either corner; no quoins, no name
 const Brick MAIN_H = {-22.1, -12.1, 12.7, 19.2, false}, DEMPSTER_H = {-65.6, -55.6, 9.2, 15.5, false}, DAVIS_H = {-36.0, -26.0, 4.0, 11.0, true};
 void brick1910(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Brick& B, const char* name) {
-    const Col brick = rgb(0.30, 0.18, 0.16), quoin = rgb(0.34, 0.21, 0.18), stone = rgb(0.66, 0.63, 0.57), trim = rgb(0.86, 0.85, 0.80),
+    const bool sm = B.small > 0; const double pp = sm ? 0.30 : 0.6;                               // (pp: how far the wall goes on over the cornice)
+    const Col brick = rgb(0.30, 0.18, 0.16), quoin = rgb(0.34, 0.21, 0.18), stone = sm ? rgb(0.35, 0.22, 0.19) : rgb(0.66, 0.63, 0.57), trim = sm ? rgb(0.26, 0.24, 0.20) : rgb(0.86, 0.85, 0.80),
               roof = roofc(rgb(0.40, 0.24, 0.20)), fascia = rgb(0.80, 0.79, 0.74);
-    const double L = B.u1 - B.u0, D = B.v1 - B.v0, H = B.flat ? 4.0 : 3.6, base = 0.45;
+    const double L = B.u1 - B.u0, D = B.v1 - B.v0, H = sm ? B.small - pp - 0.12 : B.flat ? 4.0 : 3.6, base = sm ? 0.12 : 0.45;
     // the walls: the front (on the street, +v), the two ends, the back against the open area (or the embankment)
     Wall front = wall_of(B.u0, B.v1, B.u1, B.v1), south = wall_of(B.u0, B.v0, B.u0, B.v1), north = wall_of(B.u1, B.v1, B.u1, B.v0), back = wall_of(B.u1, B.v0, B.u0, B.v0);
     (void)L;
@@ -938,10 +993,15 @@ void brick1910(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOf
     }
     Hole sh[2] = {{D / 2 - 0.55, D / 2 + 0.55, 1.05, 2.75}, {0, 0, 0, 0}};
     Hole bh[1] = {{L / 2 - 0.8, L / 2 + 0.8, base, 2.8}};
-    const Wall* ws[4] = {&front, &south, &north, &back}; const Hole* hs[4] = {fh, sh, sh, bh}; const int nh[4] = {5, 1, 1, 1};
+    if (sm) {                                                                                     // (three bays: a window, the double door, a window)
+        const double fl2 = front.len / 2;
+        fh[0] = Hole{fl2 - 2.6, fl2 - 1.4, 1.1, 2.35}; fh[1] = Hole{fl2 - 0.8, fl2 + 0.8, base, 2.45}; fh[2] = Hole{fl2 + 1.4, fl2 + 2.6, 1.1, 2.35};
+        sh[0].y0 = 1.1; sh[0].y1 = 2.35; bh[0].y1 = 2.45;
+    }
+    const Wall* ws[4] = {&front, &south, &north, &back}; const Hole* hs[4] = {fh, sh, sh, bh}; const int nh[4] = {sm ? 3 : 5, 1, 1, 1};
     for (int i = 0; i < 4; i++) {
         const Wall& W = *ws[i];
-        if (i == 3 && B.flat) { holed(mb, W, 0, W.len, -0.6, H, nullptr, 0, brick); continue; }    // (Davis: its back in the embankment)
+        if (i == 3 && B.flat && !sm) { holed(mb, W, 0, W.len, -0.6, H, nullptr, 0, brick); continue; }    // (Davis: its back in the embankment)
         holed(mb, W, 0, W.len, base, H, hs[i], nh[i], brick);
         wblock(mb, W, -0.03, W.len + 0.03, -0.6, base, -0.05, 0.0, stone);                       // the water table
         for (int k = 0; k < nh[i]; k++) {
@@ -964,20 +1024,33 @@ void brick1910(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOf
                 if (NEAR) wblock(mb, W, e.a0 - 0.1, e.a1 + 0.1, e.y0 - 0.1, e.y0, -0.06, 0.05, stone);       // the sill
             }
         }
-        if (NEAR) for (int e = 0; e < 2; e++) for (double y = base; y < H - 0.2; y += 0.55) {      // the quoins, long and short in turn
+        if (sm) {                                                                                  // (the belt course under its windows, up to a door)
+            const Hole* d = i == 0 ? &fh[1] : i == 3 ? &bh[0] : nullptr;
+            wblock(mb, W, -0.02, d ? d->a0 : W.len + 0.02, 0.96, 1.08, -0.04, 0.0, stone, false); if (d) wblock(mb, W, d->a1, W.len + 0.02, 0.96, 1.08, -0.04, 0.0, stone, false);
+        }
+        if (NEAR && !sm) for (int e = 0; e < 2; e++) for (double y = base; y < H - 0.2; y += 0.55) {      // the quoins, long and short in turn
             bool lng = ((int)((y - base) / 0.55)) % 2 == 0; double a = e ? W.len : 0, w = lng ? 0.55 : 0.32;
             wblock(mb, W, e ? a - w : a, e ? a : a + w, y + 0.02, y + 0.5, -0.03, 0.0, quoin);
         }
     }
     if (B.flat) {        // Davis: a flat roof behind a parapet, a stone cornice; gooseneck lamps over the front
         wblock(mb, front, -0.2, front.len + 0.2, H - 0.35, H - 0.1, -0.3, 0.0, stone);
-        wblock(mb, front, -0.1, front.len + 0.1, H - 0.1, H + 0.6, -0.04, 0.3, brick);
-        wblock(mb, front, -0.14, front.len + 0.14, H + 0.6, H + 0.72, -0.08, 0.34, stone);
+        wblock(mb, front, -0.1, front.len + 0.1, H - 0.1, H + pp, -0.04, 0.3, brick);
+        wblock(mb, front, -0.14, front.len + 0.14, H + pp, H + pp + 0.12, -0.08, 0.34, stone);
         const Wall* ends[2] = {&south, &north};
-        for (const Wall* W : ends) { wblock(mb, *W, -0.1, W->len + 0.1, H - 0.35, H - 0.1, -0.3, 0.0, stone); wblock(mb, *W, 0, W->len, H - 0.1, H + 0.6, -0.04, 0.3, brick); }
-        face(mb, P(B.u0, B.v0, H + 0.3), P(B.u1, B.v0, H + 0.3), P(B.u1, B.v1, H + 0.3), P(B.u0, B.v1, H + 0.3), roofc(TAR), UP);
-        for (int k = 0; k < 4; k++) {
-            double a = front.len * (0.12 + 0.253 * k); V3 b0 = front.W(a, H + 0.72, 0.1), tip = front.W(a, H + 1.2, -0.75);
+        for (const Wall* W : ends) { wblock(mb, *W, -0.1, W->len + 0.1, H - 0.35, H - 0.1, -0.3, 0.0, stone); wblock(mb, *W, 0, W->len, H - 0.1, H + pp, -0.04, 0.3, brick); }
+        face(mb, P(B.u0, B.v0, H + pp / 2), P(B.u1, B.v0, H + pp / 2), P(B.u1, B.v1, H + pp / 2), P(B.u0, B.v1, H + pp / 2), roofc(TAR), UP);
+        if (sm) {                                                                                  // the hood over the door on its two blocks, the blocks under the cornice, the posters
+            const double fm = front.len / 2;
+            wblock(mb, front, fm - 1.45, fm + 1.45, 2.56, 2.74, -0.22, 0.0, stone);
+            for (int e = -1; e <= 1; e += 2) wblock(mb, front, fm + e * 1.18 - 0.14, fm + e * 1.18 + 0.14, 2.3, 2.56, -0.14, 0.0, stone);
+            if (NEAR) {
+                for (double a = 0.3; a < front.len - 0.2; a += 0.7) wblock(mb, front, a - 0.09, a + 0.09, H - 0.47, H - 0.35, -0.16, 0.0, stone);
+                for (int e = 0; e < 2; e++) { const double a = e ? front.len - 0.62 : 0.62; wblock(mb, front, a - 0.4, a + 0.4, 1.12, 2.24, -0.03, 0.0, rgb(0.30, 0.30, 0.28)); wq(mb, front, a - 0.35, 1.17, a + 0.35, 2.19, e ? rgb(0.80, 0.76, 0.62) : rgb(0.84, 0.84, 0.80), -0.035); }
+            }
+        }
+        for (int k = 0; k < (sm ? 3 : 4); k++) {
+            double a = sm ? front.len * (0.04 + 0.46 * k) : front.len * (0.12 + 0.253 * k); V3 b0 = front.W(a, H + pp + 0.12, 0.1), tip = front.W(a, H + (sm ? 0.5 : 1.2), -0.75);
             if (NEAR) { strut(mb, b0, b0 + UP * 0.6, 0.05, IRON); strut(mb, b0 + UP * 0.6, tip, 0.05, IRON); }
             V3 sh2 = tip - UP * 0.12;
             face(mb, sh2 + front.h * -0.22 + front.n * -0.22, sh2 + front.h * 0.22 + front.n * -0.22, sh2 + front.h * 0.22 + front.n * 0.22, sh2 + front.h * -0.22 + front.n * 0.22, rgb(0.18, 0.24, 0.20), UP);
@@ -1091,22 +1164,45 @@ void infill(const Ctx& c, double s0, double s1) {
 // structure clad in wood panelling, with an enclosed corridor leading from the rear to the stairs up to the platform" (1957);
 // Noyes's under the viaduct north of the street (1959). Island platforms of 1931 and the North Shore's side platform, as at
 // Central. ESTIMATED from the photographs: the houses' sizes; ASSUMED their colours (dark-stained boards, cream trim)
-struct Wood { double u0, u1, v0, v1, cu0, cu1; };              // the house's front (on the street, -u) to its back, lat; the corridor on to the stairs
+struct Wood { double u0, u1, v0, v1, cu0, cu1; bool deck = false; };              // the house's front (on the street, -u) to its back, lat; the corridor on to the stairs
+// deck: the Ravenswood's small house on the end of a platform between the tracks (Rockwell and Francisco, 1907; photographs of 22
+// May 1959 and 7 November 1960): "small wood frame structures ... a window on the left and a door on the right of the front"
+// (chicago-l.org), white clapboard with dark trim, the name on a dark board over them, no roof but the platform's canopy that runs over it
 const Wood FOSTER_H = {-64.0, -57.0, -5.6, 1.2, -57.0, -50.0}, NOYES_H = {12.0, 19.0, -5.6, 1.2, 0, 0};
 void wood1931(MeshBuilder& mb, MeshBuilder* lights, V3 lightOff, const Wood& Wd, const char* name, bool frontSouth) {
-    const Col board = rgb(0.25, 0.21, 0.17), trim = rgb(0.80, 0.77, 0.66), roof = roofc(rgb(0.24, 0.24, 0.23));
-    const double H = 3.0;
+    const bool deck = Wd.deck;
+    const Col board = deck ? rgb(0.84, 0.83, 0.77) : rgb(0.25, 0.21, 0.17), trim = deck ? rgb(0.24, 0.22, 0.18) : rgb(0.80, 0.77, 0.66), roof = roofc(rgb(0.24, 0.24, 0.23));
+    const double H = deck ? 2.95 : 3.0;
     // the house: its front towards the street (the -u end where frontSouth, else the +u end)
     const double ua = Wd.u0, ub = Wd.u1;
     Wall front = frontSouth ? wall_of(ua, Wd.v0, ua, Wd.v1) : wall_of(ub, Wd.v1, ub, Wd.v0);
     Wall e1 = wall_of(ua, Wd.v1, ub, Wd.v1), e2 = wall_of(ub, Wd.v0, ua, Wd.v0), back = frontSouth ? wall_of(ub, Wd.v1, ub, Wd.v0) : wall_of(ua, Wd.v0, ua, Wd.v1);
     Hole fh[2] = {{0.8, 1.85, 0.15, 2.3}, {front.len - 3.0, front.len - 0.8, 1.1, 2.2}};
+    if (deck) { fh[0] = Hole{front.len - 1.25, front.len - 0.35, 0.05, 2.1}; fh[1] = Hole{0.35, 1.4, 1.05, 2.0}; }
     holed(mb, front, 0, front.len, -0.3, H, fh, 2, board);
     const Wall* rest[3] = {&e1, &e2, &back}; const Wall* all[4] = {&front, &e1, &e2, &back};
     for (const Wall* W : rest) holed(mb, *W, 0, W->len, -0.3, H, nullptr, 0, board);
     wq(mb, front, fh[0].a0, fh[0].y0, fh[0].a1, fh[0].y1, DOORWOOD, 0.06);
-    Hole dg = {fh[0].a0 + 0.12, fh[0].a1 - 0.12, 1.2, 2.15}; glazing(mb, front, dg, 1, 2, 0.04, trim, 0.05, false, 0.05);
-    glazing(mb, front, fh[1], 3, 1, 0.06, trim, 0.06, false, 0.05);
+    Hole dg = {fh[0].a0 + 0.12, fh[0].a1 - 0.12, 1.2, deck ? 2.0 : 2.15}; glazing(mb, front, dg, deck ? 3 : 1, deck ? 3 : 2, 0.04, trim, 0.05, false, 0.05);
+    glazing(mb, front, fh[1], deck ? 1 : 3, 1, 0.06, trim, 0.06, false, 0.05);
+    if (deck) {                                                                  // clapboards; windows along either side, a door at the back; corner boards
+        if (NEAR) for (const Wall* W : all) for (double y = 0.2; y < H - 0.1; y += 0.2) {
+            if (W != &front || y > 2.12) { wq(mb, *W, 0, y - 0.012, W->len, y + 0.012, scale(board, 0.8), -0.01); continue; }
+            const double b0 = y > fh[1].y0 - 0.02 && y < fh[1].y1 + 0.02 ? fh[1].a1 : 0;
+            if (b0 > 0) wq(mb, *W, 0, y - 0.012, fh[1].a0, y + 0.012, scale(board, 0.8), -0.01);
+            wq(mb, *W, b0, y - 0.012, fh[0].a0, y + 0.012, scale(board, 0.8), -0.01); wq(mb, *W, fh[0].a1, y - 0.012, W->len, y + 0.012, scale(board, 0.8), -0.01);
+        }
+        const Wall* sides[2] = {&e1, &e2};
+        for (const Wall* W : sides) for (double a = 1.4; a < W->len - 1.4; a += 2.6) { const Hole g = {a, a + 0.9, 1.05, 2.0}; wq(mb, *W, g.a0 - 0.09, g.y0 - 0.09, g.a1 + 0.09, g.y1 + 0.09, trim, -0.015); glazing(mb, *W, g, 1, 2, 0.05, trim, -0.03, false, 0.1); }
+        wq(mb, back, back.len / 2 - 0.45, 0, back.len / 2 + 0.45, 2.1, DOORWOOD, -0.02);
+        for (const Wall* W : all) { wq(mb, *W, 0, 0, 0.1, H, trim, -0.02); wq(mb, *W, W->len - 0.1, 0, W->len, H, trim, -0.02); }
+        for (int k = 0; k < 2; k++) { const Hole& e = fh[k]; wq(mb, front, e.a0 - 0.09, e.y1, e.a1 + 0.09, e.y1 + 0.09, trim, -0.02); wq(mb, front, e.a0 - 0.09, e.y0, e.a0, e.y1, trim, -0.02); wq(mb, front, e.a1, e.y0, e.a1 + 0.09, e.y1, trim, -0.02); }
+        const double nw = m_min(text_width(name, 0.3, 1.6) + 0.3, front.len - 0.2), am = front.len / 2;
+        wblock(mb, front, am - nw / 2, am + nw / 2, 2.27, 2.72, -0.07, 0.0, BOARD_BG);
+        if (NEAR) text(mb, front.W(am, 2.495, -0.075), front.h, UP, name, 0.3, 0.05, 1.6, BOARD_FG);
+        wall_globe(mb, lights, lightOff, front, am, 2.78, 0.45, 0.09, IRON);
+        return;
+    }
     if (NEAR) {                                                                  // battens, trim at the corners and eaves
         for (const Wall* W : all)
             for (double a = 0.3; a < W->len - 0.1; a += 0.6) { bool hole = false; for (const Hole& h : fh) if (W == &front && a > h.a0 - 0.05 && a < h.a1 + 0.05) hole = true; if (!hole) wq(mb, *W, a - 0.03, -0.3, a + 0.03, H - 0.25, scale(board, 1.25), -0.02); }
@@ -1154,6 +1250,92 @@ void foster_noyes_platform(const Ctx& c, bool foster) {
 }
 
 // ======================================================================================================================
+// The stations that come from a record (L_STATIONS: the Ravenswood's), each by the routines above
+// ======================================================================================================================
+namespace {
+// how far along the line from s a place lies, along our own track (beyond the line's ends, straight on)
+double along(const RouteData& rd, double s, LPlace q) {
+    double u = 0;
+    for (int k = 0; k < 8; k++) { const double t = m_clamp(s + u, 0, route_length(rd)); const Frame f = route_frame(rd, t); u = t - s + (q.x - f.p.x) * f.t.x + (q.z - f.p.z) * f.t.z; }
+    return u;
+}
+// A house of a row as it stands: the middle of its front's foot, the way the front looks, how far along the line that is. One under
+// or between the tracks stands about their middle, as they are laid here; Kimball's, beyond their end, where its record has it.
+struct LStand { V3 front, d; double s; bool mid; };
+LStand l_stand(const RouteData& rd, double at, const LHouse& h) {
+    LStand r; r.s = at + along(rd, at, h.front);
+    const double t = m_clamp(r.s, 0, route_length(rd)); const Frame f = route_frame(rd, t); const V3 ft = normalize(V3{f.t.x, 0, f.t.z}), fr = normalize(V3{f.r.x, 0, f.r.z});
+    double a, b; tracks_at(rd, t, a, b); const double m = (a + b) / 2;
+    r.d = h.look == LW_IN ? ft * -1.0 : h.look == LW_OUT ? ft : h.look == LW_RIGHT ? fr : fr * -1.0;
+    r.mid = r.s < route_length(rd) && m_abs((h.front.x - f.p.x) * fr.x + (h.front.z - f.p.z) * fr.z - m) < 3.0;
+    r.front = r.mid ? f.p + fr * m + r.d * (h.look > LW_OUT ? h.depth / 2.0 : 0.0) : V3{h.front.x, f.p.y, h.front.z};      // (looking across the line: under the middle of the tracks)
+    return r;
+}
+// the street before a house's front
+double l_floor(const World& w, const LStand& st, double width) {
+    double y = -1e9; const V3 side = cross(UP, st.d);
+    for (int k = -1; k <= 1; k++) { const V3 p = st.front + st.d * 1.2 + side * (k * width * 0.4); y = m_max(y, m_max(world_ground(*w.route, p.x, p.z), world_road_ground(w, p.x, p.z))); }
+    return y + 0.03;
+}
+// a ramp of planks between the tracks, from the deck at s0 down to the street at s1, a pipe rail either side
+void plank_ramp(const Ctx& c, double s0, double s1) {
+    MeshBuilder& mb = *c.mb; double a, b; tracks_at(*c.rd, s0, a, b); const double m = (a + b) / 2, hw = 1.3; const Col wood = SNOW ? rgb(0.80, 0.81, 0.84) : rgb(0.42, 0.33, 0.24);
+    const V3 l0 = at_track(c, s0, m - hw, PH), r0 = at_track(c, s0, m + hw, PH); V3 l1 = at_track(c, s1, m - hw, 0), r1 = at_track(c, s1, m + hw, 0);
+    auto street = [&](V3 p) { const double x = p.x + c.anchor.x, z = p.z + c.anchor.z; return m_max(world_ground(*c.rd, x, z), world_road_ground(*c.w, x, z)) + 0.05 - c.anchor.y; };
+    l1.y = r1.y = m_max(street(l1), street(r1));
+    face(mb, l0, r0, r1, l1, wood, UP);
+    for (int e = 0; e < 2; e++) {
+        const V3 p0 = e ? r0 : l0, p1 = e ? r1 : l1, out = e ? r0 - l0 : l0 - r0;
+        face(mb, p0, p1, p1 - UP * 0.25, V3{p0.x, p1.y - 0.25, p0.z}, scale(wood, 0.7), out);
+        strut(mb, p0 + UP * 1.0, p1 + UP * 1.0, 0.05, STEEL31);
+        for (int k = 0; k <= 4 && NEAR; k++) { const V3 q = p0 + (p1 - p0) * (k / 4.0); strut(mb, q, q + UP * 1.02, 0.045, STEEL31); }
+    }
+}
+// what a row's station has on its platforms, into the line's station mesh: the canopies, the name boards, the stairs from the
+// street or the ramp from it, the bumpers where the line ends
+void l_platforms(const Ctx& c, const LStation& q, const EvPlan& p) {
+    const RouteData& rd = *c.rd; const double c0 = c.s + p.c0, c1 = c.s + p.c1; double a, b;
+    if (q.side) {
+        for (int sd = -1; sd <= 1; sd += 2) nsl_platform(c, c0, c1, c0, c1, sd, true, 0.28);
+        for (int k = 0; k < 2; k++) for (int sd = -1; sd <= 1; sd += 2) { const double s = c0 + (c1 - c0) * (0.25 + 0.5 * k); tracks_at(rd, s, a, b); name_board(c, s, sd > 0 ? a + 3.0 : b - 3.0, PH + 2.98, q.sign); }
+        // "After exiting through the station house's rear doors, passengers walked down an enclosed passageway to access the stairs to the
+        // platforms" (chicago-l.org): one up to the back of each, under its canopy. ASSUMED: their exact places
+        const LStand h = l_stand(rd, c.s, q.house); const bool across = q.house.look > LW_OUT;
+        const double way = across ? (c0 + c1 < 2 * h.s ? -1.0 : 1.0) : q.house.look == LW_IN ? 1.0 : -1.0, sA = h.s + way * (across ? q.house.width / 2 + 1.0 : q.house.depth + 3.0);
+        tracks_at(rd, sA, a, b); const Frame f = route_frame(rd, sA); const V3 g = f.p + f.r * ((a + b) / 2); const double sB = sA + way * m_max(3.0, (f.p.y + PH - world_ground(rd, g.x, g.z)) * 1.56);      // (7 in risers on 11 in treads)
+        side_stair(c, sA, sB, a + 4.85, a + 6.25); side_stair(c, sA, sB, b - 4.85, b - 6.25);
+    } else {
+        const LStand h = l_stand(rd, c.s, q.house); const bool deck = q.house.kind == LH_WOOD;
+        const double h0 = deck ? h.s : 0, h1 = deck ? h.s + q.house.depth : 0;
+        linden_canopy(c, deck ? h.s - 1.1 : c0, c1, h0, h1);
+        for (int k = 0; k < 2; k++) { const double s = c0 + (c1 - c0) * (0.3 + 0.5 * k); tracks_at(rd, s, a, b); const double m = (a + b) / 2, w = m_min((a - b) / 2 - 0.9, 2.8); for (int sd = -1; sd <= 1; sd += 2) name_board(c, s, m + sd * (w - 0.35), PH + 2.72, q.sign); }
+        if (deck) plank_ramp(c, c.s + p.p0, c.s + p.p0 - 9.0);
+        if (route_length(rd) - c.s - p.p1 < 15 && route_length(rd) > c.s) bumpers(c);
+    }
+}
+// a row's house (one wing of it) into the mesh placed at `at`, on the floor y
+void l_house(const Ctx& c, const LStation& q, const LHouse& h, double y, MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff) {
+    const RouteData& rd = *c.rd; const LStand st = l_stand(rd, c.s, h); const V3 F = V3{st.front.x, y, st.front.z} - c.anchor;
+    // (under the tracks it goes no higher than the girders, which reach two metres under the rails)
+    const double back = h.look == LW_IN ? st.s + h.depth : h.look == LW_OUT ? st.s - h.depth : st.s, lid = route_frame(rd, m_clamp((st.s + back) / 2, 0, route_length(rd))).p.y - 2.05 - y, H = m_max(3.0, m_min((double)h.height, lid));
+    if (h.kind == LH_STUCCO) {
+        Bungalow B; B.rear = F - st.d * (double)h.depth; B.axis = st.d; B.hb = h.width / 2; B.wv = 0; B.hp = 0; B.uM0 = 0; B.uM1 = h.depth; B.uW0 = 3; B.uW1 = h.depth - 3; B.HM = h.height; B.plain = true; B.gable = h.gable; B.chimney = h.depth > 20; B.sign = &h == &q.house ? q.sign : nullptr;
+        bungalow(mb, in, lights, lightOff, B); return;
+    }
+    if (h.kind == LH_WOOD) { C = F; A = st.d * -1.0; N = cross(A, UP); const Wood W = {0, h.depth, -h.width / 2, h.width / 2, 0, 0, true}; wood1931(mb, lights, lightOff, W, q.sign, true); return; }
+    if (h.kind == LH_TERRA) { const Terra T = {st.s, back, h.width / 2, H}; south_blvd(mb, in, lights, lightOff, c, y, &T); }
+    C = F; N = st.d; A = cross(UP, N);
+    if (h.kind == LH_BRICK) { const Brick B = {-h.width / 2, h.width / 2, -h.depth, 0, true, H}; brick1910(mb, in, lights, lightOff, B, nullptr); C = F; N = st.d; A = cross(UP, N); }
+    if (h.look > LW_OUT) return;
+    // the passage from its back doors to the feet of the two stairs: iron grilles under a low roof
+    double a, b; tracks_at(rd, st.s, a, b); const double hs = (a - b) / 2 + 6.3, v = -h.depth;
+    const Col grille = rgb(0.24, 0.30, 0.25), lead = roofc(rgb(0.38, 0.39, 0.38));
+    box(mb, -1.3, 1.3, v - 1.4, v, 0, 2.5, grille, lead); box(mb, -hs, hs, v - 3.0, v - 1.4, 0, 2.5, grille, lead);
+    if (NEAR) for (double u = -hs + 0.3; u < hs; u += 0.3) box(mb, u - 0.03, u + 0.03, v - 3.03, v - 1.37, 0.9, 2.4, rgb(0.13, 0.15, 0.14), grille, false);
+}
+}
+
+// ======================================================================================================================
 namespace {
 struct Def { const char* name; int kind; };
 const Def DEFS[] = {{"South Boulevard", EV_SOUTH_BLVD}, {"Main Street", EV_MAIN}, {"Dempster Street", EV_DEMPSTER}, {"Davis Street", EV_DAVIS},
@@ -1164,12 +1346,23 @@ bool modelled(int kind) { return kind != EV_ISABELLA; }
 }
 
 int ev_station(const char* name, double s) {
-    if (LINE != LINE_EVANSTON || line_on_main(s)) return -1;
-    for (const Def& d : DEFS) if (same(name, d.name)) return modelled(d.kind) ? d.kind : -1;
+    if (LINE == LINE_EVANSTON && !line_on_main(s)) {
+        for (const Def& d : DEFS) if (same(name, d.name)) return modelled(d.kind) ? d.kind : -1;
+        return -1;
+    }
+    const V3 p = route_frame(line_route(), m_min(s, route_length(line_route()))).p;                      // a row of L_STATIONS: the one whose middle is here
+    for (int i = 0; i < NL_STATIONS; i++) { const LPlace& q = L_STATIONS[i].at; if (m_abs(q.x - p.x) < 90 && m_abs(q.z - p.z) < 90) return EV_KINDS + i; }
     return -1;
 }
-bool ev_plan(int kind, EvPlan& p) {
+bool ev_plan(int kind, double s, EvPlan& p) {
     p = EvPlan{false, false, false, 0, 0};
+    if (kind >= EV_KINDS && kind < EV_KINDS + NL_STATIONS) {
+        const LStation& q = L_STATIONS[kind - EV_KINDS]; const RouteData& rd = line_route();
+        p = EvPlan{true, true, true, along(rd, s, q.c0), along(rd, s, q.c1)}; p.p0 = along(rd, s, q.p0); p.p1 = along(rd, s, q.p1); p.side = q.side; p.dark = !q.open;
+        if (!q.side) p.way = q.house.look == LW_IN ? -1 : 1;                                            // (an island's house stands at its street end)
+        if (q.house.kind == LH_WOOD) p.p0 = along(rd, s, q.house.front) - 2.0;                          // (the platform runs on under the small house to a deck before its door)
+        return true;
+    }
     switch (kind) {
         case EV_SOUTH_BLVD: p = EvPlan{true, true, true, -70, 14}; return true;
         case EV_CENTRAL: p = EvPlan{true, true, true, -121, 12.5}; return true;
@@ -1197,11 +1390,24 @@ bool ev_no_pier(const SceneData& sc, double s) {
 // Avenue and 4th Street, where the scene has the building as it stands today, a store: the house is drawn at its platform's head.
 namespace {
 struct Clear { double x, z, ax, az, hu, hv; };
-Clear CLEARS[16]; int NCLEARS = -1, CLEAR_GEN = -1;
+Clear CLEARS[32]; int NCLEARS = -1, CLEAR_GEN = -1;
+double HOUSED[24][2]; int NHOUSED = 0;      // (the houses of L_STATIONS that stand under the tracks: from where to where along the line)
 void clears_init(const RouteData& rd, const SceneData& sc) {
-    NCLEARS = 0; CLEAR_GEN = LINE_GEN;
-    for (int i = 0; i < sc.nstations && NCLEARS < 14; i++) {
+    NCLEARS = 0; NHOUSED = 0; CLEAR_GEN = LINE_GEN;
+    for (int i = 0; i < sc.nstations && NCLEARS < 28; i++) {
         const int k = ev_station(sc.stations[i].name, sc.stations[i].s); const double st = sc.stations[i].s;
+        if (k >= EV_KINDS) {
+            const LStation& q = L_STATIONS[k - EV_KINDS];
+            const LHouse* hs[2] = {&q.house, &q.wing};
+            for (const LHouse* h : hs) {
+                if (h->kind == LH_NONE) continue;
+                const LStand s = l_stand(rd, st, *h); const V3 m = s.front - s.d * (h->depth / 2.0);
+                CLEARS[NCLEARS++] = Clear{m.x, m.z, s.d.x, s.d.z, h->depth / 2.0 + 1.0, h->width / 2.0 + 1.0};
+                const double l = h->look > LW_OUT ? h->width / 2.0 : 0, s1 = h->look == LW_IN ? s.s + h->depth : h->look == LW_OUT ? s.s - h->depth : s.s + l, s0 = s.s - l;
+                if (s.mid && q.side && NHOUSED < 24) { HOUSED[NHOUSED][0] = m_min(s0, s1) - 0.5; HOUSED[NHOUSED++][1] = m_max(s0, s1) + 0.5; }
+            }
+            continue;
+        }
         double box2[2][4]; int nb = 0;
         auto add = [&](double u0, double u1, double v0, double v1) { box2[nb][0] = u0; box2[nb][1] = u1; box2[nb][2] = v0; box2[nb][3] = v1; nb++; };
         if (k == EV_SOUTH_BLVD) add(SB_FRONT, SB_BACK, -10.5, 4.2);
@@ -1220,8 +1426,13 @@ void clears_init(const RouteData& rd, const SceneData& sc) {
     }
 }
 }
+bool ev_no_column(const RouteData& rd, const SceneData& sc, double s) {
+    if (NCLEARS < 0 || CLEAR_GEN != LINE_GEN) clears_init(rd, sc);
+    for (int i = 0; i < NHOUSED; i++) if (s > HOUSED[i][0] && s < HOUSED[i][1]) return true;
+    return false;
+}
 bool ev_clears(const RouteData& rd, const SceneData& sc, double x, double z) {
-    if (LINE != LINE_EVANSTON) return false;
+    if (LINE == LINE_MAIN) return false;
     if (NCLEARS < 0 || CLEAR_GEN != LINE_GEN) clears_init(rd, sc);
     for (int i = 0; i < NCLEARS; i++) {
         const Clear& c = CLEARS[i]; double dx = x - c.x, dz = z - c.z, l = m_sqrt(c.ax * c.ax + c.az * c.az), ax = c.ax / l, az = c.az / l;
@@ -1239,6 +1450,20 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
         const SceneStation& st = sc.stations[i];
         int kind = ev_station(st.name, st.s);
         if (kind < 0) continue;
+        if (kind >= EV_KINDS) {                                                      // a station from its record
+            const LStation& q = L_STATIONS[kind - EV_KINDS]; EvPlan p; ev_plan(kind, st.s, p);
+            NEAR = true; const Ctx pc = {&w, &rd, st.s, anchor, &mb, &lights}; l_platforms(pc, q, p);
+            EvBuilt& b = out[n]; const LStand h = l_stand(rd, st.s, q.house);
+            const double y = q.house.kind == LH_WOOD ? route_frame(rd, h.s).p.y + PH : l_floor(w, h, q.house.width);
+            b.at = V3{h.front.x, y, h.front.z}; MeshBuilder nb, fb, ib; SHUT = !q.open;
+            for (int pass = 0; pass < 2; pass++) {
+                NEAR = pass == 0; MeshBuilder& m = pass ? fb : nb; const Ctx bc = {&w, &rd, st.s, b.at, &m, &lights};
+                l_house(bc, q, q.house, y, m, pass ? nullptr : &ib, pass || SHUT ? nullptr : &lights, b.at - anchor);
+                if (q.wing.kind != LH_NONE) l_house(bc, q, q.wing, y, m, pass ? nullptr : &ib, pass || SHUT ? nullptr : &lights, b.at - anchor);
+            }
+            b.nearM = nb.finish(); b.farM = fb.finish(); b.inM = ib.finish(); SHUT = false; n++;
+            continue;
+        }
         // the platforms' fixtures, into the line's station mesh
         NEAR = true;
         Ctx pc = {&w, &rd, st.s, anchor, &mb, &lights};
@@ -1282,7 +1507,7 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
             bc.mb = &m;
             if (kind == EV_SOUTH_BLVD) south_blvd(m, in, lt, lightOff, bc, floorY);
             if (kind == EV_CENTRAL) { central(m, in, lt, lightOff, bc, floorY); central_exit(m, bc, floorY); }
-            if (kind == EV_LINDEN) linden(m, in, lt, lightOff, bc, floorY);
+            if (kind == EV_LINDEN) { Bungalow B; B.rear = V3{LINDEN_REAR[0], floorY, LINDEN_REAR[1]} - bc.anchor; B.axis = V3{LINDEN_AXIS[0], 0, LINDEN_AXIS[1]}; bungalow(m, in, lt, lightOff, B); }
             if (br || kind == EV_FOSTER || kind == EV_NOYES) {
                 // the frame: at the station's place along the line, on the house's floor (u and v as in the tables)
                 Frame f = route_frame(rd, st.s); C = V3{f.p.x, floorY, f.p.z} - b.at; A = normalize(V3{f.t.x, 0, f.t.z}); N = normalize(V3{f.r.x, 0, f.r.z});

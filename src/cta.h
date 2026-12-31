@@ -28,7 +28,7 @@ extern const CtaPath* CTA_PATHS; extern int CTA_NPATHS;          // the courses:
 // Which of the DRIVEN line's own tracks a course's point lies on (-1: none; then its distance along the line means nothing).
 // A point's own number says whose track it is: 0 to 4 the main line's (as above), 5 and 6 the Evanston line's own northbound
 // and southbound tracks beyond Howard Street junction, which are tracks 0 and 1 when that line is driven and none on the
-// main line.
+// main line; 7 and 8 those of a line whose own service the course is (LineData::course), put on when that line is chosen (src/line.cpp, join_courses).
 int cta_col(const CtaPathPt& a);
 extern const CtaPath CTA_PATHS_MAIN[]; extern const int CTA_NPATHS_MAIN;
 const int CTA_MAX_PATHS = 12;
@@ -103,5 +103,7 @@ double cta_train_limit(const Cta& c, const RouteData& rd, int train);
 extern bool CTA_BLIND;                 // tools: the two families take no notice of one another, as up to 0.2.63
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train);                          // where a train's front is
 int cta_car_count(const Cta& c, int train);
+int cta_car_type(int train, int car);
+bool cta_on_line(const Cta& c, int train, double& front, int& dir, double& v, double& len);
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type);
 bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir);
