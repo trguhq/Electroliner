@@ -253,7 +253,9 @@ keys.ends = kabin değiştir (dururken)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = kabin ışığı
 # Goes from one camera to the next (the views are named further down).
-keys.camera = kamera
+keys.camera = görünüm
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = ekran görüntüsü
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = kamerayı uçur
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Korna veya düdük
 pad.bell = Çan
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Kabin ışığı
-pad.camera = Kamera
+pad.camera = Görünümü değiştir
+# A camera: saves the picture.
+pad.shot = Ekran görüntüsü
 pad.fly = Kamerayı uçur
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Trene odaklan

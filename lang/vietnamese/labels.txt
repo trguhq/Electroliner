@@ -254,6 +254,8 @@ keys.ends = đổi buồng lái (khi tàu đứng)
 keys.cab_light = đèn buồng lái
 # Goes from one camera to the next (the views are named further down).
 keys.camera = góc nhìn
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = chụp màn hình
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = camera bay
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,6 +310,8 @@ pad.bell = Chuông
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Đèn buồng lái
 pad.camera = Đổi góc nhìn
+# A camera: saves the picture.
+pad.shot = Chụp màn hình
 pad.fly = Camera bay
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Nhìn vào tàu

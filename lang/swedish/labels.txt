@@ -253,7 +253,9 @@ keys.ends = byt hytt (när tåget står)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = hyttbelysning
 # Goes from one camera to the next (the views are named further down).
-keys.camera = kamera
+keys.camera = vy
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = skärmbild
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = flyg med kameran
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Tyfon eller vissla
 pad.bell = Ringklocka
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Hyttbelysning
-pad.camera = Kamera
+pad.camera = Byt vy
+# A camera: saves the picture.
+pad.shot = Skärmbild
 pad.fly = Flyg med kameran
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Fokus på tåget

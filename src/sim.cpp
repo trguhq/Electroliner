@@ -2242,6 +2242,7 @@ static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the en
 static double GAUGE_HUD_SHARE = 0.345;      // how much of the picture's height its plate takes: the page says (0.345 on a desk, 0.399 on a phone: 15 and 33 per cent over the 0.30 it had until 0.3.31; the owner, 29 December 2026)
 static double GAUGE_HUD_LEFT = 0;      // 0: in the middle under the top edge; else at the upper left, its left edge so many heights of the picture from the picture's: on a phone (the owner, 31 December 2026: "on mobile, the gauges should be at the top left, but should hide temporarily when the flying camera mode is active so the up/down buttons aren't occluded")
 void sim_gauge_hud(bool on, double share, double left) { GAUGE_HUD = on; if (share > 0) { GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); GAUGE_HUD_LEFT = m_clamp(left, 0, 1); } }
+static bool PICTURE = false;           // (a screenshot is being drawn: sim_picture)
 static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight && !(GAUGE_HUD_LEFT > 0 && g->flying); }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 // Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
@@ -4338,7 +4339,7 @@ void sim_draw(int w, int h) {
             draw(v, g->ghost[lv - 1], Placement{base, cross(n, up), up, n * -1.0}, true, DRAW_GLOW | DRAW_FAR);
         }
     }
-    stop_areas_draw(v);                                                          // the stop areas (Settings)
+    if (!PICTURE) stop_areas_draw(v);                                                          // the stop areas (Settings)
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i];
@@ -4509,7 +4510,7 @@ void sim_draw(int w, int h) {
     // Flat-on, with no perspective to be seen (the owner, the same day: "absolutely straight on to the gauges and their front
     // panel", "orthographic that's even better"): the eye stands GAUGE_HUD_FROM = 60 m off, from where the bezels' and the dials'
     // depth shifts nothing by more than 0.04 mm at the board's edge, a fiftieth of a pixel. (At 3 m, as first made, 0.8 mm.)
-    if (gauge_hud_shown() && g->meshes.gaugeBoard.id) {
+    if (gauge_hud_shown() && !PICTURE && g->meshes.gaugeBoard.id) {
         // The board is the HUD's own (train.h, train_hud_gauge: a square plate, the four gauges of one size on an even square),
         // stood as the cab's board stands, so that the light falls on it as it does there.
         const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_TOP = 0.012, hh = TRAIN_HUD_HALF;
@@ -4538,6 +4539,7 @@ void sim_draw(int w, int h) {
     gfx_end();
 }
 
+void sim_picture(int w, int h) { PICTURE = true; sim_draw(w, h); PICTURE = false; }
 void sim_frame(double dt, int w, int h) {
     if (dt > 0.1) dt = 0.1;
     g->frameDt = dt;

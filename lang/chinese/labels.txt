@@ -254,6 +254,8 @@ keys.ends = 换端（停车时）
 keys.cab_light = 驾驶室灯
 # Goes from one camera to the next (the views are named further down).
 keys.camera = 切换视角
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = 截图
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = 飞行镜头
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,6 +310,8 @@ pad.bell = 鸣钟
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = 驾驶室灯
 pad.camera = 切换视角
+# A camera: saves the picture.
+pad.shot = 截图
 pad.fly = 飞行镜头
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = 对准列车

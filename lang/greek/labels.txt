@@ -253,7 +253,9 @@ keys.ends = αλλαγή καμπίνας (σε στάση)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = φως καμπίνας
 # Goes from one camera to the next (the views are named further down).
-keys.camera = κάμερα
+keys.camera = οπτική γωνία
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = στιγμιότυπο
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = πτήση κάμερας
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Κόρνα ή σφυρίχτρα
 pad.bell = Καμπάνα
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Φως καμπίνας
-pad.camera = Κάμερα
+pad.camera = Αλλαγή οπτικής γωνίας
+# A camera: saves the picture.
+pad.shot = Στιγμιότυπο οθόνης
 pad.fly = Πτήση κάμερας
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Εστίαση στο τρένο

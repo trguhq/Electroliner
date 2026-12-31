@@ -253,7 +253,9 @@ keys.ends = změna kabiny (při stání)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = světlo v kabině
 # Goes from one camera to the next (the views are named further down).
-keys.camera = kamera
+keys.camera = pohled
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = snímek obrazovky
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = let kamery
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Houkačka nebo píšťala
 pad.bell = Zvon
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Světlo v kabině
-pad.camera = Kamera
+pad.camera = Změnit pohled
+# A camera: saves the picture.
+pad.shot = Snímek obrazovky
 pad.fly = Let kamery
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Pohled na vlak

@@ -254,6 +254,8 @@ keys.ends = зміна кабіни (на стоянці)
 keys.cab_light = світло в кабіні
 # Goes from one camera to the next (the views are named further down).
 keys.camera = вид
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = знімок екрана
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = політ камери
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Гудок або свисток
 pad.bell = Дзвін
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Світло в кабіні
-pad.camera = Камера
+pad.camera = Змінити вид
+# A camera: saves the picture.
+pad.shot = Знімок екрана
 pad.fly = Політ камери
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Погляд на поїзд

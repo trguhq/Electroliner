@@ -1453,6 +1453,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (menu.open) { if (e.code === 'KeyQ' && !e.repeat && !typing) toggleSound(); return; }
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
+    if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { shoot(); return; }
     if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
     if (e.code === (camKeys() ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { toggleSound(); return; }      // (Q takes a camera down)
     if (e.code === 'KeyR' && run && run.sched && !flying()) {       // a scheduled run starts again from its own time
@@ -1463,6 +1464,21 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (/^(KeyB|KeyR|KeyC|Home)$/.test(e.code) && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
   });
   addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
+  // A screenshot: P, or the pad's camera button (the owner, 31 December 2026: "use camera for screenshot, which is standard ... hide the entire UI completely (not name placards if they are on though, leave
+  // them)"). The page's readouts and buttons lie over the picture and are in none of it; what the program draws into it for the driver, the gauge HUD and the stop areas, it leaves out for the one frame it
+  // draws here (el_picture). Read back at once, while the drawing buffer still holds it, and within the click, as a phone's share sheet requires. On a computer it goes where downloads go; on a touch device
+  // to the share sheet, from which it can be saved among the photographs.
+  const shoot = () => {
+    if (!run || !wasm || !wasm.el_picture || menu.open || dlg.open || loadingUp()) return;
+    wasm.el_picture(canvas.width, canvas.height);
+    const raw = atob(canvas.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    views(); const min = Math.floor(f32[(wasm.el_hud() >> 2) + 13] / 60) % 1440, two = (n) => String(n).padStart(2, '0');
+    const name = 'Electroliner ' + run.date.toISOString().slice(0, 10) + ' ' + two(Math.floor(min / 60)) + two(min % 60) + '.png', file = new File([bytes], name, { type: 'image/png' });
+    const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+    const blink = $('blink'); blink.classList.remove('on'); void blink.offsetWidth; blink.classList.add('on');
+    if (touchy && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((x) => { if (x.name !== 'AbortError') save(); }); else save();
+  };
+  $('padshot').addEventListener('click', shoot);
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
   // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
   const fsEl = document.documentElement;

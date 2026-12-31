@@ -253,7 +253,9 @@ keys.ends = trocar de cabine (parado)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = luz da cabine
 # Goes from one camera to the next (the views are named further down).
-keys.camera = câmera
+keys.camera = visão
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = captura de tela
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = voar com a câmera
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Buzina ou apito
 pad.bell = Sino
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Luz da cabine
-pad.camera = Câmera
+pad.camera = Mudar a visão
+# A camera: saves the picture.
+pad.shot = Captura de tela
 pad.fly = Voar com a câmera
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Focar o trem

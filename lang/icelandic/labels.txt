@@ -257,7 +257,9 @@ keys.ends = skipta um stjórnklefa (í kyrrstöðu)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = ljós í stjórnklefa
 # Goes from one camera to the next (the views are named further down).
-keys.camera = myndavél
+keys.camera = sjónarhorn
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = skjámynd
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = fljúga myndavélinni
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -311,7 +313,9 @@ pad.horn = Flauta
 pad.bell = Bjalla
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Ljós í stjórnklefa
-pad.camera = Myndavél
+pad.camera = Skipta um sjónarhorn
+# A camera: saves the picture.
+pad.shot = Skjámynd
 pad.fly = Fljúga myndavélinni
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Horfa á lestina

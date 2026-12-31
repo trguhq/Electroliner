@@ -194,6 +194,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
 void sim_by_pieces(bool on);
 double sim_piece();
 void sim_key(int key, int down);
+void sim_picture(int w, int h);  // the picture as it stands, drawn once more for a screenshot (the page's camera button): without the gauge HUD and the stop areas, which are for the driver; the name boards stay
 int sim_flying();                // is the flying camera being flown (KEY_FLY): the camera keys are its own, and the train is not driven. 1, or 2 while it goes round the driver's place (KEY_ORBIT)
 int sim_cab_light();             // is the cab light on (KEY_CAB_LIGHT turns it on and off; so does sim_tap on its switch)
 // A click or a tap on the picture, at (x, y) in the pixels of the last frame drawn, from its top left corner; `reach`: how far

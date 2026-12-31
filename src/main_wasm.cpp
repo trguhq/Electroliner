@@ -40,6 +40,7 @@ EXPORT(el_release) void el_release(int what) { sim_release(what); }
 EXPORT(el_cab_state) int el_cab_state() { return sim_cab_state(); }      // the cab's switches as they stand: 1 cab light, 2 gauge lights, 4 fan, 8 buzzer sounding
 EXPORT(el_flying) int el_flying() { return sim_flying(); }      // the flying camera is being flown: the keys are the camera's; 2: round the driver's place
 EXPORT(el_frame) void el_frame(double dt, int w, int h) { sim_frame(dt, w, h); }
+EXPORT(el_picture) void el_picture(int w, int h) { sim_picture(w, h); }      // the last frame once more, for a screenshot: nothing of the driver's in it
 EXPORT(el_hud) const float* el_hud() { return sim_hud(); }
 EXPORT(el_sound) const float* el_sound() { return sim_sound(); }
 }

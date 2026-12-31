@@ -254,6 +254,8 @@ keys.ends = cambio de cabina (parado)
 keys.cab_light = luz de cabina
 # Goes from one camera to the next (the views are named further down).
 keys.camera = vista
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = captura
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = cámara en vuelo
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Bocina o silbato
 pad.bell = Campana
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Luz de cabina
-pad.camera = Vista
+pad.camera = Cambiar de vista
+# A camera: saves the picture.
+pad.shot = Captura de pantalla
 pad.fly = Cámara en vuelo
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Enfocar el tren

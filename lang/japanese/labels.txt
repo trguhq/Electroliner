@@ -254,6 +254,8 @@ keys.ends = エンド交換（停車中のみ）
 keys.cab_light = 運転台の照明
 # Goes from one camera to the next (the views are named further down).
 keys.camera = 視点
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = スクリーンショット
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = カメラ飛行
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,6 +310,8 @@ pad.bell = ベル
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = 運転台の照明
 pad.camera = 視点切替
+# A camera: saves the picture.
+pad.shot = スクリーンショット
 pad.fly = カメラを飛ばす
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = 列車を見る

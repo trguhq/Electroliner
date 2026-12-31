@@ -253,8 +253,10 @@ keys.bell = bell
 keys.ends = change ends (at a stand)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = cab light
-# Goes from one camera to the next (the views are named further down).
-keys.camera = camera
+# Goes from one view to the next (the views are named further down): the cab, behind the train, beside it and so on.
+keys.camera = view
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = screenshot
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = fly the camera
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,7 +310,10 @@ pad.horn = Horn or whistle
 pad.bell = Bell
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Cab light
-pad.camera = Camera
+# An eye: goes from one view to the next.
+pad.camera = Change the view
+# A camera: saves the picture.
+pad.shot = Screenshot
 pad.fly = Fly the camera
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Focus on the train

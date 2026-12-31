@@ -254,6 +254,8 @@ keys.ends = 운전실 교환 (정차 중)
 keys.cab_light = 운전실등
 # Goes from one camera to the next (the views are named further down).
 keys.camera = 시점
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = 화면 캡처
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = 카메라 띄우기
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -308,6 +310,8 @@ pad.bell = 종
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = 운전실등
 pad.camera = 시점 전환
+# A camera: saves the picture.
+pad.shot = 화면 캡처
 pad.fly = 카메라 띄우기
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = 열차 바라보기

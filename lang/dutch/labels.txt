@@ -253,7 +253,9 @@ keys.ends = van cabine wisselen (bij stilstand)
 # The lamp in the driver's cab, switched on and off. It is off when a run begins: after dark a driver sees the track better from a dark cab.
 keys.cab_light = cabinelicht
 # Goes from one camera to the next (the views are named further down).
-keys.camera = camera
+keys.camera = aanzicht
+# The key P: saves the picture as a file, without any of the readouts.
+keys.shot = schermafbeelding
 # Flies the camera beside the moving train; there in every view but the cab.
 keys.fly = cameravlucht
 # To drag with the right mouse button turns the view. {key} is the picture of the key V, which looks ahead again.
@@ -307,7 +309,9 @@ pad.horn = Hoorn of fluit
 pad.bell = Bel
 # A light bulb: the lamp in the driver's cab, on and off.
 pad.cab_light = Cabinelicht
-pad.camera = Camera
+pad.camera = Ander aanzicht
+# A camera: saves the picture.
+pad.shot = Schermafbeelding
 pad.fly = Cameravlucht
 # While the camera flies: it looks at the driver's place in the cab.
 pad.focus = Kijk naar de trein
