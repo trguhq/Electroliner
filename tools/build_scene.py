@@ -4308,6 +4308,12 @@ if not LINE:
         with open(os.path.join(ROOT, 'src/gen/%s.cpp' % _name), 'w') as f: f.write(far_city.table(ROOT, *_part, area=_area, **(dict(G=_rg, tiles=_rt) if _name == 'far_ravenswood' else {})))
 elif LINE == 'ravenswood':                                           # its streets end where its scene does, 650 m from its track and at the edge of its ground: there those of src/gen/far_ravenswood.cpp begin
     _own = view_ground.own(proj); roads = [r_ if r_[1] > 3 else r_[:4] + (q_,) + tuple(r_[5:]) for r_ in roads for q_ in ([r_[4]] if r_[1] > 3 else far_city.clip(r_[4], _own))]
+    # A street that the main line's scene has on past that edge, in a piece whose middle lies beyond it, is seen from here as that piece (tools/line_views.py): this scene's end of it would lie in it. And a house at the edge that the far
+    # tables have as well (src/gen/far_*.cpp: every line draws them) is left to them.
+    _mp = np.array(_mrpts[:len(_mrpts) // 2 * 2]).reshape(-1, 2); _mq = [_mp[int(_mroads[i_]):int(_mroads[i_] + _mroads[i_ + 1])] for i_ in range(0, len(_mroads) - 4, 5) if _mroads[i_ + 3] <= 3 and _mroads[i_ + 1] >= 2]; _mq = [q_ for q_, o_ in zip(_mq, _own(np.array([q_.mean(0) for q_ in _mq]))) if not o_]
+    _mt = cKDTree(np.vstack([far_city._dense(q_, 2.0) for q_ in _mq])); _n0 = (len(roads), len(blds)); roads = [r_ for r_ in roads if r_[1] > 3 or _mt.query(far_city._dense(r_[4], 2.0))[0].max() > 2.0]
+    _fc = cKDTree(np.array([np.array(l_.strip(' ,').split(','), float).reshape(-1, 2).mean(0) for n_ in ('far_city', 'far_ravenswood') for l_ in _re2.search(r'bpts\[\] = \{\n(.*?)\n 0\};', open(os.path.join(ROOT, 'src/gen/%s.cpp' % n_)).read(), _re2.S).group(1).split('\n')]))      # (their outlines are thinned: by the middle)
+    blds = [b_ for b_, d_ in zip(blds, _fc.query(np.array([b_[7].mean(0) for b_ in blds]))[0]) if d_ > 2.5]; print('%s: left to the main line\'s scene at the edge %d pieces of street, to the far tables %d houses' % (LINE, _n0[0] - len(roads), _n0[1] - len(blds)))
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
 with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])

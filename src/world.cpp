@@ -10283,8 +10283,8 @@ static void build_tile(World& w, int ti, int tj) {
 }
 // ---- the city beyond the two bends of the 'L' (far_city.h) ----
 // A tile of it is one mesh, made in five steps, one a frame in a run: the buildings a quarter of the tile at a time, then its streets and trees. Up to FAR_PLAIN from the track the buildings have the form that
-// every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far; by the lake, where all are tall, none has it). No street
-// lamps, no cars, no traffic and no lamplight on the ground there. Nothing of it is held or drawn but while the train is within FarCity::about of the place it is seen from.
+// every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far; by the lake, where all are tall, none has it). A train
+// has no street lamps and no lamplight on the ground there; the free camera has the lamps as lights from afar (far_glows), and what it comes close to as it looks beside a line (far_yard). Nothing of it is held or drawn but while the train is within FarCity::about of the place it is seen from.
 const double FAR_PLAIN = 1200.0, FAR_PLAIN_OTHER = 800.0;      // (the second in the city about another line, most of which the houses beside the train's own hide)
 const int FAR_STEPS = 5;
 struct FarWork { int cell, step; bool on; MeshBuilder mb; }; static FarWork FARW;
