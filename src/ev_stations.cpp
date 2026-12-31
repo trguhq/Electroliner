@@ -921,22 +921,11 @@ void bungalow(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff
     }
     pendant(I, (uM0 + uM1) / 2, 0, yc, yc - 0.9); pendant(I, uM1 - 2.5, 0, yc, yc - 0.9);
 }
-// a bumping post at the end of each track (as the Milwaukee terminal's in sim.cpp): a timber block, its face painted
+// the bumping post at the end of each track of a terminal: as at every stub track's end (world.h)
 void bumpers(const Ctx& c) {
-    MeshBuilder& mb = *c.mb; const RouteData& rd = *c.rd;
-    const double e = route_length(rd) - 0.4;
-    double a, b; tracks_at(rd, e - 2, a, b);
-    const double lats[2] = {a, b};
-    Frame f = route_frame(rd, e); V3 ft = normalize(V3{f.t.x, 0, f.t.z}), fr = normalize(V3{f.r.x, 0, f.r.z});
-    for (double l : lats) {
-        V3 o = at_track(c, e, l, -0.2);
-        const Col bc = rgb(0.16, 0.15, 0.14), tc = rgb(0.78, 0.66, 0.14);
-        V3 X = fr * 0.95, Z = ft * 0.35, Yv = {0, 1.35, 0};
-        face(mb, o - X - Z, o + X - Z, o + X - Z + Yv, o - X - Z + Yv, tc, ft * -1.0); face(mb, o - X + Z, o + X + Z, o + X + Z + Yv, o - X + Z + Yv, bc, ft);
-        face(mb, o - X - Z, o - X + Z, o - X + Z + Yv, o - X - Z + Yv, bc, fr * -1.0); face(mb, o + X - Z, o + X + Z, o + X + Z + Yv, o + X - Z + Yv, bc, fr);
-        face(mb, o - X - Z + Yv, o + X - Z + Yv, o + X + Z + Yv, o - X + Z + Yv, bc, UP);
-        if (NEAR) for (int k = 0; k < 3; k++) { V3 q = o - Z - ft * 0.01 + UP * (0.3 + k * 0.4); face(mb, q - X, q + X, q + X + UP * 0.12, q - X + UP * 0.12, rgb(0.62, 0.10, 0.08), ft * -1.0); }
-    }
+    const RouteData& rd = *c.rd; const double e = route_length(rd) - 0.4;
+    double a, b; tracks_at(rd, e - 2, a, b); const Frame f = route_frame(rd, e); const V3 in = normalize(V3{-f.t.x, 0, -f.t.z});
+    for (int k = 0; k < 2; k++) world_bumping_post(*c.mb, at_track(c, e, k ? b : a, 0), in, !NEAR);
 }
 // Linden's platform: the island's canopy on wooden centre posts with angled brackets, a low roof (the photographs of 1974),
 // from the house south over most of its length. ASSUMED: its length (60 m), its colours (cream posts, a dark roof)

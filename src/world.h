@@ -15,6 +15,8 @@ const double KEEP_MARGIN = 200.0;    // a section is let go this far beyond wher
 const int TILE_CELLS = 16;
 const double STRIP_HALF = 95.0;      // the detailed ground follows the track out to here
 const double STRIP_MID = 77.5;       // a column of it midway between the outermost surveyed-or-grid column (60 m) and its edge (after 0.2.82: below)
+// The post at the end of a stub track of the 'L': of steel, a red target over it (src/world.cpp, bumper_form's rule). e: the top of the rail at the end, in the mesh's own place; in: level, from the end back along the track; lean: as seen from afar
+void world_bumping_post(MeshBuilder& mb, V3 e, V3 in, bool lean);
 inline double third_rail_end() { return ROUTE_HOWARD + 4400.0; }   // third rail on the 'L' and out to about East Prairie Road (ASSUMED), overhead wire beyond
 const double SIGNAL_POST_H = 3.1, SIGNAL_HEAD_H = 1.0, SIGNAL_HEAD_W = 0.36;     // a street traffic signal's post and its four-way head
 const double WIRE_HEIGHT = 6.3;      // ASSUMED contact wire height above the rail

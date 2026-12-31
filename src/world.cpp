@@ -7169,6 +7169,35 @@ static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 a
 // that reaches the edge of the map has flag 256 alone and keeps nothing. All of it ASSUMED from the practice of the time:
 // no photograph of one of these ends was found.
 enum { BUMP_NONE = 0, BUMP_STEEL = 1, BUMP_STOPS = 2, BUMP_TIMBER = 3, BUMP_KIND = 7, BUMP_TARGET = 8 };
+// a box of a post at a track's end, its front face towards the car (in: level, from the end back along the track)
+static void bump_block(MeshBuilder& mb, V3 c, V3 in, double hx, double hy, double hz, Col side, Col front) {
+    const V3 up = {0, 1, 0}, X = cross(in, up) * hx, Y = up * hy, Z = in * hz;
+    mb.quad(c + Z + X - Y, c + Z - X - Y, c + Z - X + Y, c + Z + X + Y, front); mb.quad(c - Z - X - Y, c - Z + X - Y, c - Z + X + Y, c - Z - X + Y, scale(side, 0.8));
+    mb.quad(c + X - Z - Y, c + X + Z - Y, c + X + Z + Y, c + X - Z + Y, scale(side, 0.9)); mb.quad(c - X + Z - Y, c - X - Z - Y, c - X - Z + Y, c - X + Z + Y, scale(side, 0.9));
+    mb.quad(c + Y - X - Z, c + Y + X - Z, c + Y + X + Z, c + Y - X + Z, side);
+}
+// the steel post (the rail's top at the track's end is e; rr: across the track); returns where a target's staff stands on it
+static V3 bump_steel(MeshBuilder& mb, V3 e, V3 in, V3 rr, bool lean) {
+    const V3 up = {0, 1, 0}; const double G = 1.435 / 2 + 0.035;
+    const Col stl = snowed(rgb(0.13, 0.12, 0.12), 0.2), worn = rgb(0.34, 0.24, 0.18);
+    const V3 h = e + in * 1.19 + up * 0.90;
+    bump_block(mb, h, in, 0.17, 0.19, 0.11, stl, worn);
+    for (int sd = -1; sd <= 1; sd += 2) {
+        beam(mb, e + in * 3.10 + rr * (sd * G) + up * 0.03, h + in * 0.06 + rr * (sd * 0.20) - up * 0.03, 0.05, 0.04, stl);
+        beam(mb, h - in * 0.07 + rr * (sd * 0.20) - up * 0.04, e + in * 0.28 + rr * (sd * G) + up * 0.03, 0.07, 0.05, stl);
+        if (!lean) bump_block(mb, e + in * 3.10 + rr * (sd * G) + up * 0.02, in, 0.10, 0.05, 0.16, stl, stl);      // the clamp on the rail
+    }
+    if (!lean) beam(mb, e + in * 0.22 - rr * (G + 0.14) + up * 0.05, e + in * 0.22 + rr * (G + 0.14) + up * 0.05, 0.06, 0.05, stl);
+    return h + up * 0.19;
+}
+static void bump_target(MeshBuilder& mb, V3 staff, V3 in) {
+    const V3 up = {0, 1, 0}; const Col red = rgb(0.70, 0.12, 0.10), iron = rgb(0.12, 0.12, 0.12);
+    const V3 f = staff + up * 0.55, X = cross(in, up) * 0.20, Y = up * 0.20;
+    bump_block(mb, staff + up * 0.17, in, 0.02, 0.19, 0.02, iron, iron);
+    mb.quad(f + X - Y + in * 0.01, f - X - Y + in * 0.01, f - X + Y + in * 0.01, f + X + Y + in * 0.01, red);
+    mb.quad(f - X - Y - in * 0.01, f + X - Y - in * 0.01, f + X + Y - in * 0.01, f - X + Y - in * 0.01, scale(red, 0.8));
+}
+void world_bumping_post(MeshBuilder& mb, V3 e, V3 in, bool lean) { const V3 staff = bump_steel(mb, e, in, cross(in, V3{0, 1, 0}), lean); if (!lean) bump_target(mb, staff, in); }
 static int* DEAD_ENDS = nullptr; static int NDEAD_ENDS = 0, DEAD_ENDS_OF = -1;      // every end of a side track that meets nothing, on any line (the list is one for all)
 static bool dead_end_near(int ei, double r) {
     if (!DEAD_ENDS || DEAD_ENDS_OF != NBRANCH_RAILS) {
@@ -7790,12 +7819,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             if (!form) continue;
             // (y = 0 is the top of the rail; `in` runs from the track's end back along it, towards a car coming up to the end)
             const V3 in = out * -1.0, xr = cross(in, up); const double G = 1.435 / 2 + 0.035;
-            auto block = [&](V3 c, double hx, double hy, double hz, Col side, Col front) {      // a box, its front face towards the car
-                const V3 X = xr * hx, Y = up * hy, Z = in * hz;
-                mb.quad(c + Z + X - Y, c + Z - X - Y, c + Z - X + Y, c + Z + X + Y, front); mb.quad(c - Z - X - Y, c - Z + X - Y, c - Z + X + Y, c - Z - X + Y, scale(side, 0.8));
-                mb.quad(c + X - Z - Y, c + X + Z - Y, c + X + Z + Y, c + X - Z + Y, scale(side, 0.9)); mb.quad(c - X + Z - Y, c - X - Z - Y, c - X - Z + Y, c - X + Z + Y, scale(side, 0.9));
-                mb.quad(c + Y - X - Z, c + Y + X - Z, c + Y + X + Z, c + Y - X + Z, side);
-            };
+            auto block = [&](V3 c, double hx, double hy, double hz, Col side, Col front) { bump_block(mb, c, in, hx, hy, hz, side, front); };
             V3 staff = e;                                                // where a target's staff stands
             if ((form & BUMP_KIND) == BUMP_STEEL) {
                 // A steel bumping post of the commercial pattern (the Hayes Track Appliance Company's and the Buda Company's
@@ -7803,16 +7827,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 // members run down and forward to the running rails 1.8 m ahead, and two compression legs down and back
                 // to the rails by the track's end, an angle across their feet. Bolted to the rails, so the same on the
                 // ground and on a deck. Black, its struck face worn to rust. ASSUMED: every size but the head's height.
-                const Col stl = snowed(rgb(0.13, 0.12, 0.12), 0.2), worn = rgb(0.34, 0.24, 0.18);
-                const V3 h = e + in * 1.19 + up * 0.90;
-                block(h, 0.17, 0.19, 0.11, stl, worn);
-                for (int sd = -1; sd <= 1; sd += 2) {
-                    beam(mb, e + in * 3.10 + rr * (sd * G) + up * 0.03, h + in * 0.06 + rr * (sd * 0.20) - up * 0.03, 0.05, 0.04, stl);
-                    beam(mb, h - in * 0.07 + rr * (sd * 0.20) - up * 0.04, e + in * 0.28 + rr * (sd * G) + up * 0.03, 0.07, 0.05, stl);
-                    if (!LEAN) block(e + in * 3.10 + rr * (sd * G) + up * 0.02, 0.10, 0.05, 0.16, stl, stl);      // the clamp on the rail
-                }
-                if (!LEAN) beam(mb, e + in * 0.22 - rr * (G + 0.14) + up * 0.05, e + in * 0.22 + rr * (G + 0.14) + up * 0.05, 0.06, 0.05, stl);
-                staff = h + up * 0.19;
+                staff = bump_steel(mb, e, in, rr, LEAN);
             } else if ((form & BUMP_KIND) == BUMP_STOPS) {
                 // A pair of wheel stops (the Hayes and the Q & C patterns): a steel casting clamped on each rail a metre from
                 // its end, a curved face to the wheel's tread and a heel behind. ASSUMED sizes.
@@ -7843,11 +7858,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
             if ((form & BUMP_TARGET) && !LEAN) {
                 // a red target on a staff over the post, facing along the track both ways: at the stub end of a running track
-                const Col red = rgb(0.70, 0.12, 0.10), iron = rgb(0.12, 0.12, 0.12);
-                const V3 f = staff + up * 0.55, X = xr * 0.20, Y = up * 0.20;
-                block(staff + up * 0.17, 0.02, 0.19, 0.02, iron, iron);
-                mb.quad(f + X - Y + in * 0.01, f - X - Y + in * 0.01, f - X + Y + in * 0.01, f + X + Y + in * 0.01, red);
-                mb.quad(f - X - Y - in * 0.01, f + X - Y - in * 0.01, f + X + Y - in * 0.01, f - X + Y - in * 0.01, scale(red, 0.8));
+                bump_target(mb, staff, in);
             }
         }
         // ties, at the pitch of the route's own and square to the track; through a switch the senior track's run under both
@@ -8949,11 +8960,11 @@ static void build_trestle(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
         }
         beam(mb, at(f, sb - 1.95, foot + TRESTLE_CAP / 2), at(f, 1.95, foot + TRESTLE_CAP / 2), TRESTLE_CAP / 2, 0.17, wood);
         const double lat[7] = {sb - 1.55, sb - 0.5, sb + 0.55, sb / 2, -0.55, 0.5, 1.55}; double low = 1e9;
-        for (int q = 0; q < 7; q++) {
+        for (int q = 0; q < 7 && k > 0 && k < n; q++) {                             // (none at either end: the bulkhead carries it there)
             const double y0 = strip_height(rd, s, lat[q]) - 1.5 - f.p.y, h = foot - y0, out = q == 0 ? -h / 7 : q == 6 ? h / 7 : 0; low = m_min(low, h);
             if (h > 0.2) beam(mb, at(f, lat[q] + out, y0), at(f, lat[q], foot), TRESTLE_PILE, TRESTLE_PILE, scale(wood, 0.90 + 0.16 * hash2(k, q + 5)));
         }
-        if (low > 3.0)      // the sway braces, one each way across the bent's two faces
+        if (low > 3.0 && low < 1e8)      // the sway braces, one each way across the bent's two faces
             for (int e = -1; e <= 1; e += 2) { const V3 o = f.t * (e * (TRESTLE_PILE + 0.05)); const double y1 = foot - 0.15, y0 = foot - low + 1.9; beam(mb, at(f, e > 0 ? lat[0] : lat[6], y1) + o, at(f, e > 0 ? lat[6] : lat[0], y0) + o, 0.12, 0.04, dark); }
     }
 }
@@ -9005,6 +9016,20 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         for (int i = 0; i + 1 < ar.n; i++) {
             for (int part = 0; part < 2; part++) {
                 V3 A, B; double fa, fb; if (!wing_piece(ar, end, i, part, A, B, fa, fb)) continue;
+                if (timber) {                                                         // (a trestle's: planks 3 m out from the bulkhead; beyond them the bank itself, steep down to the ground before it)
+                    const double a0 = part ? m_max((double)ar.lat[i], end[1]) : ar.lat[i], b0 = part ? ar.lat[i + 1] : m_min((double)ar.lat[i + 1], end[0]);
+                    const double u = m_clamp(((part ? end[1] + 3.0 : end[0] - 3.0) - a0) / m_max(b0 - a0, 1e-6), 0, 1), fm = fa + (fb - fa) * u; const V3 M = A + (B - A) * u;
+                    if ((part ? 1 - u : u) > 1e-3) {
+                        const V3 q0 = part ? M : A, q1 = part ? B : M; const double g0 = part ? fm : fa, g1 = part ? fb : fm;
+                        face4(mb, V3{q0.x, g0 - 0.5, q0.z} - anchor, V3{q1.x, g1 - 0.5, q1.z} - anchor, q1 - anchor, q0 - anchor, out, scale(bankc(), 0.94));
+                    }
+                    if ((part ? u : 1 - u) < 1e-3) continue;
+                    if (u > 1e-3 && u < 1 - 1e-3) {                                   // the wing's own end
+                        auto E = [&](double off, double y) { V3 r = M + out * off; r.y = y; return r - anchor; }; const double top = M.y + 0.25 * m_clamp((M.y - fm) / 0.5, 0, 1);
+                        face4(mb, E(ABUT_WING, fm - 2.0), E(-0.10, fm - 2.0), E(-0.10, top), E(ABUT_WING, top), along * (part ? 1.0 : -1.0), concS);
+                    }
+                    if (part) { B = M; fb = fm; } else { A = M; fa = fm; }
+                }
                 const double ha = A.y - fa, hb = B.y - fb;
                 double ta = A.y + 0.25 * m_clamp(ha / 0.5, 0, 1), tb = B.y + 0.25 * m_clamp(hb / 0.5, 0, 1);
                 const V3 o = out;                                                     // (one plane: the wall's own)
