@@ -10295,7 +10295,7 @@ static void build_tile(World& w, int ti, int tj) {
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
             // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue; and so is the lake's bed at the lakefront: far_city.h, cover)
-            Col gc = lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            Col gc = t.bare ? SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far() : lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
@@ -10969,7 +10969,10 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     auto measure = [&](Tile& t, int ti, int tj, double cx, double cz) {
         double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
         const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-        int fc = far_city_at(ti, tj); if ((fc >> FAR_OTHER & 1) && dt > FAR_CITY[FAR_OTHER]->off) fc ^= 3 << FAR_OTHER; t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
+        int fc = far_city_at(ti, tj); if ((fc >> FAR_OTHER & 1) && dt > FAR_CITY[FAR_OTHER]->off) fc ^= 3 << FAR_OTHER;
+        const double bx = m_clamp(cx, BANK_BOX[0], BANK_BOX[2]), bz = m_clamp(cz, BANK_BOX[1], BANK_BOX[3]);      // (the C&NW's bank stands on its ground wherever the free camera comes to it, however far from the line in use it runs: cnw_bank.h)
+        t.bare = !fc && dt > Q.farReach + size * 0.71 && m_abs(cx - bx) + m_abs(cz - bz) + bank_off(bx, bz) < size; if (t.bare) fc = 2 << FAR_OTHER;
+        t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
     };
     for (int tj = 0; tj < w.ntz; tj++)
         for (int ti = 0; ti < w.ntx; ti++) {
