@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-383 landmarks: A 271, A+B 31, B 81.
+384 landmarks: A 272, A+B 31, B 81.
 
 ## Modelled in their own code
 
@@ -134,6 +134,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Mallers Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mallers_building.json` |
 | Mandel Brothers | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mandel_brothers.json` |
 | Manhattan Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/manhattan_building.json` |
+| Manz Corporation | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/manz_printing_works.json` |
 | Marshall Field & Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field.json` |
 | Marshall Field & Co. Store for Men | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field_store_for_men.json` |
 | Marshall Field & Company, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field_evanston.json` |
