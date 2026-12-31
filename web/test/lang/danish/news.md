@@ -1,8 +1,9 @@
 # 30. december 2026
 
-Fra og med version 0.3.37:
+Fra og med version 0.3.44:
 * forbedringer af brugerfladen
 * røg fra skorstenene
+* nøjagtige højder på nogle større bygninger, som ikke er blandt de kendte
 * hundredvis af manglende bygninger langs 'L'-sporene
 * over 100 nye kendte bygninger
 * mere nøjagtig model af Electrolinerens bremse med avanceret betjening

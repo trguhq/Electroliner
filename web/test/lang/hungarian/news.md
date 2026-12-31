@@ -1,8 +1,9 @@
 # 2026. december 30.
 
-A 0.3.37-es verziótól:
+A 0.3.44-es verziótól:
 * finomított kezelőfelület
 * füst a gyárkéményekből
+* pontos magasság néhány nagyobb, nem nevezetes épületnél
 * több száz hiányzó épület az 'L' vágányai mentén
 * több mint 100 új nevezetes épület
 * pontosabb modell az Electroliner fékjéről haladó kezelésben

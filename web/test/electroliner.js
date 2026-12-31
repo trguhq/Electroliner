@@ -87,13 +87,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
         if (mark > 3) {
           // how many pixels a metre along the wall has here
           vec3 along = normalize(vec3(-aNormal.z, 0.0, aNormal.x)), e = (uMV * vec4(aPos, 1.0)).xyz, t = mat3(uMV) * along; float w = max(-e.z, 1.0), px = length(t.xy * w + e.xy * t.z) * uFocal / (w * w);
-          vec3 pane = min(aColor.r * vec3(1.0, 40.0 / 34.0, 46.0 / 34.0), vec3(62.0 / 255.0)); float own = smoothstep(1.2, 3.6, px);      // (a frame or a bar 7 cm wide: a twelfth of a pixel to a quarter)
+          float hall = step(0.5, aColor.r); vec3 pane = min((aColor.r - hall * 128.0 / 255.0) * vec3(1.0, 40.0 / 34.0, 46.0 / 34.0), vec3(62.0 / 255.0));      // (hall: src/gfx.h, WIN_HALL)
+          float own = smoothstep(1.2, 3.6, px);      // (a frame or a bar 7 cm wide: a twelfth of a pixel to a quarter)
           if (mark < 6) day = col = mix(aColor.rgb, mark == 4 ? STONE : WOOD, own);
-          else if (mark < 8) { day = col = mix(pane, mark == 6 ? STEEL : WOOD, own); burns = 1.0 - own; }
+          else if (mark < 8) { day = col = mix(pane, mark == 6 ? STEEL : WOOD, own); burns = 1.0 - own; full = mix(1.0, 0.62, hall); }
           else {
             int k = (mark - 8) >> 1, c = int(aColor.g * 255.0 + 0.5) * 256 + int(aColor.b * 255.0 + 0.5); float f = 1.0 - smoothstep(2.5, 4.0, px * PITCH[k]);
             vec3 wall = vec3(float(c >> 11) / 31.0, float((c >> 5) & 63) / 63.0, float(c & 31) / 31.0);
-            col = pane; day = mix(pane, mix(wall, PANE, SHARE[k]), f); full = mix(1.0, SHARE[k], f); at += along * ((mark & 1) == 1 ? PIER[k] : -PIER[k]) * f;
+            col = pane; day = mix(pane, mix(wall, PANE, SHARE[k]), f); full = mix(1.0, SHARE[k], f) * mix(1.0, 0.62, hall); at += along * ((mark & 1) == 1 ? PIER[k] : -PIER[k]) * f;
           }
         }
       }
@@ -299,8 +300,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // toSim. `early` marks a setter the simulator takes before el_init: it is then called before it, so that the world is
   // built once, as set. The others write into what el_init makes (el_hide_sources, el_placards) and are called after it.
   const SIMSET = {};
-  const toSim = (fn, value, early) => { SIMSET[fn] = { value, early: !!early }; if (wasm && wasm[fn]) wasm[fn](value); };
-  const settingsToSim = (early) => { for (const fn in SIMSET) if (SIMSET[fn].early === early && wasm[fn]) wasm[fn](SIMSET[fn].value); };
+  const putSim = (fn) => wasm[fn](...[].concat(SIMSET[fn].value)), toSim = (fn, value, early) => { SIMSET[fn] = { value, early: !!early }; if (wasm && wasm[fn]) putSim(fn); };      // (value: one number, or a list of them)
+  const settingsToSim = (early) => { for (const fn in SIMSET) if (SIMSET[fn].early === early && wasm[fn]) putSim(fn); };
   // ---- Render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra, the default on every device (src/quality.h). ----
   // The choice is kept in the browser and put to the simulator as an early setting (el_quality before el_init), so that
   // nothing is ever built to another level: until el_init the level is only a stored number. Set again later, the
@@ -1246,9 +1247,10 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // The switch towers' (16), added later again, are kept under a key of their own for the same reason
   // ('electroliner.towerNames', '1' or '0', written only when its switch is used).
   const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8, sw: 16 };
-  const view = { hv: true, names: 31, stops: true, gauges: false };
+  const view = { hv: true, names: 31, stops: true, gauges: false, speed: true };
   try {
     view.gauges = localStorage.getItem('electroliner.gauges') === '1';      // (the gauge HUD: off unless switched on)
+    view.speed = localStorage.getItem('electroliner.speedbox') !== '0';      // (the box with the speed and the controls' bars)
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
     const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 28) | ((+nm || 0) & 3);
     const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 19) | ((+an || 0) & 12);
@@ -1257,6 +1259,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   } catch (x) {}
   const VIEWS = [
     ['hv', T('set.high_vis'), 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
+    ['speed', T('set.speed'), 'the speed and what the controls are at, at the lower left'],
     ['gauges', T('set.gauges'), "the Electroliner's gauge board as it stands in the cab, seen head-on at the top of the picture, from any view"],
     ['stops', T('set.stops'), "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
   ];
@@ -1268,13 +1271,19 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     ['sw', T('set.names_towers'), 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
     ['wa', T('set.names_water'), 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
   ];
-  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
+  const viewOn = (k) => (k === 'gauges' ? view.gauges : k === 'speed' ? view.speed : k === 'hv' ? view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   // (its size goes with the switch: the plate's share of the picture's height in thousandths, 0.345 on a desk and 0.399 on a phone, 15 and 33 per cent over the 0.30 it
-  // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html)
-  const gaugeSet = () => { const share = document.body.classList.contains('phone') ? 0.399 : 0.345; document.body.style.setProperty('--gs', String(share)); toSim('el_gauge_hud', view.gauges ? Math.round(share * 1000) : 0); };
-  gaugeSet();
+  // had at first; the owner, 29 December 2026. The page's notice bar keeps clear by the same figure: --gs, index.html. On a phone it stands at the upper left, over the pad's
+  // buttons and in line with them, 14 px in, and is gone while the camera is flown, whose up and down buttons are there: the owner, 31 December 2026)
+  const gaugeSet = () => {
+    const phone = document.body.classList.contains('phone'), share = phone ? 0.399 : 0.345, h = parseFloat(document.body.style.getPropertyValue('--sh')) || innerHeight; document.body.style.setProperty('--gs', String(share));
+    toSim('el_gauge_hud', view.gauges ? [Math.round(share * 1000), phone ? Math.round(14 / h * 1000) : 0] : [0, 0]);
+  };
+  const speedSet = () => $('hud').classList.toggle('hidden', !view.speed);
+  gaugeSet(); speedSet();
   const setView = (k) => {
     if (k === 'gauges') { view.gauges = !view.gauges; gaugeSet(); try { localStorage.setItem('electroliner.gauges', view.gauges ? '1' : '0'); } catch (x) {} }
+    else if (k === 'speed') { view.speed = !view.speed; speedSet(); try { localStorage.setItem('electroliner.speedbox', view.speed ? '1' : '0'); } catch (x) {} }
     else if (k === 'hv') view.hv = !view.hv; else if (k === 'stops') view.stops = !view.stops; else if (NAME_BIT[k]) view.names ^= NAME_BIT[k];
     try {                                                     // (kept only once chosen: until then the defaults hold)
       if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
@@ -1359,6 +1368,12 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   // back. A phone starts with it put away (there is little room over the picture).
   const card = { open: !(touchy && Math.min(innerWidth, innerHeight) < 600) };
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
+  // The key legend of a desktop the same (the owner, 31 December 2026): its x puts it away, and a bar in its corner brings it back. How it was left holds for the next time.
+  const setLegend = (on) => { try { localStorage.setItem('electroliner.legend', on ? '1' : '0'); } catch (x) {} $('help').classList.toggle('hidden', !on); $('helptab').classList.toggle('hidden', on); };
+  { let on = true; try { on = localStorage.getItem('electroliner.legend') !== '0'; } catch (x) {} setLegend(on); }
+  $('helpx').onclick = () => setLegend(false); $('helptab').onclick = () => setLegend(true);
+  // and the x of the other three over the picture, each its own switch in Settings, Display
+  document.querySelectorAll('.hx').forEach((b) => { b.onclick = () => { if (viewOn(b.dataset.off)) setView(b.dataset.off); }; });
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11, KeyB: 19, KeyL: 22 };      // 10: horn or whistle, while held; 11: the bell, on and off; 22: the cab light, on and off (out when a run begins)
   // a camera's (src/sim.h, KEY_CAM_*): held to move it, the free camera or, while it is flown, the one tied to the moving train (B; four arrows on the pad); R (or Home) takes it back to where it starts from, over its station or behind the train, V turns it to the driver's place in the cab, C sends it round that
@@ -1439,6 +1454,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (menu.open) { if (e.code === 'KeyQ' && !e.repeat && !typing) toggleSound(); return; }
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
+    if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { shoot(); return; }
     if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
     if (e.code === (camKeys() ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { toggleSound(); return; }      // (Q takes a camera down)
     if (e.code === 'KeyR' && run && run.sched && !flying()) {       // a scheduled run starts again from its own time
@@ -1449,6 +1465,21 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     if (/^(KeyB|KeyR|KeyC|Home)$/.test(e.code) && !e.repeat) { flyShow(); if (flying() && resetLook) resetLook(); }      // (the flying camera begins with the view there is, and the free look is turned from there)
   });
   addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm && !loadingUp()) wasm.el_key(k, 0); });
+  // A screenshot: P, or the pad's camera button (the owner, 31 December 2026: "use camera for screenshot, which is standard ... hide the entire UI completely (not name placards if they are on though, leave
+  // them)"). The page's readouts and buttons lie over the picture and are in none of it; what the program draws into it for the driver, the gauge HUD and the stop areas, it leaves out for the one frame it
+  // draws here (el_picture). Read back at once, while the drawing buffer still holds it, and within the click, as a phone's share sheet requires. On a computer it goes where downloads go; on a touch device
+  // to the share sheet, from which it can be saved among the photographs.
+  const shoot = () => {
+    if (!run || !wasm || !wasm.el_picture || menu.open || dlg.open || loadingUp()) return;
+    wasm.el_picture(canvas.width, canvas.height);
+    const raw = atob(canvas.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    views(); const min = Math.floor(f32[(wasm.el_hud() >> 2) + 13] / 60) % 1440, two = (n) => String(n).padStart(2, '0');
+    const name = 'Electroliner ' + run.date.toISOString().slice(0, 10) + ' ' + two(Math.floor(min / 60)) + two(min % 60) + '.png', file = new File([bytes], name, { type: 'image/png' });
+    const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+    const blink = $('blink'); blink.classList.remove('on'); void blink.offsetWidth; blink.classList.add('on');
+    if (touchy && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((x) => { if (x.name !== 'AbortError') save(); }); else save();
+  };
+  $('padshot').addEventListener('click', shoot);
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
   // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
   const fsEl = document.documentElement;
@@ -1747,7 +1778,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const stageLeft = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[0], toStage(r.right, r.bottom)[0]); };
   const stageTop = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[1], toStage(r.right, r.bottom)[1]); };
   const placeCard = (hv) => {
-    const sheet = $('sheet'), list = $('sheetbody'), help = $('help'), stage = $('stage');
+    const sheet = $('sheet'), list = $('sheetbody'), help = $($('help').classList.contains('hidden') ? 'helptab' : 'help'), stage = $('stage');
     const touch = document.body.classList.contains('touch'), edge = touch ? 8 : 16, top = touch ? 8 : 14;      // (as the page's style sets them)
     const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
     const helpOn = getComputedStyle(help).display !== 'none';

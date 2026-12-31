@@ -1,8 +1,9 @@
 # 30 Aralık 2026
 
-0.3.37 sürümünden itibaren:
+0.3.44 sürümünden itibaren:
 * arayüz iyileştirmeleri
 * bacalardan çıkan duman
+* simge yapı olmayan bazı büyük binaların doğru yükseklikleri
 * 'L' hatları boyunca eksik olan yüzlerce bina
 * 100’den fazla yeni simge yapı
 * gelişmiş kumandada Electroliner freninin daha doğru bir modeli
