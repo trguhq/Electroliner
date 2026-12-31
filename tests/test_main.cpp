@@ -298,6 +298,16 @@ static void test_light() {
     sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0, at = s.skyD; int drawn = 0;
         for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); drawn += s.skyD != at; at = s.skyD; old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
         CHECK(drawn >= 5 && drawn <= 6 && old < 1.05, "in five seconds of dusk the sky is drawn %d times, at the longest %.2f s apart", drawn, old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
+    // no star or planet is darker than the sky about it, at whatever hour: one that is only coming out at dusk was a black spot on it (the owner, 31 December 2026)
+    { int stars = 0, dark = 0; for (double hour = 19.5; hour < 23.2; hour += 0.15) {
+        sim_configure(0, 2, 1950, 157, hour * 3600, 1); const int id = s.sky.id, n = soft_mesh_corners(id); static float dome[3000][6]; int nd = 0;
+        for (int i = 0; i < n && nd < 3000; i++) { float p[3]; int c[3]; soft_mesh_corner(id, i, p); if (length(V3{p[0], p[1], p[2]}) < 49.9) continue; soft_mesh_colour(id, i, c); for (int k = 0; k < 3; k++) { dome[nd][k] = p[k] / 50; dome[nd][3 + k] = (float)c[k]; } nd++; }
+        for (int i = 0; i < n; i += 3) {
+            float p[3]; int c[3]; soft_mesh_corner(id, i, p); const V3 d = V3{p[0], p[1], p[2]}; const double r = length(d); if (r < 48.4 || r > 49.5) continue;
+            soft_mesh_colour(id, i, c); double least = 1e9; for (int k = 0; k < nd; k++) if (dot(V3{dome[k][0], dome[k][1], dome[k][2]}, d * (1 / r)) > 0.96) least = fmin(least, dome[k][3] + dome[k][4] + dome[k][5]);
+            stars++; dark += c[0] + c[1] + c[2] < least - 3;
+        } }
+        CHECK(stars > 200 && !dark, "%d of %d stars' faces are darker than the sky about them between half past seven and eleven", dark, stars); }
     // in it every planet is where it stands at that second, on its own course: after a turn of the stars each is somewhat off its old place among them
     double strayed = 0; for (int k = 0; k < 5; k++) { double mag; const double off = length(planet_direction(k, 1950, 157, 0, 1, &mag) - planet_direction(k, 1950, 157, 86164.0905, 1, &mag)); strayed += off; CHECK(off < 0.045, "planet %d has gone %.4f of a radian in a day", k, off); }
     CHECK(strayed > 0.01, "the planets stand still among the stars (%.5f)", strayed);
@@ -1507,6 +1517,7 @@ int main(int argc, char** argv) {
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
+    if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
