@@ -20,9 +20,12 @@
 //     0.3.26; the owner asked for more if it is realistic, and for the road's freight main between Proviso and
 //     Butler that many is still believable: no count of the time has been found), three each way over the Skokie
 //     branch (which go on over the New Line north of Valley, so that twenty-one each way pass in Wisconsin), two
-//     way freights each way over the lake line. The times are the same every day, spread over the day and the night;
+//     way freights each way over the lake line in Illinois and Wisconsin beyond Evanston. On the lake line's own way
+//     into the city, by Ravenswood Avenue to Clybourn, thirty-six each way: one passes every twenty minutes. That is no
+//     count of its freights, which were few; it is less than half of what ran there, for it was above all the suburban
+//     trains' line, and those are not modelled. The times are the same every day, spread over the day and the night;
 //   - how long: a time freight 60 to 105 cars, a drag of coal and ore empties 75 to 110, a Skokie branch train 25 to
-//     55, a way freight 10 to 28; and how fast: 40 to 45 mph, 30 to 33, 28 to 32, 30;
+//     55, a way freight 10 to 28, a train into the city 12 to 45; and how fast: 40 to 45 mph, 30 to 33, 28 to 32, 30, 30 to 38;
 //   - the cars: the kinds and paints of src/freight.h in shares fitted to each train, cars of a kind riding together
 //     as they were switched; a different train every day.
 // Left-hand running is the road's own practice and is kept: on double track each train is on the left-hand track.
@@ -166,14 +169,15 @@ void diamonds(int c) {
 // A kind of train: its locomotives (true: an A, a B and an A; false: two A units), how many cars, mph, and the shares of
 // the kinds of car in it (box, automobile, refrigerator, hopper, gondola, tank, flat: of a hundred).
 struct Class { bool three; unsigned char nmin, nmax; float mph0, mph1; unsigned char share[7]; };
-const Class CLASSES[4] = {
+const Class CLASSES[5] = {
     {true, 60, 105, 40, 45, {46, 8, 14, 8, 8, 10, 6}},         // a time freight
     {true, 75, 110, 30, 33, {24, 2, 2, 40, 16, 10, 6}},        // a drag: coal north, empties south
     {false, 25, 55, 28, 32, {34, 4, 6, 28, 10, 12, 6}},        // a train of the Skokie branch
     {false, 10, 28, 30, 30, {40, 4, 8, 16, 12, 12, 8}},        // a way freight of the lake line
+    {false, 12, 45, 30, 38, {44, 4, 10, 18, 10, 8, 6}},       // on the old main line into the city: way freights and transfers
 };
 struct Trip { short course; unsigned char cls; double enter, top, lmax; };
-Trip TRIPS[192]; int NTRIPS = 0; bool PLANNED = false; unsigned char DONE[192];
+const int MOST_TRIPS = 288; Trip TRIPS[MOST_TRIPS]; int NTRIPS = 0; bool PLANNED = false; unsigned char DONE[MOST_TRIPS];
 const double PAD = 120.0, MARGIN = 240.0;
 double class_lmax(int cls) { const Class& K = CLASSES[cls]; return (K.three ? 3 : 2) * freight_length(FR_F7A) + K.nmax * 16.0 + freight_length(FR_CNW_CABOOSE); }
 // when trip t has a length of its course (a0 to a1) to itself: from, to
@@ -186,13 +190,15 @@ void plan() {
         // a New Line course that no Skokie branch course runs onto carries those trains too (Wisconsin)
         bool joined = false;
         for (int z = 0; z < CNW_NZONES; z++) { const CnwZone& Z = CNW_ZONES[z]; if (Z.same && ((Z.c == c && CNW_COURSES[Z.d].line == 1) || (Z.d == c && CNW_COURSES[Z.c].line == 1))) joined = true; }
-        const int n = C.line == 0 ? (joined ? 18 : 21) : C.line == 1 ? 3 : 2;
-        const double phase[3][2] = {{0.61, 0.13}, {0.80, 0.35}, {0.29, 0.72}};      // (the way freights out of Chicago in the morning and at night, back in the afternoon and before dawn)
-        for (int k = 0; k < n && NTRIPS < 192; k++) {
+        // the old main line into the city, by Ravenswood Avenue to Clybourn (its end lies in the city)
+        bool city = false; if (C.line == 2) for (int e = 0; e < 2; e++) { const CnwRun& r = CNW_RUNS[C.first + (e ? C.n - 1 : 0)]; city = city || BRANCH_RAILS_MAIN[e ? r.to : r.from].z > 10000; }
+        const int n = C.line == 0 ? (joined ? 18 : 21) : C.line == 1 ? 3 : city ? 36 : 2;
+        const double phase[4][2] = {{0.61, 0.13}, {0.80, 0.35}, {0.29, 0.72}, {0.30, 0.10}};      // (the way freights out of Chicago in the morning and at night, back in the afternoon and before dawn; in the city the two ways in turn)
+        for (int k = 0; k < n && NTRIPS < MOST_TRIPS; k++) {
             Trip& t = TRIPS[NTRIPS++]; t.course = (short)c;
-            t.cls = (unsigned char)(C.line == 1 ? 2 : C.line == 2 ? 3 : !joined && k % 4 == 3 ? 2 : k % 3 == 2 ? 1 : 0);
-            const double gap = DAY / n, ph = phase[C.line][C.out ? 1 : 0] + 0.2 * hash2(c * 31 + 5, 77);
-            t.enter = (k + ph) * gap + (hash2(c * 131 + k, 911) - 0.5) * 0.45 * gap;
+            t.cls = (unsigned char)(C.line == 1 ? 2 : city ? 4 : C.line == 2 ? 3 : !joined && k % 4 == 3 ? 2 : k % 3 == 2 ? 1 : 0);
+            const double gap = DAY / n, ph = phase[city ? 3 : C.line][C.out ? 1 : 0] + (city ? 0 : 0.2 * hash2(c * 31 + 5, 77));
+            t.enter = (k + ph) * gap + (hash2(c * 131 + k, 911) - 0.5) * (city ? 0.15 : 0.45) * gap;
             const Class& K = CLASSES[t.cls]; t.top = (K.mph0 + (K.mph1 - K.mph0) * hash2(c * 17 + k, 53)) * 0.44704; t.lmax = class_lmax(t.cls);
         }
     }

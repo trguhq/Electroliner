@@ -106,6 +106,11 @@ def split(blds, trees, in_ground, far):
     (b0, b1), (t0, t1) = part(blds, ib), part(trees, it); return (b0, t0), (b1, t1)
 
 RAILROAD = 6                                                      # the kind of a strip that is a railroad's ground (src/far_city.h, FAR_RAILROAD)
+def tracks_laid(root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+    """the middle lines of the North Western's banks, whose tracks are in the world's list (tools/cnw_bank.py), every 25 m, and on through Clybourn's throat to where the ground laid ends"""
+    f = os.path.join(root, 'src/gen/cnw_bank.cpp')
+    if not os.path.exists(f): return np.zeros((0, 2))
+    t = open(f).read(); p = [(float(a), float(b)) for a, b in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, -?\d+, -?\d+\}', t[:t.index('CNW_BANKS[]')])]; return np.array(p + [(560.0 + k * 12.0, 11640.0 + k * 22.0) for k in range(12)])
 def rails(L, far):
     """the railroads' ground as strips like the streets, where it lies in the tongues and farther off than anything stands elsewhere (far(points): a yes or no for each). L: (points, width); a yard is
     laid as several side by side, none wider than 30 m, that each may lie on its own ground"""
@@ -113,8 +118,10 @@ def rails(L, far):
     for p, w in L:
         p = np.asarray(p, float); m = int(math.ceil(w / 30.0)); d = np.gradient(p, axis=0); d /= np.hypot(*d.T)[:, None]; n = np.column_stack([-d[:, 1], d[:, 0]])
         S += [(p + n * w * ((k + 0.5) / m - 0.5), w / m + (0.4 if m > 1 else 0.0)) for k in range(m)]
+    laid = tracks_laid()
     for p, w in S:
         d = np.vstack([a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / 10) + 1))[:-1, None] for a, b in zip(p[:-1], p[1:])] + [p[-1:]]); ok = np.asarray(far(d), bool); i = 0
+        if w <= 24 and len(laid): ok &= np.min(np.hypot(d[:, None, 0] - laid[None, :, 0], d[:, None, 1] - laid[None, :, 1]), axis=1) > 30.0          # (no strip where the tracks themselves are laid)
         while i < len(d):
             j = i
             while j < len(d) and ok[j] and np.hypot(*np.diff(d[i:j + 1], axis=0).T).sum() < 400: j += 1      # (no piece much longer than a tile is wide)

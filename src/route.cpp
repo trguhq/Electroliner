@@ -269,18 +269,28 @@ int subway_node(const RouteData& rd, double x, double z, int stored) {
 // under it a node goes down with the street, never up: whole within BANK_SIDE of the houses' line, so that every triangle the street lies on goes down with it, and as it was BANK_EASE farther on.
 const double BANK_BOX[4] = {-330.0, 60.0, 720.0, 11780.0};
 const double BANK_IN = 24.0, BANK_OUT = 44.0, BANK_SIDE = 16.0, BANK_EASE = 26.0;
+// the nearest place of a bank's middle line: how far off (a square), which side of it (eastward), and the land there
+struct BankNear { double d2, lat, land; bool wet; };
+static BankNear bank_near(int bank, double x, double z) {
+    BankNear o = {1e18, 0, 0, false}; const int first = CNW_BANKS[bank][0], end = first + CNW_BANKS[bank][1];
+    for (int i = first; i + 1 < end;) {
+        const BankAt& a = CNW_BANK[i]; const BankAt& b = CNW_BANK[i + 1]; const double ax = x - a.x, az = z - a.z, far = ax * ax + az * az;
+        if (far > 240.0 * 240.0) { i += (int)((m_sqrt(far) - 200.0) / BANK_STEP); continue; }      // (on by as many places as it lies off)
+        const double dx = b.x - a.x, dz = b.z - a.z, u = m_clamp((ax * dx + az * dz) / (dx * dx + dz * dz), 0, 1), ex = ax - dx * u, ez = az - dz * u, d = ex * ex + ez * ez; i++;
+        if (d >= o.d2) continue;
+        o.d2 = d; o.wet = a.west == BANK_WET || a.east == BANK_WET || b.west == BANK_WET || b.east == BANK_WET; o.lat = ex * dz - ez * dx >= 0 ? m_sqrt(d) : -m_sqrt(d);
+        const double w = a.west + (b.west - a.west) * u, e = a.east + (b.east - a.east) * u; o.land = BANK_BASE + 0.01 * (w + (e - w) * m_clamp((o.lat + BANK_IN) / (2 * BANK_IN), 0, 1));
+    }
+    return o;
+}
+double bank_off(double x, double z) {
+    double best = 1e18; if (x < BANK_BOX[0] || z < BANK_BOX[1] || x > BANK_BOX[2] || z > BANK_BOX[3]) return 1e9;
+    for (int k = 0; k < NCNW_BANKS; k++) best = m_min(best, bank_near(k, x, z).d2);
+    return m_sqrt(best);
+}
 static double bank_level(double x, double z, double h) {
     auto ease = [](double u) { u = m_clamp(u, 0, 1); return u * u * (3 - 2 * u); };
-    int lo = 0, hi = NCNW_BANK - 1; while (hi - lo > 1) { const int m = (lo + hi) / 2; if (CNW_BANK[m].z <= z) lo = m; else hi = m; }
-    double best = 1e18, land = 0, lat = 0; bool wet = false;
-    for (int i = lo - 2 < 0 ? 0 : lo - 2; i <= lo + 2 && i + 1 < NCNW_BANK; i++) {
-        const BankAt& a = CNW_BANK[i]; const BankAt& b = CNW_BANK[i + 1]; const double dx = b.x - a.x, dz = b.z - a.z, u = m_clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1), ex = x - a.x - dx * u, ez = z - a.z - dz * u, d = ex * ex + ez * ez;
-        if (d >= best) continue;
-        best = d; wet = a.west == BANK_WET || a.east == BANK_WET || b.west == BANK_WET || b.east == BANK_WET;
-        lat = (ex * dz - ez * dx) >= 0 ? m_sqrt(d) : -m_sqrt(d); const double w = a.west + (b.west - a.west) * u, e = a.east + (b.east - a.east) * u; land = BANK_BASE + 0.01 * (w + (e - w) * m_clamp((lat + BANK_IN) / (2 * BANK_IN), 0, 1));
-    }
-    if (best > 160.0 * 160.0) return h;
-    if (!wet && m_abs(lat) < BANK_OUT) h += (land - h) * (1 - ease((m_abs(lat) - BANK_IN) / (BANK_OUT - BANK_IN)));
+    for (int k = 0; k < NCNW_BANKS; k++) { const BankNear n = bank_near(k, x, z); if (!n.wet && n.d2 < BANK_OUT * BANK_OUT) h += (n.land - h) * (1 - ease((m_abs(n.lat) - BANK_IN) / (BANK_OUT - BANK_IN))); }
     for (int i = 0; i < NCNW_DIPS; i++) {
         const BankDip& s = CNW_DIPS[i]; if (s.z - z > 130) break; if (z - s.z > 130 || h <= s.floor) continue;
         const double a = (x - s.x) * s.ux + (z - s.z) * s.uz, b = m_abs((x - s.x) * s.uz - (z - s.z) * s.ux); const unsigned char* o = s.out + (a < 0 ? 0 : 2);
