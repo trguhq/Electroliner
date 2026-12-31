@@ -81,21 +81,22 @@ def stubs(roads, others=(), near=15.0, least=300.0, say=print):
     n = [r for r in R if id(r) in out]; say('stray stubs of street in the far ground left out: %d pieces in %d groups, at %s' % (len(n), len({root(i) for i, r in enumerate(R) if id(r) in out}), '; '.join('%.0f %.0f' % tuple(np.asarray(r[4], float).mean(0)) for r in n[:40])))
     return [r for r in roads if id(r) not in out]
 
-def at_limit(roads, taken, whole, ground, far, others=None, say=print):
+def at_limit(roads, taken, whole, ground, far, alone, say=print):
     """the scene's streets, and those of the far ground cut at its edge. taken: ids of the points' arrays of the pieces that would not have been taken but for the far ground; whole(points): the ground whose pieces stay whole if
     their middle lies in it (beyond the bends); ground(points): all of it that has streets in this table; far(c): is a place farther from the line than the scene's streets go? A piece is as long as from one bend of the
     street to the next, 120 m and more, and one that only began in the ground went on out of it, or lay outside it but for its end: until 0.3.50 these stayed with the scene, 32 stubs along the edges that joined nothing there.
-    others(points): what another line's scene has: a piece taken only for the far ground whose middle lies there is no part of this one (in 0.3.49 the main line's scene had 116 km of the streets about the Ravenswood too)"""
+    And one that was taken for the far ground alone (alone(its points): yes or no) and has no part in what this table has of it is no part of the scene either: it lies outside on bare land, or in what another line's scene has (in 0.3.49 the main line's had 95 km of the
+    streets about the Ravenswood too)"""
     keep, out, n, gone = [], [], 0, 0; c = np.array([np.asarray(r[4], float).mean(0) for r in roads]).reshape(-1, 2); w, g = whole(c), ground(c)
     for r, a, b, m in zip(roads, w, g, c):
         if r[1] > 3 or not (id(r[4]) in taken or (a or b) and far(m)): keep.append(r); continue
         if a: out.append(r); continue
         if id(r[4]) in taken and not ground(_dense(r[4], 2.0)).any():
-            if others is not None and others(m.reshape(1, 2))[0]: gone += 1
+            if alone(np.asarray(r[4], float)): gone += 1
             else: keep.append(r)
             continue
         q = clip(r[4], ground); n += len(q) != 1 or len(q[0]) != len(r[4]) or not np.allclose(q[0], r[4]); out += [r[:4] + (p,) + tuple(r[5:]) for p in q]
-    say('streets of the far ground: %d pieces, %d of them cut at its edge; %d left to another line\'s scene' % (len(out), n, gone)); return keep, out
+    say('streets of the far ground: %d pieces, %d of them cut at its edge; %d that lie outside, or in another line\'s scene, left out' % (len(out), n, gone)); return keep, out
 
 def split(blds, trees, in_ground, far):
     """the scene's buildings and trees less those of the far ground, and those: (blds, trees), (blds, trees). in_ground(points): do they lie in it; far(c, rim): is a place there farther off than anything stands elsewhere"""
@@ -105,6 +106,11 @@ def split(blds, trees, in_ground, far):
     (b0, b1), (t0, t1) = part(blds, ib), part(trees, it); return (b0, t0), (b1, t1)
 
 RAILROAD = 6                                                      # the kind of a strip that is a railroad's ground (src/far_city.h, FAR_RAILROAD)
+def tracks_laid(root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+    """the middle lines of the North Western's banks, whose tracks are in the world's list (tools/cnw_bank.py), every 25 m, and on through Clybourn's throat to where the ground laid ends"""
+    f = os.path.join(root, 'src/gen/cnw_bank.cpp')
+    if not os.path.exists(f): return np.zeros((0, 2))
+    t = open(f).read(); p = [(float(a), float(b)) for a, b in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, -?\d+, -?\d+\}', t[:t.index('CNW_BANKS[]')])]; return np.array(p + [(560.0 + k * 12.0, 11640.0 + k * 22.0) for k in range(12)])
 def rails(L, far):
     """the railroads' ground as strips like the streets, where it lies in the tongues and farther off than anything stands elsewhere (far(points): a yes or no for each). L: (points, width); a yard is
     laid as several side by side, none wider than 30 m, that each may lie on its own ground"""
@@ -112,8 +118,10 @@ def rails(L, far):
     for p, w in L:
         p = np.asarray(p, float); m = int(math.ceil(w / 30.0)); d = np.gradient(p, axis=0); d /= np.hypot(*d.T)[:, None]; n = np.column_stack([-d[:, 1], d[:, 0]])
         S += [(p + n * w * ((k + 0.5) / m - 0.5), w / m + (0.4 if m > 1 else 0.0)) for k in range(m)]
+    laid = tracks_laid()
     for p, w in S:
         d = np.vstack([a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / 10) + 1))[:-1, None] for a, b in zip(p[:-1], p[1:])] + [p[-1:]]); ok = np.asarray(far(d), bool); i = 0
+        if w <= 24 and len(laid): ok &= np.min(np.hypot(d[:, None, 0] - laid[None, :, 0], d[:, None, 1] - laid[None, :, 1]), axis=1) > 30.0          # (no strip where the tracks themselves are laid)
         while i < len(d):
             j = i
             while j < len(d) and ok[j] and np.hypot(*np.diff(d[i:j + 1], axis=0).T).sum() < 400: j += 1      # (no piece much longer than a tile is wide)

@@ -1,3 +1,10 @@
+# 31. desember 2026
+
+* skjermbilde
+* flere områder som synes i det fjerne, er fylt ut
+* fornøyelsesparken Riverside i det fjerne
+* spillbar togtrafikk på Ravenswood-linjen
+
 # 30. desember 2026
 
 Fra og med versjon 0.3.44:

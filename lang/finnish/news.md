@@ -1,6 +1,9 @@
 # 31. joulukuuta 2026
 
 * kuvakaappaus
+* täydennetty lisää kaukana näkyviä alueita
+* Riversiden huvipuisto kaukaisuudessa
+* pelattava Ravenswoodin linjan liikenne; Evanstonin ja Ravenswoodin linjat ovat vielä viimeistelemättä; kokeillaan pelimoottorin rajoja
 
 # 30. joulukuuta 2026
 

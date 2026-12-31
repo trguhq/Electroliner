@@ -1,3 +1,10 @@
+# 31 dicembre 2026
+
+* schermata
+* completate altre aree visibili in lontananza
+* parco divertimenti Riverside in lontananza
+* servizio giocabile sulla linea Ravenswood
+
 # 30 dicembre 2026
 
 Dalla versione 0.3.44:

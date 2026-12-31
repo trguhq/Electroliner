@@ -1,3 +1,10 @@
+# 31 de dezembro de 2026
+
+* captura de tela
+* mais áreas visíveis ao longe preenchidas
+* parque de diversões Riverside ao longe
+* serviço jogável na linha Ravenswood
+
 # 30 de dezembro de 2026
 
 A partir da versão 0.3.44:

@@ -1,3 +1,10 @@
+# 31 Aralık 2026
+
+* ekran görüntüsü
+* uzakta görünen başka alanlar da dolduruldu
+* uzakta Riverside lunaparkı
+* Ravenswood hattında oynanabilir seferler
+
 # 30 Aralık 2026
 
 0.3.44 sürümünden itibaren:

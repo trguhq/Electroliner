@@ -1,6 +1,9 @@
 # 31 december 2026
 
 * skärmbild
+* fler områden som syns i fjärran har fyllts i
+* nöjesparken Riverside i fjärran
+* spelbar trafik på Ravenswoodlinjen; Evanston- och Ravenswoodlinjerna är ännu inte finslipade; vi prövar spelmotorns gränser
 
 # 30 december 2026
 

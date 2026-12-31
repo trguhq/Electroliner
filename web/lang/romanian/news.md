@@ -1,6 +1,9 @@
 # 31 decembrie 2026
 
 * captură de ecran
+* completate și alte zone vizibile în depărtare
+* parcul de distracții Riverside în depărtare
+* curse jucabile pe linia Ravenswood; liniile Evanston și Ravenswood nu sunt încă finisate; testăm limitele motorului de joc
 
 # 30 decembrie 2026
 

@@ -1,5 +1,5 @@
-// The Chicago & North Western's old main line through the city, from Howard Street to Clybourn, on its bank by Ravenswood Avenue: what the bank and the streets under it are drawn by. Its tracks are side tracks like
-// any other (src/gen/branches.cpp). All of it is measured (tools/cnw_bank.py, src/gen/cnw_bank.cpp) and the same for every line.
+// The Chicago & North Western's old main line through the city, from Howard Street to Clybourn, on its bank by Ravenswood Avenue, and its line to the north-west from there: what banks and streets under them are drawn by.
+// Their tracks are side tracks like any other (src/gen/branches.cpp). All of it is measured (tools/cnw_bank.py, src/gen/cnw_bank.cpp) and the same for every line.
 //
 // The ground is asked for by nets whose nodes stand 25 or 100 m apart. They catch the bank's top at one node and miss it at the next, so that it lay as a low ridge with the bank a sill on it, and they miss the streets,
 // each of which was dug down by 1 to 2 m to pass under it. Here the land goes level from the one side of the bank to the other, as it lies at its foot, and down along each street to the street's own level under the
@@ -15,7 +15,9 @@ struct BankDip { float x, z, ux, uz, half, floor; unsigned char out[4]; };
 // where the westernmost track passes its middle; its rows of columns (first, how many)
 struct BankSpan { float x, z, tx, tz, f0, g0, f1, g1, west, east, rail, rise, under, road, lx, lz; short row, nrow; };
 struct BankRow { float c, g, from, to; unsigned char n; };       // a row of n columns along the street, from so far to so far east of the middle line: c, g as an abutment's
-extern const BankAt CNW_BANK[]; extern const int NCNW_BANK; extern const BankDip CNW_DIPS[]; extern const int NCNW_DIPS; extern const BankSpan CNW_SPANS[]; extern const int NCNW_SPANS; extern const BankRow CNW_ROWS[];
-extern const double BANK_BOX[4];                                 // the box of the world it lies in (x0, z0, x1, z1)
+extern const BankAt CNW_BANK[]; extern const int CNW_BANKS[][2], NCNW_BANKS;      // (the banks one after another: first place, how many)
+extern const BankDip CNW_DIPS[]; extern const int NCNW_DIPS; extern const BankSpan CNW_SPANS[]; extern const int NCNW_SPANS; extern const BankRow CNW_ROWS[];
+extern const double BANK_BOX[4];                                 // the box of the world they lie in (x0, z0, x1, z1)
+double bank_off(double x, double z);                             // how far a place lies from the nearest of their middle lines (1e9: far from all)
 int bank_node(const RouteData& rd, double x, double z, int stored);      // a node there, decimetres above gbase
-const int RAIL_BANK_SPAN = 33554432;                             // a side track's kind: this piece lies on one of those bridges, which draw what carries it
+const int RAIL_BANK_SPAN = 33554432, RAIL_BANKED = 67108864;     // a side track's kind: this piece lies on one of those bridges, which draw what carries it; it lies on one of these banks, which are grown over

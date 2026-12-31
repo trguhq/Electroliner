@@ -795,12 +795,13 @@ _main_line = Near(np.load(os.path.join(ROOT, 'build/route_line.npy')), 50.0) if 
 def off_ground(pts):
     pts = np.asarray(pts, float).reshape(-1, 2)
     return np.zeros(len(pts), bool) if GROUND_XZ is None else ~np.asarray(inside(GROUND_XZ, pts), bool) & (_main_line.dist(pts) > LINE_REACH)
-def in_strip(pts):
+def in_views(pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for a_, b_, h_ in _strips:
         d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1)
         out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < h_
-    return out | in_wedge(pts)      # (and the city beyond the two bends: tools/view_ground.py)
+    return out
+def in_strip(pts): return in_views(pts) | in_wedge(pts)      # (and the city beyond the two bends: tools/view_ground.py)
 # The streets a line's own track lies in (tools/build_line.py: Greenleaf Avenue, Wilmette), from and to where along it
 LINE_STREETS = [tuple(r_) for r_ in meta.get('streets', [])]
 def in_line_street(s_, margin=40.0): return any(a_ - margin < s_ < b_ + margin for a_, b_, _, _ in LINE_STREETS)
@@ -4298,9 +4299,8 @@ _lake = set(lakefront.over([b_[7] for b_ in blds])); print('buildings left to th
 if not LINE:
     def _far(c_, rim_): s_, d_ = locate(c_); return bool(in_wedge(c_)[0]) and float(d_[0]) > near_reach(np.asarray(c_, float), float(s_[0])) + rim_
     _strip = view_ground.strip(proj); (blds, trees), _fc = far_city.split(blds, trees, in_wedge, _far); _beyond = lambda q_: in_bends(q_) | in_raven(q_) & ~_strip(q_)      # (within 650 m of the Ravenswood's own track they are in that line's scene, and from there on the main line too)
-    _others = lambda q_: in_raven(q_) & _strip(q_)      # (those are drawn from that line's scene here too: tools/line_views.py)
     _across = lambda c_: bool(in_open(c_)[0]) and not in_bends(c_)[0]      # (a street that goes with the houses across a cemetery or a park is the scene's own, as they are)
-    _all = roads; roads, _fr = far_city.at_limit(_all, {k_ for k_, q_ in _tongue.items() if not _across(np.asarray(q_, float).mean(0))}, in_bends, _beyond, lambda c_: locate(c_)[1][0] > ROAD_REACH + 100 and not _across(c_), _others)
+    _all = roads; roads, _fr = far_city.at_limit(_all, {k_ for k_, q_ in _tongue.items() if not _across(np.asarray(q_, float).mean(0))}, in_bends, _beyond, lambda c_: locate(c_)[1][0] > ROAD_REACH + 100 and not _across(c_), lambda p_: bool(in_wedge(p_).any()) and not in_views(p_).any() and not in_open(p_).any())
     _fr = far_city.stubs(_fr, roads + [r_[:4] + (q_,) for r_ in _all if r_[1] <= 3 and in_raven(r_[4]).any() for q_ in far_city.clip(r_[4], lambda p_: in_raven(p_) & _strip(p_))])
     _fc = (_fc[0], _fr + far_city.rails(FAR_RAILS, lambda q_: [_far(c_, 0.0) for c_ in q_]), _fc[1]); _parts = far_city.apart(_fc, lambda q_: np.where(~in_raven(q_), 0, np.where(_strip(q_), 1, 2)))
     _rg = far_city.ground(ROOT, 'ravenswood'); _river = [np.array([proj(*v_) for v_ in w_['poly']]) for w_ in L50['water'] if w_['file'] == 'ravenswood_city_1950.json']; _rt = far_city.tiles_over(ROOT, lambda q_: in_raven(q_) | view_ground.tester(proj, 'land')(q_) | (q_ >= _rg['tiles'][:2]).all(1) & (q_ <= _rg['tiles'][2:]).all(1) | _in_polys(_river, q_), box=_rg['box']) if _rg else ()
@@ -4312,6 +4312,7 @@ elif LINE == 'ravenswood':                                           # its stree
     # tables have as well (src/gen/far_*.cpp: every line draws them) is left to them.
     _mp = np.array(_mrpts[:len(_mrpts) // 2 * 2]).reshape(-1, 2); _mq = [_mp[int(_mroads[i_]):int(_mroads[i_] + _mroads[i_ + 1])] for i_ in range(0, len(_mroads) - 4, 5) if _mroads[i_ + 3] <= 3 and _mroads[i_ + 1] >= 2]; _mq = [q_ for q_, o_ in zip(_mq, _own(np.array([q_.mean(0) for q_ in _mq]))) if not o_]
     _mt = cKDTree(np.vstack([far_city._dense(q_, 2.0) for q_ in _mq])); _n0 = (len(roads), len(blds)); roads = [r_ for r_ in roads if r_[1] > 3 or _mt.query(far_city._dense(r_[4], 2.0))[0].max() > 2.0]
+    roads = far_city.stubs(roads, [(0, 3, 0, 9.0, q_) for q_ in _mq])      # (and no piece by itself at the edge: one by the river at Spaulding Avenue stood on a bank of its own)
     _fc = cKDTree(np.array([np.array(l_.strip(' ,').split(','), float).reshape(-1, 2).mean(0) for n_ in ('far_city', 'far_ravenswood') for l_ in _re2.search(r'bpts\[\] = \{\n(.*?)\n 0\};', open(os.path.join(ROOT, 'src/gen/%s.cpp' % n_)).read(), _re2.S).group(1).split('\n')]))      # (their outlines are thinned: by the middle)
     blds = [b_ for b_, d_ in zip(blds, _fc.query(np.array([b_[7].mean(0) for b_ in blds]))[0]) if d_ > 2.5]; print('%s: left to the main line\'s scene at the edge %d pieces of street, to the far tables %d houses' % (LINE, _n0[0] - len(roads), _n0[1] - len(blds)))
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
