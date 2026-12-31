@@ -1,8 +1,9 @@
 # 30 december 2026
 
-Från och med version 0.3.37:
+Från och med version 0.3.44:
 * finslipat användargränssnitt
 * rök ur skorstenarna
+* rätt höjd på några större byggnader som inte hör till de kända
 * hundratals saknade byggnader längs 'L'-spåren
 * över 100 nya kända byggnader
 * noggrannare modell av Electroliners broms med avancerade reglage

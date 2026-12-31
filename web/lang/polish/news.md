@@ -1,8 +1,9 @@
 # 30 grudnia 2026
 
-Od wersji 0.3.37:
+Od wersji 0.3.44:
 * ulepszenia interfejsu
 * dym z kominów
+* dokładne wysokości niektórych większych budynków, które nie należą do charakterystycznych
 * setki brakujących budynków wzdłuż torów „L”
 * ponad 100 nowych charakterystycznych budynków
 * dokładniejszy model hamulca Electrolinera w sterowaniu zaawansowanym

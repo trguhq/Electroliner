@@ -1,8 +1,9 @@
 # 30 dicembre 2026
 
-Dalla versione 0.3.37:
+Dalla versione 0.3.44:
 * miglioramenti all'interfaccia
 * fumo dalle ciminiere
+* altezze esatte per alcuni grandi edifici che non sono tra quelli di rilievo
 * centinaia di edifici mancanti lungo i binari della 'L'
 * oltre 100 nuovi edifici di rilievo
 * un modello più fedele del freno dell’Electroliner con i comandi avanzati
