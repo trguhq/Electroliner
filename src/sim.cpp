@@ -2240,12 +2240,12 @@ static int BEAM_MODE = 0;                                // 1: the driven train'
 // the recorded run of the Electroliner's took 33 s, which is the filling rate. ASSUMED, all but that: a full brake application draws
 // 7 lb, the horn 1.2 a second, and 3 a minute leak away; a run begins at 93. The gauge shows g->air and the sound is told g->pumpOn.
 const double AIR_IN = 85, AIR_OUT = 100, AIR_FILL = 0.45, AIR_LEAK = 0.05, AIR_STOP = 7, AIR_HORN = 1.2, AIR_START = 93, AIR_LEAST = 60;
-static bool GAUGE_HUD = false;      // the gauge HUD (Settings): drawn at the end of sim_frame
+static bool GAUGE_HUD = false, GAUGE_HUD_SHUT = false;      // the gauge HUD (Settings): drawn at the end of sim_frame. SHUT: on, but closed by its x, and a bar of the page's brings it back
 static double GAUGE_HUD_SHARE = 0.345;      // how much of the picture's height its plate takes: the page says (0.345 on a desk, 0.399 on a phone: 15 and 33 per cent over the 0.30 it had until 0.3.31; the owner, 29 December 2026)
 static double GAUGE_HUD_LEFT = 0;      // 0: in the middle under the top edge; else at the upper left, its left edge so many heights of the picture from the picture's: on a phone (the owner, 31 December 2026: "on mobile, the gauges should be at the top left, but should hide temporarily when the flying camera mode is active so the up/down buttons aren't occluded")
-void sim_gauge_hud(bool on, double share, double left) { GAUGE_HUD = on; if (share > 0) { GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); GAUGE_HUD_LEFT = m_clamp(left, 0, 1); } }
+void sim_gauge_hud(bool on, double share, double left, bool shut) { GAUGE_HUD = on; GAUGE_HUD_SHUT = shut; if (share > 0) { GAUGE_HUD_SHARE = m_clamp(share, 0.15, 0.45); GAUGE_HUD_LEFT = m_clamp(left, 0, 1); } }
 static bool PICTURE = false;           // (a screenshot is being drawn: sim_picture)
-static bool gauge_hud_shown() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight && !(GAUGE_HUD_LEFT > 0 && g->flying); }      // (the Electroliner's, whatever the view)
+static bool gauge_hud_wanted() { return GAUGE_HUD && !g->freeCam && !g->coachCars && !g->ctaCars && !g->freight && !(GAUGE_HUD_LEFT > 0 && g->flying); }      // (the Electroliner's, whatever the view)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
 // Smoke from the landmarks' stacks (smoke.h): its puffs are made anew each frame, into one of three meshes in turn, so that none is
 // written to while the graphics card may still be drawing the frame before from it. The meshes have room for SMOKE_ROOM puffs, and are
@@ -3049,7 +3049,7 @@ void sim_step(double dt) {
       H[HUD_CTL_CIRCUIT] = on ? (float)control_circuit(c.kind, c.point) : 0; H[HUD_CTL_RUNNING] = on && control_running(c.kind, c.point) ? 1 : 0;
       H[HUD_CTL_AMPS] = on ? (float)ammeter() : 0; H[HUD_CTL_LOAD] = on ? (float)control_load(c) : 0; H[HUD_CTL_RUNS] = on ? (float)control_running_places(c.kind) : 0; H[HUD_CTL_TRIPPED] = on && c.tripped ? 1 : 0;
       H[HUD_BRAKE_KIND] = (float)cs.brake; H[HUD_BRAKE_POS] = (float)(cs.brake == BRAKE_SELF ? c.place : (double)c.valve); H[HUD_BRAKE_CYL] = on ? (float)c.cyl : 0; }
-    H[HUD_GAUGES] = gauge_hud_shown() ? 1 : 0;
+    H[HUD_GAUGES] = !gauge_hud_wanted() ? 0 : GAUGE_HUD_SHUT ? -1 : 1;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn; H[HUD_WRONG] = route_wrong ? 1 : 0;
     g->limitClock -= dt;
@@ -4512,7 +4512,7 @@ void sim_draw(int w, int h) {
     // Flat-on, with no perspective to be seen (the owner, the same day: "absolutely straight on to the gauges and their front
     // panel", "orthographic that's even better"): the eye stands GAUGE_HUD_FROM = 60 m off, from where the bezels' and the dials'
     // depth shifts nothing by more than 0.04 mm at the board's edge, a fiftieth of a pixel. (At 3 m, as first made, 0.8 mm.)
-    if (gauge_hud_shown() && !PICTURE && g->meshes.gaugeBoard.id) {
+    if (gauge_hud_wanted() && !GAUGE_HUD_SHUT && !PICTURE && g->meshes.gaugeBoard.id) {
         // The board is the HUD's own (train.h, train_hud_gauge: a square plate, the four gauges of one size on an even square),
         // stood as the cab's board stands, so that the light falls on it as it does there.
         const double GAUGE_HUD_FROM = 60.0, GAUGE_HUD_TOP = 0.012, hh = TRAIN_HUD_HALF;

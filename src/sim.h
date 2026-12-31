@@ -224,7 +224,7 @@ void sim_traffic(int level);              // how much 'L' traffic (Settings): 0 
 bool sim_traffic_refill();                 // the CTA's trains set out afresh at the level now set, as at the start of a run (they jump): Settings, on closing, after a change with a map loaded
 void sim_smoke(bool on);                    // smoke from the landmarks' stacks (Settings, Graphics; on unless switched off): smoke.h
 int sim_smoke_drawn();                      // (tools and tests) how many puffs of it the last frame drew
-void sim_gauge_hud(bool on, double share = 0, double left = 0);      // (share: how much of the picture's height its plate takes, if given; left: 0, it stands in the middle, or how far its left edge is from the picture's, in heights of the picture: a phone's, which is out of the way while the camera is flown)
+void sim_gauge_hud(bool on, double share = 0, double left = 0, bool shut = false);      // (shut: on, but closed: not drawn, and hud[HUD_GAUGES] is -1 where it would be; share: how much of the picture's height its plate takes, if given; left: 0, it stands in the middle, or how far its left edge is from the picture's, in heights of the picture: a phone's, which is out of the way while the camera is flown)
 //                // the gauge HUD (Settings, off unless switched on): the Electroliner's gauge board, as it stands in the cab, drawn head-on at the top of the picture
 void sim_stop_areas(int on);                // the stop areas (Settings): on or off, and none marked; then
 void sim_stop_area(int i);                  // mark the stop at this place in the run's list of stops (as HUD_STOPPED_AT counts them, from 0)
