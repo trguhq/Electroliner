@@ -18,7 +18,7 @@
 
 // ---- the stacks ----
 struct Stack { V3 mouth; float r; short of; u8 kind; };
-static const int HELD_MAX = 320, NOTE_MAX = 64;
+static const int HELD_MAX = SMOKE_RUNS, NOTE_MAX = 64;
 static Stack HELD[HELD_MAX], NOTE[NOTE_MAX]; static int nheld, nnote, noting = -1;
 SmokeNotes::SmokeNotes(int landmark) { noting = landmark; nnote = 0; }
 SmokeNotes::~SmokeNotes() {
@@ -112,8 +112,8 @@ static double strength(const Stack& s, const SmokeFrame& f) {
     }
     return 0;
 }
-void smoke_indices(u32* idx) {
-    for (int p = 0, n = 0; p < SMOKE_PUFFS; p++) {
+void smoke_indices(u32* idx, int puffs) {
+    for (int p = 0, n = 0; p < puffs; p++) {
         const u32 v = (u32)(p * SMOKE_PUFF_V);
         for (u32 k = 0; k < 8; k++) {
             const u32 a = v + 1 + k, b = v + 1 + (k + 1) % 8, c = a + 8, d = b + 8;
@@ -121,15 +121,16 @@ void smoke_indices(u32* idx) {
         }
     }
 }
+static const int ROW_MAX = 600;                           // the puffs of one plume: half as many are seen of the largest
 struct Puff { V3 at; double r, a, turn, out[3], alb[3]; u32 shape; };      // from the eye; out: where in the plume it lies, for its light
-int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out) {
-    // the stacks near enough, the farthest first
+int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out, int room, SmokeRun* runs, int* nruns) {
+    // the stacks near enough, the nearest first
     static short order[HELD_MAX]; static double away[HELD_MAX]; int n = 0;
     for (int i = 0; i < nheld; i++) {
         if (HELD[i].of >= nplace) continue;
         const V3 d = place[HELD[i].of] + HELD[i].mouth - f.eye; const double a = length(d);
         if (a > f.reach) continue;
-        int j = n++; while (j > 0 && away[j - 1] < a) { away[j] = away[j - 1]; order[j] = order[j - 1]; j--; }
+        int j = n++; while (j > 0 && away[j - 1] > a) { away[j] = away[j - 1]; order[j] = order[j - 1]; j--; }
         away[j] = a; order[j] = (short)i;
     }
     // the light: what falls on a face by the way it is turned is made of the ground's and the sky's (by its height) and of the sun's (by its angle to it, wrapped round as in a cloud)
@@ -138,8 +139,8 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out)
     auto lit = [&](V3 n, int c) { return mid[c] + lift[c] * n.y + sun[c] * (0.5 + 0.5 * dot(n, f.lightDir)); };
     signed char nb[4]; { const double v[3] = {f.lightDir.x, f.lightDir.y, f.lightDir.z}; for (int c = 0; c < 3; c++) nb[c] = (signed char)(v[c] * 127 + (v[c] < 0 ? -0.5 : 0.5)); nb[3] = 32; }      // (32: a plain surface, of length 1: gfx.h)
     const V3 way = f.wind.to, side = {-way.z, 0, way.x}; const double chill = cold(f.day);
-    static Puff row[400]; int puffs = 0;
-    for (int o = 0; o < n && puffs < SMOKE_PUFFS; o++) {
+    static Puff row[ROW_MAX]; int puffs = 0, nr = 0;
+    for (int o = 0; o < n && puffs < f.most; o++) {
         const Stack& s = HELD[order[o]]; const Sort& k = SORT[s.kind]; const double force = strength(s, f);
         const double fade = 1 - smooth(0.72 * f.reach, f.reach, away[o]), thick = k.thick * force * fade;
         if (thick < 0.05) continue;
@@ -150,10 +151,10 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out)
         const double rise = 1.6 * root3(heat / u), start = m_pow(2 * rise / (3 * k.exit), 3) + 0.004, bend = 1.5 * r0 / u + 0.25, start23 = root3(start) * root3(start);
         const double far = 270 * k.reach * m_exp(1.15 * m_log(r0)) * (r0 < 0.6 ? r0 / 0.6 : 1.0) * (0.45 + 0.55 * force), life = m_clamp(far / u, 5, 75), levels = life * 1.6;
         const V3 there = place[s.of] + s.mouth; const double ph = (seed & 1023) / 1024.0, along = -dot(there, way) / (6.0 * 29.0) + dot(there, side) * 0.0011;      // (the same gusts, later downwind)
-        const double every = 0.30 * r0 / k.exit, fine = (0.30 / f.share) * m_clamp(away[o] / 420, 1, 2.6);
+        const double every = 0.30 * r0 / k.exit, fine = (0.30 / f.share) * m_clamp(away[o] / 420, 1, 2.6) * (1 + 3 * smooth(0.6, 1, (double)puffs / f.most));
         int m = 0;
         for (int i = (int)m_floor(t / every);;) {
-            const double age = t - i * every; if (age > life || m >= 400) break;
+            const double age = t - i * every; if (age > life || m >= ROW_MAX) break;
             const double T = (age + start) / (1 + age / levels), t23 = root3(T) * root3(T), up = rise * (t23 - start23), on = u * age * age / (age + bend);
             const double wide = r0 + 0.42 * m_max(up, 0) + 0.055 * on, vx = u * age * (age + 2 * bend) / ((age + bend) * (age + bend)), vy = 0.667 * rise / root3(T), v = m_sqrt(vx * vx + vy * vy);
             // how many times farther apart than they leave the stack the puffs may be here: in whole doublings, and the way to the next
@@ -170,21 +171,25 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out)
             p.at = mouth + way * x + side * z + V3{0, y, 0}; p.r = wide * (0.62 + 0.36 * a4);
             const double deep = -dot(p.at, f.b); if (deep < 1.5) continue;      // (behind the eye)
             if (m_abs(dot(p.at, f.r)) - p.r * 1.2 > deep * f.tanW + p.r || m_abs(dot(p.at, f.u)) - p.r * 1.2 > deep * f.tanH + p.r) continue;
-            // how dense: thinner as it widens, with the fire's own unevenness, nothing at the end of its way, and none about the eye itself
+            // how dense: thinner as it widens, with the fire's own unevenness, and nothing at the end of its way. About the eye it thins to a third, so that who goes through a plume
+            // sees it to the last and out through it, and is gone as its middle passes the eye (its face is turned to the eye, and would go out at once)
             const double thin = m_sqrt(r0 / wide), fire = 0.80 + 0.32 * stirred(born * 0.31, ph + 0.23), end = 1 - smooth(0.42, 1, age / life);
             const double depth = thick * thin * m_max(0.25, fire) * end * m_min(1, age / (2.5 * every)) * (v * every * step / wide) * 1.75 * sh * (0.65 + 0.7 * a5);
-            p.a = (1 - m_exp(-depth)) * smooth(3 + 0.3 * p.r, 16 + 1.6 * p.r, length(p.at)); if (p.a < 0.004) continue;
+            p.a = (1 - m_exp(-depth)) * (0.35 + 0.65 * smooth(3 + 0.4 * p.r, 5 + 1.3 * p.r, length(p.at))) * smooth(1.5, 2.5 + 0.7 * p.r, deep); if (p.a < 0.004) continue;
             const double old = smooth(0, 9, age), white = 0.16 * chill * old;      // (steam in it, in the cold)
             for (int c = 0; c < 3; c++) { const double q = k.young[c] + (k.old[c] - k.young[c]) * old; p.alb[c] = q + (0.80 - q) * white; }
             const V3 lie = side * ox + V3{0, oy, 0}; for (int c = 0; c < 3; c++) p.out[c] = mid[c] + lift[c] * 0.8 * oy + sun[c] * (0.5 + 0.45 * dot(lie, f.lightDir));
             p.turn = a6 + (a3 - 0.5) * 0.9 * age / (1 + 0.12 * age); p.shape = h; m++;
         }
-        // from the far end of the plume to the near one
+        if (!m) continue;
+        // from the near end of the plume to the far one, each before the last in the row of them all
         const bool ends = m > 1 && length(row[m - 1].at) > length(row[0].at);      // (its old end is the farther)
+        double nearest = 1e9; for (int q = 0; q < m; q++) nearest = m_min(nearest, length(row[q].at) - row[q].r);
         const V3 rr = f.r, uu = f.u; double X[3], Y[3], F[3], N[3];
         for (int c = 0; c < 3; c++) { N[c] = mid[c] + sun[c] * 0.5; X[c] = lift[c] * rr.y + sun[c] * 0.5 * dot(rr, f.lightDir); Y[c] = lift[c] * uu.y + sun[c] * 0.5 * dot(uu, f.lightDir); F[c] = lit(f.b, c); }
-        for (int q = 0; q < m && puffs < SMOKE_PUFFS; q++) {
-            const Puff& p = row[ends ? m - 1 - q : q]; GpuVertex* w = out + puffs++ * SMOKE_PUFF_V;
+        for (int q = 0; q < m; q++) {
+            const Puff& p = row[ends ? q : m - 1 - q]; const int slot = room - ++puffs; if (slot < 0) continue;      // (no room: it is counted, and that is all)
+            GpuVertex* w = out + slot * SMOKE_PUFF_V;
             double cs = wave(p.turn + 0.25), sn = wave(p.turn); u32 h = p.shape;
             auto put = [&](GpuVertex& g, V3 at, double alpha, const double* light, double share) {      // light: the corner's own, `share` of it, the rest the plume's where the puff lies
                 g.p[0] = (float)at.x; g.p[1] = (float)at.y; g.p[2] = (float)at.z; for (int c = 0; c < 4; c++) g.n[c] = nb[c];
@@ -199,6 +204,9 @@ int smoke_fill(const SmokeFrame& f, const V3* place, int nplace, GpuVertex* out)
                 const double c2 = (cs - sn) * 0.70710678; sn = (cs + sn) * 0.70710678; cs = c2;
             }
         }
+        if (runs && nr < SMOKE_RUNS && puffs - m < room) { const int first = puffs < room ? room - puffs : 0; runs[nr++] = {nearest, order[o], first, room - (puffs - m) - first}; }
     }
+    for (int a = 0, b = nr - 1; a < b; a++, b--) { const SmokeRun t = runs[a]; runs[a] = runs[b]; runs[b] = t; }      // (the farthest first, as they lie)
+    if (nruns) *nruns = nr;
     return puffs;
 }

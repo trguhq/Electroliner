@@ -5,7 +5,7 @@
  "name_today": "Uptown Broadway Building",
  "address": "4703-4715 N. Broadway",
  "lat": 41.967599,
- "lon": -87.658615,
+ "lon": -87.658616,
  "turn": 25.5,
  "track_clear_m": 2.4,
  "coord_basis": "lidar surfaces of 2018 and 2022 and OpenStreetMap way 210382205 (they agree to 0.4 m), set 0.5 m west: see special",

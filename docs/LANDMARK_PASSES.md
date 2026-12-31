@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-372 landmarks: A 258, A+B 30, B 84.
+375 landmarks: A 261, A+B 31, B 83.
 
 ## Modelled in their own code
 
@@ -66,6 +66,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Chase Yard Roundhouse | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chase_yard_roundhouse.json` |
 | Chicago Daily News Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/daily_news_building.json` |
 | Chicago Hardware Foundry | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_hardware_foundry.json` |
+| Chicago Main Post Office | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_main_post_office.json` |
 | Chicago Police Headquarters | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/police_headquarters.json` |
 | Chicago Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/chicago_theatre.json` |
 | Church of God in Christ (Roberts Temple) | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/roberts_temple.json` |
@@ -151,6 +152,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Old Colony Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/old_colony_building.json` |
 | Old Dearborn Bank Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/old_dearborn_bank.json` |
 | Palmer House | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/palmer_house.json` |
+| Pennsylvania Railroad Freight Terminal | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/prr_freight_terminal.json` |
 | Pfister & Vogel Bay View Tannery | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/pfister_vogel_bay_view.json` |
 | Pfister & Vogel Tannery | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/pfister_vogel_virginia_street.json` |
 | Plankinton Packing Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/plankinton_packing.json` |
@@ -171,6 +173,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | St. James Church, transept and chancel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_james_church_rear.json` |
 | St. Luke's Hospital | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_lukes_hospital.json` |
 | St. Mary's Mission Seminary | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/techny_seminary.json` |
+| St. Stanislaus School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_stanislaus_school.json` |
 | State-Lake Building and Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/state_lake.json` |
 | Steger Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/steger_building.json` |
 | Taylor Children's Home | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/taylor_orphan_asylum.json` |
@@ -304,6 +307,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Wells Building | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
 | Wisconsin Theatre (Saxe's) and Carpenter Building | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
 | 624 South Michigan (the building adjoining the Blackstone) | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
+| Allen-Bradley Co. works (1950 state, before the 1962 clock tower) | **A+B** | from its record's tiers | A 27%, B 73% | A 27%, B 73% | `data/prominent_wis.json` |
 | Blackstone Hotel | **A+B** | from its record's tiers | A 85%, B 15% | A 85%, B 15% | `data/grantpark.json` |
 | Buckingham Building | **A+B** | from its record's tiers | A 54%, B 46% | A 54%, B 46% | `data/grantpark.json` |
 | Congress Hotel (Auditorium Annex 1893, south additions 1902-07) | **A+B** | from its record's tiers | A 48%, B 52% | A 48%, B 52% | `data/grantpark.json` |
@@ -324,7 +328,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Waukegan Township High School | **A+B** | from its record's tiers | A 79%, B 21% | A 79%, B 21% | `data/prominent_north.json` |
 | Willoughby Tower | **A+B** | from its record's tiers | A 61%, B 39% | A 61%, B 39% | `data/grantpark.json` |
 | Zion-Benton Township High School | **A+B** | from its record's tiers | A 29%, B 71% | A 29%, B 71% | `data/prominent_north.json` |
-| Allen-Bradley Co. works (1950 state, before the 1962 clock tower) | **B** | from its record's tiers | B 73% | B 73% | `data/prominent_wis.json` |
 | American Brass Co. (Anaconda) Kenosha works | **B** | from its record's tiers | A 5%, B 95% | A 5%, B 95% | `data/prominent_wis.json` |
 | Atlantic Hotel (former Kaiserhof) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
 | Cable Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |

@@ -190,6 +190,7 @@ extern const Placard PLACARDS[] = {
   {"Carson Pirie Scott & Co.", 3828.7f, 15347.0f, 75.4f, 2, 0},
   {"Chase Yard Roundhouse", -20226.3f, -108123.9f, 33.0f, 2, 0},
   {"Chicago Hardware Foundry", -14414.7f, -32884.3f, 17.5f, 2, 0},
+  {"Chicago Main Post Office", 2882.9f, 16002.1f, 70.3f, 2, 0},
   {"Chicago Theatre", 3825.7f, 14910.9f, 36.1f, 2, 0},
   {"Clifton Substation", 1298.2f, 6408.1f, 10.6f, 2, 0},
   {"Coal Pocket, Canal Street", -20292.5f, -112236.7f, 26.5f, 2, 0},
@@ -267,6 +268,7 @@ extern const Placard PLACARDS[] = {
   {"Plankinton Packing Co.", -21261.6f, -112144.8f, 62.0f, 2, 0},
   {"Chicago Police Headquarters", 3848.7f, 16771.5f, 72.0f, 2, 0},
   {"Portland Cement Association", -7338.7f, -4869.8f, 12.2f, 2, 0},
+  {"Pennsylvania Railroad Freight", 3053.4f, 16515.2f, 66.4f, 2, 0},
   {"Public Service Company", -9533.5f, -12422.9f, 8.9f, 2, 0},
   {"Randolph-Wells Building", 3256.3f, 15055.7f, 91.6f, 2, 0},
   {"Church of God in Christ", 3942.3f, 22036.4f, 12.9f, 2, 0},
@@ -281,6 +283,7 @@ extern const Placard PLACARDS[] = {
   {"St. Francis Hospital, Evanston", -904.0f, -600.2f, 35.0f, 2, 0},
   {"St. George Greek Orthodox Church", 1661.1f, 9834.1f, 20.4f, 2, 0},
   {"St. Luke's Hospital", 4203.0f, 17372.7f, 77.5f, 2, 0},
+  {"St. Stanislaus School", -20183.5f, -110322.9f, 24.7f, 2, 0},
   {"State-Lake Building and Theatre", 3729.1f, 14912.1f, 55.1f, 2, 0},
   {"Heil Co., Oklahoma Avenue Plant", -20226.3f, -107357.5f, 40.5f, 2, 0},
   {"Steger Building", 3893.2f, 15688.9f, 83.8f, 2, 0},
@@ -288,7 +291,7 @@ extern const Placard PLACARDS[] = {
   {"Taylor Children's Home", -12019.9f, -75002.9f, 27.7f, 2, 0},
   {"St. Mary's Mission Seminary", -10996.0f, -10788.9f, 47.6f, 2, 0},
   {"Corn Products Building", 3299.4f, 14839.7f, 119.8f, 2, 0},
-  {"Uptown Broadway Building", 1232.5f, 5782.2f, 17.2f, 2, 0},
+  {"Uptown Broadway Building", 1232.4f, 5782.2f, 17.2f, 2, 0},
   {"Uptown Station", 1284.7f, 5988.2f, 9.6f, 2, 0},
   {"Valencia Theatre", -726.9f, -2922.6f, 23.8f, 2, 0},
   {"Varsity Theatre", -730.9f, -3247.7f, 17.5f, 2, 0},
@@ -414,4 +417,4 @@ extern const Placard PLACARDS[] = {
   {"Tower 18", 3277.7f, 14878.2f, 196.5f, 16, 600},
   {"", 0, 0, 0, 0, 0}
 };
-extern const int NPLACARDS = 410;
+extern const int NPLACARDS = 413;
