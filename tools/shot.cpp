@@ -3206,19 +3206,20 @@ int main(int argc, char** argv) {
         sim_free_camera_off();
         return 0;
     }
-    if (getenv("SPOTF")) {       /* views from the free camera itself, as the page's Free camera has it (no train of the player's, the world loaded
+    if (getenv("SPOTF") || getenv("SPOTFW")) {       /* views from the free camera itself, as the page's Free camera has it (no train of the player's, the world loaded
                                     about the camera): "name,s,lat,h,lookS,lookLat,lookH;..." The eye lat metres to the right of the track at s
                                     and h over the ground there; it looks at the point lookLat to the right of the track at lookS, lookH over the
                                     ground. SPOTS_HOUR, SPOTS_DOY as for the others; SPOTS_AI: the timetable's trains run. SPOTF_PLAIN: the buildings
-                                    away from the line as a train sees them, not modelled in full where the eye is near (World::roam off). */
-        const char* q = getenv("SPOTF");
+                                    away from the line as a train sees them, not modelled in full where the eye is near (World::roam off).
+                                    SPOTFW="name,x,z,h,lookX,lookZ,lookH;...": the same by places in the world (metres east and south of its origin). */
+        const bool byWorld = getenv("SPOTFW") != nullptr; const char* q = byWorld ? getenv("SPOTFW") : getenv("SPOTF");
         while (*q) {
             char name[64]; double v[6]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, &used) < 7) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
-            sim_free_camera(v[0], 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
-            const RouteData& rd = *s.world.route;
-            auto at = [&](double ss, double lat, double h) { const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + h; return e; };
+            const RouteData& rd = *s.world.route; double s0 = v[0], l0 = 0; if (byWorld) route_locate(rd, v[0], v[1], s0, l0);
+            sim_free_camera(m_clamp(s0, 0, route_length(rd)), 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
+            auto at = [&](double ss, double lat, double h) { const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = byWorld ? V3{ss, 0, lat} : f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + h; return e; };
             const V3 e = at(v[0], v[1], v[2]), d = at(v[3], v[4], v[5]) - e; const double hl = m_sqrt(d.x * d.x + d.z * d.z);
             if (hl < 1e-6) { fprintf(stderr, "%s: the eye and the point it looks at are on one vertical line\n", name); return 1; }
             double pitch = 0; { const double want = d.y / hl; double lo = -1.5, hi = 1.5; for (int k = 0; k < 50; k++) { pitch = (lo + hi) / 2; if (m_tan(pitch) < want) lo = pitch; else hi = pitch; } }      /* (its angle up, by halving: the simulator has no arc tangent) */
