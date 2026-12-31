@@ -412,7 +412,7 @@ void tower(MeshBuilder& mb) {
 // its yard, which is the park's: the six places where the seats come down, a fence of white panels with dark lozenges, the ticket house, its name in lights toward the
 // lagoon [the fence and the sign from photographs; their places ESTIMATED]
 void tower_yard(MeshBuilder& mb) {
-    take(-402, -361, 783, 825); { P2 q[16]; for (int k = 0; k < 16; k++) q[k] = P2{TOWER_X + 20.4 * m_cos(PI / 8 * k), TOWER_Z + 20.4 * m_sin(PI / 8 * k)}; patch(mb, q, 16, K(0.58, 0.55, 0.48), 1); }
+    take(-406, -361, 781, 826); { const P2 way[2] = {{TOWER_X + 1, 768}, {TOWER_X, 786}}; path(mb, way, 2, 9, PAVE, 2); P2 q[16]; for (int k = 0; k < 16; k++) q[k] = P2{TOWER_X + 20.4 * m_cos(PI / 8 * k), TOWER_Z + 20.4 * m_sin(PI / 8 * k)}; patch(mb, q, 16, K(0.58, 0.55, 0.48), 1); }
     frame(TOWER_X, TOWER_Z, ARM_DEG);
     if (FINE()) for (int j = 0; j < 6; j++) { const V3 q = station(j).at - C; const double u = dot(q, E), v = dot(q, S); disc(mb, u, v, 0, 3.4, 0.16, 12, K(0.34, 0.30, 0.24)); drum(mb, u, v, 3.4, 3.4, -0.2, 0.16, 12, K(0.30, 0.27, 0.22)); }
     frame(TOWER_X, TOWER_Z); const int nf = 24; const double fr = 20.5;
@@ -897,7 +897,7 @@ V3 round_to(double r, double deg, double y) { const double a = deg * PI / 180; r
 void chariot(MeshBuilder& mb, double r, double deg, double L, double W, Col c) {      // a bench for four between two carved sides, facing as the horses do
     const V3 o = round_to(r, deg, DECK_Y), d = normalize(o - P(0, 0, DECK_Y)), f = cross(UP, d); const Col g = on(K(0.86, 0.70, 0.28), 0), c1 = on(c, 0), c2 = scale(c1, 0.7);
     static const double Q[8][2] = {{-0.5, 0.08}, {0.42, 0.08}, {0.5, 0.42}, {0.38, 0.86}, {0.10, 0.70}, {-0.12, 0.84}, {-0.34, 1.26}, {-0.5, 1.10}}; auto V = [&](int k, double s) { return o + f * (Q[k % 8][0] * L) + d * s + UP * Q[k % 8][1]; };
-    for (int e = -1; e <= 1; e += 2) { const double s = e * W / 2; for (int k = 0; k < 8; k++) { tri(mb, o + d * s + UP * 0.5, V(k, s), V(k + 1, s), c1, d * (double)e, 2); tri(mb, o + d * (s - e * 0.06) + UP * 0.5, V(k, s - e * 0.06), V(k + 1, s - e * 0.06), c2, d * (double)-e, 2); if (k > 0) strip(mb, V(k, s + e * 0.01), V(k + 1, s + e * 0.01), 0.07, d * (double)e, g, 2); } }
+    for (int e = -1; e <= 1; e += 2) { const double s = e * W / 2; for (int k = 0; k < 8; k++) { tri(mb, o + d * s + UP * 0.5, V(k, s), V(k + 1, s), c1, d * (double)e, 2); tri(mb, o + d * (s - e * 0.06) + UP * 0.5, V(k, s - e * 0.06), V(k + 1, s - e * 0.06), c2, d * (double)-e, 2); face(mb, V(k, s), V(k + 1, s), V(k + 1, s - e * 0.06), V(k, s - e * 0.06), g, (V(k, 0) + V(k + 1, 0)) * 0.5 - o - UP * 0.5, 2); if (k > 0) strip(mb, V(k, s + e * 0.01), V(k + 1, s + e * 0.01), 0.07, d * (double)e, g, 2); } }
     auto B = [&](double a0, double h0, double a1, double h1, Col q, V3 n) { const V3 w = d * (W / 2 - 0.05); face(mb, o + f * (a0 * L) - w + UP * h0, o + f * (a0 * L) + w + UP * h0, o + f * (a1 * L) + w + UP * h1, o + f * (a1 * L) - w + UP * h1, q, n, 2); };
     B(-0.45, 0.13, 0.45, 0.13, c2, UP); B(-0.36, 0.46, -0.10, 0.46, g, UP); B(-0.10, 0.13, -0.10, 0.46, c1, f); B(-0.36, 0.46, -0.42, 1.0, scale(g, 0.9), f); B(-0.38, 0.13, -0.44, 1.0, c2, f * -1.0); B(0.45, 0.13, 0.48, 0.50, c1, f);
 }
