@@ -10264,6 +10264,16 @@ static void far_step(World& w, FarWork& j) {
 static void far_drop() { if (FARW.on) { FARW.mb.clear(); FARW.on = false; } }
 static void far_free(FarPart& P) { mesh_free(P.mesh); for (Mesh& m : P.close) mesh_free(m); P.loaded = false; }
 static void far_free_all(World& w) { far_drop(); for (int i = 0; i < w.nfar; i++) far_free(w.far[i]); }
+// how far a place lies from the track, along it or off its ends
+static double off_track(const RouteData& rd, double x, double z) {
+    double s, lat; route_locate(rd, x, z, s, lat); const V3 p = route_frame(rd, m_clamp(s, 0, route_length(rd))).p; return m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z));
+}
+// a tile that a train has not, being farther from its track than it sees that area (FarCity::off)
+static bool far_too_far(World& w, int i) {
+    const FarRef r = far_ref(i); if (w.roam || r.city->off > 1e8) return false;
+    FarPart& p = w.far[i]; if (!p.off) { const double h = TILE_CELLS * w.route->gstep / 2; p.off = (float)m_max(off_track(*w.route, tile_x(w, r.cell->ti) + h, tile_z(w, r.cell->tj) + h), 1.0); }
+    return p.off > r.city->off;
+}
 static double far_away(const World& w, int i, V3 here) { const FarCell& C = *far_ref(i).cell; const double h = TILE_CELLS * w.route->gstep / 2, x = tile_x(w, C.ti) + h - here.x, z = tile_z(w, C.tj) + h - here.z; return m_sqrt(x * x + z * z); }
 // how far from the train its tiles are wanted, and the ground under them (over: how much farther off than that the train may be)
 // (over: so much farther before it is let go. The free camera has it wherever that is, as far off as there is ground under it. A view high over a train has it from farther along the line: 150 m for every metre over 8.)
@@ -10277,10 +10287,10 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
     int want = 0, n = 0; double reach[NFAR_CITY], hold[NFAR_CITY]; int own[NFAR_CITY];      // each area's own reach; own: the first of World::far beyond it
     for (int k = 0; k < NFAR_CITY; k++) { const FarCity* F = FAR_CITY[k]; reach[k] = F ? far_reach(w, *F, here, 0) : -1e9; hold[k] = (F ? far_reach(w, *F, here, 200) : -1e9) + TILE_CELLS * w.route->gstep; own[k] = n += F ? F->ncells : 0; }
     auto of = [&](int i) { int k = 0; while (k + 1 < NFAR_CITY && i >= own[k]) k++; return k; };
-    for (int i = 0; i < w.nfar; i++) if (far_away(w, i, here) > hold[of(i)]) { if (w.far[i].loaded) far_free(w.far[i]); if (FARW.on && FARW.cell == i) far_drop(); }
+    for (int i = 0; i < w.nfar; i++) if (far_away(w, i, here) > hold[of(i)] || far_too_far(w, i)) { if (w.far[i].loaded) far_free(w.far[i]); if (FARW.on && FARW.cell == i) far_drop(); }
     for (;;) {
         int at = -1; double best = 1e30; want = 0;
-        for (int i = 0; i < w.nfar; i++) if (!w.far[i].loaded) { const double d = far_away(w, i, here); if (d > reach[of(i)]) continue; want++; if (d < best) { best = d; at = i; } }
+        for (int i = 0; i < w.nfar; i++) if (!w.far[i].loaded) { const double d = far_away(w, i, here); if (d > reach[of(i)] || far_too_far(w, i)) continue; want++; if (d < best) { best = d; at = i; } }
         if (at < 0 && !FARW.on) return 0;
         if (maxBuilds < 0 || !idle) return want;                 // (they are only counted; or the frame has had its work)
         if (!FARW.on) { FARW.cell = at; FARW.step = 0; FARW.on = true; }
@@ -10481,15 +10491,15 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     if (maxBuilds && !piece && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
     // distant ground: tiles within reach of the track and within sight of the train
     const V3 here = w.roam ? w.roamAt : route_frame(*w.route, s).p;
-    double size = TILE_CELLS * w.route->gstep; double farWant[1 << NFAR_CITY], farHold[1 << NFAR_CITY]; farWant[0] = farHold[0] = -1e9;      // (by the areas that have a tile: as far as any of them asks for it)
-    for (int k = 0; k < NFAR_CITY; k++) { const double a = FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 0) : -1e9, h = m_min(FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 200) : -1e9, Q.farRadius); for (int m = 0; m < 1 << k; m++) { farWant[m | 1 << k] = m_max(farWant[m], a); farHold[m | 1 << k] = m_max(farHold[m], h); } }
+    double size = TILE_CELLS * w.route->gstep; double farWant[2 << NFAR_CITY], farHold[2 << NFAR_CITY]; farWant[0] = farHold[0] = -1e9;      // (by the areas that have a tile: as far as any of them asks for it. One bit more than there are areas: the last area's where only the free camera has it)
+    for (int k = 0; k <= NFAR_CITY; k++) { const FarCity* F = k < NFAR_CITY ? FAR_CITY[k] : w.roam ? FAR_CITY[FAR_OTHER] : nullptr; const double a = F ? far_reach(w, *F, here, 0) : -1e9, h = m_min(F ? far_reach(w, *F, here, 200) : -1e9, Q.farRadius); for (int m = 0; m < 1 << k; m++) { farWant[m | 1 << k] = m_max(farWant[m], a); farHold[m | 1 << k] = m_max(farHold[m], h); } }
     const bool busy = !w.roam && maxBuilds && builds;         // (in a run, a frame that has built a section builds no tile as well: 0.2.94. For the free camera it does, and the nearest tile first)
     builds = 0; const bool choose = w.roam && maxBuilds && !piece; int ci = -1, cj = 0; double cd = 1e30;
     // How far a tile is from the track, measured once, as that does not change: whether it is drawn at all, and on what account (Tile::reach)
     auto measure = [&](Tile& t, int ti, int tj, double cx, double cz) {
         double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
         const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-        const int fc = far_city_at(ti, tj); t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
+        int fc = far_city_at(ti, tj); if ((fc >> FAR_OTHER & 1) && dt > FAR_CITY[FAR_OTHER]->off) fc ^= 3 << FAR_OTHER; t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
     };
     for (int tj = 0; tj < w.ntz; tj++)
         for (int ti = 0; ti < w.ntx; ti++) {

@@ -19,8 +19,8 @@ enum { LINE_MAIN, LINE_EVANSTON, LINE_RAVENSWOOD, LINE_COUNT };
 // crossings, street bridges) are whole: made for the line from end to end by the same tools, its main-line part included.
 struct CtaPath; struct TtStop; struct TtTrain;
 // Which rows of a scene are seen far off from another line (tools/line_views.py): of its buildings, its streets and its trees each how many there were when that was worked out (another count now: another scene,
-// and none is shown), the row the bits begin at, how many bytes of them, and the bits, one to a row. seen, about: from where on the line they are seen (far_city.h, FarCity)
-struct LineView { int n[3], first[3], bytes[3]; const unsigned char* show[3]; double seen, about; };
+// and none is shown), the row the bits begin at, how many bytes of them, and the bits, one to a row. seen, about, off: from where on the line they are seen, and how far off by a train (far_city.h, FarCity)
+struct LineView { int n[3], first[3], bytes[3]; const unsigned char* show[3]; double seen, about, off; };
 struct LineData {
     const char* name;
     double s0;                              // where it leaves the main line (a section boundary)
