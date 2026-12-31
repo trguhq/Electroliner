@@ -1,3 +1,10 @@
+# Ngày 31 tháng 12 năm 2026
+
+* chụp màn hình
+* bổ sung thêm các khu vực nhìn thấy ở xa
+* công viên giải trí Riverside ở xa
+* chuyến tàu tuyến Ravenswood có thể lái
+
 # Ngày 30 tháng 12 năm 2026
 
 Từ phiên bản 0.3.44:

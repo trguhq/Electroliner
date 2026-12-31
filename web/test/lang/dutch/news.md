@@ -1,3 +1,10 @@
+# 31 december 2026
+
+* schermafbeelding
+* meer gebieden die in de verte zichtbaar zijn ingevuld
+* pretpark Riverside in de verte
+* speelbare dienst op de Ravenswood-lijn
+
 # 30 december 2026
 
 Vanaf versie 0.3.44:

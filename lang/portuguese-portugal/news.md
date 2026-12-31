@@ -1,6 +1,9 @@
 # 31 de dezembro de 2026
 
 * captura de ecrã
+* mais zonas visíveis ao longe preenchidas
+* parque de diversões Riverside ao longe
+* serviço jogável na linha Ravenswood; as linhas Evanston e Ravenswood ainda não estão aperfeiçoadas; estamos a testar os limites do motor de jogo
 
 # 30 de dezembro de 2026
 

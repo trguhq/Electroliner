@@ -1432,6 +1432,22 @@ void traffic_streets(Traffic& T, const World& w) {
             }
         }
         tracks_beside(rd, *t, p);
+        // The level crossings of another line that is seen from here (sim.h, OtherCross), on the streets about it that the free camera has: each as one of ours, its arms measured along the street from where that crosses between the two tracks
+        OtherCross O; for (int j = 0; w.roam && p.ncross < 6 && sim_other_crossing(j, O); j++) {
+            if (O.at.x < p.x0 - 20 || O.at.x > p.x1 + 20 || O.at.z < p.z0 - 20 || O.at.z > p.z1 + 20) continue;
+            double d = -1; auto lat = [&](int k) { return (q[k * 3] - O.at.x) * O.across.x + (q[k * 3 + 1] - O.at.z) * O.across.z; }; auto on = [&](int k) { return (q[k * 3] - O.at.x) * O.along.x + (q[k * 3 + 1] - O.at.z) * O.along.z; };
+            for (int k = 0; k + 1 < p.n && d < 0; k++) { const double a = lat(k), b = lat(k + 1); if (a * b > 0 || a == b) continue; const double u = a / (a - b); if (m_abs(on(k) + (on(k + 1) - on(k)) * u) < 15) d = t->cum[p.first + k] + (t->cum[p.first + k + 1] - t->cum[p.first + k]) * u; }
+            if (d < 0) continue;
+            const int n = p.ncross++; p.crossD[n] = d; p.crossI[n] = O.index; p.crossG[n] = -1; p.gate[n][0] = p.gate[n][1] = 11;
+            for (int k2 = 0; k2 < 2; k2++) {
+                const V3 mid = O.gate[k2].o + O.gate[k2].x * (O.len[k2] * 0.5); double gb = 15 * 15, gd = -1;
+                for (int k = 0; k + 1 < p.n; k++) {
+                    const double ax = q[k * 3], az = q[k * 3 + 1], dx = q[k * 3 + 3] - ax, dz = q[k * 3 + 4] - az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((mid.x - ax) * dx + (mid.z - az) * dz) / l2, 0.0, 1.0) : 0, ex = ax + dx * u - mid.x, ez = az + dz * u - mid.z;
+                    if (ex * ex + ez * ez < gb) { gb = ex * ex + ez * ez; gd = t->cum[p.first + k] + (t->cum[p.first + k + 1] - t->cum[p.first + k]) * u; }
+                }
+                if (gd >= 0) p.gate[n][gd < d ? 0 : 1] = (float)m_clamp(m_abs(d - gd), 5.0, 60.0);
+            }
+        }
         // its controls
         p.ctl0 = streets[i].c0; p.nctl = streets[i].nc;
         double spacing = p.kind <= 0 ? 45 : p.kind == 1 ? 65 : p.kind == 2 ? 100 : 150;

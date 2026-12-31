@@ -1,6 +1,9 @@
 # 31. desember 2026
 
 * skjámynd
+* fyllt upp í fleiri svæði sem sjást í fjarska
+* skemmtigarðurinn Riverside í fjarska
+* spilanlegar lestarferðir á Ravenswood-línunni; Evanston- og Ravenswood-línurnar eru enn ófágaðar; verið er að prófa þolmörk leikjavélarinnar
 
 # 30. desember 2026
 
