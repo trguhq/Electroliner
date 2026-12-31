@@ -231,7 +231,7 @@ void sim_stop_area(int i);                  // mark the stop at this place in th
 // The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the
 // simulator starts at; after it, everything built to the old level is let go and built again to the new one at once.
 void sim_quality(int level);
-const int SIM_DRAW_PARTS = 13; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
+const int SIM_DRAW_PARTS = 14; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
 int sim_mesh_count();                       // the meshes held that come and go as the train moves (the world's, and the landmarks' near forms where they are not all held), for leak checks
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);

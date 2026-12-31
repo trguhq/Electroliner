@@ -3155,7 +3155,7 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
 // a run of a mesh's triangles: `count` indices from `first` among its opaque ones, or among its see-through ones
 // (the tools' measure, tools/shot.cpp VIEWCOST_PARTS: the draws and triangles of the last frame by what was drawn)
 int SIM_DRAW_PART = 0; long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS];
-const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards", "smoke"};
+const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS] = {"sky and far skyline", "landmarks", "far ground", "stations", "gates, signals, boards, street signals", "road vehicles", "sections", "the player's train", "other trains", "glass and decals", "glows and lamplight", "the car's inside, name boards", "smoke", "the city beyond the bends"};
 // Can any of a mesh, standing at p, be in the picture: not all of the box it lies in behind the eye or off one side of the view? False only when none of it can be, so nothing that would show is
 // left out by it. (Until 0.3.4 whatever was loaded was drawn, the two kilometres behind the train with it: coming out of Milwaukee that was most of the city, every frame.)
 bool SIM_DRAW_ALL = false;                                       // (for the tools: as it was until then)
@@ -3919,6 +3919,18 @@ void sim_draw(int w, int h) {
         const Tile& tl = g->world.tiles[i];
         if (tl.loaded) draw(v, tl.mesh, Placement{tl.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
+    // the city beyond the two bends of the 'L' (far_city.h): whole, but for a quarter of a tile that the free camera is near and that is modelled in full (world_eye)
+    SIM_DRAW_PART = 13;
+    for (int i = 0; i < g->world.nfar; i++) {
+        const FarPart& c = g->world.far[i]; if (!c.loaded) continue;
+        const Placement p = {c.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; int run0 = -1, run1 = 0;
+        for (int k = 0; k <= 5; k++) {
+            const bool close = k < 4 && c.close[k].id;
+            if (k < 5 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
+            if (run0 >= 0) draw_run(v, c.mesh, p, false, 0, run0, run1 - run0);
+            run0 = -1; if (close) draw(v, c.close[k], p, false);
+        }
+    }
     SIM_DRAW_PART = 3;
     draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear);       // the stations the eye can see (world.h)
     const double EV_NEAR = Q.evNear;      // the Evanston line's station buildings: whole, with their rooms seen through the glass, within this (1200 m at Ultra)
@@ -4089,6 +4101,8 @@ void sim_draw(int w, int h) {
             if (s.wide.nBlend && n < 120) items[n++] = {&s.wide, p, length(mid - eye) + 1e4 - 0.02};
         }
     }
+    for (int i = 0; i < g->world.nfar; i++) for (const Mesh& m : g->world.far[i].close)      // (the shops' glass in what of the city beyond the bends is modelled in full)
+        if (m.nBlend && n < 120) items[n++] = {&m, Placement{g->world.far[i].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, length(g->world.far[i].anchor - eye) + 1e4};
     crops();
     SIM_DRAW_PART = 7;
     static Placement coachP[NSL_MAX_CARS]; static int coachT[NSL_MAX_CARS];

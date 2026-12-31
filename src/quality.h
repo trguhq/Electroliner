@@ -16,6 +16,7 @@ struct Quality {
     // be told at that distance: see the lean* values below. It is built again in full as the train comes within fullAhead.
     double fullAhead, fullBehind;
     double farRadius, farReach;         // the tiles of ground beyond the strip: how far from the train, how far from the track
+    double farCity;                     // the city beyond the two bends of the 'L' (far_city.h), and the ground under it: its tiles, as far as this from the train
     // The landmarks' near forms (and the rooms of those seen into): true, all made when the line is set up and held, as
     // before; false, each made as the eye comes within landmarkMake of where its near form is wanted, and let go
     // landmarkDrop beyond it (their far forms are always held).
