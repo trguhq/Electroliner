@@ -3,6 +3,7 @@
 * snímek obrazovky
 * doplněny další oblasti viditelné v dálce
 * zábavní park Riverside v dálce
+* hratelný provoz na lince Ravenswood
 
 # 30. prosince 2026
 

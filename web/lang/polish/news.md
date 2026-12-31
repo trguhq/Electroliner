@@ -3,6 +3,7 @@
 * zrzut ekranu
 * uzupełniono kolejne obszary widoczne w oddali
 * park rozrywki Riverside w oddali
+* grywalne kursy na linii Ravenswood
 
 # 30 grudnia 2026
 

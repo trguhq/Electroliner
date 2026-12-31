@@ -3,6 +3,7 @@
 * képernyőkép
 * további, a távolban látható területek kitöltve
 * a Riverside vidámpark a távolban
+* játszható járatok a Ravenswood vonalon
 
 # 2026. december 30.
 
