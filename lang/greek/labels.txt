@@ -623,3 +623,5 @@ rate.work = σελίδα {page} ms, κάρτα γραφικών {card} ms
 rate.work_page = σελίδα {page} ms, κάρτα γραφικών χωρίς στοιχεία
 # {size} is the picture's width and height.
 rate.drawn = {n} σχεδιάσεις, {m} εκατ. τρίγωνα, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = μνήμη {size}: πρόγραμμα {program}, κάρτα γραφικών {card}

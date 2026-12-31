@@ -623,3 +623,5 @@ rate.work = página {page} ms, tarjeta gráfica {card} ms
 rate.work_page = página {page} ms, tarjeta gráfica sin datos
 # {size} is the picture's width and height.
 rate.drawn = {n} llamadas de dibujo, {m} M de triángulos, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = memoria {size}: programa {program}, tarjeta gráfica {card}

@@ -627,3 +627,5 @@ rate.work = síða {page} ms, grafík {card} ms
 rate.work_page = síða {page} ms, grafík óþekkt
 # {size} is the picture's width and height.
 rate.drawn = {n} teikniköll, {m} millj. þríhyrninga, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = minni {size}: forrit {program}, grafík {card}

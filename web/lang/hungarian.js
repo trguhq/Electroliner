@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} képkocka másodpercenként, a leghosszabb {ms} ms",
   "rate.work": "oldal {page} ms, grafika {card} ms",
   "rate.work_page": "oldal {page} ms, grafika: nincs adat",
-  "rate.drawn": "{n} rajzolás, {m} M háromszög, {size}"
+  "rate.drawn": "{n} rajzolás, {m} M háromszög, {size}",
+  "rate.memory": "memória {size}: program {program}, grafika {card}"
  }
 };

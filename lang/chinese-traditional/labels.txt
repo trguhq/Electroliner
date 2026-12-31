@@ -623,3 +623,5 @@ rate.work = 網頁 {page} ms，顯示卡 {card} ms
 rate.work_page = 網頁 {page} ms，顯示卡不明
 # {size} is the picture's width and height.
 rate.drawn = 繪製 {n} 次，{m} M 個三角形，{size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = 記憶體 {size}：程式 {program}，顯示卡 {card}

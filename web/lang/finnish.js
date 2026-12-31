@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} kuvaa sekunnissa, pisin {ms} ms",
   "rate.work": "sivu {page} ms, näytönohjain {card} ms",
   "rate.work_page": "sivu {page} ms, näytönohjain: ei tietoa",
-  "rate.drawn": "{n} piirtokutsua, {m} milj. kolmiota, {size}"
+  "rate.drawn": "{n} piirtokutsua, {m} milj. kolmiota, {size}",
+  "rate.memory": "muisti {size}: ohjelma {program}, näytönohjain {card}"
  }
 };

@@ -346,7 +346,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   toSim('el_traffic', traffic, true);
   // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
   // graphics card. The browser's own overhead comes on top, and no browser will say how much memory is free.
-  const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes;
+  const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes, megabytes = (b) => T('unit.megabytes', { n: Math.round(b / 1048576) });
   const fetchSim = async () => {                        // the program's bytes, the loading screen's bar following them
     const res = await fetch('electroliner.wasm' + VQ);
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1211,7 +1211,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   const qualityWaits = () => !!(wasm && wasm.el_quality) && dlg.open === 'settings' && quality !== qualityAtOpen;
   const showHeld = (text) => {           // the dim line under the slider: what is held now (nothing to say until there is a simulator)
     const o = $('settings').querySelector('.qnow'); if (!o) return;
-    o.textContent = text || (qualityWaits() ? T('set.quality_waits', { level: QUALITY[quality][0] }) : T('set.held', { size: wasm && memory ? T('unit.megabytes', { n: Math.round(heldBytes() / 1048576) }) : '\u2013' }));
+    o.textContent = text || (qualityWaits() ? T('set.quality_waits', { level: QUALITY[quality][0] }) : T('set.held', { size: wasm && memory ? megabytes(heldBytes()) : '\u2013' }));
   };
   const showQuality = (q) => {
     const o = $('settings').querySelector('.qual'); if (!o) return;
@@ -2045,7 +2045,7 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
   setInterval(() => { if (!frames || away) { framesSeen = frames; idle = 0; return; } idle = frames === framesSeen ? idle + 1 : 0; framesSeen = frames; if (idle >= 2) goneSet('stall', true); }, 1000);
   // ---- The frame rate (the ` key, or ?fps in the page's address; not in Settings) ----
   // For finding out what a slow picture comes from: the frames in the last second and the longest of them, what the page itself took for a frame and what the graphics card took (where the browser
-  // will say), how much was drawn, at what size, and by what. Nothing of it is reckoned while it is not shown, and nothing leaves the page.
+  // will say), how much was drawn, at what size, the memory held (heldBytes, as Settings gives it, and its two parts), and by what. Nothing of it is reckoned while it is not shown, and nothing leaves the page.
   const rate = { on: /[?&]fps\b/.test(location.search), el: null, gaps: [], page: [], card: [], ask: [], shown: 0, ext: undefined, name: '' };
   addEventListener('keydown', (e) => { if (e.code === 'Backquote' && !e.repeat && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) { rate.on = !rate.on; if (rate.el) rate.el.style.display = rate.on ? '' : 'none'; rate.gaps = []; rate.page = []; rate.card = []; } });
   const rateBegin = () => {
@@ -2061,7 +2061,8 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
     rate.gaps.push(now - then); rate.page.push(performance.now() - t0); if (now - rate.shown < 1000) return; rate.shown = now;
     const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), n = (x) => num(x, 1), page = n(mean(rate.page));
     rate.el.textContent = T('rate.frames', { n: n(1000 / mean(rate.gaps)), ms: n(Math.max(...rate.gaps)) }) + '\n' + (rate.card.length ? T('rate.work', { page, card: n(mean(rate.card)) }) : T('rate.work_page', { page })) + '\n'
-      + T('rate.drawn', { n: stats.draws, m: num(stats.tris / 1e6, 2), size: canvas.width + ' x ' + canvas.height }) + '\n' + rate.name;
+      + T('rate.drawn', { n: stats.draws, m: num(stats.tris / 1e6, 2), size: canvas.width + ' x ' + canvas.height }) + '\n'
+      + T('rate.memory', { size: megabytes(heldBytes()), program: Math.round((heldBytes() - stats.meshBytes) / 1048576), card: Math.round(stats.meshBytes / 1048576) }) + '\n' + rate.name;
     rate.gaps = []; rate.page = []; rate.card = [];
   };
   const frame = (now) => {

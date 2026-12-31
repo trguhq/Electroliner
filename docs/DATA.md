@@ -16301,3 +16301,8 @@ The owner, flying over the new city by the Ravenswood on the test page: "I think
 - **Sources:** the ordinances' dates and limits, street by street (http://www.chicagorailfan.com/elevcnww.html, https://www.chicagorailfan.com/elevate.html); tracks, streets and posted headroom, OpenStreetMap; the county's lidar surface of 2022; the air photograph of 1938-39, Illinois State Geological Survey
   (https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer); the old bridges and the three tracks they carried (https://chi.streetsblog.org/2021/09/13/more-deets-about-the-upn-line-bridge-replacement-project-from-the-recent-meeting,
   https://blockclubchicago.org/2021/09/08/metra-unveiling-plans-to-replace-120-year-old-bridges-in-lakeview/); left-hand running (https://en.wikipedia.org/wiki/Dempster_Street_station_(Chicago_and_North_Western_Railway)).
+
+## The memory held, in the frame-rate box (31 December 2026; after 0.3.50)
+
+The owner: "can you readily make the FPS/stats (`) show memory usage? doesn't have to update every frame, once a second or what?" The box (the ` key; `?fps` in the page's address, for a phone) has a line more, made anew once a second with the rest: what the game holds in all, the figure Settings
+gives (`heldBytes`, `web/electroliner.js`), and its two parts: the program's own memory, which only grows, and the meshes handed to the graphics card and not yet let go. The browser's own share comes on top and is told by no browser.

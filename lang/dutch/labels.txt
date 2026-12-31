@@ -623,3 +623,5 @@ rate.work = pagina {page} ms, grafische kaart {card} ms
 rate.work_page = pagina {page} ms, grafische kaart onbekend
 # {size} is the picture's width and height.
 rate.drawn = {n} tekenopdrachten, {m} mln. driehoeken, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = geheugen {size}: programma {program}, grafische kaart {card}

@@ -348,6 +348,7 @@ window.ElWords = {
   "rate.frames": "{n} rammar á sekúndu, sá lengsti {ms} ms",
   "rate.work": "síða {page} ms, grafík {card} ms",
   "rate.work_page": "síða {page} ms, grafík óþekkt",
-  "rate.drawn": "{n} teikniköll, {m} millj. þríhyrninga, {size}"
+  "rate.drawn": "{n} teikniköll, {m} millj. þríhyrninga, {size}",
+  "rate.memory": "minni {size}: forrit {program}, grafík {card}"
  }
 };

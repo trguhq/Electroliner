@@ -623,3 +623,5 @@ rate.work = trang {page} ms, đồ họa {card} ms
 rate.work_page = trang {page} ms, đồ họa không rõ
 # {size} is the picture's width and height.
 rate.drawn = {n} lượt vẽ, {m} triệu tam giác, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = bộ nhớ {size}: chương trình {program}, đồ họa {card}
