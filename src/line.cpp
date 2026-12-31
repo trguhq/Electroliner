@@ -3,6 +3,7 @@
 #include "world.h"
 #include "cta.h"
 #include "nsl.h"
+#include "far_city.h"
 
 extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
 extern const ScenePlat NSL_PLATS_MAIN[]; extern const int NNSL_PLATS_MAIN;            // src/gen/nsl_courses.cpp
@@ -206,6 +207,36 @@ static void join_courses(const LineData& L) {
     CTA_PATHS = COURSES; CTA_NPATHS = n;
 }
 
+// The city about another line, as far as it is seen from this one (far_city.h): an area of the far city made of the other line's own scene, which it goes on pointing into. The rows that are seen (LineView) are put in
+// order by the tiles of the wide ground, the buildings by the quarters of a tile. Four bytes a row and some fifty a tile, in hand until another line is chosen.
+static FarCity OTHER;
+bool OTHER_CITY = true;      // (for the tools: tools/shot.cpp, OTHERCITY=0)
+static const FarCity* other_city(const SceneData& sc, const LineView& V) {
+    if (!OTHER_CITY || sc.bldSec[sc.nsec] != V.n[0] || sc.roadSec[sc.nsec] != V.n[1] || sc.treeSec[sc.nsec] != V.n[2]) return nullptr;
+    const RouteData& rd = line_route(); const double side = TILE_CELLS * rd.gstep;
+    auto each = [&](int k, auto f) {      // the rows seen of the buildings (0), the streets, the trees: which row, and the tile and its quarter that the middle lies in
+        for (int b = 0; b < V.bytes[k] * 8; b++) {
+            if (!(V.show[k][b >> 3] >> (b & 7) & 1)) continue;
+            const int i = V.first[k] + b; double x = 0, z = 0;
+            if (k == 2) { x = sc.trees[i].x; z = sc.trees[i].z; }
+            else { const int n = k ? sc.roads[i].n : sc.blds[i].n; const float* q = k ? sc.rpts + sc.roads[i].first * 2 : sc.bpts + sc.blds[i].first * 2; for (int p = 0; p < n; p++) { x += q[p * 2] / n; z += q[p * 2 + 1] / n; } }
+            const double u = (x - rd.gx0) / side, v = (z - rd.gz0) / side; const int ti = (int)m_floor(u), tj = (int)m_floor(v); f(i, ti, tj, (u - ti >= 0.5 ? 1 : 0) + (v - tj >= 0.5 ? 2 : 0));
+        }
+    };
+    int i0 = 1 << 30, j0 = 1 << 30, i1 = -1, j1 = -1, all[3] = {0, 0, 0};
+    for (int k = 0; k < 3; k++) each(k, [&](int, int ti, int tj, int) { if (ti < i0) i0 = ti; if (ti > i1) i1 = ti; if (tj < j0) j0 = tj; if (tj > j1) j1 = tj; all[k]++; });
+    if (i1 < i0) return nullptr;
+    // how many of each lie in every tile of the rectangle about them; the tiles that have any; and each row in its place
+    const int W = i1 - i0 + 1, N = W * (j1 - j0 + 1); struct Count { int n[6], at[6]; }; Count* c = (Count*)el_alloc(sizeof(Count) * (usize)N); memset((void*)c, 0, sizeof(Count) * (usize)N);
+    for (int k = 0; k < 3; k++) each(k, [&](int, int ti, int tj, int q) { c[(tj - j0) * W + ti - i0].n[k ? 3 + k : q]++; });
+    int cells = 0, at[3] = {0, 0, 0}; for (int t = 0; t < N; t++) { bool any = false; for (int k = 0; k < 6; k++) { int& a = at[k < 4 ? 0 : k - 3]; c[t].at[k] = a; a += c[t].n[k]; any = any || c[t].n[k]; } cells += any; }
+    FarCell* C = grab<FarCell>(cells); int* ix[3]; for (int k = 0; k < 3; k++) ix[k] = grab<int>(all[k]);
+    int m = 0; for (int t = 0; t < N; t++) { const Count& q = c[t]; if (q.n[0] + q.n[1] + q.n[2] + q.n[3] + q.n[4] + q.n[5]) C[m++] = FarCell{i0 + t % W, j0 + t / W, q.at[0], {q.n[0], q.n[1], q.n[2], q.n[3]}, q.at[4], q.n[4], q.at[5], q.n[5]}; }
+    for (int k = 0; k < 3; k++) each(k, [&](int i, int ti, int tj, int q) { ix[k][c[(tj - j0) * W + ti - i0].at[k ? 3 + k : q]++] = i; });
+    el_free(c);
+    OTHER = FarCity{cells, C, sc.blds, sc.bpts, sc.roads, sc.rpts, sc.trees, {0, 0, 0, 0, 0, nullptr, nullptr, false}, V.seen, V.about, true, false, ix[0], ix[1], ix[2]}; return &OTHER;
+}
+
 void line_use(int id) {
     for (int i = 0; i < NOWNED; i++) el_free(OWNED[i]);
     NOWNED = 0; CUR = nullptr;
@@ -216,8 +247,8 @@ void line_use(int id) {
     TT_STOPS = TT_STOPS_MAIN; TT_TRAINS = TT_TRAINS_MAIN; TT_NTRAINS = TT_NTRAINS_MAIN;
     if (id == LINE_EVANSTON) CUR = &line_evanston;
     if (id == LINE_RAVENSWOOD) CUR = &line_ravenswood;
-    LINE_GROUND = ROUTE_HOWARD + 150;
-    if (!CUR) { LINE = LINE_MAIN; return; }
+    LINE_GROUND = ROUTE_HOWARD + 150; FAR_CITY[FAR_OTHER] = nullptr;
+    if (!CUR) { LINE = LINE_MAIN; FAR_CITY[FAR_OTHER] = other_city(*line_ravenswood.sc, *line_ravenswood.toMain); return; }
     if (CUR->s0 < ROUTE_HOWARD - 1000) {           // a line that leaves the 'L' well short of Howard: from the end of the structure it leaves it on
         LINE_GROUND = CUR->s0;
         for (int i = 0; i < CUR->rd->nspans; i++) if (CUR->rd->spans[i].s0 <= LINE_GROUND + 50) LINE_GROUND = m_max(LINE_GROUND, CUR->rd->spans[i].s1);
@@ -226,6 +257,7 @@ void line_use(int id) {
     BRANCH_SEC = CUR->railSec;                     // (the side tracks are the world's, one list: this line's sections for them)
     if (CUR->rails) join_rails(*CUR);
     if (CUR->course) join_courses(*CUR);
+    FAR_CITY[FAR_OTHER] = CUR->ofMain ? other_city(scene_howard_dempster, *CUR->ofMain) : other_city(*line_ravenswood.sc, *line_ravenswood.toMain);
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
     if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }      // (none of its own: the main line's, by which they pass it: line_parted)
 }

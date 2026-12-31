@@ -18,6 +18,9 @@ enum { LINE_MAIN, LINE_EVANSTON, LINE_RAVENSWOOD, LINE_COUNT };
 // Its other lists (streets for traffic, junctions, areas, high-tension towers, substations, stations, signals, grade
 // crossings, street bridges) are whole: made for the line from end to end by the same tools, its main-line part included.
 struct CtaPath; struct TtStop; struct TtTrain;
+// Which rows of a scene are seen far off from another line (tools/line_views.py): of its buildings, its streets and its trees each how many there were when that was worked out (another count now: another scene,
+// and none is shown), the row the bits begin at, how many bytes of them, and the bits, one to a row. seen, about: from where on the line they are seen (far_city.h, FarCity)
+struct LineView { int n[3], first[3], bytes[3]; const unsigned char* show[3]; double seen, about; };
 struct LineData {
     const char* name;
     double s0;                              // where it leaves the main line (a section boundary)
@@ -39,6 +42,7 @@ struct LineData {
     const char* course = nullptr;                   // the CTA's own service on it: the courses of the computer's trains (src/gen/cta_paths.cpp) whose names begin so turn off onto it, and run on over it to its end; null: none
     int carsRush = 0, carsOther = 0;                // how many cars that service's trains have in the rush hours and at other times (0: as elsewhere, by the hour)
     double slim0 = 0, slim1 = 0;                    // from where to where a building stands close against its steel structure on the side of the second track: nothing of it reaches farther than 1.9 m from that track's middle there
+    const LineView *ofMain = nullptr, *toMain = nullptr;      // of the main line's scene what is seen far off from this one, and of its own what is from the main line and those that run on it past there (null: nothing)
 };
 extern const LineData line_evanston, line_ravenswood;
 

@@ -264,7 +264,7 @@ int subway_node(const RouteData& rd, double x, double z, int stored) {
     return c < stored ? c : stored;
 }
 
-const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_BENDS, &LAKEFRONT};
+const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_BENDS, &LAKEFRONT, nullptr};
 bool far_ground_at(double x, double z, double& level, bool over) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || c->ground.nx < 2 || (over && !c->ground.over)) continue;

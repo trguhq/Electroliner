@@ -66,7 +66,7 @@ const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp
 double world_lamplight_from(const Section& s, V3 eye, int which = 0);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none); which: 0 lights, 1 lights2
 extern bool WORLD_SPLIT_TEST, WORLD_NO_BUILD; extern int WORLD_FORCE_FORM;
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
-struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn, 3 and on too far but for the city of FAR_CITY[reach - 3] (far_city.h), which stands on it
+struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn, 3 and on too far but for the areas of the far city (far_city.h) that stand on it: reach - 2 has a bit for each, FAR_CITY's order
 // One tile of the city beyond the line's reach (far_city.h: at the two bends of the 'L', by the lake), the cell that far_ref gives: a mesh of its own, the buildings of its four quarters each a run of the triangles (first, count) with the box
 // that holds it (lo, hi: from the anchor), and after them its streets and trees. Where the eye roams (World::roam) a quarter it has come near is modelled in full (close) and drawn in place of its run, as
 // the sections' bands are.

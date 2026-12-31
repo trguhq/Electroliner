@@ -533,6 +533,7 @@ int main(int argc, char** argv) {
       if (getenv("KITCLEAR")) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) { double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; if (skyline_in_kit(p[i * 2], p[i * 2 + 1]) >= 0) return true; }
           for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
           return skyline_in_kit(x, z) >= 0; }; }
+    { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
     { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { FAR_CITY[1] = nullptr; FAR_LAKE_UP = -4.0; } }
     { extern bool FAR_LAND_DRAWN; if (getenv("FARLAND")) FAR_LAND_DRAWN = atoi(getenv("FARLAND")) != 0; }      // 0: without the band of far land before the lake (src/sim.cpp), as up to 0.3.48
     { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);      // (a building of the scene that stands where one of the lakefront's does is left out, as the scene builder does from its next run on: tools/lakefront.py, over)
