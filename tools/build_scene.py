@@ -1026,7 +1026,7 @@ for w in list(ways.values()) + _ghosts:
         if flags == 2 and not ghost: pieces = [q_ for p_ in pieces for q_ in off_upper(p_, t.get('name') or hw, t.get('tunnel') == 'covered', width)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
-        if (pd[0] > road_reach(ps[0]) + 100 or off_ground(p.mean(0))[0]) and not in_strip(p).any() and not in_open(p).any(): continue
+        if (pd[0] > road_reach(ps[0]) + 100 or off_ground(_dense(p)).all()) and not in_strip(p).any() and not in_open(p).any(): continue
         if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
         if ghost: _road_was.append((p, width, kind, flags, t.get('name'))); continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
