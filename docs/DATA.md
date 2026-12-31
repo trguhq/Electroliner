@@ -3298,7 +3298,7 @@ that nothing south of the junction is held twice. The tables of the main line an
 - **Power**: third rail throughout.
 
 **The scene about it** (`LINE=ravenswood tools/build_scene.py`; "The city along the Ravenswood", below, has the data). What is this line's own in the builder: the ground its stations need is taken from their record (the platforms from end to end, the stairs 6.4 m out, the houses); the yard at Kimball is a yard of 1950, cinders with nothing of
-today's on it, and the inspection shop stands there (from the record); nothing lies beyond the outline of its ground; beyond 520 m from the track no garage, no shed, nothing under 55 m2 and no parking lot, and two trees of five; no grave markers beyond the strip.
+today's on it, and the inspection shop stands there (from the record); nothing lies beyond the outline of its ground; beyond 520 m from the track no garage, no shed, nothing under 55 m2 and no parking lot (until 0.3.49 two trees of five there, now all of them); no grave markers beyond the strip.
 
 **What each line sees of the other's city.** From the main line one looks over to the houses about the Ravenswood and the other way round, and neither has the other's scene in use. The last area of the far city (`src/far_city.h`, `FAR_OTHER`) is made when a line is chosen (`other_city`, `src/line.cpp`) out of the other line's own tables: the rows that
 are seen, put in order by the tiles of the wide ground, four bytes a row. Which rows, `tools/line_views.py` works out from the two finished scenes, a bit a row (`src/gen/views_ravenswood.cpp`): **run it after every build of either scene** (if the counts do not fit, nothing is shown). None that the line's own scene has, by outline and by street. A train has the tiles
@@ -16213,7 +16213,35 @@ to the yellow, so we can add buildings later if it needs it".
   ground has the great plain's own colour, so that no tile's edge shows against it.
 - **Edges of all far ground**: a piece of street that only began in it stayed with the main line's scene until 0.3.50 and lay there by itself, 32 of them; they are cut at the edge now, and a piece or a group of pieces that comes within 15 m of no other street and is shorter than 300 m is left out (`tools/far_city.py`, `at_limit`,
   `stubs`).
+- **Close by, for the free camera** (`far_yard`, `world_eye`, `src/world.cpp`; the owner, flying over it on the test page: "only low res trees are drawn here"). Within 200 m of the eye a far tile's houses were modelled in full, but its trees were bare crowns, two of five, and its streets two flat
+  strips. Now all that lies between the houses comes in full with them, in every far area: each tree with trunk and limbs, bare in winter, and all of them; the streets with verge, banks and walks, laid by the functions that lay them beside a line (`road_ribbon`, `street_banks`, `walk_ribbon`) and clear of one another where
+  they meet; the lamps (`far_lamp_spots`: spacing and rule as beside a line), with halo and lamplight after dark; the garages. A quarter of a tile (200 m square) at a time, its houses and its ground apart, the nearest first, one a frame; the far form of the same is then not drawn. From farther off a lamp is a small light by
+  itself after dark, in the free camera's world only. The tables hold every tree, and `tools/line_views.py` marks every row: what is left out from afar the program leaves out (`far_tree_shown`, `far_house_shown`). No car stands at a kerb there, as none does beside a line. Flown over at 40 m/s: 51 such parts in 1,900 m,
+  2.7 ms each, the longest 12.5 ms (0.3.49: 30 of 3.1 ms, the longest 14.0).
+- **Which scene has a street.** In 0.3.49 the main line's scene had the streets along the Ravenswood as well, 95 km of them in 961 pieces, laid with their walks for every train: `at_limit` (`tools/far_city.py`) kept every piece that was taken for the far ground's sake and lay outside the far table's part of it. They are the Ravenswood
+  scene's alone now and are drawn from it, as its houses are. Where that scene ends, 650 m from its track or at the edge of the ground, fourteen stretches of street, 0.8 km, were in neither (a piece was taken by its middle): it takes every piece that has a part on its ground, and cuts it. What it had twice with the main line's
+  scene or with the far tables along that edge, 21 short ends of streets and a house, is left to those.
+- **Costs** at the highest quality, triangles in the frame from the cab, 0.3.48 and now (with the Ravenswood's railway, the landmarks and all else since): Belmont northbound 3.84 and 4.03 million, southbound 4.23 and 4.23; Addison 3.76 and 3.88, 3.94 and 4.02; Wilson 3.47 and 3.49, 3.84 and 4.04; the two bends 3.83 and 3.29, 2.55
+  and 2.33, 3.87 and 3.98: nowhere a tenth more. At the lowest quality 1.46 and 1.55 at Belmont, the most that it grows anywhere (6 %). The mesh held from 371 to 392 MB at Belmont. The world laid ahead of a train from Belmont to Howard at 60 mph: 15 frames of 11,112 took over 4 ms, two over 8 (7 and none). The free camera
+  25 m over the tracks: Belmont 3.80 and 4.45 million, the second bend 4.20 and 5.33. The Ravenswood driven: 0.8 million (Kimball) to 3.2 (Addison Street) from the cab.
 - **Checked** by dry runs of the scene builder against the work branch: within 520 m of the main line nothing changes. Beyond, across Graceland and St. Boniface, 224 stand-ins and undated outlines are judged by the photograph for the first time and 71 more stand. On the new ground nothing stands in water, none in another building,
   two stand-ins reach more than a metre into a street.
 - **ASSUMED**: that what the photograph has still stood in June 1950; the kind and height of every stand-in. **ESTIMATED**: heights by shadows, to a storey; the traced outlines, to 3 m.
 - **Sources**: as for the city beyond the bends (above), and the Chicago Park District on Gross Park (https://www.chicagoparkdistrict.com/parks-facilities/gross-theodore-park) and Jensen Park (https://www.chicagoparkdistrict.com/parks-facilities/jensen-christ-park).
+
+## The free camera over another line's city: windows, traffic, stars (31 December 2026)
+
+The owner, flying from the North Shore's line out over the Ravenswood on the test page: "i see other problems like only low res trees are drawn here", "the lights dont draw on the buildings until the camera is close", "theres no car
+traffic in free caemra mode out along the new part", and a black star on the evening sky.
+
+- **Windows.** More than 800 m from the line driven the houses of the far city had a pane or two, on the walls turned to that line alone; from any other side the town lay dark round the houses within 200 m of the eye, which are
+  modelled in full. For the free camera they now have all their rows of windows on every wall however far off (`far_buildings`, `src/world.cpp`): 5 to 10 % more triangles in its frame. At the lower render qualities (`backWindows` off)
+  the plainest form stays, with panes on every wall. A train's far city is what it was.
+- **Traffic** (`streets_join`, `src/traffic.cpp`). A scene lists the streets that carry traffic, and the main line's list ended with the main line's own ground. When the free camera is set out, the streets are laid anew: this line's own;
+  of the other line's list (`line_other_scene`) every length of 40 m or more that none of this line's runs along and that is drawn (by this line's scene or the far city's tables: no vehicle drives where there is no street); and the main
+  streets of the far city's own tables, which no list has, strung together from their pieces. A street that runs from one list on into the next is one street, and nobody appears or vanishes at the seam. Signals and signs come with
+  the other scene's streets; where two main streets of the far city's own cross, a signal [ASSUMED]. The corners' signals that no section of the line has are drawn by `sim_draw`. Within 800 m of six places along the Ravenswood there
+  were no vehicles at all; there are 110 to 250 now on a weekday at four, as on that line's own world, 134 at Lincoln Avenue and Diversey (15 before), 100 by the lake. Laid anew in half a second, once, as the camera is set out and
+  once as it is put away; a train's traffic is what it was, vehicle for vehicle. Tested by `test_traffic_beyond`.
+- **Stars.** A star just coming out at dusk was drawn in its own faint colour, darker than the sky it stood in: a black spot. Its light is now added to the sky's in that place (`build_sky`, `src/sim.cpp`). Tested by `test dusk`: of 12,062
+  faces of stars and planets between half past seven and eleven on a June evening none is darker than the sky about it; 664 were.

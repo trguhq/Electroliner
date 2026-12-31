@@ -7559,6 +7559,114 @@ static double bank_out(const RouteData& rd, int idx, double x, double z, double 
     }
     return BANK_MOST;
 }
+// ---- The bridges of the Chicago & North Western's bank over the streets (cnw_bank.h) ----
+// One bridge for all the tracks abreast: a shallow steel floor, 0.8 to 1.05 m from the rail to its underside as the posted headroom leaves it, between two plate girders at its edges, on rows of steel columns at the
+// kerbs; and at each end an abutment of masonry along the street, with a pier under each girder's end and a wing that holds the bank's slope, square to the tracks. The abutments' places are the map's, the form of
+// floor and columns is the usual one of the City's track elevation [ASSUMED: no photograph of one from below is in hand; the wings and the dark floor are on the photograph of 1938-39]. Over the river it stands on two piers.
+// It is drawn once, with the piece of the westernmost track that passes its middle, wherever that is drawn: in a section, in a square of another line's railway, and from far off (`plain`).
+static const BankSpan* bank_span(const SceneRail& p, const SceneRail& q) {      // the bridge that this piece of track draws, or none
+    for (int i = 0; i < NCNW_SPANS; i++) {
+        const BankSpan& S = CNW_SPANS[i]; if (m_abs(S.lz - p.z) > 12 || m_abs(S.lx - p.x) > 12) continue;
+        const double dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz, u = ((S.lx - p.x) * dx + (S.lz - p.z) * dz) / m_max(l2, 1e-6), off = m_abs((S.lx - p.x) * dz - (S.lz - p.z) * dx) / m_sqrt(m_max(l2, 1e-6));
+        if (u >= 0 && u < 1 && off < 1.5) return &S;
+    }
+    return nullptr;
+}
+static void bank_bridge(MeshBuilder& mb, const World& world, const BankSpan& S, int idx, V3 anchor, bool plain) {
+    const RouteData& rd = *world.route;
+    const V3 up = {0, 1, 0}, t = {S.tx, 0, S.tz}, r = {S.tz, 0, -S.tx}, C = V3{S.x, S.rail, S.z} - anchor;      // t south along the tracks, r east across them
+    const Col steel = snowed(rgb(0.20, 0.205, 0.21), 0.15), lit = scale(steel, 1.35), under = rgb(0.165, 0.165, 0.17), stone = snowed(rgb(0.60, 0.585, 0.54), 0.2), cap = snowed(rgb(0.68, 0.665, 0.62), 0.3);
+    const double EDGE = 2.32, dk = -RAIL_H - TIE_H - 0.03, SEAT = 0.7, w = S.west - EDGE, e = S.east + EDGE;
+    auto P = [&](double lat, double along, double y) { return C + r * lat + t * along + up * (S.rise * along + y); };
+    auto face = [&](int k, double lat) { return k ? S.f1 + S.g1 * lat : S.f0 + S.g0 * lat; };
+    auto low = [&](double lat, double along) { const V3 q = P(lat, along, 0) + anchor; return stand_from(rd, q.x, q.z, idx) - S.rail - S.rise * along; };      // the ground there, from the rails down
+    const double road = S.road - S.rail; const bool wet = S.road < 177.0;
+    // the floor, and the girders at its edges
+    auto deck = [&](double y, Col c, V3 n) { face4(mb, P(w, face(0, w) - SEAT, y), P(e, face(0, e) - SEAT, y), P(e, face(1, e) + SEAT, y), P(w, face(1, w) + SEAT, y), n, c); };
+    deck(dk, steel, up); deck(-S.under, under, up * -1.0);
+    const double gt = 0.32, gb = -S.under - 0.10;
+    for (int sd = 0; sd < 2; sd++) {
+        const double l = sd ? e : w, a = face(0, l) - (plain ? 0 : SEAT), b = face(1, l) + (plain ? 0 : SEAT), sg = sd ? 1 : -1; const V3 out = r * sg;
+        if (plain) { face4(mb, P(l, a, gb), P(l, b, gb), P(l, b, gt), P(l, a, gt), out, steel); face4(mb, P(l, a, gb), P(l, b, gb), P(l, b, gt), P(l, a, gt), out * -1.0, steel); continue; }
+        auto slab = [&](double y0, double y1, double h) {      // a flange: its top and underside, its two edges
+            face4(mb, P(l - h, a, y1), P(l + h, a, y1), P(l + h, b, y1), P(l - h, b, y1), up, lit); face4(mb, P(l - h, a, y0), P(l + h, a, y0), P(l + h, b, y0), P(l - h, b, y0), up * -1.0, under);
+            for (int q = -1; q <= 1; q += 2) face4(mb, P(l + h * q, a, y0), P(l + h * q, b, y0), P(l + h * q, b, y1), P(l + h * q, a, y1), r * (double)q, steel);
+        };
+        slab(gt - 0.05, gt, 0.17); slab(gb, gb + 0.05, 0.17);
+        for (int q = -1; q <= 1; q += 2) face4(mb, P(l + 0.03 * q, a, gb + 0.05), P(l + 0.03 * q, b, gb + 0.05), P(l + 0.03 * q, b, gt - 0.05), P(l + 0.03 * q, a, gt - 0.05), r * (double)q, steel);
+        const int n = (int)((b - a) / 1.5) + 1;                 // its stiffeners, on the outer face (the inner one is seen from the tracks alone)
+        for (int k = 0; k <= n; k++) {
+            const double s = a + 0.1 + (b - a - 0.2) * k / n, x0 = l + 0.03 * sg, x1 = l + 0.15 * sg;
+            face4(mb, P(x1, s - 0.05, gb + 0.05), P(x1, s + 0.05, gb + 0.05), P(x1, s + 0.05, gt - 0.05), P(x1, s - 0.05, gt - 0.05), out, lit);
+            for (int q = -1; q <= 1; q += 2) face4(mb, P(x0, s + 0.05 * q, gb + 0.05), P(x1, s + 0.05 * q, gb + 0.05), P(x1, s + 0.05 * q, gt - 0.05), P(x0, s + 0.05 * q, gt - 0.05), t * (double)q, steel);
+        }
+    }
+    if (!plain) {                                               // the floor's beams, seen from the street: from girder to girder, on the slant where the street is
+        const double A = m_max(face(0, w), face(0, e)), B = m_min(face(1, w), face(1, e)); const int n = m_abs(S.g0 - S.g1) < 0.05 ? (int)((S.f1 - S.f0) / 1.4) : (int)((B - A) / 1.4);
+        for (int k = 1; k < n; k++) {
+            auto at = [&](double lat, double d) { return m_abs(S.g0 - S.g1) < 0.05 ? S.f0 + (S.f1 - S.f0) * k / n + S.g0 * lat + d : A + (B - A) * k / n + d; };
+            const double y0 = -S.under - 0.09, y1 = -S.under; face4(mb, P(w, at(w, -0.13), y0), P(e, at(e, -0.13), y0), P(e, at(e, 0.13), y0), P(w, at(w, 0.13), y0), up * -1.0, scale(under, 0.85));
+            for (int q = -1; q <= 1; q += 2) face4(mb, P(w, at(w, 0.13 * q), y0), P(e, at(e, 0.13 * q), y0), P(e, at(e, 0.13 * q), y1), P(w, at(w, 0.13 * q), y1), t * (double)q, under);
+        }
+    }
+    // the rows of columns, each under a cap; in the river two piers
+    for (int k = S.row; k < S.row + S.nrow; k++) {
+        const BankRow& R = CNW_ROWS[k]; const V3 d = normalize(r + t * R.g), nn = V3{d.z, 0, -d.x} * (dot(V3{d.z, 0, -d.x}, t) < 0 ? -1.0 : 1.0); const double ct = -S.under, cb = ct - 0.42;
+        auto Q = [&](double lat, double o, double y) { return P(lat, R.c + R.g * lat, 0) + nn * o + up * (y - S.rise * (R.c + R.g * lat)) ; };
+        if (wet) {
+            const double a = w - 0.5, b = e + 0.5, h = plain ? 0.9 : 0.8, yb = road - 2.0;
+            for (int q = -1; q <= 1; q += 2) { face4(mb, Q(a, h * q, yb), Q(b, h * q, yb), Q(b, h * q, ct), Q(a, h * q, ct), nn * (double)q, stone); const double l = q > 0 ? b : a; face4(mb, Q(l, -h, yb), Q(l, h, yb), Q(l, h, ct), Q(l, -h, ct), r * (double)q, stone); }
+            face4(mb, Q(a, -h, ct), Q(b, -h, ct), Q(b, h, ct), Q(a, h, ct), up, cap); continue;
+        }
+        const double a = R.from - 0.35, b = R.to + 0.35, h = 0.19;
+        if (plain) { for (int i = 0; i < R.n; i++) { const double l = R.from + (R.to - R.from) * i / (R.n - 1); for (int q = -1; q <= 1; q += 2) face4(mb, Q(l - 0.2, 0, road - 0.3), Q(l + 0.2, 0, road - 0.3), Q(l + 0.2, 0, ct), Q(l - 0.2, 0, ct), nn * (double)q, steel); } continue; }
+        face4(mb, Q(a, -h, cb), Q(b, -h, cb), Q(b, h, cb), Q(a, h, cb), up * -1.0, under);
+        for (int q = -1; q <= 1; q += 2) { face4(mb, Q(a, h * q, cb), Q(b, h * q, cb), Q(b, h * q, ct), Q(a, h * q, ct), nn * (double)q, steel); const double l = q > 0 ? b : a; face4(mb, Q(l, -h, cb), Q(l, h, cb), Q(l, h, ct), Q(l, -h, ct), r * (double)q, steel); }
+        for (int i = 0; i < R.n; i++) {
+            const double l = R.from + (R.to - R.from) * i / (R.n - 1);
+            auto pillar = [&](double hw, double y0, double y1, Col c, bool top) {
+                for (int q = -1; q <= 1; q += 2) { face4(mb, Q(l - hw, hw * q, y0), Q(l + hw, hw * q, y0), Q(l + hw, hw * q, y1), Q(l - hw, hw * q, y1), nn * (double)q, c); face4(mb, Q(l + hw * q, -hw, y0), Q(l + hw * q, hw, y0), Q(l + hw * q, hw, y1), Q(l + hw * q, -hw, y1), d * (double)q, c); }
+                if (top) face4(mb, Q(l - hw, -hw, y1), Q(l + hw, -hw, y1), Q(l + hw, hw, y1), Q(l - hw, hw, y1), up, cap);
+            };
+            pillar(0.30, road - 0.8, road + 0.45, stone, true); pillar(0.16, road + 0.45, cb, steel, false); pillar(0.24, cb - 0.22, cb, lit, false);
+        }
+    }
+    // the walks are paved from the kerb to the wall, a hand's breadth over the roadway, as far as the bridge covers them
+    if (!plain && !wet && S.nrow > 1 && m_abs(S.g0 - S.g1) < 0.05) for (int k = 0; k < 2; k++) {
+        const BankRow& R = CNW_ROWS[k ? S.row + S.nrow - 1 : S.row]; const double in = k ? -0.70 : 0.70, x0 = w - 1.4, x1 = e + 1.4; if (m_abs(R.g - S.g0) > 0.2 || m_abs(face(k, 0) - R.c - in) < 1.0) continue;
+        const Col walk = snowed(rgb(0.62, 0.61, 0.58), 0.6), kerbc = snowed(rgb(0.70, 0.69, 0.66), 0.4); V3 a[6], b[6];      // at the kerb, at the wall
+        for (int j = 0; j < 6; j++) {
+            const double l = x0 + (x1 - x0) * j / 5; a[j] = P(l, R.c + R.g * l + in, 0); b[j] = P(l, face(k, l) + (k ? 0.05 : -0.05), 0); const V3 q = a[j] + anchor;
+            a[j].y = b[j].y = world_road_ground(world, q.x, q.z, true) + 0.19 - anchor.y;
+        }
+        for (int j = 0; j < 5; j++) {
+            face4(mb, a[j], a[j + 1], b[j + 1], b[j], up, walk); face4(mb, a[j] - up * 0.3, a[j + 1] - up * 0.3, a[j + 1], a[j], t * (k ? -1.0 : 1.0), kerbc);
+        }
+        for (int j = 0; j < 6; j += 5) face4(mb, a[j] - up * 0.3, b[j] - up * 0.3, b[j], a[j], r * (j ? 1.0 : -1.0), kerbc);
+    }
+    // the abutments
+    for (int k = 0; k < 2; k++) {
+        const double sg = k ? -1 : 1, g = k ? S.g1 : S.g0; const V3 d = normalize(r + t * g); V3 out = {-d.z, 0, d.x}; if (dot(out, t) * sg < 0) out = out * -1.0;      // out: from the wall under the bridge
+        const double seat = -S.under - 0.02, foot = m_min(road, m_min(low(w, face(k, w) + sg), low(e, face(k, e) + sg))) - 1.0;
+        auto W = [&](double lat, double o, double y) { const double a = face(k, lat); return P(lat, a, 0) + out * o + up * (y - S.rise * a); };      // on the wall's line, o before it
+        face4(mb, W(w, 0, foot), W(e, 0, foot), W(e, 0, seat), W(w, 0, seat), out, stone);
+        if (!plain) { face4(mb, W(w, 0, seat), W(e, 0, seat), W(e, -SEAT, seat), W(w, -SEAT, seat), up, cap); face4(mb, W(w, -SEAT, seat), W(e, -SEAT, seat), W(e, -SEAT, dk), W(w, -SEAT, dk), out, scale(stone, 0.8)); }
+        for (int sd = 0; sd < 2; sd++) {                        // its two ends: the pier, and the wing down the bank's slope
+            const double s = sd ? 1 : -1, l0 = sd ? e : w, edge = (sd ? S.east : S.west) + s * 2.35, at = face(k, l0), th = 0.55; const V3 o = r * s;
+            auto G = [&](double lat, double along, double y) { return P(lat, at + sg * along, y); };      // along: before the wall
+            double end = edge; for (double q = 0.5; q <= 16; q += 0.5) { end = edge + s * q; if (-FORM_DROP - q / BANK_RUN < low(end, at - sg * 0.6)) break; }
+            const double yb = m_min(foot, low(end, at + sg * 0.5) - 1.0), ye = m_max(low(end, at - sg * 0.6), low(end, at + sg * 0.5)), yt = -FORM_DROP + 0.18, x0 = l0 + s * (plain ? 0 : 0.35);
+            face4(mb, G(x0, 0.0, yb), G(end, 0.0, yb), G(end, 0.0, ye), G(x0, 0.0, yt), t * sg, stone);
+            if (plain) continue;
+            face4(mb, G(x0, 0.0, yt), G(end, 0.0, ye), G(end, -th, ye), G(x0, -th, yt), up, cap); face4(mb, G(x0, -th, yt - 1.2), G(end, -th, ye - 1.2), G(end, -th, ye), G(x0, -th, yt), t * -sg, stone);
+            // (the pier stands a hand's breadth out from wall and wing, and a little over the girder it takes the end of)
+            const double p0 = l0 - s * 0.35, p1 = l0 + s * 0.45, pf = 0.22, pb = -SEAT - 0.25, ph = gt + 0.10;
+            face4(mb, G(p0, pf, yb), G(p1, pf, yb), G(p1, pf, ph), G(p0, pf, ph), t * sg, stone); face4(mb, G(p1, pf, yb), G(p1, pb, yb), G(p1, pb, ph), G(p1, pf, ph), o, stone);
+            face4(mb, G(p0, pf, yb), G(p0, 0.0, yb), G(p0, 0.0, ph), G(p0, pf, ph), o * -1.0, stone); face4(mb, G(p0, 0.0, -0.40), G(p0, pb, -0.40), G(p0, pb, ph), G(p0, 0.0, ph), o * -1.0, stone);
+            face4(mb, G(p0, pb, -0.60), G(p1, pb, -0.60), G(p1, pb, ph), G(p0, pb, ph), t * -sg, stone); face4(mb, G(p0, pf, ph), G(p1, pf, ph), G(p1, pb, ph), G(p0, pb, ph), up, cap);
+        }
+    }
+}
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor, int share, int of) {
     if (!share) {
         build_junctions_steel(mb, w, idx, anchor);
@@ -7586,6 +7694,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         if (piece++ < from) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         BPiece bp = branch_piece(rd, i);
+        if (p.kind & RAIL_BANK_SPAN) if (const BankSpan* S = bank_span(p, q)) bank_bridge(mb, w, *S, idx, anchor, false);
         if (p.kind & YARD_WIRED) {
             // a track of the Harrison Street yard: its trolley wire, straight from point to point over it (the yard's span
             // wires and their hangers are harrison_spans'); over a switch it runs on to meet the wire of the track it leaves
@@ -7979,6 +8088,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 }
             }
             if (railsOnly) continue;
+            if (p.kind & RAIL_BANK_SPAN) continue;                 // (on a bridge of the C&NW's bank: what carries it is drawn once for all its tracks, bank_bridge)
             if (onSteel) {
                 // the deck under the track and a girder either side of it, as under each of the route's own
                 // tracks. Where two tracks' decks overlap (a junction) they are one floor.
@@ -10189,8 +10299,8 @@ static void build_tile(World& w, int ti, int tj) {
 }
 // ---- the city beyond the two bends of the 'L' (far_city.h) ----
 // A tile of it is one mesh, made in five steps, one a frame in a run: the buildings a quarter of the tile at a time, then its streets and trees. Up to FAR_PLAIN from the track the buildings have the form that
-// every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far; by the lake, where all are tall, none has it). No street
-// lamps, no cars, no traffic and no lamplight on the ground there. Nothing of it is held or drawn but while the train is within FarCity::about of the place it is seen from.
+// every building away from the track has (building_emit); beyond it, where to anyone in a train a storey is less than two pixels high, the plainest (building_far; by the lake, where all are tall, none has it). A train
+// has no street lamps and no lamplight on the ground there; the free camera has the lamps as lights from afar (far_glows), and what it comes close to as it looks beside a line (far_yard). Nothing of it is held or drawn but while the train is within FarCity::about of the place it is seen from.
 const double FAR_PLAIN = 1200.0, FAR_PLAIN_OTHER = 800.0;      // (the second in the city about another line, most of which the houses beside the train's own hide)
 const int FAR_STEPS = 5;
 struct FarWork { int cell, step; bool on; MeshBuilder mb; }; static FarWork FARW;
@@ -10485,7 +10595,7 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
     for (int i = 0; i < O.n; i++) {
         if (O.rails[i].sec != RAIL_SEC + c || O.rails[i].next < 0) continue;
         const int kind = O.rails[i].kind; const bool steel = kind & 1, yard = kind & 4, wall = kind & 1024; const V3 a = at(i); V3 b = at(i + 1); const V3 d = level(b - a); int e = i + 1;
-        while (O.rails[e].next == e + 1 && O.rails[e].sec == RAIL_SEC + c && ((O.rails[e].kind ^ kind) & (1 | 4 | 1024)) == 0) {      // (on while it runs straight on and even in height)
+        while (O.rails[e].next == e + 1 && O.rails[e].sec == RAIL_SEC + c && ((O.rails[e].kind ^ kind) & (1 | 4 | 1024 | RAIL_BANK_SPAN)) == 0) {      // (on while it runs straight on and even in height)
             const V3 n = at(e + 1); const double l = length(V3{n.x - a.x, 0, n.z - a.z}); if (l > 40) break;
             const V3 q = at(e); const double off = m_abs((q.x - a.x) * (n.z - a.z) - (q.z - a.z) * (n.x - a.x)) / l, u = length(V3{q.x - a.x, 0, q.z - a.z}) / l; if (off > 0.10 || m_abs(a.y + (n.y - a.y) * u - q.y) > 0.08 || dot(d, level(n - q)) < 0.99) break;
             e++; b = n;
@@ -10494,7 +10604,9 @@ static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
         auto way = [&](int k) { const int p = k && O.rails[k - 1].next == k ? k - 1 : k, n = O.rails[k].next >= 0 ? k + 1 : k; return level(at(n) - at(p)); };
         const V3 ra = cross(way(i), up), rb = cross(way(e), up), A = a - anchor, B = b - anchor;
         auto strip = [&](double l0, double y0a, double y0b, double l1, double y1a, double y1b, Col col) { mb.quad(A + ra * l0 + up * y0a, A + ra * l1 + up * y1a, B + rb * l1 + up * y1b, B + rb * l0 + up * y0b, col, false, true); };
-        if (steel) {
+        if (kind & RAIL_BANK_SPAN) {      // (on a bridge of the C&NW's bank, which carries all its tracks)
+            strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, deck); for (int k = i; k < e; k++) if (const BankSpan* S = bank_span(O.rails[k], O.rails[k + 1])) bank_bridge(mb, w, *S, RAIL_SEC + c, anchor, true);
+        } else if (steel) {
             strip(-1.95, -0.22, -0.22, 1.95, -0.22, -0.22, deck); for (int sd = -1; sd <= 1; sd += 2) strip(sd * 2.2, -2.0, -2.0, sd * 2.2, -0.35, -0.35, side);
             for (int k = i; k < e; k++) if (O.rails[k].kind & 2) {
                 const V3 p = at(k), r = cross(way(k), up), t = way(k);

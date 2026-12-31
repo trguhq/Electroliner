@@ -102,12 +102,16 @@ def main():
             for i in range(len(g) - 1):
                 n = max(1, int(np.linalg.norm(g[i + 1] - g[i]) / 2.0))
                 samples[lb].append(g[i] + (g[i + 1] - g[i]) * (np.arange(n + 1) / n)[:, None])
+    # (the old main line through the city as it was, three tracks where the map has two: tools/cnw_bank.py)
+    import sys; sys.path.insert(0, os.path.join(ROOT, 'tools')); import cnw_bank
+    bank = cnw_bank.Line(cnw_bank.middle())
+    for o in (-cnw_bank.GAP, 0.0, cnw_bank.GAP): samples['shore'].append(bank.point(np.arange(0.0, bank.a[-1] - 100.0, 2.0), o))          # (short of Clybourn's throat, where the ladders begin)
     label = [None] * len(chains)
     for lb in ('new', 'shore'):
         if not samples[lb]: continue
         d = cKDTree(np.vstack(samples[lb])).query(XZ)[0]
         for c, (a, b) in enumerate(chains):
-            if label[c] is None and (d[a:b] < OSM_NEAR).mean() >= 0.75: label[c] = lb
+            if label[c] is None and b - a > 1 and (d[a:b] < OSM_NEAR).mean() >= 0.75: label[c] = lb
     # ---- the Skokie branch, by the rule it is laid by
     # (the branch does not lie one distance from us all the way: at Northfield it swings out to 68 m, round the yards that stood between
     # the two railroads. How far out it goes is taken from the file it is laid from, data/cnw_skokie_1950.json, with 7 m to spare)

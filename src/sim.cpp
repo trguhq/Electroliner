@@ -2016,16 +2016,16 @@ static void pl_upper(char* out, const char* in, bool toComma) {
 }
 static void pl_gather(const RouteData& rd, const SceneData& sc) {
     if (plNames) return;
-    int cap = sc.nstations + NPLACARDS + 64; plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
-    for (int i = 0; i < sc.nstations && plN < cap; i++) {
-        const SceneStation& st = sc.stations[i];
-        if (!st.name || !*st.name) continue;
+    int cap = sc.nstations + NPLACARDS + 64 + (OTHER_RAIL.rd ? OTHER_RAIL.sc->nstations : 0); plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
+    for (int whose = 0; whose < (OTHER_RAIL.rd ? 2 : 1); whose++) for (int i = 0; i < (whose ? OTHER_RAIL.sc : &sc)->nstations && plN < cap; i++) {      // (this line's, and those of the other line's railway that is seen from it: line.h)
+        const RouteData& by = whose ? *OTHER_RAIL.rd : rd; const SceneStation& st = (whose ? OTHER_RAIL.sc : &sc)->stations[i];
+        if (!st.name || !*st.name || (whose && (st.s < OTHER_RAIL.s0 || st.s > OTHER_RAIL.s1))) continue;
         PlName& p = plNames[plN]; pl_upper(p.text, st.name, true);
         bool dup = false;
-        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(rd, st.s).p) < 300) dup = true;
+        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(by, st.s).p) < 300) dup = true;
         if (dup) continue;
-        Frame f = route_frame(rd, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
-        if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, st.s + 12, f)) continue;     // on the southbound line round the Loop
+        Frame f = route_frame(by, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
+        if (st.kind == STATION_ALT_STOP && !route_alt_frame(by, st.s + 12, f)) continue;     // on the southbound line round the Loop
         p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; p.kind = PL_STATION; plN++;
     }
     for (int c = 0; c < BRANCH_NCOURSES; c++) {                    // the Shore Line's and the Mundelein branch's own stations
