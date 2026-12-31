@@ -2599,6 +2599,11 @@ static void init_tables() {
             halo_cored(mb, V3{0, 0, 0.02}, HALO_BEAM, V3{0, 0, 1}, 0.55, cols[k], 200 / 255.0, 0, Col{}, 12);      // (gfx.h, halo: turned to the eye, and seen only from before the lens)
             g->trafficLamp[k] = mb.finish();
         }
+        {   // a signal's post and head by themselves, for the corners that no section of the line has (the free camera's: sim_draw)
+            MeshBuilder mb; const Col green = rgb(0.13, 0.20, 0.14), olive = rgb(0.24, 0.27, 0.16); const double w = SIGNAL_HEAD_W / 2, y = SIGNAL_POST_H, h = SIGNAL_HEAD_H;
+            auto shaft = [&](double r, double y0, double y1, Col c) { const V3 p[4] = {{-r, 0, -r}, {-r, 0, r}, {r, 0, r}, {r, 0, -r}}; for (int k = 0; k < 4; k++) { const V3 a = p[k], b = p[(k + 1) % 4]; mb.quad(V3{a.x, y0, a.z}, V3{b.x, y0, b.z}, V3{b.x, y1, b.z}, V3{a.x, y1, a.z}, c, false, true); } };
+            shaft(0.07, -0.5, y, green); shaft(w, y, y + h, olive); mb.quad(V3{-w, y + h, -w}, V3{-w, y + h, w}, V3{w, y + h, w}, V3{w, y + h, -w}, olive); g->trafficPost = mb.finish();
+        }
         int nj = g->world.scene->njunctions * 4 + 1;
         g->signalY = (float*)el_alloc(sizeof(float) * (usize)nj);
         for (int i = 0; i < nj; i++) g->signalY[i] = -1e30f;
@@ -4177,6 +4182,18 @@ void sim_draw(int w, int h) {
                     draw(v, g->trafficLamp[lit], P, false);
                     if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
                 }
+            }
+        }
+    }
+    // (and the free camera's, at the corners out of the line's own scene that its traffic stops at: posts and heads as build_junctions has them, src/world.cpp)
+    const int* corner; for (int i = 0, n = g->freeCam ? traffic_signals(*g->traffic, &corner) : 0; i < n; i++) {
+        const SceneJunction& J = traffic_junction(*g->traffic, corner[i]); if ((J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
+        const V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz}, up = {0, 1, 0}, faces[4] = {a, a * -1.0, b, b * -1.0}; const int st[2] = {traffic_signal(corner[i], 0, g->clock), traffic_signal(corner[i], 1, g->clock)};
+        for (int k = 0; k < 4; k++) {
+            V3 foot = world_signal_corner(J, k); foot.y = world_road_ground(g->world, foot.x, foot.z) + 0.16; draw(v, g->trafficPost, Placement{foot, {1, 0, 0}, up, {0, 0, 1}}, false);
+            for (int f = 0; f < 4; f++) {
+                const int lit = st[f < 2 ? 0 : 1]; const Placement P = {foot + V3{0, SIGNAL_POST_H + 0.2 + 0.3 * lit, 0} + faces[f] * (SIGNAL_HEAD_W / 2 + 0.015), normalize(cross(up, faces[f])), up, faces[f]};
+                draw(v, g->trafficLamp[lit], P, false); if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
             }
         }
     }

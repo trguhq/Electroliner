@@ -56,6 +56,7 @@ struct Traffic;
 Traffic* traffic_create(const World& w);
 void traffic_streets(Traffic& t, const World& w); bool traffic_beyond(const Traffic& t);      // the streets laid anew for a world that the free camera is set out in (World::roam: those of the city about another line with them) or put away from; are they in?
 void traffic_about(Traffic& t, V3 eye);           // where the free camera is: what is about it drives
+int traffic_signals(const Traffic& t, const int** list);      // the corners with signals that are not the line's own scene's: their numbers
 struct SceneJunction; const SceneJunction& traffic_junction(const Traffic& t, int i);      // a street corner by the number that a signal or sign has it under: the line's own, and after them the other scene's
 // (After 0.2.82.) The trains on the yards' tracks (src/freight_move.h), told before each step: each the leg it is on and the
 // stretch of that leg it is on or about to be (from, to, metres along the leg). Vehicles wait for them where a street
@@ -119,7 +120,7 @@ struct Sim {
     int turn; double turnT;         // the train being turned on Roosevelt Road's centre track by the computer: the stage, and how long in it
     bool loopTurned; double turnS;  // a CTA train going round the Loop: it has come along Van Buren and turned up Wabash
     double loopA, loopB, loopR; V3 loopC, loopH, loopM;     // the curve at Tower 12: from the southbound line at loopA (heading loopH) round a quarter circle (centre loopC, radius loopR) to ours at loopB (heading loopM)
-    Mesh trafficLamp[3]; float* signalY;   // a street signal's lit lamp (green, amber, red), and the ground at each signal post (lazily)
+    Mesh trafficLamp[3], trafficPost; float* signalY;   // a street signal's lit lamp (green, amber, red), and the ground at each signal post (lazily)
     double southEnd;                // North Shore trains go no further south than this (the front, southbound): Roosevelt Road
     TrainMeshes meshes;
     Mesh farGround, farLake, nearLake, farLand;        // the land out to the horizon beyond the ground that is modelled, Lake Michigan, and the land that rises before it
