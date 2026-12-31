@@ -1410,8 +1410,8 @@
     }
    ],
    "size": "middle",
-   "height_by": "its shadow on the photograph of 1938-39",
-   "known": "on the photograph of 1938-39, gone since: eleven storeys (Structurae); its shadow falls on roofs; the height ASSUMED at 3.8 m to a storey; taken down in 2008"
+   "height_by": "ASSUMED: eleven storeys at 3.8 m",
+   "known": "on the photograph of 1938-39, gone since (2008); eleven storeys (Structurae); its shadow ends on roofs and says no more than 35 m and over"
   },
   {
    "name": "Erie and St. Clair Streets",
@@ -2288,18 +2288,18 @@
    "name": "East Ohio Street",
    "kind": 2,
    "width": 12.0,
-   "pts": [[41.892615, -87.618621], [41.892664, -87.618259], [41.8927, -87.614383]]
+   "pts": [[41.892615, -87.618621], [41.892655, -87.617957], [41.8927, -87.614383]]
   },
   {
    "name": "East Grand Avenue",
    "kind": 1,
-   "width": 16.0,
+   "width": 13.0,
    "pts": [[41.891841, -87.6171], [41.891904, -87.614456], [41.891967, -87.611594], [41.891886, -87.609844]]
   },
   {
    "name": "East Illinois Street",
    "kind": 1,
-   "width": 12.0,
+   "width": 10.0,
    "pts": [[41.891111, -87.61518], [41.891147, -87.611824]]
   },
   {
