@@ -878,6 +878,69 @@ def simplify_line_(q_):                                              # the point
         a_, b_, c_ = q_[keep_[-1]], q_[i_], q_[i_ + 1]; u_, v_ = b_ - a_, c_ - b_
         if abs(u_[0] * v_[1] - u_[1] * v_[0]) > 0.02 * np.linalg.norm(u_) * np.linalg.norm(v_): keep_.append(i_)
     return q_[keep_ + [len(q_) - 1]]
+# ---- the lower level of the streets downtown ----
+# A street in tunnel today is drawn on the scene's ground like any other, for under a railroad it is the underpass of 1950. But the
+# scene has one level: what ran below another street, or one level down through the middle of a landmark, came out on top of it (Lower
+# Michigan Avenue and the cross streets below it in patches on the avenue; North Water Street up out of its well and through the arches
+# between the two halves of the Wrigley Building: the owner, 31 December 2026). Such a stretch is left out: where a street on the ground
+# lies over it, where the upper level it is called after runs beside it ("Lower" in its name), and within a landmark's plan; and with it
+# what lies between the two roadways of one street, and less than 30 m of it left between a street and the landmark. Of a two-level
+# street's lower roadway the plain paving stays, on the ground beneath the upper one (_FLOORS): on the river's banks the ground comes up
+# through the upper roadway here and there, and there it is paving that shows, not grass.
+_LOTS = []                                                           # each landmark's plan as one box, whatever lies between its parts
+for b_ in _lmw.load(ROOT):
+    g_ = [t_ for t_ in b_.get('tiers') or [] if float(t_['from_m']) <= 0.5]
+    if not g_: continue
+    m_ = np.array([[float(t_.get('offset_east_m') or 0), float(t_.get('offset_south_m') or 0), float(t_['ew_m']) / 2, float(t_['ns_m']) / 2] for t_ in g_]); o_ = np.array(proj(b_['lat'], b_['lon']))
+    _LOTS.append((o_ + (m_[:, :2] - m_[:, 2:]).min(0), o_ + (m_[:, :2] + m_[:, 2:]).max(0)))
+_LOTLO, _LOTHI = (np.array([l_[k_] for l_ in _LOTS]).reshape(-1, 2) for k_ in (0, 1))
+_upper = {}                                                          # the streets on the ground: name, half width, points, on a bridge, one way; by squares of 250 m
+for w_ in ways.values():
+    t_ = w_['tags']; hw_ = t_.get('highway')
+    if hw_ not in ROADS or hw_.endswith('_link') or t_.get('area') == 'yes' or t_.get('tunnel') not in (None, 'no'): continue
+    if (t_.get('name') in NOT_IN_1950 and id(w_) not in _found_streets) or w_.get('id') in WAYS_NOT_IN_1950 or id(w_) in _dual_drop or id(w_) in _rail_gone: continue
+    r_ = (t_.get('name') or '', ROADS[hw_][1] * (0.6 if t_.get('oneway') == 'yes' and ROADS[hw_][0] <= 1 else 1.0) / 2, w_['xz'], t_.get('bridge') not in (None, 'no'), t_.get('oneway') == 'yes')
+    for c_ in {(int(x_ // 250) + i_, int(z_ // 250) + j_) for x_, z_ in w_['xz'] for i_ in (-1, 0, 1) for j_ in (-1, 0, 1)}: _upper.setdefault(c_, []).append(r_)
+def _level_less(n_): return ' '.join(v_ for i_, v_ in enumerate(n_.split()) if v_ not in ('Lower', 'Upper', 'Service') and not (i_ == 0 and v_ in ('North', 'South', 'East', 'West')))      # a two-level street's name without its level and its quarter
+_under, _FLOORS = {}, []
+def off_upper(p_, name_, covered_, width_):                          # a tunnel street's piece without what of it lies under something
+    s_ = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p_[:-1], p_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_)) + 1), endpoint=False)] + [p_[-1:]])
+    hid_ = np.full(len(s_), '', object); floor_ = np.zeros(len(s_), bool); own_ = _level_less(name_) if 'Lower ' in name_ else None      # what hides each metre of it; whether that is its own upper level
+    seen_ = set(); left_ = {}                                        # (left_: by street, the metres that lie to the left of each of its one-way roadways: left of two that run opposite ways is between them)
+    for c_ in {(int(x_ // 250), int(z_ // 250)) for x_, z_ in s_}:
+        for r_ in _upper.get(c_, []):
+            if id(r_) in seen_: continue
+            seen_.add(id(r_)); nm_, half_, q_, deck_, one_ = r_; same_ = own_ is not None and _level_less(nm_) == own_; reach_ = 25.0 if same_ else half_ + 0.5
+            if nm_ == name_: continue                                # (its own lanes beside the mouth of its tunnel)
+            if deck_ and not (covered_ and same_): continue          # (a street below a bridge is seen. Lower Wacker Drive, "covered" on the map, lies under its upper level where that is a deck too)
+            if (q_.min(0) - max(reach_, 20.0) > s_.max(0)).any() or (q_.max(0) + max(reach_, 20.0) < s_.min(0)).any(): continue
+            d_ = np.diff(q_, axis=0); l_ = np.maximum(np.linalg.norm(d_, axis=1), 1e-6)
+            for i_ in range(len(d_)):                                # (beside the street, not off its end: a street goes on into its own tunnel)
+                f_ = (s_ - q_[i_]) @ d_[i_] / l_[i_]; e_ = (s_ - q_[i_]) @ np.array([d_[i_][1], -d_[i_][0]]) / l_[i_]
+                by_ = (f_ > (0.3 if i_ == 0 else -0.5)) & (f_ < l_[i_] - (0.3 if i_ == len(d_) - 1 else -0.5)); h_ = by_ & (np.abs(e_) < reach_)
+                hid_[h_] = nm_ or 'a street'; floor_ |= h_ & same_
+                if one_ and nm_ and (by_ & (e_ > 0) & (e_ < 20)).any(): left_.setdefault(nm_, []).append((d_[i_] / l_[i_], by_ & (e_ > 0) & (e_ < 20)))
+    for nm_, m_ in left_.items():
+        for i_, (a_, h_) in enumerate(m_):
+            for b_, g_ in m_[i_ + 1:]:
+                if a_ @ b_ < -0.7: hid_[h_ & g_] = nm_
+    for k_ in np.where((_LOTLO < s_.max(0)).all(1) & (_LOTHI > s_.min(0)).all(1))[0]: hid_[((s_ > _LOTLO[k_]) & (s_ < _LOTHI[k_])).all(1)] = 'a landmark'
+    if not (hid_ != '').any(): return [p_]
+    runs_ = []                                                       # [what hides it, first, last + 1]
+    for i_, h_ in enumerate(hid_):
+        if runs_ and runs_[-1][0] == h_: runs_[-1][2] = i_ + 1
+        else: runs_.append([h_, i_, i_ + 1])
+    out_ = []
+    for k_, (h_, a_, b_) in enumerate(runs_):
+        if h_ or b_ - a_ <= 8: continue
+        if 0 < k_ < len(runs_) - 1 and b_ - a_ < 30 and 'a landmark' in (runs_[k_ - 1][0], runs_[k_ + 1][0]): continue
+        out_.append(simplify_line_(s_[a_:b_]))
+    if floor_.any():
+        e_ = np.flatnonzero(np.diff(np.concatenate([[0], floor_.astype(int), [0]])))
+        for a_, b_ in zip(e_[::2], e_[1::2]):
+            if b_ - a_ > 3: _FLOORS.append((simplify_line_(s_[a_:b_]), width_))
+    _under[name_] = _under.get(name_, 0) + len(s_) - sum(int(np.linalg.norm(np.diff(q_, axis=0), axis=1).sum()) + 1 for q_ in out_)
+    return out_
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
 _new_pieces = {}        # id(points): points, the road pieces of the ways restored, moved or made for the bridges over water
@@ -921,6 +984,7 @@ for w in list(ways.values()) + _ghosts:
         if len(cur) > 1: pieces.append(np.array(cur))
         if LINE_STREETS: pieces = [q_ for p_ in pieces for q_ in split_at_runs(p_)]
         if WALLS and not ghost: pieces = [q_ for p_ in pieces for q_ in off_walls(p_, t.get('name') or hw)]
+        if flags == 2 and not ghost: pieces = [q_ for p_ in pieces for q_ in off_upper(p_, t.get('name') or hw, t.get('tunnel') == 'covered', width)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
@@ -995,6 +1059,7 @@ for st_ in RECON['streets']:
         if pd[0] < ROAD_REACH: roads.append((sec_of(ps[0]), 3 if st_['width'] < 11 else 2, 0, st_['width'], p))
 roads.sort(key=lambda r: r[0])
 for (nm_, st_), n_ in sorted(_cut_walls.items()): print('  a street cut at a landmark\'s walls: %s, %d m of it in %s' % (st_, n_, nm_))
+if _under: print('  streets of the lower level not drawn (another street or a landmark lies over them): ' + ', '.join('%s %d m' % v_ for v_ in sorted(_under.items())))
 
 # ---- water: rivers, the channel, harbours, lagoons and lakes as flat surfaces filling their outlines ----
 # Outlines from today's map (natural=water rings and the rings of river relations, gathered into
@@ -3811,8 +3876,16 @@ def _lg_paved(tris_, flags_, lift_):
     by_ = {}
     for t_ in tris_: by_.setdefault(sec_of(float(locate(np.mean(np.array(t_), axis=0))[0][0])), []).append(t_)
     for sc_, ts_ in by_.items(): roads.append((sc_, ROAD_PAVED, flags_, lift_, np.array([v_ for t_ in ts_ for v_ in t_], float)))
-_LG_SURF = {'concrete': 0, 'court': 1, 'sand': 3}
+_LG_SURF = {'concrete': 0, 'court': 1, 'sand': 3, 'roadway': 16}
 for pv_ in _LG['paved']: _lg_paved(_grid_tris(_lgxz(pv_['poly'])), _LG_SURF[pv_['surface']], 4.0 if pv_['surface'] == 'sand' else 5.0)      # (the lift in cm)
+# the paving of the two-level streets' lower roadways, beneath the upper ones (off_upper, above)
+for q_, w_ in _FLOORS:
+    d_ = np.diff(q_, axis=0); d_ = d_ / np.maximum(np.linalg.norm(d_, axis=1), 1e-6)[:, None]; n_ = np.vstack([d_[:1], (d_[:-1] + d_[1:]), d_[-1:]]); n_ = n_ / np.maximum(np.linalg.norm(n_, axis=1), 0.3)[:, None]
+    n_ = np.column_stack([-n_[:, 1], n_[:, 0]]) * w_ / 2
+    _lg_paved([t_ for i_ in range(len(q_) - 1) for t_ in _grid_tris([q_[i_] - n_[i_], q_[i_ + 1] - n_[i_ + 1], q_[i_ + 1] + n_[i_ + 1], q_[i_] + n_[i_]])], _LG_SURF['roadway'], 5.0)
+# and what is paved about a landmark, where its record gives it ("paved": metres east and south of its middle)
+for b_ in _lm.load(ROOT):
+    for pv_ in b_.get('paved') or []: _lg_paved(_grid_tris(np.array(proj(b_['lat'], b_['lon'])) + np.array(pv_['poly_m'], float)), _LG_SURF[pv_['surface']], 5.0)
 # the tennis courts' lines (doubles courts side by side across the enclosure, their long sides north and south) and nets
 def _rect(c_, u_, v_, hu_, hv_): return [c_ - u_ * hu_ - v_ * hv_, c_ + u_ * hu_ - v_ * hv_, c_ + u_ * hu_ + v_ * hv_, c_ - u_ * hu_ + v_ * hv_]
 _lines = []

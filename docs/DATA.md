@@ -10394,8 +10394,8 @@ on both banks, once its scene is rebuilt):
   outline gets. Neither is changed: closing the fills with abutment and wing walls, and modelling the bridge houses,
   would restyle every bridge over water. (Done since: a deck over water lies level, its ends are closed by abutments
   with wings, and the houses' floors stand at the deck: "River bridges level", 0.2.96, below.)
-- *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways, drawn on the surface
-  under their upper streets as before; only the decks under a deck are gone.
+- *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways; they were drawn on the
+  surface with their upper streets until 0.3.47 and are left out since ("Streets of the lower level", 0.3.48, below).
 - *East of Michigan Avenue* the streets are today's (Upper Wacker Drive's viaducts over the old yards, Columbus Drive
   north of the river, the Cityfront streets): the Columbus Drive bridge is out, the rest wants the district's streets of
   1950 worked out.
@@ -15958,3 +15958,12 @@ The owner, flying back from Riverview: "the new land/buildings didnt draw until 
 - **The line's own sections**: as many as before, shared to either side of the nearest place by how far the look runs along the line (`World::along`); until now a look square to the line had 4.5 km on one side and 2 on the other, and swapped them at a turn of the head. The nearest comes first, and more steps a frame are done the more are missing.
 - **Beside a train** the city beyond the bends is held from farther along the line the higher the view stands over the rail (`World::high`): from Belmont at 14 m and more, where it shows over the roofs. From the cab nothing changes.
 - **Checked**: `test_camera_from_afar` flies in from the park at the camera's top speed, 480 m a second, at sixty pictures a second: no tile within 2.5 km ahead is late. A train's run up to the bends takes 0.27 ms a frame for the loading, 7.4 at the worst (0.24 and 7.1 before).
+
+## Streets of the lower level, and what lies between the Wrigley Building's halves (31 December 2026; 0.3.48)
+
+The owner: "road cuts right through wrigley building." It was North Water Street, a tunnel way on today's map. The scene has one level, and draws a street in tunnel on its ground like any other, for under a railroad that is the underpass of 1950; so the streets below Michigan Avenue and Wacker Drive came out on top of them, and this one ran up between the building's two halves and through the arches to the avenue.
+
+- **The rule** (`off_upper`, `tools/build_scene.py`): of a tunnel way nothing is drawn where a street on the ground lies over it, between the two roadways of one street, where the upper level it is called after runs within 25 m ("Lower" in its name), or within a landmark's plan (the box round its ground tiers). Left out: 5.5 km, nearly all of it Lower Michigan Avenue and Lower Wacker Drive. The underpasses of the railroads stay, and so do North Water Street west of Rush Street and the lower streets east of Michigan Avenue, which lay open.
+- **The paving beneath** (`_FLOORS`): the two upper roadways lie lower than the ground at places on the river's banks (325 m of them; the same is true of 6 to 8 percent of the streets downtown more than 100 m from the track, an old fault left as it is), and the lower streets had covered that. Their plain paving is kept on the ground, 5 cm over it, in a main street's colour (`ROAD_PAVED`, flag 16): 2,800 triangles.
+- **Between the halves**: in 1950 North Water Street lay one level down there, open to the sky; the plaza over it was "constructed in 1956" (the landmark report, 2012, page 21), with the walkways at the third floor and higher up as the model has them. The scene's ground there is at Michigan Avenue's level, so the floor behind the arcade is plain paving without a street [ASSUMED], and the bridge plaza before the two fronts, bare ground until now, is paved with it. Both are one outline in the record (`paved` in `data/skyline.json`, metres east and south of the middle; any landmark's record may have one).
+- **Checked** on a trial copy of the scene's table: before and after from the avenue, from above, from Rush Street, and straight down on Wacker Drive and Michigan Avenue; no face of the new paving lies on another.

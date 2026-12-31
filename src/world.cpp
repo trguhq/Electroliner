@@ -4894,8 +4894,8 @@ static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& ro
     }
     if (road.kind == ROAD_PAVED) {
         // (flags 3: the beach's sand and stones, on the ground as drawn; a piece wholly under the water is left out)
-        const bool sand = road.flags == 3;
-        const Col c = road.flags == 1 ? snowed(rgb(0.62, 0.47, 0.38), 0.85) : road.flags == 2 ? snowed(rgb(0.90, 0.89, 0.85), 0.5) : sand ? snowed(rgb(0.64, 0.60, 0.51), 0.8) : snowed(rgb(0.60, 0.59, 0.56), 0.7);
+        const bool sand = road.flags == 3;                          // (16: a main street's roadway, as build_roads colours one: under the upper level of a two-level street)
+        const Col c = road.flags == 16 ? snowed(rgb(0.49, 0.48, 0.46), 0.32) : road.flags == 1 ? snowed(rgb(0.62, 0.47, 0.38), 0.85) : road.flags == 2 ? snowed(rgb(0.90, 0.89, 0.85), 0.5) : sand ? snowed(rgb(0.64, 0.60, 0.51), 0.8) : snowed(rgb(0.60, 0.59, 0.56), 0.7);
         for (int i = 0; i + 2 < n; i += 3) {
             double y[3];
             for (int k = 0; k < 3; k++) y[k] = (sand ? world_stand(rd, q[(i + k) * 2], q[(i + k) * 2 + 1]) : G(q[(i + k) * 2], q[(i + k) * 2 + 1])) + road.width * 0.01;

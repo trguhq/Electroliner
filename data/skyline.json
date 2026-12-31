@@ -2777,6 +2777,14 @@
   "height_ft_cited_m": 133.5,
   "coord_basis": "the middle of the two buildings' outlines on OpenStreetMap (relation 17460539: ways 1271821350, the south building, and 68831071, the annex), 68.6 by 80.9 m, the street grid turned 1.75 degrees from the frame's east",
   "notes": "Standing. Modelled in full (src/river_towers.cpp); storey heights, the setback section's pavilions, the annex's pavilion and the walkways' form estimated from photographs.",
+  "paved": [
+   {
+    "what": "the bridge plaza before the two fronts, and the floor between the halves behind the arcade",
+    "surface": "concrete",
+    "poly_m": [[-36.6, -2.2], [24.4, -16.7], [32.8, -39.5], [41.7, -39.5], [41.7, -22.1], [40.7, -16.7], [39.8, -8.1], [35.7, 13.0], [6.6, 13.0], [12.5, 4.2], [11.8, 3.9], [-36.1, 15.1]],
+    "note": "Metres east and south of the middle. Between the halves North Water Street lay one level down in 1950, open to the sky; the plaza over it was built in 1956 (the landmark report, 2012, page 21). The scene has one level there, that of Michigan Avenue, so the street is not drawn between them and the floor is plain paving [ASSUMED]."
+   }
+  ],
   "model": {
    "kind": "wrigley",
    "plan_m": [
