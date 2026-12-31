@@ -9,7 +9,7 @@
 # For whoever translates (the file for your language is lang/<language>/labels.txt, made after this one):
 # - The page is a train simulator: the reader drives a train of the Chicago North Shore & Milwaukee Railroad about 1950.
 # - Keep the notes, the names of the labels and their order as they are here; translate what stands after each " = ".
-# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Skokie Valley, Shore Line), stations,
+# - Names stay as they are: railroads, lines and trains (Electroliner, Evanston Express, Ravenswood, Skokie Valley, Shore Line), stations,
 #   places and streets, the Loop (the ring of elevated track in the middle of Chicago) and the 'L' (Chicago's elevated railway).
 # - Plain and short, as the English is, with the words that railwaymen and computer games use in your language. Longer
 #   words are set smaller or on a second line where there is little room; a note says where that is.
@@ -129,9 +129,9 @@ menu.free_run = Free run — any stations, any time
 menu.free_only = Free runs only: the timetable could not be loaded (reload the page to try again)
 # The runs of the timetable: 7:00 a.m. · No. 801 · Roosevelt Road to Howard Street. {n} is the train's number.
 menu.entry = {time} · No. {n} · {from} to {to}
-# The same with the kind of train: No. 509 local. {kind} is one of the three words below, or "Evanston Express".
+# The same with the kind of train: No. 509 local. {kind} is one of the three words below, "Evanston Express" or "Ravenswood".
 menu.entry_kind = {time} · No. {n} {kind} · {from} to {to}
-# The same with a train's own name: No. 951, Racine turn.
+# The same with a train's own name: No. 951, Racine turn; No. 23, Ravenswood A.
 menu.entry_name = {time} · No. {n}, {name} · {from} to {to}
 # Kinds of train: few stops at the principal stations; some stops; every stop.
 menu.kind_limited = limited
@@ -180,7 +180,7 @@ menu.not_daylight = No. {n} does not run during Daylight Saving Time.
 
 # === The trains in the chooser ===
 
-# The name on each train's card. (Electroliner and CTA Evanston Express are names, the same in every language, and are not here.)
+# The name on each train's card. (Electroliner, CTA Evanston Express and CTA Ravenswood are names, the same in every language, and are not here.)
 train.coach = Steel coaches, 700 series
 # {n} is 459, 458, 455 or 453.
 train.loco = Locomotive {n}
@@ -197,12 +197,14 @@ train.455_about = Trolley-battery locomotive of 1927: it runs off its batteries 
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = A 50-ton General Electric steeple cab, one of the crews' "pups". Works the Zion way freight: a few cars and a caboose.
 train.cta_about = Rush-hour train of 4000-series cars: from Wilmette through Evanston, then express to the Loop and round it.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = 4000-series cars from Kimball to the Loop: six grade crossings and a timber trestle, then up on the steel.
 train.camera_about = No train of your own: walk or fly anywhere along the line, at any hour, while the timetable trains run.
 
 
 # === The maps ===
 
-# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route or Skokie Valley Route.
+# Written on the chooser's map while the other route is being made ready. {route} is Shore Line Route, Skokie Valley Route or Ravenswood Route.
 map.starting = Starting the simulator on the {route}…
 map.follow = the stations, maps and timetable follow in a moment
 # After the names of the two ends of the run.

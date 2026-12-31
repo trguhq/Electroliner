@@ -119,7 +119,7 @@ struct Sim {
     Mesh trafficLamp[3]; float* signalY;   // a street signal's lit lamp (green, amber, red), and the ground at each signal post (lazily)
     double southEnd;                // North Shore trains go no further south than this (the front, southbound): Roosevelt Road
     TrainMeshes meshes;
-    Mesh farGround, farLake, nearLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
+    Mesh farGround, farLake, nearLake, farLand;        // the land out to the horizon beyond the ground that is modelled, Lake Michigan, and the land that rises before it
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;
     bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
     Mesh skyClose[SKYLINE_MAX]; double skyR[SKYLINE_MAX];      // a building of the kit (src/kit.h) in its finest form, held only while the eye is right beside it (sim.cpp, kit_update); how far its plan reaches from its middle
@@ -143,8 +143,8 @@ struct Sim {
     double clock, dstHours;         // seconds since local midnight by the clock; 1 while daylight time is in force
     // the light at this hour
     V3 moon; double moonLit;        // where the moon is, and how much of its face is lit (0 new .. 1 full)
-    V3 sun, lightDir, skySun;       // where the sun is; where the light falls from (sun or moon); the sun the sky was drawn for
-    double skyD;                    // and the moment it was drawn for (sky_days)
+    V3 sun, lightDir;               // where the sun is; where the light falls from (sun or moon)
+    double skyD;                    // the moment the sky was drawn for (sky_days)
     float light[14];                // sunCol skyAmb gndAmb fogCol fogDensity lit, as gfx_begin takes them
     double night;                   // 0 by day .. 1 in full darkness
     Traffic* traffic;
@@ -268,7 +268,6 @@ V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);
 // planet k: 0 Mercury, 1 Venus, 2 Mars, 3 Jupiter, 4 Saturn
 V3 planet_direction(int k, int year, int dayOfYear, double clockSeconds, double dstHours, double* magnitude);
 double sky_days(int year, int dayOfYear, double clockSeconds, double dstHours);      // days from noon of 1 January 2000, Universal Time
-void sky_turned(double from, double to, V3 axis[3]);      // the way the heavens have turned about the pole between two moments (sky_days): where east, up and south have gone
 V3 moon_direction(int year, int dayOfYear, double clockSeconds, double dstHours, double* litFraction);
 const int SIM_STEP_PARTS = 6; extern double SIM_STEP_MS[SIM_STEP_PARTS];      // (the tools: src/sim.cpp)
 void sim_step(double dt);          // advance without drawing

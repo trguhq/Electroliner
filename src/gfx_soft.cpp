@@ -124,7 +124,7 @@ static void raster(const SV* p, int flags) {
     if (x0 > x1 || y0 > y1) return;
     tris++;
     bool blend = flags & DRAW_BLEND, sky = flags & DRAW_SKY, glow = flags & (DRAW_SKY | DRAW_GLOW);
-    float inv = 1 / area, k = env[28] * ((flags & DRAW_HAZE) ? 0.28f : 1.0f);
+    float inv = 1 / area; const float k = env[28], knee = (float)HAZE_KNEE, even = (float)HAZE_EVEN * k;
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
             float px = x + 0.5f, py = y + 0.5f;
@@ -173,7 +173,7 @@ static void raster(const SV* p, int flags) {
                 r += (q0 * p[0].ar + q1 * p[1].ar + q2 * p[2].ar) * lr; g += (q0 * p[0].ag + q1 * p[1].ag + q2 * p[2].ag) * lg; b += (q0 * p[0].ab + q1 * p[1].ab + q2 * p[2].ab) * lb;
             }
             if (!glow) {
-                float d = (q0 * p[0].d + q1 * p[1].d + q2 * p[2].d) * k, f = expf(-d * d);
+                const float off = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d, d = (off < knee ? off : knee) * k, f = expf(-d * d - (off > knee ? (off - knee) * even : 0));
                 r = env[25] + (r - env[25]) * f; g = env[26] + (g - env[26]) * f; b = env[27] + (b - env[27]) * f;
             }
             u8* c = &color[(y * W + x) * 4];

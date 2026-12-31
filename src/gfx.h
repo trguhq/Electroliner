@@ -13,6 +13,13 @@ enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16
 // flickers far off nor comes and goes at once; it takes its place in depth as an opaque mesh does, and is drawn after those
 const double MELT_FULL = 110.0, MELT_END = 260.0;      // (web/electroliner.js, FS, has the same two)
 // top: drawn over everything, with no depth test (the name boards; drawn last)
+// haze: what stands in the far layer, behind everything near (sim.cpp): none of the frame's beams reaches it
+// The haze itself goes by the distance alone, one law for everything drawn (the owner, 31 December 2026: "many buildings in distance get no distance
+// fog"): to HAZE_KNEE it thickens as it always did, with the square of the distance; beyond, evenly, HAZE_EVEN of the density a metre. So the ground and
+// the houses near by look as before, and a tower, the houses about it, the land and the lake behind it fade together: at 4.5 km 0.59 of the contrast
+// is left, at 13 km 0.23, at 32 km 0.03. (Until 0.3.48 the far layer had 0.28 of the density: a landmark jumped from a third of its contrast to nine
+// tenths as it passed into that layer at 4.5 km, and stood black among pale houses.) The page's shader has the same two figures (web/electroliner.js, FS).
+const double HAZE_KNEE = 2200.0, HAZE_EVEN = 0.462;
 //   // sky: unlit, no fog, no depth; glow: unlit, no fog; glow and blend: fades out beyond 380 m
 
 // gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit snow spare beams[60]  (92 floats)

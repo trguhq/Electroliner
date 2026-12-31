@@ -196,6 +196,8 @@ train.455_about = Locomotora de trole y baterías de 1927: donde no hay cable, u
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = General Electric de 50 toneladas con cabina central, uno de los “pups” (cachorros) del personal. Lleva la carga de Zion: pocos vagones y un furgón de cola.
 train.cta_about = Tren de las horas de más tráfico, con coches serie 4000: de Wilmette por Evanston, luego expreso hasta el Loop, y le da la vuelta.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Coches serie 4000 de Kimball al Loop: seis pasos a nivel y un puente de madera, y luego arriba, sobre la estructura de acero.
 train.camera_about = Sin tren que conducir: a pie o volando, por toda la línea y a cualquier hora, mientras circulan los trenes del horario.
 
 

@@ -3251,9 +3251,11 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   structure clad in wood panelling, with an enclosed corridor leading from the rear to the stairs up to the platform" (Foster,
   1957); Noyes's under the viaduct north of the street (1959). Each with its name over the door, a lamp, a telephone booth
   before it; the 1931 island canopy, a stair house, the North Shore's side platform.
-- **Isabella Street** is not modelled: the stand-in platforms there straddle the street's grade crossing, and the frame house
-  of about 1926 stood "atop of the south end of the southbound platform near the street", which needs the station's place in
-  the scene settled first.
+- **Isabella Street** is not modelled: the station's place in the scene is the street's grade crossing itself, and the frame house
+  of about 1926 stood "atop of the south end of the southbound platform near the street", so north of it. The stand-in
+  platforms are parted at the street, and the stand-in houses stand north of it (31 December 2026; until then both lay across
+  the roadway). A rule for every stand-in platform that a street crosses on the level (`sidePlatform`, `src/sim.cpp`); no other
+  station of either branch line comes under it, and no other house of theirs stands on a roadway.
 - **The bridges.** The model's bridges over the houses carry the rails 5.6 m over the street at South Boulevard and 4.9 m at
   Central, where the street is drawn 0.75 m over the ground under the bridge (the girder there is posted 13 ft 9 in, about 5.7 m
   rail to street in fact), and their girders reach 2.0 m under the rails. The houses' walls rise to a metre under the rails, the
@@ -3272,6 +3274,73 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   side windows' number, the stair houses' and stairs' places, the name boards (dark with cream letters) and their places, Linden's
   wings still flat-roofed in 1950 (the roof was later carried over them; no date found), Central's auxiliary exit drawn in the
   bridge's north abutment (it stood under steel north of the street, which the model's bridge does not reach).
+
+## The Ravenswood line, Clark Junction to Kimball (31 December 2026; not yet published)
+
+The owner: "I want to try the line to kimball if you think you can do it ... Do it the same way as the Evanston line where it shares all the world data with the other lines", and "Make a playable service of the Ravenswood line".
+
+A third line in the same engine (`LINE_RAVENSWOOD`, `src/line.h`): the main line as far as the section's start at s0 = 17,600 m, just north of Belmont's platforms, then 7.7 km of its own to Kimball and Lawrence Avenues. It is put together when it is chosen, as the Evanston line is, so
+that nothing south of the junction is held twice. The tables of the main line and of the Evanston line are what they were, to the byte.
+
+- **Track** (`tools/build_line.py ravenswood`; one tool for both branch lines, what differs between them in its table `LINES`): today's two Brown Line tracks of OpenStreetMap (ODbL, read 31 December 2026), which lie on the alignment of 1907. Straights are fitted to the map's points and joined
+  by curves with easements: every point of the map lies within 1.5 m of the line, half of them within 0.4 m. Outbound the train leaves track 4 for track 3 by a crossover and crosses tracks 2 and 1 on the level, as until the flyover of 2021; inbound it comes in on track 1. Curves of 215 m at the junction,
+  124, 130 and 180 m on the way, 36 m into Kimball. At the river the tracks go round on the detour of 1950, up to 5.5 m north of the straight line (`data/ravenswood_1950.json`, `bridge`).
+- **Heights**: along the structure those the rails have today (the county's lidar surface of 2022, in the record as `rail_2022`), at least 5.6 m over each street; 10.1 m over the street where the 'L' passes over the Chicago & North Western's bank; the ramp west of Western Avenue at 19 in a thousand, the steepest.
+  Steel to 23,354 m, a fill between walls, on the ground from about 23,410 m.
+- **Side tracks** (`tools/line_rails.py ravenswood`, `src/gen/rails_ravenswood.cpp`; run it after `build_line.py` or `build_branches.py`): of the world's one list (`src/gen/branches.cpp`) the lengths within reach of the line, less the map's own copy of it; the main line's four tracks running on from the junction for 2 km;
+  the Chicago & North Western south to Belmont on its bank, its rails 3.5 to 4.4 m over Ravenswood Avenue, on steel over the cross streets; the storage track at Western; the crossovers of 1950; Kimball's yard: fifteen stub tracks to Lawrence Avenue (the map's, within 2 m of the record), two into the shop, three beside it.
+- **The river bridge** is a timber trestle (`build_trestle`, `src/world.cpp`; the span named in the line's data, `LineData::trestle`): "rather makeshift" is all that is written of it. Bents of seven piles 4.6 m apart with sway braces, a stringer under each rail, the ties open, guard timbers, planked bulkheads: the common pile trestle; every dimension ASSUMED.
+- **Stations**: the chapter below. The closed Ravenswood station is drawn and is no train's stop (`STATION_CLOSED`).
+- **Crossings**: Rockwell, Francisco, Sacramento, Albany, Kedzie and Spaulding. Their gates were worked by gatemen: the game's gates, with nothing that flashes (kind 3, `src/scene.h`). No gateman stands there.
+- **Power**: third rail throughout.
+
+**The trains the computer runs.** Their two courses named "Ravenswood" (`src/gen/cta_paths.cpp`, by the Outer and by the Inner Loop) end on the other lines at the edge of what is drawn of the branch, and stay as they are there. On their own line they are carried on over its two tracks to Kimball when it is chosen
+(`join_courses`, `src/line.cpp`), with its eleven stations: no table is added. They have 4 cars in the rush hours and 2 otherwise, as the record has it [ASSUMED there]; every train calls everywhere, though by day A and B trains passed some stations. At Kimball a train that has come in is taken off and the next begins.
+
+**The other trains** go on by the main line where this one turns off it (`line_parted`, `src/line.h`): the North Shore's by the main line's own timetable, track and speed restrictions, so that one sees them run straight on at Clark junction; the North-South and Evanston trains as ever. Where the player's train crosses their tracks
+at the junction they stop for it (`survey_player`, `src/cta.cpp`; `cta_ahead` for the North Shore's). The junction itself has no signals for the player.
+
+**One change on the Evanston line too**: the gates of a line's own crossings come down for the CTA's trains the computer runs (`own_trains`, `src/sim.cpp`); they had stayed up for them.
+
+**The service to drive**, "CTA Ravenswood" in the chooser. Choosing it starts the program on this line. Its timetable is made by the page from the record's figures, which `tools/build_maps.py` puts into `web/maps.json` (`service`): A and B trains in turn from 6:30 a.m. to 9:15 p.m. (Saturdays 7:15), trains to every station
+before and after and on Sundays; Kimball to Randolph and Wells in 31 minutes, 34 to every station; round the Loop counterclockwise and home again, as two runs. Of the day's trains, one every three minutes, every fifth is offered, of the others every third; each is moved by up to five minutes to keep clear of the North Shore's, or left out: 185 runs.
+The player's train goes round the Outer Loop at every hour; the Inner Loop of late evenings and Sundays is the computer's trains' only. The night shuttle to Fullerton is not offered.
+
+**The cars are a stand-in.** The line ran wooden cars in 1950 (the record, `services.cars`). The owner, 31 December 2026: "4000s first, wood later". Which car a train is made of is said in one place, `cta_car_type` in `src/cta.cpp`.
+
+## The Ravenswood line's stations as they stood in June 1950 (31 December 2026; not yet published)
+
+`data/ravenswood_1950.json` has the twelve stations from Clark Junction to Kimball and Lawrence Avenues (Ravenswood, closed on
+1 August 1949, among them), the level crossings, the river bridge, the terminal and its yard, the tracks and the services: places
+in latitude and longitude, sizes in metres, the sources with each; what is not documented is marked `"assumed"`, with a why.
+Sources: the pages of the line and its stations on chicago-l.org (Graham Garfield); the CTA's track book of about 1950 with its
+yard sheet of 20 October 1949, its service pamphlets of 1949 and 1950 and its list of cars of 15 March 1951 (irm-cta.org); the ISGS
+air photograph of Cook County of 1938-39 and the county's lidar surface of 2022; OpenStreetMap.
+
+**How they are drawn.** `tools/l_stations.py` makes the table `src/gen/l_stations.cpp` from the record; run it after any change of
+the record. `src/ev_stations.cpp` finds a station's row by its place (within 90 m), whatever the scene calls it, and draws it with the
+Evanston line's parts, which take their measures from the row:
+
+- the brick house of 1907 at street level under the tracks (Southport, Paulina, Addison, Irving Park, Montrose, Ravenswood, Damen):
+  `brick1910`, Davis Street's, 7.6 m square, three bays wide, its trim of the same brick, a hood over the door, gooseneck lamps;
+- Western Avenue's terra cotta house of the late 1920s: `south_blvd`, with Central Street's shops either side of the entrance;
+- the small wooden house on the platform's street end (Rockwell, Francisco): `wood1931`, Foster's and Noyes's, in white clapboard;
+- the stucco bungalow (Kedzie) and the house of two gabled wings at the corner (Kimball): `bungalow`, which was `linden`;
+- the canopies: over side platforms `nsl_platform`'s roof and arms, arched, with a latticed girder along its columns; between the
+  tracks `linden_canopy`. The platforms are sim.cpp's own, with their ends where the row has them. A closed station has no lamps, and
+  its windows stay dark.
+
+No column of the steel structure stands in a house under it (`ev_no_column`), and a building of the scene that stands where a house
+does is left out (`ev_clears`). Dempster Street's stand-in house and car lot are not set at the end of a line whose last station
+comes from the record (Kimball). The Evanston line's stations are as before: the meshes of its houses and platforms, summer and winter,
+and thirteen pictures of them were compared with those made before the change, and none differs.
+
+**ASSUMED**: that the closed Ravenswood station still stood in June 1950 (the track book draws its platforms; no date of its
+demolition was found) and where along the block its house was; the place of Southport's canopy (its platform's ends are good to 10 m);
+the places of the stairs; the size and the front of Western's house (no photograph of it was found); the size of Kedzie's house and
+the length of its platform; the south end of Kimball's platform and canopy (good to 10 m), its tower's place and its shop's length and
+height; hand-worked gates and gatemen at Rockwell Street, Francisco, Sacramento and Albany Avenues (documented at Kedzie and Spaulding
+Avenues); the intervals in the evening, on Sundays and at night, the time from Kimball to the Loop and the number of cars.
 
 ## Landmarks along the Evanston line (0.2.46)
 
@@ -15967,9 +16036,15 @@ The owner: "road cuts right through wrigley building." It was North Water Street
 - **Between the halves**: in 1950 North Water Street lay one level down there, open to the sky; the plaza over it was "constructed in 1956" (the landmark report, 2012, page 21), with the walkways at the third floor and higher up as the model has them. The scene's ground there is at Michigan Avenue's level, so the floor behind the arcade is plain paving without a street [ASSUMED], and the bridge plaza before the two fronts, bare ground until now, is paved with it. Both are one outline in the record (`paved` in `data/skyline.json`, metres east and south of the middle; any landmark's record may have one).
 - **Checked** on a trial copy of the scene's table: before and after from the avenue, from above, from Rush Street, and straight down on Wacker Drive and Michigan Avenue; no face of the new paving lies on another.
 
-## The sky glides (31 December 2026; 0.3.48)
+## The sky once a second (31 December 2026)
 
-The owner: "what would it cost to update the celestial bodies once a second rather than once a minute?" The sun, moon, planets and stars are one mesh with the sky's dome, drawn afresh when the sun has moved 0.004 of a radian, which is once a minute: everything in it jumped by a quarter of a degree. A redraw takes 0.18 ms at night and 0.04 by day (native), so once a second would have cost nothing to speak of; but the mesh can as well be turned as it stands. In every frame it is now placed turned about the pole by the time gone since it was drawn (`sky_turned`, `src/sim.cpp`), and is still redrawn once a minute, for its colours. What the sun and the moon creep along among the stars in that minute (0.0007 and 0.009 of a degree) is left to the redraw. `test_light` holds the turned sun against the reckoned one 50 seconds on.
+Sun, moon, planets and stars are one mesh with the sky's dome. Until 0.3.47 it was drawn anew when the sun had moved 0.004 of a radian, once a minute, and everything in it jumped by a quarter of a degree. In 0.3.48
+it was turned about the pole in every frame instead, and still drawn once a minute for its colors. The owner, of the light first: "the sky's light updates once a minute too like the celestials did ... once a second would
+be fine too"; then of the stars: "i think the stars should update once a second like the sun rather than continuously, but each second the planets be animated in their courses as well as rotating the stars etc."
+
+So now, as the clock's second changes, the whole sky is drawn for that moment (`light_update`, `src/sim.cpp`): the dome's colors, the sun, the moon with its phase, the stars that are out, and each planet where its own orbit
+has it (`planet_equatorial`: the elements of the major planets by Standish). Nothing in it moves in between. In a second the heavens turn by 15 seconds of arc, less than a tenth of a pixel, so it looks even. A drawing takes
+0.18 ms at night and 0.04 by day. The light on the ground and the haze are worked out in every step as before.
 
 ## The Palmolive Building's floodlights (31 December 2026)
 
@@ -15996,3 +16071,138 @@ bright as the stone round it, so that it could not be told from it.
   long sides (`WALTON_RECESS_LIT` in `src/michigan_towers.cpp`; false: dark, as photographed). **ESTIMATED:** how high the light carries in the recesses, how dark the terra cotta is in it.
 - **Not right yet, by day** (seen on the same photographs, not touched here): in the core's middle five bays the first, third and fifth are the ones set back, where the model has the second and fourth; at night those three stood out as lit strips
   between dark bays above the 18th floor. And the beacon stands about 160 to 167 m over the street on four of the photographs, where the model has it at 185 m: the mast is some 20 m too tall.
+
+## The lakefront from North Avenue to the river's mouth (31 December 2026; 0.3.48)
+
+The owner: "my first question is are there large buildings over there that would be visible from teh tracks?", then "start with the tall ones and include the lakefront in that area unless it goes way far away", "so i'd like the whole shore included at least land", "how about all 5-9 stories but leave out the streets and trees and smaller buildings?", and of the bare blocks between: "Leave them bare". The buildings end 520 m from the line. Beyond them lay a green plain as far as the horizon, for the elevation raster ended at the shore and its last value was carried on eastward; the lake was nowhere.
+
+All of it is an area of its own (`LAKEFRONT`, `src/far_city.h`), beside the city beyond the two bends (`FAR_BENDS`): each area has a table, a place on the line that it is seen from (here 11,500 m) and a distance to that place within which it is held and drawn (here 2,600 m: from 5.5 to 8.8 mi). `tools/lakefront.py` writes `src/gen/lakefront.cpp` from `data/lakefront_1950.json` in a second; it needs no build of the scene and no download.
+
+### The shore
+- **One line** from north to south with the land to its right (`edge`): North Avenue Beach, its hooked breakwater, the strand and Oak Street Beach, the outer Drive's sea wall, the small beach at Ohio Street, the wall about the filled ground at the root of Navy Pier. A node of the ground's net (25 m) by it lies as high over the lake, or as deep under it, as it is far from the line; so the water's edge is drawn where the line runs, and not as a stair of the net's squares.
+- **Where it is from**: the photograph of 1938-39, to about 3 m. The sea wall, its walk (18 m) and the Drive's eight lanes (27 m, their middle 32 m behind the wall's face) were measured on the photograph laid out straight along the wall, to 1 m. The hooked breakwater stands on the photograph with open water on both sides; the sand behind it was filled in 1939 and 1940, and its strand is today's, off the lidar surface of 2022 [ASSUMED to have been so in 1950]. The photograph lies 8 m west of the map north of 12,620 m, and up to 12 m north of it at the breakwater.
+- **In the water**: the harbour breakwaters off Oak Street, the outer one as far as its corner and south from there to the harbour's entrance (the light at its end is not drawn), the lock and the controlling works of 1938, the walls about them.
+- **The Drive** is a level roadway behind the walk, and by the beaches a deck as high at each point as the highest ground about it (laid on the slope by its middle, as a street is, its inland half lay under the ground); it rises on walls to its bridge of 1937 over the river, and turns west and south again in the S-curve, down to Randolph Street. The bridge is a plain deck, without its houses. No street of the lower level is drawn.
+- **Navy Pier** is left out: it lies 2.1 to 3 km from the line, and would want a landmark's model of its head house, sheds and auditorium on a deck of some 900 by 90 m.
+
+### The ground
+Each node of the net has a byte that says what lies on it: nothing said, a share of 1 to 100 of a city's ground (paved, built on, trodden: grey-brown, `far_cover`), sand, or lawn. The share grows from what the scene has at its edge to the whole within 260 m, so that no line shows where one passes into the other. Ten kilometres of streets carry on those that the scene breaks off, as far as the inner drive.
+
+### The buildings
+117, of which 66 have ten storeys or more (or 31 m) and 51 five to nine (`size`: middle). Each is one to five upright boxes with a height over the street, in the ordinary form (`building_emit`) with panes on every wall, for one sees them from the lake too. No houses, shops, trees, lamps or traffic between them, by the owner's word.
+- **Which stood**: the City's outlines of today, each looked for on the photograph; what that does not show there with the same outline is later and out, unless its year lies between 1939 and 1950. The City's years 1901 and 0 say nothing. Of the 102 outlines of five to nine storeys that the scene had not, 24 stood; five more, of 30 to 31 m or built over since, were added after.
+- **What is gone since** was read off the photograph in one pass: 22, among them the Kraft Building on Peshtigo Court, the riding club on McClurg Court, the far end of the North Pier Terminal, the building of the American Medical Association, the Michigan Square Building, nine-storey 900 North Michigan and the Farwell Building, which had eleven storeys.
+- **Heights**: 91 by the lidar surface of 2022 less the street; 21 by the length of their shadows, 2.05 m to a metre (measured on three towers whose height is known), good to a storey [ESTIMATED]; one written (the McGraw-Hill Building, 190 feet); four ASSUMED, three of them from their storeys (the Farwell Building's 42 m). Where another building's shadow ends on a roof, that gave the roof: the Michigan Square Building, 25 m. Wesley Memorial Hospital, opened in 1941, is ASSUMED in its whole form.
+- **Colours** are ASSUMED, and so are the years of 28 of the middle ones; some of the names are by the place alone (the riding club, the works on the river).
+- **The scene's own** (`over`, called by `tools/build_scene.py`): eleven that stand where one of these does, too low or without their towers, are left out, and 25 small houses of today between the Ogden Slip and the river (`not_there`), where the photograph has works.
+- **Not in it**: 860-880 and 1350-1360 North Lake Shore Drive, which were going up in June 1950; the Fourth Presbyterian Church, which is no box.
+
+### The lake to the horizon, everywhere
+The great sheet of the lake had lain four metres under the great disc of the far land since it was made, and showed nowhere on the line: beyond the last tile of the ground the lake was green. It lies over the disc now, and begins at the shore that the wide ground has, read off it every 200 m (`world_shore`), where it was a rough line good to a few hundred metres. The tiles leave the open lake to it, for two sheets, one with the near haze and one with the far, showed every tile's edge as a step in the blue; a tile with a pit in its bed keeps its own whole. About an eye flown low over the lake lies a square of near water, because the far layer begins 120 m off.
+- **The land that hides it.** Laid so, the lake stood also where a rise of the ground hides it from a train: at 84.0 to 85.5 and 86.3 to 88.6 miles (from Drexel to Rawson and north of College Avenue) and in the Skokie Valley, 22 to 30 miles, for the far land is a flat disc. One rule for the whole line mends that (`tools/far_land.py`,
+  `src/gen/far_land.cpp`): for every two kilometres of shore the place between the drawn ground and the water that stands highest to a driver's eye, and its true height (the 3DEP elevation raster at 75 m, public domain, the middle one of eight lines across the land; bare ground). Along those places stands a low strip in the
+  far land's own colour, with its haze, its snow and its night, 174 triangles in all. In a flat world the lake's horizon stands as high as the eye, on the round earth a little lower; the strip is raised by as much, more the farther ahead of the eye it lies, and so hides just what the land does. Where the drawn ground reaches the
+  shore, or to within 600 m of it, there is none: nothing about the city's lakefront changes. It lays colour but no depth: the landmarks beyond the drawn ground stand as they did.
+- **Where the lake shows now**, held against the land's true heights with the earth's curve: from the driver's eye (2.4 m over the rail) nowhere between 20 and 39 or 84 and 89 miles, where the land hides it, and at 47 to 59 miles as a line of two or three pixels in a picture 900 high, where the land allows two; ahead and to the side
+  it is true to half a pixel. From 25 m over the rail it stands as a thin line nearly everywhere from the South Side to Milwaukee, as it would, to one or two pixels. About North Chicago, Waukegan and Racine, where the drawn ground reaches the shore, it still shows some kilometres ahead as a line of a pixel or so more than it should.
+- **No flicker**: over fourteen pictures 1.2 m apart at five places the band about the horizon changes from one to the next by as many pixels as it did before. Nothing can stand behind the sheet that should be before it: it is drawn in the far layer, before all that is near.
+
+### Checked, and what it costs
+- **No two in one place**: of the 117 none stands in a building of the scene that stays, but for 24 m2 of one shed beside 1164 North Dearborn Street; four pairs of neighbours by East Lake Shore Drive, Walton Place and Scott Street share a strip of 18 to 45 m2 where their outlines were read off the lidar surface; none stands in a street by more than 17 m2. Looked at from the cab, from 8 and 25 m over the rail, from the air, from over the lake and straight down; in January and at half past nine at night.
+- **Triangles**: 164,000 in all, 119,000 the tall ones, the shore and the streets, 44,000 those of five to nine storeys. A frame at 7.3 mi looking right goes from 1.96 to 2.10 million, one southbound past St. Michael's from 2.05 to 2.19, with some 30 draws more.
+- **Time**: 0.82 ms of the processor's a step on a run from 9,000 to 14,300 m, the same with and without to 0.01 ms; the worst step 11 ms either way. **Memory**: about 9 MB of meshes while it is held [ESTIMATED from the city beyond the bends, 53 bytes a triangle]. **Download**: 12 kB more, packed, of which 2.5 kB for those of five to nine storeys.
+- **A park of today** on this ground, Bennett Park by Grand Avenue, is on the list of those that came later (`data/parks_1950.json`) and goes with the next build of the scene.
+- **Streets of today still there**, from the map: East North Water Street east of McClurg Court with its trees, North Cityfront Plaza Drive, North Park Drive, East River Drive, North New Street south of Illinois Street.
+- **Not settled**: how far North Avenue Beach had been filled by June 1950; the forms of the towers of Wesley Memorial Hospital; the names and years of the works by the slip.
+- **Sources**: the state survey's photograph of 1938-39 (https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer) and its lidar surface of 2022 (https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer); the City of Chicago's building footprints (https://data.cityofchicago.org/resource/syp8-uezg.json); OpenStreetMap; the McGraw-Hill Building (https://www.wikipedia.org/wiki/McGraw-Hill_Building_(Chicago)); Northwestern Memorial Hospital's history (https://www.nm.org/about-us/history/northwestern-memorial-hospital-timeline, https://en.wikipedia.org/wiki/Northwestern_Memorial_Hospital); the Farwell Building (https://structurae.net/structures/farwell-building); 900 North Michigan Avenue (https://www.artic.edu/artworks/262137/900-north-michigan-avenue-building-collection, https://homepages.math.uic.edu/~tangora/JarvisHunt-list.html); the Michigan Square Building (https://www.preservationchicago.org/diana-court-at-michigan-square-building-by-holabird-root-built-in-1930-demolished-in-1973/).
+
+## The scenes built faster, and all at once (31 December 2026)
+
+The owner: "it's back to taking very long to build the scene again. anything we can do about that?" The main line's scene took 17 to 22 minutes and the Evanston line's another 6 to 8 after it.
+
+- **Where the time went:** in asking the same thing of one building at a time. For every one of the map's 346,310 outlines the builder asked for its distance to the track, to every other track, to the shore, the landmarks and the parks, before it was known whether the building lay in reach at all; and a test against outlines (`inside`) went through all their edges for every single point.
+- **Now** those questions are asked once for all buildings together, only the outlines in reach are looked at one by one, and a test looks first at the boxes round the outlines. No rule and no figure is changed: **the files come out the same to the last byte** as the published ones (both scenes, `far_city.cpp`, both lists of buildings, the name boards).
+- **All lines at once** (`tools/build_scenes.py`): a line that leaves the main line needs the main line's finished scene only at the very end, so its builder starts at the same time and waits there (`MAIN_SCENE_DONE`). What each says goes to `build/scene_main.log` and `build/scene_LINE.log`.
+- **Checked:** both scenes at once in 11 and a half minutes (638 and 686 seconds) while six other jobs shared the machine's four cores; before, 22 and 7 and a half one after the other. All eight files compared, all the same.
+
+## No traffic where no street is drawn (31 December 2026)
+
+The owner, of the Wrigley Building in 0.3.48: "well there is a road running through there are cars that go." The street between its two halves was no longer drawn, but its traffic still ran: a through street's traffic is laid along the map's own line of it, whatever becomes of its pieces.
+
+- **The rule** (`only_on_streets`, `tools/traffic_paths.py`, once the streets are settled): where a way for traffic has no street within 6 m, and somewhere along that stretch comes more than 12 m from every one, it is cut; what is left of it goes on if it is 250 m long or more. The street our own track lies in (Milwaukee) counts as a street; a bridge's deck drawn a few metres to the side does too.
+- **What it takes off:** 23 of 592 km. Four stretches lie within 800 m of our track: North Water Street through the Wrigley Building (6.03 mi), both roadways of Congress Street through the La Salle Street Station (5.23 mi), and Foster Avenue beyond its end, out on the lake (14.01 mi). The rest are the far ends of country roads, 800 m and more off, where the cars went on over the fields beyond the last piece of road drawn.
+
+## Lane Technical High School by Riverview Park: lights and smoke (31 December 2026)
+
+The owner: "the big building of the riverview park model doesnt have lights and its smoke stack doesnt smoke." The school north of the park was drawn plain, its glass dark at every hour, and from far off without windows; its power house's stack told nothing of smoke.
+
+- **Lights** (`school_rooms`, `src/riverview.cpp`): it kept evening classes; 36 in a hundred of its rooms are lit, two windows to a room, each from its own time in the evening [the share ASSUMED, a little over the offices']. The same rooms from near and from far off; the power house's hall is lit all night, the tower's four dials shine from far off too.
+- **Smoke** (`school_smoke`): a large place's boiler house, so day and night (`SMOKE_POWER`), from the stack's mouth 46 m up.
+- Its ranges stand in one table now (`school_range`) that the near and the far form both draw from.
+
+## One haze for everything, by its distance (31 December 2026)
+
+The owner, with a picture at dusk from over Lake View toward the Loop: "many buildings in distance get no distance fog." The landmarks beyond 4.5 km stood in the far layer, which had 0.28 of the scene's haze (so that the skyline should show from the 'L' miles off); the houses beyond the bends and on the lakefront, new since 0.3.47, had the whole of it. So black towers stood among houses that had all but gone into the sky. The far land and the lake had the thin haze too: behind the last pale houses the plain began again dark green.
+
+- **Now** the haze goes by the distance alone, for everything that is drawn (`HAZE_KNEE`, `HAZE_EVEN`, `src/gfx.h`; the page's shader has the same two figures). Up to 2,200 m it is what it was, with the square of the distance; beyond, it thickens evenly, as haze does. What is left of a thing's contrast:
+
+  | distance | houses before | landmarks, land and lake before | everything now |
+  |---|---|---|---|
+  | 1 km | 0.94 | (0.94) | 0.94 |
+  | 2.2 km | 0.76 | (0.76) | 0.76 |
+  | 4.5 km | 0.32 | 0.32, then at once 0.91 | 0.59 |
+  | 6.6 km | 0.08 | 0.82 | 0.47 |
+  | 13 km (Howard Street to the Loop) | none | 0.47 | 0.23 |
+  | 32 km | none | 0.01 | 0.03 |
+
+- Lit windows carry farther, as before (a lamp's haze is 0.45 of its distance). By day landmarks are drawn to 40 km instead of 32, where a hundredth of their contrast is left; after dark to 55 as before (`SKYLINE_REACH`, `src/skyline.h`).
+- On 23 December the owner had wanted the haze left as it was, for one dark building at 35.8 mi; the near haze is as it was.
+
+## Streets and trees out to where the houses stand (31 December 2026)
+
+The project owner: "some of the area that already has buildings needs roads and trees". Across a cemetery or a large park (`open_spans` in `tools/build_scene.py`) the houses go out to
+1,500 m on that side of the line, but the streets ended at 1,000 m (`ROAD_REACH`) everywhere, and with them the trees along the streets. So some 9,000 houses in 21 places stood on bare
+grass: west of Graceland Cemetery and of Wilson Avenue, south of Oakton Street, in Kenosha, Racine, Cudahy and Milwaukee.
+
+There the streets now go as far as the houses (`in_open`): 1,273 pieces, 142 km, wherever a house stands within 60 m or between two such, and some 9,300 trees with them. They are streets of the
+map like the others and pass the same tests for 1950. Nothing else changes by them: no traffic runs there, no crossing with signs or signals is made, and the first 1,000 m are as they were. The
+blocks by the lake stay without streets and trees, the owner's word of the same day ("Leave them bare").
+
+And no tree stands inside a building any more, wherever along the line: only the corners and the middles of the walls had been asked about, and trees grew up through the roofs of the larger houses.
+
+Milwaukee's valley (`VALLEY_STRIP`) is taken on the main line alone: on the Evanston line its 1,190 houses had stood in the last section's list, sixty-five miles from any train.
+
+## Parks on the start screen's maps (31 December 2026)
+
+`tools/build_maps.py` draws the scene's parks, cemeteries and playing fields green, and Riverview's ground, which lies beyond the scene, out of its landmark's record (`grounds` in
+`data/prominent.json`); the owner: "and no riverside park in the map". The scene hands them over in `build/scene_map.json` (`areas`), and the streets and houses of the city beyond the two bends
+with them (`far_roads`, `far_blds`), so that the map shows what the game has. A line that parts from the main line short of Howard shows all of the main line's city. Horner Park, laid out in the
+1950s on an old clay pit, is on the list of later parks (`data/parks_1950.json`).
+
+## The city along the Ravenswood (31 December 2026; not yet published)
+
+The project owner, on the ground to be built up along the CTA's Ravenswood line: "just do the scenery area around the tracks", "Guess what filled blocks if they are similar types of smaller buildings", and of the ground on to Riverview: "plain ground/river in the area between riverview to the north to the yellow and east
+to the yellow, so we can add buildings later if it needs it".
+
+- **Where** (`data/ravenswood_ground_1950.json`, one rule for every tool in `tools/view_ground.py`): 650 m to each side of the line's tracks from Clark junction to beyond Kimball Avenue, and the gaps between that and what stood already. The edges are straight and lie in alleys or on a street: behind Argyle Street,
+  Lawndale, Hamilton, Belmont and Damen Avenues, and Pensacola Avenue's south side. 14.1 km2, of which 8.6 were bare. What stands within 650 m of the line's own track is in that line's scene, which the other lines draw from its tables (`tools/line_views.py`); the rest, most of it between Belmont Avenue and the city beyond the
+  two bends, is `src/gen/far_ravenswood.cpp`, one for every line. No house stands past the edge, and the streets end at it.
+- **Buildings**: about 15,200 on that ground beyond the main line's reach, 13,200 of them within 650 m of the Ravenswood's track. 10,550 are outlines of today's map with a year of 1950 or before on record, 190 have no year and are on the photograph, 60 none and are by the age of their district; 4,430 are stand-ins, 1,850
+  of these by the outline of a later building where the photograph has a roof. Taken by the rules of the city beyond the bends, but that a year on record must be 1950 or before (there 1952). The photograph of 1938-39 was asked about 17,203 outlines (`tools/photo_survey.py more cook1938 ... ravenswood`): it has 83 of a
+  hundred of those that the records date before it. 2,585 roofs are measured. What is large, over 1,500 m2 of ground, 18 m high or six storeys (162 of them), was looked at one by one on the photograph, and so was the whole ground once, for large roofs that are gone: 26 are traced (`data/ravenswood_city_1950.json`), 15 outlines
+  of today with no year on record are of later years, 20 stood though no record says so.
+- **Stand-ins** (`tools/build_photo_blocks.py ravenswood`, `data/reconstructed_ravenswood.json`): 3,295 on lots that the photograph has roofed and that are empty or built anew since, of their neighbours' kind and height, by the generator and not by hand. Today's garages count as standing for it, though the far table leaves them
+  out: without that it set a cottage where each garage stands. None in a park.
+- **Parks**: of those of today, Welles, Chase, Gross and Jensen Park were there (Gross Park was renamed in 1952 for the man who had laid it out, Jensen Park was handed to its park district in 1930); eight small ones were houses, a river bank or, Giddings Plaza, the end of Giddings Street, which is back (`data/parks_1950.json`).
+- **The river**: the North Branch between its banks of 1938-39, read on the photograph every 10 m, from the mouth of the North Shore Channel past Ravenswood Manor and through the land to Riverview, where it goes on along the banks the park has always had. It has the lake's level as the rest of the river has
+  (`src/world.cpp`, `water_setup`: a water that lies wholly on the far city's net). Riverview's own piece lay 2.2 m higher: its banks are as much deeper now, and Addison Street crosses on a plain span [ASSUMED].
+- **The land** (`land` in the ground's file) between the strip and Riverview, north and east of the park: plain ground, no building, no street, no tree. Its levels are true, so that blocks can be put on it without laying it again; about the park they go over to 0.7 m under the park's own ground within 200 m. What was gathered for
+  it is kept with the raw files: `build/ravenswood/land_gathered_1938.json` (seventeen buildings read off the photograph, among them Commonwealth Edison's Northwest Station with its stacks' shadows, and what is later than 1950), `osm_api.json` (streets and outlines) and `assessor_parcels.csv` (lots) beside it.
+- **One level net** for all of it (`data/far_ground_ravenswood.json`, `tools/far_ground.py ravenswood`): nodes 100 m apart, read along today's streets on the lidar surface of 2022; where it lies over the net of the city beyond the bends it has that one's levels (they were 3 cm apart on the mean). Outside the built outline the
+  ground is grass, not a city's.
+- **Edges of all far ground**: a piece of street that only began in it stayed with the main line's scene until 0.3.50 and lay there by itself, 32 of them; they are cut at the edge now, and a piece or a group of pieces that comes within 15 m of no other street and is shorter than 300 m is left out (`tools/far_city.py`, `at_limit`,
+  `stubs`).
+- **Checked** by dry runs of the scene builder against the work branch: within 520 m of the main line nothing changes. Beyond, across Graceland and St. Boniface, 224 stand-ins and undated outlines are judged by the photograph for the first time and 71 more stand. On the new ground nothing stands in water, none in another building,
+  two stand-ins reach more than a metre into a street.
+- **ASSUMED**: that what the photograph has still stood in June 1950; the kind and height of every stand-in. **ESTIMATED**: heights by shadows, to a storey; the traced outlines, to 3 m.
+- **Sources**: as for the city beyond the bends (above), and the Chicago Park District on Gross Park (https://www.chicagoparkdistrict.com/parks-facilities/gross-theodore-park) and Jensen Park (https://www.chicagoparkdistrict.com/parks-facilities/jensen-christ-park).

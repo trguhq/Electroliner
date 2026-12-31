@@ -1,0 +1,612 @@
+{
+ "about": {
+  "what": "The Ravenswood 'L' from Clark Junction to Kimball and Lawrence Avenues as it stood in June 1950: its stations, level crossings, river bridge, terminal, tracks and services. For src/ev_stations.cpp (by tools/l_stations.py) and for whoever lays the line. Read 31 December 2026.",
+  "places": "[latitude, longitude] on the middle line between the two tracks as today's map has them; metres. a: the end nearer the Loop, b: the outer end. A house's front: the middle of its foot on the street, and the way it faces.",
+  "assumed": "\"assumed\": true, with a why: not documented. Everything else is from the sources named.",
+  "photographs": "the Cook County air photograph of 1938-39 (0.67 m to the pixel), straightened along the track: the wooden decks show light beside the dark track, the canopies grey"
+ },
+ "stations": [
+  {
+   "name": "Southport Avenue",
+   "key": "southport",
+   "sign": "SOUTHPORT",
+   "open": true,
+   "skip_stop": "B",
+   "at": [41.943829, -87.663525],
+   "rail_over_street": 6.4,
+   "platforms": {
+    "kind": "side",
+    "a": [41.943838, -87.662915],
+    "b": [41.94382, -87.664135],
+    "length": 101,
+    "deck": "wood on a steel frame",
+    "why": "the photograph is poor here: the ends good to 10 m"
+   },
+   "canopy": {"kind": "arched", "a": [41.943833, -87.663271], "b": [41.943827, -87.663664]},
+   "house": {
+    "kind": "brick",
+    "front": [41.943825, -87.663797],
+    "faces": "west",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "east side of Southport Avenue",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "Its canopy is not on today's map: its length is the other stations', its place read off the photograph.",
+   "source": [
+    "https://www.chicago-l.org/stations/southport.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ],
+   "assumed": true
+  },
+  {
+   "name": "Paulina Street",
+   "key": "paulina",
+   "sign": "LINCOLN-PAULINA",
+   "open": true,
+   "skip_stop": "A",
+   "at": [41.943722, -87.670683],
+   "rail_over_street": 7.8,
+   "platforms": {
+    "kind": "side",
+    "a": [41.943731, -87.67006],
+    "b": [41.943714, -87.671305],
+    "length": 103,
+    "deck": "wood on a steel frame",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "arched", "a": [41.943722, -87.670683], "b": [41.943717, -87.671081]},
+   "house": {
+    "kind": "brick",
+    "front": [41.943717, -87.671093],
+    "faces": "west",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "east side of Paulina Street, where Lincoln Avenue crosses it",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "Drawn from the CTA's photograph of the house, 1940s or 50s: two show windows (one a cigarette stand), gooseneck lamps over the cornice, posters either side (one for the North Shore Line).",
+   "source": [
+    "https://www.chicago-l.org/stations/paulina.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Addison Street",
+   "key": "addison",
+   "sign": "LINCOLN-ADDISON",
+   "open": true,
+   "skip_stop": "B",
+   "at": [41.947006, -87.67473],
+   "rail_over_street": 5.9,
+   "platforms": {
+    "kind": "side",
+    "a": [41.946565, -87.674717],
+    "b": [41.947447, -87.674744],
+    "length": 98,
+    "deck": "wood on a steel frame",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "arched", "a": [41.947046, -87.674732], "b": [41.947339, -87.674741]},
+   "house": {
+    "kind": "brick",
+    "front": [41.947006, -87.67473],
+    "faces": "south",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "north side of Addison Street",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "The signs said Lincoln & Addison.",
+   "source": [
+    "https://www.chicago-l.org/stations/addison-ravens.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Irving Park Road",
+   "key": "irving",
+   "sign": "IRVING PARK",
+   "open": true,
+   "skip_stop": "AB",
+   "at": [41.954516, -87.674956],
+   "rail_over_street": 5.8,
+   "platforms": {
+    "kind": "side",
+    "a": [41.954074, -87.674943],
+    "b": [41.954957, -87.674969],
+    "length": 98,
+    "deck": "wood on a steel frame",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "arched", "a": [41.954349, -87.674951], "b": [41.954637, -87.674959]},
+   "house": {
+    "kind": "brick",
+    "front": [41.954354, -87.674951],
+    "faces": "south",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "north side of Irving Park Road",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "The west platform's south end is hidden on the photograph by a building.",
+   "source": [
+    "https://www.chicago-l.org/stations/irving_park-ravens.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Montrose Avenue",
+   "key": "montrose",
+   "sign": "MONTROSE",
+   "open": true,
+   "skip_stop": "AB",
+   "at": [41.961653, -87.675158],
+   "rail_over_street": 5.6,
+   "platforms": {
+    "kind": "side",
+    "a": [41.961203, -87.675146],
+    "b": [41.962103, -87.67517],
+    "length": 100,
+    "deck": "wood on a steel frame",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "arched", "a": [41.961635, -87.675157], "b": [41.961932, -87.675165]},
+   "house": {
+    "kind": "brick",
+    "front": [41.961599, -87.675156],
+    "faces": "south",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "north side of Montrose Avenue",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "",
+   "source": [
+    "https://www.chicago-l.org/stations/montrose-ravens.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Ravenswood",
+   "key": "ravens",
+   "sign": "RAVENSWOOD",
+   "open": false,
+   "skip_stop": null,
+   "at": [41.964206, -87.675227],
+   "rail_over_street": 5.5,
+   "platforms": {
+    "kind": "side",
+    "a": [41.96376, -87.675215],
+    "b": [41.964651, -87.675239],
+    "length": 99,
+    "deck": "wood on a steel frame",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "arched", "a": [41.96417, -87.675226], "b": [41.964471, -87.675234]},
+   "house": {
+    "kind": "brick",
+    "front": [41.96439, -87.675232],
+    "faces": "east",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "under the tracks in the middle of the block, facing Ravenswood Avenue, south of Wilson Avenue",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform",
+    "why": "where along the block: ASSUMED, under the north end of the canopy"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "Closed on 1 August 1949. The CTA's track book of about 1950 still draws both platforms; no date of demolition is given: that it stood shut in June 1950, dark and with no trains calling, is ASSUMED.",
+   "source": [
+    "https://www.chicago-l.org/stations/ravenswood.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ],
+   "assumed": true,
+   "closed": "1949-08-01"
+  },
+  {
+   "name": "Damen Avenue",
+   "key": "damen",
+   "sign": "DAMEN",
+   "open": true,
+   "skip_stop": "A",
+   "at": [41.966405, -87.679031],
+   "rail_over_street": 5.8,
+   "platforms": {
+    "kind": "side",
+    "a": [41.966414, -87.678415],
+    "b": [41.966396, -87.679647],
+    "length": 102,
+    "deck": "wood on a steel frame",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "arched", "a": [41.966411, -87.67856], "b": [41.966406, -87.678958]},
+   "house": {
+    "kind": "brick",
+    "front": [41.966405, -87.67897],
+    "faces": "west",
+    "width": 7.6,
+    "depth": 7.6,
+    "height": 4.0,
+    "street": "east side of Damen Avenue",
+    "where": "at street level under the tracks; its back doors to a passage and a stair to each platform"
+   },
+   "look": "dark red brick, plain; brick cornice, belt course and hood over the double door; a window either side; flat roof",
+   "note": "The house stands today, restored.",
+   "source": [
+    "https://www.chicago-l.org/stations/damen-ravens.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Western Avenue",
+   "key": "western",
+   "sign": "WESTERN",
+   "open": true,
+   "skip_stop": "AB",
+   "at": [41.966268, -87.688517],
+   "rail_over_street": 5.9,
+   "platforms": {
+    "kind": "side",
+    "a": [41.966276, -87.687926],
+    "b": [41.966261, -87.689109],
+    "length": 98,
+    "deck": "wood on a steel frame",
+    "why": "the Loop end read off the photograph of 1938-39; the outer end ASSUMED from the length of the others"
+   },
+   "canopy": {"kind": "arched", "a": [41.966271, -87.688324], "b": [41.966266, -87.688735]},
+   "house": {
+    "kind": "terra cotta",
+    "front": [41.966267, -87.688656],
+    "faces": "west",
+    "width": 16.8,
+    "depth": 24,
+    "height": 4.5,
+    "street": "east side of Western Avenue",
+    "where": "at street level under the tracks",
+    "assumed": true,
+    "why": "its size: no photograph or plan of it found; as the same architect's house at South Boulevard, with a shop either side"
+   },
+   "look": "rebuilt in the late 1920s (Arthur Gerber): white terra cotta front, cartouches in laurel, pairs of Doric columns, RAPID TRANSIT over the door, shops on Western Avenue; brick sides",
+   "bus_turnaround": "1949, round the sides and back of the house",
+   "note": "The two tracks stand 7.3 m apart round a storage track in the middle (tracks, below). The canopies are those of 1907.",
+   "source": [
+    "https://www.chicago-l.org/stations/western-ravens.html",
+    "http://irm-cta.org/OtherMaps/TrackMapBook/TrackMapBook.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
+   ]
+  },
+  {
+   "name": "Rockwell Street",
+   "key": "rockwell",
+   "sign": "ROCKWELL",
+   "open": true,
+   "skip_stop": "B",
+   "at": [41.966216, -87.69477],
+   "rail_over_street": 0.4,
+   "platforms": {
+    "kind": "island",
+    "a": [41.96622, -87.694208],
+    "b": [41.966212, -87.695331],
+    "length": 93,
+    "deck": "wood",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "posts", "a": [41.96622, -87.694208], "b": [41.966219, -87.694407]},
+   "house": {
+    "kind": "wood",
+    "front": [41.966221, -87.694063],
+    "faces": "east",
+    "width": 3.0,
+    "depth": 12,
+    "height": 2.75,
+    "street": "west side of Rockwell Street",
+    "where": "a small wooden house on the platform's street end between the tracks, narrower than the platform; its roof runs on as the canopy"
+   },
+   "look": "white clapboard with dark trim; a window left of the door, a door with panes; the name on a dark board over them; lamps on crooks",
+   "note": "A deck and a ramp of planks from the walk to the door; one could walk round the house onto the platform (photograph of 22 May 1959).",
+   "source": [
+    "https://www.chicago-l.org/stations/rockwell.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Francisco Avenue",
+   "key": "francisco",
+   "sign": "FRANCISCO",
+   "open": true,
+   "skip_stop": "A",
+   "at": [41.966156, -87.702132],
+   "rail_over_street": 0.4,
+   "platforms": {
+    "kind": "island",
+    "a": [41.96616, -87.701568],
+    "b": [41.966151, -87.702695],
+    "length": 93.3,
+    "deck": "wood",
+    "why": "its ends read off the photograph of 1938-39, good to 5 m; that it was not altered by 1950 is ASSUMED"
+   },
+   "canopy": {"kind": "posts", "a": [41.96616, -87.701568], "b": [41.966159, -87.701755]},
+   "house": {
+    "kind": "wood",
+    "front": [41.966162, -87.701411],
+    "faces": "east",
+    "width": 3.0,
+    "depth": 13,
+    "height": 2.75,
+    "street": "west side of Francisco Avenue",
+    "where": "a small wooden house on the platform's street end between the tracks, narrower than the platform; its roof runs on as the canopy"
+   },
+   "look": "white clapboard with dark trim; a window left of the door, a door with panes; the name on a dark board over them; lamps on crooks",
+   "note": "The house stands today, restored: its place is today's map's. Over the name a smaller board: ST. NOS. 2800 W. 4700 N. (photograph of 7 November 1960).",
+   "source": [
+    "https://www.chicago-l.org/stations/francisco.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ]
+  },
+  {
+   "name": "Kedzie Avenue",
+   "key": "kedzie",
+   "sign": "KEDZIE",
+   "open": true,
+   "skip_stop": "AB",
+   "at": [41.9661, -87.709268],
+   "rail_over_street": 0.4,
+   "platforms": {
+    "kind": "island",
+    "a": [41.966104, -87.708706],
+    "b": [41.966094, -87.70983],
+    "length": 93,
+    "deck": "wood",
+    "why": "ASSUMED as long as Rockwell's and Francisco's: the photograph of 1938-39 is poor here"
+   },
+   "canopy": {"kind": "posts", "a": [41.966104, -87.708706], "b": [41.966102, -87.709056]},
+   "house": {
+    "kind": "stucco",
+    "front": [41.966106, -87.708561],
+    "faces": "east",
+    "width": 4.2,
+    "depth": 12,
+    "height": 4.5,
+    "roof": "hip",
+    "street": "west side of Kedzie Avenue",
+    "where": "at the street, between the tracks; the platform behind it",
+    "assumed": true,
+    "why": "its size, from the photographs of 20 August 1970 against the cars beside it"
+   },
+   "look": "Arthur Gerber's bungalow: light stucco, a high front under a bracketed hipped roof of shingles that reaches over the tracks, an awning over the door, the name in a small board; close kin of Linden, Wilmette",
+   "note": "A second way out at the platform's far end to Spaulding Avenue, open part of the time. The house stood until January 1974.",
+   "source": [
+    "https://www.chicago-l.org/stations/kedzie-ravens.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
+    "https://www.openstreetmap.org/ (ODbL)"
+   ],
+   "assumed": true
+  },
+  {
+   "name": "Kimball Avenue",
+   "key": "kimball",
+   "sign": "KIMBALL",
+   "open": true,
+   "skip_stop": "AB",
+   "terminal": true,
+   "at": [41.967748, -87.713133],
+   "rail_over_street": 0.4,
+   "platforms": {
+    "kind": "island",
+    "a": [41.967326, -87.713115],
+    "b": [41.96817, -87.713151],
+    "length": 94,
+    "width": 5.4,
+    "deck": "wood",
+    "assumed": true,
+    "why": "its south end from the yard sheet of 1949 and the darker ground of the photograph of 1938-39: good to 10 m"
+   },
+   "canopy": {
+    "kind": "posts",
+    "a": [41.96765, -87.713129],
+    "b": [41.96817, -87.713151],
+    "assumed": true,
+    "why": "its length (58 m): the photographs of 1915 and 1971 show six bays and more"
+   },
+   "house": {
+    "kind": "stucco",
+    "front": [41.968291, -87.713273],
+    "faces": "west",
+    "width": 8,
+    "depth": 25,
+    "height": 3.4,
+    "roof": "gable",
+    "wing": {"front": [41.96833, -87.713222], "faces": "north", "width": 8, "depth": 15},
+    "street": "south-east corner of Lawrence and Kimball Avenues",
+    "where": "at the head of the platform: one wing along Lawrence Avenue, the other along Kimball Avenue, a gable and a door on each street at the corner",
+    "why": "its size from the roof on the photograph of 1938-39; the wing's from the photograph of about 1915"
+   },
+   "look": "light stucco, two low gabled wings meeting at the corner, half-timbered gables on brackets, shingled hoods over doors and windows, a brick chimney",
+   "note": "Stood until 1973. The loop track along Lawrence Avenue had gone by 1930; a row of shops stood there. The side platform east of the third track is a later addition to the yard sheet of October 1949: left out (ASSUMED later than June 1950).",
+   "source": [
+    "https://www.chicago-l.org/stations/kimball.html",
+    "http://irm-cta.org/OtherMaps/TrackMapBook/TrackMapBook.html",
+    "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
+   ]
+  }
+ ],
+ "crossings": {
+  "streets": [
+   {"street": "Rockwell Street", "at": [41.96622, -87.69372]},
+   {"street": "Francisco Avenue", "at": [41.96616, -87.70105], "note": "Manor Avenue comes into it from both sides on a slant: one wide crossing"},
+   {"street": "Sacramento Avenue", "at": [41.966145, -87.703515]},
+   {"street": "Albany Avenue", "at": [41.966125, -87.70595]},
+   {"street": "Kedzie Avenue", "at": [41.966106, -87.708404], "note": "the Kedzie Avenue streetcar line crosses on the level"},
+   {"street": "Spaulding Avenue", "at": [41.966084, -87.710849]}
+  ],
+  "guard": "gates worked by hand by a gateman at each street, the arms across the whole roadway; a hand-rung bell",
+  "prot": 0,
+  "cattle_guards": true,
+  "assumed": true,
+  "why": "documented: gatemen worked Kedzie and Spaulding regularly until the 1960s. ASSUMED: the same at the other four, and the form of the gates (as at Laramie Avenue on the Douglas Park line until 1956)",
+  "not_a_crossing": "Virginia Avenue stops at the tracks either side (the photograph of 1938-39; today's map)",
+  "source": [
+   "https://www.chicago-l.org/stations/kedzie-ravens.html",
+   "http://irm-cta.org/OtherMaps/TrackMapBook/TrackMapBook.html",
+   "https://www.jonroma.net/media/signaling/railway-signaling/1956/Automatic%20Crossing%20Gates%20on%20CTA%20Are%20Interconnected%20with%20Street%20Traffic%20Lights.pdf"
+  ]
+ },
+ "bridge": {
+  "over": "North Branch of the Chicago River",
+  "kind": "timber trestle, low, rather makeshift",
+  "a": [41.96622, -87.69834],
+  "b": [41.96622, -87.69911],
+  "length": 64,
+  "bend": [[-87.6978, 0], [-87.6983, 3.5], [-87.6989, 5.5], [-87.6994, 4.5], [-87.7, 0]],
+  "bend_what": "the tracks went round on a detour (a shoo-fly) north of the straight line: [longitude, metres north of today's middle line], read off the photograph of 1938-39, good to 2 m",
+  "note": "Replaced by today's bridge on the straight line in 1980-81.",
+  "source": [
+   "https://www.chicago-l.org/operations/lines/ravenswood.html",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
+  ]
+ },
+ "ramp": {
+  "what": "the line comes down to the ground west of Western Avenue: on steel over Campbell Avenue, then between walls on a fill",
+  "top": [41.96628, -87.68974],
+  "steel_ends": [41.96623, -87.69192],
+  "foot": [41.96624, -87.69336],
+  "grade": 0.019,
+  "drawn": {"grade": 0.0228, "why": "over Campbell Avenue the rails of 2022 are 3.5 m over the street, and girders 2 m deep, as the structure is drawn, would stand in the way of its cars: so the ramp begins some 90 m later and is steeper, and the rails are 4.9 m over that street [ASSUMED]"},
+  "source": [
+   "https://www.chicago-l.org/operations/lines/ravenswood.html",
+   "https://www.openstreetmap.org/ (ODbL)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer"
+  ]
+ },
+ "rail_2022": {
+  "what": "[latitude, longitude, the rails' height in metres over the sea, over the ground], along the outbound track: the county's lidar surface of 2022. The structure is that of 1907; at the Chicago & North Western it climbs to nearly 10 m over the street",
+  "rows": [[41.94391, -87.65931, 190.0, 7.2], [41.94386, -87.66233, 189.0, 6.4], [41.94382, -87.66535, 188.2, 5.7], [41.94377, -87.66837, 189.0, 6.8],
+   [41.94375, -87.66958, 189.6, 7.4], [41.94374, -87.67078, 189.8, 7.7], [41.94372, -87.67199, 190.2, 8.1], [41.94372, -87.67259, 189.8, 7.8],
+   [41.94377, -87.67319, 191.3, 9.4], [41.94392, -87.67376, 191.9, 8.6], [41.9442, -87.67423, 191.4, 9.7], [41.9446, -87.6745, 190.8, 9.0],
+   [41.94549, -87.67466, 189.4, 7.5], [41.94639, -87.67469, 188.0, 5.9], [41.94729, -87.67472, 187.9, 5.8], [41.95089, -87.67482, 188.0, 5.6],
+   [41.95449, -87.67493, 188.2, 5.8], [41.95809, -87.67504, 188.2, 5.8], [41.96169, -87.67514, 188.5, 5.7], [41.96528, -87.67534, 188.5, 5.6],
+   [41.96643, -87.67826, 188.1, 5.6], [41.96638, -87.68189, 187.4, 5.2], [41.96636, -87.6843, 187.6, 5.4], [41.96629, -87.68913, 187.5, 5.9],
+   [41.96629, -87.68974, 186.6, 5.2], [41.96627, -87.69034, 185.7, 4.5], [41.96626, -87.69094, 184.7, 3.9], [41.96626, -87.69155, 183.9, 3.1],
+   [41.96625, -87.69215, 182.8, 0.2], [41.96625, -87.69276, 181.9, 0.0], [41.96625, -87.69336, 181.0, 0.0], [41.96625, -87.69457, 180.8, 0.0],
+   [41.96623, -87.69638, 180.9, 0.0], [41.96623, -87.69698, 181.5, 0.0], [41.96621, -87.69759, 182.9, 0.2], [41.9662, -87.69819, 183.4, 3.2],
+   [41.96619, -87.6988, 183.4, 6.4], [41.96619, -87.6994, 183.2, -0.0], [41.96619, -87.7, 182.7, 0.2], [41.9662, -87.70061, 181.8, 0.1],
+   [41.96619, -87.70242, 181.4, 0.0], [41.96616, -87.70604, 182.3, 0.8], [41.96613, -87.70967, 181.4, 0.0], [41.96637, -87.71307, 181.8, -0.0]],
+  "source": ["https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer"]
+ },
+ "power": {
+  "what": "third rail throughout, on the ground too, with gaps at the crossings",
+  "source": ["https://www.chicago-l.org/operations/lines/ravenswood.html"]
+ },
+ "tracks": {
+  "what": "two tracks; outbound trains keep right",
+  "crossovers": [
+   {"near": "west of Southport Avenue", "at": [41.94381, -87.66455]},
+   {"near": "south of Irving Park, between Larchmont Avenue and Byron Street", "at": [41.95295, -87.6749]},
+   {"near": "Lincoln Avenue, east of Western: a pair, from either track to the middle one", "at": [41.96632, -87.68705]}
+  ],
+  "middle_track": {"what": "a storage track between the two at Western, a dead end either way", "from": [41.96634, -87.6846], "to": [41.96627, -87.6896]},
+  "apart": "3.7 m; 7.3 m from Leavitt Street to Campbell Avenue round the middle track, and from Rockwell Street to Kimball Avenue (closing to 3.6 m at the river)",
+  "signals": "none but the interlockings' at Clark Junction and Kimball: the first block signals, on the curve between Montrose and Damen, came in April 1954",
+  "assumed": true,
+  "why": "the crossovers' places: the sheets are drawn out of scale; good to 40 m",
+  "source": ["http://irm-cta.org/OtherMaps/TrackMapBook/TrackMapBook.html", "https://www.chicago-l.org/operations/lines/ravenswood.html"]
+ },
+ "terminal": {
+  "tracks": [
+   {"what": "west platform track, a stub", "at": [[41.96817, -87.713197], [41.9669, -87.71316]]},
+   {"what": "east platform track, a stub", "at": [[41.96817, -87.713095], [41.9669, -87.71306]]},
+   {
+    "what": "third track, for laying over, no platform",
+    "at": [[41.96817, -87.71296], [41.9669, -87.71293]],
+    "assumed": true,
+    "why": "its distance from the second scaled off the yard sheet"
+   }
+  ],
+  "crossovers": "a pair between the two platform tracks south of the platform, and one from the second to the third",
+  "tower": {"what": "a mechanical lever machine, replaced in 1963", "assumed": true, "why": "where it stood is not said: a small cabin south of the platform"},
+  "yard": {
+   "tracks": 15,
+   "way": "north and south, east of the station, stub ends at Lawrence Avenue; the leads come off the outbound track west of Spaulding Avenue",
+   "west_track": [[41.96815, -87.7123], [41.96705, -87.7123]],
+   "east_track": [[41.96815, -87.711665], [41.96705, -87.711665]],
+   "spacing": 3.74,
+   "cars_each": 8,
+   "by_the_shop": {"tracks": 3, "west_track": [[41.96815, -87.712765], [41.96735, -87.712765]], "spacing": 3.7},
+   "ground": [[41.968195, -87.712989], [41.968195, -87.711612], [41.966881, -87.711588], [41.966521, -87.711697], [41.966215, -87.711697], [41.966197, -87.711504], [41.96612, -87.711528], [41.966116, -87.71288], [41.966314, -87.712952]],
+   "ground_what": "the yard's cinders, for the scene (tools/build_scene.py): round its tracks as they are laid (tools/line_rails.py), some 6 m beyond the outermost",
+   "why": "counted alike on the sheet of 20 October 1949 and the photograph of 1938-39, on which the yard is full of cars"
+  },
+  "shop": {
+   "what": "an inspection shop of two tracks, two cars at a time",
+   "corners": [[41.96736, -87.71299], [41.96709, -87.71277]],
+   "height": 6,
+   "assumed": true,
+   "why": "its length and height; its north end and width from the photograph of 1938-39"
+  },
+  "source": [
+   "https://www.chicago-l.org/stations/kimball.html",
+   "http://irm-cta.org/OtherMaps/TrackMapBook/TrackMapBook.html",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
+  ]
+ },
+ "services": {
+  "hours": "Kimball to the Loop 5:30 a.m. to 1:00 a.m.; 1:00 to 5:30 a.m. a shuttle, Kimball to Fullerton (turning at Armitage)",
+  "skip_stop": {
+   "what": "A and B trains in turn",
+   "from": "about 6:30 a.m.",
+   "to": "9:15 p.m. Monday to Friday, 7:15 p.m. Saturday; none on Sundays and holidays",
+   "all": ["Kimball", "Kedzie", "Western", "Montrose", "Irving Park", "Belmont", "Fullerton", "Chicago", "Merchandise Mart", "the ten Loop stations"],
+   "A": ["Francisco", "Damen", "Paulina", "Wellington", "Armitage", "Grand"],
+   "B": ["Rockwell", "Addison", "Southport", "Diversey", "Sedgwick"]
+  },
+  "every": {
+   "what": "a train every 3 minutes at the all-stop stations, 6:30 a.m. to 6:30 p.m., so every 6 minutes at an A or B station (August 1949)",
+   "otherwise_min": [10, 15],
+   "assumed": true,
+   "why": "the evenings and Sundays (10) and the night shuttle (15): not found"
+  },
+  "minutes": {
+   "kimball_to_randolph_wells": 31,
+   "local": 34,
+   "assumed": true,
+   "why": "not found: from 14.9 km at the speed such trains keep today; the CTA says A and B trains saved three minutes"
+  },
+  "loop": "counter-clockwise: down Wells, along Van Buren, up Wabash, along Lake; on the outer track by day, Monday to Saturday; on the inner track late in the evening and on Sundays (from 15 January 1950)",
+  "cars": {
+   "kind": "wooden, open platforms or vestibules: motors 292-400, 1002-1058, 1770-1788, 1804-1807, trailers 1105-1156 (list of 15 March 1951)",
+   "rush": 4,
+   "midday": 2,
+   "assumed": true,
+   "why": "the number: six-car trains began on 1 March 1951; in August 1949 there were 91 per cent more trains with 38 per cent more cars than before"
+  },
+  "speed_limits": "none found",
+  "source": [
+   "http://irm-cta.org/documentation/ServicePamphlets/1949/Files/1949-07-00_EmployeesGuideToN-SService.pdf",
+   "http://irm-cta.org/documentation/ServicePamphlets/1949/Files/1949-07-31_RavenswoodAllExpService.pdf",
+   "http://irm-cta.org/documentation/ServicePamphlets/1950/Files/1950-01-01_N-SAllExpService.pdf",
+   "http://irm-cta.org/RouteDescriptions/RouteHistories/RT/RT-BrownLine.pdf",
+   "http://irm-cta.org/Rosters/RailCarAsgnmnts/RailCarAsgnmnts_1951-03-15.pdf",
+   "https://www.chicago-l.org/operations/towers/tower18.html"
+  ]
+ }
+}

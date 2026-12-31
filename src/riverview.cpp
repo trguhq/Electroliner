@@ -16,13 +16,14 @@
 #include "fields.h"
 #include "world.h"
 #include "snow.h"
+#include "smoke.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
 V3 C0;                          // the park's middle on its ground (the record's point; for the tower by itself, where that would lie)
 V3 C, E, S;                     // the frame in use: its origin on the ground, its own east and south
 int LV = 1;                     // the form being built: 0 far, 1 near, 2 the finest
-const double FY = -0.75;        // how far down the ground's edges go: just under the wide plain about the park, 0.7 m below it (whatever hangs lower would show: this layer is drawn over that one)
+const double FY = -0.75;        // how far down the ground's edges go: just under the ground laid about the park, 0.7 m below it (data/far_ground_ravenswood.json), and the great plain beyond, as low
 bool FAR_() { return LV == 0; }
 bool FINE() { return LV == 2; }
 #define CALLED __attribute__((noinline))      // (the little builders below stand in some thousand places; written out at each they made this file's code a quarter larger)
@@ -214,7 +215,7 @@ void path(MeshBuilder& mb, const P2* q, int n, double w, Col col, int k) {
 const P2 BANK_E[] = {{-853, 113}, {-838, 220}, {-823, 309}, {-808, 400}, {-795, 485}, {-781, 540}, {-767, 575}, {-750, 610}, {-723, 660}, {-694, 710}, {-662, 760}, {-636, 805}, {-603, 845}, {-575, 875}, {-545, 898.5}, {-541, 922}, {-498, 957}, {-463, 984}, {-440, 1020}};
 const P2 BANK_W[] = {{-900, 113}, {-880, 220}, {-868, 309}, {-853, 400}, {-842, 485}, {-830, 545}, {-815, 585}, {-795, 625}, {-770, 665}, {-737, 712}, {-705, 762}, {-683, 812}, {-655, 853}, {-634, 878}, {-606, 898.5}, {-600, 922}, {-560, 962}, {-516, 996}, {-482, 1034}};
 const int NBANK = 15, NRIVER = 19;                                // (the last four: past Belmont Avenue, for the bridge's sake)
-const double WATER_Y = -2.3;                                     // the river below the park's ground [the lidar's 177 to 178 m against 180]
+const double PARK_GROUND = 180.1, WATER_Y = LAKE_SURFACE + 0.18 - PARK_GROUND, BANK = 6.5;      // the park's own ground (data/landmark_ground.csv: it keeps to it); the river below that: a hand's breadth over the river as it runs through the land about the park (src/world.cpp, water_setup: one water with the lake), whose surface goes on beneath; how far out the bank's foot lies
 double west_of(double z) { return -240 + 0.0235 * (z - 89); }    // the park's edge on Western Avenue, whose line runs a little west of north [the photograph]
 const P2 MIDWAY[] = {{-719, 594}, {-690, 596}, {-620, 596}, {-560, 593}, {-500, 593}, {-440, 588}, {-380, 586}, {-318, 590}};
 const P2 ROAD_E[] = {{-298, 652}, {-298, 700}, {-296, 740}, {-298, 764}, {-306, 775}, {-330, 777}, {-360, 775}, {-380, 766}};      // down past the lagoon and along the castle's front
@@ -238,15 +239,16 @@ void ground(MeshBuilder& mb) {
             face(mb, p, q, r, s, scale(GRASS, 0.98 + 0.04 * hash2(i * 7 + 1, k)), UP);
         }
     }
-    // the bank down to the water, the water, the far bank and a strip of the ground beyond it
+    // the bank down to the water, the water, the far bank and a strip of the ground beyond it, whose outer edge goes on straight down: the ground about the park, which its foot rests on elsewhere, slopes to the water there, as wide as its mesh
+    auto deep = [&](P2 p, P2 q, V3 out) { face(mb, G(p.x, p.z, FY), G(q.x, q.z, FY), G(q.x, q.z, WATER_Y), G(p.x, p.z, WATER_Y), scale(GRASS, 0.90), out); };
     for (int i = 0; i + 1 < NRIVER; i++) {
         const P2 a = BANK_E[i], b = BANK_E[i + 1], c = BANK_W[i], d = BANK_W[i + 1]; const Col bk = K(0.31, 0.33, 0.20); const bool past = i + 1 >= NBANK;
-        auto in = [&](P2 p, P2 q) { const double dx = q.x - p.x, dz = q.z - p.z, l = m_sqrt(dx * dx + dz * dz); return G(p.x + dx / l * 4.5, p.z + dz / l * 4.5, WATER_Y); };      // (the foot of the bank, 4.5 m out toward the other)
+        auto in = [&](P2 p, P2 q) { const double dx = q.x - p.x, dz = q.z - p.z, l = m_sqrt(dx * dx + dz * dz); return G(p.x + dx / l * BANK, p.z + dz / l * BANK, WATER_Y); };      // (the foot of the bank)
         const V3 a1 = in(a, c), b1 = in(b, d), c1 = in(c, a), d1 = in(d, b);
         face(mb, G(a.x, a.z), G(b.x, b.z), b1, a1, bk, UP + V3{-0.4, 0, 0}); face(mb, a1, b1, d1, c1, WATER, UP);
         face(mb, c1, d1, G(d.x, d.z), G(c.x, c.z), bk, UP + V3{0.4, 0, 0}); if (i == NBANK - 1) continue;      // (the street takes it across there)
-        face(mb, G(c.x, c.z), G(d.x, d.z), G(d.x - 9, d.z), G(c.x - 9, c.z), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z), G(d.x - 9, d.z), G(d.x - 12.5, d.z, FY), G(c.x - 12.5, c.z, FY), scale(GRASS, 0.96), UP);
-        if (past) { face(mb, G(a.x, a.z), G(b.x, b.z), G(b.x + 9, b.z), G(a.x + 9, a.z), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z), G(b.x + 9, b.z), G(b.x + 12.5, b.z, FY), G(a.x + 12.5, a.z, FY), scale(GRASS, 0.96), UP); }
+        face(mb, G(c.x, c.z), G(d.x, d.z), G(d.x - 9, d.z), G(c.x - 9, c.z), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z), G(d.x - 9, d.z), G(d.x - 12.5, d.z, FY), G(c.x - 12.5, c.z, FY), scale(GRASS, 0.96), UP); deep({c.x - 12.5, c.z}, {d.x - 12.5, d.z}, V3{-1, 0, 0});
+        if (past) { face(mb, G(a.x, a.z), G(b.x, b.z), G(b.x + 9, b.z), G(a.x + 9, a.z), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z), G(b.x + 9, b.z), G(b.x + 12.5, b.z, FY), G(a.x + 12.5, a.z, FY), scale(GRASS, 0.96), UP); deep({a.x + 12.5, a.z}, {b.x + 12.5, b.z}, V3{1, 0, 0}); }
     }
     // the streets about it, as far as the park lies along them: Western Avenue, 100 feet from line to line, with its car tracks; Belmont Avenue, 70
     const Col WALK = K(0.60, 0.59, 0.55), CURB = K(0.55, 0.54, 0.50); const double RY = -0.12, zb = z1 + 21.5, zn = z0 - 21.5;
@@ -265,10 +267,11 @@ void ground(MeshBuilder& mb) {
         face(mb, B(0, 18, 0), B(1, 18, 0), B(1, 21.5, 0), B(0, 21.5, 0), WALK, UP); face(mb, B(0, 18, 0), B(1, 18, 0), B(1, 18, RY), B(0, 18, RY), CURB, V3{0, 0, -1});
         if (south) face(mb, B(0, 21.5, 0), B(1, 21.5, 0), B(1, 24.5, FY), B(0, 24.5, FY), scale(GRASS, 0.96), UP); if (north) face(mb, B(0, 0, 0), B(1, 0, 0), B(1, -3, FY), B(0, -3, FY), scale(GRASS, 0.96), UP);
         for (int e = 0; e < 2; e++) for (int k = 0; k < 2; k++) { const double o = k ? 18 : 0, d = !e && west ? FY : RY; face(mb, B(e, o, 0), B(e, o + 3.5, 0), B(e, o + 3.5, d), B(e, o, d), CURB, V3{e ? 1.0 : -1.0, 0, 0}); } if (west) face(mb, B(0, 3.5, RY), B(0, 18, RY), B(0, 18, FY), B(0, 3.5, FY), DIRT, V3{-1, 0, 0}); };
-    across(z1, -536.6, west_of(z1), 0.0235, false, true, false); across(z1, -690, -607.4, 0, true, true, true); across(zn, -935, west_of(zn), 0.0235, true, false, true);      // (Belmont from the bridge to Western Avenue, and on past the bridge; Addison, which takes the river in its stride)
+    across(z1, -536.6, west_of(z1), 0.0235, false, true, false); across(z1, -690, -607.4, 0, true, true, true); { const double w = BANK_W[0].x, e = BANK_E[0].x; across(zn, -935, w, 0, true, false, true); across(zn, w, e, 0, false, false, false); across(zn, e, west_of(zn), 0.0235, true, false, false); for (int k = 0; k < 2; k++) { const double z = k ? z0 : zn; face(mb, G(w, z, 0), G(e, z, 0), G(e, z, -1.0), G(w, z, -1.0), STONE, V3{0, 0, k ? 1.0 : -1.0}); face(mb, G(k ? w : e, zn, 0), G(k ? w : e, z0, 0), G(k ? w : e, z0, WATER_Y), G(k ? w : e, zn, WATER_Y), STONE, V3{k ? 1.0 : -1.0, 0, 0}); }
+      face(mb, G(w, zn, -1.0), G(e, zn, -1.0), G(e, z0, -1.0), G(w, z0, -1.0), scale(STONE, 0.6), UP * -1.0); deep({w - 28, zn - 3}, {w, zn - 3}, V3{0, 0, -1}); deep({e, zn - 3}, {e + 28, zn - 3}, V3{0, 0, -1}); }      // (Belmont from the bridge to Western Avenue, and on past the bridge; Addison, which takes the river on a plain concrete span [ASSUMED])
     bridge(mb);
-    { const Col bk = K(0.31, 0.33, 0.20); const P2 a = BANK_W[0], b = BANK_E[0], c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];      // the river's two ends
-      face(mb, G(a.x - 9, a.z, 0), G(b.x, b.z, 0), G(b.x, b.z, WATER_Y), G(a.x - 9, a.z, WATER_Y), bk, V3{0, 0, 1}); face(mb, G(c.x, c.z, FY), G(d.x, d.z, FY), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
+    { const Col bk = K(0.31, 0.33, 0.20); const P2 c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];      // the river's end; to the north it comes from under Addison Street, out of the land there (data/ravenswood_city_1950.json)
+      face(mb, G(c.x, c.z, FY), G(d.x, d.z, FY), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
     // the lots: cars stood on cinders and asphalt
     const P2 lotS[] = {{-290, 684}, {-236, 662}, {-236, 894}, {-300, 894}, {-300, 830}}, lotT[] = {{-404, 838}, {-300, 832}, {-300, 894}, {-404, 894}};
     const P2 yard[] = {{-716, 640}, {-668, 640}, {-640, 684}, {-640, 735}, {-660, 742}, {-694, 682}}, court[] = {{-475, 655}, {-434, 655}, {-434, 676}, {-475, 676}}, lane[] = {{-727, 588}, {-560, 586}, {-560, 604}, {-727, 605}};
@@ -287,19 +290,6 @@ void ground(MeshBuilder& mb) {
     take(-330, -224, 575, 672); take(-404, -224, 838, 898); take(-300, -224, 662, 898); take(-478, -324, 446, 530); take(-630, -530, 113, 424); take(-528, -224, 113, 345); take(-642, -590, 784, 832);      // (the last: open ground between the Bobs and the river road, on the photograph)
 }
 
-// The plain about the park. No ground is mapped so far from the line, and the wide plain is drawn only from 120 m off (the far layer's near limit, src/sim.cpp): so that nobody beside the park looks into nothing, a belt of the same
-// plain goes round it, at its level. It is drawn only to an eye over the park or over the belt, and low enough for that (riverview_moving_at): that layer has less haze than this one, and from two kilometres off the belt lay on the plain
-// as a pale patch
-void belt(MeshBuilder& mb) {
-    const Col land = fields_far(); const double z0 = BANK_E[0].z, z1 = BANK_E[NBANK - 1].z, zb = z1 + 21.5, zn = z0 - 21.5, Y = -0.70, R = 130, zs = BANK_W[NRIVER - 1].z, ze = BANK_E[NRIVER - 1].z, xo = west_of(zn) + 30;
-    auto flat = [&](double ax, double az, double bx, double bz, double cx, double cz, double dx, double dz) { face(mb, G(ax, az, Y), G(bx, bz, Y), G(cx, cz, Y), G(dx, dz, Y), land, UP); };
-    const double xl = BANK_W[0].x - 9; flat(xl - R, zn - R, xo + R, zn - R, xo + R, zn, xl - R, zn); flat(xl - R, zn, xl, zn, xl, z0, xl - R, z0);      // north of it
-    flat(xo, zn, xo + R, zn, west_of(zb) + 30 + R, zb, west_of(zb) + 30, zb);      // east
-    for (int i = 0; i + 1 < NRIVER; i++) { const P2 a = BANK_W[i], b = BANK_W[i + 1]; flat(a.x - 9 - R, a.z, a.x - 9, a.z, b.x - 9, b.z, b.x - 9 - R, b.z); }      // west, beyond the river
-    const double xe = west_of(zb) + 30 + R; flat(-532, zb, xe, zb, xe, BANK_E[NBANK].z, BANK_E[NBANK].x + 9, BANK_E[NBANK].z);      // south of Belmont Avenue
-    for (int i = NBANK; i + 1 < NRIVER; i++) { const P2 a = BANK_E[i], b = BANK_E[i + 1]; flat(a.x + 9, a.z, xe, a.z, xe, b.z, b.x + 9, b.z); }
-    const double xw = BANK_W[NRIVER - 1].x - 9 - R; flat(xw, zs, BANK_W[NRIVER - 1].x, zs, BANK_E[NRIVER - 1].x, ze, xw, zs + R); flat(BANK_E[NRIVER - 1].x, ze, xe, ze, xe, zs + R, xw, zs + R);
-}
 // Belmont Avenue's bridge over the river: a low lift bridge, a truss on either side of the roadway, the keeper's house at its west end
 // [its place and width from the photograph of 1938-39; its make ASSUMED: the city's bridges of that time]
 void bridge(MeshBuilder& mb) {
@@ -1217,17 +1207,39 @@ void lagoon(MeshBuilder& mb) {
 }
 // Lane Technical High School (1934), plain: its brick ranges about two courts, its clock tower and its power house's stack [the outline from the photograph of 1938-39 and the lidar
 // surface of 2022: roofs 17.7 to 21 m, the clock tower 33 m, the stack 46 m]; the bleachers by the running track
+const int SCHOOL_N = 11; const double SCHOOL_X = -430, SCHOOL_Z = 243;
+struct Range { double u0, u1, v0, v1, h; };          // west, east, north, south, roof, from the middle of the first court
+Range school_range(int k) {                          // (each a hair inside the last, so that no two of their walls lie in one plane)
+    static const double R[SCHOOL_N][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {-82, -56, 55, 79, 17.8}, {59, 87, 55, 79, 17.8}};
+    return {R[k][0] + k * 0.013, R[k][1] - k * 0.013, R[k][2] + k * 0.011, R[k][3] - k * 0.011, R[k][4]};
+}
+double school_front(const Range& r, int f) {         // the frame of one of its fronts, 0 south, 1 east, 2 north, 3 west; how long it is
+    static const double DG[4] = {0, 90, 180, 270}; frame(SCHOOL_X + (f == 1 ? r.u1 : f == 3 ? r.u0 : (r.u0 + r.u1) / 2), SCHOOL_Z + (f == 0 ? r.v1 : f == 2 ? r.v0 : (r.v0 + r.v1) / 2), DG[f]); return f % 2 ? r.v1 - r.v0 : r.u1 - r.u0;
+}
+// Its rooms after dark (the owner, 31 December 2026: "the big building of the riverview park model doesnt have lights and its smoke stack doesnt smoke"): it kept evening classes, so a good third of them are lit,
+// each from its own time in the evening [ASSUMED]; two windows to a room, from far off as one, the same rooms as from near. What another range stands before is left out.
+void school_rooms(MeshBuilder& mb) {
+    frame(SCHOOL_X, SCHOOL_Z); const V3 o = P(0, 0, 0);
+    for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); for (int f = 0; f < 4; f++) { const double w = school_front(r, f); const int n = (int)(w / 4.2); if (w < 6) continue;
+        for (int m = 0; m < n; m += 2) { const double at = w * ((m + m_min(1.0, (n - m) / 2.0)) / n - 0.5); const V3 q = P(at, 0.8, 0) - o; bool hid = false; for (int j = 0; j < SCHOOL_N && !hid; j++) { const Range t = school_range(j); hid = j != k && q.x > t.u0 && q.x < t.u1 && q.z > t.v0 && q.z < t.v1; } if (hid) continue;
+            for (int l = 0; l < 4; l++) { const int id = (k * 4 + f) * 16 + m / 2; if (hash2(id * 7 + 3, l * 31 + 5) > 0.36) continue; const double t = hash2(id * 3 + 1, l * 17 + 2), y = 1.6 + l * 4.1; Col c = scale(K(0.19, 0.17, 0.14), 0.75 + 0.5 * t); c.a = (u8)((0.06 + 0.7 * t) * 255);
+                const auto lit = [&](double a, double b, double v) { plate(mb, m_max(a, -w / 2 + 1.2), m_min(b, w / 2 - 1.2), v, y, y + 2.4, c); };
+                if (FAR_()) lit(w * ((double)m / n - 0.5) + 0.75, w * (m_min(m + 2.0, n) / n - 0.5) - 0.75, 0.5);
+                else for (int e = m; e < m + 2 && e < n; e++) lit(w * ((double)e / n - 0.5) + 0.75, w * ((e + 1.0) / n - 0.5) - 0.75, 0.08); } } } }
+    frame(SCHOOL_X, SCHOOL_Z);
+}
+void school_smoke() { frame(SCHOOL_X, SCHOOL_Z); smoke_from(P(0.5, 83, 46), 1.4, SMOKE_POWER); }
 void school(MeshBuilder& mb) {
-    frame(-430, 243); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); take(-514, -342, 150, 340);
-    static const double R[11][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-56, -37, 19, 79, 18.4}, {40, 59, 19, 79, 18.4}, {-82, -56, 55, 79, 17.8}, {59, 87, 55, 79, 17.8}};
-    for (int k = 0; k < 11; k++) { const double u0 = R[k][0] + k * 0.013, u1 = R[k][1] - k * 0.013, v0 = R[k][2] + k * 0.011, v1 = R[k][3] - k * 0.011, h = R[k][4]; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
-        for (int f = 0; f < 4; f++) { const double lu = u1 - u0, lv = v1 - v0, w = f % 2 ? lv : lu; const double um = (u0 + u1) / 2, vm = (v0 + v1) / 2; static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + (f == 1 ? u1 : f == 3 ? u0 : um), z = 243 + (f == 0 ? v1 : f == 2 ? v0 : vm); frame(x, z, DG[f]); if (w < 6) continue;
+    frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.50, 0.28, 0.20), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); take(-514, -342, 150, 340);
+    for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); const double u0 = r.u0, u1 = r.u1, v0 = r.v0, v1 = r.v1, h = r.h; box(mb, u0, u1, v0, v1, -0.3, h, b, rf); box(mb, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, h - 1.5, h - 1.1, lime, lime, true);
+        for (int f = 0; f < 4; f++) { const double w = school_front(r, f); if (w < 6) continue;
             const int fl = 4; for (int q = 0; q < fl; q++) { const double y0 = 1.6 + q * 4.1; plate(mb, -w / 2 + 1.2, w / 2 - 1.2, 0.06, y0, y0 + 2.4, on(K(0.17, 0.18, 0.19), 255)); } if (FINE()) { const int n = (int)(w / 4.2); for (int q = 1; q < n; q++) { const double u = -w / 2 + w * q / n; plate(mb, u - 0.75, u + 0.75, 0.10, 1.2, 17.0 < h - 1.6 ? 17.0 : h - 1.6, b); } } }
-        frame(-430, 243); }
+        frame(SCHOOL_X, SCHOOL_Z); }
+    school_rooms(mb);
     box(mb, 59.5, 66.5, 8, 15, -0.3, 29.5, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); face(mb, P(60.2, 8.7, 32.6), P(65.8, 8.7, 32.6), P(63, 11.5, 36.0), P(63, 11.5, 36.0), K(0.34, 0.44, 0.40), UP - S); tri(mb, P(60.2, 14.3, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.34, 0.44, 0.40), UP + S); tri(mb, P(60.2, 8.7, 32.6), P(60.2, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP - E); tri(mb, P(65.8, 8.7, 32.6), P(65.8, 14.3, 32.6), P(63, 11.5, 36), K(0.36, 0.46, 0.42), UP + E);
     for (int f = 0; f < 4; f++) { static const double DG[4] = {0, 90, 180, 270}; const double x = -430 + 63 + (f == 1 ? 3.5 : f == 3 ? -3.5 : 0), z = 243 + 11.5 + (f == 0 ? 3.5 : f == 2 ? -3.5 : 0); frame(x, z, DG[f]); const int n = FINE() ? 14 : 8; for (int k = 0; k < n; k++) { const double a = 2 * PI * k / n, c = 2 * PI * (k + 1) / n; tri(mb, P(0, 0.08, 26.6), P(1.5 * m_cos(a), 0.08, 26.6 + 1.5 * m_sin(a)), P(1.5 * m_cos(c), 0.08, 26.6 + 1.5 * m_sin(c)), on(K(0.90, 0.88, 0.78), GLOW_), S, 2); } strip(mb, P(0, 0.12, 26.6), P(0.05, 0.12, 27.7), 0.16, S, IRON); strip(mb, P(0, 0.12, 26.6), P(-0.75, 0.12, 26.3), 0.18, S, IRON); }
     frame(-430, 243); box(mb, -20, 22, 63, 95, -0.3, 9.5, b, rf); drum(mb, 0.5, 83, 2.1, 1.5, 9.4, 46, FINE() ? 12 : 7, K(0.60, 0.42, 0.32)); { disc(mb, 0.5, 83, 0, 1.5, 46, 7, DARK);
-        box(mb, -20.12, 22.12, 62.88, 95.12, 8.1, 8.5, lime, lime, true); const Col gl = K(0.17, 0.18, 0.19); windows(mb, -20, 22, 95.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430 + 22, 243 + 79, 90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430 - 20, 243 + 79, -90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 255, gl); frame(-430, 243); }
+        box(mb, -20.12, 22.12, 62.88, 95.12, 8.1, 8.5, lime, lime, true); const Col gl = K(0.17, 0.18, 0.19); windows(mb, -20, 22, 95.06, 1.8, 6.8, 5.2, 2.8, 12, gl); frame(-430 + 22, 243 + 79, 90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 12, gl); frame(-430 - 20, 243 + 79, -90); windows(mb, -16, 16, 0.06, 1.8, 6.8, 5.2, 2.8, 12, gl); frame(-430, 243); }
     for (int e = 0; e < 2; e++) { frame(e ? -540.5 : -617.5, 265, e ? 90 : -90); for (int q = 0; q < 5; q++) { face(mb, P(-38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75, 0.5 + q * 0.42), P(38, -q * 0.75 - 0.45, 0.5 + q * 0.42), P(-38, -q * 0.75 - 0.45, 0.5 + q * 0.42), K(0.58, 0.52, 0.42), UP); if (FINE()) for (int k = 0; k < 9; k++) strip(mb, P(-37 + k * 9.25, -q * 0.75 - 0.2, 0), P(-37 + k * 9.25, -q * 0.75 - 0.2, 0.5 + q * 0.42), 0.12, S, K(0.40, 0.36, 0.30)); } }
 }
 void planting(MeshBuilder& mb, int k) {      // (in three goes: a tree looks at every one planted before it)
@@ -1295,9 +1307,9 @@ void far_off(MeshBuilder& mb) {
     // the two great wheels, standing; the sign of the roller rink
     for (int k = 0; k < 2; k++) { wheel_frame(k); wheel_stand(mb, WHEEL_HUB, WHEEL_COL, FY); wheel_rim(mb, WHEEL_R, WHEEL_HUB, 12, WHEEL_COL); for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_HUB + WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[k * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
     frame(-507, 870); box(mb, 30.2, 31.8, 20.1, 20.8, FY, 17.0, on(K(0.26, 0.23, 0.36), GLOW_), K(0.70, 0.66, 0.50));
-    // the school's ranges and its clock tower, their brick and their windows in one tone; its power house's stack
-    { frame(-430, 243); const Col b = K(0.44, 0.245, 0.17), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); static const double B[10][5] = {{-82, -56, -86, -29, 19.2}, {56, 85, -86, -36, 19.2}, {-56, 56, -54, -39, 18.4}, {-13, 13, -60, -39, 21.6}, {-52, -37, -39, 0, 17.8}, {36, 51, -39, 0, 17.8}, {-56, 59, 0, 19, 19.4}, {-82, -37, 55, 79, 18.1}, {40, 87, 55, 79, 18.1}, {59.5, 66.5, 8, 15, 29.5}};
-      for (int k = 0; k < 10; k++) box(mb, B[k][0], B[k][1], B[k][2], B[k][3], FY, B[k][4], k == 9 ? K(0.50, 0.28, 0.20) : b, rf); box(mb, -56, -37, 19, 55, FY, 18.4, b, rf); box(mb, 40, 59, 19, 55, FY, 18.4, b, rf); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); drum(mb, 63, 11.5, 4.0, 0, 32.6, 36, 4, K(0.35, 0.45, 0.41), PI / 4); drum(mb, 0.5, 83, 2.15, 1.5, FY, 46, 6, K(0.60, 0.42, 0.32)); }
+    // the school's ranges and its clock tower, their brick and their windows in one tone, its lit rooms and dials; its power house's stack and its smoke
+    { frame(SCHOOL_X, SCHOOL_Z); const Col b = K(0.44, 0.245, 0.17), rf = K(0.50, 0.49, 0.46), lime = K(0.74, 0.70, 0.60); for (int k = 0; k < SCHOOL_N; k++) { const Range r = school_range(k); box(mb, r.u0, r.u1, r.v0, r.v1, FY, r.h, b, rf); }
+      school_rooms(mb); school_smoke(); box(mb, 59.5, 66.5, 8, 15, FY, 29.5, K(0.50, 0.28, 0.20), rf); for (int f = 0; f < 4; f++) { school_front({59.5, 66.5, 8, 15, 0}, f); plate(mb, -1.2, 1.2, 0.5, 25.4, 27.8, on(K(0.90, 0.88, 0.78), GLOW_), 2); } frame(SCHOOL_X, SCHOOL_Z); box(mb, 60.5, 65.5, 9, 14, 29.5, 32.6, lime, lime); drum(mb, 63, 11.5, 4.0, 0, 32.6, 36, 4, K(0.35, 0.45, 0.41), PI / 4); drum(mb, 0.5, 83, 2.15, 1.5, FY, 46, 6, K(0.60, 0.42, 0.32)); }
 }
 
 // ============================================================================================================================
@@ -1371,7 +1383,7 @@ int chutes_at(int day, double clock, V3 eye, SkyPart* out) {
 // ---- The carousel and the wheels ----
 // The carousel: a ride of two minutes and twenty-five seconds [the National Register's papers], eleven turns, so under five a minute at its fastest [others of its maker's run at three to five]; its horses rise and fall five times in a
 // turn [ASSUMED], eight groups of them one after another. The wheels: twelve stops to fill their twelve cars, then seven turns, under six a minute [a wheel of the time was not to turn faster than 6.75]; the second half a round behind the first.
-enum { DECK, DECK_FAR, JUMP, RIMS = JUMP + 8, RIMS_FAR, CARS = RIMS_FAR + 2, BELT = CARS + 4, PARK_MESHES };
+enum { DECK, DECK_FAR, JUMP, RIMS = JUMP + 8, RIMS_FAR, CARS = RIMS_FAR + 2, PARK_MESHES = CARS + 4 };
 double wheel_turns(double t) { if (t < 0) return 0; if (t < 90) { const double k = m_floor(t / 7.5); return (k + eased((t - k * 7.5 - 4.5) / 3)) / 12; } return 1 + 7 * run_up(t - 90, 80, 6); }
 int rides_at(int day, double clock, V3 eye, SkyPart* out) {
     const double turns = 11 * run_up(into_round(day, clock, 40, 210), 145, 9); int n = 0; frame(-667, 684, 31 + 360 * (turns - m_floor(turns)));
@@ -1380,7 +1392,6 @@ int rides_at(int day, double clock, V3 eye, SkyPart* out) {
     for (int w = 0; w < 2; w++) { wheel_frame(w); const V3 hub = C + UP * WHEEL_HUB; const double a = 2 * PI * wheel_turns(into_round(day, clock, 10 + 85 * w, 170)); const V3 x = E * m_cos(a) + UP * m_sin(a), y = UP * m_cos(a) - E * m_sin(a);
         if (length(hub - eye) > 260) { n = put(out, n, RIMS_FAR + w, 6.0, hub, x, y, S); continue; }
         n = put(out, n, RIMS, 6.0, hub, x, y, S); for (int k = 0; k < 12; k++) { const double b = 2 * PI * k / 12; n = put(out, n, CARS + w * 2 + (k % 2 ? 0 : 1), 0.8, hub + x * (WHEEL_R * m_cos(b)) + y * (WHEEL_R * m_sin(b)), E, UP, S); } }
-    if (eye.y < 130 && eye.x > -545 && eye.x < 430 && eye.z > -690 && eye.z < 520) n = put(out, n, BELT, 100, V3{0, 0, 0}, V3{1, 0, 0}, UP, V3{0, 0, 1});      // (what is under an eye beside the park: belt)
     return n;
 }
 }
@@ -1405,7 +1416,7 @@ void riverview_moving_build(int kind, Mesh* out) {
     for (int k = 0; k < riverview_moving(kind); k++) { MeshBuilder mb; LV = t ? (k == TENT_FAR || k == DOME_FAR ? 1 : 2) : k == DECK_FAR || k == RIMS_FAR || k == RIMS_FAR + 1 ? 1 : 2;
         if (t) { if (k <= DOME_FAR) canopy(mb, k == DOME || k == DOME_FAR); else if (k == SEAT) chute_seat(mb); else if (k == CABLE) stick(mb, P(0, 0, 0), P(0, 0, 1), 0.035, IRON);
             else { drum(mb, 0, 0, 0.17, 0.05, 0, 0.5, 5, IRON); for (int e = 0; e < 5; e++) { const double a = 2 * PI * e / 5; const V3 q = P(3.35 * m_cos(a), 3.35 * m_sin(a), -1.7); strip(mb, P(0, 0, 0.1), q, 0.05, UP, IRON); bulb(mb, q, 0.15, IRON); } } }
-        else if (k == BELT) { belt(mb); snow_marks(mb); } else if (k == DECK || k == DECK_FAR) machine_deck(mb); else if (k >= JUMP && k < JUMP + 8) jumpers(mb, k - JUMP);
+        else if (k == DECK || k == DECK_FAR) machine_deck(mb); else if (k >= JUMP && k < JUMP + 8) jumpers(mb, k - JUMP);
         else if (k >= CARS) wheel_car(mb, 0, 0, WHEEL_CARS[k - CARS], WHEEL_COL); else { wheel_rim(mb, WHEEL_R, 0, 12, WHEEL_COL); if (k != RIMS) for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[(k - RIMS_FAR) * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
         out[k] = mb.finish(); }
 }

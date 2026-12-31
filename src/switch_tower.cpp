@@ -918,11 +918,23 @@ void switch_tower_emit(MeshBuilder& own, MeshBuilder& near, MeshBuilder& far, co
     room(t);
 }
 
+// The section that draws a tower: given for the main line and the Evanston line; on another line the main line's as far as it is that, and beyond where it leaves it the one the tower stands beside.
+static int tower_section(const RouteData& rd, int i) {
+    if (LINE <= LINE_EVANSTON) return SWITCH_TOWERS[i].sec[LINE];
+    static short sec[64]; static int gen = -1;
+    if (gen != LINE_GEN) {
+        gen = LINE_GEN;
+        for (int k = 0; k < NSWITCH_TOWERS && k < 64; k++) {
+            const SwitchTower& w = SWITCH_TOWERS[k]; double s, lat; route_locate(rd, w.x, w.z, s, lat);
+            sec[k] = w.sec[0] >= 0 && line_on_main((w.sec[0] + 0.5) * SECTION_LEN) ? w.sec[0] : !line_on_main(s) && m_abs(lat) < 300 ? (short)(s / SECTION_LEN) : (short)-1000;
+        }
+    }
+    return i < 64 ? sec[i] : -1000;
+}
 void switch_towers_build(MeshBuilder& own, MeshBuilder& near, MeshBuilder& far, const RouteData& rd, int section, V3 anchor, bool snow) {
-    const int line = LINE == LINE_EVANSTON ? 1 : 0;
     for (int i = 0; i < NSWITCH_TOWERS; i++) {
         const SwitchTower& w = SWITCH_TOWERS[i];
-        if (w.sec[line] != section) continue;
+        if (tower_section(rd, i) != section) continue;
         switch_tower_emit(own, near, far, &rd, w, anchor, snow);
     }
 }

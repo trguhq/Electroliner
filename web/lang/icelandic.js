@@ -100,6 +100,7 @@ window.ElWords = {
   "train.455_about": "Dráttarvagn frá 1927 fyrir loftlínu og rafgeyma: gengur fyrir rafgeymunum þar sem engin lína er. Dregur vörulestina um Skokie Valley.",
   "train.453_about": "50 tonna dráttarvagn frá General Electric með stýrishús í miðju, einn af „hvolpum“ starfsmannanna. Fer með vörur til Zion: nokkrir vagnar og áhafnarvagn aftast.",
   "train.cta_about": "Lest á annatíma með vögnum úr 4000-seríunni: frá Wilmette um Evanston, síðan hraðferð í The Loop og heilan hring þar.",
+  "train.ravenswood_about": "Vagnar úr 4000-seríunni frá Kimball í The Loop: sex vegamót þar sem gata liggur yfir teinana og trébrú, síðan upp á stálvirkið.",
   "train.camera_about": "Engin eigin lest: gakktu eða fljúgðu hvert sem er meðfram brautinni, hvenær sem er sólarhringsins, á meðan lestir tímaáætlunarinnar ganga.",
   "map.starting": "Ræsi herminn á {route}…",
   "map.follow": "stöðvar, kort og tímaáætlun koma eftir andartak",

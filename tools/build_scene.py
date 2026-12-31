@@ -65,7 +65,9 @@ if not LINE and os.path.exists(_mkd):
         _plk = int(np.argmin(np.linalg.norm(line - _plq[0], axis=1)))
         print('WARNING: data/mke_diagonal_placement.json does not fit the line any more (station %d is %.1f m from its first point): the scene is placed about the line as it lies, and trees and other things placed by chance will differ from the last build' % (_plk, float(np.linalg.norm(line[_plk] - _plq[0]))))
 SPLIT = float(meta.get('s0', 1e18))                           # beyond it nothing placed by the main line's own distances applies
-LINE_REACH = 650.0                                              # how far out buildings are taken along the line's own part
+LINE_REACH = float(meta.get('reach', 650.0))                    # how far out buildings are taken along the line's own part: the half width of its strip (tools/build_line.py, REACH)
+LINE_ROADS = LINE_REACH + float(meta.get('streets_past', 350.0))  # and streets
+def road_reach(s_): return np.where(np.asarray(s_) >= SPLIT, LINE_ROADS, ROAD_REACH)
 STEP = meta['step']; L = (len(line) - 1) * STEP
 NSEC = int(L / SECTION) + 1
 HOWARD = meta['howard']                 # distances along the Skokie Valley line are counted from here
@@ -102,7 +104,11 @@ def unproj(x, z):
 # waters, open land, buildings and trees alike (tools/view_ground.py has the one rule and says how they were found; in_strip, below, asks it). What stands there beyond the reach the buildings have
 # everywhere else (far_ground, below) goes by the same rules as the rest and is set apart at the end into a file of its own (tools/far_city.py, src/gen/far_city.cpp).
 import view_ground, far_city
-in_wedge = view_ground.tester(proj) if not LINE else (lambda pts: np.zeros(len(np.asarray(pts, float).reshape(-1, 2)), bool))
+# And the city along the Ravenswood 'L' (in_raven; the owner's outline of 31 December 2026), out to Kimball Avenue: on the main line it is taken as the ground beyond the bends is; the Ravenswood's own scene has
+# what lies within its own reach by the same rules, from the same files.
+_nowhere = lambda pts: np.zeros(len(np.asarray(pts, float).reshape(-1, 2)), bool)
+in_wedge = view_ground.tester(proj) if not LINE else _nowhere
+in_bends = view_ground.tester(proj, 'bends') if not LINE else _nowhere; in_raven = view_ground.tester(proj, 'ravenswood') if LINE in ('', 'ravenswood') else _nowhere
 GRANT_PARK = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
 VIADUCT_2002 = np.array(proj(43.02700, -87.91775))      # the roundabout at the south end of today's Sixth Street Viaduct
 YARD_BOX = GRANT_PARK['yard_box']; YARD_STREETS = GRANT_PARK['streets_1950_in_yard']
@@ -127,6 +133,11 @@ for _fpl in _ft.places(ROOT):
 # Howard yard in June 1950 (data/howard_yard_1950.json, tools/howard_yard.py): the same
 _hwy = os.path.join(ROOT, 'data/howard_yard_1950.json')
 if os.path.exists(_hwy) and json.load(open(_hwy)).get('ground', {}).get('poly'): YARDS50_XZ.append(np.array([proj(a_, b_) for a_, b_ in json.load(open(_hwy))['ground']['poly']]))
+# a line that has a record of its own (data/<line>_1950.json: the Ravenswood's stations and terminal): the yard at its end the same, and the shop its tracks run into, set as the yards' freight houses are
+_lrf = os.path.join(ROOT, 'data/%s_1950.json' % LINE); LREC = json.load(open(_lrf)) if LINE and os.path.exists(_lrf) else {}
+if 'terminal' in LREC:
+    YARDS50_XZ.append(np.array([proj(a_, b_) for a_, b_ in LREC['terminal']['yard']['ground']])); (_sa, _so), (_sb, _sp) = LREC['terminal']['shop']['corners']
+    YARDS50['sheds'] = YARDS50['sheds'] + [{'poly': [[_sa, _so], [_sa, _sp], [_sb, _sp], [_sb, _so]], 'what': 'the shop of the yard at the end of the line'}]
 GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z). Round the Loop the
@@ -159,8 +170,10 @@ if _m and _mn:
 def sec_of(s): return int(min(max(s / SECTION, 0), NSEC - 1))
 
 ways = {}; xnodes = {}
-for f in [f_ for f_ in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) if not (LINE and '_west_' in f_)] + (sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'api', '*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'osm_*.json'))) if LINE else []):
+_raven_f = [] if LINE else sorted(glob.glob(os.path.join(ROOT, 'build/ravenswood/osm_*.json')))      # (the map west of the main line's own extracts: what these have already stays as they have it)
+for f in [f_ for f_ in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) if not (LINE and '_west_' in f_)] + (sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'api', '*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'osm_*.json'))) if LINE else _raven_f):
     for e in json.load(open(f))['elements']:
+        if f in _raven_f and e['id'] in (ways if e['type'] == 'way' else xnodes): continue
         if e['type'] == 'way' and 'geometry' in e:
             ways[e['id']] = e
             if e['id'] in NOT_BRIDGES_IN_1950: e['tags'] = {k_: v_ for k_, v_ in e.get('tags', {}).items() if k_ not in ('bridge', 'layer', 'bridge:structure', 'tunnel')}      # (nor in an underpass: Lake Cook Road under the railroads, 29.94 mi)
@@ -197,10 +210,7 @@ def _in_polys(polys_, pts):
     for q_ in polys_:
         lo_, hi_ = q_.min(0), q_.max(0); m_ = ~out & (pts >= lo_).all(1) & (pts <= hi_).all(1)
         if not m_.any(): continue
-        c_ = np.zeros(int(m_.sum()), bool); a_ = pts[m_]
-        for (x0, z0), (x1, z1) in zip(q_, np.roll(q_, -1, axis=0)):
-            if z0 != z1: c_ ^= ((z0 > a_[:, 1]) != (z1 > a_[:, 1])) & (a_[:, 0] < x0 + (a_[:, 1] - z0) * (x1 - x0) / (z1 - z0))
-        out[m_] |= c_
+        out[m_] |= inside(q_, pts[m_])
     return out
 def in_lost_park(pts): return _in_polys(_P50_XZ, pts)
 _p50_streets = []          # the restored streets, as ways of the map
@@ -239,12 +249,13 @@ if _p50_streets:
         _hw[k_]['xz'] = np.array(x_)
     # ... and where one crosses another street on the level between their points, a corner the two share, as where today's streets cross
     _own = {id(w) for w in _p50_streets[:len(PARKS50['streets'])]}; _ncross = 0; _flat = [w for w in _hw if w['tags'].get('bridge') in (None, 'no') and w['tags'].get('tunnel') in (None, 'no')]; _put = {}
+    _flo, _fhi = (np.array([f_(w['xz'], axis=0) for w in _flat]) for f_ in (np.min, np.max))
     for w in _flat:
         if id(w) not in _own: continue
         a_ = w['xz']; lo_, hi_ = a_.min(0) - 1, a_.max(0) + 1
-        for v in _flat:
+        for v in (_flat[k_] for k_ in np.nonzero((_fhi >= lo_).all(1) & (_flo <= hi_).all(1))[0]):
             b_ = v['xz']
-            if v is w or (id(v) in _own and v['id'] > w['id']) or (b_.max(0) < lo_).any() or (b_.min(0) > hi_).any(): continue
+            if v is w or (id(v) in _own and v['id'] > w['id']): continue
             for i_ in range(len(a_) - 1):
                 p_, r_ = a_[i_], a_[i_ + 1] - a_[i_]; q_, s_ = b_[:-1], np.diff(b_, axis=0); x_ = r_[0] * s_[:, 1] - r_[1] * s_[:, 0]
                 with np.errstate(divide='ignore', invalid='ignore'): t_ = ((q_ - p_)[:, 0] * s_[:, 1] - (q_ - p_)[:, 1] * s_[:, 0]) / x_; u_ = ((q_ - p_)[:, 0] * r_[1] - (q_ - p_)[:, 1] * r_[0]) / x_
@@ -279,13 +290,15 @@ BUILDINGS_NOT_IN_1950 = {'Mertz Hall': 1968, 'Quinlan Life Sciences Center': 201
 areas = []          # (kind 0 cemetery / 1 park, points)
 def poly_area_(p): return 0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))
 def inside(poly, pts):
-    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
-    a = poly; b = np.roll(poly, -1, axis=0)
-    for (x0, z0), (x1, z1) in zip(a, b):
-        if z0 == z1: continue
-        cross_ = ((z0 > pts[:, 1]) != (z1 > pts[:, 1])) & (pts[:, 0] < x0 + (pts[:, 1] - z0) * (x1 - x0) / (z1 - z0))
-        out ^= cross_
-    return out
+    pts = np.asarray(pts, float).reshape(-1, 2); a = np.asarray(poly, float); b = np.roll(a, -1, axis=0); k_ = a[:, 1] != b[:, 1]; a, b = a[k_], b[k_]
+    if len(a) * len(pts) < 200000:                                   # (all the walls and all the points at once, as long as that is a small table)
+        z_, x0_, z0_, x1_, z1_ = pts[None, :, 1], a[:, :1], a[:, 1:], b[:, :1], b[:, 1:]
+        return np.logical_xor.reduce(((z0_ > z_) != (z1_ > z_)) & (pts[None, :, 0] < x0_ + (z_ - z0_) * (x1_ - x0_) / (z1_ - z0_)), axis=0)
+    o_ = np.argsort(pts[:, 1], kind='stable'); x_, z_ = pts[o_, 0], pts[o_, 1]; in_ = np.zeros(len(pts), bool); out = np.zeros(len(pts), bool)      # (else the points in the order of their z: each wall is asked about those beside it only)
+    i0_, i1_ = np.searchsorted(z_, np.minimum(a[:, 1], b[:, 1]), 'left'), np.searchsorted(z_, np.maximum(a[:, 1], b[:, 1]), 'left')
+    for k_ in np.nonzero(i1_ > i0_)[0]:
+        i_, j_ = i0_[k_], i1_[k_]; (x0, z0), (x1, z1) = a[k_], b[k_]; in_[i_:j_] ^= x_[i_:j_] < x0 + (z_[i_:j_] - z0) * (x1 - x0) / (z1 - z0)
+    out[o_] = in_; return out
 # The lake's edge of June 1950 from Hollywood Avenue to the fill at Foster Avenue (src/shore1950.h; the simulator lays the
 # beach and the lake of 1950 there, src/route.cpp): east of the edge of the land of 1950 lay the beach and the lake, filled
 # for Lake Shore Drive from 1951. Nothing of today's that stands there goes into the scene: its roads and paths (the Drive,
@@ -315,7 +328,7 @@ for w in ways.values():
     kind = 0 if t.get('landuse') == 'cemetery' else 1 if t.get('leisure') == 'park' else None
     if kind is None or len(w['xz']) < 4: continue
     p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
-    if poly_area_(p) < 4000 or locate(p.mean(0))[1][0] > 1100 and not in_wedge(p.mean(0))[0]: continue
+    if poly_area_(p) < 4000 or locate(p.mean(0))[1][0] > 1100 and not in_wedge(p.mean(0))[0] and not in_raven(p).any(): continue      # (one that reaches into the ground along the Ravenswood counts there though its middle lies outside)
     if len(p) > 40: p = p[::max(1, len(p) // 40)]
     if w['id'] in _P50_IDS and w['id'] not in PARKS50['lawns']: _P50_VIEW.append((kind, p))
     else: areas.append((kind, p))
@@ -776,6 +789,12 @@ def _open_rings():
     return n_, m_
 print('crossings under the traffic circles of today: %d opened, %d streets carried on to the middle' % _open_rings())
 _strips = [(np.array(proj(*a_)), np.array(proj(*b_)), h_) for a_, b_, h_ in VIEW_STRIPS]
+# The ground a line of its own is given (tools/build_line.py, `ground`: a file with its outline): of its strip nothing beyond that outline, but for what stands about the main line's own track, whose scene is not there when this line is driven
+GROUND_XZ = np.array([proj(*p_) for p_ in json.load(open(os.path.join(ROOT, meta['ground'])))['outline']]) if meta.get('ground') else None
+_main_line = Near(np.load(os.path.join(ROOT, 'build/route_line.npy')), 50.0) if GROUND_XZ is not None else None
+def off_ground(pts):
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    return np.zeros(len(pts), bool) if GROUND_XZ is None else ~np.asarray(inside(GROUND_XZ, pts), bool) & (_main_line.dist(pts) > LINE_REACH)
 def in_strip(pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for a_, b_, h_ in _strips:
@@ -943,6 +962,25 @@ def off_upper(p_, name_, covered_, width_):                          # a tunnel 
     return out_
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
+# Across a cemetery or a large park the view runs on to whatever stands beyond it: there the
+# buildings are taken out to OPEN_REACH on that side of the line.
+OPEN_REACH = 1500.0
+open_spans = []                                # (s0, s1, side) of each large open area
+for kind, p in areas + _P50_VIEW:              # (where a park of after 1950 lies the ground was as open, or nothing nearer is shown on it)
+    if kind == 2 or poly_area_(p) < 4e4: continue
+    ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
+    side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
+    if pd_.min() < 600 and GROUND_XZ is None: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))      # (not where a line's ground is given: it ends at its strip, and what lies beyond is the far city's affair)
+# Their streets go as far as they do (31 December 2026; the project owner: "some of the area that already has buildings needs roads and trees"): until 0.3.48 the streets ended at ROAD_REACH, and the houses
+# beyond stood on bare ground, some 9,000 of them. Those that no house stands by are taken out again when the buildings are known (further down). No traffic and no crossing is made of them.
+def in_open(pts):
+    """does each place lie beyond the streets' reach, on the open side of such a stretch and within the buildings' reach there"""
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    if LINE: return out
+    s_, d_ = locate(pts); k_ = np.minimum((s_ / STEP).astype(int), len(line) - 1); r_ = pts - line[k_]; side_ = np.sign(r_[:, 0] * -tan_[k_, 1] + r_[:, 1] * tan_[k_, 0])
+    for a_, b_, sd_ in open_spans: out |= (a_ <= s_) & (s_ <= b_) & (sd_ == side_)
+    return out & (d_ > ROAD_REACH) & (d_ < OPEN_REACH + 60.0)
+_open_ends = set()      # the ends of the pieces taken for the open stretches alone
 _new_pieces = {}        # id(points): points, the road pieces of the ways restored, moved or made for the bridges over water
 _tongue = {}
 _whole = {}; _way_pts = {}       # each road piece's whole way, and each way's points and name: the pruning below judges a road by its whole length
@@ -963,14 +1001,15 @@ for w in list(ways.values()) + _ghosts:
     if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and w['id'] > 0 and w['id'] not in GRANT_PARK['ways_kept'] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
-    if d.min() > ROAD_REACH and not in_strip(w['xz']).any(): continue
+    _far_way = (d > road_reach(s)).all() and not in_strip(w['xz']).any()      # (a street of the open stretches only)
+    if _far_way and not in_open(w['xz']).any(): continue
     if (149440 < np.median(s) < 150340 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
             and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
     if t.get('width_1950'): width = float(t['width_1950'])
     flags = 1 if t.get('bridge') not in (None, 'no') else 2 if t.get('tunnel') not in (None, 'no') else 0
-    if not ghost: road_ways.append((w, kind, width))
+    if not ghost and not _far_way: road_ways.append((w, kind, width))
     _wk = _ghost_of.get(id(w), id(w))                                  # (a way as it was before it was moved stands for the way itself)
     if _wk in (_absorbed0 if ghost else _absorbed): continue           # part of a longer bridge, drawn with it
     if not ghost: width = _bridge_w.get(id(w), width)                  # (a deck drawn for the pair of them)
@@ -987,7 +1026,7 @@ for w in list(ways.values()) + _ghosts:
         if flags == 2 and not ghost: pieces = [q_ for p_ in pieces for q_ in off_upper(p_, t.get('name') or hw, t.get('tunnel') == 'covered', width)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
-        if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
+        if (pd[0] > road_reach(ps[0]) + 100 or off_ground(p.mean(0))[0]) and not in_strip(p).any() and not in_open(p).any(): continue
         if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
         if ghost: _road_was.append((p, width, kind, flags, t.get('name'))); continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
@@ -1019,6 +1058,7 @@ for w in list(ways.values()) + _ghosts:
             _u = (p[-1] - p[0]) / max(np.linalg.norm(p[-1] - p[0]), 1e-6)
             if abs(float(_u @ tan_[min(int(ps[0] / STEP), len(tan_) - 1)])) > 0.8: fl_ |= 4; with_track += 1
         roads.append((sec_of(ps[0]), kind, fl_, width, p)); _whole[id(p)] = id(w)
+        if _far_way: _open_ends |= {tuple(np.round(q_, 1)) for q_ in p[[0, -1], :2]}
         if d.min() > ROAD_REACH or pd[0] > ROAD_REACH + 100: _tongue[id(p)] = p      # (taken only because it lies in one of VIEW_STRIPS or in the city beyond the two bends)
         if id(w) in _road_new: _new_pieces[id(p)] = p                  # (road bridges over water: a piece that was not drawn so before)
     if not ghost: _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
@@ -1037,7 +1077,7 @@ for w, _in in zip(_pw, _pin):
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or k_ == len(pts) - 2:
             p = np.array(cur); ps, pd = locate(p.mean(0))
-            if pd[0] < ROAD_REACH and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
+            if pd[0] < road_reach(ps[0]) and len(p) > 1 and not on_shore50(p.mean(0))[0] and not off_ground(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, t.get('width_1950') or (3.6 if hw in ('service', 'track') else 1.7), p))
             cur = [b]; run = 0
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
@@ -1084,18 +1124,17 @@ def _ears(p):
     n_ = len(p); idx = list(range(n_)); tris = []
     if 0.5 * (np.dot(p[:, 0], np.roll(p[:, 1], -1)) - np.dot(p[:, 1], np.roll(p[:, 0], -1))) < 0: idx.reverse()
     def cr(a_, b_, c_): return (p[b_][0] - p[a_][0]) * (p[c_][1] - p[a_][1]) - (p[b_][1] - p[a_][1]) * (p[c_][0] - p[a_][0])
-    guard = 0
+    guard = 0; p = np.asarray(p, float); X_, Z_ = p[:, 0], p[:, 1]; left_ = np.ones(n_, bool)
     while len(idx) > 3 and guard < 20000:
         guard += 1; done_ = False
         for i in range(len(idx)):
             a_, b_, c_ = idx[i - 1], idx[i], idx[(i + 1) % len(idx)]
             if cr(a_, b_, c_) <= 1e-9: continue
-            ok = True
-            for q_ in idx:
-                if q_ in (a_, b_, c_): continue
-                if cr(a_, b_, q_) >= 0 and cr(b_, c_, q_) >= 0 and cr(c_, a_, q_) >= 0: ok = False; break
-            if ok: tris.append((a_, b_, c_)); idx.pop(i); done_ = True; break
-        if not done_: idx.pop(0)                                       # a degenerate corner: drop it and go on
+            (xa_, za_), (xb_, zb_), (xc_, zc_) = p[a_], p[b_], p[c_]
+            in_ = left_ & ((xb_ - xa_) * (Z_ - za_) - (zb_ - za_) * (X_ - xa_) >= 0) & ((xc_ - xb_) * (Z_ - zb_) - (zc_ - zb_) * (X_ - xb_) >= 0) & ((xa_ - xc_) * (Z_ - zc_) - (za_ - zc_) * (X_ - xc_) >= 0)
+            in_[[a_, b_, c_]] = False
+            if not in_.any(): tris.append((a_, b_, c_)); left_[idx.pop(i)] = False; done_ = True; break
+        if not done_: left_[idx.pop(0)] = False                        # a degenerate corner: drop it and go on
     if len(idx) == 3: tris.append(tuple(idx))
     return tris
 water_rings = []
@@ -1111,13 +1150,13 @@ for w in ways.values():
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
 water_rings += LAKE_1950
 _wtest = [(r_.min(0), r_.max(0), r_) for r_ in water_rings]
-def _in_water(pt):
-    for lo_, hi_, r_ in _wtest:
-        if lo_[0] <= pt[0] <= hi_[0] and lo_[1] <= pt[1] <= hi_[1] and inside(r_, pt)[0]: return True
-    return False
+_wt_lo, _wt_hi = (np.array([w_[k_] for w_ in _wtest]).reshape(-1, 2) for k_ in (0, 1))
+def _bodies_at(lo_, hi_): return np.nonzero((_wt_lo[:, 0] <= hi_[0]) & (_wt_hi[:, 0] >= lo_[0]) & (_wt_lo[:, 1] <= hi_[1]) & (_wt_hi[:, 1] >= lo_[1]))[0]      # those whose boxes meet this one
+def _in_water(pt): return any(inside(_wtest[i_][2], pt)[0] for i_ in _bodies_at(pt, pt))
 def _wet(pts):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
-    for lo_, hi_, r_ in _wtest:
+    if not len(pts): return out
+    for lo_, hi_, r_ in (_wtest[i_] for i_ in _bodies_at(pts.min(0), pts.max(0))):
         sel = (pts[:, 0] >= lo_[0]) & (pts[:, 0] <= hi_[0]) & (pts[:, 1] >= lo_[1]) & (pts[:, 1] <= hi_[1]) & ~out
         if sel.any(): out[sel] = inside(r_, pts[sel])
     return out
@@ -1176,7 +1215,7 @@ for name, lst in segs.items():
         # before, a street was dropped if a quarter of it lay on the track, and those two had none).
         _os, _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))
         _on = (_od < 7.0) & ~((_os > meta['street0'] - 20) & (_os < meta['street0'] + 4340)) & ~np.array([in_line_street(x_, 20) for x_ in _os], bool)
-        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)
+        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)      # (LEAST in tools/traffic_paths.py)
 
 # ---- Milwaukee: one way for traffic from Clybourn Street down 6th Street (0.2.18) ----
 # Today's map has no 6th Street from the old viaduct's south end to Clybourn Street (its viaduct of 2002 is left out), so
@@ -1329,7 +1368,7 @@ import stations_1950 as _S50
 _REC50 = _S50.load(ROOT) if not LINE else {}
 _moved = []
 for i_, (s_, k_, n_) in enumerate(stations):
-    if s_ < HOWARD or k_ in (4, 5, 6, 10) or n_ in _REC50: continue
+    if s_ < HOWARD or k_ in (4, 5, 6, 10, 11) or n_ in _REC50: continue
     for kd_, a_, b_ in meta['spans']:
         if kd_ == 'bridge' and b_ - a_ < 150 and s_ + 45 > a_ and s_ - 45 < b_:
             s2_ = b_ + 55.0 if s_ >= (a_ + b_) / 2 else a_ - 55.0
@@ -1513,12 +1552,13 @@ def old_district(c, lots=None):
     return len(idx) >= 6 and o_[idx].mean() >= 0.6
 # The city beyond the two bends has the county's lots from extracts of its own (build/scene/assessor_parcels_west*.csv), which are asked there and nowhere else (far_ground, below): of several lots
 # at one and the same place (flats that are owned one by one) the one that is found first hangs on the whole list, and with these in the one list a hundred buildings elsewhere had changed their year or kind.
-def _lots_beyond():
-    fs_ = sorted(glob.glob(os.path.join(ROOT, 'build/scene/assessor_parcels_west*.csv')))
+# And so the city along the Ravenswood (build/ravenswood/assessor_parcels*.csv).
+def _lots_beyond(files_, in_):
+    fs_ = sorted(glob.glob(os.path.join(ROOT, files_)))
     if LINE or not fs_: return None
-    P_ = {p['pin']: p for p in parcels}; P_.update({r['pin']: r for f in fs_ for r in csv.DictReader(open(f))}); P_ = [p for p in P_.values() if in_wedge(proj(float(p['lat']), float(p['lon'])))[0]]
-    q_ = np.array([proj(float(p['lat']), float(p['lon'])) for p in P_]); y_ = np.array([int(p['year_built'] or 0) for p in P_]); return P_, cKDTree(q_), cKDTree(q_[y_ > 0]), y_[y_ > 0] <= CUTOFF_YEAR
-_far_lots = _lots_beyond()
+    P_ = {p['pin']: p for p in parcels}; P_.update({r['pin']: r for f in fs_ for r in csv.DictReader(open(f))}); P_ = list(P_.values()); q_ = np.array([proj(float(p['lat']), float(p['lon'])) for p in P_])
+    m_ = in_(q_); P_ = [p for p, k_ in zip(P_, m_) if k_]; q_ = q_[m_]; y_ = np.array([int(p['year_built'] or 0) for p in P_]); return P_, cKDTree(q_), cKDTree(q_[y_ > 0]), y_[y_ > 0] <= CUTOFF_YEAR
+_far_lots = _lots_beyond('build/scene/assessor_parcels_west*.csv', in_bends); _raven_lots = _lots_beyond('build/ravenswood/assessor_parcels*.csv', in_raven)
 
 # Wisconsin, where a building has no year on record (the suburbs and the country between the
 # cities): three kinds of evidence, in this order.
@@ -1539,6 +1579,13 @@ def urban_year(c):
         if lo_[0] <= c[0] <= hi_[0] and lo_[1] <= c[1] <= hi_[1] and inside(q_, np.array([c]))[0]: odd[y_] = odd.get(y_, 0) + 1
     ys = sorted(y_ for y_, n_ in odd.items() if n_ % 2)
     return ys[0] if ys else None
+def urban_years(pts):                                                # the same for many places at once (0: none)
+    odd = {}; out = np.zeros(len(pts), int)
+    for y_, q_, lo_, hi_ in _rings:
+        m_ = (pts >= lo_).all(1) & (pts <= hi_).all(1)
+        if m_.any(): odd.setdefault(y_, np.zeros(len(pts), bool))[m_] ^= inside(q_, pts[m_])
+    for y_ in sorted(odd, reverse=True): out[odd[y_]] = y_
+    return out
 PHOTO = {}
 _photo_file = os.path.join(ROOT, 'build/wis/photo1951.csv'); _photo_new = os.path.join(ROOT, 'build/air/scores/mke1951.csv')
 if os.path.exists(_photo_new):                 # tools/photo_survey.py: the same question, better answered (95% and 99% right on plain blocks, against 89% and 80%)
@@ -1609,7 +1656,12 @@ def in_grounds(q):
     q = np.asarray(q, float).reshape(-1, 2); m = np.zeros(len(q), bool)
     for _, x0, z0, x1, z1 in GROUNDS: m |= (q[:, 0] > x0) & (q[:, 0] < x1) & (q[:, 1] > z0) & (q[:, 1] < z1)
     return m
-def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS) or bool(in_walls(c)[0])
+_LMK = np.array(LANDMARKS, float).reshape(-1, 4)
+def on_landmarks(pts):                                               # is each place on a landmark's ground?
+    pts = np.asarray(pts, float).reshape(-1, 2); out = in_walls(pts)
+    for i_ in range(0, len(pts), 4000): out[i_:i_ + 4000] |= (np.abs(pts[i_:i_ + 4000, None] - _LMK[None, :, :2]) < _LMK[None, :, 2:]).all(2).any(1)
+    return out
+def on_landmark(c): return bool(on_landmarks(c)[0])
 _WALLS_IN = [np.vstack([q_ + (np.roll(q_, -1, axis=0) - q_) * t_ for t_ in np.linspace(0, 1, 12, endpoint=False)]) for _, _, q_, _ in WALLS]
 def overlaps_landmark(p):
     p = np.asarray(p, float).reshape(-1, 2); lo_, hi_ = p.min(0), p.max(0)
@@ -1624,15 +1676,6 @@ def overlaps_landmark(p):
         if inside(p, np.array([[bx0, bz0], [bx1, bz0], [bx1, bz1], [bx0, bz1]])).any(): return True
     return False
 _n_overlap = 0
-# Across a cemetery or a large park the view runs on to whatever stands beyond it: there the
-# buildings are taken out to OPEN_REACH on that side of the line.
-OPEN_REACH = 1500.0
-open_spans = []                                # (s0, s1, side) of each large open area
-for kind, p in areas + _P50_VIEW:              # (where a park of after 1950 lies the ground was as open, or nothing nearer is shown on it)
-    if kind == 2 or poly_area_(p) < 4e4: continue
-    ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
-    side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
-    if pd_.min() < 600: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))
 # Where the 'L' turns a right angle (north along Sedgwick, west along North Avenue, north again up
 # Sheffield: 7.9 to 9.3 miles) the view ahead runs straight out of a strip only 520 m wide, and its
 # edge showed from the train. There buildings are taken 1000 m out. tools/air_photos.py has the same.
@@ -1648,18 +1691,29 @@ CORNER_S0, CORNER_S1, CORNER_REACH = 12700.0, 14950.0, 1000.0
 # had them taken out in 0.2.23: it should be left open.)
 LOYOLA_S0, LOYOLA_S1 = 23000.0, 24520.0
 def east_at_loyola(c, s):
-    if not LOYOLA_S0 <= s <= LOYOLA_S1: return False
+    if s >= SPLIT or not LOYOLA_S0 <= s <= LOYOLA_S1: return False
     k = min(int(s / STEP), len(line) - 1); return bool((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]) > 0)
 def reach_of(c, s):
     if in_strip(c)[0] or in_valley(c): return 1e9
     return near_reach(c, s)
 def in_valley(c_, v_=[np.array(proj(*VALLEY_STRIP[0])), np.array(proj(*VALLEY_STRIP[1]))]):
+    if LINE: return False      # (Milwaukee's valley is the main line's: on another line its 1,190 houses stood in the last section's list, 65 miles off)
     d_ = v_[1] - v_[0]; t_ = np.clip(((np.asarray(c_, float) - v_[0]) @ d_) / (d_ @ d_), 0, 1); return bool(np.linalg.norm(np.asarray(c_, float) - (v_[0] + t_ * d_)) < VALLEY_STRIP[2])
-def far_ground(c, s, d): return bool(in_wedge(c)[0]) and d > near_reach(c, s)      # is a place in the city beyond the two bends, farther off than anything stands elsewhere? (tools/view_ground.py)
+def in_valleys(pts, v_=[np.array(proj(*VALLEY_STRIP[0])), np.array(proj(*VALLEY_STRIP[1]))]):      # the same for many places at once
+    if LINE: return np.zeros(len(pts), bool)
+    d_ = v_[1] - v_[0]; t_ = np.clip(((pts - v_[0]) @ d_) / (d_ @ d_), 0, 1); return np.linalg.norm(pts - (v_[0] + t_[:, None] * d_), axis=1) < VALLEY_STRIP[2]
+FAR_LEAST = 55.0; FAR_OUT = float(meta.get('far', 0))                                 # along a line of its own (tools/build_line.py, `far`): farther than this from its track the same holds as beyond the bends (0: nowhere)
+def far_ground(c, s, d): return d > FAR_OUT if FAR_OUT else bool(in_wedge(c)[0]) and d > near_reach(c, s)      # is a place in the city beyond the two bends, farther off than anything stands elsewhere? (tools/view_ground.py)
 def near_reach(c, s):                                                # (the reach without the strips)
     k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
+    if off_ground(c)[0]: return 0.0
     base = LINE_REACH if s >= SPLIT else BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
     return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base
+def near_reaches(pts, ss):                                           # the reach without the strips, for many places at once
+    k = np.minimum((ss / STEP).astype(int), len(line) - 1); rel_ = pts - line[k]; side_ = np.sign(rel_[:, 0] * -tan_[k, 1] + rel_[:, 1] * tan_[k, 0])
+    out = np.where(ss >= SPLIT, LINE_REACH, np.where(ss > HOWARD, BLD_REACH, np.where((CORNER_S0 <= ss) & (ss <= CORNER_S1), CORNER_REACH, BLD_REACH_CITY))).astype(float)
+    for a, b, sd in open_spans: out[(a <= ss) & (ss <= b) & (sd == side_)] = OPEN_REACH
+    out[off_ground(pts)] = 0.0; return out
 # Other track a building must stand clear of: the southbound line round the Loop and every
 # branch, yard and railroad track drawn (src/gen/branches.cpp, made before this by
 # tools/build_branches.py), with room for a structure's walks and a station's platforms.
@@ -1667,7 +1721,8 @@ import re as _re
 _src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(); _i = _src.index('static const float alt[]')
 _alt = np.array(_re.findall(r'-?\d+\.\d+', _src[_i:_src.index('};', _i)]), float).reshape(-1, 3)[:, [0, 2]]
 _altl = _alt; _alt = np.vstack([_alt[:-1] + (_alt[1:] - _alt[:-1]) * t_ for t_ in (0, 0.5)])
-_bp = np.array([[float(a_), float(b_), int(k_)] for a_, b_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+_rsrc = [open(f_).read() for f_ in (os.path.join(ROOT, 'src/gen/branches.cpp'), os.path.join(ROOT, 'src/gen/rails_%s.cpp' % LINE)) if os.path.exists(f_)]      # (and those a line has of its own: tools/line_rails.py)
+_bp = np.array([[float(a_), float(b_), int(k_)] for r_ in _rsrc for a_, b_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, (\d+)\}', r_)])
 _bk = _bp[:, 2].astype(int); _bp = _bp[(_bk & 8192) == 0]; _bk = _bk[(_bk & 8192) == 0]      # (track in tunnel, flag 8192, is under the ground: nothing stands clear of it)
 near_alt = Near(_alt, 12.0); near_steel = Near(_bp[(_bk & 1) == 1][:, :2], 12.0); near_track = Near(_bp[:, :2], 12.0)
 near_cut = Near(_bp[(_bk & 4096) != 0][:, :2], 22.0) if (_bk & 4096).any() else None      # an open cut (the subway incline): its banks are 10 m wide
@@ -1721,11 +1776,13 @@ def _beside(a_, b_, in_, out_, more_=0.3):                          # the ground
     d_ = _dirs(b_ - a_); a_, b_, r_ = a_ - d_ * more_, b_ + d_ * more_, _rgt(d_); return np.stack([a_ + r_ * in_, b_ + r_ * in_, b_ + r_ * out_, a_ + r_ * out_], axis=1)
 def _lengths(q_): k_ = np.linalg.norm(np.diff(q_, axis=0), axis=1) < 1.5 * STEP; return q_[:-1][k_], q_[1:][k_]      # (not over the jump where an outer track begins)
 _kl = min(int(_l_end / STEP) + 1, len(line)); _own_right = line[:_kl]; _own_left = line[:_kl] + _rgt(tan_[:_kl]) * tleft[:_kl, None]
-_br = np.array([[float(a_), float(b_), int(n_), int(k_)] for a_, b_, n_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, (-?\d+), -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+_br = []
+for r_ in _rsrc: _o0 = len(_br); _br += [[float(a_), float(b_), int(n_) + (_o0 if int(n_) >= 0 else 0), int(k_)] for a_, b_, n_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, (-?\d+), -?\d+, (\d+)\}', r_)]
+_br = np.array(_br)
 _lk = np.nonzero(_br[:, 2] >= 0)[0]; _ln = _br[_lk, 2].astype(int); _lf = _br[_lk, 3].astype(int); _lu = ((_lf | _br[_ln, 3].astype(int)) & 8192) == 0; _ba, _bb, _lf = _br[_lk[_lu], :2], _br[_ln[_lu], :2], _lf[_lu]      # the side tracks, length by length (none in tunnel)
 _f_nsl, _f_ev, _f_l = (_lf & 524288) != 0, (_lf & 1048576) != 0, (_lf & 1) == 1      # (tools/build_branches.py: the North Shore's own track beyond the junction, the Evanston branch's, a side track on steel)
 _f_sid = _own_near.dist((_ba + _bb) / 2) < 0.7 if _own_near is not None else np.zeros(len(_ba), bool)
-_bank = _f_nsl & (np.linalg.norm(_ba - line[int(HOWARD / STEP)], axis=1) < 100); _f_l |= _bank; _f_nsl &= ~_bank      # (the North Shore's own too, as long as it lies on the 'L's bank)
+_bank = _f_nsl & (np.linalg.norm(_ba - line[min(int(HOWARD / STEP), len(line) - 1)], axis=1) < 100); _f_l |= _bank; _f_nsl &= ~_bank      # (the North Shore's own too, as long as it lies on the 'L's bank)
 if LINE: _f_l &= ~_f_ev                                             # (its own tracks are the line itself here)
 else: _f_l |= _f_ev
 _f_gr = ~(_f_l | _f_ev | _f_nsl | _f_sid)
@@ -1740,11 +1797,20 @@ def _side_platform(q_, at_, side_, parts_=((-7.5, 7.5, 9.7), (-19.2, -7.5, 7.35)
     for a_, b_, o_ in parts_: m_ = at_ + (a_ + b_) / 2; c_, d_ = xz_(m_), _dirs(xz_(m_ + 2.0) - xz_(m_ - 2.0)) * (b_ - a_) / 2; _clear.append(_beside((c_ - d_)[None], (c_ + d_)[None], 0, side_ * o_, 0))
 _ev_src = open(os.path.join(ROOT, 'src/ev_stations.cpp')).read() if LINE else ''      # the Evanston branch's stations have houses of their own: those of 1910 east of the tracks, a stair to either platform; at two of 1931 the house under the tracks is wider than they are
 _ev_house = {n_: tuple(map(float, v_.split(','))) for n_, v_ in _re.findall(r'(\w+)_H = \{((?:-?[\d.]+, ){3}-?[\d.]+)', _ev_src)}; _ev_num = {n_: float(v_) for n_, v_ in _re.findall(r'\b((?:SB|CE)_\w+) = (-?[\d.]+)', _ev_src)}
+def _house_ground(h_):                                               # a house of a line's record, the ground it stands on and half a metre round it: its front's middle, the way it looks, its width and depth
+    d_ = np.array({'north': (0.0, -1.0), 'south': (0.0, 1.0), 'east': (1.0, 0.0), 'west': (-1.0, 0.0)}[h_['faces']]); u_, f_ = _rgt(d_) * (h_['width'] / 2 + 0.5), np.array(proj(*h_['front'])) + d_ * 0.5; b_ = f_ - d_ * (h_['depth'] + 1.0); return np.array([[f_ - u_, f_ + u_, b_ + u_, b_ - u_]])
 for s_, k_, n_ in stations:
+    _rst = next((r_ for r_ in LREC.get('stations', []) if s_ >= SPLIT and np.linalg.norm(np.array(proj(*r_['at'])) - line[min(int(s_ / STEP), len(line) - 1)]) < 90), None)
+    if _rst:                                                        # as its record has it (src/gen/l_stations.cpp): a platform outside each track from end to end, with the stairs at its back (6.25 m out), or an island between them; and its house
+        i_ = int(s_ / STEP); a_ = max(0, i_ - 15); m_, e_ = np.array(proj(*_rst['at'])), [np.array(proj(*_rst['platforms'][v_])) for v_ in 'ab']; l_ = float(max(np.linalg.norm(v_ - m_) for v_ in e_))
+        if _rst['platforms']['kind'] == 'side':
+            for q_, sd_ in ((_own_right[a_:i_ + 16], 1), (_own_left[a_:i_ + 16], -1)): _side_platform(q_, s_ - a_ * STEP, sd_, ((-l_, l_, 6.4),), 0)
+        _clear += [_house_ground(h_) for h_ in (_rst['house'], dict(_rst['house'], **_rst['house'].get('wing') or {})) if h_]
+        continue
     if k_ == 6:                                                     # round the Loop southbound: a platform outside that track, and one outside the Inner Loop's, 4 m to the other side of it
         u_ = np.concatenate([[0.0], np.linalg.norm(np.diff(_altl, axis=0), axis=1).cumsum()]); a_ = float(np.interp((s_ - meta['alt'][0]) / (meta['alt'][1] - meta['alt'][0]) * (len(_altl) - 1), np.arange(len(_altl)), u_))
         _side_platform(_altl, a_, -1); _side_platform(_altl + 4.0 * _rgt(_dirs(np.gradient(_altl, axis=0))), a_, 1)
-    elif k_ in (4, 5) and s_ < _l_end:
+    elif k_ in (4, 5, 11) and s_ < _l_end:
         i_ = int(s_ / STEP); t_ = np.sort(np.append(tracks[i_, :3][tracks[i_, :3] < 900], 0.0)); a_ = max(0, i_ - 15)
         near_, off_ = _own_right[a_:i_ + 16], _own_left[a_:i_ + 16]; at_ = s_ - a_ * STEP; h_ = _ev_house.get(n_.split()[0].upper())
         if LINE and n_ == 'South Boulevard': _side_platform(near_, at_, 1, ((_ev_num['SB_FRONT'], _ev_num['SB_BACK'], 4.4),), 0); _side_platform(near_, at_, -1, ((_ev_num['SB_FRONT'], _ev_num['SB_BACK'], 10.7),), 0)
@@ -1798,8 +1864,14 @@ def set_back(p_):
         if len(q_) > 2 and np.linalg.norm(o_ - c_) < far_ + 20.0: q_ = _without(q_, near_ if (c_ - o_) @ d_ > 0 else on_)
     if q_ is p_: return p_
     return _corners(q_) if len(q_) > 2 and poly_area(q_) >= max(14.0, 0.4 * poly_area(p_)) else None
-def too_near(p_, c_, s_):
-    """why an outline of the map may not stand where it does, by the rule above ('' where it may)"""
+_rail_r = float(np.abs(tleft).max())
+def _rail_out(margin): return math.hypot(_rail_r + margin, 12.0)     # a place farther than this from our line is not on it by `margin` (on_railway)
+def too_near(p_, c_, s_, far_=None):
+    """why an outline of the map may not stand where it does, by the rule above ('' where it may). far_: how far its middle is from our line, the
+    North Shore's own track, its passing tracks, the 'L' and the tracks on the ground, where that is known: most lie so far off that no wall need be measured"""
+    if far_ is not None:
+        r_ = float(np.linalg.norm(p_ - c_, axis=1).max()) + 0.01
+        if (s_ < _l_end or far_[0] > r_ + _rail_out(9.0)) and far_[1] > r_ + OWN_OFF and far_[2] > r_ + SIDING_OFF and far_[3] > r_ + 30.0 and far_[4] > r_ + TRACK_OFF: return ''
     four_ = np.vstack([p_ + (np.roll(p_, -1, axis=0) - p_) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
     if s_ >= _l_end and (on_railway(c_, 9.0)[0] or on_railway(four_, OWN_OFF).any()) or (_near_nsl.dist(four_) < OWN_OFF).any() or (_near_sid.dist(four_) < SIDING_OFF).any(): return "on the North Shore's own track on the ground, or within %.1f m of it" % OWN_OFF
     if _near_l.dist(c_)[0] < np.linalg.norm(p_ - c_, axis=1).max() + 30.0:
@@ -1824,7 +1896,14 @@ def _over(p_):                                                      # points spr
 def _share(p_, q_):                                                 # how much of an outline lies in another
     if (p_.min(0) >= q_.max(0)).any() or (p_.max(0) <= q_.min(0)).any(): return 0.0
     g_ = _over(p_); return float(inside(q_, g_).mean()) if len(g_) else 0.0
-def on_lot(p_): return next((n_ for n_, q_ in L_LOTS if max(_share(p_, q_), _share(q_, p_)) > 0.3), None) or ('bare ground' if any(inside(q_, _round(p_, 2.0)).any() for q_ in L_BARE) else None)      # (bare: no corner of a stand-in on it, and no tree)
+_LLO, _LHI, _GLO, _GHI = (np.array([f_(q_, axis=0) for q_ in v_]).reshape(-1, 2) for v_ in ([q_ for _, q_ in L_LOTS], L_BARE) for f_ in (np.min, np.max))
+def on_lot(p_):
+    lo_, hi_ = p_.min(0), p_.max(0)                                  # (only those whose box meets the outline's are looked at)
+    for i_ in np.nonzero((lo_ < _LHI).all(1) & (hi_ > _LLO).all(1))[0]:
+        if max(_share(p_, L_LOTS[i_][1]), _share(L_LOTS[i_][1], p_)) > 0.3: return L_LOTS[i_][0]
+    k_ = np.nonzero((lo_ <= _GHI).all(1) & (hi_ >= _GLO).all(1))[0]
+    if len(k_): r_ = _round(p_, 2.0)
+    return 'bare ground' if any(inside(L_BARE[i_], r_).any() for i_ in k_) else None      # (bare: no corner of a stand-in on it, and no tree)
 # Microsoft's footprints fill in where the map had no buildings (tools/msbf_fill.py). Where it has got them since, the building stood there twice, once by either outline (some 1,700 on
 # the Evanston line): the map's own stands for it, whatever the rules below make of it.
 _mp = [w['xz'][:-1] for w in cands if w['tags'].get('source') != 'microsoft_buildings' and len(simplify(w['xz'][:-1])) <= 48] if any(w['tags'].get('source') == 'microsoft_buildings' for w in cands) else []
@@ -1840,14 +1919,14 @@ import sources as SRC
 # photograph is that a roof of that outline is on it, and that the ground at its middle is roofed.
 SURVEY = {}
 for _src in ('cook1938', 'lake1946', 'lake1961', 'kenosha1937'):
-    for _f in (os.path.join(ROOT, 'build/air/scores', _src + '_more.csv'), os.path.join(ROOT, 'build/air/scores', _src + '.csv')):      # (_more: outlines asked about since, by the readings learned then: tools/photo_survey.py more)
+    for _f in [os.path.join(ROOT, 'build/air/scores', _src + e_ + '.csv') for e_ in ('_more', '_ravenswood', '')]:      # (_more, _ravenswood: outlines asked about since, by the readings learned then: tools/photo_survey.py more)
         if os.path.exists(_f):
             SURVEY.setdefault(_src, {}).update({int(r_['id']): (float(r_['p_outline']) if r_['p_outline'] else None, float(r_['p_ground']) if r_['p_ground'] else None, float(r_.get('later_share') or 0)) for r_ in csv.DictReader(open(_f))})
 # How high the larger buildings of Cook County stand, by the state survey's lidar of 2022, and those of Milwaukee County, by the county's of 2010, and the City of Chicago's year for each (data/roof_heights.csv, tools/roof_heights.py); and the tall
 # ones of today that were looked at one by one on the photograph of 1938-39 (data/tall_1950.json): those that stood though no record says so, those that did not though one does. Until 31
 # December 2026 nothing was drawn with more than twelve storeys, and some sixty towers of our own day without a year on record stood among the rest as blocks of twelve, by the age of their district.
 ROOF = {int(r_['way']): (float(r_['height_m']), int(r_['city_year'])) for r_ in csv.DictReader(open(os.path.join(ROOT, 'data/roof_heights.csv')))}
-TALL = json.load(open(os.path.join(ROOT, 'data/tall_1950.json'))); TALL_STOOD = {b_['way']: b_ for b_ in TALL['stood']}; TALL_LATER = {b_['way']: b_ for b_ in TALL['later']}; TALL_M = 22.0
+TALL = json.load(open(os.path.join(ROOT, 'data/tall_1950.json'))); TALL_STOOD = {b_['way']: b_ for b_ in TALL['stood']}; TALL_LATER = {b_['way']: b_ for b_ in TALL['later']}; TALL_M = 22.0; TALL_STOOD.update({b_['way']: b_ for b_ in L50['stood']})      # (and those along the Ravenswood that were looked at: data/ravenswood_city_1950.json)
 def true_levels(typ_, levels_, h_):
     '''Rows of windows enough to stand as high as the building does: a storey is drawn 3.1 m high, a works' 5.5 m (src/buildings.cpp). A low block keeps its storeys, which one can count, unless it would stand far too low or too high.'''
     st_ = 5.5 if typ_ == INDUSTRIAL else 3.1; now_ = levels_ * st_
@@ -1867,26 +1946,40 @@ def on_sanborn(c, area):
     return _sb_tree is not None and len(_sb_tree.query_ball_point(c, max(7.0, math.sqrt(area) / 2 + 3.0))) > 0
 rows = []; blds = []; _cand_dump = []
 _s50b = on_shore50(np.array(cen)) if len(cen) else np.zeros(0, bool)
-for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
-    if d > reach_of(c, s) or onr or on_landmark(c) or s50_: continue
+# What can be asked of all the buildings of the map at once is, by their middles (350,000 of them: one by one it took most of eight minutes until 31 December 2026)
+_c_near = near_reaches(cen, bs); _c_wedge = in_wedge(cen); _c_raven = in_raven(cen) & ((bd > _c_near) if not LINE else (bs >= SPLIT)); _c_reach = np.where(in_strip(cen) | in_valleys(cen), 1e9, _c_near)
+_c_in = (bd <= _c_reach) & ~brail & ~_s50b; _c_in[_c_in] = ~on_landmarks(cen[_c_in]); _ix_in = np.nonzero(_c_in)[0]
+def _of_all(f_, none_=1e9):                                          # a measure of the middles of those that are looked at, in the places of all
+    out_ = np.full(len(cen), none_); out_[_ix_in] = f_(cen[_ix_in]); return out_
+_far_nsl, _far_sid, _far_l, _far_gr = (_of_all(n_.dist) for n_ in (_near_nsl, _near_sid, _near_l, _near_ground))
+_far_alt, _far_steel, _far_track, _far_cut = (_of_all(n_.dist) if n_ is not None else np.full(len(cen), 1e9) for n_ in (near_alt, near_steel, near_track, near_cut))
+_far_clear = _of_all(lambda q_: _clear_tree.query(q_)[0]); _far_stair = _of_all(lambda q_: np.linalg.norm(q_[:, None] - np.array([o_[0] for o_ in _stairs])[None], axis=2).min(1)) if _stairs else np.full(len(cen), 1e9)
+_c_urban = np.zeros(len(cen), int); _ix_wis = _ix_in[bs[_ix_in] > STATE_S]; _c_urban[_ix_wis] = urban_years(cen[_ix_wis]); _c_camp = np.zeros(len(cen), bool)
+for q_ in _CAMPS: _c_camp |= inside(q_, cen)
+_c_pd, _c_pk = _parcel_tree.query(cen)
+for j_ in _ix_in:
+    w, c, s, d = cands[j_], cen[j_], bs[j_], bd[j_]
     if overlaps_landmark(w['xz'][:-1]): _n_overlap += 1; continue
     t = w['tags']; bt = t['building']
     p = simplify(w['xz'][:-1])
     if len(p) < 3 or len(p) > 48: continue
-    valley_ = d > near_reach(c, s) and in_valley(c); 
+    valley_ = d > _c_near[j_] and in_valley(c)
     if valley_ and any(_share(q_, p) > 0.1 or _share(p, q_) > 0.1 for q_ in _L50_XZ): L_VAL['a traced building stands there'] = L_VAL.get('a traced building stands there', 0) + 1; continue
     # (as near a track as nothing stood until the rule above, which is why no survey of the photographs has judged it)
-    four_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)]); close_ = bool(on_railway(four_, 6.0).any() or on_other_track(four_).any()); lot_ = on_lot(p)
-    near_ = too_near(p, c, s); q_ = p if near_ else set_back(p)
+    r_ = float(np.linalg.norm(p - c, axis=1).max()) + 0.01; close_ = False      # (by its middle and its reach: only what may lie near a track is measured wall by wall)
+    if d <= r_ + _rail_out(6.0) or _far_alt[j_] <= r_ + 8.0 or _far_steel[j_] <= r_ + 7.0 or _far_track[j_] <= r_ + 5.5 or _far_cut[j_] <= r_ + 20.0:
+        four_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)]); close_ = bool(on_railway(four_, 6.0).any() or on_other_track(four_).any())
+    lot_ = on_lot(p)
+    near_ = too_near(p, c, s, (d, _far_nsl[j_], _far_sid[j_], _far_l[j_], _far_gr[j_])); q_ = p if near_ or (_far_clear[j_] > 3 * r_ + _clear_r and _far_stair[j_] > 3 * r_ + 20.0) else set_back(p)
     if q_ is None: near_ = "too little of it clear of the 'L' and its stations"
     elif q_ is not p: L_LOG.append((w['id'], p, q_)); p = q_
     area = poly_area(p)
     if area < 14: continue
-    camp_ = in_camp(c) and area < 150
+    camp_ = bool(_c_camp[j_]) and area < 150
     if camp_: p = trailer(p); area = poly_area(p)
-    lots_ = _far_lots if _far_lots and far_ground(c, s, d) else None
+    lots_ = None if d <= _c_near[j_] or not _c_wedge[j_] else _raven_lots if _c_raven[j_] else _far_lots
     if lots_ and (area < 55 or bt in ('garage', 'garages', 'shed', 'carport')): continue      # (the city beyond the two bends has none: they stand under three metres high, a kilometre and more off)
-    pdist, k = (lots_[1] if lots_ else _parcel_tree).query(c); k = int(k); pdist = float(pdist)
+    pdist, k = lots_[1].query(c) if lots_ else (_c_pd[j_], _c_pk[j_]); k = int(k); pdist = float(pdist)
     par = (lots_[0] if lots_ else parcels)[k] if pdist < 32 else None
     year = int(par['year_built']) if par and par['year_built'] else 0
     # The map's own date (start_date) where the record gives none; and where it is later than the scene, over the record, which may be the old building's on a lot built on anew
@@ -1966,7 +2059,7 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
         conf, why = 0, 'dropped: built %d (known), not on the record' % BUILDINGS_NOT_IN_1950[t['name']]
     elif w['id'] in LATER_WAYS:
         conf, why = 0, 'dropped: later than 1950 by the file of the landmark beside it (%s)' % LATER_WAYS[w['id']]
-    elif year and year <= CUTOFF_YEAR:
+    elif year and year <= (1950 if _c_raven[j_] else CUTOFF_YEAR):
         conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3; tag |= SRC.WRITTEN if mapped_ else SRC.RECORD
         if seen and year < ph_year: tag |= SRC.AIR
         elif unseen and year < ph_year: survey_count['dated before the photograph, not found on it (kept: the record stands)'] = survey_count.get('dated before the photograph, not found on it (kept: the record stands)', 0) + 1
@@ -2005,7 +2098,7 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
         why = 'stand-in: built %d, but a roof of this outline is on the 1951 air photograph' % year; conf, year, material = 1, 0, 0; levels = min(levels or 2, 4); tag = SRC.OUTLINE_TODAY | SRC.AIR | SRC.INVENTED
     elif year: conf = 0
     elif s > STATE_S:
-        ph = PHOTO.get(w['id']); uy = None if ph is not None else urban_year(c)
+        ph = PHOTO.get(w['id']); uy = None if ph is not None else int(_c_urban[j_]) or None
         if ph is not None:
             if ph >= 0.65: conf, year, why = 2, 1951, 'kept: shows on the 1951 air photograph'; tag |= SRC.AIR
             elif ph >= 0.5: conf, why = 1, 'kept, undated: doubtful on the 1951 air photograph'; tag |= SRC.AIR
@@ -2049,7 +2142,7 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
     if conf and (close_ or mapped_): _l_in.append(p)
 for i_, sh_ in enumerate(YARDS50['sheds']):                                   # the yards' freight houses
     p = np.array([proj(*v) for v in sh_['poly']]); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
-    rows.append((-(90000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], 1, int(poly_area(p)), 2, 'stand-in: freight house on the 1938 air photograph', SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
+    rows.append((-(90000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], 1, int(poly_area(p)), 2, 'stand-in: %s on the 1938 air photograph' % sh_.get('what', 'freight house'), SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
     blds.append((sec_of(s_), INDUSTRIAL, 1, 0, 2, 1938, zlib.crc32(('shed %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
 # plants and lofts west of the bend at North Avenue, traced from the 1938 air photograph (data/bend_1938.json)
 _bend = os.path.join(ROOT, 'data/bend_1938.json')
@@ -2116,18 +2209,21 @@ def _open_lot(b_, c_):
     if b_.get('src') != 'mke1951': return False
     la_, lo_ = unproj(c_[0], c_[1]); return any(a_ <= la_ <= b2_ and c2_ <= lo_ <= d2_ for a_, b2_, c2_, d2_ in _OPEN_LOTS)
 MKE51_S = 88.7 * 1609.344; _n_mke51 = 0      # Milwaukee north of here is set from data/works_1951.json and data/houses_1951.json, not from the stand-ins
+_rc_p = [np.array([proj(*v) for v in b_['poly']]) for b_ in RECON['buildings'] + RECON_CHI]; _rc_c = np.array([p.mean(0) for p in _rc_p]).reshape(-1, 2); _rc_s, _rc_d = locate(_rc_c)
+_rc_clear = _in_polys(_P50_CLEAR, _rc_c); _rc_no = on_landmarks(_rc_c) | on_shore50(_rc_c)                                          # (in ground kept clear; on a landmark or beyond the shore)
+_fdg = np.array(_FD_GONE, float).reshape(-1, 2)
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
-    p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+    p, c, s_, d_ = _rc_p[i_], _rc_c[i_], float(_rc_s[i_]), float(_rc_d[i_])
     if _open_lot(b_, c): continue
     if s_ >= MKE51_S and (i_ < len(RECON['buildings']) or len(RECON['buildings']) + _n_loop <= i_ < len(RECON['buildings']) + _n_survey): _n_mke51 += 1; continue      # the photograph of 1951 itself says what stood there: below
     _new50 = i_ >= len(RECON['buildings']) + _n_survey
-    if not _new50 and (_in_polys(_P50_CLEAR, c)[0] or _on_restored(p, 2.5) or any(abs(c[0] - q_[0]) < 3 and abs(c[1] - q_[1]) < 3 for q_ in _FD_GONE)): _n_p50_clear += 1; continue
+    if not _new50 and (_rc_clear[i_] or (np.abs(_fdg - c) < 3).all(1).any() or _on_restored(p, 2.5)): _n_p50_clear += 1; continue
     if _new50:
         if _p50_std is None: _p50_std = cKDTree(np.array([v_[7].mean(0) for v_ in blds]))
         if _on_street(p, 1.5) or any(_covers(p, blds[k_][7]) for k_ in _p50_std.query_ball_point(c, 60.0)): _n_p50_off += 1; continue
     if _traced_ground(c): _ntr_gone += 1; continue                           # a traced building stands there, or the photograph shows the ground open
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
-    if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c) or on_shore50(c)[0]: continue
+    if _rc_no[i_] or d_ > reach_of(c, s_) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c): continue
     typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
     rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
                  'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
@@ -2193,8 +2289,9 @@ if FOUND['places']: print('buildings found on the period photographs that the sc
 _L_TAG = {n_: b_ for b_, n_, _ in SRC.NAMES}
 _l_tree = cKDTree(np.array([v_[7].mean(0) for v_ in blds])); _l_off = {}; _l_part = {}; _l_new = []
 _rsa, _rsb, _rsw = [np.concatenate(v_) for v_ in zip(*[(np.asarray(r_[4], float)[:-1], np.asarray(r_[4], float)[1:], np.full(len(r_[4]) - 1, r_[3] / 2)) for r_ in roads if r_[1] <= 3 and len(r_[4]) >= 2])]
+_rs_lo, _rs_hi = np.minimum(_rsa, _rsb), np.maximum(_rsa, _rsb)
 def _in_street(q_):                                                  # does an outline reach more than half a metre into a street as it is drawn (its sides, not its ends)?
-    k_ = np.nonzero((np.minimum(_rsa, _rsb) < q_.max(0) + 15).all(1) & (np.maximum(_rsa, _rsb) > q_.min(0) - 15).all(1))[0]
+    (x0_, z0_), (x1_, z1_) = q_.min(0) - 15, q_.max(0) + 15; k_ = np.nonzero((_rs_lo[:, 0] < x1_) & (_rs_hi[:, 0] > x0_) & (_rs_lo[:, 1] < z1_) & (_rs_hi[:, 1] > z0_))[0]
     if not len(k_): return False
     d_ = _rsb[k_] - _rsa[k_]; l_ = np.maximum(np.linalg.norm(d_, axis=1), 1e-6); d_ = d_ / l_[:, None]; v_ = np.vstack([_round(q_, 1.0), _over(q_)])[:, None] - _rsa[k_]; u_ = (v_ * d_).sum(2)
     return bool(((u_ > 0.5) & (u_ < l_ - 0.5) & (np.abs((v_ * _rgt(d_)).sum(2)) < _rsw[k_] - 0.5)).any())
@@ -2229,27 +2326,30 @@ blds = [b_ for j_, b_ in enumerate(blds) if j_ not in _l_gone] + _l_new
 print("the large buildings of the districts gone over one by one (tools/districts_1950.py): %d set, left out: %s; stand-ins that gave way to them and to the %d of the map that stand near a track or by its own date: %d; a part of a building whose whole the map has too: %d; outlines set back from the 'L' and its stations: %d" % (len(_l_new), _l_off, len(_l_in) - len(_l_new), _n_sg, len(_l_gone) - _n_sg, len(L_LOG)))
 # ---- the city beyond the two bends of the 'L', and the ground before it that no tile of the photograph had been fetched for: stand-ins where the photograph of 1938-39 shows roofs and nothing above stands
 # (tools/build_photo_blocks.py west; data/reconstructed_west.json) ---- The last to be set: each gives way to whatever stands, and to the streets, the waters, the landmarks and the tracks.
-_rw_f = os.path.join(ROOT, 'data/reconstructed_west.json'); _rw_new = []; _rw_off = {}
+# And along the Ravenswood 'L' (tools/build_photo_blocks.py ravenswood; data/reconstructed_ravenswood.json), for the main line beyond its own reach only and for that line's own scene within its reach.
+_rw_new = []
 FAR_RAILS = [] if LINE else [(np.array([proj(*q_) for q_ in r_['pts']]), float(r_['width'])) for r_ in L50['rails']]      # (the railroads there: their ground, on which no track is laid)
 def on_far_rail(pts, more=0.0):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for q_, w_ in FAR_RAILS:
         for a_, b_ in zip(q_[:-1], q_[1:]): d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1); out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < w_ / 2 + more
     return out
-if not LINE and os.path.exists(_rw_f):
-    _wstr = water_rings[len(_wtest):]                                 # (the rivers' and canals' own strips where they have no outline: _wet does not know them)
+for _rw_f, _rw_n, _rw_name in ([] if LINE else [('west', 600000, 'beyond the two bends and before them')]) + ([('ravenswood', 640000, "along the Ravenswood 'L'")] if LINE in ('', 'ravenswood') else []):
+    _rw_p = os.path.join(ROOT, 'data/reconstructed_%s.json' % _rw_f); _rw_new = []; _rw_off = {}
+    if not os.path.exists(_rw_p): continue
+    _wstr = water_rings[len(_wtest):]; _ws_lo, _ws_hi = (np.array([f_(w_, axis=0) for w_ in _wstr]).reshape(-1, 2) for f_ in (np.min, np.max))                                 # (the rivers' and canals' own strips where they have no outline: _wet does not know them)
     _rlo, _rhi = (np.array([getattr(b_[7], f_)(0) for b_ in blds]) for f_ in ('min', 'max')); _rw_at = {}      # (_rw_at: those set, by the squares of 40 m they reach into)
     def _squares(p_): (x0, z0), (x1, z1) = np.floor(p_.min(0) / 40).astype(int), np.floor(p_.max(0) / 40).astype(int); return [(x_, z_) for x_ in range(x0, x1 + 1) for z_ in range(z0, z1 + 1)]
-    for i_, b_ in enumerate(json.load(open(_rw_f))['buildings']):
+    for i_, b_ in enumerate(json.load(open(_rw_p))['buildings']):
         p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0]); edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)])
-        off_ = 'out of reach' if d_ > reach_of(c, s_) else "a landmark's ground" if on_landmark(c) or overlaps_landmark(p) else 'track' if on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or too_near(p, c, s_) else "a station's ground" if set_back(p) is not p else \
-            'water' if _wet(np.vstack([edge_, c[None]])).any() or any(inside(w_, np.vstack([edge_, c[None]])).any() for w_ in _wstr if (w_.min(0) < p.max(0)).all() and (w_.max(0) > p.min(0)).all()) else 'a street' if _in_street(p) else 'open ground' if on_lot(p) else "a railroad's ground" if on_far_rail(edge_, 1.0).any() else 'a building' if any(_covers(p, blds[k_][7]) for k_ in np.nonzero((_rlo < p.max(0)).all(1) & (_rhi > p.min(0)).all(1))[0]) or any(_covers(p, q_) for k_ in _squares(p) for q_ in _rw_at.get(k_, ())) else ''
+        off_ = 'out of reach' if d_ > reach_of(c, s_) or _rw_f == 'ravenswood' and (d_ <= near_reach(c, s_) if not LINE else s_ < SPLIT) else "a landmark's ground" if on_landmark(c) or overlaps_landmark(p) else 'track' if on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or too_near(p, c, s_) else "a station's ground" if set_back(p) is not p else \
+            'water' if _wet(np.vstack([edge_, c[None]])).any() or any(inside(_wstr[k_], np.vstack([edge_, c[None]])).any() for k_ in np.nonzero((_ws_lo < p.max(0)).all(1) & (_ws_hi > p.min(0)).all(1))[0]) else 'a street' if _in_street(p) else 'open ground' if on_lot(p) or _rw_f == 'ravenswood' and in_area(c[None])[0] else "a railroad's ground" if on_far_rail(edge_, 1.0).any() else 'a building' if any(_covers(p, blds[k_][7]) for k_ in np.nonzero((_rlo[:, 0] < p[:, 0].max()) & (_rlo[:, 1] < p[:, 1].max()) & (_rhi[:, 0] > p[:, 0].min()) & (_rhi[:, 1] > p[:, 1].min()))[0]) or any(_covers(p, q_) for k_ in _squares(p) for q_ in _rw_at.get(k_, ())) else ''
         if off_: _rw_off[off_] = _rw_off.get(off_, 0) + 1; continue
         for k_ in _squares(p): _rw_at.setdefault(k_, []).append(p)
         typ = _L_KIND[b_['type']]; lat, lon = unproj(c[0], c[1]); _nrec += 1
-        rows.append((-(600000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1, 'stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing', SRC.text(SRC.AIR | SRC.INVENTED)))
-        _rw_new.append((sec_of(s_), typ, b_['levels'], b_.get('material', 1 if typ == HOUSE else 0), 1, 1951, zlib.crc32(('west %d %d' % tuple(c.round(0))).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
-    blds += _rw_new; print('stand-ins beyond the two bends and before them (data/reconstructed_west.json): %d set, left out: %s' % (len(_rw_new), _rw_off))
+        rows.append((-(_rw_n + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1, 'stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing', SRC.text(SRC.AIR | SRC.INVENTED)))
+        _rw_new.append((sec_of(s_), typ, b_['levels'], b_.get('material', 1 if typ == HOUSE else 0), 1, 1951, zlib.crc32(('%s %d %d' % (_rw_f, *c.round(0))).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
+    blds += _rw_new; print('stand-ins %s (data/reconstructed_%s.json): %d set, left out: %s' % (_rw_name, _rw_f, len(_rw_new), _rw_off))
 if _p50_streets:                                                     # a building of today's on a restored street, unless a record dates it to 1950 or before
     _gone50 = [k_ for k_, b_ in enumerate(blds) if not (b_[8] & SRC.INVENTED) and _on_restored(b_[7], -0.5)]
     for k_ in _gone50: print('on a restored street: a building of today\'s map, built %s: %s' % (blds[k_][5] or 'no year', 'left out' if not blds[k_][5] or blds[k_][5] > CUTOFF_YEAR else 'KEPT, look at it'), np.round(blds[k_][7].mean(0), 1).tolist())
@@ -2366,7 +2466,7 @@ def _runs_on(p):
     k_ = _whole.get(id(p))
     return k_ is not None and _find(k_) in _old_chain
 # and a station had a road to it: whatever street reaches one is kept
-_stn = cKDTree(np.array([line[min(int((sum(station_extent(s_, k_, n_)) / 2 if n_ in STATION_REC else s_) / STEP), len(line) - 1)] for s_, k_, n_ in stations if s_ > HOWARD]))      # (a recorded station: the middle of its platforms)
+_stn = cKDTree(np.array([line[min(int((sum(station_extent(s_, k_, n_)) / 2 if n_ in STATION_REC else s_) / STEP), len(line) - 1)] for s_, k_, n_ in stations if s_ > HOWARD] or [np.array([1e9, 1e9])]))      # (a recorded station: the middle of its platforms)
 def _to_station(p):
     seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 10)))[:, None]]) if len(p) > 1 else p
     return bool((_stn.query(seg)[0] < 140).any())
@@ -2738,7 +2838,8 @@ for s_, k_, n_ in stations:
 # The lanes at the backs of the lots about the two bends of the 'L' at North Avenue and Halsted Street, where the photograph of 1938-39 shows them (tools/build_photo_blocks.py west): strips of earth and
 # cinders, each on the ground as it lies; the engine stops them at the roadways they come out on.
 _nlane = [0, 0.0]; _LANE_AT = []
-for l_ in (json.load(open(_rw_f)).get('lanes', []) if not LINE and os.path.exists(_rw_f) else []):
+_lane_f = os.path.join(ROOT, 'data/reconstructed_west.json')
+for l_ in (json.load(open(_lane_f)).get('lanes', []) if not LINE and os.path.exists(_lane_f) else []):
     q_ = np.array([proj(*v_) for v_ in l_['pts']]); m_ = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 3)))[:, None]])
     if _wet(m_).any() or on_far_rail(m_, 2.0).any() or on_railway(m_, 6.0).any() or any(on_landmark(v_) for v_ in m_): continue
     _LANE_AT.append(np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 1.5)))[:, None]])); roads.append((sec_of(float(locate(q_.mean(0))[0][0])), 5, 0, float(l_['width']), q_)); _nlane[0] += 1; _nlane[1] += float(np.linalg.norm(np.diff(q_, axis=0), axis=1).sum()) / 1000
@@ -2755,6 +2856,16 @@ def built_up(pts, reach): return bcen.dist(pts) < reach
 # (the yellow octagon of before 1954), on both where two of a class meet without one through.
 # ASSUMED rules, after period practice; none on our track, on bridges or at a grade crossing.
 _bc_tree = cKDTree(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]))
+# The streets of the open stretches beyond ROAD_REACH (in_open): kept where a house stands within 60 m, and between two that are kept
+_op = [i_ for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and not in_strip(np.asarray(r_[4])[:, :2]).any()] if not LINE else []
+if _op:
+    _om = np.array([np.asarray(roads[i_][4], float)[:, :2].mean(0) for i_ in _op]); _of = (locate(_om)[1] > ROAD_REACH + 100) & in_open(_om); _op = [i_ for i_, f_ in zip(_op, _of) if f_ or all(tuple(np.round(q_, 1)) in _open_ends for q_ in np.asarray(roads[i_][4], float)[[0, -1], :2])]
+if _op:
+    _ok = {i_ for i_ in _op if (_bc_tree.query(_dense(roads[i_][4], 20.0))[0] < 60.0).any()}; _ends = lambda i_: np.asarray(roads[i_][4], float)[[0, -1], :2]
+    for _ in range(3):
+        _oe = cKDTree(np.vstack([_ends(i_) for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2 and (i_ in _ok or i_ not in set(_op))])); _ok |= {i_ for i_ in _op if i_ not in _ok and (_oe.query(_ends(i_))[0] < 1.0).all()}
+    _gone = set(_op) - _ok; print('streets beyond %d m for the houses across an open stretch: %d pieces, %.0f km (%d with no house by them left out)' % (ROAD_REACH, len(_ok), sum(np.linalg.norm(np.diff(roads[i_][4], axis=0), axis=1).sum() for i_ in _ok) / 1000, len(_gone)))
+    roads = [r_ for i_, r_ in enumerate(roads) if i_ not in _gone]
 _rp_all = cKDTree(np.vstack([np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(r[4][:-1], r[4][1:]) for t_ in (0, 0.5)] + [r[4][-1]]) for r in roads if r[1] <= 3]))
 # (road bridges over water) the streets as they were before the bridges' ways were restored or moved: an intersection that
 # is one only because of those is still made, but the trees are chosen as if it were not (and cleared from it afterwards)
@@ -2776,7 +2887,7 @@ for (x_, z_), mem in _nodes.items():
     names = {m_[3] for m_ in mem}
     if len(names) < 2: continue
     c_ = np.array([x_, z_]); s_, d_ = locate(c_[None]); s_, d_ = float(s_[0]), float(d_[0])
-    if d_ < 14 or d_ > ROAD_REACH or on_railway(c_[None], 10.0)[0]: continue
+    if d_ < 14 or d_ > road_reach(s_) or on_railway(c_[None], 10.0)[0]: continue
     if _rp_all.query(c_)[0] > 4: continue                                       # not a street the scene draws
     mem = sorted(mem, key=lambda m_: m_[1]); A = mem[0]
     B = max((m_ for m_ in mem if m_[3] != A[3]), key=lambda m_: abs(m_[4][0] * A[4][1] - m_[4][1] * A[4][0]))
@@ -2824,6 +2935,9 @@ if _j_new or _junction_was: print('intersections made by the bridges\' ways rest
 import traffic_paths
 traffic_paths.close_slits(roads)
 paths, path_kind = traffic_paths.join(paths, path_kind, [(r[1], bool(r[2] & 1), r[4]) for r in roads if r[1] <= 3 and not r[2] & 2], lambda q_: locate(q_)[1], keep=[(-20178.5, -110897.0)])
+def _own_street(q_):                                                 # the street our track lies in, or beside it in the same street
+    s_, d_ = locate(q_); return (d_ < 12.0) & (((s_ > meta['street0'] - 20) & (s_ < meta['street0'] + 4340)) | np.array([in_line_street(x_, 20) for x_ in s_], bool))
+paths, path_kind = traffic_paths.only_on_streets(paths, path_kind, [r[4] for r in roads if r[1] <= 3 and len(r[4]) > 1], _own_street)
 # traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
 # and stop signs along it
 path_density = []; tctl = []        # tctl: (path, d, junction, axis, kind)
@@ -2889,8 +3003,8 @@ keep_far &= ~in_area(cand[:, :2], (0, 1, 3, 4))
 if _jtree_old is not None: keep_far &= _jtree_old.query(cand[:, :2])[0] > 16.0
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = np.array([td[i_] < reach_of(cand[i_, :2], float(ts[i_])) for i_ in _ix], bool)      # the buildings' own reach, place by place
-if not LINE:                                                         # in the city beyond the two bends a share of them only, by each tree's own place (tools/far_city.py)
-    _ix = np.flatnonzero(keep_far & in_wedge(cand[:, :2]))
+if not LINE or FAR_OUT:                                              # in the city beyond the two bends a share of them only, by each tree's own place (tools/far_city.py)
+    _ix = np.flatnonzero(keep_far & (td > FAR_OUT if FAR_OUT else in_wedge(cand[:, :2])))
     keep_far[_ix] = np.array([not far_ground(cand[i_, :2], float(ts[i_]), float(td[i_])) or zlib.crc32(b'%d %d' % tuple(np.round(cand[i_, :2] * 10).astype(int))) % 1000 < 1000 * far_city.TREES_KEPT for i_ in _ix], bool)
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = _rng_far.random(len(_ix)) < TREES_FAR_KEEP[0] + (TREES_FAR_KEEP[1] - TREES_FAR_KEEP[0]) * np.clip((td[_ix] - 430.0) / 410.0, 0, 1)
@@ -2946,16 +3060,24 @@ if trees:                                  # nor on the beach or the lake of 195
 if trees and L_BARE:                         # nor on ground kept bare about a landmark (tools/districts_1950.py, lots)
     _tg = _in_polys(L_BARE, np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept off bare ground: %d' % int(_tg.sum()))
 if trees and not LINE:                       # nor, about the two bends and in the city beyond them, inside a building or on a roadway (a yard's trees keep clear of walls, not of what lies within them, and a street's of its own roadway, not of the one it crosses)
-    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _ts, _td = locate(_tc); _tk = np.flatnonzero(in_wedge(_tc) | (_ts >= 11900.0) & (_ts <= 15300.0) & (_td <= 1000.0)); _to = set()
+    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _ts, _td = locate(_tc); _tk = np.flatnonzero(in_wedge(_tc) | (_ts >= 11900.0) & (_ts <= 15300.0) & (_td <= 1000.0) | (_td > ROAD_REACH - 20.0)); _to = set()
     if len(_tk):
         _x0, _x1 = _tc[_tk].min(0) - 60, _tc[_tk].max(0) + 60; _tb = [b_[7] for b_ in blds if (b_[7].max(0) > _x0).all() and (b_[7].min(0) < _x1).all()]; _tlo, _thi = np.array([q_.min(0) for q_ in _tb]), np.array([q_.max(0) for q_ in _tb])
         _tr = [(np.asarray(r_[4], float), r_[3] / 2) for r_ in roads if r_[1] <= 3 and len(r_[4]) >= 2 and (np.max(r_[4], axis=0) > _x0).all() and (np.min(r_[4], axis=0) < _x1).all()]; _ta, _tz, _tw = np.vstack([q_[:-1] for q_, _ in _tr]), np.vstack([q_[1:] for q_, _ in _tr]), np.concatenate([np.full(len(q_) - 1, w_) for q_, w_ in _tr]); _tv = _tz - _ta; _tl = np.maximum((_tv * _tv).sum(1), 1e-6)
+        _tzl, _tzh = np.minimum(_ta, _tz) - _tw[:, None] - 0.01, np.maximum(_ta, _tz) + _tw[:, None] + 0.01      # (the pieces' boxes, with their half widths)
         for i_ in _tk:
             c_ = _tc[i_]
-            if any(inside(_tb[k_], c_[None])[0] for k_ in np.flatnonzero((_tlo < c_).all(1) & (_thi > c_).all(1))): _to.add(int(i_)); continue
-            f_ = np.clip(((c_ - _ta) * _tv).sum(1) / _tl, 0, 1)
-            if (np.hypot(*(c_ - _ta - f_[:, None] * _tv).T) < _tw).any(): _to.add(int(i_))
+            if any(inside(_tb[k_], c_[None])[0] for k_ in np.flatnonzero((_tlo[:, 0] < c_[0]) & (_thi[:, 0] > c_[0]) & (_tlo[:, 1] < c_[1]) & (_thi[:, 1] > c_[1]))): _to.add(int(i_)); continue
+            k_ = np.flatnonzero((_tzl[:, 0] <= c_[0]) & (_tzh[:, 0] >= c_[0]) & (_tzl[:, 1] <= c_[1]) & (_tzh[:, 1] >= c_[1]))
+            if not len(k_): continue
+            f_ = np.clip(((c_ - _ta[k_]) * _tv[k_]).sum(1) / _tl[k_], 0, 1)
+            if (np.hypot(*(c_ - _ta[k_] - f_[:, None] * _tv[k_]).T) < _tw[k_]).any(): _to.add(int(i_))
     trees = [t_ for i_, t_ in enumerate(trees) if i_ not in _to]; print('trees kept out of the houses and off the roadways about the two bends and beyond them: %d of %d' % (len(_to), len(_tk)))
+if trees:                                    # nor inside a building, wherever along the line: of the walls only the corners and the middles were asked about above, and trees grew up through the roofs of the larger houses
+    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _bm = np.array([b_[7].mean(0) for b_ in blds]); _br = np.array([np.linalg.norm(b_[7] - m_, axis=1).max() for b_, m_ in zip(blds, _bm)]); _to = set()
+    for b_, q_ in zip(blds, cKDTree(_tc).query_ball_point(_bm, _br)):
+        if q_: q_ = np.array(q_); _to |= set(q_[inside(b_[7], _tc[q_])].tolist())
+    trees = [t_ for i_, t_ in enumerate(trees) if i_ not in _to]; print('trees that stood inside a building left out: %d' % len(_to))
 if trees and _LANE_AT:                       # nor in a lane at the backs of the lots
     _tg = cKDTree(np.vstack(_LANE_AT)).query(np.array([[t_[1], t_[2]] for t_ in trees]))[0] < 2.7; trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept out of the lanes about the two bends: %d' % int(_tg.sum()))
 if trees and _GLASS:
@@ -2968,8 +3090,9 @@ if trees and WALLS:                        # nor in a landmark, or against its w
 if trees and GROUNDS:
     _tg = in_grounds(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
     _bg = in_grounds(np.array([b_[7].mean(0) for b_ in blds])); blds = [b_ for b_, g_ in zip(blds, _bg) if not g_]
+    _rg = in_grounds(np.array([proj(float(r_[1]), float(r_[2])) for r_ in rows]))
     for i_, r_ in enumerate(rows):
-        if r_[8] and in_grounds(np.array(proj(float(r_[1]), float(r_[2]))))[0]:
+        if r_[8] and _rg[i_]:
             rows[i_] = r_[:8] + (0, 'dropped: in the grounds of a landmark (on the air photograph its lawns)', r_[10])
     print('kept off landmarks\' grounds: %d buildings, %d trees' % (int(_bg.sum()), int(_tg.sum())))
 trees.sort()
@@ -2982,27 +3105,29 @@ _stage('schoolyards, trees')
 stones = []
 path_pts = [r[4] for r in roads if r[1] == 5]
 path_near = Near(np.vstack([np.vstack([a + (b - a) * t_ for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / 2)))]) for p in path_pts for a, b in zip(p[:-1], p[1:])]), 5.0) if path_pts else None
+def _blocks(lo_, hi_):                                               # a cemetery's blocks of rows: each one's corner, and how far its middle lies from the track (no stone stands 24 m from it)
+    q_ = np.array([(bx_, bz_) for bx_ in np.arange(lo_[0], hi_[0], 36.0) for bz_ in np.arange(lo_[1], hi_[1], 36.0)]).reshape(-1, 2)
+    return zip(q_[:, 0], q_[:, 1], locate(q_ + 18)[1])
 for kind, p in areas:
     if kind != 0: continue
     lo, hi = p.min(0), p.max(0); rng = _rng_at(p)
-    for bx_ in np.arange(lo[0], hi[0], 36.0):
-        for bz_ in np.arange(lo[1], hi[1], 36.0):
-            ang = rng.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
-            if rng.random() < 0.18: continue                                   # a lawn left open
-            gx, gz = np.meshgrid(np.arange(-16, 16, 3.1), np.arange(-16, 16, 4.6))
-            q = np.stack([bx_ + 18 + gx.ravel() * ca - gz.ravel() * sa, bz_ + 18 + gx.ravel() * sa + gz.ravel() * ca], axis=1)
-            q = q[rng.random(len(q)) < 0.5]
-            if not len(q): continue
-            q = q[inside(p, q) & ~in_area(q, (2,))]
-            if not len(q): continue
-            qs, qd = locate(q); ok = (qd < 380) & (qd > 12) & ~on_railway(q, 8.0)
-            if path_near is not None: ok &= path_near.dist(q) > 3.0
-            for (x_, z_), s_, k_ in zip(q, qs, ok):
-                if not k_: continue
-                r_ = rng.random()
-                ty = 3 if r_ < 0.006 else 1 if r_ < 0.05 else 2 if r_ < 0.12 else 0
-                h_ = rng.uniform(2.6, 5.5) if ty == 1 else rng.uniform(1.3, 2.0) if ty == 2 else rng.uniform(0.6, 1.1) if ty == 0 else 3.4
-                stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (rng.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256))
+    for bx_, bz_, bd_ in _blocks(lo, hi):
+        ang = rng.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
+        if rng.random() < 0.18: continue                                   # a lawn left open
+        gx, gz = np.meshgrid(np.arange(-16, 16, 3.1), np.arange(-16, 16, 4.6))
+        q = np.stack([bx_ + 18 + gx.ravel() * ca - gz.ravel() * sa, bz_ + 18 + gx.ravel() * sa + gz.ravel() * ca], axis=1)
+        q = q[rng.random(len(q)) < 0.5]
+        if not len(q) or bd_ > 380 + 40: continue
+        q = q[inside(p, q) & ~in_area(q, (2,))]
+        if not len(q): continue
+        qs, qd = locate(q); ok = (qd < 380) & (qd > 12) & ~on_railway(q, 8.0)
+        if path_near is not None: ok &= path_near.dist(q) > 3.0
+        for (x_, z_), s_, k_ in zip(q, qs, ok):
+            if not k_: continue
+            r_ = rng.random()
+            ty = 3 if r_ < 0.006 else 1 if r_ < 0.05 else 2 if r_ < 0.12 else 0
+            h_ = rng.uniform(2.6, 5.5) if ty == 1 else rng.uniform(1.3, 2.0) if ty == 2 else rng.uniform(0.6, 1.1) if ty == 0 else 3.4
+            stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (rng.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256))
 stones.sort()
 # The rest of each cemetery, beyond 380 m of the track: the same rows by the same rule, for the far side of a large cemetery
 # as it shows from the train (Calvary in Evanston runs 880 m back from the 'L') and for an eye that leaves the line (the
@@ -3012,24 +3137,23 @@ _rng_far = np.random.default_rng(380); _n_far = 0
 for kind, p in areas:
     if kind != 0: continue
     lo, hi = p.min(0), p.max(0)
-    for bx_ in np.arange(lo[0], hi[0], 36.0):
-        for bz_ in np.arange(lo[1], hi[1], 36.0):
-            ang = _rng_far.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
-            if _rng_far.random() < 0.18: continue                              # a lawn left open
-            gx, gz = np.meshgrid(np.arange(-16, 16, 3.1), np.arange(-16, 16, 4.6))
-            q = np.stack([bx_ + 18 + gx.ravel() * ca - gz.ravel() * sa, bz_ + 18 + gx.ravel() * sa + gz.ravel() * ca], axis=1)
-            q = q[_rng_far.random(len(q)) < 0.5]
-            if not len(q): continue
-            q = q[inside(p, q) & ~in_area(q, (2,))]
-            if not len(q): continue
-            qs, qd = locate(q); ok = (qd >= 380) & ~on_railway(q, 8.0)
-            if path_near is not None: ok &= path_near.dist(q) > 3.0
-            for (x_, z_), s_, k_ in zip(q, qs, ok):
-                if not k_: continue
-                r_ = _rng_far.random()
-                ty = 3 if r_ < 0.006 else 1 if r_ < 0.05 else 2 if r_ < 0.12 else 0
-                h_ = _rng_far.uniform(2.6, 5.5) if ty == 1 else _rng_far.uniform(1.3, 2.0) if ty == 2 else _rng_far.uniform(0.6, 1.1) if ty == 0 else 3.4
-                stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (_rng_far.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256)); _n_far += 1
+    for bx_, bz_, bd_ in _blocks(lo, hi):
+        ang = _rng_far.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
+        if _rng_far.random() < 0.18: continue                              # a lawn left open
+        gx, gz = np.meshgrid(np.arange(-16, 16, 3.1), np.arange(-16, 16, 4.6))
+        q = np.stack([bx_ + 18 + gx.ravel() * ca - gz.ravel() * sa, bz_ + 18 + gx.ravel() * sa + gz.ravel() * ca], axis=1)
+        q = q[_rng_far.random(len(q)) < 0.5]
+        if not len(q) or bd_ < 380 - 40 or LREC and bd_ > LINE_REACH: continue      # (along a line with a record of its own none beyond its strip)
+        q = q[inside(p, q) & ~in_area(q, (2,))]
+        if not len(q): continue
+        qs, qd = locate(q); ok = (qd >= 380) & ~on_railway(q, 8.0)
+        if path_near is not None: ok &= path_near.dist(q) > 3.0
+        for (x_, z_), s_, k_ in zip(q, qs, ok):
+            if not k_: continue
+            r_ = _rng_far.random()
+            ty = 3 if r_ < 0.006 else 1 if r_ < 0.05 else 2 if r_ < 0.12 else 0
+            h_ = _rng_far.uniform(2.6, 5.5) if ty == 1 else _rng_far.uniform(1.3, 2.0) if ty == 2 else _rng_far.uniform(0.6, 1.1) if ty == 0 else 3.4
+            stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (_rng_far.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256)); _n_far += 1
 stones.sort()
 print('grave markers beyond 380 m of the track: %d' % _n_far)
 
@@ -3083,7 +3207,7 @@ taken = np.zeros((0, 2))
 for b in blds:
     sec, typ, levels, material, conf, year, seed, p = b[:8]
     if typ not in (STORE, INDUSTRIAL, CIVIC) or poly_area(p) < 350: continue
-    if not LINE and in_wedge(p.mean(0))[0]: _ls, _ld = locate(p.mean(0)); _lf = far_ground(p.mean(0), float(_ls[0]), float(_ld[0]))
+    if FAR_OUT or not LINE and in_wedge(p.mean(0))[0]: _ls, _ld = locate(p.mean(0)); _lf = far_ground(p.mean(0), float(_ls[0]), float(_ld[0]))
     else: _lf = False
     if _lf: continue                                                    # (none in the city beyond the two bends: tools/far_city.py)
     e, n, a0, a1, b0, b1 = obb(p)
@@ -3099,7 +3223,7 @@ for b in blds:
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
         if len(taken) and (((g[:, None, :] - taken[None, -4000:, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue      # (lots are made in order along the line: only the latest can be near)
         ls, ld = locate(g)
-        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any() or _waters.has(g).any(): continue
+        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any() or _waters.has(g).any() or len(_rsrc) > 1 and on_other_track(g).any(): continue      # (nor on the tracks of a line's own)
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * _rng_at(c).uniform(0.2, 0.6)), _seed_at(*c)))
         break
@@ -3655,8 +3779,9 @@ def _in_yard(q, m=3.0):
 if yards:
     _yb = _in_yard(np.array([b_[7].mean(0) for b_ in blds])); _yt = _in_yard(np.array([[t_[1], t_[2]] for t_ in trees]))
     blds = [b_ for b_, k_ in zip(blds, _yb) if not k_]; trees = [t_ for t_, k_ in zip(trees, _yt) if not k_]
+    _ry = _in_yard(np.array([proj(float(r_[1]), float(r_[2])) for r_ in rows]))
     for i_, r_ in enumerate(rows):
-        if r_[8] and _in_yard(np.array(proj(float(r_[1]), float(r_[2]))))[0]: rows[i_] = r_[:8] + (0, "dropped: in a substation's yard (today's map)", r_[10])
+        if r_[8] and _ry[i_]: rows[i_] = r_[:8] + (0, "dropped: in a substation's yard (today's map)", r_[10])
     print('kept out of the substations\' yards: %d buildings, %d trees' % (int(_yb.sum()), int(_yt.sum())))
 
 # (29 December 2026) nor on the ground of a station placed from its record (data/stations_1950.json): its platforms, its house,
@@ -4068,6 +4193,11 @@ print('streets with two points in one place, one left out: %d' % _nd)
 if LINE:
     import re as _re2
     KA = int(round(SPLIT / SECTION))
+    _md = os.environ.get('MAIN_SCENE_DONE')                                      # (built beside the main line's, tools/build_scenes.py: wait for it here)
+    if _md:
+        print('waiting for the main line\'s scene', flush=True)
+        while not os.path.exists(_md): _time.sleep(1)
+        if open(_md).read().strip() != '0': sys.exit('the main line\'s scene was not built')
     _msrc = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read()
     def _nums(name):
         m_ = _re2.search(r'static const [A-Za-z]+ %s\[\] = \{(.*?)\};' % name, _msrc, _re2.S)
@@ -4111,6 +4241,8 @@ if LINE:
     lots = _pick('lot', lots, lambda l_: _k(l_[1], l_[2]), lambda l_: (l_[1], l_[2]))
     stones = _pick('stone', stones, lambda st_: _k(st_[1], st_[2]), lambda st_: (st_[1], st_[2]))
     wtris = _pick('wtri', wtris, lambda t_: (_k(t_[1], t_[2]), _k(t_[3], t_[4])), lambda t_: (t_[1], t_[2]))
+    if FAR_OUT:                                                      # as beyond the bends no garage and no shed, and nothing smaller than FAR_LEAST
+        _bd = locate(np.array([b_[7].mean(0) for b_ in blds]))[1]; _nb = len(blds); blds = [b_ for b_, d_ in zip(blds, _bd) if d_ <= FAR_OUT or poly_area(b_[7]) >= FAR_LEAST and (b_[1] != GARAGE or b_[2] >= 4)]; print('%s: garages, sheds and what is smaller than %.0f m2 left out beyond %.0f m of the track: %d' % (LINE, FAR_LEAST, FAR_OUT, _nb - len(blds)))
     print('%s: its own of roads, buildings, trees, lots, markers, water: %s of %s; moved to the first section of its own: %s' % (
         LINE, (len(roads), len(blds), len(trees), len(lots), len(stones), len(wtris)), _n0, dict(_moved_in)))
     # the main line's water triangles name its areas: their numbers in this line's list
@@ -4161,9 +4293,16 @@ _lake = set(lakefront.over([b_[7] for b_ in blds])); print('buildings left to th
 # ---- the city beyond the two bends set apart (tools/far_city.py): it is no section's, and has a table of its own ----
 if not LINE:
     def _far(c_, rim_): s_, d_ = locate(c_); return bool(in_wedge(c_)[0]) and float(d_[0]) > near_reach(np.asarray(c_, float), float(s_[0])) + rim_
-    (blds, roads, trees), _fc = far_city.split(blds, roads, trees, in_wedge, _far, lambda q_: locate(q_)[1], ROAD_REACH, {k_ for k_, q_ in _tongue.items() if in_wedge(q_.mean(0))[0]})
-    _fc = (_fc[0], _fc[1] + far_city.rails(FAR_RAILS, lambda q_: [_far(c_, 0.0) for c_ in q_]), _fc[2])
-    with open(os.path.join(ROOT, 'src/gen/far_city.cpp'), 'w') as f: f.write(far_city.table(ROOT, *_fc))
+    _strip = view_ground.strip(proj); (blds, trees), _fc = far_city.split(blds, trees, in_wedge, _far); _beyond = lambda q_: in_bends(q_) | in_raven(q_) & ~_strip(q_)      # (within 650 m of the Ravenswood's own track they are in that line's scene, and from there on the main line too)
+    _across = lambda c_: bool(in_open(c_)[0]) and not in_bends(c_)[0]      # (a street that goes with the houses across a cemetery or a park is the scene's own, as they are)
+    _all = roads; roads, _fr = far_city.at_limit(_all, {k_ for k_, q_ in _tongue.items() if not _across(np.asarray(q_, float).mean(0))}, in_bends, _beyond, lambda c_: locate(c_)[1][0] > ROAD_REACH + 100 and not _across(c_))
+    _fr = far_city.stubs(_fr, roads + [r_[:4] + (q_,) for r_ in _all if r_[1] <= 3 and in_raven(r_[4]).any() for q_ in far_city.clip(r_[4], lambda p_: in_raven(p_) & _strip(p_))])
+    _fc = (_fc[0], _fr + far_city.rails(FAR_RAILS, lambda q_: [_far(c_, 0.0) for c_ in q_]), _fc[1]); _parts = far_city.apart(_fc, lambda q_: np.where(~in_raven(q_), 0, np.where(_strip(q_), 1, 2)))
+    _rg = far_city.ground(ROOT, 'ravenswood'); _rt = far_city.tiles_over(ROOT, lambda q_: in_raven(q_) | view_ground.tester(proj, 'land')(q_) | (q_ >= _rg['tiles'][:2]).all(1) & (q_ <= _rg['tiles'][2:]).all(1), box=_rg['box']) if _rg else ()
+    for _part, _area, _name in ((_parts[0], far_city.BENDS, 'far_city'), (_parts[2], far_city.RAVENSWOOD, 'far_ravenswood')):
+        with open(os.path.join(ROOT, 'src/gen/%s.cpp' % _name), 'w') as f: f.write(far_city.table(ROOT, *_part, area=_area, **(dict(G=_rg, tiles=_rt) if _name == 'far_ravenswood' else {})))
+elif LINE == 'ravenswood':                                           # its streets end where its scene does, 650 m from its track and at the edge of its ground: there those of src/gen/far_ravenswood.cpp begin
+    _own = view_ground.own(proj); roads = [r_ if r_[1] > 3 else r_[:4] + (q_,) + tuple(r_[5:]) for r_ in roads for q_ in ([r_[4]] if r_[1] > 3 else far_city.clip(r_[4], _own))]
 SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
 with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])
@@ -4192,7 +4331,7 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     for k in range(0, len(trees), 6): f.write(' ' + ''.join('{%.1ff,%.1ff,%d,%d},' % t[1:] for t in trees[k:k + 6]) + '\n')
     f.write('};\nstatic const int treeSec[] = {' + ','.join(map(str, index(trees))) + '};\nstatic const SceneCrossing crossings[] = {\n')
     # what guards each crossing, from CERA Bulletin 107's maps (tools/cera_tracks.py: 0 gates with flashers, 1 a wigwag, 2 flashers)
-    _prot, _prep = _cera.crossing_protection(ROOT, [(s, name) for s, u, w, name in cross]) if not LINE else ([0] * len(cross), [])
+    _prot, _prep = _cera.crossing_protection(ROOT, [(s, name) for s, u, w, name in cross]) if not LINE else ([int(meta.get('gates', 0))] * len(cross), [])
     print('crossing protection: %d gates, %d wigwags, %d flashers' % (_prot.count(0), _prot.count(1), _prot.count(2))); print('\n'.join(r_ for r_ in _prep if 'gates' not in r_.split()[2:3]))
     for (s, u, w, name), pr_ in zip(cross, _prot): f.write(' {%.1f, %.4ff, %.4ff, %.1ff, "%s", %d},\n' % (s, u[0], u[1], w, name.replace('"', ''), pr_))
     f.write('};\nstatic const SceneStation stations[] = {\n' + ''.join(_S50.row_text(station_row(*s)) for s in stations) + '};\n')      # (a recorded station's row carries its platforms' stretches and its house's: src/scene.h)
@@ -4244,6 +4383,9 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
            # tools/cera_tracks.py; and where the middle of a timetable's train stands at a station placed from its record, northbound and southbound, for tools/build_timetable.py
            'platforms': [(lambda e_: [round(e_[0], 1), round(e_[1], 1)] if e_ and s > HOWARD else None)(station_extent(s, k, n)) for s, k, n in stations],
            'stops': {n: _S50.stops(r) for n, r in STATION_REC.items() if _S50.stops(r)},
+           'far_roads': [[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in np.asarray(r[4], float)[:, :2]]] for r in (_fc[1] if not LINE else []) if r[1] <= 3],      # (the city beyond the two bends, set apart above: for the maps)
+           'far_blds': [[[round(float(x), 1), round(float(z), 1)] for x, z in b[7]] for b in (_fc[0] if not LINE else [])],
+           'areas': [[int(a_[0]), [[round(float(x), 1), round(float(z), 1)] for x, z in a_[1]]] for a_ in areas],      # (kind 0 a cemetery, 1 a park, 2 a pond, 3 a yard, 4 a playing field)
            'origin': [meta['lat0'], meta['lon0']]},
           open(os.path.join(LDIR, 'scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))

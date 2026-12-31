@@ -294,14 +294,13 @@ static void test_light() {
     sim_configure(0, 2, 1950, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
     sim_frame(0.03, 96, 54);
     CHECK(s.world.season.snow && soft_live_meshes() - sim_mesh_count() == before, "winter rebuild leaked meshes");
-    // between two drawings, a minute apart, the sky is turned about the pole: the sun drawn at one moment stands, so turned, where it is
-    // reckoned 50 seconds later (it creeps along among the stars by no more than a hundredth of a thousandth in that time)
-    for (int k = 0; k < 4; k++) {
-        const double h = k * 6 + 1.0; V3 t[3]; sky_turned(sky_days(1950, 172, h * 3600, 1), sky_days(1950, 172, h * 3600 + 50, 1), t);
-        const V3 at = sun_direction(1950, 172, h * 3600, 1), then = sun_direction(1950, 172, h * 3600 + 50, 1), now = t[0] * at.x + t[1] * at.y + t[2] * at.z;
-        CHECK(length(now - then) < 2e-5 && length(then - at) > 2e-3, "at %.0f h the turned sky is %.6f off, the sun has moved %.6f", h, length(now - then), length(then - at));
-        CHECK(fabs(length(t[0]) - 1) < 1e-9 && fabs(length(t[1]) - 1) < 1e-9 && fabs(dot(t[0], t[1])) < 1e-9 && dot(cross(t[0], t[1]), t[2]) > 0.999, "the turned sky is out of shape");
-    }
+    // the sky is drawn anew once a second and no oftener, at dusk as at any hour, and what it was drawn with is let go
+    sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0, at = s.skyD; int drawn = 0;
+        for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); drawn += s.skyD != at; at = s.skyD; old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
+        CHECK(drawn >= 5 && drawn <= 6 && old < 1.05, "in five seconds of dusk the sky is drawn %d times, at the longest %.2f s apart", drawn, old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
+    // in it every planet is where it stands at that second, on its own course: after a turn of the stars each is somewhat off its old place among them
+    double strayed = 0; for (int k = 0; k < 5; k++) { double mag; const double off = length(planet_direction(k, 1950, 157, 0, 1, &mag) - planet_direction(k, 1950, 157, 86164.0905, 1, &mag)); strayed += off; CHECK(off < 0.045, "planet %d has gone %.4f of a radian in a day", k, off); }
+    CHECK(strayed > 0.01, "the planets stand still among the stars (%.5f)", strayed);
 }
 
 // back the other way on the other track: Milwaukee to Dempster Street
@@ -897,7 +896,7 @@ static void test_reservoir() {
     CHECK(s.air < held - 2 && s.air > held - 4 && !s.pumpOn, "standing a minute with the brake on it leaks 3 lb (%.1f)", held - s.air);
 }
 // The landmarks seen from far off (the owner, 30 December 2026: "ideally a landmark in the distance should be placed at its true elevation, and only
-// visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on both lines, off the
+// visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on every line, off the
 // map as on it; and from a cab none is drawn whose top is below the horizon, each let down more the farther off, none by a jump where the near layer begins.
 static void test_far_landmarks() {
     CHECK(skyline_hidden(5000, 3) == 0 && skyline_hidden(6600, 3) == 0, "nothing is hidden this side of the eye's horizon");
@@ -906,7 +905,7 @@ static void test_far_landmarks() {
         const double d = 3856 * (sqrt(e) + sqrt(h));      // the old rule of thumb, with the light's bending: 3.86 km for the square root of a metre
         CHECK(fabs(skyline_hidden(d, e) - h) < 0.02 * h, "%.0f m of it hidden at %.1f km from an eye %.0f m up (%.1f)", h, d / 1000, e, skyline_hidden(d, e));
     }
-    for (int line = LINE_EVANSTON; line >= LINE_MAIN; line--) {      // (the main line last: it is the one the rest is tried on)
+    for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {      // (the main line last: it is the one the rest is tried on)
         sim_line(line); sim_init(); const Sim& s = sim_get(); int off = 0;      // (taken hold of after it is set up: until 0.3.40 this looked at the one before it, the main line's, both times)
         CHECK(NSKYLINE_LEVEL == s.nsky, "a ground height on record for each landmark (%d of %d)", NSKYLINE_LEVEL, s.nsky);
         for (int b = 0; b < s.nsky; b++) {
@@ -923,7 +922,7 @@ static void test_far_landmarks() {
             const double d = hypot(s.skyPos[b].x - eye.x, s.skyPos[b].z - eye.z), top = s.skyFar[b].hi[1], hid = skyline_hidden(d, eh); double down = -1;
             const bool on = sim_landmark_far(b, eye, eh, lamps != 0, &down); shown += on;
             if (on) { CHECK(d >= 4500 && fabs(down - hid) < 0.01 && down < top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is drawn %.1f m down", mi, b, d / 1000, top, down); }
-            else if (d >= 4500 && d < 32000) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
+            else if (d >= 4500 && d < SKYLINE_REACH) { gone++; CHECK(hid >= top, "%.2f mi: landmark %d, %.1f km off and %.0f m high, is left out with %.1f m hidden", mi, b, d / 1000, top, hid); }
             if (d < 5400) CHECK(hid == 0, "%.2f mi: landmark %d, %.1f km off, is let down %.2f m", mi, b, d / 1000, hid);
         }
         CHECK(shown > 0, "%.2f mi: some landmarks show from afar (%d, and %d below the horizon)", mi, shown, gone);
@@ -1402,6 +1401,8 @@ static void test_segment(int from, int to) {
     const RouteData& rd = *s.world.route;
     const bool coaches = getenv("COACHES") != nullptr;                      // COACHES=n: a train of n steel coaches (it stops at the halts too)
     if (coaches) sim_consist(atoi(getenv("COACHES")));
+    const int cta = getenv("CTA") ? atoi(getenv("CTA")) : 0;                // CTA=n: a train of n of the CTA's cars, whose stops are the 'L' stations and which keeps to the speed limits (LINE=2 CTA=4: the Ravenswood)
+    if (cta) sim_consist_cta(cta);
     sim_configure(from, to, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     double start = tr.s, t = 0, vmax = 0;
@@ -1409,14 +1410,16 @@ static void test_segment(int from, int to) {
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
         const SceneStation& st = s.world.scene->stations[i]; const int k = st.kind; names[nm] = st.name; souths[nm] = st.south;      // (a station with a record: where the front of a southbound train stands, src/scene.h)
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = st.s;
-        else if (coaches && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = st.s;
-        else if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = st.s + 12;
+        else if ((coaches || cta) && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = st.s;
+        else if (k == STATION_L_STOP || k == STATION_ALT_STOP || (cta && k == STATION_L)) marks[nm++] = st.s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
-    double target = tr.dir < 0 ? (souths[to] > 0 ? souths[to] : marks[to] - 40) : marks[to];
+    double target = tr.dir < 0 ? (souths[to] > 0 ? souths[to] : marks[to] - 40) : marks[to]; const double len = cta ? s.ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : TRAIN_LENGTH;
+    if (cta) { double m[MAX_STOPS]; const int n = sim_marks(m, MAX_STOPS); CHECK(n == nm && fabs(m[to] - target) < 0.1, "stop %d of %d is at %.0f, not at %.0f", to, n, m[to], target); }
     int base = soft_live_meshes() - sim_mesh_count();
     while (t < 1500) {
         double left = (target - tr.s) * tr.dir, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
+        if (cta) { vt = fmin(vt, sqrt(fmax(2 * 0.35 * (left - 1.0), 0))); const double lim = s.hud[HUD_LIMIT], next = s.hud[HUD_LIMIT_NEXT], off = s.hud[HUD_LIMIT_DIST]; if (lim > 0) vt = fmin(vt, lim - 0.3); if (next > 0) vt = fmin(vt, sqrt(next * next + 2 * 0.55 * fmax(off - 5, 0)) - 0.3); }
         tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
         if ((int)(t * 30) % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
         t += 1.0 / 30; vmax = fmax(vmax, tr.v);
@@ -1428,13 +1431,14 @@ static void test_segment(int from, int to) {
         { Frame af; if (!(tr.dir < 0 && route_alt_frame(rd, tr.s, af))) CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat); }      // (round the Loop the southbound train is on its own line)
         // over every street it bridges the rails stand well clear of the road: wherever the train's own track is on the
         // bridge, between its abutments (they lie on the slant where the street does, so at a bridge's end one track is on
-        // the span while the one beside it is still on the bank); and there, on the bank, the ground is the track's own bed
+        // the span while the one beside it is still on the bank); and there, on the bank, the ground is the track's own bed.
+        // (The Ravenswood's structure comes down to the ground on its ramp: there only where a street passes under it)
         if ((int)(t * 30) % 15 == 0 && world_on_bridge(rd, nose.x, nose.z))
-            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || (tr.s > ROUTE_HOWARD && line_on_main(tr.s)), "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
+            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || (tr.s > ROUTE_HOWARD && line_on_main(tr.s)) || (cta && line_parted() && !world_in_roadway(*s.world.scene, (int)(tr.s / SECTION_LEN), nose.x, nose.z)), "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
         else if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
             CHECK(route_frame(rd, tr.s).p.y - world_ground(rd, nose.x, nose.z) < 1.0, "at %.0f, beside a bridge's end, the ground is %.1f m under the rails where the track is on the bank", tr.s, route_frame(rd, tr.s).p.y - world_ground(rd, nose.x, nose.z));
         for (int i = 0; i < s.world.scene->ncross; i++) {
-            double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - TRAIN_LENGTH : tr.s, hi = lo + TRAIN_LENGTH;
+            double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - len : tr.s, hi = lo + len;
             if (cs > lo + 3 && cs < hi - 3) CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate);
         }
         if (left < 0.5 && tr.v == 0) break;

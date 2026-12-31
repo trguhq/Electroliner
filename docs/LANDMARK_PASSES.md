@@ -4,7 +4,7 @@ Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote
 its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
 "Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
 
-377 landmarks: ? 1, A 264, A+B 31, B 81.
+384 landmarks: A 272, A+B 31, B 81.
 
 ## Modelled in their own code
 
@@ -39,10 +39,10 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Dyche Stadium, Northwestern University | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Hotel Orrington | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Marshall Field Garden Apartments | **A** | `src/field_gardens.cpp` (its own model) | A 100% | A 55%, B 45% | `data/prominent.json` |
-| Kenosha gas holders ("Gas Tanks") | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 17%, B 83% | `data/prominent_wis.json` |
-| Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 7%, B 93% | `data/prominent_wis.json` |
-| Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 5%, B 95% | `data/demolished.json` |
-| Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 53% | A 5%, B 95% | `data/demolished.json` |
+| Kenosha gas holders ("Gas Tanks") | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 17%, B 83% | `data/prominent_wis.json` |
+| Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 7%, B 93% | `data/prominent_wis.json` |
+| Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
+| Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
 | North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 99%, B 1% | A 72%, B 28% | `data/prominent_wis.json` |
 | Howard Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
 | Norshore Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/prominent.json` |
@@ -81,6 +81,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Crab Tree Farm | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/crab_tree_farm.json` |
 | Cutler-Hammer, Inc. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/cutler_hammer.json` |
 | Davis Street station, Chicago & North Western Railway | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/davis_street_station_cnw.json` |
+| Deagan Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/deagan_building.json` |
 | Dearborn Station | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/dearborn_station.json` |
 | Dempster Street Station | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/dempster_street_station.json` |
 | Engineering Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/engineering_building.json` |
@@ -133,6 +134,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Mallers Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mallers_building.json` |
 | Mandel Brothers | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mandel_brothers.json` |
 | Manhattan Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/manhattan_building.json` |
+| Manz Corporation | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/manz_printing_works.json` |
 | Marshall Field & Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field.json` |
 | Marshall Field & Co. Store for Men | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field_store_for_men.json` |
 | Marshall Field & Company, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/marshall_field_evanston.json` |
@@ -164,10 +166,12 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Randolph-Wells Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/randolph_wells_building.json` |
 | Royal Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/royal_hotel.json` |
 | Sears, Roebuck & Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/sears_state_street.json` |
+| Sears, Roebuck and Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/sears_lawrence_avenue.json` |
 | Second Baptist Church, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/second_baptist_evanston.json` |
 | Sheridan Theatre | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/sheridan_theatre.json` |
 | Snap-on Tools Corporation | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/snap_on_tools.json` |
 | Soo Line Freight House No. 2 | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/soo_line_freight_house.json` |
+| Speed-O-Print Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/bell_howell_works.json` |
 | St. Augustine's Home (Little Sisters of the Poor) | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_augustines_home.json` |
 | St. Edward's Church and School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_edward_racine.json` |
 | St. Francis Hospital, Evanston | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/st_francis_hospital_evanston.json` |
@@ -180,6 +184,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Steger Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/steger_building.json` |
 | Taylor Children's Home | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/taylor_orphan_asylum.json` |
 | The Commons, McCormick Seminary | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/mccormick_commons.json` |
+| Thomas Jefferson Pumping Station | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/thomas_jefferson_pumping_station.json` |
 | Travelling coal bridges, Canal Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/lehigh_coal_bridges.json` |
 | Uptown Broadway Building | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/uptown_broadway_building.json` |
 | Uptown Station | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/uptown_station.json` |
@@ -191,6 +196,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Vilter Manufacturing Co. | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/vilter_manufacturing.json` |
 | W. M. Welch Manufacturing Company | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/welch_scientific.json` |
 | Washburne Trade School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/washburne_trade_school.json` |
+| Wieboldt's | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wieboldts_lincoln_avenue.json` |
 | William C. Goudy School | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/goudy_school.json` |
 | Wilmette Freight House | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wilmette_freight_house.json` |
 | Wilmette Village Hall | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wilmette_village_hall.json` |
@@ -198,9 +204,9 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Works, 2200 block of South State Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/state_street_works_2200_block.json` |
 | Works, Wabash Avenue at 40th Street | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/wabash_works_40th_street.json` |
 | YMCA Hotel | **A** | `src/kit.cpp` (a kit building, from its file) | A 100% | A 100% | `data/kit/ymca_hotel.json` |
-| Chicago Board of Trade Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 58%, B 42% | `data/skyline.json` |
-| Chicago Temple Building (First Methodist Episcopal Church) | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 59%, B 41% | `data/skyline.json` |
-| LaSalle-Wacker Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 97%, B 3% | A 35%, B 65% | `data/skyline.json` |
+| Chicago Board of Trade Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 96%, B 4% | A 58%, B 42% | `data/skyline.json` |
+| Chicago Temple Building (First Methodist Episcopal Church) | **A** | `src/lasalle_towers.cpp` (its own model) | A 96%, B 4% | A 59%, B 41% | `data/skyline.json` |
+| LaSalle-Wacker Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 96%, B 4% | A 35%, B 65% | `data/skyline.json` |
 | Carbide and Carbon Building | **A** | `src/loop_towers.cpp` (its own model) | A 100% | A 61%, B 39% | `data/skyline.json` |
 | Pittsfield Building | **A** | `src/loop_towers.cpp` (its own model) | A 100% | A 60%, B 40% | `data/skyline.json` |
 | Alumni Gymnasium, Loyola University | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
@@ -212,12 +218,13 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Mundelein College Library (the Wheeler house, Piper Hall) | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
 | Auditorium Building (Roosevelt College) | **A** | `src/mart.cpp` (its own model) | A 96%, B 4% | A 96%, B 4% | `data/grantpark.json` |
 | Merchandise Mart | **A** | `src/mart.cpp` (its own model) | A 96%, B 4% | A 41%, B 59% | `data/prominent.json` |
-| Palmolive Building | **A** | `src/michigan_towers.cpp` (its own model) | A 98%, B 2% | A 68%, B 32% | `data/skyline.json` |
-| Tribune Tower | **A** | `src/michigan_towers.cpp` (its own model) | A 98%, B 2% | A 60%, B 40% | `data/skyline.json` |
+| Palmolive Building | **A** | `src/michigan_towers.cpp` (its own model) | A 99%, B 1% | A 70%, B 30% | `data/skyline.json` |
+| Tribune Tower | **A** | `src/michigan_towers.cpp` (its own model) | A 99%, B 1% | A 60%, B 40% | `data/skyline.json` |
 | Great Lakes recruit camps | **A** | `src/navy_camps.cpp` (its own model) | A 98%, B 2% | A 100% | `data/prominent.json` |
 | Oscar Mayer & Co. packing plant | **A** | `src/oscar_mayer.cpp` (its own model) | A 99%, B 1% | A 74%, B 26% | `data/demolished.json` |
 | Pure Oil Building (built as Jewelers Building) | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 67%, B 33% | `data/skyline.json` |
 | Wrigley Building | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 99%, B 1% | `data/skyline.json` |
+| Pair-O-Chutes (Riverview Park) | **A** | `src/riverview.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Riverview Park | **A** | `src/riverview.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
 | Continental Companies Building (built as Straus Building) | **A** | `src/straus.cpp` (its own model) | A 98%, B 2% | A 49%, B 51% | `data/skyline.json` |
 | Granada Theatre | **A** | `src/theatres.cpp` (its own model) | A 99%, B 1% | A 75%, B 25% | `data/demolished.json` |
@@ -273,7 +280,6 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 
 | Landmark | Made by | Model | Its lines | Record's lines | File of the record |
 |---|---|---|---|---|---|
-| Peoples Gas Division Street gas holder | **?** | from its record's tiers | B 1% | B 1% | `data/prominent.json` |
 | Abbott Laboratories North Chicago plant | **A** | from its record's tiers | A 90%, B 10% | A 90%, B 10% | `data/prominent_north.json` |
 | Adler Planetarium and Astronomical Museum | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
 | Alhambra Theatre and office building (built as the Uihlein Theater) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
@@ -291,6 +297,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Congress Drive bridge pylons (pair) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
 | Cudahy Tower | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
 | Davidson Theatre and Hotel | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Division Street gas holder (Peoples Gas) | **A** | from its record's tiers | A 99%, B 1% | A 99%, B 1% | `data/prominent.json` |
 | Empire Building and Riverside Theater | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
 | Gilbert Knapp School | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
 | Grant Park Peristyle and terminal fountain (Michigan Avenue promenade, north end) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
@@ -316,7 +323,7 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Buckingham Building | **A+B** | from its record's tiers | A 54%, B 46% | A 54%, B 46% | `data/grantpark.json` |
 | Congress Hotel (Auditorium Annex 1893, south additions 1902-07) | **A+B** | from its record's tiers | A 48%, B 52% | A 48%, B 52% | `data/grantpark.json` |
 | Dearborn Station train shed | **A+B** | from its record's tiers | A 11%, B 89% | A 11%, B 89% | `data/demolished.json` |
-| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A+B** | from its record's tiers | A 22%, B 55% | A 22%, B 55% | `data/prominent.json` |
+| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A+B** | from its record's tiers | A 45%, B 55% | A 45%, B 55% | `data/prominent.json` |
 | International Harvester Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |
 | John G. Shedd Aquarium | **A+B** | from its record's tiers | A 83%, B 17% | A 83%, B 17% | `data/grantpark.json` |
 | Lake View Building | **A+B** | from its record's tiers | A 89%, B 11% | A 89%, B 11% | `data/grantpark.json` |

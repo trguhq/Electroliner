@@ -196,6 +196,8 @@ train.455_about = Ajolanka- ja akkuveturi vuodelta 1927: kulkee akuillaan siell�
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = General Electricin 50 tonnin veturi, ohjaamo keskellä, miehistön kielellä ”pentu”. Vetää Zionin paikallista tavarajunaa: muutama vaunu ja jarruvaunu.
 train.cta_about = Ruuhkajuna 4000-sarjan vaunuista: Wilmettestä Evanstonin läpi, sitten pikajunana Loopille ja sen ympäri.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = 4000-sarjan vaunut Kimballista Loopille: kuusi tasoristeystä ja puinen pukkisilta, sitten ylös teräsrakenteelle.
 train.camera_about = Ei omaa junaa: kävele tai lennä radan varrella missä ja milloin vain, samalla kun aikataulun junat kulkevat.
 
 
