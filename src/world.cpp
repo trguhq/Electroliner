@@ -4898,6 +4898,12 @@ static bool at_junction(const World& w, int idx, double x, double z, double reac
     }
     return false;
 }
+// Would a lamp there come up through a track? Its post is 7.4 m high and its arm reaches 2.1 m out over the street: under an 'L' or a bank's bridge it stood through the floor (under the Ravenswood's curve at Clark Junction; the owner, 31 December
+// 2026). The line's own tracks are kept clear by the lamps' own rule; here the other line's (OTHER_RAIL), the C&NW's banks and the side tracks that the section has (none where a street of the far city is set: sides false).
+const double LAMP_CLEAR = 5.0;
+static bool lamp_in_track(double x, double z, bool sides) {
+    return (OTHER_RAIL.rd && track_clear(*OTHER_RAIL.rd, x, z) < LAMP_CLEAR) || bank_off(x, z) < LAMP_CLEAR + 4.5 || (sides && track_within(V3{x, 0, z}, LAMP_CLEAR, -1, true, 1e9));
+}
 static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, int r, const SceneRoad& road, const Vec<V3>& pts, V3 anchor) {
     double gap = road.kind <= 1 ? 42 : 58, next = gap * hash2(r, 31), run = 0;
     int side = hash2(r, 32) < 0.5 ? -1 : 1;
@@ -4912,6 +4918,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
             if (pave_cut_at(*w.route, c.x, c.z)) continue;                         // nor where the street is part of one of Milwaukee's paved places (it is not drawn there)
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
+            if (lamp_in_track(o.x + anchor.x, o.z + anchor.z, true)) continue;
             if (!street_edge(road).walks) o.y -= post_down(*w.route, o + anchor);
             lamp_post(mb, lt, o, normalize(d), rt, ts < ROUTE_SOUTH0 + 4200, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
         }
@@ -10518,7 +10525,7 @@ template <class F> static void far_lamp_spots(const SceneRoad& R, int id, const 
             const V3 c = P[i - 1] + (P[i] - P[i - 1]) * ((next - run) / len), foot = c + cross(u, V3{0, 1, 0}) * (side * (R.width / 2 + 0.7)); bool home = false, mouth = false;
             for (int k = 0; k < FDOORS.n && !home; k++) home = (FDOORS[k].x - c.x) * (FDOORS[k].x - c.x) + (FDOORS[k].z - c.z) * (FDOORS[k].z - c.z) < 50 * 50;
             for (int k = 0; k < CARRIAGES_NEAR.n && home && !mouth; k++) { const Carriage& o = CARRIAGES_NEAR[k]; const double x = o.bx - o.ax, z = o.bz - o.az, l = m_sqrt(x * x + z * z); mouth = l > 0.01 && ((m_abs(u.x * x + u.z * z) < 0.9 * l && seg_dist(c.x, c.z, o.ax, o.az, o.bx, o.bz) < o.hw + 6) || seg_dist(foot.x, foot.z, o.ax, o.az, o.bx, o.bz) < o.hw + 0.5); }
-            if (home && !mouth) each(c, u, side);
+            if (home && !mouth && !lamp_in_track(foot.x, foot.z, false)) each(c, u, side);
         }
         run += len;
     }

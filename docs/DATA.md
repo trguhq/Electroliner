@@ -16309,3 +16309,15 @@ The owner, flying over the new city by the Ravenswood on the test page: "I think
 
 The owner: "can you readily make the FPS/stats (`) show memory usage? doesn't have to update every frame, once a second or what?" The box (the ` key; `?fps` in the page's address, for a phone) has a line more, made anew once a second with the rest: what the game holds in all, the figure Settings
 gives (`heldBytes`, `web/electroliner.js`), and its two parts: the program's own memory, which only grows, and the meshes handed to the graphics card and not yet let go. The browser's own share comes on top and is told by no browser.
+
+## A house and a lamp post in the 'L' at Clark Junction (31 December 2026; after 0.3.50)
+
+The owner, on 0.3.50's test page: "clark junction tower ravenswood turnout has house sitting through far track in corner", "light post at that samne corner sticks through L".
+
+- **The house** (3351 North Sheffield Avenue). Its plan had been cut clear of the track and was all but a triangle, but a house is drawn as the tightest box round its plan, under a gable, wherever the plan fills more than 0.7 of the box: walls and roof stood in the corner that it has not, across the outer track. A house with a wall of more than
+  4 m that runs aslant of its box stands on its own outline now, its roof rising from every wall to one point (`aslant`, `tent_roof`, `src/buildings.cpp`, in the near and the plain far form): 143 of the main line's 72,695 gabled houses and garages, 24 of the Ravenswood's 11,730. Two of them had stood in a raised track, this one on all three lines
+  and one by Damen Avenue on the Ravenswood's own. Tested on every line by `check_houses_off_track` (`./build/test ends`, and in the quick check): no wall or roof within 1.4 m of the middle of a raised track, from its rails to 4 m over them.
+- **What stood there.** The photograph of 1938-39 has a small pale roof there, about 6 by 7 m, at the sidewalk, and a garden behind it; today's building is later. It is in `data/l_buildings_1950.json` (no. 486) for the next scene build. ASSUMED: that it stood in 1950, that it was a shop of one storey.
+- **The lamps.** Only the line's own tracks were kept clear of them (9 m). A lamp's post is 7.4 m high, and it stood through whatever other track ran over its street: 45 of some 5,000 lamps in the city, under the Ravenswood's curves and the Lake Street 'L', and along the C&NW's bank. None stands within 5 m of the other line's tracks or of a side track
+  now, nor on a bank (`lamp_in_track`, `src/world.cpp`; the far city's streets the same).
+- **For the next scene build:** two trees on the Ravenswood's scene stand 2 m from the C&NW's outer track, at (-35, 8108) and (-35, 8122).

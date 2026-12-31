@@ -935,6 +935,36 @@ static void test_reservoir() {
 // The owner, 31 December 2026: "the l track ends mid air heading toward riverside park". No track on its steel ends in mid air in Chicago and Evanston, on whatever line one is: neither a side track of the line's nor one of another line's railway
 // that is seen from it (line.h, OTHER_RAIL). Each goes on into another at its height, or has its post, but for those that are known, by name: the old lines that the tables have only so far, and the ends of terminals. And the computer's trains that
 // run on over that railway lie on its rails as they are drawn.
+// No house stands in a track of the 'L': each as it is drawn, walls and roof, with every raised track beside it, the line's own, the other line's and the old lines' (at Clark Junction a gable that filled the corner its house has not lay across the Ravenswood's
+// outer track; the owner, 31 December 2026). As wide as a car is: 1.4 m to either side of the track's middle, from the rails to 4 m over them.
+static void check_houses_off_track(int line) {
+    const Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; struct At { float x, y, z; int next; }; static At at[120000]; static int head[65536]; int n = 0; const double C = 8, HALF = 1.4;
+    for (int& h : head) h = -1;
+    auto cell = [&](double x, double z) { return (int)(((unsigned)(int)floor(x / C) * 73856093u ^ (unsigned)(int)floor(z / C) * 19349663u) & 65535u); };
+    auto put = [&](double x, double y, double z) { if (n >= 120000 || y - world_ground(rd, x, z) < 3) return; const int c = cell(x, z); at[n] = At{(float)x, (float)y, (float)z, head[c]}; head[c] = n++; };
+    for (double q = 0; q < route_length(rd) && q < ROUTE_HOWARD + 8000; q += 2) { const Frame f = route_frame(rd, q); put(f.p.x, f.p.y, f.p.z); for (int k = 0; k < ROUTE_TRACKS; k++) { const double l = route_track(rd, q, k); if (l < TRACK_ABSENT) { const V3 p = f.p + f.r * l; put(p.x, p.y, p.z); } } }
+    for (int which = 0; which < 2; which++) {
+        const SceneRail* L = which ? OTHER_RAIL.rails : BRANCH_RAILS; const int m = which ? OTHER_RAIL.n : NBRANCH_RAILS;
+        for (int i = 0; i < m; i++) { if (L[i].next != i + 1 || !(which || rail_here(i)) || L[i].z < -3500 || L[i].x < -6000) continue; const SceneRail &a = L[i], &b = L[i + 1]; const int k = (int)(hypot(b.x - a.x, b.z - a.z) / 2) + 1; for (int j = 0; j < k; j++) { const double u = (double)j / k; put(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u); } }
+    }
+    int near_ = 0, in = 0; const int nb = sc.bldSec[sc.nsec]; MeshBuilder mb;
+    for (int b = 0; b < nb; b++) {
+        const SceneBuilding& B = sc.blds[b]; const float* q = sc.bpts + B.first * 2; double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (int k = 0; k < B.n; k++) { x0 = fmin(x0, q[k * 2]); x1 = fmax(x1, q[k * 2]); z0 = fmin(z0, q[k * 2 + 1]); z1 = fmax(z1, q[k * 2 + 1]); }
+        if (z0 < -3500 || x0 < -6000) continue; static int by[4096]; int nby = 0;
+        for (double cx = floor((x0 - HALF) / C); cx <= floor((x1 + HALF) / C); cx++) for (double cz = floor((z0 - HALF) / C); cz <= floor((z1 + HALF) / C); cz++) for (int i = head[cell((cx + 0.5) * C, (cz + 0.5) * C)]; i >= 0; i = at[i].next) if (nby < 4096 && at[i].x > x0 - HALF && at[i].x < x1 + HALF && at[i].z > z0 - HALF && at[i].z < z1 + HALF) by[nby++] = i;
+        if (!nby) continue;
+        near_++; const At& o = at[by[0]]; mb.clear(); building_emit(mb, rd, B, q, V3{o.x, 0, o.z}, false, false, nullptr, false); bool hit = false; double hx = 0, hz = 0;
+        for (int t = 0; t + 2 < mb.io.n && !hit; t += 3) {
+            V3 v[3]; for (int k = 0; k < 3; k++) { const float* w = mb.v[(int)mb.io[t + k]].p; v[k] = V3{w[0] + o.x, w[1], w[2] + o.z}; }
+            for (int e = 0; e < 3 && !hit; e++) for (int i = 0; i < nby && !hit; i++) {      // each of its edges against each place of a track
+                const At& g = at[by[i]]; const V3 a = v[e], d = v[(e + 1) % 3] - a; const double l2 = d.x * d.x + d.z * d.z, u = l2 > 1e-9 ? fmax(0, fmin(1, ((g.x - a.x) * d.x + (g.z - a.z) * d.z) / l2)) : 0, y = a.y + d.y * u;
+                if (hypot(a.x + d.x * u - g.x, a.z + d.z * u - g.z) < HALF && y > g.y + 0.2 && y < g.y + 4) { hit = true; hx = g.x; hz = g.z; }
+            }
+        }
+        in += hit; CHECK(!hit, "line %d: building %d stands in a raised track at (%.0f, %.0f)", line, b, hx, hz);
+    }
+    mb.v.release(); mb.io.release(); mb.ib.release(); CHECK(near_ > 10, "line %d: only %d buildings beside a raised track", line, near_); printf("line %d: %d buildings with a raised track in their box, %d in it (%d places of track)\n", line, near_, in, n);
+}
 static void check_track_ends(int line) {
     static const struct { const char* what; double x, z, r; } KNOWN[] = {
         {"the Metropolitan 'L' west of the Loop", 2344, 15790, 25}, {"the Lake Street 'L'", 1951, 14887, 25}, {"the branch at 40th Street", 2508, 21994, 25}, {"the North Western's terminal, at its train shed", 2737, 15190, 40}, {"North Water terminal", 3495, 14570, 25},
@@ -985,7 +1015,7 @@ static void test_far_landmarks() {
             CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
-        check_track_ends(line);
+        check_track_ends(line); check_houses_off_track(line);
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
     for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
@@ -1582,7 +1612,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
-    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
+    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
