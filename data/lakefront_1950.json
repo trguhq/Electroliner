@@ -1925,6 +1925,105 @@
    "size": "middle",
    "height_by": "its shadow on the photograph of 1938-39",
    "known": "on the photograph of 1938-39, gone since: a shadow of 40 m; year ASSUMED"
+  },
+  {
+   "name": "6 West Hubbard Street",
+   "year": 1894,
+   "type": "civic",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 31.0,
+     "poly": [[41.890434, -87.628443], [41.890438, -87.628143], [41.890176, -87.628146], [41.890165, -87.628172], [41.890161, -87.628436]]
+    }
+   ],
+   "city": "349442",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "McConnell Apartments, 1210 North Astor Street",
+   "year": 1897,
+   "type": "apartment",
+   "colour": "dark_red",
+   "parts": [
+    {
+     "height_m": 30.0,
+     "poly": [[41.904385, -87.627222], [41.904394, -87.627097], [41.904372, -87.627061], [41.904343, -87.627065], [41.904305, -87.627052], [41.904302, -87.627041], [41.904274, -87.627032], [41.904265, -87.627042], [41.904189, -87.627022], [41.904184, -87.627011], [41.904158, -87.627006], [41.904148, -87.627013], [41.9041, -87.627001], [41.90407, -87.626983], [41.904044, -87.627013], [41.904052, -87.627057], [41.90405, -87.627149], [41.904042, -87.62716], [41.904042, -87.627193], [41.904051, -87.627207]]
+    }
+   ],
+   "city": "319829",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "60 East Scott Street",
+   "year": 1917,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 30.9,
+     "poly": [[41.905215, -87.626247], [41.905048, -87.626236], [41.905038, -87.626243], [41.904978, -87.626242], [41.904976, -87.626444], [41.905054, -87.626447], [41.905054, -87.626438], [41.905198, -87.62644], [41.905199, -87.626368], [41.905223, -87.626368], [41.905225, -87.626279]]
+    }
+   ],
+   "city": "815396",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline",
+   "size": "middle"
+  },
+  {
+   "name": "70 East Scott Street",
+   "year": 1917,
+   "type": "apartment",
+   "colour": "red",
+   "parts": [
+    {
+     "height_m": 30.9,
+     "poly": [[41.905217, -87.62594], [41.905144, -87.625932], [41.905131, -87.625939], [41.904981, -87.625935], [41.90498, -87.626141], [41.905216, -87.626146]]
+    }
+   ],
+   "city": "815859",
+   "height_by": "the lidar surface of 2022, less the street",
+   "known": "on the photograph of 1938-39 with the same outline, the twin of the one beside it; year ASSUMED from that",
+   "size": "middle"
+  },
+  {
+   "name": "2 East Pearson Street",
+   "year": 1898,
+   "type": "civic",
+   "colour": "stone",
+   "parts": [
+    {
+     "height_m": 18.5,
+     "poly": [[41.897635, -87.627798], [41.89763, -87.628106], [41.897761, -87.62811], [41.897762, -87.62803], [41.897733, -87.628028], [41.897736, -87.627874], [41.897757, -87.627875], [41.897758, -87.627807]]
+    }
+   ],
+   "city": "813592",
+   "height_by": "ASSUMED from the City's five storeys",
+   "known": "on the photograph of 1938-39 with the same outline, built over since",
+   "size": "middle"
+  },
+  {
+   "name": "Kieffer Building, 160 East Illinois Street",
+   "year": 1935,
+   "type": "civic",
+   "colour": "buff",
+   "parts": [
+    {
+     "height_m": 28.5,
+     "poly": [[41.891332, -87.623076], [41.891332, -87.622787], [41.891098, -87.622787], [41.891098, -87.623076]]
+    },
+    {
+     "height_m": 15.0,
+     "poly": [[41.891203, -87.623209], [41.891203, -87.623076], [41.891059, -87.623076], [41.891059, -87.623209]]
+    }
+   ],
+   "height_by": "ASSUMED from the City's eight storeys; its shadow on the photograph of 1938-39 is 49 m and more; the lower wing ASSUMED",
+   "known": "on the photograph of 1938-39, gone since",
+   "size": "middle"
   }
  ],
  "not_there": [
