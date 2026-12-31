@@ -214,8 +214,11 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     return mb.finish();
 }
 
-// Work out the light for the hour, and redraw the sky when the sun has moved a quarter of a degree, which is once a minute. In between it is
+// Work out the light for the hour, in every step, and redraw the sky when the sun has moved SKY_STEP, which is about once a second: its colours, and
+// the stars that come out, change by less than the eye can tell. (Once a minute until 0.3.48; the owner, 31 December 2026: "the sky's light updates once a
+// minute too like the celestials did it looks like... continuous please", "unless continuous would slow something down. once a second would be fine too".) In between it is
 // turned about the pole in every frame (sim_frame, sky_turned), so nothing in it jumps from one drawing to the next.
+static const double SKY_STEP = 6e-5;                      // of a radian
 static void light_update() {
     double D = sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), moonLit;
     V3 sun = sky_local(sun_equatorial(D), D), moonDir = moon_direction(g->year, g->dayOfYear, g->clock, g->dstHours, &moonLit);
@@ -239,7 +242,7 @@ static void light_update() {
     double hour = g->clock / 3600;
     L[13] = (float)((1 - smooth(-0.05, 0.16, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));      // (lamps begin to come on with the sun nine degrees up, a little before they did)
     g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : moonUp > 0.02 ? normalize(V3{moonDir.x, m_max(moonDir.y, 0.08), moonDir.z}) : V3{0, 1, 0};
-    if (!g->sky.id || length(sun - g->skySun) > 0.004) {
+    if (!g->sky.id || length(sun - g->skySun) > SKY_STEP) {
         if (g->sky.id) mesh_free(g->sky);
         g->sky = build_sky(sun, moonDir, D, day, night);
         g->skySun = sun; g->skyD = D;

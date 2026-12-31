@@ -15971,6 +15971,8 @@ The owner: "road cuts right through wrigley building." It was North Water Street
 
 The owner: "what would it cost to update the celestial bodies once a second rather than once a minute?" The sun, moon, planets and stars are one mesh with the sky's dome, drawn afresh when the sun has moved 0.004 of a radian, which is once a minute: everything in it jumped by a quarter of a degree. A redraw takes 0.18 ms at night and 0.04 by day (native), so once a second would have cost nothing to speak of; but the mesh can as well be turned as it stands. In every frame it is now placed turned about the pole by the time gone since it was drawn (`sky_turned`, `src/sim.cpp`), and is still redrawn once a minute, for its colours. What the sun and the moon creep along among the stars in that minute (0.0007 and 0.009 of a degree) is left to the redraw. `test_light` holds the turned sun against the reckoned one 50 seconds on.
 
+Later the same day: "the sky's light updates once a minute too like the celestials did it looks like... continuous please", "unless continuous would slow something down. once a second would be fine too". The light on the ground and the haze were worked out in every step; the dome's own colours, and how many stars are out, were not. The sky is redrawn about once a second now (`SKY_STEP`), at the same fifth of a millisecond: at dusk its brightness changes by a hundredth in a minute, so by less than one step of 256 in a second.
+
 ## The Palmolive Building's floodlights (31 December 2026)
 
 The owner: "palmolive building inconsistent external lights". Three storeys over each roof deck were lit evenly, with a hard edge above them, the lowest band on two sides only, the tower whole; and a lit office was as
