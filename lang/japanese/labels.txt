@@ -623,3 +623,5 @@ rate.work = ページ {page} ms、グラフィック {card} ms
 rate.work_page = ページ {page} ms、グラフィックは不明
 # {size} is the picture's width and height.
 rate.drawn = 描画 {n} 回、三角形 {m} M、{size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = メモリ {size}：プログラム {program}、グラフィック {card}

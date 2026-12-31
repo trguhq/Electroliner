@@ -623,3 +623,5 @@ rate.work = sayfa {page} ms, ekran kartı {card} ms
 rate.work_page = sayfa {page} ms, ekran kartı bilgisi yok
 # {size} is the picture's width and height.
 rate.drawn = {n} çizim, {m} milyon üçgen, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = bellek {size}: program {program}, ekran kartı {card}

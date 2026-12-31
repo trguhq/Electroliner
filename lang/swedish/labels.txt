@@ -623,3 +623,5 @@ rate.work = sida {page} ms, grafik {card} ms
 rate.work_page = sida {page} ms, grafik okänd
 # {size} is the picture's width and height.
 rate.drawn = {n} ritanrop, {m} milj. trianglar, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = minne {size}: program {program}, grafik {card}

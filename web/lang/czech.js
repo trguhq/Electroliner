@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} snímků/s, nejdelší snímek {ms} ms",
   "rate.work": "stránka {page} ms, grafika {card} ms",
   "rate.work_page": "stránka {page} ms, grafika neuvedena",
-  "rate.drawn": "volání: {n}, trojúhelníky: {m} mil., {size}"
+  "rate.drawn": "volání: {n}, trojúhelníky: {m} mil., {size}",
+  "rate.memory": "paměť {size}: program {program}, grafika {card}"
  }
 };

@@ -623,3 +623,5 @@ rate.work = sivu {page} ms, näytönohjain {card} ms
 rate.work_page = sivu {page} ms, näytönohjain: ei tietoa
 # {size} is the picture's width and height.
 rate.drawn = {n} piirtokutsua, {m} milj. kolmiota, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = muisti {size}: ohjelma {program}, näytönohjain {card}

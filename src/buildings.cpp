@@ -385,6 +385,30 @@ bool building_near_track(const RouteData& rd, const SceneBuilding& b, const floa
     if (lat) *lat = tlat;
     return passed_closely(rd, cx, cz, ts, tlat);
 }
+// A house or a garage is drawn as the tightest box round its plan, under a gable or a hip (`ax` along the box). Not one with a wall of more than SLANT_MOST that runs aslant of the box: cut off along a diagonal street or by an 'L', it would fill
+// the corner that it has not (at Clark Junction the gable lay across the Ravenswood's outer track; the owner, 31 December 2026). It stands on its own outline, 143 of the main line's 72,695 do, and its roof rises from every wall to one point.
+const double SLANT_MOST = 4.0;
+static bool aslant(const P2* p, int n, P2 ax) {
+    for (int i = 0; i < n; i++) {
+        const double x = p[(i + 1) % n].x - p[i].x, z = p[(i + 1) % n].z - p[i].z, l = m_sqrt(x * x + z * z);
+        if (l > SLANT_MOST && m_min(m_abs(x * ax.x + z * ax.z), m_abs(z * ax.x - x * ax.z)) > 0.26 * l) return true;
+    }
+    return false;
+}
+// The point that roof rises to: the middle of the plan's area, and how near the nearest wall is to it; 0 where a wall turns its back on it (the roof is flat then)
+static double tent_point(const P2* p, int n, P2& m) {
+    double A = 0, x = 0, z = 0; for (int i = 0; i < n; i++) { const P2 &a = p[i], &b = p[(i + 1) % n]; const double k = a.x * b.z - b.x * a.z; A += k; x += (a.x + b.x) * k; z += (a.z + b.z) * k; }
+    if (m_abs(A) < 1e-6) return 0;
+    m = P2{x / (3 * A), z / (3 * A)}; double d = 1e30;
+    for (int i = 0; i < n; i++) { const P2 &a = p[i], &b = p[(i + 1) % n]; const double u = b.x - a.x, v = b.z - a.z, l = m_sqrt(u * u + v * v); if (l < 0.05) continue; d = m_min(d, ((m.z - a.z) * u - (m.x - a.x) * v) / l * (A < 0 ? -1.0 : 1.0)); }
+    return d > 0.8 ? d : 0;
+}
+static void tent_roof(Ctx& c, const P2* p, int n, P2 m, double eave, double rise, Col col) {
+    for (int i = 0; i < n; i++) {
+        const V3 a = at(c, p[i], eave), b = at(c, p[(i + 1) % n], eave), t = at(c, m, eave + rise); V3 nn = cross(b - a, t - a); if (length(nn) < 1e-6) continue; nn = normalize(nn); if (nn.y < 0) nn = nn * -1.0;
+        const u32 v = c.mb->vert(a, nn, col); c.mb->vert(b, nn, col); c.mb->vert(t, nn, col); c.mb->tri(v, v + 1, v + 2);
+    }
+}
 // The plainest form: walls and roof, as high and of the colours the others are, with no parapet nor coping. On the walls turned to `from`, a place on the line, the windows as they are to an eye there, where a
 // storey is less than two pixels high: the rows run into the wall's colour, with a dark pane here and there that lights of an evening as other windows do, a shop's front and the rows of a long wall in one
 // strip each. Some twenty triangles, where a building in the form that others away from the track have takes sixty. (A garage there is a gas holder, high and without a window: tools/far_city.py leaves out the rest.)
@@ -422,7 +446,8 @@ void building_far(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, 
         for (int k = 0; k < n; k++) { const double u = p[k].x * e.x + p[k].z * e.z, v = -p[k].x * e.z + p[k].z * e.x; u0 = m_min(u0, u); u1 = m_max(u1, u); v0 = m_min(v0, v); v1 = m_max(v1, v); }
         if ((u1 - u0) * (v1 - v0) < best) { best = (u1 - u0) * (v1 - v0); ax = e; a0 = u0; a1 = u1; b0 = v0; b1 = v1; }
     }
-    if (type == B_HOUSE && area / best > 0.70 && m_min(a1 - a0, b1 - b0) <= 13.0 && area <= 330.0) {
+    const bool gabled = type == B_HOUSE && area / best > 0.70 && m_min(a1 - a0, b1 - b0) <= 13.0 && area <= 330.0, own = gabled && aslant(p, n, ax); P2 peak = {0, 0}; const double in = own ? tent_point(p, n, peak) : 0;
+    if (gabled && !own) {
         if (a1 - a0 < b1 - b0) { const P2 t = {-ax.z, ax.x}; const double ta0 = a0, ta1 = a1; ax = t; a0 = b0; a1 = b1; b0 = -ta1; b1 = -ta0; }
         const P2 ay = {-ax.z, ax.x}; auto C = [&](double u, double v) { return P2{ax.x * u + ay.x * v, ax.z * u + ay.z * v}; };
         const P2 q[4] = {C(a0, b0), C(a0, b1), C(a1, b1), C(a1, b0)}, nrm[4] = {{-ax.x, -ax.z}, {ay.x, ay.z}, {ax.x, ax.z}, {-ay.x, -ay.z}};
@@ -435,7 +460,8 @@ void building_far(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, 
         end(q[0], q[1], r0, nrm[0]); end(q[3], q[2], r1, nrm[2]);
         return;
     }
-    for (int i = 0; i < n; i++) { const P2 a = p[i], bb = p[(i + 1) % n]; const double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z)) + 1e-9; side(a, bb, P2{(bb.z - a.z) / l, -(bb.x - a.x) / l}, top, i); }
+    for (int i = 0; i < n; i++) { const P2 a = p[i], bb = p[(i + 1) % n]; const double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z)) + 1e-9; side(a, bb, P2{(bb.z - a.z) / l, -(bb.x - a.x) / l}, in > 0 ? eave : top, i); }
+    if (in > 0) { tent_roof(c, p, n, peak, eave, in * (levels == 1 ? 0.62 : 0.75), roofc); return; }
     P2 r[64]; for (int i = 0; i < n; i++) r[i] = p[n - 1 - i];
     flat_roof(c, r, n, top, flatc);
 }
@@ -545,6 +571,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     // today's map calls it. (A hall 40 m across was getting a ridge 15 m high.)
     double shortSide = m_min(u1_span(a0, a1), u1_span(b0, b1));
     bool pitched = (type == B_HOUSE || type == B_GARAGE) && area / best > 0.70 && shortSide <= 13.0 && area <= 330.0;
+    P2 peak = {0, 0}; double tent = 0; if (pitched && aslant(p, n, ax)) { pitched = false; tent = tent_point(p, n, peak); }
     P2 q[4];
     if (pitched) {                                          // build on the box, long side first
         if (a1 - a0 < b1 - b0) { P2 t = {-ax.z, ax.x}; double ta0 = a0, ta1 = a1; ax = t; a0 = b0; a1 = b1; b0 = -ta1; b1 = -ta0; }
@@ -597,7 +624,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     // flat roof behind a parapet with a stone coping
     double parapet = type == B_GARAGE ? 0.15 : 0.75, top = eave + parapet;
-    const unsigned party = building_party ? building_party(b, pts) : 0;
+    const unsigned party = building_party && !(tent > 0) ? building_party(b, pts) : 0;
     // A store has its shop windows on the walls that face a street, and plain wall at that height on the others (a party
     // wall, the back on the alley). Near the track the shops themselves are seen through the windows. The wall that most
     // faces the track is laid out first, so its shops are the deepest; the others fit about them. A store that faces no
@@ -655,7 +682,8 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
             const P2 a2 = {a.x - nn.x * PARTY_IN, a.z - nn.z * PARTY_IN}, b2 = {bb.x - nn.x * PARTY_IN, bb.z - nn.z * PARTY_IN};
             if (!open) wall(c, a, bb, nn, base, eave, wallc);
             wall(c, a2, b2, nn, eave, top - 0.22, wallc); wall(c, a2, b2, nn, top - 0.22, top, showConfidence ? wallc : STONE);
-        } else {
+        } else if (tent > 0) wall(c, a, bb, nn, base, eave, wallc);      // (its roof comes down to the wall)
+        else {
             if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
             wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
         }
@@ -663,7 +691,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         if (!detail || back) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
         if (detail && type != B_GARAGE && !back) {
             windows(c, a, bb, nn, floorY, levels, type, seed + i, wallc, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0, trim);      // (no shop windows on a wall that faces no street)
-            if (type != B_INDUSTRIAL && l > 3 && trim)      // a band course under the parapet
+            if (type != B_INDUSTRIAL && l > 3 && trim && !(tent > 0))      // a band course under the parapet
                 panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 2, showConfidence ? wallc : STONE);
         }
     }
@@ -682,6 +710,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
                 light_pool(*lights, V3{g.x, world_ground(rd, g.x, g.z) + 0.3, g.z} - anchor, 8.5, 0.24);
             }
         }
+    if (tent > 0) { tent_roof(c, p, n, peak, eave, tent * (type == B_GARAGE ? 0.45 : levels == 1 ? 0.62 : 0.75), roofc); return; }
     P2 r[64];
     for (int i = 0; i < n; i++) r[i] = p[n - 1 - i];        // counter-clockwise for the roof
     flat_roof(c, r, n, eave + 0.1, flatc);

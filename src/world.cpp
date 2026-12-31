@@ -47,7 +47,6 @@ static double lat_trk0(const RouteData& rd, double s) { return trk_drawn(rd, s, 
 static double lat_trk1(const RouteData& rd, double s) { return trk_drawn(rd, s, 1); }
 static double lat_trk2(const RouteData& rd, double s) { return trk_drawn(rd, s, 2); }
 static const LatFn LAT_TRK[ROUTE_TRACKS] = {lat_trk0, lat_trk1, lat_trk2};
-static double lat_left(const RouteData& rd, double s) { return route_left(rd, s); }
 // midway between track k and the one to its right
 static double mid_of(const RouteData& rd, double s, int k) {
     double a = trk_drawn(rd, s, k), b = 0;
@@ -4899,6 +4898,12 @@ static bool at_junction(const World& w, int idx, double x, double z, double reac
     }
     return false;
 }
+// Would a lamp there come up through a track? Its post is 7.4 m high and its arm reaches 2.1 m out over the street: under an 'L' or a bank's bridge it stood through the floor (under the Ravenswood's curve at Clark Junction; the owner, 31 December
+// 2026). The line's own tracks are kept clear by the lamps' own rule; here the other line's (OTHER_RAIL), the C&NW's banks and the side tracks that the section has (none where a street of the far city is set: sides false).
+const double LAMP_CLEAR = 5.0;
+static bool lamp_in_track(double x, double z, bool sides) {
+    return (OTHER_RAIL.rd && track_clear(*OTHER_RAIL.rd, x, z) < LAMP_CLEAR) || bank_off(x, z) < LAMP_CLEAR + 4.5 || (sides && track_within(V3{x, 0, z}, LAMP_CLEAR, -1, true, 1e9));
+}
 static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, int r, const SceneRoad& road, const Vec<V3>& pts, V3 anchor) {
     double gap = road.kind <= 1 ? 42 : 58, next = gap * hash2(r, 31), run = 0;
     int side = hash2(r, 32) < 0.5 ? -1 : 1;
@@ -4913,6 +4918,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
             if (pave_cut_at(*w.route, c.x, c.z)) continue;                         // nor where the street is part of one of Milwaukee's paved places (it is not drawn there)
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
+            if (lamp_in_track(o.x + anchor.x, o.z + anchor.z, true)) continue;
             if (!street_edge(road).walks) o.y -= post_down(*w.route, o + anchor);
             lamp_post(mb, lt, o, normalize(d), rt, ts < ROUTE_SOUTH0 + 4200, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
         }
@@ -10295,7 +10301,7 @@ static void build_tile(World& w, int ti, int tj) {
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
             // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue; and so is the lake's bed at the lakefront: far_city.h, cover)
-            Col gc = lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            Col gc = t.bare ? SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far() : lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
@@ -10519,7 +10525,7 @@ template <class F> static void far_lamp_spots(const SceneRoad& R, int id, const 
             const V3 c = P[i - 1] + (P[i] - P[i - 1]) * ((next - run) / len), foot = c + cross(u, V3{0, 1, 0}) * (side * (R.width / 2 + 0.7)); bool home = false, mouth = false;
             for (int k = 0; k < FDOORS.n && !home; k++) home = (FDOORS[k].x - c.x) * (FDOORS[k].x - c.x) + (FDOORS[k].z - c.z) * (FDOORS[k].z - c.z) < 50 * 50;
             for (int k = 0; k < CARRIAGES_NEAR.n && home && !mouth; k++) { const Carriage& o = CARRIAGES_NEAR[k]; const double x = o.bx - o.ax, z = o.bz - o.az, l = m_sqrt(x * x + z * z); mouth = l > 0.01 && ((m_abs(u.x * x + u.z * z) < 0.9 * l && seg_dist(c.x, c.z, o.ax, o.az, o.bx, o.bz) < o.hw + 6) || seg_dist(foot.x, foot.z, o.ax, o.az, o.bx, o.bz) < o.hw + 0.5); }
-            if (home && !mouth) each(c, u, side);
+            if (home && !mouth && !lamp_in_track(foot.x, foot.z, false)) each(c, u, side);
         }
         run += len;
     }
@@ -10969,7 +10975,10 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     auto measure = [&](Tile& t, int ti, int tj, double cx, double cz) {
         double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
         const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-        int fc = far_city_at(ti, tj); if ((fc >> FAR_OTHER & 1) && dt > FAR_CITY[FAR_OTHER]->off) fc ^= 3 << FAR_OTHER; t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
+        int fc = far_city_at(ti, tj); if ((fc >> FAR_OTHER & 1) && dt > FAR_CITY[FAR_OTHER]->off) fc ^= 3 << FAR_OTHER;
+        const double bx = m_clamp(cx, BANK_BOX[0], BANK_BOX[2]), bz = m_clamp(cz, BANK_BOX[1], BANK_BOX[3]);      // (the C&NW's bank stands on its ground wherever the free camera comes to it, however far from the line in use it runs: cnw_bank.h)
+        t.bare = !fc && dt > Q.farReach + size * 0.71 && m_abs(cx - bx) + m_abs(cz - bz) + bank_off(bx, bz) < size; if (t.bare) fc = 2 << FAR_OTHER;
+        t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
     };
     for (int tj = 0; tj < w.ntz; tj++)
         for (int ti = 0; ti < w.ntx; ti++) {

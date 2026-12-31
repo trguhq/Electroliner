@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} cadre/s, cel mai lung {ms} ms",
   "rate.work": "pagina {page} ms, placa video {card} ms",
   "rate.work_page": "pagina {page} ms, placa video: necunoscut",
-  "rate.drawn": "apeluri de desenare: {n}, triunghiuri: {m} mil., {size}"
+  "rate.drawn": "apeluri de desenare: {n}, triunghiuri: {m} mil., {size}",
+  "rate.memory": "memorie {size}: program {program}, placa video {card}"
  }
 };

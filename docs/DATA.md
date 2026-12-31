@@ -3285,13 +3285,13 @@ that nothing south of the junction is held twice. The tables of the main line an
 - **Track** (`tools/build_line.py ravenswood`; one tool for both branch lines, what differs between them in its table `LINES`): today's two Brown Line tracks of OpenStreetMap (ODbL, read 31 December 2026), which lie on the alignment of 1907. Straights are fitted to the map's points and joined
   by curves with easements: every point of the map lies within 1.5 m of the line, half of them within 0.4 m. Outbound the train leaves track 4 for track 3 by a crossover and crosses tracks 2 and 1 on the level, as until the flyover of 2021; inbound it comes in on track 1. Curves of 215 m at the junction,
   124, 130 and 180 m on the way, 36 m into Kimball. At the river the tracks go round on the detour of 1950, up to 5.5 m north of the straight line (`data/ravenswood_1950.json`, `bridge`).
-- **Heights**: along the structure those the rails have today (the county's lidar surface of 2022, in the record as `rail_2022`), at least 5.6 m over each street; 10.1 m over the street where the 'L' passes over the Chicago & North Western's bank.
+- **Heights**: along the structure those the rails have today (the county's lidar surface of 2022, in the record as `rail_2022`), at least 5.6 m over each street; 10.1 m over the street where the 'L' passes over the Chicago & North Western's bank (on a span of its own from bent to bent, clear of that railroad's trains: "The Chicago & North Western by Ravenswood Avenue", below).
   Steel to 23,354 m, a fill between walls, on the ground from about 23,410 m. The ramp west of Western Avenue is the exception: in 2022 its rails are 3.5 m over Campbell Avenue, and the girders as they are drawn, 2 m deep, left no room for the cars. It begins 90 m later here and falls 22.8 in a thousand, the steepest
   on the line, with 4.9 m over that street [ASSUMED].
 - **The structure** is the main line's, a bent every 50 ft; on a line's own steel no column stands in the roadway of a street it crosses (the bent moves to the nearest place, up to 12 m). East of Western, beside the Jefferson Pumping Station, whose back wall stands about 2.1 m from the middle of the inbound track, nothing of it reaches farther
   out than 1.9 m (`LineData::slim0`).
 - **Side tracks** (`tools/line_rails.py ravenswood`, `src/gen/rails_ravenswood.cpp`; run it after `build_line.py` or `build_branches.py`): of the world's one list (`src/gen/branches.cpp`) the lengths within reach of the line, less the map's own copy of it; the main line's four tracks running on from the junction for 2 km;
-  the Chicago & North Western south to Belmont on its bank, its rails 3.5 to 4.4 m over Ravenswood Avenue, on steel over the cross streets; the storage track at Western; the crossovers of 1950; Kimball's yard: fifteen stub tracks to Lawrence Avenue (the map's, within 2 m of the record), two into the shop, three beside it.
+  the Chicago & North Western, which is the world's list's own from end to end ("The Chicago & North Western by Ravenswood Avenue", below); the storage track at Western; the crossovers of 1950; Kimball's yard: fifteen stub tracks to Lawrence Avenue (the map's, within 2 m of the record), two into the shop, three beside it.
 - **The river bridge** is a timber trestle (`build_trestle`, `src/world.cpp`; the span named in the line's data, `LineData::trestle`): "rather makeshift" is all that is written of it. Bents of seven piles 4.6 m apart with sway braces, a stringer under each rail, the ties open, guard timbers, planked bulkheads: the common pile trestle; every dimension ASSUMED.
 - **Stations**: the chapter below. The closed Ravenswood station is drawn and is no train's stop (`STATION_CLOSED`).
 - **Crossings**: Rockwell, Francisco, Sacramento, Albany, Kedzie and Spaulding. Their gates were worked by gatemen: the game's gates, with nothing that flashes (kind 3, `src/scene.h`). No gateman stands there.
@@ -14171,6 +14171,7 @@ the passenger trains and the freight of the towns along it.
   what a road's double-track freight main between its Chicago yard and Milwaukee can be believed to have carried. The
   Skokie branch (three each way) and the lake line (two way freights each way) are as they were: the lake line was the
   passenger line, and its passenger and suburban trains, which were most of what ran there, are not modelled.
+  **From 0.3.50: thirty-six each way on the lake line's stretch into the city**, by Ravenswood Avenue, where the city about it is modelled now ("The Chicago & North Western by Ravenswood Avenue", below): 206 runs a day over the fourteen stretches, 228 km.
 - **How long and how fast (ASSUMED).** A time freight: a set of three and 60 to 105 cars at 40 to 45 mph; a drag: a set
   of three and 75 to 110 cars at 30 to 33; a Skokie branch train: a pair and 25 to 55 cars at 28 to 32; a way freight: a
   pair and 10 to 28 cars at 30. The cars are the kinds and paints of `src/freight.cpp` in shares fitted to each train,
@@ -15247,7 +15248,14 @@ throttles as well".
   DH-25 compressors. HB: hand acceleration, battery power. "Electrically, the Electroliner is a pair of four-motor cars with an
   idler truck in the center."
 - 4000-series cars (chicago-l.org's roster page): "a twelve step electro-pneumatic control group"; "automatic air brakes
-  similar to that used on railroad cars". Whether the group notched itself is not said there.
+  similar to that used on railroad cars". **The group notched itself** (looked up on 31 December 2026, at the owner's question
+  why the handle has four places and more steps are heard): the museum that keeps cars 4146 (1915) and 4412 (1924) has their
+  control as ABLFM-36C and ABLFM-XM110, brakes AMU (https://www.irm.org/player/cta4146/, https://www.irm.org/player/cta4412/);
+  by the maker's letters above A is automatic acceleration and F field tap, and the maker's engineer wrote the same of the
+  hundred cars of 1926 (Electric Railway Journal, 30 January 1926, pages 182-184; from a search's summary, the page did not open).
+  The handle's places are given as switching, series, parallel **and field shunt** by the museum that runs car 4420 (from a
+  search's summary too, its page is gone). So the game's handle, off and three places, wants one more, the field shunt. Six steps
+  in series and six in parallel are ASSUMED still.
 - The owner's two counts of points: 18 and 11.
 - The Electroliner's brake valve (CERA Bulletin 107, the chapter on the Electroliners, beside the cab drawing; read on
   30 December 2026 at the owner's question, it had not been looked up before): "the Westinghouse Air Brake Company's
@@ -16262,3 +16270,54 @@ traffic in free caemra mode out along the new part", and a black star on the eve
   once as it is put away; a train's traffic is what it was, vehicle for vehicle. Tested by `test_traffic_beyond`.
 - **Stars.** A star just coming out at dusk was drawn in its own faint colour, darker than the sky it stood in: a black spot. Its light is now added to the sky's in that place (`build_sky`, `src/sim.cpp`). Tested by `test dusk`: of 12,062
   faces of stars and planets between half past seven and eleven on a June evening none is darker than the sky about it; 664 were.
+
+## The Chicago & North Western by Ravenswood Avenue: one railroad on its bank (31 December 2026; for 0.3.50)
+
+The owner, flying over the new city by the Ravenswood on the test page: "I think the c&nw triple track must be on a much higher embankment for those bridges to clear", "the tracks just kind of end in the middle of their course going south", "then the bed at least picks up farther south", "that line should get AI freight services".
+
+- **What was wrong.** Not the bank's height: the rails lay within 15 cm of where the lidar of 2022 has them. But each street was dug 1 to 2 m down to pass under the bank, and the ground, which is asked for by nodes 25 or 100 m apart, knew nothing of it; it held the bank itself as a low ridge, so that the streets climbed
+  toward it. Under girders drawn 2 m deep hardly the height of a car was left.
+- **How it was.** The line was raised under the City's track elevation ordinances: from Diversey to Balmoral Avenue by that of 30 March 1896, south of Diversey and the lines by Clybourn by that of 29 December 1897, from Balmoral on by that of 23 March 1903. The streets were dug for it, and bank, streets and old bridges stood as they were
+  made until the bridges' renewal in our own day. The third track is on the photograph of 1938-39 and as razed on today's map.
+- **What is made of it** (`tools/cnw_bank.py`, one tool for the old main line from Howard Street to Clybourn, 11.7 km, and for the line to the north-west there, 0.9 km; `src/gen/cnw_bank.cpp`, `src/cnw_bank.h`): the banks' middle lines with the land at the foot either side every 25 m, 47 dips, 46 bridges with 85 rows of columns. The same for
+  every line.
+- **Bank and streets** (`bank_node`, `src/route.cpp`): a node of the wide ground by the bank is the land at its foot, level across, and about a street under it goes down with the street, level under the bridge and up at the land again 20 to 74 m out, as the lidar has it. The bank's own slopes run down onto that ground, grown over with grass. Whatever
+  stands or drives there asks for the same ground and goes along: streets, walks, vehicles, lamps, houses, on all three lines and in the free camera. The bank stands 3.0 to 4.2 m over the land now, and its rails 4.1 to 5.9 m over the streets under it. Dug by 1.7 to 2.0 m: Foster, Lawrence, Montrose, Irving Park, Diversey, Fullerton; by 1.0 to 1.4:
+  Belmont, Lincoln with Addison, Wilson, Sunnyside, Leland, Berteau, Winnemac, Wellington, Wrightwood; Melrose Street hardly at all.
+- **The bridges** (`bank_bridge`, `src/world.cpp`): one for all the tracks abreast. A shallow floor between two plate girders, as deep as the posted headroom leaves it (0.80 to 1.05 m from the rail to its underside; 1.27 to 1.55 on the five long ones), rows of columns at the kerbs under caps, abutments of masonry along the street with
+  piers and wings, the walks paved to the wall. Over the river, 69 m, two piers. From the roadway to the floor: Lawrence 4.6 m, Irving Park 4.4, Montrose 4.3, Lincoln and Addison 4.2, Belmont 4.1, Diversey and Fullerton 4.0; the side streets between Balmoral Avenue and the river 3.1 (Melrose) to 3.9; north of Balmoral 4.1 to 4.9 everywhere.
+- **The tracks**, in the world's one list (`src/gen/branches.cpp`; the Ravenswood line no longer has a piece of its own): those that were there keep their place in the list and get their points where the bridges begin and end. New, 1,560 points: the three tracks on from Grace Street, or from Wellington Avenue where the Ravenswood had them, over the
+  river to Clybourn (3,247, 3,029 and 3,792 m), with which the bed that the far city had there as a strip of cinders has its tracks and its bank; two gaps of the third track north of Balmoral; the line to the north-west to the edge of the ground laid (three tracks, 440 m); and the western track by Main Street, Evanston, which stopped in the open: the
+  photograph has it going on past the station (155 m). Two things that the map names a track and that are none are out: the outline of a platform, and a length on the river's bed. Eight crossovers from Division Street to the terminal had one end 2 to 5 m off the track it joins; they lie even from the one to the other (`crossovers`).
+- **The 'L' over it** (`bank_over`, `src/route.cpp`; `over_bridge`, `src/world.cpp`), south of Addison Street, 5.9 m from rail to rail. A bent of the ordinary steel stood in the tracks there, 1.1 m from the middle of one, and its girders left 3.9 m, where an F7 is 4.6 m high. It has one span of 30 m there from the first bent clear of the
+  tracks to the next, its floor 0.95 m deep between girders that stand up beside it: 4.95 m clear. Found by rule on whatever line is driven.
+- **The freights** (`src/cnw.cpp`, `tools/build_cnw_paths.py`): the two courses by Ravenswood Avenue run through Clybourn to where the tracks lie farthest from any 'L', 1.5 km, 22.7 km each in all; thirty-six trains each way a day in place of two, one every twenty minutes, by day and night, left-handed: two F7s, 12 to 45 cars and a way car at 30 to 38
+  mph. No count of 1950 was found. It was above all the suburban trains' line, with far more trains than this; the figure is the full side of what a person by the line would have seen pass, not of its freights, which were fewer [ASSUMED].
+- **What it costs.** In the page some 95 kB of 40 MB: the tracks' points 40 kB and the banks' table 12, less the 13 kB of the Ravenswood's own piece, and the program 55; 41 kB of memory for the ground's nodes about the banks, so that each is worked out once.
+  Triangles in the frame from the cab, with the lists of tracks of 0.3.49 and of now in the same program: the main line 5 thousand fewer to 17 thousand more of 1.6 to 4.0 million (the most at 14.7 km, looking north), the Evanston line up to 2 thousand more, the Ravenswood up to 19 thousand more (Southport and Paulina, southbound, 1.83 and 2.55 million). No more draws.
+- **Seen from every line** (`beside_other`, `src/line.cpp`): what the line in use has not on its own list of tracks is drawn as another line's railway is, if it lies within 6 km of Clark Junction, the same for all three. The Ravenswood's world counted from the main line's middle alone, up by Howard Street, and lost the tracks, the bank and its
+  bridges south of Diversey Avenue in 0.3.50. North of Argyle Street that line has no ground of its own: for the free camera the bank has the squares of ground it stands on there, plain land in the great plain's colour (`Tile::bare`, `src/world.cpp`); a train's frame has none of it.
+- **How sure.** MEASURED: the heights of bank, land and streets, the dips and their ramps, the bridges' ends (today's map and lidar), the headroom where it is posted. ESTIMATED: how far the third track lay from the others (4.1 m, on the photograph). ASSUMED: the form of the floors and columns (the usual one of the City's track elevation; no photograph of
+  one from below is in hand), the depth of a floor where no headroom is posted, the stone's colour, the form of the 'L's span, the trains' number and kind.
+- **Not done.** Under eight bridges a row of columns is missing, and at Touhy and Lunt Avenues both: the roadway as it is drawn leaves less than 1.3 m between its kerb and the wall. South of Clybourn the line has its old steel. The Bloomingdale line, which crossed this one on the level on the bank, and the tracks on Goose Island are strips of cinders still.
+- **In order:** `python3 tools/cnw_bank.py` (`tools/build_branches.py` calls it at its end), `tools/branch_on_line.py`, `tools/line_rails.py ravenswood`, `tools/build_cnw_paths.py`. The next scene build leaves the strips of cinders out by the banks (`tracks_laid`, `tools/far_city.py`); until then the program does (`far_rail_laid`).
+- **Sources:** the ordinances' dates and limits, street by street (http://www.chicagorailfan.com/elevcnww.html, https://www.chicagorailfan.com/elevate.html); tracks, streets and posted headroom, OpenStreetMap; the county's lidar surface of 2022; the air photograph of 1938-39, Illinois State Geological Survey
+  (https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer); the old bridges and the three tracks they carried (https://chi.streetsblog.org/2021/09/13/more-deets-about-the-upn-line-bridge-replacement-project-from-the-recent-meeting,
+  https://blockclubchicago.org/2021/09/08/metra-unveiling-plans-to-replace-120-year-old-bridges-in-lakeview/); left-hand running (https://en.wikipedia.org/wiki/Dempster_Street_station_(Chicago_and_North_Western_Railway)).
+
+## The memory held, in the frame-rate box (31 December 2026; after 0.3.50)
+
+The owner: "can you readily make the FPS/stats (`) show memory usage? doesn't have to update every frame, once a second or what?" The box (the ` key; `?fps` in the page's address, for a phone) has a line more, made anew once a second with the rest: what the game holds in all, the figure Settings
+gives (`heldBytes`, `web/electroliner.js`), and its two parts: the program's own memory, which only grows, and the meshes handed to the graphics card and not yet let go. The browser's own share comes on top and is told by no browser.
+
+## A house and a lamp post in the 'L' at Clark Junction (31 December 2026; after 0.3.50)
+
+The owner, on 0.3.50's test page: "clark junction tower ravenswood turnout has house sitting through far track in corner", "light post at that samne corner sticks through L".
+
+- **The house** (3351 North Sheffield Avenue). Its plan had been cut clear of the track and was all but a triangle, but a house is drawn as the tightest box round its plan, under a gable, wherever the plan fills more than 0.7 of the box: walls and roof stood in the corner that it has not, across the outer track. A house with a wall of more than
+  4 m that runs aslant of its box stands on its own outline now, its roof rising from every wall to one point (`aslant`, `tent_roof`, `src/buildings.cpp`, in the near and the plain far form): 143 of the main line's 72,695 gabled houses and garages, 24 of the Ravenswood's 11,730. Two of them had stood in a raised track, this one on all three lines
+  and one by Damen Avenue on the Ravenswood's own. Tested on every line by `check_houses_off_track` (`./build/test ends`, and in the quick check): no wall or roof within 1.4 m of the middle of a raised track, from its rails to 4 m over them.
+- **What stood there.** The photograph of 1938-39 has a small pale roof there, about 6 by 7 m, at the sidewalk, and a garden behind it; today's building is later. It is in `data/l_buildings_1950.json` (no. 486) for the next scene build. ASSUMED: that it stood in 1950, that it was a shop of one storey.
+- **The lamps.** Only the line's own tracks were kept clear of them (9 m). A lamp's post is 7.4 m high, and it stood through whatever other track ran over its street: 45 of some 5,000 lamps in the city, under the Ravenswood's curves and the Lake Street 'L', and along the C&NW's bank. None stands within 5 m of the other line's tracks or of a side track
+  now, nor on a bank (`lamp_in_track`, `src/world.cpp`; the far city's streets the same).
+- **For the next scene build:** two trees on the Ravenswood's scene stand 2 m from the C&NW's outer track, at (-35, 8108) and (-35, 8122).

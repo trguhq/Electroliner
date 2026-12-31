@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "{n} кадрів/с, найдовший кадр {ms} мс",
   "rate.work": "сторінка {page} мс, графіка {card} мс",
   "rate.work_page": "сторінка {page} мс, графіка: немає даних",
-  "rate.drawn": "викликів: {n}, трикутників: {m} млн, {size}"
+  "rate.drawn": "викликів: {n}, трикутників: {m} млн, {size}",
+  "rate.memory": "пам’ять {size}: програма {program}, графіка {card}"
  }
 };

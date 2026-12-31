@@ -623,3 +623,5 @@ rate.work = сторінка {page} мс, графіка {card} мс
 rate.work_page = сторінка {page} мс, графіка: немає даних
 # {size} is the picture's width and height.
 rate.drawn = викликів: {n}, трикутників: {m} млн, {size}
+# The memory the game holds: in all, then its two parts, the program's own and what the graphics card has been given. Each is like 512 MB.
+rate.memory = пам’ять {size}: програма {program}, графіка {card}

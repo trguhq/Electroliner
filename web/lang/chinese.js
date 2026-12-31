@@ -345,6 +345,7 @@ window.ElWords = {
   "rate.frames": "每秒 {n} 帧，最长 {ms} ms",
   "rate.work": "页面 {page} ms，显卡 {card} ms",
   "rate.work_page": "页面 {page} ms，显卡未知",
-  "rate.drawn": "绘制 {n} 次，{m} M 个三角形，{size}"
+  "rate.drawn": "绘制 {n} 次，{m} M 个三角形，{size}",
+  "rate.memory": "内存 {size}：程序 {program}，显卡 {card}"
  }
 };
