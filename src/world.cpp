@@ -720,8 +720,9 @@ static double strip_end(const RouteData& rd) { return ((int)(route_length(rd) / 
 // for the ground (the strip, the distant tiles, poles, trees, the shop) sees the same; inside the yard it is cinders.
 struct YardSeg { float ax, az, ay, bx, bz, by; };
 static Vec<YardSeg> YSEG; static const SceneRail* YSEG_OF = nullptr; static double YX0, YX1, YZ0, YZ1;
+static bool RAILS_AWAY = false;                                  // the list of side tracks is put aside for another line's railway (rails_near): the ground goes on being the list in use's
 static void yard_segs() {
-    if (YSEG_OF == BRANCH_RAILS) return;
+    if (RAILS_AWAY || YSEG_OF == BRANCH_RAILS) return;
     YSEG_OF = BRANCH_RAILS; YSEG.n = 0; YX0 = YZ0 = 1e30; YX1 = YZ1 = -1e30;
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
@@ -761,7 +762,7 @@ static YardSeg* GSEG = nullptr; static int* GFIRST = nullptr; static int* GLIST 
 static int GNSEG = 0, GNGRADED = 0, GNX = 0, GNZ = 0, GRADE_N = -1; static double GX0 = 0, GZ0 = 0;
 static const SceneRail* GRADE_OF = nullptr; static const short* GRADE_SEC = nullptr;
 static void grade_index() {
-    if (GRADE_OF == BRANCH_RAILS && GRADE_N == NBRANCH_RAILS && GRADE_SEC == BRANCH_SEC) return;
+    if (RAILS_AWAY || (GRADE_OF == BRANCH_RAILS && GRADE_N == NBRANCH_RAILS && GRADE_SEC == BRANCH_SEC)) return;
     GRADE_OF = BRANCH_RAILS; GRADE_N = NBRANCH_RAILS; GRADE_SEC = BRANCH_SEC;
     if (GSEG) el_free(GSEG); if (GFIRST) el_free(GFIRST); if (GLIST) el_free(GLIST);
     GSEG = nullptr; GFIRST = GLIST = nullptr; GNSEG = GNGRADED = GNX = GNZ = 0;
@@ -883,7 +884,7 @@ static int cut_cell(u32 key) {
 // how far a place lies outside our own tracks (0: between the outermost of them; 1e9: beyond the line's ends)
 static double beside_ours(const RouteData& rd, double s, double lat) { const double left = route_left(rd, s); return s < 0 || s > route_length(rd) ? 1e9 : lat > 0 ? lat : lat < left ? left - lat : 0; }
 static void cut_index() {
-    if (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC && CUT_GEN == LINE_GEN) return;
+    if (RAILS_AWAY || (CUT_OF == BRANCH_RAILS && CUT_N == NBRANCH_RAILS && CUT_SEC == BRANCH_SEC && CUT_GEN == LINE_GEN)) return;
     CUT_OF = BRANCH_RAILS; CUT_N = NBRANCH_RAILS; CUT_SEC = BRANCH_SEC; CUT_GEN = LINE_GEN;
     CSEG.n = 0; CKEY.n = 0; CFIRST.n = 0; CLIST.n = 0; CNLEV = CNPLAIN = 0;
     auto levelled = [](const SceneRail& p) { return (p.kind & TRACK_LEVELLED) && !(p.kind & (1 | 4096 | 8192)); };
@@ -2013,9 +2014,12 @@ static BPiece branch_piece_make(const RouteData& rd, int i) {
 // (kept once made, for the line in use: a section's pieces are asked for again by its neighbours either side and by each step that lays something by them)
 struct BKept { int i, gen; BPiece b; }; static BKept BKEPT[4096];
 static BPiece branch_piece(const RouteData& rd, int i) {
-    BKept& k = BKEPT[i & 4095];
-    if (k.i != i + 1 || k.gen != LINE_GEN) { k.b = branch_piece_make(rd, i); k.i = i + 1; k.gen = LINE_GEN; }
+    BKept& k = BKEPT[i & 4095]; const int gen = RAILS_AWAY ? -1 - LINE_GEN : LINE_GEN;
+    if (k.i != i + 1 || k.gen != gen) { k.b = branch_piece_make(rd, i); k.i = i + 1; k.gen = gen; }
     return k.b;
+}
+static bool rail_by_cell(const SceneRail& p, int idx) {          // does a point of it lie in that square or within 45 m of it
+    const RailCell& c = OTHER_RAIL.cells[idx - RAIL_SEC]; const double x = p.x - c.i * RAIL_CELL, z = p.z - c.j * RAIL_CELL; return x > -45 && x < RAIL_CELL + 45 && z > -45 && z < RAIL_CELL + 45;
 }
 static void tracks_near_build(const World& w, int idx) {
     const RouteData& rd = *w.route;
@@ -2034,7 +2038,7 @@ static void tracks_near_build(const World& w, int idx) {
     for (int i = 0; i < NBRANCH_RAILS; i++) {                    // side tracks of this section and its neighbours
         const SceneRail& p = BRANCH_RAILS[i];
         const int psec = rail_sec(i);
-        if (psec < idx - 1 || psec > idx + 1 || p.next < 0) continue;
+        if (p.next < 0 || (RAILS_AWAY ? !rail_by_cell(p, idx) : psec < idx - 1 || psec > idx + 1)) continue;
         BPiece bp = branch_piece(rd, i);
         if (bp.hidden) continue;
         TSEG.push(TrackSeg{(float)bp.A.x, (float)bp.A.z, (float)bp.A.y, (float)bp.B.x, (float)bp.B.z, (float)bp.B.y, 10 + CHAIN_OF[i], i});
@@ -7247,6 +7251,7 @@ const double BED_BLEND = 30.0;
 // that side runs into the neighbour's ballast, so that a dark bed and a pale one lying side by side meet in no line.
 // The owner, 25 December 2026.)
 static bool beside_ballast(const RouteData& rd, V3 w, double r, int self, Ballast& nb, bool& ours) {
+    if (RAILS_AWAY) return false;
     static int* FIRST = nullptr; static int FOF = -1, NCH = 0;
     if (FOF != NBRANCH_RAILS) {
         if (FIRST) el_free(FIRST);
@@ -7267,6 +7272,7 @@ static bool beside_ballast(const RouteData& rd, V3 w, double r, int self, Ballas
     nb = ballast_rail(rd, BRANCH_RAILS[FIRST[ch]]); return true;
 }
 static bool bed_join(const RouteData& rd, int ei, Ballast& nb) {
+    if (RAILS_AWAY) return false;                                // (what is kept below is the list in use's)
     static int AT[4096], N = 0, OF = -1; static Ballast B[4096]; static bool OK[4096];
     if (OF != NBRANCH_RAILS) { OF = NBRANCH_RAILS; N = 0; }
     for (int k = 0; k < N; k++) if (AT[k] == ei) { nb = B[k]; return OK[k]; }
@@ -7909,7 +7915,9 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 }
             }
         }
-        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && subw > 9.0 && A.y - world_ground(rd, p.x, p.z) > 2.6 && !(prev >= 0 && end_walls(prev).abutB)) {      // (none where a bank's abutment carries the span's end)
+        // (another line's railway, seen from this one, may cross a river that lies on no section here: the bents' feet stand under its water)
+        auto footing = [&](double x, double z) { const double g = world_ground(rd, x, z), wl = RAILS_AWAY ? world_water_near(rd, x, z, 6.0) : 1e30; return wl < 1e29 ? m_min(g, wl - 1.2) : g; };
+        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && subw > 9.0 && A.y - footing(p.x, p.z) > 2.6 && !(prev >= 0 && end_walls(prev).abutB)) {      // (none where a bank's abutment carries the span's end)
             // a bent, of the members of the route's own: a cross girder on two columns with curved knee
             // braces. No column stands where another track runs, nor in our own track bed, nor in the roadway of a
             // street's subway (subw: the bents either side of it stand at its kerbs).
@@ -7922,7 +7930,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     double sf, lf; route_locate(rd, fw.x, fw.z, sf, lf);
                     if (lf > route_left(rd, sf) - 2.3 && lf < 2.3 && sf > 1 && sf < route_length(rd) - 1) continue;
                     if (track_within(fw, 2.2, self, false, 0.6)) continue;
-                    double g = world_ground(rd, fw.x, fw.z) - 0.6;
+                    double g = footing(fw.x, fw.z) - 0.6;
                     post(mb, V3{fw.x - anchor.x, g - anchor.y, fw.z - anchor.z}, A.y - 2.4 - g, 0.40, lsteel);
                     V3 k0 = c + r * (sd * 1.45) + V3{0, -5.2, 0}, k1 = c + r * (sd * 1.15) + V3{0, -4.1, 0}, k2 = c + r * (sd * 0.55) + V3{0, -3.35, 0}, k3 = c + r * (sd * -0.4) + V3{0, -3.0, 0};
                     beam(mb, k0, k1, 0.12, 0.13, lsteel); beam(mb, k1, k2, 0.12, 0.13, lsteel); beam(mb, k2, k3, 0.12, 0.13, lsteel);
@@ -10309,6 +10317,76 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
         if (piece) return want - 1;
     }
 }
+// ---- another line's railway (line.h, OtherRailway; world.h, RailPart) ----
+// From far off: under each track of the 'L' its deck with the girders' two sides, and the two columns of every bent; on the ground its bed, the bank down to the land, and the track itself as one brown band. Pieces that lie in line are drawn as one.
+static int* OTHER_CHAIN = nullptr;
+static void rails_plain(MeshBuilder& mb, const World& w, int c, V3 anchor) {
+    const RouteData& rd = *w.route; const OtherRailway& O = OTHER_RAIL; const V3 up = {0, 1, 0};
+    const Col deck = snowed(rgb(0.255, 0.23, 0.21), 0.45), side = rgb(0.25, 0.20, 0.16), post_ = rgb(0.26, 0.205, 0.165);
+    auto at = [&](int i) { const SceneRail& p = O.rails[i]; return V3{p.x, branch_height(rd, p), p.z}; };
+    for (int i = 0; i < O.n; i++) {
+        if (O.rails[i].sec != RAIL_SEC + c || O.rails[i].next < 0) continue;
+        const int kind = O.rails[i].kind; const bool steel = kind & 1, yard = kind & 4; const V3 a = at(i); V3 b = at(i + 1); const V3 d = level(b - a); int e = i + 1;
+        while (O.rails[e].next == e + 1 && O.rails[e].sec == RAIL_SEC + c && ((O.rails[e].kind ^ kind) & (1 | 4)) == 0) {      // (on while it runs straight on and even in height)
+            const V3 n = at(e + 1); const double l = length(V3{n.x - a.x, 0, n.z - a.z}); if (l > 40) break;
+            const V3 q = at(e); const double off = m_abs((q.x - a.x) * (n.z - a.z) - (q.z - a.z) * (n.x - a.x)) / l, u = length(V3{q.x - a.x, 0, q.z - a.z}) / l; if (off > 0.10 || m_abs(a.y + (n.y - a.y) * u - q.y) > 0.08 || dot(d, level(n - q)) < 0.99) break;
+            e++; b = n;
+        }
+        // (its ends' ways: along the track from the point before to the one after)
+        auto way = [&](int k) { const int p = k && O.rails[k - 1].next == k ? k - 1 : k, n = O.rails[k].next >= 0 ? k + 1 : k; return level(at(n) - at(p)); };
+        const V3 ra = cross(way(i), up), rb = cross(way(e), up), A = a - anchor, B = b - anchor;
+        auto strip = [&](double l0, double y0a, double y0b, double l1, double y1a, double y1b, Col col) { mb.quad(A + ra * l0 + up * y0a, A + ra * l1 + up * y1a, B + rb * l1 + up * y1b, B + rb * l0 + up * y0b, col, false, true); };
+        if (steel) {
+            strip(-1.95, -0.22, -0.22, 1.95, -0.22, -0.22, deck); for (int sd = -1; sd <= 1; sd += 2) strip(sd * 2.2, -2.0, -2.0, sd * 2.2, -0.35, -0.35, side);
+            for (int k = i; k < e; k++) if (O.rails[k].kind & 2) {
+                const V3 p = at(k), r = cross(way(k), up), t = way(k);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    const V3 f = p + r * (sd * 1.7); const double wl = world_water_near(rd, f.x, f.z, 6.0), g = m_min(world_ground(rd, f.x, f.z), wl < 1e29 ? wl - 1.2 : 1e30) - 0.6, top = p.y - 1.9; if (top - g < 1.5) continue;
+                    const V3 lo = V3{f.x, g, f.z} - anchor, hi = V3{f.x, top, f.z} - anchor; mb.quad(lo - r * 0.2, lo + r * 0.2, hi + r * 0.2, hi - r * 0.2, post_, false, true); mb.quad(lo - t * 0.2, lo + t * 0.2, hi + t * 0.2, hi - t * 0.2, scale(post_, 0.85), false, true);
+                }
+            }
+        } else {
+            const Ballast BL = ballast_rail(rd, O.rails[i]); const Col bed = snowed(BL.top, 0.5), low = snowed(BL.low, 0.5), tie = blend(bed, snowed(rgb(0.29, 0.22, 0.165), 0.4), 0.5); const double hw = yard ? 2.6 : 1.5;
+            strip(-hw, -0.24, -0.24, hw, -0.24, -0.24, bed); strip(-1.3, -0.17, -0.17, 1.3, -0.17, -0.17, tie);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                auto foot = [&](V3 p, V3 r) { const V3 f = p + r * (sd * (hw + 0.85)); const double h = p.y - 0.6 - world_ground(rd, f.x, f.z), o = m_clamp(h * 1.5, 0.0, 12.0); const V3 q = f + r * (sd * o); return V3{hw + 0.85 + o, m_min(world_ground(rd, q.x, q.z) - 0.1 - p.y, -0.6), 0}; };
+                const V3 fa = foot(a, ra), fb = foot(b, rb); mb.quad(A + ra * (sd * hw) + up * -0.24, A + ra * (sd * fa.x) + up * fa.y, B + rb * (sd * fb.x) + up * fb.y, B + rb * (sd * hw) + up * -0.24, low, false, true);
+            }
+        }
+        i = e - 1;
+    }
+}
+static void rails_free(World& w) { mesh_free(w.railFar); w.railMade = false; for (int c = 0; c < w.nrail; c++) { mesh_free(w.rail[c].near); w.rail[c].built = false; } }
+static void rails_make(World& w) {                               // all of it, plainly
+    MeshBuilder mb; w.railMade = true; if (!w.nrail) return;
+    for (int c = 0; c < w.nrail; c++) {
+        RailPart& P = w.rail[c]; const RailCell& C = OTHER_RAIL.cells[c]; P.anchor = V3{(C.i + 0.5) * RAIL_CELL, w.route->gbase, (C.j + 0.5) * RAIL_CELL}; const int v0 = mb.v.n; P.first = mb.io.n; rails_plain(mb, w, c, w.rail[0].anchor); P.count = mb.io.n - P.first; P.beyond = FAR_CITY[FAR_OTHER] && off_track(*w.route, P.anchor.x, P.anchor.z) > FAR_CITY[FAR_OTHER]->off + 200;
+        for (int k = 0; k < 3; k++) { P.lo[k] = 1e30f; P.hi[k] = -1e30f; const double o = k == 0 ? w.rail[0].anchor.x : k == 1 ? w.rail[0].anchor.y : w.rail[0].anchor.z; for (int i = v0; i < mb.v.n; i++) { P.lo[k] = (float)m_min((double)P.lo[k], mb.v[i].p[k] + o); P.hi[k] = (float)m_max((double)P.hi[k], mb.v[i].p[k] + o); } }
+    }
+    w.railFar = mb.finish();
+}
+// A square of it near the eye: the routine that draws every section's side tracks (build_branches) draws it, with the list of side tracks put aside for this one while it does.
+static void rails_near(World& w, int c) {
+    const SceneRail* rails = BRANCH_RAILS; const short* sec = BRANCH_SEC; int* chain = CHAIN_OF; const int n = NBRANCH_RAILS; const bool lean = LEAN; MeshBuilder mb, nb, fb;
+    BRANCH_RAILS = OTHER_RAIL.rails; NBRANCH_RAILS = OTHER_RAIL.n; BRANCH_SEC = nullptr; CHAIN_OF = OTHER_CHAIN; RAILS_AWAY = true; LEAN = false;
+    tracks_near_build(w, RAIL_SEC + c); build_branches(mb, nb, fb, w, RAIL_SEC + c, w.rail[c].anchor, 0, 1);
+    BRANCH_RAILS = rails; NBRANCH_RAILS = n; BRANCH_SEC = sec; CHAIN_OF = chain; RAILS_AWAY = false; LEAN = lean;
+    if (WORK.on) tracks_near_build(w, WORK.idx);                 // (a section in the making has the tracks about it gathered)
+    w.rail[c].near = mb.finish(); w.rail[c].built = true; nb.v.release(); nb.io.release(); nb.ib.release(); fb.v.release(); fb.io.release(); fb.ib.release();
+}
+const double RAIL_NEAR = 300.0, RAIL_KEEP = 380.0;
+int world_rails_eye(World& w, V3 eye, int maxBuilds) {
+    if (!w.roam || !w.railMade) return 0;
+    for (int builds = 0;; builds++) {
+        int at = -1; double best = RAIL_NEAR;
+        for (int c = 0; c < w.nrail; c++) {
+            RailPart& P = w.rail[c]; const double d = length(V3{m_max(m_max(P.lo[0] - eye.x, eye.x - P.hi[0]), 0.0), m_max(m_max(P.lo[1] - eye.y, eye.y - P.hi[1]), 0.0), m_max(m_max(P.lo[2] - eye.z, eye.z - P.hi[2]), 0.0)});
+            if (P.built) { if (d > RAIL_KEEP) { mesh_free(P.near); P.built = false; } } else if (d < best) { best = d; at = c; }
+        }
+        if (at < 0 || (maxBuilds && builds >= maxBuilds)) return builds;
+        rails_near(w, at);
+    }
+}
 // (the tools' audit of the water: world.h)
 void (*WORLD_AUDIT_MESH)(int kind, int which) = nullptr; void (*WORLD_AUDIT_ROWS)(const MeshBuilder& crops, V3 anchor, bool stands) = nullptr;
 // the tools' list of what stands at each switch from `from` to `to` along the line (tools/shot.cpp, SWITCHES): each is told to WORLD_SWITCH_SEEN
@@ -10377,6 +10455,12 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.loadedCount = w.tilesLoaded = w.buildsTotal = 0;
     w.nfar = far_cells(); w.far = nullptr;      // the city beyond the line's reach (far_city.h)
     if (w.nfar) { w.far = (FarPart*)el_alloc(sizeof(FarPart) * (usize)w.nfar); memset((void*)w.far, 0, sizeof(FarPart) * (usize)w.nfar); }
+    w.nrail = OTHER_RAIL.ncells; w.rail = nullptr; w.railFar = Mesh{}; w.railMade = false;      // another line's railway
+    if (OTHER_CHAIN) { el_free(OTHER_CHAIN); OTHER_CHAIN = nullptr; }
+    if (w.nrail) {
+        w.rail = (RailPart*)el_alloc(sizeof(RailPart) * (usize)w.nrail); memset((void*)w.rail, 0, sizeof(RailPart) * (usize)w.nrail); OTHER_CHAIN = (int*)el_alloc(sizeof(int) * (usize)(OTHER_RAIL.n + 1));
+        for (int i = 0, c = -1; i < OTHER_RAIL.n; i++) { if (!i || OTHER_RAIL.rails[i - 1].next != i) c++; OTHER_CHAIN[i] = c; }
+    }
     abut_init(w);
     plats_init(rd, sc);
     dip_lids_init(w);
@@ -10462,6 +10546,7 @@ const double SECTION_AT_ONCE = 600;      // m: a section not there and nearer th
 static void world_build(World& w, double s, int maxBuilds, bool piece, int left[2]) {
     left[0] = left[1] = 0;
     if (WORLD_NO_BUILD) return;
+    if (maxBuilds >= 0 && !w.railMade) rails_make(w);
     const Quality& Q = quality();
     int builds = 0;
     if (!maxBuilds || piece) section_drop();                     // (everything wanted is built here and now)
@@ -10531,7 +10616,7 @@ void world_update(World& w, double s, int maxBuilds) { int left[2]; world_build(
 bool world_update_piece(World& w, double s, bool count, int left[2]) { world_build(w, s, count ? -1 : 1, true, left); return !left[0] && !left[1]; }
 
 void world_reload(World& w) {
-    section_drop(); far_free_all(w);
+    section_drop(); far_free_all(w); rails_free(w);
     for (int i = 0; i < w.nsections; i++)
         if (w.sections[i].loaded) section_free(w, w.sections[i]);
 }
@@ -10560,6 +10645,7 @@ int world_mesh_count(const World& w) {
     }
     for (int i = 0; i < w.ntx * w.ntz; i++) if (w.tiles[i].loaded) n += w.tiles[i].mesh.id != 0;
     for (int i = 0; i < w.nfar; i++) { n += w.far[i].mesh.id != 0; for (const Mesh& m : w.far[i].close) n += m.id != 0; }
+    n += w.railFar.id != 0; for (int c = 0; c < w.nrail; c++) n += w.rail[c].near.id != 0;
     if (WORK.on) for (const MeshBuilder* b : WORK_MESH) n += b->gid != 0;      // (begun, and not all handed over yet)
     return n;
 }
@@ -10567,6 +10653,6 @@ void world_free(World& w) {
     world_reload(w);
     for (int i = 0; i < w.ntx * w.ntz; i++)
         if (w.tiles[i].loaded) mesh_free(w.tiles[i].mesh);
-    el_free(w.sections); el_free(w.tiles); if (w.far) el_free(w.far);
+    el_free(w.sections); el_free(w.tiles); if (w.far) el_free(w.far); if (w.rail) el_free(w.rail); w.rail = nullptr; w.nrail = 0;
     w.sections = nullptr; w.tiles = nullptr; w.far = nullptr; w.nfar = 0; w.nsections = w.loadedCount = w.tilesLoaded = 0;
 }

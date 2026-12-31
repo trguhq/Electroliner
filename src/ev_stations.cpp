@@ -1101,7 +1101,7 @@ void side_stair(const Ctx& c, double s0, double s1, double v0, double v1) {
     MeshBuilder& mb = *c.mb; const RouteData& rd = *c.rd;
     const Col steel = STEEL31, tread = rgb(0.40, 0.38, 0.34);
     Frame f0 = route_frame(rd, s0), f1 = route_frame(rd, s1);
-    V3 g = f0.p + f0.r * ((v0 + v1) / 2); double y0 = world_ground(rd, g.x, g.z), y1 = f1.p.y + PH;
+    V3 g = f0.p + f0.r * ((v0 + v1) / 2); double y0 = world_ground(*c.w->route, g.x, g.z), y1 = f1.p.y + PH;
     const int n = m_max(2.0, m_floor((y1 - y0) / 0.19 + 0.5));
     for (int k = 0; k < n; k++) {
         double t0 = (double)k / n, t1 = (double)(k + 1) / n, s = s0 + (s1 - s0) * t0, sb = s0 + (s1 - s0) * t1;
@@ -1122,7 +1122,7 @@ void side_stair(const Ctx& c, double s0, double s1, double v0, double v1) {
     }
     for (int e = 0; e < 2; e++) {                                                  // posts under its upper end
         double s = s0 + (s1 - s0) * (0.45 + 0.5 * e); Frame f = route_frame(rd, s);
-        for (int q = 0; q < 2; q++) { V3 p = at_track(c, s, q ? v1 : v0, 0); V3 gq = f.p + f.r * (q ? v1 : v0); p.y = world_ground(rd, gq.x, gq.z) - c.anchor.y;
+        for (int q = 0; q < 2; q++) { V3 p = at_track(c, s, q ? v1 : v0, 0); V3 gq = f.p + f.r * (q ? v1 : v0); p.y = world_ground(*c.w->route, gq.x, gq.z) - c.anchor.y;
             double y = y0 + (y1 - y0) * (0.45 + 0.5 * e) - 0.3 - c.anchor.y; if (y > p.y + 0.5) strut(mb, p, V3{p.x, y, p.z}, 0.12, steel); }
     }
 }
@@ -1131,7 +1131,7 @@ void portal(const Ctx& c, double s, int sd) {
     MeshBuilder& mb = *c.mb; const RouteData& rd = *c.rd;
     Frame f = route_frame(rd, s);
     const double lat = sd > 0 ? 2.7 + 1.25 + 0.03 : route_left(rd, s) - 2.7 - 1.25 - 0.03;
-    V3 q = f.p + f.r * lat; double y0 = world_ground(rd, q.x, q.z);
+    V3 q = f.p + f.r * lat; double y0 = world_ground(*c.w->route, q.x, q.z);
     V3 o = q - c.anchor; o.y = y0 - c.anchor.y; V3 ft = normalize(V3{f.t.x, 0, f.t.z}), out = normalize(V3{f.r.x, 0, f.r.z}) * (double)sd;
     face(mb, o - ft * 1.5 - UP * 0.2, o + ft * 1.5 - UP * 0.2, o + ft * 1.5 + UP * 2.45, o - ft * 1.5 + UP * 2.45, rgb(0.05, 0.05, 0.05), out);
     const Col cc = rgb(0.70, 0.69, 0.65);
@@ -1150,7 +1150,7 @@ void infill(const Ctx& c, double s0, double s1) {
             double la = sd > 0 ? 2.7 + 1.25 : route_left(rd, s) - 2.7 - 1.25, lb = sd > 0 ? 2.7 + 1.25 : route_left(rd, sb) - 2.7 - 1.25;
             V3 a = at_track(c, s, la, 0), b = at_track(c, sb, lb, 0);
             Frame fa = route_frame(rd, s), fb = route_frame(rd, sb);
-            double ga = m_min(world_ground(rd, a.x + c.anchor.x, a.z + c.anchor.z), world_ground(rd, b.x + c.anchor.x, b.z + c.anchor.z)) - 1.0;
+            double ga = m_min(world_ground(*c.w->route, a.x + c.anchor.x, a.z + c.anchor.z), world_ground(*c.w->route, b.x + c.anchor.x, b.z + c.anchor.z)) - 1.0;
             V3 a0 = a, b0 = b, a1 = a, b1 = b; a0.y = b0.y = ga - c.anchor.y; a1.y = fa.p.y - 0.3 - c.anchor.y; b1.y = fb.p.y - 0.3 - c.anchor.y;
             V3 out = normalize(V3{fa.r.x, 0, fa.r.z}) * (double)sd;
             face(mb, a0, b0, b1, a1, scale(conc, 0.92 + 0.08 * hash2((int)s, sd + 3)), out);
@@ -1281,7 +1281,7 @@ double l_floor(const World& w, const LStand& st, double width) {
 void plank_ramp(const Ctx& c, double s0, double s1) {
     MeshBuilder& mb = *c.mb; double a, b; tracks_at(*c.rd, s0, a, b); const double m = (a + b) / 2, hw = 1.3; const Col wood = SNOW ? rgb(0.80, 0.81, 0.84) : rgb(0.42, 0.33, 0.24);
     const V3 l0 = at_track(c, s0, m - hw, PH), r0 = at_track(c, s0, m + hw, PH); V3 l1 = at_track(c, s1, m - hw, 0), r1 = at_track(c, s1, m + hw, 0);
-    auto street = [&](V3 p) { const double x = p.x + c.anchor.x, z = p.z + c.anchor.z; return m_max(world_ground(*c.rd, x, z), world_road_ground(*c.w, x, z)) + 0.05 - c.anchor.y; };
+    auto street = [&](V3 p) { const double x = p.x + c.anchor.x, z = p.z + c.anchor.z; return m_max(world_ground(*c.w->route, x, z), world_road_ground(*c.w, x, z)) + 0.05 - c.anchor.y; };
     l1.y = r1.y = m_max(street(l1), street(r1));
     face(mb, l0, r0, r1, l1, wood, UP);
     for (int e = 0; e < 2; e++) {
@@ -1302,7 +1302,7 @@ void l_platforms(const Ctx& c, const LStation& q, const EvPlan& p) {
         // platforms" (chicago-l.org): one up to the back of each, under its canopy. ASSUMED: their exact places
         const LStand h = l_stand(rd, c.s, q.house); const bool across = q.house.look > LW_OUT;
         const double way = across ? (c0 + c1 < 2 * h.s ? -1.0 : 1.0) : q.house.look == LW_IN ? 1.0 : -1.0, sA = h.s + way * (across ? q.house.width / 2 + 1.0 : q.house.depth + 3.0);
-        tracks_at(rd, sA, a, b); const Frame f = route_frame(rd, sA); const V3 g = f.p + f.r * ((a + b) / 2); const double sB = sA + way * m_max(3.0, (f.p.y + PH - world_ground(rd, g.x, g.z)) * 1.56);      // (7 in risers on 11 in treads)
+        tracks_at(rd, sA, a, b); const Frame f = route_frame(rd, sA); const V3 g = f.p + f.r * ((a + b) / 2); const double sB = sA + way * m_max(3.0, (f.p.y + PH - world_ground(*c.w->route, g.x, g.z)) * 1.56);      // (7 in risers on 11 in treads)
         side_stair(c, sA, sB, a + 4.85, a + 6.25); side_stair(c, sA, sB, b - 4.85, b - 6.25);
     } else {
         const LStand h = l_stand(rd, c.s, q.house); const bool deck = q.house.kind == LH_WOOD;
@@ -1345,19 +1345,19 @@ bool same(const char* a, const char* b) { if (!a || !b) return false; while (*a 
 bool modelled(int kind) { return kind != EV_ISABELLA; }
 }
 
-int ev_station(const char* name, double s) {
-    if (LINE == LINE_EVANSTON && !line_on_main(s)) {
+int ev_station(const char* name, double s, const RouteData* rd) {
+    if (!rd && LINE == LINE_EVANSTON && !line_on_main(s)) {
         for (const Def& d : DEFS) if (same(name, d.name)) return modelled(d.kind) ? d.kind : -1;
         return -1;
     }
-    const V3 p = route_frame(line_route(), m_min(s, route_length(line_route()))).p;                      // a row of L_STATIONS: the one whose middle is here
+    const RouteData& R = rd ? *rd : line_route(); const V3 p = route_frame(R, m_min(s, route_length(R))).p;      // a row of L_STATIONS: the one whose middle is here
     for (int i = 0; i < NL_STATIONS; i++) { const LPlace& q = L_STATIONS[i].at; if (m_abs(q.x - p.x) < 90 && m_abs(q.z - p.z) < 90) return EV_KINDS + i; }
     return -1;
 }
-bool ev_plan(int kind, double s, EvPlan& p) {
+bool ev_plan(int kind, double s, EvPlan& p, const RouteData* other) {
     p = EvPlan{false, false, false, 0, 0};
     if (kind >= EV_KINDS && kind < EV_KINDS + NL_STATIONS) {
-        const LStation& q = L_STATIONS[kind - EV_KINDS]; const RouteData& rd = line_route();
+        const LStation& q = L_STATIONS[kind - EV_KINDS]; const RouteData& rd = other ? *other : line_route();
         p = EvPlan{true, true, true, along(rd, s, q.c0), along(rd, s, q.c1)}; p.p0 = along(rd, s, q.p0); p.p1 = along(rd, s, q.p1); p.side = q.side; p.dark = !q.open;
         if (!q.side) p.way = q.house.look == LW_IN ? -1 : 1;                                            // (an island's house stands at its street end)
         if (q.house.kind == LH_WOOD) p.p0 = along(rd, s, q.house.front) - 2.0;                          // (the platform runs on under the small house to a deck before its door)
@@ -1442,16 +1442,16 @@ bool ev_clears(const RouteData& rd, const SceneData& sc, double x, double z) {
     return false;
 }
 
-int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max) {
-    const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
+int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 anchor, EvBuilt* out, int max, const OtherRailway* other) {
+    const RouteData& rd = other ? *other->rd : *w.route; const SceneData& sc = other ? *other->sc : *w.scene;
     SNOW = w.season.snow;
     int n = 0;
     for (int i = 0; i < sc.nstations && n < max; i++) {
-        const SceneStation& st = sc.stations[i];
-        int kind = ev_station(st.name, st.s);
+        const SceneStation& st = sc.stations[i]; if (other && (st.s < other->s0 || st.s > other->s1)) continue;
+        int kind = ev_station(st.name, st.s, other ? other->rd : nullptr);
         if (kind < 0) continue;
         if (kind >= EV_KINDS) {                                                      // a station from its record
-            const LStation& q = L_STATIONS[kind - EV_KINDS]; EvPlan p; ev_plan(kind, st.s, p);
+            const LStation& q = L_STATIONS[kind - EV_KINDS]; EvPlan p; ev_plan(kind, st.s, p, other ? other->rd : nullptr);
             NEAR = true; const Ctx pc = {&w, &rd, st.s, anchor, &mb, &lights}; l_platforms(pc, q, p);
             EvBuilt& b = out[n]; const LStand h = l_stand(rd, st.s, q.house);
             const double y = q.house.kind == LH_WOOD ? route_frame(rd, h.s).p.y + PH : l_floor(w, h, q.house.width);
@@ -1485,7 +1485,7 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
         double sAt = st.s, floorY = 0;
         // (a house under the tracks has its floor at the level of the street before it, which may stand above the ground: at Central
         // the street is drawn 0.75 m over the ground under the bridge)
-        auto street = [&](double s, double lat) { Frame f = route_frame(rd, s); V3 q = f.p + f.r * lat; return m_max(world_ground(rd, q.x, q.z), world_road_ground(w, q.x, q.z)); };
+        auto street = [&](double s, double lat) { Frame f = route_frame(rd, s); V3 q = f.p + f.r * lat; return m_max(world_ground(*w.route, q.x, q.z), world_road_ground(w, q.x, q.z)); };
         if (kind == EV_SOUTH_BLVD) { sAt = st.s + SB_FRONT; floorY = 0; for (int k = 0; k < 3; k++) floorY = m_max(floorY, street(sAt - 1.5, -8 + k * 5)); floorY += 0.04; }
         if (kind == EV_CENTRAL) { sAt = st.s + CE_BACK; floorY = 0; for (int k = 0; k < 3; k++) floorY = m_max(floorY, street(st.s + CE_FRONT_E + 2 + k, -10 + k * 6)); floorY += 0.04; }
         Wood wd = kind == EV_FOSTER ? FOSTER_H : NOYES_H;
@@ -1493,7 +1493,7 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
         if (kind == EV_FOSTER || kind == EV_NOYES) { sAt = st.s + (wd.u0 + wd.u1) / 2; floorY = -1e9; for (int k = 0; k < 3; k++) floorY = m_max(floorY, street(st.s + wd.u0 + 0.5 + k * 3, -2.0)); floorY += 0.03; }
         if (kind == EV_LINDEN) {
             floorY = -1e9;
-            for (int k = -1; k <= 1; k++) floorY = m_max(floorY, world_ground(rd, LINDEN_MID[0] + LINDEN_AXIS[0] * 8 * k, LINDEN_MID[1] + LINDEN_AXIS[1] * 8 * k));
+            for (int k = -1; k <= 1; k++) floorY = m_max(floorY, world_ground(*w.route, LINDEN_MID[0] + LINDEN_AXIS[0] * 8 * k, LINDEN_MID[1] + LINDEN_AXIS[1] * 8 * k));
             floorY += 0.02;
         }
         Frame fa = route_frame(rd, m_min(sAt, route_length(rd)));
