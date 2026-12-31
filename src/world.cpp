@@ -5272,14 +5272,14 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
 }
 
 // ---- parking lots ----
-void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
+void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor, bool paved) {
     const RouteData& rd = *w.route;
     V3 u = {l.ux, 0, l.uz}, v = {-l.uz, 0, l.ux}, c = {l.x, 0, l.z};
     // On a net of 6 m; where the ground comes up through that between its points (a jagged strip of grass across the gravel yard at Birch Road, 64.55 mi), of 3 m, and what is still
     // wanting made up at the points round it
     int nu = 1, nv = 1; static Vec<double> Y;
     auto at = [&](int i, int j) { return c + u * (-l.hl + 2 * l.hl * i / nu) + v * (-l.hw + 2 * l.hw * j / nv); };
-    for (double step = 6; step >= 3; step /= 2) {
+    for (double step = 6; step >= 3 && paved; step /= 2) {
         nu = (int)(l.hl * 2 / step) + 1; nv = (int)(l.hw * 2 / step) + 1; Y.n = 0;
         for (int j = 0; j <= nv; j++) for (int i = 0; i <= nu; i++) { const V3 p = at(i, j); Y.push(world_stand(rd, p.x, p.z) + 0.10); }
         if (LEAN) break;
@@ -5293,9 +5293,9 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
     }
     Col gravel = snowed(rgb(0.45, 0.44, 0.41), 0.5);
     u32 base = (u32)mb.v.n;
-    for (int j = 0; j <= nv; j++)
+    for (int j = 0; j <= nv && paved; j++)
         for (int i = 0; i <= nu; i++) { V3 p = at(i, j); p.y = Y[j * (nu + 1) + i]; mb.vert(p - anchor, V3{0, 1, 0}, scale(gravel, 0.92 + 0.16 * hash2(i + l.seed, j))); }
-    for (int j = 0; j < nv; j++)
+    for (int j = 0; j < nv && paved; j++)
         for (int i = 0; i < nu; i++) {
             u32 a = base + (u32)(j * (nu + 1) + i), b = a + 1, d = a + (u32)(nu + 1), e = d + 1;
             mb.tri(a, e, b); mb.tri(a, d, e);
