@@ -265,7 +265,7 @@ def bank(K, mid, others, rows, ev, say):
         spans, stops = spans_of(al[o], la[o], s[o] if down else s[i1] - s[o] + s[i0]); n = i1 - i0 + 1
         if not down: spans, stops = [[s[i1] + s[i0] - v[1], s[i1] + s[i0] - v[0]] for v in spans], [s[i1] + s[i0] - v for v in stops]
         ns = s[i0] + spaced(n, s[i1] - s[i0], [v - s[i0] for v in stops]); x, z = np.interp(ns, s, q[:, 0]), np.interp(ns, s, q[:, 1]); na = np.interp(ns, s, al); old = np.interp(ns, s, q[:, 2])
-        w = np.minimum(smooth((z - NORTH) / 150.0) if K is MAIN else 1.0, smooth((SOUTH - z) / 60.0)); y = old * (1 - w) + y_at(na) * w
+        w = np.minimum(smooth((z - NORTH) / 150.0) if K is MAIN else 1.0, smooth((SOUTH - z) / 60.0)); w = np.where(np.array([r[5] & BANKED for r in rows[a + i0:a + i1 + 1]]) > 0, w >= 1, w); y = old * (1 - w) + y_at(na) * w          # (eased into the list's own height at either end; once)
         for i in range(n):
             r = rows[a + i0 + i]; on = any(f0 - 0.3 <= ns[i] < f1 - 0.3 for f0, f1 in spans)
             rows[a + i0 + i] = [x[i], z[i], y[i], r[3], r[4], r[5] & ~(STEEL | SPAN | YARD) | BANKED | (STEEL | SPAN | BRIDGED if on else 0)]          # (a yard track, which lies on the ground as it is, is here on the bank with the rest)

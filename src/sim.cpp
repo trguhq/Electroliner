@@ -1718,7 +1718,7 @@ static int block_aspect_other(const SceneData& sc, int i, int dir) {
 // tracks, on the right of the road as traffic approaches. However the road slants
 // across, the mast and the whole lowered arm are kept clear of the trains.
 const double SIGNAL_CLEAR = 2.9;      // from the nearest track centre
-static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3& o, V3& x, double& armLen) {
+static void signal_stand(const RouteData& rd, const SceneData& scene, const SceneCrossing& c, int k, V3& o, V3& x, double& armLen) {
     V3 u; const double at = world_crossing_place(c, u); Frame f = route_frame(rd, at);
     double side = k ? -1 : 1;
     V3 toward = u * -side;                                                        // the way traffic approaches
@@ -1749,7 +1749,7 @@ static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3&
             V3 pts[2] = {q0, q0 - right * armLen};
             for (V3 q : pts) { double qs, lat; route_locate(rd, q.x, q.z, qs, lat); if (!(lat > SIGNAL_CLEAR - 0.1 || lat < -(TRACK_SPACING + SIGNAL_CLEAR - 0.1))) clear = false; }
             if (clear && others && world_tracks_clear(rd, pts, 2, 1.5) < SIGNAL_CLEAR - 0.1) clear = false;
-            const bool paved = clear && world_in_roadway(*g->world.scene, (int)(at / SECTION_LEN), q0.x, q0.z);
+            const bool paved = clear && world_in_roadway(scene, (int)(at / SECTION_LEN), q0.x, q0.z);
             if (clear && !paved) break;
             if (paved && over < 12) { over++; of += 0.25; }
             else { al += side * 0.5; if (over == 12) { over++; of -= 3; } }
@@ -1763,9 +1763,21 @@ static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3&
 // (worked out once for each: neither the streets nor the tracks move)
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
     const int i = (int)(&c - g->world.scene->cross); Crossing::Mast one = {}, &m = i >= 0 && i < MAX_CROSSINGS ? g->crossings[i].mast[k] : one;
-    if (!m.known) { signal_stand(rd, c, k, m.o, m.x, m.len); m.known = true; }
+    if (!m.known) { signal_stand(rd, *g->world.scene, c, k, m.o, m.x, m.len); m.known = true; }
     armLen = m.len; V3 o = m.o; o.y = world_stand(rd, o.x, o.z);
     return {o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
+}
+static int own_crossings() { const int n = g->world.scene->ncross; return n < MAX_CROSSINGS ? n : MAX_CROSSINGS; }
+static int other_crossings() { const int room = MAX_CROSSINGS - own_crossings(); return OTHER_RAIL.ncross < room ? OTHER_RAIL.ncross : room; }
+static Placement other_signal(int j, int k, double& armLen) {
+    Crossing::Mast& m = g->crossings[own_crossings() + j].mast[k]; if (!m.known) { signal_stand(*OTHER_RAIL.rd, *OTHER_RAIL.sc, OTHER_RAIL.cross[j], k, m.o, m.x, m.len); m.o.y = world_stand(*g->world.route, m.o.x, m.o.z); m.known = true; }
+    armLen = m.len; return {m.o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
+}
+bool sim_other_crossing(int j, OtherCross& o) {
+    if (!g || j < 0 || j >= other_crossings()) return false;
+    const RouteData& rd = *OTHER_RAIL.rd; const double s = OTHER_RAIL.cross[j].s; const Frame f = route_frame(rd, s); o.at = f.p + f.r * (route_southbound(rd, s) / 2); o.along = f.t; o.across = f.r; o.index = own_crossings() + j;
+    for (int k = 0; k < 2; k++) o.gate[k] = other_signal(j, k, o.len[k]);
+    return true;
 }
 // (for the world: a crossing's crossbucks stand where a track lies beyond its gates, src/world.cpp)
 static bool gate_mast(const World& w, const SceneCrossing& c, int k, V3& at) {
@@ -1776,17 +1788,26 @@ static bool gate_mast(const World& w, const SceneCrossing& c, int k, V3& at) {
 // the CTA's trains the computer runs that are on the driven line's own part, beyond where it leaves the main line (none on the main line)
 struct OwnTrain { double f, v, l; int d; };
 static int own_trains(OwnTrain* o) { int n = 0; if (LINE != LINE_MAIN) for (int k = 0; k < CTA_MAX_TRAINS; k++) if (cta_on_line(g->cta, k, o[n].f, o[n].d, o[n].v, o[n].l)) n++; return n; }
+// Does a train hold a crossing at s: its front so far along the line, running that way at v, so long
+static bool crossing_near(double s, double front, int dir, double v, double len) {
+    double ahead = (s - front) * dir, warn = m_max(v * 25, 120);
+    // (after 0.2.98) a train standing within 30 m of the street, at Edison Court's platform, keeps the gates down: they take 10 s, and it is there in 8
+    return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 30 && ahead > -(len + 15));
+}
+static void gates_go(Crossing& c, bool on, double dt) {
+    if (on && !c.active) c.since = g->time;
+    c.active = on;
+    if (g->crossNew) c.gate = on;                    // (a run begins with the gates as the trains have them: the player's in the first step, the others in the second)
+    if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
+    else c.gate = m_max(c.gate - dt / 6, 0);
+}
 static void crossings_step(double dt) {
     const SceneData& sc = *g->world.scene;
     const Train& t = g->train;
     static OwnTrain ct[CTA_MAX_TRAINS]; const int nct = own_trains(ct);
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         Crossing& c = g->crossings[i];
-        auto near = [&](double front, int dir, double v, double len) {
-            double ahead = (sc.cross[i].s - front) * dir, warn = m_max(v * 25, 120);
-            // (after 0.2.98) a train standing within 30 m of the street, at Edison Court's platform, keeps the gates down: they take 10 s, and it is there in 8
-            return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 30 && ahead > -(len + 15));
-        };
+        auto near = [&](double front, int dir, double v, double len) { return crossing_near(sc.cross[i].s, front, dir, v, len); };
         bool on = g->mv ? false : near(t.s, t.dir, t.v, train_len());
         if (g->mv && m_abs(t.s - sc.cross[i].s) < 900) {      // (after 0.2.82) the player's freight on the yards' tracks: as the computer's, below
             const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
@@ -1809,11 +1830,12 @@ static void crossings_step(double dt) {
             }
             for (int k = 0; k < q.n && !on; k++) on = cnw_on(g->cnw, q.course[k], q.arc[k], 25.0);
         }
-        if (on && !c.active) c.since = g->time;
-        c.active = on;
-        if (g->crossNew) c.gate = on;                    // (a run begins with the gates as the trains have them: the player's in the first step, the others in the second)
-        if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
-        else c.gate = m_max(c.gate - dt / 6, 0);
+        gates_go(c, on, dt);
+    }
+    // and those of another line that is seen from here, for the trains there
+    if (const int no = other_crossings()) {
+        int nt = 0; for (int k = 0; k < CTA_MAX_TRAINS; k++) if (cta_on_other(g->cta, k, ct[nt].f, ct[nt].d, ct[nt].v, ct[nt].l)) nt++;
+        for (int j = 0; j < no; j++) { bool on = false; for (int k = 0; k < nt && !on; k++) on = crossing_near(OTHER_RAIL.cross[j].s, ct[k].f, ct[k].d, ct[k].v, ct[k].l); gates_go(g->crossings[own_crossings() + j], on, dt); }
     }
     if (g->crossNew) g->crossNew--;
 }
@@ -4090,15 +4112,16 @@ void sim_draw(int w, int h) {
     }
     const SceneData& sc = *g->world.scene;
     SIM_DRAW_PART = 4;
-    for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
-        if (away(sc.cross[i].s) > Q.gates) continue;
+    const int nown = own_crossings();
+    for (int i = 0; i < nown + other_crossings(); i++) {
+        const bool out = i >= nown; const SceneCrossing& X = out ? OTHER_RAIL.cross[i - nown] : sc.cross[i]; if ((out ? length(route_frame(*OTHER_RAIL.rd, X.s).p - eye) : away(X.s)) > Q.gates) continue;      // (out: another line's, seen from here)
         const Crossing& c = g->crossings[i];
         bool flash = c.active || c.gate > 0.02;
         int phase = (int)(g->time * 1.6) & 1;
         for (int k = 0; k < 2; k++) {
             double len;
-            Placement p = signal_place(rd, sc.cross[i], k, len);
-            const int prot = sc.cross[i].prot;
+            Placement p = out ? other_signal(i - nown, k, len) : signal_place(rd, X, k, len);
+            const int prot = X.prot;
             if (prot == 1) {                                                        // a wigwag: its banner swings while the crossing is held, lamp lit
                 draw(v, g->wigMast, p, false);
                 const double w = flash ? WIG_SWING * m_sin((g->time - c.since) * WIG_RATE) : 0.0;
