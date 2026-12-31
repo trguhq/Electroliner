@@ -31,6 +31,13 @@ static V3 sky_local(V3 e, double D) {
     double a = e.x * c + e.y * s, b = e.x * s - e.y * c;
     return {-b, m_sin(LATITUDE) * e.z + m_cos(LATITUDE) * a, -(m_cos(LATITUDE) * e.z - m_sin(LATITUDE) * a)};
 }
+void sky_turned(double from, double to, V3 axis[3]) {
+    axis[0] = axis[1] = axis[2] = V3{0, 0, 0};
+    for (int k = 0; k < 3; k++) {
+        const V3 e = {k == 0 ? 1.0 : 0.0, k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0}, a = sky_local(e, from), b = sky_local(e, to);
+        axis[0] = axis[0] + b * a.x; axis[1] = axis[1] + b * a.y; axis[2] = axis[2] + b * a.z;
+    }
+}
 static V3 ecliptic(double lonDeg, double latDeg) {
     double l = lonDeg * PI / 180, b = latDeg * PI / 180, ce = 0.91748, se = 0.39778;         // obliquity 23.44 degrees
     return {m_cos(b) * m_cos(l), ce * m_cos(b) * m_sin(l) - se * m_sin(b), se * m_cos(b) * m_sin(l) + ce * m_sin(b)};
@@ -207,7 +214,8 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     return mb.finish();
 }
 
-// Work out the light for the hour, and redraw the sky when the sun has moved.
+// Work out the light for the hour, and redraw the sky when the sun has moved a quarter of a degree, which is once a minute. In between it is
+// turned about the pole in every frame (sim_frame, sky_turned), so nothing in it jumps from one drawing to the next.
 static void light_update() {
     double D = sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), moonLit;
     V3 sun = sky_local(sun_equatorial(D), D), moonDir = moon_direction(g->year, g->dayOfYear, g->clock, g->dstHours, &moonLit);
@@ -234,7 +242,7 @@ static void light_update() {
     if (!g->sky.id || length(sun - g->skySun) > 0.004) {
         if (g->sky.id) mesh_free(g->sky);
         g->sky = build_sky(sun, moonDir, D, day, night);
-        g->skySun = sun;
+        g->skySun = sun; g->skyD = D;
     }
 }
 
@@ -3931,7 +3939,8 @@ void sim_draw(int w, int h) {
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     // the sky is built 50 m round the eye; this layer's near limit is 120 m, so it is drawn 600
     // times that size, 30 km off (it has no fog and no depth: only its directions matter)
-    draw(v, g->sky, Placement{eye, {600, 0, 0}, {0, 600, 0}, {0, 0, 600}}, false, DRAW_SKY);
+    V3 turned[3]; sky_turned(g->skyD, sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), turned);
+    draw(v, g->sky, Placement{eye, turned[0] * 600.0, turned[1] * 600.0, turned[2] * 600.0}, false, DRAW_SKY);
     draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in

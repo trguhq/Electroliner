@@ -294,6 +294,14 @@ static void test_light() {
     sim_configure(0, 2, 1950, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
     sim_frame(0.03, 96, 54);
     CHECK(s.world.season.snow && soft_live_meshes() - sim_mesh_count() == before, "winter rebuild leaked meshes");
+    // between two drawings, a minute apart, the sky is turned about the pole: the sun drawn at one moment stands, so turned, where it is
+    // reckoned 50 seconds later (it creeps along among the stars by no more than a hundredth of a thousandth in that time)
+    for (int k = 0; k < 4; k++) {
+        const double h = k * 6 + 1.0; V3 t[3]; sky_turned(sky_days(1950, 172, h * 3600, 1), sky_days(1950, 172, h * 3600 + 50, 1), t);
+        const V3 at = sun_direction(1950, 172, h * 3600, 1), then = sun_direction(1950, 172, h * 3600 + 50, 1), now = t[0] * at.x + t[1] * at.y + t[2] * at.z;
+        CHECK(length(now - then) < 2e-5 && length(then - at) > 2e-3, "at %.0f h the turned sky is %.6f off, the sun has moved %.6f", h, length(now - then), length(then - at));
+        CHECK(fabs(length(t[0]) - 1) < 1e-9 && fabs(length(t[1]) - 1) < 1e-9 && fabs(dot(t[0], t[1])) < 1e-9 && dot(cross(t[0], t[1]), t[2]) > 0.999, "the turned sky is out of shape");
+    }
 }
 
 // back the other way on the other track: Milwaukee to Dempster Street
