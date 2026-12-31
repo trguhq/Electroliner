@@ -1,3 +1,7 @@
+# 31. desember 2026
+
+* skjámynd
+
 # 30. desember 2026
 
 Frá og með útgáfu 0.3.44:

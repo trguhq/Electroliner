@@ -1,3 +1,7 @@
+# 31 dicembre 2026
+
+* schermata
+
 # 30 dicembre 2026
 
 Dalla versione 0.3.44:
