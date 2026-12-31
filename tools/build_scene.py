@@ -1730,6 +1730,18 @@ for _src in ('cook1938', 'lake1946', 'lake1961', 'kenosha1937'):
     _f = os.path.join(ROOT, 'build/air/scores', _src + '.csv')
     if os.path.exists(_f):
         SURVEY[_src] = {int(r_['id']): (float(r_['p_outline']) if r_['p_outline'] else None, float(r_['p_ground']) if r_['p_ground'] else None, float(r_.get('later_share') or 0)) for r_ in csv.DictReader(open(_f))}
+# How high the larger buildings of Cook County stand, by the state survey's lidar of 2022, and the City of Chicago's year for each (data/roof_heights.csv, tools/roof_heights.py); and the tall
+# ones of today that were looked at one by one on the photograph of 1938-39 (data/tall_1950.json): those that stood though no record says so, those that did not though one does. Until 31
+# December 2026 nothing was drawn with more than twelve storeys, and some sixty towers of our own day without a year on record stood among the rest as blocks of twelve, by the age of their district.
+ROOF = {int(r_['way']): (float(r_['height_m']), int(r_['city_year'])) for r_ in csv.DictReader(open(os.path.join(ROOT, 'data/roof_heights.csv')))}
+TALL = json.load(open(os.path.join(ROOT, 'data/tall_1950.json'))); TALL_STOOD = {b_['way']: b_ for b_ in TALL['stood']}; TALL_LATER = {b_['way']: b_ for b_ in TALL['later']}; TALL_M = 22.0
+def true_levels(typ_, levels_, h_):
+    '''Rows of windows enough to stand as high as the building does: a storey is drawn 3.1 m high, a works' 5.5 m (src/buildings.cpp). A low block keeps its storeys, which one can count, unless it would stand far too low or too high.'''
+    st_ = 5.5 if typ_ == INDUSTRIAL else 3.1; now_ = levels_ * st_
+    if h_ >= TALL_M: return max(1, min(45, int(round(h_ / st_))))
+    if h_ >= 10 and now_ < 0.7 * h_: return max(levels_, int(round(h_ / (st_ * 1.2))))
+    if h_ >= 4 and now_ > 1.35 * h_: return max(1, int(round(h_ / (st_ * 1.05))))
+    return levels_
 def survey(src, wid):
     v = SURVEY.get(src, {}).get(wid); return v if v else (None, None, 0.0)
 survey_count = {}
@@ -1761,6 +1773,10 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
     # The map's own date (start_date) where the record gives none; and where it is later than the scene, over the record, which may be the old building's on a lot built on anew
     # (30 December 2026: the Sheraton Grand of 1992, a parking house of 1980 and some eighty more had been taken for buildings of 1950). The photograph is asked as for any other date.
     sd_ = _re.search(r'1[5-9]\d\d|20\d\d', t.get('start_date', '')); mapped_ = int(sd_.group()) if sd_ and (not year or int(sd_.group()) > CUTOFF_YEAR) else 0; year = mapped_ or year
+    # Where neither the county nor the map has a year, the City of Chicago's own (data/roof_heights.csv); of the tall ones, what was found by looking (data/tall_1950.json)
+    high_, city_ = ROOF.get(w['id'], (0.0, 0)); tall_ = TALL_STOOD.get(w['id'])
+    if tall_: high_ = tall_.get('height_m', high_); year = year if 0 < year <= CUTOFF_YEAR else tall_['year']
+    elif not year and city_: year = city_
     pyear = year
     cls = par['class'] if par else ''
     stories = par['type_or_stories'] if par else ''
@@ -1783,8 +1799,14 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
         elif bt in ('industrial', 'warehouse', 'manufacture'): typ, levels = INDUSTRIAL, 1
         elif bt in ('school', 'church', 'civic', 'public', 'hospital', 'university', 'college', 'chapel'): typ, levels = CIVIC, 2
         else: typ, levels = (HOUSE, 2) if area < 230 else (STORE, 1) if area < 900 else (INDUSTRIAL, 1)
-    try: levels = max(1, min(12, int(float(t['building:levels'])))) if 'building:levels' in t and not garage else levels
+    storeys_ = 0
+    try: storeys_ = int(float(t.get('building:levels', 0)))
     except ValueError: pass
+    if storeys_ > 0 and not garage: levels = min(45, storeys_)
+    if high_ and not garage:
+        if typ == INDUSTRIAL and high_ >= 36: typ = STORE                         # (a club, a hall, offices in a warehouse's class: no works stands so high)
+        levels = true_levels(typ, levels, high_)
+        if levels > 5 and typ in (HOUSE, FLAT): typ = APARTMENT                   # (the assessor's class for flats that are owned one by one is a house's)
     # Wisconsin's records call nearly every lot a house (Kenosha's have 78 shops in 19,648 lots), so its shops, garages and works stood
     # there as houses up to 160 m long. An outline larger than any house there is a shop or a garage, a very large one a works.
     if typ == HOUSE and area > 330 and s > STATE_S: typ = STORE if area < 900 else INDUSTRIAL; survey_count['Wisconsin, a "house" of more than 330 m2: a shop or a works'] = survey_count.get('Wisconsin, a "house" of more than 330 m2: a shop or a works', 0) + 1
@@ -1812,6 +1834,8 @@ for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
     if ph_src == 'kenosha1937': seen = seen and p_out >= 0.7; unseen = p_out is not None and p_out < 0.15       # coarser photographs, right 87% of the time: asked for more
     if near_: conf, why = 0, 'dropped: ' + near_
     elif w['id'] in L_OUT: conf, why = 0, 'dropped: ' + L_OUT[w['id']]
+    elif w['id'] in TALL_LATER: conf, why = 0, 'dropped: later than 1950: ' + TALL_LATER[w['id']]['why']
+    elif not year and s <= STATE_S and (high_ >= TALL_M or storeys_ >= 9): conf, why = 0, 'dropped: %s high today, no year on any record and not on the photograph of 1938-39: later than 1950' % ('%.0f m' % high_ if high_ >= TALL_M else '%d storeys' % storeys_)
     elif t.get('source') == 'microsoft_buildings' and mapped_too(p): conf, why = 0, "dropped: Microsoft's outline of a building that the map has by its own"
     elif lot_: conf, why = 0, 'dropped: on ground that was open in 1950: %s' % lot_
     elif close_ and (t.get('railway') or bt in ('train_station', 'signal_box', 'transportation')): conf, why = 0, "dropped: the railway's own of today, beside its tracks (the stations of 1950 are modelled)"
