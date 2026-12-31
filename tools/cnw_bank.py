@@ -224,7 +224,7 @@ def lay(say=print):
             for e in (a, b - 1):
                 if b - a > 1 and (rows[e][0], rows[e][1]) in added: rows[e][5] |= ALONE
     n0 = len(rows); mids = [Line(K['middle']()) for K in BANKS]; out = [bank(K, mid, [m for m in mids if m is not mid], rows, ev, say) for K, mid in zip(BANKS, mids)]
-    carried_on(rows, ev, n0, say)
+    carried_on(rows, ev, n0, say); crossovers(rows, say)
     text = re.sub(r'// CNW_BANK_FROM \d+[^\n]*\n', '', text); i = text.index('extern const SceneRail BRANCH_RAILS_MAIN'); text = text[:i] + '// CNW_BANK_FROM %d: from this point on the tracks that tools/cnw_bank.py adds\n' % n0 + text[i:]
     write_list(text, rows, ev); say('the list: %d points, %d of them new' % (len(rows), len(rows) - n0)); table(out, say); return out
 
@@ -245,6 +245,26 @@ def carried_on(rows, ev, n0, say):
             for i in range(m + 1): rows.append([float(q[i, 0]), float(q[i, 1]), float(y[i]), len(rows) + 1 if i < m else -1, sm[i], FULL | (BENT if i % 2 == 0 else 0)]); ev.append(se[i])
             for x in (e, f): rows[x][5] &= ~(ALONE | POST)
             say('carried on: %.0f m from (%.0f, %.0f) to (%.0f, %.0f)' % (l, *P[e], *P[f]))
+
+def crossovers(rows, say):
+    """The crossovers between the main tracks from Division Street to the terminal: each lies at the height of the two tracks it joins, evenly from the one to the other, and on steel where they are. (The list had an end of eight of them 2 to 4 m
+    over or under the track it runs into: the surface has a street's bridge or the street beneath there.)"""
+    P = np.array([r[:3] for r in rows]); n = len(rows); near = np.nonzero((P[:, 0] > 1800) & (P[:, 0] < 2850) & (P[:, 1] > 13600) & (P[:, 1] < 15000))[0]
+    def under(e, a, b):          # the track that runs through an end: how high it lies there
+        best = (1.0, None)
+        for i in near:
+            j = rows[i][3]
+            if j != i + 1 or a <= i < b or abs(P[i, 0] - P[e, 0]) > 40 or abs(P[i, 1] - P[e, 1]) > 40: continue
+            v = P[j, :2] - P[i, :2]; u = float(np.clip((P[e, :2] - P[i, :2]) @ v / max(v @ v, 1e-9), 0, 1)); d = float(np.hypot(*(P[i, :2] + v * u - P[e, :2])))
+            if d < best[0]: best = (d, float(P[i, 2] + (P[j, 2] - P[i, 2]) * u))
+        return best[1]
+    for a, b in chains(rows):
+        if a not in near or not 6 <= b - a <= 16 or not 40 < (s := arcs(P[a:b, :2]))[-1] < 100 or any(r[5] & ~(STEEL | BENT) for r in rows[a:b]): continue
+        y0, y1 = under(a, a, b), under(b - 1, a, b)
+        if y0 is None or y1 is None or max(abs(y0 - P[a, 2]), abs(y1 - P[b - 1, 2])) < 1.5: continue
+        others = np.array([i for i in near if not a <= i < b]); k = cKDTree(P[others, :2]).query(P[a:b, :2])[1]
+        for i in range(a, b): rows[i][2] = y0 + (y1 - y0) * float(s[i - a] / s[-1]); rows[i][5] = (rows[others[k[i - a]]][5] & STEEL) | (BENT if (i - a) % 2 == 0 else 0)
+        say('a crossover from (%.0f, %.0f) to (%.0f, %.0f) brought to its tracks, %+.2f and %+.2f m' % (*P[a, :2], *P[b - 1, :2], y0 - P[a, 2], y1 - P[b - 1, 2]))
 
 def bank(K, mid, others, rows, ev, say):
     B = bridges(K, mid); T = np.array(K['tracks']); NORTH, SOUTH = K['z']; say('%s: %.0f m, %d bridges' % (K['what'], mid.a[-1], len(B)))

@@ -938,8 +938,7 @@ static void test_reservoir() {
 static void check_track_ends(int line) {
     static const struct { const char* what; double x, z, r; } KNOWN[] = {
         {"the Metropolitan 'L' west of the Loop", 2344, 15790, 25}, {"the Lake Street 'L'", 1951, 14887, 25}, {"the branch at 40th Street", 2508, 21994, 25}, {"the North Western's terminal, at its train shed", 2737, 15190, 40}, {"North Water terminal", 3495, 14570, 25},
-        {"a stub on the deck by Fullerton Avenue", 1721, 11404, 15}, {"Evanston: the North Western's third track by Main Street", -975, -3192, 25},
-        {"the North Western south of Clybourn, where two heights of its tracks do not meet", 1927, 13750, 25}, {"the same", 2007, 13848, 15}, {"the same", 2164, 14062, 25}, {"the same", 2704, 14792, 15}};
+        {"a stub on the deck by Fullerton Avenue", 1721, 11404, 15}};
     const OtherRailway& O = OTHER_RAIL; const RouteData& rd = line_route(); const double len = route_length(rd); CHECK(O.rd && O.n > 1000 && O.ncells > 20, "line %d: the other line's railway is there (%d points)", line, O.n);
     struct Seg { float ax, ay, az, bx, by, bz; int id; }; static Seg seg[160000]; int n = 0, id = 0, known = 0;
     auto in = [](double x, double z) { return x > -6000 && x < 5000 && z > -3500; }; auto add = [&](V3 a, V3 b) { if (n < 160000 && in(a.x, a.z)) seg[n++] = Seg{(float)a.x, (float)a.y, (float)a.z, (float)b.x, (float)b.y, (float)b.z, id}; };
