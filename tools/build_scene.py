@@ -1137,14 +1137,14 @@ def _ears(p):
         if not done_: left_[idx.pop(0)] = False                        # a degenerate corner: drop it and go on
     if len(idx) == 3: tris.append(tuple(idx))
     return tris
-water_rings = []
+water_rings = []; _far_w = {-(700000 + i_) for i_, w_ in enumerate(L50['water']) if w_['file'] == 'ravenswood_city_1950.json'}      # (through the far ground, which every line draws, however far from its own track)
 for w in ways.values():
     t = w['tags']
     if t.get('natural') != 'water' or len(w['xz']) < 4 or np.linalg.norm(w['xz'][0] - w['xz'][-1]) > 0.5: continue
     p = w['xz'][:-1]; ar_ = poly_area_(p); nm = t.get('name', ''); kind_ = t.get('water', '')
     big = kind_ in ('river', 'canal', 'harbour', 'lake', 'lagoon', 'oxbow') or any(k_ in nm for k_ in ('River', 'Channel', 'Harbor', 'Lagoon', 'Canal', 'Slough')) or ar_ > 30000
     if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
-    if locate(p)[1].min() > 1500 and not in_wedge(p).any(): continue
+    if locate(p)[1].min() > 1500 and not in_wedge(p).any() and w['id'] not in _far_w: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
     if len(p) >= 3: water_rings.append(p)
 LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]

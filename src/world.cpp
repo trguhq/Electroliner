@@ -1370,6 +1370,7 @@ static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fix
         const V3 &a = P[v0], &b = P[v1], &c = P[v2];
         const double bx0 = m_min(a.x, m_min(b.x, c.x)), bx1 = m_max(a.x, m_max(b.x, c.x)), bz0 = m_min(a.z, m_min(b.z, c.z)), bz1 = m_max(a.z, m_max(b.z, c.z));
         if (!water_sides_in(bx0, bz0, bx1, bz1)) return;
+        bool off = false; for (int q = 0; q < 3 && !off; q++) off = !grid_stored(rd, (int)m_floor((P[vs[q]].x - rd.gx0) / rd.gstep), (int)m_floor((P[vs[q]].z - rd.gz0) / rd.gstep));      // (beyond the line's own ground: the same river comes within one line's and lies beyond another's)
         const double la = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z)), lb = m_sqrt((c.x - b.x) * (c.x - b.x) + (c.z - b.z) * (c.z - b.z)), lc = m_sqrt((a.x - c.x) * (a.x - c.x) + (a.z - c.z) * (a.z - c.z));
         int N = (int)(m_max(la, m_max(lb, lc)) / 4.5) + 1; N = N < 2 ? 2 : N > 12 ? 12 : N;
         for (int i = 0; i <= N; i++)
@@ -1379,12 +1380,13 @@ static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fix
                 const double x = a.x * w[0] + b.x * w[1] + c.x * w[2], z = a.z * w[0] + b.z * w[1] + c.z * w[2];
                 const int body = water_at(x, z); if (body < 0) continue;
                 const float L = (float)water_level(rd, body, x, z), T = L - (float)WATER_MARGIN;
+                const bool wide = WB[body].out || (off && WB[body].lake);
                 double fixedsum = 0, wetsum = 0, over = 0;                             // over: what the corners that stay as they are lift the ground here above the water
                 for (int q = 0; q < 3; q++) {
                     const bool fx = fixed && fixed[vs[q]];
                     if (fx) fixedsum += w[q];
                     if (wet[vs[q]]) wetsum += w[q];
-                    else if (!fx && w[q] > 0.08 && P[vs[q]].y <= L + (WB[body].out ? WATER_SHELF_FAR : WATER_SHELF)) { cap[vs[q]] = m_min(cap[vs[q]], T); lvl[vs[q]] = m_min(lvl[vs[q]], L); }      // a low bank: to the shelf
+                    else if (!fx && w[q] > 0.08 && P[vs[q]].y <= L + (wide ? WATER_SHELF_FAR : WATER_SHELF)) { cap[vs[q]] = m_min(cap[vs[q]], T); lvl[vs[q]] = m_min(lvl[vs[q]], L); }      // a low bank: to the shelf
                     else over += w[q] * (P[vs[q]].y - T);
                 }
                 if (fixedsum > 0.5) continue;                                         // (the railway's own bank across the water: not the water's)
@@ -1589,7 +1591,7 @@ static Col grass(double h, double h2, double steep, double dry);
 static Col beach_sand(double h, double above);
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
     Col g = grass(h, h2, steep, prairie(s)); const int cover = far_cover(x, z);      // (what a far area's table says of the ground there: far_city.h)
-    if (cover == FAR_PLAIN_LAND && area_at(x, z, true) == 0) return SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far();      // (as src/sim.cpp, build_far_ground)
+    if (cover == FAR_PLAIN_LAND) return SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far();      // (as src/sim.cpp, build_far_ground)
     if (SE.snow) return g;
     if (in_yard(x, z)) return rgb(0.27 + 0.04 * h, 0.26 + 0.04 * h, 0.25 + 0.035 * h);   // the Harrison Street yard's cinders
     int a = area_at(x, z, true);                                             // (under a water body's outline the ground keeps the land's own colour: the water's surface alone is blue)

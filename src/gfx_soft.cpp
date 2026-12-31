@@ -173,7 +173,9 @@ static void raster(const SV* p, int flags) {
                 r += (q0 * p[0].ar + q1 * p[1].ar + q2 * p[2].ar) * lr; g += (q0 * p[0].ag + q1 * p[1].ag + q2 * p[2].ag) * lg; b += (q0 * p[0].ab + q1 * p[1].ab + q2 * p[2].ab) * lb;
             }
             if (!glow) {
-                const float off = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d, d = (off < knee ? off : knee) * k, f = expf(-d * d - (off > knee ? (off - knee) * even : 0));
+                float off = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d;
+                if (flags & DRAW_HAZE) { const float vx = q0 * p[0].x + q1 * p[1].x + q2 * p[2].x, vy = q0 * p[0].y + q1 * p[1].y + q2 * p[2].y, vz = q0 * p[0].z + q1 * p[1].z + q2 * p[2].z; off = sqrtf(vx * vx + vy * vy + vz * vz); }      // (the great plain's faces are 55 km long: by the pixel, as the page's shader has it)
+                const float d = (off < knee ? off : knee) * k, f = expf(-d * d - (off > knee ? (off - knee) * even : 0));
                 r = env[25] + (r - env[25]) * f; g = env[26] + (g - env[26]) * f; b = env[27] + (b - env[27]) * f;
             }
             u8* c = &color[(y * W + x) * 4];
