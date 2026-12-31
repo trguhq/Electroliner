@@ -16217,3 +16217,20 @@ to the yellow, so we can add buildings later if it needs it".
   two stand-ins reach more than a metre into a street.
 - **ASSUMED**: that what the photograph has still stood in June 1950; the kind and height of every stand-in. **ESTIMATED**: heights by shadows, to a storey; the traced outlines, to 3 m.
 - **Sources**: as for the city beyond the bends (above), and the Chicago Park District on Gross Park (https://www.chicagoparkdistrict.com/parks-facilities/gross-theodore-park) and Jensen Park (https://www.chicagoparkdistrict.com/parks-facilities/jensen-christ-park).
+
+## The free camera over another line's city: windows, traffic, stars (31 December 2026)
+
+The owner, flying from the North Shore's line out over the Ravenswood on the test page: "i see other problems like only low res trees are drawn here", "the lights dont draw on the buildings until the camera is close", "theres no car
+traffic in free caemra mode out along the new part", and a black star on the evening sky.
+
+- **Windows.** More than 800 m from the line driven the houses of the far city had a pane or two, on the walls turned to that line alone; from any other side the town lay dark round the houses within 200 m of the eye, which are
+  modelled in full. For the free camera they now have all their rows of windows on every wall however far off (`far_buildings`, `src/world.cpp`): 5 to 10 % more triangles in its frame. At the lower render qualities (`backWindows` off)
+  the plainest form stays, with panes on every wall. A train's far city is what it was.
+- **Traffic** (`streets_join`, `src/traffic.cpp`). A scene lists the streets that carry traffic, and the main line's list ended with the main line's own ground. When the free camera is set out, the streets are laid anew: this line's own;
+  of the other line's list (`line_other_scene`) every length of 40 m or more that none of this line's runs along and that is drawn (by this line's scene or the far city's tables: no vehicle drives where there is no street); and the main
+  streets of the far city's own tables, which no list has, strung together from their pieces. A street that runs from one list on into the next is one street, and nobody appears or vanishes at the seam. Signals and signs come with
+  the other scene's streets; where two main streets of the far city's own cross, a signal [ASSUMED]. The corners' signals that no section of the line has are drawn by `sim_draw`. Within 800 m of six places along the Ravenswood there
+  were no vehicles at all; there are 110 to 250 now on a weekday at four, as on that line's own world, 134 at Lincoln Avenue and Diversey (15 before), 100 by the lake. Laid anew in half a second, once, as the camera is set out and
+  once as it is put away; a train's traffic is what it was, vehicle for vehicle. Tested by `test_traffic_beyond`.
+- **Stars.** A star just coming out at dusk was drawn in its own faint colour, darker than the sky it stood in: a black spot. Its light is now added to the sky's in that place (`build_sky`, `src/sim.cpp`). Tested by `test dusk`: of 12,062
+  faces of stars and planets between half past seven and eleven on a June evening none is darker than the sky about it; 664 were.
