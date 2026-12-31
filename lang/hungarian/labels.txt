@@ -196,6 +196,8 @@ train.455_about = Felsővezetékes és akkumulátoros mozdony 1927-ből: ahol ni
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50 tonnás General Electric mozdony középen lévő vezetőállással, a személyzet egyik „kölyke”. A zioni tolatós tehervonatot viszi: néhány kocsi és egy kalauzkocsi.
 train.cta_about = Csúcsidei vonat a 4000-es sorozat kocsijaiból: Wilmette-ből Evanstonon át, majd gyorsvonatként a Loophoz és körbe rajta.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = A 4000-es sorozat kocsijai Kimballtól a Loopig: hat szintbeli útátjáró és egy fahíd, aztán fel az acélszerkezetre.
 train.camera_about = Saját vonat nélkül: sétálj vagy repülj a vonal mentén, ahol és amikor csak akarsz, miközben a menetrend vonatai járnak.
 
 

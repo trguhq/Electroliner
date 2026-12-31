@@ -196,6 +196,8 @@ train.455_about = 1927 yapımı, hem havai hatla hem aküyle çalışan lokomoti
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50 tonluk, ortadan kabinli bir General Electric; personelin “enik” dediği lokomotiflerden. Yol boyu dura kalka giden Zion yük trenini çeker: birkaç vagon ve bir furgon.
 train.cta_about = Yoğun saatlerin treni, 4000 serisi vagonlardan: Wilmette’ten Evanston üzerinden, sonra ekspres olarak Loop’a, orada da bir tur.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Kimball’dan Loop’a 4000 serisi vagonlar: altı hemzemin geçit ve ahşap bir köprü, ardından yukarıya, çelik yapının üstüne.
 train.camera_about = Kendi treniniz yok: tarifeli trenler çalışırken, günün her saatinde, hat boyunca istediğiniz yerde yürüyün veya uçun.
 
 

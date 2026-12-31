@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Lokomotiv fra 1927 for kontaktledning og batteri: går på batteriene der det ikke er ledning. Trekker lokalgodstoget på Skokie Valley.",
   "train.453_about": "50-tonns lokomotiv fra General Electric med førerhus i midten, en av mannskapets «valper». Kjører lokalgods til Zion: et par vogner og en konduktørvogn.",
   "train.cta_about": "Rushtidstog med vogner i 4000-serien: fra Wilmette gjennom Evanston, deretter som ekspress til The Loop og hele veien rundt.",
+  "train.ravenswood_about": "Vogner i 4000-serien fra Kimball til The Loop: seks planoverganger og en bukkebro av tre, så opp på stålkonstruksjonen.",
   "train.camera_about": "Uten eget tog: gå eller fly hvor du vil langs linjen, når som helst på døgnet, mens togene i rutetabellen går.",
   "map.starting": "Starter simulatoren på {route} …",
   "map.follow": "stasjoner, kart og rutetabell følger om et øyeblikk",

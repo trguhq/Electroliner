@@ -196,6 +196,8 @@ train.455_about = Oberleitungs- und Akkulok von 1927: Wo kein Fahrdraht hängt, 
 # Way freight: a slow freight that stops to set out and pick up cars. Caboose: the crew's car at its tail.
 train.453_about = 50-Tonner von General Electric mit Mittelführerstand, vom Personal „Welpe“ genannt. Zieht den Nahgüterzug nach Zion: ein paar Wagen und ein Begleitwagen.
 train.cta_about = Zug für den Berufsverkehr aus Wagen der Serie 4000: von Wilmette durch Evanston, dann als Express zum Loop und um ihn herum.
+# Kimball: Kimball Avenue, the end of the line. Grade crossings: streets that cross the tracks on the level. The steel: the elevated structure of the 'L'.
+train.ravenswood_about = Wagen der Serie 4000 von Kimball zum Loop: sechs Bahnübergänge und eine Holzbrücke, dann hinauf auf die Stahlkonstruktion.
 train.camera_about = Ohne eigenen Zug: Geh oder flieg an der Strecke entlang, wo und wann du willst, während die Züge des Fahrplans fahren.
 
 

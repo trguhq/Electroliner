@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Locomotive à trolley et batteries de 1927 : là où le fil s’arrête, elle roule sur batteries. Assure la desserte fret de la Skokie Valley.",
   "train.453_about": "General Electric de 50 tonnes à cabine centrale, un des « pups » (chiots) des équipes. Assure la desserte de Zion : quelques wagons et un fourgon de queue.",
   "train.cta_about": "Train d’heure de pointe en voitures série 4000 : de Wilmette par Evanston, puis express jusqu’au Loop, dont il fait le tour.",
+  "train.ravenswood_about": "Voitures série 4000 de Kimball au Loop : six passages à niveau et un pont de bois sur pilotis, puis la montée sur le viaduc d’acier.",
   "train.camera_about": "Pas de train à conduire : à pied ou en vol, partout le long de la ligne et à toute heure, pendant que circulent les trains de l’horaire.",
   "map.starting": "Démarrage du simulateur : {route}…",
   "map.follow": "gares, cartes et horaire suivent dans un instant",
