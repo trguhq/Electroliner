@@ -6,18 +6,19 @@ all in the one form (it is told in the note of each):
   data/south_milwaukee_1951.json   the industry south of it, from 86 to 92.6 mi
   data/howard_skokie_1950.json     the country from Howard Street past the treatment works to Skokie
   data/north_branch_1950.json      the works along the North Branch of the Chicago River, which the 'L' looks out over from its two bends at North Avenue and Halsted Street
+  data/ravenswood_city_1950.json   the city along the CTA's Ravenswood 'L', from Clark junction to Kimball Avenue (tools/view_ground.py)
   data/near_north_1950.json        the ground about those bends, between Halsted, Division and Orleans Streets, that was cleared for housing projects after 1950: its streets, Ogden Avenue as wide as it was, and its large buildings
 
 load(root) gives them as one record, a list to a key, each entry with the file it is from ('file') and where that is ('where': "beside the 'L'"). Read by tools/build_scene.py
 (buildings, streets, waters), tools/build_branches.py (tracks) and tools/ways_not_in_1950.py (streets of which only a part was there).
 """
 import json, os
-FILES = ['l_buildings_1950.json', 'valley_1951.json', 'south_milwaukee_1951.json', 'howard_skokie_1950.json', 'north_branch_1950.json', 'near_north_1950.json']
+FILES = ['l_buildings_1950.json', 'valley_1951.json', 'south_milwaukee_1951.json', 'howard_skokie_1950.json', 'north_branch_1950.json', 'near_north_1950.json', 'ravenswood_city_1950.json']
 # (buildings_out: numbers of buildings of another of the files that a closer look put right in this one; redrawn: a building the scene has from elsewhere, by its way on the map or its line in
 # data/works_1951.json or data/houses_1951.json, whose storeys or kind were wrong; found_out: a building of data/found_1950.json whose place one of these takes, by its middle; stand_ins_out: places where a stand-in was put and nothing stood; camps: trailer camps, whose small outlines
 # of today are drawn as trailers; glass: florists' glasshouses, as records of data/found_1950.json; rails: railroads whose ground alone is drawn, far from the line, by its middle line and width;
-# paved: yards of cinders and paving, drawn as such)
-KEYS = ('buildings', 'buildings_out', 'replaced', 'later', 'seen', 'lots', 'works_out', 'redrawn', 'found_out', 'stand_ins_out', 'camps', 'glass', 'streets_out', 'streets_part', 'streets', 'bridged', 'water', 'rails', 'paved', 'tracks_out', 'tracks_part', 'tracks')
+# paved: yards of cinders and paving, drawn as such; stood: buildings of today's map that a record gives no year of 1950 or before and that were there: way, year, and height_m where today's is not theirs)
+KEYS = ('buildings', 'buildings_out', 'replaced', 'later', 'seen', 'lots', 'works_out', 'redrawn', 'found_out', 'stand_ins_out', 'camps', 'glass', 'stood', 'streets_out', 'streets_part', 'streets', 'bridged', 'water', 'rails', 'paved', 'tracks_out', 'tracks_part', 'tracks')
 def load(root):
     out = {k: [] for k in KEYS}
     for f in FILES:

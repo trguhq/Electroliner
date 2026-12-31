@@ -1,11 +1,14 @@
-"""The city beyond the two bends of the 'L' (tools/view_ground.py has the ground): what is its own in the scene's build, and its table.
+"""The city beyond the line's reach (tools/view_ground.py has the ground): beyond the two bends of the 'L', and along the Ravenswood: what is its own in the scene's build, and its tables.
 
 What stands there is chosen by the scene builder as everything else is. At the end it is set apart: it belongs to no section of the line. A section's own mesh would have had to reach three
 kilometres from the track, and five of them would have held the lot, to be drawn whole wherever one of them came into the picture, miles before the bends and after. So it goes by the
 tiles of the wide ground, 400 m square, each with its own buildings, streets and trees; the simulator builds a tile's as the train comes near the bends and draws those that are in the picture
-(src/world.cpp, "the city beyond the bends"). src/gen/far_city.cpp is the table, the same for both lines, which run as one there. No garage or shed is in it: they stand under three metres
+(src/world.cpp, "the city beyond the bends"). src/gen/far_city.cpp is the table, the same for every line, which run as one there; the ground along the Ravenswood has another, src/gen/far_ravenswood.cpp, with what
+of it lies farther than 650 m from that line's own track (nearer it is in that line's scene). No garage or shed is in them: they stand under three metres
 high, and not one of them shows from the line. (What the table has as one, of four storeys and more, is a gas holder.) Nor any parking lot, for the same reason. The railroads are strips of cinders,
 with no track.
+
+At the edge of the ground a street is cut (at_limit, clip), and what would be left lying by itself is left out (stubs).
 
 Used by tools/build_scene.py; on its own it writes nothing.
 """
@@ -40,15 +43,62 @@ def _thin(p, tol, closed):
     d = p[-1] - p[0]; l = np.hypot(*d); h = np.abs((p[1:-1] - p[0]) @ np.array([-d[1], d[0]])) / l if l > 1e-6 else np.hypot(*(p[1:-1] - p[0]).T); k = int(h.argmax()) + 1
     return np.vstack([p[0], p[-1]]) if h[k - 1] <= tol else np.vstack([_thin(p[:k + 1], tol, False)[:-1], _thin(p[k:], tol, False)])
 
-def split(blds, roads, trees, in_ground, far, away, reach, was_road=()):
-    """the scene's lists less what is the city beyond the bends, and that: (blds, roads, trees), (blds, roads, trees). in_ground(points): do they lie in the tongues; far(c, rim): is a place there
-    farther off than anything stands elsewhere; away(points): metres from the line; reach: how far the scene's streets go elsewhere; was_road: ids of the points' arrays of the streets' pieces that
-    would not have been taken but for the tongues. (A street taken for one of the strips of the Loop, beyond the usual reach as well, stays with its section.)"""
+def clip(p, inside, step=2.0, least=3.0):
+    """the parts of a line that lie where inside(points) says yes, cut at the border itself (found by halving, to a centimetre); none shorter than `least`"""
+    p = np.asarray(p, float); seg = np.hypot(*np.diff(p, axis=0).T); at = np.r_[0, np.cumsum(seg)]
+    if at[-1] < least: return []
+    t = np.unique(np.concatenate([at, np.arange(0, at[-1], step)])); xy = lambda t_: np.column_stack([np.interp(t_, at, p[:, 0]), np.interp(t_, at, p[:, 1])]); ok = np.asarray(inside(xy(t)), bool); out = []; i = 0
+    if ok.all(): return [p]
+    def border(a, b):      # (a: a place inside, b: one outside)
+        for _ in range(9): m = (a + b) / 2; a, b = (m, b) if inside(xy(np.array([m])))[0] else (a, m)
+        return a
+    while i < len(t):
+        if not ok[i]: i += 1; continue
+        j = i
+        while j + 1 < len(t) and ok[j + 1]: j += 1
+        a = border(t[i], t[i - 1]) if i else t[0]; b = border(t[j], t[j + 1]) if j + 1 < len(t) else t[-1]
+        if b - a >= least: out.append(np.vstack([xy(np.array([a])), p[(at > a + 0.01) & (at < b - 0.01)], xy(np.array([b]))]))
+        i = j + 1
+    return out
+
+def _dense(p, step=5.0): p = np.asarray(p, float); return np.vstack([a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / step) + 1))[:-1, None] for a, b in zip(p[:-1], p[1:])] + [p[-1:]])
+def stubs(roads, others=(), near=15.0, least=300.0, say=print):
+    """the far ground's streets less the stray stubs: pieces, or groups of pieces that join, `least` metres long in all or shorter, that come within `near` metres of no other street. (Where a way of the map has only a node
+    or two in the ground, a length of it was left lying by itself: about 25 of them beyond the bends in 0.3.49.) others: the streets the scene has beside them."""
+    from scipy.spatial import cKDTree
+    R = [r for r in roads if r[1] <= 3]; O = [r for r in others if r[1] <= 3]
+    if not R: return list(roads)
+    Q = [_dense(r[4]) for r in R + O]; own = np.repeat(np.arange(len(Q)), [len(q) for q in Q]); T = cKDTree(np.vstack(Q)); up = list(range(len(Q)))
+    def root(i):
+        while up[i] != i: up[i] = up[up[i]]; i = up[i]
+        return i
+    for i in range(len(R)):
+        for k in {int(own[v]) for q in T.query_ball_point(Q[i], near) for v in q}: up[root(k)] = root(i)
+    long = {}; out = set()
+    for i, r in enumerate(R + O): g = root(i); long[g] = long.get(g, 0.0) + (float(np.hypot(*np.diff(np.asarray(r[4], float), axis=0).T).sum()) if i < len(R) else 1e9)
+    for i, r in enumerate(R):
+        if long[root(i)] < least: out.add(id(r))
+    n = [r for r in R if id(r) in out]; say('stray stubs of street in the far ground left out: %d pieces in %d groups, at %s' % (len(n), len({root(i) for i, r in enumerate(R) if id(r) in out}), '; '.join('%.0f %.0f' % tuple(np.asarray(r[4], float).mean(0)) for r in n[:40])))
+    return [r for r in roads if id(r) not in out]
+
+def at_limit(roads, taken, whole, ground, far, say=print):
+    """the scene's streets, and those of the far ground cut at its edge. taken: ids of the points' arrays of the pieces that would not have been taken but for the far ground; whole(points): the ground whose pieces stay whole if
+    their middle lies in it (beyond the bends); ground(points): all of it that has streets in this table; far(c): is a place farther from the line than the scene's streets go? A piece is as long as from one bend of the
+    street to the next, 120 m and more, and one that only began in the ground went on out of it, or lay outside it but for its end: until 0.3.50 these stayed with the scene, 32 stubs along the edges that joined nothing there."""
+    keep, out, n = [], [], 0; c = np.array([np.asarray(r[4], float).mean(0) for r in roads]).reshape(-1, 2); w, g = whole(c), ground(c)
+    for r, a, b, m in zip(roads, w, g, c):
+        if r[1] > 3 or not (id(r[4]) in taken or (a or b) and far(m)): keep.append(r); continue
+        if a: out.append(r); continue
+        if id(r[4]) in taken and not ground(_dense(r[4], 2.0)).any(): keep.append(r); continue
+        q = clip(r[4], ground); n += len(q) != 1 or len(q[0]) != len(r[4]) or not np.allclose(q[0], r[4]); out += [r[:4] + (p,) + tuple(r[5:]) for p in q]
+    say('streets of the far ground: %d pieces, %d of them cut at its edge' % (len(out), n)); return keep, out
+
+def split(blds, trees, in_ground, far):
+    """the scene's buildings and trees less those of the far ground, and those: (blds, trees), (blds, trees). in_ground(points): do they lie in it; far(c, rim): is a place there farther off than anything stands elsewhere"""
     c = np.array([np.asarray(b[7], float).mean(0) for b in blds]).reshape(-1, 2); ib = {int(i) for i in np.flatnonzero(in_ground(c)) if far(c[i], RIM)}
-    c = np.array([np.asarray(r[4], float).mean(0) for r in roads]).reshape(-1, 2); w = in_ground(c); d = away(c); ir = {i for i, r in enumerate(roads) if r[1] <= 3 and (id(r[4]) in was_road or w[i] and d[i] > reach + 100)}
     c = np.array([(t[1], t[2]) for t in trees], float).reshape(-1, 2); it = {int(i) for i in np.flatnonzero(in_ground(c)) if far(c[i], 0.0)}
     part = lambda L, k: ([v for i, v in enumerate(L) if i not in k], [v for i, v in enumerate(L) if i in k])
-    (b0, b1), (r0, r1), (t0, t1) = part(blds, ib), part(roads, ir), part(trees, it); return (b0, r0, t0), (b1, r1, t1)
+    (b0, b1), (t0, t1) = part(blds, ib), part(trees, it); return (b0, t0), (b1, t1)
 
 RAILROAD = 6                                                      # the kind of a strip that is a railroad's ground (src/far_city.h, FAR_RAILROAD)
 def rails(L, far):
@@ -71,19 +121,32 @@ def grid(root):
     """the wide grid's corner and step, as the route's table has them"""
     m = re.search(r'(-?\d+\.\d+), (-?\d+\.\d+), (\d+\.\d+), \d+, \d+, -?\d+\.\d+, grid', open(os.path.join(root, 'src/gen/route_howard_dempster.cpp')).read()); return tuple(float(v) for v in m.groups())
 
-def ground(root):
-    """the level of that ground where the route's wide grid has none of its own (data/far_ground.json: tools/far_ground.py)"""
-    f = os.path.join(root, 'data/far_ground.json'); return json.load(open(f)) if os.path.exists(f) else None
+def ground(root, which=''):
+    """the level of that ground where the route's wide grid has none of its own (data/far_ground.json, or data/far_ground_ravenswood.json: tools/far_ground.py)"""
+    f = os.path.join(root, 'data/far_ground%s.json' % ('_' + which if which else '')); return json.load(open(f)) if os.path.exists(f) else {}
 
 BENDS = dict(name='FAR_BENDS', by='tools/build_scene.py (tools/far_city.py)', what="The city beyond the two bends of the 'L' at North Avenue and at Halsted Street: buildings, streets and trees by the tiles of the wide ground.",
              seen=14050.0, about=2300.0, plain=True, sides=False)      # (seen from midway between the two bends; nothing of it held or drawn but while the train is within 2,300 m of there, s 11,160 to 16,570: from farther off the houses about the line hide it)
-def table(root, B, R, T, say=print, area=BENDS, G=None):
+RAVENSWOOD = dict(name='FAR_RAVENSWOOD', by='tools/build_scene.py (tools/far_city.py)', what="The city along the Ravenswood 'L', what of it lies farther than 650 m from that line's own track (nearer it is in that line's scene): buildings, streets and trees by the tiles of the wide ground.",
+                  seen=19000.0, about=5200.0, plain=True, sides=False, say="the city along the Ravenswood 'L', beyond 650 m of its track")      # (seen from the main line beside it and from the Ravenswood as far as Kimball Avenue; a train in the Loop or past Howard Street has none of it)
+def apart(items, of):
+    """(blds, roads, trees) in three, by where the middle of each lies: of(points) gives 0 beyond the bends, 1 in the Ravenswood's own scene (which has them itself: they go no further here), 2 the rest of the ground along it"""
+    mid = (lambda b: np.asarray(b[7], float).mean(0), lambda r: np.asarray(r[4], float).mean(0), lambda t: np.array(t[1:3], float)); out = ([], [], [])
+    for L, m in zip(items, mid):
+        k = of(np.array([m(v) for v in L]).reshape(-1, 2)) if len(L) else []
+        for n in range(3): out[n].append([v for v, q in zip(L, k) if q == n])
+    return out
+def tiles_over(root, inside, step=20.0, box=None):
+    """the tiles of the wide ground, (row, column), that touch the places where inside(points) says yes"""
+    gx, gz, st = grid(root); L = TILE * st; x0, z0, x1, z1 = box; p = np.stack(np.meshgrid(np.arange(x0, x1, step), np.arange(z0, z1, step)), -1).reshape(-1, 2); p = p[np.asarray(inside(p), bool)]
+    return {(int(j), int(i)) for i, j in zip(np.floor((p[:, 0] - gx) / L), np.floor((p[:, 1] - gz) / L))}
+def table(root, B, R, T, say=print, area=BENDS, G=None, tiles=()):
     """the text of one area's table (src/gen/far_city.cpp; tools/lakefront.py has the other). B: (section, type, levels, material, confidence, year, seed, outline, tags); R: (section, kind, flags, width, points[, a pair of
-    numbers more, or more, for a deck: src/far_city.h]); T: (section, x, z, size, seed). G: the ground (none given: data/far_ground.json)"""
+    numbers more, or more, for a deck: src/far_city.h]); T: (section, x, z, size, seed). G: the ground (none given: data/far_ground.json); tiles: tiles that are drawn for their ground alone, whether anything of the table stands on them or not"""
     gx, gz, gs = grid(root); side = gs * TILE; cell = lambda q: (int(math.floor((q[1] - gz) / side)), int(math.floor((q[0] - gx) / side)))
     def quarter(q): j, i = cell(q); return (1 if q[0] - gx - i * side >= side / 2 else 0) + (2 if q[1] - gz - j * side >= side / 2 else 0)
     b_ = [(cell(p.mean(0)), quarter(p.mean(0)), b, p) for b in B if b[1] != 5 or b[2] >= 4 for p in [_thin(np.asarray(b[7], float), 0.7, True)]]; b_.sort(key=lambda v: (v[0], v[1], tuple(v[3][0])))
-    r_ = [(cell(p.mean(0)), r, p) for r in R for p in [np.asarray(r[4], float) if len(r) > 5 and r[2] & 4 else _thin(np.asarray(r[4], float), 0.4, False)]]; r_.sort(key=lambda v: (v[0], v[1][1], tuple(v[2][0]))); t_ = sorted((cell((t[1], t[2])), t) for t in T); cells = sorted({v[0] for v in b_} | {v[0] for v in r_} | {v[0] for v in t_})
+    r_ = [(cell(p.mean(0)), r, p) for r in R for p in [np.asarray(r[4], float) if len(r) > 5 and r[2] & 4 else _thin(np.asarray(r[4], float), 0.4, False)]]; r_.sort(key=lambda v: (v[0], v[1][1], tuple(v[2][0]))); t_ = sorted((cell((t[1], t[2])), t) for t in T); cells = sorted({v[0] for v in b_} | {v[0] for v in r_} | {v[0] for v in t_} | set(tiles))
     out = ['// GENERATED by %s - do not edit.\n// %s\n' % (area['by'], area['what']) +
            '// Roads and footprints: (c) OpenStreetMap contributors, ODbL 1.0.\n// Years built and building classes: Cook County Assessor\'s Office open data.\n#include "../far_city.h"\n\nstatic const float bpts[] = {\n']
     n = 0; rec = []
@@ -98,10 +161,13 @@ def table(root, B, R, T, say=print, area=BENDS, G=None):
     for c in cells:
         q = [sum(1 for v in b_ if v[0] == c and v[1] == k) for k in range(4)]; r = sum(1 for v in r_ if v[0] == c); t = sum(1 for v in t_ if v[0] == c)
         out.append(' {%d,%d,%d,{%d,%d,%d,%d},%d,%d,%d,%d},\n' % (c[1], c[0], nb, *q, nr, r, nt, t)); nb += sum(q); nr += r; nt += t
-    G = G or ground(root); net = '{0, 0, 0, 0, 0, nullptr, nullptr, false}'; out.append(' {0,0,0,{0,0,0,0},0,0,0,0}};\n')
+    G = ground(root) if G is None else G; net = '{0, 0, 0, 0, 0, nullptr, nullptr, false}'; out.append(' {0,0,0,{0,0,0,0},0,0,0,0}};\n')
     if G:
-        out.append('static const short level[] = {' + ','.join('%d' % round(v * 10) for v in G['level']) + '};\n'); net = '{%.1f, %.1f, %.1f, %d, %d, level, %s, %s}' % (G['x0'], G['z0'], G['step'], G['nx'], G['nz'], 'cover' if 'cover' in G else 'nullptr', 'true' if G.get('over') else 'false')
+        town = ', town, %d' % len(G['town']) if 'town' in G else ''
+        out.append('static const short level[] = {' + ','.join('%d' % round(v * 10) for v in G['level']) + '};\n'); net = '{%.1f, %.1f, %.1f, %d, %d, level, %s, %s%s}' % (G['x0'], G['z0'], G['step'], G['nx'], G['nz'], 'cover' if 'cover' in G else 'nullptr', 'true' if G.get('over') else 'false', town)
         if 'cover' in G: out.append('static const unsigned char cover[] = {' + ','.join('%d' % v for v in G['cover']) + '};\n')
+        if town: out.append('static const float town[] = {' + ','.join('%.1f,%.1f' % tuple(q) for q in G['town']) + '};\n')
     if G and G.get('over'): out.append('const double FAR_EAST[3] = {%.1f, %.1f, %.1f};\n' % (G['x0'], G['z0'], G['z0'] + G['step'] * (G['nz'] - 1)))
+    if G and 'park' in G: out.append('const double FAR_PARK[4] = {%.1f, %.1f, %.1f, %.1f};\n' % tuple(G['park']))
     out.append('const FarCity %s = {%d, cells, blds, bpts, roads, rpts, trees, %s, %.1f, %.1f, %s, %s};\n' % (area['name'], len(cells), net, area['seen'], area['about'], 'true' if area['plain'] else 'false', 'true' if area['sides'] else 'false')); say(area.get('say', 'the city beyond the bends') + ': %d buildings, %d pieces of street (%.1f km), %d trees, in %d tiles of 400 m' % (len(b_), len(r_), sum(np.hypot(*np.diff(p, axis=0).T).sum() for _, _, p in r_) / 1000, len(t_), len(cells)))
     return ''.join(out)

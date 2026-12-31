@@ -1283,6 +1283,7 @@ static void water_setup() {
         for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep); j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 1; j++)
             for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep); i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 1; i++)
                 if (grid_stored(rd, i, j) && water_holds(B, rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) hs.push((float)(grid_at(rd, i, j) * 0.1 + rd.gbase));
+        bool out = !hs.n; for (int k = 0; k < A.n && out; k++) { double y; out = !grid_stored(rd, (int)m_floor((q[k * 2] - rd.gx0) / rd.gstep), (int)m_floor((q[k * 2 + 1] - rd.gz0) / rd.gstep)) && far_ground_at(q[k * 2], q[k * 2 + 1], y); }
         if (!hs.n) for (int k = 0; k < A.n; k++) hs.push((float)grid_height(rd, q[k * 2], q[k * 2 + 1]));
         for (int gap = hs.n / 2; gap > 0; gap /= 2) for (int i = gap; i < hs.n; i++) { const float t = hs[i]; int j = i; for (; j >= gap && hs[j - gap] > t; j -= gap) hs[j] = hs[j - gap]; hs[j] = t; }
         B.low = hs[0]; const float level = hs.n >= 10 ? hs[(hs.n - 1) / 10] : hs[0];
@@ -1294,7 +1295,8 @@ static void water_setup() {
             for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep) - 4; j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 5; j++)
                 for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep) - 4; i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 5; i++)
                     if (grid_stored(rd, i, j) && grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL) open++;
-        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3;
+        // (out: all of it lies on the ground of the city beyond the line's reach (far_city.h), whose net is far too wide to have a river in it: the North Branch, one water with the lake)
+        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3 || out;
         B.surface = B.lake ? (float)(LAKE_SURFACE + 0.08) : level;
         B.falls = !B.lake && B.low < level - 1.0;
         B.ref = m_max(B.surface, level);
@@ -10086,7 +10088,7 @@ static void build_tile(World& w, int ti, int tj) {
 const double FAR_PLAIN = 1200.0;
 const int FAR_STEPS = 5;
 struct FarWork { int cell, step; bool on; MeshBuilder mb; }; static FarWork FARW;
-static int far_city_at(int ti, int tj) { for (int k = 0; k < NFAR_CITY; k++) if (const FarCity* c = FAR_CITY[k]) for (int i = 0; i < c->ncells; i++) if (c->cells[i].ti == ti && c->cells[i].tj == tj) return k; return -1; }      // whose tile it is (-1: none's)
+static int far_city_at(int ti, int tj) { int on = 0; for (int k = 0; k < NFAR_CITY; k++) if (const FarCity* c = FAR_CITY[k]) for (int i = 0; i < c->ncells; i++) if (c->cells[i].ti == ti && c->cells[i].tj == tj) { on |= 1 << k; break; } return on; }      // which areas have the tile, a bit each (0: none)
 static int far_first(const FarCell& C, int quarter) { int b = C.bld; for (int k = 0; k < quarter; k++) b += C.nb[k]; return b; }
 // its streets, for a store's front to be laid on (building_faces_street)
 static void far_segs(const FarCity& F, const FarCell& C) {
@@ -10406,25 +10408,26 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     if (maxBuilds && !piece && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
     // distant ground: tiles within reach of the track and within sight of the train
     const V3 here = w.roam ? w.roamAt : route_frame(*w.route, s).p;
-    double size = TILE_CELLS * w.route->gstep; double farWant[NFAR_CITY], farHold[NFAR_CITY]; for (int k = 0; k < NFAR_CITY; k++) { farWant[k] = FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 0) : -1e9; farHold[k] = m_min(FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 200) : -1e9, Q.farRadius); }
+    double size = TILE_CELLS * w.route->gstep; double farWant[1 << NFAR_CITY], farHold[1 << NFAR_CITY]; farWant[0] = farHold[0] = -1e9;      // (by the areas that have a tile: as far as any of them asks for it)
+    for (int k = 0; k < NFAR_CITY; k++) { const double a = FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 0) : -1e9, h = m_min(FAR_CITY[k] ? far_reach(w, *FAR_CITY[k], here, 200) : -1e9, Q.farRadius); for (int m = 0; m < 1 << k; m++) { farWant[m | 1 << k] = m_max(farWant[m], a); farHold[m | 1 << k] = m_max(farHold[m], h); } }
     const bool busy = !w.roam && maxBuilds && builds;         // (in a run, a frame that has built a section builds no tile as well: 0.2.94. For the free camera it does, and the nearest tile first)
     builds = 0; const bool choose = w.roam && maxBuilds && !piece; int ci = -1, cj = 0; double cd = 1e30;
     // How far a tile is from the track, measured once, as that does not change: whether it is drawn at all, and on what account (Tile::reach)
     auto measure = [&](Tile& t, int ti, int tj, double cx, double cz) {
         double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
         const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-        const int fc = far_city_at(ti, tj); t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : fc < 0 ? 2 : 3 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
+        const int fc = far_city_at(ti, tj); t.reach = (signed char)(dt <= Q.farReach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
     };
     for (int tj = 0; tj < w.ntz; tj++)
         for (int ti = 0; ti < w.ntx; ti++) {
             Tile& t = w.tiles[tj * w.ntx + ti];
             double cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2;
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
-            if (t.loaded && d > (t.reach >= 3 ? farHold[t.reach - 3] : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
+            if (t.loaded && d > (t.reach >= 3 ? farHold[t.reach - 2] : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
             if (t.loaded || d > Q.farRadius) continue;
-            if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 3])) continue;
+            if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 2])) continue;
             if (busy || (maxBuilds && builds >= maxBuilds)) { left[1]++; continue; }
-            if (!t.reach) { measure(t, ti, tj, cx, cz); if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 3])) continue; }
+            if (!t.reach) { measure(t, ti, tj, cx, cz); if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 2])) continue; }
             if (choose) { left[1]++; if (d < cd) { cd = d; ci = ti; cj = tj; } continue; }
             WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; build_tile(w, ti, tj); builds++;
         }

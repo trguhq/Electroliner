@@ -23,7 +23,7 @@ const V3 UP = {0, 1, 0};
 V3 C0;                          // the park's middle on its ground (the record's point; for the tower by itself, where that would lie)
 V3 C, E, S;                     // the frame in use: its origin on the ground, its own east and south
 int LV = 1;                     // the form being built: 0 far, 1 near, 2 the finest
-const double FY = -0.75;        // how far down the ground's edges go: just under the wide plain about the park, 0.7 m below it (whatever hangs lower would show: this layer is drawn over that one)
+const double FY = -0.75;        // how far down the ground's edges go: just under the ground laid about the park, 0.7 m below it (data/far_ground_ravenswood.json), and the great plain beyond, as low
 bool FAR_() { return LV == 0; }
 bool FINE() { return LV == 2; }
 #define CALLED __attribute__((noinline))      // (the little builders below stand in some thousand places; written out at each they made this file's code a quarter larger)
@@ -215,7 +215,7 @@ void path(MeshBuilder& mb, const P2* q, int n, double w, Col col, int k) {
 const P2 BANK_E[] = {{-853, 113}, {-838, 220}, {-823, 309}, {-808, 400}, {-795, 485}, {-781, 540}, {-767, 575}, {-750, 610}, {-723, 660}, {-694, 710}, {-662, 760}, {-636, 805}, {-603, 845}, {-575, 875}, {-545, 898.5}, {-541, 922}, {-498, 957}, {-463, 984}, {-440, 1020}};
 const P2 BANK_W[] = {{-900, 113}, {-880, 220}, {-868, 309}, {-853, 400}, {-842, 485}, {-830, 545}, {-815, 585}, {-795, 625}, {-770, 665}, {-737, 712}, {-705, 762}, {-683, 812}, {-655, 853}, {-634, 878}, {-606, 898.5}, {-600, 922}, {-560, 962}, {-516, 996}, {-482, 1034}};
 const int NBANK = 15, NRIVER = 19;                                // (the last four: past Belmont Avenue, for the bridge's sake)
-const double WATER_Y = -2.3;                                     // the river below the park's ground [the lidar's 177 to 178 m against 180]
+const double PARK_GROUND = 180.1, WATER_Y = LAKE_SURFACE + 0.18 - PARK_GROUND, BANK = 6.5;      // the park's own ground (data/landmark_ground.csv: it keeps to it); the river below that: a hand's breadth over the river as it runs through the land about the park (src/world.cpp, water_setup: one water with the lake), whose surface goes on beneath; how far out the bank's foot lies
 double west_of(double z) { return -240 + 0.0235 * (z - 89); }    // the park's edge on Western Avenue, whose line runs a little west of north [the photograph]
 const P2 MIDWAY[] = {{-719, 594}, {-690, 596}, {-620, 596}, {-560, 593}, {-500, 593}, {-440, 588}, {-380, 586}, {-318, 590}};
 const P2 ROAD_E[] = {{-298, 652}, {-298, 700}, {-296, 740}, {-298, 764}, {-306, 775}, {-330, 777}, {-360, 775}, {-380, 766}};      // down past the lagoon and along the castle's front
@@ -239,15 +239,16 @@ void ground(MeshBuilder& mb) {
             face(mb, p, q, r, s, scale(GRASS, 0.98 + 0.04 * hash2(i * 7 + 1, k)), UP);
         }
     }
-    // the bank down to the water, the water, the far bank and a strip of the ground beyond it
+    // the bank down to the water, the water, the far bank and a strip of the ground beyond it, whose outer edge goes on straight down: the ground about the park, which its foot rests on elsewhere, slopes to the water there, as wide as its mesh
+    auto deep = [&](P2 p, P2 q, V3 out) { face(mb, G(p.x, p.z, FY), G(q.x, q.z, FY), G(q.x, q.z, WATER_Y), G(p.x, p.z, WATER_Y), scale(GRASS, 0.90), out); };
     for (int i = 0; i + 1 < NRIVER; i++) {
         const P2 a = BANK_E[i], b = BANK_E[i + 1], c = BANK_W[i], d = BANK_W[i + 1]; const Col bk = K(0.31, 0.33, 0.20); const bool past = i + 1 >= NBANK;
-        auto in = [&](P2 p, P2 q) { const double dx = q.x - p.x, dz = q.z - p.z, l = m_sqrt(dx * dx + dz * dz); return G(p.x + dx / l * 4.5, p.z + dz / l * 4.5, WATER_Y); };      // (the foot of the bank, 4.5 m out toward the other)
+        auto in = [&](P2 p, P2 q) { const double dx = q.x - p.x, dz = q.z - p.z, l = m_sqrt(dx * dx + dz * dz); return G(p.x + dx / l * BANK, p.z + dz / l * BANK, WATER_Y); };      // (the foot of the bank)
         const V3 a1 = in(a, c), b1 = in(b, d), c1 = in(c, a), d1 = in(d, b);
         face(mb, G(a.x, a.z), G(b.x, b.z), b1, a1, bk, UP + V3{-0.4, 0, 0}); face(mb, a1, b1, d1, c1, WATER, UP);
         face(mb, c1, d1, G(d.x, d.z), G(c.x, c.z), bk, UP + V3{0.4, 0, 0}); if (i == NBANK - 1) continue;      // (the street takes it across there)
-        face(mb, G(c.x, c.z), G(d.x, d.z), G(d.x - 9, d.z), G(c.x - 9, c.z), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z), G(d.x - 9, d.z), G(d.x - 12.5, d.z, FY), G(c.x - 12.5, c.z, FY), scale(GRASS, 0.96), UP);
-        if (past) { face(mb, G(a.x, a.z), G(b.x, b.z), G(b.x + 9, b.z), G(a.x + 9, a.z), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z), G(b.x + 9, b.z), G(b.x + 12.5, b.z, FY), G(a.x + 12.5, a.z, FY), scale(GRASS, 0.96), UP); }
+        face(mb, G(c.x, c.z), G(d.x, d.z), G(d.x - 9, d.z), G(c.x - 9, c.z), scale(GRASS, 0.98), UP); face(mb, G(c.x - 9, c.z), G(d.x - 9, d.z), G(d.x - 12.5, d.z, FY), G(c.x - 12.5, c.z, FY), scale(GRASS, 0.96), UP); deep({c.x - 12.5, c.z}, {d.x - 12.5, d.z}, V3{-1, 0, 0});
+        if (past) { face(mb, G(a.x, a.z), G(b.x, b.z), G(b.x + 9, b.z), G(a.x + 9, a.z), scale(GRASS, 0.98), UP); face(mb, G(a.x + 9, a.z), G(b.x + 9, b.z), G(b.x + 12.5, b.z, FY), G(a.x + 12.5, a.z, FY), scale(GRASS, 0.96), UP); deep({a.x + 12.5, a.z}, {b.x + 12.5, b.z}, V3{1, 0, 0}); }
     }
     // the streets about it, as far as the park lies along them: Western Avenue, 100 feet from line to line, with its car tracks; Belmont Avenue, 70
     const Col WALK = K(0.60, 0.59, 0.55), CURB = K(0.55, 0.54, 0.50); const double RY = -0.12, zb = z1 + 21.5, zn = z0 - 21.5;
@@ -266,10 +267,11 @@ void ground(MeshBuilder& mb) {
         face(mb, B(0, 18, 0), B(1, 18, 0), B(1, 21.5, 0), B(0, 21.5, 0), WALK, UP); face(mb, B(0, 18, 0), B(1, 18, 0), B(1, 18, RY), B(0, 18, RY), CURB, V3{0, 0, -1});
         if (south) face(mb, B(0, 21.5, 0), B(1, 21.5, 0), B(1, 24.5, FY), B(0, 24.5, FY), scale(GRASS, 0.96), UP); if (north) face(mb, B(0, 0, 0), B(1, 0, 0), B(1, -3, FY), B(0, -3, FY), scale(GRASS, 0.96), UP);
         for (int e = 0; e < 2; e++) for (int k = 0; k < 2; k++) { const double o = k ? 18 : 0, d = !e && west ? FY : RY; face(mb, B(e, o, 0), B(e, o + 3.5, 0), B(e, o + 3.5, d), B(e, o, d), CURB, V3{e ? 1.0 : -1.0, 0, 0}); } if (west) face(mb, B(0, 3.5, RY), B(0, 18, RY), B(0, 18, FY), B(0, 3.5, FY), DIRT, V3{-1, 0, 0}); };
-    across(z1, -536.6, west_of(z1), 0.0235, false, true, false); across(z1, -690, -607.4, 0, true, true, true); across(zn, -935, west_of(zn), 0.0235, true, false, true);      // (Belmont from the bridge to Western Avenue, and on past the bridge; Addison, which takes the river in its stride)
+    across(z1, -536.6, west_of(z1), 0.0235, false, true, false); across(z1, -690, -607.4, 0, true, true, true); { const double w = BANK_W[0].x, e = BANK_E[0].x; across(zn, -935, w, 0, true, false, true); across(zn, w, e, 0, false, false, false); across(zn, e, west_of(zn), 0.0235, true, false, false); for (int k = 0; k < 2; k++) { const double z = k ? z0 : zn; face(mb, G(w, z, 0), G(e, z, 0), G(e, z, -1.0), G(w, z, -1.0), STONE, V3{0, 0, k ? 1.0 : -1.0}); face(mb, G(k ? w : e, zn, 0), G(k ? w : e, z0, 0), G(k ? w : e, z0, WATER_Y), G(k ? w : e, zn, WATER_Y), STONE, V3{k ? 1.0 : -1.0, 0, 0}); }
+      face(mb, G(w, zn, -1.0), G(e, zn, -1.0), G(e, z0, -1.0), G(w, z0, -1.0), scale(STONE, 0.6), UP * -1.0); deep({w - 28, zn - 3}, {w, zn - 3}, V3{0, 0, -1}); deep({e, zn - 3}, {e + 28, zn - 3}, V3{0, 0, -1}); }      // (Belmont from the bridge to Western Avenue, and on past the bridge; Addison, which takes the river on a plain concrete span [ASSUMED])
     bridge(mb);
-    { const Col bk = K(0.31, 0.33, 0.20); const P2 a = BANK_W[0], b = BANK_E[0], c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];      // the river's two ends
-      face(mb, G(a.x - 9, a.z, 0), G(b.x, b.z, 0), G(b.x, b.z, WATER_Y), G(a.x - 9, a.z, WATER_Y), bk, V3{0, 0, 1}); face(mb, G(c.x, c.z, FY), G(d.x, d.z, FY), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
+    { const Col bk = K(0.31, 0.33, 0.20); const P2 c = BANK_W[NRIVER - 1], d = BANK_E[NRIVER - 1];      // the river's end; to the north it comes from under Addison Street, out of the land there (data/ravenswood_city_1950.json)
+      face(mb, G(c.x, c.z, FY), G(d.x, d.z, FY), G(d.x, d.z, WATER_Y), G(c.x, c.z, WATER_Y), bk, V3{0, 0, -1}); }
     // the lots: cars stood on cinders and asphalt
     const P2 lotS[] = {{-290, 684}, {-236, 662}, {-236, 894}, {-300, 894}, {-300, 830}}, lotT[] = {{-404, 838}, {-300, 832}, {-300, 894}, {-404, 894}};
     const P2 yard[] = {{-716, 640}, {-668, 640}, {-640, 684}, {-640, 735}, {-660, 742}, {-694, 682}}, court[] = {{-475, 655}, {-434, 655}, {-434, 676}, {-475, 676}}, lane[] = {{-727, 588}, {-560, 586}, {-560, 604}, {-727, 605}};
@@ -288,19 +290,6 @@ void ground(MeshBuilder& mb) {
     take(-330, -224, 575, 672); take(-404, -224, 838, 898); take(-300, -224, 662, 898); take(-478, -324, 446, 530); take(-630, -530, 113, 424); take(-528, -224, 113, 345); take(-642, -590, 784, 832);      // (the last: open ground between the Bobs and the river road, on the photograph)
 }
 
-// The plain about the park. No ground is mapped so far from the line, and the wide plain is drawn only from 120 m off (the far layer's near limit, src/sim.cpp): so that nobody beside the park looks into nothing, a belt of the same
-// plain goes round it, at its level. It is drawn only to an eye over the park or over the belt, and low enough for that (riverview_moving_at): that layer has less haze than this one, and from two kilometres off the belt lay on the plain
-// as a pale patch
-void belt(MeshBuilder& mb) {
-    const Col land = fields_far(); const double z0 = BANK_E[0].z, z1 = BANK_E[NBANK - 1].z, zb = z1 + 21.5, zn = z0 - 21.5, Y = -0.70, R = 130, zs = BANK_W[NRIVER - 1].z, ze = BANK_E[NRIVER - 1].z, xo = west_of(zn) + 30;
-    auto flat = [&](double ax, double az, double bx, double bz, double cx, double cz, double dx, double dz) { face(mb, G(ax, az, Y), G(bx, bz, Y), G(cx, cz, Y), G(dx, dz, Y), land, UP); };
-    const double xl = BANK_W[0].x - 9; flat(xl - R, zn - R, xo + R, zn - R, xo + R, zn, xl - R, zn); flat(xl - R, zn, xl, zn, xl, z0, xl - R, z0);      // north of it
-    flat(xo, zn, xo + R, zn, west_of(zb) + 30 + R, zb, west_of(zb) + 30, zb);      // east
-    for (int i = 0; i + 1 < NRIVER; i++) { const P2 a = BANK_W[i], b = BANK_W[i + 1]; flat(a.x - 9 - R, a.z, a.x - 9, a.z, b.x - 9, b.z, b.x - 9 - R, b.z); }      // west, beyond the river
-    const double xe = west_of(zb) + 30 + R; flat(-532, zb, xe, zb, xe, BANK_E[NBANK].z, BANK_E[NBANK].x + 9, BANK_E[NBANK].z);      // south of Belmont Avenue
-    for (int i = NBANK; i + 1 < NRIVER; i++) { const P2 a = BANK_E[i], b = BANK_E[i + 1]; flat(a.x + 9, a.z, xe, a.z, xe, b.z, b.x + 9, b.z); }
-    const double xw = BANK_W[NRIVER - 1].x - 9 - R; flat(xw, zs, BANK_W[NRIVER - 1].x, zs, BANK_E[NRIVER - 1].x, ze, xw, zs + R); flat(BANK_E[NRIVER - 1].x, ze, xe, ze, xe, zs + R, xw, zs + R);
-}
 // Belmont Avenue's bridge over the river: a low lift bridge, a truss on either side of the roadway, the keeper's house at its west end
 // [its place and width from the photograph of 1938-39; its make ASSUMED: the city's bridges of that time]
 void bridge(MeshBuilder& mb) {
@@ -1394,7 +1383,7 @@ int chutes_at(int day, double clock, V3 eye, SkyPart* out) {
 // ---- The carousel and the wheels ----
 // The carousel: a ride of two minutes and twenty-five seconds [the National Register's papers], eleven turns, so under five a minute at its fastest [others of its maker's run at three to five]; its horses rise and fall five times in a
 // turn [ASSUMED], eight groups of them one after another. The wheels: twelve stops to fill their twelve cars, then seven turns, under six a minute [a wheel of the time was not to turn faster than 6.75]; the second half a round behind the first.
-enum { DECK, DECK_FAR, JUMP, RIMS = JUMP + 8, RIMS_FAR, CARS = RIMS_FAR + 2, BELT = CARS + 4, PARK_MESHES };
+enum { DECK, DECK_FAR, JUMP, RIMS = JUMP + 8, RIMS_FAR, CARS = RIMS_FAR + 2, PARK_MESHES = CARS + 4 };
 double wheel_turns(double t) { if (t < 0) return 0; if (t < 90) { const double k = m_floor(t / 7.5); return (k + eased((t - k * 7.5 - 4.5) / 3)) / 12; } return 1 + 7 * run_up(t - 90, 80, 6); }
 int rides_at(int day, double clock, V3 eye, SkyPart* out) {
     const double turns = 11 * run_up(into_round(day, clock, 40, 210), 145, 9); int n = 0; frame(-667, 684, 31 + 360 * (turns - m_floor(turns)));
@@ -1403,7 +1392,6 @@ int rides_at(int day, double clock, V3 eye, SkyPart* out) {
     for (int w = 0; w < 2; w++) { wheel_frame(w); const V3 hub = C + UP * WHEEL_HUB; const double a = 2 * PI * wheel_turns(into_round(day, clock, 10 + 85 * w, 170)); const V3 x = E * m_cos(a) + UP * m_sin(a), y = UP * m_cos(a) - E * m_sin(a);
         if (length(hub - eye) > 260) { n = put(out, n, RIMS_FAR + w, 6.0, hub, x, y, S); continue; }
         n = put(out, n, RIMS, 6.0, hub, x, y, S); for (int k = 0; k < 12; k++) { const double b = 2 * PI * k / 12; n = put(out, n, CARS + w * 2 + (k % 2 ? 0 : 1), 0.8, hub + x * (WHEEL_R * m_cos(b)) + y * (WHEEL_R * m_sin(b)), E, UP, S); } }
-    if (eye.y < 130 && eye.x > -545 && eye.x < 430 && eye.z > -690 && eye.z < 520) n = put(out, n, BELT, 100, V3{0, 0, 0}, V3{1, 0, 0}, UP, V3{0, 0, 1});      // (what is under an eye beside the park: belt)
     return n;
 }
 }
@@ -1428,7 +1416,7 @@ void riverview_moving_build(int kind, Mesh* out) {
     for (int k = 0; k < riverview_moving(kind); k++) { MeshBuilder mb; LV = t ? (k == TENT_FAR || k == DOME_FAR ? 1 : 2) : k == DECK_FAR || k == RIMS_FAR || k == RIMS_FAR + 1 ? 1 : 2;
         if (t) { if (k <= DOME_FAR) canopy(mb, k == DOME || k == DOME_FAR); else if (k == SEAT) chute_seat(mb); else if (k == CABLE) stick(mb, P(0, 0, 0), P(0, 0, 1), 0.035, IRON);
             else { drum(mb, 0, 0, 0.17, 0.05, 0, 0.5, 5, IRON); for (int e = 0; e < 5; e++) { const double a = 2 * PI * e / 5; const V3 q = P(3.35 * m_cos(a), 3.35 * m_sin(a), -1.7); strip(mb, P(0, 0, 0.1), q, 0.05, UP, IRON); bulb(mb, q, 0.15, IRON); } } }
-        else if (k == BELT) { belt(mb); snow_marks(mb); } else if (k == DECK || k == DECK_FAR) machine_deck(mb); else if (k >= JUMP && k < JUMP + 8) jumpers(mb, k - JUMP);
+        else if (k == DECK || k == DECK_FAR) machine_deck(mb); else if (k >= JUMP && k < JUMP + 8) jumpers(mb, k - JUMP);
         else if (k >= CARS) wheel_car(mb, 0, 0, WHEEL_CARS[k - CARS], WHEEL_COL); else { wheel_rim(mb, WHEEL_R, 0, 12, WHEEL_COL); if (k != RIMS) for (int q = 0; q < 12; q++) wheel_car(mb, WHEEL_R * m_cos(PI / 6 * q), WHEEL_R * m_sin(PI / 6 * q), WHEEL_CARS[(k - RIMS_FAR) * 2 + (q % 2 ? 0 : 1)], WHEEL_COL); }
         out[k] = mb.finish(); }
 }

@@ -1,0 +1,1604 @@
+{
+"note": "The city along the CTA's Ravenswood 'L' from Clark junction to Kimball Avenue (tools/view_ground.py; docs/DATA.md, \"The city along the Ravenswood\"; 31 December 2026): what the photograph of 1938-39 has and today's map has not, and what the map has and was not there. In the form of data/l_buildings_1950.json and read with it by tools/districts_1950.py; numbers from 6001. Only what is large was looked at one by one, 1,500 m2 of ground and more or six storeys and more: everything else is by the records, by the reading of the photograph (tools/photo_survey.py) and by its stand-ins (tools/build_photo_blocks.py ravenswood). Outlines read off the photograph to about 2 m; heights by their shadows, to a storey. That each still stood in June 1950 is ASSUMED. rails: railroads whose ground alone is drawn, for the main line's trains. later: outlines of today's map with no year on any record that the photograph has not. stood: those that it has, though no record says so, with height_m where today's is not theirs. water: the river between its banks of 1938. lots: open ground.",
+"where": "along the Ravenswood 'L'",
+"water": [
+{
+"what": "the North Branch of the Chicago River, straightened, from the mouth of the North Shore Channel past Ravenswood Manor and the later Horner Park, and through Riverview Park to below Belmont Avenue (there by the banks of src/riverview.cpp)",
+"poly": [
+[
+41.973729,
+-87.703888
+],
+[
+41.973557,
+-87.703775
+],
+[
+41.973284,
+-87.703646
+],
+[
+41.972823,
+-87.703552
+],
+[
+41.972561,
+-87.703481
+],
+[
+41.971458,
+-87.703011
+],
+[
+41.971374,
+-87.702973
+],
+[
+41.970887,
+-87.702686
+],
+[
+41.970405,
+-87.702388
+],
+[
+41.969955,
+-87.702006
+],
+[
+41.96959,
+-87.70165
+],
+[
+41.969367,
+-87.701447
+],
+[
+41.968751,
+-87.700966
+],
+[
+41.968408,
+-87.700592
+],
+[
+41.967792,
+-87.699882
+],
+[
+41.967012,
+-87.699054
+],
+[
+41.966788,
+-87.69885
+],
+[
+41.966383,
+-87.698569
+],
+[
+41.966157,
+-87.698369
+],
+[
+41.965517,
+-87.6977
+],
+[
+41.965012,
+-87.697197
+],
+[
+41.964517,
+-87.69668
+],
+[
+41.964001,
+-87.696191
+],
+[
+41.963415,
+-87.695604
+],
+[
+41.963168,
+-87.695424
+],
+[
+41.962822,
+-87.695242
+],
+[
+41.962735,
+-87.695201
+],
+[
+41.962386,
+-87.695076
+],
+[
+41.961966,
+-87.694876
+],
+[
+41.961453,
+-87.694609
+],
+[
+41.961362,
+-87.694591
+],
+[
+41.961275,
+-87.694518
+],
+[
+41.960376,
+-87.694516
+],
+[
+41.959843,
+-87.694483
+],
+[
+41.95931,
+-87.694411
+],
+[
+41.958147,
+-87.694184
+],
+[
+41.957508,
+-87.694124
+],
+[
+41.956783,
+-87.694121
+],
+[
+41.956511,
+-87.694142
+],
+[
+41.95615,
+-87.694195
+],
+[
+41.95597,
+-87.694207
+],
+[
+41.955339,
+-87.694178
+],
+[
+41.954792,
+-87.694186
+],
+[
+41.954157,
+-87.694272
+],
+[
+41.953866,
+-87.694272
+],
+[
+41.953769,
+-87.694293
+],
+[
+41.953591,
+-87.694421
+],
+[
+41.952888,
+-87.695017
+],
+[
+41.95258,
+-87.695247
+],
+[
+41.952254,
+-87.695429
+],
+[
+41.951772,
+-87.695725
+],
+[
+41.95136,
+-87.695945
+],
+[
+41.950701,
+-87.696351
+],
+[
+41.950307,
+-87.696567
+],
+[
+41.950147,
+-87.696589
+],
+[
+41.949898,
+-87.696564
+],
+[
+41.949284,
+-87.696529
+],
+[
+41.948311,
+-87.696318
+],
+[
+41.947689,
+-87.696201
+],
+[
+41.947158,
+-87.69608
+],
+[
+41.946615,
+-87.695868
+],
+[
+41.945652,
+-87.695687
+],
+[
+41.94485,
+-87.695506
+],
+[
+41.944031,
+-87.695325
+],
+[
+41.943266,
+-87.695168
+],
+[
+41.942771,
+-87.694999
+],
+[
+41.942456,
+-87.69483
+],
+[
+41.94214,
+-87.694625
+],
+[
+41.94169,
+-87.694299
+],
+[
+41.94124,
+-87.693948
+],
+[
+41.94079,
+-87.693562
+],
+[
+41.940385,
+-87.693248
+],
+[
+41.940025,
+-87.69285
+],
+[
+41.939755,
+-87.692512
+],
+[
+41.939543,
+-87.69215
+],
+[
+41.939332,
+-87.692101
+],
+[
+41.939016,
+-87.691582
+],
+[
+41.938773,
+-87.691159
+],
+[
+41.938449,
+-87.690882
+],
+[
+41.938323,
+-87.691389
+],
+[
+41.938665,
+-87.691799
+],
+[
+41.938971,
+-87.692331
+],
+[
+41.939332,
+-87.692814
+],
+[
+41.939543,
+-87.692886
+],
+[
+41.939728,
+-87.693224
+],
+[
+41.939953,
+-87.693478
+],
+[
+41.940322,
+-87.693816
+],
+[
+41.940772,
+-87.694081
+],
+[
+41.941222,
+-87.694468
+],
+[
+41.941645,
+-87.694866
+],
+[
+41.942005,
+-87.695168
+],
+[
+41.942366,
+-87.695409
+],
+[
+41.942726,
+-87.695591
+],
+[
+41.943266,
+-87.695735
+],
+[
+41.944031,
+-87.695868
+],
+[
+41.94485,
+-87.696049
+],
+[
+41.945652,
+-87.696194
+],
+[
+41.946615,
+-87.696436
+],
+[
+41.947099,
+-87.696522
+],
+[
+41.947633,
+-87.696647
+],
+[
+41.948348,
+-87.696784
+],
+[
+41.949335,
+-87.696993
+],
+[
+41.950186,
+-87.697063
+],
+[
+41.950387,
+-87.69703
+],
+[
+41.950834,
+-87.696791
+],
+[
+41.951486,
+-87.696391
+],
+[
+41.95191,
+-87.69617
+],
+[
+41.952739,
+-87.695646
+],
+[
+41.953134,
+-87.695333
+],
+[
+41.953866,
+-87.694723
+],
+[
+41.953942,
+-87.694706
+],
+[
+41.954193,
+-87.694694
+],
+[
+41.954811,
+-87.694582
+],
+[
+41.955436,
+-87.694573
+],
+[
+41.956066,
+-87.694595
+],
+[
+41.956604,
+-87.694561
+],
+[
+41.9575,
+-87.694553
+],
+[
+41.95812,
+-87.694606
+],
+[
+41.959006,
+-87.694766
+],
+[
+41.959819,
+-87.694868
+],
+[
+41.960364,
+-87.694906
+],
+[
+41.961267,
+-87.694935
+],
+[
+41.961289,
+-87.695014
+],
+[
+41.961371,
+-87.695028
+],
+[
+41.962298,
+-87.69546
+],
+[
+41.962725,
+-87.695618
+],
+[
+41.963042,
+-87.695777
+],
+[
+41.963264,
+-87.695936
+],
+[
+41.964192,
+-87.696849
+],
+[
+41.964767,
+-87.697436
+],
+[
+41.965355,
+-87.697997
+],
+[
+41.965565,
+-87.698224
+],
+[
+41.9659,
+-87.698629
+],
+[
+41.966112,
+-87.698855
+],
+[
+41.966263,
+-87.698988
+],
+[
+41.966583,
+-87.699218
+],
+[
+41.966805,
+-87.699427
+],
+[
+41.967927,
+-87.700627
+],
+[
+41.968549,
+-87.701346
+],
+[
+41.969734,
+-87.70225
+],
+[
+41.970278,
+-87.702694
+],
+[
+41.971269,
+-87.70332
+],
+[
+41.972471,
+-87.703874
+],
+[
+41.973158,
+-87.704144
+],
+[
+41.973398,
+-87.704273
+],
+[
+41.973553,
+-87.704377
+]
+]
+},
+{
+"what": "the North Branch above that, from Central Park Avenue round Von Steuben High School to the mouth of the channel",
+"poly": [
+[
+41.974129,
+-87.720516
+],
+[
+41.974095,
+-87.720142
+],
+[
+41.973789,
+-87.719379
+],
+[
+41.973226,
+-87.718139
+],
+[
+41.972886,
+-87.71742
+],
+[
+41.972622,
+-87.716924
+],
+[
+41.9725,
+-87.716746
+],
+[
+41.972301,
+-87.716495
+],
+[
+41.972189,
+-87.716308
+],
+[
+41.972099,
+-87.716107
+],
+[
+41.972064,
+-87.716002
+],
+[
+41.972037,
+-87.715896
+],
+[
+41.972023,
+-87.715671
+],
+[
+41.972037,
+-87.715327
+],
+[
+41.97205,
+-87.714374
+],
+[
+41.972074,
+-87.713783
+],
+[
+41.972089,
+-87.713668
+],
+[
+41.972252,
+-87.712873
+],
+[
+41.972582,
+-87.712181
+],
+[
+41.972648,
+-87.712106
+],
+[
+41.973249,
+-87.7116
+],
+[
+41.973672,
+-87.711378
+],
+[
+41.973756,
+-87.711323
+],
+[
+41.973833,
+-87.711254
+],
+[
+41.974043,
+-87.710998
+],
+[
+41.974093,
+-87.710891
+],
+[
+41.974425,
+-87.710012
+],
+[
+41.974717,
+-87.708979
+],
+[
+41.974745,
+-87.708731
+],
+[
+41.974762,
+-87.708232
+],
+[
+41.974686,
+-87.707372
+],
+[
+41.974537,
+-87.706793
+],
+[
+41.974334,
+-87.705863
+],
+[
+41.974159,
+-87.705168
+],
+[
+41.974086,
+-87.704801
+],
+[
+41.974048,
+-87.704685
+],
+[
+41.973958,
+-87.704462
+],
+[
+41.973791,
+-87.704602
+],
+[
+41.973931,
+-87.704906
+],
+[
+41.974167,
+-87.705812
+],
+[
+41.974266,
+-87.706276
+],
+[
+41.974343,
+-87.706875
+],
+[
+41.974464,
+-87.707442
+],
+[
+41.974498,
+-87.707788
+],
+[
+41.974556,
+-87.708242
+],
+[
+41.974539,
+-87.708691
+],
+[
+41.974512,
+-87.708913
+],
+[
+41.974259,
+-87.709915
+],
+[
+41.974047,
+-87.710567
+],
+[
+41.97393,
+-87.710875
+],
+[
+41.973745,
+-87.711108
+],
+[
+41.973677,
+-87.711171
+],
+[
+41.973186,
+-87.711441
+],
+[
+41.972561,
+-87.711975
+],
+[
+41.97249,
+-87.712057
+],
+[
+41.97213,
+-87.712795
+],
+[
+41.97194,
+-87.713625
+],
+[
+41.971921,
+-87.713746
+],
+[
+41.971884,
+-87.714359
+],
+[
+41.971857,
+-87.715333
+],
+[
+41.971839,
+-87.715715
+],
+[
+41.971856,
+-87.715979
+],
+[
+41.971888,
+-87.716105
+],
+[
+41.971977,
+-87.716338
+],
+[
+41.972091,
+-87.716543
+],
+[
+41.972157,
+-87.716632
+],
+[
+41.97244,
+-87.716957
+],
+[
+41.972554,
+-87.717144
+],
+[
+41.972758,
+-87.717539
+],
+[
+41.973136,
+-87.718355
+],
+[
+41.97345,
+-87.718946
+],
+[
+41.97369,
+-87.719457
+],
+[
+41.973982,
+-87.720195
+],
+[
+41.974015,
+-87.720549
+]
+]
+}
+],
+"later": [
+{
+"way": 163951111,
+"what": "a school building by Sawyer Avenue",
+"by": "its outline is not on the photograph of 1938-39, which shows a row of houses there"
+},
+{
+"way": 209631403,
+"what": "the CTA's repair shop at Kimball, of our own day",
+"by": "its outline is not on the photograph of 1938-39, which shows the yard there"
+},
+{
+"way": 209885499,
+"what": "a store on Ashland Avenue",
+"by": "the photograph of 1938-39 shows an athletic field there; the county has 1962 for the lot"
+},
+{
+"way": 209474735,
+"what": "Welles Park Field House",
+"by": "its outline is not on the photograph of 1938-39"
+},
+{
+"way": 163951192,
+"what": "the north building of Hibbard School",
+"by": "its outline is not on the photograph of 1938-39"
+},
+{
+"way": 209903280,
+"what": "a carrier annex of the post office",
+"by": "its outline is not on the photograph of 1938-39"
+},
+{
+"way": 1318569027,
+"what": "apartments on Lincoln Avenue",
+"by": "its outline is not on the photograph of 1938-39, which shows a row of stores"
+},
+{
+"way": 207645711,
+"what": "Our Lady of Mercy's church of today",
+"by": "its outline is not on the photograph of 1938-39, which shows other buildings of the parish there"
+},
+{
+"way": 209939292,
+"what": "Chase Park Fieldhouse",
+"by": "its outline is not on the photograph of 1938-39"
+},
+{
+"way": 210041421,
+"what": "apartments on Clark Street",
+"by": "its outline is not on the photograph of 1938-39; the county's 1934 is another building's, their twin is of 2005"
+},
+{
+"way": 209479024,
+"what": "the east building of the Old Town School",
+"by": "its outline is not on the photograph of 1938-39"
+},
+{
+"way": 163944067,
+"what": "a round hall by Spaulding Avenue",
+"by": "its outline is not on the photograph of 1938-39"
+},
+{
+"way": 163945113,
+"what": "a store of 1971 on Montrose Avenue",
+"by": "its outline is not on the photograph of 1938-39, which shows a row of stores there"
+},
+{
+"way": 1318571358,
+"what": "flats of our own day on Wayne Avenue",
+"by": "its outline is not on the photograph of 1938-39; the map has them as being built"
+}
+],
+"replaced": [
+{
+"way": 209478387,
+"no": 6008,
+"why": "an outline of today over two buildings that the photograph shows apart"
+}
+],
+"stood": [
+{
+"way": 163944963,
+"name": "Roosevelt High School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209477848,
+"name": "Waters School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209908417,
+"name": "Blaine School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 163944663,
+"name": "Hibbard School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209927210,
+"name": "Ravenswood School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209478423,
+"name": "the North Branch Pumping Station",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209885927,
+"name": "St. Alphonsus' hall, the Athenaeum Theatre",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 200502709,
+"name": "St. Alphonsus Church",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209880576,
+"name": "St. Alphonsus School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209904692,
+"name": "Audubon School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209903601,
+"name": "Hamilton School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209896027,
+"name": "Wieboldt's department store at Lincoln and Ashland Avenues",
+"year": 1938,
+"by": "on the photograph of 1938-39",
+"height_m": 30.0
+},
+{
+"way": 209919816,
+"name": "the Lakeview post office",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209895835,
+"name": "a building of the block south of Wieboldt's",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209881054,
+"name": "Burley School",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209927042,
+"name": "Bethany Church",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209479025,
+"name": "Queen of Angels Church",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209474637,
+"name": "St. Matthias Church",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 163950580,
+"name": "a church on Bernard Street",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+},
+{
+"way": 209881057,
+"name": "the Belmont Theatre",
+"year": 1938,
+"by": "on the photograph of 1938-39"
+}
+],
+"rails": [
+{
+"what": "the North Western's line to the north, along Ravenswood Avenue",
+"width": 22,
+"pts": [
+[
+41.976892,
+-87.674643
+],
+[
+41.975092,
+-87.674607
+],
+[
+41.973291,
+-87.674558
+],
+[
+41.97104,
+-87.674486
+],
+[
+41.968339,
+-87.674438
+],
+[
+41.966539,
+-87.674401
+],
+[
+41.964288,
+-87.674329
+],
+[
+41.961587,
+-87.674244
+],
+[
+41.958886,
+-87.674148
+],
+[
+41.956185,
+-87.674051
+],
+[
+41.953934,
+-87.673991
+],
+[
+41.951234,
+-87.673918
+],
+[
+41.948983,
+-87.673846
+],
+[
+41.946732,
+-87.673786
+],
+[
+41.944481,
+-87.673761
+],
+[
+41.942231,
+-87.673737
+],
+[
+41.93998,
+-87.673677
+],
+[
+41.938179,
+-87.673617
+],
+[
+41.935883,
+-87.673484
+]
+]
+},
+{
+"what": "the yard of the Ravenswood 'L' at Kimball Avenue",
+"width": 78,
+"pts": [
+[
+41.968195,
+-87.712397
+],
+[
+41.966494,
+-87.712397
+]
+]
+}
+],
+"lots": [
+{
+"what": "an athletic field at Ashland Avenue and Nelson Street",
+"poly": [
+[
+41.936973,
+-87.670984
+],
+[
+41.936973,
+-87.669512
+],
+[
+41.936252,
+-87.669512
+],
+[
+41.936252,
+-87.670984
+]
+],
+"bare": true
+}
+],
+"buildings": [
+{
+"no": 6001,
+"what": "Ravenswood Hospital: its old buildings at Wilson and Winchester Avenues",
+"name": null,
+"type": "civic",
+"levels": 5,
+"height_m": 16.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.964954,
+-87.677444
+],
+[
+41.964954,
+-87.677299
+],
+[
+41.964972,
+-87.677299
+],
+[
+41.964972,
+-87.676901
+],
+[
+41.964666,
+-87.676901
+],
+[
+41.964666,
+-87.677118
+],
+[
+41.964774,
+-87.677118
+],
+[
+41.964774,
+-87.677299
+],
+[
+41.964558,
+-87.677299
+],
+[
+41.964558,
+-87.677444
+]
+]
+},
+{
+"no": 6002,
+"what": "Ravenswood Hospital: a part to the south",
+"name": null,
+"type": "civic",
+"levels": 3,
+"height_m": 10.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.96463,
+-87.67713
+],
+[
+41.96463,
+-87.676949
+],
+[
+41.964504,
+-87.676949
+],
+[
+41.964504,
+-87.67713
+]
+]
+},
+{
+"no": 6003,
+"what": "St. Luke's church of before 1950",
+"name": null,
+"type": "civic",
+"levels": 3,
+"height_m": 11.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.940106,
+-87.667
+],
+[
+41.940106,
+-87.666892
+],
+[
+41.94016,
+-87.666892
+],
+[
+41.94016,
+-87.666807
+],
+[
+41.940106,
+-87.666807
+],
+[
+41.940106,
+-87.666674
+],
+[
+41.939998,
+-87.666674
+],
+[
+41.939998,
+-87.666807
+],
+[
+41.939971,
+-87.666807
+],
+[
+41.939971,
+-87.666892
+],
+[
+41.939998,
+-87.666892
+],
+[
+41.939998,
+-87.667
+]
+]
+},
+{
+"no": 6004,
+"what": "St. Luke's school on Belmont Avenue",
+"name": null,
+"type": "civic",
+"levels": 3,
+"height_m": 11.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.939944,
+-87.667061
+],
+[
+41.939944,
+-87.666529
+],
+[
+41.939845,
+-87.666529
+],
+[
+41.939845,
+-87.667061
+]
+]
+},
+{
+"no": 6005,
+"what": "a wide low building between Lincoln and Damen Avenues at Belle Plaine Avenue",
+"name": null,
+"type": "industrial",
+"levels": 2,
+"height_m": 10.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.955816,
+-87.679436
+],
+[
+41.955816,
+-87.678965
+],
+[
+41.955321,
+-87.678965
+],
+[
+41.955321,
+-87.679436
+]
+]
+},
+{
+"no": 6006,
+"what": "Our Lady of Mercy's hall",
+"name": null,
+"type": "civic",
+"levels": 2,
+"height_m": 8.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.962109,
+-87.70764
+],
+[
+41.962109,
+-87.707229
+],
+[
+41.961938,
+-87.707229
+],
+[
+41.961938,
+-87.70764
+]
+]
+},
+{
+"no": 6007,
+"what": "Our Lady of Mercy's church of before",
+"name": null,
+"type": "civic",
+"levels": 2,
+"height_m": 9.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.961938,
+-87.708099
+],
+[
+41.961938,
+-87.707881
+],
+[
+41.96174,
+-87.707881
+],
+[
+41.96174,
+-87.708099
+]
+]
+},
+{
+"no": 6008,
+"what": "the Sanitary District's buildings across Francisco Avenue from the pumping station, the long one",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 6.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.9696,
+-87.700323
+],
+[
+41.969672,
+-87.700166
+],
+[
+41.969186,
+-87.699768
+],
+[
+41.969114,
+-87.699925
+]
+]
+},
+{
+"no": 6009,
+"what": "the Sanitary District's buildings across Francisco Avenue from the pumping station, the north one",
+"name": null,
+"type": "industrial",
+"levels": 1,
+"height_m": 6.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.969843,
+-87.700601
+],
+[
+41.969906,
+-87.700444
+],
+[
+41.969735,
+-87.700287
+],
+[
+41.969663,
+-87.700444
+]
+]
+},
+{
+"no": 6010,
+"what": "a row of stores on Montrose Avenue between Monticello and Central Park Avenues",
+"name": null,
+"type": "store",
+"levels": 1,
+"height_m": 5.0,
+"year": 1938,
+"src": "cook1938",
+"tags": "air-photo+outline-air-photo+assumed",
+"known": "on the photograph of 1938-39",
+"assumed": "that it still stood in June 1950",
+"poly": [
+[
+41.961335,
+-87.719158
+],
+[
+41.961335,
+-87.719062
+],
+[
+41.961308,
+-87.719062
+],
+[
+41.961308,
+-87.718289
+],
+[
+41.961353,
+-87.718289
+],
+[
+41.961353,
+-87.718192
+],
+[
+41.961182,
+-87.718192
+],
+[
+41.961182,
+-87.719158
+]
+]
+}
+]
+}

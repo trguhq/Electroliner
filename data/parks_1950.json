@@ -324,6 +324,55 @@
 "photo": 1938
 },
 {
+"id": 203672734,
+"name": "Sheil Park",
+"mi": 11.25,
+"was": "four flats",
+"photo": 1938
+},
+{
+"id": 261098001,
+"name": "Klein Park",
+"mi": 11.3,
+"was": "built up",
+"photo": 1938
+},
+{
+"id": 167794073,
+"name": "Juniper Park",
+"mi": 11.95,
+"was": "built up",
+"photo": 1938
+},
+{
+"id": 414252489,
+"name": "Merryman Park",
+"mi": 11.96,
+"was": "built up",
+"photo": 1938
+},
+{
+"id": 218388006,
+"name": "Warner Garden Park",
+"mi": 12.19,
+"was": "built up",
+"photo": 1938
+},
+{
+"id": 112536216,
+"name": "Giddings Plaza",
+"mi": 12.9,
+"was": "the end of Giddings Street at Lincoln Avenue",
+"photo": 1938
+},
+{
+"id": 117085827,
+"name": "Vogle Park",
+"mi": 13.0,
+"was": "a house",
+"photo": 1938
+},
+{
 "id": 164876440,
 "name": "Challenger Park",
 "mi": 12.33,
@@ -2450,6 +2499,25 @@
 [
 42.3251115,
 -87.8535842
+]
+]
+},
+{
+"name": "West Giddings Street",
+"width": 9,
+"class": "residential",
+"pts": [
+[
+41.967727,
+-87.687103
+],
+[
+41.967725,
+-87.687272
+],
+[
+41.967516,
+-87.687845
 ]
 ]
 }

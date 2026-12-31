@@ -103,13 +103,14 @@ double subway_street(double x, double z);
 // of 1950 in its place (over).
 int far_ground_node(const RouteData& rd, double x, double z, int stored, bool over = false);
 extern const double FAR_EAST[3];      // x from, z from and to
+extern const double FAR_PARK[4];      // x and z from, x and z to: about Riverview Park that net's level holds for every line, whatever the line's own grid has there: the park brings its own ground, which stands 0.7 m over it (src/riverview.cpp)
 bool far_ground_own(double x, double z);      // a node whose level is that net's: it is the lake where it lies under the lake's surface as drawn, and land, a beach, from there up
 // one node of the wide grid (decimetres above gbase), clamped to what is stored
 inline int grid_at(const RouteData& rd, int i, int j) {
     const double x = rd.gx0 + i * rd.gstep, z = rd.gz0 + j * rd.gstep;
     j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
     int k = i - rd.grow0[j]; const bool west = k < 0; k = west ? 0 : k > rd.grown[j] - 1 ? rd.grown[j] - 1 : k;
-    int h = rd.grid[rd.growoff[j] + k]; if (west) h = far_ground_node(rd, x, z, h); else if (x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2]) h = far_ground_node(rd, x, z, h, true);
+    int h = rd.grid[rd.growoff[j] + k]; if (west || (x >= FAR_PARK[0] && z >= FAR_PARK[1] && x <= FAR_PARK[2] && z <= FAR_PARK[3])) h = far_ground_node(rd, x, z, h); else if (x >= FAR_EAST[0] && z >= FAR_EAST[1] && z <= FAR_EAST[2]) h = far_ground_node(rd, x, z, h, true);
     if (x >= SUBWAY_BOX[0] && z >= SUBWAY_BOX[1] && x <= SUBWAY_BOX[2] && z <= SUBWAY_BOX[3]) return subway_node(rd, x, z, h);
     if (x < SHORE50_BOX[0] || z < SHORE50_BOX[1] || x > SHORE50_BOX[2] || z > SHORE50_BOX[3]) return h;
     return shore1950_node(rd, x, z, h);

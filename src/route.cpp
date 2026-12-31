@@ -264,7 +264,7 @@ int subway_node(const RouteData& rd, double x, double z, int stored) {
     return c < stored ? c : stored;
 }
 
-const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_BENDS, &LAKEFRONT};
+const FarCity* FAR_CITY[NFAR_CITY] = {&FAR_RAVENSWOOD, &FAR_BENDS, &LAKEFRONT};      // (the first before the second: its net has the other's levels where the two lie over one another, but for Riverview's)
 bool far_ground_at(double x, double z, double& level, bool over) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || c->ground.nx < 2 || (over && !c->ground.over)) continue;
@@ -283,7 +283,9 @@ int far_cover(double x, double z) {
     for (const FarCity* c : FAR_CITY) {
         if (!c || !c->ground.cover) continue;
         const FarGround& G = c->ground; const int i = (int)m_floor((x - G.x0) / G.step + 0.5), j = (int)m_floor((z - G.z0) / G.step + 0.5);
-        if (i >= 0 && j >= 0 && i < G.nx && j < G.nz) return G.cover[j * G.nx + i];
+        if (i < 0 || j < 0 || i >= G.nx || j >= G.nz || !G.cover[j * G.nx + i]) continue;
+        bool in = false; for (int a = 0, b = G.ntown - 1; a < G.ntown; b = a++) { const float *p = G.town + a * 2, *q = G.town + b * 2; if ((p[1] > z) != (q[1] > z) && x < p[0] + (z - p[1]) * (q[0] - p[0]) / (q[1] - p[1])) in = !in; }
+        return in ? 0 : G.cover[j * G.nx + i];
     }
     return 0;
 }
