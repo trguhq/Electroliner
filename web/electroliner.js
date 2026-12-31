@@ -87,13 +87,14 @@ const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script
         if (mark > 3) {
           // how many pixels a metre along the wall has here
           vec3 along = normalize(vec3(-aNormal.z, 0.0, aNormal.x)), e = (uMV * vec4(aPos, 1.0)).xyz, t = mat3(uMV) * along; float w = max(-e.z, 1.0), px = length(t.xy * w + e.xy * t.z) * uFocal / (w * w);
-          vec3 pane = min(aColor.r * vec3(1.0, 40.0 / 34.0, 46.0 / 34.0), vec3(62.0 / 255.0)); float own = smoothstep(1.2, 3.6, px);      // (a frame or a bar 7 cm wide: a twelfth of a pixel to a quarter)
+          float hall = step(0.5, aColor.r); vec3 pane = min((aColor.r - hall * 128.0 / 255.0) * vec3(1.0, 40.0 / 34.0, 46.0 / 34.0), vec3(62.0 / 255.0));      // (hall: src/gfx.h, WIN_HALL)
+          float own = smoothstep(1.2, 3.6, px);      // (a frame or a bar 7 cm wide: a twelfth of a pixel to a quarter)
           if (mark < 6) day = col = mix(aColor.rgb, mark == 4 ? STONE : WOOD, own);
-          else if (mark < 8) { day = col = mix(pane, mark == 6 ? STEEL : WOOD, own); burns = 1.0 - own; }
+          else if (mark < 8) { day = col = mix(pane, mark == 6 ? STEEL : WOOD, own); burns = 1.0 - own; full = mix(1.0, 0.62, hall); }
           else {
             int k = (mark - 8) >> 1, c = int(aColor.g * 255.0 + 0.5) * 256 + int(aColor.b * 255.0 + 0.5); float f = 1.0 - smoothstep(2.5, 4.0, px * PITCH[k]);
             vec3 wall = vec3(float(c >> 11) / 31.0, float((c >> 5) & 63) / 63.0, float(c & 31) / 31.0);
-            col = pane; day = mix(pane, mix(wall, PANE, SHARE[k]), f); full = mix(1.0, SHARE[k], f); at += along * ((mark & 1) == 1 ? PIER[k] : -PIER[k]) * f;
+            col = pane; day = mix(pane, mix(wall, PANE, SHARE[k]), f); full = mix(1.0, SHARE[k], f) * mix(1.0, 0.62, hall); at += along * ((mark & 1) == 1 ? PIER[k] : -PIER[k]) * f;
           }
         }
       }

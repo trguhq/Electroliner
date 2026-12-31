@@ -88,22 +88,35 @@ void laid(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, doubl
 
 // ---- glass ----
 // Behind a window: how large a share of the rooms is ever lit after dark, each from its own time in the evening; the glass a
-// little lighter or darker from room to room. A great hall's windows are one room (skyline.h, room_lamp).
+// little lighter or darker from room to room. A great hall's windows, on all its walls, are one room (skyline.h, room_lamp; ROOM), and its glass
+// glows less than a room's (gfx.h, WIN_HALL).
+int ROOM = 0;      // the mass, or the thing, whose windows are being made
 Col glass(int kind, int id, int i, int j) {
     const double h = hash2(SEED * 977 + id * 131 + i * 13, j * 131 + SEED), t = hash2(id * 31 + i * 7 + SEED * 7, j * 17 + 7 * SEED);
     Col c = scale(Col{29, 33, 37, 255}, 0.82 + 0.36 * t);
-    if (kind == KIT_HALL) { c = scale(Col{31, 34, 37, 255}, 0.95 + 0.1 * t); c.a = room_lamp(SEED * 31 + id, 0.7); return c; }
+    if (kind == KIT_HALL) { c = scale(Col{31, 34, 37, 255}, 0.95 + 0.1 * t); c.a = room_lamp(SEED * 31 + ROOM, 0.7); return c; }
     if (kind == KIT_DARK) return c;
     if (kind == KIT_SHOP) { c = Col{42, 39, 33, 255}; c.a = h < 0.2 ? 255 : (u8)((0.02 + 0.10 * t) * 255); return c; }
     const double share = kind == KIT_HOTEL ? 0.52 : kind == KIT_FLAT ? 0.62 : kind == KIT_LOFT ? 0.10 : kind == KIT_STORE ? 0.55 : 0.30;
     c.a = (u8)(h < share ? (0.06 + 0.84 * t) * 255 : 255);
     return c;
 }
-// a pane laid on a wall (its red its own shade, its green and blue the wall's colour in 5, 6 and 5 bits)
-void pane(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, Col g, Col wallc) {
-    const double wd = s1 - s0; const int kind = wd > 2.7 ? WIN_SHOP : wd > 1.9 ? WIN_WORKS : WIN_FLAT, m = WIN_PANE + 2 * kind;
+// a pane laid on a wall (its red its own shade, a hall's with WIN_HALL added, its green and blue the wall's colour in 5, 6 and 5 bits)
+int pane_mark(double wd) { return WIN_PANE + 2 * (wd > 2.7 ? WIN_SHOP : wd > 1.9 ? WIN_WORKS : WIN_FLAT); }
+Col pane_col(Col g, Col wallc, bool hall) {
     const int q = (int)(wallc.r * 31 / 255.0 + 0.5) << 11 | (int)(wallc.g * 63 / 255.0 + 0.5) << 5 | (int)(wallc.b * 31 / 255.0 + 0.5);
-    laid(mb, w, s0, s1, y0, y1, d, 2, m + 1, m, Col{g.r, (u8)(q >> 8), (u8)(q & 255), g.a});
+    return Col{(u8)(g.r + (hall ? WIN_HALL : 0)), (u8)(q >> 8), (u8)(q & 255), g.a};
+}
+void pane(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, Col g, Col wallc, bool hall = false) {
+    const int m = pane_mark(s1 - s0); laid(mb, w, s0, s1, y0, y1, d, 2, m + 1, m, pane_col(g, wallc, hall));
+}
+// A great hall's window: steel sash, not a sheet of glass. A mullion between its lights (of four and more, at every second one, where a real sash has its heavy ones)
+// and a bar every 1.7 m or so up it; close to, the light ones between them too
+void hall_sash(MeshBuilder& mb, const Wall& w, double a, double c, double g0, double g1, double d, int lights, Col g) {
+    const bool close = FINE == KIT_CLOSE; const int nv = lights > 1 ? lights : (int)((c - a) / 1.3 + 0.5), nh = (int)((g1 - g0) / 1.7 + 0.5); const Col b = close ? Col{70, 74, 72, 255} : Col{(u8)(g.r + WIN_HALL), 0, 0, g.a};
+    auto put = [&](double s0, double s1, double y0, double y1) { if (close) laid(mb, w, s0, s1, y0, y1, d - 0.036, 3, 3, 3, b); else laid(mb, w, s0, s1, y0, y1, d, 3, WIN_BAR, WIN_BAR, b); };
+    for (int q = 1; q < nv; q++) { const bool thin = nv > 3 && (q & 1); if (thin && !close) continue; const double x = a + (c - a) * q / nv, h = thin ? 0.025 : 0.07; put(x - h, x + h, g0, g1); }
+    for (int q = 1; q < 2 * nh; q++) { const bool thin = q & 1; if (thin && !close) continue; const double y = g0 + (g1 - g0) * q / (2 * nh), h = thin ? 0.025 : 0.06; put(a, c, y - h, y + h); }
 }
 // how high a window's curved head stands at x (-1 to 1 across it), over its springing, as a share of its rise
 double arch_at(int form, double x) { x = m_abs(x); return form == KIT_POINTED ? 1 - m_pow(x < 1e-6 ? 1e-6 : x, 1.7) : m_sqrt(m_max(0, 1 - x * x)); }
@@ -111,12 +124,13 @@ double arch_rise(int form, double w, double h) { return m_min(h * 0.9, form == K
 // a window set `rec` into the wall whose face stands at d: its glass (the arched head filled in at the wall's face), its reveals, its sashes' bars
 void window(MeshBuilder& mb, const Wall& w, double s0, double s1, double g0, double g1, double d, double rec, int form, Col wallc, Col reveal, Col g, const KitCol* k, int kind, bool sides) {
     const double r = form ? arch_rise(form, s1 - s0, g1 - g0) : 0, ys = g1 - r, in = d - rec, sc = (s0 + s1) / 2, hw = (s1 - s0) / 2;
-    rect(mb, w, s0, s1, g0, ys, in, g);
+    const bool hall = kind == KIT_HALL; const V3 gn = hall ? marked(w.n, pane_mark(s1 - s0)) : w.n; const Col gc = hall ? pane_col(g, wallc, true) : g;
+    if (hall) pane(mb, w, s0, s1, g0, ys, in - 0.024, g, wallc, true); else rect(mb, w, s0, s1, g0, ys, in, g);
     if (form) {
         const int N = hw > 1.2 ? 8 : 6;
         for (int i = 0; i < N; i++) {
             const double a = -1 + 2.0 * i / N, b = -1 + 2.0 * (i + 1) / N, ya = ys + r * arch_at(form, a), yb = ys + r * arch_at(form, b), sa = sc + a * hw, sb = sc + b * hw;
-            face(mb, w.W(sa, ys, in), w.W(sb, ys, in), w.W(sb, yb + 1e-4, in), w.W(sa, ya + 1e-4, in), g, w.n);
+            const u32 p = mb.vert(w.W(sa, ys, in), gn, gc); mb.vert(w.W(sb, ys, in), gn, gc); mb.vert(w.W(sb, yb + 1e-4, in), gn, gc); mb.vert(w.W(sa, ya + 1e-4, in), gn, gc); mb.tri(p, p + 1, p + 2); mb.tri(p, p + 2, p + 3);
             face(mb, w.W(sa, ya, d), w.W(sb, yb, d), w.W(sb, g1 + 1e-4, d), w.W(sa, g1 + 1e-4, d), wallc, w.n);
             face(mb, w.W(sa, ya, d), w.W(sb, yb, d), w.W(sb, yb, in), w.W(sa, ya, in), scale(reveal, 0.7), UP * -1.0 + w.t * -(a + b) * 0.5);
         }
@@ -129,7 +143,8 @@ void window(MeshBuilder& mb, const Wall& w, double s0, double s1, double g0, dou
     if (kind == KIT_CHURCH || !k) return;
     const double b = in + 0.03; Col sash = Col{(u8)(wallc.r * 0.42), (u8)(wallc.g * 0.42), (u8)(wallc.b * 0.42), 255};
     const int nl = k->lights; const double mu = k->mull / 100.0, lw = nl > 1 ? ((s1 - s0) - (nl - 1) * mu) / nl : s1 - s0;
-    if (kind == KIT_LOFT || kind == KIT_HALL) {                      // steel sash: bars both ways
+    if (hall) { hall_sash(mb, w, s0, s1, g0, ys, b, k->lights, g); return; }
+    if (kind == KIT_LOFT) {                                         // steel sash: bars both ways
         const int nv = (int)((s1 - s0) / 1.15), nh = (int)((ys - g0) / 0.75); const Col st = Col{70, 74, 72, 255};
         for (int q = 1; q < nv; q++) rect(mb, w, s0 + (s1 - s0) * q / nv - 0.025, s0 + (s1 - s0) * q / nv + 0.025, g0, ys, b, st);
         for (int q = 1; q < nh; q++) rect(mb, w, s0, s1, g0 + (ys - g0) * q / nh - 0.025, g0 + (ys - g0) * q / nh + 0.025, b, st);
@@ -153,7 +168,7 @@ void windows_band(MeshBuilder& mb, const Wall& w, const KitBand& b, Col wallc) {
     const int id = FID;
     auto arched = [&](int j) { return b.arch && (!b.topArch || j == b.n - 1); };
     if (FINE < KIT_CLOSE) {                                         // laid on the wall, which is whole behind them; far off a pane to every three storeys
-        const int step = FINE == KIT_FAR && b.n > 2 ? 3 : 1;
+        const bool hall = b.glass == KIT_HALL; const int step = FINE == KIT_FAR && b.n > 2 && !hall ? 3 : 1;
         for (int i = 0; i < b.ncol; i++) {
             const double a = (k[i].c - k[i].w / 2.0) / 100, c = (k[i].c + k[i].w / 2.0) / 100;
             if (strip && FINE == KIT_NEAR) laid(mb, w, a, c, y0, y1, d, 1, 1, 1, span);
@@ -161,10 +176,10 @@ void windows_band(MeshBuilder& mb, const Wall& w, const KitBand& b, Col wallc) {
                 const int q = j + step - 1 < b.n ? j + step - 1 : b.n - 1; double g0 = y0 + j * b.h + b.sill, g1 = y0 + q * b.h + b.head; const Col g = glass(b.glass, id, i, j);
                 if (FINE == KIT_FAR && step > 1) { const double cut = (b.h - (b.head - b.sill)) * 0.5; g0 += cut * 0.5; g1 -= cut * 0.5; }
                 if (arched(q) && FINE == KIT_NEAR && c - a > 0.7) {
-                    const double r = arch_rise(b.arch, c - a, g1 - g0), ys = g1 - r; pane(mb, w, a, c, g0, ys, d, g, wallc);
-                    const int N = c - a > 2.4 ? 6 : 4; const double sc = (a + c) / 2, hw = (c - a) / 2, dd = d + 0.024; const V3 n = marked(w.n, 2);
+                    const double r = arch_rise(b.arch, c - a, g1 - g0), ys = g1 - r; pane(mb, w, a, c, g0, ys, d, g, wallc, hall); if (hall) hall_sash(mb, w, a, c, g0, ys, d, k[i].lights, g);
+                    const int N = c - a > 2.4 ? 6 : 4; const double sc = (a + c) / 2, hw = (c - a) / 2, dd = d + 0.024; const V3 n = marked(w.n, hall ? pane_mark(c - a) : 2);
                     for (int s = 0; s < N; s++) {
-                        const double u = -1 + 2.0 * s / N, v = -1 + 2.0 * (s + 1) / N; const Col gc = Col{g.r, (u8)(g.r * 40 / 34), (u8)(g.r * 46 / 34), g.a};
+                        const double u = -1 + 2.0 * s / N, v = -1 + 2.0 * (s + 1) / N; const Col gc = hall ? pane_col(g, wallc, true) : Col{g.r, (u8)(g.r * 40 / 34), (u8)(g.r * 46 / 34), g.a};
                         const u32 p = mb.vert(w.W(sc + u * hw, ys, dd), n, gc); mb.vert(w.W(sc + v * hw, ys, dd), n, gc); mb.vert(w.W(sc + v * hw, ys + r * arch_at(b.arch, v), dd), n, gc); mb.vert(w.W(sc + u * hw, ys + r * arch_at(b.arch, u), dd), n, gc);
                         mb.tri(p, p + 1, p + 2); mb.tri(p, p + 2, p + 3);
                     }
@@ -172,8 +187,8 @@ void windows_band(MeshBuilder& mb, const Wall& w, const KitBand& b, Col wallc) {
                 }
                 if (k[i].lights > 1 && k[i].mull >= 30 && !k[i].chicago && FINE == KIT_NEAR) {
                     const double mu = k[i].mull / 100.0, lw = ((c - a) - (k[i].lights - 1) * mu) / k[i].lights;
-                    for (int s = 0; s < k[i].lights; s++) pane(mb, w, a + s * (lw + mu), a + s * (lw + mu) + lw, g0, g1, d, g, wallc);
-                } else pane(mb, w, a, c, g0, g1, d, g, wallc);
+                    for (int s = 0; s < k[i].lights; s++) pane(mb, w, a + s * (lw + mu), a + s * (lw + mu) + lw, g0, g1, d, g, wallc, hall);
+                } else { pane(mb, w, a, c, g0, g1, d, g, wallc, hall); if (hall && FINE == KIT_NEAR) hall_sash(mb, w, a, c, g0, g1, d, k[i].lights, g); }
             }
         }
         return;
@@ -281,7 +296,7 @@ void open_band(MeshBuilder& mb, const Wall& w, const KitBand& b, Col wallc) {
         rect(mb, w, 0, w.len, y0, y1, back, scale(wallc, 0.86));
         face(mb, w.W(0, y1, d), w.W(w.len, y1, d), w.W(w.len, y1, back), w.W(0, y1, back), scale(wallc, 0.6), UP * -1.0); face(mb, w.W(0, y0 + 0.02, d), w.W(w.len, y0 + 0.02, d), w.W(w.len, y0 + 0.02, back), w.W(0, y0 + 0.02, back), scale(wallc, 0.9), UP);
         for (int e = 0; e < 2; e++) face(mb, w.W(e ? w.len : 0, y0, d), w.W(e ? w.len : 0, y1, d), w.W(e ? w.len : 0, y1, back), w.W(e ? w.len : 0, y0, back), scale(wallc, 0.8), w.t * (e ? -1.0 : 1.0));
-        for (int i = 0; i < b.ncol; i++) for (int j = 0; j < b.n; j++) pane(mb, w, (k[i].c - k[i].w / 2.0) / 100, (k[i].c + k[i].w / 2.0) / 100, y0 + j * b.h + b.sill, y0 + j * b.h + b.head, back, glass(b.glass, FID, i, j), scale(wallc, 0.86));
+        for (int i = 0; i < b.ncol; i++) for (int j = 0; j < b.n; j++) pane(mb, w, (k[i].c - k[i].w / 2.0) / 100, (k[i].c + k[i].w / 2.0) / 100, y0 + j * b.h + b.sill, y0 + j * b.h + b.head, back, glass(b.glass, FID, i, j), scale(wallc, 0.86), b.glass == KIT_HALL);
         const KitBay* q = KIT_BAY + b.bay; const double r = b.d > 0 ? b.d / 2 : m_max(0.25, (y1 - y0) / 18); double last = -9;
         for (int i = 0; i <= b.nbay; i++) {
             double s = i < b.nbay ? q[i].a / 100.0 : q[b.nbay - 1].b / 100.0; s = m_clamp(s, r * 1.3, w.len - r * 1.3); if (s - last < r) continue; last = s;
@@ -574,7 +589,7 @@ void kit_model(MeshBuilder& mb, int k, V3 c, double ex, double ez, int fine, dou
     const KitBuilding& B = KIT_BUILDING[k];
     C = c; E = V3{ex, 0, ez}; S = V3{-ez, 0, ex}; FINE = fine; SEED = k * 7 + 3; PAL = KIT_PAL + B.pal; FOOT = foot; FID = 0;
     for (int i = 0; i < B.nmass; i++) {
-        const KitMass& m = KIT_MASS[B.mass + i];
+        const KitMass& m = KIT_MASS[B.mass + i]; ROOM = i;
         for (int f = 0; f < m.nface; f++) wall(mb, KIT_FACE[m.face + f], m);
         for (int q = 0; q < m.npoly; q++) {
             const KitPoly& p = KIT_POLY[m.poly + q]; if (p.kind == 3 && FINE == KIT_FAR) continue; V3 v[4]; for (int j = 0; j < 4; j++) v[j] = P(p.p[j][0], p.p[j][1], p.p[j][2]);
@@ -584,5 +599,5 @@ void kit_model(MeshBuilder& mb, int k, V3 c, double ex, double ez, int fine, dou
         }
     }
     for (int i = 0; i < B.noriel; i++) oriel(mb, KIT_ORIEL[B.oriel + i]);
-    for (int i = 0; i < B.nthing; i++) thing(mb, KIT_THING[B.thing + i]);
+    for (int i = 0; i < B.nthing; i++) { ROOM = 400 + i; thing(mb, KIT_THING[B.thing + i]); }
 }

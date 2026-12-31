@@ -96,6 +96,9 @@ void gfx_end();
 //   LAYER_STEP = 9.5e-7 of the depth's range of 2, eight steps of a buffer of 24 bits
 //   the rows of windows by kind: a works', a house's, a flat's or any other, a shop's front: metres from window to window (3.6,
 //   2.9, 2.5, 4.2), half the pier between two (0.60, 0.97, 0.77, 0.35), and how much of the row is glass (0.66, 0.33, 0.38, 0.83)
+// A great hall's pane (and the bars across it) has WIN_HALL added to its red: its lamps hang high up behind dirty steel sash, and it glows HALL_GLOW as strongly as
+// a room's of the same shade (the owner, 31 December 2026, of a works by Oklahoma Avenue: "giant lighted walls"). No other pane's red comes near a half.
+const int WIN_HALL = 128; const double HALL_GLOW = 0.62;
 enum { WIN_FRAME = 4, WIN_BAR = 6, WIN_PANE = 8 }; enum { WIN_WORKS, WIN_HOUSE, WIN_FLAT, WIN_SHOP, WIN_KINDS };
 const Col WIN_STONE = {206, 200, 186, 255}, WIN_WOOD = {226, 224, 214, 255}, WIN_STEEL = {97, 107, 102, 255}, WIN_GLASS = {34, 40, 46, 255};
 const int LIT_SEEN = 16;
@@ -111,7 +114,7 @@ inline int mark_of(double length) { const int m = (int)(length / 4 * 127 + 0.5) 
 inline Col mark_colour(int mark, Col c) {
     if (mark < WIN_FRAME) return c;
     if (mark < WIN_PANE) { Col own = mark == WIN_FRAME ? WIN_STONE : mark == WIN_BAR ? WIN_STEEL : WIN_WOOD; return own; }
-    const int g = c.r * 40 / 34, b = c.r * 46 / 34; return Col{c.r, (u8)(g < 62 ? g : 62), (u8)(b < 62 ? b : 62), c.a};
+    const int r = c.r < WIN_HALL ? c.r : c.r - WIN_HALL, g = r * 40 / 34, b = r * 46 / 34; return Col{(u8)r, (u8)(g < 62 ? g : 62), (u8)(b < 62 ? b : 62), c.a};
 }
 
 // A lamp's halo: the soft round glow about a lit lamp, drawn with the lamplight (see-through, DRAW_GLOW). It is one flat face,
