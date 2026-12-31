@@ -90,6 +90,13 @@ def wanted():
                 d, k = tree.query(proj(np.array([la]), np.array([lo]))[0])
                 reach = reach_at(k * meta['step'], meta['howard'])
                 if d < reach + 380: out.add((i + di, j + dj))
+    # (and those of the ground beyond the two bends of the 'L', which a train looks straight out over: tools/view_ground.py)
+    import view_ground
+    there = view_ground.tester(lambda la, lo: proj(np.array([la]), np.array([lo]))[0]); q = view_ground.box(); (x0, y0), (x1, y1) = merc(q[0], q[1]), merc(q[2], q[3])
+    for i in range(int(x0 // T), int(x1 // T) + 1):
+        for j in range(int(y0 // T), int(y1 // T) + 1):
+            la, lo = unmerc((i + np.array([0, 1, 0, 1, 0.5])) * T, (j + np.array([0, 0, 1, 1, 0.5])) * T)
+            if there(proj(la, lo)).any(): out.add((i, j))
     return sorted(out)
 
 def fetch_one(src, i, j):

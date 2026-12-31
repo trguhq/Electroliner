@@ -5,6 +5,8 @@ usage: python3 tools/roof_heights.py fetch     the sources, into build/heights/ 
                                                surface of Cook County, 2022, at 1.25 m; the City's building footprints (data.cityofchicago.org, syp8-uezg); and Milwaukee County's lidar surface
                                                of 2010 (lio.milwaukeecountywi.gov, elevation/dsm_2010)
        python3 tools/roof_heights.py measure   data/roof_heights.csv
+       python3 tools/roof_heights.py more LIST.npz   the buildings of the city beyond the two bends of the 'L' (tools/view_ground.py) out of a list in the form of build/candidates.npz, for a scene that
+                                               has not been built with them yet: added to data/roof_heights.csv, whose other lines stay as they are
 Every building of 200 m2 and more in the scene's two records (data/*_buildings.csv), whatever the scene makes of it, so that a second run gives the same file. height_m: the main roof over the street:
 what two fifths of the plan reach; the street: the lowest twentieth of the ground within 30 m.
 city_year: the year of the footprint that covers the most of it, half and more (0: none, or none given). A loft made into flats has the year of that there: the scene asks the photograph too."""
@@ -65,9 +67,22 @@ def fetch():
                          ('-G', '--data-urlencode', '$select=the_geom,bldg_id,year_built', '--data-urlencode', '$where=' + w, '--data-urlencode', '$limit=50000')))
     list(ThreadPoolExecutor(3).map(lambda q: get(*q), jobs)); print(len(jobs), 'pieces asked for')
 def measure():
+    B = buildings(); H, Y = heights(B); write({w: ('%.1f' % H.get(w, 0), Y.get(w, 0)) for w in set(H) | set(Y)}); print(len(B), 'buildings of 200 m2 and more;', len(H), 'measured,', len(Y), "with the City's year")
+def more(path):
+    sys.path.insert(0, os.path.join(ROOT, 'tools')); import view_ground
+    d = np.load(path); f, ll = d['first'], d['latlon']; c = np.array([ll[f[k]:f[k + 1]].mean(0) for k in range(len(d['id']))]); far = view_ground.beyond(c[:, 0], c[:, 1]); had = {int(r['way']): (r['height_m'], r['city_year']) for r in csv.DictReader(open(os.path.join(ROOT, 'data/roof_heights.csv')))}; B = {}
+    for k in np.flatnonzero(far):
+        g = ll[f[k]:f[k + 1]]; x = np.array([proj(*q) for q in g]); a = 0.5 * abs(x[:, 0] @ np.roll(x[:, 1], -1) - x[:, 1] @ np.roll(x[:, 0], -1))
+        if a >= 200 and d['typ'][k] != 5 and int(d['id'][k]) > 0 and int(d['id'][k]) not in had: B[int(d['id'][k])] = np.vstack([g, g[:1]])
+    H, Y = heights(B); write({**had, **{w: ('%.1f' % H.get(w, 0), Y.get(w, 0)) for w in set(H) | set(Y)}}); print(len(B), 'buildings of 200 m2 and more beyond the bends;', len(H), 'measured,', len(Y), "with the City's year")
+def write(rows):
+    with open(os.path.join(ROOT, 'data/roof_heights.csv'), 'w', newline='') as f:
+        c = csv.writer(f, lineterminator='\n'); c.writerow(['way', 'height_m', 'city_year'])
+        for w in sorted(rows): c.writerow([w, *rows[w]])
+def heights(B):
     from PIL import Image
     from scipy.spatial import cKDTree
-    B = buildings(); H, Y = {}, {}; by = {}
+    H, Y = {}, {}; by = {}
     for w, g in B.items(): x, z = proj(*g.mean(0)); by.setdefault((int(x // Q), int(z // Q)), []).append(w)
     for (i, j), L in by.items():
         f = os.path.join(RAW, '%s/%d_%d.tif' % (surface(unproj(i * Q, (j + 1) * Q)[0])[0], i, j))
@@ -93,8 +108,5 @@ def measure():
         for i in T.query_ball_point(c, R0 + 120):
             if np.hypot(*(C[i] - c)) < R0 + rad[i]: best = max(best, (round(float(inside(P[i][0], X, Z).mean()), 3), P[i][1]))
         if best[1]: Y[w] = best[1]
-    with open(os.path.join(ROOT, 'data/roof_heights.csv'), 'w', newline='') as f:
-        c = csv.writer(f, lineterminator='\n'); c.writerow(['way', 'height_m', 'city_year'])
-        for w in sorted(set(H) | set(Y)): c.writerow([w, '%.1f' % H.get(w, 0), Y.get(w, 0)])
-    print(len(B), 'buildings of 200 m2 and more;', len(H), 'measured,', len(Y), "with the City's year")
-if __name__ == '__main__': {'fetch': fetch, 'measure': measure}[sys.argv[1]]()
+    return H, Y
+if __name__ == '__main__': {'fetch': fetch, 'measure': measure, 'more': lambda: more(sys.argv[2])}[sys.argv[1]]()
