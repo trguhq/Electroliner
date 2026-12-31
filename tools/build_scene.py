@@ -2172,12 +2172,13 @@ def on_far_rail(pts, more=0.0):
         for a_, b_ in zip(q_[:-1], q_[1:]): d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1); out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < w_ / 2 + more
     return out
 if not LINE and os.path.exists(_rw_f):
+    _wstr = water_rings[len(_wtest):]                                 # (the rivers' and canals' own strips where they have no outline: _wet does not know them)
     _rlo, _rhi = (np.array([getattr(b_[7], f_)(0) for b_ in blds]) for f_ in ('min', 'max')); _rw_at = {}      # (_rw_at: those set, by the squares of 40 m they reach into)
     def _squares(p_): (x0, z0), (x1, z1) = np.floor(p_.min(0) / 40).astype(int), np.floor(p_.max(0) / 40).astype(int); return [(x_, z_) for x_ in range(x0, x1 + 1) for z_ in range(z0, z1 + 1)]
     for i_, b_ in enumerate(json.load(open(_rw_f))['buildings']):
         p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0]); edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.1)])
         off_ = 'out of reach' if d_ > reach_of(c, s_) else "a landmark's ground" if on_landmark(c) or overlaps_landmark(p) else 'track' if on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or too_near(p, c, s_) else "a station's ground" if set_back(p) is not p else \
-            'water' if _wet(np.vstack([edge_, c[None]])).any() else 'a street' if _in_street(p) else 'open ground' if on_lot(p) else "a railroad's ground" if on_far_rail(edge_, 1.0).any() else 'a building' if any(_covers(p, blds[k_][7]) for k_ in np.nonzero((_rlo < p.max(0)).all(1) & (_rhi > p.min(0)).all(1))[0]) or any(_covers(p, q_) for k_ in _squares(p) for q_ in _rw_at.get(k_, ())) else ''
+            'water' if _wet(np.vstack([edge_, c[None]])).any() or any(inside(w_, np.vstack([edge_, c[None]])).any() for w_ in _wstr if (w_.min(0) < p.max(0)).all() and (w_.max(0) > p.min(0)).all()) else 'a street' if _in_street(p) else 'open ground' if on_lot(p) else "a railroad's ground" if on_far_rail(edge_, 1.0).any() else 'a building' if any(_covers(p, blds[k_][7]) for k_ in np.nonzero((_rlo < p.max(0)).all(1) & (_rhi > p.min(0)).all(1))[0]) or any(_covers(p, q_) for k_ in _squares(p) for q_ in _rw_at.get(k_, ())) else ''
         if off_: _rw_off[off_] = _rw_off.get(off_, 0) + 1; continue
         for k_ in _squares(p): _rw_at.setdefault(k_, []).append(p)
         typ = _L_KIND[b_['type']]; lat, lon = unproj(c[0], c[1]); _nrec += 1
@@ -2879,6 +2880,17 @@ if trees:                                  # nor on the beach or the lake of 195
     print('trees left off the shore of 1950 at Edgewater: %d' % int(_ts.sum()))
 if trees and L_BARE:                         # nor on ground kept bare about a landmark (tools/districts_1950.py, lots)
     _tg = _in_polys(L_BARE, np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept off bare ground: %d' % int(_tg.sum()))
+if trees and not LINE:                       # nor, about the two bends and in the city beyond them, inside a building or on a roadway (a yard's trees keep clear of walls, not of what lies within them, and a street's of its own roadway, not of the one it crosses)
+    _tc = np.array([[t_[1], t_[2]] for t_ in trees]); _ts, _td = locate(_tc); _tk = np.flatnonzero(in_wedge(_tc) | (_ts >= 11900.0) & (_ts <= 15300.0) & (_td <= 1000.0)); _to = set()
+    if len(_tk):
+        _x0, _x1 = _tc[_tk].min(0) - 60, _tc[_tk].max(0) + 60; _tb = [b_[7] for b_ in blds if (b_[7].max(0) > _x0).all() and (b_[7].min(0) < _x1).all()]; _tlo, _thi = np.array([q_.min(0) for q_ in _tb]), np.array([q_.max(0) for q_ in _tb])
+        _tr = [(np.asarray(r_[4], float), r_[3] / 2) for r_ in roads if r_[1] <= 3 and len(r_[4]) >= 2 and (np.max(r_[4], axis=0) > _x0).all() and (np.min(r_[4], axis=0) < _x1).all()]; _ta, _tz, _tw = np.vstack([q_[:-1] for q_, _ in _tr]), np.vstack([q_[1:] for q_, _ in _tr]), np.concatenate([np.full(len(q_) - 1, w_) for q_, w_ in _tr]); _tv = _tz - _ta; _tl = np.maximum((_tv * _tv).sum(1), 1e-6)
+        for i_ in _tk:
+            c_ = _tc[i_]
+            if any(inside(_tb[k_], c_[None])[0] for k_ in np.flatnonzero((_tlo < c_).all(1) & (_thi > c_).all(1))): _to.add(int(i_)); continue
+            f_ = np.clip(((c_ - _ta) * _tv).sum(1) / _tl, 0, 1)
+            if (np.hypot(*(c_ - _ta - f_[:, None] * _tv).T) < _tw).any(): _to.add(int(i_))
+    trees = [t_ for i_, t_ in enumerate(trees) if i_ not in _to]; print('trees kept out of the houses and off the roadways about the two bends and beyond them: %d of %d' % (len(_to), len(_tk)))
 if trees and _LANE_AT:                       # nor in a lane at the backs of the lots
     _tg = cKDTree(np.vstack(_LANE_AT)).query(np.array([[t_[1], t_[2]] for t_ in trees]))[0] < 2.7; trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]; print('trees kept out of the lanes about the two bends: %d' % int(_tg.sum()))
 if trees and _GLASS:
