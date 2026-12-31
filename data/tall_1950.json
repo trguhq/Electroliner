@@ -32,7 +32,12 @@
   {"way": 42702794, "name": "Music Administration Building, Northwestern University", "year": 1873, "by": "a building of its outline is on the photograph of 1938-39 in its western part"},
   {"way": 157657411, "name": "Gunsaulus Hall, Illinois Institute of Technology", "year": 1950, "by": "the institute's building history: 1949-50 (the City's footprints say 1957)"},
   {"way": 151781629, "name": "loft at 420 South Clinton Street (Gotham Lofts East)", "year": 1915, "by": "a loft made into flats (the City's 1999 is that); the year is ASSUMED"},
-  {"way": 1329393193, "name": "Borland Building (Printers Square)", "year": 1928, "by": "a building of its outline is on the photograph of 1938-39; built 1910 to 1928, made into flats later (the City's 1983)"}
+  {"way": 1329393193, "name": "Borland Building (Printers Square)", "year": 1928, "by": "a building of its outline is on the photograph of 1938-39; built 1910 to 1928, made into flats later (the City's 1983)"},
+  {"way": 366043547, "name": "Saint Mary of the Angels Church, 1850 North Hermitage Avenue", "year": 1920, "by": "finished in 1920; on the photograph of 1938-39"},
+  {"way": 209853505, "name": "Saint Stanislaus Kostka Church, 1351 West Evergreen Avenue", "year": 1881, "by": "finished in 1881; on the photograph of 1938-39"},
+  {"way": 209882912, "name": "a loft 120 m long, north of Fullerton Avenue (41.9258 N, 87.6630 W)", "year": 1938, "by": "on the photograph of 1938-39"},
+  {"way": 209853711, "name": "school at Division and Cleaver Streets", "year": 1938, "by": "its roof is on the photograph of 1938-39"},
+  {"way": 209846968, "name": "school south of Division Street, west of Cleaver Street", "year": 1938, "by": "its roof is on the photograph of 1938-39"}
  ],
  "later": [
   {"way": 210679141, "name": "Eliot House", "why": "Eliot House, by the City 1962; the record's 1932 is an earlier building's"},
