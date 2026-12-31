@@ -3,6 +3,7 @@
 * skærmbillede
 * flere områder, der ses i det fjerne, er udfyldt
 * forlystelsesparken Riverside i det fjerne
+* spilbar togdrift på Ravenswood-linjen
 
 # 30. december 2026
 

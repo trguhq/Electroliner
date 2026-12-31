@@ -3,6 +3,7 @@
 * skjámynd
 * fyllt upp í fleiri svæði sem sjást í fjarska
 * skemmtigarðurinn Riverside í fjarska
+* spilanlegar lestarferðir á Ravenswood-línunni
 
 # 30. desember 2026
 
