@@ -35,6 +35,9 @@ struct LineData {
     // given here (first point, how many, where their sections begin in railSecs) and, after them, tracks of the line's own (tools/line_rails.py). railsOf: how long that list was then
     const int (*railRuns)[3] = nullptr; const int* nrailRuns = nullptr; const short* railSecs = nullptr;
     const SceneRail* rails = nullptr; const int* nrails = nullptr; const int* railsOf = nullptr;
+    double trestle = 0;                             // where one of its bridges begins that is a timber trestle (0: none is)
+    const char* course = nullptr;                   // the CTA's own service on it: the courses of the computer's trains (src/gen/cta_paths.cpp) whose names begin so turn off onto it, and run on over it to its end; null: none
+    int carsRush = 0, carsOther = 0;                // how many cars that service's trains have in the rush hours and at other times (0: as elsewhere, by the hour)
 };
 extern const LineData line_evanston, line_ravenswood;
 
@@ -45,6 +48,14 @@ const SceneData& line_scene();
 // Is the line the main line's own track at s (its distances the main line's there)? Everything placed by a distance
 // along the main line (Howard Street, the Skokie Valley's prairie, Milwaukee's streets...) holds only where it is.
 bool line_on_main(double s);
+bool line_trestle(double s0);               // is the bridge that begins at s0 a timber trestle
+// Does the line turn off short of Howard, where the North Shore's trains and the other 'L' trains go on by the main line (the Ravenswood)? They run then as on the main line, by its route, its timetable and
+// its measure, whatever is driven: line_through and line_through_scene are that line's (else the line in use's), and beyond line_split nothing of theirs lies on the line driven.
+bool line_parted();
+const RouteData& line_through();
+const SceneData& line_through_scene();
+bool line_own_course(const char* name);     // is a course of the computer's trains (src/cta.h) the CTA's service on the line in use
+int line_cta_cars(bool rush);               // how many cars its trains have (0: as elsewhere, by the hour)
 double line_split();                        // where the line leaves the main line (beyond its end on the main line itself)
 extern double LINE_GROUND;                  // from where the track may lie on the ground, with streets across it on the level: before it the 'L' stands on its structure or its fill
 bool line_third_rail(double s);             // is a train at s taking power from a third rail (else from the trolley wire)

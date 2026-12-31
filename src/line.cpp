@@ -163,6 +163,49 @@ static void join_rails(const LineData& L) {
     BRANCH_RAILS = r; NBRANCH_RAILS = m;
 }
 
+// The computer's trains of the line's own service. Their courses (tools/build_cta_paths.py: the Ravenswood's two, round the Outer and the Inner Loop) turn off the main line and run to the edge of what it shows of
+// the branch. On the line itself they are carried on over its own two tracks to its end: from where a course comes onto the southbound track short of the junction to where it leaves the northbound one it is as it
+// was, point for point; before it come the points of the line's track in, after it those of its track out, as far apart and numbered 8 and 7 (cta.h); its stops, its fork and its crossovers are moved on by as much.
+static CtaPath COURSES[CTA_MAX_PATHS];
+static void join_courses(const LineData& L) {
+    const double end = route_length(CRD) - 3; const RouteData& E = *L.rd;
+    auto at = [&](double s, bool in) { const Frame f = route_frame(CRD, s); return in ? f.p + f.r * route_southbound(CRD, s) : f.p; };
+    int n = 0;
+    for (int p = 0; p < CTA_NPATHS_MAIN && p < CTA_MAX_PATHS; p++) {
+        const CtaPath& P = CTA_PATHS_MAIN[p]; CtaPath& C = COURSES[n++]; C = P;
+        if (!line_own_course(P.name)) continue;
+        int a = -1, b = -1; for (int k = 0; k < P.n; k++) { if (a < 0 && P.pt[k].col == 1 && P.pt[k].s < L.s0 - 4) a = k; if (P.pt[k].col == 0 && P.pt[k].s < L.s0 - 4) b = k; }
+        if (a < 0 || b <= a) continue;
+        // the track in and the track out, each from the junction to the end
+        const int cap = (int)((end - L.s0) / P.step * 1.05) + 20; float* D[2]; int m[2]; double endAt[2] = {0, 0};
+        for (int w = 0; w < 2; w++) {      // 0 in, 1 out: the distances along the line, `step` metres of track apart
+            D[w] = (float*)el_alloc(sizeof(float) * (usize)cap); m[w] = 0; double s = P.pt[w ? b : a].s; V3 q = at(s, !w);
+            while (m[w] < cap) {
+                double ds = P.step; for (int it = 0; it < 3; it++) { const V3 z = at(s + ds, !w) - q; ds *= P.step / m_max(m_sqrt(z.x * z.x + z.z * z.z), 0.5); }
+                if (s + ds > end) break;
+                s += ds; q = at(s, !w); D[w][m[w]++] = (float)s;
+            }
+            endAt[w] = s;
+        }
+        const int n0 = m[0], n1 = b - a + 1, N = n0 + n1 + m[1]; CtaPathPt* pt = grab<CtaPathPt>(N);
+        for (int k = 0; k < N; k++) {
+            if (k >= n0 && k < n0 + n1) { pt[k] = P.pt[a + k - n0]; continue; }
+            const bool in = k < n0; const double s = in ? D[0][n0 - 1 - k] : D[1][k - n0 - n1]; const V3 q = at(s, in);
+            pt[k] = CtaPathPt{(float)q.x, (float)q.y, (float)q.z, (float)s, 17.0f, (signed char)(in ? 8 : 7)};
+        }
+        const float moved = (n0 - a) * P.step; float* st = grab<float>(P.nstops + 2 * E.nstops + 1); int ns = 0;
+        auto along = [&](int w, double s) { int k = 0; while (k + 1 < m[w] && D[w][k] < s) k++; return (float)((w ? n0 + n1 + k : n0 - 1 - k) * P.step); };
+        for (int i = E.nstops - 1; i >= 0; i--) if (E.stops[i].s < endAt[0]) st[ns++] = along(0, E.stops[i].s);
+        for (int i = 0; i < P.nstops; i++) if (P.stops[i] >= a * P.step && P.stops[i] <= b * P.step) st[ns++] = P.stops[i] + moved;
+        for (int i = 0; i < E.nstops; i++) if (E.stops[i].s < endAt[1]) st[ns++] = along(1, E.stops[i].s);
+        C.pt = pt; C.n = N; C.stops = st; C.nstops = ns;
+        if (P.fork > 0) C.fork = P.fork + moved;
+        for (int z = 0; z < 2; z++) if (P.xo[2 * z + 1] > P.xo[2 * z]) { C.xo[2 * z] = P.xo[2 * z] + moved; C.xo[2 * z + 1] = P.xo[2 * z + 1] + moved; }
+        el_free(D[0]); el_free(D[1]);
+    }
+    CTA_PATHS = COURSES; CTA_NPATHS = n;
+}
+
 void line_use(int id) {
     for (int i = 0; i < NOWNED; i++) el_free(OWNED[i]);
     NOWNED = 0; CUR = nullptr;
@@ -182,6 +225,7 @@ void line_use(int id) {
     join(*CUR);
     BRANCH_SEC = CUR->railSec;                     // (the side tracks are the world's, one list: this line's sections for them)
     if (CUR->rails) join_rails(*CUR);
+    if (CUR->course) join_courses(*CUR);
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
     if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }
 }
@@ -190,6 +234,12 @@ const SceneData& line_scene() { return CUR ? CSC : scene_howard_dempster; }
 bool line_on_main(double s) { return !CUR || s < CUR->s0; }
 int line_streets(const float** runs) { *runs = CUR ? CUR->streets : nullptr; return CUR && CUR->streets ? *CUR->nstreets : 0; }
 double line_cta_end() { return CUR ? CUR->ctaEnd : 0; }
+bool line_parted() { return CUR && CUR->s0 < ROUTE_HOWARD - 1000; }
+const RouteData& line_through() { return CUR && !line_parted() ? CRD : route_howard_dempster; }
+const SceneData& line_through_scene() { return CUR && !line_parted() ? CSC : scene_howard_dempster; }
+bool line_own_course(const char* name) { if (!CUR || !CUR->course) return false; const char* a = CUR->course; while (*a && *a == *name) { a++; name++; } return !*a; }
+int line_cta_cars(bool rush) { return !CUR ? 0 : rush ? CUR->carsRush : CUR->carsOther; }
+bool line_trestle(double s0) { return CUR && CUR->trestle > 0 && m_abs(CUR->trestle - s0) < 1; }
 double line_split() { return CUR ? CUR->s0 : 1e18; }
 bool line_third_rail(double s) {
     if (!CUR || s < CUR->s0) return s < third_rail_end();

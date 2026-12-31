@@ -21,7 +21,8 @@ static LatFn SWEEP_LAT = nullptr;
 // which bridges a bridges-only sweep covers: 0 all, 1 plate-girder spans, 2 the long steel elevated structure, 3 the concrete subways of the track elevation
 static int SWEEP_SPANS = 0;
 const double LONG_SPAN = 150.0;      // longer than this a bridge is a steel viaduct on bents: the 'L' structure, and the North Shore Channel viaduct of 1925
-static int bridge_type_at(const RouteData& rd, double s);      // (BRIDGE_GIRDER, BRIDGE_STEEL or BRIDGE_SUBWAY; -1 off a bridge)
+static int bridge_type_at(const RouteData& rd, double s);      // (BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY or BRIDGE_TRESTLE; -1 off a bridge)
+static int TRESTLE = -1;                                       // the span that is a timber trestle, if the line has one: it has no girders and no solid deck
 // One of the route's other tracks as it is drawn: only from station to station where both have it. (route_track gives the
 // nearer station's figure half way on towards a station that has none, which is right for a train's place but ran the
 // ties on 2.5 m beyond the end of the rails, and hid the first length of a side track that takes the track on from there,
@@ -85,6 +86,7 @@ static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, do
             if (havePrev) {
                 bool onBridge = route_bridge_weight(rd, s - step * 0.5, 0) > 0;
                 if (mode == 2 && onBridge && SWEEP_SPANS && bridge_type_at(rd, s - step * 0.5) != SWEEP_SPANS - 1) onBridge = false;
+                if (mode == 2 && onBridge && TRESTLE >= 0 && s - step * 0.5 >= rd.spans[TRESTLE].s0 && s - step * 0.5 <= rd.spans[TRESTLE].s1) onBridge = false;
                 if (mode == 0 || (mode == 1 && !onBridge) || (mode == 2 && onBridge)) {
                     mb.tri(prev, prev + 1, a + 1, blend);
                     mb.tri(prev, a + 1, a, blend);
@@ -321,7 +323,7 @@ static void face3(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 out, Col col) {
 // stream's own bank or the side of a street's cutting, and falls to it as it lies.
 static V3 level(V3 d);
 struct Abut { double face, tan, lo, hi, hb, hf; int dir; V3 p, t, r; double sx, kerb; int type; int in[2]; double rw; int street; };      // street: the flags of that street; sx, kerb: where the street's middle passes under and half its width kerb to kerb (0: no street); type: BRIDGE_*; rw: no street but a railroad's tracks (their middle at sx): half the width they need, square across them (0: none)
-enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt")
+enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY, BRIDGE_TRESTLE };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt"); a timber trestle (build_trestle)
 static Abut ABUTS[256][2];
 // The dip of the street under each bridge. Under a railway bridge a street needs headroom: where the ground gives less than 5.0 m below the rails (4.3 m clear under a 0.7 m
 // girder; ASSUMED figures) the street dips, as the subways under such bridges did, and eases back to the ground out from the tracks (road_adjust; the ground is cut down to the
@@ -476,6 +478,7 @@ static void abut_init(const World& w) {
         bool own = !line_on_main((sp.s0 + sp.s1) / 2);
         if (wl && (own ? sp.s1 - sp.s0 < 34 : sp.s1 < ROUTE_HOWARD - 70)) ABUTS[i][0].type = ABUTS[i][1].type = BRIDGE_SUBWAY;
     }
+    TRESTLE = -1; for (int i = 0; i < rd.nspans && i < 256; i++) if (line_trestle(rd.spans[i].s0)) { TRESTLE = i; ABUTS[i][0].type = ABUTS[i][1].type = BRIDGE_TRESTLE; }
 }
 // How far a place stands behind an abutment's wall, measured along the track there: more than 0 in the bank, less under the bridge.
 static double abut_dist(const Abut& a, V3 P) {
@@ -8920,6 +8923,38 @@ int world_wings(const World& w, double s0, double s1, double* out, int cap) {
     }
     return n;
 }
+// A timber trestle (line.h, LineData::trestle: the Ravenswood's over the North Branch, until 1981): a bent of piles under a cap about every 15 ft, square to the track, the outer piles on a batter and planks
+// across them where they stand high; a stringer under each rail from cap to cap; the ties open on the stringers, a guard timber along their ends. Nothing stands above or beside the track. Of this one it is
+// only written that it was of timber, low and "rather makeshift": its dimensions are ASSUMED, those of the common pile trestle of its time.
+static const Col TRESTLE_WOOD = {74, 60, 47, 255};
+const double TRESTLE_BAY = 4.6, TRESTLE_STRINGER = 0.42, TRESTLE_CAP = 0.34, TRESTLE_PILE = 0.15;
+static void build_trestle(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    if (TRESTLE < 0) return;
+    const RouteSpan& sp = rd.spans[TRESTLE]; if (sp.s1 <= s0 || sp.s0 > s0 + SECTION_LEN) return;
+    const int n = (int)((sp.s1 - sp.s0) / TRESTLE_BAY + 0.5); const Col wood = TRESTLE_WOOD, dark = scale(wood, 0.82), pale = snowed(scale(wood, 1.15), 0.5);
+    auto bent = [&](int k) { return sp.s0 + m_clamp((sp.s1 - sp.s0) * k / n, 0.25, sp.s1 - sp.s0 - 0.25); };
+    for (int k = 0; k <= n; k++) {
+        const double s = bent(k); if (s <= s0 || s > s0 + SECTION_LEN) continue;
+        const Frame f = route_frame(rd, s); const double sb = route_southbound(rd, s), deck = -RAIL_H - TIE_H, seat = deck - TRESTLE_STRINGER, foot = seat - TRESTLE_CAP;
+        auto at = [&](const Frame& g, double lat, double y) { return g.p + g.r * lat + V3{0, y, 0} - anchor; };
+        if (k < n) {      // the stringers to the next bent, and the guard timbers
+            const Frame g = route_frame(rd, bent(k + 1)); const double sb1 = route_southbound(rd, bent(k + 1));
+            for (int tr = 0; tr < 2; tr++) for (int sd = -1; sd <= 1; sd += 2) {
+                const double a = (tr ? sb : 0), b = (tr ? sb1 : 0);
+                beam(mb, at(f, a + sd * 0.753, seat + TRESTLE_STRINGER / 2), at(g, b + sd * 0.753, seat + TRESTLE_STRINGER / 2), TRESTLE_STRINGER / 2, 0.20, dark);
+                beam(mb, at(f, a + sd * 1.24, -RAIL_H + 0.07), at(g, b + sd * 1.24, -RAIL_H + 0.07), 0.07, 0.08, pale);
+            }
+        }
+        beam(mb, at(f, sb - 1.95, foot + TRESTLE_CAP / 2), at(f, 1.95, foot + TRESTLE_CAP / 2), TRESTLE_CAP / 2, 0.17, wood);
+        const double lat[7] = {sb - 1.55, sb - 0.5, sb + 0.55, sb / 2, -0.55, 0.5, 1.55}; double low = 1e9;
+        for (int q = 0; q < 7; q++) {
+            const double y0 = strip_height(rd, s, lat[q]) - 1.5 - f.p.y, h = foot - y0, out = q == 0 ? -h / 7 : q == 6 ? h / 7 : 0; low = m_min(low, h);
+            if (h > 0.2) beam(mb, at(f, lat[q] + out, y0), at(f, lat[q], foot), TRESTLE_PILE, TRESTLE_PILE, scale(wood, 0.90 + 0.16 * hash2(k, q + 5)));
+        }
+        if (low > 3.0)      // the sway braces, one each way across the bent's two faces
+            for (int e = -1; e <= 1; e += 2) { const V3 o = f.t * (e * (TRESTLE_PILE + 0.05)); const double y1 = foot - 0.15, y0 = foot - low + 1.9; beam(mb, at(f, e > 0 ? lat[0] : lat[6], y1) + o, at(f, e > 0 ? lat[6] : lat[0], y0) + o, 0.12, 0.04, dark); }
+    }
+}
 static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double /*s0*/) {
     const V3 up = {0, 1, 0};
     for (int q = 0; q < ABUT_ROWS.n; q++) {
@@ -8934,9 +8969,10 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         for (int i = 0; i < ar.n; i++) if (ar.src[i] != COL_GRID && ar.lat[i] > end[0] - 12 && ar.lat[i] < end[1] + 12) bot = m_min(bot, (double)ar.front[i].y);
         bot -= 2.5;
         const double pour = 0.96 + 0.07 * hash2(ar.span, 11 + ar.end);            // (each abutment's concrete weathered a little differently)
-        const Col conc = scale(CONCRETE, pour), cope = scale(COPING, pour), concS = scale(conc, 0.96);
+        const bool timber = ab.type == BRIDGE_TRESTLE;                            // (a trestle's: a bulkhead of planks)
+        const Col conc = timber ? TRESTLE_WOOD : scale(CONCRETE, pour), cope = timber ? scale(TRESTLE_WOOD, 1.15) : scale(COPING, pour), concS = scale(conc, 0.96);
         const double yl = rail(seat[0]), yr = rail(seat[1]);
-        const double drop = subway ? 1.95 : ABUT_GIRDER;                          // the seat, under the girders' ends (a subway's slab: under its soffit)
+        const double drop = subway ? 1.95 : timber ? RAIL_H + TIE_H + TRESTLE_STRINGER + TRESTLE_CAP : ABUT_GIRDER;      // the seat, under the girders' ends (a subway's slab: under its soffit)
         // the breast wall, the seat on it, and the back wall behind the girders' ends up to the ballast
         face4(mb, P(seat[0], ABUT_SEAT, bot), P(seat[1], ABUT_SEAT, bot), P(seat[1], ABUT_SEAT, yr - drop), P(seat[0], ABUT_SEAT, yl - drop), out, conc);
         face4(mb, P(seat[0], ABUT_SEAT, yl - drop), P(seat[1], ABUT_SEAT, yr - drop), P(seat[1], 0, yr - drop), P(seat[0], 0, yl - drop), up, cope);
@@ -8994,7 +9030,7 @@ static void bridge_piers(MeshBuilder& mb, const RouteData& rd, V3 anchor, double
     const Col lsteel = rgb(0.16, 0.17, 0.18);
     for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
-        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN) continue;
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN || i == TRESTLE) continue;
         const Abut& ab = ABUTS[i][0]; const Abut& ab1 = ABUTS[i][1];
         const double sk = m_sqrt(1 + ab.tan * ab.tan);
         double at[8]; int kind[8]; int n = 0;                                    // where each stands along our centre line; 0 a wall pier, 1 a kerb's bent, 2 the middle's
@@ -9848,7 +9884,7 @@ static bool section_step(World& w, SectionWork& j) {
         if (base) {
             build_portal(B, w, idx, anchor);
             rail_abutments(B, rd, anchor, s0);
-            bridge_piers(B, rd, anchor, s0);
+            bridge_piers(B, rd, anchor, s0); build_trestle(B, rd, anchor, s0);
             subway_decks(B, rd, anchor, s0);
             street_abutments(B, w, idx, anchor);
             bridge_works(B, w, idx, anchor);

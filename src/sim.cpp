@@ -3144,9 +3144,21 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
 // southbound line round the Loop, on the line beside ours going south, on ours going north; and
 // while it turns from Van Buren up Wabash, behind the turn on Van Buren still, easing across to
 // our track on Wabash.
+// How far along the line the place lies that is `behind` metres back from s on the track beside ours, by that track's own length: outside a sharp curve it is longer than the line's
+// measure (into Kimball, round a curve of 36 m, by a sixth: the cars of an inbound train stood 2.3 m apart there), inside one shorter.
+static double southbound_back(const RouteData& rd, double s, double behind) {
+    auto at = [&](double q) { const Frame f = route_frame(rd, q); return f.p + f.r * route_southbound(rd, q); };
+    const double way = behind < 0 ? -1 : 1; double left = m_abs(behind); V3 p = at(s);
+    while (left > 1e-6) {
+        const double h = m_min(left, 5.0), q = s + way * h; const V3 n = at(q); double d = length(n - p); if (d < 0.6 * h || d > 1.6 * h) d = h;      // (where the second track begins or ends at once: by the line)
+        if (d >= left) return s + way * h * left / d;
+        left -= d; s = q; p = n;
+    }
+    return s;
+}
 static V3 cta_track_point(const RouteData& rd, double behind) {
     const Train& t = g->train;
-    double s = t.s - t.dir * behind; Frame f;
+    double s = t.dir < 0 && t.s > line_split() - 200 ? southbound_back(rd, t.s, behind) : t.s - t.dir * behind; Frame f;
     if (g->loopTurned && t.dir > 0 && s < g->loopB) {
         if (s < g->turnS) { if (route_alt_frame(rd, g->loopA + (g->turnS - s), f)) return f.p; }      // still on Van Buren
         double u = (s - g->turnS) / (g->loopB - g->turnS), a = u * PI / 2;                              // on the curve
