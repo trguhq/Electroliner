@@ -241,6 +241,7 @@ bool line_own_course(const char* name) { if (!CUR || !CUR->course) return false;
 const char* line_course() { return CUR && CUR->course ? CUR->course : ""; }
 int line_cta_cars(bool rush) { return !CUR ? 0 : rush ? CUR->carsRush : CUR->carsOther; }
 bool line_trestle(double s0) { return CUR && CUR->trestle > 0 && m_abs(CUR->trestle - s0) < 1; }
+double line_slim(double s) { return !CUR || CUR->slim1 <= 0 ? 0 : m_clamp(m_min(s - CUR->slim0, CUR->slim1 - s) / 15 + 1, 0, 1); }      // (eased over 15 m, a bay, either end)
 double line_split() { return CUR ? CUR->s0 : 1e18; }
 bool line_third_rail(double s) {
     if (!CUR || s < CUR->s0) return s < third_rail_end();

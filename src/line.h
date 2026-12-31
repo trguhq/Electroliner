@@ -38,6 +38,7 @@ struct LineData {
     double trestle = 0;                             // where one of its bridges begins that is a timber trestle (0: none is)
     const char* course = nullptr;                   // the CTA's own service on it: the courses of the computer's trains (src/gen/cta_paths.cpp) whose names begin so turn off onto it, and run on over it to its end; null: none
     int carsRush = 0, carsOther = 0;                // how many cars that service's trains have in the rush hours and at other times (0: as elsewhere, by the hour)
+    double slim0 = 0, slim1 = 0;                    // from where to where a building stands close against its steel structure on the side of the second track: nothing of it reaches farther than 1.9 m from that track's middle there
 };
 extern const LineData line_evanston, line_ravenswood;
 
@@ -49,6 +50,7 @@ const SceneData& line_scene();
 // along the main line (Howard Street, the Skokie Valley's prairie, Milwaukee's streets...) holds only where it is.
 bool line_on_main(double s);
 bool line_trestle(double s0);               // is the bridge that begins at s0 a timber trestle
+double line_slim(double s);                 // how far the structure's edge beside the second track is drawn in at s (LineData::slim0), from 0 to 1
 // Does the line turn off short of Howard, where the North Shore's trains and the other 'L' trains go on by the main line (the Ravenswood)? They run then as on the main line, by its route, its timetable and
 // its measure, whatever is driven: line_through and line_through_scene are that line's (else the line in use's), and beyond line_split nothing of theirs lies on the line driven.
 bool line_parted();

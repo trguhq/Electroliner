@@ -6044,8 +6044,9 @@ static double lat_third(const RouteData& rd, double s) {
 static double lat_girder_r(const RouteData& rd, double s) { Frame f = route_frame(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * 2.3, 2.0, -1, true, 0.5) ? TRACK_ABSENT : 0; }
 // (Where the track beside ours ends or begins at once, as at Tower 18, the girder outside it ends with it and the one
 // outside ours begins: none is drawn slantwise across from the one line to the other.)
+const double SLIM_IN = 0.55;                       // (where a building stands close against it, line_slim: by how much its edge beside the second track is drawn in)
 static double lat_girder_l(const RouteData& rd, double s) {
-    Frame f = route_frame(rd, s); double l = route_left(rd, s);
+    Frame f = route_frame(rd, s); double l = route_left(rd, s) + SLIM_IN * line_slim(s);
     if (m_abs(route_left(rd, s - 1.3) - route_left(rd, s + 1.3)) > 1.5) return TRACK_ABSENT;
     return SWEEP_SPANS == 1 && track_within(f.p + f.r * (l - 2.3), 2.0, -1, true, 0.5) ? TRACK_ABSENT : l;
 }
@@ -6643,7 +6644,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
                 const StreetRun* road = street_run(s);                             // Milwaukee's 6th Street viaduct: the bents as wide as the roadway and its walks
-                double bl = road ? lat_street(rd, s) - road->half - 1.6 : left - 2.4, br = road ? lat_street(rd, s) + road->half + 1.6 : 2.4;
+                double bl = road ? lat_street(rd, s) - road->half - 1.6 : left - 2.4 + SLIM_IN * line_slim(s), br = road ? lat_street(rd, s) + road->half + 1.6 : 2.4;
                 int nc = road ? 4 : 2 + (int)(-left / 7.5);
                 // Where the subway's incline comes down between our two tracks (17th to 14th Street) each
                 // stands on a bent of its own, clear of the incline; their columns go down into its cut.
