@@ -255,6 +255,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -440040,43.032256,-87.916500,1950,,industrial,1,528,2,"kept: range on Canal Street, west one of two, in the Menomonee valley (data/valley_1951.json, 1004)",air-photo+outline-air-photo
 -440030,43.032876,-87.916658,1950,,industrial,2,355,2,"kept: narrow warehouse on the quay, in the Menomonee valley (data/valley_1951.json, 1003)",air-photo+outline-air-photo
 -440020,43.032765,-87.916113,1950,,industrial,2,1924,2,"kept: works of one high storey with five roof lights, on the river, in the Menomonee valley (data/valley_1951.json, 1002)",air-photo+outline-air-photo
+-434830,41.867664,-87.627118,1900,,store,3,271,3,"kept: corner building of three storeys, State Street and Roosevelt Road, beside the L (data/l_buildings_1950.json, 483)",record+outline-air-photo
+-434820,41.867749,-87.627126,1900,,store,3,135,3,"kept: one of four brick fronts of three storeys, north of the corner of Roosevelt Road, beside the L (data/l_buildings_1950.json, 482)",record+outline-air-photo
+-434810,41.867807,-87.627128,1900,,store,3,133,3,"kept: one of four brick fronts of three storeys, north of the corner of Roosevelt Road, beside the L (data/l_buildings_1950.json, 481)",record+outline-air-photo
+-434800,41.867865,-87.627130,1900,,store,3,133,3,"kept: one of four brick fronts of three storeys, north of the corner of Roosevelt Road, beside the L (data/l_buildings_1950.json, 480)",record+outline-air-photo
+-434790,41.867923,-87.627131,1900,,store,3,133,3,"kept: one of four brick fronts of three storeys, north of the corner of Roosevelt Road, beside the L (data/l_buildings_1950.json, 479)",record+outline-air-photo
+-434780,41.869058,-87.627048,1930,,industrial,3,988,3,"kept: garage on the corner of State and 11th Streets, beside the police headquarters; made the headquarters' north wing about 1961-62, beside the L (data/l_buildings_1950.json, 478)",record+outline-air-photo
 -434560,42.034151,-87.679133,1938,,store,1,66,2,"kept: store, beside the L (data/l_buildings_1950.json, 456)",air-photo+outline-air-photo
 -434550,42.034254,-87.679169,1938,,store,2,252,2,"kept: store building, Chicago Avenue, beside the L (data/l_buildings_1950.json, 455)",air-photo+outline-air-photo
 -434540,42.034136,-87.678821,1938,,apartment,3,463,2,"kept: flats and stores, Main Street, beside the L (data/l_buildings_1950.json, 454)",air-photo+outline-air-photo
@@ -492,7 +498,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -431330,41.869451,-87.626333,1909,,industrial,6,1199,3,"kept: loft of 1909-16, beside the L (data/l_buildings_1950.json, 133)",record+outline-today+record-type
 -431320,41.868733,-87.626366,1908,,industrial,4,1171,3,"kept: loft of 1908, beside the L (data/l_buildings_1950.json, 132)",record+outline-today+record-type
 -431310,41.868427,-87.626335,1938,,industrial,4,1307,2,"kept: five-storey loft, beside the L (data/l_buildings_1950.json, 131)",assumed+outline-today
--431300,41.868360,-87.627099,1938,,store,4,561,2,"kept: loft or hotel, State Street to the alley, beside the L (data/l_buildings_1950.json, 130)",air-photo+outline-air-photo
+-431300,41.868407,-87.627030,1920,,industrial,1,861,3,"kept: one-storey building from State Street to the alley, against the police headquarters' south wall, beside the L (data/l_buildings_1950.json, 130)",record+outline-air-photo
 -431290,41.868243,-87.626345,1878,,store,8,590,3,"kept: loft of 1878, beside the L (data/l_buildings_1950.json, 129)",record+outline-today+record-type
 -431280,41.868136,-87.626337,1938,,industrial,3,518,2,"kept: narrow loft or store under one white roof, Wabash Avenue to the L, next south of 1132 S. Wabash, beside the L (data/l_buildings_1950.json, 128)",air-photo+outline-air-photo
 -431270,41.867072,-87.627004,1938,,store,4,1397,2,"kept: corner building at Roosevelt Road and State Street, beside the L (data/l_buildings_1950.json, 127)",air-photo+outline-air-photo
@@ -26084,14 +26090,14 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7658,41.868654,-87.626143,,,store,4,177,0,"dropped: a stand-in, on the ground of a building that is known",
 -7657,41.868791,-87.626148,,,store,3,177,0,"dropped: a stand-in, on the ground of a building that is known",
 -7656,41.868802,-87.625532,,,store,3,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7655,41.868849,-87.627124,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-7655,41.868849,-87.627124,,,store,4,178,0,"dropped: a stand-in, on the ground of a building that is known",
 -7652,41.868438,-87.627092,,,store,4,208,0,"dropped: a stand-in, on the ground of a building that is known",
 -7651,41.868302,-87.627113,,,store,3,175,0,"dropped: a stand-in, on the ground of a building that is known",
--7650,41.868165,-87.627087,,,store,4,205,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7649,41.868028,-87.627108,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7648,41.867891,-87.627105,,,store,4,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7647,41.867745,-87.627103,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7646,41.867608,-87.627102,,,store,3,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-7650,41.868165,-87.627087,,,store,4,205,0,"dropped: a stand-in, on the ground of a building that is known",
+-7649,41.868028,-87.627108,,,store,4,178,0,"dropped: a stand-in, on the ground of a building that is known",
+-7648,41.867891,-87.627105,,,store,4,178,0,"dropped: a stand-in, on the ground of a building that is known",
+-7647,41.867745,-87.627103,,,store,4,177,0,"dropped: a stand-in, on the ground of a building that is known",
+-7646,41.867608,-87.627102,,,store,3,178,0,"dropped: a stand-in, on the ground of a building that is known",
 -7645,41.862234,-87.627684,,,store,4,175,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7644,41.862370,-87.627710,,,store,3,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7643,41.867712,-87.624395,,,store,3,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -29302,7 +29308,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 151216582,41.869790,-87.626291,,EX,civic,3,1228,0,"dropped: its place is taken by 135 of data/l_buildings_1950.json (the same building, as it is drawn from the map)",
 151216583,41.868249,-87.626286,1878,591,store,8,593,0,"dropped: its place is taken by 129 of data/l_buildings_1950.json (the same building, as it is drawn from the map)",
 151216584,41.868733,-87.626291,1908,591,store,7,1189,0,"dropped: its place is taken by 132 of data/l_buildings_1950.json (the same building, as it is drawn from the map)",
-151216585,41.868175,-87.627049,2003,299,apartment,8,1083,0,dropped: later than 1950 by the file of the landmark beside it (Chicago Police Headquarters),
+151216585,41.868175,-87.627049,2003,299,apartment,8,1083,0,"dropped: on ground that was open in 1950: open ground south of the police headquarters: a row of four storeys on the map of 1927, gone on the photograph of 1938-39; a parking deck on photographs of 1963 and 1966",
 151216587,41.870304,-87.626375,1918,597,store,1,789,0,"dropped: its place is taken by 138 of data/l_buildings_1950.json (the same building, as it is drawn from the map)",
 151216590,41.869065,-87.627062,2003,590,store,21,1002,0,dropped: later than 1950 by the file of the landmark beside it (Chicago Police Headquarters),
 151216593,41.868076,-87.630967,,,store,5,6774,0,dropped: nearer than 3 m to a track on the ground,
@@ -64878,7 +64884,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 226825895,41.867672,-87.626464,2013,517,store,2,149,0,dropped: built 2013,
 226825896,41.867792,-87.626648,,RR,store,3,876,0,"dropped: nearer than 1.5 m to a track of the 'L', or between its tracks",
 226826228,41.868362,-87.627027,2003,299,apartment,3,639,0,dropped: its place is taken by 130 of data/l_buildings_1950.json (its lot is taken),
-226826229,41.867966,-87.627049,2003,522,store,3,823,0,dropped: later than 1950 by the file of the landmark beside it (Chicago Police Headquarters),
+226826229,41.867966,-87.627049,2003,522,store,3,823,0,"dropped: on ground that was open in 1950: open ground south of the police headquarters: a row of four storeys on the map of 1927, gone on the photograph of 1938-39; a parking deck on photographs of 1963 and 1966",
 226830184,41.868489,-87.624647,1969,397,apartment,2,4407,0,dropped: built 1969,
 226885912,41.867218,-87.626156,1999,517,store,1,185,0,dropped: built 1999,
 226904160,41.869438,-87.627055,1924,318,apartment,4,1007,0,"dropped: its place is taken by 134 of data/l_buildings_1950.json (the same building, as it is drawn from the map)",

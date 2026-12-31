@@ -5308,7 +5308,7 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_stand(rd, p.x, p.z) + 0.10;
-        if (!world_wet(rd, p.x, p.z)) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99), carForm);
+        if (!world_wet(rd, p.x, p.z)) car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, placed < l.police ? CAR_POLICE : (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
 }

@@ -15722,6 +15722,16 @@ stand-ins gave way; 240 outlines are set back, 128 of them the map's own that st
 the 'L', 70 without a year). No wall is nearer than 2.9 m to a track of the 'L', none of the file's stands in a street. On the Evanston line 142 more by the distances and 1,729 doubles fewer. What was corrected after
 that trial (the five more, the hospital, which is a landmark now, the wholes and their parts, the photograph of 1951) was run by itself only.
 
+**The block of the police headquarters** (31 December 2026; the owner: "does chicago police headquarters have a parking lot with police cars and such next to it? there's a mostly empty lot with one stray stand-in building"). State
+Street from 11th Street to Roosevelt Road, by the insurance map of 1927, a photograph of 1928, the air photograph of 1938-39 and the Chicago Police Star of 1963, places from the photograph by the headquarters' own corner:
+- the corner of 11th Street: "the former garage on the corner of 11th and State", made offices and joined to the headquarters about 1961-62 (no. 478; 40 by 24.5 m, 17 m high by its lean on the photograph, good to 3 m; built between the map
+  and the photograph, 1930 ASSUMED; that the garage was the police's own is likely and nowhere said);
+- between it and the headquarters a yard 14 m wide, paved, with eight police cars and another (ASSUMED);
+- against the headquarters' south wall one storey from the street to the alley (no. 130, which the scan had taken for four: the whole south wall stands free, as on the photographs from the platform of 1963 and 1966);
+- beyond it 39 m of open ground in 1938, where the map of 1927 has four houses of four storeys and the photographs of 1963 and 1966 a parking deck: ASSUMED a parking lot in 1950, 28 cars, four of them the police's;
+- then four fronts of three storeys and the corner building (nos. 479 to 483), on the map and the photograph alike.
+A lot of the scene says how many of its cars are the police's (`SceneLot::police`; `police` in `yards`, `data/found_1950.json`); `car_emit` draws them with the paint, doors and lamp of the ones that drive (`police_marks`, `src/traffic.cpp`).
+
 ## No landmark in a train's way (0.3.41)
 
 The owner found St. Joseph's Church (Orleans Street) standing in one of the 'L's tracks. Its place is the mapped one; the four tracks as they are drawn
@@ -15776,6 +15786,9 @@ The Menomonee valley about the Sixth Street viaduct, Milwaukee, on the county's 
   lies in the outlines goes (`districts_1950.dry`). West Canal Street crosses the slip on a bridge (`bridged`), as the fire map says.
   No ordinary building stands in that water by more than a seventh of its ground (`_wet51` in `tools/build_scene.py`; the owner, 31 December: "building in water of canal on left heading south across viaduct in milwaukee"): one was a stand-in read off a dock basin where a ship lay
   (`stand_ins_out`), one of today's lay over the west slip, and the bridge tenders' houses stood on piers of their own, which the scene has not.
+  **Nothing else stands in water either, anywhere on the line** (class `Waters`, "nothing in the water", `tools/build_scene.py`). Parking lots had been kept 14 m off the middle line of a waterway; where the traced outlines took such a line's place 17 lots lay in the valley's
+  water, flickering at its surface. A lot is laid clear of every pond, river, canal and slip now, on another side of its building if need be, and at the end trees in water go, and buildings with more than half their ground in it (53 trees, 7 buildings on the main line, 3 on the
+  Evanston line). Buildings with less stay: many a warehouse of Chicago's stood on the dock wall itself, and the outlines there are good to a few metres.
 - **Tracks**: 42 of the Milwaukee Road's, traced along the rows of cars that stand on them on the photograph. The two main tracks left the valley at the foot of the bluff, passed under the viaduct, crossed Clybourn and North 5th Streets on the level, ran through the train shed of the Union Depot, and
   went south between the buildings over St. Paul and Plankinton Avenues to the swing bridge at the river's mouth; below the viaduct ten team tracks fan out, five house tracks run into the freight house on St. Paul Avenue, ten through tracks and the quay track under it. East of the viaduct the Reed Street yard: seven tracks
   with driveways between, on two leads off the freight line. Until now the yards were filled by rule, 27 parallel tracks over three freight houses and St. Paul Avenue, and the main line was that of the station of 1965. Which switch joined which track is ASSUMED; the rows are the photograph's. The track beyond the train shed's walls is not seen: the

@@ -198,6 +198,7 @@ double world_over_level(const World& w, int i);       // deck height of the i-th
 // side towards greater s along our line (side +1) or lesser (-1): a point of it over our own track, at the level of the deck's surface; `along`: the way
 // the edge runs, level and of unit length, towards the right of our track. False: no street was found crossing the line there.
 bool world_over_edge(const World& w, int i, int side, V3& at, V3& along);
+const int CAR_POLICE = 6;      // car_emit's colour for a police car
 void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, int form = 0);      // a standing car (traffic.cpp); form: 0 as the moving ones are; the render quality's cars away from the track: 1 its body, glass and a dark skirt only, 2 two boxes
 void van_emit(MeshBuilder& mb, V3 o, V3 fwd, int pick, double z);      // a standing delivery van in a paint of the town where it stands (traffic.cpp); pick: any number, which says which; z: where, south of the route's origin
 // a parking lot laid on the ground with cars standing in it
