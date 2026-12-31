@@ -23,8 +23,9 @@ enum { FAR_SAND = 101, FAR_LAWN = 102 };
 struct FarGround { double x0, z0, step; int nx, nz; const short* level; const unsigned char* cover; bool over; const float* town = nullptr; int ntown = 0; };
 // seen: the place on the line that it is seen from, the middle of the stretch, and about: how far off that a train may be for it to be held and drawn (beyond, the houses about the line hide it); plain: its buildings
 // more than FAR_PLAIN from the track have the plainest form (building_far); sides: they have their windows' panes on every wall, not only on those turned to the track: a train sees them from well to either side, and whoever flies there from the lake
-// bix, rix, tix: its buildings, streets and trees are these rows of the tables, in this order (none given: the tables' own order)
-struct FarCity { int ncells; const FarCell* cells; const SceneBuilding* blds; const float* bpts; const SceneRoad* roads; const float* rpts; const SceneTree* trees; FarGround ground; double seen, about; bool plain, sides; const int *bix = nullptr, *rix = nullptr, *tix = nullptr; };
+// bix, rix, tix: its buildings, streets and trees are these rows of the tables, in this order (none given: the tables' own order). off: a train has only those of its tiles whose middle lies no farther than this from
+// its own track; the free camera has them all
+struct FarCity { int ncells; const FarCell* cells; const SceneBuilding* blds; const float* bpts; const SceneRoad* roads; const float* rpts; const SceneTree* trees; FarGround ground; double seen, about; bool plain, sides; const int *bix = nullptr, *rix = nullptr, *tix = nullptr; double off = 1e9; };
 inline const SceneBuilding& far_bld(const FarCity& F, int i) { return F.blds[F.bix ? F.bix[i] : i]; }
 inline const SceneRoad& far_road(const FarCity& F, int i) { return F.roads[F.rix ? F.rix[i] : i]; }
 inline const SceneTree& far_tree_at(const FarCity& F, int i) { return F.trees[F.tix ? F.tix[i] : i]; }
