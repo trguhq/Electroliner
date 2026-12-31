@@ -435,6 +435,9 @@ order.wrong_way = Á þessu spori er ekið í hina áttina. Stöðvaðu, hemlað
 # What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
 hud.hide = Fela (má kveikja aftur í Stillingum)
 
+# The small bar that is left in its corner when the high-vis HUD or the speedometer HUD is closed, and brings it back: the word for such a readout alone, as short as can be, as in set.high_vis and set.speed.
+hud.tab = Mælaborð
+
 
 # === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
 

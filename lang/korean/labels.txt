@@ -431,6 +431,9 @@ order.wrong_way = 이 선로는 반대 방향으로 운행하는 선로입니다
 # What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
 hud.hide = 숨기기 (설정에서 다시 켤 수 있음)
 
+# The small bar that is left in its corner when the high-vis HUD or the speedometer HUD is closed, and brings it back: the word for such a readout alone, as short as can be, as in set.high_vis and set.speed.
+hud.tab = HUD
+
 
 # === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
 

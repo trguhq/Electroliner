@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "ZŁY KIERUNEK",
   "order.wrong_way": "Po tym torze jeździ się w przeciwnym kierunku. Zatrzymaj się, zahamuj i zmień kabinę.",
   "hud.hide": "Ukryj (włączysz ponownie w Ustawieniach)",
+  "hud.tab": "HUD",
   "legend.tab": "Klawisze",
   "legend.show": "Pokaż wykaz klawiszy",
   "legend.hide": "Schowaj wykaz klawiszy",

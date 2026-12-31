@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "YANLIŞ YÖN",
   "order.wrong_way": "Bu hat ters yönde kullanılır. Durun, fren yapın ve kabin değiştirin.",
   "hud.hide": "Gizle (Ayarlar’dan yeniden açılır)",
+  "hud.tab": "HUD",
   "legend.tab": "Tuşlar",
   "legend.show": "Tuş listesini göster",
   "legend.hide": "Tuş listesini kaldır",

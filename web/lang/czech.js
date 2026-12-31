@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "ŠPATNÝ SMĚR",
   "order.wrong_way": "Po této koleji se jezdí opačným směrem. Zastavte, zabrzděte a změňte kabinu.",
   "hud.hide": "Skrýt (znovu zapnete v Nastavení)",
+  "hud.tab": "HUD",
   "legend.tab": "Klávesy",
   "legend.show": "Zobrazit přehled kláves",
   "legend.hide": "Skrýt přehled kláves",

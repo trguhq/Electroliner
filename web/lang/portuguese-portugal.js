@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "SENTIDO ERRADO",
   "order.wrong_way": "Esta via é percorrida no outro sentido. Pare, trave e mude de cabina.",
   "hud.hide": "Ocultar (volta a ligar-se nas Definições)",
+  "hud.tab": "HUD",
   "legend.tab": "Teclas",
   "legend.show": "Mostrar a lista de teclas",
   "legend.hide": "Arrumar a lista de teclas",

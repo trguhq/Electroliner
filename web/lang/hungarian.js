@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "ROSSZ IRÁNY",
   "order.wrong_way": "Ezen a vágányon az ellenkező irányban közlekednek. Álljon meg, fékezzen, és cseréljen vezetőállást.",
   "hud.hide": "Elrejtés (a Beállításokban visszakapcsolható)",
+  "hud.tab": "HUD",
   "legend.tab": "Billentyűk",
   "legend.show": "A billentyűk listájának megjelenítése",
   "legend.hide": "A billentyűk listájának elrejtése",

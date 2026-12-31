@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "方向错误",
   "order.wrong_way": "这条轨道的行车方向相反。请停车、制动并换端。",
   "hud.hide": "隐藏（可在“设置”中重新显示）",
+  "hud.tab": "HUD",
   "legend.tab": "按键说明",
   "legend.show": "显示按键说明",
   "legend.hide": "收起按键说明",

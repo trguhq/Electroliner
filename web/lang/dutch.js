@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "VERKEERDE RICHTING",
   "order.wrong_way": "Dit spoor wordt in de andere richting bereden. Stop, rem en wissel van cabine.",
   "hud.hide": "Verbergen (weer aan te zetten in Opties)",
+  "hud.tab": "HUD",
   "legend.tab": "Toetsen",
   "legend.show": "Toetsenoverzicht tonen",
   "legend.hide": "Toetsenoverzicht verbergen",

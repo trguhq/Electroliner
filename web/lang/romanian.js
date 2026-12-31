@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "SENS GREȘIT",
   "order.wrong_way": "Pe această linie se circulă în sens opus. Opriți, frânați și schimbați cabina.",
   "hud.hide": "Ascunde (se reactivează din Setări)",
+  "hud.tab": "HUD",
   "legend.tab": "Taste",
   "legend.show": "Arată lista tastelor",
   "legend.hide": "Ascunde lista tastelor",

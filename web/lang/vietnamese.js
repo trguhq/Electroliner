@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "SAI HƯỚNG",
   "order.wrong_way": "Đường ray này chạy theo chiều ngược lại. Hãy dừng tàu, hãm phanh và đổi buồng lái.",
   "hud.hide": "Ẩn (bật lại trong Cài đặt)",
+  "hud.tab": "HUD",
   "legend.tab": "Phím",
   "legend.show": "Hiện danh sách phím",
   "legend.hide": "Cất danh sách phím",

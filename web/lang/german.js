@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "FALSCHE RICHTUNG",
   "order.wrong_way": "Dieses Gleis wird in der Gegenrichtung befahren. Anhalten, bremsen und den Führerstand wechseln.",
   "hud.hide": "Ausblenden (in den Optionen wieder einschaltbar)",
+  "hud.tab": "HUD",
   "legend.tab": "Tasten",
   "legend.show": "Tastenübersicht einblenden",
   "legend.hide": "Tastenübersicht ausblenden",

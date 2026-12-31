@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "逆方向",
   "order.wrong_way": "この線路は反対方向の列車が走る線路です。停車してブレーキをかけ、エンド交換をしてください。",
   "hud.hide": "隠す（「設定」で再表示できます）",
+  "hud.tab": "HUD",
   "legend.tab": "操作キー",
   "legend.show": "操作キー一覧を表示",
   "legend.hide": "操作キー一覧をしまう",

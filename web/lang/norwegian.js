@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "FEIL RETNING",
   "order.wrong_way": "Dette sporet kjøres i den andre retningen. Stans, brems og bytt førerrom.",
   "hud.hide": "Skjul (slås på igjen i Oppsett)",
+  "hud.tab": "HUD",
   "legend.tab": "Taster",
   "legend.show": "Vis tasteoversikten",
   "legend.hide": "Legg bort tasteoversikten",

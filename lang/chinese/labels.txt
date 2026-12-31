@@ -431,6 +431,9 @@ order.wrong_way = 这条轨道的行车方向相反。请停车、制动并换�
 # What it does, as the tip under the mouse: it hides the thing, and the thing's switch in Settings brings it back. As short as can be.
 hud.hide = 隐藏（可在“设置”中重新显示）
 
+# The small bar that is left in its corner when the high-vis HUD or the speedometer HUD is closed, and brings it back: the word for such a readout alone, as short as can be, as in set.high_vis and set.speed.
+hud.tab = HUD
+
 
 # === During a run on a desktop: the key legend (the box at the lower right that says what each key does) ===
 

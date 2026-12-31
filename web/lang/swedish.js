@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "FEL RIKTNING",
   "order.wrong_way": "Det här spåret körs åt andra hållet. Stanna, bromsa och byt hytt.",
   "hud.hide": "Dölj (slås på igen i Alternativ)",
+  "hud.tab": "HUD",
   "legend.tab": "Tangenter",
   "legend.show": "Visa tangentöversikten",
   "legend.hide": "Lägg undan tangentöversikten",

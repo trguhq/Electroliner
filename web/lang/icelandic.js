@@ -237,6 +237,7 @@ window.ElWords = {
   "order.wrong_heading": "RÖNG ÁTT",
   "order.wrong_way": "Á þessu spori er ekið í hina áttina. Stöðvaðu, hemlaðu og skiptu um stjórnklefa.",
   "hud.hide": "Fela (má kveikja aftur í Stillingum)",
+  "hud.tab": "Mælaborð",
   "legend.tab": "Lyklar",
   "legend.show": "Sýna lyklalistann",
   "legend.hide": "Fela lyklalistann",

@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "MAUVAIS SENS",
   "order.wrong_way": "Cette voie se parcourt dans l’autre sens. Arrêtez-vous, serrez le frein et changez de cabine.",
   "hud.hide": "Masquer (à réactiver dans Réglages)",
+  "hud.tab": "ATH",
   "legend.tab": "Touches",
   "legend.show": "Afficher la liste des touches",
   "legend.hide": "Ranger la liste des touches",

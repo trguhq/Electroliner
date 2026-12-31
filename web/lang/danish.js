@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "FORKERT RETNING",
   "order.wrong_way": "Dette spor køres i den anden retning. Stands, brems og skift førerrum.",
   "hud.hide": "Skjul (slås til igen i Opsætning)",
+  "hud.tab": "HUD",
   "legend.tab": "Taster",
   "legend.show": "Vis tastoversigten",
   "legend.hide": "Læg tastoversigten væk",

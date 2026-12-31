@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "VÄÄRÄ SUUNTA",
   "order.wrong_way": "Tätä raidetta ajetaan toiseen suuntaan. Pysähdy, jarruta ja vaihda ohjaamoa.",
   "hud.hide": "Piilota (palautetaan Asetuksista)",
+  "hud.tab": "HUD",
   "legend.tab": "Näppäimet",
   "legend.show": "Näytä näppäinluettelo",
   "legend.hide": "Piilota näppäinluettelo",

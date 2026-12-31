@@ -234,6 +234,7 @@ window.ElWords = {
   "order.wrong_heading": "DIREZIONE SBAGLIATA",
   "order.wrong_way": "Questo binario si percorre nell’altro senso. Si fermi, freni e cambi cabina.",
   "hud.hide": "Nascondi (si riattiva nelle Opzioni)",
+  "hud.tab": "HUD",
   "legend.tab": "Tasti",
   "legend.show": "Mostra l’elenco dei tasti",
   "legend.hide": "Riponi l’elenco dei tasti",
