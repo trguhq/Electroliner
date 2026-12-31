@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Oberleitungs- und Akkulok von 1927: Wo kein Fahrdraht hängt, fährt sie mit Batteriestrom. Zieht den Nahgüterzug im Skokie Valley.",
   "train.453_about": "50-Tonner von General Electric mit Mittelführerstand, vom Personal „Welpe“ genannt. Zieht den Nahgüterzug nach Zion: ein paar Wagen und ein Begleitwagen.",
   "train.cta_about": "Zug für den Berufsverkehr aus Wagen der Serie 4000: von Wilmette durch Evanston, dann als Express zum Loop und um ihn herum.",
+  "train.ravenswood_about": "Wagen der Serie 4000 von Kimball zum Loop: sechs Bahnübergänge und eine Holzbrücke, dann hinauf auf die Stahlkonstruktion.",
   "train.camera_about": "Ohne eigenen Zug: Geh oder flieg an der Strecke entlang, wo und wann du willst, während die Züge des Fahrplans fahren.",
   "map.starting": "Simulator wird gestartet: {route} …",
   "map.follow": "Stationen, Karten und Fahrplan folgen gleich",

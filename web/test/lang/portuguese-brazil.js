@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Locomotiva de 1927, de rede aérea e baterias: onde não há fio, roda com as baterias. Faz o cargueiro local da Skokie Valley.",
   "train.453_about": "General Electric de 50 toneladas e cabine central, um dos “filhotes” das equipes. Faz o cargueiro parador de Zion: poucos vagões e um caboose.",
   "train.cta_about": "Trem da hora do rush, com carros da série 4000: de Wilmette por Evanston, depois expresso até o Loop e em volta dele.",
+  "train.ravenswood_about": "Carros da série 4000 de Kimball ao Loop: seis passagens de nível e uma ponte de madeira, depois a subida para a estrutura de aço.",
   "train.camera_about": "Sem trem próprio: ande ou voe por toda a linha, a qualquer hora, enquanto os trens do horário circulam.",
   "map.starting": "Iniciando o simulador na {route}…",
   "map.follow": "as estações, os mapas e o horário vêm em instantes",
