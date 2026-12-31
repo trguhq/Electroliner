@@ -117,16 +117,21 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     mix3(hz, hzN, hzD, day); mix3(zn, znN, znD, day);
     double glow = (1 - smooth(0.0, 0.32, m_abs(sun.y))) * smooth(-0.30, -0.02, sun.y);       // sunrise and sunset
     V3 sh = normalize(V3{sun.x, 0, sun.z});
+    // the sky's own colour in the direction d, at the elevation el
+    auto air = [&](V3 d, double el, double* c) {
+        double t = m_clamp(el / (PI / 2), 0, 1);
+        double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
+        t = 1 - (1 - t) * (1 - t) * (1 - t);
+        const double warm[3] = {0.98, 0.52, 0.24};
+        for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+    };
+    // A star's light comes on top of the sky's that it stands in: one that is only just coming out at dusk is hardly brighter than the
+    // sky about it, and never darker (drawn in its own faint colour alone it was a black spot on the evening sky, until 0.3.49).
+    auto over = [&](V3 d, double r, double g, double b) { double c[3]; air(d, PI / 2 - m_sqrt(1 - d.y) * (1.5707288 + d.y * (-0.2121144 + d.y * (0.0742610 - 0.0187293 * d.y))), c);      /* (its elevation, the arc sine of d.y) */ return rgb(m_min(c[0] + r, 1), m_min(c[1] + g, 1), m_min(c[2] + b, 1)); };
     for (int e = 0; e <= NE; e++)
         for (int a = 0; a <= NA; a++) {
-            double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA;
-            double t = m_clamp(el / (PI / 2), 0, 1);
-            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)};
-            double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
-            t = 1 - (1 - t) * (1 - t) * (1 - t);
-            double c[3];
-            const double warm[3] = {0.98, 0.52, 0.24};
-            for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+            double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA, c[3];
+            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)}; air(d, el, c);
             mb.vert(d * 50.0, V3{0, 1, 0}, rgb(c[0], c[1], c[2]));
         }
     for (int e = 0; e < NE; e++)
@@ -153,7 +158,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
             double t = m_clamp((st.bv + 0.3) / 1.9, 0, 1);                        // blue-white through yellow to orange
             double cr = 0.72 + 0.28 * m_min(t * 2.2, 1), cg = 0.80 + 0.16 * (t < 0.45 ? t / 0.45 : 1) - 0.26 * m_max(t - 0.45, 0) / 0.55, cb = 1.0 - 0.60 * t;
             V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.060 + 0.115 * m_clamp((3.6 - st.mag) / 5.0, 0, 1))), y = cross(d, x);
-            Col c = rgb(cr * b, cg * b, cb * b);
+            Col c = over(d, cr * b, cg * b, cb * b);
             u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - x, V3{0, 1, 0}, c);
             mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
         }
@@ -168,7 +173,7 @@ static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
         if (show <= 0) continue;
         b = m_min(b * m_min(show, 1), 1.0);
         V3 x = normalize(cross(d, V3{0, 1, 0})) * (STAR_SIZE * (0.10 + 0.05 * m_clamp(-mag / 4, 0, 1))), y = cross(d, x);
-        Col c = rgb(PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
+        Col c = over(d, PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
         u32 v = mb.vert(d * 48.5, V3{0, 1, 0}, c);
         for (int q = 0; q <= 8; q++) { double a = 2 * PI * q / 8; mb.vert(d * 48.5 + x * m_cos(a) + y * m_sin(a), V3{0, 1, 0}, c); }
         for (int q = 0; q < 8; q++) mb.tri(v, v + 1 + (u32)q, v + 2 + (u32)q);
@@ -570,7 +575,7 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
 static void build_stations(const World& w) {
-    const RouteData& rd = *w.route;
+    struct { const RouteData* r; operator const RouteData&() const { return *r; } } rd = {w.route}; const SceneData* from = w.scene;      // whose stations are being built: the line's, then those of another line seen from it (line.h, OtherRailway)
     MeshBuilder mb, lights;
     bool snow = w.season.snow;
     Col conc = rgb(0.60, 0.59, 0.56), timber = rgb(0.42, 0.33, 0.24), brick = rgb(0.56, 0.38, 0.28), roof = rgb(0.24, 0.30, 0.27);
@@ -646,7 +651,7 @@ static void build_stations(const World& w) {
                     if (e) s1 -= 5; else s0 += 5;
                 }
             if (s1 - s0 < 40) continue;
-            built++;
+            built++; if (from == w.scene) { double am = 0, bm = 0; gap((s0 + s1) / 2, am, bm); world_high_platform(s0, s1, bm + edge, am - edge); }
             V3 up = {0, h, 0}, dn = {0, -0.5, 0};
             for (int e = 0; e < 2; e++) {      // (not yet published) its ends: the edge board, the framing's end, a railing across between the two tracks (plat_end, src/world.cpp)
                 double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se); const double in = plan && plan->way == (e ? 1 : -1) ? 9.0 : 0.30;      // (no railing across where one comes in)
@@ -698,12 +703,13 @@ static void build_stations(const World& w) {
         auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; f = route_frame(rd, s); if (leftmost) f.p = f.p + f.r * route_left(rd, s); return f; };
         const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
         const bool set = plan && plan->p1 > plan->p0; const double pa = set ? at + plan->p0 : at - half, pb = set ? at + plan->p1 : at + half;      // (its ends as its record has them)
+        if (!alt && from == w.scene) { const double base = leftmost ? route_left(rd, at) : 0; world_high_platform(pa, pb, side > 0 ? base + e0 : base - e1, side > 0 ? base + e1 : base - e0); }
         V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
         // A street that crosses on the level within a stand-in's length (Isabella Street, Evanston): its roadway and its walks stay free. The platform is parted there, and the house stands beyond the street, on the side
         // that is nearer to its place, the outbound one where neither is (at Isabella Street "atop of the south end of the southbound platform near the street", chicago-l.org: north of it). ASSUMED at any other.
         double free0 = 1e18, free1 = -1e18, houseAt = at; const double HOUSE_HALF = 7.0;
-        if (!plan) for (int i = 0; i < w.scene->ncross; i++) {
-            const SceneCrossing& c = w.scene->cross[i]; if (m_abs(c.s - at) > half + 25) continue;
+        if (!plan) for (int i = 0; i < from->ncross; i++) {
+            const SceneCrossing& c = from->cross[i]; if (m_abs(c.s - at) > half + 25) continue;
             V3 way; const double cs = world_crossing_place(c, way); const Frame fc = route_frame(rd, cs); const double hl = (c.width / 2 + 2.45 + 0.6) / m_max(m_abs(dot(way, fc.r)), 0.3);      // (the walks go 2.45 m out beyond the roadway: world.cpp, X_WALKS)
             if (cs + hl < pa || cs - hl > pb) continue;
             free0 = m_min(free0, cs - hl); free1 = m_max(free1, cs + hl);
@@ -778,7 +784,7 @@ static void build_stations(const World& w) {
             mb.tri(mb.vert(P(x0 - 0.35, y1 + 0.3, -hz - 0.35), Z * -1.0, scale(roofd, 0.8)), mb.vert(P(x1 + 0.35, y1 + 0.3, -hz - 0.35), Z * -1.0, scale(roofd, 0.8)), mb.vert(P(xm, top, -hz + 2.0), Z * -1.0, scale(roofd, 0.8)));
             mb.tri(mb.vert(P(x0 - 0.35, y1 + 0.3, hz + 0.35), Z, scale(roofd, 0.8)), mb.vert(P(x1 + 0.35, y1 + 0.3, hz + 0.35), Z, scale(roofd, 0.8)), mb.vert(P(xm, top, hz - 2.0), Z, scale(roofd, 0.8)));
             // the street below, the posts the house stands on, and the two stairs
-            V3 gp = F.p + F.r * (side * (x1 - 0.3)); double gy = world_ground(rd, gp.x, gp.z) - F.p.y;      // street level, relative to the rail
+            V3 gp = F.p + F.r * (side * (x1 - 0.3)); double gy = world_ground(*w.route, gp.x, gp.z) - F.p.y;      // street level, relative to the rail
             if (gy < -3.0) {
                 for (int e = -1; e <= 1; e += 2) sbox(mb, P(x1 - 0.45, gy, e * (hz - 0.3) - 0.15) , P(x1 - 0.15, y0 - 0.25, e * (hz - 0.3) + 0.15), greenc);
                 for (int e = -1; e <= 1; e += 2) {
@@ -793,10 +799,12 @@ static void build_stations(const World& w) {
             }
         }
     };
-    for (int i = 0; i < w.scene->nstations; i++) {
-        const SceneStation& st = w.scene->stations[i];
-        EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, st.s, plan);      // a station modelled in src/ev_stations.cpp: the Evanston line's, the Ravenswood's
-        curSt = i;
+    for (int whose = 0; whose < (OTHER_RAIL.rd ? 2 : 1); whose++) {
+    rd.r = whose ? OTHER_RAIL.rd : w.route; from = whose ? OTHER_RAIL.sc : w.scene; const RouteData* by = whose ? OTHER_RAIL.rd : nullptr;
+    for (int i = 0; i < from->nstations; i++) {
+        const SceneStation& st = from->stations[i]; if (whose && (st.s < OTHER_RAIL.s0 || st.s > OTHER_RAIL.s1)) continue;
+        EvPlan plan; const int ev = ev_station(st.name, st.s, by); const bool own = ev >= 0 && ev_plan(ev, st.s, plan, by);      // a station modelled in src/ev_stations.cpp: the Evanston line's, the Ravenswood's
+        curSt = whose ? -1 : i;
         if (st.kind == STATION_ALT_STOP) {
             // The southbound Loop line is the Outer track: its platform outside it; and the Inner Loop's platform outside the
             // track beside it (a side track, 3.95 m off in Wells Street and 4.0 m in Van Buren Street: found here by its
@@ -818,9 +826,11 @@ static void build_stations(const World& w) {
             sidePlatform(st.s, 1, false, false, out, own ? &plan : nullptr); sidePlatform(st.s, -1, false, true, out, own ? &plan : nullptr);
         }      // two tracks: a platform outside each
     }
+    }
+    rd.r = w.route; from = w.scene;
     // The Evanston and Ravenswood lines' station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
     // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
-    g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX);
+    g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX); if (OTHER_RAIL.rd) g->nev += ev_stations_build(w, mb, lights, anchor, g->ev + g->nev, EV_MAX - g->nev, &OTHER_RAIL);
     // (not yet published) The platforms beside the track are world.cpp's list (each clear of the bridges, on the ground as
     // it is drawn: platform_fitted, above); a station's lamps and shelter stand only where its platforms are
     const StationPlat* PL = nullptr; const int NPL = world_platforms(&PL);
@@ -1708,7 +1718,7 @@ static int block_aspect_other(const SceneData& sc, int i, int dir) {
 // tracks, on the right of the road as traffic approaches. However the road slants
 // across, the mast and the whole lowered arm are kept clear of the trains.
 const double SIGNAL_CLEAR = 2.9;      // from the nearest track centre
-static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3& o, V3& x, double& armLen) {
+static void signal_stand(const RouteData& rd, const SceneData& scene, const SceneCrossing& c, int k, V3& o, V3& x, double& armLen) {
     V3 u; const double at = world_crossing_place(c, u); Frame f = route_frame(rd, at);
     double side = k ? -1 : 1;
     V3 toward = u * -side;                                                        // the way traffic approaches
@@ -1739,7 +1749,7 @@ static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3&
             V3 pts[2] = {q0, q0 - right * armLen};
             for (V3 q : pts) { double qs, lat; route_locate(rd, q.x, q.z, qs, lat); if (!(lat > SIGNAL_CLEAR - 0.1 || lat < -(TRACK_SPACING + SIGNAL_CLEAR - 0.1))) clear = false; }
             if (clear && others && world_tracks_clear(rd, pts, 2, 1.5) < SIGNAL_CLEAR - 0.1) clear = false;
-            const bool paved = clear && world_in_roadway(*g->world.scene, (int)(at / SECTION_LEN), q0.x, q0.z);
+            const bool paved = clear && world_in_roadway(scene, (int)(at / SECTION_LEN), q0.x, q0.z);
             if (clear && !paved) break;
             if (paved && over < 12) { over++; of += 0.25; }
             else { al += side * 0.5; if (over == 12) { over++; of -= 3; } }
@@ -1753,9 +1763,21 @@ static void signal_stand(const RouteData& rd, const SceneCrossing& c, int k, V3&
 // (worked out once for each: neither the streets nor the tracks move)
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
     const int i = (int)(&c - g->world.scene->cross); Crossing::Mast one = {}, &m = i >= 0 && i < MAX_CROSSINGS ? g->crossings[i].mast[k] : one;
-    if (!m.known) { signal_stand(rd, c, k, m.o, m.x, m.len); m.known = true; }
+    if (!m.known) { signal_stand(rd, *g->world.scene, c, k, m.o, m.x, m.len); m.known = true; }
     armLen = m.len; V3 o = m.o; o.y = world_stand(rd, o.x, o.z);
     return {o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
+}
+static int own_crossings() { const int n = g->world.scene->ncross; return n < MAX_CROSSINGS ? n : MAX_CROSSINGS; }
+static int other_crossings() { const int room = MAX_CROSSINGS - own_crossings(); return OTHER_RAIL.ncross < room ? OTHER_RAIL.ncross : room; }
+static Placement other_signal(int j, int k, double& armLen) {
+    Crossing::Mast& m = g->crossings[own_crossings() + j].mast[k]; if (!m.known) { signal_stand(*OTHER_RAIL.rd, *OTHER_RAIL.sc, OTHER_RAIL.cross[j], k, m.o, m.x, m.len); m.o.y = world_stand(*g->world.route, m.o.x, m.o.z); m.known = true; }
+    armLen = m.len; return {m.o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
+}
+bool sim_other_crossing(int j, OtherCross& o) {
+    if (!g || j < 0 || j >= other_crossings()) return false;
+    const RouteData& rd = *OTHER_RAIL.rd; const double s = OTHER_RAIL.cross[j].s; const Frame f = route_frame(rd, s); o.at = f.p + f.r * (route_southbound(rd, s) / 2); o.along = f.t; o.across = f.r; o.index = own_crossings() + j;
+    for (int k = 0; k < 2; k++) o.gate[k] = other_signal(j, k, o.len[k]);
+    return true;
 }
 // (for the world: a crossing's crossbucks stand where a track lies beyond its gates, src/world.cpp)
 static bool gate_mast(const World& w, const SceneCrossing& c, int k, V3& at) {
@@ -1766,17 +1788,26 @@ static bool gate_mast(const World& w, const SceneCrossing& c, int k, V3& at) {
 // the CTA's trains the computer runs that are on the driven line's own part, beyond where it leaves the main line (none on the main line)
 struct OwnTrain { double f, v, l; int d; };
 static int own_trains(OwnTrain* o) { int n = 0; if (LINE != LINE_MAIN) for (int k = 0; k < CTA_MAX_TRAINS; k++) if (cta_on_line(g->cta, k, o[n].f, o[n].d, o[n].v, o[n].l)) n++; return n; }
+// Does a train hold a crossing at s: its front so far along the line, running that way at v, so long
+static bool crossing_near(double s, double front, int dir, double v, double len) {
+    double ahead = (s - front) * dir, warn = m_max(v * 25, 120);
+    // (after 0.2.98) a train standing within 30 m of the street, at Edison Court's platform, keeps the gates down: they take 10 s, and it is there in 8
+    return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 30 && ahead > -(len + 15));
+}
+static void gates_go(Crossing& c, bool on, double dt) {
+    if (on && !c.active) c.since = g->time;
+    c.active = on;
+    if (g->crossNew) c.gate = on;                    // (a run begins with the gates as the trains have them: the player's in the first step, the others in the second)
+    if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
+    else c.gate = m_max(c.gate - dt / 6, 0);
+}
 static void crossings_step(double dt) {
     const SceneData& sc = *g->world.scene;
     const Train& t = g->train;
     static OwnTrain ct[CTA_MAX_TRAINS]; const int nct = own_trains(ct);
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         Crossing& c = g->crossings[i];
-        auto near = [&](double front, int dir, double v, double len) {
-            double ahead = (sc.cross[i].s - front) * dir, warn = m_max(v * 25, 120);
-            // (after 0.2.98) a train standing within 30 m of the street, at Edison Court's platform, keeps the gates down: they take 10 s, and it is there in 8
-            return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 30 && ahead > -(len + 15));
-        };
+        auto near = [&](double front, int dir, double v, double len) { return crossing_near(sc.cross[i].s, front, dir, v, len); };
         bool on = g->mv ? false : near(t.s, t.dir, t.v, train_len());
         if (g->mv && m_abs(t.s - sc.cross[i].s) < 900) {      // (after 0.2.82) the player's freight on the yards' tracks: as the computer's, below
             const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
@@ -1799,11 +1830,12 @@ static void crossings_step(double dt) {
             }
             for (int k = 0; k < q.n && !on; k++) on = cnw_on(g->cnw, q.course[k], q.arc[k], 25.0);
         }
-        if (on && !c.active) c.since = g->time;
-        c.active = on;
-        if (g->crossNew) c.gate = on;                    // (a run begins with the gates as the trains have them: the player's in the first step, the others in the second)
-        if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
-        else c.gate = m_max(c.gate - dt / 6, 0);
+        gates_go(c, on, dt);
+    }
+    // and those of another line that is seen from here, for the trains there
+    if (const int no = other_crossings()) {
+        int nt = 0; for (int k = 0; k < CTA_MAX_TRAINS; k++) if (cta_on_other(g->cta, k, ct[nt].f, ct[nt].d, ct[nt].v, ct[nt].l)) nt++;
+        for (int j = 0; j < no; j++) { bool on = false; for (int k = 0; k < nt && !on; k++) on = crossing_near(OTHER_RAIL.cross[j].s, ct[k].f, ct[k].d, ct[k].v, ct[k].l); gates_go(g->crossings[own_crossings() + j], on, dt); }
     }
     if (g->crossNew) g->crossNew--;
 }
@@ -1984,16 +2016,16 @@ static void pl_upper(char* out, const char* in, bool toComma) {
 }
 static void pl_gather(const RouteData& rd, const SceneData& sc) {
     if (plNames) return;
-    int cap = sc.nstations + NPLACARDS + 64; plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
-    for (int i = 0; i < sc.nstations && plN < cap; i++) {
-        const SceneStation& st = sc.stations[i];
-        if (!st.name || !*st.name) continue;
+    int cap = sc.nstations + NPLACARDS + 64 + (OTHER_RAIL.rd ? OTHER_RAIL.sc->nstations : 0); plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
+    for (int whose = 0; whose < (OTHER_RAIL.rd ? 2 : 1); whose++) for (int i = 0; i < (whose ? OTHER_RAIL.sc : &sc)->nstations && plN < cap; i++) {      // (this line's, and those of the other line's railway that is seen from it: line.h)
+        const RouteData& by = whose ? *OTHER_RAIL.rd : rd; const SceneStation& st = (whose ? OTHER_RAIL.sc : &sc)->stations[i];
+        if (!st.name || !*st.name || (whose && (st.s < OTHER_RAIL.s0 || st.s > OTHER_RAIL.s1))) continue;
         PlName& p = plNames[plN]; pl_upper(p.text, st.name, true);
         bool dup = false;
-        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(rd, st.s).p) < 300) dup = true;
+        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(by, st.s).p) < 300) dup = true;
         if (dup) continue;
-        Frame f = route_frame(rd, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
-        if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, st.s + 12, f)) continue;     // on the southbound line round the Loop
+        Frame f = route_frame(by, station_recorded(st) ? (m_min(st.east.b > st.east.a ? st.east.a : st.west.a, st.west.b > st.west.a ? st.west.a : st.east.a) + m_max(st.east.b, st.west.b)) / 2 : st.s + 12);      // (the 'L' stations' s is the near end of the platform; a station with a record: the middle of its platforms)
+        if (st.kind == STATION_ALT_STOP && !route_alt_frame(by, st.s + 12, f)) continue;     // on the southbound line round the Loop
         p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; p.kind = PL_STATION; plN++;
     }
     for (int c = 0; c < BRANCH_NCOURSES; c++) {                    // the Shore Line's and the Mundelein branch's own stations
@@ -2427,7 +2459,7 @@ void sim_quality(int level) {
     // the landmarks' near forms (all made if the new level holds them; otherwise those now too far are let go).
     world_requality(g->world);
     world_update(g->world, g->freeCam ? g->freeS : g->train.s, 0);
-    if (g->freeCam) world_eye(g->world, g->freeEye, 0);
+    if (g->freeCam) { world_eye(g->world, g->freeEye, 0); world_rails_eye(g->world, g->freeEye, 0); }
     landmarks_about(eye_about(), 0);
 }
 
@@ -2510,7 +2542,7 @@ static void run_piece() {
         int left[2]; if (world_update_piece(g->world, g->freeCam ? g->freeS : g->train.s, false, left)) JOB.at = 2;
         JOB.done = m_max(JOB.done, JOB.all - P_REST - (g->ctaOn ? P_FILL * P_FILLS : 0) - left[0] * P_SECTION - left[1] * P_TILE); return;
     }
-    if (JOB.at == 2 && g->freeCam && world_eye(g->world, g->freeEye, 1)) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time)
+    if (JOB.at == 2 && g->freeCam && (world_eye(g->world, g->freeEye, 1) || world_rails_eye(g->world, g->freeEye, 1))) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time)
     const int day = weekday_of(g->year, g->dayOfYear);
     if (JOB.at == 2) {
         landmarks_about(eye_about(), 0);
@@ -2588,6 +2620,11 @@ static void init_tables() {
             for (int j = 0; j < 10; j++) mb.tri(v0, v0 + 1 + (u32)j, v0 + 2 + (u32)j);
             halo_cored(mb, V3{0, 0, 0.02}, HALO_BEAM, V3{0, 0, 1}, 0.55, cols[k], 200 / 255.0, 0, Col{}, 12);      // (gfx.h, halo: turned to the eye, and seen only from before the lens)
             g->trafficLamp[k] = mb.finish();
+        }
+        {   // a signal's post and head by themselves, for the corners that no section of the line has (the free camera's: sim_draw)
+            MeshBuilder mb; const Col green = rgb(0.13, 0.20, 0.14), olive = rgb(0.24, 0.27, 0.16); const double w = SIGNAL_HEAD_W / 2, y = SIGNAL_POST_H, h = SIGNAL_HEAD_H;
+            auto shaft = [&](double r, double y0, double y1, Col c) { const V3 p[4] = {{-r, 0, -r}, {-r, 0, r}, {r, 0, r}, {r, 0, -r}}; for (int k = 0; k < 4; k++) { const V3 a = p[k], b = p[(k + 1) % 4]; mb.quad(V3{a.x, y0, a.z}, V3{b.x, y0, b.z}, V3{b.x, y1, b.z}, V3{a.x, y1, a.z}, c, false, true); } };
+            shaft(0.07, -0.5, y, green); shaft(w, y, y + h, olive); mb.quad(V3{-w, y + h, -w}, V3{-w, y + h, w}, V3{w, y + h, w}, V3{w, y + h, -w}, olive); g->trafficPost = mb.finish();
         }
         int nj = g->world.scene->njunctions * 4 + 1;
         g->signalY = (float*)el_alloc(sizeof(float) * (usize)nj);
@@ -2776,7 +2813,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     g->freeS = g->freeS0 = m_clamp(s, 0, route_length(rd));
     // The eye will go where it likes, away from the line: the world is built so that the buildings a train never passes
     // closely (plain walls, a lamp or two) can be modelled in full where the eye comes to them (world_eye, below and in sim_step)
-    world_roam(g->world, true);
+    world_roam(g->world, true); if (!traffic_beyond(*g->traffic)) traffic_streets(*g->traffic, g->world);
     // the station as the scene has it (the page's maps can put it a platform's length away: Kenosha 119 m on), and its name
     // board 12 m beyond that, FREE_START_BACK ahead of the eye (sim_draw's placards)
     const SceneData& sc = *g->world.scene; double best = 300, at = g->freeS;
@@ -2788,7 +2825,7 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     sim_reset_camera();
     sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);      // (with the world about the eye)
 }
-void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); }
+void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); if (g->traffic && traffic_beyond(*g->traffic)) traffic_streets(*g->traffic, g->world); }
 static V3 look_level(V3 f) {         // the level direction of a view that looks along f before the free look turns it (free_look)
     const double c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw); f = normalize(V3{f.x, 0, f.z});
     return V3{f.x * c - f.z * sn, 0, f.x * sn + f.z * c};
@@ -3104,6 +3141,7 @@ void sim_step(double dt) {
             }
             traffic_moves(*g->traffic, ml, ma, mb, nm);
         }
+        if (g->freeCam) traffic_about(*g->traffic, g->freeEye);
         lap(5); traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt); lap(3);
     }
     cta_tell_player(); cta_tell_others();
@@ -3119,7 +3157,7 @@ void sim_step(double dt) {
     }
     fly_step(dt);
     lap(2); world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
-    if (g->freeCam) world_eye(g->world, g->freeEye, 1);
+    if (g->freeCam && !world_eye(g->world, g->freeEye, 1)) world_rails_eye(g->world, g->freeEye, 1);
     lap(4); float* H = g->hud;
     H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
@@ -4043,12 +4081,25 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < g->world.nfar; i++) {
         const FarPart& c = g->world.far[i]; if (!c.loaded) continue;
         const Placement p = {c.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; int run0 = -1, run1 = 0;
-        for (int k = 0; k <= 5; k++) {
-            const bool close = k < 4 && c.close[k].id;
-            if (k < 5 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
+        for (int k = 0; k <= 8; k++) {
+            const bool close = k < 8 && c.close[k].id;
+            if (k < 8 && !close) { if (run0 < 0) run0 = c.first[k]; run1 = c.first[k] + c.count[k]; continue; }
             if (run0 >= 0) draw_run(v, c.mesh, p, false, 0, run0, run1 - run0);
             run0 = -1; if (close) draw(v, c.close[k], p, false);
         }
+        for (int q = 0, a = -1; q <= 4 && lampsOn && c.glows.id; q++) {      // (its street lamps as seen from afar, where they do not stand there themselves)
+            if (q < 4 && !c.close[4 + q].id) { if (a < 0) a = c.gfirst[q]; continue; }
+            if (a >= 0) draw_run(v, c.glows, p, false, 0, a, (q ? c.gfirst[q - 1] + c.gcount[q - 1] : 0) - a);
+            a = -1;
+        }
+    }
+    // another line's railway (world.h, RailPart): plainly, square after square in one draw as long as they follow one another, and as every side track in the squares the free camera is near
+    for (int c = 0, run0 = -1, run1 = 0; c <= g->world.nrail && g->world.railFar.id; c++) {
+        const RailPart* r = c < g->world.nrail ? &g->world.rail[c] : nullptr;
+        const bool out = r && !g->world.roam && r->beyond;
+        if (r && !r->built && !out) { if (run0 < 0) run0 = r->first; run1 = r->first + r->count; continue; }
+        if (run0 >= 0) draw_run(v, g->world.railFar, Placement{g->world.rail[0].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, 0, run0, run1 - run0);
+        run0 = -1; if (r && !out) draw(v, r->near, Placement{r->anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
     SIM_DRAW_PART = 3;
     draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear);       // the stations the eye can see (world.h)
@@ -4061,15 +4112,16 @@ void sim_draw(int w, int h) {
     }
     const SceneData& sc = *g->world.scene;
     SIM_DRAW_PART = 4;
-    for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
-        if (away(sc.cross[i].s) > Q.gates) continue;
+    const int nown = own_crossings();
+    for (int i = 0; i < nown + other_crossings(); i++) {
+        const bool out = i >= nown; const SceneCrossing& X = out ? OTHER_RAIL.cross[i - nown] : sc.cross[i]; if ((out ? length(route_frame(*OTHER_RAIL.rd, X.s).p - eye) : away(X.s)) > Q.gates) continue;      // (out: another line's, seen from here)
         const Crossing& c = g->crossings[i];
         bool flash = c.active || c.gate > 0.02;
         int phase = (int)(g->time * 1.6) & 1;
         for (int k = 0; k < 2; k++) {
             double len;
-            Placement p = signal_place(rd, sc.cross[i], k, len);
-            const int prot = sc.cross[i].prot;
+            Placement p = out ? other_signal(i - nown, k, len) : signal_place(rd, X, k, len);
+            const int prot = X.prot;
             if (prot == 1) {                                                        // a wigwag: its banner swings while the crossing is held, lamp lit
                 draw(v, g->wigMast, p, false);
                 const double w = flash ? WIG_SWING * m_sin((g->time - c.since) * WIG_RATE) : 0.0;
@@ -4158,6 +4210,18 @@ void sim_draw(int w, int h) {
                     draw(v, g->trafficLamp[lit], P, false);
                     if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
                 }
+            }
+        }
+    }
+    // (and the free camera's, at the corners out of the line's own scene that its traffic stops at: posts and heads as build_junctions has them, src/world.cpp)
+    const int* corner; for (int i = 0, n = g->freeCam ? traffic_signals(*g->traffic, &corner) : 0; i < n; i++) {
+        const SceneJunction& J = traffic_junction(*g->traffic, corner[i]); if ((J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
+        const V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz}, up = {0, 1, 0}, faces[4] = {a, a * -1.0, b, b * -1.0}; const int st[2] = {traffic_signal(corner[i], 0, g->clock), traffic_signal(corner[i], 1, g->clock)};
+        for (int k = 0; k < 4; k++) {
+            V3 foot = world_signal_corner(J, k); foot.y = world_road_ground(g->world, foot.x, foot.z) + 0.16; draw(v, g->trafficPost, Placement{foot, {1, 0, 0}, up, {0, 0, 1}}, false);
+            for (int f = 0; f < 4; f++) {
+                const int lit = st[f < 2 ? 0 : 1]; const Placement P = {foot + V3{0, SIGNAL_POST_H + 0.2 + 0.3 * lit, 0} + faces[f] * (SIGNAL_HEAD_W / 2 + 0.015), normalize(cross(up, faces[f])), up, faces[f]};
+                draw(v, g->trafficLamp[lit], P, false); if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
             }
         }
     }
@@ -4485,6 +4549,7 @@ void sim_draw(int w, int h) {
             if (world_lamplight_from(s, eye) < LAMPLIGHT_REACH) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
             if (world_lamplight_from(s, eye, 1) < LAMPLIGHT_REACH) draw(v, s.lights2, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
+        for (int i = 0; i < g->world.nfar; i++) for (const Mesh& m : g->world.far[i].lamps) if (m.id) draw(v, m, Placement{g->world.far[i].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);      // (the far city's streets that the free camera is near: let go before they are out of that reach)
         draw_parts(v, g->stationLights, route_frame(rd, 0).p, g->stationLightParts, true, DRAW_GLOW, LAMPLIGHT_REACH);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
             if (!traffic_active(*g->traffic, i) || !vehicle_near(i, Q.trafficGlow)) continue;

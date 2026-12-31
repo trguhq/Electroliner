@@ -68,9 +68,13 @@ extern bool WORLD_SPLIT_TEST, WORLD_NO_BUILD; extern int WORLD_FORCE_FORM;
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn, 3 and on too far but for the areas of the far city (far_city.h) that stand on it: reach - 2 has a bit for each, FAR_CITY's order, and one more for the last where only the free camera has it
 // One tile of the city beyond the line's reach (far_city.h: at the two bends of the 'L', by the lake), the cell that far_ref gives: a mesh of its own, the buildings of its four quarters each a run of the triangles (first, count) with the box
-// that holds it (lo, hi: from the anchor), and after them its streets and trees. Where the eye roams (World::roam) a quarter it has come near is modelled in full (close) and drawn in place of its run, as
-// the sections' bands are.
-struct FarPart { Mesh mesh, close[4]; V3 anchor; float lo[4][3], hi[4][3]; int first[5], count[5]; bool loaded; float off; };      // off: how far its middle lies from the track (0: not measured)
+// that holds it (lo, hi: from the anchor), and after them (4 to 7) the streets and trees of the four. Where the eye roams (World::roam) what it has come near of the eight is modelled in full (close) and drawn in place of its run, as
+// the sections' bands are, and with the streets their lamps' light (lamps, drawn after dark); from farther off the lamps of the four are lights alone, a run each of glows (gfirst, gcount; after dark, and only where the eye roams).
+struct FarPart { Mesh mesh, close[8], lamps[4], glows; V3 anchor; float lo[8][3], hi[8][3]; int first[8], count[8], gfirst[4], gcount[4]; bool loaded; float off; };      // off: how far its middle lies from the track (0: not measured)
+
+// Another line's railway (line.h, OtherRailway), by its squares of RAIL_CELL metres: a run (first, count) of the triangles of one plain mesh of all of it (World::railFar, from the first square's anchor), and where the free camera is near in its
+// place a mesh of the square's own, drawn as every side track is (near). lo, hi: its box, in the world.
+struct RailPart { Mesh near; V3 anchor; float lo[3], hi[3]; int first, count; bool built, beyond; };      // (beyond: farther from the track than a train has the city about it, FarCity::off: only the free camera has it)
 
 struct World {
     const RouteData* route;
@@ -89,11 +93,13 @@ struct World {
     // much of the line on either side of the place nearest to it, more of it the way it looks. (Until 0.3.48 all of it went by that place on the line: from three kilometres off, what the eye flew at was not asked for until it was over it.)
     V3 roamAt; double along;
     double high;                    // how high over its rails the view beside a train stands (m): over the roofs the city beyond the bends shows from farther along the line
+    int nrail; RailPart* rail; Mesh railFar; bool railMade;      // another line's railway (none: 0)
 };
 void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt
 // With World::roam: the buildings near the eye away from the line modelled in full, those it has left let go (at most
 // maxBuilds built per call; 0 = no limit). Returns how many it built.
 int world_eye(World& w, V3 eye, int maxBuilds);
+int world_rails_eye(World& w, V3 eye, int maxBuilds);       // ... and the squares of another line's railway near the eye, in the same way
 void world_set_season(World& w, Season s);                  // rebuilds everything that shows it
 void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).
@@ -146,6 +152,9 @@ extern bool WORLD_BED_OLD;                                               // (for
 // deck at the cars' floor on posts (the closed local stations), else a low one that lies on the ground.
 struct StationPlat { int station, side; double s0, s1, in, out, h; bool high; };
 int world_platforms(const StationPlat** list);              // those of the line in use (after world_init)
+// The 'L' stations' high platforms: src/sim.cpp tells where each one lies as it builds it (from where to where along the line, and across it, metres right of our track), before the sections about it are built, and what a section puts there
+// keeps out of it: the 'L's spacing boards, the stands at the switches, the trees whose crowns would reach over it. The list, and how many there are.
+struct HighPlat { double s0, s1, lat0, lat1; }; void world_high_platform(double s0, double s1, double lat0, double lat1); int world_high_platforms(const HighPlat** list);
 // ---- The end of a high platform (not yet published) ----
 // The 'L''s wooden platforms ended square: the deck's last plank over an edge board, the end of the framing under it, and a
 // railing across from side to side (docs/DATA.md). plat_end draws that at one end of a platform, whoever builds the

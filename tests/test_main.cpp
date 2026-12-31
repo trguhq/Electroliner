@@ -5,6 +5,7 @@
 #include "../src/far_city.h"
 #include "../src/sim.h"
 #include "../src/line.h"
+#include "../src/cta.h"
 #include "../src/limits.h"
 #include "../src/fields.h"
 #include "../src/kit.h"
@@ -298,6 +299,16 @@ static void test_light() {
     sim_configure(0, 2, 1950, 157, 20.6 * 3600, 1); { const int had = soft_live_meshes() - sim_mesh_count(); double old = 0, at = s.skyD; int drawn = 0;
         for (int k = 0; k < 150; k++) { sim_step(1.0 / 30); drawn += s.skyD != at; at = s.skyD; old = m_max(old, (sky_days(1950, s.dayOfYear, s.clock, 1) - s.skyD) * 86400); }
         CHECK(drawn >= 5 && drawn <= 6 && old < 1.05, "in five seconds of dusk the sky is drawn %d times, at the longest %.2f s apart", drawn, old); CHECK(soft_live_meshes() - sim_mesh_count() == had, "redrawing the sky leaves meshes behind"); }
+    // no star or planet is darker than the sky about it, at whatever hour: one that is only coming out at dusk was a black spot on it (the owner, 31 December 2026)
+    { int stars = 0, dark = 0; for (double hour = 19.5; hour < 23.2; hour += 0.15) {
+        sim_configure(0, 2, 1950, 157, hour * 3600, 1); const int id = s.sky.id, n = soft_mesh_corners(id); static float dome[3000][6]; int nd = 0;
+        for (int i = 0; i < n && nd < 3000; i++) { float p[3]; int c[3]; soft_mesh_corner(id, i, p); if (length(V3{p[0], p[1], p[2]}) < 49.9) continue; soft_mesh_colour(id, i, c); for (int k = 0; k < 3; k++) { dome[nd][k] = p[k] / 50; dome[nd][3 + k] = (float)c[k]; } nd++; }
+        for (int i = 0; i < n; i += 3) {
+            float p[3]; int c[3]; soft_mesh_corner(id, i, p); const V3 d = V3{p[0], p[1], p[2]}; const double r = length(d); if (r < 48.4 || r > 49.5) continue;
+            soft_mesh_colour(id, i, c); double least = 1e9; for (int k = 0; k < nd; k++) if (dot(V3{dome[k][0], dome[k][1], dome[k][2]}, d * (1 / r)) > 0.96) least = fmin(least, dome[k][3] + dome[k][4] + dome[k][5]);
+            stars++; dark += c[0] + c[1] + c[2] < least - 3;
+        } }
+        CHECK(stars > 200 && !dark, "%d of %d stars' faces are darker than the sky about them between half past seven and eleven", dark, stars); }
     // in it every planet is where it stands at that second, on its own course: after a turn of the stars each is somewhat off its old place among them
     double strayed = 0; for (int k = 0; k < 5; k++) { double mag; const double off = length(planet_direction(k, 1950, 157, 0, 1, &mag) - planet_direction(k, 1950, 157, 86164.0905, 1, &mag)); strayed += off; CHECK(off < 0.045, "planet %d has gone %.4f of a radian in a day", k, off); }
     CHECK(strayed > 0.01, "the planets stand still among the stars (%.5f)", strayed);
@@ -756,6 +767,32 @@ static void test_lit_seen() {
 // The flying camera (src/sim.cpp): it begins in its home behind the cab, going round the driver, never from the cab's own view, and is moved by the camera keys; going round, it always looks at the driver's place; flying free, it keeps
 // its place beside the moving train, round curves too, above the ground and within its reach. While it is flown the train keeps its lever and answers to none of its own keys; afterwards it is driven from there, and the view is one
 // more in the camera key's round. Begun again it is where it was left.
+// The free camera has traffic where it can fly to: on the streets of the city about another line and on the far city's own main streets, none where no street is drawn, none that jumps where one list of streets runs on into
+// another; and a train's streets are what they were when it is put away (the owner, 31 December 2026: "theres no car traffic in free caemra mode out along the new part")
+static void test_traffic_beyond() {
+    sim_init(); Sim& s = sim_get(); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true; const int before = traffic_count(*s.traffic);
+    static const double AT[][2] = {{-3000, 6200}, {-900, 6000}, {-300, 7000}, {700, 11000}}; static V3 was[400000]; static bool had[400000]; double st[18];
+    for (const auto& at : AT) {
+        double ss, lat; route_locate(rd, at[0], at[1], ss, lat); sim_free_camera(ss, 1950, 157, 16 * 3600, 1); s.freeEye = V3{at[0], 210, at[1]}; const Traffic& t = *s.traffic; const int n = traffic_count(t); CHECK(n < 400000 && traffic_beyond(t), "%d places for vehicles", n);
+        traffic_about(*s.traffic, s.freeEye); int out = 0, lost = 0, jumps = 0; for (int i = 0; i < n; i++) had[i] = false;
+        for (int f = 0; f < 300; f++) {
+            traffic_step(*s.traffic, s.crossings, nullptr, 0, 16 * 3600 + f / 30.0, ss, 1 / 30.0);
+            for (int i = 0; i < n; i++) {
+                if (!traffic_active(t, i) || !traffic_car_near(t, i, s.freeEye, 900)) { had[i] = false; continue; }
+                V3 fw; const V3 p = traffic_car(t, sc, i, fw); if (hypot(p.x - at[0], p.z - at[1]) > 900) { had[i] = false; continue; }
+                traffic_car_state(t, i, 0, st); if (had[i] && hypot(p.x - was[i].x, p.z - was[i].z) > 1.2 && st[1] > 5 && st[1] < st[3] - 5) jumps++;
+                was[i] = p; had[i] = true; if (f) continue;
+                out++; double d2 = 1e18; auto road = [&](const SceneRoad& R, const float* q) { if (R.kind > 3 || R.n < 2) return; for (int k = 0; k + 1 < R.n; k++, q += 2) { const double x = q[2] - q[0], z = q[3] - q[1], l2 = x * x + z * z, u = l2 > 1e-9 ? m_clamp(((p.x - q[0]) * x + (p.z - q[1]) * z) / l2, 0, 1) : 0, a = q[0] + x * u - p.x, b = q[1] + z * u - p.z; d2 = m_min(d2, a * a + b * b); } };
+                for (int r = 0; r < sc.roadSec[sc.nsec] && d2 > 36; r++) if (fabs(sc.rpts[sc.roads[r].first * 2] - p.x) < 1500) road(sc.roads[r], sc.rpts + sc.roads[r].first * 2);
+                for (const FarCity* F : FAR_CITY) for (int c = 0; F && c < F->ncells && d2 > 36; c++) for (int r = F->cells[c].road; r < F->cells[c].road + F->cells[c].nroad; r++) { const SceneRoad& R = far_road(*F, r); road(R, F->rpts + R.first * 2); }
+                lost += d2 > 100;
+            }
+        }
+        CHECK(out > 40 && !lost && !jumps, "about (%.0f, %.0f) the free camera has %d vehicles within 900 m, %d of them on no street, %d that jump", at[0], at[1], out, lost, jumps);
+    }
+    sim_free_camera_off(); CHECK(!traffic_beyond(*s.traffic) && traffic_count(*s.traffic) == before, "with the free camera put away there are %d places for vehicles, %d before it", traffic_count(*s.traffic), before);
+    WORLD_NO_BUILD = built;
+}
 static void test_flying() {
     sim_init(); Sim& s = sim_get(); sim_configure(0, 27, 1950, 157, 10 * 3600, 1); const RouteData& rd = *s.world.route; Train& t = s.train; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true;
     auto run = [&](double sec, double v) { for (double q = 0; q < sec; q += 1.0 / 60) { if (v >= 0) t.v = v; sim_step(1.0 / 60); } };
@@ -895,6 +932,42 @@ static void test_reservoir() {
     const double held = s.air; for (int i = 0; i < 1200; i++) sim_step(0.05);
     CHECK(s.air < held - 2 && s.air > held - 4 && !s.pumpOn, "standing a minute with the brake on it leaks 3 lb (%.1f)", held - s.air);
 }
+// The owner, 31 December 2026: "the l track ends mid air heading toward riverside park". No track on its steel ends in mid air in Chicago and Evanston, on whatever line one is: neither a side track of the line's nor one of another line's railway
+// that is seen from it (line.h, OTHER_RAIL). Each goes on into another at its height, or has its post, but for those that are known, by name: the old lines that the tables have only so far, and the ends of terminals. And the computer's trains that
+// run on over that railway lie on its rails as they are drawn.
+static void check_track_ends(int line) {
+    static const struct { const char* what; double x, z, r; } KNOWN[] = {
+        {"the Metropolitan 'L' west of the Loop", 2344, 15790, 25}, {"the Lake Street 'L'", 1951, 14887, 25}, {"the branch at 40th Street", 2508, 21994, 25}, {"the North Western's terminal, at its train shed", 2737, 15190, 40}, {"North Water terminal", 3495, 14570, 25},
+        {"a stub on the deck by Fullerton Avenue", 1721, 11404, 15}, {"Evanston: the North Western's third track by Main Street", -975, -3192, 25},
+        {"the North Western south of Clybourn, where two heights of its tracks do not meet", 1927, 13750, 25}, {"the same", 2007, 13848, 15}, {"the same", 2164, 14062, 25}, {"the same", 2704, 14792, 15}};
+    const OtherRailway& O = OTHER_RAIL; const RouteData& rd = line_route(); const double len = route_length(rd); CHECK(O.rd && O.n > 1000 && O.ncells > 20, "line %d: the other line's railway is there (%d points)", line, O.n);
+    struct Seg { float ax, ay, az, bx, by, bz; int id; }; static Seg seg[160000]; int n = 0, id = 0, known = 0;
+    auto in = [](double x, double z) { return x > -6000 && x < 5000 && z > -3500; }; auto add = [&](V3 a, V3 b) { if (n < 160000 && in(a.x, a.z)) seg[n++] = Seg{(float)a.x, (float)a.y, (float)a.z, (float)b.x, (float)b.y, (float)b.z, id}; };
+    for (int k = -1; k < ROUTE_TRACKS; k++) { id++; for (double s = 5; s < len && s < ROUTE_HOWARD + 8000; s += 5) { const double a = k < 0 ? 0 : route_track(rd, s - 5, k), b = k < 0 ? 0 : route_track(rd, s, k); if (a >= TRACK_ABSENT || b >= TRACK_ABSENT) continue; const Frame f = route_frame(rd, s - 5), g = route_frame(rd, s); add(f.p + f.r * a, g.p + g.r * b); } }
+    { Frame f, g; id++; for (double s = rd.altS0 + 1; s + 5 < rd.altS1; s += 5) if (route_alt_frame(rd, s, f) && route_alt_frame(rd, s + 5, g)) add(f.p, g.p); }
+    struct End { V3 p; int id; }; static End end[8000]; int ne = 0;
+    for (int which = 0; which < 2; which++) {
+        const SceneRail* L = which ? O.rails : BRANCH_RAILS; const int m = which ? O.n : NBRANCH_RAILS; auto here = [&](int i) { return (which || rail_here(i)) && !(L[i].kind & 8192); }; auto at = [&](int i) { return V3{L[i].x, L[i].y, L[i].z}; };
+        for (int i = 0; i < m; i++) {
+            const bool on = L[i].next == i + 1 && here(i), before = i && L[i - 1].next == i && here(i - 1); if (!before) id++; if (on) add(at(i), at(i + 1));
+            if (on == before || !(L[i].kind & 1) || (L[i].kind & 128) || !in(L[i].x, L[i].z) || ne >= 8000) continue;
+            if (L[i].y - world_ground(rd, L[i].x, L[i].z) > 2) end[ne++] = End{at(i), id};
+        }
+    }
+    auto off = [&](V3 p, int but, double* y) {      // how far the nearest other track lies from a place, at about its height
+        double best = 1e9; for (int k = 0; k < n; k++) { const Seg& s = seg[k]; if (s.id == but || fabs(s.ax - p.x) > 20 || fabs(s.az - p.z) > 20) continue; const double dx = s.bx - s.ax, dz = s.bz - s.az, u = fmax(0, fmin(1, ((p.x - s.ax) * dx + (p.z - s.az) * dz) / fmax(dx * dx + dz * dz, 1e-9))), h = s.ay + (s.by - s.ay) * u, d = hypot(s.ax + dx * u - p.x, s.az + dz * u - p.z); if (fabs(h - p.y) < 1.5 && d < best) { best = d; if (y) *y = h; } }
+        return best;
+    };
+    for (int i = 0; i < ne; i++) {
+        bool is = false; for (auto& k : KNOWN) is = is || hypot(end[i].p.x - k.x, end[i].p.z - k.z) < k.r; if (is) { known++; continue; }
+        const double d = off(end[i].p, end[i].id, nullptr); CHECK(d <= 1.5, "line %d: a track on its steel ends in mid air at (%.0f, %.0f), the next one %.1f m off", line, end[i].p.x, end[i].p.z, d > 1e8 ? -1.0 : d);
+    }
+    int seen = 0; for (int p = 0; p < CTA_NPATHS; p++) for (int k = 0; k < CTA_PATHS[p].n; k += 40) {
+        const CtaPathPt& q = CTA_PATHS[p].pt[k]; if (q.col < 7 || line == LINE_RAVENSWOOD) continue; double y = q.y; const double d = off(V3{q.x, q.y, q.z}, -1, &y); seen++;
+        CHECK(d < 0.4 && fabs(y - q.y) < 0.6, "line %d: the %s's course at (%.0f, %.0f) lies %.2f m from the rails, %.2f m over them", line, CTA_PATHS[p].name, q.x, q.z, d, q.y - y);
+    }
+    CHECK(seen > 100 || line == LINE_RAVENSWOOD, "line %d: the computer's trains run on over that railway (%d places)", line, seen); CHECK(ne > 50, "line %d: ends on their steel looked at (%d, %d of them known)", line, ne, known);
+}
 // The landmarks seen from far off (the owner, 30 December 2026: "ideally a landmark in the distance should be placed at its true elevation, and only
 // visible as far as some part of it would be above the horizon"): what the earth's curve hides; every one on its own ground, on every line, off the
 // map as on it; and from a cab none is drawn whose top is below the horizon, each let down more the farther off, none by a jump where the near layer begins.
@@ -913,6 +986,7 @@ static void test_far_landmarks() {
             CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off >= 3, "line %d: some stand beyond its map (%d)", line, off);
+        check_track_ends(line);
     }
     const Sim& s = sim_get(); const RouteData& rd = *s.world.route;
     for (double mi : places) for (int lamps = 0; lamps < 2; lamps++) {
@@ -1507,7 +1581,9 @@ int main(int argc, char** argv) {
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
+    if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
+    if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
     if (argc > 1 && argv[1][0] == 'k') { sim_init(); test_snow(); test_smoke(); test_kit(); test_clear_of_tracks(); test_moving_parts(); test_camera_from_afar(); printf("%d checks, %d failed (kit)\n", checks, fails); return fails ? 1 : 0; }      // `test kit`: the buildings of the kit only
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
@@ -1516,7 +1592,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

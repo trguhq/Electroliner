@@ -105,5 +105,6 @@ V3 cta_train_point(const Cta& c, const RouteData& rd, int train);               
 int cta_car_count(const Cta& c, int train);
 int cta_car_type(int train, int car);
 bool cta_on_line(const Cta& c, int train, double& front, int& dir, double& v, double& len);
+bool cta_on_other(const Cta& c, int train, double& front, int& dir, double& v, double& len);      // the same on the tracks of another line that is seen from the one driven (line.h, OTHER_RAIL): how far along that line
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type);
 bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir);

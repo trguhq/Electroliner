@@ -3,7 +3,7 @@
 * schermafbeelding
 * meer gebieden die in de verte zichtbaar zijn ingevuld
 * pretpark Riverside in de verte
-* speelbare dienst op de Ravenswood-lijn
+* speelbare dienst op de Ravenswood-lijn; de lijnen Evanston en Ravenswood zijn nog niet afgewerkt; we verkennen de grenzen van de game-engine
 
 # 30 december 2026
 

@@ -102,12 +102,27 @@ def main():
             for i in range(len(g) - 1):
                 n = max(1, int(np.linalg.norm(g[i + 1] - g[i]) / 2.0))
                 samples[lb].append(g[i] + (g[i + 1] - g[i]) * (np.arange(n + 1) / n)[:, None])
+    # (the old main line through the city as it was, three tracks where the map has two: tools/cnw_bank.py)
+    import sys; sys.path.insert(0, os.path.join(ROOT, 'tools')); import cnw_bank
+    bank = cnw_bank.Line(cnw_bank.middle())
+    for o in (-cnw_bank.GAP, 0.0, cnw_bank.GAP): samples['shore'].append(bank.point(np.arange(0.0, bank.a[-1] - 100.0, 2.0), o))          # (short of Clybourn's throat, where the ladders begin)
     label = [None] * len(chains)
     for lb in ('new', 'shore'):
         if not samples[lb]: continue
         d = cKDTree(np.vstack(samples[lb])).query(XZ)[0]
         for c, (a, b) in enumerate(chains):
-            if label[c] is None and (d[a:b] < OSM_NEAR).mean() >= 0.75: label[c] = lb
+            if label[c] is None and b - a > 1 and (d[a:b] < OSM_NEAR).mean() >= 0.75: label[c] = lb
+    # At Clybourn the old main line joins the line from the north-west, and its trains go on over the tracks they share as far as the place that lies farthest from our lines (by Goose Island, a mile
+    # off); from there on those tracks come up to the 'L' again. A length of track is parted at that place, and its first part is the main line's.
+    south = bank.p[-1]
+    for c in [c for c in range(len(chains)) if label[c] == 'shore']:
+        for e, way in ((chains[c][0], -tan[chains[c][0]]), (chains[c][1] - 1, tan[chains[c][1] - 1])):
+            if np.hypot(*(XZ[e] - south)) > 250: continue
+            for j in np.nonzero(np.hypot(*(XZ - XZ[e]).T) < JOIN)[0]:
+                k = chain_of[j]; a, b = chains[k]
+                if label[k] is not None or j not in (a, b - 1) or clen(k) < 2000 or float((tan[j] if j == a else -tan[j]) @ way) < 0.9: continue
+                idx_ = np.arange(a, b) if j == a else np.arange(b - 1, a - 1, -1); m = idx_[int(np.argmax(np.minimum(away[idx_], 1480.0)))]          # (all but at the reach of what is drawn beside our line)
+                parts = [(a, m + 1), (m + 1, b)] if j == a else [(m, b), (a, m)]; chains[k] = parts[0]; label[k] = 'shore'; chains.append(parts[1]); label.append(None); chain_of[parts[1][0]:parts[1][1]] = len(chains) - 1
     # ---- the Skokie branch, by the rule it is laid by
     # (the branch does not lie one distance from us all the way: at Northfield it swings out to 68 m, round the yards that stood between
     # the two railroads. How far out it goes is taken from the file it is laid from, data/cnw_skokie_1950.json, with 7 m to spare)

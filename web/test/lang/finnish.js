@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Ajolanka- ja akkuveturi vuodelta 1927: kulkee akuillaan siellä, missä ajolankaa ei ole. Vetää Skokie Valleyn paikallista tavarajunaa.",
   "train.453_about": "General Electricin 50 tonnin veturi, ohjaamo keskellä, miehistön kielellä ”pentu”. Vetää Zionin paikallista tavarajunaa: muutama vaunu ja jarruvaunu.",
   "train.cta_about": "Ruuhkajuna 4000-sarjan vaunuista: Wilmettestä Evanstonin läpi, sitten pikajunana Loopille ja sen ympäri.",
+  "train.ravenswood_about": "4000-sarjan vaunut Kimballista Loopille: kuusi tasoristeystä ja puinen pukkisilta, sitten ylös teräsrakenteelle.",
   "train.camera_about": "Ei omaa junaa: kävele tai lennä radan varrella missä ja milloin vain, samalla kun aikataulun junat kulkevat.",
   "map.starting": "Käynnistetään simulaattoria: {route}…",
   "map.follow": "asemat, kartat ja aikataulu tulevat aivan kohta",

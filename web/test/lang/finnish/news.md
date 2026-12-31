@@ -3,6 +3,7 @@
 * kuvakaappaus
 * täydennetty lisää kaukana näkyviä alueita
 * Riversiden huvipuisto kaukaisuudessa
+* pelattava Ravenswoodin linjan liikenne
 
 # 30. joulukuuta 2026
 

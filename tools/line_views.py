@@ -14,12 +14,14 @@ in the program all the same: src/line.cpp puts them, by the tiles of the wide gr
             line's scene has, less what that scene has there too, or the tables of the far city (src/gen/far_city.cpp, src/gen/far_<line>.cpp).
 
 A bit to each building, street and tree of a scene, in its order, and how many there were: a scene made anew asks for this
-anew (tools/build_scene.py runs it when it has written the line's). As in the city beyond the bends no garage and no shed is
-shown, nothing smaller than 55 m2, no lane or walk, and two trees of five. How far from the other line: SEEN.
+anew (tools/build_scene.py runs it when it has written the line's). All of them are marked, garages, lanes and every tree
+too: where the free camera comes close the ground is to look as it does from the line itself. From afar the program leaves
+those out, as they are in the city beyond the bends (src/world.cpp: far_house_shown, far_tree_shown). How far from the other
+line: SEEN.
 
 Writes src/gen/views_<line>.cpp.
 """
-import json, os, re, sys, zlib
+import json, os, re, sys
 import numpy as np
 from scipy.spatial import cKDTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,8 +30,7 @@ SECTION = 200.0
 # line's as far as the lake
 SEEN = {'of_main': (2000.0, 3200.0), 'to_main': (1800.0, 1e9)}
 MAIN_REACH = 520.0                                # what stands nearer than this to the main line's track is its own scene's affair (tools/build_scene.py, BLD_REACH_CITY)
-LEAST = 55.0; GARAGE = 5
-TREES_KEPT = 0.4                                  # (tools/far_city.py)
+LANE = 5                                          # (src/scene.h, ROAD_PATH: a lane, an alley, a walk in a park)
 
 class Scene:
     """a scene's buildings, streets and trees as its file has them"""
@@ -60,19 +61,18 @@ def buildings_too(A, ask, B):
         if any(max(share(A.bq[i], B.bq[k]), share(B.bq[k], A.bq[i])) > 0.25 for k in near): out.add(i)
     return out
 def dense(q, step=4.0): return np.vstack([a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / step) + 1))[:, None] for a, b in zip(q[:-1], q[1:])])
-def streets(S): return (S.r[:, 3] <= 3) & (S.r[:, 1] >= 2) & (S.r[:, 4].astype(int) & (2 | 4) == 0)      # (no lane, walk or water; none in a tunnel; none that the track lies in)
+def streets(S): return ((S.r[:, 3] <= 3) | (S.r[:, 3] == LANE)) & (S.r[:, 1] >= 2) & (S.r[:, 4].astype(int) & (2 | 4) == 0)      # (and lanes; no water; none in a tunnel; none that the track lies in)
 def streets_too(A, ask, B):
     """which of A's streets run along one of B's for the half of their length"""
     k = np.flatnonzero(streets(B)); T = cKDTree(np.vstack([dense(B.rq[i]) for i in k])); return {i for i in ask if (T.query(dense(A.rq[i]))[0] < 5.0).mean() > 0.5}
-def kept(q): return zlib.crc32(b'%d %d' % (round(q[0] * 10), round(q[1] * 10))) % 1000 < 1000 * TREES_KEPT
 def pick(S, near, lim, beyond, first, others):
     """the rows of S to be seen from the line whose track is `near`: no farther from it than lim; from the row `first` on (of the buildings, the streets, the trees); farther than so much from a track:
     `beyond` (what is nearer the train's line has in its own scene); and none that one of the others has too"""
     N = cKDTree(near); F = cKDTree(beyond[0])
     def ok(c, i0): return (np.arange(len(c)) >= i0) & (N.query(c)[0] <= lim) & (F.query(c)[0] > beyond[1])
-    b = np.flatnonzero(ok(S.bc, first[0]) & (S.area >= LEAST) & ((S.b[:, 2] != GARAGE) | (S.b[:, 3] >= 4))); r = np.flatnonzero(ok(S.rc, first[1]) & streets(S)); t = np.flatnonzero(ok(S.t[:, :2], first[2]))
+    b = np.flatnonzero(ok(S.bc, first[0])); r = np.flatnonzero(ok(S.rc, first[1]) & streets(S)); t = np.flatnonzero(ok(S.t[:, :2], first[2]))
     for O in others: b = sorted(set(b) - buildings_too(S, b, O)); r = sorted(set(r) - streets_too(S, r, O)); t = t[cKDTree(O.t[:, :2]).query(S.t[t, :2])[0] > 6.0]
-    return b, r, [i for i in t if kept(S.t[i, :2])]
+    return b, r, t.tolist()
 def bits(on):
     """(the row the bits begin at, the bytes)"""
     if not len(on): return 0, [0]

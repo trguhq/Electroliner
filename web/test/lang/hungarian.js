@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Felsővezetékes és akkumulátoros mozdony 1927-ből: ahol nincs vezeték, akkumulátorról jár. A Skokie Valley tolatós tehervonatát viszi.",
   "train.453_about": "50 tonnás General Electric mozdony középen lévő vezetőállással, a személyzet egyik „kölyke”. A zioni tolatós tehervonatot viszi: néhány kocsi és egy kalauzkocsi.",
   "train.cta_about": "Csúcsidei vonat a 4000-es sorozat kocsijaiból: Wilmette-ből Evanstonon át, majd gyorsvonatként a Loophoz és körbe rajta.",
+  "train.ravenswood_about": "A 4000-es sorozat kocsijai Kimballtól a Loopig: hat szintbeli útátjáró és egy fahíd, aztán fel az acélszerkezetre.",
   "train.camera_about": "Saját vonat nélkül: sétálj vagy repülj a vonal mentén, ahol és amikor csak akarsz, miközben a menetrend vonatai járnak.",
   "map.starting": "A szimulátor indítása: {route}…",
   "map.follow": "mindjárt jönnek az állomások, a térképek és a menetrend",

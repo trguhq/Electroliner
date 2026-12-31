@@ -483,11 +483,13 @@ static bool spot_png(const char* path, int W, int H) {
     return png_write(path, px.data(), W, H);
 }
 // LAKEFRONT=0: without the lakefront (src/gen/lakefront.cpp), and the far lake under the ground's disc as it was until 0.3.49: to compare.
+// RAVENCITY=0: without the ground along the Ravenswood 'L' (src/gen/far_ravenswood.cpp): neither what of it stands beyond that line's own scene, nor its ground. OTHERCITY=0 leaves out what the other lines draw of that scene.
+static const FarCity*& far_area(const FarCity* c) { for (const FarCity*& p : FAR_CITY) if (p == c) return p; static const FarCity* none; none = nullptr; return none; }      // its place among the areas of the far city
 // EXTRA=<file>: buildings, streets and trees read from a plain text file and drawn as the city beyond the two bends of the 'L' is (src/far_city.h), in place of its table, wherever they stand: to look at a list
 // of buildings before the scene is built with it. A line each: B type storeys material confidence year seed sources n x z x z ... (as SceneBuilding has them, src/scene.h); R kind flags width n x z ...;
 // T x z size seed; the ground's level is the table's, or the file's: G x0 z0 step nx nz and the levels, in decimetres. EXTRA=none: the scene without it.
 static bool extra_read(const char* path) {
-    if (!strcmp(path, "none")) { FAR_CITY[0] = nullptr; return true; }
+    if (!strcmp(path, "none")) { far_area(&FAR_BENDS) = nullptr; return true; }
     FILE* f = fopen(path, "r"); if (!f) { printf("EXTRA: no file %s\n", path); return false; }
     static std::vector<SceneBuilding> B, B1; static std::vector<SceneRoad> R, R1; static std::vector<SceneTree> T, T1; static std::vector<float> bp, rp; static std::vector<short> lev; static std::vector<FarCell> cells; static FarCity C;
     C.ground = FAR_BENDS.ground; C.seen = FAR_BENDS.seen; C.about = FAR_BENDS.about; C.plain = FAR_BENDS.plain; C.sides = FAR_BENDS.sides;
@@ -506,7 +508,7 @@ static bool extra_read(const char* path) {
     auto cell = [&](const Key& q) -> FarCell& { auto it = M.find({q.j, q.i}); if (it == M.end()) { FarCell c = {}; c.ti = q.i; c.tj = q.j; c.bld = c.road = c.tree = -1; it = M.insert({{q.j, q.i}, c}).first; } return it->second; };
     for (const Key& q : kb) { FarCell& c = cell(q); if (c.bld < 0) c.bld = (int)B1.size(); c.nb[q.q]++; B1.push_back(B[q.n]); } for (const Key& q : kr) { FarCell& c = cell(q); if (c.road < 0) c.road = (int)R1.size(); c.nroad++; R1.push_back(R[q.n]); } for (const Key& q : kt) { FarCell& c = cell(q); if (c.tree < 0) c.tree = (int)T1.size(); c.ntree++; T1.push_back(T[q.n]); }
     for (auto& m : M) { FarCell c = m.second; c.bld = c.bld < 0 ? 0 : c.bld; c.road = c.road < 0 ? 0 : c.road; c.tree = c.tree < 0 ? 0 : c.tree; cells.push_back(c); }
-    C.ncells = (int)cells.size(); C.cells = cells.data(); C.blds = B1.data(); C.bpts = bp.data(); C.roads = R1.data(); C.rpts = rp.data(); C.trees = T1.data(); FAR_CITY[0] = &C;
+    C.ncells = (int)cells.size(); C.cells = cells.data(); C.blds = B1.data(); C.bpts = bp.data(); C.roads = R1.data(); C.rpts = rp.data(); C.trees = T1.data(); far_area(&FAR_BENDS) = &C;
     printf("EXTRA: %d buildings, %d pieces of street, %d trees in %d tiles\n", (int)B1.size(), (int)R1.size(), (int)T1.size(), C.ncells); return true;
 }
 static int spots_doy() { return getenv("SPOTS_DOY") ? atoi(getenv("SPOTS_DOY")) : 157; }
@@ -533,11 +535,13 @@ int main(int argc, char** argv) {
       if (getenv("KITCLEAR")) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) { double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; if (skyline_in_kit(p[i * 2], p[i * 2 + 1]) >= 0) return true; }
           for (int i = 0; i < NSKYLINE; i++) { const SkyTier& t = SKYLINE[i]; if (t.y0 < 1 && skyline_church_model(t.building) && fabs(x - t.x) < t.ew / 2 && fabs(z - t.z) < t.ns / 2) return true; }
           return skyline_in_kit(x, z) >= 0; }; }
+    { extern bool OTHER_TRACKS; if (getenv("OTHERTRACKS")) OTHER_TRACKS = atoi(getenv("OTHERTRACKS")) != 0; }      // 0: without that line's railway
     { extern bool OTHER_CITY; if (getenv("OTHERCITY")) OTHER_CITY = atoi(getenv("OTHERCITY")) != 0; }      // 0: without the city about another line that is seen far off from this one (src/line.cpp, other_city)
-    { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { FAR_CITY[1] = nullptr; FAR_LAKE_UP = -4.0; } }
+    { extern double FAR_LAKE_UP; if (getenv("LAKEFRONT") && !atoi(getenv("LAKEFRONT"))) { far_area(&LAKEFRONT) = nullptr; FAR_LAKE_UP = -4.0; } }
+    if (getenv("RAVENCITY") && !atoi(getenv("RAVENCITY"))) far_area(&FAR_RAVENSWOOD) = nullptr;
     { extern bool FAR_LAND_DRAWN; if (getenv("FARLAND")) FAR_LAND_DRAWN = atoi(getenv("FARLAND")) != 0; }      // 0: without the band of far land before the lake (src/sim.cpp), as up to 0.3.48
     { extern bool (*WORLD_BUILDING_OUT)(const SceneBuilding&, const float*);      // (a building of the scene that stands where one of the lakefront's does is left out, as the scene builder does from its next run on: tools/lakefront.py, over)
-      if (FAR_CITY[1] && !WORLD_BUILDING_OUT) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) {
+      if (far_area(&LAKEFRONT) && !WORLD_BUILDING_OUT) WORLD_BUILDING_OUT = [](const SceneBuilding& b, const float* p) {
           if (p >= LAKEFRONT.bpts && p < LAKEFRONT.bpts + 100000) return false;
           double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += p[i * 2] / b.n; z += p[i * 2 + 1] / b.n; } if (x < 3500 || x > 5400 || z < 11900 || z > 14700) return false;
           if (x > 4640 && x < 4814 && z > 14388 && z < 14446) return true;      // (not_there)
@@ -3091,7 +3095,7 @@ int main(int argc, char** argv) {
                     e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + v[2];
                     V3 to = route_frame(rd, m_min(v[0] + 400, route_length(rd))).p - e; to.y = 0;
                     s.freeEye = e; s.freeFwd = normalize(to); s.freePitch = -0.10; s.freeVel = V3{0, 0, 0};
-                    sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
+                    sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0);
                 }
                 sim_step(0.001);
                 timespec t0; const int reps = 3;
@@ -3185,7 +3189,7 @@ int main(int argc, char** argv) {
         auto at = [&](double u) { const double ss = a[0] + (a[2] - a[0]) * u, lat = a[1] + (a[3] - a[1]) * u; const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + a[4]; return e; };
         const V3 e0 = at(0), e1 = at(1); const double dist = length(e1 - e0), dt = 1.0 / 30; V3 dir = e1 - e0; dir.y = 0; dir = normalize(dir);
         s.freeEye = e0; s.freeFwd = dir; s.freePitch = -0.1; s.freeVel = V3{0, 0, 0};
-        sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
+        sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0);
         const int base = soft_live_meshes() - sim_mesh_count();
         int frames = 0, bands = 0, sections = 0, leaks = 0; double eyeMax = 0, eyeSum = 0, stepMax = 0, mb = 0; long trisMax = 0;
         for (double d = 0; d <= dist; d += a[5] * dt, frames++) {
@@ -3203,25 +3207,26 @@ int main(int argc, char** argv) {
         sim_free_camera_off();
         return 0;
     }
-    if (getenv("SPOTF")) {       /* views from the free camera itself, as the page's Free camera has it (no train of the player's, the world loaded
+    if (getenv("SPOTF") || getenv("SPOTFW")) {       /* views from the free camera itself, as the page's Free camera has it (no train of the player's, the world loaded
                                     about the camera): "name,s,lat,h,lookS,lookLat,lookH;..." The eye lat metres to the right of the track at s
                                     and h over the ground there; it looks at the point lookLat to the right of the track at lookS, lookH over the
                                     ground. SPOTS_HOUR, SPOTS_DOY as for the others; SPOTS_AI: the timetable's trains run. SPOTF_PLAIN: the buildings
-                                    away from the line as a train sees them, not modelled in full where the eye is near (World::roam off). */
-        const char* q = getenv("SPOTF");
+                                    away from the line as a train sees them, not modelled in full where the eye is near (World::roam off).
+                                    SPOTFW="name,x,z,h,lookX,lookZ,lookH;...": the same by places in the world (metres east and south of its origin). */
+        const bool byWorld = getenv("SPOTFW") != nullptr; const char* q = byWorld ? getenv("SPOTFW") : getenv("SPOTF");
         while (*q) {
             char name[64]; double v[6]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, &used) < 7) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
-            sim_free_camera(v[0], 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
-            const RouteData& rd = *s.world.route;
-            auto at = [&](double ss, double lat, double h) { const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + h; return e; };
+            const RouteData& rd = *s.world.route; double s0 = v[0], l0 = 0; if (byWorld) route_locate(rd, v[0], v[1], s0, l0);
+            sim_free_camera(m_clamp(s0, 0, route_length(rd)), 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
+            auto at = [&](double ss, double lat, double h) { const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = byWorld ? V3{ss, 0, lat} : f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + h; return e; };
             const V3 e = at(v[0], v[1], v[2]), d = at(v[3], v[4], v[5]) - e; const double hl = m_sqrt(d.x * d.x + d.z * d.z);
             if (hl < 1e-6) { fprintf(stderr, "%s: the eye and the point it looks at are on one vertical line\n", name); return 1; }
             double pitch = 0; { const double want = d.y / hl; double lo = -1.5, hi = 1.5; for (int k = 0; k < 50; k++) { pitch = (lo + hi) / 2; if (m_tan(pitch) < want) lo = pitch; else hi = pitch; } }      /* (its angle up, by halving: the simulator has no arc tangent) */
             s.freeEye = e; s.freeFwd = V3{d.x / hl, 0, d.z / hl}; s.freePitch = pitch; s.freeVel = V3{0, 0, 0};
             if (getenv("SPOTF_PLAIN")) world_roam(s.world, false);      /* (the buildings away from the line left as a train sees them) */
-            sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
+            sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0);
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
@@ -3489,6 +3494,16 @@ int main(int argc, char** argv) {
             if (ss > route_length(rd)) ss = route_length(rd);
             s.train.s = mv ? ps0 : ss - 400; if (psouth) s.train.dir = -1; s.camWorld = true;
             s.camEye = V3{v[0], world_ground(rd, v[0], v[1]) + v[2], v[1]}; s.camLook = V3{v[3], world_ground(rd, v[3], v[4]) + v[5], v[4]};
+            if (getenv("SPOTW_FREE")) {      /* SPOTW_FREE=1: by the free camera itself, with all that it has about it (what lies near in full, the whole of the other line's city and railway); SPOTS_RUN: after so many seconds */
+                const V3 e = s.camEye, to = s.camLook - e; sim_free_camera(ss, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy())); s.camWorld = false;
+                auto put = [&]() { s.freeEye = e; s.freeFwd = normalize(V3{to.x, 0, to.z}); s.freePitch = atan2(to.y, hypot(to.x, to.z)); s.freeVel = V3{0, 0, 0}; };
+                put(); sim_step(0.001); for (double tt = 0; tt < (getenv("SPOTS_RUN") ? atof(getenv("SPOTS_RUN")) : 0); tt += 0.1) { sim_step(0.1); put(); }
+                put(); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0); world_rails_eye(s.world, s.freeEye, 0); sim_step(0.001); sim_draw(W, H);
+                char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name); if (!spot_png(path, W, H)) return 1;
+                printf("%s  (the whole frame %ld triangles in %ld draws; %d sections, %.0f MB of meshes)\n", path, soft_triangles_sent(), soft_draw_calls(), s.world.loadedCount, soft_live_bytes() / 1048576.0);
+                sim_free_camera_off(); q += used; if (*q == ';') q++;
+                continue;
+            }
             world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
             if (const char* cp = getenv("CNW_PLACE")) {      /* CNW_PLACE="trip,metres[;trip,metres...]": only these trains of the C&NW's are out, each the day's trip of that number with its front so far along its course (CNWPLAN lists them); "+" before the list: the day's own trains run as well */
                 const bool also = *cp == '+'; if (also) cp++;

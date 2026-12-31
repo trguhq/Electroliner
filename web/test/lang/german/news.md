@@ -3,6 +3,7 @@
 * Bildschirmfoto
 * weitere in der Ferne sichtbare Gebiete ausgefüllt
 * Vergnügungspark Riverside in der Ferne
+* spielbarer Betrieb auf der Ravenswood-Linie
 
 # 30. Dezember 2026
 

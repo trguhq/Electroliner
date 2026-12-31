@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Locomotiva a trolley e batterie del 1927: dove non c’è il filo, va a batterie. Fa il servizio merci locale della Skokie Valley.",
   "train.453_about": "General Electric da 50 tonnellate a cabina centrale, uno dei “pups” (cuccioli) dei ferrovieri. Fa il merci raccoglitore di Zion: qualche carro e un vagone di coda.",
   "train.cta_about": "Treno dell’ora di punta con carrozze serie 4000: da Wilmette via Evanston, poi espresso fino al Loop, di cui fa il giro.",
+  "train.ravenswood_about": "Carrozze serie 4000 da Kimball al Loop: sei passaggi a livello e un ponte di legno, poi su, sulla struttura d’acciaio.",
   "train.camera_about": "Nessun treno da guidare: a piedi o in volo ovunque lungo la linea, a qualsiasi ora, mentre circolano i treni dell’orario.",
   "map.starting": "Avvio del simulatore: {route}…",
   "map.follow": "stazioni, mappe e orario arrivano tra un attimo",

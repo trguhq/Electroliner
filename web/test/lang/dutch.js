@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Bovenleiding- en acculocomotief uit 1927: waar geen draad hangt, rijdt hij op zijn accu’s. Trekt de buurtgoederentrein door de Skokie Valley.",
   "train.453_about": "Loc van 50 ton van General Electric met middencabine, een van de ‘pups’ van het personeel. Trekt de buurtgoederentrein naar Zion: een paar wagens en een conducteurswagen.",
   "train.cta_about": "Spitstrein met rijtuigen uit de serie 4000: van Wilmette door Evanston, dan als sneltrein naar de Loop en eromheen.",
+  "train.ravenswood_about": "Rijtuigen uit de serie 4000 van Kimball naar de Loop: zes overwegen en een houten schraagbrug, dan omhoog het staal op.",
   "train.camera_about": "Geen eigen trein: loop of vlieg langs de lijn, waar en wanneer je maar wilt, terwijl de treinen van de dienstregeling rijden.",
   "map.starting": "Simulator starten op de {route}…",
   "map.follow": "stations, kaarten en dienstregeling volgen zo",

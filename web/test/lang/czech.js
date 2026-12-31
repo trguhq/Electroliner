@@ -97,6 +97,7 @@ window.ElWords = {
   "train.455_about": "Lokomotiva na trolej i akumulátory z roku 1927: kde není trolej, jede na akumulátory. Vozí místní nákladní vlak na trati Skokie Valley.",
   "train.453_about": "Padesátitunové „štěně“, jak říkali vlakaři: lokomotiva General Electric s kabinou uprostřed. Vozí manipulační vlak do Zion: pár vozů a služební vůz.",
   "train.cta_about": "Vlak dopravní špičky z vozů řady 4000: z Wilmette přes Evanston, pak bez zastavení k okruhu Loop a po něm dokola.",
+  "train.ravenswood_about": "Vozy řady 4000 z Kimballu k okruhu Loop: šest úrovňových přejezdů a dřevěný most, pak nahoru na ocelovou konstrukci.",
   "train.camera_about": "Bez vlastního vlaku: choďte nebo létejte kdekoli podél trati v kteroukoli hodinu, zatímco vlaky jezdí podle jízdního řádu.",
   "map.starting": "Spouštění simulátoru na trase {route}…",
   "map.follow": "stanice, mapy a jízdní řád se objeví za okamžik",
