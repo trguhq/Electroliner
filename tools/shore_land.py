@@ -5,12 +5,14 @@ wide grid (src/gen/route_howard_dempster.cpp).
 usage: python3 tools/shore_land.py           (half a minute; `heights` fetches the survey's heights into build/hills first, 30 MB)
 
 The wide grid reaches 1,250 m and a little more from the track. What lies beyond it, to the lake, is kept here on the same net of 25 m (numbered from the grid's own first corner): which corners are land, how high, in fifths of a
-metre (or as high as the line's own tiles carry the ground on there: kind 3), and where between two corners the water's edge runs. None south of North Avenue, where the lakefront has ground of its own (tools/lakefront.py), and none west of the line south of Howard Street. To the west it goes over, from
+metre (or, kind 3, as high as a line's own ground has it there: src/route.h, grid_at), and where between two corners the water's edge runs. None south of North Avenue, where the lakefront has ground of its own (tools/lakefront.py), and none west of the line south of Howard Street. To the west it goes over, from
 two miles on, into the great plain, which lies as high there as the land does on the average (SHORE_PLAIN: where it begins and how high it is, every 200 m).
 The heights are the survey's of today (USGS 3DEP, public domain). Taken out of them: landfills and heaps of ash (HEAPS), pits (every hollow without an outlet that is 3 m deep and more), roads' and railroads' narrow banks. Where the
 lake has taken land since 1950, and where the survey has the water's level, the land is a low beach [ASSUMED]."""
 import heapq, json, math, os, re, subprocess, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import one_ground
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, 'build/hills/')
@@ -127,11 +129,15 @@ def main():
     own = np.full(S, np.nan, np.float32); a = slice(-j0, -j0 + min(G.shape[0], S[0] + j0)); b = slice(-i0, -i0 + min(G.shape[1], S[1] + i0)); own[a, b] = G[:a.stop - a.start, :b.stop - b.start]
     carried = (tiles | np.roll(tiles, 1, 1) | np.roll(tiles, 1, 0) | np.roll(np.roll(tiles, 1, 0), 1, 1)) & ~side & np.isnan(own) & dry & (Z < SOUTH_W + EASE + FLAT); r, c = np.where(carried); k = (r + j0 >= 0) & (r + j0 < G.shape[0]); carried[r[~k], c[~k]] = False; r, c = r[k], c[k]
     own[r, c] = G[r + j0, (~np.isnan(G)).argmax(1)[r + j0]]
-    have = ~np.isnan(own) & (own > LAKE + 1.2) & dry; off, idx = nd.distance_transform_edt(~have, return_indices=True); g = np.where(have, own, g + (own[idx[0], idx[1]] - g[idx[0], idx[1]]) * (1 - smooth(off * 25 / 300)))
+    # (the ground is held once: what the other lines' files have is theirs, and the table says so (kind 3) and has no height of its own there; but for the lake's own edge, where the survey of today may have water that was land in 1950)
+    M = one_ground.Ground(one_ground.MAIN); theirs = np.full(S, np.nan, np.float32)
+    for name in one_ground.OTHERS: e = one_ground.Ground(name, M).whole(i0, i1, j0, j1); theirs = np.where(np.isnan(theirs), e, theirs)
+    line_has = np.isnan(own) & ((theirs > LAKE + 1.2) | ((near > 150) & ~np.isnan(theirs))) & dry; own = np.where(line_has, theirs, own); carried |= line_has
+    have = ~np.isnan(own) & ((own > LAKE + 1.2) | line_has) & dry; off, idx = nd.distance_transform_edt(~have, return_indices=True); g = np.where(have, own, g + (own[idx[0], idx[1]] - g[idx[0], idx[1]]) * (1 - smooth(off * 25 / 300)))
     g = np.maximum(g, LAKE + 0.35)
     # and it lies under the rails of the other railroads that run on over it (by them our own tiles take its height too, past what the grid holds: src/world.cpp, wide_node)
     R = side_rails(); q, k = cKDTree(R[:, :2]).query(np.stack([X.ravel(), Z.ravel()], 1), distance_upper_bound=90, workers=3); q = q.reshape(S); cap = np.where(np.isinf(q), 1e9, R[np.minimum(k, len(R) - 1), 2].reshape(S) - 0.6 + np.maximum(np.where(np.isinf(q), 0, q) - 36, 0) / 12)
-    low = carried & (g > cap); carried &= ~low; have &= ~low; print('land lowered under rails: %d corners, %d of them our tiles\'' % ((~have & (g > cap) & dry).sum(), low.sum())); g = np.where(have | ~dry, g, np.maximum(np.minimum(g, cap), LAKE + 0.35))
+    low = carried & ~line_has & (g > cap); carried &= ~low; have &= ~low; print('land lowered under rails: %d corners, %d of them our tiles\'' % ((~have & (g > cap) & dry).sum(), low.sum())); g = np.where(have | ~dry, g, np.maximum(np.minimum(g, cap), LAKE + 0.35))
     # past: how far a corner lies past the land that is whole (0 on it, and everywhere on the lake's side as far as Milwaukee)
     past = np.hypot(np.maximum(DT - BAND, 0), np.maximum(Z - SOUTH_W, 0)); past = np.where(side & (Z > NORTH), 0, past); past = np.where(Z < line[:, 1].min(), np.minimum(past, np.hypot(np.maximum(WEST - X, 0), np.maximum(NORTH - Z, 0))), past)
     w = 1 - smooth(past / EASE)
@@ -149,7 +155,8 @@ def main():
     # to be cut along it as well (src/world.cpp, build_tile), but for the rivers within BY_LINE of the track, whose banks are laid out with the line
     far = DT > BY_LINE; ring = any4(dry) & any4(~dry) & (Z < SOUTH); ring[:, -1] = ring[-1] = False; mixed = ring | np.roll(ring, 1, 1) | np.roll(ring, 1, 0) | np.roll(np.roll(ring, 1, 0), 1, 1)
     need |= (~dry & (~np.isnan(own) | (near < 1600)) & (Z < SOUTH) & far) | (nd.binary_dilation(mixed, np.ones((5, 5), bool)) & ~np.isnan(own) & dry & (Z < SOUTH) & far) | (mixed & far) | (~np.isnan(own) & dry & (own < 176.6) & (Z < SOUTH) & far)      # (the last: dry in 1950 where the survey has the lake today)
-    need |= carried | low      # (all of them, for when a lower quality lays fewer tiles)
+    ours = tiles | np.roll(tiles, 1, 1) | np.roll(tiles, 1, 0) | np.roll(np.roll(tiles, 1, 0), 1, 1); bare = ours & np.isnan(own) & dry & (Z < SOUTH) & (DT < REACH + 300); print('corners of our tiles that no line holds: %d of them in the east' % (bare & side).sum())
+    need |= carried & (~line_has | ours) | low | bare      # (every corner of our tiles that the main line's file does not hold: for a lower quality, which lays fewer tiles, and for the other lines, which lay none of these)
     g = np.where(w < 1, g, np.maximum(g, LAKE + 0.35)); v = np.round((g - 170) * 5).astype(int)
     # where the land ends in the west, by those rows (1e9: nowhere), for the plain's sheet
     first = np.where((need & dry).any(1), X[0, np.argmax(need & dry, 1)], 1e9); end = np.array([first[np.abs(zs - q) <= PLAIN_STEP / 2 + STEP].min(initial=1e9) for q in rz]); end[rz > SOUTH_W + EASE] = 1e9
@@ -174,7 +181,7 @@ def main():
         for a in np.arange(16) * np.pi / 8: n += (~dry[np.clip(np.round(J[:, None] + np.sin(a) * k).astype(int), 0, S[0] - 1), np.clip(np.round(I[:, None] + np.cos(a) * k).astype(int), 0, S[1] - 1)]).all(1)
         return n >= 5
     OH = np.zeros(Hc.shape, bool); J, I = np.where(Hc); OH[Hc] = beach_by(J, I + dry[J, I]); OV = np.zeros(Vc.shape, bool); J, I = np.where(Vc); OV[Vc] = beach_by(J + dry[J, I], I)
-    rows, runs, height, cuts, sandy = [], [], [], [], []
+    print('as a line\'s own ground has it: %d corners, %d of them another line\'s than the main one' % ((need & carried).sum(), (need & line_has).sum())); rows, runs, height, cuts, sandy = [], [], [], [], []
     for j in range(S[0]):
         k = np.where(need[j], np.where(dry[j], np.where(carried[j], 3, 1), 2), 0); rows.append(len(runs)); ch = np.r_[0, np.where(k[1:] != k[:-1])[0] + 1, len(k)]
         if need[j].any():

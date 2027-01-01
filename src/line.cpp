@@ -4,6 +4,8 @@
 #include "cta.h"
 #include "nsl.h"
 #include "far_city.h"
+#include "shore_land.h"
+extern const RouteData route_evanston, route_ravenswood;      // src/gen
 
 extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
 extern const ScenePlat NSL_PLATS_MAIN[]; extern const int NNSL_PLATS_MAIN;            // src/gen/nsl_courses.cpp
@@ -28,9 +30,21 @@ template <class T> static T* grab(long n) {
 }
 template <class T> static void put(T* to, const T* from, long n) { if (n > 0) memcpy((void*)to, (const void*)from, sizeof(T) * (usize)n); }
 
+// The ground that one line holds and another asks for (route.h): all nets fall on the same corners, 25 m apart.
+bool ground_elsewhere(const RouteData& rd, double x, double z, int& h) {
+    static const RouteData* const GROUND[] = {&route_howard_dempster, &route_evanston, &route_ravenswood};
+    for (const RouteData* g : GROUND) {
+        if (g == &rd) continue;
+        const int i = (int)m_floor((x - g->gx0) / g->gstep + 0.5), j = (int)m_floor((z - g->gz0) / g->gstep + 0.5); if (j < 0 || j >= g->gnz) continue;
+        const int k = i - g->grow0[j]; if (k < 0 || k >= g->grown[j]) continue;
+        h = (int)m_floor((g->gbase - rd.gbase) * 10 + g->grid[g->growoff[j] + k] + 0.5); return true;
+    }
+    return false;
+}
+
 // The wide ground of the two, on the main line's lattice: each row from the leftmost column either stores to the
-// rightmost, the main line's values where it has them, the other's where it does not, and straight across any gap
-// between the two (columns neither stores, far from both lines).
+// rightmost, the main line's values where it has them, the other's where it does not; and across a gap between the
+// two (columns neither stores, far from both lines) the bare land's (shore_land.h), straight where that has none.
 static void join_grid(const RouteData& M, const RouteData& E, RouteData& J) {
     if (E.gnz <= 0 || !E.grid) return;
     const double st = M.gstep;
@@ -64,6 +78,7 @@ static void join_grid(const RouteData& M, const RouteData& E, RouteData& J) {
                 double h = E.gbase + E.grid[E.growoff[j + j0 - dj] + (c - e.a)] / conv;
                 double q = (h - J.gbase) * conv; v = (short)(q < -32000 ? -32000 : q > 32000 ? 32000 : q + (q >= 0 ? 0.5 : -0.5)); got = true;
             }
+            if (double y; !got && (have[0] || have[1]) && shore_corner(J.gx0 + c * st, J.gz0 + j * st, y) == SHORE_LAND) { v = (short)m_floor((y - J.gbase) * conv + 0.5); got = true; }
             row[k] = got ? v : (short)-32768;
         }
         // across a gap between the two: straight from the last value either side

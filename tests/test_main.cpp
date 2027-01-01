@@ -840,6 +840,23 @@ static void test_shore() {
     CHECK(world_mesh_count(w) <= held, "%d meshes before the land was made, %d after it was let go", held, world_mesh_count(w)); CHECK(worst < 60, "a piece of it took %.0f ms to make", worst);
     printf("the shore: %d corners met, a step of %.2f m at most; up to %d pieces held, %d runs and %.0f thousand triangles drawn, a piece made in %.1f ms at most\n", met, step, parts, runs, most / 1000, worst);
 }
+// The ground is one for all lines and held once (tools/one_ground.py, src/route.h): no corner of the 25 m net is in two of the lines' files, and every line's world has the same height at a place wherever one of them has the ground,
+// but for the strip along a track, which the line in use lays out finer, and the cuttings of tracks that only one of them draws. (The owner, 1 January 2027: "there's supposed to be only one copy of any terrain right?")
+static void test_one_ground() {
+    extern const RouteData route_evanston, route_ravenswood; const RouteData* G[3] = {&route_howard_dempster, &route_evanston, &route_ravenswood}; int twice = 0, held[3] = {0, 0, 0};
+    auto has = [&](const RouteData& g, double x, double z) { const int i = (int)floor((x - g.gx0) / g.gstep + 0.5), j = (int)floor((z - g.gz0) / g.gstep + 0.5); return j >= 0 && j < g.gnz && i >= g.grow0[j] && i < g.grow0[j] + g.grown[j]; };
+    for (int k = 1; k < 3; k++) for (int j = 0; j < G[k]->gnz; j++) for (int i = G[k]->grow0[j]; i < G[k]->grow0[j] + G[k]->grown[j]; i++) { held[k]++; for (int q = 0; q < k; q++) twice += has(*G[q], G[k]->gx0 + i * G[k]->gstep, G[k]->gz0 + j * G[k]->gstep); }
+    CHECK(!twice && held[1] > 50000 && held[2] > 20000, "%d corners are held by two lines (Evanston's file has %d, the Ravenswood's %d)", twice, held[1], held[2]);
+    const int NX = 380, NZ = 760; static float h[3][380 * 760]; static bool own[3][380 * 760], by[380 * 760];      // every 25 m from (-5500, -9000) on
+    for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) {
+        sim_line(line); sim_init(); World& w = sim_get().world; const RouteData& rd = *w.route;
+        for (int j = 0; j < NZ; j++) for (int i = 0; i < NX; i++) { const double x = -5491 + i * 25, z = -8994 + j * 25; double s, l; h[line][j * NX + i] = (float)world_ground(rd, x, z); own[line][j * NX + i] = world_tile_there(w, (int)floor((x - rd.gx0) / 400), (int)floor((z - rd.gz0) / 400)); route_locate(rd, x, z, s, l); if (line == LINE_COUNT - 1) by[j * NX + i] = false; by[j * NX + i] = by[j * NX + i] || fabs(l) < 110; }
+    }
+    for (int a = 0; a < 3; a++) for (int b = a + 1; b < 3; b++) {
+        int n = 0, off = 0; double most = 0; for (int i = 0; i < NX * NZ; i++) { if (by[i] || !(has(*G[a], -5491 + i % NX * 25, -8994 + i / NX * 25) || has(*G[b], -5491 + i % NX * 25, -8994 + i / NX * 25)) || !(own[a][i] || own[b][i])) continue; n++; const double d = fabs(h[a][i] - h[b][i]); off += d > 0.1; most = most > d ? most : d; }
+        CHECK(n > 40000 && off * 100 < n, "the ground of lines %d and %d: %d of %d places more than 0.1 m apart, the most %.1f m", a, b, off, n, most); printf("the ground of lines %d and %d: %d of %d places more than 0.1 m apart\n", a, b, off, n);
+    }
+}
 static void test_flying() {
     sim_init(); Sim& s = sim_get(); sim_configure(0, 27, 1950, 157, 10 * 3600, 1); const RouteData& rd = *s.world.route; Train& t = s.train; const bool built = WORLD_NO_BUILD; WORLD_NO_BUILD = true;
     auto run = [&](double sec, double v) { for (double q = 0; q < sec; q += 1.0 / 60) { if (v >= 0) t.v = v; sim_step(1.0 / 60); } };
@@ -1158,7 +1175,7 @@ static void test_far_landmarks() {
         CHECK(NSKYLINE_LEVEL == s.nsky, "a ground height on record for each landmark (%d of %d)", NSKYLINE_LEVEL, s.nsky);
         for (int b = 0; b < s.nsky; b++) {
             const V3 p = s.skyPos[b]; double y; const bool out = !world_has_ground(*s.world.route, p.x, p.z), shore = out && !SKYLINE_LEVEL[b].over && shore_land_at(p.x, p.z, y) == SHORE_LAND, own = out && !shore; off += own; onLand += shore;
-            if (shore) CHECK(fabs(p.y - y) < 0.3, "line %d: landmark %d stands at %.2f, the land out to the lake is at %.2f there", line, b, p.y, y);
+            if (shore) CHECK(p.y - y > -0.3 && p.y - y < (skyline_church_model(b) ? 1.5 : 0.3), "line %d: landmark %d stands at %.2f, the land out to the lake is at %.2f there", line, b, p.y, y);      // (a church seen into: on the highest ground under it)
             if (!(shore && (p.x < SHORE_ENDS[0] || p.z < SHORE_ENDS[1]))) CHECK(fabs(p.y - SKYLINE_LEVEL[b].ground) < (own || SKYLINE_LEVEL[b].over ? 0.01 : 4.0), "line %d: landmark %d stands at %.1f, the survey has %.1f there", line, b, p.y, SKYLINE_LEVEL[b].ground);
         }
         CHECK(off + onLand >= 3, "line %d: some stand beyond its map (%d), or on the land out to the lake (%d)", line, off, onLand);
@@ -1781,6 +1798,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && argv[1][0] == 'c') { sim_init(); test_controls(); test_handles_in_hand(); printf("%d checks, %d failed (controls)\n", checks, fails); return fails ? 1 : 0; }      // `test controls`: the train's two handles only, in a few seconds
     if (argc > 1 && argv[1][0] == 'd') { sim_init(); test_light(); printf("%d checks, %d failed (the light and the sky)\n", checks, fails); return fails ? 1 : 0; }      // `test dusk`
     if (argc > 1 && argv[1][0] == 't') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_planted(line); } printf("%d checks, %d failed (trees)\n", checks, fails); return fails ? 1 : 0; }      // `test trees`: no tree in a landmark
+    if (argc > 1 && argv[1][0] == 'o') { test_one_ground(); printf("%d checks, %d failed (one ground)\n", checks, fails); return fails ? 1 : 0; }      // `test one`: the ground is one for all lines
     if (argc > 1 && argv[1][0] == 'w') { test_shore(); printf("%d checks, %d failed (the shore)\n", checks, fails); return fails ? 1 : 0; }      // `test water`: the land out to the lake, and its edge
     if (argc > 1 && argv[1][0] == 'l') { sim_init(); test_clear_of_tracks(); printf("%d checks, %d failed (landmarks and tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test l`
     if (argc > 1 && argv[1][0] == 'e') { for (int line = LINE_COUNT - 1; line >= LINE_MAIN; line--) { sim_line(line); sim_init(); check_track_ends(line); check_houses_off_track(line); check_lots(line); check_planted(line); if (line == LINE_MAIN) { check_rail_beds(); check_over_rails(); } } printf("%d checks, %d failed (the ends of the tracks)\n", checks, fails); return fails ? 1 : 0; }      // `test ends`
@@ -1792,7 +1810,7 @@ int main(int argc, char** argv) {
     }
     const int half = argc > 2 && argv[1][0] == 'h' ? atoi(argv[2]) : 0;      // `test half 1` and `test half 2`: the full run in two, to be run side by side
     if (argc > 1 && !half) {
-        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_shore(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
+        test_route(); test_fences(); test_standing(); test_by_pieces(); test_culverts(); test_under_the_viaduct(); test_only_what_is_seen(); test_flying(); test_traffic_beyond(); test_shore(); test_one_ground(); test_restrictions_shown(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_change_ends(); test_controls(); test_handles_in_hand(); test_field_shunts(); test_far_landmarks(); test_snow(); test_smoke(); test_kit(); test_moving_parts(); test_camera_from_afar(); test_clear_of_tracks(); test_last_signal(); test_gauge_hud(); test_reservoir(); test_sound(); test_lit_seen(); test_branches(); test_short_run(); test_cta_loop(); test_light(); test_out_of_the_way();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }
