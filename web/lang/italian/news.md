@@ -1,9 +1,13 @@
+# 1º gennaio 2027
+Buon anno!
+
+* servizio giocabile sulla linea Ravenswood; le linee Evanston e Ravenswood sono ancora da rifinire; stiamo sperimentando i limiti del motore di gioco
+
 # 31 dicembre 2026
 
 * schermata
 * completate altre aree visibili in lontananza
 * parco divertimenti Riverside in lontananza
-* servizio giocabile sulla linea Ravenswood; le linee Evanston e Ravenswood sono ancora da rifinire; stiamo sperimentando i limiti del motore di gioco
 
 # 30 dicembre 2026
 
