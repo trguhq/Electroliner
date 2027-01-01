@@ -9,6 +9,7 @@ tool reads those measures and writes the points back into the same file:
 
     python3 tools/freight_design.py            # every place: writes the "points" of each track that has a "design"
     python3 tools/freight_design.py --check    # the same, written nowhere: says how far the points on file are from it
+    python3 tools/freight_design.py data/chase_yard_1950.json      # (either way) the places named and no other
 
 It reads build/route_line.npy, build/route_tracks.npy and build/route_meta.json and nothing else, takes a second, and is not
 one of the scene's or the tracks' generators: run it again only when the route's own line has moved (the yard is laid from
@@ -29,7 +30,11 @@ A track's design is a list of corners. Each is a place and, for an inner corner,
     ["ll", lat, lon]
     ["run", s0, s1, lat0, lat1]    a length beside our line, following its curves: a point every 5 m from s0 to s1 (either way), lat0 metres to
     ["run", s0, s1, "sb", d0, d1]  the right of our northbound track at s0 and lat1 at s1 (or d0, d1 to the right of our southbound track)
+    ["along", "<track>", a0, a1,   the same beside a track already drawn: a point every 5 m from a0 to a1 metres along it (either way), d0 metres
+              d0, d1]              to its right at a0 and d1 at a1, going from the one to the other in an even S (from 0 to 4 over 70 m: a turnout)
 A track may instead be "parallel": ["<track>", d], d metres to the right of a track already drawn for its whole length.
+A place may have "axes": {"<name>": [[x, z], ...]}, lines in world metres that are no tracks and that its tracks are measured from ("on", "off"
+and "along" take their names as they take a track's): a yard that lies along no line of ours (Chase Yard, Milwaukee).
 A corner may carry "r": radius. The track runs straight from corner to corner and round each inner one on that radius, so a
 turnout is drawn by putting the first inner corner a little way along the track it leaves. (A "run" is for a track that keeps
 beside a curve of ours for some way: corners 300 m apart would cut the curve's chord, up to several metres inside it.)
@@ -42,7 +47,8 @@ PLACES = ['data/nash_sidings_1950.json', 'data/pettibone_yard_1950.json', 'data/
           'data/racine_interchange_1950.json', 'data/northfield_team_yard_1950.json', 'data/freight_spurs_1950.json',
           # the side tracks the period air photographs have and the model lacked (29 December 2026; docs/DATA.md, "Sidings and passing tracks as on the period photographs")
           'data/dempster_layover_1950.json', 'data/deerpath_team_track_1950.json', 'data/great_lakes_tracks_1950.json',
-          'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json']
+          'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json',
+          'data/chase_yard_1950.json']                                  # the Chicago & North Western's yard at Milwaukee (1 January 2027)
 
 
 class Line:
@@ -130,6 +136,7 @@ def corner(L, done, c):
 def draw(L, place, done=None):
     """every designed track of a place as world points, in the order given (a track may be drawn from one before it)"""
     done = {} if done is None else done
+    for nm, q in place.get('axes', {}).items(): done[nm] = np.array(q, float)
     for t in place['tracks']:
         if 'parallel' in t:                                  # beside a track already drawn, d metres to its right all the way
             q = done[t['parallel'][0]]; tq = np.gradient(q, axis=0); tq /= np.linalg.norm(tq, axis=1)[:, None]
@@ -147,6 +154,11 @@ def draw(L, place, done=None):
                 for j in range(n + 1):
                     u = j / n; s = s0 + (s1 - s0) * u; V.append(L.at(s, (L.sb(s) if sb else 0.0) + l0 + (l1 - l0) * u)); R.append(0.0)
                 continue
+            if c[0] == 'along':                             # beside a track already drawn, following it
+                a0, a1, d0, d1 = (float(v) for v in c[2:6]); n = max(1, int(round(abs(a1 - a0) / 5.0)))
+                for j in range(n + 1):
+                    u = j / n; V.append(corner(L, done, ['off', c[1], a0 + (a1 - a0) * u, d0 + (d1 - d0) * u * u * (3 - 2 * u)])); R.append(0.0)
+                continue
             V.append(corner(L, done, c)); R.append(r)
         done[t['name']] = fillet(V, R)
     return done
@@ -162,8 +174,9 @@ def foul(L, p):
     return out
 
 def main():
-    L = Line(); check = '--check' in sys.argv; faults = []
+    L = Line(); check = '--check' in sys.argv; faults = []; named = [a for a in sys.argv[1:] if not a.startswith('--')]
     for f in PLACES:
+        if named and f not in named: continue
         fn = os.path.join(ROOT, f)
         if not os.path.exists(fn): continue
         place = json.load(open(fn)); done = draw(L, place); worst = 0.0; n = 0

@@ -83,7 +83,7 @@
   [42.996038, -87.917601, 196.0, "likely", "the ground beyond the river, 195.4 m"],
   [42.996803, -87.917235, 196.1, "as the line has it", "on the ground"]],
  "openings": [
-  {"name": "West Rosedale Avenue", "what": "the avenue under the tracks, as in the line already", "half": 10.0, "line": [[42.994532, -87.917828], [42.994453, -87.918789]]},
+  {"name": "West Rosedale Avenue", "what": "the Chicago & North Western's two tracks along the river under ours, in whose place the avenue was laid since (data/chase_yard_1950.json), as in the line already", "half": 10.0, "line": [[42.994532, -87.917828], [42.994453, -87.918789]]},
   {"name": "the Kinnickinnic River", "what": "the river under a steel span, as in the line already", "half": 28.0, "line": [[42.995432, -87.918391], [42.995143, -87.917506]]}]
 }
 ],
