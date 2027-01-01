@@ -576,7 +576,9 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
 static void build_stations(const World& w) {
-    struct { const RouteData* r; operator const RouteData&() const { return *r; } } rd = {w.route}; const SceneData* from = w.scene;      // whose stations are being built: the line's, then those of another line seen from it (line.h, OtherRailway)
+    struct { const RouteData* r; operator const RouteData&() const { return *r; } } rd = {w.route}; const SceneData* from = w.scene;      // whose stations are being built: the line's, then those of each other line seen from it (line.h, OtherRailway)
+    int whose = -1; bool listed = true; double after = -1e30, upto = 1e30;      // (-1: the line in use; else the k-th of OTHER_RAIL.of, its stations from `after` on and short of `upto`. listed: the world is told of their platforms, which the rest of what stands by the track keeps clear of)
+    auto stands = [&](const SceneStation& st) { return whose < 0 || (st.s >= after && st.s < upto && other_station(whose, st)); };
     MeshBuilder mb, lights;
     bool snow = w.season.snow;
     Col conc = rgb(0.60, 0.59, 0.56), timber = rgb(0.42, 0.33, 0.24), brick = rgb(0.56, 0.38, 0.28), roof = rgb(0.24, 0.30, 0.27);
@@ -652,7 +654,7 @@ static void build_stations(const World& w) {
                     if (e) s1 -= 5; else s0 += 5;
                 }
             if (s1 - s0 < 40) continue;
-            built++; if (from == w.scene) { double am = 0, bm = 0; gap((s0 + s1) / 2, am, bm); world_high_platform(s0, s1, bm + edge, am - edge); }
+            built++; if (listed) { double am = 0, bm = 0; gap((s0 + s1) / 2, am, bm); world_high_platform(s0, s1, bm + edge, am - edge); }
             V3 up = {0, h, 0}, dn = {0, -0.5, 0};
             for (int e = 0; e < 2; e++) {      // (not yet published) its ends: the edge board, the framing's end, a railing across between the two tracks (plat_end, src/world.cpp)
                 double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se); const double in = plan && plan->way == (e ? 1 : -1) ? 9.0 : 0.30;      // (no railing across where one comes in)
@@ -704,7 +706,7 @@ static void build_stations(const World& w) {
         auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; f = route_frame(rd, s); if (leftmost) f.p = f.p + f.r * route_left(rd, s); return f; };
         const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
         const bool set = plan && plan->p1 > plan->p0; const double pa = set ? at + plan->p0 : at - half, pb = set ? at + plan->p1 : at + half;      // (its ends as its record has them)
-        if (!alt && from == w.scene) { const double base = leftmost ? route_left(rd, at) : 0; world_high_platform(pa, pb, side > 0 ? base + e0 : base - e1, side > 0 ? base + e1 : base - e0); }
+        if (!alt && listed) { const double base = leftmost ? route_left(rd, at) : 0; world_high_platform(pa, pb, side > 0 ? base + e0 : base - e1, side > 0 ? base + e1 : base - e0); }
         V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
         // A street that crosses on the level within a stand-in's length (Isabella Street, Evanston): its roadway and its walks stay free. The platform is parted there, and the house stands beyond the street, on the side
         // that is nearer to its place, the outbound one where neither is (at Isabella Street "atop of the south end of the southbound platform near the street", chicago-l.org: north of it). ASSUMED at any other.
@@ -800,12 +802,12 @@ static void build_stations(const World& w) {
             }
         }
     };
-    for (int whose = 0; whose < (OTHER_RAIL.rd ? 2 : 1); whose++) {
-    rd.r = whose ? OTHER_RAIL.rd : w.route; from = whose ? OTHER_RAIL.sc : w.scene; const RouteData* by = whose ? OTHER_RAIL.rd : nullptr;
+    auto elevated = [&]() {
+    const RouteData* by = whose < 0 ? nullptr : rd.r;
     for (int i = 0; i < from->nstations; i++) {
-        const SceneStation& st = from->stations[i]; if (whose && (st.s < OTHER_RAIL.s0 || st.s > OTHER_RAIL.s1)) continue;
+        const SceneStation& st = from->stations[i]; if (!stands(st)) continue;
         EvPlan plan; const int ev = ev_station(st.name, st.s, by); const bool own = ev >= 0 && ev_plan(ev, st.s, plan, by);      // a station modelled in src/ev_stations.cpp: the Evanston line's, the Ravenswood's
-        curSt = whose ? -1 : i;
+        curSt = whose < 0 ? i : -1;
         if (st.kind == STATION_ALT_STOP) {
             // The southbound Loop line is the Outer track: its platform outside it; and the Inner Loop's platform outside the
             // track beside it (a side track, 3.95 m off in Wells Street and 4.0 m in Van Buren Street: found here by its
@@ -827,11 +829,9 @@ static void build_stations(const World& w) {
             sidePlatform(st.s, 1, false, false, out, own ? &plan : nullptr); sidePlatform(st.s, -1, false, true, out, own ? &plan : nullptr);
         }      // two tracks: a platform outside each
     }
-    }
-    rd.r = w.route; from = w.scene;
-    // The Evanston and Ravenswood lines' station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
-    // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
-    g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX); if (OTHER_RAIL.rd) g->nev += ev_stations_build(w, mb, lights, anchor, g->ev + g->nev, EV_MAX - g->nev, &OTHER_RAIL);
+    };
+    // (not yet published) Low platforms beside the track, and what stands at them: further on
+    auto wayside = [&](const World& w) {
     // (not yet published) The platforms beside the track are world.cpp's list (each clear of the bridges, on the ground as
     // it is drawn: platform_fitted, above); a station's lamps and shelter stand only where its platforms are
     const StationPlat* PL = nullptr; const int NPL = world_platforms(&PL);
@@ -981,8 +981,8 @@ static void build_stations(const World& w) {
     };
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd); int mainAt = -1; bool ended = false;      // (ended: a line without it whose last station has a house of its own, Kimball: nothing of this at its end)
-    for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) { e = w.scene->stations[i].s + 10; mainAt = i; }
-    for (int i = 0; i < w.scene->nstations; i++) if (e - w.scene->stations[i].s < 100 && ev_station(w.scene->stations[i].name, w.scene->stations[i].s) >= EV_KINDS) ended = mainAt < 0;
+    for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN && stands(w.scene->stations[i])) { e = w.scene->stations[i].s + 10; mainAt = i; }
+    for (int i = 0; i < w.scene->nstations; i++) if (whose >= 0 || (e - w.scene->stations[i].s < 100 && ev_station(w.scene->stations[i].name, w.scene->stations[i].s) >= EV_KINDS)) ended = mainAt < 0;
     // (29 December 2026) As the 1938 air photograph has it, where it has a record: its platforms up to Dempster Street, the
     // house east of them and the long canopy on from the house's south end over the east platform (recorded, above). Without
     // one, as it was drawn until then:
@@ -1023,7 +1023,7 @@ static void build_stations(const World& w) {
     const SceneData& sc = *w.scene;
     Col weathered = rgb(0.40, 0.36, 0.30);
     for (int i = 0; i < sc.nstations; i++) {
-        const SceneStation& st = sc.stations[i];
+        const SceneStation& st = sc.stations[i]; if (!stands(st)) continue;
         if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP || st.kind == STATION_STREET || st.kind == STATION_CLOSED) continue;      // (a car stop in the street has nothing built)
         // (Nor the stations of the southbound Loop line, whose place is given along that line and not along ours: they fell
         // through to the closed local stations below, and a pair of weathered platforms stood beside our own track 14 m
@@ -1325,6 +1325,17 @@ static void build_stations(const World& w) {
             tbox(o, -2.4, 2.4, 3.55, 4.3, -3.6, 3.6, roof, true, false);
         }
     }
+    };
+    // The Evanston and Ravenswood lines' station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
+    // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
+    elevated(); g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX); wayside(w); g->stationOwn = mb.io.n;
+    for (whose = 0; whose < OTHER_RAIL.lines; whose++) {         // and every other line's: where its sections are laid as on that line itself, so are its stations
+        const OtherLine& O = OTHER_RAIL.of[whose]; rd.r = O.rd; from = O.sc;
+        listed = false; upto = O.own; elevated(); g->nev += ev_stations_build(w, mb, lights, anchor, g->ev + g->nev, EV_MAX - g->nev, whose, after, upto);
+        if (O.own < O.s1) world_as(w, whose, [&](const World& v) { listed = true; after = O.own; upto = 1e30; elevated(); g->nev += ev_stations_build(v, mb, lights, anchor, g->ev + g->nev, EV_MAX - g->nev, whose, after, upto); wayside(v); });
+        after = -1e30;
+    }
+    whose = -1; rd.r = w.route;
     if (PLAT_ENDS_ON) plat_ends_probe(mb, anchor);
     // one mesh for the whole line, and one of its lamplight: each cut into parts by place, as they were made, so that a
     // frame draws only the stations the eye can see (draw_parts)
@@ -1393,9 +1404,8 @@ static V3 fly_place();
 // what the CTA's trains need to know of the player's: which of the route's tracks it is on, and where
 static const double FREE_PARK_S = -60000;     // where the player's train stands while the free camera is out (sim_free_camera)
 static void nsl_tell_player();
-// The line the computer's North Shore trains run on: the one driven, or the main line where that one turns off it (line.h, line_parted); and is any of train k on the line driven?
-static const RouteData& nsl_way() { return line_parted() ? line_through() : *g->world.route; }
-static bool nsl_here(int k, double& f, int& d, double& v, double& l) { return nsl_train(g->nsl, k, f, d, v, l) && (!line_parted() || m_min(f, f - d * l) < line_split()); }
+// The track of the line the computer's North Shore train k runs on (NslTrain::way), whichever is driven
+static const RouteData& nsl_way(int k) { return line_route_of(g->nsl.trains[k].way); }
 static void cta_tell_player() {
     if (g->freeCam) { cta_player(g->cta, 0, FREE_PARK_S, 1, 0, 0, g->freeEye); return; }      // (no train in their way; the eye, for where they may come on unseen)
     const Train& t = g->train; const RouteData& rd = *g->world.route;
@@ -1414,21 +1424,19 @@ static double train_len() { return g->freight ? freight_run_length(g->freight - 
 // ahead of them (nsl_room, which src/nsl.cpp calls through Nsl.room).
 static void cta_tell_others(bool clear = false) {
     CtaRoute list[CTA_MAX_ROUTE]; int n = 0;
-    const RouteData& rd = nsl_way();
     if (g->nsl.on && g->cta.on) {
-        g->nsl.reach = CTA_BLIND ? 0 : cta_reach(g->cta, rd);
+        for (int w = 0; w < LINE_COUNT; w++) g->nsl.reach[w] = CTA_BLIND ? 0 : cta_reach(g->cta, w);
         for (int k = 0; k < NSL_MAX_TRAINS && n < CTA_MAX_ROUTE; k++) {
-            double f, v, l; int d; if (!nsl_train(g->nsl, k, f, d, v, l)) continue;
-            const NslTrain& t = g->nsl.trains[k];
-            if (t.clear || t.aside || m_min(f, f - d * l) > g->nsl.reach) continue;
-            Frame fr; if (!(d < 0 && route_alt_frame(rd, f, fr))) { fr = route_frame(rd, f); if (d < 0) fr.p = fr.p + fr.r * route_southbound(rd, f); }
-            list[n++] = CtaRoute{d, f, l, t.vr, t.stop, fr.p};
+            const NslTrain& t = g->nsl.trains[k]; double f, v, l; int d; if (!nsl_train(g->nsl, k, f, d, v, l, t.way)) continue;
+            if (t.clear || t.aside || m_min(f, f - d * l) > g->nsl.reach[t.way]) continue;
+            const RouteData& rd = nsl_way(k); Frame fr; if (!(d < 0 && route_alt_frame(rd, f, fr))) { fr = route_frame(rd, f); if (d < 0) fr.p = fr.p + fr.r * route_southbound(rd, f); }
+            list[n++] = CtaRoute{t.way, d, f, l, t.vr, t.stop, fr.p};
         }
     }
-    cta_route_trains(g->cta, *g->world.route, list, n, clear);
+    cta_route_trains(g->cta, list, n, clear);
 }
-static double nsl_room(int dir, double s, double len, double v, double look) { return cta_ahead(g->cta, dir, s, len, v, look); }
-static bool nsl_free(int dir, double s, double len) { return cta_free(g->cta, dir, s, len); }
+static double nsl_room(int way, int dir, double s, double len, double v, double look) { return cta_ahead(g->cta, way, dir, s, len, v, look); }
+static bool nsl_free(int way, int dir, double s, double len) { return cta_free(g->cta, way, dir, s, len); }
 // ---- speed restrictions ----
 // The North Shore Line had no general speed limit, only restrictions at named places (Employee
 // Time Table No. 58, 1 January 1956, the nearest found to 1950; a few figures of December 1950
@@ -1466,9 +1474,9 @@ static const Spot SPOTS[] = {
 // (ASSUMED: no figure for the Evanston line was found), and 15 mph over the last 150 m into the terminal's track. Beyond
 // Linden, the North Shore's own line: 15 mph through Linden, round into Greenleaf Avenue and along it ("Fifteen (15) miles per
 // hour on Greenleaf Ave.": its rule book, CERA Bulletin 107), and 35 on its right of way beside the C&NW (ASSUMED).
-static double zone_limit(double s, int dir, bool cta, bool main = false) {          // cta: for a train of 'L' cars; main: s is the main line's, whatever line is driven
-    if (!main && !line_on_main(s)) {
-        const double ce = line_cta_end(), end = cta && ce > 0 ? ce : route_length(*g->world.route);
+static double zone_limit(const RouteData& rd, double s, int dir, bool cta) {          // cta: for a train of 'L' cars
+    if (!line_on_main(s)) {
+        const double ce = line_cta_end(), end = cta && ce > 0 ? ce : route_length(rd);
         double mph = 45;
         if (ce > 0 && s > ce - 150) {
             mph = s < ce + 150 ? 15 : 35;
@@ -1519,12 +1527,12 @@ static void speed_board_mesh(int mph) {
     word(fig, c - x * (k == 2 ? 0.255 : 0.10) - y * 0.36, 0.085);
     g->srBoard[mph / 5] = mb.finish();
 }
-static void speed_board_list() {
+static void speed_board_list() {      // (the main line's, all of them north of Howard Street, whichever line is driven)
     NBOARDS = 0;
     auto add = [&](double s, int dir, int mph) {
-        if (s < 60 || s > route_length(*g->world.route) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75 || !line_on_main(s)) return;
+        if (s < 60 || s > route_length(line_route_of(LINE_MAIN)) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75) return;
         // not on a station's platform (its post stood in the middle of one): before the platform's near end instead
-        const SceneData& sc_ = *g->world.scene;
+        const SceneData& sc_ = line_scene_of(LINE_MAIN);
         for (int i = 0; i < sc_.nstations; i++) {
             const SceneStation& st = sc_.stations[i];
             if (station_recorded(st)) {      // (a station with a record: its platforms as they lie, src/scene.h)
@@ -1644,15 +1652,15 @@ static double curve_limit(const RouteData& rd, double s, int dir) {
 }
 static double limit_at(const RouteData& rd, double s, int dir) {
     s = m_clamp(s, 20.0, route_length(rd) - 20);
-    const double l = m_min(zone_limit(s, dir, g->ctaCars != 0), curve_limit(rd, s, dir));
+    const double l = m_min(zone_limit(rd, s, dir, g->ctaCars != 0), curve_limit(rd, s, dir));
     if (!g->freight) return l;
     double a, top; freight_run_perf(g->freight - 1, &a, &top);      // (a freight: no more than its job is let run, whatever the line allows: 35 mph, a way freight 30, coal 25)
     return m_min(l, top);
 }
 // the same for a train of either class, whatever the player drives: what the computer-run trains keep on the line's own tracks (src/limits.h)
-double sim_line_limit(const RouteData& rd, double s, int dir, int cls) {      // rd: the line driven, or the main line where that turns off it and the train goes on by it (line.h, line_parted)
+double sim_line_limit(const RouteData& rd, double s, int dir, int cls) {      // rd: the track of the line that is asked about (line.h, LineAs)
     s = m_clamp(s, 20.0, route_length(rd) - 20);
-    return m_min(zone_limit(s, dir, cls == LIM_CTA, &rd == &route_howard_dempster), curve_limit(rd, s, dir));
+    return m_min(zone_limit(rd, s, dir, cls == LIM_CTA), curve_limit(rd, s, dir));
 }
 double sim_line_limit(double s, int dir, int cls) { return sim_line_limit(*g->world.route, s, dir, cls); }
 // the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it (src/limits.cpp, limit_line_ahead)
@@ -1682,36 +1690,36 @@ static int signal_beyond(const SceneData& sc, int i) {
 // block ran on without end, so that any North Shore train anywhere on the 'L' south of it, sixteen miles of line, held it at
 // red and the one before it at yellow (the owner, 29 December 2026: "red signal at end of north shore line before howard
 // street but no train ahead"; it came to be seen once the trains ahead were no longer taken off the line, 0.3.20).
-static double signals_end(double from, int dir) {
+static double signals_end(int line, double from, int dir) {
     if (dir > 0) return 1e9;
-    return LINE == LINE_MAIN && from > ROUTE_HOWARD + 1 ? ROUTE_HOWARD : -1e9;
+    return line == LINE_MAIN && from > ROUTE_HOWARD + 1 ? ROUTE_HOWARD : -1e9;
 }
 // what signal i shows trains of its own direction, 0 green, 1 yellow, 2 red: red with a train in the block beyond it (to the next signal
 // of its direction), yellow with one in the block after. The player's own train counts where the signal is of its direction.
-static int block_aspect_other(const SceneData& sc, int i, int dir);
+static int block_aspect_other(const SceneData& sc, int i, int line);
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
     const int d = sc.signals[i].dir;
-    if (d != t.dir) return block_aspect_other(sc, i, d);
+    if (d != t.dir) return block_aspect_other(sc, i, LINE);
     double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
     const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
-    const double A = sc.signals[i].s, B = j < 0 ? signals_end(A, d) : sc.signals[j].s, C = j < 0 ? B : k < 0 ? signals_end(B, d) : sc.signals[k].s;      // this signal, the next, and the one after
+    const double A = sc.signals[i].s, B = j < 0 ? signals_end(LINE, A, d) : sc.signals[j].s, C = j < 0 ? B : k < 0 ? signals_end(LINE, B, d) : sc.signals[k].s;      // this signal, the next, and the one after
     double a = A, b = B, c = C;
     if (d < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
     if (hi >= a && lo < b) return 2;
     // another North Shore train in the block ahead shows red too, and yellow in the one beyond
-    if (nsl_occupies(g->nsl, d, m_min(A, B), m_max(A, B))) return 2;
+    if (nsl_occupies(g->nsl, LINE, d, m_min(A, B), m_max(A, B))) return 2;
     if (hi >= b && lo < c) return 1;
-    if (nsl_occupies(g->nsl, d, m_min(B, C), m_max(B, C))) return 1;
+    if (nsl_occupies(g->nsl, LINE, d, m_min(B, C), m_max(B, C))) return 1;
     return 0;
 }
 
 int sim_block_aspect(int i) { return block_aspect(*g->world.scene, i, g->train); }
-// a signal of the other track's direction: it answers to the other trains running that way
-static int block_aspect_other(const SceneData& sc, int i, int dir) {
-    const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
-    const double A = sc.signals[i].s, B = j < 0 ? signals_end(A, dir) : sc.signals[j].s, C = j < 0 ? B : k < 0 ? signals_end(B, dir) : sc.signals[k].s;
-    if (nsl_occupies(g->nsl, dir, m_min(A, B), m_max(A, B))) return 2;
-    if (nsl_occupies(g->nsl, dir, m_min(B, C), m_max(B, C))) return 1;
+// a signal of the other track's direction, or of another line that is seen from the one driven: it answers to the other trains running that way on its line
+static int block_aspect_other(const SceneData& sc, int i, int line) {
+    const int dir = sc.signals[i].dir, j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
+    const double A = sc.signals[i].s, B = j < 0 ? signals_end(line, A, dir) : sc.signals[j].s, C = j < 0 ? B : k < 0 ? signals_end(line, B, dir) : sc.signals[k].s;
+    if (nsl_occupies(g->nsl, line, dir, m_min(A, B), m_max(A, B))) return 2;
+    if (nsl_occupies(g->nsl, line, dir, m_min(B, C), m_max(B, C))) return 1;
     return 0;
 }
 
@@ -1769,14 +1777,26 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
     return {o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
 }
 static int own_crossings() { const int n = g->world.scene->ncross; return n < MAX_CROSSINGS ? n : MAX_CROSSINGS; }
-static int other_crossings() { const int room = MAX_CROSSINGS - own_crossings(); return OTHER_RAIL.ncross < room ? OTHER_RAIL.ncross : room; }
+// The other lines' (line.h, OtherRailway), one after another: the j-th of them all, and the line it is on (the whose-th)
+static int other_crossings() { int n = 0; const int room = MAX_CROSSINGS - own_crossings(); for (int k = 0; k < OTHER_RAIL.lines; k++) n += OTHER_RAIL.of[k].ncross; return n < room ? n : room; }
+static const SceneCrossing& other_crossing(int j, int& whose) { whose = 0; while (j >= OTHER_RAIL.of[whose].ncross) j -= OTHER_RAIL.of[whose++].ncross; return OTHER_RAIL.of[whose].cross[j]; }
 static Placement other_signal(int j, int k, double& armLen) {
-    Crossing::Mast& m = g->crossings[own_crossings() + j].mast[k]; if (!m.known) { signal_stand(*OTHER_RAIL.rd, *OTHER_RAIL.sc, OTHER_RAIL.cross[j], k, m.o, m.x, m.len); m.o.y = world_stand(*g->world.route, m.o.x, m.o.z); m.known = true; }
+    Crossing::Mast& m = g->crossings[own_crossings() + j].mast[k];
+    if (!m.known) {
+        int whose; const SceneCrossing& X = other_crossing(j, whose); const OtherLine& O = OTHER_RAIL.of[whose]; auto stand = [&](const World&) { signal_stand(*O.rd, *O.sc, X, k, m.o, m.x, m.len); };
+        if (X.s >= O.own) world_as(g->world, whose, stand); else stand(g->world);
+        m.o.y = world_stand(*g->world.route, m.o.x, m.o.z); m.known = true;
+    }
     armLen = m.len; return {m.o, m.x, {0, 1, 0}, cross(m.x, V3{0, 1, 0})};
+}
+bool sim_crossing(int i, Frame& f) {
+    const int n = own_crossings(); if (i >= n + other_crossings()) return false;
+    if (i < n) { f = route_frame(*g->world.route, g->world.scene->cross[i].s); return true; }
+    int whose; const double s = other_crossing(i - n, whose).s; f = route_frame(*OTHER_RAIL.of[whose].rd, s); return true;
 }
 bool sim_other_crossing(int j, OtherCross& o) {
     if (!g || j < 0 || j >= other_crossings()) return false;
-    const RouteData& rd = *OTHER_RAIL.rd; const double s = OTHER_RAIL.cross[j].s; const Frame f = route_frame(rd, s); o.at = f.p + f.r * (route_southbound(rd, s) / 2); o.along = f.t; o.across = f.r; o.index = own_crossings() + j;
+    int whose; const double s = other_crossing(j, whose).s; const RouteData& rd = *OTHER_RAIL.of[whose].rd; const Frame f = route_frame(rd, s); o.at = f.p + f.r * (route_southbound(rd, s) / 2); o.along = f.t; o.across = f.r; o.index = own_crossings() + j;
     for (int k = 0; k < 2; k++) o.gate[k] = other_signal(j, k, o.len[k]);
     return true;
 }
@@ -1802,41 +1822,43 @@ static void gates_go(Crossing& c, bool on, double dt) {
     if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
     else c.gate = m_max(c.gate - dt / 6, 0);
 }
+static V3 crossing_middle(const RouteData& rd, double s) { const Frame f = route_frame(rd, s); double sb = route_southbound(rd, s); if (sb >= TRACK_ABSENT) sb = 0; return f.p + f.r * (sb / 2); }      // (between a line's two tracks there)
+// (not yet published) Does a train of the Chicago & North Western's hold the gates of the i-th crossing, at s of the line rd: its track runs through the same crossing, beside ours, and its trains bring the gates down too (ASSUMED: one set of gates for both roads' tracks, where theirs is within 26 m of the middle of ours)
+static bool cnw_at_gate(int i, const RouteData& rd, double s) {
+    Sim::CnwGate& q = g->cnwGate[i];
+    if (q.n < 0) { int cs[3]; double ar[3]; q.n = (signed char)cnw_passes(crossing_middle(rd, s), 26.0, cs, ar, 3); for (int k = 0; k < q.n; k++) { q.course[k] = (short)cs[k]; q.arc[k] = (float)ar[k]; } }
+    for (int k = 0; k < q.n; k++) if (cnw_on(g->cnw, q.course[k], q.arc[k], 25.0)) return true;
+    return false;
+}
+// (after 0.2.82) Is a freight on the yards' tracks, which are the main line's, on the crossing at s of a line or beside it within the gates, or will it be in 25 s
+static bool yard_at_gate(int line, double s) {
+    for (int k = 0; line == LINE_MAIN && k < NSL_MAX_TRAINS; k++) if (nsl_on_move(g->nsl, k, nullptr, nullptr) && m_abs(g->nsl.trains[k].s - s) < 900 && nsl_move_near(g->nsl, k, crossing_middle(line_route_of(line), s), 13.0, 25.0)) return true;
+    return false;
+}
 static void crossings_step(double dt) {
     const SceneData& sc = *g->world.scene;
     const Train& t = g->train;
-    static OwnTrain ct[CTA_MAX_TRAINS]; const int nct = own_trains(ct);
+    static OwnTrain ct[CTA_MAX_TRAINS + NSL_MAX_TRAINS]; const int nct = own_trains(ct);
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         Crossing& c = g->crossings[i];
         auto near = [&](double front, int dir, double v, double len) { return crossing_near(sc.cross[i].s, front, dir, v, len); };
         bool on = g->mv ? false : near(t.s, t.dir, t.v, train_len());
         if (g->mv && m_abs(t.s - sc.cross[i].s) < 900) {      // (after 0.2.82) the player's freight on the yards' tracks: as the computer's, below
-            const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
-            on = player_move_near(f.p + f.r * (sb / 2), 13.0, 25.0);
+            on = player_move_near(crossing_middle(*g->world.route, sc.cross[i].s), 13.0, 25.0);
         }
-        for (int k = 0; k < NSL_MAX_TRAINS && !on; k++) { double f, v, l; int d; if (nsl_here(k, f, d, v, l)) on = near(f, d, v, l); }     // the other North Shore trains too
+        for (int k = 0; k < NSL_MAX_TRAINS && !on; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) on = near(f, d, v, l); }     // the other North Shore trains too
         for (int k = 0; k < nct && !on; k++) on = near(ct[k].f, ct[k].d, ct[k].v, ct[k].l);      // and the CTA's, on a line's own part
-        // (after 0.2.82) and a freight on the yards' tracks that is on the crossing or beside it within the gates, or will be in 25 s
-        for (int k = 0; k < NSL_MAX_TRAINS && !on; k++) {
-            if (!nsl_on_move(g->nsl, k, nullptr, nullptr) || m_abs(g->nsl.trains[k].s - sc.cross[i].s) > 900) continue;
-            const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
-            on = nsl_move_near(g->nsl, k, f.p + f.r * (sb / 2), 13.0, 25.0);
-        }
-        if (!on) {      // (not yet published) the Chicago & North Western's track through the same crossing, beside ours: its trains bring the gates down too (ASSUMED: one set of gates for both roads' tracks, where theirs is within 26 m of the middle of ours)
-            Sim::CnwGate& q = g->cnwGate[i];
-            if (q.n < 0) {
-                const RouteData& rd = *g->world.route; const Frame f = route_frame(rd, sc.cross[i].s); double sb = route_southbound(rd, sc.cross[i].s); if (sb >= TRACK_ABSENT) sb = 0;
-                int cs[3]; double ar[3]; q.n = (signed char)cnw_passes(f.p + f.r * (sb / 2), 26.0, cs, ar, 3);
-                for (int k = 0; k < q.n; k++) { q.course[k] = (short)cs[k]; q.arc[k] = (float)ar[k]; }
-            }
-            for (int k = 0; k < q.n && !on; k++) on = cnw_on(g->cnw, q.course[k], q.arc[k], 25.0);
-        }
-        gates_go(c, on, dt);
+        gates_go(c, on || yard_at_gate(LINE, sc.cross[i].s) || cnw_at_gate(i, *g->world.route, sc.cross[i].s), dt);
     }
-    // and those of another line that is seen from here, for the trains there
-    if (const int no = other_crossings()) {
-        int nt = 0; for (int k = 0; k < CTA_MAX_TRAINS; k++) if (cta_on_other(g->cta, k, ct[nt].f, ct[nt].d, ct[nt].v, ct[nt].l)) nt++;
-        for (int j = 0; j < no; j++) { bool on = false; for (int k = 0; k < nt && !on; k++) on = crossing_near(OTHER_RAIL.cross[j].s, ct[k].f, ct[k].d, ct[k].v, ct[k].l); gates_go(g->crossings[own_crossings() + j], on, dt); }
+    // and those of the other lines that are seen from here, for the trains there
+    for (int j = 0, was = -1, nt = 0; j < other_crossings(); j++) {
+        int whose; const SceneCrossing& X = other_crossing(j, whose); const OtherLine& O = OTHER_RAIL.of[whose]; bool on = false;
+        if (whose != was) {
+            was = whose; nt = 0; for (int k = 0; k < CTA_MAX_TRAINS; k++) if (cta_on_other(g->cta, k, O.line, ct[nt].f, ct[nt].d, ct[nt].v, ct[nt].l)) nt++;
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) if (nsl_train(g->nsl, k, ct[nt].f, ct[nt].d, ct[nt].v, ct[nt].l, O.line)) nt++;
+        }
+        for (int k = 0; k < nt && !on; k++) on = crossing_near(X.s, ct[k].f, ct[k].d, ct[k].v, ct[k].l);
+        gates_go(g->crossings[own_crossings() + j], on || yard_at_gate(O.line, X.s) || cnw_at_gate(own_crossings() + j, *O.rd, X.s), dt);
     }
     if (g->crossNew) g->crossNew--;
 }
@@ -2019,10 +2041,10 @@ static void pl_upper(char* out, const char* in, bool toComma) {
 }
 static void pl_gather(const RouteData& rd, const SceneData& sc) {
     if (plNames) return;
-    int cap = sc.nstations + NPLACARDS + 64 + (OTHER_RAIL.rd ? OTHER_RAIL.sc->nstations : 0); plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
-    for (int whose = 0; whose < (OTHER_RAIL.rd ? 2 : 1); whose++) for (int i = 0; i < (whose ? OTHER_RAIL.sc : &sc)->nstations && plN < cap; i++) {      // (this line's, and those of the other line's railway that is seen from it: line.h)
-        const RouteData& by = whose ? *OTHER_RAIL.rd : rd; const SceneStation& st = (whose ? OTHER_RAIL.sc : &sc)->stations[i];
-        if (!st.name || !*st.name || (whose && (st.s < OTHER_RAIL.s0 || st.s > OTHER_RAIL.s1))) continue;
+    int cap = sc.nstations + NPLACARDS + 64; for (int k = 0; k < OTHER_RAIL.lines; k++) cap += OTHER_RAIL.of[k].sc->nstations; plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
+    for (int whose = -1; whose < OTHER_RAIL.lines; whose++) for (int i = 0; i < (whose < 0 ? &sc : OTHER_RAIL.of[whose].sc)->nstations && plN < cap; i++) {      // (this line's, and those of the other lines' railways that are seen from it: line.h)
+        const RouteData& by = whose < 0 ? rd : *OTHER_RAIL.of[whose].rd; const SceneStation& st = (whose < 0 ? &sc : OTHER_RAIL.of[whose].sc)->stations[i];
+        if (!st.name || !*st.name || (whose >= 0 && !other_station(whose, st))) continue;
         PlName& p = plNames[plN]; pl_upper(p.text, st.name, true);
         bool dup = false;
         for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(by, st.s).p) < 300) dup = true;
@@ -2462,8 +2484,8 @@ void sim_quality(int level) {
     // the landmarks' near forms (all made if the new level holds them; otherwise those now too far are let go).
     world_requality(g->world);
     world_update(g->world, g->freeCam ? g->freeS : g->train.s, 0);
-    if (g->freeCam) { world_eye(g->world, g->freeEye, 0); world_rails_eye(g->world, g->freeEye, 0); }
-    landmarks_about(eye_about(), 0);
+    if (g->freeCam) world_eye(g->world, g->freeEye, 0);
+    world_rails_eye(g->world, eye_about(), 0); landmarks_about(eye_about(), 0);
 }
 
 // ---- The long jobs in pieces ----
@@ -2545,7 +2567,7 @@ static void run_piece() {
         int left[2]; if (world_update_piece(g->world, g->freeCam ? g->freeS : g->train.s, false, left)) JOB.at = 2;
         JOB.done = m_max(JOB.done, JOB.all - P_REST - (g->ctaOn ? P_FILL * P_FILLS : 0) - left[0] * P_SECTION - left[1] * P_TILE); return;
     }
-    if (JOB.at == 2 && g->freeCam && (world_eye(g->world, g->freeEye, 1) || world_rails_eye(g->world, g->freeEye, 1))) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time)
+    if (JOB.at == 2 && ((g->freeCam && world_eye(g->world, g->freeEye, 1)) || world_rails_eye(g->world, eye_about(), 1))) return;      // (the free camera's: the buildings near the eye in full, a band of them at a time; and the other lines' railways near it)
     const int day = weekday_of(g->year, g->dayOfYear);
     if (JOB.at == 2) {
         landmarks_about(eye_about(), 0);
@@ -2553,10 +2575,9 @@ static void run_piece() {
         cta_fill_begin(g->cta, g->clock, day, g->ctaOn); JOB.at = 3; return;
     }
     if (!cta_fill(g->cta, *g->world.route, day, CTA_FILL / P_FILLS)) { JOB.done += P_FILL; return; }
-    // (the North Shore's own timetable trains: on a line of its own, its timetable runs them as far as Howard, where the
-    // line leaves theirs; src/gen/timetable_<line>.cpp)
+    // (the North Shore's own timetable trains: each on its own line, whichever is driven; src/line.cpp, one_timetable)
     nsl_tell_player();
-    nsl_reset(g->nsl, nsl_way(), g->clock, day, g->dstHours > 0, g->ctaOn);
+    nsl_reset(g->nsl, g->clock, day, g->dstHours > 0, g->ctaOn);
     cta_tell_others(true);
     g->branches = Branches{}; g->branches.lastClock = -1;
     { const bool only = g->cnw.only; cnw_reset(g->cnw); g->cnw.only = only; for (auto& q : g->cnwGate) q.n = -1; for (int k = 0; k < CNW_MAX_TRAINS; k++) cnw_rakes_free(k); }
@@ -2699,8 +2720,8 @@ static void init_piece() {
     if (JOB.at == 0) { init_tables(); JOB.at = 1; JOB.done += P_TABLES; return; }
     if (JOB.at == 1) { if (JOB.i < g->nsky) { landmark_place(JOB.i++); JOB.done += P_LANDMARK; return; } JOB.at = 2; }
     if (JOB.at == 2) {
-        cta_init(g->cta, line_through(), line_through_scene()); g->cta.limit = cta_limit_at;      // (the North-South's stations and the North Shore's timetable: the line's in use, or the main line's where they pass it by)
-        nsl_init(g->nsl, line_through(), line_through_scene()); g->nsl.room = nsl_room; g->nsl.free = nsl_free;
+        cta_init(g->cta, line_through(), line_through_scene()); g->cta.limit = cta_limit_at;      // (the North-South's stations: the line's in use, or the main line's where they pass it by)
+        nsl_init(g->nsl); g->nsl.room = nsl_room; g->nsl.free = nsl_free;
         g->traffic = traffic_create(g->world);
         JOB.at = 3; JOB.done += P_TRAFFIC; return;
     }
@@ -3027,9 +3048,7 @@ void sim_key(int key, int down) {
 static void nsl_tell_player() {
     const Train& t = g->train; double plen = train_len(), h0, h1;
     if (g->mv && !fm_holds(move_leg(), g->mvArc, plen, t.dir > 0 ? 0 : 1, 0, &h0, &h1)) plen = 0;
-    // (on a line that turns off theirs its train is on their track only about the junction: going out until its rear is off the outer track, coming in from 250 m before it joins the southbound one, where it
-    // takes its turn among those that come down that. Its way across their southbound track they are told by the CTA's side: survey_player, src/cta.cpp)
-    if (line_parted() && (t.dir > 0 ? t.s - plen > line_split() + 60 : t.s > line_split() + 250)) plen = 0;
+    // (where the driven line and that of one of them are not one track, it is on theirs only about the junction: nsl_step, plDir. Its way across their southbound track they are told by the CTA's side: survey_player, src/cta.cpp)
     // (on the other direction's track, route_wrong: the trains whose track that is are told of a train of the first class at a
     // stand on it, its end toward them, and wait behind it; the trains of the way it runs have their own track clear)
     if (route_wrong) nsl_player(g->nsl, t.s - t.dir * train_len(), -t.dir, plen, 0, true, false);
@@ -3135,7 +3154,7 @@ void sim_step(double dt) {
         };
         if (g->mv) { for (int tr = 0; tr < 2; tr++) { double a, b; if (fm_holds(move_leg(), g->mvArc, train_len(), tr, m_abs(t.v) > 0.2 ? m_max(m_abs(t.v) * 20, 30.0) : 0.0, &a, &b)) { spans[ns * 2] = a - 10; spans[ns * 2 + 1] = b + 10; ns++; } } }
         else add(t.s, t.dir, t.v, train_len());
-        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_here(k, f, d, v, l)) add(f, d, v, l); }
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) add(f, d, v, l); }
         { static OwnTrain ct[CTA_MAX_TRAINS]; const int n = own_trains(ct); for (int k = 0; k < n; k++) add(ct[k].f, ct[k].d, ct[k].v, ct[k].l); }
         for (int k = 0; k < NSL_MAX_TRAINS; k++) {         // (after 0.2.82) a freight on the yards' tracks: what it has of the main, or will have in 20 s
             double sp[2][2]; const int n = nsl_move_holds(g->nsl, k, 20.0, sp);
@@ -3160,17 +3179,17 @@ void sim_step(double dt) {
     cta_tell_player(); cta_tell_others();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt); lap(0);
     nsl_tell_player();
-    nsl_step(g->nsl, nsl_way(), g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0); lap(1);
+    nsl_step(g->nsl, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0); lap(1);
     { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); if (g->mv) { pf.p = fm_point(move_leg(), g->mvArc); pb.p = fm_point(move_leg(), g->mvArc - train_len()); } g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
-    {   // the Chicago & North Western's freights on its own tracks (src/cnw.h). They wait for every train of ours where the two railroads cross on the level.
+    {   // the Chicago & North Western's freights on its own tracks (src/cnw.h). They wait for every train of ours where the two railroads cross on the level, which is on the main line.
         static CnwOther ot[NSL_MAX_TRAINS + 1]; int no = 0;
-        if (!g->freeCam && !g->mv) ot[no++] = CnwOther{t.s, t.dir, m_abs(t.v), train_len()};
-        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_here(k, f, d, v, l)) ot[no++] = CnwOther{f, d, m_abs(v), l}; }
+        if (!g->freeCam && !g->mv && LINE == LINE_MAIN) ot[no++] = CnwOther{t.s, t.dir, m_abs(t.v), train_len()};
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l, LINE_MAIN)) ot[no++] = CnwOther{f, d, m_abs(v), l}; }
         g->cnw.on = g->nsl.on || g->cnw.only; cnw_step(g->cnw, g->clock, g->dayOfYear, ot, no);
     }
     fly_step(dt);
     lap(2); world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
-    if (g->freeCam && !world_eye(g->world, g->freeEye, 1)) world_rails_eye(g->world, g->freeEye, 1);
+    if (g->freeCam ? !world_eye(g->world, g->freeEye, 1) : !g->world.busy) world_rails_eye(g->world, eye_about(), 1);
     lap(4); float* H = g->hud;
     H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
@@ -3265,31 +3284,34 @@ Placement cta_player_car(const RouteData& rd, int car, int* type) {
 }
 // A raised trolley pole: from its base on the roof (lb, in the body's placement p) up to the
 // wire, which it meets trailing behind; where there is no wire it lies back on its hook (lrest).
-static Placement pole_placement(const Placement& p, V3 lb, V3 lrest, double sBase, int dir, double L, bool raise = true) {
-    V3 base = p.o + p.x * lb.x + p.y * lb.y + p.z * lb.z, tip;
-    if (!raise || !world_pole_tip(g->world, base, sBase, dir, L, tip)) tip = p.o + p.x * lrest.x + p.y * lrest.y + p.z * lrest.z;
+// line: the line the car is on (line.h), along which sBase is measured and whose wire it is; -1: none, the pole stays down
+static Placement pole_placement(int line, const Placement& p, V3 lb, V3 lrest, double sBase, int dir, double L) {
+    V3 base = p.o + p.x * lb.x + p.y * lb.y + p.z * lb.z, tip; bool up = false;
+    if (line == LINE || (line >= 0 && sBase < line_shared(line, LINE))) up = world_pole_tip(g->world, base, sBase, dir, L, tip);
+    else for (int k = 0; line >= 0 && k < OTHER_RAIL.lines; k++) if (OTHER_RAIL.of[k].line == line && sBase > OTHER_RAIL.of[k].own) world_as(g->world, k, [&](const World& w) { up = world_pole_tip(w, base, sBase, dir, L, tip); });
+    if (!up) tip = p.o + p.x * lrest.x + p.y * lrest.y + p.z * lrest.z;
     V3 z = normalize(tip - base), x = normalize(cross(p.y, z)), y = cross(z, x);
     return {base, x, y, z};
 }
 // A CTA car's two poles: the one at its trailing end goes up where there is wire (raise), the other
-// stays on its hook. mid is the car's middle along the line.
-static void draw_cta_poles(const View& v, const Placement& p, int type, double mid, int dir, bool raise) {
+// stays on its hook. mid is the car's middle along that line.
+static void draw_cta_poles(const View& v, const Placement& p, int type, int line, double mid, int dir) {
     for (int e = -1; e <= 1; e += 2) {
         V3 b, r; double from;
         if (!cta_pole(type, e, b, r, from)) return;
-        draw(v, g->cta.pole, pole_placement(p, b, r, mid - dir * from, dir, CTA_POLE_LEN, raise && e > 0), false);
+        draw(v, g->cta.pole, pole_placement(e > 0 ? line : -1, p, b, r, mid - dir * from, dir, CTA_POLE_LEN), false);
     }
 }
-static void draw_electro_poles(const View& v, const Train& t, const RouteData& rd) {
+static void draw_electro_poles(const View& v, const Train& t, const RouteData& rd, int line) {
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
         V3 b, r; double behind;
         if (!train_pole(i, b, r, behind)) continue;
-        draw(v, g->meshes.pole, pole_placement(train_body_placement(t, rd, i), b, r, t.s - t.dir * behind, t.dir, TRAIN_POLE_LEN), false);
+        draw(v, g->meshes.pole, pole_placement(line, train_body_placement(t, rd, i), b, r, t.s - t.dir * behind, t.dir, TRAIN_POLE_LEN), false);
     }
 }
-static void draw_nsl_pole(const View& v, const Placement& p, int type, double mid, int dir) {
+static void draw_nsl_pole(const View& v, const Placement& p, int type, double mid, int dir, int line) {
     V3 b, r; double behind;
-    if (nsl_pole(type, b, r, behind)) draw(v, g->nsl.pole, pole_placement(p, b, r, mid - dir * behind, dir, NSL_POLE_LEN), false);
+    if (nsl_pole(type, b, r, behind)) draw(v, g->nsl.pole, pole_placement(line, p, b, r, mid - dir * behind, dir, NSL_POLE_LEN), false);
 }
 static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blend, int flags, int first, int count);
 static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags) {
@@ -3361,9 +3383,9 @@ static bool in_view(const View& v, V3 lo, V3 hi) {
     for (int k = 0; k < 6; k++) if (out[k] == 8) return false;
     return true;
 }
-// A mesh cut into parts by place (mesh_parts): those parts drawn that can be in the picture and lie within `reach` of the eye,
+// A mesh cut into parts by place (mesh_parts): those parts drawn that can be in the picture and lie within `reach` of the eye (from the corner `first` on within `then`),
 // parts that follow one another as one run. The mesh stands at o, unturned.
-static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& parts, bool blend, int flags, double reach) {
+static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& parts, bool blend, int flags, double reach, double then = 0, int first = 1 << 30) {
     const Placement p = {o, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; const V3 e = v.eye - o;
     int run0 = -1, run1 = 0;
     for (int i = 0; i <= parts.n; i++) {
@@ -3371,7 +3393,7 @@ static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& 
         if (i < parts.n) {
             const MeshPart& q = parts[i]; const V3 lo = V3{q.lo[0], q.lo[1], q.lo[2]} - V3{0.5, 0.5, 0.5}, hi = V3{q.hi[0], q.hi[1], q.hi[2]} + V3{0.5, 0.5, 0.5};
             const V3 away = {m_max(m_max(lo.x - e.x, e.x - hi.x), 0.0), m_max(m_max(lo.y - e.y, e.y - hi.y), 0.0), m_max(m_max(lo.z - e.z, e.z - hi.z), 0.0)};
-            show = dot(away, away) < reach * reach && in_view(v, lo + o, hi + o);
+            const double far = q.first < first ? reach : then; show = dot(away, away) < far * far && in_view(v, lo + o, hi + o);
             if (show) { if (run0 < 0) run0 = q.first; run1 = q.first + q.count; continue; }
         }
         if (run0 >= 0) draw_run(v, m, p, blend, flags, run0, run1 - run0);
@@ -3851,12 +3873,12 @@ static void beams_collect(const View& v, float* env, Beams& bm) {
             int j = nc++; while (j > 0 && c[j - 1].d > d) { c[j] = c[j - 1]; j--; }      // (kept in order, the nearest first)
             c[j] = {p, lamp, d, electro};
         };
-        const RouteData& nrd = nsl_way(); auto from_eye = [&](double s) { return length(route_frame(nrd, m_clamp(s, 0, route_length(nrd))).p - v.eye); };
         for (int k = 0; k < NSL_MAX_TRAINS; k++) {
+            const RouteData& nrd = nsl_way(k); auto from_eye = [&](double s) { return length(route_frame(nrd, m_clamp(s, 0, route_length(nrd))).p - v.eye); };
             Train o = {};
-            if (nsl_car_count(g->nsl, k)) { if (from_eye(g->nsl.trains[k].s) < look + 30) add(nsl_car_placement(g->nsl, nrd, k, 0, &type), nsl_headlamp(), -1); }      // (+30: one standing in a passing track is off the line's own middle)
+            if (nsl_car_count(g->nsl, k)) { if (from_eye(g->nsl.trains[k].s) < look + 30) add(nsl_car_placement(g->nsl, k, 0, &type), nsl_headlamp(), -1); }      // (+30: one standing in a passing track is off the line's own middle)
             else if (nsl_electroliner(g->nsl, k, &o.s, &o.dir) && from_eye(o.s) < look) add(train_body_placement(o, nrd, 0), train_headlamp(), k);
-            else if (nsl_freight(g->nsl, k) && from_eye(g->nsl.trains[k].s) < look + 30) { int kind, livery; V3 lamp; const Placement p = nsl_freight_car(g->nsl, nrd, k, 0, &kind, &livery, nullptr); if (freight_headlamp(kind, lamp)) add(p, lamp, -1); }
+            else if (nsl_freight(g->nsl, k) && from_eye(g->nsl.trains[k].s) < look + 30) { int kind, livery; V3 lamp; const Placement p = nsl_freight_car(g->nsl, k, 0, &kind, &livery, nullptr); if (freight_headlamp(kind, lamp)) add(p, lamp, -1); }
         }
         for (int k = 0; k < BRANCH_MAX_TRAINS; k++)
             if (branch_car_count(g->branches, k) && length(branch_train_point(g->branches, k) - v.eye) < look + 70) add(branch_car_placement(g->branches, k, 0, &type), nsl_headlamp(), -1);      // (+70: that point is the train's middle)
@@ -4006,7 +4028,7 @@ void sim_draw(int w, int h) {
     // that is out. (Until 0.2.63 it went by the distance along the line from the train's front, or from the point of the
     // line nearest the free camera, whatever the eye's own distance from the line.)
     auto away = [&](double s) { return length(route_frame(rd, m_clamp(s, 0, route_length(rd))).p - eye); };      // how far the place s along the line is from the eye
-    const RouteData& nrd = nsl_way(); auto awayN = [&](double s) { return length(route_frame(nrd, m_clamp(s, 0, route_length(nrd))).p - eye); };      // ... by the line the North Shore's trains run on
+    auto awayN = [&](int k, double s) { const RouteData& way = nsl_way(k); return length(route_frame(way, m_clamp(s, 0, route_length(way))).p - eye); };      // ... by the line the North Shore's train k runs on
 
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
@@ -4102,16 +4124,16 @@ void sim_draw(int w, int h) {
             a = -1;
         }
     }
-    // another line's railway (world.h, RailPart): plainly, square after square in one draw as long as they follow one another, and as every side track in the squares the free camera is near
+    // the other lines' railways (world.h, RailPart): plainly, part after part in one draw as long as they follow one another, and in full those that the eye is near
     for (int c = 0, run0 = -1, run1 = 0; c <= g->world.nrail && g->world.railFar.id; c++) {
         const RailPart* r = c < g->world.nrail ? &g->world.rail[c] : nullptr;
-        const bool out = r && !g->world.roam && r->beyond;
+        const bool out = r && (!world_rail_seen(g->world, c) || !in_view(v, V3{r->lo[0], r->lo[1], r->lo[2]}, V3{r->hi[0], r->hi[1], r->hi[2]}));
         if (r && !r->built && !out) { if (run0 < 0) run0 = r->first; run1 = r->first + r->count; continue; }
-        if (run0 >= 0) draw_run(v, g->world.railFar, Placement{g->world.rail[0].anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, 0, run0, run1 - run0);
+        if (run0 >= 0) draw_run(v, g->world.railFar, Placement{g->world.railAt, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, 0, run0, run1 - run0);
         run0 = -1; if (r && !out) draw(v, r->near, Placement{r->anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
     SIM_DRAW_PART = 3;
-    draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear);       // the stations the eye can see (world.h)
+    draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear, m_min(Q.stationNear, Q.farRadius), g->stationOwn);       // the stations the eye can see (world.h); another line's no farther off than the ground about the eye is laid
     const double EV_NEAR = Q.evNear;      // the Evanston line's station buildings: whole, with their rooms seen through the glass, within this (1200 m at Ultra)
     for (int i = 0; i < g->nev; i++) {
         const EvBuilt& e = g->ev[i]; const double d = length(V3{e.at.x - eye.x, 0, e.at.z - eye.z});
@@ -4123,7 +4145,7 @@ void sim_draw(int w, int h) {
     SIM_DRAW_PART = 4;
     const int nown = own_crossings();
     for (int i = 0; i < nown + other_crossings(); i++) {
-        const bool out = i >= nown; const SceneCrossing& X = out ? OTHER_RAIL.cross[i - nown] : sc.cross[i]; if ((out ? length(route_frame(*OTHER_RAIL.rd, X.s).p - eye) : away(X.s)) > Q.gates) continue;      // (out: another line's, seen from here)
+        const bool out = i >= nown; int whose = 0; const SceneCrossing& X = out ? other_crossing(i - nown, whose) : sc.cross[i]; if ((out ? length(route_frame(*OTHER_RAIL.of[whose].rd, X.s).p - eye) : away(X.s)) > Q.gates) continue;      // (out: another line's, seen from here)
         const Crossing& c = g->crossings[i];
         bool flash = c.active || c.gate > 0.02;
         int phase = (int)(g->time * 1.6) & 1;
@@ -4147,56 +4169,62 @@ void sim_draw(int w, int h) {
         }
     }
     Placement sigGlow[16]; int sigAsp[16], nsigGlow = 0;
-    for (int i = 0; i < sc.nsignals; i++) {
-        Frame f = route_frame(rd, sc.signals[i].s);
-        if (length(f.p - eye) > Q.signals) continue;
-        // Each track is signalled for its own direction: a mast on the right of its track, facing the trains that come to it, at the
-        // place CERA's map gives that signal (data/cera107_track.json). The lamps show only from in front. Where another track lies
-        // on that side (a passing track) the mast stands beyond it.
-        const SceneSignal& sg = sc.signals[i];
-        const int d = sg.dir;
-        double out = d > 0 ? 0.0 : route_left(rd, sg.s);
-        for (int q = 0; q < ROUTE_TRACKS; q++) { const double l = route_track(rd, sg.s, q); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out) && m_abs(l) < 16) out = l; }
-        { const double l = nsl_siding_lat(rd, sg.s, d); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out)) out = l; }
-        Placement p = {f.p + f.r * (out + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
-        if (d < 0) p = Placement{f.p + f.r * (out - 2.9), f.r, {0, 1, 0}, f.t};
-        const bool two = sg.kind == SIGNAL_HOME || sg.kind == SIGNAL_MANUAL;
-        draw(v, two ? g->homeSignal : g->blockSignal, p, false);
-        if (dot(eye - p.o, p.z) <= 0) continue;
-        const int asp = block_aspect(sc, i, t);
-        draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
-        if (two) draw(v, g->homeLamp, p, false, DRAW_GLOW);
-        if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
-    }
-    {   // a signal at the leaving end of each passing track that is joined to the main at both ends: at stop while a train ordered in there
-        // waits for another to go by. ASSUMED: the form and the place (the maps show none)
-        const double (*sd)[2]; int nsd = nsl_sidings(&sd);
-        for (int q = 0; q < nsd; q++) {
-            if (nsl_siding_ends(q) != 3) continue;
-            const int side = nsl_siding_side(q);
-            const double turn = nsl_siding_turn(q), at = side > 0 ? sd[q][1] - turn - 2 : sd[q][0] + turn + 2;
-            Frame f = route_frame(rd, at); if (length(f.p - eye) > Q.signals) continue;
-            double lat = nsl_siding_lat(rd, at, side); if (lat >= TRACK_ABSENT) continue;
-            Placement p = {f.p + f.r * (lat + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
-            if (side < 0) p = Placement{f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
-            draw(v, g->blockSignal, p, false);
-            int asp = nsl_siding_held(q) || nsl_siding_waiting(g->nsl, q) ? 2 : 0;
-            if (dot(eye - p.o, p.z) > 0) { draw(v, g->blockLamp[asp], p, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; } }
+    // what stands beside a line for its trains, its signals and the boards of its speed restrictions, between s0 and s1 of it: the line driven, and the others that are seen from it
+    auto lineside = [&](int line, const RouteData& rd, const SceneData& sc, double s0, double s1) {
+        for (int i = 0; i < sc.nsignals; i++) {
+            if (sc.signals[i].s < s0 || sc.signals[i].s > s1) continue;
+            Frame f = route_frame(rd, sc.signals[i].s);
+            if (length(f.p - eye) > Q.signals) continue;
+            // Each track is signalled for its own direction: a mast on the right of its track, facing the trains that come to it, at the
+            // place CERA's map gives that signal (data/cera107_track.json). The lamps show only from in front. Where another track lies
+            // on that side (a passing track) the mast stands beyond it.
+            const SceneSignal& sg = sc.signals[i];
+            const int d = sg.dir;
+            double out = d > 0 ? 0.0 : route_left(rd, sg.s);
+            for (int q = 0; q < ROUTE_TRACKS; q++) { const double l = route_track(rd, sg.s, q); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out) && m_abs(l) < 16) out = l; }
+            { const double l = nsl_siding_lat(rd, sg.s, d); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out)) out = l; }
+            Placement p = {f.p + f.r * (out + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+            if (d < 0) p = Placement{f.p + f.r * (out - 2.9), f.r, {0, 1, 0}, f.t};
+            const bool two = sg.kind == SIGNAL_HOME || sg.kind == SIGNAL_MANUAL;
+            draw(v, two ? g->homeSignal : g->blockSignal, p, false);
+            if (dot(eye - p.o, p.z) <= 0) continue;
+            const int asp = line == LINE ? block_aspect(sc, i, t) : block_aspect_other(sc, i, line);
+            draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
+            if (two) draw(v, g->homeLamp, p, false, DRAW_GLOW);
+            if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
         }
-    }
-    for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
-        const SpeedBoard& b = BOARDS[i];
-        Frame f = route_frame(rd, b.s);
-        if (length(f.p - eye) > Q.boards) continue;
-        double lat = b.dir > 0 ? 3.1 : route_left(rd, b.s) - 3.1, drop = -0.6;
-        double ds = b.s - ROUTE_STREET0;
-        if (ds > -20 && world_track_paved(b.s)) {            // in the streets of Milwaukee (not on the private right-of-way between 5th and 6th Streets): on the sidewalk at the kerb, not in the roadway (the widths are build_street's, src/world.cpp)
-            double half = ds < 2360 ? 7.3 : ds < 3355 ? 7.8 : 6.2;
-            lat = route_southbound(rd, b.s) * 0.5 + b.dir * (half + 0.7); drop = 0.1;
+        if (line != LINE_MAIN) return;                                           // (the passing tracks and the boards are the main line's)
+        {   // a signal at the leaving end of each passing track that is joined to the main at both ends: at stop while a train ordered in there
+            // waits for another to go by. ASSUMED: the form and the place (the maps show none)
+            const double (*sd)[2]; int nsd = nsl_sidings(&sd);
+            for (int q = 0; q < nsd; q++) {
+                if (nsl_siding_ends(q) != 3) continue;
+                const int side = nsl_siding_side(q);
+                const double turn = nsl_siding_turn(q), at = side > 0 ? sd[q][1] - turn - 2 : sd[q][0] + turn + 2;
+                Frame f = route_frame(rd, at); if (length(f.p - eye) > Q.signals) continue;
+                double lat = nsl_siding_lat(rd, at, side); if (lat >= TRACK_ABSENT) continue;
+                Placement p = {f.p + f.r * (lat + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+                if (side < 0) p = Placement{f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
+                draw(v, g->blockSignal, p, false);
+                int asp = nsl_siding_held(q) || nsl_siding_waiting(g->nsl, q) ? 2 : 0;
+                if (dot(eye - p.o, p.z) > 0) { draw(v, g->blockLamp[asp], p, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; } }
+            }
         }
-        V3 foot = f.p + f.r * lat + V3{0, drop, 0};
-        draw(v, g->srBoard[b.mph / 5], b.dir > 0 ? Placement{foot, f.r * -1.0, {0, 1, 0}, f.t * -1.0} : Placement{foot, f.r, {0, 1, 0}, f.t}, false);
-    }
+        for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
+            const SpeedBoard& b = BOARDS[i]; if (b.s > s1) continue;
+            Frame f = route_frame(rd, b.s);
+            if (length(f.p - eye) > Q.boards) continue;
+            double lat = b.dir > 0 ? 3.1 : route_left(rd, b.s) - 3.1, drop = -0.6;
+            double ds = b.s - ROUTE_STREET0;
+            if (ds > -20 && world_track_paved(b.s)) {            // in the streets of Milwaukee (not on the private right-of-way between 5th and 6th Streets): on the sidewalk at the kerb, not in the roadway (the widths are build_street's, src/world.cpp)
+                double half = ds < 2360 ? 7.3 : ds < 3355 ? 7.8 : 6.2;
+                lat = route_southbound(rd, b.s) * 0.5 + b.dir * (half + 0.7); drop = 0.1;
+            }
+            V3 foot = f.p + f.r * lat + V3{0, drop, 0};
+            draw(v, g->srBoard[b.mph / 5], b.dir > 0 ? Placement{foot, f.r * -1.0, {0, 1, 0}, f.t * -1.0} : Placement{foot, f.r, {0, 1, 0}, f.t}, false);
+        }
+    };
+    lineside(LINE, rd, sc, -1e18, 1e18); for (int k = 0; k < OTHER_RAIL.lines; k++) { const OtherLine& O = OTHER_RAIL.of[k]; lineside(O.line, *O.rd, *O.sc, O.s0, O.s1); }
     // the street signals' lit lamps: each face of each corner's head shows its street's colour
     static Placement lampP[640]; static int lampK[640]; int nlamp = 0;
     for (int i = 0; i < g->world.nsections && i < sc.nsec; i++) {
@@ -4303,7 +4331,7 @@ void sim_draw(int w, int h) {
         coachP[c] = nsl_place_car(rd, t.s, t.dir, c, g->coachCars, &coachT[c]);
         if (inside) continue;
         draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[coachT[c]], coachP[c], false);
-        draw_nsl_pole(v, coachP[c], coachT[c], nsl_car_mid_at(t.s, t.dir, c), t.dir);
+        draw_nsl_pole(v, coachP[c], coachT[c], nsl_car_mid_at(t.s, t.dir, c), t.dir, LINE);
         if (n < 128) items[n++] = {&g->nsl.car[coachT[c]], coachP[c], length(coachP[c].o - eye)};
     }
     static Placement ctaP[CTA_MAX_CARS]; static int ctaT[CTA_MAX_CARS];
@@ -4325,7 +4353,7 @@ void sim_draw(int w, int h) {
             if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, freight_inside(frK[c]), frP[c], false, DRAW_INDOOR | DRAW_SHADE);
             const Mesh& m = loco ? freight_mesh_working(frK[c], frL[c], form) : freight_mesh(frK[c], frL[c], form);
             draw(v, m, frP[c], false);
-            if (loco) { V3 pb, pr; double behind; if (freight_pole(frK[c], pb, pr, behind)) draw(v, g->nsl.pole, pole_placement(frP[c], pb, pr, mid - t.dir * behind, t.dir, NSL_POLE_LEN), false); }
+            if (loco) { V3 pb, pr; double behind; if (freight_pole(frK[c], pb, pr, behind)) draw(v, g->nsl.pole, pole_placement(LINE, frP[c], pb, pr, mid - t.dir * behind, t.dir, NSL_POLE_LEN), false); }
             if (form <= FR_NEAR && freight_seen_into(frK[c]) && n < 128) items[n++] = {&m, frP[c], d};      // (its glass, with the other glass by distance)
         }
     }
@@ -4341,7 +4369,7 @@ void sim_draw(int w, int h) {
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
     }
-    if (electro && !inside && t.s - t.dir * TRAIN_LENGTH / 2 >= third_rail_end()) draw_electro_poles(v, t, rd);
+    if (electro && !inside && t.s - t.dir * TRAIN_LENGTH / 2 >= third_rail_end()) draw_electro_poles(v, t, rd, LINE);
     SIM_DRAW_PART = 8;
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
@@ -4350,29 +4378,29 @@ void sim_draw(int w, int h) {
         if (away > Q.trains) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[type], p, false);
             // the trailing pole up where there is wire over the track (the Evanston line), both down on the third rail
-            if (away < Q.ctaPoles) { double ms = 0; int md = 1; bool on = cta_car_route(g->cta, k, c, ms, md); draw_cta_poles(v, p, type, ms, md, on); } }
+            if (away < Q.ctaPoles) { double ms = 0; int md = 1; const int on = cta_car_route(g->cta, k, c, ms, md); draw_cta_poles(v, p, type, on, ms, md); } }
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
-        const double far = cars ? awayN(g->nsl.trains[k].s) : 0;
+        const double far = cars ? awayN(k, g->nsl.trains[k].s) : 0;
         if (!cars || far > Q.trains) continue;
         for (int c = 0; c < cars; c++) {
-            int type; Placement p = nsl_car_placement(g->nsl, nrd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false);
-            if (far < Q.trainPoles) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
+            int type; Placement p = nsl_car_placement(g->nsl, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false);
+            if (far < Q.trainPoles) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir, g->nsl.trains[k].way);
         }
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the freight trains among them: each vehicle in the form its own distance asks for
         const int n = nsl_freight(g->nsl, k); if (!n) continue;
         const NslTrain& t = g->nsl.trains[k]; const double len = nsl_length(g->nsl, k);
-        if (m_min(awayN(t.s), m_min(awayN(t.s - t.dir * len / 2), awayN(t.s - t.dir * len))) > Q.trains + 60) continue;
+        if (m_min(awayN(k, t.s), m_min(awayN(k, t.s - t.dir * len / 2), awayN(k, t.s - t.dir * len))) > Q.trains + 60) continue;
         for (int c = 0; c < n; c++) {
-            int kind, livery; double mid; const Placement p = nsl_freight_car(g->nsl, nrd, k, c, &kind, &livery, &mid);
+            int kind, livery; double mid; const Placement p = nsl_freight_car(g->nsl, k, c, &kind, &livery, &mid);
             const double d = length(p.o - eye); if (d > Q.trains) continue;
             const int form = freight_form(d); const bool loco = kind >= FR_LOCO_459;
             if (form <= FR_NEAR && freight_seen_into(kind)) draw(v, freight_inside(kind), p, false, DRAW_INDOOR | DRAW_SHADE);
             draw(v, loco ? freight_mesh_working(kind, livery, form) : freight_mesh(kind, livery, form), p, false);
             // its trailing pole up on the wire (on its hook where there is none)
-            if (loco && d < Q.trainPoles) { V3 b, r; double behind; if (freight_pole(kind, b, r, behind)) draw(v, g->nsl.pole, pole_placement(p, b, r, mid - t.dir * behind, t.dir, NSL_POLE_LEN), false); }
+            if (loco && d < Q.trainPoles) { V3 b, r; double behind; if (freight_pole(kind, b, r, behind)) draw(v, g->nsl.pole, pole_placement(t.way, p, b, r, mid - t.dir * behind, t.dir, NSL_POLE_LEN), false); }
         }
     }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {                    // North Shore trains on the Shore Line and the Mundelein branch
@@ -4423,7 +4451,7 @@ void sim_draw(int w, int h) {
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
         Train o = {}; if (g->alone || !nsl_electroliner(g->nsl, k, &o.s, &o.dir)) continue;
-        const double far = awayN(o.s); if (far > Q.trains) continue;
+        const double far = awayN(k, o.s); if (far > Q.trains) continue; const RouteData& nrd = nsl_way(k);
         for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, nrd, i), false);
         for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(o, nrd, i), false);
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
@@ -4431,7 +4459,7 @@ void sim_draw(int w, int h) {
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_SHADE);
             draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], p, false);
         }
-        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && far < Q.trainPoles) draw_electro_poles(v, o, nrd);
+        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && far < Q.trainPoles) draw_electro_poles(v, o, nrd, g->nsl.trains[k].way);
     }
     SIM_DRAW_PART = 9;
     // blended pass, far to near (ground decals are offset so they always draw before glass)
@@ -4450,10 +4478,10 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < nsigGlow; k++) draw(v, g->blockLamp[sigAsp[k]], sigGlow[k], true, DRAW_GLOW | DRAW_FAR);       // the signals' glow
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // their glass, and after dark the headlight and markers
         int cars = nsl_car_count(g->nsl, k);
-        const double far = cars ? awayN(g->nsl.trains[k].s) : 0;
+        const double far = cars ? awayN(k, g->nsl.trains[k].s) : 0;
         if (!cars || far > Q.trainGlow) continue;
         for (int c = 0; c < cars; c++) {
-            int type; Placement p = nsl_car_placement(g->nsl, nrd, k, c, &type);
+            int type; Placement p = nsl_car_placement(g->nsl, k, c, &type);
             if (far < Q.trainGlass) draw(v, g->nsl.car[type], p, true);
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
@@ -4462,9 +4490,9 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the freights: the glass of the cab and the caboose, the headlight of the leading locomotive and the markers of a caboose at the rear
         const int n = nsl_freight(g->nsl, k); if (!n) continue;
         const NslTrain& t = g->nsl.trains[k]; const double len = nsl_length(g->nsl, k);
-        if (m_min(awayN(t.s), awayN(t.s - t.dir * len)) > Q.trainGlow + 60) continue;
+        if (m_min(awayN(k, t.s), awayN(k, t.s - t.dir * len)) > Q.trainGlow + 60) continue;
         for (int c = 0; c < n; c++) {
-            int kind, livery; const Placement p = nsl_freight_car(g->nsl, nrd, k, c, &kind, &livery, nullptr);
+            int kind, livery; const Placement p = nsl_freight_car(g->nsl, k, c, &kind, &livery, nullptr);
             if (!freight_seen_into(kind)) continue;
             const double d = length(p.o - eye); const bool loco = kind >= FR_LOCO_459;
             if (d < Q.trainGlass) { const int form = freight_form(d); if (form <= FR_NEAR) draw(v, loco ? freight_mesh_working(kind, livery, form) : freight_mesh(kind, livery, form), p, true); }
@@ -4502,7 +4530,7 @@ void sim_draw(int w, int h) {
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
         Train o = {}; if (g->alone || !nsl_electroliner(g->nsl, k, &o.s, &o.dir)) continue;
-        const double far = awayN(o.s); if (far > Q.trainGlow) continue;
+        const double far = awayN(k, o.s); if (far > Q.trainGlow) continue; const RouteData& nrd = nsl_way(k);
         if (far < Q.trainGlass) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, nrd, i), true);
         draw_run(v, g->meshes.headGlow, train_body_placement(o, nrd, 0), true, DRAW_GLOW | DRAW_FAR, 0, beams.electro[k] ? g->meshes.headHalo : g->meshes.headGlow.nBlend);      // (the lamp's glow, and the cone of its beam unless its headlight is a real light: the dynamic lights)
         draw(v, g->meshes.tailGlow, train_body_placement(o, nrd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);

@@ -366,19 +366,19 @@ void route_locate(const RouteData& rd, double x, double z, double& s, double& la
     // (2) That short list is kept for each 48 m cell of ground (a query anywhere in the cell
     // adds at most twice the cell's half-diagonal, 34 m, to the bound). (3) Every fourth
     // point round each of the listed ones.
-    const int C = 64, NC = 6, TAB = 16384; const double CELL = 48.0, HD = 34.0;
-    struct Cell { int cx, cz; short n; int c[NC]; };
-    // (two such tables: the line in use's, and that of another that is asked about by turns with it)
-    static Cell tabs[2][TAB]; static const RouteData* tabFor[2] = {nullptr, nullptr}; static int tabGen[2] = {-1, -1}, last = 1;
-    auto is = [&](int k) { return tabFor[k] == &rd && tabGen[k] == LINE_GEN; }; const int k = is(last) ? last : 1 - last; Cell* tab = tabs[k]; last = k;
-    if (!is(k)) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabFor[k] = &rd; tabGen[k] = LINE_GEN; }
+    const int C = 64, NC = 6, TAB = 16384, NR = 4; const double CELL = 48.0, HD = 34.0;
+    struct Cell { int cx, cz; short n, of; int c[NC]; };                // of: which route it was asked of (the line in use's, or that of another line that is seen from it: each keeps its cells while the other is asked)
+    static Cell tab[TAB]; static const RouteData* tabFor[NR]; static int tabs = 0, tabGen = -1;
+    int of = 0; while (of < tabs && tabFor[of] != &rd) of++;
+    if (tabGen != LINE_GEN || (of == tabs && tabs == NR)) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabs = of = 0; tabGen = LINE_GEN; }
+    if (of == tabs) tabFor[tabs++] = &rd;
     int cx = (int)m_floor(x / CELL), cz = (int)m_floor(z / CELL);
-    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663)) & (TAB - 1)];
-    if (ce.n == -2 || ce.cx != cx || ce.cz != cz) {
+    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663) ^ (unsigned)(of * 5923)) & (TAB - 1)];
+    if (ce.n == -2 || ce.cx != cx || ce.cz != cz || ce.of != of) {
         double mx = (cx + 0.5) * CELL, mz = (cz + 0.5) * CELL, bc = 1e30;
         for (int i = 0; i < rd.n; i += C) { double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz, d = dx * dx + dz * dz; if (d < bc) bc = d; }
         double lim = m_sqrt(bc) + C * rd.step * 0.5 + 2 * HD + 10; lim *= lim;
-        ce.cx = cx; ce.cz = cz; ce.n = 0;
+        ce.cx = cx; ce.cz = cz; ce.of = (short)of; ce.n = 0;
         for (int i = 0; i < rd.n; i += C) {
             double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz;
             if (dx * dx + dz * dz > lim) continue;

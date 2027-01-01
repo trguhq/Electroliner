@@ -55,6 +55,7 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
 // The level crossings of another line that is seen from the one driven (line.h, OTHER_RAIL): their gates go down for the trains there. One's place: the middle between that line's two tracks, the way along them and square to them; its two
 // gates (as signal_place has them) and how long their arms are; and which of Sim::crossings it has (after the line's own)
 struct OtherCross { V3 at, along, across; Placement gate[2]; double len[2]; int index; }; bool sim_other_crossing(int j, OtherCross& o);
+bool sim_crossing(int i, Frame& f);          // where the i-th level crossing is on its line's track: the driven line's, and after them those of the others that are seen from it, as Sim::crossings has them (false: there are no more)
 struct Traffic;
 Traffic* traffic_create(const World& w);
 void traffic_streets(Traffic& t, const World& w); bool traffic_beyond(const Traffic& t);      // the streets laid anew for a world that the free camera is set out in (World::roam: those of the city about another line with them) or put away from; are they in?
@@ -140,7 +141,7 @@ struct Sim {
     Cnw cnw;                        // the Chicago & North Western's freight trains on its own tracks (src/cnw.h)
     struct CnwGate { signed char n; short course[3]; float arc[3]; } cnwGate[MAX_CROSSINGS];      // where the C&NW's track runs through a crossing of ours beside our tracks (n -1: not yet looked for)
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
-    Vec<MeshPart> stationParts, stationLightParts;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h; quality.h, stationNear)
+    Vec<MeshPart> stationParts, stationLightParts; int stationOwn;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h; quality.h, stationNear); the first stationOwn corners are of the line in use's own
     Mesh sky, sigMast, sigArm, sigLamp, sigPlain, wigMast, wigBanner, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
     EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
