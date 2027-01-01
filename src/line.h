@@ -18,9 +18,10 @@ enum { LINE_MAIN, LINE_EVANSTON, LINE_RAVENSWOOD, LINE_COUNT };
 // Its other lists (streets for traffic, junctions, areas, high-tension towers, substations, stations, signals, grade
 // crossings, street bridges) are whole: made for the line from end to end by the same tools, its main-line part included.
 struct CtaPath; struct TtStop; struct TtTrain;
-// Which rows of a scene are seen far off from another line (tools/line_views.py): of its buildings, its streets and its trees each how many there were when that was worked out (another count now: another scene,
-// and none is shown), the row the bits begin at, how many bytes of them, and the bits, one to a row. seen, about, off: from where on the line they are seen, and how far off by a train (far_city.h, FarCity)
-struct LineView { int n[3], first[3], bytes[3]; const unsigned char* show[3]; double seen, about, off; };
+// Which rows of a scene stand there for other lines (tools/line_views.py, src/gen/views_<line>.cpp): of its buildings, streets, trees, parking lots and grave markers each how many there were when that was worked out (another
+// count now: another scene, and none is shown), the row the bits begin at, how many bytes of them, and the bits, one to a row. off: how far from its own track a train has them (far_city.h, FarCity); limit: how far from the
+// track of the line that shows them the rows were taken
+struct LineView { int n[5], first[5], bytes[5]; const unsigned char* show[5]; double off, limit; };
 struct LineData {
     const char* name;
     double s0;                              // where it leaves the main line (a section boundary)
@@ -42,7 +43,6 @@ struct LineData {
     const char* course = nullptr;                   // the CTA's own service on it: the courses of the computer's trains (src/gen/cta_paths.cpp) whose names begin so turn off onto it, and run on over it to its end; null: none
     int carsRush = 0, carsOther = 0;                // how many cars that service's trains have in the rush hours and at other times (0: as elsewhere, by the hour)
     double slim0 = 0, slim1 = 0;                    // from where to where a building stands close against its steel structure on the side of the second track: nothing of it reaches farther than 1.9 m from that track's middle there
-    const LineView *ofMain = nullptr, *toMain = nullptr;      // of the main line's scene what is seen far off from this one, and of its own what is from the main line and those that run on it past there (null: nothing)
 };
 extern const LineData line_evanston, line_ravenswood;
 
@@ -58,12 +58,14 @@ extern OtherRailway OTHER_RAIL;
 extern int LINE;                            // the line in use
 void line_use(int id);                      // make it the one in use: before world_init and everything set up from the route
 const RouteData& line_route();
+TrackPart line_track(int id);               // a line's own track, whichever is in use: the main line's from end to end, another's from where it leaves that on
 const SceneData& line_scene();
 // Is the line the main line's own track at s (its distances the main line's there)? Everything placed by a distance
 // along the main line (Howard Street, the Skokie Valley's prairie, Milwaukee's streets...) holds only where it is.
 bool line_on_main(double s);
-// The scene of the line whose city is seen from the one in use (FAR_OTHER, far_city.h), as that line has it from end to end; null: none is
-const SceneData* line_other_scene();
+// One world, whichever line is driven: the country about every other line, its streets, houses, trees, cemeteries, parks, schools and waters, is there too, out of that line's own tables (far_city.h: an area for each, from FAR_OTHER
+// on). line_scene's areas (cemeteries, parks, waters...) are its own, line_areas of them, and after those the others' that it has not.
+int line_areas(); int line_area_of(int i);      // (line_area_of: whose the i-th is, by the area of the far city; -1: its own)
 bool line_trestle(double s0);               // is the bridge that begins at s0 a timber trestle
 double line_slim(double s);                 // how far the structure's edge beside the second track is drawn in at s (LineData::slim0), from 0 to 1
 // Does the line turn off short of Howard, where the North Shore's trains and the other 'L' trains go on by the main line (the Ravenswood)? They run then as on the main line, by its route, its timetable and

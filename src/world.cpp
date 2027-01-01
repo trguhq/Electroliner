@@ -1105,7 +1105,7 @@ bool world_has_ground(const RouteData& rd, double x, double z) {
 }
 
 // lawn in the built-up east, drier open prairie west of the channel
-static double prairie(double s) { if (!line_on_main(s)) return 0; double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
+static double prairie(bool main, double s) { if (!main) return 0; double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }      // (main: by the main line's track; false: by a line's own part)
 static Season SE = {LEAF_FULL, false, 1.0};
 static bool LEAN = false;       // the section being built is a lean one (world.h, Section::full; quality.h)
 // Bare trees to about 20 April, new leaf to the end of May, colour from late September,
@@ -1202,8 +1202,8 @@ static void other_yards_init() {                                 // the areas of
 // short of the street running) to the end; the middles of Kenosha and Racine about their stations.
 static double CITY_S[2] = {-1e9, -1e9};      // Kenosha, Racine: set from the route's stops when the world is made
 bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
-static double urban(double s) {
-    if (!line_on_main(s)) return s < ROUTE_HOWARD - 1000 ? 0.40 : 0.32;      // a line's own part: the North Side's as along the main line there; Evanston and Wilmette, built up close about the 'L'
+static double urban(bool main, double s) {
+    if (!main) return s < ROUTE_HOWARD - 1000 ? 0.40 : 0.32;      // a line's own part: the North Side's as along the main line there; Evanston and Wilmette, built up close about the 'L'
     double c = 0;
     for (int i = 0; i < 2; i++) c = m_max(c, 0.55 * m_clamp((1800 - m_abs(s - CITY_S[i])) / 900, 0, 1));
     if (s > ROUTE_STREET0 - 3000) return m_max(c, 0.85 * m_clamp((s - (ROUTE_STREET0 - 3000)) / 1200, 0, 1));
@@ -1212,6 +1212,23 @@ static double urban(double s) {
     if (s < 9000) return 0.92 - 0.52 * (s - 3500) / 5500;
     if (s < ROUTE_HOWARD - ROUTE_SOUTH0 - 400) return 0.40;
     return m_max(c, 0.40 * m_clamp((ROUTE_HOWARD - ROUTE_SOUTH0 + 200 - s) / 600, 0, 1));
+}
+// How much of the ground at a place is a city's and how much open prairie, by the line whose ground it is. s: the nearest place of the line in use, whose look it has as far as that line's own tiles lie. Beyond, going over in
+// GROUND_OVER metres, it is the main line's on that one's own ground, and farther from both the nearest line's: so the country about another line looks as it does when that one is driven, and no edge shows where two grounds meet.
+struct Look { double town, dry; };
+const double GROUND_OVER = 500.0;
+static double own_ground() { return quality().farReach + 400 * 1.42; }      // how far from its track the farthest corner of a line's tiles lies
+static double line_near(int id, double x, double z, double& s) {      // how far off a line's own track lies, and the nearest place of it
+    if (id != LINE_MAIN) return track_off(line_track(id), x, z, s);
+    const RouteData& M = route_howard_dempster; double lat; route_locate(M, x, z, s, lat); s = m_clamp(s, 0, route_length(M)); const V3 p = route_frame(M, s).p; return m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z));
+}
+static Look ground_look(double x, double z, double s) {
+    const RouteData& rd = line_route(); const bool main = line_on_main(s); const Look own = {urban(main, s), prairie(main, s)}; const V3 p = route_frame(rd, m_clamp(s, 0, route_length(rd))).p;
+    const double d0 = m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z)), R = own_ground(); if (d0 <= R) return own;
+    double d[LINE_COUNT], near = d0; Look k[LINE_COUNT]; for (int i = 0; i < LINE_COUNT; i++) { if (i == LINE) { d[i] = d0; k[i] = own; continue; } double at; d[i] = line_near(i, x, z, at); k[i] = Look{urban(i == LINE_MAIN, at), prairie(i == LINE_MAIN, at)}; near = m_min(near, d[i]); }
+    double sum = 0; Look mix = {0, 0}; for (int i = 0; i < LINE_COUNT; i++) { const double u = m_max(0.0, 1 - (d[i] - near) / GROUND_OVER), q = u * u; sum += q; mix.town += q * k[i].town; mix.dry += q * k[i].dry; }
+    auto over = [](Look a, Look b, double u) { return Look{a.town + (b.town - a.town) * u, a.dry + (b.dry - a.dry) * u}; };
+    return over(own, over(k[LINE_MAIN], Look{mix.town / sum, mix.dry / sum}, ease01((d[LINE_MAIN] - R) / GROUND_OVER)), ease01((d0 - R) / GROUND_OVER));
 }
 // ---- Water bodies ----
 // A water body is a mapped outline (a SceneArea of kind 2). Each has one level, taken from the elevation data inside the
@@ -1674,7 +1691,7 @@ static Col grass(double h, double h2, double steep, double dry);
 // the ground's colour at a place: lawn or prairie, the city's yards and paving, or a cemetery's or a park's green
 static Col beach_sand(double h, double above);
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
-    Col g = grass(h, h2, steep, prairie(s)); const int cover = far_cover(x, z);      // (what a far area's table says of the ground there: far_city.h)
+    const Look look = ground_look(x, z, s); Col g = grass(h, h2, steep, look.dry); const int cover = far_cover(x, z);      // (what a far area's table says of the ground there: far_city.h)
     if (cover == FAR_PLAIN_LAND) return SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far();      // (as src/sim.cpp, build_far_ground)
     if (SE.snow) return g;
     if (in_yard(x, z)) return rgb(0.27 + 0.04 * h, 0.26 + 0.04 * h, 0.25 + 0.035 * h);   // the Harrison Street yard's cinders
@@ -1685,8 +1702,8 @@ static Col ground_colour(double x, double z, double s, double h, double h2, doub
     if (a == 2) return g;
     if (cover == FAR_LAWN) return g;
     if (cover == FAR_SAND) return beach_sand(h, grid_height(line_route(), x, z) - LAKE_SURFACE);
-    if (cover && cover * 0.01 > urban(s)) return blend(g, rgb(0.42 + 0.06 * h, 0.405 + 0.055 * h, 0.375 + 0.045 * h), cover * 0.01 * (0.94 + 0.06 * h2));
-    double u = urban(s) * (0.80 + 0.20 * h2);
+    if (cover && cover * 0.01 > look.town) return blend(g, rgb(0.42 + 0.06 * h, 0.405 + 0.055 * h, 0.375 + 0.045 * h), cover * 0.01 * (0.94 + 0.06 * h2));
+    double u = look.town * (0.80 + 0.20 * h2);
     return blend(g, rgb(0.43 + 0.05 * h, 0.42 + 0.05 * h, 0.39 + 0.04 * h), u);
 }
 static Col grass(double h, double h2, double steep, double dry) {
@@ -5084,8 +5101,8 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
 // laid on the ground with a lift (the width field, in cm): a court's clay, its white lines a little above, the beach's sand.
 // The fixtures: wooden bleachers in rows; a floodlight pole; a fence (posts every 3 m, a top rail and a mesh of light grey)
 // or a tennis net; the seawall's concrete face and coping. Nothing here is lit.
-static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& road, int r, V3 anchor) {
-    const RouteData& rd = *w.route; const float* q = w.scene->rpts + road.first * 2; const int n = road.n;
+static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& road, const float* q, int r, V3 anchor) {
+    const RouteData& rd = *w.route; const int n = road.n;
     const V3 up = {0, 1, 0};
     auto G = [&](double x, double z) { return world_ground(rd, x, z); };
     auto W = [&](double x, double y, double z) { return V3{x, y, z} - anchor; };
@@ -5231,6 +5248,7 @@ static void lane_on_ground(MeshBuilder& mb, const World& w, const Vec<V3>& Q, do
         if (i) for (u32 k = 0; k < 2; k++) { mb.tri(v - 3 + k, v + k, v + k + 1); mb.tri(v - 3 + k, v + k + 1, v - 2 + k); }
     }
 }
+static void running_track(MeshBuilder& mb, const Vec<V3>& P, double width, V3 anchor) { ribbon(mb, P.d, P.n, width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); }      // (cinders)
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor);
 static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor, int share, int of) {
     STREETS_SEC = idx;
@@ -5241,12 +5259,12 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
     const int r0 = sc.roadSec[idx], count = sc.roadSec[idx + 1] - r0;
     for (int r = r0 + share_at(count, share, of); r < r0 + share_at(count, share + 1, of); r++) {
         const SceneRoad& road = sc.roads[r];
-        if (road.kind >= ROAD_WALK) { grounds_feature(mb, w, road, r, anchor); continue; }
+        if (road.kind >= ROAD_WALK) { grounds_feature(mb, w, road, sc.rpts + road.first * 2, r, anchor); continue; }
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack, &runs, &raw)) continue;
         if (road.kind == ROAD_WATER) continue;                              // water is drawn from its outline (build_water)
         if (road.flags & ROAD_WITH_TRACK) continue;                         // the street the track lies in: drawn with the track (build_street); kept here for its traffic
-        if (road.kind == ROAD_TRACK) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); continue; }
+        if (road.kind == ROAD_TRACK) { running_track(mb, pts, road.width, anchor); continue; }
         if (road.kind == ROAD_PATH) {
             const bool lane = road.width > 4 || m_abs(road.width - 2.2) < 0.01; const Col earth = snowed(rgb(0.55, 0.52, 0.45), 0.6); const float* q = sc.rpts + road.first * 2;
             static Vec<V3> way; way.n = 0; if (lane) for (int i = 0; i < road.n; i++) way.push(V3{q[i * 2], 0, q[i * 2 + 1]}); else for (int i = 0; i < pts.n; i++) way.push(pts[i]);
@@ -5492,9 +5510,10 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
 // The lots beside shops and works are a guess of the scene builder's (tools/build_scene.py), which asked only after our own line: of 1,242 some 57 lay across another railroad's tracks, their cars on the rails (the owner, 1 January 2027: "why is
 // there a building and parking lot on the tracks"). One with a track on the ground in it is not drawn; from the next scene on the builder makes none.
 static bool lot_on_track(const SceneData& sc, int l) {
-    static Vec<u8> ON; static const SceneData* OF = nullptr; static int GEN = -1; const int n = sc.lotSec[sc.nsec];
-    if (OF != &sc || GEN != LINE_GEN || ON.n != n) {
-        OF = &sc; GEN = LINE_GEN; ON.n = 0; for (int i = 0; i < n; i++) ON.push(0);
+    static struct { Vec<u8> on; const SceneData* of = nullptr; int gen = -1; } KEPT[1 + FAR_OTHERS]; const int n = sc.lotSec[sc.nsec]; int slot = 0; while (slot < FAR_OTHERS && KEPT[slot].of != &sc && KEPT[slot].gen == LINE_GEN) slot++;      // (the line in use's scene, and the others')
+    Vec<u8>& ON = KEPT[slot].on;
+    if (KEPT[slot].of != &sc || KEPT[slot].gen != LINE_GEN || ON.n != n) {
+        KEPT[slot].of = &sc; KEPT[slot].gen = LINE_GEN; ON.n = 0; for (int i = 0; i < n; i++) ON.push(0);
         const double C = 64; struct In { int cx, cz, lot, next; }; static Vec<In> IN; static int HEAD[1024]; IN.n = 0; for (int& h : HEAD) h = -1;
         auto key = [](int cx, int cz) { return (int)(((u32)cx * 73856093u ^ (u32)cz * 19349663u) & 1023u); };
         for (int i = 0; i < n; i++) {                                // (each lot in the squares it reaches)
@@ -5665,6 +5684,48 @@ static void plant(MeshBuilder& mb, const RouteData& rd, double x, double z, V3 a
 }
 // A cemetery's stones (tools/build_scene.py places them) and the wall round it: grey granite
 // and limestone, a brick wall two metres high. Generic forms.
+static void stone_emit(MeshBuilder& mb, const RouteData& rd, const SceneStone& st, int i, V3 anchor) {
+    if (world_wet(rd, st.x, st.z)) return;
+    double a = st.rot * (2 * PI / 256), h = st.h / 20.0, hs = hash2(i, 3);
+    V3 o = V3{st.x, world_stand(rd, st.x, st.z) - 0.1, st.z} - anchor, x = {m_cos(a), 0, m_sin(a)}, z = {-m_sin(a), 0, m_cos(a)}, up = {0, 1, 0};
+    Col c = snowed(rgb(0.56 + 0.16 * hs, 0.56 + 0.15 * hs, 0.54 + 0.14 * hs), 0.25, hs);
+    auto block = [&](double hx, double hz, double y0, double y1, double top, Col col) {      // top: how much narrower at the top
+        V3 b[4] = {o - x * hx - z * hz, o + x * hx - z * hz, o + x * hx + z * hz, o - x * hx + z * hz}, t[4];
+        for (int k = 0; k < 4; k++) { V3 d = b[k] - o; t[k] = o + d * top + up * y1; b[k] = b[k] + up * y0; }
+        for (int k = 0; k < 4; k++) mb.quad(b[k], b[(k + 1) % 4], t[(k + 1) % 4], t[k], scale(col, k & 1 ? 0.85 : 1.0));
+        mb.quad(t[1], t[2], t[3], t[0], scale(col, 1.05));
+    };
+    if (st.type == 0) block(0.38, 0.11, 0, h, 1, c);
+    else if (st.type == 1) { block(0.55, 0.55, 0, 0.6, 1, c); block(0.33, 0.33, 0.6, h, 0.25, c); }
+    else if (st.type == 2) { block(0.34, 0.34, 0, 0.35, 1, c); block(0.20, 0.20, 0.35, h, 0.9, c); block(0.30, 0.30, h, h + 0.18, 1, c); }
+    else {
+        block(1.9, 2.5, 0, 2.9, 1, c);
+        V3 r0 = o - z * 2.7 + up * 3.9, r1 = o + z * 2.7 + up * 3.9, e = x * 2.1, d = up * 1.0;           // a gabled roof, and a bronze door
+        mb.quad(r0 - e - d, r1 - e - d, r1, r0, scale(c, 0.8)); mb.quad(r1 + e - d, r0 + e - d, r0, r1, scale(c, 0.8));
+        V3 dr = o - z * 2.52 + up * 0.1; mb.quad(dr + x * 0.5, dr - x * 0.5, dr - x * 0.5 + up * 2.0, dr + x * 0.5 + up * 2.0, rgb(0.20, 0.24, 0.20));
+    }
+}
+// The walls of the cemeteries from the i0-th area of the scene to the i1-th, those lengths of them that are asked for by their middles (here)
+template <class F> static void cemetery_walls(MeshBuilder& mb, const World& w, int i0, int i1, V3 anchor, F here) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route; const Col brick = snowed(rgb(0.47, 0.36, 0.30), 0.1);
+    for (int ai = i0; ai < i1; ai++) {
+        const SceneArea& ar = sc.areas[ai];
+        if (ar.kind != 0) continue;
+        for (int k = 0; k < ar.n; k++) {
+            int j = (k + 1) % ar.n;
+            V3 p = {sc.apts[(ar.first + k) * 2], 0, sc.apts[(ar.first + k) * 2 + 1]}, q = {sc.apts[(ar.first + j) * 2], 0, sc.apts[(ar.first + j) * 2 + 1]};
+            if (!here(ai, (p.x + q.x) / 2, (p.z + q.z) / 2)) continue;
+            int n = (int)(length(q - p) / 12) + 1;
+            for (int m = 0; m < n; m++) {
+                V3 a0 = p + (q - p) * ((double)m / n), a1 = p + (q - p) * ((double)(m + 1) / n);
+                a0.y = world_stand(rd, a0.x, a0.z) - 0.2; a1.y = world_stand(rd, a1.x, a1.z) - 0.2;
+                a0 = a0 - anchor; a1 = a1 - anchor;
+                V3 up = {0, 2.2, 0};
+                mb.quad(a0, a1, a1 + up, a0 + up, brick);
+            }
+        }
+    }
+}
 static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     if (idx >= sc.nsec) return;
@@ -5678,45 +5739,9 @@ static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             double ts, tl; route_locate(rd, st.x, st.z, ts, tl);
             if (m_abs(tl) > Q.stoneNear) continue;
         }
-        if (world_wet(rd, st.x, st.z)) continue;
-        double a = st.rot * (2 * PI / 256), h = st.h / 20.0, hs = hash2(i, 3);
-        V3 o = V3{st.x, world_stand(rd, st.x, st.z) - 0.1, st.z} - anchor, x = {m_cos(a), 0, m_sin(a)}, z = {-m_sin(a), 0, m_cos(a)}, up = {0, 1, 0};
-        Col c = snowed(rgb(0.56 + 0.16 * hs, 0.56 + 0.15 * hs, 0.54 + 0.14 * hs), 0.25, hs);
-        auto block = [&](double hx, double hz, double y0, double y1, double top, Col col) {      // top: how much narrower at the top
-            V3 b[4] = {o - x * hx - z * hz, o + x * hx - z * hz, o + x * hx + z * hz, o - x * hx + z * hz}, t[4];
-            for (int k = 0; k < 4; k++) { V3 d = b[k] - o; t[k] = o + d * top + up * y1; b[k] = b[k] + up * y0; }
-            for (int k = 0; k < 4; k++) mb.quad(b[k], b[(k + 1) % 4], t[(k + 1) % 4], t[k], scale(col, k & 1 ? 0.85 : 1.0));
-            mb.quad(t[1], t[2], t[3], t[0], scale(col, 1.05));
-        };
-        if (st.type == 0) block(0.38, 0.11, 0, h, 1, c);
-        else if (st.type == 1) { block(0.55, 0.55, 0, 0.6, 1, c); block(0.33, 0.33, 0.6, h, 0.25, c); }
-        else if (st.type == 2) { block(0.34, 0.34, 0, 0.35, 1, c); block(0.20, 0.20, 0.35, h, 0.9, c); block(0.30, 0.30, h, h + 0.18, 1, c); }
-        else {
-            block(1.9, 2.5, 0, 2.9, 1, c);
-            V3 r0 = o - z * 2.7 + up * 3.9, r1 = o + z * 2.7 + up * 3.9, e = x * 2.1, d = up * 1.0;           // a gabled roof, and a bronze door
-            mb.quad(r0 - e - d, r1 - e - d, r1, r0, scale(c, 0.8)); mb.quad(r1 + e - d, r0 + e - d, r0, r1, scale(c, 0.8));
-            V3 dr = o - z * 2.52 + up * 0.1; mb.quad(dr + x * 0.5, dr - x * 0.5, dr - x * 0.5 + up * 2.0, dr + x * 0.5 + up * 2.0, rgb(0.20, 0.24, 0.20));
-        }
+        stone_emit(mb, rd, st, i, anchor);
     }
-    Col brick = snowed(rgb(0.47, 0.36, 0.30), 0.1);
-    for (int ai = 0; ai < sc.nareas; ai++) {
-        const SceneArea& ar = sc.areas[ai];
-        if (ar.kind != 0) continue;
-        for (int k = 0; k < ar.n; k++) {
-            int j = (k + 1) % ar.n;
-            V3 p = {sc.apts[(ar.first + k) * 2], 0, sc.apts[(ar.first + k) * 2 + 1]}, q = {sc.apts[(ar.first + j) * 2], 0, sc.apts[(ar.first + j) * 2 + 1]};
-            double s, lat; route_locate(rd, (p.x + q.x) / 2, (p.z + q.z) / 2, s, lat);
-            if ((int)(s / SECTION_LEN) != idx || m_abs(lat) < 9) continue;
-            int n = (int)(length(q - p) / 12) + 1;
-            for (int m = 0; m < n; m++) {
-                V3 a0 = p + (q - p) * ((double)m / n), a1 = p + (q - p) * ((double)(m + 1) / n);
-                a0.y = world_stand(rd, a0.x, a0.z) - 0.2; a1.y = world_stand(rd, a1.x, a1.z) - 0.2;
-                a0 = a0 - anchor; a1 = a1 - anchor;
-                V3 up = {0, 2.2, 0};
-                mb.quad(a0, a1, a1 + up, a0 + up, brick);
-            }
-        }
-    }
+    cemetery_walls(mb, w, 0, line_areas(), anchor, [&](int, double x, double z) { double s, lat; route_locate(rd, x, z, s, lat); return (int)(s / SECTION_LEN) == idx && m_abs(lat) >= 9; });
 }
 // (the street and yard trees' old limit, as tools/build_scene.py has it: 430 m from the track, CORNER_REACH - 40 between
 // CORNER_S0 and CORNER_S1; and the 410 m over which that tool's own thinning ran, 430 to 840 m)
@@ -10519,7 +10544,7 @@ static void build_tile(World& w, int ti, int tj) {
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
             // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue; and so is the lake's bed at the lakefront: far_city.h, cover)
-            Col gc = t.bare ? SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far() : lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            Col gc = t.bare ? SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far() : lake && !far_cover(x, z) ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, ground_look(x, z, s).dry) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
             if (beach && !lake) gc = world_sandy(gc, away[j * N + i], LP[(j + 2) * M + i + 2].y - LAKE_SURFACE);
             mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
@@ -10649,10 +10674,11 @@ static void far_buildings(MeshBuilder& mb, const World& w, const FarCity& F, con
     // The free camera sees them from any side: all their windows are there however far off, or the city lies dark round the houses near it (the owner, 31 December 2026: "the lights dont draw on the buildings until the camera is close").
     const bool rows = close || !F.plain || (w.roam && quality().backWindows);
     auto faces = building_faces_street; auto floor = building_floor; building_faces_street = faces_street; building_floor = nullptr;      // (no bridge tender's house is among them)
+    PARTY_OF = F.scene ? F.scene : w.scene; building_party = party_edges;
     for (int b = b0; b < b0 + C.nb[quarter]; b++) {
-        const SceneBuilding& B = far_bld(F, b); const float* pts = F.bpts + B.first * 2; if (!building_shown(w, B, pts) || (!close && F.bix && !far_house_shown(B, pts))) continue;
+        const SceneBuilding& B = far_bld(F, b); const float* pts = F.bpts + B.first * 2; if (!building_shown(w, B, pts) || (!close && F.scene && !far_house_shown(B, pts))) continue;
         double x = 0, z = 0, s, lat; for (int i = 0; i < B.n; i++) { x += pts[i * 2] / B.n; z += pts[i * 2 + 1] / B.n; } route_locate(rd, x, z, s, lat);
-        if (rows || m_abs(lat) < (F.bix ? FAR_PLAIN_OTHER : FAR_PLAIN)) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
+        if (rows || m_abs(lat) < (F.scene ? FAR_PLAIN_OTHER : FAR_PLAIN)) building_emit(mb, rd, B, pts, anchor, w.showConfidence, w.season.snow, nullptr, close); else building_far(mb, rd, B, pts, anchor, from, w.showConfidence, w.season.snow);
     }
     building_faces_street = faces; building_floor = floor; building_sides(false);
 }
@@ -10737,6 +10763,14 @@ static void far_tree(MeshBuilder& mb, const RouteData& rd, const SceneTree& t, d
 }
 // ---- what lies between its houses, where the free camera comes close to them (world_eye): the ground as it looks beside a line. Every tree in full; the streets with their verges and walks, clear of each other's roadway where they
 // meet, and lamps along them with their lamplight; and, where the table has them (another line's own scene), the lanes and the garages. The far form leaves these out, and shows FAR_TREES of the trees. ----
+const double FAR_SLABS = 0.34;      // (and of a cemetery's plain slabs this share)
+// What is traced of a school's or a park's grounds (kinds ROAD_TRACK and on), as a section lays it
+static void school_ground(MeshBuilder& mb, const World& w, const SceneRoad& R, const float* q, int r, V3 anchor) {
+    if (R.kind != ROAD_TRACK) { grounds_feature(mb, w, R, q, r, anchor); return; }
+    static Vec<V3> P; P.n = 0;
+    for (int i = 0; i + 1 < R.n; i++) { const V3 a = {q[i * 2], 0, q[i * 2 + 1]}, b = {q[i * 2 + 2], 0, q[i * 2 + 3]}; const int n = (int)(length(b - a) / 5) + 1; for (int k = i ? 1 : 0; k <= n; k++) { V3 p = a + (b - a) * ((double)k / n); p.y = far_level(*w.route, p.x, p.z); P.push(p); } }
+    if (P.n > 1) running_track(mb, P, R.width, anchor);
+}
 // The streets about a tile, its own and those round it of every area and of the line's own scene, each with a number of its own; and a corner of every house there.
 struct FarNear { const SceneRoad* R; const float* q; int id; };
 static Vec<FarNear> FNEAR; static Vec<V3> FDOORS; static int FNEAR_FOR = -1, FNEAR_GEN = -1;
@@ -10860,12 +10894,13 @@ void world_plant(const World& w, int k) {
 // to what it holds.
 static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell, int quarter, V3 anchor, bool close, float lo[3], float hi[3]) {
     const FarRef W = far_ref(cell); const FarCity& F = *W.city; const FarCell& C = *W.cell; const RouteData& rd = *w.route; if (lt) far_gather(w, cell);
-    int area = 0; while (area < FAR_OTHER && FAR_CITY[area] != &F) area++;
+    int area = 0; while (area + 1 < NFAR_CITY && FAR_CITY[area] != &F) area++;
     auto here = [&](double x, double z) { return (x >= anchor.x ? 1 : 0) + (z >= anchor.z ? 2 : 0) == quarter; };
     auto grow = [&](double x, double z, double y0, double y1) { const double y = far_level(rd, x, z) - anchor.y, p[3] = {x - anchor.x, 0, z - anchor.z}; for (int a = 0; a < 3; a++) { lo[a] = (float)m_min(lo[a], a == 1 ? y + y0 : p[a]); hi[a] = (float)m_max(hi[a], a == 1 ? y + y1 : p[a]); } };
     for (int r = C.road; r < C.road + C.nroad; r++) {
         const SceneRoad& R = far_road(F, r); const float* q = F.rpts + R.first * 2; double x = 0, z = 0; for (int i = 0; i < R.n; i++) { x += q[i * 2] / R.n; z += q[i * 2 + 1] / R.n; }
         if (!here(x, z)) continue;
+        if (F.scene && R.kind >= ROAD_TRACK) { school_ground(mb, w, R, q, F.rix[r], anchor); if (!close && lo) for (int i = 0; i < R.n; i++) grow(q[i * 2], q[i * 2 + 1], 0, 3); continue; }
         const bool plain = R.kind >= FAR_RAILROAD; if (!close && lo && !plain) for (int i = 0; i < R.n; i++) grow(q[i * 2], q[i * 2 + 1], 0, 0.3);
         if (plain) (R.kind == FAR_QUAY ? far_quay : R.kind == FAR_DECK ? far_deck : far_street)(mb, rd, R, q, anchor);
         else if (close) far_street_near(mb, *lt, w, R, q, area << 24 | r, anchor);
@@ -10876,6 +10911,19 @@ static void far_yard(MeshBuilder& mb, MeshBuilder* lt, const World& w, int cell,
         if (lo && !close) grow(t.x, t.z, 0, t.size * 0.5);
         far_plant(mb, rd, F, i, anchor, close);
     }
+    if (!F.scene) return;
+    // (another line's: its parking lots, the cars plain from afar; its graves and the walls of its cemeteries, from afar for the free camera alone, and of the plain slabs a share)
+    const bool lean = LEAN; LEAN = !close;
+    for (int i = C.lot; i < C.lot + C.nlot; i++) {
+        const SceneLot& L = F.scene->lots[F.lix[i]]; if (!here(L.x, L.z) || lot_on_track(*F.scene, F.lix[i])) continue;
+        lot_emit(mb, w, L, anchor); if (lo && !close) for (int k = -1; k <= 1; k += 2) { grow(L.x + L.ux * L.hl * k, L.z + L.uz * L.hl * k, 0, 2); grow(L.x - L.uz * L.hw * k, L.z + L.ux * L.hw * k, 0, 2); }
+    }
+    LEAN = lean;
+    for (int i = C.stone; i < C.stone + C.nstone && (close || w.roam); i++) {
+        const SceneStone& st = F.scene->stones[F.six[i]]; if (!here(st.x, st.z)) continue;
+        if (lo && !close) grow(st.x, st.z, 0, 4); if (close || st.type || hash2(F.six[i], 61) < FAR_SLABS) stone_emit(mb, rd, st, F.six[i], anchor);
+    }
+    if (close || w.roam) { const double half = TILE_CELLS * rd.gstep / 2; cemetery_walls(mb, w, line_areas(), w.scene->nareas, anchor, [&](int a, double x, double z) { if (line_area_of(a) != area || m_abs(x - anchor.x) >= half || m_abs(z - anchor.z) >= half || !here(x, z)) return false; if (lo && !close) grow(x, z, 0, 2.5); return true; }); }
 }
 static void far_step(World& w, FarWork& j) {
     const FarRef W = far_ref(j.cell); const FarCity& F = *W.city; const FarCell& C = *W.cell; FarPart& P = w.far[j.cell]; MeshBuilder& mb = j.mb; const RouteData& rd = *w.route; const int k = j.step, v0 = mb.v.n;
@@ -10901,19 +10949,31 @@ static void far_free_all(World& w) { far_drop(); for (int i = 0; i < w.nfar; i++
 static double off_track(const RouteData& rd, double x, double z) {
     double s, lat; route_locate(rd, x, z, s, lat); const V3 p = route_frame(rd, m_clamp(s, 0, route_length(rd))).p; return m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z));
 }
-// a tile that a train has not, being farther from its track than it sees that area (FarCity::off)
+// How much of what the free camera has of the other lines' country a view beside a train is given: none from a window or a cab, all of it from 70 m over the rails up
+static double far_lift(const World& w) { return w.roam ? 1 : m_clamp((w.high - 8) / 62, 0, 1); }
+// how far from its own track a train has an area's tiles (FarCity::off)
+static double far_off(const World& w, const FarCity& F) { const double u = F.scene ? far_lift(w) : w.roam ? 1 : 0; return u >= 1 ? 1e9 : F.off + u * 5000; }
 static bool far_too_far(World& w, int i) {
-    const FarRef r = far_ref(i); if (w.roam || r.city->off > 1e8) return false;
+    const FarRef r = far_ref(i); const double off = far_off(w, *r.city); if (off > 1e8) return false;
     FarPart& p = w.far[i]; if (!p.off) { const double h = TILE_CELLS * w.route->gstep / 2; p.off = (float)m_max(off_track(*w.route, tile_x(w, r.cell->ti) + h, tile_z(w, r.cell->tj) + h), 1.0); }
-    return p.off > r.city->off;
+    return p.off > off;
 }
 static double far_away(const World& w, int i, V3 here) { const FarCell& C = *far_ref(i).cell; const double h = TILE_CELLS * w.route->gstep / 2, x = tile_x(w, C.ti) + h - here.x, z = tile_z(w, C.tj) + h - here.z; return m_sqrt(x * x + z * z); }
 // how far from the train its tiles are wanted, and the ground under them (over: how much farther off than that the train may be)
 // (over: so much farther before it is let go. The free camera has it wherever that is, as far off as there is ground under it. A view high over a train has it from farther along the line: 150 m for every metre over 8.)
 static double far_reach(const World& w, const FarCity& F, V3 here, double over) {
-    const Quality& Q = quality(); if (w.roam) return m_min(2.2 * Q.farCity, Q.farRadius - 400) + over;
-    const V3 f = route_frame(*w.route, F.seen).p; const double x = f.x - here.x, z = f.z - here.z, r = F.about + m_clamp((w.high - 8) * 150, 0.0, 3500.0) + over; return x * x + z * z < r * r ? Q.farCity : -1e9;
+    const Quality& Q = quality(); const double all = m_min(2.2 * Q.farCity, Q.farRadius - 400), u = F.scene ? far_lift(w) : w.roam; if (u >= 1) return all + over;
+    if (F.about < 0) return -1e9;                               // (nothing of it is seen from the line)
+    const V3 f = route_frame(*w.route, F.seen).p; const double x = f.x - here.x, z = f.z - here.z, r = F.about + m_clamp((w.high - 8) * 150, 0.0, 3500.0) + u * 20000 + over; return x * x + z * z < r * r ? Q.farCity + (all - Q.farCity) * u : -1e9;
 }
+// The same for the tiles of ground: how far about the train (or the free camera) each area's are wanted, how far off they are let go, and how far from the track they may lie
+struct FarWant { double want[NFAR_CITY], hold[NFAR_CITY], off[NFAR_CITY], all; };
+static FarWant far_wants(const World& w, V3 here) {
+    const Quality& Q = quality(); FarWant f; f.all = w.roam ? m_min(2.2 * Q.farCity, Q.farRadius - 400) : -1e9;
+    for (int k = 0; k < NFAR_CITY; k++) { const FarCity* F = FAR_CITY[k]; f.want[k] = F ? far_reach(w, *F, here, 0) : -1e9; f.hold[k] = F ? m_min(far_reach(w, *F, here, 200), Q.farRadius) : -1e9; f.off[k] = F ? far_off(w, *F) : 0; }
+    return f;
+}
+static double far_tile(const FarWant& f, const double* reach, const Tile& t) { double r = t.bare ? f.all : -1e9; for (int k = 0; k < NFAR_CITY; k++) if ((t.areas >> k & 1) && t.off <= f.off[k]) r = m_max(r, reach[k]); return r; }
 static void tile_measure(const World& w, Tile& t, int ti, int tj);
 const int FAR_AT_ONCE = 4, FAR_BLDS = 120;         // steps of it a frame, in a run: they are small, 30 buildings each; and in a train's run none begun when so many buildings have been made in that frame
 // What of it is wanted about the train, the nearest first: a step of one tile a frame in a run (idle: the frame has built nothing else), a whole tile at a call for `piece`, all of it with maxBuilds 0. The tiles of it still to come.
@@ -10924,7 +10984,7 @@ static int far_build(World& w, V3 here, int maxBuilds, bool piece, bool idle) {
     for (int i = 0; i < w.nfar; i++) if (far_away(w, i, here) > hold[of(i)] || far_too_far(w, i)) { if (w.far[i].loaded) far_free(w.far[i]); if (FARW.on && FARW.cell == i) far_drop(); }
     for (;;) {
         int at = -1; double best = 1e30; want = 0;
-        for (int i = 0; i < w.nfar; i++) if (!w.far[i].loaded) { const double d = far_away(w, i, here); if (d > reach[of(i)] || far_too_far(w, i)) continue; want++; if (d < best) { best = d; at = i; } }
+        for (int i = 0; i < w.nfar; i++) if (!w.far[i].loaded && !far_bare(*far_ref(i).cell)) { const double d = far_away(w, i, here); if (d > reach[of(i)] || far_too_far(w, i)) continue; want++; if (d < best) { best = d; at = i; } }
         if (at < 0 && !FARW.on) return 0;
         if (maxBuilds < 0 || !idle) return want;                 // (they are only counted; or the frame has had its work)
         if (!FARW.on) { FARW.cell = at; FARW.step = 0; FARW.on = true; }
@@ -11252,8 +11312,7 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
     if (maxBuilds && !piece && !builds) road_memo_ahead(w, w.dir > 0 ? (int)(-m_floor(-(s + fore) / SECTION_LEN)) : (int)m_floor((s - back) / SECTION_LEN) - 1);
     // distant ground: tiles within reach of the track and within sight of the train
     const V3 here = w.roam ? w.roamAt : route_frame(*w.route, s).p;
-    double size = TILE_CELLS * w.route->gstep; double farWant[2 << NFAR_CITY], farHold[2 << NFAR_CITY]; farWant[0] = farHold[0] = -1e9;      // (by the areas that have a tile: as far as any of them asks for it. One bit more than there are areas: the last area's where only the free camera has it)
-    for (int k = 0; k <= NFAR_CITY; k++) { const FarCity* F = k < NFAR_CITY ? FAR_CITY[k] : w.roam ? FAR_CITY[FAR_OTHER] : nullptr; const double a = F ? far_reach(w, *F, here, 0) : -1e9, h = m_min(F ? far_reach(w, *F, here, 200) : -1e9, Q.farRadius); for (int m = 0; m < 1 << k; m++) { farWant[m | 1 << k] = m_max(farWant[m], a); farHold[m | 1 << k] = m_max(farHold[m], h); } }
+    const double size = TILE_CELLS * w.route->gstep; const FarWant far = far_wants(w, here);
     const bool busy = !w.roam && maxBuilds && builds;         // (in a run, a frame that has built a section builds no tile as well: 0.2.94. For the free camera it does, and the nearest tile first)
     builds = 0; const bool choose = w.roam && maxBuilds && !piece; int ci = -1, cj = 0; double cd = 1e30;
     for (int tj = 0; tj < w.ntz; tj++)
@@ -11261,11 +11320,10 @@ static void world_build(World& w, double s, int maxBuilds, bool piece, int left[
             Tile& t = w.tiles[tj * w.ntx + ti];
             double cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2;
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
-            if (t.loaded && d > (t.reach >= 3 ? farHold[t.reach - 2] : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
-            if (t.loaded || d > Q.farRadius) continue;
-            if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 2])) continue;
+            if (t.loaded && d > (t.reach == 2 ? far_tile(far, far.hold, t) : Q.farRadius) + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
+            if (t.loaded || d > Q.farRadius || (t.reach == 2 && d > far_tile(far, far.want, t))) continue;
             if (busy || (maxBuilds && builds >= maxBuilds)) { left[1]++; continue; }
-            if (!t.reach) { tile_measure(w, t, ti, tj); if (t.reach == 2 || (t.reach >= 3 && d > farWant[t.reach - 2])) continue; }
+            if (!t.reach) { tile_measure(w, t, ti, tj); if (t.reach == 2 && d > far_tile(far, far.want, t)) continue; }
             if (choose) { left[1]++; if (d < cd) { cd = d; ci = ti; cj = tj; } continue; }
             WORLD_DID[0] = -1; WORLD_DID[1] = ti; WORLD_DID[2] = tj; build_tile(w, ti, tj); builds++;
         }
@@ -11280,26 +11338,25 @@ bool world_update_piece(World& w, double s, bool count, int left[2]) { world_bui
 static void tile_measure(const World& w, Tile& t, int ti, int tj) {
     const double size = TILE_CELLS * w.route->gstep, cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2, reach = quality().farReach; double ts, lat; route_locate(*w.route, cx, cz, ts, lat); const V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
     const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-    int fc = far_city_at(ti, tj); if ((fc >> FAR_OTHER & 1) && dt > FAR_CITY[FAR_OTHER]->off) fc ^= 3 << FAR_OTHER;
     const double bx = m_clamp(cx, BANK_BOX[0], BANK_BOX[2]), bz = m_clamp(cz, BANK_BOX[1], BANK_BOX[3]);      // (the C&NW's bank stands on its ground wherever the free camera comes to it, however far from the line in use it runs: cnw_bank.h)
-    t.bare = !fc && dt > reach + size * 0.71 && m_abs(cx - bx) + m_abs(cz - bz) + bank_off(bx, bz) < size; if (t.bare) fc = 2 << FAR_OTHER;
-    t.reach = (signed char)(dt <= reach + size * 0.71 ? 1 : 2 + fc); t.near = dt < size * 0.71 + 60;      // (3 and on: the ground of the city beyond the line's reach)
+    t.reach = dt <= reach + size * 0.71 ? 1 : 2; t.areas = t.reach == 1 ? 0 : (unsigned char)far_city_at(ti, tj); t.off = (float)dt; t.near = dt < size * 0.71 + 60;
+    t.bare = t.reach == 2 && !t.areas && m_abs(cx - bx) + m_abs(cz - bz) + bank_off(bx, bz) < size;
 }
 // ---- what the land out to the lake is lent (shore_land.h) ----
-bool world_tile_there(World& w, int ti, int tj) { if (ti < 0 || tj < 0 || ti >= w.ntx || tj >= w.ntz) return false; Tile& t = w.tiles[tj * w.ntx + ti]; if (!t.reach) tile_measure(w, t, ti, tj); return t.reach == 1 || (t.reach >= 3 && !t.bare); }
+bool world_tile_there(World& w, int ti, int tj) { if (ti < 0 || tj < 0 || ti >= w.ntx || tj >= w.ntz) return false; Tile& t = w.tiles[tj * w.ntx + ti]; if (!t.reach) tile_measure(w, t, ti, tj); return t.reach == 1 || t.areas; }
 bool world_corner_drawn(const RouteData& rd, int gi, int gj, V3& p) { bool lake; p = wide_node(rd, gi, gj, &lake); return !lake; }
 Col world_land_colour(const RouteData& rd, double x, double z, double steep, double over) {
     // (the great plain's, a little lighter and darker in turn every few hundred metres, and browner where it falls steeply away, as the ground near the line is)
     auto tone = [&](double size, int seed) { const double fx = x / size, fz = z / size; const int i = (int)m_floor(fx), j = (int)m_floor(fz); auto e = [](double t) { return t * t * (3 - 2 * t); }; const double u = e(fx - i), v = e(fz - j); return (hash2(i + seed, j) * (1 - u) + hash2(i + 1 + seed, j) * u) * (1 - v) + (hash2(i + seed, j + 1) * (1 - u) + hash2(i + 1 + seed, j + 1) * u) * v; };
     const double g = 0.94 + 0.08 * tone(700, 11) + 0.05 * tone(260, 57); const Col plain = SE.snow ? rgb(0.84, 0.86, 0.90) : fields_far(), far = blend(SE.snow ? plain : rgb(plain.r / 255.0 * g, plain.g / 255.0 * g, plain.b / 255.0 * g), grass(0.4, 0.5, 1, 0), 0.55 * steep);
-    // (from where the farthest corner of a tile lies: of this line's own, or from another line of the main line's, whose ground is laid there as well)
-    const RouteData& M = route_howard_dempster; double s, lat, l; auto off = [&](const RouteData& r) { double q; route_locate(r, x, z, q, lat); if (&r == &rd) s = q; const V3 p = route_frame(r, m_clamp(q, 0, route_length(r))).p; return m_sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z)); };
-    l = &rd != &M ? off(rd) : 1e9; const double m = off(M); l = m_min(l, m);
+    // (from where the farthest corner of a tile lies: of any line's, for the ground of each is laid there whichever is in use)
+    const RouteData& M = route_howard_dempster; double s, lat, q; route_locate(M, x, z, s, lat); double l = 1e9, m = 0; for (int i = 0; i < LINE_COUNT; i++) { const double d = line_near(i, x, z, q); if (i == LINE_MAIN) m = d; l = m_min(l, d); }
+    if (&rd != &M) { double lat2; route_locate(rd, x, z, s, lat2); }
     // (towards its last edge, west of the line and past Milwaukee, the plain's own colour: `past` of tools/shore_land.py)
     auto hypot = [](double a, double b) { a = m_max(a, 0); b = m_max(b, 0); return m_sqrt(a * a + b * b); }; const bool north = z < route_frame(M, route_length(M)).p.z;
     double past = lat < 0 || north ? hypot(m - SHORE_ENDS[2], z - SHORE_ENDS[3]) : 0; if (north) past = m_min(past, hypot(SHORE_ENDS[0] - x, SHORE_ENDS[1] - z));
     const double t = m_clamp(past / (0.85 * SHORE_ENDS[4]), 0, 1); auto last = [&](Col c) { return t > 0 ? blend(c, plain, t * t * (3 - 2 * t)) : c; };
-    const double d = m_clamp((l - (quality().farReach + TILE_CELLS * rd.gstep * 1.42)) / 1100, 0, 1); if (d >= 1) return last(far);
+    const double d = m_clamp((l - own_ground()) / 1100, 0, 1); if (d >= 1) return last(far);
     const int gi = (int)m_floor((x - rd.gx0) / rd.gstep + 0.5), gj = (int)m_floor((z - rd.gz0) / rd.gstep + 0.5); const Col near = ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
     double sw; return last(blend(!SE.snow && shore1950_zone(x, z, &sw) >= 2 ? blend(near, beach_sand(hash2(gi, gj), over), sw) : near, far, d * d * (3 - 2 * d)));      // (the beach at Foster Avenue has its own sand, as in the wide ground)
 }
