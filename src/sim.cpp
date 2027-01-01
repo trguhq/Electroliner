@@ -1328,7 +1328,7 @@ static void build_stations(const World& w) {
     };
     // The Evanston and Ravenswood lines' station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
     // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
-    elevated(); g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX); wayside(w);
+    elevated(); g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX); wayside(w); g->stationOwn = mb.io.n;
     for (whose = 0; whose < OTHER_RAIL.lines; whose++) {         // and every other line's: where its sections are laid as on that line itself, so are its stations
         const OtherLine& O = OTHER_RAIL.of[whose]; rd.r = O.rd; from = O.sc;
         listed = false; upto = O.own; elevated(); g->nev += ev_stations_build(w, mb, lights, anchor, g->ev + g->nev, EV_MAX - g->nev, whose, after, upto);
@@ -3383,9 +3383,9 @@ static bool in_view(const View& v, V3 lo, V3 hi) {
     for (int k = 0; k < 6; k++) if (out[k] == 8) return false;
     return true;
 }
-// A mesh cut into parts by place (mesh_parts): those parts drawn that can be in the picture and lie within `reach` of the eye,
+// A mesh cut into parts by place (mesh_parts): those parts drawn that can be in the picture and lie within `reach` of the eye (from the corner `first` on within `then`),
 // parts that follow one another as one run. The mesh stands at o, unturned.
-static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& parts, bool blend, int flags, double reach) {
+static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& parts, bool blend, int flags, double reach, double then = 0, int first = 1 << 30) {
     const Placement p = {o, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; const V3 e = v.eye - o;
     int run0 = -1, run1 = 0;
     for (int i = 0; i <= parts.n; i++) {
@@ -3393,7 +3393,7 @@ static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& 
         if (i < parts.n) {
             const MeshPart& q = parts[i]; const V3 lo = V3{q.lo[0], q.lo[1], q.lo[2]} - V3{0.5, 0.5, 0.5}, hi = V3{q.hi[0], q.hi[1], q.hi[2]} + V3{0.5, 0.5, 0.5};
             const V3 away = {m_max(m_max(lo.x - e.x, e.x - hi.x), 0.0), m_max(m_max(lo.y - e.y, e.y - hi.y), 0.0), m_max(m_max(lo.z - e.z, e.z - hi.z), 0.0)};
-            show = dot(away, away) < reach * reach && in_view(v, lo + o, hi + o);
+            const double far = q.first < first ? reach : then; show = dot(away, away) < far * far && in_view(v, lo + o, hi + o);
             if (show) { if (run0 < 0) run0 = q.first; run1 = q.first + q.count; continue; }
         }
         if (run0 >= 0) draw_run(v, m, p, blend, flags, run0, run1 - run0);
@@ -4133,7 +4133,7 @@ void sim_draw(int w, int h) {
         run0 = -1; if (r && !out) draw(v, r->near, Placement{r->anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
     SIM_DRAW_PART = 3;
-    draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear);       // the stations the eye can see (world.h)
+    draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, Q.stationNear, m_min(Q.stationNear, Q.farRadius), g->stationOwn);       // the stations the eye can see (world.h); another line's no farther off than the ground about the eye is laid
     const double EV_NEAR = Q.evNear;      // the Evanston line's station buildings: whole, with their rooms seen through the glass, within this (1200 m at Ultra)
     for (int i = 0; i < g->nev; i++) {
         const EvBuilt& e = g->ev[i]; const double d = length(V3{e.at.x - eye.x, 0, e.at.z - eye.z});

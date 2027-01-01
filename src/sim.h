@@ -141,7 +141,7 @@ struct Sim {
     Cnw cnw;                        // the Chicago & North Western's freight trains on its own tracks (src/cnw.h)
     struct CnwGate { signed char n; short course[3]; float arc[3]; } cnwGate[MAX_CROSSINGS];      // where the C&NW's track runs through a crossing of ours beside our tracks (n -1: not yet looked for)
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
-    Vec<MeshPart> stationParts, stationLightParts;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h; quality.h, stationNear)
+    Vec<MeshPart> stationParts, stationLightParts; int stationOwn;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h; quality.h, stationNear); the first stationOwn corners are of the line in use's own
     Mesh sky, sigMast, sigArm, sigLamp, sigPlain, wigMast, wigBanner, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
     EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5

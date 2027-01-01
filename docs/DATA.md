@@ -3180,9 +3180,9 @@ is built twice.
   4000-series came about 1957 (chicago-l.org). The model's CTA trains are 4000s here as on the main line: a stand-in.
   Under the wire each car's trailing trolley pole is up.
 - The North Shore's own timetable trains run on this line as on the main line from Roosevelt Road to Howard
-  (`src/gen/timetable_evanston.cpp`, `tools/build_timetable.py` with LINE=evanston), where the line leaves theirs: there
-  every run ends for now. Their Shore Line trains on through Evanston (calling at Church Street, Foster, Noyes and
-  Central) come with the Shore Line north of Linden, so that they have their own way on past the CTA's terminal.
+  (`src/gen/timetable_evanston.cpp`, `tools/build_timetable.py` with LINE=evanston). (Their Shore Line trains run on
+  through Evanston since 0.2.46, and both lines' trains on every line since 0.3.57: one timetable, "Every line's railway,
+  from every line", below.)
 - Not yet done: the stations' own buildings, the landmarks, the Shore Line beyond Linden.
 
 ## The Evanston line's stations (0.2.46)
@@ -3302,22 +3302,18 @@ today's on it, and the inspection shop stands there (from the record); nothing l
 
 **What each line sees of the others' country**, its houses, streets, trees and waters: "Everything that stands on it, from every line", below. `OTHERCITY=0` (tools/shot.cpp) leaves it out, to compare.
 
-**What each line sees of the other's railway.** The owner, 31 December 2026: "the l track ends mid air heading toward riverside park ... it picks up again after the deagan building". The main and the Evanston line had of the Ravenswood what lay within 1,500 m of them, as side tracks, and the Ravenswood 2 km of the main line past the
-junction. When a line is chosen the other one's railway is now laid out of its own route (`other_railway`, `src/line.cpp`; `OTHER_RAIL`): every track of it, a point every 7.62 m, wherever the list of side tracks has none within 0.7 m; each length runs from the list's own end to the list's next one and is drawn over to them within 150 m. With it come
-its yard and those side tracks of the world's list that are too far off for the line driven (`beside_other`: a length at a time, from the last point the line has of a track). From the main and the Evanston line that is the Ravenswood to its end, from the Ravenswood the main line to 2.5 km beyond Howard Street and the Evanston line's beginning. No table is added.
-- It is a list apart from the side tracks', so nothing about the line driven reads it. `src/world.cpp` draws it by squares of 200 m: all of it plainly, in one mesh (deck, girders' sides, the columns of the bents; on the ground a bed, its bank or its walls, one brown band for the track); and a square within 300 m of the free camera as every side
-track is drawn, by the same routine (`rails_near`: `build_branches` with the list put aside for this one), a share of it a frame, so that none is held up for longer than 15 ms on the machine it was tried on. A train has it no farther from its track than the city about it.
-- The stations come out of the builders of the line's own (`build_stations`, `ev_stations_build`), on the ground as it lies there; a railway yard's ground has the colour that line's scene gives it.
-- The six level crossings are paved over its tracks, and their gates go down for its trains (`sim_other_crossing`; in `Sim::crossings` after the line's own). The free camera's street traffic waits at their arms and rides over them at their height.
+**What each line sees of the others' railways**: "Every line's railway, from every line", below. What was laid for this line's on 31 December 2026 (the owner: "the l track ends mid air heading toward riverside park ... it picks up again after the deagan building") and still holds for it:
+- Where another line has no sections of its own there (`OtherLine::own`, `src/line.h`), its track is laid out of its route as one list of points apart from the side tracks': one every 7.62 m, wherever the list of side tracks has none within 0.7 m; each length runs from the list's own end to the list's next one and is drawn over to them within 150 m
+(`other_tracks`, `src/line.cpp`). With it come its yard and those side tracks of the world's list that are too far off for the line driven (`beside_other`: a length at a time, from the last point the line has of a track). Nothing about the line driven reads that list, and no table is added.
+- It is drawn by squares of 200 m: all of it plainly, in one mesh (deck, girders' sides, the columns of the bents; on the ground a bed, its bank or its walls, one brown band for the track); and a square within 300 m of the free camera as every side track is drawn, by the same routine (`rails_near`: `build_branches` with the list put aside for this one),
+a share of it a frame, so that none is held up for longer than 15 ms on the machine it was tried on. A train has it no farther from its track than the city about it. Its yard's tracks at Kimball lie on the ground as it is there.
 - The old side tracks along the Ravenswood were laid with heights worked out for them alone, up to 2.3 m lower than the line's by Paulina: `tools/branch_on_line.py` puts those 582 points of `src/gen/branches.cpp` onto the line's own tracks and leaves out five crossovers of our own day (**run it after `build_branches.py`**; run again it changes nothing).
-- `test ends` (and the quick test, on every line) holds every end of a track on its steel in Chicago and Evanston against every other track: none ends in mid air but the known ones, by name (the old lines west and south of the Loop, which the tables have only so far; the ends of terminals).
-- To look: `SPOTW_FREE=1` with `SPOTW` takes a picture by the free camera itself; `OTHERTRACKS=0` leaves the railway out (`tools/shot.cpp`).
 
 **The trains the computer runs.** Their two courses named "Ravenswood" (`src/gen/cta_paths.cpp`, by the Outer and by the Inner Loop) end at the edge of the old side track by Paulina. On every line they are carried on over its two tracks to Kimball when the line is chosen (`join_courses`, `src/line.cpp`), as those are drawn there, with its eleven
 stations: no table is added. They have 4 cars in the rush hours and 2 otherwise, as the record has it [ASSUMED there], on every line (until 0.3.49 six on the other two); every train calls everywhere, though by day A and B trains passed some stations. At Kimball a train that has come in is taken off and the next begins.
 
-**The other trains** go on by the main line where this one turns off it (`line_parted`, `src/line.h`): the North Shore's by the main line's own timetable, track and speed restrictions, so that one sees them run straight on at Clark junction; the North-South and Evanston trains as ever. Where the player's train crosses their tracks
-at the junction they stop for it (`survey_player`, `src/cta.cpp`; `cta_ahead` for the North Shore's). The junction itself has no signals for the player.
+**The other trains** go on by the main line where this one turns off it, each North Shore train on its own line's track and by its speed restrictions ("Every line's railway, from every line", below). Where the player's train crosses their tracks at the junction they stop for it (`survey_player`, `src/cta.cpp`; `cta_ahead` for the North
+Shore's). The junction itself has no signals for the player.
 
 **One change on the Evanston line too**: the gates of a line's own crossings come down for the CTA's trains the computer runs (`own_trains`, `src/sim.cpp`); they had stayed up for them.
 
@@ -3329,7 +3325,7 @@ The player's train goes round the Outer Loop at every hour; the Inner Loop of la
 and three of this one's.
 
 **What it costs.** In the program 2.8 MB of tables, as they lie in memory: the scene 2.35 MB, the route 0.20, the city beyond its strip 0.18, the side tracks 0.05, which houses are seen from the other line 0.008. A frame from the cab holds 2.8 million triangles by Belmont, 1.9 by Southport, 1.5 at Montrose, 0.8 at Kimball (the main line's 2.5 to 4.2).
-The other line's railway: 4 to 11 ms and 62 to 274 KB when a line is chosen, 3 to 4 MB of meshes; a train on the main line has 0.5 % more triangles for it at Belmont, 0.1 % by Addison Street and none from Wilson Avenue on; one on the Ravenswood 0.4 to 1.4 %.
+The other lines' railways: 3 to 4 MB of meshes; a train on the main line has 0.5 % more triangles for the Ravenswood's at Belmont, 0.1 % by Addison Street and none from Wilson Avenue on; one on the Ravenswood 0.4 to 1.4 % for the main line's.
 
 **The cars are a stand-in.** The line ran wooden cars in 1950 (the record, `services.cars`). The owner, 31 December 2026: "4000s first, wood later". Which car a train is made of is said in one place, `cta_car_type` in `src/cta.cpp`.
 
@@ -9180,7 +9176,7 @@ ASSUMED, all of it: no rule of Tower 18, 12 or 8 or of Clark junction for the or
 **Changed besides.**
 - A run that begins or ends at Howard Street (the Shore Line's trains on the main line, the Skokie Valley's on
   the Evanston line) stands there 20 s before its time and 20 s after, not 100 s and 45 s: every CTA train on that
-  track now waits behind it.
+  track now waits behind it. (Since 0.3.57 every run goes on along its own line, and none ends there.)
 - `tools/shot.cpp`, `TRAINS=from,to[,v]`: both families run without drawing between two hours (`SPOTS_DOY=155` a
   Sunday, `LINE=1` the Evanston line, `BLIND=1` neither seeing the other, as before). It prints the nearest any CTA
   car came to any North Shore car and each time under 2.7 m, the holds on each side and the longest, any train
@@ -16498,10 +16494,33 @@ was nothing beyond Howard Street to the west: no Skokie, no Channel, no farm.
 - **Costs**, triangles in the frame at the highest quality before and after: from the cab at Howard Street northbound 2.28 and 2.31 million, southbound 3.37 and 3.37, Oakton 1.25 and 1.25, Dempster 1.09 and 1.11: 0 to 2 in a hundred, at the lowest quality 0 to 1.5, and 1.5 MB more held. The free camera 60 m over Howard 2.31 and 2.84 million, over Davis Street
   3.52 and 3.87, over Linden Avenue 3.13 and 3.69, with 25 to 45 MB more held of 300 to 360. A train's slowest frames are its own sections', as before; no part of a tile takes longer than 7.7 ms to make (the Ravenswood's took up to 12.5).
 - **Checked**: `build/test one`: of the houses, streets and trees of each line's scene, out to 11.5 km, all but one in two hundred (streets, which the scenes cut in different lengths: one in fifty) stand in each other line's world, and none in two scenes at one place. `build/test beyond`: the free camera at 480 m/s from Skokie to Evanston finds every tile within
-  2.5 km ahead there in time; traffic in Evanston from the main line, in Skokie from Evanston's. Looked at from 20 to 300 m up, by day and by night, from each of the three lines: pictures from one place are the same but for the railways.
+  2.5 km ahead there in time; traffic in Evanston from the main line, in Skokie from Evanston's. Looked at from 20 to 300 m up, by day and by night, from each of the three lines: pictures from one place are the same but for the railways (and those now too: the next chapter).
 - **Left**: along the seam by Calvary and South Boulevard some 40 houses and garages, and nine flats by Main Street, are in one scene and not in the other (each line shows its own scene's); seven streets by Irving Park Road, 650 m north of the Ravenswood's track, have a gap of 50 to 120 m from that line; south of Howard Street there is no land table, so the Channel has
   no water between z 1,575 and the Ravenswood's ground, and the plain begins there with an edge; the crops standing in rows are drawn beside the line in use only. And the line in use has its own houses only some 3 km along its track from the place nearest to the free camera, as ever. Evanston's Main Street (z -1,585) is in no scene, though the map's extract has it (`build/evanston/tiles/roads_1_1.json`): on its own line too the streets end on both sides of it.
 - **ASSUMED**: nothing new.
+
+### Every line's railway, from every line (0.3.57)
+The owner: "the different lines should share all the terrain together not multiple copies" ... "i mean everything about it should be shared right?" There was room for one other line's railway: the main line and the Evanston line had the Ravenswood's, the Ravenswood the main line's to 2.5 km past Howard Street. The Evanston line's was there from the other
+two for 1.5 km, as side tracks without third rail, wire, signals or stations, and its trains vanished; from the Evanston line the main line's ended in the same way.
+- **One list of other lines** (`OtherRailway::of`, `src/line.h`; `other_lines`, `src/line.cpp`), every line but the one in use, none named; and one list of all their tracks (200 to 440 KB, 20 to 30 ms when a line is chosen; no table is added). From the main line and the Ravenswood the Evanston line is there to the end of its data, 2.7 km past Linden
+Avenue; the main line as far as it lies within 12.6 km of the line in use, which is what the free camera can see (`RAILS_SEEN`): to 50.4 km from the Evanston line, to 39.0 km from the Ravenswood.
+- **The same routines lay it.** From the first section on in which a line's tracks run clear of every other's (`OtherLine::own`: 27,000 m, just past Howard Street, for both) a part of it is a section of that line's own, and near the eye (300 m) it is laid by what lays the line in use (`lay_line`, `lay_bridges`, `build_terrain`, `build_branches`; `own_section`,
+`src/world.cpp`): tracks, third rail or wire on its poles and bridges, signals, speed boards, walls, bridges, side tracks. They are asked about that line while a `LineAs` stands (`src/line.h`); what they need worked out beforehand is kept for every line (`LX`, `other_works_init`). Far off it is drawn plainly, a brown band on its bed with its walls, girders and poles.
+Short of `own`, and for all of the Ravenswood, it is done as before ("The Ravenswood line", above). Howard Street's junction, everything south of it and the line in use are as they were.
+- **The ground gives way to it.** Its tracks lie at their own heights on the ground of the line in use: bank and walls go down to that ground, and where it stands more than 0.20 m over a track's bed, or up into a bridge's girders, it is cut down (`RAIL_DUG`, as to other railroads' tracks): in every line's tiles, and in what `world_ground` says of the shared table's land.
+- **Stations and level crossings** as the line itself has them, by the same builders; a station that two lines have stands once (`other_station`). Another line's are drawn within 7 km of the eye, as far as there is ground about it. The gates of its crossings (9 on the Evanston line, up to 17 on the main line) go down for every train on them, and the free camera's street traffic waits there.
+- **One set of trains.** The North Shore's timetable is one for all lines (`one_timetable`): the main line's, in which the 63 runs that ended or began at Howard Street are the Shore Line's own from the Evanston line's timetable. Each train has the line it runs on (`NslTrain::way`): its distances, track, wire and speed restrictions. The CTA's trains are marked against the
+tracks of every line (`Marks`, `src/cta.cpp`). So by the clock the same trains stand at the same places whichever line is driven (at 8:10 on a weekday 81 of them; to a few metres from the Ravenswood). `TRAINSAT=hour` (`tools/shot.cpp`) lists them.
+- **Where two lines meet** (Howard Street) a North Shore train waits for one of the other line that is there first, and for the player's (`lines_meet`, `junction_room`, `src/nsl.cpp`): No. 706 at 8:10, 44 s. And two standstills are cured: a CTA train already on its way over a crossing gives way to none that is only coming (`OVER`), and at Clark Junction a Ravenswood
+train waits clear of the North-South tracks (at 25,503 m of its course; it stood 99 m farther on, among them). In the program before, run from 5 a.m. on a weekday on the Ravenswood line, nothing by Clark Junction moved after 3:40 p.m.
+- **Checked:** `build/test railways`: each line's own tracks are in the others' worlds within 0.12 m in plan and 3 mm in height of where they are in its own; no loose end, no ground over the ties; trains come to Linden Avenue and leave it; no gate is up under a train. `build/test ends` looks as far as Wilmette now. Weekdays, a Saturday and a Sunday run without drawing: no train stood
+for four minutes, no CTA car nearer than 2.7 m to one of the North Shore's. Looked at from 12 to 300 m up, by day and by night, from Howard Street to Linden and to Dempster Street, from each line beside the line's own view.
+- **Costs,** with the country's (above), triangles in the frame at the highest quality before and after: from the cab at Howard Street northbound 2.28 and 2.33 million (368 and 396 draws), southbound 3.26 and 3.23, Oakton 1.24 and 1.23, the Evanston line by Howard 2.80 and 2.86, Davis Street 2.01 and 2.01, the Ravenswood at Clark Junction 2.89 and 2.94, Kimball 2.78 and 2.79; 3 to 8 MB
+more held of 240 to 370. The free camera 60 m over Howard 2.32 and 2.94 (the country's 0.5 of it), over Davis Street from the main line 3.52 and 3.87, 32 to 53 MB more held. The longest step of a train's run past Howard as before (5 ms here), of a flight from there to Davis Street 12 ms (5 over the bare land).
+- **Left.** The land beside another line's track is the net's, a height every 25 m, not the closer rows that a line has beside its own: about Evanston's embankment it is a metre off in the mean and up to 5 m, so some of its walls look lower from the other lines and some streets pass up to 2 m higher under its bridges; Chicago Avenue beside it, z -600 to -1,350, has half its roadway under
+that slope from the main line, as before. The heights of that line at the net's own corners would not cure it (tried: the same error); smaller squares along the track would. The free camera stays within 6 km of the line in use, so from the Ravenswood it comes as far as Howard Street, whose switch tower is not there from that line. The Shore Line's trains leave the world where that line's
+data ends, short of Kenilworth. Two North Shore trains that the timetable has on one track at one minute run through each other for some seconds, as before (Nos. 200 and 700 at 7:12 a.m., 205 and 719 at 4:33 p.m.).
+- **ASSUMED:** which train goes first at Howard Street (the one that is there first).
 
 ## Chase Yard, Milwaukee: the railroad by the river, its yard and its engine terminal (1 January 2027)
 

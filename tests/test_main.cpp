@@ -1172,7 +1172,7 @@ static void check_planted(int line) {
 //   Its trains: the same ones at the same places by the clock from the main line as from the Evanston line; the Evanston's run to Linden Avenue and from there, and the North Shore's on past Howard Street on both lines.
 //   Its level crossings: their gates are down whenever a train is on one, and up between trains.
 static void test_other_lines() {
-    const int STEP = 20, MOST = 9000; struct Ref { V3 p; double s; }; static Ref ref[LINE_COUNT][MOST]; int nref[LINE_COUNT] = {}; const int OWN[LINE_COUNT] = {524288, 1048576, 0}, ALONE = 256, OFF = 1 | 8192;
+    const int STEP = 20, MOST = 9000; struct Ref { V3 p; double s; }; static Ref ref[LINE_COUNT][MOST]; int nref[LINE_COUNT] = {}; const int OWN[LINE_COUNT] = {524288, 1048576, 0}, ALONE = 256;
     for (int id = 0; id < LINE_COUNT; id++) {                          // each line's own tracks past where they run clear of the others', in its own world
         line_use(id); const RouteData& rd = line_route(); CHECK(&line_route_of(id) == &rd, "line %d: its own route", id);
         for (double q = ROUTE_HOWARD + 300; id != LINE_RAVENSWOOD && q < route_length(rd) - 1 && q < ROUTE_HOWARD + 20000; q += STEP) { const Frame f = route_frame(rd, q); for (int t = 0; t <= ROUTE_TRACKS; t++) { const double l = t ? route_track(rd, q, t - 1) : 0; if (l < TRACK_ABSENT && nref[id] < MOST) ref[id][nref[id]++] = {f.p + f.r * l, q}; } }
@@ -1191,7 +1191,7 @@ static void test_other_lines() {
         }
         for (int j = 0; j < O.n; j++) {
             const SceneRail& a = O.rails[j]; const bool own = a.kind & (OWN[0] | OWN[1]), on = a.next == j + 1, before = j && O.rails[j - 1].next == j;
-            if (!(a.kind & (OFF | 4096)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.12) { under++; CHECK(false, "line %d: the ground lies %.2f m over the bed of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.45, own ? "track" : "side track", a.x, a.z); }
+            if (!(a.kind & (8192 | 4096 | 33554432)) && (own || ((a.kind >> 3) & 15) == 15) && world_ground(rd, a.x, a.z) > a.y - 0.17) { under++; CHECK(false, "line %d: the ground lies %.2f m over the ties of another line's %s at (%.0f, %.0f)", line, world_ground(rd, a.x, a.z) - a.y + 0.17, own ? "track" : "side track", a.x, a.z); }      // (the ties' tops lie 0.17 m under the rails'; not in tunnel or an open cut, nor on a bridge of the C&NW's bank)
             if (!own) continue;
             if (on == before || (a.kind & ALONE)) continue;
             ends++; double best = 1e9; const V3 p = {a.x, a.y, a.z};

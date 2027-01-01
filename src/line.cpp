@@ -581,10 +581,13 @@ static void other_lines() {
         if (L && L->course) join_courses(*L, *o.rd);
         el_free(LAID); LAID = nullptr; other_sections(k);
     }
-    // Where the land stands over a track's bed it lies in a cutting (src/world.cpp, RAIL_DUG): the line in use's ground is not cut down to the other lines' tracks as their own is. Not on a bridge, nor in a yard whose tracks lie on the
-    // ground as it is (none of whose height is given)
+    // Where the land stands over a track's bed it lies in a cutting (src/world.cpp, RAIL_DUG), and where it stands up into a bridge's girders it is taken down under them: the line in use's ground is not cut down to the other lines' tracks
+    // as their own is. Not for a track on the C&NW's bank or its bridges, which is ground of its own (cnw_bank.h), nor in a yard whose tracks lie on the ground as it is (none of whose height is given)
     const double BED = 0.45, OVER = 0.20;      // (m: as high over the bed the land may lie, and the ties still stand out of it)
-    for (int i = 0; i < ORAIL.n; i++) { SceneRail& p = ORAIL[i]; if (!(p.kind & (RK_STEEL | 8192)) && (!(p.kind & RK_YARD) || (p.kind & RK_FULL)) && grid_height(line_route(), p.x, p.z) > p.y - BED + OVER) p.kind |= RK_DUG; }
+    for (int i = 0; i < ORAIL.n; i++) {
+        SceneRail& p = ORAIL[i]; const bool steel = p.kind & RK_STEEL; if ((p.kind & 8192) || (steel && (p.kind & RAIL_BANK_SPAN)) || ((p.kind & RK_YARD) && !(p.kind & RK_FULL))) continue;
+        if (grid_height(line_route(), p.x, p.z) > p.y - (steel ? RAIL_GIRDERS : 0) - BED + OVER) p.kind |= RK_DUG;
+    }
     SceneRail* r = grab<SceneRail>(ORAIL.n + 1); put(r, ORAIL.d, ORAIL.n); r[ORAIL.n] = SceneRail{0, 0, 0, -1, -1, 0}; RailCell* c = grab<RailCell>(OCELL.n); put(c, OCELL.d, OCELL.n);
     A.rails = r; A.n = ORAIL.n; A.cells = c; A.ncells = OCELL.n; ORAIL.release(); OCELL.release();
 }

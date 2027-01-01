@@ -967,7 +967,7 @@ static void cut_index() {
     }
     for (int i = 0; i < OTHER_RAIL.n; i++) {                       // (and the tracks of the other lines that are seen from here, where the land stands over their beds: src/line.cpp)
         const SceneRail& p = OTHER_RAIL.rails[i]; if (!(p.kind & RAIL_DUG) || p.next < 0) continue;
-        const SceneRail& q = OTHER_RAIL.rails[p.next]; CSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
+        const SceneRail& q = OTHER_RAIL.rails[p.next]; const float low = p.kind & 1 ? (float)RAIL_GIRDERS : 0; CSEG.push(YardSeg{p.x, p.z, p.y - low, q.x, q.z, q.y - low});
     }
     CNDUG = CSEG.n;
     // (a yard's tracks are long and straight: what lies in one line, to a hand's breadth in plan and 15 mm in height, is one piece, up to 120 m of it)
