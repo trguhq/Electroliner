@@ -2,6 +2,7 @@
 Bonne année !
 
 * service jouable sur la ligne Ravenswood ; les lignes Evanston et Ravenswood ne sont pas encore peaufinées ; nous testons les limites du moteur de jeu
+* tracé exact du rivage ; les terres entre la voie et le lac sont modélisées (sans nouveaux bâtiments)
 
 # 31 décembre 2026
 

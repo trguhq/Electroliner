@@ -2,6 +2,7 @@
 Mutlu yıllar!
 
 * Ravenswood hattında oynanabilir seferler; Evanston ve Ravenswood hatları henüz son hâlini almadı; oyun motorunun sınırlarını deniyoruz
+* doğru kıyı çizgisi; ray ile göl arasındaki arazi modellendi (yeni bina yok)
 
 # 31 Aralık 2026
 
