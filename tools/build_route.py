@@ -15,7 +15,7 @@ Coordinates: local tangent plane at the Howard stop node. x = east, z = south
 (so north is -z), y = height above the NAVD88 datum in metres.
 """
 import sys, os, re, math, json, urllib.request, xml.etree.ElementTree as ET
-from ways_not_in_1950 import WAYS_NOT_IN_1950, as_in_1950
+from ways_not_in_1950 import WAYS_NOT_IN_1950, RAILROAD_IN_1950, as_in_1950
 import ground_1950, profile_1950
 import numpy as np
 from PIL import Image
@@ -821,7 +821,7 @@ def main():
             if e['type'] != 'way' or t.get('highway') not in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'trunk') or 'geometry' not in e: continue
             if t.get('bridge') not in (None, 'no'): continue               # the street itself goes over
             if t.get('name') in LEVEL_1950: continue                        # a level crossing in 1950 on the evidence of the 1958 map, whatever the ground shows today
-            if e.get('id') in WAYS_NOT_IN_1950: continue                    # a street laid since: the railway did not bridge it, and it is no crossing
+            if e.get('id') in WAYS_NOT_IN_1950 - RAILROAD_IN_1950: continue      # a street laid since: the railway did not bridge it, and it is no crossing (but where it lies in the place of a railroad's tracks, those it did bridge)
             q = np.array([enu(g['lat'], g['lon']) for g in e['geometry']])
             for i in range(len(q) - 1):
                 mid = (q[i] + q[i + 1]) / 2

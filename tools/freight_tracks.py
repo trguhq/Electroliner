@@ -7,6 +7,8 @@ tools/build_branches.py calls add() just after the Wilson Avenue yard's and draw
 side track. Each place has a file under data/ (PLACES): every track a line of points (latitude, longitude) from the switch
 where it leaves another track to a bumping post or to a second switch, with who owned it, its sources and what is
 ESTIMATED or ASSUMED. The points of the larger places are drawn from a few measures by tools/freight_design.py.
+A file that says "last": true has its tracks at the very end of the builder's list (and its cars' cuts after all others), so that no other
+track there changes its number: for a place laid after the rest was settled.
 
 How a track is laid:
   - "from" (and "to") names the track it leaves: "northbound main" or "southbound main" (our own tracks), "track:<name>"
@@ -14,16 +16,25 @@ How a track is laid:
     within EXISTING_REACH: a passing track, another railroad's track). The end point is put exactly on that track and the
     difference eased out over SNAP_EASE, so the switch lies on the track it leaves whatever small changes the route has
     seen. Or the end meets nothing laid here: "bumper" (a bumping post), "open" (another railroad's line running on
-    beyond what is laid: no post, the ballast tapers off) or "handover" (it ends exactly where a track the builder lays
-    AFTER these begins: the Chicago & North Western's, see hand_over).
+    beyond what is laid: no post, the ballast tapers off), "edge" (cut off there: at a building's wall, or the coping of a
+    turntable's pit) or "handover" (it ends exactly where a track the builder lays AFTER these begins: the Chicago & North
+    Western's, see hand_over).
   - its rails' height, "level": "beside" (the default) at the height of our own rails abreast of it, less "drop" if one
     is given (the builder's own track of another railroad beside ours lies 0.15 m lower); "between" on one grade from
     the height at one end to the height at the other; "as:<name>" at the height of the named track abreast of it (a yard
-    on one level with its lead). At a switch the two tracks are at one height: the leaving track takes the other's there
-    and eases to its own over LEVEL_EASE.
+    on one level with its lead); [[metres, height], ...] the heights themselves, by the metres along it from its first
+    point, rounded off where the grade changes; "plane:<axis>" the height of a yard laid level across, by how far along one
+    of the place's "axes" (tools/freight_design.py) a point lies: the place's "planes" have it, {"<axis>": [[metres, height],
+    ...]}. At a switch the two tracks are at one height: the leaving track takes the other's there and eases to its own over
+    LEVEL_EASE.
   - it is handed over as an explicit run with its heights given in full (as the Wilson yard's are): kind "yard" lies in a
     yard's bed (flag 4), "graded": true has the ground brought to it, cut or filled (flag 8388608, src/world.cpp
-    yard_grade: for a yard on ground that has changed since), kind "main" is plain running track. No overhead is drawn.
+    yard_grade: for a yard on ground that has changed since), kind "main" is plain running track, kind "railroad" another
+    railroad's, on a bank of its own as the tracks of today's map have it (src/world.cpp, rail_other). No overhead is drawn.
+  - "bed": true, or [[from, to], ...] (metres along it): there the ground itself is brought to the track's bed, cut or
+    filled, in pieces of 2.5 m, and eased to the land around (flag 268435456, src/world.cpp: BED_GRADED): for a yard away
+    from our own line, on the wide ground, whose points stand 25 m apart (Chase Yard, Milwaukee). Such a track needs no
+    other cutting and has none.
   - "beyond_towers": true: east of the line it runs behind the power company's towers of the strip beside our east track (BEHIND_TOWERS m or more
     from our northbound track) and is no bar to a tower there (in_bed_points, for tools/build_scene.py), as our passing tracks of the Skokie Valley are not.
   - "spans": [[from, to], ...] (metres along it from its first point): there it is carried on a deck girder span (flag 1,
@@ -32,7 +43,8 @@ How a track is laid:
 
     python3 tools/freight_tracks.py --check     lay everything on the route as it is and print the figures (no file written;
                                                 the side tracks it leaves are read from src/gen/branches.cpp as last built)
-    python3 tools/freight_tracks.py --cuts      write src/freight_cuts.h: where cars stand on these tracks (each file's "cars")
+    python3 tools/freight_tracks.py --cuts      write src/freight_cuts.h: where cars stand on these tracks (each file's "cars");
+                                                and src/turntables.h: the open pits of the turntables (each file's "turntable")
 """
 import json, math, os, sys
 import numpy as np
@@ -42,11 +54,13 @@ PLACES = ['data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json', 
           'data/northfield_team_yard_1950.json', 'data/nash_sidings_1950.json', 'data/freight_spurs_1950.json',
           # the side tracks the period air photographs have and the model lacked (29 December 2026)
           'data/dempster_layover_1950.json', 'data/deerpath_team_track_1950.json', 'data/great_lakes_tracks_1950.json',
-          'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json']
+          'data/edison_court_yard_1950.json', 'data/zion_tracks_1950.json', 'data/racine_quarry_1950.json',
+          'data/chase_yard_1950.json']      # the Chicago & North Western's yard and engine terminal beside our bridge over its line along the Kinnickinnic (1 January 2027)
 YARD, GRADED, STEEL, BENT = 4, 8388608, 1, 2
 LEVELLED = 16777216      # the ground is cut down to this track's bed (src/world.cpp: track_cut): on every track laid here, which is drawn at the height given
-LOOSE = ('bumper', 'open', 'handover')
-SNAP_EASE, LEVEL_EASE, EXISTING_REACH = 20.0, 60.0, 12.0
+BEDDED = 268435456       # the ground is brought to this track's bed, cut or filled, piece by piece (src/world.cpp: BED_GRADED)
+LOOSE = ('bumper', 'open', 'handover', 'edge')
+SNAP_EASE, LEVEL_EASE, EXISTING_REACH, ROUND = 20.0, 60.0, 12.0, 25.0      # (ROUND: a change of grade is rounded off over so much either side of it)
 BEHIND_TOWERS = 10.4     # a track this far east of our northbound track is clear of the power company's towers of the strip (5.6 m out, 2.9 m to each side, and 1.9 m for a car's side: tools/cera_tracks.py, tower_blocked)
 
 
@@ -77,6 +91,17 @@ def _nearest(q, P):
     u = np.clip(((q - a) * d).sum(1) / l2, 0, 1); c = a + d * u[:, None]; e = ((c - q) ** 2).sum(1); i = int(np.argmin(e))
     return c[i], math.sqrt(float(e[i])), i, float(u[i])
 
+def _grade(at, x):
+    """the heights [[metres, height], ...] at the metres x, each change of grade rounded off"""
+    at = np.array(at, float); u, y = at[:, 0], at[:, 1]; w = np.diff(y) / np.diff(u)      # (beyond either end at that end's own grade)
+    u = np.r_[u[0] - 1000, u, u[-1] + 1000]; y = np.r_[y[0] - 1000 * w[0], y, y[-1] + 1000 * w[-1]]
+    return np.mean([np.interp(x + o, u, y) for o in np.linspace(-ROUND, ROUND, 11)], axis=0)
+def _along(q, P):
+    """how far along the polyline P the points q lie"""
+    a = _arc(P); out = np.empty(len(q))
+    for i, v in enumerate(q): c, d, j, u = _nearest(v, P); out[i] = a[j] + u * (a[j + 1] - a[j])
+    return out
+
 class _Own:
     """our own line: where a point lies along it and to its right, and its rails' height there"""
     def __init__(self, line, tracks, rail_y, tan, right, step):
@@ -91,6 +116,8 @@ class _Own:
         """q moved square across our line onto the northbound track, or the southbound"""
         s, lat, k = self.locate(q); k = int(k[0]); to = 0.0 if which == 'northbound main' else float(self.tracks[k, 3])
         return q + self.right[k] * (to - float(lat[0]))
+
+class _Last(list): last = True      # (tools/build_branches.py puts it at the end of the list)
 
 def lay(env, runs=None, report=None):
     """every track of every place as a run for tools/build_branches.py: [points, heights, flags, weights, ends joined, ends' codes, ends' distances]; and what was done, by name"""
@@ -134,7 +161,9 @@ def lay(env, runs=None, report=None):
                 p = p + (to - p[e])[None, :] * _smooth(1 - dist / SNAP_EASE)[:, None]
             q = _resample(p, PITCH); n = len(q); arc = _arc(q)
             lv = t.get('level', 'beside')
-            if lv == 'beside': y = own.height(q) - float(t.get('drop', 0.0))
+            if isinstance(lv, list): y = _grade(lv, arc)
+            elif lv.startswith('plane:'): y = _grade(place['planes'][lv[6:]], _along(q, np.array(place['axes'][lv[6:]], float)))
+            elif lv == 'beside': y = own.height(q) - float(t.get('drop', 0.0))
             elif lv == 'between':
                 y0 = ends[0][1] if ends[0] and ends[0][1] is not None else float(own.height(q[:1])[0])
                 y1 = ends[1][1] if ends[1] and ends[1][1] is not None else float(own.height(q[-1:])[0])
@@ -147,16 +176,18 @@ def lay(env, runs=None, report=None):
                 if en is None or en[1] is None: continue
                 dist = arc if e == 0 else arc[-1] - arc; w = _smooth(1 - dist / LEVEL_EASE)
                 y = y * (1 - w) + en[1] * w
-            fl = (YARD if t.get('kind', 'yard') == 'yard' else 0) | (GRADED if t.get('graded') else 0) | LEVELLED
+            bed = t.get('bed'); rr = t.get('kind') == 'railroad'
+            fl = (YARD if t.get('kind', 'yard') == 'yard' else 0) | (GRADED if t.get('graded') else 0) | (0 if bed or rr else LEVELLED)
             flags = np.full(n, fl, int)
+            for a_, b_ in ([[0.0, arc[-1] + PITCH]] if bed is True else bed or []): flags[(arc >= a_ - 0.5 * PITCH) & (arc < b_ - 0.5 * PITCH)] |= BEDDED
             for a_, b_ in t.get('spans', []):                     # on a girder span: the pieces of track that begin within it
                 flags[(arc >= a_ - 0.5 * PITCH) & (arc < b_ - 0.5 * PITCH)] = STEEL
             for a_ in t.get('bents', []):
                 i_ = int(np.argmin(np.abs(arc - a_)))
                 if flags[i_] & STEEL: flags[i_] |= BENT
             laid[t['name']] = (q, y)
-            joined = [(ends[e_] is not None and ends[e_][2] >= 0) or t[key] == 'handover' for e_, key in ((0, 'from'), (1, 'to'))]
-            out.append([q, np.asarray(y, float), flags, np.ones(n), joined, [0 if t[key] == 'open' else 3 for key in ('from', 'to')], [0.0, 0.0]])
+            joined = [(ends[e_] is not None and ends[e_][2] >= 0) or t[key] in ('handover', 'edge') for e_, key in ((0, 'from'), (1, 'to'))]
+            out.append((_Last if place.get('last') else list)([q, np.asarray(y, float), flags, np.full(n, float(t.get('weight', 1.0))), joined, [0 if t[key] == 'open' else 3 for key in ('from', 'to')], [0.0, 0.0]]))
             info[t['name']] = {'place': place['_file'], 'track': t, 'points': q, 'y': y, 'ends': ends, 'flags': fl, 'joined': joined, 'run': out[-1]}
             if ends[0] is not None and ends[0][2] < 0 or ends[1] is not None and ends[1][2] < 0:
                 (report if report is not None else []).append('  ** %s: no track found within %.0f m to leave: laid from where it is given **' % (what, EXISTING_REACH))
@@ -192,20 +223,35 @@ def cuts(root=ROOT):
     """every cut of every place: where its first car's end stands and the way the cars run from there (world x, z), its cars, nmin, nmax"""
     sys.path.insert(0, os.path.join(root, 'tools'))
     import freight_design as D
-    L = D.Line(root); rows = []
+    L = D.Line(root); rows = []; late = []
     for place in places(root):
+        # (which cars a cut draws goes by its number in the list: a place that is "last" has its cuts after the districts')
+        to = late if place.get('last') else rows
         tr = {t['name']: np.array([L.proj(a, b) for a, b in t['points']], float) for t in place['tracks'] if t.get('points')}
         for c in place.get('cars', {}).get('cuts', []):
             p = tr[c['track']]
             if c.get('end', 'far') == 'far': p = p[::-1]                       # from its bumping post back towards its switch
             off = float(c.get('offset', 3.0)); a, _ = D.at_along(p, off); b, _ = D.at_along(p, off + 40.0)
-            rows.append((a, b, c['cars'], int(c.get('nmin', 0)), int(c.get('nmax', 0)), '%s, %s' % (os.path.basename(place['_file'])[:-5], c['track'])))
+            to.append((a, b, c['cars'], int(c.get('nmin', 0)), int(c.get('nmax', 0)), '%s, %s' % (os.path.basename(place['_file'])[:-5], c['track'])))
     import districts_1950                                                      # ... and the rows of cars in the yards of the districts traced on the photographs (data/valley_1951.json)
     for t in districts_1950.load(root)['tracks']:
         for c in t.get('cars', []):
             p = np.array([L.proj(a, b) for a, b in t['pts']], float); a, _ = D.at_along(p, c['at']); b, _ = D.at_along(p, c['at'] + 40.0 * c['way'])
             rows.append((a, b, c['cars'], c['n'][0], c['n'][1], '%s, %s' % (os.path.basename(t['file'])[:-5], t['name'])))
-    return rows
+    return rows + late
+
+def write_turntables(root=ROOT):
+    """src/turntables.h: each place's "turntable": its middle "at" (world x, z), the pit's "radius", the "heading" of its bridge as it stands
+    (degrees east of north) and the bridge's "length", and the heights of its "rails", of the "under" side of the roundhouse's model's deck and of the pit's "floor" """
+    T = [(t, p) for p in places(root) for t in [p.get('turntable')] if t]
+    with open(os.path.join(root, 'src/turntables.h'), 'w') as f:
+        f.write('#pragma once\n// Written by tools/freight_tracks.py --cuts from the places\' files ("turntable"): do not edit. The open pits of the turntables (src/world.cpp, build_turn_pits): the middle (x, z), the pit\'s radius,\n'
+                '// the height of the rails, of the under side of the bridge\'s deck and of the pit\'s floor, half the bridge\'s length, and the way it stands (x, z).\n'
+                'struct TurnPit { float x, z, r, rails, under, floor, half, tx, tz; };\nstatic const TurnPit TURN_PITS[] = {\n')
+        for t, p in T:
+            h = math.radians(t['heading']); f.write('    {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.5ff, %.5ff},      // %s\n' % (t['at'][0], t['at'][1], t['radius'], t['rails'], t['under'], t['floor'], t['length'] / 2, math.sin(h), -math.cos(h), os.path.basename(p['_file'])[:-5]))
+        f.write('    {0, 0, 0, 0, 0, 0, 0, 0, 0}\n};\nstatic const int NTURN_PITS = %d;\n' % len(T))
+    print('src/turntables.h: %d' % len(T))
 
 def write_cuts(root=ROOT):
     rows = cuts(root)
@@ -258,7 +304,7 @@ def check(root=ROOT, only=None):
         t = i['track']; q = i['points']; y = i['y']; s, lat, k = own.locate(q)
         sb = env['tracks'][k, 3]; d_own = np.minimum(np.abs(lat), np.abs(lat - sb))
         cr = [c_ for T_ in (0.0, 1.0) for c_ in _crossed(lat - T_ * sb, s, q)]
-        mv = ['%s (%.2f m)' % (t[key], en[2]) if en is not None else {'bumper': 'a bumping post', 'open': 'runs on (open)', 'handover': "the builder's C&NW"}[t[key]] for key, en in (('from', i['ends'][0]), ('to', i['ends'][1]))]
+        mv = ['%s (%.2f m)' % (t[key], en[2]) if en is not None else {'bumper': 'a bumping post', 'open': 'runs on (open)', 'handover': "the builder's C&NW", 'edge': 'cut off (edge)'}[t[key]] for key, en in (('from', i['ends'][0]), ('to', i['ends'][1]))]
         g = np.abs(np.diff(y)) / np.maximum(np.linalg.norm(np.diff(q, axis=0), axis=1), 1e-9)
         far = np.nonzero(d_own > 2.2)[0]; clr = 's %.0f' % s[far[0]] if len(far) and far[0] > 0 else ('s %.0f' % s[far[-1]] if len(far) and far[-1] < len(q) - 1 else '-')
         print('%-24s %6.0f m %-22s %-22s %7.0f %+6.1f %8.0f %+6.1f %6.2f..%6.2f  %.1f m%s; clear of them from %s; grade to %.2f%%; %s' % (
@@ -335,6 +381,6 @@ def platform_clash(root, env, own, info):
     return out
 
 if __name__ == '__main__':
-    if '--cuts' in sys.argv: write_cuts()
+    if '--cuts' in sys.argv: write_cuts(); write_turntables()
     elif '--check' in sys.argv: check(only=sys.argv[sys.argv.index('--check') + 1] if len(sys.argv) > sys.argv.index('--check') + 1 else None)
     else: print(__doc__)

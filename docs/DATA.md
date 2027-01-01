@@ -16438,3 +16438,62 @@ Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins
 As far to the west (277 km2) the heights lie ready in the same files. The owner put it off until the North Shore's own Shore Line is laid, from Linden Avenue to Lake Bluff; that line runs through the land made here, 2.8 miles from ours at
 Wilmette, 1.2 at Highland Park and 1.1 at Lake Forest. Heaps to take out there (x, z): landfills at Zion (-16754, -51521) and (-17918, -51956), Racine (-15630, -76486), Northbrook (-11798, -10089) and (-11212, -8002), Pleasant Prairie
 (-18762, -58188) and (-18833, -57799); the tollway's banks (-18888, -30698).
+
+## Chase Yard, Milwaukee: the railroad by the river, its yard and its engine terminal (1 January 2027)
+
+South of Milwaukee, at 90.45 to 90.65 mi, a street of today, West Rosedale Avenue, wandered past the roundhouse under our line. The owner: "you can make that wonky street a train track with yard for the roundhouse". It is the
+Chicago & North Western's Chase Yard now, as the county's air photograph of 1951 has it (`data/chase_yard_1950.json`: 75 tracks, 17.3 km; 102 cuts of cars in all the yards instead of 75).
+
+### What the photograph shows, and what was laid
+- **The running line**, two tracks 4 m apart on a bank along the south side of the Kinnickinnic: under our line, over Chase Avenue, then north on the bank east of the river. Laid from the New Line (x -20640), over South 6th Street,
+  under our bridge at 90.63 mi, over Chase Avenue, Lincoln Avenue, Becher Street, the river and South Kinnickinnic Avenue to the Milwaukee Road's west track: 2,489 and 2,478 m.
+- **The yard**: one lead off the south track, over Chase Avenue on a bridge of its own, and 22 tracks (210 to 636 m, 8.5 km) in the order of the photograph: a west ladder with eleven tracks off it and beside it, an east fan of six, and a
+  south-west ladder with three. 108 to 198 cars stand on them and in the engine terminal, about half of what the photograph shows, on the tracks it shows them on.
+- **The engine terminal**: four tracks past the coaling tower (no. 2036 of `data/south_milwaukee_1951.json`) and a stub to it; the turntable at (-20195.8, -108121.9), its pit 28.5 m wide, the bridge 27.2 m long as the roundhouse's model
+  has it; 35 tracks from the pit to the stalls' doors, 6.04 degrees apart as the model's doors are, and nine in the open; and a track round the west side of the house to the New Line.
+- **Heights of the rails**: 188.5 m west of our bridge, 188.3 under it (ours 196.1), 185.2 over Chase Avenue, 184.0 to 183.65 beyond, 184.5 over the river. The yard 185.2 at its throat and 186.4 at its south-west ends, 560 m on. The
+  turntable 188.67, its tracks falling to the throat at 0.9 in 100.
+
+### Under our bridge
+The bridge at 90.63 mi was laid over the street of today and lies 26 m south of where the two tracks passed in 1951. It stays: the tracks are bent to its opening, by 26 m at our line, 20 m at x -20180, 8 m at x -20100 and nothing from x -20025
+on. With the street gone the bridge would have taken another form, that of one over a railroad: `KEPT_BRIDGES` (`src/world.cpp`) keeps it the street's walls, bents and girders. The next laying of the route would have lost it altogether, for
+it is found from the streets that meet the line: `RAILROAD_IN_1950` in `tools/ways_not_in_1950.py` names the street that lies in a railroad's place.
+
+### The ground (`src/world.cpp`, flag 268435456, `BED_GRADED`; "bed" in the yard's file)
+- The wide ground's points lie 25 m apart: between the last on the yard's floor and the first on the land it ran up over the outer tracks. So the squares about such tracks are laid in pieces of 2.5 m, as they are about a cutting
+  (`RAIL_DUG`), cut or filled: 0.60 m under the rails for 5 m to either side, 8.7 m where the land is higher, then up to it in an even S, six metres out for each one up; where it is lower, a bank of 1 in 1.5. Between two tracks up to 24 m
+  apart the floor goes on from the one to the other, with no hollow (less and less of that to 35 m).
+- Nearer our own line than 25 m nothing of it holds, all of it from 31 m on. The streets and the ground's table do not know of it. Under the detailed strip along our line the wide ground lies 1.6 m lower within 45 m of such a track (as
+  ever from 75 m on): the two nets cut its banks up differently, and the one came through the other in brown shards.
+- By the river the bank goes on down under the water. For its light the river's bed, which the model has very deep close behind the bank, counts as a shelf a little under the surface.
+- These tracks' beds go over into the ground's own colours, without an edge: the two ends of each length are asked for what lies beside them, the mottle of the ballast is by the place and not by the length of track, and a cinder
+  track goes over to the ballast of the one it leaves in 60 m instead of 30.
+- **The turntable's pit** (`src/turntables.h`, from the yard's file; `build_turn_pits`): a hole in the pieces, an apron over its edge, a concrete ring, the rail the bridge's ends run on, the pivot, the girders under the model's deck.
+- **Measured** on the ground as it is drawn, each 1.5 m of the new tracks within 1.5 m of their middle: it lies 0.60 m under the rails in the yard and nowhere nearer than 0.29 m. The roundhouse's walls stand 2.86 m and more from the
+  middle of the engine tracks, 1.76 m from the stub along its south end, where no car stands. The busiest square of 400 m takes 7 ms to make in the render tool, others 1 to 5.
+
+### The tools
+`tools/freight_tracks.py` has new words for a place's file: heights given along a track or by a slope across the whole yard ("planes" along "axes"), "railroad" for another railroad's running track, "bed", "edge" (an end cut off at a wall or
+a pit), "turntable", and "last": true, which puts a place at the very end of the lists, so that no other track changes its number and no other cars change. `tools/freight_design.py` lays out a track from the place's axes or along another one.
+
+### The street
+West Rosedale Avenue from South 6th Street to Chase Avenue (ways 18991525, 683587809) and South 5th Court across the yard (18996960) are left out (`tools/ways_not_in_1950.py`). West of South 6th Street nothing went on from them. The
+yard's outline keeps today's trees, undated buildings and car lots off it.
+
+### ESTIMATED and ASSUMED
+- ESTIMATED: every course, by eye on the enlarged photograph: about half a metre across, switches to 15 m, dead ends to 10 m. The body's tracks lie 3.7 to 3.8 m apart, where the photograph has 3.3 to 4.2. Of the tracks in the long shadows of
+  standing cars three are seen in part only (body_5, body_7, body_8b) and one doubtfully (west_0). North of z -109160 the photograph's sheets lie 4 m apart, and the course is on the crest that is left of the old bank.
+- ASSUMED: the bend to our bridge; where the two tracks end in the north (in 1951 they ran on, 12 m west of the Milwaukee Road's); the swing bridge as plain girders; every height. The yard lay lower in 1958 (under 182.9 m, in a
+  hollow filled since); it is laid at half of that, so that its floor still joins the roundhouse's, whose model stands at 187.8 m. The track under the coaling tower is laid in two pieces, one to each side, as the model's tower is solid.
+- Left out: the spur to the power house, the ash and sand houses, the yard office, the sheds at the throat, a second lead and a crossover north-east of Chase Avenue, the signals.
+
+### What else changed
+Of the 78,486 points of the old list every one has its place, height and kind, but for one at Kenosha that is 1 cm lower (191.445 m before it is rounded, which falls to either side). The C&NW's freight trains run over the same points.
+Pictures from before and after of Howard Yard, Oakton Street, Northfield, Pettibone Yard, Nash, Racine and the cuttings at 40.5 and 43.1 mi are the same to the last pixel. The poles of our line next to the bridge at 90.63 mi stand a few metres
+on, clear of the new tracks, by the rule there was.
+
+### Noticed, and left
+- The rule for graded yards (`yard_grade`, flag 8388608) stands down everywhere today: its tracks lie spread over the whole line, and it gives up where they cover more than 6 km2.
+- The running lines at x -19,500 to -19,860 south of Chase Yard are the Milwaukee Road's, not the C&NW's.
+- At our bridges over other railroads (89.83 and 90.47 mi) the outside girders are left out over the tracks that pass below, as if those crossed on our level.
+- The Kinnickinnic north of Chase Avenue is drawn with gaps.

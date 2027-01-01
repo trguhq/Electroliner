@@ -2,7 +2,7 @@
 // (src/gen/branches.cpp). Do not edit. Made anew after every run of tools/build_branches.py.
 #include "../cnw.h"
 // how many points the table of side tracks had when this was made (the courses are runs of its points: with any other table they are not used)
-extern const int CNW_RAILS_N = 78486;
+extern const int CNW_RAILS_N = 80827;
 // a run of the side tracks' points: from, to (both taken; counting down where from is the greater)
 extern const CnwRun CNW_RUNS[] = {
   {3905, 4370},
@@ -17,8 +17,8 @@ extern const CnwRun CNW_RUNS[] = {
   {13449, 10868},
   {10868, 11393}, {52838, 52823}, {19369, 21102}, {76147, 74512}, {72056, 71707},
   {71707, 72056}, {74512, 76147}, {13142, 11138}, {10597, 10867},
-  {30551, 30782}, {33137, 33248}, {77354, 77329}, {77328, 77222}, {77221, 76926}, {36544, 37763}, {37813, 37833}, {37834, 38806},
-  {38807, 39779}, {39780, 39800}, {35322, 36543}, {77355, 77649}, {77650, 77754}, {32989, 33136}, {30832, 31056},
+  {30551, 30782}, {33137, 33248}, {79695, 79670}, {79669, 79563}, {79562, 79267}, {36544, 37763}, {37813, 37833}, {37834, 38806},
+  {38807, 39779}, {39780, 39800}, {35322, 36543}, {79696, 79990}, {79991, 80095}, {32989, 33136}, {30832, 31056},
   {0, 0}
 };
 // a course: its runs (first, how many); its line (0 the New Line, 1 the Skokie branch and the New Line beyond Valley, 2 the old main
