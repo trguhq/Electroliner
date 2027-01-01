@@ -16429,6 +16429,9 @@ Lake Michigan, from North Avenue in Chicago, where the finished lakefront begins
   goes down under that level over 8 km. A second sheet lies 3 m under the lake's, in its colour, so that no speck of sky shows where two rows of it meet.
 - **Sand** lies some 40 m wide on the open lake where no bluff stands, none in harbours and rivers, none under snow.
 - **What it takes**: at four places and two qualities up to 79 pieces held, 149 runs and 75,000 triangles drawn; 5 ms to make a piece at the most, one in a frame that has built nothing else.
+- **On the page**, 0.3.55 against 0.3.56 on one machine, the processor's time alone (every draw counted and left out): a train's frames the same (3.6 ms from Milwaukee, 2.2 from Racine, 4.8 as a phone); the free camera's at full
+  speed from Racine, Belmont Avenue and Milwaukee out over the lake 0.3 ms less to 0.8 ms more, for 11 to 45 more draws, and no longer worst frame (11, 20 and 39 ms; 9, 16 and 40 before); 0.02 million more triangles; 3 to 11 MB more
+  held; a run ready 0.2 to 1 s later; the download 0.21 MB more, 16.5 in all.
 - **Looked at**: forty views from 90 m up, at ten places along the line in the four directions, and some sixty from over the lake, by day, at dusk, by night, in winter, at Low, and from each of the three lines.
 
 ### To the west: on hold

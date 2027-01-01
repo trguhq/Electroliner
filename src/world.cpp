@@ -1051,13 +1051,20 @@ static bool in_yard(double x, double z) {
     double s, lat; route_locate(line_route(), x, z, s, lat);
     return lat > 3.5;
 }
-// The ground in a square of the wide net that the shore of 1950 says anything of (shore_land.h), as the tiles draw it: between its corners as they stand there, or on the land left of it where the water's edge cuts it. False: it says
-// nothing of it, or the place is in the water.
+// What the shore of 1950 (shore_land.h) says of a square of the wide net that the grid itself has not: 1 a corner of it lies in the lake, 2 a corner is land and stands higher; 0 nothing. (Asked for every car, tree and wall by the
+// lake: kept for the squares last asked about.)
+static int shore_says(const RouteData& rd, int i, int j) {
+    static struct { int i, j, gen, says; } KEPT[1024]; auto& k = KEPT[(unsigned)(i * 31 + j) & 1023]; if (k.gen == LINE_GEN + 1 && k.i == i && k.j == j) return k.says;
+    int says = 0; for (int q = 0; q < 4; q++) { const int a = i + (q & 1), b = j + (q >> 1); double e; const int t = shore_corner(rd.gx0 + a * rd.gstep, rd.gz0 + b * rd.gstep, e); if (t == SHORE_LAKE) says |= 1; else if (t == SHORE_LAND && e > grid_at(rd, a, b) * 0.1 + rd.gbase + 0.11) says |= 2; }
+    k.i = i; k.j = j; k.gen = LINE_GEN + 1; k.says = says; return says;
+}
+// The ground in such a square as the tiles draw it: between its corners as they stand there, or on the land left of it where the water's edge cuts it. False: there is nothing to say, or the place is in the water.
 static V3 wide_node(const RouteData& rd, int gi, int gj, bool* lake = nullptr);
 static bool shore_ground(const RouteData& rd, double x, double z, double& y) {
     if (!shore_near(x, z)) return false;
     const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); if (i < 0 || j < 0 || i + 1 >= rd.gnx || j + 1 >= rd.gnz) return false;
-    static const int A[4] = {0, 0, 1, 1}, B[4] = {0, 1, 1, 0}; bool told = false; double e; for (int k = 0; k < 4 && !told; k++) told = shore_corner(rd.gx0 + (i + A[k]) * rd.gstep, rd.gz0 + (j + B[k]) * rd.gstep, e) != SHORE_NOT_KNOWN; if (!told) return false;
+    if (!shore_says(rd, i, j)) return false;
+    static const int A[4] = {0, 0, 1, 1}, B[4] = {0, 1, 1, 0};
     V3 P[4]; bool lake[4]; int dry = 0; for (int k = 0; k < 4; k++) { P[k] = wide_node(rd, i + A[k], j + B[k], &lake[k]); dry += !lake[k]; }
     const double u = fx - i, v = fz - j; if (dry == 4) { y = u >= v ? P[0].y + u * (P[3].y - P[0].y) + v * (P[2].y - P[3].y) : P[0].y + v * (P[1].y - P[0].y) + u * (P[2].y - P[1].y); return true; }
     ShoreCut c; if (!dry || !shore_square(P[0].x, P[0].z, c)) return false;
@@ -1610,8 +1617,8 @@ static double wide_dip_over(const RouteData& rd, double x, double z) {
 }
 // Along the lake's shore the wide ground goes down to that bed, by its own triangles (grid_height's): its height at a place there, and `y` where no corner of the square lies under the lake
 static double lake_bed(const RouteData& rd, double x, double z, double y, bool* lake = nullptr) {
-    const bool near = shore_near(x, z); if (lake) *lake = false; if (!near && grid_height(rd, x, z) > LAKE_SURFACE + 3) return y;      // (the bed is drawn at most 2.6 m below the data's ground; but where the shore of 1950 is the lake's, whatever has been filled since)
-    const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); if (i < 0 || j < 0 || i >= rd.gnx - 1 || j >= rd.gnz - 1) return y;
+    if (lake) *lake = false; const double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep; const int i = (int)m_floor(fx), j = (int)m_floor(fz); if (i < 0 || j < 0 || i >= rd.gnx - 1 || j >= rd.gnz - 1) return y;
+    const bool near = shore_near(x, z) && (shore_says(rd, i, j) & 1); if (!near && grid_height(rd, x, z) > LAKE_SURFACE + 3) return y;      // (the bed is drawn at most 2.6 m below the data's ground; but where the shore of 1950 is the lake's, whatever has been filled since)
     ShoreCut cut; double land; const bool edge = near && shore_square(rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep, cut); if (edge && shore_ground(rd, x, z, land)) return land;      // (a square that the water's edge cuts: on its land, or beyond in the water)
     bool any = false, l; double h[4]; for (int k = 0; k < 4; k++) { h[k] = wide_node(rd, i + (k & 1), j + (k >> 1), &l).y; any = any || l; }
     if (!any) return y;
